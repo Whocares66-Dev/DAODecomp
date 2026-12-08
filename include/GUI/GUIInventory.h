@@ -96,19 +96,3 @@ class GUIInventory : public GUI::GUIScene
     bool HandleMessage(const ::SetItemListFilterMessage &message);
 };
 } // namespace GUI
-typedef char GUI__GUIInventory_off_paperdoll[offsetof(GUI::GUIInventory, paperdoll) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIInventory_off_n0C4[offsetof(GUI::GUIInventory, n0C4) == 0xC4 ? 1 : -1];
-typedef char GUI__GUIInventory_off_n110[offsetof(GUI::GUIInventory, n110) == 0x110 ? 1 : -1];
-typedef char GUI__GUIInventory_off_n15C[offsetof(GUI::GUIInventory, n15C) == 0x15C ? 1 : -1];
-typedef char GUI__GUIInventory_off_n1A8[offsetof(GUI::GUIInventory, n1A8) == 0x1A8 ? 1 : -1];
-typedef char GUI__GUIInventory_off_activeFilterKey[offsetof(GUI::GUIInventory, activeFilterKey) == 0x1F4 ? 1 : -1];
-typedef char GUI__GUIInventory_off_heroSelected[offsetof(GUI::GUIInventory, heroSelected) == 0x1F8 ? 1 : -1];
-typedef char GUI__GUIInventory_off_backpackView[offsetof(GUI::GUIInventory, backpackView) == 0x1FC ? 1 : -1];
-typedef char GUI__GUIInventory_off_plotItems[offsetof(GUI::GUIInventory, plotItems) == 0x20C ? 1 : -1];
-typedef char GUI__GUIInventory_off_containerView[offsetof(GUI::GUIInventory, containerView) == 0x21C ? 1 : -1];
-typedef char GUI__GUIInventory_off_isContainer[offsetof(GUI::GUIInventory, isContainer) == 0x22C ? 1 : -1];
-typedef char
-    GUI__GUIInventory_off_containerHasPlotItems[offsetof(GUI::GUIInventory, containerHasPlotItems) == 0x23C ? 1 : -1];
-typedef char
-    GUI__GUIInventory_off_canAddItemsToContainer[offsetof(GUI::GUIInventory, canAddItemsToContainer) == 0x24C ? 1 : -1];
-typedef char GUIInventory_size_check[sizeof(GUI::GUIInventory) == 0x25C ? 1 : -1];

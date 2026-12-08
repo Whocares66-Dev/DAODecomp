@@ -44,7 +44,6 @@ class LinkedObjectPrototype : public ILinkedObjectPrototype, public Graphics::IM
   public:
     ECBase::ECString name; // +0x08
 };
-typedef char Physics__LinkedObjectPrototype_off_name[offsetof(LinkedObjectPrototype, name) == 0x8 ? 1 : -1];
 
 class RigidBodyPrototype : public Graphics::IMemoryFootprint
 {

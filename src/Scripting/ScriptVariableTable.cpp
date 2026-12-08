@@ -100,16 +100,6 @@ class CGameEffect;
 
 extern ECBase::ECString g_emptyString;
 
-namespace
-{
-typedef ScriptVariableKey StdLayoutClass0;
-
-typedef char StdOffset0_table[offsetof(StdLayoutClass0, table) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_mode[offsetof(StdLayoutClass0, mode) == 0x4 ? 1 : -1];
-
-} // namespace
-
 extern unsigned char g_scriptVarNamePoolInit;
 
 extern NameEntryPool g_scriptVarNameEntryPool;

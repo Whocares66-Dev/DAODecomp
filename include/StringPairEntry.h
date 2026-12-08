@@ -14,7 +14,3 @@ class StringPairEntry
     ECBase::ECString first;  // +0x4
     ECBase::ECString second; // +0x20
 };
-typedef char StringPairEntry_off_kind[offsetof(StringPairEntry, kind) == 0x0 ? 1 : -1];
-typedef char StringPairEntry_off_first[offsetof(StringPairEntry, first) == 0x4 ? 1 : -1];
-typedef char StringPairEntry_off_second[offsetof(StringPairEntry, second) == 0x20 ? 1 : -1];
-typedef char StringPairEntry_size[sizeof(StringPairEntry) == 0x3C ? 1 : -1];

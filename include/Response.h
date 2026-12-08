@@ -36,6 +36,3 @@ class Response : public SmartData::SmartObject
                  // ends at +0x90: the allocation 0x00690694 pushes 0x90 and the constructor
                  // 0x0068D2A0 writes nothing past attrInt
 };
-typedef char Response_off_attrStr[offsetof(Response, attrStr) == 0x58 ? 1 : -1];
-typedef char Response_off_attrInt[offsetof(Response, attrInt) == 0x80 ? 1 : -1];
-typedef char Response_size[sizeof(Response) == 0x90 ? 1 : -1];

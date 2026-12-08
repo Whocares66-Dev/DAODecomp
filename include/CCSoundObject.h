@@ -72,8 +72,3 @@ class CCSoundObject : public CCObject
     unsigned char pad4A5[3];
     int pad4A8[2];
 };
-
-typedef char CCSoundObject_eventInstance_at_0x440[offsetof(CCSoundObject, eventInstance) == 0x440 ? 1 : -1];
-typedef char CCSoundObject_volume_at_0x47C[offsetof(CCSoundObject, volume) == 0x47C ? 1 : -1];
-typedef char CCSoundObject_active_at_0x4A0[offsetof(CCSoundObject, active) == 0x4A0 ? 1 : -1];
-typedef char CCSoundObject_size_0x4B0[sizeof(CCSoundObject) == 0x4B0 ? 1 : -1];

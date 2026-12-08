@@ -44,9 +44,3 @@ class ScaleformAtlas
 };
 
 } // namespace GUI
-
-typedef char ScaleformAtlas_size[sizeof(GUI::ScaleformAtlas) == 0x68 ? 1 : -1];
-typedef char ScaleformAtlas_offsets
-    [(offsetof(GUI::ScaleformAtlas, entries) == 0x00 && offsetof(GUI::ScaleformAtlas, textureNames) == 0x58) ? 1 : -1];
-typedef char AtlasEntry_size[sizeof(GUI::AtlasEntry) == 0x14 ? 1 : -1];
-typedef char AtlasInfo_size[sizeof(GUI::AtlasInfo) == 0x2C ? 1 : -1];

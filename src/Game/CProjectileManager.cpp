@@ -35,14 +35,6 @@ template __declspec(noinline) void list<unsigned int>::push_back(const unsigned 
 
 } // namespace std
 
-typedef char CProjectileManager_hitHooks_at_0x4[offsetof(CProjectileManager, hitHooks) == 0x4 ? 1 : -1];
-
-typedef char CProjectileManager_active_at_0x1C[offsetof(CProjectileManager, active) == 0x1C ? 1 : -1];
-
-typedef char CProjectileManager_loading_at_0x2C[offsetof(CProjectileManager, loading) == 0x2C ? 1 : -1];
-
-typedef char CProjectileManager_size_0x3C[sizeof(CProjectileManager) == 0x3C ? 1 : -1];
-
 // From src/Game/0x00679670_CProjectile_New.cpp
 // FUNCTION: 0x00679670
 CProjectile *CProjectileManager::NewProjectile()

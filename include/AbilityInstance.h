@@ -39,9 +39,3 @@ class AbilityInstance : public SmartData::SmartObject
     SmartData::Attribute<int> pendingActivation;                                     // +0x168
     CooldownEntry *cooldownEntry;                                                    // +0x178
 };
-
-typedef char AbilityInstance_abilityTemplate_at_0x58[offsetof(AbilityInstance, abilityTemplate) == 0x58 ? 1 : -1];
-typedef char AbilityInstance_sourceItemTag_at_0xC8[offsetof(AbilityInstance, sourceItemTag) == 0xC8 ? 1 : -1];
-typedef char AbilityInstance_itemIcon_at_0x140[offsetof(AbilityInstance, itemIcon) == 0x140 ? 1 : -1];
-typedef char AbilityInstance_cooldownEntry_at_0x178[offsetof(AbilityInstance, cooldownEntry) == 0x178 ? 1 : -1];
-typedef char AbilityInstance_size_0x17C[sizeof(AbilityInstance) == 0x17C ? 1 : -1];

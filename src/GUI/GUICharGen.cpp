@@ -2327,7 +2327,6 @@ static __forceinline AppearanceSliders *ConfigureAndAppendSlider(
         // VC8 passes an explicit return buffer for the iterator. Reuse the setter's
         // storage after both callbacks have been bound.
         typedef std::vector<GUI::AppearanceSlider<float> *> SliderVector;
-        typedef char IteratorFitsInSetterStorage[sizeof(SliderVector::iterator) == sizeof(temporary) ? 1 : -1];
         SliderIterSlot slot = {&temporary};
         ::new (slot) SliderVector::iterator(arr->insert(end, value));
     }

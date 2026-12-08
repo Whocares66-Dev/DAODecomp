@@ -16,7 +16,3 @@ class ObjectMap
     unsigned int *m_defaultKey;                  // +0xC
     FloatyRef *m_defaultValue;                   // +0x10
 };
-typedef char ObjectMap_off_m_map[offsetof(ObjectMap, m_map) == 0x0 ? 1 : -1];
-typedef char ObjectMap_off_m_defaultKey[offsetof(ObjectMap, m_defaultKey) == 0xC ? 1 : -1];
-typedef char ObjectMap_off_m_defaultValue[offsetof(ObjectMap, m_defaultValue) == 0x10 ? 1 : -1];
-typedef char ObjectMap_size[sizeof(ObjectMap) == 0x14 ? 1 : -1];

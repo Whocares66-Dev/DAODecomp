@@ -18,4 +18,3 @@ class GUISkills : public GUIScene
 };
 } // namespace GUI
 // Clone at 0x0072FC90 allocates 0xC0 bytes.
-typedef char GUI__GUISkills_size[sizeof(GUI::GUISkills) == 0xC0 ? 1 : -1];

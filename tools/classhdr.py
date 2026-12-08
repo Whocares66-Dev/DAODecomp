@@ -562,11 +562,6 @@ def main():
                 "    char padw_%X[0x%X - sizeof(%s)%s];"
                 % (off, width, t0, " * (%s)" % a0[1:-1] if a0 else "")
             )
-            body.append("#else")
-            body.append(
-                "    typedef char chk_%X_%s[sizeof(%s)%s == 0x%X ? 1 : -1];"
-                % (off, n0, t0, " * (%s)" % a0[1:-1] if a0 else "", width)
-            )
             body.append("#endif")
             body.append("#else")
             body.append("    union {  // +0x%X" % off)
@@ -578,13 +573,7 @@ def main():
                 body.append("#endif")
             body.append("        char slot_%X[0x%X];" % (off, width))
             body.append("    };")
-            for t, n, a in guarded:
-                body.append("#ifdef DAOH_HAS_%s" % t.replace("::", "_"))
-                body.append(
-                    "    typedef char chk_%X_%s[sizeof(%s)%s <= 0x%X ? 1 : -1];"
-                    % (off, n, t, " * (%s)" % a[1:-1] if a else "", width)
-                )
-                body.append("#endif")
+            # no layout-assert typedefs: the original had none, and each one is a declaration VC8 counts
             body.append("#endif")
             pos = off + width
             continue

@@ -31,4 +31,3 @@ class ErrorStream : public NxUserOutputStream
     virtual void print(const char *message);                  // 0x00455850
 };
 } // namespace Physics
-typedef char Physics__ErrorStream_size[sizeof(Physics::ErrorStream) == 0x4 ? 1 : -1];

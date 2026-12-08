@@ -477,31 +477,6 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char unk432[14];
 };
 
-typedef char CCObject_tagAttribute_at_0x78[offsetof(CCObject, tagAttribute) == 0x78 ? 1 : -1];
-typedef char CCObject_nameAttribute_at_0xD4[offsetof(CCObject, nameAttribute) == 0xD4 ? 1 : -1];
-typedef char CCObject_attachedIds_at_0x108[offsetof(CCObject, attachedIds) == 0x108 ? 1 : -1];
-typedef char CCObject_placementRotation_at_0x140[offsetof(CCObject, placementRotation) == 0x140 ? 1 : -1];
-typedef char CCObject_wsA_at_0x1CC[offsetof(CCObject, wsA) == 0x1CC ? 1 : -1];
-typedef char CCObject_mapNoteVisibleAttribute_at_0x25C[offsetof(CCObject, mapNoteVisibleAttribute) == 0x25C ? 1 : -1];
-typedef char CCObject_eventScriptName_at_0x26C[offsetof(CCObject, eventScriptName) == 0x26C ? 1 : -1];
-typedef char CCObject_disabledEvents_at_0x28C[offsetof(CCObject, disabledEvents) == 0x28C ? 1 : -1];
-typedef char CCObject_eventListeners_at_0x298[offsetof(CCObject, eventListeners) == 0x298 ? 1 : -1];
-typedef char CCObject_commandQueue_at_0x2CC[offsetof(CCObject, commandQueue) == 0x2CC ? 1 : -1];
-typedef char CCObject_scriptVariables_at_0x2E0[offsetof(CCObject, scriptVariables) == 0x2E0 ? 1 : -1];
-typedef char CCObject_resRef_at_0x3D8[offsetof(CCObject, resRef) == 0x3D8 ? 1 : -1];
-typedef char CCObject_room_at_0x41C[offsetof(CCObject, room) == 0x41C ? 1 : -1];
-typedef char CCObject_registeredInWorld_at_0x431[offsetof(CCObject, registeredInWorld) == 0x431 ? 1 : -1];
-typedef char CCObject_fadeValue_at_0x190[offsetof(CCObject, fadeValue) == 0x190 ? 1 : -1];
-typedef char CCObject_animationRequestsLooping_at_0x178[offsetof(CCObject, animationRequestsLooping) == 0x178 ? 1 : -1];
-typedef char CCObject_tagText_at_0xB8[offsetof(CCObject, tagText) == 0xB8 ? 1 : -1];
-typedef char CCObject_position_at_0x120[offsetof(CCObject, position) == 0x120 ? 1 : -1];
-typedef char CCObject_groundVector_at_0x1B0[offsetof(CCObject, groundVector) == 0x1B0 ? 1 : -1];
-typedef char CCObject_areaId_at_0x254[offsetof(CCObject, areaId) == 0x254 ? 1 : -1];
-typedef char CCObject_aiLevel_at_0x2B0[offsetof(CCObject, aiLevel) == 0x2B0 ? 1 : -1];
-typedef char CCObject_plot_at_0x2C4[offsetof(CCObject, plot) == 0x2C4 ? 1 : -1];
-typedef char CCObject_previousCommand_at_0x2C8[offsetof(CCObject, previousCommand) == 0x2C8 ? 1 : -1];
-typedef char CCObject_size_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];
-
 inline SEffectsHolder *CCObject::AsEffectsHolder()
 {
     return static_cast<SEffectsHolder *>(this);

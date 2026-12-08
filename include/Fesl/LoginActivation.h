@@ -14,6 +14,4 @@ struct LoginActivation
     LoginCredentials data; // +0x004
 };
 
-typedef char LoginActivation_size[sizeof(LoginActivation) == 0x4AC ? 1 : -1];
-
 } // namespace Fesl

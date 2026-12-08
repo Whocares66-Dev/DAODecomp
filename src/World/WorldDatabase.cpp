@@ -20,14 +20,6 @@
 class Resource;
 class CGameObject;
 
-namespace
-{
-typedef Resources StdLayoutClass0;
-
-typedef char StdOffset0_resource[offsetof(StdLayoutClass0, resource) == 0x0 ? 1 : -1];
-
-} // namespace
-
 extern WorldDatabase *g_worldDatabase;
 
 typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<unsigned int>,

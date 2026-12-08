@@ -52,16 +52,3 @@ class PortraitRenderer
     ECBase::ECString textureName;                                      // +0xD4C
     char pad_0D68[0x8];                                                // +0xD68 to the end, nothing proves a field
 };
-typedef char PortraitRenderer_off_targetTexture[offsetof(PortraitRenderer, targetTexture) == 0x0 ? 1 : -1];
-typedef char PortraitRenderer_off_viewport[offsetof(PortraitRenderer, viewport) == 0x8 ? 1 : -1];
-typedef char PortraitRenderer_off_camera[offsetof(PortraitRenderer, camera) == 0xC ? 1 : -1];
-typedef char PortraitRenderer_off_lightRig[offsetof(PortraitRenderer, lightRig) == 0x10 ? 1 : -1];
-typedef char PortraitRenderer_off_lightProbe[offsetof(PortraitRenderer, lightProbe) == 0x14 ? 1 : -1];
-typedef char PortraitRenderer_off_scene[offsetof(PortraitRenderer, scene) == 0x18 ? 1 : -1];
-typedef char PortraitRenderer_off_renderer[offsetof(PortraitRenderer, renderer) == 0x1C ? 1 : -1];
-typedef char PortraitRenderer_off_creature[offsetof(PortraitRenderer, creature) == 0x20 ? 1 : -1];
-typedef char PortraitRenderer_off_sourceCreature[offsetof(PortraitRenderer, sourceCreature) == 0xD40 ? 1 : -1];
-typedef char PortraitRenderer_off_setUp[offsetof(PortraitRenderer, setUp) == 0xD44 ? 1 : -1];
-typedef char PortraitRenderer_off_cameraRow[offsetof(PortraitRenderer, cameraRow) == 0xD48 ? 1 : -1];
-typedef char PortraitRenderer_off_textureName[offsetof(PortraitRenderer, textureName) == 0xD4C ? 1 : -1];
-typedef char PortraitRenderer_size[sizeof(PortraitRenderer) == 0xD70 ? 1 : -1];

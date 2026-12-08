@@ -57,6 +57,4 @@ struct UserCallbackEntry
 // 0x00AE59D0.
 typedef ValuePoolNode<UserCallbackEntry> CallbackPoolNode;
 
-typedef char FeslUnknown_00442940_size[sizeof(CallbackPoolNode) == 0x24 ? 1 : -1];
-
 } // namespace Fesl

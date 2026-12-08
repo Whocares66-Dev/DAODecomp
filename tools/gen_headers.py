@@ -20,6 +20,8 @@ starting point for an agent to verify and fix, built from what the matched files
   of the proven width where a by-value type has no header yet;
 - compile-time checks (typedef char trick): sizeof, and offsetof of every named member; cl compiles the draft alone
   (/Zs) and a failing line is replaced by its fallback (a virtual keeps its slot as vfNN, a member becomes bytes).
+  The checks exist only while drafting: the written header has none (the original had no layout-assert typedefs,
+  and each one is a declaration VC8 counts; dev/linking.md section 2).
 The report says: compiles alone, size verified, offsets verified, conflicts left, repairs made.
 """
 
@@ -1384,7 +1386,7 @@ class Draft:
         return out
 
     # -- text
-    def render(self):
+    def render(self, checks=True):
         cls, name = self.cls, self.name
         head = [
             "#pragma once",
@@ -1401,7 +1403,8 @@ class Draft:
         )
         head.extend('#include "%s"' % i for i in incs)
         head.extend("#include <%s>" % s for s in sorted(self.needs.std))
-        head.append("#include <stddef.h>")
+        if checks:
+            head.append("#include <stddef.h>")  # offsetof, for the drafting checks
         defined = {cls}
         head += fwd_text(set(self.needs.fwd), defined)
         body = [""]
@@ -1414,6 +1417,8 @@ class Draft:
         body.append("};")
         body.extend("}" for _ in self.ns)
         chk = []
+        if not checks:
+            return "\n".join(head + body) + "\n"
         q = cls
         tag = re.sub(r"\W", "_", cls)
         for p in self.members:
@@ -1711,6 +1716,8 @@ def generate(cls, work=None, rounds=10):
             fixed += 1
         if not fixed:
             break
+    # the header itself carries no layout-assert typedefs: write it again without the drafting checks
+    path.write_text(d.render(checks=False), encoding="utf-8", newline="\n")
     report["bytes_members"] = d.repairs[:]
     report["compiles"] = rc == 0
     report["errors"] = (

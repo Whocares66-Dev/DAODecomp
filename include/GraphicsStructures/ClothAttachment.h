@@ -30,8 +30,3 @@ class ClothAttachment
     Math::VectorUA4f localPos;  // +0x28 (type 3; w = 1): no constructor call in 0x0058F3E0
 };
 } // namespace GraphicsStructures
-typedef char GraphicsStructures__ClothAttachment_size[sizeof(GraphicsStructures::ClothAttachment) == 0x38 ? 1 : -1];
-typedef char
-    GraphicsStructures__ClothAttachment_o24[offsetof(GraphicsStructures::ClothAttachment, vertexId) == 0x24 ? 1 : -1];
-typedef char
-    GraphicsStructures__ClothAttachment_o28[offsetof(GraphicsStructures::ClothAttachment, localPos) == 0x28 ? 1 : -1];

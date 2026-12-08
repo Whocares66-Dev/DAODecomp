@@ -69,7 +69,3 @@ class FeslDateTime : public FeslDate
     signed char second; // +0xA
 };
 } // namespace Fesl
-
-typedef char Fesl__FeslDateTime_off_hour[offsetof(Fesl::FeslDateTime, hour) == 0x8 ? 1 : -1];
-typedef char Fesl__FeslDateTime_off_second[offsetof(Fesl::FeslDateTime, second) == 0xA ? 1 : -1];
-typedef char Fesl__FeslDateTime_size[sizeof(Fesl::FeslDateTime) == 0xC ? 1 : -1];

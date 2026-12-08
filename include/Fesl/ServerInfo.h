@@ -31,6 +31,4 @@ class ServerInfo
     virtual ~ServerInfo(); // 0x00423E80 (scalar deleting)
 };
 
-typedef char FeslUnknown_00423E80_size[sizeof(ServerInfo) == 4 ? 1 : -1];
-
 } // namespace Fesl

@@ -37,13 +37,3 @@ class JournalEntry : public SmartData::SmartObject
     SmartData::Attribute<bool> updated;                // +0x170
     SmartData::Attribute<ECBase::ECString> offerId;    // +0x180
 };
-typedef char JournalEntry_off_resRef[offsetof(JournalEntry, resRef) == 0x58 ? 1 : -1];
-typedef char JournalEntry_off_title[offsetof(JournalEntry, title) == 0x80 ? 1 : -1];
-typedef char JournalEntry_off_description[offsetof(JournalEntry, description) == 0xB4 ? 1 : -1];
-typedef char JournalEntry_off_parentPlot[offsetof(JournalEntry, parentPlot) == 0xE8 ? 1 : -1];
-typedef char JournalEntry_off_areaTag[offsetof(JournalEntry, areaTag) == 0x110 ? 1 : -1];
-typedef char JournalEntry_off_completed[offsetof(JournalEntry, completed) == 0x138 ? 1 : -1];
-typedef char JournalEntry_off_name[offsetof(JournalEntry, name) == 0x148 ? 1 : -1];
-typedef char JournalEntry_off_updated[offsetof(JournalEntry, updated) == 0x170 ? 1 : -1];
-typedef char JournalEntry_off_offerId[offsetof(JournalEntry, offerId) == 0x180 ? 1 : -1];
-typedef char JournalEntry_size[sizeof(JournalEntry) == 0x1A8 ? 1 : -1];

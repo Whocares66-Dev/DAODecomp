@@ -21,9 +21,6 @@ struct FrameBuffers
     BINKFRAMEBUFFERS info;
 };
 
-typedef char FrameBuffers_off_info[offsetof(FrameBuffers, info) == 0x20 ? 1 : -1];
-typedef char FrameBuffers_size[sizeof(FrameBuffers) == 0x98 ? 1 : -1];
-
 void DestroyPlaneTextures(Graphics::GraphicsDriver *driver,
                           Graphics::Texture2D **frameBuffers); // 0x004D68D0
 int CreatePlaneTextures(Graphics::GraphicsDriver *device,

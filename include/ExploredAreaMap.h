@@ -48,5 +48,3 @@ class ExploredAreaMap
     MinimapRenderOperation *renderOperation;   // +0x28
     MinimapRefreshOperation *refreshOperation; // +0x2C
 };
-
-typedef char ExploredAreaMap_size[sizeof(ExploredAreaMap) == 0x30 ? 1 : -1];

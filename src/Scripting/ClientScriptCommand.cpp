@@ -498,30 +498,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include <stddef.h>
 
-namespace
-{
-typedef ECResMan::ResourceSource StdLayoutClass0;
-
-typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_map[offsetof(StdLayoutClass0, map) == 0x20 ? 1 : -1];
-
-typedef char StdOffset0_list[offsetof(StdLayoutClass0, list) == 0x50 ? 1 : -1];
-
-typedef char StdOffset0_priority[offsetof(StdLayoutClass0, priority) == 0x60 ? 1 : -1];
-
-typedef char StdOffset0_refCount[offsetof(StdLayoutClass0, refCount) == 0x64 ? 1 : -1];
-
-typedef char StdOffset0_closed[offsetof(StdLayoutClass0, closed) == 0x68 ? 1 : -1];
-
-typedef char StdOffset0_open[offsetof(StdLayoutClass0, open) == 0x69 ? 1 : -1];
-
-typedef char StdOffset0_flag6a[offsetof(StdLayoutClass0, flag6a) == 0x6A ? 1 : -1];
-
-typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1];
-
-} // namespace
-
 #include <list>
 #include "ObjectTimer.h"
 #include "CAIEvent.h"
@@ -4330,7 +4306,6 @@ int ClientScriptCommand::GETEFFECTS(int effectType, int argc)
 template <class Handler>
 static __forceinline CClientVirtualMachineCommands::CommandHandler FoldedClientCommandHandler(Handler handler)
 {
-    typedef char SameSize[sizeof(Handler) == sizeof(CClientVirtualMachineCommands::CommandHandler) ? 1 : -1];
     CClientVirtualMachineCommands::CommandHandler result;
     memcpy(&result, &handler, sizeof(result));
     return result;

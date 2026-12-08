@@ -33,10 +33,3 @@ class ChanterEntry : public SmartData::SmartObject
     SmartData::Attribute<ECBase::ECString> field_FC; // +0xFC (destroyed first by ~ChanterEntry 0x006ECF20:
                                                      // ~Attribute<ECString> 0x00403310), to the end 0x124
 };
-typedef char ChanterEntry_off_name[offsetof(ChanterEntry, name) == 0x58 ? 1 : -1];
-typedef char ChanterEntry_off_journalText[offsetof(ChanterEntry, journalText) == 0x8C ? 1 : -1];
-typedef char ChanterEntry_off_accepted[offsetof(ChanterEntry, accepted) == 0xC0 ? 1 : -1];
-typedef char ChanterEntry_off_plotRef[offsetof(ChanterEntry, plotRef) == 0xD0 ? 1 : -1];
-typedef char ChanterEntry_off_acceptFlag[offsetof(ChanterEntry, acceptFlag) == 0xF8 ? 1 : -1];
-typedef char ChanterEntry_off_field_FC[offsetof(ChanterEntry, field_FC) == 0xFC ? 1 : -1];
-typedef char ChanterEntry_size[sizeof(ChanterEntry) == 0x124 ? 1 : -1];

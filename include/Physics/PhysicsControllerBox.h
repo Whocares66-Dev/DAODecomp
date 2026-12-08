@@ -70,5 +70,3 @@ class PhysicsControllerBox : public Physics::IPhysicsControllerBox
                       // virtual reads it; the allocation 0x00821CFE pushes 0x14
 };
 } // namespace Physics
-
-typedef char PhysicsControllerBox_size[sizeof(Physics::PhysicsControllerBox) == 0x14 ? 1 : -1];

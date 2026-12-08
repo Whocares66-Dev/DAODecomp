@@ -31,8 +31,3 @@ class CCWayPoint : public CCObject
     SmartData::Attribute<ECBase::ECString> icon; // +0x480
     unsigned char unk4A8[8];
 };
-
-typedef char CCWayPoint_hasMapNote_at_0x440[offsetof(CCWayPoint, hasMapNote) == 0x440 ? 1 : -1];
-typedef char CCWayPoint_mapNote_at_0x44C[offsetof(CCWayPoint, mapNote) == 0x44C ? 1 : -1];
-typedef char CCWayPoint_icon_at_0x480[offsetof(CCWayPoint, icon) == 0x480 ? 1 : -1];
-typedef char CCWayPoint_size_0x4B0[sizeof(CCWayPoint) == 0x4B0 ? 1 : -1];

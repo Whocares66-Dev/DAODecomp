@@ -7,7 +7,6 @@
 // (this, commandId, argumentCount).
 template <class Handler> static __forceinline void *HandlerAddress(Handler handler)
 {
-    typedef char SingleWordHandler[sizeof(Handler) == sizeof(void *) ? 1 : -1];
     void *address;
     memcpy(&address, &handler, sizeof(address));
     return address;

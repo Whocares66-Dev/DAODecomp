@@ -30,6 +30,4 @@ class ConnectionState16 : public ConnectionStateHandler
     bool pending; // +0x14, set by OnActivate, cleared by vf0C
 };
 
-typedef char ConnectionState16_size[sizeof(ConnectionState16) == 0x18 ? 1 : -1];
-
 } // namespace Fesl

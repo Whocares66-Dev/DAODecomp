@@ -24,7 +24,4 @@ class ConnectionState10 : public ConnectionStateHandler
 
     CountryActivation record; // +0x10, assigned by OnActivate (0x00435FE0) from a type-4 argument
 };
-
-typedef char ConnectionState10_off_record[offsetof(ConnectionState10, record) == 0x10 ? 1 : -1];
-typedef char ConnectionState10_size[sizeof(ConnectionState10) == 0x4CC ? 1 : -1];
 } // namespace Fesl

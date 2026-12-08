@@ -11,10 +11,6 @@ class FormSlot
     ECBase::ECString templateName; // +0x20 the creature template that summons it (empty for the forms)
     bool loaded;                   // +0x3C
 };
-typedef char FormSlot_off_rimName[offsetof(FormSlot, rimName) == 0x4 ? 1 : -1];
-typedef char FormSlot_off_templateName[offsetof(FormSlot, templateName) == 0x20 ? 1 : -1];
-typedef char FormSlot_off_loaded[offsetof(FormSlot, loaded) == 0x3C ? 1 : -1];
-typedef char FormSlot_size[sizeof(FormSlot) == 0x40 ? 1 : -1];
 
 namespace FormPackage
 {

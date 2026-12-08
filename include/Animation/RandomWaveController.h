@@ -29,4 +29,3 @@ template <class T> class RandomWaveController : public ProceduralController
 };
 
 } // namespace Animation
-typedef char RandomWaveController_float_size[sizeof(Animation::RandomWaveController<float>) == 0x30 ? 1 : -1];

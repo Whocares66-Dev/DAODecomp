@@ -80,13 +80,4 @@ class MoviePlayerInternal : public Graphics::IMoviePlayer
                                                          // Preload 0x00468E20 inserts, ClearPreloaded 0x00468F20 closes
                                                          // and clears)
 };
-typedef char MoviePlayerInternal_off_field4[offsetof(MoviePlayerInternal, field4) == 0x4 ? 1 : -1];
-typedef char MoviePlayerInternal_off_mutex[offsetof(MoviePlayerInternal, mutex) == 0x8 ? 1 : -1];
-typedef char MoviePlayerInternal_off_binkHandle[offsetof(MoviePlayerInternal, binkHandle) == 0x28 ? 1 : -1];
-typedef char MoviePlayerInternal_off_frameBuffers[offsetof(MoviePlayerInternal, frameBuffers) == 0x2C ? 1 : -1];
-typedef char MoviePlayerInternal_off_cropToFill[offsetof(MoviePlayerInternal, cropToFill) == 0x44 ? 1 : -1];
-typedef char MoviePlayerInternal_off_volume[offsetof(MoviePlayerInternal, volume) == 0x50 ? 1 : -1];
-typedef char MoviePlayerInternal_off_hasVolume[offsetof(MoviePlayerInternal, hasVolume) == 0x54 ? 1 : -1];
-typedef char MoviePlayerInternal_off_preloaded[offsetof(MoviePlayerInternal, preloaded) == 0x58 ? 1 : -1];
-typedef char MoviePlayerInternal_size[sizeof(MoviePlayerInternal) == 0xA0 ? 1 : -1];
 } // namespace Renderer

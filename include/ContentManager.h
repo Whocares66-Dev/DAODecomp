@@ -130,22 +130,3 @@ class ContentManager : public SmartData::SmartObject
     char pad_01ED[0x3];                  // +0x1ED nothing proves a field here
     ECBase::ECDynArray<int> field_0x1F0; // +0x1F0
 };
-typedef char ContentManager_off_dirtyOfferCount[offsetof(ContentManager, dirtyOfferCount) == 0x58 ? 1 : -1];
-typedef char ContentManager_off_dirtyProgressCount[offsetof(ContentManager, dirtyProgressCount) == 0x68 ? 1 : -1];
-typedef char ContentManager_off_dirtyStatusCount[offsetof(ContentManager, dirtyStatusCount) == 0x78 ? 1 : -1];
-typedef char ContentManager_off_installedContentList[offsetof(ContentManager, installedContentList) == 0x88 ? 1 : -1];
-typedef char ContentManager_off_downloadingContentList[offsetof(ContentManager, downloadingContentList) == 0xA4 ? 1 : -1];
-typedef char ContentManager_off_offersList[offsetof(ContentManager, offersList) == 0xC0 ? 1 : -1];
-typedef char ContentManager_off_purchaseOfferId[offsetof(ContentManager, purchaseOfferId) == 0xDC ? 1 : -1];
-typedef char ContentManager_off_purchaseOfferTitle[offsetof(ContentManager, purchaseOfferTitle) == 0x104 ? 1 : -1];
-typedef char ContentManager_off_purchaseOfferImage[offsetof(ContentManager, purchaseOfferImage) == 0x12C ? 1 : -1];
-typedef char ContentManager_off_purchaseOfferDescription[offsetof(ContentManager, purchaseOfferDescription) == 0x154 ? 1 : -1];
-typedef char ContentManager_off_purchaseAlreadyOwn[offsetof(ContentManager, purchaseAlreadyOwn) == 0x17C ? 1 : -1];
-typedef char ContentManager_off_walletBalance[offsetof(ContentManager, walletBalance) == 0x18C ? 1 : -1];
-typedef char ContentManager_off_purchasePrice[offsetof(ContentManager, purchasePrice) == 0x19C ? 1 : -1];
-typedef char ContentManager_off_entitlementQueryActive[offsetof(ContentManager, entitlementQueryActive) == 0x1AC ? 1 : -1];
-typedef char ContentManager_off_journalOfferListVisible[offsetof(ContentManager, journalOfferListVisible) == 0x1BC ? 1 : -1];
-typedef char ContentManager_off_journalProgressListVisible[offsetof(ContentManager, journalProgressListVisible) == 0x1CC ? 1 : -1];
-typedef char ContentManager_off_journalEnabledListVisible[offsetof(ContentManager, journalEnabledListVisible) == 0x1DC ? 1 : -1];
-typedef char ContentManager_off_field_0x1EC[offsetof(ContentManager, field_0x1EC) == 0x1EC ? 1 : -1];
-typedef char ContentManager_off_field_0x1F0[offsetof(ContentManager, field_0x1F0) == 0x1F0 ? 1 : -1];

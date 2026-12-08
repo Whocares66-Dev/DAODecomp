@@ -91,31 +91,6 @@ static inline bool NotEqualString(ECBase::ECString &lhs, const ECBase::ECString 
 
 #include <stddef.h>
 
-namespace
-{
-typedef LockerUploadRequest StdLayoutClass0;
-
-typedef char StdOffset0_buffer[offsetof(StdLayoutClass0, buffer) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_bufferSize[offsetof(StdLayoutClass0, bufferSize) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_fileName[offsetof(StdLayoutClass0, fileName) == 0x8 ? 1 : -1];
-
-typedef char StdOffset0_directory[offsetof(StdLayoutClass0, directory) == 0x24 ? 1 : -1];
-
-typedef char StdOffset0_description[offsetof(StdLayoutClass0, description) == 0x40 ? 1 : -1];
-
-typedef char StdOffset0_resourceType[offsetof(StdLayoutClass0, resourceType) == 0x5C ? 1 : -1];
-
-typedef char StdOffset0_category[offsetof(StdLayoutClass0, category) == 0x60 ? 1 : -1];
-
-typedef char StdOffset0_overwrite[offsetof(StdLayoutClass0, overwrite) == 0x64 ? 1 : -1];
-
-typedef char StdOffset0_isPublic[offsetof(StdLayoutClass0, isPublic) == 0x65 ? 1 : -1];
-
-typedef char StdOffset0_silent[offsetof(StdLayoutClass0, silent) == 0x66 ? 1 : -1];
-
-} // namespace
 #include <windows.h>
 #include "ECBase/ECDynArray.h"
 

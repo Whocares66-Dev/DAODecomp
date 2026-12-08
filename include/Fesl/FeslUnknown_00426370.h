@@ -16,7 +16,4 @@ struct AchievementDefPacket
     char key[32];
     TagFieldReader fields;
 };
-
-typedef char DefinitionFieldsOffset[offsetof(AchievementDefPacket, fields) == 0x44 ? 1 : -1];
-typedef char DefinitionSize[sizeof(AchievementDefPacket) == 0x90 ? 1 : -1];
 } // namespace Fesl

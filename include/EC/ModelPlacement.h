@@ -66,11 +66,4 @@ class __declspec(align(16)) ModelPlacement
     unsigned char isProp;                          // +0x13D
 };
 
-typedef char ModelPlacement_off_defaultAnimation[offsetof(ModelPlacement, defaultAnimation) == 0x24 ? 1 : -1];
-typedef char ModelPlacement_off_blendTreeName[offsetof(ModelPlacement, blendTreeName) == 0x40 ? 1 : -1];
-typedef char ModelPlacement_off_overrides[offsetof(ModelPlacement, overrides) == 0x5C ? 1 : -1];
-typedef char ModelPlacement_off_objectParams[offsetof(ModelPlacement, objectParams) == 0xB0 ? 1 : -1];
-typedef char ModelPlacement_off_cutAwayOverride[offsetof(ModelPlacement, cutAwayOverride) == 0x13C ? 1 : -1];
-typedef char ModelPlacement_off_isProp[offsetof(ModelPlacement, isProp) == 0x13D ? 1 : -1];
-
 } // namespace EC

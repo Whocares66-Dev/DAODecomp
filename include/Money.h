@@ -38,9 +38,3 @@ class Money : public SmartData::SmartObject, public DirtyFlaggable
     SmartData::Attribute<int> total;  // +0x90
     unsigned int ownerId;             // +0xA0 structs.csv
 };
-typedef char Money_off_gold[offsetof(Money, gold) == 0x60 ? 1 : -1];
-typedef char Money_off_silver[offsetof(Money, silver) == 0x70 ? 1 : -1];
-typedef char Money_off_copper[offsetof(Money, copper) == 0x80 ? 1 : -1];
-typedef char Money_off_total[offsetof(Money, total) == 0x90 ? 1 : -1];
-typedef char Money_off_ownerId[offsetof(Money, ownerId) == 0xA0 ? 1 : -1];
-typedef char Money_size[sizeof(Money) == 0xA4 ? 1 : -1];

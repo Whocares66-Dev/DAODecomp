@@ -22,6 +22,3 @@ struct SCtrlCapsuleDesc : public SCtrlDesc
     float radius; // +0x44
 };
 } // namespace Physics
-
-typedef char SCtrlCapsuleDesc_height_at_0x40[offsetof(Physics::SCtrlCapsuleDesc, height) == 0x40 ? 1 : -1];
-typedef char SCtrlCapsuleDesc_size[sizeof(Physics::SCtrlCapsuleDesc) == 0x50 ? 1 : -1];

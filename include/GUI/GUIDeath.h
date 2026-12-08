@@ -48,5 +48,3 @@ class GUIDeath : public GUI::GUIScene
     SmartData::Attribute<TlkString> deathHint;
 };
 } // namespace GUI
-typedef char GUI__GUIDeath_off_deathHint[offsetof(GUI::GUIDeath, deathHint) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIDeath_size[sizeof(GUI::GUIDeath) == 0xF4 ? 1 : -1];

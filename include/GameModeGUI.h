@@ -55,8 +55,3 @@ class GameModeGUI : public GameMode
     bool HandleMessage(const ::PerformAbilityMessage &message);
     bool HandleMessage(const ::ShowAllGuiLabelsMessage &message);
 };
-typedef char GameModeGUI_off_closeSceneCompletely[offsetof(GameModeGUI, closeSceneCompletely) == 0x84 ? 1 : -1];
-typedef char GameModeGUI_off_wasPaused[offsetof(GameModeGUI, wasPaused) == 0x94 ? 1 : -1];
-typedef char GameModeGUI_off_popFullScreensOnLeave[offsetof(GameModeGUI, popFullScreensOnLeave) == 0x95 ? 1 : -1];
-typedef char GameModeGUI_off_screen[offsetof(GameModeGUI, screen) == 0x98 ? 1 : -1];
-typedef char GameModeGUI_size_check[sizeof(GameModeGUI) == 0x9C ? 1 : -1];

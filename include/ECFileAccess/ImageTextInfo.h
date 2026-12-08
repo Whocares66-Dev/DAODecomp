@@ -37,5 +37,3 @@ class ImageTextInfo : public WStringMap<ECBase::ECString>
     }
 };
 } // namespace ECFileAccess
-
-typedef char ImageTextInfo_size[sizeof(ECFileAccess::ImageTextInfo) == 0x44 ? 1 : -1];

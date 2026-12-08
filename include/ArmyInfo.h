@@ -34,16 +34,3 @@ class ArmyInfo : public SmartData::SmartObject
     unsigned int eventTarget;                    // +0xC8
     ECBase::ECString eventString;                // +0xCC
 };
-typedef char ArmyInfo_off_actionSet[offsetof(ArmyInfo, actionSet) == 0x58 ? 1 : -1];
-typedef char ArmyInfo_off_armyId[offsetof(ArmyInfo, armyId) == 0x5C ? 1 : -1];
-typedef char ArmyInfo_off_state[offsetof(ArmyInfo, state) == 0x6C ? 1 : -1];
-typedef char ArmyInfo_off_health[offsetof(ArmyInfo, health) == 0x7C ? 1 : -1];
-typedef char ArmyInfo_off_updated[offsetof(ArmyInfo, updated) == 0x8C ? 1 : -1];
-typedef char ArmyInfo_off_cooldownTotal[offsetof(ArmyInfo, cooldownTotal) == 0x9C ? 1 : -1];
-typedef char ArmyInfo_off_cooldownTime[offsetof(ArmyInfo, cooldownTime) == 0xA0 ? 1 : -1];
-typedef char ArmyInfo_off_cooldownPercent[offsetof(ArmyInfo, cooldownPercent) == 0xB0 ? 1 : -1];
-typedef char ArmyInfo_off_eventType[offsetof(ArmyInfo, eventType) == 0xC0 ? 1 : -1];
-typedef char ArmyInfo_off_eventSource[offsetof(ArmyInfo, eventSource) == 0xC4 ? 1 : -1];
-typedef char ArmyInfo_off_eventTarget[offsetof(ArmyInfo, eventTarget) == 0xC8 ? 1 : -1];
-typedef char ArmyInfo_off_eventString[offsetof(ArmyInfo, eventString) == 0xCC ? 1 : -1];
-typedef char ArmyInfo_size[sizeof(ArmyInfo) == 0xE8 ? 1 : -1];

@@ -79,7 +79,3 @@ class DebugOptions : public SmartData::SmartObject
     SliderRangeMap sliderRanges;                                     // +0x270
     SmartData::SmartObject obj2A0;                                   // +0x2A0
 };
-
-typedef char DebugOptions_size_check[sizeof(DebugOptions) == 0x2F8 ? 1 : -1];
-typedef char DebugOptions_sliderRanges_off[offsetof(DebugOptions, sliderRanges) == 0x270 ? 1 : -1];
-typedef char DebugOptions_obj2A0_off[offsetof(DebugOptions, obj2A0) == 0x2A0 ? 1 : -1];

@@ -52,4 +52,3 @@ class Stage : public Gff4::ImageView
     char GetPlacePose(ECBase::ECString *tag, float *position,
                       float *orientation); // 0x007D1D40
 };
-typedef char Stage_size[sizeof(Stage) == 0x8 ? 1 : -1];

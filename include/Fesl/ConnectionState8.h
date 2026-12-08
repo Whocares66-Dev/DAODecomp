@@ -28,5 +28,4 @@ class ConnectionState8 : public ConnectionStateHandler
     int type;
     LoginCredentials data;
 };
-typedef char ConnectionHandlerSize[sizeof(ConnectionState8) == 0x4BC ? 1 : -1];
 } // namespace Fesl

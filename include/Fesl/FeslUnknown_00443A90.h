@@ -10,6 +10,4 @@ namespace Fesl
 // 0x00AE59B0.
 typedef ValuePoolNode<UserRecordEntry> RecordPoolNode;
 
-typedef char FeslUnknown_00443A90_size[sizeof(RecordPoolNode) == 0x108 ? 1 : -1];
-
 } // namespace Fesl

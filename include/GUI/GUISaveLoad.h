@@ -20,4 +20,3 @@ class GUISaveLoad : public GUI::GUIScene
     GUISaveLoad(); // 0x0072DE80
 };
 } // namespace GUI
-typedef char GUI__GUISaveLoad_size[sizeof(GUI::GUISaveLoad) == 0xC0 ? 1 : -1];

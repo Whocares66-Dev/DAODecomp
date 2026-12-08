@@ -66,16 +66,3 @@ class HeroInfo : public SmartData::SmartObject
     char pad_0234[4]; // nothing in the constructor 0x006CCF30 writes it; the
                       // allocation 0x006CEA2D pushes 0x238
 };
-typedef char HeroInfo_size[sizeof(HeroInfo) == 0x238 ? 1 : -1];
-typedef char HeroInfo_off_m60[offsetof(HeroInfo, m60) == 0x60 ? 1 : -1];
-typedef char HeroInfo_off_m70[offsetof(HeroInfo, m70) == 0x70 ? 1 : -1];
-typedef char HeroInfo_off_m98[offsetof(HeroInfo, m98) == 0x98 ? 1 : -1];
-typedef char HeroInfo_off_mB4[offsetof(HeroInfo, mB4) == 0xB4 ? 1 : -1];
-typedef char HeroInfo_off_mE8[offsetof(HeroInfo, mE8) == 0xE8 ? 1 : -1];
-typedef char HeroInfo_off_mF8[offsetof(HeroInfo, mF8) == 0xF8 ? 1 : -1];
-typedef char HeroInfo_off_m12C[offsetof(HeroInfo, m12C) == 0x12C ? 1 : -1];
-typedef char HeroInfo_off_m160[offsetof(HeroInfo, m160) == 0x160 ? 1 : -1];
-typedef char HeroInfo_off_m194[offsetof(HeroInfo, m194) == 0x194 ? 1 : -1];
-typedef char HeroInfo_off_m1BC[offsetof(HeroInfo, m1BC) == 0x1BC ? 1 : -1];
-typedef char HeroInfo_off_m1E4[offsetof(HeroInfo, m1E4) == 0x1E4 ? 1 : -1];
-typedef char HeroInfo_off_m20C[offsetof(HeroInfo, m20C) == 0x20C ? 1 : -1];

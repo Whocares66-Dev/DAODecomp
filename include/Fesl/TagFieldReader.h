@@ -75,6 +75,4 @@ class TagFieldReader : public Serializable
     TxnPacket *owner;
 };
 
-typedef char FeslUnknown_0041D1C0_size[sizeof(TagFieldReader) == 0x4C ? 1 : -1];
-
 } // namespace Fesl

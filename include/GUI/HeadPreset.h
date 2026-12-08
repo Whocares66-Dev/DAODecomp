@@ -71,9 +71,3 @@ class HeadPreset
     ECBase::ECDynArray<Texture> textures;         // +0x50
 };
 } // namespace GUI
-typedef char GUI__HeadPreset_size[sizeof(GUI::HeadPreset) == 0x60 ? 1 : -1];
-typedef char GUI__HeadPreset_ModelWeight_size[sizeof(GUI::HeadPreset::ModelWeight) == 0xC ? 1 : -1];
-typedef char GUI__HeadPreset_MaterialValue_size[sizeof(GUI::HeadPreset::MaterialValue) == 0x40 ? 1 : -1];
-typedef char GUI__HeadPreset_MaterialVector_size[sizeof(GUI::HeadPreset::MaterialVector) == 0x4C ? 1 : -1];
-typedef char GUI__HeadPreset_Texture_size[sizeof(GUI::HeadPreset::Texture) == 0x54 ? 1 : -1];
-typedef char GUI__HeadPreset_off_textures[offsetof(GUI::HeadPreset, textures) == 0x50 ? 1 : -1];

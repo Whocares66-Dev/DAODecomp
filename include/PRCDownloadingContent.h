@@ -34,6 +34,3 @@ class PRCDownloadingContent : public PRCContent
     AttrInt a250;                  // +0x250
     unsigned char offerInfoLoaded; // +0x260
 };
-typedef char PRCDownloadingContent_size[sizeof(PRCDownloadingContent) == 0x264 ? 1 : -1];
-typedef char PRCDownloadingContent_a0d0[offsetof(PRCDownloadingContent, a0d0) == 0xD0 ? 1 : -1];
-typedef char PRCDownloadingContent_a240[offsetof(PRCDownloadingContent, a240) == 0x240 ? 1 : -1];

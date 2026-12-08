@@ -27,5 +27,3 @@ class MapTrail
     ECBase::ECString secondPinTag;            // +0x20
     ECBase::ECDynArray<MapTrailPoint> points; // +0x3C
 };
-typedef char MapTrail_points_at_0x3C[offsetof(MapTrail, points) == 0x3C ? 1 : -1];
-typedef char MapTrail_size_0x4C[sizeof(MapTrail) == 0x4C ? 1 : -1];

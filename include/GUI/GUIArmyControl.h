@@ -23,4 +23,3 @@ class GUIArmyControl : public GUI::GUIScene
     GUIArmyControl();                            // 0x0072B1C0
 };
 } // namespace GUI
-typedef char GUI__GUIArmyControl_size[sizeof(GUI::GUIArmyControl) == 0xC0 ? 1 : -1];

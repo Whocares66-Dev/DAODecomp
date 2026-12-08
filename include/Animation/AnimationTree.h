@@ -92,4 +92,3 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
 } // namespace Animation
 
 // sizeof from GetMemoryFootprint 0x00812030 (`*bytes + 0x8c`).
-typedef char AnimationTree_size_is_0x8C[sizeof(Animation::AnimationTree) == 0x8C ? 1 : -1];

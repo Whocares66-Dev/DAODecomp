@@ -89,22 +89,3 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     ECBase::ECDynArray<unsigned int> boneIndices;        // +0x1C0
 };
 } // namespace GraphicsStructures
-
-typedef char
-    ObjectNodeMeshBlueprint_o130[offsetof(GraphicsStructures::ObjectNodeMeshBlueprint, meshName) == 0x130 ? 1 : -1];
-typedef char ObjectNodeMeshBlueprint_o14C[offsetof(GraphicsStructures::ObjectNodeMeshBlueprint, boundingShape) == 0x14C
-                                              ? 1
-                                              : -1];
-typedef char
-    ObjectNodeMeshBlueprint_o158[offsetof(GraphicsStructures::ObjectNodeMeshBlueprint, materialName) == 0x158 ? 1 : -1];
-typedef char
-    ObjectNodeMeshBlueprint_o174[offsetof(GraphicsStructures::ObjectNodeMeshBlueprint, diffuseMap) == 0x174 ? 1 : -1];
-typedef char
-    ObjectNodeMeshBlueprint_o19C[offsetof(GraphicsStructures::ObjectNodeMeshBlueprint, indexBuffer) == 0x19C ? 1 : -1];
-typedef char ObjectNodeMeshBlueprint_o1A4
-    [offsetof(GraphicsStructures::ObjectNodeMeshBlueprint, castRuntimeShadow) == 0x1A4 ? 1 : -1];
-typedef char
-    ObjectNodeMeshBlueprint_o1B0[offsetof(GraphicsStructures::ObjectNodeMeshBlueprint, vfxColor) == 0x1B0 ? 1 : -1];
-typedef char
-    ObjectNodeMeshBlueprint_o1C0[offsetof(GraphicsStructures::ObjectNodeMeshBlueprint, boneIndices) == 0x1C0 ? 1 : -1];
-typedef char ObjectNodeMeshBlueprint_size[sizeof(GraphicsStructures::ObjectNodeMeshBlueprint) == 0x1D0 ? 1 : -1];

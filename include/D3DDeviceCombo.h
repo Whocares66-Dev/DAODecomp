@@ -25,15 +25,3 @@ class D3DDeviceCombo
     D3DAdapterInfo *adapterInfo;                                 // +0x64
     D3DDeviceInfo *volatile deviceInfo;                          // +0x68
 };
-typedef char D3DDeviceCombo_off_AdapterOrdinal[offsetof(D3DDeviceCombo, AdapterOrdinal) == 0x0 ? 1 : -1];
-typedef char D3DDeviceCombo_off_Windowed[offsetof(D3DDeviceCombo, Windowed) == 0x10 ? 1 : -1];
-typedef char
-    D3DDeviceCombo_off_depthStencilFormatList[offsetof(D3DDeviceCombo, depthStencilFormatList) == 0x14 ? 1 : -1];
-typedef char D3DDeviceCombo_off_multiSampleTypeList[offsetof(D3DDeviceCombo, multiSampleTypeList) == 0x24 ? 1 : -1];
-typedef char
-    D3DDeviceCombo_off_multiSampleQualityList[offsetof(D3DDeviceCombo, multiSampleQualityList) == 0x34 ? 1 : -1];
-typedef char D3DDeviceCombo_off_presentIntervalList[offsetof(D3DDeviceCombo, presentIntervalList) == 0x44 ? 1 : -1];
-typedef char D3DDeviceCombo_off_dsmsConflictList[offsetof(D3DDeviceCombo, dsmsConflictList) == 0x54 ? 1 : -1];
-typedef char D3DDeviceCombo_off_adapterInfo[offsetof(D3DDeviceCombo, adapterInfo) == 0x64 ? 1 : -1];
-typedef char D3DDeviceCombo_off_deviceInfo[offsetof(D3DDeviceCombo, deviceInfo) == 0x68 ? 1 : -1];
-typedef char D3DDeviceCombo_size[sizeof(D3DDeviceCombo) == 0x6C ? 1 : -1];

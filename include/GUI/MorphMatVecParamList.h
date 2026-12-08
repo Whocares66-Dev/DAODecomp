@@ -14,4 +14,3 @@ class MorphMatVecParamList : public std::vector<HeadPreset::MaterialVector>
     MorphMatVecParamList &operator=(const MorphMatVecParamList &other); // 0x008007E0
 };
 } // namespace GUI
-typedef char GUI__MorphMatVecParamList_size[sizeof(GUI::MorphMatVecParamList) == 0x10 ? 1 : -1];

@@ -195,18 +195,6 @@ template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(E
 
 void operator delete(void *p);
 
-namespace
-{
-typedef EC::Cutscene::Actor::ActionSound StdLayoutPlayMovie;
-
-typedef char StdOffset0_event[offsetof(StdLayoutPlayMovie, event) == 0x28 ? 1 : -1];
-
-typedef char StdOffset0_eventPath[offsetof(StdLayoutPlayMovie, eventPath) == 0x2C ? 1 : -1];
-
-typedef char StdOffset0_playing[offsetof(StdLayoutPlayMovie, playing) == 0x48 ? 1 : -1];
-
-} // namespace
-
 typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
 
 namespace EC
@@ -266,30 +254,6 @@ struct WStrBuf
 {
     int pad[7];
 };
-
-namespace
-{
-typedef EC::Cutscene::Actor::ActionPlayMovie StdLayoutAnimateFace;
-
-typedef char StdOffset0_path[offsetof(StdLayoutAnimateFace, path) == 0x28 ? 1 : -1];
-
-typedef char StdOffset0_unk44[offsetof(StdLayoutAnimateFace, movieStarted) == 0x44 ? 1 : -1];
-
-typedef EC::Cutscene::Actor::ActionAnimateFace StdLayoutClass2;
-
-typedef char StdOffset0_wsA[offsetof(StdLayoutClass2, wsA) == 0x28 ? 1 : -1];
-
-typedef char StdOffset0_wsB[offsetof(StdLayoutClass2, wsB) == 0x44 ? 1 : -1];
-
-typedef char StdOffset0_pendingStart[offsetof(StdLayoutClass2, pendingStart) == 0x60 ? 1 : -1];
-
-typedef char StdOffset0_pad_0061[offsetof(StdLayoutClass2, pad_0061) == 0x61 ? 1 : -1];
-
-typedef char StdOffset0_headMove[offsetof(StdLayoutClass2, headMove) == 0x64 ? 1 : -1];
-
-typedef char StdOffset0_loc68[offsetof(StdLayoutClass2, loc68) == 0x68 ? 1 : -1];
-
-} // namespace
 
 typedef std::wstring WideString;
 
@@ -482,16 +446,6 @@ typedef FrameAction::Key Key;
 typedef FrameAction::ParameterValue ParameterValue;
 
 #include "Elem16.h"
-
-namespace
-{
-typedef Elem16 StdLayoutClass3;
-
-typedef char StdOffset0_list0[offsetof(StdLayoutClass3, list0) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_d[offsetof(StdLayoutClass3, d) == 0xC ? 1 : -1];
-
-} // namespace
 
 template __declspec(noinline) void CurveVector::resize(size_type);
 

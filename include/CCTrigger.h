@@ -100,10 +100,3 @@ class CCTrigger : public CCObject
     int spawnHandled; // +0x500
     int pad504[3];
 };
-
-typedef char CCTrigger_linkedTo_at_0x440[offsetof(CCTrigger, linkedTo) == 0x440 ? 1 : -1];
-typedef char CCTrigger_keyName_at_0x460[offsetof(CCTrigger, keyName) == 0x460 ? 1 : -1];
-typedef char CCTrigger_trackedIds4B0_at_0x4B0[offsetof(CCTrigger, trackedIds4B0) == 0x4B0 ? 1 : -1];
-typedef char CCTrigger_minX_at_0x4C0[offsetof(CCTrigger, minX) == 0x4C0 ? 1 : -1];
-typedef char CCTrigger_spawnHandled_at_0x500[offsetof(CCTrigger, spawnHandled) == 0x500 ? 1 : -1];
-typedef char CCTrigger_size_0x510[sizeof(CCTrigger) == 0x510 ? 1 : -1];

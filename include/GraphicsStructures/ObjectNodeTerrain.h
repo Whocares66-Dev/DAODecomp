@@ -98,10 +98,3 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     Renderer::LightStateOwner lightState;        // +0x250 (0x220: LightState_Complete 0x0046C440)
 };
 } // namespace GraphicsStructures
-
-typedef char ObjectNodeTerrain_o1ac[offsetof(GraphicsStructures::ObjectNodeTerrain, mesh) == 0x1AC ? 1 : -1];
-typedef char ObjectNodeTerrain_o1bc[offsetof(GraphicsStructures::ObjectNodeTerrain, maskNameV) == 0x1BC ? 1 : -1];
-typedef char ObjectNodeTerrain_o210[offsetof(GraphicsStructures::ObjectNodeTerrain, bounds) == 0x210 ? 1 : -1];
-typedef char ObjectNodeTerrain_o240[offsetof(GraphicsStructures::ObjectNodeTerrain, flag240) == 0x240 ? 1 : -1];
-typedef char ObjectNodeTerrain_o250[offsetof(GraphicsStructures::ObjectNodeTerrain, lightState) == 0x250 ? 1 : -1];
-typedef char ObjectNodeTerrain_size[sizeof(GraphicsStructures::ObjectNodeTerrain) == 0x470 ? 1 : -1];

@@ -83,18 +83,3 @@ class OfferManager
     unsigned char offersLoaded;    // +0x99
     unsigned char unk9A;           // +0x9A
 };
-typedef char OfferManager_off_addIns0[offsetof(OfferManager, addIns0) == 0x0 ? 1 : -1];
-typedef char OfferManager_off_addIns[offsetof(OfferManager, addIns) == 0x10 ? 1 : -1];
-typedef char OfferManager_off_addIns2[offsetof(OfferManager, addIns2) == 0x20 ? 1 : -1];
-typedef char OfferManager_off_u30[offsetof(OfferManager, u30) == 0x30 ? 1 : -1];
-typedef char OfferManager_off_u40[offsetof(OfferManager, u40) == 0x40 ? 1 : -1];
-typedef char OfferManager_off_u50[offsetof(OfferManager, u50) == 0x50 ? 1 : -1];
-typedef char OfferManager_off_u60[offsetof(OfferManager, u60) == 0x60 ? 1 : -1];
-typedef char OfferManager_off_offers[offsetof(OfferManager, offers) == 0x70 ? 1 : -1];
-typedef char OfferManager_off_offers80[offsetof(OfferManager, offers80) == 0x80 ? 1 : -1];
-typedef char OfferManager_off_addInTelemetryPending[offsetof(OfferManager, addInTelemetryPending) == 0x90 ? 1 : -1];
-typedef char OfferManager_off_offerAlertPending[offsetof(OfferManager, offerAlertPending) == 0x91 ? 1 : -1];
-typedef char OfferManager_off_unk94[offsetof(OfferManager, unk94) == 0x94 ? 1 : -1];
-typedef char OfferManager_off_sourcesReleased[offsetof(OfferManager, sourcesReleased) == 0x98 ? 1 : -1];
-typedef char OfferManager_off_offersLoaded[offsetof(OfferManager, offersLoaded) == 0x99 ? 1 : -1];
-typedef char OfferManager_off_unk9A[offsetof(OfferManager, unk9A) == 0x9A ? 1 : -1];

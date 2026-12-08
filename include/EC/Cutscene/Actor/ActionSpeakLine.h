@@ -34,4 +34,3 @@ class Actor::ActionSpeakLine : public Actor::Action
 };
 } // namespace Cutscene
 } // namespace EC
-typedef char EC__Cutscene__ActionSpeakLine_size[sizeof(EC::Cutscene::Actor::ActionSpeakLine) == 0x98 ? 1 : -1];

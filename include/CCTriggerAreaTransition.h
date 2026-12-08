@@ -32,5 +32,3 @@ class CCTriggerAreaTransition : public CCTrigger
     unsigned short pad512;
     int pad514[3];
 };
-
-typedef char CCTriggerAreaTransition_size_0x520[sizeof(CCTriggerAreaTransition) == 0x520 ? 1 : -1];

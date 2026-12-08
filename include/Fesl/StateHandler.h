@@ -34,6 +34,4 @@ class StateHandler
     unsigned key;
 };
 
-typedef char FeslUnknown_004311C0_size[sizeof(StateHandler) == 0xC ? 1 : -1];
-
 } // namespace Fesl

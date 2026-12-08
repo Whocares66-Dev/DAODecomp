@@ -21,8 +21,4 @@ class UserKey
     __int64 highKey; // +0x10
 };
 
-typedef char Fesl__FeslUnknown_004424B0_off_lowKey[offsetof(UserKey, lowKey) == 0x08 ? 1 : -1];
-typedef char Fesl__FeslUnknown_004424B0_off_highKey[offsetof(UserKey, highKey) == 0x10 ? 1 : -1];
-typedef char Fesl__FeslUnknown_004424B0_size[sizeof(UserKey) == 0x18 ? 1 : -1];
-
 } // namespace Fesl

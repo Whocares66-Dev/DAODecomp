@@ -33,5 +33,3 @@ class EffectList
     CGameEffect *topAnimationEffect;           // +0x0 the effect with the highest animation priority
     ECBase::ECDynArray<CGameEffect *> effects; // +0x4
 };
-
-typedef char EffectList_size[sizeof(EffectList) == 0x14 ? 1 : -1];

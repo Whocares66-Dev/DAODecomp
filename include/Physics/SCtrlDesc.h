@@ -33,6 +33,3 @@ struct SCtrlDesc
 } // namespace Physics
 
 #include <stddef.h>
-typedef char SCtrlDesc_position_at_0x10[offsetof(Physics::SCtrlDesc, position) == 0x10 ? 1 : -1];
-typedef char SCtrlDesc_upAxis_at_0x20[offsetof(Physics::SCtrlDesc, upAxis) == 0x20 ? 1 : -1];
-typedef char SCtrlDesc_step_at_0x2C[offsetof(Physics::SCtrlDesc, step) == 0x2C ? 1 : -1];

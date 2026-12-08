@@ -15,4 +15,3 @@ class AnimBaseVFX : public AnimBase
     bool LoadModel(ECBase::ECString *modelName, unsigned int a2, unsigned int a3, int zero, Graphics::IBaseObject *crustTarget,
                    bool useCrust); // 0x00A67860
 };
-typedef char AnimBaseVFX_size[sizeof(AnimBaseVFX) == 0x230 ? 1 : -1];

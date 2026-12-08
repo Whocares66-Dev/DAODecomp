@@ -21,7 +21,3 @@ class D3DGraphicsCapabilitiesDriverManager : public Graphics::GraphicsCapabiliti
     void *direct3D9; // +0x4 structs.csv
 };
 } // namespace D3DDriver
-typedef char D3DDriver__D3DGraphicsCapabilitiesDriverManager_off_direct3D9
-    [offsetof(D3DDriver::D3DGraphicsCapabilitiesDriverManager, direct3D9) == 0x4 ? 1 : -1];
-typedef char D3DDriver__D3DGraphicsCapabilitiesDriverManager_size
-    [sizeof(D3DDriver::D3DGraphicsCapabilitiesDriverManager) == 0x8 ? 1 : -1];

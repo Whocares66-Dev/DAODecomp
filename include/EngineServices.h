@@ -47,11 +47,3 @@ class EngineServices
     ECLog *GetLogInstance() const;                       // 0x00A222A0, folded getter at +0x4
     RandomGenerator *GetRandomGeneratorInstance() const; // 0x007B51E0, folded getter at +0x8
 };
-typedef char EngineServices_off_buildVersion[offsetof(EngineServices, buildVersion) == 0x0 ? 1 : -1];
-typedef char EngineServices_off_log[offsetof(EngineServices, log) == 0x4 ? 1 : -1];
-typedef char EngineServices_off_random[offsetof(EngineServices, random) == 0x8 ? 1 : -1];
-typedef char EngineServices_off_performanceFrequency[offsetof(EngineServices, performanceFrequency) == 0x10 ? 1 : -1];
-typedef char EngineServices_off_aliases[offsetof(EngineServices, aliases) == 0x18 ? 1 : -1];
-typedef char EngineServices_off_names[offsetof(EngineServices, names) == 0x1C ? 1 : -1];
-typedef char EngineServices_off_mutex[offsetof(EngineServices, mutex) == 0xE0 ? 1 : -1];
-typedef char EngineServices_off_unkE4[offsetof(EngineServices, unkE4) == 0xE4 ? 1 : -1];

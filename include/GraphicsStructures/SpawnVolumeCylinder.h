@@ -30,5 +30,4 @@ class SpawnVolumeCylinder : public SpawnVolume
     Vector3 axis;  // +0x10
     char pad1C[4]; // +0x1C
 };
-typedef char SpawnVolumeCylinder_size[sizeof(SpawnVolumeCylinder) == 0x20 ? 1 : -1];
 } // namespace GraphicsStructures

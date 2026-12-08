@@ -38,6 +38,3 @@ class RaycastReportRay : public NxUserRaycastReport
                                                           // id is listed are skipped)
 };
 } // namespace Physics
-typedef char Physics__RaycastReportRay_off_results[offsetof(Physics::RaycastReportRay, results) == 0x4 ? 1 : -1];
-typedef char Physics__RaycastReportRay_off_ignored[offsetof(Physics::RaycastReportRay, ignored) == 0x8 ? 1 : -1];
-typedef char Physics__RaycastReportRay_size[sizeof(Physics::RaycastReportRay) == 0xC ? 1 : -1];

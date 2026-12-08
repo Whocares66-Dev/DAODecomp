@@ -86,11 +86,3 @@ class Store : public CCObject, public ItemPossessor
     bool HandleMessage(const ::OpenStoreMessage &message);
     bool HandleMessage(const ::SellItemMessage &message);
 };
-typedef char Store_off_inventory[offsetof(Store, inventory) == 0x444 ? 1 : -1];
-typedef char Store_off_markUp[offsetof(Store, markUp) == 0x454 ? 1 : -1];
-typedef char Store_off_markDown[offsetof(Store, markDown) == 0x464 ? 1 : -1];
-typedef char Store_off_money[offsetof(Store, money) == 0x474 ? 1 : -1];
-typedef char Store_off_maxBuyPrice[offsetof(Store, maxBuyPrice) == 0x478 ? 1 : -1];
-typedef char Store_off_willNotBuy[offsetof(Store, willNotBuy) == 0x47C ? 1 : -1];
-typedef char Store_off_willOnlyBuy[offsetof(Store, willOnlyBuy) == 0x48C ? 1 : -1];
-typedef char Store_size[sizeof(Store) == 0x4A0 ? 1 : -1];

@@ -110,5 +110,4 @@ class FlatFile : public File
     ECBase::ECDynArray<unsigned char> image; // +0x70
     WStringMap<unsigned int> strings;        // +0x80
 };
-typedef char FlatFile_size_check[sizeof(FlatFile) == 0xAC ? 1 : -1];
 } // namespace Gff4

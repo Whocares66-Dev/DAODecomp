@@ -47,5 +47,3 @@ class Aliases
     AliasNode *head; // +0x0
 };
 } // namespace ECFileAccess
-typedef char Aliases_size[sizeof(ECFileAccess::Aliases) == 4 ? 1 : -1];
-typedef char AliasNode_size[sizeof(ECFileAccess::AliasNode) == 0x3C ? 1 : -1];

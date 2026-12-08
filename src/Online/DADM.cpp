@@ -21,19 +21,6 @@ extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
-namespace
-{
-typedef DADM::PacketBuffer StdLayoutClass0;
-
-typedef char StdOffset0_data[offsetof(StdLayoutClass0, data) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_cursor[offsetof(StdLayoutClass0, cursor) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_size[offsetof(StdLayoutClass0, size) == 0x8 ? 1 : -1];
-
-typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 : -1];
-
-} // namespace
 #include "DADM.h"
 #include "OnlineFeatures.h"
 #include "StartDADMServiceTask.h"

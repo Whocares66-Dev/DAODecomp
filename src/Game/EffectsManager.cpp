@@ -78,16 +78,6 @@ class DeathRemoveMatchers : public EffectMatcherVector
     }
 };
 
-namespace
-{
-typedef EffectsHolder StdLayoutClass0;
-
-typedef char StdOffset0_notify[offsetof(StdLayoutClass0, notify) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 1 : -1];
-
-} // namespace
-
 #include "Gff4/RootedFile.h"
 #undef GetObject
 

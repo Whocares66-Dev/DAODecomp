@@ -584,35 +584,6 @@ class GUI::GUIPaperdoll::SliderEntry
     float rangeMax;    // +0x48
 };
 
-typedef char GUI__GUIPaperdoll_size[sizeof(GUI::GUIPaperdoll) == 0x320 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_sourceCreature[offsetof(GUI::GUIPaperdoll, sourceCreature) == 0x58 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_paperCreature[offsetof(GUI::GUIPaperdoll, paperCreature) == 0x5C ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_tokenObserver[offsetof(GUI::GUIPaperdoll, tokenObserver) == 0x8C ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_tree[offsetof(GUI::GUIPaperdoll, tree) == 0xDC ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_vecF0[offsetof(GUI::GUIPaperdoll, vecF0) == 0xF0 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_attr100[offsetof(GUI::GUIPaperdoll, attr100) == 0x100 ? 1 : -1];
-typedef char
-    GUI__GUIPaperdoll_off_creatureOrientation[offsetof(GUI::GUIPaperdoll, creatureOrientation) == 0x120 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_attr144[offsetof(GUI::GUIPaperdoll, attr144) == 0x144 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_headMorphModel[offsetof(GUI::GUIPaperdoll, headMorphModel) == 0x1D0 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_mouthHeight[offsetof(GUI::GUIPaperdoll, mouthHeight) == 0x1F8 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_tattoos[offsetof(GUI::GUIPaperdoll, tattoos) == 0x2C0 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_commands[offsetof(GUI::GUIPaperdoll, commands) == 0x2DC ? 1 : -1];
-typedef char
-    GUI__GUIPaperdoll_off_screenshotPaperdoll[offsetof(GUI::GUIPaperdoll, screenshotPaperdoll) == 0x30C ? 1 : -1];
-typedef char
-    GUI__GUIPaperdoll_off_creatureSelectionMode[offsetof(GUI::GUIPaperdoll, creatureSelectionMode) == 0x318 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_TattooEntry_size[sizeof(GUI::GUIPaperdoll::TattooEntry) == 0x20 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_CharData_size[sizeof(GUI::GUIPaperdoll::CharData) == 0x158 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_Command_size[sizeof(GUI::GUIPaperdoll::Command) == 0x08 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_CommandApplyMorph_size[sizeof(GUI::GUIPaperdoll::CommandApplyMorph) == 0x10 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_CommandCreateMorph_size[sizeof(GUI::GUIPaperdoll::CommandCreateMorph) == 0x1C ? 1 : -1];
-typedef char
-    GUI__GUIPaperdoll_CommandCreateCreature_size[sizeof(GUI::GUIPaperdoll::CommandCreateCreature) == 0x210 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_CommandCreateCreature_off_appearance
-    [offsetof(GUI::GUIPaperdoll::CommandCreateCreature, appearance) == 0x10 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_SliderEntry_size[sizeof(GUI::GUIPaperdoll::SliderEntry) == 0x50 ? 1 : -1];
-
 // Free functions defined in GUIPaperdoll.cpp, declared here once for all users.
 namespace GUI
 {

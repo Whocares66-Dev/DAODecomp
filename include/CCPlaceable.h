@@ -269,15 +269,3 @@ class CCPlaceable : public CCObject, public ItemPossessor
     int roomSeenState; // +0x6E4 (SetRoomSeenState 0x0074BDEE)
     char pad_6E8[0x6F0 - 0x6E8];
 };
-
-typedef char CCPlaceable_ItemPossessor_at_0x440[offsetof(CCPlaceable, isPlaceable) == 0x444 ? 1 : -1];
-typedef char CCPlaceable_placeableName_at_0x454[offsetof(CCPlaceable, placeableName) == 0x454 ? 1 : -1];
-typedef char CCPlaceable_artMode_at_0x4F2[offsetof(CCPlaceable, artMode) == 0x4F2 ? 1 : -1];
-typedef char CCPlaceable_keyName_at_0x574[offsetof(CCPlaceable, keyName) == 0x574 ? 1 : -1];
-typedef char CCPlaceable_locString590_at_0x590[offsetof(CCPlaceable, locString590) == 0x590 ? 1 : -1];
-typedef char CCPlaceable_pickLock_at_0x5E0[offsetof(CCPlaceable, pickLock) == 0x5E0 ? 1 : -1];
-typedef char CCPlaceable_baseType_at_0x638[offsetof(CCPlaceable, baseType) == 0x638 ? 1 : -1];
-typedef char CCPlaceable_inventory_at_0x678[offsetof(CCPlaceable, inventory) == 0x678 ? 1 : -1];
-typedef char CCPlaceable_roomId1_at_0x6A8[offsetof(CCPlaceable, roomId1) == 0x6A8 ? 1 : -1];
-typedef char CCPlaceable_roomSeenState_at_0x6E4[offsetof(CCPlaceable, roomSeenState) == 0x6E4 ? 1 : -1];
-typedef char CCPlaceable_size_0x6F0[sizeof(CCPlaceable) == 0x6F0 ? 1 : -1];

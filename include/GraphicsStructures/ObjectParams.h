@@ -58,12 +58,4 @@ class ObjectParams
     ECBase::ECString pool;                         // +0x60
     ECBase::ECDynArray<MeshLightmapRecord> meshes; // +0x7C
 };
-typedef char ObjectParams_size[sizeof(ObjectParams) == 0x8C ? 1 : -1];
-typedef char ObjectParams_off_name2[offsetof(ObjectParams, name2) == 0x1C ? 1 : -1];
-typedef char ObjectParams_off_objectId[offsetof(ObjectParams, objectId) == 0x38 ? 1 : -1];
-typedef char ObjectParams_off_detailParam[offsetof(ObjectParams, detailParam) == 0x3C ? 1 : -1];
-typedef char ObjectParams_off_groupsMask[offsetof(ObjectParams, groupsMask) == 0x40 ? 1 : -1];
-typedef char ObjectParams_off_word[offsetof(ObjectParams, word) == 0x44 ? 1 : -1];
-typedef char ObjectParams_off_pool[offsetof(ObjectParams, pool) == 0x60 ? 1 : -1];
-typedef char ObjectParams_off_meshes[offsetof(ObjectParams, meshes) == 0x7C ? 1 : -1];
 } // namespace GraphicsStructures

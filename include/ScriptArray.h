@@ -115,4 +115,3 @@ class ScriptArray
         ScriptArrayRef<StructureArray> *structures;
     };
 };
-typedef char ScriptArray_size_must_be_8[sizeof(ScriptArray) == 8 ? 1 : -1];

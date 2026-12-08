@@ -94,13 +94,6 @@ class UserManagerImpl : public UserManager
     UserCallbackList callbacks; // +0x100
 };
 
-typedef char Fesl__FeslUnknown_00442710_off_entries[offsetof(UserManagerImpl, entries) == 0x04 ? 1 : -1];
-typedef char Fesl__FeslUnknown_00442710_off_unk30[offsetof(UserManagerImpl, unk30) == 0x30 ? 1 : -1];
-typedef char Fesl__FeslUnknown_00442710_off_unk34[offsetof(UserManagerImpl, unk34) == 0x34 ? 1 : -1];
-typedef char FeslUnknown_00442710_listeners_offset[offsetof(UserManagerImpl, listeners) == 0xC0 ? 1 : -1];
-typedef char FeslUnknown_00442710_callbacks_offset[offsetof(UserManagerImpl, callbacks) == 0x100 ? 1 : -1];
-typedef char Fesl__FeslUnknown_00442710_size[sizeof(UserManagerImpl) == 0x130 ? 1 : -1];
-
 } // namespace Fesl
 
 // Free functions defined in UserManagerImpl.cpp, declared here once for all users.

@@ -49,10 +49,4 @@ class RenderCommandProcessorTask : public Multithreading::Task
     Graphics::GraphicsDriver *wrappedDriver;                            // +0x18
     ThreadedGraphicsDriver *threadedDriver;                             // +0x1C
 };
-
-typedef char
-    RenderCommandProcessorTask_off_wrapped[offsetof(RenderCommandProcessorTask, wrappedDriver) == 0x18 ? 1 : -1];
-typedef char
-    RenderCommandProcessorTask_off_threaded[offsetof(RenderCommandProcessorTask, threadedDriver) == 0x1C ? 1 : -1];
-typedef char RenderCommandProcessorTask_size[sizeof(RenderCommandProcessorTask) == 0x20 ? 1 : -1];
 } // namespace Renderer

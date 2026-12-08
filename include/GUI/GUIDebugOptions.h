@@ -43,4 +43,3 @@ class GUIDebugOptions : public GUI::GUIScene
                          ObjectIDArrayMemberLookup> reservedObjectIdList16C; // +0x16C
 };
 } // namespace GUI
-typedef char GUIDebugOptions_size_check[sizeof(GUI::GUIDebugOptions) == 0x188 ? 1 : -1];

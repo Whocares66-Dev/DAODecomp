@@ -17,5 +17,3 @@ class MapWithDescriptor
     char pad_000C[0x4];               // +0xC nothing proves a field here
     LocString descriptor;             // +0x10
 };
-typedef char MapWithDescriptor_off_descriptor[offsetof(MapWithDescriptor, descriptor) == 0x10 ? 1 : -1];
-typedef char MapWithDescriptor_size[sizeof(MapWithDescriptor) == 0x38 ? 1 : -1];

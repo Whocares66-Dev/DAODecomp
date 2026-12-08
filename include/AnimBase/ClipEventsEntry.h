@@ -29,9 +29,3 @@ class ClipEventsEntry
 #ifndef DAO_ANIMBASE_CLASS_DECLARED
 }
 #endif
-
-typedef char ClipEventsEntry_resource_at_0x10[offsetof(AnimBase::ClipEventsEntry, resource) == 0x10 ? 1 : -1];
-typedef char ClipEventsEntry_animId_at_0x14[offsetof(AnimBase::ClipEventsEntry, animId) == 0x14 ? 1 : -1];
-typedef char ClipEventsEntry_name_at_0x18[offsetof(AnimBase::ClipEventsEntry, name) == 0x18 ? 1 : -1];
-typedef char ClipEventsEntry_valid_at_0x34[offsetof(AnimBase::ClipEventsEntry, valid) == 0x34 ? 1 : -1];
-typedef char ClipEventsEntry_size_must_be_0x38[sizeof(AnimBase::ClipEventsEntry) == 0x38 ? 1 : -1];

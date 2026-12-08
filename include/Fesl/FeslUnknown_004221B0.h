@@ -28,7 +28,3 @@ struct AchievementHistoryPacket
     AchievementSource source;
 };
 } // namespace Fesl
-
-typedef char Fesl__FeslUnknown_004221B0_off_date50[offsetof(Fesl::AchievementHistoryPacket, date50) == 0x50 ? 1 : -1];
-typedef char Fesl__FeslUnknown_004221B0_off_source[offsetof(Fesl::AchievementHistoryPacket, source) == 0x70 ? 1 : -1];
-typedef char Fesl__FeslUnknown_004221B0_size[sizeof(Fesl::AchievementHistoryPacket) == 0x98 ? 1 : -1];

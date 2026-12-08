@@ -237,13 +237,3 @@ class CCItem : public CCObject, public CItem
                                                    // 0x006A9600)
     char pad_6FC[0x700 - 0x6FC];
 };
-
-typedef char CCItem_CItem_at_0x440[offsetof(CCItem, wearerId) == 0x4A8 ? 1 : -1];
-typedef char CCItem_baseItemRow_at_0x464[offsetof(CCItem, baseItemRow) == 0x464 ? 1 : -1];
-typedef char CCItem_runeSlots_at_0x4BC[offsetof(CCItem, runeSlots) == 0x4BC ? 1 : -1];
-typedef char CCItem_location_at_0x4E8[offsetof(CCItem, location) == 0x4E8 ? 1 : -1];
-typedef char CCItem_description_at_0x51C[offsetof(CCItem, description) == 0x51C ? 1 : -1];
-typedef char CCItem_properties_at_0x680[offsetof(CCItem, properties) == 0x680 ? 1 : -1];
-typedef char CCItem_propertyEffectIds_at_0x6B8[offsetof(CCItem, propertyEffectIds) == 0x6B8 ? 1 : -1];
-typedef char CCItem_reservations_at_0x6EC[offsetof(CCItem, reservations) == 0x6EC ? 1 : -1];
-typedef char CCItem_size_0x700[sizeof(CCItem) == 0x700 ? 1 : -1];

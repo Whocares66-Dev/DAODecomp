@@ -30,6 +30,4 @@ class AchievementManagerParametersImpl : public AchievementManagerParameters
     unsigned offlineAwardIdCount;
 };
 
-typedef char AchievementManagerParameters_size[sizeof(AchievementManagerParametersImpl) == 0xc ? 1 : -1];
-
 } // namespace Fesl

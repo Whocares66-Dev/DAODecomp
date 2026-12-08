@@ -9,15 +9,6 @@ void _invalid_parameter_noinfo();
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace
-{
-typedef XML_Document_Node StdLayoutClass0;
-typedef char StdOffset0_XML_Document_Node_data[offsetof(StdLayoutClass0, XML_Document_Node_data) == 0x10 ? 1 : -1];
-typedef char StdOffset0_attributes[offsetof(StdLayoutClass0, attributes) == 0x2C ? 1 : -1];
-typedef char StdOffset0_children[offsetof(StdLayoutClass0, children) == 0x3C ? 1 : -1];
-typedef char StdOffset0_text[offsetof(StdLayoutClass0, text) == 0x4C ? 1 : -1];
-} // namespace
-
 // From src/Resources/0x005B4F70_XML_Document_Node_AppendText.cpp
 // The original appends the separator through an inline helper taking const
 // ECString&: the literal becomes an implicit-conversion temporary there (the

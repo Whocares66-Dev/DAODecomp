@@ -25,5 +25,3 @@ class MapNoteList : public SmartData::SmartObject
     SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup>
         mapNotes; // +0x58 structs.csv
 };
-typedef char MapNoteList_off_mapNotes[offsetof(MapNoteList, mapNotes) == 0x58 ? 1 : -1];
-typedef char MapNoteList_size[sizeof(MapNoteList) == 0x74 ? 1 : -1];

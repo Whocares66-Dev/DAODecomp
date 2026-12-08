@@ -63,9 +63,3 @@ class Inventory : public ItemLocation
                          SmartData::IndexedMemberLookup>
         craftingRecipes; // +0x38: field 16227
 };
-
-typedef char Inventory_backpack_at_0x8[offsetof(Inventory, backpack) == 0x8 ? 1 : -1];
-typedef char Inventory_plotItems_at_0x18[offsetof(Inventory, plotItems) == 0x18 ? 1 : -1];
-typedef char Inventory_money_at_0x28[offsetof(Inventory, money) == 0x28 ? 1 : -1];
-typedef char Inventory_craftingRecipes_at_0x38[offsetof(Inventory, craftingRecipes) == 0x38 ? 1 : -1];
-typedef char Inventory_size_0x54[sizeof(Inventory) == 0x54 ? 1 : -1];

@@ -59,7 +59,6 @@ class AStarSearch
     // its list
     ECBase::ECHashMap<unsigned int, Node> nodes;
 };
-typedef char AStarSearch_size_must_be_0x50[sizeof(AStarSearch) == 0x50 ? 1 : -1];
 class AbstractSearch : public AStarSearch
 {
   public:

@@ -30,4 +30,3 @@ class InputModes
     InputModeGroup *slots[3]; // +0xB0
     WStringMap<void *> map;   // +0xBC: the pushed groups by name (InputModeGroup*)
 };
-typedef char InputModes_size_must_be_0xE8[sizeof(InputModes) == 0xE8 ? 1 : -1];

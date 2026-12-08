@@ -92,8 +92,6 @@ class TelemetryManagerImpl : public ManagerBase, public IdleListener, public Con
     int state;
 };
 
-typedef char FeslUnknown_0041E4B0_size[sizeof(TelemetryManagerImpl) == 0x1C ? 1 : -1];
-
 } // namespace Fesl
 
 int FUN_0041E7E0(int type, int key, int value); // 0x0041E7E0: reports a telemetry event

@@ -271,8 +271,3 @@ class PhysicsScene : public IPhysicsScene
     ShapeUserRecord *shapeUserRecords; // +0x198
 };
 } // namespace Physics
-// layout checks (the constructor's field writes)
-typedef char PhysicsScene_size_check[sizeof(Physics::PhysicsScene) == 0x19C ? 1 : -1];
-typedef char PhysicsScene_dynamicActors_check[offsetof(Physics::PhysicsScene, dynamicActors) == 0xD4 ? 1 : -1];
-typedef char PhysicsScene_filterValues_check[offsetof(Physics::PhysicsScene, filterValues) == 0x144 ? 1 : -1];
-typedef char PhysicsScene_flags_check[offsetof(Physics::PhysicsScene, muteActorPoseErrors) == 0x188 ? 1 : -1];

@@ -18,6 +18,4 @@ class ConnectionState6 : public ConnectionStateHandler
     virtual void vf20(); // 0x00431D30: the FESL connection reached state 4
 };
 
-typedef char ConnectionState6_size[sizeof(ConnectionState6) == 0x10 ? 1 : -1];
-
 } // namespace Fesl

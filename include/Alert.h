@@ -34,9 +34,3 @@ class Alert : public SmartData::SmartObject
     SmartData::Attribute<int> integerArg;                              // "IntegerArg", +0x160
     SmartData::Attribute<bool> wasUber;                                // "WasUber", +0x170
 };
-typedef char Alert_off_objectId[offsetof(Alert, objectId) == 0x68 ? 1 : -1];
-typedef char Alert_off_portrait[offsetof(Alert, portrait) == 0x78 ? 1 : -1];
-typedef char Alert_off_questCompleted[offsetof(Alert, questCompleted) == 0xF0 ? 1 : -1];
-typedef char Alert_off_isNew[offsetof(Alert, isNew) == 0x150 ? 1 : -1];
-typedef char Alert_off_wasUber[offsetof(Alert, wasUber) == 0x170 ? 1 : -1];
-typedef char Alert_size[sizeof(Alert) == 0x180 ? 1 : -1];

@@ -301,14 +301,6 @@ void ProfileLoadTag(int);
 
 #include <stddef.h>
 
-namespace
-{
-typedef Resources StdLayoutClass0;
-
-typedef char StdOffset0_resource[offsetof(StdLayoutClass0, resource) == 0x0 ? 1 : -1];
-
-} // namespace
-
 using ECBase::ECString;
 
 #include "Graphics/ISceneInstance.h"

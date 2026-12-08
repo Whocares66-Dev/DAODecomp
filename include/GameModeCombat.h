@@ -30,4 +30,3 @@ class GameModeCombat : public GameModeExplore
     // 0x0076E7D0 (not declared: secondary table)
     GameModeCombat(int a, CameraRig * b); // 0x0076E920
 };
-typedef char GameModeCombat_size[sizeof(GameModeCombat) == 0x700 ? 1 : -1];

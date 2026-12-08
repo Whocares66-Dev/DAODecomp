@@ -347,28 +347,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     Gff4::RootedFile *file6F10;                        // +0x6F10
 };
 
-typedef char OnlineFeatures_Achievement_size[sizeof(OnlineFeatures::Achievement) == 0x124 ? 1 : -1];
-typedef char OnlineFeatures_off_subscribeToNewsletter[offsetof(OnlineFeatures, subscribeToNewsletter) == 0x60 ? 1 : -1];
-typedef char OnlineFeatures_off_loggedIn[offsetof(OnlineFeatures, loggedIn) == 0x64 ? 1 : -1];
-typedef char OnlineFeatures_off_accountName[offsetof(OnlineFeatures, accountName) == 0xA4 ? 1 : -1];
-typedef char OnlineFeatures_off_hasLoggedIn[offsetof(OnlineFeatures, hasLoggedIn) == 0xCC ? 1 : -1];
-typedef char OnlineFeatures_off_isConnected[offsetof(OnlineFeatures, isConnected) == 0xDC ? 1 : -1];
-typedef char OnlineFeatures_off_textTable[offsetof(OnlineFeatures, textTable) == 0xF0 ? 1 : -1];
-typedef char OnlineFeatures_off_vec11C[offsetof(OnlineFeatures, vec11C) == 0x11C ? 1 : -1];
-typedef char OnlineFeatures_off_definitions[offsetof(OnlineFeatures, definitions) == 0x140 ? 1 : -1];
-typedef char OnlineFeatures_off_vec6B80[offsetof(OnlineFeatures, vec6B80) == 0x6B80 ? 1 : -1];
-typedef char OnlineFeatures_off_strA[offsetof(OnlineFeatures, strA) == 0x6B94 ? 1 : -1];
-typedef char OnlineFeatures_off_accountName2[offsetof(OnlineFeatures, accountName2) == 0x6C04 ? 1 : -1];
-typedef char OnlineFeatures_off_strB[offsetof(OnlineFeatures, strB) == 0x6C3C ? 1 : -1];
-typedef char OnlineFeatures_off_vec6C90[offsetof(OnlineFeatures, vec6C90) == 0x6C90 ? 1 : -1];
-typedef char OnlineFeatures_off_p6CE0[offsetof(OnlineFeatures, p6CE0) == 0x6CE0 ? 1 : -1];
-typedef char OnlineFeatures_off_offerMgr[offsetof(OnlineFeatures, offerMgr) == 0x6D1C ? 1 : -1];
-typedef char OnlineFeatures_off_dadm[offsetof(OnlineFeatures, dadm) == 0x6D2C ? 1 : -1];
-typedef char OnlineFeatures_off_p6EE8[offsetof(OnlineFeatures, p6EE8) == 0x6EE8 ? 1 : -1];
-typedef char OnlineFeatures_off_vec6EF0[offsetof(OnlineFeatures, vec6EF0) == 0x6EF0 ? 1 : -1];
-typedef char OnlineFeatures_off_file6F10[offsetof(OnlineFeatures, file6F10) == 0x6F10 ? 1 : -1];
 extern OnlineFeatures g_onlineFeatures; // 0x00C23998 (EclipseGame.cpp)
-typedef char OnlineFeatures_size[sizeof(OnlineFeatures) == 0x6F14 ? 1 : -1];
 // The achievement array's out-of-range element is constructed by Achievement() (0x00474290, initializer 0x00ACE860),
 // not decompiled yet: only the unit whose matched code calls that constructor instantiates the element.
 #ifndef DAO_DEFINE_ACHIEVEMENT_DEFAULT

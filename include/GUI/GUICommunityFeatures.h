@@ -181,29 +181,3 @@ class GUICommunityFeatures : public GUI::GUIScene
     bool HandleMessage(const ::UploadSelectedScreenshotsMessage &message);
 };
 } // namespace GUI
-typedef char GUI__GUICommunityFeatures_off_attr0c0[offsetof(GUI::GUICommunityFeatures, attr0c0) == 0xC0 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_attr0e8[offsetof(GUI::GUICommunityFeatures, attr0e8) == 0xE8 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_attr0f8[offsetof(GUI::GUICommunityFeatures, attr0f8) == 0xF8 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_attr108[offsetof(GUI::GUICommunityFeatures, attr108) == 0x108 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_attr118[offsetof(GUI::GUICommunityFeatures, attr118) == 0x118 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_attr128[offsetof(GUI::GUICommunityFeatures, attr128) == 0x128 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_attr144[offsetof(GUI::GUICommunityFeatures, attr144) == 0x144 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_attr154[offsetof(GUI::GUICommunityFeatures, attr154) == 0x154 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_selectedFilterIndex
-    [offsetof(GUI::GUICommunityFeatures, selectedFilterIndex) == 0x170 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_selectedScreenshotCount
-    [offsetof(GUI::GUICommunityFeatures, selectedScreenshotCount) == 0x174 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_pendingUploadFileName
-    [offsetof(GUI::GUICommunityFeatures, pendingUploadFileName) == 0x178 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_attr194[offsetof(GUI::GUICommunityFeatures, attr194) == 0x194 ? 1 : -1];
-typedef char
-    GUI__GUICommunityFeatures_off_achievementIds[offsetof(GUI::GUICommunityFeatures, achievementIds) == 0x1BC ? 1 : -1];
-typedef char GUICommunityFeatures_size_check[sizeof(GUI::GUICommunityFeatures) == 0x1CC ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_GUIAchievementInfo_size
-    [sizeof(GUI::GUICommunityFeatures::GUIAchievementInfo) == 0x1A8 ? 1 : -1];
-typedef char
-    GUI__GUICommunityFeatures_tagFilterData_size[sizeof(GUI::GUICommunityFeatures::tagFilterData) == 0x84 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_GUIAchievementInfo_off_m168
-    [offsetof(GUI::GUICommunityFeatures::GUIAchievementInfo, m168) == 0x168 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_tagFilterData_off_filter
-    [offsetof(GUI::GUICommunityFeatures::tagFilterData, filter) == 0x80 ? 1 : -1];

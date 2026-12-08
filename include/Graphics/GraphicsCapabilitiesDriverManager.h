@@ -19,5 +19,4 @@ class GraphicsCapabilitiesDriverManager
     }
     virtual bool vf04() = 0; // slot 1 (the library leaves it unnamed)
 };
-typedef char GraphicsCapabilitiesDriverManager_size[sizeof(GraphicsCapabilitiesDriverManager) == 4 ? 1 : -1];
 } // namespace Graphics

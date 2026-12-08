@@ -22,15 +22,6 @@ static inline PlaceableStateTable *FinishAcquire(PlaceableStateTable *table)
     return table;
 }
 
-namespace
-{
-typedef PlaceableStateTable StdLayoutClass0;
-typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x0 ? 1 : -1];
-typedef char StdOffset0_useCount[offsetof(StdLayoutClass0, useCount) == 0x1C ? 1 : -1];
-typedef char StdOffset0_stateCount[offsetof(StdLayoutClass0, stateCount) == 0x20 ? 1 : -1];
-typedef char StdOffset0_rows[offsetof(StdLayoutClass0, rows) == 0x24 ? 1 : -1];
-} // namespace
-
 // From src/Game/0x00A3B9F0_PlaceableStateTable_Row_Row.cpp
 // FUNCTION: 0x00A3B9F0
 PlaceableStateTable::Row::Row()

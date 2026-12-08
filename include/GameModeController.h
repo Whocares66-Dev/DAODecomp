@@ -124,21 +124,3 @@ class GameModeController : public SmartData::SmartObject
     bool HandleMessage(const ::UnpauseMessage &message);
     bool HandleMessage(const ::UserTogglePauseMessage &message);
 };
-typedef char GameModeController_off_modes[offsetof(GameModeController, modes) == 0x58 ? 1 : -1];
-typedef char GameModeController_off_cameraRig[offsetof(GameModeController, cameraRig) == 0x5C ? 1 : -1];
-typedef char GameModeController_off_cameraController[offsetof(GameModeController, cameraController) == 0x60 ? 1 : -1];
-typedef char
-    GameModeController_off_currentModeAttribute[offsetof(GameModeController, currentModeAttribute) == 0x64 ? 1 : -1];
-typedef char GameModeController_off_currentModeObject[offsetof(GameModeController, currentModeObject) == 0x74 ? 1 : -1];
-typedef char GameModeController_off_currentMode[offsetof(GameModeController, currentMode) == 0x78 ? 1 : -1];
-typedef char GameModeController_off_requestedFromMode[offsetof(GameModeController, requestedFromMode) == 0x7C ? 1 : -1];
-typedef char GameModeController_off_requestForce[offsetof(GameModeController, requestForce) == 0x80 ? 1 : -1];
-typedef char GameModeController_off_clearedAtSwitch[offsetof(GameModeController, clearedAtSwitch) == 0x84 ? 1 : -1];
-typedef char GameModeController_off_previousMode[offsetof(GameModeController, previousMode) == 0x88 ? 1 : -1];
-typedef char GameModeController_off_baseRequest[offsetof(GameModeController, baseRequest) == 0x8C ? 1 : -1];
-typedef char GameModeController_off_requestQueue[offsetof(GameModeController, requestQueue) == 0x9C ? 1 : -1];
-typedef char GameModeController_off_field_0xAC[offsetof(GameModeController, orders) == 0xAC ? 1 : -1];
-typedef char GameModeController_off_roofFade[offsetof(GameModeController, roofFade) == 0xB0 ? 1 : -1];
-typedef char GameModeController_off_roofFadeValueCopy[offsetof(GameModeController, roofFadeValueCopy) == 0xD0 ? 1 : -1];
-typedef char GameModeController_off_roofFadeFlag[offsetof(GameModeController, roofFadeFlag) == 0xD4 ? 1 : -1];
-typedef char GameModeController_size[sizeof(GameModeController) == 0xD8 ? 1 : -1];

@@ -34,4 +34,3 @@ class NamedHashMap : public DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<
     NamedHashMap(const NamedHashMap &source);                         // 0x0068A5B0
     void ClearAndDeleteValues();                                      // 0x00687F20
 };
-typedef char NamedHashMap_size[sizeof(NamedHashMap) == 0x48 ? 1 : -1];

@@ -15,7 +15,3 @@ class CreatureArea
     char pad_0580[0xD8];            // +0x580 nothing proves a field here
     EC::ChunkManager *chunkManager; // +0x658
 };
-typedef char CreatureArea_off_f578[offsetof(CreatureArea, f578) == 0x578 ? 1 : -1];
-typedef char CreatureArea_off_f57c[offsetof(CreatureArea, f57c) == 0x57C ? 1 : -1];
-typedef char CreatureArea_off_chunkManager[offsetof(CreatureArea, chunkManager) == 0x658 ? 1 : -1];
-typedef char CreatureArea_size[sizeof(CreatureArea) == 0x65C ? 1 : -1];

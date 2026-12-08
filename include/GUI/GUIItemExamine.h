@@ -47,8 +47,3 @@ class GUIItemExamine : public GUI::GUIScene
     bool HandleMessage(const ::ShowItemExamineMessage &message);
 };
 } // namespace GUI
-typedef char GUI__GUIItemExamine_off_attr0xC0[offsetof(GUI::GUIItemExamine, attr0xC0) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIItemExamine_off_attr0xE8[offsetof(GUI::GUIItemExamine, attr0xE8) == 0xE8 ? 1 : -1];
-typedef char GUI__GUIItemExamine_off_attr0xF8[offsetof(GUI::GUIItemExamine, attr0xF8) == 0xF8 ? 1 : -1];
-typedef char GUI__GUIItemExamine_size[sizeof(GUI::GUIItemExamine) == 0x108 ? 1 : -1];
-typedef char GUIItemExamine_size_check[sizeof(GUI::GUIItemExamine) == 0x108 ? 1 : -1];

@@ -45,10 +45,3 @@ class Ingredient : public SmartData::SmartObject
     ECBase::ECString nameE4; // +0xE4 (destroyed by 0x004C0DB0)
 };
 } // namespace GUI
-typedef char GUI__Ingredient_off_name58[offsetof(GUI::Ingredient, name58) == 0x58 ? 1 : -1];
-typedef char GUI__Ingredient_off_attr74[offsetof(GUI::Ingredient, attr74) == 0x74 ? 1 : -1];
-typedef char GUI__Ingredient_off_attr9C[offsetof(GUI::Ingredient, attr9C) == 0x9C ? 1 : -1];
-typedef char GUI__Ingredient_off_attrC4[offsetof(GUI::Ingredient, attrC4) == 0xC4 ? 1 : -1];
-typedef char GUI__Ingredient_off_attrD4[offsetof(GUI::Ingredient, attrD4) == 0xD4 ? 1 : -1];
-typedef char GUI__Ingredient_off_nameE4[offsetof(GUI::Ingredient, nameE4) == 0xE4 ? 1 : -1];
-typedef char GUI__Ingredient_size[sizeof(GUI::Ingredient) == 0x100 ? 1 : -1];

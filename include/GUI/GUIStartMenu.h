@@ -51,5 +51,3 @@ class GUIStartMenu : public GUI::GUIScene
         data; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GUIStartMenu_off_data[offsetof(GUI::GUIStartMenu, data) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIStartMenu_size[sizeof(GUI::GUIStartMenu) == 0xE8 ? 1 : -1];

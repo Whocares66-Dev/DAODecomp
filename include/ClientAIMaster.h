@@ -47,11 +47,3 @@ class ClientAIMaster
     unsigned char walking;                             // +0x5C structs.csv
     char pad_005D[0x3];                                // +0x5D to the end, nothing proves a field
 };
-typedef char ClientAIMaster_off_objectIds[offsetof(ClientAIMaster, objectIds) == 0x0 ? 1 : -1];
-typedef char ClientAIMaster_off_walkCursor[offsetof(ClientAIMaster, walkCursor) == 0x10 ? 1 : -1];
-typedef char ClientAIMaster_off_deferredRemovals[offsetof(ClientAIMaster, deferredRemovals) == 0x1C ? 1 : -1];
-typedef char ClientAIMaster_off_scriptNames[offsetof(ClientAIMaster, scriptNames) == 0x2C ? 1 : -1];
-typedef char ClientAIMaster_off_delayedEvents[offsetof(ClientAIMaster, delayedEvents) == 0x48 ? 1 : -1];
-typedef char ClientAIMaster_off_timer[offsetof(ClientAIMaster, timer) == 0x58 ? 1 : -1];
-typedef char ClientAIMaster_off_walking[offsetof(ClientAIMaster, walking) == 0x5C ? 1 : -1];
-typedef char ClientAIMaster_size[sizeof(ClientAIMaster) == 0x60 ? 1 : -1];

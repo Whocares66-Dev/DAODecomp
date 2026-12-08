@@ -42,17 +42,6 @@ inline void StoreVector(float *out, const float &x, const float &y, const float 
 // out of line in the exe (0x004D29A0)
 template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
 
-namespace
-{
-typedef GraphicsStructures::TransformBuilder StdLayoutClass0;
-typedef char StdOffset0_TransformBuilder_data[offsetof(StdLayoutClass0, TransformBuilder_data) == 0x10 ? 1 : -1];
-typedef char StdOffset0_flagA[offsetof(StdLayoutClass0, flagA) == 0x20 ? 1 : -1];
-typedef char StdOffset0_flagB[offsetof(StdLayoutClass0, flagB) == 0x21 ? 1 : -1];
-typedef char StdOffset0_pad_0022[offsetof(StdLayoutClass0, pad_0022) == 0x22 ? 1 : -1];
-typedef char StdOffset0_rot[offsetof(StdLayoutClass0, rot) == 0x70 ? 1 : -1];
-typedef char StdOffset0_vec[offsetof(StdLayoutClass0, vec) == 0x80 ? 1 : -1];
-} // namespace
-
 typedef std::wstring WideString;
 
 namespace Gff4

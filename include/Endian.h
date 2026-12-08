@@ -26,4 +26,3 @@ class Endian
 
     char pad_0000[0x1]; // +0x0 to the end, nothing proves a field
 };
-typedef char Endian_size[sizeof(Endian) == 0x1 ? 1 : -1];

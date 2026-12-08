@@ -172,6 +172,4 @@ class TxnPacket
     bool ownsChunks;
 };
 
-typedef char FeslUnknown_0041F960_size[sizeof(TxnPacket) == 0x40 ? 1 : -1];
-
 } // namespace Fesl

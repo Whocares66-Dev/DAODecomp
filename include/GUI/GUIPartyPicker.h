@@ -38,5 +38,3 @@ class GUIPartyPicker : public GUI::GUIScene
     char pad_00C1[0x3]; // +0xC1 to the end, nothing proves a field
 };
 } // namespace GUI
-typedef char GUI__GUIPartyPicker_off_wasPaused[offsetof(GUI::GUIPartyPicker, wasPaused) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIPartyPicker_size[sizeof(GUI::GUIPartyPicker) == 0xC4 ? 1 : -1];

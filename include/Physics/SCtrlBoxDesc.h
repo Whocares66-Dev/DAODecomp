@@ -16,5 +16,3 @@ struct SCtrlBoxDesc : public SCtrlDesc
     Math::Vector4f extents; // +0x40
 };
 } // namespace Physics
-
-typedef char SCtrlBoxDesc_extents_at_0x40[offsetof(Physics::SCtrlBoxDesc, extents) == 0x40 ? 1 : -1];

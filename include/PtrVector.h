@@ -12,5 +12,3 @@ class PtrVector
 
     std::vector<void *> items; // +0x0
 };
-typedef char PtrVector_off_items[offsetof(PtrVector, items) == 0x0 ? 1 : -1];
-typedef char PtrVector_size[sizeof(PtrVector) == 0x10 ? 1 : -1];

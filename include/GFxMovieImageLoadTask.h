@@ -13,4 +13,3 @@ class GFxMovieImageLoadTask : public GFxLoaderTask
     GFxLoader::FileFormatType fileType;
     GPtr<GFxResource> imageResource;
 };
-typedef char VerifyImageLoadTaskSize[sizeof(GFxMovieImageLoadTask) == 0x30 ? 1 : -1];

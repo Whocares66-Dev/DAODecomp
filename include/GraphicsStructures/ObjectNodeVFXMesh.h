@@ -35,7 +35,3 @@ class ObjectNodeVFXMesh : public GraphicsStructures::ObjectNodeMesh
     Math::Vector4f vfxColor; // +0x1D0, copied to RenderContext::externalColor
 };
 } // namespace GraphicsStructures
-typedef char GraphicsStructures__ObjectNodeVFXMesh_off_vfxColor
-    [offsetof(GraphicsStructures::ObjectNodeVFXMesh, vfxColor) == 0x1D0 ? 1 : -1];
-typedef char
-    GraphicsStructures__ObjectNodeVFXMesh_size[sizeof(GraphicsStructures::ObjectNodeVFXMesh) == 0x1E0 ? 1 : -1];

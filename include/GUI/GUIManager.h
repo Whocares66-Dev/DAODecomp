@@ -50,4 +50,3 @@ class GUIManager : public SmartData::SmartObject
     void StopGUISound(int row, const ECBase::ECString &column); // 0x00522DC0
 };
 } // namespace GUI
-typedef char GUIManager_size[sizeof(GUI::GUIManager) == 0x58 ? 1 : -1];

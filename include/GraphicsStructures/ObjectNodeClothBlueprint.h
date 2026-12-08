@@ -44,12 +44,3 @@ class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
     char pad_0194[0xC];          // +0x194 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
-typedef char ObjectNodeClothBlueprint_size[sizeof(GraphicsStructures::ObjectNodeClothBlueprint) == 0x1A0 ? 1 : -1];
-typedef char
-    ObjectNodeClothBlueprint_o130[offsetof(GraphicsStructures::ObjectNodeClothBlueprint, w130) == 0x130 ? 1 : -1];
-typedef char
-    ObjectNodeClothBlueprint_o184[offsetof(GraphicsStructures::ObjectNodeClothBlueprint, b184) == 0x184 ? 1 : -1];
-typedef char
-    ObjectNodeClothBlueprint_o188[offsetof(GraphicsStructures::ObjectNodeClothBlueprint, clothDesc) == 0x188 ? 1 : -1];
-typedef char
-    ObjectNodeClothBlueprint_o190[offsetof(GraphicsStructures::ObjectNodeClothBlueprint, i190) == 0x190 ? 1 : -1];

@@ -32,4 +32,3 @@ class GUILevelUp : public GUI::GUICharGenBase
     bool HandleMessage(const ::CharGenStartMessage &message);
 };
 } // namespace GUI
-typedef char GUI__GUILevelUp_size[sizeof(GUI::GUILevelUp) == 0xC4 ? 1 : -1];

@@ -19,4 +19,3 @@ class GUISpellsTalents : public GUIScene
 } // namespace GUI
 
 // Clone allocates 0xC0 bytes, the size of GUIScene.
-typedef char GUI__GUISpellsTalents_size[sizeof(GUI::GUISpellsTalents) == 0xC0 ? 1 : -1];

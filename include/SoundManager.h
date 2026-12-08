@@ -220,5 +220,3 @@ class SoundManager
     char unk124[0x130 - 0x124];                               // +0x124
     SoundOcclusionCache occlusionCache;                       // +0x130 (SoundOcclusionCache, constructor 0x00A2C5A0)
 };
-typedef char SoundManager_size_check[sizeof(SoundManager) == 0x2D0 ? 1 : -1];
-typedef char SoundSettings_size_check[sizeof(SoundManager::SoundSettings) == 0x2C ? 1 : -1];

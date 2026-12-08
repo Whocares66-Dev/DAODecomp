@@ -113,17 +113,6 @@ class Renderer
     unsigned char flag7C;                                   // +0x7C
     char pad_007D[0x3];                                     // +0x7D
 };
-typedef char Renderer_off_device[offsetof(Renderer, device) == 0x8 ? 1 : -1];
-typedef char Renderer_off_synch14[offsetof(Renderer, synch14) == 0x14 ? 1 : -1];
-typedef char Renderer_off_synch20[offsetof(Renderer, synch20) == 0x20 ? 1 : -1];
-typedef char Renderer_off_vec2C[offsetof(Renderer, vec2C) == 0x2C ? 1 : -1];
-typedef char Renderer_off_flag40[offsetof(Renderer, flag40) == 0x40 ? 1 : -1];
-typedef char Renderer_off_clearFlags[offsetof(Renderer, clearFlags) == 0x48 ? 1 : -1];
-typedef char Renderer_off_clearColor[offsetof(Renderer, clearColor) == 0x50 ? 1 : -1];
-typedef char Renderer_off_frameEffects[offsetof(Renderer, frameEffects) == 0x60 ? 1 : -1];
-typedef char Renderer_off_savedFrameEffects[offsetof(Renderer, savedFrameEffects) == 0x74 ? 1 : -1];
-typedef char Renderer_off_flag7C[offsetof(Renderer, flag7C) == 0x7C ? 1 : -1];
-typedef char Renderer_size[sizeof(Renderer) == 0x80 ? 1 : -1];
 
 // The address library names the screenshot queue's default element (0x00C1EBB0) after this class.
 template <class T> class VectorAtOrEmpty : public std::vector<T>

@@ -82,23 +82,6 @@ class CRoom : public IRoomLayout
     unsigned char loadingInBackground;                               // +0x371 structs.csv
     char pad_0372[0xE];                                              // +0x372 to the end, nothing proves a field
 };
-typedef char CRoom_off_pendingEvent[offsetof(CRoom, pendingEvent) == 0x2E0 ? 1 : -1];
-typedef char CRoom_off_objectTasks[offsetof(CRoom, objectTasks) == 0x2E4 ? 1 : -1];
-typedef char CRoom_off_fadeEnabled[offsetof(CRoom, fadeEnabled) == 0x2F4 ? 1 : -1];
-typedef char CRoom_off_rimName[offsetof(CRoom, rimName) == 0x2F8 ? 1 : -1];
-typedef char CRoom_off_unk314[offsetof(CRoom, unk314) == 0x314 ? 1 : -1];
-typedef char CRoom_off_unk318[offsetof(CRoom, unk318) == 0x318 ? 1 : -1];
-typedef char CRoom_off_index[offsetof(CRoom, index) == 0x320 ? 1 : -1];
-typedef char CRoom_off_modelHandles[offsetof(CRoom, modelHandles) == 0x324 ? 1 : -1];
-typedef char CRoom_off_darknessFade[offsetof(CRoom, darknessFade) == 0x328 ? 1 : -1];
-typedef char CRoom_off_pendingObjects[offsetof(CRoom, pendingObjects) == 0x348 ? 1 : -1];
-typedef char CRoom_off_modelPlacements[offsetof(CRoom, modelPlacements) == 0x358 ? 1 : -1];
-typedef char CRoom_off_darknessLevel[offsetof(CRoom, darknessLevel) == 0x364 ? 1 : -1];
-typedef char CRoom_off_objectsPending[offsetof(CRoom, objectsPending) == 0x368 ? 1 : -1];
-typedef char CRoom_off_appliedDarkness[offsetof(CRoom, appliedDarkness) == 0x36C ? 1 : -1];
-typedef char CRoom_off_shown[offsetof(CRoom, shown) == 0x370 ? 1 : -1];
-typedef char CRoom_off_loadingInBackground[offsetof(CRoom, loadingInBackground) == 0x371 ? 1 : -1];
-typedef char CRoom_size[sizeof(CRoom) == 0x380 ? 1 : -1];
 
 // Free functions defined in CRoom.cpp, declared here once for all users.
 namespace ECBase

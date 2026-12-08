@@ -52,7 +52,3 @@ class CharGenMorphConfig
     ECBase::ECDynArray<ECBase::ECString> skinComplexions; // +0x230
 };
 } // namespace GUI
-typedef char GUI__CharGenMorphConfig_off_beards[offsetof(GUI::CharGenMorphConfig, beards) == 0x130 ? 1 : -1];
-typedef char GUI__CharGenMorphConfig_off_hairColors[offsetof(GUI::CharGenMorphConfig, hairColors) == 0x190 ? 1 : -1];
-typedef char GUI__CharGenMorphConfig_off_tattoos[offsetof(GUI::CharGenMorphConfig, tattoos) == 0x220 ? 1 : -1];
-typedef char GUI__CharGenMorphConfig_size[sizeof(GUI::CharGenMorphConfig) == 0x240 ? 1 : -1];

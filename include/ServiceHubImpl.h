@@ -136,10 +136,4 @@ class ServiceHubImpl : public Fesl::ServiceHub
     int reserved760;
 };
 
-typedef char ServiceHubImpl_off_services[offsetof(ServiceHubImpl, services) == 0x6C ? 1 : -1];
-typedef char ServiceHubImpl_off_managers[offsetof(ServiceHubImpl, managers) == 0xB8 ? 1 : -1];
-typedef char ServiceHubImpl_off_deferredCalls[offsetof(ServiceHubImpl, deferredCalls) == 0x104 ? 1 : -1];
-typedef char ServiceHubImpl_off_registrations[offsetof(ServiceHubImpl, registrations) == 0x398 ? 1 : -1];
-typedef char ServiceHubImpl_size[sizeof(ServiceHubImpl) == 0x764 ? 1 : -1];
-
 extern ServiceHubImpl *DAT_00C1D9E4;

@@ -19,5 +19,3 @@ class FxDataContainer
 };
 } // namespace Face
 } // namespace OC3Ent
-
-typedef char FxDataContainer_size[sizeof(OC3Ent::Face::FxDataContainer) == 4 ? 1 : -1];

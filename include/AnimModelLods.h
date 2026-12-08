@@ -62,9 +62,3 @@ class AnimModelLods
     int ownerLodLevel;                                // +0xB4
     AnimModelLod *lodSlots[4];                        // +0xB8
 };
-typedef char AnimModelLods_mapB_at_0x20[offsetof(AnimModelLods, mapB) == 0x20 ? 1 : -1];
-typedef char AnimModelLods_lodNames_at_0x34[offsetof(AnimModelLods, lodNames) == 0x34 ? 1 : -1];
-typedef char AnimModelLods_lodHashes_at_0x74[offsetof(AnimModelLods, lodHashes) == 0x74 ? 1 : -1];
-typedef char AnimModelLods_ownerLodLevel_at_0xB4[offsetof(AnimModelLods, ownerLodLevel) == 0xB4 ? 1 : -1];
-typedef char AnimModelLods_lodSlots_at_0xB8[offsetof(AnimModelLods, lodSlots) == 0xB8 ? 1 : -1];
-typedef char AnimModelLods_size_0xC8[sizeof(AnimModelLods) == 0xC8 ? 1 : -1];

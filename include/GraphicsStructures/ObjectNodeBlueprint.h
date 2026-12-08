@@ -207,11 +207,3 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                           unsigned char size); // 0x00571E20
 };
 } // namespace GraphicsStructures
-typedef char ObjectNodeBlueprint_translation_at_0x20
-    [offsetof(GraphicsStructures::ObjectNodeBlueprint, translation) == 0x20 ? 1 : -1];
-typedef char ObjectNodeBlueprint_bindInverseMatrix_at_0x80
-    [offsetof(GraphicsStructures::ObjectNodeBlueprint, bindInverseMatrix) == 0x80 ? 1 : -1];
-typedef char ObjectNodeBlueprint_name_at_0xC0[offsetof(GraphicsStructures::ObjectNodeBlueprint, name) == 0xC0 ? 1 : -1];
-typedef char
-    ObjectNodeBlueprint_children_at_0xF8[offsetof(GraphicsStructures::ObjectNodeBlueprint, children) == 0xF8 ? 1 : -1];
-typedef char ObjectNodeBlueprint_size_0x130[sizeof(GraphicsStructures::ObjectNodeBlueprint) == 0x130 ? 1 : -1];

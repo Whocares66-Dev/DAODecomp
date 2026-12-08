@@ -8,35 +8,6 @@ void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 #include <stddef.h>
 
-namespace
-{
-typedef RandomGenerator StdLayoutClass0;
-
-typedef char StdOffset0_state[offsetof(StdLayoutClass0, state) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_mask[offsetof(StdLayoutClass0, mask) == 0x10 ? 1 : -1];
-
-typedef char StdOffset0_rightShift[offsetof(StdLayoutClass0, rightShift) == 0x20 ? 1 : -1];
-
-typedef char StdOffset0_degree[offsetof(StdLayoutClass0, degree) == 0x30 ? 1 : -1];
-
-typedef char StdOffset0_leftShiftXor[offsetof(StdLayoutClass0, leftShiftXor) == 0x40 ? 1 : -1];
-
-typedef char StdOffset0_leftShiftMasked[offsetof(StdLayoutClass0, leftShiftMasked) == 0x50 ? 1 : -1];
-
-typedef char StdOffset0_seeded[offsetof(StdLayoutClass0, seeded) == 0x60 ? 1 : -1];
-
-typedef char StdOffset0_entropyBuffer[offsetof(StdLayoutClass0, entropyBuffer) == 0x64 ? 1 : -1];
-
-typedef char StdOffset0_entropyFill[offsetof(StdLayoutClass0, entropyFill) == 0x68 ? 1 : -1];
-
-typedef char StdOffset0_pad_006A[offsetof(StdLayoutClass0, pad_006A) == 0x6A ? 1 : -1];
-
-typedef char StdOffset0_counters[offsetof(StdLayoutClass0, counters) == 0x70 ? 1 : -1];
-
-typedef char StdOffset0_tickCount[offsetof(StdLayoutClass0, tickCount) == 0x90 ? 1 : -1];
-
-} // namespace
 // From src/Core/0x004E7030_RandomGenerator_RandomGenerator.cpp
 // FUNCTION: 0x004E7030
 RandomGenerator::~RandomGenerator()

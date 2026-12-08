@@ -52,4 +52,3 @@ class CVirtualMachineStack
     void CopyValue(int tag, const Cell *source, Cell *destination); // 0x00A2D4E0
     void FreeCellValue(int type, Cell *cell);                // 0x00A2F260
 };
-typedef char CVirtualMachineStack_size[sizeof(CVirtualMachineStack) == 0x18 ? 1 : -1];

@@ -50,4 +50,3 @@ class FillTGADataOp
 };
 } // namespace TexManager
 // The pixels follow the 18-byte file header (FillTGADataOp::Execute 0x0084C4C0 adds 0x12 to fileData).
-typedef char TexManager__TGAHdr_size[sizeof(TexManager::TGAHdr) == 0x12 ? 1 : -1];

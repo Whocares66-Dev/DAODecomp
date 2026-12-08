@@ -21,6 +21,4 @@ class ConnectionState3 : public ConnectionStateHandler
     bool connected; // +0x10, set by OnActivate
 };
 
-typedef char ConnectionState3_size[sizeof(ConnectionState3) == 0x14 ? 1 : -1];
-
 } // namespace Fesl

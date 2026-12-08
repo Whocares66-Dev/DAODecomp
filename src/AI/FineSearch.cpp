@@ -11,20 +11,6 @@
 #include "EC/ITimer.h"
 #include <stddef.h>
 
-namespace
-{
-typedef Pathfinding::NodeWordTable StdLayoutClass0;
-
-typedef char StdOffset0_words[offsetof(StdLayoutClass0, words) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_blocks[offsetof(StdLayoutClass0, blocks) == 0xC ? 1 : -1];
-
-typedef char StdOffset0_gridWidthWords[offsetof(StdLayoutClass0, gridWidthWords) == 0x1C ? 1 : -1];
-
-typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, nextFreeBlock) == 0x20 ? 1 : -1];
-
-} // namespace
-
 using namespace Pathfinding;
 
 void __cdecl _invalid_parameter_noinfo();

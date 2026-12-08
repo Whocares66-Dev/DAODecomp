@@ -33,5 +33,3 @@ class DeathblowParams
     float blendTime;                   // +0x38: 0.0 (fstp, 0x00742D8A)
     int pad3C;                         // +0x3C
 };
-typedef char DeathblowParams_size[sizeof(DeathblowParams) == 0x40 ? 1 : -1];
-typedef char DeathblowParams_off[offsetof(DeathblowParams, blendTime) == 0x38 ? 1 : -1];

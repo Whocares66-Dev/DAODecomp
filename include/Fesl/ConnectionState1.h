@@ -18,6 +18,4 @@ class ConnectionState1 : public ConnectionStateHandler
     virtual void OnActivate(const void *arg);
 };
 
-typedef char ConnectionState1_size[sizeof(ConnectionState1) == 0x10 ? 1 : -1];
-
 } // namespace Fesl

@@ -159,25 +159,3 @@ class CCCreatureStats : public SmartData::SmartObject
     static const unsigned char s_abilityListEnabled[4];
     static const unsigned int s_abilityListFieldIds[4];
 };
-
-typedef char CCCreatureStats_regenerationAccumulatorMs_at_0x58
-    [offsetof(CCCreatureStats, regenerationAccumulatorMs) == 0x58 ? 1 : -1];
-typedef char CCCreatureStats_creature_at_0x5C[offsetof(CCCreatureStats, creature) == 0x5C ? 1 : -1];
-typedef char CCCreatureStats_startingPackage_at_0x60[offsetof(CCCreatureStats, startingPackage) == 0x60 ? 1 : -1];
-typedef char CCCreatureStats_perceptionClass_at_0x64[offsetof(CCCreatureStats, perceptionClass) == 0x64 ? 1 : -1];
-typedef char CCCreatureStats_perceptionRange_at_0x68[offsetof(CCCreatureStats, perceptionRange) == 0x68 ? 1 : -1];
-typedef char CCCreatureStats_classHasMana_at_0x6C[offsetof(CCCreatureStats, classHasMana) == 0x6C ? 1 : -1];
-typedef char CCCreatureStats_className_at_0x7C[offsetof(CCCreatureStats, className) == 0x7C ? 1 : -1];
-typedef char CCCreatureStats_race_at_0xB0[offsetof(CCCreatureStats, race) == 0xB0 ? 1 : -1];
-typedef char CCCreatureStats_raceName_at_0xC0[offsetof(CCCreatureStats, raceName) == 0xC0 ? 1 : -1];
-typedef char CCCreatureStats_cooldowns_at_0xF4[offsetof(CCCreatureStats, cooldowns) == 0xF4 ? 1 : -1];
-typedef char
-    CCCreatureStats_activeModalAbilities_at_0xF8[offsetof(CCCreatureStats, activeModalAbilities) == 0xF8 ? 1 : -1];
-typedef char CCCreatureStats_animationTrees_at_0x108[offsetof(CCCreatureStats, animationTrees) == 0x108 ? 1 : -1];
-typedef char CCCreatureStats_talents_at_0x150[offsetof(CCCreatureStats, talents) == 0x150 ? 1 : -1];
-typedef char CCCreatureStats_properties_at_0x190[offsetof(CCCreatureStats, properties) == 0x190 ? 1 : -1];
-typedef char CCCreatureStats_creatureAbilities_at_0x1B4[offsetof(CCCreatureStats, creatureAbilities) == 0x1B4 ? 1 : -1];
-typedef char
-    CCCreatureStats_appliedStyleCondition_at_0x1B8[offsetof(CCCreatureStats, appliedStyleCondition) == 0x1B8 ? 1 : -1];
-typedef char CCCreatureStats_quickbarCursor_at_0x1BC[offsetof(CCCreatureStats, quickbarCursor) == 0x1BC ? 1 : -1];
-typedef char CCCreatureStats_size_0x1C0[sizeof(CCCreatureStats) == 0x1C0 ? 1 : -1];

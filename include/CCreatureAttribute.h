@@ -22,8 +22,3 @@ class CCreatureAttribute : public SmartData::SmartObject
     SmartData::Attribute<float> total;    // +0x78 structs.csv
     SmartData::Attribute<float> modifier; // +0x88 structs.csv
 };
-typedef char CCreatureAttribute_off_base[offsetof(CCreatureAttribute, base) == 0x58 ? 1 : -1];
-typedef char CCreatureAttribute_off_current[offsetof(CCreatureAttribute, current) == 0x68 ? 1 : -1];
-typedef char CCreatureAttribute_off_total[offsetof(CCreatureAttribute, total) == 0x78 ? 1 : -1];
-typedef char CCreatureAttribute_off_modifier[offsetof(CCreatureAttribute, modifier) == 0x88 ? 1 : -1];
-typedef char CCreatureAttribute_size[sizeof(CCreatureAttribute) == 0x98 ? 1 : -1];

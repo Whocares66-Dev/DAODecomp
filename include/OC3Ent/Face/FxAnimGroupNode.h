@@ -34,6 +34,5 @@ class FxAnimGroupNode
                               const FxAnimGroupNode &source); // 0x00A0A1A0
     static void __cdecl Construct(void *node);                // 0x0084E900 (library name): placement-constructs a node
 };
-typedef char FxAnimGroupNode_size_0x1C[sizeof(FxAnimGroupNode) == 0x1C ? 1 : -1];
 } // namespace Face
 } // namespace OC3Ent

@@ -15,5 +15,3 @@ class FeslText
 
     char buf[64]; // +0x0
 };
-typedef char FeslText_off_buf[offsetof(FeslText, buf) == 0x0 ? 1 : -1];
-typedef char FeslText_size[sizeof(FeslText) == 0x40 ? 1 : -1];

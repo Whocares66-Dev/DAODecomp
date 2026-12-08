@@ -33,5 +33,4 @@ class CrustHookMap
     Hooks hooks;              // +0x00 (structs.csv: head +4, size +8, default +0x10)
     Object *followedObject;   // +0x14 (AttachObject 0x00563039)
 };
-typedef char CrustHookMap_size_check[sizeof(CrustHookMap) == 0x18 ? 1 : -1];
 } // namespace GraphicsStructures

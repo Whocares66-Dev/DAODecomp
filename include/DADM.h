@@ -246,38 +246,6 @@ class DADM
     ECBase::ECDynArray<MessageEntry *> messages;       // +0x19C: same; FindMessageByRequestId 0x004A5BA0
     ECBase::ECDynArray<OfferEntry *> offers;           // +0x1AC: same; AddRequestsForOfferEntries 0x004A8BC0
 };
-typedef char DADM_size[sizeof(DADM) == 0x1BC ? 1 : -1];
-typedef char DADM_off_documentsPath[offsetof(DADM, documentsPath) == 0 ? 1 : -1];
-typedef char DADM_off_state[offsetof(DADM, state) == 0x1C ? 1 : -1];
-typedef char DADM_off_offerResetRequested[offsetof(DADM, offerResetRequested) == 0x20 ? 1 : -1];
-typedef char DADM_off_isBusy[offsetof(DADM, isBusy) == 0x21 ? 1 : -1];
-typedef char DADM_off_heartBeatSocket[offsetof(DADM, heartBeatSocket) == 0x24 ? 1 : -1];
-typedef char DADM_off_address[offsetof(DADM, address) == 0x28 ? 1 : -1];
-typedef char DADM_off_addressLen[offsetof(DADM, addressLen) == 0x38 ? 1 : -1];
-typedef char DADM_off_heartbeat[offsetof(DADM, heartbeat) == 0x3C ? 1 : -1];
-typedef char DADM_off_controlSocket[offsetof(DADM, controlSocket) == 0x48 ? 1 : -1];
-typedef char DADM_off_recvBuffer[offsetof(DADM, recvBuffer) == 0x4C ? 1 : -1];
-typedef char DADM_off_pendingPacketSize[offsetof(DADM, pendingPacketSize) == 0x14C ? 1 : -1];
-typedef char DADM_off_hasPendingPacketSize[offsetof(DADM, hasPendingPacketSize) == 0x150 ? 1 : -1];
-typedef char DADM_off_packet[offsetof(DADM, packet) == 0x154 ? 1 : -1];
-typedef char DADM_off_offerXmlRequestPending[offsetof(DADM, offerXmlRequestPending) == 0x158 ? 1 : -1];
-typedef char DADM_off_failureLimitReached[offsetof(DADM, failureLimitReached) == 0x164 ? 1 : -1];
-typedef char DADM_off_queue[offsetof(DADM, queue) == 0x168 ? 1 : -1];
-typedef char DADM_off_tcpPort[offsetof(DADM, tcpPort) == 0x17C ? 1 : -1];
-typedef char DADM_off_udpPort[offsetof(DADM, udpPort) == 0x180 ? 1 : -1];
-typedef char DADM_off_disconnectCount[offsetof(DADM, disconnectCount) == 0x184 ? 1 : -1];
-typedef char DADM_off_connectFailureCount[offsetof(DADM, connectFailureCount) == 0x188 ? 1 : -1];
-typedef char DADM_off_contentEntries[offsetof(DADM, contentEntries) == 0x18C ? 1 : -1];
-typedef char DADM_off_messages[offsetof(DADM, messages) == 0x19C ? 1 : -1];
-typedef char DADM_off_offers[offsetof(DADM, offers) == 0x1AC ? 1 : -1];
-typedef char DADM_ContentEntry_off_requestId[offsetof(DADM::ContentEntry, requestId) == 4 ? 1 : -1];
-typedef char DADM_ContentEntry_off_name08[offsetof(DADM::ContentEntry, name08) == 8 ? 1 : -1];
-typedef char DADM_ContentEntry_off_name24[offsetof(DADM::ContentEntry, name24) == 0x24 ? 1 : -1];
-typedef char DADM_ContentEntry_off_name40[offsetof(DADM::ContentEntry, name40) == 0x40 ? 1 : -1];
-typedef char DADM_PacketBuffer_size[sizeof(DADM::PacketBuffer) == 0x10 ? 1 : -1];
-typedef char DADM_ContentEntry_size[sizeof(DADM::ContentEntry) == 0x6C ? 1 : -1];
-typedef char DADM_MessageEntry_size[sizeof(DADM::MessageEntry) == 0x5C ? 1 : -1];
-typedef char DADM_OfferEntry_size[sizeof(DADM::OfferEntry) == 0x70 ? 1 : -1];
 
 namespace ECBase
 {

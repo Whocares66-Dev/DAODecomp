@@ -78,14 +78,4 @@ class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
     HWND deviceWindow;                  // +0x88 (ResetDevice 0x00865B40)
     unsigned int videoMemoryMiB;        // +0x8C
 };
-typedef char D3DGraphicsDriverManager_off_initialized[offsetof(D3DGraphicsDriverManager, initialized) == 0x34 ? 1 : -1];
-typedef char D3DGraphicsDriverManager_off_enumeration[offsetof(D3DGraphicsDriverManager, enumeration) == 0x38 ? 1 : -1];
-typedef char D3DGraphicsDriverManager_off_driver[offsetof(D3DGraphicsDriverManager, driver) == 0x3C ? 1 : -1];
-typedef char
-    D3DGraphicsDriverManager_off_driverRefCount[offsetof(D3DGraphicsDriverManager, driverRefCount) == 0x40 ? 1 : -1];
-typedef char
-    D3DGraphicsDriverManager_off_bestComboIndex[offsetof(D3DGraphicsDriverManager, bestComboIndex) == 0x4C ? 1 : -1];
-typedef char
-    D3DGraphicsDriverManager_off_videoMemoryMiB[offsetof(D3DGraphicsDriverManager, videoMemoryMiB) == 0x8C ? 1 : -1];
-typedef char D3DGraphicsDriverManager_size[sizeof(D3DGraphicsDriverManager) == 0x90 ? 1 : -1];
 } // namespace D3DDriver

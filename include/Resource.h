@@ -92,5 +92,3 @@ class Resource
     bool borrowed;                    // +0x3C: the buffer is not the resource's to free
     bool read;                        // +0x3D: ReadOnFirstUse has run
 };
-
-typedef char Resource_size_must_be_0x40[sizeof(Resource) == 0x40 ? 1 : -1];

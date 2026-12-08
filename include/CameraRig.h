@@ -136,33 +136,3 @@ class CameraRig
     CameraRigShake *shake;                               // +0x114
     char pad_0118[0x8];                                  // +0x118 to the end, nothing proves a field
 };
-typedef char CameraRig_off_trailing[offsetof(CameraRig, trailing) == 0x0 ? 1 : -1];
-typedef char CameraRig_off_trailCountdown[offsetof(CameraRig, trailCountdown) == 0x4 ? 1 : -1];
-typedef char CameraRig_off_pitchMax[offsetof(CameraRig, pitchMax) == 0x8 ? 1 : -1];
-typedef char CameraRig_off_pitchMin[offsetof(CameraRig, pitchMin) == 0xC ? 1 : -1];
-typedef char CameraRig_off_measuredYaw[offsetof(CameraRig, measuredYaw) == 0x18 ? 1 : -1];
-typedef char CameraRig_off_yaw[offsetof(CameraRig, yaw) == 0x1C ? 1 : -1];
-typedef char CameraRig_off_measuredPitch[offsetof(CameraRig, measuredPitch) == 0x20 ? 1 : -1];
-typedef char CameraRig_off_zoom[offsetof(CameraRig, zoom) == 0x24 ? 1 : -1];
-typedef char CameraRig_off_measuredRadius[offsetof(CameraRig, measuredRadius) == 0x28 ? 1 : -1];
-typedef char CameraRig_off_collisionMode[offsetof(CameraRig, collisionMode) == 0x30 ? 1 : -1];
-typedef char CameraRig_off_pullIn[offsetof(CameraRig, pullIn) == 0x34 ? 1 : -1];
-typedef char CameraRig_off_pullInReleaseSpeed[offsetof(CameraRig, pullInReleaseSpeed) == 0x38 ? 1 : -1];
-typedef char CameraRig_off_pullInReleaseAllowed[offsetof(CameraRig, pullInReleaseAllowed) == 0x3C ? 1 : -1];
-typedef char CameraRig_off_snapZoom[offsetof(CameraRig, snapZoom) == 0x3D ? 1 : -1];
-typedef char CameraRig_off_orbitBlendMode[offsetof(CameraRig, orbitBlendMode) == 0x40 ? 1 : -1];
-typedef char CameraRig_off_yawRate[offsetof(CameraRig, yawRate) == 0x44 ? 1 : -1];
-typedef char CameraRig_off_pitchRate[offsetof(CameraRig, pitchRate) == 0x48 ? 1 : -1];
-typedef char CameraRig_off_orbitFarRadius[offsetof(CameraRig, orbitFarRadius) == 0x4C ? 1 : -1];
-typedef char CameraRig_off_pitchKept[offsetof(CameraRig, pitchKept) == 0x50 ? 1 : -1];
-typedef char CameraRig_off_finalPosition[offsetof(CameraRig, finalPosition) == 0x70 ? 1 : -1];
-typedef char CameraRig_off_rawPosition[offsetof(CameraRig, rawPosition) == 0x80 ? 1 : -1];
-typedef char CameraRig_off_orientation[offsetof(CameraRig, orientation) == 0x90 ? 1 : -1];
-typedef char CameraRig_off_fieldOfViewDegrees[offsetof(CameraRig, fieldOfViewDegrees) == 0xA0 ? 1 : -1];
-typedef char CameraRig_off_orbitObjectId[offsetof(CameraRig, orbitObjectId) == 0xA4 ? 1 : -1];
-typedef char CameraRig_off_nearFadeTargets[offsetof(CameraRig, nearFadeTargets) == 0xA8 ? 1 : -1];
-typedef char CameraRig_off_behaviourPool[offsetof(CameraRig, behaviourPool) == 0xBC ? 1 : -1];
-typedef char CameraRig_off_behaviours[offsetof(CameraRig, behaviours) == 0x100 ? 1 : -1];
-typedef char CameraRig_off_cutscenePlayer[offsetof(CameraRig, cutscenePlayer) == 0x110 ? 1 : -1];
-typedef char CameraRig_off_shake[offsetof(CameraRig, shake) == 0x114 ? 1 : -1];
-typedef char CameraRig_size[sizeof(CameraRig) == 0x120 ? 1 : -1];

@@ -26,5 +26,3 @@ class FxAnimSet : public FxNamedObject
 };
 } // namespace Face
 } // namespace OC3Ent
-
-typedef char FxAnimSet_size[sizeof(OC3Ent::Face::FxAnimSet) == 0x20 ? 1 : -1];

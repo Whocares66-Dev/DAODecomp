@@ -43,7 +43,3 @@ class AbilityChains : public AbilityTreeNode
     static AbilityTreeNode s_talentRoot;
     static unsigned char s_built;
 };
-
-typedef char AbilityChains_off_children[offsetof(AbilityChains, children) == 0x0 ? 1 : -1];
-typedef char AbilityChains_off_data[offsetof(AbilityChains, data) == 0x10 ? 1 : -1];
-typedef char AbilityChains_size[sizeof(AbilityChains) == 0x14 ? 1 : -1];

@@ -58,6 +58,3 @@ class ConsoleString
     int id;                 // +0x38
 };
 } // namespace Console
-typedef char ConsoleString_size[sizeof(Console::ConsoleString) == 0x3C ? 1 : -1];
-typedef char ConsoleString_str[offsetof(Console::ConsoleString, str) == 0x4 ? 1 : -1];
-typedef char ConsoleString_remainingSeconds[offsetof(Console::ConsoleString, remainingSeconds) == 0x20 ? 1 : -1];

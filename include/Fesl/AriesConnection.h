@@ -96,8 +96,6 @@ class AriesConnection : public AriesTransport
     bool timeoutEnabled;                   // +0x19
     bool disconnectPending;                // +0x1A
 };
-
-typedef char FeslUnknown_00426A80Size[sizeof(AriesConnection) == 0x1C ? 1 : -1];
 } // namespace Fesl
 
 namespace Fesl

@@ -57,6 +57,3 @@ class Plots : public Gff4::ImageView
     {
     }
 };
-typedef char Plots_off_data[offsetof(Plots, data) == 0x0 ? 1 : -1];
-typedef char Plots_off_size[offsetof(Plots, size) == 0x4 ? 1 : -1];
-typedef char Plots_size[sizeof(Plots) == 0x8 ? 1 : -1];

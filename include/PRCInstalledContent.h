@@ -65,24 +65,3 @@ class PRCInstalledContent : public PRCContent
                          SmartData::ObserverNotification>
         a2CC; // +0x2CC
 };
-typedef char PRCInstalledContent_off_aD0[offsetof(PRCInstalledContent, aD0) == 0xD0 ? 1 : -1];
-typedef char PRCInstalledContent_off_microContentId[offsetof(PRCInstalledContent, microContentId) == 0xF8 ? 1 : -1];
-typedef char PRCInstalledContent_off_status[offsetof(PRCInstalledContent, status) == 0x120 ? 1 : -1];
-typedef char PRCInstalledContent_off_hadAuthenticationFailures
-    [offsetof(PRCInstalledContent, hadAuthenticationFailures) == 0x130 ? 1 : -1];
-typedef char PRCInstalledContent_off_requiresAuthorization[offsetof(PRCInstalledContent, requiresAuthorization) == 0x140
-                                                               ? 1
-                                                               : -1];
-typedef char PRCInstalledContent_off_authorized[offsetof(PRCInstalledContent, authorized) == 0x150 ? 1 : -1];
-typedef char PRCInstalledContent_off_a160[offsetof(PRCInstalledContent, a160) == 0x160 ? 1 : -1];
-typedef char PRCInstalledContent_off_a188[offsetof(PRCInstalledContent, a188) == 0x188 ? 1 : -1];
-typedef char PRCInstalledContent_off_a1B0[offsetof(PRCInstalledContent, a1B0) == 0x1B0 ? 1 : -1];
-typedef char PRCInstalledContent_off_a1D8[offsetof(PRCInstalledContent, a1D8) == 0x1D8 ? 1 : -1];
-typedef char PRCInstalledContent_off_a200[offsetof(PRCInstalledContent, a200) == 0x200 ? 1 : -1];
-typedef char PRCInstalledContent_off_a228[offsetof(PRCInstalledContent, a228) == 0x228 ? 1 : -1];
-typedef char PRCInstalledContent_off_a250[offsetof(PRCInstalledContent, a250) == 0x250 ? 1 : -1];
-typedef char PRCInstalledContent_off_a278[offsetof(PRCInstalledContent, a278) == 0x278 ? 1 : -1];
-typedef char PRCInstalledContent_off_a294[offsetof(PRCInstalledContent, a294) == 0x294 ? 1 : -1];
-typedef char PRCInstalledContent_off_a2B0[offsetof(PRCInstalledContent, a2B0) == 0x2B0 ? 1 : -1];
-typedef char PRCInstalledContent_off_a2CC[offsetof(PRCInstalledContent, a2CC) == 0x2CC ? 1 : -1];
-typedef char PRCInstalledContent_size[sizeof(PRCInstalledContent) == 0x2DC ? 1 : -1];

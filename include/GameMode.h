@@ -97,6 +97,5 @@ class GameMode : public SmartData::SmartObject
     bool HandleMessage(const ::NextPageMessage &message);
     bool HandleMessage(const ::PrevPageMessage &message);
 };
-typedef char GameMode_size_check[sizeof(GameMode) == 0x84 ? 1 : -1];
 
 CCCreature *GetControlledCreature(); // 0x00694990

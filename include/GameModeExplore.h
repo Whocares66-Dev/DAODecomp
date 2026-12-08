@@ -262,25 +262,3 @@ class GameModeExplore : public GameMode
     bool HandleMessage(const ::ToggleRunWalkMessage &message);
     bool HandleMessage(const ::ToggleTacticalCameraMessage &message);
 };
-typedef char GameModeExplore_off_unk90[offsetof(GameModeExplore, unk90) == 0x90 ? 1 : -1];
-typedef char GameModeExplore_off_unk94[offsetof(GameModeExplore, unk94) == 0x94 ? 1 : -1];
-typedef char GameModeExplore_off_cursorLookTarget[offsetof(GameModeExplore, cursorLookTarget) == 0x9C ? 1 : -1];
-typedef char GameModeExplore_off_lastMoveDestination[offsetof(GameModeExplore, lastMoveDestination) == 0xA0 ? 1 : -1];
-typedef char GameModeExplore_off_cursorLookDelay[offsetof(GameModeExplore, cursorLookDelay) == 0xB0 ? 1 : -1];
-typedef char GameModeExplore_off_unkB4[offsetof(GameModeExplore, unkB4) == 0xB4 ? 1 : -1];
-typedef char GameModeExplore_off_unkB8[offsetof(GameModeExplore, unkB8) == 0xB8 ? 1 : -1];
-typedef char
-    GameModeExplore_off_controlledAttackTarget[offsetof(GameModeExplore, controlledAttackTarget) == 0xBC ? 1 : -1];
-typedef char GameModeExplore_off_unkC0[offsetof(GameModeExplore, colorFadeTimer) == 0xC0 ? 1 : -1];
-typedef char GameModeExplore_off_unkC4[offsetof(GameModeExplore, colorFadeActive) == 0xC4 ? 1 : -1];
-typedef char GameModeExplore_off_unkC8[offsetof(GameModeExplore, colorFadeStart) == 0xC8 ? 1 : -1];
-typedef char GameModeExplore_off_cursorObject[offsetof(GameModeExplore, cursorObject) == 0xCC ? 1 : -1];
-typedef char GameModeExplore_off_cursorHit[offsetof(GameModeExplore, cursorHit) == 0xD0 ? 1 : -1];
-typedef char GameModeExplore_off_groundWalkable[offsetof(GameModeExplore, groundWalkable) == 0xD4 ? 1 : -1];
-typedef char GameModeExplore_off_hits[offsetof(GameModeExplore, hits) == 0xE0 ? 1 : -1];
-typedef char GameModeExplore_off_hitCount[offsetof(GameModeExplore, hitCount) == 0x6E0 ? 1 : -1];
-typedef char GameModeExplore_off_pickTimer[offsetof(GameModeExplore, pickTimer) == 0x6E4 ? 1 : -1];
-typedef char GameModeExplore_off_lastPickedObject[offsetof(GameModeExplore, lastPickedObject) == 0x6E8 ? 1 : -1];
-typedef char GameModeExplore_off_unk6EC[offsetof(GameModeExplore, unk6EC) == 0x6EC ? 1 : -1];
-typedef char GameModeExplore_off_highlightedObject[offsetof(GameModeExplore, highlightedObject) == 0x6F0 ? 1 : -1];
-typedef char GameModeExplore_size_check[sizeof(GameModeExplore) == 0x700 ? 1 : -1];

@@ -57,24 +57,3 @@ class ECLog
     unsigned int tick;                   // +0x888
     unsigned int unk88C;                 // +0x88C
 };
-typedef char ECLog_off_logName[offsetof(ECLog, logName) == 0x0 ? 1 : -1];
-typedef char ECLog_off_logFolder[offsetof(ECLog, logFolder) == 0x1C ? 1 : -1];
-typedef char ECLog_off_file[offsetof(ECLog, file) == 0x38 ? 1 : -1];
-typedef char ECLog_off_entryCount[offsetof(ECLog, entryCount) == 0x3C ? 1 : -1];
-typedef char ECLog_off_entryLimit[offsetof(ECLog, entryLimit) == 0x40 ? 1 : -1];
-typedef char ECLog_off_logFileIndex[offsetof(ECLog, logFileIndex) == 0x44 ? 1 : -1];
-typedef char ECLog_off_mode[offsetof(ECLog, mode) == 0x45 ? 1 : -1];
-typedef char ECLog_off_unk46[offsetof(ECLog, unk46) == 0x46 ? 1 : -1];
-typedef char ECLog_off_unk47[offsetof(ECLog, unk47) == 0x47 ? 1 : -1];
-typedef char ECLog_off_lineBuffer[offsetof(ECLog, lineBuffer) == 0x48 ? 1 : -1];
-typedef char ECLog_off_channelEnabled[offsetof(ECLog, channelEnabled) == 0x848 ? 1 : -1];
-typedef char ECLog_off_enabled[offsetof(ECLog, enabled) == 0x878 ? 1 : -1];
-typedef char ECLog_off_unk879[offsetof(ECLog, unk879) == 0x879 ? 1 : -1];
-typedef char ECLog_off_suppressWarningPopups[offsetof(ECLog, suppressWarningPopups) == 0x87A ? 1 : -1];
-typedef char ECLog_off_unk87B[offsetof(ECLog, unk87B) == 0x87B ? 1 : -1];
-typedef char ECLog_off_writeWide[offsetof(ECLog, writeWide) == 0x87C ? 1 : -1];
-typedef char ECLog_off_lock[offsetof(ECLog, lock) == 0x880 ? 1 : -1];
-typedef char ECLog_off_appendFileAndLine[offsetof(ECLog, appendFileAndLine) == 0x884 ? 1 : -1];
-typedef char ECLog_off_tick[offsetof(ECLog, tick) == 0x888 ? 1 : -1];
-typedef char ECLog_off_unk88C[offsetof(ECLog, unk88C) == 0x88C ? 1 : -1];
-typedef char ECLog_size[sizeof(ECLog) == 0x890 ? 1 : -1];

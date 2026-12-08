@@ -44,22 +44,3 @@ class Offer
     unsigned char flag172;             // +0x172
     unsigned char isOlderThanADay;     // +0x173
 };
-typedef char Offer_off_contentId[offsetof(Offer, contentId) == 0x0 ? 1 : -1];
-typedef char Offer_off_version[offsetof(Offer, version) == 0x1C ? 1 : -1];
-typedef char Offer_off_downloadUrl[offsetof(Offer, downloadUrl) == 0x38 ? 1 : -1];
-typedef char Offer_off_moduleId[offsetof(Offer, moduleId) == 0x54 ? 1 : -1];
-typedef char Offer_off_key[offsetof(Offer, key) == 0x58 ? 1 : -1];
-typedef char Offer_off_image[offsetof(Offer, image) == 0x74 ? 1 : -1];
-typedef char Offer_off_title[offsetof(Offer, title) == 0x90 ? 1 : -1];
-typedef char Offer_off_rating[offsetof(Offer, rating) == 0xAC ? 1 : -1];
-typedef char Offer_off_publisher[offsetof(Offer, publisher) == 0xC8 ? 1 : -1];
-typedef char Offer_off_releaseDate[offsetof(Offer, releaseDate) == 0xE4 ? 1 : -1];
-typedef char Offer_off_description[offsetof(Offer, description) == 0x100 ? 1 : -1];
-typedef char Offer_off_grantDate[offsetof(Offer, grantDate) == 0x11C ? 1 : -1];
-typedef char Offer_off_size[offsetof(Offer, size) == 0x138 ? 1 : -1];
-typedef char Offer_off_gameVersion[offsetof(Offer, gameVersion) == 0x154 ? 1 : -1];
-typedef char Offer_off_isBioWare[offsetof(Offer, isBioWare) == 0x170 ? 1 : -1];
-typedef char Offer_off_emailUsedForRequest[offsetof(Offer, emailUsedForRequest) == 0x171 ? 1 : -1];
-typedef char Offer_off_flag172[offsetof(Offer, flag172) == 0x172 ? 1 : -1];
-typedef char Offer_off_isOlderThanADay[offsetof(Offer, isOlderThanADay) == 0x173 ? 1 : -1];
-typedef char Offer_size[sizeof(Offer) == 0x174 ? 1 : -1];

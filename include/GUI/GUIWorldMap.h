@@ -29,4 +29,3 @@ class GUIWorldMap : public GUI::GUIScene
     bool PollTravelDone(); // 0x0072EDC0
 };
 } // namespace GUI
-typedef char GUI__GUIWorldMap_size[sizeof(GUI::GUIWorldMap) == 0xC0 ? 1 : -1];

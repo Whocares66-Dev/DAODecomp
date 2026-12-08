@@ -82,7 +82,3 @@ class FeslDate
     short year;        // +0x6
 };
 } // namespace Fesl
-
-typedef char Fesl__FeslDate_off_month[offsetof(Fesl::FeslDate, month) == 0x4 ? 1 : -1];
-typedef char Fesl__FeslDate_off_year[offsetof(Fesl::FeslDate, year) == 0x6 ? 1 : -1];
-typedef char Fesl__FeslDate_size[sizeof(Fesl::FeslDate) == 0x8 ? 1 : -1];

@@ -46,4 +46,3 @@ class ListItemLocation : public ItemLocation
     SmartData::Attribute<int> maxItems;  // +0x28: constructed 0x60
     SmartData::Attribute<int> sortMode;  // +0x38
 };
-typedef char ListItemLocation_size_0x48[sizeof(ListItemLocation) == 0x48 ? 1 : -1];

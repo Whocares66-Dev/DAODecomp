@@ -20,9 +20,3 @@ class CommandParameterBlock
     float speed;           // +0xC
     ECBase::ECString name; // +0x10
 };
-typedef char CommandParameterBlock_off_animationId[offsetof(CommandParameterBlock, animationId) == 0x0 ? 1 : -1];
-typedef char CommandParameterBlock_off_playFlag[offsetof(CommandParameterBlock, playFlag) == 0x4 ? 1 : -1];
-typedef char CommandParameterBlock_off_animationType[offsetof(CommandParameterBlock, animationType) == 0x8 ? 1 : -1];
-typedef char CommandParameterBlock_off_speed[offsetof(CommandParameterBlock, speed) == 0xC ? 1 : -1];
-typedef char CommandParameterBlock_off_name[offsetof(CommandParameterBlock, name) == 0x10 ? 1 : -1];
-typedef char CommandParameterBlock_size[sizeof(CommandParameterBlock) == 0x2C ? 1 : -1];

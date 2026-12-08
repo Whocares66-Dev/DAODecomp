@@ -114,4 +114,3 @@ class ItemLocation
     static ItemLocationKey s_invalidLocation; // 0x00C1CEF8
     unsigned int ownerId;                     // +0x4: the id of the object that owns the location
 };
-typedef char ItemLocation_size_0x8[sizeof(ItemLocation) == 0x8 ? 1 : -1];

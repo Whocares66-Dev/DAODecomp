@@ -22,7 +22,6 @@ class TlkString : public LocString
     {
     }
 };
-typedef char TlkString_size_0x28[sizeof(TlkString) == 0x28 ? 1 : -1];
 
 namespace SmartData
 {

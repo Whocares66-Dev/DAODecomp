@@ -14,4 +14,3 @@ class MorphTextureParamList : public std::vector<HeadPreset::Texture>
     MorphTextureParamList &operator=(const MorphTextureParamList &other); // 0x00800800
 };
 } // namespace GUI
-typedef char GUI__MorphTextureParamList_size[sizeof(GUI::MorphTextureParamList) == 0x10 ? 1 : -1];

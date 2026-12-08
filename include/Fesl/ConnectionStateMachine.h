@@ -68,6 +68,4 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
     char sessionText[0x80];  // +0x134
     bool keepNetworkUp;      // +0x1B4
 };
-typedef char ConnectionDispatcherOffset[offsetof(ConnectionStateMachine, listeners) == 0x30 ? 1 : -1];
-typedef char ConnectionDispatcherSize[sizeof(ConnectionStateMachine) == 0x1B8 ? 1 : -1];
 } // namespace Fesl

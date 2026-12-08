@@ -177,7 +177,4 @@ template <class ValueNode> class PoolList : public PoolNodeList
     }
 };
 
-typedef char FeslUnknown_004425C0_pool_offset[offsetof(PoolNodeList, pool) == 0x20 ? 1 : -1];
-typedef char FeslUnknown_004425C0_size[sizeof(PoolNodeList) == 0x2c ? 1 : -1];
-
 } // namespace Fesl

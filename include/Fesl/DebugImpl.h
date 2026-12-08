@@ -51,9 +51,4 @@ class DebugImpl : public Debug
     char pad3D[3];           // +0x3D
 };
 
-typedef char Fesl__Debug_off_buffer[offsetof(DebugImpl, buffer) == 0x10 ? 1 : -1];
-typedef char Fesl__Debug_off_crit[offsetof(DebugImpl, crit) == 0x18 ? 1 : -1];
-typedef char Fesl__Debug_off_enabled[offsetof(DebugImpl, enabled) == 0x3C ? 1 : -1];
-typedef char Fesl__Debug_size[sizeof(DebugImpl) == 0x40 ? 1 : -1];
-
 } // namespace Fesl

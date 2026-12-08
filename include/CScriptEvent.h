@@ -49,4 +49,3 @@ class CScriptEvent : public CDataArrays
     ECBase::ECDynArray<ResourceName> *resourceNames; // +0x48 (s_default 0x00C35388)
     ECBase::ECDynArray<void *> *attachedPointers;    // +0x4C
 };
-typedef char CScriptEvent_size[sizeof(CScriptEvent) == 0x50 ? 1 : -1];

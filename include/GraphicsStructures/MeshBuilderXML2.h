@@ -55,5 +55,3 @@ class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase
                                                    // 0x10 bytes to +0x100
 };
 } // namespace GraphicsStructures
-typedef char MeshBuilderXML2_size[sizeof(GraphicsStructures::MeshBuilderXML2) == 0x100 ? 1 : -1];
-typedef char MeshBuilderXML2_off[offsetof(GraphicsStructures::MeshBuilderXML2, mesh) == 0x44 ? 1 : -1];

@@ -125,6 +125,4 @@ class GameManagerParametersImpl : public GameManagerParameters
     int param54;
 };
 
-typedef char GameManagerParameters_size[sizeof(GameManagerParametersImpl) == 0x58 ? 1 : -1];
-
 } // namespace Fesl

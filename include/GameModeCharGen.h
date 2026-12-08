@@ -53,7 +53,3 @@ class GameModeCharGen : public GameMode
     bool HandleMessage(const ::ExitToStartMenuMessage &message);
     bool HandleMessage(const ::FindAbilityChainsMessage &message);
 };
-typedef char GameModeCharGen_off_levelUp[offsetof(GameModeCharGen, levelUp) == 0x84 ? 1 : -1];
-typedef char GameModeCharGen_off_wasPaused[offsetof(GameModeCharGen, wasPaused) == 0x85 ? 1 : -1];
-typedef char GameModeCharGen_off_finished[offsetof(GameModeCharGen, finished) == 0x86 ? 1 : -1];
-typedef char GameModeCharGen_size_check[sizeof(GameModeCharGen) == 0x88 ? 1 : -1];

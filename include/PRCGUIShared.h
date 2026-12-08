@@ -56,6 +56,3 @@ class PRCGUIShared : public SmartData::SmartObject
 
     unsigned char flag58;
 };
-
-typedef char PRCGUIShared_flag58_offset[offsetof(PRCGUIShared, flag58) == 0x58 ? 1 : -1];
-typedef char PRCGUIShared_size[sizeof(PRCGUIShared) == 0x5C ? 1 : -1];

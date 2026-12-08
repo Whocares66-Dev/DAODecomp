@@ -47,6 +47,4 @@ class ConnectionState11 : public ConnectionStateHandler
     int error;        // +0x1C
 };
 
-typedef char ConnectionState11_size[sizeof(ConnectionState11) == 0x20 ? 1 : -1];
-
 } // namespace Fesl

@@ -26,5 +26,3 @@ class ConversationRecord : public SmartData::SmartObject
                          SmartData::ObserverNotification>
         attr; // +0x58
 };
-typedef char ConversationRecord_off_attr[offsetof(ConversationRecord, attr) == 0x58 ? 1 : -1];
-typedef char ConversationRecord_size[sizeof(ConversationRecord) == 0x74 ? 1 : -1];

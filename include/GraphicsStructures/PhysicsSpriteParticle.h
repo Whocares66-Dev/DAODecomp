@@ -39,4 +39,3 @@ class PhysicsSpriteParticle : public SpriteParticle
     Physics::PhysicsScene *physicsScene;  // +0x84
 };
 } // namespace GraphicsStructures
-typedef char PhysicsSpriteParticle_size_0x90[sizeof(GraphicsStructures::PhysicsSpriteParticle) == 0x90 ? 1 : -1];

@@ -29,5 +29,3 @@ class HighlightInfo : public SmartData::SmartObject
         attrInt68; // +0x68
 };
 } // namespace GUI
-typedef char GUI__HighlightInfo_off_attrBool58[offsetof(GUI::HighlightInfo, attrBool58) == 0x58 ? 1 : -1];
-typedef char GUI__HighlightInfo_off_attrInt68[offsetof(GUI::HighlightInfo, attrInt68) == 0x68 ? 1 : -1];

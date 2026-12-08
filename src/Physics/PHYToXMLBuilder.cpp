@@ -29,21 +29,6 @@ extern const GUID DAT_00B57F90 = {0x2933BF90, 0x7B36, 0x11D2, {0xB2, 0x0E, 0x00,
 
 extern const GUID DAT_00B57FA0 = {0x2933BF81, 0x7B36, 0x11D2, {0xB2, 0x0E, 0x00, 0xC0, 0x4F, 0x98, 0x3E, 0x60}};
 
-namespace
-{
-typedef GraphicsStructures::PHYToXMLBuilder StdLayoutClass0;
-
-typedef char StdOffset0_obj4[offsetof(StdLayoutClass0, obj4) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_nodes8[offsetof(StdLayoutClass0, nodes8) == 0x8 ? 1 : -1];
-
-typedef char StdOffset0_shapeType[offsetof(StdLayoutClass0, shapeType) == 0x18 ? 1 : -1];
-
-typedef char StdOffset0_jointType[offsetof(StdLayoutClass0, jointType) == 0x1C ? 1 : -1];
-
-typedef char StdOffset0_str20[offsetof(StdLayoutClass0, str20) == 0x20 ? 1 : -1];
-
-} // namespace
 // FUNCTION: 0x005ACD50
 void GraphicsStructures::PHYToXMLBuilder::GetXml(ECBase::ECString *outWString)
 {

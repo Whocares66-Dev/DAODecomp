@@ -1802,12 +1802,6 @@ struct StringListRegistration
     }
 };
 
-typedef char StringListRegistrationStorageCheck[sizeof(StringListRegistration) >= sizeof(Gff4::FlatRef) &&
-                                                        __alignof(StringListRegistration) >= __alignof(Gff4::FlatRef) &&
-                                                        __has_trivial_destructor(StringListRegistration)
-                                                    ? 1
-                                                    : -1];
-
 } // namespace
 // FUNCTION: 0x0059DBB0
 void GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData(XML_Document_Node *xmlNode,

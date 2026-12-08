@@ -32,7 +32,3 @@ class ExpatParser
     ECBase::ECDynArray<XMLNodeBuilder *> builderStack; // +0x4
 };
 } // namespace XMLParser3000
-
-typedef char
-    XMLParser3000_ExpatParser_builderStack_at_0x4[offsetof(XMLParser3000::ExpatParser, builderStack) == 0x4 ? 1 : -1];
-typedef char XMLParser3000_ExpatParser_size_0x14[sizeof(XMLParser3000::ExpatParser) == 0x14 ? 1 : -1];

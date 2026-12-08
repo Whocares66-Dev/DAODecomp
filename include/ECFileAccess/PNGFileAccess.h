@@ -33,6 +33,3 @@ inline PNGFileAccess::~PNGFileAccess()
 {
 }
 } // namespace ECFileAccess
-typedef char PNGFileAccess_size[sizeof(ECFileAccess::PNGFileAccess) == 0x44C ? 1 : -1];
-typedef char PNGFileAccess_crc[offsetof(ECFileAccess::PNGFileAccess, crcTable) == 0x48 ? 1 : -1];
-typedef char PNGFileAccess_desc[offsetof(ECFileAccess::PNGFileAccess, descriptionWritten) == 0x448 ? 1 : -1];

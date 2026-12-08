@@ -32,30 +32,6 @@ inline PoolScope::~PoolScope()
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace
-{
-typedef ECResMan::ResourceSource RIMResourceSourceLayout;
-
-typedef char RIMResourceSourceOffset_name[offsetof(RIMResourceSourceLayout, name) == 0x4 ? 1 : -1];
-
-typedef char RIMResourceSourceOffset_map[offsetof(RIMResourceSourceLayout, map) == 0x20 ? 1 : -1];
-
-typedef char RIMResourceSourceOffset_list[offsetof(RIMResourceSourceLayout, list) == 0x50 ? 1 : -1];
-
-typedef char RIMResourceSourceOffset_priority[offsetof(RIMResourceSourceLayout, priority) == 0x60 ? 1 : -1];
-
-typedef char RIMResourceSourceOffset_refCount[offsetof(RIMResourceSourceLayout, refCount) == 0x64 ? 1 : -1];
-
-typedef char RIMResourceSourceOffset_closed[offsetof(RIMResourceSourceLayout, closed) == 0x68 ? 1 : -1];
-
-typedef char RIMResourceSourceOffset_open[offsetof(RIMResourceSourceLayout, open) == 0x69 ? 1 : -1];
-
-typedef char RIMResourceSourceOffset_flag6a[offsetof(RIMResourceSourceLayout, flag6a) == 0x6A ? 1 : -1];
-
-typedef char RIMResourceSourceOffset_mutex[offsetof(RIMResourceSourceLayout, mutex) == 0x6C ? 1 : -1];
-
-} // namespace
-
 #include "ResourceArray.h"
 #include "Renderer/SOSemanticOverride.h"
 namespace Multithreading { class Task; }

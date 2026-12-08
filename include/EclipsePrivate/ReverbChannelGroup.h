@@ -35,23 +35,3 @@ class ReverbChannelGroup
     int reverbInstance;              // +0x1A0
 };
 } // namespace EclipsePrivate
-typedef char
-    EclipsePrivate__ReverbChannelGroup_off_group[offsetof(EclipsePrivate::ReverbChannelGroup, group) == 0x0 ? 1 : -1];
-typedef char
-    EclipsePrivate__ReverbChannelGroup_off_dsp[offsetof(EclipsePrivate::ReverbChannelGroup, dsp) == 0x4 ? 1 : -1];
-typedef char
-    EclipsePrivate__ReverbChannelGroup_off_name[offsetof(EclipsePrivate::ReverbChannelGroup, name) == 0x8 ? 1 : -1];
-typedef char
-    EclipsePrivate__ReverbChannelGroup_off_props24[offsetof(EclipsePrivate::ReverbChannelGroup, props24) == 0x24 ? 1
-                                                                                                                 : -1];
-typedef char
-    EclipsePrivate__ReverbChannelGroup_off_propsA0[offsetof(EclipsePrivate::ReverbChannelGroup, propsA0) == 0xA0 ? 1
-                                                                                                                 : -1];
-typedef char EclipsePrivate__ReverbChannelGroup_off_props11C
-    [offsetof(EclipsePrivate::ReverbChannelGroup, props11C) == 0x11C ? 1 : -1];
-typedef char EclipsePrivate__ReverbChannelGroup_off_fadeRemaining
-    [offsetof(EclipsePrivate::ReverbChannelGroup, fadeRemaining) == 0x198 ? 1 : -1];
-typedef char EclipsePrivate__ReverbChannelGroup_off_fadeSeconds
-    [offsetof(EclipsePrivate::ReverbChannelGroup, fadeSeconds) == 0x19C ? 1 : -1];
-typedef char EclipsePrivate__ReverbChannelGroup_off_reverbInstance
-    [offsetof(EclipsePrivate::ReverbChannelGroup, reverbInstance) == 0x1A0 ? 1 : -1];

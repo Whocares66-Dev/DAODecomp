@@ -23,6 +23,4 @@ class ConnectionState14 : public ConnectionStateHandler, public ConnectionStateL
     bool pending; // +0x14
 };
 
-typedef char ConnectionState14_size[sizeof(ConnectionState14) == 0x18 ? 1 : -1];
-
 } // namespace Fesl

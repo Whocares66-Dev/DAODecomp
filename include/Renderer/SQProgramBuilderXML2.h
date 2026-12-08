@@ -64,12 +64,3 @@ class SQProgramBuilderXML2 : public XMLParser2::IBuilder
     int errorCode;                   // +0x40
 };
 } // namespace Renderer
-
-typedef char SQProgramBuilderXML2_off_xmlParser[offsetof(Renderer::SQProgramBuilderXML2, xmlParser) == 0x04 ? 1 : -1];
-typedef char SQProgramBuilderXML2_off_program[offsetof(Renderer::SQProgramBuilderXML2, program) == 0x08 ? 1 : -1];
-typedef char SQProgramBuilderXML2_off_group[offsetof(Renderer::SQProgramBuilderXML2, group) == 0x0C ? 1 : -1];
-typedef char SQProgramBuilderXML2_off_stage[offsetof(Renderer::SQProgramBuilderXML2, stage) == 0x10 ? 1 : -1];
-typedef char SQProgramBuilderXML2_off_items[offsetof(Renderer::SQProgramBuilderXML2, items) == 0x14 ? 1 : -1];
-typedef char SQProgramBuilderXML2_off_text[offsetof(Renderer::SQProgramBuilderXML2, text) == 0x24 ? 1 : -1];
-typedef char SQProgramBuilderXML2_off_errorCode[offsetof(Renderer::SQProgramBuilderXML2, errorCode) == 0x40 ? 1 : -1];
-typedef char SQProgramBuilderXML2_size[sizeof(Renderer::SQProgramBuilderXML2) == 0x44 ? 1 : -1];

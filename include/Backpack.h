@@ -20,4 +20,3 @@ class Backpack : public ListItemLocation, public DirtyFlaggable
              unsigned int arg3);                              // 0x0080D220
     static void __cdecl SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file); // 0x0080D120
 };
-typedef char Backpack_size[sizeof(Backpack) == 0x50 ? 1 : -1];

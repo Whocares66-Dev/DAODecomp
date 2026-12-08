@@ -103,8 +103,6 @@ struct MemberCallback
     };
 };
 
-typedef char MemberCallback_size[sizeof(MemberCallback) == 0x18 ? 1 : -1];
-
 } // namespace Fesl
 
 void __cdecl FUN_00437B40(Fesl::MemberCallback *callback, int status,

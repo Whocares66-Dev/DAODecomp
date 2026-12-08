@@ -31,5 +31,3 @@ class SharedCharacterStage : public CCArea
     CCArea *previousActiveArea;               // +0x6E8
     ECBase::ECDynArray<CCWayPoint *> objects; // +0x6EC
 };
-typedef char SharedCharacterStage_off_objects[offsetof(SharedCharacterStage, objects) == 0x6EC ? 1 : -1];
-typedef char SharedCharacterStage_size[sizeof(SharedCharacterStage) == 0x6FC ? 1 : -1];

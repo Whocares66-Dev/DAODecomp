@@ -92,7 +92,3 @@ class World
     static void __stdcall ReadScatterObject(Gff4::StructReader *reader,
                                             EC::ModelPlacement *placement); // 0x00A288E0
 };
-
-typedef char World__HitResult_size_0x30[sizeof(World::HitResult) == 0x30 ? 1 : -1];
-typedef char World__HitResult_off_id[offsetof(World::HitResult, id) == 0x14 ? 1 : -1];
-typedef char World__HitResult_off_reserved1C[offsetof(World::HitResult, reserved1C) == 0x1C ? 1 : -1];

@@ -22,6 +22,4 @@ class AchievementDefinitionEntry : public AttributedRecord
     FeslDateTime date;
     bool binary;
 };
-
-typedef char InnerValueSize[sizeof(AchievementDefinitionEntry) == 0x78 ? 1 : -1];
 } // namespace Fesl

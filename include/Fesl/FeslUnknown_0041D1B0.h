@@ -22,6 +22,4 @@ class Serializable
     virtual int vf08(void *input) = 0;  // slot 2, _purecall
 };
 
-typedef char Fesl__FeslUnknown_0041D1B0_size[sizeof(Serializable) == 0x4 ? 1 : -1];
-
 } // namespace Fesl

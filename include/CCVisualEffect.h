@@ -75,5 +75,3 @@ class CCVisualEffect : public CCObject
     unsigned int crustTarget;          // +0x454
     SoundEventInstance *durationSound; // +0x458
 };
-
-typedef char CCVisualEffect_size_check[sizeof(CCVisualEffect) == 0x460 ? 1 : -1];

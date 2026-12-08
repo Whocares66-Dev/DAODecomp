@@ -48,10 +48,3 @@ class TutorialControl : public SmartData::SmartObject
   private:
     void InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index);
 };
-typedef char TutorialControl_off_pendingList[offsetof(TutorialControl, pendingList) == 0x58 ? 1 : -1];
-typedef char TutorialControl_off_enabled[offsetof(TutorialControl, enabled) == 0x74 ? 1 : -1];
-typedef char TutorialControl_off_pausedByTutorial[offsetof(TutorialControl, pausedByTutorial) == 0x84 ? 1 : -1];
-typedef char TutorialControl_off_trainingMode[offsetof(TutorialControl, trainingMode) == 0x88 ? 1 : -1];
-typedef char TutorialControl_off_trainingStep[offsetof(TutorialControl, trainingStep) == 0x8C ? 1 : -1];
-typedef char TutorialControl_off_waitEventKind[offsetof(TutorialControl, waitEventKind) == 0x9C ? 1 : -1];
-typedef char TutorialControl_off_waitEventArg[offsetof(TutorialControl, waitEventArg) == 0xA0 ? 1 : -1];

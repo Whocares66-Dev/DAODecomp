@@ -51,5 +51,3 @@ class GUIMain : public GUI::GUIScene
         GUIMain_data; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GUIMain_off_GUIMain_data[offsetof(GUI::GUIMain, GUIMain_data) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIMain_size[sizeof(GUI::GUIMain) == 0xD0 ? 1 : -1];

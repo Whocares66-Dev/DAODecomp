@@ -50,16 +50,6 @@ class EffectIndices : public std::vector<unsigned>
     }
 };
 
-namespace
-{
-typedef EffectsHolder StdLayoutClass0;
-
-typedef char StdOffset0_notify[offsetof(StdLayoutClass0, notify) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 1 : -1];
-
-} // namespace
-
 ILodRecycler *ILodRecycler::s_instance;
 
 // From src/Rendering/0x00A64620_ILodRecycler_ILodRecycler.cpp

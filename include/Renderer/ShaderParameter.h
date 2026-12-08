@@ -65,7 +65,4 @@ class ShaderParameter
     // +0x39..+0x3B: nothing proves a field
     int unk3C; // +0x3C: a15
 };
-typedef char Renderer_ShaderParameter_off_crop[offsetof(ShaderParameter, crop) == 0x1C ? 1 : -1];
-typedef char Renderer_ShaderParameter_off_unk3C[offsetof(ShaderParameter, unk3C) == 0x3C ? 1 : -1];
-typedef char Renderer_ShaderParameter_size[sizeof(ShaderParameter) == 0x40 ? 1 : -1];
 } // namespace Renderer

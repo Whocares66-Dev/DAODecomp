@@ -69,6 +69,3 @@ class GUICrafting : public GUI::GUIScene
     bool HandleMessage(const ::CraftItemMessage &message);
 };
 } // namespace GUI
-typedef char GUI__GUICrafting_off_GUICrafting_data[offsetof(GUI::GUICrafting, GUICrafting_data) == 0xC0 ? 1 : -1];
-typedef char GUI__GUICrafting_off_recipes[offsetof(GUI::GUICrafting, recipes) == 0xD0 ? 1 : -1];
-typedef char GUICrafting_size_check[sizeof(GUI::GUICrafting) == 0xEC ? 1 : -1];

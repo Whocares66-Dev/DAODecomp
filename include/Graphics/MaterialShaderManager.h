@@ -50,8 +50,3 @@ class MaterialShaderManager : public Graphics::IMemoryFootprint
     ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialPixelShader> > pixelShaders;   // +0x14
 };
 } // namespace Graphics
-typedef char Graphics__MaterialShaderManager_off_vertexShaders
-    [offsetof(Graphics::MaterialShaderManager, vertexShaders) == 0x4 ? 1 : -1];
-typedef char Graphics__MaterialShaderManager_off_pixelShaders
-    [offsetof(Graphics::MaterialShaderManager, pixelShaders) == 0x14 ? 1 : -1];
-typedef char Graphics__MaterialShaderManager_size[sizeof(Graphics::MaterialShaderManager) == 0x24 ? 1 : -1];

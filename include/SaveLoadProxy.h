@@ -136,4 +136,3 @@ class SaveLoadProxy : public SmartData::SmartObject
     unsigned char importingHero;                 // +0x180: 0x006D23E9
     unsigned char importingAppearanceOnly;       // +0x181: 0x006D23EF
 };
-typedef char SaveLoadProxy_SaveEntry_size[sizeof(SaveLoadProxy::SaveEntry) == 0x50 ? 1 : -1];

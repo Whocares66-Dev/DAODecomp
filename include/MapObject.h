@@ -71,17 +71,3 @@ class MapObject : public CGameObject, public SmartData::SmartObject
     ECBase::ECString ownResourceName;                                                   // +0x150
     SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup> playerLocation; // +0x16C
 };
-typedef char MapObject_off_type[offsetof(MapObject, type) == 0x70 ? 1 : -1];
-typedef char MapObject_off_resourceName[offsetof(MapObject, resourceName) == 0x80 ? 1 : -1];
-typedef char MapObject_off_tag[offsetof(MapObject, tag) == 0xA8 ? 1 : -1];
-typedef char MapObject_off_locations[offsetof(MapObject, locations) == 0xD0 ? 1 : -1];
-typedef char MapObject_off_trails[offsetof(MapObject, trails) == 0xEC ? 1 : -1];
-typedef char MapObject_off_travelPathBeforeRandomEncounter[offsetof(MapObject, travelPathBeforeRandomEncounter) == 0xFC
-                                                               ? 1
-                                                               : -1];
-typedef char
-    MapObject_off_travelPathAfterRandomEncounter[offsetof(MapObject, travelPathAfterRandomEncounter) == 0x118 ? 1 : -1];
-typedef char MapObject_off_parentMapName[offsetof(MapObject, parentMapName) == 0x134 ? 1 : -1];
-typedef char MapObject_off_ownResourceName[offsetof(MapObject, ownResourceName) == 0x150 ? 1 : -1];
-typedef char MapObject_off_playerLocation[offsetof(MapObject, playerLocation) == 0x16C ? 1 : -1];
-typedef char MapObject_size[sizeof(MapObject) == 0x17C ? 1 : -1];

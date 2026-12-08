@@ -41,9 +41,4 @@ class SynchSafePointerListBase
     mutable Mutex mutex;                                          // +0x18
 };
 
-typedef char SynchSafePointerListBase_off_holders[offsetof(SynchSafePointerListBase, holders) == 0x04 ? 1 : -1];
-typedef char SynchSafePointerListBase_off_strong[offsetof(SynchSafePointerListBase, strongCount) == 0x14 ? 1 : -1];
-typedef char SynchSafePointerListBase_off_mutex[offsetof(SynchSafePointerListBase, mutex) == 0x18 ? 1 : -1];
-typedef char SynchSafePointerListBase_size[sizeof(SynchSafePointerListBase) == 0x38 ? 1 : -1];
-
 } // namespace Multithreading

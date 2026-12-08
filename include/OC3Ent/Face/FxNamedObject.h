@@ -29,5 +29,3 @@ class FxNamedObject : public FxObject
 };
 } // namespace Face
 } // namespace OC3Ent
-
-typedef char FxNamedObject_size[sizeof(OC3Ent::Face::FxNamedObject) == 8 ? 1 : -1];

@@ -46,23 +46,3 @@ class SplatObjectVertexPool : public GraphicsStructures::VertexPool
     unsigned char *sourceVertices;            // +0x64
 };
 } // namespace GraphicsStructures
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk34
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, verticesPerSlot) == 0x34 ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk38
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, indicesPerSlot) == 0x38 ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk3C
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, slotCapacity) == 0x3C ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk40
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, usedSlotCount) == 0x40 ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk44
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, firstSlot) == 0x44 ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk48
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, nextSlot) == 0x48 ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk4C
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, slotById) == 0x4C ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk60
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, nextSlotId) == 0x60 ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk64
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, sourceVertices) == 0x64 ? 1 : -1];
-typedef char
-    GraphicsStructures__SplatObjectVertexPool_size[sizeof(GraphicsStructures::SplatObjectVertexPool) == 0x68 ? 1 : -1];

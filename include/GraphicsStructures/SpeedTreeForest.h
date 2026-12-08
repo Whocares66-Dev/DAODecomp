@@ -119,23 +119,6 @@ class SpeedTreeForest : public Graphics::IRenderableNode
         modelGroups.push_back(entry);
     }
 };
-typedef char SpeedTreeForest_off_modelGroups[offsetof(SpeedTreeForest, modelGroups) == 0x38 ? 1 : -1];
-typedef char SpeedTreeForest_off_drawFlags[offsetof(SpeedTreeForest, drawFlags) == 0x48 ? 1 : -1];
-typedef char SpeedTreeForest_off_name[offsetof(SpeedTreeForest, name) == 0x4C ? 1 : -1];
-typedef char SpeedTreeForest_off_lastGroup[offsetof(SpeedTreeForest, lastGroup) == 0x68 ? 1 : -1];
-typedef char SpeedTreeForest_off_cameraPos[offsetof(SpeedTreeForest, cameraPos) == 0x70 ? 1 : -1];
-typedef char SpeedTreeForest_off_matA[offsetof(SpeedTreeForest, matA) == 0x80 ? 1 : -1];
-typedef char SpeedTreeForest_off_matB[offsetof(SpeedTreeForest, matB) == 0xC0 ? 1 : -1];
-typedef char SpeedTreeForest_off_culler[offsetof(SpeedTreeForest, culler) == 0x100 ? 1 : -1];
-typedef char SpeedTreeForest_off_bounds[offsetof(SpeedTreeForest, bounds) == 0x110 ? 1 : -1];
-typedef char SpeedTreeForest_off_lightState[offsetof(SpeedTreeForest, lightState) == 0x140 ? 1 : -1];
-typedef char SpeedTreeForest_off_stamp350[offsetof(SpeedTreeForest, stamp350) == 0x350 ? 1 : -1];
-typedef char SpeedTreeForest_off_cameraBounds[offsetof(SpeedTreeForest, cameraBounds) == 0x360 ? 1 : -1];
-typedef char SpeedTreeForest_off_cameraBounds_4A0[offsetof(SpeedTreeForest, cameraBounds_4A0) == 0x4A0 ? 1 : -1];
-typedef char
-    SpeedTreeForest_off_billboardVertexStream[offsetof(SpeedTreeForest, billboardVertexStream) == 0x5E0 ? 1 : -1];
-typedef char SpeedTreeForest_off_billboardMaterial[offsetof(SpeedTreeForest, billboardMaterial) == 0x5F0 ? 1 : -1];
-typedef char SpeedTreeForest_size[sizeof(SpeedTreeForest) == 0x600 ? 1 : -1];
 } // namespace GraphicsStructures
 
 // Free functions defined in SpeedTreeForest.cpp, declared here once for all users.

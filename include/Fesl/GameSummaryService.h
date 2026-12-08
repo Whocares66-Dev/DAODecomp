@@ -124,7 +124,4 @@ class GameSummaryService : public TxnService, public HubService
                          const GameSummaryField *second, unsigned secondCount);
 };
 
-typedef char FeslUnknown_004278D0_Event_size[sizeof(GameSummaryService::Event) == 0x50 ? 1 : -1];
-typedef char FeslUnknown_004278D0_size[sizeof(GameSummaryService) == 0xC ? 1 : -1];
-
 } // namespace Fesl

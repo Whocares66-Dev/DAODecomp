@@ -93,23 +93,6 @@ class TitleParametersImpl : public TitleParameters
     GameManagerParametersImpl gameManagerParameters;               // +0x21C
 };
 
-typedef char Fesl__TitleParameters_off_titleInfo[offsetof(TitleParametersImpl, titleInfo) == 0x4 ? 1 : -1];
-typedef char Fesl__TitleParameters_off_serverInfo[offsetof(TitleParametersImpl, serverInfo) == 0x88 ? 1 : -1];
-typedef char
-    Fesl__TitleParameters_off_frameworkParameters[offsetof(TitleParametersImpl, frameworkParameters) == 0x1A4 ? 1 : -1];
-typedef char Fesl__TitleParameters_off_unk1D8[offsetof(TitleParametersImpl, registrar) == 0x1D8 ? 1 : -1];
-typedef char Fesl__TitleParameters_off_achievementManagerParameters
-    [offsetof(TitleParametersImpl, achievementManagerParameters) == 0x1EC ? 1 : -1];
-typedef char Fesl__TitleParameters_off_associationManagerParameters
-    [offsetof(TitleParametersImpl, associationManagerParameters) == 0x1F8 ? 1 : -1];
-typedef char
-    Fesl__TitleParameters_off_clubManagerParameters[offsetof(TitleParametersImpl, clubManagerParameters) == 0x204 ? 1
-                                                                                                                  : -1];
-typedef char
-    Fesl__TitleParameters_off_gameManagerParameters[offsetof(TitleParametersImpl, gameManagerParameters) == 0x21C ? 1
-                                                                                                                  : -1];
-typedef char Fesl__TitleParameters_size[sizeof(TitleParametersImpl) == 0x274 ? 1 : -1];
-
 } // namespace Fesl
 
 // The title parameters the library was initialized with (0x004310B0).

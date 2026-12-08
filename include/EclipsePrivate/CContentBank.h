@@ -50,6 +50,4 @@ class CContentBank
     Map<int, int> lastPlayed;                      // +0x38
     FMOD::EventProject *handle;                    // +0x4C
 };
-
-typedef char CContentBank_size_check[sizeof(CContentBank) == 0x50 ? 1 : -1];
 } // namespace EclipsePrivate

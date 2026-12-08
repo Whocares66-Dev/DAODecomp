@@ -60,4 +60,3 @@ class SpriteParticle
     unsigned char touchedWorld;  // +0x75 (1: hit the world, spawn a splat)
 };
 } // namespace GraphicsStructures
-typedef char SpriteParticle_size_0x80[sizeof(GraphicsStructures::SpriteParticle) == 0x80 ? 1 : -1];

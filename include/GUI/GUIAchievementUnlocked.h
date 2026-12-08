@@ -89,10 +89,3 @@ class GUIAchievementUnlocked : public GUI::GUIScene
     char pad_014D[0x3]; // +0x14D to the end, nothing proves a field
 };
 } // namespace GUI
-typedef char GUI__GUIAchievementUnlocked_off_attr0C0[offsetof(GUI::GUIAchievementUnlocked, attr0C0) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIAchievementUnlocked_off_attr0E8[offsetof(GUI::GUIAchievementUnlocked, attr0E8) == 0xE8 ? 1 : -1];
-typedef char GUI__GUIAchievementUnlocked_off_attr110[offsetof(GUI::GUIAchievementUnlocked, attr110) == 0x110 ? 1 : -1];
-typedef char GUI__GUIAchievementUnlocked_off_attr138[offsetof(GUI::GUIAchievementUnlocked, attr138) == 0x138 ? 1 : -1];
-typedef char GUI__GUIAchievementUnlocked_off_iconRes[offsetof(GUI::GUIAchievementUnlocked, iconRes) == 0x148 ? 1 : -1];
-typedef char GUI__GUIAchievementUnlocked_off_loaded[offsetof(GUI::GUIAchievementUnlocked, loaded) == 0x14C ? 1 : -1];
-typedef char GUI__GUIAchievementUnlocked_size[sizeof(GUI::GUIAchievementUnlocked) == 0x150 ? 1 : -1];

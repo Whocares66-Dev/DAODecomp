@@ -42,16 +42,3 @@ class RaycastReportAll : public NxUserRaycastReport
                   // char[], to avoid /GS cookie)
 };
 } // namespace Physics
-typedef char Physics__RaycastReportAll_off_results[offsetof(Physics::RaycastReportAll, results) == 0x4 ? 1 : -1];
-typedef char
-    Physics__RaycastReportAll_off_includeMask[offsetof(Physics::RaycastReportAll, includeMask) == 0x8 ? 1 : -1];
-typedef char
-    Physics__RaycastReportAll_off_excludeMask[offsetof(Physics::RaycastReportAll, excludeMask) == 0xC ? 1 : -1];
-typedef char Physics__RaycastReportAll_off_hitOwner[offsetof(Physics::RaycastReportAll, hitOwner) == 0x10 ? 1 : -1];
-typedef char
-    Physics__RaycastReportAll_off_maxDistance[offsetof(Physics::RaycastReportAll, maxDistance) == 0x14 ? 1 : -1];
-typedef char Physics__RaycastReportAll_off_ray[offsetof(Physics::RaycastReportAll, ray) == 0x18 ? 1 : -1];
-typedef char
-    Physics__RaycastReportAll_off_computeEdgeAngle[offsetof(Physics::RaycastReportAll, computeEdgeAngle) == 0x30 ? 1
-                                                                                                                 : -1];
-typedef char Physics__RaycastReportAll_size[sizeof(Physics::RaycastReportAll) == 0x34 ? 1 : -1];

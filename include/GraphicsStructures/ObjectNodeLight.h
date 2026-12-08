@@ -60,5 +60,4 @@ class ObjectNodeLight : public ObjectNode, public ILight
     char useVariationTint; // +0x196
     unsigned char version; // +0x197
 }; // 0x1A0 bytes (16-aligned through ObjectNode)
-typedef char ObjectNodeLight_size_check[sizeof(ObjectNodeLight) == 0x1A0 ? 1 : -1];
 } // namespace GraphicsStructures

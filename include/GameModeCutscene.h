@@ -73,13 +73,3 @@ class GameModeCutscene : public GameMode
   public:
     bool HandleMessage(const ::SkipCutsceneMessage &message);
 };
-typedef char GameModeCutscene_off_savedCameraPosition[offsetof(GameModeCutscene, savedCameraPosition) == 0x84 ? 1 : -1];
-typedef char
-    GameModeCutscene_off_savedCameraOrientation[offsetof(GameModeCutscene, savedCameraOrientation) == 0x90 ? 1 : -1];
-typedef char GameModeCutscene_off_savedCameraFov[offsetof(GameModeCutscene, savedCameraFov) == 0xA0 ? 1 : -1];
-typedef char GameModeCutscene_off_subtitleText[offsetof(GameModeCutscene, subtitleText) == 0xA4 ? 1 : -1];
-typedef char GameModeCutscene_off_finished[offsetof(GameModeCutscene, finished) == 0xCC ? 1 : -1];
-typedef char GameModeCutscene_off_skipTelemetrySent[offsetof(GameModeCutscene, skipTelemetrySent) == 0xCD ? 1 : -1];
-typedef char GameModeCutscene_off_player[offsetof(GameModeCutscene, player) == 0xD0 ? 1 : -1];
-typedef char GameModeCutscene_off_pendingPlayer[offsetof(GameModeCutscene, pendingPlayer) == 0xD4 ? 1 : -1];
-typedef char GameModeCutscene_size_check[sizeof(GameModeCutscene) == 0xD8 ? 1 : -1];

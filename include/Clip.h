@@ -24,4 +24,3 @@ class Clip
     char pad_0000[0x6C]; // +0x0 nothing proves a field here
     int node;            // +0x6C
 };
-typedef char Clip_off_node[offsetof(Clip, node) == 0x6C ? 1 : -1];

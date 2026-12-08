@@ -110,6 +110,4 @@ class AccountService : public TxnService, public HubService
                       FeslDate *end); // 0x0042B6D0
 };
 
-typedef char Fesl__FeslUnknown_00428460_size[sizeof(AccountService) == 0xC ? 1 : -1];
-
 } // namespace Fesl

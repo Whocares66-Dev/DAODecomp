@@ -42,5 +42,3 @@ class CCTriggerAudioMusicVolume : public CCTrigger
     unsigned char pad521[3];
     int pad524[3];
 };
-
-typedef char CCTriggerAudioMusicVolume_size_0x530[sizeof(CCTriggerAudioMusicVolume) == 0x530 ? 1 : -1];

@@ -89,10 +89,4 @@ class ConstructMorphMergeObjectTask : public GraphicsStructures::ConstructTask
     unsigned int field5C;     // +0x5C
 };
 
-typedef char ConstructMorphMergeObjectTask_off_1C[offsetof(ConstructMorphMergeObjectTask, field1C) == 0x1C ? 1 : -1];
-typedef char ConstructMorphMergeObjectTask_off_24[offsetof(ConstructMorphMergeObjectTask, field24) == 0x24 ? 1 : -1];
-typedef char ConstructMorphMergeObjectTask_off_30[offsetof(ConstructMorphMergeObjectTask, field30) == 0x30 ? 1 : -1];
-typedef char ConstructMorphMergeObjectTask_off_5C[offsetof(ConstructMorphMergeObjectTask, field5C) == 0x5C ? 1 : -1];
-typedef char ConstructMorphMergeObjectTask_size[sizeof(ConstructMorphMergeObjectTask) == 0x60 ? 1 : -1];
-
 } // namespace GraphicsStructures

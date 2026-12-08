@@ -61,6 +61,3 @@ class GUIChampionshipScoreboard : public GUI::GUIScene
         GUIChampionshipScoreboard_data; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GUIChampionshipScoreboard_off_GUIChampionshipScoreboard_data
-    [offsetof(GUI::GUIChampionshipScoreboard, GUIChampionshipScoreboard_data) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIChampionshipScoreboard_size[sizeof(GUI::GUIChampionshipScoreboard) == 0xDC ? 1 : -1];

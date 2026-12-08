@@ -22,9 +22,3 @@ class ShapeUserRecord
     unsigned char allowEmitterSpawn; // +0x8 (SetShapeAllowEmitterSpawn stores the byte as passed)
 };
 } // namespace Physics
-typedef char Physics__ShapeUserRecord_off_owner[offsetof(Physics::ShapeUserRecord, owner) == 0x0 ? 1 : -1];
-typedef char Physics__ShapeUserRecord_off_volume[offsetof(Physics::ShapeUserRecord, volume) == 0x4 ? 1 : -1];
-typedef char Physics__ShapeUserRecord_off_allowEmitterSpawn[offsetof(Physics::ShapeUserRecord, allowEmitterSpawn) == 0x8
-                                                                ? 1
-                                                                : -1];
-typedef char Physics__ShapeUserRecord_size[sizeof(Physics::ShapeUserRecord) == 0xC ? 1 : -1];

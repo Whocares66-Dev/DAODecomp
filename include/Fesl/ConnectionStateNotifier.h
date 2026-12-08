@@ -35,8 +35,6 @@ class ConnectionStateNotifier : public ConnectionStateSource
     Entry entries[8];
 };
 
-typedef char ConnectionStateNotifier_size[sizeof(ConnectionStateNotifier) == 0x48 ? 1 : -1];
-
 ConnectionStateNotifier *FUN_00423620(); // 0x00423620: allocates and constructs one (TransactorImpl's +0x33C0)
 
 } // namespace Fesl

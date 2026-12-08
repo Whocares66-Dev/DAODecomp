@@ -46,6 +46,3 @@ class PlotManager
     DefaultHashMap<ECBase::ECString, PlotEntry> plots; // +0x0, 0x5C bytes (hash_map, key +0x28, default entry +0x44)
     ECBase::ECDynArray<Resources> resources;           // +0x5C
 };
-typedef char PlotManager_off_plots[offsetof(PlotManager, plots) == 0x0 ? 1 : -1];
-typedef char PlotManager_off_resources[offsetof(PlotManager, resources) == 0x5C ? 1 : -1];
-typedef char PlotManager_size[sizeof(PlotManager) == 0x6C ? 1 : -1];

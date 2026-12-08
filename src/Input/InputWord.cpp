@@ -17,13 +17,6 @@ bool IsKeyboardButton(unsigned int code)
 
 } // namespace InputCode
 
-namespace
-{
-typedef InputWord StdLayoutClass0;
-
-typedef char StdOffset0_value[offsetof(StdLayoutClass0, value) == 0x0 ? 1 : -1];
-
-} // namespace
 extern CClientOptions *g_ClientOptions;
 
 extern CRules *g_rules;

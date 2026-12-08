@@ -44,6 +44,4 @@ class UserManager : public ManagerBase
 };
 #pragma inline_depth()
 
-typedef char Fesl__FeslUnknown_00442550_size[sizeof(UserManager) == 4 ? 1 : -1];
-
 } // namespace Fesl

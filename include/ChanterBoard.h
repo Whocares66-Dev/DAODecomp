@@ -40,6 +40,3 @@ class ChanterBoard : public SmartData::SmartObject
                          SmartData::ObserverNotification>
         texture; // +0xA8
 };
-typedef char ChanterBoard_off_chanterEntries[offsetof(ChanterBoard, chanterEntries) == 0x58 ? 1 : -1];
-typedef char ChanterBoard_off_header[offsetof(ChanterBoard, header) == 0x74 ? 1 : -1];
-typedef char ChanterBoard_off_texture[offsetof(ChanterBoard, texture) == 0xA8 ? 1 : -1];

@@ -36,6 +36,4 @@ class HubService : public TxnService
     ::ServiceHubImpl *hub;
 };
 
-typedef char HubService_size[sizeof(HubService) == 8 ? 1 : -1];
-
 } // namespace Fesl

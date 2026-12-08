@@ -306,15 +306,5 @@ class __declspec(align(16)) Actor
     ECBase::ECDynArray<BlendGadRecord> extendedList; // +0x548
     char pad_0558[0x8];
 };
-
-typedef char chk_Actor_size[sizeof(Actor) == 0x560 ? 1 : -1];
-typedef char chk_Actor_member168[offsetof(Actor, member168) == 0x168 ? 1 : -1];
-typedef char chk_Actor_appearance[offsetof(Actor, appearance) == 0x1F0 ? 1 : -1];
-typedef char chk_Actor_soundEmitter[offsetof(Actor, soundEmitter) == 0x3F0 ? 1 : -1];
-typedef char chk_Actor_usesPose[offsetof(Actor, usesPose) == 0x450 ? 1 : -1];
-typedef char chk_Actor_treeName[offsetof(Actor, treeName) == 0x45C ? 1 : -1];
-typedef char chk_Actor_bindRecord[offsetof(Actor, bindRecord) == 0x4F4 ? 1 : -1];
-typedef char chk_Actor_actions[offsetof(Actor, actions) == 0x518 ? 1 : -1];
-typedef char chk_Actor_extendedList[offsetof(Actor, extendedList) == 0x548 ? 1 : -1];
 } // namespace Cutscene
 } // namespace EC

@@ -34,6 +34,3 @@ class TintBlock
         return const_cast<TintBlock *>(this)->Colour(i);
     }
 };
-
-typedef char TintBlock_colourStorage_at_0x1C[offsetof(TintBlock, colourStorage) == 0x1C ? 1 : -1];
-typedef char TintBlock_size_is_0xBC[sizeof(TintBlock) == 0xBC ? 1 : -1];

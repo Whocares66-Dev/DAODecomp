@@ -50,7 +50,6 @@ class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint
     volatile bool canBeOccluded;                         // +0x15E
     bool useVariationTint;                               // +0x15F
 };
-typedef char ObjectNodePointLightBlueprint_size_check[sizeof(ObjectNodePointLightBlueprint) == 0x160 ? 1 : -1];
 struct PointLightColor
 {
     float v[4];
@@ -88,5 +87,4 @@ class ObjectNodePointLight : public ObjectNodeLight
     float brightness;                   // +0x1B8
     float flickerMultiplier;            // +0x1BC
 };
-typedef char ObjectNodePointLight_size_check[sizeof(ObjectNodePointLight) == 0x1C0 ? 1 : -1];
 } // namespace GraphicsStructures

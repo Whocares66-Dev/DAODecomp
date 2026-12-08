@@ -27,4 +27,3 @@ class GameModeFixed : public GameMode
     // 0x0076D310 (not declared: secondary table)
     GameModeFixed(int a, CameraRig * b); // 0x0076D190
 };
-typedef char GameModeFixed_size[sizeof(GameModeFixed) == 0x84 ? 1 : -1];

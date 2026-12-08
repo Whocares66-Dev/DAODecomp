@@ -1661,32 +1661,6 @@ void D3DDriver::D3DGraphicsDriver::UnregisterResetable(D3DResetable *resetable)
     resetablesMutex.Unlock();
 }
 
-namespace
-{
-typedef D3DDriver::D3DStateCache StdLayoutClass0;
-
-typedef char StdOffset0_unk0[offsetof(StdLayoutClass0, device) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_first[offsetof(StdLayoutClass0, first) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_second[offsetof(StdLayoutClass0, second) == 0x30DC ? 1 : -1];
-
-typedef char StdOffset0_stateChanges[offsetof(StdLayoutClass0, stateChanges) == 0x61B4 ? 1 : -1];
-
-typedef char StdOffset0_stamps[offsetof(StdLayoutClass0, stamps) == 0x61C4 ? 1 : -1];
-
-typedef char StdOffset0_counter719c[offsetof(StdLayoutClass0, counter719c) == 0x719C ? 1 : -1];
-
-typedef char StdOffset0_pad_71A0[offsetof(StdLayoutClass0, pad_71A0) == 0x71A0 ? 1 : -1];
-
-typedef char StdOffset0_textureStageCount[offsetof(StdLayoutClass0, textureStageCount) == 0x71A4 ? 1 : -1];
-
-typedef char StdOffset0_samplerCount[offsetof(StdLayoutClass0, samplerCount) == 0x71A8 ? 1 : -1];
-
-typedef char StdOffset0_streamCount[offsetof(StdLayoutClass0, streamCount) == 0x71AC ? 1 : -1];
-
-} // namespace
-
 // From src/Rendering/0x0086B360_D3DDriver_D3DStateCache_D3DStateCache.cpp
 // FUNCTION: 0x0086B360
 inline D3DDriver::D3DStateCache::~D3DStateCache()

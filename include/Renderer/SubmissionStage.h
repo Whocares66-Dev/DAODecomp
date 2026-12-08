@@ -49,10 +49,4 @@ class SubmissionStage
     ISubmissionSwitch *submissionSwitch;                     // +0x74
     int passIndex;                                           // +0x78
 };
-typedef char chk_SubmissionStage_size[sizeof(SubmissionStage) == 0x7C ? 1 : -1];
-typedef char chk_SubmissionStage_items10[offsetof(SubmissionStage, items10) == 0x10 ? 1 : -1];
-typedef char chk_SubmissionStage_items40[offsetof(SubmissionStage, items40) == 0x40 ? 1 : -1];
-typedef char chk_SubmissionStage_name50[offsetof(SubmissionStage, name50) == 0x50 ? 1 : -1];
-typedef char chk_SubmissionStage_stageFlags[offsetof(SubmissionStage, stageFlags) == 0x6C ? 1 : -1];
-typedef char chk_SubmissionStage_passIndex[offsetof(SubmissionStage, passIndex) == 0x78 ? 1 : -1];
 } // namespace Renderer

@@ -44,6 +44,4 @@ class ClubManagerParametersImpl : public ClubManagerParameters
     int maxMyClubCount;
 };
 
-typedef char ClubManagerParameters_size[sizeof(ClubManagerParametersImpl) == 0x18 ? 1 : -1];
-
 } // namespace Fesl

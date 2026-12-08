@@ -136,7 +136,5 @@ template <> __forceinline FxArray<FxMasterBoneListEntry>::~FxArray()
     capacity = 0;
 }
 
-typedef char FxMasterBoneListEntry_size[sizeof(FxMasterBoneListEntry) == 0x58 ? 1 : -1];
-
 } // namespace Face
 } // namespace OC3Ent

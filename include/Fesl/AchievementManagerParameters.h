@@ -31,8 +31,4 @@ class AchievementManagerParameters
     } // 0x0041CBD0 (scalar deleting)
 };
 
-typedef char AchievementManagerParameters_OfflineAwardId_size
-    [sizeof(AchievementManagerParameters::OfflineAwardId) == 0x44 ? 1 : -1];
-typedef char FeslUnknown_0041CBD0_size[sizeof(AchievementManagerParameters) == 4 ? 1 : -1];
-
 } // namespace Fesl

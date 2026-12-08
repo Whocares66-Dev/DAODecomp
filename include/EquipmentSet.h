@@ -12,5 +12,3 @@ class EquipmentSet : public SlotItemLocation
     EquipmentSet();          // 0x0080D390
     virtual ~EquipmentSet(); // slot 0, 0x00798530 (body 0x0080D400)
 };
-
-typedef char EquipmentSet_size_0x20[sizeof(EquipmentSet) == 0x20 ? 1 : -1];

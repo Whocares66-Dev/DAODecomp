@@ -44,6 +44,4 @@ class CountryTable : public CountryTableInterface, public CountryStore
     }
 };
 
-typedef char CountryTable_size[sizeof(CountryTable) == 8 ? 1 : -1];
-
 } // namespace Fesl

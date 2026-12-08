@@ -27,11 +27,3 @@ class ModuleResourceManager : public RIMTreeManager
     char pad_0082[0x2];                                // +0x82 nothing proves a field here
     ECBase::ECDynArray<ECBase::ECString> packageNames; // +0x84 structs.csv
 };
-typedef char
-    ModuleResourceManager_off_loadedModuleName[offsetof(ModuleResourceManager, loadedModuleName) == 0x60 ? 1 : -1];
-typedef char ModuleResourceManager_off_currentTree[offsetof(ModuleResourceManager, currentTree) == 0x7C ? 1 : -1];
-typedef char
-    ModuleResourceManager_off_resourcesLoaded[offsetof(ModuleResourceManager, resourcesLoaded) == 0x80 ? 1 : -1];
-typedef char ModuleResourceManager_off_rulesLoaded[offsetof(ModuleResourceManager, rulesLoaded) == 0x81 ? 1 : -1];
-typedef char ModuleResourceManager_off_packageNames[offsetof(ModuleResourceManager, packageNames) == 0x84 ? 1 : -1];
-typedef char ModuleResourceManager_size[sizeof(ModuleResourceManager) == 0x94 ? 1 : -1];

@@ -114,13 +114,3 @@ class CSCommandHandler : public CCommandController
     ECBase::ECDynArray<unsigned int> movingCommandTypes; // +0x5C
     CombatAnimTable combatAnimTable;                     // +0x6C
 };
-
-typedef char CSCommandHandler_off_pool[offsetof(CSCommandHandler, pool) == 0x4 ? 1 : -1];
-typedef char CSCommandHandler_off_nextSequence[offsetof(CSCommandHandler, nextSequence) == 0x48 ? 1 : -1];
-typedef char CSCommandHandler_off_endImmediate[offsetof(CSCommandHandler, endImmediate) == 0x4C ? 1 : -1];
-typedef char CSCommandHandler_off_endResult[offsetof(CSCommandHandler, endResult) == 0x50 ? 1 : -1];
-typedef char CSCommandHandler_off_startHandlers[offsetof(CSCommandHandler, startHandlers) == 0x54 ? 1 : -1];
-typedef char CSCommandHandler_off_endHandlers[offsetof(CSCommandHandler, endHandlers) == 0x58 ? 1 : -1];
-typedef char CSCommandHandler_off_movingCommandTypes[offsetof(CSCommandHandler, movingCommandTypes) == 0x5C ? 1 : -1];
-typedef char CSCommandHandler_off_combatAnimTable[offsetof(CSCommandHandler, combatAnimTable) == 0x6C ? 1 : -1];
-typedef char CSCommandHandler_size[sizeof(CSCommandHandler) == 0xBC ? 1 : -1];

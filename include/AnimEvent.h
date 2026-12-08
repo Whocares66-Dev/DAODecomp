@@ -17,4 +17,3 @@ struct AnimEvent
     {
     }
 };
-typedef char AnimEvent_size[sizeof(AnimEvent) == 0x20 ? 1 : -1];

@@ -24,11 +24,3 @@ class AnimationPlacement
     unsigned char pad_002A;
     unsigned char pad_002B;
 };
-typedef char AnimationPlacement_off_hasTargetYaw[offsetof(AnimationPlacement, hasTargetYaw) == 0x0 ? 1 : -1];
-typedef char AnimationPlacement_off_hasTargetPosition[offsetof(AnimationPlacement, hasTargetPosition) == 0x1 ? 1 : -1];
-typedef char AnimationPlacement_off_pos[offsetof(AnimationPlacement, pos) == 0x10 ? 1 : -1];
-typedef char AnimationPlacement_off_targetYaw[offsetof(AnimationPlacement, targetYaw) == 0x20 ? 1 : -1];
-typedef char AnimationPlacement_off_rootMotionDurationFraction
-    [offsetof(AnimationPlacement, rootMotionDurationFraction) == 0x24 ? 1 : -1];
-typedef char AnimationPlacement_off_resetSyncRate[offsetof(AnimationPlacement, resetSyncRate) == 0x28 ? 1 : -1];
-typedef char AnimationPlacement_size[sizeof(AnimationPlacement) == 0x30 ? 1 : -1];

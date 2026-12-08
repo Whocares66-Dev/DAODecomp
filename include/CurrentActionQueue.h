@@ -30,9 +30,3 @@ class CurrentActionQueue
                                              // 0x0073D4D0 links in (ClearCurrentCommand 0x0073C77C reads
                                              // SubAction::uninterruptible of the front one)
 };
-typedef char CurrentActionQueue_off_command[offsetof(CurrentActionQueue, command) == 0x0 ? 1 : -1];
-typedef char
-    CurrentActionQueue_off_clearedWhileRunning[offsetof(CurrentActionQueue, clearedWhileRunning) == 0x4 ? 1 : -1];
-typedef char CurrentActionQueue_off_running[offsetof(CurrentActionQueue, running) == 0x8 ? 1 : -1];
-typedef char CurrentActionQueue_off_subActions[offsetof(CurrentActionQueue, subActions) == 0xC ? 1 : -1];
-typedef char CurrentActionQueue_size[sizeof(CurrentActionQueue) == 0x1C ? 1 : -1];

@@ -12,16 +12,6 @@ namespace Clock
 {
 }
 
-namespace
-{
-typedef Multithreading::SynchSafeDeleteQueue StdLayoutClass0;
-typedef char StdOffset0_queue[offsetof(StdLayoutClass0, queue) == 0x0 ? 1 : -1];
-typedef char StdOffset0_drainMutex[offsetof(StdLayoutClass0, drainMutex) == 0x10 ? 1 : -1];
-typedef char StdOffset0_addMutex[offsetof(StdLayoutClass0, addMutex) == 0x30 ? 1 : -1];
-typedef char StdOffset0_flag[offsetof(StdLayoutClass0, flag) == 0x50 ? 1 : -1];
-typedef char StdOffset0_pad_0051[offsetof(StdLayoutClass0, pad_0051) == 0x51 ? 1 : -1];
-} // namespace
-
 // From
 // src/Core/0x004CAA00_Multithreading_SynchSafeDeleteQueue_IsStillReferenced.cpp
 // FUNCTION: 0x004CAA00

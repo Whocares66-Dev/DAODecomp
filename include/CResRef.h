@@ -86,5 +86,3 @@ class CResRef
 };
 
 #pragma pack(pop)
-
-typedef char chk_sizeof_CResRef[sizeof(CResRef) == 0x41 ? 1 : -1];

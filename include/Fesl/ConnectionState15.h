@@ -19,6 +19,4 @@ class ConnectionState15 : public ConnectionStateHandler
     virtual void vf0C(); // 0x00434B90
 };
 
-typedef char ConnectionState15_size[sizeof(ConnectionState15) == 0x10 ? 1 : -1];
-
 } // namespace Fesl

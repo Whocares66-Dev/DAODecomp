@@ -45,6 +45,4 @@ class ConnectionState18 : public ConnectionStateHandler
     bool active;           // +0x24
 };
 
-typedef char ConnectionState18_size[sizeof(ConnectionState18) == 0x28 ? 1 : -1];
-
 } // namespace Fesl

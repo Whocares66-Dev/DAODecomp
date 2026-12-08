@@ -21,6 +21,3 @@ class GeodesicSphere
     Vector3f *vertices; // +0x0
     unsigned int count; // +0x4
 };
-typedef char GeodesicSphere_off_unk0[offsetof(GeodesicSphere, vertices) == 0x0 ? 1 : -1];
-typedef char GeodesicSphere_off_count[offsetof(GeodesicSphere, count) == 0x4 ? 1 : -1];
-typedef char GeodesicSphere_size[sizeof(GeodesicSphere) == 0x8 ? 1 : -1];

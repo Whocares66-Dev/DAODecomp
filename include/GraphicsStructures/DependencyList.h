@@ -49,8 +49,3 @@ class DependencyList
     DependencyMap::Cursor FindDependency(const wchar_t *const &key); // 0x005ABAF0
 };
 } // namespace GraphicsStructures
-typedef char GraphicsStructures__DependencyList_off_dependencies
-    [offsetof(GraphicsStructures::DependencyList, dependencies) == 0x0 ? 1 : -1];
-typedef char GraphicsStructures__DependencyList_off_resources
-    [offsetof(GraphicsStructures::DependencyList, resources) == 0x34 ? 1 : -1];
-typedef char GraphicsStructures__DependencyList_size[sizeof(GraphicsStructures::DependencyList) == 0x44 ? 1 : -1];

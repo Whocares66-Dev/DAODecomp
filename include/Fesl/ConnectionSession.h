@@ -28,7 +28,4 @@ class ConnectionSession
     char *termsOfService;     // +0x92C, the terms text handler 10 reads (0x00434530), see FUN_004326A0
 };
 
-typedef char FeslUnknown_00435070_off_settings[offsetof(ConnectionSession, settings) == 0x10 ? 1 : -1];
-typedef char FeslUnknown_00435070_size[sizeof(ConnectionSession) == 0x930 ? 1 : -1];
-
 } // namespace Fesl

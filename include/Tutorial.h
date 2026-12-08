@@ -42,7 +42,3 @@ class Tutorial : public SmartData::SmartObject
                 // ends at +0xE8: the allocation 0x00693FD2 pushes 0xE8 and the constructor
                 // 0x00693390 writes nothing past attrC0
 };
-typedef char Tutorial_off_attr58[offsetof(Tutorial, attr58) == 0x58 ? 1 : -1];
-typedef char Tutorial_off_attr8c[offsetof(Tutorial, attr8c) == 0x8C ? 1 : -1];
-typedef char Tutorial_off_attrC0[offsetof(Tutorial, attrC0) == 0xC0 ? 1 : -1];
-typedef char Tutorial_size[sizeof(Tutorial) == 0xE8 ? 1 : -1];

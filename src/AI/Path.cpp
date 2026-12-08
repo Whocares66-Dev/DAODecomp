@@ -15,48 +15,6 @@ static inline int PointCount(ECBase::ECDynArray<Pathfinding::Waypoint> &a)
     return (a.RawLast() - f);
 }
 
-namespace
-{
-typedef Pathfinding::PathBase StdLayoutClass0;
-
-typedef char StdOffset0_hasValidSearch[offsetof(StdLayoutClass0, hasValidSearch) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_routeSearchDone[offsetof(StdLayoutClass0, routeSearchDone) == 0x1 ? 1 : -1];
-
-typedef char StdOffset0_pad_0002[offsetof(StdLayoutClass0, pad_0002) == 0x2 ? 1 : -1];
-
-typedef char StdOffset0_abstractRoute[offsetof(StdLayoutClass0, abstractRoute) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_superRoute[offsetof(StdLayoutClass0, superRoute) == 0x14 ? 1 : -1];
-
-typedef char StdOffset0_stepCount[offsetof(StdLayoutClass0, stepCount) == 0x24 ? 1 : -1];
-
-typedef char StdOffset0_legStartCell[offsetof(StdLayoutClass0, legStartCell) == 0x28 ? 1 : -1];
-
-typedef char StdOffset0_abstractRouteIndex[offsetof(StdLayoutClass0, abstractRouteIndex) == 0x2C ? 1 : -1];
-
-typedef char StdOffset0_smoothedThroughIndex[offsetof(StdLayoutClass0, smoothedThroughIndex) == 0x30 ? 1 : -1];
-
-typedef char StdOffset0_collapseEndIndex[offsetof(StdLayoutClass0, collapseEndIndex) == 0x34 ? 1 : -1];
-
-typedef char StdOffset0_tailLength[offsetof(StdLayoutClass0, tailLength) == 0x38 ? 1 : -1];
-
-typedef char StdOffset0_cornersCutThroughIndex[offsetof(StdLayoutClass0, cornersCutThroughIndex) == 0x3C ? 1 : -1];
-
-typedef char StdOffset0_cornerPassCount[offsetof(StdLayoutClass0, cornerPassCount) == 0x40 ? 1 : -1];
-
-typedef char StdOffset0_smoothingStartIndex[offsetof(StdLayoutClass0, smoothingStartIndex) == 0x44 ? 1 : -1];
-
-typedef char StdOffset0_incompleteLegCount[offsetof(StdLayoutClass0, incompleteLegCount) == 0x48 ? 1 : -1];
-
-typedef char StdOffset0_unk4C[offsetof(StdLayoutClass0, unk4C) == 0x4C ? 1 : -1];
-
-typedef char StdOffset0_startPosition[offsetof(StdLayoutClass0, startPosition) == 0x50 ? 1 : -1];
-
-typedef char StdOffset0_goalPosition[offsetof(StdLayoutClass0, goalPosition) == 0x60 ? 1 : -1];
-
-} // namespace
-
 namespace Pathfinding
 {
 // FUNCTION: 0x00A474A0

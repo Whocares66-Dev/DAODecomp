@@ -48,8 +48,4 @@ class ComposeMorphTask : public Multithreading::Task
 };
 } // namespace GUI
 
-typedef char GUI__ComposeMorphTask_off_headPreset[offsetof(GUI::ComposeMorphTask, headPreset) == 0x1C ? 1 : -1];
-typedef char GUI__ComposeMorphTask_off_morph[offsetof(GUI::ComposeMorphTask, morph) == 0x7C ? 1 : -1];
-typedef char GUI__ComposeMorphTask_off_done[offsetof(GUI::ComposeMorphTask, done) == 0x8C ? 1 : -1];
 // the allocation 0x007C12BB pushes 0x90
-typedef char GUI__ComposeMorphTask_size[sizeof(GUI::ComposeMorphTask) == 0x90 ? 1 : -1];

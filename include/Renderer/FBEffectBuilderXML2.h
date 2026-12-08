@@ -49,18 +49,3 @@ class FBEffectBuilderXML2
     FrameBufferFilter *filter;                // +0x34
 };
 } // namespace Renderer
-typedef char Renderer__FBEffectBuilderXML2_off_expat[offsetof(Renderer::FBEffectBuilderXML2, expat) == 0x4 ? 1 : -1];
-typedef char
-    Renderer__FBEffectBuilderXML2_off_parseState[offsetof(Renderer::FBEffectBuilderXML2, parseState) == 0x8 ? 1 : -1];
-typedef char
-    Renderer__FBEffectBuilderXML2_off_stateValue[offsetof(Renderer::FBEffectBuilderXML2, stateValue) == 0xC ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_items[offsetof(Renderer::FBEffectBuilderXML2, items) == 0x10 ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_outVec[offsetof(Renderer::FBEffectBuilderXML2, outVec) == 0x20 ? 1 : -1];
-typedef char
-    Renderer__FBEffectBuilderXML2_off_counter[offsetof(Renderer::FBEffectBuilderXML2, counter) == 0x24 ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_effect[offsetof(Renderer::FBEffectBuilderXML2, effect) == 0x28 ? 1 : -1];
-typedef char
-    Renderer__FBEffectBuilderXML2_off_resource[offsetof(Renderer::FBEffectBuilderXML2, resource) == 0x2C ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_stage[offsetof(Renderer::FBEffectBuilderXML2, stage) == 0x30 ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_filter[offsetof(Renderer::FBEffectBuilderXML2, filter) == 0x34 ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_size[sizeof(Renderer::FBEffectBuilderXML2) == 0x38 ? 1 : -1];

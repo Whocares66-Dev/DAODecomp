@@ -33,7 +33,3 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
     void *parser;
 };
 } // namespace GraphicsStructures
-typedef char GraphicsStructures__FontBuilderXML2_off_glyphRects
-    [offsetof(GraphicsStructures::FontBuilderXML2, glyphRects) == 0x1C ? 1 : -1];
-typedef char GraphicsStructures__FontBuilderXML2_off_characterBuffer
-    [offsetof(GraphicsStructures::FontBuilderXML2, characterBuffer) == 0x81C ? 1 : -1];

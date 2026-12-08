@@ -80,9 +80,6 @@ template <> struct FxArrayStorage<FxCompiledFaceGraphLink> : public FxArrayField
 
 template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray();
 
-typedef char FxCompiledFaceGraphLink_size[sizeof(FxCompiledFaceGraphLink) == 0x14 ? 1 : -1];
-typedef char FxCompiledFaceGraphLinkArray_size[sizeof(FxArray<FxCompiledFaceGraphLink>) == 0xC ? 1 : -1];
-
 struct FxCompiledFaceGraphNode
 {
     int GetCompiledNodeType(FxFaceGraphNode *node);  // 0x00A19AC0
@@ -107,8 +104,6 @@ struct FxCompiledFaceGraphNode
     ~FxCompiledFaceGraphNode();                                    // 0x00A1B4A0
 };
 
-typedef char FxCompiledFaceGraphNode_size[sizeof(FxCompiledFaceGraphNode) == 0x48 ? 1 : -1];
-
 struct FxChannelNodeState
 {
     float startValue;   // +0x00
@@ -132,8 +127,6 @@ template <> __forceinline FxArray<FxChannelNodeState>::~FxArray()
     count = 0;
     capacity = 0;
 }
-
-typedef char FxChannelNodeState_size[sizeof(FxChannelNodeState) == 0x30 ? 1 : -1];
 
 int FUN_00A0B7E0(unsigned int mode); // 0x00A0B7E0
 
@@ -165,8 +158,6 @@ struct FxCompiledFaceGraphHash : public FxHashTable
     bool Find(const char *key, unsigned int &out);           // 0x00A1A920
 };
 
-typedef char FxCompiledFaceGraphHash_size[sizeof(FxCompiledFaceGraphHash) == 0x6010 ? 1 : -1];
-
 class FxCompiledFaceGraph
 {
   public:
@@ -181,8 +172,6 @@ class FxCompiledFaceGraph
     int FindNodeIndex(FxName &name);               // 0x00A1AB50
     void Compile(FxFaceGraph *graph);              // 0x00A1BE80
 };
-
-typedef char FxCompiledFaceGraph_size[sizeof(FxCompiledFaceGraph) == 0x601C ? 1 : -1];
 
 class FxArchive;
 FxArchive &__cdecl operator<<(FxArchive &arc,

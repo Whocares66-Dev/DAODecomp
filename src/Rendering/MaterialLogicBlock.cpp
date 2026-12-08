@@ -9,14 +9,6 @@ extern int g_graphicsDetailLevel;
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include <stddef.h>
-namespace
-{
-typedef Graphics::MaterialLogicBlock StdLayoutClass0;
-typedef char StdOffset0_children[offsetof(StdLayoutClass0, children) == 0x4 ? 1 : -1];
-typedef char StdOffset0_technique14[offsetof(StdLayoutClass0, technique14) == 0x14 ? 1 : -1];
-typedef char StdOffset0_flag18[offsetof(StdLayoutClass0, flag18) == 0x18 ? 1 : -1];
-typedef char StdOffset0_unk1C[offsetof(StdLayoutClass0, unk1C) == 0x1C ? 1 : -1];
-} // namespace
 
 // folded in the exe with GEvent::IsSignaled (0x00507270)
 bool Graphics::MaterialLogicBlock::IsValid()

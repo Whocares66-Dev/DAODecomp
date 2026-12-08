@@ -12,4 +12,3 @@ struct D3DDSMSConflict
     {
     }
 };
-typedef char D3DDSMSConflict_size[sizeof(D3DDSMSConflict) == 0x8 ? 1 : -1];

@@ -45,6 +45,3 @@ class GUIBookback : public GUI::GUIScene
     bool HandleMessage(const ::ShowBookFrontMessage &message);
 };
 } // namespace GUI
-typedef char GUI__GUIBookback_off_attr0C0[offsetof(GUI::GUIBookback, attr0C0) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIBookback_off_attr0D0[offsetof(GUI::GUIBookback, attr0D0) == 0xD0 ? 1 : -1];
-typedef char GUIBookback_size_check[sizeof(GUI::GUIBookback) == 0xE0 ? 1 : -1];

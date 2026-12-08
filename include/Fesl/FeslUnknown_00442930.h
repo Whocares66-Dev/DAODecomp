@@ -27,6 +27,4 @@ class PointerPoolNode : public PoolNode
     void *value;
 };
 
-typedef char FeslUnknown_00442930_size[sizeof(PointerPoolNode) == 0xC ? 1 : -1];
-
 } // namespace Fesl

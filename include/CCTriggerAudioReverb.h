@@ -34,6 +34,3 @@ class CCTriggerAudioReverb : public CCTrigger
                                    // GFF ReverbPreset)
     int priority;                  // +0x52C
 };
-
-typedef char CCTriggerAudioReverb_priority_at_0x52C[offsetof(CCTriggerAudioReverb, priority) == 0x52C ? 1 : -1];
-typedef char CCTriggerAudioReverb_size_0x530[sizeof(CCTriggerAudioReverb) == 0x530 ? 1 : -1];

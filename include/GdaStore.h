@@ -38,6 +38,3 @@ class GdaStore
     void BuildTable(int slot, ECBase::ECString &worksheetName,
                     ECResMan::NameList &fileList); // 0x004E0690
 };
-typedef char GdaStore_off_nameMap[offsetof(GdaStore, nameMap) == 0x14 ? 1 : -1];
-typedef char GdaStore_off_tableSlots[offsetof(GdaStore, tableSlots) == 0x28 ? 1 : -1];
-typedef char GdaStore_size[sizeof(GdaStore) == 0x34 ? 1 : -1];

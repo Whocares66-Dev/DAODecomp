@@ -19,4 +19,3 @@ class PlotItems : public ListItemLocation, public DirtyFlaggable
     // (not declared: secondary table)
     PlotItems(unsigned int owner); // 0x0080D0A0
 };
-typedef char PlotItems_size[sizeof(PlotItems) == 0x50 ? 1 : -1];

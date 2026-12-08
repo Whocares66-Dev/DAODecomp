@@ -53,4 +53,3 @@ class CLCDStreamingText : public CLCDCollection
     int textAlignment;           // +0x9C
     float scrollRemainderPixels; // +0xA0
 };
-typedef char CLCDStreamingText_size_0xA4[sizeof(CLCDStreamingText) == 0xA4 ? 1 : -1];

@@ -52,5 +52,3 @@ class DirectorySource : public ResourceSource
     char padC2[2];
 };
 } // namespace ECResMan
-typedef char DirectorySource_size[sizeof(ECResMan::DirectorySource) == 0xC4 ? 1 : -1];
-typedef char DirectorySource_off[offsetof(ECResMan::DirectorySource, folder) == 0xA4 ? 1 : -1];

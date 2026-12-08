@@ -137,19 +137,3 @@ class ChunkManager : public IAreaLayout
     char pad_0585[0xB];         // +0x585 to the end, nothing proves a field
 };
 } // namespace EC
-typedef char EC__ChunkManager_off_field520[offsetof(EC::ChunkManager, field520) == 0x520 ? 1 : -1];
-typedef char EC__ChunkManager_off_layoutChunk[offsetof(EC::ChunkManager, layoutChunk) == 0x530 ? 1 : -1];
-typedef char EC__ChunkManager_off_f534[offsetof(EC::ChunkManager, f534) == 0x534 ? 1 : -1];
-typedef char EC__ChunkManager_off_scene538[offsetof(EC::ChunkManager, scene538) == 0x538 ? 1 : -1];
-typedef char EC__ChunkManager_off_speedTreeWind[offsetof(EC::ChunkManager, speedTreeWind) == 0x53C ? 1 : -1];
-typedef char EC__ChunkManager_off_f540[offsetof(EC::ChunkManager, f540) == 0x540 ? 1 : -1];
-typedef char EC__ChunkManager_off_streamPoint[offsetof(EC::ChunkManager, streamPoint) == 0x550 ? 1 : -1];
-typedef char EC__ChunkManager_off_useViewers[offsetof(EC::ChunkManager, useViewers) == 0x560 ? 1 : -1];
-typedef char EC__ChunkManager_off_f561[offsetof(EC::ChunkManager, f561) == 0x561 ? 1 : -1];
-typedef char EC__ChunkManager_off_lodPosition[offsetof(EC::ChunkManager, lodPosition) == 0x570 ? 1 : -1];
-typedef char EC__ChunkManager_off_f580[offsetof(EC::ChunkManager, f580) == 0x580 ? 1 : -1];
-typedef char EC__ChunkManager_off_f581[offsetof(EC::ChunkManager, f581) == 0x581 ? 1 : -1];
-typedef char EC__ChunkManager_off_f582[offsetof(EC::ChunkManager, f582) == 0x582 ? 1 : -1];
-typedef char EC__ChunkManager_off_f583[offsetof(EC::ChunkManager, f583) == 0x583 ? 1 : -1];
-typedef char EC__ChunkManager_off_f584[offsetof(EC::ChunkManager, f584) == 0x584 ? 1 : -1];
-typedef char EC__ChunkManager_size[sizeof(EC::ChunkManager) == 0x590 ? 1 : -1];

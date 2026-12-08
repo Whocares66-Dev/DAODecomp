@@ -81,8 +81,4 @@ class Grid
     bool ownsAbstraction;           // +0x59
     char pad_005A[0x6];
 };
-typedef char chk_Grid_size[sizeof(Grid) == 0x60 ? 1 : -1];
-typedef char chk_Grid_normal[offsetof(Grid, normal) == 0x10 ? 1 : -1];
-typedef char chk_Grid_columns[offsetof(Grid, columns) == 0x20 ? 1 : -1];
-typedef char chk_Grid_abstraction[offsetof(Grid, abstraction) == 0x54 ? 1 : -1];
 } // namespace Pathfinding

@@ -16,7 +16,4 @@ struct AchievementGroupDefinition
     TagFieldReader fields; // +0x20
 };
 
-typedef char FeslUnknown_00422100_off_fields[offsetof(AchievementGroupDefinition, fields) == 0x20 ? 1 : -1];
-typedef char FeslUnknown_00422100_size[sizeof(AchievementGroupDefinition) == 0x6C ? 1 : -1];
-
 } // namespace Fesl

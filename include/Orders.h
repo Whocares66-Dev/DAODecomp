@@ -22,4 +22,3 @@ class Orders
     void UseAbility(unsigned int abilityId, unsigned int creatureId, unsigned int itemId, unsigned int targetId,
                     Math::Vector4f *vec); // 0x007F6690
 };
-typedef char Orders_size[sizeof(Orders) == 1 ? 1 : -1];

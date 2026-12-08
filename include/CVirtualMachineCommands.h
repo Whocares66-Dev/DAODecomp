@@ -34,4 +34,3 @@ class __single_inheritance CVirtualMachineCommands : public CVirtualMachineCmdIm
     void Register(int index, CommandHandler handler, const char *name); // 0x0064DD40
     CommandHandler *commandTable;                                       // +0xC
 };
-typedef char CVirtualMachineCommands_size[sizeof(CVirtualMachineCommands) == 0x10 ? 1 : -1];

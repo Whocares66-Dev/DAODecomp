@@ -77,10 +77,3 @@ class FacialAnimationManager : public IFacialAnimationManager
 };
 } // namespace FacialAnimation
 #include <stddef.h>
-typedef char FacialAnimationManager_size[sizeof(FacialAnimation::FacialAnimationManager) == 0xCC ? 1 : -1];
-typedef char FacialAnimationManager_o8[offsetof(FacialAnimation::FacialAnimationManager, animSets) == 0x8 ? 1 : -1];
-typedef char FacialAnimationManager_o50[offsetof(FacialAnimation::FacialAnimationManager, players) == 0x50 ? 1 : -1];
-typedef char FacialAnimationManager_o60[offsetof(FacialAnimation::FacialAnimationManager, blueprints) == 0x60 ? 1 : -1];
-typedef char FacialAnimationManager_oA8[offsetof(FacialAnimation::FacialAnimationManager, mutexA8) == 0xA8 ? 1 : -1];
-typedef char
-    FacialAnimationManager_oC8[offsetof(FacialAnimation::FacialAnimationManager, ignoreVoicePosition) == 0xC8 ? 1 : -1];

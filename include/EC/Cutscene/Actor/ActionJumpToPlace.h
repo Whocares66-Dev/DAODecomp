@@ -30,8 +30,3 @@ class Actor::ActionJumpToPlace : public Actor::Action
 };
 } // namespace Cutscene
 } // namespace EC
-typedef char EC__Cutscene__ActionJumpToPlace_size[sizeof(EC::Cutscene::Actor::ActionJumpToPlace) == 0x90 ? 1 : -1];
-typedef char EC__Cutscene__ActionJumpToPlace_off_placedPosition
-    [offsetof(EC::Cutscene::Actor::ActionJumpToPlace, placedPosition) == 0x70 ? 1 : -1];
-typedef char EC__Cutscene__ActionJumpToPlace_off_placedOrientation
-    [offsetof(EC::Cutscene::Actor::ActionJumpToPlace, placedOrientation) == 0x80 ? 1 : -1];

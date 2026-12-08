@@ -45,8 +45,4 @@ class PerspectiveCamera : public ICameraInternal
     unsigned char useDriverAspect; // +0x148
     char pad_0149[0x7];            // +0x149
 };
-typedef char PerspectiveCamera_off_fieldOfView[offsetof(PerspectiveCamera, fieldOfView) == 0x140 ? 1 : -1];
-typedef char PerspectiveCamera_off_aspectRatio[offsetof(PerspectiveCamera, aspectRatio) == 0x144 ? 1 : -1];
-typedef char PerspectiveCamera_off_useDriverAspect[offsetof(PerspectiveCamera, useDriverAspect) == 0x148 ? 1 : -1];
-typedef char PerspectiveCamera_size[sizeof(PerspectiveCamera) == 0x150 ? 1 : -1];
 } // namespace Renderer

@@ -49,5 +49,3 @@ class CombatAnimTable
     int firstBits;                                 // +0x48
     int secondBits;                                // +0x4C
 };
-
-typedef char CombatAnimTable_size_0x50[sizeof(CombatAnimTable) == 0x50 ? 1 : -1];

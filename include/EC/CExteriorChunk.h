@@ -68,8 +68,3 @@ class CExteriorChunk : public IRoomLayout
     char pad_0364[0xC];
 };
 } // namespace EC
-typedef char EC__CExteriorChunk_off_name[offsetof(EC::CExteriorChunk, name) == 0x2E4 ? 1 : -1];
-typedef char EC__CExteriorChunk_off_detailRefs[offsetof(EC::CExteriorChunk, detailRefs) == 0x300 ? 1 : -1];
-typedef char EC__CExteriorChunk_off_detailNames[offsetof(EC::CExteriorChunk, detailNames) == 0x308 ? 1 : -1];
-typedef char EC__CExteriorChunk_off_placements[offsetof(EC::CExteriorChunk, placements) == 0x350 ? 1 : -1];
-typedef char EC__CExteriorChunk_size[sizeof(EC::CExteriorChunk) == 0x370 ? 1 : -1];

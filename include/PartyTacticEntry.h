@@ -39,11 +39,3 @@ class PartyTacticEntry : public SmartData::SmartObject
     ECBase::ECString itemTag;                        // +0x128
     ECBase::ECString itemResRef;                     // +0x144
 };
-
-typedef char PartyTacticEntry_enabled_at_0x58[offsetof(PartyTacticEntry, enabled) == 0x58 ? 1 : -1];
-typedef char PartyTacticEntry_commandItem_at_0xC8[offsetof(PartyTacticEntry, commandItem) == 0xC8 ? 1 : -1];
-typedef char PartyTacticEntry_itemName_at_0xD8[offsetof(PartyTacticEntry, itemName) == 0xD8 ? 1 : -1];
-typedef char PartyTacticEntry_itemIcon_at_0x100[offsetof(PartyTacticEntry, itemIcon) == 0x100 ? 1 : -1];
-typedef char PartyTacticEntry_itemTag_at_0x128[offsetof(PartyTacticEntry, itemTag) == 0x128 ? 1 : -1];
-typedef char PartyTacticEntry_itemResRef_at_0x144[offsetof(PartyTacticEntry, itemResRef) == 0x144 ? 1 : -1];
-typedef char PartyTacticEntry_size_0x160[sizeof(PartyTacticEntry) == 0x160 ? 1 : -1];

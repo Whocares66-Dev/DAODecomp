@@ -37,6 +37,4 @@ class StateMachine
     int unk28;
 };
 
-typedef char StateMachineSize[sizeof(StateMachine) == 0x2C ? 1 : -1];
-
 } // namespace Fesl

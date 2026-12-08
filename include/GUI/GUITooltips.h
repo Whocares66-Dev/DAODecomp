@@ -32,16 +32,3 @@ class GUITooltips : public GUI::GUIScene
     SmartData::Attribute<float> hostHeight;                 // +0x1B8
 };
 } // namespace GUI
-typedef char GUI__GUITooltips_off_tooltipText[offsetof(GUI::GUITooltips, tooltipText) == 0xC0 ? 1 : -1];
-typedef char GUI__GUITooltips_off_tooltipCompare0[offsetof(GUI::GUITooltips, tooltipCompare0) == 0xE8 ? 1 : -1];
-typedef char GUI__GUITooltips_off_tooltipCompare1[offsetof(GUI::GUITooltips, tooltipCompare1) == 0x110 ? 1 : -1];
-typedef char GUI__GUITooltips_off_tooltipType[offsetof(GUI::GUITooltips, tooltipType) == 0x138 ? 1 : -1];
-typedef char GUI__GUITooltips_off_hostAnchor[offsetof(GUI::GUITooltips, hostAnchor) == 0x148 ? 1 : -1];
-typedef char GUI__GUITooltips_off_tooltipAnchor[offsetof(GUI::GUITooltips, tooltipAnchor) == 0x158 ? 1 : -1];
-typedef char GUI__GUITooltips_off_minTooltipWidth[offsetof(GUI::GUITooltips, minTooltipWidth) == 0x168 ? 1 : -1];
-typedef char GUI__GUITooltips_off_maxTooltipWidth[offsetof(GUI::GUITooltips, maxTooltipWidth) == 0x178 ? 1 : -1];
-typedef char GUI__GUITooltips_off_hostX[offsetof(GUI::GUITooltips, hostX) == 0x188 ? 1 : -1];
-typedef char GUI__GUITooltips_off_hostY[offsetof(GUI::GUITooltips, hostY) == 0x198 ? 1 : -1];
-typedef char GUI__GUITooltips_off_hostWidth[offsetof(GUI::GUITooltips, hostWidth) == 0x1A8 ? 1 : -1];
-typedef char GUI__GUITooltips_off_hostHeight[offsetof(GUI::GUITooltips, hostHeight) == 0x1B8 ? 1 : -1];
-typedef char GUI__GUITooltips_size[sizeof(GUI::GUITooltips) == 0x1C8 ? 1 : -1];

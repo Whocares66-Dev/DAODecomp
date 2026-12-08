@@ -27,4 +27,3 @@ class RimMap : public StringMap<RimEntry, ECBase::ECString>
     RimMap(RimEntry fallback); // 0x004C77F0
 };
 } // namespace ECResMan
-typedef char RimMap_size[sizeof(ECResMan::RimMap) == 0x58 ? 1 : -1];

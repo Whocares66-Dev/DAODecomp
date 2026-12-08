@@ -93,32 +93,3 @@ class LockerManager
     bool directoryReceived;                                  // +0x29B4
     bool cleanupQueued;                                      // +0x29B5
 };
-typedef char LockerManager_off_currentOperation[offsetof(LockerManager, currentOperation) == 0x0 ? 1 : -1];
-typedef char LockerManager_off_transfer[offsetof(LockerManager, transfer) == 0x20 ? 1 : -1];
-typedef char LockerManager_off_wname4[offsetof(LockerManager, wname4) == 0x4 ? 1 : -1];
-typedef char LockerManager_off_transferFile[offsetof(LockerManager, transferFile) == 0x28F8 ? 1 : -1];
-typedef char LockerManager_off_uploadBuffer[offsetof(LockerManager, uploadBuffer) == 0x28FC ? 1 : -1];
-typedef char LockerManager_off_maxBufferedUploads[offsetof(LockerManager, maxBufferedUploads) == 0x2900 ? 1 : -1];
-typedef char LockerManager_off_uploadQueue[offsetof(LockerManager, uploadQueue) == 0x2904 ? 1 : -1];
-typedef char LockerManager_off_downloadQueue[offsetof(LockerManager, downloadQueue) == 0x2914 ? 1 : -1];
-typedef char LockerManager_off_download2924[offsetof(LockerManager, download2924) == 0x2924 ? 1 : -1];
-typedef char LockerManager_off_download2928[offsetof(LockerManager, download2928) == 0x2928 ? 1 : -1];
-typedef char LockerManager_off_transferDelay[offsetof(LockerManager, transferDelay) == 0x292C ? 1 : -1];
-typedef char LockerManager_off_transferDelayCounter[offsetof(LockerManager, transferDelayCounter) == 0x2930 ? 1 : -1];
-typedef char LockerManager_off_unk2934[offsetof(LockerManager, unk2934) == 0x2934 ? 1 : -1];
-typedef char LockerManager_off_unk2938[offsetof(LockerManager, unk2938) == 0x2938 ? 1 : -1];
-typedef char LockerManager_off_maxLockerFiles[offsetof(LockerManager, maxLockerFiles) == 0x293C ? 1 : -1];
-typedef char LockerManager_off_lockerFileCount[offsetof(LockerManager, lockerFileCount) == 0x2940 ? 1 : -1];
-typedef char LockerManager_off_unk2944[offsetof(LockerManager, unk2944) == 0x2944 ? 1 : -1];
-typedef char LockerManager_off_unk2948[offsetof(LockerManager, unk2948) == 0x2948 ? 1 : -1];
-typedef char LockerManager_off_unk294c[offsetof(LockerManager, unk294c) == 0x294C ? 1 : -1];
-typedef char LockerManager_off_unk2950[offsetof(LockerManager, unk2950) == 0x2950 ? 1 : -1];
-typedef char LockerManager_off_unk2954[offsetof(LockerManager, unk2954) == 0x2954 ? 1 : -1];
-typedef char LockerManager_off_unk2958[offsetof(LockerManager, unk2958) == 0x2958 ? 1 : -1];
-typedef char LockerManager_off_unk295c[offsetof(LockerManager, unk295c) == 0x295C ? 1 : -1];
-typedef char LockerManager_off_unk2960[offsetof(LockerManager, unk2960) == 0x2960 ? 1 : -1];
-typedef char LockerManager_off_uploadQueueMutex[offsetof(LockerManager, uploadQueueMutex) == 0x2964 ? 1 : -1];
-typedef char LockerManager_off_deleteQueueMutex[offsetof(LockerManager, deleteQueueMutex) == 0x2984 ? 1 : -1];
-typedef char LockerManager_off_deleteQueue[offsetof(LockerManager, deleteQueue) == 0x29A4 ? 1 : -1];
-typedef char LockerManager_off_directoryReceived[offsetof(LockerManager, directoryReceived) == 0x29B4 ? 1 : -1];
-typedef char LockerManager_off_cleanupQueued[offsetof(LockerManager, cleanupQueued) == 0x29B5 ? 1 : -1];

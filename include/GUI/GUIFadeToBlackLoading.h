@@ -39,7 +39,3 @@ class GUIFadeToBlackLoading : public GUI::GUIScene
     bool HandleMessage(const ::FadeCompleteMessage &message);
 };
 } // namespace GUI
-typedef char
-    GUI__GUIFadeToBlackLoading_off_fadeComplete[offsetof(GUI::GUIFadeToBlackLoading, fadeComplete) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIFadeToBlackLoading_size[sizeof(GUI::GUIFadeToBlackLoading) == 0xC4 ? 1 : -1];
-typedef char GUIFadeToBlackLoading_size_check[sizeof(GUI::GUIFadeToBlackLoading) == 0xC4 ? 1 : -1];

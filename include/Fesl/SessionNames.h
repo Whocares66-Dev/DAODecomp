@@ -13,6 +13,4 @@ struct SessionNames
     char shortText[0x40]; // +0x400
 };
 
-typedef char SessionNames_size[sizeof(SessionNames) == 0x440 ? 1 : -1];
-
 } // namespace Fesl

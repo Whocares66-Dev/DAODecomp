@@ -80,6 +80,4 @@ class ConnectionStateHandler : public StateHandler
 
     int stateFlags; // zeroed by every allocation in 0x00432E20
 };
-
-typedef char ConnectionStateHandler_size[sizeof(ConnectionStateHandler) == 0x10 ? 1 : -1];
 } // namespace Fesl

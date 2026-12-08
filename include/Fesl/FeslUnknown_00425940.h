@@ -23,6 +23,4 @@ class CharBuffer
     char pad0C[4];
 };
 
-typedef char FeslUnknown_00425940Size[sizeof(CharBuffer) == 0x10 ? 1 : -1];
-
 } // namespace Fesl

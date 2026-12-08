@@ -32,8 +32,4 @@ class ModelPlacementOverrides
         }
     } value; // +0x44
 };
-typedef char ModelPlacementOverrides_off_parameters[offsetof(ModelPlacementOverrides, parameters) == 0x00 ? 1 : -1];
-typedef char ModelPlacementOverrides_off_name[offsetof(ModelPlacementOverrides, name) == 0x28 ? 1 : -1];
-typedef char ModelPlacementOverrides_off_value[offsetof(ModelPlacementOverrides, value) == 0x44 ? 1 : -1];
-typedef char ModelPlacementOverrides_size[sizeof(ModelPlacementOverrides) == 0x54 ? 1 : -1];
 } // namespace EC

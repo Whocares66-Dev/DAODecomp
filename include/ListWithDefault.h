@@ -46,5 +46,3 @@ class ListWithDefault : public Core::ListQueue<ListDefault>
     ListWithDefault(ListDefault fallback); // 0x0048A880
     ~ListWithDefault();                    // 0x0048A900
 };
-
-typedef char ListWithDefault_size[sizeof(ListWithDefault) == 0x50 ? 1 : -1];

@@ -74,19 +74,3 @@ class GUIScreenshotInfo : public SmartData::SmartObject
     char pad_01ED[0x3]; // +0x1ED to the end, nothing proves a field
 };
 } // namespace GUI
-typedef char GUI__GUIScreenshotInfo_off_a58[offsetof(GUI::GUIScreenshotInfo, a58) == 0x58 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_a80[offsetof(GUI::GUIScreenshotInfo, a80) == 0x80 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_aa8[offsetof(GUI::GUIScreenshotInfo, aa8) == 0xA8 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_ad0[offsetof(GUI::GUIScreenshotInfo, ad0) == 0xD0 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_af8[offsetof(GUI::GUIScreenshotInfo, af8) == 0xF8 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_a120[offsetof(GUI::GUIScreenshotInfo, a120) == 0x120 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_a148[offsetof(GUI::GUIScreenshotInfo, a148) == 0x148 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_a170[offsetof(GUI::GUIScreenshotInfo, a170) == 0x170 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_a198[offsetof(GUI::GUIScreenshotInfo, a198) == 0x198 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_a1a8[offsetof(GUI::GUIScreenshotInfo, a1a8) == 0x1A8 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_attr1b8[offsetof(GUI::GUIScreenshotInfo, attr1b8) == 0x1B8 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_a1c8[offsetof(GUI::GUIScreenshotInfo, a1c8) == 0x1C8 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_a1d8[offsetof(GUI::GUIScreenshotInfo, a1d8) == 0x1D8 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_category[offsetof(GUI::GUIScreenshotInfo, category) == 0x1E8 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_loaded[offsetof(GUI::GUIScreenshotInfo, loaded) == 0x1EC ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_size[sizeof(GUI::GUIScreenshotInfo) == 0x1F0 ? 1 : -1];

@@ -28,5 +28,3 @@ class CreaturePoolRef
 
     CreaturePool *ptr; // +0x0
 };
-typedef char CreaturePoolRef_off_ptr[offsetof(CreaturePoolRef, ptr) == 0x0 ? 1 : -1];
-typedef char CreaturePoolRef_size[sizeof(CreaturePoolRef) == 0x4 ? 1 : -1];

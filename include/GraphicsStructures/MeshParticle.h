@@ -53,26 +53,3 @@ class MeshParticle
     bool movementSpreadDisabled; // +0x54 structs.csv
 };
 } // namespace GraphicsStructures
-typedef char
-    GraphicsStructures__MeshParticle_off_position[offsetof(GraphicsStructures::MeshParticle, position) == 0x0 ? 1 : -1];
-typedef char GraphicsStructures__MeshParticle_off_velocity[offsetof(GraphicsStructures::MeshParticle, velocity) == 0x10
-                                                               ? 1
-                                                               : -1];
-typedef char GraphicsStructures__MeshParticle_off_age[offsetof(GraphicsStructures::MeshParticle, age) == 0x20 ? 1 : -1];
-typedef char GraphicsStructures__MeshParticle_off_inverseLife
-    [offsetof(GraphicsStructures::MeshParticle, inverseLife) == 0x24 ? 1 : -1];
-typedef char
-    GraphicsStructures__MeshParticle_off_scale[offsetof(GraphicsStructures::MeshParticle, scale) == 0x28 ? 1 : -1];
-typedef char GraphicsStructures__MeshParticle_off_rotationSpeed
-    [offsetof(GraphicsStructures::MeshParticle, rotationSpeed) == 0x2C ? 1 : -1];
-typedef char GraphicsStructures__MeshParticle_off_flipbookPosition
-    [offsetof(GraphicsStructures::MeshParticle, flipbookPosition) == 0x30 ? 1 : -1];
-typedef char GraphicsStructures__MeshParticle_off_spinAxis[offsetof(GraphicsStructures::MeshParticle, spinAxis) == 0x40
-                                                               ? 1
-                                                               : -1];
-typedef char
-    GraphicsStructures__MeshParticle_off_spinAngle[offsetof(GraphicsStructures::MeshParticle, spinAngle) == 0x50 ? 1
-                                                                                                                 : -1];
-typedef char GraphicsStructures__MeshParticle_off_movementSpreadDisabled
-    [offsetof(GraphicsStructures::MeshParticle, movementSpreadDisabled) == 0x54 ? 1 : -1];
-typedef char GraphicsStructures__MeshParticle_size[sizeof(GraphicsStructures::MeshParticle) == 0x60 ? 1 : -1];

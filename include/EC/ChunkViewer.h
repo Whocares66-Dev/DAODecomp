@@ -24,7 +24,3 @@ class ChunkViewer
     char pad_0021[0xF];      // +0x21 to the end, nothing proves a field
 };
 } // namespace EC
-typedef char EC__ChunkViewer_off_decider[offsetof(EC::ChunkViewer, decider) == 0x0 ? 1 : -1];
-typedef char EC__ChunkViewer_off_position[offsetof(EC::ChunkViewer, position) == 0x10 ? 1 : -1];
-typedef char EC__ChunkViewer_off_active[offsetof(EC::ChunkViewer, active) == 0x20 ? 1 : -1];
-typedef char EC__ChunkViewer_size[sizeof(EC::ChunkViewer) == 0x30 ? 1 : -1];

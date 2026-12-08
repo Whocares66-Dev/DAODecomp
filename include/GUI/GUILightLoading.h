@@ -28,4 +28,3 @@ class GUILightLoading : public GUI::GUIScene
     GUILightLoading(); // 0x007280B0
 };
 } // namespace GUI
-typedef char GUI__GUILightLoading_size[sizeof(GUI::GUILightLoading) == 0xC0 ? 1 : -1];

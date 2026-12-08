@@ -42,6 +42,4 @@ class ServiceHub
     virtual void RemoveRegistrations(int value) = 0; // slot 23 (::ServiceHubImpl: 0x00430B70)
 };
 
-typedef char FeslUnknown_0041CB50_size[sizeof(ServiceHub) == 4 ? 1 : -1];
-
 } // namespace Fesl

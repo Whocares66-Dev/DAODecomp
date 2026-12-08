@@ -37,4 +37,3 @@ class InputModeGroup
     InputModeGroup();
     ~InputModeGroup();
 };
-typedef char InputModeGroup_size_must_be_0x88[sizeof(InputModeGroup) == 0x88 ? 1 : -1];

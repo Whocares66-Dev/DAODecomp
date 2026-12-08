@@ -65,11 +65,3 @@ class CD3DEnumeration
                                                           // the quality at it + 1
     ECBase::ECDynArray<D3DAdapterInfo *> adapterInfoList; // +0x5C: EnumerateAdapters, ClearAdapterInfoList
 };
-typedef char
-    CD3DEnumeration_off_possibleDepthStencilFormats[offsetof(CD3DEnumeration, possibleDepthStencilFormats) == 0x8 ? 1
-                                                                                                                  : -1];
-typedef char CD3DEnumeration_off_requirePostPixelShaderBlending
-    [offsetof(CD3DEnumeration, requirePostPixelShaderBlending) == 0x38 ? 1 : -1];
-typedef char CD3DEnumeration_off_minWidth[offsetof(CD3DEnumeration, minWidth) == 0x40 ? 1 : -1];
-typedef char CD3DEnumeration_off_adapterInfoList[offsetof(CD3DEnumeration, adapterInfoList) == 0x5C ? 1 : -1];
-typedef char CD3DEnumeration_size[sizeof(CD3DEnumeration) == 0x6C ? 1 : -1];

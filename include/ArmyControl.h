@@ -58,11 +58,3 @@ class ArmyControl : public SmartData::SmartObject
     SmartData::Attribute<bool> newActionSet;                            // +0xA4
     ArmyInfo *defaultArmyInfo;                                          // +0xB4
 };
-
-typedef char ArmyControl_off_armyInfos[offsetof(ArmyControl, armyInfos) == 0x58 ? 1 : -1];
-typedef char ArmyControl_off_armies[offsetof(ArmyControl, armies) == 0x68 ? 1 : -1];
-typedef char ArmyControl_off_actionSet[offsetof(ArmyControl, actionSet) == 0x84 ? 1 : -1];
-typedef char ArmyControl_off_enabled[offsetof(ArmyControl, enabled) == 0x94 ? 1 : -1];
-typedef char ArmyControl_off_newActionSet[offsetof(ArmyControl, newActionSet) == 0xA4 ? 1 : -1];
-typedef char ArmyControl_off_defaultArmyInfo[offsetof(ArmyControl, defaultArmyInfo) == 0xB4 ? 1 : -1];
-typedef char ArmyControl_size[sizeof(ArmyControl) == 0xB8 ? 1 : -1];

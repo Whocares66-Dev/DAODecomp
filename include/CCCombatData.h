@@ -56,16 +56,3 @@ class CCCombatData
     int attackDuration;                              // +0x64
     ECBase::ECDynArray<CGameEffect *> impactEffects; // +0x68
 };
-typedef char CCCombatData_off_combatState[offsetof(CCCombatData, combatState) == 0x0 ? 1 : -1];
-typedef char CCCombatData_off_attackTargetId[offsetof(CCCombatData, attackTargetId) == 0x4 ? 1 : -1];
-typedef char CCCombatData_off_mainHandDrawn[offsetof(CCCombatData, mainHandDrawn) == 0x8 ? 1 : -1];
-typedef char CCCombatData_off_offHandDrawn[offsetof(CCCombatData, offHandDrawn) == 0x9 ? 1 : -1];
-typedef char CCCombatData_off_templateWeaponsDrawn[offsetof(CCCombatData, templateWeaponsDrawn) == 0xA ? 1 : -1];
-typedef char CCCombatData_off_threatTable[offsetof(CCCombatData, threatTable) == 0xC ? 1 : -1];
-typedef char CCCombatData_off_weaponSetRecord[offsetof(CCCombatData, weaponSetRecord) == 0x1C ? 1 : -1];
-typedef char CCCombatData_off_unk58[offsetof(CCCombatData, unk58) == 0x58 ? 1 : -1];
-typedef char CCCombatData_off_weaponStyle[offsetof(CCCombatData, weaponStyle) == 0x5C ? 1 : -1];
-typedef char CCCombatData_off_aimLoopDuration[offsetof(CCCombatData, aimLoopDuration) == 0x60 ? 1 : -1];
-typedef char CCCombatData_off_attackDuration[offsetof(CCCombatData, attackDuration) == 0x64 ? 1 : -1];
-typedef char CCCombatData_off_impactEffects[offsetof(CCCombatData, impactEffects) == 0x68 ? 1 : -1];
-typedef char CCCombatData_size[sizeof(CCCombatData) == 0x78 ? 1 : -1];

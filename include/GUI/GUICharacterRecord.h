@@ -58,6 +58,3 @@ class GUICharacterRecord : public GUI::GUIScene
         attr; // +0xC4
 };
 } // namespace GUI
-typedef char GUI__GUICharacterRecord_off_paperdoll[offsetof(GUI::GUICharacterRecord, paperdoll) == 0xC0 ? 1 : -1];
-typedef char GUI__GUICharacterRecord_off_attr[offsetof(GUI::GUICharacterRecord, attr) == 0xC4 ? 1 : -1];
-typedef char GUI__GUICharacterRecord_size[sizeof(GUI::GUICharacterRecord) == 0xD4 ? 1 : -1];

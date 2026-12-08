@@ -32,8 +32,3 @@ class SoundOcclusionCache
     };
     Entry entries[8]; // +0x20
 };
-typedef char SoundOcclusionCache_off_unk0[offsetof(SoundOcclusionCache, unk0) == 0x0 ? 1 : -1];
-typedef char SoundOcclusionCache_off_hits[offsetof(SoundOcclusionCache, hits) == 0x4 ? 1 : -1];
-typedef char SoundOcclusionCache_off_entries[offsetof(SoundOcclusionCache, entries) == 0x20 ? 1 : -1];
-typedef char SoundOcclusionCache_Entry_size[sizeof(SoundOcclusionCache::Entry) == 0x30 ? 1 : -1];
-typedef char SoundOcclusionCache_size[sizeof(SoundOcclusionCache) == 0x1A0 ? 1 : -1];

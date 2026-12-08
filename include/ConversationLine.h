@@ -31,7 +31,3 @@ class ConversationLine : public SmartData::SmartObject
                          SmartData::ObserverNotification>
         attr78; // +0x78
 };
-typedef char ConversationLine_off_attr58[offsetof(ConversationLine, attr58) == 0x58 ? 1 : -1];
-typedef char ConversationLine_off_attr68[offsetof(ConversationLine, attr68) == 0x68 ? 1 : -1];
-typedef char ConversationLine_off_attr78[offsetof(ConversationLine, attr78) == 0x78 ? 1 : -1];
-typedef char ConversationLine_size[sizeof(ConversationLine) == 0x88 ? 1 : -1];

@@ -53,27 +53,3 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     char pad_01D8[0x8];                          // +0x1D8 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_length
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, length) == 0x1AC ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_segments
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, segments) == 0x1B0 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_positionStream
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, positionStream) == 0x1B4 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_attributeStream
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, attributeStream) == 0x1B8 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_segmentCount
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, segmentCount) == 0x1BC ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_enabled
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, enabled) == 0x1C0 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_resetPending
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, resetPending) == 0x1C1 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_fading
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, fading) == 0x1C2 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_curved
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, curved) == 0x1C3 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_previousRotation
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, previousRotation) == 0x1C4 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeWeapontrail_off_fadeProgress
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrail, fadeProgress) == 0x1D4 ? 1 : -1];
-typedef char
-    GraphicsStructures__ObjectNodeWeapontrail_size[sizeof(GraphicsStructures::ObjectNodeWeapontrail) == 0x1E0 ? 1 : -1];

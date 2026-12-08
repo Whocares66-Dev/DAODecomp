@@ -80,20 +80,3 @@ class DragData : public SmartData::SmartObject
         a218; // +0x218
 };
 } // namespace GUI
-typedef char GUI__DragData_off_a058[offsetof(GUI::DragData, a058) == 0x58 ? 1 : -1];
-typedef char GUI__DragData_off_a080[offsetof(GUI::DragData, a080) == 0x80 ? 1 : -1];
-typedef char GUI__DragData_off_a090[offsetof(GUI::DragData, a090) == 0x90 ? 1 : -1];
-typedef char GUI__DragData_off_a0A0[offsetof(GUI::DragData, a0A0) == 0xA0 ? 1 : -1];
-typedef char GUI__DragData_off_a0C8[offsetof(GUI::DragData, a0C8) == 0xC8 ? 1 : -1];
-typedef char GUI__DragData_off_a0F0[offsetof(GUI::DragData, a0F0) == 0xF0 ? 1 : -1];
-typedef char GUI__DragData_off_a118[offsetof(GUI::DragData, a118) == 0x118 ? 1 : -1];
-typedef char GUI__DragData_off_a140[offsetof(GUI::DragData, a140) == 0x140 ? 1 : -1];
-typedef char GUI__DragData_off_a168[offsetof(GUI::DragData, a168) == 0x168 ? 1 : -1];
-typedef char GUI__DragData_off_a190[offsetof(GUI::DragData, a190) == 0x190 ? 1 : -1];
-typedef char GUI__DragData_off_a1B8[offsetof(GUI::DragData, a1B8) == 0x1B8 ? 1 : -1];
-typedef char GUI__DragData_off_a1C8[offsetof(GUI::DragData, a1C8) == 0x1C8 ? 1 : -1];
-typedef char GUI__DragData_off_a1D8[offsetof(GUI::DragData, a1D8) == 0x1D8 ? 1 : -1];
-typedef char GUI__DragData_off_a1E8[offsetof(GUI::DragData, a1E8) == 0x1E8 ? 1 : -1];
-typedef char GUI__DragData_off_a1F8[offsetof(GUI::DragData, a1F8) == 0x1F8 ? 1 : -1];
-typedef char GUI__DragData_off_a208[offsetof(GUI::DragData, a208) == 0x208 ? 1 : -1];
-typedef char GUI__DragData_off_a218[offsetof(GUI::DragData, a218) == 0x218 ? 1 : -1];

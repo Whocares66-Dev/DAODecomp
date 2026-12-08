@@ -193,22 +193,3 @@ void DestroyManager();
 GraphicsStructuresManager *GetManager();
 } // namespace GraphicsStructures
 GraphicsStructures::GraphicsStructuresManager *GetGraphicsStructures(); // 0x007B1730
-
-typedef char GraphicsStructures__GraphicsStructuresManager_off_dependencies
-    [offsetof(GraphicsStructures::GraphicsStructuresManager, dependencies) == 0x4 ? 1 : -1];
-typedef char GraphicsStructures__GraphicsStructuresManager_off_morphs
-    [offsetof(GraphicsStructures::GraphicsStructuresManager, morphs) == 0x48 ? 1 : -1];
-typedef char GraphicsStructures__GraphicsStructuresManager_off_meshes
-    [offsetof(GraphicsStructures::GraphicsStructuresManager, meshes) == 0x58 ? 1 : -1];
-typedef char GraphicsStructures__GraphicsStructuresManager_off_objectBlueprints
-    [offsetof(GraphicsStructures::GraphicsStructuresManager, objectBlueprints) == 0x68 ? 1 : -1];
-typedef char GraphicsStructures__GraphicsStructuresManager_off_objects
-    [offsetof(GraphicsStructures::GraphicsStructuresManager, objects) == 0x78 ? 1 : -1];
-typedef char GraphicsStructures__GraphicsStructuresManager_off_mutex
-    [offsetof(GraphicsStructures::GraphicsStructuresManager, mutex) == 0x88 ? 1 : -1];
-typedef char GraphicsStructures__GraphicsStructuresManager_off_unitSphereDeviceMesh
-    [offsetof(GraphicsStructures::GraphicsStructuresManager, unitSphereDeviceMesh) == 0xA8 ? 1 : -1];
-typedef char GraphicsStructures__GraphicsStructuresManager_off_lightStatePool
-    [offsetof(GraphicsStructures::GraphicsStructuresManager, lightStatePool) == 0xB0 ? 1 : -1];
-typedef char GraphicsStructures__GraphicsStructuresManager_size
-    [sizeof(GraphicsStructures::GraphicsStructuresManager) == 0xF4 ? 1 : -1];

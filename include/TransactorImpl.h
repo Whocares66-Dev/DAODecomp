@@ -153,13 +153,3 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     ServiceHubImpl *owner;                        // +0x33D0
     ErrorQueue errors;                            // +0x33D4
 };
-
-typedef char TransactorImpl_off_deadline[offsetof(TransactorImpl, deadline) == 0x1C ? 1 : -1];
-typedef char TransactorImpl_off_transactions[offsetof(TransactorImpl, transactions) == 0x2C ? 1 : -1];
-typedef char TransactorImpl_off_transport[offsetof(TransactorImpl, transport) == 0x24 ? 1 : -1];
-typedef char TransactorImpl_Slot_size[sizeof(TransactorImpl::Slot) == 0x2C ? 1 : -1];
-typedef char TransactorImpl_off_slots[offsetof(TransactorImpl, slots) == 0x2E40 ? 1 : -1];
-typedef char TransactorImpl_off_stateNotifier[offsetof(TransactorImpl, stateNotifier) == 0x33C0 ? 1 : -1];
-typedef char TransactorImpl_off_list[offsetof(TransactorImpl, list) == 0x33C4 ? 1 : -1];
-typedef char TransactorImpl_off_errors[offsetof(TransactorImpl, errors) == 0x33D4 ? 1 : -1];
-typedef char TransactorImplSize[sizeof(TransactorImpl) == 0x36D0 ? 1 : -1];

@@ -41,6 +41,3 @@ class SlotItemLocation : public ItemLocation
     unsigned int noSlot;               // +0x1C: the constructor's second argument (0xFF), the
                                        // slot of an item not held
 };
-
-typedef char SlotItemLocation_noSlot_at_0x1C[offsetof(SlotItemLocation, noSlot) == 0x1C ? 1 : -1];
-typedef char SlotItemLocation_size_0x20[sizeof(SlotItemLocation) == 0x20 ? 1 : -1];

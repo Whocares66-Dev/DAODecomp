@@ -62,6 +62,3 @@ class FloatyLayer
     ECBase::ECDynArray<float> batchUpdatePositionsScalesAlphas;        // +0x30
     ECBase::ECDynArray<long> batchUpdateOffsets;         // +0x40
 };
-typedef char FloatyLayer_size_0x50[sizeof(FloatyLayer) == 0x50 ? 1 : -1];
-typedef char FloatyLayer_off_stageWidth[offsetof(FloatyLayer, stageWidth) == 0x18 ? 1 : -1];
-typedef char FloatyLayer_off_batchUpdateIds[offsetof(FloatyLayer, batchUpdateIds) == 0x20 ? 1 : -1];

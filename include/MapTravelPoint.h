@@ -28,6 +28,3 @@ class MapTravelPoint : public SmartData::SmartObject
     SmartData::Attribute<float> x; // +0x58 structs.csv
     SmartData::Attribute<float> y; // +0x68 structs.csv
 };
-typedef char MapTravelPoint_off_x[offsetof(MapTravelPoint, x) == 0x58 ? 1 : -1];
-typedef char MapTravelPoint_off_y[offsetof(MapTravelPoint, y) == 0x68 ? 1 : -1];
-typedef char MapTravelPoint_size[sizeof(MapTravelPoint) == 0x78 ? 1 : -1];

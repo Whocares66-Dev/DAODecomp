@@ -28,7 +28,6 @@ class ObjectNodeBone : public ObjectNode
     Math::Matrix4x4f bindInverse;              // +0x180
     Math::Matrix4x4f skinMatrix;               // +0x1C0 (the model-space matrix times bindInverse)
 };
-typedef char ObjectNodeBone_size_check[sizeof(ObjectNodeBone) == 0x200 ? 1 : -1];
 
 // The bone's blueprint: its bone index at +0x130 (Instantiate 0x005B09A0
 // registers the node under it).

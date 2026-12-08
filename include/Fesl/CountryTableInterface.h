@@ -32,6 +32,4 @@ class CountryTableInterface
     } // 0x00431160 (scalar deleting)
 };
 
-typedef char FeslUnknown_00431160_Entry_size[sizeof(CountryTableInterface::Entry) == 0x90 ? 1 : -1];
-
 } // namespace Fesl

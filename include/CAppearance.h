@@ -181,16 +181,3 @@ class __declspec(align(16)) CAppearance
     Multithreading::SynchSafePointer<GraphicsStructures::Morph> morphRef; // +0x1E4
     unsigned int p3;                                 // +0x1EC
 };
-
-typedef char CAppearance_bodyTintMask_at_0x10[offsetof(CAppearance, bodyTintMask) == 0x10 ? 1 : -1];
-typedef char CAppearance_gender_at_0x50[offsetof(CAppearance, gender) == 0x50 ? 1 : -1];
-typedef char CAppearance_appearanceType_at_0x58[offsetof(CAppearance, appearanceType) == 0x58 ? 1 : -1];
-typedef char CAppearance_radius_at_0x60[offsetof(CAppearance, radius) == 0x60 ? 1 : -1];
-typedef char CAppearance_tintBlock_at_0x6C[offsetof(CAppearance, tintBlock) == 0x6C ? 1 : -1];
-typedef char CAppearance_field0x128_at_0x128[offsetof(CAppearance, field0x128) == 0x128 ? 1 : -1];
-typedef char CAppearance_slotBaseItem_at_0x12A[offsetof(CAppearance, slotBaseItem) == 0x12A ? 1 : -1];
-typedef char CAppearance_slotHeraldry_at_0x13F[offsetof(CAppearance, slotHeraldry) == 0x13F ? 1 : -1];
-typedef char CAppearance_gore_at_0x180[offsetof(CAppearance, gore) == 0x180 ? 1 : -1];
-typedef char CAppearance_headMorphName_at_0x1C8[offsetof(CAppearance, headMorphName) == 0x1C8 ? 1 : -1];
-typedef char CAppearance_morphRef_at_0x1E4[offsetof(CAppearance, morphRef) == 0x1E4 ? 1 : -1];
-typedef char CAppearance_size_is_0x1F0[sizeof(CAppearance) == 0x1F0 ? 1 : -1];

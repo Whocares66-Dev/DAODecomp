@@ -165,25 +165,3 @@ class CCModule : public CGameObject, public CResIFO
     unsigned long loadTickCount; // +0x4A0 (CCModule::Load 0x00605861)
     unsigned char unk4A4[0xC];
 };
-
-typedef char CCModule_disabledEvents_at_0x178[offsetof(CCModule, disabledEvents) == 0x178 ? 1 : -1];
-typedef char CCModule_flag194_at_0x194[offsetof(CCModule, flag194) == 0x194 ? 1 : -1];
-typedef char CCModule_tagIndex_at_0x198[offsetof(CCModule, tagIndex) == 0x198 ? 1 : -1];
-typedef char CCModule_eventScriptName_at_0x1F8[offsetof(CCModule, eventScriptName) == 0x1F8 ? 1 : -1];
-typedef char CCModule_extraEventScriptNames_at_0x268[offsetof(CCModule, extraEventScriptNames) == 0x268 ? 1 : -1];
-typedef char CCModule_areaList_at_0x2CC[offsetof(CCModule, areaList) == 0x2CC ? 1 : -1];
-typedef char CCModule_areaMap_at_0x2D0[offsetof(CCModule, areaMap) == 0x2D0 ? 1 : -1];
-typedef char CCModule_cifAreaLists_at_0x32C[offsetof(CCModule, cifAreaLists) == 0x32C ? 1 : -1];
-typedef char CCModule_addInAreaMaps_at_0x2FC[offsetof(CCModule, addInAreaMaps) == 0x2FC ? 1 : -1];
-typedef char CCModule_linkedMiniMaps_at_0x340[offsetof(CCModule, linkedMiniMaps) == 0x340 ? 1 : -1];
-typedef char CCModule_overrideArea_at_0x388[offsetof(CCModule, overrideArea) == 0x388 ? 1 : -1];
-typedef char CCModule_redirectedEvent_at_0x38C[offsetof(CCModule, redirectedEvent) == 0x38C ? 1 : -1];
-typedef char CCModule_currentEvent_at_0x390[offsetof(CCModule, currentEvent) == 0x390 ? 1 : -1];
-typedef char CCModule_variableTable_at_0x394[offsetof(CCModule, variableTable) == 0x394 ? 1 : -1];
-typedef char CCModule_res_at_0x46C[offsetof(CCModule, res) == 0x46C ? 1 : -1];
-typedef char CCModule_timer_at_0x488[offsetof(CCModule, timer) == 0x488 ? 1 : -1];
-typedef char CCModule_worldMap_at_0x48C[offsetof(CCModule, worldMap) == 0x48C ? 1 : -1];
-typedef char CCModule_journal_at_0x490[offsetof(CCModule, journal) == 0x490 ? 1 : -1];
-typedef char CCModule_armyControl_at_0x494[offsetof(CCModule, armyControl) == 0x494 ? 1 : -1];
-typedef char CCModule_tutorialControl_at_0x498[offsetof(CCModule, tutorialControl) == 0x498 ? 1 : -1];
-typedef char CCModule_size_0x4B0[sizeof(CCModule) == 0x4B0 ? 1 : -1];

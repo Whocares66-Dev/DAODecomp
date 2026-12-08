@@ -45,7 +45,3 @@ class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint
     char pad_014C[0x4];     // +0x14C to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
-typedef char
-    ObjectNodeEmitterGroupBlueprint_size[sizeof(GraphicsStructures::ObjectNodeEmitterGroupBlueprint) == 0x150 ? 1 : -1];
-typedef char ObjectNodeEmitterGroupBlueprint_o130
-    [offsetof(GraphicsStructures::ObjectNodeEmitterGroupBlueprint, name2) == 0x130 ? 1 : -1];

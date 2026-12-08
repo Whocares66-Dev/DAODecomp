@@ -68,5 +68,4 @@ class AchievementGrant : public AchievementGrantBase
         return service ? service->vf00() : 0;
     }
 };
-typedef char AwardDateOffset[offsetof(AchievementGrant, date) == 0x58 ? 1 : -1];
 } // namespace Fesl

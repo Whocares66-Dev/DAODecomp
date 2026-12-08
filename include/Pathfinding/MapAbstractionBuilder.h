@@ -86,25 +86,3 @@ class MapAbstractionBuilder
     Grid *gridPtr;                               // +0x44
 };
 } // namespace Pathfinding
-typedef char
-    Pathfinding__MapAbstractionBuilder_off_counts[offsetof(Pathfinding::MapAbstractionBuilder, counts) == 0x0 ? 1 : -1];
-typedef char
-    Pathfinding__MapAbstractionBuilder_off_listB[offsetof(Pathfinding::MapAbstractionBuilder, listB) == 0x10 ? 1 : -1];
-typedef char
-    Pathfinding__MapAbstractionBuilder_off_edges[offsetof(Pathfinding::MapAbstractionBuilder, edges) == 0x20 ? 1 : -1];
-typedef char
-    Pathfinding__MapAbstractionBuilder_off_blocksX[offsetof(Pathfinding::MapAbstractionBuilder, blocksX) == 0x30 ? 1
-                                                                                                                 : -1];
-typedef char
-    Pathfinding__MapAbstractionBuilder_off_blocksY[offsetof(Pathfinding::MapAbstractionBuilder, blocksY) == 0x34 ? 1
-                                                                                                                 : -1];
-typedef char Pathfinding__MapAbstractionBuilder_off_blockSide
-    [offsetof(Pathfinding::MapAbstractionBuilder, blockSide) == 0x38 ? 1 : -1];
-typedef char Pathfinding__MapAbstractionBuilder_off_blockArea
-    [offsetof(Pathfinding::MapAbstractionBuilder, blockArea) == 0x3C ? 1 : -1];
-typedef char
-    Pathfinding__MapAbstractionBuilder_off_superBlockSide[offsetof(Pathfinding::MapAbstractionBuilder, superBlockSide) == 0x40 ? 1 : -1];
-typedef char
-    Pathfinding__MapAbstractionBuilder_off_gridPtr[offsetof(Pathfinding::MapAbstractionBuilder, gridPtr) == 0x44 ? 1
-                                                                                                                 : -1];
-typedef char Pathfinding__MapAbstractionBuilder_size[sizeof(Pathfinding::MapAbstractionBuilder) == 0x48 ? 1 : -1];

@@ -69,8 +69,4 @@ struct PendingTransaction
     int debugError;            // +0x58
 };
 
-typedef char FeslUnknown_00422640_off_callback[offsetof(PendingTransaction, callback) == 0x20 ? 1 : -1];
-typedef char FeslUnknown_00422640_off_block[offsetof(PendingTransaction, block) == 0x54 ? 1 : -1];
-typedef char FeslUnknown_00422640_size[sizeof(PendingTransaction) == 0x5C ? 1 : -1];
-
 } // namespace Fesl

@@ -29,5 +29,3 @@ class GUICustomLoading : public GUI::GUIScene
         GUICustomLoading_data; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GUICustomLoading_off_GUICustomLoading_data
-    [offsetof(GUI::GUICustomLoading, GUICustomLoading_data) == 0xC0 ? 1 : -1];

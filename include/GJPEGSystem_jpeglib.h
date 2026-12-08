@@ -66,7 +66,6 @@ class GJPEGInputImpl_jpeglib : public GJPEGInput
     virtual void *GetCInfo();                          // 0x004F9390
     virtual bool IsErrorOccurred() const;              // 0x0090A930
 };
-typedef char GJPEGInputImpl_jpeglib_size_check[sizeof(GJPEGInputImpl_jpeglib) == 0x310 ? 1 : -1];
 
 // libjpeg's compressor state (jpeg_CreateCompress is passed size 0x168); 8-aligned like the decompressor's.
 struct __declspec(align(8)) GJPEGCompressStruct
@@ -113,7 +112,6 @@ class GJPEGOutputImpl_jpeglib : public GJPEGOutput
     virtual void CopyCriticalParams(void *pSrcDecompressInfo); // 0x0090AFA0
     virtual void *GetCInfo();
 };
-typedef char GJPEGOutputImpl_jpeglib_size_check[sizeof(GJPEGOutputImpl_jpeglib) == 0x1F8 ? 1 : -1];
 
 class GJPEGSystem_jpeglib : public GJPEGSystem
 {

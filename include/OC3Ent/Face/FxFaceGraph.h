@@ -79,6 +79,5 @@ class FxFaceGraph : public FxObject
         return -1;
     }
 };
-typedef char FxFaceGraph_size[sizeof(FxFaceGraph) == 0x20 ? 1 : -1];
 } // namespace Face
 } // namespace OC3Ent

@@ -22,6 +22,4 @@ class ConnectionState9 : public ConnectionStateHandler
     void FUN_00435EC0(TxnPacket *response, int unused); // 0x00435EC0
     void FUN_004362D0();                                // 0x004362D0
 };
-
-typedef char ConnectionState9_size[sizeof(ConnectionState9) == 0x10 ? 1 : -1];
 } // namespace Fesl

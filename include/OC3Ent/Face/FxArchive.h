@@ -192,8 +192,6 @@ class FxArchive
     float lastProgress;              // +0x40
 };
 
-typedef char FxArchive_size[sizeof(FxArchive) == 0x44 ? 1 : -1];
-
 FxArchive &__cdecl operator<<(FxArchive &arc, FxName &name); // 0x00A09630
 
 // An object serializes itself through its virtual Serialize

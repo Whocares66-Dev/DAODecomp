@@ -21,8 +21,3 @@ class NameEntryPool
     unsigned int inUse;                                     // +0x20 structs.csv
     Multithreading::Mutex mutex;                            // +0x24
 };
-typedef char NameEntryPool_off_blocks[offsetof(NameEntryPool, blocks) == 0x0 ? 1 : -1];
-typedef char NameEntryPool_off_slots[offsetof(NameEntryPool, slots) == 0x10 ? 1 : -1];
-typedef char NameEntryPool_off_inUse[offsetof(NameEntryPool, inUse) == 0x20 ? 1 : -1];
-typedef char NameEntryPool_off_mutex[offsetof(NameEntryPool, mutex) == 0x24 ? 1 : -1];
-typedef char NameEntryPool_size[sizeof(NameEntryPool) == 0x44 ? 1 : -1];

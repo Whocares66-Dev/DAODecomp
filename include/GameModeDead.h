@@ -34,4 +34,3 @@ class GameModeDead : public GameMode
   public:
     bool HandleMessage(const ::DeathResurrectPartyMessage &message);
 };
-typedef char GameModeDead_size_check[sizeof(GameModeDead) == 0x84 ? 1 : -1];

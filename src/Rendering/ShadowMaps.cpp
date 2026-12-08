@@ -231,18 +231,6 @@ extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
 
 extern "C" size_t mbstowcs(wchar_t *dst, const char *src, size_t n);
 
-namespace
-{
-typedef Renderer::IPartitionUmbraCommander StdLayoutClass0;
-
-typedef char StdOffset0_partition[offsetof(StdLayoutClass0, partition) == 0x8 ? 1 : -1];
-
-typedef char StdOffset0_partitionMask[offsetof(StdLayoutClass0, partitionMask) == 0xC ? 1 : -1];
-
-typedef char StdOffset0_frameStamp[offsetof(StdLayoutClass0, frameStamp) == 0x10 ? 1 : -1];
-
-} // namespace
-
 extern void _invalid_parameter_noinfo();
 
 namespace ECMemory

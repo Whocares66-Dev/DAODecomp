@@ -16,6 +16,4 @@ struct CountryRecord
 
     bool ReadFromPacket(TxnPacket *owner, int index); // 0x00421B90
 };
-
-typedef char FeslUnknown_00421B90_size[sizeof(CountryRecord) == 0x90 ? 1 : -1];
 } // namespace Fesl

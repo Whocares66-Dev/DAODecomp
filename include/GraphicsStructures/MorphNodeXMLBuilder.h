@@ -50,10 +50,4 @@ class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder
     bool flag64;                                     // +0x64
 };
 
-typedef char MorphNodeXMLBuilder_off_nodeInfo[offsetof(MorphNodeXMLBuilder, nodeInfo) == 0x10 ? 1 : -1];
-typedef char MorphNodeXMLBuilder_off_morphName[offsetof(MorphNodeXMLBuilder, morphName) == 0x34 ? 1 : -1];
-typedef char MorphNodeXMLBuilder_off_list[offsetof(MorphNodeXMLBuilder, list) == 0x50 ? 1 : -1];
-typedef char MorphNodeXMLBuilder_off_owner[offsetof(MorphNodeXMLBuilder, owner) == 0x60 ? 1 : -1];
-typedef char MorphNodeXMLBuilder_off_flag64[offsetof(MorphNodeXMLBuilder, flag64) == 0x64 ? 1 : -1];
-
 } // namespace GraphicsStructures

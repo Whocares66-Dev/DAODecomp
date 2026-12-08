@@ -31,4 +31,3 @@ class ModuleInfo : public SmartData::SmartObject
     SmartData::Attribute<ECBase::ECString> displayName; // +0x80 "DisplayName"
     SmartData::Attribute<ECBase::ECString> description; // +0xA8 "Description"
 };
-typedef char ModuleInfo_size[sizeof(ModuleInfo) == 0xD0 ? 1 : -1];

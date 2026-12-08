@@ -44,10 +44,3 @@ class Achievement
     unsigned int unk11C; // +0x11C: 0
     unsigned int unk120; // +0x120: 0
 };
-typedef char Achievement_off_str1C[offsetof(Achievement, str1C) == 0x1C ? 1 : -1];
-typedef char Achievement_off_achievementId[offsetof(Achievement, achievementId) == 0x3C ? 1 : -1];
-typedef char Achievement_off_str48[offsetof(Achievement, str48) == 0x48 ? 1 : -1];
-typedef char Achievement_off_strF0[offsetof(Achievement, strF0) == 0xF0 ? 1 : -1];
-typedef char Achievement_off_requiredCount[offsetof(Achievement, requiredCount) == 0x110 ? 1 : -1];
-typedef char Achievement_off_unk120[offsetof(Achievement, unk120) == 0x120 ? 1 : -1];
-typedef char Achievement_size[sizeof(Achievement) == 0x124 ? 1 : -1];

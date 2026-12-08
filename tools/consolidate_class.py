@@ -727,8 +727,8 @@ def generate(cls, selected, work):
         target_library = "ios"
     if target_library:
         public_headers.add(target_library)
-    # A baseline draft may itself be incomplete. Keep the offsets from the merged view
-    # enforceable in the final classcheck compile, even when no paired layout dump exists.
+    # The merged view's proven offsets: the layout comparison below checks them (the source gets no
+    # layout-assert typedefs: the original had none, and each one is a declaration VC8 counts).
     offsets = re.findall(
         r"(\w+)(?:\s*\[[^\]\n]*\])*\s*;\s*// \+0x([0-9A-Fa-f]+)\b", declaration
     )
@@ -736,17 +736,6 @@ def generate(cls, selected, work):
     # Compare each instantiated VC8 layout; only pin numeric offsets for a single concrete class.
     if len(selected) > 1:
         offsets = []
-    offset_checks = []
-    if offsets and public_headers and not target_library:
-        offset_checks = ["#include <stddef.h>", "namespace {"]
-        for i, cls_name in enumerate(selected):
-            offset_checks.append(f"typedef {cls_name} StdLayoutClass{i};")
-            for field, offset in offsets:
-                offset_checks.append(
-                    f"typedef char StdOffset{i}_{field}["
-                    f"offsetof(StdLayoutClass{i}, {field}) == 0x{offset} ? 1 : -1];"
-                )
-        offset_checks.append("}\n")
     # Historical matched files also share a stand-in through this include guard.
     wstring_wrapper = re.compile(
         r'#\s*include\s*[<"](?:[^">]*/)?StdWString\.h[>"]', re.I
@@ -818,7 +807,7 @@ def generate(cls, selected, work):
         include_rel = Path(os.path.relpath(header, source.parent)).as_posix()
         private = [f"#include <{h}>\n" for h in sorted(private_includes - real)]
         source_text = f'#include "{include_rel}"\n\n' + "\n".join(
-            private + cpp + offset_checks + bodies
+            private + cpp + bodies
         )
         return source_text, header_text
 

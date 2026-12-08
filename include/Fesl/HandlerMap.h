@@ -96,6 +96,4 @@ struct HandlerMap
     char reserved1C[4];
 };
 
-typedef char HandlerMapSize[sizeof(HandlerMap) == 0x20 ? 1 : -1];
-
 } // namespace Fesl

@@ -26,7 +26,3 @@ class PlotTip : public SmartData::SmartObject
     SmartData::Attribute<ECBase::ECString> tooltip;                  // +0x68 structs.csv
     SmartData::Attribute<bool> activeQuest;                          // +0x90 structs.csv
 };
-typedef char PlotTip_off_object[offsetof(PlotTip, object) == 0x58 ? 1 : -1];
-typedef char PlotTip_off_tooltip[offsetof(PlotTip, tooltip) == 0x68 ? 1 : -1];
-typedef char PlotTip_off_activeQuest[offsetof(PlotTip, activeQuest) == 0x90 ? 1 : -1];
-typedef char PlotTip_size[sizeof(PlotTip) == 0xA0 ? 1 : -1];

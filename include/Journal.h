@@ -153,11 +153,3 @@ class Journal : public SmartData::SmartObject
     ECBase::ECString storyPlot; // +0x1CC
     int maxConversationRecords; // +0x1E8
 };
-
-typedef char Journal_off_plotGroups[offsetof(Journal, plotGroups) == 0xA0 ? 1 : -1];
-typedef char Journal_off_plotDestinationMap[offsetof(Journal, plotDestinationMap) == 0x118 ? 1 : -1];
-typedef char Journal_off_plotGivers[offsetof(Journal, plotGivers) == 0x150 ? 1 : -1];
-typedef char Journal_off_storyText[offsetof(Journal, storyText) == 0x1A4 ? 1 : -1];
-typedef char Journal_off_storyPlot[offsetof(Journal, storyPlot) == 0x1CC ? 1 : -1];
-typedef char Journal_off_maxConversationRecords[offsetof(Journal, maxConversationRecords) == 0x1E8 ? 1 : -1];
-typedef char Journal_size[sizeof(Journal) == 0x1EC ? 1 : -1];

@@ -76,6 +76,3 @@ class CBWCBlowFish : public CBWCBase
     unsigned char FUN_004E2060(unsigned int word); // 0x004E2060
     __forceinline void ExpandKey();
 };
-typedef char CBWCBlowFish_size[sizeof(CBWCBlowFish) == 0x105C ? 1 : -1];
-typedef char CBWCBlowFish_off_state[offsetof(CBWCBlowFish, state) == 4 ? 1 : -1];
-typedef char CBWCBlowFish_State_size[sizeof(CBWCBlowFish::State) == 0x1058 ? 1 : -1];

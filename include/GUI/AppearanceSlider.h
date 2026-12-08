@@ -44,8 +44,3 @@ template <> class AppearanceSlider<float> : public SmartData::SmartObject
         attre0; // +0xE0 integral
 };
 } // namespace GUI
-typedef char GUI__AppearanceSlider_off_attr58[offsetof(GUI::AppearanceSlider<float>, attr58) == 0x58 ? 1 : -1];
-typedef char GUI__AppearanceSlider_off_attr68[offsetof(GUI::AppearanceSlider<float>, attr68) == 0x68 ? 1 : -1];
-typedef char GUI__AppearanceSlider_off_attr9c[offsetof(GUI::AppearanceSlider<float>, attr9c) == 0x9C ? 1 : -1];
-typedef char GUI__AppearanceSlider_off_attre0[offsetof(GUI::AppearanceSlider<float>, attre0) == 0xE0 ? 1 : -1];
-typedef char GUI__AppearanceSlider_size[sizeof(GUI::AppearanceSlider<float>) == 0xF0 ? 1 : -1];

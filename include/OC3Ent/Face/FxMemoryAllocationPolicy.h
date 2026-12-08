@@ -30,12 +30,6 @@ class FxMemoryAllocationPolicy
 };
 } // namespace Face
 } // namespace OC3Ent
-typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_useMemoryPools
-    [offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, useMemoryPools) == 0x4 ? 1 : -1];
-typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_userAllocate
-    [offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, userAllocate) == 0x8 ? 1 : -1];
-typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_userFree
-    [offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, userFree) == 0x10 ? 1 : -1];
 
 // Free functions defined in FxMemoryAllocationPolicy.cpp, declared here once for all users.
 namespace OC3Ent

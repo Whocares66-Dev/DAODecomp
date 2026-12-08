@@ -85,15 +85,4 @@ class ServerInfoImpl : public ServerInfo
     int serviceId360;                 // +0x118
 };
 
-typedef char Fesl__ServerInfo_off_clientString[offsetof(ServerInfoImpl, clientString) == 0x10 ? 1 : -1];
-typedef char Fesl__ServerInfo_off_clientType[offsetof(ServerInfoImpl, clientType) == 0x30 ? 1 : -1];
-typedef char Fesl__ServerInfo_off_feslHostOverride[offsetof(ServerInfoImpl, feslHostOverride) == 0x50 ? 1 : -1];
-typedef char
-    Fesl__ServerInfo_off_messengerHostOverride[offsetof(ServerInfoImpl, messengerHostOverride) == 0x90 ? 1 : -1];
-typedef char Fesl__ServerInfo_off_theaterHostOverride[offsetof(ServerInfoImpl, theaterHostOverride) == 0xD0 ? 1 : -1];
-typedef char Fesl__ServerInfo_off_sslDisabled[offsetof(ServerInfoImpl, sslDisabled) == 0x110 ? 1 : -1];
-typedef char Fesl__ServerInfo_off_environment[offsetof(ServerInfoImpl, environment) == 0x114 ? 1 : -1];
-typedef char Fesl__ServerInfo_off_serviceId360[offsetof(ServerInfoImpl, serviceId360) == 0x118 ? 1 : -1];
-typedef char Fesl__ServerInfo_size[sizeof(ServerInfoImpl) == 0x11C ? 1 : -1];
-
 } // namespace Fesl

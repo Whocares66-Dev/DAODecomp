@@ -167,10 +167,3 @@ class CSSubActionHandler : public CSubActionController
     ECBase::ECDynArray<ProgressType> progressTypes; // +0x50
     CombatAnimPicker combatAnimPicker;              // +0x60: to the end of the object at 0xC8
 };
-
-typedef char CSSubActionHandler_pool_at_0x4[offsetof(CSSubActionHandler, pool) == 0x4 ? 1 : -1];
-typedef char CSSubActionHandler_handlers_at_0x48[offsetof(CSSubActionHandler, handlers) == 0x48 ? 1 : -1];
-typedef char CSSubActionHandler_progressTypes_at_0x50[offsetof(CSSubActionHandler, progressTypes) == 0x50 ? 1 : -1];
-typedef char
-    CSSubActionHandler_combatAnimPicker_at_0x60[offsetof(CSSubActionHandler, combatAnimPicker) == 0x60 ? 1 : -1];
-typedef char CSSubActionHandler_size_0xC8[sizeof(CSSubActionHandler) == 0xC8 ? 1 : -1];

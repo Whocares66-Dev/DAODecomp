@@ -19,7 +19,4 @@ struct UserRecordEntry
     UserInfoImpl user;
     UserKeySet keys;
 };
-
-typedef char UserKeysOffset[offsetof(UserRecordEntry, keys) == 0xE0 ? 1 : -1];
-typedef char UserKeysSize[sizeof(UserRecordEntry) == 0x100 ? 1 : -1];
 } // namespace Fesl

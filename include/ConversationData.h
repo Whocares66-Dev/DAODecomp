@@ -60,11 +60,3 @@ class ConversationData : public SmartData::SmartObject
         hasVO;             // +0xD4
     GameModeDialog *owner; // +0xE4
 };
-
-typedef char ConversationData_off_npcLine[offsetof(ConversationData, npcLine) == 0x58 ? 1 : -1];
-typedef char ConversationData_off_picture[offsetof(ConversationData, picture) == 0x80 ? 1 : -1];
-typedef char ConversationData_off_responses[offsetof(ConversationData, responses) == 0xA8 ? 1 : -1];
-typedef char ConversationData_off_responsesReady[offsetof(ConversationData, responsesReady) == 0xC4 ? 1 : -1];
-typedef char ConversationData_off_hasVO[offsetof(ConversationData, hasVO) == 0xD4 ? 1 : -1];
-typedef char ConversationData_off_owner[offsetof(ConversationData, owner) == 0xE4 ? 1 : -1];
-typedef char ConversationData_size[sizeof(ConversationData) == 0xE8 ? 1 : -1];

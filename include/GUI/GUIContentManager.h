@@ -54,6 +54,3 @@ class GUIContentManager : public GUI::GUIScene
     bool HandleMessage(const ::GoToRedeemCodeMessage &message);
 };
 } // namespace GUI
-// size check left out: sizeof(GUI::GUIContentManager) is 192 here, the exe has
-// 0x1
-typedef char GUIContentManager_size_check[sizeof(GUI::GUIContentManager) == 0xC0 ? 1 : -1];

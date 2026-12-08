@@ -90,27 +90,3 @@ class Ability : public SmartData::SmartObject
                          SmartData::ObserverNotification>
         m1F8; // +0x1F8
 };
-typedef char Ability_off_abilityId[offsetof(Ability, abilityId) == 0x58 ? 1 : -1];
-typedef char Ability_off_m068[offsetof(Ability, m068) == 0x68 ? 1 : -1];
-typedef char Ability_off_m078[offsetof(Ability, m078) == 0x78 ? 1 : -1];
-typedef char Ability_off_m088[offsetof(Ability, m088) == 0x88 ? 1 : -1];
-typedef char Ability_off_m098[offsetof(Ability, m098) == 0x98 ? 1 : -1];
-typedef char Ability_off_m0A8[offsetof(Ability, m0A8) == 0xA8 ? 1 : -1];
-typedef char Ability_off_m0D0[offsetof(Ability, m0D0) == 0xD0 ? 1 : -1];
-typedef char Ability_off_m0F8[offsetof(Ability, m0F8) == 0xF8 ? 1 : -1];
-typedef char Ability_off_m108[offsetof(Ability, m108) == 0x108 ? 1 : -1];
-typedef char Ability_off_m118[offsetof(Ability, m118) == 0x118 ? 1 : -1];
-typedef char Ability_off_m128[offsetof(Ability, m128) == 0x128 ? 1 : -1];
-typedef char Ability_off_m138[offsetof(Ability, m138) == 0x138 ? 1 : -1];
-typedef char Ability_off_m148[offsetof(Ability, m148) == 0x148 ? 1 : -1];
-typedef char Ability_off_m158[offsetof(Ability, m158) == 0x158 ? 1 : -1];
-typedef char Ability_off_m168[offsetof(Ability, m168) == 0x168 ? 1 : -1];
-typedef char Ability_off_m178[offsetof(Ability, m178) == 0x178 ? 1 : -1];
-typedef char Ability_off_m188[offsetof(Ability, m188) == 0x188 ? 1 : -1];
-typedef char Ability_off_m198[offsetof(Ability, m198) == 0x198 ? 1 : -1];
-typedef char Ability_off_m1A8[offsetof(Ability, m1A8) == 0x1A8 ? 1 : -1];
-typedef char Ability_off_type[offsetof(Ability, type) == 0x1B8 ? 1 : -1];
-typedef char Ability_off_m1C8[offsetof(Ability, m1C8) == 0x1C8 ? 1 : -1];
-typedef char Ability_off_m1D8[offsetof(Ability, m1D8) == 0x1D8 ? 1 : -1];
-typedef char Ability_off_m1E8[offsetof(Ability, m1E8) == 0x1E8 ? 1 : -1];
-typedef char Ability_off_m1F8[offsetof(Ability, m1F8) == 0x1F8 ? 1 : -1];

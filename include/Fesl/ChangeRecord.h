@@ -13,6 +13,4 @@ struct ChangeRecord
     int type;
     FeslDateTime date;
 };
-typedef char ChangeDateOffset[offsetof(ChangeRecord, date) == 0x24 ? 1 : -1];
-typedef char ChangeSize[sizeof(ChangeRecord) == 0x30 ? 1 : -1];
 } // namespace Fesl

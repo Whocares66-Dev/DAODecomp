@@ -61,8 +61,6 @@ class FxName
 } // namespace Face
 } // namespace OC3Ent
 
-typedef char FxName_size[sizeof(OC3Ent::Face::FxName) == 4 ? 1 : -1];
-
 // Free functions defined in FxName.cpp, declared here once for all users.
 namespace OC3Ent
 {

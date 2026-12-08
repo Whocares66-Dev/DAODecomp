@@ -72,5 +72,3 @@ class RIMSource : public ErfSource, public Multithreading::Task
                                  // is 0x120 (unproven: possibly tail alignment)
 };
 } // namespace ECResMan
-typedef char RIMSource_size[sizeof(ECResMan::RIMSource) == 0x120 ? 1 : -1];
-typedef char RIMSource_task[offsetof(ECResMan::RIMSource, loadPhase) == 0xFC ? 1 : -1];

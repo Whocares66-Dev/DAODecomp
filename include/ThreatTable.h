@@ -43,5 +43,3 @@ class ThreatTable
     static float s_proximityRange;
     static float s_proximityMax;
 };
-typedef char ThreatTable_off_entries[offsetof(ThreatTable, entries) == 0x0 ? 1 : -1];
-typedef char ThreatTable_size[sizeof(ThreatTable) == 0x10 ? 1 : -1];

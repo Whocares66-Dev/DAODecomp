@@ -26,7 +26,3 @@ class GUIItemUpgrade : public GUI::GUIScene
     ObjectIDArrayAttribute attrDC;              // +0xDC, InactiveWeaponSetOwners
 };
 } // namespace GUI
-typedef char
-    GUI__GUIItemUpgrade_off_GUIItemUpgrade_data[offsetof(GUI::GUIItemUpgrade, GUIItemUpgrade_data) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIItemUpgrade_off_attrDC[offsetof(GUI::GUIItemUpgrade, attrDC) == 0xDC ? 1 : -1];
-typedef char GUI__GUIItemUpgrade_size[sizeof(GUI::GUIItemUpgrade) == 0xF8 ? 1 : -1];

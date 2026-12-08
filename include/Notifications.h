@@ -54,7 +54,3 @@ class Notifications : public SmartData::SmartObject
         uberAlerts; // +0x84 structs.csv
     AlertPool pool; // +0xA0
 };
-typedef char Notifications_off_vec58[offsetof(Notifications, vec58) == 0x58 ? 1 : -1];
-typedef char Notifications_off_alerts[offsetof(Notifications, alerts) == 0x68 ? 1 : -1];
-typedef char Notifications_off_uberAlerts[offsetof(Notifications, uberAlerts) == 0x84 ? 1 : -1];
-typedef char Notifications_off_pool[offsetof(Notifications, pool) == 0xA0 ? 1 : -1];

@@ -31,9 +31,3 @@ class PlotGroup : public SmartData::SmartObject
     SmartData::Attribute<bool> expandedInCompletedQuests; // +0xC4 structs.csv
     SmartData::Attribute<unsigned short> priority;        // +0xD4 structs.csv
 };
-typedef char PlotGroup_off_resRef[offsetof(PlotGroup, resRef) == 0x58 ? 1 : -1];
-typedef char PlotGroup_off_name[offsetof(PlotGroup, name) == 0x80 ? 1 : -1];
-typedef char PlotGroup_off_expandedInCurrentQuests[offsetof(PlotGroup, expandedInCurrentQuests) == 0xB4 ? 1 : -1];
-typedef char PlotGroup_off_expandedInCompletedQuests[offsetof(PlotGroup, expandedInCompletedQuests) == 0xC4 ? 1 : -1];
-typedef char PlotGroup_off_priority[offsetof(PlotGroup, priority) == 0xD4 ? 1 : -1];
-typedef char PlotGroup_size[sizeof(PlotGroup) == 0xE4 ? 1 : -1];

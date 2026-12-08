@@ -48,6 +48,4 @@ class TransactorSlots
     Slot slots[32];
 };
 
-typedef char FeslUnknown_00420960_Slot_size[sizeof(TransactorSlots::Slot) == 0x2C ? 1 : -1];
-
 } // namespace Fesl

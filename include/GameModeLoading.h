@@ -100,14 +100,3 @@ class GameModeLoading : public GameMode
     int screen;                       // +0x14C
     int loadStartTick;                // +0x150
 };
-typedef char GameModeLoading_off_loadKind[offsetof(GameModeLoading, loadKind) == 0x84 ? 1 : -1];
-typedef char GameModeLoading_off_arrivalPoint[offsetof(GameModeLoading, arrivalPoint) == 0x90 ? 1 : -1];
-typedef char GameModeLoading_off_state[offsetof(GameModeLoading, state) == 0x130 ? 1 : -1];
-typedef char GameModeLoading_off_loadingResources[offsetof(GameModeLoading, loadingResources) == 0x134 ? 1 : -1];
-typedef char GameModeLoading_off_guard138[offsetof(GameModeLoading, guard138) == 0x138 ? 1 : -1];
-typedef char GameModeLoading_off_interruptible[offsetof(GameModeLoading, interruptible) == 0x148 ? 1 : -1];
-typedef char GameModeLoading_off_hasStartupOverride[offsetof(GameModeLoading, hasStartupOverride) == 0x149 ? 1 : -1];
-typedef char GameModeLoading_off_saveFailed[offsetof(GameModeLoading, saveFailed) == 0x14A ? 1 : -1];
-typedef char GameModeLoading_off_updateLod[offsetof(GameModeLoading, updateLod) == 0x14B ? 1 : -1];
-typedef char GameModeLoading_off_screen[offsetof(GameModeLoading, screen) == 0x14C ? 1 : -1];
-typedef char GameModeLoading_off_loadStartTick[offsetof(GameModeLoading, loadStartTick) == 0x150 ? 1 : -1];

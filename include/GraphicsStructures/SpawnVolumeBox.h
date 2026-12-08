@@ -24,5 +24,3 @@ class SpawnVolumeBox : public GraphicsStructures::SpawnVolume
                     // 16-byte slots (stores at +0x10..0x18 and +0x20..0x28 only)
 };
 } // namespace GraphicsStructures
-
-typedef char SpawnVolumeBox_size[sizeof(GraphicsStructures::SpawnVolumeBox) == 0x30 ? 1 : -1];

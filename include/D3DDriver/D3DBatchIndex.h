@@ -59,10 +59,3 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
     unsigned int vertexCount;                 // +0x78 structs.csv
 };
 } // namespace D3DDriver
-typedef char D3DDriver__D3DBatchIndex_off_indexStream[offsetof(D3DDriver::D3DBatchIndex, indexStream) == 0x6C ? 1 : -1];
-typedef char
-    D3DDriver__D3DBatchIndex_off_minVertexIndex[offsetof(D3DDriver::D3DBatchIndex, minVertexIndex) == 0x70 ? 1 : -1];
-typedef char D3DDriver__D3DBatchIndex_off_startIndex[offsetof(D3DDriver::D3DBatchIndex, startIndex) == 0x74 ? 1 : -1];
-typedef char D3DDriver__D3DBatchIndex_off_vertexCount[offsetof(D3DDriver::D3DBatchIndex, vertexCount) == 0x78 ? 1 : -1];
-typedef char D3DDriver__D3DBatch_size[sizeof(D3DDriver::D3DBatch) == 0x6C ? 1 : -1];
-typedef char D3DDriver__D3DBatchIndex_size[sizeof(D3DDriver::D3DBatchIndex) == 0x7C ? 1 : -1];

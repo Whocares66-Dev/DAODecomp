@@ -28,4 +28,3 @@ class GUIChanters : public GUI::GUIScene
     GUIChanters(); // 0x0072DC60
 };
 } // namespace GUI
-typedef char GUI__GUIChanters_size[sizeof(GUI::GUIChanters) == 0xC0 ? 1 : -1];

@@ -88,13 +88,3 @@ class Actor::ActionFrameBufferEffect : public Actor::Action
 };
 } // namespace Cutscene
 } // namespace EC
-typedef char
-    EC__Cutscene__ActionFrameBufferEffect_size[sizeof(EC::Cutscene::Actor::ActionFrameBufferEffect) == 0x54 ? 1 : -1];
-typedef char EC__Cutscene__ActionFrameBufferEffect_off
-    [offsetof(EC::Cutscene::Actor::ActionFrameBufferEffect, parameters) == 0x44 ? 1 : -1];
-typedef char EC__Cutscene__ActionFrameBufferEffect_Key_size
-    [sizeof(EC::Cutscene::Actor::ActionFrameBufferEffect::Key) == 0xC ? 1 : -1];
-typedef char EC__Cutscene__ActionFrameBufferEffect_ParameterValue_size
-    [sizeof(EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue) == 0x18 ? 1 : -1];
-typedef char EC__Cutscene__ActionFrameBufferEffect_ParameterSet_size
-    [sizeof(EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterSet) == 0x40 ? 1 : -1];

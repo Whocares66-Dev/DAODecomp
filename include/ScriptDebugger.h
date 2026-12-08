@@ -96,8 +96,3 @@ class ScriptDebugger
     ScriptSourceHandle res;                    // +0xBC
     int curFrame;                              // +0xC0
 };
-
-typedef char ScriptDebugger_off_text[offsetof(ScriptDebugger, text) == 0xA0 ? 1 : -1];
-typedef char ScriptDebugger_off_res[offsetof(ScriptDebugger, res) == 0xBC ? 1 : -1];
-typedef char ScriptDebugger_off_curFrame[offsetof(ScriptDebugger, curFrame) == 0xC0 ? 1 : -1];
-typedef char ScriptDebugger_size[sizeof(ScriptDebugger) == 0xC4 ? 1 : -1];

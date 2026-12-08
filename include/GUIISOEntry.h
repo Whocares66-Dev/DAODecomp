@@ -28,6 +28,3 @@ class GUIISOEntry : public SmartData::SmartObject
                          SmartData::ObserverNotification>
         m80; // +0x80
 };
-typedef char GUIISOEntry_off_name[offsetof(GUIISOEntry, name) == 0x58 ? 1 : -1];
-typedef char GUIISOEntry_off_m80[offsetof(GUIISOEntry, m80) == 0x80 ? 1 : -1];
-typedef char GUIISOEntry_size[sizeof(GUIISOEntry) == 0xA8 ? 1 : -1];

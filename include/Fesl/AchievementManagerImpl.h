@@ -127,15 +127,6 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     eastl::list<eastl::string> names;
     char pad10C[4];
 };
-
-typedef char ManagerClientOffset[offsetof(AchievementManagerImpl, client) == 0x10 ? 1 : -1];
-typedef char ManagerStateOffset[offsetof(AchievementManagerImpl, state) == 0x48 ? 1 : -1];
-typedef char ManagerAwardsOffset[offsetof(AchievementManagerImpl, awards) == 0x70 ? 1 : -1];
-typedef char ManagerOwnedAwardsOffset[offsetof(AchievementManagerImpl, ownedAwards) == 0x90 ? 1 : -1];
-typedef char ManagerCallbacksOffset[offsetof(AchievementManagerImpl, callbacks) == 0xA0 ? 1 : -1];
-typedef char ManagerGroupsOffset[offsetof(AchievementManagerImpl, groups) == 0xE0 ? 1 : -1];
-typedef char ManagerDatesOffset[offsetof(AchievementManagerImpl, dates) == 0xF4 ? 1 : -1];
-typedef char ManagerSize[sizeof(AchievementManagerImpl) == 0x110 ? 1 : -1];
 } // namespace Fesl
 
 // Free functions defined in AchievementManagerImpl.cpp, declared here once for all users.

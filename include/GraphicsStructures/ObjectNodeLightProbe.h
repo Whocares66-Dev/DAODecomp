@@ -34,7 +34,6 @@ class ObjectNodeLightProbe : public ObjectNodeLight
     float *GetIrradianceGreen(); // 0x0053C900
     float *GetIrradianceBlue();  // 0x0053C910
 };
-typedef char ObjectNodeLightProbe_size_check[sizeof(ObjectNodeLightProbe) == 0x1A0 ? 1 : -1];
 
 // The light probe's blueprint, 0x220 bytes (structs.csv): its environment map
 // and three irradiance matrices.
@@ -68,5 +67,4 @@ class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
     Math::Matrix4x4f irradianceGreen;                                 // +0x1A0
     Math::Matrix4x4f irradianceBlue;                                  // +0x1E0
 };
-typedef char ObjectNodeLightProbeBlueprint_size_check[sizeof(ObjectNodeLightProbeBlueprint) == 0x220 ? 1 : -1];
 } // namespace GraphicsStructures

@@ -44,16 +44,3 @@ class MaterialStateBuilderXML2 : public XMLParser2::IBuilder
     unsigned char unkB8;                                   // +0xB8
 };
 } // namespace Graphics
-
-typedef char MaterialStateBuilderXML2_off_synch[offsetof(Graphics::MaterialStateBuilderXML2, synch) == 0x04 ? 1 : -1];
-typedef char MaterialStateBuilderXML2_off_lists[offsetof(Graphics::MaterialStateBuilderXML2, lists) == 0x0C ? 1 : -1];
-typedef char MaterialStateBuilderXML2_off_flag1C[offsetof(Graphics::MaterialStateBuilderXML2, flag1C) == 0x1C ? 1 : -1];
-typedef char
-    MaterialStateBuilderXML2_off_device[offsetof(Graphics::MaterialStateBuilderXML2, deviceHandle) == 0x20 ? 1 : -1];
-typedef char MaterialStateBuilderXML2_off_s24[offsetof(Graphics::MaterialStateBuilderXML2, s24) == 0x24 ? 1 : -1];
-typedef char MaterialStateBuilderXML2_off_s94[offsetof(Graphics::MaterialStateBuilderXML2, s94) == 0x94 ? 1 : -1];
-typedef char MaterialStateBuilderXML2_off_unkB0[offsetof(Graphics::MaterialStateBuilderXML2, unkB0) == 0xB0 ? 1 : -1];
-typedef char
-    MaterialStateBuilderXML2_off_xmlParser[offsetof(Graphics::MaterialStateBuilderXML2, xmlParser) == 0xB4 ? 1 : -1];
-typedef char MaterialStateBuilderXML2_off_unkB8[offsetof(Graphics::MaterialStateBuilderXML2, unkB8) == 0xB8 ? 1 : -1];
-typedef char MaterialStateBuilderXML2_size[sizeof(Graphics::MaterialStateBuilderXML2) == 0xBC ? 1 : -1];

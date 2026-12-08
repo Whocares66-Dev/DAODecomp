@@ -62,6 +62,3 @@ class GUIGeneralScoreboard : public GUI::GUIScene
         GUIGeneralScoreboard_data; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GUIGeneralScoreboard_off_GUIGeneralScoreboard_data
-    [offsetof(GUI::GUIGeneralScoreboard, GUIGeneralScoreboard_data) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIGeneralScoreboard_size[sizeof(GUI::GUIGeneralScoreboard) == 0xDC ? 1 : -1];

@@ -16,4 +16,3 @@ class CGameObjectArray
     bool GetGameObject(unsigned int id, CGameObject **out);          // 0x00A58190
     bool RemoveObject(unsigned int id);                       // 0x00A58210
 };
-typedef char CGameObjectArray_size[sizeof(CGameObjectArray) == 0x1 ? 1 : -1];

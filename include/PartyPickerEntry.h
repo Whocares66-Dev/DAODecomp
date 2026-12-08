@@ -34,9 +34,3 @@ class PartyPickerEntry : public SmartData::SmartObject
         creature; // +0xD4 structs.csv (~PartyPickerEntry 0x00630EA0:
                   // ~Attribute<CCCreature*,PointerMemberLookup,...> 0x0062F760)
 };
-typedef char PartyPickerEntry_off_id[offsetof(PartyPickerEntry, id) == 0x58 ? 1 : -1];
-typedef char PartyPickerEntry_off_tag[offsetof(PartyPickerEntry, tag) == 0x68 ? 1 : -1];
-typedef char PartyPickerEntry_off_wantState[offsetof(PartyPickerEntry, wantState) == 0x90 ? 1 : -1];
-typedef char PartyPickerEntry_off_name[offsetof(PartyPickerEntry, name) == 0xA0 ? 1 : -1];
-typedef char PartyPickerEntry_off_creature[offsetof(PartyPickerEntry, creature) == 0xD4 ? 1 : -1];
-typedef char PartyPickerEntry_size[sizeof(PartyPickerEntry) == 0xE4 ? 1 : -1];

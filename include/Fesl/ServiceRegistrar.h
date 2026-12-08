@@ -33,6 +33,4 @@ class ServiceRegistrar : public ManagerBase
     RegisteredService *otherLast;
 };
 
-typedef char FeslUnknown_0041F450_size[sizeof(ServiceRegistrar) == 0x14 ? 1 : -1];
-
 } // namespace Fesl

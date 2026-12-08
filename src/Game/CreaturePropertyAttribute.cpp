@@ -27,22 +27,6 @@ static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString 
     return upper.operator!=(const_cast<ECBase::ECString *>(&type));
 }
 
-namespace
-{
-typedef CreatureProperty StdLayoutClass0;
-
-typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x4 ? 1 : -1];
-
-typedef char StdOffset0_minimum[offsetof(StdLayoutClass0, minimum) == 0x2C ? 1 : -1];
-
-typedef char StdOffset0_minimumAsCleared[offsetof(StdLayoutClass0, minimumAsCleared) == 0x30 ? 1 : -1];
-
-typedef char StdOffset0_maximum[offsetof(StdLayoutClass0, maximum) == 0x34 ? 1 : -1];
-
-typedef char StdOffset0_maximumAsCleared[offsetof(StdLayoutClass0, maximumAsCleared) == 0x38 ? 1 : -1];
-
-} // namespace
-
 #include <new>
 #include "CreatureProperties.h"
 #include "Gff4/BlockRef.h"

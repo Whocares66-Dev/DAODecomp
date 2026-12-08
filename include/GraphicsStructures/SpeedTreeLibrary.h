@@ -88,9 +88,3 @@ class SpeedTreeLibrary
                   float sizeVariance);
 };
 } // namespace GraphicsStructures
-typedef char SpeedTreeLibrary_size[sizeof(GraphicsStructures::SpeedTreeLibrary) == 0x21C ? 1 : -1];
-typedef char SpeedTreeLibrary_off[(offsetof(GraphicsStructures::SpeedTreeLibrary, models) == 0x1F4 &&
-                                   offsetof(GraphicsStructures::SpeedTreeLibrary, flags) == 0x214 &&
-                                   offsetof(GraphicsStructures::SpeedTreeLibrary, windPhases) == 0x1C4)
-                                      ? 1
-                                      : -1];

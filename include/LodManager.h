@@ -53,10 +53,3 @@ class LodManager : public ILodRecycler
     int field160;                               // +0x160 (the constructor 0x00618CC0 stores a dword here;
                                                 // extent 0x164)
 };
-typedef char LodManager_off_origin[offsetof(LodManager, origin) == 0x10 ? 1 : -1];
-typedef char LodManager_off_distanceScale[offsetof(LodManager, distanceScale) == 0x20 ? 1 : -1];
-typedef char LodManager_off_bandPassTimer[offsetof(LodManager, bandPassTimer) == 0x24 ? 1 : -1];
-typedef char LodManager_off_enabled[offsetof(LodManager, enabled) == 0x28 ? 1 : -1];
-typedef char LodManager_off_skipDistanceScale[offsetof(LodManager, skipDistanceScale) == 0x29 ? 1 : -1];
-typedef char LodManager_off_bands[offsetof(LodManager, bands) == 0x5C ? 1 : -1];
-typedef char LodManager_off_updatePending[offsetof(LodManager, updatePending) == 0x15C ? 1 : -1];

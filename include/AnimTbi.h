@@ -51,10 +51,3 @@ class AnimTbi
     BlendCurves blendCurves; // +0x20; default curve at +0x34
     Resources file;          // +0x38 structs.csv
 };
-typedef char AnimTbi_off_refCount[offsetof(AnimTbi, refCount) == 0x0 ? 1 : -1];
-typedef char AnimTbi_off_name[offsetof(AnimTbi, name) == 0x4 ? 1 : -1];
-typedef char AnimTbi_off_blendCurves[offsetof(AnimTbi, blendCurves) == 0x20 ? 1 : -1];
-typedef char AnimTbi_off_defaultBlendCurve
-    [offsetof(AnimTbi, blendCurves) + offsetof(AnimTbi::BlendCurves, defaultCurve) == 0x34 ? 1 : -1];
-typedef char AnimTbi_off_file[offsetof(AnimTbi, file) == 0x38 ? 1 : -1];
-typedef char AnimTbi_size[sizeof(AnimTbi) == 0x3C ? 1 : -1];

@@ -44,16 +44,6 @@ class RenderContext;
 
 } // namespace Renderer
 
-namespace
-{
-typedef Renderer::SOMaterialObjectInstanceOverride StdLayoutClass0;
-
-typedef char StdOffset0_instanceOverride[offsetof(StdLayoutClass0, instanceOverride) == 0xC ? 1 : -1];
-
-typedef char StdOffset0_enabled[offsetof(StdLayoutClass0, enabled) == 0x10 ? 1 : -1];
-
-} // namespace
-
 #include "Renderer/SSShadowsEnabled.h"
 
 namespace Renderer

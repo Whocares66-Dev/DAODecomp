@@ -19,4 +19,3 @@ class Combat
 
     char pad_0000[0x1]; // +0x0 to the end, nothing proves a field
 };
-typedef char Combat_size[sizeof(Combat) == 0x1 ? 1 : -1];

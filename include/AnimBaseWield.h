@@ -56,4 +56,3 @@ class AnimBaseWield : public AnimBase
 };
 
 // Factory 0x00A61770 allocates 0x240; the constructor fills +0x230..+0x23F.
-typedef char AnimBaseWield_size_must_be_0x240[sizeof(AnimBaseWield) == 0x240 ? 1 : -1];

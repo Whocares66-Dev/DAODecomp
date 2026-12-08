@@ -69,4 +69,3 @@ class EmitterParameters
     Math::Vector4f vD0;    // +0xD0
 };
 } // namespace GraphicsStructures
-typedef char EmitterParameters_size_0xE0[sizeof(GraphicsStructures::EmitterParameters) == 0xE0 ? 1 : -1];

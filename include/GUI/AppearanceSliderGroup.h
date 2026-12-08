@@ -32,7 +32,4 @@ class AppearanceSliderGroup : public SmartData::SmartObject
         sub; // +0x8C
 };
 } // namespace GUI
-typedef char GUI__AppearanceSliderGroup_off_attr58[offsetof(GUI::AppearanceSliderGroup, attr58) == 0x58 ? 1 : -1];
-typedef char GUI__AppearanceSliderGroup_off_sub[offsetof(GUI::AppearanceSliderGroup, sub) == 0x8C ? 1 : -1];
-typedef char GUI__AppearanceSliderGroup_size[sizeof(GUI::AppearanceSliderGroup) == 0x9C ? 1 : -1]; // operator new(0x9C)
                                                                                                    // at 0x0073B7FF

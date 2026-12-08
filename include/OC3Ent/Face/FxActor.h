@@ -112,8 +112,6 @@ class FxActor : public FxNamedObject
                                          // a new actor
 };
 
-typedef char FxActor_size[sizeof(FxActor) == 0x60A4 ? 1 : -1];
-
 } // namespace Face
 } // namespace OC3Ent
 

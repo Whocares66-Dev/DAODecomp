@@ -85,39 +85,3 @@ class CCAreaOfEffectObject : public CCObject
     ECBase::ECDynArray<unsigned int> stampedGridCells; // +0x4E0
     // static_assert(sizeof(CCAreaOfEffectObject) == 0x4F0);  // structs.csv
 };
-
-typedef char CCAreaOfEffectObject_stateBuffer0_at_0x440[offsetof(CCAreaOfEffectObject, stateBuffer0) == 0x440 ? 1 : -1];
-typedef char CCAreaOfEffectObject_stateBuffer1_at_0x444[offsetof(CCAreaOfEffectObject, stateBuffer1) == 0x444 ? 1 : -1];
-typedef char CCAreaOfEffectObject_stateFlags_at_0x448[offsetof(CCAreaOfEffectObject, stateFlags) == 0x448 ? 1 : -1];
-typedef char CCAreaOfEffectObject_stateCount_at_0x464[offsetof(CCAreaOfEffectObject, stateCount) == 0x464 ? 1 : -1];
-typedef char CCAreaOfEffectObject_radius_at_0x468[offsetof(CCAreaOfEffectObject, radius) == 0x468 ? 1 : -1];
-typedef char CCAreaOfEffectObject_width_at_0x46C[offsetof(CCAreaOfEffectObject, width) == 0x46C ? 1 : -1];
-typedef char CCAreaOfEffectObject_length_at_0x470[offsetof(CCAreaOfEffectObject, length) == 0x470 ? 1 : -1];
-typedef char CCAreaOfEffectObject_shape_at_0x483[offsetof(CCAreaOfEffectObject, shape) == 0x483 ? 1 : -1];
-typedef char CCAreaOfEffectObject_stateBuffer2_at_0x484[offsetof(CCAreaOfEffectObject, stateBuffer2) == 0x484 ? 1 : -1];
-typedef char CCAreaOfEffectObject_scene_at_0x488[offsetof(CCAreaOfEffectObject, scene) == 0x488 ? 1 : -1];
-typedef char CCAreaOfEffectObject_stateAnimIds_at_0x48C[offsetof(CCAreaOfEffectObject, stateAnimIds) == 0x48C ? 1 : -1];
-typedef char
-    CCAreaOfEffectObject_stateAnimator_at_0x490[offsetof(CCAreaOfEffectObject, stateAnimator) == 0x490 ? 1 : -1];
-typedef char
-    CCAreaOfEffectObject_stateAnimatorReady_at_0x494[offsetof(CCAreaOfEffectObject, stateAnimatorReady) == 0x494 ? 1
-                                                                                                                 : -1];
-typedef char CCAreaOfEffectObject_effectId_at_0x49C[offsetof(CCAreaOfEffectObject, effectId) == 0x49C ? 1 : -1];
-typedef char CCAreaOfEffectObject_stationary_at_0x4A4[offsetof(CCAreaOfEffectObject, stationary) == 0x4A4 ? 1 : -1];
-typedef char CCAreaOfEffectObject_creatorId_at_0x4AC[offsetof(CCAreaOfEffectObject, creatorId) == 0x4AC ? 1 : -1];
-typedef char CCAreaOfEffectObject_lastEntered_at_0x4B0[offsetof(CCAreaOfEffectObject, lastEntered) == 0x4B0 ? 1 : -1];
-typedef char CCAreaOfEffectObject_lastLeft_at_0x4B4[offsetof(CCAreaOfEffectObject, lastLeft) == 0x4B4 ? 1 : -1];
-typedef char CCAreaOfEffectObject_durationMs_at_0x4B8[offsetof(CCAreaOfEffectObject, durationMs) == 0x4B8 ? 1 : -1];
-typedef char CCAreaOfEffectObject_durationType_at_0x4BC[offsetof(CCAreaOfEffectObject, durationType) == 0x4BC ? 1 : -1];
-typedef char CCAreaOfEffectObject_spellLevel_at_0x4C0[offsetof(CCAreaOfEffectObject, spellLevel) == 0x4C0 ? 1 : -1];
-typedef char CCAreaOfEffectObject_placeAtOwnerPending_at_0x4C4
-    [offsetof(CCAreaOfEffectObject, placeAtOwnerPending) == 0x4C4 ? 1 : -1];
-typedef char CCAreaOfEffectObject_corners_at_0x4C8[offsetof(CCAreaOfEffectObject, corners) == 0x4C8 ? 1 : -1];
-typedef char CCAreaOfEffectObject_areaEffectId_at_0x4CC[offsetof(CCAreaOfEffectObject, areaEffectId) == 0x4CC ? 1 : -1];
-typedef char CCAreaOfEffectObject_abilityId_at_0x4D4[offsetof(CCAreaOfEffectObject, abilityId) == 0x4D4 ? 1 : -1];
-typedef char
-    CCAreaOfEffectObject_heartbeatPending_at_0x4D8[offsetof(CCAreaOfEffectObject, heartbeatPending) == 0x4D8 ? 1 : -1];
-typedef char CCAreaOfEffectObject_flags_at_0x4DC[offsetof(CCAreaOfEffectObject, flags) == 0x4DC ? 1 : -1];
-typedef char
-    CCAreaOfEffectObject_stampedGridCells_at_0x4E0[offsetof(CCAreaOfEffectObject, stampedGridCells) == 0x4E0 ? 1 : -1];
-typedef char CCAreaOfEffectObject_size_0x4F0[sizeof(CCAreaOfEffectObject) == 0x4F0 ? 1 : -1];

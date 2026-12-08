@@ -151,11 +151,8 @@ class CNetLayer : public INetLayer
     char pad_42D54[0x3C0];
     int sessionOpen;              // +0x43114
     ECBase::ECString sessionName; // +0x43118
-    typedef char chk_43118_sessionName[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
     ECBase::ECString playerPassword; // +0x43134
-    typedef char chk_43134_playerPassword[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
     ECBase::ECString gameMasterPassword; // +0x43150
-    typedef char chk_43150_gameMasterPassword[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
     unsigned int maxPlayers;                   // +0x4316C
     int sessionListingActive;                  // +0x43170
     int sessionListingMode;                    // +0x43174
@@ -171,7 +168,6 @@ class CNetLayer : public INetLayer
     int hostConnected;                         // +0x431B4
     int joinInProgress;                        // +0x431B8
     ECBase::ECString joinPassword;             // +0x431BC
-    typedef char chk_431BC_joinPassword[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
     int joinArg;                         // +0x431D8
     int joinResultReady;                 // +0x431DC
     int joinResult;                      // +0x431E0

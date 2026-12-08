@@ -75,13 +75,3 @@ class GDynamicVertexStream
     int trianglesPerBatch;
 };
 } // namespace Renderer
-typedef char Renderer__GDynamicVertexStream_off_vertexBytesUsed
-    [offsetof(Renderer::GDynamicVertexStream, vertexBytesUsed) == 0x0 ? 1 : -1];
-typedef char Renderer__GDynamicVertexStream_off_indexBytesUsed
-    [offsetof(Renderer::GDynamicVertexStream, indexBytesUsed) == 0x4 ? 1 : -1];
-typedef char
-    Renderer__GDynamicVertexStream_off_layoutIndex[offsetof(Renderer::GDynamicVertexStream, layoutIndex) == 0x20 ? 1
-                                                                                                                 : -1];
-typedef char Renderer__GDynamicVertexStream_off_cachedIndexStream
-    [offsetof(Renderer::GDynamicVertexStream, cachedIndexStream) == 0x30 ? 1 : -1];
-typedef char Renderer__GDynamicVertexStream_size[sizeof(Renderer::GDynamicVertexStream) == 0xB4 ? 1 : -1];

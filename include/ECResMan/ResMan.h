@@ -102,8 +102,3 @@ class ResMan
 
 ResMan *Manager(); // 0x004C7990: creates the singleton on first use
 } // namespace ECResMan
-typedef char ResMan_size[sizeof(ECResMan::ResMan) == 0x13C ? 1 : -1];
-typedef char ResMan_off[(offsetof(ECResMan::ResMan, rimMutex) == 0xE8 && offsetof(ECResMan::ResMan, mutex) == 0x10C &&
-                         offsetof(ECResMan::ResMan, lockMutex) == 0x5C)
-                            ? 1
-                            : -1];

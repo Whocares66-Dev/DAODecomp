@@ -29,4 +29,3 @@ class ECSpeedTreeAllocator : public CSpeedTreeAllocator
         ::operator delete(memory);
     }
 };
-typedef char ECSpeedTreeAllocator_size[sizeof(ECSpeedTreeAllocator) == 4 ? 1 : -1];

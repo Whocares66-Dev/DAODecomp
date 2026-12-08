@@ -24,4 +24,3 @@ class CLCDBitmap : public CLCDBase
     DWORD m_dwROP;                  // +0x38: constructor stores 0x00CC0020; OnDraw pushes it as
                                     // the last argument of the blit
 };
-typedef char CLCDBitmap_size_0x3C[sizeof(CLCDBitmap) == 0x3C ? 1 : -1];

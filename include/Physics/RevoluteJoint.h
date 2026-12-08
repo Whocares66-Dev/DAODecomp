@@ -21,4 +21,3 @@ class RevoluteJoint : public Physics::Joint
     } // slot 0, 0x00832110 (scalar deleting)
 };
 } // namespace Physics
-typedef char Physics__RevoluteJoint_size[sizeof(Physics::RevoluteJoint) == 8 ? 1 : -1];

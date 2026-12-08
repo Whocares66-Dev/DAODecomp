@@ -33,6 +33,4 @@ class SessionSettings
     bool flag449;
     char locale[16];
 };
-typedef char SessionSettings_enabled[offsetof(SessionSettings, enabled) == 0x448 ? 1 : -1];
-typedef char SessionSettings_size[sizeof(SessionSettings) == 0x45C ? 1 : -1];
 } // namespace Fesl

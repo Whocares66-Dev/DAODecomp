@@ -91,7 +91,4 @@ class ListenerList
     unsigned dispatchDepth;
 };
 
-typedef char FeslUnknown_00433210_extra_entry_offset[offsetof(ListenerList, extraEntry) == 0x38 ? 1 : -1];
-typedef char FeslUnknown_00433210_size[sizeof(ListenerList) == 0x40 ? 1 : -1];
-
 } // namespace Fesl

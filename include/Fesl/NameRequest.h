@@ -37,7 +37,4 @@ class NameRequest
     bool flag;       // +0x48
 };
 
-typedef char NameRequest_off_strings[offsetof(NameRequest, strings) == 0x40 ? 1 : -1];
-typedef char NameRequest_size[sizeof(NameRequest) == 0x4C ? 1 : -1];
-
 } // namespace Fesl

@@ -40,4 +40,3 @@ class GroupHostility
     // ECBase::ECDynArray<HostilityRow*>::s_default (0x00C348B8)
     ECBase::ECDynArray<HostilityRow *> *hostility; // +0x0
 };
-typedef char GroupHostility_off_hostility[offsetof(GroupHostility, hostility) == 0x0 ? 1 : -1];

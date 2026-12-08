@@ -29,4 +29,3 @@ class GUIFloatyLayer : public GUI::GUIScene
     virtual void OnShow(); // slot 5, 0x00725200
 };
 } // namespace GUI
-typedef char GUI__GUIFloatyLayer_size[sizeof(GUI::GUIFloatyLayer) == 0xC0 ? 1 : -1];

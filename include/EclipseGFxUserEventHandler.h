@@ -15,4 +15,3 @@ class EclipseGFxUserEventHandler : public GFxUserEventHandler
     virtual void HandleEvent(GFxMovieView *pmovie,
                              const GFxEvent &event); // slot 1, 0x00738C90
 };
-typedef char EclipseGFxUserEventHandler_size[sizeof(EclipseGFxUserEventHandler) == 0x14 ? 1 : -1];

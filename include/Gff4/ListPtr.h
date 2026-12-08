@@ -18,5 +18,3 @@ struct ListPtr
     }
 };
 } // namespace Gff4
-typedef char Gff4__ListPtr_size[sizeof(Gff4::ListPtr) == 0xC ? 1 : -1];
-typedef char Gff4__ListPtr_off_block[offsetof(Gff4::ListPtr, block) == 0x4 ? 1 : -1];

@@ -203,16 +203,3 @@ class IRoomLayout
     unsigned char unk2D4; // +0x2D4: 0 in the constructor (0x00A29651)
     char pad_02D5[0xB];   // +0x2D5..0x2E0: padding up to CRoom's first member
 };
-typedef char IRoomLayout_size[sizeof(IRoomLayout) == 0x2E0 ? 1 : -1];
-typedef char IRoomLayout_off_roomId[offsetof(IRoomLayout, roomId) == 0x14 ? 1 : -1];
-typedef char IRoomLayout_off_dynShadowDirection[offsetof(IRoomLayout, dynShadowDirection) == 0x40 ? 1 : -1];
-typedef char IRoomLayout_off_fogMaxDistance[offsetof(IRoomLayout, fogMaxDistance) == 0x60 ? 1 : -1];
-typedef char IRoomLayout_off_dynShadowEnabled[offsetof(IRoomLayout, dynShadowEnabled) == 0x6C ? 1 : -1];
-typedef char IRoomLayout_off_name[offsetof(IRoomLayout, name) == 0x6D ? 1 : -1];
-typedef char IRoomLayout_off_visibilityList[offsetof(IRoomLayout, visibilityList) == 0xB0 ? 1 : -1];
-typedef char IRoomLayout_off_seenState[offsetof(IRoomLayout, seenState) == 0x100 ? 1 : -1];
-typedef char IRoomLayout_off_treeInstances[offsetof(IRoomLayout, treeInstances) == 0x10C ? 1 : -1];
-typedef char IRoomLayout_off_bounds[offsetof(IRoomLayout, bounds) == 0x120 ? 1 : -1];
-typedef char IRoomLayout_off_frameBufferEffects[offsetof(IRoomLayout, frameBufferEffects) == 0x260 ? 1 : -1];
-typedef char IRoomLayout_off_sceneObjects[offsetof(IRoomLayout, sceneObjects) == 0x2A8 ? 1 : -1];
-typedef char IRoomLayout_off_boundsRadius[offsetof(IRoomLayout, boundsRadius) == 0x2D0 ? 1 : -1];

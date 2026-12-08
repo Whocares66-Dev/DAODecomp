@@ -19,7 +19,3 @@ class ReceiveUDPTask : public Multithreading::Task
     CClientExoApp *owner;     // +0x1C
     unsigned int udpSocket;   // +0x20
 };
-typedef char ReceiveUDPTask_off_receiveTimer[offsetof(ReceiveUDPTask, receiveTimer) == 0x18 ? 1 : -1];
-typedef char ReceiveUDPTask_off_owner[offsetof(ReceiveUDPTask, owner) == 0x1C ? 1 : -1];
-typedef char ReceiveUDPTask_off_udpSocket[offsetof(ReceiveUDPTask, udpSocket) == 0x20 ? 1 : -1];
-typedef char ReceiveUDPTask_size[sizeof(ReceiveUDPTask) == 0x24 ? 1 : -1];

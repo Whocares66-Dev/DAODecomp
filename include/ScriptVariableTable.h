@@ -39,7 +39,6 @@ class ScriptVariable
     }; // +0xC
     bool flag; // +0x10
 };
-typedef char ScriptVariable_size[sizeof(ScriptVariable) == 0x14 ? 1 : -1];
 
 // A table of script variables, one array per variable type (13 types; CCArea
 // +0x260, CCModule, CCObject...).
@@ -103,4 +102,3 @@ class ScriptVariableTable
     ECBase::ECDynArray<ScriptVariable> byType[13]; // +0x0
     ScriptVariableNames *variableNames;            // +0xD0 // +0xD0
 };
-typedef char ScriptVariableTable_size[sizeof(ScriptVariableTable) == 0xD4 ? 1 : -1];

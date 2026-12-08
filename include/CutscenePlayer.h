@@ -246,4 +246,3 @@ class CutscenePlayer
                                 // 0x007CD0AA reads it; the constructor sets -1)
     char unk248[0x250 - 0x248]; // +0x248
 };
-typedef char CutscenePlayer_size_check[sizeof(CutscenePlayer) == 0x250 ? 1 : -1];

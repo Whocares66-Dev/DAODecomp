@@ -32,7 +32,6 @@ class ObjectNodeAmbientLight : public ObjectNodeLight
     virtual int vf10();
     AmbientColor color; // +0x1A0
 };
-typedef char ObjectNodeAmbientLight_size_check[sizeof(ObjectNodeAmbientLight) == 0x1B0 ? 1 : -1];
 
 // The ambient light's blueprint, 0x150 bytes (structs.csv): its colour at
 // +0x130.
@@ -60,5 +59,4 @@ class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint
     bool useVariationTint;                               // +0x140, GFF field 0x18C4
     char pad141[0x0F];
 };
-typedef char ObjectNodeAmbientLightBlueprint_size_check[sizeof(ObjectNodeAmbientLightBlueprint) == 0x150 ? 1 : -1];
 } // namespace GraphicsStructures

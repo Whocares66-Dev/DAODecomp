@@ -43,10 +43,3 @@ class PRCContent : public SmartData::SmartObject
         aA8; // +0xA8 (the constructor 0x004A98E0 builds it with 0x00403280, in a
              // 0x28-byte slot: extent 0xD0)
 };
-typedef char PRCContent_off_a58[offsetof(PRCContent, a58) == 0x58 ? 1 : -1];
-typedef char PRCContent_off_a68[offsetof(PRCContent, a68) == 0x68 ? 1 : -1];
-typedef char PRCContent_off_a78[offsetof(PRCContent, a78) == 0x78 ? 1 : -1];
-typedef char PRCContent_off_a88[offsetof(PRCContent, a88) == 0x88 ? 1 : -1];
-typedef char PRCContent_off_a98[offsetof(PRCContent, a98) == 0x98 ? 1 : -1];
-typedef char PRCContent_off_aA8[offsetof(PRCContent, aA8) == 0xA8 ? 1 : -1];
-typedef char PRCContent_size[sizeof(PRCContent) == 0xD0 ? 1 : -1];

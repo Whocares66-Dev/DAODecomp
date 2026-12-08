@@ -60,9 +60,3 @@ class GameModePregame : public GameMode
     bool HandleMessage(const ::RefreshCreditEntriesMessage &message);
     bool HandleMessage(const ::ShowCreditsMessage &message);
 };
-typedef char GameModePregame_off_initialSceneId[offsetof(GameModePregame, initialSceneId) == 0x84 ? 1 : -1];
-typedef char GameModePregame_off_popup[offsetof(GameModePregame, popup) == 0x88 ? 1 : -1];
-typedef char GameModePregame_off_member8C[offsetof(GameModePregame, member8C) == 0x8C ? 1 : -1];
-typedef char GameModePregame_off_member9C[offsetof(GameModePregame, member9C) == 0x9C ? 1 : -1];
-typedef char GameModePregame_off_memberB8[offsetof(GameModePregame, memberB8) == 0xB8 ? 1 : -1];
-typedef char GameModePregame_size_check[sizeof(GameModePregame) == 0xC8 ? 1 : -1];

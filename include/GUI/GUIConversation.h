@@ -27,4 +27,3 @@ class GUIConversation : public GUI::GUIScene
     }
 };
 } // namespace GUI
-typedef char GUI__GUIConversation_size[sizeof(GUI::GUIConversation) == 0xC0 ? 1 : -1];

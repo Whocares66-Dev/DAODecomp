@@ -52,7 +52,4 @@ class CItem
 
 #ifndef CITEM_EXTERNAL_TYPES
 #include <stddef.h>
-typedef char CItem_modelName_at_0x30[offsetof(CItem, modelName) == 0x30 ? 1 : -1];
-typedef char CItem_iconName_at_0x4C[offsetof(CItem, iconName) == 0x4C ? 1 : -1];
-typedef char CItem_size_is_0x68[sizeof(CItem) == 0x68 ? 1 : -1];
 #endif

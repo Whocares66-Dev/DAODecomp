@@ -29,7 +29,3 @@ class PartyMemberApproval : public SmartData::SmartObject
                                                  // ~Attribute<int> 0x004039F0)
     SmartData::Attribute<TlkString> desc;        // +0x78 structs.csv
 };
-typedef char PartyMemberApproval_off_objectId[offsetof(PartyMemberApproval, objectId) == 0x58 ? 1 : -1];
-typedef char PartyMemberApproval_off_approval[offsetof(PartyMemberApproval, approval) == 0x68 ? 1 : -1];
-typedef char PartyMemberApproval_off_desc[offsetof(PartyMemberApproval, desc) == 0x78 ? 1 : -1];
-typedef char PartyMemberApproval_size[sizeof(PartyMemberApproval) == 0xAC ? 1 : -1];

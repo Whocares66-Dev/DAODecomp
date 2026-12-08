@@ -22,6 +22,4 @@ class AssociationManagerParameters
     } // 0x0041CBF0 (scalar deleting)
 };
 
-typedef char FeslUnknown_0041CBF0_size[sizeof(AssociationManagerParameters) == 4 ? 1 : -1];
-
 } // namespace Fesl

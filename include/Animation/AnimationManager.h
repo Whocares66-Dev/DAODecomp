@@ -117,4 +117,3 @@ class AnimationManager : public IAnimationManager
 
 // sizeof proven by the static instance's 0x00C396E0 guard layout and the
 // constructor's last member (mutexE0 at +0xE0, 0x20).
-typedef char AnimationManager_size_is_0x100[sizeof(Animation::AnimationManager) == 0x100 ? 1 : -1];

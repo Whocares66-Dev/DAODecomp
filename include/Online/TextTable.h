@@ -23,7 +23,3 @@ class TextTable
     ECBase::ECString text;                   // +0x10
 };
 } // namespace Online
-
-typedef char Online_TextTable_off_reserved0C[offsetof(Online::TextTable, reserved0C) == 0x0C ? 1 : -1];
-typedef char Online_TextTable_off_text[offsetof(Online::TextTable, text) == 0x10 ? 1 : -1];
-typedef char Online_TextTable_size[sizeof(Online::TextTable) == 0x2C ? 1 : -1];

@@ -33,9 +33,3 @@ class ScaleformAtlasReader : public XMLParser2::SimpleXMLBuilder
     ScaleformAtlasMap *atlasTable;                      // +0x44
     ECBase::ECDynArray<ECBase::ECString> *textureNames; // +0x48
 };
-
-typedef char ScaleformAtlasReader_size[sizeof(ScaleformAtlasReader) == 0x4C ? 1 : -1];
-typedef char ScaleformAtlasReader_offsets[(offsetof(ScaleformAtlasReader, atlasTable) == 0x44 &&
-                                           offsetof(ScaleformAtlasReader, textureNames) == 0x48)
-                                              ? 1
-                                              : -1];

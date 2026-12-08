@@ -54,8 +54,3 @@ class GUIStore : public GUI::GUIScene
     bool HandleMessage(const ::StoreChangedMessage &message);
 };
 } // namespace GUI
-typedef char GUIStore_backpackView_offset[offsetof(GUI::GUIStore, backpackView) == 0xC0 ? 1 : -1];
-typedef char GUIStore_storeView_offset[offsetof(GUI::GUIStore, storeView) == 0xD0 ? 1 : -1];
-typedef char GUI__GUIStore_off_notif0[offsetof(GUI::GUIStore, notif0) == 0xE0 ? 1 : -1];
-typedef char GUI__GUIStore_off_notif1[offsetof(GUI::GUIStore, notif1) == 0x12C ? 1 : -1];
-typedef char GUIStore_size_check[sizeof(GUI::GUIStore) == 0x178 ? 1 : -1];

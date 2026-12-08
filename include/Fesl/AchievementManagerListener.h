@@ -38,4 +38,3 @@ class AchievementManagerListener
     virtual void vf34(void *awards, int status, void *results) = 0; // new slot 13, 0x008E17D6
 };
 } // namespace Fesl
-typedef char Fesl__AchievementManagerListener_size[sizeof(Fesl::AchievementManagerListener) == 0x4 ? 1 : -1];

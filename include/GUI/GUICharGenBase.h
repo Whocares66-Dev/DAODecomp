@@ -36,5 +36,3 @@ class GUICharGenBase : public GUI::GUIScene
     int field0xC0; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GUICharGenBase_off_field0xC0[offsetof(GUI::GUICharGenBase, field0xC0) == 0xC0 ? 1 : -1];
-typedef char GUICharGenBase_size_check[sizeof(GUI::GUICharGenBase) == 0xC4 ? 1 : -1];

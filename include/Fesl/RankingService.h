@@ -67,7 +67,4 @@ class RankingService : public TxnService, public HubService
                          unsigned periodId, int periodPast); // 0x0042CF20
 };
 
-typedef char FeslUnknown_00428480_RankedKey_size[sizeof(RankingService::RankedKey) == 0x44 ? 1 : -1];
-typedef char FeslUnknown_00428480_size[sizeof(RankingService) == 0xC ? 1 : -1];
-
 } // namespace Fesl

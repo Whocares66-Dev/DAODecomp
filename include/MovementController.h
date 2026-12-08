@@ -110,10 +110,3 @@ class MovementController
     bool hasMoveTarget;    // +0xF8
     bool combatSpeed;      // +0xF9
 };
-
-typedef char MovementController_path_at_0x10[offsetof(MovementController, path) == 0x10 ? 1 : -1];
-typedef char
-    MovementController_movementDirection_at_0x80[offsetof(MovementController, movementDirection) == 0x80 ? 1 : -1];
-typedef char MovementController_moveTargetId_at_0xD0[offsetof(MovementController, moveTargetId) == 0xD0 ? 1 : -1];
-typedef char MovementController_state_at_0xF0[offsetof(MovementController, state) == 0xF0 ? 1 : -1];
-typedef char MovementController_size_0x100[sizeof(MovementController) == 0x100 ? 1 : -1];

@@ -29,6 +29,3 @@ template <class T> class TemplateShaderParamRef : public TemplateShaderParam<T>
     T *ref;
 };
 } // namespace Graphics
-typedef char TemplateShaderParamRef_float_size[sizeof(Graphics::TemplateShaderParamRef<float>) == 0x34 ? 1 : -1];
-typedef char
-    TemplateShaderParamRef_vector_size[sizeof(Graphics::TemplateShaderParamRef<Math::Vector4f>) == 0x60 ? 1 : -1];

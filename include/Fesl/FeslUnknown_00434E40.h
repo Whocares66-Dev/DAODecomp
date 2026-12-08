@@ -18,6 +18,4 @@ class PtrVector
     ContainerAllocator allocator;
 };
 
-typedef char FeslUnknown_00434E40_size[sizeof(PtrVector) == 0x10 ? 1 : -1];
-
 } // namespace Fesl

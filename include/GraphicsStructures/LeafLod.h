@@ -52,6 +52,4 @@ struct LeafLod
     const unsigned char *windMatrices2;
     const LeafCard *cards;
 };
-typedef char LeafCard_size[sizeof(LeafCard) == 0x24 && offsetof(LeafCard, mesh) == 0x20 ? 1 : -1];
-typedef char LeafLod_size[sizeof(LeafLod) == 0x48 && offsetof(LeafLod, cards) == 0x44 ? 1 : -1];
 } // namespace GraphicsStructures

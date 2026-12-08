@@ -24,7 +24,3 @@ class StatsFloaty : public Floaty
     };
     __declspec(align(8)) StatsSnapshot lastStats; // +0x50
 };
-typedef char StatsFloaty_snapshot_size[sizeof(StatsFloaty::StatsSnapshot) == 0x10 ? 1 : -1];
-typedef char StatsFloaty_off_unk4C[offsetof(StatsFloaty, unk4C) == 0x4C ? 1 : -1];
-typedef char StatsFloaty_off_lastStats[offsetof(StatsFloaty, lastStats) == 0x50 ? 1 : -1];
-typedef char StatsFloaty_size[sizeof(StatsFloaty) == 0x60 ? 1 : -1];

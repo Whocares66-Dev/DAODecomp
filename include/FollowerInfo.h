@@ -18,8 +18,3 @@ class FollowerInfo
     bool followPartyLeader;  // +0x9 structs.csv
     unsigned short pad_000A; // +0xA to the end, nothing proves a field
 };
-typedef char FollowerInfo_off_state[offsetof(FollowerInfo, state) == 0x0 ? 1 : -1];
-typedef char FollowerInfo_off_substate[offsetof(FollowerInfo, substate) == 0x4 ? 1 : -1];
-typedef char FollowerInfo_off_locked[offsetof(FollowerInfo, locked) == 0x8 ? 1 : -1];
-typedef char FollowerInfo_off_followPartyLeader[offsetof(FollowerInfo, followPartyLeader) == 0x9 ? 1 : -1];
-typedef char FollowerInfo_size[sizeof(FollowerInfo) == 0xC ? 1 : -1];

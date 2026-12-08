@@ -119,4 +119,3 @@ class SoundEventInstance
     char padC2[2];
     float listenerDistance; // +0xC4
 };
-typedef char SoundEventInstance_size_check[sizeof(SoundEventInstance) == 0xC8 ? 1 : -1];

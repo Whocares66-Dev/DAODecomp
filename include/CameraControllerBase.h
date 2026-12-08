@@ -101,37 +101,3 @@ class CameraControllerBase
     float zoomMost;                                // +0x68
     float keyTurnRate;                             // +0x6C
 };
-typedef char CameraControllerBase_off_rig[offsetof(CameraControllerBase, rig) == 0x4 ? 1 : -1];
-typedef char CameraControllerBase_off_targetId[offsetof(CameraControllerBase, targetId) == 0x8 ? 1 : -1];
-typedef char CameraControllerBase_off_farRadius[offsetof(CameraControllerBase, farRadius) == 0xC ? 1 : -1];
-typedef char CameraControllerBase_off_lookLatched[offsetof(CameraControllerBase, lookLatched) == 0x10 ? 1 : -1];
-typedef char CameraControllerBase_off_lookLatchTime[offsetof(CameraControllerBase, lookLatchTime) == 0x14 ? 1 : -1];
-typedef char CameraControllerBase_off_lookLatchSum[offsetof(CameraControllerBase, lookLatchSum) == 0x18 ? 1 : -1];
-typedef char CameraControllerBase_off_closeRadius[offsetof(CameraControllerBase, closeRadius) == 0x1C ? 1 : -1];
-typedef char CameraControllerBase_off_closePitch[offsetof(CameraControllerBase, closePitch) == 0x20 ? 1 : -1];
-typedef char CameraControllerBase_off_field24[offsetof(CameraControllerBase, field24) == 0x24 ? 1 : -1];
-typedef char CameraControllerBase_off_resetPending[offsetof(CameraControllerBase, resetPending) == 0x25 ? 1 : -1];
-typedef char CameraControllerBase_off_blocked[offsetof(CameraControllerBase, blocked) == 0x26 ? 1 : -1];
-typedef char CameraControllerBase_off_unk27[offsetof(CameraControllerBase, unk27) == 0x27 ? 1 : -1];
-typedef char CameraControllerBase_off_field_0x28[offsetof(CameraControllerBase, field_0x28) == 0x28 ? 1 : -1];
-typedef char CameraControllerBase_off_targetHeight[offsetof(CameraControllerBase, targetHeight) == 0x2C ? 1 : -1];
-typedef char CameraControllerBase_off_field30[offsetof(CameraControllerBase, field30) == 0x30 ? 1 : -1];
-typedef char CameraControllerBase_off_followedObjects[offsetof(CameraControllerBase, followedObjects) == 0x34 ? 1 : -1];
-typedef char CameraControllerBase_off_wheelNotches[offsetof(CameraControllerBase, wheelNotches) == 0x44 ? 1 : -1];
-typedef char CameraControllerBase_off_zoomSetting[offsetof(CameraControllerBase, zoomSetting) == 0x48 ? 1 : -1];
-typedef char CameraControllerBase_off_zoomStep[offsetof(CameraControllerBase, zoomStep) == 0x4C ? 1 : -1];
-typedef char
-    CameraControllerBase_off_scriptZoomTarget[offsetof(CameraControllerBase, scriptZoomTarget) == 0x50 ? 1 : -1];
-typedef char CameraControllerBase_off_field54[offsetof(CameraControllerBase, field54) == 0x54 ? 1 : -1];
-typedef char CameraControllerBase_off_targetChanged[offsetof(CameraControllerBase, targetChanged) == 0x58 ? 1 : -1];
-typedef char CameraControllerBase_off_lastInputAnalog[offsetof(CameraControllerBase, lastInputAnalog) == 0x59 ? 1 : -1];
-typedef char CameraControllerBase_off_unk5a[offsetof(CameraControllerBase, unk5a) == 0x5A ? 1 : -1];
-typedef char CameraControllerBase_off_unk5b[offsetof(CameraControllerBase, unk5b) == 0x5B ? 1 : -1];
-typedef char CameraControllerBase_off_pitchLock[offsetof(CameraControllerBase, pitchLock) == 0x5C ? 1 : -1];
-typedef char CameraControllerBase_off_hadInput[offsetof(CameraControllerBase, hadInput) == 0x60 ? 1 : -1];
-typedef char CameraControllerBase_off_unk61[offsetof(CameraControllerBase, unk61) == 0x61 ? 1 : -1];
-typedef char CameraControllerBase_off_unk62[offsetof(CameraControllerBase, unk62) == 0x62 ? 1 : -1];
-typedef char CameraControllerBase_off_unk63[offsetof(CameraControllerBase, unk63) == 0x63 ? 1 : -1];
-typedef char CameraControllerBase_off_zoomLeast[offsetof(CameraControllerBase, zoomLeast) == 0x64 ? 1 : -1];
-typedef char CameraControllerBase_off_zoomMost[offsetof(CameraControllerBase, zoomMost) == 0x68 ? 1 : -1];
-typedef char CameraControllerBase_off_keyTurnRate[offsetof(CameraControllerBase, keyTurnRate) == 0x6C ? 1 : -1];

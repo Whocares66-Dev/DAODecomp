@@ -75,12 +75,4 @@ class TokenStringObserver : public Messages::Observer
     float elapsed;              // +0x40: 0.0 in the constructor (0x005C7A7A); accumulated by
                                 // Update (0x005C7D0E)
 };
-typedef char TokenStringObserver_size[sizeof(TokenStringObserver) == 0x44 ? 1 : -1];
-typedef char TokenStringObserver_off_text[offsetof(TokenStringObserver, text) == 0x14 ? 1 : -1];
-typedef char TokenStringObserver_off_resolved[offsetof(TokenStringObserver, resolved) == 0x30 ? 1 : -1];
-typedef char TokenStringObserver_off_singlePath[offsetof(TokenStringObserver, singlePath) == 0x32 ? 1 : -1];
-typedef char TokenStringObserver_off_finalAttribute[offsetof(TokenStringObserver, finalAttribute) == 0x34 ? 1 : -1];
-typedef char TokenStringObserver_off_reserved38[offsetof(TokenStringObserver, reserved38) == 0x38 ? 1 : -1];
-typedef char TokenStringObserver_off_delay[offsetof(TokenStringObserver, delay) == 0x3C ? 1 : -1];
-typedef char TokenStringObserver_off_elapsed[offsetof(TokenStringObserver, elapsed) == 0x40 ? 1 : -1];
 } // namespace SmartData

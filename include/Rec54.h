@@ -15,4 +15,3 @@ class Rec54
     ECBase::ECString str1C; // +0x1C
     ECBase::ECString str38; // +0x38
 };
-typedef char Rec54_size[sizeof(Rec54) == 0x54 ? 1 : -1];

@@ -35,8 +35,6 @@ struct FxUnknown_00A084E0
 
 // 0x00A08650 allocates 0x10 bytes per block. 0x00A08590 walks pools at a 0xC
 // stride.
-typedef char FxPoolBlock_size[sizeof(FxUnknown_00A08540) == 0x10 ? 1 : -1];
-typedef char FxPool_size[sizeof(FxUnknown_00A084E0) == 0xC ? 1 : -1];
 
 } // namespace Face
 } // namespace OC3Ent

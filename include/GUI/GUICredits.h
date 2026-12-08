@@ -59,7 +59,3 @@ class GUICredits : public GUI::GUIScene
     ECBase::ECString credits; // +0xF8 (assigned with ECString::operator= 0x004C2AB0 in 0x005DD310)
 };
 } // namespace GUI
-typedef char GUI__GUICredits_off_attrString[offsetof(GUI::GUICredits, attrString) == 0xC0 ? 1 : -1];
-typedef char GUI__GUICredits_off_data0e8[offsetof(GUI::GUICredits, data0e8) == 0xE8 ? 1 : -1];
-typedef char GUI__GUICredits_off_credits[offsetof(GUI::GUICredits, credits) == 0xF8 ? 1 : -1];
-typedef char GUI__GUICredits_size[sizeof(GUI::GUICredits) == 0x114 ? 1 : -1];

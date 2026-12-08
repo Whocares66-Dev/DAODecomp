@@ -6,20 +6,6 @@
 #include "GUI/ScaleformTokenObserver.h"
 #include <stddef.h>
 
-namespace
-{
-typedef GUI::ScaleformTokenObserver StdLayoutClass0;
-
-typedef char StdOffset0_movie[offsetof(StdLayoutClass0, movie) == 0x60 ? 1 : -1];
-
-typedef char StdOffset0_label[offsetof(StdLayoutClass0, label) == 0x64 ? 1 : -1];
-
-typedef char StdOffset0_other80[offsetof(StdLayoutClass0, other80) == 0x80 ? 1 : -1];
-
-typedef char StdOffset0_id[offsetof(StdLayoutClass0, id) == 0x9C ? 1 : -1];
-
-} // namespace
-
 #include "Messages/GFxValueDataStream.h"
 #include "GuiExternal.h"
 #include "gfx/GFxPlayer.h"

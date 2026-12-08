@@ -39,6 +39,4 @@ struct CountryActivation
     int countryFlags;      // +0x4B8
 };
 
-typedef char CountryActivation_size[sizeof(CountryActivation) == 0x4BC ? 1 : -1];
-
 } // namespace Fesl

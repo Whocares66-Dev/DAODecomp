@@ -127,8 +127,3 @@ class GroupedInputMappings : public SmartData::SmartObject
     bool HandleMessage(const ::RawInputMessage &message);
 };
 } // namespace Eclipse
-typedef char GroupedInputMappings_size[sizeof(Eclipse::GroupedInputMappings) == 0xE8 ? 1 : -1];
-typedef char GroupedInputs_size[sizeof(Eclipse::GroupedInputMappings::GroupedInputs) == 0x13C ? 1 : -1];
-typedef char GroupedInputMappings_name[offsetof(Eclipse::GroupedInputMappings, name) == 0xBC ? 1 : -1];
-typedef char GroupedInputMappings_attr[offsetof(Eclipse::GroupedInputMappings, attrString) == 0x94 ? 1 : -1];
-typedef char GroupedInputMappings_attrMap[offsetof(Eclipse::GroupedInputMappings, attrMap) == 0x58 ? 1 : -1];

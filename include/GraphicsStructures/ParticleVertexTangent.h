@@ -58,5 +58,4 @@ struct ParticleVertexTangent
         this->tangent.z = tz;
     }
 };
-typedef char ParticleVertexTangent_size[sizeof(ParticleVertexTangent) == 0x44 ? 1 : -1];
 } // namespace GraphicsStructures

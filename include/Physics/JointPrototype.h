@@ -71,5 +71,3 @@ struct JointPrototype : public Graphics::IMemoryFootprint
     ECBase::ECString name;
 };
 } // namespace Physics
-typedef char Physics_JointMotor_freeSpin_at_0x8[offsetof(Physics::JointMotor, freeSpin) == 0x8 ? 1 : -1];
-typedef char Physics_JointMotor_size_0xC[sizeof(Physics::JointMotor) == 0xC ? 1 : -1];

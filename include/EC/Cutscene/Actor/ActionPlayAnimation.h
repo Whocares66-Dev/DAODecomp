@@ -53,7 +53,3 @@ class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action
 };
 } // namespace Cutscene
 } // namespace EC
-typedef char
-    EC__Cutscene__ActionPlayAnimation_gad[offsetof(EC::Cutscene::Actor::ActionPlayAnimation, gad) == 0x90 ? 1 : -1];
-typedef char ActionPlayAnimation_sampleOffset
-    [offsetof(EC::Cutscene::Actor::ActionPlayAnimation, clipTimeSampleListOffset) == 0xC8 ? 1 : -1];

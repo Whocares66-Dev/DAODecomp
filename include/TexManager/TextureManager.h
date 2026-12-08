@@ -100,15 +100,4 @@ class TextureManager : public Graphics::IMemoryFootprint
     int mipSkip;                   // +0xAC
     Multithreading::Mutex mutexB0; // +0xB0
 };
-
-typedef char TextureManager_size[sizeof(TextureManager) == 0xD0 ? 1 : -1];
-typedef char TextureManager_off_textures[offsetof(TextureManager, textures) == 0x04 ? 1 : -1];
-typedef char TextureManager_off_names[offsetof(TextureManager, names) == 0x34 ? 1 : -1];
-typedef char TextureManager_off_textureHandles[offsetof(TextureManager, textureHandles) == 0x64 ? 1 : -1];
-typedef char TextureManager_off_defaultTextureName[offsetof(TextureManager, defaultTextureName) == 0x78 ? 1 : -1];
-typedef char TextureManager_off_defaultTexture[offsetof(TextureManager, defaultTexture) == 0x94 ? 1 : -1];
-typedef char TextureManager_off_submitResource[offsetof(TextureManager, submitResource) == 0x9C ? 1 : -1];
-typedef char TextureManager_off_texturePool[offsetof(TextureManager, texturePool) == 0xA0 ? 1 : -1];
-typedef char TextureManager_off_pendingLoads[offsetof(TextureManager, pendingLoads) == 0xA4 ? 1 : -1];
-typedef char TextureManager_off_mutexB0[offsetof(TextureManager, mutexB0) == 0xB0 ? 1 : -1];
 } // namespace TexManager

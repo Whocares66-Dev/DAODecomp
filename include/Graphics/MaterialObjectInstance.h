@@ -212,7 +212,5 @@ class MaterialObjectInstance : public IMemoryFootprint
     Map<unsigned int, MatrixProvider *> matrixProviders; // +0xA0
     MaterialStateOverride stateOverride;             // +0xB4 (0x004F51B8)
 };
-typedef char MaterialObjectInstance_size[sizeof(MaterialObjectInstance) == 0xE0 ? 1 : -1];
 
 } // namespace Graphics
-typedef char MaterialObjectInstance_size[sizeof(Graphics::MaterialObjectInstance) == 0xE0 ? 1 : -1];

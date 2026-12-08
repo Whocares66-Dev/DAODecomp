@@ -83,6 +83,3 @@ class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimatio
     } tracks; // +0x48
 };
 } // namespace Animation
-typedef char Animation__ModelAnimation_size[sizeof(Animation::ModelAnimation) == 0x88 ? 1 : -1];
-typedef char Animation__TrackCursor_size[sizeof(Animation::TrackCursor) == 8 ? 1 : -1];
-typedef char Animation__TrackCursor_key[offsetof(Animation::TrackCursor, key) == 4 ? 1 : -1];

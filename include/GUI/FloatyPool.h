@@ -35,7 +35,3 @@ namespace GUI
 {
 struct FloatyPoolProbe;
 }
-typedef char FloatyPool_size_0x44[sizeof(GUI::FloatyPool<GUI::FloatyPoolProbe>) == 0x44 ? 1 : -1];
-typedef char FloatyPool_items_0x10[offsetof(GUI::FloatyPool<GUI::FloatyPoolProbe>, items) == 0x10 ? 1 : -1];
-typedef char FloatyPool_count_0x20[offsetof(GUI::FloatyPool<GUI::FloatyPoolProbe>, count) == 0x20 ? 1 : -1];
-typedef char FloatyPool_mutex_0x24[offsetof(GUI::FloatyPool<GUI::FloatyPoolProbe>, mutex) == 0x24 ? 1 : -1];

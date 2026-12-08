@@ -19067,7 +19067,6 @@ int ScriptCommand::READINIENTRY(int, int)
 template <class Handler>
 static __forceinline CVirtualMachineCommands::CommandHandler FoldedCommandHandler(Handler handler)
 {
-    typedef char SameSize[sizeof(Handler) == sizeof(CVirtualMachineCommands::CommandHandler) ? 1 : -1];
     CVirtualMachineCommands::CommandHandler result;
     memcpy(&result, &handler, sizeof(result));
     return result;

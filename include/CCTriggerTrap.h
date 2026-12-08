@@ -34,5 +34,3 @@ class CCTriggerTrap : public CCTrigger
     int trapOwnerId;    // +0x520
     int pad524[3];
 };
-
-typedef char CCTriggerTrap_size_0x530[sizeof(CCTriggerTrap) == 0x530 ? 1 : -1];

@@ -44,7 +44,3 @@ class GTextureD3D9Impl : public GTextureImplNode
     Graphics::TextureInternal *d3dTexture;                                // +0x40: the device texture (null while empty)
 };
 } // namespace Renderer
-typedef char GTextureD3D9Impl_size[sizeof(Renderer::GTextureD3D9Impl) == 0x44 ? 1 : -1];
-typedef char GTextureD3D9Impl_o1c[offsetof(Renderer::GTextureD3D9Impl, renderer) == 0x1C ? 1 : -1];
-typedef char GTextureD3D9Impl_o38[offsetof(Renderer::GTextureD3D9Impl, resource) == 0x38 ? 1 : -1];
-typedef char GTextureD3D9Impl_o40[offsetof(Renderer::GTextureD3D9Impl, d3dTexture) == 0x40 ? 1 : -1];

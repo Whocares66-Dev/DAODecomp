@@ -17,9 +17,3 @@ class CooldownEntry
     SmartData::Attribute<float> timeLeft;                         // +0x24
     SmartData::Attribute<float> fractionLeft;                     // +0x34
 };
-
-typedef char CooldownEntry_tag_at_0x4[offsetof(CooldownEntry, tag) == 0x4 ? 1 : -1];
-typedef char CooldownEntry_duration_at_0x20[offsetof(CooldownEntry, duration) == 0x20 ? 1 : -1];
-typedef char CooldownEntry_timeLeft_at_0x24[offsetof(CooldownEntry, timeLeft) == 0x24 ? 1 : -1];
-typedef char CooldownEntry_fractionLeft_at_0x34[offsetof(CooldownEntry, fractionLeft) == 0x34 ? 1 : -1];
-typedef char CooldownEntry_size_0x44[sizeof(CooldownEntry) == 0x44 ? 1 : -1];

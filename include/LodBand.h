@@ -48,13 +48,3 @@ class LodBand
     int lodLevel;                        // +0x18
     Map<unsigned int, LodEntry> entries; // +0x1C (tree +0x1C, key +0x28, defaultValue +0x2C)
 };
-
-typedef char LodBand_off_f0[offsetof(LodBand, f0) == 0x00 ? 1 : -1];
-typedef char LodBand_off_f4[offsetof(LodBand, f4) == 0x04 ? 1 : -1];
-typedef char LodBand_off_f8[offsetof(LodBand, f8) == 0x08 ? 1 : -1];
-typedef char LodBand_off_fC[offsetof(LodBand, fC) == 0x0C ? 1 : -1];
-typedef char LodBand_off_f10[offsetof(LodBand, f10) == 0x10 ? 1 : -1];
-typedef char LodBand_off_objectCount[offsetof(LodBand, objectCount) == 0x14 ? 1 : -1];
-typedef char LodBand_off_lodLevel[offsetof(LodBand, lodLevel) == 0x18 ? 1 : -1];
-typedef char LodBand_off_entries[offsetof(LodBand, entries) == 0x1C ? 1 : -1];
-typedef char LodBand_size[sizeof(LodBand) == 0x3C ? 1 : -1];

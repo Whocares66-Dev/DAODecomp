@@ -26,7 +26,6 @@ struct DDSFileHeader
     unsigned caps[4];              // +0x6C
     unsigned reserved2;
 };
-typedef char DDSFileHeader_size_0x80[sizeof(DDSFileHeader) == 0x80 ? 1 : -1];
 struct DDSFormat
 {
     unsigned id;

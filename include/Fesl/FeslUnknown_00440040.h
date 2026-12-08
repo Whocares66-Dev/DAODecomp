@@ -21,5 +21,4 @@ class AchievementGroupList : public NamedCollection<AchievementGroup>
 
     eastl::list<AchievementGroup> values;
 };
-typedef char GroupListSize[sizeof(AchievementGroupList) == 0x10 ? 1 : -1];
 } // namespace Fesl

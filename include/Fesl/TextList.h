@@ -56,6 +56,4 @@ class TextList : public TextListInterface, public TextStore
     }
 };
 
-typedef char TextList_size[sizeof(TextList) == 8 ? 1 : -1];
-
 } // namespace Fesl

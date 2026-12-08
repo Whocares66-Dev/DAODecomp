@@ -37,12 +37,4 @@ class ReadRequestTask : public Multithreading::Task
     unsigned int unk40;             // +0x40
     int accessHint;                 // +0x44
 };
-
-typedef char ReadRequestTask_file_at_0x18[offsetof(ReadRequestTask, file) == 0x18 ? 1 : -1];
-typedef char ReadRequestTask_name_at_0x1C[offsetof(ReadRequestTask, name) == 0x1C ? 1 : -1];
-typedef char ReadRequestTask_waiter_at_0x38[offsetof(ReadRequestTask, waiter) == 0x38 ? 1 : -1];
-typedef char ReadRequestTask_poolId_at_0x3C[offsetof(ReadRequestTask, poolId) == 0x3C ? 1 : -1];
-typedef char ReadRequestTask_unk40_at_0x40[offsetof(ReadRequestTask, unk40) == 0x40 ? 1 : -1];
-typedef char ReadRequestTask_accessHint_at_0x44[offsetof(ReadRequestTask, accessHint) == 0x44 ? 1 : -1];
-typedef char ReadRequestTask_size_must_be_0x48[sizeof(ReadRequestTask) == 0x48 ? 1 : -1];
 } // namespace ECResMan

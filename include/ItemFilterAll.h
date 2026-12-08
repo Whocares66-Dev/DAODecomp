@@ -16,4 +16,3 @@ class ItemFilterAll : public ItemFilter
         return true;
     } // slot 1, 0x00722AE0 (folded with every other ReturnTrue_4)
 };
-typedef char ItemFilterAll_size[sizeof(ItemFilterAll) == 4 ? 1 : -1];

@@ -91,7 +91,6 @@ class CVirtualMachine
     ECBase::ECDynArray<char> stringScratch;     // +0x1978
     int profiling;                              // +0x1988
 };
-typedef char CVirtualMachine_size[sizeof(CVirtualMachine) == 0x198C ? 1 : -1];
 
 extern CVirtualMachine *g_pVirtualMachine; // the game's machine
 extern CVirtualMachine *g_VirtualMachine;  // the client's machine

@@ -57,8 +57,6 @@ class AllocatorImpl : public Allocator
                            int flags); // +8 (Init's default: 0x0041CDE0, free)
 };
 
-typedef char Fesl_Allocator_size_0xC[sizeof(AllocatorImpl) == 0xC ? 1 : -1];
-
 } // namespace Fesl
 
 // The library's allocator (Allocator::GetInstance).

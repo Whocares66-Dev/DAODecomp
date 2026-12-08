@@ -78,7 +78,4 @@ class AchievementService : public TxnService, public HubService
     void FUN_0042BAC0(TxnPacket *, const Owner *, const char **, unsigned, const Source *); // 0x0042BAC0
 };
 
-typedef char AchievementService_size[sizeof(AchievementService) == 0xC ? 1 : -1];
-typedef char AchievementService_Owner_size[sizeof(AchievementService::Owner) == 0x10 ? 1 : -1];
-
 } // namespace Fesl

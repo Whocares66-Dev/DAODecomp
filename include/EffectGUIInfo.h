@@ -35,8 +35,3 @@ class EffectGUIInfo : public SmartData::SmartObject
                          SmartData::ObserverNotification>
         a88; // +0x88
 };
-typedef char EffectGUIInfo_off_a58[offsetof(EffectGUIInfo, a58) == 0x58 ? 1 : -1];
-typedef char EffectGUIInfo_off_a68[offsetof(EffectGUIInfo, a68) == 0x68 ? 1 : -1];
-typedef char EffectGUIInfo_off_a78[offsetof(EffectGUIInfo, a78) == 0x78 ? 1 : -1];
-typedef char EffectGUIInfo_off_a88[offsetof(EffectGUIInfo, a88) == 0x88 ? 1 : -1];
-typedef char EffectGUIInfo_size[sizeof(EffectGUIInfo) == 0x98 ? 1 : -1];

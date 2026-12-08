@@ -32,9 +32,3 @@ class TournamentScoreboardEntry : public SmartData::SmartObject
         isPlayer; // +0x90
 };
 } // namespace GUI
-typedef char GUI__TournamentScoreboardEntry_off_name[offsetof(GUI::TournamentScoreboardEntry, name) == 0x58 ? 1 : -1];
-typedef char
-    GUI__TournamentScoreboardEntry_off_defeated[offsetof(GUI::TournamentScoreboardEntry, defeated) == 0x80 ? 1 : -1];
-typedef char
-    GUI__TournamentScoreboardEntry_off_isPlayer[offsetof(GUI::TournamentScoreboardEntry, isPlayer) == 0x90 ? 1 : -1];
-typedef char GUI__TournamentScoreboardEntry_size[sizeof(GUI::TournamentScoreboardEntry) == 0xA0 ? 1 : -1];

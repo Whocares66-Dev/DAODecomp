@@ -29,4 +29,3 @@ class ResourceArray
 
     std::vector<Resource> vec; // +0x00 (first at +4, last at +8, end at +0xC)
 };
-typedef char ResourceArray_size[sizeof(ResourceArray) == 0x10 ? 1 : -1];

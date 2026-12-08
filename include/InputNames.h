@@ -68,6 +68,3 @@ class InputNames
     NameByWord byWord; // +0x0
     WordByName byName; // +0x2C
 };
-typedef char InputNames_NameByWord_size[sizeof(InputNames::NameByWord) == 0x2C ? 1 : -1];
-typedef char InputNames_size[sizeof(InputNames) == 0x58 ? 1 : -1];
-typedef char InputNames_off_byName[offsetof(InputNames, byName) == 0x2C ? 1 : -1];

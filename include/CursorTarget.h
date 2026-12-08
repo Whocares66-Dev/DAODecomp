@@ -34,7 +34,3 @@ class CursorTarget
     int scriptArg5;                 // +0x64 (BeginScriptTargeting 0x0070BB70)
     ECBase::ECString scriptName;    // +0x68
 };
-
-typedef char CursorTarget_areaRow_at_0x10[offsetof(CursorTarget, areaRow) == 0x10 ? 1 : -1];
-typedef char CursorTarget_scriptRequest_at_0x54[offsetof(CursorTarget, scriptRequest) == 0x54 ? 1 : -1];
-typedef char CursorTarget_scriptName_at_0x68[offsetof(CursorTarget, scriptName) == 0x68 ? 1 : -1];

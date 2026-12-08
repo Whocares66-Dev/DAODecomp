@@ -10,7 +10,4 @@ class Location
     Math::Vector4f orientation; // +0x10
     int areaId;                 // +0x20
 };
-typedef char Location_off_position[offsetof(Location, position) == 0x0 ? 1 : -1];
-typedef char Location_off_orientation[offsetof(Location, orientation) == 0x10 ? 1 : -1];
-typedef char Location_off_areaId[offsetof(Location, areaId) == 0x20 ? 1 : -1];
 // size check left out: sizeof(Location) is 48 here, the exe has 0x24

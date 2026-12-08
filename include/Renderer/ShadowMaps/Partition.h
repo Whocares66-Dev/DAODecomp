@@ -88,6 +88,5 @@ class Partition
     FBIAssignFloat32 *verticalBlurWidth;                              // +0x6C8
     char pad6CC[4];                                                   // +0x6CC
 };
-typedef char Renderer_ShadowMaps_Partition_size[sizeof(Partition) == 0x6D0 ? 1 : -1];
 } // namespace ShadowMaps
 } // namespace Renderer

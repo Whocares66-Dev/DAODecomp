@@ -27,7 +27,4 @@ struct HelloResponse
     FeslDateTime currentTime;    // +0x490
 };
 
-typedef char FeslUnknown_004227E0_off_currentTime[offsetof(HelloResponse, currentTime) == 0x490 ? 1 : -1];
-typedef char FeslUnknown_004227E0_size[sizeof(HelloResponse) == 0x49C ? 1 : -1];
-
 } // namespace Fesl

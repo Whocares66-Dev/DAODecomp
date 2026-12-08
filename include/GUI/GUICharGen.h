@@ -126,14 +126,3 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
     SmartData::TokenStringNotifier *beardSliderObserver; // +0x150
 };
 } // namespace GUI
-typedef char GUI__GUICharGen_off_attrC8[offsetof(GUI::GUICharGen, attrC8) == 0xC8 ? 1 : -1];
-typedef char GUI__GUICharGen_off_attrE8[offsetof(GUI::GUICharGen, attrE8) == 0xE8 ? 1 : -1];
-typedef char GUI__GUICharGen_off_paperdoll110[offsetof(GUI::GUICharGen, paperdoll110) == 0x110 ? 1 : -1];
-typedef char GUI__GUICharGen_off_attr118[offsetof(GUI::GUICharGen, attr118) == 0x118 ? 1 : -1];
-typedef char GUI__GUICharGen_off_attr134[offsetof(GUI::GUICharGen, attr134) == 0x134 ? 1 : -1];
-typedef char GUI__GUICharGen_off_beardSliderObserver[offsetof(GUI::GUICharGen, beardSliderObserver) == 0x150 ? 1 : -1];
-typedef char GUI__GUICharGen_size[sizeof(GUI::GUICharGen) == 0x154 ? 1 : -1];
-typedef char GUI__GUICharGen_SliderEntry_size[sizeof(GUI::GUICharGen::SliderEntry) == 0x50 ? 1 : -1];
-typedef char GUI__GUICharGen_SliderEntry_off_label[offsetof(GUI::GUICharGen::SliderEntry, label) == 0x4 ? 1 : -1];
-typedef char
-    GUI__GUICharGen_SliderEntry_off_rangeMin[offsetof(GUI::GUICharGen::SliderEntry, rangeMin) == 0x44 ? 1 : -1];

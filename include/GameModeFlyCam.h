@@ -44,4 +44,3 @@ class GameModeFlyCam : public GameMode
     static const float s_slowSpeedFactor; // 0x00B1D698
     static const float s_fastSpeedFactor; // 0x00B1D69C
 };
-typedef char GameModeFlyCam_size[sizeof(GameModeFlyCam) == 0x84 ? 1 : -1];

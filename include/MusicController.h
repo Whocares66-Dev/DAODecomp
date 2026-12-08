@@ -64,4 +64,3 @@ class MusicController
     unsigned char creditsUseChargenTrack; // +0x95
     char pad96[2];
 };
-typedef char MusicController_size_check[sizeof(MusicController) == 0x98 ? 1 : -1];

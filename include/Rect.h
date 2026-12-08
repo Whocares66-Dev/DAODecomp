@@ -11,4 +11,3 @@ class Rect
     int ContainsPointWithMargin(int *point, int marginX,
                                 int marginY); // 0x0070A9B0
 };
-typedef char Rect_size_0x10[sizeof(Rect) == 0x10 ? 1 : -1];

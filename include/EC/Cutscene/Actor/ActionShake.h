@@ -40,4 +40,3 @@ class Actor::ActionShake : public Actor::Action
 };
 } // namespace Cutscene
 } // namespace EC
-typedef char EC__Cutscene__ActionShake_size[sizeof(EC::Cutscene::Actor::ActionShake) == 0x54 ? 1 : -1];

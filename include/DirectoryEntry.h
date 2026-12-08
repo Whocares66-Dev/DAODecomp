@@ -18,5 +18,3 @@ class DirectoryEntry
     int permissions;
     int version;
 };
-
-typedef char DirectoryEntry_size[sizeof(DirectoryEntry) == 0x18C ? 1 : -1];

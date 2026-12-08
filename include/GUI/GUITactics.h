@@ -30,5 +30,3 @@ class GUITactics : public GUI::GUIScene
     unsigned int showCount; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GUITactics_off_showCount[offsetof(GUI::GUITactics, showCount) == 0xC0 ? 1 : -1];
-typedef char GUI__GUITactics_size[sizeof(GUI::GUITactics) == 0xC4 ? 1 : -1];

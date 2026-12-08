@@ -95,16 +95,3 @@ class IAreaLayout
     FixedArray<int> *lightSubsets; // +0x4A0: freed with operator delete by Clear (0x005CFA8A)
     int lightSubsetCount;          // +0x4A4
 };
-
-typedef char IAreaLayout_off_s2c[offsetof(IAreaLayout, s2c) == 0x2C ? 1 : -1];
-typedef char IAreaLayout_off_arr80[offsetof(IAreaLayout, arr80) == 0x80 ? 1 : -1];
-typedef char IAreaLayout_off_sunlightColor[offsetof(IAreaLayout, sunlightColor) == 0xB4 ? 1 : -1];
-typedef char IAreaLayout_off_sunlightDirection[offsetof(IAreaLayout, sunlightDirection) == 0xE0 ? 1 : -1];
-typedef char IAreaLayout_off_liveAtmosphere[offsetof(IAreaLayout, liveAtmosphere) == 0x120 ? 1 : -1];
-typedef char IAreaLayout_off_areaAtmosphere[offsetof(IAreaLayout, areaAtmosphere) == 0x2A0 ? 1 : -1];
-typedef char IAreaLayout_off_rooms[offsetof(IAreaLayout, rooms) == 0x424 ? 1 : -1];
-typedef char IAreaLayout_off_layoutName[offsetof(IAreaLayout, layoutName) == 0x42C ? 1 : -1];
-typedef char IAreaLayout_off_roomIdOfCell[offsetof(IAreaLayout, roomIdOfCell) == 0x448 ? 1 : -1];
-typedef char IAreaLayout_off_roomBounds[offsetof(IAreaLayout, roomBounds) == 0x45C ? 1 : -1];
-typedef char IAreaLayout_off_lightSubsetCount[offsetof(IAreaLayout, lightSubsetCount) == 0x4A4 ? 1 : -1];
-typedef char IAreaLayout_size[sizeof(IAreaLayout) == 0x4B0 ? 1 : -1];

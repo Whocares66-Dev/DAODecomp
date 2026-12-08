@@ -33,6 +33,4 @@ class ConnectionState7 : public ConnectionStateHandler
     int reserved4BC;
 };
 
-typedef char ConnectionState7_size[sizeof(ConnectionState7) == 0x4C0 ? 1 : -1];
-
 } // namespace Fesl

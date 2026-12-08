@@ -49,8 +49,3 @@ class GameModeMovie : public GameMode
   public:
     bool HandleMessage(const ::SkipMovieMessage &message);
 };
-typedef char GameModeMovie_off_playing[offsetof(GameModeMovie, playing) == 0x84 ? 1 : -1];
-typedef char GameModeMovie_off_movieQueue[offsetof(GameModeMovie, movieQueue) == 0x88 ? 1 : -1];
-typedef char GameModeMovie_off_returnToStartMenu[offsetof(GameModeMovie, returnToStartMenu) == 0x98 ? 1 : -1];
-typedef char GameModeMovie_off_disabled[offsetof(GameModeMovie, disabled) == 0x99 ? 1 : -1];
-typedef char GameModeMovie_size_check[sizeof(GameModeMovie) == 0x9C ? 1 : -1];

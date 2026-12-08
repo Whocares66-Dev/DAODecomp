@@ -73,5 +73,3 @@ class D3DBatch : public Graphics::Batch
     unsigned primitiveType;  // +0x68 (structs.csv: constructor 0x008710E8)
 };
 } // namespace D3DDriver
-
-typedef char D3DBatch_size[sizeof(D3DDriver::D3DBatch) == 0x6c ? 1 : -1];

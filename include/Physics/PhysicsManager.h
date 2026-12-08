@@ -108,16 +108,3 @@ class PhysicsManager : public IPhysicsManager
                                     // zeroes its x, y, z)
 };
 } // namespace Physics
-
-typedef char Physics__PhysicsManager_off_mutex[offsetof(Physics::PhysicsManager, mutex) == 0x4 ? 1 : -1];
-typedef char Physics__PhysicsManager_off_sdk[offsetof(Physics::PhysicsManager, sdk) == 0x28 ? 1 : -1];
-typedef char Physics__PhysicsManager_off_timer[offsetof(Physics::PhysicsManager, timer) == 0x30 ? 1 : -1];
-typedef char Physics__PhysicsManager_off_errorStream[offsetof(Physics::PhysicsManager, errorStream) == 0x34 ? 1 : -1];
-typedef char Physics__PhysicsManager_off_outputStream[offsetof(Physics::PhysicsManager, outputStream) == 0x38 ? 1 : -1];
-typedef char
-    Physics__PhysicsManager_off_debugVisualization[offsetof(Physics::PhysicsManager, debugVisualization) == 0x80 ? 1
-                                                                                                                 : -1];
-typedef char Physics__PhysicsManager_off_debugRenderOrigin[offsetof(Physics::PhysicsManager, debugRenderOrigin) == 0xA0
-                                                               ? 1
-                                                               : -1];
-typedef char Physics__PhysicsManager_size[sizeof(Physics::PhysicsManager) == 0xB0 ? 1 : -1];

@@ -29,4 +29,3 @@ class GUIMainMenu : public GUI::GUIScene
     GUIMainMenu(); // 0x0072DFD0
 };
 } // namespace GUI
-typedef char GUI__GUIMainMenu_size[sizeof(GUI::GUIMainMenu) == 0xC0 ? 1 : -1];

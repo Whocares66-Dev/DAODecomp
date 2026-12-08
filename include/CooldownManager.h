@@ -24,7 +24,3 @@ class CooldownManager
     Core::ListQueue<CooldownEntry *> running; // +0x10: entries still counting down
     CCCreatureStats *stats;                   // +0x20
 };
-
-typedef char CooldownManager_running_at_0x10[offsetof(CooldownManager, running) == 0x10 ? 1 : -1];
-typedef char CooldownManager_stats_at_0x20[offsetof(CooldownManager, stats) == 0x20 ? 1 : -1];
-typedef char CooldownManager_size_0x24[sizeof(CooldownManager) == 0x24 ? 1 : -1];

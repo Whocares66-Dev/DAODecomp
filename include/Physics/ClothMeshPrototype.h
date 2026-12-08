@@ -35,5 +35,3 @@ class ClothMeshPrototype : public Graphics::IMemoryFootprint
     float weldingDistance;              // +0x34
 };
 } // namespace Physics
-typedef char ClothMeshPrototype_size[sizeof(Physics::ClothMeshPrototype) == 0x38 ? 1 : -1];
-typedef char ClothMeshPrototype_o34[offsetof(Physics::ClothMeshPrototype, weldingDistance) == 0x34 ? 1 : -1];

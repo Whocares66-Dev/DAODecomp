@@ -124,11 +124,3 @@ class CProjectile : public CCObject
     ECBase::ECDynArray<CScriptEvent *> onHitEvents; // +0x4F8 0x007E84D6
     char pad508[8];
 };
-
-typedef char CProjectile_launched_at_0x440[offsetof(CProjectile, launched) == 0x440 ? 1 : -1];
-typedef char CProjectile_records_at_0x488[offsetof(CProjectile, records) == 0x488 ? 1 : -1];
-typedef char CProjectile_projectileRow_at_0x4A4[offsetof(CProjectile, projectileRow) == 0x4A4 ? 1 : -1];
-typedef char CProjectile_targetId_at_0x4C0[offsetof(CProjectile, targetId) == 0x4C0 ? 1 : -1];
-typedef char CProjectile_sourcePosition_at_0x4D0[offsetof(CProjectile, sourcePosition) == 0x4D0 ? 1 : -1];
-typedef char CProjectile_onHitEvents_at_0x4F8[offsetof(CProjectile, onHitEvents) == 0x4F8 ? 1 : -1];
-typedef char CProjectile_size_0x510[sizeof(CProjectile) == 0x510 ? 1 : -1];

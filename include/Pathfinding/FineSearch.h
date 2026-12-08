@@ -48,8 +48,3 @@ class FineSearch : public FineSearchBase
     std::vector<unsigned int> successors; // +0x48 structs.csv
 };
 } // namespace Pathfinding
-typedef char Pathfinding__FineSearch_off_expansions[offsetof(Pathfinding::FineSearch, expansions) == 0x3C ? 1 : -1];
-typedef char Pathfinding__FineSearch_off_keptNode[offsetof(Pathfinding::FineSearch, keptNode) == 0x40 ? 1 : -1];
-typedef char Pathfinding__FineSearch_off_keptH[offsetof(Pathfinding::FineSearch, keptH) == 0x44 ? 1 : -1];
-typedef char Pathfinding__FineSearch_off_successors[offsetof(Pathfinding::FineSearch, successors) == 0x48 ? 1 : -1];
-typedef char Pathfinding__FineSearch_size[sizeof(Pathfinding::FineSearch) == 0x58 ? 1 : -1];

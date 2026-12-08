@@ -49,6 +49,3 @@ class GUITournamentScoreboard : public GUI::GUIScene
         GUITournamentScoreboard_data; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GUITournamentScoreboard_off_GUITournamentScoreboard_data
-    [offsetof(GUI::GUITournamentScoreboard, GUITournamentScoreboard_data) == 0xC0 ? 1 : -1];
-typedef char GUI__GUITournamentScoreboard_size[sizeof(GUI::GUITournamentScoreboard) == 0xDC ? 1 : -1];

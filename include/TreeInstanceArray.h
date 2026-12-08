@@ -22,5 +22,3 @@ class TreeInstanceArray
     TreeInstance *data; // +0x0
     int count;          // +0x4 structs.csv
 };
-typedef char TreeInstanceArray_off_count[offsetof(TreeInstanceArray, count) == 0x4 ? 1 : -1];
-typedef char TreeInstanceArray_size[sizeof(TreeInstanceArray) == 0x8 ? 1 : -1];

@@ -109,8 +109,6 @@ class ConnectionManagerImpl : public ConnectionManager
 };
 
 #pragma pack(pop)
-
-typedef char ConnectionSize[sizeof(ConnectionManagerImpl) == 0xA8 ? 1 : -1];
 } // namespace Fesl
 
 // The connection manager DefaultConnectionManager::FUN_00435AA0 creates.

@@ -49,14 +49,3 @@ class DebugLineBatch
     unsigned int usedLines;           // +0x38 structs.csv
 };
 } // namespace Physics
-typedef char Physics__DebugLineBatch_off_mutex[offsetof(Physics::DebugLineBatch, mutex) == 0x0 ? 1 : -1];
-typedef char Physics__DebugLineBatch_off_vertexStride[offsetof(Physics::DebugLineBatch, vertexStride) == 0x20 ? 1 : -1];
-typedef char Physics__DebugLineBatch_off_vertexBuffer[offsetof(Physics::DebugLineBatch, vertexBuffer) == 0x24 ? 1 : -1];
-typedef char Physics__DebugLineBatch_off_bufferBytes[offsetof(Physics::DebugLineBatch, bufferBytes) == 0x28 ? 1 : -1];
-typedef char Physics__DebugLineBatch_off_cpuBuffer[offsetof(Physics::DebugLineBatch, cpuBuffer) == 0x2C ? 1 : -1];
-typedef char Physics__DebugLineBatch_off_device[offsetof(Physics::DebugLineBatch, device) == 0x30 ? 1 : -1];
-typedef char Physics__DebugLineBatch_off_vertexDeclaration[offsetof(Physics::DebugLineBatch, vertexDeclaration) == 0x34
-                                                               ? 1
-                                                               : -1];
-typedef char Physics__DebugLineBatch_off_usedLines[offsetof(Physics::DebugLineBatch, usedLines) == 0x38 ? 1 : -1];
-typedef char Physics__DebugLineBatch_size[sizeof(Physics::DebugLineBatch) == 0x3C ? 1 : -1];

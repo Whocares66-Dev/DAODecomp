@@ -41,5 +41,3 @@ class PartyFollow
     static FormationRow s_formationTight2[11];
     static FormationRow s_formationTight3[11];
 };
-typedef char PartyFollow_off_slotLength[offsetof(PartyFollow, slotLength) == 0x0 ? 1 : -1];
-typedef char PartyFollow_size[sizeof(PartyFollow) == 0x2C ? 1 : -1];

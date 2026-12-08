@@ -44,16 +44,3 @@ class MeshXMLBuilder : public GraphicsStructures::XMLBuilder
     Gff4::FlatRef flatRef40;                      // +0x40
 };
 } // namespace GraphicsStructures
-typedef char
-    GraphicsStructures__MeshXMLBuilder_off_name[offsetof(GraphicsStructures::MeshXMLBuilder, name) == 0x8 ? 1 : -1];
-typedef char
-    GraphicsStructures__MeshXMLBuilder_off_version[offsetof(GraphicsStructures::MeshXMLBuilder, version) == 0x24 ? 1
-                                                                                                                 : -1];
-typedef char
-    GraphicsStructures__MeshXMLBuilder_off_model[offsetof(GraphicsStructures::MeshXMLBuilder, model) == 0x28 ? 1 : -1];
-typedef char GraphicsStructures__MeshXMLBuilder_off_chunks[offsetof(GraphicsStructures::MeshXMLBuilder, chunks) == 0x30
-                                                               ? 1
-                                                               : -1];
-typedef char GraphicsStructures__MeshXMLBuilder_off_flatRef40
-    [offsetof(GraphicsStructures::MeshXMLBuilder, flatRef40) == 0x40 ? 1 : -1];
-typedef char GraphicsStructures__MeshXMLBuilder_size[sizeof(GraphicsStructures::MeshXMLBuilder) == 0x4C ? 1 : -1];

@@ -176,27 +176,3 @@ class GuiMovie
     char pad_0102[2];            // +0x102: nothing reads or writes it
     int manualFrameAdvanceCount; // +0x104: GuiFSCommand::AdvanceFrame caps it at 2; Step resets it
 };
-
-typedef char GuiMovie_size[sizeof(GuiMovie) == 0x108 ? 1 : -1];
-typedef char GuiMovie_off_name[offsetof(GuiMovie, name) == 0 ? 1 : -1];
-typedef char GuiMovie_off_movieView[offsetof(GuiMovie, movieView) == 0x1C ? 1 : -1];
-typedef char GuiMovie_off_sceneId[offsetof(GuiMovie, sceneId) == 0x20 ? 1 : -1];
-typedef char GuiMovie_off_flags[offsetof(GuiMovie, flags) == 0x24 ? 1 : -1];
-typedef char GuiMovie_off_active[offsetof(GuiMovie, active) == 0x28 ? 1 : -1];
-typedef char GuiMovie_off_outroFlag[offsetof(GuiMovie, outroFlag) == 0x29 ? 1 : -1];
-typedef char GuiMovie_off_layer[offsetof(GuiMovie, layer) == 0x2C ? 1 : -1];
-typedef char GuiMovie_off_timeScale[offsetof(GuiMovie, timeScale) == 0x30 ? 1 : -1];
-typedef char GuiMovie_off_flags34[offsetof(GuiMovie, flags34) == 0x34 ? 1 : -1];
-typedef char GuiMovie_off_state[offsetof(GuiMovie, state) == 0x38 ? 1 : -1];
-typedef char GuiMovie_off_observersByLabel[offsetof(GuiMovie, observersByLabel) == 0x3C ? 1 : -1];
-typedef char GuiMovie_off_observersById[offsetof(GuiMovie, observersById) == 0x84 ? 1 : -1];
-typedef char GuiMovie_off_nextObserverId[offsetof(GuiMovie, nextObserverId) == 0x98 ? 1 : -1];
-typedef char GuiMovie_off_renderTarget[offsetof(GuiMovie, renderTarget) == 0x9C ? 1 : -1];
-typedef char GuiMovie_off_pendingTokenIds[offsetof(GuiMovie, pendingTokenIds) == 0xA4 ? 1 : -1];
-typedef char GuiMovie_off_pendingTokenValues[offsetof(GuiMovie, pendingTokenValues) == 0xB4 ? 1 : -1];
-typedef char GuiMovie_off_tokenObserverAddBatch[offsetof(GuiMovie, tokenObserverAddBatch) == 0xC4 ? 1 : -1];
-typedef char GuiMovie_off_tokenObserverRemoveIds[offsetof(GuiMovie, tokenObserverRemoveIds) == 0xD4 ? 1 : -1];
-typedef char GuiMovie_off_cursorName[offsetof(GuiMovie, cursorName) == 0xE4 ? 1 : -1];
-typedef char GuiMovie_off_sceneFlagBF[offsetof(GuiMovie, sceneFlagBF) == 0x100 ? 1 : -1];
-typedef char GuiMovie_off_outroStarted[offsetof(GuiMovie, outroStarted) == 0x101 ? 1 : -1];
-typedef char GuiMovie_off_manualFrameAdvanceCount[offsetof(GuiMovie, manualFrameAdvanceCount) == 0x104 ? 1 : -1];

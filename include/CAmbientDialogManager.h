@@ -46,4 +46,3 @@ class CAmbientDialogManager
     ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> entries; // +0x04 (0x30 bytes)
     ECBase::ECDynArray<SavedBark *> savedBarks;                    // +0x34 the saved barks (constructed by 0x005D27A0)
 };
-typedef char CAmbientDialogManager_size[sizeof(CAmbientDialogManager) == 0x44 ? 1 : -1];

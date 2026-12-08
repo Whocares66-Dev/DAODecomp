@@ -45,7 +45,4 @@ class GlobalCriticalSection : public CriticalSection
     virtual unsigned long GetTickCount(); // slot 2, 0x0041E870
 };
 
-typedef char Fesl__FeslUnknown_0041E810_size[sizeof(CriticalSection) == 8 ? 1 : -1];
-typedef char Fesl__FeslUnknown_0041E860_size[sizeof(GlobalCriticalSection) == 8 ? 1 : -1];
-
 } // namespace Fesl

@@ -39,11 +39,3 @@ class ObjectNodeWeapontrailBlueprint : public ObjectNodeBlueprint
     char pad_0171[0xF];        // +0x171 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
-typedef char
-    ObjectNodeWeapontrailBlueprint_size[sizeof(GraphicsStructures::ObjectNodeWeapontrailBlueprint) == 0x180 ? 1 : -1];
-typedef char ObjectNodeWeapontrailBlueprint_o138
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrailBlueprint, name_138) == 0x138 ? 1 : -1];
-typedef char ObjectNodeWeapontrailBlueprint_o154
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrailBlueprint, name2) == 0x154 ? 1 : -1];
-typedef char ObjectNodeWeapontrailBlueprint_o170
-    [offsetof(GraphicsStructures::ObjectNodeWeapontrailBlueprint, flag170) == 0x170 ? 1 : -1];

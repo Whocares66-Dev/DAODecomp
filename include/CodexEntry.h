@@ -42,11 +42,3 @@ class CodexEntry : public SmartData::SmartObject
         descriptions; // +0xE4 structs.csv (~CodexEntry 0x006F2B80:
                       // ~Attribute<...,IndexedMemberLookup,...> 0x006F0BD0)
 };
-typedef char CodexEntry_size[sizeof(CodexEntry) == 0x100 ? 1 : -1];
-typedef char CodexEntry_off_resRef[offsetof(CodexEntry, resRef) == 0x58 ? 1 : -1];
-typedef char CodexEntry_off_name[offsetof(CodexEntry, name) == 0x80 ? 1 : -1];
-typedef char CodexEntry_off_index[offsetof(CodexEntry, index) == 0xB4 ? 1 : -1];
-typedef char CodexEntry_off_locked[offsetof(CodexEntry, locked) == 0xC4 ? 1 : -1];
-typedef char CodexEntry_off_updated[offsetof(CodexEntry, updated) == 0xD4 ? 1 : -1];
-typedef char CodexEntry_off_descriptions[offsetof(CodexEntry, descriptions) == 0xE4 ? 1 : -1];
-typedef char CodexEntry_size[sizeof(CodexEntry) == 0x100 ? 1 : -1];

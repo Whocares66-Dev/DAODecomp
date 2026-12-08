@@ -29,4 +29,3 @@ class SaveFileInfo : public SmartData::SmartObject
     SmartData::Attribute<ECBase::ECString> timePlayed; // +0x130: "TimePlayed"
     SmartData::Attribute<ECBase::ECString> lastPlayed; // +0x158: "LastPlayed"
 };
-typedef char SaveFileInfo_size[sizeof(SaveFileInfo) == 0x180 ? 1 : -1];

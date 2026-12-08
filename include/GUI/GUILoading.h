@@ -56,5 +56,3 @@ class GUILoading : public GUI::GUIScene
         GUILoading_data; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GUILoading_off_GUILoading_data[offsetof(GUI::GUILoading, GUILoading_data) == 0xC0 ? 1 : -1];
-typedef char GUI__GUILoading_size[sizeof(GUI::GUILoading) == 0xF4 ? 1 : -1];

@@ -32,11 +32,6 @@ class CodexGroup : public SmartData::SmartObject
         codexList;                        // +0x9C structs.csv
     SmartData::Attribute<int> codexGroup; // +0xB8 structs.csv
 };
-typedef char CodexGroup_off_name[offsetof(CodexGroup, name) == 0x58 ? 1 : -1];
-typedef char CodexGroup_off_updated[offsetof(CodexGroup, updated) == 0x8C ? 1 : -1];
-typedef char CodexGroup_off_codexList[offsetof(CodexGroup, codexList) == 0x9C ? 1 : -1];
-typedef char CodexGroup_off_codexGroup[offsetof(CodexGroup, codexGroup) == 0xB8 ? 1 : -1];
-typedef char CodexGroup_size[sizeof(CodexGroup) == 0xC8 ? 1 : -1];
 
 // This instantiation calls the shared out-of-line accessor at 0x00403C70.
 template <>

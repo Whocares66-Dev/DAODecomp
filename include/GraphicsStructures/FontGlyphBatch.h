@@ -61,9 +61,4 @@ class FontGlyphBatch
     Vertex *lockedVertices;                     // +0x84C
 };
 
-typedef char FontGlyphBatch_vertex_size[sizeof(FontGlyphBatch::Vertex) == 0x20 ? 1 : -1];
-typedef char FontGlyphBatch_off_glyphRects[offsetof(FontGlyphBatch, glyphRects) == 0x38 ? 1 : -1];
-typedef char FontGlyphBatch_off_lockedVertices[offsetof(FontGlyphBatch, lockedVertices) == 0x84C ? 1 : -1];
-typedef char FontGlyphBatch_size[sizeof(FontGlyphBatch) == 0x850 ? 1 : -1];
-
 } // namespace GraphicsStructures

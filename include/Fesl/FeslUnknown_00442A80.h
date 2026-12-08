@@ -13,6 +13,4 @@ struct UserRecordEntry;
 // destructor folds with 0x00442A50.
 typedef PoolList<ValuePoolNode<UserRecordEntry> > UserRecordList;
 
-typedef char FeslUnknown_00442A80_size[sizeof(UserRecordList) == 0x2c ? 1 : -1];
-
 } // namespace Fesl

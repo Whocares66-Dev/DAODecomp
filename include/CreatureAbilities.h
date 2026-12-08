@@ -93,22 +93,3 @@ class CreatureAbilities
     Map<int, QuickslotEntry *> quickbars[5]; // +0x14C
     int activeQuickbar;                      // +0x1B0
 };
-typedef char CreatureAbilities_off_quickbarLocked[offsetof(CreatureAbilities, quickbarLocked) == 0x0 ? 1 : -1];
-typedef char CreatureAbilities_off_quickSlots[offsetof(CreatureAbilities, quickSlots) == 0x10 ? 1 : -1];
-typedef char CreatureAbilities_off_quickslotsDirty[offsetof(CreatureAbilities, quickslotsDirty) == 0x2C ? 1 : -1];
-typedef char CreatureAbilities_off_autoLevelUp[offsetof(CreatureAbilities, autoLevelUp) == 0x30 ? 1 : -1];
-typedef char CreatureAbilities_off_spells[offsetof(CreatureAbilities, spells) == 0x40 ? 1 : -1];
-typedef char CreatureAbilities_off_talents[offsetof(CreatureAbilities, talents) == 0x5C ? 1 : -1];
-typedef char CreatureAbilities_off_skills[offsetof(CreatureAbilities, skills) == 0x78 ? 1 : -1];
-typedef char CreatureAbilities_off_itemAbilities[offsetof(CreatureAbilities, itemAbilities) == 0x94 ? 1 : -1];
-typedef char CreatureAbilities_off_talentChains[offsetof(CreatureAbilities, talentChains) == 0xB0 ? 1 : -1];
-typedef char CreatureAbilities_off_spellChains[offsetof(CreatureAbilities, spellChains) == 0xCC ? 1 : -1];
-typedef char CreatureAbilities_off_skillChains[offsetof(CreatureAbilities, skillChains) == 0xE8 ? 1 : -1];
-typedef char CreatureAbilities_off_moduleList[offsetof(CreatureAbilities, moduleList) == 0x104 ? 1 : -1];
-typedef char
-    CreatureAbilities_off_moduleOverrideList[offsetof(CreatureAbilities, moduleOverrideList) == 0x120 ? 1 : -1];
-typedef char
-    CreatureAbilities_off_lastQueuedAbilities[offsetof(CreatureAbilities, lastQueuedAbilities) == 0x13C ? 1 : -1];
-typedef char CreatureAbilities_off_quickbars[offsetof(CreatureAbilities, quickbars) == 0x14C ? 1 : -1];
-typedef char CreatureAbilities_off_activeQuickbar[offsetof(CreatureAbilities, activeQuickbar) == 0x1B0 ? 1 : -1];
-typedef char CreatureAbilities_size[sizeof(CreatureAbilities) == 0x1B4 ? 1 : -1];

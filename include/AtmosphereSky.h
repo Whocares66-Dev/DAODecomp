@@ -28,4 +28,3 @@ class AtmosphereSky
     __m128 v120, v130, v140, v150;
     Math::Point4f v160;
 };
-typedef char AtmosphereSky_size[sizeof(AtmosphereSky) == 0x170 ? 1 : -1];

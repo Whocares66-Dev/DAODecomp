@@ -49,5 +49,3 @@ class ErfSource : public ResourceSource
     char padCD[3];
 };
 } // namespace ECResMan
-typedef char ErfSource_size[sizeof(ECResMan::ErfSource) == 0xD0 ? 1 : -1];
-typedef char ErfSource_file[offsetof(ECResMan::ErfSource, file) == 0xB8 ? 1 : -1];

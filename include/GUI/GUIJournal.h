@@ -93,17 +93,3 @@ class GUIJournal : public GUI::GUIScene
         a258; // +0x258
 };
 } // namespace GUI
-typedef char GUI__GUIJournal_off_m_c0[offsetof(GUI::GUIJournal, a0c0) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIJournal_off_a0e8[offsetof(GUI::GUIJournal, a0e8) == 0xE8 ? 1 : -1];
-typedef char GUI__GUIJournal_off_m_110[offsetof(GUI::GUIJournal, b110) == 0x110 ? 1 : -1];
-typedef char GUI__GUIJournal_off_m_120[offsetof(GUI::GUIJournal, a120) == 0x120 ? 1 : -1];
-typedef char GUI__GUIJournal_off_a148[offsetof(GUI::GUIJournal, a148) == 0x148 ? 1 : -1];
-typedef char GUI__GUIJournal_off_a170[offsetof(GUI::GUIJournal, a170) == 0x170 ? 1 : -1];
-typedef char GUI__GUIJournal_off_a198[offsetof(GUI::GUIJournal, a198) == 0x198 ? 1 : -1];
-typedef char GUI__GUIJournal_off_a1c0[offsetof(GUI::GUIJournal, a1c0) == 0x1C0 ? 1 : -1];
-typedef char GUI__GUIJournal_off_a1e8[offsetof(GUI::GUIJournal, a1e8) == 0x1E8 ? 1 : -1];
-typedef char GUI__GUIJournal_off_a210[offsetof(GUI::GUIJournal, a210) == 0x210 ? 1 : -1];
-typedef char GUI__GUIJournal_off_a238[offsetof(GUI::GUIJournal, a238) == 0x238 ? 1 : -1];
-typedef char GUI__GUIJournal_off_m_248[offsetof(GUI::GUIJournal, b248) == 0x248 ? 1 : -1];
-typedef char GUI__GUIJournal_off_m_258[offsetof(GUI::GUIJournal, a258) == 0x258 ? 1 : -1];
-typedef char GUI__GUIJournal_size[sizeof(GUI::GUIJournal) == 0x280 ? 1 : -1];

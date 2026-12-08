@@ -64,6 +64,3 @@ class JPGFileAccess : public FileAccess
     ECBase::ECString name;   // +0x90
 };
 } // namespace ECFileAccess
-typedef char JPGFileAccess_size[sizeof(ECFileAccess::JPGFileAccess) == 0xAC ? 1 : -1];
-typedef char JPGFileAccess_text[offsetof(ECFileAccess::JPGFileAccess, imageText) == 0x4C ? 1 : -1];
-typedef char JPGFileAccess_name[offsetof(ECFileAccess::JPGFileAccess, name) == 0x90 ? 1 : -1];

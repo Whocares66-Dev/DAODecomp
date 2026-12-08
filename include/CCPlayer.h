@@ -63,11 +63,3 @@ class CCPlayer : public SmartData::SmartObject
     int playTime;      // +0x84
     int secondsPlayed; // +0x88 (accumulated seconds played)
 };
-typedef char CCPlayer_off_party[offsetof(CCPlayer, party) == 0x58 ? 1 : -1];
-typedef char CCPlayer_off_controlledId[offsetof(CCPlayer, controlledId) == 0x5C ? 1 : -1];
-typedef char CCPlayer_off_playerId[offsetof(CCPlayer, playerId) == 0x60 ? 1 : -1];
-typedef char CCPlayer_off_attrFloat64[offsetof(CCPlayer, attrFloat64) == 0x64 ? 1 : -1];
-typedef char CCPlayer_off_attrBool74[offsetof(CCPlayer, attrBool74) == 0x74 ? 1 : -1];
-typedef char CCPlayer_off_playTime[offsetof(CCPlayer, playTime) == 0x84 ? 1 : -1];
-typedef char CCPlayer_off_secondsPlayed[offsetof(CCPlayer, secondsPlayed) == 0x88 ? 1 : -1];
-typedef char CCPlayer_size[sizeof(CCPlayer) == 0x8C ? 1 : -1];

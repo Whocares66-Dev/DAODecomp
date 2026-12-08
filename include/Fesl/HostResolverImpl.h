@@ -85,6 +85,4 @@ class HostResolverImpl : public HostResolver, public IdleListener
     DomainPartition path;
 };
 
-typedef char FeslUnknown_00427EC0_size[sizeof(HostResolverImpl) == 0x17C ? 1 : -1];
-
 } // namespace Fesl

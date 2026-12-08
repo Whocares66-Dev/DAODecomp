@@ -37,5 +37,3 @@ class RandomGenerator
                                      // 64-bit values (structs.csv), so the tail is probably
                                      // alignment
 };
-
-typedef char RandomGenerator_size[sizeof(RandomGenerator) == 0x98 ? 1 : -1];

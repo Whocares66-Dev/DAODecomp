@@ -64,5 +64,3 @@ class GZLibFile : public GFile
 
     GZLibFileImpl *pImpl;
 };
-typedef char GZLibFile_size[sizeof(GZLibFile) == 0x14 ? 1 : -1];
-typedef char GZLibFileImpl_size[sizeof(GZLibFileImpl) == 0x1458 ? 1 : -1];

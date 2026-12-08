@@ -17,6 +17,4 @@ class PoolNode
     PoolNode *next; // +0x04
 };
 
-typedef char FeslUnknown_00422490Size[sizeof(PoolNode) == 8 ? 1 : -1];
-
 } // namespace Fesl

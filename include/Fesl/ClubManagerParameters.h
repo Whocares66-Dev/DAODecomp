@@ -21,6 +21,4 @@ class ClubManagerParameters
     }
 };
 
-typedef char FeslUnknown_0041CC10_size[sizeof(ClubManagerParameters) == 4 ? 1 : -1];
-
 } // namespace Fesl

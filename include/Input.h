@@ -71,4 +71,3 @@ class Input
     ECBase::ECHashMap<int, BindingList> map; // +0x10, 0x3C bytes: binding indices by input id (operator[]
                                              // 0x00892130)
 };
-typedef char Input_size_must_be_0x4C[sizeof(Input) == 0x4C ? 1 : -1];

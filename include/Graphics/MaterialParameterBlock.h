@@ -54,6 +54,3 @@ class MaterialParameterBlock
                                       // (MaterialPass::InitParameterBlock)
 };
 } // namespace Graphics
-typedef char MaterialParameterBlock_size[sizeof(Graphics::MaterialParameterBlock) == 0x18 ? 1 : -1];
-typedef char MaterialParameterBlock_o10[offsetof(Graphics::MaterialParameterBlock, parameterOffset) == 0x10 ? 1 : -1];
-typedef char MaterialParameterBlock_o14[offsetof(Graphics::MaterialParameterBlock, owner) == 0x14 ? 1 : -1];

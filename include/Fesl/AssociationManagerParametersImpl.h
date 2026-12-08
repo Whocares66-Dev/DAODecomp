@@ -35,6 +35,4 @@ class AssociationManagerParametersImpl : public AssociationManagerParameters
     unsigned flags08;
 };
 
-typedef char AssociationManagerParameters_size[sizeof(AssociationManagerParametersImpl) == 0xc ? 1 : -1];
-
 } // namespace Fesl

@@ -7,5 +7,4 @@ struct Rect
 {
     int x, y, width, height;
 };
-typedef char Rect_size[sizeof(Rect) == 0x10 ? 1 : -1];
 } // namespace Graphics

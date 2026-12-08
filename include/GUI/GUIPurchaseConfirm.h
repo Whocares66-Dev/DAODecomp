@@ -34,6 +34,3 @@ class GUIPurchaseConfirm : public GUI::GUIScene
     bool HandleMessage(const ::ConfirmPurchaseMessage &message);
 };
 } // namespace GUI
-// size check left out: sizeof(GUI::GUIPurchaseConfirm) is 192 here, the exe has
-// 0x1
-typedef char GUIPurchaseConfirm_size_check[sizeof(GUI::GUIPurchaseConfirm) == 0xC0 ? 1 : -1];

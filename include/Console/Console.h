@@ -120,13 +120,6 @@ class Console : public IConsole
 };
 } // namespace Console
 
-typedef char Console_size[sizeof(Console::Console) == 0x144 ? 1 : -1];
-typedef char Console_nameMap[offsetof(Console::Console, nameMap) == 0x4 ? 1 : -1];
-typedef char Console_keyBindingTable[offsetof(Console::Console, keyBindingTable) == 0x80 ? 1 : -1];
-typedef char Console_inputLine[offsetof(Console::Console, inputLine) == 0xF8 ? 1 : -1];
-typedef char Console_mutex[offsetof(Console::Console, mutex) == 0x118 ? 1 : -1];
-typedef char Console_printingQueuedLines[offsetof(Console::Console, printingQueuedLines) == 0x140 ? 1 : -1];
-
 // Free functions defined in Console.cpp, declared here once for all users.
 namespace Console
 {

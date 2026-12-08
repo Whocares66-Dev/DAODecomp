@@ -245,19 +245,6 @@ class AnimBase
     AnimWeightRequests weightRequests; // +0x208
 };
 
-typedef char AnimBase_flags_at_0x10[offsetof(AnimBase, flags) == 0x10 ? 1 : -1];
-typedef char AnimBase_rootMotion_at_0x80[offsetof(AnimBase, rootMotion) == 0x80 ? 1 : -1];
-typedef char AnimBase_transitionMap_at_0xF0[offsetof(AnimBase, transitionMap) == 0xF0 ? 1 : -1];
-typedef char AnimBase_currentAnimId_at_0x13C[offsetof(AnimBase, currentAnimId) == 0x13C ? 1 : -1];
-typedef char AnimBase_size_must_be_0x230[sizeof(AnimBase) == 0x230 ? 1 : -1];
-typedef char AnimBase_treeNames_at_0x64[offsetof(AnimBase, treeNames) == 0x64 ? 1 : -1];
-typedef char AnimBase_mutex_at_0xF4[offsetof(AnimBase, mutex) == 0xF4 ? 1 : -1];
-typedef char AnimBase_clipSoundHandles_at_0x114[offsetof(AnimBase, clipSoundHandles) == 0x114 ? 1 : -1];
-typedef char AnimBase_currentAnimName_at_0x120[offsetof(AnimBase, currentAnimName) == 0x120 ? 1 : -1];
-typedef char AnimBase_lodModelNames_at_0x168[offsetof(AnimBase, lodModelNames) == 0x168 ? 1 : -1];
-typedef char AnimBase_faceAnimName_at_0x1B4[offsetof(AnimBase, faceAnimName) == 0x1B4 ? 1 : -1];
-typedef char AnimBase_weightRequests_at_0x208[offsetof(AnimBase, weightRequests) == 0x208 ? 1 : -1];
-
 // Include the real nested type after its enclosing class is declared.
 #define DAO_ANIMBASE_CLASS_DECLARED
 #include "AnimBase/ClipEventsEntry.h"

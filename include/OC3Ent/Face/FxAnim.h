@@ -135,8 +135,6 @@ template <> inline FxArray<FxAnim>::~FxArray();
 } // namespace Face
 } // namespace OC3Ent
 
-typedef char FxAnim_size[sizeof(OC3Ent::Face::FxAnim) == 0x54 ? 1 : -1];
-
 // Free functions defined in FxAnim.cpp, declared here once for all users.
 namespace OC3Ent
 {

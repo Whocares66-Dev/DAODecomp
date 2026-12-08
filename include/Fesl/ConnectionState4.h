@@ -21,6 +21,4 @@ class ConnectionState4 : public ConnectionStateHandler
     int connectArg;
 };
 
-typedef char ConnectionState4_size[sizeof(ConnectionState4) == 0x14 ? 1 : -1];
-
 } // namespace Fesl

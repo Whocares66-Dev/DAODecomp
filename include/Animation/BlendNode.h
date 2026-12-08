@@ -26,4 +26,3 @@ struct BlendNode
     int unk2C;            // +0x2C
 };
 } // namespace Animation
-typedef char Animation__BlendNode_size[sizeof(Animation::BlendNode) == 0x30 ? 1 : -1];

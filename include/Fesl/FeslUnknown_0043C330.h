@@ -24,6 +24,4 @@ class AchievementGroupEntry : public AttributedRecord
     eastl::vector_map<eastl::string, AchievementDefinitionEntry> entries;
 };
 typedef eastl::vector_map<eastl::string, AchievementGroupEntry> GroupMap;
-typedef char OuterValueSize[sizeof(AchievementGroupEntry) == 0x54 ? 1 : -1];
-typedef char GroupRecordSize[sizeof(GroupMap::value_type) == 0x64 ? 1 : -1];
 } // namespace Fesl

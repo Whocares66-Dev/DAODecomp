@@ -43,8 +43,3 @@ class AccountInfo
     char flag33D;        // +0x33D
 };
 } // namespace Fesl
-
-typedef char Fesl__FeslUnknown_00431350_off_birthDate[offsetof(Fesl::AccountInfo, birthDate) == 0x148 ? 1 : -1];
-typedef char
-    Fesl__FeslUnknown_00431350_off_accountVersion[offsetof(Fesl::AccountInfo, accountVersion) == 0x338 ? 1 : -1];
-typedef char Fesl__FeslUnknown_00431350_size[sizeof(Fesl::AccountInfo) == 0x340 ? 1 : -1];

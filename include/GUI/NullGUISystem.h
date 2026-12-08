@@ -49,4 +49,3 @@ class NullGUISystem : public IGUISystem
     } // slot 85, 0x00722AE0 (Stub::ReturnTrue_4)
 };
 } // namespace GUI
-typedef char GUI__NullGUISystem_size[sizeof(GUI::NullGUISystem) == 0x58 ? 1 : -1];

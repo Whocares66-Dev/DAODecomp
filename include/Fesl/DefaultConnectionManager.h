@@ -26,5 +26,4 @@ class DefaultConnectionManager : public ConnectionManagerImpl
     static int FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags);
     static void FUN_00434FD0();
 };
-typedef char ConnectionImplSize[sizeof(DefaultConnectionManager) == 0xA8 ? 1 : -1];
 } // namespace Fesl

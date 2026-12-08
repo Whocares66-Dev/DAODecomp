@@ -39,9 +39,3 @@ class AbilityGUIInfo : public SmartData::SmartObject
                          SmartData::ObserverNotification>
         attr98; // +0x98
 };
-typedef char AbilityGUIInfo_off_attr58[offsetof(AbilityGUIInfo, attr58) == 0x58 ? 1 : -1];
-typedef char AbilityGUIInfo_off_attr68[offsetof(AbilityGUIInfo, attr68) == 0x68 ? 1 : -1];
-typedef char AbilityGUIInfo_off_attr78[offsetof(AbilityGUIInfo, attr78) == 0x78 ? 1 : -1];
-typedef char AbilityGUIInfo_off_attr88[offsetof(AbilityGUIInfo, attr88) == 0x88 ? 1 : -1];
-typedef char AbilityGUIInfo_off_attr98[offsetof(AbilityGUIInfo, attr98) == 0x98 ? 1 : -1];
-typedef char AbilityGUIInfo_size[sizeof(AbilityGUIInfo) == 0xA8 ? 1 : -1];

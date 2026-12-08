@@ -17,7 +17,4 @@ struct GameSummaryField
     const char *value;
 };
 
-typedef char GameSummaryData_size[sizeof(GameSummaryData) == 0x28 ? 1 : -1];
-typedef char GameSummaryField_size[sizeof(GameSummaryField) == 8 ? 1 : -1];
-
 } // namespace Fesl

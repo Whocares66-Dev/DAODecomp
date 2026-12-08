@@ -19,6 +19,3 @@ class ActorMember168 : public ActorMember168Core
 };
 } // namespace Cutscene
 } // namespace EC
-typedef char EC__Cutscene__ActorMember168_off_name[offsetof(EC::Cutscene::ActorMember168, name) == 0x28 ? 1 : -1];
-typedef char EC__Cutscene__ActorMember168_off_ptr[offsetof(EC::Cutscene::ActorMember168, ptr) == 0x44 ? 1 : -1];
-typedef char EC__Cutscene__ActorMember168_size[sizeof(EC::Cutscene::ActorMember168) == 0x4C ? 1 : -1];

@@ -20,6 +20,4 @@ class ChunkService : public TxnService, public HubService
     virtual void FUN_00426F30(TxnPacket *fields);         // 0x00426F30
 };
 
-typedef char FeslUnknown_00426DE0_size[sizeof(ChunkService) == 0xC ? 1 : -1];
-
 } // namespace Fesl

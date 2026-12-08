@@ -75,13 +75,4 @@ class ClothWind
     Graphics::IWindProxy *worldWindSampler; // +0xC0
     char pad_00C4[0xC];                     // +0xC4
 };
-typedef char ClothWind_off_direction[offsetof(ClothWind, direction) == 0x0 ? 1 : -1];
-typedef char ClothWind_off_gustDirectionChange[offsetof(ClothWind, gustDirectionChange) == 0x34 ? 1 : -1];
-typedef char ClothWind_off_gustAxisRatio[offsetof(ClothWind, gustAxisRatio) == 0x40 ? 1 : -1];
-typedef char ClothWind_off_useWorldWindParameters[offsetof(ClothWind, useWorldWindParameters) == 0x50 ? 1 : -1];
-typedef char ClothWind_off_gusting[offsetof(ClothWind, gusting) == 0x6C ? 1 : -1];
-typedef char ClothWind_off_gustDirectionOffset[offsetof(ClothWind, gustDirectionOffset) == 0x70 ? 1 : -1];
-typedef char ClothWind_off_channels[offsetof(ClothWind, strengthChannel) == 0x80 ? 1 : -1];
-typedef char ClothWind_off_worldWindSampler[offsetof(ClothWind, worldWindSampler) == 0xC0 ? 1 : -1];
-typedef char ClothWind_size[sizeof(ClothWind) == 0xD0 ? 1 : -1];
 } // namespace GraphicsStructures

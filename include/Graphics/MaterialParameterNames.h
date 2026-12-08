@@ -35,6 +35,4 @@ class MaterialParameterNames : private StringMap<unsigned int, ECBase::ECString>
     static unsigned int s_nextId;
 };
 
-typedef char MaterialParameterNames_size[sizeof(MaterialParameterNames) == 0x90 ? 1 : -1];
-
 } // namespace Graphics

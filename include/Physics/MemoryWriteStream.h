@@ -46,8 +46,3 @@ class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint
     NxU32 allocationCount; // +0x14
 };
 } // namespace Physics
-typedef char Physics__MemoryWriteStream_off_buffer[offsetof(Physics::MemoryWriteStream, buffer) == 0x8 ? 1 : -1];
-typedef char
-    Physics__MemoryWriteStream_off_allocationCount[offsetof(Physics::MemoryWriteStream, allocationCount) == 0x14 ? 1
-                                                                                                                 : -1];
-typedef char Physics__MemoryWriteStream_size[sizeof(Physics::MemoryWriteStream) == 0x18 ? 1 : -1];

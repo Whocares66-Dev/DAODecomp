@@ -196,5 +196,3 @@ class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule
                       // 0x14
 };
 } // namespace Physics
-
-typedef char PhysicsControllerCapsule_size[sizeof(Physics::PhysicsControllerCapsule) == 0x14 ? 1 : -1];

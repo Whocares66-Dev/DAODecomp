@@ -13,18 +13,6 @@ namespace SmartData
 extern NullAttribute g_nullAttribute;
 } // namespace SmartData
 
-namespace
-{
-typedef SmartData::TokenStringReplacer StdLayoutClass0;
-typedef char StdOffset0_text[offsetof(StdLayoutClass0, text) == 0x14 ? 1 : -1];
-typedef char StdOffset0_resolved[offsetof(StdLayoutClass0, resolved) == 0x30 ? 1 : -1];
-typedef char StdOffset0_singlePath[offsetof(StdLayoutClass0, singlePath) == 0x32 ? 1 : -1];
-typedef char StdOffset0_pad33[offsetof(StdLayoutClass0, pad_0033) == 0x33 ? 1 : -1];
-typedef char StdOffset0_finalAttribute[offsetof(StdLayoutClass0, finalAttribute) == 0x34 ? 1 : -1];
-typedef char StdOffset0_reserved38[offsetof(StdLayoutClass0, reserved38) == 0x38 ? 1 : -1];
-typedef char StdOffset0_text44[offsetof(StdLayoutClass0, text44) == 0x44 ? 1 : -1];
-} // namespace
-
 // FUNCTION: 0x005C7E80
 SmartData::TokenStringReplacer::TokenStringReplacer(const ECBase::ECString *path, float period) : TokenStringObserver(path, period)
 {

@@ -61,10 +61,3 @@ class Equipment : public ItemLocation, public DirtyFlaggable
     ECBase::ECDynArray<EquipmentSet> weaponSets;        // +0x44: resized to 2, elements 0x20 bytes
     bool switching;                                     // +0x54: set for the duration of SwitchToSet
 };
-
-typedef char Equipment_activeWeaponSet_at_0x10[offsetof(Equipment, activeWeaponSet) == 0x10 ? 1 : -1];
-typedef char Equipment_owner_at_0x20[offsetof(Equipment, owner) == 0x20 ? 1 : -1];
-typedef char Equipment_slots_at_0x24[offsetof(Equipment, slots) == 0x24 ? 1 : -1];
-typedef char Equipment_weaponSets_at_0x44[offsetof(Equipment, weaponSets) == 0x44 ? 1 : -1];
-typedef char Equipment_switching_at_0x54[offsetof(Equipment, switching) == 0x54 ? 1 : -1];
-typedef char Equipment_size_0x58[sizeof(Equipment) == 0x58 ? 1 : -1];

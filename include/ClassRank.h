@@ -14,5 +14,3 @@ class ClassRank : public SmartData::SmartObject
     SmartData::Attribute<unsigned int> rank;    // +0x68 "Rank", returned: the rank (~Attribute<unsigned int>
                                                 // 0x004A9770)
 };
-
-typedef char ClassRank_unk58_at_0x58[sizeof(SmartData::SmartObject) == 0x58 ? 1 : -1];

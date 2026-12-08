@@ -9,26 +9,6 @@
 #include "ECResMan/ResMan.h"
 #include <stddef.h>
 
-namespace
-{
-typedef RIMTreeManager StdLayoutClass0;
-
-typedef char StdOffset0_rootTree[offsetof(StdLayoutClass0, rootTree) == 0x8 ? 1 : -1];
-
-typedef char StdOffset0_loadedTrees[offsetof(StdLayoutClass0, loadedTrees) == 0xC ? 1 : -1];
-
-typedef char StdOffset0_loadingTrees[offsetof(StdLayoutClass0, loadingTrees) == 0x1C ? 1 : -1];
-
-typedef char StdOffset0_queuedTrees[offsetof(StdLayoutClass0, queuedTrees) == 0x2C ? 1 : -1];
-
-typedef char StdOffset0_unloadingTrees[offsetof(StdLayoutClass0, unloadingTrees) == 0x3C ? 1 : -1];
-
-typedef char StdOffset0_unloadTimer[offsetof(StdLayoutClass0, unloadTimer) == 0x4C ? 1 : -1];
-
-typedef char StdOffset0_childTrees[offsetof(StdLayoutClass0, childTrees) == 0x50 ? 1 : -1];
-
-} // namespace
-
 #include "ECFileAccess/Aliases.h"
 #include "Gff4/Field.h"
 #include "Gff4/ListReader.h"

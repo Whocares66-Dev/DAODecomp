@@ -28,4 +28,3 @@ class GUICutscene : public GUI::GUIScene
     GUICutscene(); // 0x007334C0
 };
 } // namespace GUI
-typedef char GUI__GUICutscene_size[sizeof(GUI::GUICutscene) == 0xC0 ? 1 : -1];

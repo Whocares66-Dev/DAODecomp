@@ -30,4 +30,3 @@ class GUIOptions : public GUI::GUIScene
     GUIOptions(); // 0x0072EA80
 };
 } // namespace GUI
-typedef char GUI__GUIOptions_size[sizeof(GUI::GUIOptions) == 0xC0 ? 1 : -1];

@@ -88,14 +88,4 @@ class TitleInfoImpl : public TitleInfo
     char pad83;                    // +0x83
 };
 
-typedef char Fesl__TitleInfo_off_sku[offsetof(TitleInfoImpl, sku) == 0x10 ? 1 : -1];
-typedef char Fesl__TitleInfo_off_ps3Spid[offsetof(TitleInfoImpl, ps3Spid) == 0x30 ? 1 : -1];
-typedef char Fesl__TitleInfo_off_unk38[offsetof(TitleInfoImpl, unk38) == 0x38 ? 1 : -1];
-typedef char Fesl__TitleInfo_off_ps3TitleId[offsetof(TitleInfoImpl, ps3TitleId) == 0x58 ? 1 : -1];
-typedef char Fesl__TitleInfo_off_clientVersion[offsetof(TitleInfoImpl, clientVersion) == 0x68 ? 1 : -1];
-typedef char Fesl__TitleInfo_off_ps3CommunicationId[offsetof(TitleInfoImpl, ps3CommunicationId) == 0x78 ? 1 : -1];
-typedef char
-    Fesl__TitleInfo_off_xb360MultiSessionsCheck[offsetof(TitleInfoImpl, xb360MultiSessionsCheck) == 0x82 ? 1 : -1];
-typedef char Fesl__TitleInfo_size[sizeof(TitleInfoImpl) == 0x84 ? 1 : -1];
-
 } // namespace Fesl

@@ -11,16 +11,6 @@ inline double MaxWeight(double a, double b)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace
-{
-typedef AnimWeightRequests StdLayoutClass0;
-typedef char StdOffset0_owner[offsetof(StdLayoutClass0, owner) == 0x0 ? 1 : -1];
-typedef char StdOffset0_animId[offsetof(StdLayoutClass0, animId) == 0x4 ? 1 : -1];
-typedef char StdOffset0_requests[offsetof(StdLayoutClass0, requests) == 0x8 ? 1 : -1];
-typedef char StdOffset0_started[offsetof(StdLayoutClass0, started) == 0x18 ? 1 : -1];
-typedef char StdOffset0_pad_0019[offsetof(StdLayoutClass0, pad_0019) == 0x19 ? 1 : -1];
-} // namespace
-
 // From src/Animation/0x007F4A50_AnimWeightRequests_Apply.cpp
 // FUNCTION: 0x007F4A50
 void AnimWeightRequests::Apply(float blendTime)

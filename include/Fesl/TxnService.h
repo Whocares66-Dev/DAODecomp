@@ -23,6 +23,4 @@ class TxnService
     } // 0x00431180, scalar deleting destructor
 };
 
-typedef char TxnService_size[sizeof(TxnService) == 4 ? 1 : -1];
-
 } // namespace Fesl

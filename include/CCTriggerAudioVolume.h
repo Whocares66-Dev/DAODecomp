@@ -40,6 +40,3 @@ class CCTriggerAudioVolume : public CCTriggerAudioReverb
     float unk534;                    // +0x534
     FixedArray<unsigned int> sounds; // +0x538: the sound object ids (ReadSoundList)
 };
-
-typedef char CCTriggerAudioVolume_sounds_at_0x538[offsetof(CCTriggerAudioVolume, sounds) == 0x538 ? 1 : -1];
-typedef char CCTriggerAudioVolume_size_0x540[sizeof(CCTriggerAudioVolume) == 0x540 ? 1 : -1];

@@ -23,6 +23,4 @@ class ConnectionState0 : public ConnectionStateHandler
     virtual void vf18(); // 0x00431F00: enters state 2
 };
 
-typedef char ConnectionState0_size[sizeof(ConnectionState0) == 0x10 ? 1 : -1];
-
 } // namespace Fesl

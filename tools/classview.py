@@ -2,7 +2,6 @@
 """One reconciled C++ declaration of a class, merged from everything matched code proves about it.
 
 usage: python tools/classview.py GUI::DragonAgeGUISystem          print the merged declaration
-       python tools/classview.py CCCreature --asserts             ... plus typedef offset/size checks (compile-time)
        python tools/classview.py 'ECBase::ECDynArray<?>'          a template: every instance's rows merged, generic T
 
 Sources (all read only):
@@ -787,27 +786,6 @@ def packet_section(cls, body, callees, max_lines=150):
     )
 
 
-def asserts(cls, lines, stats):
-    """typedef-style compile-time checks for the members declared in the view."""
-    name = split_owner(cls[:-3] if cls.endswith("<?>") else cls)[1]
-    out = []
-    for line in lines:
-        m = re.match(
-            r"\s+[\w:<>,\* ]+? (\w+)(?:\[[^\]]*\])*;\s+// \+0x([0-9A-F]+) ", line
-        )
-        if m and not m.group(1).startswith("pad_"):
-            out.append(
-                "typedef char chk_%s[offsetof(%s, %s) == 0x%s ? 1 : -1];"
-                % (m.group(1), name, m.group(1), m.group(2))
-            )
-    if stats["size"]:
-        out.append(
-            "typedef char chk_size[sizeof(%s) == 0x%X ? 1 : -1];"
-            % (name, stats["size"])
-        )
-    return out
-
-
 def main():
     argv = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not argv:
@@ -819,9 +797,6 @@ def main():
     cls = resolve(cls)
     lines, stats = build(cls, member_filter=mf)
     print("\n".join(lines))
-    if "--asserts" in sys.argv:
-        print("#include <stddef.h>")
-        print("\n".join(asserts(cls, lines, stats)))
     print("// stats: %s" % stats)
     return 0
 

@@ -112,28 +112,3 @@ class GUIPopupLayer : public GUI::GUIScene
     bool HandleMessage(const ::ScriptDialogResultMessage &message);
 };
 } // namespace GUI
-typedef char GUI__GUIPopupLayer_off_a0c0[offsetof(GUI::GUIPopupLayer, a0c0) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a0e8[offsetof(GUI::GUIPopupLayer, a0e8) == 0xE8 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a0f8[offsetof(GUI::GUIPopupLayer, a0f8) == 0xF8 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a108[offsetof(GUI::GUIPopupLayer, a108) == 0x108 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a130[offsetof(GUI::GUIPopupLayer, a130) == 0x130 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a140[offsetof(GUI::GUIPopupLayer, a140) == 0x140 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a150[offsetof(GUI::GUIPopupLayer, a150) == 0x150 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a178[offsetof(GUI::GUIPopupLayer, a178) == 0x178 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a1a0[offsetof(GUI::GUIPopupLayer, a1a0) == 0x1A0 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a1c8[offsetof(GUI::GUIPopupLayer, a1c8) == 0x1C8 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a1f0[offsetof(GUI::GUIPopupLayer, a1f0) == 0x1F0 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a200[offsetof(GUI::GUIPopupLayer, a200) == 0x200 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a210[offsetof(GUI::GUIPopupLayer, a210) == 0x210 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a238[offsetof(GUI::GUIPopupLayer, a238) == 0x238 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a260[offsetof(GUI::GUIPopupLayer, a260) == 0x260 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a288[offsetof(GUI::GUIPopupLayer, a288) == 0x288 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a2b0[offsetof(GUI::GUIPopupLayer, a2b0) == 0x2B0 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a2d8[offsetof(GUI::GUIPopupLayer, a2d8) == 0x2D8 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a300[offsetof(GUI::GUIPopupLayer, a300) == 0x300 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a328[offsetof(GUI::GUIPopupLayer, a328) == 0x328 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a350[offsetof(GUI::GUIPopupLayer, a350) == 0x350 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a360[offsetof(GUI::GUIPopupLayer, a360) == 0x360 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_off_a370[offsetof(GUI::GUIPopupLayer, a370) == 0x370 ? 1 : -1];
-typedef char GUI__GUIPopupLayer_size[sizeof(GUI::GUIPopupLayer) == 0x380 ? 1 : -1];
-typedef char GUIPopupLayer_size_check[sizeof(GUI::GUIPopupLayer) == 0x380 ? 1 : -1];

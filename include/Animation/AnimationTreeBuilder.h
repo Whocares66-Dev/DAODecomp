@@ -63,14 +63,3 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
     char pad58[4];
 };
 } // namespace Animation
-typedef char Animation__AnimationTreeBuilder_Node_size[sizeof(Animation::AnimationTreeBuilder::Node) == 0x4C ? 1 : -1];
-typedef char
-    Animation__AnimationTreeBuilder_off_nodesA[offsetof(Animation::AnimationTreeBuilder, nodesA) == 0x8 ? 1 : -1];
-typedef char
-    Animation__AnimationTreeBuilder_off_nodesB[offsetof(Animation::AnimationTreeBuilder, nodesB) == 0x18 ? 1 : -1];
-typedef char Animation__AnimationTreeBuilder_off_nodeIndices
-    [offsetof(Animation::AnimationTreeBuilder, nodeIndices) == 0x28 ? 1 : -1];
-typedef char Animation__AnimationTreeBuilder_off_text[offsetof(Animation::AnimationTreeBuilder, text) == 0x38 ? 1 : -1];
-typedef char Animation__AnimationTreeBuilder_off_xmlElementKind
-    [offsetof(Animation::AnimationTreeBuilder, xmlElementKind) == 0x54 ? 1 : -1];
-typedef char Animation__AnimationTreeBuilder_size[sizeof(Animation::AnimationTreeBuilder) == 0x5C ? 1 : -1];

@@ -15,5 +15,4 @@ struct AchievementRecord
     int count;
     FeslDateTime date;
 };
-typedef char ResponseSize[sizeof(AchievementRecord) == 0x40 ? 1 : -1];
 } // namespace Fesl

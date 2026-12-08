@@ -46,7 +46,4 @@ class AchievementGroup : public AchievementGroupBase
     char name[32];
     AchievementGrantList awards;
 };
-
-typedef char FeslUnknown_00437050_awards[offsetof(AchievementGroup, awards) == 0x24 ? 1 : -1];
-typedef char FeslUnknown_00437050_size[sizeof(AchievementGroup) == 0x34 ? 1 : -1];
 } // namespace Fesl

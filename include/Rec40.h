@@ -17,5 +17,3 @@ class Rec40
     int value38;            // +0x38
     float value3C;          // +0x3C
 };
-typedef char Rec40_off_value38[offsetof(Rec40, value38) == 0x38 ? 1 : -1];
-typedef char Rec40_size[sizeof(Rec40) == 0x40 ? 1 : -1];

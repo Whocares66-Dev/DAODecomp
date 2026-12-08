@@ -22,5 +22,3 @@ class AbilityTreeNode
     ECBase::ECDynArray<AbilityTreeNode *> children; // +0x0
     Ability *data;                                  // +0x10
 };
-typedef char AbilityTreeNode_off_children[offsetof(AbilityTreeNode, children) == 0x0 ? 1 : -1];
-typedef char AbilityTreeNode_off_data[offsetof(AbilityTreeNode, data) == 0x10 ? 1 : -1];

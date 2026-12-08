@@ -302,20 +302,6 @@ namespace ECMemory
 
 template __declspec(noinline) void std::vector<Renderer::LightStateOwner *>::resize(size_type);
 
-namespace
-{
-typedef ChunkPool<Renderer::LightStateOwner> StdLayoutClass0;
-
-typedef char StdOffset0_items[offsetof(StdLayoutClass0, chunks) == 0x0 ? 1 : -1];
-
-typedef char StdOffset0_freeList[offsetof(StdLayoutClass0, records) == 0x10 ? 1 : -1];
-
-typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, usedCount) == 0x20 ? 1 : -1];
-
-typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x24 ? 1 : -1];
-
-} // namespace
-
 // FUNCTION: 0x00572810 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong
 template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong()
 {

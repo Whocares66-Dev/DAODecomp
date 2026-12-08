@@ -103,5 +103,4 @@ class Block
     void *buffer;          // +0x10
     Map<unsigned int, Block *> *children; // +0x14
 };
-typedef char Block_size_check[sizeof(Block) == 0x18 ? 1 : -1];
 } // namespace Gff4

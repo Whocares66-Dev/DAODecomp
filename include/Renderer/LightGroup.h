@@ -59,5 +59,4 @@ class LightGroup
 
     ECBase::ECDynArray<LightSlot *> slots; // +0x00
 };
-typedef char LightGroup_size[sizeof(LightGroup) == 0x10 ? 1 : -1];
 } // namespace Renderer

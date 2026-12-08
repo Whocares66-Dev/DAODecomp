@@ -33,6 +33,4 @@ class EndpointAddress : public Serializable
     unsigned short port;
 };
 
-typedef char FeslUnknown_0041CD10_size[sizeof(EndpointAddress) == 0xC ? 1 : -1];
-
 } // namespace Fesl

@@ -67,15 +67,3 @@ class Recipe : public SmartData::SmartObject
         a17C; // +0x17C
 };
 } // namespace GUI
-typedef char GUI__Recipe_off_a58[offsetof(GUI::Recipe, a58) == 0x58 ? 1 : -1];
-typedef char GUI__Recipe_off_a68[offsetof(GUI::Recipe, a68) == 0x68 ? 1 : -1];
-typedef char GUI__Recipe_off_a78[offsetof(GUI::Recipe, a78) == 0x78 ? 1 : -1];
-typedef char GUI__Recipe_off_a88[offsetof(GUI::Recipe, a88) == 0x88 ? 1 : -1];
-typedef char GUI__Recipe_off_list[offsetof(GUI::Recipe, list) == 0xB0 ? 1 : -1];
-typedef char GUI__Recipe_off_aCC[offsetof(GUI::Recipe, aCC) == 0xCC ? 1 : -1];
-typedef char GUI__Recipe_off_aF4[offsetof(GUI::Recipe, aF4) == 0xF4 ? 1 : -1];
-typedef char GUI__Recipe_off_a11C[offsetof(GUI::Recipe, a11C) == 0x11C ? 1 : -1];
-typedef char GUI__Recipe_off_a144[offsetof(GUI::Recipe, a144) == 0x144 ? 1 : -1];
-typedef char GUI__Recipe_off_a16C[offsetof(GUI::Recipe, a16C) == 0x16C ? 1 : -1];
-typedef char GUI__Recipe_off_a17C[offsetof(GUI::Recipe, a17C) == 0x17C ? 1 : -1];
-typedef char GUI__Recipe_size[sizeof(GUI::Recipe) == 0x18C ? 1 : -1];

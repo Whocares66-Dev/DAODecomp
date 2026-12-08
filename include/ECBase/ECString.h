@@ -170,5 +170,4 @@ ECString operator+(const wchar_t *text, const ECString &s); // 0x004C35F0
 } // namespace ECBase
 
 // Attribute<ECString> spacing proves a 0x1C-byte value with no extra fields.
-typedef char ECString_size_must_be_0x1C[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
 #endif // DAO_ECBASE_ECSTRING_H

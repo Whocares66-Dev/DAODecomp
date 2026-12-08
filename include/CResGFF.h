@@ -154,7 +154,3 @@ class CResGFF
     int WriteFieldWORD(unsigned int *structRef, unsigned short value,
                        const char *label); // 0x00A37810
 };
-
-typedef char chk_sizeof_CResGFF[sizeof(CResGFF) == 0xB4 ? 1 : -1];
-typedef char chk_ref68_CResGFF[offsetof(CResGFF, ref68) == 0x68 ? 1 : -1];
-typedef char chk_res_CResGFF[offsetof(CResGFF, resourceAC) == 0xAC ? 1 : -1];

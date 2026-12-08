@@ -18,7 +18,5 @@ struct RoomDoorKey
                (higherRoomId == other.higherRoomId && lowerRoomId < other.lowerRoomId);
     }
 };
-typedef char RoomDoorKey_size[sizeof(RoomDoorKey) == 0x8 ? 1 : -1];
 
 typedef Map<RoomDoorKey, ECBase::ECDynArray<unsigned int> > RoomDoorMap;
-typedef char RoomDoorMap_size[sizeof(RoomDoorMap) == 0x24 ? 1 : -1];

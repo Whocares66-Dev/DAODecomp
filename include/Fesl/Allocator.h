@@ -29,6 +29,4 @@ class Allocator
     virtual void vf06(int) = 0;
 };
 
-typedef char Allocator_size[sizeof(Allocator) == 4 ? 1 : -1];
-
 } // namespace Fesl

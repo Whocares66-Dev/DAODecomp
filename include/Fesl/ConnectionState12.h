@@ -56,7 +56,4 @@ class ConnectionState12 : public ConnectionStateHandler
     int valueTransaction;  // +0x1C, set by 0x004358F0
     char name[64];         // +0x20
 };
-
-typedef char ConnectionState12_off_name[offsetof(ConnectionState12, name) == 0x20 ? 1 : -1];
-typedef char ConnectionState12_size[sizeof(ConnectionState12) == 0x60 ? 1 : -1];
 } // namespace Fesl

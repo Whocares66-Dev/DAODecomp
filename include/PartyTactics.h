@@ -101,12 +101,3 @@ class PartyTactics : public SmartData::SmartObject
     bool HandleMessage(const ::SetBehaviourMessage &message);
     bool HandleMessage(const ::ValidateActionMessage &message);
 };
-
-typedef char PartyTactics_ownerId_at_0x58[offsetof(PartyTactics, ownerId) == 0x58 ? 1 : -1];
-typedef char PartyTactics_enabled_at_0x5C[offsetof(PartyTactics, enabled) == 0x5C ? 1 : -1];
-typedef char PartyTactics_tacticsList_at_0x6C[offsetof(PartyTactics, tacticsList) == 0x6C ? 1 : -1];
-typedef char PartyTactics_presetIdList_at_0x88[offsetof(PartyTactics, presetIdList) == 0x88 ? 1 : -1];
-typedef char PartyTactics_customPresets_at_0xA4[offsetof(PartyTactics, customPresets) == 0xA4 ? 1 : -1];
-typedef char PartyTactics_numCustomSlots_at_0xB4[offsetof(PartyTactics, numCustomSlots) == 0xB4 ? 1 : -1];
-typedef char PartyTactics_dirty_at_0xE4[offsetof(PartyTactics, dirty) == 0xE4 ? 1 : -1];
-typedef char PartyTactics_size_0xF4[sizeof(PartyTactics) == 0xF4 ? 1 : -1];

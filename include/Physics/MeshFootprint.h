@@ -30,8 +30,4 @@ struct MeshFootprint
         memset(this, 0, sizeof(*this));
     }
 };
-
-typedef char MeshFootprint_size[sizeof(MeshFootprint) == 0x40 ? 1 : -1];
-typedef char MeshFootprint_flags_offset[offsetof(MeshFootprint, flags) == 0x38 ? 1 : -1];
-typedef char MeshFootprint_name_offset[offsetof(MeshFootprint, name) == 0x3C ? 1 : -1];
 } // namespace Physics

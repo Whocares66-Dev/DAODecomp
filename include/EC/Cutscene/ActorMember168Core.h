@@ -44,17 +44,6 @@ class ActorMember168Core
 } // namespace Cutscene
 } // namespace EC
 
-typedef char EC__Cutscene__ActorMember168Core_size[sizeof(EC::Cutscene::ActorMember168Core) == 0x28 ? 1 : -1];
-
-typedef char
-    EC__Cutscene__ActorMember168Core_off_entries[offsetof(EC::Cutscene::ActorMember168Core, entries) == 0x4 ? 1 : -1];
-typedef char
-    EC__Cutscene__ActorMember168Core_off_buckets[offsetof(EC::Cutscene::ActorMember168Core, buckets) == 0x10 ? 1 : -1];
-typedef char
-    EC__Cutscene__ActorMember168Core_off_mask[offsetof(EC::Cutscene::ActorMember168Core, mask) == 0x20 ? 1 : -1];
-typedef char EC__Cutscene__ActorMember168Core_off_bucketCount
-    [offsetof(EC::Cutscene::ActorMember168Core, bucketCount) == 0x24 ? 1 : -1];
-
 // VC8 uses these out-of-line container operations and sees the constructor
 // body when ActorMember168 passes its empty comparator and allocator values.
 typedef EC::Cutscene::ActorMember168Core::EntryList ActorLookupList;

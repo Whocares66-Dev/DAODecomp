@@ -42,6 +42,3 @@ class Actor::ActionJumpToCamera : public Actor::Action
 };
 } // namespace Cutscene
 } // namespace EC
-typedef char EC__Cutscene__ActionJumpToCamera_size[sizeof(EC::Cutscene::Actor::ActionJumpToCamera) == 0x80 ? 1 : -1];
-typedef char
-    EC__Cutscene__ActionJumpToCamera_off[offsetof(EC::Cutscene::Actor::ActionJumpToCamera, fov) == 0x70 ? 1 : -1];

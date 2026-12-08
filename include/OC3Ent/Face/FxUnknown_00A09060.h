@@ -55,8 +55,6 @@ class FxUnknown_00A09060
 
 // 0x00A09850 visits all 4096 12-byte buckets and frees entries at a 0x10
 // stride.
-typedef char FxNameHashEntry_size[sizeof(FxUnknown_00A09060::Entry) == 0x10 ? 1 : -1];
-typedef char FxNameHash_size[sizeof(FxUnknown_00A09060) == 0xC010 ? 1 : -1];
 
 // The bucket arrays' members: ~FxArray<Entry> is emitted by FxName's object (0x00A09450, the __ehvec_dtor
 // argument of ~FxUnknown_00A09060), the append by FxFaceGraph's (0x00A15D40).

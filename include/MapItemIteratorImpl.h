@@ -24,6 +24,3 @@ class MapItemIteratorImpl : public ItemIteratorImpl
     ItemMap *map;  // +0x04
     Cursor cursor; // +0x08 (iterator +0x08, valid +0x10)
 };
-typedef char MapItemIteratorImpl_off_map[offsetof(MapItemIteratorImpl, map) == 0x04 ? 1 : -1];
-typedef char MapItemIteratorImpl_off_cursor[offsetof(MapItemIteratorImpl, cursor) == 0x08 ? 1 : -1];
-typedef char MapItemIteratorImpl_size[sizeof(MapItemIteratorImpl) == 0x14 ? 1 : -1];

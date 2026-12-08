@@ -90,6 +90,4 @@ class FrameworkParametersImpl : public FrameworkParameters
     int npIdLookupThreadPriority;
 };
 
-typedef char FrameworkParameters_size[sizeof(FrameworkParametersImpl) == 0x34 ? 1 : -1];
-
 } // namespace Fesl

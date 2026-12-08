@@ -74,11 +74,3 @@ class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer
     bool unk9C;                          // +0x9C
 };
 } // namespace EclipsePrivate
-typedef char EclipsePrivate__CContentRenderer_FMOD_off_unk40
-    [offsetof(EclipsePrivate::CContentRenderer_FMOD, speakerMode) == 0x40 ? 1 : -1];
-typedef char EclipsePrivate__CContentRenderer_FMOD_off_categoryProject
-    [offsetof(EclipsePrivate::CContentRenderer_FMOD, categoryProject) == 0x44 ? 1 : -1];
-typedef char EclipsePrivate__CContentRenderer_FMOD_off_names
-    [offsetof(EclipsePrivate::CContentRenderer_FMOD, names) == 0x48 ? 1 : -1];
-typedef char EclipsePrivate__CContentRenderer_FMOD_off_unk9C
-    [offsetof(EclipsePrivate::CContentRenderer_FMOD, unk9C) == 0x9C ? 1 : -1];

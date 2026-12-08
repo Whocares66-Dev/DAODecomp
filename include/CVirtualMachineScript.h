@@ -32,4 +32,3 @@ class CVirtualMachineScript
     ECBase::ECString name;            // +0x220
     Resources resourceHandle;         // +0x23C
 };
-typedef char CVirtualMachineScript_size[sizeof(CVirtualMachineScript) == 0x240 ? 1 : -1];

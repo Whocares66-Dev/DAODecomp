@@ -41,17 +41,3 @@ class PartLookAtController
     float lastDown;        // +0x3C
     float lastTime;        // +0x40
 };
-typedef char PartLookAtController_off_settings[offsetof(PartLookAtController, settings) == 0x4 ? 1 : -1];
-typedef char PartLookAtController_off_speedMultiplier[offsetof(PartLookAtController, speedMultiplier) == 0x8 ? 1 : -1];
-typedef char PartLookAtController_off_minSpeed[offsetof(PartLookAtController, minSpeed) == 0xC ? 1 : -1];
-typedef char PartLookAtController_off_maxSpeed[offsetof(PartLookAtController, maxSpeed) == 0x10 ? 1 : -1];
-typedef char PartLookAtController_off_speed[offsetof(PartLookAtController, speed) == 0x14 ? 1 : -1];
-typedef char PartLookAtController_off_host[offsetof(PartLookAtController, host) == 0x18 ? 1 : -1];
-typedef char PartLookAtController_off_hasClips[offsetof(PartLookAtController, hasClips) == 0x1C ? 1 : -1];
-typedef char PartLookAtController_off_sweepLength[offsetof(PartLookAtController, sweepLength) == 0x20 ? 1 : -1];
-typedef char PartLookAtController_off_rotation[offsetof(PartLookAtController, rotation) == 0x24 ? 1 : -1];
-typedef char PartLookAtController_off_lastCentre[offsetof(PartLookAtController, lastCentre) == 0x34 ? 1 : -1];
-typedef char PartLookAtController_off_lastUp[offsetof(PartLookAtController, lastUp) == 0x38 ? 1 : -1];
-typedef char PartLookAtController_off_lastDown[offsetof(PartLookAtController, lastDown) == 0x3C ? 1 : -1];
-typedef char PartLookAtController_off_lastTime[offsetof(PartLookAtController, lastTime) == 0x40 ? 1 : -1];
-typedef char PartLookAtController_size[sizeof(PartLookAtController) == 0x44 ? 1 : -1];

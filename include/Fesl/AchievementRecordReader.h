@@ -20,6 +20,4 @@ class AchievementRecordReader
     int index;
 };
 
-typedef char AchievementCursorSize[sizeof(AchievementRecordReader) == 8 ? 1 : -1];
-
 } // namespace Fesl

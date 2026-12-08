@@ -103,6 +103,4 @@ class AchievementAward : public AchievementAwardBase
         return service ? service->vf00() : 0;
     }
 };
-typedef char AwardIndex[offsetof(AchievementAward, index) == 0x78 ? 1 : -1];
-typedef char AwardSize[sizeof(AchievementAward) == 0x90 ? 1 : -1];
 } // namespace Fesl

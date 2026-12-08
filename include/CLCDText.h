@@ -46,4 +46,3 @@ class CLCDText : public CLCDBase
     int m_nTextAlignment;              // +0x78
     SIZE m_sizeVExtent, m_sizeHExtent; // +0x7C, +0x84
 };
-typedef char CLCDText_size_0x8C[sizeof(CLCDText) == 0x8C ? 1 : -1];

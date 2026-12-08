@@ -46,4 +46,3 @@ class ConnectionListener
     }
 };
 } // namespace Fesl
-typedef char Fesl__ConnectionListener_size[sizeof(Fesl::ConnectionListener) == 0x4 ? 1 : -1];

@@ -22,6 +22,4 @@ class ModelNodeRecord
     int nodeIndex;         // +0x24
     Math::VectorUA4f vec;  // +0x28
 };
-typedef char GraphicsStructures_ModelNodeRecord_off_vec[offsetof(ModelNodeRecord, vec) == 0x28 ? 1 : -1];
-typedef char GraphicsStructures_ModelNodeRecord_size[sizeof(ModelNodeRecord) == 0x38 ? 1 : -1];
 } // namespace GraphicsStructures

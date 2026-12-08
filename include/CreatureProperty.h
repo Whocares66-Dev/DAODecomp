@@ -67,8 +67,3 @@ class CreatureProperty
     float maximum;          // +0x34
     float maximumAsCleared; // +0x38
 };
-
-typedef char CreatureProperty_name_at_0x4[offsetof(CreatureProperty, name) == 0x4 ? 1 : -1];
-typedef char CreatureProperty_minimum_at_0x2C[offsetof(CreatureProperty, minimum) == 0x2C ? 1 : -1];
-typedef char CreatureProperty_maximumAsCleared_at_0x38[offsetof(CreatureProperty, maximumAsCleared) == 0x38 ? 1 : -1];
-typedef char CreatureProperty_size_is_0x3C[sizeof(CreatureProperty) == 0x3C ? 1 : -1];

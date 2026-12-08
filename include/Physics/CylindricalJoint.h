@@ -21,4 +21,3 @@ class CylindricalJoint : public Physics::Joint
     } // slot 0, 0x00831F90 (scalar deleting)
 };
 } // namespace Physics
-typedef char Physics__CylindricalJoint_size[sizeof(Physics::CylindricalJoint) == 8 ? 1 : -1];

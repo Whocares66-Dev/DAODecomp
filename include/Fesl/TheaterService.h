@@ -145,6 +145,4 @@ class TheaterService : public TxnService, public HubService
     void FUN_00428E90(TxnPacket *fields, int status); // 0x00428E90
 };
 
-typedef char FeslUnknown_00428B40_size[sizeof(TheaterService) == 0xC ? 1 : -1];
-
 } // namespace Fesl

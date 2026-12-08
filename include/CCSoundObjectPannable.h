@@ -24,8 +24,3 @@ class CCSoundObjectPannable : public CCSoundObject
     float positionUpdateTimer;     // +0x4D0
     int pad4D4[3];
 };
-
-typedef char CCSoundObjectPannable_lastListenerPosition_at_0x4C0
-    [offsetof(CCSoundObjectPannable, lastListenerPosition) == 0x4C0 ? 1 : -1];
-typedef char CCSoundObjectPannable_positionUpdateTimer_at_0x4D0
-    [offsetof(CCSoundObjectPannable, positionUpdateTimer) == 0x4D0 ? 1 : -1];

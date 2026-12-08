@@ -19,9 +19,3 @@ class TextureShape
     int e; // +0x10
 };
 } // namespace TexManager
-typedef char TexManager__TextureShape_off_a[offsetof(TexManager::TextureShape, a) == 0x0 ? 1 : -1];
-typedef char TexManager__TextureShape_off_b[offsetof(TexManager::TextureShape, b) == 0x4 ? 1 : -1];
-typedef char TexManager__TextureShape_off_c[offsetof(TexManager::TextureShape, c) == 0x8 ? 1 : -1];
-typedef char TexManager__TextureShape_off_d[offsetof(TexManager::TextureShape, d) == 0xC ? 1 : -1];
-typedef char TexManager__TextureShape_off_e[offsetof(TexManager::TextureShape, e) == 0x10 ? 1 : -1];
-typedef char TexManager__TextureShape_size[sizeof(TexManager::TextureShape) == 0x14 ? 1 : -1];

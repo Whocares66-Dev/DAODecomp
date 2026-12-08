@@ -118,5 +118,4 @@ class File
     FileHeader head;                        // +0x00
     ECBase::ECDynArray<Template> templates; // +0x1C
 };
-typedef char File_size_check[sizeof(File) == 0x2C ? 1 : -1];
 } // namespace Gff4

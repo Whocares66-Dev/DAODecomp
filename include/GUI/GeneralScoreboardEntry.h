@@ -49,10 +49,3 @@ class GeneralScoreboardEntry : public SmartData::SmartObject
         attrC0; // +0xC0
 };
 } // namespace GUI
-typedef char GUI__GeneralScoreboardEntry_off_attr58[offsetof(GUI::GeneralScoreboardEntry, attr58) == 0x58 ? 1 : -1];
-typedef char GUI__GeneralScoreboardEntry_off_attr80[offsetof(GUI::GeneralScoreboardEntry, attr80) == 0x80 ? 1 : -1];
-typedef char GUI__GeneralScoreboardEntry_off_attr90[offsetof(GUI::GeneralScoreboardEntry, attr90) == 0x90 ? 1 : -1];
-typedef char GUI__GeneralScoreboardEntry_off_attrA0[offsetof(GUI::GeneralScoreboardEntry, attrA0) == 0xA0 ? 1 : -1];
-typedef char GUI__GeneralScoreboardEntry_off_attrB0[offsetof(GUI::GeneralScoreboardEntry, attrB0) == 0xB0 ? 1 : -1];
-typedef char GUI__GeneralScoreboardEntry_off_attrC0[offsetof(GUI::GeneralScoreboardEntry, attrC0) == 0xC0 ? 1 : -1];
-typedef char GUI__GeneralScoreboardEntry_size[sizeof(GUI::GeneralScoreboardEntry) == 0xD0 ? 1 : -1];

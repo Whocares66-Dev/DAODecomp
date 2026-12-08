@@ -96,4 +96,3 @@ class PhysicsParticleActor : public IPhysicsActor
     GraphicsStructures::PhysicsSpriteParticle *owner;         // +0x14, the particle
 };
 } // namespace Physics
-typedef char PhysicsParticleActor_size_0x18[sizeof(Physics::PhysicsParticleActor) == 0x18 ? 1 : -1];

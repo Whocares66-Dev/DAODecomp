@@ -12,4 +12,3 @@ class IKDNode
     }                   // new slot 0, 0x0067A5C0
     virtual int vf04(); // new slot 1, 0x004CCAE0
 };
-typedef char IKDNode_size[sizeof(IKDNode) == 0x4 ? 1 : -1];

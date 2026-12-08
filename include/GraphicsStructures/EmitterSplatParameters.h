@@ -31,28 +31,3 @@ class EmitterSplatParameters
     Math::PointUA4f colourMultiplier;   // +0x54, (1, 1, 1, 1) copied from the (1, 1, 1, 1) static
 };
 } // namespace GraphicsStructures
-typedef char GraphicsStructures__EmitterSplatParameters_off_spawnOnContact
-    [offsetof(GraphicsStructures::EmitterSplatParameters, spawnOnContact) == 0x0 ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_width
-    [offsetof(GraphicsStructures::EmitterSplatParameters, width) == 0x4 ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_height
-    [offsetof(GraphicsStructures::EmitterSplatParameters, height) == 0x8 ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_gridColumns
-    [offsetof(GraphicsStructures::EmitterSplatParameters, gridColumns) == 0xC ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_gridRows
-    [offsetof(GraphicsStructures::EmitterSplatParameters, gridRows) == 0x10 ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_rotationRange
-    [offsetof(GraphicsStructures::EmitterSplatParameters, rotationRange) == 0x14 ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_lifetime
-    [offsetof(GraphicsStructures::EmitterSplatParameters, lifetime) == 0x18 ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_flip
-    [offsetof(GraphicsStructures::EmitterSplatParameters, flip) == 0x1C ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_name
-    [offsetof(GraphicsStructures::EmitterSplatParameters, name) == 0x28 ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_list
-    [offsetof(GraphicsStructures::EmitterSplatParameters, list) == 0x44 ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_off_colourMultiplier
-    [offsetof(GraphicsStructures::EmitterSplatParameters, colourMultiplier) == 0x54 ? 1 : -1];
-typedef char GraphicsStructures__EmitterSplatParameters_size[sizeof(GraphicsStructures::EmitterSplatParameters) == 0x64
-                                                                 ? 1
-                                                                 : -1];

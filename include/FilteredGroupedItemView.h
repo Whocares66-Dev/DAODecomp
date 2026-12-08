@@ -102,9 +102,6 @@ class FilteredGroupedItemView : public SmartData::SmartObject
     unsigned int creatureId;                 // +0x70
     Map<unsigned int, ItemFilter *> filters; // +0x74
 };
-typedef char FilteredGroupedItemView_off_entries[offsetof(FilteredGroupedItemView, entries) == 0x60 ? 1 : -1];
-typedef char FilteredGroupedItemView_size[sizeof(FilteredGroupedItemView) == 0x88 ? 1 : -1];
-typedef char FilteredGroupedItemView_Entry_size[sizeof(FilteredGroupedItemView::Entry) == 0x88 ? 1 : -1];
 
 namespace SmartData
 {

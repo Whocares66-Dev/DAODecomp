@@ -10,5 +10,3 @@ class ItemFilterPlot : public ItemFilter
                                      // the vftable 0xB24930. Accept 0x0080E100 reads byte +0x2C4 of the ITEM
                                      // argument, not of this.
 };
-
-typedef char ItemFilterPlot_size[sizeof(ItemFilterPlot) == 4 ? 1 : -1];

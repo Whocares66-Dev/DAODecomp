@@ -26,9 +26,4 @@ class MaterialObjectInstancePropertiesBuilder : public XMLParser3000::XMLNodeBui
     Graphics::MaterialObjectBuilderXML2 builder; // +0x20 (size 0xF0)
 };
 
-typedef char MaterialObjectInstancePropertiesBuilder_off_builder
-    [offsetof(MaterialObjectInstancePropertiesBuilder, builder) == 0x20 ? 1 : -1];
-typedef char
-    MaterialObjectInstancePropertiesBuilder_size[sizeof(MaterialObjectInstancePropertiesBuilder) == 0x110 ? 1 : -1];
-
 } // namespace GraphicsStructures

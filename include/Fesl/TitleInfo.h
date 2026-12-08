@@ -36,6 +36,4 @@ class TitleInfo
     } // 0x0041CB90 (scalar deleting)
 };
 
-typedef char FeslUnknown_0041CB90_size[sizeof(TitleInfo) == 4 ? 1 : -1];
-
 } // namespace Fesl

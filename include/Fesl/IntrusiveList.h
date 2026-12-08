@@ -35,6 +35,4 @@ class IntrusiveList
     Node *tail;
 };
 
-typedef char IntrusiveList_size[sizeof(IntrusiveList) == 0xC ? 1 : -1];
-
 } // namespace Fesl

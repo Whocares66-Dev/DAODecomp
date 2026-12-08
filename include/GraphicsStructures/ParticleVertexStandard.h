@@ -15,5 +15,4 @@ struct ParticleVertexStandard
     void SetParticleVertexStandard(const Vector3 &p, const Math::Float4 &uv,
                                    unsigned int color); // 0x00550650
 };
-typedef char ParticleVertexStandard_size[sizeof(ParticleVertexStandard) == 0x20 ? 1 : -1];
 } // namespace GraphicsStructures

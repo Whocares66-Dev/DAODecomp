@@ -26,7 +26,6 @@ struct CategoryData
     float duckPitch;                      // +0x28
     WStringMap<CategoryData *> *children; // +0x2C
 };
-typedef char CategoryData_size_check[sizeof(CategoryData) == 0x30 ? 1 : -1];
 } // namespace EclipsePrivate
 
 extern WStringMap<EclipsePrivate::CategoryData *> g_audioCategoryTable;

@@ -15,5 +15,3 @@ class ExpatParser
     void *parser;
 };
 } // namespace XMLParser2
-
-typedef char XMLParser2_ExpatParser_size_0x4[sizeof(XMLParser2::ExpatParser) == 0x4 ? 1 : -1];

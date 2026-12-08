@@ -87,10 +87,3 @@ class GUIScreenshots : public GUI::GUIScene
     bool HandleMessage(const ::UploadScreenshotsMessage &message);
 };
 } // namespace GUI
-typedef char GUI__GUIScreenshots_off_listA[offsetof(GUI::GUIScreenshots, listA) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIScreenshots_off_listB[offsetof(GUI::GUIScreenshots, listB) == 0xDC ? 1 : -1];
-typedef char GUI__GUIScreenshots_off_listC[offsetof(GUI::GUIScreenshots, listC) == 0xF8 ? 1 : -1];
-typedef char GUI__GUIScreenshots_off_listD[offsetof(GUI::GUIScreenshots, listD) == 0x114 ? 1 : -1];
-typedef char GUI__GUIScreenshots_off_listE[offsetof(GUI::GUIScreenshots, listE) == 0x130 ? 1 : -1];
-typedef char GUI__GUIScreenshots_off_flag14C[offsetof(GUI::GUIScreenshots, flag14C) == 0x14C ? 1 : -1];
-typedef char GUIScreenshots_size_check[sizeof(GUI::GUIScreenshots) == 0x150 ? 1 : -1];

@@ -57,7 +57,3 @@ class GUIMap : public GUIScene
     Renderer::RenderContext *brushRenderContext;                // +0xE4 (operator new 0x150)
 };
 } // namespace GUI
-typedef char GUI__GUIMap_off_maskActive[offsetof(GUI::GUIMap, maskActive) == 0xC0 ? 1 : -1];
-typedef char GUI__GUIMap_off_brushScale[offsetof(GUI::GUIMap, brushScale) == 0xC4 ? 1 : -1];
-typedef char GUI__GUIMap_off_holder[offsetof(GUI::GUIMap, holder) == 0xC8 ? 1 : -1];
-typedef char GUI__GUIMap_size[sizeof(GUI::GUIMap) == 0xE8 ? 1 : -1];

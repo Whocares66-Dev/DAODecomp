@@ -7671,7 +7671,6 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
             }
         }
         // The triangle endpoints have gone out of use. Perception reuses both vector slots.
-        typedef char PerceptionFits[sizeof(PerceivedBody) <= sizeof(RingEndpoints) ? 1 : -1];
         PerceivedBody &body = *new (&endpoints) PerceivedBody;
         int id = perceivedIds.Begin(body.it);
         body.position.x = 0;

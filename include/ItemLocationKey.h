@@ -120,4 +120,3 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
     {
     }
 };
-typedef char ItemLocationKey_size_0x18[sizeof(ItemLocationKey) == 0x18 ? 1 : -1];

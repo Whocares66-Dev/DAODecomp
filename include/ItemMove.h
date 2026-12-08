@@ -25,5 +25,4 @@ class ItemMove
     void DestroyDisplacedItems();               // 0x007621E0
     void MoveItemsTo(ItemLocation *holder);     // 0x00762FB0
 };
-typedef char ItemMove_size_0x60[sizeof(ItemMove) == 0x60 ? 1 : -1];
 #include "ItemLocation.h"

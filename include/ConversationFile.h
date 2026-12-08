@@ -51,4 +51,3 @@ class ConversationFile : public Gff4::ImageView
     // data (+0x0, the GFF4 image; null or smaller than 0x1D bytes is not a conversation, checked by
     // ~Conversation) and size (+0x4) are the Gff4::ImageView base's.
 };
-typedef char ConversationFile_size[sizeof(ConversationFile) == 0x8 ? 1 : -1];

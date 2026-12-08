@@ -14,6 +14,4 @@ struct NameActivation
     NameRequest record; // +0x04
 };
 
-typedef char NameActivation_size[sizeof(NameActivation) == 0x50 ? 1 : -1];
-
 } // namespace Fesl
