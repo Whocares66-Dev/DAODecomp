@@ -37,7 +37,7 @@ class G2DA : public C2DASource
     virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int *out);
     void FreeImage();
     void Release();
-    int FindRowAndColumn(int rowId, unsigned int columnHash, int *outRow, int *outColumn);
+    int FindRowAndColumn(int rowId, unsigned int columnHash, int *outRow, unsigned int *outColumn);
     G2DA(const ECBase::ECString &name);
     bool GetRowStruct(int rowIndex, Gff4::StructReader *out);
     bool NumberRows(unsigned int first);

@@ -120,7 +120,7 @@ void G2DA::Release()
 
 // From src/Resources/0x004ECE30_G2DA_FindRowAndColumn.cpp
 // FUNCTION: 0x004ECE30
-int G2DA::FindRowAndColumn(int rowId, unsigned int columnHash, int *outRow, int *outColumn)
+int G2DA::FindRowAndColumn(int rowId, unsigned int columnHash, int *outRow, unsigned int *outColumn)
 {
     *outRow = FindRow(rowId);
     *outColumn = FindColumn(columnHash);
@@ -136,7 +136,7 @@ int G2DA::FindRowAndColumn(int rowId, unsigned int columnHash, int *outRow, int 
 bool G2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int *out)
 {
     int row;
-    int col;
+    unsigned int col;
     if ((unsigned char)FindRowAndColumn(rowId, columnHash, &row, &col))
     {
         return GetCellTypeByIndices(row, col, out);
@@ -186,7 +186,7 @@ bool G2DA::Reset()
 // FUNCTION: 0x004ED000
 bool G2DA::GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString *out)
 {
-    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, (int *)&columnHash))
+    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
     {
         return (this)->GetStringByIndices(rowId, (int)columnHash, out);
     }
@@ -197,7 +197,7 @@ bool G2DA::GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString
 // FUNCTION: 0x004ED050
 bool G2DA::GetFloatByRowId(int rowId, unsigned int columnHash, float *out)
 {
-    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, (int *)&columnHash))
+    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
     {
         return GetFloatByIndices(rowId, (int)columnHash, out);
     }
@@ -208,7 +208,7 @@ bool G2DA::GetFloatByRowId(int rowId, unsigned int columnHash, float *out)
 // FUNCTION: 0x004ED0A0
 bool G2DA::GetIntByRowId(int rowId, unsigned int columnHash, int *out)
 {
-    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, (int *)&columnHash))
+    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
     {
         return GetIntByIndices(rowId, columnHash, out);
     }
@@ -219,7 +219,7 @@ bool G2DA::GetIntByRowId(int rowId, unsigned int columnHash, int *out)
 // FUNCTION: 0x004ED0F0
 bool G2DA::GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char *out)
 {
-    bool found = (unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, (int *)&columnHash);
+    bool found = (unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, &columnHash);
     if (found)
     {
         return GetBoolByIndices(rowId, (int)columnHash, out);
