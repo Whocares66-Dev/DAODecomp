@@ -82,8 +82,6 @@ class CProjectile : public CCObject
     void UpdateFlying(float step);           // 0x007E9170
 
     static Vector3f s_gravity; // 0x00C11840 (16-aligned)
-    static const wchar_t *s_spawnHookNodeName;
-    static const wchar_t *s_impactHookNodeName;
 
     bool launched;      // +0x440 0x007E83C7
     bool stuckInTarget; // +0x441 0x007E7CC6

@@ -2418,33 +2418,33 @@ void Physics::PhysicsScene::PopFilter()
     mp->Unlock();
 }
 
-static unsigned char s_applySdkParameters = 0;
-static float s_skinWidth = 0.05f;
-static float s_sleepLinVelSquared = 0.0225f;
-static float s_sleepAngVelSquared = 0.0196f;
-static float s_bounceThreshold = -0.2f;
-static float s_dynFrictScaling = 1.0f;
-static float s_staFrictScaling = 1.0f;
-static float s_sdkParam8 = 0;
-static float s_sdkParam68 = 0;
-static float s_sdkParam69 = 0;
-static float s_sdkParam73 = 0.001f;
 float Physics::PhysicsScene::s_maxTimestep = 0.033333335f;
 int Physics::PhysicsScene::s_maxIterations = 1;
 bool Physics::PhysicsScene::s_accumulateTimeSteps;
-static float s_defaultMaterialValue24 = 0.5f;
-static float s_defaultMaterialValue14 = 0.5f;
-static float s_defaultMaterialValue1C = 0.5f;
-static float s_defaultMaterialValue2C = 0.5f;
-static float s_defaultMaterialValue34 = 0.5f;
 static float s_twoPi = 6.2831855f; // 0x00C1280C: nothing in the exe reads it
-static unsigned char s_enableSse = 0;
 
 // FUNCTION: 0x0082CCC0
 void Physics::PhysicsScene::Simulate()
 {
-    static Physics::StaticVec3 s_upVector = {0, 0, 1, 1};
     static const float s_minStepSeconds = 0.01666666753590107f;
+    static float s_skinWidth = 0.05f;
+    static float s_sleepLinVelSquared = 0.0225f;
+    static float s_sleepAngVelSquared = 0.0196f;
+    static float s_bounceThreshold = -0.2f;
+    static float s_dynFrictScaling = 1.0f;
+    static float s_staFrictScaling = 1.0f;
+    static float s_sdkParam73 = 0.001f;
+    static float s_defaultMaterialValue24 = 0.5f;
+    static float s_defaultMaterialValue14 = 0.5f;
+    static float s_defaultMaterialValue1C = 0.5f;
+    static float s_defaultMaterialValue2C = 0.5f;
+    static float s_defaultMaterialValue34 = 0.5f;
+    static Physics::StaticVec3 s_upVector = {0, 0, 1, 1};
+    static unsigned char s_applySdkParameters = 0;
+    static unsigned char s_enableSse = 0;
+    static float s_sdkParam8 = 0;
+    static float s_sdkParam68 = 0;
+    static float s_sdkParam69 = 0;
     register int one = 1;
     if (s_applySdkParameters == one)
     {

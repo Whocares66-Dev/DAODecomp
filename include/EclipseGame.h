@@ -107,7 +107,6 @@ class EclipseGame
     bool ShutdownSystems();           // 0x004044F0
 
     static int s_exitCode;   // 0x00C1D094
-    static volatile float s_smoothedFps;
     static float s_infinity; // 0x00C1D190: the frame timers' reset value (constructor 0x0040DCB0)
 
     int level;                           // +0x0: -1 0x0040DCDC

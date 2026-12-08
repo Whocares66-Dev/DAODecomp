@@ -4508,6 +4508,7 @@ bool CCCreature::GetSyncTreeName(ECBase::ECString *outName)
 // FUNCTION: 0x006A5200
 bool CCCreature::ThrottleUpdate(float *param_1)
 {
+    static unsigned char s_throttleUpdates = 1;
     UpdateModelOnScreen();
     if (timeSinceFullUpdate < 0.0f)
     {
@@ -6373,6 +6374,7 @@ int Pathfinding::Path::GetPointCount()
 // FUNCTION: 0x006A91E0
 void CCCreature::ForScript_SpawnBodyBag(bool flag)
 {
+    static const char *s_bodyBagTemplateResRef = "gen_ip_bodybag";
     unsigned int none = 0xffffffff;
     if (GetDecayBehaviour() == 3)
     {
@@ -12518,12 +12520,13 @@ void CCCreature::ClearHandItemStealth(CCItem *item)
 // FUNCTION: 0x006BC360
 void CCCreature::ApplyHandItemStealth(CCItem *item)
 {
+    static volatile int s_stealthCrustVfxId = 90284;
     RemoveItemStealthEffect(item);
     item->RemovePropertyVfx(item);
     CGameEffect *effect = new CGameEffect(4);
     if (effect != 0)
     {
-        (effect->durationType) = 4;
+        static_cast<volatile int &>(effect->durationType) = 4;
         effect->SetInteger(0, s_stealthCrustVfxId);
         effect->abilityId = 0x186eb;
         CGameEffect::SetCreatorFromObjectId(effect, item->CGameObject_data.Get());
@@ -14705,9 +14708,6 @@ unsigned int CCCreature::GetOwnerId()
 }
 
 // CCCreature's plain .data, in the exe's order (0x00C021B8..0x00C021CC).
-const char *CCCreature::s_bodyBagTemplateResRef = "gen_ip_bodybag";
-volatile int CCCreature::s_stealthCrustVfxId = 90284;
-unsigned char CCCreature::s_throttleUpdates = 1;
 int g_timeBeforeDecay = 60000;
 int CCCreature::s_corpseFadeMs = 2000;
 int CCCreature::s_corpseDecayStepMs = 1500;

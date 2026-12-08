@@ -179,7 +179,6 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     static const unsigned int s_formatElementSize[41];
     static const int s_samplerStateToD3D[12];
     static const unsigned int s_primitiveTypeToD3D[6];
-    static const unsigned int s_indexFormatToD3D[2];
 
     int renderStateValueTable[0x33];           // +0x04
     int samplerStateValueTable[11];            // +0xD0

@@ -93,7 +93,6 @@ float Partition::s_boundsSmoothing = 0.35f;
 
 float s_overrideReach = 15.0f;
 
-volatile float s_lightAngleLimit = 0.6f;
 
 int s_nearPartitionIndex = -1;
 
@@ -105,7 +104,6 @@ float s_cameraNear = 0.01f;
 
 float s_cameraFar = 10000.0f;
 
-float s_initialBlurWidth = 0.35f;
 
 float s_unusedArgument = 1.0f;
 
@@ -121,15 +119,11 @@ int s_mapFormatCopy = 9;
 
 float s_splitBlendReach = 20.0f;
 
-int s_freezePartitionCells = 0;
 
-float s_cameraMoveThresholdSq = 25.0f;
 
-float s_cameraTurnThresholdCos = 0.95f;
 
 int s_detailLevel = 2;
 
-__declspec(align(16)) volatile float s_speedTreeLightDirection[4] = {0.0f, 0.0f, -1.0f, 1.0f};
 
 Math::Vector4f s_lightDirection(0.0f, 0.0f, -1.0f, 0.0f);
 
@@ -162,13 +156,10 @@ unsigned int s_partitionMask;
 
 unsigned int s_flags;
 
-static float s_speedTreeLightSwitch;
 
 ShaderBuffer s_shaderBuffer;
 
-__m128 s_previousCameraPosition;
 
-__m128 s_previousCameraForward;
 
 } // namespace ShadowMaps
 
@@ -691,6 +682,10 @@ void ResetPartitions()
 // FUNCTION: 0x00452960
 void SetCamera(ICameraInternal *camera)
 {
+    static float s_cameraMoveThresholdSq = 25.0f;
+    static float s_cameraTurnThresholdCos = 0.95f;
+    static __m128 s_previousCameraPosition;
+    static __m128 s_previousCameraForward;
     Math::Vector4f pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -724,6 +719,7 @@ void SetCamera(ICameraInternal *camera)
 // FUNCTION: 0x00452A90
 void SetLightDirection(float *direction)
 {
+    static volatile float s_lightAngleLimit = 0.6f;
     Math::Vector4f out, in;
     in.x = direction[0];
     in.y = direction[1];
@@ -1205,6 +1201,8 @@ namespace ShadowMaps
 void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
 {
     static volatile float s_blurWidth = 0.35f;
+    static __declspec(align(16)) volatile float s_speedTreeLightDirection[4] = {0.0f, 0.0f, -1.0f, 1.0f};
+    static float s_speedTreeLightSwitch;
     if (s_flags & 0x10)
     {
         SetEnabled(1);
@@ -1353,6 +1351,7 @@ void CollectCasters(ECBase::ECDynArray<Graphics::IRenderableNode *> *out)
 // FUNCTION: 0x00453F20
 void UpdatePartitionCells(Umbra::Cell *cell)
 {
+    static int s_freezePartitionCells = 0;
     if (cell != 0 && s_freezePartitionCells == 0 && s_partitionCount == 2)
     {
         s_partitions[0].SetCellAndCamera(&s_unusedArgument, cell);
@@ -1376,6 +1375,7 @@ Renderer::FrameBufferStage::FrameBufferStage(const ECBase::ECString &n, int e)
 // FUNCTION: 0x00454510
 void Renderer::ShadowMaps::CreateBlurFilters()
 {
+    static float s_initialBlurWidth = 0.35f;
     if (s_partitions && s_effect && !s_temporaryTarget)
     {
         s_temporaryTarget = (FBRenderTargetResource *)CreateFrameBufferResource(L"ISMTemporaryTarget", 0);
