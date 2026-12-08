@@ -1623,7 +1623,7 @@ struct Pred
 {
     bool operator()(CCWayPoint *a, CCWayPoint *b) const
     {
-        return static_cast<const CCWayPoint *>(a)->tagText < static_cast<const CCWayPoint *>(b)->tagText;
+        return static_cast<const CCWayPoint *>(a)->tagText < (b)->tagText;
     }
 };
 

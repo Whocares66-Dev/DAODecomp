@@ -25,5 +25,5 @@ float Math::Vector4f::Distance2D(const Vector4f *a, const Vector4f *b)
     _mm_store_ps(r, d);
     float zero = 0.0f;
     float s = (r[0] * r[0] + r[1] * r[1]) + zero * zero;
-    return (float)sqrt(s);
+    return sqrt(s);
 }

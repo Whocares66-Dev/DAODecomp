@@ -599,7 +599,7 @@ void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValu
     {
         FileHeader *header = GetQword_0x0(&local)->data;
         unsigned char *base = (unsigned char *)header + header->dataOffset;
-        ReadVector4At(out, base, (int)((int)dataPtr + field->offset - (int)base));
+        ReadVector4At(out, base, ((int)dataPtr + field->offset - (int)base));
         return out;
     }
     memcpy(out, defaultValue, sizeof(Math::Vector4f));
@@ -658,7 +658,7 @@ template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::In
     {
         return -1;
     }
-    return (int)(it - this->begin());
+    return (it - this->begin());
 }
 
 template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
@@ -668,7 +668,7 @@ template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::Fi
     {
         return index;
     }
-    int result = this->RawFirst() == 0 ? 0 : (int)(this->RawLast() - this->RawFirst());
+    int result = this->RawFirst() == 0 ? 0 : (this->RawLast() - this->RawFirst());
     this->push_back(value);
     return result;
 }
@@ -951,9 +951,9 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
     reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
     unsigned int entryCount;
     if (list.list)
-        static_cast<unsigned int &>(entryCount) = *list.list;
+        entryCount = *list.list;
     else
-        static_cast<unsigned int &>(entryCount) = 0;
+        entryCount = 0;
 
     unsigned int i = 0;
     if (entryCount > 0)
@@ -1177,7 +1177,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachment(Gff4::StructR
                 pos.z = v.z;
                 pos.w = 1.0f;
                 // the position is copy-constructed in place (VectorUA4f(const Vector4f &) 0x004621A0)
-                reinterpret_cast<Math::VectorUA4f *>(&att.localPos)->Math::VectorUA4f::VectorUA4f(pos);
+                (&att.localPos)->Math::VectorUA4f::VectorUA4f(pos);
             }
         }
     }
@@ -3674,7 +3674,7 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
     if (field)
     {
         Math::Vector4f white(1.0f, 1.0f, 1.0f, 1.0f), tint;
-        object->remoteMaterialTint = *static_cast<Math::Vector4f *>(reader->ReadFloatVector4(&tint, field, &white.x));
+        object->remoteMaterialTint = *reader->ReadFloatVector4(&tint, field, &white.x);
         object->remoteMaterialDecal = reader->ReadWStringById(Gff4::FieldId::MMHRemoteMaterialDecalName, g_emptyString);
         object->remoteMaterialFresnelFalloff =
             ReadFloat_595E90(reader, Gff4::FieldId::MMHRemoteMaterialFresnelFalloff, 1.0f);

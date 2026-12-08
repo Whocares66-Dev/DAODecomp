@@ -577,7 +577,7 @@ int ContentManager::FindDownloadingContent(ECBase::ECString *contentId)
 {
     int result = -1;
     ECBase::ECDynArray<PRCDownloadingContent *> *arr = field_0xA4.GetValueAddress();
-    int count = (arr->RawFirst() == 0) ? 0 : (int)(arr->RawLast() - arr->RawFirst());
+    int count = (arr->RawFirst() == 0) ? 0 : (arr->RawLast() - arr->RawFirst());
     int i = 0;
     while (i < count)
     {
@@ -682,7 +682,7 @@ bool ContentManager::FillDownloadingContentFromOffer(ECBase::ECString *contentId
                         content->a218.Set(offer.size);
                         content->a88.Set(*(bool *)&offer.isBioWare);
                         content->aA8.Set(offer.gameVersion);
-                        *(unsigned char *)&content->offerInfoLoaded = 1;
+                        *(&content->offerInfoLoaded) = 1;
                         *content->a68.GetValueAddress() |= 1;
                         content->a68.NotifyObservers();
                         Online::ParseReleaseDate(*content->a1c8.GetValueAddress());
@@ -759,7 +759,7 @@ void ContentManager::RefreshPurchaseState()
     if (downloads->RawFirst() == 0)
         dlCount = 0;
     else
-        dlCount = (int)(downloads->RawLast() - downloads->RawFirst());
+        dlCount = (downloads->RawLast() - downloads->RawFirst());
     if (EclipseGame::Get() == 0)
         return;
     OfferManager *om = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
@@ -768,7 +768,7 @@ void ContentManager::RefreshPurchaseState()
     if (!(g_emptyString == (const wchar_t *)0))
         goto refresh_downloads;
     {
-        ECBase::ECDynArray<Offer> *offers = (ECBase::ECDynArray<Offer> *)om->GetOfferList();
+        ECBase::ECDynArray<Offer> *offers = om->GetOfferList();
         ECBase::ECDynArray<AddInItem> *addins = om->GetAddInItems();
         if (offers != 0 && addins != 0)
         {
@@ -1314,7 +1314,7 @@ void ContentManager::UpdateOfferList()
                 {
                     if (*(*offers)[i]->a0D0.GetValueAddress() == (*items)[j].w38)
                     {
-                        (*offers)[i]->a78.Set(*(bool *)&(*items)[j].hasBeenSeen);
+                        (*offers)[i]->a78.Set(*(&(*items)[j].hasBeenSeen));
                         found = true;
                         break;
                     }

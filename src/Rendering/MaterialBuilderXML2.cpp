@@ -1252,7 +1252,7 @@ void Graphics::MaterialInternalParamTemp::Build()
 template <> inline __declspec(noinline) void *&Map<unsigned int, void *>::ValueOrDefault(const Iterator &i)
 {
     if (i.valid)
-        return const_cast<void *&>(i.it->second);
+        return i.it->second;
     return defaultValue;
 }
 
@@ -1354,7 +1354,7 @@ void Graphics::MaterialPassTemp::AddParam(Graphics::MaterialArtParameter *parame
                     (Graphics::MaterialArtParameter *)paramsById.ValueOrDefault(found);
                 unsigned index = ((ECBase::ECDynArray<unsigned int> *)&params)->IndexOf((const unsigned int &)obj);
                 ((ECBase::ECDynArray<void *> *)&params)->RemoveAtSwap(index);
-                paramsById.entries.erase(*(Map<unsigned int, void *>::Tree::iterator *)&found.it);
+                paramsById.entries.erase(*(&found.it));
                 if (obj != 0)
                 {
                     delete obj;
@@ -1384,7 +1384,7 @@ void Graphics::MaterialPassTemp::AddInternalParam(MaterialParam *parameter, bool
                 unsigned int idx =
                     ((ECBase::ECDynArray<unsigned int> *)&internalParams)->IndexOf((const unsigned int &)value);
                 ((ECBase::ECDynArray<void *> *)&internalParams)->RemoveAtSwap(idx);
-                paramsById.entries.erase(*(Map<unsigned int, void *>::Tree::iterator *)&found.it);
+                paramsById.entries.erase(*(&found.it));
                 if (value != 0)
                 {
                     delete value;
@@ -1473,7 +1473,7 @@ Graphics::MaterialParamSetTemp::~MaterialParamSetTemp()
     MaterialBuilderTemp **last;
     MaterialBuilderTemp **first;
     artParams.GetRange(&first, &last);
-    MaterialBuilderTemp **p = *(MaterialBuilderTemp * **)&first;
+    MaterialBuilderTemp **p = *(&first);
     MaterialBuilderTemp **end = last;
     for (; p < end; ++p)
     {
@@ -1660,7 +1660,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
             MaterialParam *p = static_cast<MaterialEffectParamTemp *>(child)->GetParam();
             MaterialArtParameter *q = ((MaterialEffectParamTemp *)child)->art;
             if (p)
-                ((MaterialPassTemp *)parent)->AddInternalParam((MaterialParam *)p, false);
+                ((MaterialPassTemp *)parent)->AddInternalParam(p, false);
             if (q)
                 ((MaterialPassTemp *)parent)->AddParam(q, false);
             delete child;

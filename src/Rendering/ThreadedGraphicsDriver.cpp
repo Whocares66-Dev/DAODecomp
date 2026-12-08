@@ -493,7 +493,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyStream(Graphics::RenderStream *s
 // FUNCTION: 0x00A224C0
 void ::Renderer::ThreadedGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->DestroyBatch(batch);
         return;
@@ -518,7 +518,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
 // FUNCTION: 0x00A22550
 void ::Renderer::ThreadedGraphicsDriver::DestroyShader(Graphics::Shader *shader)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->DestroyShader(shader);
         return;
@@ -567,7 +567,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyTexture(Graphics::TextureInterna
 // FUNCTION: 0x00A22670
 void ::Renderer::ThreadedGraphicsDriver::DestroyRenderTarget(Graphics::RenderTarget *renderTarget)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->DestroyRenderTarget(renderTarget);
         return;
@@ -592,7 +592,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyRenderTarget(Graphics::RenderTar
 // FUNCTION: 0x00A22700
 void ::Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(GraphicsStructures::FontGlyphBatch *batch)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->DestroyFontGlyphBatch(batch);
         return;
@@ -714,7 +714,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetClearColor(float r, float g, float b
 // FUNCTION: 0x00A22A20
 void ::Renderer::ThreadedGraphicsDriver::SetClearDepth(float z)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->SetClearDepth(z);
         return;

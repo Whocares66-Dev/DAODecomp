@@ -93,14 +93,14 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
 
 static inline float LengthXYZ(const Math::Vector4f &v)
 {
-    return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
 static inline float LengthXYZ(__m128 v)
 {
     Math::Vector4f t;
     t.v = v;
-    return (float)sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
+    return sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
 }
 
 #include "ECStack.h"
@@ -265,7 +265,7 @@ int CCTrigger::ContainsPoint(const float *point)
                 float px = point[0];
                 if (yAt > point[1])
                 {
-                    if ((float)fabs(points[b].y - points[a].y) > (float)fabs(points[b].x - points[a].x))
+                    if (fabs(points[b].y - points[a].y) > fabs(points[b].x - points[a].x))
                     {
                         if (points[b].y > points[a].y)
                         {
@@ -319,7 +319,7 @@ void CCTriggerAudioMusicVolume::OnEnter(bool controlled)
     if (controlled)
     {
         float state = (float)enterState;
-        ((SoundManager *)SoundManager::Get())->SetMusicIntensity(state, enterStateDelaySeconds);
+        (SoundManager::Get())->SetMusicIntensity(state, enterStateDelaySeconds);
         controlledCreatureInside = 1;
     }
 }
@@ -477,7 +477,7 @@ void CCTriggerAudioMusicVolume::OnExit(bool controlled)
         if (g_clientExoApp->GetGameMode() != 9)
         {
             float state = (float)exitState;
-            ((SoundManager *)SoundManager::Get())->SetMusicIntensity(state, exitStateDelaySeconds);
+            (SoundManager::Get())->SetMusicIntensity(state, exitStateDelaySeconds);
             controlledCreatureInside = 0;
         }
     }
@@ -1303,7 +1303,7 @@ void CCTriggerAudioVolume::SetLocation(CCArea *area, const Math::Vector4f *posit
 // ICF-folded with CCItem::ReleaseAnimation (0x00752B80)
 void CCObject::ReleaseAnimation()
 {
-    AnimBase *anim = (AnimBase *)GetAnimation();
+    AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
         anim->Unload();
@@ -1349,7 +1349,7 @@ void CCTriggerTrap::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *re
     typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*AddFieldArgumentMethod)(unsigned int, Gff4::FieldType);
     AddFieldArgumentMethod addField =
-        reinterpret_cast<AddFieldArgumentMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+        (static_cast<AddFieldMethod>(&Gff4::Template::AddField));
     (t->*addField)(0x3ee7, Gff4::FieldType(0));
     (t->*addField)(0x3ee8, Gff4::FieldType(0));
     (t->*addField)(0x3ee9, Gff4::FieldType(5));
@@ -1362,7 +1362,7 @@ void CCTriggerTrap::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *re
 void __cdecl CCTriggerAreaTransition::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
-    static_cast<Gff4::Template *>(templ)->AddField(0x3eee, Gff4::FieldType(5));
+    templ->AddField(0x3eee, Gff4::FieldType(5));
 }
 
 // From src/Audio/0x0079B960_CCTriggerAudioReverb_DefineSaveStruct.cpp

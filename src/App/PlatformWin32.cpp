@@ -596,7 +596,7 @@ void Eclipse::PlatformWin32::HoldCursor()
         ECInput::RawInputWin32 *raw =
             (ECInput::RawInputWin32 *)Input::DeviceStates::Get()->GetRawInputDevice();
         RECT rc;
-        int curX = const_cast<int &>(raw->cursorX);
+        int curX = raw->cursorX;
         int curY = const_cast<int &>(raw->cursorY);
         rc.top = ((curY - cr.bottom) - half) + cr.top;
         rc.left = curX + wr.left + half;

@@ -627,7 +627,7 @@ ItemLocationKey ItemIteratorHandle::GetLocation()
 ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
 {
     ItemLocationKey *__restrict dst = out;
-    ItemIteratorImpl *iter = *const_cast<ItemIteratorHandle *>(this);
+    ItemIteratorImpl *iter = *this;
     *dst = iter ? iter->CurrentLocation() : ItemLocation::s_invalidLocation;
     return dst;
 }
@@ -863,7 +863,7 @@ void Gff4::BlockRef::SetFloat(unsigned int fieldId, float *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -1159,7 +1159,7 @@ void CCParty::UpdateMemberGuiStats()
                 }
             }
             ++i;
-        } while (i < (unsigned int)CallVectorSize(ids));
+        } while (i < CallVectorSize(ids));
     }
 }
 
@@ -1339,7 +1339,7 @@ void Gff4::BlockRef::SetTlkString(unsigned int fieldId, LocString *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -1364,7 +1364,7 @@ LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &default
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
         return block->ReadTlkStringAt(blockOffset + GetBlockRefFieldOffset(field), TypeWord(field->typeWord));
@@ -1570,7 +1570,7 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
 {
     TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Field *field = static_cast<Field *>(view.FindFieldById(fieldId));
+    Field *field = view.FindFieldById(fieldId);
     if (field)
     {
         return block->ReadFloatAt(blockOffset + GetBlockRefFieldOffset(field),
@@ -1949,7 +1949,7 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
     ECBase::ECDynArray<PartyPickerEntry *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
-    ((ECBase::ECString *)&s_name)->IntToWide(index);
+    ((&s_name))->IntToWide(index);
     return &s_name;
 }
 
@@ -2414,7 +2414,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, 
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int w = field->typeWord;
@@ -2431,7 +2431,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId,
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int flags = field->typeWord;
@@ -2577,7 +2577,7 @@ void CCParty::WriteToSave()
         for (unsigned i = 0; i < n; i++)
         {
             Gff4::BlockRef result;
-            entry = *static_cast<Gff4::BlockRef *>(approvals.GetStructListElement(&result, i));
+            entry = *approvals.GetStructListElement(&result, i);
             unsigned objectId = entries[i]->objectId.Get();
             entry.SetUInt32(Gff4::FieldId::SavegamePartyApprovalID, &objectId);
             int value = entries[i]->approval.Get();
@@ -3033,7 +3033,7 @@ unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int ar
                 }
             }
             unsigned int &previous = selectedIds[0];
-            if (previous != (volatile unsigned int &)id)
+            if (previous != id)
             {
                 creature->playerSteering->Reset();
                 creature->SetLookAtOffset(0.0f, 0.0f);
@@ -3525,7 +3525,7 @@ int CCParty::DefineSaveStruct(Gff4::RootedFile *param_1)
     v = param_1->AddTemplate(&tC);
     AddFieldInline(t8, 0x3fa2, v | 0xc0000000);
 
-    return (int)param_1->AddTemplate(&t8);
+    return param_1->AddTemplate(&t8);
 }
 
 // FUNCTION: 0x00637D50
@@ -3548,7 +3548,7 @@ void CCParty::Load()
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::BlockRef element;
-                entry = *static_cast<Gff4::BlockRef *>(creatures.GetStructListElement(&element, i));
+                entry = *creatures.GetStructListElement(&element, i);
                 if (entry.block)
                 {
                     unsigned int noId = 0xffffffff;
@@ -3665,7 +3665,7 @@ void CCParty::Load()
                     do
                     {
                         Gff4::BlockRef element;
-                        approvalEntry = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&element, i));
+                        approvalEntry = *list.GetStructListElement(&element, i);
                         LocString description;
                         int follower = approvalEntry.GetRawDword(Gff4::FieldId::SavegamePartyApprovalID, &noFollower);
                         int approvalValue =

@@ -279,13 +279,13 @@ bool MapObject::FindPinIndexByTag(const ECBase::ECString &tag, unsigned int *out
 // FUNCTION: 0x007C5FF0
 void MapObject::ResolveRouteConnections()
 {
-    for (unsigned int i = 0; i < (unsigned)trails.size(); ++i)
+    for (unsigned int i = 0; i < trails.size(); ++i)
     {
         MapTrail *t = TrailAt(trails, i);
         unsigned int from;
         unsigned int to;
         bool ok = true;
-        ok &= FindPinIndexByTag(t->primaryPinTag, const_cast<unsigned *>(&from));
+        ok &= FindPinIndexByTag(t->primaryPinTag, (&from));
         ok &= FindPinIndexByTag(t->secondPinTag, &to);
         if (ok)
         {
@@ -293,7 +293,7 @@ void MapObject::ResolveRouteConnections()
             MapLocation *locs[2];
             locs[0] = PinAt(f);
             locs[1] = PinAt(to);
-            int n = t->points.RawFirst() == 0 ? 0 : (int)(t->points.RawLast() - t->points.RawFirst());
+            int n = t->points.RawFirst() == 0 ? 0 : (t->points.RawLast() - t->points.RawFirst());
             locs[0]->AddConnection(to, i, n);
             locs[1]->AddConnection(f, i, n);
         }
@@ -754,7 +754,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         unsigned int count = blocks.locations.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            element = *static_cast<Gff4::BlockRef *>(blocks.locations.GetStructListElement(&blocks.sharedElement, i));
+            element = *blocks.locations.GetStructListElement(&blocks.sharedElement, i);
             if (element.block)
             {
                 ECBase::ECString tag =
@@ -775,7 +775,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         {
             Gff4::BlockRef element;
             CopyElement(element,
-                        *static_cast<Gff4::BlockRef *>(blocks.before.GetStructListElement(&blocks.sharedElement, i)));
+                        *blocks.before.GetStructListElement(&blocks.sharedElement, i));
             if (element.block)
             {
                 MapTravelPoint *point = new MapTravelPoint;
@@ -796,7 +796,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         {
             Gff4::BlockRef &element = blocks.sharedElement;
             Gff4::BlockRef *__restrict source =
-                static_cast<Gff4::BlockRef *>(blocks.after.GetStructListElement(&blocks.temp, i));
+                blocks.after.GetStructListElement(&blocks.temp, i);
             element = *source;
             if (element.block)
             {

@@ -99,9 +99,9 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                                     *outFlags |= 0x10;
                             }
                         }
-                        *(int *)&unk90 = h22.data[4];
-                        *(int *)&id = h22.data[5];
-                        *(int *)&unk8C = 1;
+                        *(&unk90) = h22.data[4];
+                        *(&id) = h22.data[5];
+                        *(&unk8C) = 1;
                         ((volatile unsigned *)keyCheck)[0] = h22.data[6];
                         ((unsigned *)keyCheck)[1] = h22.data[7];
                         ((unsigned *)keyCheck)[2] = h22.data[8];

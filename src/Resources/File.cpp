@@ -510,7 +510,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int i
         bool mid = ((flags >> 30) & 1) != 0;
         if (hi && mid)
         {
-            ((BlockRef *)out)
+            (out)
                 ->BlockRef::BlockRef(block, GetFieldOffset(field) + blockOffset,
                                      TypeWord(field->typeWord & 0x7fffffff));
             return out;
@@ -637,7 +637,7 @@ bool Gff4::File::WriteHeader(void *out)
     {
         TemplateView v = MakeTemplateView(templates[i]);
         memcpy(entry, v.record, sizeof(TemplateRecord));
-        int fieldOffset = static_cast<int>(cursor - static_cast<char *>(out));
+        int fieldOffset = (cursor - static_cast<char *>(out));
         memcpy(entry + offsetof(TemplateRecord, fieldOffset), &fieldOffset, sizeof(fieldOffset));
         unsigned int fieldCount = static_cast<unsigned int>(v.GetFieldCount());
         for (unsigned int j = 0; j < fieldCount; ++j)
@@ -2017,7 +2017,7 @@ void Gff4::BlockRef::ResizeList(unsigned int count)
             unsigned int outSize, outPadded, outAlign;
             PrepareListLayout(block, outSize, outPadded, outAlign)
                 ->GetTypeLayoutFwd(type, n, 0, &outSize, &outPadded, &outAlign);
-            Gff4::Block *target = *(Block **)&child;
+            Gff4::Block *target = *(&child);
             target->WriteUint32(0, &count);
             target->ResizeData(outSize, outPadded, outAlign);
         }

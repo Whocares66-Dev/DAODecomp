@@ -281,7 +281,7 @@ bool Equipment::SameKey(const ItemLocationKey &current, const ItemLocationKey &r
     bool equal;
     if (a == 0xffffffff)
     {
-        b = const_cast<Equipment *>(this)->activeWeaponSet.Get();
+        b = this->activeWeaponSet.Get();
         if ((unsigned int)requested.set != b)
             goto other;
         goto same;
@@ -292,7 +292,7 @@ bool Equipment::SameKey(const ItemLocationKey &current, const ItemLocationKey &r
         b = requested.set;
         if (b == 0xffffffff)
         {
-            c = const_cast<Equipment *>(this)->activeWeaponSet.Get();
+            c = this->activeWeaponSet.Get();
             if (a == c)
                 goto same;
         }

@@ -1215,7 +1215,7 @@ float Quaternion::Roll(Quaternion q)
 // FUNCTION: 0x004EE570
 float Vector3::ToAngle(const Vector3 &v)
 {
-    float a = (float)atan2(-v.x, v.y);
+    float a = atan2(-v.x, v.y);
     return (float)(a * 57.29582595825195);
 }
 

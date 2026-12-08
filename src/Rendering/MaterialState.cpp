@@ -569,10 +569,10 @@ unsigned int Graphics::MaterialState::ParseDeviceStateValue(const ECBase::ECStri
         return 1;
     if (*s == L"FALSE")
         return 0;
-    int result = const_cast<ECBase::ECString *>(s)->WideToLong();
+    int result = s->WideToLong();
     if (result == 0)
     {
-        float f = const_cast<ECBase::ECString *>(s)->WideToFloat();
+        float f = s->WideToFloat();
         if (f != 0.0f)
             return *(unsigned int *)&f;
     }
@@ -591,55 +591,55 @@ int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &nameR
     {
         return SAMP_ADDRESSU;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ADDRESSV");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_ADDRESSV");
     if (bVar1)
     {
         return SAMP_ADDRESSV;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ADDRESSW");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_ADDRESSW");
     if (bVar1)
     {
         return SAMP_ADDRESSW;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MAGFILTER");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MAGFILTER");
     if (bVar1)
     {
         return SAMP_MAGFILTER;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MINFILTER");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MINFILTER");
     if (bVar1)
     {
         return SAMP_MINFILTER;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MIPFILTER");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MIPFILTER");
     if (bVar1)
     {
         return SAMP_MIPFILTER;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MIPMAPLODBIAS");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MIPMAPLODBIAS");
     if (bVar1)
     {
         return SAMP_MIPMAPLODBIAS;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MAXMIPLEVEL");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MAXMIPLEVEL");
     if (bVar1)
     {
         return SAMP_MAXMIPLEVEL;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MAXANISOTROPY");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MAXANISOTROPY");
     if (!bVar1)
     {
-        bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_SRGBTEXTURE");
+        bVar1 = (name)->operator==((const wchar_t *)L"SAMP_SRGBTEXTURE");
         if (bVar1)
         {
             return SAMP_SRGBTEXTURE;
         }
-        bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ELEMENTINDEX");
+        bVar1 = (name)->operator==((const wchar_t *)L"SAMP_ELEMENTINDEX");
         if (bVar1)
         {
             return SAMP_ELEMENTINDEX;
         }
-        bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_BORDERCOLOR");
+        bVar1 = (name)->operator==((const wchar_t *)L"SAMP_BORDERCOLOR");
         if (bVar1)
         {
             return SAMP_BORDERCOLOR;

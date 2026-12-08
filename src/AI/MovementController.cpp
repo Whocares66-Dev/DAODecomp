@@ -649,7 +649,7 @@ float MovementController::DistanceToEnd(MovementUpdate *frame)
     ECBase::ECDynArray<Pathfinding::Waypoint> *w = &p->path->waypoints;
     ::Vector3 *first = w->RawFirst();
     MovementUpdate *f = (MovementUpdate *volatile &)frame;
-    if ((first == 0 ? 0 : (int)(w->RawLast() - first)) > 0)
+    if ((first == 0 ? 0 : (w->RawLast() - first)) > 0)
     {
         Math::Vector4f wp;
         p->GetWaypoint(&wp, (int)p->path->waypoints.size() - 1);
@@ -818,11 +818,11 @@ void MovementController::FollowPath(MovementUpdate *p)
     }
     if (distanceLeft > 0.0f)
     {
-        ((float &)frame.a.x) = ((float &)p->position.x);
-        ((float &)frame.a.y) = ((float &)p->position.y);
+        (frame.a.x) = (p->position.x);
+        (frame.a.y) = (p->position.y);
         frame.a.z = p->position.z;
-        ((float &)frame.b.x) = ((float &)p->direction.x);
-        ((float &)frame.b.y) = ((float &)p->direction.y);
+        (frame.b.x) = (p->direction.x);
+        (frame.b.y) = (p->direction.y);
         frame.b.z = p->direction.z;
         groundNormal.v = p->ground.v;
         frame.step = SlopeFactor(frame.step, &((float &)frame.b.x));

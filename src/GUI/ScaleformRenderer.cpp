@@ -899,9 +899,9 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     }
 
     float dx = x1 - x0;
-    frameRectWidth = (float)fabs(dx);
+    frameRectWidth = fabs(dx);
     float dy = y1 - y0;
-    frameRectHeight = (float)fabs(dy);
+    frameRectHeight = fabs(dy);
     DisplaySettings display = driver->GetDisplaySettings();
     float w = (volatile float &)dx, h = (volatile float &)dy;
     if (w < 1.0f)
@@ -984,7 +984,7 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
         DeviceViewport(deviceViewport)->GetWidth() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetWidth() : 0.0f;
     float halfPixelY =
         DeviceViewport(deviceViewport)->GetHeight() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetHeight() : 0.0f;
-    double x = (float &)bx0;
+    double x = bx0;
     matrix.M_[0][2] = -1.0 - x * matrix.M_[0][0] - halfPixelX;
     double m11 = (volatile float &)matrix.M_[1][1];
     matrix.M_[1][2] = 1.0f - m11 * by0 + halfPixelY;

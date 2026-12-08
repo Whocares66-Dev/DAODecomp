@@ -530,7 +530,7 @@ template <> inline int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution 
     iterator found = std::find(begin(), end(), value);
     if (found == end())
         return -1;
-    return static_cast<int>(found - begin());
+    return found - begin();
 }
 
 void SetTextureQuality(int level); // 0x00459060

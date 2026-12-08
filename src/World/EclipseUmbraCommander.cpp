@@ -251,7 +251,7 @@ void Renderer::InitUmbra(bool toolset)
 {
     if (!g_umbraInitialized)
     {
-        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetDirectDriver());
+        Graphics::GraphicsDriver *driver = Graphics::GetDirectDriver();
         g_pUmbraRenderer = static_cast<IUmbraRenderer *>(driver->GetUmbraRenderer());
         if (toolset)
             g_umbraServices = new EclipseToolsetUmbraServices(g_pUmbraRenderer);
@@ -275,7 +275,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
     {
         Graphics::IRenderableNode **begin;
         Graphics::IRenderableNode **end;
-        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+        Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         unsigned int samples = g_multisampleLimit;
         if (samples >= g_multisampleRequest)
             samples = g_multisampleRequest;

@@ -400,7 +400,7 @@ void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics:
     if (counter->target != 0)
     {
         VertexElement *pvVar4 = param3 ? param3 : boundingShape->vertexElements;
-        if ((unsigned)boundingShape->indexCount > 0)
+        if (boundingShape->indexCount > 0)
         {
             node->drawBatch = pGVar8->CreateIndexedBatch(indexBuffer, &list, boundingShape->indexCount,
                                                          boundingShape->primitiveType, boundingShape->baseVertex,

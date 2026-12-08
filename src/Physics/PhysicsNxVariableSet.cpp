@@ -129,7 +129,7 @@ template <class T> bool PhysicsNxActorVariableSet<T>::ShouldSkipApply()
         return false;
     }
     ECBase::ECString description;
-    PhysicsActor *owner = static_cast<PhysicsActor *>(GetActorOwner(nxActor));
+    PhysicsActor *owner = GetActorOwner(nxActor);
     if (owner != 0)
     {
         if (owner->GetOwnerSimulatable() != 0)

@@ -134,9 +134,9 @@ void TexManager::TexturePool::RecreateTextures()
                     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
                     const TextureShape *shape;
                     if (it.valid)
-                        static_cast<const TextureShape *&>(shape) = &it.it->first;
+                        shape = &it.it->first;
                     else
-                        static_cast<const TextureShape *&>(shape) = &shapes.key;
+                        shape = &shapes.key;
                     PoolEntry &entry = entries[i];
                     entry.texture = CreatePooledDeviceTexture(shape, manager->GetCurrentDriver());
                 }

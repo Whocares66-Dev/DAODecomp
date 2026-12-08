@@ -681,7 +681,7 @@ void WorldMap::BeginTravelFromAreaTransition(ECBase::ECString *param_1, unsigned
 // FUNCTION: 0x00700D80
 void WorldMap::ForScript_SetWorldMapPrimary(unsigned int id)
 {
-    primaryMap.Set(static_cast<MapObject *>(g_clientExoApp->GetMapObjectById(id)));
+    primaryMap.Set(g_clientExoApp->GetMapObjectById(id));
     RefreshPlayerPins();
 }
 
@@ -856,7 +856,7 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
                 do
                 {
                     Gff4::BlockRef tmp;
-                    elem = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, index);
+                    elem = *list.GetStructListElement(&tmp, index);
                     if (!elem.block)
                     {
                         ++index;

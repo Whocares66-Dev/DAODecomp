@@ -383,7 +383,7 @@ bool AnimClip::HasGobYaw()
     q.w = 1.0f;
     if (GetGobRotation(len, &q))
     {
-        float y = (float)fabs(Quaternion::Yaw(&q));
+        float y = fabs(Quaternion::Yaw(&q));
         result = y > 9.999999974752427e-07f;
     }
     return result;

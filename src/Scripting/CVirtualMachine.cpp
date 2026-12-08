@@ -1449,7 +1449,7 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                             CopyStructure *copy = *(CopyStructure **)impl + 8;
                             val =
                                 (int)(*copy)(impl, destType - 0x10,
-                                             *(void **)((ScriptArray::StructureArray *&)v)->At(elementIndex));
+                                             *((ScriptArray::StructureArray *&)v)->At(elementIndex));
                         }
                         int &slot = values[destinationCell].i;
                         slot = val;
@@ -1552,7 +1552,7 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
     CVirtualMachineScript *s = new CVirtualMachineScript();
     *out = s;
     s->scriptFlags = 0;
-    CVirtualMachineScript *t = *(CVirtualMachineScript **)out;
+    CVirtualMachineScript *t = *out;
     t->startAddress = resumeAddress;
     (*out)->savedSp = stack.GetDword_0x0();
     (*out)->savedStack = new CVirtualMachineStack();

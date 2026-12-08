@@ -187,7 +187,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
         {
             if (f->handle != INVALID_HANDLE_VALUE)
             {
-                if (f->Seek((unsigned char)DAT_00AF0460, r->offset, 0) != 0xffffffff)
+                if (f->Seek((DAT_00AF0460), r->offset, 0) != 0xffffffff)
                 {
                     unsigned int size = r->fileSize;
                     unsigned char *buf = static_cast<unsigned char *>(::operator new(size));
@@ -339,7 +339,7 @@ ReadRequestTask *TaskPool::NewReadRequestTask()
 // FUNCTION: 0x004EA310
 void *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, int a, int b, Multithreading::Task * c)
 {
-    ReadRequestTask *self = (ReadRequestTask *)s_taskPool.NewReadRequestTask();
+    ReadRequestTask *self = s_taskPool.NewReadRequestTask();
     if (self != 0)
     {
         self->Init(file, a, b, c, ECMemory::GetCurrentPoolId(), GetMaxInt());

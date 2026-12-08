@@ -837,7 +837,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
                 StartEffectVisual(holder, effect, &position);
                 unsigned areaOfEffectId = effect->aoeObjectId;
                 CCAreaOfEffectObject *found =
-                    static_cast<CCAreaOfEffectObject *>(g_clientExoApp->GetAreaOfEffectObjectById(areaOfEffectId));
+                    g_clientExoApp->GetAreaOfEffectObjectById(areaOfEffectId);
                 if (found != 0 && found->attachedToId == -1)
                 {
                     found->AttachToObject(ownerId);
@@ -896,7 +896,7 @@ int EffectsManager::RemoveAreaOfEffect(SEffectsHolder *holder, CGameEffect *effe
         CGameObject *target = g_clientExoApp->GetGameObjectById(effect->aoeObjectId);
         if (target != 0)
         {
-            CCAreaOfEffectObject *inner = (CCAreaOfEffectObject *)target->AsAreaOfEffectObject();
+            CCAreaOfEffectObject *inner = target->AsAreaOfEffectObject();
             if (inner != 0)
             {
                 inner->effectId = -1;

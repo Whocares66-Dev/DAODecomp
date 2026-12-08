@@ -131,7 +131,7 @@ void Renderer::SubmissionQueueProgram::Remove(ECBase::ECDynArray<Graphics::IRend
 void Renderer::SubmissionQueueProgram::DeleteGroups(bool freeStorage)
 {
     std::vector<void *> &v = *(std::vector<void *> *)this;
-    unsigned int count = (unsigned int)v.size();
+    unsigned int count = v.size();
     for (unsigned int i = 0; i < count; ++i)
     {
         Renderer::SubmissionGroup *g = (Renderer::SubmissionGroup *)v[i];
@@ -194,7 +194,7 @@ void Renderer::SubmissionQueueProgram::Submit(Graphics::IRenderableNode *obj)
     Graphics::IRenderableNode *o = obj;
     if (o->stamp != version)
         Classify(obj);
-    unsigned int n = (unsigned int)o->items.size();
+    unsigned int n = o->items.size();
     unsigned int count = n;
     void **data;
     o->GetClasses(&count, &data);

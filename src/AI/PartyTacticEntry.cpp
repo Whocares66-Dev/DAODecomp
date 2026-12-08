@@ -1145,7 +1145,7 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
             if (index < count)
             {
                 ECBase::ECDynArray<PartyTacticEntry *> *src =
-                    (ECBase::ECDynArray<PartyTacticEntry *> *)customPresets.At(index);
+                    customPresets.At(index);
                 CopyEntryValues(tacticsList.GetValueAddress(), src);
                 *presetIndex.GetValueAddress() = msg->presetIndex;
                 *presetType.GetValueAddress() = 1;

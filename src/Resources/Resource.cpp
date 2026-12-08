@@ -220,7 +220,7 @@ int Resource::UpdateLoadState()
                 if (this_00->GetSortRank() == 2 && !this_00->closed)
                 {
                     if (g_streamingThreadId == -1 ||
-                        Multithreading::GetCurrentThreadId() == (unsigned int)g_streamingThreadId)
+                        Multithreading::GetCurrentThreadId() == g_streamingThreadId)
                     {
                         ((ECResMan::RIMSource *)source)->Pump();
                         this_00->Unlock();

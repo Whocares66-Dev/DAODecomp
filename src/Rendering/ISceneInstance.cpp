@@ -913,7 +913,7 @@ void Graphics::ISceneInstance::FinishDraw()
     lightManager->vf08();
     emitterManager->vf08();
     Renderer::ClearAuxRenderTargets();
-    ECBase::ECDynArray<ISceneSubManager *> *array = (ECBase::ECDynArray<ISceneSubManager *> *)&field54;
+    ECBase::ECDynArray<ISceneSubManager *> *array = (&field54);
     for (ISceneSubManager **it = array->Begin(); it != array->End(); ++it)
     {
         (*it)->vf08();
@@ -925,10 +925,10 @@ void Graphics::ISceneInstance::UpdateObjects()
 {
     GraphicsStructures::Object **begin, **end;
     ECBase::ECDynArray<GraphicsStructures::Object *> *arr =
-        (ECBase::ECDynArray<GraphicsStructures::Object *> *)&updateObjects;
+        (&updateObjects);
     arr->GetRange(&begin, &end);
     GraphicsStructures::Object **it = (GraphicsStructures::Object * *volatile &)begin,
-                               **e = (GraphicsStructures::Object * *&)end;
+                               **e = end;
     if (it < e)
     {
         do

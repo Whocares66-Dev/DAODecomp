@@ -1175,7 +1175,7 @@ __forceinline ECBase::ECString LookupText(int id)
 {
     ECBase::ECString tmp;
     g_tlkTable->tlkFlag = DAT_00AF1110;
-    g_tlkTable->GetString(id, static_cast<ECBase::ECString *>(&tmp), 0);
+    g_tlkTable->GetString(id, (&tmp), 0);
     return tmp;
 }
 
@@ -1342,7 +1342,7 @@ static __forceinline bool TryGetCreatureProperty(CCCreature *creature, int prope
         result = creature->GetWeaponStyle();
         return true;
     case 0x267: {
-        CCCreatureStats *stats = (CCCreatureStats *)creature->stats.Get();
+        CCCreatureStats *stats = creature->stats.Get();
         result = stats->CountAbilities(first, second);
         return true;
     }
@@ -2330,7 +2330,7 @@ int ScriptCommand::CONSOLECOMMAND(int, int)
     ECBase::ECString b;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
         return Scripting::VMError::StackUnderflow;
-    Console::Console *c = (Console::Console *)Console::Console::Get();
+    Console::Console *c = Console::Console::Get();
     b = c->ExecuteCommand(a, false);
     if (g_pVirtualMachine->StackPushString(&b) == 0)
         return Scripting::VMError::StackOverflow;
@@ -2437,7 +2437,7 @@ int ScriptCommand::ACOS(int, int)
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
-    float result = (float)acos(value);
+    float result = acos(value);
     return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
@@ -2448,7 +2448,7 @@ int ScriptCommand::ASIN(int, int)
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
-    float result = (float)asin((float)(value * 0.017453279346227646));
+    float result = asin((float)(value * 0.017453279346227646));
     return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
@@ -2477,7 +2477,7 @@ int ScriptCommand::LOG(int, int)
     r = 0.0f;
     if (x > 0.0f)
     {
-        r = (float)log(x);
+        r = log(x);
     }
     return g_pVirtualMachine->StackPushFloat(r) != 0 ? 0 : VMError::StackOverflow;
 }
@@ -2493,7 +2493,7 @@ int ScriptCommand::POW(int, int)
         return VMError::StackUnderflow;
     float value;
     if (a.first != 0.0 || a.second >= 0.0)
-        value = (float)pow(a.first, a.second);
+        value = pow(a.first, a.second);
     else
         value = 0.0;
     if (g_pVirtualMachine->StackPushFloat(value) != 0)
@@ -2511,7 +2511,7 @@ int ScriptCommand::SQRT(int, int)
     float result;
     if (value > 0.0f)
     {
-        result = (float)sqrt(value);
+        result = sqrt(value);
     }
     else
         result = 0.0f;
@@ -2674,7 +2674,7 @@ int ScriptCommand::INTTOSTRING(int, int)
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
         return VMError::StackUnderflow;
-    ((ECBase::ECString *)&s)->IntToWide(v);
+    ((&s))->IntToWide(v);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2687,7 +2687,7 @@ int ScriptCommand::StringToInt(int, int)
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return VMError::StackUnderflow;
-    int v = ((ECBase::ECString *)&s)->WideToLongSigned();
+    int v = ((&s))->WideToLongSigned();
     if (g_pVirtualMachine->StackPushInteger(v) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2773,7 +2773,7 @@ int ScriptCommand::STRINGTOFLOAT(int, int)
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return VMError::StackUnderflow;
-    float f = ((ECBase::ECString *)&s)->WideToFloat();
+    float f = ((&s))->WideToFloat();
     if (g_pVirtualMachine->StackPushFloat(f) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2877,7 +2877,7 @@ int ScriptCommand::INTTOCHAR(int, int)
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopInteger((int *)v) == 0)
         return VMError::StackUnderflow;
-    ((ECBase::ECString *)&s)->IntToWide(v[0]);
+    ((&s))->IntToWide(v[0]);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2915,7 +2915,7 @@ int ScriptCommand::STRINGUPPERCASE(int, int)
     ECBase::ECString dst;
     if (g_pVirtualMachine->StackPopString(&src) == 0)
         return VMError::StackUnderflow;
-    ((ECBase::ECString *)&src)->ToUpperAscii(dst);
+    ((&src))->ToUpperAscii(dst);
     if (g_pVirtualMachine->StackPushString(&dst) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2929,7 +2929,7 @@ int ScriptCommand::STRINGLOWERCASE(int, int)
     ECBase::ECString b;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
         return VMError::StackUnderflow;
-    ((ECBase::ECString *)&a)->ToLowerAscii(b);
+    ((&a))->ToLowerAscii(b);
     if (g_pVirtualMachine->StackPushString(&b) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2946,7 +2946,7 @@ int ScriptCommand::STRINGRIGHT(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&n) == 0)
         return VMError::StackUnderflow;
-    b = ((ECBase::ECString *)&a)->Right(n);
+    b = ((&a))->Right(n);
     if (g_pVirtualMachine->StackPushString(&b) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2963,7 +2963,7 @@ int ScriptCommand::STRINGLEFT(int, int)
         return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopInteger(&n))
         return VMError::StackUnderflow;
-    r = ((ECBase::ECString *)&s)->Left(n);
+    r = ((&s))->Left(n);
     if (!g_pVirtualMachine->StackPushString(&r))
         return VMError::StackOverflow;
     return 0;
@@ -3175,7 +3175,7 @@ int ScriptCommand::GETEVENTSTRING(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return VMError::StackUnderflow;
-    s = *(ECBase::ECString *)arr->GetString(idx);
+    s = *arr->GetString(idx);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return VMError::StackOverflow;
     delete arr;
@@ -4657,12 +4657,12 @@ int ScriptCommand::GETM2DAROWIDFROMROWINDEX(int, int argc)
     if (tableIdx != -1)
     {
         GdaStore *s = g_rules->gdaStore;
-        table = (C2DASource *)s->FindTable(tableIdx);
+        table = s->FindTable(tableIdx);
     }
     else
     {
         GdaStore *s = g_rules->gdaStore;
-        table = (C2DASource *)s->FindTableByName(&name);
+        table = s->FindTableByName(&name);
     }
     int outRow = -1;
     if (table != 0)
@@ -4700,7 +4700,7 @@ int ScriptCommand::GETM2DAINT(int, int argc)
     else
     {
         GdaStore *store = g_rules->gdaStore;
-        table = (C2DASource *)store->FindTableByName(&name2);
+        table = store->FindTableByName(&name2);
     }
     if (table != 0)
     {
@@ -4921,7 +4921,7 @@ int ScriptCommand::REMOVEITEMSUBITEM(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&rune) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCItem *item = (CCItem *)((CClientExoApp *)g_clientExoApp)->GetItemById(itemId);
+    CCItem *item = ((CClientExoApp *)g_clientExoApp)->GetItemById(itemId);
     if (item != 0)
     {
         DetachRuneFromItemMessage msg;
@@ -5138,7 +5138,7 @@ int ScriptCommand::SETPOSITION(int, int)
         return 0;
     if (flag == 0 || o->objectType != 6)
     {
-        o->SetPosition((Math::Vector4f *)&pos, false);
+        o->SetPosition((&pos), false);
         return 0;
     }
     CCCreature *c = o->GetCreature();
@@ -5163,7 +5163,7 @@ int ScriptCommand::SETPOSITION(int, int)
         out.x = 0.0f;
         out.y = 0.0f;
         out.z = 0.0f;
-        int r = area->GetSafeLocation((Math::Vector4f *)&pos, 5.0f, c->Movement(), 1, (Math::Vector4f *)&out, true, 1,
+        int r = area->GetSafeLocation((&pos), 5.0f, c->Movement(), 1, (&out), true, 1,
                                       0.0f);
         if (r == 1)
         {
@@ -5172,7 +5172,7 @@ int ScriptCommand::SETPOSITION(int, int)
             c->syncAlign.StopPartnerRate();
             AnimBase *anim = c->GetAnimation();
             anim->rootMotion.Reset();
-            c->SetPosition((Math::Vector4f *)&out, false);
+            c->SetPosition((&out), false);
             return 0;
         }
     }
@@ -5887,7 +5887,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
         if (self != 0)
         {
             ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
-            self->ForScript_SetLocalLocation(&key, (CScriptLocation *)loc, 0, true);
+            self->ForScript_SetLocalLocation(&key, loc, 0, true);
         }
     }
     delete loc;
@@ -6903,7 +6903,7 @@ int ScriptCommand::GETEVENTRESOURCE(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
-    s = *(ECBase::ECString *)ev->GetResource(idx);
+    s = *ev->GetResource(idx);
     if (s.size() > 0)
     {
         if (!ECResMan::IsValidResourceName(s, false))
@@ -9050,7 +9050,7 @@ int ScriptCommand::PLAYSOUND(int, int)
         pos.x = obj->position.x;
         pos.y = obj->position.y;
         pos.z = obj->position.z;
-        ((SoundManager *)SoundManager::Get())->PlayOneShot(&name, &pos, false, 0);
+        (SoundManager::Get())->PlayOneShot(&name, &pos, false, 0);
     }
     return 0;
 }
@@ -10138,7 +10138,7 @@ int ScriptCommand::GETPLACEABLEPOPUPTEXT(int, int)
         return Scripting::VMError::StackUnderflow;
     CCPlaceable *placeable = g_clientExoApp->GetPlaceableById(obj);
     if (placeable != 0)
-        text = *(const ECBase::ECString *)placeable->locPopupText.GetText();
+        text = *placeable->locPopupText.GetText();
     if (g_pVirtualMachine->StackPushString(&text) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;

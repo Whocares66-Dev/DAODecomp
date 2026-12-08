@@ -341,7 +341,7 @@ int CCPlayer::LoadFromSavegame(int arg)
     Gff4::BlockRef rec(0, 0, 0);
     const unsigned int zero = 0;
 
-    if (static_cast<GameModeLoadingState *>(g_clientExoApp->GetLoadingData())->loadedFromSave != 0)
+    if (g_clientExoApp->GetLoadingData()->loadedFromSave != 0)
     {
         Gff4::BlockRef root;
         g_clientExoApp->saveGame->GetPlayerCharStruct(&root);
@@ -416,7 +416,7 @@ void CCPlayer::DestroyParty()
                     {
                         unsigned int *aidp = c->ownedAreasOfEffect.GetOrDefault(j);
                         CCAreaOfEffectObject *a =
-                            static_cast<CCAreaOfEffectObject *>(g_clientExoApp->GetAreaOfEffectObjectById(*aidp));
+                            g_clientExoApp->GetAreaOfEffectObjectById(*aidp);
                         if (a != 0)
                         {
                             delete a;

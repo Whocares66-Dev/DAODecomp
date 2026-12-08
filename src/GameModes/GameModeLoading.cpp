@@ -1147,7 +1147,7 @@ bool GameModeLoading::AcceptData(GameModeData *data)
         }
     }
     GameModeLoadingState *volatile &vst =
-        *(GameModeLoadingState **)&this->state; // the exe re-reads state at each use
+        *(&this->state); // the exe re-reads state at each use
     switch (kind)
     {
     case LoadFromSave:
@@ -1193,7 +1193,7 @@ bool GameModeLoading::IsAnyObjectLoading()
     bool any = false;
     ECBase::ECDynArray<unsigned int> &members = *g_clientExoApp->GetParty()->poolMembers.GetValueAddress();
     int i;
-    for (i = 0; (unsigned int)i < (unsigned int)members.size(); ++i)
+    for (i = 0; (unsigned int)i < members.size(); ++i)
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(ObjIdAt(members, i));
         if (creature->pendingAppearance != 0)

@@ -1493,7 +1493,7 @@ void GUI::GUIPaperdoll::SetPortraitBackground(float value)
     if (g_clientExoApp->GetParty() != 0)
     {
         unsigned int hero = g_clientExoApp->GetParty()->GetHero();
-        CCCreature *cr = (CCCreature *)g_clientExoApp->GetCreatureById(hero);
+        CCCreature *cr = g_clientExoApp->GetCreatureById(hero);
         if (cr != 0)
         {
             if (cr->portraitProperties.Get() != 0)
@@ -1542,7 +1542,7 @@ int GUI::GUIPaperdoll::FindMorphTarget(const ECBase::ECString &name)
             break;
         }
         HeadPreset::ModelWeight *s = VolatileWeightAt(a, i);
-        ECBase::ECString *str = &static_cast<GraphicsStructures::ObjectBlueprint *>(s->handle.Get())->name;
+        ECBase::ECString *str = &s->handle.Get()->name;
         if (str->EqualsNoCase(name))
         {
             found = true;
@@ -1698,7 +1698,7 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
     {
         delete *model;
         *model = static_cast<GraphicsStructures::Object *>(
-            static_cast<Graphics::IBaseObject *>(mgr->CreateMergeObject(partNames, L"", -1, -1, 0)));
+            mgr->CreateMergeObject(partNames, L"", -1, -1, 0));
         *storedPartNames = *partNames;
     }
 }
@@ -2909,7 +2909,7 @@ void GUI::GUIPaperdoll::SetSkinComplexion(float value)
     }
     if (copy.size() > 0)
     {
-        SkinCharacter(copy, (unsigned)copy.size() - 1) = L'n';
+        SkinCharacter(copy, copy.size() - 1) = L'n';
         SetMorphTexture(SkinString(L"FaceM1"), SkinString(L"mml_tNormalMap"), copy);
     }
     QueueMorphUpdate();
@@ -3772,7 +3772,7 @@ void GUI::GUIPaperdoll::KeepNonSliderTargets()
 // FUNCTION: 0x0080AB80
 void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
 {
-    Resources name = Resources::Find(*(ECBase::ECString *)key, DAT_00AF046C);
+    Resources name = Resources::Find(*key, DAT_00AF046C);
     if (name.resource == 0)
         return;
     {

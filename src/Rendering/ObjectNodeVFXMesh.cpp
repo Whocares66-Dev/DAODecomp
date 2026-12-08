@@ -111,7 +111,7 @@ static inline const float *RadiusAddress(const float &radius)
 // FUNCTION: 0x00559D70
 void GraphicsStructures::ObjectNodeMesh::SetLightmapOffsetAndScale(const Math::VectorUA4f *offsetScale)
 {
-    materialInstance->SetLightmapOffsetAndScale(const_cast<Math::VectorUA4f *>(offsetScale));
+    materialInstance->SetLightmapOffsetAndScale(offsetScale);
 }
 
 // FUNCTION: 0x00559D80
@@ -272,7 +272,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
     {
         delete materialInstance;
     }
-    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(const_cast<ECBase::ECString *>(materialName));
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(materialName);
     materialInstance = inst;
     if (inst != 0)
     {
@@ -621,7 +621,7 @@ void GraphicsStructures::ObjectNodeMesh::ApplyTextureVariant()
 // FUNCTION: 0x0055ABD0
 bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<float> *positions)
 {
-    unsigned count = (unsigned)positions->size();
+    unsigned count = positions->size();
     if (count % 3 != 0)
         return false;
     bool result = false;
@@ -631,7 +631,7 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
     char *data = (char *)LockVertexBuffer(&declaration, &size);
     stride = GetVertexStride(static_cast<VertexElement *>(declaration));
     unsigned quotient = (int)size / (int)stride;
-    if (quotient > (unsigned)positions->size() / 3)
+    if (quotient > positions->size() / 3)
     {
         UnlockVertexBuffer();
         return false;
@@ -645,7 +645,7 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
             {
             }
             int offset = decl->offset;
-            int vertexCount = (int)((unsigned)positions->size() / 3);
+            int vertexCount = (int)(positions->size() / 3);
             if (vertexCount > 0)
             {
                 for (int j = 0; j < vertexCount; ++j)
@@ -751,7 +751,7 @@ bool ObjectNodeMesh::GetTextureDefaultName(ECBase::ECString *name, ECBase::ECStr
         for (int i = 0; i < semCount; ++i)
         {
             MaterialSemantic *semantic = (*semantics)[i];
-            MaterialTechnique *tech = reinterpret_cast<MaterialTechnique *>(semantic->GetTechnique());
+            MaterialTechnique *tech = semantic->GetTechnique();
             ECBase::ECDynArray<MaterialPass *> *passes = tech->GetPasses();
             int passCount = static_cast<int>(passes->size());
             for (int j = 0; j < passCount; ++j)
@@ -761,16 +761,15 @@ bool ObjectNodeMesh::GetTextureDefaultName(ECBase::ECString *name, ECBase::ECStr
                 int paramCount = static_cast<int>(artParams->size());
                 for (int k = 0; k < paramCount; ++k)
                 {
-                    ECBase::ECString *paramName = static_cast<ECBase::ECString *>((*artParams)[k]->GetName());
+                    ECBase::ECString *paramName = (*artParams)[k]->GetName();
                     if (name->EqualsNoCase(*paramName) == true)
                     {
                         if ((*artParams)[k]->GetType() != 0)
                         {
                             return false;
                         }
-                        ECBase::ECString *defName = static_cast<ECBase::ECString *>(
-                            static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName());
-                        *static_cast<ECBase::ECString *>(out) = *defName;
+                        ECBase::ECString *defName = static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName();
+                        *out = *defName;
                         return true;
                     }
                 }

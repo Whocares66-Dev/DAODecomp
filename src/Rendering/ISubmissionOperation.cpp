@@ -526,8 +526,8 @@ int Renderer::SSShadowsEnabled::vf08()
 // FUNCTION: 0x0046F760
 bool Renderer::SOMaterialSort::Less::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const
 {
-    Graphics::MaterialObjectInstance *x = ((Graphics::IRenderableNode *)a)->GetMaterialInstance();
-    Graphics::MaterialObjectInstance *y = ((Graphics::IRenderableNode *)b)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *x = (a)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *y = (b)->GetMaterialInstance();
     Graphics::MaterialTechnique *pvVar1;
     Graphics::MaterialTechnique *pvVar2;
     Graphics::MaterialSemantic *s;
@@ -832,7 +832,7 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
         {
             f20[i]->Execute(v0);
             i++;
-        } while (i < (unsigned)count20);
+        } while (i < count20);
     }
 
     i = 0;
@@ -842,7 +842,7 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
         {
             f10[i]->UpdateBonePalette();
             i++;
-        } while (i < (unsigned)count10);
+        } while (i < count10);
     }
 
     i = 0;
@@ -863,19 +863,19 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
                 f10[i]->RenderPasses(ctx, pass, self->passIndex);
             }
             i++;
-        } while (i < (unsigned)count10);
+        } while (i < count10);
     }
 
     unsigned count30 = self->items30.size();
 
     i = 0;
-    if (i < (unsigned)count30)
+    if (i < count30)
     {
         do
         {
             f30[i]->Execute(v0);
             i++;
-        } while (i < (unsigned)count30);
+        } while (i < count30);
     }
 }
 
@@ -1079,7 +1079,7 @@ void Renderer::SODistanceSort::SortFarthestFirst(CameraDistanceGreater &pred)
         _invalid_parameter_noinfo();
     }
     CameraDistanceGreater tmp = pred;
-    std::_Sort(first, last, (int)((char *)last - (char *)first) >> 2, tmp);
+    std::_Sort(first, last, ((char *)last - (char *)first) >> 2, tmp);
 }
 
 // FUNCTION: 0x004720B0
@@ -1111,7 +1111,7 @@ void Renderer::SubmissionStage::MergeAffinityDirective(IAffinityDirective *direc
 // FUNCTION: 0x004721C0
 void Renderer::SODistanceSort::Execute(void *nodes)
 {
-    Graphics::ICamera *t = (Graphics::ICamera *)(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *t = (g_graphics->GetCurrentScene()->GetCamera());
     t->GetPosition(&s_eyePosition.x);
     switch (this->farthest)
     {
@@ -1182,7 +1182,7 @@ void Renderer::SubmissionStage::DestroyContents()
 // FUNCTION: 0x00472370
 void Renderer::SubmissionStage::AddOperation(unsigned int op)
 {
-    ISubmissionOperation *p = reinterpret_cast<ISubmissionOperation *>(static_cast<const unsigned int &>(op));
+    ISubmissionOperation *p = reinterpret_cast<ISubmissionOperation *>((op));
     ISubmissionOperation *const &operation = reinterpret_cast<ISubmissionOperation *const &>(op);
     int owner = reinterpret_cast<int>(this);
     switch (reinterpret_cast<int>(p->stagePhase))

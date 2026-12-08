@@ -80,7 +80,7 @@ int HttpManager::GetResponseStatusCode()
         {
             ECBase::ECString sub;
             sub = text.CheckedSubstring(space.length() + idx, (unsigned)-1);
-            result = ((ECBase::ECString *)&sub)->WideToLongSigned();
+            result = ((&sub))->WideToLongSigned();
         }
     }
     return result;

@@ -30,7 +30,7 @@ bool WideStringStream::AtEnd()
     if (stream.eof())
         atEnd = true;
     else
-        atEnd = (wint_t)Peek() == WEOF;
+        atEnd = Peek() == WEOF;
     return atEnd;
 }
 

@@ -50,7 +50,7 @@ extern unsigned int g_streamingThreadId;
 
 namespace TexManager
 {
-unsigned int *g_threadLoadingSlots[2] = {reinterpret_cast<unsigned int *>(&g_graphicsThreadId), &g_streamingThreadId};
+unsigned int *g_threadLoadingSlots[2] = {(&g_graphicsThreadId), &g_streamingThreadId};
 bool g_asyncLoadingEnabled;
 bool g_texturePoolEnabled;
 
@@ -1057,7 +1057,7 @@ TexManager::TextureManager::TextureManager()
     texturePool = new TexturePool();
     pendingLoads = new PendingLoads();
 
-    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetDirectDriver());
+    Graphics::GraphicsDriver *driver = Graphics::GetDirectDriver();
     submitResource = driver->CreateTexture2D(1, 1, 1, 0, 3, 1);
     RECT rect = {0, 0, 1, 1};
     Graphics::LockedRect locked;

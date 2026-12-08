@@ -551,7 +551,7 @@ __forceinline ECBase::ECString LookupText(int id)
 {
     ECBase::ECString tmp;
     g_tlkTable->tlkFlag = DAT_00AF1110;
-    g_tlkTable->GetString(id, static_cast<ECBase::ECString *>(&tmp), 0);
+    g_tlkTable->GetString(id, (&tmp), 0);
     return tmp;
 }
 
@@ -1865,7 +1865,7 @@ int ClientScriptCommand::SQRT(int commandId, int argumentCount)
         return VMError::StackUnderflow;
     float result;
     if (value > 0.0f)
-        result = (float)sqrt(value);
+        result = sqrt(value);
     else
         result = 0.0f;
     return g_VirtualMachine->StackPushFloat(result) != 0 ? 0 : VMError::StackOverflow;
@@ -2403,7 +2403,7 @@ int ClientScriptCommand::GETM2DAROWS(int commandId, int argumentCount)
     {
         CRules *rules = g_rules;
         GdaStore *store = rules->gdaStore;
-        table = static_cast<C2DASource *>(store->FindTableByName(&name));
+        table = store->FindTableByName(&name);
     }
     if (table != 0)
         value = table->vf14();

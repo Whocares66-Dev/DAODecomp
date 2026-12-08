@@ -1421,7 +1421,7 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
             SubAction *action = *subActions.GetFirst(&cursor);
             while (cursor.second == true)
             {
-                element = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&out, index));
+                element = *list.GetStructListElement(&out, index);
                 if (element.block != 0)
                 {
                     action->Write(&element);
@@ -2093,7 +2093,7 @@ int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
     register CCCreature *creature = object->GetCreature();
     if (creature != 0)
     {
-        int state = *(int *)&endResult;
+        int state = *(&endResult);
         if (state != 1)
         {
             unsigned int row = command->data->GetInteger(0);

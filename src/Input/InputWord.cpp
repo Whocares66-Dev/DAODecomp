@@ -330,7 +330,7 @@ int InputMapper::KeyWord::operator==(const unsigned int *other) const
 // FUNCTION: 0x00880C20
 bool InputMapper::KeyWord::operator!=(const unsigned int *other)
 {
-    return !static_cast<unsigned char>(static_cast<const KeyWord *>(this)->operator==(other));
+    return !static_cast<unsigned char>((this)->operator==(other));
 }
 
 // FUNCTION: 0x00880C40

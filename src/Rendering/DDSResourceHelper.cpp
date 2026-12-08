@@ -529,7 +529,7 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
     }
 
     unsigned byteCount = depth * height * width * format->dstBpp;
-    Graphics::TextureVolume *created = const_cast<Graphics::GraphicsDriver *&>(device)->CreateVolumeTexture(
+    Graphics::TextureVolume *created = device->CreateVolumeTexture(
         width, height, depth, levels, 0, format->format);
     Graphics::TextureVolume *volatile texture = created;
     if (!created)
@@ -574,8 +574,8 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
                 depth = 1;
             src += byteCount;
             byteCount = depth * height * width * format->dstBpp;
-            nextLevel = static_cast<unsigned &>(level) + 1;
-            static_cast<unsigned &>(level) = nextLevel;
+            nextLevel = level + 1;
+            level = nextLevel;
         } while (nextLevel < levels);
         return texture;
     }
@@ -741,15 +741,15 @@ Graphics::TextureInternal *TexManager::CreateCompressedVolumeTextureFromDDS(cons
     if (width > maxExtent || height > maxExtent || (checkedDepth = static_cast<volatile unsigned &>(depth)) > maxExtent)
     {
         int fallbackPool = static_cast<int volatile &>(pool);
-        const DDSFormat *fallbackFormat = static_cast<const DDSFormat *&>(format);
-        const void *fallbackData = static_cast<const void *&>(data);
+        const DDSFormat *fallbackFormat = format;
+        const void *fallbackData = data;
         return CreateVolumeTextureFallback(header, fallbackData, device, fallbackFormat, fallbackPool);
     }
 
     unsigned byteCount = CompressedVolumeSize(width, height, checkedDepth, format);
     const unsigned char *src =
         reinterpret_cast<const unsigned char *>(header) + sizeof(header->magic) + sizeof(DDSURFACEDESC2);
-    Graphics::TextureVolume *created = CreateVolume(static_cast<Graphics::GraphicsDriver *const &>(device),
+    Graphics::TextureVolume *created = CreateVolume((device),
                                                     width, height, &depth, levels, format);
     Graphics::TextureVolume *texture = created;
     if (!created)

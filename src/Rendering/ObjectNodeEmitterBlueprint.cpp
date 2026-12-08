@@ -252,13 +252,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 {
     ObjectNodeEmitter *node =
         (ObjectNodeEmitter *)(meshParticleModel != 0
-                                  ? ConstructMeshNode(**(char ***)&cursor, *(Object **)&owner, this)
-                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(**(char ***)&cursor,
-                                                                                   *(Object **)&owner, this)
-                                                       : ConstructSpriteNode(**(char ***)&cursor,
-                                                                             *(Object **)&owner, this));
+                                  ? ConstructMeshNode(**(&cursor), *(&owner), this)
+                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(**(&cursor),
+                                                                                   *(&owner), this)
+                                                       : ConstructSpriteNode(**(&cursor),
+                                                                             *(&owner), this));
     int size = GetNodeSize();
-    **(char ***)&cursor += size;
+    **(&cursor) += size;
     node->emitterBlueprint = this;
     memcpy(&node->params.flags0, &flags130, 3);
     node->params.spawnAccumulator = 0.0;
@@ -318,7 +318,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
         node->materialInstance->SetParameter(L"mml_vContactSheetParams", vStack, false);
     }
     node->InitializeDrawBatch();
-    InitNode(*(Object **)&owner, a2, node, a6);
+    InitNode(*(&owner), a2, node, a6);
     unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -330,7 +330,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
             node->AddChild(child);
         }
     }
-    Object *obj = *(Object **)&owner;
+    Object *obj = *(&owner);
     obj->AddRenderableNode(static_cast<Graphics::IRenderableNode *>(node));
     obj->AddEmitterNode(node);
     EmitterPhysicsBindRule *first = physicsBindRules.RawFirst();
@@ -429,7 +429,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
             int w = splat.flip.flag2;
             int h = splat.flip.flag1;
             Math::VectorUA4f vec(w, h, h * w, 0.0f);
-            static_cast<Graphics::MaterialObjectInstance *>(node->splatObject->materialInstance)
+            node->splatObject->materialInstance
                 ->SetParameter(L"mml_vContactSheetParams", vec, false);
         }
     }
@@ -518,7 +518,7 @@ template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::In
     {
         return -1;
     }
-    return (int)(it - this->begin());
+    return (it - this->begin());
 }
 
 template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
@@ -528,7 +528,7 @@ template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::Fi
     {
         return index;
     }
-    int result = this->RawFirst() == 0 ? 0 : (int)(this->RawLast() - this->RawFirst());
+    int result = this->RawFirst() == 0 ? 0 : (this->RawLast() - this->RawFirst());
     this->push_back(value);
     return result;
 }

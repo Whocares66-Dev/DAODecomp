@@ -1270,7 +1270,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *p
     {
         this_00 = 0;
     }
-    this_00->CreateTriggerSubObject(static_cast<const Math::Vector4f *>(points), &triangles[0], count, (unsigned int)triangles.size);
+    this_00->CreateTriggerSubObject(static_cast<const Math::Vector4f *>(points), &triangles[0], count, triangles.size);
     return prim;
 }
 
@@ -1832,7 +1832,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     lock.Lock(-1);
 
     unsigned int i = 0;
-    while (i < (unsigned int)meshes.size())
+    while (i < meshes.size())
     {
         if (AtOrDefault(meshes, i).target != 0)
         {
@@ -1845,7 +1845,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     }
 
     i = 0;
-    while (i < (unsigned int)objectBlueprints.size())
+    while (i < objectBlueprints.size())
     {
         if (AtOrDefault(objectBlueprints, i).target != 0)
         {
@@ -1858,7 +1858,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     }
 
     i = 0;
-    while (i < (unsigned int)morphs.size())
+    while (i < morphs.size())
     {
         if (AtOrDefault(morphs, i).target != 0)
         {

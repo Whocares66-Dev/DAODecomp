@@ -575,9 +575,9 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
         }
         else
         {
-            count = (int)(Storage(blocks).last - first);
+            count = (Storage(blocks).last - first);
         }
-        if ((int)index < count)
+        if (index < count)
         {
             if (!((unsigned int)index < (unsigned int)checkedCount(first, Storage(blocks).last)))
             {

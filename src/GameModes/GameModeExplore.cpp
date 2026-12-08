@@ -1378,7 +1378,7 @@ void GameModeExplore::SetHoverObject(int param_1)
 bool GameModeExplore::HandleMessage(const ::SelectPartyMemberUnderCursorMessage &messageRef)
 {
     unsigned int id = cursorObject;
-    g_clientExoApp->GetParty()->Select(id, *(const bool *)&messageRef.flag4);
+    g_clientExoApp->GetParty()->Select(id, *(&messageRef.flag4));
     return true;
 }
 
@@ -3055,7 +3055,7 @@ void GameModeExplore::MarkAimedArea()
         radius = g_abilityTargeting.length;
     float expanded = static_cast<float>(radius + 5.0);
     Math::Sphere sphere(&g_abilityTargeting.center, &expanded);
-    IRoomLayout *room = reinterpret_cast<IRoomLayout *>(area->RoomAt(&g_abilityTargeting.center));
+    IRoomLayout *room = area->RoomAt(&g_abilityTargeting.center);
     if (!room)
         return;
 
@@ -3203,7 +3203,7 @@ void GameModeExplore::UpdateAim()
             ((CCObject *)visual)->SetPosition(&g_abilityTargeting.center, false);
             if (g_abilityTargeting.shape == 2)
             {
-                static_cast<CCVisualEffect *>(visual)->SetOrientation(&g_abilityTargeting.direction.v);
+                visual->SetOrientation(&g_abilityTargeting.direction.v);
             }
         }
         savedThis->MarkAimedArea();

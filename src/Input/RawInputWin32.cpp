@@ -474,7 +474,7 @@ void ECInput::RawInputWin32::EmitKeyReleases(unsigned int mask, void *sink)
                 local_1c = i;
                 InputWord wordA;
                 InputWord wordB;
-                AppendEvent(this_00, ECInput::Event(wordB.MakeKeyboard(&local_1c, (unsigned int *)&mask),
+                AppendEvent(this_00, ECInput::Event(wordB.MakeKeyboard(&local_1c, (&mask)),
                                                     wordA.SetKeyboard((const unsigned int *)&sink), 0, 0));
             }
         }
@@ -499,7 +499,7 @@ void ECInput::RawInputWin32::EmitKeyPresses(unsigned int mask, void *sink)
                 local_1c = i;
                 InputWord wordA;
                 InputWord wordB;
-                AppendEvent(this_00, ECInput::Event(wordB.MakeKeyboard(&local_1c, (unsigned int *)&mask),
+                AppendEvent(this_00, ECInput::Event(wordB.MakeKeyboard(&local_1c, (&mask)),
                                                     wordA.SetKeyboard((const unsigned int *)&sink), 0, 0));
             }
         }
@@ -909,7 +909,7 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
                                 for (int click = 0; click < clicks; ++click)
                                 {
                                     AppendEvent(events, Event(InputWord().MakeMouse(22, 0),
-                                                              INPUTWORD_SET_MOUSE(InputWord(), 0x50000),
+                                                              (INPUTWORD_SET_MOUSE(InputWord(), 0x50000)),
                                                               record.dwTimeStamp, record.dwSequence));
                                 }
                             }
@@ -919,7 +919,7 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
                                 for (int click = 0; click < clicks; ++click)
                                 {
                                     AppendEvent(events, Event(InputWord().MakeMouse(23, 0),
-                                                              INPUTWORD_SET_MOUSE(InputWord(), 0x50000),
+                                                              (INPUTWORD_SET_MOUSE(InputWord(), 0x50000)),
                                                               record.dwTimeStamp, record.dwSequence));
                                 }
                             }
@@ -941,21 +941,21 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
                                 {
                                     lastPressTime.entries[record.dwOfs] = 0;
                                     AppendEvent(events, Event(InputWord().MakeMouse(buttonCode, modifiers),
-                                                              INPUTWORD_SET_MOUSE(InputWord(), 0x30000),
+                                                              (INPUTWORD_SET_MOUSE(InputWord(), 0x30000)),
                                                               record.dwTimeStamp, record.dwSequence));
                                 }
                                 else
                                 {
                                     lastPressTime.entries[record.dwOfs] = timestamp;
                                     AppendEvent(events, Event(InputWord().MakeMouse(buttonCode, modifiers),
-                                                              INPUTWORD_SET_MOUSE(InputWord(), 0x20000),
+                                                              (INPUTWORD_SET_MOUSE(InputWord(), 0x20000)),
                                                               record.dwTimeStamp, record.dwSequence));
                                 }
                             }
                             else
                             {
                                 AppendEvent(events, Event(InputWord().MakeMouse(buttonCode, modifiers),
-                                                          INPUTWORD_SET_MOUSE(InputWord(), 0x10000), record.dwTimeStamp,
+                                                          (INPUTWORD_SET_MOUSE(InputWord(), 0x10000)), record.dwTimeStamp,
                                                           record.dwSequence));
                             }
                         }
@@ -965,13 +965,13 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
                     if (sawX)
                     {
                         AppendEvent(events,
-                                    Event(InputWord().MakeMouse(20, 0), INPUTWORD_SET_MOUSE(InputWord(), 0x40000),
+                                    Event(InputWord().MakeMouse(20, 0), (INPUTWORD_SET_MOUSE(InputWord(), 0x40000)),
                                           data[i].dwTimeStamp, data[i].dwSequence));
                     }
                     if (sawY)
                     {
                         AppendEvent(events,
-                                    Event(InputWord().MakeMouse(21, 0), INPUTWORD_SET_MOUSE(InputWord(), 0x40000),
+                                    Event(InputWord().MakeMouse(21, 0), (INPUTWORD_SET_MOUSE(InputWord(), 0x40000)),
                                           data[i].dwTimeStamp, data[i].dwSequence));
                     }
                 }

@@ -182,7 +182,7 @@ void Renderer::LightState::EaseSun(float target, char snap)
     {
         float diff = target - sunShare;
         float step = g_graphics->frameSeconds * s_fadeRate;
-        float m = ((float)fabs(diff) < step) ? (float)fabs(diff) : step;
+        float m = (fabs(diff) < step) ? fabs(diff) : step;
         float sign;
         if (diff < 0.0f)
         {
@@ -308,7 +308,7 @@ void Renderer::LightGroup::Sort()
 // FUNCTION: 0x0046AEB0
 void Renderer::LightGroup::Clear(unsigned char freeStorage)
 {
-    unsigned int count = (unsigned int)slots.size();
+    unsigned int count = slots.size();
     for (unsigned int i = 0; i < count; ++i)
     {
         LightSlot *slot = slots.ElementAt(i);

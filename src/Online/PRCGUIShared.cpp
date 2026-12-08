@@ -796,7 +796,7 @@ bool PRCGUIShared::HandleMessage(const SetOfferSeenMessage &message)
         if (content != 0)
         {
             ECBase::ECDynArray<PRCOffer *> offers(*content->field_0xC0.GetValueAddress());
-            if (offers.InlineSize() > static_cast<unsigned int>(message.offerIndex))
+            if (offers.InlineSize() > (message.offerIndex))
             {
                 (*offers.At(message.offerIndex))->a78.Set(true);
                 name = *(*offers.At(message.offerIndex))->a0D0.GetValueAddress();
@@ -837,7 +837,7 @@ bool PRCGUIShared::HandleMessage(const SetAddInSeenMessage &message)
         {
             AttrInstalled &installed = content->field_0x88;
             ECBase::ECDynArray<PRCInstalledContent *> entries(*installed.GetValueAddress());
-            if (entries.InlineSize() > static_cast<unsigned int>(request->addInIndex))
+            if (entries.InlineSize() > (request->addInIndex))
             {
                 if (!(*entries.At(request->addInIndex))->a78.Get())
                 {

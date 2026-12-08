@@ -607,7 +607,7 @@ void ObjectMap::EraseAllWithValue(CCObject *owner)
 
 static inline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
 {
-    static_cast<unsigned char &>(enabled) = 1;
+    enabled = 1;
     static_cast<unsigned char volatile &>(hidden) = 0;
     return 0;
 }

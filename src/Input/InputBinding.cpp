@@ -77,7 +77,7 @@ int Input::IsKeyValidForBinding(int *index, unsigned int *word)
     if (idx < bindings.InlineSize())
         b = &bindings.CheckedAt(idx);
     else
-        b = (InputBinding *)&ECBase::ECDynArray<Input::Binding>::s_default;
+        b = (&ECBase::ECDynArray<Input::Binding>::s_default);
     if (*word != 0)
     {
         // Validated's unused integer argument carries FirstKey's pointer in the
@@ -102,7 +102,7 @@ void Input::Bind(int *key, unsigned int * input)
         p = &ECBase::ECDynArray<Binding>::s_default;
     unsigned int *value = reinterpret_cast<unsigned int *>(
         reinterpret_cast<InputWord *>(&key)->CopyDword(input));
-    *p = *(Binding *)&InputBinding(*value);
+    *p = *(&InputBinding(*value));
 }
 
 // FUNCTION: 0x008918E0 ECBase::ECDynArray<InputBinding>::ECDynArray
@@ -203,9 +203,9 @@ int Input::IntValue(const int *param_1)
     if (!InputModes::Get()->AllowsInput(key))
         return 0;
     BindingList *lst = &map[*key];
-    unsigned int idx = static_cast<unsigned int &>(lst->front());
+    unsigned int idx = lst->front();
     InputBinding *b;
-    b = (InputBinding *)&bindings[idx];
+    b = (&bindings[idx]);
     InputWord *p = b->FirstKey((InputWord *)&param_1);
     if (p->value == 0)
         return 0;
@@ -221,9 +221,9 @@ float Input::FloatValue(const int *param_1)
     if (!InputModes::Get()->AllowsInput(key))
         return 0.0f;
     BindingList *lst = &map[*key];
-    unsigned int idx = static_cast<unsigned int &>(lst->front());
+    unsigned int idx = lst->front();
     InputBinding *b;
-    b = (InputBinding *)&bindings[idx];
+    b = (&bindings[idx]);
     InputWord *p = b->FirstKey((InputWord *)&param_1);
     if (p->value == 0)
         return 0.0f;
@@ -239,9 +239,9 @@ int *Input::AxisPair(int *out, const int *key)
     if (InputModes::Get()->AllowsInput(k))
     {
         BindingList *lst = &map[*k];
-        unsigned int idx = static_cast<unsigned int &>(lst->front());
+        unsigned int idx = lst->front();
         InputBinding *b;
-        b = (InputBinding *)&bindings[idx];
+        b = (&bindings[idx]);
         if (b->FirstKey((InputWord *)&key)->value != 0)
         {
             if (b->SecondKey((InputWord *)&key)->value != 0)

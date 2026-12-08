@@ -560,7 +560,7 @@ IRoomLayout::IRoomLayout()
                  *(volatile float *)&positionX = 0.0f, 0.0f)),
       positionZ(0.0f), rotationX(0.0f), rotationY(0.0f), rotationZ(0.0f), rotationW(0.0f),
       dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColor(1.0f, 1.0f, 1.0f),
-      fogMaxDistance((*(unsigned char *)&dynShadowEnabled = 1, 500.0f)), fogMinDistance(0.0f),
+      fogMaxDistance((*(&dynShadowEnabled) = 1, 500.0f)), fogMinDistance(0.0f),
       fogMaxIntensity(0.1f), visibilityList(0), lightVisList(0),
       connectivityList(0), treeForestFlags(0), layoutBoundsCenter(reinterpret_cast<const Vector3 &>(Vector3f::Zero())),
       collisionTreeForest(0), plainTreeForest(0), treeInstances(0), bounds(), frameBufferEffects(0), loadState(3),

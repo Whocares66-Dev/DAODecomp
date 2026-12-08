@@ -74,7 +74,7 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(CollisionOutputP
     objectId = -1;
     i2C = 0;
     normalZ = 1.0f;
-    const_cast<int &>(volatileWrittenFields) = 0;
+    volatileWrittenFields = 0;
     roomId = -1;
     soundMaterial = -1;
     f30 = 0.0f;

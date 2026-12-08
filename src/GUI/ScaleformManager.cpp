@@ -422,7 +422,7 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
     }
     else
     {
-        Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver *d = Graphics::GetCurrentDriver();
         drv = d->GetAspectCorrection();
     }
     if (w < 0x400 || h < 0x300)

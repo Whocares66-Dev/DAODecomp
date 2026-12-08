@@ -291,7 +291,7 @@ void CNetLayerInternal::EndResolveHost()
     resolveMutex.Lock(-1);
     if (resolveFinished == 0)
     {
-        WSACancelAsyncRequest((HANDLE)resolveRequest);
+        WSACancelAsyncRequest(resolveRequest);
     }
     resolving = 0;
     resolveFinished = 0;

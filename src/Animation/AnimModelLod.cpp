@@ -94,7 +94,7 @@ AnimModelLod::Entry::~Entry()
 // FUNCTION: 0x00A6CE20
 void AnimModelLod::DestroyEntries(bool eraseAll)
 {
-    unsigned int count = (unsigned int)size();
+    unsigned int count = size();
     for (unsigned int i = 0; i < count; ++i)
     {
         Entry *e = (Entry *)std::vector<void *>::operator[](i);
@@ -232,7 +232,7 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, co
     }
     *slot = entry;
     constructTask = new GraphicsStructures::ConstructObjectTask(
-        &taskFinishedEvent, &name, d, (int)GetMaxInt(), (int)ECMemory::GetCurrentPoolId(), a,
+        &taskFinishedEvent, &name, d, GetMaxInt(), (int)ECMemory::GetCurrentPoolId(), a,
         (void *)b, (void *)c, &g_emptyString, &g_emptyString);
 }
 

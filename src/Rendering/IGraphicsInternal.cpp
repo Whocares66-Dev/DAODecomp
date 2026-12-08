@@ -873,7 +873,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     Renderer::ShutdownUmbra();
     if (field158 != 0)
     {
-        delete static_cast<Renderer::SubmissionQueueNULL *>(field158);
+        delete field158;
         field158 = 0;
     }
     if (fieldF0 != 0)
@@ -1092,7 +1092,7 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void
     else
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = mgr->CreateMergeObject(names, *(const ECBase::ECString *)a2, a3, a4, a5);
+        result = mgr->CreateMergeObject(names, *a2, a3, a4, a5);
     }
     return result;
 }
@@ -1213,7 +1213,7 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
                 SmartData::Attribute<Graphics::TextureInternal *> *attribute =
                     reinterpret_cast<SmartData::Attribute<Graphics::TextureInternal *> *>(ptr.Get());
                 Graphics::RenderTarget *target =
-                    static_cast<Graphics::RenderTarget *>(attribute->Get()->GetNativeTexture());
+                    attribute->Get()->GetNativeTexture();
                 Renderer::SetRenderTarget(target, 0);
                 renderThreadDriver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
                 renderThreadDriver->SetClearStencil(0);
@@ -2111,7 +2111,7 @@ inline void Eclipse::IGraphicsInternal::SetIgnoreVoicePosition(unsigned char fla
 // folded in the exe with Stub::DeleteObject (0x00869960)
 inline void Eclipse::IGraphicsInternal::vf30(Graphics::ICamera *object)
 {
-    delete static_cast<Graphics::ICamera *>(object);
+    delete object;
 }
 
 // FUNCTION: 0x0052AED0

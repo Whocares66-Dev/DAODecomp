@@ -128,11 +128,11 @@ GraphicsStructures::Mesh::~Mesh()
     {
         if (deviceBuffer0 != 0)
         {
-            Graphics::GetSubmitDriver()->DestroyStream((Graphics::RenderStream *)deviceBuffer0);
+            Graphics::GetSubmitDriver()->DestroyStream(deviceBuffer0);
         }
         if (deviceBuffer1 != 0)
         {
-            Graphics::GetSubmitDriver()->DestroyStream((Graphics::RenderStream *)deviceBuffer1);
+            Graphics::GetSubmitDriver()->DestroyStream(deviceBuffer1);
         }
     }
     chunks.DeleteAll(false);

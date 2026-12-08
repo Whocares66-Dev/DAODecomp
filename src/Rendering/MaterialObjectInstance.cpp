@@ -220,8 +220,7 @@ Graphics::MaterialSemantic *Graphics::MaterialObjectInstance::FindSemantic(const
 {
     MaterialObject *a = materialObject.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
-    return reinterpret_cast<Graphics::MaterialSemantic *>(
-        b->Get()->FindSemanticByName(const_cast<ECBase::ECString *>(&name)));
+    return b->Get()->FindSemanticByName(const_cast<ECBase::ECString *>(&name));
 }
 
 // FUNCTION: 0x004F27D0
@@ -470,7 +469,7 @@ float *Graphics::MaterialObjectInstance::GetFloatParameter(const ECBase::ECStrin
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
     if (floatProviders.entries.find(id) != floatProviders.entries.end())
-        return (float *)static_cast<IParameterValueProvider<float> *>(floatProviders.FindValue(id))->Get();
+        return static_cast<IParameterValueProvider<float> *>(floatProviders.FindValue(id))->Get();
     return 0;
 }
 
@@ -484,7 +483,7 @@ Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialOb
 bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *request, MaterialParameterBlock *passBlock)
 {
     // Pass bindings use MaterialParam slots 6 (kind) and 8 (SetValue).
-    MaterialParam *parameter = reinterpret_cast<MaterialParam *>(request);
+    MaterialParam *parameter = request;
     unsigned int key = parameter->nameId;
     void *value = 0;
     unsigned int size = 0;
@@ -517,7 +516,7 @@ bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *reques
         {
             IParameterValueProvider<Vector4Array> *provider =
                 static_cast<IParameterValueProvider<Vector4Array> *>(vector4ArrayProviders.ValueOrDefault(pos));
-            Vector4Array *array = static_cast<Vector4Array *>(provider->Get());
+            Vector4Array *array = provider->Get();
             value = array->DataOrNull();
             size = array->InlineSize() * 16;
         }
@@ -790,8 +789,7 @@ ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObjectInstance::GetVecto
     unsigned int id = names->FindId(name);
     Map<unsigned int, void *>::Tree &m = vector4ArrayProviders.entries;
     if (m.find(id) != m.end())
-        return static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
-            static_cast<IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *>(m[id])->Get());
+        return static_cast<IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *>(m[id])->Get();
     return 0;
 }
 
@@ -955,14 +953,14 @@ void Graphics::MaterialObjectInstance::SetVector4ArrayParameter(const ECBase::EC
     IParameterValueProvider<Vector4Array> *provider =
         static_cast<IParameterValueProvider<Vector4Array> *>(CreateVector4ArrayProvider(val, byReference));
     Vector4Array *def =
-        reinterpret_cast<Vector4Array *>(GetMaterialObjectHandle()->Get()->FindVector4ArrayParameter(name));
+        GetMaterialObjectHandle()->Get()->FindVector4ArrayParameter(name);
     if (def != 0)
     {
         unsigned int defSize = def->InlineSize();
         unsigned int valSize = val->InlineSize();
         if (defSize > valSize && !byReference)
         {
-            Vector4Array *dst = static_cast<Vector4Array *>(provider->Get());
+            Vector4Array *dst = provider->Get();
             dst->resize(defSize);
             for (unsigned int i = valSize; i < defSize; ++i)
             {
@@ -1181,7 +1179,7 @@ void Graphics::MaterialStateOverride::Rebuild()
         builtForTechnique = sem;
         if (sem)
         {
-            MaterialTechnique *tech = (MaterialTechnique *)sem->GetTechnique();
+            MaterialTechnique *tech = sem->GetTechnique();
             ECBase::ECDynArray<MaterialPass *> *list = tech->GetPasses();
             unsigned int count = list->size();
             MaterialPass **pv = list->DataOrNull();
@@ -1190,7 +1188,7 @@ void Graphics::MaterialStateOverride::Rebuild()
                 count = 1;
             }
             MaterialPassStateArray *pb = &passBindings;
-            ((MaterialPassStateArray *)pb)->Clear();
+            (pb)->Clear();
             pb->Resize(count);
             {
                 for (unsigned int i = 0; i < count; i = i + 1)
@@ -1282,7 +1280,7 @@ bool Graphics::MaterialObjectInstance::Render(Batch *p1, Renderer::RenderContext
     }
     if (sem != 0)
     {
-        MaterialTechnique *technique = (MaterialTechnique *)sem->GetTechnique();
+        MaterialTechnique *technique = sem->GetTechnique();
         ECBase::ECDynArray<MaterialPass *> *passes = technique->GetPasses();
         MaterialPass **first = passes->DataOrNull();
         ECBase::ECDynArray<MaterialPass *> *array = passes;
@@ -1292,7 +1290,7 @@ bool Graphics::MaterialObjectInstance::Render(Batch *p1, Renderer::RenderContext
         else
             count = (unsigned int)(array->RawLast() - array->RawFirst());
         _ReadWriteBarrier();
-        if ((unsigned &)count > index)
+        if (count > index)
         {
             do
             {
@@ -1312,7 +1310,7 @@ bool Graphics::MaterialObjectInstance::Render(Batch *p1, Renderer::RenderContext
                     break;
                 }
                 index++;
-            } while (index < (unsigned &)count);
+            } while (index < count);
         }
         if (hasOverride && semanticOverride.second == 1)
             SetSemanticOverride(0, 0);
@@ -1486,18 +1484,18 @@ void Graphics::MaterialObjectInstance::ApplyDeclaredTextures(const ECBase::ECStr
         if (infix.size() == 0 || !useInfix)
         {
             MaterialParameterNames *names = MaterialParameterNames::Get();
-            name = *static_cast<ECBase::ECString *>(names->GetName(d.defaultNameId));
+            name = *names->GetName(d.defaultNameId);
         }
         else
         {
-            name = *reinterpret_cast<const ECBase::ECString *>(&d.prefix);
+            name = *(&d.prefix);
             name.append(infix);
-            name.append(*reinterpret_cast<const ECBase::ECString *>(&d.suffix));
+            name.append(*(&d.suffix));
         }
         if (name.size() != 0)
         {
             MaterialParameterNames *names = MaterialParameterNames::Get();
-            ECBase::ECString *key = static_cast<ECBase::ECString *>(names->GetName((unsigned int)d.parameterNameId));
+            ECBase::ECString *key = names->GetName((unsigned int)d.parameterNameId);
             if (*key == L"lightmap")
             {
                 SetTextureParameter(ECBase::ECString(L"mml_tLightmap"), name);
@@ -1521,7 +1519,7 @@ void Graphics::MaterialObjectInstance::ApplyLightmapTexture(const wchar_t *name)
     for (unsigned int i = 0; i < count; ++i)
     {
         MaterialTextureDeclaration &d = (*decls)[i];
-        if (*static_cast<ECBase::ECString *>(names->GetName((unsigned int)d.parameterNameId)) !=
+        if (*names->GetName((unsigned int)d.parameterNameId) !=
             &s_lightmapTextureParamName)
             continue;
         if (flag && wcscmp(name, L"") != 0)
@@ -1530,12 +1528,12 @@ void Graphics::MaterialObjectInstance::ApplyLightmapTexture(const wchar_t *name)
         }
         else
         {
-            texName = *static_cast<ECBase::ECString *>(names->GetName(d.defaultNameId));
+            texName = *names->GetName(d.defaultNameId);
         }
         if (texName.size() != 0)
         {
             MaterialParameterNames *names2 = MaterialParameterNames::Get();
-            SetTextureParameter(*static_cast<ECBase::ECString *>(names2->GetName((unsigned int)d.parameterNameId)),
+            SetTextureParameter(*names2->GetName((unsigned int)d.parameterNameId),
                                 texName);
         }
         break;

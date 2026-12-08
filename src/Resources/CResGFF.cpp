@@ -484,7 +484,7 @@ CResGFF::FieldEntry *CResGFF::GetStructField(unsigned int *structHandle, unsigne
     if (fieldIndices != 0)
     {
         Header *p = header;
-        if ((unsigned int)(entry->fieldIndexOrOffset + 4 + index * 4) <= (unsigned int)p->fieldIndicesCount)
+        if ((entry->fieldIndexOrOffset + 4 + index * 4) <= (unsigned int)p->fieldIndicesCount)
         {
             unsigned int v = *(unsigned int *)(fieldIndices + index * 4 + entry->fieldIndexOrOffset);
             if (header != 0 && v < (unsigned int)header->fieldCount)
@@ -559,7 +559,7 @@ CResGFF::FieldEntry *CResGFF::AddField(unsigned int *structHandle, const char *l
     int ebx = entry->fieldCount;
     if (ebx == 0)
     {
-        entry->fieldIndexOrOffset = (int)count;
+        entry->fieldIndexOrOffset = count;
     }
     else
     {
@@ -583,7 +583,7 @@ CResGFF::FieldEntry *CResGFF::AddField(unsigned int *structHandle, const char *l
                 return 0;
             }
         }
-        ((int *)p)[ebx] = (int)count;
+        ((int *)p)[ebx] = count;
         entry->fieldIndexOrOffset = (int)p - (int)fieldIndices;
     }
     entry->fieldCount = ebx + 1;
@@ -652,7 +652,7 @@ static inline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
 // FUNCTION: 0x00A36D70
 unsigned int CResGFF::GetListCount(void *list)
 {
-    return Count((unsigned int *)list, this, (void **)&list);
+    return Count((unsigned int *)list, this, (&list));
 }
 
 // From src/Resources/0x00A36DC0_CResGFF_GetListElement.cpp

@@ -256,12 +256,12 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
             if (lookLatched != 1 && InputIsDown(26))
             {
                 keyTurnRate = (float)(keyTurnRate - dt * 3.0);
-                *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, -1.0f, -0.1f);
+                *yaw = keyTurnRate = CLAMP(keyTurnRate, -1.0f, -0.1f);
             }
             else if (lookLatched != 1 && InputIsDown(27))
             {
                 keyTurnRate = (float)(dt * 3.0 + keyTurnRate);
-                *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, kCameraKeyTurnMin, 1.0f);
+                *yaw = keyTurnRate = CLAMP(keyTurnRate, kCameraKeyTurnMin, 1.0f);
             }
             else
                 keyTurnRate = 0.0f;

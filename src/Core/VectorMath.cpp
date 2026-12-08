@@ -248,7 +248,7 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
         arg = z / out.x;
         double c = arg;
         float lo = -1.0 > c ? -1.0f : (float)c;
-        if (1.0 < (float &)lo)
+        if (1.0 < lo)
         {
             arg = 1.0f;
             volatile float angle = (float)acos((double)arg);

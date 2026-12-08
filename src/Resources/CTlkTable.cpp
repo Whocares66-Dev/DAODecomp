@@ -302,7 +302,7 @@ template <> void std::vector<CTlkTable::TlkEntry>::clear()
 // FUNCTION: 0x004E4E50
 bool CTlkTable::HandleMessage(const RimUnloadedMessage &msg)
 {
-    return UnloadFile(*(const ECBase::ECString *)&msg.name);
+    return UnloadFile(*(&msg.name));
 }
 
 // FUNCTION: 0x004E4E60 std::vector<CTlkTable::TlkEntry>::_Insert_n
@@ -402,7 +402,7 @@ template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTab
 // FUNCTION: 0x004E5770
 bool CTlkTable::HandleMessage(const RimLoadedMessage &msg)
 {
-    TlkFile *f = ((TlkFile *)this)->Create(*(const ECBase::ECString *)&msg.rimName);
+    TlkFile *f = ((TlkFile *)this)->Create(*(&msg.rimName));
     if (f != 0)
     {
         TlkEntry e;

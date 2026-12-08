@@ -402,7 +402,7 @@ int HostilityRow::AddHostileGroup(unsigned long group)
     }
     {
         unsigned long value = group;
-        while (index < (unsigned int)groups->size())
+        while (index < groups->size())
         {
             if (value == (*groups)[index])
                 return 0;

@@ -82,7 +82,7 @@ static inline unsigned short GridIndex(unsigned row, unsigned column, unsigned r
 GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int columns, unsigned int rows,
                                                                  unsigned int slots)
 {
-    unsigned capacity = (const unsigned &)slots;
+    unsigned capacity = slots;
     slotCapacity = capacity;
 
     vertexStride = 0x20;

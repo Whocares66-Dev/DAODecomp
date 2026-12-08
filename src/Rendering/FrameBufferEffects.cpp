@@ -119,7 +119,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_defaultColorCurv
 
 static inline Graphics::RenderTarget **BoundSlot(unsigned i)
 {
-    if (!(i < (unsigned)Renderer::s_boundTargets.count))
+    if (!(i < Renderer::s_boundTargets.count))
     {
         return &FixedArray<Graphics::RenderTarget *>::s_default;
     }
@@ -129,7 +129,7 @@ static inline Graphics::RenderTarget **BoundSlot(unsigned i)
 static inline Graphics::RenderTarget **SlotRef(unsigned int slot)
 {
     Graphics::RenderTarget **p = &FixedArray<Graphics::RenderTarget *>::s_default;
-    if (slot < (unsigned)Renderer::s_boundTargets.count)
+    if (slot < Renderer::s_boundTargets.count)
     {
         p = Renderer::s_boundTargets.Data() + slot;
     }
@@ -348,7 +348,7 @@ void Renderer::SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot)
             }
             Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
             Graphics::RenderTarget **w;
-            if (slot >= (unsigned)s_boundTargets.count)
+            if (slot >= s_boundTargets.count)
             {
                 w = &FixedArray<Graphics::RenderTarget *>::s_default;
             }
@@ -565,7 +565,7 @@ inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Fie
         Gff4::ImageView buf;
         FileHeader *header = GetQword_0x0(&buf)->data;
         char *base = (char *)header + header->dataOffset;
-        return Gff4::ReadStringPtrAt(base, (int)(dataPtr + field->offset - base));
+        return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset - base));
     }
     return *(const wchar_t **)defaultValue;
 }
@@ -913,7 +913,7 @@ void ::Renderer::FrameBufferEffects::Sort()
     {
         _invalid_parameter_noinfo();
     }
-    std::_Sort(firstp, lastp, (int)(lastp - firstp), reinterpret_cast<FrameBufferEffectLayerLess &>(flag));
+    std::_Sort(firstp, lastp, (lastp - firstp), reinterpret_cast<FrameBufferEffectLayerLess &>(flag));
 }
 
 // FUNCTION: 0x004572A0 ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ReserveIfAboveSize
@@ -1292,7 +1292,7 @@ FrameBufferEffects::~FrameBufferEffects()
 // FUNCTION: 0x004582B0
 void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEffects *manager)
 {
-    Resources *res = (Resources *)resource;
+    Resources *res = resource;
     unsigned int size = (unsigned int)res->Size();
     void *data = res->Data();
     Gff4::ImageView view(data, size);
@@ -1307,8 +1307,8 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
             FrameBufferEffect *p = ::Renderer::LoadFBEffectFromGFF(&sub);
             if (p != 0)
             {
-                ((::Renderer::FrameBufferEffect *)p)->SetEnabled(true);
-                ((FrameBufferEffects *)manager)->Add(p, 1);
+                (p)->SetEnabled(true);
+                (manager)->Add(p, 1);
             }
         }
         else
@@ -1334,13 +1334,13 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
                                 FrameBufferEffect *p = ::Renderer::LoadFBEffectFromGFF(&elem);
                                 if (p != 0)
                                 {
-                                    ((::Renderer::FrameBufferEffect *)p)->SetEnabled(true);
-                                    ((FrameBufferEffects *)manager)->Add(p, 0);
+                                    (p)->SetEnabled(true);
+                                    (manager)->Add(p, 0);
                                 }
                                 i++;
                             } while (i < count);
                         }
-                        ((FrameBufferEffects *)manager)->Sort();
+                        (manager)->Sort();
                     }
                 }
             }
@@ -1425,7 +1425,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     if (s_fullScreenQuadVertexBuffer != 0)
     {
         Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
-        drv->DestroyStream((Graphics::RenderStream *)s_fullScreenQuadVertexBuffer);
+        drv->DestroyStream(s_fullScreenQuadVertexBuffer);
         s_fullScreenQuadVertexBuffer = 0;
     }
     g_loadedFrameBufferEffects.DeleteAll();

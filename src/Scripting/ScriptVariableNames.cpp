@@ -42,7 +42,7 @@ template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>
 
 inline unsigned StringCRC(ECBase::ECString *str, int n)
 {
-    return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
+    return Crc32Wide(str->c_str(), n);
 }
 
 // FUNCTION: 0x004E7740
@@ -222,7 +222,7 @@ ScriptVariableNames::Entry *ScriptVariableNames::CreateEntry(ScriptVariableNames
     entry->next = next;
     ECBase::ECString *text = &entry->name;
     text->Assign(name);
-    entry->nameCRC = Crc32Wide(const_cast<wchar_t *>(text->c_str()), text->size());
+    entry->nameCRC = Crc32Wide(text->c_str(), text->size());
     entry->ownerTable = table;
     return entry;
 }

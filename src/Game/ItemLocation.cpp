@@ -372,7 +372,7 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count)
             IterNext(iter);
         }
     }
-    *(bool *)&out.success = noLimit || remaining == 0;
+    *(&out.success) = noLimit || remaining == 0;
     return out;
 }
 

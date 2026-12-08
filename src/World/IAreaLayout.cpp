@@ -531,8 +531,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
         defaultColor.z = 0;
         defaultColor.w = 0;
         gff->ReadVector4ById(&color, 0xc50, &defaultColor);
-        zero = (float)fabs(color.x) * 0.29899999499320984 + (float)fabs(color.y) * 0.5870000123977661 +
-               (float)fabs(color.z) * 0.11400000005960464;
+        zero = fabs(color.x) * 0.29899999499320984 + fabs(color.y) * 0.5870000123977661 +
+               fabs(color.z) * 0.11400000005960464;
         if (zero > 0.10000000149011612)
         {
             liveAtmosphere.m28 = color.x;

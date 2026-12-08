@@ -544,7 +544,7 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
                ((unsigned char)(*(GameMode *volatile *)&currentModeObject)->IsInterruptible() &&
                 !static_cast<RequestArray &>(requestQueue).IsEmpty()))
         {
-            RequestArray *queue = static_cast<RequestArray *>(&requestQueue);
+            RequestArray *queue = (&requestQueue);
             bool empty = queue->IsEmpty();
             *fromQueue = !empty;
             if (*fromQueue)

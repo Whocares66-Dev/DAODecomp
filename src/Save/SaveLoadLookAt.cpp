@@ -187,7 +187,7 @@ void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Qu
 {
     // Pass the four rotation components together in the x86 argument slots.
     typedef void (PartLookAtController::*UpdatePart)(float, Quaternion, bool);
-    const UpdatePart update = reinterpret_cast<UpdatePart>(&PartLookAtController::Update);
+    const UpdatePart update = (&PartLookAtController::Update);
     if (flag != 0)
     {
         (p->*update)(dt, *q, force);
@@ -198,7 +198,7 @@ void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Qu
     else
     {
         float a = p->rotation.w;
-        if (!((float)fabs(a) < 0.9999))
+        if (!(fabs(a) < 0.9999))
         {
             return;
         }
@@ -306,23 +306,22 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outP
     bool eyeHook = false;
     if (aimInfo != 0)
     {
-        hook = static_cast<Graphics::IAnimatableNode *>(
-            static_cast<Graphics::IBaseObject *>(object)->FindCrustHookNode(aimInfo->targetHook));
+        hook = static_cast<Graphics::IBaseObject *>(object)->FindCrustHookNode(aimInfo->targetHook);
     }
     if (hook == 0)
     {
         Graphics::IBaseObject *baseObject = object;
-        hook = static_cast<Graphics::IAnimatableNode *>(baseObject->FindCrustHookNode(5));
+        hook = baseObject->FindCrustHookNode(5);
         if (hook != 0)
         {
             eyeHook = true;
         }
         else
         {
-            hook = static_cast<Graphics::IAnimatableNode *>(baseObject->FindCrustHookNode(6));
+            hook = baseObject->FindCrustHookNode(6);
             if (hook == 0)
             {
-                hook = static_cast<Graphics::IAnimatableNode *>(baseObject->FindCrustHookNode(1));
+                hook = baseObject->FindCrustHookNode(1);
             }
         }
     }
@@ -394,7 +393,7 @@ LookAt::LookAt(CCCreature *creature)
     eyeOrientation.x = 0.0;
     eyeOrientation.y = 0.0;
     eyeOrientation.z = 0.0;
-    static_cast<float &>(eyeOrientation.w) = 1.0;
+    eyeOrientation.w = 1.0;
     static_cast<volatile float &>(eyeRotation.w) = 1.0;
     eyeRotation.x = 0.0;
     eyeRotation.y = 0.0;
@@ -410,7 +409,7 @@ LookAt::LookAt(CCCreature *creature)
     neutralOffset.y = 0.0;
     neutralOffset.z = 0.0;
     static_cast<volatile float &>(neutralOffset.w) = 1.0;
-    static_cast<float &>(targetRotation.w) = 1.0;
+    targetRotation.w = 1.0;
     targetRotation.x = 0.0;
     targetRotation.y = 0.0;
     targetRotation.z = 0.0;
@@ -430,7 +429,7 @@ LookAt::LookAt(AnimBase *model)
     eyeOrientation.x = zero;
     eyeOrientation.y = zero;
     eyeOrientation.z = zero;
-    ((float &)eyeOrientation.w) = one;
+    (eyeOrientation.w) = one;
     ((volatile float &)eyeRotation.w) = one;
     eyeRotation.x = zero;
     eyeRotation.y = zero;
@@ -446,7 +445,7 @@ LookAt::LookAt(AnimBase *model)
     neutralOffset.y = zero;
     neutralOffset.z = zero;
     ((volatile float &)neutralOffset.w) = one;
-    ((float &)targetRotation.w) = one;
+    (targetRotation.w) = one;
     targetRotation.x = zero;
     targetRotation.y = zero;
     targetRotation.z = zero;

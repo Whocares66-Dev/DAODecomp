@@ -283,7 +283,7 @@ void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(Renderer::RenderContext
 // FUNCTION: 0x0053EE90
 void GraphicsStructures::ObjectNodeEmitter::GetUserParamName(ECBase::ECString *out)
 {
-    *static_cast<ECBase::ECString *>(out) = emitterBlueprint->wsD;
+    *out = emitterBlueprint->wsD;
 }
 
 // FUNCTION: 0x0053EEB0
@@ -542,7 +542,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         work.tmp.w = r[3];
         work.tmp.NormalizeW();
         pos.v = work.tmp.v;
-        float *rv = (float *)Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation,
+        float *rv = (float *)Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation),
                                                       (const Vector3 *)&vel);
         vel.v = *(__m128 *)rv;
     }
@@ -574,7 +574,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
         float *rr = (float *)Vector3::RotateAboutAxis(
             (Vector3 *)&scratch, (const Vector3 *)&vel,
-            Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation, axis), scale);
+            Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale);
         vel.v = *(__m128 *)rr;
     }
     if (this->params.spawnSpreadY != 0.0)
@@ -585,7 +585,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
         float *rr = (float *)Vector3::RotateAboutAxis(
             (Vector3 *)&scratch, (const Vector3 *)&vel,
-            Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation, axis), scale);
+            Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale);
         vel.v = *(__m128 *)rr;
     }
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
@@ -802,7 +802,7 @@ inline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
 
 inline void IncludeHeight(float &maximum, float &difference, const Vector3 &center, const Vector3 &neighbor)
 {
-    difference = (float)fabs(neighbor.z - center.z);
+    difference = fabs(neighbor.z - center.z);
     if (!(maximum > difference))
         maximum = difference;
 }
@@ -1015,10 +1015,10 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
             }
             else
             {
-                if (holdLastFrame && float(static_cast<float &>(splat->flipbookPosition) + delta) >= 1.0f)
+                if (holdLastFrame && float(splat->flipbookPosition + delta) >= 1.0f)
                     splat->flipbookPosition = lastFrame;
                 else
-                    splat->flipbookPosition = splat->flipbookPosition + static_cast<float &>(delta);
+                    splat->flipbookPosition = splat->flipbookPosition + delta;
             }
             ++i;
         }
@@ -1098,7 +1098,7 @@ GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, uns
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     materialInstance = mgr->CreateInstance(unused);
     vertexPool =
-        new SplatObjectVertexPool((unsigned int &)w, (unsigned int &)h, (unsigned int &)d);
+        new SplatObjectVertexPool(w, h, d);
     Renderer::VertexStreamEntry stride;
     stride.stream = vertexPool->vertexBuffer;
     stride.number = 0;
@@ -1245,7 +1245,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     conjugate.y = c->y;
     conjugate.z = c->z;
     conjugate.w = c->w;
-    if ((static_cast<ObjectNodeEmitterBlueprint *&>(emitterBlueprint)->flags131 & 0x40) != 0)
+    if ((emitterBlueprint->flags131 & 0x40) != 0)
     {
         if (targetNode != 0)
         {

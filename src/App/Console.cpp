@@ -262,8 +262,8 @@ void Console::Console::PrintCompletions()
 // FUNCTION: 0x00841480
 void Console::Console::ExtendToCommonPrefix()
 {
-    unsigned int pos = (unsigned int)inputLine.length();
-    unsigned int r = (unsigned int)inputLine.find_last_of(L" \t\n", pos);
+    unsigned int pos = inputLine.length();
+    unsigned int r = inputLine.find_last_of(L" \t\n", pos);
     if (r != (unsigned int)-1)
         pos += (unsigned int)-1 - r;
     bool more = true;

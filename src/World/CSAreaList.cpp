@@ -68,7 +68,7 @@ void CSAreaList::RunPRCScripts()
     for (unsigned i = 0; (int)i < count; ++i)
     {
         ECBase::ECString *s;
-        if (i < (unsigned)prcScripts.size())
+        if (i < prcScripts.size())
         {
             s = &prcScripts.RawFirst()[i];
         }
@@ -88,7 +88,7 @@ int CSAreaList::WriteNextAreaToSave()
     {
         unsigned idx = buildCursor;
         CSAreaList::Entry *e;
-        if (idx < (unsigned)entries.size())
+        if (idx < entries.size())
         {
             e = &entries.RawFirst()[idx];
         }
@@ -113,10 +113,10 @@ void CSAreaList::RestoreStateOnAreas()
 {
     unsigned i = 0;
     unsigned off = 0;
-    for (; i < (unsigned)entries.size(); ++i, off += 0x48)
+    for (; i < entries.size(); ++i, off += 0x48)
     {
         CSAreaList::Entry *e;
-        if (i < (unsigned)entries.size())
+        if (i < entries.size())
         {
             e = (CSAreaList::Entry *)((char *)entries.RawFirst() + off);
         }
@@ -209,12 +209,12 @@ CCArea * CSAreaList::FindArea(ECBase::ECString *param)
     unsigned i = 0;
     ECBase::ECString key = ((ECBase::ECString &)param->ToIdentifier()).ToUpperAscii();
     int off = 0;
-    for (; i < (unsigned)entries.size();)
+    for (; i < entries.size();)
     {
         Entry *e;
         // the array's first word as a plain load (+4 of the vector; a member or
         // accessor read allocates registers differently)
-        if (i < (unsigned)entries.size())
+        if (i < entries.size())
             e = (Entry *)((char *)((Entry **)&entries)[1] + off);
         else
             e = &ECBase::ECDynArray<Entry>::s_default;
@@ -257,12 +257,12 @@ int CSAreaList::LoadAreas()
     }
     ECBase::ECDynArray<Entry> &arr = entries;
     unsigned idx = cursor;
-    Entry *e = idx < (unsigned)entries.size() ? &((Entry **)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
+    Entry *e = idx < entries.size() ? &((Entry **)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
     unsigned id = e->id;
     unsigned defaultId;
     (volatile unsigned &)defaultId = id;
     idx = buildCursor;
-    e = idx < (unsigned)entries.size() ? &((Entry **)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
+    e = idx < entries.size() ? &((Entry **)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
     ECBase::ECString name(e->ref.ToCString());
     SaveGame *save = g_clientExoApp->saveGame;
     Gff4::BlockRef block = save->GetAreaStruct(name, false);

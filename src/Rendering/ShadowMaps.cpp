@@ -624,9 +624,9 @@ void __cdecl Math::Matrix4x4f::OrthographicOffCenter(float *out, float left, flo
     out[0] = (float)(2.0 / (right - left));
     out[5] = (float)(2.0 / (bottom - top));
     out[10] = (float)(1.0 / (zFar - zNear));
-    out[3] = (float)-((left + right) / (right - left));
-    out[7] = (float)-((top + bottom) / (bottom - top));
-    out[11] = (float)(-zNear / (zFar - zNear));
+    out[3] = (-((left + right) / (right - left)));
+    out[7] = (-((top + bottom) / (bottom - top)));
+    out[11] = (-zNear / (zFar - zNear));
     out[15] = 1.0f;
 }
 
@@ -640,18 +640,18 @@ void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
 {
     float v;
     v = center[0] - radius;
-    (float &)casterBounds.min.x =
+    casterBounds.min.x =
         PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.x, v), sliceBounds.min.x);
     v = center[0] + radius;
-    (float &)casterBounds.max.x =
+    casterBounds.max.x =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.x, v), sliceBounds.max.x);
     v = center[1] - radius;
-    (float &)casterBounds.min.y =
+    casterBounds.min.y =
         PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.y, v), sliceBounds.min.y);
-    (float &)casterBounds.max.y =
+    casterBounds.max.y =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.y, (float)(center[1] + radius)), sliceBounds.max.y);
     v = (double)radius + center[2];
-    (float &)casterBounds.min.z =
+    casterBounds.min.z =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.min.z, v), (float)(depthReach + sliceBounds.min.z));
     v = center[2] - radius;
     (volatile float &)casterBounds.max.z =
@@ -661,7 +661,7 @@ void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
     casterBounds.min.y = PARTITION_MIN(casterBounds.min.y, casterBounds.max.y - 1.0f);
     casterBounds.max.y = PARTITION_MAX(casterBounds.max.y, casterBounds.min.y + 1.0f);
     casterBounds.min.z = PARTITION_MIN(casterBounds.min.z, casterBounds.min.z + 1.0f);
-    (float &)casterBounds.max.z = PARTITION_MAX(casterBounds.max.z, casterBounds.max.z - 1.0f);
+    casterBounds.max.z = PARTITION_MAX(casterBounds.max.z, casterBounds.max.z - 1.0f);
     ++static_cast<volatile unsigned int &>(casterCount);
 }
 
@@ -937,7 +937,7 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
     *(__m128 *)&center = *(__m128 *)&sliceCenter;
     Math::Matrix4x4f::Row &diff = temp;
     *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&sliceCorners[4], *(__m128 *)&center);
-    float len = (float)sqrt((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z);
+    float len = sqrt((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z);
     locals.reach = len > 80.0f ? len : 80.0f;
     Math::Matrix4x4f::Row &scale = temp;
     scale.x = locals.reach * ::Renderer::ShadowMaps::s_lightDirection.x;
@@ -985,12 +985,12 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
 
 static inline float RoundUp(float x)
 {
-    return (float)ceil(x);
+    return ceil(x);
 }
 
 static inline float RoundDown(float x)
 {
-    return (float)floor(x);
+    return floor(x);
 }
 
 static inline void CopyAABB(Math::AABB &dst, const Math::AABB &src)

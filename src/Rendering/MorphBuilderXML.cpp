@@ -290,7 +290,7 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
     else if (flagB)
     {
         matrix[0] *= TransformBuilder_data[0];
-        (float &)matrix[5] *= TransformBuilder_data[0];
+        matrix[5] *= TransformBuilder_data[0];
         (volatile float &)matrix[10] *= TransformBuilder_data[0];
         StoreVector(vec, TransformBuilder_data[0], TransformBuilder_data[0], TransformBuilder_data[0]);
     }
@@ -481,7 +481,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
                 } while (k < s->GetElementCount());
             }
         }
-        static_cast<Graphics::VertexRenderStream *&>(nodeInfo.vertexStream) =
+        nodeInfo.vertexStream =
             owner->CreateVertexStream(data, (unsigned int)bytes, 2, 1, false, false);
         flag64 = true;
         ::operator delete(data);

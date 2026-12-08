@@ -224,7 +224,7 @@ void XMLParser3000::ExpatParser::StartElement(const wchar_t *name, const wchar_t
     }
 
     ECBase::ECDynArray<XMLNodeBuilder *> *stack = &builderStack;
-    int count = !stack->RawFirst() ? 0 : static_cast<int>(stack->RawLast() - stack->RawFirst());
+    int count = !stack->RawFirst() ? 0 : (stack->RawLast() - stack->RawFirst());
     XMLNodeBuilder *builder = 0;
     while (count > 0 && builder == 0)
     {

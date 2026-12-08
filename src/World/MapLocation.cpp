@@ -145,7 +145,7 @@ void MapLocation::LoadFromResource(Gff4::StructReader *resourceStruct)
     name.Set(reader->GetLocalisedString(0x5dc6, LocString()));
     tooltip.Set(reader->GetLocalisedString(0x5dd4, LocString()));
 
-    const ReadStringValue readString = reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById);
+    const ReadStringValue readString = (&Gff4::StructReader::ReadWStringById);
     tag.Set((reader->*readString)(0x5dc7, ECBase::ECString()));
     areaTag.Set((reader->*readString)(0x5dc8, ECBase::ECString()));
     waypointOverride.Set((reader->*readString)(0x5dcd, ECBase::ECString()));

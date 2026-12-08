@@ -289,7 +289,7 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
                         for (unsigned int i = 0; i < candidateColumns.size(); ++i)
                         {
                             const int &columnMask = candidateColumns[i];
-                            thirdMatches &= ((int)(columnMask & requiredColumns[i]) > 0 ||
+                            thirdMatches &= ((columnMask & requiredColumns[i]) > 0 ||
                                              requiredColumns[i] == candidateColumns[i] ||
                                              (candidateColumns[i] != 0 && requiredColumns[i] == 0));
                         }

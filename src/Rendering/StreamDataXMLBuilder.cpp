@@ -263,7 +263,7 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
         if (HasSemantic())
         {
             stride = (int)D3DDriver::VertexElementSizeOf(GetDataType());
-            SetStride((int)stride);
+            SetStride(stride);
             count = GetElementCount();
             SetVertexData(new char[count * stride]);
         }

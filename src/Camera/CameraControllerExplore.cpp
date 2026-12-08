@@ -248,7 +248,7 @@ void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float secon
     if (seconds > 0.0f)
     {
         this->current = *from;
-        static_cast<unsigned char &>(this->active) = 1;
+        this->active = 1;
         return;
     }
     this->current = *to;
@@ -479,7 +479,7 @@ __forceinline float Distance(const __m128 *a, const __m128 *b)
 {
     __declspec(align(16)) float d[4];
     *(__m128 *)d = _mm_sub_ps(_mm_load_ps((const float *)b), _mm_load_ps((const float *)a));
-    return (float)sqrt((float)((d[1] * d[1] + d[0] * d[0]) + d[2] * d[2]));
+    return sqrt((float)((d[1] * d[1] + d[0] * d[0]) + d[2] * d[2]));
 }
 
 // FUNCTION: 0x0076F470
@@ -963,7 +963,7 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
     Math::Vector4f t;
     diff.x = 0.0f;
     diff.y = 0.0f;
-    (float &)diff.z = 0.0f;
+    diff.z = 0.0f;
 
     if (offset != 0)
     {
@@ -1403,7 +1403,7 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
                 Math::Vector4f *n = Vector3::Normalized(&local, &flatForward);
                 *(__m128 *)&flatForward = *(__m128 *)n;
                 Vector3 *uz = (Vector3 *)&Vector3f::UnitZ();
-                Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward, (Vector3 *)uz);
+                Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward, uz);
                 *(__m128 *)&flatRight = *(__m128 *)c;
                 local30 = 65505.0f;
                 x = 0;

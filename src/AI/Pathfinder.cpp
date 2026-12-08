@@ -289,9 +289,9 @@ float Pathfinding::Pathfinder::Distance2D(Vector3 *a, Vector3 *b)
 {
     static float s_sqrt2 = sqrt(2.0f);
     float d0 = a->x - b->x;
-    float dx = (float)fabs(d0);
+    float dx = fabs(d0);
     float d1 = a->y - b->y;
-    float dy = (float)fabs(d1);
+    float dy = fabs(d1);
     if (!(dy > dx + 9.999999974752427e-07) && dx - 9.999999974752427e-07 <= dy)
         return dx * s_sqrt2;
     if (!(0.0 > dx + 9.999999974752427e-07) && dx - 9.999999974752427e-07 <= 0.0)
@@ -301,7 +301,7 @@ float Pathfinding::Pathfinder::Distance2D(Vector3 *a, Vector3 *b)
     double s = dy;
     s *= s;
     s += (double)dx * dx;
-    return (float)sqrt((float)s);
+    return sqrt((float)s);
 }
 
 // FUNCTION: 0x00A4C020

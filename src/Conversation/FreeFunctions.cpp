@@ -101,7 +101,7 @@ void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency, b
     {
         srand(seeds[k]);
         float freq = frequency * (float)pow(2.0, k);
-        float amp = (float)pow(persistence, k);
+        float amp = pow(persistence, k);
         float step = 1.0f / freq;
         int n = (int)(duration / step) + 2;
         float *out = new float[n];
@@ -165,7 +165,7 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
         break;
     case 2:
         float a = (float)(1.0 / (frequency * 0.009999999776482582));
-        float b = (float)log(a);
+        float b = log(a);
         float c = (float)log(2.0);
         int octaves = (int)(b / c) + 1;
         if (octaves >= 100)

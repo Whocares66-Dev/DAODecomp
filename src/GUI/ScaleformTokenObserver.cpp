@@ -126,7 +126,7 @@ GuiExternal::SendMessageResult GuiExternal::BuildSendMessage(const GFxValue *arg
     if (args != 0 && count > 0)
     {
         ECBase::ECString whole(args->GetString());
-        unsigned int dot = (unsigned int)whole.find_last_of(L".", 0xffffffff);
+        unsigned int dot = whole.find_last_of(L".", 0xffffffff);
         ECBase::ECString head = whole.CheckedSubstring(0, dot);
         ECBase::ECString tail = whole.CheckedSubstring(dot + 1, 0xffffffff);
         SmartData::IAttribute *token = SmartData::TokenManager::Get()->Find(head, 0);

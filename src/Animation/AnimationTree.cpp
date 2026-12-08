@@ -392,7 +392,7 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
         Gff4::Field *field = reader->GetTemplateView(&tv)->FindFieldById(0xfb5);
         reader->ReadList(&list, field);
         nodes = (Node *)((char *)list.first + 4);
-        unsigned int count = list.first != 0 ? *(unsigned int *)list.first : 0;
+        unsigned int count = list.first != 0 ? *list.first : 0;
         nodeCount = count;
     }
 

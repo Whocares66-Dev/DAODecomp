@@ -23,7 +23,7 @@ template __declspec(noinline) bool std::vector<CCObject *>::empty() const;
 
 static inline int Size(ECBase::ECDynArray<CCObject *> &a)
 {
-    return a.RawFirst() == 0 ? 0 : (int)(a.RawLast() - a.RawFirst());
+    return a.RawFirst() == 0 ? 0 : (a.RawLast() - a.RawFirst());
 }
 
 #include "SmartData/Attribute.h"

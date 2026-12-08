@@ -51,7 +51,7 @@ static inline bool IsPartyInventory(unsigned int owner)
 // FUNCTION: 0x0073F5C0
 bool Inventory::SameKey(const ItemLocationKey &current, const ItemLocationKey &requested) const
 {
-    return const_cast<Inventory *>(this)->backpack.Get()->SameKey(current, requested);
+    return this->backpack.Get()->SameKey(current, requested);
 }
 
 // FUNCTION: 0x0073F5E0
@@ -89,9 +89,9 @@ int Inventory::GetItemCount()
 // FUNCTION: 0x0073F680
 unsigned char Inventory::ContainsItem(CCItem *item)
 {
-    if (((CCItem *)item)->plot != 0)
+    if ((item)->plot != 0)
         return plotItems.Get()->ContainsItemOrFalse(item);
-    if (((CCItem *)item)->GetBaseItem() == 0x11)
+    if ((item)->GetBaseItem() == 0x11)
         return 0;
     return backpack.Get()->ContainsItemOrFalse(item);
 }

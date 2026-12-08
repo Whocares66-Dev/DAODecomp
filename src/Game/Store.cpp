@@ -105,7 +105,7 @@ __forceinline void AppendList(ECBase::ECDynArray<unsigned int> &vec, unsigned in
     value = val;
     unsigned int sz = first == 0 ? 0 : static_cast<unsigned int>(vec.RawLast() - first);
     _WriteBarrier();
-    unsigned int cap = first == 0 ? 0 : static_cast<unsigned int>(vec.capacity());
+    unsigned int cap = first == 0 ? 0 : vec.capacity();
     if (sz < cap)
     {
         unsigned int *q = vec.RawLast();
@@ -115,11 +115,11 @@ __forceinline void AppendList(ECBase::ECDynArray<unsigned int> &vec, unsigned in
     else
     {
         unsigned int *last = vec.RawLast();
-        static_cast<unsigned int *&>(where) = last;
+        where = last;
         if (first > last)
         {
             _invalid_parameter_noinfo();
-            last = static_cast<unsigned int *&>(where);
+            last = where;
         }
         std::vector<unsigned int>::iterator it;
         it._Mycont = &vec;
@@ -673,7 +673,7 @@ bool Store::SellItem(CCCreature *creature, CCItem *item, int count)
                     removed.item->storeFlag.Set(flag);
                 }
             }
-            return *(bool *)&removed.success;
+            return *(&removed.success);
         }
     }
     return false;
@@ -856,7 +856,7 @@ bool Store::BuyItem(CCCreature *creature, CCItem *item, int count)
                         reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
                 }
             }
-            return *(bool *)&removed.success;
+            return *(&removed.success);
         }
     }
     return false;

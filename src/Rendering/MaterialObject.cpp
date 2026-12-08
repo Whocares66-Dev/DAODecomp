@@ -97,7 +97,7 @@ inline bool validateMaterial(Graphics::Material *m)
         m->isValid = r;
         return r;
     }
-    return *(bool *)&m->isValid;
+    return *(&m->isValid);
 }
 
 
@@ -250,7 +250,7 @@ const Multithreading::SynchSafePointer<Graphics::Texture> &Graphics::MaterialObj
     const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    unsigned int id = names->FindId(const_cast<ECBase::ECString *>(name));
+    unsigned int id = names->FindId(name);
     return reinterpret_cast<const Multithreading::SynchSafePointer<Texture> &>(
         AsTextureMap(textureDefaults).GetOrDefault(id));
 }
@@ -803,7 +803,7 @@ bool Graphics::MaterialObject::ApplyMaterialDefaults()
         ECBase::ECDynArray<MaterialSemantic *> *semantics = handle.Get()->GetSemantics();
         for (unsigned int i = semantics->Count(); i != 0;)
         {
-            MaterialTechnique *technique = (MaterialTechnique *)(*semantics)[--i]->GetTechnique();
+            MaterialTechnique *technique = (*semantics)[--i]->GetTechnique();
             if (technique)
             {
                 ECBase::ECDynArray<MaterialPass *> *passes = technique->GetPasses();

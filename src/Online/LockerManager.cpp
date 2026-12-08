@@ -1454,7 +1454,7 @@ bool LockerManager::Connect()
         GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gs != 0)
         {
-            ECBase::ECString msg(*(ECBase::ECString *)LocString(0x5fe95).GetText());
+            ECBase::ECString msg(*LocString(0x5fe95).GetText());
             PopupStorage popupStorage;
             PopupData &pd = *(PopupData *)popupStorage.storage;
             pd.first.AssignText(msg);

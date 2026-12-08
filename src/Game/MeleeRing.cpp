@@ -134,7 +134,7 @@ float __stdcall MeleeRing::ArcLength(float start, float end)
 // FUNCTION: 0x007CAD90
 void Core::PointerArray::DeleteAllRaw()
 {
-    for (unsigned i = 0; i < (unsigned)count; ++i)
+    for (unsigned i = 0; i < count; ++i)
     {
         ::operator delete(((void **)data)[i]);
         ((void **)data)[i] = 0;
@@ -176,7 +176,7 @@ unsigned int MeleeRing::CeilToPlace(float degrees)
 // FUNCTION: 0x007CAED0
 bool MeleeRing::PlaceFree(Place *place, unsigned int id, bool nearOK)
 {
-    MeleeRing::Place *p = (MeleeRing::Place *)place;
+    MeleeRing::Place *p = place;
     if (p->disabled)
         return false;
     if (p->nearOnly && !nearOK)
@@ -565,15 +565,15 @@ Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *param_1, unsigned int *pa
 {
     Math::Vector4f a, b, r;
     Math::Vector4f **pp;
-    if (*param_2 >= (unsigned int)corners.count)
-        pp = (Math::Vector4f **)&FixedArray<Math::Vector4f *>::s_default;
+    if (*param_2 >= corners.count)
+        pp = (&FixedArray<Math::Vector4f *>::s_default);
     else
         pp = corners.Data() + *param_2;
     (*pp)->Add(&a, (const Math::Vector4f *)this);
 
     unsigned int i1 = param_2[1];
-    if (i1 >= (unsigned int)corners.count)
-        pp = (Math::Vector4f **)&FixedArray<Math::Vector4f *>::s_default;
+    if (i1 >= corners.count)
+        pp = (&FixedArray<Math::Vector4f *>::s_default);
     else
         pp = corners.Data() + i1;
     (*pp)->Add(&b, (const Math::Vector4f *)this);
@@ -1046,7 +1046,7 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
             *(unsigned int *)&start = place->slot.id;
             if (out->IndexOf(*(unsigned int *)&start) == -1)
                 ((std::vector<void *> *)out)
-                    ->push_back((void *const &)*(void **)&start); // the exe folds this call into the
+                    ->push_back((*(void **)&start)); // the exe folds this call into the
                                                                   // pointer-vector push_back 0x006F1340
         }
     }

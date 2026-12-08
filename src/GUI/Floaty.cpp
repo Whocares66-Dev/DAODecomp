@@ -323,7 +323,7 @@ void Floaty::Update(float dt)
                     tmp.y = 0.0f;
                     tmp.z = 0.0f;
                     piVar4->GetPosition((float *)(&tmp));
-                    World *world = (World *)(g_clientExoApp->world);
+                    World *world = (g_clientExoApp->world);
                     if (world != 0 && world->IsRayClear(&tmp.x, &pos.x, 0x3024, 0.0f))
                     {
                         bVar3 = true;
@@ -472,8 +472,7 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
     float x = 0.0f;
     float y = 0.0f;
     bool onScreen = false;
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(
-        static_cast<Graphics::ISceneInstance *>(g_graphics->GetCurrentScene())->GetCamera());
+    Graphics::ICamera *camera = static_cast<Graphics::ISceneInstance *>(g_graphics->GetCurrentScene())->GetCamera();
     if (camera != 0)
     {
         FloatyLayer::Get()->WorldToStage(&worldPosition.x, &x, &y, &onScreen);

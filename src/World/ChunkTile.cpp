@@ -251,7 +251,7 @@ void EC::CExteriorChunk::AddDetailRef(int detail)
 float Math::SineEase::operator()(const float &from, const float &to, float t)
 {
     float x = (float)(t * 3.1415927410125732 - 1.5707963705062866);
-    float s = (float)sin(x);
+    float s = sin(x);
     float h = (float)((s + 1.0) * 0.5);
     return (to - from) * h + from;
 }
@@ -332,7 +332,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                     if (modelPtr != 0)
                     {
                         GraphicsStructures::SpeedTreeInstance *inst =
-                            static_cast<GraphicsStructures::SpeedTreeInstance *>(modelPtr->CreateInstance());
+                            modelPtr->CreateInstance();
                         Math::Vector4f rotated;
                         const Quaternion &rotation = reinterpret_cast<const Quaternion &>(rotationX);
                         Vector3 *rv = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &rotation,
@@ -905,7 +905,7 @@ void ChunkTile::Update(float dt, void *pos, void *layout)
 {
     if (fade.active)
     {
-        ((Math::SineFade *)&sine)->Advance(dt);
+        ((&sine))->Advance(dt);
         float f = sine.fraction;
         if (f >= 1.0f)
         {
@@ -1037,7 +1037,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
         tmp.y = 0.0f;
         tmp.z = 0.0f;
         tmp.w = 1.0f;
-        Math::Vector4f *q = static_cast<Math::Vector4f *>(reader->ReadFloatVector4ById(&pos, 5, &tmp));
+        Math::Vector4f *q = reader->ReadFloatVector4ById(&pos, 5, &tmp);
         rotationX = q->x;
         rotationY = q->y;
         rotationZ = q->z;
@@ -1628,16 +1628,15 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
                 placement.operator=(tile->records[1]);
                 if (placement.objectParams.name.empty())
                 {
-                    Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(
-                        GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams));
+                    Graphics::IBaseObject *object = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams);
                     if (object != 0)
                     {
                         {
                             RoomModelUse key;
                             key.name = placement.objectParams.name;
-                            static_cast<unsigned int &>(key.renderableNodes) =
+                            key.renderableNodes =
                                 object->GetRenderableNodeCount();
-                            static_cast<int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
+                            key.primitives = object->SumNodeBatchPrimitiveCounts();
                             RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
                             int &previousCount = modelCounts[key];
                             int &count = modelCounts[key];

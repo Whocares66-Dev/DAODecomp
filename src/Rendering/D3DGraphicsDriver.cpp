@@ -561,7 +561,7 @@ void D3DDriver::D3DGraphicsDriver::SetVertexShader(Graphics::Shader *obj)
 // FUNCTION: 0x00868D30
 void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader_)
 {
-    Graphics::Shader *shader = static_cast<Graphics::Shader *>(shader_);
+    Graphics::Shader *shader = shader_;
     if (shader->vf04() == 1)
         delete static_cast<D3DPixelShader *>(shader_);
     else
@@ -1227,7 +1227,7 @@ Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__ *hwnd,
     pp.BackBufferWidth = width;
     pp.BackBufferHeight = height;
     dev->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
-    backBuffer->GetDesc((D3DSURFACE_DESC *)&desc);
+    backBuffer->GetDesc((&desc));
     backBuffer->Release();
     pp.BackBufferFormat = desc.Format;
     pp.BackBufferCount = 0;
@@ -1243,10 +1243,10 @@ Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__ *hwnd,
     {
         pp.EnableAutoDepthStencil = 1;
         pp.AutoDepthStencilFormat = D3DFMT_D24S8;
-        device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, (D3DMULTISAMPLE_TYPE)desc.MultiSampleType,
+        device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, desc.MultiSampleType,
                                           desc.MultiSampleQuality, TRUE, &depth, 0);
     }
-    device->CreateAdditionalSwapChain((D3DPRESENT_PARAMETERS *)&pp, &swap);
+    device->CreateAdditionalSwapChain((&pp), &swap);
     return (Graphics::SwapChain *)new D3DDriver::D3DSwapChain(swap, this, hwnd, depth, p6);
 }
 
@@ -1413,7 +1413,7 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
         }
     }
     float d = 1.0f - local_e4;
-    d = (float)fabs(d);
+    d = fabs(d);
     if (d > 0.05f)
         aspectCorrection = local_e4;
     else

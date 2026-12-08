@@ -43,7 +43,7 @@ unsigned NameRegistry::HashName(unsigned short *name)
     if (table != 0 && name != 0)
     {
         unsigned h = 0;
-        unsigned len = (unsigned)wcslen((const wchar_t *)name);
+        unsigned len = wcslen((const wchar_t *)name);
         unsigned i = 0;
         if (len != 0)
         {

@@ -996,10 +996,10 @@ void DADM::HandleDisconnect()
 bool DADM::QueueDownloadRequest(void *s1, void *s2, void *s3, void *s4, bool flag)
 {
     PacketBuffer *a = new PacketBuffer();
-    unsigned int total = (unsigned int)static_cast<ECBase::ECString *>(s1)->size() +
-                         (unsigned int)static_cast<ECBase::ECString *>(s2)->size() +
-                         (unsigned int)static_cast<ECBase::ECString *>(s3)->size() +
-                         (unsigned int)static_cast<ECBase::ECString *>(s4)->size();
+    unsigned int total = static_cast<ECBase::ECString *>(s1)->size() +
+                         static_cast<ECBase::ECString *>(s2)->size() +
+                         static_cast<ECBase::ECString *>(s3)->size() +
+                         static_cast<ECBase::ECString *>(s4)->size();
     unsigned int size = total * 2 + 0x12;
     a->Allocate(size);
     a->WriteByte(1);
@@ -1865,7 +1865,7 @@ void DADM::AddRequestsForStoreOffers()
     OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
     if (!features->offerMgr)
         return;
-    const ECBase::ECDynArray<Offer> *offersList = (const ECBase::ECDynArray<Offer> *)features->offerMgr->GetOfferList();
+    const ECBase::ECDynArray<Offer> *offersList = features->offerMgr->GetOfferList();
     if (!offersList)
         return;
 
@@ -2049,7 +2049,7 @@ void DADM::Update()
 
     if (state == 2)
     {
-        int n = recvfrom(heartBeatSocket, heartbeat, 10, 0, (sockaddr *)(&address), &addressLen);
+        int n = recvfrom(heartBeatSocket, heartbeat, 10, 0, (&address), &addressLen);
         if (n < 0)
         {
             if (WSAGetLastError() != 0x2733)

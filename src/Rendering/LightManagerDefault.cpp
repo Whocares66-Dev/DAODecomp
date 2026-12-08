@@ -545,7 +545,7 @@ void Renderer::LightManagerDefault::PrepareFrame()
                     hp.w = 1.0f;
                     Math::Vector4f d;
                     Math::Vector4f n;
-                    shadowDirection.NormalizedW((float *)Math::Vector4f::NormalizedXYZ(
+                    shadowDirection.NormalizedW(Math::Vector4f::NormalizedXYZ(
                         (float *)&n, (float *)Math::Vector4f::SubHomogeneous(&d, &hp, &focus)));
                     return;
                 }
@@ -597,7 +597,7 @@ void Renderer::LightManagerDefault::BoundsOf(Graphics::IBaseObject *owner, Graph
     }
     else
     {
-        Math::Sphere *p = static_cast<Math::Sphere *>(renderable->GetBoundingSphere());
+        Math::Sphere *p = renderable->GetBoundingSphere();
         if (p != 0)
         {
             c.v = p->center.v;
@@ -1342,11 +1342,11 @@ Renderer::LightManagerDefault::LightManagerDefault(void *scene) : Graphics::ISce
     sunColorLevel.x = 0.0f;
     sunColorLevel.y = 0.0f;
     sunColorLevel.z = 0.0f;
-    ((float &)sunColorLevel.w) = 0.0f;
+    (sunColorLevel.w) = 0.0f;
     sunColorFigures.x = 0.0f;
     sunColorFigures.y = 0.0f;
     sunColorFigures.z = 0.0f;
-    ((float &)sunColorFigures.w) = 0.0f;
+    (sunColorFigures.w) = 0.0f;
     ((volatile bool &)useLightSubsets) = true;
     float one = 0.0f;
     ApplyQuality();

@@ -1851,7 +1851,7 @@ void AnimationController::BlendTreeRotation(void *output, void *entries, unsigne
     sample.y = 0.0f;
     sample.z = 0.0f;
     sample.w = 1.0f;
-    *static_cast<float *>(&total) = 0.0f;
+    *(&total) = 0.0f;
     ::Animation::BlendNode *nodes = static_cast< ::Animation::BlendNode *>(entries);
     {
         ::Animation::BlendNode *node = nodes;
@@ -2485,7 +2485,7 @@ Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(
     for (int i = 0; i < count; ++i)
     {
         if (NodeAt(renderableNodes, i)->GetName()
-                ->EqualsNoCase(*const_cast<ECBase::ECString *>(name)) == true)
+                ->EqualsNoCase(*name) == true)
         {
             return NodeAt(renderableNodes, i);
         }
@@ -2636,7 +2636,7 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(RemoteMaterial *param)
                 if (mi != 0)
                 {
                     bool has = mi->GetMaterialObjectHandle()->Get()->HasTextureParameter(
-                        const_cast<ECBase::ECString *>(NameArgument(L"mml_tRMPDecal")));
+                        NameArgument(L"mml_tRMPDecal"));
                     if (has)
                     {
                         mi->SetTextureParameter(L"mml_tRMPDecal",
@@ -3046,7 +3046,7 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightEased(const ECBase::ECStr
                                                              float second)
 {
     Animation::ModelAnimationTree *tree =
-        (Animation::ModelAnimationTree *)FindAnimationTree(*treeName);
+        FindAnimationTree(*treeName);
     if (tree != 0)
     {
         return tree->SetWeightEased(nodeName->c_str(),
@@ -3078,7 +3078,7 @@ bool GraphicsStructures::Object::SetAnimationNodeNotifyTime(const ECBase::ECStri
 {
     bool result = false;
     Animation::ModelAnimationTree *tree =
-        (Animation::ModelAnimationTree *)FindAnimationTree(*treeName);
+        FindAnimationTree(*treeName);
     if (tree != 0)
     {
         result =
@@ -3862,7 +3862,7 @@ void GraphicsStructures::Object::SetRoom(IRoomLayout *newRoom)
         }
         GraphicsStructures::Dependency **volatile begin;
         GraphicsStructures::Dependency **end;
-        dependents.GetRange((GraphicsStructures::Dependency ***)&begin, (GraphicsStructures::Dependency ***)&end);
+        dependents.GetRange((GraphicsStructures::Dependency ***)&begin, (&end));
         GraphicsStructures::Dependency **p = begin;
         GraphicsStructures::Dependency **last = end;
         for (; p != last; ++p)
@@ -3985,11 +3985,11 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         s.y = scale;
         s.z = scale;
         Math::Matrix4x4f m;
-        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)&m, &orientation.x, &place.x, &s.x);
+        Math::Matrix4x4f::FromQuaternionTranslationScale((&m), &orientation.x, &place.x, &s.x);
         if (rootNode != 0)
         {
             Math::Matrix4x4f cell;
-            rootNode->UpdateWorldTransform(&m, &m, (Math::Matrix4x4f *)((Math::Matrix4x4f *)&m)->InverseScaled((float *)&cell, &s.x));
+            rootNode->UpdateWorldTransform(&m, &m, (Math::Matrix4x4f *)((&m))->InverseScaled((float *)&cell, &s.x));
         }
     }
 
@@ -5135,10 +5135,10 @@ void GraphicsStructures::Object::ReleaseDependencies()
             Dependency *d = deps[i];
             d->OnDetached();
             Graphics::IBaseObject *self = this;
-            static_cast<Object *>(d->target)->UnbindEmittersFromPhysics(self);
+            d->target->UnbindEmittersFromPhysics(self);
             d->Detach();
             ++i;
-        } while (i < (unsigned)count);
+        } while (i < count);
     }
     dependencies.DeleteAll(false);
 }

@@ -256,7 +256,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         LogPrintf(L"\n Total %d large strings allocated, %d are free. \n\n", count, freeCount);
         unsigned int used = GetUsedBytes();
         LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n\n", used, arenaSize,
-                  (double)((float)used / (float)arenaSize * 100.0));
+                  ((float)used / (float)arenaSize * 100.0));
         break;
     }
     case 9: {
@@ -302,7 +302,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         LogPrintf(L"\n Total %d strings allocated.\r\n\r\n", total);
         unsigned int used = GetUsedBytes();
         LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n", used, arenaSize,
-                  (double)((float)used / (float)arenaSize * 100.0));
+                  ((float)used / (float)arenaSize * 100.0));
         LogPrintf(L"Average string length: %d\n\n", length / total);
         break;
     }

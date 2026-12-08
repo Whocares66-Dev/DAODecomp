@@ -234,7 +234,7 @@ void __cdecl Math::Matrix4x4f::FromQuaternion(float *out, const float *quaternio
     float sx = x * x;
     float sy = y * y;
     float sz = z * z;
-    out[0] = (float)(((sx + sw) - sy) - sz);
+    out[0] = (((sx + sw) - sy) - sz);
     double xy2 = x * 2.0 * y;
     double w2 = w * 2.0;
     out[1] = (float)(xy2 - z * w2);
@@ -263,7 +263,7 @@ void __cdecl Math::Matrix4x4f::FromQuaternion(float *out, const float *quaternio
 float *__cdecl Math::Matrix4x4f::PerspectiveFovRH(float *out, float fovY, float aspect, float zn, float zf)
 {
     fovY = (float)(fovY * 0.5);
-    fovY = (float)tan(fovY);
+    fovY = tan(fovY);
     float cot = 1.0f / fovY;
     memset(out, 0, 0x40);
     out[0] = cot / aspect;
@@ -317,7 +317,7 @@ float *__cdecl Math::Matrix4x4f::FromAxisAngle(float *out, float *axis, float an
     float x = axis[0];
     float y = axis[1];
     float z = axis[2];
-    out[0] = (float)(c + t * (float)(x * x));
+    out[0] = (c + t * (float)(x * x));
     double xyt = (double)(y * (t * x));
     double zs = (double)(z * s);
     out[4] = (float)(xyt + zs);
@@ -326,12 +326,12 @@ float *__cdecl Math::Matrix4x4f::FromAxisAngle(float *out, float *axis, float an
     out[8] = (float)(xzt - ys);
     out[12] = 0.0f;
     out[1] = (float)(xyt - zs);
-    out[5] = (float)(c + t * (float)(y * y));
-    out[9] = (float)(x * s + y * t * z);
+    out[5] = (c + t * (float)(y * y));
+    out[9] = (x * s + y * t * z);
     out[13] = 0.0f;
     out[2] = (float)(xzt + ys);
-    out[6] = (float)(y * t * z - x * s);
-    out[10] = (float)(c + t * (float)(z * z));
+    out[6] = (y * t * z - x * s);
+    out[10] = (c + t * (float)(z * z));
     out[14] = 0.0f;
     out[3] = 0.0f;
     out[7] = 0.0f;
@@ -351,7 +351,7 @@ void __cdecl Math::Matrix4x4f::FromQuaternionTranslation(float *out, float *q, f
     float sx = x * x;
     float sy = y * y;
     float sz = z * z;
-    out[0] = (float)(((sx + sw) - sy) - sz);
+    out[0] = (((sx + sw) - sy) - sz);
     double xy2 = x * 2.0 * y;
     double w2 = w * 2.0;
     out[1] = (float)(xy2 - z * w2);

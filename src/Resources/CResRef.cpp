@@ -144,7 +144,7 @@ int CResRef::IsNotEqual(const CResRef *other)
 // FUNCTION: 0x00A2A220
 CResRef CResRef::SetFromWString(const ECBase::ECString &name)
 {
-    unsigned len = (unsigned)name.size();
+    unsigned len = name.size();
     memset(this->name, 0, 32);
     if (len > 0)
     {
@@ -157,7 +157,7 @@ CResRef CResRef::SetFromWString(const ECBase::ECString &name)
                 break;
             }
             unsigned short c;
-            if (i <= (unsigned)name.size())
+            if (i <= name.size())
             {
                 c = name[i];
             }
@@ -186,7 +186,7 @@ int CResRef::EqualsWString(ECBase::ECString *wstring)
 {
     const ECBase::ECString *str = wstring;
     ECBase::PoolCharString narrow = str->ToNarrow();
-    unsigned len = (unsigned)str->size();
+    unsigned len = str->size();
     unsigned n = (len + 1 > 0x20) ? 0x20 : len + 1;
     int r = memcmp(narrow.c_str(), name, n);
     return r == 0;

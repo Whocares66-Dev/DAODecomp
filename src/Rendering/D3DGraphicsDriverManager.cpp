@@ -375,9 +375,9 @@ D3DGraphicsDriver *D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, un
     cp.pp.BackBufferWidth = *width;
     cp.adapter = 0;
     cp.pp.BackBufferHeight = *height;
-    cp.type = *(bool *)&vsync ? D3DDEVTYPE_HAL : D3DDEVTYPE_REF;
+    cp.type = *(&vsync) ? D3DDEVTYPE_HAL : D3DDEVTYPE_REF;
     cp.pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
-    *(UINT *)&cp.pp.PresentationInterval = 0x80000000;
+    *(&cp.pp.PresentationInterval) = 0x80000000;
     if (depth)
     {
         cp.pp.EnableAutoDepthStencil = 1;
@@ -391,7 +391,7 @@ D3DGraphicsDriver *D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, un
     cp.pp.BackBufferFormat = D3DFMT_A8R8G8B8;
     if (!FindBestCreationParameters(&cp, (int *)&cp, options, hwnd, 0, false))
         return (D3DGraphicsDriver *)(0);
-    IDirect3D9 *d3d = (IDirect3D9 *)direct3D9;
+    IDirect3D9 *d3d = direct3D9;
     bool special = false;
     if (cp.type != D3DDEVTYPE_NULLREF)
     {
@@ -438,7 +438,7 @@ CD3DEnumeration *D3DGraphicsDriverManager::GetEnumeration(bool rebuild)
     {
         return p;
     }
-    p->EnumerateAdapters((IDirect3D9 *)direct3D9, IsShaderModel2Capable);
+    p->EnumerateAdapters(direct3D9, IsShaderModel2Capable);
     return p;
 }
 
@@ -489,7 +489,7 @@ IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParam
         if (dev->device != 0)
             dev->ReleaseResetables(0);
         D3DDEVTYPE deviceType = p->type;
-        IDirect3D9 *d3d = (IDirect3D9 *)this->direct3D9;
+        IDirect3D9 *d3d = this->direct3D9;
         UINT adapter = p->adapter;
         if (deviceType != D3DDEVTYPE_NULLREF || p->pp.BackBufferWidth != 0 || p->pp.BackBufferHeight != 0)
             d3d->CreateDevice(adapter, deviceType, hwnd, p->behavior, &p->pp, &result);
@@ -542,7 +542,7 @@ bool D3DDriver::D3DGraphicsDriverManager::FindBestCreationParameters(CreationPar
         D3DDISPLAYMODE mode;
     } context;
     context.enumeration = en;
-    IDirect3D9 *d3d = (IDirect3D9 *)direct3D9;
+    IDirect3D9 *d3d = direct3D9;
     ApplyCreationParameterDefaults(defaults, request, options);
     float bestScore = -1.0f;
     D3DDeviceCombo *best = 0;
@@ -629,7 +629,7 @@ bool D3DGraphicsDriverManager::FindClosestDisplayResolution(D3DDeviceCombo *comb
                 }
             }
             ++i;
-        } while (i < (unsigned int)count);
+        } while (i < count);
     }
     if (best.Width == 0)
     {
@@ -766,7 +766,7 @@ float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, int *
         do
         {
             D3DDISPLAYMODE m = a->adapterInfo->displayModeList[i];
-            if (m.Format == a->AdapterFormat && m.RefreshRate == (unsigned)b->pp.FullScreen_RefreshRateInHz)
+            if (m.Format == a->AdapterFormat && m.RefreshRate == (b->pp.FullScreen_RefreshRateInHz))
             {
                 found = true;
             }
@@ -989,7 +989,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
         flags = request->behavior;
     else if (options[4] == 0)
     {
-        flags = (const_cast<D3DDeviceInfo *const &>(combo->deviceInfo)->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
+        flags = (combo->deviceInfo->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
                     ? D3DCREATE_HARDWARE_VERTEXPROCESSING
                     : D3DCREATE_SOFTWARE_VERTEXPROCESSING;
     }
@@ -997,7 +997,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
     {
         flags = request->behavior;
         int hardwareTransform =
-            const_cast<D3DDeviceInfo *const &>(combo->deviceInfo)->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT;
+            combo->deviceInfo->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT;
         if (!hardwareTransform && (flags & (D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MIXED_VERTEXPROCESSING)))
             flags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
         if (!(flags & (D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MIXED_VERTEXPROCESSING |

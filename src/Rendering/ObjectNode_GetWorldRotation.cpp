@@ -758,7 +758,7 @@ copyA2:
 // FUNCTION: 0x0055EC80
 bool GraphicsStructures::ObjectNode::ApplyMorph(Morph *morph, bool highLod, int mode)
 {
-    ObjectNodeBlueprint *volatile *vbp = (ObjectNodeBlueprint **)&blueprint;
+    ObjectNodeBlueprint *volatile *vbp = (&blueprint);
     restTranslation.v = (*vbp)->translation.v;
     ObjectNodeBlueprint *bq = *vbp;
     localRotation.x = bq->rotation.x;
@@ -820,7 +820,7 @@ GraphicsStructures::ObjectNode::~ObjectNode()
     {
         first[i]->~ObjectNode();
     }
-    ((ECBase::ECDynArray<ObjectNode *> *)&children)->Clear(false);
+    ((&children))->Clear(false);
     if (boundSphere != 0)
     {
         delete boundSphere;

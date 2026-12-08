@@ -354,7 +354,7 @@ GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLS
         }
         XML_Document_Node *node;
         XMLToGff4Converter *reader;
-    } context(static_cast<XML_Document_Node *>(xmlNode), this);
+    } context(xmlNode, this);
     StreamData *data = new StreamData();
     if (data == 0)
         return 0;

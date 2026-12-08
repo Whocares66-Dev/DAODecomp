@@ -88,7 +88,7 @@ Graphics::MaterialSemantic *Graphics::Material::FindSemanticByName(const ECBase:
             {
                 --i;
                 MaterialSemantic *sem = semantics[i];
-                if (sem->GetName()->EqualsNoCase(*(ECBase::ECString *)name))
+                if (sem->GetName()->EqualsNoCase(*name))
                 {
                     result = sem;
                     break;
@@ -138,7 +138,7 @@ void Graphics::Material::RebindPasses()
         if (semantics[i]->GetTechnique())
         {
             ECBase::ECDynArray<MaterialPass *> *passes =
-                (ECBase::ECDynArray<MaterialPass *> *)((MaterialTechnique *)semantics[i]->GetTechnique())->GetPasses();
+                ((MaterialTechnique *)semantics[i]->GetTechnique())->GetPasses();
             for (unsigned int j = 0; j < passes->size(); ++j)
             {
                 (*passes)[j]->Rebind();
@@ -186,7 +186,7 @@ void Graphics::Material::GetMemoryFootprint(int *systemBytes, int *otherBytes)
 // FUNCTION: 0x005034C0
 void Graphics::Material::VisitPassShaders(void *device)
 {
-    for (unsigned int i = 0; i < (unsigned int)semantics.size(); ++i)
+    for (unsigned int i = 0; i < semantics.size(); ++i)
     {
         semantics[i]->NotifyPasses(device);
     }

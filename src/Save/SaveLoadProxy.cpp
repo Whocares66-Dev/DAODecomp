@@ -624,8 +624,8 @@ void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
         field = reader.GetTemplateView(&view)->FindFieldById(0x41a6);
     }
     int rowId = reader.ReadDword(field, (unsigned int *)buffer);
-    C2DASource *t1 = (C2DASource *)g_rules->gdaStore->FindTable(5);
-    C2DASource *t2 = (C2DASource *)g_rules->gdaStore->FindTable(0xd2);
+    C2DASource *t1 = g_rules->gdaStore->FindTable(5);
+    C2DASource *t2 = g_rules->gdaStore->FindTable(0xd2);
     if (t1 != 0 && t2 != 0)
     {
         ECBase::ECString key;

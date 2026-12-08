@@ -330,7 +330,7 @@ void *Multithreading::ThreadManager::CreateThread(const wchar_t *name, int poole
 // FUNCTION: 0x004BE350
 void Multithreading::TaskQueueVector::DeleteAll(bool erase)
 {
-    unsigned int count = (unsigned int)size();
+    unsigned int count = size();
     for (unsigned int i = 0; i < count; ++i)
     {
         TaskQueue *slot = ElementAt(i);

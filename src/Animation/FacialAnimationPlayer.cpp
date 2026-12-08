@@ -132,7 +132,7 @@ float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
         return 0.0f;
     }
     float r;
-    if (*(volatile float *)&c->endTime > (float)(c->endTime - c->startTime))
+    if (*(volatile float *)&c->endTime > (c->endTime - c->startTime))
     {
         r = c->endTime;
     }

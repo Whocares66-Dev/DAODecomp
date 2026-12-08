@@ -911,7 +911,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
             {
                 ECBase::ECList<ResourceSource *>::Cursor pr2;
                 ResourceSource **next = owner->sourceList.GetFirst(&pr);
-                bool valid = *(bool *)&pr.second;
+                bool valid = *(&pr.second);
                 ResourceSource *cur = *next;
                 while (valid)
                 {
@@ -947,7 +947,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                 owner = self;
                 result = true;
                 owner->IndexSourceByType(source);
-                ResourceSource **finishedOutput = static_cast<ResourceSource **&>(out);
+                ResourceSource **finishedOutput = out;
                 if (finishedOutput)
                     *finishedOutput = source;
             done:
@@ -1016,7 +1016,7 @@ bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, int
                 }
             }
             src->Unlock();
-            if (*(bool *)&ok)
+            if (*(&ok))
             {
                 int priority = src->priority;
                 ResourceSource *local = src;

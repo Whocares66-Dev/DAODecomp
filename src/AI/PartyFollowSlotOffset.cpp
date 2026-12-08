@@ -32,7 +32,7 @@ Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, 
         buf.y = offset[1];
         buf.z = offset[2];
         float sum = buf.x * buf.x + buf.y * buf.y + buf.z * buf.z;
-        float len = (float)sqrt(sum);
+        float len = sqrt(sum);
         __m128 o = out->v;
         buf.x = rot.x * len;
         buf.y = rot.y * len;
