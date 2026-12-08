@@ -375,7 +375,7 @@ unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, ECB
 
 // From src/Conversation/0x007EF400_Conversation_FindParticipant.cpp
 // FUNCTION: 0x007EF400
-void *Conversation::FindParticipant(int participantId)
+Conversation::Participant *Conversation::FindParticipant(int participantId)
 {
     for (unsigned int i = 0; i < participants.size(); ++i)
     {
@@ -1048,10 +1048,10 @@ void Conversation::ApplyLineActiveSwitches(int line, int phase)
 // FUNCTION: 0x007F0770
 void Conversation::MarkParticipantForRemoval(unsigned int objectId)
 {
-    void *p = FindParticipant(objectId);
+    Participant *p = FindParticipant(objectId);
     if (p != 0)
     {
-        *((char *)p + 5) = 1;
+        p->marked = 1;
     }
 }
 
@@ -1059,7 +1059,7 @@ void Conversation::MarkParticipantForRemoval(unsigned int objectId)
 // FUNCTION: 0x007F0790
 bool Conversation::ReleaseParticipant(unsigned int objectId)
 {
-    Participant *p = (Participant *)FindParticipant(objectId);
+    Participant *p = FindParticipant(objectId);
     if (p != 0 && p->bound == 1)
     {
         CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
@@ -1540,7 +1540,7 @@ tail: {
 // FUNCTION: 0x007F19E0
 void Conversation::AddParticipant(unsigned int objectId)
 {
-    void *found = FindParticipant(objectId);
+    Participant *found = FindParticipant(objectId);
     if (found == 0)
     {
         Participant v;
@@ -1554,7 +1554,7 @@ void Conversation::AddParticipant(unsigned int objectId)
     }
     else
     {
-        ((unsigned char *)found)[5] = 0;
+        found->marked = 0;
     }
 }
 
@@ -1748,7 +1748,7 @@ bool Conversation::OfferReplies(int line)
 bool Conversation::BindParticipant(unsigned int objectId)
 {
     AddParticipant(objectId);
-    Participant *p = static_cast<Participant *>(FindParticipant(objectId));
+    Participant *p = FindParticipant(objectId);
     if (p->bound == 0)
     {
         CAmbientDialogManager::Get()->Clear(objectId, 0, 0);

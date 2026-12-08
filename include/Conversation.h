@@ -49,7 +49,7 @@ class Conversation
     static void BuildVoiceOverName(int lineStrref, const ECBase::ECString &bankName, ECBase::ECString *outEventPath,
                                    ECBase::ECString *outLineName); // 0x007F2B70
     Conversation();                                                // 0x007F1850
-    void *FindParticipant(int participantId);                      // 0x007EF400
+    Participant *FindParticipant(int participantId);                      // 0x007EF400
     int FirstAvailable(unsigned int count, unsigned int *lines);   // 0x007F1100
     int FirstAvailableReply(unsigned int count,
                             unsigned int *lines);            // 0x007F11F0
