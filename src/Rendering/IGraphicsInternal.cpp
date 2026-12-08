@@ -1086,12 +1086,12 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(ECBa
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = mgr->CreateMergeObjectDirect(names, a2, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5);
+        result = mgr->CreateMergeObjectDirect(nameList, a2, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5);
     }
     else
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = mgr->CreateMergeObject(names, *a2, a3, a4, a5);
+        result = mgr->CreateMergeObject(nameList, *a2, a3, a4, a5);
     }
     return result;
 }

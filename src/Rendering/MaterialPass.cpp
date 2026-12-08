@@ -264,7 +264,7 @@ Graphics::PixelShader *Graphics::MaterialPass::GetPixelShaderHandle()
 }
 
 // FUNCTION: 0x00503D40
-void Graphics::MaterialPass::ApplyParameter(MaterialParam *binding, void *block)
+void Graphics::MaterialPass::ApplyParameter(MaterialParam *binding, MaterialParameterBlock *block)
 {
     binding->Apply(GetVertexShaderHandle(), GetPixelShaderHandle(), block,
                                                  Graphics::GetCurrentDriver());

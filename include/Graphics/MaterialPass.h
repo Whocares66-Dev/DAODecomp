@@ -43,7 +43,7 @@ class MaterialPass : public IMemoryFootprint
                        unsigned int force);                  // 0x00506550
     virtual bool Validate();                                 // 0x005040F0
     virtual void Rebind();                                   // 0x00505ED0
-    virtual void ApplyParameter(MaterialParam *binding, void *block); // 0x00503D40
+    virtual void ApplyParameter(MaterialParam *binding, MaterialParameterBlock *block); // 0x00503D40
     virtual bool vf1C();
 
     Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef(); // 0x00503950

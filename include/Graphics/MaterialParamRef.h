@@ -8,7 +8,7 @@ class MaterialParameterBlock;
 class MaterialParamRef : public Graphics::MaterialParam
 {
   public:
-    virtual bool Apply(VertexShader *vs, PixelShader *ps, void *unknown,
+    virtual bool Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block,
                        GraphicsDriver *driver); // override slot 5, matched, 0x0050F910
     virtual int GetType()
     {
