@@ -466,52 +466,59 @@ void __cdecl Input::RegisterActions()
     mappings->AddAction(L"PerformPrimaryAction", LocString(), false, true);
     mappings->AddAction(L"PerformSecondaryAction", LocString(), false, true);
     mappings->AddAction(L"ToggleHoldParty", LocString(0x5d828u), false, false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0x14u, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x40000u)->value,
-                             L"CursorMovedMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0x15u, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x40000u)->value,
-                             L"CursorMovedMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0x16u, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x50000u)->value,
-                             L"CursorScrollUpMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0x17u, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x50000u)->value,
-                             L"CursorScrollDownMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0xd1u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             L"NextPageMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0xc9u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             L"PrevPageMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0x16u, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x50000u)->value,
-                             L"GUICursorScrollUpMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0x17u, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x50000u)->value,
-                             L"GUICursorScrollDownMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x20000u)->value,
-                             L"GUICursorLeftButtonDownMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
-                             L"GUICursorLeftButtonUpMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x30000u)->value,
-                             L"GUICursorLeftButtonDblClickMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xeu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x20000u)->value,
-                             L"GUICursorMiddleButtonDownMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xeu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
-                             L"GUICursorMiddleButtonUpMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xeu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x30000u)->value,
-                             L"GUICursorMiddleButtonDblClickMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xdu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x20000u)->value,
-                             L"GUICursorRightButtonDownMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xdu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
-                             L"GUICursorRightButtonUpMessage", true);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xdu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x30000u)->value,
-                             L"GUICursorRightButtonDblClickMessage", true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0x14u, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x40000u)->value, L"CursorMovedMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0x15u, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x40000u)->value, L"CursorMovedMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0x16u, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x50000u)->value, L"CursorScrollUpMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0x17u, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x50000u)->value, L"CursorScrollDownMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0xd1u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, L"NextPageMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0xc9u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, L"PrevPageMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0x16u, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x50000u)->value, L"GUICursorScrollUpMessage", true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0x17u, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x50000u)->value, L"GUICursorScrollDownMessage", true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x20000u)->value, L"GUICursorLeftButtonDownMessage",
+                             true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value, L"GUICursorLeftButtonUpMessage", true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x30000u)->value, L"GUICursorLeftButtonDblClickMessage",
+                             true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xeu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x20000u)->value, L"GUICursorMiddleButtonDownMessage",
+                             true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xeu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value, L"GUICursorMiddleButtonUpMessage",
+                             true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xeu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x30000u)->value, L"GUICursorMiddleButtonDblClickMessage",
+                             true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xdu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x20000u)->value, L"GUICursorRightButtonDownMessage",
+                             true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xdu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value, L"GUICursorRightButtonUpMessage", true);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xdu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x30000u)->value, L"GUICursorRightButtonDblClickMessage",
+                             true);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xcu, 0x0u)->value, 0x36, false);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xeu, 0x0u)->value, 0x37, false);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xdu, 0x0u)->value, 0x38, false);
     {
         InputWord state;
-        mappings->AddMapping(L"OpenConsole", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state),
-                             L"OpenConsoleMessage", false);
+        mappings->AddMapping(L"OpenConsole", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state), L"OpenConsoleMessage",
+                             false);
     }
     {
         InputWord state;
-        mappings->AddMapping(L"Screenshot", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state),
-                             L"TakeScreenshotMessage", false);
+        mappings->AddMapping(L"Screenshot", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state), L"TakeScreenshotMessage",
+                             false);
     }
     {
         InputWord state;
@@ -550,10 +557,10 @@ void __cdecl Input::RegisterActions()
                          false);
     mappings->AddMapping(L"SwapWeaponSets", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
                          L"InvokeCallbackMessage Quickbar Quickbar.SwitchWeaponSet", false);
-    mappings->AddMapperEntry(InputWord().MakeGamepad(0x9u)->value, InputWord().MakeGamepad(0x20000u)->value, L"UnpauseMessage",
-                             false);
-    mappings->AddMapperEntry(InputWord().MakeGamepad(0x8u)->value, InputWord().MakeGamepad(0x20000u)->value, L"UnpauseMessage",
-                             false);
+    mappings->AddMapperEntry(InputWord().MakeGamepad(0x9u)->value, InputWord().MakeGamepad(0x20000u)->value,
+                             L"UnpauseMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeGamepad(0x8u)->value, InputWord().MakeGamepad(0x20000u)->value,
+                             L"UnpauseMessage", false);
     mappings->AddMapperEntry(InputWord().MakeGamepad(0x8u)->value, InputWord().MakeGamepad(0x10000u)->value,
                              L"ActivateLinearTargetModeMessage", false);
     mappings->AddMapperEntry(InputWord().MakeGamepad(0x9u)->value, InputWord().MakeGamepad(0x10000u)->value,
@@ -586,27 +593,33 @@ void __cdecl Input::RegisterActions()
                          L"ToggleFullScreenGUIMessage Tactics", false);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xcu, 0x0u)->value, 0x4b, false);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xcu, 0x100000u)->value, 0x4b, false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
                              L"SelectPartyMemberUnderCursorMessage 0", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x100000u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x100000u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
                              L"SelectPartyMemberUnderCursorMessage 1", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
-                             L"SelectHostileUnderCursorMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x30000u)->value,
-                             L"CenterOnObjectUnderCursorMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
-                             L"StopDragSelectMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x100000u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
-                             L"StopDragSelectMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value, L"SelectHostileUnderCursorMessage",
+                             false);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x30000u)->value, L"CenterOnObjectUnderCursorMessage",
+                             false);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value, L"StopDragSelectMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x100000u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value, L"StopDragSelectMessage", false);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xcu, 0x0u)->value, 0x30, false);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xcu, 0x100000u)->value, 0x31, false);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xcu, 0x0u)->value, 0x4a, false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
                              L"PerformAbilityOnTargetUnderCursorMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             L"CancelAbilityTargetingMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeMouse(0xdu, 0x0u)->value, INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value,
-                             L"CancelAbilityTargetingMessage", true);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, L"CancelAbilityTargetingMessage",
+                             false);
+    mappings->AddMapperEntry(InputWord().MakeMouse(0xdu, 0x0u)->value,
+                             INPUTWORD_SET_MOUSE(InputWord(), 0x10000u)->value, L"CancelAbilityTargetingMessage", true);
     mappings->AddMapperEntry(InputWord().MakeGamepad(0xbu)->value, InputWord().MakeGamepad(0x10000u)->value,
                              L"CancelAbilityTargetingMessage", false);
     mappings->AddMapperEntry(InputWord().MakeGamepad(0xcu)->value, InputWord().MakeGamepad(0x10000u)->value,
@@ -638,52 +651,52 @@ void __cdecl Input::RegisterActions()
     }
     {
         InputWord state;
-        mappings->AddMapping(L"QuickSave", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state),
-                             L"SaveGameMessage -1 2", false);
+        mappings->AddMapping(L"QuickSave", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state), L"SaveGameMessage -1 2",
+                             false);
     }
     {
         InputWord state;
-        mappings->AddMapping(L"QuickLoad", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state),
-                             L"LoadGameMessage -1 2", false);
-    }
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             L"SkipCutsceneMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeGamepad(0xcu)->value, InputWord().MakeGamepad(0x10000u)->value, L"SkipCutsceneMessage",
+        mappings->AddMapping(L"QuickLoad", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state), L"LoadGameMessage -1 2",
                              false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             "SkipDialogMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x2u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             "SelectResponseMessage 0", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x3u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             "SelectResponseMessage 1", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x4u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             "SelectResponseMessage 2", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x5u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             "SelectResponseMessage 3", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x6u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             "SelectResponseMessage 4", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x7u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             "SelectResponseMessage 5", false);
+    }
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, L"SkipCutsceneMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeGamepad(0xcu)->value, InputWord().MakeGamepad(0x10000u)->value,
+                             L"SkipCutsceneMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, "SkipDialogMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x2u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, "SelectResponseMessage 0", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x3u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, "SelectResponseMessage 1", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x4u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, "SelectResponseMessage 2", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x5u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, "SelectResponseMessage 3", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x6u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, "SelectResponseMessage 4", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x7u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, "SelectResponseMessage 5", false);
     mappings->AddMapperEntry(InputWord().MakeGamepad(0x4u)->value, InputWord().MakeGamepad(0x10000u)->value,
                              L"HideFullScreenGUIMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
-                             L"PopGUIScreenMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, L"PopGUIScreenMessage", false);
     mappings->AddMapperEntry(InputWord().MakeGamepad(0x1fu)->value, InputWord().MakeGamepad(0x10000u)->value,
                              L"CycleFullScreenGUIRightMessage", false);
     mappings->AddMapperEntry(InputWord().MakeGamepad(0x1eu)->value, InputWord().MakeGamepad(0x10000u)->value,
                              L"CycleFullScreenGUILeftMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x1u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, L"SkipMovieMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x39u, 0x0u)->value,
+                             INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value, L"SkipMovieMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeGamepad(0xbu)->value, InputWord().MakeGamepad(0x10000u)->value,
                              L"SkipMovieMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeKeyboard(0x39u, 0x0u)->value, INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u)->value,
+    mappings->AddMapperEntry(InputWord().MakeGamepad(0xcu)->value, InputWord().MakeGamepad(0x10000u)->value,
                              L"SkipMovieMessage", false);
-    mappings->AddMapperEntry(InputWord().MakeGamepad(0xbu)->value, InputWord().MakeGamepad(0x10000u)->value, L"SkipMovieMessage",
-                             false);
-    mappings->AddMapperEntry(InputWord().MakeGamepad(0xcu)->value, InputWord().MakeGamepad(0x10000u)->value, L"SkipMovieMessage",
-                             false);
-    mappings->AddMapperEntry(InputWord().MakeGamepad(0xdu)->value, InputWord().MakeGamepad(0x10000u)->value, L"SkipMovieMessage",
-                             false);
-    mappings->AddMapperEntry(InputWord().MakeGamepad(0xau)->value, InputWord().MakeGamepad(0x10000u)->value, L"SkipMovieMessage",
-                             false);
+    mappings->AddMapperEntry(InputWord().MakeGamepad(0xdu)->value, InputWord().MakeGamepad(0x10000u)->value,
+                             L"SkipMovieMessage", false);
+    mappings->AddMapperEntry(InputWord().MakeGamepad(0xau)->value, InputWord().MakeGamepad(0x10000u)->value,
+                             L"SkipMovieMessage", false);
     {
         InputWord key;
         mappings->AddBinding(InputWord((key.MakeGamepad(0x20u), key.value)), 0x0);
@@ -692,8 +705,8 @@ void __cdecl Input::RegisterActions()
         InputWord key;
         mappings->AddBinding(InputWord((key.MakeGamepad(0x21u), key.value)), 0x1);
     }
-    mappings->BindPairWithModifierVariants(InputWord().MakeMouse(0xcu, 0x0u)->value, InputWord().MakeMouse(0xdu, 0x0u)->value, 0x6,
-                                           true);
+    mappings->BindPairWithModifierVariants(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                                           InputWord().MakeMouse(0xdu, 0x0u)->value, 0x6, true);
     mappings->AddInputMapping(L"RunCharacterForward", 0x2u);
     mappings->AddInputMapping(L"RunCharacterBackward", 0x3u);
     mappings->AddInputMapping(L"RunCharacterLeft", 0x4u);
@@ -757,8 +770,8 @@ void __cdecl Input::RegisterActions()
     mappings->BindWithModifierVariants(InputWord().MakeKeyboard(0x20u, 0x0u)->value, 0x1f, true);
     mappings->BindWithModifierVariants(InputWord().MakeKeyboard(0x11u, 0x0u)->value, 0x20, true);
     mappings->BindWithModifierVariants(InputWord().MakeKeyboard(0x1fu, 0x0u)->value, 0x21, true);
-    mappings->BindPairWithModifierVariants(InputWord().MakeMouse(0xcu, 0x0u)->value, InputWord().MakeMouse(0xdu, 0x0u)->value, 0x20,
-                                           true);
+    mappings->BindPairWithModifierVariants(InputWord().MakeMouse(0xcu, 0x0u)->value,
+                                           InputWord().MakeMouse(0xdu, 0x0u)->value, 0x20, true);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xeu, 0x0u)->value, 0x25, true);
     mappings->BindWithModifierVariants(InputWord().MakeMouse(0xdu, 0x0u)->value, 0x26, true);
     mappings->BindWithModifierVariants(InputWord(InputWord().MakeKeyboard(0x0u, 0x100000u)->value), 0x23, false);

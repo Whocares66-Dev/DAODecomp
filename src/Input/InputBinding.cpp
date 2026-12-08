@@ -16,10 +16,8 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
-
-
 static inline unsigned int &CurrentBindingIndex(Input::BindingList *list,
-                                                       const Input::BindingList::Cursor *__restrict cursor)
+                                                const Input::BindingList::Cursor *__restrict cursor)
 {
     if (cursor->second)
         return *cursor->first;
@@ -83,8 +81,7 @@ int Input::IsKeyValidForBinding(int *index, InputWord *word)
         // Validated's unused integer argument carries FirstKey's pointer in the
         // executable.
         if (InputWord::Validated(reinterpret_cast<InputWord *>(&word),
-                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<InputWord *>(&index))),
-                                 word)
+                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<InputWord *>(&index))), word)
                 ->value == 0)
             return 0;
     }
@@ -100,8 +97,7 @@ void Input::Bind(int *key, const InputWord *input)
         p = &bindings[idx];
     else
         p = &ECBase::ECDynArray<Binding>::s_default;
-    unsigned int *value = reinterpret_cast<unsigned int *>(
-        reinterpret_cast<InputWord *>(&key)->CopyDword(input));
+    unsigned int *value = reinterpret_cast<unsigned int *>(reinterpret_cast<InputWord *>(&key)->CopyDword(input));
     *p = *(Binding *)&InputBinding(*value);
 }
 
@@ -116,7 +112,7 @@ typedef stdext::_Hmap_traits<int, Input::BindingList, InputBindingMap::key_compa
 
 // FUNCTION: 0x008919E0 stdext::_Hash<ListQueue>::_Hash
 template stdext::_Hash<InputBindingMapTraits>::_Hash(const InputBindingMap::key_compare &,
-                                                                          const InputBindingMap::allocator_type &);
+                                                     const InputBindingMap::allocator_type &);
 
 // FUNCTION: 0x00891B40
 template <>

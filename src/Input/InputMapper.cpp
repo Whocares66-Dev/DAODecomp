@@ -16,15 +16,11 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 
 template void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
 
-
-template InputMapper::MappingList &InputMapper::MappingList::operator=(
-    const InputMapper::MappingList &);
+template InputMapper::MappingList &InputMapper::MappingList::operator=(const InputMapper::MappingList &);
 
 template Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
-
-
 
 namespace Messages
 {
@@ -92,7 +88,7 @@ template <> inline void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool 
 }
 
 static inline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
-                                                const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
+                                         const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
 {
     if (cursor->second)
         return *cursor->first;
@@ -161,7 +157,7 @@ unsigned int InputMapper::AddEntry(InputWord *word, InputWord *state, ECBase::EC
 }
 
 static inline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<InputMapper::Entry> &entries,
-                                                          const unsigned &index)
+                                                   const unsigned &index)
 {
     if (entries.RawFirst())
     {
@@ -183,7 +179,8 @@ void InputMapper::SetMappingValue(unsigned index, const InputWord *inputWord)
     if (entry.ignoreModifiers)
     {
         InputWord stripped;
-        word = MergeEvent(&key.StripModifiers(&stripped)->value, &static_cast<const unsigned &>(static_cast<int>(entry.state)));
+        word = MergeEvent(&key.StripModifiers(&stripped)->value,
+                          &static_cast<const unsigned &>(static_cast<int>(entry.state)));
         mappings = &byKeyWithoutModifiers.entries;
     }
     if (word != &entry.word)

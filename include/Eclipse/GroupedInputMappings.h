@@ -57,9 +57,9 @@ class GroupedInputMappings : public SmartData::SmartObject
         void AddInputBindingEntries(int *index0, int *index1); // 0x008944E0
         void AddMapperEntries(const unsigned int *first,
                               const unsigned int *second); // 0x00894490
-        InputWord *GetKeyWord(InputWord *out, int slot);               // 0x00893810
+        InputWord *GetKeyWord(InputWord *out, int slot);   // 0x00893810
         ECBase::ECString GetName();                        // 0x008927F0
-        bool IsKeyValid(InputWord *key);                // 0x00893840
+        bool IsKeyValid(InputWord *key);                   // 0x00893840
         void SetKey(const InputWord &word, int slot);      // 0x00893A40
 
         BoolAttr remappingPrimary;                     // +0x58
@@ -103,12 +103,12 @@ class GroupedInputMappings : public SmartData::SmartObject
     void AddBindingPair(const InputWord &first, const InputWord &second, const int &input); // 0x008937F0
     void ClearKeys();                                                                       // 0x00893D70
     GroupedInputs *GetAction(ECBase::ECString key);                                         // 0x00894630
-    ECBase::ECString *GetKeyText(const ECBase::ECString &name);                                        // 0x00894710
+    ECBase::ECString *GetKeyText(const ECBase::ECString &name);                             // 0x00894710
     bool SetKey(const ECBase::ECString &key, InputWord *id, int value,
                 bool flag);                                // 0x00894CC0
     void LoadFromConfig(const ECBase::ECString &fileName); // 0x00895580
     void SaveToConfig(const ECBase::ECString &fileName);   // 0x00895980
-    ECBase::ECString TakeKey(InputWord *key);                    // 0x00893BA0
+    ECBase::ECString TakeKey(InputWord *key);              // 0x00893BA0
 
     // +0x58: the actions by name (GetAction 0x00894630: GetMemberId, HasMember,
     // FindMember on this+0x58)

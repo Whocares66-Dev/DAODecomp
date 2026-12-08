@@ -80,17 +80,17 @@ class InputMapper
     typedef Core::ListQueue<unsigned int> MappingList;
     typedef Map<KeyWord, MappingList> BindingMap;
 
-    InputMapper();                                                                                      // 0x0087D280
-    static void BuildKeyNames();                                                                        // 0x00882680
-    static WStringMap<unsigned int> s_keyCodesByName;                                                   // 0x00C3B7D4
-    static InputMapper *Get();                                                                          // 0x0087D320
+    InputMapper();                                                                                // 0x0087D280
+    static void BuildKeyNames();                                                                  // 0x00882680
+    static WStringMap<unsigned int> s_keyCodesByName;                                             // 0x00C3B7D4
+    static InputMapper *Get();                                                                    // 0x0087D320
     unsigned int AddEntry(InputWord *word, InputWord *state, ECBase::ECString *text, bool *flag); // 0x0087D480
     void CollectMessages(ECBase::ECList<unsigned int> *entries,
                          std::vector<Messages::Message *> *out); // 0x0087C950
     void Dispatch();                                             // 0x0087D690
     static KeyWord __cdecl MergeEvent(const unsigned *keyWord,
                                       const unsigned *volatile event); // 0x008807E0
-    int IsKeyValidForEntry(unsigned index, InputWord *key);             // 0x0087B970
+    int IsKeyValidForEntry(unsigned index, InputWord *key);            // 0x0087B970
     void SetReceiver(Messages::MessageReceiver *target);               // folded setter of +0x0 (0x00867F40)
     void SetMappingValue(unsigned int index,
                          const InputWord *key); // 0x0087D5A0 (key: InputWord)

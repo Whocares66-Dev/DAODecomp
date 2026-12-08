@@ -59,11 +59,11 @@ class InputNames
     static InputNames *Get();                   // 0x00882350
     bool HasName(const ECBase::ECString &name); // 0x00881AA0: find(name) != end()
     void Register(const InputWord *word,
-                  const ECBase::ECString &name);       // 0x00882010
+                  const ECBase::ECString &name);    // 0x00882010
     ECBase::ECString NameOf(const InputWord *word); // 0x00882070 ("---<ERROR - Unregistered
-                                                       // value >---" when absent)
+                                                    // value >---" when absent)
     InputWord *WordOf(InputWord *out,
-                         const ECBase::ECString &name); // 0x008820F0 (0 when absent)
+                      const ECBase::ECString &name); // 0x008820F0 (0 when absent)
 
     NameByWord byWord; // +0x0
     WordByName byName; // +0x2C

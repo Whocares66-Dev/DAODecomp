@@ -735,8 +735,7 @@ namespace ECBase
 // FUNCTION: 0x008940D0 ECBase::ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray
 // the default element is left as the stack has it
 
-template <>
-inline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::Mapping> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::Mapping> &v, unsigned int n)
 {
     Eclipse::GroupedInputMappings::Mapping element;
     v.resize(n, element);
@@ -745,7 +744,8 @@ inline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::M
 
 // From src/Input/0x00894140_Eclipse_GroupedInputMappings_GroupedInputs_GroupedInputs.cpp
 // The member names reach the table as temporaries built from their literals.
-static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, SmartData::IAttribute *member, ECBase::ECString name)
+static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, SmartData::IAttribute *member,
+                                              ECBase::ECString name)
 {
     const unsigned int crc = Crc32Wide(const_cast<wchar_t *>(name.c_str()), name.size());
     owner->AddMember(crc, member);
