@@ -2187,9 +2187,9 @@ int ScriptCommand::PRINTSTRING(int, int)
 // FUNCTION: 0x0064E1A0
 int ScriptCommand::PRINTOBJECT(int, int)
 {
-    void *obj;
+    int obj;
     int value;
-    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     int m = g_pVirtualMachine->StackPopInteger(&value) != 0 ? -1 : 0;
     int t = m & -VMError::StackUnderflow;
@@ -3534,8 +3534,8 @@ int ScriptCommand::SetEffectValue(int param, int)
 // FUNCTION: 0x00651610
 int ScriptCommand::GETPARTY(int, int)
 {
-    void *obj;
-    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     int r = g_pVirtualMachine->StackPushObject(-1);
     return (r != 0) ? 0 : VMError::StackOverflow;
@@ -5143,13 +5143,13 @@ int ScriptCommand::GETPOSITION(int, int)
 int ScriptCommand::SETPOSITION(int, int)
 {
     Math::Vector4f pos;
-    float objF;
+    int objF;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
     int flag;
     Math::Vector4f out;
-    if (g_pVirtualMachine->StackPopObject((int *)&objF) == 0)
+    if (g_pVirtualMachine->StackPopObject(&objF) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopVector(&pos.x) == 0)
         return VMError::StackUnderflow;
@@ -7723,8 +7723,8 @@ int ScriptCommand::TRIGGERPERCEPTION(int, int)
 // FUNCTION: 0x0065A870
 int ScriptCommand::CLEARPERCEPTIONLIST(int, int)
 {
-    void *obj;
-    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
     CCCreature *creature = g_clientExoApp->GetCreatureById((int)obj);
     if (creature != 0)
@@ -11364,10 +11364,10 @@ done:
 // FUNCTION: 0x00661F40
 int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
 {
-    void *obj = (void *)-1;
+    int obj = -1;
     ECBase::ECString s;
     int n = 0xffffff;
-    if (g_pVirtualMachine->StackPopObject((int *)(void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -11686,8 +11686,8 @@ int ScriptCommand::SHOWFLOATYICON(int, int)
 // FUNCTION: 0x00662EA0
 int ScriptCommand::SETCANLEVELUP(int, int count)
 {
-    void *obj = (void *)-1;
-    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj = -1;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
     if (count >= 2 && g_pVirtualMachine->StackPopInteger(&count) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -12578,8 +12578,8 @@ int ScriptCommand::SETWORLDMAPPRIMARY(int, int)
 // FUNCTION: 0x00664F90
 int ScriptCommand::SETWORLDMAPSECONDARY(int, int)
 {
-    void *obj;
-    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     WorldMap *worldMap = g_clientExoApp->GetWorldMap();
     if (worldMap != 0)
