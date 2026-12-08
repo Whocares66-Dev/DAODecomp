@@ -13,6 +13,7 @@ struct EffectBuf;
 class AnimationPlacement;
 
 class CCObject;
+class CGameObject;
 class CCCreature;
 class CCArea;
 class CDataArrays;
@@ -41,6 +42,15 @@ class CSSubActionHandler : public CSubActionController
     virtual ~CSSubActionHandler();                          // slot 0, 0x007AB8B0 (body 0x007AAB60)
     virtual void Initialize();                              // slot 1, 0x007AB8D0
     virtual int Execute(CCObject *owner, SubAction *subAction); // slot 2, 0x007A7300
+
+    // sub-action builders and the remaining time: thiscalls that never read this
+    int RemainingMs(SubAction *action); // 0x007A1AE0
+    int AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *position, unsigned char flag, float value, int a,
+                                   int b); // 0x007A1B00
+    int AddApproachRangedSubAction(CGameObject *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
+                                   int front); // 0x007A1BD0
+    int AddWaitSubAction(CCObject *owner, int delayMs, int front); // 0x007A1CC0
+    int AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value, int front); // 0x007A1D70
 
     // sub-action type handlers
     int AimWait(SubAction *subAction, CCObject *owner); // 0x007A2410

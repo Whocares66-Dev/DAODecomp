@@ -536,7 +536,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                    FMOD::Event **out);                 // 0x006AA940
     void PlaySoundSet(int soundSetId, float volume, bool flag); // 0x006B5740
     void PlaySoundSetVoice(int strId, unsigned char force);     // 0x0069FE50
-    bool PushAside(CCCreature *other, Vector3 *dir);            // 0x006AC0A0
+    bool PushAside(CCCreature *other, const Math::Vector4f *dir); // 0x006AC0A0
     int QueueDriveCommand(float x, float y, float z,
                           bool playerIssued); // 0x006A21C0
     void QueueInteractCommand(int otherId, bool initiator,

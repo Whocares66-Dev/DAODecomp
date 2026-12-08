@@ -242,22 +242,14 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     static void __cdecl SaveSchema_Active(Gff4::Template *builder,
                                           Gff4::RootedFile *unused); // 0x0069B6E0
     // methods of the matched units (the signatures their files compile with)
-    int AddApproachRangedSubAction(CGameObject *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
-                                   int front);     // 0x007A1BD0
     void AddAttachedObject(unsigned int objectId); // 0x00698C70
     int AddCommand(Command *command, int where,
                    int mode); // 0x0073CD10 (the library's name; was QueueCommand)
-    int AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *position, unsigned char flag, float value, int a,
-                                   int b); // 0x007A1B00
     static int __cdecl AddPlayAnimationSubAction(CCObject *self, int param_2, int param_3, int param_4, int param_5,
                                                  int param_6,
                                                  int *param_7); // 0x007A5FC0
     void AddSubAction(int a, CDataArrays *b, int front, unsigned char c,
                       int d); // 0x0073D4D0
-    int AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value,
-                       int front); // 0x007A1D70
-    int AddWaitSubAction(CCObject *owner, int delayMs,
-                         int front); // 0x007A1CC0
     int AnimationLength(int id);     // 0x00694E50
     bool ApplyFade(bool force);      // 0x00695080
     unsigned char BeginConversation(unsigned int targetId,

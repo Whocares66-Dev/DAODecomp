@@ -15,7 +15,6 @@ class SubAction
     int Read(Gff4::BlockRef *gffStruct); // 0x00744FC0
     void Write(Gff4::BlockRef *structRef);
     static int __cdecl BuildSaveTemplate(Gff4::RootedFile *builder);
-    int RemainingMs(SubAction *self); // 0x007A1AE0
     void SetStartDelayMs(int value);  // folded setter of +0x18
     int type;                         // +0x0
     unsigned char uninterruptible;    // +0x4

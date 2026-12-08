@@ -7548,7 +7548,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
 
 // From src/Game/0x006AC0A0_CCCreature_PushAside.cpp
 // FUNCTION: 0x006AC0A0
-bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
+bool CCCreature::PushAside(CCCreature *other, const Math::Vector4f *dir)
 {
     if (other == 0)
         return false;
@@ -7558,7 +7558,7 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
     __declspec(align(16)) Math::Vector4f diff, n2, target, n3;
     {
         __declspec(align(16)) Math::Vector4f n1;
-        __m128 dirv = *(__m128 *)dir;
+        __m128 dirv = dir->v;
         diff.v = _mm_sub_ps(other->position.v, dirv);
         Vector3::Normalized(&n1, &diff);
         diff.v = _mm_sub_ps(other->position.v, position.v);
@@ -7575,7 +7575,7 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
     diff.x = 0.0f;
     diff.y = 0.0f;
     diff.z = 0.0f;
-    target.v = _mm_add_ps(prod.v, *(__m128 *)dir);
+    target.v = _mm_add_ps(prod.v, dir->v);
 
     CCArea *area = Area();
     if (area != 0)
