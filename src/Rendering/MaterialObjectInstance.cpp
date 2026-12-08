@@ -1208,7 +1208,7 @@ void Graphics::MaterialStateOverride::Rebuild()
                 {
                     MaterialPassStateArray::PassBinding *e =
                         (i >= pb->count) ? &FixedArray<MaterialPassStateArray::PassBinding>::s_default : &pb->data[i];
-                    e->pass = (int)pv[i];
+                    e->pass = pv[i];
                     Multithreading::SynchSafePointer<MaterialState> *r = pv[i]->GetStateBlockRef();
                     if (r->target != 0)
                     {
