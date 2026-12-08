@@ -1665,18 +1665,18 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<char>::ReserveIf
         this->reserve(count);
 }
 
-static inline const ResumeRecord &DebugResumeState(const int *state)
+static inline const ResumeRecord &DebugResumeState(const ResumeRecord *state)
 {
-    return *reinterpret_cast<const ResumeRecord *>(state);
+    return *state;
 }
 
-static inline bool SingleStepping(const int *state)
+static inline bool SingleStepping(const ResumeRecord *state)
 {
     const ResumeRecord &step = DebugResumeState(state);
     return step.flag == 1 || step.mode == 1;
 }
 
-static inline bool StopBeforeInstruction(int curPc, int *extra, int startLine, int startDepth,
+static inline bool StopBeforeInstruction(int curPc, ResumeRecord *extra, int startLine, int startDepth,
                                                 const CVirtualMachine &vm)
 {
     if (curPc == -1)
@@ -1692,7 +1692,7 @@ static inline bool StopBeforeInstruction(int curPc, int *extra, int startLine, i
 }
 
 // FUNCTION: 0x00A301B0
-int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, int *extra)
+int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, ResumeRecord *extra)
 {
     int startLine = 0;
     int startDepth = 0;

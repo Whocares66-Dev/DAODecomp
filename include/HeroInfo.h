@@ -28,8 +28,7 @@ class HeroInfo : public SmartData::SmartObject
                       ECBase::ECString *dest);                     // 0x006CC090
     void ReadMetaRace(Gff4::StructReader reader, LocString *dest); // 0x006CC440
 
-    unsigned int timestampLow; // +0x58
-    int timestampHigh;         // +0x5C
+    unsigned __int64 timestamp; // +0x58
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         m60; // +0x60

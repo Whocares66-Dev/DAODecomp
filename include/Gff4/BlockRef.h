@@ -84,8 +84,8 @@ class BlockRef
     void SetFloat(unsigned int fieldId, float *value);                                             // 0x0062F610
     void SetVector3(unsigned int label, void *value);                                              // 0x005FE630
     void SetQuaternion(unsigned int label, float *value);                                           // 0x006968E0
-    void SetStringById(unsigned int id, void *value);                                              // 0x004799E0
-    void SetWideString(int fieldId, void *text);                                                   // 0x006432A0
+    void SetStringById(unsigned int id, const ECBase::ECString *value);                         // 0x004799E0
+    void SetWideString(int fieldId, const wchar_t **text);                                      // 0x006432A0
     void SetTlkString(unsigned int fieldId, LocString *value);                                          // 0x00630810
     __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, unsigned char *defaultValue); // 0x0062AB60
     unsigned short GetUInt16(int fieldId, short *defaultValue);                                    // 0x006AD530
@@ -152,7 +152,7 @@ class BlockRef
     void SetListElementVector4(unsigned int index,
                                const float *vec4);            // 0x00A5A960
     Quaternion GetListElementQuaternion(unsigned int index); // 0x00A5B330
-    void SetListElementString(int index, void *str);         // 0x0069BE50
+    void SetListElementString(int index, const ECBase::ECString *str); // 0x0069BE50
     ECBase::ECString GetListElementString(int index);        // 0x0069BDE0
 };
 } // namespace Gff4

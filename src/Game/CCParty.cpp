@@ -1310,7 +1310,7 @@ void Gff4::Block::SetLocalisedString(unsigned int fieldId, LocString *localisedS
         const wchar_t *text = value->GetText()->c_str();
         File *owner = file;
         unsigned int count = wcslen(text) + 1;
-        Block *child = owner->NewBlockFwd(TypeWord(14), count, const_cast<wchar_t *>(text));
+        Block *child = owner->NewBlockFwd(TypeWord(14), count, text);
         SetChild(fieldId + 4, child);
         return;
     }

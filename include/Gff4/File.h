@@ -60,7 +60,7 @@ class File
     bool ConvertToType(Block *block, File *ctx, TypeWord typeWord, File *pending,
                        Block **out); // 0x004DCB70
     Block *NewBlock(File *ctx, TypeWord typeWord, unsigned int count,
-                    void *data);                             // 0x004DA9B0
+                    const void *data);                       // 0x004DA9B0
     bool ReadTemplates(const void *data, unsigned int size); // 0x004DEF20
     bool ReadBlockFromImage(const unsigned char *data, unsigned int size, unsigned int zero, TypeWord id,
                             Block **out); // 0x004DD320
@@ -94,7 +94,7 @@ class File
                           unsigned int *outPadded,
                           unsigned int *outAlign); // 0x004DB0B0
     Block *NewBlockFwd(TypeWord typeWord, unsigned int count,
-                       void *data);         // 0x004DB0E0
+                       const void *data);   // 0x004DB0E0
     bool IsBlockSizeValid(Block *block);    // 0x004DB100
     Template BuildTemplate(Template value); // 0x004DDE40
     // never reads this; File's own members (SetRootTemplate,
@@ -111,9 +111,9 @@ class File
     bool ExpandStructTemplates(unsigned int templateIndex); // 0x004DE0D0
     int SetRootTemplate(void *templateByValue);             // 0x004DE780
     int AddBuiltTemplate(const Template *templateByValue);  // 0x004DF060
-    void *NewInt32Value(const int *value);                  // 0x007025B0
+    Block *NewInt32Value(const int *value);                 // 0x007025B0
     void *NewFloatValue(const float *value);                // 0x007025E0
-    void *NewUInt32Value(const unsigned int *value);        // 0x007028A0
+    Block *NewUInt32Value(const unsigned int *value);       // 0x007028A0
 
     FileHeader head;                        // +0x00
     ECBase::ECDynArray<Template> templates; // +0x1C

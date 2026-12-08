@@ -1035,9 +1035,9 @@ OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const Online
 // FUNCTION: 0x00475820 std::_Copy_backward_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
 
 // FUNCTION: 0x00475930
-void Gff4::Block::SetStringPtr(unsigned int offset, wchar_t **str)
+void Gff4::Block::SetStringPtr(unsigned int offset, const wchar_t **str)
 {
-    wchar_t *data = *str;
+    const wchar_t *data = *str;
     File *f = this->file;
     int len = wcslen(data) + 1;
     void *blk = f->NewBlockFwd(TypeWord(kFieldTypeString), len, data);
@@ -1795,12 +1795,12 @@ unsigned int ReadUint32(void *block, unsigned int offset)
 // FUNCTION: 0x004787D0 std::_Uninit_copy<OnlineRec84*,OnlineRec84*>
 
 // FUNCTION: 0x00478A40
-void Gff4::Block::SetString(unsigned int field, std::wstring *text)
+void Gff4::Block::SetString(unsigned int field, const ECBase::ECString *text)
 {
     const wchar_t *data = text->c_str();
     Gff4::File *file = this->file;
     unsigned int count = wcslen(data) + 1;
-    Block *block = file->NewBlockFwd(Gff4::TypeWord(kFieldTypeString), count, (void *)data);
+    Block *block = file->NewBlockFwd(Gff4::TypeWord(kFieldTypeString), count, data);
     this->SetChild(field, block);
 }
 
@@ -2123,7 +2123,7 @@ ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::EC
 }
 
 // FUNCTION: 0x004799E0
-inline void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
+inline void Gff4::BlockRef::SetStringById(unsigned int id, const ECBase::ECString *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -2142,7 +2142,7 @@ inline void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
                 {
                     if ((tw & 0xffff) == 0xe)
                     {
-                        block->SetString(GetFieldOffset(field) + blockOffset, static_cast<std::wstring *>(value));
+                        block->SetString(GetFieldOffset(field) + blockOffset, value);
                     }
                 }
             }

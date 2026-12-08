@@ -6,6 +6,7 @@
 #include "CVirtualMachineScript.h"
 
 class ScriptCache;
+struct ResumeRecord;
 class ScriptArray;
 class ScriptStackValue;
 class CVirtualMachineCmdImplementer;
@@ -56,7 +57,7 @@ class CVirtualMachine
     int StackPopCommand(CVirtualMachineScript **out);                       // 0x00A2FD10
     void DeleteScript(CVirtualMachineScript *script);                       // 0x00A30190
     int RunScriptChunk(int *pc, unsigned char *code, int codeSize,
-                       int *extra);            // 0x00A301B0
+                       ResumeRecord *extra);   // 0x00A301B0
     int RunLoadedScript(int param, char keep); // 0x00A31D00
     int RunScript(ECBase::ECString *script, int id, int valid,
                   int eventType);                             // 0x00A31E70
