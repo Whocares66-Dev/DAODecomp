@@ -207,7 +207,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdDrawBatchIndexedRange: {
-        unsigned a0 = Read<unsigned>(ring);
+        Graphics::Batch *a0 = Read<Graphics::Batch *>(ring);
         const D3DDriver::VertexStreamBinding *a1 = Read<const D3DDriver::VertexStreamBinding *>(ring);
         Graphics::IndexRenderStream *a2 = Read<Graphics::IndexRenderStream *>(ring);
         unsigned a3 = Read<unsigned>(ring);
@@ -217,7 +217,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         unsigned a7 = Read<unsigned>(ring);
         unsigned a8 = Read<unsigned>(ring);
         unsigned a9 = Read<unsigned>(ring);
-        wrappedDriver->DrawBatchIndexedRange((int)a0, (int)a3, (int)a4, (int)a5, (int)a6, (int)a7, (int)a8, (int)a9,
+        wrappedDriver->DrawBatchIndexedRange(a0, (int)a3, (int)a4, (int)a5, (int)a6, (int)a7, (int)a8, (int)a9,
                                              a1, a2);
         break;
     }
