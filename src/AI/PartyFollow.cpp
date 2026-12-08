@@ -252,9 +252,9 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
                 int st = leader->movementController.state;
                 if (st != 0 && st != 4)
                 {
-                    target.x = mv->goalPosition.x;
-                    target.y = mv->goalPosition.y;
-                    target.z = mv->goalPosition.z;
+                    target.x = mv->goal.position.x;
+                    target.y = mv->goal.position.y;
+                    target.z = mv->goal.position.z;
                 }
             }
         }

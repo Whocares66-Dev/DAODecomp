@@ -13,17 +13,6 @@ namespace ECMemory
 
 void *__cdecl memset(void *dst, int value, unsigned int count);
 
-static inline void ClearLocation(Vector4f &pos, Vector4f &dir, int &area)
-{
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    dir.x = 0.0f;
-    dir.y = 0.0f;
-    dir.z = 0.0f;
-    area = -1;
-}
-
 inline float GetR(MovementParameters *p)
 {
     __declspec(align(16)) float r = p->radius;
@@ -115,12 +104,12 @@ int MovementPath::Step(float timeLimit)
     {
         local->farGoal = IsGoalFarFromCameraFocus(this);
         local->waypointExtra->moverRadius = parameters->radius;
-        if (parameters->GetRadius() > world->GetCellSize(startAreaId))
+        if (parameters->GetRadius() > world->GetCellSize(start.areaId))
         {
             local->wide = true;
         }
         unsigned int mover = parameters->moverId;
-        result = world->Step(&startPosition.x, &goalPosition.x, mover, &local, timeLimit);
+        result = world->Step(&start.position.x, &goal.position.x, mover, &local, timeLimit);
     }
     return result;
 }
@@ -133,7 +122,7 @@ bool MovementPath::Direct(int a, int b)
     if (world != 0)
     {
         path->waypointExtra->moverRadius = parameters->radius;
-        result = world->CanWalkStraight(&startPosition, &goalPosition.x, a, b);
+        result = world->CanWalkStraight(&start.position, &goal.position.x, a, b);
     }
     return result;
 }
@@ -227,8 +216,8 @@ void MovementPath::Reset()
         path = 0;
     }
     path = new Pathfinding::Path();
-    ClearLocation(goalPosition, goalDirection, goalAreaId);
-    ClearLocation(startPosition, startFacing, startAreaId);
+    goal.Clear();
+    start.Clear();
 }
 
 // From src/AI/0x00A62960_MovementPath_Cancel.cpp
@@ -247,9 +236,9 @@ void MovementPath::Cancel()
 // FUNCTION: 0x00A62990
 bool MovementPath::SetStart(int areaId, const Vector4f &pos, const Vector4f &facing)
 {
-    startPosition = pos;
-    startFacing = facing;
-    startAreaId = areaId;
+    start.position = pos;
+    start.direction = facing;
+    start.areaId = areaId;
     return true;
 }
 
@@ -257,9 +246,9 @@ bool MovementPath::SetStart(int areaId, const Vector4f &pos, const Vector4f &fac
 // FUNCTION: 0x00A629C0
 bool MovementPath::SetGoal(int areaId, const Vector4f *position, const Vector4f *direction)
 {
-    goalPosition = *position;
-    goalDirection = *direction;
-    goalAreaId = areaId;
+    goal.position = *position;
+    goal.direction = *direction;
+    goal.areaId = areaId;
     return true;
 }
 
@@ -310,9 +299,7 @@ int MovementPath::RandomWaitMs()
 // From src/AI/0x00A62B20_MovementPath_MovementPath.cpp
 // FUNCTION: 0x00A62B20
 MovementPath::MovementPath(Pathfinding::World *w, MovementParameters *p)
-    : world(w), parameters(p), path(0), holdState(0), heldWaypoint(0.0f, 0.0f, 0.0f), goalPosition(0.0f, 0.0f, 0.0f),
-      goalDirection(0.0f, 0.0f, 0.0f), goalAreaId(-1), startPosition(0.0f, 0.0f, 0.0f), startFacing(0.0f, 0.0f, 0.0f),
-      startAreaId(-1), unk98(0)
+    : world(w), parameters(p), path(0), holdState(0), heldWaypoint(0.0f, 0.0f, 0.0f), unk98(0)
 {
     failed = false;
     Reset();
@@ -388,7 +375,7 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
             do
             {
                 GetWaypoint(&wp, i);
-                bool ok = world->CanWalkStraightInArea(startAreaId, &wp.x, target, 1, 1);
+                bool ok = world->CanWalkStraightInArea(this->start.areaId, &wp.x, target, 1, 1);
                 if (!ok)
                 {
                     break;
@@ -403,7 +390,7 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
 
             if (stopIdx >= 0)
             {
-                if (stopIdx == index && world->CanWalkStraightInArea(startAreaId, start, target, 1, 1))
+                if (stopIdx == index && world->CanWalkStraightInArea(this->start.areaId, start, target, 1, 1))
                 {
                     ::Vector3 *t = (::Vector3 *)target;
                     wp.x = t->x;
@@ -443,7 +430,7 @@ bool MovementPath::IsLongPath(float limit)
     {
         float r2 = limit * limit;
         Math::Vector4f d;
-        _mm_store_ps(&d.x, _mm_sub_ps(startPosition.v, goalPosition.v));
+        _mm_store_ps(&d.x, _mm_sub_ps(start.position.v, goal.position.v));
         float zero = 0.0f;
         float d2 = d.x * d.x + d.y * d.y + zero * zero;
         if (d2 > r2)
@@ -474,15 +461,13 @@ bool MovementPath::IsLongPath(float limit)
 // FUNCTION: 0x00A62F30
 void MovementPath::Clear()
 {
-    ResetEnd(goalPosition, goalDirection, goalAreaId);
-    ResetEnd(startPosition, startFacing, startAreaId);
+    goal.Clear();
+    start.Clear();
     SetFound(false, 0);
     ClearWaypoints();
     if (path != 0)
     {
-        // HACK(0x00A62F30): the second name makes the store reload path after the in-memory null test (cmp [m],0; je; mov eax,[m])
-        Pathfinding::Path *const &p = path;
-        p->nextIndex = 0;
+        path->nextIndex = 0;
         path->Reset();
     }
 }

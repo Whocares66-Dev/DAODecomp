@@ -609,9 +609,10 @@ Round tc13, second batch (rewrite_mid list; all of a function's volatiles remove
   AtmosphereSky::dirty fixes SETATMOSPHERE_RGB 0x00664D60 but breaks SETATMOSPHERE 0x00664A10 (the exe stores dirty
   between its fld and fstp there). A plain inline helper storing through `&obj->firstMember` is merged with `obj`
   itself and reordered again (the fog colour at AtmosphereSky +0: SETATMOSPHERE_RGB's other two cases match with a
-  `float *` colour helper, the fog case stays 11). Still marked with a second name (`int &dirty = atmo->dirty;`,
-  `unsigned char &capture = s_skyHoldCapture;`, `Math::Vector4f *target = &to;`): SETATMOSPHERE_RGB, UpdateSky
-  0x00538FA0 and VectorEase::Start, as is MovementPath::Clear 0x00A62F30's reload alias. `_mm_store_ps(&to.x, ...)`
+  `float *` colour helper, the fog case stays 11). The aliases of SETATMOSPHERE_RGB, UpdateSky
+  0x00538FA0, VectorEase::Start and MovementPath::Clear 0x00A62F30 (`int &dirty = atmo->dirty;`,
+  `Math::Vector4f *target = &to;`, `Path *const &p = path;`) were all wrong member types: see "Member objects with
+  their own inline methods" at the end (only `unsigned char &capture = s_skyHoldCapture;` is still marked). `_mm_store_ps(&to.x, ...)`
   also matches Start but changes its caller EaseFocusBackToTarget 0x0076F470 (21 bytes): check the unit's callers of
   a rewritten body. Such an alias that exists only to fix a store order or force a reload is a hack in plain C++: mark
   it `// HACK(0xADDR)` with its dev/hack-matches.tsv row unless it is natural code (named for what it is and used more
@@ -647,3 +648,67 @@ PrepareIndexedPrimitive 0x00A26A70 (2, `imul` order), FillLeafMeshVertices 0x005
 list above. Reduced: FacialAnimationPlayer::GetAnimDuration 0x0084E8B0 (FxAnim's `GetEndTime()`/`GetDuration()`
 inline accessors; one volatile left for the else arm's second rounding, 6 without it), UpdateSky (the
 `g_fogOverrideCap` load before the `atmosphere` load, 8).
+
+## Member objects with their own inline methods (round tc16, second pass, 2026-12-08)
+
+Four store-order / reload aliases turned out to be the same mistake: a group of members written field by field in the
+function, where the original had a member object with its own inline method. Measured with small units (game flags)
+and then on the sites.
+
+- **Whether a function stores to `*this` directly changes how every load through `this` is treated.** As long as the
+  body has no direct store to a member (`member = x`, `member.field = x`, a `static __forceinline` helper taking
+  members by reference, a struct assignment or `memcpy` into a member), VC8 does this:
+  a member pointer that is tested and then used is tested in memory and loaded again (`cmp [esi+0x14],ebx; je; mov
+  eax,[esi+0x14]`); the first float copy of a block loads its value before the member pointer (`fld [g]; mov
+  ecx,[ebx+0x88]; fstp [ecx+0x10]`); and stores made by an inlined method of an object reached through a member
+  pointer do not make the next statement load that pointer again (`fstp [eax+8]; mov dword ptr [eax+0x84],1`).
+  One direct store anywhere in the function (before or after) turns all three off: register test, pointer first, a
+  reload after every store. Not direct, so they keep the first behaviour: stores made inside an inline member function
+  of a member object (`goal.Clear()`, `waterFogParameters.Set(v)`, a vector's inline `operator=`), and stores through
+  a pointer or reference to a member. So when the exe shows these shapes in a function that plainly modifies its
+  object, the modifications were methods of member objects. Look for the member object: the same run of members twice
+  (MovementPath +0x30 and +0x60: position, direction, area id, 12 padding bytes each), "padding" ints that are a
+  16-aligned struct's tail, a block that a getter hands out by address and size (ISceneInstance +0x24, 0x10 bytes).
+  - MovementPath::Clear 0x00A62F30: `struct End { Pathfinding::Vector4f position, direction; int areaId; void
+    Clear() { SetXYZ(position, 0, 0, 0); SetXYZ(direction, 0, 0, 0); areaId = -1; } } goal, start;` and then the plain
+    `if (path != 0) { path->nextIndex = 0; path->Reset(); }` gives the in-memory test and the reload. Inside `Clear()`
+    the vectors go through the plain inline `SetXYZ` (their own store group), which keeps `areaId` after the six
+    float stores; written as `position.x = 0.0f; ...` the area id is hoisted between them (40 bytes).
+  - ISceneInstance::UpdateSky 0x00538FA0: the two floats at +0x24 / +0x28 are the head of the block
+    GetWaterFogParameters returns; set through `waterFogParameters.Set(atmosphere->v110)` they no longer count as a
+    store to `*this`, and the fog override block comes out as the exe has it with no volatile read and no alias.
+- **A colour or vector member assigned as a unit is a member object with an inline setter**, not three float
+  members. AtmosphereSky's fog, sun and cloud colours (+0x00, +0x28, +0x68; SetDefaults stores each as b, g, r) are
+  `AtmosphereSky::Rgb`; `atmosphere->sunColor.Set(&saved.r); atmosphere->m34 = intensity;` shares one load of
+  `atmosphere` (the exe's `fstp [eax+0x30]; fld ...; fstp [eax+0x34]`), where three `atmosphere->m28 = ...` statements
+  load it three times. The setter stores member by member (`r = rgb[0]; ...`): written as an index loop
+  (`(&r)[i] = rgb[i]`) its stores go through a `float *` and the next statement loads the pointer again.
+- **Store groups at offset 0** (adds to "Constructor store order" above): an inline member-wise setter on a member at
+  offset 0 of the object a *local* pointer points to joins that pointer's group, so a following integer store is
+  hoisted between its `fld` and `fstp`; the same setter reached through a pointer *loaded from a member* does not
+  (UpdateSky's `atmosphere->fogColor.Set(...); atmosphere->dirty = 1;`). With a local pointer only a copy loop keeps
+  the integer store behind the floats at offset 0 (an unrolled loop is its own group): ScriptCommand::
+  SETATMOSPHERE_RGB 0x00664D60 copies the script's vector with `for (i < 3) (&target.r)[i] = (&color.x)[i];` in an
+  inline helper, and `atmo->dirty = 1` after the switch stays last in all three cases (member-wise: the fog case, 11
+  bytes; eight other setter shapes, by value, nested, with a dirty setter, the same). SETATMOSPHERE 0x00664A10's
+  single floats keep their `fld; mov [dirty],1; fstp`.
+- **Vector members copied with a bare `movaps` are the vector type whose inline `operator=` is `v = o.v`**
+  (`Pathfinding::Vector4f`, misnamed: the camera code uses it too). Camera::VectorEase's `from`, `to` and `current` are
+  of that type; `from = a; to = b; length = seconds; elapsed = 0; if (seconds > 0) { current = a; active = 1; } else
+  { current = b; active = 0; }` is VectorEase::Start 0x0076EE00 as written: each assignment is its own store group,
+  also the one at offset 0. An `__m128` or `Math::Vector4f` member assigned through `.v` is scheduled with the scalar
+  stores around it (25 bytes).
+- **A flag whose store is hoisted over one float copy only has external linkage.** `fld [eax+0x7c]; mov byte ptr
+  [flag],0; fstp [saved]`: the store may not cross the load through `eax`, so the compiler thinks the pointer can
+  reach the flag. A function-local `static` whose address is never taken cannot be reached and its store is hoisted
+  to the top of the block (UpdateSky's capture flag 0x00C31881: as a namespace-scope global the block matches with
+  plain statements; the address library still names it as a local static, so the alias and its HACK marker stay until
+  it is renamed). 0x00C31880, 0x00C31881 and `Graphics::g_fogOverrideEnabled` 0x00C31882 are three bytes in a row.
+- GFxFontDataCompactedGfx::Read 0x00961A10 (kept): with the read loop written in Read itself, the register pair of
+  `Array[Size++]` follows the number of symbols declared before the loop with period 8 (right when 4 more than the
+  natural body has), and `buf[i]` stays `[ecx+edi]` for every count from 0 to 71 and twelve loop forms: symbol
+  numbering twice over, no source form.
+- GFxCSSLexer::GetNextToken 0x009A8AC0 (kept): the plain quoted-string loop loads `prevColumn` once before the loop
+  and stores it every pass, while `current.Length` beside it stays a memory add; a reference to `prevColumn` taken in
+  another block, the token through a reference or pointer, `for`, `if/break` and swapped statements do not change
+  that.

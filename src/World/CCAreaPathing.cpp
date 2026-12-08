@@ -708,17 +708,17 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
     if ((char)path->HasPathSearch())
     {
         Math::Vector4f temp;
-        temp.x = path->startPosition.x;
-        temp.y = path->startPosition.y;
-        temp.z = path->startPosition.z;
+        temp.x = path->start.position.x;
+        temp.y = path->start.position.y;
+        temp.z = path->start.position.z;
         start = temp;
-        temp.x = path->goalPosition.x;
-        temp.y = path->goalPosition.y;
-        temp.z = path->goalPosition.z;
+        temp.x = path->goal.position.x;
+        temp.y = path->goal.position.y;
+        temp.z = path->goal.position.z;
         goal = temp;
-        temp.x = path->goalDirection.x;
-        temp.y = path->goalDirection.y;
-        temp.z = path->goalDirection.z;
+        temp.x = path->goal.direction.x;
+        temp.y = path->goal.direction.y;
+        temp.z = path->goal.direction.z;
         direction = temp;
     }
     else
