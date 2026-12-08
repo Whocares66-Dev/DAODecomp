@@ -524,7 +524,7 @@ void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
     ev->SetInteger(1, to->terrain);
     ev->SetObject(0, from->CGameObject_data.Get());
     unsigned int mapId = to->ownerMapId;
-    MapObject *obj = (MapObject *)g_clientExoApp->GetMapObjectById(mapId);
+    MapObject *obj = g_clientExoApp->GetMapObjectById(mapId);
     if (obj != 0)
     {
         ev->SetInteger(2, obj->type.Get());
@@ -691,7 +691,7 @@ void WorldMap::ForScript_SetWorldMapSecondary(int id)
 {
     if (id != -1)
     {
-        secondaryMap.Set((MapObject *)g_clientExoApp->GetMapObjectById(id));
+        secondaryMap.Set(g_clientExoApp->GetMapObjectById(id));
     }
     else
     {

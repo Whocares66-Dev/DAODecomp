@@ -775,7 +775,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         return;
     }
     if (old != -1 && oldModel != 0 &&
-        ((ECBase::ECString *)&records[d].objectParams)->operator==(*(ECBase::ECString *)&records[old].objectParams))
+        records[d].objectParams.name.operator==(records[old].objectParams.name))
     {
         ownerChunk->AddDetailRef(currentDetail);
         ownerChunk->ReleaseDetailRef(previousDetail);
@@ -1151,13 +1151,13 @@ inline void IRoomLayout::SetFogMaxIntensity(float value)
 // FUNCTION: 0x005CE350
 inline GraphicsStructures::SpeedTreeForest *IRoomLayout::GetCollisionTreeForest()
 {
-    return (GraphicsStructures::SpeedTreeForest *)(collisionTreeForest);
+    return collisionTreeForest;
 }
 
 // FUNCTION: 0x005CE360
 inline GraphicsStructures::SpeedTreeForest *IRoomLayout::GetPlainTreeForest()
 {
-    return (GraphicsStructures::SpeedTreeForest *)(plainTreeForest);
+    return plainTreeForest;
 }
 
 // FUNCTION: 0x005CE370
