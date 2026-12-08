@@ -120,10 +120,8 @@ Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > 
     Multithreading::SynchSafePointer<GraphicsStructures::Morph>(0));
 
 Messages::ClassInfo EquipmentChangedMessage::s_classInfo = {-1, 0};
-unsigned int EquipmentChangedMessage::GetType::s_guard;
 
 Messages::ClassInfo SetCameraPresetMessage::s_classInfo = {-1, 0};
-unsigned int SetCameraPresetMessage::GetType::s_guard;
 
 extern const unsigned int DAT_00AF046C;
 
@@ -787,12 +785,7 @@ Messages::Message *SetCameraPresetMessage::Create()
 // FUNCTION: 0x007B1E10
 Messages::ClassInfo *EquipmentChangedMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x007B1E40
@@ -804,11 +797,7 @@ Messages::Message *EquipmentChangedMessage::Clone()
 // FUNCTION: 0x007B1EB0
 void EquipmentChangedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x007B1ED0
@@ -821,12 +810,7 @@ ECBase::ECString *EquipmentChangedMessage::GetName()
 // FUNCTION: 0x007B1F40
 Messages::ClassInfo *SetCameraPresetMessage::GetType() const
 {
-    if ((SetCameraPresetMessage::GetType::s_guard & 1) == 0)
-    {
-        SetCameraPresetMessage::GetType::s_guard = SetCameraPresetMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x007B1F70
@@ -835,15 +819,10 @@ Messages::Message *SetCameraPresetMessage::Clone()
     return new SetCameraPresetMessage(*this);
 }
 
-typedef struct SetCameraPresetMessage::GetType GetTypeGuard;
 // FUNCTION: 0x007B1FE0
 void SetCameraPresetMessage::InitType()
 {
-    if ((GetTypeGuard::s_guard & 1) == 0)
-    {
-        GetTypeGuard::s_guard = GetTypeGuard::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x007B2000

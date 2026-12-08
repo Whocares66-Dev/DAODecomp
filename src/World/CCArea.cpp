@@ -485,8 +485,6 @@ Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
 
 Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
 
-__declspec(selectany) unsigned int OnMinimapScaleChangedMessage::GetType::s_guard;
-
 #ifdef GetClassInfo
 #undef GetClassInfo
 #endif
@@ -897,23 +895,14 @@ CResARE::CResARE(const ResRef *arg) : CResGFF(0x7dc, L"ARE ", arg)
 // FUNCTION: 0x0067A570
 Messages::ClassInfo *OnMinimapScaleChangedMessage::GetType() const
 {
-    if ((OnMinimapScaleChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        OnMinimapScaleChangedMessage::GetType::s_guard = OnMinimapScaleChangedMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0067A5A0_OnMinimapScaleChangedMessage_InitType.cpp
 // FUNCTION: 0x0067A5A0
 void OnMinimapScaleChangedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x0067A5E0

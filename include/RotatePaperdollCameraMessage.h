@@ -10,14 +10,10 @@ class RotatePaperdollCameraMessage : public Messages::Message
     }
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    struct GetType
-    {
-        static int s_guard;
-    };
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     static Messages::Message *Create();
     float yawDelta;
     float pitchDelta;

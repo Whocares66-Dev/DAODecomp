@@ -18,10 +18,6 @@ class GoToJournalPRCTabMessage : public Messages::Message
     ECBase::ECString name; // +4: HandleMessage_GoToJournalPRCTabMessage passes it
                            // to GUIJournal::GoToJournalPRCTab, an ECString setter
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };
 } // namespace GUI

@@ -55,11 +55,7 @@ static inline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::ISceneInstanc
 
 Messages::ClassInfo Messages::GameMessage::s_classInfo = {-1, 0};
 
-unsigned int Messages::GameMessage::GetType::s_guard;
-
 Messages::ClassInfo CommitOptionsMessage::s_classInfo = {-1, 0};
-
-unsigned int CommitOptionsMessage::GetType::s_guard;
 
 // Inline RawInputWin32::SetPendingEvent COMDAT emitted ahead of SplashScreen::Destroy (0x00413870) from
 // OnWindowMessage's calls.
@@ -341,37 +337,16 @@ bool Eclipse::PlatformWin32::InitializePhysics()
 // FUNCTION: 0x00413E50
 Messages::ClassInfo *CommitOptionsMessage::GetType() const
 {
-    if ((CommitOptionsMessage::GetType::s_guard & 1) == 0)
-    {
-        CommitOptionsMessage::GetType::s_guard = CommitOptionsMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00413E90_CommitOptionsMessage_InitType.cpp
 // FUNCTION: 0x00413E90
 void CommitOptionsMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 

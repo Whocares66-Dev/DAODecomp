@@ -18,21 +18,16 @@
 #undef GetObject // Keep the engine method name after windows.h.
 
 Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo = {-1, 0};
-unsigned int PartyBackpackChangedMessage::GetType::s_guard;
 
 Messages::ClassInfo StoreChangedMessage::s_classInfo = {-1, 0};
-unsigned int StoreChangedMessage::GetType::s_guard;
 
 // GOG .data/.bss owner of SetItemListFilterMessage & SetBackpackSortMessage globals
 // (0x00C09D60/0x00C36780 and 0x00C09D68/0x00C36784 sit between StoreChangedMessage and CloseStoreMessage).
 Messages::ClassInfo SetItemListFilterMessage::s_classInfo = {-1, 0};
-unsigned int SetItemListFilterMessage::GetType::s_guard;
 
 Messages::ClassInfo SetBackpackSortMessage::s_classInfo = {-1, 0};
-unsigned int SetBackpackSortMessage::GetType::s_guard;
 
 Messages::ClassInfo CloseStoreMessage::s_classInfo = {-1, 0};
-unsigned int CloseStoreMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIStore::s_classInfo = {-1, 0};
 
@@ -43,12 +38,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 // FUNCTION: 0x00729030
 Messages::ClassInfo *PartyBackpackChangedMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00729060
@@ -60,11 +50,7 @@ Messages::Message *PartyBackpackChangedMessage::Clone()
 // FUNCTION: 0x007290D0
 void PartyBackpackChangedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x007290F0
@@ -77,12 +63,7 @@ ECBase::ECString *PartyBackpackChangedMessage::GetName()
 // FUNCTION: 0x00729160
 Messages::ClassInfo *StoreChangedMessage::GetType() const
 {
-    if ((StoreChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        StoreChangedMessage::GetType::s_guard = StoreChangedMessage::GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00729190
@@ -94,11 +75,7 @@ Messages::Message *StoreChangedMessage::Clone()
 // FUNCTION: 0x00729200
 void StoreChangedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x00729220
@@ -111,12 +88,7 @@ ECBase::ECString *StoreChangedMessage::GetName()
 // FUNCTION: 0x00729290
 Messages::ClassInfo *CloseStoreMessage::GetType() const
 {
-    if ((CloseStoreMessage::GetType::s_guard & 1) == 0)
-    {
-        CloseStoreMessage::GetType::s_guard = CloseStoreMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x007292C0
@@ -128,11 +100,7 @@ Messages::Message *CloseStoreMessage::Clone()
 // FUNCTION: 0x00729330
 void CloseStoreMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x00729350

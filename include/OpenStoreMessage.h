@@ -10,15 +10,11 @@ class OpenStoreMessage : public Messages::Message
     virtual Messages::Message *Clone();   // override slot 1, matched, 0x00652780
     virtual void InitType(); // override slot 2, matched, 0x0064DD20
     virtual ECBase::ECString *GetName(); // new slot 6, matched, 0x006527F0
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     OpenStoreMessage()
     {
     }
     OpenStoreMessage(const OpenStoreMessage &other) : Messages::Message(other)
     {
     }
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
 };

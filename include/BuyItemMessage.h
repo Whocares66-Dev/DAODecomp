@@ -16,11 +16,7 @@ class BuyItemMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static Messages::Message *Create();
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     unsigned int creatureId;
     unsigned int itemId;
     int count;

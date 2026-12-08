@@ -21,9 +21,5 @@ class HideAbilityHeaderMessage : public Messages::GameMessage
     static Messages::Message *Create();
     short abilityHeaderId;
     unsigned char abilityType;
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
 };

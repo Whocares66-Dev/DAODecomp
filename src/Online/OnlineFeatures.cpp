@@ -186,8 +186,6 @@ extern MessageRegistry *g_messageRegistry;
 
 Messages::ClassInfo ReConnectMessage::s_classInfo = {-1, 0};
 
-unsigned int ReConnectMessage::GetType::s_guard;
-
 int __cdecl atexit(void(__cdecl *func)(void));
 
 // 0x00474710 OnlineFeatures::MapTelemetryCategory moved to src/Online/OnlineFeatures.cpp (SAMEUNIT with
@@ -482,23 +480,14 @@ OnlineFeatures::Achievement::~Achievement()
 // FUNCTION: 0x004744B0
 Messages::ClassInfo *ReConnectMessage::GetType() const
 {
-    if ((ReConnectMessage::GetType::s_guard & 1) == 0)
-    {
-        ReConnectMessage::GetType::s_guard = ReConnectMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x004744E0_ReConnectMessage_InitType.cpp
 // FUNCTION: 0x004744E0
 void ReConnectMessage::InitType()
 {
-    if ((ReConnectMessage::GetType::s_guard & 1) == 0)
-    {
-        ReConnectMessage::GetType::s_guard = ReConnectMessage::GetType::s_guard | 1;
-        ReConnectMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // The getter (0x00478290, one folded body) is out of line; defined after Update,

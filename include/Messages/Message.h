@@ -25,6 +25,12 @@ class Message
     virtual ~Message();              // slot 4, 0x004D20A0: --s_instanceCount
     virtual void Read(DataStream *stream); // slot 5: reads the payload from a message stream
     static ClassInfo s_classInfo;    // 0x00BF0C2C
+    // the root of the class-info tree: linked to nothing, so no guard (RegisterHandler<GUISystem, Message>
+    // 0x00523CF0 passes &s_classInfo as is)
+    static ClassInfo *StaticClassInfo()
+    {
+        return &s_classInfo;
+    }
     static int s_instanceCount;      // 0x00C2BF4C
 };
 

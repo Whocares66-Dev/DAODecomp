@@ -12,13 +12,7 @@ class StartDraggingMessage : public Messages::Message
     }
     virtual Messages::ClassInfo *GetType() const
     {
-        static unsigned int s_guard;
-        if ((s_guard & 1) == 0)
-        {
-            s_guard = s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
-        return &s_classInfo;
+        return StaticClassInfo();
     }
     virtual Messages::Message *Clone()
     {
@@ -26,7 +20,7 @@ class StartDraggingMessage : public Messages::Message
     }
     virtual void InitType()
     {
-        StartDraggingMessage::GetType();
+        StaticClassInfo();
     }
     virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName()
@@ -35,7 +29,7 @@ class StartDraggingMessage : public Messages::Message
         return &s_name;
     }
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     float x;
     float y;
 };

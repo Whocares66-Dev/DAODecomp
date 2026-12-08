@@ -219,16 +219,6 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "GUI/DragData.h"
 #include <sstream>
 
-unsigned int AcquireAllItemsMessage::GetType::s_guard;
-unsigned int AcquireItemMessage::GetType::s_guard;
-unsigned int DropItemMessage::GetType::s_guard;
-unsigned int EquipItemMessage::GetType::s_guard;
-unsigned int HideAbilityHeaderMessage::GetType::s_guard;
-unsigned int SetQuickslotMessage::GetType::s_guard;
-unsigned int ShowAbilityHeaderMessage::GetType::s_guard;
-unsigned int SwitchWeaponSetNowMessage::GetType::s_guard;
-unsigned int UnequipItemMessage::GetType::s_guard;
-
 typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
 
@@ -735,7 +725,6 @@ void SwitchWeaponSetMessage::Read(Messages::DataStream *stream)
 }
 
 Messages::ClassInfo SwitchWeaponSetMessage::s_classInfo = {-1, 0};
-unsigned int SwitchWeaponSetMessage::GetType::s_guard;
 
 // From src/Game/0x0069F930_CCCreature_StaticClassInfo.cpp
 
@@ -775,88 +764,37 @@ unsigned char CreaturePoolRef::GetAvailable()
 // FUNCTION: 0x0069E320
 Messages::ClassInfo *AcquireItemMessage::GetType() const
 {
-    if ((AcquireItemMessage::GetType::s_guard & 1) == 0)
-    {
-        AcquireItemMessage::GetType::s_guard = AcquireItemMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0069E360_DropItemMessage_GetType.cpp
 // FUNCTION: 0x0069E360
 Messages::ClassInfo *DropItemMessage::GetType() const
 {
-    if ((DropItemMessage::GetType::s_guard & 1) == 0)
-    {
-        DropItemMessage::GetType::s_guard = DropItemMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0069E3A0_UnequipItemMessage_GetType.cpp
 // FUNCTION: 0x0069E3A0
 Messages::ClassInfo *UnequipItemMessage::GetType() const
 {
-    if ((UnequipItemMessage::GetType::s_guard & 1) == 0)
-    {
-        UnequipItemMessage::GetType::s_guard = UnequipItemMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0069E3E0_SwitchWeaponSetMessage_GetType.cpp
 // FUNCTION: 0x0069E3E0
 Messages::ClassInfo *SwitchWeaponSetMessage::GetType() const
 {
-    if ((SwitchWeaponSetMessage::GetType::s_guard & 1) == 0)
-    {
-        SwitchWeaponSetMessage::GetType::s_guard = SwitchWeaponSetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0069E420_SwitchWeaponSetMessage_InitType.cpp
 // FUNCTION: 0x0069E420
 void SwitchWeaponSetMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -1219,17 +1157,7 @@ unsigned char CCCreature::RenderPortrait()
 // FUNCTION: 0x0069ED70
 Messages::ClassInfo *HideAbilityHeaderMessage::GetType() const
 {
-    if ((HideAbilityHeaderMessage::GetType::s_guard & 1) == 0)
-    {
-        HideAbilityHeaderMessage::GetType::s_guard = HideAbilityHeaderMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // Compiler-emitted COMDAT destructor instantiated by CreatePhysicsController.

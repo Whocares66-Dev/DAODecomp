@@ -13,8 +13,6 @@
 #include "SmartData/TokenManager.h"
 #include "UsePlotActionMessage.h"
 
-unsigned int UsePlotActionMessage::GetType::s_guard;
-
 Messages::ClassInfo ArmyControl::s_classInfo = {-1, 0};
 
 extern CClientExoApp *g_clientExoApp;

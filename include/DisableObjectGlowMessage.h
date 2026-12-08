@@ -14,10 +14,6 @@ class DisableObjectGlowMessage : public Messages::GameMessage
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     static Messages::Message *Create();
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
 };

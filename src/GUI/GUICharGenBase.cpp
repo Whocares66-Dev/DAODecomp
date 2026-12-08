@@ -68,8 +68,6 @@ Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};
 
 Messages::ClassInfo LoadSeededCharactersMessage::s_classInfo = {-1, 0};
 
-unsigned int LoadSeededCharactersMessage::GetType::s_guard;
-
 // From src/Messaging/0x007FBC10_LoadSeededCharactersMessage_Create.cpp
 // FUNCTION: 0x007FBC10
 Messages::Message *LoadSeededCharactersMessage::Create()
@@ -89,12 +87,7 @@ Messages::Message *UpdatePaperDollFromSeededCharacterMessage::Create()
 // FUNCTION: 0x007FBCF0
 Messages::ClassInfo *LoadSeededCharactersMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007FBD20_LoadSeededCharactersMessage_Clone.cpp
@@ -108,11 +101,7 @@ Messages::Message *LoadSeededCharactersMessage::Clone()
 // FUNCTION: 0x007FBD90
 void LoadSeededCharactersMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x007FBDB0_LoadSeededCharactersMessage_GetName.cpp
@@ -124,19 +113,13 @@ ECBase::ECString *LoadSeededCharactersMessage::GetName()
 }
 
 Messages::ClassInfo UpdatePaperDollFromSeededCharacterMessage::s_classInfo = {-1, 0};
-unsigned int UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard;
 
 // From
 // src/Messaging/0x007FBE40_UpdatePaperDollFromSeededCharacterMessage_GetType.cpp
 // FUNCTION: 0x007FBE40
 Messages::ClassInfo *UpdatePaperDollFromSeededCharacterMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From
@@ -152,11 +135,7 @@ Messages::Message *UpdatePaperDollFromSeededCharacterMessage::Clone()
 // FUNCTION: 0x007FBEE0
 void UpdatePaperDollFromSeededCharacterMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From
@@ -176,43 +155,20 @@ void UpdatePaperDollFromSeededCharacterMessage::Read(Messages::DataStream *strea
 
 Messages::ClassInfo CharGenStartMessage::s_classInfo = {-1, 0};
 
-unsigned int CharGenStartMessage::GetType::s_guard;
-
 // From src/Messaging/0x007FBF70_CharGenStartMessage_GetType.cpp
 // FUNCTION: 0x007FBF70
 Messages::ClassInfo *CharGenStartMessage::GetType() const
 {
-    if ((CharGenStartMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenStartMessage::GetType::s_guard = CharGenStartMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007FBFB0_CharGenStartMessage_InitType.cpp
 // FUNCTION: 0x007FBFB0
 void CharGenStartMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -253,43 +209,20 @@ void CharGenStartMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CharGenEndMessage::s_classInfo = {-1, 0};
 
-unsigned int CharGenEndMessage::GetType::s_guard;
-
 // From src/Messaging/0x007FC080_CharGenEndMessage_GetType.cpp
 // FUNCTION: 0x007FC080
 Messages::ClassInfo *CharGenEndMessage::GetType() const
 {
-    if ((CharGenEndMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenEndMessage::GetType::s_guard = CharGenEndMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007FC0C0_CharGenEndMessage_InitType.cpp
 // FUNCTION: 0x007FC0C0
 void CharGenEndMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -344,43 +277,20 @@ void CharGenEndMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CharGenAssignAttributeMessage::s_classInfo = {-1, 0};
 
-unsigned int CharGenAssignAttributeMessage::GetType::s_guard;
-
 // From src/Messaging/0x007FC1D0_CharGenAssignAttributeMessage_GetType.cpp
 // FUNCTION: 0x007FC1D0
 Messages::ClassInfo *CharGenAssignAttributeMessage::GetType() const
 {
-    if ((CharGenAssignAttributeMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenAssignAttributeMessage::GetType::s_guard = CharGenAssignAttributeMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007FC210_CharGenAssignAttributeMessage_InitType.cpp
 // FUNCTION: 0x007FC210
 void CharGenAssignAttributeMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -422,43 +332,20 @@ void CharGenAssignAttributeMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CharGenAssignAbilityMessage::s_classInfo = {-1, 0};
 
-unsigned int CharGenAssignAbilityMessage::GetType::s_guard;
-
 // From src/Messaging/0x007FC2E0_CharGenAssignAbilityMessage_GetType.cpp
 // FUNCTION: 0x007FC2E0
 Messages::ClassInfo *CharGenAssignAbilityMessage::GetType() const
 {
-    if ((CharGenAssignAbilityMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenAssignAbilityMessage::GetType::s_guard = CharGenAssignAbilityMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007FC320_CharGenAssignAbilityMessage_InitType.cpp
 // FUNCTION: 0x007FC320
 void CharGenAssignAbilityMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -501,43 +388,20 @@ void CharGenAssignAbilityMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ResetMessage::s_classInfo = {-1, 0};
 
-unsigned int ResetMessage::GetType::s_guard;
-
 // From src/Messaging/0x007FC430_ResetMessage_GetType.cpp
 // FUNCTION: 0x007FC430
 Messages::ClassInfo *ResetMessage::GetType() const
 {
-    if ((ResetMessage::GetType::s_guard & 1) == 0)
-    {
-        ResetMessage::GetType::s_guard = ResetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007FC470_ResetMessage_InitType.cpp
 // FUNCTION: 0x007FC470
 void ResetMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 

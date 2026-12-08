@@ -28,16 +28,12 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 Messages::ClassInfo PartyPlotItemsChangedMessage::s_classInfo = {-1, 0};
-unsigned int PartyPlotItemsChangedMessage::GetType::s_guard;
 
 Messages::ClassInfo ContainerChangedMessage::s_classInfo = {-1, 0};
-unsigned int ContainerChangedMessage::GetType::s_guard;
 
 Messages::ClassInfo SelectedGUICharacterChangedMessage::s_classInfo = {-1, 0};
-unsigned int SelectedGUICharacterChangedMessage::GetType::s_guard;
 
 Messages::ClassInfo ClearNewlyAcquiredFlagMessage::s_classInfo = {-1, 0};
-unsigned int ClearNewlyAcquiredFlagMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIInventory::s_classInfo = {-1, 0};
 
@@ -102,12 +98,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 inline Messages::ClassInfo *GUI::ForceInventoryRefreshMessage::GetType() const
 {
-    if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ForceInventoryRefreshMessage::GetType::s_guard |= 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x007306D0
@@ -155,12 +146,7 @@ Messages::Message *SetBackpackSortMessage::Create()
 // FUNCTION: 0x007309D0
 Messages::ClassInfo *PartyPlotItemsChangedMessage::GetType() const
 {
-    if ((PartyPlotItemsChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        PartyPlotItemsChangedMessage::GetType::s_guard = PartyPlotItemsChangedMessage::GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00730A00
@@ -172,11 +158,7 @@ Messages::Message *PartyPlotItemsChangedMessage::Clone()
 // FUNCTION: 0x00730A70
 void PartyPlotItemsChangedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x00730A90
@@ -189,12 +171,7 @@ ECBase::ECString *PartyPlotItemsChangedMessage::GetName()
 // FUNCTION: 0x00730B00
 Messages::ClassInfo *ContainerChangedMessage::GetType() const
 {
-    if ((ContainerChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        ContainerChangedMessage::GetType::s_guard = ContainerChangedMessage::GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00730B30
@@ -206,11 +183,7 @@ Messages::Message *ContainerChangedMessage::Clone()
 // FUNCTION: 0x00730BA0
 void ContainerChangedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x00730BC0
@@ -223,12 +196,7 @@ ECBase::ECString *ContainerChangedMessage::GetName()
 // FUNCTION: 0x00730C30
 Messages::ClassInfo *SetItemListFilterMessage::GetType() const
 {
-    if ((SetItemListFilterMessage::GetType::s_guard & 1) == 0)
-    {
-        SetItemListFilterMessage::GetType::s_guard = SetItemListFilterMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00730C60
@@ -240,11 +208,7 @@ Messages::Message *SetItemListFilterMessage::Clone()
 // FUNCTION: 0x00730CD0
 void SetItemListFilterMessage::InitType()
 {
-    if ((GetTypeGuard::s_guard & 1) == 0)
-    {
-        GetTypeGuard::s_guard = GetTypeGuard::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x00730CF0
@@ -263,12 +227,7 @@ void SetItemListFilterMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x00730D60
 Messages::ClassInfo *SetBackpackSortMessage::GetType() const
 {
-    if ((SetBackpackSortMessage::GetType::s_guard & 1) == 0)
-    {
-        SetBackpackSortMessage::GetType::s_guard = SetBackpackSortMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00730D90
@@ -280,11 +239,7 @@ Messages::Message *SetBackpackSortMessage::Clone()
 // FUNCTION: 0x00730E00
 void SetBackpackSortMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x00730E20
@@ -303,12 +258,7 @@ void SetBackpackSortMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x00730E90
 Messages::ClassInfo *SelectedGUICharacterChangedMessage::GetType() const
 {
-    if ((SelectedGUICharacterChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectedGUICharacterChangedMessage::GetType::s_guard = SelectedGUICharacterChangedMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00730EC0
@@ -320,11 +270,7 @@ Messages::Message *SelectedGUICharacterChangedMessage::Clone()
 // FUNCTION: 0x00730F30
 void SelectedGUICharacterChangedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x00730F50
@@ -337,12 +283,7 @@ ECBase::ECString *SelectedGUICharacterChangedMessage::GetName()
 // FUNCTION: 0x00730FC0
 Messages::ClassInfo *ClearNewlyAcquiredFlagMessage::GetType() const
 {
-    if ((ClearNewlyAcquiredFlagMessage::GetType::s_guard & 1) == 0)
-    {
-        ClearNewlyAcquiredFlagMessage::GetType::s_guard = ClearNewlyAcquiredFlagMessage::GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00730FF0
@@ -354,11 +295,7 @@ Messages::Message *ClearNewlyAcquiredFlagMessage::Clone()
 // FUNCTION: 0x00731060
 void ClearNewlyAcquiredFlagMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x00731080

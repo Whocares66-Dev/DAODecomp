@@ -554,48 +554,10 @@ bool MemberFunctionMessageHandler<Receiver, MessageType, Handler>::Handle(Messag
 } // namespace Private
 } // namespace Messages
 
-// Links a message class's ClassInfo to its base's: the game-side base goes through its own guarded link to Message,
-// a message derived from Message directly links straight to it.
-template <class MessageType> inline void LinkClassInfoToBase(Messages::GameMessage *)
-{
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard |= 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    MessageType::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-}
-
-// the game-side base itself: its guard is the one taken by the caller
-template <> inline void LinkClassInfoToBase<Messages::GameMessage>(Messages::GameMessage *)
-{
-    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-}
-
-template <class MessageType> inline void LinkClassInfoToBase(Messages::Message *)
-{
-    MessageType::s_classInfo.parent = &Messages::Message::s_classInfo;
-}
-
-// The guarded link of a message class's ClassInfo to its base's; the root Message has none.
-template <class MessageType> inline void LinkMessageClassInfo()
-{
-    if ((MessageType::GetType::s_guard & 1) == 0)
-    {
-        MessageType::GetType::s_guard |= 1;
-        LinkClassInfoToBase<MessageType>(static_cast<MessageType *>(0));
-    }
-}
-
-template <> inline void LinkMessageClassInfo<Messages::Message>()
-{
-}
-
 template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
 void MessageRegistry::RegisterHandler()
 {
     typedef Messages::Private::MemberFunctionMessageHandler<Receiver, MessageType, Handler> HandlerType;
     HandlerType *h = new HandlerType(Handler);
-    LinkMessageClassInfo<MessageType>();
-    Register(Receiver::StaticClassInfo(), &MessageType::s_classInfo, h);
+    Register(Receiver::StaticClassInfo(), MessageType::StaticClassInfo(), h);
 }

@@ -37,9 +37,7 @@ extern Multithreading::Mutex g_observerMutex;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
-unsigned int GUI::PrintToLogWindowMessage::GetType::s_guard;
 Messages::ClassInfo GUI::GUIMessage::s_classInfo = {-1, 0};
-unsigned int GUI::GUIMessage::GetType::s_guard;
 
 // Non-GUI COMDAT stray (GOG copy lives in src/Rendering/FrameBufferEffects.cpp):
 // FUNCTION: 0x004560F0 ECBase::ECDynArray<ECBase::ECString>::At
@@ -93,17 +91,7 @@ bool GuiMovie::IsHoldingButton() const
 // FUNCTION: 0x005185F0
 Messages::ClassInfo *GUI::PrintToLogWindowMessage::GetType() const
 {
-    if ((GUI::PrintToLogWindowMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::PrintToLogWindowMessage::GetType::s_guard = GUI::PrintToLogWindowMessage::GetType::s_guard | 1;
-        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
-            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00518630
@@ -115,20 +103,9 @@ Messages::Message *GUI::PrintToLogWindowMessage::Clone()
 // FUNCTION: 0x005186A0
 void GUI::PrintToLogWindowMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-            GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUIMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (GUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-        GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        GUI::GUIMessage::StaticClassInfo();
     }
 }
 

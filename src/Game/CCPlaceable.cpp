@@ -624,17 +624,7 @@ bool CCPlaceable::HandleMessage(const ::DisplayFloatyMessage &msg_)
 // FUNCTION: 0x0074BE60
 Messages::ClassInfo *InventoryClosedMessage::GetType() const
 {
-    if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
-    {
-        InventoryClosedMessage::GetType::s_guard = InventoryClosedMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // Inline linkage keeps VC8 from propagating the callee's register usage into

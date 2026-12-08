@@ -20,10 +20,6 @@ class ShowAllFloatiesMessage : public Messages::GameMessage
     virtual void vf0C();
     virtual void Read(Messages::DataStream *stream);
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     unsigned int showFloaties;
 };

@@ -20,8 +20,6 @@
 
 Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo = {-1, 0};
 
-unsigned int RotatePaperdollLeftMessage::GetType::s_guard;
-
 namespace Messages
 {
 extern int s_classInfo[1];
@@ -29,17 +27,11 @@ extern int s_classInfo[1];
 } // namespace Messages
 Messages::ClassInfo RotatePaperdollRightMessage::s_classInfo = {-1, 0};
 
-unsigned int RotatePaperdollRightMessage::GetType::s_guard;
-
 Messages::ClassInfo RotatePaperdollCameraMessage::s_classInfo = {-1, 0};
-
-int RotatePaperdollCameraMessage::GetType::s_guard;
 
 #include "GUI/DialogBoxClosedMessage.h"
 
 Messages::ClassInfo UpdatePortraitMessage::s_classInfo = {-1, 0};
-
-unsigned int UpdatePortraitMessage::GetType::s_guard;
 
 #include "SetFullScreenGUIMessage.h"
 #include "ToggleFullScreenGUIMessage.h"
@@ -49,8 +41,6 @@ unsigned int UpdatePortraitMessage::GetType::s_guard;
 
 Messages::ClassInfo HideFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int HideFullScreenGUIMessage::GetType::s_guard;
-
 int __cdecl atexit(void(__cdecl *func)(void));
 
 #include "ShowCraftingGUIMessage.h"
@@ -58,33 +48,19 @@ int __cdecl atexit(void(__cdecl *func)(void));
 
 Messages::ClassInfo ShowCraftingGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int ShowCraftingGUIMessage::GetType::s_guard;
-
 Messages::ClassInfo HideCraftingGUIMessage::s_classInfo = {-1, 0};
-
-unsigned int HideCraftingGUIMessage::GetType::s_guard;
 
 Messages::ClassInfo RepairItemMessage::s_classInfo = {-1, 0};
 
-unsigned int RepairItemMessage::GetType::s_guard;
-
 Messages::ClassInfo AttachRuneToItemMessage::s_classInfo = {-1, 0};
-
-unsigned int AttachRuneToItemMessage::GetType::s_guard;
 
 Messages::ClassInfo DetachRuneFromItemMessage::s_classInfo = {-1, 0};
 
-unsigned int DetachRuneFromItemMessage::GetType::s_guard;
-
 Messages::ClassInfo SetSoundSetMessage::s_classInfo = {-1, 0};
-
-unsigned int SetSoundSetMessage::GetType::s_guard;
 
 #include "PlaySoundSetEntryMessage.h"
 
 Messages::ClassInfo PlaySoundSetEntryMessage::s_classInfo = {-1, 0};
-
-unsigned int PlaySoundSetEntryMessage::GetType::s_guard;
 
 #include "GUI/ShowInventoryGUIMessage.h"
 #include "GUI/HideInventoryGUIMessage.h"
@@ -113,7 +89,6 @@ unsigned int PlaySoundSetEntryMessage::GetType::s_guard;
 #include "GUI/StartDraggingMessage.h"
 #include "GUI/StopDraggingMessage.h"
 Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
-unsigned int GUI::GoToQuestMessage::GetType::s_guard;
 #include "GUI/DragonAgeGUISystem.h"
 #include "MapWithDescriptor.h"
 #include "GUI/GUISystem.h"
@@ -258,8 +233,6 @@ Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int SetFullScreenGUIMessage::GetType::s_guard;
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -307,128 +280,65 @@ template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> M
 
 Messages::ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::ForceInventoryRefreshMessage::GetType::s_guard;
-
 #include <windows.h>
 #include "SmartData/Attribute.h"
 #include "Ability.h"
 #include "CCObject.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 
-unsigned int CycleFullScreenGUILeftMessage::GetType::s_guard;
-unsigned int CycleFullScreenGUIRightMessage::GetType::s_guard;
-unsigned int DisplayContextMenuMessage::GetType::s_guard;
-unsigned int DisplayLastFullScreenGUIMessage::GetType::s_guard;
-unsigned int GUI::InvokeCallbackMessage::GetType::s_guard;
-unsigned int HideContextMenuMessage::GetType::s_guard;
-unsigned int HideGUIScreenMessage::GetType::s_guard;
-unsigned int PopGUIScreenMessage::GetType::s_guard;
-unsigned int SelectNextCharacterMessage::GetType::s_guard;
-unsigned int SelectPreviousCharacterMessage::GetType::s_guard;
-unsigned int ToggleFullScreenGUIMessage::GetType::s_guard;
-unsigned int ToggleMainInterfaceMessage::GetType::s_guard;
-
 class CCParty;
 
 Messages::ClassInfo GUI::HideInventoryGUIMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::HideInventoryGUIMessage::GetType::s_guard;
 
 void *operator new(unsigned int size);
 
 Messages::ClassInfo GUI::TestSoundSetMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::TestSoundSetMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::StartDraggingMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::ShowInventoryGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::ShowInventoryGUIMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::ShowJournalGUIMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::ShowJournalGUIMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::HideJournalGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::HideJournalGUIMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::ShowConversationGUIMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::ShowConversationGUIMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::HideConversationGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::HideConversationGUIMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::ShowCharGenGUIMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::ShowCharGenGUIMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::HideCharGenGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::HideCharGenGUIMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::ShowContainerGUIMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::ShowContainerGUIMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::HideContainerGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::HideContainerGUIMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::UpdateFloatyLayerStageSizeMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GoToCodexMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::GoToCodexMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::GoToJournalPRCTabMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::GoToJournalPRCTabMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GoToItemMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::GoToItemMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::GoToLevelUpMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::GoToLevelUpMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GoToGuiWithFollowerMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::GoToGuiWithFollowerMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::GoToStoreMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::GoToStoreMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GoToForumsMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::GoToForumsMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::GoToOnlineProfileMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::GoToOnlineProfileMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GoToForgotPasswordMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::GoToForgotPasswordMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::ShowDialogBoxMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::ShowDialogBoxMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::ShowItemSplitDialogMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::ShowItemSplitDialogMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::StopDraggingMessage::s_classInfo = {-1, 0};
-
-unsigned int GUI::StopDraggingMessage::GetType::s_guard;
 
 // From src/GUI/0x006058C0_GUI_GoToQuestMessage_GoToQuestMessage.cpp
 // FUNCTION: 0x006058C0
@@ -488,69 +398,42 @@ GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFol
 // FUNCTION: 0x00605C40
 Messages::ClassInfo *RotatePaperdollLeftMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00605C70_RotatePaperdollLeftMessage_InitType.cpp
 // FUNCTION: 0x00605C70
 void RotatePaperdollLeftMessage::InitType()
 {
-    if ((RotatePaperdollLeftMessage::GetType::s_guard & 1) == 0)
-    {
-        RotatePaperdollLeftMessage::GetType::s_guard = RotatePaperdollLeftMessage::GetType::s_guard | 1;
-        RotatePaperdollLeftMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00605C90_RotatePaperdollRightMessage_GetType.cpp
 // FUNCTION: 0x00605C90
 Messages::ClassInfo *RotatePaperdollRightMessage::GetType() const
 {
-    if ((RotatePaperdollRightMessage::GetType::s_guard & 1) == 0)
-    {
-        RotatePaperdollRightMessage::GetType::s_guard = RotatePaperdollRightMessage::GetType::s_guard | 1;
-        RotatePaperdollRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &RotatePaperdollRightMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00605CC0_RotatePaperdollRightMessage_InitType.cpp
 // FUNCTION: 0x00605CC0
 void RotatePaperdollRightMessage::InitType()
 {
-    if ((RotatePaperdollRightMessage::GetType::s_guard & 1) == 0)
-    {
-        RotatePaperdollRightMessage::GetType::s_guard = RotatePaperdollRightMessage::GetType::s_guard | 1;
-        RotatePaperdollRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00605CE0_RotatePaperdollCameraMessage_GetType.cpp
 // FUNCTION: 0x00605CE0
 Messages::ClassInfo *RotatePaperdollCameraMessage::GetType() const
 {
-    if ((RotatePaperdollCameraMessage::GetType::s_guard & 1) == 0)
-    {
-        RotatePaperdollCameraMessage::GetType::s_guard = RotatePaperdollCameraMessage::GetType::s_guard | 1;
-        RotatePaperdollCameraMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &RotatePaperdollCameraMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00605D10_RotatePaperdollCameraMessage_InitType.cpp
 // FUNCTION: 0x00605D10
 void RotatePaperdollCameraMessage::InitType()
 {
-    if ((RotatePaperdollCameraMessage::GetType::s_guard & 1) == 0)
-    {
-        RotatePaperdollCameraMessage::GetType::s_guard = RotatePaperdollCameraMessage::GetType::s_guard | 1;
-        RotatePaperdollCameraMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // the exe folds this body with 0x00605D30
@@ -571,23 +454,14 @@ void GUI::StartDraggingMessage::Read(Messages::DataStream *input)
 // FUNCTION: 0x00605D60
 Messages::ClassInfo *UpdatePortraitMessage::GetType() const
 {
-    if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdatePortraitMessage::GetType::s_guard = UpdatePortraitMessage::GetType::s_guard | 1;
-        UpdatePortraitMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &UpdatePortraitMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00605D90_UpdatePortraitMessage_InitType.cpp
 // FUNCTION: 0x00605D90
 void UpdatePortraitMessage::InitType()
 {
-    if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdatePortraitMessage::GetType::s_guard = UpdatePortraitMessage::GetType::s_guard | 1;
-        UpdatePortraitMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From
@@ -601,40 +475,16 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const ECBase::ECString &n) : Me
 // FUNCTION: 0x00605E10
 Messages::ClassInfo *SetFullScreenGUIMessage::GetType() const
 {
-    if ((SetFullScreenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        SetFullScreenGUIMessage::GetType::s_guard = SetFullScreenGUIMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00605E50_SetFullScreenGUIMessage_InitType.cpp
 // FUNCTION: 0x00605E50
 void SetFullScreenGUIMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1)
-    {
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -650,54 +500,23 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const SetFullScreenGUIMessage &
 // FUNCTION: 0x00605F20
 Messages::ClassInfo *ToggleFullScreenGUIMessage::GetType() const
 {
-    if ((ToggleFullScreenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        ToggleFullScreenGUIMessage::GetType::s_guard = ToggleFullScreenGUIMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00605F60_HideFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F60
 Messages::ClassInfo *HideFullScreenGUIMessage::GetType() const
 {
-    if ((HideFullScreenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        HideFullScreenGUIMessage::GetType::s_guard = HideFullScreenGUIMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00605FA0_HideFullScreenGUIMessage_InitType.cpp
 // FUNCTION: 0x00605FA0
 void HideFullScreenGUIMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -705,54 +524,23 @@ void HideFullScreenGUIMessage::InitType()
 // FUNCTION: 0x00606000
 Messages::ClassInfo *PopGUIScreenMessage::GetType() const
 {
-    if ((PopGUIScreenMessage::GetType::s_guard & 1) == 0)
-    {
-        PopGUIScreenMessage::GetType::s_guard = PopGUIScreenMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00606040_ShowCraftingGUIMessage_GetType.cpp
 // FUNCTION: 0x00606040
 Messages::ClassInfo *ShowCraftingGUIMessage::GetType() const
 {
-    if ((ShowCraftingGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowCraftingGUIMessage::GetType::s_guard = ShowCraftingGUIMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00606080_ShowCraftingGUIMessage_InitType.cpp
 // FUNCTION: 0x00606080
 void ShowCraftingGUIMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -760,40 +548,16 @@ void ShowCraftingGUIMessage::InitType()
 // FUNCTION: 0x006060E0
 Messages::ClassInfo *HideCraftingGUIMessage::GetType() const
 {
-    if ((HideCraftingGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        HideCraftingGUIMessage::GetType::s_guard = HideCraftingGUIMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00606120_HideCraftingGUIMessage_InitType.cpp
 // FUNCTION: 0x00606120
 void HideCraftingGUIMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1)
-    {
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -801,54 +565,23 @@ void HideCraftingGUIMessage::InitType()
 // FUNCTION: 0x00606180
 Messages::ClassInfo *CycleFullScreenGUILeftMessage::GetType() const
 {
-    if ((CycleFullScreenGUILeftMessage::GetType::s_guard & 1) == 0)
-    {
-        CycleFullScreenGUILeftMessage::GetType::s_guard = CycleFullScreenGUILeftMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x006061C0_RepairItemMessage_GetType.cpp
 // FUNCTION: 0x006061C0
 Messages::ClassInfo *RepairItemMessage::GetType() const
 {
-    if ((RepairItemMessage::GetType::s_guard & 1) == 0)
-    {
-        RepairItemMessage::GetType::s_guard = RepairItemMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00606200_RepairItemMessage_InitType.cpp
 // FUNCTION: 0x00606200
 void RepairItemMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -856,37 +589,16 @@ void RepairItemMessage::InitType()
 // FUNCTION: 0x00606260
 Messages::ClassInfo *AttachRuneToItemMessage::GetType() const
 {
-    if ((AttachRuneToItemMessage::GetType::s_guard & 1) == 0)
-    {
-        AttachRuneToItemMessage::GetType::s_guard = AttachRuneToItemMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x006062A0_AttachRuneToItemMessage_InitType.cpp
 // FUNCTION: 0x006062A0
 void AttachRuneToItemMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -894,40 +606,16 @@ void AttachRuneToItemMessage::InitType()
 // FUNCTION: 0x00606300
 Messages::ClassInfo *DetachRuneFromItemMessage::GetType() const
 {
-    if ((DetachRuneFromItemMessage::GetType::s_guard & 1) == 0)
-    {
-        DetachRuneFromItemMessage::GetType::s_guard = DetachRuneFromItemMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00606340_DetachRuneFromItemMessage_InitType.cpp
 // FUNCTION: 0x00606340
 void DetachRuneFromItemMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1)
-    {
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -941,37 +629,16 @@ SetSoundSetMessage::SetSoundSetMessage()
 // FUNCTION: 0x00606400
 Messages::ClassInfo *SetSoundSetMessage::GetType() const
 {
-    if ((SetSoundSetMessage::GetType::s_guard & 1) == 0)
-    {
-        SetSoundSetMessage::GetType::s_guard = SetSoundSetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00606440_SetSoundSetMessage_InitType.cpp
 // FUNCTION: 0x00606440
 void SetSoundSetMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -986,37 +653,16 @@ SetSoundSetMessage::SetSoundSetMessage(const SetSoundSetMessage &other) : Messag
 // FUNCTION: 0x00606510
 Messages::ClassInfo *PlaySoundSetEntryMessage::GetType() const
 {
-    if ((PlaySoundSetEntryMessage::GetType::s_guard & 1) == 0)
-    {
-        PlaySoundSetEntryMessage::GetType::s_guard = PlaySoundSetEntryMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00606550_PlaySoundSetEntryMessage_InitType.cpp
 // FUNCTION: 0x00606550
 void PlaySoundSetEntryMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -1382,12 +1028,7 @@ int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 // FUNCTION: 0x00606EC0
 inline Messages::ClassInfo *GUI::ForceInventoryRefreshMessage::GetType() const
 {
-    if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ForceInventoryRefreshMessage::GetType::s_guard = GUI::ForceInventoryRefreshMessage::GetType::s_guard | 1;
-        GUI::ForceInventoryRefreshMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &GUI::ForceInventoryRefreshMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 Messages::ClassInfo *ForceEmitForceInventoryRefreshGetType(GUI::ForceInventoryRefreshMessage *m)
@@ -1399,11 +1040,7 @@ Messages::ClassInfo *ForceEmitForceInventoryRefreshGetType(GUI::ForceInventoryRe
 // FUNCTION: 0x00606EF0
 void GUI::ForceInventoryRefreshMessage::InitType()
 {
-    if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ForceInventoryRefreshMessage::GetType::s_guard = GUI::ForceInventoryRefreshMessage::GetType::s_guard | 1;
-        GUI::ForceInventoryRefreshMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -1711,37 +1348,16 @@ GUI::InvokeCallbackMessage::InvokeCallbackMessage()
 // FUNCTION: 0x006080C0
 Messages::ClassInfo *GUI::InvokeCallbackMessage::GetType() const
 {
-    if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::InvokeCallbackMessage::GetType::s_guard = GUI::InvokeCallbackMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&Messages::GameMessage::s_classInfo, &Messages::Message::s_classInfo);
-        }
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::GameMessage::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GUI/0x00608100_GUI_InvokeCallbackMessage_InitType.cpp
 // FUNCTION: 0x00608100
 void GUI::InvokeCallbackMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&Messages::GameMessage::s_classInfo, &Messages::Message::s_classInfo);
-        }
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::GameMessage::s_classInfo);
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&Messages::GameMessage::s_classInfo, &Messages::Message::s_classInfo);
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -1933,12 +1549,7 @@ void GUI::ShowContainerGUIMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x00608CF0
 Messages::ClassInfo *GUI::ShowContainerGUIMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GUI/0x00608D20_GUI_ShowContainerGUIMessage_Clone.cpp
@@ -1952,11 +1563,7 @@ Messages::Message *GUI::ShowContainerGUIMessage::Clone()
 // FUNCTION: 0x00608D90
 void GUI::ShowContainerGUIMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // From src/GUI/0x00608DB0_GUI_ShowContainerGUIMessage_GetName.cpp
@@ -2050,12 +1657,7 @@ void GUI::GoToCodexMessage::Read(Messages::DataStream *ar)
 // FUNCTION: 0x00609360
 Messages::ClassInfo *GUI::GoToJournalPRCTabMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GUI/0x00609390_GUI_GoToJournalPRCTabMessage_Clone.cpp
@@ -2069,11 +1671,7 @@ Messages::Message *GUI::GoToJournalPRCTabMessage::Clone()
 // FUNCTION: 0x00609400
 void GUI::GoToJournalPRCTabMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // From src/GUI/0x00609420_GUI_GoToJournalPRCTabMessage_GetName.cpp
@@ -2663,7 +2261,6 @@ Messages::Message *PlaySoundSetEntryMessage::Clone()
 // FUNCTION: 0x0060ADF0
 ECBase::ECString *PlaySoundSetEntryMessage::GetName()
 {
-    static unsigned int s_guard;
     static ECBase::ECString s_name(L"PlaySoundSetEntryMessage");
     return &s_name;
 }
@@ -4549,21 +4146,6 @@ namespace Messages
 
 
 } // namespace Messages
-static __forceinline Messages::ClassInfo *InlineInvokeCallbackGetType()
-{
-    if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::InvokeCallbackMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUI::InvokeCallbackMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &GUI::InvokeCallbackMessage::s_classInfo;
-}
-
 // FUNCTION: 0x00613B40
 GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     : GUISystem(), attr138(-1), attr148(true), field158(0.0f), selectedChar(0xffffffff), attr194(false), attr1a4(0),
@@ -4581,8 +4163,8 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     }
     MessageFactoryRegistry::Get()->RegisterText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
     Messages::GetBindingTextRegistry()->RegisterBindingText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
-    MessageRegistry::Get()->AssignClassId(&InlineInvokeCallbackGetType()->id);
-    Messages::RegisterMessageName(InlineInvokeCallbackGetType()->id, L"InvokeCallbackMessage");
+    MessageRegistry::Get()->AssignClassId(&GUI::InvokeCallbackMessage::StaticClassInfo()->id);
+    Messages::RegisterMessageName(GUI::InvokeCallbackMessage::StaticClassInfo()->id, L"InvokeCallbackMessage");
     MessageFactoryRegistry::Get()->RegisterText<GUI::ShowInventoryGUIMessage>(L"ShowInventoryGUIMessage");
     MessageFactoryRegistry::Get()->RegisterText<GUI::HideInventoryGUIMessage>(L"HideInventoryGUIMessage");
     MessageFactoryRegistry::Get()->RegisterText<GUI::ShowJournalGUIMessage>(L"ShowJournalGUIMessage");
@@ -4716,12 +4298,6 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
 }
 
 // From src/GUI/0x00616780_GUI_DragonAgeGUISystem_RegisterMessageHandlers.cpp
-// This message's class info is linked by its own inline GetType (a guarded local static), not by the shared helper.
-template <> inline void LinkMessageClassInfo<GUI::StartDraggingMessage>()
-{
-    ((GUI::StartDraggingMessage *)0)->GUI::StartDraggingMessage::GetType();
-}
-
 // FUNCTION: 0x0060CB10 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,SetFullScreenGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
 
 // FUNCTION: 0x0060CBC0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,ToggleMainInterfaceMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>

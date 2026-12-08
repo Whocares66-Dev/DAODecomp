@@ -10,11 +10,7 @@
 
 Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
 
-unsigned int CountIngredientsMessage::GetType::s_guard;
-
 Messages::ClassInfo CraftItemMessage::s_classInfo = {-1, 0};
-
-unsigned int CraftItemMessage::GetType::s_guard;
 
 #include "GUI/Ingredient.h"
 #include "CResRef.h"
@@ -135,12 +131,7 @@ Messages::Message *CraftItemMessage::Create()
 // FUNCTION: 0x00725C10
 Messages::ClassInfo *CountIngredientsMessage::GetType() const
 {
-    if ((CountIngredientsMessage::GetType::s_guard & 1) == 0)
-    {
-        CountIngredientsMessage::GetType::s_guard = CountIngredientsMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00725C40_CountIngredientsMessage_Clone.cpp
@@ -154,11 +145,7 @@ Messages::Message *CountIngredientsMessage::Clone()
 // FUNCTION: 0x00725CB0
 void CountIngredientsMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00725CD0_CountIngredientsMessage_GetName.cpp
@@ -173,12 +160,7 @@ ECBase::ECString *CountIngredientsMessage::GetName()
 // FUNCTION: 0x00725D40
 Messages::ClassInfo *CraftItemMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00725D70_CraftItemMessage_Clone.cpp
@@ -192,11 +174,7 @@ Messages::Message *CraftItemMessage::Clone()
 // FUNCTION: 0x00725DE0
 void CraftItemMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00725E00_CraftItemMessage_GetName.cpp

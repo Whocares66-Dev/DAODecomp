@@ -20,12 +20,8 @@ class PerformUseObjectMessage : public Messages::GameMessage
     virtual void vf20(int, int, int, int); // slot 8, Graphics::GraphicsDriver::GetClearColor 0x0041D430 (folded)
     virtual void vf24(int, int);           // slot 9, Stub::NoOp_8
     virtual void vf28(int);                // slot 10, Stub::NoOp_4; vftable 0x00B1E544 has 11 slots
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     unsigned int actorId;
     unsigned int targetId;
     int actionType;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
 };

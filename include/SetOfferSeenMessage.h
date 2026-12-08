@@ -5,14 +5,10 @@ using Messages::ClassInfo;
 class SetOfferSeenMessage : public Messages::Message
 {
   public:
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
     SetOfferSeenMessage() : offerIndex(0)
     {
     }
-    static ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

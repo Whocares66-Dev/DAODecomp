@@ -13,7 +13,6 @@
 #include "SmartData/TokenManager.h"
 
 Messages::ClassInfo ShowItemExamineMessage::s_classInfo = {-1, 0};
-unsigned int ShowItemExamineMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIItemExamine::s_classInfo = {-1, 0};
 
@@ -61,12 +60,7 @@ Messages::Message *ShowItemExamineMessage::Create()
 // FUNCTION: 0x0071FEA0
 Messages::ClassInfo *ShowItemExamineMessage::GetType() const
 {
-    if ((ShowItemExamineMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowItemExamineMessage::GetType::s_guard = ShowItemExamineMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x0071FED0
@@ -78,11 +72,7 @@ Messages::Message *ShowItemExamineMessage::Clone()
 // FUNCTION: 0x0071FF40
 void ShowItemExamineMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x0071FF60

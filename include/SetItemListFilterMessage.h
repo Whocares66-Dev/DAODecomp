@@ -4,11 +4,6 @@ namespace Messages { struct ClassInfo; }
 class SetItemListFilterMessage : public Messages::Message
 {
   public:
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
-    typedef struct GetType GetTypeGuard;
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
@@ -23,6 +18,6 @@ class SetItemListFilterMessage : public Messages::Message
         filterKey = other.filterKey;
     }
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     unsigned int filterKey;
 };

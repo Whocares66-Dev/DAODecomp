@@ -18,9 +18,5 @@ class FilterScreenshotListMessage : public Messages::Message
     virtual void Read(Messages::DataStream *stream);
     static Messages::Message *Create();
     int filterType;
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };

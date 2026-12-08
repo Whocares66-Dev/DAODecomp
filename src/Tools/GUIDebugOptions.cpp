@@ -24,7 +24,6 @@ extern CClientOptions *g_ClientOptions;
 extern GUI::ScaleformManager *g_scaleformManager;
 
 Messages::ClassInfo TestMessage::s_classInfo = {-1, 0};
-unsigned int TestMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIDebugOptions::s_classInfo = {-1, 0};
 
@@ -54,12 +53,7 @@ Messages::Message *TestMessage::Create()
 // FUNCTION: 0x0072A340
 Messages::ClassInfo *TestMessage::GetType() const
 {
-    if ((TestMessage::GetType::s_guard & 1) == 0)
-    {
-        TestMessage::GetType::s_guard = TestMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x0072A370
@@ -72,11 +66,7 @@ Messages::Message *TestMessage::Clone()
 // FUNCTION: 0x0072A3E0
 void TestMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x0072A400

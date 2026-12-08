@@ -18,10 +18,6 @@ class AddInDisableMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     unsigned int contentIndex;
 };

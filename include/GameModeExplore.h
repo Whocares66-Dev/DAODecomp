@@ -86,12 +86,6 @@ class GameModeExplore : public GameMode
 {
   public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
-#ifdef DAOH_GCI_GUARD_T
-    struct GetClassInfo
-    {
-        static DAOH_GCI_GUARD_T s_guard;
-    }; // function-local-static guard idiom
-#endif
     // Exe-proven static members of GameModeExplore
     static int g_aimRing;                                      // 0x00C0679C
     static bool g_aimRemake;                                   // 0x00C35E74

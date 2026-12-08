@@ -12,12 +12,7 @@ class GoToQuestMessage : public Messages::Message
     GoToQuestMessage(const GoToQuestMessage &other);
     virtual Messages::ClassInfo *GetType() const
     {
-        if ((GetType::s_guard & 1) == 0)
-        {
-            GetType::s_guard = GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
-        return &s_classInfo;
+        return StaticClassInfo();
     }
     virtual Messages::Message *Clone()
     {
@@ -25,11 +20,7 @@ class GoToQuestMessage : public Messages::Message
     }
     virtual void InitType()
     {
-        if ((GetTypeGuard::s_guard & 1) == 0)
-        {
-            GetTypeGuard::s_guard = GetTypeGuard::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
+        StaticClassInfo();
     }
     virtual ECBase::ECString *GetName()
     {
@@ -38,12 +29,7 @@ class GoToQuestMessage : public Messages::Message
     }
     virtual void Read(Messages::DataStream *ar);
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
-    typedef struct GetType GetTypeGuard;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     ECBase::ECString text; // +0x04
     bool flag;
 };

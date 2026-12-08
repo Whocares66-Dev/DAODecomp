@@ -43,24 +43,13 @@ extern CRules *g_rules;
 #include "Game/ScriptConstants.h"
 class LocString;
 
-unsigned int DeleteHeroMessage::GetType::s_guard;
-unsigned int DeleteSaveGameMessage::GetType::s_guard;
-unsigned int SaveKeyFrameMessage::GetType::s_guard;
-unsigned int SetSaveLoadModeMessage::GetType::s_guard;
-
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
 
 Messages::ClassInfo RefreshHeroesMessage::s_classInfo = {-1, 0};
 
-unsigned int RefreshHeroesMessage::GetType::s_guard;
-
 Messages::ClassInfo RefreshHeroesForImportMessage::s_classInfo = {-1, 0};
 
-unsigned int RefreshHeroesForImportMessage::GetType::s_guard;
-
 Messages::ClassInfo SelectHeroMessage::s_classInfo = {-1, 0};
-
-unsigned int SelectHeroMessage::GetType::s_guard;
 
 namespace
 {
@@ -213,49 +202,19 @@ inline SaveLoadProxy::SaveEntry::~SaveEntry()
 // FUNCTION: 0x006CB430
 Messages::ClassInfo *RefreshHeroesMessage::GetType() const
 {
-    if ((RefreshHeroesMessage::GetType::s_guard & 1) == 0)
-    {
-        RefreshHeroesMessage::GetType::s_guard = RefreshHeroesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x006CB470
 Messages::ClassInfo *RefreshHeroesForImportMessage::GetType() const
 {
-    if ((RefreshHeroesForImportMessage::GetType::s_guard & 1) == 0)
-    {
-        RefreshHeroesForImportMessage::GetType::s_guard = RefreshHeroesForImportMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x006CB4B0
 Messages::ClassInfo *SelectHeroMessage::GetType() const
 {
-    if ((SelectHeroMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectHeroMessage::GetType::s_guard = SelectHeroMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x006CB4F0

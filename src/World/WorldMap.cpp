@@ -94,15 +94,9 @@ static inline MapObject *&MapRef(SmartData::Attribute<MapObject *, SmartData::Po
 
 Messages::ClassInfo WorldMapClosedMessage::s_classInfo = {-1, 0};
 
-unsigned int WorldMapClosedMessage::GetType::s_guard;
-
 Messages::ClassInfo WorldMapPreTransitionMessage::s_classInfo = {-1, 0};
 
-unsigned int WorldMapPreTransitionMessage::GetType::s_guard;
-
 Messages::ClassInfo WorldMapSwapMapsMessage::s_classInfo = {-1, 0};
-
-unsigned int WorldMapSwapMapsMessage::GetType::s_guard;
 
 extern const int DAT_00B5940C;
 
@@ -138,37 +132,16 @@ HideGUIScreenMessage::HideGUIScreenMessage(const ECBase::ECString &screenName) :
 // FUNCTION: 0x006FFB90
 Messages::ClassInfo *HideGUIScreenMessage::GetType() const
 {
-    if ((HideGUIScreenMessage::GetType::s_guard & 1) == 0)
-    {
-        HideGUIScreenMessage::GetType::s_guard = HideGUIScreenMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x006FFBD0_HideGUIScreenMessage_InitType.cpp
 // FUNCTION: 0x006FFBD0
 void HideGUIScreenMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -184,37 +157,16 @@ HideGUIScreenMessage::HideGUIScreenMessage(const HideGUIScreenMessage &other)
 // FUNCTION: 0x006FFCA0
 Messages::ClassInfo *WorldMapClosedMessage::GetType() const
 {
-    if ((WorldMapClosedMessage::GetType::s_guard & 1) == 0)
-    {
-        WorldMapClosedMessage::GetType::s_guard = WorldMapClosedMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x006FFCE0_WorldMapClosedMessage_InitType.cpp
 // FUNCTION: 0x006FFCE0
 void WorldMapClosedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -222,37 +174,16 @@ void WorldMapClosedMessage::InitType()
 // FUNCTION: 0x006FFD40
 Messages::ClassInfo *WorldMapPreTransitionMessage::GetType() const
 {
-    if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0)
-    {
-        WorldMapPreTransitionMessage::GetType::s_guard = WorldMapPreTransitionMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x006FFD80_WorldMapPreTransitionMessage_InitType.cpp
 // FUNCTION: 0x006FFD80
 void WorldMapPreTransitionMessage::InitType()
 {
-    if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        WorldMapPreTransitionMessage::GetType::s_guard = WorldMapPreTransitionMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -260,37 +191,16 @@ void WorldMapPreTransitionMessage::InitType()
 // FUNCTION: 0x006FFDE0
 Messages::ClassInfo *WorldMapSwapMapsMessage::GetType() const
 {
-    if ((WorldMapSwapMapsMessage::GetType::s_guard & 1) == 0)
-    {
-        WorldMapSwapMapsMessage::GetType::s_guard = WorldMapSwapMapsMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x006FFE20_WorldMapSwapMapsMessage_InitType.cpp
 // FUNCTION: 0x006FFE20
 void WorldMapSwapMapsMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 

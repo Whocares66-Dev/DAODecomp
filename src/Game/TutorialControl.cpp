@@ -21,8 +21,6 @@
 #include "SmartData/TokenManager.h"
 class LocString;
 
-unsigned int ConsumeTutorialMessage::GetType::s_guard;
-
 Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;

@@ -59,7 +59,6 @@
 #include "Animation/AnimationManager.h"
 #include "GUI/GUIPaperdoll.h"
 
-unsigned int SkipCutsceneMessage::GetType::s_guard;
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;

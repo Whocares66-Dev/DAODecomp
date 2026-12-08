@@ -17,10 +17,6 @@ class DisplayContextMenuMessage : public Messages::GameMessage
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     static DisplayContextMenuMessage *Create();
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
 };

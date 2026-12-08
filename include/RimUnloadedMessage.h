@@ -16,10 +16,6 @@ class RimUnloadedMessage : public Messages::GameMessage
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *);
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     ECBase::ECString name;
 };

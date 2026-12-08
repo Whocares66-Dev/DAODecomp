@@ -14,10 +14,6 @@ class SetCameraPresetMessage : public Messages::Message
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     int cameraPreset;
 };

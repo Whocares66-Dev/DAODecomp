@@ -5,10 +5,6 @@ using Messages::ClassInfo;
 class BuyDownloadMessage : public Messages::Message
 {
   public:
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
     BuyDownloadMessage();
     BuyDownloadMessage(const BuyDownloadMessage &other);
     virtual ECBase::ECString *GetName();
@@ -17,7 +13,7 @@ class BuyDownloadMessage : public Messages::Message
     virtual void InitType();
 
     virtual void Read(Messages::DataStream *stream);
-    static ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     static Messages::Message *Create();
     ECBase::ECString name;
 };

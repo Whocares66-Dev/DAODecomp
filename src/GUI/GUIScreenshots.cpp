@@ -144,15 +144,9 @@ static inline void AddScreenshotSource(const ECBase::ECString &name)
 
 Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo = {-1, 0};
 
-unsigned int DeleteScreenshotsMessage::GetType::s_guard;
-
 Messages::ClassInfo UploadScreenshotsMessage::s_classInfo = {-1, 0};
 
-unsigned int UploadScreenshotsMessage::GetType::s_guard;
-
 Messages::ClassInfo SelectNoneAllScreenshotsMessage::s_classInfo = {-1, 0};
-
-unsigned int SelectNoneAllScreenshotsMessage::GetType::s_guard;
 
 // PNGFileAccess's inline destructor and its vftable's deleting destructor, first emitted by this unit.
 // FUNCTION: 0x00720750 ECFileAccess::PNGFileAccess::~PNGFileAccess
@@ -191,12 +185,7 @@ Messages::Message *SelectNoneAllScreenshotsMessage::Create()
 // FUNCTION: 0x00720940
 Messages::ClassInfo *DeleteScreenshotsMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00720970_DeleteScreenshotsMessage_Clone.cpp
@@ -210,11 +199,7 @@ Messages::Message *DeleteScreenshotsMessage::Clone()
 // FUNCTION: 0x007209E0
 void DeleteScreenshotsMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00720A00_DeleteScreenshotsMessage_GetName.cpp
@@ -229,12 +214,7 @@ ECBase::ECString *DeleteScreenshotsMessage::GetName()
 // FUNCTION: 0x00720A70
 Messages::ClassInfo *UploadScreenshotsMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00720AA0_UploadScreenshotsMessage_Clone.cpp
@@ -248,11 +228,7 @@ Messages::Message *UploadScreenshotsMessage::Clone()
 // FUNCTION: 0x00720B10
 void UploadScreenshotsMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00720B30_UploadScreenshotsMessage_GetName.cpp
@@ -267,12 +243,7 @@ ECBase::ECString *UploadScreenshotsMessage::GetName()
 // FUNCTION: 0x00720BA0
 Messages::ClassInfo *SelectNoneAllScreenshotsMessage::GetType() const
 {
-    if ((SelectNoneAllScreenshotsMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectNoneAllScreenshotsMessage::GetType::s_guard = SelectNoneAllScreenshotsMessage::GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00720BD0_SelectNoneAllScreenshotsMessage_Clone.cpp
@@ -286,11 +257,7 @@ Messages::Message *SelectNoneAllScreenshotsMessage::Clone()
 // FUNCTION: 0x00720C40
 void SelectNoneAllScreenshotsMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00720C60_SelectNoneAllScreenshotsMessage_GetName.cpp

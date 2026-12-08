@@ -16,9 +16,6 @@
 #include "RimUnloadedMessage.h"
 #include "CClientOptions.h"
 
-unsigned int RimLoadedMessage::GetType::s_guard;
-unsigned int RimUnloadedMessage::GetType::s_guard;
-
 Messages::ClassInfo CTlkTable::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;
@@ -50,35 +47,13 @@ typedef std::vector<CTlkTable::TlkEntry> TlkEntries;
 // FUNCTION: 0x004E4230
 Messages::ClassInfo *RimLoadedMessage::GetType() const
 {
-    if ((RimLoadedMessage::GetType::s_guard & 1) == 0)
-    {
-        RimLoadedMessage::GetType::s_guard = RimLoadedMessage::GetType::s_guard | 1;
-        {
-            if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-            {
-                Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-                Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-            }
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004E4270
 Messages::ClassInfo *RimUnloadedMessage::GetType() const
 {
-    if ((RimUnloadedMessage::GetType::s_guard & 1) == 0)
-    {
-        RimUnloadedMessage::GetType::s_guard = RimUnloadedMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004E4300

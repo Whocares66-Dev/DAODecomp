@@ -15,14 +15,10 @@ class UpdateHeroAppearanceMessage : public Messages::GameMessage
     virtual void vf24(int, int);
     virtual void vf28(int);
     virtual Messages::ClassInfo *GetType() const;
-    struct GetType
-    {
-        static int s_guard;
-    };
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     int heroIndex;
     unsigned int saveIndex;
     unsigned int refreshSaveList;

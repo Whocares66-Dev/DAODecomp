@@ -15,11 +15,7 @@ class PrintToLogWindowMessage : public GUIMessage
     virtual void InitType();
     virtual ~PrintToLogWindowMessage();
     virtual void Read(Messages::DataStream *archive);
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(GUI::GUIMessage::StaticClassInfo())
     static Messages::Message *Create();
     ECBase::ECString text4;
     ECBase::ECString text20;

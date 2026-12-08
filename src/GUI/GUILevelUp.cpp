@@ -30,8 +30,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 Messages::ClassInfo CharGenSelectLevelupClassMessage::s_classInfo = {-1, 0};
 
-unsigned int CharGenSelectLevelupClassMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
 
 template <>
@@ -54,37 +52,16 @@ GUILevelUp::~GUILevelUp()
 // FUNCTION: 0x00733990
 Messages::ClassInfo *CharGenSelectLevelupClassMessage::GetType() const
 {
-    if ((CharGenSelectLevelupClassMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenSelectLevelupClassMessage::GetType::s_guard = CharGenSelectLevelupClassMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007339D0_CharGenSelectLevelupClassMessage_InitType.cpp
 // FUNCTION: 0x007339D0
 void CharGenSelectLevelupClassMessage::InitType()
 {
-    if ((CharGenSelectLevelupClassMessage::GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        CharGenSelectLevelupClassMessage::GetType::s_guard = CharGenSelectLevelupClassMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 

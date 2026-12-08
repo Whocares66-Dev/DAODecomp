@@ -24,9 +24,5 @@ class CharGenSelectSpecializationMessage : public Messages::GameMessage
     unsigned int creatureId;
     unsigned int specializationId;
     unsigned int rebuildPaperdoll;
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
 };

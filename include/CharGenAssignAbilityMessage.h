@@ -19,11 +19,7 @@ class CharGenAssignAbilityMessage : public Messages::GameMessage
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     static Messages::Message *Create();
     unsigned int creatureId;
     int abilityId; // A negative ID removes the ability.

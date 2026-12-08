@@ -13,12 +13,7 @@ class TestSoundSetMessage : public Messages::Message
     }
     virtual Messages::ClassInfo *GetType() const
     {
-        if ((GetType::s_guard & 1) == 0)
-        {
-            GetType::s_guard = GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
-        return &s_classInfo;
+        return StaticClassInfo();
     }
     virtual Messages::Message *Clone()
     {
@@ -26,11 +21,7 @@ class TestSoundSetMessage : public Messages::Message
     }
     virtual void InitType()
     {
-        if ((GetType::s_guard & 1) == 0)
-        {
-            GetType::s_guard = GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
+        StaticClassInfo();
     }
     virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName()
@@ -39,11 +30,7 @@ class TestSoundSetMessage : public Messages::Message
         return &s_name;
     }
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     unsigned int soundSetId;
 };
 } // namespace GUI

@@ -10,12 +10,7 @@ class GoToStoreMessage : public Messages::Message
   public:
     virtual Messages::ClassInfo *GetType() const
     {
-        if ((GetType::s_guard & 1) == 0)
-        {
-            GetType::s_guard = GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
-        return &s_classInfo;
+        return StaticClassInfo();
     } // override slot 0, matched, 0x00609850
     virtual Messages::Message *Clone()
     {
@@ -23,11 +18,7 @@ class GoToStoreMessage : public Messages::Message
     } // override slot 1, matched, 0x00609880
     virtual void InitType()
     {
-        if ((GetType::s_guard & 1) == 0)
-        {
-            GetType::s_guard = GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
+        StaticClassInfo();
     } // override slot 2, matched, 0x006098F0
     virtual ECBase::ECString *GetName()
     {
@@ -38,13 +29,9 @@ class GoToStoreMessage : public Messages::Message
     {
     }
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     GoToStoreMessage(const GoToStoreMessage &other) : Messages::Message(other)
     {
     }
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
 };
 } // namespace GUI

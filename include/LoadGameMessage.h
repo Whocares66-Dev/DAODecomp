@@ -5,10 +5,6 @@ namespace Messages { struct ClassInfo; }
 class LoadGameMessage : public Messages::GameMessage
 {
   public:
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
     LoadGameMessage() : Messages::GameMessage()
     {
         slot = 0;
@@ -29,7 +25,7 @@ class LoadGameMessage : public Messages::GameMessage
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     int slot;
     int saveKind;
 };

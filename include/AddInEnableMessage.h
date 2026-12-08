@@ -20,9 +20,5 @@ class AddInEnableMessage : public Messages::Message
         contentIndex = other.contentIndex;
     }
     unsigned int contentIndex;
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };

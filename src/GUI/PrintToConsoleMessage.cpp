@@ -22,12 +22,6 @@ Messages::ClassInfo GUI::RunConsoleCommandMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::RunClientScriptMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::RunScriptMessage::s_classInfo = {-1, 0};
 
-unsigned int GUI::PrintToConsoleMessage::GetType::s_guard;
-unsigned int GUI::PrintToLogMessage::GetType::s_guard;
-unsigned int GUI::RunConsoleCommandMessage::GetType::s_guard;
-unsigned int GUI::RunClientScriptMessage::GetType::s_guard;
-unsigned int GUI::RunScriptMessage::GetType::s_guard;
-
 // From src/GUI/0x00524FB0_GUI_PrintToConsoleMessage_PrintToConsoleMessage.cpp
 // FUNCTION: 0x00524FB0
 GUI::PrintToConsoleMessage::PrintToConsoleMessage(const ECBase::ECString &text, int kind, float seconds) : text(text)
@@ -193,17 +187,7 @@ Messages::Message *GUI::SetCursorMessage::Create()
 // FUNCTION: 0x00525830
 Messages::ClassInfo *GUI::PrintToConsoleMessage::GetType() const
 {
-    if ((GUI::PrintToConsoleMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::PrintToConsoleMessage::GetType::s_guard = GUI::PrintToConsoleMessage::GetType::s_guard | 1;
-        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
-            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GUI/0x00525870_GUI_PrintToConsoleMessage_Clone.cpp
@@ -217,20 +201,9 @@ Messages::Message *GUI::PrintToConsoleMessage::Clone()
 // FUNCTION: 0x005258E0
 void GUI::PrintToConsoleMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-            GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUIMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((GUIMessage::GetType::s_guard & 1) == 0))
-    {
-        GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-        GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        GUI::GUIMessage::StaticClassInfo();
     }
 }
 
@@ -247,17 +220,7 @@ void GUI::PrintToConsoleMessage::Read(Messages::DataStream *ar)
 // FUNCTION: 0x00525980
 Messages::ClassInfo *GUI::PrintToLogMessage::GetType() const
 {
-    if ((GUI::PrintToLogMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::PrintToLogMessage::GetType::s_guard = GUI::PrintToLogMessage::GetType::s_guard | 1;
-        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
-            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GUI/0x005259C0_GUI_PrintToLogMessage_Clone.cpp
@@ -271,20 +234,9 @@ Messages::Message *GUI::PrintToLogMessage::Clone()
 // FUNCTION: 0x00525A30
 void GUI::PrintToLogMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-            GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUIMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (GUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-        GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        GUI::GUIMessage::StaticClassInfo();
     }
 }
 
@@ -300,17 +252,7 @@ void GUI::PrintToLogMessage::Read(Messages::DataStream *ar)
 // FUNCTION: 0x00525AC0
 Messages::ClassInfo *GUI::RunConsoleCommandMessage::GetType() const
 {
-    if ((GUI::RunConsoleCommandMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::RunConsoleCommandMessage::GetType::s_guard = GUI::RunConsoleCommandMessage::GetType::s_guard | 1;
-        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
-            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GUI/0x00525B00_GUI_RunConsoleCommandMessage_Clone.cpp
@@ -324,20 +266,9 @@ Messages::Message *GUI::RunConsoleCommandMessage::Clone()
 // FUNCTION: 0x00525B70
 void GUI::RunConsoleCommandMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-            GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUIMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (GUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-        GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        GUI::GUIMessage::StaticClassInfo();
     }
 }
 
@@ -352,17 +283,7 @@ void GUI::RunConsoleCommandMessage::Read(Messages::DataStream *ar)
 // FUNCTION: 0x00525C10
 Messages::ClassInfo *GUI::RunClientScriptMessage::GetType() const
 {
-    if ((GUI::RunClientScriptMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::RunClientScriptMessage::GetType::s_guard = GUI::RunClientScriptMessage::GetType::s_guard | 1;
-        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
-            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GUI/0x00525C50_GUI_RunClientScriptMessage_Clone.cpp
@@ -376,23 +297,9 @@ Messages::Message *GUI::RunClientScriptMessage::Clone()
 // FUNCTION: 0x00525CC0
 void GUI::RunClientScriptMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-            GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUIMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1)
-    {
-        if ((GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-            GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
+        GUI::GUIMessage::StaticClassInfo();
     }
 }
 
@@ -400,17 +307,7 @@ void GUI::RunClientScriptMessage::InitType()
 // FUNCTION: 0x00525D20
 Messages::ClassInfo *GUI::RunScriptMessage::GetType() const
 {
-    if ((GUI::RunScriptMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::RunScriptMessage::GetType::s_guard = GUI::RunScriptMessage::GetType::s_guard | 1;
-        if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
-            GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUI::GUIMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GUI/0x00525D60_GUI_RunScriptMessage_Clone.cpp
@@ -424,20 +321,9 @@ Messages::Message *GUI::RunScriptMessage::Clone()
 // FUNCTION: 0x00525DD0
 void GUI::RunScriptMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((GUIMessage::GetType::s_guard & 1) == 0)
-        {
-            GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-            GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &GUIMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (GUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUIMessage::GetType::s_guard = GUIMessage::GetType::s_guard | 1;
-        GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        GUI::GUIMessage::StaticClassInfo();
     }
 }
 
@@ -451,12 +337,7 @@ void GUI::SetCursorMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x00525E30
 Messages::ClassInfo *GUI::SetCursorMessage::GetType() const
 {
-    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::SetCursorMessage::GetType::s_guard = GUI::SetCursorMessage::GetType::s_guard | 1;
-        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &GUI::SetCursorMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GUI/0x00525E60_GUI_SetCursorMessage_Clone.cpp
@@ -470,11 +351,7 @@ Messages::Message *GUI::SetCursorMessage::Clone()
 // FUNCTION: 0x00525ED0
 void GUI::SetCursorMessage::InitType()
 {
-    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::SetCursorMessage::GetType::s_guard = GUI::SetCursorMessage::GetType::s_guard | 1;
-        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x00525EF0 MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>
