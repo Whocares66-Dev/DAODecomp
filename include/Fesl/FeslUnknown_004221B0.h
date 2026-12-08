@@ -15,10 +15,7 @@ struct AchievementHistoryPacket
 {
     AchievementHistoryPacket(); // 0x004221B0
 
-    int ownerIdLow;
-    int ownerIdHigh;
-    int ownerType;
-    int reserved0C;
+    AchievementService::Owner owner; // +0x00
     char text10[32];
     char text30[32];
     FeslDateTime date50;

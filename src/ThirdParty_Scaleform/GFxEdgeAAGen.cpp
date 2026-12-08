@@ -29,52 +29,48 @@ __forceinline void blend(short *p, short *a, short *b)
     *(unsigned *)(p + 2) |= ((r << 8 | g) << 8 | bl);
 }
 
-struct Vertex
-{
-    short x, y;
-    unsigned color;
-};
-
 // Interpolates vertex colors for clipped vertices.
-__forceinline void interpolate(Vertex *out, Vertex *a, Vertex *b)
+__forceinline void interpolate(GRenderer::VertexXY16iCF32 *out, GRenderer::VertexXY16iCF32 *a,
+                               GRenderer::VertexXY16iCF32 *b)
 {
-    unsigned ac = a->color, bc = b->color;
+    unsigned ac = a->Color, bc = b->Color;
     if (ac == bc)
     {
-        out->color = ac;
+        out->Color = ac;
         return;
     }
     float t = FUN_009EB050((short *)out, (short *)a, (short *)b);
     float a0 = (float)(unsigned char)ac;
-    float a1 = (float)((unsigned char *)&a->color)[1];
-    float a2 = (float)((unsigned char *)&a->color)[2];
-    float a3 = (float)((unsigned char *)&a->color)[3];
-    unsigned c3 = (unsigned)(float)(a3 + t * ((float)((unsigned char *)&b->color)[3] - a3));
-    unsigned c2 = (unsigned)(float)(a2 + t * ((float)((unsigned char *)&b->color)[2] - a2));
-    unsigned c1 = (unsigned)(float)(a1 + t * ((float)((unsigned char *)&b->color)[1] - a1));
+    float a1 = (float)((unsigned char *)&a->Color)[1];
+    float a2 = (float)((unsigned char *)&a->Color)[2];
+    float a3 = (float)((unsigned char *)&a->Color)[3];
+    unsigned c3 = (unsigned)(float)(a3 + t * ((float)((unsigned char *)&b->Color)[3] - a3));
+    unsigned c2 = (unsigned)(float)(a2 + t * ((float)((unsigned char *)&b->Color)[2] - a2));
+    unsigned c1 = (unsigned)(float)(a1 + t * ((float)((unsigned char *)&b->Color)[1] - a1));
     unsigned c0 = (unsigned)(float)(a0 + t * ((float)(unsigned char)bc - a0));
-    out->color = (((c3 << 8) | c2) << 8 | c1) << 8 | c0;
+    out->Color = (((c3 << 8) | c2) << 8 | c1) << 8 | c0;
 }
 
-__forceinline void interpolateShared(Vertex *out, Vertex *a, Vertex *b, unsigned &bc)
+__forceinline void interpolateShared(GRenderer::VertexXY16iCF32 *out, GRenderer::VertexXY16iCF32 *a,
+                                     GRenderer::VertexXY16iCF32 *b, unsigned &bc)
 {
-    unsigned ac = a->color;
-    bc = b->color;
+    unsigned ac = a->Color;
+    bc = b->Color;
     if (ac == bc)
     {
-        out->color = ac;
+        out->Color = ac;
         return;
     }
     float t = FUN_009EB050((short *)out, (short *)a, (short *)b);
     float a0 = (float)(unsigned char)ac;
-    float a1 = (float)((unsigned char *)&a->color)[1];
-    float a2 = (float)((unsigned char *)&a->color)[2];
-    float a3 = (float)((unsigned char *)&a->color)[3];
-    unsigned c3 = (unsigned)(float)(a3 + t * ((float)((unsigned char *)&b->color)[3] - a3));
-    unsigned c2 = (unsigned)(float)(a2 + t * ((float)((unsigned char *)&b->color)[2] - a2));
-    unsigned c1 = (unsigned)(float)(a1 + t * ((float)((unsigned char *)&b->color)[1] - a1));
+    float a1 = (float)((unsigned char *)&a->Color)[1];
+    float a2 = (float)((unsigned char *)&a->Color)[2];
+    float a3 = (float)((unsigned char *)&a->Color)[3];
+    unsigned c3 = (unsigned)(float)(a3 + t * ((float)((unsigned char *)&b->Color)[3] - a3));
+    unsigned c2 = (unsigned)(float)(a2 + t * ((float)((unsigned char *)&b->Color)[2] - a2));
+    unsigned c1 = (unsigned)(float)(a1 + t * ((float)((unsigned char *)&b->Color)[1] - a1));
     unsigned c0 = (unsigned)(float)(a0 + t * ((float)(unsigned char)bc - a0));
-    out->color = (((c3 << 8) | c2) << 8 | c1) << 8 | c0;
+    out->Color = (((c3 << 8) | c2) << 8 | c1) << 8 | c0;
 }
 
 // From src/ThirdParty_Scaleform/0x009EB020_FUN_009EB020.cpp
@@ -265,8 +261,7 @@ void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16i
             v3.Color = v2.Color;
         }
         else
-            interpolateShared(reinterpret_cast<Vertex *>(&v1), reinterpret_cast<Vertex *>(&v2),
-                              reinterpret_cast<Vertex *>(&v3), cachedColor);
+            interpolateShared(&v1, &v2, &v3, cachedColor);
     }
     else if (id2 & 0xc0000000)
     {
@@ -276,11 +271,10 @@ void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16i
             v3.Color = v1.Color;
         }
         else
-            interpolateShared(reinterpret_cast<Vertex *>(&v2), reinterpret_cast<Vertex *>(&v1),
-                              reinterpret_cast<Vertex *>(&v3), cachedColor);
+            interpolateShared(&v2, &v1, &v3, cachedColor);
     }
     else if (id3 & 0xc0000000)
-        interpolate(reinterpret_cast<Vertex *>(&v3), reinterpret_cast<Vertex *>(&v1), reinterpret_cast<Vertex *>(&v2));
+        interpolate(&v3, &v1, &v2);
 }
 
 // FUNCTION: 0x009EBF50

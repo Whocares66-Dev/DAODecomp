@@ -204,32 +204,6 @@ static void copyText(char *dst, const char *src)
         strncpy(dst, src, 32);
 }
 
-struct AwardOwnerFields
-{
-    int a, b, c, d;
-};
-
-struct AwardRecordSource
-{
-    int a, b, c, d;
-    char first[32];
-    char second[32];
-    Fesl::FeslDateTime date;
-    int reserved[3];
-    int awardCount;
-};
-
-class AwardHistoryEntry
-{
-    int a, b, c, d;
-    Fesl::FeslDateTime date;
-    int count;
-    char second[32], first[32];
-
-  public:
-    AwardHistoryEntry(const AwardRecordSource &source);
-};
-
 class FeslObjectImpl
 {
     char pad[0x80];
@@ -598,7 +572,7 @@ int FUN_004373A0(const Fesl::AchievementAward *left, const Fesl::AchievementAwar
 // FUNCTION: 0x004373D0
 Fesl::AchievementHistoryEntry::AchievementHistoryEntry(const AchievementHistoryPacket *record)
 {
-    owner = *reinterpret_cast<const AchievementService::Owner *>(&record->ownerIdLow);
+    owner = record->owner;
     copyText(group, record->text10);
     from = record->date50;
     copyText(name, record->text30);
@@ -607,13 +581,13 @@ Fesl::AchievementHistoryEntry::AchievementHistoryEntry(const AchievementHistoryP
 }
 
 // FUNCTION: 0x00437470
-AwardHistoryEntry::AwardHistoryEntry(const AwardRecordSource &source) : a(0), b(0), c(0)
+Fesl::AwardHistoryRecord::AwardHistoryRecord(const AchievementHistoryPacket &packet)
 {
-    *(AwardOwnerFields *)&a = *(const AwardOwnerFields *)&source.a;
-    date = source.date;
-    count = source.awardCount;
-    copyText(second, source.second);
-    copyText(first, source.first);
+    owner = packet.owner;
+    date = packet.date50;
+    count = packet.count;
+    copyText(name, packet.text30);
+    copyText(group, packet.text10);
 }
 
 // FUNCTION: 0x00437500
@@ -1114,8 +1088,8 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
         {
             do
             {
-                AwardHistoryEntry value(*reinterpret_cast<const AwardRecordSource *>(&record));
-                list.push_back(*reinterpret_cast<const Fesl::AwardHistoryRecord *>(&value));
+                Fesl::AwardHistoryRecord value(record);
+                list.push_back(value);
             } while (flag.ReadNextGroupHistory(&record));
         }
         NotifyHistoryResult(this, 0);

@@ -64,7 +64,7 @@ unsigned int NetConnStartup(const char *params)
     conn->state = zero;
     SocketCreate(2);
     conn->upnp = ProtoUpnpCreate();
-    g_netConn = (NetConnRef *)conn;
+    g_netConn = conn;
     return 0;
 }
 

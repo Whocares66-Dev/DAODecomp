@@ -96,11 +96,6 @@ struct Work
     int a[28];
 };
 
-struct Header
-{
-    unsigned char b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10;
-};
-
 struct OidEntry
 {
     int id;
@@ -413,18 +408,18 @@ unsigned int ProtoSSLProcessRecord(ProtoSSLRef *ssl)
         n -= s->suite->mac;
         s->recvLen = s->recvOff + n;
         s->recvDone = s->recvLen;
-        Header h;
-        h.b4 = ((unsigned char *)&s->readSeq)[3];
-        h.b5 = ((unsigned char *)&s->readSeq)[2];
-        h.b6 = ((unsigned char *)&s->readSeq)[1];
-        h.b7 = ((unsigned char *)&s->readSeq)[0];
-        h.b8 = s->recvData[0];
-        h.b0 = 0;
-        h.b1 = 0;
-        h.b2 = 0;
-        h.b3 = 0;
-        h.b9 = n >> 8;
-        h.b10 = n;
+        MacHeader h;
+        h.seq4 = ((unsigned char *)&s->readSeq)[3];
+        h.seq5 = ((unsigned char *)&s->readSeq)[2];
+        h.seq6 = ((unsigned char *)&s->readSeq)[1];
+        h.seq7 = ((unsigned char *)&s->readSeq)[0];
+        h.type = s->recvData[0];
+        h.seq0 = 0;
+        h.seq1 = 0;
+        h.seq2 = 0;
+        h.seq3 = 0;
+        h.lenHi = n >> 8;
+        h.lenLo = n;
         Work w;
         unsigned char *digest = (unsigned char *)&w;
         CryptMD5 *md = (CryptMD5 *)(digest + 20);
@@ -952,7 +947,7 @@ ProtoSSLRef *ProtoSSLAccept(ProtoSSLRef *listener, int secure, void *address, in
     SocketRec *socket = SocketAccept(listener->sock, (sockaddr *)address, length);
     if (!socket)
         return 0;
-    ProtoSSLRef *result = (ProtoSSLRef *)ProtoSSLCreate();
+    ProtoSSLRef *result = ProtoSSLCreate();
     if (!result)
     {
         SocketClose(socket);

@@ -9,9 +9,11 @@
 namespace Fesl
 {
 class TxnPacket;
+struct AchievementHistoryPacket;
 // Copy constructor 0x00437A50, assignment 0x00437AD0; list nodes are 0x68 bytes.
 struct AwardHistoryRecord
 {
+    explicit AwardHistoryRecord(const AchievementHistoryPacket &packet); // 0x00437470
     AwardHistoryRecord(const AwardHistoryRecord &);
     AwardHistoryRecord &operator=(const AwardHistoryRecord &); // 0x00437AD0
     AchievementService::Owner owner;
