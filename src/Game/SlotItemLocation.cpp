@@ -57,7 +57,7 @@ bool SlotItemLocation::SameKey(const ItemLocationKey &current, const ItemLocatio
 // FUNCTION: 0x007F4DE0
 ItemIteratorImpl *SlotItemLocation::CreateIterator()
 {
-    return new SlotItemIteratorImpl(&slots.entries);
+    return new SlotItemIteratorImpl(&slots);
 }
 
 // From src/Game/0x007F4E70_SlotItemIteratorImpl_CurrentLocation.cpp

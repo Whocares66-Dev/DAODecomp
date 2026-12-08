@@ -105,16 +105,9 @@ FilteredGroupedItemView::Entry::Entry(const Entry &other)
     RegisterEntryMember(this, L"AbilityInstance", &abilityInstance);
 }
 
-static inline AbilityInstance *const &EmptyAbility(unsigned int &itemId)
-{
-    // VC8 reuses the item argument's stack slot for the null ability reference.
-    itemId = 0;
-    return reinterpret_cast<AbilityInstance *const &>(itemId);
-}
-
 // FUNCTION: 0x007F8800
 FilteredGroupedItemView::Entry::Entry(unsigned int item, int groupSize)
-    : item(item), groupSize(groupSize), abilityInstance(EmptyAbility(item))
+    : item(item), groupSize(groupSize), abilityInstance(0)
 {
     RegisterEntryMember(this, L"Item", &this->item);
     RegisterEntryMember(this, L"GroupSize", &this->groupSize);
