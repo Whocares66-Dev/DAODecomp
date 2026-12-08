@@ -156,7 +156,7 @@ void ScreenFade::SetColorFade(float value)
         {
             if (colorFadeValue != 0.0f)
             {
-                Renderer::FrameBufferEffect *effect = (colorFadeEffect);
+                Renderer::FrameBufferEffect *effect = colorFadeEffect;
                 g_screenFrameBufferEffects.effects.RemoveValue(effect);
             }
         }
