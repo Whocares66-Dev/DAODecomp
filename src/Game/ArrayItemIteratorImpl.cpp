@@ -8,43 +8,18 @@
 #include "MapItemIteratorImpl.h"
 #include "SmartData/Attribute.h"
 
-namespace
+// Map<K, V>::Next's counterpart: steps the cursor back, invalidating it at the first entry.
+static inline void PreviousEntry(MapItemIteratorImpl::ItemMap &map, MapItemIteratorImpl::Cursor &cursor)
 {
-struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
-{
-    unsigned int defaultKey;
-    CCItem *defaultValue;
+    if (cursor.valid)
+    {
+        if (cursor.it == map.entries.begin())
+            cursor.valid = false;
+        else
+            --cursor.it;
+    }
+}
 
-    inline void Next(MapItemIteratorImpl::Cursor &cursor)
-    {
-        if (cursor.second)
-        {
-            ++cursor.first;
-            if (cursor.first == end())
-                cursor.second = false;
-        }
-    }
-    inline void Previous(MapItemIteratorImpl::Cursor &cursor)
-    {
-        if (cursor.second)
-        {
-            if (cursor.first == begin())
-                cursor.second = false;
-            else
-                --cursor.first;
-        }
-    }
-    inline CCItem *&GetValue(MapItemIteratorImpl::Cursor &cursor)
-    {
-        return cursor.second ? cursor.first->second : defaultValue;
-    }
-    inline const unsigned int &GetKey(MapItemIteratorImpl::Cursor &cursor)
-    {
-        return cursor.second ? cursor.first->first : defaultKey;
-    }
-};
-
-} // namespace
 
 
 // FUNCTION: 0x00764200
@@ -84,41 +59,41 @@ bool ArrayItemIteratorImpl::IsValid()
 MapItemIteratorImpl::MapItemIteratorImpl(ItemMap *pmap) : map(pmap)
 {
     ItemMap *m = map;
-    if (m->empty())
+    if (m->entries.empty())
     {
-        cursor.second = false;
+        cursor.valid = false;
         return;
     }
-    cursor.first = m->begin();
-    cursor.second = true;
+    cursor.it = m->entries.begin();
+    cursor.valid = true;
 }
 
 // From src/Game/0x00764330_MapItemIteratorImpl_Next.cpp
 // FUNCTION: 0x00764330
 void MapItemIteratorImpl::Next()
 {
-    ((ItemMapWithDefaults *)map)->Next(cursor);
+    map->Next(cursor);
 }
 
 // From src/Game/0x00764370_MapItemIteratorImpl_Previous.cpp
 // FUNCTION: 0x00764370
 void MapItemIteratorImpl::Previous()
 {
-    ((ItemMapWithDefaults *)map)->Previous(cursor);
+    PreviousEntry(*map, cursor);
 }
 
 // From src/Game/0x007643B0_MapItemIteratorImpl_Current.cpp
 // FUNCTION: 0x007643B0
 CCItem *MapItemIteratorImpl::Current()
 {
-    return ((ItemMapWithDefaults *)map)->GetValue(cursor);
+    return map->Value(cursor);
 }
 
 // From src/Game/0x007643F0_MapItemIteratorImpl_CurrentId.cpp
 // FUNCTION: 0x007643F0
 int MapItemIteratorImpl::CurrentId()
 {
-    CCItem *&item = ((ItemMapWithDefaults *)map)->GetValue(cursor);
+    CCItem *const &item = map->Value(cursor);
     return item->CGameObject_data.Get();
 }
 
@@ -126,7 +101,7 @@ int MapItemIteratorImpl::CurrentId()
 // FUNCTION: 0x00764440
 int MapItemIteratorImpl::Key()
 {
-    return ((ItemMapWithDefaults *)map)->GetKey(cursor);
+    return map->Key(cursor);
 }
 
 MapItemIteratorImpl::~MapItemIteratorImpl()
@@ -147,5 +122,5 @@ ArrayItemIteratorImpl::ArrayItemIteratorImpl(ECBase::ECDynArray<CCItem *> *itemA
 // folded in the exe with Stub::GetByte_0x10 (0x004FE920)
 bool MapItemIteratorImpl::IsValid()
 {
-    return cursor.second;
+    return cursor.valid;
 }

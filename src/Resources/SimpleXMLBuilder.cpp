@@ -86,7 +86,7 @@ void XMLParser2::SimpleXMLBuilder::EndElement(const wchar_t *name)
     XMLBuilderBase::EndElement(name);
     if (!stack.empty())
     {
-        if (stack.Back() == reinterpret_cast<const wchar_t *>(name))
+        if (stack.Back() == name)
         {
             stack.pop_back();
         }

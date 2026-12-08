@@ -131,7 +131,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     // (PhysicsSpriteParticle::CreatePhysicsActor 0x00554159 copies it into its
     // sphere's material name; UnregisterPhysics 0x00550310 releases the scene
     // material of that name)
-    const std::wstring &GetPhysicsMaterial() const; // 0x0053DCA0
+    const ECBase::ECString &GetPhysicsMaterial() const; // 0x0053DCA0
 
     Math::AABB collision;                              // +0x1B0
     Math::Vector4f boundsMin;                          // +0x2F0

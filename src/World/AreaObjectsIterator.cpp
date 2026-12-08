@@ -110,40 +110,6 @@ unsigned char AreaObjectsIterator::IsCandidate(CCObject *object)
     return static_cast<unsigned char>(filter(object));
 }
 
-// From src/World/0x007C4D20_IsObjectOnScreen.cpp
-class Projector
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48(Math::Vector4f *v, int *sx, int *sy, bool *ok);
-    void Project(const Math::Vector4f &p, int *sx, int *sy, bool *ok)
-    {
-        Math::Vector4f q;
-        q.x = p.x;
-        q.y = p.y;
-        q.z = p.z;
-        q.w = 1.0f;
-        vf48(&q, sx, sy, ok);
-    }
-};
-
 // FUNCTION: 0x007C4D20
 unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY)
 {
@@ -161,9 +127,16 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
         }
         int sx = 0;
         int sy = 0;
-        bool ok = false;
-        Graphics::ISceneInstance *s = g_graphics->GetCurrentScene();
-        ((Projector *)(s->GetCamera()))->Project(p, &sx, &sy, &ok);
+        char ok = 0;
+        Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
+        {
+            Math::Vector4f q;
+            q.x = p.x;
+            q.y = p.y;
+            q.z = p.z;
+            q.w = 1.0f;
+            camera->ProjectToScreenInt(&q.x, &sx, &sy, &ok);
+        }
         if (ok)
         {
             int pt[2];

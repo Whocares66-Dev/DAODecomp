@@ -494,8 +494,8 @@ int CSAreaList::ReadAreas(void *)
         e.resize(0);
     }
 
-    void *loaded = unk5C;
-    if (loaded)
+    int isLoaded = loaded;
+    if (isLoaded)
     {
         GetRootStruct(&root);
         if (GetList(&list, &root, "Area_List"))

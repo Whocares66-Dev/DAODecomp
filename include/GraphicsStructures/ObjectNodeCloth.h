@@ -108,7 +108,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     ObjectNodeCloth(Object *owner, ObjectNodeBlueprint *blueprint);          // 0x00564EB0
     void ReleaseMeshData(Physics::MeshFootprint *meshData); // 0x00563630
     void ReleaseRenderBuffers();                            // 0x005636D0
-    bool SetRestMesh(int unused, MeshChunk *prototype,
+    bool SetRestMesh(Graphics::GraphicsDriver *driver, MeshChunk *prototype,
                      bool tearable);   // 0x00563550
     void SetWindEnabled(bool enabled); // 0x005635B0
     void SetWindSpace(int space);      // 0x00563620

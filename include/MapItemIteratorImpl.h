@@ -1,16 +1,15 @@
 #pragma once
 #include <stddef.h>
-#include <map>
-#include <utility>
 #include "ItemIteratorImpl.h"
+#include "Map.h"
 
 class CCItem;
 
 class MapItemIteratorImpl : public ItemIteratorImpl
 {
   public:
-    typedef std::map<unsigned int, CCItem *> ItemMap;
-    typedef std::pair<ItemMap::iterator, bool> Cursor;
+    typedef Map<unsigned int, CCItem *> ItemMap;
+    typedef ItemMap::Iterator Cursor;
 
     MapItemIteratorImpl(ItemMap *map); // 0x007642F0
     virtual ~MapItemIteratorImpl(); // 0x007F4E50

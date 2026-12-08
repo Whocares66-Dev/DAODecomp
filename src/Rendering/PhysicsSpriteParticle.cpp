@@ -86,7 +86,7 @@ void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::Phys
         shapeType = 6;
     }
     sphere->collisionGroup = shapeType;
-    sphere->name74 = reinterpret_cast<const ECBase::ECString &>(emitter->GetPhysicsMaterial());
+    sphere->name74 = emitter->GetPhysicsMaterial();
     sphere->b71 = true;
     body.AddShape(sphere);
     body.bodyType = 0;

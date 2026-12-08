@@ -7632,7 +7632,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
                         high.v = secondCorner.v;
                         MeleeRing::Place *&place =
                             oob ? FixedArray<MeleeRing::Place *>::s_default : placesPtr->Data()[i];
-                        place->nearOnly = !world->TriangleClear(triangleArea, &centre.x, &low, &high);
+                        place->nearOnly = !world->TriangleClear(triangleArea, &centre, &low, &high);
                     }
                 }
             }

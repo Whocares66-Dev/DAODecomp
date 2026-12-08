@@ -33,11 +33,6 @@ class MessageFloaty : public Floaty
         return static_cast<CCObject *>(targetObject);
     }
     __declspec(property(get = GetTarget)) CCObject *target;
-    __forceinline int &GetMessageId()
-    {
-        return reinterpret_cast<int &>(floatyId);
-    }
-    __declspec(property(get = GetMessageId)) int messageId;
     __forceinline void SetUseFixedPosition(bool value)
     {
         useFixedWorldPosition = value;

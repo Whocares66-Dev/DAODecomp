@@ -76,12 +76,6 @@ struct TargetIteratorWorkspace
 
 } // namespace
 
-typedef Map<unsigned int, CCItem *> SlotMap;
-
-typedef SlotMap::Tree SlotEntries;
-
-typedef SlotEntries::_Mybase SlotTree;
-
 template <class T> static __forceinline void RemoveRegistryValue(const T &value) throw()
 {
     DirtyFlaggable::s_registry.RemoveValue(value);
