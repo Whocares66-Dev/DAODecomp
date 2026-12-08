@@ -336,7 +336,6 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
         Math::Vector4f *mp = &mv->goalPosition;
         v.x = mp->x;
         v.y = mp->y;
-        mp = (Math::Vector4f *)((char *)mp + 0);
         v.z = mp->z;
         _mm_store_ps((float *)&v, _mm_sub_ps(position->v, v.v));
         float len = v.x * v.x + v.y * v.y + v.z * v.z;

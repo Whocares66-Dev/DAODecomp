@@ -397,7 +397,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
     ECBase::ECString text;
     for (unsigned i = 0; i < nverts; ++i)
     {
-        __declspec(align(64)) NxVec3 v(((const float *)verts)[0], ((const float *)verts)[1], ((const float *)verts)[2]);
+        const NxVec3 *point = (const NxVec3 *)verts;
+        __declspec(align(64)) NxVec3 v(point->x, point->y, point->z);
         verts += vstride;
         ECBase::ECString::Format(&tmp, L"%f %f %f\n", (double)v.x, (double)v.y, (double)v.z);
         text.append(tmp);
