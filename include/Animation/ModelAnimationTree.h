@@ -70,7 +70,7 @@ class ModelAnimationTree : public IModelAnimationTree
     ModelAnimationTree();                                    // 0x00815070
     virtual ~ModelAnimationTree();                           // slot 0
     virtual void GetMemoryFootprint(int *bytes, int *other); // slot 1, 0x00814160
-    virtual void *GetTreeHandle(void *out);                  // slot 2, 0x00814FD0
+    virtual Multithreading::SynchSafePointer<AnimationTree> GetTreeHandle(); // slot 2, 0x00814FD0
     virtual void *GetEntry(const wchar_t *name);                      // slot 3, 0x00814080
     virtual bool SetWeight(const wchar_t *node, float target,
                            float blend); // slot 4, 0x00813740
@@ -91,10 +91,8 @@ class ModelAnimationTree : public IModelAnimationTree
                       bool fireEvents);      // slot 15, 0x00813B00
     virtual float GetTime(const wchar_t *name);       // slot 16, 0x00813C10
     virtual float GetClipLength(const wchar_t *node); // slot 17, 0x00813E60
-    virtual bool IsAdditive(const wchar_t *node,
-                            unsigned char *out); // slot 18, 0x00813EE0
-    virtual bool IsOverride(const wchar_t *node,
-                            unsigned char *out);              // slot 19, 0x00813F70
+    virtual bool IsAdditive(const wchar_t *node, bool *out); // slot 18, 0x00813EE0
+    virtual bool IsOverride(const wchar_t *node, bool *out); // slot 19, 0x00813F70
     virtual bool IsLooping(const wchar_t *name, bool *looping);        // slot 20, 0x00813CA0
     virtual bool HasNode(const wchar_t *nameKey);                // slot 21, 0x00813650
     virtual int CountClips();                                 // slot 22, 0x00814000

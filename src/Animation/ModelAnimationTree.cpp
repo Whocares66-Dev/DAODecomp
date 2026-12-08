@@ -413,7 +413,7 @@ float ModelAnimationTree::GetClipLength(const wchar_t *node)
     return result;
 }
 
-static inline unsigned char ReadClipAdditive(ModelAnimationTree::Entry *entry)
+static inline bool ReadClipAdditive(ModelAnimationTree::Entry *entry)
 {
     if (entry->target)
     {
@@ -421,11 +421,11 @@ static inline unsigned char ReadClipAdditive(ModelAnimationTree::Entry *entry)
         animation->Load();
         return animation->isAdditive;
     }
-    return 0;
+    return false;
 }
 
 // FUNCTION: 0x00813EE0
-bool ModelAnimationTree::IsAdditive(const wchar_t *node, unsigned char *out)
+bool ModelAnimationTree::IsAdditive(const wchar_t *node, bool *out)
 {
     bool result = false;
     int index = FindNode(node);
@@ -440,7 +440,7 @@ bool ModelAnimationTree::IsAdditive(const wchar_t *node, unsigned char *out)
     return result;
 }
 
-static inline unsigned char ReadClipOverride(ModelAnimationTree::Entry *entry)
+static inline bool ReadClipOverride(ModelAnimationTree::Entry *entry)
 {
     if (entry->target)
     {
@@ -448,11 +448,11 @@ static inline unsigned char ReadClipOverride(ModelAnimationTree::Entry *entry)
         animation->Load();
         return animation->isOverride;
     }
-    return 0;
+    return false;
 }
 
 // FUNCTION: 0x00813F70
-bool ModelAnimationTree::IsOverride(const wchar_t *node, unsigned char *out)
+bool ModelAnimationTree::IsOverride(const wchar_t *node, bool *out)
 {
     bool result = false;
     int index = FindNode(node);
@@ -864,12 +864,9 @@ bool ModelAnimationTree::AppendCachedRoot(std::vector<BlendTreeNode> *normalNode
 }
 
 // FUNCTION: 0x00814FD0
-inline void *ModelAnimationTree::GetTreeHandle(void *out)
+inline Multithreading::SynchSafePointer<AnimationTree> ModelAnimationTree::GetTreeHandle()
 {
-    __assume(out != 0);
-    volatile int spare = 0;
-    static_cast<Multithreading::SynchSafePointer<AnimationTree> *>(out)->CopyFrom(treeDefinition);
-    return out;
+    return treeDefinition;
 }
 
 namespace Animation

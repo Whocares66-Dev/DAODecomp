@@ -118,13 +118,6 @@ typedef Animation::Animation AnimationController;
 
 namespace
 {
-__forceinline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value, float scalar)
-{
-    result.x = value.x * scalar;
-    result.y = value.y * scalar;
-    result.z = value.z * scalar;
-}
-
 __forceinline void CopyRotation(Math::Float4 &dest, const float *src)
 {
     dest.x = src[0];
@@ -1467,12 +1460,6 @@ unsigned int GraphicsStructures::Object::vf20()
 
 namespace
 {
-// Local views of the controller arrays the blend routines walk.
-struct PlainVec4
-{
-    float x, y, z, w;
-};
-
 struct ZeroPlainVec4
 {
     float x, y, z, w;
@@ -1494,11 +1481,6 @@ __declspec(align(16)) struct ZeroVec4
     }
 };
 
-struct AlignedVec4
-{
-    __declspec(align(16)) float v[4];
-};
-
 } // namespace
 
 // From src/Animation/0x00543FC0_Animation_AccumulateOverrideVector3.cpp
@@ -1507,9 +1489,9 @@ float AnimationController::AccumulateOverrideVector3(void *out, ::Animation::Cli
                                                      unsigned int count, ::Animation::TrackCursor *tracks,
                                                      unsigned int base)
 {
-    PlainVec4 sample;
+    ::Animation::BlendNode::Vector4 sample;
     float total;
-    PlainVec4 scratch;
+    ::Animation::BlendNode::Vector4 scratch;
     float *n = GetNeutralVector3();
     sample.x = n[0];
     sample.y = n[1];
@@ -1540,12 +1522,12 @@ float AnimationController::AccumulateOverrideVector3(void *out, ::Animation::Cli
 void AnimationController::ApplyAdditiveVector3(void *out, ::Animation::ClipContribution *entries, unsigned int count,
                                                ::Animation::TrackCursor *tracks, unsigned int base)
 {
-    AlignedVec4 tmp;
-    AlignedVec4 cur;
+    Math::Vector4f tmp;
+    Math::Vector4f cur;
     float *nv = GetNeutralVector3();
-    cur.v[0] = nv[0];
-    cur.v[1] = nv[1];
-    cur.v[2] = nv[2];
+    cur.x = nv[0];
+    cur.y = nv[1];
+    cur.z = nv[2];
     for (unsigned int i = 0; i < count; i++)
     {
         float scale = entries[i].weight;
@@ -1555,7 +1537,7 @@ void AnimationController::ApplyAdditiveVector3(void *out, ::Animation::ClipContr
             AnimationController *k = static_cast<AnimationController *>(track->keys);
             if (k != 0)
             {
-                *(__m128 *)cur.v = *(__m128 *)k->SampleVector3Track(&tmp, entries[i].time, &track->key, &entries[i]);
+                cur.v = *(__m128 *)k->SampleVector3Track(&tmp, entries[i].time, &track->key, &entries[i]);
                 AddScaledVector3(out, &cur, scale);
             }
         }
@@ -1705,8 +1687,8 @@ float AnimationController::BlendRotations(void *outValue, ::Animation::ClipContr
 {
     float *out = (float *)outValue;
     float total;
-    PlainVec4 sample;
-    PlainVec4 buf;
+    ::Animation::BlendNode::Vector4 sample;
+    ::Animation::BlendNode::Vector4 buf;
     float *n = GetNeutralRotation();
     sample.x = n[0];
     sample.y = n[1];
@@ -1745,8 +1727,8 @@ void AnimationController::ApplyAdditiveRotation(void *output, ::Animation::ClipC
                                                 unsigned int count, ::Animation::TrackCursor *tracks, unsigned int base)
 {
     float *n = GetNeutralRotation();
-    PlainVec4 sample;
-    PlainVec4 buf;
+    ::Animation::BlendNode::Vector4 sample;
+    ::Animation::BlendNode::Vector4 buf;
     sample.x = n[0];
     sample.y = n[1];
     sample.z = n[2];
@@ -1839,10 +1821,10 @@ float AnimationController::AccumulateOverrideVector4(void *outQuat, ::Animation:
                                                      unsigned int count, ::Animation::TrackCursor *tracks,
                                                      unsigned int base)
 {
-    PlainVec4 tmp;
-    PlainVec4 sample = *(PlainVec4 *)GetNeutralVector4();
+    ::Animation::BlendNode::Vector4 tmp;
+    ::Animation::BlendNode::Vector4 sample = *(::Animation::BlendNode::Vector4 *)GetNeutralVector4();
     float total = 0.0f;
-    *(PlainVec4 *)outQuat = *(PlainVec4 *)GetNeutralVector4();
+    *(::Animation::BlendNode::Vector4 *)outQuat = *(::Animation::BlendNode::Vector4 *)GetNeutralVector4();
     for (unsigned int i = 0; i < count; i++)
     {
         unsigned int idx = layers[i].track;
@@ -1853,7 +1835,7 @@ float AnimationController::AccumulateOverrideVector4(void *outQuat, ::Animation:
             AnimationController *keys = static_cast<AnimationController *>(track->keys);
             if (keys != 0)
             {
-                PlainVec4 *pv = (PlainVec4 *)keys->SampleVector4Track(&tmp, layers[i].time, &track->key, &layers[i]);
+                ::Animation::BlendNode::Vector4 *pv = (::Animation::BlendNode::Vector4 *)keys->SampleVector4Track(&tmp, layers[i].time, &track->key, &layers[i]);
                 sample = *pv;
                 AccumulateWeightedVector4(outQuat, &sample, &total, weight);
             }
@@ -1867,7 +1849,7 @@ float AnimationController::AccumulateOverrideVector4(void *outQuat, ::Animation:
 void AnimationController::ApplyAdditiveVector4(void *out, ::Animation::ClipContribution *entries, unsigned int count,
                                                ::Animation::TrackCursor *tracks, unsigned int base)
 {
-    PlainVec4 value = *(PlainVec4 *)GetNeutralVector4();
+    ::Animation::BlendNode::Vector4 value = *(::Animation::BlendNode::Vector4 *)GetNeutralVector4();
     int temp[4];
     for (unsigned int i = 0; i < count; i++)
     {
@@ -1878,7 +1860,7 @@ void AnimationController::ApplyAdditiveVector4(void *out, ::Animation::ClipContr
             AnimationController *track = static_cast<AnimationController *>(slot->keys);
             if (track != 0)
             {
-                value = *(PlainVec4 *)track->SampleVector4Track(temp, entries[i].time, &slot->key, &entries[i]);
+                value = *(::Animation::BlendNode::Vector4 *)track->SampleVector4Track(temp, entries[i].time, &slot->key, &entries[i]);
                 this->AddScaledVector4(out, &value, scale);
             }
         }
@@ -1901,7 +1883,7 @@ void AnimationController::BlendTreeVector4(void *out, ::Animation::BlendNode *no
         if (node->childCount == 0)
         {
             ::Animation::TrackCursor *t = &tracks[node->track + base];
-            PlainVec4 tmp;
+            ::Animation::BlendNode::Vector4 tmp;
             if (t->keys != 0)
                 node->vector4 = *(Vector4 *)static_cast<AnimationController *>(t->keys)->SampleVector4Track(
                     &tmp, node->time, &t->key, node->sample);
@@ -2699,13 +2681,9 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
 void GraphicsStructures::Object::SetTintColor(const Vector3 *src)
 {
     __declspec(align(16)) Vector3 local30;
-    Math::Vector4f local20;
+    __declspec(align(16)) Math::VectorUA4f local20;
     local30.CopyXYZ(src);
-    // 0x004D4E90 is named on VectorUA4f by the address library (one folded body);
-    // the frame is 16-aligned and builds no VectorUA4f, so the local is a
-    // Vector4f
-    Math::VectorUA4f *tint = reinterpret_cast<Math::VectorUA4f *>(&local20)->SetFromVector3W(&local30.x, tintColor.w);
-    ApplyTintColor(tint);
+    ApplyTintColor(local20.SetFromVector3W(&local30.x, tintColor.w));
 }
 
 // From src/Rendering/0x00546970_GraphicsStructures_Object_SetTintAlpha.cpp
@@ -3066,18 +3044,14 @@ float GraphicsStructures::Object::GetClipLength(const ECBase::ECString *name, co
 bool GraphicsStructures::Object::IsAnimationNodeAdditive(const ECBase::ECString *clipName,
                                                          const ECBase::ECString *treeName)
 {
-    union {
-        bool value;
-        unsigned char raw;
-    } looping;
-    looping.value = false;
+    bool result = false;
     bool found = false;
     if (treeName->size() != 0)
     {
         Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
         if (tree != 0)
         {
-            tree->IsAdditive(clipName->c_str(), &looping.raw);
+            tree->IsAdditive(clipName->c_str(), &result);
         }
     }
     else
@@ -3086,12 +3060,12 @@ bool GraphicsStructures::Object::IsAnimationNodeAdditive(const ECBase::ECString 
         while (i < animationTrees.InlineSize() && !found)
         {
             Animation::ModelAnimationTree *tree = *AnimationTreeAt(animationTrees, i);
-            unsigned char *out = &looping.raw;
+            bool *out = &result;
             found = tree->IsAdditive(clipName->c_str(), out);
             ++i;
         }
     }
-    return looping.value;
+    return result;
 }
 
 // From
@@ -3100,18 +3074,14 @@ bool GraphicsStructures::Object::IsAnimationNodeAdditive(const ECBase::ECString 
 bool GraphicsStructures::Object::IsAnimationNodeOverride(const ECBase::ECString *clipName,
                                                          const ECBase::ECString *treeName)
 {
-    union {
-        bool value;
-        unsigned char raw;
-    } looping;
-    looping.value = false;
+    bool result = false;
     bool found = false;
     if (treeName->size() != 0)
     {
         Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
         if (tree != 0)
         {
-            tree->IsOverride(clipName->c_str(), &looping.raw);
+            tree->IsOverride(clipName->c_str(), &result);
         }
     }
     else
@@ -3120,12 +3090,12 @@ bool GraphicsStructures::Object::IsAnimationNodeOverride(const ECBase::ECString 
         while (i < animationTrees.InlineSize() && !found)
         {
             Animation::ModelAnimationTree *tree = *AnimationTreeAt(animationTrees, i);
-            unsigned char *out = &looping.raw;
+            bool *out = &result;
             found = tree->IsOverride(clipName->c_str(), out);
             ++i;
         }
     }
-    return looping.value;
+    return result;
 }
 
 // From
@@ -3874,14 +3844,8 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
     if (transformsPending != 1)
         goto done;
 
-    union {
-        GraphicsStructures::Dependency **begin;
-        Umbra::Object *proxy;
-    };
-    union {
-        GraphicsStructures::Dependency **end;
-        float radius;
-    };
+    GraphicsStructures::Dependency **end;
+    GraphicsStructures::Dependency **begin;
     anyPending = 0;
     dependencies.GetRange(&begin, &end);
     {
@@ -3956,9 +3920,10 @@ done:
     if (umbraProxy != 0)
     {
         Math::Vector4f center(0.0f, 0.0f, 0.0f);
+        float radius;
         if (GetWorldBoundingSphere(&center, &radius))
         {
-            proxy = static_cast<ObjectUmbraProxy *>(umbraProxy)->primaryObject;
+            Umbra::Object *proxy = static_cast<ObjectUmbraProxy *>(umbraProxy)->primaryObject;
             Math::Matrix4x4f m2;
             Math::Vector4f rs;
             rs.x = radius;
@@ -4253,19 +4218,6 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
     }
 }
 
-namespace
-{
-typedef Multithreading::SynchSafePointer<Animation::AnimationTree> AnimationTreeHandle;
-
-// ModelAnimationTree::GetTreeHandle (vtable slot 2, 0x00814FD0) returns the handle by value.
-struct TreeHandleAccessor
-{
-    virtual ~TreeHandleAccessor() = 0;
-    virtual void Slot1() = 0;
-    virtual AnimationTreeHandle GetTreeHandle() = 0;
-};
-
-} // namespace
 // From src/Rendering/0x00549D80_GraphicsStructures_Object_GetAnimationNodeClipName.cpp
 // FUNCTION: 0x00549D80
 wchar_t *GraphicsStructures::Object::GetAnimationNodeClipName(ECBase::ECString *treeName, ECBase::ECString *nodeName)
@@ -4274,7 +4226,7 @@ wchar_t *GraphicsStructures::Object::GetAnimationNodeClipName(ECBase::ECString *
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        AnimationTreeHandle handle = reinterpret_cast<TreeHandleAccessor *>(tree)->GetTreeHandle();
+        Multithreading::SynchSafePointer<Animation::AnimationTree> handle = tree->GetTreeHandle();
         const wchar_t *nameKey = nodeName->c_str();
         int index = handle.Get()->FindEntryIndex(nameKey);
         if (index != -1)
@@ -4573,7 +4525,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
     }
     facialAnimationPlayer = player;
 
-    ObjectNode *poseRoot = FindRootNodeByName(reinterpret_cast<const ECBase::ECString *>(player->GetString_BC()));
+    ObjectNode *poseRoot = FindRootNodeByName(player->GetString_BC());
     player->SetPoseStore(poseRoot);
 
     Core::ListQueue<ObjectNode *> queue(0);
@@ -4947,23 +4899,21 @@ void GraphicsStructures::Object::AddRenderableNode(Graphics::IRenderableNode *no
 
 // From src/Rendering/0x0054D7C0_GraphicsStructures_Object_AddLightNode.cpp
 // FUNCTION: 0x0054D7C0
-void GraphicsStructures::Object::AddLightNode(void *lightInterface)
+void GraphicsStructures::Object::AddLightNode(ILight *light)
 {
-    if (lightNodes.IndexOf((ILight *&)lightInterface) == -1)
-        lightNodes.push_back((ILight *&)lightInterface);
+    if (lightNodes.IndexOf(light) == -1)
+        lightNodes.push_back(light);
 }
 
 // From src/Rendering/0x0054D7F0_GraphicsStructures_Object_AddEmitterNode.cpp
 // FUNCTION: 0x0054D7F0
-void GraphicsStructures::Object::AddEmitterNode(ObjectNode *node) // top-level : same signature as the header's
+void GraphicsStructures::Object::AddEmitterNode(ObjectNodeEmitter *node)
 {
-    ObjectNode *n = node;
-    if (n->GetKind() != 6 && n->GetKind() != 7 && n->GetKind() != 0x13 && n->GetKind() != 0x14)
+    if (node->GetKind() != 6 && node->GetKind() != 7 && node->GetKind() != 0x13 && node->GetKind() != 0x14)
         return;
 
-    ECBase::ECDynArray<unsigned int> *list = reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&emitters);
-    if (list->IndexOf(*(const unsigned int *)&node) == -1)
-        list->push_back((unsigned int &)node);
+    if (emitters.IndexOf(node) == -1)
+        emitters.push_back(node);
 }
 
 // From src/Rendering/0x0054D860_GraphicsStructures_Object_AttachToObjectNode.cpp

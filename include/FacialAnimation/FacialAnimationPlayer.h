@@ -136,7 +136,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     virtual bool IsPlaying();
     virtual float GetAnimDuration();
     virtual bool SeekAnimation(ECBase::ECString *animName, ECBase::ECString *groupName, double time, int level);
-    virtual int *GetString_BC();
+    virtual ECBase::ECString *GetString_BC(); // &poseRootName
     OC3Ent::Face::FxActorInstance *actorInstance;
     FacialAnimationBlueprint *blueprint;
     IFaceAnimatable *animatable;
