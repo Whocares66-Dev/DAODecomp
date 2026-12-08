@@ -83,7 +83,8 @@ class SubmissionQueueGroup
 
 namespace Renderer
 {
-void *CreateAffinityDirective(int a, void *b);
+class IAffinityDirective;
+IAffinityDirective *CreateAffinityDirective(int a, void *b);
 }
 
 extern const unsigned int DAT_00AF046C;

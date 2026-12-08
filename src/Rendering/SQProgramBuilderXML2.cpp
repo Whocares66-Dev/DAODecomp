@@ -395,10 +395,10 @@ void Renderer::SQProgramBuilderXML2::StartElement(const wchar_t *name, const wch
 // From
 // src/Rendering/0x00472E00_Renderer_SQProgramBuilderXML2_MakeAffinityDirective.cpp
 // FUNCTION: 0x00472E00
-void *Renderer::SQProgramBuilderXML2::MakeAffinityDirective(int kind, wchar_t *text)
+Renderer::IAffinityDirective *Renderer::SQProgramBuilderXML2::MakeAffinityDirective(int kind, wchar_t *text)
 {
     int type = kind;
-    void *result = 0;
+    IAffinityDirective *result = 0;
     switch (kind)
     {
     case 1: {
@@ -513,7 +513,7 @@ void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
     if (state == 2)
     {
         SelectStage(0);
-        stage->AddOperation((unsigned int)op);
+        stage->AddOperation(op);
         return;
     }
     text = (wchar_t *)3;
@@ -542,7 +542,7 @@ void Renderer::SQProgramBuilderXML2::ParseEffect(wchar_t *text)
             if (op != 0)
             {
                 SelectStage(0);
-                stage->AddOperation((unsigned int)op);
+                stage->AddOperation(op);
                 return;
             }
         }
@@ -627,7 +627,7 @@ void Renderer::SQProgramBuilderXML2::ParseTrigger(wchar_t *text)
     }
     ISubmissionOperation *op = ISubmissionOperation::Create(5, pv, b);
     SelectStage(0);
-    stage->AddOperation((unsigned int)op);
+    stage->AddOperation(op);
 }
 
 // From src/Rendering/0x00473420_Renderer_SQProgramBuilderXML2_ParseSort.cpp
@@ -704,7 +704,7 @@ void Renderer::SQProgramBuilderXML2::ParseSort(wchar_t *text)
     else
     {
         SelectStage(0);
-        stage->AddOperation((unsigned int)op);
+        stage->AddOperation(op);
     }
 }
 
@@ -796,7 +796,7 @@ void Renderer::SQProgramBuilderXML2::ParseSpeedTree()
         if (_wcsicmp(token, L"renderAllFadedTrees") == 0)
         {
             ISubmissionOperation *op = ISubmissionOperation::Create(0xc);
-            stage->AddOperation((unsigned int)op);
+            stage->AddOperation(op);
         }
     }
     else
@@ -823,8 +823,8 @@ void Renderer::SQProgramBuilderXML2::ParseShadows()
                 ISubmissionOperation *op = ISubmissionOperation::Create(7, _wtoi(tok));
                 ISubmissionOperation *op2 = ISubmissionOperation::Create(8);
                 SelectStage(0);
-                stage->AddOperation((unsigned int)op);
-                stage->AddOperation((unsigned int)op2);
+                stage->AddOperation(op);
+                stage->AddOperation(op2);
                 return;
             }
             v = 3;
@@ -840,21 +840,21 @@ void Renderer::SQProgramBuilderXML2::ParseShadows()
                 val = _wtoi(tok);
             ISubmissionOperation *op = ISubmissionOperation::Create(9, val);
             SelectStage(0);
-            stage->AddOperation((unsigned int)op);
+            stage->AddOperation(op);
             return;
         }
         if (!_wcsicmp(tok, L"bindbackbuffer"))
         {
             ISubmissionOperation *op = ISubmissionOperation::Create(10);
             SelectStage(0);
-            stage->AddOperation((unsigned int)op);
+            stage->AddOperation(op);
             return;
         }
         if (!_wcsicmp(tok, L"resetinvisiblecasters"))
         {
             ISubmissionOperation *op = ISubmissionOperation::Create(11);
             SelectStage(0);
-            stage->AddOperation((unsigned int)op);
+            stage->AddOperation(op);
             return;
         }
         v = 3;
@@ -923,7 +923,7 @@ void Renderer::SQProgramBuilderXML2::ParseInclude(wchar_t *arg)
         token = wcstok(0, L" \t");
     }
     int parseState = 0;
-    AffinityDirective *directive = 0;
+    IAffinityDirective *directive = 0;
     int kind = 10;
     this->text.Assign(L"include");
     if (token != 0)
@@ -938,7 +938,7 @@ void Renderer::SQProgramBuilderXML2::ParseInclude(wchar_t *arg)
                 parseState = _wcsicmp(token, L"all");
                 if (parseState == 0)
                 {
-                    directive = (AffinityDirective *)CreateAffinityDirective(0, 0);
+                    directive = CreateAffinityDirective(0, 0);
                     parseState = 2;
                 }
                 else
@@ -952,7 +952,7 @@ void Renderer::SQProgramBuilderXML2::ParseInclude(wchar_t *arg)
                 }
                 break;
             case 1:
-                directive = (AffinityDirective *)MakeAffinityDirective(kind, token);
+                directive = MakeAffinityDirective(kind, token);
                 if (directive == 0)
                 {
                     return;
