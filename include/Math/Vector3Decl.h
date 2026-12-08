@@ -176,29 +176,3 @@ struct Vector3
         z = z_;
     }
 };
-
-#include "Math/Vector4f.h"
-
-namespace Math
-{
-__forceinline float *Vector4f::CopyXYZ(const void *src)
-{
-    return reinterpret_cast<::Vector3 *>(this)->CopyXYZ(src);
-}
-__forceinline void *Vector4f::FromHomogeneous(void *v)
-{
-    return reinterpret_cast<::Vector3 *>(this)->FromHomogeneous(v);
-}
-__forceinline void *Vector4f::FromVector4Homogeneous(void *v)
-{
-    return reinterpret_cast<::Vector3 *>(this)->FromVector4Homogeneous(v);
-}
-__forceinline bool Vector4f::IsZeroXYZ() const
-{
-    return reinterpret_cast<const ::Vector3 *>(this)->IsZeroXYZ();
-}
-__forceinline bool Vector4f::NotEquals3(void *other)
-{
-    return reinterpret_cast<::Vector3 *>(this)->NotEquals3(other);
-}
-} // namespace Math
