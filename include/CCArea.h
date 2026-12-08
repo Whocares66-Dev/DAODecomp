@@ -346,11 +346,11 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int UpdateTimerAndEffects();                   // 0x0067A050
     void UpdateTriggersAtListener(float *position); // 0x00682020
     void VisitCreatures_NoOp();                    // 0x0073D710
-    int WalkLine(const Vector3 &start, const Vector3 &end, const float &width, float height,
+    int WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, const float &width, float height,
                  CWalkHitInfo *collision); // 0x00685920
     bool WalkRoomsForSight(IRoomLayout *roomp, IRoomLayout *originRoom,
                            unsigned int targetRoomId); // 0x00686A70
-    int WalkSegment(const Vector3 &start, const Vector3 &end, float height,
+    int WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, float height,
                     CWalkHitInfo *collision); // 0x00685790
     struct StageEntry
     {

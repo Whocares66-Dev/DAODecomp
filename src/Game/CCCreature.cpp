@@ -10751,7 +10751,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
         work.diff.y = pos->y;
         work.diff.z = pos->z;
         work.radius = appearance->radius;
-        if (GetArea()->WalkLine(*(const Vector3 *)&position, *(const Vector3 *)&work.diff, work.radius, GetHeight(0),
+        if (GetArea()->WalkLine(position, work.diff, work.radius, GetHeight(0),
                                 0) == 1)
         {
             SnapToGround(&work.diff);

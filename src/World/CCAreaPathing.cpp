@@ -780,7 +780,7 @@ int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, co
         direction = *(Math::Vector4f *)::Vector3::Normalized((::Vector3 *)&unit, AsVector3(Subtract(goal, start)));
         CCArea *a = (CCArea *)this;
         int currentArea = CGameObject_data.Get();
-        if (!path->IsFree((void *)target, currentArea, 0, 0))
+        if (!path->IsFree(target, currentArea, 0, 0))
         {
             Math::Vector4f neg = FromXYZ(-direction.x, -direction.y, -direction.z);
             a->NearestFree(target, &neg, 2.0f, path, 0, &goal);
@@ -831,7 +831,7 @@ int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, co
             float radius = path->parameters->radius;
             bool canWalk =
                 ((CCArea *)this)
-                    ->WalkLine(*(::Vector3 *)&start, *(::Vector3 *)&goal, radius, kAreaPathingStepZLimit, &hit) == 1;
+                    ->WalkLine(start, goal, radius, kAreaPathingStepZLimit, &hit) == 1;
             if (canWalk)
             {
                 path->Clear();
