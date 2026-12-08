@@ -122,7 +122,7 @@ template __declspec(noinline) void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTre
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-template <class T> DefaultSet<T>::DefaultSet(T defaultValue) : defaultValue(new T(defaultValue))
+template <class T, class Pr> DefaultSet<T, Pr>::DefaultSet(T defaultValue) : defaultValue(new T(defaultValue))
 {
 }
 
@@ -145,13 +145,13 @@ static inline bool IsKeyDown(int key)
     return Input::Get()->IsDown(&key);
 }
 
-static inline void InsertMovie(DefaultSet<GuiMovie *> &movies, GuiMovie *movie)
+static inline void InsertMovie(DefaultSet<GuiMovie *, LayerLess> &movies, GuiMovie *movie)
 {
     movies.Insert(&movie);
 }
 
-static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *> &s,
-                                                   const DefaultSet<GuiMovie *>::Iterator &it)
+static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *, LayerLess> &s,
+                                                   const DefaultSet<GuiMovie *, LayerLess>::Iterator &it)
 {
     if (it.second)
     {
@@ -495,7 +495,7 @@ bool GUI::ScaleformManager::MouseOverInterface()
 GuiMovie *GUI::ScaleformManager::FindMovie(const ECBase::ECString &name)
 {
     std::pair<std::set<GuiMovie *>::const_iterator, bool> it;
-    DefaultSet<GuiMovie *>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *>::Iterator *>(&it);
+    DefaultSet<GuiMovie *, LayerLess>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *, LayerLess>::Iterator *>(&it);
     movies.Begin(dit);
     while (it.second)
     {
@@ -525,8 +525,8 @@ bool GUI::ScaleformManager::HasMovie(const ECBase::ECString &name)
 void GUI::ScaleformManager::SetRunning(bool on)
 {
     running = on;
-    DefaultSet<GuiMovie *>::Iterator it;
-    DefaultSet<GuiMovie *> *set = &movies;
+    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess> *set = &movies;
     set->Begin(it);
     if (it.second)
     {
@@ -629,8 +629,8 @@ GImageInfoBase *GUI::ScaleformManager::CreateAtlasImage(const GFxImageCreateInfo
 // FUNCTION: 0x00511CA0
 void GUI::ScaleformManager::DeliverAllTokens(bool paused)
 {
-    DefaultSet<GuiMovie *>::Iterator it;
-    DefaultSet<GuiMovie *> *set = &movies;
+    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess> *set = &movies;
     set->Begin(it);
     if (it.second)
     {
@@ -647,7 +647,7 @@ void GUI::ScaleformManager::DeliverAllTokens(bool paused)
 // FUNCTION: 0x00511D20
 void GUI::ScaleformManager::UpdateAllLayouts()
 {
-    DefaultSet<GuiMovie *>::Iterator r;
+    DefaultSet<GuiMovie *, LayerLess>::Iterator r;
     movies.Begin(r);
     if (r.second)
     {
@@ -979,7 +979,7 @@ template <> bool WStringMap<GPtr<GFxMovieView> >::Insert(const ECBase::ECString 
 
 // From src/GUI/0x005145C0_GuiMovieSet_Insert.cpp
 // FUNCTION: 0x005145C0
-template <> void DefaultSet<GuiMovie *>::Insert(GuiMovie *const *record)
+template <> void DefaultSet<GuiMovie *, LayerLess>::Insert(GuiMovie *const *record)
 {
     (&set)->insert(*record);
 }
@@ -1153,7 +1153,7 @@ static inline int ReadPointY(const Input::AxisPoint *p)
 }
 
 // Implicitly instantiated by ScaleformManager's constructors and LoadAtlasDescriptors.
-// FUNCTION: 0x00515030 DefaultSet<GuiMovie *>::DefaultSet
+// FUNCTION: 0x00515030 DefaultSet<GuiMovie *, LayerLess>::DefaultSet
 
 // FUNCTION: 0x005150C0 ECBase::ECDynArray<ECString >::InsertAt
 
@@ -1172,8 +1172,8 @@ void GUI::ScaleformManager::RemoveMovie(const ECBase::ECString &name, bool alsoU
 // FUNCTION: 0x005151F0
 void GUI::ScaleformManager::StopAllMovies()
 {
-    DefaultSet<GuiMovie *>::Iterator it;
-    DefaultSet<GuiMovie *> &movieSet = movies;
+    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess> &movieSet = movies;
     movieSet.Begin(it);
     while (it.second)
     {
@@ -1193,8 +1193,8 @@ void GUI::ScaleformManager::StopAllMovies()
 void GUI::ScaleformManager::CollectUnshownMovies(std::vector<GuiMovie *> *outVector)
 {
     GuiMovie *movie;
-    DefaultSet<GuiMovie *>::Iterator it;
-    DefaultSet<GuiMovie *> *set = &movies;
+    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess> *set = &movies;
     set->Begin(it);
     if (it.second)
     {
@@ -1247,7 +1247,7 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
         (*unshown.GetOrDefault(i))->Reset();
         std::pair<GuiMovieSet::iterator, bool> found = reinterpret_cast<GuiMovieSet *>(&movies)->Find(
             reinterpret_cast<const GPtr<GFxMovieView> &>(ViewGuard(*unshown.GetOrDefault(i))));
-        movies.Erase(*reinterpret_cast<DefaultSet<GuiMovie *>::Iterator *>(&found));
+        movies.Erase(*reinterpret_cast<DefaultSet<GuiMovie *, LayerLess>::Iterator *>(&found));
         hoveredMovies.RemoveValue(*unshown.GetOrDefault(i));
         draggedMovies.RemoveValue(*unshown.GetOrDefault(i));
         if (pressedMovie == *unshown.GetOrDefault(i))
@@ -1266,7 +1266,7 @@ void GUI::ScaleformManager::MoviesUnderPoint(const Input::AxisPoint *point, std:
         GuiMovie *movie;
         std::pair<std::set<GuiMovie *>::const_iterator, bool> it;
     } state;
-    DefaultSet<GuiMovie *>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *>::Iterator *>(&state.it);
+    DefaultSet<GuiMovie *, LayerLess>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *, LayerLess>::Iterator *>(&state.it);
     movies.Begin(dit);
     while (state.it.second)
     {
@@ -1547,8 +1547,8 @@ void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
     {
         return;
     }
-    DefaultSet<GuiMovie *>::Iterator it;
-    DefaultSet<GuiMovie *> *set = &self->movies;
+    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    DefaultSet<GuiMovie *, LayerLess> *set = &self->movies;
     set->Begin(it);
     if (it.second)
     {
@@ -1828,17 +1828,17 @@ ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 // FUNCTION: 0x00AD5BD0 `dynamic atexit destructor for 'DAT_00c31314''
 
-template <class T> DefaultSet<T>::~DefaultSet()
+template <class T, class Pr> DefaultSet<T, Pr>::~DefaultSet()
 {
     delete defaultValue;
 }
 
-template <class T> void DefaultSet<T>::Insert(const T *value)
+template <class T, class Pr> void DefaultSet<T, Pr>::Insert(const T *value)
 {
     set.insert(*value);
 }
 
-template <class T> typename DefaultSet<T>::Iterator DefaultSet<T>::Erase(Iterator &it)
+template <class T, class Pr> typename DefaultSet<T, Pr>::Iterator DefaultSet<T, Pr>::Erase(Iterator &it)
 {
     Iterator next;
     if (it.second)
@@ -1860,4 +1860,4 @@ template DefaultSet<Physics::PhysicsActor *>::DefaultSet(Physics::PhysicsActor *
 template DefaultSet<Physics::PhysicsActor *>::~DefaultSet();
 template void DefaultSet<Physics::PhysicsActor *>::Insert(Physics::PhysicsActor *const *);
 
-// FUNCTION: 0x00827A30 DefaultSet<GuiMovie *>::~DefaultSet
+// FUNCTION: 0x00827A30 DefaultSet<GuiMovie *, LayerLess>::~DefaultSet

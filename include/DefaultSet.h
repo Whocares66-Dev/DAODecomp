@@ -15,10 +15,10 @@
 //   is set).
 #include <set>
 
-template <class T> class DefaultSet
+template <class T, class Pr = std::less<T> > class DefaultSet
 {
   public:
-    typedef std::multiset<T> Set;
+    typedef std::multiset<T, Pr> Set;
     typedef std::pair<typename Set::const_iterator, bool> Iterator;
     typedef std::pair<typename Set::iterator, bool> MutableIterator;
     // Out of line in the exe (each owner calls them); defined per instantiation
@@ -51,7 +51,7 @@ template <class T> class DefaultSet
 // their bodies are visible to callers. A caller's iterator pair whose address
 // goes to them then does not escape, and its words are read when needed and
 // kept in registers (FetchResults 0x00822E20; dev/2026-11-24-pattern-RI.md).
-template <class T> template <class Cursor> __forceinline const T &DefaultSet<T>::BeginCursor(Cursor &i)
+template <class T, class Pr> template <class Cursor> __forceinline const T &DefaultSet<T, Pr>::BeginCursor(Cursor &i)
 {
     if (set.empty())
     {
@@ -63,7 +63,7 @@ template <class T> template <class Cursor> __forceinline const T &DefaultSet<T>:
     return *i.first;
 }
 
-template <class T> template <class Cursor> __forceinline const T &DefaultSet<T>::NextCursor(Cursor &i)
+template <class T, class Pr> template <class Cursor> __forceinline const T &DefaultSet<T, Pr>::NextCursor(Cursor &i)
 {
     if (i.second)
     {
@@ -80,22 +80,22 @@ template <class T> template <class Cursor> __forceinline const T &DefaultSet<T>:
     return *defaultValue;
 }
 
-template <class T> const T &DefaultSet<T>::Begin(Iterator &i)
+template <class T, class Pr> const T &DefaultSet<T, Pr>::Begin(Iterator &i)
 {
     return BeginCursor(i);
 }
 
-template <class T> const T &DefaultSet<T>::Begin(MutableIterator &i)
+template <class T, class Pr> const T &DefaultSet<T, Pr>::Begin(MutableIterator &i)
 {
     return BeginCursor(i);
 }
 
-template <class T> const T &DefaultSet<T>::Next(Iterator &i)
+template <class T, class Pr> const T &DefaultSet<T, Pr>::Next(Iterator &i)
 {
     return NextCursor(i);
 }
 
-template <class T> const T &DefaultSet<T>::Next(MutableIterator &i)
+template <class T, class Pr> const T &DefaultSet<T, Pr>::Next(MutableIterator &i)
 {
     return NextCursor(i);
 }

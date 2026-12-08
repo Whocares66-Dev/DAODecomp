@@ -301,7 +301,7 @@ template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 
 template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
 
-template <class T> void DefaultSet<T>::Insert(const T *value)
+template <class T, class Pr> void DefaultSet<T, Pr>::Insert(const T *value)
 {
     set.insert(*value);
 }

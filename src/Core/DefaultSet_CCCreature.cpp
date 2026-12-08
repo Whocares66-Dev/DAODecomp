@@ -1,21 +1,21 @@
 #include "PCH/CorePCH.h"
 #include "DefaultSet.h"
 
-template <class T> DefaultSet<T>::DefaultSet(T defaultValue) : defaultValue(new T(defaultValue))
+template <class T, class Pr> DefaultSet<T, Pr>::DefaultSet(T defaultValue) : defaultValue(new T(defaultValue))
 {
 }
 
-template <class T> DefaultSet<T>::~DefaultSet()
+template <class T, class Pr> DefaultSet<T, Pr>::~DefaultSet()
 {
     delete defaultValue;
 }
 
-template <class T> void DefaultSet<T>::Insert(const T *value)
+template <class T, class Pr> void DefaultSet<T, Pr>::Insert(const T *value)
 {
     set.insert(*value);
 }
 
-template <class T> DefaultSet<T> &DefaultSet<T>::operator=(const DefaultSet &other)
+template <class T, class Pr> DefaultSet<T, Pr> &DefaultSet<T, Pr>::operator=(const DefaultSet &other)
 {
     if (this != &other)
     {
@@ -26,7 +26,7 @@ template <class T> DefaultSet<T> &DefaultSet<T>::operator=(const DefaultSet &oth
     return *this;
 }
 
-template <class T> bool DefaultSet<T>::Contains(const T *key)
+template <class T, class Pr> bool DefaultSet<T, Pr>::Contains(const T *key)
 {
     return set.find(*key) != set.end();
 }

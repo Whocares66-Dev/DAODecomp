@@ -20,6 +20,7 @@ class MessageRegistry;
 #include "WStringMap.h"
 #include "NoWinClassMacros.h"
 #include "DefaultSet.h"
+#include "GuiMovieSet.h"
 #include "GuiCommands.h"
 #include "GUI/ScaleformAtlas.h"
 #include "SmartData/SmartObject.h"
@@ -166,7 +167,7 @@ class ScaleformManager : public Messages::MessageReceiver
     unsigned char pad17;                             // +0x16 unproven
     WStringMap<GPtr<GFxMovieDef> > movieDefs;        // +0x18 GuiMovieDefCache (0x00515CE0)
     WStringMap<GPtr<GFxMovieView> > movieViews;      // +0x44 GuiMovieViewCache (0x00515E40)
-    DefaultSet<GuiMovie *> movies;                   // +0x70 set of GuiMovie* (0x00515030)
+    DefaultSet<GuiMovie *, LayerLess> movies;                   // +0x70 set of GuiMovie* (0x00515030)
     ECBase::ECDynArray<GuiMovie *> hoveredMovies;    // +0x80 vector of GuiMovie* (0x0040D610)
     ECBase::ECDynArray<GuiMovie *> draggedMovies;    // +0x90 ECDynArray of GuiMovie* (0x0040D610)
     GuiMovie *pressedMovie;                              // +0xA0 DispatchMouseDown 0x00512469
