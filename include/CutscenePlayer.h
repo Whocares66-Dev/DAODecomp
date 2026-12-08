@@ -6,6 +6,7 @@
 #include "Resources.h"
 #include "ECBase/ECString.h"
 #include "Conversation.h"
+#include "Stage.h"
 
 namespace ECBase
 {
@@ -184,10 +185,8 @@ class CutscenePlayer
     Resources stageResource;                    // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the
                                                 // handle, Stub::ClearDword_0x0 at 0x007E27D1; the destructor
                                                 // 0x007E10A0 releases it)
-    void *stageData;                            // +0x0C4 (SetStageByTag 0x007D2C5A: the resource's data
-                                                // pointer; GetStageBounds compares its first word with the
-                                                // GFF magic)
-    unsigned int stageSize;                     // +0x0C8 (SetStageByTag 0x007D2C60: the resource's size)
+    Stage stage;                                // +0x0C4 (SetStageByTag 0x007D2C5A/0x007D2C60: the resource's
+                                                // data pointer and size; GetStageBounds tests it as a GFF image)
     ECBase::ECString endScript;                 // +0x0CC (Load 0x007E1B5D assigns it from field
                                                 // 5001; the constructor 0x007E27ED builds it)
     int speakingLines;                          // +0x0E8

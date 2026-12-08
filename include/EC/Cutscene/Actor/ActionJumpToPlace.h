@@ -6,6 +6,9 @@
 // 0x007CD3C0 (slot 8); the others are shared stubs.
 #include "ECBase/ECString.h"
 #include "EC/Cutscene/Actor/Action.h"
+#include "Math/Vector4f.h"
+#include "Quaternion.h"
+#include <stddef.h>
 
 namespace EC
 {
@@ -22,12 +25,13 @@ class Actor::ActionJumpToPlace : public Actor::Action
                                  // StructReader string (field 0x15CC pair)
     ECBase::ECString lookAtTag; // +0x44: the same
     unsigned char resolved;    // +0x60: stored 0 by the constructor
-    char pad_0061[0xF];          // +0x61..0x6F: not touched by the constructor
-    float placedPosition[3];         // +0x70, +0x74, +0x78: stored 0.0f
-    unsigned char pad_007C[4];   // +0x7C: not stored
-    float placedOrientation[3];         // +0x80, +0x84, +0x88: stored 0.0f
-    float placedOrientationW;            // +0x8C: stored 1.0f
+    Math::Vector4f placedPosition; // +0x70: x, y, z stored 0.0f (w not stored); Update reads it with movaps
+    Quaternion placedOrientation;  // +0x80: stored (0, 0, 0, 1)
 };
 } // namespace Cutscene
 } // namespace EC
 typedef char EC__Cutscene__ActionJumpToPlace_size[sizeof(EC::Cutscene::Actor::ActionJumpToPlace) == 0x90 ? 1 : -1];
+typedef char EC__Cutscene__ActionJumpToPlace_off_placedPosition
+    [offsetof(EC::Cutscene::Actor::ActionJumpToPlace, placedPosition) == 0x70 ? 1 : -1];
+typedef char EC__Cutscene__ActionJumpToPlace_off_placedOrientation
+    [offsetof(EC::Cutscene::Actor::ActionJumpToPlace, placedOrientation) == 0x80 ? 1 : -1];
