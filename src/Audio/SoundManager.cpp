@@ -3127,16 +3127,7 @@ void SoundManager::LoadCategoryDuckingEvents()
         if (pos > 0)
         {
             unsigned prefixLength = prefix.size();
-            ECBase::ECString *sourcePtr;
-            if (i < categories.InlineSize())
-            {
-                sourcePtr = &categories.RawFirst()[i];
-            }
-            else
-            {
-                _ReadWriteBarrier();
-                sourcePtr = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-            }
+            ECBase::ECString *sourcePtr = &categories[i];
             ECBase::ECString sub = sourcePtr->CheckedSubstring(prefixLength + pos, 0xffffffff);
             CategoryDuckingEvent *entry = new CategoryDuckingEvent();
             CategoryDuckingEvent *const value = entry;

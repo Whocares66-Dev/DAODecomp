@@ -325,7 +325,6 @@ Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(XMLParser2::IXMLParser *par
 }
 
 // From src/Rendering/0x00472BC0_Renderer_SQProgramBuilderXML2_StartElement.cpp
-// NONMATCHING: 14 bytes differ; the two AddGroup result stores to group (+0xC) come before the independent reload of attrs (exe: after)
 // FUNCTION: 0x00472BC0
 void Renderer::SQProgramBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
@@ -360,7 +359,6 @@ void Renderer::SQProgramBuilderXML2::StartElement(const wchar_t *name, const wch
         items.push_back((const int &)name);
         group = program->AddGroup();
         const wchar_t **attributes = attrs;
-        _ReadWriteBarrier();
         if (attributes[0] && _wcsicmp((const wchar_t *)attributes[0], L"id") == 0)
         {
             SetName(group, (const wchar_t *)attributes[1]);
@@ -379,7 +377,6 @@ void Renderer::SQProgramBuilderXML2::StartElement(const wchar_t *name, const wch
         items.push_back((const int &)name);
         group = program->AddGroup();
         const wchar_t **attributes = attrs;
-        _ReadWriteBarrier();
         if (attributes[0] && _wcsicmp((const wchar_t *)attributes[0], L"id") == 0)
         {
             SetName(group, (const wchar_t *)attributes[1]);

@@ -373,19 +373,7 @@ void RIMTree::CollectDescendants(ECBase::ECDynArray<RIMTree *> *outVector)
     {
         do
         {
-            RIMTree **first = outVector->RawFirst();
-            unsigned int n = first ? (unsigned int)(outVector->RawLast() - first) : 0;
-            RIMTree **p;
-            if (i < n)
-            {
-                _ReadWriteBarrier();
-                p = first + i;
-            }
-            else
-            {
-                p = &ECBase::ECDynArray<RIMTree *>::s_default;
-            }
-            (*p)->AppendChildren(outVector);
+            (*outVector)[i]->AppendChildren(outVector);
             i = i + 1;
         } while (i < outVector->size());
     }

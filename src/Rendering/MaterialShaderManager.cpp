@@ -140,16 +140,7 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
     unsigned count = vertexShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        VertexShaderPointer *shader;
-        if (i < vertexShaders.InlineSize())
-        {
-            shader = &vertexShaders.RawFirst()[i];
-            _ReadWriteBarrier();
-        }
-        else
-        {
-            shader = &VertexShaderArray::s_default;
-        }
+        VertexShaderPointer *shader = &vertexShaders[i];
         if (shader->IsValid())
         {
             int shaderTotal, shaderVideo;

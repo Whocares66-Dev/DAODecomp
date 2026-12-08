@@ -176,7 +176,6 @@ template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray(
 
 OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
 
-#pragma intrinsic(_ReadWriteBarrier)
 #include "MessageRegistryRows.h"
 
 extern MessageRegistry *g_messageRegistry;
@@ -463,15 +462,6 @@ enum TelemetryEvent
 
 static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
                                                                unsigned int i);
-
-static inline OnlineFeatures::Achievement &AchievementAtBarrier(
-    ECBase::ECDynArray<OnlineFeatures::Achievement> &arr, const unsigned int &i)
-{
-    if (!arr.RawFirst() || i >= arr.InlineSize())
-        return ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
-    _ReadWriteBarrier();
-    return arr.RawFirst()[i];
-}
 
 static inline AddInRecord &UncheckedRecord(ECBase::ECDynArray<AddInRecord> &arr, unsigned int i)
 {
@@ -2786,14 +2776,13 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                                 if (data.block)
                                 {
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementID, j);
-                                    value = AchievementAtBarrier(vec6EF0, j).isNew;
+                                    value = vec6EF0[j].isNew;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementNew, value);
-                                    value = AchievementAtBarrier(vec6EF0, j).isOnline;
+                                    value = vec6EF0[j].isOnline;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementOnline, value);
-                                    value = AchievementAtBarrier(vec6EF0, j).currentCount;
+                                    value = vec6EF0[j].currentCount;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementCount, value);
-                                    data.SetStringById(Gff4::FieldId::SaveprofileAchievementDate,
-                                                       &AchievementAtBarrier(vec6EF0, j).strD4);
+                                    data.SetStringById(Gff4::FieldId::SaveprofileAchievementDate, &vec6EF0[j].strD4);
                                 }
                             }
                         }
