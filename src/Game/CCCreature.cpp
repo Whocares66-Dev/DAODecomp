@@ -14198,7 +14198,7 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     unsigned int flags = flagsIn;
     CCObject::ReadFields(gff, structHandle, flags);
     importance = gff->ReadFieldINT(structHandle, "Importance", &success, importance);
-    appearance->ReadFields(gff, structHandle, (void *)flags);
+    appearance->ReadFields(gff, structHandle, flags);
     CreateAnimBase(appearance->GetModelKind(0));
     stats.Get()->LoadFromTemplate(gff, structHandle, flags);
     SetTag(&gff->ReadFieldCExoString(structHandle, "Tag", &success, tagText));

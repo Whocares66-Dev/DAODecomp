@@ -975,5 +975,5 @@ unsigned int __cdecl SaveSchema::MakeAOE1Template(Gff4::RootedFile *schema)
     AddField(&tmpl, 0x416e, 5);
     AddField(&tmpl, 0x416f, 5);
     AddField(&tmpl, 0x4170, 0);
-    return ((Gff4::RootedFile *)schema)->AddTemplate(&tmpl);
+    return schema->AddTemplate(&tmpl);
 }

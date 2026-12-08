@@ -218,9 +218,9 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
     AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags2, 4);
     AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags3, 4);
     AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags4, 4);
-    AddSaveField(t2, Gff4::FieldId::SavegamePlotList, ((Gff4::RootedFile *)registry)->AddTemplate(&t1) | 0xc0000000);
+    AddSaveField(t2, Gff4::FieldId::SavegamePlotList, registry->AddTemplate(&t1) | 0xc0000000);
     AddSaveField(t2, Gff4::FieldId::SavegameJournalUnreadCodexList, 0x8000000e);
-    return ((Gff4::RootedFile *)registry)->AddTemplate(&t2);
+    return registry->AddTemplate(&t2);
 }
 
 typedef stdext::hash_map<ECBase::ECString, PlotEntry> PlotEntryTable;

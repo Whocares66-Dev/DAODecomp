@@ -1950,7 +1950,7 @@ int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
     AddSaveField(t, 0x4154, 0);
     AddSaveField(t, 0x4156, 0);
     AddSaveField(t, 0x4155, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
-    return ((Gff4::RootedFile *)builder)->AddTemplate(&t);
+    return builder->AddTemplate(&t);
 }
 
 // From src/Game/0x00746620_SubAction_BuildSaveTemplate.cpp
@@ -1966,7 +1966,7 @@ int __cdecl SubAction::BuildSaveTemplate(Gff4::RootedFile *builder)
     AddSaveField(t, 0x4160, 5);
     AddSaveField(t, 0x4161, 5);
     AddSaveField(t, 0x4162, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
-    return ((Gff4::RootedFile *)builder)->AddTemplate(&t);
+    return builder->AddTemplate(&t);
 }
 
 void SubAction::SetStartDelayMs(int value)

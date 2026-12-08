@@ -26,7 +26,7 @@ class __declspec(align(16)) CAppearance
   public:
     CAppearance();                                     // 0x0074A440
     virtual ~CAppearance();                            // slot 0, 0x00749CB0 (body 0x00749C30)
-    virtual int ReadFields(CResGFF *a, unsigned int *b, void *c); // slot 1, 0x00748E60
+    virtual int ReadFields(CResGFF *a, unsigned int *b, unsigned int flags); // slot 1, 0x00748E60
     virtual int LoadFromStruct(Gff4::BlockRef *saveStruct);      // slot 2
     virtual void SaveToStruct(Gff4::BlockRef *saveStruct);       // slot 3, 0x00748E90
 
@@ -76,7 +76,7 @@ class __declspec(align(16)) CAppearance
     bool LoadSkinTint(TintBlock *dest);                                                              // 0x00749B40
     bool LoadSlotTints(TintBlock *record, unsigned int slot);                                        // 0x00749BE0
     bool LoadTattooTint(TintBlock *dest);                                                            // 0x00749B60
-    static int __cdecl ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c); // 0x00748AE0
+    static int __cdecl ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, unsigned int flags); // 0x00748AE0
     ECBase::ECString PartModelName(unsigned int part, int head,
                                    bool useDefault); // 0x0074AB40
     void ResetHead();                                // 0x0074BA60
