@@ -13899,10 +13899,6 @@ bool CCCreature::ApplySpawnDead()
 }
 
 // From src/Game/0x006BF8A0_CCCreature_GetKillerDeathAnimation.cpp
-// Keep the typed matcher vector destructors out of line in this translation unit.
-template __declspec(noinline) __declspec(nothrow) std::vector<EffectMatcher>::~vector();
-
-template __declspec(noinline) __declspec(nothrow) std::vector<CGameEffect *>::~vector();
 
 struct KillerDeathMatcher : EffectMatcher
 {
@@ -13935,7 +13931,7 @@ struct KillerDeathMatchers
     }
     ~KillerDeathMatchers()
     {
-        static_cast<std::vector<EffectMatcher> *>(get())->~vector();
+        get()->EffectMatcherVector::~EffectMatcherVector();
     }
 };
 
