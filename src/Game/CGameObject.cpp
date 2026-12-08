@@ -106,16 +106,17 @@ unsigned int CGameObjectArray::AddObject(unsigned int id, CGameObject *obj)
 bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
 {
     *out = 0;
-    CGameObject *obj = static_cast<CGameObject *>(WorldDatabase::Get()->FindObject(id, true));
+    EC::WDObject *obj = WorldDatabase::Get()->FindObject(id, true);
     if (obj != 0)
     {
-        SmartData::Attribute<int> *attr = reinterpret_cast<SmartData::Attribute<int> *>(obj->AsModule());
-        if (attr != 0)
+        EC::GameObjectProxy *proxy = static_cast<EC::GameObjectProxy *>(obj->vf1C());
+        if (proxy != 0)
         {
-            *out = attr->Get();
-            reinterpret_cast<EC::GameObjectProxy *>(attr)->SetObject(0);
+            // the object's getter is the exe's shared [this+0xC] body, named SmartData::Attribute::Get
+            *out = reinterpret_cast<SmartData::Attribute<int> *>(proxy)->Get();
+            proxy->SetObject(0);
         }
-        WorldDatabase::Get()->ReleaseObjectPtr(reinterpret_cast<unsigned int *>(&obj));
+        WorldDatabase::Get()->ReleaseObjectPtr(&obj);
     }
     WorldDatabase::Get()->ReleaseObjectById(id);
     return false;
@@ -125,15 +126,15 @@ bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
 bool CGameObjectArray::GetGameObject(unsigned int id, CGameObject **out)
 {
     *out = 0;
-    CGameObject *obj = static_cast<CGameObject *>(WorldDatabase::Get()->FindObject(id, true));
+    EC::WDObject *obj = WorldDatabase::Get()->FindObject(id, true);
     if (obj != 0)
     {
-        SmartData::Attribute<CGameObject *> *attr = reinterpret_cast<SmartData::Attribute<CGameObject *> *>(obj->AsModule());
-        if (attr != 0)
+        EC::GameObjectProxy *proxy = static_cast<EC::GameObjectProxy *>(obj->vf1C());
+        if (proxy != 0)
         {
-            *out = attr->Get();
+            *out = reinterpret_cast<SmartData::Attribute<CGameObject *> *>(proxy)->Get();
         }
-        WorldDatabase::Get()->ReleaseObjectPtr(reinterpret_cast<unsigned int *>(&obj));
+        WorldDatabase::Get()->ReleaseObjectPtr(&obj);
     }
     bool ok = (*out == 0);
     return ok;
