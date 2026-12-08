@@ -235,7 +235,7 @@ bool CVirtualMachineScript::ParseHeader(Resources *resource)
         // set to 0xD here and in Clear() though a fresh run begins at offset 0 of code.
         startAddress = 0xd;
         scriptFlags = zero;
-        ((Resources *)&resourceHandle)->operator=(*res);
+        resourceHandle.operator=(*res);
         code = (unsigned char *)(data + 0xd);
         codeSize = size + 0xd;
         return true;
@@ -1579,7 +1579,7 @@ void CVirtualMachineScript::Clear()
     }
     if (resourceHandle.resource != 0)
     {
-        ((Resources *)&resourceHandle)->Release();
+        resourceHandle.Release();
     }
     code = 0;
     savedSp = 0;
