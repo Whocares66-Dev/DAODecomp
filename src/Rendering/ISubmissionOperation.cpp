@@ -1202,16 +1202,16 @@ void Renderer::SubmissionStage::AddOperation(ISubmissionOperation *op)
 #pragma inline_depth(0)
 
 // FUNCTION: 0x004723D0
-void Renderer::SubmissionStage::AddAffinityDirective(AffinityDirective *directive)
+void Renderer::SubmissionStage::AddAffinityDirective(IAffinityDirective *directive)
 {
-    IAffinityDirective *entry = reinterpret_cast<IAffinityDirective *>(directive);
+    IAffinityDirective *entry = directive;
     if (entry != 0)
     {
         stageFlags |= 0x10;
         if (entry->vf08())
             MergeAffinityDirective(entry);
         else
-            items0.push_back(reinterpret_cast<IAffinityDirective *&>(directive));
+            items0.push_back(directive);
     }
 }
 

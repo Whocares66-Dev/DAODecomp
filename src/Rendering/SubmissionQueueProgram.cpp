@@ -153,7 +153,7 @@ void Renderer::SubmissionQueueProgram::DeleteGroups(bool freeStorage)
 }
 
 // FUNCTION: 0x0046CA90
-Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<void *>(0), unk10(0)
+Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<void *>(0), exclusions(0)
 {
     unk3c = true;
 }
@@ -265,8 +265,8 @@ void Renderer::SubmissionQueueProgram::MakeDefault()
     Clear(false);
     SubmissionGroup *group = AddGroup();
     SubmissionStage *stage = group->AddClass();
-    void *directive = CreateAffinityDirective(0, 0);
-    stage->AddAffinityDirective((AffinityDirective *)directive);
+    IAffinityDirective *directive = CreateAffinityDirective(0, 0);
+    stage->AddAffinityDirective(directive);
 }
 
 // From src/Rendering/0x0046CE90_Renderer_SubmissionQueueProgram_LoadXml.cpp

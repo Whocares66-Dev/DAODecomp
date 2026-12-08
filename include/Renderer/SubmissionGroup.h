@@ -4,21 +4,13 @@
 #include "Renderer/SubmissionClass.h"
 #include "ECBase/ECDynArray.h"
 #include "Renderer/SubmissionStage.h"
+#include "Renderer/IAffinityDirective.h"
 #include <string>
 #include "dao_vc8_intrin.h"
 namespace Graphics { class IRenderableNode; }
 namespace Renderer { class RenderContext; }
 namespace Renderer
 {
-class ExclusionDirective
-{
-  public:
-    virtual ~ExclusionDirective();
-    virtual bool f04(Graphics::IRenderableNode *);
-    virtual bool IsMergeable();
-    virtual void f0C(ExclusionDirective *);
-    virtual int GetId();
-};
 class SubmissionGroup : public ECBase::ECDynArray<void *>
 {
   public:
@@ -32,10 +24,10 @@ class SubmissionGroup : public ECBase::ECDynArray<void *>
     bool HasIncludes();
     void DeleteClasses(bool);
     void DeleteAll();
-    void MergeExclusion(ExclusionDirective *);
+    void MergeExclusion(IAffinityDirective *);
     SubmissionStage *AddClass();
-    void AddExclusion(ExclusionDirective *);
-    ECBase::ECDynArray<ExclusionDirective *> unk10;
+    void AddExclusion(IAffinityDirective *);
+    ECBase::ECDynArray<IAffinityDirective *> exclusions;
     ECBase::ECString name;
     bool unk3c;
     __forceinline int SizeOf() const;

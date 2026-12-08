@@ -93,7 +93,7 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
         Renderer::ISubmissionOperation::Create(4, material, semantic, 0);
     Renderer::SubmissionStage *stage = queue.AddGroup()->AddClass();
     stage->AddOperation(op);
-    stage->AddAffinityDirective(static_cast<Renderer::AffinityDirective *>(Renderer::CreateAffinityDirective(0, 0)));
+    stage->AddAffinityDirective(Renderer::CreateAffinityDirective(0, 0));
     Object *model = static_cast<Object *>(emitterBlueprint->GetMeshParticleModel());
     Renderer::SubmissionQueue &batch = queue;
     batch.AddAll(model->GetRenderableNodes());
