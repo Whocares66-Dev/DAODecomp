@@ -1452,9 +1452,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementListMes
     {
         EclipseGame *game = EclipseGame::Get();
         OnlineFeatures *online = game->GetOnlineFeatures();
-        ECBase::ECDynArray<unsigned int> *rawList = online->GetAchievementList();
-        ECBase::ECDynArray<OnlineFeatures::Achievement *> *list =
-            reinterpret_cast<ECBase::ECDynArray<OnlineFeatures::Achievement *> *>(rawList);
+        ECBase::ECDynArray<OnlineFeatures::Achievement *> *list = online->GetAchievementList();
         if (list != 0)
         {
             attr0f8.Set(0);
