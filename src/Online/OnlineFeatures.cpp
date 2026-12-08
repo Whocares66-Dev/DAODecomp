@@ -4955,35 +4955,6 @@ static inline void AddProfileTemplateField(Template &t, unsigned int id, unsigne
 
 namespace
 {
-class FeslLogoutTarget
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C(const char *);
-    virtual void vf50(const char *, const char *, bool);
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60(int level, const char *msg);
-};
 
 } // namespace
 // FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
@@ -5364,13 +5335,13 @@ void OnlineFeatures::Login()
         }
         success:
             SelectProfileForAccount();
-            FeslLogoutTarget *p = (FeslLogoutTarget *)FUN_0041E260();
-            p->vf50(strA.ToNarrow().c_str(), str6BB0.ToNarrow().c_str(), true);
+            Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+            p->vf20(strA.ToNarrow().c_str(), str6BB0.ToNarrow().c_str(), true);
         }
         else
         {
-            FeslLogoutTarget *p = (FeslLogoutTarget *)FUN_0041E260();
-            p->vf4C(str6BE8.ToNarrow().c_str());
+            Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+            p->vf19(str6BE8.ToNarrow().c_str());
         }
     }
     else
@@ -5409,10 +5380,10 @@ void OnlineFeatures::Logout()
         {
             login->ResetAccountCreationChoices();
         }
-        FeslLogoutTarget *p = (FeslLogoutTarget *)FUN_0041E260();
+        Fesl::ConnectionManagerImpl *p = FUN_0041E260();
         if (p != 0)
         {
-            p->vf60(5, "Logout");
+            p->vf24(5, "Logout");
         }
         SetCurrentAccountName(g_emptyString);
         if (g_ClientOptions != 0)
@@ -5431,8 +5402,8 @@ void OnlineFeatures::Logout()
     }
     else
     {
-        FeslLogoutTarget *p = (FeslLogoutTarget *)FUN_0041E260();
-        p->vf2C();
+        Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+        p->vf11();
     }
 }
 
