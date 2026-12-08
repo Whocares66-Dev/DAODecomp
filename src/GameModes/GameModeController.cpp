@@ -102,13 +102,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    SmartData::IAttribute *tokens = &manager->tokens;
-    manager->ClearObject(tokens->GetMemberId(&name));
-}
-
 #include "ExitToStartMenuMessage.h"
 #include "CCObject.h"
 #include "CDataArrays.h"

@@ -82,14 +82,6 @@ namespace GUI
 
 }
 
-static __forceinline void RegisterTokenObject(const ECBase::ECString &name, SmartData::SmartObject *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int hash = Crc32Wide(name.c_str(), (int)name.size());
-    tm->SetObject(hash, object);
-    tm->tokens.SetMemberName(&name, hash);
-}
-
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
@@ -2067,7 +2059,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message
     {
         object = hero;
     }
-    RegisterTokenObject(L"CharGenCreature", object);
+    SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", object);
     return true;
 }
 
@@ -2091,7 +2083,7 @@ bool GUI::GUICharGen::HandleMessage(const ::UpdateHeroAppearanceMessage &message
     {
         object = hero;
     }
-    RegisterTokenObject(L"CharGenCreature", object);
+    SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", object);
     return true;
 }
 
@@ -2664,7 +2656,7 @@ GUI::GUICharGen::GUICharGen()
       paperdoll110(0), beardSliderIndex(-1), attr118(ECBase::ECDynArray<AppearanceSliderGroup *>(0)),
       attr134(ECBase::ECDynArray<AppearanceSlider<float> *>(0)), beardSliderObserver(0)
 {
-    RegisterTokenObject(L"GUICharGen", this);
+    SmartData::TokenManager::Get()->RegisterToken(L"GUICharGen", this);
     AddNamedMember(L"ImportEnabled", &attrC8);
     AddNamedMember(L"CharCreatorRunning", &attrD8);
     AddNamedMember(L"AppearanceSliderGroups", &attr118);

@@ -2574,14 +2574,6 @@ inline Messages::ClassInfo *Journal::GetClassInfo()
     return StaticClassInfo();
 }
 
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int hash =
-        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(&name);
-    tm->ClearObject(hash);
-}
-
 // FUNCTION: 0x006F6B40 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F6B70 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F6BA0 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute

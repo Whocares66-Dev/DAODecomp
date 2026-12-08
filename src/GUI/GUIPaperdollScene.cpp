@@ -283,14 +283,6 @@ class ScopedPathString
     }
 };
 
-template <class T> static inline void RegisterTokenObject(const ECBase::ECString &name, T *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned hash = Crc32Wide(name.c_str(), (int)name.size());
-    tm->SetObject(hash, object);
-    tm->tokens.SetMemberName(&name, hash);
-}
-
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
 inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
@@ -2775,7 +2767,7 @@ Messages::ClassInfo *GUI::GUIPaperdoll::GetClassInfo()
 // FUNCTION: 0x007BD030
 void GUI::GUIPaperdoll::RegisterTokens()
 {
-    RegisterTokenObject(L"Paperdoll", this);
+    SmartData::TokenManager::Get()->RegisterToken(L"Paperdoll", this);
     AddNamedMember(L"PaperCreature", &paperCreature);
     AddNamedMember(L"CameraMode", &attr144);
     AddNamedMember(L"SeededCharacters", &attr100);

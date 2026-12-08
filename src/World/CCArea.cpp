@@ -5537,12 +5537,6 @@ static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECStrin
            static_cast<SmartData::SmartObject *>(self);
 }
 
-static __forceinline void ClearAreaToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x0068A7E0
 CCArea::~CCArea()
 {
@@ -5557,7 +5551,7 @@ CCArea::~CCArea()
     pooledVfx.Clear(false);
     if (IsCurrentAreaToken(this, L"Area"))
     {
-        ClearAreaToken(L"Area");
+        ClearTokenObject(L"Area");
     }
     DestroyContents();
     CGameObjectArray *objects = g_clientExoApp->objectArray;

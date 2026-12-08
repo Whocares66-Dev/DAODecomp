@@ -84,3 +84,26 @@ inline void ClearTokenObject(const ECBase::ECString &name)
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     manager->ClearObject(manager->tokens.GetMemberId(&name));
 }
+
+// ClearTokenObject through the token table's IAttribute interface (a virtual
+// GetMemberId call).
+inline void ClearToken(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    SmartData::IAttribute *tokens = &manager->tokens;
+    manager->ClearObject(tokens->GetMemberId(&name));
+}
+
+// Removes the root registered under a token name.
+__forceinline void RemoveTokenRoot(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    manager->RemoveRoot(manager->tokens.GetMemberId(&name));
+}
+
+// The object registered under a token name.
+__forceinline SmartData::SmartObject *GetTokenObject(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    return manager->GetObject(manager->tokens.GetMemberId(&name));
+}

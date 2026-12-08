@@ -38,14 +38,6 @@ static __forceinline void RegisterNamedMember(ArmyControl *self, const ECBase::E
     static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
 }
 
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int hash =
-        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(&name);
-    tm->ClearObject(hash);
-}
-
 // The army list as the exe's folded pointer-array bodies see it: the count and
 // the search are the out-of-line <unsigned int> instantiations (0x0067D390,
 // 0x008663A0), one body for every 4-byte element.

@@ -69,12 +69,6 @@ static __forceinline void SendTelemetry()
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &zero, 0);
 }
 
-static inline void ClearCreature(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tokens = SmartData::TokenManager::Get();
-    tokens->ClearObject(tokens->tokens.GetMemberId(&name));
-}
-
 Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};
 
 Messages::ClassInfo LoadSeededCharactersMessage::s_classInfo = {-1, 0};
@@ -737,7 +731,7 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
             g_clientExoApp->aiMaster->Update(0);
     }
 end:
-    ClearCreature(L"CharGenCreature");
+    ClearTokenObject(L"CharGenCreature");
     return true;
 }
 

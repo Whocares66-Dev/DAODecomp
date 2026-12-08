@@ -254,12 +254,6 @@ static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::
     attr->RemoveMember(attr->GetMemberId(&name));
 }
 
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(((SmartData::IAttribute *)&tm->tokens)->GetMemberId(&name));
-}
-
 template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
@@ -2129,12 +2123,6 @@ inline AutoLevelUpMessage::AutoLevelUpMessage(int id) : value(id)
 {
 }
 
-static inline SmartData::SmartObject *FindTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return manager->GetObject(manager->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x0070D760
 void GameModeExplore::AutoLevelUpParty()
 {
@@ -2149,7 +2137,7 @@ void GameModeExplore::AutoLevelUpParty()
         if (creature && creature->canLevelUp.Get() && creature->stats.Get() && creature->stats.Get()->GetAutoLevelUp())
         {
             AutoLevelUpMessage message(id);
-            Messages::Send(&message, FindTokenObject("GUILevelUp"));
+            Messages::Send(&message, GetTokenObject("GUILevelUp"));
         }
     }
 }

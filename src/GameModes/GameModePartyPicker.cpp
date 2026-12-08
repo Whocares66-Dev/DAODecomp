@@ -1118,15 +1118,6 @@ void GameModePartyPicker::ReadEntryRows()
 
 // FUNCTION: 0x00768B80 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::IndexOf
 
-// The token name is the caller's temporary, converted from the literal at the
-// call (no /GS buffer cookie, as the original): an inline helper taking const
-// ECString&.
-static inline void ClearPartyPickerToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x0076A100 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x0076A180 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>>::GetMemberName
@@ -1154,7 +1145,7 @@ inline SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
 // FUNCTION: 0x0076A980
 GameModePartyPicker::~GameModePartyPicker()
 {
-    ClearPartyPickerToken(L"PartyPicker");
+    ClearTokenObject(L"PartyPicker");
 }
 
 // FUNCTION: 0x0076AAB0

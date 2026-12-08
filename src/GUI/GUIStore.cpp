@@ -222,12 +222,6 @@ static __forceinline void SendCloseStore(const ECBase::ECString &name)
     Messages::Send(&message, manager->GetObject(manager->tokens.GetMemberId(&name)));
 }
 
-static inline void ClearStoreToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(&name));
-}
-
 static inline const ECBase::ECString *NotifierPath(const ECBase::ECString &path)
 {
     return &path;
@@ -274,7 +268,7 @@ void GUI::GUIStore::Close()
 {
     GUIScene::Close();
     SendCloseStore(L"Store");
-    ClearStoreToken(L"Store");
+    ClearTokenObject(L"Store");
 
     notif0.StopObservingAll();
     delete backpackView.Get();

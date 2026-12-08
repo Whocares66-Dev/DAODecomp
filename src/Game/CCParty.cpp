@@ -4257,12 +4257,6 @@ void CCParty::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>();
 }
 
-static __forceinline void RemoveSelectedRoot(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RemoveRoot(tm->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x0063B8B0
 int CCParty::RemoveFromPartyPool(unsigned int id, bool force)
 {
@@ -4340,7 +4334,7 @@ void CCParty::RegisterClass()
 // FUNCTION: 0x0063BA50
 CCParty::~CCParty()
 {
-    RemoveSelectedRoot(L"SelectedChar");
+    RemoveTokenRoot(L"SelectedChar");
     ClearTokenObject(L"Party");
     while (activePartyIds.InlineSize() != 0)
     {

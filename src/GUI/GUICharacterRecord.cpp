@@ -17,12 +17,6 @@ typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::Inte
                              SmartData::ObserverNotification>
     SelectedCharAttribute;
 
-static inline void ClearRecordToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 static inline void RegisterRecordAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
                                                   const ECBase::ECString &name)
 {
@@ -92,7 +86,7 @@ void GUI::GUICharacterRecord::ForScript_SetGameCompletionPercentage(float param_
 // FUNCTION: 0x0073BFF0
 GUI::GUICharacterRecord::~GUICharacterRecord()
 {
-    ClearRecordToken("GUICharacterRecord");
+    ClearTokenObject("GUICharacterRecord");
     if (paperdoll != 0)
     {
         paperdoll->UnregisterToken();

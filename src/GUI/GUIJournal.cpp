@@ -8,14 +8,6 @@ Messages::ClassInfo GUI::GUIJournal::s_classInfo = {-1, 0};
 
 extern ECBase::ECString g_emptyString;
 
-static inline void RegisterJournalToken(GUI::GUIJournal *journal, const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    unsigned int hash = Crc32Wide(name.c_str(), name.size());
-    manager->SetObject(hash, journal);
-    manager->tokens.SetMemberName(&name, hash);
-}
-
 static inline void RegisterJournalAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
                                                    const ECBase::ECString &name)
 {
@@ -118,7 +110,7 @@ GUI::GUIJournal::GUIJournal()
       a1c0(ECBase::ECString()), a1e8(ECBase::ECString()), a210(ECBase::ECString()), a238(0), b248(false),
       a258(ECBase::ECString())
 {
-    RegisterJournalToken(this, L"GUIJournal");
+    SmartData::TokenManager::Get()->RegisterToken(L"GUIJournal", this);
     RegisterJournalAttribute(this, &a0c0, L"NotificationQuest");
     RegisterJournalAttribute(this, &a0e8, L"NotificationQuestGroup");
     RegisterJournalAttribute(this, &b110, L"NotificationQuestIsCompleted");

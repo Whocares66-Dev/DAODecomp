@@ -360,12 +360,6 @@ __forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCa
     return cache->Acquire(&name);
 }
 
-__forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    return tm->GetObject(tm->tokens.GetMemberId(&name));
-}
-
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
 {
     return p->LoadModel((ECBase::ECString *)&name, param_2);
@@ -2765,7 +2759,7 @@ CCPlaceable::~CCPlaceable()
 {
     SetPlotGiver(false);
     g_clientExoApp->aiMaster->ClearAILevel(this);
-    bool same = GetNamedTokenObject(L"Container") == static_cast<SmartData::SmartObject *>(this);
+    bool same = GetTokenObject(L"Container") == static_cast<SmartData::SmartObject *>(this);
     if (same)
     {
         {
