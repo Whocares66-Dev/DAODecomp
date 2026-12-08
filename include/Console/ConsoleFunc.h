@@ -11,10 +11,10 @@ class ConsoleFunc
     virtual ECBase::ECString *ExecuteNoArguments() = 0;
     virtual ECBase::ECString *Execute(ECBase::ECString *args) = 0;
     virtual ~ConsoleFunc();
-    virtual const ECBase::ECString &vf0C()
+    virtual const ECBase::ECString &GetName()
     {
-        return unk4;
+        return name;
     }
-    ECBase::ECString unk4;
+    ECBase::ECString name; // the command name, as registered
 };
 } // namespace Console

@@ -24,7 +24,7 @@ template <> ECBase::ECString *TemplateConsoleFunc<WideCommand>::ExecuteNoArgumen
 // FUNCTION: 0x00844C10
 Console::ConsoleFunc::ConsoleFunc(const ECBase::ECString &name)
 {
-    unk4 = name;
+    this->name = name;
 }
 
 namespace Console
@@ -49,12 +49,11 @@ namespace Console
 {
 
 // FUNCTION: 0x00844D10
-template <> void *TemplateConsoleFunc<WideCommand>::Create(const wchar_t *name, WideCommand function)
+template <>
+TemplateConsoleFunc<WideCommand> *TemplateConsoleFunc<WideCommand>::Create(const ECBase::ECString &name,
+                                                                           WideCommand function)
 {
-    // The factory's name argument points to the engine string passed to
-    // AddFunction.
-    const ECBase::ECString &commandName = *reinterpret_cast<const ECBase::ECString *>(name);
-    return new TemplateConsoleFunc(commandName, function, false);
+    return new TemplateConsoleFunc(name, function, false);
 }
 
 // FUNCTION: 0x00844D80
@@ -62,7 +61,7 @@ template <> ECBase::ECString *TemplateConsoleFunc<WideCommand>::Execute(ECBase::
 {
     ECBase::ECString &arguments = *args;
     ECBase::ECString qualifiedName;
-    qualifiedName = vf0C() + L"." + arguments;
+    qualifiedName = GetName() + L"." + arguments;
     const wchar_t *result = function(arguments.c_str());
     if (result == 0)
     {

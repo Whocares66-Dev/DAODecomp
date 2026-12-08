@@ -55,7 +55,7 @@ extern const float g_reverbDefaultFadeSeconds = 0.33f;
 
 extern ECBase::ECString g_emptyString;
 
-void *__cdecl GetReverbChannelGroup(unsigned int index);
+EclipsePrivate::ReverbChannelGroup *__cdecl GetReverbChannelGroup(unsigned int index);
 
 void __cdecl ReleaseAudioCategoryTable();
 
@@ -445,7 +445,7 @@ EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
     g_fmodEventSystem = (FMOD::EventSystem *)zero;
     categoryProject = (FMOD::EventProject *)zero;
     unk9C = (char)zero != 0;
-    unk40 = -1;
+    speakerMode = -1;
 }
 
 // FUNCTION: 0x005BE4B0
@@ -463,11 +463,11 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetInitFlag()
 // FUNCTION: 0x005BE540
 bool EclipsePrivate::CContentRenderer_FMOD::GetSpeakerModeName(ECBase::ECString *outName)
 {
-    if (unk40 < 0)
+    if (speakerMode < 0)
     {
         return false;
     }
-    switch (unk40)
+    switch (speakerMode)
     {
     case 0:
         outName->Assign(L"RAW");
@@ -2312,7 +2312,7 @@ void EclipsePrivate::CContentRenderer_FMOD::Update(float dt)
 }
 
 // FUNCTION: 0x005C1A40
-void *__cdecl GetReverbChannelGroup(unsigned int index)
+EclipsePrivate::ReverbChannelGroup *__cdecl GetReverbChannelGroup(unsigned int index)
 {
     using namespace EclipsePrivate;
     if (index < g_reverbChannelGroups.InlineSize())
@@ -2366,10 +2366,10 @@ void EclipsePrivate::CContentRenderer_FMOD::Pause()
 {
     if (g_fmodUp != 0)
     {
-        FMOD::ChannelGroup **group = (FMOD::ChannelGroup **)GetReverbChannelGroup(0);
-        if (group != 0 && *group != 0)
+        EclipsePrivate::ReverbChannelGroup *reverb = GetReverbChannelGroup(0);
+        if (reverb != 0 && reverb->group != 0)
         {
-            (*group)->setPaused(true);
+            reverb->group->setPaused(true);
         }
     }
 }
@@ -2379,10 +2379,10 @@ void EclipsePrivate::CContentRenderer_FMOD::Resume()
 {
     if (g_fmodUp != 0)
     {
-        FMOD::ChannelGroup **group = (FMOD::ChannelGroup **)GetReverbChannelGroup(0);
-        if (group != 0 && *group != 0)
+        EclipsePrivate::ReverbChannelGroup *reverb = GetReverbChannelGroup(0);
+        if (reverb != 0 && reverb->group != 0)
         {
-            (*group)->setPaused(false);
+            reverb->group->setPaused(false);
         }
     }
 }
@@ -2494,12 +2494,12 @@ bool EclipsePrivate::CContent_FMOD::GetProperty(ECBase::ECString *name, void *va
 
 // From src/Audio/0x005C1F80_EclipsePrivate_CContent_FMOD_GetParameter.cpp
 // FUNCTION: 0x005C1F80
-FMOD::EventParameter *EclipsePrivate::CContent_FMOD::GetParameter(void *param)
+FMOD::EventParameter *EclipsePrivate::CContent_FMOD::GetParameter(ECBase::ECString *param)
 {
     if (event != 0)
     {
         FMOD::EventParameter *out = 0;
-        ECBase::PoolCharString name = static_cast<ECBase::ECString *>(param)->ToNarrow();
+        ECBase::PoolCharString name = param->ToNarrow();
         if (event->getParameter(name.c_str(), (&out)) == 0)
         {
             return out;
@@ -2982,7 +2982,7 @@ done:
 
 // From src/Audio/0x005C3530_EclipsePrivate_CContent_FMOD_SetParameter.cpp
 // FUNCTION: 0x005C3530
-bool EclipsePrivate::CContent_FMOD::SetParameter(void *name, float value, bool seek)
+bool EclipsePrivate::CContent_FMOD::SetParameter(ECBase::ECString *name, float value, bool seek)
 {
     if (event != 0)
     {
@@ -2991,12 +2991,12 @@ bool EclipsePrivate::CContent_FMOD::SetParameter(void *name, float value, bool s
         {
             if (seek)
             {
-                float *sp = (float *)&seek;
-                if (p->getSeekSpeed(sp) == 0)
+                float speed;
+                if (p->getSeekSpeed(&speed) == 0)
                 {
                     p->setSeekSpeed(0.0f);
                     p->setValue(value);
-                    p->setSeekSpeed(*sp);
+                    p->setSeekSpeed(speed);
                 }
                 return true;
             }
@@ -3008,15 +3008,16 @@ bool EclipsePrivate::CContent_FMOD::SetParameter(void *name, float value, bool s
 
 // From src/Audio/0x005C35B0_EclipsePrivate_CContent_FMOD_GetParameterIndex.cpp
 // FUNCTION: 0x005C35B0
-int EclipsePrivate::CContent_FMOD::GetParameterIndex(void *name)
+int EclipsePrivate::CContent_FMOD::GetParameterIndex(ECBase::ECString *name)
 {
     if (event != 0)
     {
         FMOD::EventParameter *p = GetParameter(name);
         if (p != 0)
         {
-            if (p->getInfo((int *)&name, 0) == 0)
-                return (int)name;
+            int index;
+            if (p->getInfo(&index, 0) == 0)
+                return index;
         }
     }
     return -1;
@@ -4022,7 +4023,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
         if (speaker == FMOD_SPEAKERMODE_7POINT1 && settings->limitSurroundTo51)
             speaker = FMOD_SPEAKERMODE_5POINT1;
         if (g_fmodSystem->setSpeakerMode(speaker) == FMOD_OK)
-            unk40 = speaker;
+            speakerMode = speaker;
         ECBase::ECString name("Invalid");
         GetSpeakerModeName(&name);
         if (!IsLogSuppressed() && EngineServices::Get())
@@ -4067,7 +4068,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
         if (result == FMOD_ERR_OUTPUT_ALLOCATED)
         {
             g_fmodSystem->setSpeakerMode(FMOD_SPEAKERMODE_STEREO);
-            unk40 = FMOD_SPEAKERMODE_STEREO;
+            speakerMode = FMOD_SPEAKERMODE_STEREO;
             result = g_fmodEventSystem->init(settings->maxEventChannels, FMOD_INIT_SOFTWARE_OCCLUSION, output,
                                              FMOD_EVENT_INIT_NORMAL);
         }

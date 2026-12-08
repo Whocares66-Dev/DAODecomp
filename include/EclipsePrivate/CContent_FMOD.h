@@ -53,9 +53,9 @@ class CContent_FMOD : public EclipsePrivate::CContent
     virtual bool SetCustomRolloffMaxDistance(float maxDistance);     // override slot 28, matched, 0x005C0790
     virtual bool GetParameterInfoByIndex(int index, ParamInfo *out); // override slot 29, matched, 0x005BF7A0
     virtual bool SetParameterByIndex(int index, const void *param);  // override slot 30, matched, 0x005BF820
-    virtual bool SetParameter(void *name, float value,
+    virtual bool SetParameter(ECBase::ECString *name, float value,
                               bool seek);      // override slot 31, matched, 0x005C3530
-    virtual int GetParameterIndex(void *name); // override slot 32, matched, 0x005C35B0
+    virtual int GetParameterIndex(ECBase::ECString *name); // override slot 32, matched, 0x005C35B0
     virtual bool GetProperty(ECBase::ECString *name,
                              void *value);                          // override slot 33, matched, 0x005C1EB0
     virtual bool ApplyReverbInstance();                             // override slot 34, 0x005C1B40
@@ -77,7 +77,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
     void RemoveCallbackAndStop();
     bool HasEvent(bool anyState);
     bool GetEventFromSystem(int param_1);
-    FMOD::EventParameter *GetParameter(void *param);
+    FMOD::EventParameter *GetParameter(ECBase::ECString *param);
     ECBase::ECString reverbPresetName; // +0x70
     ECBase::ECString categoryName;     // +0x8C
     FMOD::Event *event;                // +0xA8

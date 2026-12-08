@@ -27,7 +27,7 @@ class CameraRig
     CCObject *FindObject(unsigned int objectId);          // 0x006C2850
     void FlagControllerBlocked();                         // 0x006C2930
     Math::Vector4f *GetBehaviourCentre(Math::Vector4f *out, CameraRigBehaviour *record);   // 0x006C2950
-    bool GetCutsceneCameraView(void *outPosition, float *outOrientation,
+    bool GetCutsceneCameraView(float *outPosition, float *outOrientation,
                                float *outFov);                    // 0x006C2320
     float GetObjectFade(unsigned int objectId);                   // 0x006C2550
     Math::Vector4f *GetOrbitCentre(Math::Vector4f *out);                              // 0x006C31A0
@@ -71,7 +71,7 @@ class CameraRig
     bool StartShake(float frequencyX, float frequencyY, float amplitudeX, float amplitudeY,
                     float seconds);                              // 0x006C2390
     void Update(float dtSeconds);                                // 0x006C4C60
-    bool UpdateCutsceneCamera(float dt, void *record);           // 0x006C27B0
+    bool UpdateCutsceneCamera(float dt, CameraRigBehaviour *record);           // 0x006C27B0
     bool UpdateOrbit(float dt, CameraRigBehaviour *behaviour);   // 0x006C2C20
     bool UpdateLookAt(float dt, CameraRigBehaviour *record);                   // 0x006C3010
     bool UpdatePositionBlend(float dt, CameraRigBehaviour *b);   // 0x006C2580

@@ -145,7 +145,7 @@ bool EclipsePrivate::CContent::vf3C(int, int, int)
 }
 
 // the exe folds this trivial body with bytes 83c8ffc20400 (0x00401E40)
-int EclipsePrivate::CContent::GetParameterIndex(void *)
+int EclipsePrivate::CContent::GetParameterIndex(ECBase::ECString *)
 {
     return -1;
 }
@@ -163,7 +163,7 @@ bool EclipsePrivate::CContent::GetInfo(float *, int *, int *)
 }
 
 // the exe folds this trivial body with bytes 32c0c20c00cc (0x004137D0)
-bool EclipsePrivate::CContent::SetParameter(void *, float, bool)
+bool EclipsePrivate::CContent::SetParameter(ECBase::ECString *, float, bool)
 {
     return 0;
 }

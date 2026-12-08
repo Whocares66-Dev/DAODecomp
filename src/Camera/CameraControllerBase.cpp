@@ -67,7 +67,7 @@ static inline void ReleaseCursor(EclipseGame *game)
 
 static inline void ReadClientRect(EclipseGame *game, Rect &rect)
 {
-    game->platform->GetClientRect(&rect.x);
+    game->platform->GetClientRect(&rect);
 }
 
 // FUNCTION: 0x007EDB60

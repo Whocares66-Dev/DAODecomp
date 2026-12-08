@@ -88,8 +88,8 @@ class SaveGame
                                                 Gff4::RootedFile *writer);            // 0x0074A170
     static unsigned int __cdecl MakeAppearanceHeroTemplate(Gff4::RootedFile *writer); // 0x0074A1A0
 
-    int unk0;                             // +0x0: zeroed 0x00642BA8
-    int unk4;                             // +0x4
+    unsigned __int64 timestamp;           // +0x0: zeroed 0x00642BA8; NewSaveGame / ReturnToStartMenu store
+                                          // Clock::Microseconds() here
     unsigned char *fileBuffer;            // +0x8 (structs.csv)
     unsigned int fileSize;                // +0xC
     Gff4::RootedFile *saveFile;           // +0x10 (structs.csv)

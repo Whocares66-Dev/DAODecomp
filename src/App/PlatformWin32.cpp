@@ -19,6 +19,7 @@
 #include "Console/Console.h"
 #include "InputModes.h"
 #include "EclipseGame.h"
+#include "Rect.h"
 #include "OnlineFeatures.h"
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
@@ -312,15 +313,15 @@ void Eclipse::PlatformWin32::ShowMainWindow()
 }
 
 // FUNCTION: 0x00413DD0
-void *Eclipse::PlatformWin32::GetClientRect(int *out)
+Rect *Eclipse::PlatformWin32::GetClientRect(Rect *out)
 {
     RECT rc;
     ::GetClientRect(mainWindow, &rc);
-    out[0] = rc.left;
+    out->x = rc.left;
     int w = rc.right - rc.left;
-    out[1] = rc.top;
-    out[2] = w;
-    out[3] = rc.bottom - rc.top;
+    out->y = rc.top;
+    out->w = w;
+    out->h = rc.bottom - rc.top;
     return out;
 }
 
@@ -976,8 +977,8 @@ void Eclipse::PlatformWin32::SetCursorByName(ECBase::ECString *name)
         {
             local_2c.append(L".cur");
         }
-        void **p = &cursors.GetOrDefault(local_2c);
-        HCURSOR hCursor = (HCURSOR)*p;
+        HICON__ **p = &cursors.GetOrDefault(local_2c);
+        HCURSOR hCursor = *p;
         if (hCursor != 0 && hCursor != currentCursor)
         {
             SetCursor(hCursor);
@@ -990,7 +991,7 @@ void Eclipse::PlatformWin32::SetCursorByName(ECBase::ECString *name)
 void Eclipse::PlatformWin32::LoadCursorFile(const ECBase::ECString &name)
 {
     ECBase::ECString file = ECFileAccess::Aliases::Get()->Path(ECBase::ECString(L"CURSORS:") + name.ToLowerAscii());
-    void *cursor = LoadImageW(NULL, file.c_str(), 2, 0, 0, 0x10);
+    HCURSOR cursor = (HCURSOR)LoadImageW(NULL, file.c_str(), 2, 0, 0, 0x10);
     if (!cursor)
         GetLastError();
     cursors.Insert(name.ToLowerAscii(), cursor);
@@ -1126,10 +1127,10 @@ Eclipse::PlatformWin32::PlatformWin32(HINSTANCE__ *hInstance, HICON__ *arg2, int
 // FUNCTION: 0x004169B0
 Eclipse::PlatformWin32::~PlatformWin32()
 {
-    WStringMap<void *>::Iterator i;
+    WStringMap<HICON__ *>::Iterator i;
     for (cursors.Begin(i); i.valid; cursors.Next(i))
     {
-        DestroyCursor((HCURSOR)cursors.Value(i));
+        DestroyCursor(cursors.Value(i));
     }
 }
 
@@ -1139,4 +1140,4 @@ HWND__ *Eclipse::PlatformWin32::vf10()
     return mainWindow;
 }
 
-// FUNCTION: 0x004601F0 WStringMap<void *>::Insert
+// FUNCTION: 0x004601F0 WStringMap<HICON__ *>::Insert

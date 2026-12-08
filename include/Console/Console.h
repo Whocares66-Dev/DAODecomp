@@ -38,13 +38,13 @@ class Console : public IConsole
   public:
     virtual bool BindKey(unsigned short key, const ECBase::ECString &command); // 0x00843E70
     virtual bool UnbindKey(unsigned short key);                                // 0x00843EC0
-    virtual void *OnCharacter(unsigned short ch);                              // 0x00844420
+    virtual ECBase::ECString *OnCharacter(unsigned short ch);                    // 0x00844420
     virtual const ECBase::ECString &ExecuteCommand(const ECBase::ECString &line,
                                                    bool quiet); // 0x008425C0
     virtual const ECBase::ECString &ExecuteStream(WideStringStream *stream,
                                                   bool quiet); // 0x00840DB0
     virtual void NavigateHistory(bool previous);               // 0x00841B20
-    virtual void *GetMatchingNames(ECBase::ECString *prefix);              // 0x00843AF0
+    virtual ECBase::ECDynArray<ECBase::ECString> *GetMatchingNames(ECBase::ECString *prefix); // 0x00843AF0
     virtual int GetLineHeight();                               // 0x00840D40
     virtual void SetViewportHeight(int height);                // 0x00840D60
     virtual void SetDisabled(bool disabled);                   // 0x00840D70
@@ -92,12 +92,12 @@ class Console : public IConsole
     static ECBase::ECString s_result;
 
     WStringMap<ConsoleFunc *> nameMap; // +0x4
-    Map<int, void *> treeA;            // +0x30
-    Map<int, void *> treeB;            // +0x44
+    Map<int, ConsoleString *> treeA;            // +0x30
+    Map<int, ConsoleString *> treeB;            // +0x44
     ECBase::ECDynArray<ConsoleString *> messages;
     ECBase::ECDynArray<MessagePosition *> messagePositions;
     Graphics::IFont *font;
-    Renderer::RenderContext * unk7C;
+    Renderer::RenderContext *renderContext;
     Online::TextTable keyBindingTable;
     ECBase::ECDynArray<ECBase::ECString> queuedLines;
     ECBase::ECDynArray<ECBase::ECString> history;

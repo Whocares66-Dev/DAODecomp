@@ -299,7 +299,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 // FUNCTION: 0x00642BA0
-SaveGame::SaveGame() : unk0(0), unk4(0), fileBuffer(0), fileSize(0), saveFile(0), metaFile(0)
+SaveGame::SaveGame() : timestamp(0), fileBuffer(0), fileSize(0), saveFile(0), metaFile(0)
 {
 }
 

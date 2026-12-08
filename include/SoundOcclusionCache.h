@@ -13,7 +13,7 @@ class SoundOcclusionCache
     void Invalidate();     // 0x00A2C560
     SoundOcclusionCache(); // 0x00A2C5A0
     unsigned char Query(float *from, float *to, float *outValue,
-                        int *outFlag); // 0x00A2C700
+                        float *outFlag); // 0x00A2C700
 
     float unk0;                                              // +0x0: the constructor stores 0.0f with fstp
     ECBase::ECDynArray<Math::CollisionOutputParameter> hits; // +0x4: its count constructor 0x005D1DA0 (the constructor)

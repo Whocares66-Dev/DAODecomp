@@ -291,11 +291,11 @@ float SoundManager::VolumeSliderToDecibels(float slider)
 
 // From src/Audio/0x005B6210_SoundManager_SetCategory.cpp
 // FUNCTION: 0x005B6210
-bool SoundManager::SetCategory(void *name, float *gain, float *volume, float *pitch)
+bool SoundManager::SetCategory(ECBase::ECString *name, float *gain, float *volume, float *pitch)
 {
     if (renderer)
     {
-        return renderer->SetCategory(*static_cast<const ECBase::ECString *>(name), gain, volume, pitch);
+        return renderer->SetCategory(*name, gain, volume, pitch);
     }
     return false;
 }
@@ -418,7 +418,7 @@ bool SoundManager::FlushListenerPosition()
         p.z = r->listenerPosition.z;
         if (Vector3::NotEquals((const Vector3 *)this, (&p)))
         {
-            renderer->SetListenerPosition((const float *)this);
+            renderer->SetListenerPosition(&listenerPosition.x);
             return true;
         }
     }
@@ -563,7 +563,7 @@ bool SoundEventInstance::Resume()
 }
 
 // FUNCTION: 0x005B66B0
-bool SoundEventInstance::SetParameter(void *name, float value, bool arg)
+bool SoundEventInstance::SetParameter(ECBase::ECString *name, float value, bool arg)
 {
     if (content != 0)
         return content->SetParameter(name, value, arg);
@@ -571,7 +571,7 @@ bool SoundEventInstance::SetParameter(void *name, float value, bool arg)
 }
 
 // FUNCTION: 0x005B66E0
-int SoundEventInstance::GetParameterIndex(void *name)
+int SoundEventInstance::GetParameterIndex(ECBase::ECString *name)
 {
     if (content != 0)
         return content->GetParameterIndex(name);
@@ -1063,11 +1063,11 @@ bool MusicController::PlayTrack(SoundEventInstance::MusicTrack *trackInfo)
     {
         if (info->delay <= 0.0f)
         {
-            return this->theme->SetTrack(&info->name, *reinterpret_cast<const bool *>(&info->returnToMain), false);
+            return this->theme->SetTrack(&info->name, info->returnToMain, false);
         }
         this->pendingTrack.name = info->name;
         this->pendingTrack.delay = info->delay;
-        this->pendingTrack.returnToMain = *reinterpret_cast<const bool *>(&info->returnToMain);
+        this->pendingTrack.returnToMain = info->returnToMain;
         return true;
     }
     return false;
@@ -1169,7 +1169,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         {
             if (rand() % 100 > s_testPercent)
                 return;
-            occlusionCache.Query(&b.x, &a.x, &occ, (int *)&dist);
+            occlusionCache.Query(&b.x, &a.x, &occ, &dist);
         }
         else
         {
@@ -1673,7 +1673,7 @@ unsigned char SoundEventInstance::UpdateDucks(float dt)
         if (d != 0)
         {
             d->Update(dt);
-            if (!SoundManager::Get()->SetCategory(d, &d->gainNow, 0, &d->pitchNow))
+            if (!SoundManager::Get()->SetCategory(&d->category, &d->gainNow, 0, &d->pitchNow))
                 result = 0;
         }
     }
@@ -2703,7 +2703,7 @@ bool SoundManager::EventExists(ECBase::ECString *name)
                 {
                     ECBase::PoolCharString d = sub.ToNarrow();
                     const char *dp = d.c_str();
-                    unsigned char buf[16];
+                    char buf[16];
                     int n = 0;
                     unsigned char c;
                     const unsigned char *p = pb;
@@ -2713,7 +2713,7 @@ bool SoundManager::EventExists(ECBase::ECString *name)
                         if (c == 0 || c == 0x3b)
                         {
                             buf[n] = 0;
-                            if (strcmp((const char *)buf, dp) == 0)
+                            if (strcmp(buf, dp) == 0)
                             {
                                 return true;
                             }

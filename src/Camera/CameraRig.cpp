@@ -130,7 +130,7 @@ bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour *b)
 
 // From src/Camera/0x006C2320_CameraRig_GetCutsceneCameraView.cpp
 // FUNCTION: 0x006C2320
-bool CameraRig::GetCutsceneCameraView(void *outPosition, float *outOrientation, float *outFov)
+bool CameraRig::GetCutsceneCameraView(float *outPosition, float *outOrientation, float *outFov)
 {
     if (cutscenePlayer->state == 3)
     {
@@ -356,7 +356,7 @@ bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
 
 // From src/Camera/0x006C27B0_CameraRig_UpdateCutsceneCamera.cpp
 // FUNCTION: 0x006C27B0
-bool CameraRig::UpdateCutsceneCamera(float dt, void *record)
+bool CameraRig::UpdateCutsceneCamera(float dt, CameraRigBehaviour *record)
 {
     float fov;
     __declspec(align(16)) float orient[4];

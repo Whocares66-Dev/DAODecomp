@@ -196,7 +196,7 @@ class CClientExoApp : public SmartData::SmartObject
     void PlayStartupMoviesOrReturnToStartMenu();                                            // 0x005DD5A0
     void SendResumeGame();                                                                  // 0x005D5FD0
     ModuleInfo *LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name); // 0x005D7840
-    void RefreshModuleInfoList(void *moduleInfoList);                                       // 0x005DCD00
+    void RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modules);                                       // 0x005DCD00
 
     // fields: data/structs.csv (CClientExoApp), each with the instruction that
     // reaches it

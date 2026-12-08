@@ -461,8 +461,8 @@ bool CameraControllerExplore::PanClearsLevel(const Math::Vector4f *pos)
     bool result = true;
     if (roomLevel == 0)
     {
-        float offset[4];
-        Math::Vector4f *focusOffset = GetFocusOffset(reinterpret_cast<Math::Vector4f *>(offset));
+        Math::Vector4f offset;
+        Math::Vector4f *focusOffset = GetFocusOffset(&offset);
         CameraRig *r = rig;
         Math::Vector4f local;
         __m128 offsetValue = focusOffset->v;

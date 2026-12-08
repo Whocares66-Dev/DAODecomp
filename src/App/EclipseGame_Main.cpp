@@ -505,7 +505,7 @@ int UpdateSplashScreenTask::Execute(float dt)
         this->splash->Slot6();
     }
     this->splash->Slot7();
-    delete (Multithreading::Task *)this;
+    delete this;
     return 3;
 }
 
@@ -941,7 +941,7 @@ const wchar_t *Eclipse::ShutdownTask::GetName()
 // FUNCTION: 0x004027C0
 Rect *EclipseGame::GetClientRect(Rect *out)
 {
-    platform->GetClientRect((int *)(out));
+    platform->GetClientRect(out);
     return out;
 }
 
@@ -1013,8 +1013,8 @@ SmartData::SmartObject *IGUISystem::Clone()
 // FUNCTION: 0x00402C10
 void IGUISystem::RegisterClass()
 {
-    int *p = (int *)StaticClassIdPtr();
-    if (*p == -1)
+    Messages::ClassInfo *p = StaticClassIdPtr();
+    if (p->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }
@@ -1328,7 +1328,7 @@ int Eclipse::ShutdownTask::Execute(float dt)
     }
     EclipseGame::Get()->ShutdownSystems();
     Multithreading::ThreadManager::Get()->RequestShutdown();
-    delete (Multithreading::Task *)this;
+    delete this;
     return 3;
 }
 
@@ -2252,7 +2252,7 @@ int Eclipse::InitializeTask::Execute(float dt)
         Multithreading::ThreadManager::Get()->RequestShutdown();
         result = 5;
     }
-    delete (Multithreading::Task *)this;
+    delete this;
     return result;
 }
 

@@ -160,7 +160,7 @@ int CCSoundObject::ReadFields(CResGFF *reader, unsigned int *structRef, unsigned
     CCObject::ReadFields(reader, structRef, mode);
     __declspec(align(16)) int unused = mode;
     int success;
-    CResGFF *gff = (CResGFF *)reader;
+    CResGFF *gff = reader;
     SetActive(gff->ReadFieldINT(structRef, "Active", &success, active) != 0);
     {
         sound = gff->ReadFieldCExoString(structRef, "Sound", &success, L"");

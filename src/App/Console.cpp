@@ -22,12 +22,12 @@ typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
 typedef ConsoleNameMap::_Mybase ConsoleNameTree;
 
 // The int-keyed line maps delete their ConsoleString* values and clear (0x007F93A0).
-template void Map<int, void *>::Tree::_Mybase::_Erase(Map<int, void *>::Tree::_Nodeptr);
+template void Map<int, Console::ConsoleString *>::Tree::_Mybase::_Erase(Map<int, Console::ConsoleString *>::Tree::_Nodeptr);
 
-template <> void Map<int, void *>::DeleteValues()
+template <> void Map<int, Console::ConsoleString *>::DeleteValues()
 {
     for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete static_cast<Console::ConsoleString *>(it->second);
+        delete it->second;
     entries.clear();
 }
 
@@ -77,7 +77,7 @@ namespace ECResMan
 } // namespace ECResMan
 template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
 
-static inline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::Iterator &it)
+static inline void BeginConsoleLines(Map<int, Console::ConsoleString *> &lines, Map<int, Console::ConsoleString *>::Iterator &it)
 {
     if (lines.entries.size() == 0)
     {
@@ -136,7 +136,7 @@ void Console::Console::GetLineScreenPosition(int *outX, int *outY, int mode, int
 // FUNCTION: 0x00840D20
 void Console::Console::SetField_0x7C(Renderer::RenderContext * value)
 {
-    unk7C = value;
+    renderContext = value;
 }
 
 // From src/App/0x00840D30_Console_Console_SetFont.cpp
@@ -252,7 +252,7 @@ void Console::Console::PrintCompletions()
         unsigned int count = matchingFunctions.InlineSize();
         unsigned int index = static_cast<unsigned int>(completionIndex) % count;
         completionIndex = index;
-        PrintAt(const_cast<ECBase::ECString *>(&matchingFunctions[index]->vf0C()), i + 2, 0, s_lineDuration);
+        PrintAt(const_cast<ECBase::ECString *>(&matchingFunctions[index]->GetName()), i + 2, 0, s_lineDuration);
         ++completionIndex;
         ++i;
     } while (i < n);
@@ -274,7 +274,7 @@ void Console::Console::ExtendToCommonPrefix()
         unsigned int n = matchingFunctions.InlineSize();
         for (i = 0; i < n; ++i)
         {
-            const ECBase::ECString &s = matchingFunctions[i]->vf0C();
+            const ECBase::ECString &s = matchingFunctions[i]->GetName();
             if (s.length() <= pos)
             {
                 more = false;
@@ -464,11 +464,11 @@ void Console::Console::DrawStrings()
     int x;
     int y;
     {
-        Map<int, void *>::Iterator it;
+        Map<int, ConsoleString *>::Iterator it;
         for (BeginConsoleLines(treeA, it); it.valid; treeA.Next(it))
         {
             int index = treeA.Key(it);
-            ConsoleString *str = static_cast<ConsoleString *>(treeA.Value(it));
+            ConsoleString *str = treeA.Value(it);
             if (str != 0)
             {
                 GetLineScreenPosition(&x, &y, 0, index, 2.0f);
@@ -478,7 +478,7 @@ void Console::Console::DrawStrings()
         for (treeB.Begin(it); it.valid; treeB.Next(it))
         {
             int index = treeB.Key(it);
-            ConsoleString *str = static_cast<ConsoleString *>(treeB.Value(it));
+            ConsoleString *str = treeB.Value(it);
             if (str != 0)
             {
                 GetLineScreenPosition(&x, &y, 1, index, 2.0f);
@@ -496,7 +496,7 @@ void Console::Console::DrawStrings()
             font->DrawText(str->GetText(), x, y, str->GetColor());
         }
     }
-    font->Flush(unk7C);
+    font->Flush(renderContext);
 }
 
 // FUNCTION: 0x00841FD0
@@ -618,7 +618,6 @@ bool Console::Console::AddFunction(ConsoleFunc *func, const ECBase::ECString &na
 // FUNCTION: 0x00843090
 void PtrVector::DeleteAll(unsigned char release)
 {
-    std::vector<void *> &items = *reinterpret_cast<std::vector<void *> *>(this);
     size_t count = items.size();
     for (size_t i = 0; i < count; ++i)
     {
@@ -660,7 +659,7 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
         ++i;
     }
 
-    Map<int, void *> *rows;
+    Map<int, ConsoleString *> *rows;
     if (fromBottom == 0)
     {
         rows = &treeA;
@@ -721,7 +720,7 @@ int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, flo
 // Update calls both empty() instantiations out of line.
 template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 
-static inline void BeginStrings(Map<int, void *> &strings, Map<int, void *>::Iterator &it)
+static inline void BeginStrings(Map<int, Console::ConsoleString *> &strings, Map<int, Console::ConsoleString *>::Iterator &it)
 {
     if (strings.entries.size() == 0)
     {
@@ -745,11 +744,11 @@ void Console::Console::ExpireStrings()
     timer->Update(0.0f);
     float dt = timer->GetDeltaSeconds();
 
-    Map<int, void *>::Iterator it;
+    Map<int, ConsoleString *>::Iterator it;
     BeginStrings(treeA, it);
     while (it.valid)
     {
-        ConsoleString *s = (ConsoleString *)treeA.Value(it);
+        ConsoleString *s = treeA.Value(it);
         if (s != 0 && !s->Update(dt))
         {
             delete s;
@@ -762,7 +761,7 @@ void Console::Console::ExpireStrings()
     treeB.Begin(it);
     while (it.valid)
     {
-        ConsoleString *s = (ConsoleString *)treeB.Value(it);
+        ConsoleString *s = treeB.Value(it);
         if (s != 0 && !s->Update(dt))
         {
             delete s;
@@ -847,7 +846,7 @@ extern const unsigned short DAT_00AF02C0;
 
 // From src/App/0x00844420_Console_Console_OnCharacter.cpp
 // FUNCTION: 0x00844420
-void *Console::Console::OnCharacter(unsigned short ch)
+ECBase::ECString *Console::Console::OnCharacter(unsigned short ch)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -909,7 +908,7 @@ void Console::Console::HandleCharacter(unsigned short ch)
 }
 
 // FUNCTION: 0x00843AF0
-void *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
+ECBase::ECDynArray<ECBase::ECString> *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
 {
     Console *self = this;
     int count;
@@ -919,7 +918,7 @@ void *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
     for (unsigned i = 0; (int)i < count; ++i)
     {
         ConsoleFunc **p = self->matchingFunctions.GetOrDefault(i);
-        const ECBase::ECString &value = (*p)->vf0C();
+        const ECBase::ECString &value = (*p)->GetName();
         matchingNames.push_back(value);
     }
     return &matchingNames;
@@ -943,7 +942,7 @@ void Console::Console::AutoComplete()
         {
             inputLine = inputLine.CheckedSubstring(0, pos);
             inputLine =
-                (inputLine + (*matchingFunctions.At(0))->vf0C()) + ECBase::ECString(L" ");
+                (inputLine + (*matchingFunctions.At(0))->GetName()) + ECBase::ECString(L" ");
         }
         else if (matchingFunctions.InlineSize() > 1)
         {
@@ -972,7 +971,7 @@ void Console::Console::FindMatchingFunctions(ECBase::ECString *prefix)
             func = nameMap.Value(iter);
             if (func != 0)
             {
-                ECBase::ECString &name = const_cast<ECBase::ECString &>(func->vf0C());
+                ECBase::ECString &name = const_cast<ECBase::ECString &>(func->GetName());
                 if (name.PrefixEqualsNoCase(prefix, n) == true)
                 {
                     matchingFunctions.push_back(func);
@@ -1083,8 +1082,7 @@ bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::
 {
     Console *console = Console::Get();
     typedef const wchar_t *(*Command)(const wchar_t *);
-    ConsoleFunc *command = static_cast<ConsoleFunc *>(
-        TemplateConsoleFunc<Command>::Create(reinterpret_cast<const wchar_t *>(&name), func));
+    ConsoleFunc *command = TemplateConsoleFunc<Command>::Create(name, func);
     bool added = console->AddFunction(command, name);
     if (!added)
         delete command;
