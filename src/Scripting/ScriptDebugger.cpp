@@ -14,8 +14,6 @@
 #include <windows.h>
 #include <xstring>
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern const unsigned int DAT_00AF046C;
 
 static inline const wchar_t *WideChars(const ECBase::ECString &text)
@@ -1061,11 +1059,11 @@ void ScriptDebugger::SendFrameVariables(int frame)
     }
     else
     {
-        if (frame < 1 || frame > (limit = (machine = owner)->returnDepth) - 1)
+        if (frame < 1 || frame > (limit = owner->returnDepth) - 1)
             return;
-        _ReadWriteBarrier();
-        int returnDepth = machine->returnDepth;
-        framePC = machine->returnAddresses[returnDepth - frame];
+        machine = owner;
+        int index = machine->returnDepth - frame;
+        framePC = machine->returnAddresses[index];
     }
     int pc = *programCounter;
     int function = FindFunction(pc);
@@ -1332,20 +1330,18 @@ int ScriptDebugger::SelectFrame(int frame, int mode)
     int id;
     int pc;
     int fn;
-    CVirtualMachine *machine;
-    int limit;
     if (frame == 0)
     {
         id = *programCounter;
     }
     else
     {
-        if (frame < 1 || frame > (limit = (machine = owner)->returnDepth) - 1)
-        {
+        int depth;
+        if (frame < 1 || frame > (depth = owner->returnDepth) - 1)
             return 0;
-        }
-        int returnDepth = *(volatile int *)&machine->returnDepth;
-        id = machine->returnAddresses[returnDepth - frame];
+        CVirtualMachine *machine = owner;
+        int index = machine->returnDepth - frame;
+        id = machine->returnAddresses[index];
     }
     if (mode != 1 || ((pc = *programCounter) != -1 && id != -1 && (fn = FindFunction(pc)) != -1 &&
                       functionNames[fn].EqualsNoCase(L"#", mode) != 1))

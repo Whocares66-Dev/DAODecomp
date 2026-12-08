@@ -2,6 +2,8 @@
 // sizeof 0x50 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
 #include <xmmintrin.h>
+#include "Math/Vector3f.h"
+#include "Math/Color4f.h"
 #include "Quaternion.h"
 
 class __declspec(align(16)) TreeInstance
@@ -12,31 +14,13 @@ class __declspec(align(16)) TreeInstance
 
     int id; // +0x0 (copied by TreeInstanceArray::Resize 0x00A289C0)
     // +0x4..+0xF: natural alignment padding to 16-byte position
-    union {
-        __m128 position;
-        struct
-        {
-            float positionX; // +0x10
-            float positionY; // +0x14
-            float positionZ; // +0x18
-            float unk1C;     // +0x1C
-        };
-    };
-    Quaternion orientation; // +0x20 (multiplied with the room rotation by CExteriorChunk::BuildTreeForests)
-    float scale;            // +0x30 (copied by TreeInstanceArray::Resize 0x00A289C0)
-    union {
-        struct
-        {
-            int i34, i38, i3C, i40;
-        } tintBits;
-        struct
-        {
-            float tintRed;   // +0x34
-            float tintGreen; // +0x38
-            float tintBlue;  // +0x3C
-            float tintAlpha; // +0x40
-        };
-    };
+    // The constructor 0x00A28620 zeroes position's x, y, z (Vector3f's constructor), sets the orientation to
+    // (0, 0, 0, 1) and zeroes the tint (Color4f's constructor), member by member in this order; Resize copies the
+    // position with one movaps (Vector3f's assignment) and the tint as four dwords (Color4f's implicit assignment).
+    Vector3f position;          // +0x10
+    Quaternion orientation;     // +0x20 (multiplied with the room rotation by CExteriorChunk::BuildTreeForests)
+    float scale;                // +0x30 (copied by TreeInstanceArray::Resize 0x00A289C0)
+    Math::Color4f tint;         // +0x34
     unsigned char drawDistance; // +0x44 (copied by TreeInstanceArray::Resize 0x00A289C0)
     char pad_0045[0xB];         // +0x45 to the end, nothing proves a field
 };

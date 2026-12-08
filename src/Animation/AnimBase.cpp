@@ -412,12 +412,11 @@ bool AnimBase::SetPosition(Math::Vector4f *position)
 // FUNCTION: 0x00A5CDF0
 bool AnimBase::SetPosition(Vector3 *position)
 {
-    Math::Vector4f p;
     bool result = false;
-    AnimModelLods *lods = modelLods;
-    if (lods->currentModel != 0)
+    if (modelLods->currentModel != 0)
     {
-        Graphics::IBaseObject *model = (Graphics::IBaseObject *volatile &)lods->currentModel;
+        Graphics::IBaseObject *model = modelLods->currentModel;
+        Math::Vector4f p;
         p.x = position->x;
         p.y = position->y;
         p.z = position->z;
@@ -425,25 +424,16 @@ bool AnimBase::SetPosition(Vector3 *position)
         model->SetPlaceTeleport(&p);
         result = true;
     }
-    SoundEmitter *emitter = voiceEmitter;
-    if (emitter != 0 && !voiceAtListener)
+    SoundEmitter *e = voiceEmitter;
+    if (e != 0 && !voiceAtListener)
     {
-        __m128 cur = *(__m128 *)position;
-        p.x = 0.0;
-        p.y = 0.0;
-        p.z = 1.8f;
-        cur = _mm_add_ps(cur, p.v);
-        p.v = cur;
-        if (Vector3::NotEquals((Vector3 *)&emitter->position, (Vector3 *)&p))
-        {
-            Math::Vector4f *dst = &emitter->position;
-            dst->v = p.v;
-            emitter->dirty = 1;
-        }
+        __m128 p = *(__m128 *)position;
+        Math::Vector4f v(0.0f, 0.0f, 1.8f);
+        v.v = _mm_add_ps(p, v.v);
+        e->SetPosition(v);
     }
     return result;
 }
-
 // From src/Animation/0x00A5CEB0_AnimBase_LoadModel.cpp
 // FUNCTION: 0x00A5CEB0
 bool AnimBase::LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, Math::Vector4f *d, const Quaternion *e, int f)
