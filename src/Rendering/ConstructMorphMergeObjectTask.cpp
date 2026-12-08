@@ -251,26 +251,6 @@ RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *halfExtents, co
 
 }
 
-// Round each scaled coordinate to float before passing it to the physics
-// prototype.
-static Vector3f HalfOf(__m128 v)
-{
-    float *p = (float *)&v;
-    float a = p[0] * 0.5;
-    float b = p[1] * 0.5;
-    float c = p[2] * 0.5;
-    Vector3f r;
-    r.x = a;
-    r.y = b;
-    r.z = c;
-    return r;
-}
-
-static void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
-{
-    shape->collisionMask = owner;
-}
-
 namespace GraphicsStructures
 {
 extern int s_primitiveTopologies[7];
@@ -533,29 +513,6 @@ Graphics::Batch *GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDevice
 namespace GraphicsStructures
 {
 
-static void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
-{
-    Object *owner = static_cast<Object *>(object);
-    ObjectNode *node = owner->rootNode;
-    SetNodeTreeFloatParameter(node, name, value);
-}
-
-static void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object,
-                              const Math::VectorUA4f *value)
-{
-    Object *owner = static_cast<Object *>(object);
-    SetNodeTreeParameter(owner->rootNode, &name, value);
-}
-
-static unsigned int PackColorComponents(float a, float r, float g, float b)
-{
-    int ia = DAO_FloatToInt(a);
-    int ir = DAO_FloatToInt(r);
-    int ig = DAO_FloatToInt(g);
-    int ib = DAO_FloatToInt(b);
-    return ((((ir & 0xff) | (ia << 8)) << 8 | (ig & 0xff)) << 8) | (ib & 0xff);
-}
-
 } // namespace GraphicsStructures
 
 static inline bool LightmapRecordsEmpty(const std::vector<GraphicsStructures::LightmapRecord> *v)
@@ -660,11 +617,6 @@ extern PartitionDescription *s_partitionDescriptions;
 } // namespace ShadowMaps
 
 } // namespace Renderer
-
-static ECBase::ECString *EffectName(const ECBase::ECString &name)
-{
-    return const_cast<ECBase::ECString *>(&name);
-}
 
 // From
 // src/Rendering/0x00573880_GraphicsStructures_GraphicsStructuresManager_ApplyLightmapToExistingModel.cpp
@@ -1562,8 +1514,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
             parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         if (parser->Parse())
         {
-            result = reinterpret_cast<const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &>(
-                piVar7->TakeResult());
+            result = piVar7->TakeResult();
         }
         if (piVar7 != 0)
         {
