@@ -1263,7 +1263,7 @@ int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
 // FUNCTION: 0x00744A80
 LocString Command::GetDisplayName()
 {
-    unsigned int stringId;
+    int stringId;
     unsigned char hasName = 0;
     g_rules->GetBool(0x5e, type, 0x749a882a, &hasName);
     if (hasName)
@@ -1271,7 +1271,7 @@ LocString Command::GetDisplayName()
         if (type == 0x19 && (stringId = 0, data))
         {
             unsigned int row = data->GetInteger(0);
-            g_rules->GetInt(1, row, 0x3273f70d, (int *)&stringId);
+            g_rules->GetInt(1, row, 0x3273f70d, &stringId);
             if (stringId != 0)
                 return LocString(stringId);
             ECBase::ECString a;
@@ -1280,8 +1280,8 @@ LocString Command::GetDisplayName()
         }
         else
         {
-            unsigned int id2 = 0;
-            g_rules->GetInt(0x5e, type, 0x406341be, (int *)&id2);
+            int id2 = 0;
+            g_rules->GetInt(0x5e, type, 0x406341be, &id2);
             if (id2 != 0)
                 return LocString(id2);
             ECBase::ECString d;

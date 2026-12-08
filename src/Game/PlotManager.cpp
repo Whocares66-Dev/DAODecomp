@@ -77,7 +77,7 @@ static inline Plots *AsPlots(PlotManager *self)
 
 static inline TutorialControl *ModuleTutorialControl(CCModule *module)
 {
-    return module->field_0x498;
+    return module->tutorialControl;
 }
 
 static inline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)

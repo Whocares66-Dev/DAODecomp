@@ -147,7 +147,7 @@ class GameModeExplore : public GameMode
     void BeginScriptTargeting(int a0, float a1, float a2, int a3, int a4, int a5,
                               ECBase::ECString a6);         // 0x0070BB70
     void BeginTargeting(int ability, int caster, int item); // 0x0070BA30
-    bool CanMoveTo(void *param);                            // 0x0070C840
+    bool CanMoveTo(World::RaycastHit *param);                          // 0x0070C840
     void CastCursorRay();                                   // 0x0070B590
     void CheckTargeting();                                  // 0x00711E80
     void ClearAllGlow();                                    // 0x0070D410
@@ -162,9 +162,9 @@ class GameModeExplore : public GameMode
     static int GetPrimaryActionKind(CCObject *param_1);                    // 0x0070CAD0
     static int GetSecondaryActionKind(CCObject *object);                   // 0x0070CC50
     int GetTargetingStartObjectId();                                   // 0x0070C7D0
-    static int __cdecl IsCreatureTargetCandidate(void *creature);      // 0x0070BFA0
-    static int __cdecl IsHostileTargetCandidate(void *object);         // 0x0070EF20
-    static int __cdecl IsUsableObjectCandidate(void *obj);             // 0x0070EFA0
+    static int __cdecl IsCreatureTargetCandidate(CCObject *creature);      // 0x0070BFA0
+    static int __cdecl IsHostileTargetCandidate(CCObject *object);         // 0x0070EF20
+    static int __cdecl IsUsableObjectCandidate(CCObject *obj);             // 0x0070EFA0
     void MarkAimedArea();                                              // 0x00710B90
     int MoveTo(int id, const Math::Vector4f *dest, int mode);          // 0x0070BE80
     bool PerformActionOnTarget(CCObject *target, int kind, int flag);      // 0x00712830

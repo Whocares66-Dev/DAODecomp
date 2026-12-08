@@ -224,9 +224,9 @@ void GameMode::OnPausedChanged(bool paused)
         CCModule *m = g_clientExoApp->GetModule();
         if (m != 0)
         {
-            if (g_clientExoApp->GetModule()->field_0x498 != 0)
+            if (g_clientExoApp->GetModule()->tutorialControl != 0)
             {
-                g_clientExoApp->GetModule()->field_0x498->ClearPendingFlag();
+                g_clientExoApp->GetModule()->tutorialControl->ClearPendingFlag();
             }
         }
     }

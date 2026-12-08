@@ -1439,10 +1439,10 @@ CCModule::~CCModule()
         if (player)
             player->DestroyParty();
     }
-    if (field_0x498)
+    if (tutorialControl)
     {
-        delete field_0x498;
-        field_0x498 = 0;
+        delete tutorialControl;
+        tutorialControl = 0;
     }
     if (armyControl)
     {
@@ -1511,7 +1511,7 @@ CCModule::CCModule(ECBase::ECString n)
     : CGameObject(DAT_00B593FA, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false),
       eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
-      journal(0), armyControl(0), field_0x498(0)
+      journal(0), armyControl(0), tutorialControl(0)
 {
     idInfo = new ModuleIdInfo;
     arrival.areaTag.Assign(L"");
@@ -1553,7 +1553,7 @@ CCModule::CCModule(ECBase::ECString n)
     worldMap = new WorldMap;
     journal = new Journal;
     armyControl = new ArmyControl;
-    field_0x498 = new TutorialControl;
+    tutorialControl = new TutorialControl;
 }
 
 static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
@@ -1874,7 +1874,7 @@ int CCModule::Load()
     hostility.LoadMasterlist(this);
     worldMap->LoadMapResources();
     armyControl->LoadArmyInfosFromGda();
-    field_0x498->CallInitMessageReceiver();
+    tutorialControl->CallInitMessageReceiver();
 
     bool read = ReadFromSave();
     worldMap->ApplyLoadedMaps();

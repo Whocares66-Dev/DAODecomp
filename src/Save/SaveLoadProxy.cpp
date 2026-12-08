@@ -280,7 +280,7 @@ void SaveLoadProxy::PublishSavingEnabled()
     if (m != 0)
     {
         m = g_clientExoApp->GetModule();
-        if (m->field_0x498 != 0 && m->field_0x498->trainingMode != 0)
+        if (m->tutorialControl != 0 && m->tutorialControl->trainingMode != 0)
         {
             savingEnabled.Set(0);
         }

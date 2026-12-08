@@ -546,8 +546,8 @@ ECBase::ECString CCCreatureStats::GetClassName()
 // FUNCTION: 0x00719FC0
 void CCCreatureStats::SetClassName(int classId)
 {
-    unsigned int id = 0;
-    if (g_rules->GetInt(3, classId, 0x3273f70d, (int *)&id) == true)
+    int id = 0;
+    if (g_rules->GetInt(3, classId, 0x3273f70d, &id) == true)
         className.Set(LocString(id));
 }
 
@@ -563,8 +563,8 @@ void CCCreatureStats::SetClassHasMana(int param_1)
     C2DASource *table = g_rules->gdaStore->FindTable(3);
     if (table != 0)
     {
-        unsigned int local = 0;
-        table->GetIntByRowId(param_1, 0x34e302cf, (int *)&local);
+        int local = 0;
+        table->GetIntByRowId(param_1, 0x34e302cf, &local);
         classHasMana.Set(local != 0);
     }
 }
@@ -2313,8 +2313,8 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
             {
                 creature->GetParty()->UpdateSurvival();
             }
-            unsigned int local4c = 0;
-            g_rules->GetInt(1, ab, 0xde32796d, (int *)&local4c);
+            int local4c = 0;
+            g_rules->GetInt(1, ab, 0xde32796d, &local4c);
             ECBase::ECString local48;
             g_rules->GetString(0x6f, local4c, 0x70f463fa, &local48);
             if (!(unsigned char)animationTrees.map.count(local48))
@@ -2475,8 +2475,8 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECSt
                 {
                     creature->GetParty()->UpdateSurvival();
                 }
-                unsigned int local4c = 0;
-                g_rules->GetInt(1, ab, 0xde32796d, (int *)&local4c);
+                int local4c = 0;
+                g_rules->GetInt(1, ab, 0xde32796d, &local4c);
                 ECBase::ECString t;
                 g_rules->GetString(0x6f, local4c, 0x70f463fa, &t);
                 if ((unsigned char)animationTrees.map.count(t))
@@ -2583,9 +2583,9 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
         }
         if (slot <= 0x31)
         {
-            if (!tag.empty() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->field_0x498)
+            if (!tag.empty() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
             {
-                TutorialControl *tutorial = g_clientExoApp->GetModule()->field_0x498;
+                TutorialControl *tutorial = g_clientExoApp->GetModule()->tutorialControl;
                 tutorial->SendEvent(0x428, 0);
             }
 
