@@ -80,22 +80,6 @@ static __forceinline ArmyInfo *&ArmyListAt(ECBase::ECDynArray<ArmyInfo *> *list,
     return ECBase::ECDynArray<ArmyInfo *>::s_default;
 }
 
-struct SaveTemplate : Gff4::Template
-{
-    Gff4::Template *get()
-    {
-        return this;
-    }
-    SaveTemplate(unsigned int k) : Gff4::Template(k)
-    {
-    }
-};
-
-inline void AddFieldInline(SaveTemplate &local, unsigned int id, unsigned int v)
-{
-    local.get()->AddField(id, Gff4::FieldType(v));
-}
-
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x006FC3C0
@@ -605,11 +589,11 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x006FDE00
 unsigned int ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
 {
-    SaveTemplate local(0x49415450);
-    AddFieldInline(local, 0x41cc, 2);
-    AddFieldInline(local, 0x41cd, 2);
-    AddFieldInline(local, 0x41ce, 5);
-    AddFieldInline(local, 0x41cf, 1);
+    Gff4::Template local(0x49415450);
+    AddSaveField(local, 0x41cc, 2);
+    AddSaveField(local, 0x41cd, 2);
+    AddSaveField(local, 0x41ce, 5);
+    AddSaveField(local, 0x41cf, 1);
     return a->AddTemplate(&local);
 }
 
