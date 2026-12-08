@@ -226,25 +226,6 @@ static __forceinline void WriteJointLimit(Gff4::FlatRef *ref, unsigned int id, c
 #include "Gff4/TypeWord.h"
 #include <algorithm>
 
-namespace Gff4
-{
-static __forceinline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
-} // namespace Gff4
-static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Gff4/FlatListRef.h"

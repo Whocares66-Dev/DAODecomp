@@ -647,25 +647,6 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
     doc.SaveFile(filePath.ToNarrow().c_str());
 }
 
-namespace Gff4
-{
-static inline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
-} // namespace Gff4
-static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
 
 template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialVector>::~vector();

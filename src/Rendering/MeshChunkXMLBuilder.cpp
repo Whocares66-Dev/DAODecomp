@@ -154,26 +154,6 @@ int g_meshChunkTemplate = 0;
 
 static int s_additionalStreamTemplate = 0;
 
-namespace Gff4
-{
-static inline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
-} // namespace Gff4
-
-static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
 #include "WideStringStream.h"
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);

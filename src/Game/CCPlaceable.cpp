@@ -400,21 +400,6 @@ __forceinline bool IteratorValid(ItemIteratorHandle &it)
 
 } // namespace
 
-static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
-{
-    return a.y * b.y + b.x * a.x + offsetZ * b.z;
-}
-
-static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
-{
-    return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
-}
-
-static __forceinline float Square(float v)
-{
-    return v * v;
-}
-
 namespace Geometry
 {
 
