@@ -19,7 +19,6 @@
 #include "CSSubActionHandler.h"
 #include "SubActionProgress.h"
 #include "SubActions.h"
-#include "Abilities.h"
 #include "ClampedUnitFloat.h"
 #include "FormPackage.h"
 #include "CCCombatData.h"
@@ -236,11 +235,6 @@ static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, CSS
     col = (int)0x1de44006;
     ColumnInsertion::Append(firstColumns, col);
     self->combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
-}
-
-static inline Abilities *AsAbilities(CCCreature *creature)
-{
-    return reinterpret_cast<Abilities *>(creature);
 }
 
 static inline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -3235,7 +3229,7 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
     ev->type = ScriptConst::EVENT_TYPE_ABILITY_CAST_START;
     ev->creator = attrVal;
     ev->SetObject(0, attrVal);
-    AsAbilities(creature)->SetItemObjectForAbility(ev, ability, itemId, 1);
+    creature->SetItemObjectForAbility(ev, ability, itemId, 1);
     ev->SetObject(2, subAction->data->GetObject(0));
     ev->SetInteger(0, ability);
     DeliverNamedEvent(creature, ev, L"ability_core");
@@ -3260,7 +3254,7 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
     e3->type = ScriptConst::EVENT_TYPE_ABILITY_CAST_IMPACT;
     e3->creator = creature->CGameObject_data.Get();
     e3->SetObject(0, creature->CGameObject_data.Get());
-    AsAbilities(creature)->SetItemObjectForAbility(e3, castRecord->ability, castRecord->itemId, 1);
+    creature->SetItemObjectForAbility(e3, castRecord->ability, castRecord->itemId, 1);
     e3->SetObject(2, castRecord->targetId);
     e3->SetInteger(0, castRecord->ability);
     e3->SetInteger(1, castRecord->result);
@@ -3375,7 +3369,7 @@ static inline CDataArrays *ActionData(SubAction *subAction)
 
 static inline void SetPendingItem(CCCreature *creature, CScriptEvent *event, int ability, int itemId)
 {
-    AsAbilities(creature)->SetItemObjectForAbility(event, ability, itemId, 2);
+    creature->SetItemObjectForAbility(event, ability, itemId, 2);
 }
 
 // FUNCTION: 0x007A83F0

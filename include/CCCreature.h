@@ -628,6 +628,8 @@ class CCCreature : public CCObject, public ItemPossessor
     void StopMovement(bool setStopping);                // 0x006A9430
     bool SwingIsMainHand(void *event);                  // 0x0069E690
     void SwitchModalAbilityOff(unsigned int abilityId); // 0x006B9970
+    bool SetItemObjectForAbility(CDataArrays *data, int ability, int objectId,
+                                 int index); // 0x006A0DA0 (this unused: every caller passes the creature)
     void SyncPositionFromController();                  // 0x006B2220
     bool ThrottleUpdate(float *param_1);                // 0x006A5200
     void TickApproachTimer();                           // 0x006A2D10

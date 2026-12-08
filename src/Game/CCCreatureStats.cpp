@@ -16,7 +16,6 @@
 #include "CooldownManager.h"
 #include "CreatureProperty.h"
 #include "AbilityChains.h"
-#include "Abilities.h"
 #include "AIMaster.h"
 #include "GuiAbilityRecords.h"
 #include "LocString.h"
@@ -726,7 +725,7 @@ void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int a3)
         ev->type = 0x49;
         ev->creator = obj;
         ev->SetObject(0, obj);
-        reinterpret_cast<Abilities *>(creature)->SetItemObjectForAbility(ev, ability, a3, 1);
+        creature->SetItemObjectForAbility(ev, ability, a3, 1);
         ev->SetInteger(0, a2);
         ev->SetInteger(1, ability);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)obj, (int)obj, 10, ev);

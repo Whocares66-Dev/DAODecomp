@@ -268,7 +268,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "Ability.h"
 #include "AbilityChains.h"
 #include "AbilityInstance.h"
-#include "Abilities.h"
 #include "GuiAbilityRecords.h"
 #include "QuickslotEntry.h"
 #include "ECStack.h"

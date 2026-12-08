@@ -7,7 +7,6 @@
 #include "CCArea.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
-#include "Abilities.h"
 #include "AIMaster.h"
 #include "AnimModelLods.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
@@ -625,7 +624,7 @@ void CProjectile::QueueAbilityCastImpact(CGameObject *receiver, ECBase::ECDynArr
     ev->creator = CGameObject_data.Get();
     ev->SetObject(0, eventTargetId);
     ev->SetObject(1, 0xffffffff);
-    Abilities *ab = (Abilities *)receiver->GetCreature();
+    CCCreature *ab = receiver->GetCreature();
     if (ab != 0)
     {
         ab->SetItemObjectForAbility(ev, piVar1->ability, piVar1->itemId, 1);
