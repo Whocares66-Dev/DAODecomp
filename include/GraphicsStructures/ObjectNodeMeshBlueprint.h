@@ -52,7 +52,7 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     {
         return this;
     }
-    virtual ObjectNodeBlueprint *GetMeshBlueprint() // slot 27: the exe's folded return this (0x0079AF30)
+    virtual ObjectNodeMeshBlueprint *GetMeshBlueprint() // slot 27: the exe's folded return this (0x0079AF30)
     {
         return this;
     }

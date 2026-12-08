@@ -794,7 +794,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint
     return 0;
 }
 
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetMeshBlueprint()
+GraphicsStructures::ObjectNodeMeshBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetMeshBlueprint()
 {
     return 0;
 }
