@@ -542,3 +542,37 @@ D3DStateCache::Flush 0x0086F030 (a plain `for (p = GetData(); p != End(); ++p) s
 continue-per-case form 567 without its two volatile reads: register choice in cases 10 and 11);
 AtmosphereSky::Recompute 0x0055BFA0 and OrthogonalCamera::GetFrustumPlanes 0x00A254D0 (overlay-heavy, 515 and 1016
 without their volatiles; not rewritten).
+- A register choice that no plain form of a list reader reproduces can come from the shape of a matched sibling in
+  the same unit: CCArea::ReadStoreList 0x0067AC00 matches once written like ReadSoundList 0x0067DA40 (`CCArea *area =
+  this;`, both BlockRefs zeroed member-wise at the top, `goto fallback` / `goto done`, the list field and each element
+  copied member-wise from the returned pointer, `SetLocation(area, ...)`). Every `this`-based form gave the count ebx
+  and spilled `this` (425 bytes); the named copy of `this` takes ebx and the count goes to memory by itself. The
+  volatile count, the union slot and the placement-new `StoreConstruction` overlay (with its four helper types) are
+  gone; without the volatile VC8 packs the slots again (the first `new`'s temporary shares the handle's slot).
+- GUICharGen::AddAppearanceSlider 0x00739B10: `for (unsigned i = 0; i < defs->size(); ++i)` (size out of line, a
+  pointer parameter), the element read twice through `GetOrDefault(i)` (test, then select and `break`), `if (selected)`
+  after the loop (the not-found exit is threaded past it), `arr->push_back(slider)` in the caller (the slider's home is
+  the dead `defs` slot) and the two functor `Create` calls in an inline helper taking the setter member pointer by
+  value (its words are loaded before the getter's call). The volatile start pointer, the barrier, four
+  `inline_depth` pragmas and the hand-expanded push_back with its placement-new iterator are gone. With
+  `ECDynArray::GetOrDefault` the bytes are equal but the default element 0x00C36BB8 is referenced as
+  `ECDynArray<GUIPaperdoll::SliderEntry>::s_default`, which the address library names as the function's static; a
+  file-local accessor returns the library's name until it is renamed.
+- SpeedTreeModel::UpdateShaderConstants 0x00530DB0: the `fmod` spill is the float overload (above), the branch scale's
+  volatile goes once the leaf scale is its own named local (`float leafScale = ...` instead of reusing `scale`: the new
+  symbol moves the x87 operand order of `leafMeshDiffuseScale.z`), leaving one volatile on `leafCardDiffuseScale.x`
+  (2 bytes without it; statement order, declaration placement and the other locals' names do not move it).
+- Kept (round tc13, second list), best plain score and what differs: CSpeedTreeWind::LoadWnd 0x00A57680 (593: GFF
+  reads as an inline helper `Field *f = reader.GetTemplateView().FindFieldById(id); return reader.ReadFloat(f,
+  &defaultValue);` with the default a by-value parameter give the first half's slots, the result reload of
+  0x5607/0x5608 and the by-value `GetTemplateView()` temporaries in dead slots; still different: the two
+  vectors' slots are swapped, the first temporary's slot, and the cloth pairs, whose two defaults are zeroed before
+  either read with two view temporaries alive at once); CSSubActionHandler::PlayAnimation 0x007A4390 (460: every plain
+  form constant-propagates `result`, the exe keeps it in memory and reloads it for each `return result`, as for a
+  variable the optimizer does not track); CCArea::WalkLine 0x00685920 (242 with block-scoped temporaries: the frame
+  size is right but the `offset`/`direction` slots are swapped and `*width` is loaded before the `offset.x` store);
+  SubmissionStage::SubmitBatched 0x00470EB0 (589 for a plain `while` with `nodes[nodeIndex + 1]`: register choice
+  throughout); CCCreature::RefreshMeleeRing 0x006AC510 (about 1020 with or without its overlays: the ring pointer takes
+  esi where the exe keeps the index there); PerspectiveCamera::GetFrustumCorners 0x00A25C00 (570: x87 order of
+  `h * aspectRatio * correction`) and GetFrustumPlanes 0x00A25FF0 (222: frame 0x20 larger and the first sum's operand
+  order); OrthogonalCamera::GetFrustumPlanes and AtmosphereSky::Recompute not retried.

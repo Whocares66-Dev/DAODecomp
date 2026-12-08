@@ -65,10 +65,6 @@ unsigned int CharGenUpdateBeardMessage::GetType::s_guard;
 #include "String/String.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern CRules *g_rules;
 
 // Defined in src/Data/Attribute.cpp; keep body unseen here so VC8 does not CSE GetValueAddress calls.
@@ -2251,53 +2247,24 @@ struct PaperdollMemberFunction
     int adjustment;
 };
 
-struct SliderIterSlot
+// ECBase::ECDynArray::GetOrDefault with the slider list's default element under the name the address library gives
+// it (0x00C36BB8; GetOrDefault itself references ECDynArray<SliderEntry>::s_default, the same address).
+static __forceinline AppearanceSliderEntry *SliderEntryAt(ECBase::ECDynArray<AppearanceSliderEntry> *defs, unsigned i)
 {
-    void *ptr;
-};
-
-inline void *__cdecl operator new(size_t, SliderIterSlot slot) throw()
-{
-    return slot.ptr;
+    if (defs->RawFirst() != 0 && i < defs->size())
+        return &defs->ElementAt(i);
+    return &GUI::AddAppearanceSlider::s_defaultSliderEntry;
 }
 
-static __forceinline AppearanceSliders *ConfigureAndAppendSlider(
-    SmartData::Attribute<AppearanceSliders, SmartData::IndexedPointerMemberLookup> &sliders,
-    GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper, void *setFn, int setAdjust,
-    const PaperdollMemberFunction &getter)
+static __forceinline void BindSliderAccessors(GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper,
+                                              PaperdollMemberFunction setter, const PaperdollMemberFunction &getter)
 {
-    GUI::AppearanceSlider<float> *value = slider;
-    PaperdollMemberFunction temporary;
-    temporary.adjustment = setAdjust;
     slider->attr9c.getter = static_cast<SmartData::CustomPolicyHelpers::GetterFunctor<float> *>(
         SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, getter.function,
                                                                                               getter.adjustment));
     slider->attr9c.setter = static_cast<SmartData::CustomPolicyHelpers::SetterFunctor<float> *>(
-        SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(
-            paper, setFn, static_cast<const PaperdollMemberFunction &>(temporary).adjustment));
-
-    AppearanceSliders *arr = sliders.GetValueAddress();
-    if (arr->InlineSize() < arr->capacity())
-    {
-        GUI::AppearanceSlider<float> **end = arr->RawLast();
-        *end = slider;
-        arr->RawLastRef() = end + 1;
-    }
-    else
-    {
-        GUI::AppearanceSlider<float> **where = arr->RawLast();
-        if (arr->RawFirst() > where)
-            _invalid_parameter_noinfo();
-        AppearanceSliders::iterator end;
-        end._Mycont = arr;
-        end._Myptr = where;
-        // VC8 passes an explicit return buffer for the iterator. Reuse the setter's
-        // storage after both callbacks have been bound.
-        typedef std::vector<GUI::AppearanceSlider<float> *> SliderVector;
-        SliderIterSlot slot = {&temporary};
-        ::new (slot) SliderVector::iterator(arr->insert(end, value));
-    }
-    return arr;
+        SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, setter.function,
+                                                                                              setter.adjustment));
 }
 
 template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
@@ -2316,57 +2283,29 @@ template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorI
 void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group,
                                        ECBase::ECDynArray<AppearanceSliderEntry> *defs)
 {
-    unsigned i = 0;
-    unsigned count;
-    __pragma(inline_depth(0)) count = defs->size();
-    __pragma(inline_depth(255)) if (i < count)
+    AppearanceSliderEntry *selected = 0;
+    for (unsigned i = 0; i < defs->size(); ++i)
     {
-        unsigned offset = 0;
-        do
+        if (SliderEntryAt(defs, i)->id == sliderId)
         {
-            AppearanceSliderEntry *entry;
-            if (defs->RawFirst() == 0 || i >= defs->InlineSize())
-            {
-                entry = &GUI::AddAppearanceSlider::s_defaultSliderEntry;
-            }
-            else
-            {
-                entry = static_cast<AppearanceSliderEntry *volatile &>(defs->RawFirstRef()) + offset;
-            }
-            if (entry->id == sliderId)
-            {
-                AppearanceSliderEntry *selected;
-                if (defs->RawFirst() == 0 || i >= defs->InlineSize())
-                {
-                    selected = &GUI::AddAppearanceSlider::s_defaultSliderEntry;
-                }
-                else
-                {
-                    _ReadWriteBarrier();
-                    selected = defs->RawFirstRef() + i;
-                }
-                if (selected == 0)
-                    break;
-                AppearanceSlider<float> *slider = new AppearanceSlider<float>(
-                    group, static_cast<const TlkString *>(&selected->text), (paperdoll110->*selected->getter)(),
-                    selected->isInteger, selected->rangeMin, selected->rangeMax);
-                const PaperdollMemberFunction &setter =
-                    reinterpret_cast<const PaperdollMemberFunction &>(selected->setter);
-                AppearanceSliders *arr =
-                    ConfigureAndAppendSlider(attr134, slider, paperdoll110, setter.function, setter.adjustment,
-                                             reinterpret_cast<const PaperdollMemberFunction &>(selected->getter));
-                if (sliderId == 0x2a)
-                {
-                    int count = arr->InlineSize();
-                    beardSliderIndex = count - 1;
-                }
-                break;
-            }
-            ++i;
-            ++offset;
-            __pragma(inline_depth(0)) count = defs->size();
-            __pragma(inline_depth(255))
-        } while (i < count);
+            selected = SliderEntryAt(defs, i);
+            break;
+        }
+    }
+    if (selected != 0)
+    {
+        AppearanceSlider<float> *slider = new AppearanceSlider<float>(
+            group, static_cast<const TlkString *>(&selected->text), (paperdoll110->*selected->getter)(),
+            selected->isInteger, selected->rangeMin, selected->rangeMax);
+        BindSliderAccessors(slider, paperdoll110, reinterpret_cast<const PaperdollMemberFunction &>(selected->setter),
+                            reinterpret_cast<const PaperdollMemberFunction &>(selected->getter));
+        AppearanceSliders *arr = attr134.GetValueAddress();
+        arr->push_back(slider);
+        if (sliderId == 0x2a)
+        {
+            int count = arr->InlineSize();
+            beardSliderIndex = count - 1;
+        }
     }
 }
 
