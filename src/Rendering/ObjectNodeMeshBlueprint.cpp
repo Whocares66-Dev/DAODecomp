@@ -151,11 +151,9 @@ unsigned char ObjectNodeMeshBlueprint::GetUseVariationTint()
 }
 
 // FUNCTION: 0x0057CF30
-void ObjectNodeMeshBlueprint::CollectMaterialNames(std::vector<std::wstring> *names)
+void ObjectNodeMeshBlueprint::CollectMaterialNames(std::vector<ECBase::ECString> *names)
 {
-    // The inherited declaration still uses std::wstring. Its callers pass a
-    // vector of ECStrings.
-    std::vector<ECBase::ECString> *materialNames = reinterpret_cast<std::vector<ECBase::ECString> *>(names);
+    std::vector<ECBase::ECString> *materialNames = names;
     if (!materialName.empty())
     {
         if (!materialName.EndsWithNoCase(L".mao", 4))

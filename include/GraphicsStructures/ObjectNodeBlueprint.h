@@ -71,7 +71,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                          // 0x005C5E80; no name known (folded return false);
     // The mesh override retains this signature. Callers supply a vector of
     // ECStrings.
-    virtual void CollectMaterialNames(std::vector<std::wstring> *names); // new: slot 9 (+0x24) of the table for
+    virtual void CollectMaterialNames(std::vector<ECBase::ECString> *names); // new: slot 9 (+0x24) of the table for
                                                                          // Graphics::IMemoryFootprint at 0x00571AC0;
     virtual unsigned char GetUseVariationTint();                         // new: slot 10 (+0x28) of the table for
                                                  // Graphics::IMemoryFootprint at 0x005C5E80; named

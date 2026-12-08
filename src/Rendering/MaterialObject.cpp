@@ -188,7 +188,7 @@ void Graphics::MaterialObject::SetOverride(const ECBase::ECString &name)
 void Graphics::MaterialObject::SetSemantic(MaterialSemantic *sem)
 {
     if (sem != 0)
-        semantic = (unsigned int)sem;
+        semantic = sem;
 }
 
 // From
@@ -201,7 +201,7 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
     Multithreading::SynchSafePointer<Material> *material = &handle;
     if (material->target)
         material->Get()->VisitPassShaders(collector);
-    MaterialSemantic *materialSemantic = reinterpret_cast<MaterialSemantic *>(semantic);
+    MaterialSemantic *materialSemantic = semantic;
     if (materialSemantic)
         materialSemantic->NotifyPasses(collector);
 
@@ -547,7 +547,7 @@ void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
     handle =
         manager->GetMaterial(const_cast<ECBase::ECString *>(&name), materialId);
     Material *material = handle.Get();
-    semantic = reinterpret_cast<unsigned int>(material->GetDefaultSemantic());
+    semantic = material->GetDefaultSemantic();
 }
 
 // FUNCTION: 0x005015D0
@@ -659,7 +659,7 @@ static ECBase::ECString s_missingMaterialTag(L"Missing");
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
 
 // folded in the exe with 0x0042F940
-unsigned int Graphics::MaterialObject::GetSemantic()
+Graphics::MaterialSemantic *Graphics::MaterialObject::GetSemantic()
 {
     return semantic;
 }
