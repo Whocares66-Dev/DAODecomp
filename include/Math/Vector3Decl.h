@@ -80,7 +80,7 @@ struct Vector3
                           const Vector3 *b);                 // 0x00451AF0 (plain ret; returns out in eax)
     void *FromHomogeneous(void *v);                          // 0x004CB4D0
     void *FromVector4Homogeneous(void *v);                   // 0x004D45A0
-    static void *DivideScalar(void *out, void *v, float s);  // 0x004D47E0
+    static Math::Vector4f *DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s);  // 0x004D47E0
     static void *Scale3(void *out, const float *v, float s); // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps
     // (CCCreature::UpdateTerrainTilt 0x006A7520: the result temporaries share the

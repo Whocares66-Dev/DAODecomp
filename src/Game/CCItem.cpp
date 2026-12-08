@@ -1562,10 +1562,10 @@ CCItem::CCItem(const CCItem &other)
 // FUNCTION: 0x007570F0
 void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *arg2)
 {
-    CCObject::SaveSchema_IdTagPosition(schema, (int)arg2);
-    CCObject::SaveSchema_TemplateResRef(schema, (int)arg2);
-    CCObject::SaveSchema_Plot(schema, (int)arg2);
-    CCObject::SaveSchema_ScriptVarTable(schema, (int)arg2);
+    CCObject::SaveSchema_IdTagPosition(schema, arg2);
+    CCObject::SaveSchema_TemplateResRef(schema, arg2);
+    CCObject::SaveSchema_Plot(schema, arg2);
+    CCObject::SaveSchema_ScriptVarTable(schema, arg2);
     CCObject::SaveSchema_EffectList(schema, arg2);
     AddSchemaField(schema, Gff4::FieldId::SavegameItemDroppable, 0);
     AddSchemaField(schema, Gff4::FieldId::SavegameItemStealable, 0);

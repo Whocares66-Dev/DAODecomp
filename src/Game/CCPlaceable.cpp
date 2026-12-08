@@ -3020,19 +3020,19 @@ struct SaveTemplate : Gff4::Template
 unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
 {
     SaveTemplate local(0x31434c50);
-    CCObject::SaveSchema_IdTagPosition(&local, (int)registry);
-    CCObject::SaveSchema_TemplateResRef(&local, (int)registry);
-    CCObject::SaveSchema_Orientation(&local, (int)registry);
-    CCObject::SaveSchema_Active(&local, (int)registry);
-    CCObject::SaveSchema_Immortal(&local, (int)registry);
-    CCObject::SaveSchema_Plot(&local, (int)registry);
-    CCObject::SaveSchema_IsPlotGiver(&local, (int)registry);
+    CCObject::SaveSchema_IdTagPosition(&local, registry);
+    CCObject::SaveSchema_TemplateResRef(&local, registry);
+    CCObject::SaveSchema_Orientation(&local, registry);
+    CCObject::SaveSchema_Active(&local, registry);
+    CCObject::SaveSchema_Immortal(&local, registry);
+    CCObject::SaveSchema_Plot(&local, registry);
+    CCObject::SaveSchema_IsPlotGiver(&local, registry);
     SaveSchema::AddObjectEventScriptField(&local, registry);
     SaveSchema::AddCommandListAndActionQueueFields(&local, registry);
-    CCObject::SaveSchema_ScriptVarTable(&local, (int)registry);
+    CCObject::SaveSchema_ScriptVarTable(&local, registry);
     CCObject::SaveSchema_EffectList(&local, registry);
     SaveSchema::AddObjectNameField(&local, registry);
-    CCObject::SaveSchema_InteractionRadius(&local, (int)registry);
+    CCObject::SaveSchema_InteractionRadius(&local, registry);
     local.AddField(Gff4::FieldId::SavegameObjectHealth, 5);
     local.AddField(Gff4::FieldId::SavegameObjectMaxHealth, 5);
     local.AddField(Gff4::FieldId::SavegameAreaPlaceableState, 2);
