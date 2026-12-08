@@ -1158,7 +1158,7 @@ CCArea *CCObject::GetArea()
     CGameObjectArray *arr = g_clientExoApp->objectArray;
     if (arr != 0)
     {
-        arr->GetGameObject(areaId, reinterpret_cast<int *>(&obj));
+        arr->GetGameObject(areaId, &obj);
         if (obj != 0)
         {
             return obj->AsArea();
@@ -1917,7 +1917,7 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
     {
         CCObject *pointer;
         CGameObjectArray *objects = g_clientExoApp->objectArray;
-        if (objects->GetGameObject(id, reinterpret_cast<int *>(&pointer)) != DAT_00B59409)
+        if (objects->GetGameObject(id, reinterpret_cast<CGameObject **>(&pointer)) != DAT_00B59409)
         {
             result = area->GetNextObjectId(&id);
             continue;

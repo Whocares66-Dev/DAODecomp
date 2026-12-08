@@ -8748,7 +8748,7 @@ int ScriptCommand::EFFECT(int, int)
     if (g_pVirtualMachine->StackPopInteger(&type) == 0)
         return Scripting::VMError::StackUnderflow;
     CGameEffect *effect = new CGameEffect(type);
-    int obj;
+    CGameObject *obj;
     CGameObjectArray *arr = g_clientExoApp->objectArray;
     bool ok = arr->GetGameObject(selfId, &obj);
     if (ok == DAT_00B59409 && obj != 0) // DAT_00B59409 = 0 (success)
@@ -11547,7 +11547,7 @@ int ScriptCommand::EFFECTDAMAGE(int, int)
     int b;
     int c;
     float damage;
-    int obj;
+    CGameObject *obj;
     a = 0;
     b = 0;
     c = 0;
@@ -11584,7 +11584,7 @@ int ScriptCommand::EFFECTIMPACT(int, int)
     int i0;
     int i1;
     int i2;
-    int found;
+    CGameObject *found;
     if (!g_pVirtualMachine->StackPopFloat(&f))
         return Scripting::VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopObject(&obj))
@@ -11622,7 +11622,7 @@ int ScriptCommand::EffectModifyProperty(int kind, int unused)
     float f1;
     int i2;
     float f2;
-    int obj;
+    CGameObject *obj;
     CGameEffect *e;
 
     if (g_pVirtualMachine->StackPopInteger(&i0) == 0)
@@ -14567,7 +14567,7 @@ int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
     }
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     int result = DAT_00B5940C; // OBJECT_INVALID (-1)
-    bool ok = objects->GetGameObject(v.objId, (int *)&v.gameObj);
+    bool ok = objects->GetGameObject(v.objId, &v.gameObj);
     if (ok != DAT_00B59409) // DAT_00B59409 = 0 (success)
         goto end;
     {
@@ -15328,7 +15328,7 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
     {
         CGameObject *obj = 0;
         CGameObjectArray *objs = g_clientExoApp->objectArray;
-        bool ok = objs->GetGameObject(selfId, reinterpret_cast<int *>(&obj));
+        bool ok = objs->GetGameObject(selfId, &obj);
         if (ok == DAT_00B59409 && obj != 0) // DAT_00B59409 = 0 (success)
         {
             CCCreature *o = obj->GetCreature();

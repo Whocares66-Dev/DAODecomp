@@ -630,7 +630,7 @@ CCModule *CClientExoApp::GetModule()
     CGameObject *obj = 0;
     if (objectArray)
     {
-        objectArray->GetGameObject(moduleId, (int *)&obj);
+        objectArray->GetGameObject(moduleId, &obj);
         if (obj != 0)
         {
             return obj->AsModule();
@@ -896,10 +896,10 @@ Journal *CClientExoApp::GetJournal()
 // FUNCTION: 0x005D5840
 CGameObject *CClientExoApp::GetGameObjectById(unsigned int id)
 {
-    int obj = 0;
+    CGameObject *obj = 0;
     unsigned char r = objectArray->GetGameObject(id, &obj);
     unsigned char d = r - DAT_00B59409;
-    return (CGameObject *)(d ? 0 : obj);
+    return d ? 0 : obj;
 }
 
 // From src/App/0x005D5870_CClientExoApp_GetItemById.cpp
@@ -907,7 +907,7 @@ CGameObject *CClientExoApp::GetGameObjectById(unsigned int id)
 CCItem *CClientExoApp::GetItemById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char found = objectArray->GetGameObject(id, reinterpret_cast<int *>(&obj));
+    unsigned char found = objectArray->GetGameObject(id, &obj);
     if (found == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FD)
     {
         return obj->AsItem();
@@ -920,7 +920,7 @@ CCItem *CClientExoApp::GetItemById(unsigned int id)
 CCCreature *CClientExoApp::GetCreatureById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FC)
     {
         return obj->GetCreature();
@@ -933,7 +933,7 @@ CCCreature *CClientExoApp::GetCreatureById(unsigned int id)
 CCModule *CClientExoApp::GetModuleById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FA)
     {
         return obj->AsModule();
@@ -946,7 +946,7 @@ CCModule *CClientExoApp::GetModuleById(unsigned int id)
 CCArea *CClientExoApp::GetAreaById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FB)
     {
         return obj->AsArea();
@@ -959,7 +959,7 @@ CCArea *CClientExoApp::GetAreaById(unsigned int id)
 CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59404)
     {
         return obj->AsSoundObject();
@@ -972,7 +972,7 @@ CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
 MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59408)
     {
         return obj->AsMapObject();
@@ -985,7 +985,7 @@ MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 MapLocation *CClientExoApp::GetMapLocationById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59406)
     {
         return obj->AsMapLocation();
@@ -998,7 +998,7 @@ MapLocation *CClientExoApp::GetMapLocationById(unsigned int id)
 CCTrigger *CClientExoApp::GetTriggerById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FE)
     {
         return obj->AsTrigger();
@@ -1011,7 +1011,7 @@ CCTrigger *CClientExoApp::GetTriggerById(unsigned int id)
 CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FF)
     {
         return obj->AsProjectile();
@@ -1024,7 +1024,7 @@ CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
 CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59400)
     {
         return obj->AsPlaceable();
@@ -1037,7 +1037,7 @@ CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
 CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59401)
     {
         return obj->AsAreaOfEffectObject();
@@ -1054,7 +1054,7 @@ CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
 CCObject *CClientExoApp::GetObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0)
     {
         return obj->AsObject();
@@ -1067,7 +1067,7 @@ CCObject *CClientExoApp::GetObjectById(unsigned int id)
 ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0)
     {
         return obj->GetItemContainer();
@@ -1080,7 +1080,7 @@ ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
 CCWayPoint *CClientExoApp::GetWayPointById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0)
     {
         return obj->AsWayPoint();
