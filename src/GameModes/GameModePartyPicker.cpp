@@ -854,13 +854,6 @@ static __forceinline GameModePartyPicker::StageEntry &PickedEntry(StageEntryArra
     return StageEntryArray::s_default;
 }
 
-static inline void SetVec(Math::Vector4f &v, float xx, float yy, float zz)
-{
-    v.x = xx;
-    v.y = yy;
-    v.z = zz;
-}
-
 // FUNCTION: 0x007672C0
 void GameModePartyPicker::SetStageCamera()
 {
@@ -878,7 +871,7 @@ void GameModePartyPicker::SetStageCamera()
     center.x = 0.0f;
     center.y = 0.0f;
     center.z = 0.0f;
-    SetVec(forward, 1.0f, 0.0f, 0.0f);
+    SetXYZ(forward, 1.0f, 0.0f, 0.0f);
     for (unsigned i = 0; i < entries.InlineSize(); ++i)
     {
         if (GetStageEntry(entries, i).isLeader)
@@ -898,7 +891,7 @@ void GameModePartyPicker::SetStageCamera()
     Math::Vector4f side, height, lateral, pos;
     {
         float zero = 0.0f;
-        SetVec(side, forward.y - forward.z * zero, forward.z * zero - forward.x, forward.x * zero - forward.y * zero);
+        SetXYZ(side, forward.y - forward.z * zero, forward.z * zero - forward.x, forward.x * zero - forward.y * zero);
         height.x = 0.0f;
         height.y = 0.0f;
         height.z = s_heightOffset;

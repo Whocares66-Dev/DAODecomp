@@ -279,13 +279,6 @@ namespace Angle
 
 }
 
-static inline void SetVector3(Vector3 &v, float a, float b, float c)
-{
-    v.x = a;
-    v.y = b;
-    v.z = c;
-}
-
 #include "AnimModelLods.h"
 
 class CCParty;

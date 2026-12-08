@@ -316,13 +316,6 @@ static inline float SignedWindSample(unsigned int seed)
     return static_cast<float>(static_cast<float>(sample) * g_randomScale15 - 1.0);
 }
 
-static inline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
-{
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
 // FUNCTION: 0x005867C0
 GraphicsStructures::ClothWind::ClothWind()
     : direction(0.0f, 0.0f, 0.0f), channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f),

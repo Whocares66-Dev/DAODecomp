@@ -859,15 +859,9 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
     }
 }
 
-static inline Math::Vector4f FromSimd(__m128 v)
-{
-    Math::Vector4f r;
-    r.v = v;
-    return r;
-}
 static inline Math::Vector4f Add(const Math::Vector4f &a, const Math::Vector4f &b)
 {
-    return FromSimd(_mm_add_ps(_mm_load_ps(&a.x), b.v));
+    return MakeVector4f(_mm_add_ps(_mm_load_ps(&a.x), b.v));
 }
 static inline float Dot(const volatile Math::Vector4f &a, const Math::Vector4f &b)
 {
@@ -916,7 +910,7 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                 continue;
             const Math::Vector4f *center = &other->position;
             __m128 start = _mm_load_ps(&creature->position.x);
-            Math::Vector4f delta = FromSimd(_mm_sub_ps(center->v, start));
+            Math::Vector4f delta = MakeVector4f(_mm_sub_ps(center->v, start));
             otherRadius = other->Movement()->parameters->radius;
             if (Dot(delta, dir) >= 0.0f)
             {
@@ -943,7 +937,7 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                     continue;
             }
             float radiusSquared = otherRadius * otherRadius;
-            Math::Vector4f fromStart = FromSimd(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
+            Math::Vector4f fromStart = MakeVector4f(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
             difference.v = _mm_sub_ps(center->v, pos->v);
             if (radiusSquared < LengthSquared2D(fromStart) && radiusSquared < LengthSquared2D(difference))
             {

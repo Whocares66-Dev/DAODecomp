@@ -55,13 +55,6 @@ static inline void ClearCurrentActionQueue(CurrentActionQueue *q)
     q->command = 0;
 }
 
-static inline void SetVector3(Vector3 &v, float a, float b, float c)
-{
-    v.x = a;
-    v.y = b;
-    v.z = c;
-}
-
 static inline void SetAttackDuration(CCCombatData *d, int duration)
 {
     d->attackDuration = duration;
@@ -1439,13 +1432,6 @@ extern const float DAT_00B0F268;
 static inline float AppearanceRadius(const CCCreature *creature)
 {
     return creature->appearance->radius;
-}
-
-static inline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
-{
-    v.x = x;
-    v.y = y;
-    v.z = z;
 }
 
 static inline void InitXYZ(Math::Vector4f &v, const float &x, const float &y, const float &z)

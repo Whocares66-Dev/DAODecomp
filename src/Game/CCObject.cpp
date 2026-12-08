@@ -152,13 +152,6 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Ext
 
 // Specialized below (0x00696730).
 
-static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
-{
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
 static __forceinline void AssignXYZ(Math::Vector4f &dst, float x, float y, float z)
 {
     Math::Vector4f v(x, y, z);
