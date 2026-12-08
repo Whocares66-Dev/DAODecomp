@@ -38,49 +38,30 @@ Math::Vector4f *Renderer::RenderContext::GetCameraPosition()
 {
     if (!cameraPositionValid)
     {
-        Math::Vector4f neg;
-        Math::Matrix4x4f tr;
-        Math::Matrix4x4f m;
-        float saved = cameraPos.w;
-        m.row[0] = viewMatrix.row[0];
-        m.row[1] = viewMatrix.row[1];
-        m.row0.w = 0.0f;
-        m.row[2] = viewMatrix.row[2];
-        m.row1.w = 0.0f;
-        m.row[3] = viewMatrix.row[3];
-        m.row2.w = 0.0f;
-        Math::Matrix4x4f *t = m.Transpose(&tr);
-        m.row[0] = t->row[0];
-        m.row[1] = t->row[1];
-        m.row[2] = t->row[2];
-        m.row[3] = t->row[3];
-        float *v = viewMatrix.m;
+        float savedW = cameraPos.w;
+        Math::Matrix4x4f rotation;
+        rotation = viewMatrix;
+        rotation.row0.w = 0.0f;
+        rotation.row1.w = 0.0f;
+        rotation.row2.w = 0.0f;
+        Math::Matrix4x4f transposed;
+        rotation = *rotation.Transpose(&transposed);
         Math::Vector4f *pos = &cameraPos;
-        pos->x = v[3];
-        pos->y = v[7];
-        pos->z = v[11];
-        pos->w = v[15];
-        neg.x = -pos->x;
-        neg.y = -pos->y;
-        neg.z = -pos->z;
-        neg.w = *(volatile float *)&pos->w;
-        if (pos != &neg)
-        {
-            *pos = neg;
-        }
-        Math::Vector4f *p =
-            reinterpret_cast<Math::Vector4f *>(Math::Matrix4x4f::MultiplyVector4(&neg.x, m.Floats(), &pos->x));
-        if (pos != p)
-        {
-            *pos = *p;
-        }
-        Math::Vector4f *d = Math::Vector4f::DivideXYZ(&neg, pos, cameraPos.w);
-        if (pos != d)
-        {
-            *pos = *d;
-        }
+        pos->x = viewMatrix.m03;
+        pos->y = viewMatrix.m13;
+        pos->z = viewMatrix.m23;
+        pos->w = viewMatrix.m33;
+        const Math::Vector4f &position = cameraPos;
+        Math::Vector4f negated;
+        negated.x = -position.x;
+        negated.y = -position.y;
+        negated.z = -position.z;
+        negated.w = position.w;
+        *pos = negated;
+        *pos = *reinterpret_cast<Math::Vector4f *>(Math::Matrix4x4f::MultiplyVector4(&negated.x, rotation.m, &pos->x));
+        *pos = *Math::Vector4f::DivideXYZ(&negated, pos, cameraPos.w);
         cameraPositionValid = true;
-        cameraPos.w = saved;
+        cameraPos.w = savedW;
     }
     return &cameraPos;
 }

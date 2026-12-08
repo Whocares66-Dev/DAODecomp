@@ -800,12 +800,10 @@ int __cdecl ParseVertexUDec3(const wchar_t *text, void *out)
 // FUNCTION: 0x00580720
 int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
 {
-    int n;
     WideStringStream ss;
     ss.stream.clear();
     ss.stream << text;
-    int i = count;
-    n = 0;
+    int n = 0;
     for (;;)
     {
         while (!ss.AtEnd())
@@ -819,40 +817,25 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
         }
         if (ss.AtEnd() == 1)
         {
-            return n * i * 2;
+            return n * count * 2;
         }
-        int bytes;
-        if (i > 0)
+        for (int i = 0; i < count; ++i)
         {
-            unsigned short *p = static_cast<unsigned short *>(out);
-            do
-            {
-                float value;
-                ss.stream >> value;
-                Math::FloatsToHalfFloats(p, &value, 1);
-                ++p;
-            } while (--i);
-            i = static_cast<volatile int &>(count);
-            bytes = i * 2;
-        }
-        else
-        {
-            bytes = i * 2;
+            float value;
+            ss.stream >> value;
+            Math::FloatsToHalfFloats(&static_cast<unsigned short *>(out)[n * count + i], &value, 1);
         }
         ++n;
-        out = static_cast<char *>(out) + bytes;
     }
 }
 
 // FUNCTION: 0x00580890
 int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
 {
-    int n;
     WideStringStream ss;
     ss.stream.clear();
     ss.stream << text;
-    int i = count;
-    n = 0;
+    int n = 0;
     for (;;)
     {
         while (!ss.AtEnd())
@@ -866,27 +849,15 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
         }
         if (ss.AtEnd() == 1)
         {
-            return n * i * 2;
+            return n * count * 2;
         }
-        int bytes;
-        if (i > 0)
+        for (int i = 0; i < count; ++i)
         {
-            short *p = static_cast<short *>(out);
-            do
-            {
-                short value;
-                ss.stream >> value;
-                *p++ = value;
-            } while (--i);
-            i = static_cast<volatile int &>(count);
-            bytes = i * 2;
-        }
-        else
-        {
-            bytes = i * 2;
+            short value;
+            ss.stream >> value;
+            static_cast<short *>(out)[n * count + i] = value;
         }
         ++n;
-        out = static_cast<char *>(out) + bytes;
     }
 }
 

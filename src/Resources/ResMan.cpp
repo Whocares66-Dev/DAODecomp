@@ -810,41 +810,26 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
     }
 }
 
-struct ResManCursorSlot
-{
-    ECBase::ECList<ECResMan::ResourceSource *>::Cursor *slot;
-};
-
-static inline void *operator new(size_t, ResManCursorSlot dst)
-{
-    return dst.slot;
-}
-
 // FUNCTION: 0x004C7EA0
 bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key, int priority, void *skip,
                                  ResourceSource **out, int flags, int baseArg)
 {
-    ResMan *owner = this;
-    ResMan *self = owner;
     if (!name->size())
         return false;
-    SourceMakerFn maker = owner->makerMap.FindValue(key);
+    SourceMakerFn maker = makerMap.FindValue(key);
     if (!maker)
         return false;
-    bool &result = *(bool *)&key;
-    result = false;
+    bool result = false;
     bool needMake = true;
     ECBase::ECList<ResourceSource *>::Cursor pr;
-    ResourceSource **output = static_cast<ResourceSource **volatile &>(out);
     ResourceSource *source = 0;
-    ResourceSource *other = source;
-    if (output)
-        other = source = *output;
+    if (out)
+        source = *out;
     if (!source || source->open != 1)
     {
-        if (owner->Lock(0) == true)
+        if (Lock(0) == true)
         {
-            ResourceSource *cur = *owner->sourceList.GetFirst(&pr);
+            ResourceSource *cur = *sourceList.GetFirst(&pr);
             while (pr.second)
             {
                 if (!cur->closed && cur->name == *name)
@@ -852,30 +837,27 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                     cur->AddReference();
                     needMake = false;
                     result = true;
-                    if (output)
-                        *output = cur;
+                    if (out)
+                        *out = cur;
                     break;
                 }
-                cur = *owner->sourceList.GetNext_0xC(&pr);
+                cur = *sourceList.GetNext_0xC(&pr);
             }
-            self->Unlock();
-            owner = self;
+            Unlock();
         }
         if (needMake == true)
-            other = source = maker(name, priority, skip, flags, baseArg);
+            source = maker(name, priority, skip, flags, baseArg);
     }
 
     if (source)
     {
         if (source->open == 1)
         {
-            if (owner->Lock(0) == true)
+            if (Lock(0) == true)
             {
-                ECBase::ECList<ResourceSource *>::Cursor pr2;
-                ResourceSource **next = owner->sourceList.GetFirst(&pr);
-                bool valid = pr.second;
-                ResourceSource *cur = *next;
-                while (valid)
+                ECBase::ECList<ResourceSource *>::Cursor insertAt;
+                ResourceSource *cur = *sourceList.GetFirst(&pr);
+                while (pr.second)
                 {
                     if (!cur->closed)
                     {
@@ -884,37 +866,29 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                             cur->AddReference();
                             delete source;
                             source = 0;
-                            owner = self;
                             goto done;
                         }
                         // ComesBefore (0x004E6660) means "sorts after": insert `source` before `cur`.
                         if ((char)cur->ComesBefore(source))
                         {
-                            pr2.first = pr.first;
-                            pr2.second = valid;
+                            insertAt.first = pr.first;
+                            insertAt.second = pr.second;
                             break;
                         }
                     }
-                    next = owner->sourceList.GetNext_0xC(&pr);
-                    valid = *(volatile bool *)&pr.second;
-                    cur = *next;
+                    cur = *sourceList.GetNext_0xC(&pr);
                 }
-                if (pr2.second)
-                {
-                    ResManCursorSlot slot = {&pr};
-                    new (slot) ECBase::ECList<ResourceSource *>::Cursor(owner->sourceList.Insert(other, pr2));
-                }
+                if (insertAt.second)
+                    pr = sourceList.Insert(source, insertAt);
                 else
-                    owner->sourceList.push_back(other);
-                owner = self;
+                    sourceList.push_back(source);
                 result = true;
-                owner->IndexSourceByType(source);
-                ResourceSource **finishedOutput = out;
-                if (finishedOutput)
-                    *finishedOutput = source;
+                IndexSourceByType(source);
+                if (out)
+                    *out = source;
             done:
-                owner->Unlock();
-                owner->NotifySourceListeners(0, source);
+                Unlock();
+                NotifySourceListeners(0, source);
             }
         }
         else
