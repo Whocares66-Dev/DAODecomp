@@ -31,10 +31,6 @@
 #include "Gff4/TemplateView.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
-#include "AI.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
 class CreatureProperty;
 // Out-of-line specializations already defined in other plain .objs (verified in measure.map).
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
@@ -255,6 +251,9 @@ inline __declspec(noinline) ECBase::ECHashMap<unsigned int, FollowerInfo>::size_
 extern CClientExoApp *g_clientExoApp;
 
 
+
+
+
 // CCCreature tuning constants in .rdata (0x00B0F270..0x00B0F2AC; 0x00B0F268/6C/80/84 are in
 // GameConstants.cpp; 0x00B0F2A4 is Math::EPSILON). External linkage keeps
 // the non-COMDAT .rdata block intact.
@@ -396,7 +395,7 @@ unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature); // 0x007C4A
 
 namespace Lod
 {
- // 0x007C4990 (no header yet)
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object); // 0x007C4990 (no header yet)
 
 }
 
@@ -509,6 +508,7 @@ template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
 
+bool IsLogSuppressed();
 
 namespace std
 {
@@ -564,6 +564,7 @@ __forceinline int MaxInt(int a, int b)
 
 namespace Items
 {
+ECBase::ECString __cdecl GetVariationModelName(int baseItem, int variation);
 }
 
 using ECBase::ECString;
@@ -659,6 +660,7 @@ static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
     return field->offset;
 }
 
+unsigned __cdecl RandomBelow(unsigned limit);
 
 inline SoundPlayParams::SoundPlayParams()
 {
@@ -790,9 +792,11 @@ void SetActorObjectId(NxActor *actor, int objectId);
 
 } // namespace Physics
 
+bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
 
 namespace AI
 {
+int __cdecl AdjustAILevelForBand(CCCreature *creature, int baseLevel);
 
 }
 
@@ -802,6 +806,7 @@ __forceinline const T &AttrValueRef(SmartData::Attribute<T, L, S, N> &a)
     return *a.GetValueAddress();
 }
 
+int __fastcall ControlledCreatureId(CCParty *party);
 
 static __forceinline CreatureProperty *&CreaturePropAt(CreatureProperties *props, unsigned int index)
 {
