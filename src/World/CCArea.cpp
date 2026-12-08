@@ -2251,25 +2251,20 @@ static __forceinline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &
     return vfx.InlineSize();
 }
 
-static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
-{
-    return &vfx[i];
-}
-
 // FUNCTION: 0x0067D110
 void CCArea::StopVfxByKey(int key)
 {
     for (unsigned int i = 0; i < PooledVfxCount(pooledVfx); ++i)
     {
-        if (PooledVfxAt(pooledVfx, i)->key == key)
+        if (pooledVfx[i].key == key)
         {
-            CCVisualEffect *effect = VfxManager::Get()->Find(PooledVfxAt(pooledVfx, i)->handle);
+            CCVisualEffect *effect = VfxManager::Get()->Find(pooledVfx[i].handle);
             if (effect != 0)
             {
                 effect->SetShownInRoom(0);
             }
-            PooledVfxAt(pooledVfx, i)->free = 1;
-            PooledVfxAt(pooledVfx, i)->key = -1;
+            pooledVfx[i].free = 1;
+            pooledVfx[i].key = -1;
             return;
         }
     }
@@ -5712,11 +5707,11 @@ CCArea::~CCArea()
 {
     for (unsigned i = 0; i < PooledVfxCount(pooledVfx); ++i)
     {
-        unsigned objectId = PooledVfxAt(pooledVfx, i)->key;
+        unsigned objectId = pooledVfx[i].key;
         CCObject *obj = g_clientExoApp->GetObjectById(objectId);
         if (obj && obj->GetCreature())
             obj->GetCreature()->pooledVfxHandle = -1;
-        VfxManager::Get()->Remove(PooledVfxAt(pooledVfx, i)->handle, false);
+        VfxManager::Get()->Remove(pooledVfx[i].handle, false);
     }
     pooledVfx.Clear(false);
     if (IsCurrentAreaToken(this, L"Area"))

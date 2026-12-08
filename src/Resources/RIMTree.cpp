@@ -373,8 +373,7 @@ void RIMTree::CollectDescendants(ECBase::ECDynArray<RIMTree *> *outVector)
     {
         do
         {
-            RIMTree **p = &(*outVector)[i];
-            (*p)->AppendChildren(outVector);
+            (*outVector)[i]->AppendChildren(outVector);
             i = i + 1;
         } while (i < outVector->size());
     }

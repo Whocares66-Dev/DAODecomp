@@ -727,7 +727,6 @@ void CreatureAbilities::ClearQuickslot(int slot)
         return;
     QuickbarMap *bar = &quickbars[activeQuickbar];
     QuickslotArray *slots = quickSlots.GetValueAddress();
-    _ReadWriteBarrier();
     (*slots)[index].Set(0);
     bar->MapEraseDeleteVector(slot);
 }

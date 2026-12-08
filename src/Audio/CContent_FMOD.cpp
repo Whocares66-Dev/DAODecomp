@@ -8,8 +8,6 @@
 #endif
 #include <limits>
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "EclipsePrivate/CContentBank_FMOD.h"
 #include "EclipsePrivate/CContent_FMOD.h"
@@ -197,8 +195,6 @@ bool __cdecl GetChannelGroupSoundLengthMs(FMOD::ChannelGroup *channelGroup, unsi
 void *__cdecl memset(void *dst, int value, unsigned int count);
 
 bool __cdecl FindReverbChannelGroupIndex(const ECBase::ECString &name, unsigned int *index);
-
-extern "C" void _ReadWriteBarrier();
 
 // From src/Audio/0x005BE2D0_FMODFileReadCallback.cpp
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
@@ -2212,9 +2208,7 @@ EclipsePrivate::ReverbChannelGroup *__cdecl GetReverbChannelGroup(unsigned int i
     using namespace EclipsePrivate;
     if (index < g_reverbChannelGroups.InlineSize())
     {
-        ReverbChannelGroup **entry = &g_reverbChannelGroups.CheckedAt(index);
-        _ReadWriteBarrier();
-        return *entry;
+        return g_reverbChannelGroups[index];
     }
     return 0;
 }
@@ -2409,21 +2403,12 @@ bool EclipsePrivate::CContentBank_FMOD::Load()
 {
     FMOD::EventSystem *fm = g_fmodEventSystem;
     if (fm == 0)
-    {
-        _ReadWriteBarrier();
         return false;
-    }
-    int hr;
-    {
-        ECBase::ECString path;
-        path = name + L".fev";
-        hr = fm->load(path.ToNarrow().c_str(), 0, &handle);
-    }
+    ECBase::ECString path;
+    path = name + L".fev";
+    int hr = fm->load(path.ToNarrow().c_str(), 0, &handle);
     if (hr != 0)
-    {
-        _ReadWriteBarrier();
         return false;
-    }
     return true;
 }
 

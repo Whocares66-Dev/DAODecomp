@@ -125,11 +125,6 @@ extern int g_timeBeforeDecay;
 
 extern ECBase::ECString g_emptyString;
 
-template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
-{
-    return arr[i];
-}
-
 template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
 {
     return arr.RawFirst() != 0 && i < arr.InlineSize();
@@ -679,7 +674,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     idx += offset;
     if (DynArrayIsValid(tagIndex, idx))
     {
-        if (s.operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
+        if (s.operator==((const wchar_t *)&tagIndex[idx]))
         {
             return (tagIndex.At(idx))->objectId;
         }
@@ -698,13 +693,12 @@ int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsig
     volatile unsigned skipLeft = skip;
     for (; DynArrayIsValid(tagIndex, index); ++index)
     {
-        if (!s.EqualsNoCase(DynArrayGetNoCheck(tagIndex, index).name))
+        if (!s.EqualsNoCase(tagIndex[index].name))
             break;
         if (!objects)
             objects = g_clientExoApp->objectArray;
         CGameObject *obj;
-        if (objects->GetGameObject(DynArrayGetNoCheck(tagIndex, index).objectId, &obj) == DAT_00B59409 &&
-            objectType == obj->objectType)
+        if (objects->GetGameObject(tagIndex[index].objectId, &obj) == DAT_00B59409 && objectType == obj->objectType)
         {
             if (!(unsigned &)skipLeft)
                 return (tagIndex.At(index))->objectId;

@@ -3127,8 +3127,7 @@ void SoundManager::LoadCategoryDuckingEvents()
         if (pos > 0)
         {
             unsigned prefixLength = prefix.size();
-            ECBase::ECString *sourcePtr;
-            sourcePtr = &categories[i];
+            ECBase::ECString *sourcePtr = &categories[i];
             ECBase::ECString sub = sourcePtr->CheckedSubstring(prefixLength + pos, 0xffffffff);
             CategoryDuckingEvent *entry = new CategoryDuckingEvent();
             CategoryDuckingEvent *const value = entry;

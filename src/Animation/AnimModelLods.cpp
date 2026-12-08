@@ -94,30 +94,25 @@ void AnimModelLods::ReleaseCurrentLod()
     AnimModelLod **p = lodSlots;
     for (int i = 0; i < 4; ++i, ++p)
     {
-        if (*p != 0)
-        {
-            bool active = (((*p)->flags >> 1) & 1) != 0;
-            if (active)
+        if (*p != 0 && IsFlag1(*p))
             {
-                AnimModelLod *cur = *p;
-                bool keep = (((cur->flags) >> 2) & 1) != 0;
-                if (!keep)
+            if (!IsFlag2(*p))
                 {
-                    if (*p != 0)
+                AnimModelLod *m = *p;
+                if (m != 0)
                     {
-                        cur->~AnimModelLod();
-                        ::operator delete(cur);
+                    m->~AnimModelLod();
+                    ::operator delete(m);
                     }
                     *p = 0;
                 }
                 else
                 {
-                    *(volatile unsigned int *)&cur->flags ^= 2;
+                (*p)->flags ^= 2;
                 }
                 return;
             }
         }
-    }
 }
 
 // From src/Animation/0x00A679C0_AnimModelLods_ReleasePendingLod.cpp
@@ -125,21 +120,16 @@ void AnimModelLods::ReleaseCurrentLod()
 void AnimModelLods::ReleasePendingLod(unsigned int level)
 {
     AnimModelLod *m = lodSlots[level];
-    if (m != 0)
-    {
-        bool a = ((m->flags >> 2) & 1) != 0;
-        if (a)
+    if (m != 0 && IsFlag2(m))
         {
-            bool b = ((m->flags >> 1) & 1) != 0;
-            if (!b)
+        if (!IsFlag1(m))
             {
                 m->~AnimModelLod();
                 ::operator delete(m);
                 lodSlots[level] = 0;
                 return;
             }
-            *(volatile unsigned int *)&m->flags ^= 4;
-        }
+        lodSlots[level]->flags ^= 4;
     }
 }
 

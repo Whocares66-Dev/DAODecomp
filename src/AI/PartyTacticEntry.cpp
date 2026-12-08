@@ -43,8 +43,6 @@ Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PresetIds;
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<unsigned> *SmartData::Attribute<
     ECBase::ECDynArray<unsigned>, ObjectIDArrayMemberLookup>::GetValueAddress()
@@ -1187,11 +1185,6 @@ bool PartyTactics::HandleMessage(const SavePresetMessage &message)
     return true;
 }
 
-static inline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<unsigned> &pool, unsigned index)
-{
-    return const_cast<ECBase::ECDynArray<unsigned> &>(pool)[index];
-}
-
 // FUNCTION: 0x007AE950 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007AE9D0
@@ -1258,7 +1251,7 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
                     {
                         for (int idx = 0; idx < party->GetPartyPoolCount(); ++idx)
                         {
-                            unsigned int memberId = PartyPoolMemberAt(*party->poolMembers.GetValueAddress(), idx);
+                            unsigned int memberId = (*party->poolMembers.GetValueAddress())[idx];
                             unsigned int heroId = party->GetHero();
                             if (memberId != heroId)
                             {

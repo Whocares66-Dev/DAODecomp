@@ -99,9 +99,7 @@ static inline float LookupPropBase(CreatureProperties &props, unsigned int index
 {
     if (index < props.InlineSize())
     {
-        CreatureProperty *const *e = &props.CheckedAt(index);
-        _ReadWriteBarrier();
-        if (*e != 0)
+        if (props[index] != 0)
         {
             return (*props.GetProperty(index))->GetBase();
         }
@@ -113,9 +111,7 @@ static inline void StorePropBase(CreatureProperties &props, unsigned int index, 
 {
     if (index < props.InlineSize())
     {
-        CreatureProperty *const *e = &props.CheckedAt(index);
-        _ReadWriteBarrier();
-        if (*e != 0)
+        if (props[index] != 0)
         {
             (*props.GetProperty(index))->SetBase(value);
             return;

@@ -178,16 +178,16 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
         {
             field = locals.root.GetTemplateView(&locals.trackTemplateView)->FindFieldById(0xfa4);
             locals.root.MakeListReader(&locals.listPointer, field);
-            const char *base = locals.listPointer.data;
-            if (!base)
+            if (!locals.listPointer.data)
                 return false;
-            unsigned int offset = locals.listPointer.offset;
-            if (offset != -1 && *ListPointer::HeaderAt(base, offset) != 0)
+            if (locals.listPointer.offset != -1 &&
+                *ListPointer::HeaderAt(locals.listPointer.data, locals.listPointer.offset) != 0)
             {
-                _ReadWriteBarrier();
+                ListPointer keys = locals.listPointer;
                 float t = (float)((double)timeMs / 1000.0);
-                float *pf = SampleRotationKeys(locals.rotation, ListPointer::EntriesAt<RotationKey>(base, offset),
-                                               *ListPointer::HeaderAt(base, offset) / 5, t);
+                float *pf =
+                    SampleRotationKeys(locals.rotation, ListPointer::EntriesAt<RotationKey>(keys.data, keys.offset),
+                                       *ListPointer::HeaderAt(keys.data, keys.offset) / 5, t);
                 out->x = pf[0];
                 out->y = pf[1];
                 out->z = pf[2];

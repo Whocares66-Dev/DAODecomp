@@ -15,12 +15,8 @@
 #include "GuiAbilityRecords.h"
 #include "Journal.h"
 #include "LocString.h"
-#include "dao_vc8_intrin.h"
 
 extern CRules *g_rules;
-
-#pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
 
 struct ArrayBounds
 {
@@ -120,12 +116,7 @@ static __forceinline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned in
     return ECBase::ECDynArray<Alert *>::s_default;
 }
 
-static __forceinline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
-{
-    return (*v)[i];
-}
-
-static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString * address)
+static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString *address)
 {
     return *address;
 }
@@ -622,7 +613,7 @@ void Notifications::AddApprovalChange(int follower, int amount)
         {
             goto create;
         }
-        if (FirstAt(list, index)->type.Get() == 8 && SecondAt(list, index)->objectId.Get() == (unsigned int)follower)
+        if (FirstAt(list, index)->type.Get() == 8 && (*list)[index]->objectId.Get() == (unsigned int)follower)
         {
             break;
         }
