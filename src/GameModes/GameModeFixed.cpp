@@ -71,7 +71,7 @@ void GameModeFixed::Leave(int arg)
 
 // From src/GameModes/0x0076D350_GameModeFixed_GetCameraPose.cpp
 // FUNCTION: 0x0076D350
-void GameModeFixed::GetCameraPose(void *outPosition, Quaternion *outOrientation)
+void GameModeFixed::GetCameraPose(Math::Vector4f *outPosition, Quaternion *outOrientation)
 {
     {
         __declspec(align(16)) float p[4];

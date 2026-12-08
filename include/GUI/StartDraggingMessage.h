@@ -20,7 +20,7 @@ class StartDraggingMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new StartDraggingMessage(*this);
     }
@@ -29,12 +29,12 @@ class StartDraggingMessage : public Messages::Message
         StartDraggingMessage::GetType();
     }
     virtual void Read(Messages::DataStream *stream);
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"StartDraggingMessage");
         return &s_name;
     }
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     float x;
     float y;

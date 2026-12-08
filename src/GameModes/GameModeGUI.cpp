@@ -151,7 +151,7 @@ void FindAbilityChainsMessage::Read(Messages::DataStream *ar)
 
 // From src/Messaging/0x00717CE0_FindAbilityChainsMessage_Create.cpp
 // FUNCTION: 0x00717CE0
-void *FindAbilityChainsMessage::Create()
+Messages::Message *FindAbilityChainsMessage::Create()
 {
     return new FindAbilityChainsMessage();
 }
@@ -206,7 +206,7 @@ void AreaTransitionMessage::InitType()
 
 // From src/Messaging/0x00717E60_AreaTransitionMessage_GetName.cpp
 // FUNCTION: 0x00717E60
-void *AreaTransitionMessage::GetName()
+ECBase::ECString *AreaTransitionMessage::GetName()
 {
     static ECBase::ECString s_name(L"AreaTransitionMessage");
     return &s_name;
@@ -362,14 +362,14 @@ void GameModeGUI::SetScreen(int screenId)
 
 // From src/Messaging/0x00718400_FindAbilityChainsMessage_Clone.cpp
 // FUNCTION: 0x00718400
-void *FindAbilityChainsMessage::Clone()
+Messages::Message *FindAbilityChainsMessage::Clone()
 {
     return new FindAbilityChainsMessage(*this);
 }
 
 // From src/Messaging/0x00718480_FindAbilityChainsMessage_GetName.cpp
 // FUNCTION: 0x00718480
-void *FindAbilityChainsMessage::GetName()
+ECBase::ECString *FindAbilityChainsMessage::GetName()
 {
     static ECBase::ECString s_name(L"FindAbilityChainsMessage");
     return &s_name;
@@ -402,14 +402,14 @@ void FindAbilityChainsMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x007184F0_AreaTransitionMessage_Create.cpp
 // FUNCTION: 0x007184F0
-void *AreaTransitionMessage::Create()
+Messages::Message *AreaTransitionMessage::Create()
 {
     return new AreaTransitionMessage();
 }
 
 // From src/Messaging/0x00718560_AreaTransitionMessage_Clone.cpp
 // FUNCTION: 0x00718560
-void *AreaTransitionMessage::Clone()
+Messages::Message *AreaTransitionMessage::Clone()
 {
     return new AreaTransitionMessage(*this);
 }

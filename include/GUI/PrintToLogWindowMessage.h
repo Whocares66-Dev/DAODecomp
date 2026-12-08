@@ -11,7 +11,7 @@ class PrintToLogWindowMessage : public GUIMessage
     PrintToLogWindowMessage(const ECBase::ECString &text, const ECBase::ECString &logType, bool flag);
     PrintToLogWindowMessage(const PrintToLogWindowMessage &other);
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual ~PrintToLogWindowMessage();
     virtual void Read(Messages::DataStream *archive);
@@ -20,7 +20,7 @@ class PrintToLogWindowMessage : public GUIMessage
     {
         static unsigned int s_guard;
     };
-    static void *Create();
+    static Messages::Message *Create();
     ECBase::ECString text4;
     ECBase::ECString text20;
     bool flag;

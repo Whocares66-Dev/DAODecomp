@@ -18,7 +18,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new GoToGuiWithFollowerMessage(*this);
     }
@@ -32,7 +32,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
     }
     virtual void vf0C();
     virtual void Read(Messages::DataStream *stream);
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"GoToGuiWithFollowerMessage");
         return &s_name;
@@ -44,6 +44,6 @@ class GoToGuiWithFollowerMessage : public Messages::Message
     };
     ECBase::ECString name;
     unsigned int followerId;
-    static void *Create();
+    static Messages::Message *Create();
 };
 } // namespace GUI

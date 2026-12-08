@@ -11,10 +11,10 @@ class DoLogoutMessage : public Messages::Message
     DoLogoutMessage(const DoLogoutMessage &other) : Messages::Message(other)
     {
     }
-    static void *Create();
-    virtual void *GetName();
+    static Messages::Message *Create();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream)
     {

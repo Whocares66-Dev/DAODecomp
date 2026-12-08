@@ -5,16 +5,16 @@ namespace Messages { struct ClassInfo; }
 class DoLoginMessage : public Messages::Message
 {
   public:
-    static void *__cdecl Create();
+    static Messages::Message *__cdecl Create();
     DoLoginMessage() : Messages::Message()
     {
     }
     DoLoginMessage(const DoLoginMessage &other) : Messages::Message(other)
     {
     }
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;
     struct GetType

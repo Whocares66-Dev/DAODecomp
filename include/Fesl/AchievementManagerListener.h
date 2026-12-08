@@ -23,9 +23,9 @@ class AchievementManagerListener
     virtual void vf08(AchievementAward *award, int status) = 0; // new slot 2, 0x008E17D6
     virtual void vf0C(void *subject, int status) = 0;           // new slot 3, 0x008E17D6
     virtual void vf10(void *subject, int status) = 0;           // new slot 4, 0x008E17D6
-    virtual void OnAwardGranted(void *award,
+    virtual void OnAwardGranted(AchievementGrant *award,
                                 int errorCode) = 0; // new slot 5, 0x008E17D6
-    virtual void OnAwardRemoved(void *award,
+    virtual void OnAwardRemoved(AchievementGrant *award,
                                 int errorCode) = 0;    // new slot 6, 0x008E17D6
     virtual void vf1C(void *subject, int status) = 0;  // new slot 7, 0x008E17D6
     virtual void OnAwardsRetrieved(int errorCode) = 0; // new slot 8, 0x008E17D6

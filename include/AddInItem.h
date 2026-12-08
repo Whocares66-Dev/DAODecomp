@@ -57,7 +57,7 @@ class AddInItem
     void ParsePRCItem(TiXmlAttribute *attribute); // 0x0049E130
     void ParsePrereqItem(TiXmlAttribute *attribute,
                          TiXmlElement *element); // 0x0049E290
-    bool ParseOfferFields(void *element);        // 0x004A0010
+    bool ParseOfferFields(TiXmlElement *root);        // 0x004A0010
     bool ParseXml(TiXmlElement *element);        // 0x004A1080
     static wchar_t *s_trimChars;
 };

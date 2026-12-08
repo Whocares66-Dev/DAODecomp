@@ -9,6 +9,10 @@ class ShowPartyPickerMessage;
 #include "SmartData/SmartObject.h"
 #include "Input.h"
 class GameModeData;
+namespace Math
+{
+class Vector4f;
+}
 class Quaternion;
 class CameraRig;
 class CCCreature;
@@ -42,7 +46,7 @@ class GameMode : public SmartData::SmartObject
     virtual bool UpdatesModule();        // slot 20, +0x50
     virtual bool RunsAmbientDialog();    // slot 21, +0x54
     virtual void UpdateCamera(float dt); // 0x006942C0
-    virtual void GetCameraPose(void *outPosition, Quaternion *outOrientation);
+    virtual void GetCameraPose(Math::Vector4f *outPosition, Quaternion *outOrientation);
     virtual void RetargetCamera();
     virtual int IsInTargetingMode();
     virtual void SetLodBandEdges(); // 0x006942E0

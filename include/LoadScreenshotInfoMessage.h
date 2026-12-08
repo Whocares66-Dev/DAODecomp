@@ -12,12 +12,12 @@ class LoadScreenshotInfoMessage : public Messages::Message
     {
         screenshotIndex = other.screenshotIndex;
     }
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

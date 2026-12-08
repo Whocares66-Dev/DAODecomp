@@ -18,7 +18,7 @@ class GameModeFixed : public GameMode
     {
         return false;
     }
-    virtual void GetCameraPose(void *outPosition,
+    virtual void GetCameraPose(Math::Vector4f *outPosition,
                                Quaternion *outOrientation); // override slot 23, 0x0076D350
     // virtual ~GameModeFixed();  // override slot 2 of the table at +8,
     // 0x0076D320 (not declared: secondary table) virtual ~GameModeFixed();  //

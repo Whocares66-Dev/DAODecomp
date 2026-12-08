@@ -21,7 +21,7 @@ class GoToItemMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         GoToItemMessage *result = 0;
         result = new GoToItemMessage(*this);
@@ -35,7 +35,7 @@ class GoToItemMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"GoToItemMessage");
         return &s_name;
@@ -47,6 +47,6 @@ class GoToItemMessage : public Messages::Message
         static unsigned int s_guard;
     };
     unsigned int itemId;
-    static void *Create();
+    static Messages::Message *Create();
 };
 } // namespace GUI

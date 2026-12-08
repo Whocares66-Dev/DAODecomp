@@ -447,14 +447,14 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
 
 // From src/Messaging/0x004141E0_CommitOptionsMessage_Clone.cpp
 // FUNCTION: 0x004141E0
-void *CommitOptionsMessage::Clone()
+Messages::Message *CommitOptionsMessage::Clone()
 {
     return new CommitOptionsMessage(*this);
 }
 
 // From src/Messaging/0x00414250_CommitOptionsMessage_GetName.cpp
 // FUNCTION: 0x00414250
-void *CommitOptionsMessage::GetName()
+ECBase::ECString *CommitOptionsMessage::GetName()
 {
     static ECBase::ECString s_name(L"CommitOptionsMessage");
     return &s_name;

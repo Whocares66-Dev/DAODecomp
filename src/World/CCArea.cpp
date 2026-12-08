@@ -1355,7 +1355,7 @@ Container12::Container12()
 
 // From src/Messaging/0x0067A880_OnMinimapScaleChangedMessage_Create.cpp
 // FUNCTION: 0x0067A880
-void *OnMinimapScaleChangedMessage::Create()
+Messages::Message *OnMinimapScaleChangedMessage::Create()
 {
     return new OnMinimapScaleChangedMessage();
 }
@@ -1952,7 +1952,7 @@ void RoomMask::SetOwn(int index)
 
 // From src/Messaging/0x0067B920_OnMinimapScaleChangedMessage_Clone.cpp
 // FUNCTION: 0x0067B920
-void *OnMinimapScaleChangedMessage::Clone()
+Messages::Message *OnMinimapScaleChangedMessage::Clone()
 {
     OnMinimapScaleChangedMessage *p = new OnMinimapScaleChangedMessage(*this);
     return p;
@@ -1960,7 +1960,7 @@ void *OnMinimapScaleChangedMessage::Clone()
 
 // From src/Messaging/0x0067B990_OnMinimapScaleChangedMessage_GetName.cpp
 // FUNCTION: 0x0067B990
-void *OnMinimapScaleChangedMessage::GetName()
+ECBase::ECString *OnMinimapScaleChangedMessage::GetName()
 {
     static ECBase::ECString s_name(L"OnMinimapScaleChangedMessage");
     return &s_name;

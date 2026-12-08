@@ -19,7 +19,7 @@ class GoToForgotPasswordMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new GoToForgotPasswordMessage(*this);
     }
@@ -31,12 +31,12 @@ class GoToForgotPasswordMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"GoToForgotPasswordMessage");
         return &s_name;
     }
-    static void *__cdecl Create(void);
+    static Messages::Message *__cdecl Create(void);
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

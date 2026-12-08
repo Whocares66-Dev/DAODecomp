@@ -20,7 +20,7 @@ class ShowConversationGUIMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new ShowConversationGUIMessage(*this);
     }
@@ -32,7 +32,7 @@ class ShowConversationGUIMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"ShowConversationGUIMessage");
         return &s_name;

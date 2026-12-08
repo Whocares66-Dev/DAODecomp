@@ -16,9 +16,9 @@ class ScriptDialogResultMessage : public Messages::Message
         ScriptDialogResultMessage_data.resultCode = other.ScriptDialogResultMessage_data.resultCode;
         ScriptDialogResultMessage_data.targetObjectId = other.ScriptDialogResultMessage_data.targetObjectId;
     }
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     struct Data
@@ -28,7 +28,7 @@ class ScriptDialogResultMessage : public Messages::Message
         int targetObjectId;
     };
     Data ScriptDialogResultMessage_data;
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

@@ -9,10 +9,10 @@ class GoToRedeemCodeMessage : public Messages::Message
     {
     }
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
-    virtual void *GetName();
-    static void *Create();
+    virtual ECBase::ECString *GetName();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

@@ -12,10 +12,10 @@ class PrintToConsoleMessage : public GUIMessage
     PrintToConsoleMessage(const ECBase::ECString &text, int kind, float seconds);
     PrintToConsoleMessage(const PrintToConsoleMessage &other);
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *ar);
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

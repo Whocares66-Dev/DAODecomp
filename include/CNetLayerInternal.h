@@ -13,16 +13,17 @@ namespace ECBase
 {
 class ECString;
 }
+class CClientExoApp;
 class CNetLayerInternal
 {
   public:
-    CNetLayerInternal(void *owner);
+    CNetLayerInternal(CClientExoApp *owner);
     void StartWinSock();
     int IsSocketOpen(int kind);
     unsigned int GetBoundPort(int kind);
     int SendDatagram(int endpointId, void *data, unsigned int size, int kind, unsigned short port);
     int BeginReadDatagrams();
-    int ReadNextDatagram(unsigned int *outSender, void *outData, unsigned int *outSize);
+    int ReadNextDatagram(unsigned int *outSender, void **outData, unsigned int *outSize);
     int AdvanceDatagramRead();
     int EndReadDatagrams();
     int ParseAddressString(char *text, int *outKind, unsigned int *outAddress, void *unused, unsigned int *outPort);
@@ -51,8 +52,8 @@ class CNetLayerInternal
     int CloseTcpSocket(unsigned int index);
     int OpenUdpSockets(int kind, unsigned int secondPort, unsigned int port, int flag);
     ECBase::ECString *GetEndpointAddressString(unsigned int endpointId);
-    void *GetLocalHostAddressString();
-    void *GetLocalAddressString(int kind, unsigned int index);
+    ECBase::ECString *GetLocalHostAddressString();
+    ECBase::ECString *GetLocalAddressString(int kind, unsigned int index);
     void BeginResolveHost(const ECBase::ECString &host);
     int ConnectTcpSocket(unsigned int index, ECBase::ECString *host, int port);
     void SetResolvedHost(hostent *hostent);
@@ -96,7 +97,7 @@ class CNetLayerInternal
     char pad_0CC0[0x8];             // +0xCC0 unproven
     unsigned short listingHostPort; // +0xCC8
     char pad_0CCA[0x2];             // +0xCCA unproven
-    void *owner;                    // +0xCCC
+    CClientExoApp *owner;          // +0xCCC
     unsigned int tcpSockets[8];     // +0xCD0
     int tcpStates[8];               // +0xCF0
     int openUdpFlag;                // +0xD10

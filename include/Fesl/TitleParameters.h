@@ -3,6 +3,8 @@
 namespace Fesl
 {
 
+class AchievementManagerParameters;
+
 // The abstract TitleParametersImpl interface at 0x00AE1948 contains the
 // fifteen parameter accessors followed by the deleting destructor.
 class TitleParameters
@@ -17,8 +19,8 @@ class TitleParameters
     virtual const void *GetServerInfo() const = 0;
     virtual void *GetFrameworkParameters() = 0;
     virtual const void *GetFrameworkParameters() const = 0;
-    virtual void *GetAchievementManagerParameters() = 0;
-    virtual const void *GetAchievementManagerParameters() const = 0;
+    virtual AchievementManagerParameters *GetAchievementManagerParameters() = 0;
+    virtual const AchievementManagerParameters *GetAchievementManagerParameters() const = 0;
     virtual void *GetAssociationManagerParameters() = 0;
     virtual const void *GetAssociationManagerParameters() const = 0;
     virtual void *GetClubManagerParameters() = 0;

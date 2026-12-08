@@ -502,12 +502,6 @@ enum TelemetryEvent
 
 // Fesl service interfaces used through virtual slots in OnlineFeatures.
 
-class FeslAwardObject
-{
-  public:
-    virtual void vf00();
-    virtual const char *GetName();
-};
 
 static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
                                                                unsigned int i);
@@ -937,7 +931,7 @@ template unsigned int ECBase::ECDynArray<OnlineRec84>::GetCount();
 
 // From src/Messaging/0x00475040_ReConnectMessage_Create.cpp
 // FUNCTION: 0x00475040
-void *__cdecl ReConnectMessage::Create()
+Messages::Message *__cdecl ReConnectMessage::Create()
 {
     return new ReConnectMessage();
 }
@@ -1173,14 +1167,14 @@ struct FeslErrorEntry
 } // namespace
 // From src/Messaging/0x00475980_ReConnectMessage_Clone.cpp
 // FUNCTION: 0x00475980
-void *ReConnectMessage::Clone()
+Messages::Message *ReConnectMessage::Clone()
 {
     return new ReConnectMessage(*this);
 }
 
 // From src/Messaging/0x004759F0_ReConnectMessage_GetName.cpp
 // FUNCTION: 0x004759F0
-void *ReConnectMessage::GetName()
+ECBase::ECString *ReConnectMessage::GetName()
 {
     static ECBase::ECString s_name(L"ReConnectMessage");
     return &s_name;
@@ -1906,18 +1900,18 @@ void OnlineFeatures::OnLoginError(int code)
 }
 
 // FUNCTION: 0x00478E60
-void OnlineFeatures::OnAwardGranted(void *award, int errorCode)
+void OnlineFeatures::OnAwardGranted(Fesl::AchievementGrant *award, int errorCode)
 {
     char buf[256];
     if (errorCode == FeslSuccess)
     {
-        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
+        const char *name = award->GetName();
         sprintf(buf, "Award %s Granted.", name);
         ECBase::ECString msg(buf);
     }
     else
     {
-        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
+        const char *name = award->GetName();
         sprintf(buf, "Error %d trying to grant award %s", errorCode, name);
         ECBase::ECString msg(buf);
         GetFeslErrorText(errorCode, 0, 0);
@@ -1925,17 +1919,17 @@ void OnlineFeatures::OnAwardGranted(void *award, int errorCode)
 }
 
 // FUNCTION: 0x00478F70
-void OnlineFeatures::OnAwardRemoved(void *award, int errorCode)
+void OnlineFeatures::OnAwardRemoved(Fesl::AchievementGrant *award, int errorCode)
 {
     char buf[256];
     if (errorCode == FeslSuccess)
     {
-        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
+        const char *name = award->GetName();
         sprintf(buf, "Award %s Removed.", name);
     }
     else
     {
-        const char *name = static_cast<FeslAwardObject *>(award)->GetName();
+        const char *name = award->GetName();
         sprintf(buf, "Error %d trying to remove award %s", errorCode, name);
         ECBase::ECString text = GetFeslErrorText(errorCode, 0, 0);
     }
@@ -2858,11 +2852,6 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
 namespace
 {
 
-class FeslAchievementSink
-{
-  public:
-    virtual void vf00(void *list, int count);
-};
 
 struct GameRecordHalf
 {
@@ -3383,7 +3372,7 @@ bool OnlineFeatures::ForScript_IncrementAchievementCountByID(unsigned int index,
 }
 
 // FUNCTION: 0x0047EC00
-void OnlineFeatures::LoadAchievementDefinitions(void *sink)
+void OnlineFeatures::LoadAchievementDefinitions(Fesl::AchievementManagerParameters *sink)
 {
     if (sink)
     {
@@ -3415,7 +3404,7 @@ void OnlineFeatures::LoadAchievementDefinitions(void *sink)
                     ++i;
                 } while (i < count);
             }
-            ((FeslAchievementSink *)sink)->vf00(definitions.entries, okCount);
+            sink->SetOfflineAwardIds(reinterpret_cast<Fesl::AchievementManagerParameters::OfflineAwardId *>(definitions.entries), okCount);
         }
     }
 }
@@ -4458,7 +4447,7 @@ static inline void DiscardNarrow(const ECBase::ECString &msg)
 }
 
 // FUNCTION: 0x00486930
-void OnlineFeatures::OnTermsOfServiceReceived(void *text)
+void OnlineFeatures::OnTermsOfServiceReceived(char *text)
 {
     if (g_clientExoApp != 0)
     {
@@ -4470,7 +4459,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(void *text)
                 static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
-                login->SetTOSText(static_cast<char *>(text));
+                login->SetTOSText(text);
                 if (login->flag308)
                 {
                     vec11C.push_back(ScriptConst::GUI_LOGIN_NEW_ACCOUNT);

@@ -356,14 +356,14 @@ int WorldMap::GetTravelState()
 
 // From src/Messaging/0x00700170_HideGUIScreenMessage_Clone.cpp
 // FUNCTION: 0x00700170
-void *HideGUIScreenMessage::Clone()
+Messages::Message *HideGUIScreenMessage::Clone()
 {
     return new HideGUIScreenMessage(*this);
 }
 
 // From src/Messaging/0x007001E0_HideGUIScreenMessage_GetName.cpp
 // FUNCTION: 0x007001E0
-void *HideGUIScreenMessage::GetName()
+ECBase::ECString *HideGUIScreenMessage::GetName()
 {
     static ECBase::ECString s_name(L"HideGUIScreenMessage");
     return &s_name;
@@ -371,14 +371,14 @@ void *HideGUIScreenMessage::GetName()
 
 // From src/Messaging/0x00700250_WorldMapClosedMessage_Clone.cpp
 // FUNCTION: 0x00700250
-void *WorldMapClosedMessage::Clone()
+Messages::Message *WorldMapClosedMessage::Clone()
 {
     return new WorldMapClosedMessage(*this);
 }
 
 // From src/Messaging/0x007002C0_WorldMapClosedMessage_GetName.cpp
 // FUNCTION: 0x007002C0
-void *WorldMapClosedMessage::GetName()
+ECBase::ECString *WorldMapClosedMessage::GetName()
 {
     static ECBase::ECString s_name(L"WorldMapClosedMessage");
     return &s_name;
@@ -412,14 +412,14 @@ void WorldMapClosedMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x00700330_WorldMapPreTransitionMessage_Clone.cpp
 // FUNCTION: 0x00700330
-void *WorldMapPreTransitionMessage::Clone()
+Messages::Message *WorldMapPreTransitionMessage::Clone()
 {
     return new WorldMapPreTransitionMessage(*this);
 }
 
 // From src/Messaging/0x007003A0_WorldMapPreTransitionMessage_GetName.cpp
 // FUNCTION: 0x007003A0
-void *WorldMapPreTransitionMessage::GetName()
+ECBase::ECString *WorldMapPreTransitionMessage::GetName()
 {
     static ECBase::ECString s_name(L"WorldMapPreTransitionMessage");
     return &s_name;
@@ -447,14 +447,14 @@ void WorldMapPreTransitionMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00700410_WorldMapSwapMapsMessage_Clone.cpp
 // FUNCTION: 0x00700410
-void *WorldMapSwapMapsMessage::Clone()
+Messages::Message *WorldMapSwapMapsMessage::Clone()
 {
     return new WorldMapSwapMapsMessage(*this);
 }
 
 // From src/Messaging/0x00700480_WorldMapSwapMapsMessage_GetName.cpp
 // FUNCTION: 0x00700480
-void *WorldMapSwapMapsMessage::GetName()
+ECBase::ECString *WorldMapSwapMapsMessage::GetName()
 {
     static ECBase::ECString s_name(L"WorldMapSwapMapsMessage");
     return &s_name;

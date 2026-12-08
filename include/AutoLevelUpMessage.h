@@ -9,10 +9,10 @@ class AutoLevelUpMessage : public Messages::GameMessage
     AutoLevelUpMessage() : value(0)
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual void Read(Messages::DataStream *stream); // slot 5, 0x007749C0 (folded:
                                      // Messages::Message::Read_UInt)
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
@@ -22,7 +22,7 @@ class AutoLevelUpMessage : public Messages::GameMessage
     {
         static int s_guard;
     };
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;
     unsigned int value;

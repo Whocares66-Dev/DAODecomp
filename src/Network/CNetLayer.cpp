@@ -753,7 +753,7 @@ int CNetLayer::GetLocalAddressCount(int kind)
 }
 
 // FUNCTION: 0x00A338E0
-void *CNetLayer::GetLocalAddressString(int kind, unsigned int index)
+ECBase::ECString *CNetLayer::GetLocalAddressString(int kind, unsigned int index)
 {
     return internal->GetLocalAddressString(kind, index);
 }
@@ -988,9 +988,9 @@ void CNetLayer::SetMaxPlayers(unsigned int maxPlayers)
 }
 
 // FUNCTION: 0x00A33EB0
-void *CNetLayer::GetSessionName()
+ECBase::ECString *CNetLayer::GetSessionName()
 {
-    return (void *)(&sessionName);
+    return &sessionName;
 }
 
 // FUNCTION: 0x00A33EC0
@@ -1280,7 +1280,7 @@ int CNetLayer::HasUsedConnection()
 }
 
 // FUNCTION: 0x00A345D0
-void *CNetLayer::GetLocalHostAddressString()
+ECBase::ECString *CNetLayer::GetLocalHostAddressString()
 {
     return internal->GetLocalHostAddressString();
 }
@@ -1599,7 +1599,7 @@ int CNetLayer::SendDatagram(int endpointId, void *data, unsigned int length, int
 }
 
 // FUNCTION: 0x00A34C00
-void *CNetLayer::GetPlayerPassword()
+ECBase::ECString *CNetLayer::GetPlayerPassword()
 {
     ECBase::ECString *result = &g_emptyString;
     if (sessionOpen != 0)
@@ -1608,9 +1608,9 @@ void *CNetLayer::GetPlayerPassword()
 }
 
 // FUNCTION: 0x00A34C20
-void *CNetLayer::GetGameMasterPassword()
+ECBase::ECString *CNetLayer::GetGameMasterPassword()
 {
-    void *result = &g_emptyString;
+    ECBase::ECString *result = &g_emptyString;
     if (sessionOpen != 0)
         result = &gameMasterPassword;
     return result;
@@ -1747,7 +1747,7 @@ void CNetLayer::ClearSessionList()
 }
 
 // FUNCTION: 0x00A34FC0
-void *CNetLayer::GetHostAddressPortString()
+ECBase::ECString *CNetLayer::GetHostAddressPortString()
 {
     int idx = hostWindowIndex;
     if (idx == -1)
@@ -1993,9 +1993,9 @@ inline unsigned int CNetLayer::HasQueuedOutgoing()
 }
 
 // FUNCTION: 0x00A35750
-inline void *CNetLayer::GetJoinedSessionInfo()
+inline CNetLayerSessionInfo *CNetLayer::GetJoinedSessionInfo()
 {
-    return (void *)(joinedSession);
+    return joinedSession;
 }
 
 // FUNCTION: 0x00A35760

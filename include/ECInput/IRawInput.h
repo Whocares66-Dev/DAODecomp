@@ -1,6 +1,8 @@
 #pragma once
 #include "Input/StateAnswer.h"
 #include "InputWord.h"
+#include "Event.h"
+#include "ECBase/ECDynArray.h"
 
 namespace ECInput
 {
@@ -10,7 +12,7 @@ class IRawInput
     virtual ~IRawInput()
     {
     }
-    virtual void Poll(void *sink) = 0;
+    virtual void Poll(ECBase::ECDynArray<Event> *events) = 0;
     virtual void GetInputState(InputWord *word, Input::StateAnswer *out) = 0;
     virtual bool Acquire()
     {

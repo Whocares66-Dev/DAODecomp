@@ -134,7 +134,7 @@ extern "C" __declspec(dllimport) hostent *__stdcall gethostbyname(const char *na
 
 // From src/Network/0x00A40740_CNetLayerInternal_CNetLayerInternal.cpp
 // FUNCTION: 0x00A40740
-CNetLayerInternal::CNetLayerInternal(void *owner) : endpointMutex(true, 0), resolveMutex(true, 0)
+CNetLayerInternal::CNetLayerInternal(CClientExoApp *owner) : endpointMutex(true, 0), resolveMutex(true, 0)
 {
     endpointCapacity = 8;
     this->owner = owner;
@@ -230,9 +230,9 @@ int CNetLayerInternal::BeginReadDatagrams()
 
 // From src/Network/0x00A40A70_CNetLayerInternal_ReadNextDatagram.cpp
 // FUNCTION: 0x00A40A70
-int CNetLayerInternal::ReadNextDatagram(unsigned int *outSender, void *outData, unsigned int *outSize)
+int CNetLayerInternal::ReadNextDatagram(unsigned int *outSender, void **outData, unsigned int *outSize)
 {
-    int result = bufferPool->GetData(readCurrentId, (void **)outData, outSize,
+    int result = bufferPool->GetData(readCurrentId, outData, outSize,
                                      outSender, &readNextId, reading);
     if (result == 1)
     {
@@ -639,7 +639,7 @@ int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
 // FUNCTION: 0x00A41560
 int AddressTranslationTask::Execute(float unused)
 {
-    INetLayer *obj = holder18->sub;
+    INetLayer *obj = holder18->netLayer;
     hostent *phVar2 = gethostbyname(hostName.c_str());
     int result;
     if (obj != 0)
@@ -657,7 +657,7 @@ int AddressTranslationTask::Execute(float unused)
 
 // From src/Network/0x00A415C0_AddressTranslationTask_AddressTranslationTask.cpp
 // FUNCTION: 0x00A415C0
-AddressTranslationTask::AddressTranslationTask(NetHolder *owner, const ECBase::PoolCharString &name)
+AddressTranslationTask::AddressTranslationTask(CClientExoApp *owner, const ECBase::PoolCharString &name)
     : Multithreading::Task(4)
 {
     holder18 = owner;

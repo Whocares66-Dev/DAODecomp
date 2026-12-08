@@ -21,7 +21,7 @@ class HideJournalGUIMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new HideJournalGUIMessage(*this);
     }
@@ -33,7 +33,7 @@ class HideJournalGUIMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"HideJournalGUIMessage");
         return &s_name;

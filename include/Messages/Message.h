@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/ClassInfo.h"
+#include "ECBase/ECString.h"
 
 namespace Messages
 {
@@ -18,7 +19,7 @@ class Message
     Message();                       // 0x004D2070: ++s_instanceCount
     Message(const Message &other);   // 0x004D2080
     virtual Messages::ClassInfo *GetType() const;         // slot 0, 0x004D20B0: &s_classInfo
-    virtual void *Clone() = 0;       // slot 1 (_purecall in the base table)
+    virtual Messages::Message *Clone() = 0;       // slot 1 (_purecall in the base table)
     virtual void InitType();         // slot 2
     virtual void vf0C();             // slot 3
     virtual ~Message();              // slot 4, 0x004D20A0: --s_instanceCount

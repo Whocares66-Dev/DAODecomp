@@ -459,7 +459,7 @@ inline Messages::ClassInfo *PartyTactics::StaticClassInfo()
 
 // From src/Messaging/0x007AC480_DirtyPresetMessage_Create.cpp
 // FUNCTION: 0x007AC480
-void *DirtyPresetMessage::Create()
+Messages::Message *DirtyPresetMessage::Create()
 {
     DirtyPresetMessage *p = new DirtyPresetMessage();
     return p;
@@ -467,7 +467,7 @@ void *DirtyPresetMessage::Create()
 
 // From src/Messaging/0x007AC4E0_LoadPresetMessage_Create.cpp
 // FUNCTION: 0x007AC4E0
-void *LoadPresetMessage::Create()
+Messages::Message *LoadPresetMessage::Create()
 {
     return new LoadPresetMessage();
 }
@@ -501,28 +501,28 @@ void LoadPresetMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x007AC560_SavePresetMessage_Create.cpp
 // FUNCTION: 0x007AC560
-void *SavePresetMessage::Create()
+Messages::Message *SavePresetMessage::Create()
 {
     return new SavePresetMessage();
 }
 
 // From src/Messaging/0x007AC5E0_SetBehaviourMessage_Create.cpp
 // FUNCTION: 0x007AC5E0
-void *SetBehaviourMessage::Create()
+Messages::Message *SetBehaviourMessage::Create()
 {
     return new SetBehaviourMessage();
 }
 
 // From src/Messaging/0x007AC660_RefreshTacticsDataMessage_Create.cpp
 // FUNCTION: 0x007AC660
-void *RefreshTacticsDataMessage::Create()
+Messages::Message *RefreshTacticsDataMessage::Create()
 {
     return new RefreshTacticsDataMessage();
 }
 
 // From src/Messaging/0x007AC6E0_ValidateActionMessage_Create.cpp
 // FUNCTION: 0x007AC6E0
-void *ValidateActionMessage::Create()
+Messages::Message *ValidateActionMessage::Create()
 {
     return new ValidateActionMessage();
 }
@@ -555,7 +555,7 @@ void SavePresetMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x007AC760_DirtyPresetMessage_Clone.cpp
 // FUNCTION: 0x007AC760
-void *DirtyPresetMessage::Clone()
+Messages::Message *DirtyPresetMessage::Clone()
 {
     DirtyPresetMessage *p = new DirtyPresetMessage(*this);
     return p;
@@ -563,7 +563,7 @@ void *DirtyPresetMessage::Clone()
 
 // From src/Messaging/0x007AC7D0_DirtyPresetMessage_GetName.cpp
 // FUNCTION: 0x007AC7D0
-void *DirtyPresetMessage::GetName()
+ECBase::ECString *DirtyPresetMessage::GetName()
 {
     static ECBase::ECString s_name(L"DirtyPresetMessage");
     return &s_name;
@@ -571,14 +571,14 @@ void *DirtyPresetMessage::GetName()
 
 // From src/Messaging/0x007AC840_LoadPresetMessage_Clone.cpp
 // FUNCTION: 0x007AC840
-void *LoadPresetMessage::Clone()
+Messages::Message *LoadPresetMessage::Clone()
 {
     return new LoadPresetMessage(*this);
 }
 
 // From src/Messaging/0x007AC8B0_LoadPresetMessage_GetName.cpp
 // FUNCTION: 0x007AC8B0
-void *LoadPresetMessage::GetName()
+ECBase::ECString *LoadPresetMessage::GetName()
 {
     static ECBase::ECString s_name(L"LoadPresetMessage");
     return &s_name;
@@ -619,14 +619,14 @@ extern "C" int __cdecl atexit(void(__cdecl *func)(void));
 
 // From src/Messaging/0x007AC920_SavePresetMessage_Clone.cpp
 // FUNCTION: 0x007AC920
-void *SavePresetMessage::Clone()
+Messages::Message *SavePresetMessage::Clone()
 {
     return new SavePresetMessage(*this);
 }
 
 // From src/Messaging/0x007AC990_SavePresetMessage_GetName.cpp
 // FUNCTION: 0x007AC990
-void *SavePresetMessage::GetName()
+ECBase::ECString *SavePresetMessage::GetName()
 {
     static ECBase::ECString s_name(L"SavePresetMessage");
     return &s_name;
@@ -634,14 +634,14 @@ void *SavePresetMessage::GetName()
 
 // From src/Messaging/0x007ACA00_SetBehaviourMessage_Clone.cpp
 // FUNCTION: 0x007ACA00
-void *SetBehaviourMessage::Clone()
+Messages::Message *SetBehaviourMessage::Clone()
 {
     return new SetBehaviourMessage(*this);
 }
 
 // From src/Messaging/0x007ACA70_SetBehaviourMessage_GetName.cpp
 // FUNCTION: 0x007ACA70
-void *SetBehaviourMessage::GetName()
+ECBase::ECString *SetBehaviourMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetBehaviourMessage");
     return &s_name;
@@ -677,14 +677,14 @@ void FUN_00AD8660();
 
 // From src/Messaging/0x007ACAE0_RefreshTacticsDataMessage_Clone.cpp
 // FUNCTION: 0x007ACAE0
-void *RefreshTacticsDataMessage::Clone()
+Messages::Message *RefreshTacticsDataMessage::Clone()
 {
     return new RefreshTacticsDataMessage(*this);
 }
 
 // From src/Messaging/0x007ACB50_RefreshTacticsDataMessage_GetName.cpp
 // FUNCTION: 0x007ACB50
-void *RefreshTacticsDataMessage::GetName()
+ECBase::ECString *RefreshTacticsDataMessage::GetName()
 {
     static ECBase::ECString s_name(L"RefreshTacticsDataMessage");
     return &s_name;
@@ -692,14 +692,14 @@ void *RefreshTacticsDataMessage::GetName()
 
 // From src/Messaging/0x007ACBC0_ValidateActionMessage_Clone.cpp
 // FUNCTION: 0x007ACBC0
-void *ValidateActionMessage::Clone()
+Messages::Message *ValidateActionMessage::Clone()
 {
     return new ValidateActionMessage(*this);
 }
 
 // From src/Messaging/0x007ACC30_ValidateActionMessage_GetName.cpp
 // FUNCTION: 0x007ACC30
-void *ValidateActionMessage::GetName()
+ECBase::ECString *ValidateActionMessage::GetName()
 {
     static ECBase::ECString s_name(L"ValidateActionMessage");
     return &s_name;

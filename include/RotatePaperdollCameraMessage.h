@@ -8,17 +8,17 @@ class RotatePaperdollCameraMessage : public Messages::Message
     RotatePaperdollCameraMessage() : yawDelta(0.0f), pitchDelta(0.0f)
     {
     }
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     struct GetType
     {
         static int s_guard;
     };
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static Messages::ClassInfo s_classInfo;
-    static void *Create();
+    static Messages::Message *Create();
     float yawDelta;
     float pitchDelta;
 };

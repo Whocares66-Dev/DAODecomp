@@ -10,7 +10,7 @@ class ShowDialogBoxMessage : public Messages::Message
     ShowDialogBoxMessage() : Messages::Message()
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
@@ -20,7 +20,7 @@ class ShowDialogBoxMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new ShowDialogBoxMessage(*this);
     }
@@ -32,7 +32,7 @@ class ShowDialogBoxMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"ShowDialogBoxMessage");
         return &s_name;

@@ -11,11 +11,11 @@ class SelectNoneAllScreenshotsMessage : public Messages::Message
     SelectNoneAllScreenshotsMessage(const SelectNoneAllScreenshotsMessage &other) : Messages::Message(other)
     {
     }
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

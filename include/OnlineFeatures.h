@@ -18,6 +18,7 @@ namespace Fesl { class TxnPacket; }
 namespace Fesl { class SessionSettings; }
 namespace Fesl { class CountryTable; class TextList; }
 namespace Fesl { class AchievementGrantList; }
+namespace Fesl { class AchievementManagerParameters; }
 namespace Fesl { class TextListInterface; }
 
 class OfferManager;
@@ -127,7 +128,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void OnConnected();                            // 0x0048C5A0
     virtual void OnStoreAvailable();                       // 0x004749A0
     virtual void OnCountryListReceived(Fesl::CountryTable *countryList); // 0x0047E560
-    virtual void OnTermsOfServiceReceived(void *text);     // 0x00486930
+    virtual void OnTermsOfServiceReceived(char *text);     // 0x00486930
     virtual void OnAccountCreated(int a);                  // 0x004749B0
     virtual void vf4C(int account);
     virtual void vf50();
@@ -143,8 +144,8 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void vf08(Fesl::AchievementAward *award, int status); // 0x00738C90
     virtual void vf0C(void *subject, int status);
     virtual void vf10(void *subject, int status);
-    virtual void OnAwardGranted(void *award, int errorCode); // 0x00478E60
-    virtual void OnAwardRemoved(void *award, int errorCode); // 0x00478F70
+    virtual void OnAwardGranted(Fesl::AchievementGrant *award, int errorCode); // 0x00478E60
+    virtual void OnAwardRemoved(Fesl::AchievementGrant *award, int errorCode); // 0x00478F70
     virtual void vf1C(void *subject, int status);
     virtual void OnAwardsRetrieved(int errorCode); // 0x00480300
     virtual void vf24(int status);
@@ -230,7 +231,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void LogAwardList(Fesl::AchievementGrantList *awardList);                                // 0x0047E960
     bool ForScript_IncrementAchievementCountByID(unsigned int index,
                                                  int inc);       // 0x0047EB30
-    void LoadAchievementDefinitions(void *sink);                 // 0x0047EC00
+    void LoadAchievementDefinitions(Fesl::AchievementManagerParameters *sink);                 // 0x0047EC00
     unsigned int ImportLocalAchievementData(char *buf, int len); // 0x0047EE30
     void LoadProfileAddinList();                                 // 0x0047F160
     void LoadProfileOfferList();                                 // 0x0047F3B0

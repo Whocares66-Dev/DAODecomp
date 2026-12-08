@@ -8,10 +8,10 @@ class MarkAllCodexAsReadMessage : public Messages::GameMessage
     {
     }
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
 
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
@@ -21,5 +21,5 @@ class MarkAllCodexAsReadMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    static void *Create();
+    static Messages::Message *Create();
 };

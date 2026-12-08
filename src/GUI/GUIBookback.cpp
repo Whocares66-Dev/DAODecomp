@@ -73,14 +73,14 @@ Messages::Message *ShowBookContentsMessage::Create()
 
 // From src/Messaging/0x00716AB0_ShowBookFrontMessage_Create.cpp
 // FUNCTION: 0x00716AB0
-void *ShowBookFrontMessage::Create()
+Messages::Message *ShowBookFrontMessage::Create()
 {
     return new ShowBookFrontMessage();
 }
 
 // From src/Messaging/0x00716B10_HideBookFrontMessage_Create.cpp
 // FUNCTION: 0x00716B10
-void *HideBookFrontMessage::Create()
+Messages::Message *HideBookFrontMessage::Create()
 {
     return new HideBookFrontMessage();
 }
@@ -106,7 +106,7 @@ Messages::ClassInfo *ShowBookContentsMessage::GetType() const
 
 // From src/Messaging/0x00716C00_ShowBookContentsMessage_Clone.cpp
 // FUNCTION: 0x00716C00
-void *ShowBookContentsMessage::Clone()
+Messages::Message *ShowBookContentsMessage::Clone()
 {
     return new ShowBookContentsMessage(*this);
 }
@@ -124,7 +124,7 @@ void ShowBookContentsMessage::InitType()
 
 // From src/Messaging/0x00716C90_ShowBookContentsMessage_GetName.cpp
 // FUNCTION: 0x00716C90
-void *ShowBookContentsMessage::GetName()
+ECBase::ECString *ShowBookContentsMessage::GetName()
 {
     static ECBase::ECString s_name(L"ShowBookContentsMessage");
     return &s_name;
@@ -144,7 +144,7 @@ Messages::ClassInfo *ShowBookFrontMessage::GetType() const
 
 // From src/Messaging/0x00716D30_ShowBookFrontMessage_Clone.cpp
 // FUNCTION: 0x00716D30
-void *ShowBookFrontMessage::Clone()
+Messages::Message *ShowBookFrontMessage::Clone()
 {
     return new ShowBookFrontMessage(*this);
 }
@@ -162,7 +162,7 @@ void ShowBookFrontMessage::InitType()
 
 // From src/Messaging/0x00716DC0_ShowBookFrontMessage_GetName.cpp
 // FUNCTION: 0x00716DC0
-void *ShowBookFrontMessage::GetName()
+ECBase::ECString *ShowBookFrontMessage::GetName()
 {
     static ECBase::ECString s_name(L"ShowBookFrontMessage");
     return &s_name;
@@ -182,7 +182,7 @@ Messages::ClassInfo *HideBookFrontMessage::GetType() const
 
 // From src/Messaging/0x00716E60_HideBookFrontMessage_Clone.cpp
 // FUNCTION: 0x00716E60
-void *HideBookFrontMessage::Clone()
+Messages::Message *HideBookFrontMessage::Clone()
 {
     return new HideBookFrontMessage(*this);
 }
@@ -200,7 +200,7 @@ void HideBookFrontMessage::InitType()
 
 // From src/Messaging/0x00716EF0_HideBookFrontMessage_GetName.cpp
 // FUNCTION: 0x00716EF0
-void *HideBookFrontMessage::GetName()
+ECBase::ECString *HideBookFrontMessage::GetName()
 {
     static ECBase::ECString s_name(L"HideBookFrontMessage");
     return &s_name;
@@ -220,7 +220,7 @@ Messages::ClassInfo *HideBookBackMessage::GetType() const
 
 // From src/Messaging/0x00716F90_HideBookBackMessage_Clone.cpp
 // FUNCTION: 0x00716F90
-void *HideBookBackMessage::Clone()
+Messages::Message *HideBookBackMessage::Clone()
 {
     return new HideBookBackMessage(*this);
 }
@@ -238,7 +238,7 @@ void HideBookBackMessage::InitType()
 
 // From src/Messaging/0x00717020_HideBookBackMessage_GetName.cpp
 // FUNCTION: 0x00717020
-void *HideBookBackMessage::GetName()
+ECBase::ECString *HideBookBackMessage::GetName()
 {
     static ECBase::ECString s_name(L"HideBookBackMessage");
     return &s_name;

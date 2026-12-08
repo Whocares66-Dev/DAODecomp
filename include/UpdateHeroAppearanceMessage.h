@@ -8,8 +8,8 @@ class UpdateHeroAppearanceMessage : public Messages::GameMessage
     UpdateHeroAppearanceMessage() : heroIndex(0), saveIndex(0), refreshSaveList(0)
     {
     }
-    static void *Create();
-    virtual void *GetName();
+    static Messages::Message *Create();
+    virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
@@ -19,7 +19,7 @@ class UpdateHeroAppearanceMessage : public Messages::GameMessage
     {
         static int s_guard;
     };
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static Messages::ClassInfo s_classInfo;

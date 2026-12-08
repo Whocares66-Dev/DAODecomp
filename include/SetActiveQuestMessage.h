@@ -8,11 +8,11 @@ class SetActiveQuestMessage : public Messages::GameMessage
     SetActiveQuestMessage();
     SetActiveQuestMessage(const SetActiveQuestMessage &other);
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void vf0C();
     virtual void Read(Messages::DataStream *);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
@@ -22,6 +22,6 @@ class SetActiveQuestMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    static void *Create();
+    static Messages::Message *Create();
     ECBase::ECString name;
 };

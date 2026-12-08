@@ -378,7 +378,7 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
             local30.sin_port = htons((unsigned short)port);
             if (bind(sockets[DAT_00B58DE4], (sockaddr *)&local30, 0x10) != -1)
             {
-                waiter = new ReceiveUDPTask(sockets[DAT_00B58DE4], static_cast<CClientExoApp *>(owner));
+                waiter = new ReceiveUDPTask(sockets[DAT_00B58DE4], owner);
                 if (Multithreading::ThreadManager::Get()->QueueTask(waiter, 0))
                 {
                     struct
@@ -434,7 +434,7 @@ ECBase::ECString *CNetLayerInternal::GetEndpointAddressString(unsigned int endpo
 
 // From src/Network/0x00A44020_CNetLayerInternal_GetLocalHostAddressString.cpp
 // FUNCTION: 0x00A44020
-void *CNetLayerInternal::GetLocalHostAddressString()
+ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
 {
     static ECBase::ECString s_text;
     s_text.Assign(L"");
@@ -469,7 +469,7 @@ done:
 
 // From src/Network/0x00A44180_CNetLayerInternal_GetLocalAddressString.cpp
 // FUNCTION: 0x00A44180
-void *CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
+ECBase::ECString *CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
 {
     if (kind == DAT_00B58E00 && localAddressesFilled != 0 && index < (unsigned int)localAddressCount)
     {
@@ -501,7 +501,7 @@ lower:
     if (*tmp.c_str() < 'a' || *tmp.c_str() > 'z')
         goto inet;
 task: {
-    Multithreading::Task *waiter = (Multithreading::Task *)new AddressTranslationTask((NetHolder *)owner, tmp);
+    Multithreading::Task *waiter = (Multithreading::Task *)new AddressTranslationTask(owner, tmp);
     bool ok = Multithreading::ThreadManager::Get()->QueueTask(waiter, 0);
     if (!ok)
         resolving = 0;

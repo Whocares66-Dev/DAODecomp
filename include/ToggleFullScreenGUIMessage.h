@@ -8,11 +8,11 @@ class ToggleFullScreenGUIMessage : public Messages::GameMessage
   public:
     ToggleFullScreenGUIMessage();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void vf0C();
     virtual void Read(Messages::DataStream *stream);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
@@ -22,7 +22,7 @@ class ToggleFullScreenGUIMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static Messages::ClassInfo s_classInfo;
-    static void *Create();
+    static Messages::Message *Create();
     ECBase::ECString name; // +4: HandleMessage_ToggleFullScreenGUIMessage passes it to
                            // SceneIdByName (slot 12, const ECString&; 0x0060F2D4) and
                            // SetFullScreenGUIMessage(const ECString&) 0x00605DB0

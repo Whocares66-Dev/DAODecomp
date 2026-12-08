@@ -10,10 +10,10 @@ class SetItemListFilterMessage : public Messages::Message
     };
     typedef struct GetType GetTypeGuard;
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     SetItemListFilterMessage() : Messages::Message()
     {
         filterKey = 0;
@@ -22,7 +22,7 @@ class SetItemListFilterMessage : public Messages::Message
     {
         filterKey = other.filterKey;
     }
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     unsigned int filterKey;
 };

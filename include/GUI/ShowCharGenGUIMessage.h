@@ -17,7 +17,7 @@ class ShowCharGenGUIMessage : public Messages::Message
         }
         return &s_classInfo;
     } // override slot 0, matched, 0x00608A90
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new ShowCharGenGUIMessage(*this);
     } // override slot 1, matched, 0x00608AC0
@@ -29,7 +29,7 @@ class ShowCharGenGUIMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     } // override slot 2, matched, 0x00608B30
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static unsigned int s_guard;
         static ECBase::ECString s_name(L"ShowCharGenGUIMessage");

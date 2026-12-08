@@ -829,7 +829,7 @@ void *Gff4::FlatRef::GetFieldRefById(FieldRef *out, unsigned int key)
 }
 
 // FUNCTION: 0x007B1970
-void *SetCameraPresetMessage::Create()
+Messages::Message *SetCameraPresetMessage::Create()
 {
     return new SetCameraPresetMessage();
 }
@@ -852,7 +852,7 @@ Messages::ClassInfo *EquipmentChangedMessage::GetType() const
 }
 
 // FUNCTION: 0x007B1E40
-void *EquipmentChangedMessage::Clone()
+Messages::Message *EquipmentChangedMessage::Clone()
 {
     return new EquipmentChangedMessage(*this);
 }
@@ -868,7 +868,7 @@ void EquipmentChangedMessage::InitType()
 }
 
 // FUNCTION: 0x007B1ED0
-void *EquipmentChangedMessage::GetName()
+ECBase::ECString *EquipmentChangedMessage::GetName()
 {
     static ECBase::ECString s_name(L"EquipmentChangedMessage");
     return &s_name;
@@ -886,7 +886,7 @@ Messages::ClassInfo *SetCameraPresetMessage::GetType() const
 }
 
 // FUNCTION: 0x007B1F70
-void *SetCameraPresetMessage::Clone()
+Messages::Message *SetCameraPresetMessage::Clone()
 {
     return new SetCameraPresetMessage(*this);
 }
@@ -903,7 +903,7 @@ void SetCameraPresetMessage::InitType()
 }
 
 // FUNCTION: 0x007B2000
-void *SetCameraPresetMessage::GetName()
+ECBase::ECString *SetCameraPresetMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetCameraPresetMessage");
     return &s_name;

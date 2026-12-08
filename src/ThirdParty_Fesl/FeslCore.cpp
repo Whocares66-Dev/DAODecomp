@@ -10120,7 +10120,7 @@ void *Fesl::TitleParametersImpl::GetFrameworkParameters()
 }
 
 // FUNCTION: 0x004298F0
-void *Fesl::TitleParametersImpl::GetAchievementManagerParameters()
+Fesl::AchievementManagerParameters *Fesl::TitleParametersImpl::GetAchievementManagerParameters()
 {
     return &achievementManagerParameters;
 }

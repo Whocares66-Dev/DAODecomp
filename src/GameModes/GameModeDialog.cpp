@@ -450,13 +450,7 @@ GameModeData *GameModeDialogData::Create(unsigned int ownerId, unsigned int targ
     {
         if (c->Open(ownerId, targetId, name))
         {
-            void *mem = ::operator new(0xc);
-            if (mem != 0)
-            {
-                GameModeDialogData *d = (GameModeDialogData *)mem;
-                d->GameModeDialogData::GameModeDialogData(c, force);
-                return d;
-            }
+            return new GameModeDialogData(c, force);
         }
     }
     return 0;

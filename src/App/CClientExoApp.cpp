@@ -559,27 +559,27 @@ inline Messages::ClassInfo *CClientExoApp::StaticClassInfo()
 // FUNCTION: 0x005D4AB0 GameModeData::~GameModeData
 
 // FUNCTION: 0x005D4AC0
-void *GUIDialogResultMessage::Create()
+Messages::Message *GUIDialogResultMessage::Create()
 {
     return new GUIDialogResultMessage();
 }
 
 // FUNCTION: 0x005D4B30
-void *LoadModuleSkipUnauthorizedMessage::Create()
+Messages::Message *LoadModuleSkipUnauthorizedMessage::Create()
 {
     return new LoadModuleSkipUnauthorizedMessage();
 }
 
 // From src/Messaging/0x005D4CF0_SaveGameMessage_Clone.cpp
 // FUNCTION: 0x005D4CF0
-void *SaveGameMessage::Clone()
+Messages::Message *SaveGameMessage::Clone()
 {
     return new SaveGameMessage(*this);
 }
 
 // From src/Messaging/0x005D4D60_SaveGameMessage_GetName.cpp
 // FUNCTION: 0x005D4D60
-void *SaveGameMessage::GetName()
+ECBase::ECString *SaveGameMessage::GetName()
 {
     static ECBase::ECString s_name(L"SaveGameMessage");
     return &s_name;
@@ -587,14 +587,14 @@ void *SaveGameMessage::GetName()
 
 // From src/Messaging/0x005D4DD0_ResumeGameMessage_Clone.cpp
 // FUNCTION: 0x005D4DD0
-void *ResumeGameMessage::Clone()
+Messages::Message *ResumeGameMessage::Clone()
 {
     return new ResumeGameMessage(*this);
 }
 
 // From src/Messaging/0x005D4E40_ResumeGameMessage_GetName.cpp
 // FUNCTION: 0x005D4E40
-void *ResumeGameMessage::GetName()
+ECBase::ECString *ResumeGameMessage::GetName()
 {
     static ECBase::ECString s_name(L"ResumeGameMessage");
     return &s_name;
@@ -602,7 +602,7 @@ void *ResumeGameMessage::GetName()
 
 // From src/Messaging/0x005D4EB0_LoadExternalSaveMessage_Clone.cpp
 // FUNCTION: 0x005D4EB0
-void *LoadExternalSaveMessage::Clone()
+Messages::Message *LoadExternalSaveMessage::Clone()
 {
     return new LoadExternalSaveMessage(*this);
 }
@@ -617,7 +617,7 @@ bool CClientExoApp::SetGUISystem(IGUISystem *sys)
 
 // From src/Messaging/0x005D4F50_LoadExternalSaveMessage_GetName.cpp
 // FUNCTION: 0x005D4F50
-void *LoadExternalSaveMessage::GetName()
+ECBase::ECString *LoadExternalSaveMessage::GetName()
 {
     static ECBase::ECString s_name(L"LoadExternalSaveMessage");
     return &s_name;
@@ -1234,13 +1234,13 @@ void CClientExoApp::SendLoadExternalSave(ECBase::ECString *path)
 }
 
 // FUNCTION: 0x005D6110
-void *GUIDialogResultMessage::Clone()
+Messages::Message *GUIDialogResultMessage::Clone()
 {
     return new GUIDialogResultMessage(*this);
 }
 
 // FUNCTION: 0x005D6180
-void *GUIDialogResultMessage::GetName()
+ECBase::ECString *GUIDialogResultMessage::GetName()
 {
     static ECBase::ECString s_name(L"GUIDialogResultMessage");
     return &s_name;
@@ -1248,17 +1248,17 @@ void *GUIDialogResultMessage::GetName()
 
 // From src/Messaging/0x005D6210_LoadModuleSkipUnauthorizedMessage_Clone.cpp
 // FUNCTION: 0x005D6210
-void *LoadModuleSkipUnauthorizedMessage::Clone()
+Messages::Message *LoadModuleSkipUnauthorizedMessage::Clone()
 {
     return new LoadModuleSkipUnauthorizedMessage(*this);
 }
 
 // From src/Messaging/0x005D6280_LoadModuleSkipUnauthorizedMessage_GetName.cpp
 // FUNCTION: 0x005D6280
-void *LoadModuleSkipUnauthorizedMessage::GetName()
+ECBase::ECString *LoadModuleSkipUnauthorizedMessage::GetName()
 {
     static ECBase::ECString s_name(L"LoadModuleSkipUnauthorizedMessage");
-    return (void *)&s_name;
+    return &s_name;
 }
 
 // FUNCTION: 0x005D62F0 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -2977,18 +2977,8 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
                 static_cast<GUI::GUICredits *>(r)->credits = a;
             }
         }
-        GameModePregameData *p = static_cast<GameModePregameData *>(::operator new(sizeof(GameModePregameData)));
-        if (p != 0)
-        {
             int credits = showCredits ? 62 : -1;
-            new (p) GameModePregameData;
-            p->initialSceneId = credits;
-            p->popup = 0;
-        }
-        else
-        {
-            p = 0;
-        }
+        GameModePregameData *p = new GameModePregameData(credits, 0);
         gameModeController->SetGameMode(8, 0, p);
     }
     if (EclipseGame::Get() != 0 && g_ClientOptions != 0)

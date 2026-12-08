@@ -52,7 +52,7 @@ Messages::ClassInfo *PartyBackpackChangedMessage::GetType() const
 }
 
 // FUNCTION: 0x00729060
-void *PartyBackpackChangedMessage::Clone()
+Messages::Message *PartyBackpackChangedMessage::Clone()
 {
     return new PartyBackpackChangedMessage(*this);
 }
@@ -68,7 +68,7 @@ void PartyBackpackChangedMessage::InitType()
 }
 
 // FUNCTION: 0x007290F0
-void *PartyBackpackChangedMessage::GetName()
+ECBase::ECString *PartyBackpackChangedMessage::GetName()
 {
     static ECBase::ECString s_name(L"PartyBackpackChangedMessage");
     return &s_name;
@@ -86,7 +86,7 @@ Messages::ClassInfo *StoreChangedMessage::GetType() const
 }
 
 // FUNCTION: 0x00729190
-void *StoreChangedMessage::Clone()
+Messages::Message *StoreChangedMessage::Clone()
 {
     return new StoreChangedMessage(*this);
 }
@@ -102,7 +102,7 @@ void StoreChangedMessage::InitType()
 }
 
 // FUNCTION: 0x00729220
-void *StoreChangedMessage::GetName()
+ECBase::ECString *StoreChangedMessage::GetName()
 {
     static ECBase::ECString s_name(L"StoreChangedMessage");
     return &s_name;
@@ -120,7 +120,7 @@ Messages::ClassInfo *CloseStoreMessage::GetType() const
 }
 
 // FUNCTION: 0x007292C0
-void *CloseStoreMessage::Clone()
+Messages::Message *CloseStoreMessage::Clone()
 {
     return new CloseStoreMessage(*this);
 }
@@ -136,7 +136,7 @@ void CloseStoreMessage::InitType()
 }
 
 // FUNCTION: 0x00729350
-void *CloseStoreMessage::GetName()
+ECBase::ECString *CloseStoreMessage::GetName()
 {
     static ECBase::ECString s_name(L"CloseStoreMessage");
     return &s_name;

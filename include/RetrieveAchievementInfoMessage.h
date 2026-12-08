@@ -13,12 +13,12 @@ class RetrieveAchievementInfoMessage : public Messages::Message
     {
         achievementIndex = other.achievementIndex;
     }
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    static void *Create();
+    static Messages::Message *Create();
     int achievementIndex;
     static Messages::ClassInfo s_classInfo;
     struct GetType

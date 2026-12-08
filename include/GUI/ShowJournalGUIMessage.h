@@ -21,7 +21,7 @@ class ShowJournalGUIMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new GUI::ShowJournalGUIMessage(*this);
     }
@@ -34,7 +34,7 @@ class ShowJournalGUIMessage : public Messages::Message
         }
     }
     virtual void Read(Messages::DataStream *stream);
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"ShowJournalGUIMessage");
         return &s_name;

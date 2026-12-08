@@ -115,7 +115,7 @@ Messages::ClassInfo *GUI::PrintToLogWindowMessage::GetType() const
 }
 
 // FUNCTION: 0x00518630
-void *GUI::PrintToLogWindowMessage::Clone()
+Messages::Message *GUI::PrintToLogWindowMessage::Clone()
 {
     return new PrintToLogWindowMessage(*this);
 }

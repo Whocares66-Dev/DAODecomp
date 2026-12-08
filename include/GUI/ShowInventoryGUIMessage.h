@@ -20,7 +20,7 @@ class ShowInventoryGUIMessage : public Messages::Message
         containerId = container;
         canAddItemsToContainer = canAdd;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
@@ -30,7 +30,7 @@ class ShowInventoryGUIMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new GUI::ShowInventoryGUIMessage(*this);
     }
@@ -43,7 +43,7 @@ class ShowInventoryGUIMessage : public Messages::Message
         }
     }
     virtual void Read(Messages::DataStream *ar);
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"ShowInventoryGUIMessage");
         return &s_name;

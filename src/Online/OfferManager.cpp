@@ -1337,12 +1337,11 @@ void OfferManager::ClearOffers()
 }
 
 // FUNCTION: 0x004A0010
-bool AddInItem::ParseOfferFields(void *element)
+bool AddInItem::ParseOfferFields(TiXmlElement *root)
 {
     bool result = false;
-    if (element)
+    if (root)
     {
-        TiXmlElement *root = (TiXmlElement *)element;
         w00 = OfferManager::GetOfferXmlText(root->FirstChildElement("Title")).Trim(s_trimChars);
         w1c = OfferManager::GetOfferXmlText(root->FirstChildElement("Description")).Trim(s_trimChars);
         wc4 = OfferManager::GetOfferXmlText(root->FirstChildElement("Rating")).Trim(s_trimChars);
