@@ -2043,26 +2043,8 @@ bool GUI::GUIPaperdoll::HandleMessage(const EquipmentChangedMessage &msg)
     typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                                  SmartData::ObserverNotification>
         SelAttr;
-    int owned = 0;
-    volatile unsigned int local = 0;
-    int raw[4];
     DragonAgeGUISystem *gui = (DragonAgeGUISystem *)(*(CClientExoApp *volatile *)&g_clientExoApp)->guiSystem;
-    SelAttr *attr;
-    if (gui != 0)
-    {
-        attr = &gui->selectedChar;
-    }
-    else
-    {
-        local = 0xffffffff;
-        attr = new (raw) SelAttr((const unsigned int &)local);
-        owned = 1;
-    }
-    unsigned int id = attr->Get();
-    if (owned & 1)
-    {
-        ((SelAttr *)raw)->SelAttr::~SelAttr();
-    }
+    unsigned int id = (gui != 0 ? &gui->selectedChar : &SelAttr(0xffffffffu))->Get();
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)
     {

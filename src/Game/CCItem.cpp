@@ -1323,13 +1323,9 @@ bool CCItem::MergeStack(CCItem *other)
 // FUNCTION: 0x00755E50
 bool CCItem::IgnoresRequirements()
 {
-    int raw[sizeof(SmartData::Attribute<int>) / 4];
     int v = (int)CRules::GetGlobalFloat(0x12, 0x3fc13de1, 0.0f);
-    new (&raw) SmartData::Attribute<int>(v);
-    SmartData::Attribute<int> *attr = (SmartData::Attribute<int> *)&raw;
-    bool r = properties.GetValueAddress()->Contains(*attr);
-    attr->SmartData::Attribute<int>::~Attribute();
-    return r;
+    SmartData::Attribute<int> attr(v);
+    return properties.GetValueAddress()->Contains(attr);
 }
 
 // FUNCTION: 0x00755EB0
@@ -1475,11 +1471,8 @@ bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
     bool added = false;
     bool canAdd;
     {
-        int raw[sizeof(SmartData::Attribute<int>) / 4];
-        SmartData::Attribute<int> *a = (SmartData::Attribute<int> *)raw;
-        new (a) SmartData::Attribute<int>(propertyId);
-        canAdd = !properties.GetValueAddress()->Contains(*a);
-        a->SmartData::Attribute<int>::~Attribute();
+        SmartData::Attribute<int> a(propertyId);
+        canAdd = !properties.GetValueAddress()->Contains(a);
     }
     if (canAdd)
     {
