@@ -44,14 +44,12 @@ static inline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, ImageTextI
     return false;
 }
 
-static inline const ECBase::ECString &GetKey(const ECFileAccess::ImageTextInfo *info,
-                                                    const ImageTextIterator &iter)
+static inline const ECBase::ECString &GetKey(const ECFileAccess::ImageTextInfo *info, const ImageTextIterator &iter)
 {
     return iter.valid ? iter.it->first : info->name;
 }
 
-static inline const ECBase::ECString &GetValue(const ECFileAccess::ImageTextInfo *info,
-                                                      const ImageTextIterator &iter)
+static inline const ECBase::ECString &GetValue(const ECFileAccess::ImageTextInfo *info, const ImageTextIterator &iter)
 {
     return iter.valid ? iter.it->second : info->defaultValue;
 }
@@ -312,31 +310,31 @@ bool ECFileAccess::JPGFileAccess::ReadExifIfd(char *p, int offset)
     char *base = p;
     bool ok = true;
     unsigned short raw = *(unsigned short *)(base + offset);
-    unsigned char *entry = (unsigned char *)(base + offset + 2);
+    const ExifIfdEntry *entry = (const ExifIfdEntry *)(base + offset + 2);
     if (raw > 0)
     {
         unsigned int count = raw;
         do
         {
-            unsigned int tag = *(unsigned short *)entry;
+            unsigned int tag = entry->tag;
             bool r;
             switch (tag)
             {
             case 0x131:
-                r = ReadExifSoftwareTag(p, *(unsigned int *)(entry + 8), *(unsigned int *)(entry + 4));
+                r = ReadExifSoftwareTag(p, entry->value, entry->count);
                 break;
             case 0x8769:
-                r = ReadExifIfd(p, *(int *)(entry + 8));
+                r = ReadExifIfd(p, entry->value);
                 break;
             case 0x927c:
-                r = ReadExifMakerNote(p, *(unsigned int *)(entry + 8), *(unsigned int *)(entry + 4));
+                r = ReadExifMakerNote(p, entry->value, entry->count);
                 break;
             default:
-                entry += 12;
+                ++entry;
                 continue;
             }
             ok = ok & r;
-            entry += 12;
+            ++entry;
         } while (--count != 0);
     }
     return ok;
@@ -376,9 +374,8 @@ bool ECFileAccess::JPGFileAccess::ReadExif()
 
 // FUNCTION: 0x004E3700
 ECFileAccess::JPGFileAccess::JPGFileAccess(ECBase::ECString *path, unsigned int access, unsigned int disposition,
-                                         int accessHint)
-    : FileAccess(*path, access, disposition, accessHint), isDragonAgeImage(0),
-      imageText(ECBase::ECString())
+                                           int accessHint)
+    : FileAccess(*path, access, disposition, accessHint), isDragonAgeImage(0), imageText(ECBase::ECString())
 {
     name = *path;
     ReadExif();

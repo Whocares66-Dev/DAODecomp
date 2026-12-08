@@ -6,12 +6,23 @@
 
 namespace ECFileAccess
 {
+// One 12-byte entry of an EXIF (TIFF) image file directory, after the directory's 16-bit entry count:
+// ReadExifIfd (0x004E3590) reads the tag, and the count and value/offset words of the Software (0x131),
+// Exif IFD pointer (0x8769) and MakerNote (0x927C) entries.
+struct ExifIfdEntry
+{
+    unsigned short tag;  // +0x0
+    unsigned short type; // +0x2
+    unsigned int count;  // +0x4
+    unsigned int value;  // +0x8: the value, or its offset from the TIFF header
+};
+
 class JPGFileAccess : public FileAccess
 {
   public:
-    virtual ~JPGFileAccess();                             // slot 0, 0x00495A30 (scalar deleting)
+    virtual ~JPGFileAccess(); // slot 0, 0x00495A30 (scalar deleting)
     JPGFileAccess(ECBase::ECString *path, unsigned int access, unsigned int disposition, int accessHint); // 0x004E3700
-    void PatchExifTemplate(int arg); // 0x004E29C0
+    void PatchExifTemplate(int arg);                                                                      // 0x004E29C0
     void SerializeScreenshotInfo(const ImageTextInfo *info,
                                  ECBase::ECString *out);             // 0x004E2B70
     void ParseScreenshotInfo(ECBase::ECString *text);                // 0x004E3280
