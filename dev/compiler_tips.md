@@ -713,3 +713,11 @@ and then on the sites.
   and stores it every pass, while `current.Length` beside it stays a memory add; a reference to `prevColumn` taken in
   another block, the token through a reference or pointer, `for`, `if/break` and swapped statements do not change
   that.
+- GASActionBuffer::Execute 0x0093DF70 (kept), what its 35 dead locals count: with them removed the body is 8 bytes
+  off, and neither declarations in front of the function nor local function declarations inside it change that for
+  any k from 0 to 63 (`tools/declcount_probe.py`, `--at before` and `--at line:N`). Only automatic variables in the
+  function's outer scope do (35 to 37 match; the score steps at 7, 17, 23, 31, 35 and 38). So an operand order inside
+  a function follows the function's own automatic symbols, the parameters and locals of the header inlines expanded
+  ahead of the place included; the file's declaration count (see dev/linking.md) is a different counter. A function
+  whose only difference is such an order, in a unit built on rewritten library headers, is waiting for the inline
+  bodies ahead of it, not for a source form of its own.
