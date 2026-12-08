@@ -976,7 +976,7 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, void *icon)
         i.it = floaties.entries.find(id);
         Floaty *const &floaty = i.it != floaties.entries.end() ? i.it->second : floaties.defaultValue;
         if (floaty != 0)
-            floaty->SetIcon(static_cast<const std::wstring *>(icon));
+            floaty->SetIcon(static_cast<const ECBase::ECString *>(icon));
     }
 }
 

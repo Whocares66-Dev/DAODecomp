@@ -644,10 +644,10 @@ done:
 
 // From src/GUI/0x007651F0_IconFloaty_SetIcon.cpp
 // FUNCTION: 0x007651F0
-void IconFloaty::SetIcon(const std::wstring *name)
+void IconFloaty::SetIcon(const ECBase::ECString *name)
 {
     PushAsPointer<void *>(g_floatyBatchUpdateIconIDs, this->floatyId);
-    g_floatyBatchUpdateIconNames.push_back(*reinterpret_cast<const ECBase::ECString *>(name));
+    g_floatyBatchUpdateIconNames.push_back(*name);
 }
 
 // From src/GUI/0x00765210_OffscreenIndicatorFloaty_Update.cpp
@@ -718,7 +718,7 @@ bool Floaty::HasStyle(int)
 }
 
 // the exe folds these trivial bodies with Stub::NoOp_4 (0x00455850)
-void Floaty::SetIcon(const std::wstring *)
+void Floaty::SetIcon(const ECBase::ECString *)
 {
 }
 
