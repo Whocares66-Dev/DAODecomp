@@ -76,7 +76,7 @@ class NxQuat;
 
 namespace Physics
 {
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
 
 NxVec3 ToNxVec3(const float *v);
 
@@ -472,7 +472,7 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // FUNCTION: 0x0081DD10
-void *Physics::PhysicsActor::GetGlobalPose(void *out)
+Math::Matrix4x4f *Physics::PhysicsActor::GetGlobalPose(Math::Matrix4x4f *out)
 {
     NxMat34 m = nxActors[0]->getGlobalPose();
     FromNxMat34(out, &m);

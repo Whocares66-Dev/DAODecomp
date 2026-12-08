@@ -155,7 +155,7 @@ float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
 
 NxMat34 __cdecl ToNxMat34(const float *src);
 
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
 
 } // namespace Physics
 
