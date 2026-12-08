@@ -187,19 +187,6 @@ template <> inline unsigned ECBase::ECDynArray<AddInRecord>::GetCount()
     return size();
 }
 
-template <>
-std::pair<const ECBase::ECString *, const ECBase::ECString *> __cdecl std::_Mismatch<
-    const ECBase::ECString *, const ECBase::ECString *, std::forward_iterator_tag>(const ECBase::ECString *_First1,
-                                                                                   const ECBase::ECString *_Last1,
-                                                                                   const ECBase::ECString *_First2,
-                                                                                   std::forward_iterator_tag,
-                                                                                   std::_Range_checked_iterator_tag)
-{
-    for (; _First1 != _Last1 && const_cast<ECBase::ECString *>(_First1)->operator==(*_First2); ++_First1, ++_First2)
-        ;
-    return (std::pair<const ECBase::ECString *, const ECBase::ECString *>(_First1, _First2));
-}
-
 namespace SmartData
 {
 typedef Attribute<ECBase::ECString> ECStringAttribute;

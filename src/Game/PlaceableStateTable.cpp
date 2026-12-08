@@ -221,7 +221,7 @@ PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *t
     while (node != 0)
     {
         t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
-        if (t != 0 && const_cast<ECBase::ECString *>(tableName)->operator==(t->name))
+        if (t != 0 && *tableName == t->name)
         {
             return FinishAcquire(t);
         }

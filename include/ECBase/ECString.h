@@ -70,15 +70,17 @@ class ECString : public PoolString
     bool PrefixEqualsNoCase(ECString *other, unsigned n); // 0x004C0B00
     bool EqualsNoCase(const wchar_t *s, unsigned count) const; // 0x004C0B60
 
-    bool operator==(const ECString &other); // 0x004C0DE0
-    bool operator==(const wchar_t *text);   // 0x004C0E10
-    bool operator!=(ECString *other);       // 0x004C0E50
+    // const: std::_Mismatch<const ECString *> calls it (inline in
+    // std::_Equal 0x004ABE60)
+    bool operator==(const ECString &other) const; // 0x004C0DE0
+    bool operator==(const wchar_t *text);         // 0x004C0E10
+    bool operator!=(ECString *other);             // 0x004C0E50
     // compare(0, size, text, wcslen(text)) != 0; null text compares as empty
     // (s_emptyChars 0x00C2BDFC)
     bool operator!=(const wchar_t *text) const;  // 0x004C0E80
     bool operator>(const ECString &other) const; // 0x004C1240
-    // Not const, like operator==: std::less<ECString> compares const operands and
-    // keeps std's inline operator<.
+    // Not const: std::less<ECString> compares const operands and keeps std's
+    // inline operator<.
     bool operator<(const ECString &other); // 0x00414600
 
     ECString ToIdentifier() const;               // 0x004C3BC0

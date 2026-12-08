@@ -211,7 +211,7 @@ void GameModeCutscene::ClearSubtitle(const ECBase::ECString &text)
 {
     if (!text.empty())
     {
-        if (!(const_cast<ECBase::ECString &>(text) == *subtitleText.GetValueAddress()))
+        if (!(text == *subtitleText.GetValueAddress()))
             return;
     }
     subtitleText.Set(L"");
