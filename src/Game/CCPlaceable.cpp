@@ -366,12 +366,6 @@ __forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString
     return tm->GetObject(tm->tokens.GetMemberId(&name));
 }
 
-__forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
 {
     return p->LoadModel((ECBase::ECString *)&name, param_2);
@@ -2823,7 +2817,7 @@ CCPlaceable::~CCPlaceable()
             IGUISystem *gui = g_clientExoApp->guiSystem;
             Messages::Send(&msg, gui);
         }
-        ClearNamedTokenObject(L"Container");
+        ClearTokenObject(L"Container");
     }
     walkPatches.DeleteElements();
     CCModule *m = g_clientExoApp->GetModule();

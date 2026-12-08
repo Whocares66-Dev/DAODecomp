@@ -76,3 +76,11 @@ class TokenManager
 };
 
 } // namespace SmartData
+
+// Clears the object of a named token (the name is the caller's temporary); the
+// game modes and screens expand it in their destructors and shutdowns.
+inline void ClearTokenObject(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    manager->ClearObject(manager->tokens.GetMemberId(&name));
+}

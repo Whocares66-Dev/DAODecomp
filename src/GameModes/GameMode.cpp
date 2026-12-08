@@ -92,14 +92,6 @@ static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
     GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
 }
 
-// The token manager's object is cleared by name: the name is the caller's
-// temporary.
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x00694210
 GameMode::GameMode(GameModeController *controller, CameraRig *camera)
 {

@@ -187,12 +187,6 @@ static inline GUI::GUIPaperdoll::Command *&CommandAt0(ECBase::ECDynArray<GUI::GU
 }
 
 // The token object of that name is cleared: the name is the caller's temporary.
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 static inline void CopyQuat(Quaternion *d, const Quaternion *s)
 {
     d->x = s->x;
@@ -915,7 +909,7 @@ GUI::GUIPaperdoll::CommandCreateCreature::~CommandCreateCreature()
 // FUNCTION: 0x007B21B0
 void GUI::GUIPaperdoll::UnregisterToken()
 {
-    ClearToken(L"Paperdoll");
+    ClearTokenObject(L"Paperdoll");
 }
 
 // FUNCTION: 0x007B2230

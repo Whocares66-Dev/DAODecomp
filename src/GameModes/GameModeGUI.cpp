@@ -61,12 +61,6 @@ static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &na
     InputModes::Get()->Deactivate(&slot, name);
 }
 
-static inline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(&name));
-}
-
 template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
 {
     MessageFactoryRegistry::Get()->RegisterText<T>(name);

@@ -82,12 +82,6 @@ namespace GUI
 
 }
 
-static __forceinline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 static __forceinline void RegisterTokenObject(const ECBase::ECString &name, SmartData::SmartObject *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
@@ -1191,7 +1185,7 @@ void GUI::GUICharGen::Close()
         }
         paperdoll110 = 0;
     }
-    ClearToken(L"CharGenCreature");
+    ClearTokenObject(L"CharGenCreature");
     CCCreature *c = g_clientExoApp->GetCreatureById(field0xC0);
     if (c != 0)
     {
@@ -2056,7 +2050,7 @@ GUI::AppearanceSliderGroup::~AppearanceSliderGroup()
 // FUNCTION: 0x00738410
 bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message)
 {
-    ClearToken(L"CharGenCreature");
+    ClearTokenObject(L"CharGenCreature");
     SmartData::SmartObject *object = 0;
     CCPlayer *player = g_clientExoApp->player;
     if (player != 0)
@@ -2082,7 +2076,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message
 // FUNCTION: 0x00738550
 bool GUI::GUICharGen::HandleMessage(const ::UpdateHeroAppearanceMessage &message)
 {
-    ClearToken(L"CharGenCreature");
+    ClearTokenObject(L"CharGenCreature");
     SaveLoadProxy *slp = g_clientExoApp->saveLoadProxy;
     if (!slp->ImportHeroFromSave(message.heroIndex, message.saveIndex, true, message.refreshSaveList == 1))
     {

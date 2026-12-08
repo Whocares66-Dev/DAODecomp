@@ -206,12 +206,6 @@ inline void RemoveTokenRoot(const ECBase::ECString &name)
     tm->RemoveRoot(tm->tokens.GetMemberId(&name));
 }
 
-inline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 inline void UnloadTlkFile(const ECBase::ECString &name)
 {
     g_tlkTable->UnloadFile(name);

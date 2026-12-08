@@ -47,13 +47,6 @@ void __fastcall WriteHeroStatsXml(GUIPaperdoll *p);
 
 }
 
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int h = tm->tokens.GetMemberId(&name);
-    tm->ClearObject(h);
-}
-
 extern GUI::ScaleformManager *g_scaleformManager;
 
 typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup> ItemViewAttribute;

@@ -280,12 +280,6 @@ GameModeCutscene::GameModeCutscene(const GameModeCutscene &other)
 {
 }
 
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 static inline void DeactivateMode(const ECBase::ECString &name)
 {
     int slot = 0;
@@ -316,7 +310,7 @@ void GameModeCutscene::Leave(int arg)
     }
     g_clientExoApp->SetWorldClocksStopped(false);
     g_clientExoApp->guiSystem->CloseConversation();
-    ClearToken(L"Cutscene");
+    ClearTokenObject(L"Cutscene");
     DeactivateMode(L"GameModeCutscene");
     GameModeController::RequestCameraReset(this);
     g_clientExoApp->gameModeController->ShowRoofsForScene(true);

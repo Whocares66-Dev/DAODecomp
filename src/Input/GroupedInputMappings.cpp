@@ -877,12 +877,6 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const DisableKeyRemappingMessa
 }
 
 // From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
-static inline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x008949F0
 Eclipse::GroupedInputMappings::~GroupedInputMappings()
 {
