@@ -257,14 +257,12 @@ extern "C" void _ReadWriteBarrier(void);
 
 namespace GraphicsStructures
 {
-__forceinline void CopyRows(float *d, const void *s)
+__forceinline void CopyRows(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
-    __m128 *o = (__m128 *)d;
-    const __m128 *p = (const __m128 *)s;
-    o[0] = p[0];
-    o[1] = p[1];
-    o[2] = p[2];
-    o[3] = p[3];
+    d->row[0] = s->row[0];
+    d->row[1] = s->row[1];
+    d->row[2] = s->row[2];
+    d->row[3] = s->row[3];
 }
 
 // FUNCTION: 0x0058C230
@@ -287,7 +285,7 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
         *(__m128 *)(dst + 12) = *(__m128 *)(tmp + 12);
         return dst;
     }
-    CopyRows(dst, Math::Matrix4x4f::GetIdentity());
+    CopyRows(reinterpret_cast<Math::Matrix4x4f *>(dst), Math::Matrix4x4f::GetIdentity());
     return dst;
 }
 
