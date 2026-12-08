@@ -83,7 +83,7 @@ class StructReader
     StructReader GetStructField(Field *field);
     void GetStructField(StructReader *out, Field *field);
     GenericRef *GetValueRefById(GenericRef *out, unsigned int fieldId);
-    const wchar_t *ReadStringPtr(Field *field, const wchar_t **defaultValue);
+    __declspec(noalias) const wchar_t *ReadStringPtr(Field *field, const wchar_t **defaultValue);
     const wchar_t *ReadStringById(unsigned int id, const wchar_t **defaultString);
     ListReader ReadList(Field *field);
     ListReader *ReadList(ListReader *out, Field *field);
@@ -118,13 +118,15 @@ class StructReader
         }
     };
     __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
-    ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
-    Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue);                    // 0x0057E790
-    __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue); // 0x00589D70
+    __declspec(noalias) ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
+    Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue); // 0x0057E790
+    __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id,
+                                                             void *defaultValue); // 0x00589D70
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue);
-    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
-                                     const Math::Vector4f &fallback);              // 0x00587F20
-    Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId, const float *defaultValue); // 0x00588290
+    __declspec(noalias) Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
+                                                         const Math::Vector4f &fallback); // 0x00587F20
+    __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
+                                                             const float *defaultValue); // 0x00588290
     __declspec(noalias) ListPtr *GetListPtrById(ListPtr *__restrict out, unsigned int id);
     Math::Matrix4x4f *ReadMatrix4(Math::Matrix4x4f *out, Field *field, const Math::Matrix4x4f *defaultValue);
     void *ReadVector4(void *out, Field *field, void *defaultValue);

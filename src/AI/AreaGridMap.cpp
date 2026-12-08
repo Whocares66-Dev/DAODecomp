@@ -10,35 +10,6 @@
 #include "Gff4/ImageView.h"
 #include <float.h>
 
-inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPointer *out, unsigned int id)
-{
-    TemplateView buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(id);
-    MakeListReader(out, f);
-    return out;
-}
-
-inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
-                                                                                 const Gff4::Field *field,
-                                                                                 const Math::Vector4f &fallback)
-{
-    if (field != 0)
-    {
-        Gff4::ImageView imageInfo;
-        Gff4::FileHeader *header = GetQword_0x0(&imageInfo)->data;
-        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataOffset;
-        int offset = dataPtr + field->offset - dataBase;
-        Gff4::CopyFloatVector3(&out->x, dataBase, offset);
-    }
-    else
-    {
-        out->x = fallback.x;
-        out->y = fallback.y;
-        out->z = fallback.z;
-    }
-    return out;
-}
-
 typedef Gff4::StructReader::ListPointer ListPointer;
 
 typedef std::wstring WideString;

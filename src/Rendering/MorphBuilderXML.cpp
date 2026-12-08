@@ -526,19 +526,6 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
     TransformBuilder_data.Clear(false);
 }
 
-// Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
-inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, const wchar_t **fallback)
-{
-    if (field)
-    {
-        Gff4::ImageView imageWords;
-        Gff4::FileHeader *header = GetQword_0x0(&imageWords)->data;
-        char *base = reinterpret_cast<char *>(header) + header->dataOffset;
-        return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
-    }
-    return *fallback;
-}
-
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);

@@ -87,19 +87,6 @@ using GraphicsStructures::PHYLoader;
 
 // From src/Physics/0x0058B9A0_GraphicsStructures_PHYLoader_PHYLoader.cpp
 
-// Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
-inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, const wchar_t **fallback)
-{
-    if (field)
-    {
-        Gff4::ImageView imageWords;
-        Gff4::FileHeader *header = GetQword_0x0(&imageWords)->data;
-        char *base = reinterpret_cast<char *>(header) + header->dataOffset;
-        return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
-    }
-    return *fallback;
-}
-
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
 }

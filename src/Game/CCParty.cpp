@@ -2405,52 +2405,6 @@ int CCParty::ForScript_AddNonPartyFollower(unsigned int id)
     return 0;
 }
 
-// Keep the integer writers visible to VC8 so it can reuse both approval field temporaries.
-inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
-{
-    memcpy(data + offset, value, sizeof(*value));
-}
-inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = view.FindFieldById(fieldId);
-    if (field != 0)
-    {
-        unsigned int w = field->typeWord;
-        bool neg = ((w >> 0x1f) & 1) != 0;
-        bool b29 = ((w >> 0x1d) & 1) != 0;
-        bool b30 = ((w >> 0x1e) & 1) != 0;
-        if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
-        {
-            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
-        }
-    }
-}
-inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = view.FindFieldById(fieldId);
-    if (field != 0)
-    {
-        unsigned int flags = field->typeWord;
-        unsigned char a = (unsigned char)(flags >> 31) & 1;
-        if (a)
-            return;
-        unsigned char b = (unsigned char)(flags >> 29) & 1;
-        if (b)
-            return;
-        unsigned char c = (unsigned char)(flags >> 30) & 1;
-        if (c)
-            return;
-        if ((flags & 0xffff) == 4)
-        {
-            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
-        }
-    }
-}
-
 // FUNCTION: 0x006343A0
 void CCParty::WriteToSave()
 {

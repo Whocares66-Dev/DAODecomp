@@ -78,14 +78,14 @@ class BlockRef
     void SetInt8(unsigned int fieldId, char *value);                                               // 0x0062A090
     void SetSint16(unsigned int fieldId, unsigned short *value);                                             // 0x006A4860
     void SetUInt16(unsigned int label, unsigned short *value);                                     // 0x006EB250
-    void SetInt32(unsigned int fieldId, void *value);                                              // 0x004783B0
-    void SetUInt32(unsigned int fieldId, void *value);                                             // 0x00478420
+    __declspec(noalias) void SetInt32(unsigned int fieldId, void *value);                          // 0x004783B0
+    __declspec(noalias) void SetUInt32(unsigned int fieldId, void *value);                         // 0x00478420
     void SetUInt64(unsigned int fieldId, unsigned long long *value);                               // 0x00643390
     void SetFloat(unsigned int fieldId, float *value);                                             // 0x0062F610
     void SetVector3(unsigned int label, Math::Vector4f *value);                                              // 0x005FE630
     void SetQuaternion(unsigned int label, float *value);                                           // 0x006968E0
-    void SetStringById(unsigned int id, const ECBase::ECString *value);                         // 0x004799E0
-    void SetWideString(int fieldId, const wchar_t **text);                                      // 0x006432A0
+    __declspec(noalias) void SetStringById(unsigned int id, const ECBase::ECString *value); // 0x004799E0
+    void SetWideString(int fieldId, const wchar_t **text);                                    // 0x006432A0
     void SetTlkString(unsigned int fieldId, LocString *value);                                          // 0x00630810
     __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, unsigned char *defaultValue); // 0x0062AB60
     unsigned short GetUInt16(int fieldId, short *defaultValue);                                    // 0x006AD530

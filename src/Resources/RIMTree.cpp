@@ -465,26 +465,6 @@ void RIMTreeManager::RequestLoad(RIMTree *tree)
     }
 }
 
-inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *list, Field *field)
-{
-    ImageView local;
-    if (field != 0)
-    {
-        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->offset);
-        if (offset != ~0u)
-        {
-            FileHeader *header = GetQword_0x0(&local)->data;
-            char *data = reinterpret_cast<char *>(header) + header->dataOffset;
-            list->offset = offset;
-            list->data = data;
-            return list;
-        }
-    }
-    list->data = 0;
-    list->offset = ~0u;
-    return list;
-}
-
 // The executable calls the out-of-line resize at 0x00616F20.
 template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int);
 

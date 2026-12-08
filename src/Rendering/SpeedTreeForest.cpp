@@ -1180,16 +1180,6 @@ void GraphicsStructures::SpeedTreeInstance::ReleasePhysics()
     }
 }
 
-inline __declspec(noinline) Math::Sphere &Math::Sphere::operator=(const Sphere &other)
-{
-    if (&other != this)
-    {
-        radius = other.radius;
-        _mm_store_ps(&center.x, _mm_load_ps(&other.center.x));
-    }
-    return *this;
-}
-
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0052CFD0
@@ -3460,19 +3450,6 @@ SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroupAt(unsigned index)
 }
 
 } // namespace GraphicsStructures
-inline __declspec(noinline) void Math::Sphere::Set(const __m128 *c, const float *r)
-{
-    radius = *r;
-    _mm_store_ps(&center.x, *c);
-}
-
-inline __declspec(noinline) float __cdecl Math::Vector4f::Distance(const Vector4f &a, const Vector4f &b)
-{
-    __m128 d = _mm_sub_ps(a.v, b.v);
-    float s = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + d.m128_f32[2] * d.m128_f32[2];
-    return sqrtf(s);
-}
-
 // FUNCTION: 0x00532120
 void GraphicsStructures::SpeedTreeForest::GrowBoundsByInstance(SpeedTreeInstance *inst)
 {
