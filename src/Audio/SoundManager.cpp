@@ -39,14 +39,6 @@ extern CRules *g_rules;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-template <class T> static inline T &ElementOrDefault(ECBase::ECDynArray<T> &a, unsigned index)
-{
-    if (index < a.InlineSize())
-        return a.RawFirst()[index];
-    _ReadWriteBarrier();
-    return ECBase::ECDynArray<T>::s_default;
-}
-
 template <class T> static inline T CheckedElementOrZero(ECBase::ECDynArray<T> &a, unsigned index)
 {
     if (index < a.InlineSize())
@@ -1315,42 +1307,21 @@ MusicController::~MusicController()
 void SoundManager::UnregisterInstance(SoundEventInstance *instance)
 {
     liveInstances.RemoveValue(instance);
-
-    unsigned emitterIndex = 0;
-    unsigned emitterCount;
-    if (!emitters.RawFirst())
+    unsigned emitterCount = emitters.InlineSize();
+    for (unsigned i = 0; i < emitterCount; ++i)
     {
-        static_cast<volatile unsigned &>(emitterCount) = 0;
-    }
-    else
-    {
-        static_cast<volatile unsigned &>(emitterCount) = emitters.RawLast() - emitters.RawFirst();
-    }
-
-    if (emitterCount > 0)
-    {
-        do
+        SoundEmitter *emitter = emitters[i];
+        InstanceVec &instances = emitter->instances;
+        unsigned instanceCount = emitter->instances.InlineSize();
+        for (unsigned j = 0; j < instanceCount; ++j)
         {
-            SoundEmitter *emitter = ElementOrDefault(emitters, emitterIndex);
-            _ReadWriteBarrier();
-            ECBase::ECDynArray<SoundEventInstance *> *instances = &emitter->instances;
-            unsigned instanceCount = instances->InlineSize();
-            unsigned instanceIndex = 0;
-            if (instanceCount > 0)
+            SoundEventInstance *item = CheckedElementOrZero(instances, j);
+            if (item == instance)
             {
-                do
-                {
-                    SoundEventInstance *item = CheckedElementOrZero(*instances, instanceIndex);
-                    if (item == instance)
-                    {
-                        SoundEventInstance *value = item;
-                        instances->RemoveValue(value);
-                    }
-                    ++instanceIndex;
-                } while (instanceIndex < instanceCount);
+                SoundEventInstance *value = item;
+                instances.RemoveValue(value);
             }
-            ++emitterIndex;
-        } while (emitterIndex < emitterCount);
+        }
     }
 }
 
