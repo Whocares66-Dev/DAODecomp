@@ -154,14 +154,14 @@ static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned 
         return (*props.GetProperty(id))->GetCurrent();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
-             *((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))
+             *props.heroicProperties.At(id - 1000))
     {
-        return (*((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))->GetCurrent();
+        return (*props.heroicProperties.At(id - 1000))->GetCurrent();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
              *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
     {
-        return (*((CreatureProperties *)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetCurrent();
+        return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetCurrent();
     }
     return 0.0f;
 }
@@ -173,14 +173,14 @@ static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned i
         return (*PropPtr(props, id))->GetCurrent();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
-             *((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))
+             *props.heroicProperties.At(id - 1000))
     {
-        return (*((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))->GetCurrent();
+        return (*props.heroicProperties.At(id - 1000))->GetCurrent();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
              *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
     {
-        return (*((CreatureProperties *)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetCurrent();
+        return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetCurrent();
     }
     return 0.0f;
 }
@@ -192,14 +192,14 @@ static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned
         return (*props.GetProperty(id))->GetModifier();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
-             *((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))
+             *props.heroicProperties.At(id - 1000))
     {
-        return (*((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))->GetModifier();
+        return (*props.heroicProperties.At(id - 1000))->GetModifier();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
              *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
     {
-        return (*((CreatureProperties *)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetModifier();
+        return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetModifier();
     }
     return 0.0f;
 }

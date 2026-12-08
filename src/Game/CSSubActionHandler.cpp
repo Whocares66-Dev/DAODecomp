@@ -967,7 +967,7 @@ int CSSubActionHandler::TakeItem(SubAction *subAction, CCObject *owner)
 bool CSSubActionHandler::MoveBlockedByHoldPosition(CCCreature *creature)
 {
     CCCreature *c = (CCCreature *)creature;
-    unsigned int flags = ((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags();
+    unsigned int flags = creature->GetEffectsFlags();
     if ((flags & 1) != 0)
     {
         return true;
@@ -2196,7 +2196,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
             }
             arrays->SetFlag(0, 1);
         }
-        if (deg > DAT_00B596AC && (((EffectsHolder *)((char *)owner + 0x70))->GetEffectsFlags() & 2) != 0)
+        if (deg > DAT_00B596AC && (owner->GetEffectsFlags() & 2) != 0)
         {
             return -8;
         }
@@ -2720,7 +2720,7 @@ int CSSubActionHandler::Conjure(SubAction *subAction, CCObject *owner)
         return -3;
     }
     int flags = subAction->data->GetInteger(2);
-    unsigned int eff = ((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags();
+    unsigned int eff = creature->GetEffectsFlags();
     if ((flags & (int)eff) != 0)
     {
         return -8;
@@ -2733,7 +2733,7 @@ int CSSubActionHandler::Conjure(SubAction *subAction, CCObject *owner)
             int h = subAction->data->GetInteger(3);
             if (h != 0)
             {
-                ((SEffectsHolder *)((char *)creature + 0x70))->StartHeldVisualEffect(h);
+                creature->StartHeldVisualEffect(h);
             }
             creature->DropWalk();
             int n = subAction->data->GetInteger(4);
@@ -2778,8 +2778,7 @@ int CSSubActionHandler::DropItem(SubAction *subAction, CCObject *owner)
             }
             if (item != 0)
             {
-                ItemPossessor *loc = (ItemPossessor *)((char *)obj + 0x440);
-                char c = loc->RemoveItemFromItsLocation(item, -1).success;
+                char c = obj->RemoveItemFromItsLocation(item, -1).success;
                 if (c != 0)
                 {
                     item->SetLocation(obj->Area(), &vec, 0);
@@ -3477,7 +3476,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
     CCCreature *c = command->GetCreature();
     if (c != 0 && c->IsDead() != 1)
     {
-        if (((EffectsHolder *)((char *)c + 0x70))->GetEffectsFlags() & 4)
+        if (c->GetEffectsFlags() & 4)
             return -8;
         unsigned int attackerId = c->CGameObject_data.Get();
 
@@ -3921,7 +3920,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
             if (!sight)
             {
                 if ((band -= 1.0) >
-                    CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(object)))
+                    CCObject::PersonalSpaces(creature, object))
                 {
                     data->SetFloat(2, band);
                     within = false;
@@ -4361,7 +4360,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
     }
     else
     {
-        if (((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags() & 1)
+        if (creature->GetEffectsFlags() & 1)
             return -8;
         bool refresh = false;
         if (!isCreature)

@@ -4184,7 +4184,7 @@ void CCCreature::ClearRootMotionFlags()
 // FUNCTION: 0x006A3D00
 bool CCCreature::InMeleeReach(CCCreature *other, Math::Vector4f *param_2)
 {
-    float fVar3 = (float)(CCObject::PersonalSpaces((int *)other, (int *)this) + (double)1.2f);
+    float fVar3 = (float)(CCObject::PersonalSpaces(other, this) + (double)1.2f);
     __m128 d = _mm_sub_ps(other->position.v, position.v);
     float d2 = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + d.m128_f32[2] * d.m128_f32[2];
     float dist = sqrtf(d2);
@@ -4198,7 +4198,7 @@ bool CCCreature::InStrikingReach(CCObject *target)
     bool result = true;
     if (target->objectType == 6)
     {
-        float reach = (float)(CCObject::PersonalSpaces((int *)this, (int *)target) + 1.2000000476837158);
+        float reach = (float)(CCObject::PersonalSpaces(this, target) + 1.2000000476837158);
         Math::Vector4f out;
         target->GetStrikePoint(&out, &position);
         out.v = _mm_sub_ps(position.v, out.v);

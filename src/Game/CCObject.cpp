@@ -586,16 +586,16 @@ int CCObject::ForScript_IsDead()
 
 // From src/Game/0x00695320_CCObject_PersonalSpaces.cpp
 // FUNCTION: 0x00695320
-float CCObject::PersonalSpaces(int *param_1, int *param_2)
+float CCObject::PersonalSpaces(CCObject *first, CCObject *second)
 {
     float local = 0.0f;
-    if (param_1 != 0)
+    if (first != 0)
     {
-        local = (float)(((CCObject *)param_1)->PersonalSpace() + 0.0);
+        local = (float)(first->PersonalSpace() + 0.0);
     }
-    if (param_2 != 0)
+    if (second != 0)
     {
-        local = ((CCObject *)param_2)->PersonalSpace() + local;
+        local = second->PersonalSpace() + local;
     }
     return local;
 }
@@ -624,7 +624,7 @@ void CCObject::SetAnimationPaused(unsigned char paused)
 // FUNCTION: 0x00695390
 unsigned char CCObject::IsAnimationLooping(int animId)
 {
-    AnimBase *a = (AnimBase *)GetAnimation();
+    AnimBase *a = GetAnimation();
     if (a != 0)
         return a->IsAnimationLooping(animId);
     return GdaTables::AnimTypeHasFlag(animId, 1) == 1;
@@ -661,13 +661,13 @@ bool __stdcall EffectMatcher::DurationTypeIs(CGameEffect *effect, int type)
 // FUNCTION: 0x00695420
 void CastRecord::Reset()
 {
-    *(int *)&ability = 0;
-    *(int *)&targetId = -1;
-    *(unsigned int *)&result = 0x80000000;
-    *(int *)&impactCounter = 1;
+    ability = 0;
+    targetId = -1;
+    result = 0x80000000;
+    impactCounter = 1;
     *(volatile float *)&location.x = 0.0f;
-    *(float *)&location.y = 0.0f;
-    *(float *)&location.z = 0.0f;
+    location.y = 0.0f;
+    location.z = 0.0f;
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -1482,13 +1482,13 @@ void CCObject::UpdateGlow()
 // FUNCTION: 0x00696690
 CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
 {
-    *(int *)&ability = 0;
-    *(unsigned int *)&targetId = 0xffffffff;
-    *(int *)&result = (int)0x80000000;
-    *(int *)&impactCounter = 1;
+    ability = 0;
+    targetId = 0xffffffff;
+    result = (int)0x80000000;
+    impactCounter = 1;
     *(volatile float *)&location.x = 0.0f;
-    *(float *)&location.y = 0.0f;
-    *(float *)&location.z = 0.0f;
+    location.y = 0.0f;
+    location.z = 0.0f;
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -1558,7 +1558,7 @@ void CCObject::MoveLinkedObjects()
     while (i < attachedIds.size())
     {
         unsigned int id = attachedIds[i];
-        CCObject *obj = (CCObject *)GetObjectById(id);
+        CCObject *obj = GetObjectById(id);
         if (obj != 0)
         {
             obj->SetPosition(&position, false);
@@ -1704,7 +1704,7 @@ unsigned char CCObject::OnAnimEventVFXInstant(void *eventRecord)
                                                        SmartData::ObserverNotification> *)((char *)this + 4))
                                     ->Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
-                ((SEffectsHolder *)((char *)this + 0x70))->AddEffect(effect);
+                AddEffect(effect);
                 return 1;
             }
         }
@@ -2485,14 +2485,13 @@ void CommandPool::ReleaseQueue(void *listQueue)
 
 // From src/Game/0x00698460_CCObject_ListPopFront.cpp
 // FUNCTION: 0x00698460
-unsigned int CCObject::ListPopFront()
+template <> unsigned int Core::ListQueue<unsigned int>::PopFront()
 {
-    ECBase::ECList<unsigned int> *list = reinterpret_cast<ECBase::ECList<unsigned int> *>(this);
     unsigned int result = 0xffffffff;
-    if (CallListSize(list) > 0)
+    if (CallListSize(this) > 0)
     {
-        result = list->front();
-        list->pop_front();
+        result = this->front();
+        this->pop_front();
     }
     return result;
 }
@@ -2518,8 +2517,7 @@ Core::ListQueue<unsigned int> *CCObject::GetProjectileQueue()
 // FUNCTION: 0x006985A0
 unsigned char CCObject::RaiseProjectileLaunched(void *eventRecord)
 {
-    CCObject *q = (CCObject *)GetProjectileQueue();
-    unsigned int id = q->ListPopFront();
+    unsigned int id = GetProjectileQueue()->PopFront();
     CProjectile *p = g_clientExoApp->GetProjectileById(id);
     if (p != 0)
     {
@@ -2812,7 +2810,7 @@ void CCObject::AddAttachedObject(unsigned int objectId)
         {
             attachedIds.push_back(objectId);
         }
-        CCObject *o = static_cast<CCObject *>(GetObjectById(objectId));
+        CCObject *o = GetObjectById(objectId);
         if (o != 0)
         {
             o->attachedToId = CGameObject_data.Get();
@@ -3251,7 +3249,7 @@ CCObject::~CCObject()
     }
     if (attachedToId != 0xffffffff)
     {
-        CCObject *o = (CCObject *)GetObjectById(attachedToId);
+        CCObject *o = GetObjectById(attachedToId);
         if (o != 0)
         {
             uStack_1c = CGameObject_data.Get();
@@ -3263,7 +3261,7 @@ CCObject::~CCObject()
     }
     for (unsigned int i = 0; i < attachedIds.size(); i++)
     {
-        CCObject *o = (CCObject *)GetObjectById(attachedIds[i]);
+        CCObject *o = GetObjectById(attachedIds[i]);
         if (o != 0)
         {
             o->attachedToId = 0xffffffff;

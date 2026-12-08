@@ -283,12 +283,12 @@ int CSCommandHandler::DropItemStart(Command *command, CCObject *object)
     {
         CDataArrays *d = new CDataArrays();
         CDataArrays *src = command->data;
-        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        d->SetVector(0, src->GetVector(0));
         o->AddSubAction(0xe, d, 0, 0, 0);
 
         d = new CDataArrays();
         src = command->data;
-        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        d->SetVector(0, src->GetVector(0));
         o->AddSubAction(0x28, d, 0, 0, 0);
 
         CDataArrays *b = new CDataArrays(*CommandData(command));
@@ -305,12 +305,12 @@ int CSCommandHandler::PickupItemStart(Command *command, CCObject *object)
     {
         CDataArrays *d = new CDataArrays();
         CDataArrays *src = command->data;
-        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        d->SetVector(0, src->GetVector(0));
         o->AddSubAction(0xe, d, 0, 0, 0);
 
         d = new CDataArrays();
         src = command->data;
-        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        d->SetVector(0, src->GetVector(0));
         o->AddSubAction(0x28, d, 0, 0, 0);
 
         CDataArrays *b = new CDataArrays(*CommandData(command));
@@ -659,7 +659,7 @@ int CSCommandHandler::AttackStart(Command *command, CCObject *object)
                     g_rules->GetFloat(6, row, 0x81f2a384, &reach);
                 }
                 reach = self->ClampReach60(reach);
-                float pers = CCObject::PersonalSpaces((int *)self, (int *)target);
+                float pers = CCObject::PersonalSpaces(self, target);
                 CDataArrays *a = new CDataArrays();
                 a->SetObject(0, id);
                 a->SetFloat(0, reach);
@@ -782,10 +782,7 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
         CClientExoApp *app = g_clientExoApp;
         unsigned int id = data->GetObject(0);
         CCPlaceable *pl = app->GetPlaceableById(id);
-        struct __declspec(align(16)) Vec4Buf
-        {
-            float x, y, z, w;
-        } position, facing;
+        Math::Vector4f position, facing;
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
@@ -802,16 +799,16 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
         if (placed)
         {
             float distance =
-                Math::Vector4f::Distance2D(reinterpret_cast<const Math::Vector4f *>(&position), &object->position);
+                Math::Vector4f::Distance2D(&position, &object->position);
             if ((double)distance > (double)object->PersonalSpace())
             {
                 CDataArrays *a = new CDataArrays();
                 a->SetFloat(0, 0.1f);
                 a->SetFloat(1, 0.0f);
-                a->SetVector(0, reinterpret_cast<Math::Vector4f *>(&position));
+                a->SetVector(0, &position);
                 object->AddSubAction(0x0e, a, 0, 0, 0);
                 CDataArrays *b = new CDataArrays();
-                b->SetVector(0, reinterpret_cast<Math::Vector4f *>(&facing));
+                b->SetVector(0, &facing);
                 object->AddSubAction(0x2a, b, 0, 0, 0);
             }
             goto copyAction;
@@ -1725,12 +1722,12 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
 {
     LookAt *lookAt = creature->GetLookAt();
     lookAt->shotLoaded = 0;
-    std::list<unsigned int> *queue = creature->GetProjectileQueue();
+    Core::ListQueue<unsigned int> *queue = creature->GetProjectileQueue();
     unsigned int i = 0;
     unsigned int n = CallListSize(queue);
     while (i < n)
     {
-        unsigned int id = ((CCObject *)queue)->ListPopFront();
+        unsigned int id = queue->PopFront();
         ((SmartData::IAttribute *)g_clientExoApp->projectileManager)->CallVirtualSlot0(id);
         i = i + 1;
         n = CallListSize(queue);
@@ -1915,7 +1912,7 @@ applyDeathblow:
         else
         {
             newParams->distanceOffset =
-                -(CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(target)) + 1.2f);
+                -(CCObject::PersonalSpaces(creature, target) + 1.2f);
             newParams->blendTime = 0.15f;
         }
         unsigned tableId = 0x76;
