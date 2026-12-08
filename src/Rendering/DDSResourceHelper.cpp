@@ -438,17 +438,6 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
     return 0;
 }
 
-namespace
-{
-struct CubeLockRegion
-{
-    Graphics::LockedRect locked;
-    RECT rect;
-    CubeLockRegion()
-    {
-    }
-};
-} // namespace
 
 // FUNCTION: 0x0084B450
 Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHeader *header, const void *data,
@@ -474,7 +463,8 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
     }
 
     const unsigned char *src = reinterpret_cast<const unsigned char *>(header) + 0x80;
-    CubeLockRegion region;
+    Graphics::LockedRect locked;
+    RECT rect;
     unsigned face = 0;
     do
     {
@@ -484,13 +474,13 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
         int byteCount = height * width * format->bpp;
         for (unsigned level = 0; level < levels; ++level)
         {
-            region.rect.top = 0;
-            region.rect.left = 0;
-            region.rect.bottom = height;
-            region.rect.right = width;
-            texture->LockFace(face, level, &region.rect, &region.locked, 0);
+            rect.top = 0;
+            rect.left = 0;
+            rect.bottom = height;
+            rect.right = width;
+            texture->LockFace(face, level, &rect, &locked, 0);
 
-            unsigned char *dst = static_cast<unsigned char *>(region.locked.bits);
+            unsigned char *dst = static_cast<unsigned char *>(locked.bits);
             if (format->id == 4)
             {
                 unsigned dstOffset = 0;
