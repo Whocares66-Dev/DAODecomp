@@ -15,8 +15,8 @@
 #include "Geometry.h"
 #pragma intrinsic(fabs, sqrt)
 
-// The 16-byte aligned 3-vector the ring code keeps its locals in (the fourth
-// float is never written)
+// PlaceDirection's 16-byte aligned difference: the original subtracts through a by-value operator- (the result
+// pointer's register is loaded second); Math::Vector4f has no such operator.
 struct __declspec(align(16)) AVector3
 {
     float x, y, z, w;
@@ -54,18 +54,6 @@ namespace Geometry
 
 extern "C" void _invalid_parameter_noinfo();
 
-inline float Distance(Math::Vector4f *point, const Math::Vector4f &position)
-{
-    AVector3 p;
-    p.x = position.x;
-    p.y = position.y;
-    p.z = position.z;
-    AVector3 d;
-    *(__m128 *)&d = _mm_sub_ps(point->v, *(__m128 *)&p);
-    float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
-    return (float)sqrt((double)q);
-}
-
 void __cdecl _invalid_parameter_noinfo();
 
 void operator delete(void *) throw();
@@ -80,8 +68,8 @@ template __declspec(noinline) void vector<MeleeRing *>::resize(size_type); // 0x
 
 struct __declspec(align(16)) PlaceFacesAwayPair
 {
-    AVector3 dir;
-    AVector3 norm;
+    Math::Vector4f dir;
+    Math::Vector4f norm;
 };
 
 __declspec(noinline) inline void Core::PointerArray::Free() throw()
@@ -205,11 +193,11 @@ Math::Vector4f MeleeRing::PointAtRingHeight(const Math::Vector4f &point)
 // FUNCTION: 0x007CAF60
 unsigned int MeleeRing::PlaceOfPoint(Math::Vector4f *point)
 {
-    AVector3 d;
+    Math::Vector4f d;
     __m128 v = _mm_sub_ps(point->v, _mm_load_ps(&centre.x));
     _mm_store_ps(&d.x, v);
-    AVector3 n;
-    Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&d);
+    Math::Vector4f n;
+    Vector3::Normalized(&n, &d);
     float angle = Vector3::SignedAngleBetween(&n, Vector3::UnitY());
     WrapAngle(&angle);
     return FloorToPlace(angle);
@@ -264,10 +252,10 @@ bool MeleeRing::PointFits(Math::Vector4f *point, int areaId, float radius)
 {
     Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
     point->z = world->GetCellHeight(areaId, &point->x);
-    AVector3 diff;
-    AVector3 dir;
-    *(__m128 *)&diff = _mm_sub_ps(point->v, *(__m128 *)&centre);
-    Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&diff);
+    Math::Vector4f diff;
+    Math::Vector4f dir;
+    diff.v = _mm_sub_ps(point->v, centre.v);
+    Vector3::Normalized(&dir, &diff);
     float e = (float)fabs((double)Vector3::Elevation((const Vector3 *)&dir));
     if (e <= 60.0)
     {
@@ -567,16 +555,16 @@ Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *param_1, unsigned int *pa
         pp = (&FixedArray<Math::Vector4f *>::s_default);
     else
         pp = corners.Data() + *param_2;
-    (*pp)->Add(&a, (const Math::Vector4f *)this);
+    (*pp)->Add(&a, &centre);
 
     unsigned int i1 = param_2[1];
     if (i1 >= corners.count)
         pp = (&FixedArray<Math::Vector4f *>::s_default);
     else
         pp = corners.Data() + i1;
-    (*pp)->Add(&b, (const Math::Vector4f *)this);
+    (*pp)->Add(&b, &centre);
 
-    *(__m128 *)&r = _mm_add_ps(*(__m128 *)&a, *(__m128 *)&b);
+    r.v = _mm_add_ps(a.v, b.v);
     Vector3::DivideScalar(param_1, &r, 2.0f);
     return param_1;
 }
@@ -599,7 +587,7 @@ bool MeleeRing::PlaceFacesAway(unsigned int *index, const Math::Vector4f *point)
     PlaceDirection((Vector3 *)&t.dir, index);
     __declspec(align(16)) Math::Vector4f diff;
     diff.v = _mm_sub_ps(point->v, centre.v);
-    Vector3::Normalized((Vector3 *)&t.norm, (const Vector3 *)&diff);
+    Vector3::Normalized(&t.norm, &diff);
     dot = t.dir.x * t.norm.x + t.norm.y * t.dir.y + t.norm.z * t.dir.z;
     if (dot < 0.0f)
         return true;
@@ -612,16 +600,16 @@ bool MeleeRing::PlaceCoveredByCircle(unsigned int *idx, Math::Vector4f *circle, 
 {
     __declspec(align(16)) Math::Vector4f a, b;
     (*(idx[0] >= corners.count ? &FixedArray<Math::Vector4f *>::s_default : &corners.Data()[idx[0]]))
-        ->Add(&a, (const Math::Vector4f *)this);
+        ->Add(&a, &centre);
     (*(idx[1] >= corners.count ? &FixedArray<Math::Vector4f *>::s_default : &corners.Data()[idx[1]]))
-        ->Add(&b, (const Math::Vector4f *)this);
-    if (Geometry::SegmentMeetsCircle((const Math::Vector4f *)this, &a, circle, radius))
+        ->Add(&b, &centre);
+    if (Geometry::SegmentMeetsCircle(&centre, &a, circle, radius))
         return true;
     if (Geometry::SegmentMeetsCircle(&a, &b, circle, radius))
         return true;
-    if (Geometry::SegmentMeetsCircle(&b, (const Math::Vector4f *)this, circle, radius))
+    if (Geometry::SegmentMeetsCircle(&b, &centre, circle, radius))
         return true;
-    return Geometry::PointInTriangle(circle, (Math::Vector4f *)this, &a, &b) ? true : false;
+    return Geometry::PointInTriangle(circle, &centre, &a, &b) ? true : false;
 }
 
 // From src/Game/0x007CB870_MeleeRing_MarkClaimMargin.cpp
@@ -726,19 +714,19 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
     else
         pp = places.Data() + index;
 
-    AVector3 dir;
+    Math::Vector4f dir;
     PlaceDirection((Vector3 *)&dir, &(*pp)->index);
 
-    AVector3 sc;
+    Math::Vector4f sc;
     sc.x = dir.x * den;
     sc.y = dir.y * den;
     sc.z = dir.z * den;
 
-    AVector3 pt;
-    *(__m128 *)&pt = _mm_add_ps(*(__m128 *)&centre, *(__m128 *)&sc);
-    if (PointFits((Math::Vector4f *)&pt, areaId, space))
+    Math::Vector4f pt;
+    pt.v = _mm_add_ps(centre.v, sc.v);
+    if (PointFits(&pt, areaId, space))
     {
-        o->v = *(__m128 *)&pt;
+        o->v = pt.v;
         return true;
     }
     if (nearOK)
@@ -752,16 +740,16 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
         {
             do
             {
-                AVector3 sc2;
+                Math::Vector4f sc2;
                 Math::Vector4f c = MakeVector4f(centre.v);
                 sc2.x = *(volatile float *)&dir.x * r;
                 sc2.y = *(volatile float *)&dir.y * r;
                 sc2.z = dir.z * r;
-                c.v = _mm_add_ps(c.v, *(__m128 *)&sc2);
-                *(__m128 *)&pt = c.v;
-                if (PointFits((Math::Vector4f *)&pt, areaId, space))
+                c.v = _mm_add_ps(c.v, sc2.v);
+                pt.v = c.v;
+                if (PointFits(&pt, areaId, space))
                 {
-                    o->v = *(__m128 *)&pt;
+                    o->v = pt.v;
                     return true;
                 }
                 r = r - fVar2;
