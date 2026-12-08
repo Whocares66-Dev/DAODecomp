@@ -296,7 +296,7 @@ void Physics::PhysicsControllerCapsule::SetGroupsMask(unsigned int mask)
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    MaskSource *src = reinterpret_cast<MaskSource *>(shape->getActor());
+    MaskSource *src = (MaskSource *)shape->getActor();
     MaskHolder *holder = src->GetMaskHolder();
     holder->target->SetGroupsMaskBits(&args);
     PhysicsScene *s = scene;
@@ -479,7 +479,7 @@ void Physics::PhysicsControllerCapsule::SetTrigger(int trigger)
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    CapsuleNxObject *body = reinterpret_cast<CapsuleNxObject *>(shape->getActor());
+    CapsuleNxObject *body = (CapsuleNxObject *)shape->getActor();
     CapsuleNxObject *obj = *body->GetHandle();
     obj->SetFlag(7, trigger);
     PhysicsScene *s = scene;
@@ -641,7 +641,7 @@ void Physics::PhysicsControllerBox::SetGroupsMask(unsigned int mask)
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    MaskSource *src = reinterpret_cast<MaskSource *>(shape->getActor());
+    MaskSource *src = (MaskSource *)shape->getActor();
     MaskHolder *holder = src->GetMaskHolder();
     holder->target->SetGroupsMaskBits(&args);
     PhysicsScene *s = scene;
@@ -760,7 +760,7 @@ void Physics::PhysicsControllerBox::SetTrigger(int trigger)
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    CapsuleNxObject *body = reinterpret_cast<CapsuleNxObject *>(shape->getActor());
+    CapsuleNxObject *body = (CapsuleNxObject *)shape->getActor();
     CapsuleNxObject *obj = *body->GetHandle();
     obj->SetFlag(7, trigger);
     PhysicsScene *s = scene;
