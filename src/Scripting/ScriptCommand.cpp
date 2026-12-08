@@ -17758,7 +17758,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
         if (doubleRadius == 1)
             radius += radius;
 
-        Math::Sphere sphere(&source->position, &static_cast<const float &>(PerceptionRange(*source)));
+        Math::Sphere sphere(source->position, PerceptionRange(*source));
         int roomId = source->roomId;
         IRoomLayout *room = source->Area()->GetRoomById(roomId);
         RoomMask *roomMask = &room->masks;

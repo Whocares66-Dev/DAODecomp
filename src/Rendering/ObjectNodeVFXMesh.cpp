@@ -2,9 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#define centerX this->center.x
-#define centerY this->center.y
-#define centerZ this->center.z
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -249,16 +246,7 @@ void *ObjectNodeVFXMesh::GetExportValue(int type, unsigned char *found)
 }
 
 } // namespace GraphicsStructures
-// From src/Core/0x00559FF0_Math_Sphere_Sphere.cpp
-// FUNCTION: 0x00559FF0
-inline Math::Sphere::Sphere(const void *center, const void *radius) : center()
-{
-    const float *c = (const float *)center;
-    centerX = c[0];
-    centerY = c[1];
-    centerZ = c[2];
-    this->radius = *(const float *)radius;
-}
+// FUNCTION: 0x00559FF0 Math::Sphere::Sphere
 
 // FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
 
@@ -380,7 +368,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     float *p = Math::Matrix4x4f::MultiplyVector4(&output.x, matrix, &input.x);
     if (&result.x != p)
         result = *(Math::Matrix4x4f::Row *)p;
-    Math::Matrix4x4f::Row center;
+    Math::Vector4f center;
     float inv = result.w != 0 ? 1.0f / result.w : 1.0f;
     Math::Sphere *oldSphere = boundSphere;
     center.x = inv * result.x;
@@ -388,11 +376,11 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     center.z = inv * result.z;
     if (oldSphere)
     {
-        oldSphere->Set((const __m128 *)&center, RadiusAddress(GetRadius(sphere)));
+        oldSphere->Set(&center.v, RadiusAddress(GetRadius(sphere)));
     }
     else
     {
-        boundSphere = new Math::Sphere(&center, RadiusAddress(GetRadius(sphere)));
+        boundSphere = new Math::Sphere(center, GetRadius(sphere));
     }
     Umbra::Object *obj;
     if (umbraBlock && GetMeshChunkFlag_0x1D0() && (obj = umbraBlock->object))
@@ -637,7 +625,7 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     Math::AABB box;
     Math::Matrix4x4f::Row res;
     Math::Matrix4x4f::Row out;
-    Math::Matrix4x4f::Row v;
+    Math::Vector4f v;
     res.x = 0.0f;
     res.y = 0.0f;
     res.z = 0.0f;
@@ -679,7 +667,7 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     {
         ns = (Math::Sphere *)mem;
         float radius = sph->radius;
-        ns->Math::Sphere::Sphere(&v, &radius);
+        ns->Math::Sphere::Sphere(v, radius);
     }
     else
     {

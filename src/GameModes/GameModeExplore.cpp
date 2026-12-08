@@ -2973,15 +2973,6 @@ int GameModeExplore::GetHostileTargetOfCreatureId(int id)
     return -1;
 }
 
-inline Math::Sphere::Sphere(const void *position, const void *extent)
-{
-    const Math::Vector4f &c = *static_cast<const Math::Vector4f *>(position);
-    center.x = c.x;
-    center.y = c.y;
-    center.z = c.z;
-    radius = *static_cast<const float *>(extent);
-}
-
 // FUNCTION: 0x00710B90
 void GameModeExplore::MarkAimedArea()
 {
@@ -3019,7 +3010,7 @@ void GameModeExplore::MarkAimedArea()
     if (g_abilityTargeting.shape == 2)
         radius = g_abilityTargeting.length;
     float expanded = static_cast<float>(radius + 5.0);
-    Math::Sphere sphere(&g_abilityTargeting.center, &expanded);
+    Math::Sphere sphere(g_abilityTargeting.center, expanded);
     IRoomLayout *room = area->RoomAt(&g_abilityTargeting.center);
     if (!room)
         return;
