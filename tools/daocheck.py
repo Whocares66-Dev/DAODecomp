@@ -8,6 +8,12 @@ Mark each function to check with a comment on the line (or lines) right above it
     // FUNCTION: 0x00401030
     Eclipse::DAThreadManager::~DAThreadManager() { ... }
 
+A function the file only instantiates or emits out of line (a template member, an inline from a header) is named
+instead: `// FUNCTION: 0x0092FD40 GASStringContext::CreateString`. Where several compiled functions carry that name
+(overloads), write the parameters as the compiler spells them (typedefs resolved) to pick one:
+`// FUNCTION: 0x0092FD10 GASEnvironment::CreateString(const wchar_t *)`; without them the one whose bytes and
+reference targets agree best with the original's is checked.
+
 For each one it prints MATCH, or the first differences as an aligned instruction listing (original on the left,
 yours on the right). Exit code 0 only if every annotated function matches, or is NONMATCHING: marked
 `// NONMATCHING: <n> bytes differ; <what differs>` on the line right above its annotation and registered in
@@ -293,7 +299,8 @@ def map_annotations(src, procs):
     def squash(s):
         return re.sub(r"\s+|\bclass |\bstruct ", "", s)
 
-    for k, (line, addr, named) in enumerate(annots):
+    for k, (line, addr, written) in enumerate(annots):
+        named, sig = daodb.annotation_params(written)
         if named:
             # `// FUNCTION: 0x... std::vector<Foo>::erase`: a function defined elsewhere (a template member in a
             # header, instantiated by this file), found among the compiled functions by its name
@@ -301,7 +308,9 @@ def map_annotations(src, procs):
             # then narrowed to those mentioning every type named in the annotation's arguments, then by the template
             # arguments where both names spell them (daodb.template_args_agree): those that agree if any; else those
             # it cannot tell (a shorthand annotation: stdext::_Hash<GUI::AtlasEntry>); never one with other arguments
-            # (ECDynArray<Achievement> is not ECDynArray<Achievement *>)
+            # (ECDynArray<Achievement> is not ECDynArray<Achievement *>). Parameters written after the name
+            # (`Class::Name(const wchar_t *)`, daodb.annotation_params) pick among overloads: the listing names a
+            # procedure without them, so they are compared with its decorated name's (daodb.symbol_params)
             want = squash(named)
             params = want[want.index("(") :] if "(" in want else None
             base = daodb.strip_templates(want.split("(")[0])
@@ -330,6 +339,26 @@ def map_annotations(src, procs):
             cands = [p for p, v in zip(cands, targs, strict=True) if v is True] or [
                 p for p, v in zip(cands, targs, strict=True) if v is None
             ]
+            if sig is not None and cands:
+                by_sig = [p for p in cands if daodb.symbol_params(p[0]) == sig]
+                if not by_sig:
+                    errors.append(
+                        "0x%08x (line %d): no compiled %s takes %s; compiled with: %s (write the parameters as "
+                        "the compiler spells them, typedefs resolved)"
+                        % (
+                            addr,
+                            line,
+                            named,
+                            sig,
+                            "; ".join(
+                                sorted(
+                                    {daodb.symbol_params(p[0]) or "?" for p in cands}
+                                )
+                            ),
+                        )
+                    )
+                    continue
+                cands = by_sig
             if not cands and re.fullmatch(r"[A-Za-z_]\w*", want):
                 # an `extern "C"` function: the listing has no comment for it and its symbol is the undecorated `_name`
                 cands = [
@@ -766,6 +795,85 @@ class Checker:
         )
 
 
+def reloc_targets(coff, pe, sym, address):
+    """[(symbol, address)]: what each code reference of the compiled function sym (relocation to another section)
+    reaches in the original at address, addend removed; references whose opcode bytes differ are skipped (not aligned
+    with the original there), as are literals (compared by their bytes)."""
+    d = coff.defined(sym)
+    if d is None:
+        return []
+    sec = coff.sections[d["section"]]
+    nxt = [
+        x["value"]
+        for x in coff.section_symbols(d["section"])
+        if x["value"] > d["value"] and x["type"] & 0x20
+    ]
+    start, end = d["value"], min(nxt) if nxt else len(sec["data"])
+    compiled = sec["data"][start:end]
+    try:
+        original = pe.read(address, len(compiled))
+    except ValueError:
+        return []
+    here = [(o - start, i, k) for o, i, k in sec["relocs"] if start <= o < end]
+    fields = {o + j for o, _, _ in here for j in range(4)}
+    out = []
+    for off, idx, kind in here:
+        s = coff.symbols[idx]
+        if "weak_default" in s:
+            s = coff.symbols[s["weak_default"]]
+        name = s["name"]
+        if (
+            off + 4 > len(compiled)
+            or s["section"] == d["section"]
+            or name.startswith(("$", "??_C@", "__real@", "__xmm@"))
+            or any(
+                compiled[i] != original[i]
+                for i in range(max(0, off - 2), off)
+                if i not in fields
+            )
+        ):
+            continue
+        if kind == REL32:
+            (add,) = struct.unpack_from("<i", compiled, off)
+            (disp,) = struct.unpack_from("<i", original, off)
+            observed = address + off + 4 + disp
+        elif kind in (DIR32, DIR32NB):
+            (add,) = struct.unpack_from("<I", compiled, off)
+            (observed,) = struct.unpack_from("<I", original, off)
+            if kind == DIR32NB:
+                observed += pe.base
+        else:
+            continue
+        out.append((name, (observed - add) & 0xFFFFFFFF))
+    return out
+
+
+def reloc_agreement(coff, pe, sym, address, expected):
+    """+4 for each reference of sym (reloc_targets) that reaches what it should in the original, -4 for each that
+    reaches something else: expected(symbol) where known (a single-jump thunk to it counts), else the address library's
+    name at the target (daodb.names_agree); a reference neither can tell counts 0. Ranks overloads (_run_check)."""
+    score = 0
+    for name, target in reloc_targets(coff, pe, sym, address):
+        want = expected(name)
+        if want is not None:
+            ok = target == want
+            if not ok:
+                try:
+                    jump = pe.read(target, 5)
+                    ok = (
+                        jump[0] == 0xE9
+                        and (target + 5 + struct.unpack_from("<i", jump, 1)[0])
+                        & 0xFFFFFFFF
+                        == want
+                    )
+                except ValueError:
+                    pass
+        else:
+            ok = daodb.names_agree(name, target)
+        score += 4 if ok is True else -4 if ok is False else 0
+    return score
+
+
 def trailing_switch_end(pe, addr, end, branches):
     """Recognize a bounds-checked MSVC jump through the table immediately after the body."""
     table = (end + 3) & ~3
@@ -1178,12 +1286,32 @@ def _run_check(args, src, pe, work, *, record_attempt=False):
         # not lose to a short one only because the extent is short; 0x00973C70)
         size = extents[addr][1] or len(body)
         orig = pe.read(addr, len(body))
-        return sum(x == y for x, y in zip(body, orig, strict=False)) - abs(
-            len(body) - size
+        return (
+            sum(x == y for x, y in zip(body, orig, strict=False))
+            - abs(len(body) - size)
+            + reloc_agreement(coff, pe, q[0], addr, expected)
+            + {None: 0, addr: 4}.get(expected(q[0]), -4)  # the unit's own calls to it
         )
 
+    bound = json.loads(SYMBOLS.read_text()) if SYMBOLS.exists() else {}
+    bound = {k: int(v, 16) for k, v in bound.items()}
+    # what the unit's other references say: the annotated functions bound by name alone, build/symbols.json, and the
+    # targets the exe holds at those functions' own references (a symbol every one of them sees at one address)
+    # (read only when the unit has overloads to rank)
+    settled = [(a, p) for a, p in annotated if not (p and p[0] == "overloads")]
+    seen = {}
+    for a, p in settled if len(settled) < len(annotated) else ():
+        for name, target in reloc_targets(coff, pe, p[0], a):
+            seen.setdefault(name, set()).add(target)
+    known = {n: next(iter(v)) for n, v in seen.items() if len(v) == 1}
+    known.update(bound)
+    known.update({p[0]: a for a, p in settled})
+    expected = known.get
+
     # several compiled functions carry the annotated name (overloads): the address says which one is meant, so
-    # take the one whose bytes are closest to the original's. Annotations that share one overload set get
+    # take the one whose bytes and references are closest to the original's (two overloads can compile to the same
+    # bytes and differ only in what they call: GASEnvironment::CreateString 0x0092FD10 calls the wide
+    # CreateStringNode, the const char * one the narrow). Annotations that share one overload set get
     # different overloads (one-to-one, best total closeness): two constructors annotated with the same name must
     # not both be checked against the same compiled one (0x0094F3D0 / 0x0094F470).
     groups = {}
@@ -1220,8 +1348,6 @@ def _run_check(args, src, pe, work, *, record_attempt=False):
                     "  0x%08x: %d compiled functions are named so; checking the closest (%s)"
                     % (addr, len(cands), best[0])
                 )
-    bound = json.loads(SYMBOLS.read_text()) if SYMBOLS.exists() else {}
-    bound = {k: int(v, 16) for k, v in bound.items()}
     ck = Checker(coff, pe, annotated, bound)
     names = {a: t["name"] for a, t in daodb.table().items() if t["name"]}
     results, allok, all_problems = [], not errors, []

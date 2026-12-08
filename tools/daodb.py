@@ -503,6 +503,78 @@ def demangle(sym):
         return None
 
 
+def undecorate(sym, flags=0x1000):
+    """The Windows undecorator (dbghelp UnDecorateSymbolName); "" when it cannot read the symbol. flags 0: the full
+    declaration with its parameters; 0x1000 (UNDNAME_NAME_ONLY): the qualified name."""
+    import ctypes
+
+    buf = ctypes.create_string_buffer(8192)
+    f = ctypes.windll.dbghelp.UnDecorateSymbolName
+    f.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint, ctypes.c_uint]
+    return (
+        buf.value.decode("latin-1")
+        if f(sym.encode("latin-1", "replace"), buf, len(buf), flags)
+        else ""
+    )
+
+
+def normalize_params(p):
+    """A parameter list compared as text: spaces, const, class/struct/enum keys and conventions dropped; (void) is ()."""
+    p = re.sub(r"\s+|\bconst\b|\bclass\b|\bstruct\b|\benum\b|__\w+", "", p)
+    return "()" if p == "(void)" else p
+
+
+def _trailing_parens(s):
+    """Index of the '(' opening the parenthesised group s ends with (s ends with ')'), or None."""
+    depth = 0
+    for i in range(len(s) - 1, -1, -1):
+        if s[i] == ")":
+            depth += 1
+        elif s[i] == "(":
+            depth -= 1
+            if depth == 0:
+                return i
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def symbol_params(symbol):
+    """A decorated function symbol's parameter list, normalized (normalize_params); None when the undecorated name has
+    no '(' (C names, most data). The VC8 listing names a procedure without its parameters; its decorated name has them.
+    Shared by daocheck (annotations with parameters) and tools/link/linklib.py (overloads by parameters)."""
+    full = re.sub(
+        r"(?:\s*(?:const|volatile|throw\([^()]*\)))+\s*$", "", undecorate(symbol, 0)
+    )
+    if "(" not in full:
+        return None
+    start = _trailing_parens(full) if full.endswith(")") else None
+    return normalize_params(
+        full[start:] if start is not None else full[full.rfind("(") :]
+    )
+
+
+def annotation_params(named):
+    """`Class::Name(const wchar_t *) const` -> ('Class::Name', '(wchar_t*)'): an annotation's name and the parameter
+    list written after it (normalized), or (named, None) when none is written. `X::operator()` alone names the call
+    operator; its parameters follow it: `X::operator()(int)`."""
+    s = re.sub(r"\s*\bconst\s*$", "", named.strip())
+    if not s.endswith(")"):
+        return named, None
+    start = _trailing_parens(s)
+    if start is None:
+        return named, None
+    head = s[:start].rstrip()
+    # operator< / operator->: its own '<' or '>' is not a template bracket
+    bare = re.sub(r"\boperator\s*[^\w\s:()]+$", "operator", head)
+    if (
+        not head
+        or re.search(r"\boperator\s*$", head)
+        or bare.count("<") != bare.count(">")
+    ):
+        return named, None
+    return head, normalize_params(s[start:])
+
+
 def strip_templates(name):
     out, depth = [], 0
     for ch in name:

@@ -1275,8 +1275,9 @@ that keeps an annotation inside a definition (a local struct's members) with its
   not reproduce yet. Also `CheckExceptions` swaps two `TryData` loads (4 bytes) and `FindLocal` binds
   `find_index_core` to the `GASFunctionRef` instance. The merge also needs `ParsePath` and the two
   `GAS_Invoke(const char *)` wrappers as ordinary definitions (they are copies in `GASEnvironment.cpp` now).
-  The wide `GASEnvironment::CreateString` (0x0092FD10) stays checked in `GASEnvironmentTextComdats.cpp`: in a unit
-  that also emits the `const char *` overload both compile to the same bytes and daocheck cannot tell them apart.
+  The wide `GASEnvironment::CreateString` (0x0092FD10) is checked in `GFxAction.cpp` as
+  `GASEnvironment::CreateString(const wchar_t *)`: daocheck binds a named annotation by the parameters written after
+  the name, and otherwise ranks overloads by bytes and reference targets (`GASEnvironmentTextComdats.cpp` is gone).
 - **Template COMDATs by natural use**: 23 more annotations left the holding files for the unit that surrounds them in
   the exe and emits them (checked per target; the rest stay). `GHashTemplateInstantiations.cpp` keeps 4
   (0x00919500, 0x00936910, 0x009388A0, 0x00961140).
