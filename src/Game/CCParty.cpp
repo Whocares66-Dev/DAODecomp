@@ -310,14 +310,6 @@ inline ECBase::ECHashMap<K, V, P>::ECHashMap(V value)
 {
 }
 
-template <> __forceinline Map<unsigned int, PartyStoredItem>::Map()
-{
-    defaultValue.ownerId = 0;
-    defaultValue.slot = 0;
-    ((unsigned int *)&entries)[2] = 0;
-    defaultValue.weaponSet = 0;
-}
-
 extern const unsigned char DAT_00B59405;
 
 // The count as these callers read it: the start tested, a compiler barrier on

@@ -26,11 +26,9 @@ template <class K, class V> class Map
     // two registers for the std::pair<unsigned, unsigned>() argument before the
     // tree's _Buynode and stores them at +0x10/+0x14 after it (the default
     // assigned in the body); InputModeGroup::operator= 0x0088FA20 has the self
-    // check around the whole copy.
-    __forceinline Map() : defaultValue()
-    {
-    }
-    explicit Map(V value)
+    // check around the whole copy. The default is a defaulted argument: arrays of
+    // maps are built through a default constructor closure (0x0062D350, CreatureAbilities' quickbars).
+    explicit Map(V value = V())
     {
         defaultValue = value;
     } // by value: Graphics::MaterialObject's two out-of-line forms (0x00501F00,
