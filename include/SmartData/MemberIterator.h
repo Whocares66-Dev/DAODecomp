@@ -21,7 +21,7 @@ class MemberIterator
 {
   public:
     virtual ~MemberIterator();
-    MemberIterator(void *owner);
+    MemberIterator(IAttribute *owner);
     void MoveNext();
     bool IsValid();
     unsigned int GetKey();

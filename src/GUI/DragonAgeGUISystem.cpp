@@ -1949,7 +1949,7 @@ void GUI::ShowCharGenGUIMessage::Read(Messages::DataStream *stream)
 void GUI::ShowContainerGUIMessage::Read(Messages::DataStream *stream)
 {
     stream->ReadUInt32(&container);
-    stream->ReadBool(reinterpret_cast<bool *>(&canAddItems));
+    stream->ReadBool(&canAddItems);
 }
 
 // From src/GUI/0x00608CF0_GUI_ShowContainerGUIMessage_GetType.cpp
@@ -2027,7 +2027,7 @@ void GUI::UpdateFloatyLayerStageSizeMessage::Read(Messages::DataStream *ar)
 void GUI::GoToGuiWithFollowerMessage::Read(Messages::DataStream *input)
 {
     input->ReadString(&name);
-    input->ReadUInt32(reinterpret_cast<unsigned int *>(&followerId));
+    input->ReadUInt32(&followerId);
 }
 
 // From src/GUI/0x006090B0_GUI_GoToQuestMessage_GetType.cpp
@@ -2282,7 +2282,7 @@ void GUI::TestSoundSetMessage::Read(Messages::DataStream *stream)
 
 void GUI::StopDraggingMessage::Read(Messages::DataStream *stream)
 {
-    stream->ReadBool(reinterpret_cast<bool *>(&cancelled));
+    stream->ReadBool(&cancelled);
 }
 
 // From src/Messaging/0x0060A300_RotatePaperdollLeftMessage_Clone.cpp
@@ -2736,10 +2736,10 @@ bool GUI::DragonAgeGUISystem::Initialize(ECBase::ECString *arg)
 
 static __forceinline void SendSceneTutorial(int eventType)
 {
-    if (g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->field_0x498)
+    if (g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
     {
         CCModule *module = g_clientExoApp->GetModule();
-        module->field_0x498->SendEvent(eventType, 0);
+        module->tutorialControl->SendEvent(eventType, 0);
     }
 }
 
@@ -3123,11 +3123,11 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
         {
             return;
         }
-        if (module->field_0x498 == 0)
+        if (module->tutorialControl == 0)
         {
             return;
         }
-        if (module->field_0x498->trainingMode == 0)
+        if (module->tutorialControl->trainingMode == 0)
         {
             return;
         }
@@ -3404,10 +3404,9 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowInventoryGUIMessage
 // FUNCTION: 0x0060C670
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowContainerGUIMessage &message)
 {
-    bool v8;
-    memcpy(&v8, &message.canAddItems, sizeof(v8));
+    bool canAdd = message.canAddItems;
     int v4 = (int)message.container;
-    InventoryMessage msg(v4, v8);
+    InventoryMessage msg(v4, canAdd);
     return HandleMessage(msg.message);
 }
 
@@ -3900,9 +3899,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &me
     if (m)
     {
         GFxValue arg;
-        bool cancelled;
-        memcpy(&cancelled, &message.cancelled, sizeof(cancelled));
-        arg.SetBoolean(cancelled);
+        arg.SetBoolean(message.cancelled);
         m->Invoke("Behaviour.DragAndDropable.StopExternalDrag", 0, &arg, 1);
     }
     {

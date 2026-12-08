@@ -1902,7 +1902,7 @@ void Journal::SetStoryPlot(ECBase::ECString w0)
 }
 
 // FUNCTION: 0x0064DC00
-GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, unsigned char canAddItems)
+GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, bool canAddItems)
     : Messages::Message()
 {
     this->container = container;
@@ -11837,10 +11837,10 @@ int ScriptCommand::SETTRAININGMODE(int, int)
     {
         if (g_clientExoApp->GetModule() != 0)
         {
-            if (g_clientExoApp->GetModule()->field_0x498 != 0)
+            if (g_clientExoApp->GetModule()->tutorialControl != 0)
             {
                 CCModule *m = g_clientExoApp->GetModule();
-                m->field_0x498->ForScript_SetTrainingMode(mode);
+                m->tutorialControl->ForScript_SetTrainingMode(mode);
             }
         }
     }
@@ -11861,10 +11861,10 @@ int ScriptCommand::BEGINTRAININGSTEP(int, int argc)
     c = 0;
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&c) == 0)
         return VMError::StackUnderflow;
-    if (g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->field_0x498 != 0)
+    if (g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->tutorialControl != 0)
     {
         CCModule *m = g_clientExoApp->GetModule();
-        m->field_0x498->ForScript_BeginTrainingStep(a, b, c);
+        m->tutorialControl->ForScript_BeginTrainingStep(a, b, c);
     }
     return 0;
 }

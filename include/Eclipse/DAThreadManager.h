@@ -11,9 +11,6 @@ class DAThreadManager : public Multithreading::ThreadManager
     virtual ~DAThreadManager();
     virtual void Initialize(bool singleThreaded);
     virtual bool IsMultithreaded();
-    union {
-        bool unk68;
-        bool f;
-    };
+    bool multithreaded; // +0x68: 0 on a single core or without workers (Initialize), returned by IsMultithreaded
 };
 } // namespace Eclipse

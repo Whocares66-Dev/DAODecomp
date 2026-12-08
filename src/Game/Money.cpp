@@ -91,7 +91,7 @@ Money::~Money()
 // /GS buffer cookie).
 static inline void RegisterNamedMember(Money *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
-    unsigned int h = Crc32Wide((void *)name.c_str(), name.size());
+    unsigned int h = Crc32Wide(name.c_str(), name.size());
     SmartData::IAttribute *a = self;
     a->AddMember(h, attr);
     a->SetMemberName(&name, h);

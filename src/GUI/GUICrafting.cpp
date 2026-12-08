@@ -414,9 +414,9 @@ GUI::Recipe::~Recipe()
 }
 
 // FUNCTION: 0x007273C0
-void GUI::Recipe::AddIngredient(void *name, void *count)
+void GUI::Recipe::AddIngredient(const ECBase::ECString *name, int count)
 {
-    Ingredient *ingredient = new Ingredient(*static_cast<const ECBase::ECString *>(name), reinterpret_cast<int>(count));
+    Ingredient *ingredient = new Ingredient(*name, count);
     list.GetValueAddress()->push_back(ingredient);
 }
 
@@ -496,13 +496,13 @@ void GUI::GUICrafting::OnShow()
                                 rowId, type, skill, &name,
                                 &static_cast<const ECBase::ECString &>(product.Left(product.size() - 4)));
                             if (count1 > 0)
-                                r->AddIngredient(&ingredient1, (void *)count1);
+                                r->AddIngredient(&ingredient1, count1);
                             if (count2 > 0)
-                                r->AddIngredient(&ingredient2, (void *)count2);
+                                r->AddIngredient(&ingredient2, count2);
                             if (count3 > 0)
-                                r->AddIngredient(&ingredient3, (void *)count3);
+                                r->AddIngredient(&ingredient3, count3);
                             if (count4 > 0)
-                                r->AddIngredient(&ingredient4, (void *)count4);
+                                r->AddIngredient(&ingredient4, count4);
                             ECBase::ECDynArray<Recipe *> *list = self->recipes.GetValueAddress();
                             list->push_back(r);
                         }

@@ -2264,7 +2264,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetReverbDebugText(ECBase::ECString 
         ECBase::ECString sys;
         ReverbChannelGroup **p =
             i < g_reverbChannelGroups.InlineSize() ? &g_reverbChannelGroups.RawFirst()[i] : &g_nullReverbChannelGroup;
-        ECBase::ECString::Format((void *)&sys, L"<%s>SYS, ", (*p)->GetName().c_str());
+        ECBase::ECString::Format(&sys, L"<%s>SYS, ", (*p)->GetName().c_str());
         out->append(sys);
     }
     return true;

@@ -425,7 +425,7 @@ bool AddInsManager::IsModuleAddInEnabled(const ECBase::ECString &uid)
 }
 
 // FUNCTION: 0x005EF260
-bool AddInsManager::IsEnabled(ECBase::ECString *uid)
+bool AddInsManager::IsEnabled(const ECBase::ECString *uid)
 {
     for (unsigned i = 0; i < GetCount(); ++i)
     {

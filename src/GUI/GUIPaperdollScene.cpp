@@ -300,7 +300,7 @@ class ScopedPathString
 template <class T> static inline void RegisterTokenObject(const ECBase::ECString &name, T *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned hash = Crc32Wide((void *)name.c_str(), (int)name.size());
+    unsigned hash = Crc32Wide(name.c_str(), (int)name.size());
     tm->SetObject(hash, object);
     tm->tokens.SetMemberName(&name, hash);
 }
@@ -3177,7 +3177,7 @@ GUI::HeadPreset::HeadPreset()
 // FUNCTION: 0x007BFE10
 GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
     : sourceCreature(0), paperCreature((CCCreature *)0), flag6C(0), obj70(0), obj74(0), renderTargetHandle(0), p80(0),
-      p84(0), sceneCamera(0), tokenObserver((void *)&ScopedPathString(L"GUI.SelectedChar.Equipment").get(),
+      p84(0), sceneCamera(0), tokenObserver(&ScopedPathString(L"GUI.SelectedChar.Equipment").get(),
                                             new EquipmentChangedMessage(), this),
       flagD9(1), vecF0(0), attr100(ECBase::ECDynArray<CharData *>(0)), rotationSpeed(25.0f),
       creatureOrientation(Quaternion::FromYawPitchRoll(30.0f, 0.0f, 0.0f)), creaturePosition(0.0f, 0.0f, 0.0f),

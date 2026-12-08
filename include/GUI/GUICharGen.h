@@ -83,7 +83,7 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
     virtual void Close();                    // override slot 6, 0x007355D0
     virtual void _purecall();                // IPaperdollLister slot 1 override (OnPaperdollChanged)
     void AddAppearanceSlider(int sliderId, int group,
-                             void *sliderDefs);                                                   // 0x00739B10
+                             ECBase::ECDynArray<GUIPaperdoll::SliderEntry> *sliderDefs);          // 0x00739B10
     GUICharGen(const GUICharGen &other);                                                          // 0x007399D0
     GUICharGen();                                                                                 // 0x0073B460
     bool HandleMessage(const ::CharGenResetCreatureMessage &message);                                     // 0x00738410

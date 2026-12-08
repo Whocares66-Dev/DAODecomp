@@ -11,7 +11,7 @@ class ScopedLock
     ~ScopedLock();
     bool Lock(int timeout);
     bool Unlock();
-    char unk0;    // +0x0
+    char locked;  // +0x0: 1 while this object holds the mutex
     Mutex *mutex; // +0x4
 };
 } // namespace Multithreading

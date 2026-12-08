@@ -266,14 +266,14 @@ static inline void ClearToken(const ECBase::ECString &name)
 template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
+    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     tm->SetObject(h, object);
     ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
 }
 
 static inline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, SmartData::IAttribute *member)
 {
-    unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
+    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     attr->AddMember(h, member);
     attr->SetMemberName(&name, h);
 }
@@ -1606,10 +1606,10 @@ bool GameModeExplore::HandleMessage(const MoveCharacterToLocationMessage &messag
             MoveTo(creature->CGameObject_data.Get(), (const Math::Vector4f *)cursorHit, -1);
             if (g_clientExoApp->GetModule() != 0)
             {
-                if (g_clientExoApp->GetModule()->field_0x498 != 0)
+                if (g_clientExoApp->GetModule()->tutorialControl != 0)
                 {
                     CCModule *m = g_clientExoApp->GetModule();
-                    m->field_0x498->SendEvent(0x431, 0);
+                    m->tutorialControl->SendEvent(0x431, 0);
                 }
             }
         }
@@ -2237,10 +2237,10 @@ void GameModeExplore::Enter()
     RetargetCamera();
     if (g_clientExoApp->GetModule() != 0)
     {
-        if (g_clientExoApp->GetModule()->field_0x498 != 0)
+        if (g_clientExoApp->GetModule()->tutorialControl != 0)
         {
             CCModule *m = g_clientExoApp->GetModule();
-            TutorialControl *t = m->field_0x498;
+            TutorialControl *t = m->tutorialControl;
             t->SetEnabled(1);
         }
     }
@@ -2295,7 +2295,7 @@ void GameModeExplore::Enter()
     }
     if (g_clientExoApp->GetModule() != 0)
     {
-        TutorialControl *t = g_clientExoApp->GetModule()->field_0x498;
+        TutorialControl *t = g_clientExoApp->GetModule()->tutorialControl;
         if (t->trainingMode != 0)
         {
             g_clientExoApp->SetPaused(true, false);
@@ -3226,9 +3226,9 @@ void GameModeExplore::Leave(int arg)
         {
             if (g_clientExoApp->GetModule() != 0)
             {
-                if (g_clientExoApp->GetModule()->field_0x498 != 0)
+                if (g_clientExoApp->GetModule()->tutorialControl != 0)
                 {
-                    TutorialControl *t = g_clientExoApp->GetModule()->field_0x498;
+                    TutorialControl *t = g_clientExoApp->GetModule()->tutorialControl;
                     t->SetEnabled(0);
                 }
             }

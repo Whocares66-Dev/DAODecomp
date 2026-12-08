@@ -95,7 +95,7 @@ static __forceinline void ClearToken(const ECBase::ECString &name)
 static __forceinline void RegisterTokenObject(const ECBase::ECString &name, SmartData::SmartObject *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int hash = Crc32Wide((void *)name.c_str(), (int)name.size());
+    unsigned int hash = Crc32Wide(name.c_str(), (int)name.size());
     tm->SetObject(hash, object);
     tm->tokens.SetMemberName(&name, hash);
 }
@@ -2369,11 +2369,10 @@ template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue(
 }
 
 // FUNCTION: 0x00739B10
-void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, void *sliderDefs)
+void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group,
+                                       ECBase::ECDynArray<AppearanceSliderEntry> *defs)
 {
     unsigned i = 0;
-    ECBase::ECDynArray<AppearanceSliderEntry> *defs =
-        static_cast<ECBase::ECDynArray<AppearanceSliderEntry> *>(sliderDefs);
     unsigned count;
     __pragma(inline_depth(0)) count = defs->size();
     __pragma(inline_depth(255)) if (i < count)

@@ -74,8 +74,8 @@ SmartData::TokenStringNotifier::~TokenStringNotifier()
 // FUNCTION: 0x005C79A0 ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray<SmartData::TokenPath>
 
 // FUNCTION: 0x005C7A20
-SmartData::TokenStringObserver::TokenStringObserver(void *path, float delayTime)
-    : Messages::Observer(), text(*static_cast<const ECBase::ECString *>(path))
+SmartData::TokenStringObserver::TokenStringObserver(const ECBase::ECString *path, float delayTime)
+    : Messages::Observer(), text(*path)
 {
     delay = delayTime;
     elapsed = 0.0f;
@@ -84,8 +84,8 @@ SmartData::TokenStringObserver::TokenStringObserver(void *path, float delayTime)
     finalAttribute = 0;
     reserved38 = -1;
     singlePath = true;
-    path = this;
-    s_all.push_back(path);
+    void *self = this;
+    s_all.push_back(self);
     g_tokenStringObserverFlag = 1;
 }
 
@@ -126,11 +126,12 @@ void SmartData::TokenStringObserver::Resolve(Messages::Observable *skipOwner)
 }
 
 // FUNCTION: 0x005C7CB0
-SmartData::TokenStringNotifier::TokenStringNotifier(void *path, void *message, void *receiver)
+SmartData::TokenStringNotifier::TokenStringNotifier(const ECBase::ECString *path, Messages::Message *message,
+                                                      Messages::MessageReceiver *receiver)
     : TokenStringObserver(path, 0.0f)
 {
-    notificationMessage = static_cast<Messages::Message *>(message);
-    notificationReceiver = static_cast<Messages::MessageReceiver *>(receiver);
+    notificationMessage = message;
+    notificationReceiver = receiver;
 }
 
 // FUNCTION: 0x005C7CE0

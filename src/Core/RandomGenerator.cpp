@@ -18,7 +18,7 @@ typedef char StdOffset0_mask[offsetof(StdLayoutClass0, mask) == 0x10 ? 1 : -1];
 
 typedef char StdOffset0_rightShift[offsetof(StdLayoutClass0, rightShift) == 0x20 ? 1 : -1];
 
-typedef char StdOffset0_unk30[offsetof(StdLayoutClass0, unk30) == 0x30 ? 1 : -1];
+typedef char StdOffset0_degree[offsetof(StdLayoutClass0, degree) == 0x30 ? 1 : -1];
 
 typedef char StdOffset0_leftShiftXor[offsetof(StdLayoutClass0, leftShiftXor) == 0x40 ? 1 : -1];
 
@@ -100,9 +100,9 @@ void RandomGenerator::Seed(unsigned int p1, unsigned int p2, unsigned int p3, un
 
 // From src/Core/0x004E71D0_RandomGenerator_AddEntropy.cpp
 // FUNCTION: 0x004E71D0
-void RandomGenerator::AddEntropy(void *input, size_t count)
+void RandomGenerator::AddEntropy(const void *input, size_t count)
 {
-    char *data = static_cast<char *>(input);
+    const char *data = static_cast<const char *>(input);
     if ((int)(entropyFill + count) < 0x80)
     {
         memcpy(entropyBuffer + entropyFill, data, count);
@@ -215,10 +215,10 @@ RandomGenerator::RandomGenerator()
     state[1] = 0x249248ed;
     state[2] = 0x333332f9;
     state[3] = 0x383ef9fa;
-    unk30[0] = 0x1f;
-    unk30[1] = 0x1d;
-    unk30[2] = 0x1c;
-    unk30[3] = 0x19;
+    degree[0] = 0x1f;
+    degree[1] = 0x1d;
+    degree[2] = 0x1c;
+    degree[3] = 0x19;
     leftShiftXor[0] = 6;
     leftShiftXor[1] = 2;
     leftShiftXor[2] = 0xd;

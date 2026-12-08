@@ -46,7 +46,7 @@ class GUICredits : public GUI::GUIScene
     // of the table at +28, 0x0071F770 (not declared: secondary table) virtual
     // ~GUICredits();  // override slot 0 of the table at +32, 0x0071F780 (not
     // declared: secondary table)
-    unsigned CountNewlines(std::wstring *text); // 0x0071F8B0
+    unsigned CountNewlines(const ECBase::ECString *text); // 0x0071F8B0
     GUICredits(const GUICredits &other);        // 0x0071F800
     GUICredits();                               // 0x0071F980
 

@@ -90,7 +90,7 @@ class INetLayer
     virtual int ReceiveTcpSocket(int *socketIndex, void *buffer, int *length) = 0;
     virtual int SendTcpSocket(int socketIndex, char *data, int length) = 0;
     virtual int CloseTcpSocket(int socketIndex) = 0;
-    virtual int FormatSessionEntryString(int index, void *buffer) = 0;
+    virtual int FormatSessionEntryString(int index, ECBase::ECString *buffer) = 0;
     virtual void *GetJoinedSessionInfo() = 0;
     virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port, int a4) = 0;
     virtual int CloseUdpSocketsIfInitialized(int kind) = 0;

@@ -66,9 +66,9 @@ void SmartData::TokenManager::RemoveRoot(unsigned int key)
 
 // From src/Data/0x005C5F90_SmartData_TokenManager_FindRoot.cpp
 // FUNCTION: 0x005C5F90
-void *SmartData::TokenManager::FindRoot(unsigned int key)
+SmartData::IAttribute *SmartData::TokenManager::FindRoot(unsigned int key)
 {
-    return static_cast<IAttribute &>(tokens).CallVirtualSlot0(key);
+    return static_cast<IAttribute *>(static_cast<IAttribute &>(tokens).CallVirtualSlot0(key));
 }
 
 // FUNCTION: 0x005C5FA0 std::vector<SmartData::TokenPath>::size
@@ -95,7 +95,7 @@ SmartData::TokenPath &SmartData::TokenPath::operator=(const TokenPath &other)
 // FUNCTION: 0x005C6230
 SmartData::SmartObject *SmartData::TokenManager::GetObject(unsigned int key)
 {
-    return ((Attribute<SmartObject *, PointerMemberLookup> *)FindRoot(key))->Get();
+    return static_cast<Attribute<SmartObject *, PointerMemberLookup> *>(FindRoot(key))->Get();
 }
 
 // FUNCTION: 0x005C6250 SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -235,7 +235,7 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
         {
             SetPlaceholderObject(path.hashes[0]);
             unsigned int rootKey = path.hashes[0];
-            IAttribute *root = (IAttribute *)FindRoot(rootKey);
+            IAttribute *root = FindRoot(rootKey);
             if (trail)
                 trail->push_back(root);
         }

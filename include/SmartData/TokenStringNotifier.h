@@ -13,7 +13,8 @@ namespace SmartData
 class TokenStringNotifier : public TokenStringObserver
 {
   public:
-    TokenStringNotifier(void *path, void *message, void *receiver);
+    TokenStringNotifier(const ECBase::ECString *path, Messages::Message *message,
+                        Messages::MessageReceiver *receiver);
     TokenStringNotifier(const TokenStringNotifier &other) : TokenStringObserver(other)
     {
         notificationMessage = other.notificationMessage;

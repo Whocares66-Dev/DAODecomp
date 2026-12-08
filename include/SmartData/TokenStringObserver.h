@@ -43,7 +43,7 @@ class TokenStringObserver : public Messages::Observer
     // constructor 0x004C2510 on +0x14 (an ECString passed by address), the second
     // is stored as the float at +0x3C (0x005C7A67 fld [esp+0x24], fstp
     // [esi+0x3C])
-    TokenStringObserver(void *path, float delay);          // 0x005C7A20
+    TokenStringObserver(const ECBase::ECString *path, float delay);          // 0x005C7A20
     TokenStringObserver(const TokenStringObserver &other); // 0x0072A0C0, ret 4
     virtual void OnNotify(void *attribute);                // slot 0, 0x005C7550
     virtual void OnNotifierDestroyed(void *attribute);     // slot 1, 0x005C7580

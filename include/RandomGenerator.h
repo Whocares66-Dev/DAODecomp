@@ -11,7 +11,7 @@ class RandomGenerator
     ~RandomGenerator();
     unsigned int Next();
     void Seed(unsigned int p1, unsigned int p2, unsigned int p3, unsigned int p4);
-    void AddEntropy(void *data, size_t count);
+    void AddEntropy(const void *data, size_t count);
     unsigned int NextRange(unsigned int range)
     {
         return Next() % range;
@@ -23,10 +23,7 @@ class RandomGenerator
     unsigned int state[4];      // +0x0
     unsigned int mask[4];       // +0x10
     unsigned int rightShift[4]; // +0x20
-    union {
-        unsigned int unk30[4];
-        unsigned int degree[4];
-    }; // +0x30
+    unsigned int degree[4];     // +0x30
     unsigned int leftShiftXor[4];    // +0x40
     unsigned int leftShiftMasked[4]; // +0x50
     unsigned int seeded;             // +0x60
