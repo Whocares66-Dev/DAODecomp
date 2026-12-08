@@ -7,6 +7,7 @@
 #include "CVirtualMachineStack.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
+#include "CScriptEvent.h"
 #include "CVirtualMachineCmdImplementer.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -140,17 +141,6 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
     }
     return 1;
 }
-
-struct WStringBox
-{
-    ECBase::ECString str;
-    WStringBox()
-    {
-    }
-    WStringBox(const WStringBox &other) : str(other.str)
-    {
-    }
-};
 
 extern const unsigned int DAT_00AF046C;
 
@@ -699,7 +689,7 @@ int CVirtualMachine::StackPushResource(ECBase::ECString *s)
 {
     stack.PushCell(Scripting::ScriptType::Resource);
     int idx = stack.GetDword_0x0();
-    WStringBox *p = new WStringBox(*(WStringBox *)s);
+    CScriptEvent::ResourceName *p = new CScriptEvent::ResourceName(static_cast<const CScriptEvent::ResourceName &>(*s));
     stack.values[idx - 1].p = p;
     return 1;
 }
@@ -1894,8 +1884,8 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             }
             else if (subtype == Scripting::ScriptType::Resource)
             {
-                WStringBox s;
-                if (!StackPushResource((ECBase::ECString *)&s))
+                CScriptEvent::ResourceName s;
+                if (!StackPushResource(&s))
                     return Scripting::VMError::StackOverflow;
             }
             else if (subtype == Scripting::ScriptType::Object)
