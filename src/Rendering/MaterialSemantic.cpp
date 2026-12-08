@@ -512,7 +512,7 @@ Graphics::MaterialSemantic::~MaterialSemantic()
 bool Graphics::MaterialSemantic::Validate()
 {
     bool result = false;
-    if (*(unsigned int *)((char *)&name + 20) == 0)
+    if (name.size() == 0)
         isValid = false;
     if (techniqueTree == 0 || !techniqueTree->IsValid())
         isValid = false;
@@ -533,7 +533,7 @@ void Graphics::MaterialSemantic::GetMemoryFootprint(int *first, int *second)
     int *p2 = second;
     *p2 = 0;
     *p1 = *p1 + 0x40;
-    *p1 = *p1 + *(unsigned int *)((char *)&name + 20) * 2;
+    *p1 = *p1 + name.size() * 2;
     techniqueTree->GetMemoryFootprint(reinterpret_cast<int *>(&first), reinterpret_cast<int *>(&second));
     *p1 = *p1 + (int)first;
     *p2 = *p2 + (int)second;

@@ -496,7 +496,7 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(Graphics::Memo
     }
     if (ptr1B8 != 0)
     {
-        (*(void(__thiscall **)(void *, void *))(*(char **)ptr1B8 + 0x14))(ptr1B8, visitor);
+        static_cast<D3DDriver::D3DVertexStream *>(ptr1B8)->CollectResourceFootprint(visitor);
     }
     tally->flags = saved;
 }

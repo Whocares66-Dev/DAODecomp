@@ -194,20 +194,15 @@ GraphicsStructures::SelectionBox::SelectionBox(unsigned char r, unsigned char g,
     this->visible = false;
     this->pending = true;
     g_graphics->AddEndFrameTask(this);
-    unsigned char *p = (unsigned char *)&this->vertices[0] + 0x10;
-    int i = 5;
-    do
+    for (int i = 0; i < 5; ++i)
     {
         // constructed in place without a null test (the exe has none)
-        ((Math::VectorUA4f *)(p - 0x10))
-            ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(0.0f, 0.0f, 1.0f, 1.0f));
-        p[0] = b;
-        p[1] = g;
-        p[2] = r;
-        p[3] = a;
-        p += 0x14;
-        i = i - 1;
-    } while (i != 0);
+        ((Math::VectorUA4f *)&vertices[i].x)->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(0.0f, 0.0f, 1.0f, 1.0f));
+        vertices[i].colorBgra[0] = b;
+        vertices[i].colorBgra[1] = g;
+        vertices[i].colorBgra[2] = r;
+        vertices[i].colorBgra[3] = a;
+    }
     this->CreateGraphics();
 }
 

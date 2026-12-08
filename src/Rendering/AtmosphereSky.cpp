@@ -54,7 +54,9 @@ static inline void scaleToAngular(Math::Vector4f &out, const Math::Vector4f &a, 
     out.v = _mm_mul_ps(b.v, lhs);
 }
 
-static inline void copy4(AtmosphereVec4 &a, const Math::Vector4f *b)
+// The exe's self-checked dword copy; Vector4f::operator= (the same check around a memcpy) moves Recompute's xmm
+// registers from +0x76B (37 bytes).
+static inline void copy4(Math::Vector4f &a, const Math::Vector4f *b)
 {
     if ((const void *)&a != b)
     {

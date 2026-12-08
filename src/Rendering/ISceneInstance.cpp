@@ -1170,8 +1170,8 @@ void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInte
         emitterManager->RemoveObject(pvVar1);
         return;
     }
-    char *object = objectInterface ? (char *)objectInterface - 8 : 0;
-    void *renderable = object ? object + 4 : 0;
+    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(objectInterface);
+    void *renderable = static_cast<IRenderable *>(object);
     reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(renderable);
 }
 
@@ -1442,29 +1442,17 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, IRoomLayout
         Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
         Multithreading::SynchSafePointer<Animation::AnimationTree> tree =
             mgr->GetTree(placement->blendTreeName + L".anb");
-        // IBaseObject slot 19 (0x0054F790, Object::AsAnimatable: lea eax,[ecx-8])
-        // is not settled in IBaseObject.h
-        typedef Graphics::IAnimatable *(__thiscall * AsAnimatableFn)(Graphics::IBaseObject *);
-        // IAnimatable slot 6 (AddAnimationTree) takes the SynchSafePointer by value
-        // (ret 8), which its header declares as void*
-        typedef bool(__thiscall * AddTreeFn)(Graphics::IAnimatable *,
-                                             Multithreading::SynchSafePointer<Animation::AnimationTree>);
-        Graphics::IAnimatable *anim = 0;
-        if (tree.target &&
-            ((AddTreeFn)(*(void ***)(anim = ((AsAnimatableFn)(*(void ***)object)[19])(object)))[6])(anim, tree) &&
-            ((AsAnimatableFn)(*(void ***)object)[19])(object)->PlayAnimationNode(&placement->blendTreeName, &placement->defaultAnimation,
-                                                                                 1.0f, 0.0f))
-            ((AsAnimatableFn)(*(void ***)object)[19])(object)->SetAnimationNodeWeight(
-                &placement->blendTreeName, placement->defaultAnimation, 1.0f, -1.0f);
+        if (tree.target && object->AsAnimatable()->AddAnimationTree(tree) &&
+            object->AsAnimatable()->PlayAnimationNode(&placement->blendTreeName, &placement->defaultAnimation, 1.0f,
+                                                      0.0f))
+            object->AsAnimatable()->SetAnimationNodeWeight(&placement->blendTreeName, placement->defaultAnimation, 1.0f,
+                                                           -1.0f);
     }
     unsigned char mode = placement->cutAwayOverride;
-    // IBaseObject slot 82 (0x00546650, Object::SetEnvModelCutAwayOverride) takes
-    // a bool; not settled in IBaseObject.h
-    typedef void(__thiscall * CutAwayFn)(Graphics::IBaseObject *, bool);
     if (mode == 1)
-        ((CutAwayFn)(*(void ***)object)[82])(object, false);
+        object->SetEnvModelCutAwayOverride(false);
     else if (mode == 2)
-        ((CutAwayFn)(*(void ***)object)[82])(object, true);
+        object->SetEnvModelCutAwayOverride(true);
     object->SetUserParametersOnNodes(&placement->overrides);
     object->SetRoom(parent);
     AddObject(object, true);

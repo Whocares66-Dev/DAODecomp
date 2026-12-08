@@ -11,6 +11,7 @@
 // - The position at +0x40 is a Vector3f built from reinterpret_cast<const Vector3 &>(Vector3f::Zero()): the
 // constructor 0x0081BFA0 inlines the guarded
 //   static and copies x, y, z with fld/fstp, as Vector3f(const Vector3&) does.
+#include <stddef.h>
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -22,19 +23,28 @@ namespace Physics
 class ShapePrototype;
 struct JointPrototype;
 class PhysicsActor;
-class LinkedObjectPrototype
+// The linked-object interface at +0 of a LinkedObjectPrototype: slot 0 the destructor (DeleteAll in
+// RigidBodyPrototype::~RigidBodyPrototype 0x0081C080), slot 1 Create (PhysicsActor::CreateLinkedObjects 0x0081FF00).
+// No class in the exe implements it, so its name is neutral. The destructor is inline and empty like
+// IMemoryFootprint's (an out-of-line declaration moves SpeedTreeModel::BuildGeometry 0x005339E0's registers).
+class ILinkedObjectPrototype
 {
   public:
-    virtual ~LinkedObjectPrototype();
-    virtual void *Create(PhysicsActor *actor,
-                         void *nxActor); // slot 1, called by PhysicsActor::CreateLinkedObjects
-    // the footprint interface follows the 4-byte linked-object base
-    // (GetMemoryFootprint 0x0081BE20 adds 4)
-    Graphics::IMemoryFootprint *Footprint()
+    virtual ~ILinkedObjectPrototype()
     {
-        return reinterpret_cast<Graphics::IMemoryFootprint *>(this + 1);
     }
+    virtual void *Create(PhysicsActor *actor, void *nxActor); // slot 1
 };
+
+// The footprint interface follows at +4 (GetMemoryFootprint 0x0081BE20 calls its slot 1 with ecx = element + 4 and
+// no null test), then the name of the node the object links to (+8: CreateLinkedObjects 0x0081FF00 passes it to
+// FindActorBySimulatableNodeName, as it does JointPrototype::name).
+class LinkedObjectPrototype : public ILinkedObjectPrototype, public Graphics::IMemoryFootprint
+{
+  public:
+    ECBase::ECString name; // +0x08
+};
+typedef char Physics__LinkedObjectPrototype_off_name[offsetof(LinkedObjectPrototype, name) == 0x8 ? 1 : -1];
 
 class RigidBodyPrototype : public Graphics::IMemoryFootprint
 {

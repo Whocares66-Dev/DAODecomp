@@ -13,6 +13,8 @@
 #include "Renderer/ObjectNodeLightReference.h"
 #include "Renderer/Renderer.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/Object.h"
 #include "Renderer/LightManagerDefault.h"
 #include "Math/PointUA4f.h"
 #include "Math/Point4f.h"
@@ -73,13 +75,7 @@ struct SunVec4
     float x, y, z, w;
 };
 
-typedef char(__thiscall *Fn_bc)(void *self, float *a, float *b);
-
 typedef void *(__thiscall *Fn_34)(void *self, void *out);
-
-typedef void *(__thiscall *Fn_70)(void *self);
-
-typedef void(__thiscall *Fn_74)(void *self, void *out);
 
 // The aligned overload shares the executable body at 0x00451A30; its body here lets VC8 see it does not escape
 // its arguments (ChooseForMoving shares the result's stack slot).
@@ -115,20 +111,6 @@ inline Math::Vector4f SunDirection(float x, float y, float z)
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 typedef ECBase::ECDynArray<GraphicsStructures::ILight *> LightVector;
-
-typedef LightVector *(__thiscall *GetLightsFn)(void *);
-
-typedef int(__thiscall *LightFn)(GraphicsStructures::ILight *);
-
-inline int LightType(GraphicsStructures::ILight *p)
-{
-    return ((LightFn *)(*(void ***)p))[4](p);
-}
-
-inline int LightDomain(GraphicsStructures::ILight *p)
-{
-    return ((LightFn *)(*(void ***)p))[5](p);
-}
 
 // FUNCTION: 0x00461EB0
 bool __cdecl Renderer::LightList::LightBefore(const GraphicsStructures::ObjectNodeLight *a, const GraphicsStructures::ObjectNodeLight *b)
@@ -1154,23 +1136,22 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
                                                     Math::Vector4f *p3, bool p4)
 {
 
-    GraphicsStructures::ObjectNode *node = *pr ? (GraphicsStructures::ObjectNode *)((char *)*pr - 0x180) : 0;
-    Graphics::IRenderableNode *renderable = (Graphics::IRenderableNode *)(node + 1);
-    LightStateOwner *state = static_cast<LightStateOwner *>(renderable->GetLightState());
+    GraphicsStructures::ObjectNodeMesh *mesh = static_cast<GraphicsStructures::ObjectNodeMesh *>(*pr);
+    LightStateOwner *state = static_cast<LightStateOwner *>(mesh->GetLightState());
     if (!state || state->frameStamp == frameStamp)
         return;
     state->frameStamp = frameStamp;
     bool changed = state->layoutStamp != layoutStamp;
-    int flags = renderable->GetRoomId();
-    FixedArray<int> *subset = LightSubsetOf(renderable);
+    int flags = mesh->GetRoomId();
+    FixedArray<int> *subset = LightSubsetOf(mesh);
     SetSunOf(state, subset, &p2->x, &p3->x, changed);
-    Graphics::IBaseObject *owner = renderable->GetOwnerObject();
+    Graphics::IBaseObject *owner = mesh->GetOwnerObject();
     *(float *)&p2 = 0.0f;
     Math::Vector4f centre;
     centre.x = 0.0f;
     centre.y = 0.0f;
     centre.z = 0.0f;
-    BoundsOf(owner, renderable, state, &centre.x, (float *)&p2);
+    BoundsOf(owner, mesh, state, &centre.x, (float *)&p2);
     bool atOnce;
     if (changed || state->lightsStamp != lightsStamp)
         atOnce = true;
@@ -1356,17 +1337,17 @@ Renderer::LightManagerDefault::LightManagerDefault(void *scene) : Graphics::ISce
 // FUNCTION: 0x00464E30
 void Renderer::LightManagerDefault::AddObject(void *object)
 {
-    char *base = object ? (char *)object - 8 : 0;
-    void *iface = base + 8;
-    LightVector *lights = ((GetLightsFn *)(*(void ***)iface))[0x2d](iface);
+    Graphics::IBaseObject *baseObject = static_cast<Graphics::IBaseObject *>(object);
+    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(baseObject);
+    LightVector *lights = owner->slot45();
     unsigned count = lights->size();
     unsigned i = 0;
     int added = 0;
     while (i < count)
     {
-        if (LightDomain((*lights)[i]) == 1)
+        if ((*lights)[i]->Get() == 1)
         {
-            if (LightType((*lights)[i]) == 1)
+            if ((*lights)[i]->vf10() == 1)
             {
                 if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
                     figureStatic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
@@ -1374,7 +1355,7 @@ void Renderer::LightManagerDefault::AddObject(void *object)
                     figureDynamic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
             }
         }
-        else if (LightType((*lights)[i]) == 1)
+        else if ((*lights)[i]->vf10() == 1)
         {
             if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
             {
@@ -1388,13 +1369,13 @@ void Renderer::LightManagerDefault::AddObject(void *object)
                 ++pointLights;
             }
         }
-        else if (LightType((*lights)[i]) == 2)
+        else if ((*lights)[i]->vf10() == 2)
         {
             ambient.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
             ++lightsOfType2;
             ++added;
         }
-        else if (LightType((*lights)[i]) == 3)
+        else if ((*lights)[i]->vf10() == 3)
         {
             probes.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
             ++lightsOfType3;
@@ -1411,16 +1392,16 @@ void Renderer::LightManagerDefault::AddObject(void *object)
 // FUNCTION: 0x00465190
 void Renderer::LightManagerDefault::RemoveObject(void *object)
 {
-    char *base = object ? (char *)object - 8 : 0;
-    void *iface = base + 8;
-    LightVector *lights = ((GetLightsFn *)(*(void ***)iface))[0x2d](iface);
+    Graphics::IBaseObject *baseObject = static_cast<Graphics::IBaseObject *>(object);
+    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(baseObject);
+    LightVector *lights = owner->slot45();
     unsigned count = lights->size();
     unsigned i = 0;
     while (i < count)
     {
-        if (LightDomain((*lights)[i]) == 1)
+        if ((*lights)[i]->Get() == 1)
         {
-            if (LightType((*lights)[i]) == 1)
+            if ((*lights)[i]->vf10() == 1)
             {
                 if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
                     figureStatic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
@@ -1428,7 +1409,7 @@ void Renderer::LightManagerDefault::RemoveObject(void *object)
                     figureDynamic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
             }
         }
-        else if (LightType((*lights)[i]) == 1)
+        else if ((*lights)[i]->vf10() == 1)
         {
             if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
             {
@@ -1441,12 +1422,12 @@ void Renderer::LightManagerDefault::RemoveObject(void *object)
                 --pointLights;
             }
         }
-        else if (LightType((*lights)[i]) == 2)
+        else if ((*lights)[i]->vf10() == 2)
         {
             ambient.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
             --lightsOfType2;
         }
-        else if (LightType((*lights)[i]) == 3)
+        else if ((*lights)[i]->vf10() == 3)
         {
             probes.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
             --lightsOfType3;

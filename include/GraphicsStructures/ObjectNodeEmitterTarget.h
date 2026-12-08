@@ -22,12 +22,9 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
     {
         for (unsigned i = 0; i < count; i++)
         {
-            GraphicsStructures::ObjectNode *child = children[i];
-            void **slot = (*(void ***)child) + 17;
-            Math::Matrix4x4f *pv = worldMatrix.InverseScaled(inv, &sc->x);
-            Math::Matrix4x4f *m = Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, pv);
-            typedef void(__thiscall * Uwt)(void *, void *, void *, void *);
-            ((Uwt)(*slot))(child, &worldMatrix, &objectWorldMatrix, m);
+            children[i]->UpdateWorldTransform(
+                &worldMatrix, &objectWorldMatrix,
+                Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, worldMatrix.InverseScaled(inv, &sc->x)));
         }
     }
     ObjectNodeEmitterTarget(void *owner, void *blueprint)
