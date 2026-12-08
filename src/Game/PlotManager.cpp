@@ -320,7 +320,7 @@ static inline unsigned int ReadPlotWordRef(Gff4::StructReader &plot, unsigned id
     return plot.ReadDword(field, &fallback);
 }
 
-static inline const wchar_t *ReadPlotStringRef(Gff4::StructReader &plot, unsigned id, unsigned &fallback)
+static inline const wchar_t *ReadPlotStringRef(Gff4::StructReader &plot, unsigned id, const wchar_t *&fallback)
 {
     __declspec(align(8)) Gff4::TemplateView view;
     Gff4::Field *field = plot.GetTemplateView(&view)->FindFieldById(id);
@@ -334,7 +334,7 @@ static inline unsigned int PlotWord(Plots &plots, unsigned index, unsigned id, u
 
 static inline const wchar_t *PlotString(Plots &plots, unsigned index, unsigned id, unsigned &fallback)
 {
-    return ReadPlotStringRef(plots.GetPlotStruct(index), id, fallback);
+    return ReadPlotStringRef(plots.GetPlotStruct(index), id, reinterpret_cast<const wchar_t *&>(fallback));
 }
 
 // FUNCTION: 0x0075DB80
@@ -857,7 +857,7 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
     }
 }
 
-__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *defaultValue)
+__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, const wchar_t **defaultValue)
 {
     if (field != 0)
     {
@@ -867,7 +867,7 @@ __declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff
         int offset = (int)dataPtr + field->offset - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }
-    return *(const wchar_t **)defaultValue;
+    return *defaultValue;
 }
 
 static inline unsigned int ReadPlotDwordPlain(Gff4::StructReader &reader, unsigned int id,

@@ -6,6 +6,7 @@
 // s_empty is the ECDynArray<Contact> default element.
 namespace Physics
 {
+class IPhysicsActor;
 struct ContactVec3
 {
     float x, y, z;
@@ -27,8 +28,8 @@ struct ContactVec3
 class Contact
 {
   public:
-    void *ownerA;       // +0x00
-    void *ownerB;       // +0x04
+    IPhysicsActor *ownerA;       // +0x00
+    IPhysicsActor *ownerB;       // +0x04
     ContactVec3 point;  // +0x08
     ContactVec3 normal; // +0x14
     static Contact s_empty;

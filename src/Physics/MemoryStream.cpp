@@ -45,9 +45,9 @@ Physics::MemoryStream *Physics::MemoryStream::storeDouble(double value)
 
 // From src/Physics/0x00830010_Physics_MemoryStream_storeBuffer.cpp
 // FUNCTION: 0x00830010
-Physics::MemoryStream *Physics::MemoryStream::storeBuffer(int a, int b)
+Physics::MemoryStream *Physics::MemoryStream::storeBuffer(const void *source, unsigned int size)
 {
-    this->buffer.p->storeBuffer(reinterpret_cast<const void *>(a), b);
+    this->buffer.p->storeBuffer(source, size);
     return this;
 }
 

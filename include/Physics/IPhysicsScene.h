@@ -29,6 +29,7 @@ class Grid;
 namespace Physics
 {
 class MaterialPrototype;
+class IPhysicsTriggerReport;
 class PhysicsObject;
 class PhysicsTrigger;
 class IPhysicsController;
@@ -85,7 +86,7 @@ class IPhysicsScene
     virtual bool IsSimulationEnabled() = 0;                            // slot 23: +0xAC
     virtual void Pause() = 0;                                          // slot 24: +0xAD = 1
     virtual void Resume() = 0;                                         // slot 25: +0xAD = 0
-    virtual void SetTriggerReport(int value) = 0;                      // slot 26, ret 4
+    virtual void SetTriggerReport(IPhysicsTriggerReport *report) = 0;                      // slot 26, ret 4
     virtual bool vfunction28() = 0;                                    // slot 27: +0x189 == 0
     virtual void vfunction29(bool value) = 0;                          // slot 28: +0x189
     virtual void SetMuteActorPoseErrors(bool value) = 0;               // slot 29: +0x188

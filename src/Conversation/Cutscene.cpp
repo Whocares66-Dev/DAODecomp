@@ -3083,7 +3083,7 @@ void Stage::FindPlaceByTag(Gff4::StructReader *out, const wchar_t *tag)
     unsigned int i = 0;
     if (count > 0)
     {
-        void *def = "";
+        const wchar_t *def = (const wchar_t *)"";
         do
         {
             Gff4::StructReader reader = list.GetStructElement(i);
@@ -3187,7 +3187,7 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
     idx = 0;
     if (idx < count)
     {
-        void *def = "";
+        const wchar_t *def = (const wchar_t *)"";
         do
         {
             Gff4::StructReader local20 = local30.GetStructElement(idx);
@@ -3262,7 +3262,7 @@ ECBase::ECString Stage::GetPlaceDefaultCamera(const ECBase::ECString &placeTag)
     FindPlaceByTag(&local, placeTag.c_str());
     if (local.dataPtr != 0)
     {
-        void *def = (void *)"";
+        const wchar_t *def = (const wchar_t *)"";
         Gff4::Field *field = local.GetTemplateView(&tmp)->FindFieldById(0x2afc);
         const wchar_t *s = local.ReadStringPtr(field, &def);
         return ECBase::ECString(s);
@@ -6137,7 +6137,7 @@ EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(Gff4::StructReader *
     Gff4::StructReader *r = reader;
     Gff4::TemplateView buf;
     Gff4::Field *fld = r->GetTemplateView(&buf)->FindFieldById(1);
-    const wchar_t *s = r->ReadStringPtr(fld, &actor);
+    const wchar_t *s = r->ReadStringPtr(fld, (const wchar_t **)&actor);
     name.Assign(s);
     *(unsigned char *)&actor = 0;
     fld = r->GetTemplateView(&buf)->FindFieldById(0x15c2);
@@ -6166,10 +6166,10 @@ EC::Cutscene::Actor::ActionJumpToPlace::ActionJumpToPlace(Gff4::StructReader *gf
     this->field_0x8C = 1.0f;
     *(const wchar_t **)&actor = L"";
     Gff4::Field *field = sr->GetTemplateView(&buf)->FindFieldById(1);
-    field_0x28.Assign(sr->ReadStringPtr(field, &actor));
+    field_0x28.Assign(sr->ReadStringPtr(field, (const wchar_t **)&actor));
     *(const wchar_t **)&actor = L"";
     field = sr->GetTemplateView(&buf)->FindFieldById(0x15cc);
-    field_0x44.Assign(sr->ReadStringPtr(field, &actor));
+    field_0x44.Assign(sr->ReadStringPtr(field, (const wchar_t **)&actor));
     this->field_0x60 = 0;
 }
 
@@ -6404,8 +6404,8 @@ EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(Gff4::StructReader *reader
     {
         Gff4::TemplateView local;
         Gff4::Field *field =
-            (reader)->GetTemplateView(&local)->FindFieldById(0x166c);
-        const wchar_t *str = (reader)->ReadStringPtr(field, &actorArg);
+            reader->GetTemplateView(&local)->FindFieldById(0x166c);
+        const wchar_t *str = reader->ReadStringPtr(field, (const wchar_t **)&actorArg);
         path.Assign(str);
     }
     if (static_cast<int>(path.find((wchar_t)0x2e, 0)) < 0)

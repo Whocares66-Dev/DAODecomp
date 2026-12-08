@@ -18,7 +18,7 @@
 
 namespace Physics
 {
-class PhysicsActor;
+class IPhysicsActor;
 class RaycastReportClosest : public NxUserRaycastReport
 {
   public:
@@ -34,7 +34,7 @@ class RaycastReportClosest : public NxUserRaycastReport
     Math::CollisionOutputParameter *result; // +0x4 (onHit 0x00821F10 fills it: flags +4, point, normal, ...)
     unsigned includeMask;                   // +0x8 (onHit: the shape's groups mask must share a bit)
     unsigned excludeMask;                   // +0xC (onHit: ... and share none with this)
-    PhysicsActor *hitOwner;                 // +0x10 (onHit: GetActorOwner of the hit actor)
+    IPhysicsActor *hitOwner;                 // +0x10 (onHit: GetActorOwner of the hit actor)
     float maxDistance;                      // +0x14
     float closestDistance;                  // +0x18 (onHit 0x00821F10 compares against it); extent
                                             // 0x1C

@@ -55,6 +55,7 @@ class ISceneInstance;
 namespace Physics
 {
 class PhysicsObject;
+class PhysicsActor;
 }
 namespace FacialAnimation
 {
@@ -408,7 +409,7 @@ class Object : public Graphics::IAnimatable,
     void OnFlagsChanged(unsigned int oldFlags); // 0x005489A0 (ret 4; SetFlagBits 0x00549640 jumps
                                                 // to it with ecx = the Object)
     void ClearDependents();                     // 0x0054DCC0 (non-virtual cleanup called by ~Object)
-    void ReleaseNodePhysicsActor(void *actor);  // 0x00547880
+    void ReleaseNodePhysicsActor(Physics::PhysicsActor *actor);  // 0x00547880
     void ReleaseTrackRow(unsigned slot);        // 0x00546E20
     void AcquireTrackRow(Animation::ModelAnimationTree *tree,
                          void *entry);             // 0x0054D380 (ret 8; tree slot 26 BindClip(entry,

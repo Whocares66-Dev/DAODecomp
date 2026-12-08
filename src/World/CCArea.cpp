@@ -5899,7 +5899,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
         scene->SetPhysicsSimulationEnabled(true);
         physicsTriggerReport = new CPhysicsTriggerReport;
         Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
-        physics->SetTriggerReport((int)physicsTriggerReport);
+        physics->SetTriggerReport(physicsTriggerReport);
         ECBase::ECString text;
         static_cast<const ResRef *>(&resref)->ToString(&text);
         scene->SetName(text.c_str());

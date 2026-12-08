@@ -149,7 +149,7 @@ static __forceinline unsigned int ReadDwordInline(Gff4::StructReader &entry, uns
     return entry.ReadDword(keyField, fallback);
 }
 
-static __forceinline const wchar_t *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, void *fallback)
+static __forceinline const wchar_t *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, const wchar_t **fallback)
 {
     Gff4::TemplateView stringTemplate;
     Gff4::Field *stringField = entry.GetTemplateView(&stringTemplate)->FindFieldById(fieldId);

@@ -2377,7 +2377,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         Gff4::StructReader::ListPointer list;
         reader->MakeListReader(&list, ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothCookedDataStream));
         Physics::MemoryStream *stream = cloth->clothMeshStream;
-        stream->storeBuffer(reinterpret_cast<int>(list.data) + list.offset + 4,
+        stream->storeBuffer(list.data + list.offset + 4,
                             list.data && list.offset != -1u ? *reinterpret_cast<const int *>(list.data + list.offset) : 0);
     }
     ObjectNodeBlueprint *child = 0;

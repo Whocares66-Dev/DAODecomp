@@ -66,19 +66,19 @@ class PhysicsActor : public IPhysicsActor
     virtual void AddTorque(const float *torque, int mode);      // 10 0x0081E1D0
     virtual void AddLocalTorque(const float *torque, int mode); // 11 0x0081E280
     virtual void SetKinematic(bool on);                         // 12 0x0081E330
-    virtual int GetUnk40()
+    virtual int GetMode()
     {
         return unk40;
     } // 13 folded getter of +0x40 (0x00875210)
     virtual bool IsDynamic();                    // 14 0x0081CE50
     virtual bool IsKinematic();                  // 15 0x0081F0D0
     virtual bool IsStatic();                     // 16 0x0081F0E0
-    virtual bool ReturnsFalse();                 // 17 folded `return false` (0x005C5E80)
+    virtual bool Slot17();                 // 17 folded `return false` (0x005C5E80)
     virtual ISimulatable *GetOwnerSimulatable(); // 18 0x0081CDB0
     virtual void SetUnk1C(void *value);          // 19 folded setter of +0x1C (0x0081CDD0)
     virtual void *GetUnk1C();                    // 20 folded getter of +0x1C (0x0086A210)
-    virtual void GetJointsWithActor(PhysicsActor *actor,
-                                    std::vector<IPhysicsJoint *> *out);                 // 21 0x00820010
+    virtual void GetJointsWithActor(IPhysicsActor *actor,
+                                    std::vector<unsigned int> &out);                 // 21 0x00820010
     virtual void SetGroupsMaskBits(unsigned int mask, bool on); // 22 0x0081E420
     virtual bool HasGroupsMaskBits(unsigned int mask);          // 23 0x0081E520
     virtual void SetGroupsMask(unsigned int mask);              // 24 0x0081E5F0

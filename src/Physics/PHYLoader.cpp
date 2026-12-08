@@ -90,7 +90,7 @@ using GraphicsStructures::PHYLoader;
 // From src/Physics/0x0058B9A0_GraphicsStructures_PHYLoader_PHYLoader.cpp
 
 // Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
-inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *fallback)
+inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, const wchar_t **fallback)
 {
     if (field)
     {
@@ -99,7 +99,7 @@ inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Gff
         char *base = reinterpret_cast<char *>(header) + header->dataOffset;
         return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
     }
-    return *static_cast<const wchar_t **>(fallback);
+    return *fallback;
 }
 
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
@@ -230,7 +230,7 @@ static __forceinline void ReadPhyCookedData(GraphicsStructures::PHYLoader *loade
         memcpy(&count, base + offset, sizeof(count));
     else
         count = 0;
-    stream->storeBuffer(reinterpret_cast<int>(base + offset + 4), count);
+    stream->storeBuffer(base + offset + 4, count);
     loader->part->SetShapeCookedData(stream);
 }
 

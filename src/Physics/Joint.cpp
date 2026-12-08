@@ -24,7 +24,7 @@ namespace Physics
 {
 class PhysicsActor;
 
-PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
+IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
 } // namespace Physics
 void *__cdecl operator new(unsigned int);
@@ -36,7 +36,7 @@ void __cdecl operator delete(void *) throw();
 namespace Physics
 {
 // FUNCTION: 0x0083A620
-void Joint::GetActors(PhysicsActor **out1, PhysicsActor **out2)
+void Joint::GetActors(IPhysicsActor **out1, IPhysicsActor **out2)
 {
     *out1 = 0;
     *out2 = 0;
