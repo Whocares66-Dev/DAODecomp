@@ -1831,6 +1831,8 @@ ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 // FUNCTION: 0x00AD5B80 GUI::`dynamic atexit destructor for 'g_scaleformAllocator''
 
+// FUNCTION: 0x00AD5B90 GUI::`dynamic atexit destructor for 'g_scaleformDebugAllocator''
+
 // FUNCTION: 0x00AD5BA0 `dynamic atexit destructor for 'DAT_00c3126c''
 
 // FUNCTION: 0x00AD5BB0 `dynamic atexit destructor for 'DAT_00c312a4''
