@@ -89,7 +89,7 @@ bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *paperdoll);
 static __forceinline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 static __forceinline void RegisterTokenObject(const ECBase::ECString &name, SmartData::SmartObject *object)
@@ -97,7 +97,7 @@ static __forceinline void RegisterTokenObject(const ECBase::ECString &name, Smar
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash = Crc32Wide((void *)name.c_str(), (int)name.size());
     tm->SetObject(hash, object);
-    tm->tokens.SetMemberName((void *)&name, hash);
+    tm->tokens.SetMemberName(&name, hash);
 }
 
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
@@ -1295,7 +1295,7 @@ inline double SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, Sma
 // FUNCTION: 0x00735900
 template <>
 inline bool SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                 SmartData::ObserverNotification>::SetFromAttribute(void *other)
+                                 SmartData::ObserverNotification>::SetFromAttribute(SmartData::IAttribute *other)
 {
     SmartData::IAttribute *o = static_cast<SmartData::IAttribute *>(other);
     if (GetTypeTag() == o->GetTypeTag())
@@ -1346,7 +1346,7 @@ double SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomS
 // FUNCTION: 0x00735A60
 template <>
 bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                          SmartData::ObserverNotification>::SetFromAttribute(void *other)
+                          SmartData::ObserverNotification>::SetFromAttribute(SmartData::IAttribute *other)
 {
     Attribute *attribute = static_cast<Attribute *>(other);
     int *type = attribute->GetTypeTag();
@@ -1370,7 +1370,7 @@ bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomSto
 // FUNCTION: 0x00735AC0
 template <>
 unsigned int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                  SmartData::ObserverNotification>::GetMemberId(void *)
+                                  SmartData::ObserverNotification>::GetMemberId(const ECBase::ECString *)
 {
     Get();
     return 0;
@@ -1378,7 +1378,7 @@ unsigned int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::C
 
 // FUNCTION: 0x00735AD0
 template <>
-void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
                            SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
     Get();
@@ -1975,19 +1975,19 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Int
 
 namespace
 {
-inline void RegisterGroup(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member,
+inline void RegisterGroup(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member,
                                  unsigned int &key)
 {
     key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
-    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    attributes->SetMemberName(&name, key);
 }
 
-inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
-    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    attributes->SetMemberName(&name, key);
 }
 
 } // namespace
@@ -2112,7 +2112,7 @@ bool GUI::GUICharGen::HandleMessage(const ::ImportHeroMessage &message)
     {
         ECBase::ECString key(L"CharGenCreature");
         SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-        manager->ClearObject(manager->tokens.GetMemberId((void *)&key));
+        manager->ClearObject(manager->tokens.GetMemberId(&key));
     }
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     if (!proxy->ImportHeroFromSave(message.heroIndex, message.saveIndex, false, true))
@@ -2356,7 +2356,7 @@ template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 };
 } // namespace
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);

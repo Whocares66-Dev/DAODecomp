@@ -189,7 +189,7 @@ static inline GUI::GUIPaperdoll::Command *&CommandAt0(ECBase::ECDynArray<GUI::GU
 static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 // The morph material's part and parameter names are the caller's temporaries
@@ -301,7 +301,7 @@ template <class T> static inline void RegisterTokenObject(const ECBase::ECString
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned hash = Crc32Wide((void *)name.c_str(), (int)name.size());
     tm->SetObject(hash, object);
-    tm->tokens.SetMemberName((void *)&name, hash);
+    tm->tokens.SetMemberName(&name, hash);
 }
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
@@ -1788,7 +1788,7 @@ template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 };
 } // namespace
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);

@@ -709,7 +709,7 @@ void Eclipse::GroupedInputMappings::ClearKeys()
 // built from its literal.
 static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
 {
-    attr->RemoveMember(attr->GetMemberId((void *)&name));
+    attr->RemoveMember(attr->GetMemberId(&name));
 }
 
 // FUNCTION: 0x00893E80
@@ -891,7 +891,7 @@ static inline Eclipse::GroupedInputMappings *RegistrySelf()
 static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x008949F0

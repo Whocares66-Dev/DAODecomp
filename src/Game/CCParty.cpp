@@ -294,7 +294,7 @@ static __forceinline void RegisterTokenObject(SmartData::TokenManager *&tm, cons
     tm = SmartData::TokenManager::Get();
     unsigned int id = Crc32Wide((void *)name.c_str(), name.size());
     tm->SetObject(id, obj);
-    tm->tokens.SetMemberName((void *)&name, id);
+    tm->tokens.SetMemberName(&name, id);
 }
 
 typedef stdext::hash_map<unsigned int, FollowerInfo, ECBase::ECHashParams<unsigned int> > FollowerMap;
@@ -1672,7 +1672,7 @@ int CCParty::IsNonPartyFollower(unsigned int id)
 
 // FUNCTION: 0x00631990
 template <>
-inline void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(
+inline ECBase::ECString *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(
     ECBase::ECDynArray<unsigned int> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1682,7 +1682,7 @@ inline void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMe
 
 // FUNCTION: 0x00631A10
 template <>
-inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(
+inline ECBase::ECString *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(
     unsigned int key)
 {
     return this->ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(GetValueAddress(), key);
@@ -1752,7 +1752,7 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
 
 // FUNCTION: 0x00631BB0
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName(
     ECBase::ECDynArray<CCCreature *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1946,7 +1946,7 @@ void CCParty::UpdateSurvival()
 
 // FUNCTION: 0x00632360
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(
     ECBase::ECDynArray<PartyPickerEntry *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1976,7 +1976,7 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Pa
 
 // FUNCTION: 0x006324F0
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
     ECBase::ECDynArray<PartyMemberApproval *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -3249,7 +3249,7 @@ static __forceinline SmartData::Attribute<unsigned> *FindSelectionToken(const EC
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return static_cast<SmartData::Attribute<unsigned> *>(
-        manager->FindRoot(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))));
+        manager->FindRoot(manager->tokens.GetMemberId(&name)));
 }
 
 // FUNCTION: 0x00637220
@@ -4213,7 +4213,7 @@ static __forceinline void RegisterRootToken(const ECBase::ECString &name, SmartD
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     const unsigned int hash = Crc32Wide(name.c_str(), name.size());
     tm->SetRoot(hash, attr);
-    tm->tokens.SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+    tm->tokens.SetMemberName(&name, hash);
 }
 
 // FUNCTION: 0x0063A3C0
@@ -4353,13 +4353,13 @@ void CCParty::RegisterMessageHandlers()
 static __forceinline void RemoveSelectedRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RemoveRoot(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    tm->RemoveRoot(tm->tokens.GetMemberId(&name));
 }
 
 static __forceinline void ClearPartyRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x0063B8B0

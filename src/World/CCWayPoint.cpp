@@ -91,7 +91,7 @@ void CCWayPoint::SaveToStruct(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x007C3DE0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint *> >::GetMemberName(
     ECBase::ECDynArray<CCWayPoint *> *, unsigned int index)
 {
     static ECBase::ECString s_name;

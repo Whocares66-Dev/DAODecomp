@@ -1220,7 +1220,7 @@ static inline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<unsigne
 
 // FUNCTION: 0x007AE9D0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry *> >::GetMemberName(
     ECBase::ECDynArray<PartyTacticEntry *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1978,7 +1978,7 @@ static inline void RegisterNamedAttribute(PartyTactics &tactics, const ECBase::E
 {
     memberId = Crc32Wide(name.c_str(), name.size());
     tactics.AddMember(memberId, attribute);
-    tactics.SetMemberName(const_cast<ECBase::ECString *>(&name), memberId);
+    tactics.SetMemberName(&name, memberId);
 }
 
 // FUNCTION: 0x007B0F70

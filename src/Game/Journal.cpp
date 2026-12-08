@@ -346,7 +346,7 @@ static inline void RegisterConversationLines(SmartData::SmartObject *object, con
 {
     unsigned key = Crc32Wide(name.c_str(), name.size());
     object->AddMember(key, member);
-    object->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    object->SetMemberName(&name, key);
 }
 
 #include <sstream>
@@ -1330,7 +1330,7 @@ void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, con
     self->erase(std::remove(self->begin(), self->end(), *value), self->end());
 }
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     (void)array;
     static ECBase::ECString s_name;
@@ -2694,14 +2694,14 @@ static inline void RegisterTokenObject(const ECBase::ECString &name, Journal *ob
     SmartData::TokenManager *t = SmartData::TokenManager::Get();
     unsigned int key = Crc32Wide(name.c_str(), (int)name.size());
     t->SetObject(key, object);
-    static_cast<SmartData::IAttribute *>(&t->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    static_cast<SmartData::IAttribute *>(&t->tokens)->SetMemberName(&name, key);
 }
 
 static __forceinline void RegisterNamedMember(Journal *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
 }
 
 // FUNCTION: 0x006F6350
@@ -2760,7 +2760,7 @@ static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash =
-        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(const_cast<ECBase::ECString *>(&name));
+        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(&name);
     tm->ClearObject(hash);
 }
 

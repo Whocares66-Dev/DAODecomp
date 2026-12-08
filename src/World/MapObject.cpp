@@ -457,7 +457,7 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 
 // FUNCTION: 0x007C69C0
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName(
     ECBase::ECDynArray<MapTravelPoint *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -482,7 +482,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 
 // FUNCTION: 0x007C6C30
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName(
     ECBase::ECDynArray<MapLocation *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -815,12 +815,12 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
 
 // FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
 
-static inline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, void *member,
+static inline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, SmartData::IAttribute *member,
                                                  unsigned int &key)
 {
     key = Crc32Wide(name.c_str(), name.size());
     map->AddMember(key, member);
-    map->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    map->SetMemberName(&name, key);
 }
 
 // From src/World/0x007C89F0_MapObject_MapObject.cpp

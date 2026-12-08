@@ -1169,7 +1169,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
 
 // FUNCTION: 0x0068ED40
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
     ECBase::ECDynArray<Response *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;

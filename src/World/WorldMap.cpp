@@ -1028,7 +1028,7 @@ static __forceinline void RegWorldMapAttr(WorldMap *self, const ECBase::ECString
 {
     unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
 }
 
 // FUNCTION: 0x00701F70

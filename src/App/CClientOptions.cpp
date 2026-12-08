@@ -912,7 +912,7 @@ void CClientOptions::CopyToSaved(bool rebuildVideoModes)
                 do
                 {
                     SmartData::SmartObject **s2 = g_ClientOptionsSaved->tabs.GetOrDefault(i);
-                    void *name = it.GetName();
+                    ECBase::ECString *name = it.GetName();
                     SmartData::IAttribute *dst = TabAttribute(*s2);
                     unsigned int r = dst->GetMemberId(name);
                     SmartData::IAttribute *obj = FindOptionMember(dst, r);
@@ -941,9 +941,9 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
             {
                 do
                 {
-                    SmartData::IAttribute *val = static_cast<SmartData::IAttribute *>(it.GetValue());
+                    SmartData::IAttribute *val = it.GetValue();
                     SmartData::SmartObject **slot = source->tabs.GetOrDefault(group);
-                    void *name = it.GetName();
+                    ECBase::ECString *name = it.GetName();
                     SmartData::IAttribute *sub = TabAttribute(*slot);
                     unsigned id = sub->GetMemberId(name);
                     SmartData::IAttribute *attr = FindOptionMember(sub, id);
@@ -965,7 +965,7 @@ static inline void ClearOptionToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     unsigned int hash =
-        static_cast<SmartData::IAttribute &>(manager->tokens).GetMemberId(const_cast<ECBase::ECString *>(&name));
+        static_cast<SmartData::IAttribute &>(manager->tokens).GetMemberId(&name);
     manager->ClearObject(hash);
 }
 

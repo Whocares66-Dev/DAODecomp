@@ -648,7 +648,7 @@ static inline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString
 {
     id = Crc32Wide(name.c_str(), name.size());
     info.AddMember(id, member);
-    info.SetMemberName((void *)&name, id);
+    info.SetMemberName(&name, id);
 }
 
 #pragma inline_depth(0)
@@ -747,7 +747,7 @@ static inline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::Field *
 
 // FUNCTION: 0x006CD870
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName(
     ECBase::ECDynArray<SaveFileInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -772,7 +772,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 
 // FUNCTION: 0x006CDA80
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName(
     ECBase::ECDynArray<HeroInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;

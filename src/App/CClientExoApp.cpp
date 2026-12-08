@@ -203,13 +203,13 @@ inline ECBase::ECString &StrF0(EclipseGame *g)
 inline void RemoveTokenRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RemoveRoot(tm->tokens.GetMemberId((void *)&name));
+    tm->RemoveRoot(tm->tokens.GetMemberId(&name));
 }
 
 inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 inline void UnloadTlkFile(const ECBase::ECString &name)
@@ -1271,7 +1271,7 @@ void *LoadModuleSkipUnauthorizedMessage::GetName()
 // FUNCTION: 0x005D6390 ECBase::ECDynArray<SaveGame::AddInNames>::operator[]
 
 // FUNCTION: 0x005D6400
-template <> void *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
+template <> ECBase::ECString *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     ((ECBase::ECString *)&s_name)->IntToWide(index);
@@ -1633,7 +1633,7 @@ bool SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData:
 
 // FUNCTION: 0x005D7060
 template <>
-void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+ECBase::ECString *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::GetMemberName(unsigned int id)
 {
     return ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(&id, id);
@@ -2043,7 +2043,7 @@ RIMTreeManager::~RIMTreeManager()
 
 // FUNCTION: 0x005D8420
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::GetMemberName(
     ECBase::ECDynArray<ModuleInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -2076,12 +2076,12 @@ static inline void LogInitializeStep(int line, const wchar_t *message)
         ECLog::Log(EngineServices::GetLog(), L".\\cexoapp.cpp", line, 0x16, message);
 }
 
-static inline void RegisterTokenRoot(const ECBase::ECString &name, void *root)
+static inline void RegisterTokenRoot(const ECBase::ECString &name, SmartData::IAttribute *root)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash = Crc32Wide(name.c_str(), name.size());
     tm->SetRoot(hash, root);
-    tm->tokens.SetMemberName((void *)&name, hash);
+    tm->tokens.SetMemberName(&name, hash);
 }
 
 // CVirtualMachine's constructor takes its three extensions by address.

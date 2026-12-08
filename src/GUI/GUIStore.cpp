@@ -196,7 +196,7 @@ inline int SmartData::Attribute<FilteredGroupedItemView *,
 
 // FUNCTION: 0x007294F0
 template <>
-void *SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(FilteredGroupedItemView *,
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(FilteredGroupedItemView *,
                                                                                       unsigned int index)
 {
     static ECBase::ECString s_buffer;
@@ -212,20 +212,20 @@ static inline Backpack *GetBackpack(Inventory *inventory)
 static inline Store *FindStore(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return static_cast<Store *>(manager->GetObject(manager->tokens.GetMemberId((void *)&name)));
+    return static_cast<Store *>(manager->GetObject(manager->tokens.GetMemberId(&name)));
 }
 
 static __forceinline void SendCloseStore(const ECBase::ECString &name)
 {
     CloseStoreMessage message;
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    Messages::Send(&message, manager->GetObject(manager->tokens.GetMemberId((void *)&name)));
+    Messages::Send(&message, manager->GetObject(manager->tokens.GetMemberId(&name)));
 }
 
 static inline void ClearStoreToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId((void *)&name));
+    manager->ClearObject(manager->tokens.GetMemberId(&name));
 }
 
 static inline ECBase::ECString *NotifierPath(const ECBase::ECString &path)
@@ -357,7 +357,7 @@ inline void *SmartData::Attribute<
 
 // FUNCTION: 0x00729AF0
 template <>
-inline void *SmartData::Attribute<
+inline ECBase::ECString *SmartData::Attribute<
     FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
 {
     return SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(Get(), id);
