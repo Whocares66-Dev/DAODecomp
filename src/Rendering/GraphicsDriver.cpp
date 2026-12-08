@@ -169,8 +169,7 @@ void Graphics::GraphicsDriver::ApplyBrightnessContrastGamma(float brightness, fl
 {
     unsigned short ramp[256];
     float a = (float)(contrast * 0.5235987901687622 + 0.7853981852531433);
-    volatile float t = (float)tan((double)a);
-    contrast = t;
+    contrast = tan(a);
     float invGamma = (float)(1.0 / gamma);
     unsigned int i = 0;
     do

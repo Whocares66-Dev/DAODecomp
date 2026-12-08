@@ -18,7 +18,7 @@ static ECBase::ECString s_globalAmbiencePrefix(L"global_amb_");
 
 inline float DecibelToLinear(float v)
 {
-    return (float)pow(10.0, (double)(float)(v / 20.0));
+    return pow(10.0f, (float)(v / 20.0));
 }
 
 void RemoveFromArea();
@@ -214,7 +214,6 @@ int CCSoundObject::CreateEventInstance()
             if (volume <= 0.0f)
             {
                 float t = DecibelToLinear(volume);
-                t = (volatile float &)t;
                 if (t <= 0.001f)
                     t = 0.0f;
                 props.volume *= t;
@@ -229,7 +228,6 @@ int CCSoundObject::CreateEventInstance()
             if (coneVolume <= 0.0f)
             {
                 float t = DecibelToLinear(coneVolume);
-                t = (volatile float &)t;
                 if (t <= 0.001f)
                     t = 0.0f;
                 props.coneOutsideVolume *= t;

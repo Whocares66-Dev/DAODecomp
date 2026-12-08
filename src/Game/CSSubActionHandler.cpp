@@ -1059,8 +1059,7 @@ unsigned char SubActions::WithinBand(const Math::Vector4f *a, const Math::Vector
     _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&b->x), _mm_load_ps(&a->x)));
     float zero = 0.0f;
     float sum = d.y * d.y + d.x * d.x + zero * zero;
-    volatile float t = (float)sqrt((double)sum);
-    float s = t;
+    float s = sqrt(sum);
     double band = 0.05000000074505806;
     double lo = p4 - band;
     if (lo < 0.0)

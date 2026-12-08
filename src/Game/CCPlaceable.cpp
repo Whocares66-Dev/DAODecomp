@@ -2199,8 +2199,7 @@ void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *qu
         Math::Vector4f delta;
         delta.v = _mm_sub_ps(query->v, vertexValue);
         float squared = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
-        volatile float root = static_cast<float>(sqrt(static_cast<double>(squared)));
-        float distance = root;
+        float distance = sqrt(squared);
         if (distance < bestDistance)
         {
             bestIndex = i;
