@@ -17920,40 +17920,6 @@ void AIMaster::AppendCommaText(const ECBase::ECString &text)
     }
 }
 
-namespace
-{
-struct CreatureIdIterator
-{
-    const void *container;
-    unsigned int *ptr;
-    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
-    {
-    }
-    __forceinline CreatureIdIterator &operator+=(int n)
-    {
-        ptr += n;
-        return *this;
-    }
-    __forceinline CreatureIdIterator operator+(int n) const
-    {
-        CreatureIdIterator t = *this;
-        return t += n;
-    }
-};
-
-} // namespace
-
-static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
-{
-    if (i < v->InlineSize())
-    {
-        if (!(i < v->InlineSize()))
-            _invalid_parameter_noinfo();
-        return *(CreatureIdIterator(v->RawFirst(), v) + i).ptr;
-    }
-    return ECBase::ECDynArray<unsigned int>::s_default;
-}
-
 namespace World_Update
 {
 extern const int s_phaseBudgetsMicroseconds[5];
