@@ -4050,7 +4050,7 @@ void CVirtualMachineCommands::ReportError(void *scriptName, int error)
 int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, unsigned int *gffStruct)
 {
     int kind = type;
-    int buf[3];
+    Gff4::BlockRef buf;
     union {
         int i;
         unsigned int u;
@@ -4066,25 +4066,25 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     }
     if (kind == 2)
     {
-        buf[0] = 0;
-        buf[1] = 0;
-        buf[2] = 0;
-        return ((Command *)structure)->Write(gff, &index.u, *(Gff4::BlockRef *)buf);
+        buf.block = 0;
+        buf.blockOffset = 0;
+        buf.offset = 0;
+        return ((Command *)structure)->Write(gff, &index.u, buf);
     }
     if (kind == 3)
     {
-        buf[0] = 0;
-        buf[1] = 0;
-        buf[2] = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, buf);
+        buf.block = 0;
+        buf.blockOffset = 0;
+        buf.offset = 0;
+        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, &buf);
         return kind - 2;
     }
     if (kind == 4)
     {
-        buf[0] = 0;
-        buf[1] = 0;
-        buf[2] = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, buf);
+        buf.block = 0;
+        buf.blockOffset = 0;
+        buf.offset = 0;
+        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, &buf);
         return kind - 3;
     }
     if (kind == 5)

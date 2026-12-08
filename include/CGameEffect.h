@@ -34,7 +34,7 @@ class CGameEffect : public CDataArrays
     bool ConsidersHostile();                  // 0x00A653B0
     bool IsSync();                            // 0x00A653D0
     void WriteToSave(CResGFF *resGff, unsigned int * parentStruct,
-                     void *blockRef); // 0x00A65490
+                     Gff4::BlockRef *blockRef); // 0x00A65490
     void ReadFromSave(CResGFF *resGff, unsigned int * parentStruct,
                       Gff4::BlockRef *blockRef);                     // 0x00A656F0
     void AddElapsed(int delta);                                      // 0x0079F2A0
