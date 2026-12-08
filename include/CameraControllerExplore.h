@@ -22,6 +22,8 @@ class ActivePartyList : public ECBase::ECDynArray<ActivePartyMember *>
   public:
     // The address library calls this constructor CollectActivePartyMembers.
     ActivePartyList();
+    // 0x00770FA0: deletes the members, then the array's own out-of-line destructor (0x0046C760).
+    ~ActivePartyList();
 };
 
 class CameraControllerExplore : public CameraControllerBase

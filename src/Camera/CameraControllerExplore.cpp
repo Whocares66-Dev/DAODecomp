@@ -106,8 +106,6 @@ template <> inline __declspec(noinline) void std::vector<ActivePartyMember *>::p
         insert(end(), _Val);
 }
 
-template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray();
-
 // Inline here: the ground plane below is destroyed with no call; only the unwind
 // funclet reaches the out-of-line copy 0x00451CA0.
 inline Math::Plane::~Plane()
@@ -1346,11 +1344,8 @@ ActivePartyList::ActivePartyList() : ECBase::ECDynArray<ActivePartyMember *>(0)
     }
 }
 
-template __declspec(noinline) std::vector<ActivePartyMember *>::~vector();
-
-// Owning pointer-array destructor for ActivePartyList (0x00770E80..0x00770FA0).
 // FUNCTION: 0x00770FA0
-template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray()
+ActivePartyList::~ActivePartyList()
 {
     DeleteAll(false);
 }
