@@ -11,14 +11,9 @@
 #include "GraphicsStructures/Dependency.h"
 
 template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
-    GraphicsStructures::ObjectNodeEmitter *>::Begin();
-template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
     GraphicsStructures::ObjectNodeEmitter *>::End();
 template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
-    GraphicsStructures::ObjectNode *>::Begin();
-template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
     GraphicsStructures::ObjectNode *>::End();
-template __declspec(noinline) Physics::ShapeRef *ECBase::ECDynArray<Physics::ShapeRef>::Begin();
 template __declspec(noinline) Physics::ShapeRef *ECBase::ECDynArray<Physics::ShapeRef>::End();
 template __declspec(noinline) bool std::vector<GraphicsStructures::ObjectNodeEmitter *>::empty() const;
 template __declspec(noinline) GraphicsStructures::Dependency *&ECBase::ECDynArray<
@@ -28,8 +23,8 @@ template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase
 template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
     GraphicsStructures::EmitterPhysicsBindRule>::End();
 
-static inline GraphicsStructures::Dependency *&GetDependency(
-    ECBase::ECDynArray<GraphicsStructures::Dependency *> &deps, unsigned int index)
+static inline GraphicsStructures::Dependency *&GetDependency(ECBase::ECDynArray<GraphicsStructures::Dependency *> &deps,
+                                                             unsigned int index)
 {
     if (index < deps.size())
     {
@@ -127,7 +122,7 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
     ECBase::ECString shapeName;
     bool bound = BindCrustEmittersToPhysics(object);
     HasPhysicsNodes();
-    for (ObjectNodeEmitter **it = object->emitters.Begin(); it != object->emitters.End(); ++it)
+    for (ObjectNodeEmitter **it = object->emitters.DataOrNull(); it != object->emitters.End(); ++it)
     {
         ObjectNodeEmitter *emitter = *it;
         ObjectNodeEmitterBlueprint *blueprint = static_cast<ObjectNodeEmitterBlueprint *>(emitter->blueprint);
@@ -145,7 +140,7 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
                 bound |= BindEmittersToFollowedActorShapes(object);
                 continue;
             }
-            for (ObjectNode **node = physicsNodes.Begin(); node != physicsNodes.End(); ++node)
+            for (ObjectNode **node = physicsNodes.DataOrNull(); node != physicsNodes.End(); ++node)
             {
                 if (all)
                 {
@@ -162,7 +157,7 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
                     Physics::PhysicsActor *actor = (*node)->physicsActor;
                     if (actor == 0)
                         continue;
-                    for (Physics::ShapeRef *shape = actor->shapes.Begin(); shape != actor->shapes.End(); ++shape)
+                    for (Physics::ShapeRef *shape = actor->shapes.DataOrNull(); shape != actor->shapes.End(); ++shape)
                     {
                         shape->GetShapeName(&shapeName);
                         if (byShape && shapeName == rule->name)
