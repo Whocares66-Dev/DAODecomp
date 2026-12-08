@@ -34,14 +34,14 @@ void Renderer::ScaleformRenderer::BeginFrame()
     stencilRef = 0;
     maxStencilRef = 0;
     (Graphics::GetCurrentDriver())->SetRenderState(0x2e, 0);
-    bool b = g_scaleformVertexCacheEnabled;
-    if (!b)
+    if (!g_scaleformVertexCacheEnabled)
     {
         stream.cachedVertexData = 0;
         stream.cachedIndexStream = 0;
     }
-    *(volatile int *)&stream.indexBytesUsed = 0;
-    *(volatile int *)&stream.vertexBytesUsed = 0;
+    Renderer::GDynamicVertexStream &s = stream;
+    s.indexBytesUsed = 0;
+    s.vertexBytesUsed = 0;
 }
 
 // From src/GUI/0x00A1FA50_Renderer_ScaleformRenderer_SetPixelShader.cpp

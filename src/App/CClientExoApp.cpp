@@ -1983,19 +1983,21 @@ void CClientExoApp::SetTimeScale(float target, float duration, unsigned int id)
     {
         return;
     }
-    timeScale.from = timeScale.current;
+    const float &from = timeScale.current;
+    timeScale.from = from;
     timeScale.to = target;
     timeScale.duration = duration;
     timeScale.elapsed = 0.0f;
     if (duration > 0.0f)
     {
-        double c = timeScale.current;
-        *(volatile unsigned char *)&timeScale.active = 1;
-        timeScale.current = (float)c;
-        return;
+        timeScale.current = from;
+        timeScale.active = true;
     }
-    timeScale.current = target;
-    timeScale.active = 0;
+    else
+    {
+        timeScale.active = false;
+        timeScale.current = timeScale.to;
+    }
 }
 
 // From src/App/0x005D8240_CClientExoApp_ReleaseTimeScale.cpp

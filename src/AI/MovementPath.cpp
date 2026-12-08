@@ -480,7 +480,8 @@ void MovementPath::Clear()
     ClearWaypoints();
     if (path != 0)
     {
-        ((Pathfinding::Path *volatile &)path)->nextIndex = 0;
+        Pathfinding::Path *const &p = path;
+        p->nextIndex = 0;
         path->Reset();
     }
 }

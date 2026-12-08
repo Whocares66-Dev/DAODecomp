@@ -24,7 +24,7 @@ class __single_inheritance CClientVirtualMachineCommands : public CVirtualMachin
     {
         return 0;
     }
-    virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId)
+    virtual int LoadGameDefinedStructure(int type, void **out, CResGFF *gff, unsigned int *gffStruct)
     {
         return 0;
     }

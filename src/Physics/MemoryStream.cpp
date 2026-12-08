@@ -62,12 +62,8 @@ void Physics::MemoryStream::GetMemoryFootprint(int *bytesA, int *bytesB)
     *a = *a + 8;
     if (buffer.p != 0)
     {
-        // The executable reloads the pointer before calling through the secondary
-        // base.
-        MemoryWriteStream *stream = *static_cast<MemoryWriteStream *volatile *>(&buffer.p);
-        __assume(stream != 0);
         int streamA, streamB;
-        static_cast<Graphics::IMemoryFootprint *>(stream)->GetMemoryFootprint(&streamB, &streamA);
+        buffer.p->GetMemoryFootprint(&streamB, &streamA);
     }
 }
 

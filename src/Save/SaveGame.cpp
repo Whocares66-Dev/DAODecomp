@@ -208,11 +208,6 @@ static inline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, un
     return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
 }
 
-static inline unsigned int AddOffset(unsigned int a, unsigned int b)
-{
-    return a + b;
-}
-
 // FUNCTION: 0x00899700
 void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
 {
@@ -1038,10 +1033,7 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, const unsigned long lo
     Gff4::Field *f = view.FindFieldById(fieldId);
     if (f != 0)
     {
-        unsigned int t = f->typeWord;
-        return block->ReadUInt64Checked(
-            AddOffset(*(volatile int *)&blockOffset, GetFieldOffset(static_cast<volatile Gff4::Field *>(f))),
-            TypeWord(t));
+        return block->ReadUInt64Checked(GetFieldOffset(f) + blockOffset, TypeWord(f->typeWord));
     }
     return defaultValue;
 }

@@ -542,3 +542,63 @@ D3DStateCache::Flush 0x0086F030 (a plain `for (p = GetData(); p != End(); ++p) s
 continue-per-case form 567 without its two volatile reads: register choice in cases 10 and 11);
 AtmosphereSky::Recompute 0x0055BFA0 and OrthogonalCamera::GetFrustumPlanes 0x00A254D0 (overlay-heavy, 515 and 1016
 without their volatiles; not rewritten).
+Round tc13, second batch (rewrite_mid list; all of a function's volatiles removed together, then source forms):
+- Wrong parameter types hide a reused slot. A Ghidra body that copies parameters through volatile casts and then
+  stores results into a parameter (`reader = 0; ... return (int)reader;`, `ReadFieldDWORD(..., (int *)&reader, 0)`)
+  had the real types as parameters and one function-scope `int result;` used both as the return value of one arm and
+  as the `&result` out-argument of another: being address-taken, its dead `mov [slot],0` store is kept and it takes
+  the dead parameter's slot (CVirtualMachineCommands::LoadGameDefinedStructure 0x00652A60: `(int, void **, CResGFF *,
+  unsigned int *)`, the same parameters as SaveGameDefinedStructure; three headers' declarations changed).
+- A range walked by an address-taken pair is the pair itself: `for (arr.GetRange(&begin, &end); begin < end;
+  ++begin)`. The exe's store of the cursor back to `begin` after the loop (before the next `GetRange(&begin, &end)`)
+  is the compiler keeping the address-taken variable current, not a copy through a volatile (ISceneInstance::
+  UpdateObjects 0x00538E50, CRoom::DeleteObjectTasks / DiscardPendingObjects / Update 0x005D2B20 / 0x005D2D60 /
+  0x005D2E60, EclipseUmbraScene::SetMeshObjectsUmbraProperty0 0x004671F0, whose `*it ? (char *)*it - 0x180 : 0` is
+  `static_cast<ObjectNodeMesh *>(*begin)`).
+- `cmp dword ptr [m],0; je; mov ecx,[m]` (a member tested in memory, then loaded for the use) is the use read
+  through a second name declared in the tested block: `if (path != 0) { Pathfinding::Path *const &p = path;
+  p->nextIndex = 0; path->Reset(); }` (MovementPath::Clear 0x00A62F30). A call through the derived pointer reloads
+  by itself where a `static_cast` to the secondary base kept one load and a null check: `buffer.p->
+  GetMemoryFootprint(&b, &a)` (MemoryStream::GetMemoryFootprint 0x00830030).
+- A loop-invariant member compared in memory before the loop and then held in a register is a plain `while (index
+  != ringTail) index = Next(index);` with Next's body in the unit (ObjectNodeEmitterSpriteLinked::Clear 0x00584A50).
+- A store written on the member after an `if` without `else` is hoisted above the branch; the exe keeps it after
+  the join when it goes through a second name, `int &c = count; c++;` (PooledList::PushBack / PushFront 0x00A38470 /
+  0x00A38430), `GDynamicVertexStream &s = stream; s.indexBytesUsed = 0;` (ScaleformRenderer::BeginFrame
+  0x00A1FA00), `int &dirty = atmo->dirty; dirty = 1;` after a switch of float stores (SETATMOSPHERE_RGB 0x00664D60,
+  ISceneInstance::UpdateSky 0x00538FA0's fog block), `unsigned char &capture = s_skyHoldCapture; capture = 0;`; a
+  member written in the same group as other stores goes first through a reference or pointer variable,
+  `Math::Vector4f &loc = location; loc.x = 0.0f; ...` (CastRecord::Reset / CastRecord 0x00695420 / 0x00696690) or
+  `Math::Vector4f *target = &to; target->v = *to;` (VectorEase::Start 0x0076EE00). `_mm_store_ps(&to.x, ...)` also
+  matches Start but changes its caller EaseFocusBackToTarget 0x0076F470 (21 bytes): check the unit's callers of a
+  rewritten body.
+- A struct parameter copied member by member with a reload forced by a volatile is the whole-struct assignment
+  after the scalar stores, `flatRef = flatRef_;` (MeshChunkXMLBuilder 0x005800F0); a parameter stored back to its own
+  slot before `Find(offset)` is a named copy `unsigned int key = offset; refs.Find(key)` (FlatFile::
+  GetOffsetFirstRefAt 0x00A2AEE0, the dead-parameter-slot rule).
+- A bool result reloaded from its slot on both exits after a `cmp al,1` test is a single exit after an if/else:
+  `if (result == true) { ... } else { ... } fieldED = result; return result;` (IGraphicsInternal::ChangeDisplayMode
+  0x00527B30); early returns let VC8 fold the known `1`.
+- Switch arms that differ only in their register choice follow the sibling's case list: cases 1, 2, 3, 4, 12 with 3
+  and 12 written separately (as AddValueField 0x00702C70 has them), and the conversions as by-value temporaries for
+  the `const int &` setters (WriteValueField 0x00702BC0, a volatile parameter and two puns gone). `return GetFieldOffset
+  (f) + blockOffset` (no helper) for BlockRef::GetUInt64 0x00643ED0; `FxWString(c_str())` for FxString::ToWide
+  0x0084CA90 (the inline c_str body); `fade.current = from` through `const float &from = fade.current` for the
+  self-reload in CClientExoApp::SetTimeScale 0x005D81C0 (as GameModeController's StartRoofFade).
+Kept, stripped score and what differs: ReadPHYNode 0x0058BA10 (8: the zero arm of `list ? *list : 0` is threaded to
+the exit with an `if`; a rotated `for (i < count)` keeps the `xor; test` join but spills `this` and keeps the counter
+in ebp, 230), CScriptLocation::ReadFromGff 0x007ABD20 (10: `and eax,esi` with success loaded before the last fstp;
+operand order and declaration order tried), ~ObjectNodeWeapontrail 0x005B0E20 (11), CCTrigger::LoadFromStruct
+0x0079A7E0 (11: `points` loaded before the `movaps`; references, pointers, temporaries, `Vector3f(...)` all load it
+after), ResMan::FindResource 0x004C5C80 (19: ebx/ebp), PhysicsSpriteParticle::CreatePhysicsActor 0x00554080 (22:
+esi/edi), Attribute<unsigned,ObjectIDMemberLookup>::AddMember / RemoveMember 0x0060C210 / 0x0060C250 (37 / 32: the
+argument is loaded before the `lea ecx,[eax+0x34]`; SmartObject/IAttribute pointers and references tried),
+SQProgramBuilderXML2::ParseSort 0x00473420 (38: `wcstok(text, ...)` with text known null pushes another zero
+register, as in ParseForce's NONMATCHING), Grid::Grid 0x00A48F00 (78: an aligned temporary whose w is stored and
+reloaded for six zero stores), SETCAMERAZOOM 0x00666790 (37..73 for clamps and ternaries), ReadLightmapAtlases
+0x00A29690 (59: the count lives in memory; overlays), Morph::NodeInfo::Release 0x00569500 (15), MapAbstraction-
+SearchEnvironment::Cost 0x00A457E0 (2, dead-slot tie), UnprojectScreenPoint 0x00A262D0 (4, slot tie),
+PrepareIndexedPrimitive 0x00A26A70 (2, `imul` order), FillLeafMeshVertices 0x0052C8E0 (SIB), and the x87 operand-order
+list above. Reduced: FacialAnimationPlayer::GetAnimDuration 0x0084E8B0 (FxAnim's `GetEndTime()`/`GetDuration()`
+inline accessors; one volatile left for the else arm's second rounding, 6 without it), UpdateSky (the
+`g_fogOverrideCap` load before the `atmosphere` load, 8).

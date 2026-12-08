@@ -25,7 +25,7 @@ class CVirtualMachineCmdImplementer
     virtual int CompareGameDefinedStructure(int type, void *a, void *b) = 0;
     virtual void *CopyGameDefinedStructure(int type, void *source) = 0;
     virtual int SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, unsigned int *gffStruct) = 0;
-    virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId) = 0;
+    virtual int LoadGameDefinedStructure(int type, void **out, CResGFF *gff, unsigned int *gffStruct) = 0;
     virtual int WaitFor(void *state, float seconds)
     {
         return 0;

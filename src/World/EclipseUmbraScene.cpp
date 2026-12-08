@@ -613,31 +613,20 @@ void EclipseUmbraScene::SetMeshObjectsUmbraProperty0(bool value)
         Graphics::IRenderableNode **end;
         Graphics::IRenderable *renderable = object;
         RenderableNodes *nodes = renderable->GetRenderableNodes();
-        nodes->GetRange(&begin, &end);
-        Graphics::IRenderableNode **it = *static_cast<Graphics::IRenderableNode **volatile *>(&begin);
-        Graphics::IRenderableNode **last = *static_cast<Graphics::IRenderableNode **volatile *>(&end);
-        if (it < last)
+        for (nodes->GetRange(&begin, &end); begin < end; ++begin)
         {
-            do
+            if ((*begin)->GetKind() == 1)
             {
-                if ((*it)->GetKind() == 1)
+                GraphicsStructures::ObjectNodeMesh *mesh = static_cast<GraphicsStructures::ObjectNodeMesh *>(*begin);
+                if (mesh->GetByte1CA())
                 {
-                    GraphicsStructures::ObjectNodeMesh *mesh =
-                        *it ? reinterpret_cast<GraphicsStructures::ObjectNodeMesh *>(
-                                  reinterpret_cast<char *>(*static_cast<Graphics::IRenderableNode *volatile *>(it)) -
-                                  0x180)
-                            : 0;
-                    if (mesh->GetByte1CA())
+                    UmbraBinding *binding = (*begin)->umbraBlock;
+                    if (binding != 0 && binding->enabled)
                     {
-                        UmbraBinding *binding = (*it)->umbraBlock;
-                        if (binding != 0 && binding->enabled)
-                        {
-                            binding->object->set(0, value);
-                        }
+                        binding->object->set(0, value);
                     }
                 }
-            } while (++it < last);
-            begin = it;
+            }
         }
     }
 }

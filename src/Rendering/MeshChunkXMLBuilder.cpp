@@ -638,18 +638,13 @@ GraphicsStructures::MeshChunkXMLBuilder::MeshChunkXMLBuilder(MeshChunk *meshChun
     s3.a = a;
     s3.b = b;
     s3.c = c;
-    // The reference occupies +0x78..+0x83; its offset was formerly a separate a4.
-    flatRef.file = flatRef_.file;
-    // Preserve the executable's ordered file/index stores without making every
-    // index read .
-    *(volatile unsigned int *)&flatRef.index = flatRef_.index;
     indexCount = 0;
     vertexCount = 0;
     buf58 = 0;
     buf5c = 0;
     optimizationMode = 0;
     buildFailed = false;
-    flatRef.dataOffset = flatRef_.dataOffset;
+    flatRef = flatRef_;
     allVertexStreamsInstanced = false;
 }
 

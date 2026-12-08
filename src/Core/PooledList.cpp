@@ -279,8 +279,8 @@ void PooledList::PushFront(void *value)
     {
         tail = node;
     }
-    _ReadWriteBarrier();
-    count++;
+    int &c = count;
+    c++;
 }
 
 // From src/Core/0x00A38470_PooledList_PushBack.cpp
@@ -300,7 +300,8 @@ void PooledList::PushBack(void *value)
     {
         unk0 = n;
     }
-    (*(volatile int *)&unk8)++;
+    int &c = count;
+    c++;
 }
 
 // From src/Core/0x00A384B0_PooledList_InsertAfter.cpp

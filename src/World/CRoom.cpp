@@ -344,18 +344,12 @@ void CRoom::DeleteObjectTasks()
 {
     GraphicsStructures::ConstructObjectTask **first;
     GraphicsStructures::ConstructObjectTask **last;
-    objectTasks.GetRange(&first, &last);
-    GraphicsStructures::ConstructObjectTask **task =
-        static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(first);
-    GraphicsStructures::ConstructObjectTask **end =
-        static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(last);
-    for (; task < end; ++task)
+    for (objectTasks.GetRange(&first, &last); first < last; ++first)
     {
-        if (*task != 0)
+        if (*first != 0)
         {
-            Multithreading::Task *queuedTask = *static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task);
-            if (queuedTask != 0)
-                delete queuedTask;
+            Multithreading::Task *queuedTask = *first;
+            delete queuedTask;
         }
     }
     objectTasks.Clear(false);
@@ -422,15 +416,10 @@ void CRoom::DiscardPendingObjects(IAreaLayout *layout)
         objectsPending = 0;
         GraphicsStructures::ConstructObjectTask **first;
         GraphicsStructures::ConstructObjectTask **last;
-        objectTasks.GetRange(&first, &last);
-        GraphicsStructures::ConstructObjectTask **task =
-            static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(first);
-        GraphicsStructures::ConstructObjectTask **end =
-            static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(last);
-        for (; task < end; ++task)
+        for (objectTasks.GetRange(&first, &last); first < last; ++first)
         {
-            if (*task != 0)
-                delete (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject;
+            if (*first != 0)
+                delete (*first)->constructedObject;
         }
     }
     DeleteObjectTasks();
@@ -464,16 +453,10 @@ void CRoom::Update(float seconds, IAreaLayout *layout)
         GraphicsStructures::ConstructObjectTask **last;
         objectTasks.GetRange(&first, &last);
         unsigned int index = 0;
-        GraphicsStructures::ConstructObjectTask **task =
-            static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(first);
-        GraphicsStructures::ConstructObjectTask **end =
-            static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(last);
-        for (; task < end; ++task)
+        for (; first < last; ++first)
         {
-            if (*task != 0)
-                SetModelHandle(
-                    index,
-                    (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject);
+            if (*first != 0)
+                SetModelHandle(index, (*first)->constructedObject);
             else
                 SetModelHandle(index, 0);
             ++index;
