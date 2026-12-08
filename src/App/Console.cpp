@@ -26,7 +26,7 @@ template void Map<int, void *>::Tree::_Mybase::_Erase(Map<int, void *>::Tree::_N
 template <> void Map<int, void *>::DeleteValues()
 {
     for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete (it->second);
+        delete static_cast<Console::ConsoleString *>(it->second);
     entries.clear();
 }
 
@@ -1083,7 +1083,7 @@ bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::
 {
     Console *console = Console::Get();
     typedef const wchar_t *(*Command)(const wchar_t *);
-    ConsoleFunc *command = (
+    ConsoleFunc *command = static_cast<ConsoleFunc *>(
         TemplateConsoleFunc<Command>::Create(reinterpret_cast<const wchar_t *>(&name), func));
     bool added = console->AddFunction(command, name);
     if (!added)
