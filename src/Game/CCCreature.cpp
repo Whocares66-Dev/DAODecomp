@@ -12523,7 +12523,7 @@ void CCCreature::RefreshPoolMemberState()
             m.arg = 0x3f1;
             m.flag = 0;
             matchers.push_back(m);
-            ECBase::ECDynArray<void *> outVec(0);
+            ECBase::ECDynArray<CGameEffect *> outVec(0);
             if (GetEffectList() != 0)
             {
                 GetEffectList()->CollectEffectsMatchingPattern(&outVec, &matchers);
@@ -12531,11 +12531,11 @@ void CCCreature::RefreshPoolMemberState()
             if ((outVec.Count()) == 1)
             {
                 unsigned int id = CGameObject_data.Get();
-                void **slot = outVec.At(0);
-                if ((unsigned int)((CDataArrays *)*slot)->GetObject(0) == id)
+                CGameEffect **slot = outVec.At(0);
+                if ((unsigned int)(*slot)->GetObject(0) == id)
                 {
                     isSummonedCreature.Set(false);
-                    summonedCreatureId.Set(((CDataArrays *)*outVec.At(0))->GetObject(1));
+                    summonedCreatureId.Set((*outVec.At(0))->GetObject(1));
                 }
                 else
                 {
@@ -13954,7 +13954,7 @@ int CCCreature::GetKillerDeathAnimation()
         if (n != 0)
         {
             CGameEffect **p = ((unsigned int)n > 0) ? list.RawFirst() : &ECBase::ECDynArray<CGameEffect *>::s_default;
-            unsigned id = ((unsigned int *)*p)[0x40 / 4];
+            unsigned id = (*p)->creatorId;
             CClientExoApp *app = g_clientExoApp;
             CCCreature *creature = app->GetCreatureById(id);
             if (creature != 0)
