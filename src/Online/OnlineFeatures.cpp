@@ -1781,7 +1781,7 @@ inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int w = field->typeWord;
@@ -1801,7 +1801,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int flags = field->typeWord;
@@ -2187,7 +2187,7 @@ ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::EC
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
         return block->ReadStringChecked(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
     return defaultValue;
@@ -2198,7 +2198,7 @@ inline void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
         unsigned int tw = field->typeWord;
@@ -3217,7 +3217,7 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *def
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         return block->ReadUint32Checked(blockOffset + GetFieldOffset(field),
