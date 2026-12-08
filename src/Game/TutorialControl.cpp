@@ -184,16 +184,16 @@ void TutorialControl::RefreshPopup()
 }
 
 // FUNCTION: 0x00693290
-void TutorialControl::SendEvent(int type, CScriptEvent *ev)
+void TutorialControl::SendEvent(int type, int arg)
 {
-    if (ev == 0 || reinterpret_cast<int>(ev) == waitEventArg)
+    if (arg == 0 || arg == waitEventArg)
     {
         if (trainingMode != 0 && waitEventKind == type)
         {
             CCObject *creature = g_clientExoApp->GetControlledCreature();
             if (creature != 0)
             {
-                ev = new CScriptEvent();
+                CScriptEvent *ev = new CScriptEvent();
                 ev->type = type;
                 ev->SetInteger(0, trainingMode);
                 DeliverEvent(creature, ev, L"genev_tutorial");

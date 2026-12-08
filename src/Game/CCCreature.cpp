@@ -11215,7 +11215,7 @@ ItemMove CCCreature::Unequip(CCItem *item)
                         if (g_clientExoApp->GetModule()->tutorialControl != 0)
                         {
                             TutorialControl *tutorial = g_clientExoApp->GetModule()->tutorialControl;
-                            tutorial->SendEvent(0x42E, reinterpret_cast<CScriptEvent *>(slot));
+                            tutorial->SendEvent(0x42E, slot);
                         }
                     }
                 }
@@ -12863,7 +12863,7 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
                     if (g_clientExoApp->GetModule()->tutorialControl != 0)
                     {
                         TutorialControl *tutorialControl = g_clientExoApp->GetModule()->tutorialControl;
-                        tutorialControl->SendEvent(0x42f, reinterpret_cast<CScriptEvent *>(move.key.slot));
+                        tutorialControl->SendEvent(0x42f, move.key.slot);
                     }
                 }
             }
