@@ -877,29 +877,10 @@ void Graphics::ISceneInstance::FinishDraw()
 void Graphics::ISceneInstance::UpdateObjects()
 {
     GraphicsStructures::Object **begin, **end;
-    ECBase::ECDynArray<GraphicsStructures::Object *> *arr =
-        (&updateObjects);
-    arr->GetRange(&begin, &end);
-    GraphicsStructures::Object **it = (GraphicsStructures::Object * *volatile &)begin,
-                               **e = end;
-    if (it < e)
-    {
-        do
-        {
-            (*it)->InvalidateDependencies();
-            ++it;
-        } while (it < e);
-        begin = it;
-    }
-    arr->GetRange(&begin, &end);
-    it = begin;
-    e = end;
-    if (it < e)
-        do
-        {
-            (*it)->UpdateTransforms(0);
-            ++it;
-        } while (it < e);
+    for (updateObjects.GetRange(&begin, &end); begin < end; ++begin)
+        (*begin)->InvalidateDependencies();
+    for (updateObjects.GetRange(&begin, &end); begin < end; ++begin)
+        (*begin)->UpdateTransforms(0);
 }
 
 // FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release
@@ -955,12 +936,15 @@ void Graphics::ISceneInstance::UpdateSky()
     }
     if (g_fogOverrideEnabled)
     {
+        // HACK(0x00538FA0): the volatile read loads the global before the atmosphere pointer
         atmosphere->m10 = (volatile float &)g_fogOverrideCap;
         atmosphere->m0c = g_fogOverrideIntensity;
         atmosphere->m14 = g_fogOverrideZenith;
         AtmosphereSky *fogSky = atmosphere;
         SetColor(&fogSky->m00, *(const Renderer::ClearColor *)&g_fogOverrideColor);
-        (volatile int &)fogSky->dirty = 1;
+        // HACK(0x00538FA0): the alias keeps the dirty store after SetColor's float stores
+        int &dirty = fogSky->dirty;
+        dirty = 1;
         atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
@@ -1010,9 +994,10 @@ void Graphics::ISceneInstance::UpdateSky()
             s_savedMoonScale = atmosphere->m74;
             s_savedMoonAlpha = atmosphere->m78;
             s_savedBlock0x80 = atmosphere->m80;
-            double discAngle = atmosphere->m7c;
-            (volatile unsigned char &)s_skyHoldCapture = 0;
-            s_savedDiscAngle = (float)discAngle;
+            s_savedDiscAngle = atmosphere->m7c;
+            // HACK(0x00538FA0): the alias keeps the capture-flag store after the m7c load
+            unsigned char &capture = s_skyHoldCapture;
+            capture = 0;
         }
         else
         {

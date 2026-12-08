@@ -3779,13 +3779,12 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
 }
 
 // FUNCTION: 0x00652A60
-int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId)
+int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, CResGFF *gff, unsigned int *gffStruct)
 {
     Gff4::BlockRef b;
-    int parent = (volatile int &)fieldId;
-    CResGFF *gff = (CResGFF *)(void *volatile &)reader;
     unsigned int index;
-    gff->GetStruct(&index, (unsigned int *)parent, "GameDefinedStrct");
+    int result;
+    gff->GetStruct(&index, gffStruct, "GameDefinedStrct");
     if (type == 0)
     {
         CScriptEvent *p = new CScriptEvent();
@@ -3801,7 +3800,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
     if (type == 2)
     {
         CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
-        reader = 0;
+        result = 0;
         if (handler != 0)
         {
             Command *c = handler->NewCommand();
@@ -3809,9 +3808,9 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
             b.block = 0;
             b.blockOffset = 0;
             b.offset = 0;
-            reader = (void *)c->Read(gff, &index, b);
+            result = c->Read(gff, &index, b);
         }
-        return (int)reader;
+        return result;
     }
     else if (type == 3)
     {
@@ -3836,7 +3835,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
     }
     else if (type == 5)
     {
-        *out = (void *)gff->ReadFieldDWORD((unsigned int *)parent, "PlayerID", (int *)&reader, 0);
+        *out = (void *)gff->ReadFieldDWORD(gffStruct, "PlayerID", &result, 0);
         return 1;
     }
     return 0;
@@ -12180,7 +12179,9 @@ int ScriptCommand::SETATMOSPHERE_RGB(int, int)
         default:
             return Scripting::VMError::InvalidOpCode;
         }
-        *(volatile int *)&atmo->dirty = 1;
+        // HACK(0x00664D60): the alias keeps the dirty store after the last colour fstp (on the member it is scheduled before it)
+        int &dirty = atmo->dirty;
+        dirty = 1;
     }
     return 0;
 }

@@ -427,28 +427,26 @@ void Gff4::GenericBlockRef::SetUInt32(unsigned int value)
 
 // From src/Scripting/0x00702BC0_ScriptVariableTable_WriteValueField.cpp
 // FUNCTION: 0x00702BC0
-void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4::BlockRef *saveStruct)
+void ScriptVariableTable::WriteValueField(ScriptVariable *record, Gff4::BlockRef *saveStruct)
 {
-    ScriptVariable *__restrict rec = record;
-    switch (rec->type)
+    switch (record->type)
     {
-    case 1: {
-        record = (ScriptVariable *)rec->value;
-        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, *(int *)&record);
+    case 1:
+        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, (int)record->value);
         return;
-    }
     case 2:
-        saveStruct->SetFloat(Gff4::FieldId::ScriptVarTableValue, rec->floatValue);
+        saveStruct->SetFloat(Gff4::FieldId::ScriptVarTableValue, record->floatValue);
         return;
-    case 4: {
-        Gff4::BlockRef *save = (Gff4::BlockRef *volatile &)saveStruct;
-        record = (ScriptVariable *)rec->value;
-        save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, *(unsigned int *)&record);
-        return;
-    }
     case 3:
+        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue,
+                                  static_cast<const ECBase::ECString *>(record->value));
+        return;
+    case 4:
+        saveStruct->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (unsigned int)record->value);
+        return;
     case 12:
-        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue, static_cast<const ECBase::ECString *>(rec->value));
+        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue,
+                                  static_cast<const ECBase::ECString *>(record->value));
         return;
     }
 }

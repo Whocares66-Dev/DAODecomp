@@ -851,13 +851,13 @@ bool Eclipse::IGraphicsInternal::ChangeDisplayMode(HWND__ *hwnd, int height, int
         if (GetMoviePlayer() != 0)
             GetMoviePlayer()->OnDeviceReset();
         Renderer::SelectDepthPath();
-        bool success = static_cast<volatile bool &>(result);
-        fieldED = success;
-        return success;
     }
-    SetWindowSize(curW, curH);
-    field50 = curW;
-    field54 = curH;
+    else
+    {
+        SetWindowSize(curW, curH);
+        field50 = curW;
+        field54 = curH;
+    }
     fieldED = result;
     return result;
 }

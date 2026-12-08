@@ -84,6 +84,15 @@ class FxAnim : public FxNamedObject, public FxDataContainer
     virtual ~FxAnim();                      // body 0x00A0D0F0, deleting 0x00A0D310
     virtual void Serialize(FxArchive &arc); // 0x00A0D330
 
+    float GetEndTime() const
+    {
+        return endTime;
+    }
+    float GetDuration() const
+    {
+        return endTime - startTime;
+    }
+
     FxArray<FxAnimCurve> curves;    // +0xC
     float startTime;                // +0x18 (0.0f)
     float endTime;                  // +0x1C (1.0f)

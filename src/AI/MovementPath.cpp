@@ -480,7 +480,9 @@ void MovementPath::Clear()
     ClearWaypoints();
     if (path != 0)
     {
-        ((Pathfinding::Path *volatile &)path)->nextIndex = 0;
+        // HACK(0x00A62F30): the second name makes the store reload path after the in-memory null test (cmp [m],0; je; mov eax,[m])
+        Pathfinding::Path *const &p = path;
+        p->nextIndex = 0;
         path->Reset();
     }
 }

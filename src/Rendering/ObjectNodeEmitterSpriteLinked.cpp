@@ -129,14 +129,8 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysic
 template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear()
 {
     unsigned int index = ringHead;
-    if (index != ringTail)
-    {
-        unsigned int end = static_cast<volatile unsigned int &>(ringTail);
-        do
-        {
-            index = NextRingIndex(index);
-        } while (index != end);
-    }
+    while (index != ringTail)
+        index = NextRingIndex(index);
     ringHead = 0;
     ringTail = 0;
 }

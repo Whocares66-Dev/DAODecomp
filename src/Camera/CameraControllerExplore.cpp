@@ -190,17 +190,20 @@ void CameraControllerExplore::SendCameraTelemetry()
 void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float seconds)
 {
     this->from = *from;
-    this->to.v = *to;
-    static_cast<volatile float &>(this->length) = seconds;
+    // HACK(0x0076EE00): the pointer locals keep the to/current movaps stores ahead of the float stores and the active store last
+    Math::Vector4f *target = &this->to;
+    target->v = *to;
+    this->length = seconds;
     this->elapsed = 0.0f;
     if (seconds > 0.0f)
     {
-        this->current.v = *from;
+        Math::Vector4f *cur = &this->current;
+        cur->v = *from;
         this->active = 1;
         return;
     }
     this->current.v = *to;
-    static_cast<volatile unsigned char &>(this->active) = 0;
+    this->active = 0;
 }
 
 // From src/Core/0x0076EE60_Math_SineEaseVector.cpp

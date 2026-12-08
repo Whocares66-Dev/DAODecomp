@@ -631,9 +631,11 @@ void CastRecord::Reset()
     targetId = -1;
     result = 0x80000000;
     impactCounter = 1;
-    *(volatile float *)&location.x = 0.0f;
-    location.y = 0.0f;
-    location.z = 0.0f;
+    // HACK(0x00695420): the location alias keeps its three zero stores after the integer stores (on the member they are scheduled first)
+    Math::Vector4f &loc = location;
+    loc.x = 0.0f;
+    loc.y = 0.0f;
+    loc.z = 0.0f;
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -1452,9 +1454,11 @@ CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
     targetId = 0xffffffff;
     result = (int)0x80000000;
     impactCounter = 1;
-    *(volatile float *)&location.x = 0.0f;
-    location.y = 0.0f;
-    location.z = 0.0f;
+    // HACK(0x00696690): the location alias keeps its three zero stores after the integer stores (on the member they are scheduled first)
+    Math::Vector4f &loc = location;
+    loc.x = 0.0f;
+    loc.y = 0.0f;
+    loc.z = 0.0f;
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;

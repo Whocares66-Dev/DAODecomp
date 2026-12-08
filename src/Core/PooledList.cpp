@@ -279,8 +279,9 @@ void PooledList::PushFront(void *value)
     {
         tail = node;
     }
-    _ReadWriteBarrier();
-    count++;
+    // HACK(0x00A38430): the count alias keeps the increment after the if (on the member it is hoisted above the branch)
+    int &c = count;
+    c++;
 }
 
 // From src/Core/0x00A38470_PooledList_PushBack.cpp
@@ -300,7 +301,9 @@ void PooledList::PushBack(void *value)
     {
         unk0 = n;
     }
-    (*(volatile int *)&unk8)++;
+    // HACK(0x00A38470): the count alias keeps the increment after the if (on the member it is hoisted above the branch)
+    int &c = count;
+    c++;
 }
 
 // From src/Core/0x00A384B0_PooledList_InsertAfter.cpp

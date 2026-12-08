@@ -352,12 +352,11 @@ Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned int offset)
 // FUNCTION: 0x00A2AEE0
 void *Gff4::FlatFile::GetOffsetFirstRefAt(void *__restrict out, unsigned int offset)
 {
-    unsigned int k = *(volatile unsigned int *)&offset;
-    offset = k;
-    unsigned int *p = refs.Find(offset);
+    unsigned int key = offset;
+    unsigned int *p = refs.Find(key);
     unsigned int value = *(unsigned short *)p;
     FlatListRef *list = static_cast<FlatListRef *>(out);
-    list->offset = k;
+    list->offset = offset;
     list->file = this;
     list->index = value;
     return out;
