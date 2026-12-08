@@ -155,4 +155,3 @@ class MeleeRing
 };
 
 // The ring-table ids CCCreature::CreateMeleeRings reads (defined in MeleeRing.cpp, 0x00B230FC)
-extern const unsigned int s_ringTableIds[9];

@@ -6,8 +6,6 @@
 
 extern const double DAT_00ADE210;
 
-float ThreatTable::s_proximityMax = 100.0f;
-float ThreatTable::s_proximityRange = 60.0f;
 ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 
 static inline float TotalThreat(const ThreatEntry &entry)
@@ -145,6 +143,8 @@ static inline float PlanarDistance(__m128 difference, double z)
 // FUNCTION: 0x00741AC0
 void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
 {
+    static float s_proximityMax = 100.0f;
+    static float s_proximityRange = 60.0f;
     const Vec4 *volatile pos = position;
     // VC8 emits calls for these loop checks while inlining size() in the entry
     // lookups.

@@ -448,8 +448,6 @@ template <> inline __declspec(noinline) void FixedArray<std::pair<unsigned int, 
 }
 
 
-const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
-
 // From src/Game/0x007CB400_MeleeRing_BuildPlaces.cpp
 // FUNCTION: 0x007CB400
 void MeleeRing::BuildPlaces()

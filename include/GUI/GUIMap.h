@@ -40,7 +40,6 @@ class GUIMap : public GUIScene
     void EndMaskRender();             // 0x0072F1B0
     void ReleaseMaskResources();      // 0x0072F220
     void CreateMaskResources();       // 0x0072F5D0
-    static const wchar_t *s_maskName;
 
     bool maskActive; // +0xC0
     char padC1[3];

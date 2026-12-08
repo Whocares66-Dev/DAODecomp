@@ -7499,6 +7499,7 @@ bool CCCreature::IsPerceivingHostiles()
 // FUNCTION: 0x006AC2A0
 void CCCreature::CreateMeleeRings()
 {
+    static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
     static float s_meleeRingOffsetLimit = 0.5f;
     CCCreature *volatile self = this;
     unsigned int i;
