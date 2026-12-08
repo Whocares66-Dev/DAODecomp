@@ -1,13 +1,6 @@
 #pragma once
 #include <xmmintrin.h>
-
-struct AtmosphereVec4
-{
-    float x, y, z, w;
-    AtmosphereVec4() : x(0.0), y(0.0), z(0.0), w(1.0)
-    {
-    }
-};
+#include "Math/Point4f.h"
 
 class AtmosphereConstants
 {
@@ -20,8 +13,8 @@ class AtmosphereConstants
     int dirty;
     float m88;
     int pad8c;
-    AtmosphereVec4 v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110;
+    Math::Point4f v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110; // (0, 0, 0, 1) each: the constructor 0x00538370
     __m128 v120, v130, v140, v150;
-    AtmosphereVec4 v160;
+    Math::Point4f v160;
     void *owner;
 };

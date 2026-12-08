@@ -24,8 +24,8 @@ class AtmosphereSky
     int dirty;
     float m88;
     int pad8c;
-    AtmosphereVec4 v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110;
+    Math::Point4f v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110;
     __m128 v120, v130, v140, v150;
-    AtmosphereVec4 v160;
+    Math::Point4f v160;
 };
 typedef char AtmosphereSky_size[sizeof(AtmosphereSky) == 0x170 ? 1 : -1];
