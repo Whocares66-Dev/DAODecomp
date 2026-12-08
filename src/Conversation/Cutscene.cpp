@@ -300,7 +300,7 @@ typedef EC::Cutscene::Actor::ActionPlayMovie StdLayoutAnimateFace;
 
 typedef char StdOffset0_path[offsetof(StdLayoutAnimateFace, path) == 0x28 ? 1 : -1];
 
-typedef char StdOffset0_unk44[offsetof(StdLayoutAnimateFace, unk44) == 0x44 ? 1 : -1];
+typedef char StdOffset0_unk44[offsetof(StdLayoutAnimateFace, movieStarted) == 0x44 ? 1 : -1];
 
 typedef EC::Cutscene::Actor::ActionAnimateFace StdLayoutClass2;
 
@@ -1773,14 +1773,14 @@ void EC::Cutscene::Actor::ActionPlayMovie::Update(float dt, float tLocal)
 {
     if (actor->player->state != 5)
     {
-        if (unk44 == 0)
+        if (movieStarted == 0)
         {
             if (tLocal < 0.001 && tLocal - dt <= 0.0)
             {
                 Graphics::IMoviePlayer *m = g_graphics->GetMoviePlayer();
                 m->Play(path, false);
                 SoundManager::Get()->PlayOneShot(StringArgument(L"audio_categories/ducking/OnMovie"), 0, false, 0);
-                unk44 = 1;
+                movieStarted = 1;
             }
             Graphics::IMoviePlayer *m2 = g_graphics->GetMoviePlayer();
             m2->SetElapsedTime(tLocal);
@@ -1808,7 +1808,7 @@ void EC::Cutscene::Actor::ActionPlayMovie::Stop()
         Graphics::IMoviePlayer *m = g_graphics->GetMoviePlayer();
         m->Stop();
         SoundManager::Get()->StopByPath(StringArgument(L"audio_categories/ducking/OnMovie"));
-        unk44 = 0;
+        movieStarted = 0;
     }
 }
 
@@ -2256,7 +2256,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                         EclipseGame::Get() && static_cast<unsigned char>(EclipseGame::Get()->IsCapturingMovie())
                             ? 0
                             : voiceEvent;
-                    if (p->PlayAnimation(&facialAnimSetName, &facialAnimGroupName, sound, unk68, false))
+                    if (p->PlayAnimation(&facialAnimSetName, &facialAnimGroupName, sound, facialLevel, false))
                         isSpeaking = true;
                 }
             }
@@ -2309,7 +2309,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
     {
         FacialAnimation::FacialAnimationPlayer *p = actor->GetFacialAnimationPlayer();
         if (p)
-            p->SeekAnimation(&facialAnimSetName, &facialAnimGroupName, static_cast<double>(tLocal), unk68);
+            p->SeekAnimation(&facialAnimSetName, &facialAnimGroupName, static_cast<double>(tLocal), facialLevel);
     }
     if (isSpeaking)
     {
@@ -6071,7 +6071,7 @@ EC::Cutscene::Actor::ActionSpeakLine::ActionSpeakLine(Gff4::StructReader *reader
         voiceWasPlaying = 0;
         defaultByte = 0;
         Gff4::Field *byte = reader->GetTemplateView(&flagsView)->FindFieldById(0x15bc);
-        unk68 = reader->ReadByte(byte, &defaultByte);
+        facialLevel = reader->ReadByte(byte, &defaultByte);
         defaultByte = 0;
         byte = reader->GetTemplateView(&flagsView)->FindFieldById(0x15bd);
         isTextOnly = reader->ReadByte(byte, &defaultByte) != 0;
@@ -6408,7 +6408,7 @@ EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(Gff4::StructReader *reader
         Graphics::IMoviePlayer *m = g_graphics->GetMoviePlayer();
         m->Preload(&path);
     }
-    unk44 = 0;
+    movieStarted = 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
