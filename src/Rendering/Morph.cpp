@@ -465,8 +465,7 @@ void Morph::NodeInfo::VisitResources(Graphics::MemoryFootprintTally *visitor)
 {
     if (vertexStream)
     {
-        static_cast<D3DDriver::D3DVertexStream *>(vertexStream)
-            ->CollectResourceFootprint(visitor);
+        vertexStream->CollectResourceFootprint(visitor);
     }
 }
 

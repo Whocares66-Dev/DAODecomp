@@ -8,9 +8,9 @@ class MemoryFootprintTally;
 #include "GraphicsStructures/ObjectNode.h"
 #include "Quaternion.h"
 #include <stddef.h>
-namespace D3DDriver
+namespace Graphics
 {
-class D3DVertexStream;
+class VertexRenderStream;
 }
 
 namespace GraphicsStructures
@@ -41,8 +41,8 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
 
     float length;                                // +0x1AC
     void *segments;                              // +0x1B0
-    D3DDriver::D3DVertexStream *positionStream;  // +0x1B4
-    D3DDriver::D3DVertexStream *attributeStream; // +0x1B8
+    Graphics::VertexRenderStream *positionStream;  // +0x1B4
+    Graphics::VertexRenderStream *attributeStream; // +0x1B8
     int segmentCount;                            // +0x1BC
     bool enabled;                                // +0x1C0
     bool resetPending;                           // +0x1C1

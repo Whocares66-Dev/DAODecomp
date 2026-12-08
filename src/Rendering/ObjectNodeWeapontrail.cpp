@@ -146,7 +146,7 @@ ObjectNodeWeapontrail::~ObjectNodeWeapontrail()
 {
     ::operator delete(segments);
     Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-    driver->DestroyStream(static_cast<D3DDriver::D3DVertexStream *volatile &>(positionStream));
+    driver->DestroyStream(static_cast<Graphics::VertexRenderStream *volatile &>(positionStream));
     driver->DestroyStream(attributeStream);
 }
 
@@ -485,8 +485,7 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
     node->segmentCount = segments;
     node->segments = new TrailSegment[segments];
 
-    node->positionStream = static_cast<D3DDriver::D3DVertexStream *>(
-        driver->CreateVertexStream(0, node->segmentCount * sizeof(TrailSegment), 3, 1, false, false));
+    node->positionStream = driver->CreateVertexStream(0, node->segmentCount * sizeof(TrailSegment), 3, 1, false, false);
 
     TrailVertex *verts = static_cast<TrailVertex *>(::operator new(node->segmentCount * 2 * sizeof(TrailVertex)));
     for (int i = 0; i < node->segmentCount; ++i)
@@ -498,8 +497,8 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
         verts[i * 2 + 1].color = 0xffffffff;
         verts[i * 2 + 1].v = 1.0f;
     }
-    node->attributeStream = static_cast<D3DDriver::D3DVertexStream *>(
-        driver->CreateVertexStream(verts, node->segmentCount * 2 * sizeof(TrailVertex), 2, 1, false, false));
+    node->attributeStream =
+        driver->CreateVertexStream(verts, node->segmentCount * 2 * sizeof(TrailVertex), 2, 1, false, false);
     ::operator delete(verts);
 
     Renderer::VertexStreamEntry positions;

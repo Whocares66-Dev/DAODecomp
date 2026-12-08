@@ -11,6 +11,7 @@ class VertexRenderStream : public RenderStream
 {
   public:
     virtual ~VertexRenderStream() = 0;
+    virtual IDirect3DVertexBuffer9 *GetVertexBuffer() = 0; // slot 7
 };
 
 inline VertexRenderStream::~VertexRenderStream()
@@ -28,19 +29,10 @@ class D3DVertexStream : public Graphics::VertexRenderStream
     {
     }
     virtual ~D3DVertexStream() = 0;
-    virtual int GetStreamFlags()
-    {
-        return unk4;
-    }
-    virtual void *Lock(unsigned, unsigned, unsigned) = 0;
-    virtual void Unlock() = 0;
-    virtual unsigned int GetBufferSize()
+    virtual unsigned int GetSizeInBytes() // slot 4, folded Stub::GetDword_0x1C at 0x0086A210
     {
         return bufferSize;
     }
-    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *) = 0;
-    virtual char *GetShadowCopy() = 0;
-    virtual IDirect3DVertexBuffer9 *GetVertexBuffer() = 0;
     unsigned int bufferSize;
 };
 inline D3DVertexStream::~D3DVertexStream()

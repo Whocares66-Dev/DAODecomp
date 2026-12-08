@@ -85,11 +85,11 @@ void ObjectNodeMeshBlueprint::CollectResourceFootprint(Graphics::MemoryFootprint
     Graphics::MemoryFootprintTally *tally = collector;
     if (indexBuffer != 0)
     {
-        static_cast<Graphics::IndexRenderStream *>(indexBuffer)->CollectResourceFootprint(tally);
+        indexBuffer->CollectResourceFootprint(tally);
     }
     if (vertexBuffer != 0)
     {
-        static_cast<D3DDriver::D3DVertexStream *>(vertexBuffer)->CollectResourceFootprint(tally);
+        vertexBuffer->CollectResourceFootprint(tally);
     }
 }
 
@@ -741,7 +741,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
         void *destination = driver->LockBuffer(targetStream, 0, 0, 1);
         memcpy(destination, blendedVertices, bytes);
         driver->UnlockBuffer(info->vertexStream);
-        D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(info->vertexStream);
+        Graphics::VertexRenderStream *stream = info->vertexStream;
         stream->t.b = 0;
         stream->t.a = 0;
         stream->t.c = 1;

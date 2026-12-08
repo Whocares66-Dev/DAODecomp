@@ -22,9 +22,9 @@ namespace Physics
 {
 struct MeshFootprint;
 }
-namespace D3DDriver
+namespace Graphics
 {
-class D3DVertexStream;
+class VertexRenderStream;
 }
 namespace GraphicsStructures
 {
@@ -135,7 +135,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     Math::Sphere clothBounds;                 // +0x450
     char *workingVertices;                    // +0x480
     unsigned int restVertexCount;             // +0x484 structs.csv
-    D3DDriver::D3DVertexStream *vertexBuffer; // +0x488
+    Graphics::VertexRenderStream *vertexBuffer; // +0x488
     Graphics::IndexRenderStream *indexBuffer; // +0x48C
     bool windEnabled;                         // +0x490 structs.csv
     char pad_0491[0x3];                       // +0x491 nothing proves a field here
