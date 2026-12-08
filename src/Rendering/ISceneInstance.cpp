@@ -1287,10 +1287,7 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
                 // Object's IBaseObject interface starts at +8.
                 if (((IBaseObject *)(objectBase + 8))->GetFlags() & 1)
                 {
-                    // IRenderable slot 1 (signature not settled in IRenderable.h) returns
-                    // the renderable's items
-                    typedef void *(__thiscall * ItemsFn)(IRenderable *);
-                    queue->AddAll(((ItemsFn)(*(void ***)(objectBase + 4))[1])((IRenderable *)(objectBase + 4)));
+                    queue->AddAll(((IRenderable *)(objectBase + 4))->GetRenderableNodes());
                 }
             }
         }
