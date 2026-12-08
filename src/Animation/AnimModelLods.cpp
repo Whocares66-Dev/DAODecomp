@@ -32,7 +32,7 @@ typedef AnimModelLods::ModelMap::Tree LodModelMap;
 static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelMap &mapField)
 {
     LodModelMap &models = mapField.entries;
-    const int count = static_cast<int>(models.size());
+    const int count = (models.size());
     for (int i = 0; i < count; ++i)
     {
         self->Queue(models[i]);
@@ -237,7 +237,7 @@ void AnimModelLods::Queue(Graphics::IBaseObject *model)
         if ((int)Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
         {
             Multithreading::Task *task = new ModelDeleteTask(model);
-            reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(task, 0);
+            (Multithreading::ThreadManager::Get())->QueueTask(task, 0);
             return;
         }
         delete model;

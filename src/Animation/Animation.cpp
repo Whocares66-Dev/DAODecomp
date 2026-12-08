@@ -200,18 +200,18 @@ void AnimationController::AccumulateWeightedVector3(void *accum, void *sample, f
     t.x = a->x * tw;
     t.y = a->y * tw;
     t.z = a->z * tw;
-    *(__m128 *)a = *(__m128 *)&t;
+    a->v = t.v;
     float sum = *pw + weight;
     *pw = sum;
     Math::Vector4f t2;
     ScaleXYZ(t2, *s, weight);
-    __m128 acc = _mm_add_ps(*(__m128 *)a, *(__m128 *)&t2);
+    __m128 acc = _mm_add_ps(a->v, t2.v);
     Math::Vector4f t3;
-    *(__m128 *)&t3 = acc;
+    t3.v = acc;
     float r = 1.0f / sum;
     Math::Vector4f u;
     ScaleXYZ(u, t3, r);
-    *(__m128 *)a = *(__m128 *)&u;
+    a->v = u.v;
 }
 
 // FUNCTION: 0x008110F0
@@ -237,7 +237,7 @@ void *AnimationController::AccumulateWeightedRotation(void *accum, void *quat, f
     Quaternion buf;
     float d;
     *(volatile float *)&d = sum;
-    _mm_store_ss(&buf.x, _mm_rcp_ss(_mm_load_ss((float *)&d)));
+    _mm_store_ss(&buf.x, _mm_rcp_ss(_mm_load_ss(&d)));
     buf.x = (float)((2.0 - d * buf.x) * buf.x);
     float y = (float)(buf.x * (2.0 - buf.x * d));
     float t = weight * y;
@@ -300,7 +300,7 @@ float AnimationController::SampleFloatTrack(unsigned int time, unsigned short *c
 {
     float local;
     reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair(
-        static_cast<void *>(&time), static_cast<void *>(&local), (float *)&cache, (unsigned short)time, cache);
+        (&time), (&local), (float *)&cache, (unsigned short)time, cache);
     float x = *(float *)&cache;
     float t = *(float *)&time;
     return (1.0f - x) * t + local * x;
@@ -539,7 +539,7 @@ void *AnimationController::SampleVector4Track(void *out, unsigned int time, unsi
     Math::Float4 key1;
     SampleWork w;
     reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair(
-        static_cast<void *>(&key0), static_cast<void *>(&key1), (float *)&cache, (unsigned short)time, cache);
+        (&key0), (&key1), (float *)&cache, (unsigned short)time, cache);
     w.a.x = key0.x;
     w.a.y = key0.y;
     w.a.z = key0.z;

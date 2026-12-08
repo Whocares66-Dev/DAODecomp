@@ -44,7 +44,7 @@ done:
 LeanController::LeanController() : direction(0.0f, 0.0f, 0.0f)
 {
     __declspec(align(16)) Math::Vector4f v(0.0f, 0.0f, 0.0f);
-    _mm_store_ps((float *)&direction, *(__m128 *)&v);
+    _mm_store_ps((float *)&direction, v.v);
     lean = 0.0f;
     decayStep = 0.0f;
     hasDirection = 0;
@@ -147,7 +147,7 @@ float LeanController::Update(unsigned int dtMs, void *headingData)
 void LeanController::Reset()
 {
     __declspec(align(16)) Math::Vector4f v(0.0f, 0.0f, 0.0f);
-    _mm_store_ps((float *)&direction, *(__m128 *)&v);
+    _mm_store_ps((float *)&direction, v.v);
     lean = 0.0f;
     decayStep = 0.0f;
     hasDirection = 0;

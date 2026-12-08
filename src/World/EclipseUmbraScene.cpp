@@ -50,22 +50,22 @@ float g_cutoffFade = 1.0f;
 inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)
 {
     const CollisionObject *src = &source;
-    rows[0] = src->rows[0];
-    rows[1] = src->rows[1];
-    rows[2] = src->rows[2];
-    rows[3] = src->rows[3];
-    rows[4] = src->rows[4];
-    rows[5] = src->rows[5];
-    rows[6] = src->rows[6];
-    rows[7] = src->rows[7];
-    rows[8] = src->rows[8];
-    rows[9] = src->rows[9];
-    rows[10] = src->rows[10];
-    rows[11] = src->rows[11];
-    rows[12] = src->rows[12];
-    rows[13] = src->rows[13];
-    rows[14] = src->rows[14];
-    rows[15] = src->rows[15];
+    matrices[0].row[0] = src->matrices[0].row[0];
+    matrices[0].row[1] = src->matrices[0].row[1];
+    matrices[0].row[2] = src->matrices[0].row[2];
+    matrices[0].row[3] = src->matrices[0].row[3];
+    matrices[1].row[0] = src->matrices[1].row[0];
+    matrices[1].row[1] = src->matrices[1].row[1];
+    matrices[1].row[2] = src->matrices[1].row[2];
+    matrices[1].row[3] = src->matrices[1].row[3];
+    matrices[2].row[0] = src->matrices[2].row[0];
+    matrices[2].row[1] = src->matrices[2].row[1];
+    matrices[2].row[2] = src->matrices[2].row[2];
+    matrices[2].row[3] = src->matrices[2].row[3];
+    matrices[3].row[0] = src->matrices[3].row[0];
+    matrices[3].row[1] = src->matrices[3].row[1];
+    matrices[3].row[2] = src->matrices[3].row[2];
+    matrices[3].row[3] = src->matrices[3].row[3];
     return *this;
 }
 

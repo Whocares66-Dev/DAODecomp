@@ -255,7 +255,7 @@ bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::V
 {
     float zero = 0.0f;
     if (angle >= zero && angle <= 180.0f &&
-        (char)WithinRadius2D((const Math::Vector4f *)point, radius, (const Math::Vector4f *)origin, reach))
+        (char)WithinRadius2D(point, radius, origin, reach))
     {
         float heading = Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(facing));
         float halfAngle = (float)(angle * 0.5);

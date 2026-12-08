@@ -20,13 +20,13 @@ class RootMotion
     void Init(const Math::Vector4f *, const Vector3 *);
     void Reset();
     void SetYawScale(float);
-    void AddRotation(const Math::Vector4f *); // 0x00A65E60
+    void AddRotation(const Quaternion *); // 0x00A65E60
                                               // Quaternion::FromYawPitchRoll result)
     bool Update(Math::Vector4f *, Math::Vector4f *, int);
     void Rebase(Math::Vector4f *, Math::Vector4f *);
     Math::Vector4f position;           // +0x00 x, y, z zeroed by the constructor
-    Math::Vector4f baseOrientation;    // +0x10 the identity quaternion after the constructor
-    Math::Vector4f currentOrientation; // +0x20
+    Quaternion baseOrientation;          // +0x10 the identity quaternion after the constructor
+    Quaternion currentOrientation;       // +0x20
     float playRate;
     float translationScale, yawScale;
     int clipTimeMs;

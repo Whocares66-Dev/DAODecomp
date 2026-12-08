@@ -579,7 +579,7 @@ Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *param_1, unsigned int *pa
     (*pp)->Add(&b, (const Math::Vector4f *)this);
 
     *(__m128 *)&r = _mm_add_ps(*(__m128 *)&a, *(__m128 *)&b);
-    Vector3::DivideScalar(&param_1->x, &r.x, 2.0f);
+    Vector3::DivideScalar(param_1, &r, 2.0f);
     return param_1;
 }
 

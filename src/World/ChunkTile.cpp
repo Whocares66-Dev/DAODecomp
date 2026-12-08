@@ -1048,7 +1048,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             parent->GetRoomBoundsMax(&defA, roomId);
             SetBounds(&pos, &defA);
             tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
-            Math::Vector4f *d = static_cast<Math::Vector4f *>(Vector3::DivideScalar(&scratch.view, &tmp, 2.0f));
+            Math::Vector4f *d = Vector3::DivideScalar(reinterpret_cast<Math::Vector4f *>(&scratch.view), &tmp, 2.0f);
             *reinterpret_cast<__m128 *>(&layoutBoundsCenter) = d->v;
         }
         unsigned char def = 1;

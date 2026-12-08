@@ -4705,7 +4705,8 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
     work.PrepareOffset();
     work.perpendicular.x = -work.direction.y;
     work.ScalePerpendicular(work.direction.x);
-    Vector3::DivideScalar(&work.direction, &work.perpendicular, 2.0f);
+    Vector3::DivideScalar(reinterpret_cast<Math::Vector4f *>(&work.direction),
+                          reinterpret_cast<const Math::Vector4f *>(&work.perpendicular), 2.0f);
 
     int result = WalkSegment(start, end, height, work.collision);
     if (result == 1)

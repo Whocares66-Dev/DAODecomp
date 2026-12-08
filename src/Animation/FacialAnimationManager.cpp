@@ -307,8 +307,8 @@ OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
         *(volatile int *)&buf.length = 0;
         OC3Ent::Face::FxFree(old, oldSize);
     }
-    ((char *)buf.data)[buf.length] = 0;
-    return FxWString((const char *)buf.data);
+    (buf.data)[buf.length] = 0;
+    return FxWString(buf.data);
 }
 
 // FUNCTION: 0x0084CB60

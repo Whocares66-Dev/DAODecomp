@@ -56,8 +56,8 @@ void RootMotion::Start(AnimClip *clip, void *pos, void *orientation, float rate)
     {
         this->clip = 0;
     }
-    *(__m128 *)&position = *(__m128 *)pos;
-    *(Quaternion *)&baseOrientation =
+    position.v = *(__m128 *)pos;
+    baseOrientation =
         Quaternion::FromYawPitchRoll(Quaternion::Yaw((Quaternion *)orientation), 0.0f, 0.0f);
     currentOrientation.x = baseOrientation.x;
     currentOrientation.y = baseOrientation.y;
@@ -72,8 +72,8 @@ void RootMotion::Start(AnimClip *clip, void *pos, void *orientation, float rate)
 // FUNCTION: 0x00A65C80
 void RootMotion::Init(const Math::Vector4f *src, const Vector3 *v)
 {
-    *(__m128 *)&position = *(const __m128 *)src;
-    *(Quaternion *)&baseOrientation = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*v), 0.0f, 0.0f);
+    position.v = src->v;
+    baseOrientation = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*v), 0.0f, 0.0f);
     currentOrientation.x = baseOrientation.x;
     currentOrientation.y = baseOrientation.y;
     currentOrientation.z = baseOrientation.z;
@@ -117,7 +117,7 @@ void RootMotion::SetYawScale(float scale)
             float rollT = (float)((yawScale - 1.0) * Quaternion::Roll(local));
             Quaternion q = Quaternion::FromYawPitchRoll(yawT, pitchT, rollT);
             Quaternion m;
-            Math::Vector4f *p = (Math::Vector4f *)Quaternion::Multiply(&m, q, *(const Quaternion *)&baseOrientation);
+            Math::Vector4f *p = (Math::Vector4f *)Quaternion::Multiply(&m, q, baseOrientation);
             currentOrientation.x = p->x;
             currentOrientation.y = p->y;
             currentOrientation.z = p->z;
@@ -135,18 +135,17 @@ void RootMotion::SetYawScale(float scale)
 
 // From src/Animation/0x00A65E60_RootMotion_AddRotation.cpp
 // FUNCTION: 0x00A65E60
-void RootMotion::AddRotation(const Math::Vector4f *rot)
+void RootMotion::AddRotation(const Quaternion *rot)
 {
     Quaternion tmp;
-    Math::Vector4f *dst = &baseOrientation;
-    Math::Vector4f *p =
-        (Math::Vector4f *)Quaternion::Multiply(&tmp, *(const Quaternion *)rot, *(const Quaternion *)dst);
+    Quaternion *dst = &baseOrientation;
+    Quaternion *p = Quaternion::Multiply(&tmp, *rot, *dst);
     dst->x = p->x;
     dst->y = p->y;
     dst->z = p->z;
     dst->w = p->w;
     dst = &currentOrientation;
-    p = (Math::Vector4f *)Quaternion::Multiply(&tmp, *(const Quaternion *)rot, *(const Quaternion *)dst);
+    p = Quaternion::Multiply(&tmp, *rot, *dst);
     dst->x = p->x;
     dst->y = p->y;
     dst->z = p->z;
@@ -190,27 +189,27 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
 
                     Math::Vector4f *nn = Vector3::Normalized(&temp, &d);
 
-                    *(__m128 *)&d = *(__m128 *)nn;
+                    d.v = nn->v;
                     float s = mag * ratio;
 
                     temp.x = d.x * s;
                     temp.y = d.y * s;
                     temp.z = d.z * s;
-                    *(__m128 *)&position = _mm_add_ps(*(__m128 *)&position, *(__m128 *)&temp);
+                    position.v = _mm_add_ps(position.v, temp.v);
                 }
             }
             if (hasTargetYaw)
             {
 
                 new ((Quaternion *)&temp) Quaternion(Quaternion::FromYawPitchRoll(targetYaw, 0.0f, 0.0f));
-                Quaternion *orientation = (Quaternion *)&baseOrientation;
+                Quaternion *orientation = &baseOrientation;
                 Quaternion *conj = orientation->Conjugate((Quaternion *)&extra);
                 Quaternion::Multiply((Quaternion *)&d, *(Quaternion *)&temp, *conj);
                 float fVar8 = Quaternion::Yaw(orientation);
                 float fVar9 = Quaternion::Yaw((Quaternion *)&d);
                 if ((float)fabs(fVar9) > 0.000001f)
                 {
-                    Math::Vector4f *p = (Math::Vector4f *)new ((Quaternion *)&extra)
+                    Quaternion *p = new ((Quaternion *)&extra)
                         Quaternion(Quaternion::FromYawPitchRoll((float)(fVar9 * ratio) + fVar8, 0.0f, 0.0f));
                     orientation->x = p->x;
                     orientation->y = p->y;
@@ -228,10 +227,10 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
                 wrapped = true;
             }
 
-            Math::Vector4f *src;
+            Quaternion *src;
             if (hasTargetYaw)
             {
-                src = (Math::Vector4f *)new ((Quaternion *)&extra)
+                src = new ((Quaternion *)&extra)
                     Quaternion(Quaternion::FromYawPitchRoll(targetYaw, 0.0f, 0.0f));
             }
             else
@@ -254,13 +253,13 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
         {
             if (hasTargetPosition)
             {
-                *(__m128 *)posOut = *(__m128 *)&position;
+                posOut->v = position.v;
                 result = true;
             }
             if (hasTargetYaw)
             {
-                Vector3 *r = ((Quaternion *)&baseOrientation)->GetYAxis((Vector3 *)&extra);
-                *(__m128 *)oriOut = *(__m128 *)r;
+                Vector3 *r = (&baseOrientation)->GetYAxis((Vector3 *)&extra);
+                oriOut->v = *(__m128 *)r;
                 result = true;
             }
         }
@@ -279,16 +278,16 @@ void RootMotion::Rebase(Math::Vector4f *a, Math::Vector4f *b)
         v.x = 0;
         v.y = 0;
         v.z = 0;
-        clip->GetGobTranslation(clipTimeMs, reinterpret_cast<Vector3 *>(&v));
+        clip->GetGobTranslation(clipTimeMs, (&v));
         s = translationScale;
         Math::Vector4f buf;
         Math::Vector4f *r = (Math::Vector4f *)Quaternion::RotateVector(
-            (Vector3 *)&buf, (const Quaternion *)&baseOrientation, (const Vector3 *)&v);
+            &buf, &baseOrientation, (const Vector3 *)&v);
         Math::Vector4f d;
         d.x = r->x * s;
         d.y = r->y * s;
         d.z = r->z * s;
-        *(__m128 *)&position = _mm_sub_ps(*(__m128 *)a, *(__m128 *)&d);
+        position.v = _mm_sub_ps(a->v, d.v);
     }
 }
 

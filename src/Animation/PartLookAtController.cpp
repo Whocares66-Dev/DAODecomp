@@ -182,7 +182,7 @@ void PartLookAtController::StartClips()
                                 true);
         // Update takes the four rotation components as a single x86 stack argument.
         typedef void (PartLookAtController::*UpdateWithRotation)(float, Quaternion, bool);
-        const UpdateWithRotation update = reinterpret_cast<UpdateWithRotation>(&PartLookAtController::Update);
+        const UpdateWithRotation update = (&PartLookAtController::Update);
         (this->*update)(0.0f, rotation, true);
     }
 }

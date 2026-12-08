@@ -128,7 +128,7 @@ void Math::Sphere::TransformPositionInPlace(float *matrix)
     res.z = r[2];
     res.w = r[3];
     res.NormalizeW();
-    *(__m128 *)&center = *(__m128 *)&res;
+    center.v = res.v;
 }
 
 // From src/Rendering/0x0053DF30_RandomSignedUnitFloat.cpp

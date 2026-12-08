@@ -1,5 +1,6 @@
 #pragma once
 #include <xmmintrin.h>
+#include "Math/Matrix4x4f.h"
 
 namespace Math
 {
@@ -16,14 +17,10 @@ class CollisionObject
     virtual int vf08();
     virtual bool vf0C(void *a, void *b, void *c) = 0;
     virtual bool IntersectSegment(void *from, void *to, void *hit, void *params, void *p5) = 0;
-    virtual void SetMatrixA(void *matrix);
-    virtual void SetMatrixB(void *matrix);
+    virtual void SetMatrixA(const Matrix4x4f *matrix);
+    virtual void SetMatrixB(const Matrix4x4f *matrix);
     CollisionObject &operator=(const CollisionObject &source);
-    // Four 64-byte matrices at +0x10. Integer storage preserves the stack-buffer
-    // classification of the original callers while retaining 16-byte alignment.
-    union {
-        __declspec(align(16)) int matrices[64];
-        __m128 rows[16];
-    };
+    // Four 64-byte matrices at +0x10: the world transform and its inverse, then the same for the second pair.
+    Matrix4x4f matrices[4];
 };
 } // namespace Math

@@ -27,8 +27,8 @@ class AABB : public CollisionObject
     AABB &operator=(const AABB &source);
     void UpdateCenter();
     float DistanceSquared(const Vector4f *p);
-    void Merge(float *min3, float *max3);
-    void GetCenter(void *out);
+    void Merge(const Vector4f *min3, const Vector4f *max3);
+    void GetCenter(Vector4f *out);
     static float s_infinity;
     void SetFromPoints(void *points, unsigned int stride, unsigned int count);
 };

@@ -207,7 +207,7 @@ unsigned char SyncAlign::StepToGoal(float dt, Math::Vector4f *pos, Quaternion *r
         step = speed * dt < length ? speed * dt : length;
         float t = 1.0f < step / length ? 1.0f : step / length;
         Quaternion tmp;
-        Quaternion *q = Quaternion::Slerp(&tmp, (const Quaternion *)rot, (const Quaternion *)goalRot, t);
+        Quaternion *q = Quaternion::Slerp(&tmp, rot, goalRot, t);
         r.x = q->x;
         r.y = q->y;
         done = 0;
@@ -348,7 +348,7 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *pos, Quaternion *inpu
         record->ownRootNode->GetWorldRotation(&work.x);
 
         float ownYaw = Quaternion::Yaw(reinterpret_cast<Quaternion *>(&work));
-        float delta = static_cast<double>(ownYaw) - Quaternion::Yaw(rotation);
+        float delta = (ownYaw) - Quaternion::Yaw(rotation);
         float yaw = Quaternion::Yaw(reinterpret_cast<Quaternion *>(&nodeTransform)) - delta;
         goalRot = *new (reinterpret_cast<Quaternion *>(&difference))
                       Quaternion(Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f));

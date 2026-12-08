@@ -110,7 +110,7 @@ int Multithreading::TaskGroup::GetStageCount()
     {
         return 0;
     }
-    return static_cast<int>(tasks.RawLast() - first);
+    return (tasks.RawLast() - first);
 }
 
 // FUNCTION: 0x004D7E60

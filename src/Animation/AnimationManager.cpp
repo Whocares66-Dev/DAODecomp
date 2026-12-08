@@ -139,7 +139,7 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
     res = Resources::Find(evtName, DAT_00AF046C);
     if (res.resource != 0)
     {
-        unsigned int size = static_cast<unsigned int>(res.Size());
+        unsigned int size = (res.Size());
         Gff4::ImageView image(res.Data(), size);
         if (image.IsValid())
         {
@@ -152,7 +152,7 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
                 for (unsigned int i = 0; i < (list.first ? *list.first : 0); ++i)
                 {
                     element = list.GetStructElement(i);
-                    if (ReadDwordAt(&element, 1, 0) == static_cast<unsigned int>(eventId))
+                    if (ReadDwordAt(&element, 1, 0) == (eventId))
                     {
                         return ReadDoubleAt(&element, 0, 0.0);
                     }
@@ -209,9 +209,9 @@ void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
         *b += subB;
     }
 
-    *a += static_cast<int>(CallListSize(&listA0)) * 4;
+    *a += (CallListSize(&listA0)) * 4;
     int prev = *a;
-    *a = prev + static_cast<int>(CallListSize(&listB0)) * 4;
+    *a = prev + (CallListSize(&listB0)) * 4;
 }
 
 // FUNCTION: 0x0080E8C0

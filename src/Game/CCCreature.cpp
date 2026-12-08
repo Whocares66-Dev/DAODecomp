@@ -12437,7 +12437,7 @@ void CCCreature::UpdateMovement(float dt)
                         float targetYaw = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(u.direction));
                         float targetPitch = Vector3::Elevation(reinterpret_cast<const Vector3 *>(&u.direction));
                         Quaternion rotation = Quaternion::FromYawPitchRoll(targetYaw - yaw, targetPitch - pitch, 0.0f);
-                        root->AddRotation(reinterpret_cast<const Math::Vector4f *>(&rotation));
+                        root->AddRotation(&rotation);
                     }
                 }
             }

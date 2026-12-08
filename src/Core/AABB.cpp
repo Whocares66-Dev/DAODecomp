@@ -33,11 +33,10 @@ namespace Geometry
 namespace Math
 {
 // FUNCTION: 0x004D2A60
-void CollisionObject::SetMatrixA(void *matrix)
+void CollisionObject::SetMatrixA(const Matrix4x4f *src)
 {
-    Matrix4x4f *src = (Matrix4x4f *)matrix;
-    Matrix4x4f *d = (Matrix4x4f *)matrices;
-    Matrix4x4f &inv = ((Matrix4x4f *)matrices)[1];
+    Matrix4x4f *d = &matrices[0];
+    Matrix4x4f &inv = matrices[1];
     d->row[0] = src->row[0];
     d->row[1] = src->row[1];
     d->row[2] = src->row[2];
@@ -51,11 +50,10 @@ void CollisionObject::SetMatrixA(void *matrix)
 }
 
 // FUNCTION: 0x004D2AD0
-void CollisionObject::SetMatrixB(void *matrix)
+void CollisionObject::SetMatrixB(const Matrix4x4f *src)
 {
-    Matrix4x4f *src = (Matrix4x4f *)matrix;
-    Matrix4x4f *d = ((Matrix4x4f *)matrices) + 2;
-    Matrix4x4f &invB = ((Matrix4x4f *)matrices)[3];
+    Matrix4x4f *d = &matrices[2];
+    Matrix4x4f &invB = matrices[3];
     d->row[0] = src->row[0];
     d->row[1] = src->row[1];
     d->row[2] = src->row[2];
@@ -120,10 +118,10 @@ float Math::AABB::DistanceSquared(const Vector4f *p)
     Vector4f center;
     Vector4f ext;
     Vector4f half;
-    *(__m128 *)&sum = _mm_add_ps(*(__m128 *)&min, *(__m128 *)&max);
+    sum.v = _mm_add_ps(min.v, max.v);
     Vector3::DivideScalar(&center, &sum, 2.0f);
-    *(__m128 *)&sum = _mm_sub_ps(*(__m128 *)p, *(__m128 *)&center);
-    *(__m128 *)&ext = _mm_sub_ps(*(__m128 *)&max, *(__m128 *)&min);
+    sum.v = _mm_sub_ps(p->v, center.v);
+    ext.v = _mm_sub_ps(max.v, min.v);
     Vector3::DivideScalar(&half, &ext, 2.0f);
     float t;
     if (sum.x > half.x)
@@ -170,61 +168,61 @@ float Math::AABB::DistanceSquared(const Vector4f *p)
 
 // From src/Core/0x004D2EB0_Math_AABB_Merge.cpp
 // FUNCTION: 0x004D2EB0
-void Math::AABB::Merge(float *min3, float *max3)
+void Math::AABB::Merge(const Vector4f *min3, const Vector4f *max3)
 {
     float fVar1;
-    if (min.x < min3[0])
+    if (min.x < min3->x)
     {
         fVar1 = min.x;
     }
     else
     {
-        fVar1 = min3[0];
+        fVar1 = min3->x;
     }
     min.x = fVar1;
-    if (min.y < min3[1])
+    if (min.y < min3->y)
     {
         fVar1 = min.y;
     }
     else
     {
-        fVar1 = min3[1];
+        fVar1 = min3->y;
     }
     min.y = fVar1;
-    if (min.z < min3[2])
+    if (min.z < min3->z)
     {
         fVar1 = min.z;
     }
     else
     {
-        fVar1 = min3[2];
+        fVar1 = min3->z;
     }
     min.z = fVar1;
-    if (max.x > max3[0])
+    if (max.x > max3->x)
     {
         fVar1 = max.x;
     }
     else
     {
-        fVar1 = max3[0];
+        fVar1 = max3->x;
     }
     max.x = fVar1;
-    if (max.y > max3[1])
+    if (max.y > max3->y)
     {
         fVar1 = max.y;
     }
     else
     {
-        fVar1 = max3[1];
+        fVar1 = max3->y;
     }
     max.y = fVar1;
-    if (max.z > max3[2])
+    if (max.z > max3->z)
     {
         fVar1 = max.z;
     }
     else
     {
-        fVar1 = max3[2];
+        fVar1 = max3->z;
     }
     max.z = fVar1;
     UpdateCenter();
@@ -232,9 +230,9 @@ void Math::AABB::Merge(float *min3, float *max3)
 
 // From src/Core/0x004D2FE0_Math_AABB_GetCenter.cpp
 // FUNCTION: 0x004D2FE0
-void Math::AABB::GetCenter(void *out)
+void Math::AABB::GetCenter(Vector4f *out)
 {
-    *(__m128 *)out = *(__m128 *)&center;
+    out->v = center.v;
 }
 
 // From src/Core/0x004D3000_Math_AABB_SetFromPoints.cpp
@@ -248,7 +246,7 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
     mn.w = 1.0f;
     mn.NormalizeW();
     float neg = -s_infinity;
-    *(__m128 *)&min = *(__m128 *)&mn;
+    min.v = mn.v;
 
     Vector4f mx;
     mn.x = neg;
@@ -259,7 +257,7 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
     mx.z = ((volatile Vector4f *)&mn)->z;
     mx.w = 1.0f;
     mx.NormalizeW();
-    *(__m128 *)&max = *(__m128 *)&mx;
+    max.v = mx.v;
 
     if (count > 0)
     {
@@ -322,13 +320,13 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
     p.z = ((float *)from)[2];
     p.w = 1.0f;
 
-    Matrix4x4f::MultiplyVector4(&v.a.x, (float *)&matrices[16], &p.x);
+    Matrix4x4f::MultiplyVector4(&v.a.x, matrices[1].m, &p.x);
     p.x = ((float *)to)[0];
     p.y = ((float *)to)[1];
     p.z = ((float *)to)[2];
     p.w = 1.0f;
 
-    Matrix4x4f::MultiplyVector4(&v.b.x, (float *)&matrices[16], &p.x);
+    Matrix4x4f::MultiplyVector4(&v.b.x, matrices[1].m, &p.x);
     float invB = (v.b.w != 0.0f) ? 1.0f / v.b.w : 1.0f;
 
     v.q.x = v.b.x * invB;
@@ -346,16 +344,16 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
         v.q.z = ((float *)hit)[2];
         v.q.w = 1.0f;
 
-        float *result = Matrix4x4f::MultiplyVector4(&v.c.x, (float *)matrices, &v.q.x);
+        float *result = Matrix4x4f::MultiplyVector4(&v.c.x, matrices[0].m, &v.q.x);
         p.x = result[0];
         p.y = result[1];
         p.z = result[2];
         p.w = result[3];
         p.NormalizeW();
-        *(__m128 *)hit = *(__m128 *)&p;
+        *(__m128 *)hit = p.v;
         if (params == 0 || ((char *)params)[6] != 1)
         {
-            *(__m128 *)to = *(__m128 *)&p;
+            *(__m128 *)to = p.v;
         }
     }
     return ok;

@@ -38,7 +38,7 @@ unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const flo
             half = 0;
             half |= (*reinterpret_cast<const unsigned int *>(&source[i]) >> 16) & 0x8000;
 
-            int exponent = static_cast<int>((*reinterpret_cast<const unsigned int *>(&source[i]) >> 23) & 0xff) - 112;
+            int exponent = ((*reinterpret_cast<const unsigned int *>(&source[i]) >> 23) & 0xff) - 112;
             if (exponent < 0)
             {
                 exponent = 0;
@@ -61,7 +61,7 @@ unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const flo
                 }
             }
             half |= static_cast<unsigned short>(exponentBits);
-            half |= static_cast<unsigned short>(mantissa);
+            half |= (mantissa);
             ++i;
         } while (i < count);
     }
