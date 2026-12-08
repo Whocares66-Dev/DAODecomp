@@ -429,7 +429,7 @@ CSpeedTreeAllocator *CSpeedTreeAllocator::DeletingDestructor(unsigned char flags
 }
 
 // FUNCTION: 0x0052BE60
-void __cdecl SpeedTree::PackVec3ToHalf4(void *dst, float *src, int count)
+void __cdecl SpeedTree::PackVec3ToHalf4(unsigned short *dst, const float *src, int count)
 {
     if (count > 0)
     {
@@ -440,8 +440,8 @@ void __cdecl SpeedTree::PackVec3ToHalf4(void *dst, float *src, int count)
             v[1] = src[1];
             v[2] = src[2];
             v[3] = 1.0f;
-            Math::FloatsToHalfFloats((unsigned short *)dst, v, 4);
-            dst = (char *)dst + 8;
+            Math::FloatsToHalfFloats(dst, v, 4);
+            dst += 4;
             src += 3;
         } while (--count != 0);
     }
@@ -929,16 +929,16 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                         {
                             do
                             {
-                                char *dst = dest + meshBytes + leafOffset + lodOffset;
-                                SpeedTree::PackVec3ToHalf4(dst, const_cast<float *>(mesh->positions[j]), 1);
-                                SpeedTree::PackVec3ToHalf4(dst + 8, const_cast<float *>(mesh->normals[j]), 1);
+                                unsigned short *vertex =
+                                    reinterpret_cast<unsigned short *>(dest + meshBytes + leafOffset + lodOffset);
+                                SpeedTree::PackVec3ToHalf4(vertex, mesh->positions[j], 1);
+                                SpeedTree::PackVec3ToHalf4(vertex + 4, mesh->normals[j], 1);
                                 float tangentFrameX[4];
                                 tangentFrameX[0] = leaves->tangents[i * 12];
                                 tangentFrameX[1] = leaves->binormals[i * 12];
                                 tangentFrameX[2] = leaves->cornerCoords[i * 12];
                                 tangentFrameX[3] = 1.0f;
-                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x10), tangentFrameX,
-                                                         4);
+                                Math::FloatsToHalfFloats(vertex + 8, tangentFrameX, 4);
                                 float tangentFrameY[4];
                                 tangentFrameY[0] =
                                     static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 1];
@@ -946,8 +946,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                                 tangentFrameY[2] =
                                     static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 1];
                                 tangentFrameY[3] = 1.0f;
-                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x18), tangentFrameY,
-                                                         4);
+                                Math::FloatsToHalfFloats(vertex + 12, tangentFrameY, 4);
                                 float tangentFrameZ[4];
                                 tangentFrameZ[0] =
                                     static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 2];
@@ -955,17 +954,14 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                                 tangentFrameZ[2] =
                                     static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 2];
                                 tangentFrameZ[3] = 1.0f;
-                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x20), tangentFrameZ,
-                                                         4);
-                                SpeedTree::PackVec3ToHalf4(dst + 0x28,
-                                                           const_cast<float *>(leaves->centerCoords + i * 3), 1);
+                                Math::FloatsToHalfFloats(vertex + 16, tangentFrameZ, 4);
+                                SpeedTree::PackVec3ToHalf4(vertex + 20, leaves->centerCoords + i * 3, 1);
                                 float texAndAngle[4];
                                 texAndAngle[0] = mesh->texCoords[j][0];
                                 texAndAngle[1] = mesh->texCoords[j][1];
                                 texAndAngle[2] = (float)(i % (int)numAngles);
                                 texAndAngle[3] = static_cast<const float *const volatile &>(leaves->windWeights)[i];
-                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x30), texAndAngle,
-                                                         4);
+                                Math::FloatsToHalfFloats(vertex + 24, texAndAngle, 4);
                                 const int leafIndex = i;
                                 float wind[4];
                                 wind[0] = (float)leaves->windMatrices1[leafIndex];
@@ -973,7 +969,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                                 wind[2] = (float)static_cast<const unsigned char *const volatile &>(
                                     leaves->windMatrices2)[leafIndex];
                                 wind[3] = leaves->windWeights2[i];
-                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x38), wind, 4);
+                                Math::FloatsToHalfFloats(vertex + 28, wind, 4);
                                 meshBytes = meshBytes + leafMeshGeometry.vertexSize;
                                 j = j + 1;
                                 indexVertexOffset = leafOffset;
@@ -3925,13 +3921,15 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                 ModelGroup *g = GetModelGroupAt(local8);
                 if (g->model->d58 == 0)
                 {
-                    g->instances.GetRange((SpeedTreeInstance ***)&indices, (SpeedTreeInstance ***)&vertices);
-                    if ((char *)indices < (char *)vertices)
+                    SpeedTreeInstance **it;
+                    SpeedTreeInstance **end;
+                    g->instances.GetRange(&it, &end);
+                    if (it < end)
                     {
                         do
                         {
                             unsigned short uVar5 = (unsigned short)(id + 2);
-                            SpeedTreeInstance *inst = *(SpeedTreeInstance **)indices;
+                            SpeedTreeInstance *inst = *it;
                             inst->BuildBillboardData(out, id);
                             *puVar6++ = id;
                             *puVar6++ = (unsigned short)(id + 1);
@@ -3944,10 +3942,10 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                             out[2].attributes[1].w = 1.0f;
                             out[3].attributes[1].w = 1.0f;
                             staticBillboardCount = staticBillboardCount + 1;
-                            indices = (char *)indices + 4;
+                            ++it;
                             id = id + 4;
                             out += 4;
-                        } while ((char *)indices < (char *)vertices);
+                        } while (it < end);
                     }
                 }
                 ++local8;
@@ -4229,7 +4227,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
         {
         case D3DDECLUSAGE_POSITION: {
             unsigned short *half = new unsigned short[geom->vertexCount * 4];
-            SpeedTree::PackVec3ToHalf4(half, const_cast<float *>(sdk->positions), geom->vertexCount);
+            SpeedTree::PackVec3ToHalf4(half, sdk->positions, geom->vertexCount);
             source = half;
             size = 8;
             packed.push_back(half);
@@ -4241,7 +4239,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
             break;
         case D3DDECLUSAGE_NORMAL: {
             unsigned short *half = new unsigned short[geom->vertexCount * 4];
-            SpeedTree::PackVec3ToHalf4(half, const_cast<float *>(sdk->normals), geom->vertexCount);
+            SpeedTree::PackVec3ToHalf4(half, sdk->normals, geom->vertexCount);
             source = half;
             size = 8;
             packed.push_back(half);
@@ -4249,7 +4247,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
         }
         case D3DDECLUSAGE_BINORMAL: {
             unsigned short *half = new unsigned short[geom->vertexCount * 4];
-            SpeedTree::PackVec3ToHalf4(half, const_cast<float *>(sdk->binormals), geom->vertexCount);
+            SpeedTree::PackVec3ToHalf4(half, sdk->binormals, geom->vertexCount);
             source = half;
             size = 8;
             packed.push_back(half);
@@ -4257,7 +4255,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
         }
         case D3DDECLUSAGE_TANGENT: {
             unsigned short *half = new unsigned short[geom->vertexCount * 4];
-            SpeedTree::PackVec3ToHalf4(half, const_cast<float *>(sdk->tangents), geom->vertexCount);
+            SpeedTree::PackVec3ToHalf4(half, sdk->tangents, geom->vertexCount);
             source = half;
             size = 8;
             packed.push_back(half);

@@ -25,7 +25,7 @@ struct Float4;
 // Engine-side SpeedTree operations shared by the forest, library, and renderer.
 namespace SpeedTree
 {
-void __cdecl PackVec3ToHalf4(void *destination, float *source,
+void __cdecl PackVec3ToHalf4(unsigned short *destination, const float *source,
                              int count);                   // 0x0052BE60
 void SetAllocator();                                       // 0x0052BF80
 void SetCameraAndLodFactor(Graphics::ICamera *camera);     // 0x0052E8F0
