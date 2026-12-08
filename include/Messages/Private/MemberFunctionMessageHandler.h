@@ -597,5 +597,5 @@ void MessageRegistry::RegisterHandler()
     typedef Messages::Private::MemberFunctionMessageHandler<Receiver, MessageType, Handler> HandlerType;
     HandlerType *h = new HandlerType(Handler);
     LinkMessageClassInfo<MessageType>();
-    Register(Receiver::StaticClassInfo(), &MessageType::s_classInfo, h);
+    Register(reinterpret_cast<Receiver *>(this)->StaticClassInfo(), &MessageType::s_classInfo, h);
 }
