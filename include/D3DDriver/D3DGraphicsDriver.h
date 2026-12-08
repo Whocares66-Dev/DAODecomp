@@ -89,10 +89,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void SetSamplerStateUnchecked(int sampler, int state,
                                           int value);                // 0x00868F60
     virtual void SetSamplerState(int sampler, int state, int value); // 0x00868F10
-    virtual Graphics::GraphicsCapabilitiesDriver *GetCapabilities()
-    {
-        return reinterpret_cast<Graphics::GraphicsCapabilitiesDriver *>(capsDriver);
-    } // 0x0081B2C0 (folded GetDword_0xFC)
+    virtual Graphics::GraphicsCapabilitiesDriver *GetCapabilities(); // 0x0081B2C0 (folded GetDword_0xFC)
     virtual Graphics::Texture2D *CreateTexture2D(int width, int height, int levels, unsigned int usage, int formatIndex,
                                                  int pool); // 0x00868FB0
     virtual Graphics::TextureCubeMap *CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags,

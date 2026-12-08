@@ -70,7 +70,7 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
         float rangeMax;                                 // +0x48
         char pad_004C[0x4];                             // +0x4C
     };
-    DAO_DECLARE_CLASS_INFO_MEMBER(GUICharGenBase::StaticClassInfo())
+    DAO_DECLARE_CLASS_INFO_GUARDED(GUICharGenBase::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00739890
     {
         return StaticClassInfo();

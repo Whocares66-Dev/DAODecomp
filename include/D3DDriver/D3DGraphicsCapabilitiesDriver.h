@@ -2,9 +2,9 @@
 #include "D3DDriver/D3DResetable.h"
 #include <d3d9.h>
 #include <Graphics/GraphicsCapabilitiesDriver.h>
-#include "D3DDriver/D3DGraphicsDriver.h"
 namespace D3DDriver
 {
+class D3DGraphicsDriver;
 
 class D3DGraphicsCapabilitiesDriver : public Graphics::GraphicsCapabilitiesDriver, private D3DResetable
 {

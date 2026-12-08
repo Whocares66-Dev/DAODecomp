@@ -48,13 +48,12 @@ struct ClassInfoLink
         DAO_CLASS_INFO_BODY(ParentInfo)                                                                                \
     }
 
-// For a parent whose class info is reached by a member call on this
-// (GUIScene::GetClassInfo: the scenes call it with the ecx they already hold):
-// a member StaticClassInfo() with a plain guarded store, which also needs no
-// exception frame.
-#define DAO_DECLARE_CLASS_INFO_MEMBER(ParentInfo)                                                                      \
+// For a parent whose class info is an out-of-line call (the GUI scenes call
+// GUIScene's, 0x00619AF0): StaticClassInfo() with a plain guarded store, which
+// needs no exception frame around the call.
+#define DAO_DECLARE_CLASS_INFO_GUARDED(ParentInfo)                                                                     \
     static Messages::ClassInfo s_classInfo;                                                                            \
-    inline Messages::ClassInfo *StaticClassInfo()                                                                      \
+    static Messages::ClassInfo *StaticClassInfo()                                                                      \
     {                                                                                                                  \
         static int s_guard;                                                                                            \
         if ((s_guard & 1) == 0)                                                                                        \

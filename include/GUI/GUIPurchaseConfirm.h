@@ -17,7 +17,7 @@ namespace GUI
 class GUIPurchaseConfirm : public GUI::GUIScene
 {
   public:
-    DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
+    DAO_DECLARE_CLASS_INFO_GUARDED(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00724980
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x00724BF0
     virtual void RegisterClass();                // override slot 2, 0x00724C90

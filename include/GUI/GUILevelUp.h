@@ -16,7 +16,7 @@ namespace GUI
 class GUILevelUp : public GUI::GUICharGenBase
 {
   public:
-    DAO_DECLARE_CLASS_INFO_MEMBER(GUICharGenBase::StaticClassInfo())
+    DAO_DECLARE_CLASS_INFO_GUARDED(GUICharGenBase::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00733AA0
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x00734080
     virtual void RegisterClass();                // override slot 2, 0x00734110
