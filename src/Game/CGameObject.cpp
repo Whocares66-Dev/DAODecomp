@@ -91,14 +91,14 @@ void CGameObject::GetDebugString(ECBase::ECString *outString)
 
 // From src/Game/0x00A580E0_CGameObjectArray_AddObject.cpp
 // FUNCTION: 0x00A580E0
-unsigned int CGameObjectArray::AddObject(unsigned int id, GameObject *obj)
+unsigned int CGameObjectArray::AddObject(unsigned int id, CGameObject *obj)
 {
     if (obj == 0)
     {
         return 0xffffffff;
     }
     unsigned int r = WorldDatabase::Get()->AddObject(id, obj);
-    reinterpret_cast<CGameObject *>(obj)->SetId(r);
+    obj->SetId(r);
     return r;
 }
 

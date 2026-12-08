@@ -212,7 +212,7 @@ template <> inline void FixedArray<AttackRecord *>::Resize(unsigned int count)
 // FUNCTION: 0x00694C40
 int AnimationEvent::GetAnimationId()
 {
-    return GdaTables::GetAnimId(this->name18);
+    return GdaTables::GetAnimId(this->name);
 }
 
 // FUNCTION: 0x00694CB0
@@ -317,10 +317,9 @@ bool CCObject::HasAnimation(int id)
 
 // From src/Game/0x00694E90_CCObject_FadeOutFinishedAnimation.cpp
 // FUNCTION: 0x00694E90
-bool CCObject::FadeOutFinishedAnimation(void *event)
+bool CCObject::FadeOutFinishedAnimation(AnimationEvent *event)
 {
-    AnimationEvent *ev = (AnimationEvent *)event;
-    unsigned int animId = ev->GetAnimationId();
+    unsigned int animId = event->GetAnimationId();
     animBase->SetWeightById(animId, 0.0f, -1.0f, 0);
     animBase->StopAnimationById(animId);
     return true;
@@ -328,7 +327,7 @@ bool CCObject::FadeOutFinishedAnimation(void *event)
 
 // From src/Game/0x00694EE0_CCObject_OnAnimationEvent.cpp
 // FUNCTION: 0x00694EE0
-bool CCObject::OnAnimationEvent(void *event, bool skip)
+bool CCObject::OnAnimationEvent(AnimationEvent *event, bool skip)
 {
     enum AnimationEventType
     {
@@ -347,7 +346,7 @@ bool CCObject::OnAnimationEvent(void *event, bool skip)
     result.byte = 0;
     if (!skip)
     {
-        switch (*(int *)event)
+        switch (event->type)
         {
         case AnimEventBlendStart:
             result.byte = OnAnimEventBlendStart(event);
@@ -818,9 +817,9 @@ void CCObject::SetNextAnimation(int animId)
 {
     if (IsAnimationLooping(animId))
     {
-        void *a = GetAnimation();
+        AnimBase *a = GetAnimation();
         if (a != 0)
-            ((int *)a)[0x140 / 4] = animId;
+            a->nextAnimId = animId;
     }
 }
 
@@ -1613,9 +1612,9 @@ void CCObject::PlayOverlayAnimation(int animId, unsigned char force, float blend
 
 // From src/Game/0x00696BD0_CCObject_OnAnimEventBlendStart.cpp
 // FUNCTION: 0x00696BD0
-unsigned char CCObject::OnAnimEventBlendStart(void *eventRecord)
+unsigned char CCObject::OnAnimEventBlendStart(AnimationEvent *eventRecord)
 {
-    unsigned int animId = ((AnimationEvent *)eventRecord)->GetAnimationId();
+    unsigned int animId = eventRecord->GetAnimationId();
     AnimBase *b = animBase;
     do
     {
@@ -1631,10 +1630,10 @@ unsigned char CCObject::OnAnimEventBlendStart(void *eventRecord)
 
 // From src/Game/0x00696C50_CCObject_OnAnimEventAnimationDone.cpp
 // FUNCTION: 0x00696C50
-unsigned char CCObject::OnAnimEventAnimationDone(void *eventRecord)
+unsigned char CCObject::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
 {
-    void *rec = eventRecord;
-    int animId = ((AnimationEvent *)rec)->GetAnimationId();
+    AnimationEvent *rec = eventRecord;
+    int animId = rec->GetAnimationId();
     if (IsAnimationLooping(animId) == 1)
     {
         return 1;
@@ -1671,10 +1670,10 @@ fade:
 
 // From src/Game/0x00696D20_CCObject_OnAnimEventGameSpeed.cpp
 // FUNCTION: 0x00696D20
-unsigned char CCObject::OnAnimEventGameSpeed(void *eventRecord)
+unsigned char CCObject::OnAnimEventGameSpeed(AnimationEvent *eventRecord)
 {
     static float s_rampSeconds = 0.1f;
-    ECBase::ECString name(((AnimEvent *)eventRecord)->value);
+    ECBase::ECString name(eventRecord->value);
     float scale = ((&name))->WideToFloat();
     if (scale > 0.0f)
     {
@@ -1686,9 +1685,9 @@ unsigned char CCObject::OnAnimEventGameSpeed(void *eventRecord)
 
 // From src/Game/0x00696DE0_CCObject_OnAnimEventVFXInstant.cpp
 // FUNCTION: 0x00696DE0
-unsigned char CCObject::OnAnimEventVFXInstant(void *eventRecord)
+unsigned char CCObject::OnAnimEventVFXInstant(AnimationEvent *eventRecord)
 {
-    ECBase::ECString s(((AnimEvent *)eventRecord)->value);
+    ECBase::ECString s(eventRecord->value);
     int value = ((&s))->WideToLongSigned();
     if (value != 0)
     {
@@ -1700,9 +1699,7 @@ unsigned char CCObject::OnAnimEventVFXInstant(void *eventRecord)
                 effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_INSTANT;
                 effect->SetInteger(0, value);
                 effect->duration = 0;
-                int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification> *)((char *)this + 4))
-                                    ->Get();
+                int creatorId = CGameObject_data.Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 AddEffect(effect);
                 return 1;
@@ -2515,7 +2512,7 @@ Core::ListQueue<unsigned int> *CCObject::GetProjectileQueue()
 
 // From src/Game/0x006985A0_CCObject_RaiseProjectileLaunched.cpp
 // FUNCTION: 0x006985A0
-unsigned char CCObject::RaiseProjectileLaunched(void *eventRecord)
+unsigned char CCObject::RaiseProjectileLaunched(AnimationEvent *eventRecord)
 {
     unsigned int id = GetProjectileQueue()->PopFront();
     CProjectile *p = g_clientExoApp->GetProjectileById(id);
@@ -2579,10 +2576,10 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
             g_pVirtualMachine->RunScript(name, id, 1, type);
             SpellRimSlots::OnScriptEvent(ev);
             int listenerType = ev->type;
-            void *entry = FindEventListener(listenerType);
+            EventListener *entry = FindEventListener(listenerType);
             if (entry != 0)
             {
-                ECBase::ECDynArray<unsigned int> *vec = (ECBase::ECDynArray<unsigned int> *)((char *)entry + 4);
+                ECBase::ECDynArray<int> *vec = &entry->objects;
                 if (vec != 0)
                 {
                     unsigned int i = 0;
@@ -2726,7 +2723,7 @@ void CCObject::EventHandler(int event, int a, void *data, int b, int c)
         }
         if (event == 4)
         {
-            OnAnimationEvent(data, false);
+            OnAnimationEvent(static_cast<AnimationEvent *>(data), false);
             return;
         }
         if (event == 10)
@@ -3104,7 +3101,7 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     lodCost = 1.0f;
     deactivationPending = 0;
     CGameObjectArray *objects = g_clientExoApp->objectArray;
-    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), (GameObject *)this));
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), this));
     destroyable = 1;
     destroyRequested = 0;
     aiLevel = -1;
@@ -3741,9 +3738,7 @@ EffectList *CCObject::GetEffectList()
 
 unsigned int CCObject::Get()
 {
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)this + 4))
-        ->Get();
+    return CGameObject_data.Get();
 }
 
 bool CCObject::IsRoomInView()
@@ -3887,9 +3882,7 @@ void CCObject::AddInteractiveEffect()
             if (effect != 0)
             {
                 effect->durationType = 5;
-                int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification> *)((char *)this + 4))
-                                    ->Get();
+                int creatorId = CGameObject_data.Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 AddEffect(effect);
             }

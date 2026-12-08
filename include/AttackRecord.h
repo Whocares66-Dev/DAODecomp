@@ -8,7 +8,7 @@ class CCObject;
 class AttackRecord
 {
   public:
-    CCObject *GetTarget(void *record); // 0x006A0480
+    CCObject *GetTarget(AttackRecord *record); // 0x006A0480
 
     int result;            // +0x0 structs.csv
     unsigned int targetId; // +0x4

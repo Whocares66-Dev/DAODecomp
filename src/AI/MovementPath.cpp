@@ -273,10 +273,10 @@ bool MovementPath::SetGoal(int areaId, const Vector4f *position, const Vector4f 
 
 // From src/AI/0x00A629F0_MovementPath_SetObstacle.cpp
 // FUNCTION: 0x00A629F0
-void MovementPath::SetObstacle(void *position, void *owner, unsigned char flagA, unsigned char flagB)
+void MovementPath::SetObstacle(void *position, int owner, unsigned char flagA, unsigned char flagB)
 {
     LiftObstacle();
-    parameters->stampAreaId = (int)owner;
+    parameters->stampAreaId = owner;
     *(__m128 *)&parameters->stampPosition = *(__m128 *)position;
     parameters->stampedRadius = parameters->radius;
     parameters->ghost = flagA;

@@ -432,7 +432,7 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
     which = *list->GetFirst(&found);
     while (found.second == true)
     {
-        if (which != 0 && ((AnimationEvent *)which)->ownerId == owner)
+        if (which != 0 && ((AnimationEvent *)which)->owner == (unsigned int)owner)
         {
             key.second = found.second;
             key.first = found.first;

@@ -1149,15 +1149,15 @@ void CSSubActionHandler::StoreProgress(SubActionProgress *progress, SubAction *s
     {
         if (result == 0)
         {
-            ((ClampedUnitFloat *)progress)->SetValue(subAction->GetProgress());
+            progress->SetValue(subAction->GetProgress());
             return;
         }
         if (result == 1)
         {
-            ((ClampedUnitFloat *)progress)->SetValue(1.0f);
+            progress->SetValue(1.0f);
             return;
         }
-        ((ClampedUnitFloat *)progress)->SetValue(0.0f);
+        progress->SetValue(0.0f);
     }
 }
 
@@ -1280,11 +1280,11 @@ int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
     {
         return -3;
     }
-    if (((EffectsHolder *)(SEffectsHolder *)creature)->GetEffectsFlags() & 4)
+    if (creature->GetEffectsFlags() & 4)
     {
         return -8;
     }
-    if (((EffectsHolder *)(SEffectsHolder *)creature)->GetEffectsFlags() & 2)
+    if (creature->GetEffectsFlags() & 2)
     {
         return -8;
     }
@@ -1622,7 +1622,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                                        &v.outPos, true, 1, 0.0f);
         if (ok != 1)
             return -1;
-        ((EffectsHolder *)(SEffectsHolder *)creature)->RemoveSyncEffects();
+        creature->RemoveSyncEffects();
         creature->syncAlign.SetRate(0.0f);
         creature->syncAlign.StopPartnerRate();
         if (area == creature->GetArea())
@@ -1706,7 +1706,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
                                       true, 1, 0.0f);
         if (r == 1)
         {
-            ((EffectsHolder *)(SEffectsHolder *)c)->RemoveSyncEffects();
+            c->RemoveSyncEffects();
             c->syncAlign.SetRate(0.0f);
             c->syncAlign.StopPartnerRate();
             c->Movement()->Clear();
@@ -2665,7 +2665,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
     {
         return -3;
     }
-    if (((EffectsHolder *)(SEffectsHolder *)creature)->GetEffectsFlags() & 4)
+    if (creature->GetEffectsFlags() & 4)
     {
         return -8;
     }
@@ -3155,7 +3155,7 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
                     progressTypes.VectorContains(static_cast<ProgressType>(id)))
                 {
                     st->subActionType = id;
-                    ((ClampedUnitFloat *)st)->SetValue(0.0f);
+                    st->SetValue(0.0f);
                 }
                 else
                 {
@@ -3449,7 +3449,7 @@ int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
         if (progress != 0)
         {
             progress->subActionType = 0;
-            reinterpret_cast<ClampedUnitFloat *>(progress)->SetValue(0.0f);
+            progress->SetValue(0.0f);
             progress->interrupted = 0;
         }
         if (flags & 1)

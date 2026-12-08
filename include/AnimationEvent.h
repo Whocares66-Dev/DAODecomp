@@ -1,10 +1,10 @@
 #pragma once
+#include "AnimEvent.h"
 
-class AnimationEvent
+// The animation event record as the animation manager queues it (TakeEventsFor 0x0080F380 compares
+// owner with the owner id).
+class AnimationEvent : public AnimEvent
 {
   public:
     int GetAnimationId();
-    char pad_0000[0x14];   // +0x0 unproven
-    int ownerId;           // +0x14: TakeEventsFor 0x0080F380 compares it with the owner id
-    const wchar_t *name18; // +0x18
 };

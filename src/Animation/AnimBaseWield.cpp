@@ -540,7 +540,7 @@ AnimBaseWield::~AnimBaseWield()
 }
 
 // FUNCTION: 0x00A672F0
-bool AnimBaseWield::LoadWeapon(ECBase::ECString *name, int slot, void *a, void *b, void *c)
+bool AnimBaseWield::LoadWeapon(ECBase::ECString *name, int slot, int a, int b, int c)
 {
     bool loaded;
     unsigned char idx = (unsigned char)(slot - 3);
@@ -548,7 +548,7 @@ bool AnimBaseWield::LoadWeapon(ECBase::ECString *name, int slot, void *a, void *
     {
         unsigned int i;
         {
-            loaded = weaponLods[idx]->LoadModel(name, L"weapon", (int)a, (int)b, (int)c, 0);
+            loaded = weaponLods[idx]->LoadModel(name, L"weapon", a, b, c, 0);
         }
         weaponAttachIndex[idx] = -1;
         if (loaded)
