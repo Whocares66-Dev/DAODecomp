@@ -40,35 +40,31 @@ template __declspec(noinline) bool std::vector<D3DDeviceInfo *>::empty() const;
 // the local format list's destructor is inline here, its vector's _Tidy out of
 // line (0x0046C760, one folded body)
 
-// the display-mode order EnumerateAdapters sorts by (std::_Med3 0x0086BF10):
-// wider, then taller, then the higher format, then the higher refresh rate
-// first (3-way compare wrapped for std::sort, from DXUT's SortModesCallback)
+// the display-mode order EnumerateAdapters sorts by: wider, then taller, then
+// the higher format, then the higher refresh rate first (DXUT's
+// SortModesCallback tests, each answering true/false; std::_Med3 0x0086BF10
+// and the other sort helpers compare inline)
 struct DisplayModeLess
 {
-    static int Compare(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b)
-    {
-        if (a.Width > b.Width)
-            return 1;
-        if (a.Width < b.Width)
-            return -1;
-        if (a.Height > b.Height)
-            return 1;
-        if (a.Height < b.Height)
-            return -1;
-        if (a.Format > b.Format)
-            return 1;
-        if (a.Format < b.Format)
-            return -1;
-        if (a.RefreshRate > b.RefreshRate)
-            return 1;
-        if (a.RefreshRate < b.RefreshRate)
-            return -1;
-        return 0;
-    }
-
     bool operator()(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b) const
     {
-        return Compare(a, b) > 0;
+        if (a.Width > b.Width)
+            return true;
+        if (a.Width < b.Width)
+            return false;
+        if (a.Height > b.Height)
+            return true;
+        if (a.Height < b.Height)
+            return false;
+        if (a.Format > b.Format)
+            return true;
+        if (a.Format < b.Format)
+            return false;
+        if (a.RefreshRate > b.RefreshRate)
+            return true;
+        if (a.RefreshRate < b.RefreshRate)
+            return false;
+        return false;
     }
 };
 
