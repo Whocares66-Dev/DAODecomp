@@ -92,8 +92,8 @@ class Console : public IConsole
     static ECBase::ECString s_result;
 
     WStringMap<ConsoleFunc *> nameMap; // +0x4
-    Map<int, void *> treeA;            // +0x30
-    Map<int, void *> treeB;            // +0x44
+    Map<int, ConsoleString *> treeA;            // +0x30
+    Map<int, ConsoleString *> treeB;            // +0x44
     ECBase::ECDynArray<ConsoleString *> messages;
     ECBase::ECDynArray<MessagePosition *> messagePositions;
     Graphics::IFont *font;
