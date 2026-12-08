@@ -66,8 +66,8 @@ void Physics::MemoryStream::GetMemoryFootprint(int *bytesA, int *bytesB)
         // base.
         MemoryWriteStream *stream = *static_cast<MemoryWriteStream *volatile *>(&buffer.p);
         __assume(stream != 0);
-        static_cast<Graphics::IMemoryFootprint *>(stream)->GetMemoryFootprint(reinterpret_cast<int *>(&bytesB),
-                                                                              reinterpret_cast<int *>(&bytesA));
+        int streamA, streamB;
+        static_cast<Graphics::IMemoryFootprint *>(stream)->GetMemoryFootprint(&streamB, &streamA);
     }
 }
 

@@ -33,13 +33,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 namespace Renderer
 {
-struct SOMaterialSortNodes
-{
-    int unk0;
-    Graphics::IRenderableNode **first;
-    Graphics::IRenderableNode **last;
-};
-
 class RenderContext;
 
 } // namespace Renderer
@@ -104,15 +97,6 @@ static inline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *p
                                         Graphics::MaterialPass **&data)
 {
     data = CheckedData(*passes);
-}
-
-static inline void CopyMatrix(Math::Matrix4x4f &dst, const float *src)
-{
-    const Math::Matrix4x4f *rows = reinterpret_cast<const Math::Matrix4x4f *>(src);
-    dst.row[0] = rows->row[0];
-    dst.row[1] = rows->row[1];
-    dst.row[2] = rows->row[2];
-    dst.row[3] = rows->row[3];
 }
 
 #include "Renderer/SSFBEffectsEnabled.h"
@@ -607,8 +591,8 @@ void Renderer::SubmissionStage::SubmitDefault(RenderContext *ctx)
             p40[j]->ExecuteOnObject(node);
         }
         ctx->currentNode = node;
-        CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix()->m);
-        CopyMatrix(ctx->partMatrix, node->GetWorldMatrix()->m);
+        ctx->objectMatrix = *node->GetModelWorldMatrix();
+        ctx->partMatrix = *node->GetWorldMatrix();
         node->Render(ctx);
     }
 
@@ -656,8 +640,8 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
                 for (unsigned int i = 0; i < objCount; ++i)
                 {
                     ctx->currentNode = objects[i];
-                    CopyMatrix(ctx->objectMatrix, objects[i]->GetModelWorldMatrix()->m);
-                    CopyMatrix(ctx->partMatrix, objects[i]->GetWorldMatrix()->m);
+                    ctx->objectMatrix = *objects[i]->GetModelWorldMatrix();
+                    ctx->partMatrix = *objects[i]->GetWorldMatrix();
                     objects[i]->RenderPasses(ctx, pass, passIdx);
                 }
             }
@@ -709,8 +693,8 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
             if (!passIndex)
                 node->UpdateBonePalette();
             ctx->currentNode = node;
-            CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix()->m);
-            CopyMatrix(ctx->partMatrix, node->GetWorldMatrix()->m);
+            ctx->objectMatrix = *node->GetModelWorldMatrix();
+            ctx->partMatrix = *node->GetWorldMatrix();
             node->RenderPasses(ctx, pass, passIndex);
 
             unsigned nextIndex = nodeIndex + 1;
@@ -852,8 +836,8 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
                 Graphics::MaterialTechnique *tech = ms->GetTechnique();
                 Graphics::MaterialPass *pass = tech->GetPass(self->passIndex);
                 ctx->currentNode = f10[i];
-                CopyMatrix(ctx->objectMatrix, f10[i]->GetModelWorldMatrix()->m);
-                CopyMatrix(ctx->partMatrix, f10[i]->GetWorldMatrix()->m);
+                ctx->objectMatrix = *f10[i]->GetModelWorldMatrix();
+                ctx->partMatrix = *f10[i]->GetWorldMatrix();
                 f10[i]->RenderPasses(ctx, pass, self->passIndex);
             }
             i++;
@@ -1128,25 +1112,8 @@ void Renderer::SODistanceSort::Execute(void *nodes)
 // FUNCTION: 0x00472230
 void Renderer::SOMaterialSort::Execute(void *nodes)
 {
-    ::Renderer::SOMaterialSortNodes *n = (::Renderer::SOMaterialSortNodes *)nodes;
-    union {
-        unsigned char c;
-        ::Renderer::SOMaterialSort::Less less;
-    } flag;
-    ::Graphics::IRenderableNode **last;
-    ::Graphics::IRenderableNode **first;
-    flag.c = 0;
-    last = n->last;
-    if (n->first > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    first = n->first;
-    if (first > n->last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    std::_Sort(first, last, ((int)last - (int)first) >> 2, flag.less);
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *list = static_cast<ECBase::ECDynArray<Graphics::IRenderableNode *> *>(nodes);
+    std::sort(list->begin(), list->end(), Less());
 }
 
 // FUNCTION: 0x00472280
