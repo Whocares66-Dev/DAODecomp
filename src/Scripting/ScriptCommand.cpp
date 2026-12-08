@@ -8976,11 +8976,7 @@ int ScriptCommand::GETITEMPOSSESSEDBY(int, int)
             CCItem *r = p->FindItemByTag(&s);
             if (r != 0)
             {
-                SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification> *a =
-                    (SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                          SmartData::ObserverNotification> *)((char *)r + 4);
-                result = (int)a->Get();
+                result = r->CGameObject_data.Get();
             }
         }
     }
