@@ -64,14 +64,14 @@ static inline double MaxD(double a, double b)
 }
 
 // FUNCTION: 0x00A62FD0
-void *MovementController::GetWaypoint(Math::Vector4f *out, int index)
+Math::Vector4f *MovementController::GetWaypoint(Math::Vector4f *out, int index)
 {
     path->GetWaypoint(out, index);
     return out;
 }
 
 // FUNCTION: 0x00A62FF0
-void *MovementController::GetNextWaypoint(Math::Vector4f *out)
+Math::Vector4f *MovementController::GetNextWaypoint(Math::Vector4f *out)
 {
     int index = path->NextWaypoint();
     path->GetWaypoint(out, index);
@@ -704,7 +704,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         {
             path->startsAwayFromMover = false;
             AdvanceWaypoint();
-            Vec *point = (Vec *)GetNextWaypoint(&delta);
+            Vec *point = GetNextWaypoint(&delta);
             // Exe quirk: subtracts currentDirection rather than currentPosition on the first-waypoint branch.
             waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&currentDirection.x));
             currentDirection.v = (Vector3::Normalized(&result, &waypoint))->v;
@@ -733,7 +733,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                 currentPosition.v = _mm_add_ps(displacement->v, currentPosition.v);
                 if (distance < 0.5f && path->NextWaypoint() < count - 1)
                 {
-                    Vec *point = (Vec *)GetWaypoint(&result, path->NextWaypoint() + 1);
+                    Vec *point = GetWaypoint(&result, path->NextWaypoint() + 1);
                     waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&position->x));
                     heading = (Vector3::Normalized(&delta, &waypoint))->v;
                     (finished) = false;
@@ -761,7 +761,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             currentPosition.v = waypoint.v;
             if (!AdvanceWaypoint())
                 (finished) = true;
-            Vec *point = (Vec *)GetNextWaypoint(&result);
+            Vec *point = GetNextWaypoint(&result);
             currentDirection.v = _mm_sub_ps(point->v, position->v);
             currentDirection.z = 0.0f;
             heading = (Vector3::Normalized(&result, &currentDirection))->v;

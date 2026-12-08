@@ -40,8 +40,8 @@ class MovementController
     int HasAlternatePath();                                    // 0x007A23A0
     void SetDesiredDirection(Math::Vector4f *vector);                    // 0x007A23C0
     void SetMoveTarget(int targetId, bool flag);               // 0x007A3400
-    void *GetWaypoint(Math::Vector4f *out, int index);                   // 0x00A62FD0
-    void *GetNextWaypoint(Math::Vector4f *out);                          // 0x00A62FF0
+    Math::Vector4f *GetWaypoint(Math::Vector4f *out, int index);                  // 0x00A62FD0
+    Math::Vector4f *GetNextWaypoint(Math::Vector4f *out);                         // 0x00A62FF0
     void ReleaseAnimController();                              // 0x00A630C0
     unsigned char IsMoving();                                  // 0x00A630E0
     float StepLength(int ms);                                  // 0x00A63100
