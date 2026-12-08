@@ -7,7 +7,6 @@ namespace Graphics { class GraphicsDriver; }
 namespace Graphics
 {
 
-class NativeTexture;
 class MemoryFootprintTally;
 class TextureInternal;
 class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMemoryFootprint
@@ -28,7 +27,7 @@ class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMe
     void SetNativeTexture(TextureInternal *tex); // 0x00423ED0 (folded setter)
     void SetOverrideTexture(TextureInternal *tex);          // folded setter of +0x10
     bool ownsNative;
-    NativeTexture *nativeTexture;
+    TextureInternal *nativeTexture;
     TextureInternal *overrideTexture;
     Multithreading::Mutex mutex14;
 };

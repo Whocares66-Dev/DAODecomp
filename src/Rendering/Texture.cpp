@@ -8,19 +8,15 @@
 #include "TexManager/TextureManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
-namespace ECFileAccess { class ImageTextInfo; }
-
-namespace Graphics
+namespace ECFileAccess
 {
-class NativeTexture : public TextureInternal
-{
-};
-} // namespace Graphics
+class ImageTextInfo;
+}
 
 // FUNCTION: 0x00423ED0
 void Graphics::Texture::SetNativeTexture(TextureInternal *tex)
 {
-    nativeTexture = static_cast<NativeTexture *>(tex);
+    nativeTexture = tex;
 }
 
 // From src/Rendering/0x0053BF50_Graphics_Texture_GetType.cpp
@@ -93,8 +89,7 @@ bool Graphics::Texture::Lock(int *a, int *b, int *c, void *d)
 {
     if (nativeTexture == 0)
         return false;
-    return nativeTexture->LockTopLevel(a, b, c,
-                                       static_cast<void **>(d));
+    return nativeTexture->LockTopLevel(a, b, c, static_cast<void **>(d));
 }
 
 // From src/Rendering/0x0053C060_Graphics_Texture_Unlock.cpp
