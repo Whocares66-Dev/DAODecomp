@@ -1259,7 +1259,7 @@ void CCParty::SetHero(CCCreature *creature)
     bool found = false;
     if (creature != 0)
     {
-        LocString *loc = (LocString *)creature->nameAttribute.GetValueAddress();
+        LocString *loc = creature->nameAttribute.GetValueAddress();
         firstName = *loc->GetText();
         unsigned int token = creature->CGameObject_data.Get();
         hero.Set(token);
@@ -3769,7 +3769,7 @@ void CCParty::BuildPartyPickerList()
         entry->id.Set(heroId);
         entry->tag.Set(creature->tagText);
         entry->wantState.Set(7);
-        LocString *nm = (LocString *)creature->nameAttribute.GetValueAddress();
+        LocString *nm = creature->nameAttribute.GetValueAddress();
         entry->name.Set(*nm);
         entry->creature.Set(creature);
         ECBase::ECDynArray<PartyPickerEntry *> *list = this->partyPickerList.GetValueAddress();
@@ -3808,7 +3808,7 @@ void CCParty::BuildPartyPickerList()
                             e->id.Set(id);
                             e->tag.Set(tag);
                             e->wantState.Set(this->followerStates.Find(id)->state);
-                            LocString *nm2 = (LocString *)c->nameAttribute.GetValueAddress();
+                            LocString *nm2 = c->nameAttribute.GetValueAddress();
                             e->name.Set(*nm2);
                             e->creature.Set(c);
                             ECBase::ECDynArray<PartyPickerEntry *> *list2 = this->partyPickerList.GetValueAddress();
@@ -4187,7 +4187,7 @@ int CCParty::AddToPool(unsigned int id, int state)
         {
             if (creature->tagText == L"gen00fl_dog")
             {
-                LocString *loc = (LocString *)creature->nameAttribute.GetValueAddress();
+                LocString *loc = creature->nameAttribute.GetValueAddress();
                 this->dogName = *loc->GetText();
             }
         }
