@@ -91,8 +91,8 @@ class ChunkTile
     };
     Multithreading::Event waitEvent;
     char pad2F4[0xc];
-    void SetBounds(const void *, float);
-    static void __cdecl ReplaceModelResource(Graphics::IBaseObject *, void *);
+    void SetBounds(const Math::Vector4f *, float);
+    static void __cdecl ReplaceModelResource(Graphics::IBaseObject *, ModelPlacement *);
     void RemoveOtherDetailModels(ChunkManager *);
     void SetModelOpacity(Graphics::IBaseObject *, float, bool);
     void PlaceModel(Graphics::IBaseObject *, ChunkManager *, bool);
@@ -101,7 +101,7 @@ class ChunkTile
     void ChooseDetail(const Math::Vector4f *, ChunkManager *);
     void Update(float, const Math::Vector4f *, ChunkManager *);
     ~ChunkTile();
-    void CollectModels(void *);
+    void CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *);
     ChunkTile(EC::CExteriorChunk *);
 };
 } // namespace EC

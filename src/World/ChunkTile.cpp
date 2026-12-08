@@ -265,9 +265,9 @@ EC::TileFade::~TileFade() throw()
 namespace EC
 {
 // FUNCTION: 0x005CBD00
-void ChunkTile::SetBounds(const void *sphere, float radius)
+void ChunkTile::SetBounds(const Math::Vector4f *sphere, float radius)
 {
-    __m128 s = *(const __m128 *)sphere;
+    __m128 s = sphere->v;
     _mm_store_ps((float *)&boundsSphere, s);
     boundsRadius = radius;
     radiusSq = radius * radius;
@@ -492,9 +492,8 @@ void Math::SineFade::Advance(float dt)
 
 // From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
 // FUNCTION: 0x005CC5D0
-Graphics::IBaseObject *EC::ModelPlacement::CreateObject(void *placement)
+Graphics::IBaseObject *EC::ModelPlacement::CreateObject(ModelPlacement *self)
 {
-    ModelPlacement *self = static_cast<ModelPlacement *>(placement);
     Graphics::IBaseObject *result = 0;
     if (self->objectParams.name.size() != 0)
     {
@@ -507,9 +506,8 @@ Graphics::IBaseObject *EC::ModelPlacement::CreateObject(void *placement)
 namespace EC
 {
 // FUNCTION: 0x005CC600
-void __cdecl ChunkTile::ReplaceModelResource(Graphics::IBaseObject *model, void *detailRecord)
+void __cdecl ChunkTile::ReplaceModelResource(Graphics::IBaseObject *model, ModelPlacement *rec)
 {
-    ModelPlacement *rec = static_cast<ModelPlacement *>(detailRecord);
     if (rec->objectParams.name.size() != 0)
     {
         GraphicsStructures::GraphicsStructuresManager::Get()->ApplyLightmapToExistingModel(
@@ -991,11 +989,10 @@ ChunkTile::~ChunkTile()
 }
 
 // FUNCTION: 0x005CD920
-void ChunkTile::CollectModels(void *outVector)
+void ChunkTile::CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *out)
 {
     if (!(distSq / radiusSq > 2500.0))
     {
-        ECBase::ECDynArray<Graphics::IBaseObject *> *out = (ECBase::ECDynArray<Graphics::IBaseObject *> *)outVector;
         Graphics::IBaseObject **p = detail;
         int i = 2;
         do
