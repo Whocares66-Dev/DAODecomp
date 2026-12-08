@@ -851,10 +851,10 @@ PartyTacticEntry::PartyTacticEntry()
 
 // From src/AI/0x007AD880_PartyTacticEntry_WriteToSave.cpp
 // FUNCTION: 0x007AD880
-void PartyTacticEntry::WriteToSave(void *saveStruct)
+void PartyTacticEntry::WriteToSave(Gff4::BlockRef *blk)
 {
-    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
-    if (*(int *)saveStruct == 0)
+    void *saveStruct;
+    if (blk->block == 0)
         return;
     *(unsigned char *)&saveStruct = enabled.Get();
     blk->SetUInt8(0x41b9, &saveStruct);
@@ -984,9 +984,9 @@ PartyTacticEntry *PartyTactics::EntryOf(int id, int index)
 }
 
 // FUNCTION: 0x007ADD20
-void PartyTacticEntry::ReadFromSave(void *saveStruct)
+void PartyTacticEntry::ReadFromSave(Gff4::BlockRef *block)
 {
-    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    void *saveStruct;
     if (block->block != 0)
     {
         saveStruct = 0;
