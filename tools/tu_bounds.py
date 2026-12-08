@@ -318,16 +318,44 @@ FAMILY_SECTIONS = {
 }
 
 
+DATA_LEDGER = REPO / "build" / "link" / "data" / "items.json"
+
+
+def global_extents():
+    """sorted [(start, end)] of the .data/.bss globals larger than a dword that our objects define with the exe's
+    bytes (the data ledger build/link/data/items.json, status identical). A reference inside one (g+k) reaches a
+    member of that global, not an item of its own: its users are the global's users. Without this, a member read by
+    one function of another object reads as that object's item (g_lodManager+0x14C, read only by CCObject's
+    SetActive, made 0x0067CDD0..0x00698CD0 one object)."""
+    if not DATA_LEDGER.is_file():
+        return []
+    out = set()
+    for x in json.loads(DATA_LEDGER.read_text(encoding="utf-8")):
+        sec = x.get("section") or ""
+        if x.get("status") == "identical" and sec.startswith((".data", ".bss")) and (x.get("size") or 0) > 4:
+            a = int(x["address"], 16)
+            out.add((a, a + x["size"]))
+    return sorted(out)
+
+
 def reliable(m, own, fwd):
     """family -> list of (item address, owner) sorted by owner; only items whose owner is known."""
     direct = collections.defaultdict(set)
     for s, sr, d, dr in m.edges:
         if sr == "text" and s < MAIN_END:
             direct[(dr, d)].add(s)
+    ext = global_extents()
+    ext_lo = [e[0] for e in ext]
+
+    def global_of(a):
+        i = bisect.bisect_right(ext_lo, a) - 1
+        return ext[i][0] if i >= 0 and a < ext[i][1] else None
+
     rel = {}
     for sec in ("rdata", "data", "bss"):
         # one table referenced at several offsets is one item: adjacent small items with a common user are merged
-        # (a shared constant table split at every offset its users reach would look like many private items)
+        # (a shared constant table split at every offset its users reach would look like many private items);
+        # the members of one global are one item with it (global_extents)
         out = {}
         lst = m.items[sec]
         blk, bu = [], set()
@@ -335,7 +363,9 @@ def reliable(m, own, fwd):
             u = direct.get((sec, a), set()) if a is not None else set()
             near = blk and a is not None and a - blk[-1] <= 0x40
             packed = blk and a is not None and a - blk[-1] <= 8  # a run of numeric constants: one table
-            if blk and not (near and u & bu or packed):
+            g = global_of(a) if blk and a is not None and sec != "rdata" else None
+            member = g is not None and g == global_of(blk[-1])
+            if blk and not (near and u & bu or packed or member):
                 if bu and max(bu) - min(bu) <= LOCAL:
                     for b in blk:
                         out[b] = min(bu)
@@ -1371,8 +1401,10 @@ class Solve(Proof):
       that are not COMDATs count (a COMDAT sits in its first definer's run): .data and .bss items referenced by code
       in one place (users within LOCAL), not template statics (`<` in the address library's name), not RTTI type
       descriptors; the .CRT$XCU slots of initializers of such globals; the EH handler stubs of non-template
-      functions. Code adds the same proof: a callee with a custom register convention is internal to its callers'
-      file; functions naming one `__FILE__` string are one file.
+      functions. A member of a global (g+k inside a global of the data ledger) is that global's item. A window that
+      must hold a cut (two `__FILE__` strings, two marker runs, two identical copies) refutes the data proofs that
+      leave it no free position (owner misreads). Code adds the same proof: a callee with a custom register
+      convention is internal to its callers' file; functions naming one `__FILE__` string are one file.
     - FORCED cut: a compile-flag or library change (the /Z7 bucket table, the address library's ThirdParty/Linker
       ranges), and a per-object item: every non-PCH `<exception>` user starts its .data with a `_bad_alloc_Message`
       pointer, so between the code of two marker runs lies a cut; it is pinned when the IMPOSSIBLE positions leave
@@ -1477,21 +1509,46 @@ class Solve(Proof):
         self.tm_set = set(self.tm_cuts)
         self.exempt_filter()
         mg = self.code_merges()  # sets self.merged from conventions and __FILE__
+        code_cover = dict(self.merged)
         cm = self.crossing_merges()
         bucket_edges = sorted(a for a in buckets() if a < MAIN_END)
-        dropped = []
+        dropped, kept = [], []
         for lo, hi, why in cm:
             # a compile-flag change is certain: a same-object proof across one is an owner misread
             k = bisect.bisect_right(bucket_edges, lo)
             if k < len(bucket_edges) and bucket_edges[k] <= hi:
                 dropped.append((lo, hi, why))
                 continue
-            i = bisect.bisect_right(self.addrs, lo)
-            while i < self.nf and self.addrs[i] <= hi:
-                self.merged.setdefault(self.addrs[i], why)
-                i += 1
-        self.n_merge_proofs = (len(mg), len(cm) - len(dropped))
+            kept.append((lo, hi, why))
+        # A window that must hold a cut (two `__FILE__` strings, two marker runs, two identical copies) and that the
+        # crossing proofs leave without a free position refutes those proofs: their owners are misread (an extern
+        # global of another object, an unnamed template static). Drop every crossing proof that covers such a
+        # window's positions and solve again; windows the code proofs (conventions, `__FILE__`) close stay conflicts.
+        wins = self.windows() + self.duplicates()  # neither depends on the same-object proofs
+        refuted = []
+        while True:
+            self.merged = dict(code_cover)
+            for lo, hi, why in kept:
+                i = bisect.bisect_right(self.addrs, lo)
+                while i < self.nf and self.addrs[i] <= hi:
+                    self.merged.setdefault(self.addrs[i], why)
+                    i += 1
+            bad = {}
+            for a, b, why in wins:
+                if self.free(a, b):
+                    continue
+                for n, (lo, hi, w) in enumerate(kept):
+                    # the proof covers positions (lo, hi]; it is refuted where it closes a position of (a, b]
+                    inner = self.addrs[bisect.bisect_right(self.addrs, max(a, lo)) : bisect.bisect_right(self.addrs, min(b, hi))]
+                    if n not in bad and any(p not in code_cover for p in inner):
+                        bad[n] = dict(proof=w, refuted_by="%s (0x%08X..0x%08X)" % (why, a, b))
+            if not bad:
+                break
+            refuted += [bad[n] for n in sorted(bad)]
+            kept = [x for n, x in enumerate(kept) if n not in bad]
+        self.n_merge_proofs = (len(mg), len(kept))
         self.dropped_merges = dropped
+        self.refuted_merges = refuted
         start, end = self.addrs[0], MAIN_END
         forced = {}
         self.conflicts = {}
@@ -1511,7 +1568,7 @@ class Solve(Proof):
             if a in self.merged and a != start:
                 self.conflicts[a] = "%s, but %s" % ("; ".join(forced[a]), self.merged[a])
         windows = []
-        for a, b, why in self.windows() + self.duplicates():
+        for a, b, why in wins:
             fr = self.free(a, b)
             if len(fr) == 1:
                 forced.setdefault(fr[0], []).append(why + "; pinned: the only free position in 0x%08X..0x%08X" % (a, b))
@@ -1626,6 +1683,7 @@ def write_solve(P, validation, contradicted, lacking):
         free_positions=nf - 1 - len(P.merged) - (len(P.cuts) - 1),
         merge_proofs_code=P.n_merge_proofs[0],
         merge_proofs_data=P.n_merge_proofs[1],
+        merge_proofs_refuted=len(getattr(P, "refuted_merges", [])),
         conflicts=len(P.conflicts),
         open_windows=len(P.open_windows),
         tu_map_cuts=len(P.tm_cuts),
@@ -1641,6 +1699,7 @@ def write_solve(P, validation, contradicted, lacking):
         open_windows=P.open_windows,
         tu_map_impossible=contradicted,
         tu_map_lacks=lacking,
+        refuted_merges=getattr(P, "refuted_merges", []),
         impossible={hx(a): w for a, w in sorted(P.merged.items())},
     )
     OUT_DIR.mkdir(parents=True, exist_ok=True)
