@@ -86,31 +86,6 @@ ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
     ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
     SmartData::ObserverNotification>::GetValueAddressForChange();
 
-struct ShotArrayBounds
-{
-    GUI::GUIScreenshotInfo **first;
-    GUI::GUIScreenshotInfo **last;
-    inline ShotArrayBounds(const ShotArrayBounds &other) : first(other.first)
-    {
-        if (first)
-        {
-            last = other.last;
-        }
-    }
-};
-
-static __forceinline unsigned int ShotArraySize(ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *arr)
-{
-    ShotArrayBounds b = *reinterpret_cast<const ShotArrayBounds *>(&arr->RawFirstRef());
-    return b.first ? static_cast<unsigned int>(b.last - b.first) : 0;
-}
-
-static __forceinline GUI::GUIScreenshotInfo *const &ShotArrayGet(ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *arr,
-                                                                 unsigned int i)
-{
-    return (*arr)[i];
-}
-
 // Word-aligned storage keeps VC8's original local frame layout while
 // constructing and destroying a real ECBase::ECString through its public API.
 class ScopedECString
@@ -1715,11 +1690,9 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
 {
     GUIScreenshotInfo *element;
     GUIScreenshotInfo *found = 0;
-    unsigned int i = 0;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *list = attr128.GetValueAddressForChange();
-    for (; i < ShotArraySize(list); ++i)
+    for (unsigned int i = 0; i < attr128.GetValueAddress()->size(); ++i)
     {
-        element = ShotArrayGet(list, i);
+        element = (*attr128.GetValueAddress())[i];
         if (element != 0)
         {
             if (element->a58.GetValueAddress()->EqualsNoCase(pendingUploadFileName))

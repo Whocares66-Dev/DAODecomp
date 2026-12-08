@@ -2147,33 +2147,6 @@ bool GUI::GUICharGen::HandleMessage(const ::ImportHeroMessage &message)
     return true;
 }
 
-__forceinline unsigned int SliderArraySize(ECBase::ECDynArray<GUI::AppearanceSlider<float> *> *arr)
-{
-    // Keep the loop's count distinct from the checked vector subscript below.
-    typedef GUI::AppearanceSlider<float> **Position;
-    struct Range
-    {
-        Position first;
-        Position last;
-    };
-    const Position *__restrict first = &arr->RawFirstRef();
-    const Position *__restrict last = &arr->RawLastRef();
-    Range range;
-    range.first = *first;
-    if (!range.first)
-    {
-        return 0;
-    }
-    range.last = *last;
-    return static_cast<unsigned int>(range.last - range.first);
-}
-
-inline GUI::AppearanceSlider<float> **SliderAt(ECBase::ECDynArray<GUI::AppearanceSlider<float> *> *arr,
-                                                      unsigned i)
-{
-    return &(*arr)[i];
-}
-
 inline void RefreshSliderAttr(SmartData::IAttribute *a)
 {
     a->NotifyObservers();
@@ -2183,11 +2156,9 @@ inline void RefreshSliderAttr(SmartData::IAttribute *a)
 // FUNCTION: 0x00738860 GUI::GUICharGen::_purecall
 void GUI::GUICharGen::_purecall()
 {
-    unsigned i = 0;
-    ECBase::ECDynArray<AppearanceSlider<float> *> *arr = attr134.GetValueAddress();
-    for (; i < SliderArraySize(arr); ++i)
+    for (unsigned i = 0; i < attr134.GetValueAddress()->size(); ++i)
     {
-        RefreshSliderAttr(&(*SliderAt(arr, i))->attr9c);
+        RefreshSliderAttr(&(*attr134.GetValueAddress())[i]->attr9c);
     }
 }
 

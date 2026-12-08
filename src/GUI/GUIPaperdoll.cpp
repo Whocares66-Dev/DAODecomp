@@ -2150,51 +2150,19 @@ static __forceinline AnimBase *GetCreatureAnimBarrier(CCCreature *creature)
     return creature->GetAnimation();
 }
 
-static __forceinline unsigned CmdSizeBarrier(const ECBase::ECDynArray<GUI::GUIPaperdoll::Command *> &a)
-{
-    struct Range
-    {
-        GUI::GUIPaperdoll::Command *const *first;
-        GUI::GUIPaperdoll::Command *const *last;
-    };
-    const Range &range = *reinterpret_cast<const Range *>(
-        &const_cast<ECBase::ECDynArray<GUI::GUIPaperdoll::Command *> &>(a).RawFirstRef());
-    unsigned count = 0;
-    GUI::GUIPaperdoll::Command *const *begin = range.first;
-    if (begin)
-    {
-        GUI::GUIPaperdoll::Command *const *end = range.last;
-        count = unsigned(end - begin);
-    }
-    return count;
-}
-
-static __forceinline GUI::GUIPaperdoll::Command **CmdAtBarrier(ECBase::ECDynArray<GUI::GUIPaperdoll::Command *> &a,
-                                                               unsigned i)
-{
-    if (i < a.InlineSize())
-    {
-        GUI::GUIPaperdoll::Command **slot = &a.CheckedAt(i);
-        _ReadWriteBarrier();
-        return slot;
-    }
-    return &ECBase::ECDynArray<GUI::GUIPaperdoll::Command *>::s_default;
-}
-
 // FUNCTION: 0x00803000
 void GUI::GUIPaperdoll::CommitHeadMorph()
 {
     if (paperCreature.Get() != 0)
     {
         unsigned int i = 0;
-        ECBase::ECDynArray<Command *> &arr = commands;
-        while (i < CmdSizeBarrier(arr))
+        while (i < commands.size())
         {
-            if (!(*CmdAtBarrier(arr, i))->busy)
+            if (!commands[i]->busy)
             {
-                (*CmdAtBarrier(arr, i))->Execute();
+                commands[i]->Execute();
             }
-            (*CmdAtBarrier(arr, i))->Finish();
+            commands[i]->Finish();
             i++;
         }
         commands.DeleteAllVirtual(0);
