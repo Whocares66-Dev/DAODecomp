@@ -6417,7 +6417,7 @@ unsigned char CCCreature::MeleeRingSpot(unsigned int attackerId, Math::Vector4f 
             path->LiftObstacle();
         }
         unsigned int area = creature->areaId;
-        result = meleeRings.ClaimNearest(out, attackerId, (void *)area, &creature->position, creature->PersonalSpace(),
+        result = meleeRings.ClaimNearest(out, attackerId, area, &creature->position, creature->PersonalSpace(),
                                          offset, claim);
         if (lifted)
         {
@@ -11243,9 +11243,9 @@ ItemMove CCCreature::Unequip(CCItem *item)
                     CCModule *module = g_clientExoApp->GetModule();
                     if (module != 0)
                     {
-                        if (g_clientExoApp->GetModule()->field_0x498 != 0)
+                        if (g_clientExoApp->GetModule()->tutorialControl != 0)
                         {
-                            TutorialControl *tutorial = g_clientExoApp->GetModule()->field_0x498;
+                            TutorialControl *tutorial = g_clientExoApp->GetModule()->tutorialControl;
                             tutorial->SendEvent(0x42E, reinterpret_cast<CScriptEvent *>(slot));
                         }
                     }
@@ -12893,10 +12893,10 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
             {
                 if (g_clientExoApp->GetModule() != 0)
                 {
-                    if (g_clientExoApp->GetModule()->field_0x498 != 0)
+                    if (g_clientExoApp->GetModule()->tutorialControl != 0)
                     {
-                        TutorialControl *field_0x498 = g_clientExoApp->GetModule()->field_0x498;
-                        field_0x498->SendEvent(0x42f, reinterpret_cast<CScriptEvent *>(move.key.slot));
+                        TutorialControl *tutorialControl = g_clientExoApp->GetModule()->tutorialControl;
+                        tutorialControl->SendEvent(0x42f, reinterpret_cast<CScriptEvent *>(move.key.slot));
                     }
                 }
             }
@@ -14198,7 +14198,7 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     unsigned int flags = flagsIn;
     CCObject::ReadFields(gff, structHandle, flags);
     importance = gff->ReadFieldINT(structHandle, "Importance", &success, importance);
-    appearance->ReadFields(gff, structHandle, (void *)flags);
+    appearance->ReadFields(gff, structHandle, flags);
     CreateAnimBase(appearance->GetModelKind(0));
     stats.Get()->LoadFromTemplate(gff, structHandle, flags);
     SetTag(&gff->ReadFieldCExoString(structHandle, "Tag", &success, tagText));

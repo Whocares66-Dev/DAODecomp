@@ -7,7 +7,7 @@ class CCObject;
 class AreaObjectsIterator : public TargetIterator
 {
   public:
-    typedef int(__cdecl *CandidateFilter)(void *);
+    typedef int(__cdecl *CandidateFilter)(CCObject *);
     AreaObjectsIterator(unsigned int referenceId, CandidateFilter filter);
     virtual ~AreaObjectsIterator();
     virtual unsigned char IsCandidate(CCObject *object);

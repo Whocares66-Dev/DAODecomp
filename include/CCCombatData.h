@@ -16,7 +16,7 @@ class CCCombatData
 {
   public:
     CCCombatData();                                               // 0x007C37A0
-    void ChooseWeaponSetRecord(void *outRecord,
+    void ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord,
                                SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *equipment); // 0x007C3500: thiscall without reading ecx
                                                                   // (RefreshWeaponStyleTrees 0x006B8D40 loads
                                                                   // ecx with combatData before the call)

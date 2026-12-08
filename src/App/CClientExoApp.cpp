@@ -1373,7 +1373,7 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
         if (m != 0)
         {
             m = g_clientExoApp->GetModule();
-            TutorialControl *tc = m->field_0x498;
+            TutorialControl *tc = m->tutorialControl;
             if (tc != 0 && tc->trainingMode != 0)
             {
                 int ev = tc->waitEventKind;

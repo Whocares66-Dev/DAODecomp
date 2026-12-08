@@ -159,7 +159,7 @@ class CCModule : public CGameObject, public CResIFO
     WorldMap *worldMap;                  // +0x48C
     Journal *journal;                    // +0x490
     ArmyControl *armyControl;            // +0x494
-    TutorialControl *field_0x498;        // +0x498
+    TutorialControl *tutorialControl;        // +0x498
     unsigned char levelLoaded;           // +0x49C (CCModule::Load 0x006054A0)
     unsigned char pad49D[3];
     unsigned long loadTickCount; // +0x4A0 (CCModule::Load 0x00605861)
@@ -185,5 +185,5 @@ typedef char CCModule_timer_at_0x488[offsetof(CCModule, timer) == 0x488 ? 1 : -1
 typedef char CCModule_worldMap_at_0x48C[offsetof(CCModule, worldMap) == 0x48C ? 1 : -1];
 typedef char CCModule_journal_at_0x490[offsetof(CCModule, journal) == 0x490 ? 1 : -1];
 typedef char CCModule_armyControl_at_0x494[offsetof(CCModule, armyControl) == 0x494 ? 1 : -1];
-typedef char CCModule_field_0x498_at_0x498[offsetof(CCModule, field_0x498) == 0x498 ? 1 : -1];
+typedef char CCModule_tutorialControl_at_0x498[offsetof(CCModule, tutorialControl) == 0x498 ? 1 : -1];
 typedef char CCModule_size_0x4B0[sizeof(CCModule) == 0x4B0 ? 1 : -1];

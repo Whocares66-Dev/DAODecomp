@@ -354,10 +354,10 @@ void CameraControllerBase::OnZoomChanged(float param_1)
     zoomSetting = fVar1;
     field_0x28 = 0.0f;
     if (((zoomMost == fVar1) || (param_1 > 0.0f)) && (pCVar2 = g_clientExoApp->GetModule(), pCVar2 != 0) &&
-        (pCVar2 = g_clientExoApp->GetModule(), pCVar2->field_0x498 != 0))
+        (pCVar2 = g_clientExoApp->GetModule(), pCVar2->tutorialControl != 0))
     {
         pCVar2 = g_clientExoApp->GetModule();
-        pCVar2->field_0x498->SendEvent(0x429, 0);
+        pCVar2->tutorialControl->SendEvent(0x429, 0);
     }
     blocked = 0;
 }

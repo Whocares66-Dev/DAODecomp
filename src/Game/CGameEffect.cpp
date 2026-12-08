@@ -305,7 +305,7 @@ unsigned int __cdecl CGameEffect::DefineSaveStruct(Gff4::RootedFile *templateSet
     unsigned int r = CDataArrays::DefineSaveStruct(templateSet);
     AddSaveField(t, Gff4::FieldId::SavegameDataarray, r | 0x40000000);
     AddSaveField(t, Gff4::FieldId::SavegameEffectEngineData, r | 0x40000000);
-    r = ((Gff4::RootedFile *)templateSet)->AddTemplate(&t);
+    r = templateSet->AddTemplate(&t);
     return r;
 }
 

@@ -1034,8 +1034,8 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
     CCItem *obj = item;
     if (obj != 0)
     {
-        item = (CCItem *)obj->abilityId.Get();
-        if ((int)item != 200000)
+        int abilityId = obj->abilityId.Get();
+        if (abilityId != 200000)
         {
             ECBase::ECDynArray<unsigned int> *ids = &this->activePartyIds;
             if (ids->RawFirstRef() != 0)
@@ -1048,9 +1048,9 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                     unsigned int a3 = obj->CGameObject_data.Get();
                     CCCreatureStats *st = c0->stats.Get();
                     ECBase::ECString *tag = &obj->tagText;
-                    if (st->HasAbilitySource((int)item, tag, a3))
+                    if (st->HasAbilitySource(abilityId, tag, a3))
                     {
-                        CCItem *found = c0->FindAbilityItem((int)item, tag, true);
+                        CCItem *found = c0->FindAbilityItem(abilityId, tag, true);
                         if (found != 0)
                         {
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
@@ -1059,20 +1059,20 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                                 CCCreature *c = app->GetCreatureById(*ids->At(i));
                                 if (c != 0)
                                 {
-                                    c->AddAbility((int)item, found);
+                                    c->AddAbility(abilityId, found);
                                 }
                             }
                         }
                         else
                         {
-                            bool other = c0->FindAbilityItem((int)item, tag, false) != 0;
+                            bool other = c0->FindAbilityItem(abilityId, tag, false) != 0;
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
                             {
                                 CClientExoApp *app = g_clientExoApp;
                                 CCCreature *c = app->GetCreatureById(*ids->At(i));
                                 if (c != 0)
                                 {
-                                    c->RemoveAbility((int)item, tag, other);
+                                    c->RemoveAbility(abilityId, tag, other);
                                 }
                             }
                             Messages::Send(&GUI::ForceInventoryRefreshMessage(), g_clientExoApp->GetGUISystem());
@@ -3060,9 +3060,9 @@ unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int ar
             result = 1;
             creature->RefreshInputEffectGroups();
         }
-        if (id != leader.Get() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->field_0x498)
+        if (id != leader.Get() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
         {
-            TutorialControl *tutorial = g_clientExoApp->GetModule()->field_0x498;
+            TutorialControl *tutorial = g_clientExoApp->GetModule()->tutorialControl;
             tutorial->SendEvent(0x424, 0);
         }
     }
@@ -3836,7 +3836,7 @@ void CCParty::BuildPartyPickerList()
 }
 
 // FUNCTION: 0x006389F0
-void CCParty::MoveGroupTo(float *point, bool run)
+void CCParty::MoveGroupTo(Math::Vector4f *point, bool run)
 {
     ECBase::ECDynArray<CCCreature *> selection(0);
     GetSelectionFiltered(0x81, &selection);
@@ -3844,10 +3844,10 @@ void CCParty::MoveGroupTo(float *point, bool run)
         return;
 
     CCCreature *leader = g_clientExoApp->GetControlledCreature();
-    leader->MoveToLocation(reinterpret_cast<Math::Vector4f *>(point), run, 0.0f, 1, 0);
+    leader->MoveToLocation(point, run, 0.0f, 1, 0);
 
     Math::Vector4f direction;
-    direction.v = _mm_sub_ps(_mm_load_ps(point), leader->position.v);
+    direction.v = _mm_sub_ps(_mm_load_ps(&point->x), leader->position.v);
     if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f)
     {
         direction.v = leader->orientation.v;
@@ -3867,9 +3867,9 @@ void CCParty::MoveGroupTo(float *point, bool run)
     unsigned int leaderId = leader->CGameObject_data.Get();
     int count = selection.size();
     Math::Vector4f pt;
-    pt.v = _mm_load_ps(point);
+    pt.v = _mm_load_ps(&point->x);
     float leaderDist = Distance2DSq(leader->position, pt);
-    float lastDist = Distance2DSq(selection[count - 1]->position, *reinterpret_cast<const Math::Vector4f *>(point));
+    float lastDist = Distance2DSq(selection[count - 1]->position, *point);
     int delay = (lastDist < leaderDist) ? 300 : 0;
 
     bool inCombat = leader->IsInCombat();
@@ -3881,7 +3881,7 @@ void CCParty::MoveGroupTo(float *point, bool run)
         Math::Vector4f destination(0.0f, 0.0f, 0.0f);
         unsigned int followerId = creature->CGameObject_data.Get();
         int slot = GetFollowerSlot(followerId, leaderId);
-        PartyFollow::SlotLocation(leaderId, point, &direction.x, slot, creature, creature->GetArea(), &destination.x,
+        PartyFollow::SlotLocation(leaderId, &point->x, &direction.x, slot, creature, creature->GetArea(), &destination.x,
                                   0);
         int order = slot + 1 < count ? slot + 1 : count;
         int wait = order * 300 + delay;

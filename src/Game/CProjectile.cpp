@@ -271,7 +271,7 @@ void CProjectile::StopAttachedEffect()
 
 // From src/Game/0x007E6880_CProjectile_SetModelRotation.cpp
 // FUNCTION: 0x007E6880
-bool CProjectile::SetModelRotation(void *rotation)
+bool CProjectile::SetModelRotation(Quaternion *rotation)
 {
     return GetAnimation()->SetOrientation(rotation);
 }

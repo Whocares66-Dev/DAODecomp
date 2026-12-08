@@ -28,7 +28,7 @@ class MeleeRing
     unsigned int FloorToPlace(float degrees);
     unsigned int CeilToPlace(float degrees);
     __declspec(noinline) Math::Vector4f PointAtRingHeight(const Math::Vector4f &point);
-    unsigned int PlaceOfPoint(void *point);
+    unsigned int PlaceOfPoint(Math::Vector4f *point);
     __declspec(noinline) unsigned int WrapPlaceIndex(int index);
     ~MeleeRing() throw();
     struct Place;

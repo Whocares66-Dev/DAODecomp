@@ -17,7 +17,7 @@ class ArmyInfo : public SmartData::SmartObject
     // ~ArmyInfo();  // override slot 0 of the table at +32, 0x006FC660 (not
     // declared: secondary table)
     ArmyInfo(int armyId_, int actionSet_);  // 0x006FCBD0
-    static void *DefineSaveStruct(Gff4::RootedFile *a); // 0x006FDE00
+    static unsigned int DefineSaveStruct(Gff4::RootedFile *a); // 0x006FDE00
     void ReadFromSave(Gff4::BlockRef *saveStruct);    // 0x006FD0B0
     void WriteToSave(void *saveStruct);     // 0x006FC680
 

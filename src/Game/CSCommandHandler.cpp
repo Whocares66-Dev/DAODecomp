@@ -1263,7 +1263,7 @@ int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
 // FUNCTION: 0x00744A80
 LocString Command::GetDisplayName()
 {
-    unsigned int stringId;
+    int stringId;
     unsigned char hasName = 0;
     g_rules->GetBool(0x5e, type, 0x749a882a, &hasName);
     if (hasName)
@@ -1271,7 +1271,7 @@ LocString Command::GetDisplayName()
         if (type == 0x19 && (stringId = 0, data))
         {
             unsigned int row = data->GetInteger(0);
-            g_rules->GetInt(1, row, 0x3273f70d, (int *)&stringId);
+            g_rules->GetInt(1, row, 0x3273f70d, &stringId);
             if (stringId != 0)
                 return LocString(stringId);
             ECBase::ECString a;
@@ -1280,8 +1280,8 @@ LocString Command::GetDisplayName()
         }
         else
         {
-            unsigned int id2 = 0;
-            g_rules->GetInt(0x5e, type, 0x406341be, (int *)&id2);
+            int id2 = 0;
+            g_rules->GetInt(0x5e, type, 0x406341be, &id2);
             if (id2 != 0)
                 return LocString(id2);
             ECBase::ECString d;
@@ -1434,9 +1434,9 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
 }
 
 // FUNCTION: 0x00745240
-void CurrentActionQueue::RemoveSubAction(void *command)
+void CurrentActionQueue::RemoveSubAction(SubAction *command)
 {
-    subActions.ListRemoveValue(reinterpret_cast<SubAction *const *>(&command));
+    subActions.ListRemoveValue(&command);
 }
 
 // FUNCTION: 0x00745250
@@ -1950,7 +1950,7 @@ int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
     AddSaveField(t, 0x4154, 0);
     AddSaveField(t, 0x4156, 0);
     AddSaveField(t, 0x4155, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
-    return ((Gff4::RootedFile *)builder)->AddTemplate(&t);
+    return builder->AddTemplate(&t);
 }
 
 // From src/Game/0x00746620_SubAction_BuildSaveTemplate.cpp
@@ -1966,7 +1966,7 @@ int __cdecl SubAction::BuildSaveTemplate(Gff4::RootedFile *builder)
     AddSaveField(t, 0x4160, 5);
     AddSaveField(t, 0x4161, 5);
     AddSaveField(t, 0x4162, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
-    return ((Gff4::RootedFile *)builder)->AddTemplate(&t);
+    return builder->AddTemplate(&t);
 }
 
 void SubAction::SetStartDelayMs(int value)

@@ -128,7 +128,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
                                           CCPlaceable *target); // 0x00638EB0
     void ForScript_StorePartyInventory(CCPlaceable *target);    // 0x00638D10
     void ForceReplan();                                         // 0x0062EB90
-    void MoveGroupTo(float *point, bool run);                   // 0x006389F0
+    void MoveGroupTo(Math::Vector4f *point, bool run);                 // 0x006389F0
     void ForgetStoredItem(unsigned int itemId);                 // 0x00636250
     void GatherMemberRooms(ECBase::ECDynArray<int> *out,
                            bool flag);      // 0x00635FD0

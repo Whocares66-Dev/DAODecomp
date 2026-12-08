@@ -744,7 +744,7 @@ void CCAreaOfEffectObject::ReattachToOwner(CCArea *area, const Math::Vector4f *p
 }
 
 // FUNCTION: 0x007E5E60
-void CCAreaOfEffectObject::GetCreaturesInside(void *outIds)
+void CCAreaOfEffectObject::GetCreaturesInside(ECBase::ECDynArray<unsigned int> *outIds)
 {
     CCArea *area = this->GetArea();
     if (area != 0)
@@ -759,10 +759,7 @@ void CCAreaOfEffectObject::GetCreaturesInside(void *outIds)
                 const bool inside = c->IsInsideTriggerOrAOE(trigger);
                 if (inside)
                 {
-                    void *value = reinterpret_cast<void *>(c->CGameObject_data.Get());
-                    std::vector<void *> *out =
-                        static_cast<std::vector<void *> *>(*(&outIds));
-                    out->push_back(value);
+                    AppendAreaEffectId(*outIds, c->CGameObject_data.Get());
                 }
             }
         }
@@ -978,5 +975,5 @@ unsigned int __cdecl SaveSchema::MakeAOE1Template(Gff4::RootedFile *schema)
     AddField(&tmpl, 0x416e, 5);
     AddField(&tmpl, 0x416f, 5);
     AddField(&tmpl, 0x4170, 0);
-    return ((Gff4::RootedFile *)schema)->AddTemplate(&tmpl);
+    return schema->AddTemplate(&tmpl);
 }

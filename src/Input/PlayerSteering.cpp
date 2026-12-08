@@ -345,7 +345,7 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
         {
             if (creature->GetParty() != 0)
             {
-                creature->GetParty()->MoveGroupTo((float *)position, true);
+                creature->GetParty()->MoveGroupTo(position, true);
             }
         }
         lastMoveTick = now;

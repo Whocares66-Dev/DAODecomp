@@ -1305,9 +1305,8 @@ void GameModeExplore::ClearCursorLookTarget()
 }
 
 // FUNCTION: 0x0070BFA0
-int __cdecl GameModeExplore::IsCreatureTargetCandidate(void *creature)
+int __cdecl GameModeExplore::IsCreatureTargetCandidate(CCObject *c)
 {
-    CCObject *c = static_cast<CCObject *>(creature);
     float dist = World::DistanceToCamera(c);
     if (c->objectType == 6 && c->shownInRoom != 0)
     {
@@ -1520,9 +1519,8 @@ int GameModeExplore::GetTargetingStartObjectId()
 }
 
 // FUNCTION: 0x0070C840
-bool GameModeExplore::CanMoveTo(void *param)
+bool GameModeExplore::CanMoveTo(World::RaycastHit *req)
 {
-    World::RaycastHit *req = (World::RaycastHit *)param;
     CCArea *area;
     if (req != 0 && req->type == 1 && req->isWalkable != 0)
     {
@@ -1543,7 +1541,7 @@ bool GameModeExplore::CanMoveTo(void *param)
                     MovementParameters *p = path->parameters;
                     int saved = p->moverId;
                     p->moverId = creature->CGameObject_data.Get();
-                    int safe = area->IsLocationSafe((Math::Vector4f *)param, path, false);
+                    int safe = area->IsLocationSafe((Math::Vector4f *)req, path, false);
                     path->parameters->moverId = saved;
                     if (safe)
                         return true;
@@ -1606,10 +1604,10 @@ bool GameModeExplore::HandleMessage(const MoveCharacterToLocationMessage &messag
             MoveTo(creature->CGameObject_data.Get(), (const Math::Vector4f *)cursorHit, -1);
             if (g_clientExoApp->GetModule() != 0)
             {
-                if (g_clientExoApp->GetModule()->field_0x498 != 0)
+                if (g_clientExoApp->GetModule()->tutorialControl != 0)
                 {
                     CCModule *m = g_clientExoApp->GetModule();
-                    m->field_0x498->SendEvent(0x431, 0);
+                    m->tutorialControl->SendEvent(0x431, 0);
                 }
             }
         }
@@ -2237,10 +2235,10 @@ void GameModeExplore::Enter()
     RetargetCamera();
     if (g_clientExoApp->GetModule() != 0)
     {
-        if (g_clientExoApp->GetModule()->field_0x498 != 0)
+        if (g_clientExoApp->GetModule()->tutorialControl != 0)
         {
             CCModule *m = g_clientExoApp->GetModule();
-            TutorialControl *t = m->field_0x498;
+            TutorialControl *t = m->tutorialControl;
             t->SetEnabled(1);
         }
     }
@@ -2295,7 +2293,7 @@ void GameModeExplore::Enter()
     }
     if (g_clientExoApp->GetModule() != 0)
     {
-        TutorialControl *t = g_clientExoApp->GetModule()->field_0x498;
+        TutorialControl *t = g_clientExoApp->GetModule()->tutorialControl;
         if (t->trainingMode != 0)
         {
             g_clientExoApp->SetPaused(true, false);
@@ -2430,19 +2428,19 @@ bool GameModeExplore::HandleMessage(const ::TeleportPlayerMessage &messageRef)
 }
 
 // FUNCTION: 0x0070EF20
-int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
+int __cdecl GameModeExplore::IsHostileTargetCandidate(CCObject *object)
 {
-    int kind = GetPrimaryActionKind(static_cast<CCObject *>(object));
-    const float dist = World::DistanceToCamera(static_cast<CCObject *>(object));
-    if (kind != 0 && ((CCObject *)object)->shownInRoom != 0)
+    int kind = GetPrimaryActionKind(object);
+    const float dist = World::DistanceToCamera(object);
+    if (kind != 0 && object->shownInRoom != 0)
     {
-        if (IsObjectActive((CCObject *)object))
+        if (IsObjectActive(object))
         {
             double d = dist;
             double radius = s_targetRadius.Get();
             if (d <= radius)
             {
-                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
+                if (IsObjectOnScreen(object, 0, 0, 0))
                 {
                     return 1;
                 }
@@ -2453,17 +2451,17 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
 }
 
 // FUNCTION: 0x0070EFA0
-int __cdecl GameModeExplore::IsUsableObjectCandidate(void *object)
+int __cdecl GameModeExplore::IsUsableObjectCandidate(CCObject *object)
 {
-    int kind = GetPrimaryActionKind(static_cast<CCObject *>(object));
-    float dist = World::DistanceToCamera(static_cast<CCObject *>(object));
-    if (kind != 0 && ((CCObject *)object)->objectType != 6 && ((CCObject *)object)->shownInRoom != 0)
+    int kind = GetPrimaryActionKind(object);
+    float dist = World::DistanceToCamera(object);
+    if (kind != 0 && object->objectType != 6 && object->shownInRoom != 0)
     {
-        if (IsObjectActive((CCObject *)object))
+        if (IsObjectActive(object))
         {
             if ((double)dist <= s_targetRadius.Get())
             {
-                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
+                if (IsObjectOnScreen(object, 0, 0, 0))
                 {
                     return 1;
                 }
@@ -3226,9 +3224,9 @@ void GameModeExplore::Leave(int arg)
         {
             if (g_clientExoApp->GetModule() != 0)
             {
-                if (g_clientExoApp->GetModule()->field_0x498 != 0)
+                if (g_clientExoApp->GetModule()->tutorialControl != 0)
                 {
-                    TutorialControl *t = g_clientExoApp->GetModule()->field_0x498;
+                    TutorialControl *t = g_clientExoApp->GetModule()->tutorialControl;
                     t->SetEnabled(0);
                 }
             }

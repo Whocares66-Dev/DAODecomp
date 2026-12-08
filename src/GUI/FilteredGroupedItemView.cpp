@@ -339,7 +339,7 @@ void FilteredGroupedItemView::Refresh(ItemLocation *loc)
                 entries[entries.InlineSize() - 1].abilityInstance;
             int ability = item->abilityId.Get();
             destination.Set((
-                stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText))));
+                stats->GetAbilityGuiInfo(ability, &item->tagText)));
         }
         else
         {

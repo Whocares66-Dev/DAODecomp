@@ -1640,12 +1640,12 @@ int EffectsManager::AddEffect(SEffectsHolder *holder, CGameEffect **effectRef)
 
 // From src/Game/0x007A1A20_SEffectsHolder_AddEffect.cpp
 // FUNCTION: 0x007A1A20
-int SEffectsHolder::AddEffect(void *effect)
+int SEffectsHolder::AddEffect(CGameEffect *effect)
 {
     EffectsManager *mgr = EffectsManager::Get();
     if (mgr != 0)
     {
-        return mgr->AddEffect(this, (CGameEffect **)&effect);
+        return mgr->AddEffect(this, &effect);
     }
     return 0;
 }

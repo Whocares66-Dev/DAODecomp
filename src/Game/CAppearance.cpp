@@ -868,7 +868,7 @@ void CAppearance::SizeFromAprBase(unsigned short type)
 
 // From src/Game/0x00748AE0_CAppearance_ReadFromGff3.cpp
 // FUNCTION: 0x00748AE0
-int __cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c)
+int __cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, unsigned int flags)
 {
     int success;
     unsigned int handle;
@@ -952,9 +952,9 @@ void CAppearance::SetSlotFromItem(unsigned int inv_slot, const CCItem *item_)
 }
 
 // FUNCTION: 0x00748E60
-int CAppearance::ReadFields(CResGFF *a, unsigned int *b, void *c)
+int CAppearance::ReadFields(CResGFF *a, unsigned int *b, unsigned int flags)
 {
-    ReadFromGff3(this, a, b, c);
+    ReadFromGff3(this, a, b, flags);
     loaded = true;
     return 1;
 }
