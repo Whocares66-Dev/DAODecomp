@@ -87,7 +87,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
             return first < other.first;
         }
     };
-    bool BuildVertexDeclaration(void *vertexElements); // 0x00563E20
+    bool BuildVertexDeclaration(VertexElement *vertexElements); // 0x00563E20
     void CollectVertexRanges(VertexElement *elements, int *outOffset,
                              ECBase::ECDynArray<VertexRange> *ranges); // 0x005651F0
     bool CopyParentVertexData();                                       // 0x005641B0

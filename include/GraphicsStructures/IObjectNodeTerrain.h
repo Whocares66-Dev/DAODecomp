@@ -13,6 +13,7 @@ class Texture;
 
 namespace GraphicsStructures
 {
+class VertexElement;
 class IObjectNodeTerrain : public Graphics::IRenderableNode
 {
   public:
@@ -25,7 +26,7 @@ class IObjectNodeTerrain : public Graphics::IRenderableNode
     {
     } // slot 34, 0x005B1FD0 (deleting 0x005B1FE0)
     virtual bool CreateMesh(void *vertices, unsigned int vertexCount, void *indices, unsigned int indexCount,
-                            void *vertexDeclaration, int indexSize,
+                            VertexElement *vertexDeclaration, int indexSize,
                             int unread) = 0;                                                                  // slot 35
     virtual void *LockVertexBuffer(unsigned int flags) = 0;                                                   // slot 36
     virtual void *LockIndexBuffer(unsigned int flags) = 0;                                                    // slot 37

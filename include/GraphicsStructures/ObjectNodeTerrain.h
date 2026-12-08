@@ -81,7 +81,7 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual bool CreateMaskTextures(int width, int height, const ECBase::ECString *nameV, const ECBase::ECString *nameA,
                                     const ECBase::ECString *nameA2); // 0x005B24A0
     virtual bool CreateMesh(void *vertices, unsigned int vertexCount, void *indices, unsigned int indexCount,
-                            void *vertexDeclaration, int indexSize,
+                            VertexElement *vertexDeclaration, int indexSize,
                             int unread); // slot 35, 0x005B2860
     virtual bool LockMaskTextures(int *width, int *height, int *pitch, void **bitsV, void **bitsA,
                                   void **bitsA2); // 0x005B2CC0

@@ -451,7 +451,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateRenderBuffers(Physics::MeshFootp
 }
 
 // FUNCTION: 0x00563E20
-bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void *vertexElements)
+bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(VertexElement *vertexElements)
 {
     FreeVertexDeclaration();
     unsigned int count = CountVertexElements(vertexElements);

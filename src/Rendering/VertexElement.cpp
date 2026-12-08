@@ -86,14 +86,14 @@ bool __cdecl GraphicsStructures::GetVertexElementMasks(void *declaration, unsign
 }
 
 // FUNCTION: 0x0053AFD0
-__declspec(noinline) unsigned int __cdecl GraphicsStructures::CountVertexElements(void *elements)
+__declspec(noinline) unsigned int __cdecl GraphicsStructures::CountVertexElements(VertexElement *elements)
 {
     if (elements == 0)
     {
         return 0;
     }
     unsigned int count = 0;
-    const VertexElement *p = static_cast<const VertexElement *>(elements);
+    const VertexElement *p = elements;
     while (p->stream != -1)
     {
         ++p;
