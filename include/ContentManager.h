@@ -83,69 +83,69 @@ class ContentManager : public SmartData::SmartObject
 
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x58; // +0x58
+        dirtyOfferCount; // +0x58
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x68; // +0x68
+        dirtyProgressCount; // +0x68
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x78;             // +0x78
-    AttrInstalled field_0x88;   // +0x88
-    AttrDownloading field_0xA4; // +0xA4
-    AttrOffer field_0xC0;       // +0xC0
+        dirtyStatusCount;             // +0x78
+    AttrInstalled installedContentList;   // +0x88
+    AttrDownloading downloadingContentList; // +0xA4
+    AttrOffer offersList;       // +0xC0
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0xDC; // +0xDC
+        purchaseOfferId; // +0xDC
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x104; // +0x104
+        purchaseOfferTitle; // +0x104
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x12C; // +0x12C
+        purchaseOfferImage; // +0x12C
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x154; // +0x154
+        purchaseOfferDescription; // +0x154
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x17C; // +0x17C
+        purchaseAlreadyOwn; // +0x17C
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x18C; // +0x18C
+        walletBalance; // +0x18C
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x19C; // +0x19C
+        purchasePrice; // +0x19C
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x1AC; // +0x1AC
+        entitlementQueryActive; // +0x1AC
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x1BC; // +0x1BC
+        journalOfferListVisible; // +0x1BC
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x1CC; // +0x1CC
+        journalProgressListVisible; // +0x1CC
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field_0x1DC;                     // +0x1DC
+        journalEnabledListVisible;                     // +0x1DC
     char field_0x1EC;                    // +0x1EC
     char pad_01ED[0x3];                  // +0x1ED nothing proves a field here
     ECBase::ECDynArray<int> field_0x1F0; // +0x1F0
 };
-typedef char ContentManager_off_field_0x58[offsetof(ContentManager, field_0x58) == 0x58 ? 1 : -1];
-typedef char ContentManager_off_field_0x68[offsetof(ContentManager, field_0x68) == 0x68 ? 1 : -1];
-typedef char ContentManager_off_field_0x78[offsetof(ContentManager, field_0x78) == 0x78 ? 1 : -1];
-typedef char ContentManager_off_field_0x88[offsetof(ContentManager, field_0x88) == 0x88 ? 1 : -1];
-typedef char ContentManager_off_field_0xA4[offsetof(ContentManager, field_0xA4) == 0xA4 ? 1 : -1];
-typedef char ContentManager_off_field_0xC0[offsetof(ContentManager, field_0xC0) == 0xC0 ? 1 : -1];
-typedef char ContentManager_off_field_0xDC[offsetof(ContentManager, field_0xDC) == 0xDC ? 1 : -1];
-typedef char ContentManager_off_field_0x104[offsetof(ContentManager, field_0x104) == 0x104 ? 1 : -1];
-typedef char ContentManager_off_field_0x12C[offsetof(ContentManager, field_0x12C) == 0x12C ? 1 : -1];
-typedef char ContentManager_off_field_0x154[offsetof(ContentManager, field_0x154) == 0x154 ? 1 : -1];
-typedef char ContentManager_off_field_0x17C[offsetof(ContentManager, field_0x17C) == 0x17C ? 1 : -1];
-typedef char ContentManager_off_field_0x18C[offsetof(ContentManager, field_0x18C) == 0x18C ? 1 : -1];
-typedef char ContentManager_off_field_0x19C[offsetof(ContentManager, field_0x19C) == 0x19C ? 1 : -1];
-typedef char ContentManager_off_field_0x1AC[offsetof(ContentManager, field_0x1AC) == 0x1AC ? 1 : -1];
-typedef char ContentManager_off_field_0x1BC[offsetof(ContentManager, field_0x1BC) == 0x1BC ? 1 : -1];
-typedef char ContentManager_off_field_0x1CC[offsetof(ContentManager, field_0x1CC) == 0x1CC ? 1 : -1];
-typedef char ContentManager_off_field_0x1DC[offsetof(ContentManager, field_0x1DC) == 0x1DC ? 1 : -1];
+typedef char ContentManager_off_dirtyOfferCount[offsetof(ContentManager, dirtyOfferCount) == 0x58 ? 1 : -1];
+typedef char ContentManager_off_dirtyProgressCount[offsetof(ContentManager, dirtyProgressCount) == 0x68 ? 1 : -1];
+typedef char ContentManager_off_dirtyStatusCount[offsetof(ContentManager, dirtyStatusCount) == 0x78 ? 1 : -1];
+typedef char ContentManager_off_installedContentList[offsetof(ContentManager, installedContentList) == 0x88 ? 1 : -1];
+typedef char ContentManager_off_downloadingContentList[offsetof(ContentManager, downloadingContentList) == 0xA4 ? 1 : -1];
+typedef char ContentManager_off_offersList[offsetof(ContentManager, offersList) == 0xC0 ? 1 : -1];
+typedef char ContentManager_off_purchaseOfferId[offsetof(ContentManager, purchaseOfferId) == 0xDC ? 1 : -1];
+typedef char ContentManager_off_purchaseOfferTitle[offsetof(ContentManager, purchaseOfferTitle) == 0x104 ? 1 : -1];
+typedef char ContentManager_off_purchaseOfferImage[offsetof(ContentManager, purchaseOfferImage) == 0x12C ? 1 : -1];
+typedef char ContentManager_off_purchaseOfferDescription[offsetof(ContentManager, purchaseOfferDescription) == 0x154 ? 1 : -1];
+typedef char ContentManager_off_purchaseAlreadyOwn[offsetof(ContentManager, purchaseAlreadyOwn) == 0x17C ? 1 : -1];
+typedef char ContentManager_off_walletBalance[offsetof(ContentManager, walletBalance) == 0x18C ? 1 : -1];
+typedef char ContentManager_off_purchasePrice[offsetof(ContentManager, purchasePrice) == 0x19C ? 1 : -1];
+typedef char ContentManager_off_entitlementQueryActive[offsetof(ContentManager, entitlementQueryActive) == 0x1AC ? 1 : -1];
+typedef char ContentManager_off_journalOfferListVisible[offsetof(ContentManager, journalOfferListVisible) == 0x1BC ? 1 : -1];
+typedef char ContentManager_off_journalProgressListVisible[offsetof(ContentManager, journalProgressListVisible) == 0x1CC ? 1 : -1];
+typedef char ContentManager_off_journalEnabledListVisible[offsetof(ContentManager, journalEnabledListVisible) == 0x1DC ? 1 : -1];
 typedef char ContentManager_off_field_0x1EC[offsetof(ContentManager, field_0x1EC) == 0x1EC ? 1 : -1];
 typedef char ContentManager_off_field_0x1F0[offsetof(ContentManager, field_0x1F0) == 0x1F0 ? 1 : -1];

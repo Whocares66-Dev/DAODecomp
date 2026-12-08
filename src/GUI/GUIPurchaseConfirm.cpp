@@ -136,7 +136,7 @@ void GUI::GUIPurchaseConfirm::OnShow()
 {
     if (EclipseGame::Get() && EclipseGame::Get()->GetOnlineFeatures()->offerMgr &&
         EclipseGame::Get()->GetOnlineFeatures()->contentManager &&
-        EclipseGame::Get()->GetOnlineFeatures()->contentManager->field_0x18C.Get() != -3)
+        EclipseGame::Get()->GetOnlineFeatures()->contentManager->walletBalance.Get() != -3)
     {
         EclipseGame::Get()->GetOnlineFeatures()->offerMgr->RequestWalletBalance();
     }
