@@ -1249,15 +1249,13 @@ void FUN_0041CDE0(void *p, int)
 }
 
 // FUNCTION: 0x0041CDF0
-void *FESL::Alloc(unsigned size, ...)
+void *FESL::Alloc(unsigned size, int, int)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     if (DAT_00C1D9E0)
         return DAT_00C1D9E0->vf07_Allocate(size, 0);
-    void *result = malloc(size);
-    _ReadWriteBarrier();
-    return result;
+    return malloc(size);
 }
 
 // FUNCTION: 0x0041CE30

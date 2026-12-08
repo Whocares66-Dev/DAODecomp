@@ -237,44 +237,16 @@ ECResMan::TaskPool::~TaskPool()
 // FUNCTION: 0x004EA080
 bool ECResMan::TaskPool::Grow(unsigned int count)
 {
-    unsigned int n = count;
     if (count <= 1)
-    {
-        n = 1;
-    }
-    unsigned char *block = (unsigned char *)::operator new(n * 0x48);
+        count = 1;
+    ReadRequestTask *block = (ReadRequestTask *)::operator new(count * sizeof(ReadRequestTask));
     if (block == 0)
-    {
         return false;
-    }
-    reinterpret_cast<void *&>(count) = (void *)block;
-    allocationBlocks.push_back(reinterpret_cast<void *&>(count));
-    ECBase::ECDynArray<ECResMan::ReadRequestTask *> &list = taskSlots;
-    unsigned int idx = list.InlineSize();
-    list.resize(idx + n);
-    if (n > 0)
-    {
-        count = idx * 4;
-        do
-        {
-            ReadRequestTask **slot;
-            if (list.RawFirst() == 0 || idx >= list.InlineSize())
-            {
-                slot = &ECBase::ECDynArray<ECResMan::ReadRequestTask *>::s_default;
-            }
-            else
-            {
-                slot = list.RawFirst();
-                _ReadWriteBarrier();
-                (char *&)slot += count;
-            }
-            count += 4;
-            *slot = (ReadRequestTask *)block;
-            ++idx;
-            block += 0x48;
-            --n;
-        } while (n != 0);
-    }
+    allocationBlocks.push_back(block);
+    unsigned int first = taskSlots.InlineSize();
+    taskSlots.resize(first + count);
+    for (unsigned int i = 0; i < count; ++i)
+        *InlineAt(taskSlots, first + i) = &block[i];
     return true;
 }
 

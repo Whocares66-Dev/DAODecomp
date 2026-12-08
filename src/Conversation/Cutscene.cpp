@@ -6847,9 +6847,8 @@ void EC::Cutscene::Actor::ActionJumpToCamera::PlaceStageCamera()
             Math::Vector4f rotated;
             Math::Vector4f *result = Quaternion::RotateVector(&rotated, &player->stageOrientation,
                                                               reinterpret_cast<const Vector3 *>(&position));
-            position.v = _mm_add_ps(translation.v, result->v);
+            _mm_store_ps(&position.x, _mm_add_ps(translation.v, result->v));
         }
-        _ReadWriteBarrier();
         {
             Quaternion result;
             orientation = *Quaternion::Multiply(&result, actor->player->stageOrientation, orientation);

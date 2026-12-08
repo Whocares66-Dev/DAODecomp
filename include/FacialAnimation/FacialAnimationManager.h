@@ -50,7 +50,7 @@ class FacialAnimationManager : public IFacialAnimationManager
 
     static FacialAnimationManager *Get();                  // 0x0084DCB0
     static void *__cdecl Allocate(unsigned int size);      // 0x0084C600
-    static void *__cdecl AllocateDebug(unsigned int size); // 0x0084C620
+    static void *__cdecl AllocateDebug(unsigned int size, const char *system); // 0x0084C620
     static void __cdecl Free(void *p, unsigned int size);  // 0x0084C630
     static void __fastcall DeleteAllBlueprints(
         StringMap<FacialAnimationBlueprint *, ECBase::ECString>::Map &blueprints); // 0x0084DD20
