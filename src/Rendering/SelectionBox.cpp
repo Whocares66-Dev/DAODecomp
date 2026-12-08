@@ -18,14 +18,6 @@ namespace Renderer
 class RenderContext;
 }
 
-namespace GraphicsStructures
-{
-struct VertexBlock
-{
-    int d[25];
-};
-} // namespace GraphicsStructures
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace GraphicsStructures
@@ -72,7 +64,7 @@ void GraphicsStructures::SelectionBox::Execute()
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
     void *locked = dev->LockBuffer(this->vertexBuffer, 0, 0, 1);
-    *(VertexBlock *)locked = *(VertexBlock *)this->vertices;
+    memcpy(locked, this->vertices, sizeof this->vertices);
     dev->UnlockBuffer(this->vertexBuffer);
     this->materialInstance->Render(this->drawBatch, Renderer::GetViewState(), 1);
 }

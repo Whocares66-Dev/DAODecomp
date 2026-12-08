@@ -290,7 +290,7 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
 
     if (texture->resource.target)
     {
-        Graphics::Texture *resource = static_cast<Graphics::Texture *>(texture->resource.Get());
+        Graphics::Texture *resource = texture->resource.Get();
         texture->d3dTexture = resource->GetNativeTexture();
     }
     Graphics::TextureInternal *native;
@@ -485,7 +485,7 @@ void Renderer::ScaleformRenderer::RefreshTextureHandles()
         }
         if (node->resource.target != 0)
         {
-            Graphics::Texture *tex = (Graphics::Texture *)node->resource.Get();
+            Graphics::Texture *tex = node->resource.Get();
             node->d3dTexture = tex->GetNativeTexture();
         }
         node = node->pNext ? static_cast<GTextureD3D9Impl *>(node->pNext) : 0;

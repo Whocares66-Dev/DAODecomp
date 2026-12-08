@@ -7,6 +7,7 @@
 #include "CClientExoApp.h"
 #include "GameModeController.h"
 #include "SoundProjectMap.h"
+#include "Destroyer/DestroyerHelper.h"
 
 // From src/App/0x004D1F80_Core_ListQueue_ExecuteAndDeleteAll.cpp
 // Candidate for 0x004D1F80 Core::ListQueue<?>::ExecuteAndDeleteAll.
@@ -15,22 +16,14 @@ namespace ECMemory
 {
 }
 
-namespace Core
-{
-class QueueItem
-{
-  public:
-    virtual void Execute();
-};
-} // namespace Core
-
 // FUNCTION: 0x004D1F80
+// The queue holds Destroyer helpers (EclipseGame::pending.list260; CreatureAbilities enqueues them).
 template <> void Core::ListQueue<void *>::ExecuteAndDeleteAll()
 {
     while (this->size() != 0)
     {
-        Core::QueueItem *item = (Core::QueueItem *)this->PopFront();
-        item->Execute();
+        Destroyer::DestroyerHelperBase *item = static_cast<Destroyer::DestroyerHelperBase *>(this->PopFront());
+        item->Destroy();
         ::operator delete(item);
     }
 }

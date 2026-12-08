@@ -20,16 +20,6 @@ class ModelPlacementOverrides
 
     ParametersMap parameters; // +0x00
     ECBase::ECString name;    // +0x28
-    struct VectorStorage
-    {
-        __declspec(align(4)) unsigned char bytes[sizeof(Math::VectorUA4f)];
-        VectorStorage()
-        {
-        }
-        explicit VectorStorage(const void *src)
-        {
-            reinterpret_cast<Math::VectorUA4f *>(bytes)->VectorUA4f::VectorUA4f(src);
-        }
-    } value; // +0x44
+    Math::VectorUA4f value;   // +0x44
 };
 } // namespace EC

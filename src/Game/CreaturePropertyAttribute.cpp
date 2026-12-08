@@ -447,15 +447,9 @@ CreatureProperty *CreaturePropertyDerived::Clone(CreatureProperties *stats)
 // FUNCTION: 0x0079C970
 float CreaturePropertyDerived::GetTotal()
 {
-    struct Range
-    {
-        float lo;
-        float hi;
-    };
-    Range r;
-    r.lo = this->minimum;
-    r.hi = this->maximum;
-    return Math::Clamp(DerivedFunctionality::Evaluate(), r.hi, r.lo);
+    float lo = this->minimum;
+    float hi = this->maximum;
+    return Math::Clamp(DerivedFunctionality::Evaluate(), hi, lo);
 }
 
 // FUNCTION: 0x0079C9B0

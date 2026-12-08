@@ -22,10 +22,6 @@ class ExportValue
         {
         }
     };
-    __forceinline __m128 &GetRow()
-    {
-        return *reinterpret_cast<__m128 *>(irow);
-    }
     __forceinline void SetRow(const RowProxy &p)
     {
         _mm_store_ps(&x, *p.lanes);

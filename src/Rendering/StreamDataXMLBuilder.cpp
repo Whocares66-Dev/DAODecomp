@@ -249,7 +249,7 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
     wchar_t *text = this->text;
     if ((unsigned int)XMLNodeBuilder_data.length > 0)
     {
-        text = reinterpret_cast<wchar_t *>(XMLNodeBuilder_data.buffer);
+        text = XMLNodeBuilder_data.buffer;
     }
     int count;
     int stride;

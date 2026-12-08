@@ -87,8 +87,8 @@ int TexManager::TextureLoadTask::Execute(float unused)
         {
             local.Get()->ownsNative = false;
             texture.Get()->LockMutex();
-            int v = ((SmartData::Attribute<int> *)local.Get())->Get();
-            texture.Get()->SetNativeTexture(reinterpret_cast<Graphics::TextureInternal *>(v));
+            Graphics::TextureInternal *native = local.Get()->GetNativeTexture();
+            texture.Get()->SetNativeTexture(native);
             texture.Get()->ownsNative = true;
             texture.Get()->UnlockMutex();
         }

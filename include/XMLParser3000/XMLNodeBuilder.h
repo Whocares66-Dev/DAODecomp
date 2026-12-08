@@ -11,7 +11,7 @@ class TextBuffer
   public:
     int capacity;
     int length;
-    unsigned short *buffer;
+    wchar_t *buffer;
     void Release();
 };
 

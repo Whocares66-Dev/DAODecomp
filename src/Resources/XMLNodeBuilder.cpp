@@ -25,7 +25,7 @@ void XMLParser3000::XMLNodeBuilder::AppendText(void *text, int count)
     if ((unsigned int)XMLNodeBuilder_data.capacity < (unsigned int)(len + 1))
     {
         int cap = len * 2;
-        unsigned short *dst = new unsigned short[cap];
+        wchar_t *dst = new wchar_t[cap];
         XMLNodeBuilder_data.capacity = cap;
         if (XMLNodeBuilder_data.buffer != 0)
         {

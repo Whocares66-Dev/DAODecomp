@@ -2599,7 +2599,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
                 stream->SetLooping();
             stream->SetFrequency((*it)->frequency);
         }
-        stream->XMLNodeBuilder_data.buffer = (unsigned short *)(*it)->name50.c_str();
+        stream->XMLNodeBuilder_data.buffer = const_cast<wchar_t *>((*it)->name50.c_str());
         stream->XMLNodeBuilder_data.length = (*it)->name50.size();
         stream->Finish();
         stream->XMLNodeBuilder_data.buffer = 0;
