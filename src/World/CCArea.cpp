@@ -1014,46 +1014,46 @@ int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
     elem.offset = 0;
     if (structRef->block == 0)
         goto fallback;
-            {
+    {
         Gff4::BlockRef *r = structRef->GetStructListField(&tmp, Gff4::FieldId::SavegameAreaStores);
         list.block = r->block;
         list.blockOffset = r->blockOffset;
         list.offset = r->offset;
         if (list.block != 0)
-                {
+        {
             unsigned int count = list.GetListCount();
             for (unsigned int index = 0; index < count; ++index)
-                    {
+            {
                 Gff4::BlockRef *e = list.GetStructListElement(&tmp, index);
                 elem.block = e->block;
                 elem.blockOffset = e->blockOffset;
                 elem.offset = e->offset;
                 if (elem.block != 0)
-                        {
+                {
                     Store *store = new Store();
                     if (store != 0)
-                            {
+                    {
                         if (store->LoadFromAreaStruct(0, 0, &elem) == 0)
                             delete store;
-                            else
+                        else
                             store->SetLocation(area, &store->position, 0);
-                            }
-                        }
                     }
+                }
+            }
             goto done;
         }
     }
 fallback: {
     if (GetList(&listBuf, tree, "StoreList"))
-        {
+    {
         for (unsigned int index = 0; index < GetListCount(&listBuf); ++index)
-            {
+        {
             unsigned int handle;
             if (GetListElement(&handle, &listBuf, index) && GetStructType(&handle) == 0xb)
-                {
+            {
                 Store *store = new Store();
                 if (store != 0)
-                    {
+                {
                     if (store->LoadFromAreaStruct(static_cast<CResGFF *>(area), &handle, &elem) == 0)
                         delete store;
                     else
@@ -1201,7 +1201,7 @@ void CCArea::UnloadRooms()
 }
 
 // FUNCTION: 0x0067B3A0
-IRoomLayout * CCArea::RoomAt(const Math::Vector4f *point)
+IRoomLayout *CCArea::RoomAt(const Math::Vector4f *point)
 {
     EC::ChunkManager *cm = chunkManager_658;
     if (cm != 0)
@@ -1560,15 +1560,13 @@ EventListener *CCArea::FindEventListener(unsigned int eventId)
 }
 
 // FUNCTION: 0x0067C070
-int CCArea::CreateVisual(VisualEffectParams *request, int a, int b, Math::Vector4f * c, Math::Vector4f * d)
+int CCArea::CreateVisual(VisualEffectParams *request, int a, int b, Math::Vector4f *c, Math::Vector4f *d)
 {
     if (!g_clientExoApp->GetModule())
         return -1;
 
     request->owner = CGameObject_data.Get();
-    return VfxManager::Get()->Place(request, a, b,
-                                    c,
-                                    d, 0);
+    return VfxManager::Get()->Place(request, a, b, c, d, 0);
 }
 
 // FUNCTION: 0x0067C0D0
@@ -1670,7 +1668,8 @@ template <class T> static __forceinline Physics::IPhysicsScene *GetLevelPhysicsS
 }
 
 // FUNCTION: 0x0067C3F0
-unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId, int flags)
+unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out,
+                                  int ignoreId, int flags)
 {
     int result = 0;
     if (scene != 0)
@@ -1679,8 +1678,7 @@ unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector
         if (ps != 0)
         {
             Math::CollisionOutputParameter co;
-            if (ps->RaycastClosestSegment((&co), &from->x, &to->x, flags,
-                                          0))
+            if (ps->RaycastClosestSegment((&co), &from->x, &to->x, flags, 0))
             {
                 bool ok = true;
                 if (co.collisionMask & 4)
@@ -1725,8 +1723,7 @@ bool CCArea::IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to
         if (ps != 0)
         {
             Math::CollisionOutputParameter out;
-            if (!ps->RaycastClosestSegment((&out), &from->x, &to->x, 0x24,
-                                           false))
+            if (!ps->RaycastClosestSegment((&out), &from->x, &to->x, 0x24, false))
             {
                 return true;
             }
@@ -1753,7 +1750,8 @@ bool CCArea::LineOfSightRaised(float *from, float *to, int mask, float fromRaise
     b.z = to[2];
     b.z += toRaise;
     bool hit;
-    *reinterpret_cast<unsigned char *>(&hit) = LineOfSight((const Math::Vector4f *)&a, (const Math::Vector4f *)&b, (Math::Vector4f *)&out, mask, flags);
+    *reinterpret_cast<unsigned char *>(&hit) =
+        LineOfSight((const Math::Vector4f *)&a, (const Math::Vector4f *)&b, (Math::Vector4f *)&out, mask, flags);
     out = out - *(LosVec4 *)to;
     float d = out.x * out.x + out.y * out.y + out.z * out.z;
     float dist = (float)sqrt((double)d);
@@ -1811,8 +1809,8 @@ bool Combat::LineOfSight(CCObject *source, CCObject *target, unsigned int ignore
         unsigned int flags = 4;
         if (placeable && placeable->HasLosMask())
             flags = 0x24;
-        return area->LineOfSightRaised(&p.x, &target->GetStrikePoint(&dir, &p)->x, ignoreId, source->GetHeight(1),
-                                       0.0f, flags);
+        return area->LineOfSightRaised(&p.x, &target->GetStrikePoint(&dir, &p)->x, ignoreId, source->GetHeight(1), 0.0f,
+                                       flags);
     }
     return false;
 }
@@ -2029,7 +2027,8 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
 }
 
 // FUNCTION: 0x0067CFA0
-bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, MovementPath *controller, bool excludeCreatures)
+bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, MovementPath *controller,
+                                       bool excludeCreatures)
 {
     static const double s_segmentHeightOffset = 0.5000009999999975;
     if (scene != 0)
@@ -2054,8 +2053,7 @@ bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::V
                 mask = 0x2011134;
             }
             Math::CollisionOutputParameter out;
-            if (!ps->RaycastClosestSegment((&out), &b.x, &a.x, mask,
-                                           false))
+            if (!ps->RaycastClosestSegment((&out), &b.x, &a.x, mask, false))
             {
                 return true;
             }
@@ -2436,8 +2434,7 @@ int CCArea::ReadAreaEffectList(unsigned int *areStruct, Gff4::BlockRef *saveStru
     {
         for (idx = 0; idx < CResGFF::GetListCount(&listBuf); idx = idx + 1)
         {
-            if (CResGFF::GetListElement(&elem, &listBuf, idx) != 0 &&
-                CResGFF::GetStructType(&elem) == 0xd)
+            if (CResGFF::GetListElement(&elem, &listBuf, idx) != 0 && CResGFF::GetStructType(&elem) == 0xd)
             {
                 CCAreaOfEffectObject *p = new CCAreaOfEffectObject(0xffffffff);
                 if (p != 0)
@@ -2589,35 +2586,35 @@ bool CCArea::AddWaitingObjects()
     bool placeableMoved = false;
     unsigned int count = waitingPlaceables.InlineSize();
     for (unsigned int i = 0; i < count;)
-        {
+    {
         CCPlaceable *placeable = waitingPlaceables[i];
         placeable->UpdateModelLoads();
         if (placeable->loadFinished != 0)
-            {
+        {
             placeable->SetLocation(this, &placeable->position, 0);
             waitingPlaceables.RemoveAt(i);
             --count;
-            }
-            else
-            {
-                placeableMoved = true;
+        }
+        else
+        {
+            placeableMoved = true;
             ++i;
-            }
+        }
     }
     bool creatureMoved = false;
     count = waitingCreatures.InlineSize();
     for (unsigned int i = 0; i < count;)
-        {
+    {
         CCCreature *creature = waitingCreatures[i];
         if (creature->pendingAppearance != 0)
             creature->UpdateModelLoads();
         if (placeableMoved || creature->pendingAppearance != 0)
-            {
-                creatureMoved = true;
+        {
+            creatureMoved = true;
             ++i;
-            }
-            else
-            {
+        }
+        else
+        {
             Math::Vector4f position;
             position.x = creature->position.x;
             position.y = creature->position.y;
@@ -2625,7 +2622,7 @@ bool CCArea::AddWaitingObjects()
             creature->SetLocation(this, &position, 0);
             waitingCreatures.RemoveAt(i);
             --count;
-            }
+        }
     }
     return placeableMoved || creatureMoved;
 }
@@ -2665,8 +2662,7 @@ int CCArea::ResortObjectByX(CGameObject *object)
         float x = moving->AsObject()->position.x;
         int next = index + 1;
         CCObject *neighbor;
-        if (next != count && (!(neighbor = GetCCObjectById(*objectIds.At(next))) ||
-                              !(neighbor->position.x >= x)))
+        if (next != count && (!(neighbor = GetCCObjectById(*objectIds.At(next))) || !(neighbor->position.x >= x)))
         {
             do
             {
@@ -2968,8 +2964,7 @@ void CCArea::UpdateTriggersAtListener(float *position)
     n = reverbTriggersBefore->InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
-        ECBase::ECDynArray<unsigned int> *beforeArr =
-            reverbTriggersBefore;
+        ECBase::ECDynArray<unsigned int> *beforeArr = reverbTriggersBefore;
         if (!reverbTriggersNow->VectorContains(*(*beforeArr).GetOrDefault(i)))
         {
             CGameObject *o = g_clientExoApp->GetGameObjectById(*(*reverbTriggersBefore).GetOrDefault(i));
@@ -3016,10 +3011,9 @@ enum AreaObjectType
 
 } // namespace
 // FUNCTION: 0x00682450
-void CCArea::AddToObjectLists(volatile unsigned int objectId)
+void CCArea::AddToObjectLists(unsigned int objectId)
 {
-    unsigned int id = objectId;
-    CCObject *obj = GetCCObjectById(id);
+    CCObject *obj = GetCCObjectById(objectId);
     if (obj != 0)
     {
         switch (obj->objectType)
@@ -3027,7 +3021,7 @@ void CCArea::AddToObjectLists(volatile unsigned int objectId)
         case AreaObjectTypeCreature:
         case AreaObjectTypeItem:
         case AreaObjectTypeProjectile:
-            AddToMobileObjectList(id);
+            AddToMobileObjectList(objectId);
             break;
         case AreaObjectTypeStore:
         case AreaObjectTypeTrigger:
@@ -3035,23 +3029,19 @@ void CCArea::AddToObjectLists(volatile unsigned int objectId)
         case AreaObjectTypeAreaOfEffectObject:
         case AreaObjectTypeWaypoint:
         case AreaObjectTypeSound:
-            AddToStaticObjectList(id);
+            AddToStaticObjectList(objectId);
             break;
         default:
             break;
         }
-        // The exe reuses one stack slot for position.x and the output insertion index.
-        union {
-            float x;
-            unsigned int index;
-        } slot;
-        slot.x = obj->position.x;
-        if (FindObjectIndexByX(&slot.index, slot.x) != 0)
+        unsigned int index;
+        float x = obj->position.x;
+        if (FindObjectIndexByX(&index, x) != 0)
         {
-            objectIds.InsertAt(*(unsigned int *)&objectId, slot.index);
+            objectIds.InsertAt(objectId, index);
             return;
         }
-        objectIds.push_back(*(unsigned int *)&objectId);
+        objectIds.push_back(objectId);
     }
 }
 
@@ -3224,8 +3214,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                             float y = ReadFieldFLOAT(&handle, "YPosition", &success, 0.0f);
                             float placeableX = placeable->position.x;
                             if (!(x + Math::EPSILON < placeableX) && x - Math::EPSILON <= placeableX &&
-                                (unsigned char)Math::IsWithinTolerance(y, placeable->position.y,
-                                                                       Math::EPSILON))
+                                (unsigned char)Math::IsWithinTolerance(y, placeable->position.y, Math::EPSILON))
                             {
                                 int r1 = placeable->roomId1;
                                 room1 = ReadFieldINT(&handle, "RoomID1", &success, r1);
@@ -3743,7 +3732,7 @@ typedef RoomDoorMap::Tree::_Mybase RoomDoorTree;
 template __declspec(noinline) RoomDoorMap::Map(AreaIdList);
 
 // From src/World/0x00684DD0_CCArea_GetNearestObjectsToLocation.cpp
-// NONMATCHING: 6 bytes differ; VC8 uses eax instead of esi as the scratch pointer for ECDynArray::s_default at +0x14a..+0x154 in the merged CCArea TU
+// NONMATCHING: 6 bytes differ; the ids[index] element pointer is built in eax instead of esi (the exe treats center as escaped after FindObjectIndexByX)
 // FUNCTION: 0x00684DD0
 ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math::Vector4f *position, int typeMask,
                                                                      int maxCount)
@@ -4046,8 +4035,7 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *ou
 }
 
 // FUNCTION: 0x00685790
-int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, float height,
-                        CWalkHitInfo *collision)
+int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, float height, CWalkHitInfo *collision)
 {
     Math::Vector4f firstHit;
     Math::Vector4f hit;
@@ -4087,8 +4075,7 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
         {
             target.z = clearance + pos.z;
         }
-        if (!RaycastAllSegmentWalk(&pos.v, &target.v, &firstHit.v, &hit.v,
-                                   collision))
+        if (!RaycastAllSegmentWalk(&pos.v, &target.v, &firstHit.v, &hit.v, collision))
         {
             result = -1;
             break;
@@ -4142,13 +4129,11 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
     };
 
     Work work(&width, collision);
-    _mm_store_ps(&work.direction.x,
-                 _mm_sub_ps(end.v, start.v));
+    _mm_store_ps(&work.direction.x, _mm_sub_ps(end.v, start.v));
     work.PrepareOffset();
     work.perpendicular.x = -work.direction.y;
     work.ScalePerpendicular(work.direction.x);
-    Vector3::DivideScalar(&work.direction,
-                          &work.perpendicular, 2.0f);
+    Vector3::DivideScalar(&work.direction, &work.perpendicular, 2.0f);
 
     int result = WalkSegment(start, end, height, work.collision);
     if (result == 1)
@@ -4345,7 +4330,8 @@ struct ScopedPooledVfxParams : VisualEffectParams
 
 } // namespace
 // FUNCTION: 0x00685E50
-unsigned int CCArea::PlacePooledVfx(unsigned int owner, const Math::Vector4f *position, const Math::Vector4f *orientation)
+unsigned int CCArea::PlacePooledVfx(unsigned int owner, const Math::Vector4f *position,
+                                    const Math::Vector4f *orientation)
 {
     const Math::Vector4f *pos = position;
     const Math::Vector4f *dir = orientation;
@@ -4673,7 +4659,7 @@ template __declspec(noinline) float &PresetWeights::Map::operator[](const ECBase
 
 // From src/World/0x00686F70_CCArea_SpatialQuerySphere.cpp
 // FUNCTION: 0x00686F70
-std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask * unused, Math::Sphere *sphere)
+std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask *unused, Math::Sphere *sphere)
 {
     queryResult.Clear(false);
     if (creatureTree != 0)
@@ -4684,8 +4670,7 @@ std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask * unused, Ma
         queryBranchesCulled = 0;
         float r = sphere->radius;
         float r2 = r * r;
-        SpatialQueryNode(creatureTree, &queryResult, unused,
-                         &sphere->center, r2);
+        SpatialQueryNode(creatureTree, &queryResult, unused, &sphere->center, r2);
     }
     return &queryResult;
 }
@@ -4790,7 +4775,8 @@ CCObject *CCArea::CreateObject(int type, const ResRef *templateRef, const Math::
         for (i = 0; i < vec->size(); ++i)
         {
             unsigned int *p;
-            p = &(*vec)[i];CCCreature *c = g_clientExoApp->GetCreatureById(*p);
+            p = &(*vec)[i];
+            CCCreature *c = g_clientExoApp->GetCreatureById(*p);
             if (c != 0 && c->creaturePoolRef.GetAvailable() != 0)
             {
                 c->creaturePoolRef.SetAvailable(0);
@@ -5249,7 +5235,6 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
     return out;
 }
 
-
 static __forceinline unsigned char *MapBytes(ECBase::ECDynArray<unsigned char> &arr)
 {
     unsigned int len = arr.size();
@@ -5400,7 +5385,7 @@ inline EffectList *CCArea::GetEffectList()
 }
 
 // FUNCTION: 0x00689AA0
-inline int SEffectsHolder::CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f * a3, Math::Vector4f * a4)
+inline int SEffectsHolder::CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f *a3, Math::Vector4f *a4)
 {
     return -1;
 }
@@ -5476,8 +5461,7 @@ class CCCreature;
 static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return manager->GetObject(manager->tokens.GetMemberId(&name)) ==
-           static_cast<SmartData::SmartObject *>(self);
+    return manager->GetObject(manager->tokens.GetMemberId(&name)) == static_cast<SmartData::SmartObject *>(self);
 }
 
 // FUNCTION: 0x0068A7E0

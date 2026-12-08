@@ -24,17 +24,39 @@ class SpriteParticle
   public:
     // The axes copied into the caller's vector (FillQuadsTangentVertex 0x0055110B passes the vectors it hands
     // on to the vertices, with no temporary).
-    void GetAxisA(Vector3f &out);                             // 0x0057BD90 (a copy of +0x40)
-    void GetAxisB(Vector3f &out);                             // 0x0057BDB0 (a copy of +0x50)
-    void GetNormal(Vector3f &out);                            // 0x0057BDD0 (a copy of +0x60)
-    static float s_twoPi;                                     // 0x00BF8BF0
-    SpriteParticle();                                         // 0x0057BD40
-    ~SpriteParticle();                                        // folded with the shared no-op 0x005BDCF0
-    float GetPercentLifeElapsed();                            // 0x0053F380
+    void GetAxisA(Vector3f &out);  // 0x0057BD90 (a copy of +0x40)
+    void GetAxisB(Vector3f &out);  // 0x0057BDB0 (a copy of +0x50)
+    void GetNormal(Vector3f &out); // 0x0057BDD0 (a copy of +0x60)
+    static float s_twoPi;          // 0x00BF8BF0
+    SpriteParticle();              // 0x0057BD40
+    ~SpriteParticle();             // folded with the shared no-op 0x005BDCF0
+    // 0x0053F380: the age as a fraction of the life, 0 for a particle that never dies, 1 for a dead one. Inline: the
+    // quad fills expand it, the ribbon's Fill (0x005850E0 / 0x00585940, its only callers) calls the out-of-line copy
+    // and relies on its body (the blueprint is read once, after the call).
+    float GetPercentLifeElapsed()
+    {
+        float zero = 0.0f;
+        float r;
+        if (inverseLife == -1.0f)
+            r = zero;
+        else if (age < zero)
+            r = 1.0f;
+        else
+        {
+            float elapsed = age;
+            double p = elapsed * inverseLife;
+            if (p >= 1.0f)
+                r = 1.0f;
+            else
+                r = (float)p;
+        }
+        return r;
+    }
     void Update(EmitterUpdateContext *updateContext, EmitterParameters *params, float dt); // 0x0057BF30
     void ApplyMovementSpread(EmitterParameters *params, EmitterUpdateContext *unused,
-                             float dt) __restrict;                                                 // 0x0057C340
-    void InitOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params, float base, float range, Quaternion *frame); // 0x0057C520
+                             float dt) __restrict; // 0x0057C340
+    void InitOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params, float base, float range,
+                         Quaternion *frame); // 0x0057C520
     void UpdateOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params,
                            float dt); // 0x0057C7B0
 

@@ -11,9 +11,12 @@ __declspec(align(16)) class Sphere
     virtual ~Sphere()
     {
     }
-    // noalias: callers may assume the constructor keeps no copy of `this` (GrowBoundsByInstance 0x00532120)
-    // while the call still counts as one that can throw (SpeedTreeForest::SpeedTreeForest 0x00535BB0)
-    __declspec(noalias) Sphere();
+    // Out of line (0x004D4F40) and plain: a caller cannot tell whether the constructor keeps `this`, so a local
+    // sphere counts as live to the end of its scope. The unused local of the ribbon's Fill (0x005850E0 /
+    // 0x00585940) gets its stack slot from that; declared noalias it is packed above the call temporaries.
+    // GrowBoundsByInstance 0x00532120 folds one load of its local sphere's centre as if the constructor were known
+    // not to keep it (NONMATCHING, 3 bytes longer).
+    Sphere();
     void SetCenterRadius(const void *centerRadius);
     __declspec(noalias) void Set(const __m128 *c, const float *r);
     __declspec(noalias) Sphere &operator=(const Sphere &other);

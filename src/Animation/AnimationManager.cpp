@@ -22,7 +22,6 @@ template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString
 namespace XMLParser2
 {
 
-
 } // namespace XMLParser2
 
 extern const unsigned int DAT_00AF046C;
@@ -261,18 +260,19 @@ static __forceinline const wchar_t *GffString(const char *base, int offset)
     return reinterpret_cast<const wchar_t *>(base + offset + sizeof(unsigned int));
 }
 
+// The converted image becomes the view; a buffer that is not a GFF image is freed again.
 static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, unsigned int size, bool written)
 {
-    image.data = static_cast<Gff4::FileHeader *>(data);
-    image.size = size;
+    image = Gff4::ImageView(data, size);
+    Gff4::FileHeader *buffer = image.data;
     if (written && static_cast<unsigned char>(image.HasGff4Header()))
         return true;
-    if (data)
-        ::operator delete(data);
+    if (buffer)
+        ::operator delete(buffer);
     return false;
 }
 
-// NONMATCHING: 206 bytes differ; converted is loaded into ecx and copied to esi (exe: loaded into esi), 2 bytes longer
+// NONMATCHING: 32 bytes differ; exact size; the scratch registers after the WriteGff call are rotated by one (the converted size in ecx, exe edx) and two independent instructions swapped
 // FUNCTION: 0x0080ECF0
 bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName,
                                                 ECBase::ECDynArray<ECBase::ECString> *nodeNames,
@@ -412,7 +412,8 @@ void Animation::AnimationManager::PurgeReleased()
 }
 
 // FUNCTION: 0x0080F380
-void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out, unsigned char which)
+void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out,
+                                                unsigned char which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
     ECBase::ECList<void *>::Cursor found;

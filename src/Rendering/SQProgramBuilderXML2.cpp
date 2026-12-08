@@ -308,8 +308,7 @@ void Renderer::SQProgramBuilderXML2::EndElement(const wchar_t *name)
 // src/Rendering/0x00472AF0_Renderer_SQProgramBuilderXML2_SQProgramBuilderXML2.cpp
 // FUNCTION: 0x00472AF0
 Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(XMLParser2::IXMLParser *parser, SubmissionQueueProgram *program)
-    : xmlParser(parser->GetExpatParser()),
-      program(program), items(0), text()
+    : xmlParser(parser->GetExpatParser()), program(program), items(0), text()
 {
     XML_ParserReset(xmlParser, 0);
     XML_SetUserData(xmlParser, this);
@@ -439,20 +438,18 @@ Renderer::IAffinityDirective *Renderer::SQProgramBuilderXML2::MakeAffinityDirect
 }
 
 // From src/Rendering/0x00472F60_Renderer_SQProgramBuilderXML2_ParseForce.cpp
-// NONMATCHING: 4 bytes differ; the first wcstok pushes ebx instead of esi, both zero on that path
 // FUNCTION: 0x00472F60
 void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
 {
     int mode = 0xd;
-    wchar_t *string1 = text;
     int state = 0;
     ISubmissionOperation *op = 0;
     if (text == 0)
     {
-        string1 = wcstok(string1, L" \t");
+        text = wcstok(text, L" \t");
     }
     this->text = "force";
-    if (string1 != 0)
+    if (text != 0)
     {
         do
         {
@@ -461,11 +458,11 @@ void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
             switch (state)
             {
             case 0:
-                if (_wcsicmp(string1, L"semantic") == 0)
+                if (_wcsicmp(text, L"semantic") == 0)
                 {
                     mode = 3;
                 }
-                else if (_wcsicmp(string1, L"material") == 0)
+                else if (_wcsicmp(text, L"material") == 0)
                 {
                     mode = 4;
                 }
@@ -475,15 +472,15 @@ void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
                 switch (mode)
                 {
                 case 3:
-                    op = ISubmissionOperation::Create(3, string1);
+                    op = ISubmissionOperation::Create(3, text);
                     break;
                 case 4: {
-                    wchar_t *dot = const_cast<wchar_t *>(wcschr(static_cast<const wchar_t *>(string1), L'.'));
+                    wchar_t *dot = const_cast<wchar_t *>(wcschr(static_cast<const wchar_t *>(text), L'.'));
                     if (dot != 0)
                     {
-                        int n = ((int)dot - (int)string1) >> 1;
-                        string1[n] = 0;
-                        op = ISubmissionOperation::Create(4, string1, string1 + n + 1, 0);
+                        int n = ((int)dot - (int)text) >> 1;
+                        text[n] = 0;
+                        op = ISubmissionOperation::Create(4, text, text + n + 1, 0);
                     }
                     break;
                 }
@@ -491,13 +488,12 @@ void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
                 state = 2;
                 break;
             }
-            string1 = wcstok(0, L" \t");
-        } while (string1 != 0);
+            text = wcstok(0, L" \t");
+        } while (text != 0);
     }
     if (op == 0)
     {
-        text = (wchar_t *)3;
-        items.push_back((const int &)text);
+        items.push_back(3);
         errorCode = 4;
         return;
     }
@@ -507,8 +503,7 @@ void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
         stage->AddOperation(op);
         return;
     }
-    text = (wchar_t *)3;
-    items.push_back((const int &)text);
+    items.push_back(3);
     errorCode = 4;
 }
 
@@ -688,8 +683,7 @@ void Renderer::SQProgramBuilderXML2::ParseSort(wchar_t *text)
     }
     if (op == 0)
     {
-        text = (wchar_t *)3;
-        items.push_back((const int &)text);
+        items.push_back(3);
         errorCode = 4;
     }
     else
