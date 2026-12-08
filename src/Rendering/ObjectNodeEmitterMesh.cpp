@@ -331,7 +331,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         }
         Birth(&p->position.v, position, direction,
               directionGiven);
-        p->InitRoll(updateContext, reinterpret_cast<const EmitterParams *>(&params), emitterBlueprint->initialRollBase,
+        p->InitRoll(updateContext, &params, emitterBlueprint->initialRollBase,
                     emitterBlueprint->initialRollRange, &worldRotation);
         ++unk564;
     }

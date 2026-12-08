@@ -4,7 +4,6 @@
 // (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include "Math/Vector4f.h"
 #include <stddef.h>
-class EmitterParams;
 class Quaternion;
 
 namespace GraphicsStructures
@@ -19,7 +18,7 @@ class MeshParticle
     void ApplyMovementSpread(const EmitterParameters *parameters, const EmitterUpdateContext *__restrict emitter,
                              float dt) __restrict;         // 0x005ACB00
     void GetOrientation(float *outQuat, const float *dir); // 0x005ACA20
-    void InitRoll(void *unused, const EmitterParams *params, float base, float range,
+    void InitRoll(void *unused, const EmitterParameters *params, float base, float range,
                   const Quaternion *emitterRotation); // 0x005AC9A0
     __forceinline MeshParticle &operator=(const MeshParticle &o)
     {

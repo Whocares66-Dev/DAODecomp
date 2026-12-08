@@ -168,13 +168,11 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
 
 // From src/Rendering/0x005AC9A0_GraphicsStructures_MeshParticle_InitRoll.cpp
 // FUNCTION: 0x005AC9A0
-void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParams *params, float base, float range,
-                                                const Quaternion *emitterRotation)
+void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParameters *params, float base,
+                                                float range, const Quaternion *emitterRotation)
 {
-    const EmitterParameters *emitterParams = reinterpret_cast<const EmitterParameters *>(params);
     Math::Vector4f r;
-    const Math::Vector4f axis(
-        RotateParticleVector(r, *emitterRotation, const_cast<Math::Vector4f &>(emitterParams->vC0)));
+    const Math::Vector4f axis(RotateParticleVector(r, *emitterRotation, const_cast<Math::Vector4f &>(params->vC0)));
     MeshParticleRandomSeed = MeshParticleRandomSeed * 0x343fd + 0x269ec3;
     unsigned int uVar5 = MeshParticleRandomSeed >> 0x10;
     _mm_store_ps(&spinAxis.x, axis.v);
