@@ -176,7 +176,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
                 if (emitterBlueprint->flip.flag0)
                     renderContext->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
-                particle.GetOrientation(&orientation.x, &params.vD0.x);
+                particle.GetOrientation(&orientation, &params.vD0.x);
                 model->SetOrientation(&orientation);
                 model->SetUniformScale(scaleX);
                 model->UpdateTransforms(0);
@@ -235,7 +235,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                 if (emitterBlueprint->flip.flag0)
                     context->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
-                particle.GetOrientation(&orientation.x, &params.vD0.x);
+                particle.GetOrientation(&orientation, &params.vD0.x);
                 model->SetOrientation(&orientation);
                 model->SetUniformScale(scaleX);
                 model->UpdateTransforms(0);
@@ -331,7 +331,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         }
         Birth(&p->position.v, position, direction,
               directionGiven);
-        p->InitRoll(updateContext, reinterpret_cast<const EmitterParams *>(&params), emitterBlueprint->initialRollBase,
+        p->InitRoll(updateContext, &params, emitterBlueprint->initialRollBase,
                     emitterBlueprint->initialRollRange, &worldRotation);
         ++unk564;
     }

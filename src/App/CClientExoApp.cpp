@@ -229,17 +229,9 @@ inline void ReleaseRimStr(const ECBase::ECString &name)
 
 // From src/App/0x005DC3A0_CClientExoApp_RegisterClass.cpp
 
-struct ListenerFrame
-{
-    Math::Float4 orient;
-    Math::Vector4f vel;
-    Math::Vector4f pos;
-};
-
 // From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
 
-static inline void ReplaceModuleText(ECBase::ECString &name, const ECBase::ECString &from,
-                                            const ECBase::ECString &to)
+static inline void ReplaceModuleText(ECBase::ECString &name, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     name.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
@@ -1045,7 +1037,6 @@ CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
     return 0;
 }
 
-
 // From src/App/0x005D5BE0_CClientExoApp_GetObjectById.cpp
 // FUNCTION: 0x005D5BE0
 CCObject *CClientExoApp::GetObjectById(unsigned int id)
@@ -1268,7 +1259,8 @@ ECBase::ECString *LoadModuleSkipUnauthorizedMessage::GetName()
 // FUNCTION: 0x005D6390 ECBase::ECDynArray<SaveGame::AddInNames>::operator[]
 
 // FUNCTION: 0x005D6400
-template <> ECBase::ECString *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(unsigned int *array, unsigned int index)
+template <>
+ECBase::ECString *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(unsigned int *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     ((&s_name))->IntToWide(index);
@@ -1306,15 +1298,17 @@ void __fastcall CTlkTable::CreateGlobal(CClientExoApp *)
 // FUNCTION: 0x005D6610
 void CClientExoApp::UpdateSoundListener()
 {
-    ListenerFrame f;
-    f.pos.x = 0.0f;
-    f.pos.y = 0.0f;
-    f.pos.z = 0.0f;
+    Math::Float4 orient;
+    Math::Vector4f vel;
+    Math::Vector4f pos;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
 
     int mode = gameModeController->GetGameMode();
     if (mode == 9 || mode == 8 || mode == -1)
     {
-        SoundManager::Get()->SetListenerPosition(&f.pos, 0);
+        SoundManager::Get()->SetListenerPosition(&pos, 0);
         goto flush;
     }
     else
@@ -1324,36 +1318,36 @@ void CClientExoApp::UpdateSoundListener()
             goto flush;
         }
 
-        f.vel.x = 0.0f;
-        f.vel.y = 0.0f;
-        f.vel.z = 0.0f;
-        f.orient.x = 0.0f;
-        f.orient.y = 0.0f;
-        f.orient.z = 0.0f;
-        f.orient.w = 1.0f;
+        vel.x = 0.0f;
+        vel.y = 0.0f;
+        vel.z = 0.0f;
+        orient.x = 0.0f;
+        orient.y = 0.0f;
+        orient.z = 0.0f;
+        orient.w = 1.0f;
         bool moved = false;
 
         CameraRig *cam = GetCamera();
         if (cam != 0)
         {
-            f.pos.v = cam->finalPosition.v;
+            pos.v = cam->finalPosition.v;
             if (mode != 6 && mode != 12)
             {
                 CCCreature *creature = GetControlledCreature();
                 if (creature != 0)
                 {
-                    f.vel.v = creature->position.v;
-                    f.vel.z = f.vel.z + 1.7999999523162842;
+                    vel.v = creature->position.v;
+                    vel.z = vel.z + 1.7999999523162842;
                     moved = true;
                 }
             }
-            f.orient.x = cam->orientation.x;
-            f.orient.y = cam->orientation.y;
-            f.orient.z = cam->orientation.z;
-            f.orient.w = cam->orientation.w;
-            SoundManager::Get()->SetListenerOrientationFromQuat(&f.orient.x);
+            orient.x = cam->orientation.x;
+            orient.y = cam->orientation.y;
+            orient.z = cam->orientation.z;
+            orient.w = cam->orientation.w;
+            SoundManager::Get()->SetListenerOrientationFromQuat(&orient.x);
         }
-        SoundManager::Get()->SetListenerPosition(&f.pos, moved ? &f.vel : 0);
+        SoundManager::Get()->SetListenerPosition(&pos, moved ? &vel : 0);
     }
 flush:
     SoundManager::Get()->FlushListenerPosition();
@@ -1622,7 +1616,7 @@ bool SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData:
 // FUNCTION: 0x005D7060
 template <>
 ECBase::ECString *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                           SmartData::ObserverNotification>::GetMemberName(unsigned int id)
+                                       SmartData::ObserverNotification>::GetMemberName(unsigned int id)
 {
     return ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(&id, id);
 }
@@ -1945,14 +1939,12 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
                     if (titleId != 0)
                     {
                         Gff4::StructReader root;
-                        display = image.GetRootStructReader(&root)
-                                      ->ReadWStringById(titleId, ECBase::ECString());
+                        display = image.GetRootStructReader(&root)->ReadWStringById(titleId, ECBase::ECString());
                     }
                     if (descId != 0)
                     {
                         Gff4::StructReader root;
-                        description = image.GetRootStructReader(&root)
-                                          ->ReadWStringById(descId, ECBase::ECString());
+                        description = image.GetRootStructReader(&root)->ReadWStringById(descId, ECBase::ECString());
                     }
                     if (display.empty())
                     {
@@ -1970,7 +1962,7 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
 
 // From src/App/0x005D7FC0_CClientExoApp_BeginSave.cpp
 // FUNCTION: 0x005D7FC0
-bool CClientExoApp::BeginSave(int slot, int kind, ECBase::ECString *name, ECBase::ECString * flag)
+bool CClientExoApp::BeginSave(int slot, int kind, ECBase::ECString *name, ECBase::ECString *flag)
 {
     if (saveGame == 0)
     {
@@ -2044,7 +2036,8 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Modul
 // FUNCTION: 0x005D84C0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x005D84F0
-template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::GetValue()
+template <>
+SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::GetValue()
 {
     ModuleInfo **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -2053,7 +2046,6 @@ template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECB
 }
 
 // FUNCTION: 0x005D8530 SmartData::Attribute<ECBase::ECDynArray<?*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-
 
 static inline void LogInitializeStep(int line, const wchar_t *message)
 {
@@ -2109,7 +2101,7 @@ void GameModeData::FreeContents()
 {
 }
 
-GameModePregameData * GameModeData::vf18()
+GameModePregameData *GameModeData::vf18()
 {
     return 0;
 }
@@ -2394,8 +2386,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
             AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
             for (unsigned int i = 0; i < addIns->GetCount(); ++i)
             {
-                if (addIns->At(i)->w00.ToLowerAscii() == name.ToLowerAscii() &&
-                    addIns->At(i)->b15e != 0 &&
+                if (addIns->At(i)->w00.ToLowerAscii() == name.ToLowerAscii() && addIns->At(i)->b15e != 0 &&
                     addIns->At(i)->b15f == 0)
                 {
                     unauthList.append(L"\n" + addIns->At(i)->w38);
@@ -2671,7 +2662,7 @@ inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSi
 }
 
 static inline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
-                                                                   const AppDirectoryList::Cursor &cursor)
+                                                            const AppDirectoryList::Cursor &cursor)
 {
     return cursor.second ? *cursor.first : files.defaultValue;
 }
@@ -2766,8 +2757,7 @@ bool CClientExoApp::Initialize()
     }
     Animation::InitializeLookAtThresholds();
     SmartData::TokenManager::Get()->RegisterToken(L"Client", this);
-    ECBase::ECString::Format(attr74.GetValueAddress(), L"v%d",
-                             EngineServices::GetBuildVersion()->GetBuildNumber());
+    ECBase::ECString::Format(attr74.GetValueAddress(), L"v%d", EngineServices::GetBuildVersion()->GetBuildNumber());
     attr74.NotifyObservers();
     timeScale.from = 1.0f;
     timeScale.active = false;
@@ -2977,7 +2967,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
                 static_cast<GUI::GUICredits *>(r)->credits = a;
             }
         }
-            int credits = showCredits ? 62 : -1;
+        int credits = showCredits ? 62 : -1;
         GameModePregameData *p = new GameModePregameData(credits, 0);
         gameModeController->SetGameMode(8, 0, p);
     }

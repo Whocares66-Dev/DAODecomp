@@ -42,9 +42,9 @@ static inline float VectorLength(const Math::Vector4f &v)
 }
 
 static inline const __m128 &RotateParticleVector(Math::Vector4f &out, const Quaternion &rotation,
-                                                        Math::Vector4f &vector)
+                                                 Math::Vector4f &vector)
 {
-    return *reinterpret_cast<const __m128 *>(Quaternion::RotateVector(AsVector3(out), &rotation, AsVector3(vector)));
+    return Quaternion::RotateVector(&out, &rotation, AsVector3(vector))->v;
 }
 
 static inline Math::Vector4f ScaleXYZVal(const Math::Vector4f &v, float scale)
@@ -55,15 +55,6 @@ static inline Math::Vector4f ScaleXYZVal(const Math::Vector4f &v, float scale)
     out.z = v.z * scale;
     return out;
 }
-
-struct MeshParticleUpdateWork
-{
-    MeshParticleUpdateWork()
-    {
-    }
-    Math::Vector4f offset;
-    Math::Vector4f forceStep;
-};
 
 // FUNCTION: 0x005AC5A0
 GraphicsStructures::MeshParticle::MeshParticle()
@@ -78,81 +69,81 @@ GraphicsStructures::MeshParticle::MeshParticle()
 void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitter, const EmitterParameters *properties,
                                               float dt)
 {
-    MeshParticleUpdateWork work;
+    Math::Vector4f offset;
+    Math::Vector4f forceStep;
     Math::Vector4f midpoint;
 
     if (emitter->inheritsMotion && DAT_00AFDD34 < dt)
     {
-        work.offset.v = _mm_sub_ps(position.v, emitter->previousInheritPosition.v);
-        position.v = RotateParticleVector(midpoint, emitter->previousInheritRotationConjugate, work.offset);
-        position.v = _mm_add_ps(emitter->inheritPosition.v,
-                                RotateParticleVector(work.offset, emitter->inheritRotation, position));
-        velocity.v = RotateParticleVector(work.offset, emitter->previousInheritRotationConjugate, velocity);
-        velocity.v = RotateParticleVector(work.offset, emitter->inheritRotation, velocity);
+        offset.v = _mm_sub_ps(position.v, emitter->previousInheritPosition.v);
+        position.v = RotateParticleVector(midpoint, emitter->previousInheritRotationConjugate, offset);
+        position.v =
+            _mm_add_ps(emitter->inheritPosition.v, RotateParticleVector(offset, emitter->inheritRotation, position));
+        velocity.v = RotateParticleVector(offset, emitter->previousInheritRotationConjugate, velocity);
+        velocity.v = RotateParticleVector(offset, emitter->inheritRotation, velocity);
     }
 
     {
         Math::Vector4f oldVelocity(velocity.v);
         float accelerationStep = properties->acceleration * dt;
         float halfAccelerationStep = accelerationStep * 0.5;
-        work.forceStep.x = properties->worldAccelerationX * dt;
-        work.forceStep.y = properties->worldAccelerationY * dt;
-        work.forceStep.z = properties->worldAccelerationZ * dt;
-        midpoint.x = work.forceStep.x * 0.5;
-        midpoint.y = work.forceStep.y * 0.5;
-        midpoint.z = work.forceStep.z * 0.5;
-        work.offset.x = position.x;
-        work.offset.y = position.y;
-        work.offset.z = position.z;
-        velocity.v = _mm_add_ps(AddVectors(oldVelocity, ScaleXYZVal(oldVelocity, accelerationStep)), work.forceStep.v);
+        forceStep.x = properties->worldAccelerationX * dt;
+        forceStep.y = properties->worldAccelerationY * dt;
+        forceStep.z = properties->worldAccelerationZ * dt;
+        midpoint.x = forceStep.x * 0.5;
+        midpoint.y = forceStep.y * 0.5;
+        midpoint.z = forceStep.z * 0.5;
+        offset.x = position.x;
+        offset.y = position.y;
+        offset.z = position.z;
+        velocity.v = _mm_add_ps(AddVectors(oldVelocity, ScaleXYZVal(oldVelocity, accelerationStep)), forceStep.v);
         midpoint.v = _mm_add_ps(ScaleXYZVal(oldVelocity, halfAccelerationStep).v, midpoint.v);
         midpoint.v = _mm_add_ps(velocity.v, ScaleXYZVal(midpoint, dt).v);
-        __m128 newPosition = AddVectors(work.offset, ScaleXYZVal(midpoint, dt));
+        __m128 newPosition = AddVectors(offset, ScaleXYZVal(midpoint, dt));
         float currentAge = age;
         position.v = newPosition;
         float previousAge = currentAge - dt;
-        work.offset.x = 0.0f;
-        work.offset.y = 0.0f;
-        work.offset.z = (currentAge * currentAge - previousAge * previousAge) * 0.5 * -9.8f *
-                        properties->gravityMultiplier;
-        position.v = _mm_add_ps(newPosition, work.offset.v);
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = (currentAge * currentAge - previousAge * previousAge) * 0.5 * -9.8f * properties->gravityMultiplier;
+        position.v = _mm_add_ps(newPosition, offset.v);
     }
 
     if (properties->flags1 & 0x40)
     {
-        work.forceStep.v = _mm_sub_ps(properties->v50.v, position.v);
-        float distance = VectorLength(work.forceStep);
+        forceStep.v = _mm_sub_ps(properties->v50.v, position.v);
+        float distance = VectorLength(forceStep);
         __m128 direction;
         if (DAT_00AFDD34 > distance)
         {
-            direction = Vector3::Normalized(&work.offset, &velocity)->v;
+            direction = Vector3::Normalized(&offset, &velocity)->v;
         }
         else
         {
             float inverseDistance = 1.0f / distance;
-            work.offset.x = inverseDistance;
-            work.offset.y = inverseDistance;
-            work.offset.z = inverseDistance;
-            direction = _mm_mul_ps(_mm_load_ps(&work.offset.x), work.forceStep.v);
+            offset.x = inverseDistance;
+            offset.y = inverseDistance;
+            offset.z = inverseDistance;
+            direction = _mm_mul_ps(_mm_load_ps(&offset.x), forceStep.v);
         }
-        work.forceStep.v = direction;
+        forceStep.v = direction;
         if (properties->targetRadius == -1.0f)
         {
             float s = properties->targetAttraction * dt;
             __m128 start = _mm_load_ps(&position.x);
-            work.offset.x = static_cast<volatile float &>(work.forceStep.x) * s;
-            work.offset.y = static_cast<volatile float &>(work.forceStep.y) * s;
-            work.offset.z = work.forceStep.z * s;
-            position.v = _mm_add_ps(start, work.offset.v);
+            offset.x = static_cast<volatile float &>(forceStep.x) * s;
+            offset.y = static_cast<volatile float &>(forceStep.y) * s;
+            offset.z = forceStep.z * s;
+            position.v = _mm_add_ps(start, offset.v);
         }
         else if (properties->targetRadius > distance)
         {
             float s = (1.0f - distance / properties->targetRadius) * properties->targetAttraction * dt;
             __m128 start = _mm_load_ps(&position.x);
-            work.offset.x = s * work.forceStep.x;
-            work.offset.y = static_cast<volatile float &>(work.forceStep.y) * s;
-            work.offset.z = s * work.forceStep.z;
-            position.v = _mm_add_ps(start, work.offset.v);
+            offset.x = s * forceStep.x;
+            offset.y = static_cast<volatile float &>(forceStep.y) * s;
+            offset.z = s * forceStep.z;
+            position.v = _mm_add_ps(start, offset.v);
         }
         if (properties->flags2 & 1)
         {
@@ -168,10 +159,9 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
 
 // From src/Rendering/0x005AC9A0_GraphicsStructures_MeshParticle_InitRoll.cpp
 // FUNCTION: 0x005AC9A0
-void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParams *params, float base, float range,
-                                                const Quaternion *emitterRotation)
+void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParameters *emitterParams, float base,
+                                                float range, const Quaternion *emitterRotation)
 {
-    const EmitterParameters *emitterParams = reinterpret_cast<const EmitterParameters *>(params);
     Math::Vector4f r;
     const Math::Vector4f axis(
         RotateParticleVector(r, *emitterRotation, const_cast<Math::Vector4f &>(emitterParams->vC0)));
@@ -185,30 +175,25 @@ void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParam
 // From
 // src/Rendering/0x005ACA20_GraphicsStructures_MeshParticle_GetOrientation.cpp
 // FUNCTION: 0x005ACA20
-void GraphicsStructures::MeshParticle::GetOrientation(float *outQuat, const float *dir)
+void GraphicsStructures::MeshParticle::GetOrientation(Quaternion *outQuat, const float *dir)
 {
     float len2 = Dot(velocity, velocity);
     if (len2 > 0.0f)
     {
-        *(Quaternion *)outQuat = Quaternion::FromTo((const Vector3 *)dir, (const Vector3 *)&velocity.x);
+        *outQuat = Quaternion::FromTo((const Vector3 *)dir, (const Vector3 *)&velocity.x);
     }
     else
     {
-        *(Quaternion *)outQuat = Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), (const Vector3 *)dir);
+        *outQuat = Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), (const Vector3 *)dir);
     }
     Quaternion local_10;
     Quaternion *b = Quaternion().FromAxisAngle(&spinAxis.x, spinAngle);
-    Quaternion *m = Quaternion::Multiply(&local_10, *(Quaternion *)outQuat, *b);
-    outQuat[0] = m->x;
-    outQuat[1] = m->y;
-    outQuat[2] = m->z;
-    outQuat[3] = m->w;
+    *outQuat = *Quaternion::Multiply(&local_10, *outQuat, *b);
 }
 
 // The component pointers preserve the x87 operand load order.
 static inline Math::Vector4f FirstSpreadAxis(const Math::Vector4f &direction, const Math::Vector4f &velocity,
-                                                    const float *directionZ, const float *velocityY,
-                                                    const float *velocityZ)
+                                             const float *directionZ, const float *velocityY, const float *velocityZ)
 {
     Math::Vector4f axis;
     axis.x = direction.y * velocity.z - direction.z * velocity.y;
@@ -271,14 +256,15 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
 #pragma float_control(precise, off, push)
 
 // FUNCTION: 0x005ACCE0
-void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(void *emitter, void *params, float dt)
+void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(const EmitterUpdateContext *emitter,
+                                                                   const EmitterParameters *params, float dt)
 {
-    EmitterParameters *parameters = static_cast<EmitterParameters *>(params);
+    const EmitterParameters *parameters = params;
     if (!movementSpreadDisabled)
     {
         if (parameters->movementSpreadX != 0.0f || parameters->movementSpreadY != 0.0f)
         {
-            ApplyMovementSpread(parameters, static_cast<EmitterUpdateContext *>(emitter), dt);
+            ApplyMovementSpread(parameters, emitter, dt);
         }
     }
     if (parameters->rotationalAcceleration != 0.0f)

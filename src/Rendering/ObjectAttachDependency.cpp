@@ -112,7 +112,7 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     {
         return false;
     }
-    __declspec(align(16)) Math::Float4 pos;
+    Math::Vector4f pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
@@ -126,12 +126,12 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
         __declspec(align(16)) Math::Float4 out;
         if (Math::VectorUA4f::NotEquals4(&rot.x, (float *)Math::VectorUA4f::UnitW()))
         {
-            reinterpret_cast<Math::Vector4f &>(pos).AddHomogeneous((const Math::Vector4f *)Quaternion::RotateVector4(
+            pos.AddHomogeneous((const Math::Vector4f *)Quaternion::RotateVector4(
                 &out, &rot, reinterpret_cast<const Math::Float4 *>(offsetTranslation)));
         }
         else
         {
-            reinterpret_cast<Math::Vector4f &>(pos).AddHomogeneous((const Math::Vector4f *)&offsetTranslation);
+            pos.AddHomogeneous((const Math::Vector4f *)&offsetTranslation);
         }
     }
     if (Math::VectorUA4f::NotEquals4(offsetRotation, (float *)Math::VectorUA4f::UnitW()))
@@ -139,7 +139,7 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
         Quaternion product;
         rot = *Quaternion::Multiply(&product, rot, reinterpret_cast<const Quaternion &>(offsetRotation));
     }
-    follower->SetPlace(reinterpret_cast<const Math::Vector4f *>(&pos));
+    follower->SetPlace(&pos);
     follower->SetOrientation(&rot);
     return r;
 }

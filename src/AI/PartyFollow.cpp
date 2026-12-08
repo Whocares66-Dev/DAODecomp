@@ -30,7 +30,6 @@ static inline __m128 SubtractVector(__m128 left, __m128 right)
     return _mm_sub_ps(left, right);
 }
 
-
 // FUNCTION: 0x00760460
 void PartyFollow::SetCatchUp(CCCreature *leader, CCCreature *follower)
 {
@@ -111,31 +110,25 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
         switch (g_debugPartyFollowFormation)
         {
         case 1:
-            *(Pathfinding::Vector4f *)out =
-                s_formationTight1[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            *(Pathfinding::Vector4f *)out = s_formationTight1[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         case 2:
-            *(Pathfinding::Vector4f *)out =
-                s_formationTight2[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            *(Pathfinding::Vector4f *)out = s_formationTight2[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         case 3:
-            *(Pathfinding::Vector4f *)out =
-                s_formationTight3[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            *(Pathfinding::Vector4f *)out = s_formationTight3[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         case 4:
-            *(Pathfinding::Vector4f *)out =
-                s_arrivalFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            *(Pathfinding::Vector4f *)out = s_arrivalFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         default:
-            *(Pathfinding::Vector4f *)out =
-                s_walkFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            *(Pathfinding::Vector4f *)out = s_walkFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         }
     }
     else
     {
-        *(Pathfinding::Vector4f *)out =
-            s_arrivalFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+        *(Pathfinding::Vector4f *)out = s_arrivalFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
     }
 
     if (movement != 0)
@@ -433,16 +426,11 @@ void PartyFollow::Update(CCParty *partyObject)
                                 !party->holdPositions.Get() && this->ShouldMove(follower, leader, slot) && slot < 0xb)
                             {
                                 CCCreature *movingLeader = leader;
-                                struct
-                                {
                                     Math::Vector4f pos;
-                                    __declspec(align(16)) Vector3 dir;
+                                Math::Vector4f dir;
                                     Math::Vector4f jumpPosition;
-                                    __declspec(align(16)) Vector3 facing;
-                                } work;
-                                Math::Vector4f &pos = work.pos;
+                                Math::Vector4f facing;
                                 WouldBeLocation(&pos.x, follower, movingLeader, slot, 0);
-                                Vector3 &dir = work.dir;
                                 dir.x = movingLeader->orientation.x;
                                 dir.y = movingLeader->orientation.y;
                                 dir.z = movingLeader->orientation.z;
@@ -478,10 +466,9 @@ void PartyFollow::Update(CCParty *partyObject)
                                     {
                                         int jumpArea = movingLeader->areaId;
                                         pos.v = *reinterpret_cast<__m128 *>(
-                                            WouldBeLocation(&work.jumpPosition.x, follower, movingLeader, slot, 1));
+                                            WouldBeLocation(&jumpPosition.x, follower, movingLeader, slot, 1));
                                         follower->ForScript_ClearAllCommands(1, 0);
-                                        follower->SetOrientation(
-                                            (const Math::Vector4f *)Vector3::Normalized(&work.facing, &dir));
+                                        follower->SetOrientation(Vector3::Normalized(&facing, &dir));
                                         follower->QueueJumpToLocation(&pos, static_cast<volatile int &>(jumpArea), 1, 1,
                                                                       0);
                                     }
@@ -537,4 +524,3 @@ template <> SubAction *&ECBase::ECList<SubAction *>::front()
     Cursor cursor;
     return *GetFirst(&cursor);
 }
-

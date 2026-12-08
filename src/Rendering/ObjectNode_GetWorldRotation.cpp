@@ -23,13 +23,7 @@ template <>
 __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
     GraphicsStructures::ObjectNode *const &);
 
-
 extern ECBase::ECString g_emptyString;
-
-struct MorphTmp
-{
-    float x, y, z, w;
-};
 
 inline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
@@ -379,8 +373,8 @@ int GraphicsStructures::ObjectNode::GetChildCount()
 // FUNCTION: 0x0055E160
 void GraphicsStructures::ObjectNode::ResetToRestPose()
 {
-    animationTranslation.simd = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
-    faceTranslation.simd = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+    animationTranslation.simd = Vector3f::Zero().simd;
+    faceTranslation.simd = Vector3f::Zero().simd;
     Math::VectorUA4f *local = &Math::VectorUA4f(true);
     faceRotation.x = local->x;
     faceRotation.y = local->y;
@@ -676,7 +670,8 @@ void GraphicsStructures::ObjectNode::UpdateBindPose(Math::Matrix4x4f *parentMatr
 }
 
 // FUNCTION: 0x0055E9D0
-void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *a1, Math::Matrix4x4f *a2, Math::Matrix4x4f *a3)
+void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *a1, Math::Matrix4x4f *a2,
+                                                          Math::Matrix4x4f *a3)
 {
     Math::Matrix4x4f *pm;
     float inv = 1.0f;
@@ -780,20 +775,18 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(Morph *morph, bool highLod, int 
     {
         return true;
     }
-    __declspec(align(16)) MorphTmp tmp;
+    Math::Vector4f tmp;
     ((Vector3 *)&tmp)->CopyXYZ(&nodeInfo->translation);
-    restTranslation.v = _mm_add_ps(restTranslation.v, *(__m128 *)&tmp);
+    restTranslation.v = _mm_add_ps(restTranslation.v, tmp.v);
     return true;
 }
 
 // FUNCTION: 0x0055ED20
 GraphicsStructures::ObjectNode::ObjectNode(Object *owner, ObjectNodeBlueprint *blueprint)
     : children(0), localRotation(0.0f, 0.0f, 0.0f, 1.0f), faceRotation(0.0f, 0.0f, 0.0f, 1.0f),
-      restTranslation(0.0f, 0.0f, 0.0f), localScale(0.0f, 0.0f, 0.0f),
-      animationTranslation(reinterpret_cast<const Vector3 &>(Vector3f::Zero())),
-      faceTranslation(reinterpret_cast<const Vector3 &>(Vector3f::Zero())), materialInstance(0), owner(owner),
-      instanceCount(1), physicsActor(0), dirty(0), boundSphere(0), roomId(-1), drawBatch(0), parent(0),
-      blueprint(blueprint), baked(0)
+      restTranslation(0.0f, 0.0f, 0.0f), localScale(0.0f, 0.0f, 0.0f), animationTranslation(Vector3f::Zero()),
+      faceTranslation(Vector3f::Zero()), materialInstance(0), owner(owner), instanceCount(1), physicsActor(0), dirty(0),
+      boundSphere(0), roomId(-1), drawBatch(0), parent(0), blueprint(blueprint), baked(0)
 {
     const Math::Matrix4x4f &id = *Math::Matrix4x4f::GetIdentity();
     worldMatrix.row[0] = id.row[0];
@@ -848,8 +841,8 @@ ECBase::ECDynArray<Math::VectorUA4f> *GraphicsStructures::ObjectNode::GetOrCreat
     {
         ECBase::ECDynArray<Math::Float4> values(0);
         values.push_back(*Math::Float4::Zero());
-        materialInstance->SetVector4ArrayParameter(&name, reinterpret_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(&values),
-                                                   false);
+        materialInstance->SetVector4ArrayParameter(
+            &name, reinterpret_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(&values), false);
     }
     return materialInstance->GetVector4ArrayParameter(&name);
 }

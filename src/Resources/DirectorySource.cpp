@@ -69,7 +69,7 @@ void Resource::SetName(ECBase::ECString *n)
 
 // From src/Resources/0x004CEC00_ECResMan_DirectorySource_RequestRead.cpp
 // FUNCTION: 0x004CEC00
-bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b, bool wait)
+bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task *b, bool wait)
 {
     bool result = false;
     const bool locked = Lock(false);
@@ -393,7 +393,7 @@ DirectorySource::DirectorySource(const ECBase::ECString &name, unsigned char sub
                                  ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch, int baseArg)
     : ResourceSource(name, priority, static_cast<unsigned char>(baseArg)), children(0)
 {
-    unk8C = 0;
+    pendingChanges = 0;
     child90 = 0;
     field0xC0 = subfolders;
     watchFlag = watch;
@@ -414,13 +414,13 @@ DirectorySource::DirectorySource(const ECBase::ECString &name, unsigned char sub
 // FUNCTION: 0x004CFD90
 void DirectorySource::Reindex(unsigned int unused)
 {
-    if (unk8C != 0)
+    if (pendingChanges != 0)
     {
         Manager()->UnindexSourceByType(this);
         Rescan();
         Manager()->IndexSourceByType(this);
     }
-    unk8C = 0;
+    pendingChanges = 0;
 }
 
 // FUNCTION: 0x004CFDD0
@@ -437,14 +437,14 @@ bool DirectorySource::Empty(bool a, bool b)
                 unsigned int changes = 0;
                 if (child90)
                 {
-                    unk8C = reinterpret_cast<int>(child90->PollDirectoryChanges(&changes));
-                    if (unk8C)
+                    pendingChanges = child90->PollDirectoryChanges(&changes);
+                    if (pendingChanges)
                         Reindex(changes);
                 }
                 if (!a)
                 {
-                    unk8C = reinterpret_cast<int>(child90->PollDirectoryChanges(&changes));
-                    if (unk8C)
+                    pendingChanges = child90->PollDirectoryChanges(&changes);
+                    if (pendingChanges)
                         Reindex(changes);
                     if (field0xC0 == true)
                     {

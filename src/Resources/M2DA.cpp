@@ -143,7 +143,6 @@ __declspec(noinline) float ReadFloat(void *base, int fieldOffset)
     return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
 }
 
-
 } // namespace Gff4
 
 // FUNCTION: 0x004EBD40
@@ -333,8 +332,7 @@ bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, ECBase::ECString *o
     {
         if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
-            *outWString = (*rowReaders.At(rowIndex))
-                                                  .ReadWStringById(columnIndex + 0x2715, ECBase::ECString());
+            *outWString = (*rowReaders.At(rowIndex)).ReadWStringById(columnIndex + 0x2715, ECBase::ECString());
             return true;
         }
     }
@@ -573,42 +571,13 @@ bool M2DA::AddPartFromResource(ECBase::ECString *resource, bool reserveRows)
     return false;
 }
 
-struct CursorPeek : std::list<ECBase::ECString>::iterator
-{
-    void *Node() const 
-    {
-        return _Ptr;
-    }
-};
-
-struct ListPeek : std::list<ECBase::ECString>
-{
-    static ECBase::ECString &ValueOf(void *node)
-    {
-        return ((_Nodeptr)node)->_Myval;
-    }
-    static void *Head(const std::list<ECBase::ECString> *list)
-    {
-        return ((const ListPeek *)list)->_Myhead;
-    }
-};
-
 // ECList's cursor read inline: the element at a valid position (checked against
 // the head), else the fallback at +0xC.
 static inline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECString> *list,
-                                                     const ECBase::ECList<ECBase::ECString>::Cursor &pos)
+                                              const ECBase::ECList<ECBase::ECString>::Cursor &pos)
 {
     if (pos.second)
-    {
-        const CursorPeek &iter = *(const CursorPeek *)&pos.first;
-        const std::list<ECBase::ECString> *container = (const std::list<ECBase::ECString> *)iter._Mycont;
-        if (!container)
-            _invalid_parameter_noinfo();
-        void *node = iter.Node();
-        if (node == ListPeek::Head(container))
-            _invalid_parameter_noinfo();
-        return ListPeek::ValueOf(node);
-    }
+        return *pos.first;
     return list->defaultValue;
 }
 
@@ -625,8 +594,7 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool 
         while (pos.second)
         {
             ECBase::ECString *resource = &CursorElement(resourceList, pos);
-            if (resource->PrefixEqualsNoCase(&resourcePrefix, (prefixLength)) ==
-                    true &&
+            if (resource->PrefixEqualsNoCase(&resourcePrefix, (prefixLength)) == true &&
                 AddPartFromResource(resource, reserveRows))
             {
                 ++count;
