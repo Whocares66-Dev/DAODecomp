@@ -1222,14 +1222,6 @@ enum ServerCommandId
 
 extern "C" void _ReadWriteBarrier(void);
 
-struct __declspec(align(16)) VecAligned
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
 struct PowArgs
 {
     float first;
@@ -2188,12 +2180,12 @@ int ScriptCommand::PRINTOBJECT(int, int)
 // FUNCTION: 0x0064E1F0
 int ScriptCommand::PRINTVECTOR(int, int)
 {
-    VecAligned v;
+    Math::Vector4f v;
     int flag;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    if (g_pVirtualMachine->StackPopVector((float *)&v) == 0)
+    if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) != 0)
         return 0;
@@ -2555,7 +2547,7 @@ int ScriptCommand::ISVECTOREMPTY(int, int)
 // FUNCTION: 0x0064F0A0
 int ScriptCommand::VECTOR(int, int)
 {
-    VecAligned v;
+    Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
@@ -2565,7 +2557,7 @@ int ScriptCommand::VECTOR(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&v.z) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPushVector((float *)&v) != 0)
+    if (g_pVirtualMachine->StackPushVector(&v.x) != 0)
         return 0;
     return VMError::StackOverflow;
 }
@@ -2574,11 +2566,11 @@ int ScriptCommand::VECTOR(int, int)
 // FUNCTION: 0x0064F120
 int ScriptCommand::GETVECTORMAGNITUDE(int, int)
 {
-    VecAligned v;
+    Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    if (g_pVirtualMachine->StackPopVector((float *)&v) == 0)
+    if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
         return VMError::StackUnderflow;
     float z = v.z;
     float y = v.y;
@@ -2591,23 +2583,23 @@ int ScriptCommand::GETVECTORMAGNITUDE(int, int)
 // FUNCTION: 0x0064F1B0
 int ScriptCommand::GETVECTORNORMALIZE(int, int)
 {
-    VecAligned in;
-    VecAligned out;
-    VecAligned tmp;
+    Math::Vector4f in;
+    Math::Vector4f out;
+    Math::Vector4f tmp;
     in.x = 0.0f;
     in.y = 0.0f;
     in.z = 0.0f;
     out.x = 0.0f;
     out.y = 0.0f;
     out.z = 0.0f;
-    if (g_pVirtualMachine->StackPopVector((float *)&in) == 0)
+    if (g_pVirtualMachine->StackPopVector(&in.x) == 0)
         return VMError::StackUnderflow;
     if (in.x != 0.0f && in.y != 0.0f && in.z != 0.0f)
     {
         Vector3 *r = Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&in);
         *(__m128 *)&out = *(__m128 *)r;
     }
-    return g_pVirtualMachine->StackPushVector((float *)&out) != 0 ? 0 : VMError::StackOverflow;
+    return g_pVirtualMachine->StackPushVector(&out.x) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F260_ScriptCommand_ANGLETOVECTOR.cpp
@@ -2618,8 +2610,8 @@ int ScriptCommand::ANGLETOVECTOR(int, int)
     float s;
     float c;
     float rad;
-    VecAligned v;
-    VecAligned t;
+    Math::Vector4f v;
+    Math::Vector4f t;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
@@ -2631,7 +2623,7 @@ int ScriptCommand::ANGLETOVECTOR(int, int)
     t.y = c;
     t.z = 0.0f;
     *(__m128 *)&v = *(__m128 *)&t;
-    if (g_pVirtualMachine->StackPushVector((float *)&v) != 0)
+    if (g_pVirtualMachine->StackPushVector(&v.x) != 0)
         return 0;
     return VMError::StackOverflow;
 }
