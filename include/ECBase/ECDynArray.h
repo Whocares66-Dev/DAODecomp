@@ -130,7 +130,7 @@ template <class T> class ECDynArray : public std::vector<T>
     // 0x0054EE40's child walks, 0x0054F000)
     __forceinline T *End()
     {
-        if (!this->empty())
+        if (this->InlineSize() != 0)
             return &this->back() + 1;
         return 0;
     }
@@ -293,9 +293,11 @@ template <class T> ECDynArray<T> &ECDynArray<T>::Assign(const ECDynArray &other)
     return *this;
 }
 
+// The size test written out (vector::empty's body): a unit that keeps vector<T>::empty out of line must not turn
+// these bodies into calls (ObjectNodeLookup: DataOrNull 0x005C91F0, End 0x00599D50).
 template <class T> T *ECDynArray<T>::DataOrNull()
 {
-    if (!this->empty())
+    if (this->InlineSize() != 0)
         return &this->front();
     return 0;
 }
