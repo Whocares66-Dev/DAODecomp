@@ -431,17 +431,6 @@ template <class T> static inline void ErasedMakeWeak(SynchSafePointer<T> *holder
     }
 }
 
-template <class T> static inline void ErasedMakeStrong(SynchSafePointer<T> *holder)
-{
-    if (holder->weak == true)
-    {
-        T *t = holder->target;
-        holder->weak = false;
-        if (t != 0)
-            AsErasedTarget(t)->AcquireStrong();
-    }
-}
-
 template <class T> static inline SynchSafePointer<T> &ErasedAssignPtr(SynchSafePointer<T> *holder, T *object)
 {
     if (holder->target != object)

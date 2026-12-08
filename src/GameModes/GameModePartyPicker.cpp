@@ -997,35 +997,19 @@ bool GameModePartyPicker::HandleMessage(const SelectPartyMemberUnderCursorMessag
 // FUNCTION: 0x007675B0
 GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
 {
-    struct Scratch
-    {
-        __forceinline Scratch() : world(g_clientExoApp->world)
-        {
-        }
-        int pad0[2];
-        union {
-            int axis;
-            unsigned int hitId;
-        };
-        World *world;
+    World *world = g_clientExoApp->world;
         Math::Vector4f vA;
-        int pad20[2];
         Input::AxisPoint out;
         Math::Vector4f vB;
         Math::Vector4f vD;
         Math::Vector4f dir;
         World::RaycastHit hits[32];
-    } query;
-    Math::Vector4f &vA = query.vA;
-    Math::Vector4f &vB = query.vB;
-    Input::AxisPoint *out = &query.out;
-    World::RaycastHit *hits = query.hits;
-    query.axis = 0x2b;
-    Input::Get()->AxisPair(out, &query.axis);
+    int id = 0x2b;
+    Input::Get()->AxisPair(&out, &id);
     Graphics::ICamera *q = g_graphics->GetCurrentScene()->GetCamera();
-    if (out->x <= -1)
+    if (out.x <= -1)
         return 0;
-    if (out->y <= -1)
+    if (out.y <= -1)
         return 0;
     if (q == 0)
         return 0;
@@ -1037,28 +1021,27 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     vB.y = 0.0f;
     vB.z = 0.0f;
 
-    q->UnprojectScreenPoint(out->x, out->y, &vA, &vB);
+    q->UnprojectScreenPoint(out.x, out.y, &vA, &vB);
     PackedValue origin, end;
     origin.floats = _mm_load_ps(&vA.x);
     end.floats = _mm_load_ps(&vB.x);
-    query.vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
-    Vector3::Normalized(&query.dir, &query.vD);
+    vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
+    Vector3::Normalized(&dir, &vD);
     Physics::IPhysicsScene *scene = stageScene->GetPhysicsScene(0);
-    int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true, scene);
+    int n = world->Raycast(hits, 0x20, &vA, &dir, 2, true, scene);
     if (n <= 0)
         return 0;
     qsort(hits, n, sizeof(World::RaycastHit), &World::CompareHitsByCameraDistance);
     static unsigned int s_preferredHitId = -1;
     int preferredIndex = -1;
     int i = 0;
-    unsigned int &hitId = query.hitId;
-    hitId = 0xffffffff;
+    id = 0xffffffff;
     while (i < n)
     {
         World::RaycastHit &hit = hits[i];
         if (hit.type != 2 || (hit.collisionFlags & 0x20000) == 0)
         {
-            hitId = hit.objectId;
+            id = hit.objectId;
             break;
         }
         if (preferredIndex == -1 || hit.objectId == s_preferredHitId)
@@ -1067,15 +1050,15 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     }
     if (preferredIndex != -1)
     {
-        if (hitId == 0xffffffff)
-            hitId = hits[preferredIndex].objectId;
+        if (id == 0xffffffff)
+            id = hits[preferredIndex].objectId;
     }
-    if (hitId == 0xffffffff)
+    if (id == 0xffffffff)
         return 0;
     for (unsigned int i = 0; i < PickedCount(entries); ++i)
     {
         StageEntry &e = PickedEntry(entries, i);
-        if (e.clone->CGameObject_data.Get() == hitId)
+        if (e.clone->CGameObject_data.Get() == id)
             return &PickedEntry(entries, i);
     }
     return 0;

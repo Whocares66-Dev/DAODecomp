@@ -7,6 +7,7 @@
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
 #include "CRoom.h"
+#include "Math/Float4.h"
 #include "Math/Matrix4x4f.h"
 #include <math.h>
 #include <string.h>
@@ -356,10 +357,7 @@ GraphicsStructures::ObjectNodeAmbientLight::~ObjectNodeAmbientLight()
 void GraphicsStructures::ObjectNodeAmbientLight::Score(const Math::Vector4f *position, float size, int room,
                                                        int otherRoom)
 {
-    struct
-    {
-        float x, y, z, w;
-    } c;
+    Math::Float4 c;
     c.x = 0.0f;
     c.y = 0.0f;
     c.z = 0.0f;

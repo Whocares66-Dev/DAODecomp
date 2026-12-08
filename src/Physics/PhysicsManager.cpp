@@ -112,7 +112,7 @@ void Physics::PhysicsManager::GetMemoryFootprint(int *total, int *other)
     *other = 0;
     unsigned int a = 0;
     unsigned int b = 0;
-    ECMemory::Statistics((int *)&a, (int *)&b, 0, 7);
+    ECMemory::Statistics(&a, &b, 0, 7);
     float f = (float)a;
     int r = (int)(f * 0.8f);
     *total = r;

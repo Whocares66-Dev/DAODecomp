@@ -18,7 +18,7 @@ void __cdecl PopPoolId(unsigned int id) throw();             // 0x004B8B60
 void SetPoolFallback(bool enabled);                          // 0x004B8BE0
 bool __cdecl EnsureInitialized();                            // 0x004B8DA0
 unsigned int __cdecl GetBlockSize(void *ptr);                // 0x004B90C0
-bool __cdecl Statistics(int *a, int *b, int *c, int poolId); // 0x004B9140
+bool __cdecl Statistics(unsigned int *used, unsigned int *size, const wchar_t **name, int poolId); // 0x004B9140
 void __cdecl FreeSubPool(unsigned int id);                   // 0x004B9220
 void *__cdecl Allocate(unsigned int size, int param2);       // 0x004B92C0
 void *__cdecl Reallocate(void *ptr, unsigned int size);      // 0x004B9370

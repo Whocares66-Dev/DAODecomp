@@ -423,12 +423,7 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(FixedArra
 // FUNCTION: 0x00A56410
 bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(void *out)
 {
-    struct OutArray
-    {
-        float *data;
-        unsigned int count;
-    };
-    OutArray *o = (OutArray *)out;
+    FixedArray<float> *o = static_cast<FixedArray<float> *>(out);
     unsigned int n = o->count;
     bool result = false;
     if (n == leafRock.angles.count)
@@ -438,7 +433,7 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(void *out)
         float *dst = &FixedArray<float>::s_default;
         if (n > 0)
         {
-            dst = o->data;
+            dst = static_cast<float *>(o->data);
         }
         memcpy(dst, src, n * 4);
         result = true;
