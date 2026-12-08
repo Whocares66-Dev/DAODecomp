@@ -75,12 +75,6 @@ static inline TutorialControl *ModuleTutorialControl(CCModule *module)
     return module->tutorialControl;
 }
 
-// FUNCTION: 0x0075BC10
-ECBase::ECString Journal::GetStoryPlotResRef()
-{
-    return storyPlot;
-}
-
 // FUNCTION: 0x0075CB30
 bool PlotManager::GetPlotGuidByResRef(ECBase::ECString *resRef, ECBase::ECString *guidOut)
 {

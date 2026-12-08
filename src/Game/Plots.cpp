@@ -4,6 +4,7 @@
 #include "PCH/GamePCH.h"
 #include "Plots.h"
 #include "PlotManager.h"
+#include "Journal.h"
 #include "CRules.h"
 #include "CCCreature.h"
 #include "CCPlayer.h"
@@ -34,6 +35,12 @@ LocString __cdecl ReadGFF4(const void *base, int offset);
 #include <xmmintrin.h>
 
 typedef std::wstring WideString;
+
+// FUNCTION: 0x0075BC10
+ECBase::ECString Journal::GetStoryPlotResRef()
+{
+    return storyPlot;
+}
 
 // FUNCTION: 0x0075BC40
 void PlotManager::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
