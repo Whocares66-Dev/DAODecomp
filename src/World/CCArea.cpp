@@ -5169,7 +5169,7 @@ void CCArea::RebuildCreatureTree()
     unsigned *ids = InlineData(creatures);
     CClientExoApp *app = g_clientExoApp;
     CCParty *party = app->GetParty();
-    unk5E8 = count;
+    creatureTreeCount = count;
     treeLeavesByY.Clear(false);
     treeLeavesByX.Clear(false);
     for (unsigned i = 0; i < count; ++i)
@@ -5853,9 +5853,9 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
 {
     idInfo = ::operator new(12);
     flags = 0;
-    unk668 = 0;
-    unk664 = 0;
-    unk22C = 0;
+    gridHeight = 0;
+    gridWidth = 0;
+    gridMaskBytes = 0;
     unk380 = 0;
     updateActive = 1;
     isCurrent = 0;
@@ -5905,8 +5905,8 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     RegisterAreaAttribute(this, L"MinimapHeight", &minimapHeight);
     chunkManager_658 = new EC::ChunkManager;
     flags = 0;
-    unk668 = 0;
-    unk664 = 0;
+    gridHeight = 0;
+    gridWidth = 0;
     noRest = 0;
     effectList = new EffectList;
     ResetCreatureTreePools();
@@ -6287,12 +6287,12 @@ int CCArea::Load()
     int slotObjId = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tag, slotObjId);
 
-    int h = unk668;
-    int w = unk664;
+    int h = gridHeight;
+    int w = gridWidth;
     float cells = (float)((w * h) * 0.125);
     float c = (float)ceil((double)cells);
     unsigned char n = (unsigned char)(int)c;
-    unk22C = n;
+    gridMaskBytes = n;
     vf64();
 
     EC::ChunkManager *cm = chunkManager_658;
