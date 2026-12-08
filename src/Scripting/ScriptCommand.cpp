@@ -15651,8 +15651,7 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
             case 0x347:
                 local_c[1] = 0;
                 local_c[2] = 0xb;
-                ((ScriptVariableTable *)((char *)creature + 0x2e0))
-                    ->ForScript_SetLocalInt((const ScriptVariableKey *)&local_c[1], local_10 == 0, 0, true);
+                creature->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)&local_c[1], local_10 == 0, 0, true);
                 if (local_10 != 0)
                 {
                     if (creature->physicsController == 0)
