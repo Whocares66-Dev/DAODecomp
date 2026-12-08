@@ -90,7 +90,7 @@ NxMat34 __cdecl ToNxMat34(const float *src);
 
 namespace Physics
 {
-NxMeshData __cdecl CopyNamedDesc(const void *src);
+NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
 }
 
 // From src/Physics/0x00830240_Physics_PhysicsCloth_FreeMeshData.cpp

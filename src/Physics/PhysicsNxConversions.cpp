@@ -45,6 +45,7 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
+#include "Physics/D6JointPrototype.h"
 class CCObject;
 class NxQuat;
 
@@ -135,13 +136,13 @@ unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 
 NxJointLimitDesc __cdecl ToNxJointLimitDesc(const float *in);
 
-NxJointDriveDesc __cdecl ToNxJointDriveDesc(const void *in);
+NxJointDriveDesc __cdecl ToNxJointDriveDesc(const D6JointPrototype::Drive *in);
 
-NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const void *in);
+NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const D6JointPrototype::SoftLimit *in);
 
 NxMotorDesc __cdecl ToNxMotorDesc(const float *in);
 
-NxMeshData __cdecl CopyNamedDesc(const void *src);
+NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
 
 NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
@@ -404,26 +405,24 @@ NxJointLimitDesc __cdecl Physics::ToNxJointLimitDesc(const float *in)
 }
 
 // FUNCTION: 0x00837840
-NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const void *in)
+NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const D6JointPrototype::Drive *in)
 {
     NxJointDriveDesc out;
-    const NxJointDriveDesc *s = (const NxJointDriveDesc *)in;
-    out.spring = s->spring;
-    out.driveType = s->driveType;
-    out.damping = s->damping;
-    out.forceLimit = s->forceLimit;
+    out.spring = in->spring;
+    out.driveType = in->type;
+    out.damping = in->damping;
+    out.forceLimit = in->forceLimit;
     return out;
 }
 
 // FUNCTION: 0x00837860
-NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const void *in)
+NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const D6JointPrototype::SoftLimit *in)
 {
     NxJointLimitSoftDesc out;
-    const float *s = (const float *)in;
-    out.value = s[0];
-    out.restitution = s[1];
-    out.damping = s[3];
-    out.spring = s[2];
+    out.value = in->value;
+    out.restitution = in->restitution;
+    out.damping = in->damping;
+    out.spring = in->spring;
     return out;
 }
 
@@ -439,10 +438,9 @@ NxMotorDesc __cdecl Physics::ToNxMotorDesc(const float *in)
 }
 
 // FUNCTION: 0x008378A0
-NxMeshData __cdecl Physics::CopyNamedDesc(const void *src)
+NxMeshData __cdecl Physics::CopyNamedDesc(const MeshFootprint *s)
 {
     NxMeshData dst;
-    const MeshFootprint *s = (const MeshFootprint *)src;
     dst.verticesPosBegin = s->verticesPosBegin;
     dst.verticesNormalBegin = s->verticesNormalBegin;
     dst.verticesPosByteStride = s->verticesPosByteStride;
