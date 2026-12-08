@@ -249,25 +249,9 @@ static inline void SubtractVec(__m128 &d, const __m128 &o, const __m128 &e)
     d = _mm_sub_ps(e, o);
 }
 
-struct __declspec(align(16)) CapsuleVec
+static inline const Math::Vector4f &DivideCapsuleVec(const Math::Vector4f &v, float s, Math::Vector4f &out)
 {
-    float x, y, z, w;
-    inline CapsuleVec()
-    {
-    }
-    inline CapsuleVec(__m128 v)
-    {
-        *(__m128 *)this = v;
-    }
-    inline CapsuleVec operator+(const CapsuleVec &b) const
-    {
-        return CapsuleVec(_mm_add_ps(*(__m128 *)this, *(__m128 *)&b));
-    }
-};
-
-static inline const ::Vector3 &DivideCapsuleVec(const CapsuleVec &v, float s, CapsuleVec &out)
-{
-    return *reinterpret_cast<const ::Vector3 *>(::Vector3::DivideScalar(reinterpret_cast<Math::Vector4f *>(&out), reinterpret_cast<const Math::Vector4f *>(&v), s));
+    return *::Vector3::DivideScalar(&out, &v, s);
 }
 
 struct ControllerHitReportBlock
@@ -457,10 +441,10 @@ bool Physics::PhysicsScene::RaycastAnySegment(const float *origin, const float *
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    __declspec(align(16)) float d[4];
+    __declspec(align(16)) Math::Vector4f d;
     __m128 a = *(__m128 *)origin;
-    *(__m128 *)d = _mm_sub_ps(*(__m128 *)end, a);
-    float sq = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
+    d.v = _mm_sub_ps(*(__m128 *)end, a);
+    float sq = (d.x * d.x + d.y * d.y) + d.z * d.z;
     float s = sqrtf(sq);
     if (s <= 1e-6f)
     {
@@ -468,7 +452,7 @@ bool Physics::PhysicsScene::RaycastAnySegment(const float *origin, const float *
     }
     Math::Vector4f unit;
     NxRay nxray(ToNxVec3(origin),
-                ToNxVec3(&::Vector3::DivideScalar(&unit, reinterpret_cast<const Math::Vector4f *>(d), s)->x));
+                ToNxVec3(&::Vector3::DivideScalar(&unit, &d, s)->x));
     unsigned int hit[4];
     hit[0] = hitMask;
     hit[1] = 0;
@@ -2753,9 +2737,9 @@ static inline const Math::Vector4f &AsVec4(const float *p)
     return *reinterpret_cast<const Math::Vector4f *>(p);
 }
 
-static inline const CapsuleVec &AsCapsuleVec(const float *p)
+static inline const Math::Vector4f &AsCapsuleVec(const float *p)
 {
-    return *reinterpret_cast<const CapsuleVec *>(p);
+    return *reinterpret_cast<const Math::Vector4f *>(p);
 }
 
 // FUNCTION: 0x0082D900
@@ -2881,7 +2865,7 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         return false;
     NxRaycastHit hit;
     locals.ray.NxRay::NxRay(ToNxVec3(&saved->x),
-                            ToNxVec3(&::Vector3::DivideScalar(&Math::Vector4f(), reinterpret_cast<const Math::Vector4f *>(&delta), len)->x));
+                            ToNxVec3(&::Vector3::DivideScalar(&Math::Vector4f(), (const Math::Vector4f *)&delta, len)->x));
     NxRay &ray = locals.ray;
     mask.bits0 = filter;
     mask.bits1 = 0;
@@ -2931,10 +2915,10 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    __declspec(align(16)) float d[4];
+    __declspec(align(16)) Math::Vector4f d;
     __m128 a = *(const __m128 *)start;
-    *(__m128 *)d = _mm_sub_ps(*(const __m128 *)end, a);
-    float len2 = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
+    d.v = _mm_sub_ps(*(const __m128 *)end, a);
+    float len2 = (d.x * d.x + d.y * d.y) + d.z * d.z;
     if (len2 <= 1e-6f)
     {
         return false;
@@ -2948,7 +2932,7 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
         {
             __declspec(align(16)) Math::Vector4f nd;
             NxRay ray(ToNxVec3(start),
-                      ToNxVec3(&::Vector3::DivideScalar(&nd, reinterpret_cast<const Math::Vector4f *>(d), len)->x));
+                      ToNxVec3(&::Vector3::DivideScalar(&nd, &d, len)->x));
             NxGroupsMask f;
             f.bits0 = mask;
             f.bits1 = 0;
@@ -2982,9 +2966,9 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
     const float *a = origin;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    __declspec(align(16)) float d[4];
-    SubtractVec(*(__m128 *)d, *(const __m128 *)a, *(const __m128 *)b);
-    float len2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    __declspec(align(16)) Math::Vector4f d;
+    SubtractVec(d.v, *(const __m128 *)a, *(const __m128 *)b);
+    float len2 = d.x * d.x + d.y * d.y + d.z * d.z;
     if (len2 <= 0.000001f)
         return;
     {
@@ -2994,7 +2978,7 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
         {
             __declspec(align(16)) Math::Vector4f scaled;
             NxRay ray(ToNxVec3(a),
-                      ToNxVec3(&::Vector3::DivideScalar(&scaled, reinterpret_cast<const Math::Vector4f *>(d), len)->x));
+                      ToNxVec3(&::Vector3::DivideScalar(&scaled, &d, len)->x));
             NxGroupsMask filter;
             filter.bits0 = mask;
             filter.bits1 = 0;
@@ -3162,9 +3146,9 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
     PopFilterOps();
     PopFilter();
     NxBounds3 box;
-    const CapsuleVec &p0 = AsCapsuleVec(p0Ptr);
-    const CapsuleVec &p1 = AsCapsuleVec(p1Ptr);
-    box.setCenterExtents(ToNxVec3(&DivideCapsuleVec(p0 + p1, 2.0f, CapsuleVec()).x),
+    const Math::Vector4f &p0 = AsCapsuleVec(p0Ptr);
+    const Math::Vector4f &p1 = AsCapsuleVec(p1Ptr);
+    box.setCenterExtents(ToNxVec3(&DivideCapsuleVec(Math::Vector4f(_mm_add_ps(p0.v, p1.v)), 2.0f, Math::Vector4f()).x),
                          NxVec3(radius, radius, p1.z - p0.z));
     PhysicsEntityReport<unsigned int> ids(0);
     report.entities.GetRange(&begin, &end);
