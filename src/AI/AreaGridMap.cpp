@@ -322,23 +322,21 @@ void Pathfinding::AreaGridEntry::Load(Gff4::StructReader key, bool loadAbstracti
 }
 
 // FUNCTION: 0x00A48D90
-Pathfinding::AreaGridEntry::AreaGridEntry(AreaGridBounds bounds, bool loadAbstraction, void *extra)
+Pathfinding::AreaGridEntry::AreaGridEntry(Gff4::StructReader reader, bool loadAbstraction, void *extra)
 {
     grid = new Grid();
-    Load(bounds, loadAbstraction, extra);
+    Load(reader, loadAbstraction, extra);
 }
 
 // FUNCTION: 0x00A48E30
-bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int s0, AreaGridBounds bounds, void *extra)
+bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int s0, Gff4::StructReader reader, void *extra)
 {
     if (Find(areaId) == 0)
     {
-        AreaGridEntry *node = new AreaGridEntry(bounds, true, extra);
+        AreaGridEntry *node = new AreaGridEntry(reader, true, extra);
         node->areaId = areaId;
         node->gridFlags = s0;
-        bounds.v1 = (unsigned int)node;
-        bounds.v0 = areaId;
-        entries.insert(*reinterpret_cast<std::pair<const int, AreaGridEntry *> *>(&bounds.v0));
+        entries.insert(Tree::value_type(areaId, node));
     }
     return true;
 }

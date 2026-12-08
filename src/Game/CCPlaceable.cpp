@@ -2546,8 +2546,8 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, unsigned int *ref)
                 {
                     Gff4::StructReader raw = lr.GetStructElement(i);
                     Gff4::StructReader &el = (Gff4::StructReader &)raw;
-                    WalkPatchSlot(walkPatches, i) = (unsigned int)new Pathfinding::AreaGridEntry(
-                        *(Pathfinding::AreaGridBounds *)&el, false, (void *)filename.c_str());
+                    WalkPatchSlot(walkPatches, i) =
+                        (unsigned int)new Pathfinding::AreaGridEntry(el, false, (void *)filename.c_str());
                 }
             }
         }

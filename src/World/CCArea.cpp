@@ -2799,7 +2799,7 @@ static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *wor
     unsigned int a = self->CGameObject_data.Get();
     unsigned int b = self->CGameObject_data.Get();
     const Gff4::StructReader *s = &reader.GetStructField(field);
-    return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
+    return world->AddAreaGrid(b, a, *s, nameId);
 }
 
 // FUNCTION: 0x0067E0D0
