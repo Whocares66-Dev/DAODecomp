@@ -39,11 +39,11 @@ class ICamera
     virtual void SetFloat13C(float value) = 0;
     virtual void SetFloat138(float value) = 0;
     virtual const ECBase::ECString *GetName() = 0;
-    virtual void *GetForward(float *out) = 0;
-    virtual void *GetUp(float *out) = 0;
-    virtual void *GetRight(float *out) = 0;
-    virtual void *GetPosition(float *out) = 0;
-    virtual void *GetOrientation(float *outQuat) = 0;
+    virtual float *GetForward(float *out) = 0;
+    virtual float *GetUp(float *out) = 0;
+    virtual float *GetRight(float *out) = 0;
+    virtual float *GetPosition(float *out) = 0;
+    virtual float *GetOrientation(float *outQuat) = 0;
     virtual float GetFar() = 0;
     virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f *nearPoint, Math::Vector4f *farPoint) = 0;
     virtual void ProjectToScreenInt(float *world, int *x, int *y, char *inFront) = 0;

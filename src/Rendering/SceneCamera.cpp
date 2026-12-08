@@ -37,7 +37,7 @@ void GraphicsStructures::SceneCamera::SetNearFar(float nearPlane, float farPlane
 
 // From src/Rendering/0x005377A0_GraphicsStructures_SceneCamera_GetPosition.cpp
 // FUNCTION: 0x005377A0
-void *GraphicsStructures::SceneCamera::GetPosition(float *out)
+float *GraphicsStructures::SceneCamera::GetPosition(float *out)
 {
     return this->innerCamera->GetPosition(out);
 }
@@ -45,7 +45,7 @@ void *GraphicsStructures::SceneCamera::GetPosition(float *out)
 // From
 // src/Rendering/0x005377B0_GraphicsStructures_SceneCamera_GetOrientation.cpp
 // FUNCTION: 0x005377B0
-void *GraphicsStructures::SceneCamera::GetOrientation(float *out)
+float *GraphicsStructures::SceneCamera::GetOrientation(float *out)
 {
     return this->innerCamera->GetOrientation(out);
 }
@@ -80,21 +80,21 @@ float GraphicsStructures::SceneCamera::GetFloat138()
 
 // From src/Rendering/0x00537820_GraphicsStructures_SceneCamera_GetForward.cpp
 // FUNCTION: 0x00537820
-void *GraphicsStructures::SceneCamera::GetForward(float *out)
+float *GraphicsStructures::SceneCamera::GetForward(float *out)
 {
     return this->innerCamera->GetForward(out);
 }
 
 // From src/Rendering/0x00537830_GraphicsStructures_SceneCamera_GetUp.cpp
 // FUNCTION: 0x00537830
-void *GraphicsStructures::SceneCamera::GetUp(float *out)
+float *GraphicsStructures::SceneCamera::GetUp(float *out)
 {
     return this->innerCamera->GetUp(out);
 }
 
 // From src/Rendering/0x00537840_GraphicsStructures_SceneCamera_GetRight.cpp
 // FUNCTION: 0x00537840
-void *GraphicsStructures::SceneCamera::GetRight(float *out)
+float *GraphicsStructures::SceneCamera::GetRight(float *out)
 {
     return this->innerCamera->GetRight(out);
 }

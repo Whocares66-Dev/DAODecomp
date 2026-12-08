@@ -102,7 +102,7 @@ void Renderer::ICameraInternal::SetFloat13C(float value)
 
 // From src/Rendering/0x004656D0_Renderer_ICameraInternal_GetOrientation.cpp
 // FUNCTION: 0x004656D0
-void *Renderer::ICameraInternal::GetOrientation(float *outQuat)
+float *Renderer::ICameraInternal::GetOrientation(float *outQuat)
 {
     return view.ToQuaternion(outQuat, 1.0f);
 }
@@ -228,7 +228,7 @@ void Renderer::ICameraInternal::SetProjectionMatrix(const Math::Matrix4x4f *matr
 
 // From src/Rendering/0x00465A20_Renderer_ICameraInternal_GetPosition.cpp
 // FUNCTION: 0x00465A20
-void *Renderer::ICameraInternal::GetPosition(float *out)
+float *Renderer::ICameraInternal::GetPosition(float *out)
 {
     float a = cameraToWorld.m[11];
     float b = cameraToWorld.m[7];
@@ -240,7 +240,7 @@ void *Renderer::ICameraInternal::GetPosition(float *out)
 
 // From src/Rendering/0x00465A60_Renderer_ICameraInternal_GetForward.cpp
 // FUNCTION: 0x00465A60
-void *Renderer::ICameraInternal::GetForward(float *out)
+float *Renderer::ICameraInternal::GetForward(float *out)
 {
     float fVar1 = cameraToWorld.m[10];
     float fVar2 = cameraToWorld.m[6];
@@ -284,7 +284,7 @@ float *Renderer::ICameraInternal::GetViewMatrix(float *out)
 
 // From src/Rendering/0x00465B30_Renderer_ICameraInternal_GetUp.cpp
 // FUNCTION: 0x00465B30
-void *Renderer::ICameraInternal::GetUp(float *out)
+float *Renderer::ICameraInternal::GetUp(float *out)
 {
     float e4 = cameraToWorld.m[9];
     float d4 = cameraToWorld.m[5];
@@ -296,7 +296,7 @@ void *Renderer::ICameraInternal::GetUp(float *out)
 
 // From src/Rendering/0x00465B70_Renderer_ICameraInternal_GetRight.cpp
 // FUNCTION: 0x00465B70
-void *Renderer::ICameraInternal::GetRight(float *out)
+float *Renderer::ICameraInternal::GetRight(float *out)
 {
     float a = cameraToWorld.m[8];
     float b = cameraToWorld.m[4];
