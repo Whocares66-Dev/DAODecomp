@@ -109,11 +109,6 @@ typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 
 extern CRules *g_rules;
 
 
-static void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
-{
-    schema.AddField(id, value);
-}
-
 #include "AIMaster.h"
 namespace Gff4 { class BlockRef; }
 namespace Math { class Vector4f; }
@@ -493,10 +488,7 @@ void EffectsManager::SelectTopEffectVisual(SEffectsHolder *holder, CGameEffect *
 
         if (found != 0)
         {
-            // The original passes the manager as the receiver of this call.
-            typedef void(__thiscall * ApplyRemoteMaterial)(VfxManager *, unsigned int);
-            ApplyRemoteMaterial apply = reinterpret_cast<ApplyRemoteMaterial>(&VfxManager::ApplyRemoteMaterial);
-            apply(VfxManager::Get(), found->vfxHandle);
+            VfxManager::Get()->ApplyRemoteMaterial(found->vfxHandle);
         }
     }
 }

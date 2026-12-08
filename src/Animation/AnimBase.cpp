@@ -726,7 +726,7 @@ char AnimBase::LodLevelFromBand(int level, bool band)
 {
     bool changed = false;
     unsigned int unavailable = UnavailableLevels();
-    const int *row = reinterpret_cast<const int *>(LodManager::LevelOrderRow(level));
+    const int *row = LodManager::LevelOrderRow(level);
     int &selectedLevel = level;
     int i = 0;
     do

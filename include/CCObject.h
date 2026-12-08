@@ -20,6 +20,7 @@
 #include <set>
 #include <vector>
 class CDataArrays;
+class DeathblowParams;
 class CommandParameterBlock;
 namespace Gff4 { class StructReader; }
 class AnimBase;
@@ -251,7 +252,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                    int b); // 0x007A1B00
     static int __cdecl AddPlayAnimationSubAction(CCObject *self, int param_2, int param_3, int param_4, int param_5,
                                                  int param_6,
-                                                 int *param_7); // 0x007A5FC0
+                                                 DeathblowParams *clipRequest); // 0x007A5FC0
     void AddSubAction(int a, CDataArrays *b, int front, unsigned char c,
                       int d); // 0x0073D4D0
     int AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value,

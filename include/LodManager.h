@@ -30,7 +30,7 @@ class LodManager : public ILodRecycler
     void BandOfDistance(DistanceEntry *entry);                     // 0x00618B60
     int BandOfObject(CCObject *obj, bool flag);                    // 0x006173C0
     void ClassifyDistancesTimed();                                 // 0x00618F80
-    static char *LevelOrderRow(int row);                           // 0x00617020
+    static const int *LevelOrderRow(int row);                      // 0x00617020
     LodManager();                                                  // 0x00618CC0
     void PutInBand(DistanceEntry *entry, int band, CCObject *obj); // 0x006184E0
     void SetBandEdge(unsigned int band, float edge, float far);    // 0x00616FF0

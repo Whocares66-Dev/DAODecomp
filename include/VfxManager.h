@@ -61,7 +61,7 @@ class VfxManager
     void Remove(unsigned int id, bool flag);                              // 0x0079EAE0
     void DispatchAnimationEvents();                                       // 0x0079EB00
     void RemoveEffectsOfObject(unsigned int objectId, bool flag);         // 0x0079EC20
-    static void __stdcall ApplyRemoteMaterial(unsigned int effectHandle); // 0x0079ECA0
+    void ApplyRemoteMaterial(unsigned int effectHandle);                  // 0x0079ECA0 (this unread)
     int Place(VisualEffectParams *params, int id, int mode, const Math::Vector4f *pos, const Math::Vector4f *dir,
               Graphics::IBaseObject * arg);                           // 0x0079EDC0
     void Update(float dt, bool forceWhilePaused); // 0x0079EE20

@@ -1616,7 +1616,7 @@ float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, ECBase::EC
 }
 
 // FUNCTION: 0x0071CE90
-int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, std::wstring *name)
+int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, ECBase::ECString *name)
 {
     if (ability == 0)
     {
@@ -1629,7 +1629,7 @@ int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, std::wstring 
         {
             if (name != 0)
             {
-                s = *(ECBase::ECString *)name;
+                s = *name;
             }
             if (!HasAbilitySource(ability, &s, -1))
             {
@@ -1729,7 +1729,7 @@ void CCCreatureStats::RefreshQuickslotUsable(unsigned char all)
             if (entry)
             {
                 int reason = -1;
-                CanUseAbility(entry->abilityId, &reason, reinterpret_cast<std::wstring *>(&entry->name));
+                CanUseAbility(entry->abilityId, &reason, &entry->name);
                 entry->flag68 = entry->errorReason != reason;
                 entry->errorReason = reason;
             }

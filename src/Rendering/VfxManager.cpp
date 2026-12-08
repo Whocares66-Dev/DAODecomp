@@ -744,7 +744,7 @@ void VfxManager::RemoveEffectsOfObject(unsigned int objectId, bool stopGracefull
 }
 
 // FUNCTION: 0x0079ECA0
-void __stdcall VfxManager::ApplyRemoteMaterial(unsigned int effectHandle)
+void VfxManager::ApplyRemoteMaterial(unsigned int effectHandle)
 {
     CCVisualEffect *effect = Get()->Find(effectHandle);
     if (effect != 0 && EffectCrustBound(effect))

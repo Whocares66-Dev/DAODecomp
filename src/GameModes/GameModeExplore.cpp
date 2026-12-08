@@ -3471,7 +3471,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityMessage &message)
         if (creature)
         {
             CCCreatureStats *stats = creature->stats.Get();
-            usable = stats->CanUseAbility(message.abilityId, 0, (std::wstring *)locals.itemTag);
+            usable = stats->CanUseAbility(message.abilityId, 0, locals.itemTag);
         }
         if (!usable)
         {
