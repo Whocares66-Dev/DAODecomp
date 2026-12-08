@@ -745,11 +745,11 @@ void GraphicsStructures::ObjectNode::UpdateBindPose(Math::Matrix4x4f *parentMatr
     Math::Matrix4x4f local50;
     Math::Matrix4x4f::FromQuaternionTranslation(local90.m, &localRotation.x, &restTranslation.x);
     Math::Matrix4x4f::Multiply(&local50, parentMatrix, &local90);
-    void *begin;
-    void *end;
-    children.GetRange((ObjectNode ***)&begin, (ObjectNode ***)&end);
-    ObjectNode **p = (ObjectNode **)begin;
-    ObjectNode **e = (ObjectNode **)end;
+    ObjectNode **begin;
+    ObjectNode **end;
+    children.GetRange(&begin, &end);
+    ObjectNode **p = begin;
+    ObjectNode **e = end;
     while (p != e)
     {
         (*p)->UpdateBindPose(&local50);
@@ -767,15 +767,13 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *a1, 
 
     if (physicsActor != 0)
     {
-        typedef int(__thiscall * GetStatus)(void *);
-        status = ((GetStatus)(*(void ***)physicsActor)[13])(physicsActor);
+        status = physicsActor->GetUnk40();
         if (status == 0)
         {
             if (dirty != 0)
             {
                 dirty = 0;
-                typedef Math::Matrix4x4f *(__thiscall * GetMatrix)(void *, Math::Matrix4x4f *);
-                pm = ((GetMatrix)(*(void ***)physicsActor)[2])(physicsActor, &scaleM);
+                pm = static_cast<Math::Matrix4x4f *>(physicsActor->GetGlobalPose(&scaleM));
                 worldMatrix = *pm;
                 pm = Math::Matrix4x4f::Multiply(&scaleM, a3, &worldMatrix);
                 CopyMatrix(&modelSpaceMatrix, pm);
@@ -788,8 +786,7 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *a1, 
         status = -1;
     }
 
-    typedef float(__thiscall * GetScale)(void *);
-    inv = 1.0f / ((GetScale)(*(void ***)owner)[56])(owner);
+    inv = 1.0f / owner->GetScale();
     _mm_store_ps(&localTranslationSum.x,
                  _mm_add_ps(_mm_add_ps(_mm_load_ps(&animationTranslation.x), _mm_load_ps(&restTranslation.x)),
                             _mm_load_ps(&faceTranslation.x)));
@@ -824,8 +821,7 @@ copyA2:
         m[8] *= inv;
         m[9] *= inv;
         m[10] *= inv;
-        typedef void(__thiscall * SetMatrix)(void *, float *);
-        ((SetMatrix)(*(void ***)physicsActor)[3])(physicsActor, m);
+        physicsActor->SetGlobalPose(m);
     }
     {
         ObjectNode **begin;
@@ -833,12 +829,12 @@ copyA2:
         children.GetRange(&begin, &end);
         if (begin != end)
         {
-            void **it = (void **)begin;
+            ObjectNode **it = begin;
             do
             {
-                ((ObjectNode *)*it)->UpdateWorldTransform(&worldMatrix, a2, a3);
+                (*it)->UpdateWorldTransform(&worldMatrix, a2, a3);
                 it = it + 1;
-            } while (it != (void **)end);
+            } while (it != end);
         }
     }
 }
