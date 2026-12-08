@@ -199,12 +199,12 @@ bool CAmbientDialogManager::PlayLine(AmbientDialogEntry *entry)
         entry->floatyId = FloatyLayer::Get()->AddMessageFloaty(speakerObject, line.GetText(), 3, 0xffffff, 0.0f);
     }
 skipFloaty:
-    int animId = reinterpret_cast<ConversationLine *>(entry->conversation)->GetAnimation(entry->line);
+    int animId = entry->conversation->GetAnimation(entry->line);
     if (animId != -1)
     {
         speakerObject->Play(animId, 1.0f, -2.0f, true);
     }
-    entry->revertAnim = reinterpret_cast<ConversationLine *>(entry->conversation)->GetRevertAnim(entry->line);
+    entry->revertAnim = entry->conversation->GetRevertAnim(entry->line);
     if (entry->speaker != entry->listener)
     {
         CCCreature *listener = g_clientExoApp->GetCreatureById(entry->listener);
