@@ -3624,26 +3624,7 @@ void CCModule::SetSharedChar2DAName(ECBase::ECString name)
     partyPicker = name;
 }
 
-// FUNCTION: 0x00652430
-template <> void FixedArray<float>::Resize(unsigned int count)
-{
-    if (count > 0)
-    {
-        float *dst = new float[count]();
-        unsigned int n = count < this->count ? count : this->count;
-        for (unsigned int i = 0; i < n; ++i)
-        {
-            dst[i] = static_cast<float *>(data)[i];
-        }
-        ::operator delete(data);
-        data = dst;
-        this->count = count;
-    }
-    else
-    {
-        Free();
-    }
-}
+// FUNCTION: 0x00652430 FixedArray<float>::Resize
 
 // The executor calls this checked float lookup at 0x00671E0D and 0x00671E82.
 // Its out-of-range result is the float array default at 0x00C34AA4.
@@ -13251,34 +13232,7 @@ int ScriptCommand::LOGSTORYEVENT(int, int)
     return 0;
 }
 
-// FUNCTION: 0x00666E70
-template <> void FixedArray<unsigned char>::Resize(unsigned int size)
-{
-    unsigned char *dst;
-    if (size > 0)
-    {
-        dst = new unsigned char[size]();
-        unsigned int i;
-        unsigned int n = count;
-        if (size < n)
-        {
-            n = size;
-        }
-        i = 0;
-        while (i < n)
-        {
-            dst[i] = static_cast<unsigned char *>(data)[i];
-            ++i;
-        }
-        ::operator delete(data);
-        data = dst;
-        count = size;
-    }
-    else
-    {
-        Core::PointerArray::Free();
-    }
-}
+// FUNCTION: 0x00666E70 FixedArray<unsigned char>::Resize
 
 // FUNCTION: 0x00666EE0 ECBase::ECDynArray<Command *>::At
 

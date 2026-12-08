@@ -98,7 +98,7 @@ template <class T> void FixedArray<T>::Resize(unsigned int count)
         {
             dst[i] = Data()[i];
         }
-        delete[] static_cast<T *>(data);
+        ::operator delete(data);
         data = dst;
         this->count = count;
     }
@@ -121,8 +121,5 @@ class Vector4f;
 template <> FixedArray<unsigned int>::FixedArray(unsigned int count);
 template <> FixedArray<unsigned int>::FixedArray(const FixedArray &source);
 template <> void FixedArray<unsigned int>::Copy(const FixedArray &source, unsigned int count);
-template <> void FixedArray<unsigned int>::Resize(unsigned int count);
-template <> void FixedArray<float>::Resize(unsigned int count);
 template <> FixedArray<double>::FixedArray(unsigned int count);
-template <> void FixedArray<double>::Resize(unsigned int count);
 template <> FixedArray<Math::Vector4f>::FixedArray(unsigned int size);
