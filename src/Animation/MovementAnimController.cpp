@@ -762,8 +762,8 @@ void MovementAnimController::EnterStart()
                 local_8 = data.remainingDistance / length;
         }
         PlayTransition(clip, 1.0f);
-        ((RootMotion *)((char *)data.animBase + 0x80))->SetYawScale(local_c);
-        *(float *)((char *)data.animBase + 0xb4) = local_8;
+        data.animBase->rootMotion.SetYawScale(local_c);
+        data.animBase->rootMotion.translationScale = local_8;
         return;
     }
 end:
@@ -814,7 +814,7 @@ void MovementAnimController::EnterTurnInPlace()
             {
                 scale = fabs(angle / yaw);
             }
-            ((RootMotion *)((char *)data.animBase + 0x80))->SetYawScale(scale);
+            data.animBase->rootMotion.SetYawScale(scale);
             return;
         }
     }
