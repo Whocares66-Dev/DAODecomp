@@ -442,13 +442,7 @@ Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *mod
 
 static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
 {
-    unsigned int oldFlags = node->flags;
-    if (hidden)
-        node->flags |= 0x400;
-    else
-        node->flags &= ~0x400;
-    if (node->flags != oldFlags)
-        node->SyncUmbraProperties(oldFlags);
+    node->SetRenderFlag(0x400, hidden);
 }
 
 static __forceinline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
@@ -2281,23 +2275,11 @@ bool CCCreature::OnHideShowNodeEvent(AnimEvent *event)
         {
             if (isHide)
             {
-                unsigned int oldFlags = node->flags;
-                unsigned int newFlags = oldFlags | 0x400;
-                node->flags = newFlags;
-                if (newFlags != oldFlags)
-                {
-                    node->SyncUmbraProperties(oldFlags);
-                }
+                node->SetRenderFlag(0x400, true);
             }
             else if (isShow)
             {
-                unsigned int oldFlags = node->flags;
-                unsigned int newFlags = oldFlags & ~0x400;
-                node->flags = newFlags;
-                if (newFlags != oldFlags)
-                {
-                    node->SyncUmbraProperties(oldFlags);
-                }
+                node->SetRenderFlag(0x400, false);
             }
         }
     }

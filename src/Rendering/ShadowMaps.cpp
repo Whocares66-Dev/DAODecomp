@@ -1478,22 +1478,12 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                     if ((objectFlags & 0x20) != 0)
                     {
                         Graphics::IRenderableNode *node = *it;
-                        unsigned oldFlags = node->flags;
-                        node->flags = oldFlags & ~0x10000u;
-                        if ((oldFlags & ~0x10000u) != oldFlags)
-                        {
-                            node->SyncUmbraProperties(oldFlags);
-                        }
+                        node->SetRenderFlag(0x10000u, false);
                     }
                     else
                     {
                         Graphics::IRenderableNode *node = *it;
-                        unsigned oldFlags = node->flags;
-                        node->flags = oldFlags | 0x10000;
-                        if ((oldFlags | 0x10000) != oldFlags)
-                        {
-                            node->SyncUmbraProperties(oldFlags);
-                        }
+                        node->SetRenderFlag(0x10000, true);
                         bounds.casterNode = *it;
                         partition->invisibleCasters.push_back(bounds.casterNode);
                     }

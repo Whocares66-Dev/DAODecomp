@@ -2365,29 +2365,17 @@ bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *modelPtr, float opacity,
                         state->AddState(6, 13);
                         state->SetMaterialOpacity(4, opacity);
                         Graphics::IRenderableNode *node = list[i];
-                        unsigned old = node->flags;
-                        unsigned value = old | bits;
-                        node->flags = value;
-                        if (value != old)
-                            node->SyncUmbraProperties(old);
+                        node->SetRenderFlag(bits, true);
                     }
                 }
                 else
                 {
                     Graphics::IRenderableNode *node = list[i];
-                    unsigned old = node->flags;
-                    unsigned value = old | bits;
-                    node->flags = value;
-                    if (value != old)
-                        node->SyncUmbraProperties(old);
+                    node->SetRenderFlag(bits, true);
                     if (!flag && (list[i]->flags & 0x80000))
                     {
                         node = list[i];
-                        old = node->flags;
-                        value = old & ~0x80000;
-                        node->flags = value;
-                        if (value != old)
-                            node->SyncUmbraProperties(old);
+                        node->SetRenderFlag(0x80000, false);
                     }
                 }
             }
@@ -2403,11 +2391,7 @@ bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *modelPtr, float opacity,
                     list[i]->GetMaterialInstance();
                 mat->stateOverride.End();
                 Graphics::IRenderableNode *node = list[i];
-                unsigned old = node->flags;
-                unsigned value = old & ~0x80010;
-                node->flags = value;
-                if (value != old)
-                    node->SyncUmbraProperties(old);
+                node->SetRenderFlag(0x80010, false);
             }
             model->SetFlagBits(0x4000);
         }

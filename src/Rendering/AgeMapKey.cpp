@@ -336,14 +336,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 {
     if (distanceFadeDirection > 0.0f)
     {
-        Graphics::IRenderableNode *node = static_cast<Graphics::IRenderableNode *>(this);
-        unsigned int flags = node->flags;
-        unsigned int cleared = flags & 0xfffffbffu;
-        node->flags = cleared;
-        if (cleared != flags)
-        {
-            node->SyncUmbraProperties(flags);
-        }
+        SetRenderFlag(0x400, false);
         if (distanceFade < 1.0f)
         {
             distanceFade = dt + distanceFade;
@@ -367,15 +360,8 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
                 return;
             }
             distanceFadeDirection = 0.0f;
-            Graphics::IRenderableNode *node = static_cast<Graphics::IRenderableNode *>(this);
             distanceFade = 0.0f;
-            unsigned int flags = node->flags;
-            unsigned int set = flags | 0x400u;
-            node->flags = set;
-            if (set != flags)
-            {
-                node->SyncUmbraProperties(flags);
-            }
+            SetRenderFlag(0x400u, true);
         }
     }
 }

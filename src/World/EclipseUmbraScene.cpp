@@ -103,8 +103,6 @@ static inline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
     return scene->GetObjects();
 }
 
-static inline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags);
-
 // The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
 // FUNCTION: 0x004662A0 NullCommander::~NullCommander
 
@@ -363,14 +361,14 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *me
     Graphics::MaterialObjectInstance *material =
         node->GetMaterialInstance();
     Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
-    SetRenderableFlags(node, node->flags & ~1u);
+    node->SetRenderFlag(1u, false);
     if (cutoff >= 1.0f)
     {
         return false;
     }
     if (cutoff <= 0.0f)
     {
-        SetRenderableFlags(node, node->flags | 1u);
+        node->SetRenderFlag(1u, true);
         return true;
     }
     if (!overrideState->SetMaterialOpacity(0, cutoff))
@@ -385,7 +383,7 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *me
         overrideState->AddState(6, 0xd);
         overrideState->SetMaterialOpacity(0, cutoff);
     }
-    SetRenderableFlags(node, node->flags | 1u);
+    node->SetRenderFlag(1u, true);
     return false;
 }
 
@@ -525,16 +523,6 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
     return false;
 }
 
-static inline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags)
-{
-    unsigned int oldFlags = node->flags;
-    node->flags = flags;
-    if (flags != oldFlags)
-    {
-        node->SyncUmbraProperties(oldFlags);
-    }
-}
-
 static inline void ClearList(EclipseUmbraScene *scene, SceneObjectList *list, SceneObjectList::Cursor *cursor,
                                     GraphicsStructures::Object **object)
 {
@@ -601,11 +589,11 @@ void EclipseUmbraScene::SetCutoff(float value, bool force)
         {
             if (ApplyCutoffToNode(*begin))
             {
-                SetRenderableFlags(*begin, (*begin)->flags | 0x100);
+                (*begin)->SetRenderFlag(0x100, true);
             }
             else
             {
-                SetRenderableFlags(*begin, (*begin)->flags & ~0x100u);
+                (*begin)->SetRenderFlag(0x100u, false);
                 Graphics::IRenderableNode *node = *begin;
                 UmbraBinding *binding = node->umbraBlock;
                 if (binding != 0 && binding->enabled)
@@ -1126,7 +1114,7 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
                 node->GetMaterialInstance();
             if (!(material->GetCategories() & s_nonOpaquePassMask))
             {
-                SetRenderableFlags(node, node->flags | 8);
+                node->SetRenderFlag(8, true);
             }
         }
     }
@@ -1150,7 +1138,7 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
             if (state.scene->ApplyCutoffToNode(*it))
             {
                 Graphics::IRenderableNode *node = *it;
-                SetRenderableFlags(node, node->flags | 0x100);
+                node->SetRenderFlag(0x100, true);
             }
         }
     }

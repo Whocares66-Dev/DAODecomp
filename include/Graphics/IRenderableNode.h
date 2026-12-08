@@ -90,6 +90,17 @@ class IRenderableNode
     {
     }
     void SyncUmbraProperties(unsigned int oldFlags); // 0x0053AD40
+    // Sets (on) or clears render flag bits and resyncs the Umbra object when the flags changed. Always inlined;
+    // through a derived pointer it stores via the adjusted base (ObjectNodeEmitterGroupBlueprint::AttachToObject
+    // 0x005B3400: lea ecx, [esi + 0x180] then mov [ecx + 0x24]).
+    void SetRenderFlag(unsigned int bits, bool on)
+    {
+        unsigned int old = flags;
+        unsigned int value = on ? old | bits : old & ~bits;
+        flags = value;
+        if (value != old)
+            SyncUmbraProperties(old);
+    }
     bool SetTextureParameter(const ECBase::ECString &name,
                              const ECBase::ECString &resourceName); // 0x00559F80
 
