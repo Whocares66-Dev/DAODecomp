@@ -348,19 +348,6 @@ __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
     d->row[3] = s->row[3];
 }
 
-struct Vec3T
-{
-    float x, y, z;
-    int w;
-    Vec3T(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-    float *p()
-    {
-        return &x;
-    }
-};
-
 class Axis3
 {
   public:
