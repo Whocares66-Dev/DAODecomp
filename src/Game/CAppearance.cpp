@@ -32,11 +32,6 @@ template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_ty
 
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *model, unsigned char part);
 
-static inline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
-{
-    node->SetRenderFlag(0x400, hidden);
-}
-
 static inline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
 {
     appearance->SetMorphName(&name);
@@ -110,33 +105,7 @@ template <class T> static inline T Snapshot(const T &field)
     return value;
 }
 
-static inline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name)
-{
-    sink->SetHeraldryMap(0, const_cast<ECBase::ECString *>(&name));
-}
-
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
-
-namespace Math
-{
-
-}
-
-typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;
-
-namespace GraphicsStructures
-{
-int __cdecl ParseVertexElement(const wchar_t *text, int declType, unsigned char *out);
-
-int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out);
-
-} // namespace GraphicsStructures
-
-namespace D3DDriver
-{
-unsigned int __cdecl GetVertexElementTypeSize(int type);
-
-}
 
 namespace ECBase
 {
@@ -146,38 +115,6 @@ static inline bool operator!=(ECString &a, const ECString &b)
 }
 
 } // namespace ECBase
-
-static inline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
-{
-    return a.operator==(b);
-}
-
-static inline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
-{
-    return a.operator!=(b);
-}
-
-static inline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
-{
-    StreamAttrMap::iterator e = m.end();
-    StreamAttrMap::iterator i = m.lower_bound(k);
-    return i != e;
-}
-
-static inline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
-{
-    return !m.empty() && StreamAttrFound(m, k);
-}
-
-namespace GraphicsStructures
-{
-inline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
-{
-    builder->builderKind = 4;
-    return *builder;
-}
-
-} // namespace GraphicsStructures
 
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
@@ -210,21 +147,10 @@ static inline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECB
     ref.SetStringById(id, const_cast<ECBase::ECString *>(&value));
 }
 
-static inline void SetUInt(BlockRef &item, unsigned field, unsigned value)
-{
-    unsigned v = value;
-    item.SetUInt32(field, v);
-}
-
 #include "Gff4/RootedFile.h"
 static inline void AddFieldInline(Gff4::Template &tmpl, unsigned int id, unsigned int value)
 {
     tmpl.AddField(id, Gff4::FieldType(value));
-}
-
-static inline void Field(Gff4::Template &t, unsigned int id)
-{
-    t.AddField(id, Gff4::FieldType(0xe));
 }
 
 // FUNCTION: 0x00424090
@@ -1783,15 +1709,3 @@ void CAppearance::ResetHead()
     headPartVariation[2] = on;
 }
 
-static inline void CopyPartState(CAppearance &dst, const CAppearance &src)
-{
-    memcpy(dst.slotBaseItem, src.slotBaseItem, sizeof(dst.slotBaseItem));
-    memcpy(dst.slotVariation, src.slotVariation, sizeof(dst.slotVariation));
-    memcpy(dst.slotHeraldry, src.slotHeraldry, sizeof(dst.slotHeraldry));
-    memcpy(dst.slotMaterialType, src.slotMaterialType, sizeof(dst.slotMaterialType));
-    memcpy(dst.slotTintOverride, src.slotTintOverride, sizeof(dst.slotTintOverride));
-    memcpy(dst.gore, src.gore, sizeof(dst.gore));
-    memcpy(dst.headPartId, src.headPartId, sizeof(dst.headPartId));
-    memcpy(dst.headPartVariation, src.headPartVariation, sizeof(dst.headPartVariation));
-    memcpy(dst.headPartGore, src.headPartGore, sizeof(dst.headPartGore));
-}

@@ -1565,8 +1565,7 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
     Field *field = view.FindFieldById(fieldId);
     if (field)
     {
-        return block->ReadFloatAt(blockOffset + GetBlockRefFieldOffset(field),
-                                  reinterpret_cast<const TypeWord &>(field->typeWord));
+        return block->ReadFloatAt(blockOffset + GetBlockRefFieldOffset(field), field->typeWord);
     }
     return defaultValue;
 }

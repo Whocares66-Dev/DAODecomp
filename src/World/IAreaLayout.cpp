@@ -78,22 +78,6 @@ namespace EC
 
 }
 
-static inline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned int i)
-{
-    if (i >= rooms.count)
-        return FixedArray<IRoomLayout *>::s_default;
-    return static_cast<IRoomLayout **>(rooms.data)[i];
-}
-
-static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
-                                                          const ECBase::ECString &objectName)
-{
-    GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
-    return manager->CreateObjectFromArgs(
-        const_cast<ECBase::ECString *>(&modelName), const_cast<ECBase::ECString *>(&objectName), -1, -1, 0,
-        &g_emptyString, &g_emptyString);
-}
-
 extern int g_graphicsDetailLevel;
 
 extern Renderer::FBRenderTargetResource *g_pendingFBBind;
@@ -106,12 +90,6 @@ typedef ResourceMap::_Mybase ResourceTree;
 // Candidate for 0x00A3C030 CutsceneShake_FillRandom.
 
 int __cdecl rand();
-
-static inline void Accumulate(float *dest, double value)
-{
-    value += *dest;
-    *dest = static_cast<float>(value);
-}
 
 #include "EC/RoomBounds.h"
 #include <new>
@@ -317,22 +295,9 @@ void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader *gff)
 // FUNCTION: 0x005CFED0
 void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
 {
-    struct __declspec(align(16)) Workspace
-    {
-        Math::Vector4f out;
-        union Storage {
-            Gff4::TemplateView view;
-            struct
-            {
-                float x, y, z, w;
-            } defaults;
-        } storage;
-        Gff4::ListReader list;
-        Gff4::TemplateView view;
-    } work;
-
-    reader->ReadList(&work.list, reader->GetTemplateView(&work.storage.view)->FindFieldById(0xd1b));
-    unsigned int *listData = work.list.first;
+    Gff4::ListReader list;
+    reader->ReadList(&list, reader->GetTemplateView().FindFieldById(0xd1b));
+    unsigned int *listData = list.first;
     if (listData != 0)
     {
         unsigned int count = *listData;
@@ -348,13 +313,9 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
                 int offset = 0;
                 do
                 {
-                    typedef Gff4::StructReader *(Gff4::ListReader::*ReadElement)(Gff4::StructReader *, unsigned int);
-                    ReadElement read = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetStructElement);
-                    // The element reader reuses the view's slot (a StructReader has constructors, so it cannot join the union).
-                    Gff4::StructReader *element = reinterpret_cast<Gff4::StructReader *>(&work.storage);
-                    (work.list.*read)(element, i);
-                    Gff4::Field *field = element->GetTemplateView((Gff4::TemplateView *)&work.out)->FindFieldById(0xd19);
-                    const wchar_t *name = element->ReadStringPtr(field, &empty);
+                    Gff4::StructReader element = list.GetStructElement(i);
+                    Gff4::Field *field = element.GetTemplateView().FindFieldById(0xd19);
+                    const wchar_t *name = element.ReadStringPtr(field, &empty);
                     arr80[offset].Assign(name);
                     ++offset;
                     ++i;
@@ -362,169 +323,146 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
             }
         }
     }
-    if (reader->GetTemplateView(&work.storage.view)->FindFieldById(0xd31) != 0)
+    if (reader->GetTemplateView().FindFieldById(0xd31) != 0)
     {
-        work.storage.defaults.x = 0.0f;
-        work.storage.defaults.y = 0.0f;
-        work.storage.defaults.z = 0.0f;
-        work.storage.defaults.w = 1.0f;
-        reader->ReadFloatVector4(&work.out, reader->GetTemplateView(&work.view)->FindFieldById(0xd31),
-                                 &work.storage.defaults.x);
-        v90 = work.out;
+        Math::Vector4f defaults(0.0f, 0.0f, 0.0f, 1.0f);
+        Math::Vector4f out;
+        reader->ReadFloatVector4(&out, reader->GetTemplateView().FindFieldById(0xd31), &defaults.x);
+        v90 = out;
     }
 }
-
-// Reuse aligned storage across the vector and view phases.
-struct __declspec(align(16)) AtmosphereReadWorkspace
-{
-    typedef struct
-    {
-        float x, y, z, w;
-    } Quad;
-    union {
-        Quad f;
-        Gff4::TemplateView view;
-    } a, b;
-    Gff4::TemplateView view;
-    // The vector slots share storage with the views; a union cannot hold Math::Vector4f (user constructors).
-    static Math::Vector4f *Vec(Quad *slot)
-    {
-        return (Math::Vector4f *)slot;
-    }
-};
 
 // FUNCTION: 0x005D00B0
 void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
 {
     // The live constants start with the sky fields used by SetDefaults.
     reinterpret_cast<AtmosphereSky &>(liveAtmosphere).SetDefaults(0);
-    AtmosphereReadWorkspace work;
     bool needsFallbackColor = true;
     Gff4::Field *field;
-    field = gff->GetTemplateView(&work.b.view)->FindFieldById(0x57e4);
+    field = gff->GetTemplateView().FindFieldById(0x57e4);
     float zero;
     if (field)
     {
         Gff4::StructReader reader = gff->GetStructField(field);
         zero = 0.0f;
         liveAtmosphere.m34 =
-            (field = reader.GetTemplateView(&work.b.view)->FindFieldById(0x57f8), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x57f8), reader.ReadFloat(field, &zero));
         zero = 0.0f;
         liveAtmosphere.m38 =
-            (field = reader.GetTemplateView(&work.b.view)->FindFieldById(0x57f9), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x57f9), reader.ReadFloat(field, &zero));
         zero = 0.0f;
         liveAtmosphere.m3c =
-            (field = reader.GetTemplateView(&work.b.view)->FindFieldById(0x57fa), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x57fa), reader.ReadFloat(field, &zero));
         zero = 0.0f;
         liveAtmosphere.m40 =
-            (field = reader.GetTemplateView(&work.b.view)->FindFieldById(0x57fb), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x57fb), reader.ReadFloat(field, &zero));
         zero = 0.0f;
         liveAtmosphere.m44 =
-            (field = reader.GetTemplateView(&work.b.view)->FindFieldById(0x57fc), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x57fc), reader.ReadFloat(field, &zero));
         zero = 0.0f;
         liveAtmosphere.m48 =
-            (field = reader.GetTemplateView(&work.b.view)->FindFieldById(0x57fe), reader.ReadFloat(field, &zero));
-        Math::Vector4f &a = *work.Vec(&work.a.f);
-        Math::Vector4f &b = *work.Vec(&work.b.f);
-        if (reader.GetTemplateView(&work.b.view)->FindFieldById(0x57f7))
+            (field = reader.GetTemplateView().FindFieldById(0x57fe), reader.ReadFloat(field, &zero));
+        if (reader.GetTemplateView().FindFieldById(0x57f7))
         {
+            Math::Vector4f a;
+            Math::Vector4f b;
             a.x = 0;
             a.y = 0;
             a.z = 0;
-            reader.ReadFloatVector3(&b, reader.GetTemplateView(&work.view)->FindFieldById(0x57f7), &a.x);
+            reader.ReadFloatVector3(&b, reader.GetTemplateView().FindFieldById(0x57f7), &a.x);
             liveAtmosphere.m28 = b.x;
             liveAtmosphere.m2c = b.y;
             liveAtmosphere.m30 = b.z;
             needsFallbackColor = false;
         }
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x5800))
+        if (reader.GetTemplateView().FindFieldById(0x5800))
         {
             zero = 0;
             liveAtmosphere.m4c =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x5800), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x5800), reader.ReadFloat(field, &zero));
         }
         else
             liveAtmosphere.m4c = 1.0f;
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x5801))
+        if (reader.GetTemplateView().FindFieldById(0x5801))
         {
-            Math::Vector4f &a = *work.Vec(&work.b.f);
-            Math::Vector4f &b = *work.Vec(&work.a.f);
+            Math::Vector4f a;
+            Math::Vector4f b;
             a.x = 0;
             a.y = 0;
             a.z = 0;
-            reader.ReadFloatVector3(&b, reader.GetTemplateView(&work.view)->FindFieldById(0x5801), &a.x);
+            reader.ReadFloatVector3(&b, reader.GetTemplateView().FindFieldById(0x5801), &a.x);
             liveAtmosphere.m00 = b.x;
             liveAtmosphere.m04 = b.y;
             liveAtmosphere.m08 = b.z;
         }
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x5802))
+        if (reader.GetTemplateView().FindFieldById(0x5802))
         {
             zero = 0.0f;
             liveAtmosphere.m0c =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x5802), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x5802), reader.ReadFloat(field, &zero));
         }
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x5803))
+        if (reader.GetTemplateView().FindFieldById(0x5803))
         {
             zero = 0.0f;
             liveAtmosphere.m10 =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x5803), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x5803), reader.ReadFloat(field, &zero));
         }
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x5805))
+        if (reader.GetTemplateView().FindFieldById(0x5805))
         {
             zero = 0;
             liveAtmosphere.m1c =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x5805), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x5805), reader.ReadFloat(field, &zero));
         }
         else
             liveAtmosphere.m1c = liveAtmosphere.m0c;
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x5806))
+        if (reader.GetTemplateView().FindFieldById(0x5806))
         {
             zero = 0;
             liveAtmosphere.m20 =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x5806), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x5806), reader.ReadFloat(field, &zero));
         }
         else
             liveAtmosphere.m20 = liveAtmosphere.m10;
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x5807))
+        if (reader.GetTemplateView().FindFieldById(0x5807))
         {
             zero = 0.0f;
             liveAtmosphere.m24 =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x5807), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x5807), reader.ReadFloat(field, &zero));
         }
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x5804))
+        if (reader.GetTemplateView().FindFieldById(0x5804))
         {
             zero = 0.0f;
             liveAtmosphere.m14 =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x5804), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x5804), reader.ReadFloat(field, &zero));
         }
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x58ac))
+        if (reader.GetTemplateView().FindFieldById(0x58ac))
         {
             zero = 0.0f;
             liveAtmosphere.m74 =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x58ac), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x58ac), reader.ReadFloat(field, &zero));
         }
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x58ad))
+        if (reader.GetTemplateView().FindFieldById(0x58ad))
         {
             zero = 0.0f;
             liveAtmosphere.m78 =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x58ad), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x58ad), reader.ReadFloat(field, &zero));
         }
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x58ae))
+        if (reader.GetTemplateView().FindFieldById(0x58ae))
         {
             zero = 0.0f;
             liveAtmosphere.m80 =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x58ae), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x58ae), reader.ReadFloat(field, &zero));
         }
-        if (reader.GetTemplateView(&work.view)->FindFieldById(0x58af))
+        if (reader.GetTemplateView().FindFieldById(0x58af))
         {
             zero = 0.0f;
             liveAtmosphere.m7c =
-                (field = reader.GetTemplateView(&work.view)->FindFieldById(0x58af), reader.ReadFloat(field, &zero));
+                (field = reader.GetTemplateView().FindFieldById(0x58af), reader.ReadFloat(field, &zero));
         }
     }
     if (needsFallbackColor)
     {
-        Math::Vector4f &color = *work.Vec(&work.b.f);
+        Math::Vector4f color;
         Math::Vector4f defaultColor;
         defaultColor.x = 0;
         defaultColor.y = 0;
@@ -546,31 +484,31 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
             liveAtmosphere.m30 = 1.0f;
         }
     }
-    field = gff->GetTemplateView(&work.view)->FindFieldById(0x5848);
+    field = gff->GetTemplateView().FindFieldById(0x5848);
     if (field)
     {
-        Math::Vector4f &a = *work.Vec(&work.b.f);
-        Math::Vector4f &b = *work.Vec(&work.a.f);
         Gff4::StructReader reader = gff->GetStructField(field);
         zero = 0.0f;
         liveAtmosphere.m54 =
-            (field = reader.GetTemplateView(&work.view)->FindFieldById(0x585c), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x585c), reader.ReadFloat(field, &zero));
         zero = 0.0f;
         liveAtmosphere.m58 =
-            (field = reader.GetTemplateView(&work.view)->FindFieldById(0x585d), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x585d), reader.ReadFloat(field, &zero));
         zero = 0.0f;
         liveAtmosphere.m5c =
-            (field = reader.GetTemplateView(&work.view)->FindFieldById(0x585e), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x585e), reader.ReadFloat(field, &zero));
         zero = 0.0f;
         liveAtmosphere.m60 =
-            (field = reader.GetTemplateView(&work.view)->FindFieldById(0x585f), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x585f), reader.ReadFloat(field, &zero));
         zero = 0.0f;
         liveAtmosphere.m64 =
-            (field = reader.GetTemplateView(&work.view)->FindFieldById(0x5860), reader.ReadFloat(field, &zero));
+            (field = reader.GetTemplateView().FindFieldById(0x5860), reader.ReadFloat(field, &zero));
+        Math::Vector4f a;
+        Math::Vector4f b;
         a.x = 0;
         a.y = 0;
         a.z = 0;
-        reader.ReadFloatVector3(&b, reader.GetTemplateView(&work.view)->FindFieldById(0x5861), &a.x);
+        reader.ReadFloatVector3(&b, reader.GetTemplateView().FindFieldById(0x5861), &a.x);
         liveAtmosphere.m68 = b.x;
         liveAtmosphere.m6c = b.y;
         liveAtmosphere.m70 = b.z;

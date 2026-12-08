@@ -34,7 +34,7 @@ class CreatureAbilities
                              CCCreature *creature); // 0x0062A8A0
     bool CanUseItem(int abilityId, CCCreature *creature,
                     ECBase::ECString *tag); // 0x0062AA80
-    void ClearQuickslot(unsigned int slot); // 0x0062C0F0
+    void ClearQuickslot(int slot);          // 0x0062C0F0
     CreatureAbilities();                    // 0x0062E460
     void DetachInstanceCooldown(int abilityId, int type,
                                 ECBase::ECString *tag);          // 0x0062AF50
@@ -50,7 +50,7 @@ class CreatureAbilities
     int NextFreeQuickslot(int from);                                // 0x0062AD80
     void RebuildMovieQuickSlots();                                  // 0x0062E680
     void RefreshReadyFlags(QueuedAbilityList *list);                // 0x0062E7D0
-    void RemoveAbility(int abilityId, int type, void *tag);         // 0x0062CF60
+    void RemoveAbility(int abilityId, int type, ECBase::ECString *itemTag); // 0x0062CF60
     void RemoveInstancesFromStats(unsigned int abilityType,
                                   CCCreature *creature); // 0x0062A980
     void RemoveQuickslotsFor(int abilityId,
