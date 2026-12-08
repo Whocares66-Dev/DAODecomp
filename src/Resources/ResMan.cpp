@@ -500,7 +500,7 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
         for (unsigned i = 0; i < count; ++i)
         {
             const ECBase::ECString *name = i < source->list.InlineSize()
-                                               ? static_cast<const ECBase::ECString *>(source->list.RawFirst() + i)
+                                               ? (source->list.RawFirst() + i)
                                                : &ECBase::ECDynArray<ResourceType>::s_default;
             StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor r = typeMap.Find(*name);
             if (r.second)
@@ -911,7 +911,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
             {
                 ECBase::ECList<ResourceSource *>::Cursor pr2;
                 ResourceSource **next = owner->sourceList.GetFirst(&pr);
-                bool valid = *(bool *)&pr.second;
+                bool valid = *&pr.second;
                 ResourceSource *cur = *next;
                 while (valid)
                 {
@@ -947,7 +947,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                 owner = self;
                 result = true;
                 owner->IndexSourceByType(source);
-                ResourceSource **finishedOutput = static_cast<ResourceSource **&>(out);
+                ResourceSource **finishedOutput = (out);
                 if (finishedOutput)
                     *finishedOutput = source;
             done:
@@ -1016,7 +1016,7 @@ bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, int
                 }
             }
             src->Unlock();
-            if (*(bool *)&ok)
+            if (*&ok)
             {
                 int priority = src->priority;
                 ResourceSource *local = src;

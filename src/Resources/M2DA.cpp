@@ -84,7 +84,7 @@ bool M2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int *out)
 {
     if (FindRowAndColumn(rowId, columnHash, (int *)&rowId, (int *)&columnHash))
     {
-        return GetCellTypeByIndices((int)rowId, (int)columnHash, (int *)out);
+        return GetCellTypeByIndices((int)rowId, (int)columnHash, out);
     }
     return false;
 }

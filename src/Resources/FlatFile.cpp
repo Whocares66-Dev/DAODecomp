@@ -315,8 +315,8 @@ void Gff4::FlatRef::SetStructRefField(Gff4::FieldRef *field, Gff4::FlatRef *targ
 // FUNCTION: 0x00A2AE90
 Gff4::TemplateView *Gff4::FlatRef::GetTemplateView(Gff4::TemplateView *out)
 {
-    file->GetTemplateView(static_cast<TemplateView *>(out), index);
-    return static_cast<TemplateView *>(out);
+    file->GetTemplateView((out), index);
+    return (out);
 }
 
 // The by-value overload: the same code, folded with FlatRef::GetTemplateView(void *) by the linker (/OPT:ICF).

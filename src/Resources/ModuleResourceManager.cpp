@@ -133,7 +133,7 @@ bool ModuleResourceManager::IsPackageLoaded(ECBase::ECString *name)
     ECBase::ECString lower = name->ToLowerAscii();
     for (unsigned idx = 0; idx < packageNames.size(); ++idx)
     {
-        if (lower == ((ECBase::ECString *)&packageNames[idx])->ToLowerAscii())
+        if (lower == (&packageNames[idx])->ToLowerAscii())
             return true;
     }
     return false;
@@ -364,7 +364,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                     Gff4::ListReader &list = *reinterpret_cast<Gff4::ListReader *>(&listStorage);
                     {
                         Gff4::StructReader root;
-                        static_cast<Gff4::StructReader *>(view.GetRootStructReader(&root))
+                        (view.GetRootStructReader(&root))
                             ->GetListReaderById(&listStorage.pointer, 0x42E4);
                     }
                     if ((unsigned char)list.IsValid())

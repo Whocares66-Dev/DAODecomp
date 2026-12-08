@@ -188,7 +188,7 @@ bool G2DA::GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString
 {
     if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, (int *)&columnHash))
     {
-        return ((C2DASource *)this)->GetStringByIndices(rowId, (int)columnHash, out);
+        return (this)->GetStringByIndices(rowId, (int)columnHash, out);
     }
     return false;
 }
@@ -240,7 +240,7 @@ int G2DA::FindColumn(unsigned int columnHash)
         f = sr.GetTemplateView(&buf)->FindFieldById(0x2712);
     }
     int off;
-    if (f != 0 && (off = *(int *)((char *)sr.dataPtr + f->offset)) != -1)
+    if (f != 0 && (off = *(int *)(sr.dataPtr + f->offset)) != -1)
     {
         SetList(lr, off, sr.image->dataOffset, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
     }
@@ -281,7 +281,7 @@ int G2DA::FindRow(int rowId)
         f = sr.GetTemplateView(&buf)->FindFieldById(0x2713);
     }
     int off;
-    if (f != 0 && (off = *(int *)((char *)sr.dataPtr + f->offset)) != -1)
+    if (f != 0 && (off = *(int *)(sr.dataPtr + f->offset)) != -1)
     {
         SetList(lr, off, sr.image->dataOffset, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
     }
@@ -389,7 +389,7 @@ bool G2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
     if (field != 0)
     {
         int off = field->offset;
-        char *base = (char *)root.dataPtr;
+        char *base = root.dataPtr;
         v = *(int *)(base + off);
     }
     if (field == 0 || v == -1)
@@ -493,7 +493,7 @@ bool G2DA::GetRowStruct(int rowIndex, Gff4::StructReader *out)
     }
     int off;
     int count;
-    if (f != 0 && (off = *(int *)((char *)sr.dataPtr + f->offset)) != -1)
+    if (f != 0 && (off = *(int *)(sr.dataPtr + f->offset)) != -1)
     {
         SetList(lr, off, sr.image->dataOffset, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
     }
@@ -525,7 +525,7 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
     {
         Gff4::Field *field = root.GetTemplateView().FindFieldById(0x2712);
         int idx;
-        if (field == 0 || (idx = *(int *)((char *)root.dataPtr + field->offset)) == -1)
+        if (field == 0 || (idx = *(int *)(root.dataPtr + field->offset)) == -1)
         {
             list.base = 0;
             list.imageAddress = 0;
@@ -548,7 +548,7 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
     {
         Gff4::Field *field3 = root.GetTemplateView().FindFieldById(0x2713);
         int idx3;
-        if (field3 == 0 || (idx3 = *(int *)((char *)root.dataPtr + field3->offset)) == -1)
+        if (field3 == 0 || (idx3 = *(int *)(root.dataPtr + field3->offset)) == -1)
         {
             list.base = 0;
             list.imageAddress = 0;
@@ -609,7 +609,7 @@ bool G2DA::NumberRows(unsigned int first)
         f = sr.GetTemplateView(&buf)->FindFieldById(0x2713);
     }
     int off;
-    if (f != 0 && (off = *(int *)((char *)sr.dataPtr + f->offset)) != -1)
+    if (f != 0 && (off = *(int *)(sr.dataPtr + f->offset)) != -1)
     {
         SetList(lr, off, sr.image->dataOffset, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
     }

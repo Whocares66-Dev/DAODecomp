@@ -295,7 +295,7 @@ void *ECResMan::TaskPool::Acquire()
         if (idx < count)
         {
             activeTaskCount = idx + 1;
-            result = (void *)*InlineAt(taskSlots, idx);
+            result = *InlineAt(taskSlots, idx);
         }
         else
         {
@@ -307,7 +307,7 @@ void *ECResMan::TaskPool::Acquire()
             {
                 idx = activeTaskCount;
                 activeTaskCount = idx + 1;
-                result = (void *)taskSlots[idx];
+                result = taskSlots[idx];
             }
         }
         lock.Unlock();
@@ -343,7 +343,7 @@ ReadRequestTask *TaskPool::NewReadRequestTask()
 // FUNCTION: 0x004EA310
 void *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, int a, int b, Multithreading::Task * c)
 {
-    ReadRequestTask *self = (ReadRequestTask *)s_taskPool.NewReadRequestTask();
+    ReadRequestTask *self = s_taskPool.NewReadRequestTask();
     if (self != 0)
     {
         self->Init(file, a, b, c, ECMemory::GetCurrentPoolId(), GetMaxInt());

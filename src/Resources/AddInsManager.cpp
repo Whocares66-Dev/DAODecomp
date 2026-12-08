@@ -106,7 +106,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, 
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    Gff4::Field *field = (view.FindFieldById(id));
     if (field != 0)
     {
         unsigned int tw = field->typeWord;
@@ -141,8 +141,8 @@ static inline void AssignXmlText(ECString &field, const ECString &text)
 // FUNCTION: 0x005ECA90
 bool AddInRecord::UidEqualsNoCase(AddInRecord *other)
 {
-    return ((ECBase::ECString *)&w1c)->ToLowerAscii() ==
-           ((ECBase::ECString *)&other->w1c)->ToLowerAscii();
+    return (&w1c)->ToLowerAscii() ==
+           (&other->w1c)->ToLowerAscii();
 }
 
 // FUNCTION: 0x005ECB30
@@ -302,7 +302,7 @@ void AddInRecord::CheckGameVersion()
 ECBase::ECString *AddInRecord::GetLocalizedText()
 {
     ECBase::ECString s(*g_ClientOptions->attr118.GetValueAddress());
-    s = ((ECBase::ECString *)&s)->ToLowerAscii();
+    s = (&s)->ToLowerAscii();
     if (s == L"fr-fr")
         return &this->w198;
     if (s == L"it-it")
@@ -561,7 +561,7 @@ int AddInList::WriteToSave()
                 if (PickAddIn(*this, i).enabled &&
                     (!PickAddIn(*this, i).b15e || (PickAddIn(*this, i).b15e && PickAddIn(*this, i).b15f)))
                 {
-                    const Gff4::BlockRef &src = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, out++));
+                    const Gff4::BlockRef &src = *(list.GetStructListElement(&temp, out++));
                     Gff4::Block *b = src.block;
                     unsigned o = src.blockOffset;
                     unsigned t = src.offset;
