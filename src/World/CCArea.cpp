@@ -288,7 +288,7 @@ template __declspec(noinline) std::vector<CCArea::StageEntry> &std::vector<CCAre
 
 extern int g_graphicsDetailLevel;
 
-extern void *g_pendingFBBind;
+extern Renderer::FBRenderTargetResource *g_pendingFBBind;
 
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 
