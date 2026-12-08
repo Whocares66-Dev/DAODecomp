@@ -450,10 +450,9 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
         ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
-            unsigned int id = cm->ContentIdAt(message.contentIndex);
-            if (id != 0)
+            PRCInstalledContent *content = cm->ContentIdAt(message.contentIndex);
+            if (content != 0)
             {
-                PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
                 if (EclipseGame::Get() != 0)
                 {
                     if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
@@ -496,10 +495,9 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
         ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
-            unsigned int id = cm->ContentIdAt(message.contentIndex);
-            if (id != 0)
+            PRCInstalledContent *content = cm->ContentIdAt(message.contentIndex);
+            if (content != 0)
             {
-                PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
                 if (EclipseGame::Get() != 0)
                 {
                     if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
@@ -541,19 +539,18 @@ bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &me
         GUI::DialogBoxClosedMessage closed;
         Messages::Send(&closed, sys);
     }
-    unsigned int id = 0;
+    PRCInstalledContent *content = 0;
     if (EclipseGame::Get() != 0)
     {
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
         if (online->contentManager != 0)
         {
-            id = online->contentManager->ContentIdAt(message.contentIndex);
+            content = online->contentManager->ContentIdAt(message.contentIndex);
         }
     }
     int choice = message.dialogChoice;
-    if (choice > 0 && id != 0)
+    if (choice > 0 && content != 0)
     {
-        PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
         choice = choice - 1;
         if (choice != 0)
         {
