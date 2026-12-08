@@ -211,11 +211,6 @@ static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &ori
     out.w = orientation.w;
 }
 
-static void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
-{
-    ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
-}
-
 // FUNCTION: 0x005FE060
 inline ArrivalPoint::~ArrivalPoint()
 {
@@ -758,8 +753,7 @@ Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned in
     Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
-        block->ReadVector3Checked(out, blockOffset + GetFieldOffset(field),
-                                  reinterpret_cast<const TypeWord &>(field->typeWord));
+        block->ReadVector3Checked(out, blockOffset + GetFieldOffset(field), field->typeWord);
         return out;
     }
     float *o = &out->x;
@@ -853,14 +847,13 @@ bool CCModule::ReadFromSave()
 }
 
 // FUNCTION: 0x005FFD50
-void CCModule::UnregisterEventListener(void *listener, int eventId)
+void CCModule::UnregisterEventListener(unsigned int listener, int eventId)
 {
     EventListener *pvVar1 = FindEventListener(eventId);
     if (pvVar1 != 0)
     {
-        eventId = (int)listener;
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(pvVar1->objects)
-            .RemoveValue(reinterpret_cast<const unsigned int &>(eventId));
+        eventId = listener;
+        pvVar1->objects.RemoveValue(eventId);
     }
 }
 
@@ -1055,7 +1048,7 @@ static __forceinline void ReadListener(CCModule *self, EventListener *listener, 
 {
     EventListener *entry = listener;
     listener->ReadFromGff3(self, &element);
-    std::vector<EventListener *> *entries = reinterpret_cast<std::vector<EventListener *> *>(&self->eventListeners);
+    std::vector<EventListener *> *entries = &self->eventListeners;
     entries->push_back(entry);
 }
 

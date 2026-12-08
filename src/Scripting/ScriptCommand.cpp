@@ -6860,7 +6860,7 @@ int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)
         if (obj->objectType == 3)
         {
             CCModule *m = obj->AsModule();
-            m->UnregisterEventListener((void *)b, c);
+            m->UnregisterEventListener(b, c);
         }
     }
     return 0;

@@ -106,7 +106,7 @@ class CCModule : public CGameObject, public CResIFO
                                                                     // string by value: ret 0x1C)
     void SetSharedCharAreaName(ECBase::ECString name);              // 0x00652370 (the 0x1C-byte string by value: ret
                                                                     // 0x1C, matched src/World)
-    void UnregisterEventListener(void *listener, int eventId);      // 0x005FFD50
+    void UnregisterEventListener(unsigned int listener, int eventId); // 0x005FFD50
     void RegisterEventListener(unsigned int listener,
                                int eventType); // 0x00601D00 (ret 8)
     int Update(float dt);                      // 0x005FE800
