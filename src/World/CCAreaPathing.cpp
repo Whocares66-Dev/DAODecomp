@@ -69,15 +69,9 @@ static inline int RandomRange(int low, int high)
     return value % (high - low + 1) + low;
 }
 
-struct ScriptKey
-{
-    int b;
-    int c;
-};
-
 struct SpatialHitEntry
 {
-    CGameObject *obj;
+    CCObject *obj;
     unsigned int flags;
 };
 
@@ -905,13 +899,12 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
         SpatialHitEntry *base = q->data();
         for (unsigned int i = 0; i < count; ++i)
         {
-            CGameObject *obj = base[i].obj;
-            ScriptKey key;
+            CCObject *obj = base[i].obj;
+            ScriptVariableKey key;
             CGameObject *value = obj;
-            key.b = 0;
-            key.c = 4;
-            ScriptVariableTable *sb = (ScriptVariableTable *)((char *)obj + 0x2e0);
-            int v = sb->ForScript_GetLocalInt((const ScriptVariableKey *)(&key.b));
+            key.table = 0;
+            key.mode = 4;
+            int v = obj->scriptVariables.ForScript_GetLocalInt(&key);
             if ((!filter || ((base[i].flags & 2) > 0)) && v <= 0 && obj != 0)
             {
                 unsigned int a = obj->CGameObject_data.Get();
