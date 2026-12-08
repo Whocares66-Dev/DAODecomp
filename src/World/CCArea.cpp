@@ -674,12 +674,6 @@ ECString operator+(const wchar_t *lhs, const ECString &rhs);
 
 } // namespace ECBase
 
-namespace Geometry
-{
-bool PointInPolygon2D(float *point, void *polygon);
-
-} // namespace Geometry
-
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *registry);
@@ -2512,7 +2506,7 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
 }
 
 // FUNCTION: 0x0067CFA0
-bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, void *controller, bool excludeCreatures)
+bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, MovementPath *controller, bool excludeCreatures)
 {
     static const double s_segmentHeightOffset = 0.5000009999999975;
     if (scene != 0)
@@ -2542,7 +2536,7 @@ bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::V
             {
                 return true;
             }
-            if ((out.collisionMask & 0x10) != 0 && out.objectId == ((MovementPath *)controller)->parameters->moverId)
+            if ((out.collisionMask & 0x10) != 0 && out.objectId == controller->parameters->moverId)
             {
                 return true;
             }

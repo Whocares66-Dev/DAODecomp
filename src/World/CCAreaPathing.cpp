@@ -228,14 +228,14 @@ static inline float Magnitude(const Math::Vector4f &v)
 // scalar or pointer local more or fewer flips it; aggregate and const locals do
 // not count).
 // FUNCTION: 0x0073D780
-bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, void *mover, int limitToStartRadii,
-                                       int testPushAside, void *outBlockerId, int testWalkTarget)
+bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, MovementPath *mover, int limitToStartRadii,
+                                       int testPushAside, unsigned int *outBlockerId, int testWalkTarget)
 {
-    unsigned int *blocker = static_cast<unsigned int *>(outBlockerId);
+    unsigned int *blocker = outBlockerId;
     const double epsilon = 0.0000009999999974752427;
     if (!(x1 + epsilon < x0) && x1 - epsilon <= x0 && !(y0 > y1 + epsilon) && y0 >= y1 - epsilon)
         return true;
-    MovementPath *path = static_cast<MovementPath *>(mover);
+    MovementPath *path = mover;
     if (!path)
         return false;
     const double pad = 0.009999999776482582;

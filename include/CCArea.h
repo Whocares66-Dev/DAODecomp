@@ -259,10 +259,10 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2,
                        bool param_3);          // 0x0073DE70
     bool IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to); // 0x0067C530
-    bool IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, void *controller,
+    bool IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, MovementPath *controller,
                                    bool excludeCreatures); // 0x0067CFA0
-    bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, void *mover, int limitToStartRadii,
-                                   int testPushAside, void *outBlockerId,
+    bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, MovementPath *mover, int limitToStartRadii,
+                                   int testPushAside, unsigned int *outBlockerId,
                                    int testWalkTarget);                                            // 0x0073D780
     unsigned char LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId, int flags); // 0x0067C3F0
     bool LineOfSightRaised(float *from, float *to, int mask, float fromRaise, float toRaise,
