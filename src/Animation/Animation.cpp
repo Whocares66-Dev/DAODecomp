@@ -7,8 +7,7 @@
 #include "Animation/ModelAnimationNode.h"
 #include "Math/PointUA4f.h"
 #include "Quaternion.h"
-
-typedef Animation::Animation AnimationController;
+#include "GraphicsStructures/ExportValue.h"
 
 namespace
 {
@@ -83,8 +82,6 @@ extern const int g_rotationOrder[4][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {1, 2, 0, 
 
 void InitializeLookAtThresholds();
 
-void __stdcall AddScaledVector3(void *dest, void *vec, float scale);
-
 void DecodeRotation32(unsigned int, float *);
 
 void DecodeRotation48(unsigned short *, float *);
@@ -102,7 +99,8 @@ typedef ::Animation::KeyTrack KeyTrack;
 } // namespace Animation
 
 // FUNCTION: 0x00810E30
-void AnimationController::AccumulateWeightedFloat(float *accum, float *value, float *totalWeight, float weight)
+void GraphicsStructures::ExportValue::AccumulateWeightedFloat(float *accum, float *value, float *totalWeight,
+                                                              float weight)
 {
     *accum = *accum * *totalWeight;
     float sum = weight + *totalWeight;
@@ -111,13 +109,13 @@ void AnimationController::AccumulateWeightedFloat(float *accum, float *value, fl
 }
 
 // FUNCTION: 0x00810E70
-void AnimationController::AddScaledFloat(float *dest, float *src, float scale)
+void GraphicsStructures::ExportValue::AddScaledFloat(float *dest, float *src, float scale)
 {
     *dest = *src * scale + *dest;
 }
 
 // FUNCTION: 0x00810E90
-float *AnimationController::GetNeutralFloat()
+float *GraphicsStructures::ExportValue::GetNeutralFloat()
 {
     static float s_value;
     return &s_value;
@@ -159,7 +157,8 @@ Math::Vector4f *__cdecl Math::Vector4f::Scaled_cdecl(Vector4f *out, float scalar
 }
 
 // FUNCTION: 0x00810F40
-void AnimationController::AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight, float weight)
+void GraphicsStructures::ExportValue::AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight,
+                                                                float weight)
 {
     float a[4];
     float b[4];
@@ -176,7 +175,7 @@ void AnimationController::AccumulateWeightedVector4(void *accum, void *sample, f
 }
 
 // FUNCTION: 0x00810FE0
-void AnimationController::AddScaledVector4(void *dest, void *vec, float scale)
+void GraphicsStructures::ExportValue::AddScaledVector4(void *dest, void *vec, float scale)
 {
     float local_20[4];
     int local_10[4];
@@ -190,7 +189,8 @@ void AnimationController::AddScaledVector4(void *dest, void *vec, float scale)
 }
 
 // FUNCTION: 0x00811030
-void AnimationController::AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight, float weight)
+void GraphicsStructures::ExportValue::AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight,
+                                                                float weight)
 {
     Math::Vector4f *a = (Math::Vector4f *)accum;
     float *pw = totalWeight;
@@ -215,22 +215,17 @@ void AnimationController::AccumulateWeightedVector3(void *accum, void *sample, f
 }
 
 // FUNCTION: 0x008110F0
-void __stdcall Animation::AddScaledVector3(void *dest, void *vec, float scale)
+void GraphicsStructures::ExportValue::AddScaledVector3(void *dest, void *vec, float scale)
 {
-    struct ScaledVector
-    {
-        __declspec(align(16)) float components[4];
-    } scaled;
-    const float *source = static_cast<const float *>(vec);
-    float *destination = static_cast<float *>(dest);
-    scaled.components[0] = scale * source[0];
-    scaled.components[1] = source[1] * scale;
-    scaled.components[2] = scale * source[2];
-    _mm_store_ps(destination, _mm_add_ps(_mm_load_ps(destination), _mm_load_ps(scaled.components)));
+    const Math::Vector4f &source = *static_cast<const Math::Vector4f *>(vec);
+    Math::Vector4f scaled(source.x * scale, source.y * scale, source.z * scale);
+    Math::Vector4f *destination = static_cast<Math::Vector4f *>(dest);
+    destination->v = _mm_add_ps(destination->v, scaled.v);
 }
 
 // FUNCTION: 0x00811130
-void *AnimationController::AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight, float weight)
+void *GraphicsStructures::ExportValue::AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight,
+                                                                  float weight)
 {
     *totalWeight = weight + *totalWeight;
     Quaternion buf;
@@ -250,7 +245,7 @@ void *AnimationController::AccumulateWeightedRotation(void *accum, void *quat, f
 }
 
 // FUNCTION: 0x008111E0
-void AnimationController::ComposeAdditiveRotation(void *dest, void *quat, float weight)
+void GraphicsStructures::ExportValue::ComposeAdditiveRotation(void *dest, void *quat, float weight)
 {
     Quaternion local_20;
     Quaternion local_10;
@@ -272,21 +267,21 @@ void AnimationController::ComposeAdditiveRotation(void *dest, void *quat, float 
 }
 
 // FUNCTION: 0x00811270
-float *AnimationController::GetNeutralVector3()
+float *GraphicsStructures::ExportValue::GetNeutralVector3()
 {
     static Math::Vector4f s_zero(0.0f, 0.0f, 0.0f);
     return &s_zero.x;
 }
 
 // FUNCTION: 0x008112A0
-float *AnimationController::GetNeutralVector4()
+float *GraphicsStructures::ExportValue::GetNeutralVector4()
 {
     static Math::PointUA4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
     return &s_zero.x;
 }
 
 // FUNCTION: 0x008112E0
-float *AnimationController::GetNeutralRotation()
+float *GraphicsStructures::ExportValue::GetNeutralRotation()
 {
     static Quaternion s_identity(0.0f, 0.0f, 0.0f, 1.0f);
     return &s_identity.x;

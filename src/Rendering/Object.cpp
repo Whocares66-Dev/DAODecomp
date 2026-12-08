@@ -115,8 +115,6 @@ ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
 // FUNCTION: 0x00ACF780 `dynamic initializer for 'ECBase::ECDynArray<Animation::BlendNode>::s_default''
 template <> Animation::BlendNode ECBase::ECDynArray<Animation::BlendNode>::s_default = Animation::BlendNode();
 
-typedef Animation::Animation AnimationController;
-
 namespace
 {
 __forceinline void CopyRotation(Math::Float4 &dest, const float *src)
@@ -1443,9 +1441,9 @@ __declspec(align(16)) struct ZeroVec4
 
 // From src/Animation/0x00543FC0_Animation_AccumulateOverrideVector3.cpp
 // FUNCTION: 0x00543FC0
-float AnimationController::AccumulateOverrideVector3(void *out, ::Animation::ClipContribution *entries,
-                                                     unsigned int count, ::Animation::TrackCursor *tracks,
-                                                     unsigned int base)
+float GraphicsStructures::ExportValue::AccumulateOverrideVector3(void *out, ::Animation::ClipContribution *entries,
+                                                                 unsigned int count, ::Animation::TrackCursor *tracks,
+                                                                 unsigned int base)
 {
     ::Animation::BlendNode::Vector4 sample;
     float total;
@@ -1477,8 +1475,9 @@ float AnimationController::AccumulateOverrideVector3(void *out, ::Animation::Cli
 
 // From src/Animation/0x00544090_Animation_ApplyAdditiveVector3.cpp
 // FUNCTION: 0x00544090
-void AnimationController::ApplyAdditiveVector3(void *out, ::Animation::ClipContribution *entries, unsigned int count,
-                                               ::Animation::TrackCursor *tracks, unsigned int base)
+void GraphicsStructures::ExportValue::ApplyAdditiveVector3(void *out, ::Animation::ClipContribution *entries,
+                                                           unsigned int count, ::Animation::TrackCursor *tracks,
+                                                           unsigned int base)
 {
     Math::Vector4f tmp;
     Math::Vector4f cur;
@@ -1504,13 +1503,13 @@ void AnimationController::ApplyAdditiveVector3(void *out, ::Animation::ClipContr
 
 // From src/Animation/0x00544140_Animation_BlendTreeVector3.cpp
 // FUNCTION: 0x00544140
-void AnimationController::BlendTreeVector3(void *out, ::Animation::BlendNode *nodes, unsigned int count,
-                                           ::Animation::TrackCursor *tracks, unsigned int base)
+void GraphicsStructures::ExportValue::BlendTreeVector3(void *out, ::Animation::BlendNode *nodes, unsigned int count,
+                                                       ::Animation::TrackCursor *tracks, unsigned int base)
 {
     ZeroVec4 accum;
     ZeroVec4 v;
     float total = 0.0f;
-    *(__m128 *)out = *(__m128 *)neutral;
+    *(__m128 *)out = *(__m128 *)&x;
     for (unsigned int i = 0; i < count; i++)
     {
         ::Animation::BlendNode *node = &nodes[i];
@@ -1522,7 +1521,7 @@ void AnimationController::BlendTreeVector3(void *out, ::Animation::BlendNode *no
                 *(__m128 *)node->rotation =
                     *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, &t->key, node->sample);
             else
-                *(__m128 *)node->rotation = *(__m128 *)neutral;
+                *(__m128 *)node->rotation = *(__m128 *)&x;
         }
         else
         {
@@ -1541,7 +1540,8 @@ void AnimationController::BlendTreeVector3(void *out, ::Animation::BlendNode *no
 }
 
 // FUNCTION: 0x00544270
-bool AnimationController::AnyTrackHasKey(::Animation::TrackCursor *tracks, unsigned int count, int stride, int start)
+bool GraphicsStructures::ExportValue::AnyTrackHasKey(::Animation::TrackCursor *tracks, unsigned int count, int stride,
+                                                     int start)
 {
     bool result = false;
     for (unsigned int i = 0; i < count; ++i)
@@ -1557,9 +1557,9 @@ bool AnimationController::AnyTrackHasKey(::Animation::TrackCursor *tracks, unsig
 
 // From src/Animation/0x005442B0_Animation_AccumulateOverrideFloat.cpp
 // FUNCTION: 0x005442B0
-float AnimationController::AccumulateOverrideFloat(float *out, ::Animation::ClipContribution *entries,
-                                                   unsigned int count, ::Animation::TrackCursor *tracks,
-                                                   unsigned int trackBase)
+float GraphicsStructures::ExportValue::AccumulateOverrideFloat(float *out, ::Animation::ClipContribution *entries,
+                                                               unsigned int count, ::Animation::TrackCursor *tracks,
+                                                               unsigned int trackBase)
 {
     float sample = *GetNeutralFloat();
     float total = 0.0f;
@@ -1584,8 +1584,9 @@ float AnimationController::AccumulateOverrideFloat(float *out, ::Animation::Clip
 
 // From src/Animation/0x00544370_Animation_ApplyAdditiveFloat.cpp
 // FUNCTION: 0x00544370
-void AnimationController::ApplyAdditiveFloat(void *out, ::Animation::ClipContribution *entries, unsigned int count,
-                                             ::Animation::TrackCursor *tracks, unsigned int base)
+void GraphicsStructures::ExportValue::ApplyAdditiveFloat(void *out, ::Animation::ClipContribution *entries,
+                                                         unsigned int count, ::Animation::TrackCursor *tracks,
+                                                         unsigned int base)
 {
     float value = *GetNeutralFloat();
     for (unsigned int i = 0; i < count; i++)
@@ -1606,10 +1607,10 @@ void AnimationController::ApplyAdditiveFloat(void *out, ::Animation::ClipContrib
 
 // From src/Animation/0x00544410_Animation_BlendTreeFloat.cpp
 // FUNCTION: 0x00544410
-void AnimationController::BlendTreeFloat(float *out, ::Animation::BlendNode *nodes, unsigned int count,
-                                         ::Animation::TrackCursor *tracks, unsigned int trackBase)
+void GraphicsStructures::ExportValue::BlendTreeFloat(float *out, ::Animation::BlendNode *nodes, unsigned int count,
+                                                     ::Animation::TrackCursor *tracks, unsigned int trackBase)
 {
-    *out = neutral[0];
+    *out = value;
     float total = 0.0f;
     for (unsigned int i = 0; i < count; i++)
     {
@@ -1620,7 +1621,7 @@ void AnimationController::BlendTreeFloat(float *out, ::Animation::BlendNode *nod
             if (t->keys != 0)
                 node->value = t->keys->SampleFloatTrack(node->time, &t->key, node->sample);
             else
-                node->value = neutral[0];
+                node->value = value;
         }
         else
         {
@@ -1639,8 +1640,9 @@ void AnimationController::BlendTreeFloat(float *out, ::Animation::BlendNode *nod
 }
 
 // FUNCTION: 0x00544510
-float AnimationController::BlendRotations(void *outValue, ::Animation::ClipContribution *entries, unsigned int count,
-                                          ::Animation::TrackCursor *tracks, unsigned int trackBase)
+float GraphicsStructures::ExportValue::BlendRotations(void *outValue, ::Animation::ClipContribution *entries,
+                                                      unsigned int count, ::Animation::TrackCursor *tracks,
+                                                      unsigned int trackBase)
 {
     float *out = (float *)outValue;
     float total;
@@ -1680,8 +1682,9 @@ float AnimationController::BlendRotations(void *outValue, ::Animation::ClipContr
 }
 
 // FUNCTION: 0x00544620
-void AnimationController::ApplyAdditiveRotation(void *output, ::Animation::ClipContribution *entries,
-                                                unsigned int count, ::Animation::TrackCursor *tracks, unsigned int base)
+void GraphicsStructures::ExportValue::ApplyAdditiveRotation(void *output, ::Animation::ClipContribution *entries,
+                                                            unsigned int count, ::Animation::TrackCursor *tracks,
+                                                            unsigned int base)
 {
     float *n = GetNeutralRotation();
     ::Animation::BlendNode::Vector4 sample;
@@ -1711,14 +1714,14 @@ void AnimationController::ApplyAdditiveRotation(void *output, ::Animation::ClipC
 }
 
 // FUNCTION: 0x00544700
-void AnimationController::BlendTreeRotation(void *output, ::Animation::BlendNode *nodes, unsigned int count,
-                                            ::Animation::TrackCursor *tracks, unsigned int base)
+void GraphicsStructures::ExportValue::BlendTreeRotation(void *output, ::Animation::BlendNode *nodes, unsigned int count,
+                                                        ::Animation::TrackCursor *tracks, unsigned int base)
 {
     Math::Float4 sample;
     Math::Float4 accum;
     float total;
     Math::Float4 &out = *static_cast<Math::Float4 *>(output);
-    CopyRotation(out, neutral);
+    CopyRotation(out, &x);
     accum.x = 0.0f;
     accum.y = 0.0f;
     accum.z = 0.0f;
@@ -1744,7 +1747,7 @@ void AnimationController::BlendTreeRotation(void *output, ::Animation::BlendNode
                 }
                 else
                 {
-                    CopyRotation(node->rotation, neutral);
+                    CopyRotation(node->rotation, &x);
                 }
             }
             else
@@ -1773,9 +1776,9 @@ void AnimationController::BlendTreeRotation(void *output, ::Animation::BlendNode
 
 // From src/Animation/0x005448C0_Animation_AccumulateOverrideVector4.cpp
 // FUNCTION: 0x005448C0
-float AnimationController::AccumulateOverrideVector4(void *outQuat, ::Animation::ClipContribution *layers,
-                                                     unsigned int count, ::Animation::TrackCursor *tracks,
-                                                     unsigned int base)
+float GraphicsStructures::ExportValue::AccumulateOverrideVector4(void *outQuat, ::Animation::ClipContribution *layers,
+                                                                 unsigned int count, ::Animation::TrackCursor *tracks,
+                                                                 unsigned int base)
 {
     ::Animation::BlendNode::Vector4 tmp;
     ::Animation::BlendNode::Vector4 sample = *(::Animation::BlendNode::Vector4 *)GetNeutralVector4();
@@ -1803,8 +1806,9 @@ float AnimationController::AccumulateOverrideVector4(void *outQuat, ::Animation:
 
 // From src/Animation/0x005449D0_Animation_ApplyAdditiveVector4.cpp
 // FUNCTION: 0x005449D0
-void AnimationController::ApplyAdditiveVector4(void *out, ::Animation::ClipContribution *entries, unsigned int count,
-                                               ::Animation::TrackCursor *tracks, unsigned int base)
+void GraphicsStructures::ExportValue::ApplyAdditiveVector4(void *out, ::Animation::ClipContribution *entries,
+                                                           unsigned int count, ::Animation::TrackCursor *tracks,
+                                                           unsigned int base)
 {
     ::Animation::BlendNode::Vector4 value = *(::Animation::BlendNode::Vector4 *)GetNeutralVector4();
     int temp[4];
@@ -1827,14 +1831,14 @@ void AnimationController::ApplyAdditiveVector4(void *out, ::Animation::ClipContr
 
 // From src/Animation/0x00544AB0_Animation_BlendTreeVector4.cpp
 // FUNCTION: 0x00544AB0
-void AnimationController::BlendTreeVector4(void *out, ::Animation::BlendNode *nodes, unsigned int count,
-                                           ::Animation::TrackCursor *tracks, unsigned int base)
+void GraphicsStructures::ExportValue::BlendTreeVector4(void *out, ::Animation::BlendNode *nodes, unsigned int count,
+                                                       ::Animation::TrackCursor *tracks, unsigned int base)
 {
     typedef ::Animation::BlendNode::Vector4 Vector4;
     ZeroPlainVec4 accum;
     ZeroPlainVec4 v;
     float total = 0.0f;
-    *(Vector4 *)out = *(Vector4 *)neutral;
+    *(Vector4 *)out = *(Vector4 *)&x;
     for (unsigned int i = 0; i < count; i++)
     {
         ::Animation::BlendNode *node = &nodes[i];
@@ -1845,7 +1849,7 @@ void AnimationController::BlendTreeVector4(void *out, ::Animation::BlendNode *no
             if (t->keys != 0)
                 node->vector4 = *(Vector4 *)t->keys->SampleVector4Track(&tmp, node->time, &t->key, node->sample);
             else
-                node->vector4 = *(Vector4 *)neutral;
+                node->vector4 = *(Vector4 *)&x;
         }
         else
         {
@@ -1869,12 +1873,11 @@ void AnimationController::BlendTreeVector4(void *out, ::Animation::BlendNode *no
 
 // From src/Animation/0x00544E20_Animation_UpdateVectorController.cpp
 // FUNCTION: 0x00544E20
-void AnimationController::UpdateVectorController(::Animation::BlendNode *nodes, unsigned int nodeCount,
-                                                 ::Animation::ClipContribution *overrides, unsigned int overrideCount,
-                                                 ::Animation::ClipContribution *additives, unsigned int additiveCount,
-                                                 ::Animation::TrackCursor *tracks, unsigned int trackCount,
-                                                 int trackStride, const Math::Vector4f *animationScale,
-                                                 unsigned int trackBase)
+void GraphicsStructures::ExportValue::UpdateVectorController(
+    ::Animation::BlendNode *nodes, unsigned int nodeCount, ::Animation::ClipContribution *overrides,
+    unsigned int overrideCount, ::Animation::ClipContribution *additives, unsigned int additiveCount,
+    ::Animation::TrackCursor *tracks, unsigned int trackCount, int trackStride, const Math::Vector4f *animationScale,
+    unsigned int trackBase)
 {
     RawVec a;
     RawVec b;
@@ -1904,18 +1907,17 @@ void AnimationController::UpdateVectorController(::Animation::BlendNode *nodes, 
             *(__m128 *)&b = *(__m128 *)&a;
         }
         ApplyAdditiveVector3(&b, additives, additiveCount, tracks, trackBase);
-        *(__m128 *)output = *(__m128 *)&b;
+        *(__m128 *)target = *(__m128 *)&b;
     }
 }
 
 // From src/Animation/0x00544F30_Animation_UpdateFloatController.cpp
 // FUNCTION: 0x00544F30
-void AnimationController::UpdateFloatController(::Animation::BlendNode *nodes, unsigned int nodeCount,
-                                                ::Animation::ClipContribution *overrides, unsigned int overrideCount,
-                                                ::Animation::ClipContribution *additives, unsigned int additiveCount,
-                                                ::Animation::TrackCursor *tracks, unsigned int trackCount,
-                                                int trackStride, const Math::Vector4f *animationScale,
-                                                unsigned int trackBase)
+void GraphicsStructures::ExportValue::UpdateFloatController(
+    ::Animation::BlendNode *nodes, unsigned int nodeCount, ::Animation::ClipContribution *overrides,
+    unsigned int overrideCount, ::Animation::ClipContribution *additives, unsigned int additiveCount,
+    ::Animation::TrackCursor *tracks, unsigned int trackCount, int trackStride, const Math::Vector4f *animationScale,
+    unsigned int trackBase)
 {
     float a;
     float b;
@@ -1939,17 +1941,16 @@ void AnimationController::UpdateFloatController(::Animation::BlendNode *nodes, u
             b = a;
         }
         ApplyAdditiveFloat(&b, additives, additiveCount, tracks, trackBase);
-        *(float *)output = b;
+        *target = b;
     }
 }
 
 // FUNCTION: 0x00545020
-void AnimationController::UpdateRotationController(::Animation::BlendNode *nodes, unsigned int nodeCount,
-                                                   ::Animation::ClipContribution *overrides, unsigned int overrideCount,
-                                                   ::Animation::ClipContribution *additives, unsigned int additiveCount,
-                                                   ::Animation::TrackCursor *tracks, unsigned int trackCount,
-                                                   int trackStride, const Math::Vector4f *animationScale,
-                                                   unsigned int trackBase)
+void GraphicsStructures::ExportValue::UpdateRotationController(
+    ::Animation::BlendNode *nodes, unsigned int nodeCount, ::Animation::ClipContribution *overrides,
+    unsigned int overrideCount, ::Animation::ClipContribution *additives, unsigned int additiveCount,
+    ::Animation::TrackCursor *tracks, unsigned int trackCount, int trackStride, const Math::Vector4f *animationScale,
+    unsigned int trackBase)
 {
     float a[4];
     float b[4];
@@ -1984,7 +1985,7 @@ void AnimationController::UpdateRotationController(::Animation::BlendNode *nodes
             b[3] = a[3];
         }
         ApplyAdditiveRotation(b, additives, additiveCount, tracks, trackBase);
-        float *o = static_cast<float *>(output);
+        float *o = target;
         o[0] = b[0];
         o[1] = b[1];
         o[2] = b[2];
@@ -1993,12 +1994,11 @@ void AnimationController::UpdateRotationController(::Animation::BlendNode *nodes
 }
 
 // FUNCTION: 0x00545170
-void AnimationController::UpdateVector4Controller(::Animation::BlendNode *nodes, unsigned int nodeCount,
-                                                  ::Animation::ClipContribution *overrides, unsigned int overrideCount,
-                                                  ::Animation::ClipContribution *additives, unsigned int additiveCount,
-                                                  ::Animation::TrackCursor *tracks, unsigned int trackCount,
-                                                  int trackStride, const Math::Vector4f *animationScale,
-                                                  unsigned int trackBase)
+void GraphicsStructures::ExportValue::UpdateVector4Controller(
+    ::Animation::BlendNode *nodes, unsigned int nodeCount, ::Animation::ClipContribution *overrides,
+    unsigned int overrideCount, ::Animation::ClipContribution *additives, unsigned int additiveCount,
+    ::Animation::TrackCursor *tracks, unsigned int trackCount, int trackStride, const Math::Vector4f *animationScale,
+    unsigned int trackBase)
 {
     unsigned int b[4];
     unsigned int a[4];
@@ -2033,7 +2033,7 @@ void AnimationController::UpdateVector4Controller(::Animation::BlendNode *nodes,
             b[3] = a[3];
         }
         ApplyAdditiveVector4(&b, additives, additiveCount, tracks, trackBase);
-        unsigned int *o = static_cast<unsigned int *>(output);
+        int *o = intTarget;
         o[0] = b[0];
         o[1] = b[1];
         o[2] = b[2];
@@ -4192,24 +4192,23 @@ static __forceinline void UpdateExportController(GraphicsStructures::ExportValue
                                                  unsigned int trackCount, int trackStride,
                                                  const Math::Vector4f &animationScale, unsigned int trackBase)
 {
-    Animation::Animation &controller = reinterpret_cast<Animation::Animation &>(value);
     switch (value.valueType)
     {
     case 0:
-        controller.UpdateFloatController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                         trackCount, trackStride, &animationScale, trackBase);
+        value.UpdateFloatController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                    trackCount, trackStride, &animationScale, trackBase);
         break;
     case 1:
-        controller.UpdateVectorController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                          trackCount, trackStride, &animationScale, trackBase);
+        value.UpdateVectorController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                     trackCount, trackStride, &animationScale, trackBase);
         break;
     case 2:
-        controller.UpdateRotationController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount,
-                                            tracks, trackCount, trackStride, &animationScale, trackBase);
+        value.UpdateRotationController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                       trackCount, trackStride, &animationScale, trackBase);
         break;
     case 3:
-        controller.UpdateVector4Controller(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                           trackCount, trackStride, &animationScale, trackBase);
+        value.UpdateVector4Controller(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                      trackCount, trackStride, &animationScale, trackBase);
         break;
     }
 }
