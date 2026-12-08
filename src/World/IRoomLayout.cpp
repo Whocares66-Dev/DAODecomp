@@ -462,15 +462,12 @@ static __forceinline Math::Vector4f NegatedXYZ(const Math::Vector4f *v)
 
 // FUNCTION: 0x00A29400
 IRoomLayout::IRoomLayout()
-    : positionY((static_cast<EC::ChunkManager *volatile &>(chunkManager) = 0, *(volatile int *)&roomId = -1,
-                 *(volatile float *)&positionX = 0.0f, 0.0f)),
-      positionZ(0.0f), rotationX(0.0f), rotationY(0.0f), rotationZ(0.0f), rotationW(0.0f),
-      dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColor(1.0f, 1.0f, 1.0f),
-      fogMaxDistance((*(&dynShadowEnabled) = 1, 500.0f)), fogMinDistance(0.0f),
-      fogMaxIntensity(0.1f), visibilityList(0), lightVisList(0),
-      connectivityList(0), treeForestFlags(0), layoutBoundsCenter(reinterpret_cast<const Vector3 &>(Vector3f::Zero())),
-      collisionTreeForest(0), plainTreeForest(0), treeInstances(0), bounds(), frameBufferEffects(0), loadState(3),
-      requestedState(0), unk26C(0), rmlLoaded(0),
+    : chunkManager(0), roomId(-1), rotation(0.0f, 0.0f, 0.0f, 0.0f),
+      dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColor(1.0f, 1.0f, 1.0f), fogMaxDistance(500.0f),
+      fogMinDistance(0.0f), fogMaxIntensity(0.1f), dynShadowEnabled(1), visibilityList(0), lightVisList(0),
+      connectivityList(0), treeForestFlags(0), layoutBoundsCenter(Vector3f::Zero()), collisionTreeForest(0),
+      plainTreeForest(0), treeInstances(0), bounds(), frameBufferEffects(0), loadState(3), requestedState(0), unk26C(0),
+      rmlLoaded(0),
       // Clear both visibility masks before constructing the scene object list.
       sceneObjects((memset(&masks.vis, 0, sizeof masks.vis), memset(&masks.own, 0, sizeof masks.own), 0)),
       boundsCenter(0.0f, 0.0f, 0.0f), boundsRadius(0.0f), unk2D4(0)

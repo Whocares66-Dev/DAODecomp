@@ -774,16 +774,16 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     {
         Math::Vector4f zero(0.0f, 0.0f, 0.0f);
         Math::Vector4f pos;
-        _mm_store_ps(&positionX, root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, &zero.x)->v);
+        position.simd = root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, &zero.x)->v;
     }
     {
         Math::Vector4f identity(0.0f, 0.0f, 0.0f, 1.0f);
-        Math::Vector4f rotation;
-        Math::Vector4f *rot = root.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &identity);
-        rotationX = rot->x;
-        rotationY = rot->y;
-        rotationZ = rot->z;
-        rotationW = rot->w;
+        Math::Vector4f read;
+        Math::Vector4f *rot = root.ReadFloatVector4ById(&read, Gff4::FieldId::Orientation, &identity);
+        rotation.x = rot->x;
+        rotation.y = rot->y;
+        rotation.z = rot->z;
+        rotation.w = rot->w;
     }
     if (chunks)
     {
@@ -794,8 +794,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
         Math::Vector4f sum;
         sum.v = _mm_add_ps(lo.v, hi.v);
         Math::Vector4f center;
-        _mm_store_ps(&layoutBoundsCenter.x,
-                     static_cast<Math::Vector4f *>(Vector3::DivideScalar(&center, &sum, 2.0f))->v);
+        layoutBoundsCenter.simd = Vector3::DivideScalar(&center, &sum, 2.0f)->v;
     }
     unsigned char byteDefault = 1;
     Gff4::Field *shadowField = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomDynShadowEnabled);
