@@ -817,9 +817,9 @@ void CCObject::SetNextAnimation(int animId)
 {
     if (IsAnimationLooping(animId))
     {
-        void *a = GetAnimation();
+        AnimBase *a = GetAnimation();
         if (a != 0)
-            ((int *)a)[0x140 / 4] = animId;
+            a->nextAnimId = animId;
     }
 }
 
@@ -2578,10 +2578,10 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
             g_pVirtualMachine->RunScript(name, id, 1, type);
             SpellRimSlots::OnScriptEvent(ev);
             int listenerType = ev->type;
-            void *entry = FindEventListener(listenerType);
+            EventListener *entry = FindEventListener(listenerType);
             if (entry != 0)
             {
-                ECBase::ECDynArray<unsigned int> *vec = (ECBase::ECDynArray<unsigned int> *)((char *)entry + 4);
+                ECBase::ECDynArray<int> *vec = &entry->objects;
                 if (vec != 0)
                 {
                     unsigned int i = 0;
