@@ -666,7 +666,7 @@ int Journal::FindEntryIndexByResRef(const ECBase::ECString &key, ECBase::ECDynAr
 }
 
 // FUNCTION: 0x006EBAC0
-bool Journal::IsInPlotGroups(ECBase::ECString *resref)
+bool Journal::IsInPlotGroups(const ECBase::ECString *resref)
 {
     unsigned int i = 0;
     ECBase::ECDynArray<PlotGroup *> *groups = plotGroups.GetValueAddress();
@@ -869,7 +869,7 @@ PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
 // From src/Game/0x006EC710_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC710 PlotGroup::~PlotGroup
 // FUNCTION: 0x006EC7D0
-CodexEntry *CodexGroup::FindEntry(ECBase::ECString *resRef)
+CodexEntry *CodexGroup::FindEntry(const ECBase::ECString *resRef)
 {
     CodexEntry *result = 0;
     ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
@@ -1311,7 +1311,7 @@ bool Journal::HandleMessage(const MarkCodexAsReadMessage &message)
         if ((*v)[i] != 0)
         {
             CodexEntry *r =
-                (*v)[i]->FindEntry(const_cast<ECBase::ECString *>(&message.name));
+                (*v)[i]->FindEntry(&message.name);
             if (r != 0)
             {
                 *r->updated.GetValueAddress() = false;
@@ -2350,7 +2350,7 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
         entry->offerId.Set(offerId);
         if (!parentPlot.empty())
         {
-            if (IsInPlotGroups(const_cast<ECBase::ECString *>(&parentPlot)))
+            if (IsInPlotGroups(&parentPlot))
             {
                 entry->name.Set(parentPlot);
                 FindGroup(*entry->name.GetValueAddress())->AssignIdIfUnset();

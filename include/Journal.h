@@ -68,7 +68,7 @@ class Journal : public SmartData::SmartObject
                                                   SmartData::IndexedPointerMemberLookup> &list); // 0x006EB9B0
     int FindEntryIndexByResRef(const ECBase::ECString &key,
                                ECBase::ECDynArray<JournalEntry *> *__restrict list); // 0x006EBA40
-    bool IsInPlotGroups(ECBase::ECString *resref);                                   // 0x006EBAC0
+    bool IsInPlotGroups(const ECBase::ECString *resref);                                   // 0x006EBAC0
     int GetPlotGiverCount();                                                         // 0x006EBB30
     int GetPlotDestinationCount();                                                   // 0x006EBB50
     bool IsInPlotList(const ECBase::ECString &resref);                               // 0x006EBB70

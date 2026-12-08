@@ -21,7 +21,7 @@ class CodexGroup : public SmartData::SmartObject
     // declared: secondary table)
     void ClearUpdated();                    // 0x006EC900
     CodexGroup(const LocString &n, int id); // 0x006F2D20
-    CodexEntry *FindEntry(ECBase::ECString *resRef);          // 0x006EC7D0
+    CodexEntry *FindEntry(const ECBase::ECString *resRef);          // 0x006EC7D0
     void RefreshUpdated();                  // 0x006EC880
 
     SmartData::Attribute<TlkString> name; // +0x58 structs.csv
