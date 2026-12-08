@@ -26,20 +26,21 @@
 
 extern "C" int __cdecl isdigit(int);
 
-template __declspec(noinline) bool std::vector<Physics::PhysicsActor *>::empty() const;
-
 
 
 #include "CClientExoApp.h"
 #include "Physics/NxConversions.h"
-namespace Physics { struct MeshFootprint; }
+namespace Physics
+{
+struct MeshFootprint;
+}
 
 extern CClientExoApp *g_clientExoApp;
 
 namespace Physics
 {
-__forceinline PhysicsActor *FinishCreateActor(PhysicsActor *actor, PhysicsObject *self,
-                                              RigidBodyPrototype *prototype, const ECBase::ECString *param2, bool flag)
+__forceinline PhysicsActor *FinishCreateActor(PhysicsActor *actor, PhysicsObject *self, RigidBodyPrototype *prototype,
+                                              const ECBase::ECString *param2, bool flag)
 {
     int type;
     if (flag)
@@ -76,155 +77,13 @@ __forceinline PhysicsActor *FinishCreateActor(PhysicsActor *actor, PhysicsObject
 } // namespace Physics
 
 inline Physics::PhysicsCloth *Finalize(Physics::PhysicsCloth *c, GraphicsStructures::ClothDescription *desc,
-                                              ECBase::ECDynArray<Physics::PhysicsCloth *> *v)
+                                       ECBase::ECDynArray<Physics::PhysicsCloth *> *v)
 {
     Physics::PhysicsCloth *result = c;
     c->Create(desc->collisionGroup);
     v->push_back(c);
     return result;
 }
-
-namespace Physics
-{
-template <class T> inline T *VecBegin(ECBase::ECDynArray<T> &v)
-{
-    return v.InlineSize() != 0 ? &v.front() : 0;
-}
-
-template <class T> inline T *VecEnd(ECBase::ECDynArray<T> &v)
-{
-    return v.InlineSize() != 0 ? &v.back() + 1 : 0;
-}
-
-template <class T> struct CheckedIter
-{
-    ECBase::ECDynArray<T> *owner;
-    T *ptr;
-    inline CheckedIter(ECBase::ECDynArray<T> *v, T *p) : owner(v), ptr(p)
-    {
-    }
-    inline CheckedIter &operator-=(int n)
-    {
-        if (ptr - n > owner->RawLast() || ptr - n < owner->RawFirst())
-            _invalid_parameter_noinfo();
-        ptr -= n;
-        return *this;
-    }
-    inline CheckedIter operator-(int n) const
-    {
-        CheckedIter t = *this;
-        t -= n;
-        return t;
-    }
-    inline T &operator*()
-    {
-        if (ptr >= owner->RawLast())
-            _invalid_parameter_noinfo();
-        return *ptr;
-    }
-};
-
-template <class T> struct RangeIterator
-{
-    ECBase::ECDynArray<T> *owner;
-    T *ptr;
-    inline RangeIterator(T *p, ECBase::ECDynArray<T> *a) : owner(a), ptr(p)
-    {
-        if (!(a && a->RawFirst() <= p && p <= a->RawLast()))
-            _invalid_parameter_noinfo();
-    }
-    inline RangeIterator operator-(int n) const
-    {
-        RangeIterator tmp = *this;
-        if (!tmp.owner)
-            _invalid_parameter_noinfo();
-        if (!(tmp.ptr - n <= tmp.owner->RawLast() && tmp.ptr - n >= tmp.owner->RawFirst()))
-            _invalid_parameter_noinfo();
-        tmp.ptr -= n;
-        return tmp;
-    }
-    inline T &operator*() const
-    {
-        if (!owner)
-            _invalid_parameter_noinfo();
-        if (!(ptr < owner->RawLast()))
-            _invalid_parameter_noinfo();
-        return *ptr;
-    }
-};
-
-template <class T> static inline T *FirstPtr(ECBase::ECDynArray<T> &v)
-{
-    if (v.InlineSize())
-        return &*RangeIterator<T>(v.RawFirst(), &v);
-    return 0;
-}
-
-template <class T> static inline T *EndPtr(ECBase::ECDynArray<T> &v)
-{
-    return v.InlineSize() ? &*(RangeIterator<T>(v.RawLast(), &v) - 1) + 1 : 0;
-}
-
-template <class T> static inline T *PositionBegin(ECBase::ECDynArray<T> &v)
-{
-    T *p = v.RawFirst();
-    if (p != 0)
-    {
-        if (v.InlineSize() != 0)
-        {
-            if (p > v.RawLast())
-                _invalid_parameter_noinfo();
-            if (p >= v.RawLast())
-                _invalid_parameter_noinfo();
-            return p;
-        }
-    }
-    return 0;
-}
-
-template <class T> static inline T *PositionEnd(ECBase::ECDynArray<T> &v)
-{
-    T *f = v.RawFirst();
-    if (f != 0)
-    {
-        T *l = v.RawLast();
-        if (v.InlineSize() != 0)
-        {
-            if (f > l)
-                _invalid_parameter_noinfo();
-            struct
-            {
-                T *a;
-                T *volatile b;
-            } sv;
-            T *old = l;
-            sv.b = old;
-            if (old - 1 > v.RawLast() || old - 1 < v.RawFirst())
-                _invalid_parameter_noinfo();
-            T *p = l - 1;
-            if (p >= v.RawLast())
-                _invalid_parameter_noinfo();
-            return p + 1;
-        }
-    }
-    return 0;
-}
-
-template <class T> static inline T *OrientationBegin(ECBase::ECDynArray<T> &v)
-{
-    T *f = v.RawFirst();
-    if ((f == 0 ? 0 : (int)(v.RawLast() - f)) != 0)
-    {
-        if (f > v.RawLast())
-            _invalid_parameter_noinfo();
-        if (f >= v.RawLast())
-            _invalid_parameter_noinfo();
-        return f;
-    }
-    return 0;
-}
-
-} // namespace Physics
 
 // From src/Physics/0x00838FF0_Physics_PhysicsObject_HasActorsOrCloths.cpp
 // FUNCTION: 0x00838FF0
@@ -351,14 +210,14 @@ void Physics::PhysicsObject::SetRoomId(int roomId)
 // FUNCTION: 0x008393B0
 void Physics::PhysicsObject::SetPosition(float *pos)
 {
-    if (!actors.empty())
+    if (!actors.IsEmpty())
     {
-        PhysicsActor **it = PositionBegin(actors);
-        while (it != PositionEnd(actors))
+        PhysicsActor **it = actors.Begin();
+        while (it != actors.End())
         {
-            if (!((*it))->IsKinematic())
-                ((*it))->SetGlobalPosition(pos);
-            it = it + 1;
+            if (!(*it)->IsKinematic())
+                (*it)->SetGlobalPosition(pos);
+            ++it;
         }
     }
 }
@@ -368,7 +227,7 @@ void Physics::PhysicsObject::SetPosition(float *pos)
 void Physics::PhysicsObject::SetOrientation(const Quaternion *q, Quaternion *other)
 {
     ECBase::ECDynArray<PhysicsActor *> &v = actors;
-    if (!v.empty())
+    if (!v.IsEmpty())
     {
         Quaternion r;
         {
@@ -377,7 +236,7 @@ void Physics::PhysicsObject::SetOrientation(const Quaternion *q, Quaternion *oth
         }
 
         r.Normalize();
-        PhysicsActor **it = OrientationBegin(v);
+        PhysicsActor **it = v.Begin();
         while (it != v.End())
         {
             if (!(*it)->IsKinematic())
@@ -391,8 +250,8 @@ void Physics::PhysicsObject::SetOrientation(const Quaternion *q, Quaternion *oth
 // FUNCTION: 0x00839560
 void Physics::PhysicsObject::CreateLinkedObjects()
 {
-    PhysicsActor **it = FirstPtr(actors);
-    while (it != EndPtr(actors))
+    PhysicsActor **it = actors.Begin();
+    while (it != actors.End())
     {
         (*it)->CreateLinkedObjects();
         ++it;
@@ -415,40 +274,11 @@ void Physics::PhysicsObject::AttachCloths()
 // FUNCTION: 0x008396A0
 void Physics::PhysicsObject::SetKinematic()
 {
-    Physics::PhysicsActor **b;
-    Physics::PhysicsActor **f = actors.RawFirst();
-    ECBase::ECDynArray<PhysicsActor *> *v = &actors;
-    if ((f == 0 ? 0 : v->RawLast() - f) != 0)
+    PhysicsActor **it = actors.Begin();
+    while (it != actors.End())
     {
-        if (f > v->RawLast())
-            _invalid_parameter_noinfo();
-        if (!(f < v->RawLast()))
-            _invalid_parameter_noinfo();
-        b = f;
-    }
-    else
-    {
-        b = 0;
-    }
-    for (;;)
-    {
-        Physics::PhysicsActor **e;
-        if ((v->RawFirst() == 0 ? 0 : v->RawLast() - v->RawFirst()) != 0)
-        {
-            Physics::PhysicsActor **end = v->RawLast();
-            if (v->RawFirst() > end)
-                _invalid_parameter_noinfo();
-            CheckedIter<PhysicsActor *> it(v, end);
-            e = &*(it - 1) + 1;
-        }
-        else
-        {
-            e = 0;
-        }
-        if (b == e)
-            break;
-        (*b)->SetKinematic(true);
-        ++b;
+        (*it)->SetKinematic(true);
+        ++it;
     }
 }
 
@@ -456,41 +286,12 @@ void Physics::PhysicsObject::SetKinematic()
 // FUNCTION: 0x00839740
 void Physics::PhysicsObject::SetDynamic()
 {
-    Physics::PhysicsActor **b;
-    Physics::PhysicsActor **f = actors.RawFirst();
-    ECBase::ECDynArray<PhysicsActor *> *v = &actors;
-    if ((f == 0 ? 0 : v->RawLast() - f) != 0)
+    PhysicsActor **it = actors.Begin();
+    while (it != actors.End())
     {
-        if (f > v->RawLast())
-            _invalid_parameter_noinfo();
-        if (!(f < v->RawLast()))
-            _invalid_parameter_noinfo();
-        b = f;
-    }
-    else
-    {
-        b = 0;
-    }
-    for (;;)
-    {
-        Physics::PhysicsActor **e;
-        if ((v->RawFirst() == 0 ? 0 : v->RawLast() - v->RawFirst()) != 0)
-        {
-            Physics::PhysicsActor **end = v->RawLast();
-            if (v->RawFirst() > end)
-                _invalid_parameter_noinfo();
-            CheckedIter<PhysicsActor *> it(v, end);
-            e = &*(it - 1) + 1;
-        }
-        else
-        {
-            e = 0;
-        }
-        if (b == e)
-            break;
-        if ((*b)->Slot32() != 1)
-            (*b)->SetKinematic(false);
-        ++b;
+        if ((*it)->Slot32() != 1)
+            (*it)->SetKinematic(false);
+        ++it;
     }
 }
 
@@ -498,40 +299,11 @@ void Physics::PhysicsObject::SetDynamic()
 // FUNCTION: 0x008397F0
 void Physics::PhysicsObject::AddGroupsMaskBits(unsigned int bits)
 {
-    Physics::PhysicsActor **b;
-    Physics::PhysicsActor **f = actors.RawFirst();
-    ECBase::ECDynArray<PhysicsActor *> *v = &actors;
-    if ((f == 0 ? 0 : v->RawLast() - f) != 0)
+    PhysicsActor **it = actors.Begin();
+    while (it != actors.End())
     {
-        if (f > v->RawLast())
-            _invalid_parameter_noinfo();
-        if (!(f < v->RawLast()))
-            _invalid_parameter_noinfo();
-        b = f;
-    }
-    else
-    {
-        b = 0;
-    }
-    for (;;)
-    {
-        Physics::PhysicsActor **e;
-        if ((v->RawFirst() == 0 ? 0 : v->RawLast() - v->RawFirst()) != 0)
-        {
-            Physics::PhysicsActor **end = v->RawLast();
-            if (v->RawFirst() > end)
-                _invalid_parameter_noinfo();
-            CheckedIter<PhysicsActor *> it(v, end);
-            e = &*(it - 1) + 1;
-        }
-        else
-        {
-            e = 0;
-        }
-        if (b == e)
-            break;
-        (*b)->SetGroupsMaskBits(bits, true);
-        ++b;
+        (*it)->SetGroupsMaskBits(bits, true);
+        ++it;
     }
 }
 
@@ -684,7 +456,9 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
 
 // From src/Physics/0x00839F10_Physics_PhysicsObject_CreateCloth.cpp
 // FUNCTION: 0x00839F10
-Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(GraphicsStructures::ClothDescription *desc, const ECBase::ECString *nodeName, Physics::MeshFootprint *meshData)
+Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(GraphicsStructures::ClothDescription *desc,
+                                                           const ECBase::ECString *nodeName,
+                                                           Physics::MeshFootprint *meshData)
 {
     ISimulatableNode *node = owner->FindSimulatableNodeByName(nodeName);
     PhysicsCloth *c = new PhysicsCloth(desc, meshData, this, node);
@@ -695,7 +469,7 @@ Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(GraphicsStructures::C
 // FUNCTION: 0x00839FC0
 unsigned int Physics::PhysicsObject::GetActorNames(ECBase::ECDynArray<ECBase::ECString> *names)
 {
-    for (PhysicsActor **it = VecBegin(actors); it != VecEnd(actors); ++it)
+    for (PhysicsActor **it = actors.Begin(); it != actors.End(); ++it)
         names->push_back(*(*it)->GetName());
     return names->size();
 }
