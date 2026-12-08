@@ -1465,15 +1465,15 @@ Graphics::MaterialParamSetTemp::~MaterialParamSetTemp()
 }
 
 // FUNCTION: 0x0050C3D0
-void Graphics::MaterialTechniqueTemp::AddPass(unsigned int child)
+void Graphics::MaterialTechniqueTemp::AddPass(MaterialPassTemp *child)
 {
-    passes.push_back(reinterpret_cast<MaterialPassTemp *const &>(child));
+    passes.push_back(child);
 }
 
 // FUNCTION: 0x0050C3E0
-void Graphics::MaterialParamSetTemp::AddInternalParam(unsigned int child)
+void Graphics::MaterialParamSetTemp::AddInternalParam(MaterialBuilderTemp *child)
 {
-    internalParams.push_back(reinterpret_cast<MaterialBuilderTemp *const &>(child));
+    internalParams.push_back(child);
 }
 
 // FUNCTION: 0x0050C3F0
@@ -1586,7 +1586,7 @@ void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
         child->Build();
         MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 8)
-            ((MaterialTechniqueTemp *)parent)->AddPass((unsigned)child);
+            ((MaterialTechniqueTemp *)parent)->AddPass(static_cast<MaterialPassTemp *>(child));
         else
             delete child;
         goto finish;
@@ -1607,7 +1607,7 @@ void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
                 goto discard;
         }
         else if (parent->GetKind() & 0x1000)
-            ((MaterialTechniqueTemp *)parent)->MaterialTechniqueTemp::AddPass((unsigned)child);
+            ((MaterialTechniqueTemp *)parent)->MaterialTechniqueTemp::AddPass((MaterialPassTemp *)child);
         else
             goto discard;
         goto finish;
@@ -1628,7 +1628,7 @@ void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
                 goto discard;
         }
         else if (parent->GetKind() & 0x1000)
-            ((MaterialParamSetTemp *)parent)->AddInternalParam((unsigned)child);
+            ((MaterialParamSetTemp *)parent)->AddInternalParam(child);
         else
             goto discard;
         goto finish;

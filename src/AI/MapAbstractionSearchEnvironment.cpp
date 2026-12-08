@@ -43,9 +43,9 @@ Pathfinding::World::World()
 namespace Pathfinding
 {
 // FUNCTION: 0x00A46630
-bool World::AddAreaGrid(unsigned int areaId, unsigned int arg2, AreaGridBounds bounds, unsigned int arg7)
+bool World::AddAreaGrid(unsigned int areaId, unsigned int arg2, Gff4::StructReader reader, unsigned int arg7)
 {
-    return areaGrids->AddAreaGrid(areaId, arg2, bounds, (void *)arg7);
+    return areaGrids->AddAreaGrid(areaId, arg2, reader, (void *)arg7);
 }
 
 } // namespace Pathfinding

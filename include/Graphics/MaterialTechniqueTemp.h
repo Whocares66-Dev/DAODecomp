@@ -22,7 +22,7 @@ class MaterialTechniqueTemp : public MaterialBuilderTemp
     virtual const ECBase::ECString *GetName(); // slot 4 (folded 0x004F9390)
     virtual MaterialTechnique *GetTechnique(); // slot 5 (folded 0x00A53690)
     virtual void SetName(const ECBase::ECString &name);
-    virtual void AddPass(unsigned int child);
+    virtual void AddPass(MaterialPassTemp *child);
 
     ECBase::ECString name;                         // +0x08
     ECBase::ECDynArray<MaterialPassTemp *> passes; // +0x24

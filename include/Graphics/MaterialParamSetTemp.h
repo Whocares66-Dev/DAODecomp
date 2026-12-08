@@ -18,7 +18,7 @@ class MaterialParamSetTemp : public MaterialBuilderTemp
     virtual void ReadAttributes(const wchar_t **attributes);
     void CreateInternalParams(ECBase::ECDynArray<void *> *out); // 0x0050BEF0
     void CreateParams(ECBase::ECDynArray<void *> *out);         // 0x0050BFB0
-    void AddInternalParam(unsigned int child);                  // 0x0050C3E0
+    void AddInternalParam(MaterialBuilderTemp *child);          // 0x0050C3E0
 
     ECBase::ECString name;                                    // +0x08
     ECBase::ECDynArray<MaterialBuilderTemp *> artParams;      // +0x24, MaterialParamTemps

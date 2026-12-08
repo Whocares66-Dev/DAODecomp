@@ -5,18 +5,6 @@
 
 namespace Pathfinding
 {
-struct AreaGridBounds
-{
-    unsigned int v0, v1, v2, v3;
-
-    // AreaGridEntry forwards these four words as a GFF struct reader.
-    operator Gff4::StructReader() const
-    {
-        Gff4::StructReader reader;
-        memcpy(&reader, this, sizeof(reader));
-        return reader;
-    }
-};
 struct AreaGridKey
 {
     unsigned int v[3];
@@ -28,7 +16,7 @@ class Grid;
 class AreaGridEntry
 {
   public:
-    AreaGridEntry(AreaGridBounds bounds, bool loadAbstraction, void *extra);
+    AreaGridEntry(Gff4::StructReader reader, bool loadAbstraction, void *extra);
     void Load(Gff4::StructReader key, bool loadAbstraction, void *extra); // 0x00A48900
     ~AreaGridEntry();
     Grid *grid;
@@ -47,7 +35,7 @@ class AreaGridMap : public Map<int, AreaGridEntry *>
     void Clear();
     AreaGridEntry *Find(int key);
     bool RemoveAreaGrid(int key);
-    bool AddAreaGrid(int areaId, unsigned int s0, AreaGridBounds bounds, void *extra);
+    bool AddAreaGrid(int areaId, unsigned int s0, Gff4::StructReader reader, void *extra);
     void EraseAreaGrid(int *key);
 };
 } // namespace Pathfinding

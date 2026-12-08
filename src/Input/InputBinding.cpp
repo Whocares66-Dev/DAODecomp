@@ -80,9 +80,9 @@ int Input::IsKeyValidForBinding(int *index, InputWord *word)
     {
         // Validated's unused integer argument carries FirstKey's pointer in the
         // executable.
-        if (InputWord::Validated(reinterpret_cast<InputWord *>(&word),
-                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<InputWord *>(&index))), word)
-                ->value == 0)
+        InputWord first;
+        InputWord valid;
+        if (InputWord::Validated(&valid, reinterpret_cast<unsigned int>(b->FirstKey(&first)), word)->value == 0)
             return 0;
     }
     return 1;
@@ -97,9 +97,8 @@ void Input::Bind(int *key, const InputWord *input)
         p = &bindings[idx];
     else
         p = &ECBase::ECDynArray<Binding>::s_default;
-    unsigned int *value = reinterpret_cast<unsigned int *>(
-        reinterpret_cast<InputWord *>(&key)->CopyDword(input));
-    *p = *(&InputBinding(*value));
+    InputWord copy;
+    *p = InputBinding(copy.CopyDword(input)->value);
 }
 
 // FUNCTION: 0x008918E0 ECBase::ECDynArray<InputBinding>::ECDynArray

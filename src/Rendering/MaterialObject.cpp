@@ -75,31 +75,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
-inline bool validateMaterial(Graphics::Material *m)
-{
-    int count = m->semantics.size();
-    if (count == 0)
-        m->isValid = false;
-    if (m->defaultSemantic == 0)
-        m->isValid = false;
-    if (m->isValid)
-    {
-        unsigned int n = m->semantics.size();
-        bool r = false;
-        while (n != 0)
-        {
-            --n;
-            if (!(*m->semantics.GetOrDefault(n))->IsValid())
-                m->isValid = false;
-            else
-                r = true;
-        }
-        m->isValid = r;
-        return r;
-    }
-    return *(&m->isValid);
-}
-
 
 template <>
 inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(

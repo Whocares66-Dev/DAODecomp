@@ -228,9 +228,6 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
     }
 }
 
-// Save schema templates destroy the field array inline and call the vector
-// cleanup out of line.
-
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
 static inline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
@@ -1606,7 +1603,7 @@ float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, ECBase::EC
 }
 
 // FUNCTION: 0x0071CE90
-int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, ECBase::ECString *name)
+int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, const ECBase::ECString *name)
 {
     if (ability == 0)
     {

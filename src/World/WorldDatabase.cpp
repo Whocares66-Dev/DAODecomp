@@ -458,7 +458,7 @@ bool WorldDatabase::TakeId(unsigned int id, int group)
 }
 
 // FUNCTION: 0x004D5EB0
-void *WorldDatabase::FindObject(unsigned int id, bool take)
+EC::WDObject *WorldDatabase::FindObject(unsigned int id, bool take)
 {
     if (id == 0xffffffff)
     {
@@ -678,11 +678,11 @@ void WorldDatabase::ReleaseObject(EC::WDObject *object, int unused)
 
 // From src/World/0x004D68B0_WorldDatabase_ReleaseObjectPtr.cpp
 // FUNCTION: 0x004D68B0
-void WorldDatabase::ReleaseObjectPtr(unsigned int *slot)
+void WorldDatabase::ReleaseObjectPtr(EC::WDObject **slot)
 {
     if (*slot != 0)
     {
-        ReleaseObject(reinterpret_cast<EC::WDObject *>(*slot), 0);
+        ReleaseObject(*slot, 0);
     }
     *slot = 0;
 }

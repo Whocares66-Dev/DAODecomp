@@ -963,14 +963,6 @@ inline unsigned int AlignedPayloadAddress(ECPrivate::Block *block)
     return ((unsigned int)(block + 1) + mask) & ~mask;
 }
 
-inline void *PoolAlignAddress(void *p, unsigned int shift)
-{
-    __int64 mask = ((1 << shift) - 1);
-    unsigned int address = reinterpret_cast<unsigned int>(p);
-    unsigned int alignmentMask = (mask);
-    return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
-}
-
 inline unsigned int AlignedDataAddress(ECPrivate::Block *block)
 {
     return (unsigned int)PoolAlignAddress(block + 1, block->shift);
