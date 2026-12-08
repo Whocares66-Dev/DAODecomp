@@ -698,7 +698,7 @@ Round tc13, second batch (rewrite_mid list; all of a function's volatiles remove
   `float *` colour helper, the fog case stays 11). The aliases of SETATMOSPHERE_RGB, UpdateSky
   0x00538FA0, VectorEase::Start and MovementPath::Clear 0x00A62F30 (`int &dirty = atmo->dirty;`,
   `Math::Vector4f *target = &to;`, `Path *const &p = path;`) were all wrong member types: see "Member objects with
-  their own inline methods" at the end (only `unsigned char &capture = s_skyHoldCapture;` is still marked). `_mm_store_ps(&to.x, ...)`
+  their own inline methods" at the end; `unsigned char &capture = s_skyHoldCapture;` was a flag with external linkage. `_mm_store_ps(&to.x, ...)`
   also matches Start but changes its caller EaseFocusBackToTarget 0x0076F470 (21 bytes): check the unit's callers of
   a rewritten body. Such an alias that exists only to fix a store order or force a reload is a hack in plain C++: mark
   it `// HACK(0xADDR)` with its dev/hack-matches.tsv row unless it is natural code (named for what it is and used more
@@ -871,9 +871,10 @@ and then on the sites.
 - **A flag whose store is hoisted over one float copy only has external linkage.** `fld [eax+0x7c]; mov byte ptr
   [flag],0; fstp [saved]`: the store may not cross the load through `eax`, so the compiler thinks the pointer can
   reach the flag. A function-local `static` whose address is never taken cannot be reached and its store is hoisted
-  to the top of the block (UpdateSky's capture flag 0x00C31881: as a namespace-scope global the block matches with
-  plain statements; the address library still names it as a local static, so the alias and its HACK marker stay until
-  it is renamed). 0x00C31880, 0x00C31881 and `Graphics::g_fogOverrideEnabled` 0x00C31882 are three bytes in a row.
+  to the top of the block (UpdateSky's capture flag 0x00C31881: as the namespace-scope global
+  `Graphics::s_skyHoldCapture`, defined right before `g_fogOverrideEnabled` 0x00C31882, the block matches with plain
+  statements; renamed in the address library, the alias is gone). 0x00C31880 beside it is only read, which shows
+  nothing either way, and stays UpdateSky's local static.
 - GFxFontDataCompactedGfx::Read 0x00961A10 (kept): with the read loop written in Read itself, the register pair of
   `Array[Size++]` follows the number of symbols declared before the loop with period 8 (right when 4 more than the
   natural body has), and `buf[i]` stays `[ecx+edi]` for every count from 0 to 71 and twelve loop forms: symbol
@@ -936,3 +937,21 @@ unknown function. Each answers one question (is the body seen at all, does the a
   not, and every later pick is one step on (32 bytes of register names, exact size). When a function differs only by
   such a rotation from one point on, count the picks before that point: one value there was or was not a scratch
   temporary in the original.
+- GASActionBuffer::Execute 0x0093DF70 (kept), what its 35 dead locals count: with them removed the body is 8 bytes
+  off, and neither declarations in front of the function nor local function declarations inside it change that for
+  any k from 0 to 63 (`tools/declcount_probe.py`, `--at before` and `--at line:N`). Only automatic variables in the
+  function's outer scope do (35 to 37 match; the score steps at 7, 17, 23, 31, 35 and 38). So an operand order inside
+  a function follows the function's own automatic symbols, the parameters and locals of the header inlines expanded
+  ahead of the place included; the file's declaration count (see dev/linking.md) is a different counter. A function
+  whose only difference is such an order, in a unit built on rewritten library headers, is waiting for the inline
+  bodies ahead of it, not for a source form of its own.
+- **The other side of the linkage rule: a global that only one translation unit touches may be a file-level
+  `static`, and then a store to it cannot alias a load through a pointer.** The engine's random state 0x00C31994 is
+  referenced 28 times in the exe, all between 0x0053DEF1 and 0x00541157 (the emitter unit). SpawnSplat 0x005405E0
+  steps it (`mov eax,[state]; imul eax,eax,0x343fd; mov edi,[ecx+0x310]; add eax,0x269ec3; mov [state],eax`): with
+  an extern `g_randomState` the `this->emitterBlueprint` load is scheduled before the `imul` (it must stay ahead of a
+  store it might alias), with `static unsigned int` at file level it comes after it as in the exe and the
+  `__restrict` copy of `this` is not needed. A local static of an inline generator behaves like the extern (its
+  COMDAT has external linkage). Check the exe's cross-references of a global before choosing its linkage: one
+  contiguous code range means one unit. The fix waits for that unit to be one file again (the state is used from
+  AgeMapKey.cpp, ObjectNodeEmitter.cpp and SpawnVolumeSphere.cpp; five other files only carry an unused `extern`).
