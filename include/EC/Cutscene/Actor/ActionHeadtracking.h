@@ -14,12 +14,11 @@ class Actor::ActionHeadtracking : public Actor::Action
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
     virtual bool WantsSubsteps();
-    unsigned int field_0x28;
-    float field_0x2C;
-    bool field_0x30, field_0x31;
+    unsigned int targetActorId;
+    float turnSpeed;
+    bool realignStart, realignCont;
     union {
-        float field_0x34;
-        float unk34;
+        float lookAtTime;
     };
 };
 } // namespace Cutscene

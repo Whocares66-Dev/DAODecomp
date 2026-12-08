@@ -286,7 +286,7 @@ static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &e
 {
     unsigned int defaultValue;
     defaultValue = 0;
-    bark->owner = (List *)element.GetRawDword(0x4093, &defaultValue);
+    bark->owner = element.GetRawDword(0x4093, &defaultValue);
     defaultValue = 0;
     bark->otherId = element.GetRawDword(0x4094, &defaultValue);
     defaultValue = 0;
@@ -528,7 +528,7 @@ void CAmbientDialogManager::Update(float dt)
             if (bark)
             {
                 c = new Conversation;
-                if (c && c->Open(reinterpret_cast<unsigned int>(bark->owner), bark->otherId, &bark->text))
+                if (c && c->Open(bark->owner, bark->otherId, &bark->text))
                 {
                     c->startStrref = bark->startStrref;
                     c->Start();

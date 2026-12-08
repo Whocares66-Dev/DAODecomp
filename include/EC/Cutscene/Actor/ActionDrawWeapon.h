@@ -15,8 +15,8 @@ class Actor::ActionDrawWeapon : public Actor::Action
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
     void AttachSlot(unsigned int slot, unsigned int columnHash);
-    bool unk28;
-    bool unk29;
+    bool drawMain;
+    bool drawOff;
 };
 } // namespace Cutscene
 } // namespace EC

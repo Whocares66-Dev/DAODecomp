@@ -19,9 +19,9 @@ class Actor::ActionSound : public Actor::Action
     virtual void Stop();
     virtual void SetPaused(bool);
     virtual bool vf18(); // 0x004137C0
-    SoundEventInstance *unk28;
-    ECBase::ECString unk2C;
-    unsigned char unk48;
+    SoundEventInstance *event;
+    ECBase::ECString eventPath;
+    unsigned char playing;
 };
 } // namespace Cutscene
 } // namespace EC

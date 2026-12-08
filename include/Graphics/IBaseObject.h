@@ -41,6 +41,7 @@ class ISimulatable;
 namespace GraphicsStructures
 {
 class CrustHookMap;
+class ILight;
 class Morph;
 class Object;
 class ObjectNode;
@@ -121,7 +122,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void GetWorldBoundingBoxCorners(Math::Vector4f *c0, Math::Vector4f *c1, Math::Vector4f *c2,
                                             Math::Vector4f *c3, Math::Vector4f *c4, Math::Vector4f *c5,
                                             Math::Vector4f *c6, Math::Vector4f *c7) = 0;
-    virtual void *slot45() = 0;                // slot 45, 0x00439320 (&lightNodes)
+    virtual ECBase::ECDynArray<GraphicsStructures::ILight *> *slot45() = 0;                // slot 45, 0x00439320 (&lightNodes)
     virtual void *GetBoundsBoxInterface() = 0; // slot 46, 0x0054F860
     virtual bool GetWorldBoundingSphere(Math::Vector4f *center,
                                         float *radius) = 0; // slot 47, 0x0054F960 (adjustor{4} to the IRenderable slot)

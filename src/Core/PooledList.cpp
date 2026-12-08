@@ -12,47 +12,47 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // From src/Core/0x00A37E40_PooledList_GetNodeValue.cpp
 // FUNCTION: 0x00A37E40
-void *PooledList::GetNodeValue(void *node)
+void *PooledList::GetNodeValue(Node *node)
 {
     if (node == 0)
     {
         return 0;
     }
-    return ((Node *)node)->value;
+    return node->value;
 }
 
 // From src/Core/0x00A37E60_PooledList_StepForward.cpp
 // FUNCTION: 0x00A37E60
-void *PooledList::StepForward(void **iterator)
+void *PooledList::StepForward(Node **iterator)
 {
-    void *node = *iterator;
+    Node *node = *iterator;
     if (node == 0)
     {
         return 0;
     }
-    void *next = ((Node *)node)->next;
+    Node *next = node->next;
     if (next == 0)
     {
         *iterator = next;
         return 0;
     }
     *iterator = next;
-    return ((Node *)next)->value;
+    return next->value;
 }
 
 // From src/Core/0x00A37E80_PooledList_StepBack.cpp
 // FUNCTION: 0x00A37E80
-void *PooledList::StepBack(void **iterator)
+void *PooledList::StepBack(Node **iterator)
 {
     if (*iterator != 0)
     {
-        if (**(int **)iterator == 0)
+        if ((*iterator)->prev == 0)
         {
             *iterator = 0;
             return 0;
         }
-        *iterator = (void *)**(int **)iterator;
-        return (void *)((*(int **)iterator)[2]);
+        *iterator = (*iterator)->prev;
+        return (*iterator)->value;
     }
     return 0;
 }
@@ -62,20 +62,20 @@ template PooledListNode **ECBase::ECDynArray<PooledListNode *>::At(unsigned int)
 
 // From src/Core/0x00A37EE0_PooledListNodePool_FreeNode.cpp
 // FUNCTION: 0x00A37EE0
-void PooledListNodePool::FreeNode(void **node)
+void PooledListNodePool::FreeNode(PooledListNode **node)
 {
     Multithreading::ScopedLock sl(&lock, false);
     sl.Lock(-1);
-    unsigned int idx = freeList.IndexOf(*reinterpret_cast<PooledListNode **>(node));
+    unsigned int idx = freeList.IndexOf(*node);
     if (idx == 0xffffffff)
         return;
     if (idx >= unk20)
         return;
-    PooledListNode *n = (PooledListNode *)*node;
+    PooledListNode *n = *node;
     n->value = 0;
     --unk20;
     freeList[idx] = freeList[unk20];
-    freeList[unk20] = static_cast<PooledListNode *>(*node);
+    freeList[unk20] = *node;
     *node = 0;
 }
 
@@ -87,7 +87,7 @@ void PooledListNodePool::FreeAll()
     {
         do
         {
-            FreeNode(reinterpret_cast<void **>(&freeList[i]));
+            FreeNode(&freeList[i]);
             ++i;
         } while (i < unk20);
     }
@@ -98,42 +98,42 @@ void PooledListNodePool::FreeAll()
 // FUNCTION: 0x00A38050
 void PooledList::Clear()
 {
-    void *p = head;
+    Node *p = head;
     while (p != 0)
     {
-        void *node = p;
-        p = ((Node *)node)->next;
+        Node *node = p;
+        p = node->next;
         s_nodePool.FreeNode(&node);
     }
 }
 
 // From src/Core/0x00A38080_PooledList_RemoveNode.cpp
 // FUNCTION: 0x00A38080
-void *PooledList::RemoveNode(void *node)
+void *PooledList::RemoveNode(Node *node)
 {
     if (node == 0)
     {
         return 0;
     }
-    void *prev = *(void **)node;
-    void *next = ((Node *)node)->next;
-    void *result = ((Node *)node)->value;
-    void *removed = node;
+    Node *prev = node->prev;
+    Node *next = node->next;
+    void *result = node->value;
+    Node *removed = node;
     if (prev != 0)
     {
-        ((Node *)prev)->next = (Node *)next;
+        prev->next = next;
     }
     if (next != 0)
     {
-        *(void **)next = prev;
+        next->prev = prev;
     }
     if (tail == node)
     {
-        tail = *(void **)node;
+        tail = node->prev;
     }
     if (head == node)
     {
-        head = ((Node *)node)->next;
+        head = node->next;
     }
     s_nodePool.FreeNode(&removed);
     count = count - 1;
@@ -144,14 +144,14 @@ void *PooledList::RemoveNode(void *node)
 // FUNCTION: 0x00A380E0
 void *PooledList::PopFront()
 {
-    void *node = head;
+    Node *node = head;
     if (node == 0)
     {
         return 0;
     }
-    void *value = ((void **)node)[2];
-    void *freed = node;
-    void *next = ((void **)node)[1];
+    void *value = node->value;
+    Node *freed = node;
+    Node *next = node->next;
     head = next;
     if (next == 0)
     {
@@ -159,7 +159,7 @@ void *PooledList::PopFront()
     }
     else
     {
-        ((void **)next)[0] = 0;
+        next->prev = 0;
     }
     s_nodePool.FreeNode(&freed);
     count = count - 1;
@@ -246,7 +246,7 @@ PooledListNodePool::PooledListNodePool(unsigned int initialNodes) : nodes(0), fr
 
 // From src/Core/0x00A38410_PooledListNodePool_AllocateNode.cpp
 // FUNCTION: 0x00A38410
-void *PooledListNodePool::AllocateNode()
+PooledListNode *PooledListNodePool::AllocateNode()
 {
     PooledListNode *p = AllocateSlot();
     if (p != 0)
@@ -266,15 +266,15 @@ template __declspec(noinline) void std::vector<PooledListNode *>::resize(size_ty
 // FUNCTION: 0x00A38430
 void PooledList::PushFront(void *value)
 {
-    int *node = (int *)s_nodePool.AllocateNode();
-    node[1] = (int)head;
-    node[0] = 0;
+    Node *node = s_nodePool.AllocateNode();
+    node->next = head;
+    node->prev = 0;
     if (head != 0)
     {
-        *(int *)head = (int)node;
+        head->prev = node;
     }
     head = node;
-    node[2] = (int)value;
+    node->value = value;
     if (tail == 0)
     {
         tail = node;
@@ -287,15 +287,15 @@ void PooledList::PushFront(void *value)
 // FUNCTION: 0x00A38470
 void PooledList::PushBack(void *value)
 {
-    char *n = (char *)s_nodePool.AllocateNode();
-    *(void **)n = unk4;
-    *(void **)(n + 4) = 0;
+    Node *n = s_nodePool.AllocateNode();
+    n->prev = unk4;
+    n->next = 0;
     if (unk4 != 0)
     {
-        ((Node *)unk4)->next = (Node *)n;
+        unk4->next = n;
     }
     unk4 = n;
-    *(void **)(n + 8) = value;
+    n->value = value;
     if (unk0 == 0)
     {
         unk0 = n;
@@ -305,21 +305,21 @@ void PooledList::PushBack(void *value)
 
 // From src/Core/0x00A384B0_PooledList_InsertAfter.cpp
 // FUNCTION: 0x00A384B0
-void *PooledList::InsertAfter(void *value, void *afterNode)
+PooledList::Node *PooledList::InsertAfter(void *value, Node *afterNode)
 {
     if (afterNode == 0)
     {
         return 0;
     }
-    void **node = (void **)s_nodePool.AllocateNode();
-    node[1] = ((void **)afterNode)[1];
-    if (((void **)afterNode)[1] != 0)
+    Node *node = s_nodePool.AllocateNode();
+    node->next = afterNode->next;
+    if (afterNode->next != 0)
     {
-        ((void **)((void **)afterNode)[1])[0] = node;
+        afterNode->next->prev = node;
     }
-    ((void **)afterNode)[1] = node;
-    node[0] = afterNode;
-    node[2] = value;
+    afterNode->next = node;
+    node->prev = afterNode;
+    node->value = value;
     if (tail == afterNode)
     {
         tail = node;
@@ -334,21 +334,21 @@ void *PooledList::InsertAfter(void *value, void *afterNode)
 
 // From src/Core/0x00A38500_PooledList_InsertBefore.cpp
 // FUNCTION: 0x00A38500
-void *PooledList::InsertBefore(void *value, void *beforeNode)
+PooledList::Node *PooledList::InsertBefore(void *value, Node *beforeNode)
 {
     if (beforeNode == 0)
     {
         return 0;
     }
-    void **node = (void **)PooledList::s_nodePool.AllocateNode();
-    node[1] = beforeNode;
-    node[0] = ((void **)beforeNode)[0];
-    if (((void **)beforeNode)[0] != 0)
+    Node *node = PooledList::s_nodePool.AllocateNode();
+    node->next = beforeNode;
+    node->prev = beforeNode->prev;
+    if (beforeNode->prev != 0)
     {
-        ((void **)((void **)beforeNode)[0])[1] = node;
+        beforeNode->prev->next = node;
     }
-    ((void **)beforeNode)[0] = node;
-    node[2] = value;
+    beforeNode->prev = node;
+    node->value = value;
     if (tail == 0)
     {
         tail = node;

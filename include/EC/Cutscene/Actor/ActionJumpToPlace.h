@@ -18,15 +18,15 @@ class Actor::ActionJumpToPlace : public Actor::Action
     virtual void Update(float dt, float tLocal);                 // 0x007DC720
     virtual void OnBind();                                       // 0x007CD3C0
 
-    ECBase::ECString field_0x28; // +0x28: constructed (0x4C0D90) and assigned a
+    ECBase::ECString placeTag; // +0x28: constructed (0x4C0D90) and assigned a
                                  // StructReader string (field 0x15CC pair)
-    ECBase::ECString field_0x44; // +0x44: the same
-    unsigned char field_0x60;    // +0x60: stored 0 by the constructor
+    ECBase::ECString lookAtTag; // +0x44: the same
+    unsigned char resolved;    // +0x60: stored 0 by the constructor
     char pad_0061[0xF];          // +0x61..0x6F: not touched by the constructor
-    float field_0x70[3];         // +0x70, +0x74, +0x78: stored 0.0f
+    float placedPosition[3];         // +0x70, +0x74, +0x78: stored 0.0f
     unsigned char pad_007C[4];   // +0x7C: not stored
-    float field_0x80[3];         // +0x80, +0x84, +0x88: stored 0.0f
-    float field_0x8C;            // +0x8C: stored 1.0f
+    float placedOrientation[3];         // +0x80, +0x84, +0x88: stored 0.0f
+    float placedOrientationW;            // +0x8C: stored 1.0f
 };
 } // namespace Cutscene
 } // namespace EC

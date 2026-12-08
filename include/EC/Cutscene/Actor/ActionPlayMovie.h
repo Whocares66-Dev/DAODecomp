@@ -15,7 +15,7 @@ class Actor::ActionPlayMovie : public Actor::Action
     virtual void Stop();
     virtual bool vf18(); // 0x004137C0
     ECBase::ECString path;
-    unsigned char unk44;
+    unsigned char movieStarted;
 };
 } // namespace Cutscene
 } // namespace EC

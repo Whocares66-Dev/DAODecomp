@@ -181,7 +181,7 @@ void GraphicsStructures::ObjectNodeTerrain::SetTransform(Math::Sphere *sphere)
         sc.x = bounds->radius;
         sc.y = bounds->radius;
         sc.z = bounds->radius;
-        Math::Matrix4x4f::FromScale(scaled.m, &sc.x);
+        Math::Matrix4x4f::FromScale(&scaled, &sc.x);
         tmp.row[0] = scaled.row[0];
         tmp.row[1] = scaled.row[1];
         tmp.row[2] = scaled.row[2];

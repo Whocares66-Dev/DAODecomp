@@ -185,7 +185,7 @@ void Renderer::ICameraInternal::SetPositionOrientation(float *position, float *r
     negPos[0] = -position[0];
     negPos[1] = -position[1];
     negPos[2] = -position[2];
-    Math::Matrix4x4f::FromTranslation(trans.m, negPos);
+    Math::Matrix4x4f::FromTranslation(&trans, negPos);
     Math::Matrix4x4f::FromQuaternion(rot.m, rotation);
     Math::Matrix4x4f *m = Math::Matrix4x4f::Multiply(&prod, &rot, &trans);
     view = *m;

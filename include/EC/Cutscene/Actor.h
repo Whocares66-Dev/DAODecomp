@@ -32,6 +32,10 @@ namespace Graphics
 {
 class IBaseObject;
 }
+namespace GraphicsStructures
+{
+class ILight;
+}
 
 namespace EC
 {
@@ -78,17 +82,17 @@ class __declspec(align(16)) Actor
       public:
         ClipRecord();
         ClipRecord(const ECBase::ECString &name, const ECBase::ECString &clipName, float start, float stop,
-                   void *action);
+                   ActionPlayAnimation *action);
         ClipRecord(const ClipRecord &src);
         bool operator==(const ClipRecord &other)
         {
-            return name == other.name && desc == other.desc && f38 == other.f38 && f3c == other.f3c && i40 == other.i40;
+            return name == other.name && desc == other.desc && f38 == other.f38 && f3c == other.f3c && action == other.action;
         }
         ECBase::ECString name; // +0x00
         ECBase::ECString desc; // +0x1C
         float f38;             // +0x38
         float f3c;             // +0x3C
-        int i40;               // +0x40
+        ActionPlayAnimation *action; // +0x40
     };
 
     class BlendGadRecord
@@ -149,22 +153,22 @@ class __declspec(align(16)) Actor
     Action *CreateAction(Gff4::StructReader *reader);                   // 0x007DDAA0
     void DetachCrust(int hostActorId, int crustActorId);                // 0x007D4410
     void DispatchMappedCreatureAnimationSounds();                       // 0x007CE560
-    void *FindConversationParticipant();                                // 0x007CD250
-    bool FindFollowerAniHackEntry(void **outEntry);                     // 0x007E2210
+    Conversation::Participant *FindConversationParticipant();                                // 0x007CD250
+    bool FindFollowerAniHackEntry(FollowerAniHackEntry **outEntry);                     // 0x007E2210
     void ForceModelLevel(AnimBase *modelHolder);                        // 0x007CD160
     CAppearance *GetAppearanceRecord();                                 // 0x007CE5A0
     AnimBase *GetEntity();                                              // 0x007CF410
-    void *GetExtendedGadOrientation(void *outQuat);                     // 0x007D3A90
+    Quaternion *GetExtendedGadOrientation(Quaternion *out);                     // 0x007D3A90
     FacialAnimation::FacialAnimationPlayer *GetFacialAnimationPlayer(); // 0x007CE3A0
     float GetHeight();                                                  // 0x007CE5E0
     LookAt *GetLookAt();                                                // 0x007CF730
     CCCreature *GetMappedCreature();                                    // 0x007CDD10: CClientExoApp::GetCreatureById
                                                                         // 0x005D58C0's result
-    void *GetModelComponents();                                         // 0x007CD270
+    ECBase::ECDynArray<GraphicsStructures::ILight *> *GetModelComponents();                                         // 0x007CD270
     Graphics::IBaseObject *GetModelHandle();                            // 0x007D0640
     void GetModelPlacement(Math::Vector4f *position, Quaternion *rotation, Quaternion *third,
                            bool resetFirst);                // 0x007D07A0
-    void *GetOrientation(void *outQuaternion);              // 0x007CDEA0
+    Quaternion *GetOrientation(Quaternion *outQuaternion);              // 0x007CDEA0
     Math::Vector4f GetPosition();                           // 0x007CDD30
     Quaternion GetStageLocalOrientation();                  // 0x007CF6F0
     float *GetStageLocalOrientation(float *out);            // 0x007CF6F0

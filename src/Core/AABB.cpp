@@ -72,7 +72,7 @@ void Math::AABB::UpdateCenter()
 
 // From src/Core/0x004D2B90_Math_AABB_AABB.cpp
 // FUNCTION: 0x004D2B90
-Math::AABB::AABB(void *points, unsigned int count) throw()
+Math::AABB::AABB(const ::Vector3f *points, unsigned int count) throw()
     : min(0.0f, 0.0f, 0.0f), max(0.0f, 0.0f, 0.0f), center(0.0f, 0.0f, 0.0f)
 {
     min.x = 9.999999944957273e+32f;
@@ -83,7 +83,7 @@ Math::AABB::AABB(void *points, unsigned int count) throw()
     max.z = -9.999999944957273e+32f;
     if (count > 0)
     {
-        float *p = (float *)points + 2;
+        const float *p = &points->x + 2;
         unsigned int n = count;
         do
         {
@@ -297,7 +297,7 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
 namespace Math
 {
 // FUNCTION: 0x004D31C0
-bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void *p5)
+bool AABB::IntersectSegment(const Vector4f *from, Vector4f *to, Vector4f *hit, void *params, void *p5)
 {
     struct
     {
@@ -306,15 +306,15 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
         Vector4f c;
     } v;
     Vector4f p;
-    p.x = ((float *)from)[0];
-    p.y = ((float *)from)[1];
-    p.z = ((float *)from)[2];
+    p.x = from->x;
+    p.y = from->y;
+    p.z = from->z;
     p.w = 1.0f;
 
     Matrix4x4f::MultiplyVector4(&v.a.x, matrices[1].m, &p.x);
-    p.x = ((float *)to)[0];
-    p.y = ((float *)to)[1];
-    p.z = ((float *)to)[2];
+    p.x = to->x;
+    p.y = to->y;
+    p.z = to->z;
     p.w = 1.0f;
 
     Matrix4x4f::MultiplyVector4(&v.b.x, matrices[1].m, &p.x);
@@ -327,12 +327,12 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
     p.x = v.a.x * invA;
     p.y = v.a.y * invA;
     p.z = v.a.z * invA;
-    bool ok = Geometry::ClipSegmentToAABB(&p, &v.q, &min, &max, static_cast<Math::Vector4f *>(hit), 0);
+    bool ok = Geometry::ClipSegmentToAABB(&p, &v.q, &min, &max, hit, 0);
     if (ok)
     {
-        v.q.x = ((float *)hit)[0];
-        v.q.y = ((float *)hit)[1];
-        v.q.z = ((float *)hit)[2];
+        v.q.x = hit->x;
+        v.q.y = hit->y;
+        v.q.z = hit->z;
         v.q.w = 1.0f;
 
         float *result = Matrix4x4f::MultiplyVector4(&v.c.x, matrices[0].m, &v.q.x);
@@ -341,10 +341,10 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
         p.z = result[2];
         p.w = result[3];
         p.NormalizeW();
-        *(__m128 *)hit = p.v;
+        hit->v = p.v;
         if (params == 0 || ((char *)params)[6] != 1)
         {
-            *(__m128 *)to = p.v;
+            to->v = p.v;
         }
     }
     return ok;

@@ -1018,7 +1018,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             Math::Sphere *sphere = node->GetBoundingSphere();
             Vector3f scale(GetRadius(sphere), GetRadius(sphere), GetRadius(sphere));
             Math::Matrix4x4f scaled;
-            Math::Matrix4x4f::FromScale(scaled.m, &scale.x);
+            Math::Matrix4x4f::FromScale(&scaled, &scale.x);
             Math::Matrix4x4f transform;
             transform = scaled;
             transform.row3.x = sphere->center.x;

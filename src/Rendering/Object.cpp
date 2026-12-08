@@ -3989,7 +3989,7 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         if (rootNode != 0)
         {
             Math::Matrix4x4f cell;
-            rootNode->UpdateWorldTransform(&m, &m, (Math::Matrix4x4f *)((&m))->InverseScaled((float *)&cell, &s.x));
+            rootNode->UpdateWorldTransform(&m, &m, m.InverseScaled(&cell, &s.x));
         }
     }
 
@@ -4031,7 +4031,7 @@ done:
             rs.x = radius;
             rs.y = radius;
             rs.z = radius;
-            Math::Matrix4x4f::FromScale((float *)&m2, &rs.x);
+            Math::Matrix4x4f::FromScale(&m2, &rs.x);
             m2.m30 = center.x;
             m2.m31 = center.y;
             m2.m32 = center.z;
@@ -5988,7 +5988,7 @@ void GraphicsStructures::Object::slot16(int value)
 }
 
 // folded in the exe with Stub::GetAddress_0x68 (0x00439320)
-void *GraphicsStructures::Object::slot45()
+ECBase::ECDynArray<GraphicsStructures::ILight *> *GraphicsStructures::Object::slot45()
 {
     return &lightNodes;
 }

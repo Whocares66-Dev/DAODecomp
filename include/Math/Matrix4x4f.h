@@ -49,9 +49,9 @@ class Matrix4x4f
     static void __cdecl FromQuaternion(float *out, const float *quaternion);
     static float *__cdecl PerspectiveFovRH(float *out, float fovY, float aspect, float zn, float zf);
 
-    static float *__cdecl FromScale(float *out, float *scale);
+    static Matrix4x4f *__cdecl FromScale(Matrix4x4f *out, float *scale);
 
-    static float *__cdecl FromTranslation(float *out, float *translation);
+    static Matrix4x4f *__cdecl FromTranslation(Matrix4x4f *out, float *translation);
 
     static Matrix4x4f TranslationFromVector4(const Vector4f &v);
     static float *__cdecl FromAxisAngle(float *out, float *axis, float angle);
@@ -59,7 +59,7 @@ class Matrix4x4f
     static Matrix4x4f *__cdecl FromQuaternionTranslationScale(Matrix4x4f *out, const float *q, const float *translation,
                                                               const float *scale);
 
-    float *InverseScaled(float *out, float *scale);
+    Matrix4x4f *InverseScaled(Matrix4x4f *out, float *scale);
     void GetTranslationDivW(float *out);
     // 16-aligned, with a trivial default constructor:
     // ObjectNodeCloth::UpdateWorldTransform 0x005637B0 keeps three in an aligned

@@ -141,19 +141,19 @@ unsigned short PlaceableStateTable::GetActionResult(int state, unsigned int acti
 }
 
 // FUNCTION: 0x00A3BB80
-void *AIEventList::GetFrontNode()
+PooledListNode *Container12::GetFrontNode()
 {
     return data->head;
 }
 
 // FUNCTION: 0x00A3BB90
-void *AIEventList::StepForward(void **iterator)
+void *Container12::StepForward(PooledListNode **iterator)
 {
     return data->StepForward(iterator);
 }
 
 // FUNCTION: 0x00A3BBA0
-void *AIEventList::RemoveNode(void *node)
+void *Container12::RemoveNode(PooledListNode *node)
 {
     return data->RemoveNode(node);
 }
@@ -215,8 +215,8 @@ PlaceableStateTable::PlaceableStateTable(const ECBase::ECString &tableName) : na
 // FUNCTION: 0x00A3BE40
 PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *tableName)
 {
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
-    void *node = list->GetFrontNode();
+    Container12 *list = this;
+    PooledListNode *node = list->GetFrontNode();
     PlaceableStateTable *t = 0;
     while (node != 0)
     {
@@ -246,8 +246,8 @@ PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *t
 // FUNCTION: 0x00A3BF20
 void PlaceableStateTableCache::PurgeUnused()
 {
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
-    void *node = list->GetFrontNode();
+    Container12 *list = this;
+    PooledListNode *node = list->GetFrontNode();
     while (node != 0)
     {
         PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
@@ -267,8 +267,8 @@ void PlaceableStateTableCache::PurgeUnused()
 // FUNCTION: 0x00A3BF90
 PlaceableStateTableCache::~PlaceableStateTableCache()
 {
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
-    void *node = list->GetFrontNode();
+    Container12 *list = this;
+    PooledListNode *node = list->GetFrontNode();
     while (node != 0)
     {
         PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));

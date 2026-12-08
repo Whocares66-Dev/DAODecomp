@@ -9,24 +9,19 @@ class PooledList
 {
   public:
     // A list node (PooledListNodePool's 0xC-byte element)
-    struct Node
-    {
-        Node *prev;  // +0x0
-        Node *next;  // +0x4
-        void *value; // +0x8
-    };
+    typedef PooledListNode Node;
     void Clear();
     ~PooledList();
-    void *GetNodeValue(void *node);
-    void *StepForward(void **iterator);
-    void *StepBack(void **iterator);
+    void *GetNodeValue(Node *node);
+    void *StepForward(Node **iterator);
+    void *StepBack(Node **iterator);
     static PooledListNodePool s_nodePool;
-    void *RemoveNode(void *node);
+    void *RemoveNode(Node *node);
     void *PopFront();
     void PushFront(void *value);
     void PushBack(void *value);
-    void *InsertAfter(void *value, void *afterNode);
-    void *InsertBefore(void *value, void *beforeNode);
+    Node *InsertAfter(void *value, Node *afterNode);
+    Node *InsertBefore(void *value, Node *beforeNode);
     PooledList()
     {
         tail = 0;
@@ -34,13 +29,13 @@ class PooledList
         count = 0;
     }
     union {
-        void *head;
-        void *unk0;
+        Node *head;
+        Node *unk0;
         PooledList *list;
     };
     union {
-        void *tail;
-        void *unk4;
+        Node *tail;
+        Node *unk4;
     };
     union {
         int count;

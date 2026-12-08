@@ -23,9 +23,9 @@ class Actor::ActionAnimateFace : public Actor::Action
     virtual bool vf18(); // 0x004137C0
     ECBase::ECString wsA;
     ECBase::ECString wsB;
-    unsigned char field_0x60;
+    unsigned char pendingStart;
     char pad_0061[3];
-    int field_0x64;
+    int headMove;
     LocString loc68;
 };
 } // namespace Cutscene
