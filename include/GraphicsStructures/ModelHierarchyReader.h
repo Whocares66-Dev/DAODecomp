@@ -117,11 +117,11 @@ class ModelHierarchyReader
 
     ECBase::ECDynArray<ECBase::ECString> names;                  // +0x0 (0x10 bytes)
     ECBase::ECDynArray<NodeType> fieldIds;                       // +0x10 (0x10 bytes)
-    Graphics::GraphicsDriver *unk20;                                                   // +0x20: the constructor's argument
+    Graphics::GraphicsDriver *driver;                                                   // +0x20: the constructor's argument
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint; // +0x24 (8 bytes)
 };
 } // namespace GraphicsStructures
 typedef char ModelHierarchyReader_size[sizeof(GraphicsStructures::ModelHierarchyReader) == 0x2C ? 1 : -1];
 typedef char ModelHierarchyReader_o10[offsetof(GraphicsStructures::ModelHierarchyReader, fieldIds) == 0x10 ? 1 : -1];
-typedef char ModelHierarchyReader_o20[offsetof(GraphicsStructures::ModelHierarchyReader, unk20) == 0x20 ? 1 : -1];
+typedef char ModelHierarchyReader_o20[offsetof(GraphicsStructures::ModelHierarchyReader, driver) == 0x20 ? 1 : -1];
 typedef char ModelHierarchyReader_o24[offsetof(GraphicsStructures::ModelHierarchyReader, blueprint) == 0x24 ? 1 : -1];

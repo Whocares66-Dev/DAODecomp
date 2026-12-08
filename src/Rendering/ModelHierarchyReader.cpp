@@ -1736,7 +1736,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::Str
 }
 
 // FUNCTION: 0x00590C80
-GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(Graphics::GraphicsDriver *arg) : unk20(arg)
+GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(Graphics::GraphicsDriver *arg) : driver(arg)
 {
 }
 
@@ -3758,13 +3758,13 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
 bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
     Multithreading::SynchSafePointer<ObjectBlueprint> *handle)
 {
-    handle->Get()->readerWord = unk20;
+    handle->Get()->readerWord = driver;
     for (unsigned int i = 0; i < handle->Get()->meshNames.InlineSize(); ++i)
     {
         GraphicsStructuresManager *manager = GraphicsStructuresManager::Get();
         const ECBase::ECString &name = handle->Get()->meshNames[i];
         Multithreading::SynchSafePointer<Mesh> mesh =
-            manager->FindOrLoadMesh(const_cast<ECBase::ECString *>(&name), unk20);
+            manager->FindOrLoadMesh(const_cast<ECBase::ECString *>(&name), driver);
         if (mesh.target)
         {
             ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &handle->Get()->meshes;
