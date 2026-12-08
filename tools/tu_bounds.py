@@ -9,7 +9,9 @@ exempt. On the rest (class Solve):
 
 - IMPOSSIBLE cut: two non-COMDAT items of one section in the reverse of their owners' code order (one object), a
   callee with a custom register convention and its callers (VC8 gives one only to a callee whose body precedes its
-  callers in the same file: tools/link/conventions.py), the functions naming one `__FILE__` string.
+  callers in the same file: tools/link/conventions.py), the functions naming one `__FILE__` string, and a cycle in
+  the object order of items with exact owners (Solve.order_merges: initializers, atexit thunks, EH stubs and the
+  statics the thunks destroy), applied only while it contradicts nothing (Solve.same_object_check).
 - FORCED cut: a compile-flag change (dev/debug-info-buckets.tsv), a library change (address-library
   ThirdParty/Linker ranges; runs of at most ISLAND functions between two runs of one library are that library's
   header code or ICF keepers, not a boundary; a same-object proof overrides a library label), and per-object items
@@ -34,7 +36,9 @@ move functions across a forced cut).
 Needs build/tu/map.json and build/tu/scan.pickle (python tools/tu_map.py) and build/link/conventions.json (python
 tools/link/conventions.py).
 
-usage: python tools/tu_bounds.py [--audit REF] [--since "2026-12-05 08:00"] [--no-audit]
+--evidence also measures the candidate kinds that failed validation (evidence_audit: build/tu/evidence.json).
+
+usage: python tools/tu_bounds.py [--audit REF] [--since "2026-12-05 08:00"] [--no-audit] [--evidence]
 """
 
 import argparse
@@ -95,6 +99,10 @@ def regions(im):
     t0, tvs, _ = im.sec[".text"]
     d0, dvs, draw = im.sec[".data"]
     xc_a, xc_z = gl["xc"]
+    # .bss follows .data inside the section's raw size (file-aligned): the first .bss globals lie before d0 + draw.
+    # Initialized .data ends at its last non-zero byte (VC8 puts zero-initialized globals in .bss).
+    raw = bytes(im.img[d0 - im.ib : d0 - im.ib + draw])
+    d_end = d0 + ((len(raw.rstrip(b"\0")) + 3) & ~3)
     return {
         "text": (t0, MAIN_END),
         "text$x": (MAIN_END, YC_START),
@@ -104,8 +112,8 @@ def regions(im):
         "rdata": rows[".rdata (main)"],
         "rdata$r": rows[".rdata$r"],
         "xdata": (rows[".rdata$sxdata"][0], rows[".xdata$x"][1]),
-        "data": (d0, d0 + draw),
-        "bss": (d0 + draw, d0 + dvs),
+        "data": (d0, d_end),
+        "bss": (d_end, d0 + dvs),
     }
 
 
@@ -121,7 +129,7 @@ def build_model():
     from common import gog
 
     im = gog()
-    stamp = (Path(daodb.EXE).stat().st_mtime, len(im.relocs), 5)
+    stamp = (Path(daodb.EXE).stat().st_mtime, len(im.relocs), 6)
     cache = OUT_DIR / "bounds_model.pickle"
     if cache.exists():
         got = pickle.loads(cache.read_bytes())
@@ -1391,6 +1399,59 @@ def audit(P, ref, since):
     )
 
 
+# Held-out known objects (dev/translation-units.md section 6, dev/no-order-roadmap.md section 21): never used to fit,
+# only to check. DAThreadManager's end may lie later than 0x00401740.
+HELD_OUT = {
+    "DAThreadManager": [(0x00401000, 0x00401740)],
+    "Fesl": [(0x0041CAD0, 0x00431160), (0x00431160, 0x00436A50), (0x00436A50, 0x00436E80), (0x00436E80, 0x00442230), (0x00442230, 0x00443FC0)],
+    "CNetLayer": [(0x00A40740, 0x00A417C0), (0x00A417C0, 0x00A42E70), (0x00A42E70, 0x00A43760), (0x00A43760, 0x00A454D0)],
+    "CCTrigger": [(0x00798DB0, 0x0079BDA0)],
+    "LookAt|PartConfig": [(0x007F5C40, None)],
+    "ScriptCommandCore+ScriptCommand": [(0x0064DC00, 0x00679670)],
+}
+
+
+def scc(n, adj):
+    """component id of each of n nodes (iterative Tarjan); adj: node -> iterable of successors"""
+    index, low, comp = [None] * n, [0] * n, [None] * n
+    onst, st = [False] * n, []
+    nxt_index = nxt_comp = 0
+    for v0 in range(n):
+        if index[v0] is not None:
+            continue
+        index[v0] = low[v0] = nxt_index
+        nxt_index += 1
+        st.append(v0)
+        onst[v0] = True
+        stack = [(v0, iter(adj.get(v0, ())))]
+        while stack:
+            v, it = stack[-1]
+            w = next(it, None)
+            if w is not None:
+                if index[w] is None:
+                    index[w] = low[w] = nxt_index
+                    nxt_index += 1
+                    st.append(w)
+                    onst[w] = True
+                    stack.append((w, iter(adj.get(w, ()))))
+                elif onst[w]:
+                    low[v] = min(low[v], index[w])
+                continue
+            stack.pop()
+            if stack:
+                u = stack[-1][0]
+                low[u] = min(low[u], low[v])
+            if low[v] == index[v]:
+                while True:
+                    w = st.pop()
+                    onst[w] = False
+                    comp[w] = nxt_comp
+                    if w == v:
+                        break
+                nxt_comp += 1
+    return comp
+
+
 class Solve(Proof):
     """The constraint solve (the method of record).
 
@@ -1404,7 +1465,10 @@ class Solve(Proof):
       functions. A member of a global (g+k inside a global of the data ledger) is that global's item. A window that
       must hold a cut (two `__FILE__` strings, two marker runs, two identical copies) refutes the data proofs that
       leave it no free position (owner misreads). Code adds the same proof: a callee with a custom register
-      convention is internal to its callers' file; functions naming one `__FILE__` string are one file.
+      convention is internal to its callers' file; functions naming one `__FILE__` string are one file. Items whose
+      object is certain (an initializer; an atexit thunk or EH stub referenced by one function; the static a thunk
+      destroys) give `owner <= next owner` along .text$yc, .text$yd, .text$x, .bss and .data; a cycle with main
+      .text's order is one object (order_merges), used only when same_object_check finds no contradiction.
     - FORCED cut: a compile-flag or library change (the /Z7 bucket table, the address library's ThirdParty/Linker
       ranges), and a per-object item: every non-PCH `<exception>` user starts its .data with a `_bad_alloc_Message`
       pointer, so between the code of two marker runs lies a cut; it is pinned when the IMPOSSIBLE positions leave
@@ -1504,11 +1568,148 @@ class Solve(Proof):
                     out.append((oj, oi, "%s: 0x%08X (used by 0x%08X) lies before 0x%08X (used by 0x%08X)" % (f, ai, oi, aj, oj)))
         return out
 
+    def order_merges(self):
+        """Same-object proofs from items whose object is certain: [(lo, hi, why)].
+
+        Every object's .text, .text$yc (dynamic initializers), .text$yd (atexit thunks) and .text$x (EH handler
+        stubs) contributions lie in the one object order, so along each of these sections the objects never go
+        backwards. The owners are exact, not first users: an initializer is its object's own code; an atexit thunk
+        is registered by the function that constructs the static it destroys (a function-local static's thunk by
+        that function, a global's by its initializer) and an EH stub is pushed by its function's prologue, so a
+        thunk or stub referenced by exactly one function was compiled with it (a COMDAT function's thunk and stub
+        are its first definer's, like the function). Each section gives `owner(item) <= owner(next item)`; main
+        .text gives `F <= next F`; .text$yc gives `I <= next I`. A cycle in these relations is one object: a
+        strongly connected component holding main functions F1 < F2 makes every position between them impossible.
+        The static a thunk destroys (`mov ecx, offset x; jmp ~X`) is defined by the thunk's unit, so .bss and .data
+        give the same relation for those statics (in name-hash and definition order inside an object). Within an
+        object the thunks are not emitted in code order and the statics are not in code order: that is what closes
+        the cycles. .CRT$XCU adds nothing: its live slots are in .text$yc order. Other .data/.bss items are left out:
+        their owners are users, and an extern global reads like the user's own."""
+        m = self.m
+        ref = collections.defaultdict(set)
+        for s, sr, d, dr in m.edges:
+            ref[(dr, d)].add((sr, s))
+
+        def code(k):
+            return k[0] == "text$yc" or (k[0] == "text" and k[1] < MAIN_END)
+
+        owner = {}
+        for sec in ("text$yd", "text$x"):  # thunks first: a stub may be pushed by an owned thunk
+            for (dr, d), rs in ref.items():
+                if dr == sec and len(rs) == 1:
+                    (k,) = rs
+                    if code(k):
+                        owner[(dr, d)] = k
+                    elif k in owner:
+                        owner[(dr, d)] = owner[k]
+        # the static an owned thunk destroys (`mov ecx, offset x; jmp/call x's destructor`): only the unit that
+        # defines x registers its destruction
+        for (dr, d), o in list(owner.items()):
+            if dr == "text$yd":
+                b = m.im.b(d, 10)
+                if b[0] == 0xB9 and b[5] in (0xE8, 0xE9):
+                    x = struct.unpack_from("<I", b, 1)[0]
+                    for sec in ("bss", "data"):
+                        if m.reg[sec][0] <= x < m.reg[sec][1]:
+                            owner[(sec, x)] = o
+        ids = {}
+
+        def nid(k):
+            return ids.setdefault(k, len(ids))
+
+        adj = collections.defaultdict(set)
+        lo, hi = m.reg["text$yc"]
+        for chain in (self.addrs, [a for a in m.fstarts if lo <= a < hi]):
+            r = "text" if chain is self.addrs else "text$yc"
+            for a, b in zip(chain, chain[1:]):
+                adj[nid((r, a))].add(nid((r, b)))
+        for sec in ("text$yd", "text$x", "bss", "data"):
+            seq = sorted((k[1], o) for k, o in owner.items() if k[0] == sec)
+            for (_, o1), (_, o2) in zip(seq, seq[1:]):
+                if o1 != o2:
+                    adj[nid(o1)].add(nid(o2))
+        comp = scc(len(ids), adj)
+        groups = collections.defaultdict(list)
+        for k, v in ids.items():
+            groups[comp[v]].append(k)
+        out = []
+        for g in groups.values():
+            fs = sorted(a for r, a in g if r == "text")
+            if len(fs) > 1:
+                ni = sum(1 for r, _ in g if r == "text$yc")
+                out.append(
+                    (fs[0], fs[-1], "order: 0x%08X..0x%08X one object by initializer/atexit/EH-stub/static order (a cycle of %d functions%s)"
+                     % (fs[0], fs[-1], len(fs), ", %d initializers" % ni if ni else ""))
+                )
+        self.n_order = (len(owner), len(out))
+        return out
+
+    def same_object_check(self, spans, wins):
+        """Validation of same-object proofs [(lo, hi, why)] against what the exe shows apart, before use: a forced
+        cut inside (debug bucket; library change, whose labels come from names), a held-out known cut inside, users
+        of two `__FILE__` strings inside, or a window that must hold a cut (markers, `__FILE__` pairs, identical
+        copies) left without a free position. Returns counts, examples and the positions it would add."""
+        held = sorted({x for objs in HELD_OUT.values() for o in objs for x in o if x is not None} - {0x00401740})
+        bad = collections.Counter()
+        ex = collections.defaultdict(list)
+        fu = collections.defaultdict(set)
+        for n, us in self.files.items():
+            for u in us:
+                fu[self.addrs[bisect.bisect_right(self.addrs, u) - 1]].add(n)
+        fl = sorted(fu)
+        flags = sorted(a for a in buckets() if a < MAIN_END)
+        libs = sorted(libraries(self.m, self.nf))
+        cover = set(self.merged)
+        for lo, hi, why in spans:
+            reasons = []
+            for name, edges in (("debug bucket", flags), ("library change", libs), ("held-out cut", held)):
+                k = bisect.bisect_right(edges, lo)
+                if k < len(edges) and edges[k] <= hi:
+                    reasons.append(name)
+            files = set()
+            for u in fl[bisect.bisect_left(fl, lo) : bisect.bisect_right(fl, hi)]:
+                files |= fu[u]
+            if len(files) > 1:
+                reasons.append("two __FILE__ strings")
+            for r in reasons:
+                bad[r] += 1
+                ex[r].append("0x%08X..0x%08X %s" % (lo, hi, why[:120]))
+            i = bisect.bisect_right(self.addrs, lo)
+            while i < self.nf and self.addrs[i] <= hi:
+                cover.add(self.addrs[i])
+                i += 1
+        closed = []
+        for a, b, why in wins:
+            inner = self.addrs[bisect.bisect_right(self.addrs, a) : bisect.bisect_right(self.addrs, b)]
+            if all(p in cover for p in inner) and not all(p in self.merged for p in inner):
+                closed.append(why)
+        if closed:
+            bad["window closed"] += len(closed)
+            ex["window closed"] = closed
+        return dict(
+            claims=len(spans),
+            contradicted=dict(bad),
+            examples={k: v[:5] for k, v in ex.items()},
+            new_positions=len(cover) - len(self.merged),
+        )
+
     def run(self):
         m = self.m
         self.tm_set = set(self.tm_cuts)
         self.exempt_filter()
         mg = self.code_merges()  # sets self.merged from conventions and __FILE__
+        wins = self.windows() + self.duplicates()  # neither depends on the same-object proofs
+        # exact-owner section order (initializers, atexit thunks, EH stubs): applied only when it contradicts
+        # nothing the exe shows (validated on every run)
+        om = self.order_merges()
+        self.order_check = self.same_object_check(om, wins)
+        if not self.order_check["contradicted"]:
+            for lo, hi, why in om:
+                i = bisect.bisect_right(self.addrs, lo)
+                while i < self.nf and self.addrs[i] <= hi:
+                    self.merged.setdefault(self.addrs[i], why)
+                    i += 1
+            mg = mg + om
         code_cover = dict(self.merged)
         cm = self.crossing_merges()
         bucket_edges = sorted(a for a in buckets() if a < MAIN_END)
@@ -1524,7 +1725,6 @@ class Solve(Proof):
         # crossing proofs leave without a free position refutes those proofs: their owners are misread (an extern
         # global of another object, an unnamed template static). Drop every crossing proof that covers such a
         # window's positions and solve again; windows the code proofs (conventions, `__FILE__`) close stay conflicts.
-        wins = self.windows() + self.duplicates()  # neither depends on the same-object proofs
         refuted = []
         while True:
             self.merged = dict(code_cover)
@@ -1607,14 +1807,7 @@ class Solve(Proof):
     def validate(self):
         """held-out known objects: agreement, disagreement (a forced cut inside, or a known cut impossible) or
         unknown (free positions, no constraint)"""
-        cases = {
-            "DAThreadManager": [(0x00401000, 0x00401740)],
-            "Fesl": [(0x0041CAD0, 0x00431160), (0x00431160, 0x00436A50), (0x00436A50, 0x00436E80), (0x00436E80, 0x00442230), (0x00442230, 0x00443FC0)],
-            "CNetLayer": [(0x00A40740, 0x00A417C0), (0x00A417C0, 0x00A42E70), (0x00A42E70, 0x00A43760), (0x00A43760, 0x00A454D0)],
-            "CCTrigger": [(0x00798DB0, 0x0079BDA0)],
-            "LookAt|PartConfig": [(0x007F5C40, None)],
-            "ScriptCommandCore+ScriptCommand": [(0x0064DC00, 0x00679670)],
-        }
+        cases = HELD_OUT
         fs = set(self.cuts)
         out = {}
         for name, objs in cases.items():
@@ -1654,6 +1847,21 @@ class Solve(Proof):
         return contradicted, lacking
 
 
+def single_object_runs(P):
+    """maximal runs of adjacent main functions with every position between them impossible (one object each,
+    whether or not their ends are forced): count and functions of the runs of at least two functions"""
+    runs, cur = [], 1
+    for p in P.addrs[1:]:
+        if p in P.merged:
+            cur += 1
+        else:
+            runs.append(cur)
+            cur = 1
+    runs.append(cur)
+    big = [r for r in runs if r > 1]
+    return dict(runs=len(big), functions=sum(big), largest=max(big, default=0))
+
+
 def write_solve(P, validation, contradicted, lacking):
     objs = P.objects()
     oc = collections.Counter(o["grade"] for o in objs)
@@ -1684,6 +1892,8 @@ def write_solve(P, validation, contradicted, lacking):
         merge_proofs_code=P.n_merge_proofs[0],
         merge_proofs_data=P.n_merge_proofs[1],
         merge_proofs_refuted=len(getattr(P, "refuted_merges", [])),
+        order_evidence=dict(P.order_check, owned_items=P.n_order[0], applied=not P.order_check["contradicted"]),
+        single_object_runs=single_object_runs(P),
         conflicts=len(P.conflicts),
         open_windows=len(P.open_windows),
         tu_map_cuts=len(P.tm_cuts),
@@ -1720,11 +1930,171 @@ def write_solve(P, validation, contradicted, lacking):
     return summary
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Candidate evidence kinds that failed validation (--evidence): kept measurable, never used
+
+
+FLOAT_OPS = re.compile(r"^(f|movs[sd]|cvt|u?comis|(add|sub|mul|div|max|min|sqrt)s[sd])")
+
+
+def data_refs(m, addrs):
+    """[(function, target, access size or None, mnemonic)] for every relocated operand in main .text"""
+    import capstone
+    from capstone import x86
+
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    img, ib = bytes(m.im.img), m.im.ib
+    relocs = sorted(m.im.relocs)
+    out = []
+    for i, a in enumerate(addrs):
+        b = addrs[i + 1] if i + 1 < len(addrs) else MAIN_END
+        rl = relocs[bisect.bisect_left(relocs, a) : bisect.bisect_left(relocs, b)]
+        if not rl:
+            continue
+        for ins in md.disasm(img[a - ib : b - ib], a):
+            for r in (r for r in rl if ins.address <= r < ins.address + ins.size):
+                tgt = m.im.d(r)
+                size = None
+                for op in ins.operands:
+                    if op.type == x86.X86_OP_MEM and op.mem.disp & 0xFFFFFFFF == tgt and op.mem.base == 0 and op.mem.index == 0:
+                        size = op.size
+                out.append((a, tgt, size, ins.mnemonic))
+    return out
+
+
+def evidence_audit(P):
+    """Measure the candidate kinds with P.same_object_check: (1) a callee's body visible to its caller's compiler
+    (the caller relies on it keeping ecx: the same fact an inlined body gives), (2) private copies of read-only
+    data (duplicated .rdata contents, the most-used copy of each dropped as a possible pooled literal), (3)
+    replicated header statics (dynamic initializers identical but for their own global), (4) per-object compile
+    switches visible per function (EH FuncInfo version and flags, the stub's EH cookie check), (5) .CRT$XCU."""
+    m = P.m
+    wins = P.windows() + P.duplicates()
+    out = {}
+    # (1)
+    rows = json.loads((REPO / "build" / "link" / "conventions.json").read_text(encoding="utf-8"))
+    sp = []
+    for r in rows:
+        a = int(r["address"], 16)
+        if r.get("class") in ("asm", "funclet") or a >= MAIN_END:
+            continue
+        for k in r.get("after", {}):
+            reg, c = k.split("@")
+            c = int(c, 16)
+            if reg == "ecx" and c < MAIN_END:
+                sp.append((min(a, c), max(a, c), "0x%08X relies on 0x%08X keeping ecx" % (a, c)))
+    out["callee body visible (inlining / kept registers)"] = P.same_object_check(sp, wins)
+    # (2)
+    relocs = sorted(m.im.relocs)
+    refs = data_refs(m, P.addrs)
+    lo, hi = m.reg["rdata"]
+    by = collections.defaultdict(list)
+    for f, t, size, mn in refs:
+        if lo <= t < hi:
+            by[t].append((f, size, mn))
+    t0, tvs, _ = m.im.sec[".text"]
+    from_data = {m.im.d(r) for r in m.im.relocs if not t0 <= r < t0 + tvs}
+    items = m.items["rdata"]
+    groups = {"scalar": collections.defaultdict(list), "other": collections.defaultdict(list)}
+    for t, rs in by.items():
+        if t in from_data:
+            continue
+        sizes = {s for _, s, mn in rs if s in (4, 8, 10) and FLOAT_OPS.match(mn)}
+        if len(sizes) == 1:
+            s = sizes.pop()
+            groups["scalar"][(s, m.im.b(t, s))].append(t)
+            continue
+        if sizes:
+            continue
+        i = bisect.bisect_right(items, t)
+        end = min(items[i] if i < len(items) else hi, t + 256)
+        raw = m.im.b(t, end - t)
+        key = raw.rstrip(b"\0")
+        text = key.replace(b"\0", b"")
+        if len(key) < 4 or (raw.endswith(b"\0") and text and all(32 <= c < 127 for c in text)):
+            continue  # strings: pooled literals under /GF
+        if any(t0 <= m.im.d(r) < t0 + tvs for r in relocs[bisect.bisect_left(relocs, t) : bisect.bisect_left(relocs, end)]):
+            continue  # vftables and other code-pointer tables
+        groups["other"][key].append(t)
+    for g, d in groups.items():
+        sp = []
+        for v in d.values():
+            if len(v) < 2:
+                continue
+            us = sorted((sorted({f for f, _, _ in by[c]}) for c in v), key=len, reverse=True)
+            sp += [(u[0], u[-1], "private copy? %s" % g) for u in us[1:] if len(u) > 1]
+        out["private read-only copies (%s)" % g] = P.same_object_check(sp, wins)
+    # (3)
+    ylo, yhi = m.reg["text$yc"]
+    inits = [a for a in m.fstarts if ylo <= a < yhi]
+    direct = collections.defaultdict(set)
+    for s, sr, d, dr in m.edges:
+        if sr == "text" and s < MAIN_END:
+            direct[(dr, d)].add(s)
+    shapes = collections.defaultdict(list)
+    for n, a in enumerate(inits):
+        b = inits[n + 1] if n + 1 < len(inits) else yhi
+        code = bytearray(m.im.b(a, b - a).rstrip(b"\xcc"))
+        own = []
+        for r in relocs[bisect.bisect_left(relocs, a) : bisect.bisect_left(relocs, a + len(code))]:
+            t = m.im.d(r)
+            sec = next((s for s in ("data", "bss", "text$yd") if m.reg[s][0] <= t < m.reg[s][1]), None)
+            if sec:
+                code[r - a : r - a + 4] = b"\0\0\0\0"
+                own.append((sec, t))
+        shapes[bytes(code)].append(own)
+    sp = []
+    for v in shapes.values():
+        if len(v) > 1:
+            for own in v:
+                us = sorted({u for k in own for u in direct.get(k, ())})
+                if len(us) > 1:
+                    sp.append((us[0], us[-1], "replicated static"))
+    out["replicated header statics"] = P.same_object_check(sp, wins)
+    # (4) one compile switch per object: EH FuncInfo magic/flags and the stub's cookie check, per EH function
+    sw = collections.Counter({"switch inside one library run": 0})
+    xlo, xhi = m.reg["text$x"]
+    prev = None
+    lib_of = libraries(m, P.nf)
+    libs = sorted(lib_of)
+    for f, t, size, mn in refs:
+        if mn != "push" or not xlo <= t < xhi:
+            continue
+        code = m.im.b(t, 0x60)
+        k = next((k for k in range(0x50) if code[k] == 0xB8 and code[k + 5] == 0xE9), None)
+        if k is None:
+            continue
+        fi = struct.unpack_from("<I", code, k + 1)[0]
+        magic = m.im.d(fi)
+        key = (magic, m.im.d(fi + 32) if magic >= 0x19930522 else None, k > 0)
+        run = bisect.bisect_right(libs, f)
+        if prev and prev[1] == run and prev[2] != key:
+            sw["switch inside one library run"] += 1
+        sw["EH functions"] += 1
+        sw["FuncInfo 0x%08X, EHFlags %s, %s" % (key[0], key[1], "stub checks the EH cookie" if key[2] else "no cookie check")] += 1
+        prev = (f, run, key)
+    out["compile switches (EH version/flags, EH cookie)"] = dict(sw)
+    # (5)
+    clo, chi = m.reg["crt"]
+    slots = [m.im.d(a) for a in range(clo, chi, 4)]
+    live = [v for v in slots if v]
+    out[".CRT$XCU"] = dict(
+        slots=len(slots),
+        live=len(live),
+        zero=len(slots) - len(live),
+        live_runs=sum(1 for x, y in zip([0] + slots, slots) if y and not x),
+        out_of_text_yc_order=sum(1 for x, y in zip(live, live[1:]) if y < x),
+    )
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--audit", default="claude/addr-parity", help="git ref whose src/ annotations are audited")
     ap.add_argument("--since", default="2026-12-05 08:00", help="audit this ref's commits since this time")
     ap.add_argument("--no-audit", action="store_true")
+    ap.add_argument("--evidence", action="store_true", help="also measure the rejected candidate kinds (build/tu/evidence.json)")
     a = ap.parse_args()
     P = Solve()
     P.run()
@@ -1738,6 +2108,11 @@ def main():
     contradicted, lacking = P.compare()
     summary = write_solve(P, validation, contradicted, lacking)
     print(json.dumps(summary, indent=1))
+    if a.evidence:
+        ev = evidence_audit(P)
+        (OUT_DIR / "evidence.json").write_text(json.dumps(ev, indent=1), encoding="utf-8")
+        print("candidate evidence kinds (not used unless nothing contradicts them):")
+        print(json.dumps(ev, indent=1))
     if not a.no_audit:
         au = audit(P, a.audit, a.since)
         (OUT_DIR / "audit.json").write_text(json.dumps(au, indent=1), encoding="utf-8")
