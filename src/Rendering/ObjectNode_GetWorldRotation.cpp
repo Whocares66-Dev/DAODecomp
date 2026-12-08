@@ -413,7 +413,7 @@ void GraphicsStructures::ObjectNode::SetFaceFXTransform(const float *rotation4, 
     faceRotation.y = rotation4[1];
     faceRotation.z = rotation4[2];
     faceRotation.w = rotation4[3];
-    *(__m128 *)&faceTranslation = *(const __m128 *)translation4;
+    faceTranslation.simd = *(const __m128 *)translation4;
 }
 
 // FUNCTION: 0x0055E040
@@ -461,8 +461,8 @@ int GraphicsStructures::ObjectNode::GetChildCount()
 // FUNCTION: 0x0055E160
 void GraphicsStructures::ObjectNode::ResetToRestPose()
 {
-    *(__m128 *)&animationTranslation = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
-    *(__m128 *)&faceTranslation = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+    animationTranslation.simd = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+    faceTranslation.simd = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
     Math::VectorUA4f *local = &Math::VectorUA4f(true);
     faceRotation.x = local->x;
     faceRotation.y = local->y;
@@ -868,7 +868,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int m
     }
     __declspec(align(16)) MorphTmp tmp;
     ((Vector3 *)&tmp)->CopyXYZ(&nodeInfo->translation);
-    *(__m128 *)&restTranslation = _mm_add_ps(*(__m128 *)&restTranslation, *(__m128 *)&tmp);
+    restTranslation.v = _mm_add_ps(restTranslation.v, *(__m128 *)&tmp);
     return true;
 }
 

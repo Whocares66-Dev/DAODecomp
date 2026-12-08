@@ -186,9 +186,9 @@ bool NodePositionDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics
     pb.z = 0.0f;
     a->GetWorldPosition(&pa.x);
     b->GetWorldPosition(&pb.x);
-    __m128 r = *(__m128 *)&ref;
-    *(__m128 *)&ref = _mm_sub_ps(*(__m128 *)&pa, r);
-    *(__m128 *)&pb = _mm_sub_ps(*(__m128 *)&pb, r);
+    __m128 r = ref.v;
+    ref.v = _mm_sub_ps(pa.v, r);
+    pb.v = _mm_sub_ps(pb.v, r);
     float dA = (ref.y * ref.y + ref.x * ref.x) + ref.z * ref.z;
     float dB = (pb.y * pb.y + pb.x * pb.x) + pb.z * pb.z;
     return dA > dB;

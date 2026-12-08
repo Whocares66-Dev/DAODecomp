@@ -805,7 +805,7 @@ void Graphics::ISceneInstance::SetPlayerPosition(const Math::Vector4f *position)
 // FUNCTION: 0x005387D0
 void Graphics::ISceneInstance::GetPlayerPosition(Math::Vector4f *outPosition)
 {
-    *(__m128 *)outPosition = *(__m128 *)&playerPosition;
+    outPosition->v = *(__m128 *)&playerPosition;
 }
 
 // FUNCTION: 0x005387F0
@@ -1442,7 +1442,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, IRoomLayout
     rot.w = p[15];
     __declspec(align(16)) Vector3 rv;
     Vector3 *r = Quaternion::RotateVector(&rv, &rot, (Vector3 *)&placement->transform);
-    *(__m128 *)&pos = _mm_add_ps(*(__m128 *)r, *(__m128 *)&pos);
+    pos.v = _mm_add_ps(*(__m128 *)r, pos.v);
     Math::Vector4f dest;
     dest.x = pos.x;
     dest.y = pos.y;

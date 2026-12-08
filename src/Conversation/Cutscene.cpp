@@ -602,14 +602,14 @@ static __forceinline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader
 static __forceinline Math::Vector4f operator+(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f r;
-    *(__m128 *)&r = _mm_add_ps(*(const __m128 *)&a, *(const __m128 *)&b);
+    r.v = _mm_add_ps(a.v, b.v);
     return r;
 }
 
 static __forceinline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f r;
-    *(__m128 *)&r = _mm_sub_ps(*(const __m128 *)&a, *(const __m128 *)&b);
+    r.v = _mm_sub_ps(a.v, b.v);
     return r;
 }
 
@@ -932,7 +932,7 @@ void CutscenePlayer::SetStageSpeaker(unsigned int speakerId)
 // FUNCTION: 0x007CD050
 void CutscenePlayer::SetView(void *position, void *orientation, float fov)
 {
-    *(__m128 *)&viewPosition = *(__m128 *)position;
+    viewPosition.v = *(__m128 *)position;
     float *o = (float *)orientation;
     viewOrientation.x = o[0];
     viewOrientation.y = o[1];
@@ -1228,7 +1228,7 @@ void CutscenePlayer::SetStage(void *position, void *orientation)
 {
     if (stageResRef.size() != 0)
     {
-        *(__m128 *)&stagePosition = *(__m128 *)position;
+        stagePosition.v = *(__m128 *)position;
         float *o = (float *)orientation;
         stageOrientation.x = o[0];
         stageOrientation.y = o[1];
@@ -1240,7 +1240,7 @@ void CutscenePlayer::SetStage(void *position, void *orientation)
 // FUNCTION: 0x007CDC90
 void CutscenePlayer::GetCameraView(void *outPosition, void *outOrientation, float *outFov)
 {
-    *(__m128 *)outPosition = *(__m128 *)&viewPosition;
+    *(__m128 *)outPosition = viewPosition.v;
     float *o = (float *)outOrientation;
     o[0] = viewOrientation.x;
     o[1] = viewOrientation.y;
@@ -2110,7 +2110,7 @@ static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::A
         loc.z = 0.0;
         loc.area = (int)area->CGameObject_data.Get();
         Pathfinding::World *w = app->pathfindingWorld;
-        *(__m128 *)&loc.pos = *(__m128 *)pos;
+        loc.pos.v = *(__m128 *)pos;
         if (w && w->GetCellData(&loc, 0, &cell))
         {
             bVar8 = cell != self->lightSubsetCell;
@@ -2161,14 +2161,14 @@ static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::A
     v.z = pos[2] + local_54;
     if (Vector3::NotEquals((const Vector3 *)&self->soundEmitter.position, (const Vector3 *)&v))
     {
-        *(__m128 *)&self->soundEmitter.position = *(__m128 *)&v;
+        self->soundEmitter.position.v = *(__m128 *)&v;
         self->soundEmitter.dirty = 1;
     }
     if (storeBase != 0)
     {
-        *(__m128 *)&self->basePosition = *(__m128 *)pos;
+        self->basePosition.v = *(__m128 *)pos;
     }
-    *(__m128 *)&self->position = *(__m128 *)pos;
+    self->position.v = *(__m128 *)pos;
 }
 
 } // namespace
@@ -3240,7 +3240,7 @@ char Stage::GetPlacePose(ECBase::ECString *tag, float *position, float *orientat
         def.y = 0.0f;
         def.z = 0.0f;
         def.w = 1.0f;
-        *(__m128 *)position = *(__m128 *)&outv;
+        *(__m128 *)position = outv.v;
         Math::Vector4f *p = local.ReadFloatVector4ById((Math::Vector4f *)rotation, 5, &def);
         orientation[0] = p->x;
         orientation[1] = p->y;
@@ -3687,8 +3687,8 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
             CCCreature *__restrict spk = g_clientExoApp->GetCreatureById(stageSpeakerId);
             if (spk == 0)
                 return false;
-            *(__m128 *)&placement.pos = *(__m128 *)&spk->position;
-            *(__m128 *)&up = _mm_sub_ps(*(__m128 *)&creature->position, *(__m128 *)&placement.pos);
+            *(__m128 *)&placement.pos = spk->position.v;
+            *(__m128 *)&up = _mm_sub_ps(creature->position.v, *(__m128 *)&placement.pos);
             *(__m128 *)&dir = *(__m128 *)Vector3::Normalized((Vector3 *)&placement.q, &up);
         }
         else
@@ -3733,7 +3733,7 @@ void CutscenePlayer::UpdateLodPositions(float t)
         {
             Math::Vector4f p;
             SampleLodPosition((float *)&p, t);
-            *(__m128 *)&cm->streamPoint = *(__m128 *)&p;
+            cm->streamPoint.v = *(__m128 *)&p;
             double time = t + 1.0;
             if (!(runTime > time))
             {

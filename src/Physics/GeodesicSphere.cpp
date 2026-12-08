@@ -29,7 +29,7 @@ Vector3f *GeodesicSphere::GetRandomVertex()
 // The vertex array at +0x0: 16-byte, 16-aligned 3-vectors.
 static inline __m128 *GeodesicSphere_Vertices(const GeodesicSphere *sphere)
 {
-    return (__m128 *)sphere->vertices;
+    return &sphere->vertices->simd;
 }
 
 // FUNCTION: 0x00A3CA10

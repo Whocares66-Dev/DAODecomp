@@ -65,7 +65,7 @@ inline float Distance(Math::Vector4f *point, const Math::Vector4f &position)
     p.y = position.y;
     p.z = position.z;
     AVector3 d;
-    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&p);
+    *(__m128 *)&d = _mm_sub_ps(point->v, *(__m128 *)&p);
     float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
     return (float)sqrt((double)q);
 }
@@ -271,7 +271,7 @@ bool MeleeRing::PointFits(float *point, int areaId, float radius)
     point[2] = world->GetCellHeight(areaId, point);
     AVector3 diff;
     AVector3 dir;
-    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&centre);
+    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)point, centre.v);
     Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&diff);
     float e = (float)fabs((double)Vector3::Elevation((const Vector3 *)&dir));
     if (e <= 60.0)
@@ -493,7 +493,7 @@ void MeleeRing::BuildPlaces()
                 p->x = 0.0f;
                 p->y = 0.0f;
                 p->z = 0.0f;
-                *(__m128 *)p = *(__m128 *)tmp;
+                p->v = *(__m128 *)tmp;
             }
             else
             {
@@ -581,7 +581,7 @@ Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *param_1, unsigned int *pa
         pp = ((Math::Vector4f **)corners.data) + i1;
     (*pp)->Add(&b, (const Math::Vector4f *)this);
 
-    *(__m128 *)&r = _mm_add_ps(*(__m128 *)&a, *(__m128 *)&b);
+    r.v = _mm_add_ps(a.v, b.v);
     Vector3::DivideScalar(&param_1->x, &r.x, 2.0f);
     return param_1;
 }
@@ -603,7 +603,7 @@ bool MeleeRing::PlaceFacesAway(unsigned int *index, const Math::Vector4f *point)
     PlaceFacesAwayPair t;
     PlaceDirection((Vector3 *)&t.dir, index);
     __declspec(align(16)) Math::Vector4f diff;
-    *(__m128 *)&diff = _mm_sub_ps(*(const __m128 *)point, *(const __m128 *)&centre);
+    diff.v = _mm_sub_ps(point->v, centre.v);
     Vector3::Normalized((Vector3 *)&t.norm, (const Vector3 *)&diff);
     dot = t.dir.x * t.norm.x + t.norm.y * t.dir.y + t.norm.z * t.dir.z;
     if (dot < 0.0f)
@@ -699,7 +699,7 @@ unsigned int MeleeRing::WidthInPlaces(float width)
     tmp[1] = d[1] * r;
     tmp[2] = r * d[2];
     Math::Vector4f sum;
-    sum.v = _mm_add_ps(*(__m128 *)&centre, _mm_load_ps(tmp));
+    sum.v = _mm_add_ps(centre.v, _mm_load_ps(tmp));
     for (; i < places.Size(); ++i)
     {
         MeleeRing::Place **slot = &PlaceSlot(i);
@@ -740,10 +740,10 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
     sc.z = dir.z * den;
 
     AVector3 pt;
-    *(__m128 *)&pt = _mm_add_ps(*(__m128 *)&centre, *(__m128 *)&sc);
+    *(__m128 *)&pt = _mm_add_ps(centre.v, *(__m128 *)&sc);
     if (PointFits((float *)&pt, areaId, space))
     {
-        *(__m128 *)o = *(__m128 *)&pt;
+        o->v = *(__m128 *)&pt;
         return true;
     }
     if (nearOK)
@@ -758,7 +758,7 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
             do
             {
                 AVector3 sc2;
-                Math::Vector4f c = MakeVector4f(*(__m128 *)&centre);
+                Math::Vector4f c = MakeVector4f(centre.v);
                 sc2.x = *(volatile float *)&dir.x * r;
                 sc2.y = *(volatile float *)&dir.y * r;
                 sc2.z = dir.z * r;
@@ -766,7 +766,7 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
                 *(__m128 *)&pt = c.v;
                 if (PointFits((float *)&pt, areaId, space))
                 {
-                    *(__m128 *)o = *(__m128 *)&pt;
+                    o->v = *(__m128 *)&pt;
                     return true;
                 }
                 r = r - fVar2;
@@ -826,7 +826,7 @@ static inline float RingDistance(const Math::Vector4f *point, const Math::Vector
     p.y = position.y;
     p.z = position.z;
     __declspec(align(16)) Math::Vector4f d;
-    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&p);
+    d.v = _mm_sub_ps(point->v, p.v);
     float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
     return sqrtf(q);
 }
@@ -978,7 +978,7 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
         float standRadius = (radius - 0.10000000149011612) + space + offset;
         unsigned int width = WidthInPlaces((radius / standRadius) * space);
         unsigned int centrePlace = PlaceOfPoint(&point);
-        *(__m128 *)&point = _mm_sub_ps(_mm_load_ps(&point.x), *(__m128 *)&centre);
+        point.v = _mm_sub_ps(_mm_load_ps(&point.x), centre.v);
         float distance = sqrtf(point.x * point.x + point.y * point.y + point.z * point.z);
         bool nearOK = distance < standRadius;
         unsigned int span = width - 1;
@@ -1157,7 +1157,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
         float r = this->radius;
 
         Math::Vector4f *np = Vector3::Normalized(&copy, &d);
-        __m128 base = *(const __m128 *)&centre;
+        __m128 base = centre.v;
         float sx = np->x * r;
         struct
         {
@@ -1168,7 +1168,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
         d.x = sx;
         d.y = scaled.y;
         d.z = scaled.z;
-        _mm_store_ps((float *)&q, _mm_add_ps(base, *(const __m128 *)&d));
+        _mm_store_ps((float *)&q, _mm_add_ps(base, d.v));
     }
     markPlaces(id, p, q, radius, dist);
 }

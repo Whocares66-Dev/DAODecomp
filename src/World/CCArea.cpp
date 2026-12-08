@@ -4644,7 +4644,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
         {
             target.z = clearance + pos.z;
         }
-        if (!RaycastAllSegmentWalk((__m128 *)&pos, (__m128 *)&target, (__m128 *)&firstHit, (__m128 *)&hit,
+        if (!RaycastAllSegmentWalk((__m128 *)&pos, &target.v, (__m128 *)&firstHit, (__m128 *)&hit,
                                    collision))
         {
             result = -1;

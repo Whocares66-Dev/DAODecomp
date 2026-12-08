@@ -348,7 +348,7 @@ void MovementPath::HoldAtWaypoint()
         Vector3 *src = p->GetWaypoint(index);
         AlignedVec4 local;
         ((::Vector3 *)&local)->CopyXYZ(&src->x);
-        *(__m128 *)&heldWaypoint = *(__m128 *)&local;
+        heldWaypoint.v = *(__m128 *)&local;
         holdState = 1;
         return;
     }

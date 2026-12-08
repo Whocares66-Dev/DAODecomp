@@ -1194,14 +1194,14 @@ Vector3 *CSSubActionHandler::PlainApproachGoal(Vector3 *out, CCArea *area, CCCre
         Math::Vector4f neg;
     } vectors;
     Math::Vector4f d;
-    d.v = _mm_sub_ps(creature->position.v, *(__m128 *)pl);
+    d.v = _mm_sub_ps(creature->position.v, pl->v);
     CCCreature *c = creature;
     d.z = 0.0;
     Vector3::Normalized((Vector3 *)&vectors.n, (const Vector3 *)&d);
     float zero = 0.0f;
     float lenSq = d.x * d.x + d.y * d.y + zero * zero;
     float len = sqrtf(lenSq);
-    __m128 base = *(__m128 *)pl;
+    __m128 base = pl->v;
     d.x = vectors.n.x * distance;
     d.y = vectors.n.y * distance;
     d.z = vectors.n.z * distance;
@@ -1636,7 +1636,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         if (area == creature->GetArea())
         {
             creature->SetPosition(&v.outPos, false);
-            creature->SetOrientation((const __m128 *)&v.facing);
+            creature->SetOrientation(&v.facing.v);
             creature->ReattachAreasOfEffect(&v.outPos,
                                             area->CGameObject_data.Get());
             return 1;
@@ -1735,7 +1735,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
                 if (player == 0)
                     c->ReattachAreasOfEffect(&v.out, area->CGameObject_data.Get());
             }
-            c->SetOrientation((__m128 *)&v.a1);
+            c->SetOrientation(&v.a1.v);
             return 1;
         }
         c->Movement()->Clear();
@@ -3552,7 +3552,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                             if (AngleBetweenSwingVec4((const Vector3 *)&c->orientation,
                                                       NormalizeSwingVec4(StrikeOffset(*(const Math::Vector4f *)p, spot))) <
                                 30.0)
-                                cc->StartRootMotionLunge((__m128 *)&spot);
+                                cc->StartRootMotionLunge(&spot.v);
                         }
                     }
                     else
@@ -4393,7 +4393,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
                 if (!target->MeleeRingSpot(targetId, &spot, distance, true, 0))
                     return -5;
                 Math::Vector4f delta;
-                delta.v = _mm_sub_ps(*(__m128 *)old, spot.v);
+                delta.v = _mm_sub_ps(old->v, spot.v);
                 moved = Vector3::LengthSquared2D(&delta.x) > 0.01f;
             }
             if (moved)

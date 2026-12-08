@@ -1296,7 +1296,7 @@ void GameModeExplore::UpdatePlayerSteering(float dt)
 // FUNCTION: 0x0070BE80
 int GameModeExplore::MoveTo(int id, const Math::Vector4f *dest, int mode)
 {
-    *(__m128 *)&lastMoveDestination = *(const __m128 *)dest;
+    lastMoveDestination.simd = dest->v;
     int result = 0;
     CCCreature *c = g_clientExoApp->GetCreatureById(id);
     if (c != 0 && c->IsDead() == 0 && c->playerSteering != 0)
@@ -3093,9 +3093,9 @@ void GameModeExplore::UpdateAim()
         bool outOfReach = false;
         CCObject *object = g_clientExoApp->GetObjectById(id);
         if (object)
-            *(__m128 *)&pos = *(__m128 *)&object->position;
+            pos.v = object->position.v;
         else if (record)
-            *(__m128 *)&pos = *(__m128 *)&record->position;
+            pos.v = record->position.v;
         CCCreature *creature = g_clientExoApp->GetControlledCreature();
         if (creature)
         {
@@ -3115,7 +3115,7 @@ void GameModeExplore::UpdateAim()
                 outOfReach = false;
             if (g_abilityTargeting.shape == 1)
             {
-                *(__m128 *)&g_abilityTargeting.center = *(__m128 *)&pos;
+                g_abilityTargeting.center.v = pos.v;
                 Vector3f::Zero();
             }
             else
@@ -3127,11 +3127,11 @@ void GameModeExplore::UpdateAim()
                     MarkAimedArea();
                     return;
                 }
-                *(__m128 *)&g_abilityTargeting.center = *(__m128 *)&creature->position;
+                g_abilityTargeting.center.v = creature->position.v;
                 pos.z = g_abilityTargeting.center.z;
                 __declspec(align(16)) Math::Vector4f difference;
-                *(__m128 *)&difference = _mm_sub_ps(*(__m128 *)&g_abilityTargeting.center, *(__m128 *)&pos);
-                *(__m128 *)&g_abilityTargeting.direction =
+                difference.v = _mm_sub_ps(g_abilityTargeting.center.v, pos.v);
+                g_abilityTargeting.direction.v =
                     *(__m128 *)Vector3::Normalized((Vector3 *)&pos, (const Vector3 *)&difference);
             }
         }
@@ -3373,9 +3373,9 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
             Math::Vector4f *p = &o->position;
             if (Math::Vector4f::Distance2D(&point, p) > values.radius)
             {
-                *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&point, *(__m128 *)p);
+                diff.v = _mm_sub_ps(point.v, p->v);
                 __declspec(align(16)) Vector3 norm;
-                *(__m128 *)&point = _mm_add_ps(
+                point.v = _mm_add_ps(
                     _mm_load_ps((const float *)p),
                     _mm_load_ps((const float *)((Math::Vector4f *)Vector3::Scale3(
                         &diff, (const float *)Vector3::Normalized(&norm, (const Vector3 *)&diff), values.radius))));

@@ -433,7 +433,7 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
     cross.y = zaxis.z;
     cross.z = zaxis.z;
     cross.w = 1.0f;
-    *(__m128 *)&zdown = _mm_mul_ps(*(__m128 *)&zdown, *(__m128 *)&cross);
+    zdown.v = _mm_mul_ps(zdown.v, cross.v);
     cross.x = -0.0f;
     cross.y = -0.0f;
     cross.z = 1.0f;

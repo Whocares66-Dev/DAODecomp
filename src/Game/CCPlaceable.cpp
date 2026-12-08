@@ -899,7 +899,7 @@ bool CCPlaceable::OnAnimationEvent(void *eventPtr, bool skip)
                     v.x = center.x;
                     v.y = center.y;
                     v.z = center.z;
-                    *(__m128 *)&pos = *(__m128 *)&v;
+                    pos.v = v.simd;
                 }
             }
             SoundManager::Get()->PlayOneShot(&sound, &pos, false, 0);
@@ -1577,22 +1577,22 @@ bool CCPlaceable::Covers(float *point)
                 float &y3 = pts.At(3)->y;
                 y3 = (volatile float &)y3 + half;
                 RotationFrame frame((Vector3 *)&orientation);
-                *(__m128 *)&tmp =
+                tmp.v =
                     _mm_add_ps(*(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(0)),
-                               *(__m128 *)&position);
-                *(__m128 *)pts.At(0) = *(__m128 *)&tmp;
-                *(__m128 *)&tmp =
+                               position.v);
+                *(__m128 *)pts.At(0) = tmp.v;
+                tmp.v =
                     _mm_add_ps(*(__m128 *)&position,
                                *(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(1)));
-                *(__m128 *)pts.At(1) = *(__m128 *)&tmp;
-                *(__m128 *)&tmp =
+                *(__m128 *)pts.At(1) = tmp.v;
+                tmp.v =
                     _mm_add_ps(*(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(2)),
                                *(__m128 *)&position);
-                *(__m128 *)pts.At(2) = *(__m128 *)&tmp;
-                *(__m128 *)&tmp =
-                    _mm_add_ps(*(__m128 *)&position,
+                *(__m128 *)pts.At(2) = tmp.v;
+                tmp.v =
+                    _mm_add_ps(position.v,
                                *(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(3)));
-                *(__m128 *)pts.At(3) = *(__m128 *)&tmp;
+                *(__m128 *)pts.At(3) = tmp.v;
                 return Geometry::PointInPolygon2D(point, &pts);
             }
         }
@@ -2291,7 +2291,7 @@ void CCPlaceable::AddToScene(void *scene)
             cell.y = 0.0f;
             cell.z = 0.0f;
             cell.area = (int)area->CGameObject_data.Get();
-            *(__m128 *)&cell.pos = position.v;
+            cell.pos.v = position.v;
             world->GetCellData(&cell, 0, &local_44);
         }
         anim->SetFlaggedMeshValue(local_44);

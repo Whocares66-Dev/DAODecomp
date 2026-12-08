@@ -185,10 +185,10 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(void *outContext,
                                                                const float *v2, const float *v3)
 {
     EmitterUpdateContext *ctx = (EmitterUpdateContext *)outContext;
-    *(__m128 *)&ctx->vectors[1] = *(const __m128 *)v1;
-    *(__m128 *)&ctx->vectors[3] = *(const __m128 *)v3;
-    *(__m128 *)&ctx->vectors[2] = *(const __m128 *)v2;
-    *(__m128 *)&ctx->vectors[0] = *(const __m128 *)v0;
+    ctx->vectors[1].v = *(const __m128 *)v1;
+    ctx->vectors[3].v = *(const __m128 *)v3;
+    ctx->vectors[2].v = *(const __m128 *)v2;
+    ctx->vectors[0].v = *(const __m128 *)v0;
     if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
     {
         ctx->inheritsMotion = 1;
@@ -1145,11 +1145,11 @@ GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter(Object *owner, ObjectNo
     Math::Vector4f *upper = &boundsMax;
     {
         Vector3f t(Vector3(-s_infinity, -s_infinity, -s_infinity));
-        lower->v = *(const __m128 *)&t;
+        lower->v = t.simd;
     }
     {
         Vector3f t(Vector3(s_infinity, s_infinity, s_infinity));
-        upper->v = *(const __m128 *)&t;
+        upper->v = t.simd;
     }
     b4ec = false;
     updateTask = new EmitterUpdateTask(this);

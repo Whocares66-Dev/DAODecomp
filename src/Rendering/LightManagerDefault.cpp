@@ -518,7 +518,7 @@ void Renderer::LightManagerDefault::PrepareFrame()
     {
         if (lay->type == 1)
         {
-            *(__m128 *)&shadowDirection = *(__m128 *)&lay->sunDir;
+            shadowDirection.v = *(__m128 *)&lay->sunDir;
             return;
         }
         if (lay->type == 2)
@@ -608,7 +608,7 @@ void Renderer::LightManagerDefault::BoundsOf(Graphics::IBaseObject *owner, Graph
             renderable->GetWorldPosition(&c.x);
         }
     }
-    *(__m128 *)outCentre = *(__m128 *)&c;
+    *(__m128 *)outCentre = c.v;
     *outRadius = r;
 }
 
@@ -1226,7 +1226,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         if (fabs(centre.x - position.x) > 0.001f || fabs(centre.y - position.y) > 0.001f ||
             fabs(centre.z - position.z) > 0.001f)
         {
-            *(__m128 *)&direction = _mm_sub_ps(*(__m128 *)&centre, *(__m128 *)&position);
+            direction.v = _mm_sub_ps(centre.v, position.v);
             Math::Vector4f result;
             Math::Vector4f *normalized = Vector3::Normalized(&result, &direction);
             sun = SunDirection(normalized->x, normalized->y, normalized->z);

@@ -241,7 +241,7 @@ bool Physics::PhysicsManager::IsDebugVisualizationEnabled()
 // FUNCTION: 0x00818CA0
 void Physics::PhysicsManager::SetDebugRenderOrigin(const __m128 *origin)
 {
-    *reinterpret_cast<__m128 *>(&debugRenderOrigin) = *origin;
+    debugRenderOrigin.simd = *origin;
 }
 
 // FUNCTION: 0x00818CC0

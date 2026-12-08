@@ -289,12 +289,12 @@ void Floaty::Update(float dt)
     pos.z = 0.0f;
     if (useFixedWorldPosition)
     {
-        *(__m128 *)&pos = *(__m128 *)&fixedWorldPosition;
+        pos.v = *(__m128 *)&fixedWorldPosition;
     }
     else
     {
         CCObject *obj = static_cast<CCObject *>(targetObject);
-        *(__m128 *)&pos = *(__m128 *)&obj->position;
+        pos.v = obj->position.v;
         pos.z = (float)(obj->GetHeight(false) + 0.10000000149011612 + pos.z);
     }
     Vector3 local40;

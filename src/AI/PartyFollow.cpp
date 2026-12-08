@@ -68,7 +68,7 @@ float PartyFollow::GetSlotLength(int slot)
         zero.y = 0.0f;
         zero.z = 0.0f;
         Math::Vector4f d;
-        *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&zero, *(__m128 *)&pos);
+        d.v = _mm_sub_ps(zero.v, pos.v);
         float sum = d.x * d.x + d.y * d.y + zero.z * zero.z;
         float len = (float)sqrt(sum);
         result = len;
@@ -196,7 +196,7 @@ float *PartyFollow::WouldBeLocation(float *out, CCCreature *followerObject, CCCr
     {
         Math::Vector4f dir;
         Math::Vector4f pos;
-        *(__m128 *)&dir = leader->movementController.movementDirection.v;
+        dir.v = leader->movementController.movementDirection.v;
         pos.x = leader->position.x;
         pos.y = leader->position.y;
         pos.z = leader->position.z;
@@ -205,7 +205,7 @@ float *PartyFollow::WouldBeLocation(float *out, CCCreature *followerObject, CCCr
         static const double s_minUnitDirectionLength = 0.99f;
         if (len < s_minUnitDirectionLength)
         {
-            *(__m128 *)&dir = leader->orientation.v;
+            dir.v = leader->orientation.v;
         }
         unsigned int objectId = leader->CGameObject_data.Get();
         PartyFollow::SlotLocation(objectId, (float *)&pos, (float *)&dir, slot, follower, follower->GetArea(), out,

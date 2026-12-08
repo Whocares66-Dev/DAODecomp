@@ -1348,13 +1348,13 @@ void CClientExoApp::UpdateSoundListener()
         CameraRig *cam = GetCamera();
         if (cam != 0)
         {
-            *(__m128 *)&f.pos = cam->finalPosition.v;
+            f.pos.v = cam->finalPosition.v;
             if (mode != 6 && mode != 12)
             {
                 CCCreature *creature = GetControlledCreature();
                 if (creature != 0)
                 {
-                    *(__m128 *)&f.vel = creature->position.v;
+                    f.vel.v = creature->position.v;
                     f.vel.z = f.vel.z + 1.7999999523162842;
                     moved = true;
                 }

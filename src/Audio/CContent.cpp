@@ -36,8 +36,8 @@ void EclipsePrivate::CContentRenderer::SetListenerPosition(const float *position
 // FUNCTION: 0x005BDD20
 void EclipsePrivate::CContentRenderer::SetListenerOrientation(const float *forward, const float *up)
 {
-    *(__m128 *)&this->listenerUp = *(const __m128 *)up;
-    *(__m128 *)&this->listenerForward = *(const __m128 *)forward;
+    this->listenerUp.v = *(const __m128 *)up;
+    this->listenerForward.v = *(const __m128 *)forward;
 }
 
 // The exe shares this with other identical functions (0x00738C90).

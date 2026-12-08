@@ -31,13 +31,13 @@ static inline void scaleAxis(Math::Vector4f &axis, float scale, Math::Vector4f &
     factors.x = scale;
     factors.y = scale;
     factors.z = scale;
-    *(__m128 *)&axis = _mm_mul_ps(*(__m128 *)&axis, *(__m128 *)&factors);
+    axis.v = _mm_mul_ps(axis.v, factors.v);
 }
 
 static inline void scaleIn(Math::Vector4f &a, float s, Math::Vector4f &b)
 {
     SetVector(b, s, s, s, 1);
-    *(__m128 *)&a = _mm_mul_ps(*(__m128 *)&a, *(__m128 *)&b);
+    a.v = _mm_mul_ps(a.v, b.v);
 }
 
 static inline void scaleTo(Math::Vector4f &out, const Math::Vector4f &a, float s, Math::Vector4f &b)
@@ -51,7 +51,7 @@ static inline void scaleToAngular(Math::Vector4f &out, const Math::Vector4f &a, 
     SetVector(out, a.x, a.y, a.z, a.w);
     __m128 lhs = _mm_load_ps(&out.x);
     SetVector(b, s, s, s, 1);
-    *(__m128 *)&out = _mm_mul_ps(*(__m128 *)&b, lhs);
+    out.v = _mm_mul_ps(b.v, lhs);
 }
 
 static inline void copy4(AtmosphereVec4 &a, const Math::Vector4f *b)

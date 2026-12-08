@@ -485,8 +485,8 @@ __forceinline float Distance(const __m128 *a, const __m128 *b)
 // FUNCTION: 0x0076F470
 void CameraControllerExplore::EaseFocusBackToTarget(CCObject *target)
 {
-    const __m128 *to = (const __m128 *)&target->position;
-    const __m128 *from = (const __m128 *)&focus;
+    const __m128 *to = &target->position.v;
+    const __m128 *from = &focus.v;
     float dist = Distance(to, from);
     if (dist <= 60.0)
     {
@@ -1398,13 +1398,13 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
             if (inView)
             {
                 rig->orientation.GetYAxis(reinterpret_cast<Vector3 *>(&local));
-                *(__m128 *)&flatForward = *(__m128 *)&local;
+                flatForward.v = local.v;
                 flatForward.z = 0.0f;
                 Math::Vector4f *n = Vector3::Normalized(&local, &flatForward);
-                *(__m128 *)&flatForward = *(__m128 *)n;
+                flatForward.v = n->v;
                 Vector3 *uz = (Vector3 *)&Vector3f::UnitZ();
                 Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward, (Vector3 *)uz);
-                *(__m128 *)&flatRight = *(__m128 *)c;
+                flatRight.v = *(__m128 *)c;
                 local30 = 65505.0f;
                 x = 0;
                 y = 0;

@@ -194,11 +194,11 @@ float *Math::Matrix4x4f::InverseRigid(float *out)
     Transpose((Matrix4x4f *)out);
     Matrix4x4f *m = (Matrix4x4f *)out;
     __declspec(align(16)) Vector4f p;
-    *(__m128 *)&p = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out));
+    p.v = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out));
     out[3] = p.x + p.y + p.z + p.w;
-    *(__m128 *)&p = _mm_mul_ps(*(const __m128 *)&t.x, _mm_load_ps(out + 4));
+    p.v = _mm_mul_ps(*(const __m128 *)&t.x, _mm_load_ps(out + 4));
     out[7] = p.x + p.y + p.z + p.w;
-    *(__m128 *)&p = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out + 8));
+    p.v = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out + 8));
     out[11] = p.x + p.y + p.z + p.w;
     m->row3.x = 0.0f;
     m->row3.y = 0.0f;

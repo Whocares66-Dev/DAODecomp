@@ -163,9 +163,9 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
         p.z = object->position.z;
         if (offset != 0)
         {
-            __m128 a = *(__m128 *)&p;
-            __m128 b = *(const __m128 *)offset;
-            *(__m128 *)&p = _mm_add_ps(b, a);
+            __m128 a = p.v;
+            __m128 b = offset->v;
+            p.v = _mm_add_ps(b, a);
         }
         int sx = 0;
         int sy = 0;

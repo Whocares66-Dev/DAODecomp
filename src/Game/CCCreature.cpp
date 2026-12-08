@@ -2876,7 +2876,7 @@ void CCCreature::CreateCoarseSelectionActor()
                                 Math::VectorUA4f(true));
                             float h2 = GetHeight(false);
                             __declspec(align(16)) Math::Vector4f offset(0.0f, 0.0f, h2);
-                            _mm_store_ps(&rb->position.x, _mm_add_ps(position.v, *(__m128 *)&offset));
+                            _mm_store_ps(&rb->position.x, _mm_add_ps(position.v, offset.v));
                             if (rb != 0)
                             {
                                 rb->SetName(s_actorName);
@@ -3659,14 +3659,14 @@ void CCCreature::UpdateMeleeRingCentre(int ringIndex)
     }
     else
     {
-        base = *(__m128 *)&p;
+        base = p.v;
     }
     float off = ring->offset;
     __declspec(align(16)) Math::Vector4f d;
     d.x = orientation.x * off;
     d.y = orientation.y * off;
     d.z = orientation.z * off;
-    *(__m128 *)&ring->centre = _mm_add_ps(base, *(__m128 *)&d);
+    ring->centre.v = _mm_add_ps(base, d.v);
 }
 
 // From src/Game/0x006A3150_CCCreature_ApplyRootMotion.cpp
@@ -3774,7 +3774,7 @@ void CCCreature::ApplyRootMotion(float dt)
     orient.z = orientation.z;
     unsigned char moved = rm->Update(&velCopy, &orient, (int)(dt * 1000.0));
     if (moved)
-        *(__m128 *)&pos = *(__m128 *)rm;
+        pos.v = *(__m128 *)rm;
     SyncAlign *sa = &syncAlign;
     SyncRecord *rec = sa->record;
     bool bVar3;
@@ -3813,20 +3813,20 @@ void CCCreature::ApplyRootMotion(float dt)
                                Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(Vector3 *)&orient), 0.0f, 0.0f)),
                            -1.0f, &goalPos, &goalRot);
             float *fp = Vector3::FromAngle(&angles.x, Quaternion::Yaw(&goalRot));
-            *(__m128 *)&vel = *(__m128 *)fp;
+            vel.v = *(__m128 *)fp;
             outRot.NormalizedW(&goalPos.x);
         }
         else
         {
-            *(__m128 *)&outRot = *(__m128 *)&velCopy;
-            *(__m128 *)&vel = *(__m128 *)&orient;
+            outRot.v = velCopy.v;
+            vel.v = orient.v;
         }
     }
     else
     {
         sa->AdjustRootMotion(dt, &modelA, &modelB, &rot, &qStack58);
         float *fp = Vector3::FromAngle(&stepPos.x, Quaternion::Yaw(&qStack58));
-        *(__m128 *)&vel = *(__m128 *)fp;
+        vel.v = *(__m128 *)fp;
         outRot.NormalizedW(&rot.x);
     }
     RefreshGroundCache();
@@ -3837,8 +3837,8 @@ void CCCreature::ApplyRootMotion(float dt)
         SetPosition(&outRot, false);
     vel.z = 0.0f;
     Vector3 *nv = Vector3::Normalized((Vector3 *)&angles, (const Vector3 *)&vel);
-    *(__m128 *)&vel = *(__m128 *)nv;
-    SetOrientation((const __m128 *)&vel);
+    vel.v = *(__m128 *)nv;
+    SetOrientation(&vel.v);
     rec = sa->record;
     if (rec != 0 && rec->rate < -1e-06f)
     {
@@ -4147,7 +4147,7 @@ void CCCreature::StartRootMotionLunge(__m128 *pos)
             anim->rootMotion.hasTargetPosition = 0;
             anim->rootMotion.hasTargetYaw = 0;
             anim->rootMotion.runWithoutClip = 1;
-            *(__m128 *)&anim->rootMotion.targetPosition = *pos;
+            anim->rootMotion.targetPosition.v = *pos;
             anim->rootMotion.hasTargetPosition = 1;
             anim->rootMotion.endTimeMs = 0x1f4;
         }
@@ -5885,7 +5885,7 @@ int CCCreature::PathBlocker()
             if (pl != 0)
             {
                 __declspec(align(16)) Math::Vector4f diff;
-                *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, pl->position.v);
+                diff.v = _mm_sub_ps(pos.v, pl->position.v);
                 float dsq = (diff.y * diff.y + diff.x * diff.x) + diff.z * diff.z;
                 if (dsq <= s_blockerDistanceSquared)
                 {
@@ -5998,7 +5998,7 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                         diff.y = ring->centre.y;
                         diff.z = ring->centre.z;
                         radius = ring->radius;
-                        *(__m128 *)&tp = *(__m128 *)&diff;
+                        tp.v = diff.v;
                     }
                 }
                 if (!HasRangedWeapon())
@@ -6018,7 +6018,7 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                             if (checkFacing)
                             {
                                 __declspec(align(16)) Math::Vector4f a;
-                                *(__m128 *)&diff =
+                                diff.v =
                                     _mm_sub_ps(*(__m128 *)static_cast<const Math::Vector4f *volatile &>(tpos),
                                                this->position.v);
                                 Vector3::Normalized(&a, &diff);
@@ -6641,12 +6641,12 @@ float *CCCreature::UpdateMapIconPosition(float dt)
         pos.y = position.y;
         pos.z = 0.0f;
         Math::Vector4f diff;
-        *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&mapIconPosition, *(__m128 *)&pos);
+        diff.v = _mm_sub_ps(mapIconPosition.v, pos.v);
         float zero = 0.0f;
         float dist = sqrtf(diff.x * diff.x + diff.y * diff.y + zero * zero);
         if (dist > 10.0f)
         {
-            *(__m128 *)&mapIconPosition = *(__m128 *)&pos;
+            mapIconPosition.v = pos.v;
             return &mapIconPosition.x;
         }
         float speed = 10.0f;
@@ -6658,7 +6658,7 @@ float *CCCreature::UpdateMapIconPosition(float dt)
                         ? ((((speed * dt) / dist) > 0.0f) ? ((speed * dt) / dist) : 0.0f)
                         : 1.0f);
         float *r = Vector3::Lerp((float *)&diff, (float *)&mapIconPosition, (float *)&pos, t2);
-        *(__m128 *)&mapIconPosition = *(__m128 *)r;
+        mapIconPosition.v = *(__m128 *)r;
         return &mapIconPosition.x;
     }
     _ReadWriteBarrier();
@@ -6788,7 +6788,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
         {
             if (static_cast<SEffectsHolder *>(this)->GetAnimation() != 0)
             {
-                *(__m128 *)&local = *(__m128 *)((AnimBaseWield *)static_cast<SEffectsHolder *>(this)->GetAnimation())
+                local.v = *(__m128 *)((AnimBaseWield *)static_cast<SEffectsHolder *>(this)->GetAnimation())
                                          ->GetPosition(&buf);
                 CCArea *area = GetArea();
                 if (area != 0)
@@ -7116,7 +7116,7 @@ bool CCCreature::PlayMissEvadeReaction(void *event, AttackRecord *handRecord)
                 if (!self->InStrikingReach(c))
                     reach = false;
                 __declspec(align(16)) Math::Vector4f d;
-                *(__m128 *)&d = _mm_sub_ps(position.v, c->position.v);
+                d.v = _mm_sub_ps(position.v, c->position.v);
                 __declspec(align(16)) Math::Vector4f n;
                 Vector3::Normalized(&n, &d);
                 float angle = Vector3::AngleBetween((const Vector3 *)&c->orientation, (const Vector3 *)&n);
@@ -7600,11 +7600,11 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
     {
         __declspec(align(16)) Math::Vector4f n1;
         __m128 dirv = *(__m128 *)dir;
-        *(__m128 *)&diff = _mm_sub_ps(other->position.v, dirv);
+        diff.v = _mm_sub_ps(other->position.v, dirv);
         Vector3::Normalized(&n1, &diff);
-        *(__m128 *)&diff = _mm_sub_ps(other->position.v, position.v);
+        diff.v = _mm_sub_ps(other->position.v, position.v);
         Vector3::Normalized(&n2, &diff);
-        *(__m128 *)&n2 = _mm_add_ps(*(__m128 *)&n1, *(__m128 *)&n2);
+        n2.v = _mm_add_ps(n1.v, n2.v);
     }
     double ps1 = PersonalSpace();
     float radius = (float)(other->PersonalSpace() + ps1);
@@ -7616,7 +7616,7 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
     diff.x = 0.0f;
     diff.y = 0.0f;
     diff.z = 0.0f;
-    *(__m128 *)&target = _mm_add_ps(*(__m128 *)&prod, *(__m128 *)dir);
+    target.v = _mm_add_ps(prod.v, *(__m128 *)dir);
 
     CCArea *area = Area();
     if (area != 0)
@@ -9145,8 +9145,8 @@ void CCCreature::UpdateControllerExtents()
                         }
                     }
                     float *p = pc->GetDebugPosition(&tmp.x);
-                    *(__m128 *)&a = *(__m128 *)p;
-                    *(__m128 *)&b = *(__m128 *)&a;
+                    a.v = *(__m128 *)p;
+                    b.v = a.v;
                     a.z += height * 0.5;
                     b.z -= height * 0.5;
                     overlaps = scene->OverlapCapsule(&b.x, &a.x, radius, 0x11024, 0, &filter);
@@ -9223,17 +9223,17 @@ bool CCCreature::ControllerOverlaps(void *position)
 
                 if (position != 0)
                 {
-                    *(__m128 *)&a = *(__m128 *)position;
+                    a.v = *(__m128 *)position;
                     a.z = controllerCenterY + a.z;
                 }
                 else
                 {
                     Math::Vector4f t;
-                    *(__m128 *)&a = *(__m128 *)ctrl->GetDebugPosition(&t.x);
+                    a.v = *(__m128 *)ctrl->GetDebugPosition(&t.x);
                 }
 
                 double half = height * 0.5;
-                *(__m128 *)&b = *(__m128 *)&a;
+                b.v = a.v;
                 a.z = a.z + half;
                 b.z = b.z - half;
 
@@ -10412,7 +10412,7 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
         loc.orientation.y = 0.0f;
         loc.orientation.z = 0.0f;
         loc.areaId = area->CGameObject_data.Get();
-        *(__m128 *)&loc.position = *(__m128 *)pos;
+        loc.position.v = pos->v;
         g_clientExoApp->pathfindingWorld->GetCellData(&loc, &soundRow, &lightSubset);
         surfaceSoundRow = soundRow;
         Movement()->LiftObstacle();
@@ -10691,7 +10691,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
             return;
         }
         {
-            *(__m128 *)&work.diff = _mm_sub_ps(*(const __m128 *)pos, position.v);
+            work.diff.v = _mm_sub_ps(pos->v, position.v);
             work.diff.z = 0.0f;
             RefreshGroundCache();
             work.gv.x = groundVector.x;

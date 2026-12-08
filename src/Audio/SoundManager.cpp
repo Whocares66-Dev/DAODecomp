@@ -395,7 +395,7 @@ bool SoundManager::SetListenerPosition(float *camera, float *player)
         s.x = dd.x * b;
         s.y = dd.y * b;
         s.z = dd.z * b;
-        _mm_store_ps(&pos.x, AddV(*(__m128 *)player, *(__m128 *)&s));
+        _mm_store_ps(&pos.x, AddV(*(__m128 *)player, s.v));
     }
     if (Vector3::NotEquals((const Vector3 *)&pos, (const Vector3 *)this))
     {
@@ -2803,7 +2803,7 @@ void SoundManager::UpdatePlaybackLimits()
                         SoundEventInstance *p = (*v)[i];
                         Math::Vector4f pos;
                         p->GetPosition(&pos);
-                        *(__m128 *)d = _mm_sub_ps(*(__m128 *)&pos, *(const __m128 *)&lpos);
+                        *(__m128 *)d = _mm_sub_ps(pos.v, *(const __m128 *)&lpos);
                         volatile float dot = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
                         len = (float)sqrt((double)dot);
                         p->listenerDistance = len;

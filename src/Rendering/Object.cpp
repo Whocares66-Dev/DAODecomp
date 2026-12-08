@@ -1162,13 +1162,13 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const Math::Vector4f *src
     {
         Math::Vector4f v;
         LoadVector3(v, &srcCorners[i]);
-        *reinterpret_cast<__m128 *>(&triangleCorners[i]) = *reinterpret_cast<const __m128 *>(&v);
+        *reinterpret_cast<__m128 *>(&triangleCorners[i]) = v.v;
     }
     for (int i = 0; i < (int)pointCount; ++i)
     {
         Math::Vector4f v;
         LoadVector3(v, &srcPoints[i]);
-        *reinterpret_cast<__m128 *>(&points[i]) = *reinterpret_cast<const __m128 *>(&v);
+        *reinterpret_cast<__m128 *>(&points[i]) = v.v;
     }
     collision.SetFromPoints((void *)srcPoints, 0x10, pointCount);
 }
@@ -2347,7 +2347,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
     diff.z = boundingSphereCenter.z;
     diff.w = boundingSphereCenter.w;
     diff.NormalizeW();
-    *(__m128 *)outCenter = diff.v;
+    outCenter->v = diff.v;
     *radius = boundingSphereRadius;
     return true;
 }
@@ -2603,11 +2603,11 @@ bool GraphicsStructures::Object::IntersectTriggerSegment(Math::Vector4f *start, 
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
     TriggerSubObject *t = triggerSubObject;
-    *(__m128 *)&box.min = _mm_sub_ps(*(__m128 *)&t->collision.min, *(__m128 *)&tol.x);
+    box.min.v = _mm_sub_ps(t->collision.min.v, *(__m128 *)&tol.x);
     tol.x = s_triggerSegmentTolerance;
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
-    *(__m128 *)&box.max = _mm_add_ps(*(__m128 *)&t->collision.max, *(__m128 *)&tol.x);
+    box.max.v = _mm_add_ps(t->collision.max.v, *(__m128 *)&tol.x);
     if (!ClipTriggerSegmentToAABB(start, end,
                                   &box.min, &box.max))
         return false;
@@ -5857,7 +5857,7 @@ inline float GraphicsStructures::Object::GetScale()
 // FUNCTION: 0x0054F7C0
 inline void GraphicsStructures::Object::SetAnimationScaleVector(const Math::Vector4f *scale)
 {
-    __m128 v = *(const __m128 *)scale;
+    __m128 v = scale->v;
     animationScale.v = v;
 }
 

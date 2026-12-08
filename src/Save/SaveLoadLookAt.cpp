@@ -135,7 +135,7 @@ void LookAt::SetEyePlacement(void *eyePosition, void *rotation, void *offset)
 {
     if (eyePosition != 0)
     {
-        *(__m128 *)&this->eyePosition = *(__m128 *)eyePosition;
+        this->eyePosition.v = *(__m128 *)eyePosition;
     }
     if (rotation != 0)
     {

@@ -137,7 +137,7 @@ struct ProjectileRayHits
 __forceinline Math::Vector4f SubtractVec4(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f result;
-    *(__m128 *)&result = _mm_sub_ps(*(__m128 *)&a, *(__m128 *)&b);
+    result.v = _mm_sub_ps(*(__m128 *)&a, *(__m128 *)&b);
     return result;
 }
 

@@ -189,7 +189,7 @@ void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int sli
             offset.y = 0.0f;
             offset.z = cs * radius;
             Math::Vector4f c;
-            *(__m128 *)&c = _mm_add_ps(*(__m128 *)centre, *(__m128 *)&offset);
+            c.v = _mm_add_ps(centre->v, offset.v);
             float sn = (float)sin(angle);
             BuildCircleVertices((float *)&c, sn * radius, slices, *outVertices + i * slices * 3);
             ++i;

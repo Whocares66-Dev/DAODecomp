@@ -241,7 +241,7 @@ void PlayerSteering::UpdateDirection(float dt)
     if (vec.x == 0.0f && vec.y == 0.0f && vec.z == 0.0f)
     {
         float *p = ReadAnalogAxes(&tmp.x);
-        *(__m128 *)&vec = *(__m128 *)p;
+        vec.v = *(__m128 *)p;
         if ((vec.x != 0.0f || vec.y != 0.0f || vec.z != 0.0f) && s_skipRamp == 0 && !(cam->trailCountdown >= 0.0f) &&
             cam->trailing == 0)
         {
@@ -258,12 +258,12 @@ void PlayerSteering::UpdateDirection(float dt)
     if (mag > 1e-6f)
     {
         Math::Vector4f *n = (Math::Vector4f *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&vec);
-        *(__m128 *)&vec = *(__m128 *)n;
+        vec.v = n->v;
     }
     LimitTurnRate(&vec.x, dt);
     changed |= (reverse != 0) | Vector3::NotEquals((const Vector3 *)&vec, (const Vector3 *)&direction);
     changed |= (mag != magnitude);
-    _mm_store_ps(&direction.x, *(__m128 *)&vec);
+    _mm_store_ps(&direction.x, vec.v);
     magnitude = mag;
     reverse = false;
     if (GameModeExplore::s_steeringReset != 0)
@@ -320,7 +320,7 @@ void PlayerSteering::UpdateDirection(float dt)
 bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
 {
     Math::Vector4f v;
-    _mm_store_ps((float *)&v, _mm_sub_ps(*(__m128 *)&lastMovePoint, *(__m128 *)position));
+    _mm_store_ps((float *)&v, _mm_sub_ps(lastMovePoint.v, position->v));
     DWORD now = GetTickCount();
     float zero = 0.0f;
     float d2 = v.x * v.x + v.y * v.y + zero * zero;
@@ -338,7 +338,7 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
         v.y = mp->y;
         mp = (Math::Vector4f *)((char *)mp + 0);
         v.z = mp->z;
-        _mm_store_ps((float *)&v, _mm_sub_ps(*(__m128 *)position, *(__m128 *)&v));
+        _mm_store_ps((float *)&v, _mm_sub_ps(position->v, v.v));
         float len = v.x * v.x + v.y * v.y + v.z * v.z;
         len = (float)sqrt((double)len);
         if (0.10000000149011612 <= len)
@@ -349,7 +349,7 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
             }
         }
         lastMoveTick = now;
-        *(__m128 *)&lastMovePoint = *(__m128 *)position;
+        lastMovePoint.v = position->v;
     }
     return true;
 }

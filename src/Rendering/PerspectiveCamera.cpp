@@ -330,7 +330,7 @@ void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vecto
     tmp.z = result[2];
     tmp.w = result[3];
     tmp.NormalizeW();
-    *(__m128 *)nearPoint = tmp.v;
+    nearPoint->v = tmp.v;
 
     in[0] = farPoint->x;
     in[1] = farPoint->y;
@@ -342,5 +342,5 @@ void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vecto
     tmp.z = result[2];
     tmp.w = result[3];
     tmp.NormalizeW();
-    *(__m128 *)farPoint = tmp.v;
+    farPoint->v = tmp.v;
 }

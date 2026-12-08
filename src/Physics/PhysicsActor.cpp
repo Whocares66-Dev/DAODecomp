@@ -333,7 +333,7 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
         Math::Vector4f v50 = Scale(lo.v, a);
         const Vector3f *v = GetGeodesicSphere()->GetRandomVertex();
         Math::Vector4f v30 = Scale(*v, b);
-        *(__m128 *)out = _mm_add_ps(_mm_add_ps(*(__m128 *)&v50, *(__m128 *)&v40), *(__m128 *)&v30);
+        *(__m128 *)out = _mm_add_ps(_mm_add_ps(v50.v, v40.v), v30.v);
         return out;
     }
     if (shape->isSphere())
@@ -347,7 +347,7 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
         float t = a * radius;
         Math::Vector4f vec;
         ScaleInto(vec, *v, t);
-        *(__m128 *)out = _mm_add_ps(*(__m128 *)&center, *(__m128 *)&vec);
+        *(__m128 *)out = _mm_add_ps(*(__m128 *)&center, vec.v);
         return out;
     }
     const Vector3f &z = Vector3f::Zero();

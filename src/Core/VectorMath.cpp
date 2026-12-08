@@ -127,7 +127,7 @@ Math::Vector4f *__cdecl Math::Vector4f::SubHomogeneous(Vector4f *out, const Vect
     o->NormalizeW();
     tmp.NormalizeW();
     float m = (o->w > tmp.w) ? o->w : tmp.w;
-    *(__m128 *)o = _mm_sub_ps(*(__m128 *)o, *(__m128 *)&tmp);
+    o->v = _mm_sub_ps(o->v, tmp.v);
     o->w = m;
     return out;
 }

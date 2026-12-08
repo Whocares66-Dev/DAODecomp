@@ -2452,10 +2452,10 @@ int ClientScriptCommand::GETPOSITION(int commandId, int argumentCount)
                     if (commandId != kGetPosition)
                     {
                         if (commandId == kGetOrientation)
-                            *(__m128 *)&v = *(__m128 *)&o->orientation;
+                            v.v = o->orientation.v;
                     }
                     else
-                        *(__m128 *)&v = *(__m128 *)&o->position;
+                        v.v = o->position.v;
                 }
             }
         }
@@ -2499,8 +2499,8 @@ int ClientScriptCommand::SETORIENTATION(int commandId, int argumentCount)
                     switch (commandId)
                     {
                     case kSetOrientation:
-                        *(__m128 *)&v = Vector3::Normalized(&tmp, &v)->v;
-                        p->SetOrientation((const __m128 *)&v);
+                        v.v = Vector3::Normalized(&tmp, &v)->v;
+                        p->SetOrientation(&v.v);
                         break;
                     case kSetPosition:
                         if (reachable == 0 || p->objectType != 6)
@@ -3614,8 +3614,8 @@ int ClientScriptCommand::FIREPROJECTILE(int commandId, int argumentCount)
         CProjectile *p = mgr->NewProjectile();
         r = p->CGameObject_data.Get();
         p->projectileRow = a;
-        *(__m128 *)&p->sourcePosition = *(__m128 *)&v1;
-        *(__m128 *)&p->destination = *(__m128 *)&v2;
+        p->sourcePosition.v = v1.v;
+        p->destination.v = v2.v;
         p->targetId = b;
         p->attachedVfxRow = c;
         p->wideAngle = d != 0;

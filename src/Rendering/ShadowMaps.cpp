@@ -32,9 +32,9 @@ extern float s_unusedArgument;
 static inline void CopyBounds(Math::AABB &dest, Math::AABB *world)
 {
     dest.CollisionObject::operator=(*world);
-    *(__m128 *)&dest.min = *(const __m128 *)&world->min;
-    *(__m128 *)&dest.max = *(const __m128 *)&world->max;
-    *(__m128 *)&dest.center = *(const __m128 *)&world->center;
+    dest.min.v = world->min.v;
+    dest.max.v = world->max.v;
+    dest.center.v = world->center.v;
 }
 
 #include "Renderer/LightManagerDefault.h"
@@ -886,9 +886,9 @@ inline __declspec(noinline) Math::AABB &Math::AABB::operator=(const Math::AABB &
 {
     const Math::AABB *s = &source;
     CollisionObject::operator=(source);
-    *(__m128 *)&min = *(__m128 *)&s->min;
-    *(__m128 *)&max = *(__m128 *)&s->max;
-    *(__m128 *)&center = *(__m128 *)&s->center;
+    min.v = s->min.v;
+    max.v = s->max.v;
+    center.v = s->center.v;
     return *this;
 }
 
@@ -937,9 +937,9 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
     dir.z = locals.up.y * light.x - light.y * 0.0f;
     Vector3::Normalized(&nrm, &dir);
 
-    *(__m128 *)&center = *(__m128 *)&sliceCenter;
+    *(__m128 *)&center = sliceCenter.v;
     Math::Matrix4x4f::Row &diff = temp;
-    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&sliceCorners[4], *(__m128 *)&center);
+    *(__m128 *)&diff = _mm_sub_ps(sliceCorners[4].simd, *(__m128 *)&center);
     float len = (float)sqrt((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z);
     locals.reach = len > 80.0f ? len : 80.0f;
     Math::Matrix4x4f::Row &scale = temp;

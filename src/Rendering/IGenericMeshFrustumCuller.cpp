@@ -586,7 +586,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
         if (!forest->GetModelGroupCount())
             goto failed;
         radius = forest->bounds.radius;
-        *(__m128 *)&center = *(const __m128 *)&forest->bounds.center;
+        center.v = forest->bounds.center.v;
         merge = true;
         minv.x = center.x - radius;
         minv.y = center.y - radius;

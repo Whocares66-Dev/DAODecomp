@@ -1986,7 +1986,7 @@ Physics::ISimulatableNode *GraphicsStructures::SpeedTreeInstance::FindSimulatabl
 void GraphicsStructures::SpeedTreeInstance::GetBillboardParams(float *outPosition, float *outYaw, float *outScale,
                                                                float *outTint, int *drawDistance)
 {
-    *(__m128 *)outPosition = *(__m128 *)&position;
+    *(__m128 *)outPosition = position.v;
     *outYaw = yaw;
     *outScale = scale;
     float fVar1 = tint.y;

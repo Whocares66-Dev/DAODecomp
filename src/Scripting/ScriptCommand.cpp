@@ -5239,7 +5239,7 @@ int ScriptCommand::SETFACINGPOSITION(int, int)
         return 0;
     if (co->AsObject() == 0)
         return 0;
-    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, *(__m128 *)&co->position);
+    diff.v = _mm_sub_ps(pos.v, co->position.v);
     Math::Vector4f *norm = Vector3::Normalized(&tmp, &diff);
     diff.v = norm->v;
     SetFacing(co, AsVector3(&diff));
@@ -5328,7 +5328,7 @@ int ScriptCommand::GETANGLEBETWEENOBJECTS(int, int)
         pair.pb.x = p2->position.x;
         pair.pb.y = p2->position.y;
         pair.pb.z = p2->position.z;
-        *(__m128 *)&pair.pb = _mm_sub_ps(*(__m128 *)&pair.pa, *(__m128 *)&pair.pb);
+        pair.pb.v = _mm_sub_ps(pair.pa.v, pair.pb.v);
         pair.dir.x = p1->orientation.x;
         pair.dir.y = p1->orientation.y;
         pair.dir.z = p1->orientation.z;
@@ -5358,7 +5358,7 @@ int ScriptCommand::GETDISTANCEBETWEENOBJECTS(int, int)
         if (o1 != 0 && o2 != 0 && o1->AsObject() != 0 && o2->AsObject() != 0)
         {
             __declspec(align(16)) Math::Vector4f diff;
-            *(__m128 *)&diff = *(__m128 *)&Subtract(*(PositionCopy *)&o2->position, *(PositionCopy *)&o1->position);
+            diff.v = *(__m128 *)&Subtract(*(PositionCopy *)&o2->position, *(PositionCopy *)&o1->position);
             dist = Vector3::Magnitude(*(Vector3 *)&diff);
         }
     }
@@ -7869,7 +7869,7 @@ static __forceinline Math::Vector4f LocOri(const CScriptLocation *l)
 
 static __forceinline void AssignVec16(Math::Vector4f &dst, const Math::Vector4f &src)
 {
-    *(__m128 *)&dst = *(const __m128 *)&src;
+    dst.v = src.v;
 }
 
 // From src/Scripting/0x0065ABC0_ScriptCommand_STORESETMARKDOWN.cpp
@@ -7920,10 +7920,10 @@ int ScriptCommand::LOCATION(int, int)
         return Scripting::VMError::StackUnderflow;
     CScriptLocation *p = new CScriptLocation;
     p->area = objId;
-    *(__m128 *)&p->position = *(__m128 *)&pos;
+    p->position.simd = pos.v;
     Vector3::FromAngle(&dir.x, angle);
     dir.y = dir.y * -1.0;
-    *(__m128 *)&p->orientation = *(__m128 *)&dir;
+    p->orientation.simd = dir.v;
     if (g_pVirtualMachine->StackPushEngineStructure(1, p) == 0)
         return Scripting::VMError::StackOverflow;
     p->~CScriptLocation();
@@ -8088,8 +8088,8 @@ int ScriptCommand::GETLOCATION(int, int)
     if (obj != 0)
     {
         loc->area = obj->areaId;
-        *(__m128 *)&loc->position = *(__m128 *)&obj->position;
-        *(__m128 *)&loc->orientation = *(__m128 *)&obj->orientation;
+        loc->position.simd = obj->position.v;
+        loc->orientation.simd = obj->orientation.v;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(1, loc) == 0)
         return Scripting::VMError::StackOverflow;
@@ -8132,7 +8132,7 @@ int ScriptCommand::SETLOCATION(int, int)
         v.x = p->orientation.x;
         v.y = p->orientation.y;
         v.z = p->orientation.z;
-        obj->SetOrientation((const __m128 *)&v);
+        obj->SetOrientation(&v.v);
     }
     if (p != 0)
     {
@@ -8156,7 +8156,7 @@ int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)
     tmp.x = static_cast<CScriptLocation *>(raw)->position.x;
     tmp.y = static_cast<CScriptLocation *>(raw)->position.y;
     tmp.z = static_cast<CScriptLocation *>(raw)->position.z;
-    *(__m128 *)&out = *(__m128 *)&tmp;
+    out.v = tmp.v;
     if (g_pVirtualMachine->StackPushVector((float *)&out) == 0)
         return Scripting::VMError::StackOverflow;
     if (raw != 0)
@@ -8253,7 +8253,7 @@ int ScriptCommand::GETORIENTATIONFROMLOCATION(int, int)
     t.x = p->orientation.x;
     t.y = p->orientation.y;
     t.z = p->orientation.z;
-    *(__m128 *)&v = *(__m128 *)&t;
+    v.v = t.v;
     if (g_pVirtualMachine->StackPushVector((float *)&v) == 0)
         return Scripting::VMError::StackOverflow;
     if (p)

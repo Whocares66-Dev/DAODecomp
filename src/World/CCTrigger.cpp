@@ -598,7 +598,7 @@ void CCTrigger::SaveToStruct(Gff4::BlockRef *saveStruct)
             do
             {
                 Math::Vector4f d;
-                d.v = _mm_sub_ps(*(__m128 *)&this->points[index], origin.v);
+                d.v = _mm_sub_ps(this->points[index].simd, origin.v);
                 ref->SetListElementVector3(index, &d.x);
                 index = index + 1;
             } while ((int)index < this->pointCount);
@@ -764,7 +764,7 @@ int CCTriggerAudioVolume::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::Bloc
                 {
                     __m128 a = position.v;
                     Math::Vector4f diff;
-                    diff.v = _mm_sub_ps(a, *(__m128 *)p);
+                    diff.v = _mm_sub_ps(a, p->simd);
                     Math::Vector4f copy;
                     _mm_store_ps(&copy.x, diff.v);
                     double cur = boundingRadius;
@@ -894,7 +894,7 @@ int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
             {
                 Math::Vector4f out;
                 local.GetListElementVector3(&out, i);
-                *(__m128 *)&(*(Vector3f *volatile *)&this->points)[i] = _mm_add_ps(out.v, tmp.v);
+                (*(Vector3f *volatile *)&this->points)[i].simd = _mm_add_ps(out.v, tmp.v);
                 this->outlineIndices[i] = i;
             }
         }

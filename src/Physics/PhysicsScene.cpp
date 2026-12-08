@@ -674,7 +674,7 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *
                                                           const Math::Vector4f *point, float distance)
 {
     Math::Vector4f dir;
-    const __m128 &vs = *(const __m128 *)start;
+    const __m128 &vs = start->v;
     _mm_store_ps(&dir.x, _mm_sub_ps(_mm_load_ps(&end->x), vs));
     double den = (double)dir.x * dir.x + (double)dir.y * dir.y + (double)dir.z * (double)dir.z;
     double num = (point->y - start->y) * dir.y + (point->x - start->x) * dir.x + (point->z - start->z) * dir.z;
@@ -683,14 +683,14 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *
     v.x = t * dir.x;
     v.y = t * dir.y;
     v.z = t * dir.z;
-    *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(vs, *(__m128 *)&v), *(const __m128 *)point);
+    v.v = _mm_sub_ps(_mm_add_ps(vs, v.v), point->v);
     Math::Vector4f n;
     Math::Vector4f *nn = Vector3::Normalized(&n, &v);
     __m128 pv = _mm_load_ps(&point->x);
     v.x = nn->x * distance;
     v.y = nn->y * distance;
     v.z = nn->z * distance;
-    *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(pv, *(__m128 *)&v), *(const __m128 *)start);
+    v.v = _mm_sub_ps(_mm_add_ps(pv, v.v), start->v);
     Math::Vector4f *nd2 = Vector3::Normalized(&n, &dir);
     return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized(&dir, &v), nd2);
 }

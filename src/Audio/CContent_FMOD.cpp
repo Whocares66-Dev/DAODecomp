@@ -1218,7 +1218,7 @@ void EclipsePrivate::CContent_FMOD::Set3DOrientation(const float *forward)
         o = *(__m128 *)&locals.orient;
     }
     *(__m128 *)&locals.orient = o;
-    *(__m128 *)&orientation = o;
+    orientation.v = o;
     if (HasEvent(true))
     {
 

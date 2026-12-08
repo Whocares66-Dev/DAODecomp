@@ -223,7 +223,7 @@ void CameraRigShake::Update(float dt)
             z[0] = 0.0f;
             z[1] = 0.0f;
             z[2] = 0.0f;
-            *(__m128 *)&offset = *(__m128 *)z;
+            offset.v = *(__m128 *)z;
         }
         else
         {
@@ -808,7 +808,7 @@ float *CameraRig::GetOrbitPlace(float *out)
 
 static inline float PullInLength(__m128 v, Math::Vector4f &t)
 {
-    *(__m128 *)&t = v;
+    t.v = v;
     return sqrtf(t.x * t.x + t.y * t.y + t.z * t.z);
 }
 
@@ -827,13 +827,13 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
     {
         Math::Vector4f delta, offset, direction, centre;
     } vectors;
-    __m128 diff = _mm_sub_ps(*(const __m128 *)hitPosition, *(__m128 *)&rawPosition);
+    __m128 diff = _mm_sub_ps(hitPosition->v, rawPosition.v);
     float wantedDistance = PullInLength(diff, vectors.delta);
 
     GetOrbitCentre(&vectors.centre);
-    *(__m128 *)&vectors.offset = _mm_sub_ps(*(__m128 *)&vectors.centre, *(__m128 *)&rawPosition);
-    float maxDistance = (0.0 < PullInLength(*(__m128 *)&vectors.offset, vectors.delta) - 0.25)
-                            ? PullInLength(*(__m128 *)&vectors.offset, vectors.delta) - 0.25
+    vectors.offset.v = _mm_sub_ps(vectors.centre.v, rawPosition.v);
+    float maxDistance = (0.0 < PullInLength(vectors.offset.v, vectors.delta) - 0.25)
+                            ? PullInLength(vectors.offset.v, vectors.delta) - 0.25
                             : 0.0;
     wantedDistance = wantedDistance < maxDistance ? wantedDistance : maxDistance;
 
@@ -841,8 +841,8 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
 
     vectors.delta.x = vectors.direction.x * wantedDistance;
     ScaleYZ(&vectors.delta.y, &vectors.direction.y, wantedDistance);
-    *(__m128 *)&vectors.delta =
-        _mm_sub_ps(_mm_add_ps(*(__m128 *)&vectors.delta, *(__m128 *)&rawPosition), *(__m128 *)&finalPosition);
+    vectors.delta.v =
+        _mm_sub_ps(_mm_add_ps(vectors.delta.v, rawPosition.v), finalPosition.v);
     float distanceSquared =
         vectors.delta.x * vectors.delta.x + vectors.delta.y * vectors.delta.y + vectors.delta.z * vectors.delta.z;
     if (distanceSquared > Math::EPSILON)
@@ -866,7 +866,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
         const float factor = pullIn;
         vectors.offset.x = factor * vectors.direction.x;
         ScaleYZ(&vectors.offset.y, &vectors.direction.y, factor);
-        *(__m128 *)&vectors.offset = _mm_add_ps(*(__m128 *)&vectors.offset, *(__m128 *)&rawPosition);
+        vectors.offset.v = _mm_add_ps(vectors.offset.v, rawPosition.v);
         World *world = g_clientExoApp->world;
         if (world == 0 || world->IsRayClear(&vectors.offset.x, &vectors.centre.x, 0x1024, 0.0f))
         {
@@ -1204,19 +1204,19 @@ unsigned int CameraRig::AddBehaviour(int kind, int key)
 void CameraRig::SetPosition(const Math::Vector4f *p, float seconds, int easeKind)
 {
     Math::Vector4f diff;
-    *(__m128 *)&diff = _mm_sub_ps(*(const __m128 *)p, *(__m128 *)&finalPosition);
+    diff.v = _mm_sub_ps(p->v, finalPosition.v);
     Math::Vector4f pos;
-    *(__m128 *)&pos = *(const __m128 *)p;
+    pos.v = p->v;
     if (seconds == 0.0f || sqrtf((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z) < Math::EPSILON)
     {
-        *(__m128 *)&finalPosition = *(__m128 *)&pos;
+        finalPosition.v = pos.v;
         return;
     }
     unsigned i = AddBehaviour(0, 0);
     behaviours[i]->progress = 0.0f;
     behaviours[i]->duration = seconds;
-    *(__m128 *)&behaviours[i]->targetOrOffset = *(const __m128 *)p;
-    *(__m128 *)&behaviours[i]->startOrFocus = *(__m128 *)&finalPosition;
+    behaviours[i]->targetOrOffset.v = p->v;
+    behaviours[i]->startOrFocus.v = finalPosition.v;
     behaviours[i]->easeOrObject = easeKind;
 }
 
@@ -1236,13 +1236,13 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *p, float closeRadius, fl
     a.x = farRadius;
     a.y = measuredYaw;
     a.z = measuredPitch;
-    *(__m128 *)&behaviours[idx]->targetOrOffset = *(__m128 *)p;
+    behaviours[idx]->targetOrOffset.v = p->v;
     Math::Vector4f z;
     z.x = 0.0f;
     z.y = 0.0f;
     z.z = 0.0f;
-    *(__m128 *)&behaviours[idx]->startOrFocus = *(__m128 *)&z;
-    *(__m128 *)&behaviours[idx]->farRadius = *(__m128 *)&a;
+    behaviours[idx]->startOrFocus.v = z.v;
+    *(__m128 *)&behaviours[idx]->farRadius = a.v;
     behaviours[idx]->progress = 0.0f;
     behaviours[idx]->duration = 0.0f;
     behaviours[idx]->fromValue = zoom;
@@ -1251,10 +1251,10 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *p, float closeRadius, fl
     c.x = closeRadius;
     c.y = 0.0f;
     c.z = closePitch;
-    *(__m128 *)&behaviours[idx]->closeRadius = *(__m128 *)&c;
+    *(__m128 *)&behaviours[idx]->closeRadius = c.v;
     if (focus != 0)
     {
-        *(__m128 *)&behaviours[idx]->focus = *(__m128 *)focus;
+        behaviours[idx]->focus.v = focus->v;
     }
     orbitFarRadius = farRadius;
     pitchKept = measuredPitch;

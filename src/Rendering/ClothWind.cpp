@@ -259,7 +259,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
             gustIntervalMin = p[7];
             gustIntervalMax = p[8];
             gustDirectionChange = p[9];
-            gustAxisRatio.v = *reinterpret_cast<const __m128 *>(&params->direction);
+            gustAxisRatio.v = params->direction.v;
         }
         if (useWorldWindDirection)
         {
@@ -270,7 +270,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
             wind.z = zero.z;
             worldWindStrength = state->GetStrength();
             state->GetSmoothedOscillationValues(&wind.x);
-            *(__m128 *)&direction = _mm_add_ps(*(__m128 *)&gustDirectionOffset, *(__m128 *)&wind);
+            direction.v = _mm_add_ps(gustDirectionOffset.v, wind.v);
             __declspec(align(16)) Math::Vector4f out;
             Vector3 *n =
                 Vector3::Normalized(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&direction));

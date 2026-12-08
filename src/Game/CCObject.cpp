@@ -1907,7 +1907,7 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
         return -1;
 
     __declspec(align(16)) Math::Vector4f origin;
-    *(__m128 *)&origin = position.v;
+    origin.v = position.v;
     if (found)
         *found = 0;
 
@@ -1925,7 +1925,7 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
 
         CCObject *object = pointer;
         __declspec(align(16)) Math::Vector4f objectPosition;
-        *(__m128 *)&objectPosition = object->position.v;
+        objectPosition.v = object->position.v;
         bool active = (unsigned char)static_cast<SEffectsHolder *>(object)->IsActive() || includeInactive;
         if (active == true && ObjectIsInArea(object, area) && object->tagText == tag->ToIdentifier())
         {
@@ -1934,7 +1934,7 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
                 if (found)
                     *found = 1;
                 __declspec(align(16)) Math::Vector4f difference;
-                *(__m128 *)&difference = _mm_sub_ps(*(__m128 *)&objectPosition, *(__m128 *)&origin);
+                difference.v = _mm_sub_ps(objectPosition.v, origin.v);
                 float squared = difference.x * difference.x + difference.y * difference.y + difference.z * difference.z;
                 float distance = (float)sqrt(squared);
                 if (!(distance <= bestDistance))
@@ -1942,7 +1942,7 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
             }
             {
                 __declspec(align(16)) Math::Vector4f difference;
-                *(__m128 *)&difference = _mm_sub_ps(*(__m128 *)&objectPosition, *(__m128 *)&origin);
+                difference.v = _mm_sub_ps(objectPosition.v, origin.v);
                 float squared = difference.x * difference.x + difference.y * difference.y + difference.z * difference.z;
                 bestDistance = (float)sqrt(squared);
             }

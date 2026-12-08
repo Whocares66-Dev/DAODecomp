@@ -647,7 +647,7 @@ void GameModeLoading::SwitchToArrivalArea()
                     CCWayPoint *wp = g_clientExoApp->GetWayPointById(id);
                     if (wp != 0)
                     {
-                        *(__m128 *)&arrivalPoint.position = *(__m128 *)&wp->position;
+                        arrivalPoint.position.v = wp->position.v;
                         *(__m128 *)&arrivalPoint.facing = *(__m128 *)&wp->orientation;
                     }
                 }
