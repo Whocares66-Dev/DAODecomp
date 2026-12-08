@@ -55,7 +55,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 namespace ECMemory
 {
 
-
 } // namespace ECMemory
 
 namespace
@@ -78,18 +77,15 @@ class ScopedPoolId
 
 } // namespace
 
-
 namespace GraphicsStructures
 {
 void *CreatePolygonPrimitive(void *points, unsigned int count, void *corners, unsigned int cornerCount, int a, int b);
 
-void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Math::Vector4f> *points,
-                        Array<Math::Vector4f> *out);
+void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Vector3f> *points, Array<Vector3f> *out);
 
 void *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
 
 void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
-
 
 } // namespace GraphicsStructures
 
@@ -110,7 +106,6 @@ extern unsigned char g_vfxModelLoadInProgress;
 
 namespace XMLParser2
 {
-
 
 } // namespace XMLParser2
 
@@ -135,8 +130,14 @@ extern ECBase::ECString g_xmlExtension;
 #include "Renderer/ShadowMaps/Partition.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Geometry.h"
-namespace Renderer { class FrameBufferResource; }
-namespace GraphicsStructures { class SpeedTreeInstance; }
+namespace Renderer
+{
+class FrameBufferResource;
+}
+namespace GraphicsStructures
+{
+class SpeedTreeInstance;
+}
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -166,7 +167,8 @@ namespace SpeedTree
 {
 void __cdecl GetInstanceLeafAngles(void *instance, void **outData, unsigned int *outSize);
 
-void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
+void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
+                                     unsigned int *outSize);
 
 } // namespace SpeedTree
 
@@ -177,9 +179,7 @@ namespace Renderer
 namespace ShadowMaps
 {
 
-
 } // namespace ShadowMaps
-
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -225,7 +225,8 @@ void __cdecl GraphicsStructures::GraphicsStructuresManager::Destroy()
 // From
 // src/Rendering/0x00572530_GraphicsStructures_GraphicsStructuresManager_DestroyObject.cpp
 // FUNCTION: 0x00572530
-bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBaseObject *objectIface, Graphics::ISceneInstance * batched)
+bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBaseObject *objectIface,
+                                                                  Graphics::ISceneInstance *batched)
 {
     if (objectIface != 0)
     {
@@ -249,7 +250,7 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBas
 // From
 // src/Rendering/0x00572590_GraphicsStructures_GraphicsStructuresManager_GetObject.cpp
 // FUNCTION: 0x00572590
-void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString * handle)
+void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString *handle)
 {
     Graphics::IBaseObject *p = FindByName(handle);
     if (p != 0)
@@ -262,7 +263,7 @@ void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString 
 // From
 // src/Rendering/0x005725B0_GraphicsStructures_GraphicsStructuresManager_GetRenderable.cpp
 // FUNCTION: 0x005725B0
-void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECString * handle)
+void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECString *handle)
 {
     Graphics::IBaseObject *p = FindByName(handle);
     if (p != 0)
@@ -275,14 +276,14 @@ void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECStr
 
 extern float g_triangulateInfinity;
 
-static inline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
-                                           const ECBase::ECString &file)
+static inline void LoadDependencies(GraphicsStructures::DependencyList &dependencies, const ECBase::ECString &file)
 {
     dependencies.Load(file);
 }
 
 // FUNCTION: 0x005725D0
-void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(Graphics::IBaseObject *objectIface, ECBase::ECString *mesh)
+void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(Graphics::IBaseObject *objectIface,
+                                                                         ECBase::ECString *mesh)
 {
     Graphics::IBaseObject *object = objectIface;
     IObjectNodeMesh *node = static_cast<IObjectNodeMesh *>(object->GetSingleMeshInterface());

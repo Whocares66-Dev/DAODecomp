@@ -5,12 +5,6 @@
 #include "GraphicsStructures.h"
 #include "Renderer/SubmissionQueueProgram.h"
 
-namespace GraphicsStructures
-{
-template <> Array<Math::Vector4f>::Array(unsigned int initialCapacity);
-template <> void Array<Math::Vector4f>::SetCapacity(unsigned int n);
-template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index);
-} // namespace GraphicsStructures
 #include "GraphicsStructures/ConstructObjectTask.h"
 #include "GraphicsStructures/DependencyList.h"
 #include "Multithreading/Event.h"
@@ -99,7 +93,10 @@ template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index
 #include "Geometry.h"
 #include <limits>
 #include "WideStringStream.h"
-namespace ECFileAccess { class ImageTextInfo; }
+namespace ECFileAccess
+{
+class ImageTextInfo;
+}
 
 template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
@@ -149,19 +146,22 @@ template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
 
-template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
+template <> GraphicsStructures::Array<Vector3f>::~Array() throw();
+
+namespace GraphicsStructures
+{
+template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
+}
 
 namespace GraphicsStructures
 {
 void *CreatePolygonPrimitive(void *points, unsigned int count, void *corners, unsigned int cornerCount, int a, int b);
 
-void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Math::Vector4f> *points,
-                        Array<Math::Vector4f> *out);
+void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Vector3f> *points, Array<Vector3f> *out);
 
 Graphics::Batch *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
 
 void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
-
 
 } // namespace GraphicsStructures
 
@@ -178,7 +178,6 @@ extern unsigned char g_vfxModelLoadInProgress;
 
 namespace XMLParser2
 {
-
 
 } // namespace XMLParser2
 
@@ -215,7 +214,10 @@ extern Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 
 extern Graphics::RenderStream *g_primitiveBoxIndexBuffer;
 
-namespace GraphicsStructures { class Font; }
+namespace GraphicsStructures
+{
+class Font;
+}
 extern GraphicsStructures::Font *g_primitiveDebugScene;
 
 extern bool g_primitiveMaterialText;
@@ -224,7 +226,6 @@ extern float g_primitiveAlpha;
 
 namespace GraphicsStructures
 {
-
 
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateBoxMesh();
 
@@ -333,28 +334,7 @@ template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Ma
 // src/Rendering/0x00572C40_GraphicsStructures_ConstructObjectTask_Execute.cpp
 namespace GraphicsStructures
 {
-// FUNCTION: 0x00572830
-template <> void Array<Vector3f>::PushBack(const Vector3f &value)
-{
-    if (size == capacity)
-    {
-        unsigned int cap = capacity;
-        double next;
-        if (cap != 0)
-        {
-            float count = static_cast<float>(cap);
-            next = count * 1.414f;
-        }
-        else
-        {
-            next = 16.0;
-        }
-        SetCapacity(static_cast<unsigned int>(next));
-    }
-    Vector3f *slot = data + size;
-    ++size;
-    slot->simd = value.simd;
-}
+// FUNCTION: 0x00572830 GraphicsStructures::Array<Vector3f>::PushBack
 
 // FUNCTION: 0x005728C0
 template <> Array<Math::Point4f> &Array<Math::Point4f>::operator=(const Array &other)
@@ -426,8 +406,9 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    constructedObject = mgr->CreateObjectDirect(&unk20.name, &unk20.name2, unkAC, unkB0, unk20.objectId, unk20.detailParam,
-                                                unk20.groupsMask, &unk20.word, &unk20.pool, &unk20.meshes);
+    constructedObject =
+        mgr->CreateObjectDirect(&unk20.name, &unk20.name2, unkAC, unkB0, unk20.objectId, unk20.detailParam,
+                                unk20.groupsMask, &unk20.word, &unk20.pool, &unk20.meshes);
     Multithreading::SynchSafeDeleteQueue *q2 = Multithreading::SynchSafeDeleteQueue::Get();
     q2->drainMutex.Unlock();
     if (unk1C != 0)
@@ -559,7 +540,8 @@ static void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *o
     SetNodeTreeFloatParameter(node, name, value);
 }
 
-static void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, const Math::VectorUA4f *value)
+static void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object,
+                              const Math::VectorUA4f *value)
 {
     Object *owner = static_cast<Object *>(object);
     SetNodeTreeParameter(owner->rootNode, &name, value);
@@ -573,7 +555,6 @@ static unsigned int PackColorComponents(float a, float r, float g, float b)
     int ib = DAO_FloatToInt(b);
     return ((((ir & 0xff) | (ia << 8)) << 8 | (ig & 0xff)) << 8) | (ib & 0xff);
 }
-
 
 } // namespace GraphicsStructures
 
@@ -596,6 +577,8 @@ template <> Array<Math::Point4f>::Array(unsigned int n)
         SetCapacity(n);
     }
 }
+
+// FUNCTION: 0x00573250 GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> >::~Array
 
 } // namespace GraphicsStructures
 
@@ -625,8 +608,10 @@ static inline bool MorphParseSucceeded(bool value)
 
 // From src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp
 // FUNCTION: 0x005733C0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
-                                                                       int a6)
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name,
+                                                                                        ECBase::ECString *name2,
+                                                                                        Graphics::IBaseObject *a3,
+                                                                                        int a4, int a5, int a6)
 {
     Graphics::IBaseObject *target = a3;
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
@@ -634,9 +619,8 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructCrustObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.SetParameters(&s_doneEvent, *name,
-                             *name2, target, GetMaxInt(),
-                             ECMemory::GetCurrentPoolId(), a4, a5, a6);
+        s_task.SetParameters(&s_doneEvent, *name, *name2, target, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5,
+                             a6);
         Multithreading::ThreadManager::Get()->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
@@ -652,7 +636,6 @@ namespace GraphicsStructures
 bool __stdcall ReadNodeBoundingBox(Gff4::StructReader *reader, Multithreading::SynchSafePointer< ::ObjectNode> nodePtr);
 
 }
-
 
 namespace Renderer
 {
@@ -706,8 +689,8 @@ template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00573880
-void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(Graphics::IBaseObject *object, void *block, int a3,
-                                                                                 int pool)
+void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(Graphics::IBaseObject *object,
+                                                                                 void *block, int a3, int pool)
 {
     ECMemory::PoolScope scope(pool);
     ObjectParams *params = static_cast<ObjectParams *>(block);
@@ -832,7 +815,9 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseDeviceResources()
 }
 
 // FUNCTION: 0x00575170
-void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString * a, int b, int c, int d)
+void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(ECBase::ECString *name,
+                                                                                ECBase::ECString *a, int b, int c,
+                                                                                int d)
 {
     if (name->empty())
     {
@@ -866,8 +851,7 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(Renderer::
     lightStatePool.Release(reinterpret_cast<Renderer::LightStateOwner **>(&lightState));
 }
 
-static inline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
-                                           const ECBase::ECString &file)
+static inline void LoadDependencies(GraphicsStructures::DependencyList &dependencies, const ECBase::ECString &file)
 {
     dependencies.Load(file);
 }
@@ -920,17 +904,16 @@ Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, uns
                                                       const Math::Vector4f *lineColor);
 
 void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict indices,
-                                Array<Math::Vector4f> *__restrict points, Array<Math::Vector4f> *__restrict out);
+                                Array<Vector3f> *__restrict points, Array<Vector3f> *__restrict out);
 } // namespace GraphicsStructures
 
 Math::VectorUA4f g_primitiveColor(Math::VectorUA4f::Uninitialized);
 
 // FUNCTION: 0x00576FA0
 GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask(
-    Multithreading::Event *event, const ECBase::ECDynArray<ECBase::ECString> &partNames, const ECBase::ECString &nameArg, int limit,
-    int pool, int w0, int w1, int w2)
-    : GraphicsStructures::ConstructTask(), completionEvent(event),
-      mergePartNames(0), name(nameArg)
+    Multithreading::Event *event, const ECBase::ECDynArray<ECBase::ECString> &partNames,
+    const ECBase::ECString &nameArg, int limit, int pool, int w0, int w1, int w2)
+    : GraphicsStructures::ConstructTask(), completionEvent(event), mergePartNames(0), name(nameArg)
 {
     unk40 = w0;
     unk44 = w1;
@@ -969,16 +952,15 @@ GraphicsStructures::DependencyList::~DependencyList()
 }
 
 // FUNCTION: 0x005771B0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(ECBase::ECDynArray<ECBase::ECString> *a, const ECBase::ECString &name, int c,
-                                                                       int d, int e)
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(
+    ECBase::ECDynArray<ECBase::ECString> *a, const ECBase::ECString &name, int c, int d, int e)
 {
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
     {
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, *a, name, GetMaxInt(),
-                     ECMemory::GetCurrentPoolId(), c, d, e);
+        s_task.Reset(&s_doneEvent, *a, name, GetMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
@@ -989,7 +971,8 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
 // From
 // src/Rendering/0x005774A0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x005774A0
-GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ObjectParams *params, int word, int pool)
+GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ObjectParams *params,
+                                                             int word, int pool)
     : ConstructTask(), unk1C(event), unk20(*params)
 {
     unkAC = word;
@@ -999,7 +982,8 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Eve
 // From
 // src/Rendering/0x00577520_GraphicsStructures_ConstructObjectTask_Reset.cpp
 // FUNCTION: 0x00577520
-void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event, const ObjectParams *params, int word, int pool)
+void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event, const ObjectParams *params, int word,
+                                                    int pool)
 {
     unk1C = event;
     unkAC = word;
@@ -1010,10 +994,8 @@ void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event
 // From
 // src/Rendering/0x00577550_GraphicsStructures_ConstructLightmapForExistingModelTask_ConstructLightmapForExi.cpp
 // FUNCTION: 0x00577550
-GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(Multithreading::Event *event,
-                                                                                                 const ObjectParams *params,
-                                                                                                 Graphics::IBaseObject *existingObject, int word,
-                                                                                                 int pool)
+GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(
+    Multithreading::Event *event, const ObjectParams *params, Graphics::IBaseObject *existingObject, int word, int pool)
     : GraphicsStructures::ConstructObjectTask(event, params, word, pool)
 {
     constructedObject = existingObject;
@@ -1023,7 +1005,7 @@ namespace GraphicsStructures
 {
 // FUNCTION: 0x005775C0
 void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict indices,
-                                Array<Math::Vector4f> *__restrict points, Array<Math::Vector4f> *__restrict out)
+                                Array<Vector3f> *__restrict points, Array<Vector3f> *__restrict out)
 {
     std::vector<unsigned>::size_type (std::vector<unsigned>::*getSize)() const = &std::vector<unsigned>::size;
     // Clip the leftmost ear, splitting the polygon if another vertex projects inside it.
@@ -1048,14 +1030,14 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict ind
         unsigned int currentVertex = (*indices)[earPosition];
         unsigned int lastVertex = (*indices)[after];
 
-        Array<Math::Vector4f> triangle(0);
+        Array<Vector3f> triangle(0);
         triangle.PushBack((*points)[firstVertex]);
         triangle.PushBack((*points)[currentVertex]);
         triangle.PushBack((*points)[lastVertex]);
 
         float minZ = g_triangulateInfinity;
         float maxZ = -g_triangulateInfinity;
-        const Array<Math::Vector4f> &corners = triangle;
+        const Array<Vector3f> &corners = triangle;
         for (unsigned int j = 0; j < corners.size; ++j)
         {
             if (minZ > corners[j].z)
@@ -1072,7 +1054,7 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict ind
             if (index != firstVertex && index != currentVertex && index != lastVertex)
             {
                 Math::Vector4f upper, lower, normal;
-                Math::Vector4f *point = &(*points)[index];
+                Vector3f *point = &(*points)[index];
                 upper.x = point->x;
                 upper.y = point->y;
                 upper.z = point->z;
@@ -1145,7 +1127,8 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict ind
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00577B70
-void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const ECBase::ECString *modelName, ECBase::ECString *dir, ECBase::ECString *name)
+void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const ECBase::ECString *modelName,
+                                                                        ECBase::ECString *dir, ECBase::ECString *name)
 {
     Array<Math::Point4f> a0(0);
     Array<Math::Point4f> a1(0);
@@ -1155,8 +1138,7 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const EC
     ECBase::ECDynArray<unsigned int> indices(0);
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     dev->LoadMeshFromXFile(modelName, &a0, &a1, &a2, &a3, &a4, &indices);
-    std::wofstream *stream =
-        OpenMeshXml(*dir, *name);
+    std::wofstream *stream = OpenMeshXml(*dir, *name);
     WriteMeshGroupXml(stream, name, &a0, &a1, &a2, &a3, &a4, &indices);
     CloseMeshXml(stream);
 }
@@ -1184,8 +1166,10 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask()
 // From
 // src/Rendering/0x00578260_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x00578260
-GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c,
-                                                             void *name3, void *variant, const ECBase::ECString *word, const ECBase::ECString *pool)
+GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ECBase::ECString *name,
+                                                             const ECBase::ECString *name2, int a, int b, int c,
+                                                             void *name3, void *variant, const ECBase::ECString *word,
+                                                             const ECBase::ECString *pool)
     : ConstructTask(), unk1C(event)
 {
     unkAC = a;
@@ -1219,8 +1203,9 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x005784A0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c,
-                                                                          ECBase::ECString *name3, ECBase::ECString *variant)
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(
+    const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c, ECBase::ECString *name3,
+    ECBase::ECString *variant)
 {
     ECBase::ECString *v = variant;
     ObjectParams params;
@@ -1236,11 +1221,12 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x005785B0
-void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *points, unsigned int count, Math::Vector4f *a, Math::Vector4f *b)
+void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *points, unsigned int count,
+                                                                         Math::Vector4f *a, Math::Vector4f *b)
 {
     unsigned int index = 0;
-    Array<Math::Vector4f> triangles(0);
-    Array<Math::Vector4f> pointsArr(0);
+    Array<Vector3f> triangles(0);
+    Array<Vector3f> pointsArr(0);
     ECBase::ECDynArray<unsigned int> indices(0);
     pointsArr.SetSize(count);
     indices.resize(count);
@@ -1257,10 +1243,8 @@ void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *p
         } while (index < count);
     }
     TriangulatePolygon(&indices, &pointsArr, &triangles);
-    Graphics::IBaseObject *prim = CreatePolygonPrimitive(
-        static_cast<const Vector3f *>(points), count, reinterpret_cast<const Vector3f *>(&triangles[0]),
-        static_cast<int>(triangles.size), a,
-        b);
+    Graphics::IBaseObject *prim = CreatePolygonPrimitive(static_cast<const Vector3f *>(points), count, &triangles[0],
+                                                         static_cast<int>(triangles.size), a, b);
     Object *this_00;
     if (prim != 0)
     {
@@ -1270,7 +1254,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *p
     {
         this_00 = 0;
     }
-    this_00->CreateTriggerSubObject(static_cast<const Math::Vector4f *>(points), &triangles[0], count, triangles.size);
+    this_00->CreateTriggerSubObject(static_cast<const Vector3f *>(points), &triangles[0], count, triangles.size);
     return prim;
 }
 
@@ -1283,7 +1267,8 @@ void GraphicsStructures::GraphicsStructuresManager::RegisterObject(Graphics::IBa
 }
 
 // FUNCTION: 0x00578780
-bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(ECBase::ECString *name, ECBase::ECDynArray<Graphics::IBaseObject *> *out)
+bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(
+    ECBase::ECString *name, ECBase::ECDynArray<Graphics::IBaseObject *> *out)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -1305,7 +1290,7 @@ bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(ECBas
 
 // FUNCTION: 0x005788B0
 std::wofstream *GraphicsStructures::GraphicsStructuresManager::OpenMeshXml(const ECBase::ECString &dir,
-                                                                 const ECBase::ECString &name)
+                                                                           const ECBase::ECString &name)
 {
     std::wofstream *stream = new std::wofstream();
     ECBase::ECString fullName = dir + name + L".msh.xml";
@@ -1318,10 +1303,10 @@ std::wofstream *GraphicsStructures::GraphicsStructuresManager::OpenMeshXml(const
 }
 
 // FUNCTION: 0x00578B90
-void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(std::wofstream *os, ECBase::ECString *name, Array<Math::Point4f> *positions,
-                                                                      Array<Math::Point4f> *normals, Array<Math::Point4f> *tangents,
-                                                                      Array<Math::Point4f> *binormals, Array<Array<Math::Point4f> > *texCoords,
-                                                                      ECBase::ECDynArray<unsigned int> *triangleIndices)
+void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(
+    std::wofstream *os, ECBase::ECString *name, Array<Math::Point4f> *positions, Array<Math::Point4f> *normals,
+    Array<Math::Point4f> *tangents, Array<Math::Point4f> *binormals, Array<Array<Math::Point4f> > *texCoords,
+    ECBase::ECDynArray<unsigned int> *triangleIndices)
 {
     const wchar_t *nameText = name->c_str();
     *os << L"<MeshGroup Name=\"" << nameText << L"\">\n";
@@ -1456,8 +1441,8 @@ Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLigh
 // FUNCTION: 0x005794F0
 GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask(
     Multithreading::Event *event, ECBase::ECDynArray<ECBase::ECString> *partNames,
-    Multithreading::SynchSafePointer<Morph> morphHandle, bool flag, const ECBase::ECString &name, int w58,
-    int pool, int w4c, int w50, int w54)
+    Multithreading::SynchSafePointer<Morph> morphHandle, bool flag, const ECBase::ECString &name, int w58, int pool,
+    int w4c, int w50, int w54)
     : ConstructTask(), field1C(event), field20(0), field24(morphHandle), field2C(flag), field30(name)
 {
     field4C = w4c;
@@ -1639,9 +1624,9 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
 }
 
 // FUNCTION: 0x00579EB0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObjectDirect(ECBase::ECString *name, ECBase::ECString *effectName,
-                                                                             Graphics::IBaseObject *target, int a4,
-                                                                             int pool, int w1, int w2, int w3)
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObjectDirect(
+    ECBase::ECString *name, ECBase::ECString *effectName, Graphics::IBaseObject *target, int a4, int pool, int w1,
+    int w2, int w3)
 {
     ECMemory::PoolScope scope(pool);
     if (target != 0)
@@ -1658,8 +1643,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
                 handle = LoadObjectBlueprint(&lowered);
             if (handle.target == 0)
                 return 0;
-            Object *result = handle.Get()->InstantiateAsCrust(*effectName,
-                                                              &object, w1, w2, w3);
+            Object *result = handle.Get()->InstantiateAsCrust(*effectName, &object, w1, w2, w3);
             return result ? static_cast<Graphics::IBaseObject *>(result) : 0;
         }
     }
@@ -1667,7 +1651,9 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
 }
 
 // FUNCTION: 0x0057A0A0
-unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXml(Graphics::IBaseObject *object8, ECBase::ECString *name, WideStringStream *arg)
+unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXml(Graphics::IBaseObject *object8,
+                                                                                  ECBase::ECString *name,
+                                                                                  WideStringStream *arg)
 {
     if (object8 != 0)
     {
@@ -1690,7 +1676,10 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
 }
 
 // FUNCTION: 0x0057A180
-unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(Graphics::IBaseObject *object8, ECBase::ECString *name, unsigned int platformTag, unsigned char **outData,
+unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(Graphics::IBaseObject *object8,
+                                                                               ECBase::ECString *name,
+                                                                               unsigned int platformTag,
+                                                                               unsigned char **outData,
                                                                                unsigned int *outSize)
 {
     if (object8)
@@ -1973,7 +1962,8 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 }
 
 // FUNCTION: 0x0057B2D0
-void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle)
+void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(
+    Multithreading::SynchSafePointer<ObjectBlueprint> *handle)
 {
     if (handle->target != 0)
     {
@@ -1985,9 +1975,9 @@ void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(Multithre
 }
 
 // FUNCTION: 0x0057B370
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool,
-                                                                        int w1, int w2, int w3, ECBase::ECString *replaceNode,
-                                                                        ECBase::ECString *variant, void *lightmaps)
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(
+    const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
+    ECBase::ECString *replaceNode, ECBase::ECString *variant, void *lightmaps)
 {
     ECMemory::PoolScope scope(pool);
     ECBase::ECString lowered = name->ToLowerAscii();
@@ -2022,8 +2012,9 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x0057B5A0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(ECBase::ECDynArray<ECBase::ECString> *partNames, const ECBase::ECString *objectName, int a3,
-                                                                             int pool, int w1, int w2, int w3)
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(
+    ECBase::ECDynArray<ECBase::ECString> *partNames, const ECBase::ECString *objectName, int a3, int pool, int w1,
+    int w2, int w3)
 {
     ECMemory::PoolScope guard(pool);
     const ECBase::ECDynArray<ECBase::ECString> *names = partNames;

@@ -50,9 +50,7 @@ namespace GraphicsStructures
 template <> Array<Vector3>::~Array() throw();
 template <> void Array<Vector3f>::SetCapacity(unsigned int n);
 template <> void Array<Vector3f>::SetSize(unsigned int n);
-template <> Array<Math::Vector4f>::Array(unsigned int initialCapacity);
-template <> void Array<Math::Vector4f>::SetCapacity(unsigned int n);
-template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index);
+template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
 } // namespace GraphicsStructures
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Math/Vector4f.h"
@@ -99,8 +97,8 @@ static inline GraphicsStructures::TriangleIndices16 &AtOrDefault(
     return ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default;
 }
 
-static inline GraphicsStructures::Dependency *&AtOrDefault(
-    ECBase::ECDynArray<GraphicsStructures::Dependency *> &a, unsigned int n)
+static inline GraphicsStructures::Dependency *&AtOrDefault(ECBase::ECDynArray<GraphicsStructures::Dependency *> &a,
+                                                           unsigned int n)
 {
     if (n < a.InlineSize())
         return a.CheckedAt(n);
@@ -181,8 +179,8 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::M
 }
 
 // FUNCTION: 0x0053EBC0
-void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *v0, const float *v1,
-                                                               const float *v2, const float *v3)
+void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *v0,
+                                                               const float *v1, const float *v2, const float *v3)
 {
     *(__m128 *)&ctx->vectors[1] = *(const __m128 *)v1;
     *(__m128 *)&ctx->vectors[3] = *(const __m128 *)v3;
@@ -384,7 +382,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 
 // Preserve the out-of-line axis vector accessors used by InitOrientation.
 
-static inline Vector3f ScaleSpawnVector(const Math::Vector4f *v, const float &s)
+static inline Vector3f ScaleSpawnVector(const Vector3f *v, const float &s)
 {
     Vector3f r;
     r.x = s * v->x;
@@ -441,9 +439,9 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         unsigned ia = AtOrDefault(tris, idx).i0;
         unsigned ib = AtOrDefault(tris, idx).i1;
         unsigned ic = AtOrDefault(tris, idx).i2;
-        Math::Vector4f *a = &verts[ia];
-        Math::Vector4f *b = &verts[ib];
-        Math::Vector4f *c = &verts[ic];
+        Vector3f *a = &verts[ia];
+        Vector3f *b = &verts[ib];
+        Vector3f *c = &verts[ic];
         unsigned st = g_randomState;
         w1 = (float)(int)Rand15Spawn(st) * 3.0518509447574615e-05;
         unsigned r2 = Rand15Spawn(st);
@@ -461,9 +459,9 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         *outPosition = sb + sa + sc;
         if (normalsAsDirection)
         {
-            Math::Vector4f *na = &normals[ia];
-            Math::Vector4f *nb = &normals[ib];
-            Math::Vector4f *nc = &normals[ic];
+            Vector3f *na = &normals[ia];
+            Vector3f *nb = &normals[ib];
+            Vector3f *nc = &normals[ic];
             sc = ScaleSpawnVector(nc, w3);
             sb = ScaleSpawnVector(nb, w2);
             sa = ScaleSpawnVector(na, w1);
@@ -479,7 +477,7 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         unsigned cnt = verts.size;
         unsigned st = g_randomState;
         float k = 0.0f;
-        Math::Vector4f *a, *b = 0;
+        Vector3f *a, *b = 0;
         Vector3f sb, sa;
         a = &verts[Rand15Spawn(st) % (cnt - 1)];
         b = &verts[Rand15Spawn(st) % (cnt - 1)];
@@ -492,7 +490,7 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         *outPosition = sb + sa;
         if (normalsAsDirection)
         {
-            Math::Vector4f d(_mm_sub_ps(b->v, a->v));
+            Math::Vector4f d(_mm_sub_ps(b->simd, a->simd));
             Math::Vector4f t;
             *outNormal = Vector3f(Vector3::Normalized(&t, &d)->v);
             if (invertNormals)
@@ -542,8 +540,8 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         work.tmp.w = r[3];
         work.tmp.NormalizeW();
         pos.v = work.tmp.v;
-        float *rv = (float *)Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation),
-                                                      (const Vector3 *)&vel);
+        float *rv =
+            (float *)Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), (const Vector3 *)&vel);
         vel.v = *(__m128 *)rv;
     }
     else
@@ -1087,7 +1085,8 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
 
 // From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp
 // FUNCTION: 0x00541BD0
-GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h, unsigned int d, void *vec4)
+GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h,
+                                             unsigned int d, void *vec4)
     : arr(0)
 {
     const int *v = (const int *)vec4;
@@ -1097,8 +1096,7 @@ GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, uns
     colourMultiplier[3] = v[3];
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     materialInstance = mgr->CreateInstance(unused);
-    vertexPool =
-        new SplatObjectVertexPool(w, h, d);
+    vertexPool = new SplatObjectVertexPool(w, h, d);
     Renderer::VertexStreamEntry stride;
     stride.stream = vertexPool->vertexBuffer;
     stride.number = 0;
