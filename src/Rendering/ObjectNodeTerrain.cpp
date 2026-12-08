@@ -170,10 +170,10 @@ void GraphicsStructures::ObjectNodeTerrain::SetTransform(Math::Sphere *sphere)
     Math::Sphere *bounds = &self->bounds;
     *bounds = *sphere;
     self->flag240 = true;
-    Umbra::Object **block = static_cast<Umbra::Object **>(self->umbraBlock);
+    Renderer::UmbraBinding *block = self->umbraBlock;
     if (block != 0)
     {
-        Umbra::Object *obj = *block;
+        Umbra::Object *obj = block->object;
         obj->set(7, false);
         Math::Matrix4x4f tmp;
         Math::Matrix4x4f scaled;

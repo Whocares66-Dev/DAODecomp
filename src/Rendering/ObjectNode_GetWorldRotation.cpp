@@ -11,6 +11,7 @@
 #include <vector>
 #include <string>
 #include "GraphicsStructures/ObjectNode.h"
+#include "Renderer/EclipseUmbraScene.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
@@ -333,11 +334,11 @@ void GraphicsStructures::ObjectNode::SetFaceFXTransform(const float *rotation4, 
 }
 
 // FUNCTION: 0x0055E040
-void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(void **umbraObjectRef)
+void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(Renderer::UmbraBinding *umbraBinding)
 {
-    if (umbraObjectRef != 0 && boundSphere != 0)
+    if (umbraBinding != 0 && boundSphere != 0)
     {
-        Umbra::Object *obj = (Umbra::Object *)*umbraObjectRef;
+        Umbra::Object *obj = umbraBinding->object;
         if (obj != 0)
         {
             obj->set(7, false);

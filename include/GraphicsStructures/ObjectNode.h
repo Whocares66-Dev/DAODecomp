@@ -36,6 +36,7 @@ class PhysicsActor;
 } // namespace Physics
 
 #include "Graphics/GraphicsDriver.h"
+namespace Renderer { struct UmbraBinding; }
 namespace Umbra
 {
 class Model;
@@ -149,7 +150,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     void ReleaseDrawBatch();
     void SetPhysicsActor(Physics::PhysicsActor *);
     Graphics::Batch *GetDrawBatch();
-    void UpdateUmbraObjectBounds(void **);
+    void UpdateUmbraObjectBounds(Renderer::UmbraBinding *);
     GraphicsStructures::ObjectNode *GetChild(unsigned);
     int GetChildCount();
     void ResetToRestPose();

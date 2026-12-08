@@ -21,6 +21,7 @@ class Matrix4x4f;
 }
 namespace Renderer
 {
+struct UmbraBinding;
 class LightState;
 class RenderContext;
 }
@@ -98,7 +99,7 @@ class IRenderableNode
     void GetClasses(unsigned int *count, void ***data); // 0x0046C790
     int stamp;                              // +0xC (-1)
     ECBase::ECDynArray<void *> items;       // +0x10 the submission groups that accepted the node (Classify)
-    void *umbraBlock;                       // +0x20
+    Renderer::UmbraBinding *umbraBlock;     // +0x20
     unsigned int flags;                     // +0x24
     int lightSubsetId;                      // +0x28 (-1)
 };
