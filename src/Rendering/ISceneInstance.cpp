@@ -174,42 +174,6 @@ void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
 
-inline float *ConstAt0(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
-        return (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
-    if (!((unsigned int)(a.RawLast() - a.RawFirst()) > 0u))
-        _invalid_parameter_noinfo();
-    return (float *)a.RawFirst();
-}
-
-inline float *ConstAt1(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
-    return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
-}
-
-inline Math::Float4 *Data(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
-    if (n)
-    {
-        Math::Float4 *ptr = a.RawFirst();
-        if (ptr > a.RawLast())
-            _invalid_parameter_noinfo();
-        if (ptr >= a.RawLast())
-            _invalid_parameter_noinfo();
-        return ptr;
-    }
-    else
-    {
-        return 0;
-    }
-}
-
 extern bool g_forceSimplePixelShader;
 
 extern bool g_materialGlobalFlag;
@@ -230,13 +194,6 @@ extern float g_fogOverrideIntensity;
 extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
-
-inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
-{
-    if (i <= name.GetLength())
-        return name.textref()[i];
-    return 0;
-}
 
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
@@ -1114,19 +1071,19 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
         return;
     }
     GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(param_1);
-    void *local = obj;
+    GraphicsStructures::Object *local = obj;
     if (obj == 0)
     {
         return;
     }
-    if (((ECBase::ECList<GraphicsStructures::Object *> *)&objects)->Contains(&local))
+    if (objects.Contains(&local))
     {
         Graphics::IBaseObject *iface = static_cast<Graphics::IBaseObject *>(obj);
         if ((iface->GetFlags() & 0x40) == 0)
         {
-            reinterpret_cast<ECBase::ECDynArray<void *> &>(updateObjects).RemoveValue(local);
+            updateObjects.RemoveValue(local);
         }
-        objects.ListRemoveValue(reinterpret_cast<GraphicsStructures::Object *const *>(&local));
+        objects.ListRemoveValue(&local);
         this->OnObjectRemoved(iface);
         if (physicsManager != 0 && physicsScene != 0 &&
             (physicsScene->IsStaticPhysicsLoaded() == 0 ||
@@ -1170,9 +1127,7 @@ void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInte
         emitterManager->RemoveObject(pvVar1);
         return;
     }
-    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(objectInterface);
-    void *renderable = static_cast<IRenderable *>(object);
-    reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(renderable);
+    pendingObjects.RemoveValue(static_cast<GraphicsStructures::Object *>(objectInterface));
 }
 
 // FUNCTION: 0x005397A0
@@ -1326,10 +1281,9 @@ void Graphics::ISceneInstance::AddObject(IBaseObject *obj, bool flag)
     if (obj != 0)
     {
         GraphicsStructures::Object *p = static_cast<GraphicsStructures::Object *>(obj);
-        obj = reinterpret_cast<IBaseObject *>(p);
         if (p != 0)
         {
-            objects.push_back(*(GraphicsStructures::Object **)&obj);
+            objects.push_back(p);
             __assume(p != 0);
             IBaseObject *orig = &static_cast<IBaseObject &>(*p);
             OnObjectAdded(orig);
@@ -1345,7 +1299,7 @@ void Graphics::ISceneInstance::AddObject(IBaseObject *obj, bool flag)
                 }
             }
             if ((orig->GetFlags() & 0x40) == 0)
-                updateObjects.push_back(*(GraphicsStructures::Object **)&obj);
+                updateObjects.push_back(p);
             orig->PresimulateEmitters();
         }
     }
@@ -1363,9 +1317,7 @@ void Graphics::ISceneInstance::OnObjectAdded(IBaseObject *objectInterface)
         emitterManager->AddObject(obj);
         return;
     }
-    objectInterface = reinterpret_cast<IBaseObject *>(
-        static_cast<IRenderable *>(static_cast<GraphicsStructures::Object *>(objectInterface)));
-    pendingObjects.push_back((IRenderable *const &)objectInterface);
+    pendingObjects.push_back(static_cast<GraphicsStructures::Object *>(objectInterface));
 }
 
 // FUNCTION: 0x0053A3D0

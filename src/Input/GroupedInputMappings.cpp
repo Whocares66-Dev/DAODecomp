@@ -58,11 +58,10 @@ ECBase::ECString Eclipse::GroupedInputMappings::GroupedInputs::GetName()
 }
 
 // FUNCTION: 0x00892820
-void Eclipse::GroupedInputMappings::AddMapperEntry(const unsigned int &key, const unsigned int &state,
+void Eclipse::GroupedInputMappings::AddMapperEntry(const InputWord &key, const InputWord &state,
                                                    const ECBase::ECString &text, const bool &flag)
 {
-    InputMapper::Get()->AddEntry(const_cast<InputWord *>(reinterpret_cast<const InputWord *>(&key)),
-                                 const_cast<InputWord *>(reinterpret_cast<const InputWord *>(&state)),
+    InputMapper::Get()->AddEntry(const_cast<InputWord *>(&key), const_cast<InputWord *>(&state),
                                  const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
 }
 
@@ -875,16 +874,6 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const DisableKeyRemappingMessa
     InputMapper::Get()->remapping = 0;
     name.Assign(L"");
     return true;
-}
-
-static inline MessageRegistry *AsRegistry(Eclipse::GroupedInputMappings *self)
-{
-    return reinterpret_cast<MessageRegistry *>(self);
-}
-
-static inline Eclipse::GroupedInputMappings *RegistrySelf()
-{
-    return reinterpret_cast<Eclipse::GroupedInputMappings *>(MessageRegistry::Get());
 }
 
 // From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp

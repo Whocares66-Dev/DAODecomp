@@ -44,11 +44,6 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 #include "Graphics/MaterialObjectManager.h"
 #include "Renderer/VertexStreamList.h"
 
-inline void Multiply(float &out, const float &a, float b)
-{
-    out = a * b;
-}
-
 namespace GraphicsStructures
 {
 using namespace Graphics;

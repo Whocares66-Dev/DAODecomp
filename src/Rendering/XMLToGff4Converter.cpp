@@ -245,20 +245,6 @@ static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, u
     field.offset = offset;
 }
 
-namespace Gff4
-{
-static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
-{
-    int idx = templates.IndexOf(sorted);
-    if (idx == -1)
-    {
-        idx = templates.size();
-        templates.push_back(sorted);
-    }
-    return idx;
-}
-
-} // namespace Gff4
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Gff4/FlatListRef.h"
@@ -1433,25 +1419,22 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_N
             flags |= 4;
     }
     WideStringStream stream;
-    struct
-    {
-        Math::Vector4f high, low;
-    } limit;
-    CopyXYZ(limit.low, Vector3f::UnitZ());
-    CopyXYZ(limit.high, Vector3f::UnitZ());
+    Math::Vector4f high;
+    Math::Vector4f low;
+    CopyXYZ(low, Vector3f::UnitZ());
+    CopyXYZ(high, Vector3f::UnitZ());
     stream.ResetWideStringStream(node->GetAttribute(L"Limit", g_emptyString));
-    ReadVector3FromStream(&stream, &limit.low.x);
-    ReadVector3FromStream(&stream, &limit.high.x);
-    struct
-    {
-        float velocity, distance, force;
-    } values;
-    values.force = g_jointLimitInfinity;
-    values.velocity = 0;
+    ReadVector3FromStream(&stream, &low.x);
+    ReadVector3FromStream(&stream, &high.x);
+    float velocity;
+    float distance;
+    float force;
+    force = g_jointLimitInfinity;
+    velocity = 0;
     unsigned char freeSpin = 0;
     stream.ResetWideStringStream(node->GetAttribute(L"Motor", g_emptyString));
-    ReadFloatFromStream(&stream.stream, &values.force);
-    ReadFloatFromStream(&stream.stream, &values.velocity);
+    ReadFloatFromStream(&stream.stream, &force);
+    ReadFloatFromStream(&stream.stream, &velocity);
     ReadByteFromStream(stream.stream, freeSpin);
     Math::Vector4f spring;
     unsigned mode;
@@ -1464,9 +1447,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_N
             angle = text.WideToFloat();
         text = node->GetAttribute(L"ProjectionDistance", g_emptyString);
         if (text.empty())
-            values.distance = 1.0f;
+            distance = 1.0f;
         else
-            values.distance = text.WideToFloat();
+            distance = text.WideToFloat();
         text = node->GetAttribute(L"Spring", g_emptyString);
         spring.x = 0.0f;
         spring.y = 0.0f;
@@ -1486,17 +1469,17 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_N
             mode = 1;
             break;
         }
-        SetVector4Val(ref, 0x17d4, &limit.low.x);
-        SetVector4Val(ref, 0x17d5, &limit.high.x);
-        SetFloatVal(ref, 0x17d6, &values.distance);
+        SetVector4Val(ref, 0x17d4, &low.x);
+        SetVector4Val(ref, 0x17d5, &high.x);
+        SetFloatVal(ref, 0x17d6, &distance);
         SetFloatVal(ref, 0x17d7, &angle);
     }
     {
         unsigned modeValue = mode;
         SetDwordVal(ref, 0x17d8, &modeValue);
         SetVector4Val(ref, 0x17d9, &spring.x);
-        SetFloatVal(ref, 0x17da, &values.force);
-        SetFloatVal(ref, 0x17db, &values.velocity);
+        SetFloatVal(ref, 0x17da, &force);
+        SetFloatVal(ref, 0x17db, &velocity);
         unsigned char freeSpinOn = freeSpin != 0;
         SetByteVal(ref, 0x17dc, &freeSpinOn);
         SetDwordVal(ref, 0x17dd, &flags);
@@ -2714,20 +2697,18 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *nod
 {
     Gff4::FlatFile *file = ref->file;
     unsigned type = ParseShapeType(&node->GetAttribute(L"Type", g_emptyString));
-    struct
-    {
-        Math::Vector4f rotation, position;
-    } v;
-    v.rotation.x = 0.0f;
-    v.rotation.y = 0.0f;
-    v.rotation.z = 0.0f;
-    v.rotation.w = 1.0f;
-    v.position.x = 0.0f;
-    v.position.y = 0.0f;
-    v.position.z = 0.0f;
-    v.position.w = 1.0f;
-    ParseVector4Text(node->GetAttribute(L"Rotation", g_emptyString), &v.rotation.x);
-    ParseVector4Text(node->GetAttribute(L"Position", g_emptyString), &v.position.x);
+    Math::Vector4f rotation;
+    Math::Vector4f position;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
+    rotation.w = 1.0f;
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    position.w = 1.0f;
+    ParseVector4Text(node->GetAttribute(L"Rotation", g_emptyString), &rotation.x);
+    ParseVector4Text(node->GetAttribute(L"Position", g_emptyString), &position.x);
     unsigned group = ParseCollisionGroup(node->GetAttribute(L"CollisionGroup", g_emptyString));
     ECBase::ECString allow;
     allow = node->GetAttribute(L"AllowEmitterSpawn", g_emptyString);
@@ -2736,8 +2717,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *nod
     SetDwordVal(ref, 0x17aa, &value);
     ref->SetStringField(0x1861, &node->GetAttribute(L"Name", g_emptyString));
     ref->SetStringField(0x17ab, &node->GetAttribute(L"PMatName", g_emptyString));
-    ref->SetFloat4Field(ref->GetTemplateView().FindFieldById(0x17ac), &v.rotation.x);
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(0x17ad), v.position);
+    ref->SetFloat4Field(ref->GetTemplateView().FindFieldById(0x17ac), &rotation.x);
+    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(0x17ad), position);
     {
         unsigned groupValue = group;
         SetDwordVal(ref, 0x1865, &groupValue);

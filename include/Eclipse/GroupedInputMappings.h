@@ -94,7 +94,7 @@ class GroupedInputMappings : public SmartData::SmartObject
                          const unsigned int &input); // 0x00894C40
     void AddMapping(const ECBase::ECString &name, InputWord *state, const ECBase::ECString &text,
                     const bool &flag); // 0x00894BB0
-    void AddMapperEntry(const unsigned int &key, const unsigned int &state, const ECBase::ECString &text,
+    void AddMapperEntry(const InputWord &key, const InputWord &state, const ECBase::ECString &text,
                         const bool &flag);                                                     // 0x00892820
     void BindWithModifierVariants(const InputWord &key, const int &input, bool withModifiers); // 0x00892850
     void BindPairWithModifierVariants(const InputWord &first, const InputWord &second, const int &input,

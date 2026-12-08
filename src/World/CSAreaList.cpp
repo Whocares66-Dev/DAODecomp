@@ -27,17 +27,6 @@ struct WideString : ECBase::ECString
     {
     }
 };
-struct StackString : ECBase::ECString
-{
-    wchar_t stackBuffer[0];
-    __forceinline StackString()
-    {
-    }
-    __forceinline ~StackString()
-    {
-    }
-    using ECBase::ECString::operator=;
-};
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
 
 // FUNCTION: 0x006FA260
@@ -531,7 +520,7 @@ int CSAreaList::ReadAreas(void *)
             return 0;
 
         entry.id = -1;
-        StackString name;
+        ECBase::ECString name;
         while (names.size())
         {
             name = names.PopFront();

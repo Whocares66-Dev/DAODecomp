@@ -230,38 +230,6 @@ extern unsigned char g_captureMovie;
 
 extern const unsigned int DAT_00AF046C;
 
-inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
-{
-    if (v.IndexOf(value) == -1)
-        v.push_back(value);
-}
-
-inline unsigned char ReadLineAmbientHelper(ConversationFile *dlg, int line)
-{
-    unsigned char defaultValue = 0;
-    Gff4::StructReader out1;
-    Gff4::TemplateView out2;
-    Gff4::StructReader *reader = dlg->GetLine(&out1, line);
-    Gff4::Field *field = reader->GetTemplateView(&out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
-    return reader->ReadByte(field, &defaultValue);
-}
-
-inline int GetLocalIntHelper(ScriptVariableTable *sb, unsigned int index)
-{
-    int key[2] = {0, (int)index};
-    return sb->ForScript_GetLocalInt((const ScriptVariableKey *)key);
-}
-
-inline SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *GetPartyLeader(CCParty *party)
-{
-    return &party->leader;
-}
-
-inline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
-{
-    return v.VectorContains(value);
-}
-
 Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
 
 extern LodManager g_lodManager;
@@ -667,12 +635,7 @@ Gff4::StructReader *ConversationFile::GetLine(Gff4::StructReader *out, unsigned 
     GetRootStructReader(&root);
     Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
     Gff4::GenericRef ref;
-    struct
-    {
-        Gff4::Block *block;
-        unsigned int imageSize;
-        int pad[2];
-    } ref2 = {list->block, list->imageSize, {0, 0}};
+    Gff4::GenericRef ref2 = {list->block, list->imageSize, 0, 0};
     const char *item = (const char *)list->list + index * 8;
     int v = *(const int *)(item + 8);
     ref.block = ref2.block;
@@ -726,13 +689,6 @@ class Curve;
 } // namespace Cutscene
 
 } // namespace EC
-
-inline void ZeroPosition(Math::Vector4f &v)
-{
-    v.x = 0;
-    v.y = 0;
-    v.z = 0;
-}
 
 static void ClearActions(Gff4::ListPtr &actions)
 {
