@@ -1,18 +1,18 @@
 start	end	grade	functions	ordinary	free_positions	tu_map_cuts_inside	library	first_function	start_evidence
-0x00401000	0x00416D60	UNPROVEN	452	158	269	14	Core	Eclipse::DAThreadManager::DAThreadManager	debug bucket B starts (/Z7): Main/Engine (EclipseGame, DAThreadManager, PlatformWin32; ex; start of .text
+0x00401000	0x00416D60	UNPROVEN	452	157	269	13	Core	Eclipse::DAThreadManager::DAThreadManager	debug bucket B starts (/Z7): Main/Engine (EclipseGame, DAThreadManager, PlatformWin32; ex; start of .text
 0x00416D60	0x0041CAD0	UNPROVEN	299	276	282	1	ThirdParty:Scaleform	GLock::Locker::~Locker	library change engine -> ThirdParty:Scaleform; debug bucket B ends (/Z7)
-0x0041CAD0	0x00443FC0	UNPROVEN	1216	1159	982	14	ThirdParty:Fesl		library change ThirdParty:Scaleform -> ThirdParty:Fesl
+0x0041CAD0	0x00443FC0	UNPROVEN	1216	1140	982	14	ThirdParty:Fesl		library change ThirdParty:Scaleform -> ThirdParty:Fesl
 0x00443FC0	0x00451768	UNPROVEN	230	230	99	0	ThirdParty:DirtySDK	DirtySDK::TagFieldReserve	library change ThirdParty:Fesl -> ThirdParty:DirtySDK
 0x00451768	0x00451780	UNPROVEN	4	4	3	0	Linker:ImportThunk	Netbios	library change ThirdParty:DirtySDK -> Linker:ImportThunk
-0x00451780	0x004B24A0	UNPROVEN	1869	1027	1223	51	Rendering	Stub::ClearDword_0x0	library change Linker:ImportThunk -> engine; debug bucket B starts (/Z7): Renderer1/Online/Messages/PRCGUIShared (28 vec::_Xlen B, ~Me
+0x00451780	0x004B24A0	UNPROVEN	1869	1023	1253	52	Rendering	Stub::ClearDword_0x0	library change Linker:ImportThunk -> engine; debug bucket B starts (/Z7): Renderer1/Online/Messages/PRCGUIShared (28 vec::_Xlen B, ~Me
 0x004B24A0	0x004B50F0	UNPROVEN	92	79	91	14	GUI	GUI::DialogBoxClosedMessage::GetType	bad_alloc marker 0x00BF3DF0 starts a .data run (0 empty marker runs before it); pinned: the only free position in 0x004B1E30..0x004B24A0
 0x004B50F0	0x004B8AE0	UNPROVEN	101	97	43	0	ThirdParty:TinyXML	TiXmlString::init	library change engine -> ThirdParty:TinyXML; debug bucket B ends (/Z7)
-0x004B8AE0	0x004F2510	UNPROVEN	1422	965	1420	81	Core	ECPrivate::Pool::~Pool	library change ThirdParty:TinyXML -> engine
-0x004F2510	0x005B5E70	UNPROVEN	4024	2598	3655	162	Rendering	Graphics::MaterialObjectInstance::GetCategories	debug bucket B starts (/Z7): Graphics/Renderer/Models/GUI-Engine (33 vec::_Xlen B, map::e
+0x004B8AE0	0x004F2510	UNPROVEN	1422	964	1420	81	Core	ECPrivate::Pool::~Pool	library change ThirdParty:TinyXML -> engine
+0x004F2510	0x005B5E70	UNPROVEN	4024	2589	3668	159	Rendering	Graphics::MaterialObjectInstance::GetCategories	debug bucket B starts (/Z7): Graphics/Renderer/Models/GUI-Engine (33 vec::_Xlen B, map::e
 0x005B5E70	0x005C5F70	UNPROVEN	349	297	224	8	Audio	SoundManager::GetListenerPosition	debug bucket B ends (/Z7)
 0x005C5F70	0x005C81D0	UNPROVEN	81	45	64	1	Data	SmartData::TokenManager::SetRoot	debug bucket B starts (/Z7): TokenManager (vec::_Xlen B 0x005C67A0, IntegerToECString 0x0
-0x005C81D0	0x0080E280	UNPROVEN	11605	8003	10568	366	World	IAreaLayout::UnloadRooms	debug bucket B ends (/Z7)
-0x0080E280	0x00830D50	UNPROVEN	721	464	562	52	Animation	Animation::AnimationManager::Update	debug bucket B starts (/Z7): Animation/Physics/FacialAnim/D3DDriver/Input (22 vec::_Xlen 
+0x005C81D0	0x0080E280	UNPROVEN	11605	7976	11048	368	World	IAreaLayout::UnloadRooms	debug bucket B ends (/Z7)
+0x0080E280	0x00830D50	UNPROVEN	721	460	562	53	Animation	Animation::AnimationManager::Update	debug bucket B starts (/Z7): Animation/Physics/FacialAnim/D3DDriver/Input (22 vec::_Xlen 
 0x00830D50	0x00831F90	UNPROVEN	12	12	11	0	ThirdParty:PhysX	NxJointDesc::isValid	library change engine -> ThirdParty:PhysX
 0x00831F90	0x0083AEC0	UNPROVEN	213	168	212	16	Physics	Physics::CylindricalJoint::`scalar deleting destructor'	library change ThirdParty:PhysX -> engine
 0x0083AEC0	0x00840B00	UNPROVEN	48	44	14	0	ThirdParty:zlib	compress2	library change engine -> ThirdParty:zlib
@@ -35,7 +35,7 @@ start	end	grade	functions	ordinary	free_positions	tu_map_cuts_inside	library	fir
 0x00A1ECA2	0x00A1ECB0	PROVEN	1	1	0	0	Linker:ImportThunk	RtlUnwind	library change ThirdParty:NVAPI -> Linker:ImportThunk
 0x00A1ECB0	0x00A275F0	UNPROVEN	213	202	212	8	Rendering	Renderer::GraphicsCommandRing::SkipBytes	library change Linker:ImportThunk -> engine
 0x00A275F0	0x00A27950	UNPROVEN	9	7	8	0	ThirdParty:Scaleform		library change engine -> ThirdParty:Scaleform
-0x00A27950	0x00A454D0	UNPROVEN	622	562	621	33	GUI	Renderer::GTextureD3D9Impl::GetFormat	library change ThirdParty:Scaleform -> engine
+0x00A27950	0x00A454D0	UNPROVEN	622	562	621	35	GUI	Renderer::GTextureD3D9Impl::GetFormat	library change ThirdParty:Scaleform -> engine
 0x00A454D0	0x00A55C80	UNPROVEN	312	218	311	10	AI	Pathfinding::World::CreateInstance	debug bucket B starts (/Z7): Pathfinding (7 vec::_Xlen B in Path/MapAbstractionBuilder/Fi
 0x00A55C80	0x00A6E230	UNPROVEN	543	456	402	29	Rendering	GraphicsStructures::CSpeedTreeWind::OscillationParameters::OscillationParameters	debug bucket B ends (/Z7)
 0x00A6E230	0x00A6E990	UNPROVEN	15	2	14	1	ThirdParty:zlib		library change engine -> ThirdParty:zlib
