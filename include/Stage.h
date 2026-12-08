@@ -22,7 +22,7 @@ class StructReader;
 class Stage
 {
   public:
-    void FindCameraByTag(void *out, const wchar_t *tag); // 0x007D1BF0
+    void FindCameraByTag(Gff4::StructReader *out, const wchar_t *tag); // 0x007D1BF0
     void FindPlaceByTag(Gff4::StructReader *out, const wchar_t *tag);  // 0x007D19A0
     char GetBounds(float *stagePosition, const Quaternion *stageOrientation, float *outMin,
                    float *outMax);                      // 0x007D2170

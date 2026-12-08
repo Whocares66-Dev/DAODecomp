@@ -3143,7 +3143,7 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
 
 // From src/Conversation/0x007D1BF0_Stage_FindCameraByTag.cpp
 // FUNCTION: 0x007D1BF0
-void Stage::FindCameraByTag(void *out, const wchar_t *tag)
+void Stage::FindCameraByTag(Gff4::StructReader *out, const wchar_t *tag)
 {
     Gff4::ListReader local30;
     Gff4::TemplateView local10;
@@ -3187,16 +3187,15 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
             int r = wcscmp(a, tag);
             if (r == 0)
             {
-                *(Gff4::StructReader *)out = local20;
+                *out = local20;
                 return;
             }
             ++idx;
         } while (idx < count);
     }
-    unsigned int *o = (unsigned int *)out;
-    o[0] = 0;
-    o[1] = 0;
-    o[3] = 0;
+    out->image = 0;
+    out->imageSize = 0;
+    out->dataPtr = 0;
 }
 
 // From src/Conversation/0x007D1D40_Stage_GetPlacePose.cpp
