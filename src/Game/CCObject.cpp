@@ -2486,14 +2486,13 @@ void CommandPool::ReleaseQueue(void *listQueue)
 
 // From src/Game/0x00698460_CCObject_ListPopFront.cpp
 // FUNCTION: 0x00698460
-unsigned int CCObject::ListPopFront()
+template <> unsigned int Core::ListQueue<unsigned int>::PopFront()
 {
-    ECBase::ECList<unsigned int> *list = reinterpret_cast<ECBase::ECList<unsigned int> *>(this);
     unsigned int result = 0xffffffff;
-    if (CallListSize(list) > 0)
+    if (CallListSize(this) > 0)
     {
-        result = list->front();
-        list->pop_front();
+        result = this->front();
+        this->pop_front();
     }
     return result;
 }
@@ -2519,8 +2518,7 @@ Core::ListQueue<unsigned int> *CCObject::GetProjectileQueue()
 // FUNCTION: 0x006985A0
 unsigned char CCObject::RaiseProjectileLaunched(void *eventRecord)
 {
-    CCObject *q = (CCObject *)GetProjectileQueue();
-    unsigned int id = q->ListPopFront();
+    unsigned int id = GetProjectileQueue()->PopFront();
     CProjectile *p = g_clientExoApp->GetProjectileById(id);
     if (p != 0)
     {

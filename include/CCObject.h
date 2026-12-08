@@ -296,7 +296,6 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void LinkSubAction(SubAction *subAction,
                        int front);                           // 0x0073CF20: pushes it on currentActionQueue->subActions
                                                              // (AddSubAction 0x0073D4D0 passes the new SubAction)
-    unsigned int ListPopFront();                             // 0x00698460
     void MoveLinkedObjects();                                // 0x006969F0
     static float PersonalSpaces(CCObject *first, CCObject *second); // 0x00695320
     void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, ECBase::ECString *name1, ECBase::ECString *name2,

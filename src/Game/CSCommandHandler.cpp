@@ -1725,12 +1725,12 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
 {
     LookAt *lookAt = creature->GetLookAt();
     lookAt->shotLoaded = 0;
-    std::list<unsigned int> *queue = creature->GetProjectileQueue();
+    Core::ListQueue<unsigned int> *queue = creature->GetProjectileQueue();
     unsigned int i = 0;
     unsigned int n = CallListSize(queue);
     while (i < n)
     {
-        unsigned int id = ((CCObject *)queue)->ListPopFront();
+        unsigned int id = queue->PopFront();
         ((SmartData::IAttribute *)g_clientExoApp->projectileManager)->CallVirtualSlot0(id);
         i = i + 1;
         n = CallListSize(queue);
