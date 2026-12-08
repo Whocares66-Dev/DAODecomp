@@ -5408,7 +5408,8 @@ int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructP
                     record = *structList.GetStructListElement(&element, index);
                 }
                 current = record;
-                CCTrigger *trigger = CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, type));
+                CCTrigger *trigger =
+                    CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, type));
                 if (trigger)
                     LoadTrigger(this, trigger, 0, 0, &record, id);
                 ++index;

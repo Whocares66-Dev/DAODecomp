@@ -3586,8 +3586,8 @@ void CCParty::Load()
         if (!root.IsFieldUnset(Gff4::FieldId::SavegamePartyBackpackSort))
         {
             unsigned int noSort = 0;
-            unsigned char sort =
-                root.GetUInt8(Gff4::FieldId::SavegamePartyBackpackSort, reinterpret_cast<const unsigned char &>(noSort));
+            unsigned char sort = root.GetUInt8(Gff4::FieldId::SavegamePartyBackpackSort,
+                                               reinterpret_cast<const unsigned char &>(noSort));
             Backpack *backpack = *inventory->backpack.GetValueAddress();
             backpack->sortMode.Set(sort);
         }

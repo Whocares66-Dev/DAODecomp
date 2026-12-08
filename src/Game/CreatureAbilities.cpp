@@ -791,7 +791,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
                         if (elem.HasField(0x3fcb))
                         {
                             unsigned int fallback = 0;
-                            unsigned char savedSlot = elem.GetUInt8(0x3fcb, reinterpret_cast<const unsigned char &>(fallback));
+                            unsigned char savedSlot = elem.GetUInt8(0x3fcb, *(const unsigned char *)&fallback);
                             slot = (int)(char)savedSlot;
                         }
                         bar->entries.insert(std::pair<const int, QuickslotEntry *>(slot, entry));

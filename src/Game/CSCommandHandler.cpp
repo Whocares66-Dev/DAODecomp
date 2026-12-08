@@ -1361,10 +1361,10 @@ int SubAction::Read(Gff4::BlockRef *gffStruct)
     uninterruptible = gffStruct->GetUInt8(0x415c, b) != 0;
     b = (unsigned char)savedField415D;
     savedField415D = gffStruct->GetUInt8(0x415d, b);
-    elapsedMs = gffStruct->GetRawDword(0x415e, reinterpret_cast<const unsigned int &>(elapsedMs));
-    savedField415F = gffStruct->GetRawDword(0x415f, reinterpret_cast<const unsigned int &>(savedField415F));
-    durationMs = gffStruct->GetRawDword(0x4160, reinterpret_cast<const unsigned int &>(durationMs));
-    startDelayMs = gffStruct->GetRawDword(0x4161, reinterpret_cast<const unsigned int &>(startDelayMs));
+    elapsedMs = gffStruct->GetRawDword(0x415e, *(const unsigned int *)&elapsedMs);
+    savedField415F = gffStruct->GetRawDword(0x415f, *(const unsigned int *)&savedField415F);
+    durationMs = gffStruct->GetRawDword(0x4160, *(const unsigned int *)&durationMs);
+    startDelayMs = gffStruct->GetRawDword(0x4161, *(const unsigned int *)&startDelayMs);
     Gff4::BlockRef buf = gffStruct->GetStructField(0x4162);
     if (buf.block != 0)
     {

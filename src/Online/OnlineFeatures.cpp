@@ -3936,8 +3936,9 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                             items.GetStructListElement(&item, j);
                             if (item.block)
                             {
-                                unsigned id = item.GetRawDword(Gff4::FieldId::SaveprofileAchievementID,
-                                                               reinterpret_cast<const unsigned int &>(ECBase::ECString()));
+                                unsigned id =
+                                    item.GetRawDword(Gff4::FieldId::SaveprofileAchievementID,
+                                                     reinterpret_cast<const unsigned int &>(ECBase::ECString()));
                                 if (id < 400 && id < vec6EF0.InlineSize())
                                 {
                                     if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementNew,

@@ -420,23 +420,23 @@ int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, 
     if (g4->block != 0)
     {
         local_74 = CCObject::LoadFromStruct(g4);
-        this->areaEffectId = g4->GetRawDword(0x40db, reinterpret_cast<const unsigned int &>(this->areaEffectId));
+        this->areaEffectId = g4->GetRawDword(0x40db, *(const unsigned int *)&this->areaEffectId);
         local_75 = this->shape;
         this->shape = g4->GetUInt8(0x40dc, local_75);
         this->radius = g4->GetFloat(0x40dd, this->radius);
         this->width = g4->GetFloat(0x40de, this->width);
         this->length = g4->GetFloat(0x40df, this->length);
         *(unsigned int *)&local_6c = this->creatorId;
-        this->creatorId = g4->GetRawDword(0x40e0, reinterpret_cast<const unsigned int &>(local_6c));
+        this->creatorId = g4->GetRawDword(0x40e0, *(const unsigned int *)&local_6c);
         *(unsigned int *)&local_6c = this->durationMs;
-        this->durationMs = g4->GetRawDword(0x40e1, reinterpret_cast<const unsigned int &>(local_6c));
+        this->durationMs = g4->GetRawDword(0x40e1, *(const unsigned int *)&local_6c);
         this->durationType = g4->GetUInt8(0x40e2, this->durationType);
         local_75 = (unsigned char)this->placeAtOwnerPending;
         this->placeAtOwnerPending = g4->GetUInt8(0x40e3, local_75);
-        this->abilityId = g4->GetRawDword(0x416e, reinterpret_cast<const unsigned int &>(this->abilityId));
+        this->abilityId = g4->GetRawDword(0x416e, *(const unsigned int *)&this->abilityId);
         // Exe quirk: default value pointer for flags (0x416f) is &this->abilityId (+0x4d4, lea ebx,[esi+0x4d4] at
         // 0x007E5364).
-        this->flags = g4->GetRawDword(0x416f, reinterpret_cast<const unsigned int &>(this->abilityId));
+        this->flags = g4->GetRawDword(0x416f, *(const unsigned int *)&this->abilityId);
         if (g4->HasField(0x4170))
         {
             local_75 = (unsigned char)this->stationary;

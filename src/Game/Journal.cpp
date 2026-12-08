@@ -2863,8 +2863,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 bool completed = false;
                 if (elem.HasField(0x408b))
                 {
-                    completed = false;
-                    completed = elem.GetUInt8(0x408b, reinterpret_cast<const unsigned char &>(completed)) != 0;
+                    completed = elem.GetUInt8(0x408b, completed) != 0;
                 }
                 ECBase::ECString areaName("");
                 if (elem.HasField(0x408c))
@@ -2874,8 +2873,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 bool updated = false;
                 if (elem.HasField(0x409c))
                 {
-                    updated = false;
-                    updated = elem.GetUInt8(0x409c, reinterpret_cast<const unsigned char &>(updated)) != 0;
+                    updated = elem.GetUInt8(0x409c, updated) != 0;
                 }
                 UpdateEntry(resRef, name, description, parentPlot, areaTag, offerId, areaName, completed, updated);
             }
@@ -2917,8 +2915,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 bool completed = false;
                 if (elem.HasField(0x408b))
                 {
-                    completed = false;
-                    completed = elem.GetUInt8(0x408b, reinterpret_cast<const unsigned char &>(completed)) != 0;
+                    completed = elem.GetUInt8(0x408b, completed) != 0;
                 }
                 ECBase::ECString areaName("");
                 if (elem.HasField(0x408c))
@@ -3038,8 +3035,9 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                                     unsigned int lineStrRefDefault = 0;
                                     unsigned int lineStrRef = lineElem.GetRawDword(0x4087, lineStrRefDefault);
                                     unsigned int playerDefault = 0;
-                                    bool isPlayer = lineElem.GetUInt8(
-                                                        0x4088, reinterpret_cast<const unsigned char &>(playerDefault)) != 0;
+                                    bool isPlayer =
+                                        lineElem.GetUInt8(0x4088,
+                                                          reinterpret_cast<const unsigned char &>(playerDefault)) != 0;
                                     if (isPlayer)
                                     {
                                         AddPlayerConversationLine(lineStrRef);

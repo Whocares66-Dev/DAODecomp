@@ -1179,7 +1179,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             ECBase::ECString utc;
             int id = GetDword(record, 0x424b, 0u);
             int playTime = GetDword(record, 0x424c, 0u);
-            unsigned long long timestamp = record.GetUInt64(0x424d, reinterpret_cast<const unsigned long long &>((const unsigned int &)0u));
+            unsigned long long timestamp =
+                record.GetUInt64(0x424d, *(const unsigned long long *)&((const unsigned int &)0u));
             ECBase::ECString screenshot =
                 record.GetStringById(0x424e, reinterpret_cast<const ECBase::ECString &>((const int &)0));
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
@@ -1206,7 +1207,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             ECBase::ECString utc;
             int id = GetDword(record, 0x424b, 0u);
             int playTime = GetDword(record, 0x424c, 0u);
-            unsigned long long timestamp = record.GetUInt64(0x424d, reinterpret_cast<const unsigned long long &>((const unsigned int &)0u));
+            unsigned long long timestamp =
+                record.GetUInt64(0x424d, *(const unsigned long long *)&((const unsigned int &)0u));
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
             event->SetAttribute("ID", id);

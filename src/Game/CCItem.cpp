@@ -1967,7 +1967,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyID))
         {
             currentVfxPropertyId = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyID,
-                                                       reinterpret_cast<const unsigned int &>(currentVfxPropertyId));
+                                                       *(const unsigned int *)&currentVfxPropertyId);
         }
         if (source->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower) &&
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower))

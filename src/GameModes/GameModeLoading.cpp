@@ -1561,8 +1561,7 @@ void GameModeLoading::UpdateGameLoad()
                 if (appearance.block)
                 {
                     unsigned char def = ScriptConst::GENDER_MALE;
-                    if (appearance.GetUInt8(Gff4::FieldId::SavegameAppearanceGender, def) ==
-                        ScriptConst::GENDER_FEMALE)
+                    if (appearance.GetUInt8(Gff4::FieldId::SavegameAppearanceGender, def) == ScriptConst::GENDER_FEMALE)
                     {
                         female = true;
                     }

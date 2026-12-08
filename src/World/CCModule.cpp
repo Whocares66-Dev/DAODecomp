@@ -751,7 +751,8 @@ void CCModule::ReleaseResources()
 
 // From src/Resources/0x005FF7A0_Gff4_BlockRef_ReadVector3ById.cpp
 // FUNCTION: 0x005FF7A0
-Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned int label, float *defaultValue)
+Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned int label,
+                                                const Math::Vector4f &defaultValue)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -762,11 +763,9 @@ Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned in
                                   reinterpret_cast<const TypeWord &>(field->typeWord));
         return out;
     }
-    float *o = &out->x;
-    float *d = defaultValue;
-    o[0] = d[0];
-    o[1] = d[1];
-    o[2] = d[2];
+    out->x = defaultValue.x;
+    out->y = defaultValue.y;
+    out->z = defaultValue.z;
     return out;
 }
 
@@ -813,13 +812,13 @@ bool CCModule::ReadFromSave()
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.position = *saveStruct.ReadVector3ById(
-                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryPosition, &v.x);
+            arrival.position =
+                *saveStruct.ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryPosition, v);
             v.x = 1.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.facing = *saveStruct.ReadVector3ById(
-                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryOrientation, &v.x);
+            arrival.facing =
+                *saveStruct.ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryOrientation, v);
             if (!saveStruct.IsFieldUnset(Gff4::FieldId::SavegameCreatureTimeBeforeDecay))
             {
                 tmp = g_timeBeforeDecay;

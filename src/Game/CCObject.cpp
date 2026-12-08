@@ -2906,9 +2906,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
     Gff4::BlockRef *s = saveStruct;
     if (s->block)
     {
-        SetPosition(
-            (s->ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::Position, &position.x)),
-            false);
+        SetPosition((s->ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::Position, position)), false);
         if (s->HasField(Gff4::FieldId::Orientation))
         {
             placementRotation = s->GetQuaternion(Gff4::FieldId::Orientation, placementRotation);
@@ -2985,7 +2983,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
             tag = res;
         if (tag != &tagText)
             SetTag(&tag);
-        teamId = s->GetRawDword(Gff4::FieldId::SavegameTeamID, reinterpret_cast<const unsigned int &>(teamId));
+        teamId = s->GetRawDword(Gff4::FieldId::SavegameTeamID, *(const unsigned int *)&teamId);
         if (s->HasField(Gff4::FieldId::SavegameObjectInteractionRadius))
             interactionRadius = s->GetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, interactionRadius);
         if (g_clientExoApp->GetLoadingData()->loadedFromSave)

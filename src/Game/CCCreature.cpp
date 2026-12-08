@@ -13782,7 +13782,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
             def.x = roamCenter.x;
             def.y = roamCenter.y;
             def.z = roamCenter.z;
-            roamCenter.v = block->ReadVector3ById(&Math::Vector4f(), 0x405d, &def.x)->v;
+            roamCenter.v = block->ReadVector3ById(&Math::Vector4f(), 0x405d, def)->v;
         }
         if (block->HasField(0x405c) && !block->IsFieldUnset(0x405c))
         {
@@ -13799,14 +13799,14 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                 if (block->HasField(0x405f))
                 {
                     unsigned def = 0;
-                    creaturePoolRef.SetAvailable(block->GetUInt8(0x405f, reinterpret_cast<const unsigned char &>(def)) != 0);
+                    creaturePoolRef.SetAvailable(block->GetUInt8(0x405f, *(const unsigned char *)&def) != 0);
                 }
             }
         }
         if (block->HasField(0x4060) && !block->IsFieldUnset(0x4060))
         {
             unsigned def = 0;
-            noPermanentDeath = block->GetUInt8(0x4060, reinterpret_cast<const unsigned char &>(def));
+            noPermanentDeath = block->GetUInt8(0x4060, *(const unsigned char *)&def);
         }
         if (block->HasField(0x4061) && !block->IsFieldUnset(0x4061))
         {
