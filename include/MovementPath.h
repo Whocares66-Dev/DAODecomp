@@ -30,7 +30,7 @@ class MovementPath
     bool SetStart(int areaId, const Vector4f &pos, const Vector4f &facing);
     bool SetGoal(int areaId, const Vector4f *position, const Vector4f *direction);
     void SetObstacle(void *position, void *owner, unsigned char flagA, unsigned char flagB);
-    bool IsFree(void *position, int areaId, bool flagA, bool flagB);
+    bool IsFree(const Vector4f *position, int areaId, bool flagA, bool flagB);
     static int RandomWaitMs();
     MovementPath(Pathfinding::World *w, MovementParameters *p);
     void AddWaypoint(const ::Vector3 &point);

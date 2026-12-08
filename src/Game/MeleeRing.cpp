@@ -262,13 +262,13 @@ bool MeleeRing::RunFree(int start, unsigned int span, unsigned int id, bool near
 
 // From src/Game/0x007CB0E0_MeleeRing_PointFits.cpp
 // FUNCTION: 0x007CB0E0
-bool MeleeRing::PointFits(float *point, int areaId, float radius)
+bool MeleeRing::PointFits(Math::Vector4f *point, int areaId, float radius)
 {
     Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
-    point[2] = world->GetCellHeight(areaId, point);
+    point->z = world->GetCellHeight(areaId, &point->x);
     AVector3 diff;
     AVector3 dir;
-    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&centre);
+    *(__m128 *)&diff = _mm_sub_ps(point->v, *(__m128 *)&centre);
     Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&diff);
     float e = (float)fabs((double)Vector3::Elevation((const Vector3 *)&dir));
     if (e <= 60.0)
@@ -738,7 +738,7 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
 
     AVector3 pt;
     *(__m128 *)&pt = _mm_add_ps(*(__m128 *)&centre, *(__m128 *)&sc);
-    if (PointFits((float *)&pt, areaId, space))
+    if (PointFits((Math::Vector4f *)&pt, areaId, space))
     {
         *(__m128 *)o = *(__m128 *)&pt;
         return true;
@@ -761,7 +761,7 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
                 sc2.z = dir.z * r;
                 c.v = _mm_add_ps(c.v, *(__m128 *)&sc2);
                 *(__m128 *)&pt = c.v;
-                if (PointFits((float *)&pt, areaId, space))
+                if (PointFits((Math::Vector4f *)&pt, areaId, space))
                 {
                     *(__m128 *)o = *(__m128 *)&pt;
                     return true;

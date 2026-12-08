@@ -1761,7 +1761,7 @@ void CCPlaceable::StampTrapPatch()
         int *&piVar1 = ((int **)walkPatches.data)[state];
         if (piVar1 != 0)
         {
-            int *patch = (int *)*piVar1;
+            Pathfinding::Grid *patch = (Pathfinding::Grid *)*piVar1;
             if (patch != 0)
             {
                 g_clientExoApp->pathfindingWorld->StampPlaceablePatch((int)CGameObject_data.Get(), areaId, &position,
@@ -1781,7 +1781,7 @@ void CCPlaceable::UnstampTrapPatch()
         int *piVar1 = *slot;
         if (piVar1 != 0)
         {
-            void *patch = (void *)*piVar1;
+            Pathfinding::Grid *patch = (Pathfinding::Grid *)*piVar1;
             if (patch != 0)
             {
                 g_clientExoApp->pathfindingWorld->StampPlaceablePatch(CGameObject_data.Get(), areaId, &position,

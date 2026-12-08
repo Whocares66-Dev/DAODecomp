@@ -29,19 +29,6 @@ double __cdecl ceil(double x);
 
 extern "C" int _ftol2_sse();
 
-struct StampVec4
-{
-    float x, y, z, w;
-    StampVec4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d)
-    {
-    }
-};
-
-__declspec(align(16)) struct AlignedVec4Rec
-{
-    float x, y, z, w;
-};
-
 // FUNCTION: 0x00AD48A0 `dynamic initializer for 'Pathfinding::Grid::s_infinityClear''
 float Pathfinding::Grid::s_infinityClear = std::numeric_limits<float>::infinity();
 
@@ -430,7 +417,7 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f 
 
 // From src/AI/0x00A46E60_Pathfinding_World_StampPlaceablePatch.cpp
 // FUNCTION: 0x00A46E60
-void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, void *patch,
+void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, Pathfinding::Grid *patch,
                                              int mode)
 {
     float *pv = &position->x;
@@ -452,7 +439,7 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
     q.w = 1;
     q = Quaternion::FromTo(Vector3::UnitY(), static_cast<Vector3 *>(orientation));
 
-    Grid *patchGrid = (Grid *)patch;
+    Grid *patchGrid = patch;
     int j = 0;
     int i = 0;
     if (patchGrid->columns > 0)
@@ -490,10 +477,10 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
 
 // From src/AI/0x00A46FC0_Pathfinding_World_CircleClear.cpp
 // FUNCTION: 0x00A46FC0
-bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, unsigned char flagA, unsigned char flagB)
+bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA, unsigned char flagB)
 {
-    void *spill = position;
-    float *pos = (float *)position;
+    const Math::Vector4f *spill = position;
+    const float *pos = &position->x;
     AreaGridEntry *found = areaGrids->Find(areaId);
     if (found == 0)
     {
@@ -511,13 +498,9 @@ bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, u
     } limits;
     limits.cellSize = grid->cellSize;
 
-    struct Box3
+    struct
     {
-        float x, y, z, w;
-    };
-    struct Bounds
-    {
-        Box3 lo, hi;
+        Math::Vector4f lo, hi;
     } bounds;
 
     bounds.lo.x = pos[0] - radius;
@@ -549,11 +532,11 @@ bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, u
                     Math::Vector4f tmp;
 
                     cell.v = *(__m128 *)grid->CellPosition(&tmp.x, row, col, false, 0);
-                    if ((char)Geometry::PointWithinRadius2D(&cell, static_cast<const Math::Vector4f *>(spill), radius))
+                    if ((char)Geometry::PointWithinRadius2D(&cell, spill, radius))
                     {
                         return false;
                     }
-                    delta.v = _mm_sub_ps(cell.v, *(__m128 *)spill);
+                    delta.v = _mm_sub_ps(cell.v, spill->v);
                     float dx = delta.x;
                     float dy = delta.y;
                     float zero = 0.0f;
@@ -588,12 +571,12 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, Math::Vector4f *p1
     {
         return false;
     }
-    AlignedVec4Rec mnv;
+    Math::Vector4f mnv;
     mnv.x = p0[0];
     mnv.y = p0[1];
     mnv.z = p0[2];
     _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(*(__m128 *)&mnv, p1->v), p2->v));
-    AlignedVec4Rec mxv;
+    Math::Vector4f mxv;
     mxv.x = p0[0];
     mxv.y = p0[1];
     mxv.z = p0[2];

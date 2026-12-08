@@ -380,21 +380,6 @@ static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBuff
     return effects->Find(const_cast<ECBase::ECString *>(&name));
 }
 
-class __declspec(align(16)) SegPoint : public Vector3
-{
-  public:
-    float w;
-    __forceinline SegPoint()
-    {
-    }
-    __forceinline SegPoint(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
 template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int id, unsigned int def)
 {
     return b->GetRawDword(id, &def);
@@ -2535,9 +2520,9 @@ bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::V
         Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
         if (ps != 0)
         {
-            SegPoint pts[2];
-            SegPoint &a = pts[0];
-            SegPoint &b = pts[1];
+            Math::Vector4f pts[2];
+            Math::Vector4f &a = pts[0];
+            Math::Vector4f &b = pts[1];
             a.x = from->x;
             a.y = from->y;
             a.z = from->z;
@@ -3696,8 +3681,8 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             q.z = gff->ReadFieldFLOAT(&element, "ZOrientation", &success, 0);
             q.w = gff->ReadFieldFLOAT(&element, "WOrientation", &success, 1);
 
-            SegPoint out;
-            const Vector3 &direction = *q.GetYAxis(&out);
+            Math::Vector4f out;
+            const Vector3 &direction = *q.GetYAxis((Vector3 *)&out);
             entry.direction.x = direction.x;
             entry.direction.y = direction.y;
             entry.direction.z = direction.z;
@@ -4594,12 +4579,12 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *ou
 }
 
 // FUNCTION: 0x00685790
-int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
+int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, float height,
                         CWalkHitInfo *collision)
 {
-    SegPoint firstHit;
-    SegPoint hit;
-    SegPoint pos;
+    Math::Vector4f firstHit;
+    Math::Vector4f hit;
+    Math::Vector4f pos;
     Math::Vector4f target;
     float clearance;
     int done = 0;
@@ -4651,7 +4636,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
 }
 
 // FUNCTION: 0x00685920
-int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &width, float height,
+int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, const float &width, float height,
                      CWalkHitInfo *collision)
 {
     struct Work
@@ -4662,14 +4647,14 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
             float scale;
         };
         CWalkHitInfo *collision;
-        __declspec(align(16)) SegPoint perpendicular, direction, temporary;
+        __declspec(align(16)) Math::Vector4f perpendicular, direction, temporary;
 
-        static __forceinline SegPoint &Add(SegPoint &out, const Vector3 &a, __m128 b)
+        static __forceinline Math::Vector4f &Add(Math::Vector4f &out, const Math::Vector4f &a, __m128 b)
         {
             _mm_store_ps(&out.x, _mm_add_ps(_mm_load_ps(&a.x), b));
             return out;
         }
-        static __forceinline SegPoint &Subtract(SegPoint &out, const Vector3 &a, __m128 b)
+        static __forceinline Math::Vector4f &Subtract(Math::Vector4f &out, const Math::Vector4f &a, __m128 b)
         {
             _mm_store_ps(&out.x, _mm_sub_ps(_mm_load_ps(&a.x), b));
             return out;
@@ -4697,8 +4682,8 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
     work.PrepareOffset();
     work.perpendicular.x = -work.direction.y;
     work.ScalePerpendicular(work.direction.x);
-    Vector3::DivideScalar(reinterpret_cast<Math::Vector4f *>(&work.direction),
-                          reinterpret_cast<const Math::Vector4f *>(&work.perpendicular), 2.0f);
+    Vector3::DivideScalar(&work.direction,
+                          &work.perpendicular, 2.0f);
 
     int result = WalkSegment(start, end, height, work.collision);
     if (result == 1)

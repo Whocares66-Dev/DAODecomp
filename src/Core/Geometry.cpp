@@ -27,17 +27,6 @@ static inline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 
 // A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
 
-struct Vec2f
-{
-    float x, y;
-};
-
-namespace Geometry
-{
-bool SegmentIntersection2D(const Vec2f *p0, const Vec2f *p1, const Vec2f *q0, const Vec2f *q1, Vec2f *out);
-
-}
-
 static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
 {
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
