@@ -36,6 +36,7 @@ class Material;
 class MaterialArtParameter;
 class MaterialSemantic;
 class MaterialParam;
+class MaterialParameterBlock;
 // ResolveParameters creates requests with the MaterialParam factories.
 typedef MaterialParam ParameterRequest;
 class Texture;
@@ -83,7 +84,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     bool ApplyMaterialDefaults();                                                       // 0x00502BB0
     void SetVector4ArrayParameter(const ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array);                             // 0x00502770
     void ProvideParameter(ParameterRequest *request,
-                          void *passBlock); // 0x004FF7A0
+                          MaterialParameterBlock *passBlock); // 0x004FF7A0
                                             // (MaterialObjectInstance::ApplyPassParameters
                                             // 0x004F33AF)
     static unsigned int s_nextId;           // 0x00C310BC

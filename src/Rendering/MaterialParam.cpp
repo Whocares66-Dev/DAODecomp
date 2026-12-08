@@ -131,7 +131,7 @@ void Graphics::MaterialTextureParamRef::GetMemoryFootprint(int *own, int *childr
 }
 
 // FUNCTION: 0x0050F8F0
-void MaterialTextureParam::SetValue(const void *data, unsigned int bytes, void *pass)
+void MaterialTextureParam::SetValue(const void *data, unsigned int bytes, MaterialParameterBlock *pass)
 {
     typedef Multithreading::SynchSafePointer<Texture> TexturePointer;
     texture = static_cast<TexturePointer *>(const_cast<void *>(data))->Get();
@@ -277,9 +277,8 @@ template <> void Graphics::TemplateShaderParam<float>::GetMemoryFootprint(int *o
 } // namespace Graphics
 
 // FUNCTION: 0x0050FB30
-void Graphics::MaterialParameterBlock::WriteParameter(void *param, void *src, unsigned int bytes)
+void Graphics::MaterialParameterBlock::WriteParameter(MaterialParam *parameter, const void *src, unsigned int bytes)
 {
-    const MaterialParam *parameter = static_cast<const MaterialParam *>(param);
     if (parameter->vertexShaderHandle != 0)
     {
         CopyRange(this, parameter->s10, parameter->vertexRegisterCount, src, bytes);
@@ -302,7 +301,7 @@ template <> TemplateShaderParam<float>::~TemplateShaderParam()
 // From
 // src/Rendering/0x0050FBC0_Graphics_MaterialParameterBlock_WriteFloatParameter.cpp
 // FUNCTION: 0x0050FBC0
-void Graphics::MaterialParameterBlock::WriteFloatParameter(void *param, void *src)
+void Graphics::MaterialParameterBlock::WriteFloatParameter(MaterialParam *param, const void *src)
 {
     WriteParameter(param, src, 4);
 }
@@ -348,7 +347,7 @@ template <> unsigned int Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetVal
 }
 
 // FUNCTION: 0x0050FCB0
-template <> void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned int, void *block)
+template <> void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
 {
     MaterialParameterBlock *parameters = static_cast<MaterialParameterBlock *>(block);
     if (flag1C != 0)
@@ -427,29 +426,29 @@ template <> TemplateShaderParam<Math::Color4f>::~TemplateShaderParam()
 // From
 // src/Rendering/0x0050FEB0_Graphics_MaterialParameterBlock_WriteVector4Parameter.cpp
 // FUNCTION: 0x0050FEB0
-void Graphics::MaterialParameterBlock::WriteVector4Parameter(void *param, const void *data)
+void Graphics::MaterialParameterBlock::WriteVector4Parameter(MaterialParam *param, const void *data)
 {
-    WriteParameter(param, (void *)data, 0x10);
+    WriteParameter(param, data, 0x10);
 }
 
 namespace Graphics
 {
 // FUNCTION: 0x0050FF50
-template <> void TemplateShaderParam<float>::SetValue(const void *data, unsigned int, void *block)
+template <> void TemplateShaderParam<float>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
 {
-    static_cast<MaterialParameterBlock *>(block)->WriteFloatParameter(this, const_cast<void *>(data));
+    block->WriteFloatParameter(this, data);
 }
 
 // FUNCTION: 0x0050FF70
-template <> void TemplateShaderParam<Math::Vector4f>::SetValue(const void *data, unsigned int, void *block)
+template <> void TemplateShaderParam<Math::Vector4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
 {
-    static_cast<MaterialParameterBlock *>(block)->WriteVector4Parameter(this, data);
+    block->WriteVector4Parameter(this, data);
 }
 
 // folded in the exe with Graphics::TemplateShaderParam<Math::Vector4f>::SetValue (0x0050FF70)
-template <> void TemplateShaderParam<Math::Color4f>::SetValue(const void *data, unsigned int, void *block)
+template <> void TemplateShaderParam<Math::Color4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
 {
-    static_cast<MaterialParameterBlock *>(block)->WriteVector4Parameter(this, data);
+    block->WriteVector4Parameter(this, data);
 }
 
 // folded in the exe with Stub::ReturnTwo (0x004CCAE0)
@@ -495,7 +494,7 @@ Graphics::MaterialParamRef::MaterialParamRef(const ECBase::ECString *name) : Gra
 
 // From src/Rendering/0x00510000_Graphics_MaterialParamRef_SetValue.cpp
 // FUNCTION: 0x00510000
-void Graphics::MaterialParamRef::SetValue(const void *data, unsigned size, void *block)
+void Graphics::MaterialParamRef::SetValue(const void *data, unsigned size, MaterialParameterBlock *block)
 {
     this->data = data;
     this->size = size;
@@ -524,9 +523,9 @@ Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const ECBase::ECS
 // From
 // src/Rendering/0x00510090_Graphics_MaterialParamVector4ArrayRef_SetValue.cpp
 // FUNCTION: 0x00510090
-void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size, void *block)
+void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size, MaterialParameterBlock *block)
 {
-    ((Graphics::MaterialParameterBlock *)block)->WriteParameter(this, (void *)data, size);
+    block->WriteParameter(this, data, size);
 }
 
 namespace Graphics
@@ -577,9 +576,9 @@ bool Graphics::MaterialParamVector4Array::Apply(VertexShader *, PixelShader *, v
 }
 
 // folded in the exe with Graphics::MaterialParamVector4ArrayRef::SetValue (0x00510090)
-void Graphics::MaterialParamVector4Array::SetValue(const void *data, unsigned int size, void *block)
+void Graphics::MaterialParamVector4Array::SetValue(const void *data, unsigned int size, MaterialParameterBlock *block)
 {
-    ((Graphics::MaterialParameterBlock *)block)->WriteParameter(this, (void *)data, size);
+    block->WriteParameter(this, data, size);
 }
 
 namespace Graphics

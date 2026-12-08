@@ -5,6 +5,7 @@
 
 namespace Graphics
 {
+class MaterialParameterBlock;
 
 class Texture;
 
@@ -22,7 +23,7 @@ class MaterialTextureParam : public MaterialParam
                        GraphicsDriver *driver); // 0x0050F7E0
     virtual int GetType();            // 0x004137B0
     virtual void SetValue(const void *data, unsigned int bytes,
-                          void *pass); // 0x0050F8F0
+                          MaterialParameterBlock *pass); // 0x0050F8F0
 
     static MaterialTextureParam *Create(const ECBase::ECString *name, const ECBase::PoolCharString *samplerName,
                                         unsigned short stage); // 0x00510660
