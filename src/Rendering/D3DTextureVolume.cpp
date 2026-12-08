@@ -560,7 +560,7 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, const void *rect, Graphics::L
         }
         D3DGraphicsDriverManager *m = D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
-        IDirect3DDevice9 *d3dDev = static_cast<IDirect3DDevice9 *>(dev->GetDevice());
+        IDirect3DDevice9 *d3dDev = dev->GetDevice();
         IDirect3DTexture9 *scratch = GetScratchTexture(w, h, (int)format, d3dDev);
         unsigned flags = mask & 1;
         flags += flags;
@@ -601,7 +601,7 @@ void D3DDriver::D3DTextureCubeMap::LockFace(unsigned a1, unsigned a2, const tagR
         }
         D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *drv = mgr->GetCurrentDriver();
-        IDirect3DDevice9 *d3dDev = static_cast<IDirect3DDevice9 *>(drv->GetDevice());
+        IDirect3DDevice9 *d3dDev = drv->GetDevice();
         IDirect3DTexture9 *tex = GetScratchTexture(size, size, (int)format, d3dDev);
         unsigned f = CubeFaceFlags(a5);
         tex->LockRect(0, (D3DLOCKED_RECT *)a4, 0, f);
@@ -629,7 +629,7 @@ void D3DDriver::D3DTexture2D::UnlockLevel(int level)
         }
         D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *a = mgr->GetCurrentDriver();
-        IDirect3DDevice9 *dev = static_cast<IDirect3DDevice9 *>(a->GetDevice());
+        IDirect3DDevice9 *dev = a->GetDevice();
         IDirect3DTexture9 *scratch = GetScratchTexture(w, h, (int)format, dev);
         scratch->UnlockRect(0);
         IDirect3DSurface9 *scratchSurf;
@@ -659,7 +659,7 @@ void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
         }
         D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *drv = mgr->GetCurrentDriver();
-        IDirect3DDevice9 *dev = static_cast<IDirect3DDevice9 *>(drv->GetDevice());
+        IDirect3DDevice9 *dev = drv->GetDevice();
         IDirect3DTexture9 *scratch = GetScratchTexture(size, size, (int)format, dev);
         scratch->UnlockRect(0);
         IDirect3DSurface9 *scratchSurf;
