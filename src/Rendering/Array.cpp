@@ -149,8 +149,8 @@ template <> void Array<Splat>::SetCapacity(unsigned int n)
     {
         Splat *d = &data[i];
         Splat *s = &old[i];
-        *reinterpret_cast<__m128 *>(&d->positionX) = *reinterpret_cast<const __m128 *>(&s->positionX);
-        *reinterpret_cast<__m128 *>(&d->normalX) = *reinterpret_cast<const __m128 *>(&s->normalX);
+        d->position.v = s->position.v;
+        d->normal.v = s->normal.v;
         d->age = s->age;
         d->inverseLife = s->inverseLife;
         d->scaleX = s->scaleX;

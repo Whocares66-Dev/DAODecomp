@@ -99,13 +99,13 @@ void LodManager::SetBandEdge(unsigned int band, float edge, float farEdge)
 }
 
 // FUNCTION: 0x00617020
-char *LodManager::LevelOrderRow(int row)
+const int *LodManager::LevelOrderRow(int row)
 {
     if (row == -1)
     {
         row = 0;
     }
-    return const_cast<char *>(reinterpret_cast<const char *>(g_modelLodOrder)) + row * 0x10;
+    return g_modelLodOrder[row];
 }
 
 // FUNCTION: 0x006170B0

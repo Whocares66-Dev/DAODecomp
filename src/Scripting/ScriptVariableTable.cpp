@@ -104,38 +104,6 @@ unsigned int __cdecl GetPrimitiveSize(unsigned int type);
 
 } // namespace Gff4
 
-namespace
-{
-typedef Map<unsigned int, Gff4::Block *> BlockMap;
-
-}
-
-static __forceinline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
-{
-    return block->ReadUint32Checked(key, Gff4::TypeWord(4));
-}
-
-// the template's index, appended when no equal one is there
-static __forceinline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::Template> &templates,
-                                                       const Gff4::Template *built)
-{
-    unsigned int found = templates.IndexOf(*built);
-    if (found == 0xffffffff)
-    {
-        found = templates.size();
-        templates.push_back(*built);
-    }
-    return found;
-}
-
-static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class CGameEffect;
@@ -152,16 +120,7 @@ typedef char StdOffset0_mode[offsetof(StdLayoutClass0, mode) == 0x4 ? 1 : -1];
 
 } // namespace
 
-typedef ScriptVariableNames NameTable;
-
-typedef NameTable::Entry NameEntry;
-
 extern unsigned char g_scriptVarNamePoolInit;
-
-__forceinline unsigned StringCRC(ECBase::ECString *str, int n)
-{
-    return Crc32Wide(str->c_str(), n);
-}
 
 extern NameEntryPool g_scriptVarNameEntryPool;
 

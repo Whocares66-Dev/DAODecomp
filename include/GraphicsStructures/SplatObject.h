@@ -3,6 +3,7 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/Splat.h"
+#include "Math/PointUA4f.h"
 
 namespace Graphics
 {
@@ -16,7 +17,11 @@ class SplatObjectVertexPool;
 class SplatObject
 {
   public:
-    SplatObject(const ECBase::ECString *, unsigned int, unsigned int, unsigned int, void *);
+    SplatObject(const ECBase::ECString *materialName, unsigned int columns, unsigned int rows, unsigned int slots,
+                const Math::PointUA4f *colourMultiplier); // 0x00541BD0
+    // 0x00540010: destroys the batch, deletes the material instance and the vertex pool
+    // (ObjectNodeEmitter::~ObjectNodeEmitter 0x005414E0 calls it on splatObject)
+    ~SplatObject();
     Graphics::MaterialObjectInstance *materialInstance;
     Graphics::Batch *drawBatch;
     SplatObjectVertexPool *vertexPool;
@@ -25,6 +30,6 @@ class SplatObject
     // 0x00552520 reads each element's +0x40 (Splat::poolSlot) through its
     // operator[] 0x0053DD10
     Array<Splat> arr;
-    int colourMultiplier[4];
+    Math::PointUA4f colourMultiplier; // +0x18
 };
 } // namespace GraphicsStructures

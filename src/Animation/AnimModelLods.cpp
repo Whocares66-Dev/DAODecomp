@@ -256,7 +256,7 @@ int AnimModelLods::ModelFileForLevel(ECBase::ECString *name, unsigned int level,
     }
     if (name->size() != 0 && !(list != 0 && list->Contains(*name)))
     {
-        int *row = (int *)LodManager::LevelOrderRow(level);
+        const int *row = LodManager::LevelOrderRow(level);
         for (int id = 0; id < 4; id++)
         {
             ECBase::ECString::Format(out, L"%ls_%d.mmh", name->c_str(), row[id]);

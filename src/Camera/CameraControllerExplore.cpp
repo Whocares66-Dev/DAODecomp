@@ -12,37 +12,6 @@
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 
-__forceinline void *operator new(unsigned int, Quaternion *p)
-{
-    return p;
-}
-
-__forceinline float GetAxis(int key)
-{
-    return Input::Get()->FloatValue(&key);
-}
-
-__forceinline int GetIntAxis(int key)
-{
-    return Input::Get()->IntValue(&key);
-}
-
-__forceinline bool IsKeyDown(int key)
-{
-    return Input::Get()->IsDown(&key);
-}
-
-static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
-{
-    return game->platform;
-}
-
-struct __declspec(align(16)) AlignedVector
-{
-    Vector3 xyz;
-    float w;
-};
-
 #include "CCArea.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
@@ -112,21 +81,6 @@ inline Math::Plane::~Plane()
 {
 }
 
-
-static __forceinline float Len2(Vector3 v)
-{
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
-
-__forceinline void Multiply(float &out, const float &a, float b)
-{
-    out = a * b;
-}
-
-struct __declspec(align(16)) AlignedBuf
-{
-    int v[4];
-};
 
 // FUNCTION: 0x0076EA20
 Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
@@ -245,11 +199,11 @@ void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float secon
     this->elapsed = 0.0f;
     if (seconds > 0.0f)
     {
-        this->current = *from;
+        this->current.v = *from;
         this->active = 1;
         return;
     }
-    this->current = *to;
+    this->current.v = *to;
     static_cast<volatile unsigned char &>(this->active) = 0;
 }
 
@@ -639,7 +593,7 @@ void Camera::VectorEase::Update(float dt)
         }
         Math::Vector4f buf;
         Math::Vector4f *r = this->curve.EaseVector(&buf, &this->from, &this->to, this->fraction);
-        this->current = r->v;
+        this->current.v = r->v;
     }
 }
 
@@ -1161,7 +1115,7 @@ void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
     if (focusEase.active)
     {
         endPosition = &target->position;
-        startPosition = reinterpret_cast<Math::Vector4f *>(&focusEase.current);
+        startPosition = &focusEase.current;
         *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
         if (*(float *)&param1 > s_focusEaseMaxDistance)
         {
@@ -1266,27 +1220,24 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
         panDragAnchor.x = s_noPanDragPoint.x;
         panDragAnchor.y = s_noPanDragPoint.y;
     }
-    struct Local
-    {
-        Math::Vector4f delta;
-        Vector3 p;
-    } local;
-    local.delta.v = _mm_sub_ps(targetLastPosition.v, leader->position.v);
-    local.delta.z = 0.0f;
+    Math::Vector4f delta;
+    Vector3 p;
+    delta.v = _mm_sub_ps(targetLastPosition.v, leader->position.v);
+    delta.z = 0.0f;
     if (IsHostileTargetInCentre(leader, partyList))
     {
         Rect rect;
         EclipseGame::Get()->GetClientRect(&rect);
         int marginX = 0;
-        Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta, (const Vector3 *)&flatRight);
-        float len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
+        Vector3::ProjectOnto(&p, (const Vector3 *)&delta, (const Vector3 *)&flatRight);
+        float len = sqrtf((p.x * p.x + p.y * p.y) + p.z * p.z);
         if (len > 0.0f)
         {
             marginX = (int)((float)rect.w * s_keepInViewMarginFraction);
         }
         int marginY = 0;
-        Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta, (const Vector3 *)&flatForward);
-        len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
+        Vector3::ProjectOnto(&p, (const Vector3 *)&delta, (const Vector3 *)&flatForward);
+        len = sqrtf((p.x * p.x + p.y * p.y) + p.z * p.z);
         if (len > 0.0f)
         {
             marginY = (int)((float)rect.h * s_keepInViewMarginFraction);
@@ -1308,14 +1259,14 @@ offscreen:
     if (!ObjectScreenPosition(leader, 0))
     {
     add:
-        AddVec4(panOffset, local.delta);
+        AddVec4(panOffset, delta);
     }
-    local.delta.v = _mm_sub_ps(focus.v, leader->position.v);
-    local.delta.z = 0.0f;
-    if ((float)(local.delta.x * local.delta.x + local.delta.y * local.delta.y + local.delta.z * local.delta.z) <
+    delta.v = _mm_sub_ps(focus.v, leader->position.v);
+    delta.z = 0.0f;
+    if ((float)(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) <
         (float)(panOffset.x * panOffset.x + panOffset.y * panOffset.y + panOffset.z * panOffset.z))
     {
-        panOffset.v = local.delta.v;
+        panOffset.v = delta.v;
     }
 }
 
@@ -1451,7 +1402,7 @@ void CameraControllerExplore::UpdateFocus(float dt)
 
     if (IsActive(focusEase))
     {
-        base.v = focusEase.current;
+        base.v = focusEase.current.v;
     }
     else
     {
@@ -1468,15 +1419,15 @@ void CameraControllerExplore::UpdateFocus(float dt)
     AxisVector3 cameraAxis;
     GetCameraYAxis(*rig, cameraAxis);
     {
-        AlignedVector crossInput;
+        Math::Vector4f crossInput;
         const Vector3f &unitZ = Vector3f::UnitZ();
         const AxisVector3 &axis = cameraAxis;
         Vector3 cross(unitZ.y * axis.z - unitZ.z * axis.y, axis.x * unitZ.z - unitZ.x * axis.z,
                       unitZ.x * axis.y - unitZ.y * axis.x);
-        crossInput.xyz.x = cross.x;
-        crossInput.xyz.y = cross.y;
-        crossInput.xyz.z = cross.z;
-        Vector3::Normalized(reinterpret_cast<Vector3 *>(&offset), &crossInput.xyz);
+        crossInput.x = cross.x;
+        crossInput.y = cross.y;
+        crossInput.z = cross.z;
+        Vector3::Normalized(&offset, &crossInput);
     }
     Vector3f flat;
     flat.x = offset.x;

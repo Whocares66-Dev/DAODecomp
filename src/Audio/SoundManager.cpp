@@ -35,18 +35,6 @@ static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
     return const_cast<ECBase::ECString *>(&value);
 }
 
-struct __declspec(align(16)) Work
-{
-    Vector3 v;
-    float gap0;
-    Vector3 fwd;
-    float gap[1];
-    Vector3 up;
-    Work()
-    {
-    }
-};
-
 extern CRules *g_rules;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -439,19 +427,21 @@ void SoundManager::SetListenerOrientation(const float *forward, const float *up)
 // FUNCTION: 0x005B64C0
 void SoundManager::SetListenerOrientationFromQuat(float *quat)
 {
-    Work w;
+    __declspec(align(16)) Vector3 v;
+    __declspec(align(16)) Vector3 fwd;
+    __declspec(align(16)) Vector3 up;
 
-    w.v.x = 0.0f;
-    w.v.y = 1.0f;
-    w.v.z = 0.0f;
-    Quaternion::RotateVector(&w.up, reinterpret_cast<const Quaternion *>(quat), &w.v);
+    v.x = 0.0f;
+    v.y = 1.0f;
+    v.z = 0.0f;
+    Quaternion::RotateVector(&up, reinterpret_cast<const Quaternion *>(quat), &v);
 
-    w.v.x = 0.0f;
-    w.v.y = 0.0f;
-    w.v.z = -1.0f;
-    Quaternion::RotateVector(&w.fwd, reinterpret_cast<const Quaternion *>(quat), &w.v);
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = -1.0f;
+    Quaternion::RotateVector(&fwd, reinterpret_cast<const Quaternion *>(quat), &v);
 
-    SetListenerOrientation(&w.up.x, &w.fwd.x);
+    SetListenerOrientation(&up.x, &fwd.x);
 }
 
 // FUNCTION: 0x005B6530
@@ -1776,9 +1766,7 @@ void SoundEmitter::AttachInstance(SoundEventInstance *instance)
         SoundManager *mgr = SoundManager::Get();
         if (mgr != 0 && registered == 0)
         {
-            // the exe reuses the argument's slot for this emitter's address
-            SoundEmitter *&self = reinterpret_cast<SoundEmitter *&>(instance);
-            self = this;
+            SoundEmitter *self = this;
             ECBase::ECDynArray<SoundEmitter *> *emitters = &SoundManager::Get()->emitters;
             if (emitters->IndexOf(self) == -1)
             {

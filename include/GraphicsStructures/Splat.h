@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 
 namespace GraphicsStructures
 {
@@ -9,14 +10,10 @@ class __declspec(align(16)) Splat
     {
     }
     Splat();
-    float positionX;        // +0x0
-    float positionY;        // +0x4
-    float positionZ;        // +0x8
-    char pad_000C[0x4];     // +0xC unproven
-    float normalX;          // +0x10
-    float normalY;          // +0x14
-    float normalZ;          // +0x18
-    char pad_001C[0x4];     // +0x1C unproven
+    // +0x0, +0x10: x, y, z written by the constructor (0x0053E310), both copied as one 16-byte
+    // load and store by Array<Splat>::SetCapacity 0x0053FD90; w is not written
+    Math::Vector4f position; // +0x0
+    Math::Vector4f normal;   // +0x10
     float age;              // +0x20
     float inverseLife;      // +0x24
     float scaleX;           // +0x28

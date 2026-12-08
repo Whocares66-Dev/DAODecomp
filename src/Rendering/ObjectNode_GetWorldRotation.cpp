@@ -324,7 +324,7 @@ void GraphicsStructures::ObjectNode::GetWorldMatrix(void *matrix16)
 }
 
 // FUNCTION: 0x0055E000
-void GraphicsStructures::ObjectNode::SetFaceFXTransform(const float *rotation4, const float *translation4, int unused)
+void GraphicsStructures::ObjectNode::SetFaceFXTransform(const float *rotation4, const float *translation4, const float *scale4)
 {
     faceRotation.x = rotation4[0];
     faceRotation.y = rotation4[1];

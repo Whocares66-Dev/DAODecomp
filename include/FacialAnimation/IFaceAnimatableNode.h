@@ -28,7 +28,7 @@ class IFaceAnimatableNode
     virtual ~IFaceAnimatableNode()
     {
     } // inline; 0x0055DD40 is its out-of-line copy (see IFaceAnimatableNode.cpp)
-    virtual void SetFaceFXTransform(const float *, const float *, int) = 0;
+    virtual void SetFaceFXTransform(const float *, const float *, const float *) = 0;
     virtual Vector4Array *GetOrCreateVector4ArrayParameter(const ECBase::ECString &name) = 0;
     virtual Vector4Array *SetVector4ArrayParameter(const ECBase::ECString *name, Vector4Array *values) = 0;
 };

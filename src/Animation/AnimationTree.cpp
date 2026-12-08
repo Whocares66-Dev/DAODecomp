@@ -17,19 +17,6 @@ using namespace Animation;
 #pragma intrinsic(_ReadWriteBarrier)
 
 
-static inline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
-{
-    return static_cast<ECBase::ECDynArray<ModelAnimationTree::Entry> &>(
-        static_cast<std::vector<ModelAnimationTree::Entry> &>(t->entries));
-}
-
-static inline unsigned int DumpEntriesSize(ModelAnimationTree *t)
-{
-    int b = *(int *)&TreeEntries(t).RawFirstRef();
-    if (!b)
-        return 0;
-    return (*(int *)&TreeEntries(t).RawLastRef() - b) / 0x34;
-}
 
 static inline ModelAnimation *AsModelAnimation(int *p)
 {
@@ -358,17 +345,6 @@ static inline void AssignAnimation(Multithreading::SynchSafePointer<Animation::M
     *handle = animation;
 }
 
-// StructReader::GetQword_0x0 (0x00880550) returns the reader's first two words
-// through a hidden result slot.
-struct QwordResult
-{
-    Gff4::ImageView view;
-    Gff4::ImageView *Get()
-    {
-        return &view;
-    }
-};
-
 // From src/Animation/0x00813140_Animation_AnimationTree_Load.cpp
 // FUNCTION: 0x00813140
 void Animation::AnimationTree::Load(Gff4::StructReader *gff)
@@ -379,7 +355,7 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
         Gff4::TemplateView tv;
         Gff4::StructReader *reader = gff;
 
-        Gff4::FileHeader *header = reader->GetQword_0x0(QwordResult().Get())->data;
+        Gff4::FileHeader *header = reader->GetQword_0x0(&Gff4::ImageView())->data;
         char *blk = (char *)header;
         int offset = header->dataOffset;
         blk += offset;

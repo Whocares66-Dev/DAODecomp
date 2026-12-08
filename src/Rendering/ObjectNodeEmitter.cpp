@@ -32,7 +32,6 @@
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
-#include "GraphicsStructures/EmitterRenderData.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Physics/PhysicsActor.h"
 #include "GraphicsStructures/SpriteParticle.h"
@@ -199,7 +198,7 @@ void *GraphicsStructures::ObjectNodeEmitter::GetExportValue(int tag, unsigned ch
     case 0x25:
         if (this->splatObject != 0)
         {
-            return &this->splatObject->colourMultiplier[0];
+            return &this->splatObject->colourMultiplier.x;
         }
         return 0;
     default:
