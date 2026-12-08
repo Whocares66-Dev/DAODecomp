@@ -14064,7 +14064,9 @@ int ScriptCommand::GetObjectProperty(int propertyId, int argc)
     int result = 0;
     CCObject *obj = g_clientExoApp->GetObjectById(objectId);
     CCCreature *creature = 0;
-    void *p = 0;
+    CCItem *item = 0;
+    CCPlaceable *placeable = 0;
+    CCAreaOfEffectObject *aoe = 0;
     if (obj == 0)
         goto push;
     if (TryGetObjectProperty(obj, propertyId, result))
@@ -14073,45 +14075,45 @@ int ScriptCommand::GetObjectProperty(int propertyId, int argc)
         goto push;
 
 slot14:
-    p = obj->AsItem();
-    if (p != 0)
+    item = obj->AsItem();
+    if (item != 0)
     {
         switch (propertyId)
         {
         case 0xbe:
-            result = static_cast<CCItem *>(p)->abilityId.Get();
+            result = item->abilityId.Get();
             goto push;
         case 0x127:
-            result = static_cast<CCItem *>(p)->droppable != 0;
+            result = item->droppable != 0;
             goto push;
         case 0x170:
-            result = static_cast<CCItem *>(p)->unique.Get();
+            result = item->unique.Get();
             goto push;
         case 0x281:
-            result = static_cast<CCItem *>(p)->stealable != 0;
+            result = item->stealable != 0;
             goto push;
         case 0x286:
-            result = static_cast<CCItem *>(p)->damaged.Get();
+            result = item->damaged.Get();
             goto push;
         }
     }
 
-    p = obj->AsPlaceable();
-    if (p != 0)
+    placeable = obj->AsPlaceable();
+    if (placeable != 0)
     {
         switch (propertyId)
         {
         case 0x19b:
-            result = static_cast<CCPlaceable *>(p)->trapDetection;
+            result = placeable->trapDetection;
             goto push;
         case 0x19d:
-            result = static_cast<CCPlaceable *>(p)->trapDisarm;
+            result = placeable->trapDisarm;
             goto push;
         }
     }
-    p = (void *)obj->AsAreaOfEffectObject();
-    if (p != 0 && propertyId == 0x14e)
-        result = ((CCAreaOfEffectObject *)p)->flags;
+    aoe = obj->AsAreaOfEffectObject();
+    if (aoe != 0 && propertyId == 0x14e)
+        result = aoe->flags;
 push:
     int pushed = g_pVirtualMachine->StackPushInteger(result);
     return pushed != 0 ? 0 : Scripting::VMError::StackOverflow;
