@@ -6,6 +6,7 @@
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "CCAreaOfEffectObject.h"
+#include "StateAnimator.h"
 #include "AIMaster.h"
 #include "CCArea.h"
 #include "CCModule.h"
@@ -100,9 +101,7 @@ void CCAreaOfEffectObject::FreeStateBuffers()
     }
     if (this->stateAnimator != 0)
     {
-        // The animator's first virtual slot is its scalar deleting destructor.
-        typedef void(__thiscall * DeletingDestructor)(StateAnimator *, unsigned int);
-        (*reinterpret_cast<DeletingDestructor **>(stateAnimator))[0](stateAnimator, 1);
+        delete stateAnimator;
         this->stateAnimator = 0;
     }
 }
