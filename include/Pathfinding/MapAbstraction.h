@@ -4,10 +4,6 @@
 #include "Pathfinding/Grid.h"
 #include <vector>
 #include <utility>
-struct Word
-{
-    unsigned int x;
-};
 struct SuperPair
 {
     unsigned short hi;
