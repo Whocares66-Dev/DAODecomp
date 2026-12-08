@@ -272,31 +272,6 @@ float Pathfinding::MapSearchEnvironment::Cost(unsigned int from, unsigned int to
 
 using namespace Pathfinding;
 
-namespace Pathfinding
-{
-struct RouteVectorAccess : std::vector<unsigned int>
-{
-    bool Empty() const
-    {
-        return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst) == 0;
-    }
-    unsigned int &At(unsigned int i)
-    {
-        if (!(i < (unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst)))
-            _invalid_parameter_noinfo();
-        return _Myfirst[i];
-    }
-    void Push(const unsigned int &val)
-    {
-        if ((unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst) < capacity())
-            _Mylast = _Ufill(_Mylast, 1, val);
-        else
-            insert(end(), val);
-    }
-};
-
-} // namespace Pathfinding
-
 // FUNCTION: 0x00A45CD0
 int Pathfinding::MapAbstraction::HasSecondLevel()
 {
@@ -357,11 +332,11 @@ void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int no
     abstraction->Neighbours(node >> 16, node & 0xffff, &cand);
     for (unsigned int i = 0; i < cand.size(); ++i)
     {
-        if (!((RouteVectorAccess &)routeMask).Empty() && !this->abstraction->IsRoot())
+        if (!routeMask.empty() && !this->abstraction->IsRoot())
         {
             int pe = this->abstraction->ParentEntrance(cand[i].first, cand[i].second);
             int pb = this->abstraction->ParentBlock(cand[i].first);
-            if (((RouteVectorAccess &)routeMask).At(pb) & (1u << pe))
+            if (routeMask[pb] & (1u << pe))
             {
                 node = (cand[i].first << 16) | cand[i].second;
                 out->push_back(node);
@@ -474,9 +449,9 @@ void Pathfinding::MapAbstractionSearchEnvironment::SetRouteMask(std::vector<unsi
     mask->resize(words, 0);
     for (unsigned int i = 0; i < route->size(); ++i)
     {
-        unsigned short node = (unsigned short)(((RouteVectorAccess *)route)->At(i) >> 16);
-        unsigned int *p = &((RouteVectorAccess *)mask)->At(node);
-        unsigned int bit = 1u << (unsigned char)((RouteVectorAccess *)route)->At(i);
+        unsigned short node = (unsigned short)((*route)[i] >> 16);
+        unsigned int *p = &(*mask)[node];
+        unsigned int bit = 1u << (unsigned char)(*route)[i];
         *p = *p | bit;
     }
 }

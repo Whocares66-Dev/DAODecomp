@@ -148,7 +148,7 @@ class CNetLayer : public INetLayer
     int bufferA[0x20000 / 4];                                   // +0x2954
     int bufferB[0x20000 / 4];                                   // +0x22954
     unsigned int crc32Table[256];                               // +0x42954
-    char pad_42D54[0x3C0];
+    unsigned char fragmentFrame[0x3C0]; // +0x42D54: the frame QueueFragmentedMessage 0x00A349D0 builds each fragment in
     int sessionOpen;              // +0x43114
     ECBase::ECString sessionName; // +0x43118
     typedef char chk_43118_sessionName[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];

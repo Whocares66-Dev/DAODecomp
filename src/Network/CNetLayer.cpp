@@ -1458,7 +1458,7 @@ int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int lengt
         channel = 1;
     else
         channel = 0;
-    unsigned char *frame = reinterpret_cast<unsigned char *>(pad_42D54);
+    unsigned char *frame = fragmentFrame;
     unsigned int fragment = 0;
     unsigned int remaining = length;
     while (remaining > 0)
@@ -1481,7 +1481,7 @@ int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int lengt
         if (count > remaining)
             count = remaining;
         if (count > 0)
-            memcpy(pad_42D54 + header, static_cast<char *>(data) + (length - remaining), count);
+            memcpy(fragmentFrame + header, static_cast<char *>(data) + (length - remaining), count);
         header += count;
         remaining -= count;
 
@@ -1511,7 +1511,7 @@ int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int lengt
                 QueueFrame(i, channel, frame, header, 1);
             }
         }
-        memset(frame, 0, sizeof(pad_42D54));
+        memset(frame, 0, sizeof(fragmentFrame));
         ++fragment;
     }
     return 1;

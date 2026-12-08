@@ -358,19 +358,18 @@ bool CameraRig::UpdateCutsceneCamera(float dt, CameraRigBehaviour *record)
 {
     float fov;
     __declspec(align(16)) float orient[4];
-    __declspec(align(16)) float position[4];
-    position[0] = 0.0f;
-    position[1] = 0.0f;
-    position[2] = 0.0f;
+    Math::Vector4f position;
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
     orient[0] = 0.0f;
     orient[1] = 0.0f;
     orient[2] = 0.0f;
     orient[3] = 1.0f;
-    if (GetCutsceneCameraView(position, orient, &fov))
+    if (GetCutsceneCameraView(&position.x, orient, &fov))
     {
-        __m128 &p = *reinterpret_cast<__m128 *>(position);
-        rawPosition.v = p;
-        _mm_store_ps((float *)&finalPosition, p);
+        rawPosition.v = position.v;
+        _mm_store_ps(&finalPosition.x, position.v);
         orientation.x = orient[0];
         orientation.y = orient[1];
         orientation.z = orient[2];
