@@ -240,7 +240,7 @@ class PhysicsScene : public IPhysicsScene
     bool paused;                                                            // +0xAD, slots 24-25
     PhysicsContactReport contactReport;                                     // +0xB0
     PhysicsTriggerReport triggerReport;                                     // +0xC4
-    float unkCC;                                                            // +0xCC: 0 after the constructor
+    float accumulatedStepTime;                                                            // +0xCC: 0 after the constructor
     bool resultsPending;                                    // +0xD0: tested by FetchResults 0x00822E20 before
                                                             // fetching, cleared after under the lock
     DefaultSet<PhysicsActor *> dynamicActors;               // +0xD4: AddDynamicActor 0x00826CB0, RemoveDynamicActor

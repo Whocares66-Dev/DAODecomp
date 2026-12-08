@@ -2,6 +2,7 @@
 namespace Physics
 {
 class ISimulatable;
+class IPhysicsActor;
 }
 namespace Math
 {
@@ -187,8 +188,8 @@ class CollisionOutputParameter
         volatile int volatileSoundMaterial;
     };
     union {
-        int physicsActor;
-        volatile int volatilePhysicsActor;
+        Physics::IPhysicsActor *physicsActor;
+        Physics::IPhysicsActor *volatile volatilePhysicsActor;
     };
 };
 } // namespace Math

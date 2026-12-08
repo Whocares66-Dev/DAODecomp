@@ -617,7 +617,7 @@ bool Physics::RaycastReportClosest::onHit(const NxRaycastHit &hit)
         hitOwner = GetActorOwner(actor);
         if (hitOwner)
         {
-            result->physicsActor = (int)hitOwner;
+            result->physicsActor = hitOwner;
             ISimulatable *v = hitOwner->GetOwnerSimulatable();
             Math::CollisionOutputParameter *rec = result;
             rec->writtenFields |= 8;
@@ -1406,7 +1406,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
         hitOwner = owner;
         if (owner)
         {
-            record->physicsActor = reinterpret_cast<int>(owner);
+            record->physicsActor = owner;
             record->ownerSimulatable = owner->GetOwnerSimulatable();
             record->writtenFields = 8;
         }
@@ -2533,32 +2533,32 @@ void Physics::PhysicsScene::Simulate()
         float dt = PhysicsManager::Get()->GetTimer()->GetDeltaSeconds();
         if (s_accumulateTimeSteps)
         {
-            unkCC = unkCC + dt;
+            accumulatedStepTime = accumulatedStepTime + dt;
             if (paused)
             {
                 mutex.Lock(-1);
                 PhysicsManager::Get()->Lock(true);
                 nxScene->simulate(0.0f);
                 nxScene->flushStream();
-                unkCC = 0.0f;
+                accumulatedStepTime = 0.0f;
                 resultsPending = true;
                 return;
             }
-            if (unkCC > 0.10000000149011612)
+            if (accumulatedStepTime > 0.10000000149011612)
             {
                 Lock(true);
                 nxScene->simulate(0.1f);
                 nxScene->flushStream();
-                unkCC = 0.0f;
+                accumulatedStepTime = 0.0f;
                 resultsPending = true;
                 return;
             }
-            if (unkCC > s_minStepSeconds)
+            if (accumulatedStepTime > s_minStepSeconds)
             {
                 Lock(true);
-                nxScene->simulate(unkCC);
+                nxScene->simulate(accumulatedStepTime);
                 nxScene->flushStream();
-                unkCC = 0.0f;
+                accumulatedStepTime = 0.0f;
                 resultsPending = true;
                 return;
             }
@@ -2769,7 +2769,7 @@ void Physics::PhysicsScene::PushFilter(bool value, const NxGroupsMask &a, const 
 // FUNCTION: 0x0082DA80
 Physics::PhysicsScene::PhysicsScene(NxScene *scene, PhysicsWorld *owner, bool enabled)
     : mutex(true, 7), nxScene(scene), world(owner), materialNames(0), materials(0), materialPrototypes(0),
-      simulationEnabled(enabled), paused(false), unkCC(0.0f), resultsPending(false), dynamicActors(0), loadedActors(0),
+      simulationEnabled(enabled), paused(false), accumulatedStepTime(0.0f), resultsPending(false), dynamicActors(0), loadedActors(0),
       loadedMeshes(0), variableSets(0), objectReleaseQueue(0), clothReleaseQueue(0), controllerReleaseQueue(0),
       filterMasks0(0), filterMasks1(0), filterOps(0), muteActorPoseErrors(false), unk189(false),
       promoteStaticToKinematic(false), staticPhysicsLoaded(false), maskBufferCount(0), actorUserRecords(0),
@@ -2882,11 +2882,11 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         out->writtenFields |= 4;
         out->collisionMask = group;
         NxActor *obj = &shape->getActor();
-        void *owner = GetActorOwner(obj);
+        IPhysicsActor *owner = GetActorOwner(obj);
         if (owner)
         {
-            out->physicsActor = (int)owner;
-            ISimulatable *v = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
+            out->physicsActor = owner;
+            ISimulatable *v = owner->GetOwnerSimulatable();
             out->writtenFields |= 8;
             out->ownerSimulatable = v;
         }
@@ -3027,11 +3027,11 @@ bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *o
         out->collisionMask = group;
         NxActor *obj = &shape->getActor();
         obj->getGroup();
-        void *owner = GetActorOwner(obj);
+        IPhysicsActor *owner = GetActorOwner(obj);
         if (owner != 0)
         {
-            out->physicsActor = (int)owner;
-            ISimulatable *uv = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
+            out->physicsActor = owner;
+            ISimulatable *uv = owner->GetOwnerSimulatable();
             out->writtenFields |= 8;
             out->ownerSimulatable = uv;
         }
