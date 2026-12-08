@@ -3101,7 +3101,7 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     lodCost = 1.0f;
     deactivationPending = 0;
     CGameObjectArray *objects = g_clientExoApp->objectArray;
-    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), (GameObject *)this));
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), this));
     destroyable = 1;
     destroyRequested = 0;
     aiLevel = -1;
