@@ -57,7 +57,6 @@ static wchar_t s_buffer[128];
 static unsigned s_anonymousCount;
 void *g_pendingFBBind;
 
-void RemoveAutoClearTarget(void *target);
 
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 typedef ResourceMap::_Mybase ResourceTree;
@@ -121,7 +120,7 @@ extern WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> > s_shared
 FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 Multithreading::SynchSafePointer<Graphics::Texture> *__cdecl GetSharedTarget(ECBase::ECString *name);
 void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<Graphics::Texture> *handle);
-void AddClearedResource(void *effect);
+void AddClearedResource(FBRenderTargetResource *effect);
 void SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl BindMainRenderTarget(unsigned char flag);
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);

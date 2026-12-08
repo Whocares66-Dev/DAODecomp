@@ -828,13 +828,13 @@ void Eclipse::IGraphicsInternal::SetWindowSize(int width, int height)
 }
 
 // FUNCTION: 0x00527AC0
-void Eclipse::IGraphicsInternal::AddFrameBufferEffect(void *effect)
+void Eclipse::IGraphicsInternal::AddFrameBufferEffect(Renderer::FrameBufferEffect *effect)
 {
     GetRenderer()->AddFrameBufferEffect(effect);
 }
 
 // FUNCTION: 0x00527AE0
-void Eclipse::IGraphicsInternal::RemoveFrameBufferEffect(void *effect)
+void Eclipse::IGraphicsInternal::RemoveFrameBufferEffect(Renderer::FrameBufferEffect *effect)
 {
     GetRenderer()->RemoveFrameBufferEffect(effect);
 }

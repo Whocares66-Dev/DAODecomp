@@ -405,7 +405,7 @@ bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, boo
 }
 
 // FUNCTION: 0x00459610
-void Renderer::Renderer::AddFrameBufferEffect(void *effect)
+void Renderer::Renderer::AddFrameBufferEffect(FrameBufferEffect *effect)
 {
     frameEffects.Add(effect, 1);
 }
@@ -556,9 +556,9 @@ void Renderer::Renderer::RenderMovieFrame()
 }
 
 // FUNCTION: 0x00459D90
-void Renderer::Renderer::RemoveFrameBufferEffect(void *effect)
+void Renderer::Renderer::RemoveFrameBufferEffect(FrameBufferEffect *effect)
 {
-    FrameBufferEffect *value = static_cast<FrameBufferEffect *>(effect);
+    FrameBufferEffect *value = effect;
     frameEffects.effects.RemoveValue(value);
 }
 
