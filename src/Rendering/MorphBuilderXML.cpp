@@ -82,12 +82,6 @@ template <class Node> static inline AttrList::const_iterator First(Node *head, c
 
 typedef GraphicsStructures::Morph::NodeMap::Base MorphNodeMap;
 
-// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
-template <> __declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &key) const
-{
-    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
-}
-
 extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
 
 ECBase::ECString g_morphBuilderMorExtension(L".mor");
@@ -957,7 +951,7 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, X
             MorphNodeXMLBuilder *c = static_cast<MorphNodeXMLBuilder *>(child);
             if (c->flag64)
             {
-                if (!(unsigned char)morph->nodes.count(c->morphName))
+                if (!morph->nodes.Contains(c->morphName))
                 {
                     MorphNodeMap *m = &morph->nodes;
                     Morph::NodeInfo &n = m->operator[](c->morphName);

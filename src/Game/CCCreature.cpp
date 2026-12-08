@@ -234,14 +234,6 @@ extern "C" unsigned long __stdcall GetTickCount();
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
 
-// The exe's 0x00631890 (followerStates key test): `!empty() && find != end`.
-template <>
-inline __declspec(noinline) ECBase::ECHashMap<unsigned int, FollowerInfo>::size_type ECBase::ECHashMap<
-    unsigned int, FollowerInfo>::_Mybase::count(const unsigned int &key) const
-{
-    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
-}
-
 extern CClientExoApp *g_clientExoApp;
 
 // CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F280/84 are
@@ -609,11 +601,8 @@ static __forceinline SoundPlayParams *ControlledPlaybackParams(SoundPlayParams &
     return &params;
 }
 
-// FUNCTION: 0x005066E0 CCCreature::SoundSetData::Contains
-bool CCCreature::SoundSetData::Contains(const ECBase::ECString &key)
-{
-    return !map.empty() && map.find(key) != map.end();
-}
+// FUNCTION: 0x005066E0 ECBase::ECHashMap<ECBase::ECString,Resources>::Contains
+template bool CCCreature::SoundSetMap::Contains(const ECBase::ECString &key);
 
 extern Graphics::IRenderableNode *__cdecl FindEquipmentPartNode(CAppearance *, AnimBase *, unsigned char);
 
@@ -8822,11 +8811,9 @@ bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage &m)
     return true;
 }
 
-// From src/Game/0x006B0F10_CCCreatureMember9A4_CCCreatureMember9A4.cpp (the
-// library's CCCreatureMember9A4 is CCCreature::SoundSetData, the member at
-// +0x9A4)
-// FUNCTION: 0x006B0F10
-CCCreature::SoundSetData::~SoundSetData()
+// The sound set's destructor, out of line (the library's CCCreatureMember9A4, the member at +0x9A4).
+// FUNCTION: 0x006B0F10 ECBase::ECHashMap<ECBase::ECString,Resources>::~ECHashMap
+template <> ECBase::ECHashMap<ECBase::ECString, Resources>::~ECHashMap()
 {
 }
 
@@ -8840,10 +8827,11 @@ typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
 template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
                                                                       const SoundSetBucketVector::value_type &value);
 
-// FUNCTION: 0x006B0FB0 stdext::_Hash::_Hash
+// FUNCTION: 0x006B0FB0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Resources>>::_Hash
 template __declspec(noinline) stdext::_Hash<
-    stdext::_Hmap_traits<ECBase::ECString, Resources, CCCreature::SoundSetCompare, SoundSetMap::allocator_type,
-                         false> >::_Hash(const SoundSetMap::key_compare &, const SoundSetMap::allocator_type &);
+    stdext::_Hmap_traits<ECBase::ECString, Resources, ECBase::ECHashParams<ECBase::ECString>,
+                         SoundSetMap::allocator_type, false> >::_Hash(const SoundSetMap::key_compare &,
+                                                                      const SoundSetMap::allocator_type &);
 
 // From src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp
 // FUNCTION: 0x006B1030 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
@@ -9389,7 +9377,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
         if (block.HasField(Gff4::FieldId::SavegamePartyMemberSubstate))
         {
             ECBase::ECHashMap<unsigned int, FollowerInfo> &followers = GetParty()->followerStates;
-            if (static_cast<unsigned char>(followers.count(CGameObject_data.Get())))
+            if (followers.Contains(CGameObject_data.Get()))
             {
                 FollowerInfo *info = followers.Find(CGameObject_data.Get());
                 block.SetInt32(Gff4::FieldId::SavegamePartyMemberSubstate, info->substate);
@@ -11895,15 +11883,13 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
 }
 
 // FUNCTION: 0x006B9B30
-CCCreature::SoundSetData::SoundSetData(Resources unused) : map(), name(), res(unused)
+template <>
+ECBase::ECHashMap<ECBase::ECString, Resources>::ECHashMap(Resources value) : defaultKey(), defaultValue(value)
 {
 }
 
-// FUNCTION: 0x006B9BC0
-bool CCCreature::SoundSetData::InsertName(const ECBase::ECString &name, const Resources *handle)
-{
-    return map.insert(SoundSetMap::value_type(name, *handle)).second;
-}
+// FUNCTION: 0x006B9BC0 ECBase::ECHashMap<ECBase::ECString,Resources>::Insert
+template bool CCCreature::SoundSetMap::Insert(const ECBase::ECString &key, const Resources &value);
 
 // From src/Game/0x006B9CB0_CCCreature_LockedQueue_LockedQueue.cpp
 // FUNCTION: 0x006B9C40 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
@@ -12851,7 +12837,7 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
                             Resources res = Resources::FindNoWait(fxe, DAT_00AF0468);
                             if (res.State() != 3)
                             {
-                                soundSetData.InsertName(fxe, &res);
+                                soundSetData.Insert(fxe, res);
                             }
                         }
                     }

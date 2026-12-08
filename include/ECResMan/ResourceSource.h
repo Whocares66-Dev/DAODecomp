@@ -30,15 +30,12 @@ struct ResourceType : public ECBase::ECString
     using ECBase::ECString::operator=;
 };
 
-// the source's resources by name: Find 0x004CEF10, Remove 0x004CEF80, Add
-// 0x004D0030 (out of line)
+// the source's resources by name: the map's own GetFirst 0x004CD5E0, Find 0x004CEF10 and Insert 0x004D0030 (out of
+// line), and Remove 0x004CEF80
 class ResourceMap : public ECBase::ECHashMap<ECBase::ECString *, Resource *>
 {
   public:
-    void GetFirst(Cursor &cursor);                 // 0x004CD5E0
-    Resource **Find(ECBase::ECString *const &key); // 0x004CEF10: the value's address, or the default's
-    void Remove(ECBase::ECString *const &key);     // 0x004CEF80: erases the entry and deletes its resource
-    bool Add(ECBase::ECString *const &key, Resource *const &val); // 0x004D0030
+    void Remove(ECBase::ECString *const &key); // 0x004CEF80: erases the entry and deletes its resource
 };
 
 class ResourceSource

@@ -673,7 +673,7 @@ template <> bool WStringMap<unsigned int>::Contains(const ECBase::ECString &key)
 // FUNCTION: 0x0056A2A0 ECBase::ECHashMap<ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::~ECHashMap
 template GraphicsStructures::Morph::NodeMap::~ECHashMap();
 
-// FUNCTION: 0x0056A3F0 stdext::_Hash<GraphicsStructures::Morph::NodeInfo>::_Hash
+// FUNCTION: 0x0056A3F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,GraphicsStructures::Morph::NodeInfo>>::_Hash
 
 // From src/Resources/0x0056AE80_Gff4_FlatFile_SetRootTemplate.cpp
 typedef ECBase::ECHashMap<ECBase::ECString, unsigned int> MorphIndexedStringMap;
@@ -1303,7 +1303,7 @@ typedef TargetMap::Base TargetTable;
 
 // FUNCTION: 0x0056DE80 ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<Math::VectorUA4f> >::~ECHashMap
 
-// FUNCTION: 0x0056DFF0 stdext::_Hash<ObjectBlueprint,TargetNode>::_Hash
+// FUNCTION: 0x0056DFF0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,std::pair<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>,ECBase::ECHashMap<ECBase::ECString,GraphicsStructures::Morph::TargetNode>>>>::_Hash
 // FUNCTION: 0x0056E2F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::insert
 
 // FUNCTION: 0x0056E940
@@ -1506,7 +1506,7 @@ template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntr
     return insert(value_type(key, value)).second;
 }
 
-// FUNCTION: 0x00570080 stdext::_Hash<ECHashMap,ECDynArray<VectorUA4f>>::_Hash
+// FUNCTION: 0x00570080 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECHashMap<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>>>>::_Hash
 
 // FUNCTION: 0x005701A0
 void GraphicsStructures::Morph::AddTargets(const GUI::HeadPreset *preset)

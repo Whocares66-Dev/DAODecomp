@@ -405,7 +405,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                                                                 // +0x1C4..+0x1C8, CCTrigger::SetLocation
                                                                 // pushes at 0x0079B710
     // the creature pools by template name: AddPooledObject 0x00687360 calls
-    // hash_map<std::wstring,?>::count 0x005066E0, ECHashMap<ECString,?>::Insert 0x005CB460
+    // ECHashMap<ECString,?>::Contains 0x005066E0, ECHashMap<ECString,?>::Insert 0x005CB460
     // and Find 0x00680000 on this+0x1D0 and appends to the 0x10-byte
     // ECDynArray<unsigned int> it finds (FindOrAppend 0x0076B540); 0x48 bytes up
     // to teamMaps keyed by ECString: CreatePool 0x00687475 builds its key with

@@ -529,7 +529,7 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
                     SetLength(&(*vec)[index], resource->length);
                     SetFileSize(&(*vec)[index], resource->fileSize);
                     (*vec)[index].source = this;
-                    map.Add(&(*vec)[index].name, &(*vec)[index]);
+                    map.Insert(&(*vec)[index].name, &(*vec)[index]);
                     flag = true;
                     reinterpret_cast<TypeList *>(&list)->AddUnique(&lowered.Right(3).ToLowerAscii());
                 }

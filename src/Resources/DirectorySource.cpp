@@ -150,20 +150,8 @@ ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::Valu
     return defaultValue;
 }
 
-// From src/Resources/0x004CEF10_ECResMan_ResourceMap_Find.cpp
-// FUNCTION: 0x004CEF10
-Resource **ECResMan::ResourceMap::Find(ECBase::ECString *const &key)
-{
-    if (!empty())
-    {
-        iterator it = find(key);
-        if (it != end())
-        {
-            return &it->second;
-        }
-    }
-    return &defaultValue;
-}
+// FUNCTION: 0x004CEF10 ECBase::ECHashMap<ECBase::ECString*,Resource*>::Find
+template Resource **ECBase::ECHashMap<ECBase::ECString *, Resource *>::Find(ECBase::ECString *const &key);
 
 // From src/Resources/0x004CEF80_ECResMan_ResourceMap_Remove.cpp
 // FUNCTION: 0x004CEF80
@@ -458,12 +446,9 @@ bool DirectorySource::Empty(bool a, bool b)
 
 } // namespace ECResMan
 
-// FUNCTION: 0x004D0030
-bool ECResMan::ResourceMap::Add(ECBase::ECString *const &key, Resource *const &value)
-{
-    Base::value_type entry(key, value);
-    return insert(entry).second;
-}
+// FUNCTION: 0x004D0030 ECBase::ECHashMap<ECBase::ECString*,Resource*>::Insert
+template bool ECBase::ECHashMap<ECBase::ECString *, Resource *>::Insert(ECBase::ECString *const &key,
+                                                                        Resource *const &value);
 
 // FUNCTION: 0x004D0060
 unsigned int ECResMan::TypeList::AddUnique(ECBase::ECString *type)
@@ -534,7 +519,7 @@ bool DirectorySource::Add(ECBase::ECString *name, unsigned int size)
                 newRes->fileSize = fileSize;
                 newRes->length = fileSize;
                 newRes->source = this;
-                map.Add(&newRes->name, newRes);
+                map.Insert(&newRes->name, newRes);
                 result = true;
                 reinterpret_cast<TypeList *>(&list)->AddUnique(&resName->Right(3).ToLowerAscii());
             }
