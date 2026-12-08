@@ -171,11 +171,6 @@ void AnimationTreeBuilder::EndElement(const wchar_t *name)
     xmlElementKind = 0;
 }
 
-static inline void AddStructList(Gff4::Template &schema, unsigned int id, unsigned int index)
-{
-    schema.AddField(id, Gff4::FieldType(index | 0xc0000000u));
-}
-
 static inline void WriteString(Gff4::FlatRef &ref, Gff4::Field *field, const wchar_t *const &value)
 {
     if (field)
@@ -224,7 +219,7 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
     unsigned int type = flatFile->AddSortedTemplate(&node);
     Gff4::Template tree(0x65657274);
     tree.AddField(0xfb6, Gff4::FieldType(14));
-    AddStructList(tree, 0xfb5, type);
+    AddField(tree, 0xfb5, type | 0xc0000000u);
     flatFile->SetRootTemplate(&tree);
     Gff4::FlatRef root;
     flatFile->GetRootRef(&root);

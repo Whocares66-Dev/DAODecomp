@@ -1444,11 +1444,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 
 extern const double DAT_00ADE210;
 
-static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
-{
-    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
-}
-
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
 static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
@@ -1627,11 +1622,6 @@ static __forceinline unsigned int FirstObjectId(ECBase::ECDynArray<unsigned int>
     return *objects.At(0);
 }
 
-static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
-{
-    schema.AddField(id, value);
-}
-
 static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
 {
     return reinterpret_cast<Vector3 *>(v);
@@ -1703,11 +1693,6 @@ enum FieldTypeCode
 };
 
 } // namespace
-
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
-{
-    t.AddField(id, Gff4::FieldType(value));
-}
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {

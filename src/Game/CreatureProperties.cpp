@@ -90,11 +90,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, 
 
 extern CRules *g_rules;
 
-static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
-{
-    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
-}
-
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
 static CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
@@ -584,9 +579,9 @@ void CreatureProperties::RegisterSaveStructs(Gff4::Template *templ, Gff4::Rooted
     Gff4::Template depl(0x544c5044);
     CreaturePropertyDepletable::DefineSaveStruct(&depl, file);
     CreaturePropertyDepletable::s_saveTemplate = file->AddTemplate(&depl);
-    AddSaveField(saveTemplate, Gff4::FieldId::SavegameStatList);
-    AddSaveField(saveTemplate, Gff4::FieldId::SavegameHeroicStatList);
-    AddSaveField(saveTemplate, Gff4::FieldId::SavegameHeroicPartyStatList);
+    AddField(*saveTemplate, Gff4::FieldId::SavegameStatList, 0xa000ffff);
+    AddField(*saveTemplate, Gff4::FieldId::SavegameHeroicStatList, 0xa000ffff);
+    AddField(*saveTemplate, Gff4::FieldId::SavegameHeroicPartyStatList, 0xa000ffff);
 }
 
 // The element reference, then the word after it: GetGenericListElement stores

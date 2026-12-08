@@ -2360,11 +2360,6 @@ inline __declspec(noinline) void Gff4::FlatRef::SetByteField(Gff4::Field *fieldR
     }
 }
 
-static inline void Add(Gff4::Template &record, unsigned id, const unsigned &type)
-{
-    record.AddField(id, Gff4::FieldType(type));
-}
-
 static inline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
     ref.SetStringField(id, &text);
@@ -2972,60 +2967,60 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     FlatFile file('RAHC', '1.0V');
 
     Gff4::Template model(' dom');
-    Add(model, Gff4::FieldId::MorphModelName, 14);
-    Add(model, Gff4::FieldId::MorphModelValue, 8);
+    AddField(model, Gff4::FieldId::MorphModelName, 14);
+    AddField(model, Gff4::FieldId::MorphModelValue, 8);
     unsigned modelId = file.AddAlignedTemplate(&model);
 
     Gff4::Template material(' tam');
-    Add(material, Gff4::FieldId::MorphMatNodeName, 14);
-    Add(material, Gff4::FieldId::MorphMatParamName, 14);
-    Add(material, Gff4::FieldId::MorphMatParamIndex, 5);
-    Add(material, Gff4::FieldId::MorphMatParamValue, 8);
+    AddField(material, Gff4::FieldId::MorphMatNodeName, 14);
+    AddField(material, Gff4::FieldId::MorphMatParamName, 14);
+    AddField(material, Gff4::FieldId::MorphMatParamIndex, 5);
+    AddField(material, Gff4::FieldId::MorphMatParamValue, 8);
     unsigned materialId = file.AddAlignedTemplate(&material);
 
     Gff4::Template materialVector('4tam');
-    Add(materialVector, Gff4::FieldId::MorphMatNodeName, 14);
-    Add(materialVector, Gff4::FieldId::MorphMatParamName, 14);
-    Add(materialVector, Gff4::FieldId::MorphMatParamIndex, 5);
-    Add(materialVector, Gff4::FieldId::MorphMatParamVector, 12);
+    AddField(materialVector, Gff4::FieldId::MorphMatNodeName, 14);
+    AddField(materialVector, Gff4::FieldId::MorphMatParamName, 14);
+    AddField(materialVector, Gff4::FieldId::MorphMatParamIndex, 5);
+    AddField(materialVector, Gff4::FieldId::MorphMatParamVector, 12);
     unsigned materialVectorId = file.AddAlignedTemplate(&materialVector);
 
     Gff4::Template texture('4tam');
-    Add(texture, Gff4::FieldId::MorphTexNodeName, 14);
-    Add(texture, Gff4::FieldId::MorphTexParamName, 14);
-    Add(texture, Gff4::FieldId::MorphTexName, 14);
+    AddField(texture, Gff4::FieldId::MorphTexNodeName, 14);
+    AddField(texture, Gff4::FieldId::MorphTexParamName, 14);
+    AddField(texture, Gff4::FieldId::MorphTexName, 14);
     unsigned textureId = file.AddAlignedTemplate(&texture);
 
     Gff4::Template morph(' POM');
-    Add(morph, Gff4::FieldId::MorphName, 14);
-    Add(morph, Gff4::FieldId::MorphParts, 0x8000000e);
-    Add(morph, Gff4::FieldId::MorphTintFileNames, 0x8000000e);
-    Add(morph, Gff4::FieldId::MorphModelParams, modelId | 0xc0000000);
-    Add(morph, Gff4::FieldId::MorphMatParams, materialId | 0xc0000000);
-    Add(morph, Gff4::FieldId::MorphMatVecParams, materialVectorId | 0xc0000000);
-    Add(morph, Gff4::FieldId::MorphTextures, textureId | 0xc0000000);
+    AddField(morph, Gff4::FieldId::MorphName, 14);
+    AddField(morph, Gff4::FieldId::MorphParts, 0x8000000e);
+    AddField(morph, Gff4::FieldId::MorphTintFileNames, 0x8000000e);
+    AddField(morph, Gff4::FieldId::MorphModelParams, modelId | 0xc0000000);
+    AddField(morph, Gff4::FieldId::MorphMatParams, materialId | 0xc0000000);
+    AddField(morph, Gff4::FieldId::MorphMatVecParams, materialVectorId | 0xc0000000);
+    AddField(morph, Gff4::FieldId::MorphTextures, textureId | 0xc0000000);
     unsigned morphId = file.AddAlignedTemplate(&morph);
 
     Gff4::Template ability('TLBA');
-    Add(ability, Gff4::FieldId::CharAttributeID, 4);
-    Add(ability, Gff4::FieldId::CharAttributePoints, 5);
+    AddField(ability, Gff4::FieldId::CharAttributeID, 4);
+    AddField(ability, Gff4::FieldId::CharAttributePoints, 5);
     unsigned abilityId = file.AddAlignedTemplate(&ability);
 
     Gff4::Template appearance('RPPA');
-    Add(appearance, Gff4::FieldId::CharGender, 0);
-    Add(appearance, Gff4::FieldId::CharRace, 5);
-    Add(appearance, Gff4::FieldId::CharClass, 5);
-    Add(appearance, Gff4::FieldId::CharBack, 5);
-    Add(appearance, Gff4::FieldId::CharName, 14);
-    Add(appearance, Gff4::FieldId::CharAbilities, 0x80000005);
-    Add(appearance, Gff4::FieldId::CharPortrait, 0x80000008);
-    Add(appearance, Gff4::FieldId::CharAttributes, abilityId | 0xc0000000);
+    AddField(appearance, Gff4::FieldId::CharGender, 0);
+    AddField(appearance, Gff4::FieldId::CharRace, 5);
+    AddField(appearance, Gff4::FieldId::CharClass, 5);
+    AddField(appearance, Gff4::FieldId::CharBack, 5);
+    AddField(appearance, Gff4::FieldId::CharName, 14);
+    AddField(appearance, Gff4::FieldId::CharAbilities, 0x80000005);
+    AddField(appearance, Gff4::FieldId::CharPortrait, 0x80000008);
+    AddField(appearance, Gff4::FieldId::CharAttributes, abilityId | 0xc0000000);
     unsigned appearanceId = file.AddAlignedTemplate(&appearance);
 
     Gff4::Template top(' POT');
-    Add(top, Gff4::FieldId::CharMOP, morphId | 0x40000000);
-    Add(top, Gff4::FieldId::CharApp, appearanceId | 0x40000000);
-    Add(top, Gff4::FieldId::CharHeadName, 14);
+    AddField(top, Gff4::FieldId::CharMOP, morphId | 0x40000000);
+    AddField(top, Gff4::FieldId::CharApp, appearanceId | 0x40000000);
+    AddField(top, Gff4::FieldId::CharHeadName, 14);
     file.SetRootTemplate(&top);
 
     FlatRef morphRef;

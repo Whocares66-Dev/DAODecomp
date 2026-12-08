@@ -13,11 +13,6 @@
 
 extern CRules *g_rules;
 
-static inline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
-{
-    t.AddField(id, Gff4::FieldType(word));
-}
-
 #include "CCPlaceable.h"
 #include "CCArea.h"
 #include "CCCombatData.h"
@@ -1944,11 +1939,11 @@ applyDeathblow:
 int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31444d43);
-    AddSaveField(t, 0x4152, 0);
-    AddSaveField(t, 0x4153, 2);
-    AddSaveField(t, 0x4154, 0);
-    AddSaveField(t, 0x4156, 0);
-    AddSaveField(t, 0x4155, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
+    AddField(t, 0x4152, 0);
+    AddField(t, 0x4153, 2);
+    AddField(t, 0x4154, 0);
+    AddField(t, 0x4156, 0);
+    AddField(t, 0x4155, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
     return builder->AddTemplate(&t);
 }
 
@@ -1957,14 +1952,14 @@ int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
 int __cdecl SubAction::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31434153);
-    AddSaveField(t, 0x415b, 4);
-    AddSaveField(t, 0x415c, 0);
-    AddSaveField(t, 0x415d, 0);
-    AddSaveField(t, 0x415e, 5);
-    AddSaveField(t, 0x415f, 5);
-    AddSaveField(t, 0x4160, 5);
-    AddSaveField(t, 0x4161, 5);
-    AddSaveField(t, 0x4162, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
+    AddField(t, 0x415b, 4);
+    AddField(t, 0x415c, 0);
+    AddField(t, 0x415d, 0);
+    AddField(t, 0x415e, 5);
+    AddField(t, 0x415f, 5);
+    AddField(t, 0x4160, 5);
+    AddField(t, 0x4161, 5);
+    AddField(t, 0x4162, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
     return builder->AddTemplate(&t);
 }
 
@@ -1977,8 +1972,8 @@ void SubAction::SetStartDelayMs(int value)
 int __cdecl CurrentActionQueue::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template tmpl(0x31514143);
-    AddSaveField(tmpl, 0x4150, Command::BuildSaveTemplate(builder) | 0x60000000);
-    AddSaveField(tmpl, 0x415a, SubAction::BuildSaveTemplate(builder) | 0xc0000000);
+    AddField(tmpl, 0x4150, Command::BuildSaveTemplate(builder) | 0x60000000);
+    AddField(tmpl, 0x415a, SubAction::BuildSaveTemplate(builder) | 0xc0000000);
     return static_cast<Gff4::RootedFile *>(builder)->AddTemplate(&tmpl);
 }
 

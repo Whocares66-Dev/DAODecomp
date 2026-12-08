@@ -195,11 +195,6 @@ inline __declspec(noinline) ECBase::ECDynArray<MapLocation *> *SmartData::Attrib
     return &this->value;
 }
 
-static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
-{
-    t.AddField(id, Gff4::FieldType(v));
-}
-
 namespace Gff4
 {
 class RootedFile;
@@ -569,8 +564,8 @@ namespace Gff4
 unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder)
 {
     Gff4::Template local(0x5250414d);
-    AddFieldInline(local, Gff4::FieldId::SavegameWorldmapTravelPointPosX, kFieldTypeFloat32);
-    AddFieldInline(local, Gff4::FieldId::SavegameWorldmapTravelPointPosY, kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameWorldmapTravelPointPosX, kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameWorldmapTravelPointPosY, kFieldTypeFloat32);
     return builder->AddTemplate(&local);
 }
 
@@ -713,11 +708,11 @@ int MapObject::SaveTemplate(Gff4::RootedFile *rf)
     unsigned int travelId = Gff4::DefineMapTravelPointStruct(rf);
     Gff4::Template local(0x4f50414d);
     CGameObject::DefineObjectIdField(&local, rf);
-    AddFieldInline(local, 0x4192, locId | 0xc0000000);
-    AddFieldInline(local, 0x419c, travelId | 0xc0000000);
-    AddFieldInline(local, 0x419d, travelId | 0xc0000000);
-    AddFieldInline(local, 0x4190, 0xe);
-    AddFieldInline(local, 0x4191, 0xe);
+    AddField(local, 0x4192, locId | 0xc0000000);
+    AddField(local, 0x419c, travelId | 0xc0000000);
+    AddField(local, 0x419d, travelId | 0xc0000000);
+    AddField(local, 0x4190, 0xe);
+    AddField(local, 0x4191, 0xe);
     return rf->AddTemplate(&local);
 }
 

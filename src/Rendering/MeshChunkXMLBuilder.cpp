@@ -156,11 +156,6 @@ int g_meshChunkTemplate = 0;
 
 static int s_additionalStreamTemplate = 0;
 
-static inline void AddMeshField(Gff4::Template &definition, unsigned int id, unsigned int type)
-{
-    definition.AddField(id, Gff4::FieldType(type));
-}
-
 namespace Gff4
 {
 static inline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
@@ -1649,54 +1644,54 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
 {
     Gff4::Template decl(0x6c636564);
-    AddMeshField(decl, 0x1f5a, 5);
-    AddMeshField(decl, 0x1f5b, 5);
-    AddMeshField(decl, 0x1f5c, 4);
-    AddMeshField(decl, 0x1f5d, 4);
-    AddMeshField(decl, 0x1f5e, 4);
-    AddMeshField(decl, 0x1f5f, 4);
+    AddField(decl, 0x1f5a, 5);
+    AddField(decl, 0x1f5b, 5);
+    AddField(decl, 0x1f5c, 4);
+    AddField(decl, 0x1f5d, 4);
+    AddField(decl, 0x1f5e, 4);
+    AddField(decl, 0x1f5f, 4);
     g_meshVertexDeclaratorTemplate = mesh.AddAlignedTemplate(&decl);
 
     Gff4::Template bnds(0x73646e62);
-    AddMeshField(bnds, 0x1f51, 0xc);
-    AddMeshField(bnds, 0x1f52, 0xc);
-    AddMeshField(bnds, 0x1f53, 0xc);
+    AddField(bnds, 0x1f51, 0xc);
+    AddField(bnds, 0x1f52, 0xc);
+    AddField(bnds, 0x1f53, 0xc);
     g_meshChunkBoundsTemplate = mesh.AddAlignedTemplate(&bnds);
 
     Gff4::Template strm(0x6d727473);
-    AddMeshField(strm, 0x1f58, 0x80000000);
-    AddMeshField(strm, 0x1f4c, 4);
-    AddMeshField(strm, 0x1f4d, 4);
-    AddMeshField(strm, 0x1f4e, 4);
-    AddMeshField(strm, 0x1f4f, 0);
-    AddMeshField(strm, 0x1f50, 0);
+    AddField(strm, 0x1f58, 0x80000000);
+    AddField(strm, 0x1f4c, 4);
+    AddField(strm, 0x1f4d, 4);
+    AddField(strm, 0x1f4e, 4);
+    AddField(strm, 0x1f4f, 0);
+    AddField(strm, 0x1f50, 0);
     s_additionalStreamTemplate = mesh.AddAlignedTemplate(&strm);
 
     Gff4::Template chnk(0x6b6e6863);
-    AddMeshField(chnk, 2, 0xe);
-    AddMeshField(chnk, 8000, 4);
-    AddMeshField(chnk, 0x1f41, 4);
-    AddMeshField(chnk, 0x1f42, 4);
-    AddMeshField(chnk, 0x1f43, 4);
-    AddMeshField(chnk, 0x1f44, 4);
-    AddMeshField(chnk, 0x1f45, 4);
-    AddMeshField(chnk, 0x1f46, 4);
-    AddMeshField(chnk, 0x1f47, 4);
-    AddMeshField(chnk, 0x1f48, 4);
-    AddMeshField(chnk, 0x1f49, 4);
-    AddMeshField(chnk, 0x1f54, g_meshChunkBoundsTemplate | 0x40000000);
-    AddMeshField(chnk, 0x1f4b, s_additionalStreamTemplate | 0xc0000000);
-    AddMeshField(chnk, 0x1f59, g_meshVertexDeclaratorTemplate | 0xc0000000);
-    AddMeshField(chnk, 0x1f62, 4);
+    AddField(chnk, 2, 0xe);
+    AddField(chnk, 8000, 4);
+    AddField(chnk, 0x1f41, 4);
+    AddField(chnk, 0x1f42, 4);
+    AddField(chnk, 0x1f43, 4);
+    AddField(chnk, 0x1f44, 4);
+    AddField(chnk, 0x1f45, 4);
+    AddField(chnk, 0x1f46, 4);
+    AddField(chnk, 0x1f47, 4);
+    AddField(chnk, 0x1f48, 4);
+    AddField(chnk, 0x1f49, 4);
+    AddField(chnk, 0x1f54, g_meshChunkBoundsTemplate | 0x40000000);
+    AddField(chnk, 0x1f4b, s_additionalStreamTemplate | 0xc0000000);
+    AddField(chnk, 0x1f59, g_meshVertexDeclaratorTemplate | 0xc0000000);
+    AddField(chnk, 0x1f62, 4);
     g_meshChunkTemplate = mesh.AddAlignedTemplate(&chnk);
 
     Gff4::Template root(0x6873656d);
-    AddMeshField(root, 2, 0xe);
-    AddMeshField(root, 0x1f60, 4);
-    AddMeshField(root, 0x1f55, g_meshChunkTemplate | 0xe0000000);
-    AddMeshField(root, 0x1f56, 0x80000000);
-    AddMeshField(root, 0x1f61, 0);
-    AddMeshField(root, 0x1f57, 0x80000000);
+    AddField(root, 2, 0xe);
+    AddField(root, 0x1f60, 4);
+    AddField(root, 0x1f55, g_meshChunkTemplate | 0xe0000000);
+    AddField(root, 0x1f56, 0x80000000);
+    AddField(root, 0x1f61, 0);
+    AddField(root, 0x1f57, 0x80000000);
     mesh.SetRootTemplate(&root);
 }
 

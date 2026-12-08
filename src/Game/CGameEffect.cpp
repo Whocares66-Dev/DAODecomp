@@ -12,11 +12,6 @@
 
 extern CRules *g_rules;
 
-static inline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
-{
-    schema.AddField(id, value);
-}
-
 // FUNCTION: 0x00424030
 void CGameEffect::SetInvalidWord(int param_1)
 {
@@ -290,20 +285,20 @@ int CGameEffect::GetFlags()
 unsigned int __cdecl CGameEffect::DefineSaveStruct(Gff4::RootedFile *templateSet)
 {
     Gff4::Template t(0x31454d47);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectID, 5);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectType, 5);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectDurationType, 5);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectDuration, 5);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectTimeIndex, 5);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectAnimation, 5);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectPriority, 5);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectCreator, 4);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectAbilityID, 5);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectResource2, 5);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectFlags, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectID, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectType, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectDurationType, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectDuration, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectTimeIndex, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectAnimation, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectPriority, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectCreator, 4);
+    AddField(t, Gff4::FieldId::SavegameEffectAbilityID, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectResource2, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectFlags, 5);
     unsigned int r = CDataArrays::DefineSaveStruct(templateSet);
-    AddSaveField(t, Gff4::FieldId::SavegameDataarray, r | 0x40000000);
-    AddSaveField(t, Gff4::FieldId::SavegameEffectEngineData, r | 0x40000000);
+    AddField(t, Gff4::FieldId::SavegameDataarray, r | 0x40000000);
+    AddField(t, Gff4::FieldId::SavegameEffectEngineData, r | 0x40000000);
     r = templateSet->AddTemplate(&t);
     return r;
 }

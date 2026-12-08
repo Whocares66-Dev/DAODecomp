@@ -63,16 +63,6 @@ unsigned int g_scriptVarTemplateSVO1;
 
 unsigned int g_scriptVarTemplateSVR1;
 
-static __forceinline void AddFieldInline(Gff4::Template *t, unsigned int id, unsigned int v)
-{
-    t->AddField(id, Gff4::FieldType(v));
-}
-
-__forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
-{
-    t.AddField(id, Gff4::FieldType(v));
-}
-
 template <class T> __forceinline T &DynArrayGet(ECBase::ECDynArray<T> &arr, unsigned int i)
 {
     if (i < arr.InlineSize())
@@ -1122,31 +1112,31 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
 void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, Gff4::RootedFile *registry)
 {
     Gff4::Template svi(0x31495653);
-    AddFieldInline(svi, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddFieldInline(svi, Gff4::FieldId::ScriptVarTableValue, 5);
+    AddField(svi, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddField(svi, Gff4::FieldId::ScriptVarTableValue, 5);
     g_scriptVarTemplateSVI1 = registry->AddTemplate(&svi);
 
     Gff4::Template svf(0x31465653);
-    AddFieldInline(svf, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddFieldInline(svf, Gff4::FieldId::ScriptVarTableValue, 8);
+    AddField(svf, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddField(svf, Gff4::FieldId::ScriptVarTableValue, 8);
     g_scriptVarTemplateSVF1 = registry->AddTemplate(&svf);
 
     Gff4::Template svs(0x31535653);
-    AddFieldInline(svs, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddFieldInline(svs, Gff4::FieldId::ScriptVarTableValue, 0xe);
+    AddField(svs, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddField(svs, Gff4::FieldId::ScriptVarTableValue, 0xe);
     g_scriptVarTemplateSVS1 = registry->AddTemplate(&svs);
 
     Gff4::Template svo(0x314f5653);
-    AddFieldInline(svo, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddFieldInline(svo, Gff4::FieldId::ScriptVarTableValue, 4);
+    AddField(svo, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddField(svo, Gff4::FieldId::ScriptVarTableValue, 4);
     g_scriptVarTemplateSVO1 = registry->AddTemplate(&svo);
 
     Gff4::Template svr(0x31525653);
-    AddFieldInline(svr, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddFieldInline(svr, Gff4::FieldId::ScriptVarTableValue, 0xe);
+    AddField(svr, Gff4::FieldId::ScriptVarTableName, 0xe);
+    AddField(svr, Gff4::FieldId::ScriptVarTableValue, 0xe);
     g_scriptVarTemplateSVR1 = registry->AddTemplate(&svr);
 
-    AddFieldInline(*builder, Gff4::FieldId::ScriptVarTable, 0xa000ffff);
+    AddField(*builder, Gff4::FieldId::ScriptVarTable, 0xa000ffff);
 }
 
 // From src/Scripting/0x00704BA0_ScriptVariableTable_WriteToSaveFixedList.cpp

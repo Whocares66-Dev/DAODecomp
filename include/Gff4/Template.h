@@ -105,4 +105,11 @@ class Template : public TemplateHeader
                fields == other.fields;
     }
 };
+
+// the save schemas' form: the type word passed as a plain word and the
+// FieldType built in 0x004860F0's argument slot
+inline void AddField(Template &t, unsigned int id, const unsigned int &typeWord)
+{
+    t.AddField(id, FieldType(typeWord));
+}
 } // namespace Gff4

@@ -294,11 +294,6 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileA
 int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg);
 
 } // namespace Gff4
-static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
-{
-    t.AddField(id, Gff4::FieldType(value));
-}
-
 template <class FieldPtr> static inline unsigned int GetFieldOffset(FieldPtr field)
 {
     return field->offset;
@@ -4670,15 +4665,6 @@ Online::NameValueMap::NameValueMap(ECBase::ECString name) : ECHashMap(WithDefaul
 {
 }
 
-namespace Gff4
-{
-static inline void AddProfileTemplateField(Template &t, unsigned int id, unsigned int type)
-{
-    t.AddField(id, FieldType(type));
-}
-
-} // namespace Gff4
-
 namespace
 {
 
@@ -5563,12 +5549,12 @@ bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
     unsigned int addin = Gff4::DefineSaveprofileAddinStruct(this, argument);
     unsigned int offer = Gff4::DefineSaveprofileOfferStruct(this, argument);
     Gff4::Template t(0);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileLastUsedProfile, 0xe);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileBuildNumber, 5);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileInitialBuildNumber, 5);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileProfileList, profile | 0xc0000000);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileAddinList, addin | 0xc0000000);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileOfferList, offer | 0xc0000000);
+    AddField(t, Gff4::FieldId::SaveprofileLastUsedProfile, 0xe);
+    AddField(t, Gff4::FieldId::SaveprofileBuildNumber, 5);
+    AddField(t, Gff4::FieldId::SaveprofileInitialBuildNumber, 5);
+    AddField(t, Gff4::FieldId::SaveprofileProfileList, profile | 0xc0000000);
+    AddField(t, Gff4::FieldId::SaveprofileAddinList, addin | 0xc0000000);
+    AddField(t, Gff4::FieldId::SaveprofileOfferList, offer | 0xc0000000);
     file->DefineRootTemplate(&t);
     return file->CommitRootBlock();
 }
@@ -5581,8 +5567,8 @@ int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, SaveprofileFi
     Template t(0x464f5250);
     SaveprofileTemplateArg builderArg = {&t};
     DefineSaveprofileProfileStructFields(context, builderArg, arg);
-    AddFieldInline(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
-    AddFieldInline(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
+    AddField(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
+    AddField(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
     return arg.file->AddTemplate(&t);
 }
 

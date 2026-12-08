@@ -27,11 +27,6 @@ enum FieldTypeCode
 extern const float kMapLocationFrameStep = 0.033333335f; // 0x00B24758
 extern const float kMapLocationZero = 0.0f;              // 0x00B24764
 
-static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
-{
-    t.AddField(id, Gff4::FieldType(value));
-}
-
 template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](
     unsigned int);
 
@@ -231,12 +226,12 @@ unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder)
 {
     Template t(0x4c50414d);
     CGameObject::DefineObjectIdField(&t, schemaBuilder);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinName, kFieldTypeTlkString);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinTag, kFieldTypeString);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinState, kFieldTypeSint8);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinLastState, kFieldTypeSint8);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, kFieldTypeSint8);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, kFieldTypeSint8);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinName, kFieldTypeTlkString);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinTag, kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinState, kFieldTypeSint8);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinLastState, kFieldTypeSint8);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, kFieldTypeSint8);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, kFieldTypeSint8);
     return schemaBuilder->AddTemplate(&t);
 }
 } // namespace Gff4

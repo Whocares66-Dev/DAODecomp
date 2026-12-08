@@ -362,11 +362,6 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, void *, RootedFi
 int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
 
 } // namespace Gff4
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
-{
-    t.AddField(id, Gff4::FieldType(value));
-}
-
 namespace Gff4
 {
 ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset);

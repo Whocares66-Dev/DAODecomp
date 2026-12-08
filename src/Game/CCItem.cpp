@@ -134,11 +134,6 @@ __forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher:
     matchers.push_back(m);
 }
 
-__forceinline void AddSchemaField(Gff4::Template *schema, unsigned int id, int word)
-{
-    schema->AddField(id, Gff4::FieldType(word));
-}
-
 typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::NoMemberLookup> PropAttrOpaque;
 
 typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::NoMemberLookup> RuneAttrOpaque;
@@ -1554,26 +1549,26 @@ void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *arg2)
     CCObject::SaveSchema_Plot(schema, arg2);
     CCObject::SaveSchema_ScriptVarTable(schema, arg2);
     CCObject::SaveSchema_EffectList(schema, arg2);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemDroppable, 0);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemStealable, 0);
-    AddSchemaField(schema, Gff4::FieldId::ItemStackSize, 5);
-    AddSchemaField(schema, Gff4::FieldId::ItemAbilityID, 4);
-    AddSchemaField(schema, Gff4::FieldId::ItemCraftingRecipeID, 5);
-    AddSchemaField(schema, Gff4::FieldId::ItemProperties, 0x80000005);
-    AddSchemaField(schema, Gff4::FieldId::ItemPropertyPowers, 0x80000005);
-    AddSchemaField(schema, Gff4::FieldId::ItemPropertyEffectID, 0x80000005);
-    AddSchemaField(schema, Gff4::FieldId::ItemPropertyVFXID, 0x80000005);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyID, 5);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, 4);
-    AddSchemaField(schema, Gff4::FieldId::ItemSubitemsResRefs, 0x8000000e);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemDamaged, 0);
-    AddSchemaField(schema, Gff4::FieldId::ItemBaseCost, 5);
-    AddSchemaField(schema, Gff4::FieldId::ItemCost, 5);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemIrremovable, 0);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemIndestructible, 0);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemMaterialType, 5);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemInfinite, 0);
-    AddSchemaField(schema, Gff4::FieldId::SavegameItemHeraldry, 0);
+    AddField(*schema, Gff4::FieldId::SavegameItemDroppable, 0);
+    AddField(*schema, Gff4::FieldId::SavegameItemStealable, 0);
+    AddField(*schema, Gff4::FieldId::ItemStackSize, 5);
+    AddField(*schema, Gff4::FieldId::ItemAbilityID, 4);
+    AddField(*schema, Gff4::FieldId::ItemCraftingRecipeID, 5);
+    AddField(*schema, Gff4::FieldId::ItemProperties, 0x80000005);
+    AddField(*schema, Gff4::FieldId::ItemPropertyPowers, 0x80000005);
+    AddField(*schema, Gff4::FieldId::ItemPropertyEffectID, 0x80000005);
+    AddField(*schema, Gff4::FieldId::ItemPropertyVFXID, 0x80000005);
+    AddField(*schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyID, 5);
+    AddField(*schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, 4);
+    AddField(*schema, Gff4::FieldId::ItemSubitemsResRefs, 0x8000000e);
+    AddField(*schema, Gff4::FieldId::SavegameItemDamaged, 0);
+    AddField(*schema, Gff4::FieldId::ItemBaseCost, 5);
+    AddField(*schema, Gff4::FieldId::ItemCost, 5);
+    AddField(*schema, Gff4::FieldId::SavegameItemIrremovable, 0);
+    AddField(*schema, Gff4::FieldId::SavegameItemIndestructible, 0);
+    AddField(*schema, Gff4::FieldId::SavegameItemMaterialType, 5);
+    AddField(*schema, Gff4::FieldId::SavegameItemInfinite, 0);
+    AddField(*schema, Gff4::FieldId::SavegameItemHeraldry, 0);
 }
 
 // FUNCTION: 0x007572D0

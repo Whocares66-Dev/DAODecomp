@@ -46,11 +46,6 @@ static inline void ClearTokenObject(const ECBase::ECString &name)
     tm->ClearObject(hash);
 }
 
-static inline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int v)
-{
-    t.AddField(id, Gff4::FieldType(v));
-}
-
 // The army list as the exe's folded pointer-array bodies see it: the count and
 // the search are the out-of-line <unsigned int> instantiations (0x0067D390,
 // 0x008663A0), one body for every 4-byte element.
@@ -78,22 +73,6 @@ static __forceinline ArmyInfo *&ArmyListAt(ECBase::ECDynArray<ArmyInfo *> *list,
         return (*p)[i];
     }
     return ECBase::ECDynArray<ArmyInfo *>::s_default;
-}
-
-struct SaveTemplate : Gff4::Template
-{
-    Gff4::Template *get()
-    {
-        return this;
-    }
-    SaveTemplate(unsigned int k) : Gff4::Template(k)
-    {
-    }
-};
-
-inline void AddFieldInline(SaveTemplate &local, unsigned int id, unsigned int v)
-{
-    local.get()->AddField(id, Gff4::FieldType(v));
 }
 
 // Inline linkage keeps VC8 from propagating the callee's register usage into
@@ -605,11 +584,11 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x006FDE00
 unsigned int ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
 {
-    SaveTemplate local(0x49415450);
-    AddFieldInline(local, 0x41cc, 2);
-    AddFieldInline(local, 0x41cd, 2);
-    AddFieldInline(local, 0x41ce, 5);
-    AddFieldInline(local, 0x41cf, 1);
+    Gff4::Template local(0x49415450);
+    AddField(local, 0x41cc, 2);
+    AddField(local, 0x41cd, 2);
+    AddField(local, 0x41ce, 5);
+    AddField(local, 0x41cf, 1);
     return a->AddTemplate(&local);
 }
 
@@ -637,9 +616,9 @@ unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile *builder)
 {
     unsigned int v = ArmyInfo::DefineSaveStruct(builder);
     Gff4::Template local(0x41415450);
-    AddSaveField(local, 0x41c9, 2);
-    AddSaveField(local, 0x41ca, 2);
-    AddSaveField(local, 0x41cb, v | 0xc0000000);
+    AddField(local, 0x41c9, 2);
+    AddField(local, 0x41ca, 2);
+    AddField(local, 0x41cb, v | 0xc0000000);
     return builder->AddTemplate(&local);
 }
 

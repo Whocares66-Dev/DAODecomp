@@ -85,11 +85,6 @@ int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *f
 
 } // namespace Gff4
 
-static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
-{
-    t.AddField(id, Gff4::FieldType(value));
-}
-
 // FUNCTION: 0x0069D200
 CCParty *CCPlayer::CreateParty(unsigned int arg)
 {
@@ -529,10 +524,10 @@ namespace Gff4
 unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder)
 {
     Template t(0x52594c50);
-    AddFieldInline(t, Gff4::FieldId::SavegamePlayerCharChar, SaveSchema::MakeCRP1Template(builder) | 0x60000000);
-    AddFieldInline(t, Gff4::FieldId::SavegamePlayerMapZoom, kFieldTypeFloat32);
-    AddFieldInline(t, Gff4::FieldId::SavegamePlayerMapLegend, kFieldTypeUint8);
-    AddFieldInline(t, Gff4::FieldId::SavegamePlayerTimePlayed, kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegamePlayerCharChar, SaveSchema::MakeCRP1Template(builder) | 0x60000000);
+    AddField(t, Gff4::FieldId::SavegamePlayerMapZoom, kFieldTypeFloat32);
+    AddField(t, Gff4::FieldId::SavegamePlayerMapLegend, kFieldTypeUint8);
+    AddField(t, Gff4::FieldId::SavegamePlayerTimePlayed, kFieldTypeSint32);
     return builder->AddTemplate(&t);
 }
 

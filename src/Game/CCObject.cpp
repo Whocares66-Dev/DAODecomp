@@ -174,11 +174,6 @@ extern const int DAT_00B5940C;
 
 extern const int g_invalidTeamId;
 
-static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
-{
-    builder->AddField(id, Gff4::FieldType(value));
-}
-
 // Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
 template <> inline void FixedArray<AttackRecord *>::Resize(unsigned int count)
 {
@@ -3716,7 +3711,7 @@ void CCObject::SaveSchema_IsPlotGiver(Gff4::Template *builder, Gff4::RootedFile 
 // FUNCTION: 0x0069B780
 void SaveSchema::AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *)
 {
-    AddField(builder, 0x3f5d, 0xe);
+    AddField(*builder, 0x3f5d, 0xe);
 }
 
 EffectList *CCObject::GetEffectList()
@@ -3808,20 +3803,20 @@ MapWithDescriptor DAT_00c35308((LocString()));
 // FUNCTION: 0x0069B7A0
 void SaveSchema::AddCommandListAndActionQueueFields(Gff4::Template *builder, Gff4::RootedFile *arg)
 {
-    AddField(builder, 0x4151, Command::BuildSaveTemplate(arg) | 0xc0000000);
-    AddField(builder, 0x4164, CurrentActionQueue::BuildSaveTemplate(arg) | 0x40000000);
+    AddField(*builder, 0x4151, Command::BuildSaveTemplate(arg) | 0xc0000000);
+    AddField(*builder, 0x4164, CurrentActionQueue::BuildSaveTemplate(arg) | 0x40000000);
 }
 
 // FUNCTION: 0x0069B7F0
 void SaveSchema::AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *)
 {
-    AddField(builder, 0x3f7f, 0x11);
+    AddField(*builder, 0x3f7f, 0x11);
 }
 
 // FUNCTION: 0x0069B810
 void SaveSchema::AddObjectLoopingAnimationField(Gff4::Template *builder, Gff4::RootedFile *)
 {
-    AddField(builder, 0x3f80, 4);
+    AddField(*builder, 0x3f80, 4);
 }
 
 // From src/Game/0x0069B830_CCObject_RemoveInteractiveEffect.cpp

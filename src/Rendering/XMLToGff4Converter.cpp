@@ -132,11 +132,6 @@ static __forceinline void SetFloatFieldByValue_599300(Gff4::FlatRef *ref, unsign
     ref->SetFloatField(ref->GetTemplateView().FindFieldById(id), &value);
 }
 
-static __forceinline void AddTemplateField(Gff4::Template &t, unsigned int id, unsigned int type)
-{
-    t.AddField(id, Gff4::FieldType(type));
-}
-
 static __forceinline ECBase::ECString &GetAttr(XML_Document_Node *n, const ECBase::ECString &name,
                                                const ECBase::ECString &def)
 {
@@ -3401,8 +3396,8 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x181d, 4);
         t.AddField(0x181e, 4);
         t.AddField(0x181f, 4);
-        AddTemplateField(t, 0x10, 0x8000000a);
-        AddTemplateField(t, 8, 0x80000002);
+        AddField(t, 0x10, 0x8000000a);
+        AddField(t, 8, 0x80000002);
         tmplData = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3412,7 +3407,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x1894, 8);
         t.AddField(0x1895, 8);
         t.AddField(0x18c4, 0);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplWeaponTrail = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3423,9 +3418,9 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
     }
     {
         Gff4::Template t(0x73646e62); // 'bnds'
-        AddTemplateField(t, 0x1f51, 0xc);
-        AddTemplateField(t, 0x1f52, 0xc);
-        AddTemplateField(t, 0x1f53, 0xc);
+        AddField(t, 0x1f51, 0xc);
+        AddField(t, 0x1f52, 0xc);
+        AddField(t, 0x1f53, 0xc);
         tmplBounds = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3469,7 +3464,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
     }
     {
         Gff4::Template t(0x6c746163); // 'catl'
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplClothAttachmentList = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3490,10 +3485,10 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x1f42, 4);
         t.AddField(0x1f43, 4);
         t.AddField(0x1f44, 4);
-        AddTemplateField(t, 0x1f56, 0x80000000);
-        AddTemplateField(t, 0x1f57, 0x80000000);
-        AddTemplateField(t, 0x1f54, (unsigned int)tmplBounds | 0x40000000);
-        AddTemplateField(t, 0x1f59, (unsigned int)tmplVertexDecl | 0xc0000000);
+        AddField(t, 0x1f56, 0x80000000);
+        AddField(t, 0x1f57, 0x80000000);
+        AddField(t, 0x1f54, (unsigned int)tmplBounds | 0x40000000);
+        AddField(t, 0x1f59, (unsigned int)tmplVertexDecl | 0xc0000000);
         tmplMeshGroup = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3545,16 +3540,16 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x18a1, 0);
         t.AddField(0x1885, 0);
         t.AddField(0x1897, 0);
-        AddTemplateField(t, 0x1858, 0x80000000);
-        AddTemplateField(t, 0x1859, (unsigned int)tmplMeshGroup | 0x40000000);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 0x1858, 0x80000000);
+        AddField(t, 0x1859, (unsigned int)tmplMeshGroup | 0x40000000);
+        AddField(t, 6999, 0xa000ffff);
         tmplCloth = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x74737263); // 'crst'
         t.AddField(6000, 0xe);
         t.AddField(0x185b, 0);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplCrust = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3563,7 +3558,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x1774, 0xe);
         t.AddField(0x1771, 0xe);
         t.AddField(0x1772, 0xe);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplTerrain = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3576,7 +3571,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
     }
     {
         Gff4::Template t(0x73616d65); // 'emas'
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplEmitterAttachmentList = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3590,7 +3585,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x1890, 10);
         t.AddField(0x1891, 10);
         t.AddField(0x1892, 10);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplSpawnVolume = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3604,7 +3599,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
     {
         Gff4::Template t(0x70616d61); // 'amap'
         t.AddField(0x1797, 4);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplAgeMap = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3670,7 +3665,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x18b5, 0xe);
         t.AddField(0x18b3, 0);
         t.AddField(0x18c4, 0);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplEmitter = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3689,20 +3684,20 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x18b4, 0xe);
         t.AddField(0x18c5, 0);
         t.AddField(0x18c8, 0xf);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplSplat = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x676d656e); // 'nemg'
         t.AddField(6000, 0xe);
         t.AddField(0x1771, 0xe);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplEmitterGroup = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x72706c6e); // 'nlpr'
         t.AddField(6000, 0xe);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplLightProbe = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3723,7 +3718,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(6000, 0xe);
         t.AddField(0x177a, 0xf);
         t.AddField(0x18c4, 0);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplAmbientLight = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3740,25 +3735,25 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x18c3, 0);
         t.AddField(0x18c9, 0);
         t.AddField(0x18c4, 0);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplPointLight = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x70727375); // 'usrp'
         t.AddField(6000, 0xe);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplUserProp = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x70616e73); // 'snap'
         t.AddField(6000, 0xe);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplSnap = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x67746d65); // 'emtg'
         t.AddField(6000, 0xe);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplEmitterTarget = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3766,7 +3761,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(6000, 0xe);
         t.AddField(0x18ba, 0);
         t.AddField(0x186e, 5);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplNode = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3785,9 +3780,9 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
         t.AddField(0x1832, 0);
         t.AddField(0x18be, 0);
         t.AddField(0x18bf, 0xf);
-        AddTemplateField(t, 0x186f, 0x80000004);
+        AddField(t, 0x186f, 0x80000004);
         t.AddField(0x18c4, 0);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         t.AddField(0x18ca, 0);
         tmplMesh = flatFile->AddAlignedTemplate(&t);
     }
@@ -3798,7 +3793,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
     root.AddField(0x1868, 0xe);
     root.AddField(0x1870, 4);
     root.AddField(0x1883, 4);
-    AddTemplateField(root, 0x18a2, 0x8000000e);
+    AddField(root, 0x18a2, 0x8000000e);
 
     if (GetAttr(*xmlNode, L"UseRemoteMaterial", L"0").WideToLong() != 0)
     {
@@ -3812,7 +3807,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
     {
         root.AddField(0x18bd, 8);
     }
-    AddTemplateField(root, 6999, 0xa000ffff);
+    AddField(root, 6999, 0xa000ffff);
     flatFile->SetRootTemplate(&root);
 }
 
@@ -3945,12 +3940,12 @@ void GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates(Gff4::FlatFile *
         t.AddField(0x17c7, 8);
         t.AddField(0x17c8, 8);
         t.AddField(0x17c9, 0);
-        AddTemplateField(t, 0x17c0, 0x2000ffff);
+        AddField(t, 0x17c0, 0x2000ffff);
         tmplPhyJoint = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x73787663);
-        AddTemplateField(t, 0x17bd, 0x80000000);
+        AddField(t, 0x17bd, 0x80000000);
         tmplPhyConvex = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3958,7 +3953,7 @@ void GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates(Gff4::FlatFile *
         t.AddField(0x17ba, 4);
         t.AddField(0x17bb, 4);
         t.AddField(0x17bc, 8);
-        AddTemplateField(t, 0x17bd, 0x80000000);
+        AddField(t, 0x17bd, 0x80000000);
         tmplPhyMesh = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -4001,8 +3996,8 @@ void GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates(Gff4::FlatFile *
         t.AddField(0x1897, 0);
         t.AddField(0x1864, 0);
         t.AddField(0x186c, 0);
-        AddTemplateField(t, 0x1b56, 0x2000ffff);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 0x1b56, 0x2000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplPhyShape = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -4010,26 +4005,26 @@ void GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates(Gff4::FlatFile *
         t.AddField(0x17a8, 8);
         t.AddField(0x17a9, 4);
         t.AddField(0x1865, 4);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplPhyCollisionObject = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x65646f6e);
         t.AddField(6000, 0xe);
         t.AddField(0x18ba, 0);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplNode = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6868736d);
         t.AddField(6000, 0xe);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         tmplMesh = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x686c646d);
         t.AddField(6000, 0xe);
-        AddTemplateField(t, 6999, 0xa000ffff);
+        AddField(t, 6999, 0xa000ffff);
         flatFile->SetRootTemplate(&t);
     }
 }
