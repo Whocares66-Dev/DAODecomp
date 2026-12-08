@@ -63,14 +63,24 @@ static inline void CopyElement(Gff4::BlockRef &destination, Gff4::BlockRef sourc
     destination.offset = source.offset;
 }
 
+// The address library names the trail array's shared empty element separately.
+template <class T> class VectorAtOrEmpty
+{
+  public:
+    static T s_empty;
+};
+
+template <class T> T VectorAtOrEmpty<T>::s_empty;
+
 template <class T> static inline T *TrailAt(ECBase::ECDynArray<T> &array, unsigned int index)
 {
     if (index < array.InlineSize())
         return &array.CheckedAt(index);
-    return &ECBase::ECDynArray<T>::s_default;
+    return &VectorAtOrEmpty<T>::s_empty;
 }
 
-// The array's out-of-line At for MapTrail elements (the library names it MapObject::VectorAtOrEmpty).
+// The library names this MapObject::VectorAtOrEmpty; it is the array's
+// out-of-line At for MapTrail elements.
 // FUNCTION: 0x007C5510
 template <> MapTrail *ECBase::ECDynArray<MapTrail>::At(unsigned int index)
 {
@@ -80,7 +90,7 @@ template <> MapTrail *ECBase::ECDynArray<MapTrail>::At(unsigned int index)
             _invalid_parameter_noinfo();
         return RawFirst() + index;
     }
-    return &s_default;
+    return &VectorAtOrEmpty<MapTrail>::s_empty;
 }
 
 // FUNCTION: 0x007C5550 SmartData::Attribute<MapLocation *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -729,19 +739,22 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         unsigned int def = 0;
         CGameObject_data.Set(save->GetRawDword(0x17, &def));
     }
-    Gff4::BlockRef sharedElement;
-    Gff4::BlockRef locationList;
-    Gff4::BlockRef afterList;
-    Gff4::BlockRef beforeList;
-    Gff4::BlockRef temp;
-    save->GetStructListField(&locationList, 0x4192);
-    if (locationList.block)
+    struct
+    {
+        Gff4::BlockRef sharedElement;
+        Gff4::BlockRef locations;
+        Gff4::BlockRef after;
+        Gff4::BlockRef before;
+        Gff4::BlockRef temp;
+    } blocks;
+    save->GetStructListField(&blocks.locations, 0x4192);
+    if (blocks.locations.block)
     {
         Gff4::BlockRef element(0, 0, 0);
-        unsigned int count = locationList.GetListCount();
+        unsigned int count = blocks.locations.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            element = *locationList.GetStructListElement(&sharedElement, i);
+            element = *blocks.locations.GetStructListElement(&blocks.sharedElement, i);
             if (element.block)
             {
                 ECBase::ECString tag =
@@ -754,15 +767,15 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
     }
     ECBase::ECDynArray<MapTravelPoint *> *before = travelPathBeforeRandomEncounter.GetValueAddress();
     before->DestroyAll(0);
-    save->GetStructListField(&beforeList, 0x419c);
-    if (beforeList.block)
+    save->GetStructListField(&blocks.before, 0x419c);
+    if (blocks.before.block)
     {
-        unsigned int count = beforeList.GetListCount();
+        unsigned int count = blocks.before.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef element;
             CopyElement(element,
-                        *beforeList.GetStructListElement(&sharedElement, i));
+                        *blocks.before.GetStructListElement(&blocks.sharedElement, i));
             if (element.block)
             {
                 MapTravelPoint *point = new MapTravelPoint;
@@ -775,15 +788,15 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
 
     ECBase::ECDynArray<MapTravelPoint *> *after = travelPathAfterRandomEncounter.GetValueAddress();
     after->DestroyAll(0);
-    save->GetStructListField(&afterList, 0x419d);
-    if (afterList.block)
+    save->GetStructListField(&blocks.after, 0x419d);
+    if (blocks.after.block)
     {
-        unsigned int count = afterList.GetListCount();
+        unsigned int count = blocks.after.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            Gff4::BlockRef &element = sharedElement;
+            Gff4::BlockRef &element = blocks.sharedElement;
             Gff4::BlockRef *__restrict source =
-                afterList.GetStructListElement(&temp, i);
+                blocks.after.GetStructListElement(&blocks.temp, i);
             element = *source;
             if (element.block)
             {

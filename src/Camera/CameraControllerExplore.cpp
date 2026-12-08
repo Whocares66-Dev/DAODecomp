@@ -12,6 +12,12 @@
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 
+struct __declspec(align(16)) AlignedVector
+{
+    Vector3 xyz;
+    float w;
+};
+
 #include "CCArea.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
@@ -1220,24 +1226,27 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
         panDragAnchor.x = s_noPanDragPoint.x;
         panDragAnchor.y = s_noPanDragPoint.y;
     }
-    Math::Vector4f delta;
-    Vector3 p;
-    delta.v = _mm_sub_ps(targetLastPosition.v, leader->position.v);
-    delta.z = 0.0f;
+    struct Local
+    {
+        Math::Vector4f delta;
+        Vector3 p;
+    } local;
+    local.delta.v = _mm_sub_ps(targetLastPosition.v, leader->position.v);
+    local.delta.z = 0.0f;
     if (IsHostileTargetInCentre(leader, partyList))
     {
         Rect rect;
         EclipseGame::Get()->GetClientRect(&rect);
         int marginX = 0;
-        Vector3::ProjectOnto(&p, (const Vector3 *)&delta, (const Vector3 *)&flatRight);
-        float len = sqrtf((p.x * p.x + p.y * p.y) + p.z * p.z);
+        Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta, (const Vector3 *)&flatRight);
+        float len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
         if (len > 0.0f)
         {
             marginX = (int)((float)rect.w * s_keepInViewMarginFraction);
         }
         int marginY = 0;
-        Vector3::ProjectOnto(&p, (const Vector3 *)&delta, (const Vector3 *)&flatForward);
-        len = sqrtf((p.x * p.x + p.y * p.y) + p.z * p.z);
+        Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta, (const Vector3 *)&flatForward);
+        len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
         if (len > 0.0f)
         {
             marginY = (int)((float)rect.h * s_keepInViewMarginFraction);
@@ -1259,14 +1268,14 @@ offscreen:
     if (!ObjectScreenPosition(leader, 0))
     {
     add:
-        AddVec4(panOffset, delta);
+        AddVec4(panOffset, local.delta);
     }
-    delta.v = _mm_sub_ps(focus.v, leader->position.v);
-    delta.z = 0.0f;
-    if ((float)(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) <
+    local.delta.v = _mm_sub_ps(focus.v, leader->position.v);
+    local.delta.z = 0.0f;
+    if ((float)(local.delta.x * local.delta.x + local.delta.y * local.delta.y + local.delta.z * local.delta.z) <
         (float)(panOffset.x * panOffset.x + panOffset.y * panOffset.y + panOffset.z * panOffset.z))
     {
-        panOffset.v = delta.v;
+        panOffset.v = local.delta.v;
     }
 }
 
@@ -1419,15 +1428,15 @@ void CameraControllerExplore::UpdateFocus(float dt)
     AxisVector3 cameraAxis;
     GetCameraYAxis(*rig, cameraAxis);
     {
-        Math::Vector4f crossInput;
+        AlignedVector crossInput;
         const Vector3f &unitZ = Vector3f::UnitZ();
         const AxisVector3 &axis = cameraAxis;
         Vector3 cross(unitZ.y * axis.z - unitZ.z * axis.y, axis.x * unitZ.z - unitZ.x * axis.z,
                       unitZ.x * axis.y - unitZ.y * axis.x);
-        crossInput.x = cross.x;
-        crossInput.y = cross.y;
-        crossInput.z = cross.z;
-        Vector3::Normalized(&offset, &crossInput);
+        crossInput.xyz.x = cross.x;
+        crossInput.xyz.y = cross.y;
+        crossInput.xyz.z = cross.z;
+        Vector3::Normalized(reinterpret_cast<Vector3 *>(&offset), &crossInput.xyz);
     }
     Vector3f flat;
     flat.x = offset.x;

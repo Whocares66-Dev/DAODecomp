@@ -671,13 +671,15 @@ namespace Gff4
 // FUNCTION: 0x00456B80
 float ValueRef::ReadFloat()
 {
-    return *(float *)((char *)image + image->dataOffset + offset);
+    const char *data = (const char *)image + image->dataOffset;
+    return *(const float *)(data + offset);
 }
 
 // FUNCTION: 0x00456B90
 Math::Vector4f ValueRef::ReadVector4()
 {
-    return *(Math::Vector4f *)((char *)image + image->dataOffset + offset);
+    const char *data = (const char *)image + image->dataOffset;
+    return *(const Math::Vector4f *)(data + offset);
 }
 } // namespace Gff4
 

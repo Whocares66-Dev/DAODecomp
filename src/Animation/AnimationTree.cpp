@@ -17,7 +17,6 @@ using namespace Animation;
 #pragma intrinsic(_ReadWriteBarrier)
 
 
-
 static inline ModelAnimation *AsModelAnimation(int *p)
 {
     return static_cast<ModelAnimation *>(static_cast<void *>(p));

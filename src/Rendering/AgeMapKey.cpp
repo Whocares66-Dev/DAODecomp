@@ -666,8 +666,7 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
         float age = SplatPercentLifeElapsed(particle);
         float scaleX, scaleY;
         emitterBlueprint->EvaluateAgeMap(color, &scaleX, &scaleY, &emitterBlueprint->splat.list, age,
-                                         object->colourMultiplier, 1.0f,
-                                         1.0f, 1.0f);
+                                         object->colourMultiplier, 1.0f, 1.0f, 1.0f);
         Math::Vector4f &colorVec = reinterpret_cast<Math::Vector4f &>(color);
         colorVec.Saturate();
         color = reinterpret_cast<const Math::PointUA4f &>(static_cast<const Math::Float4 &>(colorVec.Scaled(255.0f)));
