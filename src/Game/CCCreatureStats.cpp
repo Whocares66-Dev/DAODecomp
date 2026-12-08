@@ -77,11 +77,6 @@ extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-static inline void AddFieldInline(Gff4::Template &local, unsigned int id, unsigned int value)
-{
-    local.AddField(id, Gff4::FieldType(value));
-}
-
 static inline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
 {
     SmartData::IAttribute *table = self;
@@ -231,14 +226,6 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
     {
         stats->quickbarCursor = stats->quickbarCursor + 1;
     }
-}
-
-// Save schema templates destroy the field array inline and call the vector
-// cleanup out of line.
-
-static inline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
-{
-    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
 }
 
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
@@ -1616,7 +1603,7 @@ float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, ECBase::EC
 }
 
 // FUNCTION: 0x0071CE90
-int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, std::wstring *name)
+int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, const ECBase::ECString *name)
 {
     if (ability == 0)
     {
@@ -1629,7 +1616,7 @@ int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, std::wstring 
         {
             if (name != 0)
             {
-                s = *(ECBase::ECString *)name;
+                s = *name;
             }
             if (!HasAbilitySource(ability, &s, -1))
             {
@@ -1729,7 +1716,7 @@ void CCCreatureStats::RefreshQuickslotUsable(unsigned char all)
             if (entry)
             {
                 int reason = -1;
-                CanUseAbility(entry->abilityId, &reason, reinterpret_cast<std::wstring *>(&entry->name));
+                CanUseAbility(entry->abilityId, &reason, &entry->name);
                 entry->flag68 = entry->errorReason != reason;
                 entry->errorReason = reason;
             }

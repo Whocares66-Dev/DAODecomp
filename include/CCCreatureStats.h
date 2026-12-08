@@ -46,7 +46,7 @@ class CCCreatureStats : public SmartData::SmartObject
                       bool apply);                     // 0x0071B600
     static unsigned int BuildCPS1Template(Gff4::RootedFile *file); // 0x0062D6D0
     int CanUseAbility(unsigned int ability, int *out,
-                      std::wstring *name); // 0x0071CE90
+                      const ECBase::ECString *name); // 0x0071CE90
     void CheckModalAbilities(char autoCancel, unsigned int ability,
                              char shapechange);         // 0x0071DEE0
     bool ClassHasMana();                                // 0x0071A060
