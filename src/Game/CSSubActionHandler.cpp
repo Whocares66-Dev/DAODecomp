@@ -1280,11 +1280,11 @@ int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
     {
         return -3;
     }
-    if (((EffectsHolder *)(SEffectsHolder *)creature)->GetEffectsFlags() & 4)
+    if (creature->GetEffectsFlags() & 4)
     {
         return -8;
     }
-    if (((EffectsHolder *)(SEffectsHolder *)creature)->GetEffectsFlags() & 2)
+    if (creature->GetEffectsFlags() & 2)
     {
         return -8;
     }
@@ -1622,7 +1622,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                                        &v.outPos, true, 1, 0.0f);
         if (ok != 1)
             return -1;
-        ((EffectsHolder *)(SEffectsHolder *)creature)->RemoveSyncEffects();
+        creature->RemoveSyncEffects();
         creature->syncAlign.SetRate(0.0f);
         creature->syncAlign.StopPartnerRate();
         if (area == creature->GetArea())
@@ -1706,7 +1706,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
                                       true, 1, 0.0f);
         if (r == 1)
         {
-            ((EffectsHolder *)(SEffectsHolder *)c)->RemoveSyncEffects();
+            c->RemoveSyncEffects();
             c->syncAlign.SetRate(0.0f);
             c->syncAlign.StopPartnerRate();
             c->Movement()->Clear();
@@ -2665,7 +2665,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
     {
         return -3;
     }
-    if (((EffectsHolder *)(SEffectsHolder *)creature)->GetEffectsFlags() & 4)
+    if (creature->GetEffectsFlags() & 4)
     {
         return -8;
     }
