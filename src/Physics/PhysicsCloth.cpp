@@ -25,6 +25,7 @@
 #include "Physics/PhysicsActor.h"
 #include "Physics/MemoryStream.h"
 #include "Math/Sphere.h"
+#include "Math/Matrix4x4f.h"
 #include "Physics/MeshFootprint.h"
 #include "GraphicsStructures/ClothDescription.h"
 namespace Physics
@@ -81,14 +82,6 @@ namespace Physics
 {
 NxVec3 __cdecl ToNxVec3(const float *v);
 }
-
-namespace Math
-{
-struct __declspec(align(16)) Matrix4x4
-{
-    float m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33;
-};
-} // namespace Math
 
 namespace Physics
 {
@@ -156,13 +149,13 @@ void Physics::PhysicsCloth::GetMemoryFootprint(int *size, int *other)
 // From src/Physics/0x00830360_Physics_PhysicsCloth_PhysicsCloth.cpp
 // FUNCTION: 0x00830360
 Physics::PhysicsCloth::PhysicsCloth(GraphicsStructures::ClothDescription *description, Physics::MeshFootprint *meshData, Physics::PhysicsObject *physicsObject,
-                                    void *simulatableNode)
+                                    ISimulatableNode *simulatableNode)
 {
     this->description = description;
     this->meshData = meshData;
     this->physicsObject = physicsObject;
     this->scene = physicsObject->scene;
-    this->simulatableNode = (SimulatableNode *)simulatableNode;
+    this->simulatableNode = simulatableNode;
     this->nxCloth = 0;
     this->nxClothMesh = 0;
     this->collisionGroup = 2;
@@ -174,7 +167,7 @@ Physics::PhysicsCloth::~PhysicsCloth()
 {
     if (simulatableNode != 0)
     {
-        simulatableNode->release();
+        simulatableNode->ClearPhysicsActor();
     }
     FreeMeshData();
 }
@@ -300,8 +293,8 @@ bool Physics::PhysicsCloth::CreateNxCloth()
 {
     if (nxCloth)
         return false;
-    Math::Matrix4x4 transform;
-    simulatableNode->GetTransform(&transform);
+    Math::Matrix4x4f transform;
+    simulatableNode->GetWorldMatrix(&transform);
     NxClothDesc desc;
     desc.globalPose = ToNxMat34(&transform.m00);
     desc.thickness = description->thickness;

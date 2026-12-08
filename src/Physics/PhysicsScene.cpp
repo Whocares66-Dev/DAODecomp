@@ -875,7 +875,7 @@ void Physics::PhysicsScene::FetchResults()
                     PhysicsCloth *owner = static_cast<PhysicsCloth *>(cloth->userData);
                     if (owner)
                     {
-                        ISimulatableNode *node = reinterpret_cast<ISimulatableNode *>(owner->simulatableNode);
+                        ISimulatableNode *node = owner->simulatableNode;
                         if (node)
                             node->Update();
                     }
