@@ -15678,13 +15678,13 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
                 return 0;
             }
         }
-        void *p = (void *)obj->AsAreaOfEffectObject();
-        if (p != 0 && param_1 == 0x14f)
+        CCAreaOfEffectObject *aoe = obj->AsAreaOfEffectObject();
+        if (aoe != 0 && param_1 == 0x14f)
         {
-            ((CCAreaOfEffectObject *)p)->flags = local_10;
+            aoe->flags = local_10;
             return 0;
         }
-        p = obj->AsPlaceable();
+        CCPlaceable *p = obj->AsPlaceable();
         if (p == 0 || param_1 != 0x2ba)
         {
             if (param_1 == 0x2a4)
@@ -15692,9 +15692,9 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
                 obj->SetObjectInteractive(local_10 != 0);
             }
         }
-        else if (static_cast<CCPlaceable *>(p)->isBodyBag != 0)
+        else if (p->isBodyBag != 0)
         {
-            unsigned int cid = static_cast<CCPlaceable *>(p)->lootableObjectId;
+            unsigned int cid = p->lootableObjectId;
             CCCreature *c2 = g_clientExoApp->GetCreatureById(cid);
             if (c2 != 0)
             {
