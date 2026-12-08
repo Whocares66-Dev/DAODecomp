@@ -4118,7 +4118,7 @@ void CCCreature::PlaceObstacle()
             if (movementController.state == 1)
                 flagB = 1;
         }
-        Movement()->SetObstacle(&position, (void *)areaId, ghost != 0, flagB);
+        Movement()->SetObstacle(&position, areaId, ghost != 0, flagB);
     }
 }
 
