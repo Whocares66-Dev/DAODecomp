@@ -92,43 +92,43 @@ void AIMaster::DeleteEventData(int type, void *data)
 }
 
 // FUNCTION: 0x0064A580
-inline __declspec(noinline) void AIEventList::PushFront(void *value)
+inline __declspec(noinline) void Container12::PushFront(void *value)
 {
     data->PushFront(value);
 }
 
 // FUNCTION: 0x0064A590
-inline __declspec(noinline) void AIEventList::PushBack(void *value)
+inline __declspec(noinline) void Container12::PushBack(void *value)
 {
     data->PushBack(value);
 }
 
 // FUNCTION: 0x0064A5A0
-inline __declspec(noinline) PooledListNode *AIEventList::InsertAfter(void *value, PooledListNode *afterNode)
+inline __declspec(noinline) PooledListNode *Container12::InsertAfter(void *value, PooledListNode *afterNode)
 {
     return data->InsertAfter(value, afterNode);
 }
 
 // FUNCTION: 0x0064A5B0
-inline __declspec(noinline) PooledListNode *AIEventList::InsertBefore(void *value, PooledListNode *beforeNode)
+inline __declspec(noinline) PooledListNode *Container12::InsertBefore(void *value, PooledListNode *beforeNode)
 {
     return data->InsertBefore(value, beforeNode);
 }
 
 // FUNCTION: 0x0064A5C0
-inline __declspec(noinline) int AIEventList::GetCount()
+inline __declspec(noinline) int Container12::GetCount()
 {
     return data->count;
 }
 
 // FUNCTION: 0x0064A5D0
-inline __declspec(noinline) void *AIEventList::GetNodeValue(PooledListNode *node)
+inline __declspec(noinline) void *Container12::GetNodeValue(PooledListNode *node)
 {
     return data->GetNodeValue(node);
 }
 
 // FUNCTION: 0x0064A5E0
-inline __declspec(noinline) void *AIEventList::GetFrontValue()
+inline __declspec(noinline) void *Container12::GetFrontValue()
 {
     PooledList *list = data;
     if (list->head == 0)
@@ -139,25 +139,25 @@ inline __declspec(noinline) void *AIEventList::GetFrontValue()
 }
 
 // FUNCTION: 0x0064A5F0
-inline __declspec(noinline) void *AIEventList::StepBack(PooledListNode **iterator)
+inline __declspec(noinline) void *Container12::StepBack(PooledListNode **iterator)
 {
     return data->StepBack(iterator);
 }
 
 // FUNCTION: 0x0064A600
-inline __declspec(noinline) PooledListNode *AIEventList::GetBackNode()
+inline __declspec(noinline) PooledListNode *Container12::GetBackNode()
 {
     return data->tail;
 }
 
 // FUNCTION: 0x0064A610
-inline __declspec(noinline) int AIEventList::IsEmpty()
+inline __declspec(noinline) int Container12::IsEmpty()
 {
     return data->head == 0;
 }
 
 // FUNCTION: 0x0064A620
-inline __declspec(noinline) void *AIEventList::PopFront()
+inline __declspec(noinline) void *Container12::PopFront()
 {
     return data->PopFront();
 }
