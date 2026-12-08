@@ -65,7 +65,7 @@ static inline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
 
 // the template's index, appended when no equal one is there
 static inline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::Template> &templates,
-                                                       const Gff4::Template *built)
+                                                const Gff4::Template *built)
 {
     unsigned int found = templates.IndexOf(*built);
     if (found == 0xffffffff)
@@ -90,15 +90,14 @@ static inline unsigned int GetFieldOffset(const Gff4::Field *field)
 }
 
 static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                                   unsigned int &alignment)
+                                            unsigned int &alignment)
 {
     Gff4::File *file = block->file;
     alignment = padding = size = 0;
     return file;
 }
 
-static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
-                                           unsigned int type)
+static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset, unsigned int type)
 {
     result->blockOffset = offset;
     result->block = block;
@@ -462,8 +461,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int i
 {
     Gff4::TemplateView view;
     Gff4::File *file = block->file;
-    Gff4::Field *field =
-        file->GetTemplateViewRef(&view, offset)->FindFieldById(id);
+    Gff4::Field *field = file->GetTemplateViewRef(&view, offset)->FindFieldById(id);
     if (field != 0)
     {
         unsigned int flags = field->typeWord;
@@ -471,9 +469,8 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int i
         bool mid = ((flags >> 30) & 1) != 0;
         if (hi && mid)
         {
-            (out)
-                ->BlockRef::BlockRef(block, GetFieldOffset(field) + blockOffset,
-                                     TypeWord(field->typeWord & 0x7fffffff));
+            (out)->BlockRef::BlockRef(block, GetFieldOffset(field) + blockOffset,
+                                      TypeWord(field->typeWord & 0x7fffffff));
             return out;
         }
     }
@@ -489,8 +486,7 @@ Gff4::RefOut Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
 {
     Gff4::TemplateView view;
     Gff4::File *file = block->file;
-    Gff4::Field *field =
-        file->GetTemplateViewRef(&view, offset)->FindFieldById(fieldId);
+    Gff4::Field *field = file->GetTemplateViewRef(&view, offset)->FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned char hi = (unsigned char)(field->typeWord >> 29);
@@ -539,13 +535,6 @@ Gff4::BlockRef *Gff4::BlockRef::GetGenericListElement(BlockRef *out, unsigned in
     }
     out->block = 0;
     return out;
-}
-
-static inline const Gff4::Field *FieldsData(const ECBase::ECDynArray<Gff4::Field> &f)
-{
-    if (!f.empty())
-        return &*f.begin();
-    return 0;
 }
 
 static inline Gff4::TemplateView MakeTemplateView(Gff4::Template &entry)
@@ -1030,8 +1019,7 @@ bool Gff4::BlockRef::IsFieldUnset(unsigned int id)
     Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
-        return block->IsUnset(GetFieldOffset(field) + blockOffset,
-                              TypeWord(field->typeWord));
+        return block->IsUnset(GetFieldOffset(field) + blockOffset, TypeWord(field->typeWord));
     }
     return true;
 }
@@ -1840,7 +1828,8 @@ bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
             TemplateView tv;
             view.GetTemplateView(&tv, 0);
             unsigned int label = (unsigned int)tv.GetLabel();
-            ok = ReadBlockFromImage(static_cast<const unsigned char *>(data) + hdr, size - hdr, 0, TypeWord(label | 0x40000000), &out);
+            ok = ReadBlockFromImage(static_cast<const unsigned char *>(data) + hdr, size - hdr, 0,
+                                    TypeWord(label | 0x40000000), &out);
             if (ok)
             {
                 rootBlock = out;
@@ -1902,7 +1891,8 @@ static __forceinline bool ReadChildBlock(File *self, const unsigned char *image,
 } // namespace Gff4
 
 // FUNCTION: 0x004DD520
-bool Gff4::File::ReadValueFromImage(const unsigned char *image, unsigned size, Block *block, unsigned base, TypeWord typeWord)
+bool Gff4::File::ReadValueFromImage(const unsigned char *image, unsigned size, Block *block, unsigned base,
+                                    TypeWord typeWord)
 {
     if (IsRefWord(typeWord) || IsGenericRefWord(typeWord) || IsListWord(typeWord) || typeWord.value == 0xe)
     {

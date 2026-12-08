@@ -94,13 +94,8 @@ Renderer::SubmissionQueueNULL::~SubmissionQueueNULL()
 // FUNCTION: 0x004696D0
 void Renderer::SubmissionQueue::AddAll(ECBase::ECDynArray<Graphics::IRenderableNode *> *items)
 {
-    std::vector<Graphics::IRenderableNode *> &v = *items;
-    unsigned count = v.size();
-    Graphics::IRenderableNode **base;
-    if (!v.empty())
-        base = &v.front();
-    else
-        base = 0;
+    unsigned count = items->size();
+    Graphics::IRenderableNode **base = items->Begin();
     for (unsigned i = 0; i < count; ++i)
     {
         Submit(base[i]);

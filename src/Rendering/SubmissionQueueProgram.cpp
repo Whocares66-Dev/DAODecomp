@@ -19,13 +19,9 @@
 #include "Graphics/IRenderableNode.h"
 #include "Renderer/SubmissionGroup.h"
 #include "IRoomLayout.h"
-namespace Graphics { class IRenderableNode; }
-
-template <class T> inline T *VectorData(std::vector<T> &v)
+namespace Graphics
 {
-    if (!v.empty())
-        return &v.front();
-    return 0;
+class IRenderableNode;
 }
 
 void __cdecl _invalid_parameter_noinfo();
@@ -76,7 +72,7 @@ void Graphics::IRenderableNode::GetClasses(unsigned int *count, void ***data)
     *count = n;
     if (n > 0)
     {
-        *data = VectorData(items);
+        *data = items.Begin();
     }
 }
 
@@ -85,7 +81,7 @@ void Graphics::IRenderableNode::GetClasses(unsigned int *count, void ***data)
 void Renderer::SubmissionQueueProgram::Clear()
 {
     unsigned count = groupsA.size();
-    SubmissionGroup **base = VectorData(groupsA);
+    SubmissionGroup **base = groupsA.Begin();
     unsigned i = 0;
     while (i < count)
     {
@@ -101,8 +97,8 @@ void Renderer::SubmissionQueueProgram::Clear()
 void Renderer::SubmissionQueueProgram::RemoveObject(Graphics::IRenderableNode *obj)
 {
     SubmissionQueueProgram *self = this;
-    unsigned count = ((std::vector<void *> *)activeList)->size();
-    SubmissionGroup **items = (SubmissionGroup **)VectorData(*(std::vector<void *> *)activeList);
+    unsigned count = activeList->size();
+    SubmissionGroup **items = activeList->Begin();
     for (unsigned i = 0; i < count; ++i)
     {
         if (items[i]->RemoveObject(obj))
@@ -117,9 +113,8 @@ void Renderer::SubmissionQueueProgram::RemoveObject(Graphics::IRenderableNode *o
 // FUNCTION: 0x0046C900
 void Renderer::SubmissionQueueProgram::Remove(ECBase::ECDynArray<Graphics::IRenderableNode *> *objects)
 {
-    std::vector<Graphics::IRenderableNode *> &list = *objects;
-    unsigned count = list.size();
-    Graphics::IRenderableNode **base = VectorData(list);
+    unsigned count = objects->size();
+    Graphics::IRenderableNode **base = objects->Begin();
     for (unsigned i = 0; i < count; ++i)
     {
         RemoveObject(base[i]);
@@ -155,7 +150,7 @@ void Renderer::SubmissionQueueProgram::Classify(Graphics::IRenderableNode *obj)
     Graphics::IRenderableNode *o = obj;
     o->items.Clear(false);
     unsigned count = activeList->size();
-    SubmissionGroup **first = VectorData(*activeList);
+    SubmissionGroup **first = activeList->Begin();
     for (unsigned i = 0; i < count; ++i)
     {
         if (first[i]->Classify(obj))
@@ -212,7 +207,7 @@ void Renderer::SubmissionQueueProgram::RebuildFilteredPasses()
 {
     groupsB.Clear(false);
     unsigned count = groupsA.size();
-    SubmissionGroup **p = VectorData(groupsA);
+    SubmissionGroup **p = groupsA.Begin();
     for (unsigned i = 0; i < count; ++i)
     {
         if (p[i]->HasIncludes())
@@ -303,7 +298,7 @@ Renderer::SubmissionQueueProgram::SubmissionQueueProgram()
 void Renderer::SubmissionQueueProgram::Render(RenderContext *items)
 {
     unsigned n = groupsA.size();
-    SubmissionGroup **base = VectorData(groupsA);
+    SubmissionGroup **base = groupsA.Begin();
     for (unsigned i = 0; i < n; ++i)
         base[i]->Render(items);
     UpdateFilteredPasses();

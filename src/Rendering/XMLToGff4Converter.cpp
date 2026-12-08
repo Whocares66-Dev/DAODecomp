@@ -280,20 +280,13 @@ static __forceinline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const
 } // namespace GraphicsStructures
 #pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 
-static __forceinline unsigned char *ModelDataBegin(std::vector<unsigned char> &data)
-{
-    if (!data.empty())
-        return &*data.begin();
-    return 0;
-}
-
 static __forceinline void WriteModelChildEntry(const std::pair<Gff4::FlatFile *, unsigned> &entry, Gff4::FlatRef child)
 {
-    unsigned offset = static_cast<unsigned char *>(child.GetDataPtr()) - ModelDataBegin(entry.first->data);
-    reinterpret_cast<unsigned *>(entry.second + ModelDataBegin(entry.first->data))[1] = offset;
+    unsigned offset = static_cast<unsigned char *>(child.GetDataPtr()) - entry.first->data.Begin();
+    reinterpret_cast<unsigned *>(entry.second + entry.first->data.Begin())[1] = offset;
     // The first word identifies a struct reference and its template.
     unsigned tag = child.index | 0x40000000;
-    reinterpret_cast<unsigned *>(entry.second + ModelDataBegin(entry.first->data))[0] = tag;
+    reinterpret_cast<unsigned *>(entry.second + entry.first->data.Begin())[0] = tag;
 }
 
 template <> GraphicsStructures::Array<Vector3f>::~Array() throw();
