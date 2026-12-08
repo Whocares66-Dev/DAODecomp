@@ -144,7 +144,7 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
         wchar_t *text = characterBuffer;
         ss.clear();
         ss << text;
-        float *start = (float *)(pad19 + 3);
+        float *start = &glyphRects[0][0];
         float *value = start;
         for (;;)
         {
