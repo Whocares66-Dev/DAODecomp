@@ -449,7 +449,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int GetWeaponStyle();                                         // 0x006A3C30
     void HandleEmptiedBodyBag(bool param);                        // 0x006A93F0
     void HandleEquipAnimationEvent(unsigned int eventId);         // 0x006A64B0
-    bool HasEquippableSlotMatch(void *item);                      // 0x0069F110
+    bool HasEquippableSlotMatch(CCItem *item);                      // 0x0069F110
     bool HasLootableBodyBag();                                    // 0x006AB100
     bool HasLootableItems();                                      // 0x006A90D0
     bool HasParalyzeEffect();                                     // 0x006B9050

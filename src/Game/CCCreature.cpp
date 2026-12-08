@@ -1536,9 +1536,9 @@ bool CAppearance::IsCombatHumanoid(unsigned int aprRow)
 
 // From src/Game/0x0069F110_CCCreature_HasEquippableSlotMatch.cpp
 // FUNCTION: 0x0069F110
-bool CCCreature::HasEquippableSlotMatch(void *item)
+bool CCCreature::HasEquippableSlotMatch(CCItem *item)
 {
-    return (((CItem *)((char *)item + 0x440))->GetEquippableSlots() & equippableSlotMask) != 0;
+    return (item->GetEquippableSlots() & equippableSlotMask) != 0;
 }
 
 // From src/Game/0x0069F140_CCCreature_InPartyByte.cpp
@@ -3424,8 +3424,8 @@ int CCCreature::HasRangedWeapon()
     int result = 0;
     if (ForScript_IsHumanoid())
     {
-        void *eq = equipment.Get();
-        CCItem *item = ((SlotItemLocation *)((char *)eq + 0x24))->ItemIn(result);
+        Equipment *eq = equipment.Get();
+        CCItem *item = eq->slots.ItemIn(result);
         if (item != 0)
         {
             int rank = result;
