@@ -1232,7 +1232,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<P
 {
     PartyTacticEntry *p = (*view)[index];
     if (p != 0)
-        return ((char *)p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(p);
     return 0;
 }
 
