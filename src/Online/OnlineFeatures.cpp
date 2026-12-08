@@ -2939,21 +2939,6 @@ class FeslAchCategory
     virtual FeslAchList *vC();
 };
 
-class FeslAchManager
-{
-  public:
-    virtual void v0();
-    virtual void v4(void *listener);
-    virtual void v8(void *listener);
-    virtual void vC();
-    virtual void v10();
-    virtual void v14(char *buf, unsigned int len);
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void *v24();
-    virtual FeslAchCategory *v28(const char *);
-};
 
 class FeslAwardCategoryList
 {
@@ -3283,10 +3268,10 @@ void OnlineFeatures::MergeOnlineAchievements()
         (FeslAchList *&)list = 0;
         if (FUN_0041E250())
         {
-            FeslAchManager *manager = (FeslAchManager *)FUN_0041E250()->GetManager0();
+            Fesl::AchievementManager *manager = GetProfileAchievementManager();
             if (manager)
             {
-                FeslAchCategory *category = manager->v28("default");
+                FeslAchCategory *category = static_cast<FeslAchCategory *>(manager->PrimarySlot28("default"));
                 if (category)
                     (FeslAchList *&)list = category->vC();
             }
@@ -3320,10 +3305,10 @@ void OnlineFeatures::MergeOnlineAchievements()
         (FeslAchList *&)list = 0;
         if (FUN_0041E250())
         {
-            FeslAchManager *manager = (FeslAchManager *)FUN_0041E250()->GetManager0();
+            Fesl::AchievementManager *manager = GetProfileAchievementManager();
             if (manager)
             {
-                FeslAchCategory *category = manager->v28("specialization");
+                FeslAchCategory *category = static_cast<FeslAchCategory *>(manager->PrimarySlot28("specialization"));
                 if (category)
                     (FeslAchList *&)list = category->vC();
             }
@@ -3357,12 +3342,12 @@ void OnlineFeatures::SyncAchievementsFromAwards()
 {
     if (FUN_0041E250())
     {
-        FeslAchManager *store = (FeslAchManager *)FUN_0041E250()->GetManager0();
+        Fesl::AchievementManager *store = GetProfileAchievementManager();
         if (store)
         {
             for (unsigned i = 0; i < vec6EF0.InlineSize(); ++i)
             {
-                FeslAchCategory *x = store->v28(AchievementAtInline(vec6EF0, i)->str1C.ToNarrow().c_str());
+                FeslAchCategory *x = static_cast<FeslAchCategory *>(store->PrimarySlot28(AchievementAtInline(vec6EF0, i)->str1C.ToNarrow().c_str()));
                 if (x)
                 {
                     FeslAchList *y = x->vC();
@@ -3592,8 +3577,8 @@ unsigned int OnlineFeatures::ImportLocalAchievementData(char *buffer, int length
     {
         if (FUN_0041E250()->GetManager0() != 0)
         {
-            static_cast<FeslAchManager *>(FUN_0041E250()->GetManager0())
-                ->v8(static_cast<Fesl::AchievementManagerListener *>(this));
+            GetProfileAchievementManager()
+                ->RemoveListener(static_cast<Fesl::AchievementManagerListener *>(this));
         }
     }
 
@@ -3641,8 +3626,8 @@ unsigned int OnlineFeatures::ImportLocalAchievementData(char *buffer, int length
     {
         if (FUN_0041E250()->GetManager0() != 0)
         {
-            static_cast<FeslAchManager *>(FUN_0041E250()->GetManager0())
-                ->v4(static_cast<Fesl::AchievementManagerListener *>(this));
+            GetProfileAchievementManager()
+                ->AddListener(static_cast<Fesl::AchievementManagerListener *>(this));
         }
     }
     return imported;
@@ -3898,10 +3883,10 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
     {
         if (FUN_0041E250() != 0)
         {
-            FeslAchManager *b = (FeslAchManager *)FUN_0041E250()->GetManager0();
-            if (b != (FeslAchManager *)zero)
+            Fesl::AchievementManager *b = GetProfileAchievementManager();
+            if (b != (Fesl::AchievementManager *)zero)
             {
-                FeslAwardCategoryList *c = (FeslAwardCategoryList *)b->v24();
+                FeslAwardCategoryList *c = (FeslAwardCategoryList *)b->PrimarySlot24();
                 if (c != (FeslAwardCategoryList *)zero)
                 {
                     int i = 0;
@@ -4088,7 +4073,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                                 char *buf = (char *)::operator new(n);
                                 for (unsigned j = 0; j < n; ++j)
                                     buf[j] = data.GetListElementByte(j);
-                                ((FeslAchManager *)FUN_0041E250()->GetManager0())->v14(buf, n);
+                                (GetProfileAchievementManager())->PrimarySlot14(reinterpret_cast<char *>(buf), n);
                                 for (unsigned j = 0; j < n; ++j)
                                     buf[j] = data.GetListElementByte(j);
                                 ImportLocalAchievementData(buf, n);
@@ -4407,7 +4392,7 @@ void OnlineFeatures::Shutdown()
             {
                 if (FUN_0041E250()->GetManager0() != 0)
                 {
-                    ((FeslAchManager *)FUN_0041E250()->GetManager0())->v8((char *)this + 4);
+                    (GetProfileAchievementManager())->RemoveListener(static_cast<Fesl::AchievementManagerListener *>(this));
                     achievementsEnabled = 0;
                 }
             }
