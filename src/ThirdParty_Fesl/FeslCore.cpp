@@ -883,37 +883,7 @@ typedef eastl::fixed_vector<Fesl::PendingTransaction, 128>::base_type FeslTransa
 
 template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *, Fesl::PendingTransaction *);
 
-template <> inline FeslTransactionVector::size_type FeslTransactionVector::size() const
-{
-    return (size_type)(mpEnd - mpBegin);
-}
-
-template <> inline FeslTransactionVector::iterator FeslTransactionVector::begin()
-{
-    return mpBegin;
-}
-
-template <> inline FeslTransactionVector::reference FeslTransactionVector::operator[](size_type n)
-{
-    return *(mpBegin + n);
-}
-
 typedef eastl::fixed_vector<ServiceHubImpl::DeferredCall, 8>::base_type DeferredCallVector;
-
-template <> inline DeferredCallVector::iterator DeferredCallVector::begin()
-{
-    return mpBegin;
-}
-
-template <> inline DeferredCallVector::iterator DeferredCallVector::end()
-{
-    return mpEnd;
-}
-
-template <> inline void DeferredCallVector::clear()
-{
-    mpEnd = mpBegin;
-}
 
 typedef eastl::VectorBase<Fesl::PendingTransaction, eastl::fixed_vector_allocator<sizeof(Fesl::PendingTransaction), 128,
                                                                                   4, 0, true, eastl::allocator> >
@@ -8018,63 +7988,6 @@ namespace Fesl
 // FUNCTION: 0x00425BC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<Fesl::PendingTransaction *>>
 } // namespace Fesl
 
-typedef eastl::generic_iterator<Fesl::PendingTransaction *, void> PendingTxGenIter;
-
-template <> inline PendingTxGenIter::generic_iterator(Fesl::PendingTransaction *const &x) : mIterator(x)
-{
-}
-
-template <> inline PendingTxGenIter::reference PendingTxGenIter::operator*() const
-{
-    return *mIterator;
-}
-
-template <> inline PendingTxGenIter &PendingTxGenIter::operator++()
-{
-    ++mIterator;
-    return *this;
-}
-
-template <> inline const PendingTxGenIter::iterator_type &PendingTxGenIter::base() const
-{
-    return mIterator;
-}
-
-template <> inline bool eastl::operator!=(const PendingTxGenIter &lhs, const PendingTxGenIter &rhs)
-{
-    return lhs.base() != rhs.base();
-}
-
-template <>
-PendingTxGenIter eastl::uninitialized_copy_impl(PendingTxGenIter first, PendingTxGenIter last, PendingTxGenIter dest,
-                                                eastl::false_type)
-{
-    PendingTxGenIter currentDest(dest);
-    for (; first != last; ++first, ++currentDest)
-        new (&*currentDest) Fesl::PendingTransaction(*first);
-    return currentDest;
-}
-
-template <>
-inline Fesl::PendingTransaction *eastl::uninitialized_copy_ptr(Fesl::PendingTransaction *first,
-                                                               Fesl::PendingTransaction *last,
-                                                               Fesl::PendingTransaction *result)
-{
-    const PendingTxGenIter i(eastl::uninitialized_copy_impl(PendingTxGenIter(first), PendingTxGenIter(last),
-                                                            PendingTxGenIter(result),
-                                                            eastl::has_trivial_assign<Fesl::PendingTransaction>()));
-    return i.base();
-}
-
-template <>
-inline Fesl::PendingTransaction *eastl::copy_backward(Fesl::PendingTransaction *first, Fesl::PendingTransaction *last,
-                                                      Fesl::PendingTransaction *result)
-{
-    while (last != first)
-        *--result = *--last;
-    return result;
-}
-
 namespace Fesl
 {
 
@@ -10349,11 +10262,6 @@ template <> eastl::string &eastl::string::assign(const char *begin, const char *
 }
 
 // FUNCTION: 0x0042A2D0 eastl::VectorBase<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::DoAllocate
-template <> Fesl::PendingTransaction *FeslTransactionVectorBase::DoAllocate(FeslTransactionVectorBase::size_type n)
-{
-    return n ? (Fesl::PendingTransaction *)mAllocator.mOverflowAllocator.allocate(n * sizeof(Fesl::PendingTransaction))
-             : 0;
-}
 
 // FUNCTION: 0x0042A320 eastl::VectorBase<int,eastl::fixed_vector_allocator<4,32,4,0,1,eastl::allocator> >::DoAllocate
 
@@ -12578,107 +12486,11 @@ Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, co
 
 // FUNCTION: 0x0042ECE0 eastl::basic_string<char,eastl::fixed_vector_allocator<1,256,1,0,1,eastl::allocator> >::append(const char *)
 
-template <> void FeslTransactionVectorBase::DoFree(Fesl::PendingTransaction *p, FeslTransactionVectorBase::size_type n)
-{
-    if (p)
-        EASTLFree(mAllocator, p, n * sizeof(Fesl::PendingTransaction));
-}
-
-template <>
-inline eastl::fixed_vector_allocator<sizeof(Fesl::PendingTransaction), 128, 4, 0, true,
-                                     eastl::allocator>::fixed_vector_allocator(void *pNodeBuffer)
-    : mpPoolBegin(pNodeBuffer)
-{
-}
-
-template <>
-inline FeslTransactionVectorBase::VectorBase(const allocator_type &allocator)
-    : mpBegin(0), mpEnd(0), mpCapacity(0), mAllocator(allocator.mpPoolBegin)
-{
-}
-
-template <> inline FeslTransactionVectorBase::~VectorBase()
-{
-    DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
-}
-
-template <>
-inline FeslTransactionVectorBase::size_type FeslTransactionVectorBase::GetNewCapacity(size_type currentCapacity)
-{
-    return (currentCapacity > 0) ? (2 * currentCapacity) : 1;
-}
-
-template <> inline FeslTransactionVector::vector(const allocator_type &allocator) : base_type(allocator)
-{
-}
-
 // FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::~vector
-template <> FeslTransactionVector::~vector()
-{
-    DoDestroyValues(mpBegin, mpEnd);
-}
-
-template <>
-inline eastl::fixed_vector<Fesl::PendingTransaction, 128>::fixed_vector()
-    : base_type(fixed_allocator_type(mBuffer.buffer))
-{
-    mpBegin = mpEnd = (value_type *)&mBuffer.buffer[0];
-    mpCapacity = mpBegin + 128;
-}
-
-template <>
-template <>
-inline Fesl::PendingTransaction *FeslTransactionVector::DoRealloc(size_type n, Fesl::PendingTransaction *pBegin,
-                                                                  Fesl::PendingTransaction *pEnd)
-{
-    pointer const pNewData = DoAllocate(n);
-    eastl::uninitialized_copy_ptr(pBegin, pEnd, pNewData);
-    return pNewData;
-}
 
 // FUNCTION: 0x0042ED70 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::reserve
-template <> void FeslTransactionVector::reserve(size_type n)
-{
-    if (n > size_type(mpCapacity - mpBegin))
-    {
-        pointer const pNewData = DoRealloc(n, mpBegin, mpEnd);
-        DoDestroyValues(mpBegin, mpEnd);
-        DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
-        const ptrdiff_t nPrevSize = mpEnd - mpBegin;
-        mpBegin = pNewData;
-        mpEnd = pNewData + nPrevSize;
-        mpCapacity = mpBegin + n;
-    }
-}
 
 // FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::DoInsertValue
-template <> void FeslTransactionVector::DoInsertValue(iterator position, const value_type &value)
-{
-    if (mpEnd != mpCapacity)
-    {
-        const Fesl::PendingTransaction *pValue = &value;
-        if ((pValue >= position) && (pValue < mpEnd))
-            ++pValue;
-        new (mpEnd) value_type(*(mpEnd - 1));
-        eastl::copy_backward(position, mpEnd - 1, mpEnd);
-        *position = *pValue;
-        ++mpEnd;
-    }
-    else
-    {
-        const size_type nPrevSize = size_type(mpEnd - mpBegin);
-        const size_type nNewSize = GetNewCapacity(nPrevSize);
-        pointer const pNewData = DoAllocate(nNewSize);
-        pointer pNewEnd = eastl::uninitialized_copy_ptr(mpBegin, position, pNewData);
-        new (pNewEnd) value_type(value);
-        pNewEnd = eastl::uninitialized_copy_ptr(position, mpEnd, ++pNewEnd);
-        DoDestroyValues(mpBegin, mpEnd);
-        DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
-        mpBegin = pNewData;
-        mpEnd = pNewEnd;
-        mpCapacity = pNewData + nNewSize;
-    }
-}
 
 // FUNCTION: 0x0042EF70 Fesl::StateMachine::StateMachine
 Fesl::StateMachine::StateMachine()
@@ -12845,56 +12657,14 @@ void TransactorImpl::Idle(int now)
 }
 
 // FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::push_back
-template <> void FeslTransactionVector::push_back()
-{
-    if (mpEnd < mpCapacity)
-        new (mpEnd++) value_type();
-    else
-        DoInsertValue(mpEnd, value_type());
-}
 
 // Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
 // the vector's overflow storage.
-template <>
-inline eastl::fixed_vector_allocator<sizeof(ServiceHubImpl::DeferredCall), 8, 4, 0, true,
-                                     eastl::allocator>::fixed_vector_allocator(void *pNodeBuffer)
-    : mpPoolBegin(pNodeBuffer)
-{
-}
 
 typedef eastl::VectorBase<
     ServiceHubImpl::DeferredCall,
     eastl::fixed_vector_allocator<sizeof(ServiceHubImpl::DeferredCall), 8, 4, 0, true, eastl::allocator> >
     DeferredCallVectorBase;
-
-template <>
-inline DeferredCallVectorBase::VectorBase(const allocator_type &allocator)
-    : mpBegin(0), mpEnd(0), mpCapacity(0), mAllocator(allocator.mpPoolBegin)
-{
-}
-
-template <> inline DeferredCallVectorBase::~VectorBase()
-{
-    if (mpBegin && mpBegin != mAllocator.mpPoolBegin)
-        mAllocator.mOverflowAllocator.deallocate(mpBegin,
-                                                 (mpCapacity - mpBegin) * sizeof(ServiceHubImpl::DeferredCall));
-}
-
-template <> inline DeferredCallVector::vector(const allocator_type &allocator) : base_type(allocator)
-{
-}
-
-template <> inline DeferredCallVector::~vector()
-{
-}
-
-template <>
-inline eastl::fixed_vector<ServiceHubImpl::DeferredCall, 8>::fixed_vector()
-    : base_type(fixed_allocator_type(mBuffer.buffer))
-{
-    mpBegin = mpEnd = (value_type *)&mBuffer.buffer[0];
-    mpCapacity = mpBegin + 8;
-}
 
 typedef ServiceHubImpl::Registrations::base_type ServiceRegMapBase;
 typedef ServiceRegMapBase::base_type ServiceRegTree;
