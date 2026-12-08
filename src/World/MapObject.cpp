@@ -377,7 +377,7 @@ void MapObject::SaveToStruct(Gff4::BlockRef *writer)
 void MapObject::RegisterObjects()
 {
     CGameObjectArray *arr = g_clientExoApp->objectArray;
-    this->CGameObject_data.Set(arr->AddObject(this->CGameObject_data.Get(), (GameObject *)this));
+    this->CGameObject_data.Set(arr->AddObject(this->CGameObject_data.Get(), this));
     int objId = (int)this->CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(tag.GetValueAddress(), objId);
     ECBase::ECDynArray<MapLocation *> *vec = locations.GetValueAddress();

@@ -18,6 +18,7 @@
 #include <xmmintrin.h>
 #include <xstring>
 class Quaternion;
+namespace Math { class Vector4f; }
 template <class K, class V> class Map;
 class LocString;
 namespace ECBase

@@ -973,18 +973,6 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
 
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
 
-class GameObject
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void Release();
-    virtual unsigned int GetRefCount();
-    virtual void Delete(int flags);
-    virtual unsigned int GetId();
-};
-
 #include "Renderer/RenderContext.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -5855,7 +5843,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     unk388 = 0;
     unk3E8 = 0;
     CGameObjectArray *objects = g_clientExoApp->objectArray;
-    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), (GameObject *)this));
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), this));
     unk3F4 = 0;
     unk230 = 0;
     loadingFromSave = 0;

@@ -1543,7 +1543,7 @@ CCModule::CCModule(ECBase::ECString n)
         }
     }
     CGameObjectArray *objects = g_clientExoApp->objectArray;
-    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), reinterpret_cast<GameObject *>(this)));
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), this));
     currentEvent = 0;
     redirectedEvent = 0;
     overrideArea = 0;

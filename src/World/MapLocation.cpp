@@ -67,7 +67,7 @@ MapLocationConnection::~MapLocationConnection()
 void MapLocation::RegisterObject(int ownerMapId)
 {
     CGameObjectArray *objects = g_clientExoApp->objectArray;
-    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), reinterpret_cast<GameObject *>(this)));
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), this));
     g_clientExoApp->GetModule()->SetNamedSlot(tag.GetValueAddress(), CGameObject_data.Get());
     this->ownerMapId = ownerMapId;
 }
