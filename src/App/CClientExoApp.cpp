@@ -1297,16 +1297,7 @@ void __fastcall CTlkTable::CreateGlobal(CClientExoApp *)
             LocString s(0x63788);
             if (s.EnsureResolved() != 0)
             {
-                char *txt = (char *)s.GetText();
-                const wchar_t *lp;
-                if (*(unsigned int *)(txt + 0x18) >= 8)
-                {
-                    lp = *(const wchar_t **)(txt + 4);
-                }
-                else
-                {
-                    lp = (const wchar_t *)(txt + 4);
-                }
+                const wchar_t *lp = s.GetText()->c_str();
                 SetPlatformWindowTitle(obj, lp);
             }
         }
@@ -1986,7 +1977,7 @@ bool CClientExoApp::BeginSave(int slot, int kind, ECBase::ECString *name, ECBase
     {
         NewSaveGame();
     }
-    *reinterpret_cast<unsigned __int64 *>(saveGame) = Clock::Microseconds();
+    saveGame->timestamp = Clock::Microseconds();
     RaiseModulePresave();
     GameModeData *data = new GameModeLoadingData(3, slot, kind, name, flag);
     SetGameMode(9, 1, data);
