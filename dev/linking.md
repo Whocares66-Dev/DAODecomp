@@ -131,6 +131,13 @@ removes a line instead. Findings:
 - Shared headers move several sensitive functions at once. A change in a header common to `Store::Store`,
   `TextureManager::Load` and `BuildPrimitiveBlueprint` must keep all three inside their windows; measure each again.
 
+- The full table of what counts and how much (parameters, implicit members, inline bodies and their locals, repeated
+  declarations; macros and namespaces count nothing) is in `dev/compiler_tips.md`, "What the declaration count counts".
+- In a unit that opens with its project PCH, probe after the PCH line (`--at top` does): text in front of it turns the
+  PCH off, and the same unit then sits 6 to 50 declarations away (a constant per PCH).
+- `--at all-includes` (with `--expand N`) names the header holding a tie's symbols: the window changes at that
+  include and nowhere else. A tie that matches for every k after the last include depends on header symbols only.
+
 ### Working rules
 
 - A needed declaration may be paid for by removing a real duplicate or non-original declaration in the include closure

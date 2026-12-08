@@ -14,7 +14,11 @@ declarations precede it in its unit (dev/decl-count-flaky.txt). This tool turns 
 For each insertion point (--at) and each k in --range, k declarations `void ZzDeclProbeN();` are inserted there and the
 unit is checked with tools/daocheck.py (unit copies in build/tmp/declprobe, the unit's folder on the include path).
 Insertion points:
-    top          before the first line (before every header)
+    top          before the first line (before every header); in a unit that opens with its project PCH
+                 (#include "PCH/<Name>PCH.h" first), right after that line instead: text in front of it turns the
+                 PCH off, and the unit then compiles like one with a different count (measured: the same text
+                 without the PCH behaves like 6 to 28 fewer declarations, a constant per PCH), so those results
+                 would not describe the unit as daocheck and the build compile it
     includes     after the unit's last top-level #include
     include:N    after its N-th top-level #include (1-based; include:0 = top)
     all-includes every include:N, 0..count
@@ -48,6 +52,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daocheck  # noqa: E402
 import daodb  # noqa: E402
+import pch_build  # noqa: E402
 
 INCLUDE = re.compile(r"^[ \t]*#[ \t]*include\b")
 NONMATCH = re.compile(r"^[ \t]*//[ \t]*NONMATCHING\b")
@@ -155,10 +160,21 @@ def annotation_line(lines, addr):
     raise SystemExit("no // FUNCTION: 0x%08X in the unit" % addr)
 
 
+def pch_floor(lines):
+    """The first line index where text may be inserted without turning the unit's project PCH off: the line
+    after its PCH #include, or 0 for a unit without one."""
+    if pch_build.detect_pch(Path("unit.cpp"), text="\n".join(lines)) is None:
+        return 0
+    for i, line in enumerate(lines):
+        if INCLUDE.match(line):
+            return i + 1
+    return 0
+
+
 def insertion_index(lines, at, addr):
     inc = top_level_includes(lines)
     if at == "top":
-        return 0
+        return pch_floor(lines)
     if at == "includes":
         return inc[-1] + 1 if inc else 0
     if at == "before":
@@ -167,9 +183,9 @@ def insertion_index(lines, at, addr):
         n = int(at.split(":", 1)[1])
         if not 0 <= n <= len(inc):
             raise SystemExit("%s: the unit has %d top-level includes" % (at, len(inc)))
-        return 0 if n == 0 else inc[n - 1] + 1
+        return pch_floor(lines) if n == 0 else inc[n - 1] + 1
     if at.startswith("line:"):
-        return int(at.split(":", 1)[1]) - 1
+        return max(int(at.split(":", 1)[1]) - 1, pch_floor(lines))
     raise SystemExit("unknown --at %s" % at)
 
 

@@ -150,6 +150,9 @@ void __cdecl BuildCircleVertices(const float *centre, float radius, int count, f
     }
 }
 
+// HACK(0x00555930): the by-value struct keeps nv * 2 and * 3 apart (exe: add eax,eax; lea eax,[eax+eax*2]); the
+// plain forms give lea then add. These declarations weigh 14 in front of BuildPrimitiveBlueprint 0x00557590's tie:
+// without them it matches (dev/decl-count-flaky.txt).
 struct SphereCount
 {
     int value;
