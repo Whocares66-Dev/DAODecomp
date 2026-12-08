@@ -35,6 +35,7 @@
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/PhysicsControllerBox.h"
+#include "Physics/SCtrlBoxDesc.h"
 #include "Physics/SCtrlCapsuleDesc.h"
 #include "Physics/PhysicsControllerHitReport.h"
 #include "Physics/ISimulatable.h"
@@ -559,11 +560,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         return new PhysicsControllerCapsule(this, static_cast<NxCapsuleController *>(sh));
     }
     case 1: {
-        struct BoxDescView : public SCtrlDesc
-        {
-            Math::Vector4f extents;
-        };
-        BoxDescView *box = static_cast<BoxDescView *>(desc);
+        SCtrlBoxDesc *box = static_cast<SCtrlBoxDesc *>(desc);
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxBoxControllerDesc bd;
         NxExtendedVec3 pos;
