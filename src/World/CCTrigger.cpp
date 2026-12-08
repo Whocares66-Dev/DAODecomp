@@ -1330,8 +1330,7 @@ void CCTrigger::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *regist
     SaveSchema::AddCommandListAndActionQueueFields(templ, registry);
     CCObject::SaveSchema_ScriptVarTable(templ, registry);
     typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*SaveFieldMethod)(unsigned int, Gff4::FieldType);
-    SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(static_cast<FieldMethod>(&Gff4::Template::AddField));
+    FieldMethod addField = &Gff4::Template::AddField;
     (templ->*addField)(0x3ef0, Gff4::FieldType(5));
     (templ->*addField)(0x3ee5, Gff4::FieldType(0x8000000a));
 }

@@ -105,12 +105,6 @@ template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigne
 template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
 
-static __forceinline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(
-    CCCreature *c)
-{
-    return &c->stats;
-}
-
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
 
@@ -1439,11 +1433,6 @@ float GUI::GUIPaperdoll::GetNeckThickness()
 
 void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
                              int srcWidth, int srcHeight, int srcPitch, int mode);
-
-static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
 
 // FUNCTION: 0x007FF310
 void GUI::GUIPaperdoll::SetPortraitLookUpDown(float value)
