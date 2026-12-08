@@ -488,8 +488,7 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
             region.rect.left = 0;
             region.rect.bottom = height;
             region.rect.right = width;
-            texture->LockFace(face, level, reinterpret_cast<unsigned>(&region.rect),
-                              reinterpret_cast<unsigned>(&region.locked), 0);
+            texture->LockFace(face, level, &region.rect, &region.locked, 0);
 
             unsigned char *dst = static_cast<unsigned char *>(region.locked.bits);
             if (format->id == 4)
@@ -874,7 +873,7 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
                     region.left = 0;
                     region.right = mipWidth;
                     Graphics::LockedRect locked;
-                    texture->LockFace(face, level, (unsigned int)&region, (unsigned int)&locked, 0);
+                    texture->LockFace(face, level, &region, &locked, 0);
                     memcpy(locked.bits, source, count);
                     texture->UnlockFace(face, level);
                     unsigned int halfWidth = mipWidth >> 1;
