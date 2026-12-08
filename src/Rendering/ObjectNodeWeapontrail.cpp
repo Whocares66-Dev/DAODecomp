@@ -150,9 +150,9 @@ ObjectNodeWeapontrail::~ObjectNodeWeapontrail()
 }
 
 // FUNCTION: 0x005B0EE0
-float *ObjectNodeMesh::GetModelWorldMatrix()
+Math::Matrix4x4f *ObjectNodeMesh::GetModelWorldMatrix()
 {
-    return reinterpret_cast<float *>(&objectWorldMatrix);
+    return &objectWorldMatrix;
 }
 
 } // namespace GraphicsStructures
@@ -565,9 +565,9 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeWeapontrail::GetOwnerObject
     return owner;
 }
 
-float *GraphicsStructures::ObjectNodeWeapontrail::GetWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeWeapontrail::GetWorldMatrix()
 {
-    return reinterpret_cast<float *>(&worldMatrix);
+    return &worldMatrix;
 }
 
 Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeWeapontrail::GetMaterialInstance()
@@ -585,9 +585,9 @@ bool GraphicsStructures::ObjectNodeWeapontrail::RemoveTextureParameter(ECBase::E
     return true;
 }
 
-float *GraphicsStructures::ObjectNodeWeapontrail::GetModelWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeWeapontrail::GetModelWorldMatrix()
 {
-    return reinterpret_cast<float *>(&objectWorldMatrix);
+    return &objectWorldMatrix;
 }
 
 } // namespace GraphicsStructures

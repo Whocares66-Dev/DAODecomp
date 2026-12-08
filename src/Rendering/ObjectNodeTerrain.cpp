@@ -646,9 +646,9 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeTerrain::GetOwnerObject()
     return owner;
 }
 
-float *GraphicsStructures::ObjectNodeTerrain::GetWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeTerrain::GetWorldMatrix()
 {
-    return reinterpret_cast<float *>(&worldMatrix);
+    return &worldMatrix;
 }
 
 Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeTerrain::GetMaterialInstance()
@@ -671,9 +671,9 @@ bool GraphicsStructures::ObjectNodeTerrain::RemoveTextureParameter(ECBase::ECStr
     return true;
 }
 
-float *GraphicsStructures::ObjectNodeTerrain::GetModelWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeTerrain::GetModelWorldMatrix()
 {
-    return reinterpret_cast<float *>(&objectWorldMatrix);
+    return &objectWorldMatrix;
 }
 
 ECBase::ECString *GraphicsStructures::ObjectNodeTerrain::GetName()

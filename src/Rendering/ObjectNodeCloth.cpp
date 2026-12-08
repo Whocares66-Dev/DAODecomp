@@ -284,7 +284,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(Math::Matrix4x4f 
         Math::Matrix4x4f copy;
         Math::Matrix4x4f inverse;
         Math::Matrix4x4f result;
-        simulationWorldMatrix.InverseRigid(&inverse.m00);
+        simulationWorldMatrix.InverseRigid(&inverse);
         copy = *world;
         // Exe quirk (0x005637B0): computes the delta matrix `result` and never uses it.
         Math::Matrix4x4f::Multiply(&result, &copy, &inverse);
@@ -639,9 +639,9 @@ int ObjectNodeMesh::GetRoomId()
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00564980
-float *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
 {
-    return Math::Matrix4x4f::GetIdentity()->m;
+    return Math::Matrix4x4f::GetIdentity();
 }
 
 // FUNCTION: 0x00564EB0
@@ -927,9 +927,9 @@ bool GraphicsStructures::ObjectNodeCloth::IsMultiPass()
 }
 
 // folded in the exe with GraphicsStructures::ObjectNodeCloth::GetWorldMatrix (0x00564980)
-float *GraphicsStructures::ObjectNodeCloth::GetModelWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeCloth::GetModelWorldMatrix()
 {
-    return Math::Matrix4x4f::GetIdentity()->m;
+    return Math::Matrix4x4f::GetIdentity();
 }
 
 // folded in the exe with Graphics::MaterialTechnique::GetPasses (0x0050FC90)

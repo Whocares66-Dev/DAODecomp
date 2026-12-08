@@ -349,7 +349,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *co
         if (node->GetMeshChunkFlag_0x1D0() != 0)
         {
             node->GetBounds(&sphere, &box);
-            float *m = node->GetWorldMatrix();
+            float *m = node->GetWorldMatrix()->m;
             *(__m128 *)&rows.a0 = *(__m128 *)(m + 0);
             v.x = sphere.center.x;
             *(__m128 *)&rows.b0 = *(__m128 *)(m + 4);
@@ -552,7 +552,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
                 Math::Sphere sphere;
                 result = true;
                 object->GetBounds(&sphere, &box);
-                float *m = object->GetWorldMatrix();
+                float *m = object->GetWorldMatrix()->m;
                 Math::Vector4f v, out;
                 ShadowCullMatrix rows;
                 *(__m128 *)&rows.a[0] = *(__m128 *)(m + 0);

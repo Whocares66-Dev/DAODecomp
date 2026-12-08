@@ -195,11 +195,8 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::Ve
     __m128 pos = *reinterpret_cast<const __m128 *>(&parentPosition);
     local_70.v = _mm_add_ps(pos, rot);
     Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix, (float *)&local_80, (float *)&local_70);
-    struct
-    {
-        Math::Vector4f row0, row1, row2, row3;
-    } local_50;
-    float *inv = ((Math::Matrix4x4f *)bindMatrix)->InverseRigid((float *)&local_50);
+    Math::Matrix4x4f local_50;
+    float *inv = ((Math::Matrix4x4f *)bindMatrix)->InverseRigid(&local_50)->m;
 
     *(__m128 *)&bindInverseMatrix[0] = *(__m128 *)&inv[0];
     *(__m128 *)&bindInverseMatrix[4] = *(__m128 *)&inv[4];

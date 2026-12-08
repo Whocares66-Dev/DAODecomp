@@ -385,7 +385,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     Math::AABB box;
     __declspec(align(16)) Math::Matrix4x4f::Row result = {0, 0, 0, 1};
     GetBounds(&sphere, &box);
-    float *matrix = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    float *matrix = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix()->m;
     __declspec(align(16)) Math::Matrix4x4f::Row input = {sphere.center.x, sphere.center.y, sphere.center.z, 1};
     __declspec(align(16)) Math::Matrix4x4f::Row output;
     float *p = Math::Matrix4x4f::MultiplyVector4(&output.x, matrix, &input.x);
@@ -419,7 +419,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     {
         Math::Matrix4x4f m;
         Math::Matrix4x4f transposed;
-        m = *(Math::Matrix4x4f *)static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+        m = *static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
         Math::Matrix4x4f values = *m.Transpose(&transposed);
         obj->setObjectToCellMatrix((float *)&values);
     }
@@ -439,7 +439,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
         Math::AABB aabb;
         GetBounds(sphere, &aabb);
         Graphics::IRenderableNode *render = reinterpret_cast<Graphics::IRenderableNode *>((char *)this + 0x180);
-        float *matrix = render->GetWorldMatrix();
+        float *matrix = render->GetWorldMatrix()->m;
         sphere->TransformPositionInPlace(matrix);
     }
     return 1;
@@ -682,7 +682,7 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     res.w = 1.0f;
 
     this->GetBounds(sph, &box);
-    float *m = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    float *m = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix()->m;
     v.x = sph->center.x;
     v.y = sph->center.y;
     v.z = sph->center.z;
@@ -888,9 +888,9 @@ bool GraphicsStructures::ObjectNodeCloth::slot1E()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0055B430
-float *ObjectNodeMesh::GetWorldMatrix()
+Math::Matrix4x4f *ObjectNodeMesh::GetWorldMatrix()
 {
-    return reinterpret_cast<float *>(&worldMatrix);
+    return &worldMatrix;
 }
 
 // FUNCTION: 0x0055B440

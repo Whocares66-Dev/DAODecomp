@@ -43,8 +43,8 @@ void CollisionObject::SetMatrixA(void *matrix)
     d->row[1] = src->row[1];
     d->row[2] = src->row[2];
     d->row[3] = src->row[3];
-    int buf[16];
-    Matrix4x4f *p = (Matrix4x4f *)d->InverseRigid((float *)buf);
+    Matrix4x4f buf;
+    Matrix4x4f *p = d->InverseRigid(&buf);
     inv.row[0] = p->row[0];
     inv.row[1] = p->row[1];
     inv.row[2] = p->row[2];
@@ -61,8 +61,8 @@ void CollisionObject::SetMatrixB(void *matrix)
     d->row[1] = src->row[1];
     d->row[2] = src->row[2];
     d->row[3] = src->row[3];
-    int buf[16];
-    Matrix4x4f *p = (Matrix4x4f *)d->InverseRigid((float *)buf);
+    Matrix4x4f buf;
+    Matrix4x4f *p = d->InverseRigid(&buf);
     invB.row[0] = p->row[0];
     invB.row[1] = p->row[1];
     invB.row[2] = p->row[2];

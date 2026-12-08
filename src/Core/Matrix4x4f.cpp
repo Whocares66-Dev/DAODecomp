@@ -184,22 +184,22 @@ Math::Matrix4x4f *Math::Matrix4x4f::Transpose(Matrix4x4f *out)
 }
 
 // FUNCTION: 0x004D3830
-float *Math::Matrix4x4f::InverseRigid(float *out)
+Math::Matrix4x4f *Math::Matrix4x4f::InverseRigid(Matrix4x4f *out)
 {
     __declspec(align(16)) Vector4f t;
     t.x = -row0.w;
     t.y = -row1.w;
     t.z = -row2.w;
     t.w = 1.0f;
-    Transpose((Matrix4x4f *)out);
-    Matrix4x4f *m = (Matrix4x4f *)out;
+    Transpose(out);
+    Matrix4x4f *m = out;
     __declspec(align(16)) Vector4f p;
-    *(__m128 *)&p = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out));
-    out[3] = p.x + p.y + p.z + p.w;
-    *(__m128 *)&p = _mm_mul_ps(*(const __m128 *)&t.x, _mm_load_ps(out + 4));
-    out[7] = p.x + p.y + p.z + p.w;
-    *(__m128 *)&p = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out + 8));
-    out[11] = p.x + p.y + p.z + p.w;
+    *(__m128 *)&p = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out->m));
+    out->m[3] = p.x + p.y + p.z + p.w;
+    *(__m128 *)&p = _mm_mul_ps(*(const __m128 *)&t.x, _mm_load_ps(out->m + 4));
+    out->m[7] = p.x + p.y + p.z + p.w;
+    *(__m128 *)&p = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out->m + 8));
+    out->m[11] = p.x + p.y + p.z + p.w;
     m->row3.x = 0.0f;
     m->row3.y = 0.0f;
     m->row3.z = 0.0f;
@@ -418,7 +418,7 @@ Math::Matrix4x4f *__cdecl Math::Matrix4x4f::FromQuaternionTranslationScale(Matri
 // FUNCTION: 0x004D3F80
 float *Math::Matrix4x4f::InverseScaled(float *out, float *scale)
 {
-    int tmp[16];
+    Matrix4x4f tmp;
     float sx = 1.0f / scale[0];
     float sy = 1.0f / scale[1];
     float sz = 1.0f / scale[2];
@@ -427,7 +427,7 @@ float *Math::Matrix4x4f::InverseScaled(float *out, float *scale)
     out[0] = out[0] * sx;
     out[5] = out[5] * sy;
     out[10] = sz * out[10];
-    Matrix4x4f *r = (Matrix4x4f *)((Matrix4x4f *)out)->InverseRigid((float *)tmp);
+    Matrix4x4f *r = ((Matrix4x4f *)out)->InverseRigid(&tmp);
     for (int i = 0; i < 4; ++i)
         ((__m128 *)out)[i] = ((const __m128 *)r)[i];
     out[0] = out[0] * sx;

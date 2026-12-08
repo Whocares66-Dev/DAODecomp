@@ -189,9 +189,9 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitterGroup::GetOwnerObjec
     return owner;
 }
 
-float *GraphicsStructures::ObjectNodeEmitterGroup::GetWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeEmitterGroup::GetWorldMatrix()
 {
-    return worldMatrix.Floats();
+    return &worldMatrix;
 }
 
 Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeEmitterGroup::GetMaterialInstance()
@@ -199,9 +199,9 @@ Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeEmitterGroup::Ge
     return materialInstance;
 }
 
-float *GraphicsStructures::ObjectNodeEmitterGroup::GetModelWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeEmitterGroup::GetModelWorldMatrix()
 {
-    return objectWorldMatrix.Floats();
+    return &objectWorldMatrix;
 }
 
 ECBase::ECString *GraphicsStructures::ObjectNodeEmitterGroup::GetName()

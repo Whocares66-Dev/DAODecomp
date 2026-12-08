@@ -4118,7 +4118,7 @@ void GraphicsStructures::Object::ComputeBoundsFromMeshNodes(float *minOut, float
             if (objNode->GetMeshChunkFlag_0x1D0())
             {
                 objNode->GetBounds(&sphere, &aabb);
-                const float *m = static_cast<Graphics::IRenderableNode *>(objNode)->GetWorldMatrix();
+                const float *m = static_cast<Graphics::IRenderableNode *>(objNode)->GetWorldMatrix()->m;
                 Math::Vector4f pos(m[3], m[7], m[11]);
                 if (first)
                 {
@@ -4857,8 +4857,7 @@ void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *col
 static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
                                         Math::Vector4f &place, Quaternion &orientation)
 {
-    Math::Matrix4x4f *matrix =
-        reinterpret_cast<Math::Matrix4x4f *>(static_cast<Graphics::IRenderableNode *>(mesh)->GetWorldMatrix());
+    Math::Matrix4x4f *matrix = static_cast<Graphics::IRenderableNode *>(mesh)->GetWorldMatrix();
     place.x = matrix->row0.w;
     place.y = matrix->row1.w;
     place.z = matrix->row2.w;

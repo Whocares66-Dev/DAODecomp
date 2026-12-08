@@ -28,8 +28,8 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     } // 0x005B0EF0
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor);    // 0x005B0D50
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x005B0CD0
-    virtual float *GetWorldMatrix();                         // 0x0055B430
-    virtual float *GetModelWorldMatrix();                    // 0x005B0EE0
+    virtual Math::Matrix4x4f *GetWorldMatrix();                         // 0x0055B430
+    virtual Math::Matrix4x4f *GetModelWorldMatrix();                    // 0x005B0EE0
     virtual void Render(Renderer::RenderContext *context);                      // 0x005B1840
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                     // 0x0055B440
     virtual Graphics::IBaseObject *GetOwnerObject();         // 0x00541610
