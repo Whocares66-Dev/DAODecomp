@@ -39,6 +39,8 @@
 // (vfNN): the exe does not name them.
 #include "Math/Vector4f.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include "Quaternion.h"
 #include "Math/AABB.h"
 #include "CResRef.h"
 #include "ResRef.h"
@@ -143,9 +145,17 @@ class IRoomLayout
     int roomId;                            // +0x14: -1 in the constructor (0x00A2943C); CRoom::CRoom stores
                                            // the room's number (0x005D3699)
     char pad_0018[8];                      // +0x18
-    float positionX, positionY, positionZ; // +0x20..0x28: placement position from RML field 4
-    char pad_002C[4];                      // +0x2C
-    float rotationX, rotationY, rotationZ, rotationW; // +0x30..0x3C: placement quaternion from RML field 5
+    // +0x20: placement position from RML field 4. A 16-aligned 3-vector: the constructor
+    // zeroes x, y and z and never the fourth float (0x00A2943F..0x00A29445), and
+    // CRoom::LoadRml / CExteriorChunk::ReadRmlHeader store it whole with movaps
+    // (0x005D389E, 0x005CD9E0), not with Math::Vector4f's operator= (0x00461FA0, which
+    // LoadRml calls for dynShadowDirection); the tree placement 0x005CBDE0 loads it
+    // with movaps (0x005CBF58).
+    Vector3f position;
+    // +0x30: placement orientation from RML field 5, (0, 0, 0, 0) in the constructor
+    // (0x00A29448..0x00A29451); the tree placement passes it to Quaternion::RotateVector
+    // and Quaternion::Multiply (lea eax,[ebx+0x30] at 0x005CBF47, 0x005CBF5C).
+    Quaternion rotation;
     Math::Vector4f dynShadowDirection;                // +0x40 (structs.csv: 0x005D3A75 16-byte copy in
                                                       // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
     Math::Vector4f fogColor;                          // +0x50: SetFogColor 0x005CE3A0, initially white
@@ -169,10 +179,13 @@ class IRoomLayout
     ECBase::ECDynArray<unsigned int> connectivityList; // +0xD0: constructor 0x00519A40 at 0x00A2951E, the same
                                                        // as visibilityList's (lightVisList's and sceneObjects'
                                                        // are 0x0040D610)
-    int treeForestFlags;        // +0xE0: bit 0 is set when the chunk adds the forests to the scene
-    char pad_00E4[0xC];         // +0xE4
-    Vector3 layoutBoundsCenter; // +0xF0..0xF8: midpoint of the parent layout bounds
-    char pad_00FC[4];           // +0xFC
+    int treeForestFlags; // +0xE0: bit 0 is set when the chunk adds the forests to the scene
+    char pad_00E4[0xC];  // +0xE4
+    // +0xF0: midpoint of the parent layout bounds. A 16-aligned 3-vector: the constructor
+    // copies Vector3f::Zero()'s x, y, z into it (0x00A29552..0x00A29577), LoadRml and
+    // ReadRmlHeader store it with movaps (0x005D392A), and its getter 0x006C5280 copies
+    // three floats.
+    Vector3f layoutBoundsCenter;
     int seenState;              // +0x100: SetSeen 0x005D2214 mov [ecx+0x100],eax
     GraphicsStructures::SpeedTreeForest *collisionTreeForest; // +0x104: released by ~IRoomLayout (0x00A29110)
     GraphicsStructures::SpeedTreeForest *plainTreeForest;     // +0x108: released by ~IRoomLayout (0x00A29145)

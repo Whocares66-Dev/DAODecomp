@@ -286,10 +286,10 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
             }
             unsigned count = treeInstances.count;
             TreeInstance *records = treeInstances.GetData();
-            Math::Vector4f position;
-            position.x = 0.0f;
-            position.y = 0.0f;
-            position.z = 0.0f;
+            Math::Vector4f placed;
+            placed.x = 0.0f;
+            placed.y = 0.0f;
+            placed.z = 0.0f;
             Quaternion orient(0.0f, 0.0f, 0.0f, 1.0f);
             srand((unsigned)time(0));
             if (count > 0)
@@ -303,14 +303,13 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                         GraphicsStructures::SpeedTreeInstance *inst =
                             modelPtr->CreateInstance();
                         Math::Vector4f rotated;
-                        const Quaternion &rotation = reinterpret_cast<const Quaternion &>(rotationX);
                         Vector3 *rv = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &rotation,
                                                                reinterpret_cast<const Vector3 *>(&rec->position));
-                        position.v = _mm_add_ps(_mm_load_ps(&positionX), _mm_load_ps(&rv->x));
+                        placed.v = _mm_add_ps(_mm_load_ps(&position.x), _mm_load_ps(&rv->x));
                         Quaternion product;
                         orient = *Quaternion::Multiply(&product, reinterpret_cast<const Quaternion &>(rec->orientation),
                                                        rotation);
-                        inst->SetPosition(&position.x);
+                        inst->SetPosition(&placed.x);
                         inst->SetOrientation(&orient);
                         inst->SetScale(rec->scale);
                         inst->windMatrixOffset = static_cast<float>(rand() % 100);
@@ -988,16 +987,16 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
     }
     {
         Math::Vector4f tmp;
-        *reinterpret_cast<__m128 *>(&positionX) = pos.v;
+        position.simd = pos.v;
         tmp.x = 0.0f;
         tmp.y = 0.0f;
         tmp.z = 0.0f;
         tmp.w = 1.0f;
         Math::Vector4f *q = reader->ReadFloatVector4ById(&pos, 5, &tmp);
-        rotationX = q->x;
-        rotationY = q->y;
-        rotationZ = q->z;
-        rotationW = q->w;
+        rotation.x = q->x;
+        rotation.y = q->y;
+        rotation.z = q->z;
+        rotation.w = q->w;
         if (parent != 0)
         {
             parent->GetRoomBoundsMin(&pos, roomId);
@@ -1005,7 +1004,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             SetBounds(&pos, &defA);
             tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
             Math::Vector4f *d = Vector3::DivideScalar((Math::Vector4f *)&scratch.view, &tmp, 2.0f);
-            *reinterpret_cast<__m128 *>(&layoutBoundsCenter) = d->v;
+            layoutBoundsCenter.simd = d->v;
         }
         unsigned char def = 1;
         Gff4::Field *fld0 = reader->GetTemplateView(&scratch.view)->FindFieldById(0xbef);
