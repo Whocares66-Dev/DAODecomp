@@ -514,11 +514,10 @@ namespace Physics
 
 // FUNCTION: 0x008219F0 NxBoxControllerDesc::isValid
 
-static const unsigned short s_collidingGroups[3] = {4, 1, 6};
-
 // FUNCTION: 0x00821A40
 void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 count)
 {
+    static const unsigned short s_collidingGroups[3] = {4, 1, 6};
     if (count <= 0)
         return;
     for (NxU32 j = 0; j < count; ++j)
