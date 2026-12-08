@@ -1140,13 +1140,13 @@ void CCCreature::StopAllSounds()
 
 // From src/Game/0x0069E5B0_CCCreature_OnAttachPointEvent.cpp
 // FUNCTION: 0x0069E5B0
-bool CCCreature::OnAttachPointEvent(void *event)
+bool CCCreature::OnAttachPointEvent(AnimEvent *event)
 {
     static int s_syncAlignAttachPointEnabled = 1;
     if (syncAlign.partnerId != -1 && s_syncAlignAttachPointEnabled != 0)
     {
-        bool flag = static_cast<AnimEvent *>(event)->type == 0x25;
-        const wchar_t *str = static_cast<AnimEvent *>(event)->value;
+        bool flag = event->type == 0x25;
+        const wchar_t *str = event->value;
         ECBase::ECString s(str);
         float f = ((&s))->WideToFloat();
         float zero = 0.0f;
@@ -1161,23 +1161,23 @@ bool CCCreature::OnAttachPointEvent(void *event)
 
 // From src/Game/0x0069E690_CCCreature_SwingIsMainHand.cpp
 // FUNCTION: 0x0069E690
-bool CCCreature::SwingIsMainHand(void *event)
+bool CCCreature::SwingIsMainHand(AnimEvent *event)
 {
-    ECBase::ECString text(static_cast<AnimEvent *>(event)->value);
+    ECBase::ECString text(event->value);
     int found = ((&text))->Find(L"|Left", 0);
     return found == -1;
 }
 
 // FUNCTION: 0x0069E720
-bool CCCreature::EventStringHasPlayHit(void *event)
+bool CCCreature::EventStringHasPlayHit(AnimEvent *event)
 {
-    ECBase::ECString text(static_cast<AnimEvent *>(event)->value);
+    ECBase::ECString text(event->value);
     return text.Find(L"|PlayHit", 0) >= 0;
 }
 
 // From src/Game/0x0069E7B0_CCCreature_GetHandWeaponSoundMaterial.cpp
 // FUNCTION: 0x0069E7B0
-unsigned int CCCreature::GetHandWeaponSoundMaterial(void *event, unsigned char *hand)
+unsigned int CCCreature::GetHandWeaponSoundMaterial(AnimEvent *event, unsigned char *hand)
 {
     unsigned char isMain;
     if (hand != 0)
@@ -1196,15 +1196,15 @@ unsigned int CCCreature::GetHandWeaponSoundMaterial(void *event, unsigned char *
 }
 
 // FUNCTION: 0x0069E7F0
-bool CCCreature::BuildMovementSoundKey(void *event, void *key)
+bool CCCreature::BuildMovementSoundKey(AnimEvent *event, unsigned int *key)
 {
     if (Audio::ShouldPlayMovementSound(this))
     {
-        const wchar_t *name = static_cast<AnimEvent *>(event)->value;
+        const wchar_t *name = event->value;
         unsigned int crc = ECBase::ECString(name).Trim(L" \t").ToLowerAscii().Crc32();
-        ((int *)key)[0] = 2;
-        ((int *)key)[2] = bodySoundMaterial;
-        ((int *)key)[1] = crc;
+        key[0] = 2;
+        key[2] = bodySoundMaterial;
+        key[1] = crc;
         return true;
     }
     return false;
@@ -1212,9 +1212,9 @@ bool CCCreature::BuildMovementSoundKey(void *event, void *key)
 
 // From src/Game/0x0069E8E0_CCCreature_BuildProjectileLoadSoundKey.cpp
 // FUNCTION: 0x0069E8E0
-bool CCCreature::BuildProjectileLoadSoundKey(void *event, void *key)
+bool CCCreature::BuildProjectileLoadSoundKey(AnimEvent *event, unsigned int *key)
 {
-    unsigned int *k = (unsigned int *)key;
+    unsigned int *k = key;
     k[0] = 3;
     k[1] = 0x5ff7e447;
     k[2] = GetHandWeaponSoundMaterial(event, 0);
@@ -1223,9 +1223,9 @@ bool CCCreature::BuildProjectileLoadSoundKey(void *event, void *key)
 
 // From src/Game/0x0069E910_CCCreature_BuildProjectileFireSoundKey.cpp
 // FUNCTION: 0x0069E910
-bool CCCreature::BuildProjectileFireSoundKey(void *event, void *key)
+bool CCCreature::BuildProjectileFireSoundKey(AnimEvent *event, unsigned int *key)
 {
-    unsigned int *k = (unsigned int *)key;
+    unsigned int *k = key;
     k[0] = 3;
     k[1] = 0x85e1df32;
     k[2] = GetHandWeaponSoundMaterial(event, 0);
@@ -1234,7 +1234,7 @@ bool CCCreature::BuildProjectileFireSoundKey(void *event, void *key)
 
 // From src/Game/0x0069E940_CCCreature_BuildSwishSoundKey.cpp
 // FUNCTION: 0x0069E940
-bool CCCreature::BuildSwishSoundKey(void *event, unsigned int *key)
+bool CCCreature::BuildSwishSoundKey(AnimEvent *event, unsigned int *key)
 {
     key[0] = 3;
     key[1] = 0xa3347e2b;
@@ -1244,9 +1244,9 @@ bool CCCreature::BuildSwishSoundKey(void *event, unsigned int *key)
 
 // From src/Game/0x0069E970_CCCreature_BuildEquipSoundKey.cpp
 // FUNCTION: 0x0069E970
-bool CCCreature::BuildEquipSoundKey(void *event, void *key, int right)
+bool CCCreature::BuildEquipSoundKey(AnimEvent *event, unsigned int *key, int right)
 {
-    unsigned int *k = (unsigned int *)key;
+    unsigned int *k = key;
     k[0] = 3;
     k[1] = 0xf8eb75ab;
     unsigned int m = GetHandWeaponSoundMaterial(event, (unsigned char *)&right);
@@ -1256,9 +1256,9 @@ bool CCCreature::BuildEquipSoundKey(void *event, void *key, int right)
 
 // From src/Game/0x0069E9A0_CCCreature_BuildUnequipSoundKey.cpp
 // FUNCTION: 0x0069E9A0
-bool CCCreature::BuildUnequipSoundKey(void *event, void *key, int right)
+bool CCCreature::BuildUnequipSoundKey(AnimEvent *event, unsigned int *key, int right)
 {
-    unsigned int *k = (unsigned int *)key;
+    unsigned int *k = key;
     k[0] = 3;
     k[1] = 0x8dfc4c37;
     k[2] = GetHandWeaponSoundMaterial(event, (unsigned char *)&right);
@@ -2183,18 +2183,16 @@ void CCCreature::PlayImpactSound(int weaponMaterial, Math::Vector4f *position)
 
 // From src/Game/0x006A0480_AttackRecord_GetTarget.cpp
 // FUNCTION: 0x006A0480
-CCObject *AttackRecord::GetTarget(void *record)
+CCObject *AttackRecord::GetTarget(AttackRecord *record)
 {
     if (record == 0)
         return 0;
-    unsigned int id = ((AttackRecord *)record)->targetId;
-    record = (void *)id;
-    return g_clientExoApp->GetObjectById((unsigned int)record);
+    return g_clientExoApp->GetObjectById(record->targetId);
 }
 
 // From src/Game/0x006A04A0_CCCreature_BuildAttackImpactSoundKey.cpp
 // FUNCTION: 0x006A04A0
-bool CCCreature::BuildAttackImpactSoundKey(void *event, void *key)
+bool CCCreature::BuildAttackImpactSoundKey(AnimEvent *event, unsigned int *key)
 {
     unsigned int uVar5 = 0;
     unsigned int uVar4 = 0;
@@ -2210,7 +2208,7 @@ bool CCCreature::BuildAttackImpactSoundKey(void *event, void *key)
     }
     if (record != 0)
     {
-        int type = *(int *)record;
+        int type = record->result;
         if (type == 0 || type == 3 || type == 8)
         {
             return true;
@@ -2235,7 +2233,7 @@ bool CCCreature::BuildAttackImpactSoundKey(void *event, void *key)
             }
         }
     }
-    unsigned int *k = (unsigned int *)key;
+    unsigned int *k = key;
     k[0] = 4;
     k[1] = uVar5;
     k[2] = uVar4;
@@ -2260,7 +2258,7 @@ unsigned int CCCreature::GetVegetationSoundRow()
 }
 
 // FUNCTION: 0x006A05B0
-void CCCreature::ForwardAnimationEventToMovementController(void *event)
+void CCCreature::ForwardAnimationEventToMovementController(AnimEvent *event)
 {
     movementController.OnAnimEvent((AnimEvent *)event);
 }
@@ -4941,7 +4939,7 @@ bool CCCreature::MakeBodyfallSoundKey(unsigned int *key)
 
 // From src/Game/0x006A5B00_CCCreature_MakeAbilityCastSoundKey.cpp
 // FUNCTION: 0x006A5B00
-bool CCCreature::MakeAbilityCastSoundKey(void *eventString, unsigned int *key)
+bool CCCreature::MakeAbilityCastSoundKey(AnimEvent *eventString, unsigned int *key)
 {
     if (EventStringHasPlayHit(eventString))
     {
@@ -4970,7 +4968,7 @@ bool CCCreature::MakeAbilityCastSoundKey(void *eventString, unsigned int *key)
 
 // From src/Game/0x006A5B70_CCCreature_OnAnimEventWeaponBlocked.cpp
 // FUNCTION: 0x006A5B70
-bool CCCreature::OnAnimEventWeaponBlocked(void *event)
+bool CCCreature::OnAnimEventWeaponBlocked(AnimEvent *event)
 {
     if (Lod::IsModelLevelAtMost2(this) != 0)
     {
@@ -4984,7 +4982,7 @@ bool CCCreature::OnAnimEventWeaponBlocked(void *event)
 
 // From src/Game/0x006A5C10_CCCreature_OnAnimEventDecapitateVFX.cpp
 // FUNCTION: 0x006A5C10
-bool CCCreature::OnAnimEventDecapitateVFX(void *event)
+bool CCCreature::OnAnimEventDecapitateVFX(AnimEvent *event)
 {
     if (CanBleed())
     {
@@ -5098,7 +5096,7 @@ void CCCreature::SetSelectionVfx(int param_1, bool param_2)
 
 // From src/Game/0x006A6080_CCCreature_RaiseAttackImpact.cpp
 // FUNCTION: 0x006A6080
-void CCCreature::RaiseAttackImpact(void *swing, void *impact)
+void CCCreature::RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact)
 {
     AttackRecord *rec = static_cast<AttackRecord *>(impact);
     if (swing == 0 || impact == 0 || rec->result == 0)
@@ -5136,12 +5134,12 @@ void CCCreature::RaiseAttackImpact(void *swing, void *impact)
 }
 
 // FUNCTION: 0x006A6230
-void CCCreature::OnAnimEventAttackImpact(void *event)
+void CCCreature::OnAnimEventAttackImpact(AnimEvent *event)
 {
     bool useMain = true;
     if (event != 0)
     {
-        ECBase::ECString s(static_cast<AnimEvent *>(event)->value);
+        ECBase::ECString s(event->value);
         if (s.Find(L"Left", 0) != -1)
             useMain = false;
     }
@@ -6195,7 +6193,7 @@ bool CCCreature::CanPerformPlaceableAction(CCPlaceable *placeable)
         }
         if (!enabled)
         {
-            enabled = ((ItemLocation *)inventory.Get())->FindByTag(placeable->keyName) != 0;
+            enabled = inventory.Get()->FindByTag(placeable->keyName) != 0;
         }
     }
     placeable->RefreshActionLabels(enabled);
@@ -6940,7 +6938,7 @@ inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEven
 
 // From src/Game/0x006AAAA0_CCCreature_BuildFootDownSoundKey.cpp
 // FUNCTION: 0x006AAAA0
-bool CCCreature::BuildFootDownSoundKey(void *event, void *key)
+bool CCCreature::BuildFootDownSoundKey(AnimEvent *event, unsigned int *key)
 {
     if (!Audio::ShouldPlayMovementSound(this) ||
         (IsControlled() && appearance->GetAppearanceType() == 0xc && walkRunBlend > 0.0f))
@@ -6950,11 +6948,11 @@ bool CCCreature::BuildFootDownSoundKey(void *event, void *key)
     int st = movementController.state;
     soundMovementState = (unsigned char)st;
     int found = 0;
-    wchar_t *text = (wchar_t *)static_cast<AnimEvent *>(event)->value;
+    wchar_t *text = (wchar_t *)event->value;
     ECBase::ECString s(text);
     if (s.Find(L"|Scuff", 0) != -1)
         found = 1;
-    int *k = (int *)key;
+    unsigned int *k = key;
     k[0] = 5;
     unsigned int row = GetSurfaceSoundRow();
     k[1] = row;
@@ -6966,7 +6964,7 @@ bool CCCreature::BuildFootDownSoundKey(void *event, void *key)
 
 // From src/Game/0x006AABB0_CCCreature_OnDeathblowAttackEvent.cpp
 // FUNCTION: 0x006AABB0
-bool CCCreature::OnDeathblowAttackEvent(void *event)
+bool CCCreature::OnDeathblowAttackEvent(AnimEvent *event)
 {
     int animId = GetDeathblowAttackAnimationId();
     if (animId != 0)
@@ -6980,7 +6978,7 @@ bool CCCreature::OnDeathblowAttackEvent(void *event)
 
 // From src/Game/0x006AAC00_CCCreature_OnEquipAnimationEvent.cpp
 // FUNCTION: 0x006AAC00
-bool CCCreature::OnEquipAnimationEvent(void *event)
+bool CCCreature::OnEquipAnimationEvent(AnimEvent *event)
 {
     HandleEquipAnimationEvent(*(unsigned int *)event);
     return true;
@@ -6988,7 +6986,7 @@ bool CCCreature::OnEquipAnimationEvent(void *event)
 
 // From src/Game/0x006AAC20_CCCreature_OnDecapitateEvent.cpp
 // FUNCTION: 0x006AAC20
-bool CCCreature::OnDecapitateEvent(void *event)
+bool CCCreature::OnDecapitateEvent(AnimEvent *event)
 {
     appearance->decapitated = 1;
     CAppearance *ap = appearance;
@@ -7073,14 +7071,14 @@ void CCCreature::SetCursorTargeted(bool targeted)
 
 // From src/Game/0x006AAE20_CCCreature_PlayMissEvadeReaction.cpp
 // FUNCTION: 0x006AAE20
-bool CCCreature::PlayMissEvadeReaction(void *event, AttackRecord *handRecord)
+bool CCCreature::PlayMissEvadeReaction(AnimEvent *event, AttackRecord *handRecord)
 {
     CCCreature *self = this;
-    if (event == 0 || handRecord == 0 || *(int *)handRecord == 0)
+    if (event == 0 || handRecord == 0 || handRecord->result == 0)
         return false;
-    if (*(int *)handRecord == 3)
+    if (handRecord->result == 3)
     {
-        CCCreature *c = g_clientExoApp->GetCreatureById(((unsigned int *)handRecord)[1]);
+        CCCreature *c = g_clientExoApp->GetCreatureById(handRecord->targetId);
         if (c != 0 && c->HasAnimation(0xb5))
         {
             int cmd = c->GetCurrentCommandType();
@@ -7132,12 +7130,12 @@ bool CCCreature::PlayMissEvadeReaction(void *event, AttackRecord *handRecord)
 }
 
 // FUNCTION: 0x006AB040
-void CCCreature::OnAttackImpactReactionEvent(void *event)
+void CCCreature::OnAttackImpactReactionEvent(AnimEvent *event)
 {
     bool useMain = true;
     if (event != 0)
     {
-        ECBase::ECString name(static_cast<AnimEvent *>(event)->value);
+        ECBase::ECString name(event->value);
         if (name.Find(L"Left", 0) != -1)
             useMain = false;
     }
@@ -10472,11 +10470,10 @@ done:
 }
 
 // FUNCTION: 0x006B6290
-bool CCCreature::PlayAnimationEventSound(void *animEvent)
+bool CCCreature::PlayAnimationEventSound(AnimEvent *event)
 {
-    if (animEvent == 0)
+    if (event == 0)
         return false;
-    AnimEvent *event = static_cast<AnimEvent *>(animEvent);
     unsigned int key[4] = {0};
     const unsigned id = event->type;
     SoundPlayParams params;
@@ -10484,11 +10481,11 @@ bool CCCreature::PlayAnimationEventSound(void *animEvent)
     switch (id)
     {
     case 0x11:
-        if (!BuildMovementSoundKey(animEvent, key))
+        if (!BuildMovementSoundKey(event, key))
             return false;
         break;
     case 0xe:
-        if (!BuildFootDownSoundKey(animEvent, key))
+        if (!BuildFootDownSoundKey(event, key))
             return false;
         break;
     default:
@@ -10497,31 +10494,31 @@ bool CCCreature::PlayAnimationEventSound(void *animEvent)
         MakeBodyfallSoundKey(key);
         break;
     case 10:
-        BuildProjectileFireSoundKey(animEvent, key);
+        BuildProjectileFireSoundKey(event, key);
         break;
     case 9:
-        BuildProjectileLoadSoundKey(animEvent, key);
+        BuildProjectileLoadSoundKey(event, key);
         break;
     case 0x13:
-        BuildSwishSoundKey(animEvent, key);
+        BuildSwishSoundKey(event, key);
         break;
     case 3:
-        BuildEquipSoundKey(animEvent, key, 1);
+        BuildEquipSoundKey(event, key, 1);
         break;
     case 4:
-        BuildEquipSoundKey(animEvent, key, 0);
+        BuildEquipSoundKey(event, key, 0);
         break;
     case 5:
-        BuildUnequipSoundKey(animEvent, key, 1);
+        BuildUnequipSoundKey(event, key, 1);
         break;
     case 6:
-        BuildUnequipSoundKey(animEvent, key, 0);
+        BuildUnequipSoundKey(event, key, 0);
         break;
     case 7:
-        MakeAbilityCastSoundKey(animEvent, key);
+        MakeAbilityCastSoundKey(event, key);
         break;
     case 1:
-        BuildAttackImpactSoundKey(animEvent, key);
+        BuildAttackImpactSoundKey(event, key);
         break;
     case 0x14:
     case 0x1c: {
@@ -10593,7 +10590,7 @@ bool CCCreature::PlayAnimationEventSound(void *animEvent)
             else
             {
                 DWORD now = GetTickCount();
-                if (SwingIsMainHand(animEvent))
+                if (SwingIsMainHand(event))
                 {
                     if (now - 560u > mainHandSwingSoundTime)
                     {
@@ -12003,7 +12000,7 @@ void CCCreature::MoveLootToBag(CCPlaceable *bag)
 
     SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup> *inventoryAttribute = &inventory;
     {
-        ItemIteratorHandle it1((ItemLocation *)inventoryAttribute->Get());
+        ItemIteratorHandle it1(inventoryAttribute->Get());
         while (IteratorValid(it1))
         {
             if (IteratorCurrent(it1) && IteratorCurrent(it1)->droppable)
@@ -12016,7 +12013,7 @@ void CCCreature::MoveLootToBag(CCPlaceable *bag)
         }
     }
     {
-        ItemIteratorHandle it2((ItemLocation *)equipment.Get());
+        ItemIteratorHandle it2(equipment.Get());
         while (IteratorValid(it2))
         {
             if (IteratorCurrent(it2) && IteratorCurrent(it2)->droppable)
@@ -14011,7 +14008,7 @@ template <> ECBase::ECString SmartData::Attribute<GUI::DragData *, SmartData::Po
 
 // From src/Game/0x006BFC80_CCCreature_OnAnimEventDeathblowDieMerge.cpp
 // FUNCTION: 0x006BFC80
-bool CCCreature::OnAnimEventDeathblowDieMerge(void *animEvent)
+bool CCCreature::OnAnimEventDeathblowDieMerge(AnimEvent *animEvent)
 {
     int anim = GetKillerDeathAnimation();
     if (anim != 0)
