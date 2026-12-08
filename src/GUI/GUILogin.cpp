@@ -7,8 +7,6 @@
 
 Messages::ClassInfo ErrorResultMessage::s_classInfo = {-1, 0};
 
-unsigned int ErrorResultMessage::GetType::s_guard;
-
 #include "GUI/GUILogin.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "CClientExoApp.h"
@@ -68,57 +66,31 @@ Messages::ClassInfo GUI::GUILogin::s_classInfo = {-1, 0};
 
 Messages::ClassInfo DoLoginMessage::s_classInfo = {-1, 0};
 
-unsigned int DoLoginMessage::GetType::s_guard;
-
 void FUN_00AD6940();
 
 Messages::ClassInfo DoLogoutMessage::s_classInfo = {-1, 0};
 
-unsigned int DoLogoutMessage::GetType::s_guard;
-
 Messages::ClassInfo DoCancelLoginMessage::s_classInfo = {-1, 0};
-
-unsigned int DoCancelLoginMessage::GetType::s_guard;
 
 Messages::ClassInfo BeginAccountCreationFlowMessage::s_classInfo = {-1, 0};
 
-unsigned int BeginAccountCreationFlowMessage::GetType::s_guard;
-
 Messages::ClassInfo DoCreateAccountMessage::s_classInfo = {-1, 0};
-
-unsigned int DoCreateAccountMessage::GetType::s_guard;
 
 Messages::ClassInfo CancelAccountCreationMessage::s_classInfo = {-1, 0};
 
-unsigned int CancelAccountCreationMessage::GetType::s_guard;
-
 Messages::ClassInfo ViewTOSMessage::s_classInfo = {-1, 0};
-
-unsigned int ViewTOSMessage::GetType::s_guard;
 
 Messages::ClassInfo CancelTOSMessage::s_classInfo = {-1, 0};
 
-unsigned int CancelTOSMessage::GetType::s_guard;
-
 Messages::ClassInfo AcceptTOSMessage::s_classInfo = {-1, 0};
-
-unsigned int AcceptTOSMessage::GetType::s_guard;
 
 Messages::ClassInfo UpdateCountrySelectionMessage::s_classInfo = {-1, 0};
 
-unsigned int UpdateCountrySelectionMessage::GetType::s_guard;
-
 Messages::ClassInfo UpdateLanguageSelectionMessage::s_classInfo = {-1, 0};
-
-unsigned int UpdateLanguageSelectionMessage::GetType::s_guard;
 
 Messages::ClassInfo HandleOptionChangesMessage::s_classInfo = {-1, 0};
 
-unsigned int HandleOptionChangesMessage::GetType::s_guard;
-
 Messages::ClassInfo SetForwardingIdMessage::s_classInfo = {-1, 0};
-
-unsigned int SetForwardingIdMessage::GetType::s_guard;
 
 // From src/Messaging/0x006191A0_ErrorResultMessage_ErrorResultMessage.cpp
 // FUNCTION: 0x006191A0
@@ -305,12 +277,7 @@ inline __declspec(noinline) Messages::ClassInfo *GUI::GUIScene::GetClassInfo(...
 // FUNCTION: 0x00619B50
 Messages::ClassInfo *DoLoginMessage::GetType() const
 {
-    if ((DoLoginMessage::GetType::s_guard & 1) == 0)
-    {
-        DoLoginMessage::GetType::s_guard = DoLoginMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00619B80_DoLoginMessage_Clone.cpp
@@ -324,11 +291,7 @@ Messages::Message *DoLoginMessage::Clone()
 // FUNCTION: 0x00619BF0
 void DoLoginMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00619C10_DoLoginMessage_GetName.cpp
@@ -343,12 +306,7 @@ ECBase::ECString *DoLoginMessage::GetName()
 // FUNCTION: 0x00619C80
 Messages::ClassInfo *DoLogoutMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00619CB0_DoLogoutMessage_Clone.cpp
@@ -363,11 +321,7 @@ Messages::Message *DoLogoutMessage::Clone()
 // FUNCTION: 0x00619D20
 void DoLogoutMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00619D40_DoLogoutMessage_GetName.cpp
@@ -382,12 +336,7 @@ ECBase::ECString *DoLogoutMessage::GetName()
 // FUNCTION: 0x00619DB0
 Messages::ClassInfo *DoCancelLoginMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00619DE0_DoCancelLoginMessage_Clone.cpp
@@ -401,11 +350,7 @@ Messages::Message *DoCancelLoginMessage::Clone()
 // FUNCTION: 0x00619E50
 void DoCancelLoginMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00619E70_DoCancelLoginMessage_GetName.cpp
@@ -420,12 +365,7 @@ ECBase::ECString *DoCancelLoginMessage::GetName()
 // FUNCTION: 0x00619EE0
 Messages::ClassInfo *BeginAccountCreationFlowMessage::GetType() const
 {
-    if ((BeginAccountCreationFlowMessage::GetType::s_guard & 1) == 0)
-    {
-        BeginAccountCreationFlowMessage::GetType::s_guard = BeginAccountCreationFlowMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00619F10_BeginAccountCreationFlowMessage_Clone.cpp
@@ -439,11 +379,7 @@ Messages::Message *BeginAccountCreationFlowMessage::Clone()
 // FUNCTION: 0x00619F80
 void BeginAccountCreationFlowMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00619FA0_BeginAccountCreationFlowMessage_GetName.cpp
@@ -458,12 +394,7 @@ ECBase::ECString *BeginAccountCreationFlowMessage::GetName()
 // FUNCTION: 0x0061A010
 Messages::ClassInfo *DoCreateAccountMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A040_DoCreateAccountMessage_Clone.cpp
@@ -477,11 +408,7 @@ Messages::Message *DoCreateAccountMessage::Clone()
 // FUNCTION: 0x0061A0B0
 void DoCreateAccountMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A0D0_DoCreateAccountMessage_GetName.cpp
@@ -496,12 +423,7 @@ ECBase::ECString *DoCreateAccountMessage::GetName()
 // FUNCTION: 0x0061A140
 Messages::ClassInfo *CancelAccountCreationMessage::GetType() const
 {
-    if ((CancelAccountCreationMessage::GetType::s_guard & 1) == 0)
-    {
-        CancelAccountCreationMessage::GetType::s_guard = CancelAccountCreationMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A170_CancelAccountCreationMessage_Clone.cpp
@@ -515,11 +437,7 @@ Messages::Message *CancelAccountCreationMessage::Clone()
 // FUNCTION: 0x0061A1E0
 void CancelAccountCreationMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A200_CancelAccountCreationMessage_GetName.cpp
@@ -534,12 +452,7 @@ ECBase::ECString *CancelAccountCreationMessage::GetName()
 // FUNCTION: 0x0061A270
 Messages::ClassInfo *ViewTOSMessage::GetType() const
 {
-    if ((ViewTOSMessage::GetType::s_guard & 1) == 0)
-    {
-        ViewTOSMessage::GetType::s_guard = ViewTOSMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A2A0_ViewTOSMessage_Clone.cpp
@@ -553,11 +466,7 @@ Messages::Message *ViewTOSMessage::Clone()
 // FUNCTION: 0x0061A310
 void ViewTOSMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A330_ViewTOSMessage_GetName.cpp
@@ -572,12 +481,7 @@ ECBase::ECString *ViewTOSMessage::GetName()
 // FUNCTION: 0x0061A3A0
 Messages::ClassInfo *CancelTOSMessage::GetType() const
 {
-    if ((CancelTOSMessage::GetType::s_guard & 1) == 0)
-    {
-        CancelTOSMessage::GetType::s_guard = CancelTOSMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A3D0_CancelTOSMessage_Clone.cpp
@@ -591,11 +495,7 @@ Messages::Message *CancelTOSMessage::Clone()
 // FUNCTION: 0x0061A440
 void CancelTOSMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A460_CancelTOSMessage_GetName.cpp
@@ -610,12 +510,7 @@ ECBase::ECString *CancelTOSMessage::GetName()
 // FUNCTION: 0x0061A4D0
 Messages::ClassInfo *AcceptTOSMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A500_AcceptTOSMessage_Clone.cpp
@@ -629,11 +524,7 @@ Messages::Message *AcceptTOSMessage::Clone()
 // FUNCTION: 0x0061A570
 void AcceptTOSMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A590_AcceptTOSMessage_GetName.cpp
@@ -648,12 +539,7 @@ ECBase::ECString *AcceptTOSMessage::GetName()
 // FUNCTION: 0x0061A600
 Messages::ClassInfo *UpdateCountrySelectionMessage::GetType() const
 {
-    if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdateCountrySelectionMessage::GetType::s_guard = UpdateCountrySelectionMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A630_UpdateCountrySelectionMessage_Clone.cpp
@@ -667,11 +553,7 @@ Messages::Message *UpdateCountrySelectionMessage::Clone()
 // FUNCTION: 0x0061A6A0
 void UpdateCountrySelectionMessage::InitType()
 {
-    if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdateCountrySelectionMessage::GetType::s_guard = UpdateCountrySelectionMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A6C0_UpdateCountrySelectionMessage_GetName.cpp
@@ -692,12 +574,7 @@ void UpdateCountrySelectionMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x0061A730
 Messages::ClassInfo *UpdateLanguageSelectionMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A760_UpdateLanguageSelectionMessage_Clone.cpp
@@ -711,11 +588,7 @@ Messages::Message *UpdateLanguageSelectionMessage::Clone()
 // FUNCTION: 0x0061A7D0
 void UpdateLanguageSelectionMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A7F0_UpdateLanguageSelectionMessage_GetName.cpp
@@ -736,12 +609,7 @@ void UpdateLanguageSelectionMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x0061A860
 Messages::ClassInfo *ErrorResultMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A890_ErrorResultMessage_Clone.cpp
@@ -755,11 +623,7 @@ Messages::Message *ErrorResultMessage::Clone()
 // FUNCTION: 0x0061A900
 void ErrorResultMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x0061A920
@@ -781,12 +645,7 @@ ECBase::ECString *ErrorResultMessage::GetName()
 // FUNCTION: 0x0061A9C0
 Messages::ClassInfo *HandleOptionChangesMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061A9F0_HandleOptionChangesMessage_Clone.cpp
@@ -800,11 +659,7 @@ Messages::Message *HandleOptionChangesMessage::Clone()
 // FUNCTION: 0x0061AA60
 void HandleOptionChangesMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0061AA80_HandleOptionChangesMessage_GetName.cpp
@@ -819,12 +674,7 @@ ECBase::ECString *HandleOptionChangesMessage::GetName()
 // FUNCTION: 0x0061AAF0
 Messages::ClassInfo *SetForwardingIdMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0061AB20_SetForwardingIdMessage_Clone.cpp
@@ -838,11 +688,7 @@ Messages::Message *SetForwardingIdMessage::Clone()
 // FUNCTION: 0x0061AB90
 void SetForwardingIdMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0061ABB0_SetForwardingIdMessage_GetName.cpp

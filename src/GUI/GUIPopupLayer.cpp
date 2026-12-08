@@ -21,7 +21,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 Messages::ClassInfo ScriptDialogResultMessage::s_classInfo = {-1, 0};
-unsigned int ScriptDialogResultMessage::GetType::s_guard;
 
 Messages::ClassInfo GUI::GUIPopupLayer::s_classInfo = {-1, 0};
 
@@ -69,12 +68,7 @@ Messages::Message *ScriptDialogResultMessage::Create()
 // FUNCTION: 0x00709100
 Messages::ClassInfo *ScriptDialogResultMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00709130
@@ -86,11 +80,7 @@ Messages::Message *ScriptDialogResultMessage::Clone()
 // FUNCTION: 0x007091B0
 void ScriptDialogResultMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x007091D0

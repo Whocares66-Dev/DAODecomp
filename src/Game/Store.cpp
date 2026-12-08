@@ -56,9 +56,6 @@ Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo Store::s_classInfo = {-1, 0};
 
-unsigned int BuyItemMessage::GetType::s_guard;
-unsigned int SellItemMessage::GetType::s_guard;
-
 // Out-of-line VC8 template code the exe calls.
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
@@ -170,12 +167,7 @@ Messages::Message *CloseStoreMessage::Create()
 // FUNCTION: 0x007EB0C0
 Messages::ClassInfo *BuyItemMessage::GetType() const
 {
-    if ((BuyItemMessage::GetType::s_guard & 1) == 0)
-    {
-        BuyItemMessage::GetType::s_guard = BuyItemMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007EB0F0_BuyItemMessage_Clone.cpp
@@ -189,11 +181,7 @@ Messages::Message *BuyItemMessage::Clone()
 // FUNCTION: 0x007EB170
 void BuyItemMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x007EB190_BuyItemMessage_GetName.cpp
@@ -208,12 +196,7 @@ ECBase::ECString *BuyItemMessage::GetName()
 // FUNCTION: 0x007EB200
 Messages::ClassInfo *SellItemMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007EB230_SellItemMessage_Clone.cpp
@@ -227,11 +210,7 @@ Messages::Message *SellItemMessage::Clone()
 // FUNCTION: 0x007EB2B0
 void SellItemMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x007EB2D0_SellItemMessage_GetName.cpp

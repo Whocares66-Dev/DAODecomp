@@ -11,8 +11,6 @@
 
 Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
 
-unsigned int PushGUIScreenMessage::GetType::s_guard;
-
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
@@ -151,40 +149,16 @@ PushGUIScreenMessage::PushGUIScreenMessage(const ECBase::ECString &text) : name(
 // FUNCTION: 0x0051B260
 Messages::ClassInfo *PushGUIScreenMessage::GetType() const
 {
-    if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
-    {
-        PushGUIScreenMessage::GetType::s_guard = PushGUIScreenMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0051B2A0_PushGUIScreenMessage_InitType.cpp
 // FUNCTION: 0x0051B2A0
 void PushGUIScreenMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1)
-    {
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -522,12 +496,7 @@ void GuiExternal::SendMessage(GuiMovie *movie, const GFxValue *args, unsigned co
 // FUNCTION: 0x0051C890
 Messages::ClassInfo *PlayMovieMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0051C8C0_PlayMovieMessage_Clone.cpp
@@ -541,11 +510,7 @@ Messages::Message *PlayMovieMessage::Clone()
 // FUNCTION: 0x0051C930
 void PlayMovieMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0051C950_PlayMovieMessage_GetName.cpp
@@ -566,12 +531,7 @@ void PlayMovieMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x0051C9E0
 Messages::ClassInfo *StopMovieMessage::GetType() const
 {
-    if ((StopMovieMessage::GetType::s_guard & 1) == 0)
-    {
-        StopMovieMessage::GetType::s_guard = StopMovieMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0051CA10_StopMovieMessage_Clone.cpp
@@ -585,11 +545,7 @@ Messages::Message *StopMovieMessage::Clone()
 // FUNCTION: 0x0051CA80
 void StopMovieMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x0051CAA0_StopMovieMessage_GetName.cpp

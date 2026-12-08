@@ -31,9 +31,5 @@ class CharGenEndMessage : public Messages::GameMessage
     unsigned int creatureId;
     unsigned int isLevelUp;
     unsigned int confirmed;
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
 };

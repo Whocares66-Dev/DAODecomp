@@ -20,9 +20,5 @@ class SavePresetMessage : public Messages::GameMessage
     virtual void Read(Messages::DataStream *stream);
     static Messages::Message *Create();
     int presetIndex;
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
 };

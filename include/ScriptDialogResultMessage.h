@@ -29,9 +29,5 @@ class ScriptDialogResultMessage : public Messages::Message
     };
     Data ScriptDialogResultMessage_data;
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };

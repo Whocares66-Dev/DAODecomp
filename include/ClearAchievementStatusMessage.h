@@ -19,10 +19,6 @@ class ClearAchievementStatusMessage : public Messages::Message
     virtual void Read(Messages::DataStream *stream);
     void *InitTypeX();
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     int achievementIndex;
 };

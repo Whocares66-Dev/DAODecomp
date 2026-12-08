@@ -25,11 +25,7 @@ Messages::ClassInfo GUI::GUIPurchaseConfirm::s_classInfo = {-1, 0};
 
 Messages::ClassInfo ConfirmPurchaseMessage::s_classInfo = {-1, 0};
 
-unsigned int ConfirmPurchaseMessage::GetType::s_guard;
-
 Messages::ClassInfo CancelPurchaseMessage::s_classInfo = {-1, 0};
-
-unsigned int CancelPurchaseMessage::GetType::s_guard;
 
 // FUNCTION: 0x00724610
 GUI::GUIPurchaseConfirm::~GUIPurchaseConfirm()
@@ -53,12 +49,7 @@ Messages::Message *CancelPurchaseMessage::Create()
 // FUNCTION: 0x00724720
 Messages::ClassInfo *ConfirmPurchaseMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00724750_ConfirmPurchaseMessage_Clone.cpp
@@ -72,18 +63,13 @@ Messages::Message *ConfirmPurchaseMessage::Clone()
 // FUNCTION: 0x007247C0
 void ConfirmPurchaseMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x007247E0_ConfirmPurchaseMessage_GetName.cpp
 // FUNCTION: 0x007247E0
 ECBase::ECString *ConfirmPurchaseMessage::GetName()
 {
-    static unsigned int s_guard;
     static ECBase::ECString s_name(L"ConfirmPurchaseMessage");
     return &s_name;
 }
@@ -91,12 +77,7 @@ ECBase::ECString *ConfirmPurchaseMessage::GetName()
 // FUNCTION: 0x00724850
 Messages::ClassInfo *CancelPurchaseMessage::GetType() const
 {
-    if ((CancelPurchaseMessage::GetType::s_guard & 1) == 0)
-    {
-        CancelPurchaseMessage::GetType::s_guard = CancelPurchaseMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00724880_CancelPurchaseMessage_Clone.cpp
@@ -110,11 +91,7 @@ Messages::Message *CancelPurchaseMessage::Clone()
 // FUNCTION: 0x007248F0
 void CancelPurchaseMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00724910_CancelPurchaseMessage_GetName.cpp

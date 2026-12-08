@@ -5,8 +5,6 @@
 
 Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
 
-unsigned int AddInDetailsMessage::GetType::s_guard;
-
 #include "GUI/GUIContentManager.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/DialogBoxClosedMessage.h"
@@ -38,23 +36,13 @@ typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
 
 Messages::ClassInfo AddInEnableMessage::s_classInfo = {-1, 0};
 
-unsigned int AddInEnableMessage::GetType::s_guard;
-
 Messages::ClassInfo GoToRedeemCodeMessage::s_classInfo = {-1, 0};
-
-unsigned int GoToRedeemCodeMessage::GetType::s_guard;
 
 Messages::ClassInfo AddInDisableMessage::s_classInfo = {-1, 0};
 
-unsigned int AddInDisableMessage::GetType::s_guard;
-
 Messages::ClassInfo AddInStatusMessage::s_classInfo = {-1, 0};
 
-unsigned int AddInStatusMessage::GetType::s_guard;
-
 Messages::ClassInfo GUIPRCDialogResultMessage::s_classInfo = {-1, 0};
-
-unsigned int GUIPRCDialogResultMessage::GetType::s_guard;
 
 template <>
 ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
@@ -199,12 +187,7 @@ Messages::Message *GUIPRCDialogResultMessage::Create()
 // FUNCTION: 0x00722E00
 Messages::ClassInfo *GoToRedeemCodeMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00722E30_GoToRedeemCodeMessage_Clone.cpp
@@ -218,11 +201,7 @@ Messages::Message *GoToRedeemCodeMessage::Clone()
 // FUNCTION: 0x00722EA0
 void GoToRedeemCodeMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00722EC0_GoToRedeemCodeMessage_GetName.cpp
@@ -236,12 +215,7 @@ ECBase::ECString *GoToRedeemCodeMessage::GetName()
 // FUNCTION: 0x00722F30
 Messages::ClassInfo *AddInEnableMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00722F60_AddInEnableMessage_Clone.cpp
@@ -255,11 +229,7 @@ Messages::Message *AddInEnableMessage::Clone()
 // FUNCTION: 0x00722FD0
 void AddInEnableMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00722FF0_AddInEnableMessage_GetName.cpp
@@ -273,12 +243,7 @@ ECBase::ECString *AddInEnableMessage::GetName()
 // FUNCTION: 0x00723060
 Messages::ClassInfo *AddInDisableMessage::GetType() const
 {
-    if ((AddInDisableMessage::GetType::s_guard & 1) == 0)
-    {
-        AddInDisableMessage::GetType::s_guard = AddInDisableMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00723090_AddInDisableMessage_Clone.cpp
@@ -292,11 +257,7 @@ Messages::Message *AddInDisableMessage::Clone()
 // FUNCTION: 0x00723100
 void AddInDisableMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00723120_AddInDisableMessage_GetName.cpp
@@ -310,12 +271,7 @@ ECBase::ECString *AddInDisableMessage::GetName()
 // FUNCTION: 0x00723190
 Messages::ClassInfo *AddInDetailsMessage::GetType() const
 {
-    if ((AddInDetailsMessage::GetType::s_guard & 1) == 0)
-    {
-        AddInDetailsMessage::GetType::s_guard = AddInDetailsMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007231C0_AddInDetailsMessage_Clone.cpp
@@ -329,11 +285,7 @@ Messages::Message *AddInDetailsMessage::Clone()
 // FUNCTION: 0x00723230
 void AddInDetailsMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x00723250_AddInDetailsMessage_GetName.cpp
@@ -347,12 +299,7 @@ ECBase::ECString *AddInDetailsMessage::GetName()
 // FUNCTION: 0x007232E0
 Messages::ClassInfo *AddInStatusMessage::GetType() const
 {
-    if ((AddInStatusMessage::GetType::s_guard & 1) == 0)
-    {
-        AddInStatusMessage::GetType::s_guard = AddInStatusMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00723310_AddInStatusMessage_Clone.cpp
@@ -366,11 +313,7 @@ Messages::Message *AddInStatusMessage::Clone()
 // FUNCTION: 0x00723380
 void AddInStatusMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x007233A0_AddInStatusMessage_GetName.cpp
@@ -384,12 +327,7 @@ ECBase::ECString *AddInStatusMessage::GetName()
 // FUNCTION: 0x00723410
 Messages::ClassInfo *GUIPRCDialogResultMessage::GetType() const
 {
-    if ((GUIPRCDialogResultMessage::GetType::s_guard & 1) == 0)
-    {
-        GUIPRCDialogResultMessage::GetType::s_guard = GUIPRCDialogResultMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00723440_GUIPRCDialogResultMessage_Clone.cpp
@@ -403,11 +341,7 @@ Messages::Message *GUIPRCDialogResultMessage::Clone()
 // FUNCTION: 0x007234B0
 void GUIPRCDialogResultMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Messaging/0x007234D0_GUIPRCDialogResultMessage_GetName.cpp

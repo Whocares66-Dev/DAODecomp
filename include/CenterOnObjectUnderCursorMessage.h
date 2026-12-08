@@ -17,9 +17,5 @@ class CenterOnObjectUnderCursorMessage : public Messages::GameMessage
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
 };

@@ -19,10 +19,6 @@ class UpdateLanguageSelectionMessage : public Messages::Message
     virtual ECBase::ECString *GetName();
     void *GetType2();
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     int languageIndex;
 };

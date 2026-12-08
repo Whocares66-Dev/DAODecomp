@@ -85,7 +85,6 @@
 
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
-unsigned int TakeScreenshotMessage::GetType::s_guard;
 
 // The exe folds this trivial body with Stub::NoOp (0x005BDCF0).
 void TakeScreenshotMessage::vf0C()
@@ -108,14 +107,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 #include "World.h"
 #include "GameModeRequest.h"
 
-unsigned int OpenConsoleMessage::GetType::s_guard;
-unsigned int PauseMessage::GetType::s_guard;
-unsigned int RawInputMessage::GetType::s_guard;
-unsigned int SetGameModeMessage::GetType::s_guard;
-unsigned int ShutDownToStartMenuMessage::GetType::s_guard;
-unsigned int UnpauseMessage::GetType::s_guard;
-unsigned int UserTogglePauseMessage::GetType::s_guard;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // From src/GameModes/0x0063FE70_GameModeController_HandleMessage_RawInputMessage.cpp
@@ -129,34 +120,14 @@ bool GameModeController::HandleMessage(const RawInputMessage &msg)
 // FUNCTION: 0x0063FE90
 Messages::ClassInfo *UserTogglePauseMessage::GetType() const
 {
-    if ((UserTogglePauseMessage::GetType::s_guard & 1) == 0)
-    {
-        UserTogglePauseMessage::GetType::s_guard = UserTogglePauseMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0063FED0_ShutDownToStartMenuMessage_GetType.cpp
 // FUNCTION: 0x0063FED0
 Messages::ClassInfo *ShutDownToStartMenuMessage::GetType() const
 {
-    if ((ShutDownToStartMenuMessage::GetType::s_guard & 1) == 0)
-    {
-        ShutDownToStartMenuMessage::GetType::s_guard = ShutDownToStartMenuMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/GameModes/0x0063FF10_GameModeRequest_FreeData.cpp

@@ -18,9 +18,5 @@ class AcquireItemMessage : public Messages::GameMessage
     virtual void Read(Messages::DataStream *stream);
     unsigned int itemId;
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
 };

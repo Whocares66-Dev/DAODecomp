@@ -19,12 +19,8 @@ class PushGUIScreenMessage : public Messages::GameMessage
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     static Messages::Message *Create();
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
     ECBase::ECString name; // +0x04 (HandleMessage_PushGUIScreenMessage 0x00610D20 passes its
                            // address to SceneIdByName, slot 12, const ECString&)
 };

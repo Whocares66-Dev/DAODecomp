@@ -15,10 +15,6 @@ class AddInDetailsMessage : public Messages::Message
     virtual void Read(Messages::DataStream *stream);
 
     ECBase::ECString name;
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     static Messages::Message *Create();
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
 };

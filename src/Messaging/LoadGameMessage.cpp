@@ -36,37 +36,16 @@ extern CClientExoApp *g_clientExoApp;
 // FUNCTION: 0x006169F0
 Messages::ClassInfo *LoadGameMessage::GetType() const
 {
-    if ((LoadGameMessage::GetType::s_guard & 1) == 0)
-    {
-        LoadGameMessage::GetType::s_guard = LoadGameMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00616A30_LoadGameMessage_InitType.cpp
 // FUNCTION: 0x00616A30
 void LoadGameMessage::InitType()
 {
-    if ((LoadGameMessage::GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        LoadGameMessage::GetType::s_guard = LoadGameMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -191,5 +170,3 @@ static Console::TemplateFunctionRegistrar s_registerRefreshModuleResources(Conso
 
 // FUNCTION: 0x00AD0670 `dynamic initializer for 's_registerAddRecipe''
 static Console::TemplateFunctionRegistrar s_registerAddRecipe(Console::AddRecipe, L"AddRecipe");
-
-unsigned int LoadGameMessage::GetType::s_guard = 0;

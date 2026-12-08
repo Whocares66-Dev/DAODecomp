@@ -27,8 +27,6 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 
-unsigned int SkipMovieMessage::GetType::s_guard;
-
 Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
 
 static inline void PlayMovieDuckCue(const ECBase::ECString &cue)
@@ -74,17 +72,7 @@ void GameModeMovie::Leave(int arg)
 // FUNCTION: 0x006DBEB0
 Messages::ClassInfo *SkipMovieMessage::GetType() const
 {
-    if ((SkipMovieMessage::GetType::s_guard & 1) == 0)
-    {
-        SkipMovieMessage::GetType::s_guard = SkipMovieMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x006DBEF0

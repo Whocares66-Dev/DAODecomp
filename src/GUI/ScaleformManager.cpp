@@ -54,18 +54,6 @@
 class GFxMovieView;
 #include <vector>
 
-unsigned int GUICursorLeftButtonDblClickMessage::GetType::s_guard;
-unsigned int GUICursorLeftButtonDownMessage::GetType::s_guard;
-unsigned int GUICursorLeftButtonUpMessage::GetType::s_guard;
-unsigned int GUICursorMiddleButtonDblClickMessage::GetType::s_guard;
-unsigned int GUICursorMiddleButtonDownMessage::GetType::s_guard;
-unsigned int GUICursorMiddleButtonUpMessage::GetType::s_guard;
-unsigned int GUICursorRightButtonDblClickMessage::GetType::s_guard;
-unsigned int GUICursorRightButtonDownMessage::GetType::s_guard;
-unsigned int GUICursorRightButtonUpMessage::GetType::s_guard;
-unsigned int GUICursorScrollDownMessage::GetType::s_guard;
-unsigned int GUICursorScrollUpMessage::GetType::s_guard;
-
 namespace GUI
 {
 class __single_inheritance ScaleformManager;
@@ -102,11 +90,7 @@ using Messages::ClassInfo;
 
 ClassInfo StopMovieMessage::s_classInfo = {-1, 0};
 
-unsigned int StopMovieMessage::GetType::s_guard;
-
 Messages::ClassInfo PlayMovieMessage::s_classInfo = {-1, 0};
-
-unsigned int PlayMovieMessage::GetType::s_guard;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

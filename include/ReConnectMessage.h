@@ -13,15 +13,11 @@ class ReConnectMessage : public Messages::Message
     }
     virtual ECBase::ECString *GetName(); // new slot 6, matched, 0x004759F0
     static Messages::Message *Create();
-    static ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     ReConnectMessage() : Messages::Message()
     {
     }
     ReConnectMessage(const ReConnectMessage &other) : Messages::Message(other)
     {
     }
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
 };

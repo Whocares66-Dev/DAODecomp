@@ -40,7 +40,10 @@ struct ClassInfoLink
     }
 
 // As DAO_DECLARE_CLASS_INFO, with the compiler told to expand it where the
-// parent's is itself expanded (the GUI scenes).
+// parent's is itself expanded (the GUI scenes), and for the message classes:
+// Messages::RegisterFactories 0x0078D1A0 expands the first 52 messages' links
+// (two each) and calls GetType for the rest, but as plain inline functions our
+// unit runs out of inline budget after 34 of them.
 #define DAO_DECLARE_CLASS_INFO_FORCED(ParentInfo)                                                                      \
     static Messages::ClassInfo s_classInfo;                                                                            \
     static __forceinline Messages::ClassInfo *StaticClassInfo()                                                        \

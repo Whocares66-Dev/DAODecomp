@@ -287,8 +287,6 @@ inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
     this->value = value;
 }
 
-unsigned int DisplayFloatyMessage::GetType::s_guard;
-
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 template __declspec(noinline) void std::vector<int>::resize(size_type);
@@ -1142,11 +1140,7 @@ extern const unsigned int NUM_COMMANDS = 863;
 
 Messages::ClassInfo AutoLevelUpMessage::s_classInfo = {-1, 0};
 
-int AutoLevelUpMessage::GetType::s_guard;
-
 Messages::ClassInfo OpenStoreMessage::s_classInfo = {-1, 0};
-
-unsigned int OpenStoreMessage::GetType::s_guard;
 
 void operator delete(void *p) throw();
 
@@ -1237,8 +1231,6 @@ void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2);
 extern const float g_lineOfSightEyeHeight;
 
 Messages::ClassInfo ShowPartyPickerMessage::s_classInfo = {-1, 0};
-
-unsigned int ShowPartyPickerMessage::GetType::s_guard;
 
 #undef LOCSTRING_ASSIGN
 
@@ -1615,37 +1607,16 @@ GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, bo
 // FUNCTION: 0x0064DC50
 Messages::ClassInfo *AutoLevelUpMessage::GetType() const
 {
-    if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
-    {
-        AutoLevelUpMessage::GetType::s_guard = AutoLevelUpMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0064DC90_AutoLevelUpMessage_InitType.cpp
 // FUNCTION: 0x0064DC90
 void AutoLevelUpMessage::InitType()
 {
-    if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
-    {
-        AutoLevelUpMessage::GetType::s_guard = AutoLevelUpMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
         {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -1660,23 +1631,14 @@ Messages::Message *AutoLevelUpMessage::Clone()
 // FUNCTION: 0x0064DCF0
 Messages::ClassInfo *OpenStoreMessage::GetType() const
 {
-    if ((OpenStoreMessage::GetType::s_guard & 1) == 0)
-    {
-        OpenStoreMessage::GetType::s_guard = OpenStoreMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0064DD20_OpenStoreMessage_InitType.cpp
 // FUNCTION: 0x0064DD20
 void OpenStoreMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // From src/Scripting/0x0064DD40_CVirtualMachineCommands_Register.cpp
@@ -1745,37 +1707,16 @@ ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int type)
 // FUNCTION: 0x0064DEA0
 Messages::ClassInfo *ShowPartyPickerMessage::GetType() const
 {
-    if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowPartyPickerMessage::GetType::s_guard = ShowPartyPickerMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0064DEE0_ShowPartyPickerMessage_InitType.cpp
 // FUNCTION: 0x0064DEE0
 void ShowPartyPickerMessage::InitType()
 {
-    if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowPartyPickerMessage::GetType::s_guard = ShowPartyPickerMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
         {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -2409,39 +2350,16 @@ DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString &t
 // FUNCTION: 0x0064F650
 Messages::ClassInfo *DisplayFloatyMessage::GetType() const
 {
-    if ((DisplayFloatyMessage::GetType::s_guard & 1) == 0)
-    {
-        DisplayFloatyMessage::GetType::s_guard = DisplayFloatyMessage::GetType::s_guard | 1;
-        {
-            if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-            {
-                Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-                Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-            }
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0064F690_DisplayFloatyMessage_InitType.cpp
 // FUNCTION: 0x0064F690
 void DisplayFloatyMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -2914,37 +2832,16 @@ TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), hideIn
 // FUNCTION: 0x00650D60
 Messages::ClassInfo *TakeScreenshotMessage::GetType() const
 {
-    if ((TakeScreenshotMessage::GetType::s_guard & 1) == 0)
-    {
-        TakeScreenshotMessage::GetType::s_guard = TakeScreenshotMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00650DA0_TakeScreenshotMessage_InitType.cpp
 // FUNCTION: 0x00650DA0
 void TakeScreenshotMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 

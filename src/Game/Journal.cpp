@@ -43,8 +43,6 @@ template <> ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECS
 
 Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
 
-unsigned int SetActiveQuestMessage::GetType::s_guard;
-
 #include "Journal.h"
 #include <string.h>
 #include "LocString.h"
@@ -246,11 +244,6 @@ namespace Convert
 #include "IGUISystem.h"
 #include "GUI/GUILoading.h"
 
-unsigned int AcceptChantersQuestMessage::GetType::s_guard;
-unsigned int ClearChanterBoardMessage::GetType::s_guard;
-unsigned int MarkAllCodexAsReadMessage::GetType::s_guard;
-unsigned int MarkCodexAsReadMessage::GetType::s_guard;
-
 unsigned short g_plotGroupLastId = 65535;
 
 template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() const throw()
@@ -279,37 +272,16 @@ SetActiveQuestMessage::SetActiveQuestMessage()
 // FUNCTION: 0x006EAD60
 Messages::ClassInfo *SetActiveQuestMessage::GetType() const
 {
-    if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0)
-    {
-        SetActiveQuestMessage::GetType::s_guard = SetActiveQuestMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x006EADA0_SetActiveQuestMessage_InitType.cpp
 // FUNCTION: 0x006EADA0
 void SetActiveQuestMessage::InitType()
 {
-    if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        SetActiveQuestMessage::GetType::s_guard = SetActiveQuestMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 

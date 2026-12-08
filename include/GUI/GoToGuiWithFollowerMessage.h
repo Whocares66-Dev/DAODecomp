@@ -11,12 +11,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
     GoToGuiWithFollowerMessage(const GoToGuiWithFollowerMessage &other);
     virtual Messages::ClassInfo *GetType() const
     {
-        if ((GetType::s_guard & 1) == 0)
-        {
-            GetType::s_guard = GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
-        return &s_classInfo;
+        return StaticClassInfo();
     }
     virtual Messages::Message *Clone()
     {
@@ -24,11 +19,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
     }
     virtual void InitType()
     {
-        if ((GetType::s_guard & 1) == 0)
-        {
-            GetType::s_guard = GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
+        StaticClassInfo();
     }
     virtual void vf0C();
     virtual void Read(Messages::DataStream *stream);
@@ -37,11 +28,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
         static ECBase::ECString s_name(L"GoToGuiWithFollowerMessage");
         return &s_name;
     }
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     ECBase::ECString name;
     unsigned int followerId;
     static Messages::Message *Create();

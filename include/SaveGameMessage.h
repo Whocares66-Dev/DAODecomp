@@ -17,11 +17,7 @@ class SaveGameMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void Read(Messages::DataStream *);
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     int slot; // save slot (-1 = next auto/default slot)
     int kind; // save kind (ManualSave=0, AutoSave=1, QuickSave=2, PostCampaignSave=3)
     ECBase::ECString name;

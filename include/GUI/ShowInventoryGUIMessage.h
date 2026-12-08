@@ -23,12 +23,7 @@ class ShowInventoryGUIMessage : public Messages::Message
     static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const
     {
-        if ((GetType::s_guard & 1) == 0)
-        {
-            GetType::s_guard = GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
-        return &s_classInfo;
+        return StaticClassInfo();
     }
     virtual Messages::Message *Clone()
     {
@@ -36,11 +31,7 @@ class ShowInventoryGUIMessage : public Messages::Message
     }
     virtual void InitType()
     {
-        if ((GetType::s_guard & 1) == 0)
-        {
-            GetType::s_guard = GetType::s_guard | 1;
-            Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
-        }
+        StaticClassInfo();
     }
     virtual void Read(Messages::DataStream *ar);
     virtual ECBase::ECString *GetName()
@@ -51,10 +42,6 @@ class ShowInventoryGUIMessage : public Messages::Message
     bool showContainer;
     unsigned int containerId;
     bool canAddItemsToContainer;
-    static ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };
 } // namespace GUI

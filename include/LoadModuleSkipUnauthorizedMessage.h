@@ -18,10 +18,6 @@ class LoadModuleSkipUnauthorizedMessage : public Messages::Message
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     static Messages::Message *Create();
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
 };

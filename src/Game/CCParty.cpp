@@ -92,22 +92,12 @@ template <> std::vector<CCPartyBoolAttr> &std::vector<CCPartyBoolAttr>::operator
 class CCObject;
 namespace Messages { class Observable; }
 
-unsigned int ApplyPartyPickerChangesMessage::GetType::s_guard;
-unsigned int SelectCharacterMessage::GetType::s_guard;
-unsigned int SelectPartyMemberIndexMessage::GetType::s_guard;
-unsigned int ToggleFullPartySelectMessage::GetType::s_guard;
-unsigned int ToggleHoldPartyMessage::GetType::s_guard;
-unsigned int ToggleRunWalkMessage::GetType::s_guard;
-
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 Messages::ClassInfo FocusCameraOnObject::s_classInfo = {-1, 0};
-unsigned int FocusCameraOnObject::GetType::s_guard;
 Messages::ClassInfo HideAlertMessage::s_classInfo = {-1, 0};
-unsigned int HideAlertMessage::GetType::s_guard;
 Messages::ClassInfo HideUberAlertMessage::s_classInfo = {-1, 0};
-unsigned int HideUberAlertMessage::GetType::s_guard;
 Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 
 extern const unsigned int DAT_00B0577C = 0U;
@@ -415,37 +405,16 @@ inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ow
 // FUNCTION: 0x0062EAB0
 Messages::ClassInfo *FocusCameraOnObject::GetType() const
 {
-    if ((FocusCameraOnObject::GetType::s_guard & 1) == 0)
-    {
-        FocusCameraOnObject::GetType::s_guard = FocusCameraOnObject::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0062EAF0_FocusCameraOnObject_InitType.cpp
 // FUNCTION: 0x0062EAF0
 void FocusCameraOnObject::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -610,23 +579,14 @@ ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
 // FUNCTION: 0x0062EEE0
 Messages::ClassInfo *HideAlertMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0062EF10_HideAlertMessage_InitType.cpp
 // FUNCTION: 0x0062EF10
 void HideAlertMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
@@ -639,23 +599,14 @@ void HideAlertMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x0062EF30
 Messages::ClassInfo *HideUberAlertMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0062EF60_HideUberAlertMessage_InitType.cpp
 // FUNCTION: 0x0062EF60
 void HideUberAlertMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // Inline linkage keeps VC8 from propagating the callee's register usage into

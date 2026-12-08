@@ -102,8 +102,6 @@ void __cdecl SetTextureQuality(int level);
 #include "SmartData/AttributeFormatters.h"
 #include "String/String.h"
 
-unsigned int RestoreDefaultsMessage::GetType::s_guard;
-unsigned int SetClientOptionMessage::GetType::s_guard;
 #ifdef CreateDirectory
 #undef CreateDirectory
 #endif
@@ -224,34 +222,14 @@ bool __cdecl CClientOptions::CompareResolutions(const std::pair<int, int> &a, co
 // FUNCTION: 0x005DD6D0
 Messages::ClassInfo *SetClientOptionMessage::GetType() const
 {
-    if ((SetClientOptionMessage::GetType::s_guard & 1) == 0)
-    {
-        SetClientOptionMessage::GetType::s_guard = SetClientOptionMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x005DD710_RestoreDefaultsMessage_GetType.cpp
 // FUNCTION: 0x005DD710
 Messages::ClassInfo *RestoreDefaultsMessage::GetType() const
 {
-    if ((RestoreDefaultsMessage::GetType::s_guard & 1) == 0)
-    {
-        RestoreDefaultsMessage::GetType::s_guard = RestoreDefaultsMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // Inline linkage keeps VC8 from propagating the callee's register usage into

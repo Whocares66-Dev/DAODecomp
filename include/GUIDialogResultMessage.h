@@ -7,11 +7,7 @@ class GUIDialogResultMessage : public Messages::Message
   public:
     GUIDialogResultMessage();
     GUIDialogResultMessage(const GUIDialogResultMessage &other);
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

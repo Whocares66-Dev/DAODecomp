@@ -100,21 +100,6 @@ Messages::ClassInfo GUIDialogResultMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo LoadModuleSkipUnauthorizedMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
 
-unsigned int SaveGameMessage::GetType::s_guard;
-unsigned int ResumeGameMessage::GetType::s_guard;
-unsigned int LoadExternalSaveMessage::GetType::s_guard;
-unsigned int GUIDialogResultMessage::GetType::s_guard;
-unsigned int LoadModuleSkipUnauthorizedMessage::GetType::s_guard;
-
-static inline void LinkGameMessageParent()
-{
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-}
-
 #ifdef CreateFile
 #undef CreateFile
 #endif
@@ -234,37 +219,16 @@ SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), slot(0), kind(0), 
 // FUNCTION: 0x005D4170
 Messages::ClassInfo *SaveGameMessage::GetType() const
 {
-    if ((SaveGameMessage::GetType::s_guard & 1) == 0)
-    {
-        SaveGameMessage::GetType::s_guard = SaveGameMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x005D41B0_SaveGameMessage_InitType.cpp
 // FUNCTION: 0x005D41B0
 void SaveGameMessage::InitType()
 {
-    if ((SaveGameMessage::GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        SaveGameMessage::GetType::s_guard = SaveGameMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -298,37 +262,16 @@ void CClientExoApp::DestroyInstance()
 // FUNCTION: 0x005D42E0
 Messages::ClassInfo *ResumeGameMessage::GetType() const
 {
-    if ((ResumeGameMessage::GetType::s_guard & 1) == 0)
-    {
-        ResumeGameMessage::GetType::s_guard = ResumeGameMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x005D4320_ResumeGameMessage_InitType.cpp
 // FUNCTION: 0x005D4320
 void ResumeGameMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -342,29 +285,16 @@ LoadExternalSaveMessage::LoadExternalSaveMessage() : Messages::GameMessage()
 // FUNCTION: 0x005D43E0
 Messages::ClassInfo *LoadExternalSaveMessage::GetType() const
 {
-    if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0)
-    {
-        LoadExternalSaveMessage::GetType::s_guard = LoadExternalSaveMessage::GetType::s_guard | 1;
-        LinkGameMessageParent();
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x005D4420_LoadExternalSaveMessage_InitType.cpp
 // FUNCTION: 0x005D4420
 void LoadExternalSaveMessage::InitType()
 {
-    if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        LoadExternalSaveMessage::GetType::s_guard = LoadExternalSaveMessage::GetType::s_guard | 1;
-        LinkGameMessageParent();
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -478,22 +408,13 @@ GUIDialogResultMessage::GUIDialogResultMessage() : result(0)
 // FUNCTION: 0x005D48E0
 Messages::ClassInfo *GUIDialogResultMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x005D4910
 void GUIDialogResultMessage::InitType()
 {
-    if ((GUIDialogResultMessage::GetType::s_guard & 1) == 0)
-    {
-        GUIDialogResultMessage::GetType::s_guard = GUIDialogResultMessage::GetType::s_guard | 1;
-        GUIDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x005D4930
@@ -506,23 +427,14 @@ GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage &oth
 // FUNCTION: 0x005D4A00
 Messages::ClassInfo *LoadModuleSkipUnauthorizedMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x005D4A30_LoadModuleSkipUnauthorizedMessage_InitType.cpp
 // FUNCTION: 0x005D4A30
 void LoadModuleSkipUnauthorizedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x005D4A50

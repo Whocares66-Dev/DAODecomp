@@ -11,15 +11,11 @@ class RunClientScriptMessage : public GUIMessage
     RunClientScriptMessage();
     RunClientScriptMessage(const RunClientScriptMessage &other);
     virtual Messages::ClassInfo *GetType() const;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(GUI::GUIMessage::StaticClassInfo())
     ECBase::ECString name;
 };
 } // namespace GUI

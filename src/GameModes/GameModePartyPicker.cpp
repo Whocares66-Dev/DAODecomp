@@ -110,10 +110,6 @@ Messages::ClassInfo PanCameraLeftMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo PanCameraRightMessage::s_classInfo = {-1, 0};
 
-unsigned int PanCameraLeftMessage::GetType::s_guard;
-
-unsigned int PanCameraRightMessage::GetType::s_guard;
-
 extern LodManager g_lodManager;
 
 typedef ECBase::ECDynArray<GameModePartyPicker::StageEntry> StageEntryArray;
@@ -236,54 +232,23 @@ void GameModePartyPicker::StageEntry::SetTint(Vector3 color, float amount)
 // FUNCTION: 0x007654B0
 Messages::ClassInfo *SubmitPartyChangesMessage::GetType() const
 {
-    if ((SubmitPartyChangesMessage::GetType::s_guard & 1) == 0)
-    {
-        SubmitPartyChangesMessage::GetType::s_guard = SubmitPartyChangesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007654F0_ExitPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x007654F0
 Messages::ClassInfo *ExitPartyPickerMessage::GetType() const
 {
-    if ((ExitPartyPickerMessage::GetType::s_guard & 1) == 0)
-    {
-        ExitPartyPickerMessage::GetType::s_guard = ExitPartyPickerMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x00765530_ExitPartyPickerMessage_InitType.cpp
 // FUNCTION: 0x00765530
 void ExitPartyPickerMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -291,37 +256,16 @@ void ExitPartyPickerMessage::InitType()
 // FUNCTION: 0x00765590
 Messages::ClassInfo *UnselectPartyMemberMessage::GetType() const
 {
-    if ((UnselectPartyMemberMessage::GetType::s_guard & 1) == 0)
-    {
-        UnselectPartyMemberMessage::GetType::s_guard = UnselectPartyMemberMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007655D0_UnselectPartyMemberMessage_InitType.cpp
 // FUNCTION: 0x007655D0
 void UnselectPartyMemberMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 
@@ -336,17 +280,7 @@ void UnselectPartyMemberMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x00765650
 Messages::ClassInfo *ClearPartyPickerMessage::GetType() const
 {
-    if ((ClearPartyPickerMessage::GetType::s_guard & 1) == 0)
-    {
-        ClearPartyPickerMessage::GetType::s_guard = ClearPartyPickerMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x007657C0

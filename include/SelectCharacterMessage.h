@@ -21,9 +21,5 @@ class SelectCharacterMessage : public Messages::GameMessage
     virtual void vf24(int, int);
     virtual void vf28(int);
     unsigned int characterId; // +0x4
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
 };

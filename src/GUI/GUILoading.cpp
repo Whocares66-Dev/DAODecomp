@@ -33,8 +33,6 @@ SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalSt
 
 Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
 
-unsigned int FadeCompleteMessage::GetType::s_guard;
-
 Messages::ClassInfo GUI::GUIFadeToBlackLoading::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x007280B0
@@ -95,37 +93,16 @@ void GUI::GUICustomLoading::Close()
 // FUNCTION: 0x007282B0
 Messages::ClassInfo *FadeCompleteMessage::GetType() const
 {
-    if ((FadeCompleteMessage::GetType::s_guard & 1) == 0)
-    {
-        FadeCompleteMessage::GetType::s_guard = FadeCompleteMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x007282F0_FadeCompleteMessage_InitType.cpp
 // FUNCTION: 0x007282F0
 void FadeCompleteMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
+    if (StaticClassInfo()->id == -1)
     {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
-    {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        Messages::GameMessage::StaticClassInfo();
     }
 }
 

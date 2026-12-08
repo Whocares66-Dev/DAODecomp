@@ -19,9 +19,5 @@ class AttachRuneToItemMessage : public Messages::GameMessage
     static Messages::Message *Create();
     unsigned int runeItemId;
     unsigned int slotIndex;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
 };

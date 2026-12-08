@@ -14,11 +14,7 @@ class ShowItemExamineMessage : public Messages::Message
     virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName();
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     ECBase::ECString name;
     bool flag20;
     bool flag21;

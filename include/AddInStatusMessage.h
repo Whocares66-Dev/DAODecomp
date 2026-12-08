@@ -6,10 +6,6 @@ namespace Messages { struct ClassInfo; }
 class AddInStatusMessage : public Messages::Message
 {
   public:
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
     AddInStatusMessage();
     AddInStatusMessage(const AddInStatusMessage &other);
     virtual Messages::ClassInfo *GetType() const;
@@ -19,5 +15,5 @@ class AddInStatusMessage : public Messages::Message
     virtual ECBase::ECString *GetName();
     ECBase::ECString name;
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };

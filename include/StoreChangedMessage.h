@@ -13,9 +13,5 @@ class StoreChangedMessage : public Messages::Message
     {
     }
     virtual ECBase::ECString *GetName(); // new slot 6, matched, 0x00729220
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };

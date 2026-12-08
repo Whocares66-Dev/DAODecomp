@@ -18,10 +18,6 @@ class ValidateActionMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static Messages::Message *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     int data4;
 };

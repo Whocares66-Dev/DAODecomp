@@ -18,10 +18,6 @@ class UnequipItemMessage : public Messages::GameMessage
     virtual void vf24(int, int, int, int);
     virtual void vf28(int, int);
     virtual void vf2C(int);
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     unsigned int itemId;
 };

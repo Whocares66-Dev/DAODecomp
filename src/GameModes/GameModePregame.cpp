@@ -66,9 +66,6 @@ extern CClientExoApp *g_clientExoApp;
 #include "IGUISystem.h"
 #include "GUI/GUICredits.h"
 
-unsigned int RefreshCreditEntriesMessage::GetType::s_guard;
-unsigned int ShowCreditsMessage::GetType::s_guard;
-
 namespace ECBase
 {
 template <>
@@ -128,34 +125,14 @@ bool GameModePregame::AcceptData(GameModeData *data)
 // FUNCTION: 0x0064CA70
 Messages::ClassInfo *RefreshCreditEntriesMessage::GetType() const
 {
-    if ((RefreshCreditEntriesMessage::GetType::s_guard & 1) == 0)
-    {
-        RefreshCreditEntriesMessage::GetType::s_guard = RefreshCreditEntriesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // From src/Messaging/0x0064CAB0_ShowCreditsMessage_GetType.cpp
 // FUNCTION: 0x0064CAB0
 Messages::ClassInfo *ShowCreditsMessage::GetType() const
 {
-    if ((ShowCreditsMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowCreditsMessage::GetType::s_guard = ShowCreditsMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // Inline linkage keeps VC8 from propagating the callee's register usage into

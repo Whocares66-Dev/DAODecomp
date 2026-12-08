@@ -19,9 +19,5 @@ class ConfirmPurchaseMessage : public Messages::Message
     virtual Messages::Message *Clone();
     virtual void InitType();
     static ConfirmPurchaseMessage *Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };

@@ -17,12 +17,8 @@ class EnableKeyRemappingMessage : public Messages::GameMessage
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    static Messages::ClassInfo s_classInfo;
+    DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     ECBase::ECString name;
     unsigned int bindingSlot;
     static Messages::Message *Create();
-    struct GetType
-    {
-        static unsigned int s_guard;
-    };
 };

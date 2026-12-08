@@ -52,98 +52,59 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 Messages::ClassInfo GUI::DialogBoxClosedMessage::s_classInfo = {-1, 0};
-unsigned int GUI::DialogBoxClosedMessage::GetType::s_guard;
 
 Messages::ClassInfo RefreshBalanceAndEntitlementsMessage::s_classInfo = {-1, 0};
-unsigned int RefreshBalanceAndEntitlementsMessage::GetType::s_guard;
 
 Messages::ClassInfo OpenTechnicalHelpMessage::s_classInfo = {-1, 0};
-unsigned int OpenTechnicalHelpMessage::GetType::s_guard;
 
 Messages::ClassInfo BuyDownloadMessage::s_classInfo = {-1, 0};
-unsigned int BuyDownloadMessage::GetType::s_guard;
 
 Messages::ClassInfo InstallContentMessage::s_classInfo = {-1, 0};
-unsigned int InstallContentMessage::GetType::s_guard;
 
 Messages::ClassInfo DisplayInformationDialogMessage::s_classInfo = {-1, 0};
-unsigned int DisplayInformationDialogMessage::GetType::s_guard;
 
 Messages::ClassInfo RetryDownloadOrInstallMessage::s_classInfo = {-1, 0};
-unsigned int RetryDownloadOrInstallMessage::GetType::s_guard;
 
 Messages::ClassInfo SetOfferSeenMessage::s_classInfo = {-1, 0};
-unsigned int SetOfferSeenMessage::GetType::s_guard;
 
 Messages::ClassInfo SetAddInSeenMessage::s_classInfo = {-1, 0};
-unsigned int SetAddInSeenMessage::GetType::s_guard;
 
 Messages::ClassInfo UpdateGameMessage::s_classInfo = {-1, 0};
-unsigned int UpdateGameMessage::GetType::s_guard;
 
 // FUNCTION: 0x004B24A0
 Messages::ClassInfo *GUI::DialogBoxClosedMessage::GetType() const
 {
-    if ((GUI::DialogBoxClosedMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::DialogBoxClosedMessage::GetType::s_guard = GUI::DialogBoxClosedMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B24D0
 void GUI::DialogBoxClosedMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x004B24F0
 Messages::ClassInfo *RefreshBalanceAndEntitlementsMessage::GetType() const
 {
-    if ((RefreshBalanceAndEntitlementsMessage::GetType::s_guard & 1) == 0)
-    {
-        RefreshBalanceAndEntitlementsMessage::GetType::s_guard =
-            RefreshBalanceAndEntitlementsMessage::GetType::s_guard | 1;
-        RefreshBalanceAndEntitlementsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &RefreshBalanceAndEntitlementsMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2520
 void RefreshBalanceAndEntitlementsMessage::InitType()
 {
-    if ((RefreshBalanceAndEntitlementsMessage::GetType::s_guard & 1) == 0)
-    {
-        RefreshBalanceAndEntitlementsMessage::GetType::s_guard =
-            RefreshBalanceAndEntitlementsMessage::GetType::s_guard | 1;
-        RefreshBalanceAndEntitlementsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2540
 Messages::ClassInfo *OpenTechnicalHelpMessage::GetType() const
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2570
 void OpenTechnicalHelpMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2590
@@ -154,22 +115,13 @@ BuyDownloadMessage::BuyDownloadMessage()
 // FUNCTION: 0x004B25F0
 Messages::ClassInfo *BuyDownloadMessage::GetType() const
 {
-    if ((BuyDownloadMessage::GetType::s_guard & 1) == 0)
-    {
-        BuyDownloadMessage::GetType::s_guard = BuyDownloadMessage::GetType::s_guard | 1;
-        BuyDownloadMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &BuyDownloadMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2620
 void BuyDownloadMessage::InitType()
 {
-    if ((BuyDownloadMessage::GetType::s_guard & 1) == 0)
-    {
-        BuyDownloadMessage::GetType::s_guard = BuyDownloadMessage::GetType::s_guard | 1;
-        BuyDownloadMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2640
@@ -186,22 +138,13 @@ void BuyDownloadMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x004B26B0
 Messages::ClassInfo *InstallContentMessage::GetType() const
 {
-    if ((InstallContentMessage::GetType::s_guard & 1) == 0)
-    {
-        InstallContentMessage::GetType::s_guard = InstallContentMessage::GetType::s_guard | 1;
-        InstallContentMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &InstallContentMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B26E0
 void InstallContentMessage::InitType()
 {
-    if ((InstallContentMessage::GetType::s_guard & 1) == 0)
-    {
-        InstallContentMessage::GetType::s_guard = InstallContentMessage::GetType::s_guard | 1;
-        InstallContentMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // the exe folds this body with 0x00774030
@@ -213,22 +156,13 @@ void InstallContentMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x004B2700
 Messages::ClassInfo *DisplayInformationDialogMessage::GetType() const
 {
-    if ((DisplayInformationDialogMessage::GetType::s_guard & 1) == 0)
-    {
-        DisplayInformationDialogMessage::GetType::s_guard |= 1;
-        DisplayInformationDialogMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &DisplayInformationDialogMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2730
 void DisplayInformationDialogMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
@@ -240,22 +174,13 @@ void DisplayInformationDialogMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x004B2750
 Messages::ClassInfo *RetryDownloadOrInstallMessage::GetType() const
 {
-    if ((RetryDownloadOrInstallMessage::GetType::s_guard & 1) == 0)
-    {
-        RetryDownloadOrInstallMessage::GetType::s_guard = RetryDownloadOrInstallMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2780
 void RetryDownloadOrInstallMessage::InitType()
 {
-    if ((GetType::s_guard & 1) == 0)
-    {
-        GetType::s_guard = GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
@@ -267,22 +192,13 @@ void RetryDownloadOrInstallMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x004B27A0
 Messages::ClassInfo *SetOfferSeenMessage::GetType() const
 {
-    if ((SetOfferSeenMessage::GetType::s_guard & 1) == 0)
-    {
-        SetOfferSeenMessage::GetType::s_guard = SetOfferSeenMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B27D0
 void SetOfferSeenMessage::InitType()
 {
-    if ((SetOfferSeenMessage::GetType::s_guard & 1) == 0)
-    {
-        SetOfferSeenMessage::GetType::s_guard = SetOfferSeenMessage::GetType::s_guard | 1;
-        SetOfferSeenMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
@@ -294,22 +210,13 @@ void SetOfferSeenMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x004B27F0
 Messages::ClassInfo *SetAddInSeenMessage::GetType() const
 {
-    if ((SetAddInSeenMessage::GetType::s_guard & 1) == 0)
-    {
-        SetAddInSeenMessage::GetType::s_guard = SetAddInSeenMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2820
 void SetAddInSeenMessage::InitType()
 {
-    if ((SetAddInSeenMessage::GetType::s_guard & 1) == 0)
-    {
-        SetAddInSeenMessage::GetType::s_guard = SetAddInSeenMessage::GetType::s_guard | 1;
-        SetAddInSeenMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
@@ -321,22 +228,13 @@ void SetAddInSeenMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x004B2840
 Messages::ClassInfo *UpdateGameMessage::GetType() const
 {
-    if ((UpdateGameMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdateGameMessage::GetType::s_guard |= 1;
-        UpdateGameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &UpdateGameMessage::s_classInfo;
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2870
 void UpdateGameMessage::InitType()
 {
-    if ((UpdateGameMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdateGameMessage::GetType::s_guard |= 1;
-        UpdateGameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    StaticClassInfo();
 }
 
 // FUNCTION: 0x004B2890
