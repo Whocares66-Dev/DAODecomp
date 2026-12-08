@@ -5,6 +5,7 @@
 #include "Quaternion.h"
 #include "Resources.h"
 #include "ECBase/ECString.h"
+#include "Conversation.h"
 
 namespace ECBase
 {
@@ -112,9 +113,9 @@ class CutscenePlayer
     // string of its first array, the id from the second, and true).
     bool BindObjectIdToActorByTag(const ECBase::ECString &tag, int objectId,
                                   bool putBack);        // 0x007E3390
-    void *FindConversationParticipant(unsigned int id); // 0x007CD120
+    Conversation::Participant *FindConversationParticipant(unsigned int id); // 0x007CD120
     bool IsFinished();                                  // 0x007CD290
-    void SetStage(void *position, void *orientation);   // 0x007CDC40
+    void SetStage(void *position, const Quaternion *orientation);   // 0x007CDC40
     void GetCameraView(void *outPosition, void *outOrientation,
                        float *outFov); // 0x007CDC90
     EC::Cutscene::Actor *FindActorJumpedToPlaceAt(const ECBase::ECString &tag,
@@ -141,7 +142,7 @@ class CutscenePlayer
                           std::vector<float> &outTimes);        // 0x007DA0F0
     void *AddActor(void *gff4Struct);                           // 0x007E0D20
     void SortActors();                                          // 0x007E2D70
-    void SetView(void *position, void *orientation, float fov); // 0x007CD050
+    void SetView(const Math::Vector4f *position, const Quaternion *orientation, float fov); // 0x007CD050
     void Step(float dt, bool playAll);                          // 0x007DD4C0
     bool Start();                                               // 0x007CD0D0
     void Skip();                                                // 0x007CD0F0

@@ -149,7 +149,7 @@ class __declspec(align(16)) Actor
     Action *CreateAction(Gff4::StructReader *reader);                   // 0x007DDAA0
     void DetachCrust(int hostActorId, int crustActorId);                // 0x007D4410
     void DispatchMappedCreatureAnimationSounds();                       // 0x007CE560
-    void *FindConversationParticipant();                                // 0x007CD250
+    Conversation::Participant *FindConversationParticipant();                                // 0x007CD250
     bool FindFollowerAniHackEntry(void **outEntry);                     // 0x007E2210
     void ForceModelLevel(AnimBase *modelHolder);                        // 0x007CD160
     CAppearance *GetAppearanceRecord();                                 // 0x007CE5A0
@@ -164,7 +164,7 @@ class __declspec(align(16)) Actor
     Graphics::IBaseObject *GetModelHandle();                            // 0x007D0640
     void GetModelPlacement(Math::Vector4f *position, Quaternion *rotation, Quaternion *third,
                            bool resetFirst);                // 0x007D07A0
-    void *GetOrientation(void *outQuaternion);              // 0x007CDEA0
+    Quaternion *GetOrientation(Quaternion *outQuaternion);              // 0x007CDEA0
     Math::Vector4f GetPosition();                           // 0x007CDD30
     Quaternion GetStageLocalOrientation();                  // 0x007CF6F0
     float *GetStageLocalOrientation(float *out);            // 0x007CF6F0

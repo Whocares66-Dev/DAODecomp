@@ -923,14 +923,13 @@ void CutscenePlayer::SetStageSpeaker(unsigned int speakerId)
 }
 
 // FUNCTION: 0x007CD050
-void CutscenePlayer::SetView(void *position, void *orientation, float fov)
+void CutscenePlayer::SetView(const Math::Vector4f *position, const Quaternion *orientation, float fov)
 {
-    *(__m128 *)&viewPosition = *(__m128 *)position;
-    float *o = (float *)orientation;
-    viewOrientation.x = o[0];
-    viewOrientation.y = o[1];
-    viewOrientation.z = o[2];
-    viewOrientation.w = o[3];
+    viewPosition.v = position->v;
+    viewOrientation.x = orientation->x;
+    viewOrientation.y = orientation->y;
+    viewOrientation.z = orientation->z;
+    viewOrientation.w = orientation->w;
     viewFov = fov;
 }
 
@@ -965,7 +964,7 @@ void CutscenePlayer::Skip()
 }
 
 // FUNCTION: 0x007CD120
-void *CutscenePlayer::FindConversationParticipant(unsigned int id)
+Conversation::Participant *CutscenePlayer::FindConversationParticipant(unsigned int id)
 {
     if (conversation != 0)
     {
@@ -1017,7 +1016,7 @@ void EC::Cutscene::Actor::ClearUnmaskedSlots(CAppearance *appearance)
 }
 
 // FUNCTION: 0x007CD250
-void *EC::Cutscene::Actor::FindConversationParticipant()
+Conversation::Participant *EC::Cutscene::Actor::FindConversationParticipant()
 {
     return player->FindConversationParticipant(mappedCreatureId);
 }
@@ -1214,16 +1213,15 @@ inline EC::Cutscene::Actor::ClipRecord *std::_Find(EC::Cutscene::Actor::ClipReco
 }
 
 // FUNCTION: 0x007CDC40
-void CutscenePlayer::SetStage(void *position, void *orientation)
+void CutscenePlayer::SetStage(void *position, const Quaternion *orientation)
 {
     if (stageResRef.size() != 0)
     {
         *(__m128 *)&stagePosition = *(__m128 *)position;
-        float *o = (float *)orientation;
-        stageOrientation.x = o[0];
-        stageOrientation.y = o[1];
-        stageOrientation.z = o[2];
-        stageOrientation.w = o[3];
+        stageOrientation.x = orientation->x;
+        stageOrientation.y = orientation->y;
+        stageOrientation.z = orientation->z;
+        stageOrientation.w = orientation->w;
     }
 }
 
@@ -1336,7 +1334,7 @@ void EC::Cutscene::Actor::SetOrientation(const Quaternion &quaternion, bool stor
 }
 
 // FUNCTION: 0x007CDEA0
-void *EC::Cutscene::Actor::GetOrientation(void *outQuaternion)
+Quaternion *EC::Cutscene::Actor::GetOrientation(Quaternion *outQuaternion)
 {
     if (mappedCreatureId != 0xffffffff)
     {
@@ -1345,8 +1343,7 @@ void *EC::Cutscene::Actor::GetOrientation(void *outQuaternion)
             CCCreature *creature = GetMappedCreature();
             if (creature != 0)
             {
-                void *q = outQuaternion;
-                creature->GetAnimation()->GetOrientation(q);
+                creature->GetAnimation()->GetOrientation(outQuaternion);
                 return outQuaternion;
             }
         }
@@ -1355,9 +1352,8 @@ void *EC::Cutscene::Actor::GetOrientation(void *outQuaternion)
     {
         if (model != 0)
         {
-            Quaternion *q = static_cast<Quaternion *>(outQuaternion);
-            __assume(q != 0);
-            new (q) Quaternion(model->GetOrientation());
+            __assume(outQuaternion != 0);
+            new (outQuaternion) Quaternion(model->GetOrientation());
             return outQuaternion;
         }
         if (assembledEntity != 0)
@@ -1366,11 +1362,10 @@ void *EC::Cutscene::Actor::GetOrientation(void *outQuaternion)
             return outQuaternion;
         }
     }
-    float *o = (float *)outQuaternion;
-    o[0] = 0.0f;
-    o[1] = 0.0f;
-    o[2] = 0.0f;
-    o[3] = 1.0f;
+    outQuaternion->x = 0.0f;
+    outQuaternion->y = 0.0f;
+    outQuaternion->z = 0.0f;
+    outQuaternion->w = 1.0f;
     return outQuaternion;
 }
 
@@ -1608,7 +1603,7 @@ void EC::Cutscene::Actor::ResetModel()
 void EC::Cutscene::Actor::UpdatePoseTransition()
 {
     transitionClip.Assign(L"");
-    Conversation::Participant *p = static_cast<Conversation::Participant *>(FindConversationParticipant());
+    Conversation::Participant *p = FindConversationParticipant();
     if (p != 0)
     {
         if (p->poseId != -1)
@@ -2198,7 +2193,7 @@ Quaternion EC::Cutscene::Actor::GetStageLocalOrientation()
     Quaternion out;
     Quaternion inv;
     Quaternion::Multiply(&out, *player->stageOrientation.Conjugate(&inv),
-                         *static_cast<Quaternion *>(GetOrientation(&local_20)));
+                         *GetOrientation(&local_20));
     return out;
 }
 
@@ -2271,8 +2266,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                 {
                     voiceEvent->Set3DPosition(
                         (&static_cast<const Math::Vector4f &>(actor->GetPosition())));
-                    voiceEvent->SetOrientationFromQuat(static_cast<float *>(actor->GetOrientation(
-                        const_cast<Quaternion *>(&static_cast<const Quaternion &>(Quaternion())))));
+                    voiceEvent->SetOrientationFromQuat(&actor->GetOrientation(&Quaternion())->x);
                     if (!voiceEvent->IsPlaying(true) && voiceEvent->Start(0, false))
                         isSpeaking = true;
                 }
@@ -2637,7 +2631,7 @@ void EC::Cutscene::Actor::GetModelPlacement(Math::Vector4f *position, Quaternion
         if (rotation != 0)
         {
             __declspec(align(16)) Quaternion tmp;
-            Quaternion *p = (Quaternion *)GetOrientation(&tmp);
+            Quaternion *p = GetOrientation(&tmp);
             rotation->x = p->x;
             rotation->y = p->y;
             rotation->z = p->z;
@@ -4528,8 +4522,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
             entity->SetRootWeightById(1, 1.0f - w, -1.0f);
             entity->SetWeight(&player->blendtreeName, w, -1.0f, &player->blendtreeName);
         }
-        Conversation::Participant *participant =
-            static_cast<Conversation::Participant *>(FindConversationParticipant());
+        Conversation::Participant *participant = FindConversationParticipant();
         if (participant)
             participant->poseTime = clipTime;
     }
@@ -4892,15 +4885,14 @@ void CutscenePlayer::Step(float dt, bool playAll)
     {
         float fov = cameraActor->fov;
         {
-            Math::Vector4f orient;
-            SetView(const_cast<Math::Vector4f *>(&static_cast<const Math::Vector4f &>(cameraActor->GetPosition())),
+            Quaternion orient;
+            SetView(&static_cast<const Math::Vector4f &>(cameraActor->GetPosition()),
                     cameraActor->GetOrientation(&orient), fov);
         }
         SoundManager::Get()->SetListenerPosition(&static_cast<const Math::Vector4f &>(cameraActor->GetPosition()), 0);
         {
-            Math::Vector4f orient;
-            SoundManager::Get()->SetListenerOrientationFromQuat(
-                static_cast<float *>(cameraActor->GetOrientation(&orient)));
+            Quaternion orient;
+            SoundManager::Get()->SetListenerOrientationFromQuat(&cameraActor->GetOrientation(&orient)->x);
         }
         if (state == 5)
         {
@@ -5126,7 +5118,7 @@ void EC::Cutscene::Actor::Reset()
         actions[k]->firstFrame = true;
     }
     LookAt *lk = GetLookAt();
-    void *p = FindConversationParticipant();
+    Conversation::Participant *p = FindConversationParticipant();
     if (p == 0 && lk != 0)
     {
         lk->ResetToNeutralNoRestart();
