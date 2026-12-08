@@ -3689,7 +3689,7 @@ void CCArea::WriteToSave()
                 soundObjects.push_back(obj->AsSoundObject());
             }
         }
-        Gff4::RefOut generic;
+        Gff4::GenericBlockRef generic;
         if (area.HasField(Gff4::FieldId::SavegameAreaMinCreatureImportance))
             area.SetInt32(Gff4::FieldId::SavegameAreaMinCreatureImportance, importanceFilter);
         WriteObjectList(creaturesField, creatureObjects, current);
@@ -3701,10 +3701,9 @@ void CCArea::WriteToSave()
                 generic = triggersField.GetGenericListElement(i);
                 if (generic.block)
                 {
-                    Gff4::BlockRef &ref = reinterpret_cast<Gff4::BlockRef &>(generic);
-                    ref.NewStructBlock(triggerObjects[i]->GetDataClass());
+                    generic.NewStructBlock(triggerObjects[i]->GetDataClass());
                     Gff4::BlockRef item;
-                    current = *ref.ResolveStruct(&item);
+                    current = *generic.ResolveStruct(&item);
                     if (current.block)
                         triggerObjects[i]->SaveToStruct(&current);
                 }
@@ -5078,7 +5077,7 @@ int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructP
         Gff4::BlockRef current;
         genericList = *save->GetGenericListField(&current, Gff4::FieldId::SavegameAreaTriggers);
         structList = *save->GetStructListField(&current, Gff4::FieldId::SavegameAreaTriggers);
-        Gff4::RefOut generic;
+        Gff4::GenericBlockRef generic;
         Gff4::BlockRef record(0, 0, 0);
         unsigned int count = 0;
         if (genericList.block)
@@ -5098,7 +5097,7 @@ int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructP
                     if (generic.block)
                     {
                         Gff4::BlockRef resolved;
-                        Gff4::BlockRef *value = reinterpret_cast<Gff4::BlockRef &>(generic).ResolveStruct(&resolved);
+                        Gff4::BlockRef *value = generic.ResolveStruct(&resolved);
                         record.block = value->block;
                         record.blockOffset = value->blockOffset;
                         record.offset = value->offset;

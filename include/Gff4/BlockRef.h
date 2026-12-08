@@ -30,20 +30,38 @@ namespace Gff4
 class Block;
 class Field;
 
-// A generic reference, 8 bytes: a block and an offset. Read from a field
-// (GetGenericRefField 0x004DA0C0) or a generic list's element
-// (GetGenericListElement 0x004DA1C0, which writes only these two words through
-// its hidden return pointer and returns that pointer).
-struct RefOut
+class BlockRef;
+
+// A generic reference, 8 bytes: a block and the offset of a generic slot in it
+// (the slot's type word, bit 30 set for a struct reference, then its child
+// reference at +4). Read from a field (GetGenericRefField 0x004DA0C0) or a generic
+// list's element (GetGenericListElement 0x004DA1C0, which writes only these
+// two words through its hidden return pointer and returns that pointer). The
+// members below read and write only these two words, and every caller passes
+// such an 8-byte value as `this` (AddValueField 0x00702C70's frame holds
+// nothing else).
+struct GenericBlockRef
 {
-    Block *block;
-    unsigned int offset;
-    RefOut() : block(0)
+    Block *block;        // +0x0
+    unsigned int offset; // +0x4
+    GenericBlockRef() : block(0)
     {
     }
-    RefOut(unsigned int o, Block *b) : offset(o), block(b)
+    GenericBlockRef(unsigned int o, Block *b) : offset(o), block(b)
     {
     }
+
+    unsigned int *ReadDword(unsigned int *out);   // 0x004DB360
+    void NewStructBlock(unsigned int structType); // 0x004DD940
+    BlockRef *ResolveStruct(BlockRef *out);       // 0x00642D10
+
+    float GetFloat();                           // 0x00702840
+    int GetInt32();                             // 0x00702870
+    ECBase::ECString GetWideString();           // 0x00702560
+    void SetFloat(float value);                 // 0x00702800
+    void SetInt32(int value);                   // 0x007027C0
+    void SetUInt32(unsigned int value);         // 0x00702B80
+    void SetWideString(ECBase::ECString value); // 0x00702AC0
 };
 
 // A reference field (GetReferenceField 0x00643310): the same three words as a
@@ -129,15 +147,12 @@ class BlockRef
     BlockRef *GetStructFieldRef(BlockRef *outBlockRef,
                                 unsigned int fieldId);                 // 0x00A5A8E0
     BlockRef *GetStructListField(BlockRef *out, unsigned int id);  // 0x004DA040
-    RefOut GetGenericRefField(unsigned int fieldId);               // 0x004DA0C0
+    GenericBlockRef GetGenericRefField(unsigned int fieldId);      // 0x004DA0C0
     BlockRef *GetGenericListField(BlockRef *out, unsigned int id); // 0x004DA130
     Handle GetReferenceField(unsigned int fieldId);                // 0x00643310
-    unsigned int *ReadDword(unsigned int *out);                    // 0x004DB360
     int *GetTypeWord(int *out);                                    // 0x00642E10
-    void NewStructBlock(unsigned int structType);                  // 0x004DD940
 
     // references
-    BlockRef *ResolveStruct(BlockRef *out); // 0x00642D10
     BlockRef ResolveReference();            // 0x00643220
     void AllocateReferenced();          // 0x00642D90
     bool IsReferenceNull();             // 0x00642DC0
@@ -149,7 +164,7 @@ class BlockRef
     bool RemoveListElement(unsigned int index);                  // 0x004DD810
     BlockRef *AppendStructListElement(BlockRef *outRef);              // 0x004DD910
     BlockRef *GetStructListElement(BlockRef *out, unsigned int index); // 0x004DB2E0
-    RefOut GetGenericListElement(unsigned int index);            // 0x004DA1C0
+    GenericBlockRef GetGenericListElement(unsigned int index);         // 0x004DA1C0
     void SetListUInt8(unsigned int index, const unsigned char &value); // 0x004782F0
     unsigned char GetListElementByte(int index);                 // 0x0047C940
     void SetListElementDword(int index, int *value);             // 0x0067BAD0

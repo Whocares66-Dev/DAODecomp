@@ -163,10 +163,10 @@ unsigned char ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
 }
 
 // FUNCTION: 0x00702560
-ECBase::ECString Gff4::GenericRef::GetWideString()
+ECBase::ECString Gff4::GenericBlockRef::GetWideString()
 {
     Block *local = 0;
-    if (block->FindChild(imageSize + 4, &local))
+    if (block->FindChild(offset + 4, &local))
     {
         return StringTable::GetStringAtOffset(local, 0);
     }
@@ -278,17 +278,17 @@ ECBase::ECString ScriptVariableKey::GetName()
 }
 
 // FUNCTION: 0x007027C0
-void Gff4::GenericRef::SetInt32(int value)
+void Gff4::GenericBlockRef::SetInt32(int value)
 {
     File *f = block->file;
     Block *child = f->NewInt32Value(&value);
-    block->SetChild(imageSize + 4, child);
+    block->SetChild(offset + 4, child);
     value = 5;
-    block->WriteUint32(imageSize, (unsigned int *)&value);
+    block->WriteUint32(offset, (unsigned int *)&value);
 }
 
 // FUNCTION: 0x00702800
-void Gff4::GenericRef::SetFloat(float value)
+void Gff4::GenericBlockRef::SetFloat(float value)
 {
     void *child;
     {
@@ -296,16 +296,16 @@ void Gff4::GenericRef::SetFloat(float value)
         float *pv = &value;
         child = f->NewFloatValue(pv);
     }
-    block->SetChild(imageSize + 4, child);
+    block->SetChild(offset + 4, child);
     *(unsigned int *)&value = 8;
-    block->WriteUint32(imageSize, (unsigned int *)&value);
+    block->WriteUint32(offset, (unsigned int *)&value);
 }
 
 // FUNCTION: 0x00702840
-float Gff4::GenericRef::GetFloat()
+float Gff4::GenericBlockRef::GetFloat()
 {
     Block *local = 0;
-    if (block->FindChild(imageSize + 4, &local))
+    if (block->FindChild(offset + 4, &local))
     {
         return *(float *)local->data;
     }
@@ -313,10 +313,10 @@ float Gff4::GenericRef::GetFloat()
 }
 
 // FUNCTION: 0x00702870
-int Gff4::GenericRef::GetInt32()
+int Gff4::GenericBlockRef::GetInt32()
 {
     Block *local = 0;
-    if (block->FindChild(imageSize + 4, &local))
+    if (block->FindChild(offset + 4, &local))
     {
         return *(int *)local->data;
     }
@@ -403,26 +403,26 @@ static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, c
 } // namespace Gff4
 
 // FUNCTION: 0x00702AC0
-void Gff4::GenericRef::SetWideString(ECBase::ECString value)
+void Gff4::GenericBlockRef::SetWideString(ECBase::ECString value)
 {
     Block *owner = block;
     File *file = owner->file;
     const wchar_t *text = value.c_str();
     unsigned int count = wcslen(text) + 1;
     Block *child = NewWideStringBlock(file, count, text);
-    block->SetChild(imageSize + 4, child);
+    block->SetChild(offset + 4, child);
     unsigned int type = 14;
-    block->WriteUint32(imageSize, &type);
+    block->WriteUint32(offset, &type);
 }
 
 // FUNCTION: 0x00702B80
-void Gff4::GenericRef::SetUInt32(unsigned int value)
+void Gff4::GenericBlockRef::SetUInt32(unsigned int value)
 {
     File *f = block->file;
     Block *child = f->NewUInt32Value(&value);
-    block->SetChild(imageSize + 4, child);
+    block->SetChild(offset + 4, child);
     value = 4;
-    block->WriteUint32(imageSize, &value);
+    block->WriteUint32(offset, &value);
 }
 
 // From src/Scripting/0x00702BC0_ScriptVariableTable_WriteValueField.cpp
@@ -456,8 +456,7 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4:
 // FUNCTION: 0x00702C70
 void ScriptVariableTable::AddValueField(ScriptVariable *record, Gff4::BlockRef *saveStruct)
 {
-    Gff4::RefOut field = saveStruct->GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
-    Gff4::GenericRef &ref = *reinterpret_cast<Gff4::GenericRef *>(&field);
+    Gff4::GenericBlockRef ref = saveStruct->GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
     switch (record->type)
     {
     case 1:
@@ -1270,8 +1269,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
                     }
                     unsigned char kind =
                         elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, reinterpret_cast<const unsigned char &>(def));
-                    Gff4::RefOut ref = elem.GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
-                    Gff4::GenericRef &gref = *reinterpret_cast<Gff4::GenericRef *>(&ref);
+                    Gff4::GenericBlockRef gref = elem.GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
                     ScriptVariableKey key(GetDword_0xD0(), &name, 1);
                     switch (kind)
                     {
@@ -1408,7 +1406,7 @@ extern unsigned int g_scriptVarTemplateSVR1;
 
 typedef std::pair<unsigned int, unsigned int> IndexPair;
 
-static __forceinline unsigned int ReadLabel(Gff4::BlockRef &ref)
+static __forceinline unsigned int ReadLabel(Gff4::GenericBlockRef &ref)
 {
     unsigned int word;
     return (*ref.ReadDword(&word) &= ~0x40000000u);
@@ -1444,8 +1442,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                         {
                             for (; j < count; ++j)
                             {
-                                Gff4::RefOut genericRef = list.GetGenericListElement(j);
-                                Gff4::BlockRef &generic = reinterpret_cast<Gff4::BlockRef &>(genericRef);
+                                Gff4::GenericBlockRef generic = list.GetGenericListElement(j);
                                 {
                                     Gff4::BlockRef resolved;
                                     const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);
@@ -1482,8 +1479,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
             {
                 __declspec(align(8)) IndexPair p = missing[i];
                 variable = byType[p.first][p.second];
-                Gff4::RefOut genericRef = list.GetGenericListElement(i + base);
-                Gff4::BlockRef &generic = reinterpret_cast<Gff4::BlockRef &>(genericRef);
+                Gff4::GenericBlockRef generic = list.GetGenericListElement(i + base);
                 generic.NewStructBlock(GetSaveLabelForType(variable.type));
                 {
                     Gff4::BlockRef resolved;
@@ -1523,7 +1519,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef resolved;
-            reinterpret_cast<Gff4::BlockRef &>(list.GetGenericListElement(i)).ResolveStruct(&resolved);
+            list.GetGenericListElement(i).ResolveStruct(&resolved);
             Gff4::BlockRef &element = resolved;
 
             name = element.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString((const wchar_t *)0));

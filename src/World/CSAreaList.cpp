@@ -244,12 +244,12 @@ int CSAreaList::LoadAreas()
 
 // From src/World/0x006FB3A0_CSAreaList_PrepareSaveStructs.cpp
 // A generic list element resolved to the struct it references, as
-// BlockRef::ResolveStruct (0x00642D10) does; inline at its first use below.
-static __forceinline void ResolveListElement(Gff4::BlockRef &element, Gff4::BlockRef &result)
+// GenericBlockRef::ResolveStruct (0x00642D10) does; inline at its first use below.
+static __forceinline void ResolveListElement(Gff4::GenericBlockRef &element, Gff4::BlockRef &result)
 {
     Gff4::Block *child = 0;
     unsigned int flags, value;
-    if (element.block->FindChild(element.blockOffset + 4, &child) &&
+    if (element.block->FindChild(element.offset + 4, &child) &&
         (static_cast<unsigned char>(*element.ReadDword(&flags) >> 30) & 1))
     {
         unsigned int type = (*element.ReadDword(&value) &= 0xbfffffff);
@@ -320,8 +320,8 @@ void CSAreaList::PrepareSaveStructs()
                 record.blockOffset = 0;
                 do
                 {
-                    Gff4::RefOut element = genericList.GetGenericListElement(j);
-                    ResolveListElement(reinterpret_cast<Gff4::BlockRef &>(element), record);
+                    Gff4::GenericBlockRef element = genericList.GetGenericListElement(j);
+                    ResolveListElement(element, record);
                     if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
                     {
                         genericList.RemoveListElement(j);
@@ -365,8 +365,7 @@ void CSAreaList::PrepareSaveStructs()
             BlockRef record(0, 0, 0);
             if (genericList.block)
             {
-                Gff4::RefOut generic = genericList.GetGenericListElement(start + i);
-                BlockRef &element = reinterpret_cast<BlockRef &>(generic);
+                Gff4::GenericBlockRef element = genericList.GetGenericListElement(start + i);
                 element.NewStructBlock(SaveGame::s_areaTemplate);
                 Gff4::BlockRef handle;
                 CopyRef(record, element.ResolveStruct(&handle));

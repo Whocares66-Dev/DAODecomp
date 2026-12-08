@@ -482,7 +482,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int i
 
 // From src/Resources/0x004DA0C0_Gff4_BlockRef_GetGenericRefField.cpp
 // FUNCTION: 0x004DA0C0
-Gff4::RefOut Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
+Gff4::GenericBlockRef Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
 {
     Gff4::TemplateView view;
     Gff4::File *file = block->file;
@@ -492,10 +492,10 @@ Gff4::RefOut Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
         unsigned char hi = (unsigned char)(field->typeWord >> 29);
         if ((hi & 1) != 0 && (field->typeWord & 0xffff) == 0xffff)
         {
-            return Gff4::RefOut(GetFieldOffset(field) + blockOffset, block);
+            return Gff4::GenericBlockRef(GetFieldOffset(field) + blockOffset, block);
         }
     }
-    return Gff4::RefOut();
+    return Gff4::GenericBlockRef();
 }
 
 // From src/Resources/0x004DA130_Gff4_BlockRef_GetGenericListField.cpp
@@ -523,14 +523,14 @@ Gff4::BlockRef *Gff4::BlockRef::GetGenericListField(BlockRef *out, unsigned int 
 
 // From src/Resources/0x004DA1C0_Gff4_BlockRef_GetGenericListElement.cpp
 // FUNCTION: 0x004DA1C0
-Gff4::RefOut Gff4::BlockRef::GetGenericListElement(unsigned int index)
+Gff4::GenericBlockRef Gff4::BlockRef::GetGenericListElement(unsigned int index)
 {
     Gff4::Block *found = 0;
     if (block->FindChild(blockOffset, &found))
     {
-        return Gff4::RefOut(index * 8 + 4, found);
+        return Gff4::GenericBlockRef(index * 8 + 4, found);
     }
-    return Gff4::RefOut();
+    return Gff4::GenericBlockRef();
 }
 
 static inline Gff4::TemplateView MakeTemplateView(Gff4::Template &entry)
@@ -1055,9 +1055,9 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListElement(BlockRef *out, unsigned int
 }
 
 // FUNCTION: 0x004DB360
-unsigned int *Gff4::BlockRef::ReadDword(unsigned int *out)
+unsigned int *Gff4::GenericBlockRef::ReadDword(unsigned int *out)
 {
-    unsigned int v = block->ReadUint32Checked(blockOffset, TypeWord(4));
+    unsigned int v = block->ReadUint32Checked(offset, TypeWord(4));
     *out = v;
     return out;
 }
@@ -2014,13 +2014,13 @@ Gff4::BlockRef *Gff4::BlockRef::AppendStructListElement(BlockRef *outRef)
 
 // From src/Resources/0x004DD940_Gff4_BlockRef_NewStructBlock.cpp
 // FUNCTION: 0x004DD940
-void Gff4::BlockRef::NewStructBlock(unsigned int structType)
+void Gff4::GenericBlockRef::NewStructBlock(unsigned int structType)
 {
     unsigned int typeWord = structType | 0x40000000;
     void *pvVar1 = block->file->NewBlockFwd(TypeWord(typeWord), 0, 0);
-    block->SetChild(blockOffset + 4, pvVar1);
+    block->SetChild(offset + 4, pvVar1);
     structType = typeWord;
-    block->WriteUint32(blockOffset, &structType);
+    block->WriteUint32(offset, &structType);
 }
 
 // FUNCTION: 0x004DDC70 Gff4::File::~File
