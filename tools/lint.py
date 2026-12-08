@@ -252,18 +252,15 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
         for addr, line_no in nonmatching.hack_markers(text).items():
             hack_marks.setdefault(addr, f"{rel}:{line_no}")
 
-        is_upstream_sdk = rel.startswith(("include/EASTL/", "include/EABase/"))
-
-        if rel not in RAW_ASM_ALLOWLIST and not is_upstream_sdk:
+        if rel not in RAW_ASM_ALLOWLIST:
             m = RAW_ASM_RX.search(text)
             if m:
                 line_no = text.count("\n", 0, m.start()) + 1
                 hard_errors.append(f"{rel}:{line_no}: Raw inline __asm: {m.group(0)}")
 
-        if not is_upstream_sdk:
-            hard_errors += _check_include_hygiene(
-                rel, text, p.suffix.lower() in (".cpp", ".c")
-            )
+        hard_errors += _check_include_hygiene(
+            rel, text, p.suffix.lower() in (".cpp", ".c")
+        )
 
         if p.suffix.lower() in (".cpp", ".c"):
             total_cpp += 1
@@ -278,8 +275,8 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
                 else:
                     consolidated_standins.append(rel)
         elif p.suffix.lower() in (".h", ".hpp"):
-            # Exclude VC8 explicit-specialization helper headers and upstream open-source EA SDK headers
-            if p.name != "VC8StringOperations.h" and not is_upstream_sdk:
+            # Exclude VC8 explicit-specialization helper headers
+            if p.name != "VC8StringOperations.h":
                 if workgraph.DIRTY.search(workgraph._strip_decl_only_std(text)):
                     header_standins.append(rel)
 

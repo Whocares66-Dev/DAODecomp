@@ -58,16 +58,13 @@ def third_party(*parts):
 
 
 # Open-source headers the game's code includes, from the ignored third_party/src (BUILD.md section 4; fetched by
-# tools/third_party/fetch_sources.py), in search order: TinyXML 2.5.3, then EASTL. For EASTL, EABase from the 2016
-# EASTL tree comes first (it shadows the 2010 tree's older EABase), then the 2010 EASTL tree (vector, list, string, the
-# fixed containers), then the 2016 tree for the headers the 2010 one lacks (vector_map.h).
-_EASTL_2010 = ("eastl-b76917f2a8e6", "EASTL-b76917f2a8e6348a2dfd9068c4a2e5462ad31461")
-_EASTL_2016 = ("eastl-ef2dac0531b3", "EASTL-ef2dac0531b3cb2cc2a1ff68e5507adfb2579fbf")
+# tools/third_party/fetch_sources.py): TinyXML 2.5.3, and EASTL with EABase (the dao-decomp branch of the EASTL fork,
+# pinned at EASTL_COMMIT; BUILD.md section 4 lists its origins and changes).
+EASTL_COMMIT = "59dbb36532c825de81ceadacaa08325644631c24"
+EASTL_FOLDER = "eastl-dao-" + EASTL_COMMIT[:12]
 THIRD_PARTY_INCLUDE = (
     ("tinyxml-2.5.3", "tinyxml"),
-    _EASTL_2016 + ("test", "packages", "EABase", "include", "Common"),
-    _EASTL_2010 + ("include",),
-    _EASTL_2016 + ("include",),
+    (EASTL_FOLDER, "EASTL-" + EASTL_COMMIT, "include"),
 )
 
 
