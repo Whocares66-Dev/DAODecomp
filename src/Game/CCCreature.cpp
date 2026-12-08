@@ -7488,6 +7488,7 @@ void CCCreature::CreateMeleeRings()
 {
     static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
     static float s_meleeRingOffsetLimit = 0.5f;
+    CCCreature *volatile self = this;
     unsigned int i;
     MeleeRings *rings = &meleeRings;
     rings->DestroyRings();
@@ -7514,7 +7515,7 @@ void CCCreature::CreateMeleeRings()
     else
         f18 = lo;
     f18 = f18 < s_meleeRingOffsetLimit ? (lo < old ? old : lo) : s_meleeRingOffsetLimit;
-    f18 = f18 * 0.6000000238418579; // 0x00B0F500 CCCreature::s_bodyRadiusScale
+    f18 = (volatile float &)f18 * 0.6000000238418579; // 0x00B0F500 CCCreature::s_bodyRadiusScale
     i = 0;
 
     MeleeRing *r = rings->At(0);
@@ -7553,7 +7554,7 @@ void CCCreature::CreateMeleeRings()
 
     for (unsigned int j = 0; j < rings->rings.InlineSize(); ++j)
     {
-        UpdateMeleeRingCentre((int)j);
+        self->UpdateMeleeRingCentre((int)j);
     }
 }
 
