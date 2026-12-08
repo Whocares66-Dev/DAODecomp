@@ -80,7 +80,6 @@ __declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase:
 namespace CharGen
 {
 
-
 } // namespace CharGen
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -130,7 +129,6 @@ extern wchar_t *s_rimNames[2];
 
 extern unsigned s_rimCount;
 
-
 } // namespace CharGen
 
 ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag);
@@ -140,7 +138,6 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag);
 
 namespace XMLParser2
 {
-
 
 } // namespace XMLParser2
 
@@ -1677,8 +1674,7 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
         {
             for (unsigned int index = 0; index < partNames->size(); ++index)
             {
-                if (partNames->At(index)
-                        ->operator!=(storedPartNames->At(index)))
+                if (partNames->At(index)->operator!=(storedPartNames->At(index)))
                 {
                     changed = true;
                     break;
@@ -1698,8 +1694,7 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
     if (changed)
     {
         delete *model;
-        *model = static_cast<GraphicsStructures::Object *>(
-            mgr->CreateMergeObject(partNames, L"", -1, -1, 0));
+        *model = static_cast<GraphicsStructures::Object *>(mgr->CreateMergeObject(partNames, L"", -1, -1, 0));
         *storedPartNames = *partNames;
     }
 }
@@ -2861,8 +2856,7 @@ void GUI::GUIPaperdoll::SetBeard(float value)
     {
         hr = GetHeroRaceGenderIndex();
         cfg = CharGenMorphConfig::Get();
-        *morphRecipe->names.At(3) =
-            *cfg->beards[hr].At(idx);
+        *morphRecipe->names.At(3) = *cfg->beards[hr].At(idx);
         QueueMorphUpdate();
         return;
     }
@@ -3013,10 +3007,8 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
     eyeHeight = -GetMorphTargetWeight(L"UHM_EYE_19a_0") + GetMorphTargetWeight(L"UHM_EYE_20a_0");
     eyeSize = -GetMorphTargetWeight(L"UHM_EYE_09a_0") + GetMorphTargetWeight(L"UHM_EYE_06a_0");
 
-    eyeColor =
-        GetListIndex(*morphRecipe->names2.At(2), CharGenMorphConfig::Get()->eyeColors);
-    eyeShadowColor = GetListIndex(*morphRecipe->names2.At(4),
-                                  CharGenMorphConfig::Get()->eyeShadowColors);
+    eyeColor = GetListIndex(*morphRecipe->names2.At(2), CharGenMorphConfig::Get()->eyeColors);
+    eyeShadowColor = GetListIndex(*morphRecipe->names2.At(4), CharGenMorphConfig::Get()->eyeShadowColors);
     eyeShadowIntensity = 1.0f;
     int index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 1);
     if (index >= 0)
@@ -3276,8 +3268,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
         HeadPreset::ModelWeight *q = &morphRecipe->weights[(unsigned)index];
         if (q->weight > -0.0010000000474974513f)
         {
-            HeadPreset::ModelWeight *r =
-                morphRecipe->weights.At((unsigned)index);
+            HeadPreset::ModelWeight *r = morphRecipe->weights.At((unsigned)index);
             if (r->weight < 0.0010000000474974513f)
             {
                 morphRecipe->weights.RemoveAt((unsigned)index);
@@ -3786,33 +3777,6 @@ void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
             LoadHeadPresetFile(&reader, true);
         }
     }
-}
-
-// Matches 0x00456990 (86B) for external callers (e.g. MapTrail.cpp) of the by-value overload.
-Gff4::ListReader Gff4::StructReader::ReadList(Gff4::Field *valueRef)
-{
-    Gff4::ListReader out;
-    if (valueRef != 0)
-    {
-        int listOffset = *(const int *)(dataPtr + valueRef->offset);
-        if (listOffset != -1)
-        {
-            unsigned int elementType =
-                static_cast<unsigned short>(valueRef->typeWord);
-            Gff4::FileHeader *img = this->image;
-            unsigned int size = imageSize;
-            out.listAddress = (int)img + listOffset + img->dataOffset;
-            out.elementType = elementType;
-            out.imageAddress = (unsigned int)img;
-            out.imageSize = size;
-            return out;
-        }
-    }
-    out.listAddress = 0;
-    out.imageAddress = 0;
-    out.imageSize = 0;
-    out.elementType = -1;
-    return out;
 }
 
 // FUNCTION: 0x0080AC50
