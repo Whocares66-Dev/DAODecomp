@@ -61,17 +61,6 @@ static inline void *AsAbilityArg(const unsigned int &abilityId)
 #include "SaveSchema.h"
 class CResGFF;
 
-struct __declspec(align(16)) AlignedVec4
-{
-    union {
-        struct
-        {
-            float x, y, z, w;
-        };
-        __m128 v;
-    };
-};
-
 static inline Math::Vector4f Difference(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f result;
@@ -136,13 +125,9 @@ void CCAreaOfEffectObject::SetCreatorId(unsigned int creatorId)
 // FUNCTION: 0x007E4730
 void CCAreaOfEffectObject::CornerFromLocal(const __m128 *base, const Quaternion *q, float x, float y, __m128 *out)
 {
-    AlignedVec4 v;
-    AlignedVec4 r;
-    v.x = x;
-    v.y = y;
-    v.z = 0.0f;
-    AlignedVec4 *rot = reinterpret_cast<AlignedVec4 *>(
-        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r), q, reinterpret_cast<const Vector3 *>(&v)));
+    Math::Vector4f v(x, y, 0.0f);
+    Math::Vector4f r;
+    Math::Vector4f *rot = Quaternion::RotateVector(&r, q, reinterpret_cast<const Vector3 *>(&v));
     __m128 sum = _mm_add_ps(*base, rot->v);
     *out = sum;
 }

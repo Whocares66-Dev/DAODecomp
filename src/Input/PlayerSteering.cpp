@@ -19,10 +19,6 @@ inline int KeyIntValue(const int &key)
 {
     return Input::Get()->IntValue(&key);
 }
-__declspec(align(16)) struct AlignedVec4
-{
-    float x, y, z, w;
-};
 // From src/Input/0x00763650_PlayerSteering_PlayerSteering.cpp
 // FUNCTION: 0x00763650
 PlayerSteering::PlayerSteering(CCCreature *c)
@@ -152,8 +148,8 @@ void PlayerSteering::LimitTurnRate(float *direction, float dt)
     {
         angle = ((a1 - s_maxTurnDegreesPerSecond * dt) > (a1 + w)) ? (a1 - s_maxTurnDegreesPerSecond * dt) : (a1 + w);
     }
-    AlignedVec4 tmp;
-    float *result = Vector3::FromAngle((float *)&tmp, angle);
+    Math::Vector4f tmp;
+    float *result = Vector3::FromAngle(&tmp.x, angle);
     *(__m128 *)direction = *(__m128 *)result;
 }
 

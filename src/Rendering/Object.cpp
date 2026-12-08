@@ -1494,11 +1494,6 @@ __declspec(align(16)) struct ZeroVec4
     }
 };
 
-struct AlignedVec4
-{
-    __declspec(align(16)) float v[4];
-};
-
 } // namespace
 
 // From src/Animation/0x00543FC0_Animation_AccumulateOverrideVector3.cpp
@@ -1540,12 +1535,12 @@ float AnimationController::AccumulateOverrideVector3(void *out, ::Animation::Cli
 void AnimationController::ApplyAdditiveVector3(void *out, ::Animation::ClipContribution *entries, unsigned int count,
                                                ::Animation::TrackCursor *tracks, unsigned int base)
 {
-    AlignedVec4 tmp;
-    AlignedVec4 cur;
+    Math::Vector4f tmp;
+    Math::Vector4f cur;
     float *nv = GetNeutralVector3();
-    cur.v[0] = nv[0];
-    cur.v[1] = nv[1];
-    cur.v[2] = nv[2];
+    cur.x = nv[0];
+    cur.y = nv[1];
+    cur.z = nv[2];
     for (unsigned int i = 0; i < count; i++)
     {
         float scale = entries[i].weight;
@@ -1555,7 +1550,7 @@ void AnimationController::ApplyAdditiveVector3(void *out, ::Animation::ClipContr
             AnimationController *k = static_cast<AnimationController *>(track->keys);
             if (k != 0)
             {
-                *(__m128 *)cur.v = *(__m128 *)k->SampleVector3Track(&tmp, entries[i].time, &track->key, &entries[i]);
+                cur.v = *(__m128 *)k->SampleVector3Track(&tmp, entries[i].time, &track->key, &entries[i]);
                 AddScaledVector3(out, &cur, scale);
             }
         }

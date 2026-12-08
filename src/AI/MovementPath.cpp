@@ -7,14 +7,6 @@ namespace GameModes
 {
 }
 
-__declspec(align(16)) struct AlignedVec4
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
 namespace ECMemory
 {
 }
@@ -346,9 +338,9 @@ void MovementPath::HoldAtWaypoint()
     {
         int index = p->nextIndex;
         Vector3 *src = p->GetWaypoint(index);
-        AlignedVec4 local;
+        Math::Vector4f local;
         ((::Vector3 *)&local)->CopyXYZ(&src->x);
-        heldWaypoint.v = *(__m128 *)&local;
+        heldWaypoint.v = local.v;
         holdState = 1;
         return;
     }
@@ -450,7 +442,7 @@ bool MovementPath::IsLongPath(float limit)
     if (count >= 2)
     {
         float r2 = limit * limit;
-        AlignedVec4 d;
+        Math::Vector4f d;
         _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&startPosition.x), _mm_load_ps(&goalPosition.x)));
         float zero = 0.0f;
         float d2 = d.x * d.x + d.y * d.y + zero * zero;
@@ -465,7 +457,7 @@ bool MovementPath::IsLongPath(float limit)
             WaypointSlot b;
             a.v.CopyXYZ(&path->GetWaypoint(index - 1)->x);
             b.v.CopyXYZ(&path->GetWaypoint(index)->x);
-            AlignedVec4 e;
+            Math::Vector4f e;
             _mm_store_ps(&e.x, _mm_sub_ps(_mm_load_ps(&b.v.x), _mm_load_ps(&a.v.x)));
             float t = e.x * e.x + e.y * e.y + zero * zero;
             acc = t + acc;
