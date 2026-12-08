@@ -58,10 +58,10 @@ class FloatyLayer
     unsigned char pad_0016[2];
     int stageWidth;                         // +0x18 (WorldToStage tests both > 0): name inferred
     int stageHeight;                        // +0x1C
-    ECBase::ECDynArray<unsigned int> unk20; // +0x20
-    ECBase::ECDynArray<float> unk30;        // +0x30
-    ECBase::ECDynArray<long> unk40;         // +0x40
+    ECBase::ECDynArray<unsigned int> batchUpdateIds; // +0x20
+    ECBase::ECDynArray<float> batchUpdatePositionsScalesAlphas;        // +0x30
+    ECBase::ECDynArray<long> batchUpdateOffsets;         // +0x40
 };
 typedef char FloatyLayer_size_0x50[sizeof(FloatyLayer) == 0x50 ? 1 : -1];
 typedef char FloatyLayer_off_stageWidth[offsetof(FloatyLayer, stageWidth) == 0x18 ? 1 : -1];
-typedef char FloatyLayer_off_unk20[offsetof(FloatyLayer, unk20) == 0x20 ? 1 : -1];
+typedef char FloatyLayer_off_batchUpdateIds[offsetof(FloatyLayer, batchUpdateIds) == 0x20 ? 1 : -1];

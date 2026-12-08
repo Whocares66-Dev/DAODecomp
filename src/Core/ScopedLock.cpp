@@ -9,13 +9,13 @@ namespace Multithreading { class Mutex; }
 // FUNCTION: 0x004C4D00
 Multithreading::ScopedLock::ScopedLock(Multithreading::Mutex *mutex, bool lockNow)
 {
-    unk0 = 0;
+    locked = 0;
     this->mutex = mutex;
     if (lockNow == true)
     {
         if (this->mutex->Lock(-1) == true)
         {
-            unk0 = 1;
+            locked = 1;
         }
     }
 }
@@ -24,7 +24,7 @@ Multithreading::ScopedLock::ScopedLock(Multithreading::Mutex *mutex, bool lockNo
 // FUNCTION: 0x004C4D30
 Multithreading::ScopedLock::~ScopedLock()
 {
-    if (unk0 == 1)
+    if (locked == 1)
     {
         while (!mutex->Unlock())
         {
@@ -36,12 +36,12 @@ Multithreading::ScopedLock::~ScopedLock()
 // FUNCTION: 0x004C4D50
 bool Multithreading::ScopedLock::Lock(int timeout)
 {
-    if (unk0 == 1)
+    if (locked == 1)
         return true;
     bool r = mutex->Lock(0);
     if (!r)
         r = mutex->Lock(timeout);
-    unk0 = r;
+    locked = r;
     return r;
 }
 
@@ -49,10 +49,10 @@ bool Multithreading::ScopedLock::Lock(int timeout)
 // FUNCTION: 0x004C4D80
 bool Multithreading::ScopedLock::Unlock()
 {
-    if (!unk0)
+    if (!locked)
         return false;
     if (!mutex->Unlock())
         return false;
-    unk0 = false;
+    locked = false;
     return true;
 }

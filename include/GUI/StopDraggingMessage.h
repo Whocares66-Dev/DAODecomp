@@ -38,7 +38,7 @@ class StopDraggingMessage : public Messages::Message
         return &s_name;
     }
     virtual void Read(Messages::DataStream *stream);
-    unsigned char cancelled;
+    bool cancelled;
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

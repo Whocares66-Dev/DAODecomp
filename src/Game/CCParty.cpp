@@ -291,7 +291,7 @@ static __forceinline void RegisterTokenObject(SmartData::TokenManager *&tm, cons
                                               SmartData::SmartObject *obj)
 {
     tm = SmartData::TokenManager::Get();
-    unsigned int id = Crc32Wide((void *)name.c_str(), name.size());
+    unsigned int id = Crc32Wide(name.c_str(), name.size());
     tm->SetObject(id, obj);
     tm->tokens.SetMemberName(&name, id);
 }

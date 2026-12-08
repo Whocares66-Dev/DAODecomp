@@ -43,7 +43,7 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     bool TryLock();                                               // 0x005EDB20
     void Unlock();                                                // 0x005EDB40
     void SetTextureQualitySources(int quality);                   // 0x005EE270
-    bool IsEnabled(ECBase::ECString *uid);                        // 0x005EF260
+    bool IsEnabled(const ECBase::ECString *uid);                        // 0x005EF260
     bool HasPrerequisites(const ECBase::ECString &uid);           // 0x005F0950
     void MarkAddInSeen(ECBase::ECString *uid, bool quiet);        // 0x005F10B0
     void ClearAddInSeenFlags();                                   // 0x005F1280

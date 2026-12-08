@@ -14,6 +14,12 @@ class ShowInventoryGUIMessage : public Messages::Message
         containerId = 0;
         canAddItemsToContainer = false;
     }
+    ShowInventoryGUIMessage(int container, bool canAdd)
+    {
+        showContainer = true;
+        containerId = container;
+        canAddItemsToContainer = canAdd;
+    }
     static void *Create();
     virtual Messages::ClassInfo *GetType() const
     {

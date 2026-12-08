@@ -99,7 +99,7 @@ class ECString : public PoolString
     ECString operator+(long n) const;                // 0x004C3510
     ECString operator+(unsigned long n) const;       // 0x004C3580
 
-    bool EndsWith(void *suffix, unsigned n); // 0x004C0EC0
+    bool EndsWith(const ECString *suffix, unsigned n); // 0x004C0EC0
     bool EndsWithNoCase(const ECString &suffix,
                         unsigned count) const;             // 0x004C0F10
     int Find(const wchar_t *chars, unsigned start);        // 0x004C0FB0
@@ -116,7 +116,7 @@ class ECString : public PoolString
     bool StartsWith(wchar_t *s, unsigned n);                            // 0x004C2E50
     int ReplaceFirst(ECString *from, ECString *to, int start);          // 0x004C2FC0
     void ReplaceAll(ECString *from, ECString *to);                      // 0x004C3000
-    static void __cdecl Format(void *dest, const wchar_t *format, ...); // 0x004C3030
+    static void __cdecl Format(ECString *dest, const wchar_t *format, ...); // 0x004C3030
 
     // Folded with PoolString's default ctor (0x004C0D90), copy ctor (0x004C2510),
     // and dtor (0x004C0DB0).

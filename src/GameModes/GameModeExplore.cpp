@@ -266,14 +266,14 @@ static inline void ClearToken(const ECBase::ECString &name)
 template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
+    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     tm->SetObject(h, object);
     ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
 }
 
 static inline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, SmartData::IAttribute *member)
 {
-    unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
+    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     attr->AddMember(h, member);
     attr->SetMemberName(&name, h);
 }

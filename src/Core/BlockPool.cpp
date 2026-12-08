@@ -50,7 +50,7 @@ enum
 } // namespace
 
 // FUNCTION: 0x004BB630
-int ECPrivate::BlockPool::CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void *name)
+int ECPrivate::BlockPool::CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, const wchar_t *name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);

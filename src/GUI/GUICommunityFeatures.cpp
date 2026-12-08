@@ -155,11 +155,6 @@ class ScopedECString
     }
 };
 
-static MessageRegistry *AsRegistry(GUI::GUICommunityFeatures *self)
-{
-    return reinterpret_cast<MessageRegistry *>(self);
-}
-
 static __forceinline const bool &AsBoolRef(const unsigned char &flag)
 {
     return reinterpret_cast<const bool &>(flag);

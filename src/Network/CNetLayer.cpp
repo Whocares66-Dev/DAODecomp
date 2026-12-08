@@ -1766,7 +1766,7 @@ void *CNetLayer::GetHostAddressPortString()
 }
 
 // FUNCTION: 0x00A350B0
-int CNetLayer::FormatSessionEntryString(int index, void *buffer)
+int CNetLayer::FormatSessionEntryString(int index, ECBase::ECString *buffer)
 {
     CNetLayerSessionListEntry *entry = GetSessionListEntry(index);
     if (entry != 0)

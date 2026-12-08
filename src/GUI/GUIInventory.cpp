@@ -116,11 +116,6 @@ static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
-static MessageRegistry *AsRegistry(GUI::GUIInventory *self)
-{
-    return reinterpret_cast<MessageRegistry *>(self);
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -787,9 +782,9 @@ SmartData::SmartObject *GUI::GUIInventory::Clone()
 }
 
 // The notifiers' token path: the caller's temporary string, passed by address.
-static __forceinline void *TokenPathArg(const ECBase::ECString &path)
+static __forceinline const ECBase::ECString *TokenPathArg(const ECBase::ECString &path)
 {
-    return (void *)&path;
+    return &path;
 }
 
 // FUNCTION: 0x007329E0

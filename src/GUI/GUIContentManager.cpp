@@ -153,7 +153,7 @@ bool ListItemLocation::CanRemove(CCItem *)
 // FUNCTION: 0x00722AF0
 bool GUI::GUIContentManager::HandleMessage(const AddInStatusMessage &message)
 {
-    EclipseGame::Get()->GetAddInManager()->IsEnabled((ECBase::ECString *)&message.name);
+    EclipseGame::Get()->GetAddInManager()->IsEnabled(&message.name);
     return true;
 }
 

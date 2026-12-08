@@ -78,7 +78,7 @@ inline std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wcha
 }
 
 // FUNCTION: 0x0071F8B0
-unsigned GUI::GUICredits::CountNewlines(std::wstring *text)
+unsigned GUI::GUICredits::CountNewlines(const ECBase::ECString *text)
 {
     const wchar_t *s = text->c_str();
     unsigned r = 0;
@@ -134,7 +134,7 @@ void GUI::GUICredits::OnShow()
             data += 1;
             line = ECBase::ECString((const wchar_t *)data, size);
         }
-        unsigned n = CountNewlines((std::wstring *)&line);
+        unsigned n = CountNewlines(&line);
         *data0e8.GetValueAddress() = n;
         *attrString.GetValueAddress() = line;
     }

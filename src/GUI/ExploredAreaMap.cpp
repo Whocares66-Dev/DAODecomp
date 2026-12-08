@@ -70,7 +70,7 @@ void ExploredAreaMap::Init(float p1, float p2, float p3, float p4)
 }
 
 // FUNCTION: 0x007C9620
-void ExploredAreaMap::SetBits(void *data, unsigned int size)
+void ExploredAreaMap::SetBits(const unsigned char *data, unsigned int size)
 {
     if ((int)size == bitsSize)
     {
@@ -79,7 +79,7 @@ void ExploredAreaMap::SetBits(void *data, unsigned int size)
 }
 
 // FUNCTION: 0x007C9640
-void ExploredAreaMap::OrBits(void *data, unsigned int size)
+void ExploredAreaMap::OrBits(const unsigned char *data, unsigned int size)
 {
     if (size == bitsSize)
     {
@@ -88,7 +88,7 @@ void ExploredAreaMap::OrBits(void *data, unsigned int size)
         {
             do
             {
-                bits[i] = bits[i] | *(unsigned char *)((int)data + i);
+                bits[i] = bits[i] | data[i];
                 i = i + 1;
             } while (i < (int)size);
         }

@@ -75,13 +75,6 @@ inline unsigned int HashLower(const ECBase::ECString &s)
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
-class GuiCursorHost
-{
-  public:
-    int pad0[0xe4 / 4];
-    ECBase::ECString cursor;
-};
-
 template void std::basic_string<wchar_t, std::char_traits<wchar_t>,
                                                      ECMemory::StringAllocator<wchar_t> >::resize(size_type count);
 

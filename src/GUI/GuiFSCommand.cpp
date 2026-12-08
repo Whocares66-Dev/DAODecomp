@@ -56,13 +56,6 @@ inline unsigned int HashLower(const ECBase::ECString &s)
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
-class GuiCursorHost
-{
-  public:
-    int pad0[0xe4 / 4];
-    ECBase::ECString cursor;
-};
-
 // External COMDAT owned by AnimModelLods.cpp.
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
 
@@ -279,7 +272,7 @@ void GuiFSCommand::HideGuiScene(int unused, const char *name)
 // (temporaries built at the call)
 inline bool LoadModule_IsAddInEnabled(const ECBase::ECString &name)
 {
-    return g_addInsManager.IsEnabled(const_cast<ECBase::ECString *>(&name));
+    return g_addInsManager.IsEnabled(&name);
 }
 
 inline void LoadModule_SendTelemetry(unsigned int a, unsigned int b, const ECBase::ECString &s, bool d)
@@ -427,10 +420,10 @@ void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char *text)
 }
 
 // FUNCTION: 0x0051C420
-void GuiFSCommand::SetCursor(GuiCursorHost *host, const char *text)
+void GuiFSCommand::SetCursor(GuiMovie *host, const char *text)
 {
     ECBase::ECString local(text);
-    host->cursor = local;
+    host->cursorName = local;
 }
 
 // FUNCTION: 0x0051C4B0

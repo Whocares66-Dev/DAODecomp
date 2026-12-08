@@ -27,7 +27,7 @@ class Pool
     virtual void vf40(int);
     virtual void AccumulateUsedByTag(unsigned int *totals);
     virtual bool SetSubPoolGranule(unsigned int size);
-    virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void *name); // 0x004B9810
+    virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, const wchar_t *name); // 0x004B9810
     virtual void DestroySubPool(unsigned int id);
     Block *freeLists[20];
     wchar_t name[64];
@@ -99,7 +99,7 @@ class BlockPool : public Pool
     virtual void Free(void *ptr);
     virtual void DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3);
     virtual bool SetSubPoolGranule(unsigned int size);                                              // 0x004BB600
-    virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void *name); // 0x004BB630
+    virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, const wchar_t *name); // 0x004BB630
     virtual void DestroySubPool(unsigned int id);
     int subPoolCount;
     Pool *subPools;

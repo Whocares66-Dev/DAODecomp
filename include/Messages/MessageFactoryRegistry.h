@@ -113,11 +113,11 @@ void RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 template <class T> void MessageFactoryRegistry::RegisterText(const ECBase::ECString &name)
 {
-    entries[Crc32Wide((void *)name.c_str(), (int)name.length())] =
+    entries[Crc32Wide(name.c_str(), (int)name.length())] =
         Messages::MessageFactoryEntry(Messages::CreatorOf<T>(), name);
 }
 
 template <class T> void Messages::BindingTextRegistry::RegisterBindingText(const ECBase::ECString &name)
 {
-    entries[Crc32Wide((void *)name.c_str(), (int)name.length())] = BindingTextEntry(CreatorOf<T>(), name);
+    entries[Crc32Wide(name.c_str(), (int)name.length())] = BindingTextEntry(CreatorOf<T>(), name);
 }

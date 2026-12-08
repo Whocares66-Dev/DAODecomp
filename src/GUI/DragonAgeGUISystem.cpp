@@ -254,17 +254,6 @@ inline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, 
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
 }
 
-struct InventoryMessage
-{
-    GUI::ShowInventoryGUIMessage message;
-    inline InventoryMessage(int container, bool show)
-    {
-        message.showContainer = true;
-        message.containerId = container;
-        message.canAddItemsToContainer = show;
-    }
-};
-
 Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
@@ -1949,7 +1938,7 @@ void GUI::ShowCharGenGUIMessage::Read(Messages::DataStream *stream)
 void GUI::ShowContainerGUIMessage::Read(Messages::DataStream *stream)
 {
     stream->ReadUInt32(&container);
-    stream->ReadBool(reinterpret_cast<bool *>(&canAddItems));
+    stream->ReadBool(&canAddItems);
 }
 
 // From src/GUI/0x00608CF0_GUI_ShowContainerGUIMessage_GetType.cpp
@@ -2027,7 +2016,7 @@ void GUI::UpdateFloatyLayerStageSizeMessage::Read(Messages::DataStream *ar)
 void GUI::GoToGuiWithFollowerMessage::Read(Messages::DataStream *input)
 {
     input->ReadString(&name);
-    input->ReadUInt32(reinterpret_cast<unsigned int *>(&followerId));
+    input->ReadUInt32(&followerId);
 }
 
 // From src/GUI/0x006090B0_GUI_GoToQuestMessage_GetType.cpp
@@ -2282,7 +2271,7 @@ void GUI::TestSoundSetMessage::Read(Messages::DataStream *stream)
 
 void GUI::StopDraggingMessage::Read(Messages::DataStream *stream)
 {
-    stream->ReadBool(reinterpret_cast<bool *>(&cancelled));
+    stream->ReadBool(&cancelled);
 }
 
 // From src/Messaging/0x0060A300_RotatePaperdollLeftMessage_Clone.cpp
@@ -3404,11 +3393,10 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowInventoryGUIMessage
 // FUNCTION: 0x0060C670
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowContainerGUIMessage &message)
 {
-    bool v8;
-    memcpy(&v8, &message.canAddItems, sizeof(v8));
+    bool canAdd = message.canAddItems;
     int v4 = (int)message.container;
-    InventoryMessage msg(v4, v8);
-    return HandleMessage(msg.message);
+    GUI::ShowInventoryGUIMessage msg(v4, canAdd);
+    return HandleMessage(msg);
 }
 
 // From
@@ -3900,9 +3888,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &me
     if (m)
     {
         GFxValue arg;
-        bool cancelled;
-        memcpy(&cancelled, &message.cancelled, sizeof(cancelled));
-        arg.SetBoolean(cancelled);
+        arg.SetBoolean(message.cancelled);
         m->Invoke("Behaviour.DragAndDropable.StopExternalDrag", 0, &arg, 1);
     }
     {

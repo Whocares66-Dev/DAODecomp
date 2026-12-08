@@ -682,9 +682,9 @@ void FloatyLayer::Update()
     }
 
     unsigned int count = floaties.entries.size();
-    unk20.ReserveIfAboveSize(count);
-    unk30.ReserveIfAboveSize(count * 5);
-    unk40.ReserveIfAboveSize(count);
+    batchUpdateIds.ReserveIfAboveSize(count);
+    batchUpdatePositionsScalesAlphas.ReserveIfAboveSize(count * 5);
+    batchUpdateOffsets.ReserveIfAboveSize(count);
 
     Map<unsigned int, unsigned int> messageCounts;
 
@@ -734,13 +734,13 @@ void FloatyLayer::Update()
                         float dist = f->stagePositionAndDistance.z;
                         float distScale = CalcDistanceScale(dist);
                         float nearScale = CalcNearScale(dist);
-                        unk20.push_back(id);
-                        unk30.push_back(FloatyX(f));
-                        unk30.push_back(FloatyY(f));
-                        unk30.push_back(dist);
-                        unk30.push_back(distScale);
-                        unk30.push_back(nearScale);
-                        unk40.push_back(*(long *)&offset);
+                        batchUpdateIds.push_back(id);
+                        batchUpdatePositionsScalesAlphas.push_back(FloatyX(f));
+                        batchUpdatePositionsScalesAlphas.push_back(FloatyY(f));
+                        batchUpdatePositionsScalesAlphas.push_back(dist);
+                        batchUpdatePositionsScalesAlphas.push_back(distScale);
+                        batchUpdatePositionsScalesAlphas.push_back(nearScale);
+                        batchUpdateOffsets.push_back(*(long *)&offset);
                     }
                     f->lastStackOffset = (int)offset;
                     if (f->IsKind(2))
@@ -785,14 +785,14 @@ void FloatyLayer::Update()
                                                 GFxMovie::SV_Sticky);
         anyUpdates = true;
     }
-    if (!unk20.empty())
+    if (!batchUpdateIds.empty())
     {
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateIDs", 0, VecData(unk20),
-                                                unk20.size(), GFxMovie::SV_Sticky);
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateIDs", 0, VecData(batchUpdateIds),
+                                                batchUpdateIds.size(), GFxMovie::SV_Sticky);
         movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Float, "FloatyLayer.BatchUpdatePositionsScalesAlphas", 0,
-                                                unk30.GetData(), unk30.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffsets", 0, VecData(unk40),
-                                                unk40.size(), GFxMovie::SV_Sticky);
+                                                batchUpdatePositionsScalesAlphas.GetData(), batchUpdatePositionsScalesAlphas.size(), GFxMovie::SV_Sticky);
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffsets", 0, VecData(batchUpdateOffsets),
+                                                batchUpdateOffsets.size(), GFxMovie::SV_Sticky);
         anyUpdates = true;
     }
     if (!g_floatyBatchUpdateMessageIDs.empty())
@@ -880,9 +880,9 @@ void FloatyLayer::Update()
         movie->Invoke("FloatyLayer.ProcessBatchUpdates", 0, 0, 0);
     }
 
-    unk20.Clear(false);
-    unk30.Clear(false);
-    unk40.Clear(false);
+    batchUpdateIds.Clear(false);
+    batchUpdatePositionsScalesAlphas.Clear(false);
+    batchUpdateOffsets.Clear(false);
     g_floatyBatchCreateIDs.Clear(false);
     g_floatyBatchCreateSymbolIDs.Clear(false);
     g_floatyBatchDestroyIDs.Clear(false);

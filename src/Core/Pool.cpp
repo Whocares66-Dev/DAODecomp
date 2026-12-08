@@ -184,7 +184,7 @@ ECPrivate::Block::Footer *ECPrivate::Pool::GetFooter(Block *block)
 }
 
 // FUNCTION: 0x004B9810
-int ECPrivate::Pool::CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void *name)
+int ECPrivate::Pool::CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, const wchar_t *name)
 {
     return -1;
 }

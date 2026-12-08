@@ -233,7 +233,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     virtual unsigned int IAttribute::GetMemberId(const ECBase::ECString *name)
     {
         const ECBase::ECString &s = *(const ECBase::ECString *)name;
-        return Crc32Wide((void *)s.c_str(), s.size());
+        return Crc32Wide(s.c_str(), s.size());
     }
     virtual void IAttribute::NotifyObservers()
     {

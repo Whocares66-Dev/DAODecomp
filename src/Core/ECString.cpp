@@ -208,9 +208,9 @@ bool ECBase::ECString::operator!=(const wchar_t *text) const
 #pragma inline_depth(0)
 // From src/Core/0x004C0EC0_ECBase_ECString_EndsWith.cpp
 // FUNCTION: 0x004C0EC0
-bool ECBase::ECString::EndsWith(void *suffix, unsigned n)
+bool ECBase::ECString::EndsWith(const ECString *suffix, unsigned n)
 {
-    ECString *s = (ECString *)suffix;
+    const ECString *s = suffix;
     unsigned len = _Mysize;
     if (len < n)
     {
@@ -595,10 +595,10 @@ void ECBase::ECString::ReplaceAll(ECString *from, ECString *to)
 
 // From src/Core/0x004C3030_ECBase_ECString_Format.cpp
 // FUNCTION: 0x004C3030
-void __cdecl ECBase::ECString::Format(void *dest, const wchar_t *format, ...)
+void __cdecl ECBase::ECString::Format(ECString *dest, const wchar_t *format, ...)
 {
     wchar_t buf[1024];
-    ECString *self = (ECString *)dest;
+    ECString *self = dest;
     va_list args;
     va_start(args, format);
     unsigned count = 0x400;

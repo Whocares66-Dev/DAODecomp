@@ -33,14 +33,14 @@ Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
 // FUNCTION: 0x00401000
 Eclipse::DAThreadManager::DAThreadManager()
 {
-    unk68 = 1;
+    multithreaded = 1;
 }
 
 // From src/Core/0x00401020_Eclipse_DAThreadManager_IsMultithreaded.cpp
 // FUNCTION: 0x00401020
 bool Eclipse::DAThreadManager::IsMultithreaded()
 {
-    return f;
+    return multithreaded;
 }
 
 // From src/Core/0x00401030_Eclipse_DAThreadManager_DAThreadManager.cpp
@@ -65,7 +65,7 @@ void DAThreadManager::Initialize(bool singleThreaded)
     {
         SetProcessAffinityMask(GetCurrentProcess(), 1);
         cores = 1;
-        unk68 = false;
+        multithreaded = false;
     }
     else if (GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask) && processMask > 0)
     {
@@ -118,11 +118,11 @@ void DAThreadManager::Initialize(bool singleThreaded)
     if (workers == 0)
     {
         queueByKind[0] = 0;
-        unk68 = false;
+        multithreaded = false;
         queueByKind[7] = queueByKind[3];
         return;
     }
-    unk68 = true;
+    multithreaded = true;
     queueByKind[7] = queueByKind[3];
 }
 

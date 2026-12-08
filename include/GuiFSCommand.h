@@ -5,7 +5,6 @@
 // virtual slots own, 0 overrides.
 #include <string>
 #include <stddef.h>
-class GuiCursorHost;
 class GuiMovie;
 namespace ECBase
 {
@@ -92,7 +91,7 @@ class GuiFSCommand
     static void ReplaceDesignerTags(GuiMovie *movie,
                                     const char *text);            // 0x0051F410
     static void SendMessage(int unused, const char *text);        // 0x0051B5E0
-    static void SetCursor(GuiCursorHost *host, const char *text); // 0x0051C420
+    static void SetCursor(GuiMovie *host, const char *text); // 0x0051C420
     static void SetTimeScale(GuiMovie *movie, const char *text);  // 0x0051BEE0
     static void SetValue(int unused, const char *text);           // 0x0051BD40
     static void SetValueUnicode(int unused, const char *text);    // 0x0051F6E0

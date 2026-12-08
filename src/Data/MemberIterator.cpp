@@ -12,10 +12,10 @@ extern NullAttribute g_nullAttribute;
 extern ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x005C7D60
-SmartData::MemberIterator::MemberIterator(void *owner)
+SmartData::MemberIterator::MemberIterator(IAttribute *owner)
 {
     this->owner = owner;
-    current = owner ? (MemberIteratorNode *)((SmartData::IAttribute *)owner)->CreateMemberIterator() : 0;
+    current = owner ? static_cast<MemberIteratorNode *>(owner->CreateMemberIterator()) : 0;
 }
 
 // FUNCTION: 0x005C7D90

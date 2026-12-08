@@ -11,7 +11,7 @@ namespace SmartData
 class TokenStringReplacer : public TokenStringObserver
 {
   public:
-    TokenStringReplacer(void *path, float period);
+    TokenStringReplacer(const ECBase::ECString *path, float period);
     virtual ~TokenStringReplacer();
     virtual void UpdateValue();
     virtual void OnTokenChanged(void *value)

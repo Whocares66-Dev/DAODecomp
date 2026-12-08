@@ -1902,7 +1902,7 @@ void Journal::SetStoryPlot(ECBase::ECString w0)
 }
 
 // FUNCTION: 0x0064DC00
-GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, unsigned char canAddItems)
+GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, bool canAddItems)
     : Messages::Message()
 {
     this->container = container;
