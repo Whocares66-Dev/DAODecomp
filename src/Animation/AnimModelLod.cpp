@@ -22,8 +22,6 @@ template __declspec(noinline) void std::vector<Multithreading::SynchSafePointer<
 
 #include "IntLimits.h"
 
-class AnimModel;
-
 extern ECBase::ECString g_emptyString;
 
 namespace ECMemory
@@ -55,7 +53,7 @@ bool AnimModelLod::Entry::PollResources()
 
 // From src/Animation/0x00A6CB70_AnimModelLod_Poll.cpp
 // FUNCTION: 0x00A6CB70
-bool AnimModelLod::Poll(AnimModel **outResult)
+bool AnimModelLod::Poll(Graphics::IBaseObject **outResult)
 {
     if (!taskQueued)
     {
@@ -77,7 +75,7 @@ bool AnimModelLod::Poll(AnimModel **outResult)
     if (taskQueued == true && taskFinished == false)
         taskFinished = taskFinishedEvent.Wait(0);
 
-    AnimModel *result;
+    Graphics::IBaseObject *result;
     if (!TryPollResult(result))
         result = 0;
     *outResult = result;

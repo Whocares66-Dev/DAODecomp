@@ -5,7 +5,6 @@
 #include <vector>
 #include <string>
 
-class AnimModel;
 class Resources;
 namespace GraphicsStructures
 {
@@ -54,13 +53,13 @@ class AnimModelLod : public ECBase::ECDynArray<void *>
     {
         push_back(value);
     }
-    __forceinline bool TryPollResult(AnimModel *&result)
+    __forceinline bool TryPollResult(Graphics::IBaseObject *&result)
     {
         if (taskFinished == true)
         {
             if (!constructTask)
                 return false;
-            result = (AnimModel *)constructTask->constructedObject;
+            result = constructTask->constructedObject;
             delete constructTask;
             constructTask = 0;
         }
@@ -70,7 +69,7 @@ class AnimModelLod : public ECBase::ECDynArray<void *>
         }
         return true;
     }
-    bool Poll(AnimModel **);
+    bool Poll(Graphics::IBaseObject **);
     void DestroyEntries(bool);
     ~AnimModelLod();
     AnimModelLod(const ECBase::ECString &, int, int, int, const ECBase::ECString *); // 0x00A6DA00

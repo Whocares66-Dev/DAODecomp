@@ -355,9 +355,9 @@ static __forceinline void RecycleCurrentModel(AnimModelLods &owner, ModelCollect
 }
 
 // FUNCTION: 0x00A67CF0
-void AnimModelLods::ReleaseModelLod(unsigned int level)
+void AnimModelLods::ReleaseModelLod(int level)
 {
-    ModelMap::Iterator found = mapB.TryFind(reinterpret_cast<const int &>(level));
+    ModelMap::Iterator found = mapB.TryFind(level);
     if (found.valid == true)
     {
         Queue(found.it->second);
@@ -463,7 +463,7 @@ void AnimModelLods::PollLoads()
     {
         if (*p != 0)
         {
-            AnimModel *model = 0;
+            Graphics::IBaseObject *model = 0;
             if ((*p)->Poll(&model))
             {
                 bool kept = false;
@@ -471,21 +471,20 @@ void AnimModelLods::PollLoads()
                 if (f1 != 0)
                 {
                     kept = true;
-                    pendingModel = (Graphics::IBaseObject *)model;
+                    pendingModel = model;
                     ActivatePendingModel(1, level);
                 }
                 if (((*p)->flags & 1) != 0)
                 {
                     kept = true;
-                    pendingModel = (Graphics::IBaseObject *)model;
+                    pendingModel = model;
                     ActivatePendingModel(0, level);
                 }
                 unsigned char f2 = (unsigned char)(((*p)->flags >> 2) & 1);
                 if (f2 != 0)
                 {
                     LodModelMap &models = mapA.entries;
-                    if (models.insert(LodModelMap::value_type(level, reinterpret_cast<LodModelMap::mapped_type>(model)))
-                            .second == true)
+                    if (models.insert(LodModelMap::value_type(level, model)).second == true)
                     {
                         kept = true;
                     }
@@ -494,7 +493,7 @@ void AnimModelLods::PollLoads()
                 *p = 0;
                 if (!kept)
                 {
-                    Queue((Graphics::IBaseObject *)model);
+                    Queue(model);
                 }
             }
         }
@@ -713,10 +712,10 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
     if (mapA.Contains(level))
         return;
     int b = currentModel->slot15();
-    // One slot serves for the simulatable's value and, later, the model (its address goes to Insert).
-    Graphics::IBaseObject *model = reinterpret_cast<Graphics::IBaseObject *>(-1);
+    int c = -1;
     if (currentModel->AsSimulatable() != 0)
-        model = reinterpret_cast<Graphics::IBaseObject *>(currentModel->AsSimulatable()->vf20());
+        c = currentModel->AsSimulatable()->vf20();
+    Graphics::IBaseObject *model;
     if (level == owner->ownerLodLevel)
     {
         model = currentModel;
@@ -738,7 +737,6 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
         }
         else
         {
-            int c = reinterpret_cast<int>(model);
             ECBase::ECString *name = currentModel->slot02();
             int d = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
             ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];

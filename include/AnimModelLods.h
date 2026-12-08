@@ -41,7 +41,7 @@ class AnimModelLods
                          int d);              // 0x00A68430
     void ReloadModel(bool band);              // 0x00A68DB0
     void ReleaseCurrentModel(bool recycle);   // 0x00A67D80
-    void ReleaseModelLod(unsigned int level); // 0x00A67CF0
+    void ReleaseModelLod(int level);          // 0x00A67CF0
     void RequestModelLod(int level, bool keep,
                          bool async);         // 0x00A686E0
     void Reset();                             // 0x00A67FC0
