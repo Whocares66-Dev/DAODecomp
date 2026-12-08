@@ -24,9 +24,9 @@ void __cdecl LogPrintf(const wchar_t *fmt, ...);
 
 static inline void *PoolAlignAddress(void *p, unsigned int shift)
 {
-    __int64 mask = static_cast<int>((1 << shift) - 1);
+    __int64 mask = ((1 << shift) - 1);
     unsigned int address = reinterpret_cast<unsigned int>(p);
-    unsigned int alignmentMask = static_cast<unsigned int>(mask);
+    unsigned int alignmentMask = (mask);
     return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
 }
 
@@ -631,13 +631,13 @@ void ECPrivate::Pool::PrintBlock(Block *block, const wchar_t *label)
     {
         LogPrintf(L"%ls, %p, requested %d, size %d, %ls, %ls, %s, File:%ls[%d] "
                   L"(%d), Text: \"%ls\"\n",
-                  label, block, GetFooterTag(block), block->size, name, (void *)0,
-                  (void *)0, "?", -1, -1, text);
+                  label, block, GetFooterTag(block), block->size, name, 0,
+                  0, "?", -1, -1, text);
     }
     else
     {
         LogPrintf(L"%ls, %p, requested %d, size %d, %ls, %ls, %s, File:%ls[%d] (%d)\n", label, block,
-                  GetFooterTag(block), block->size, name, (void *)0, (void *)0, "?", -1,
+                  GetFooterTag(block), block->size, name, 0, 0, "?", -1,
                   -1);
     }
 }
@@ -679,7 +679,7 @@ static inline unsigned int GetBlockFlags(const ECPrivate::Block &block)
 
 static inline void SetBlockFlags(ECPrivate::Block &block, unsigned int flags)
 {
-    block.flags = static_cast<unsigned char>(flags);
+    block.flags = (flags);
 }
 
 // FUNCTION: 0x004BA270
@@ -930,7 +930,7 @@ void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
             Block *rest = SplitBlock(block, need);
             AddFreeBlock(rest);
         }
-        block->shift = static_cast<unsigned char>(alignShift);
+        block->shift = (alignShift);
         block->flags = 1;
         Block *aligned = AlignBlock(block, alignShift);
         Block::Footer *footer = GetFooter(aligned);
@@ -965,9 +965,9 @@ inline unsigned int AlignedPayloadAddress(ECPrivate::Block *block)
 
 inline void *PoolAlignAddress(void *p, unsigned int shift)
 {
-    __int64 mask = static_cast<int>((1 << shift) - 1);
+    __int64 mask = ((1 << shift) - 1);
     unsigned int address = reinterpret_cast<unsigned int>(p);
-    unsigned int alignmentMask = static_cast<unsigned int>(mask);
+    unsigned int alignmentMask = (mask);
     return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
 }
 

@@ -65,7 +65,7 @@ __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4:
 {
     if (field != 0)
     {
-        int idx = *(int *)(dataPtr + field->offset);
+        int idx = *(dataPtr + field->offset);
         if (idx != -1)
         {
             unsigned int count = (unsigned short)field->typeWord;
@@ -158,7 +158,7 @@ void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, wchar_t *nodeN
         return;
 
     int position = playhead;
-    const unsigned int cycles = static_cast<unsigned int>(floor(dt / GetClipLength()));
+    const unsigned int cycles = (floor(dt / GetClipLength()));
     const int cycleTicks = cycles * 65535;
     if (rate >= 0.0f)
     {
@@ -337,7 +337,7 @@ template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerLis
     while (!v->empty())
     {
         Multithreading::SynchSafePointer<void> **p = &v->Back();
-        ((Multithreading::SynchSafePointer<T> *)*p)->operator=(0);
+        (*p)->operator=(0);
         v = &self->holders;
     }
 }

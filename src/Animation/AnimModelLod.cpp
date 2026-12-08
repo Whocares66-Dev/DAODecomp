@@ -128,7 +128,7 @@ AnimModelLod::~AnimModelLod()
             if (!taskFinishedEvent.Wait(0))
                 taskFinishedEvent.Wait(0xffffffff);
             if (constructTask->constructedObject != 0)
-                delete (Multithreading::Task *)constructTask->constructedObject;
+                delete constructTask->constructedObject;
         }
     }
     if (constructTask != 0)
@@ -221,7 +221,7 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, co
     void **slot;
     if (first == 0 || last - first == 0)
     {
-        slot = (void **)&s_defaultEntry;
+        slot = &s_defaultEntry;
     }
     else
     {

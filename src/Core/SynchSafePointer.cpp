@@ -57,7 +57,7 @@ template <> Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSa
     weak = false;
     if (target != 0)
     {
-        static_cast<const GraphicsStructures::Morph *>(target)->AddHolder(this, false);
+        (target)->AddHolder(this, false);
     }
 }
 
@@ -75,7 +75,7 @@ template <class T> SynchSafePointer<T> &SynchSafePointer<T>::operator=(const Syn
         target = other.target;
         weak = other.weak;
         if (target != 0)
-            static_cast<const T *>(target)->AddHolder(this, weak);
+            (target)->AddHolder(this, weak);
     }
     return *this;
 }
@@ -85,7 +85,7 @@ template <class T> static inline void RegisterStrong(SynchSafePointer<T> *holder
     holder->target = static_cast<T *>(object);
     holder->weak = false;
     if (holder->target)
-        static_cast<const T *>(holder->target)->AddHolder(holder, false);
+        (holder->target)->AddHolder(holder, false);
 }
 
 template <class T> static inline void CopyStrong(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
@@ -95,7 +95,7 @@ template <class T> static inline void CopyStrong(SynchSafePointer<T> *holder, co
         holder->target = other.target;
         holder->weak = other.weak;
         if (holder->target != 0)
-            static_cast<const T *>(holder->target)->AddHolder(holder, holder->weak);
+            (holder->target)->AddHolder(holder, holder->weak);
     }
 }
 
@@ -108,7 +108,7 @@ template <class T> static inline SynchSafePointer<T> &AssignPtrStrong(SynchSafeP
         holder->target = object;
         holder->weak = false;
         if (object != 0)
-            static_cast<const T *>(object)->AddHolder(holder, false);
+            (object)->AddHolder(holder, false);
     }
     return *holder;
 }
@@ -398,7 +398,7 @@ template <class T> static inline void ErasedCtor(SynchSafePointer<T> *holder, vo
     holder->target = static_cast<T *>(object);
     holder->weak = false;
     if (holder->target != 0)
-        static_cast<const Graphics::Texture *>(AsErasedTarget(holder->target))->AddHolder(holder, false);
+        (AsErasedTarget(holder->target))->AddHolder(holder, false);
 }
 
 template <class T>
@@ -409,7 +409,7 @@ static inline void ErasedCopyFrom(SynchSafePointer<T> *holder, const SynchSafePo
         holder->target = other.target;
         holder->weak = other.weak;
         if (holder->target != 0)
-            static_cast<const Graphics::Texture *>(AsErasedTarget(holder->target))->AddHolder(holder, holder->weak);
+            (AsErasedTarget(holder->target))->AddHolder(holder, holder->weak);
     }
 }
 
@@ -451,7 +451,7 @@ template <class T> static inline SynchSafePointer<T> &ErasedAssignPtr(SynchSafeP
         holder->target = object;
         holder->weak = false;
         if (object != 0)
-            static_cast<const Graphics::Texture *>(AsErasedTarget(object))->AddHolder(holder, false);
+            (AsErasedTarget(object))->AddHolder(holder, false);
     }
     return *holder;
 }
@@ -466,7 +466,7 @@ static inline SynchSafePointer<T> &ErasedAssignRef(SynchSafePointer<T> *holder, 
         holder->target = other.target;
         holder->weak = other.weak;
         if (holder->target != 0)
-            static_cast<const Graphics::Texture *>(AsErasedTarget(holder->target))->AddHolder(holder, holder->weak);
+            (AsErasedTarget(holder->target))->AddHolder(holder, holder->weak);
     }
     return *holder;
 }

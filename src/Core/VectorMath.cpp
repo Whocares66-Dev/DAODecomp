@@ -301,7 +301,7 @@ float __cdecl Vector3::AngleBetweenRadians(const void *a, const void *b)
     // VC8 passes the result buffer as the first argument and returns its address.
     typedef Vector3 (*NormalizeByValue)(const Vector3 &);
     typedef Vector3 *(*NormalizeInto)(Vector3 *, const Vector3 &);
-    NormalizeInto normalize = reinterpret_cast<NormalizeInto>(static_cast<NormalizeByValue>(&Normalized));
+    NormalizeInto normalize = reinterpret_cast<NormalizeInto>((&Normalized));
     // Relies on right-to-left argument evaluation so normalize(&normalizedB, vb) reads vb before normalize(&vb, va)
     // reuses vb's storage for exact bytes.
     return AngleBetweenUnit(normalize(&vb, va), normalize(&normalizedB, vb));
@@ -354,10 +354,10 @@ WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &ve
 Math::VectorUA4f::VectorUA4f(const VectorUA4f &o)
 {
     const int *p = (const int *)&o;
-    *(int *)&x = p[0];
-    *(int *)&y = p[1];
-    *(int *)&z = p[2];
-    *(int *)&w = p[3];
+    *&x = p[0];
+    *&y = p[1];
+    *&z = p[2];
+    *&w = p[3];
 }
 
 // Folded with 0x00933D70 in DAOrigins.exe (element assignment in MeshLightmapRecord,
@@ -365,10 +365,10 @@ Math::VectorUA4f::VectorUA4f(const VectorUA4f &o)
 Math::VectorUA4f &Math::VectorUA4f::operator=(const VectorUA4f &o)
 {
     const int *p = (const int *)&o;
-    *(int *)&x = p[0];
-    *(int *)&y = p[1];
-    *(int *)&z = p[2];
-    *(int *)&w = p[3];
+    *&x = p[0];
+    *&y = p[1];
+    *&z = p[2];
+    *&w = p[3];
     return *this;
 }
 

@@ -413,13 +413,13 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
     volatile float dot = -dir->z;
     float ang = (float)acos((double)dot);
     q->FromAxisAngle(&zdown.x, ang);
-    Vector3 *ny = Vector3::Normalized((Vector3 *)&zdown, (Vector3 *)q->GetYAxis((Vector3 *)&cross));
+    Vector3 *ny = Vector3::Normalized((Vector3 *)&zdown, q->GetYAxis((Vector3 *)&cross));
     __declspec(align(16)) Math::Vector4f yaxis;
     yaxis.x = ny->x;
     yaxis.y = ny->y;
     yaxis.z = ny->z;
     yaxis.w = 1.0f;
-    Vector3 *nz = Vector3::Normalized((Vector3 *)&zdown, (Vector3 *)q->GetZAxis((Vector3 *)&cross));
+    Vector3 *nz = Vector3::Normalized((Vector3 *)&zdown, q->GetZAxis((Vector3 *)&cross));
     Math::Vector4f zaxis;
     zaxis.x = nz->x;
     zaxis.y = nz->y;

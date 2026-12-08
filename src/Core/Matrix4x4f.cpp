@@ -17,7 +17,7 @@ typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::
 // FUNCTION: 0x004D3360
 Math::Matrix4x4f &Math::Matrix4x4f::operator=(const float *src)
 {
-    memcpy((void *)this, src, sizeof(Matrix4x4f));
+    memcpy(this, src, sizeof(Matrix4x4f));
     return *this;
 }
 
@@ -213,7 +213,7 @@ Math::Matrix4x4f *Math::Matrix4x4f::GetIdentity(void)
     static bool s_built;
     if (!s_built)
     {
-        memset((void *)&s_identity, 0, 0x40);
+        memset(&s_identity, 0, 0x40);
         s_identity.m00 = 1.0f;
         s_identity.m11 = 1.0f;
         s_identity.m22 = 1.0f;

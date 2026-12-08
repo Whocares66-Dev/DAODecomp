@@ -36,7 +36,7 @@ static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, 
         result.base = 0;
         result.imageAddress = 0;
         result.imageSize = 0;
-        result.elementType = static_cast<unsigned int>(-1);
+        result.elementType = (-1);
     }
     return result;
 }
