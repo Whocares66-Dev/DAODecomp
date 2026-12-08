@@ -255,7 +255,7 @@ static inline CAppearance *GetCreatureAppearance(CCCreature *c)
     return c->appearance;
 }
 
-static inline void SetAppearanceMorph(CAppearance *a, const Multithreading::SynchSafePointer<void> &m)
+static inline void SetAppearanceMorph(CAppearance *a, const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &m)
 {
     a->morphRef = m;
 }
@@ -2732,7 +2732,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
                     arg = (int)paperCreature.Get();
                     CAppearance *appearance = paperCreature.Get()->appearance;
                     appearance->morphRef =
-                        *(const Multithreading::SynchSafePointer<void> *)&g_paperdollHeadMorphByCreature.GetOrDefault(
+                        g_paperdollHeadMorphByCreature.GetOrDefault(
                             *(unsigned int *)&arg);
                     paperCreature.Get()->SetAppearance(paperCreature.Get()->appearance, false, false, false);
                 }
@@ -2813,10 +2813,10 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePortraitMessage &msg)
             GraphicsStructures::Object *edi = static_cast<GraphicsStructures::Object *>(m);
             CCCreature *c = paperCreature.Get();
             CAppearance *ebx = c->appearance;
-            ebx->morphRef.operator=(*(const Multithreading::SynchSafePointer<void> *)edi->GetMorphSafePointer());
+            ebx->morphRef.operator=(*edi->GetMorphSafePointer());
             CCCreature *u = paperCreature.Get();
             u->UpdatePortrait();
-            Multithreading::SynchSafePointer<void> tmp(0);
+            Multithreading::SynchSafePointer<GraphicsStructures::Morph> tmp(0);
             CCCreature *c2 = paperCreature.Get();
             CAppearance *ebx2 = c2->appearance;
             ebx2->morphRef.operator=(tmp);
@@ -3251,10 +3251,10 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
         GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(mo);
         CCCreature *o2 = paperCreature.Get();
         CAppearance *m = o2->appearance;
-        m->morphRef.operator=(*(const Multithreading::SynchSafePointer<void> *)model->GetMorphSafePointer());
+        m->morphRef.operator=(*model->GetMorphSafePointer());
         screenshotPaperdoll->SetCreature(paperCreature.Get(), false, false, 0);
         {
-            Multithreading::SynchSafePointer<void> bc2((void *)0);
+            Multithreading::SynchSafePointer<GraphicsStructures::Morph> bc2((void *)0);
             CCCreature *o3 = paperCreature.Get();
             GetCreatureAppearance(o3)->morphRef.operator=(bc2);
         }
@@ -3271,7 +3271,7 @@ void ForScript_PreloadCharGen()
     if (table == 0)
         return;
     GUI::GUIPaperdoll paperdoll(-1, -1);
-    Multithreading::SynchSafePointer<void> morphs[6];
+    Multithreading::SynchSafePointer<GraphicsStructures::Morph> morphs[6];
     for (int row = 0; row < table->vf14(); ++row)
     {
         int code;
@@ -3346,9 +3346,8 @@ void ForScript_PreloadCharGen()
                 {
                     Graphics::IBaseObject *m = creature->CCObject::GetCurrentModel();
                     GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(m);
-                    const Multithreading::SynchSafePointer<void> *morph =
-                        (const Multithreading::SynchSafePointer<void> *)model->GetMorphSafePointer();
-                    Multithreading::SynchSafePointer<void> &slot =
+                    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> *morph = model->GetMorphSafePointer();
+                    Multithreading::SynchSafePointer<GraphicsStructures::Morph> &slot =
                         morphs[GUI::GUIPaperdoll::GetRaceGenderIndex(creature)];
                     slot = *morph;
                 }
@@ -3488,7 +3487,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         pendingCreature->SetModelLodLevel(0);
         if (flagA)
         {
-            appearance.morphRef = *(const Multithreading::SynchSafePointer<void> *)&s_pendingHeadMorph;
+            appearance.morphRef = s_pendingHeadMorph;
             s_pendingHeadMorph = 0;
         }
         pendingCreature->LoadAppearance(&appearance, 1, 0, 1);
@@ -3550,7 +3549,7 @@ void GUIPaperdoll::CommandApplyMorph::Execute()
     {
         CCCreature *a = this->paperdoll->paperCreature.Get();
         CAppearance *ap = a->appearance;
-        ap->morphRef.operator=(*(const Multithreading::SynchSafePointer<void> *)&GUIPaperdoll::s_pendingHeadMorph);
+        ap->morphRef.operator=(GUIPaperdoll::s_pendingHeadMorph);
     }
     GUIPaperdoll *pd = this->paperdoll;
     {
@@ -3558,7 +3557,7 @@ void GUIPaperdoll::CommandApplyMorph::Execute()
         pd->RefreshPaperCreature(a->appearance);
     }
     {
-        Multithreading::SynchSafePointer<void> tmp(0);
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> tmp(0);
         CCCreature *a = this->paperdoll->paperCreature.Get();
         CAppearance *ap = a->appearance;
         ap->morphRef.operator=(tmp);

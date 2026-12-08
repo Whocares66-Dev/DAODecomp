@@ -14362,7 +14362,7 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
     appearance->field0x128 = 0;
     if (g_clientExoApp && g_clientExoApp->saveGame && g_clientExoApp->GetCreatureById(id) &&
         g_clientExoApp->GetCreatureById(id)->charType == 1 &&
-        !static_cast<Multithreading::SynchSafePointer<void> *>(appearance->GetHeadMorph(true))->target)
+        !appearance->GetHeadMorph(true)->target)
     {
         unsigned short type = appearance->appearanceType;
         unsigned short original = appearance->originalAppearanceType;
@@ -14382,7 +14382,7 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
                     D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
                 if (builder.Load(&source))
                 {
-                    Multithreading::SynchSafePointer<void> morph(builder.TakeMorph());
+                    Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(builder.TakeMorph());
                     if (morph.target)
                         appearance->morphRef = morph;
                 }

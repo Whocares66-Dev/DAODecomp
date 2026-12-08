@@ -3614,11 +3614,11 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
                                                    &preset);
     CCCreature *o1 = paperCreature.Get();
     CAppearance *app = o1->appearance;
-    app->morphRef.operator=(*(const Multithreading::SynchSafePointer<void> *)(*model)->GetMorphSafePointer());
+    app->morphRef.operator=(*(*model)->GetMorphSafePointer());
     CCCreature *o2 = paperCreature.Get();
     RefreshPaperCreature(o2->appearance);
     {
-        Multithreading::SynchSafePointer<void> tmp((void *)0);
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> tmp((void *)0);
         CCCreature *o3 = paperCreature.Get();
         CAppearance *app3 = o3->appearance;
         app3->morphRef.operator=(tmp);

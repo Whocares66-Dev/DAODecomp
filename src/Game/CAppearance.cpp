@@ -1462,7 +1462,7 @@ void CAppearance::CopyFrom(CAppearance *src)
 }
 
 // FUNCTION: 0x0074A7C0
-void *CAppearance::GetHeadMorph(bool loadNow)
+Multithreading::SynchSafePointer<GraphicsStructures::Morph> *CAppearance::GetHeadMorph(bool loadNow)
 {
     using namespace GraphicsStructures;
     if (morphRef.target == 0 && headMorphName.size() != 0)
@@ -1470,13 +1470,11 @@ void *CAppearance::GetHeadMorph(bool loadNow)
         if (loadNow)
         {
             GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
-            morphRef =
-                reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(manager->GetMorph(&headMorphName));
+            morphRef = manager->GetMorph(&headMorphName);
         }
         else
         {
-            morphRef = reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(
-                CreateWithRenderDevice(&headMorphName));
+            morphRef = CreateWithRenderDevice(&headMorphName);
         }
     }
     return &morphRef;
@@ -1532,7 +1530,7 @@ int CAppearance::LoadFromStruct(Gff4::BlockRef *saveStruct)
         ECBase::ECString name = block->GetStringById(0x3fc8, L"");
         if (!name.empty())
         {
-            Multithreading::SynchSafePointer<void> cleared(0);
+            Multithreading::SynchSafePointer<GraphicsStructures::Morph> cleared(0);
             morphRef = cleared;
             SetMorphName(&name);
         }
@@ -1791,7 +1789,7 @@ bool CAppearance::BodyModels(std::vector<ECBase::ECString> *names, ECBase::ECDyn
 void CAppearance::ResetHead()
 {
     bool on = true;
-    Multithreading::SynchSafePointer<void> local(0);
+    Multithreading::SynchSafePointer<GraphicsStructures::Morph> local(0);
     morphRef = local;
     SetMorphNamed(this, L"");
     headPartVariation[0] = on;

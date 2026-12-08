@@ -19634,8 +19634,8 @@ int ScriptCommand::SETAPPEARANCETYPE(int, int argc)
         else
         {
             newApp->SizeFromAprBase((unsigned short)type);
-            Multithreading::SynchSafePointer<int> ref(0);
-            newApp->morphRef = *(Multithreading::SynchSafePointer<void> *)&ref;
+            Multithreading::SynchSafePointer<GraphicsStructures::Morph> ref(0);
+            newApp->morphRef = ref;
         }
         if (creature->GetAnimation())
         {
@@ -19651,8 +19651,8 @@ int ScriptCommand::SETAPPEARANCETYPE(int, int argc)
             else
             {
                 creature->appearance->SizeFromAprBase(newApp->GetAppearanceType());
-                Multithreading::SynchSafePointer<int> ref2(0);
-                GetCreatureAppearance(creature)->morphRef = *(Multithreading::SynchSafePointer<void> *)&ref2;
+                Multithreading::SynchSafePointer<GraphicsStructures::Morph> ref2(0);
+                GetCreatureAppearance(creature)->morphRef = ref2;
             }
         }
     cleanup:
