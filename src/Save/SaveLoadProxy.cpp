@@ -1135,11 +1135,6 @@ inline SmartData::SmartObject *SaveLoadProxy::Clone()
     return new SaveLoadProxy(*this);
 }
 
-inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 static inline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> *attr, const ECBase::ECString &val)
 {
     attr->Set(val);

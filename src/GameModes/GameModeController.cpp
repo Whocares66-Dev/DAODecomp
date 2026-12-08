@@ -1026,11 +1026,6 @@ static inline void SetText(ECFileAccess::ImageTextInfo *info, const ECBase::ECSt
     info->map[key] = value;
 }
 
-static inline const ECBase::ECString &FindAlias(const ECBase::ECString &key)
-{
-    return ECFileAccess::Aliases::Get()->Find(key);
-}
-
 // FUNCTION: 0x00642050
 bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
 {

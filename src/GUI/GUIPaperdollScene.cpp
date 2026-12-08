@@ -1058,11 +1058,6 @@ void PortraitSettings::CopyFrom(PortraitSettings *source)
 
 // FUNCTION: 0x007B27C0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
-static inline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 // FUNCTION: 0x007B27F0 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::At
 
 // FUNCTION: 0x007B2830 ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>::At
@@ -1214,7 +1209,7 @@ void UploadCharacterInfo(bool silent)
         req1.description.Assign(L"");
         req1.resourceType = 0x835;
         req1.category = 2;
-        req1.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+        req1.directory = FindAlias(L"PLAYERS").c_str() + folder;
         req1.silent = silent;
         bool queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req1) >= 0;
         if (queued == true)
@@ -1225,7 +1220,7 @@ void UploadCharacterInfo(bool silent)
                 req2.description.Assign(L"Character image");
                 req2.resourceType = 0xce9;
                 req2.category = 3;
-                req2.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+                req2.directory = FindAlias(L"PLAYERS").c_str() + folder;
                 req2.silent = silent;
                 queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req2) >= 0;
             }
@@ -1236,7 +1231,7 @@ void UploadCharacterInfo(bool silent)
                 req3.description.Assign(L"Character portrait");
                 req3.resourceType = 0xce7;
                 req3.category = 4;
-                req3.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+                req3.directory = FindAlias(L"PLAYERS").c_str() + folder;
                 req3.silent = silent;
                 queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req3) >= 0;
             }

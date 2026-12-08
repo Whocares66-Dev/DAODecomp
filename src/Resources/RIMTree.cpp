@@ -14,11 +14,6 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/ImageView.h"
 
-static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 // FUNCTION: 0x00A58300
 ECBase::ECDynArray<ECBase::ECString> *RIMTree::GetAddress_0x48()
 {

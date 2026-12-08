@@ -313,11 +313,6 @@ wchar_t *AddInItem::s_trimChars = L"\t\n ";
 
 // Out of line in ECString.cpp; declaring avoids an 8-pass std::basic_string::resize chain.
 
-static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 // FUNCTION: 0x004988B0
 void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECString *s)
 {
