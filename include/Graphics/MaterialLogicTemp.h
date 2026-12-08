@@ -24,8 +24,8 @@ class MaterialLogicTemp : public MaterialBuilderTemp
     virtual const ECBase::ECString *GetName(); // slot 4 (folded 0x004F9390)
     virtual MaterialLogicBlock *GetBlock();    // slot 5 (folded 0x00870300)
     virtual void SetName(const ECBase::ECString &name);
-    virtual void SetTechnique(void *child);
-    virtual void AddPass(unsigned int child);
+    virtual void SetTechnique(MaterialTechniqueTemp *child);
+    virtual void AddPass(MaterialLogicTemp *child);
     virtual void AddTestFlags(unsigned int flags);
 
     ECBase::ECString name;                        // +0x08

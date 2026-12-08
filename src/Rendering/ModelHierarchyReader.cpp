@@ -442,9 +442,8 @@ static __forceinline GraphicsStructures::ObjectNodeBlueprint *&AtOrDefault(
 }
 
 // FUNCTION: 0x0058C850
-bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(void *meshNode)
+bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(ObjectNodeMeshBlueprint *node)
 {
-    ObjectNodeMeshBlueprint *node = static_cast<ObjectNodeMeshBlueprint *>(meshNode);
     VisitNodeChildren(node);
     if (node->name2.length() > 0)
     {
@@ -928,9 +927,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::Stru
 
 // FUNCTION: 0x0058EB90
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReader *reader,
-                                                               ObjectNodeEmitterBlueprint *node, void *ageMapVector)
+                                                               ObjectNodeEmitterBlueprint *node, ECBase::ECDynArray<AgeMapKey> *ages)
 {
-    ECBase::ECDynArray<AgeMapKey> *ages = static_cast<ECBase::ECDynArray<AgeMapKey> *>(ageMapVector);
     union {
         NodeType nodeType;
         unsigned int value;
@@ -1195,7 +1193,7 @@ static __forceinline unsigned int ReadExportDword_58F690(Gff4::StructReader *rea
 }
 
 // FUNCTION: 0x0058F690
-bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *structReader, void *nodeBlueprint)
+bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *structReader, ObjectNodeBlueprint *nodeBlueprint)
 {
     Gff4::StructReader *reader = structReader;
     unsigned int type = ReadExportDword_58F690(reader, Gff4::FieldId::MMHExportTagVariableType, 0);
@@ -1204,7 +1202,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *st
     {
         if (type != 0x21 && type != 0x22 && type != 0x23)
         {
-            ECBase::ECDynArray<ModelExport> *nb = &static_cast<ObjectNodeBlueprint *>(nodeBlueprint)->exportValues;
+            ECBase::ECDynArray<ModelExport> *nb = &nodeBlueprint->exportValues;
             unsigned int count = nb->size();
             nb->resize(count + 1);
             ModelExport *__restrict e = &nb->Back();
@@ -1738,7 +1736,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::Str
 }
 
 // FUNCTION: 0x00590C80
-GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(Graphics::GraphicsDriver *arg) : unk20(arg)
+GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(Graphics::GraphicsDriver *arg) : driver(arg)
 {
 }
 
@@ -3760,13 +3758,13 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
 bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
     Multithreading::SynchSafePointer<ObjectBlueprint> *handle)
 {
-    handle->Get()->readerWord = unk20;
+    handle->Get()->readerWord = driver;
     for (unsigned int i = 0; i < handle->Get()->meshNames.InlineSize(); ++i)
     {
         GraphicsStructuresManager *manager = GraphicsStructuresManager::Get();
         const ECBase::ECString &name = handle->Get()->meshNames[i];
         Multithreading::SynchSafePointer<Mesh> mesh =
-            manager->FindOrLoadMesh(const_cast<ECBase::ECString *>(&name), unk20);
+            manager->FindOrLoadMesh(const_cast<ECBase::ECString *>(&name), driver);
         if (mesh.target)
         {
             ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &handle->Get()->meshes;

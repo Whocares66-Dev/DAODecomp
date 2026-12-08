@@ -17,7 +17,7 @@ template <class T> class TemplateShaderParamRef : public TemplateShaderParam<T>
     {
         ref = 0;
     }
-    static void *Create(const ECBase::ECString *name); // 0x005104B0 (float)
+    static TemplateShaderParamRef<T> *Create(const ECBase::ECString *name); // 0x005104B0 (float)
 
     virtual ~TemplateShaderParamRef()
     {

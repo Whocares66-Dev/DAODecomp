@@ -24,7 +24,7 @@ class MaterialSemanticTemp : public MaterialBuilderTemp
     virtual MaterialSemantic *GetSemantic();   // slot 6 (folded 0x00424040)
     virtual void SetName(const ECBase::ECString &name);
     virtual void SetRenderClass(wchar_t *value);
-    virtual void SetLogic(void *child);
+    virtual void SetLogic(MaterialLogicTemp *child);
 
     ECBase::ECString name;        // +0x08
     ECBase::ECString renderClass; // +0x24

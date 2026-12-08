@@ -21,7 +21,7 @@ class MaterialTemp : public MaterialBuilderTemp
     virtual void Build();
     virtual void ReadAttributes(const wchar_t **attributes);
     virtual void SetName(const ECBase::ECString &name);
-    virtual void AddSemantic(unsigned int child);
+    virtual void AddSemantic(MaterialSemanticTemp *child);
     virtual Multithreading::SynchSafePointer<Material> GetMaterial();
 
     ECBase::ECDynArray<MaterialSemanticTemp *> semantics; // +0x08

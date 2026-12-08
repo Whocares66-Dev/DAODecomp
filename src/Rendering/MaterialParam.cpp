@@ -669,13 +669,13 @@ inline size_t hash_value(const ECString &value)
 namespace Graphics
 {
 // FUNCTION: 0x005104B0
-template <> void *TemplateShaderParamRef<float>::Create(const ECBase::ECString *name)
+template <> TemplateShaderParamRef<float> *TemplateShaderParamRef<float>::Create(const ECBase::ECString *name)
 {
     return new TemplateShaderParamRef<float>(name);
 }
 
 // FUNCTION: 0x00510530
-template <> void *TemplateShaderParamRef<Math::Vector4f>::Create(const ECBase::ECString *name)
+template <> TemplateShaderParamRef<Math::Vector4f> *TemplateShaderParamRef<Math::Vector4f>::Create(const ECBase::ECString *name)
 {
     return new TemplateShaderParamRef<Math::Vector4f>(name);
 }

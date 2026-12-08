@@ -1254,7 +1254,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     }
     static_cast<ObjectNode *>(this)->GetWorldTranslationXYZ(&worldPosition.x);
     Quaternion *wr = &worldRotation;
-    GetWorldRotation((float *)wr);
+    GetWorldRotation(&wr->x);
     switch (params.alignmentMode)
     {
     case 1:
@@ -1266,7 +1266,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         break;
     case 2:
         parent->GetWorldTranslationXYZ(&inheritPosition.x);
-        parent->GetWorldRotation((float *)ir);
+        parent->GetWorldRotation(&ir->x);
         break;
     case 3: {
         ObjectNode *p = parent;
@@ -1275,7 +1275,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
             p = p->parent;
         }
         p->GetWorldTranslationXYZ(&inheritPosition.x);
-        p->GetWorldRotation((float *)ir);
+        p->GetWorldRotation(&ir->x);
         break;
     }
     case 4:

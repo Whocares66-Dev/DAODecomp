@@ -19,7 +19,7 @@ class MaterialInternalParamTemp : public MaterialBuilderTemp
     virtual ~MaterialInternalParamTemp();
     virtual void Build();
     virtual void ReadAttributes(const wchar_t **attributes);
-    virtual int GetParam();
+    virtual MaterialParam *GetParam();
     void SetType(const ECBase::ECString &value);        // +0x08 (folded 0x0050C500)
     void SetParamName(const ECBase::ECString &value);   // +0x24 (folded 0x00509610)
     void SetUsage(const ECBase::ECString &value);       // 0x00509870

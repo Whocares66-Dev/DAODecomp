@@ -21,6 +21,7 @@ class ObjectBlueprint;
 class ObjectNodeBlueprint;
 class ObjectNodeClothBlueprint;
 class ObjectNodeEmitterBlueprint;
+class ObjectNodeMeshBlueprint;
 class ObjectNodeLightProbeBlueprint;
 class SpawnVolumeMesh;
 
@@ -59,7 +60,7 @@ class ModelHierarchyReader
     bool ReadGff4(const void *image, unsigned int size);                    // 0x00596830
     bool LoadModelHierarchy(ECBase::ECString *id);                                      // 0x005968B0
     bool ReadExport(Gff4::StructReader *structReader,
-                    void *nodeBlueprint); // 0x0058F690
+                    ObjectNodeBlueprint *nodeBlueprint); // 0x0058F690
     bool ReadLightProbeEnvMapNode(Gff4::StructReader *structReader,
                                   ObjectNodeLightProbeBlueprint *blueprint); // 0x0058E5D0
     bool ReadLightProbeIrradianceNode(Gff4::StructReader *structReader,
@@ -73,7 +74,7 @@ class ModelHierarchyReader
     bool ReadEmitterAttachments(Gff4::StructReader *structReader,
                                 ObjectNodeEmitterBlueprint *node); // 0x0058E8F0
     bool ReadNodeAgeMaps(Gff4::StructReader *structReader, ObjectNodeEmitterBlueprint *node,
-                         void *ageMapVector); // 0x0058EB90
+                         ECBase::ECDynArray<AgeMapKey> *ageMapVector); // 0x0058EB90
     // ret 8: the body never reads ecx, but every caller loads it with the reader.
     bool ReadAgeMapElement(Gff4::StructReader *structReader, AgeMapKey *element); // 0x0058D0A0
     bool ReadEmitterSplatParams(Gff4::StructReader *structReader,
@@ -112,15 +113,15 @@ class ModelHierarchyReader
     bool VisitChildNode(ObjectNodeBlueprint *node);                                  // 0x0058C1C0
     bool VisitChildNodeAndFinish(GraphicsStructures::ObjectNodeBlueprint *node);                                        // 0x0058C1A0
     bool VisitLightProbeNode(ObjectNodeLightProbeBlueprint *probeNode);              // 0x0058C940
-    bool VisitMeshNode(void *meshNode);                                              // 0x0058C850
+    bool VisitMeshNode(ObjectNodeMeshBlueprint *meshNode);                                              // 0x0058C850
 
     ECBase::ECDynArray<ECBase::ECString> names;                  // +0x0 (0x10 bytes)
     ECBase::ECDynArray<NodeType> fieldIds;                       // +0x10 (0x10 bytes)
-    Graphics::GraphicsDriver *unk20;                                                   // +0x20: the constructor's argument
+    Graphics::GraphicsDriver *driver;                                                   // +0x20: the constructor's argument
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint; // +0x24 (8 bytes)
 };
 } // namespace GraphicsStructures
 typedef char ModelHierarchyReader_size[sizeof(GraphicsStructures::ModelHierarchyReader) == 0x2C ? 1 : -1];
 typedef char ModelHierarchyReader_o10[offsetof(GraphicsStructures::ModelHierarchyReader, fieldIds) == 0x10 ? 1 : -1];
-typedef char ModelHierarchyReader_o20[offsetof(GraphicsStructures::ModelHierarchyReader, unk20) == 0x20 ? 1 : -1];
+typedef char ModelHierarchyReader_o20[offsetof(GraphicsStructures::ModelHierarchyReader, driver) == 0x20 ? 1 : -1];
 typedef char ModelHierarchyReader_o24[offsetof(GraphicsStructures::ModelHierarchyReader, blueprint) == 0x24 ? 1 : -1];

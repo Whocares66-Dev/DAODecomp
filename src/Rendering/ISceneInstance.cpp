@@ -18,6 +18,7 @@
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ShadowMaps.h"
 #include "SpeedTree.h"
+#include "EC/ChunkManager.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
@@ -778,7 +779,7 @@ void Graphics::ISceneInstance::CopyLayoutVector4ToGlobal()
 {
     if (layout != 0)
     {
-        Math::Vector4f *src = (Math::Vector4f *)((char *)layout + 0x90);
+        Math::Vector4f *src = &layout->v90;
         Math::Vector4f tmp;
         tmp.x = src->x;
         tmp.y = src->y;
@@ -989,13 +990,12 @@ static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()
 {
-    void *owner = layout;
+    EC::ChunkManager *owner = layout;
     if (owner)
     {
-        AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);
+        AtmosphereConstants *sky = &owner->liveAtmosphere;
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
-        ((AtmosphereSky *)sky)
-            ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
+        ((AtmosphereSky *)sky)->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
                         0.0035f);
         *atmosphere = *sky;
     }
@@ -1011,8 +1011,7 @@ void Graphics::ISceneInstance::UpdateSky()
         AtmosphereConstants *fogSky = atmosphere;
         SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
         (volatile int &)fogSky->dirty = 1;
-        ((AtmosphereSky *)atmosphere)
-            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+        ((AtmosphereSky *)atmosphere)->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -1094,8 +1093,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->m7c = s_savedDiscAngle;
             atmosphere->dirty = 1;
         }
-        ((AtmosphereSky *)atmosphere)
-            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+        ((AtmosphereSky *)atmosphere)->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();

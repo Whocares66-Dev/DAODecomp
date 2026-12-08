@@ -1,6 +1,6 @@
 #pragma once
 class IRoomLayout;
-namespace EC { class ModelPlacement; }
+namespace EC { class ModelPlacement; class ChunkManager; }
 #include "Math/Vector4f.h"
 #define NOMINMAX
 #include <xmmintrin.h>
@@ -128,7 +128,7 @@ class ISceneInstance
     int pad2c[2];
     ECBase::ECDynArray<Math::Float4> skyParameters, cloudParameters;
     ECBase::ECDynArray<ISceneSubManager *> field54;
-    void *layout;
+    EC::ChunkManager *layout;
     IRoomLayout *focusObject;
     int pad6c;
     PlayerPosition playerPosition;

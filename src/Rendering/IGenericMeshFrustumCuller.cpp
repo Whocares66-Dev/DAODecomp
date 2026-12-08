@@ -28,13 +28,9 @@ inline float Dot(const float *a, const float *b)
     return a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
 }
 
-__declspec(align(16)) struct ShadowCullMatrix
-{
-    float a[16];
-};
-
 #include "Renderer/IGenericMeshFrustumCuller.h"
 #include "Math/AABB.h"
+#include "Math/Matrix4x4f.h"
 #include "VC8VectorAccess.h"
 #include "GraphicsStructures/ObjectNodeCloth.h"
 
@@ -44,11 +40,6 @@ inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
-
-__declspec(align(16)) struct Matrix
-{
-    float a0, a1, a2, a3, b0, b1, b2, b3, c0, c1, c2, c3, d0, d1, d2, d3;
-};
 
 #include "Renderer/ICuller.h"
 
@@ -133,10 +124,10 @@ void Renderer::IGenericMeshFrustumCuller::SetCamera(ICameraInternal *camera)
     isPerspective = camera->IsPerspective();
     if (isPerspective)
     {
-        camera->GetPosition((float *)&cameraPosition);
+        camera->GetPosition(&cameraPosition.x);
         Math::Vector4f *fwd = &cameraForward;
-        camera->GetForward((float *)fwd);
-        camera->GetRight((float *)&cameraRight);
+        camera->GetForward(&fwd->x);
+        camera->GetRight(&cameraRight.x);
         struct
         {
             float unused, halfFov, aspect;
@@ -189,7 +180,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestObject(Graphics::IRenderable *obje
         center.z = 0.0f;
         if (object->GetWorldBoundingSphere(&center, &radius))
         {
-            if (!TestSphere((float *)&center, radius))
+            if (!TestSphere(&center.x, radius))
                 return false;
         }
         return true;
@@ -204,11 +195,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestSphere(float *center, float radius
 {
     if (isPerspective)
     {
-        __declspec(align(16)) struct Quad
-        {
-            float x, y, z, w;
-        } dq;
-        *(__m128 *)&dq = _mm_sub_ps(*(__m128 *)center, *(__m128 *)&cameraPosition.x);
+        Math::Vector4f dq(_mm_sub_ps(*(__m128 *)center, cameraPosition.v));
         float fwd = cameraForward.z * dq.z + (cameraForward.x * dq.x + cameraForward.y * dq.y);
         if (fwd > radius + farDistance || fwd < nearDistance - radius)
             return false;
@@ -250,10 +237,10 @@ void Renderer::CShadowCasterCuller::SetCamera(ICameraInternal *camera)
     LightManagerDefault *mgr = (LightManagerDefault *)g_graphics->GetCurrentScene()->GetManager(1);
     if (mgr != 0)
     {
-        mgr->GetShadowDirection((float *)&local);
+        mgr->GetShadowDirection(&local.x);
     }
-    float *pfVar1 = Math::Vector4f::NormalizedXYZ((float *)&out, (float *)&local);
-    if ((float *)&local != pfVar1)
+    float *pfVar1 = Math::Vector4f::NormalizedXYZ(&out.x, &local.x);
+    if (&local.x != pfVar1)
     {
         local = *(Math::Vector4f *)pfVar1;
     }
@@ -263,7 +250,7 @@ void Renderer::CShadowCasterCuller::SetCamera(ICameraInternal *camera)
     float t = camera->GetFar() * s_farPlaneScale;
     rangeSquared = t * t;
     sweepLimit = s_defaultCasterDistance;
-    camera->GetPosition((float *)&anchorPosition);
+    camera->GetPosition(&anchorPosition.x);
 }
 
 // From
@@ -288,8 +275,8 @@ static const float s_infiniteTime = 1e32f;
 bool Renderer::CShadowCasterCuller::SweepSphereAgainstPlane(float *outLo, float *outHi, int plane, float *point,
                                                             float radius)
 {
-    float dot = Dot((float *)&frustumPlanes[plane].normal, &sunDirection.x);
-    float d0 = Dot((float *)&frustumPlanes[plane].normal, point);
+    float dot = Dot(&frustumPlanes[plane].normal.x, &sunDirection.x);
+    float d0 = Dot(&frustumPlanes[plane].normal.x, point);
     float dist = d0 + frustumPlanes[plane].normal.w;
     if (dot == 0.0f)
     {
@@ -330,7 +317,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *co
 {
     Math::Vector4f c(0.0f, 0.0f, 0.0f);
     Math::Vector4f v, out;
-    Matrix rows;
+    Math::Matrix4x4f rows;
     Math::AABB box;
     Math::Sphere sphere;
     int kind = renderableInterface->GetKind();
@@ -341,17 +328,17 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *co
         if (node->GetMeshChunkFlag_0x1D0() != 0)
         {
             node->GetBounds(&sphere, &box);
-            float *m = node->GetWorldMatrix()->m;
-            *(__m128 *)&rows.a0 = *(__m128 *)(m + 0);
+            Math::Matrix4x4f *m = node->GetWorldMatrix();
+            rows.row[0] = m->row[0];
             v.x = sphere.center.x;
-            *(__m128 *)&rows.b0 = *(__m128 *)(m + 4);
+            rows.row[1] = m->row[1];
             v.y = sphere.center.y;
-            *(__m128 *)&rows.c0 = *(__m128 *)(m + 8);
+            rows.row[2] = m->row[2];
             v.z = sphere.center.z;
             v.w = 1.0f;
-            *(__m128 *)&rows.d0 = *(__m128 *)(m + 12);
-            c.NormalizedW(Math::Matrix4x4f::MultiplyVector4((float *)&out, (float *)&rows, (float *)&v));
-            return TestSphere((float *)&c, sphere.radius) != 0;
+            rows.row[3] = m->row[3];
+            c.NormalizedW(Math::Matrix4x4f::MultiplyVector4(&out.x, rows.m, &v.x));
+            return TestSphere(&c.x, sphere.radius) != 0;
         }
         return true;
     }
@@ -375,7 +362,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *co
         const Math::Sphere *bounds =
             static_cast<const GraphicsStructures::ObjectNodeCloth *>(cloth)->GetBoundingSphere();
         float radius = bounds->radius;
-        if (!TestSphere((float *)&bounds->center, radius))
+        if (!TestSphere(const_cast<float *>(&bounds->center.x), radius))
         {
             cloth->simulateGate = 0;
             return false;
@@ -433,7 +420,7 @@ bool Renderer::CShadowCasterCuller::IsSphereReachable(float *center, float radiu
                         p.y = sunDirection.y * t + center[1];
                         p.z = t * sunDirection.z + center[2];
                         float r2 = radius * 1.100000023841858;
-                        if (IGenericMeshFrustumCuller::TestSphere((float *)&p, r2))
+                        if (IGenericMeshFrustumCuller::TestSphere(&p.x, r2))
                         {
                             return true;
                         }
@@ -467,8 +454,7 @@ bool Renderer::CShadowCasterCuller::TestSphere(float *center, float radius)
         box.hi.x = center[0] + radius;
         box.hi.y = center[1] + radius;
         box.hi.z = center[2] + radius;
-        Math::AABB *volume = (Math::AABB *)&this->volume;
-        volume->Merge(&box.lo, &box.hi);
+        volume.Merge(&box.lo, &box.hi);
         return true;
     }
     return false;
@@ -485,9 +471,9 @@ bool Renderer::CShadowCasterCuller::TestObject(Graphics::IRenderable *object)
         center.x = 0.0f;
         center.y = 0.0f;
         center.z = 0.0f;
-        if (object->GetWorldBoundingSphere((Math::Vector4f *)&center, &radius))
+        if (object->GetWorldBoundingSphere(&center, &radius))
         {
-            if (!IsSphereReachable((float *)&center, radius))
+            if (!IsSphereReachable(&center.x, radius))
             {
                 return false;
             }
@@ -502,8 +488,7 @@ bool Renderer::CShadowCasterCuller::TestObject(Graphics::IRenderable *object)
                 a.y = 0.0f;
                 a.z = 0.0f;
                 static_cast<GraphicsStructures::Object *>(object->GetAnimatable())->GetBounds(&b.x, &a.x, true);
-                Math::AABB *volume = (Math::AABB *)&this->volume;
-                volume->Merge(&b, &a);
+                volume.Merge(&b, &a);
             }
         }
         return true;
@@ -539,18 +524,18 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
                 Math::Sphere sphere;
                 result = true;
                 object->GetBounds(&sphere, &box);
-                float *m = object->GetWorldMatrix()->m;
+                Math::Matrix4x4f *m = object->GetWorldMatrix();
                 Math::Vector4f v, out;
-                ShadowCullMatrix rows;
-                *(__m128 *)&rows.a[0] = *(__m128 *)(m + 0);
+                Math::Matrix4x4f rows;
+                rows.row[0] = m->row[0];
                 v.x = sphere.center.x;
-                *(__m128 *)&rows.a[4] = *(__m128 *)(m + 4);
+                rows.row[1] = m->row[1];
                 v.y = sphere.center.y;
-                *(__m128 *)&rows.a[8] = *(__m128 *)(m + 8);
+                rows.row[2] = m->row[2];
                 v.z = sphere.center.z;
                 v.w = 1.0f;
-                *(__m128 *)&rows.a[12] = *(__m128 *)(m + 12);
-                center.NormalizedW(Math::Matrix4x4f::MultiplyVector4((float *)&out, rows.a, (float *)&v));
+                rows.row[3] = m->row[3];
+                center.NormalizedW(Math::Matrix4x4f::MultiplyVector4(&out.x, rows.m, &v.x));
                 radius = sphere.radius;
                 if (!MatchesCategory(object->owner))
                 {
@@ -603,16 +588,16 @@ float Renderer::CShadowCasterCuller::s_farPlaneScale = 20.0f;
 // From
 // src/Rendering/0x00A25150_Renderer_IGenericMeshFrustumCuller_FilterNodes.cpp
 // FUNCTION: 0x00A25150
-void Renderer::IGenericMeshFrustumCuller::FilterNodes(std::vector<unsigned int> *inputList,
-                                                      std::vector<unsigned int> *outputList)
+void Renderer::IGenericMeshFrustumCuller::FilterNodes(std::vector<Graphics::IRenderableNode *> *inputList,
+                                                      std::vector<Graphics::IRenderableNode *> *outputList)
 {
-    unsigned int *first = VC8VectorFirst(*inputList);
+    Graphics::IRenderableNode **first = VC8VectorFirst(*inputList);
     if (first != 0)
     {
         int n = VC8VectorLast(*inputList) - first;
         if ((unsigned)n > 0)
         {
-            unsigned int *p;
+            Graphics::IRenderableNode **p;
             if (n != 0)
             {
                 if (first > VC8VectorLast(*inputList))
@@ -627,7 +612,7 @@ void Renderer::IGenericMeshFrustumCuller::FilterNodes(std::vector<unsigned int> 
             }
             for (int i = 0; i < n; ++i, ++p)
             {
-                if (TestNode((Graphics::IRenderableNode *)*p))
+                if (TestNode(*p))
                     outputList->push_back(*p);
             }
         }
@@ -637,11 +622,11 @@ void Renderer::IGenericMeshFrustumCuller::FilterNodes(std::vector<unsigned int> 
 // From
 // src/Rendering/0x00A251C0_Renderer_IGenericMeshFrustumCuller_FilterObjects.cpp
 // FUNCTION: 0x00A251C0
-void Renderer::IGenericMeshFrustumCuller::FilterObjects(std::vector<unsigned int> *inputList,
-                                                        std::vector<unsigned int> *outputList)
+void Renderer::IGenericMeshFrustumCuller::FilterObjects(std::vector<Graphics::IRenderable *> *inputList,
+                                                        std::vector<Graphics::IRenderable *> *outputList)
 {
-    std::vector<unsigned int> *in = inputList;
-    unsigned int *p = VC8VectorFirst(*in);
+    std::vector<Graphics::IRenderable *> *in = inputList;
+    Graphics::IRenderable **p = VC8VectorFirst(*in);
     unsigned int count;
     if (p == 0)
         count = 0;
@@ -667,7 +652,7 @@ void Renderer::IGenericMeshFrustumCuller::FilterObjects(std::vector<unsigned int
     }
     for (; count > 0; --count)
     {
-        if (TestObject((Graphics::IRenderable *)*p))
+        if (TestObject(*p))
             outputList->push_back(*p);
         ++p;
     }

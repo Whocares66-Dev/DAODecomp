@@ -232,11 +232,11 @@ void IAreaLayout::Clear()
         delete[] this->arr80;
         this->arr80 = 0;
     }
-    if (this->p4a0 != 0)
+    if (this->lightSubsets != 0)
     {
-        operator delete(this->p4a0);
-        this->p4a0 = 0;
-        this->p4a4 = 0;
+        operator delete(this->lightSubsets);
+        this->lightSubsets = 0;
+        this->lightSubsetCount = 0;
     }
 }
 
@@ -582,7 +582,7 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
 // FUNCTION: 0x005D0950
 void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
 {
-    typedef FixedArray<unsigned int> Subset;
+    typedef FixedArray<int> Subset;
     Gff4::ListReader list;
     {
         Gff4::TemplateView view;
@@ -606,7 +606,7 @@ void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
     // VC8 reuses the incoming pointer slot for the allocation after the last root read.
     reader = static_cast<Gff4::StructReader *>(::operator new(bytes));
     Subset *subsets = reinterpret_cast<Subset *>(reader);
-    unsigned int *nextIndex = reinterpret_cast<unsigned int *>(subsets + subsetCount);
+    int *nextIndex = reinterpret_cast<int *>(subsets + subsetCount);
     for (unsigned int i = 0; i < subsetCount; ++i)
     {
         Gff4::StructReader element = list.GetStructElement(i);
@@ -631,8 +631,8 @@ void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
             *nextIndex++ = Gff4::ReadDwordAt(listRef.data, offset + sizeof(unsigned int) + j * sizeof(unsigned int));
         }
     }
-    p4a0 = reader;
-    p4a4 = subsetCount;
+    lightSubsets = reinterpret_cast<Subset *>(reader);
+    lightSubsetCount = subsetCount;
 }
 
 extern const unsigned int DAT_00AF046C;

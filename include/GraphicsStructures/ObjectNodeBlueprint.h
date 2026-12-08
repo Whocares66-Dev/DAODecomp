@@ -116,7 +116,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     // Slot 26 returns null on the base and this on mesh nodes. ApplyMorph (0x0057DD72)
     // uses the returned pointer to read the mesh blueprint's material name and bounding shape.
     virtual ObjectNodeMeshBlueprint *vf68();
-    virtual ObjectNodeBlueprint *GetMeshBlueprint(); // new: slot 27 (+0x6C) of the table for Graphics::IMemoryFootprint
+    virtual ObjectNodeMeshBlueprint *GetMeshBlueprint(); // new: slot 27 (+0x6C) of the table for Graphics::IMemoryFootprint
                                                      // at 0x004137B0; ObjectNodeMeshBlueprint's table returns this
                                                      // (folded return this);
     virtual ObjectNodeBlueprint *GetBoneBlueprint(); // new: slot 28 (+0x70) of the table for Graphics::IMemoryFootprint

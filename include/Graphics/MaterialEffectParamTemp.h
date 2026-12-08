@@ -38,7 +38,7 @@ class MaterialEffectParamTemp : public MaterialBuilderTemp
     unsigned short stage;        // +0x94
     unsigned short pad96;
     ECBase::ECString samplerName; // +0x98
-    int param;                    // +0xB4, a shader parameter (float or vector resources)
+    MaterialParam *param;         // +0xB4, a shader parameter (float or vector resources)
     int paramKind;                // +0xB8, 0x13; stored into the parameter at +0x20
     Graphics::MaterialArtParameter * art;                      // +0xBC, a MaterialArtEffectTexture* (texture resources)
 };

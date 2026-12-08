@@ -3423,7 +3423,7 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(void *
 }
 
 // FUNCTION: 0x005A7900
-void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void *xmlNode, Gff4::FlatFile *flatFile)
+void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Node **xmlNode, Gff4::FlatFile *flatFile)
 {
     {
         Gff4::Template t(0x61746164); // 'data'
@@ -3834,7 +3834,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void *xmlNode, G
     root.AddField(0x1883, 4);
     AddTemplateField(root, 0x18a2, 0x8000000e);
 
-    if (GetAttr(*(XML_Document_Node **)xmlNode, L"UseRemoteMaterial", L"0").WideToLong() != 0)
+    if (GetAttr(*xmlNode, L"UseRemoteMaterial", L"0").WideToLong() != 0)
     {
         root.AddField(0x18bc, 0xc);
         root.AddField(0x18b7, 0xe);
@@ -3842,7 +3842,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void *xmlNode, G
         root.AddField(0x18b9, 0);
         root.AddField(0x18bb, 8);
     }
-    if (GetAttr(*(XML_Document_Node **)xmlNode, L"PreSimulateTime", g_emptyString).size() != 0)
+    if (GetAttr(*xmlNode, L"PreSimulateTime", g_emptyString).size() != 0)
     {
         root.AddField(0x18bd, 8);
     }

@@ -74,7 +74,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     static int s_instanceCount;                             // count of live models: +1 in the constructor 0x005355B0
                                                             // (0x0053581F), -1 in the destructor 0x00535850
     SpeedTreeModel(int modelId, SpeedTreeLibrary *library); // 0x005355B0
-    void FillBillboardInstance(void *, Math::VectorUA4f *);             // 0x00530A20
+    void FillBillboardInstance(SpeedTreeInstance *, Math::VectorUA4f *);             // 0x00530A20
     // matched members, in address order (signatures from the matched definitions)
     bool IsEnabled() const;                                         // 0x0052CC50
     void SetEnabled(bool enabled);                                  // 0x0052C070
@@ -90,7 +90,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     bool SelectKind(int kind);                                      // 0x0052DD60
     void DrawLeafInstance(SpeedTreeInstance *instance,
                           Renderer::RenderContext *drawArg);      // 0x0052DE10
-    void SetInstanceConstants(void *instance); // 0x0052DFA0
+    void SetInstanceConstants(SpeedTreeInstance *instance); // 0x0052DFA0
     void SetBranchMaterialMaps(CSpeedTreeRT::SMapBank *mapBank); // 0x0052F400
     void SetFrondMaterialMaps(CSpeedTreeRT::SMapBank *mapBank);  // 0x0052F6D0
     bool SetupMaterials();                     // 0x0052F9C0
@@ -148,9 +148,9 @@ class SpeedTreeModel : public CSpeedTreeRT
                                                            // g_vLeafAngleScalars (+0xC6C)
     float leafRustleScalar;                                // +0xAB4: 0x00531374 fld [esi+0xAB4] becomes y of
                                                            // g_vLeafAngleScalars
-    int field_0xAB8;                                       // +0xAB8: 0x00535AF2 mov edi, dword ptr [esi + 0xab8]
-    int *field_0xABC;                                      // +0xABC: 0x0052C513 mov eax, dword ptr [esi + 0xabc]
-    int *field_0xAC0;                                      // +0xAC0: 0x0052C530 mov eax, dword ptr [esi + 0xac0]
+    int leafIndexCount;                                       // +0xAB8: 0x00535AF2 mov edi, dword ptr [esi + 0xab8]
+    int *leafIndices;                                      // +0xABC: 0x0052C513 mov eax, dword ptr [esi + 0xabc]
+    int *leafLodIndexOffsets;                                      // +0xAC0: 0x0052C530 mov eax, dword ptr [esi + 0xac0]
     int *lodCounts;                                        // +0xAC4: 0x005309A0 mov ecx, dword ptr [esi + 0xac4]
     float cameraAzimuth;                                   // +0xAC8: 0x00530F9A fst [esi+0xAC8]: atan2(-D.y, -D.x)
                                                            // of the SpeedTree camera direction D, plus 2*pi when
@@ -218,19 +218,19 @@ class SpeedTreeModel : public CSpeedTreeRT
                                                            // constructor does not run VectorUA4f())
     float windMatrixOffset;                                // +0xD10: 0x0052FB61 lea edi,[esi+0xD10] bound as
                                                            // g_fWindMatrixOffset
-    Graphics::MaterialSemantic *field_0xD14;                                     // +0xD14: 0x0052D931 mov dword ptr [esi + 0xd14], eax
-    Graphics::MaterialSemantic *field_0xD18;                                     // +0xD18: 0x0052DB25 mov dword ptr [esi + 0xd18], eax
-    Graphics::MaterialSemantic *field_0xD1C;                                     // +0xD1C: 0x0052DBEB mov dword ptr [esi + 0xd1c], eax
-    Graphics::MaterialSemantic *field_0xD20;                                     // +0xD20: 0x0052D96A mov dword ptr [esi + 0xd20], eax
-    Graphics::MaterialSemantic *field_0xD24;                                     // +0xD24: 0x0052DB5E mov dword ptr [esi + 0xd24], eax
+    Graphics::MaterialSemantic *branchPssmSemantic;                                     // +0xD14: 0x0052D931 mov dword ptr [esi + 0xd14], eax
+    Graphics::MaterialSemantic *leafCardPssmSemantic;                                     // +0xD18: 0x0052DB25 mov dword ptr [esi + 0xd18], eax
+    Graphics::MaterialSemantic *leafMeshPssmSemantic;                                     // +0xD1C: 0x0052DBEB mov dword ptr [esi + 0xd1c], eax
+    Graphics::MaterialSemantic *branchDepthWriteSemantic;                                     // +0xD20: 0x0052D96A mov dword ptr [esi + 0xd20], eax
+    Graphics::MaterialSemantic *leafCardDepthWriteSemantic;                                     // +0xD24: 0x0052DB5E mov dword ptr [esi + 0xd24], eax
     Graphics::MaterialObjectInstance *branchMaterial;      // +0xD28: 0x00534D6C mov edi,[esi+0xD28] (kind 1
     Graphics::MaterialObjectInstance *frondMaterial;       // +0xD2C: 0x0052DD9E mov eax,[ecx+0xd2c]
     Graphics::MaterialObjectInstance *leafCardMaterial;    // +0xD30: 0x0052DDAC mov eax,[ecx+0xd30]
     Graphics::MaterialObjectInstance *leafMeshMaterial;    // +0xD34: 0x0052DDBA mov eax,[ecx+0xd34]
     Graphics::MaterialObjectInstance *selectedMaterial;    // +0xD38: 0x0052DDCC mov [ecx+0xd38],eax
     ECBase::ECDynArray<Graphics::RenderStream *> indexBufferHandles; // +0xD3C: 0x0053569F lea ecx,[esi+0xD3C]
-    Graphics::DeviceStatePair *field_0xD4C;        // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
-    Graphics::DeviceStatePair *field_0xD50; // +0xD50: 0x0052DAF5 mov dword ptr [esi + 0xd50], eax
+    Graphics::DeviceStatePair *frondStateEntry;        // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
+    Graphics::DeviceStatePair *leafCardStateEntry; // +0xD50: 0x0052DAF5 mov dword ptr [esi + 0xd50], eax
     char pad_0D54[0x4];        // +0xD54: no row in structs.csv covers these bytes
     unsigned char d58;         // +0xD58: 0x005356FD mov byte ptr [esi + 0xd58], bl
     char pad_0D59[0x7];        // +0xD59: no row in structs.csv covers these bytes
@@ -276,11 +276,11 @@ typedef char GraphicsStructures_SpeedTreeModel_off_leafRockScalar
 typedef char GraphicsStructures_SpeedTreeModel_off_leafRustleScalar
     [offsetof(GraphicsStructures::SpeedTreeModel, leafRustleScalar) == 0xAB4 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xAB8
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xAB8) == 0xAB8 ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, leafIndexCount) == 0xAB8 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xABC
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xABC) == 0xABC ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, leafIndices) == 0xABC ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xAC0
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xAC0) == 0xAC0 ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, leafLodIndexOffsets) == 0xAC0 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_lodCounts
     [offsetof(GraphicsStructures::SpeedTreeModel, lodCounts) == 0xAC4 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_cameraAzimuth
@@ -345,15 +345,15 @@ typedef char GraphicsStructures_SpeedTreeModel_off_rotationTrigValues
 typedef char GraphicsStructures_SpeedTreeModel_off_windMatrixOffset
     [offsetof(GraphicsStructures::SpeedTreeModel, windMatrixOffset) == 0xD10 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xD14
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xD14) == 0xD14 ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, branchPssmSemantic) == 0xD14 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xD18
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xD18) == 0xD18 ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, leafCardPssmSemantic) == 0xD18 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xD1C
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xD1C) == 0xD1C ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, leafMeshPssmSemantic) == 0xD1C ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xD20
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xD20) == 0xD20 ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, branchDepthWriteSemantic) == 0xD20 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xD24
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xD24) == 0xD24 ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, leafCardDepthWriteSemantic) == 0xD24 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_branchMaterial
     [offsetof(GraphicsStructures::SpeedTreeModel, branchMaterial) == 0xD28 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_frondMaterial
@@ -367,8 +367,8 @@ typedef char GraphicsStructures_SpeedTreeModel_off_selectedMaterial
 typedef char GraphicsStructures_SpeedTreeModel_off_indexBufferHandles
     [offsetof(GraphicsStructures::SpeedTreeModel, indexBufferHandles) == 0xD3C ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xD4C
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xD4C) == 0xD4C ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, frondStateEntry) == 0xD4C ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_field_0xD50
-    [offsetof(GraphicsStructures::SpeedTreeModel, field_0xD50) == 0xD50 ? 1 : -1];
+    [offsetof(GraphicsStructures::SpeedTreeModel, leafCardStateEntry) == 0xD50 ? 1 : -1];
 typedef char
     GraphicsStructures_SpeedTreeModel_off_d58[offsetof(GraphicsStructures::SpeedTreeModel, d58) == 0xD58 ? 1 : -1];

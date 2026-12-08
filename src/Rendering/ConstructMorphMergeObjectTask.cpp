@@ -969,7 +969,7 @@ GraphicsStructures::DependencyList::~DependencyList()
 }
 
 // FUNCTION: 0x005771B0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, const ECBase::ECString &name, int c,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(ECBase::ECDynArray<ECBase::ECString> *a, const ECBase::ECString &name, int c,
                                                                        int d, int e)
 {
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
@@ -977,7 +977,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, *(const ECBase::ECDynArray<ECBase::ECString> *)a, name, GetMaxInt(),
+        s_task.Reset(&s_doneEvent, *a, name, GetMaxInt(),
                      ECMemory::GetCurrentPoolId(), c, d, e);
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
@@ -989,8 +989,8 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
 // From
 // src/Rendering/0x005774A0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x005774A0
-GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, void *params, int word, int pool)
-    : ConstructTask(), unk1C(event), unk20(*(const ObjectParams *)params)
+GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ObjectParams *params, int word, int pool)
+    : ConstructTask(), unk1C(event), unk20(*params)
 {
     unkAC = word;
     unkB0 = pool;
@@ -999,24 +999,24 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Eve
 // From
 // src/Rendering/0x00577520_GraphicsStructures_ConstructObjectTask_Reset.cpp
 // FUNCTION: 0x00577520
-void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event, void *params, int word, int pool)
+void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event, const ObjectParams *params, int word, int pool)
 {
     unk1C = event;
     unkAC = word;
     unkB0 = pool;
-    unk20.operator=(*(const ObjectParams *)params);
+    unk20.operator=(*params);
 }
 
 // From
 // src/Rendering/0x00577550_GraphicsStructures_ConstructLightmapForExistingModelTask_ConstructLightmapForExi.cpp
 // FUNCTION: 0x00577550
-GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(Multithreading::Event *existingObject,
-                                                                                                 void *event,
-                                                                                                 Graphics::IBaseObject *params, int word,
+GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(Multithreading::Event *event,
+                                                                                                 const ObjectParams *params,
+                                                                                                 Graphics::IBaseObject *existingObject, int word,
                                                                                                  int pool)
-    : GraphicsStructures::ConstructObjectTask(existingObject, event, word, pool)
+    : GraphicsStructures::ConstructObjectTask(event, params, word, pool)
 {
-    this->params = params;
+    constructedObject = existingObject;
 }
 
 namespace GraphicsStructures
@@ -1155,7 +1155,7 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const EC
     ECBase::ECDynArray<unsigned int> indices(0);
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     dev->LoadMeshFromXFile(modelName, &a0, &a1, &a2, &a3, &a4, &indices);
-    void *stream =
+    std::wofstream *stream =
         OpenMeshXml(*dir, *name);
     WriteMeshGroupXml(stream, name, &a0, &a1, &a2, &a3, &a4, &indices);
     CloseMeshXml(stream);
@@ -1283,11 +1283,10 @@ void GraphicsStructures::GraphicsStructuresManager::RegisterObject(Graphics::IBa
 }
 
 // FUNCTION: 0x00578780
-bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(ECBase::ECString *name, void *outVector)
+bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(ECBase::ECString *name, ECBase::ECDynArray<Graphics::IBaseObject *> *out)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<Graphics::IBaseObject *> *out = static_cast<ECBase::ECDynArray<Graphics::IBaseObject *> *>(outVector);
     out->Clear(false);
     unsigned int count = objects.size();
     for (unsigned int i = 0; i < count; ++i)
@@ -1305,7 +1304,7 @@ bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(ECBas
 }
 
 // FUNCTION: 0x005788B0
-void *GraphicsStructures::GraphicsStructuresManager::OpenMeshXml(const ECBase::ECString &dir,
+std::wofstream *GraphicsStructures::GraphicsStructuresManager::OpenMeshXml(const ECBase::ECString &dir,
                                                                  const ECBase::ECString &name)
 {
     std::wofstream *stream = new std::wofstream();
@@ -1319,21 +1318,21 @@ void *GraphicsStructures::GraphicsStructuresManager::OpenMeshXml(const ECBase::E
 }
 
 // FUNCTION: 0x00578B90
-void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stream, ECBase::ECString *name, void *positions,
-                                                                      void *normals, void *tangents, void *binormals,
-                                                                      void *texCoords, ECBase::ECDynArray<unsigned int> *triangleIndices)
+void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(std::wofstream *os, ECBase::ECString *name, Array<Math::Point4f> *positions,
+                                                                      Array<Math::Point4f> *normals, Array<Math::Point4f> *tangents,
+                                                                      Array<Math::Point4f> *binormals, Array<Array<Math::Point4f> > *texCoords,
+                                                                      ECBase::ECDynArray<unsigned int> *triangleIndices)
 {
-    std::wostream *os = static_cast<std::wostream *>(stream);
     const wchar_t *nameText = name->c_str();
     *os << L"<MeshGroup Name=\"" << nameText << L"\">\n";
-    unsigned int count = static_cast<Array<Math::Point4f> *>(positions)->size;
+    unsigned int count = positions->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"POSITION\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)positions;
+            Array<Math::Point4f> *arr = positions;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1342,7 +1341,7 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         }
         *os << L"]]>\n" << L"</Data>\n";
     }
-    Array<Array<Math::Point4f> > *arrays = static_cast<Array<Array<Math::Point4f> > *>(texCoords);
+    Array<Array<Math::Point4f> > *arrays = texCoords;
     count = arrays->size;
     if (count > 0)
     {
@@ -1362,14 +1361,14 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
             *os << L"]]>\n" << L"</Data>\n";
         }
     }
-    count = static_cast<Array<Math::Point4f> *>(tangents)->size;
+    count = tangents->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"TANGENT\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)tangents;
+            Array<Math::Point4f> *arr = tangents;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1378,14 +1377,14 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         }
         *os << L"]]>\n" << L"</Data>\n";
     }
-    count = static_cast<Array<Math::Point4f> *>(binormals)->size;
+    count = binormals->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"BINORMAL\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)binormals;
+            Array<Math::Point4f> *arr = binormals;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1394,14 +1393,14 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         }
         *os << L"]]>\n" << L"</Data>\n";
     }
-    count = static_cast<Array<Math::Point4f> *>(normals)->size;
+    count = normals->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"NORMAL\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)normals;
+            Array<Math::Point4f> *arr = normals;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1428,10 +1427,8 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
 // From
 // src/Rendering/0x00579300_GraphicsStructures_GraphicsStructuresManager_CloseMeshXml.cpp
 // FUNCTION: 0x00579300
-void GraphicsStructures::GraphicsStructuresManager::CloseMeshXml(void *stream)
+void GraphicsStructures::GraphicsStructuresManager::CloseMeshXml(std::wofstream *s)
 {
-    std::basic_ofstream<wchar_t, std::char_traits<wchar_t> > *s =
-        (std::basic_ofstream<wchar_t, std::char_traits<wchar_t> > *)stream;
     if (s != 0)
     {
         std::operator<<(*s, L"</ModelMeshData>");
@@ -2025,12 +2022,11 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x0057B5A0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(void *partNames, const ECBase::ECString *objectName, int a3,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(ECBase::ECDynArray<ECBase::ECString> *partNames, const ECBase::ECString *objectName, int a3,
                                                                              int pool, int w1, int w2, int w3)
 {
     ECMemory::PoolScope guard(pool);
-    const ECBase::ECDynArray<ECBase::ECString> *names =
-        static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(partNames);
+    const ECBase::ECDynArray<ECBase::ECString> *names = partNames;
     if (names->size() == 0)
     {
         return 0;

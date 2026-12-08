@@ -7,16 +7,8 @@ namespace GraphicsStructures
 class ConstructLightmapForExistingModelTask : public ConstructObjectTask
 {
   public:
-    void *GetParams() const
-    {
-        return *(void *const *)&constructedObject;
-    }
-    void SetParams(void *value)
-    {
-        *(void **)&constructedObject = value;
-    }
-    __declspec(property(get = GetParams, put = SetParams)) void *params;
-    ConstructLightmapForExistingModelTask(Multithreading::Event *existingObject, void *event, Graphics::IBaseObject *params, int word, int pool);
+    ConstructLightmapForExistingModelTask(Multithreading::Event *event, const ObjectParams *params,
+                                          Graphics::IBaseObject *existingObject, int word, int pool);
     virtual ~ConstructLightmapForExistingModelTask()
     {
     }

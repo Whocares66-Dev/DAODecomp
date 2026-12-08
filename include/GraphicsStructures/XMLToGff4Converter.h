@@ -58,7 +58,7 @@ class XMLToGff4Converter
     void StoreSpawnVolumeData(StreamData *stream, Gff4::FlatRef *dstRef); // 0x0059D560
     XMLToGff4Converter(const char *xml, int size);                        // 0x005A60D0
     ~XMLToGff4Converter();                                                // 0x0057A550
-    void DefineMMHTemplates(void *xmlNode,
+    void DefineMMHTemplates(XML_Document_Node **xmlNode,
                             Gff4::FlatFile *flatFile);         // 0x005A7900
     void DefinePHYTemplates(Gff4::FlatFile *flatFile);         // 0x005AA420
     void ReadXMLModelNodes(void *xmlNode, Gff4::FlatRef *ref); // 0x005A78E0
