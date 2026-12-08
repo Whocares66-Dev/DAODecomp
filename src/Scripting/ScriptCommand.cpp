@@ -1226,13 +1226,6 @@ struct PowArgs
     float second;
 };
 
-__declspec(align(16)) struct Vec3f
-{
-    float x;
-    float y;
-    float z;
-};
-
 int _ftol2_sse();
 
 void ForScript_PreloadCharGen();
@@ -2285,11 +2278,11 @@ int ScriptCommand::SQRT(int, int)
 // FUNCTION: 0x0064F010
 int ScriptCommand::ISVECTOREMPTY(int, int)
 {
-    Vec3f v;
+    Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    if (g_pVirtualMachine->StackPopVector((float *)&v) == 0)
+    if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
         return VMError::StackUnderflow;
     int empty = 0;
     if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f)
