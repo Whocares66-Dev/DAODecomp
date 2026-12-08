@@ -720,7 +720,7 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
             continue;
         node->UpdateDistanceFade(fadeStep);
         Math::AABB *bounds;
-        if (node->b4ec && (bounds = &node->collision) != 0)
+        if (node->boundsComputed && (bounds = &node->collision) != 0)
         {
             bool visible = true;
             if (!object->test(7))

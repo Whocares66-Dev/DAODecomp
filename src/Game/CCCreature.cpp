@@ -4784,7 +4784,7 @@ bool CCCreature::OnAnimEventWeaponBlocked(AnimEvent *event)
     if (Lod::IsModelLevelAtMost2(this) != 0)
     {
         CreatureScopedVisualEffectParams buf;
-        buf.value.f0 = 8;
+        buf.value.row = 8;
         buf.value.owner = CGameObject_data.Get();
         VfxManager::Get()->Place(&buf.value, -1, 0, 0, 0, 0);
     }
@@ -4798,7 +4798,7 @@ bool CCCreature::OnAnimEventDecapitateVFX(AnimEvent *event)
     if (CanBleed())
     {
         CreatureScopedVisualEffectParams p;
-        p.value.f0 = 0x402;
+        p.value.row = 0x402;
         p.value.owner = CGameObject_data.Get();
         int r = VfxManager::Get()->Place(&p.value, -1, 0, 0, 0, 0);
         return r != -1;
@@ -4897,7 +4897,7 @@ void CCCreature::SetSelectionVfx(int param_1, bool param_2)
         if (param_1 != 0)
         {
             CreatureScopedVisualEffectParams args;
-            args.value.f0 = param_1;
+            args.value.row = param_1;
             args.value.owner = CGameObject_data.Get();
             selectionVfxHandle = VfxManager::Get()->Place(&args.value, -1, 0, 0, 0, 0);
         }

@@ -3146,7 +3146,7 @@ void GameModeExplore::UpdateAim()
             if (area && controlled)
             {
                 ScopedVisualEffectParams params;
-                params.f0 = effect;
+                params.row = effect;
                 params.owner = controlled->areaId;
                 params.scale = scale;
                 g_aimRing = VfxManager::Get()->Place(&params, g_aimRing, 2, &g_abilityTargeting.center,

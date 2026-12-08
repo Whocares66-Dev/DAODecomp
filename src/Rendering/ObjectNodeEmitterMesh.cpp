@@ -363,12 +363,12 @@ template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Update(bool presimulate,
                                                                                          float presimulateTime)
 {
-    if (b4dc)
+    if (clearRequested)
     {
         particles.SetSize(0);
         if (splatObject != 0)
             splatObject->arr.SetSize(0);
-        b4dc = false;
+        clearRequested = false;
     }
     UpdateMotionFrames(false);
     unsigned int steps;
@@ -450,7 +450,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
             particles.SetCapacity(0x100);
         Vector3f spawnDirection;
         Vector3f spawnPosition;
-        if (b4c0)
+        if (attachmentBound)
         {
             if (spawnCount > 0)
             {
@@ -466,7 +466,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     if (shape == 0)
                         continue;
                     float volume = Physics::GetShapeVolume(shape->ptr);
-                    float accumulated = (float)spawnCount * (volume / f4d4) + it->spawnAccumulator;
+                    float accumulated = (float)spawnCount * (volume / attachmentTotalVolume) + it->spawnAccumulator;
                     it->spawnAccumulator = accumulated;
                     if (accumulated > 1.0f)
                     {

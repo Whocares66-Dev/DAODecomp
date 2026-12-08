@@ -23,6 +23,10 @@ class IRenderableNode;
 #include <string>
 namespace Physics { class IPhysicsScene; }
 namespace Physics { class PhysicsActor; }
+namespace Renderer
+{
+class EmitterManager;
+}
 
 namespace GraphicsStructures
 {
@@ -139,7 +143,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     ObjectNodeEmitterBlueprint *emitterBlueprint;      // +0x310
     ECBase::ECString text;                             // +0x314
     EmitterParameters params;                          // +0x330
-    bool b410;                                         // +0x410
+    bool burstArmed;                                   // +0x410
     int emitType;                                      // +0x414
     ObjectNode *targetNode;                            // +0x418
     Math::Sphere sphere;                               // +0x420
@@ -150,15 +154,15 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     Quaternion worldRotation;                          // +0x490
     Quaternion inheritRotation;                        // +0x4A0
     Quaternion previousInheritRotationConjugate;       // +0x4B0
-    bool b4c0;                                         // +0x4C0
+    bool attachmentBound;                              // +0x4C0
     ECBase::ECDynArray<EmitterAttachmentShape> shapes; // +0x4C4
-    float f4d4;                                        // +0x4D4
+    float attachmentTotalVolume;                       // +0x4D4
     SplatObject *splatObject;                          // +0x4D8
-    bool b4dc;                                         // +0x4DC
+    bool clearRequested;                               // +0x4DC
     float opacity;                                     // +0x4E0
-    void *manager;                                     // +0x4E4
+    Renderer::EmitterManager *emitterManager;          // +0x4E4 (EmitterManager::AddObject sets it)
     EmitterUpdateTask *updateTask;                     // +0x4E8
-    bool b4ec;                                         // +0x4EC
+    bool boundsComputed;                               // +0x4EC
     int index;                                         // +0x4F0
     float distanceFade;                                // +0x4F4
     float distanceFadeDirection;                       // +0x4F8

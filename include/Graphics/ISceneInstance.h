@@ -143,7 +143,7 @@ class ISceneInstance
     ICamera *camera;
     unsigned char ownsCamera;
     char padc5[3];
-    Physics::IPhysicsWorld *physicsManager;
+    Physics::IPhysicsWorld *physicsWorld;
     Physics::IPhysicsScene *physicsScene;
     unsigned char simple;
     char padd1[3];

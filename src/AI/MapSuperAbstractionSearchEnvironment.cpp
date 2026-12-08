@@ -196,7 +196,7 @@ float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int param_2, u
 // FUNCTION: 0x00A45A70
 Pathfinding::MapSearchEnvironment::MapSearchEnvironment(Pathfinding::Grid *grid, Pathfinding::Pathfinder *pathfinder)
 {
-    field_0x4 = false;
+    wide = false;
     ignoreCellPenalties = false;
     this->grid = grid;
     this->pathfinder = pathfinder;
@@ -362,8 +362,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
          northDoor = false;
     toRow = row;
     toCol = col + 1;
-    if (grid->CanStep(row, col, toRow, toCol) &&
-        (!field_0x4 || !grid->CellRingCounter(toRow, toCol)))
+    if (grid->CanStep(row, col, toRow, toCol) && (!wide || !grid->CellRingCounter(toRow, toCol)))
     {
         east = true;
         node = ((col + 1) << 16) | row;
@@ -373,8 +372,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
     }
     toRow = row;
     toCol = col - 1;
-    if (grid->CanStep(row, col, toRow, toCol) &&
-        (!field_0x4 || !grid->CellRingCounter(toRow, toCol)))
+    if (grid->CanStep(row, col, toRow, toCol) && (!wide || !grid->CellRingCounter(toRow, toCol)))
     {
         west = true;
         node = ((col - 1) << 16) | row;
@@ -384,8 +382,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
     }
     toRow = row + 1;
     toCol = col;
-    if (grid->CanStep(row, col, toRow, toCol) &&
-        (!field_0x4 || !grid->CellRingCounter(toRow, toCol)))
+    if (grid->CanStep(row, col, toRow, toCol) && (!wide || !grid->CellRingCounter(toRow, toCol)))
     {
         node = (col << 16) | (row + 1);
         south = true;
@@ -395,8 +392,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
     }
     toRow = row - 1;
     toCol = col;
-    if (grid->CanStep(row, col, toRow, toCol) &&
-        (!field_0x4 || !grid->CellRingCounter(toRow, toCol)))
+    if (grid->CanStep(row, col, toRow, toCol) && (!wide || !grid->CellRingCounter(toRow, toCol)))
     {
         node = (col << 16) | (row - 1);
         out->push_back(node);
@@ -405,7 +401,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
         toRow = row - 1;
         toCol = col - 1;
         if (west && !northDoor && !westDoor && grid->CanStep(row, col, toRow, toCol) &&
-            (!field_0x4 || !grid->CellRingCounter(toRow, toCol)))
+            (!wide || !grid->CellRingCounter(toRow, toCol)))
         {
             node = ((col - 1) << 16) | (row - 1);
             out->push_back(node);
@@ -413,7 +409,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
         toRow = row - 1;
         toCol = col + 1;
         if (east && !northDoor && !eastDoor && grid->CanStep(row, col, toRow, toCol) &&
-            (!field_0x4 || !grid->CellRingCounter(toRow, toCol)))
+            (!wide || !grid->CellRingCounter(toRow, toCol)))
         {
             node = ((col + 1) << 16) | (row - 1);
             out->push_back(node);
@@ -424,7 +420,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
         toRow = row + 1;
         toCol = col - 1;
         if (west && !southDoor && !westDoor && grid->CanStep(row, col, toRow, toCol) &&
-            (!field_0x4 || !grid->CellRingCounter(toRow, toCol)))
+            (!wide || !grid->CellRingCounter(toRow, toCol)))
         {
             node = ((col - 1) << 16) | (row + 1);
             out->push_back(node);
@@ -432,7 +428,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
         toRow = row + 1;
         toCol = col + 1;
         if (east && !southDoor && !eastDoor && grid->CanStep(row, col, toRow, toCol) &&
-            (!field_0x4 || !grid->CellRingCounter(toRow, toCol)))
+            (!wide || !grid->CellRingCounter(toRow, toCol)))
         {
             node = ((col + 1) << 16) | (row + 1);
             out->push_back(node);

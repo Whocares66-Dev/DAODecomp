@@ -540,7 +540,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
 bool CCVisualEffect::LoadFromRow(const VisualEffectParams &params, Graphics::IBaseObject *crustTarget, float size)
 {
     const VisualEffectParams *desc = &params;
-    row = desc->f0;
+    row = desc->row;
     Math::VectorUA4f *suppliedTint = desc->tint;
     Math::VectorUA4f *tint = 0;
     if (!suppliedTint)
