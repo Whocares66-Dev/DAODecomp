@@ -7422,7 +7422,7 @@ int ScriptCommand::GETTHREATENEMY(int, int)
     if (c != 0)
     {
         CCCombatData *o = c->combatData;
-        value = ((ThreatTable *)((char *)o + 0xc))->ForScript_GetThreatEnemy(idx);
+        value = o->threatTable.ForScript_GetThreatEnemy(idx);
     }
     if (g_pVirtualMachine->StackPushObject(value) != 0)
         return 0;
@@ -7444,7 +7444,7 @@ int ScriptCommand::GETTHREATVALUEBYINDEX(int, int)
     if (c != 0)
     {
         CCCombatData *t = c->combatData;
-        result = ((ThreatTable *)((char *)t + 0xc))->ForScript_GetThreatValueByIndex(idx);
+        result = t->threatTable.ForScript_GetThreatValueByIndex(idx);
     }
     return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -9241,7 +9241,7 @@ int ScriptCommand::ADDITEMVFX(int, int)
             {
                 if (item->wearerId != -1)
                 {
-                    ((SEffectsHolder *)((char *)obj + 0x70))->AddEffect(effect);
+                    static_cast<SEffectsHolder *>(obj)->AddEffect(effect);
                 }
                 else
                 {
