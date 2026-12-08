@@ -572,10 +572,10 @@ void SaveGame::GetStorySoFarStruct(Gff4::BlockRef *outHandle)
 }
 
 // FUNCTION: 0x00643220
-Gff4::Handle Gff4::BlockRef::ResolveReference()
+Gff4::BlockRef Gff4::BlockRef::ResolveReference()
 {
     Gff4::Block *child = 0;
-    Gff4::Handle r;
+    Gff4::BlockRef r;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned char bit;
@@ -591,12 +591,12 @@ Gff4::Handle Gff4::BlockRef::ResolveReference()
             unsigned int v = static_cast<unsigned int>(*tw);
             r.blockOffset = 0;
             r.block = child;
-            r.typeWord = v;
+            r.offset = v;
             return r;
         }
     }
     r.block = 0;
-    r.typeWord = 0;
+    r.offset = 0;
     r.blockOffset = 0;
     return r;
 }
@@ -696,8 +696,7 @@ Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
                     {
                         goto fail;
                     }
-                    h = *reinterpret_cast<const Gff4::BlockRef *>(
-                        &reinterpret_cast<Gff4::BlockRef *>(&ref)->ResolveReference());
+                    h = reinterpret_cast<Gff4::BlockRef *>(&ref)->ResolveReference();
                 }
                 else
                 {

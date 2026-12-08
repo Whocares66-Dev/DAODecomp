@@ -1392,10 +1392,10 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
         if (command != 0)
         {
             commandRef->AllocateReferenced();
-            Gff4::Handle resolved = commandRef->ResolveReference();
+            Gff4::BlockRef resolved = commandRef->ResolveReference();
             if (resolved.block != 0)
             {
-                keep = command->Write(0, 0, reinterpret_cast<Gff4::BlockRef &>(resolved)) != 0;
+                keep = command->Write(0, 0, resolved) != 0;
             }
         }
         if (!keep)
@@ -2284,7 +2284,7 @@ int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
     Gff4::BlockRef &reference = reinterpret_cast<Gff4::BlockRef &>(commandField);
     if (!reference.IsReferenceNull())
     {
-        Gff4::Handle resolved = reference.ResolveReference();
+        Gff4::BlockRef resolved = reference.ResolveReference();
         if (resolved.block != 0)
         {
             CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
@@ -2292,7 +2292,7 @@ int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
             {
                 command = handler->NewCommand();
             }
-            if (!command->Read(0, 0, reinterpret_cast<Gff4::BlockRef &>(resolved)))
+            if (!command->Read(0, 0, resolved))
             {
                 handler->pool.Release(&command);
                 command = 0;
