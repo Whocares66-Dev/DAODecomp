@@ -1058,126 +1058,72 @@ int CCArea::CreateVisualForEffect(CGameEffect *effect)
     return CreateVisual(&p, h, (int)effect, obj->GetVector(0), obj->GetVector(1));
 }
 
-struct ReadStoreRefs
-{
-    Gff4::BlockRef ref;
-    Gff4::BlockRef elem;
-    ReadStoreRefs()
-    {
-    }
-};
-
-struct ReadStoreBuffers
-{
-    Gff4::BlockRef tmp;
-    CResGFF::ListRef list;
-    ReadStoreBuffers()
-    {
-    }
-};
-
-struct StoreAllocation
-{
-    void *memory;
-    __forceinline StoreAllocation() : memory(::operator new(sizeof(Store)))
-    {
-    }
-    __forceinline ~StoreAllocation()
-    {
-        ::operator delete(memory);
-    }
-};
-
-inline void *operator new(unsigned int, StoreAllocation &allocation) throw()
-{
-    return allocation.memory;
-}
-
-struct StoreConstruction
-{
-    StoreAllocation allocation;
-    __forceinline StoreConstruction(Store *&store)
-    {
-        store = new (allocation) Store();
-    }
-};
-
 // FUNCTION: 0x0067AC00
 int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
 {
-    ReadStoreRefs data;
-    data.ref.block = 0;
-    data.ref.blockOffset = 0;
-    data.ref.offset = 0;
-    data.elem.block = 0;
-    data.elem.blockOffset = 0;
-    data.elem.offset = 0;
-
-    union {
-        void *storage;
-        unsigned int handle;
-    } slot;
-    Store *s0;
-    ReadStoreBuffers buffers;
-    if (structRef->block != 0)
-    {
-        data.ref = *structRef->GetStructListField(&buffers.tmp, Gff4::FieldId::SavegameAreaStores);
-        if (data.ref.block != 0)
-        {
-            unsigned int count = data.ref.GetListCount();
-            unsigned int n;
-            (volatile unsigned int &)n = count;
-            unsigned int index = 0;
-            if (count > 0)
+    CCArea *area = this;
+    Gff4::BlockRef tmp;
+    CResGFF::ListRef listBuf;
+    Gff4::BlockRef list;
+    Gff4::BlockRef elem;
+    list.block = 0;
+    list.blockOffset = 0;
+    list.offset = 0;
+    elem.block = 0;
+    elem.blockOffset = 0;
+    elem.offset = 0;
+    if (structRef->block == 0)
+        goto fallback;
             {
-                do
+        Gff4::BlockRef *r = structRef->GetStructListField(&tmp, Gff4::FieldId::SavegameAreaStores);
+        list.block = r->block;
+        list.blockOffset = r->blockOffset;
+        list.offset = r->offset;
+        if (list.block != 0)
                 {
-                    data.elem = *data.ref.GetStructListElement(&buffers.tmp, index);
-                    if (data.elem.block != 0)
+            unsigned int count = list.GetListCount();
+            for (unsigned int index = 0; index < count; ++index)
                     {
-                        reinterpret_cast<StoreConstruction *>(&slot.storage)->StoreConstruction::StoreConstruction(s0);
-                        if (s0 != 0)
+                Gff4::BlockRef *e = list.GetStructListElement(&tmp, index);
+                elem.block = e->block;
+                elem.blockOffset = e->blockOffset;
+                elem.offset = e->offset;
+                if (elem.block != 0)
                         {
-                            if (s0->LoadFromAreaStruct(0, 0, &data.elem) == 0)
+                    Store *store = new Store();
+                    if (store != 0)
                             {
-                                delete s0;
-                            }
+                        if (store->LoadFromAreaStruct(0, 0, &elem) == 0)
+                            delete store;
                             else
-                            {
-                                s0->SetLocation(this, &s0->position, 0);
+                            store->SetLocation(area, &store->position, 0);
                             }
                         }
                     }
-                    index++;
-                } while (index < n);
-            }
-            return 1;
+            goto done;
         }
     }
-
-    if (CResGFF::GetList(&buffers.list, tree, "StoreList") != 0)
-    {
-        unsigned int index = 0;
-        for (; index < CResGFF::GetListCount(&buffers.list); ++index)
+fallback: {
+    if (GetList(&listBuf, tree, "StoreList"))
         {
-            if (CResGFF::GetListElement(&slot.handle, &buffers.list, index) != 0 &&
-                CResGFF::GetStructType(&slot.handle) == 0xb)
+        for (unsigned int index = 0; index < GetListCount(&listBuf); ++index)
             {
-                Store *s2 = new Store();
-                if (s2 != 0)
+            unsigned int handle;
+            if (GetListElement(&handle, &listBuf, index) && GetStructType(&handle) == 0xb)
                 {
-                    if (s2->LoadFromAreaStruct(static_cast<CResGFF *>(this), &slot.handle, &data.elem) == 0)
+                Store *store = new Store();
+                if (store != 0)
                     {
-                        delete s2;
-                    }
+                    if (store->LoadFromAreaStruct(static_cast<CResGFF *>(area), &handle, &elem) == 0)
+                        delete store;
                     else
-                    {
-                        s2->SetLocation(this, &s2->position, 0);
-                    }
+                        store->SetLocation(area, &store->position, 0);
                 }
             }
         }
     }
+}
+done:
     return 1;
 }
 

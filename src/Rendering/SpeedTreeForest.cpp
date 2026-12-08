@@ -2789,7 +2789,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     leafCardDiffuseScale.VectorUA4f::VectorUA4f((const void *)&tint);
     branchAmbient.Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
     float scale = lightShaderParams.lightScalarBranch * lightShaderParams.lightScalarGlobal;
-    branchDiffuseScale.x = scale * static_cast<volatile float &>(branchDiffuseScale.x);
+    branchDiffuseScale.x = scale * branchDiffuseScale.x;
     this->branchDiffuseScale.y = this->branchDiffuseScale.y * scale;
     this->branchDiffuseScale.z = scale * this->branchDiffuseScale.z;
     frondAmbient.Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
@@ -2815,8 +2815,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     }
     else if (scale >= 6.2831854820251465)
     {
-        volatile float wrapped = (float)fmod((double)scale, 6.2831854820251465);
-        cameraAzimuth = wrapped;
+        cameraAzimuth = fmod(scale, 6.2831855f);
     }
     __declspec(align(16)) Vector3 lightXY, cameraXY;
     __declspec(align(16)) Vector3 normalized;
@@ -2892,13 +2891,13 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     leafMeshDiffuse.Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
     leafCardAmbient.Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
     leafCardDiffuse.Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
-    scale = lightShaderParams.lightScalarLeaf * lightShaderParams.lightScalarGlobal;
-    leafMeshDiffuseScale.x = scale * leafMeshDiffuseScale.x;
-    leafMeshDiffuseScale.y = leafMeshDiffuseScale.y * scale;
-    leafMeshDiffuseScale.z = scale * leafMeshDiffuseScale.z;
-    leafCardDiffuseScale.x = static_cast<volatile float &>(leafCardDiffuseScale.x) * scale;
-    leafCardDiffuseScale.y = leafCardDiffuseScale.y * scale;
-    leafCardDiffuseScale.z = scale * leafCardDiffuseScale.z;
+    float leafScale = lightShaderParams.lightScalarLeaf * lightShaderParams.lightScalarGlobal;
+    leafMeshDiffuseScale.x = leafScale * leafMeshDiffuseScale.x;
+    leafMeshDiffuseScale.y = leafMeshDiffuseScale.y * leafScale;
+    leafMeshDiffuseScale.z = leafScale * leafMeshDiffuseScale.z;
+    leafCardDiffuseScale.x = static_cast<volatile float &>(leafCardDiffuseScale.x) * leafScale;
+    leafCardDiffuseScale.y = leafCardDiffuseScale.y * leafScale;
+    leafCardDiffuseScale.z = leafScale * leafCardDiffuseScale.z;
     leafAngleScalars.Set(leafRockScalar, leafRustleScalar, 0.0f, 0.0f);
 }
 
