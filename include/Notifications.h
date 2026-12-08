@@ -20,15 +20,15 @@ class Notifications : public SmartData::SmartObject
     // 0x00628DE0 (not declared: secondary table)
     void AddAbilityAlert(unsigned int objectID, unsigned int abilityId,
                          bool wasUber);                        // 0x00629DC0
-    void AddCodexAlert(ECBase::ECString * entry, unsigned int flag); // 0x00629D00
+    void AddCodexAlert(ECBase::ECString * entry, bool wasUber); // 0x00629D00
     void AddConnectionLostAlert();                             // 0x00629B20
     void AddItemsReceived();                                   // 0x00629620
     void AddJournalAlert(ECBase::ECString * plot, ECBase::ECString * text, bool flag,
-                         unsigned int count); // 0x00629CA0
+                         bool wasUber); // 0x00629CA0
     void AddMoney(int amount);                // 0x00629690
     void AddOfferAlert();                     // 0x00629AB0
     void AddScreenshotAlert(ECBase::ECString * a, ECBase::ECString * b,
-                            unsigned int c);                // 0x00629C20
+                            bool wasUber);                // 0x00629C20
     void AddTacticsSlotAlert(int follower, int numTactics); // 0x00629870
     void AddUberAbilityAlert(int abilityId, unsigned int a2,
                              unsigned int a3);        // 0x006291C0
