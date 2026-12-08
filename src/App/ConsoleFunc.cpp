@@ -38,15 +38,10 @@ TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(const ECBase::ECString &na
     this->function = function;
 }
 
-} // namespace Console
-
 // FUNCTION: 0x00844CE0
-Console::ConsoleFunc::~ConsoleFunc()
+template <> TemplateConsoleFunc<WideCommand>::~TemplateConsoleFunc()
 {
 }
-
-namespace Console
-{
 
 // FUNCTION: 0x00844D10
 template <>
