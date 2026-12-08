@@ -92,17 +92,16 @@ __declspec(noinline) inline void Core::PointerArray::Free() throw()
     count = 0;
 }
 
-// MeleeRing tuning constants in .rdata (0x00B230F4 and 0x00B23120; 0x00B230F8 is s_placesPerRing below).
-// External linkage keeps the non-COMDAT .rdata constants intact as in DAOrigins.exe.
-extern const float kMeleeRingRadiusPad = 0.1f;      // 0x00B230F4
-extern const float kMeleeRingMinRadius = 0.000001f; // 0x00B23120
+// MeleeRing tuning constant in .rdata (0x00B230F4; s_placesPerRing and s_ringTableIds follow it at 0x00B230F8 and
+// 0x00B230FC; the 1e-6f at 0x00B23120 that ClampRadius and MarkPerceivedBody load is Math::EPSILON).
+extern const float kMeleeRingRadiusPad = 0.1f; // 0x00B230F4
 
 // From src/Game/0x007CACE0_MeleeRing_ClampRadius.cpp
 // FUNCTION: 0x007CACE0
 void MeleeRing::ClampRadius()
 {
-    if (radius < kMeleeRingMinRadius)
-        radius = kMeleeRingMinRadius;
+    if (radius < Math::EPSILON)
+        radius = Math::EPSILON;
 }
 
 // From src/Game/0x007CAD00_MeleeRing_ValidateCountIndex.cpp
@@ -1149,7 +1148,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
     q.x = p.x;
     q.y = p.y;
     q.z = p.z;
-    if (dist < this->radius && (float)(d.x * d.x + d.y * d.y + d.z * d.z) > kMeleeRingMinRadius)
+    if (dist < this->radius && (float)(d.x * d.x + d.y * d.y + d.z * d.z) > Math::EPSILON)
     {
         float r = this->radius;
 
