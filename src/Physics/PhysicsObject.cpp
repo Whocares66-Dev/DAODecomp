@@ -389,7 +389,7 @@ void Physics::PhysicsObject::SetPosition(float *pos)
 
 // From src/Physics/0x00839470_Physics_PhysicsObject_SetOrientation.cpp
 // FUNCTION: 0x00839470
-void Physics::PhysicsObject::SetOrientation(Quaternion *q, Quaternion *other)
+void Physics::PhysicsObject::SetOrientation(const Quaternion *q, Quaternion *other)
 {
     ECBase::ECDynArray<PhysicsActor *> &v = actors;
     if (!v.empty())
@@ -398,7 +398,7 @@ void Physics::PhysicsObject::SetOrientation(Quaternion *q, Quaternion *other)
         {
             Quaternion conj;
             Quaternion r;
-            __forceinline Pair(Quaternion *q, Quaternion *other)
+            __forceinline Pair(const Quaternion *q, Quaternion *other)
             {
                 Quaternion::Multiply(&r, *q, *other->Conjugate(&conj));
             }

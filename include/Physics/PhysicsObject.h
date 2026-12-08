@@ -57,7 +57,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual void SetUnk2C(int value);     // slot 14, a folded setter of +0x2C (Stub::SetDword_0x2c
                                           // 0x005552B0); name INFERRED
     virtual void SetPosition(float *pos); // new slot 15, matched, 0x008393B0
-    virtual void SetOrientation(Quaternion *q,
+    virtual void SetOrientation(const Quaternion *q,
                                 Quaternion *other);                                  // new slot 16, matched, 0x00839470
     virtual void SetKinematic();                                                     // new slot 17, matched, 0x008396A0
     virtual void SetDynamic();                                                       // new slot 18, matched, 0x00839740
