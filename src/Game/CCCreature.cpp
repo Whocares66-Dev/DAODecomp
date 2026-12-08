@@ -4502,7 +4502,7 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberN
 // FUNCTION: 0x006A47F0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x006A4860
-void Gff4::BlockRef::SetSint16(unsigned int fieldId, unsigned short *value)
+void Gff4::BlockRef::SetSint16(unsigned int fieldId, const short &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -4521,7 +4521,7 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, unsigned short *value)
             return;
         if ((t & 0xffff) != 3)
             return;
-        block->WriteUInt16(GetFieldOffset(field) + blockOffset, value);
+        block->WriteUInt16(GetFieldOffset(field) + blockOffset, reinterpret_cast<const unsigned short *>(&value));
     }
 }
 
@@ -9534,7 +9534,7 @@ ItemMove::ItemMove(const ItemMove &other)
 
 static __forceinline void WriteByte(Gff4::BlockRef &block, unsigned field, unsigned char value)
 {
-    block.SetUInt8(field, &value);
+    block.SetUInt8(field, value);
 }
 
 // FUNCTION: 0x006B2470
@@ -9545,7 +9545,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
         return;
     CCObject::SaveToStruct(&block);
     if (block.HasField(Gff4::FieldId::SavegameObjectImportance))
-        block.SetInt32(Gff4::FieldId::SavegameObjectImportance, &importance);
+        block.SetInt32(Gff4::FieldId::SavegameObjectImportance, importance);
     {
         Gff4::Handle refHandle = block.GetReferenceField(Gff4::FieldId::SavegameCreatureStats);
         Gff4::BlockRef &reference = reinterpret_cast<Gff4::BlockRef &>(refHandle);
@@ -9584,7 +9584,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
         if (block.HasField(Gff4::FieldId::SavegamePartyMembers))
         {
             char value = static_cast<char>(state);
-            block.SetInt8(Gff4::FieldId::SavegamePartyMembers, &value);
+            block.SetInt8(Gff4::FieldId::SavegamePartyMembers, value);
         }
         if (block.HasField(Gff4::FieldId::SavegamePartyMemberSubstate))
         {
@@ -9592,7 +9592,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             if (static_cast<unsigned char>(followers.count(CGameObject_data.Get())))
             {
                 FollowerInfo *info = followers.Find(CGameObject_data.Get());
-                block.SetInt32(Gff4::FieldId::SavegamePartyMemberSubstate, &info->substate);
+                block.SetInt32(Gff4::FieldId::SavegamePartyMemberSubstate, info->substate);
                 WriteByte(block, Gff4::FieldId::SavegamePartyMemberLocked, info->locked);
                 WriteByte(block, Gff4::FieldId::SavegamePartyMemberFollow, info->followPartyLeader);
             }
@@ -9600,7 +9600,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             {
                 {
                     int zero = 0;
-                    block.SetInt32(Gff4::FieldId::SavegamePartyMemberSubstate, &zero);
+                    block.SetInt32(Gff4::FieldId::SavegamePartyMemberSubstate, zero);
                 }
                 WriteByte(block, Gff4::FieldId::SavegamePartyMemberLocked, 0);
                 WriteByte(block, Gff4::FieldId::SavegamePartyMemberFollow, 1);
@@ -9610,22 +9610,22 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
         {
             bool hasTactics = tactics.Get() != 0;
             unsigned char value = hasTactics;
-            block.SetUInt8(Gff4::FieldId::SavegameTacticsHasTable, &value);
+            block.SetUInt8(Gff4::FieldId::SavegameTacticsHasTable, value);
             if (hasTactics)
                 tactics.Get()->Save(&block);
         }
         if (block.HasField(Gff4::FieldId::SavegameNonPartyMembers))
         {
             char value = static_cast<char>(follower);
-            block.SetInt8(Gff4::FieldId::SavegameNonPartyMembers, &value);
+            block.SetInt8(Gff4::FieldId::SavegameNonPartyMembers, value);
         }
         {
             unsigned group = groupId;
-            block.SetUInt32(Gff4::FieldId::SavegameGroupID, &group);
+            block.SetUInt32(Gff4::FieldId::SavegameGroupID, group);
         }
-        block.SetInt32(Gff4::FieldId::SavegameTeamID, &teamId);
+        block.SetInt32(Gff4::FieldId::SavegameTeamID, teamId);
         if (block.HasField(Gff4::FieldId::SavegameObjectInteractionRadius))
-            block.SetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, &interactionRadius);
+            block.SetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, interactionRadius);
         WriteByte(block, Gff4::FieldId::SavegameCreatureStealth, stealthMode);
         WriteByte(block, Gff4::FieldId::SavegameIsPlotGiver, isPlotGiver);
         WriteByte(block, Gff4::FieldId::SavegameCreatureIsGhost, ghost);
@@ -9655,22 +9655,22 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
                     (list.GetStructListElement(&temp, i));
                 Gff4::BlockRef child = *src;
                 unsigned value = ranks[i]->classId.Get();
-                child.SetUInt32(Gff4::FieldId::SavegameCreatureClassID, &value);
+                child.SetUInt32(Gff4::FieldId::SavegameCreatureClassID, value);
                 value = ranks[i]->rank.Get();
-                child.SetUInt32(Gff4::FieldId::SavegameCreatureClassRank, &value);
+                child.SetUInt32(Gff4::FieldId::SavegameCreatureClassRank, value);
             }
         }
         equipment.Get()->Save(&block);
         if (!state)
             inventory.Get()->Save(&block);
     }
-    block.SetUInt32(Gff4::FieldId::SavegameBodybagID, &bodyBagId);
+    block.SetUInt32(Gff4::FieldId::SavegameBodybagID, bodyBagId);
     {
         unsigned rankValue = rank.Get();
-        block.SetUInt32(Gff4::FieldId::SavegameCreatureRank, &rankValue);
+        block.SetUInt32(Gff4::FieldId::SavegameCreatureRank, rankValue);
     }
     if (block.HasField(Gff4::FieldId::SavegameObjectTreasureGroup))
-        block.SetInt32(Gff4::FieldId::SavegameObjectTreasureGroup, &treasureCategory);
+        block.SetInt32(Gff4::FieldId::SavegameObjectTreasureGroup, treasureCategory);
     if (block.HasField(Gff4::FieldId::SavegameAppearance))
     {
         Gff4::BlockRef child = block.GetStructField(Gff4::FieldId::SavegameAppearance);
@@ -9681,27 +9681,27 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
     if (block.HasField(Gff4::FieldId::SavegamePlayerSoundSet))
         block.SetStringById(Gff4::FieldId::SavegamePlayerSoundSet, &soundSetName);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitPitch))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPitch, &portraitProperties.Get()->f58);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPitch, portraitProperties.Get()->f58);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitYaw))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitYaw, &portraitProperties.Get()->f5c);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitYaw, portraitProperties.Get()->f5c);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitDistance))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitDistance, &portraitProperties.Get()->f60);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitDistance, portraitProperties.Get()->f60);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionH))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionH, &portraitProperties.Get()->f64);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionH, portraitProperties.Get()->f64);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionV))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionV, &portraitProperties.Get()->f68);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionV, portraitProperties.Get()->f68);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
     {
         float tint = portraitProperties.Get()->portraitTint.Get();
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitTint, &tint);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitTint, tint);
     }
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitExpression))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitExpression, &portraitProperties.Get()->expressionTime);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitExpression, portraitProperties.Get()->expressionTime);
     WriteByte(block, Gff4::FieldId::SavegameCreatureCanChangeEquipment, canChangeEquipment.Get() != 0);
     if (block.HasField(Gff4::FieldId::SavegameCreatureShowAsAllyOnMap))
     {
         char ally = showAsAllyOnMap.Get();
-        block.SetInt8(Gff4::FieldId::SavegameCreatureShowAsAllyOnMap, &ally);
+        block.SetInt8(Gff4::FieldId::SavegameCreatureShowAsAllyOnMap, ally);
     }
     if (block.HasField(Gff4::FieldId::SavegameCreatureMinimizedSkillHeaderList))
     {
@@ -9716,8 +9716,8 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             const Gff4::BlockRef *__restrict src =
                 (list.GetStructListElement(&temp, i));
             Gff4::BlockRef element = *src;
-            unsigned short value = static_cast<unsigned short>(headers[i].Get());
-            element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, &value);
+            short value = headers[i].Get();
+            element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, value);
         }
     }
     if (block.HasField(Gff4::FieldId::SavegameCreatureMinimizedTalentHeaderList))
@@ -9733,16 +9733,16 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             const Gff4::BlockRef *__restrict src =
                 (list.GetStructListElement(&temp, i));
             Gff4::BlockRef element = *src;
-            unsigned short value = static_cast<unsigned short>(headers[i].Get());
-            element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, &value);
+            short value = headers[i].Get();
+            element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, value);
         }
     }
     if (block.HasField(Gff4::FieldId::SavegameCreatureHeartbeatInterval))
-        block.SetFloat(Gff4::FieldId::SavegameCreatureHeartbeatInterval, &heartbeatPeriod);
+        block.SetFloat(Gff4::FieldId::SavegameCreatureHeartbeatInterval, heartbeatPeriod);
     if (block.HasField(Gff4::FieldId::SavegameCreatureRoamCenter))
         block.SetVector3(Gff4::FieldId::SavegameCreatureRoamCenter, &roamCenter);
     if (block.HasField(Gff4::FieldId::SavegameCreatureRoamRadius))
-        block.SetFloat(Gff4::FieldId::SavegameCreatureRoamRadius, &roamDistance);
+        block.SetFloat(Gff4::FieldId::SavegameCreatureRoamRadius, roamDistance);
     if (block.HasField(Gff4::FieldId::SavegameCreaturePoolName))
     {
         block.SetStringById(Gff4::FieldId::SavegameCreaturePoolName, &creaturePoolRef.GetName());
@@ -9752,12 +9752,12 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
     if (block.HasField(Gff4::FieldId::SavegameCreatureNoPermDeath))
     {
         unsigned char value = noPermanentDeath;
-        block.SetUInt8(Gff4::FieldId::SavegameCreatureNoPermDeath, &value);
+        block.SetUInt8(Gff4::FieldId::SavegameCreatureNoPermDeath, value);
     }
     {
         const unsigned &decayField = Gff4::FieldId::SavegameCreatureTimeSinceDeath;
         if (block.HasField(decayField))
-            block.SetInt32(decayField, &decayTime);
+            block.SetInt32(decayField, decayTime);
     }
 }
 

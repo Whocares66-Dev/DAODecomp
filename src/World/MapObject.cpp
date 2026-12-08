@@ -108,9 +108,9 @@ void MapTravelPoint::WriteToSave(Gff4::BlockRef *writer)
     if (writer->block)
     {
         float value = x.Get();
-        writer->SetFloat(0x419a, &value);
+        writer->SetFloat(0x419a, value);
         value = y.Get();
-        writer->SetFloat(0x419b, &value);
+        writer->SetFloat(0x419b, value);
     }
 }
 

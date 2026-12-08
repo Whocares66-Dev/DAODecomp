@@ -708,7 +708,7 @@ Messages::Message *HideUberAlertMessage::Create()
 
 // From src/Resources/0x0062F0C0_Gff4_Field_StoreFloat.cpp
 // FUNCTION: 0x0062F0C0
-void Gff4::Field::StoreFloat(int baseOffset, float *value)
+void Gff4::Field::StoreFloat(int baseOffset, const float *value)
 {
     *(float *)(baseOffset + offset) = *value;
 }
@@ -859,7 +859,7 @@ static __forceinline unsigned int GetBlockRefFieldOffset(const Gff4::Field *fiel
 }
 
 // FUNCTION: 0x0062F610
-void Gff4::BlockRef::SetFloat(unsigned int fieldId, float *value)
+void Gff4::BlockRef::SetFloat(unsigned int fieldId, const float &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -879,7 +879,7 @@ void Gff4::BlockRef::SetFloat(unsigned int fieldId, float *value)
         if ((t & 0xffff) != 8)
             return;
         Gff4::Field *f = (Gff4::Field *)block;
-        f->StoreFloat(GetBlockRefFieldOffset(field) + blockOffset, value);
+        f->StoreFloat(GetBlockRefFieldOffset(field) + blockOffset, &value);
     }
 }
 
@@ -2460,7 +2460,7 @@ void CCParty::WriteToSave()
     }
     {
         unsigned leaderId = leader.Get();
-        root.SetUInt32(Gff4::FieldId::SavegamePartyLeader, &leaderId);
+        root.SetUInt32(Gff4::FieldId::SavegamePartyLeader, leaderId);
     }
     {
         unsigned controlledId;
@@ -2468,7 +2468,7 @@ void CCParty::WriteToSave()
             controlledId = -1;
         else
             controlledId = g_clientExoApp->GetControlledCreatureId();
-        root.SetUInt32(Gff4::FieldId::SavegameSelectedCharacter, &controlledId);
+        root.SetUInt32(Gff4::FieldId::SavegameSelectedCharacter, controlledId);
     }
     Gff4::BlockRef plot = root.GetStructField(Gff4::FieldId::SavegamePlotManager);
     if (plot.block && plotManager)
@@ -2489,35 +2489,35 @@ void CCParty::WriteToSave()
     if (root.HasField(Gff4::FieldId::SavegamePartyAutoLevelDefault))
     {
         unsigned char value = autoLevelDefault.Get();
-        root.SetUInt8(Gff4::FieldId::SavegamePartyAutoLevelDefault, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyAutoLevelDefault, value);
     }
     if (root.HasField(Gff4::FieldId::SavegamePartyQuickbarLocked))
     {
         unsigned char value = quickbarLocked.Get();
-        root.SetUInt8(Gff4::FieldId::SavegamePartyQuickbarLocked, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyQuickbarLocked, value);
     }
     if (root.HasField(Gff4::FieldId::SavegamePartyHoldPositions))
     {
         unsigned char value = holdPositions.Get();
-        root.SetUInt8(Gff4::FieldId::SavegamePartyHoldPositions, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyHoldPositions, value);
     }
     if (root.HasField(Gff4::FieldId::SavegamePartyRunInDriveMode))
     {
         unsigned char value = runWalk;
-        root.SetUInt8(Gff4::FieldId::SavegamePartyRunInDriveMode, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyRunInDriveMode, value);
     }
     if (root.HasField(Gff4::FieldId::SavegameQbarExpansionValue))
     {
         float value = quickbarExpandValue.Get();
-        root.SetFloat(Gff4::FieldId::SavegameQbarExpansionValue, &value);
+        root.SetFloat(Gff4::FieldId::SavegameQbarExpansionValue, value);
     }
     {
         unsigned value = partyPickerGuiStatus.Get();
-        root.SetUInt32(Gff4::FieldId::SavegamePartyPickerGUIStatus, &value);
+        root.SetUInt32(Gff4::FieldId::SavegamePartyPickerGUIStatus, value);
     }
     {
         unsigned char value = inventory->backpack.Get()->GetSortMode();
-        root.SetUInt8(Gff4::FieldId::SavegamePartyBackpackSort, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyBackpackSort, value);
     }
 
     if (root.HasField(Gff4::FieldId::SavegamePartyApprovalList))
@@ -2533,9 +2533,9 @@ void CCParty::WriteToSave()
             Gff4::BlockRef result;
             entry = *approvals.GetStructListElement(&result, i);
             unsigned objectId = entries[i]->objectId.Get();
-            entry.SetUInt32(Gff4::FieldId::SavegamePartyApprovalID, &objectId);
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyApprovalID, objectId);
             int value = entries[i]->approval.Get();
-            entry.SetInt32(Gff4::FieldId::SavegamePartyApprovalLevel, &value);
+            entry.SetInt32(Gff4::FieldId::SavegamePartyApprovalLevel, value);
             if (entry.HasField(Gff4::FieldId::SavegamePartyApprovalDesc))
                 entry.SetTlkString(Gff4::FieldId::SavegamePartyApprovalDesc, entries[i]->desc.GetValueAddress());
         }
@@ -2562,10 +2562,10 @@ void CCParty::WriteToSave()
             items.GetStructListElement(&entry, index);
             const PartyStoredItem &item = storedItems.Value(cursor);
             const unsigned &key = storedItems.Key(cursor);
-            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageItem, const_cast<unsigned *>(&key));
-            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageOwner, const_cast<unsigned *>(&item.ownerId));
-            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageSlot, const_cast<unsigned *>(&item.slot));
-            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageWeaponset, const_cast<int *>(&item.weaponSet));
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageItem, key);
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageOwner, item.ownerId);
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageSlot, item.slot);
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageWeaponset, item.weaponSet);
             stored->Next(cursor);
             ++index;
         }
@@ -2606,7 +2606,7 @@ void CCParty::WriteToSave()
         {
             Gff4::BlockRef element;
             acquiredItems.GetStructListElement(&element, i);
-            element.SetUInt32(Gff4::FieldId::SavegamePartyNewItemID, &ids[i]);
+            element.SetUInt32(Gff4::FieldId::SavegamePartyNewItemID, ids[i]);
         }
     }
 }

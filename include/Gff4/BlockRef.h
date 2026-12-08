@@ -11,6 +11,10 @@
 // the ones each member's own source file compiles to the exe's bytes with
 // (src/Resources/0x........_Gff4_BlockRef_*.cpp). Pointer parameters typed
 // void* are the proven ABI where the pointee type is not settled yet.
+// The scalar setters take the value by const reference, typed by the field
+// type each body checks (0 UInt8, 1 Int8, 2 UInt16, 3 Int16, 4 UInt32,
+// 5 Int32, 6 UInt64, 8 Float): callers pass a variable's address, or that of a
+// converted temporary the compiler places in a dead stack slot.
 #include "Gff4/TypeWord.h"
 namespace Math { class Vector4f; }
 
@@ -74,14 +78,14 @@ class BlockRef
     }
 
     // scalar fields by id
-    void SetUInt8(unsigned int fieldId, void *value);                                              // 0x00478340
-    void SetInt8(unsigned int fieldId, char *value);                                               // 0x0062A090
-    void SetSint16(unsigned int fieldId, unsigned short *value);                                             // 0x006A4860
-    void SetUInt16(unsigned int label, unsigned short *value);                                     // 0x006EB250
-    __declspec(noalias) void SetInt32(unsigned int fieldId, void *value);                          // 0x004783B0
-    __declspec(noalias) void SetUInt32(unsigned int fieldId, void *value);                         // 0x00478420
-    void SetUInt64(unsigned int fieldId, unsigned long long *value);                               // 0x00643390
-    void SetFloat(unsigned int fieldId, float *value);                                             // 0x0062F610
+    void SetUInt8(unsigned int fieldId, const unsigned char &value);                     // 0x00478340
+    void SetInt8(unsigned int fieldId, const char &value);                               // 0x0062A090
+    void SetSint16(unsigned int fieldId, const short &value);                            // 0x006A4860
+    void SetUInt16(unsigned int label, const unsigned short &value);                     // 0x006EB250
+    __declspec(noalias) void SetInt32(unsigned int fieldId, const int &value);           // 0x004783B0
+    __declspec(noalias) void SetUInt32(unsigned int fieldId, const unsigned int &value); // 0x00478420
+    void SetUInt64(unsigned int fieldId, const unsigned long long &value);               // 0x00643390
+    void SetFloat(unsigned int fieldId, const float &value);                             // 0x0062F610
     void SetVector3(unsigned int label, Math::Vector4f *value);                                              // 0x005FE630
     void SetQuaternion(unsigned int label, float *value);                                           // 0x006968E0
     __declspec(noalias) void SetStringById(unsigned int id, const ECBase::ECString *value); // 0x004799E0
@@ -140,11 +144,11 @@ class BlockRef
     BlockRef *GetStructListElement(BlockRef *out, unsigned int index); // 0x004DB2E0
     BlockRef *GetGenericListElement(BlockRef *out, unsigned int index); // 0x004DA1C0
     RefOut GetGenericListElement(unsigned int index);            // 0x004DA1C0
-    void SetListUInt8(unsigned int index, unsigned char *value); // 0x004782F0
+    void SetListUInt8(unsigned int index, const unsigned char &value); // 0x004782F0
     unsigned char GetListElementByte(int index);                 // 0x0047C940
     void SetListElementDword(int index, int *value);             // 0x0067BAD0
     unsigned int GetListElementDword(int n);                     // 0x0067D330
-    void SetListElementFloat(unsigned int index, float *value);  // 0x00A5A890
+    void SetListElementFloat(unsigned int index, const float &value); // 0x00A5A890
     float GetListElementFloat(unsigned int index);               // 0x00A5B2D0
     void SetListElementVector3(unsigned int index,
                                const float *vec3);               // 0x00799C30

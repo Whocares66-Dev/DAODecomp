@@ -397,8 +397,8 @@ void EC::WorldTimer::Save(Gff4::BlockRef *writer)
     int local_8;
     int local_4;
     WorldTime(&local_8, (unsigned int *)&local_4);
-    writer->SetInt32(0x413d, (unsigned int *)&local_8);
-    writer->SetInt32(0x413e, (unsigned int *)&local_4);
+    writer->SetInt32(0x413d, local_8);
+    writer->SetInt32(0x413e, local_4);
 }
 
 // From src/Core/0x00A36010_EC_WorldTimer_Load.cpp

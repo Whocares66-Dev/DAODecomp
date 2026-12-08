@@ -184,10 +184,10 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
             Gff4::BlockRef element;
             CopyBlockRef(element, *list.GetStructListElement(&Gff4::BlockRef(), index));
             element.SetStringById(Gff4::FieldId::SavegamePlotGuid, &name);
-            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags1, &entry.flags[0]);
-            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags2, &entry.flags[1]);
-            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags3, &entry.flags[2]);
-            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags4, &entry.flags[3]);
+            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags1, entry.flags[0]);
+            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags2, entry.flags[1]);
+            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags3, entry.flags[2]);
+            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags4, entry.flags[3]);
             ++index;
             plots.Next(cursor);
         }

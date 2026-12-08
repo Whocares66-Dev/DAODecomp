@@ -220,7 +220,7 @@ static inline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECB
 static inline void SetUInt(BlockRef &item, unsigned field, unsigned value)
 {
     unsigned v = value;
-    item.SetUInt32(field, &v);
+    item.SetUInt32(field, v);
 }
 
 #include "Gff4/RootedFile.h"
@@ -962,32 +962,26 @@ int CAppearance::ReadFields(CResGFF *a, unsigned int *b, unsigned int flags)
 // FUNCTION: 0x00748E90
 void CAppearance::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    unsigned int tmp;
     Gff4::BlockRef *blk = saveStruct;
     if (blk->HasField(0x3fc1))
     {
-        tmp = appearanceType;
-        blk->SetUInt16(0x3fc1, (unsigned short *)&tmp);
+        blk->SetUInt16(0x3fc1, GetAppearanceType());
     }
     if (blk->HasField(0x3fc7))
     {
-        tmp = originalAppearanceType;
-        blk->SetUInt16(0x3fc7, (unsigned short *)&tmp);
+        blk->SetUInt16(0x3fc7, GetOriginalAppearanceType());
     }
     if (blk->HasField(0x3fc2))
     {
-        *(unsigned char *)&tmp = gender;
-        blk->SetUInt8(0x3fc2, &tmp);
+        blk->SetUInt8(0x3fc2, GetGender());
     }
     if (blk->HasField(0x3fc4))
     {
-        *(float *)&tmp = ForScript_GetCreatureGoreLevel();
-        blk->SetFloat(0x3fc4, (float *)&tmp);
+        blk->SetFloat(0x3fc4, ForScript_GetCreatureGoreLevel());
     }
     if (blk->HasField(0x3fc5))
     {
-        *(unsigned char *)&tmp = decapitated;
-        blk->SetUInt8(0x3fc5, &tmp);
+        blk->SetUInt8(0x3fc5, decapitated);
     }
     if (blk->HasField(0x3fc6))
     {
@@ -1000,8 +994,7 @@ void CAppearance::SaveToStruct(Gff4::BlockRef *saveStruct)
             unsigned int index = 0;
             do
             {
-                *(unsigned char *)&tmp = GetSlotHeraldry(slot);
-                local_c.SetListUInt8(index, (unsigned char *)&tmp);
+                local_c.SetListUInt8(index, GetSlotHeraldry(slot));
                 slot = slot + 1;
                 index = index + 1;
             } while (slot < 7);

@@ -142,21 +142,21 @@ ArmyInfo::~ArmyInfo()
 
 // From src/Game/0x006FC680_ArmyInfo_WriteToSave.cpp
 // FUNCTION: 0x006FC680
-void ArmyInfo::WriteToSave(void *saveStruct)
+void ArmyInfo::WriteToSave(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *blk = static_cast<Gff4::BlockRef *>(saveStruct);
-    if (*(int *)saveStruct != 0)
+    Gff4::BlockRef *blk = saveStruct;
+    if (blk->block != 0)
     {
-        saveStruct = (void *)(unsigned int)(unsigned short)armyId.Get();
-        blk->SetUInt16(0x41cc, (unsigned short *)&saveStruct);
-        saveStruct = (void *)(unsigned int)(unsigned short)state.Get();
-        blk->SetUInt16(0x41cd, (unsigned short *)&saveStruct);
-        saveStruct = (void *)health.Get();
-        blk->SetInt32(0x41ce, &saveStruct);
+        *(unsigned int *)&saveStruct = (unsigned short)armyId.Get();
+        blk->SetUInt16(0x41cc, *(unsigned short *)&saveStruct);
+        *(unsigned int *)&saveStruct = (unsigned short)state.Get();
+        blk->SetUInt16(0x41cd, *(unsigned short *)&saveStruct);
+        *(int *)&saveStruct = health.Get();
+        blk->SetInt32(0x41ce, *(int *)&saveStruct);
         if (blk->HasField(0x41cf))
         {
-            *(unsigned char *)&saveStruct = updated.Get();
-            blk->SetInt8(0x41cf, (char *)&saveStruct);
+            *(char *)&saveStruct = updated.Get();
+            blk->SetInt8(0x41cf, *(char *)&saveStruct);
         }
     }
 }
@@ -243,9 +243,9 @@ void ArmyControl::WriteToSave(Gff4::BlockRef *blk)
             }
         }
         unsigned short v = enabled.Get();
-        blk->SetUInt16(0x41c9, &v);
+        blk->SetUInt16(0x41c9, v);
         v = (unsigned short)actionSet.Get();
-        blk->SetUInt16(0x41ca, &v);
+        blk->SetUInt16(0x41ca, v);
     }
 }
 

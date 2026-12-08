@@ -1308,56 +1308,56 @@ void CCPlaceable::SaveToStruct(Gff4::BlockRef *saveStruct)
     void *scratch;
     CCObject::SaveToStruct(saveStruct);
     scratch = (void *)GetMaxHealth();
-    blk->SetInt32(Gff4::FieldId::SavegameObjectMaxHealth, &scratch);
+    blk->SetInt32(Gff4::FieldId::SavegameObjectMaxHealth, *(int *)&scratch);
     scratch = (void *)GetHealth();
-    blk->SetInt32(Gff4::FieldId::SavegameObjectHealth, &scratch);
+    blk->SetInt32(Gff4::FieldId::SavegameObjectHealth, *(int *)&scratch);
     scratch = (void *)(unsigned int)state;
-    blk->SetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (unsigned short *)&scratch);
+    blk->SetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, *(unsigned short *)&scratch);
     *(unsigned char *)&scratch = interactive;
-    blk->SetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, &scratch);
+    blk->SetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, *(unsigned char *)&scratch);
     *(unsigned char *)&scratch = isBodyBag != 0;
-    blk->SetUInt8(Gff4::FieldId::SavegameIsBodybag, &scratch);
+    blk->SetUInt8(Gff4::FieldId::SavegameIsBodybag, *(unsigned char *)&scratch);
     scratch = (void *)lootableObjectId;
-    blk->SetUInt32(Gff4::FieldId::SavegameLootableObjectID, &scratch);
+    blk->SetUInt32(Gff4::FieldId::SavegameLootableObjectID, *(unsigned int *)&scratch);
     if (blk->HasField(Gff4::FieldId::SavegameObjectRank))
     {
-        blk->SetInt32(Gff4::FieldId::SavegameObjectRank, &treasureRank);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectRank, treasureRank);
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectPickLock))
     {
-        blk->SetInt32(Gff4::FieldId::SavegameObjectPickLock, &pickLock);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectPickLock, pickLock);
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectTreasureGroup))
     {
-        blk->SetInt32(Gff4::FieldId::SavegameObjectTreasureGroup, &treasureCategory);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectTreasureGroup, treasureCategory);
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType))
     {
-        blk->SetUInt16(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, &bodyBagAppearanceType);
+        blk->SetUInt16(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, bodyBagAppearanceType);
     }
     if (blk->HasField(Gff4::FieldId::SavegameIsPlotGiver))
     {
         *(unsigned char *)&scratch = isPlotGiver;
-        blk->SetUInt8(Gff4::FieldId::SavegameIsPlotGiver, &scratch);
+        blk->SetUInt8(Gff4::FieldId::SavegameIsPlotGiver, *(unsigned char *)&scratch);
     }
     inventory.Get()->SaveItemList(blk, Gff4::FieldId::SavegameItems);
-    blk->SetInt32(Gff4::FieldId::SavegameTeamID, &teamId);
+    blk->SetInt32(Gff4::FieldId::SavegameTeamID, teamId);
     if (blk->HasField(Gff4::FieldId::SavegameObjectInteractionRadius))
     {
-        blk->SetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, &interactionRadius);
+        blk->SetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, interactionRadius);
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectTrapDetected))
     {
         *(unsigned char *)&scratch = trapDetected;
-        blk->SetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, &scratch);
+        blk->SetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, *(unsigned char *)&scratch);
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectDCDetectCheck))
     {
-        blk->SetInt32(Gff4::FieldId::SavegameObjectDCDetectCheck, &trapDetection);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectDCDetectCheck, trapDetection);
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectDCDisarmCheck))
     {
-        blk->SetInt32(Gff4::FieldId::SavegameObjectDCDisarmCheck, &trapDisarm);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectDCDisarmCheck, trapDisarm);
     }
 }
 

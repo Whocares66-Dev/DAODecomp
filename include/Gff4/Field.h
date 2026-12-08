@@ -6,7 +6,7 @@ class Field
 {
   public:
     static bool LabelLess(const Field &a, const Field &b);
-    void StoreFloat(int offset, float *value);
+    void StoreFloat(int offset, const float *value);
     void SwapEndian();
     unsigned int label;    // +0x0 field label / ID
     unsigned int typeWord; // +0x4 type word (type + flags)

@@ -343,13 +343,13 @@ void Store::SaveToStruct(Gff4::BlockRef *saveBlock)
     {
         CCObject::SaveToStruct(block);
         int value = markDown.Get();
-        block->SetInt32(Gff4::FieldId::SavegameStoreMarkDown, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreMarkDown, value);
         value = markUp.Get();
-        block->SetInt32(Gff4::FieldId::SavegameStoreMarkUp, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreMarkUp, value);
         value = money;
-        block->SetInt32(Gff4::FieldId::SavegameStoreGold, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreGold, value);
         value = maxBuyPrice;
-        block->SetInt32(Gff4::FieldId::SavegameStoreMaxBuyPrice, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreMaxBuyPrice, value);
 
         Gff4::BlockRef notBuy;
         block->GetStructFieldRef(&notBuy, Gff4::FieldId::SavegameStoreWillNotBuy);

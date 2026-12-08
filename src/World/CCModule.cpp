@@ -603,8 +603,8 @@ void CCModule::WriteToSave()
                                                                        *StringStorage::FromBuf(areaStorage));
             tagStorage.Ptr()->~SavePlacementString();
         }
-        unsigned int tmp = g_timeBeforeDecay;
-        campaign.SetInt32(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, &tmp);
+        int tmp = g_timeBeforeDecay;
+        campaign.SetInt32(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, tmp);
         variableTable.WriteToSave(&campaign);
         Gff4::BlockRef journalBlock = campaign.GetStructField(Gff4::FieldId::SavegameJournal);
         if (journalBlock.block != 0 && journal != 0)

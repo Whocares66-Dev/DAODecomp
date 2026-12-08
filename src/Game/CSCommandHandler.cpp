@@ -844,14 +844,14 @@ int Command::Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3)
     Gff4::BlockRef *blk = &a3;
     if (blk->block != 0)
     {
-        blk->SetUInt8(0x4152, &type);
-        blk->SetUInt16(0x4153, &sequence);
+        blk->SetUInt8(0x4152, type);
+        blk->SetUInt16(0x4153, sequence);
         unsigned char temp = (unsigned char)isStatic;
-        blk->SetUInt8(0x4154, &temp);
+        blk->SetUInt8(0x4154, temp);
         if (blk->HasField(0x4156))
         {
             temp = (unsigned char)playerIssued;
-            blk->SetUInt8(0x4156, &temp);
+            blk->SetUInt8(0x4156, temp);
         }
         if (data != 0)
         {
@@ -918,16 +918,16 @@ ECBase::ECString Command::GetIconName()
 // FUNCTION: 0x00743C70
 void SubAction::Write(Gff4::BlockRef *structRef)
 {
-    int local_10 = type;
-    structRef->SetUInt32(0x415b, &local_10);
+    unsigned int local_10 = type;
+    structRef->SetUInt32(0x415b, local_10);
     unsigned char b = uninterruptible;
-    structRef->SetUInt8(0x415c, &b);
+    structRef->SetUInt8(0x415c, b);
     b = (unsigned char)savedField415D;
-    structRef->SetUInt8(0x415d, &b);
-    structRef->SetInt32(0x415e, &elapsedMs);
-    structRef->SetInt32(0x415f, &savedField415F);
-    structRef->SetInt32(0x4160, &durationMs);
-    structRef->SetInt32(0x4161, &startDelayMs);
+    structRef->SetUInt8(0x415d, b);
+    structRef->SetInt32(0x415e, elapsedMs);
+    structRef->SetInt32(0x415f, savedField415F);
+    structRef->SetInt32(0x4160, durationMs);
+    structRef->SetInt32(0x4161, startDelayMs);
     Gff4::BlockRef buf = structRef->GetStructField(0x4162);
     if (data != 0)
     {

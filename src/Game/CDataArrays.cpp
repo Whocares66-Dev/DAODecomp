@@ -399,14 +399,14 @@ template <> Array<Math::PointUA4f>::Array(unsigned int n)
 
 // From src/Resources/0x00A5A890_Gff4_BlockRef_SetListElementFloat.cpp
 // FUNCTION: 0x00A5A890
-void Gff4::BlockRef::SetListElementFloat(unsigned int index, float *value)
+void Gff4::BlockRef::SetListElementFloat(unsigned int index, const float &value)
 {
     Gff4::Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
         Gff4::Field *f = (Gff4::Field *)child;
-        f->StoreFloat(size * index + 4, value);
+        f->StoreFloat(size * index + 4, &value);
     }
 }
 
@@ -501,8 +501,7 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::Block
             temporary.floats.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                float *v = &(*pb)[i];
-                temporary.floats.SetListElementFloat(i, v);
+                temporary.floats.SetListElementFloat(i, (*pb)[i]);
             }
         }
         block->GetStructFieldRef(&temporary.flags, 0x4103);
@@ -515,7 +514,7 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::Block
             {
                 int *v = &(*pc)[i];
                 temporary.byteValue = (unsigned char)*v;
-                temporary.flags.SetListUInt8(i, &temporary.byteValue);
+                temporary.flags.SetListUInt8(i, temporary.byteValue);
             }
         }
         block->GetStructFieldRef(&temporary.objects, 0x4104);

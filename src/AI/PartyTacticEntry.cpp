@@ -854,24 +854,24 @@ void PartyTacticEntry::WriteToSave(Gff4::BlockRef *blk)
     if (blk->block == 0)
         return;
     *(unsigned char *)&saveStruct = enabled.Get();
-    blk->SetUInt8(0x41b9, &saveStruct);
+    blk->SetUInt8(0x41b9, *(unsigned char *)&saveStruct);
     *(unsigned char *)&saveStruct = (unsigned char)target.Get();
-    blk->SetUInt8(0x41ba, &saveStruct);
+    blk->SetUInt8(0x41ba, *(unsigned char *)&saveStruct);
     saveStruct = (void *)(unsigned short)condition.Get();
-    blk->SetUInt16(0x41bb, (unsigned short *)&saveStruct);
+    blk->SetUInt16(0x41bb, *(unsigned short *)&saveStruct);
     saveStruct = (void *)command.Get();
-    blk->SetInt32(0x41bc, &saveStruct);
+    blk->SetInt32(0x41bc, *(int *)&saveStruct);
     saveStruct = (void *)commandParam.Get();
-    blk->SetInt32(0x41bd, &saveStruct);
+    blk->SetInt32(0x41bd, *(int *)&saveStruct);
     if (blk->HasField(0x41c5))
     {
         blk->SetStringById(0x41c5, &itemTag);
         blk->SetStringById(0x41c6, &itemResRef);
     }
     saveStruct = (void *)targetId.Get();
-    blk->SetUInt32(0x41b2, &saveStruct);
+    blk->SetUInt32(0x41b2, *(unsigned int *)&saveStruct);
     saveStruct = (void *)conditionId.Get();
-    blk->SetUInt32(0x41b3, &saveStruct);
+    blk->SetUInt32(0x41b3, *(unsigned int *)&saveStruct);
 }
 
 // The original override leaves EAX unspecified on fallthrough.
@@ -1019,15 +1019,15 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
         if (local_30.block)
         {
             *(unsigned char *)&gffStruct = enabled.Get();
-            local_30.SetUInt8(0x41b7, &gffStruct);
+            local_30.SetUInt8(0x41b7, *(unsigned char *)&gffStruct);
             if (local_30.HasField(0x41c0))
             {
                 *(unsigned char *)&gffStruct = dirty.Get();
-                local_30.SetUInt8(0x41c0, &gffStruct);
+                local_30.SetUInt8(0x41c0, *(unsigned char *)&gffStruct);
                 *(unsigned char *)&gffStruct = presetType.Get();
-                local_30.SetUInt8(0x41c1, &gffStruct);
+                local_30.SetUInt8(0x41c1, *(unsigned char *)&gffStruct);
                 *(unsigned char *)&gffStruct = presetIndex.Get();
-                local_30.SetUInt8(0x41c2, &gffStruct);
+                local_30.SetUInt8(0x41c2, *(unsigned char *)&gffStruct);
                 unsigned count, j;
                 Gff4::BlockRef local_24;
                 local_30.GetStructFieldRef(&local_24, 0x41c3);
@@ -1045,7 +1045,7 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
                         do
                         {
                             *(volatile unsigned char *)&gffStruct = (unsigned char)(*pv)[j].Get();
-                            local_24.SetListUInt8(j, (unsigned char *)&gffStruct);
+                            local_24.SetListUInt8(j, *(unsigned char *)&gffStruct);
                             ++j;
                         } while (j < count);
                     }

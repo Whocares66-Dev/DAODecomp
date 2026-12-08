@@ -9,7 +9,7 @@ class AmbientDialogEntry
     AmbientDialogEntry(unsigned int owner, Conversation *conversation, double time);
     ~AmbientDialogEntry();
     bool IsReady();
-    int owner;                  // +0x0
+    unsigned int owner;         // +0x0
     unsigned int speaker;       // +0x4
     unsigned int listener;      // +0x8
     Conversation *conversation; // +0xC

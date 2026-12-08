@@ -83,18 +83,18 @@ void MapLocation::SaveToStruct(Gff4::BlockRef *saveStruct)
             block->SetTlkString(0x419e, name.GetValueAddress());
         block->SetStringById(0x4193, tag.GetValueAddress());
         char value = static_cast<char>(state.Get());
-        block->SetInt8(0x4194, &value);
+        block->SetInt8(0x4194, value);
         if (block->HasField(0x4199))
         {
             value = static_cast<char>(lastState.Get());
-            block->SetInt8(0x4199, &value);
+            block->SetInt8(0x4199, value);
         }
         value = static_cast<char>(recentlyActivated.Get());
-        block->SetInt8(0x4195, &value);
+        block->SetInt8(0x4195, value);
         if (block->HasField(0x4198))
         {
             value = static_cast<char>(activatedOnce);
-            block->SetInt8(0x4198, &value);
+            block->SetInt8(0x4198, value);
         }
     }
 }

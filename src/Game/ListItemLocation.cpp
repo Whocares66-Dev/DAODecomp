@@ -116,7 +116,7 @@ void ListItemLocation::SaveItemList(Gff4::BlockRef *blockRef, unsigned int arg)
     {
         ItemLocation::SaveItemList(blockRef, arg);
         int value = maxItems.Get();
-        blockRef->SetInt32(0x3f62, &value);
+        blockRef->SetInt32(0x3f62, value);
     }
 }
 

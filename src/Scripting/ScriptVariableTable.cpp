@@ -513,16 +513,16 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4:
     {
     case 1: {
         record = (ScriptVariable *)rec->value;
-        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, (unsigned int *)&record);
+        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, *(int *)&record);
         return;
     }
     case 2:
-        saveStruct->SetFloat(Gff4::FieldId::ScriptVarTableValue, &rec->floatValue);
+        saveStruct->SetFloat(Gff4::FieldId::ScriptVarTableValue, rec->floatValue);
         return;
     case 4: {
         Gff4::BlockRef *save = (Gff4::BlockRef *volatile &)saveStruct;
         record = (ScriptVariable *)rec->value;
-        save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (unsigned int *)&record);
+        save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, *(unsigned int *)&record);
         return;
     }
     case 3:
@@ -1223,7 +1223,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                     key = DynArrayGet(byType[p.first], p.second);
                     Gff4::BlockRef tmp;
                     elem = *list.GetStructListElement(&tmp, base + i);
-                    elem.SetUInt8(Gff4::FieldId::ScriptVarTableType, &key.type);
+                    elem.SetUInt8(Gff4::FieldId::ScriptVarTableType, key.type);
                     elem.SetStringById(Gff4::FieldId::ScriptVarTableName,
                                        &static_cast<const ScriptVariableKey &>(key.id).GetName());
                     AddValueField(&key, &elem);

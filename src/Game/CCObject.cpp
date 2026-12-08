@@ -2316,7 +2316,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
     if (out->HasField(Gff4::FieldId::SavegameObjectLoopingAnimation) && GetAnimation())
     {
         unsigned n = GetAnimation()->nextAnimId;
-        out->SetUInt32(Gff4::FieldId::SavegameObjectLoopingAnimation, &n);
+        out->SetUInt32(Gff4::FieldId::SavegameObjectLoopingAnimation, n);
     }
     if (EffectsHolder::HasEffectListField(p))
     {
@@ -2325,17 +2325,17 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
     if (out->HasField(Gff4::FieldId::SavegameObjectActive))
     {
         unsigned char b = active && !deactivationPending;
-        out->SetUInt8(Gff4::FieldId::SavegameObjectActive, &b);
+        out->SetUInt8(Gff4::FieldId::SavegameObjectActive, b);
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectImmortal))
     {
         unsigned char b = static_cast<unsigned char>(immortal);
-        out->SetUInt8(Gff4::FieldId::SavegameObjectImmortal, &b);
+        out->SetUInt8(Gff4::FieldId::SavegameObjectImmortal, b);
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectPlot))
     {
         unsigned char b = plot;
-        out->SetUInt8(Gff4::FieldId::SavegameObjectPlot, &b);
+        out->SetUInt8(Gff4::FieldId::SavegameObjectPlot, b);
     }
     ECBase::ECString name(wsA);
     if (out->HasField(Gff4::FieldId::TemplateResRef))

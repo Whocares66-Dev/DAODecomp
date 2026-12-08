@@ -1647,19 +1647,19 @@ template <> inline OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int
 
 // From src/Resources/BlockRef.cpp
 // FUNCTION: 0x004782F0
-void Gff4::BlockRef::SetListUInt8(unsigned int index, unsigned char *value)
+void Gff4::BlockRef::SetListUInt8(unsigned int index, const unsigned char &value)
 {
     Gff4::Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->WriteByte(size * index + 4, value);
+        child->WriteByte(size * index + 4, &value);
     }
 }
 
 // From src/Resources/0x00478340_Gff4_BlockRef_SetUInt8.cpp
 // FUNCTION: 0x00478340
-void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
+void Gff4::BlockRef::SetUInt8(unsigned int fieldId, const unsigned char &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1678,13 +1678,13 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
             return;
         if ((t & 0xffff) != 0)
             return;
-        block->WriteByte(GetFieldOffset(field) + blockOffset, static_cast<unsigned char *>(value));
+        block->WriteByte(GetFieldOffset(field) + blockOffset, &value);
     }
 }
 
 // From src/Resources/0x004783B0_Gff4_BlockRef_SetInt32.cpp
 // FUNCTION: 0x004783B0
-inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
+inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, const int &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1697,14 +1697,14 @@ inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
         bool b30 = ((w >> 0x1e) & 1) != 0;
         if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
         {
-            block->WriteUint32(GetFieldOffset(field) + blockOffset, static_cast<unsigned int *>(value));
+            block->WriteUint32(GetFieldOffset(field) + blockOffset, reinterpret_cast<const unsigned int *>(&value));
         }
     }
 }
 
 // From src/Resources/0x00478420_Gff4_BlockRef_SetUInt32.cpp
 // FUNCTION: 0x00478420
-inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, const unsigned int &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1723,7 +1723,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(GetFieldOffset(field) + blockOffset, static_cast<unsigned int *>(value));
+            block->WriteUint32(GetFieldOffset(field) + blockOffset, &value);
         }
     }
 }
@@ -2687,9 +2687,9 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
                         WriteEmptyFields fields(rec);
                     }
                     unsigned char a = static_cast<unsigned char>(UncheckedRecord(*mgr, i).enabled);
-                    rec.SetUInt8(Gff4::FieldId::SaveprofileContentEnabled, &a);
+                    rec.SetUInt8(Gff4::FieldId::SaveprofileContentEnabled, a);
                     a = UncheckedRecord(*mgr, i).b174;
-                    rec.SetUInt8(Gff4::FieldId::SaveprofileContentShown, &a);
+                    rec.SetUInt8(Gff4::FieldId::SaveprofileContentShown, a);
                 }
             }
         }
@@ -2717,7 +2717,7 @@ void OnlineFeatures::SaveProfileOfferList(Gff4::BlockRef *root)
             entry.SetStringById(Gff4::FieldId::SaveprofileContentName,
                                 &offers->At(index)->w38);
             unsigned char seen = offers->At(index)->hasBeenSeen;
-            entry.SetUInt8(Gff4::FieldId::SaveprofileContentShown, &seen);
+            entry.SetUInt8(Gff4::FieldId::SaveprofileContentShown, seen);
         }
     }
 }
@@ -2735,7 +2735,7 @@ bool OnlineFeatures::BindDefaultProfileToAccount(ECBase::ECString *name)
             {
                 version = EngineServices::GetBuildVersion()->GetBuildNumber();
             }
-            root.SetInt32(Gff4::FieldId::SaveprofileBuildNumber, &version);
+            root.SetInt32(Gff4::FieldId::SaveprofileBuildNumber, version);
             root.SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, name);
             Gff4::BlockRef list;
             root.GetStructListField(&list, Gff4::FieldId::SaveprofileProfileList);
@@ -2775,11 +2775,10 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
 {
     if (profile->block)
     {
-        unsigned value = 0;
+        int value = 0;
         if (EngineServices::GetBuildVersion())
-            value = static_cast<unsigned>(
-                EngineServices::GetBuildVersion()->GetBuildNumber());
-        profile->SetInt32(Gff4::FieldId::SaveprofileBuildNumber, &value);
+            value = EngineServices::GetBuildVersion()->GetBuildNumber();
+        profile->SetInt32(Gff4::FieldId::SaveprofileBuildNumber, value);
         profile->SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, name);
         Gff4::BlockRef list;
         profile->GetStructListField(&list, Gff4::FieldId::SaveprofileProfileList);
@@ -2809,7 +2808,7 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                                 {
                                     data.ResizeList(n);
                                     for (unsigned j = 0; j < n; ++j)
-                                        data.SetListUInt8(j, bytes + j);
+                                        data.SetListUInt8(j, bytes[j]);
                                 }
                             }
                             if (bytes)
@@ -2825,13 +2824,13 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                                 ach.GetStructListElement(&data, j);
                                 if (data.block)
                                 {
-                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementID, &j);
+                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementID, j);
                                     value = AchievementAtBarrier(vec6EF0, j).isNew;
-                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementNew, &value);
+                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementNew, value);
                                     value = AchievementAtBarrier(vec6EF0, j).isOnline;
-                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementOnline, &value);
+                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementOnline, value);
                                     value = AchievementAtBarrier(vec6EF0, j).currentCount;
-                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementCount, &value);
+                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementCount, value);
                                     data.SetStringById(Gff4::FieldId::SaveprofileAchievementDate,
                                                        &AchievementAtBarrier(vec6EF0, j).strD4);
                                 }
@@ -5405,13 +5404,15 @@ bool OnlineFeatures::LoadOrCreateProfile()
             Gff4::BlockRef root = file6F10->GetRootRef();
             if (root.block)
             {
-                unsigned value = 0;
-                if (EngineServices::GetBuildVersion())
-                    value = EngineServices::GetBuildVersion()->GetBuildNumber();
-                strB = name;
-                root.SetStringById(0x6592, &name);
-                root.SetInt32(0x6590, &value);
-                root.SetInt32(0x6591, &value);
+                {
+                    int buildNumber = 0;
+                    if (EngineServices::GetBuildVersion())
+                        buildNumber = EngineServices::GetBuildVersion()->GetBuildNumber();
+                    strB = name;
+                    root.SetStringById(0x6592, &name);
+                    root.SetInt32(0x6590, buildNumber);
+                    root.SetInt32(0x6591, buildNumber);
+                }
                 SaveProfileAddinList(&root);
                 SaveProfileOfferList(&root);
                 Gff4::BlockRef list;
@@ -5437,7 +5438,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                                 {
                                     bytes.ResizeList(size);
                                     for (unsigned j = 0; j < size; ++j)
-                                        bytes.SetListUInt8(j, data + j);
+                                        bytes.SetListUInt8(j, data[j]);
                                 }
                             }
                             if (data)
@@ -5448,20 +5449,20 @@ bool OnlineFeatures::LoadOrCreateProfile()
                         if (achievements.block)
                         {
                             achievements.ResizeList(vec6EF0.GetCount());
-                            value = 0;
+                            unsigned value = 0;
                             for (unsigned i = 0; i < vec6EF0.GetCount(); value = ++i)
                             {
                                 Gff4::BlockRef entry;
                                 achievements.GetStructListElement(&entry, i);
                                 if (entry.block)
                                 {
-                                    entry.SetUInt32(0x6597, &value);
+                                    entry.SetUInt32(0x6597, value);
                                     value = vec6EF0.At(i)->isNew;
-                                    entry.SetUInt32(0x6598, &value);
+                                    entry.SetUInt32(0x6598, value);
                                     value = vec6EF0.At(i)->isOnline;
-                                    entry.SetUInt32(0x6599, &value);
+                                    entry.SetUInt32(0x6599, value);
                                     value = vec6EF0.At(i)->currentCount;
-                                    entry.SetUInt32(0x659a, &value);
+                                    entry.SetUInt32(0x659a, value);
                                     entry.SetStringById(0x659b, &vec6EF0.At(i)->strD4);
                                 }
                             }

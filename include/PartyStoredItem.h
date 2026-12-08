@@ -9,7 +9,7 @@ class PartyStoredItem
   public:
     unsigned int ownerId; // +0x0
     unsigned int slot;    // +0x4 structs.csv
-    int weaponSet;        // +0x8
+    unsigned int weaponSet; // +0x8
 };
 typedef char PartyStoredItem_off_ownerId[offsetof(PartyStoredItem, ownerId) == 0x0 ? 1 : -1];
 typedef char PartyStoredItem_off_slot[offsetof(PartyStoredItem, slot) == 0x4 ? 1 : -1];

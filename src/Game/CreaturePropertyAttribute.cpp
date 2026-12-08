@@ -488,7 +488,7 @@ CreatureProperty *CreaturePropertySimple::Clone(CreatureProperties *stats)
 // FUNCTION: 0x0079C9E0
 void CreaturePropertySimple::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
 {
-    structReaderOrWriter->SetFloat(0x3fac, &base);
+    structReaderOrWriter->SetFloat(0x3fac, base);
 }
 
 // From src/Game/0x0079CA00_CreaturePropertyAttribute_WriteToSave.cpp
@@ -496,7 +496,7 @@ void CreaturePropertySimple::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
 void CreaturePropertyAttribute::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
 {
     CreaturePropertySimple::WriteToSave(structReaderOrWriter);
-    structReaderOrWriter->SetFloat(0x3fad, &modifier);
+    structReaderOrWriter->SetFloat(0x3fad, modifier);
 }
 
 // From
@@ -522,9 +522,9 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(CreatureProperties *stats
 void CreaturePropertyDepletable::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
 {
     CreaturePropertyAttribute::WriteToSave(structReaderOrWriter);
-    structReaderOrWriter->SetFloat(0x3fae, &current);
-    structReaderOrWriter->SetInt32(0x3fb0, &regenerationPropertyNonCombat);
-    structReaderOrWriter->SetInt32(0x3faf, &regenerationPropertyCombat);
+    structReaderOrWriter->SetFloat(0x3fae, current);
+    structReaderOrWriter->SetInt32(0x3fb0, regenerationPropertyNonCombat);
+    structReaderOrWriter->SetInt32(0x3faf, regenerationPropertyCombat);
 }
 
 // From src/Game/0x0079CAD0_CreaturePropertyDepletable_Regenerate.cpp

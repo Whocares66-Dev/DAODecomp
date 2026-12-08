@@ -93,7 +93,7 @@ void HostilityRow::Save(Gff4::BlockRef *block)
     {
         Gff4::BlockRef local;
         saveStruct = (void *)groupId;
-        block->SetUInt32(0x4043, &saveStruct);
+        block->SetUInt32(0x4043, *(unsigned int *)&saveStruct);
         block->GetStructFieldRef(&local, 0x4044);
         if (local.block)
         {

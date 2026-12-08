@@ -157,7 +157,7 @@ class __declspec(align(16)) CAppearance
     unsigned short appearanceType;                   // +0x58
     unsigned short originalAppearanceType;           // +0x5A
     bool loaded;                                     // +0x5C
-    unsigned char decapitated;                       // +0x5D
+    bool decapitated;                                // +0x5D
     bool helmetFullFace;                             // +0x5E
     unsigned char helmetPad;                         // +0x5F
     float radius;                                    // +0x60

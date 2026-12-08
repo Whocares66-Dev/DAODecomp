@@ -580,7 +580,7 @@ void CCTrigger::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
     CCObject::SaveToStruct(saveStruct);
     int value = this->GetTriggerKind();
-    saveStruct->SetInt32(0x3ef0, &value);
+    saveStruct->SetInt32(0x3ef0, value);
     Gff4::BlockRef blk;
     saveStruct->GetStructFieldRef(&blk, 0x3ee5);
     if (blk.block != 0 && this->points != 0)
@@ -610,16 +610,13 @@ void CCTrigger::SaveToStruct(Gff4::BlockRef *saveStruct)
 void CCTriggerTrap::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
     Gff4::BlockRef *blk = saveStruct;
-    void *scratch;
     CCTrigger::SaveToStruct(saveStruct);
-    *(unsigned char *)&scratch = (unsigned char)trapDisarmable;
-    blk->SetUInt8(0x3ee8, &scratch);
-    *(unsigned char *)&scratch = (unsigned char)trapDetectable;
-    blk->SetUInt8(0x3ee7, &scratch);
-    blk->SetInt32(0x3ee9, &trapDetection);
-    blk->SetInt32(0x3eea, &trapDisarm);
-    scratch = (void *)trapOwnerId;
-    blk->SetInt32(0x3eeb, &scratch);
+    blk->SetUInt8(0x3ee8, trapDisarmable);
+    blk->SetUInt8(0x3ee7, trapDetectable);
+    blk->SetInt32(0x3ee9, trapDetection);
+    blk->SetInt32(0x3eea, trapDisarm);
+    int owner = trapOwnerId;
+    blk->SetInt32(0x3eeb, owner);
 }
 
 // From src/World/0x00799F70_CCTriggerAreaTransition_SaveToStruct.cpp
@@ -627,8 +624,7 @@ void CCTriggerTrap::SaveToStruct(Gff4::BlockRef *saveStruct)
 void CCTriggerAreaTransition::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
     CCTrigger::SaveToStruct(saveStruct);
-    unsigned int v = this->loadScreenId;
-    saveStruct->SetInt32(0x3eee, &v);
+    saveStruct->SetInt32(0x3eee, loadScreenId);
 }
 
 // From src/Audio/0x00799FA0_CCTriggerAudioMusicVolume_SaveToStruct.cpp
@@ -636,10 +632,10 @@ void CCTriggerAreaTransition::SaveToStruct(Gff4::BlockRef *saveStruct)
 void CCTriggerAudioMusicVolume::SaveToStruct(Gff4::BlockRef *blockRef)
 {
     CCTrigger::SaveToStruct(blockRef);
-    blockRef->SetInt32(0x3ef1, &this->enterState);
-    blockRef->SetInt32(0x3ef2, &this->exitState);
-    blockRef->SetFloat(0x3ef3, &this->enterStateDelaySeconds);
-    blockRef->SetFloat(0x3ef4, &this->exitStateDelaySeconds);
+    blockRef->SetInt32(0x3ef1, this->enterState);
+    blockRef->SetInt32(0x3ef2, this->exitState);
+    blockRef->SetFloat(0x3ef3, this->enterStateDelaySeconds);
+    blockRef->SetFloat(0x3ef4, this->exitStateDelaySeconds);
 }
 
 static inline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)

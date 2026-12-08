@@ -52,7 +52,7 @@ void Money::Save(Gff4::BlockRef *blockRef)
     if (blockRef->block != 0)
     {
         int value = total.Get();
-        blockRef->SetInt32(0x3f54, &value);
+        blockRef->SetInt32(0x3f54, value);
     }
 }
 
@@ -63,7 +63,7 @@ void Money::SaveEmpty(Gff4::BlockRef *blockRef)
     if (blockRef->block != 0)
     {
         int value = 0;
-        blockRef->SetInt32(0x3f54, &value);
+        blockRef->SetInt32(0x3f54, value);
     }
 }
 

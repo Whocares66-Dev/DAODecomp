@@ -56,11 +56,6 @@ static inline double CurrentTime(EclipseGame *game)
     return game->timerB4->GetTotalSeconds();
 }
 
-static inline void SetUInt32Const(Gff4::BlockRef &ref, unsigned int fieldId, const unsigned int &value)
-{
-    ref.SetUInt32(fieldId, (void *)&value);
-}
-
 static inline void UnloadBank(const ECBase::ECString &bank)
 {
     SoundManager::Get()->UnloadProject((ECBase::ECString *)&bank, 0);
@@ -257,12 +252,12 @@ void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
         {
             Gff4::BlockRef elem;
             list.GetStructListElement(&elem, index++);
-            elem.SetUInt32(0x4093, &entry->owner);
-            elem.SetUInt32(0x4094, &entry->speaker);
+            elem.SetUInt32(0x4093, entry->owner);
+            elem.SetUInt32(0x4094, entry->speaker);
             elem.SetStringById(0x4095, &entry->conversation->GetResRef());
             Conversation *conv = entry->conversation;
             unsigned int line = (unsigned int)conv->currentLine;
-            SetUInt32Const(elem, 0x4096, conv->GetLineLocString(line).stringId + 0u);
+            elem.SetUInt32(0x4096, conv->GetLineLocString(line).stringId);
         }
         entries.Next(it);
     }
@@ -396,7 +391,7 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
         AmbientDialogEntry *other = entries.GetValue(cursor);
         unsigned int id = entries.GetKey(cursor);
         entries.Next(cursor);
-        if (static_cast<int>(id) != entry->owner && other &&
+        if (id != entry->owner && other &&
             (speakerId == static_cast<int>(id) || other->conversation->HasParticipant(speakerId)))
         {
             if (entry->startTime > other->startTime)

@@ -214,7 +214,7 @@ int CCAreaOfEffectObject::ContainsPoint(const float *point)
 // FUNCTION: 0x007E4920
 void CCAreaOfEffectObject::SetShape(char shape, float a, float b)
 {
-    this->shape = (unsigned char)shape;
+    this->shape = shape;
     switch ((unsigned char)shape)
     {
     case 'R':
@@ -309,28 +309,21 @@ void CCAreaOfEffectObject::Update()
 // FUNCTION: 0x007E4C70
 void CCAreaOfEffectObject::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *this_00 = saveStruct;
-    void *scratch;
     CCObject::SaveToStruct(saveStruct);
-    this_00->SetInt32(Gff4::FieldId::SavegameAOEID, &this->areaEffectId);
-    *(unsigned char *)&scratch = this->shape;
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOEShape, &scratch);
-    this_00->SetFloat(Gff4::FieldId::SavegameAOERadius, &this->radius);
-    this_00->SetFloat(Gff4::FieldId::SavegameAOEWidth, &this->width);
-    this_00->SetFloat(Gff4::FieldId::SavegameAOELength, &this->length);
-    scratch = (void *)this->creatorId;
-    this_00->SetInt32(Gff4::FieldId::SavegameAOECreator, &scratch);
-    scratch = (void *)this->durationMs;
-    this_00->SetUInt32(Gff4::FieldId::SavegameAOEDuration, &scratch);
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOEDurationType, &this->durationType);
-    *(unsigned char *)&scratch = (unsigned char)this->placeAtOwnerPending;
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOELinked, &scratch);
-    this_00->SetInt32(Gff4::FieldId::SavegameAOEAbilityID, &this->abilityId);
-    this_00->SetInt32(Gff4::FieldId::SavegameAOEFlags, &this->flags);
-    if (this_00->HasField(Gff4::FieldId::SavegameAOEStationary))
+    saveStruct->SetInt32(Gff4::FieldId::SavegameAOEID, areaEffectId);
+    saveStruct->SetUInt8(Gff4::FieldId::SavegameAOEShape, shape);
+    saveStruct->SetFloat(Gff4::FieldId::SavegameAOERadius, radius);
+    saveStruct->SetFloat(Gff4::FieldId::SavegameAOEWidth, width);
+    saveStruct->SetFloat(Gff4::FieldId::SavegameAOELength, length);
+    saveStruct->SetInt32(Gff4::FieldId::SavegameAOECreator, creatorId);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameAOEDuration, durationMs);
+    saveStruct->SetUInt8(Gff4::FieldId::SavegameAOEDurationType, durationType);
+    saveStruct->SetUInt8(Gff4::FieldId::SavegameAOELinked, placeAtOwnerPending);
+    saveStruct->SetInt32(Gff4::FieldId::SavegameAOEAbilityID, abilityId);
+    saveStruct->SetInt32(Gff4::FieldId::SavegameAOEFlags, flags);
+    if (saveStruct->HasField(Gff4::FieldId::SavegameAOEStationary))
     {
-        *(unsigned char *)&scratch = (unsigned char)this->stationary;
-        this_00->SetUInt8(Gff4::FieldId::SavegameAOEStationary, &scratch);
+        saveStruct->SetUInt8(Gff4::FieldId::SavegameAOEStationary, stationary);
     }
 }
 
@@ -449,7 +442,7 @@ int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, 
             local_75 = (unsigned char)this->stationary;
             this->stationary = g4->GetUInt8(0x4170, &local_75);
         }
-        switch ((char)this->shape)
+        switch (this->shape)
         {
         case 'R':
             this->SetShape('R', this->width, this->length);
