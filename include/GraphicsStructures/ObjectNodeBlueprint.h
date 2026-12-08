@@ -189,8 +189,8 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     Graphics::Batch *drawBatch;                   // +0x120 (ObjectNode::GetDrawBatch)
     char pad124[0x130 - 0x124];
     ObjectNodeBlueprint(); // 0x00571ED0
-    void InitNode(void *owner, void *context, void *node,
-                  void *readerData); // 0x00572230
+    void InitNode(Object *owner, void *context, ObjectNode *node,
+                  Graphics::GraphicsDriver *readerData); // 0x00572230
     // the address getters the exe shares between classes (folded get address 0x40,
     // _0x80, _0xC0)
     void *GetAddress_0x40();

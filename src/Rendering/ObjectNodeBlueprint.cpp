@@ -414,10 +414,8 @@ void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, O
 }
 
 // FUNCTION: 0x00572230
-void GraphicsStructures::ObjectNodeBlueprint::InitNode(void *ownerPointer, void *, void *nodePointer, void *)
+void GraphicsStructures::ObjectNodeBlueprint::InitNode(Object *owner, void *, ObjectNode *node, Graphics::GraphicsDriver *)
 {
-    Object *owner = static_cast<Object *>(ownerPointer);
-    ObjectNode *node = static_cast<ObjectNode *>(nodePointer);
     node->localRotation.x = rotation.x;
     node->localRotation.y = rotation.y;
     node->localRotation.z = rotation.z;

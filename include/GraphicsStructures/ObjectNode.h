@@ -125,7 +125,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void BakeWorldPlacement();
     virtual void CreatePhysicsActors(Physics::PhysicsObject *);
     virtual void AttachPhysicsActors(Physics::PhysicsObject *);
-    virtual void DetachPhysicsActors(void *);
+    virtual void DetachPhysicsActors(Physics::PhysicsObject *);
     virtual bool IsWorldPlacementBaked();
     virtual void AttachToObject();
     virtual void ClearAttachDependency();

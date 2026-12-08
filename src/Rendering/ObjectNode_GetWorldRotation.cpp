@@ -464,7 +464,7 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(Physics::PhysicsObject 
 }
 
 // FUNCTION: 0x0055E470
-void GraphicsStructures::ObjectNode::DetachPhysicsActors(void *arg)
+void GraphicsStructures::ObjectNode::DetachPhysicsActors(Physics::PhysicsObject *arg)
 {
     int count = children.size();
     for (int i = 0; i < count; ++i)
