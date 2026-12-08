@@ -9667,7 +9667,7 @@ void CCCreature::AddPerceived(CCCreature *other, bool flag)
     if (!flag)
     {
         unsigned long id = other->CGameObject_data.Get();
-        perceivedIds.Insert(&id);
+        perceivedIds.Insert(id);
     }
     SendPerceptionAppear(other, 0, 0);
     g_clientExoApp->GetParty();
@@ -11473,7 +11473,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
             if (perceived)
                 AddPerceived(other, false);
             else
-                tracking.party->survivalSet.Insert(&otherId);
+                tracking.party->survivalSet.Insert(otherId);
         }
     }
 }

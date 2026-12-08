@@ -448,7 +448,25 @@ enum SamplerStateValueId
 };
 
 #include "DefaultSet.h"
-#include "Eclipse/GuiMovieSet.h"
+#include "GuiMovieEntry.h"
+
+namespace Eclipse
+{
+// DefaultSet<GuiMovieEntry>::Find's matcher for std::find_if (0x00528890, by value with its reference): the entry
+// showing the movie it holds (operator() inline in the loop 0x005283E0)
+struct SameMovie
+{
+    explicit SameMovie(const GPtr<GFxMovieView> &movie);
+    bool operator()(const GuiMovieEntry &entry) const
+    {
+        return entry.first == movie;
+    }
+    GPtr<GFxMovieView> movie;
+};
+} // namespace Eclipse
+
+// Written below, where the exe has them (Begin's body after DisplayMovies)
+template <> const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it);
 #include <algorithm>
 #include <map>
 #include <string>
@@ -460,9 +478,7 @@ inline bool operator<(const GuiMovieEntry &left, const GuiMovieEntry &right)
     return left.layer < right.layer;
 }
 
-typedef Eclipse::GuiMovieSet::Set::_Mybase GuiMovieTree;
-
-#include "GuiMovieEntry.h"
+typedef DefaultSet<GuiMovieEntry>::Set::_Mybase GuiMovieTree;
 
 // FUNCTION: 0x005272A0 Eclipse::IGraphics::~IGraphics
 
@@ -1097,13 +1113,13 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(ECBa
     return result;
 }
 
-inline Eclipse::GuiMovieSet::SameMovie::SameMovie(const GPtr<GFxMovieView> &movie) : movie(movie)
+inline Eclipse::SameMovie::SameMovie(const GPtr<GFxMovieView> &movie) : movie(movie)
 {
 }
 
 // The iterator update stays visible to the rendering loops in this unit.
 // FUNCTION: 0x00528380
-const GuiMovieEntry &Eclipse::GuiMovieSet::Advance(Iterator &it)
+template <> const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Next(Iterator &it)
 {
     if (it.second)
     {
@@ -1116,7 +1132,7 @@ const GuiMovieEntry &Eclipse::GuiMovieSet::Advance(Iterator &it)
     return *defaultValue;
 }
 
-// FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+// FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::SameMovie>
 
 // FUNCTION: 0x00528450
 void Eclipse::IGraphicsInternal::ApplyLightQuality()
@@ -1180,9 +1196,9 @@ static inline bool BeginGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSet<
     return IsCurrentMovie(it);
 }
 
-static inline bool AdvanceGuiMovies(Eclipse::GuiMovieSet &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
+static inline bool AdvanceGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
 {
-    movies.Advance(it);
+    movies.Next(it);
     return IsCurrentMovie(it);
 }
 
@@ -1223,7 +1239,7 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
     }
 }
 
-const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it)
+template <> const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it)
 {
     if (set.empty())
     {
@@ -1265,7 +1281,7 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
     return true;
 }
 
-// FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+// FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::SameMovie>
 
 // From src/GUI/0x00528940_Eclipse_UpdateAndRenderLoadingGUITask_Execute.cpp
 // FUNCTION: 0x00528940
@@ -1305,10 +1321,10 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
 
 // From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
 // FUNCTION: 0x00528A30
-Eclipse::GuiMovieSet::Iterator Eclipse::GuiMovieSet::Find(GPtr<GFxMovieView> movie)
+template <> template <> DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Find(GPtr<GFxMovieView> movie)
 {
     __pragma(inline_depth(0)) Iterator found;
-    __pragma(inline_depth()) found.first = std::find_if(set.begin(), set.end(), SameMovie(movie));
+    __pragma(inline_depth()) found.first = std::find_if(set.begin(), set.end(), Eclipse::SameMovie(movie));
     if (found.first != set.end())
         found.second = true;
     return found;
@@ -1464,7 +1480,7 @@ template <> inline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
 
 // Erases the element the iterator points at; the result is the next element (valid unless it is the end).
 // FUNCTION: 0x005293D0
-DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &it)
+template <> DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &it)
 {
     __pragma(inline_depth(0)) Iterator result;
     __pragma(inline_depth()) if (it.second)
@@ -1973,16 +1989,16 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
     Graphics::SelectRenderThreadDriver(false);
 }
 
-// FUNCTION: 0x0052A7B0 Eclipse::GuiMovieSet::~GuiMovieSet
+// FUNCTION: 0x0052A7B0 std::multiset<GuiMovieEntry>::~multiset
 
 // FUNCTION: 0x0052A8D0
-DefaultSet<GuiMovieEntry>::DefaultSet(GuiMovieEntry defaultEntry)
+template <> DefaultSet<GuiMovieEntry>::DefaultSet(GuiMovieEntry defaultEntry)
 {
     defaultValue = new GuiMovieEntry(defaultEntry);
 }
 
 // FUNCTION: 0x0052A980
-DefaultSet<GuiMovieEntry>::~DefaultSet()
+template <> DefaultSet<GuiMovieEntry>::~DefaultSet()
 {
     delete defaultValue;
 }
@@ -2134,7 +2150,7 @@ template __declspec(noinline) std::vector<GuiMovieEntry>::~vector();
 // FUNCTION: 0x0052B300 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::insert
 
 // FUNCTION: 0x0052B440
-void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
+template <> void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
 {
     set.insert(entry);
 }
@@ -2150,7 +2166,7 @@ inline void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int
         bool found;
         // Release the temporary movie reference before testing the lookup result.
         {
-            Eclipse::GuiMovieSet::Iterator result = guiMovies.Find(GuiMovieRef(view).movie);
+            DefaultSet<GuiMovieEntry>::Iterator result = guiMovies.Find(GuiMovieRef(view).movie);
             found = result.second;
         }
         if (!found)
@@ -2186,7 +2202,7 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
         if (it.second)
         {
             // Validate the checked iterator's owner before reading its position.
-            typedef Eclipse::GuiMovieSet::Set MovieSet;
+            typedef DefaultSet<GuiMovieEntry>::Set MovieSet;
             const MovieSet::_Mybase *owner = static_cast<const MovieSet::_Mybase *>(it.first._Mycont);
             if (owner == 0)
                 _invalid_parameter_noinfo();
@@ -2202,7 +2218,7 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
             movies.push_back(GuiMovieEntry(*entry));
             MixGuiMovieAt(movies, movies.size() - 1).dirty = true;
         }
-        guiMovies.Advance(it);
+        guiMovies.Next(it);
     }
 
     unsigned int count = movies.size();

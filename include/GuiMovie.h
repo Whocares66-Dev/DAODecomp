@@ -26,9 +26,8 @@ namespace Graphics { class Texture; }
 #include "StringMap.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "gfx/GRefCount.h"
+#include "GFxMovieView.h" // GetMovieView's body copies a GPtr<GFxMovieView>
 
-class GFxMovieView;
-class GFxValue;
 namespace GUI
 {
 class ScaleformTokenObserver;
@@ -48,14 +47,20 @@ class GuiMovie
              unsigned int flags);
     ~GuiMovie(); // 0x00519EC0
 
-    void AddToRenderer();              // 0x005187A0
-    void RemoveFromRenderer();         // 0x005187F0
-    void SetActive(bool active);       // 0x00518CB0
-    void SetTimeScale(float scale);    // 0x005184E0
-    bool IsShown() const;              // 0x005184D0: state == 2
-    bool IsHoldingButton() const;      // 0x00518510: flags34 != 0
-    GPtr<GFxMovieView> GetMovieView(); // 0x00510FA0 (returned through the hidden
-                                       // result slot, with an AddRef)
+    void AddToRenderer();           // 0x005187A0
+    void RemoveFromRenderer();      // 0x005187F0
+    void SetActive(bool active);    // 0x00518CB0
+    void SetTimeScale(float scale); // 0x005184E0
+    bool IsShown() const;           // 0x005184D0: state == 2
+    bool IsHoldingButton() const;   // 0x00518510: flags34 != 0
+    // 0x00510FA0: the view with an AddRef, through the hidden result slot. Defined here: VC8 never
+    // inlines it (a GPtr returned by value) and every user object emits a copy; each build keeps
+    // its first user's copy (GOG: ScaleformManager's, between the allocators and the GFxLog
+    // deleting destructors; EA 1.05 0x004F8900: DragonAgeGUISystem's, among its messages).
+    GPtr<GFxMovieView> GetMovieView()
+    {
+        return movieView;
+    }
 
     // 0x00518850: one `jmp [[ecx+0x1C]->vtable+0x48]` with the arguments
     // untouched

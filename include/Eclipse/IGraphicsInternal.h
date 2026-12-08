@@ -10,7 +10,8 @@ namespace Graphics { class Texture; }
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/Event.h"
-#include "Eclipse/GuiMovieSet.h"
+#include "DefaultSet.h"
+#include "GuiMovieEntry.h"
 namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class IMoviePlayer; }
 namespace Renderer { class ShaderParameter; }

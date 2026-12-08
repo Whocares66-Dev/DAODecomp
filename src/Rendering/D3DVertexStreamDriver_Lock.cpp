@@ -271,9 +271,9 @@ template <> bool DefaultSet<unsigned int>::Contains(const unsigned int *key)
 }
 
 // FUNCTION: 0x00870780
-template <> void DefaultSet<unsigned int>::Insert(const unsigned int *value)
+template <> void DefaultSet<unsigned int>::Insert(const unsigned int &value)
 {
-    set.insert(*value);
+    set.insert(value);
 }
 
 // From src/Rendering/0x008707A0_Graphics_MemoryFootprintTally_Add.cpp
@@ -296,7 +296,7 @@ void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
     if (!seen.Contains(&k))
     {
         counts[idx] += bytes;
-        seen.Insert(&k);
+        seen.Insert(k);
     }
 }
 
