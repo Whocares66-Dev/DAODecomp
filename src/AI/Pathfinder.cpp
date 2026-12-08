@@ -184,8 +184,8 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
     sv.y = dir->y * half;
     sv.z = half * dir->z;
 
-    int row = g->RowOfPoint((float *)&cur);
-    int col = g->ColumnOfPoint((float *)&cur);
+    int row = g->RowOfPoint(&cur.x);
+    int col = g->ColumnOfPoint(&cur.x);
     float acc = 0.0f;
     int prevRow = row;
     int prevCol = col;
@@ -248,8 +248,8 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
         prevRow = row;
         prevCol = col;
         cur.v = _mm_add_ps(sv.v, cur.v);
-        row = g->RowOfPoint((float *)&cur);
-        col = g->ColumnOfPoint((float *)&cur);
+        row = g->RowOfPoint(&cur.x);
+        col = g->ColumnOfPoint(&cur.x);
         acc = acc + step;
     }
 
