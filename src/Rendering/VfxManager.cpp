@@ -156,7 +156,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
             static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(key));
         if (entry->fixedOrientation == 0)
         {
-            eff->SetOrientation(&owner->orientation.v);
+            eff->SetOrientation(&owner->orientation);
         }
         return true;
     }
@@ -176,7 +176,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
             static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(key));
         if (entry->fixedOrientation == 0)
         {
-            eff->SetOrientation(&owner->orientation.v);
+            eff->SetOrientation(&owner->orientation);
         }
         return true;
     }
@@ -313,7 +313,7 @@ void VfxManager::FinishPlacement(CCVisualEffect **effectHolder, unsigned int own
                 CCVisualEffect *effect = static_cast<CCVisualEffect *>(*effectHolder);
                 effect->SetPosition(&effect->position);
                 effect = static_cast<CCVisualEffect *>(*effectHolder);
-                effect->SetOrientation(&effect->orientation.v);
+                effect->SetOrientation(&effect->orientation);
             }
         }
         if (list44.VectorContains(*effectHolder))
@@ -617,7 +617,7 @@ CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int hel
     if (position)
         effect.SetPosition(position);
     if (orientation)
-        effect.SetOrientation(&orientation->v);
+        effect.SetOrientation(orientation);
 
     VisualEffectCache::VisualEffectEntry *entry =
         static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(EffectKey(*descriptor)));

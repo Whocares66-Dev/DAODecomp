@@ -235,7 +235,7 @@ void CCObject::SetId(int id)
 
 // From src/Game/0x00694CE0_CCObject_SetOrientation.cpp
 // FUNCTION: 0x00694CE0
-void CCObject::SetOrientation(const __m128 *v)
+void CCObject::SetOrientation(const Math::Vector4f *v)
 {
     _mm_store_ps((float *)&orientation, v->v);
     OnOrientationChanged();

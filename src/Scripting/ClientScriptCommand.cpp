@@ -2498,7 +2498,7 @@ int ClientScriptCommand::SETORIENTATION(int commandId, int argumentCount)
                     {
                     case kSetOrientation:
                         v.v = Vector3::Normalized(&tmp, &v)->v;
-                        p->SetOrientation(&v.v);
+                        p->SetOrientation(&v);
                         break;
                     case kSetPosition:
                         if (reachable == 0 || p->objectType != 6)
