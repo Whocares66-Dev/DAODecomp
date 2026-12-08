@@ -462,10 +462,10 @@ unsigned char ConversationFile::LineCondPlotTest(unsigned int line)
     Gff4::StructReader local30 = sr->GetStructField(fd);
     if (local30.dataPtr != 0)
     {
-        *(unsigned char *)&line = 1;
+        unsigned char defaultValue = 1;
         Gff4::TemplateView local10;
         Gff4::Field *fd2 = local30.GetTemplateView(&local10)->FindFieldById(0x300e);
-        return local30.ReadByte(fd2, (unsigned char *)&line);
+        return local30.ReadByte(fd2, &defaultValue);
     }
     return true;
 }

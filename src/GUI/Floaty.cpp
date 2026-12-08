@@ -665,9 +665,9 @@ void OffscreenIndicatorFloaty::Update(float dt)
     {
         return;
     }
-    *(int *)&dt = 0;
+    int x = 0;
     int a0 = 0;
-    obj->GetOffscreenIndicatorPosition((int *)&dt, &a0);
+    obj->GetOffscreenIndicatorPosition(&x, &a0);
     int gameMode = g_clientExoApp->GetGameMode();
     char cVar1 = static_cast<CCCreature *>(obj)->isInParty.Get();
     int a1;
@@ -694,15 +694,15 @@ LAB_show:
     {
         Show();
     }
-    if (*(int *)&dt == lastScreenX && a0 == lastScreenY)
+    if (x == lastScreenX && a0 == lastScreenY)
     {
         return;
     }
     lastScreenY = a0;
-    lastScreenX = *(int *)&dt;
+    lastScreenX = x;
     PushAsPointer<void *>(g_floatyBatchUpdateOffscreenIDs, floatyId);
     g_floatyBatchUpdateOffscreenTypes.push_back(*(long *)&a1);
-    g_floatyBatchUpdateOffscreenXs.push_back(*(long *)&dt);
+    g_floatyBatchUpdateOffscreenXs.push_back(*(long *)&x);
     g_floatyBatchUpdateOffscreenYs.push_back(*(long *)&a0);
 }
 

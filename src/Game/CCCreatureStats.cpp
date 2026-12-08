@@ -2077,8 +2077,8 @@ void CCCreatureStats::RemoveQueuedAbilityCommands(int ability)
                 CDataArrays *d = cur->data;
                 if (d->GetInteger(0) == target)
                 {
-                    ability = cur->sequence;
-                    ids.push_back(*(unsigned short *)&ability);
+                    int sequence = cur->sequence;
+                    ids.push_back(sequence);
                 }
             }
             p = q->GetPrev(&it);

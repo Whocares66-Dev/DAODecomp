@@ -273,15 +273,11 @@ int CAmbientDialogManager::DefineSaveStruct(Gff4::Template *saveTemplate, Gff4::
 // From src/Conversation/0x006FED90_CAmbientDialogManager_ReadFromSave.cpp
 static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &element)
 {
-    unsigned int defaultValue;
-    defaultValue = 0;
-    bark->owner = element.GetRawDword(0x4093, defaultValue);
-    defaultValue = 0;
-    bark->otherId = element.GetRawDword(0x4094, defaultValue);
-    defaultValue = 0;
-    bark->text = element.GetStringById(0x4095, *reinterpret_cast<const ECBase::ECString *>(&defaultValue));
-    defaultValue = 0;
-    bark->startStrref = element.GetRawDword(0x4096, defaultValue);
+    bark->owner = element.GetRawDword(0x4093, 0);
+    bark->otherId = element.GetRawDword(0x4094, 0);
+    bark->text =
+        element.GetStringById(0x4095, reinterpret_cast<const ECBase::ECString &>(static_cast<const unsigned int &>(0)));
+    bark->startStrref = element.GetRawDword(0x4096, 0);
 }
 
 // FUNCTION: 0x006FED90
@@ -298,9 +294,7 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
         return;
 
     const unsigned int count = list.GetListCount();
-    // The original reuses the incoming save pointer slot for the loop index.
-    unsigned int &index = reinterpret_cast<unsigned int &>(saveStruct);
-    for (index = 0; index < count; ++index)
+    for (unsigned int index = 0; index < count; ++index)
     {
         const Gff4::BlockRef *__restrict source = list.GetStructListElement(&temporary, index);
         element = *source;

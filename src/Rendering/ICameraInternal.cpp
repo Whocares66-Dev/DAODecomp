@@ -109,9 +109,12 @@ Renderer::SubmissionQueue *Renderer::ICameraInternal::GetSubmissionQueue(int a0)
 // FUNCTION: 0x00465700
 void Renderer::ICameraInternal::ProjectToScreenInt(float *world, int *x, int *y, char *inFront)
 {
-    ProjectToScreen(world, (float *)&inFront, (float *)&world, inFront);
-    *x = (int)*(float *)&inFront;
-    *y = (int)*(float *)&world;
+    {
+        float screenX, screenY;
+        ProjectToScreen(world, &screenX, &screenY, inFront);
+        *x = (int)screenX;
+        *y = (int)screenY;
+    }
     g_lastProjectedScreenX = *x;
     g_lastProjectedScreenY = *y;
 }

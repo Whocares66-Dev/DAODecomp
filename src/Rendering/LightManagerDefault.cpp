@@ -1146,24 +1146,24 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     FixedArray<int> *subset = LightSubsetOf(mesh);
     SetSunOf(state, subset, &p2->x, &p3->x, changed);
     Graphics::IBaseObject *owner = mesh->GetOwnerObject();
-    *(float *)&p2 = 0.0f;
+    float radius = 0.0f;
     Math::Vector4f centre;
     centre.x = 0.0f;
     centre.y = 0.0f;
     centre.z = 0.0f;
-    BoundsOf(owner, mesh, state, &centre.x, (float *)&p2);
+    BoundsOf(owner, mesh, state, &centre.x, &radius);
     bool atOnce;
     if (changed || state->lightsStamp != lightsStamp)
         atOnce = true;
     else
         atOnce = false;
-    figureDynamic.ChooseFor(&centre, *(float *)&p2, state, changed, 1, flags, -1, 0xff, 0);
-    figureStatic.ChooseFor(&centre, *(float *)&p2, &state->staticGroup, changed, 0, flags, -1, 0xff, subset);
-    probes.ChooseFor(&centre, *(float *)&p2, &state->probeGroup, changed, 0, flags, -1, 0xff, 0);
+    figureDynamic.ChooseFor(&centre, radius, state, changed, 1, flags, -1, 0xff, 0);
+    figureStatic.ChooseFor(&centre, radius, &state->staticGroup, changed, 0, flags, -1, 0xff, subset);
+    probes.ChooseFor(&centre, radius, &state->probeGroup, changed, 0, flags, -1, 0xff, 0);
     if (p4)
     {
         if (atOnce)
-            ambient.ChooseFor(&centre, *(float *)&p2, &state->ambientGroup, changed, 0, flags, -1, 0xff, 0);
+            ambient.ChooseFor(&centre, radius, &state->ambientGroup, changed, 0, flags, -1, 0xff, 0);
         else
             ambient.AdvanceGroupFades(state->ambientGroup, changed);
     }
