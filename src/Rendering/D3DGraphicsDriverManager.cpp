@@ -499,7 +499,7 @@ IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParam
             this->presentation = p->pp;
             this->deviceWindow = hwnd;
             dev->SetDevice(result);
-            dev->SetDisplaySettings(settings);
+            dev->SetDisplaySettings(p);
             dev->RestoreResetables();
         }
         else

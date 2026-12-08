@@ -1680,7 +1680,7 @@ MoveUpdateFrame::MoveUpdateFrame()
     targetObject = 0;
 }
 
-// FUNCTION: 0x0069F780 std::pair<const ECBase::ECString,Resources>::~pair
+// FUNCTION: 0x0069F780 std::pair<ECBase::ECString const,Resources>::~pair
 
 // FUNCTION: 0x0069F7E0
 StringPairEntry &StringPairEntry::operator=(const StringPairEntry &source)
@@ -1746,7 +1746,9 @@ SubActionProgress *CCObject::GetOrCreateSubActionProgress()
     return 0;
 }
 
-// FUNCTION: 0x0069F990 std::pair<const ECBase::ECString,Resources>::pair
+// FUNCTION: 0x0069F990 std::pair<ECBase::ECString const,Resources>::pair
+template __declspec(noinline) std::pair<const ECBase::ECString, Resources>::pair(const ECBase::ECString &,
+                                                                           const Resources &);
 
 // FUNCTION: 0x0069F9F0
 void Gff4::BlockRef::SetReferenceNull()
@@ -1774,7 +1776,7 @@ int ItemLocation::CountItemsIf(unsigned char (*predicate)(CCItem *))
     return count;
 }
 
-// FUNCTION: 0x0069FAB0 std::pair<const ECBase::ECString,Resources>::pair(const std::pair<const ECBase::ECString,Resources>&)
+// FUNCTION: 0x0069FAB0 std::pair<ECBase::ECString const,Resources>::pair
 
 // Compiler-emitted COMDAT: the copy GOG keeps is this object's (its EH unwind code calls it).
 // FUNCTION: 0x0069FB10 std::vector<TintBlock,std::allocator<TintBlock> >::size

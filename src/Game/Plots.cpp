@@ -146,8 +146,8 @@ static __forceinline CScriptEvent *CreatePlotEvent(int type, CCObject *object)
 
 // FUNCTION: 0x0075BEA0
 bool PlotManager::RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
-                          const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId,
-                          unsigned char newValue, unsigned char oldValue)
+                                const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId,
+                                unsigned char newValue, unsigned char oldValue)
 {
     int result = -1;
     CCParty *party = PlayerParty(ExoPlayer(g_clientExoApp));
