@@ -129,12 +129,11 @@ unsigned int EffectsHolder::GetEffectsFlags()
 // FUNCTION: 0x00A64770
 bool EffectMatcherVector::MatchesAll(CGameEffect *effect)
 {
-    typedef bool(__thiscall * Predicate)(EffectMatcherVector *, CGameEffect *, int);
     for (unsigned int i = 0; i < size(); ++i)
     {
-        Predicate test = reinterpret_cast<Predicate>((*this)[i].fn);
+        EffectMatcher::Predicate test = (*this)[i].fn;
         EffectMatcher matcher = (*this)[i];
-        if (test(this, effect, matcher.arg) == matcher.flag)
+        if ((this->*test)(effect, matcher.arg) == matcher.flag)
             return false;
     }
     return true;
@@ -326,15 +325,15 @@ void EffectsHolder::CollectEffects(void *pattern, EffectMatcherVector *matchers,
         if (!includeAll)
         {
             EffectMatcher r;
-            r.fn = &EffectMatcher::DurationTypeIs;
+            r.fn = &EffectMatcherVector::DurationTypeIs;
             r.arg = 6;
             r.flag = true;
             matchers->push_back(r);
-            r.fn = &EffectMatcher::DurationTypeIs;
+            r.fn = &EffectMatcherVector::DurationTypeIs;
             r.arg = 5;
             r.flag = true;
             matchers->push_back(r);
-            r.fn = &EffectMatcher::InvalidWordIs;
+            r.fn = &EffectMatcherVector::InvalidWordIs;
             r.arg = 0;
             r.flag = false;
             matchers->push_back(r);
@@ -350,7 +349,7 @@ struct InvalidEffectPattern
     EffectMatcherVector matchers;
     __forceinline InvalidEffectPattern(EffectMatcher &rule) : matchers(0)
     {
-        rule.fn = &EffectMatcher::InvalidWordIs;
+        rule.fn = &EffectMatcherVector::InvalidWordIs;
         rule.arg = 1;
         rule.flag = false;
         matchers.push_back(rule);
@@ -400,20 +399,20 @@ CGameEffect *EffectList::GetTopAnimationEffect()
 void EffectsHolder::GetAbilityEffects(void *pattern)
 {
     EffectMatcher r;
-    MatcherPattern matchers(r, &EffectMatcher::AbilityIs, 0, true);
-    r.fn = &EffectMatcher::DurationTypeIs;
+    MatcherPattern matchers(r, &EffectMatcherVector::AbilityIs, 0, true);
+    r.fn = &EffectMatcherVector::DurationTypeIs;
     r.arg = 1;
     r.flag = true;
     matchers.push_back(r);
-    r.fn = &EffectMatcher::TypeIs;
+    r.fn = &EffectMatcherVector::TypeIs;
     r.arg = 4;
     r.flag = true;
     matchers.push_back(r);
-    r.fn = &EffectMatcher::TypeIs;
+    r.fn = &EffectMatcherVector::TypeIs;
     r.arg = 6;
     r.flag = true;
     matchers.push_back(r);
-    r.fn = &EffectMatcher::TypeIs;
+    r.fn = &EffectMatcherVector::TypeIs;
     r.arg = 10;
     r.flag = true;
     matchers.push_back(r);

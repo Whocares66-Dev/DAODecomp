@@ -71,8 +71,6 @@ class AIMaster
     void UpdateObjects();                         // 0x0064B010
     void DeleteEventData(int type, void *data);   // 0x0064A520
     static int DefineSaveStruct(Gff4::RootedFile *gffSchema); // 0x0064B4D0
-    void RefreshPerceptionForGroupChange(unsigned int groupA,
-                                         unsigned int groupB); // 0x0064B750
     void AppendCommaText(const ECBase::ECString &text);        // 0x006705F0
 
     LevelList levelLists[5];              // +0x0: __ehvec_ctor 0x0064B31A

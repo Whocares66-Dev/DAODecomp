@@ -143,7 +143,7 @@ static inline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, un
 }
 
 // FUNCTION: 0x0064B750
-void AIMaster::RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int groupB)
+void GroupHostility::RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int groupB)
 {
     if (g_clientExoApp->GetControlledCreature() != 0)
     {
@@ -543,7 +543,6 @@ HostilityRow *GroupHostility::FindOrCreateHostilityRow(unsigned int group)
 // FUNCTION: 0x0064C060
 int GroupHostility::ForScript_SetGroupHostility(unsigned int a, unsigned int b, int c)
 {
-    AIMaster *master = reinterpret_cast<AIMaster *>(this);
     if (a == b)
     {
         return 0;
@@ -598,7 +597,7 @@ int GroupHostility::ForScript_SetGroupHostility(unsigned int a, unsigned int b, 
         }
     }
 done:
-    master->RefreshPerceptionForGroupChange(a, b);
+    RefreshPerceptionForGroupChange(a, b);
     return 1;
 }
 

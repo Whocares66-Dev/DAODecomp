@@ -31,8 +31,6 @@ class ScriptDebugger
     int FindVariable(ECBase::ECString *name, ECBase::ECString *type, int stackSlot); // 0x00A3DC20
     ScriptDebugger();                                        // 0x00A3DCA0
     ~ScriptDebugger();                                       // 0x00A3DDA0
-    int LoadResource(ECBase::ECString *name, void *outData, int *outSize,
-                     CVirtualMachine *owner);                              // 0x00A3E1B0
     unsigned int GetTypeSize(const ECBase::ECString &type);     // 0x00A3E2C0
     ECBase::ECString GetTypeName(const ECBase::ECString &type); // 0x00A3E3A0
     ECBase::ECString FormatValue(int slot,

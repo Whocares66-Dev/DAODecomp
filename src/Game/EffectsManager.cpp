@@ -235,13 +235,13 @@ void CGameEffect::AddElapsed(int delta)
 }
 
 // FUNCTION: 0x0079F2C0
-bool __stdcall EffectMatcher::IsSync(CGameEffect *effect, int)
+bool EffectMatcherVector::IsSync(CGameEffect *effect, int)
 {
     return effect->IsSync() == true;
 }
 
 // FUNCTION: 0x0079F2E0
-bool __stdcall EffectMatcher::EngineFlagIs(CGameEffect *effect, int flagIndex)
+bool EffectMatcherVector::EngineFlagIs(CGameEffect *effect, int flagIndex)
 {
     return effect->engineParams.GetFlag(flagIndex) == 1;
 }
@@ -423,7 +423,7 @@ void EffectsManager::ForEachMatchingEffect(SEffectsHolder *holder, EffectMatcher
 bool SEffectsHolder::HasEffectOfType(int type)
 {
     EffectMatcherVector matchers(0);
-    matchers.push_back(EffectMatcher(EffectMatcher::TypeIs, type, 0));
+    matchers.push_back(EffectMatcher(&EffectMatcherVector::TypeIs, type, 0));
     ECBase::ECDynArray<void *> pattern(0);
     if (this->GetEffectList() != 0)
     {
@@ -441,11 +441,11 @@ void EffectsManager::SelectTopEffectVisual(SEffectsHolder *holder, CGameEffect *
     {
         ECBase::ECDynArray<CGameEffect *> matches(0);
         CGameEffect *found;
-        EffectMatcherVector filter(EffectMatcher::VfxIs, 0, true);
-        filter.push_back(EffectMatcher(EffectMatcher::InvalidWordIs, 0, false));
+        EffectMatcherVector filter(&EffectMatcherVector::VfxIs, 0, true);
+        filter.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
         if (effect && !flag)
         {
-            filter.push_back(EffectMatcher(EffectMatcher::IdIs, effect->id, true));
+            filter.push_back(EffectMatcher(&EffectMatcherVector::IdIs, effect->id, true));
         }
         list->CollectEffectsMatchingPattern(&matches, &filter);
 
@@ -486,14 +486,14 @@ float EffectsManager::GetEffectFloatProduct(SEffectsHolder *holder, int type, fl
     {
         EffectMatcher p;
         ECBase::ECDynArray<CGameEffect *> found(0);
-        EffectMatcherVector filters((EffectMatcher::Predicate)EffectMatcher::TypeIs, type, false);
-        p.fn = &EffectMatcher::InvalidWordIs;
+        EffectMatcherVector filters(&EffectMatcherVector::TypeIs, type, false);
+        p.fn = &EffectMatcherVector::InvalidWordIs;
         p.arg = 0;
         p.flag = false;
         filters.push_back(p);
         if (excludedId != -1)
         {
-            p.fn = &EffectMatcher::IdIs;
+            p.fn = &EffectMatcherVector::IdIs;
             p.arg = excludedId;
             p.flag = true;
             filters.push_back(p);
@@ -617,7 +617,7 @@ void SEffectsHolder::StartHeldVisualEffect(int effectId)
     }
     if (manager)
     {
-        manager->ForEachMatchingEffect(this, &EffectMatcherVector(EffectMatcher::IdIs, effectId, false),
+        manager->ForEachMatchingEffect(this, &EffectMatcherVector(&EffectMatcherVector::IdIs, effectId, false),
                                        &EffectsManager::StartHeldVisualCallback);
     }
 }
@@ -633,15 +633,15 @@ template <class T> static bool CallVectorEmpty(const std::vector<T> *v)
 bool EffectsHolder::HasSimulateDeath(bool param_1)
 {
     EffectMatcher t;
-    MatcherPattern matchers(t, &EffectMatcher::TypeIs, 0x415, false);
+    MatcherPattern matchers(t, &EffectMatcherVector::TypeIs, 0x415, false);
     if (param_1)
     {
-        t.fn = &EffectMatcher::EngineFlagIs;
+        t.fn = &EffectMatcherVector::EngineFlagIs;
         t.arg = 4;
         t.flag = false;
         matchers.push_back(t);
     }
-    t.fn = &EffectMatcher::InvalidWordIs;
+    t.fn = &EffectMatcherVector::InvalidWordIs;
     t.arg = 0;
     t.flag = false;
     matchers.push_back(t);
@@ -670,8 +670,8 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
                     if (list != 0)
                     {
                         EffectMatcherVector filter(
-                            &EffectMatcher::AbilityIsInjury, 0, false);
-                        filter.push_back(EffectMatcher(&EffectMatcher::InvalidWordIs, 0, false));
+                            &EffectMatcherVector::AbilityIsInjury, 0, false);
+                        filter.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
                         ECBase::ECDynArray<CGameEffect *> out(0);
                         list->CollectEffectsMatchingPattern(&out, &filter);
                         if (out.size() > 5)
@@ -996,7 +996,7 @@ void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
     {
         EffectMatcherVector *matchers = filter;
         EffectMatcher matcher;
-        matcher.fn = EffectMatcher::InvalidWordIs;
+        matcher.fn = &EffectMatcherVector::InvalidWordIs;
         matcher.arg = 0;
         matcher.flag = false;
         matchers->push_back(matcher);
@@ -1214,9 +1214,9 @@ void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bo
     {
         if (!includeProtected)
         {
-            matcherVector->push_back(EffectMatcher(EffectMatcher::DurationTypeIs, 6, true));
-            matcherVector->push_back(EffectMatcher(EffectMatcher::DurationTypeIs, 5, true));
-            matcherVector->push_back(EffectMatcher(EffectMatcher::DurationTypeIs, 4, true));
+            matcherVector->push_back(EffectMatcher(&EffectMatcherVector::DurationTypeIs, 6, true));
+            matcherVector->push_back(EffectMatcher(&EffectMatcherVector::DurationTypeIs, 5, true));
+            matcherVector->push_back(EffectMatcher(&EffectMatcherVector::DurationTypeIs, 4, true));
         }
         mgr->EndMatchingEffects((SEffectsHolder *)this, matcherVector);
     }
@@ -1234,7 +1234,7 @@ void SEffectsHolder::RemoveDeathEffects()
 // FUNCTION: 0x007A0DC0
 void EffectsHolder::RemoveSyncEffects()
 {
-    EffectMatcherVector filter(EffectMatcher::IsSync, 0, false);
+    EffectMatcherVector filter(&EffectMatcherVector::IsSync, 0, false);
     RemoveMatchingEffects(&filter, false);
 }
 
@@ -1283,8 +1283,8 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
             CCObject *creator = g_clientExoApp->GetObjectById(creatorId);
             if (creator)
             {
-                EffectMatcherVector filters(&EffectMatcher::AbilityIs, ability, false);
-                filters.push_back(EffectMatcher(&EffectMatcher::CreatorIs, effect->creatorId, false));
+                EffectMatcherVector filters(&EffectMatcherVector::AbilityIs, ability, false);
+                filters.push_back(EffectMatcher(&EffectMatcherVector::CreatorIs, effect->creatorId, false));
                 creator->RemoveMatchingEffects(&filters, false);
             }
         }
@@ -1304,8 +1304,8 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
                 if (actual > syncDistance + 1.0)
                 {
                     effect->SetInvalidWord(1);
-                    EffectMatcherVector filters(&EffectMatcher::AbilityIs, ability, false);
-                    filters.push_back(EffectMatcher(&EffectMatcher::CreatorIs, effect->creatorId, false));
+                    EffectMatcherVector filters(&EffectMatcherVector::AbilityIs, ability, false);
+                    filters.push_back(EffectMatcher(&EffectMatcherVector::CreatorIs, effect->creatorId, false));
                     second->RemoveMatchingEffects(&filters, false);
                 }
             }
@@ -1408,13 +1408,13 @@ int EffectsManager::ApplyDeathEffectHandler(SEffectsHolder *holder, CGameEffect 
     {
         return 1;
     }
-    EffectMatcherVector filter(EffectMatcher::DurationTypeIs, 5, false);
+    EffectMatcherVector filter(&EffectMatcherVector::DurationTypeIs, 5, false);
     EffectMatcher m;
-    m.fn = &EffectMatcher::TypeIs;
+    m.fn = &EffectMatcherVector::TypeIs;
     m.arg = EffectTypeVisual;
     m.flag = false;
     filter.push_back(m);
-    m.fn = &EffectMatcher::InvalidWordIs;
+    m.fn = &EffectMatcherVector::InvalidWordIs;
     m.arg = 0;
     m.flag = false;
     filter.push_back(m);
@@ -1429,12 +1429,12 @@ int EffectsManager::RemoveDeathEffectHandler(SEffectsHolder *holder, CGameEffect
 {
     RaiseRemoveEffect(holder, effect);
     EffectMatcher matcher;
-    DeathRemoveMatchers matchers(matcher, &EffectMatcher::DurationTypeIs, 5, false);
-    matcher.fn = &EffectMatcher::TypeIs;
+    DeathRemoveMatchers matchers(matcher, &EffectMatcherVector::DurationTypeIs, 5, false);
+    matcher.fn = &EffectMatcherVector::TypeIs;
     matcher.arg = EffectTypeVisual;
     matcher.flag = false;
     matchers.push_back(matcher);
-    matcher.fn = &EffectMatcher::InvalidWordIs;
+    matcher.fn = &EffectMatcherVector::InvalidWordIs;
     matcher.arg = 0;
     matcher.flag = false;
     matchers.push_back(matcher);

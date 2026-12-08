@@ -112,9 +112,9 @@ void *Renderer::SubmissionGroup::FindClass(const wchar_t *name)
 bool Renderer::SubmissionGroup::HasIncludes()
 {
     unsigned count = this->size();
-    SubmissionClass **begin;
+    SubmissionStage **begin;
     if (!this->empty())
-        begin = (SubmissionClass **)&*this->begin();
+        begin = (SubmissionStage **)&*this->begin();
     else
         begin = 0;
     for (unsigned i = 0; i < count; ++i)
@@ -226,7 +226,7 @@ bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
         if (stage->AcceptsNode(item))
         {
             item->items.push_back(stage);
-            if (!reinterpret_cast<SubmissionClass *>(stage)->KeepsCopy())
+            if (!stage->KeepsCopy())
             {
                 return true;
             }

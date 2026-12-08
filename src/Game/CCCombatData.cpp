@@ -5,7 +5,6 @@
 #include "CCCombatData.h"
 #include "CClientExoApp.h"
 #include "CCItem.h"
-#include "StringPairEntry.h"
 // Script backend entry points on their owning classes.
 extern const int DAT_00B5940C;
 
@@ -33,11 +32,11 @@ void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
 
 // From src/Game/0x007C3410_WeaponSetRecord_WeaponSetRecord.cpp
 // FUNCTION: 0x007C3410
-WeaponSetRecord::WeaponSetRecord(int id, const ECBase::ECString &tree, const ECBase::ECString &overlay)
+CombatTreeSetRecord::CombatTreeSetRecord(int id, const ECBase::ECString &tree, const ECBase::ECString &overlay)
 {
-    styleId = id;
-    nameA = tree;
-    nameB = overlay;
+    weaponSet = id;
+    name = tree;
+    desc = overlay;
 }
 
 // FUNCTION: 0x007C3490
@@ -77,9 +76,9 @@ unsigned char CCCombatData::WeaponsDrawn()
 void CCCombatData::ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord, SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attribute)
 {
     CombatTreeSetRecord *r = outRecord;
-    r->weaponSet = s_weaponSetNone.styleId;
-    r->name = s_weaponSetNone.nameA;
-    r->desc = s_weaponSetNone.nameB;
+    r->weaponSet = s_weaponSetNone.weaponSet;
+    r->name = s_weaponSetNone.name;
+    r->desc = s_weaponSetNone.desc;
     Equipment *a = attribute->Get();
     CCItem *item = a->slots.ItemIn(0);
     if (item != 0)
@@ -88,9 +87,9 @@ void CCCombatData::ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord, SmartDa
         {
             if (item->IsTwoHanded())
             {
-                r->weaponSet = s_weaponSetTW.styleId;
-                r->name = s_weaponSetTW.nameA;
-                r->desc = s_weaponSetTW.nameB;
+                r->weaponSet = s_weaponSetTW.weaponSet;
+                r->name = s_weaponSetTW.name;
+                r->desc = s_weaponSetTW.desc;
                 return;
             }
             a = attribute->Get();
@@ -100,17 +99,17 @@ void CCCombatData::ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord, SmartDa
                 int t = item->GetBaseItemType();
                 if (t == 3)
                 {
-                    ((StringPairEntry *)outRecord)->operator=(reinterpret_cast<const StringPairEntry &>(s_weaponSetWS));
+                    outRecord->operator=(s_weaponSetWS);
                     return;
                 }
                 if (t == 2)
                 {
-                    ((StringPairEntry *)outRecord)->operator=(reinterpret_cast<const StringPairEntry &>(s_weaponSetDW));
+                    outRecord->operator=(s_weaponSetDW);
                     return;
                 }
                 return;
             }
-            ((StringPairEntry *)outRecord)->operator=(reinterpret_cast<const StringPairEntry &>(s_weaponSetOW));
+            outRecord->operator=(s_weaponSetOW);
         }
     }
 }
@@ -122,18 +121,18 @@ void CCCombatData::SetWeaponSetRecord(const CombatTreeSetRecord &record)
     weaponSetRecord.name = record.name;
     weaponSetRecord.desc = record.desc;
     int id = weaponSetRecord.weaponSet;
-    if (id == s_weaponSetWS.styleId || id == s_weaponSetOW.styleId)
+    if (id == s_weaponSetWS.weaponSet || id == s_weaponSetOW.weaponSet)
     {
         weaponStyle = 1;
         return;
     }
-    if (id == s_weaponSetDW.styleId)
+    if (id == s_weaponSetDW.weaponSet)
     {
         weaponStyle = 2;
         return;
     }
-    // Byte-accuracy branchless form of (id == s_weaponSetTW.styleId ? 3 : 0).
-    weaponStyle = ((id != s_weaponSetTW.styleId) - 1) & 3;
+    // Byte-accuracy branchless form of (id == s_weaponSetTW.weaponSet ? 3 : 0).
+    weaponStyle = ((id != s_weaponSetTW.weaponSet) - 1) & 3;
 }
 
 // FUNCTION: 0x007C3680
@@ -225,14 +224,14 @@ CCCombatData::~CCCombatData()
 }
 
 // The weapon styles' tree and overlay names (the exe builds each with WeaponSetRecord's constructor 0x007C3410).
-const WeaponSetRecord CCCombatData::s_weaponSetNone(-1, L"", L"");
+const CombatTreeSetRecord CCCombatData::s_weaponSetNone(-1, L"", L"");
 
-const WeaponSetRecord CCCombatData::s_weaponSetOW(0, L"OW.anb", L"OWOverlay.anb");
+const CombatTreeSetRecord CCCombatData::s_weaponSetOW(0, L"OW.anb", L"OWOverlay.anb");
 
-const WeaponSetRecord CCCombatData::s_weaponSetWS(1, L"WS.anb", L"WSOverlay.anb");
+const CombatTreeSetRecord CCCombatData::s_weaponSetWS(1, L"WS.anb", L"WSOverlay.anb");
 
-const WeaponSetRecord CCCombatData::s_weaponSetTW(2, L"TW.anb", L"TWOverlay.anb");
+const CombatTreeSetRecord CCCombatData::s_weaponSetTW(2, L"TW.anb", L"TWOverlay.anb");
 
-const WeaponSetRecord CCCombatData::s_weaponSetDW(3, L"DW.anb", L"DWOverlay.anb");
+const CombatTreeSetRecord CCCombatData::s_weaponSetDW(3, L"DW.anb", L"DWOverlay.anb");
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

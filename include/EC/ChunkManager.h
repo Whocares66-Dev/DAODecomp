@@ -87,6 +87,8 @@ class ChunkManager : public IAreaLayout
     void UpdateRoomState(IRoomLayout *room, ChunkViewer **viewers,
                          int viewerCount); // 0x005C8430
     void UpdateRoomStates();               // 0x005C9900
+    // 0x005C8480: never reads this; CCameraFixedPolicy::Decide calls it on its ChunkManager argument.
+    float DistanceXY(const Math::Vector4f *pos, IRoomLayout *chunk);
     void Update();                         // 0x005CA1B0 (the layout update: the streaming point from the
                                            // viewers or the camera)
 

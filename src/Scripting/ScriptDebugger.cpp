@@ -580,7 +580,7 @@ ScriptDebugger::~ScriptDebugger()
 }
 
 // FUNCTION: 0x00A3E1B0
-int ScriptDebugger::LoadResource(ECBase::ECString *name, void *outData, int *outSize, CVirtualMachine *ownerArg)
+int Resources::LoadResource(ECBase::ECString *name, void *outData, int *outSize, CVirtualMachine *ownerArg)
 {
     const ECBase::ECString &resourceName = *name;
     ECBase::ECString fullName(resourceName.c_str());
@@ -589,15 +589,13 @@ int ScriptDebugger::LoadResource(ECBase::ECString *name, void *outData, int *out
     {
         fullName.append(vm->sourceExtension);
     }
-    // SendSource passes its Resources member as the receiver of this call.
-    Resources &resource = *reinterpret_cast<Resources *>(this);
-    resource = Resources::Find(fullName, DAT_00AF046C);
-    if (resource.resource == 0)
+    *this = Resources::Find(fullName, DAT_00AF046C);
+    if (resource == 0)
     {
         return -603;
     }
-    *static_cast<void **>(outData) = resource.Data();
-    *outSize = resource.Size();
+    *static_cast<void **>(outData) = Data();
+    *outSize = Size();
     return 0;
 }
 
@@ -1261,7 +1259,7 @@ void ScriptDebugger::SendSource(ECBase::ECString name, int currentLine)
         unsigned int total;
         {
             int size;
-            reinterpret_cast<ScriptDebugger *>(&res)->LoadResource(&name, &sourceText, &size, owner);
+            res.LoadResource(&name, &sourceText, &size, owner);
             total = size;
         }
         lineNumber = 0;

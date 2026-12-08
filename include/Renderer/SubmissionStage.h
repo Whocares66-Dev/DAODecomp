@@ -7,6 +7,7 @@
 namespace Graphics
 {
 class IRenderableNode;
+class MaterialSemantic;
 }
 
 namespace Renderer
@@ -37,6 +38,12 @@ class SubmissionStage
     void SubmitDisabled();                                      // 0x00471270
     void SubmitMultipass(RenderContext *ctx);                   // 0x00470C00
     void SubmitPass(RenderContext *ctx);                        // 0x00471440
+    void SetKeepCopy(bool keep);                                // 0x0046F080
+    bool KeepsCopy() const;                                     // 0x0046F0A0
+    void SetForceDraw(bool force);                              // 0x0046F0B0
+    bool HasIncludes();                                         // 0x0046F0D0
+    void SetCondition(ISubmissionSwitch *cond);                 // 0x0046F110
+    bool GetFirstObjectMaterial(Graphics::MaterialSemantic **out); // 0x0046F700
 
     ECBase::ECDynArray<IAffinityDirective *> items0;         // +0x00
     ECBase::ECDynArray<Graphics::IRenderableNode *> items10; // +0x10

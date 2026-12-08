@@ -153,7 +153,6 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "EffectMatcherVector.h"
 #include "EffectList.h"
 #include "HideAbilityHeaderMessage.h"
-#include "StringPairEntry.h"
 #include "MoveUpdateFrame.h"
 #include "Graphics/MaterialObject.h"
 #include "LodManager.h"
@@ -1683,11 +1682,11 @@ MoveUpdateFrame::MoveUpdateFrame()
 // FUNCTION: 0x0069F780 std::pair<ECBase::ECString const,Resources>::~pair
 
 // FUNCTION: 0x0069F7E0
-StringPairEntry &StringPairEntry::operator=(const StringPairEntry &source)
+CombatTreeSetRecord &CombatTreeSetRecord::operator=(const CombatTreeSetRecord &source)
 {
-    this->kind = source.kind;
-    this->first = source.first;
-    this->second = source.second;
+    this->weaponSet = source.weaponSet;
+    this->name = source.name;
+    this->desc = source.desc;
     return *this;
 }
 
@@ -4288,9 +4287,9 @@ unsigned char CCItem::IsDroppableByte(CCItem *item)
 // FUNCTION: 0x006A4450
 CombatTreeSetRecord::CombatTreeSetRecord()
 {
-    weaponSet = CCCombatData::s_weaponSetNone.styleId;
-    name = CCCombatData::s_weaponSetNone.nameA;
-    desc = CCCombatData::s_weaponSetNone.nameB;
+    weaponSet = CCCombatData::s_weaponSetNone.weaponSet;
+    name = CCCombatData::s_weaponSetNone.name;
+    desc = CCCombatData::s_weaponSetNone.desc;
 }
 
 // FUNCTION: 0x006A44D0
@@ -6333,15 +6332,15 @@ int CCCreature::GetDeathblowAttackAnimationId()
     int iVar1 = 0;
     CombatTreeSetRecord record = combatData->GetCombatTreeSetRecord();
     int v = record.weaponSet;
-    if (v == CCCombatData::s_weaponSetWS.styleId || v == CCCombatData::s_weaponSetOW.styleId)
+    if (v == CCCombatData::s_weaponSetWS.weaponSet || v == CCCombatData::s_weaponSetOW.weaponSet)
     {
         iVar1 = 0x150;
     }
-    else if (v == CCCombatData::s_weaponSetTW.styleId)
+    else if (v == CCCombatData::s_weaponSetTW.weaponSet)
     {
         iVar1 = 0x151;
     }
-    else if (v == CCCombatData::s_weaponSetDW.styleId)
+    else if (v == CCCombatData::s_weaponSetDW.weaponSet)
     {
         iVar1 = 0x152;
     }
@@ -12344,7 +12343,7 @@ void CCCreature::RefreshPoolMemberState()
 
             EffectMatcherVector matchers(0);
             EffectMatcher m;
-            m.fn = &EffectMatcher::TypeIs;
+            m.fn = &EffectMatcherVector::TypeIs;
             m.arg = 0x3f1;
             m.flag = 0;
             matchers.push_back(m);
@@ -12384,11 +12383,11 @@ void CCCreature::RemoveItemGhostEffect(CCItem *item)
     CCItem *self = item;
     EffectMatcherVector matchers(0);
     EffectMatcher m;
-    m.fn = &EffectMatcher::DurationTypeIs;
+    m.fn = &EffectMatcherVector::DurationTypeIs;
     m.arg = 4;
     m.flag = 0;
     matchers.push_back(m);
-    m.fn = &EffectMatcher::AbilityIs;
+    m.fn = &EffectMatcherVector::AbilityIs;
     m.arg = 0x249f4;
     m.flag = 0;
     matchers.push_back(m);
@@ -12482,11 +12481,11 @@ void CCCreature::RemoveItemStealthEffect(void *item)
 {
     EffectMatcherVector matchers(0);
     EffectMatcher matcher;
-    matcher.fn = &EffectMatcher::DurationTypeIs;
+    matcher.fn = &EffectMatcherVector::DurationTypeIs;
     matcher.arg = 4;
     matcher.flag = 0;
     matchers.push_back(matcher);
-    matcher.fn = &EffectMatcher::AbilityIs;
+    matcher.fn = &EffectMatcherVector::AbilityIs;
     matcher.arg = 0x186eb;
     matcher.flag = 0;
     matchers.push_back(matcher);
@@ -12797,7 +12796,7 @@ int CCCreature::GetSummonEffectObject()
     {
         EffectMatcherVector matchers(0);
         EffectMatcher m;
-        m.fn = EffectMatcher::TypeIs;
+        m.fn = &EffectMatcherVector::TypeIs;
         m.arg = 0x3f1;
         m.flag = 0;
         matchers.push_back(m);
@@ -13693,7 +13692,7 @@ bool CCCreature::ApplySpawnDead()
         case -1: {
             immediate = 1;
             RemoveDeathEffects();
-            EffectMatcherVector filter(&EffectMatcher::TypeIs, 0x415, false);
+            EffectMatcherVector filter(&EffectMatcherVector::TypeIs, 0x415, false);
             RemoveMatchingEffects(&filter, true);
             immediate = 0;
         }
@@ -13763,7 +13762,7 @@ int CCCreature::GetKillerDeathAnimation()
     int result = 0;
     ECBase::ECDynArray<CGameEffect *> list(0);
     {
-        KillerDeathMatchers matchers(&EffectMatcher::TypeIs, 7, false);
+        KillerDeathMatchers matchers(&EffectMatcherVector::TypeIs, 7, false);
         CollectEffects(&list, matchers.get(), true);
     }
     if (list.RawFirst() != 0)
@@ -13779,15 +13778,15 @@ int CCCreature::GetKillerDeathAnimation()
             {
                 CombatTreeSetRecord record = creature->combatData->GetCombatTreeSetRecord();
                 int w = record.weaponSet;
-                if (w == CCCombatData::s_weaponSetWS.styleId || w == CCCombatData::s_weaponSetOW.styleId)
+                if (w == CCCombatData::s_weaponSetWS.weaponSet || w == CCCombatData::s_weaponSetOW.weaponSet)
                 {
                     result = 0x16c;
                 }
-                else if (w == CCCombatData::s_weaponSetTW.styleId)
+                else if (w == CCCombatData::s_weaponSetTW.weaponSet)
                 {
                     result = 0x16d;
                 }
-                else if (w == CCCombatData::s_weaponSetDW.styleId)
+                else if (w == CCCombatData::s_weaponSetDW.weaponSet)
                 {
                     result = 0x16e;
                 }

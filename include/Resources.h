@@ -33,6 +33,7 @@ extern CClientExoApp *g_clientExoApp;
 class Resource;
 #endif
 
+class CVirtualMachine;
 class Resources
 {
   public:
@@ -45,6 +46,8 @@ class Resources
     int Size();
     ECBase::ECString GetName();
     void Release();
+    // The script debugger's source handle loads "<name><source extension>" into itself.
+    int LoadResource(ECBase::ECString *name, void *outData, int *outSize, CVirtualMachine *owner); // 0x00A3E1B0
     void Assign(const Resources *other);
     Resources &operator=(const Resources &other);
     static bool WaitLoaded(Resources *self);
@@ -56,7 +59,6 @@ class Resources
     static Resources FindFast(const ECBase::ECString &name);                      // 0x004D5A90
     static Resources Find(const ECBase::ECString &name,
                           unsigned int mode); // 0x004D5BA0
-    bool AreCoreRimFilesLoaded();
     static unsigned s_coreRimCount;
     static int s_coreRimTags[4];
     static const wchar_t *s_coreRimNames[4];

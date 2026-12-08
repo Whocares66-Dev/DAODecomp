@@ -1,7 +1,6 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include <vector>
-#include "Renderer/SubmissionClass.h"
 #include "ECBase/ECDynArray.h"
 #include "Renderer/SubmissionStage.h"
 #include "Renderer/IAffinityDirective.h"
