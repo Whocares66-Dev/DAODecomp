@@ -5103,7 +5103,7 @@ bool Fesl::NextChunkReader::ReadNextGroupDef(AchievementGroupDefinition *out)
 }
 
 // FUNCTION: 0x004221B0
-Fesl::AchievementHistoryPacket::AchievementHistoryPacket() : ownerIdLow(0), ownerIdHigh(0), ownerType(0)
+Fesl::AchievementHistoryPacket::AchievementHistoryPacket()
 {
     text10[0] = 0;
     text30[0] = 0;
@@ -8510,9 +8510,9 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
     h->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
     field = owner->Find(key);
-    h->ownerType = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    h->owner.type = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     sprintf(key, "histories.%d.ownerId", index);
-    *reinterpret_cast<__int64 *>(&h->ownerIdLow) = owner->GetNumber64(key, -1);
+    h->owner.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.typeId", index);
     field = owner->Find(key);
     h->count = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
@@ -8547,11 +8547,9 @@ bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
     out->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
     field = owner->Find(key);
-    out->ownerType = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    out->owner.type = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     sprintf(key, "histories.%d.ownerId", index);
-    __int64 ownerId = owner->GetNumber64(key, -1);
-    out->ownerIdLow = static_cast<int>(ownerId);
-    out->ownerIdHigh = static_cast<int>(static_cast<unsigned __int64>(ownerId) >> 32);
+    out->owner.id = owner->GetNumber64(key, -1);
     ++index;
     return true;
 }
@@ -13951,32 +13949,6 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
     }
 }
 
-struct FeslObject;
-
-struct FeslResult;
-
-struct FeslResultVtable
-{
-    void *pad;
-    int(__thiscall *get)(FeslResult *);
-};
-
-struct FeslResult
-{
-    FeslResultVtable *vtable;
-};
-
-struct FeslObjectVtable
-{
-    void *pad[4];
-    FeslResult *(__thiscall *get)(FeslObject *);
-};
-
-struct FeslObject
-{
-    FeslObjectVtable *vtable;
-};
-
 extern bool DAT_00C1D9FC, DAT_00C1D9FD;
 
 void FUN_00427E20();
@@ -13985,10 +13957,10 @@ ServiceHubImpl *FUN_00430B10();
 
 // Initializes Fesl services and checks the supplied object's configuration.
 // FUNCTION: 0x004310B0
-int FUN_004310B0(FeslObject *p)
+int FUN_004310B0(const Fesl::TitleParameters *p)
 {
     int status;
-    if (!p || p != reinterpret_cast<FeslObject *>(DAT_00C1DA08))
+    if (!p || p != DAT_00C1DA08)
         status = -114;
     else
     {
@@ -14004,9 +13976,10 @@ int FUN_004310B0(FeslObject *p)
             DAT_00C1D9FD = 1;
         }
         FUN_00430B10();
-        FeslResult *result = p->vtable->get(p);
+        const Fesl::FrameworkParameters *framework =
+            static_cast<const Fesl::FrameworkParameters *>(p->GetFrameworkParameters());
         ServiceHubImpl *x = DAT_00C1D9E4;
-        status = Fesl::DefaultConnectionManager::FUN_00435AA0(x, result->vtable->get(result));
+        status = Fesl::DefaultConnectionManager::FUN_00435AA0(x, framework->GetOptions());
         if (status)
         {
             FUN_00427E20();

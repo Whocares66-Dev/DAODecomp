@@ -7,9 +7,9 @@ class CriticalSection;
 } // namespace Fesl
 namespace Fesl
 {
+class TitleParameters;
 class TitleParametersImpl;
 } // namespace Fesl
-struct FeslObject;
 class ServiceHubImpl;
 
 ::ServiceHubImpl * FUN_0041E250();
@@ -18,7 +18,7 @@ void FUN_0042C2D0();
 
 ::Fesl::TitleParametersImpl * FUN_0042ECA0(const char *, const char *, const char *, int, int);
 
-int FUN_004310B0(::FeslObject *);
+int FUN_004310B0(const ::Fesl::TitleParameters *);
 
 int FUN_0041E7B0(int, int, const char *);
 

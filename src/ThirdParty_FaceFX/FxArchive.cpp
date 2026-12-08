@@ -451,50 +451,7 @@ FxArchive &FxArchive::operator<<(float &value)
 // FUNCTION: 0x00A0E430
 template <> void FxArray<FxClass *>::PushBack(FxClass *const &value)
 {
-    if (count >= capacity)
-    {
-        struct Growth
-        {
-            FxClass **data;
-            unsigned int capacity, count;
-        } temp;
-        if (capacity == 0)
-            temp.capacity = 1;
-        else
-        {
-            temp.capacity = capacity * 2;
-            if (!temp.capacity)
-            {
-                temp.data = 0;
-                goto copyElements;
-            }
-        }
-        temp.data = (FxClass **)FxAlloc(temp.capacity * 4);
-    copyElements:
-        temp.count = 0;
-        for (; temp.count < count; ++temp.count)
-        {
-            FxClass **dest = temp.data + temp.count;
-            if (dest)
-                *dest = data[temp.count];
-        }
-        FxClass **dest = temp.data + temp.count;
-        if (dest)
-            *dest = value;
-        FxClass **old = data;
-        data = temp.data;
-        unsigned oldCapacity = capacity;
-        capacity = temp.capacity;
-        (volatile unsigned &)count = temp.count + 1;
-        FxFree(old, oldCapacity * 4);
-    }
-    else
-    {
-        FxClass **p = data + count;
-        if (p)
-            *p = value;
-        ++count;
-    }
+    FxPushBackPointer(*this, value);
 }
 
 // FUNCTION: 0x00A0E4D0

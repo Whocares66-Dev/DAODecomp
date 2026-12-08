@@ -83,11 +83,6 @@ struct SocketState
     void *sendHookRef;
 };
 
-struct Name64
-{
-    int data[16];
-};
-
 extern NetCrit g_netCrit;
 } // namespace DirtySDK
 
@@ -1194,7 +1189,7 @@ SocketLookupRec *SocketLookup(const char *name, int timeout)
         result->owner = 1;
         return result;
     }
-    *(Name64 *)result->name = *(const Name64 *)name;
+    memcpy(result->name, name, sizeof(result->name));
     result->name[63] = 0;
     HANDLE thread = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)SocketLookupThread, result, 0, (DWORD *)&timeout);
     if (thread)

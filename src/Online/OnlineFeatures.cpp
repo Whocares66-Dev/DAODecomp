@@ -4751,8 +4751,6 @@ extern ECString g_emptyString;
 
 extern Fesl::LegacyCommand DAT_00BF19E4;
 
-struct FeslObject;
-
 static inline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
 {
     return static_cast<Fesl::ServiceRegistrar *>(title->GetSubobject1D8());
@@ -4903,7 +4901,7 @@ bool OnlineFeatures::Initialize(char *locale)
     }
 
     bool result = false;
-    if (!FUN_004310B0(reinterpret_cast<FeslObject *>(title)))
+    if (!FUN_004310B0(title))
     {
         static_cast<Fesl::TelemetryManagerImpl *>(FUN_0041E250()->GetManager7())->SetEnabled(1);
         if (achievementsEnabled)

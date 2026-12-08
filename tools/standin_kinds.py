@@ -24,6 +24,9 @@ counted per file and kind. tools/lint.py --strict fails when a kind's total grow
                       whose name is a type an include/ header defines: one item per defining file
   local overlay type  a type a .cpp defines and then uses through a pointer cast (`(T *)p`, `reinterpret_cast<T *>`)
                       to view another object's memory: one item per type and file
+                      (both local type kinds skip the file's types dev/original-local-types.tsv lists for that kind:
+                      the original's own file-private types, each row with its exe evidence; a row without evidence
+                      exempts nothing)
   reinterpret_cast    all remaining `reinterpret_cast<` occurrences not already counted under `fnptr cast` (disjoint
                       from `fnptr cast` so expressions are not double-counted)
 """
@@ -43,6 +46,7 @@ import name_splits  # noqa: E402
 import nonmatching  # noqa: E402
 
 BASELINE = ROOT / "dev" / "stand-in-baseline.json"
+ORIGINAL_LOCAL_TYPES = ROOT / "dev" / "original-local-types.tsv"
 KINDS = (
     "fake overload",
     "placeholder",
@@ -262,8 +266,25 @@ def _header_types():
     return names
 
 
-def local_type_kinds(texts):
-    """{kind: {file: [items]}} for 'duplicate local type' and 'local overlay type'; texts = {rel: .cpp text}."""
+def original_local_types(path=ORIGINAL_LOCAL_TYPES):
+    """{(file, type, kind)} of the rows of dev/original-local-types.tsv (file, type, kind, evidence) that carry
+    evidence: the original's own file-private types (a C module's state, a helper local to one function, a record of
+    an external format), which the local type kinds do not count."""
+    if not Path(path).exists():
+        return set()
+    rows = set()
+    for line in Path(path).read_text(encoding="utf-8").splitlines()[1:]:
+        cols = line.split("	")
+        if len(cols) >= 4 and cols[3].strip():
+            rows.add((cols[0].strip(), cols[1].strip(), cols[2].strip()))
+    return rows
+
+
+def local_type_kinds(texts, original=None):
+    """{kind: {file: [items]}} for 'duplicate local type' and 'local overlay type'; texts = {rel: .cpp text}.
+    original: the exempt {(file, type, kind)} (default: original_local_types())."""
+    if original is None:
+        original = original_local_types()
     defs = {rel: sorted(set(local_types(t))) for rel, t in texts.items()}
     # `struct Outer::Name {` completes the nested type Outer declares (`struct Name;` in its header): a definition,
     # not a copy of another class, so it is compared by its qualified name instead of its last part
@@ -283,14 +304,19 @@ def local_type_kinds(texts):
         code = classdb.strip(texts[rel])
         keys = {key(rel, n) for n in names}
         for k in sorted(keys):
-            if len(where[k]) > 1 or ("::" not in k and k in header):
-                out["duplicate local type"][rel].append(k.split("::")[-1])
+            short = k.split("::")[-1]
+            if (len(where[k]) > 1 or ("::" not in k and k in header)) and (
+                rel,
+                short,
+                "duplicate local type",
+            ) not in original:
+                out["duplicate local type"][rel].append(short)
         for short in sorted({k.split("::")[-1] for k in keys}):
             cast = re.compile(
                 r"\(\s*(?:const\s+)?(?:struct\s+|class\s+)?(?:\w+::)*%s\s*\*+\s*\)"
                 r"|reinterpret_cast\s*<\s*(?:const\s+)?(?:\w+::)*%s\s*\*" % (short, short)
             )
-            if cast.search(code):
+            if cast.search(code) and (rel, short, "local overlay type") not in original:
                 out["local overlay type"][rel].append(short)
     return out
 

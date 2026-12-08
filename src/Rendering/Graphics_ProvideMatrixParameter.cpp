@@ -66,11 +66,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
 
-struct ColorValue
-{
-    float x, y, z, w;
-};
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -303,26 +298,19 @@ bool __cdecl Graphics::ProvideFloatParameter(int usageId, Renderer::RenderContex
 // FUNCTION: 0x004F8970
 bool Graphics::ProvideColorParameter(int usageId, Renderer::RenderContext *renderContext, Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4)
 {
-    ColorValue v = {0.0f, 0.0f, 0.0f, 0.0f};
+    float color[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     switch (usageId)
     {
-    case 0x10: {
-        v = *(const ColorValue *)&renderContext->externalColor;
+    case 0x10:
+        memcpy(color, &renderContext->externalColor, sizeof(color));
         break;
-    }
-    case 0x13: {
-        Renderer::RenderContext *rc = renderContext;
-        int *sp = static_cast<int *>(rc->GetCurrentShaderParam());
-        *(int *)&v.x = sp[0];
-        *(int *)&v.y = sp[1];
-        *(int *)&v.z = sp[2];
-        *(int *)&v.w = sp[3];
+    case 0x13:
+        memcpy(color, renderContext->GetCurrentShaderParam(), sizeof(color));
         break;
-    }
     default:
         return false;
     }
-    parameter->SetValue(&v, 0x10, arg4);
+    parameter->SetValue(color, 0x10, arg4);
     return true;
 }
 
