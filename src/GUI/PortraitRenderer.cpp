@@ -175,7 +175,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
             AlignedVector3 rotated;
             position.simd =
                 _mm_load_ps(&Quaternion::RotateVector(&rotated, &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f),
-                                                      &position)
+                                                      reinterpret_cast<Vector3 *>(&position))
                                  ->x);
         }
         Quaternion q = Quaternion::FromYawPitchRoll(

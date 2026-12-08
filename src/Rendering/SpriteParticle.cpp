@@ -398,7 +398,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *a
         break;
     }
     case 2: {
-        axisA = *(__m128 *)(&Vector3f::UnitX());
+        axisA = *(__m128 *)((Vector3 *)&Vector3f::UnitX());
         axisB = *(__m128 *)Vector3::UnitY();
         res.v = Vector3f::UnitZ().simd;
         break;
