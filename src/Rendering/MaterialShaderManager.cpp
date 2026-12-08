@@ -21,6 +21,30 @@ typedef ECBase::ECDynArray<PixelShaderPointer> PixelShaderArray;
 
 extern const unsigned int DAT_00AF046C;
 
+template <> inline __declspec(noinline) void ECBase::ECDynArray<VertexShaderPointer>::RemoveAt(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
+}
+
+template <> Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::~SynchSafePointer()
+{
+    Graphics::MaterialVertexShader *t = target;
+    if (t != 0)
+        t->RemoveHolder((unsigned int)this, weak);
+    target = 0;
+}
+
+template <> Multithreading::SynchSafePointer<Graphics::MaterialPixelShader>::SynchSafePointer(Graphics::MaterialPixelShader *object)
+{
+    target = object;
+    weak = false;
+    if (target != 0)
+        target->AddHolder(this, false);
+}
+
 template <class T>
 static inline Multithreading::SynchSafePointer<T> &ShaderAtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<T> > &shaders, unsigned index)
@@ -50,30 +74,6 @@ ECBase::ECString Graphics::MaterialShaderManager::s_pixelShaderExtension(L".fxo"
 
 // FUNCTION: 0x00AD5A80 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> >::s_default''
 
-
-template <> inline __declspec(noinline) void ECBase::ECDynArray<VertexShaderPointer>::RemoveAt(unsigned int index)
-{
-    if (index < size())
-    {
-        erase(begin() + index, begin() + index + 1);
-    }
-}
-
-template <> Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::~SynchSafePointer()
-{
-    Graphics::MaterialVertexShader *t = target;
-    if (t != 0)
-        t->RemoveHolder((unsigned int)this, weak);
-    target = 0;
-}
-
-template <> Multithreading::SynchSafePointer<Graphics::MaterialPixelShader>::SynchSafePointer(Graphics::MaterialPixelShader *object)
-{
-    target = object;
-    weak = false;
-    if (target != 0)
-        target->AddHolder(this, false);
-}
 
 // FUNCTION: 0x004FD420
 void Graphics::SetForceSimplePixelShader(bool enable)

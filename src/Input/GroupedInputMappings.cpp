@@ -541,36 +541,6 @@ void Eclipse::GroupedInputMappings::AddBindingPair(const InputWord &key1, const 
     Input::Get()->AppendBindingPair(&key1, &key2, &input);
 }
 
-// Folded ICF bodies for unsigned int list/queue operations (0x004DF670, 0x0071C190, 0x007D7B80).
-template <> inline unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor)
-{
-    if (empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
-
-template <> inline unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
 // FUNCTION: 0x00893810
 InputWord *Eclipse::GroupedInputMappings::GroupedInputs::GetKeyWord(InputWord *out, int slot)
 {
