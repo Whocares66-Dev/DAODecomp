@@ -775,7 +775,7 @@ void GraphicsStructures::TransformBuilder::ParseFloatList()
     WideStringStream ss;
     wchar_t ch;
     float v;
-    const wchar_t *savedText = (const wchar_t *)XMLNodeBuilder_data.buffer;
+    const wchar_t *savedText = XMLNodeBuilder_data.buffer;
     ss.stream.clear();
     ss.stream << savedText;
     for (;;)
