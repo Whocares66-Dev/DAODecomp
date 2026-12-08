@@ -10,6 +10,7 @@
 #include "LocString.h"
 #include "Resources.h"
 #include "Gff4/ImageView.h"
+#include "ConversationFile.h"
 
 class CCObject;
 class CCCreature;
@@ -54,7 +55,7 @@ class Conversation
     int FirstAvailableReply(unsigned int count,
                             unsigned int *lines);            // 0x007F11F0
     int FirstAvailableStart();                               // 0x007F14D0
-    Gff4::StructReader *GetLine(Gff4::StructReader *out, unsigned int index); // 0x0068D840
+    int GetAnimation(unsigned int line);                     // 0x007F0050
     int GetLineActionPlotFlag(unsigned int line);            // 0x007EFA00
     const wchar_t *GetLineActionPlotGuid(unsigned int line); // 0x007EF970
     unsigned char GetLineActionPlotTest(unsigned int line);  // 0x007EFA90
@@ -77,7 +78,6 @@ class Conversation
     const wchar_t *GetLineSpeakerTag(int lineIndex);             // 0x007F03D0
     bool GetLineStageAtCurrentLocation(unsigned int line);       // 0x007EFE40
     const wchar_t *GetLineStageName(int lineIndex);              // 0x007F0170
-    LocString GetLineText(unsigned int line);                    // 0x007EF520
     unsigned int GetStartingListCount();                         // 0x007EF4C0
     const wchar_t *GetVOBank();                                           // 0x0068CFD0
     int HasConvHeader();                                         // 0x007EF150
@@ -98,6 +98,7 @@ class Conversation
     unsigned char Open(unsigned int ownerId, unsigned int otherId,
                        ECBase::ECString *dlgName); // 0x007EF310
     bool OfferReplies(int line);                   // 0x007F1A40
+    bool GetRevertAnim(unsigned int line);         // 0x007F00A0
     bool PlayLine(int line);                       // 0x007F1EF0
     bool PlayStartLine();                          // 0x007F2370
     bool PlotConditionHolds(ECBase::ECString *plotGuid, int flag,
@@ -123,7 +124,7 @@ class Conversation
     ECBase::ECString name;                        // +0x0: 0x007F1879
     Resources resourceHandle;                     // +0x1C: Stub::ClearDword_0x0 0x007F1887 (a
                                                   // Resources handle)
-    Gff4::ImageView dlgImage;                     // +0x20: image pointer and byte size
+    ConversationFile dlgImage;                    // +0x20: the conversation file view (image pointer and byte size)
     unsigned int ownerId;                         // +0x28 (structs.csv)
     unsigned int otherId;                         // +0x2C
     unsigned int playerId;                        // +0x30

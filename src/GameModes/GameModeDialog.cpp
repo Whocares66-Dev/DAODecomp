@@ -237,7 +237,7 @@ inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int val
         v.push_back(value);
 }
 
-inline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
+inline unsigned char ReadLineAmbientHelper(ConversationFile *dlg, int line)
 {
     unsigned char defaultValue = 0;
     Gff4::StructReader out1;
@@ -661,11 +661,11 @@ void GameModeDialog::MarkFinished()
 
 // From src/Conversation/0x0068D840_Conversation_GetLine.cpp
 // FUNCTION: 0x0068D840
-Gff4::StructReader *Conversation::GetLine(Gff4::StructReader *out, unsigned int index)
+Gff4::StructReader *ConversationFile::GetLine(Gff4::StructReader *out, unsigned int index)
 {
     Gff4::StructReader root;
     Gff4::ListPtr buf;
-    reinterpret_cast<Gff4::ImageView *>(this)->GetRootStructReader(&root);
+    GetRootStructReader(&root);
     Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
     Gff4::GenericRef ref;
     struct
@@ -691,8 +691,7 @@ bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
     unsigned char flag = 0;
     Gff4::StructReader local20;
     Gff4::TemplateView local10;
-    Gff4::StructReader *reader =
-        reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(&local20, lineIndex);
+    Gff4::StructReader *reader = dlgImage.GetLine(&local20, lineIndex);
     Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;
@@ -1113,10 +1112,10 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                     lineTimer = s_noVoiceLineSeconds;
                 else
                     lineTimer = object->GetAnimation()->GetVoiceLength();
-                int animation = reinterpret_cast<ConversationLine *>(conversation)->GetAnimation(line);
+                int animation = conversation->GetAnimation(line);
                 if (animation != -1)
                     object->Play(animation, 1.0f, -2.0f, 1);
-                revertAnim = reinterpret_cast<ConversationLine *>(conversation)->GetRevertAnim(line);
+                revertAnim = conversation->GetRevertAnim(line);
                 tag = object->tagText;
                 CCObject *other = GetCameraPartner();
                 if (other)
