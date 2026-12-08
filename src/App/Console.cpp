@@ -252,7 +252,7 @@ void Console::Console::PrintCompletions()
         unsigned int count = matchingFunctions.InlineSize();
         unsigned int index = static_cast<unsigned int>(completionIndex) % count;
         completionIndex = index;
-        PrintAt(const_cast<ECBase::ECString *>(&matchingFunctions[index]->vf0C()), i + 2, 0, s_lineDuration);
+        PrintAt(const_cast<ECBase::ECString *>(&matchingFunctions[index]->GetName()), i + 2, 0, s_lineDuration);
         ++completionIndex;
         ++i;
     } while (i < n);
@@ -274,7 +274,7 @@ void Console::Console::ExtendToCommonPrefix()
         unsigned int n = matchingFunctions.InlineSize();
         for (i = 0; i < n; ++i)
         {
-            const ECBase::ECString &s = matchingFunctions[i]->vf0C();
+            const ECBase::ECString &s = matchingFunctions[i]->GetName();
             if (s.length() <= pos)
             {
                 more = false;
@@ -918,7 +918,7 @@ ECBase::ECDynArray<ECBase::ECString> *Console::Console::GetMatchingNames(ECBase:
     for (unsigned i = 0; (int)i < count; ++i)
     {
         ConsoleFunc **p = self->matchingFunctions.GetOrDefault(i);
-        const ECBase::ECString &value = (*p)->vf0C();
+        const ECBase::ECString &value = (*p)->GetName();
         matchingNames.push_back(value);
     }
     return &matchingNames;
@@ -942,7 +942,7 @@ void Console::Console::AutoComplete()
         {
             inputLine = inputLine.CheckedSubstring(0, pos);
             inputLine =
-                (inputLine + (*matchingFunctions.At(0))->vf0C()) + ECBase::ECString(L" ");
+                (inputLine + (*matchingFunctions.At(0))->GetName()) + ECBase::ECString(L" ");
         }
         else if (matchingFunctions.InlineSize() > 1)
         {
@@ -971,7 +971,7 @@ void Console::Console::FindMatchingFunctions(ECBase::ECString *prefix)
             func = nameMap.Value(iter);
             if (func != 0)
             {
-                ECBase::ECString &name = const_cast<ECBase::ECString &>(func->vf0C());
+                ECBase::ECString &name = const_cast<ECBase::ECString &>(func->GetName());
                 if (name.PrefixEqualsNoCase(prefix, n) == true)
                 {
                     matchingFunctions.push_back(func);

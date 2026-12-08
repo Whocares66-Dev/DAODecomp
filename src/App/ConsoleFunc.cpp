@@ -24,7 +24,7 @@ template <> ECBase::ECString *TemplateConsoleFunc<WideCommand>::ExecuteNoArgumen
 // FUNCTION: 0x00844C10
 Console::ConsoleFunc::ConsoleFunc(const ECBase::ECString &name)
 {
-    unk4 = name;
+    this->name = name;
 }
 
 namespace Console
@@ -61,7 +61,7 @@ template <> ECBase::ECString *TemplateConsoleFunc<WideCommand>::Execute(ECBase::
 {
     ECBase::ECString &arguments = *args;
     ECBase::ECString qualifiedName;
-    qualifiedName = vf0C() + L"." + arguments;
+    qualifiedName = GetName() + L"." + arguments;
     const wchar_t *result = function(arguments.c_str());
     if (result == 0)
     {
