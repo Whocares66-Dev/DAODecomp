@@ -144,7 +144,7 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
     {
         CCCreature *f = follower;
         MovementPath *path = f->Movement();
-        if (!path->IsFree(out, FollowerArea(*f), 0, 0))
+        if (!path->IsFree(outV, FollowerArea(*f), 0, 0))
         {
             Math::Vector4f local60;
             Math::Vector4f local50;

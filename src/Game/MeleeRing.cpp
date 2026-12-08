@@ -276,7 +276,7 @@ bool MeleeRing::PointFits(float *point, int areaId, float radius)
     float e = (float)fabs((double)Vector3::Elevation((const Vector3 *)&dir));
     if (e <= 60.0)
     {
-        if (world->CircleClear(areaId, point, radius, true, false))
+        if (world->CircleClear(areaId, reinterpret_cast<const Math::Vector4f *>(point), radius, true, false))
         {
             return true;
         }

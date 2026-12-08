@@ -430,7 +430,7 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f 
 
 // From src/AI/0x00A46E60_Pathfinding_World_StampPlaceablePatch.cpp
 // FUNCTION: 0x00A46E60
-void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, void *patch,
+void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, Pathfinding::Grid *patch,
                                              int mode)
 {
     float *pv = &position->x;
@@ -452,7 +452,7 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
     q.w = 1;
     q = Quaternion::FromTo(Vector3::UnitY(), static_cast<Vector3 *>(orientation));
 
-    Grid *patchGrid = (Grid *)patch;
+    Grid *patchGrid = patch;
     int j = 0;
     int i = 0;
     if (patchGrid->columns > 0)
@@ -490,10 +490,10 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
 
 // From src/AI/0x00A46FC0_Pathfinding_World_CircleClear.cpp
 // FUNCTION: 0x00A46FC0
-bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, unsigned char flagA, unsigned char flagB)
+bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA, unsigned char flagB)
 {
-    void *spill = position;
-    float *pos = (float *)position;
+    const Math::Vector4f *spill = position;
+    const float *pos = &position->x;
     AreaGridEntry *found = areaGrids->Find(areaId);
     if (found == 0)
     {
@@ -549,11 +549,11 @@ bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, u
                     Math::Vector4f tmp;
 
                     cell.v = *(__m128 *)grid->CellPosition(&tmp.x, row, col, false, 0);
-                    if ((char)Geometry::PointWithinRadius2D(&cell, static_cast<const Math::Vector4f *>(spill), radius))
+                    if ((char)Geometry::PointWithinRadius2D(&cell, spill, radius))
                     {
                         return false;
                     }
-                    delta.v = _mm_sub_ps(cell.v, *(__m128 *)spill);
+                    delta.v = _mm_sub_ps(cell.v, spill->v);
                     float dx = delta.x;
                     float dy = delta.y;
                     float zero = 0.0f;
