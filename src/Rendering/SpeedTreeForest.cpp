@@ -353,17 +353,6 @@ class Axis3
     }
 };
 
-class __declspec(align(16)) AlignedQuaternion : public Quaternion
-{
-  public:
-    AlignedQuaternion()
-    {
-    }
-    ~AlignedQuaternion()
-    {
-    }
-};
-
 using namespace SpeedTree;
 
 #include "CInstancePhysicsNode.h"
@@ -1319,7 +1308,7 @@ Physics::BoxShapePrototype::BoxShapePrototype(float *src)
 Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
     : ShapePrototype(3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
                      *reinterpret_cast<const Vec4f *>(
-                         AlignedQuaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
+                         Quaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
 {
     this->radius = radius;
     this->height = height;
