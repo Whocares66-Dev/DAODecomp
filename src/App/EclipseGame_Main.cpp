@@ -1205,7 +1205,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     }
     else if (key->EqualsNoCase(L"singlecore") == 1)
     {
-        singleCore = 1;
+        singleCore = true;
     }
     else if (key->EqualsNoCase(L"autoload") == 1)
     {
@@ -2200,8 +2200,8 @@ int EclipseGame::Run(ECBase::ECString *commandLine)
     ProcessCommandLine(commandLine, false);
     ProcessCommandIni();
     Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
-    unsigned char mode = singleCore;
-    tm->Initialize(reinterpret_cast<bool &>(mode));
+    bool mode = singleCore;
+    tm->Initialize(mode);
     Multithreading::Task *t1 = (Multithreading::Task *)new Eclipse::InitializeTask();
     tm->QueueTask(t1, 0);
     tm->StartAndWait();

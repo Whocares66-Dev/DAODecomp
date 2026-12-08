@@ -86,7 +86,7 @@ inline unsigned int AllocStructList(Gff4::FlatFile *file, unsigned int templateI
     return file->AllocStructArray(templateIndex, count, 0);
 }
 
-__forceinline void WriteVertexDeclaratorElement(const VertexDeclarator &e, Gff4::FlatRef &ref, unsigned int &value,
+__forceinline void WriteVertexDeclaratorElement(const VertexElement &e, Gff4::FlatRef &ref, unsigned int &value,
                                                 Gff4::VertexDeclarationViews &views)
 {
     ref.SetDwordField(ref.GetTemplateView(&views.stream)->FindFieldById(0x1f5a), &e.stream);
@@ -564,7 +564,7 @@ GraphicsStructures::MeshChunkXMLBuilder::~MeshChunkXMLBuilder()
 // From
 // src/Rendering/0x0057FBE0_GraphicsStructures_MeshChunkXMLBuilder_WriteVertexDeclarators.cpp
 // FUNCTION: 0x0057FBE0
-void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const VertexDeclarator *declarators,
+void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const VertexElement *declarators,
                                                                      unsigned int count)
 {
     Gff4::VertexDeclarationViews views;
@@ -1526,7 +1526,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     if (flatRef.file != 0)
     {
         WriteChunkHeader();
-        WriteVertexDeclarators(reinterpret_cast<const VertexDeclarator *>(grouped), streams.ids.size());
+        WriteVertexDeclarators(grouped, streams.ids.size());
         Math::Vector4f sp(sphere.center.x, sphere.center.y, sphere.center.z, sphere.radius);
         Math::Vector4f bmax(aabb.max.x, aabb.max.y, aabb.max.z, 1.0f);
         Math::Vector4f bmin(aabb.min.x, aabb.min.y, aabb.min.z, 1.0f);

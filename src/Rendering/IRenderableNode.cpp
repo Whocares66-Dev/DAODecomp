@@ -21,7 +21,7 @@ void IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
     if (binding != 0)
     {
         Umbra::Object *object = binding->object;
-        Umbra::Object *secondary = reinterpret_cast<Umbra::Object *>(binding->ref4);
+        Umbra::Object *secondary = binding->ref4;
         unsigned int newFlags = flags;
         if (MaskedFlagsDiffer(0x400, oldFlags, newFlags) || MaskedFlagsDiffer(0x100, oldFlags, newFlags) ||
             MaskedFlagsDiffer(0x200, oldFlags, newFlags))
@@ -56,7 +56,7 @@ Graphics::IRenderableNode::~IRenderableNode()
     Renderer::UmbraBinding *binding = umbraBlock;
     if (binding != 0)
     {
-        Umbra::ReferenceCount *object = reinterpret_cast<Umbra::ReferenceCount *>(binding->object);
+        Umbra::ReferenceCount *object = binding->object;
         if (object != 0)
         {
             void *userPointer = object->getUserPointer();

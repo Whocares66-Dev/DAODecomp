@@ -938,15 +938,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLCollisionObject(XML_Document
 void GraphicsStructures::XMLToGff4Converter::WriteVertexDeclaratorElement(VertexElement *e, Gff4::FlatRef *ref)
 {
     Gff4::TemplateView buf;
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5a), reinterpret_cast<unsigned int *>(&e->stream));
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5b), reinterpret_cast<unsigned int *>(&e->offset));
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5a), &e->stream);
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5b), &e->offset);
     unsigned int v = e->type;
     ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5c), &v);
     v = e->usage;
     ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5d), &v);
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5e),
-                       reinterpret_cast<unsigned int *>(&e->usageIndex));
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5f), reinterpret_cast<unsigned int *>(&e->method));
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5e), &e->usageIndex);
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5f), &e->method);
 }
 
 // FUNCTION: 0x00598FD0

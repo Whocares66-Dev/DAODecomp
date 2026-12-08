@@ -44,7 +44,7 @@ struct UmbraBinding
     {
     }
     Umbra::Object *object;
-    Umbra::ReferenceCount *ref4;
+    Umbra::Object *ref4; // +0x04: the second Umbra object (AddObject's shadow-cell twin)
     Umbra::ReferenceCount *ref8;
     bool enabled; // +0x0C
 };

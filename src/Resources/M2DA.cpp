@@ -140,7 +140,7 @@ namespace Gff4
 // FUNCTION: 0x004EBD30
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset)
 {
-    return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
+    return *(float *)(static_cast<char *>(base) + fieldOffset);
 }
 
 } // namespace Gff4

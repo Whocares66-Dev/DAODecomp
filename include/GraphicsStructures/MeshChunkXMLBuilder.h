@@ -37,13 +37,7 @@ enum DeclUsage
 {
     DECLUSAGE_FORCE_DWORD = 0x7fffffff
 };
-struct VertexDeclarator
-{
-    unsigned int stream, offset;
-    DeclType type;
-    DeclUsage usage;
-    unsigned int usageIndex, method;
-};
+class VertexElement;
 class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuilder
 {
   public:
@@ -58,7 +52,7 @@ class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuil
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     bool LogOptimization();
     void WriteBounds(const Math::Vector4f &boxMin, const Math::Vector4f &boxMax, const Math::Vector4f &sphere);
-    void WriteVertexDeclarators(const VertexDeclarator *, unsigned int);
+    void WriteVertexDeclarators(const VertexElement *, unsigned int);
     MeshChunkXMLBuilder(MeshChunk *meshChunk, Gff4::FlatRef flatRef, int index, int a, int b, int c); // 0x005800F0
     void WriteChunkHeader();
     MeshChunk *meshChunk;  // +18
