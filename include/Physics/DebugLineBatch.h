@@ -5,8 +5,13 @@
 #include <stddef.h>
 #include "Multithreading/Mutex.h"
 struct Vector3f;
+namespace Renderer
+{
+class RenderContext;
+}
 namespace Graphics
 {
+class MaterialObjectInstance;
 class GraphicsDriver;
 class VertexRenderStream;
 class Batch;
@@ -23,7 +28,7 @@ class DebugLineBatch
   public:
     void Clear();                                                    // 0x0053BA50
     DebugLineBatch(Graphics::GraphicsDriver *driver);                // 0x0053BC10
-    void Draw(void *materialInstance, void *context);                // 0x0053BA60
+    void Draw(Graphics::MaterialObjectInstance *materialInstance, Renderer::RenderContext *context);                // 0x0053BA60
     void FillVertexElements(GraphicsStructures::VertexElement *out); // 0x0053BA00
     static Physics::DebugLineBatch *Get();                           // 0x0053BD30
     static DebugLineBatch *s_instance;                               // 0x00C318E4 (address library ID 100566;
