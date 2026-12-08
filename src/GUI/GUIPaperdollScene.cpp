@@ -194,14 +194,6 @@ static inline void ClearToken(const ECBase::ECString &name)
     tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
-// The morph material's part and parameter names are the caller's temporaries
-// (the parameter is built first).
-static inline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
-                                           const ECBase::ECString &parameter, float value)
-{
-    doll->SetMorphMaterialFloat(part, parameter, (unsigned)doll->eyebrows, value);
-}
-
 static inline void CopyQuat(Quaternion *d, const Quaternion *s)
 {
     d->x = s->x;
@@ -373,8 +365,6 @@ static inline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> &charac
 #include "PopupData.h"
 
 extern CClientOptions *g_ClientOptions;
-
-extern GUI::ScaleformManager *g_scaleformManager;
 
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 static inline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
@@ -690,20 +680,6 @@ static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned
     field.offset = offset;
 }
 
-namespace Gff4
-{
-static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
-{
-    int idx = templates.IndexOf(sorted);
-    if (idx == -1)
-    {
-        idx = templates.size();
-        templates.push_back(sorted);
-    }
-    return idx;
-}
-
-} // namespace Gff4
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
 
 template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialVector>::~vector();
@@ -1095,12 +1071,6 @@ void PortraitSettings::CopyFrom(PortraitSettings *source)
 // FUNCTION: 0x007B2780 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At
 
 // FUNCTION: 0x007B27C0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-
-// From src/GUI/0x00A27970_SoftwareResample.cpp
-// Candidate for 0x00A27970 SoftwareResample.
-
-void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
-                             int srcWidth, int srcHeight, int srcPitch, int mode);
 
 static inline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
 {

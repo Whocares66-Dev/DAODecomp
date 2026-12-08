@@ -41,7 +41,6 @@
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
 namespace Graphics { class TextureInternal; }
-struct IDirect3DTexture9;
 
 
 template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
@@ -116,25 +115,6 @@ ECBase::ECString g_ddsExtension(L"dds");
 // FUNCTION: 0x00AD8BB0 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::s_default''
 template <>
 TexManager::TextureManager::TexturePtr ECBase::ECDynArray<TexManager::TextureManager::TexturePtr>::s_default(0);
-
-extern const int DAT_00B2B4C0;
-
-namespace TexManager
-{
-} // namespace TexManager
-
-namespace
-{
-using TexManager::TGAFmt;
-
-using TexManager::TGAHdr;
-
-inline unsigned MaxU(unsigned a, unsigned b)
-{
-    return a > b ? a : b;
-}
-
-} // namespace
 
 // 0x00844F90 and 0x00844FA0 (folded getters), out of line but visible to the callers below.
 __declspec(noinline) inline int TexManager::TextureManager::GetMipSkip()

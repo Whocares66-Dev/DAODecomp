@@ -442,11 +442,6 @@ static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hi
     node->SetRenderFlag(0x400, hidden);
 }
 
-static __forceinline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
-{
-    appearance->SetMorphName(&name);
-}
-
 typedef TwoDimArrayCache::Entry *EntryPtr;
 
 typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<int>,
@@ -461,30 +456,12 @@ template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &val
 
 } // namespace std
 
-extern "C" void _ReadWriteBarrier(void);
-
-static __forceinline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, char *name, int *success,
-                                           unsigned int value)
-{
-    return gff->ReadFieldINT(handle, name, success, value);
-}
-
-template <class T> static __forceinline T Snapshot(const T &field)
-{
-    T value = field;
-    return value;
-}
-
 extern const unsigned int DAT_00AF0468;
 
 template __declspec(noinline) CCCreature::SoundSetMap::iterator CCCreature::SoundSetMap::_Mybase::lower_bound(
     const ECBase::ECString &key);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const unsigned char DAT_00B59407;
-
-extern unsigned char g_objectGlowEnabled;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -512,30 +489,7 @@ void *operator new(unsigned int size);
 
 void operator delete(void *p);
 
-extern CVirtualMachine *g_pVirtualMachine;
-
-extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
-
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
-
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
-                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
-{
-    if (position->second)
-    {
-        return *position->first;
-    }
-    return queue.defaultValue;
-}
-
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
-{
-    if (ptr)
-    {
-        delete ptr;
-        ptr = 0;
-    }
-}
 
 template <>
 inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
@@ -545,11 +499,6 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
     const int saved = _Val;
     insert(_Where, (size_type)1, saved);
     return (begin() + _Off);
-}
-
-__forceinline int MaxInt(int a, int b)
-{
-    return a < b ? b : a;
 }
 
 namespace Items
@@ -705,61 +654,6 @@ static __forceinline void IteratorNext(const ItemIteratorHandle &it)
         it.handle->Next();
 }
 
-// Helper for 0x006957A0 AnimationStepLength
-__forceinline void MeasureStep(CCCreature *creature, unsigned int animId, int &total)
-{
-    if (creature->IsAnimationLooping(animId))
-    {
-        total = creature->animBase->GetNodeLengthById(animId);
-        return;
-    }
-    AnimBase::ClipEventsEntry *node = creature->animBase->FindNodeByAnimationId(animId);
-    int stepKind = 0;
-    if (node != 0)
-    {
-        if (node->GetEventTimeMs(0x1f) != -1)
-            stepKind = 1;
-        else if (node->GetEventTimeMs(0x20) != -1)
-            stepKind = 2;
-    }
-    int id;
-    CCCreature *self;
-    if (stepKind == 0)
-    {
-        int counter = 0;
-        do
-        {
-            total += creature->animBase->GetNodeLengthById(animId);
-            animId = GdaTables::GetAnimTransitionTo(animId);
-            ++counter;
-            if (creature->IsAnimationLooping(animId))
-                return;
-        } while (counter < 5);
-        return;
-    }
-    else if (stepKind == 1)
-    {
-        total = creature->animBase->GetNodeLengthById(animId);
-        self = creature->GetCreature();
-        if (self != 0)
-        {
-            id = self->GetDeathblowAttackAnimationId();
-            total += creature->animBase->GetNodeLengthById(id);
-        }
-        return;
-    }
-    else
-    {
-        total = creature->animBase->GetNodeLengthById(animId);
-        self = creature->GetCreature();
-        if (self != 0)
-        {
-            id = self->GetKillerDeathAnimation();
-            total += creature->animBase->GetNodeLengthById(id);
-        }
-    }
-}
-
 namespace Eclipse
 {
 class IGraphicsInternal;
@@ -788,12 +682,6 @@ namespace AI
 {
 int __cdecl AdjustAILevelForBand(CCCreature *creature, int baseLevel);
 
-}
-
-template <class T, template <class> class L, template <class> class S, class N>
-__forceinline const T &AttrValueRef(SmartData::Attribute<T, L, S, N> &a)
-{
-    return *a.GetValueAddress();
 }
 
 int __fastcall ControlledCreatureId(CCParty *party);
