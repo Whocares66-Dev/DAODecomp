@@ -98,7 +98,7 @@ inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader:
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
-    MakeListReader(static_cast<ListPointer *>(out), f);
+    MakeListReader(out, f);
     return out;
 }
 

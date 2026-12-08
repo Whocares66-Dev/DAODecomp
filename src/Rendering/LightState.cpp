@@ -269,7 +269,7 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
     {
         LightSlot **p;
         if ((unsigned int)i < size())
-            p = (LightSlot **)&(*this)[i];
+            p = &(*this)[i];
         else
             p = &g_defaultLightSlot;
         LightSlot *slot = *p;

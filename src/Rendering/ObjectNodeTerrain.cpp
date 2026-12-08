@@ -590,7 +590,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::
         if (child != 0)
             node->AddChild(child);
     }
-    owner->AddRenderableNode(&static_cast<Graphics::IRenderableNode &>(*node));
+    owner->AddRenderableNode(&(*node));
     return node;
 }
 

@@ -248,7 +248,7 @@ template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBluep
     ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
     while (!v->empty())
     {
-        ((Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> *)v->Back())->operator=(0);
+        v->Back()->operator=(0);
         v = &self->holders;
     }
 }

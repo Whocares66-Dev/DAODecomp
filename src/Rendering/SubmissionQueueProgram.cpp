@@ -84,7 +84,7 @@ void Graphics::IRenderableNode::GetClasses(unsigned int *count, void ***data)
 void Renderer::SubmissionQueueProgram::Clear()
 {
     unsigned count = groupsA.size();
-    SubmissionGroup **base = (SubmissionGroup **)VectorData(groupsA);
+    SubmissionGroup **base = VectorData(groupsA);
     unsigned i = 0;
     while (i < count)
     {
@@ -265,7 +265,7 @@ void Renderer::SubmissionQueueProgram::MakeDefault()
     Clear(false);
     SubmissionGroup *group = AddGroup();
     SubmissionStage *stage = group->AddClass();
-    void *directive = CreateAffinityDirective(0, (void *)0);
+    void *directive = CreateAffinityDirective(0, 0);
     stage->AddAffinityDirective((AffinityDirective *)directive);
 }
 
@@ -326,7 +326,7 @@ Renderer::SubmissionQueueProgram::SubmissionQueueProgram()
 void Renderer::SubmissionQueueProgram::Render(void *items)
 {
     unsigned n = groupsA.size();
-    SubmissionGroup **base = (SubmissionGroup **)VectorData(groupsA);
+    SubmissionGroup **base = VectorData(groupsA);
     for (unsigned i = 0; i < n; ++i)
         base[i]->Render(items);
     UpdateFilteredPasses();
