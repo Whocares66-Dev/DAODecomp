@@ -52,9 +52,9 @@ void GraphicsStructures::ObjectNodeCrustBlueprint::GetMemoryFootprint(int *size,
 // From
 // src/Rendering/0x005B3020_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 // FUNCTION: 0x005B3020
-void *__cdecl GraphicsStructures::ObjectNodeCrust::Create(void *memory, void *a, void *b)
+void *__cdecl GraphicsStructures::ObjectNodeCrust::Create(void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) GraphicsStructures::ObjectNodeCrust((Object *)a, (ObjectNodeBlueprint *)b);
+    return new (memory) GraphicsStructures::ObjectNodeCrust(owner, blueprint);
 }
 
 // From
@@ -79,7 +79,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
 
         for (unsigned int i = 0; i < count; ++i)
         {
-            node->AddChild(InstantiateHook((void **)cursor, auxiliary, owner, target, objectBlueprint, readerWord));
+            node->AddChild(InstantiateHook(cursor, auxiliary, owner, target, objectBlueprint, readerWord));
         }
         if (count > 0)
         {
@@ -87,19 +87,19 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
         }
         return node;
     }
-    return InstantiateHook((void **)cursor, auxiliary, owner, target, objectBlueprint, readerWord);
+    return InstantiateHook(cursor, auxiliary, owner, target, objectBlueprint, readerWord);
 }
 
 // From
 // src/Rendering/0x005B3180_GraphicsStructures_ObjectNodeCrustBlueprint_InstantiateHook.cpp
 // FUNCTION: 0x005B3180
-GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::InstantiateHook(void **cursor, void *a2,
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::InstantiateHook(char **cursor, void *a2,
                                                                                               Object *owner,
                                                                                               Object *target, ObjectBlueprint *a5,
                                                                                               Graphics::GraphicsDriver *a6)
 {
     ObjectNodeCrust *node = static_cast<ObjectNodeCrust *>(ObjectNodeCrust::Create(*cursor, owner, this));
-    *cursor = static_cast<char *>(*cursor) + sizeof(ObjectNodeCrust);
+    *cursor += sizeof(ObjectNodeCrust);
     node->hookId = hookId;
     InitNode(owner, a2, node, a6);
 
@@ -107,7 +107,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
     for (unsigned i = 0; i < childCount; ++i)
     {
         ObjectNode *child =
-            children[i]->Instantiate((char **)cursor, a2, owner, target, a5, a6);
+            children[i]->Instantiate(cursor, a2, owner, target, a5, a6);
         if (child)
         {
             node->AddChild(child);
