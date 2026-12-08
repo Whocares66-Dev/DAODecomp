@@ -820,13 +820,13 @@ bool CClientExoApp::IsObjectInDialogOrCutscene(unsigned int objectId)
 {
     if (gameModeController != 0)
     {
-        GameModeDialog *mode = (GameModeDialog *)(g_clientExoApp->gameModeController->currentModeObject);
+        GameMode *mode = g_clientExoApp->gameModeController->currentModeObject;
         switch (mode->modeNumber)
         {
         case 4:
-            return mode->IsParticipant(objectId);
+            return static_cast<GameModeDialog *>(mode)->IsParticipant(objectId);
         case 5:
-            return static_cast<GameModeCutscene *>(static_cast<GameMode *>(mode))->HasActor(objectId);
+            return static_cast<GameModeCutscene *>(mode)->HasActor(objectId);
         }
     }
     return false;
@@ -1666,7 +1666,7 @@ void CClientExoApp::ShutdownGame()
     }
     if (g_tlkTable != 0)
     {
-        ((Messages::Observer *)((char *)g_tlkTable + 8))->StopObserving(moduleResourceManager);
+        g_tlkTable->StopObserving(moduleResourceManager);
         UnloadTlkFile(L"Core");
     }
     if (gameModeController != 0)
@@ -2867,9 +2867,8 @@ void *CClientExoApp::CreateInstance()
 // FUNCTION: 0x005DCCA0 ECBase::ECDynArray<AddInRecord>::ECDynArray
 
 // FUNCTION: 0x005DCD00
-void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
+void CClientExoApp::RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modules)
 {
-    ECBase::ECDynArray<ModuleInfo *> *modules = static_cast<ECBase::ECDynArray<ModuleInfo *> *>(moduleInfoList);
     modules->DeleteAll(false);
     ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(L"MODULES:");
     AppDirectoryList files((ECFileAccess::DirectoryEntry()));

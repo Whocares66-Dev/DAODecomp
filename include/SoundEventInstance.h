@@ -37,8 +37,8 @@ class SoundEventInstance
     bool GetLengthMs(unsigned long long *a, bool b);                   // 0x005B6650
     bool Pause();                                                      // 0x005B6670
     bool Resume();                                                     // 0x005B6690
-    bool SetParameter(void *name, float value, bool arg);              // 0x005B66B0
-    int GetParameterIndex(void *name);                                 // 0x005B66E0
+    bool SetParameter(ECBase::ECString *name, float value, bool arg);              // 0x005B66B0
+    int GetParameterIndex(ECBase::ECString *name);                                 // 0x005B66E0
     bool GetProperty(ECBase::ECString *name, void *out);               // 0x005B6700
     bool GetParameterInfoByIndex(int index, EclipsePrivate::ParamInfo *info);               // 0x005B6720
     unsigned char SetParameterByIndex(int index, const void *info);    // 0x005B6740
@@ -103,7 +103,7 @@ class SoundEventInstance
     struct MusicTrack
     {
         ECBase::ECString name;
-        unsigned char returnToMain;
+        bool returnToMain;
         float delay;
 
         MusicTrack() : returnToMain(0), delay(0.0f)

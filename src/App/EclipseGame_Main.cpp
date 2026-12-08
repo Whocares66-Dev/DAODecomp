@@ -505,7 +505,7 @@ int UpdateSplashScreenTask::Execute(float dt)
         this->splash->Slot6();
     }
     this->splash->Slot7();
-    delete (Multithreading::Task *)this;
+    delete this;
     return 3;
 }
 
@@ -1328,7 +1328,7 @@ int Eclipse::ShutdownTask::Execute(float dt)
     }
     EclipseGame::Get()->ShutdownSystems();
     Multithreading::ThreadManager::Get()->RequestShutdown();
-    delete (Multithreading::Task *)this;
+    delete this;
     return 3;
 }
 
@@ -2252,7 +2252,7 @@ int Eclipse::InitializeTask::Execute(float dt)
         Multithreading::ThreadManager::Get()->RequestShutdown();
         result = 5;
     }
-    delete (Multithreading::Task *)this;
+    delete this;
     return result;
 }
 

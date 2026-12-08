@@ -89,9 +89,9 @@ static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::Col
 extern CRules *g_rules;
 
 // FUNCTION: 0x00A2C700
-unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue, int *outFlag)
+unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue, float *outFlag)
 {
-    *reinterpret_cast<float *>(outFlag) = 0.0f;
+    *outFlag = 0.0f;
     *outValue = 0.0f;
     unsigned char result = 0;
     CClientExoApp *app = g_clientExoApp;

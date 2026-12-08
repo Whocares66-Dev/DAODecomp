@@ -2494,12 +2494,12 @@ bool EclipsePrivate::CContent_FMOD::GetProperty(ECBase::ECString *name, void *va
 
 // From src/Audio/0x005C1F80_EclipsePrivate_CContent_FMOD_GetParameter.cpp
 // FUNCTION: 0x005C1F80
-FMOD::EventParameter *EclipsePrivate::CContent_FMOD::GetParameter(void *param)
+FMOD::EventParameter *EclipsePrivate::CContent_FMOD::GetParameter(ECBase::ECString *param)
 {
     if (event != 0)
     {
         FMOD::EventParameter *out = 0;
-        ECBase::PoolCharString name = static_cast<ECBase::ECString *>(param)->ToNarrow();
+        ECBase::PoolCharString name = param->ToNarrow();
         if (event->getParameter(name.c_str(), (&out)) == 0)
         {
             return out;
@@ -2982,7 +2982,7 @@ done:
 
 // From src/Audio/0x005C3530_EclipsePrivate_CContent_FMOD_SetParameter.cpp
 // FUNCTION: 0x005C3530
-bool EclipsePrivate::CContent_FMOD::SetParameter(void *name, float value, bool seek)
+bool EclipsePrivate::CContent_FMOD::SetParameter(ECBase::ECString *name, float value, bool seek)
 {
     if (event != 0)
     {
@@ -2991,12 +2991,12 @@ bool EclipsePrivate::CContent_FMOD::SetParameter(void *name, float value, bool s
         {
             if (seek)
             {
-                float *sp = (float *)&seek;
-                if (p->getSeekSpeed(sp) == 0)
+                float speed;
+                if (p->getSeekSpeed(&speed) == 0)
                 {
                     p->setSeekSpeed(0.0f);
                     p->setValue(value);
-                    p->setSeekSpeed(*sp);
+                    p->setSeekSpeed(speed);
                 }
                 return true;
             }
@@ -3008,15 +3008,16 @@ bool EclipsePrivate::CContent_FMOD::SetParameter(void *name, float value, bool s
 
 // From src/Audio/0x005C35B0_EclipsePrivate_CContent_FMOD_GetParameterIndex.cpp
 // FUNCTION: 0x005C35B0
-int EclipsePrivate::CContent_FMOD::GetParameterIndex(void *name)
+int EclipsePrivate::CContent_FMOD::GetParameterIndex(ECBase::ECString *name)
 {
     if (event != 0)
     {
         FMOD::EventParameter *p = GetParameter(name);
         if (p != 0)
         {
-            if (p->getInfo((int *)&name, 0) == 0)
-                return (int)name;
+            int index;
+            if (p->getInfo(&index, 0) == 0)
+                return index;
         }
     }
     return -1;

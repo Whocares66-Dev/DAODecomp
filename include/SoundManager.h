@@ -96,7 +96,7 @@ class SoundManager
     void *GetOutputHandle();                         // 0x005B60F0
     float VolumeSliderToDecibels(float slider);      // 0x005B61B0
     float DecibelsToGain(float decibels);            // 0x005B6110
-    bool SetCategory(void *name, float *gain, float *volume,
+    bool SetCategory(ECBase::ECString *name, float *gain, float *volume,
                      float *pitch);                         // 0x005B6210
     bool SetListenerPosition(const Math::Vector4f *camera, const Math::Vector4f *player); // 0x005B6390
     bool FlushListenerPosition();                           // 0x005B6440
