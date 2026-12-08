@@ -1706,7 +1706,7 @@ inline void *ObjectIDArrayIteratorImpl::GetValue()
     CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
     if (o != 0)
     {
-        return (char *)o + 0x34;
+        return static_cast<SmartData::IAttribute *>(o);
     }
     return &SmartData::g_nullAttribute;
 }
@@ -1742,7 +1742,7 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
         CCObject *obj = g_clientExoApp->GetObjectById((*array)[token]);
         if (obj)
         {
-            return (char *)obj + 0x34;
+            return static_cast<SmartData::IAttribute *>(obj);
         }
     }
     return &SmartData::g_nullAttribute;
