@@ -349,7 +349,6 @@ static void AssignText(char (&text)[32], const char *source)
 #include "Fesl/FeslUnknown_00438300.h"
 #include "Fesl/FeslUnknown_004384C0.h"
 
-#include "Fesl/ContainerAllocator.h"
 #include <EASTL/allocator.h>
 
 typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryList;

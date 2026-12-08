@@ -2,7 +2,6 @@
 #include <stddef.h>
 #include <EASTL/fixed_vector.h>
 #include "ErrorQueue.h"
-#include "Fesl/ContainerAllocator.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include "Fesl/TransactionTransport.h"
 #include "Fesl/FeslUnknown_00420960.h"
@@ -154,7 +153,7 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     Fesl::TransactionTransport *transactionTransport; // +0x28
     // The pending transactions: 128 records inline, overflowing to the FESL allocator. Its destructor (0x0042ED10),
     // DoDestroyValues (0x0042E7F0) and DoInsertValue (0x0042EE30) are out of line.
-    typedef eastl::fixed_vector<Fesl::PendingTransaction, 128, true, Fesl::ContainerAllocator> Transactions;
+    typedef eastl::fixed_vector<Fesl::PendingTransaction, 128> Transactions;
     Transactions transactions;                    // +0x2C
     Slot slots[32];                               // +0x2E40
     Fesl::ConnectionStateNotifier *stateNotifier; // +0x33C0, created by 0x00423620
