@@ -401,7 +401,7 @@ class Object : public Graphics::IAnimatable,
                                                          // IntersectTriggerSegment passes fld1/fstp as the fourth)
     void InvalidateDependencies();                       // 0x00548E50
     void RegisterBoneNode(int index, ObjectNode *node);  // 0x00546D10
-    static void ReleaseContents(void *object);           // 0x00568270
+    static void ReleaseContents(Object *object);           // 0x00568270
     void ReleaseDependencies();                          // 0x0054DAC0
     bool PlayNodeOnTree(Animation::ModelAnimationTree *tree, const ECBase::ECString *nodeName, float speed,
                         float startTime);       // 0x00546DE0 (ret 0x10; PlayAnimationNode 0x005486C0

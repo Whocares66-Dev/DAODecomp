@@ -306,7 +306,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCr
             new RemoteMaterial(object, remoteMaterialDecal, remoteMaterialTint, remoteMaterialFresnelFalloff,
                                remoteMaterialInvertFresnel, remoteMaterialAlpha);
     }
-    unsigned treeSize = rootNodeBlueprint->GetTreeSize(reinterpret_cast<int>(crustTarget));
+    unsigned treeSize = rootNodeBlueprint->GetTreeSize(crustTarget);
     char *cursor = static_cast<char *>(::operator new(treeSize));
     object->exportValues.resize(exportValueCount);
     unsigned count = 0;
@@ -323,9 +323,8 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCr
 
 // From src/Rendering/0x00568270_GraphicsStructures_Object_ReleaseContents.cpp
 // FUNCTION: 0x00568270
-void GraphicsStructures::Object::ReleaseContents(void *object)
+void GraphicsStructures::Object::ReleaseContents(Object *o)
 {
-    Object *o = (Object *)object;
     if (o != 0)
     {
         Graphics::IBaseObject *b = o; // the IBaseObject sub-object (+8)

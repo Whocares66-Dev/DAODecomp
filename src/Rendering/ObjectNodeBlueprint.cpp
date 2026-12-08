@@ -107,7 +107,7 @@ template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::Get
 
 
 // FUNCTION: 0x00571570
-int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(int arg)
+int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(Object *arg)
 {
     int total = GetNodeSize();
     unsigned i = 0;

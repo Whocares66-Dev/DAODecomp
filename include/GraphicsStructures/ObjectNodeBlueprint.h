@@ -54,7 +54,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                         // named after its override
                                         // GraphicsStructures::ObjectNodeAmbientLightBlueprint::GetNodeSize
                                         // at 0x0055F440;
-    virtual int GetTreeSize(int arg);   // new: slot 4 (+0x10) of the table for
+    virtual int GetTreeSize(Object *crustTarget);   // new: slot 4 (+0x10) of the table for
                                         // Graphics::IMemoryFootprint at 0x00571570;
     virtual int GetFilteredTreeSize();  // new: slot 5 (+0x14) of the table for
                                         // Graphics::IMemoryFootprint at 0x005715F0;

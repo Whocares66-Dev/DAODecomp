@@ -15,9 +15,8 @@
 // src/Rendering/0x0057B820_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 
 // FUNCTION: 0x005B2F80
-int GraphicsStructures::ObjectNodeCrustBlueprint::GetTreeSize(int targetAddress)
+int GraphicsStructures::ObjectNodeCrustBlueprint::GetTreeSize(Object *target)
 {
-    Object *target = reinterpret_cast<Object *>(targetAddress);
     if (target && target->crustMap)
     {
         const unsigned hookCount = target->crustMap->GetNodeCount(hookId);
