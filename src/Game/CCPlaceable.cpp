@@ -211,12 +211,6 @@ ECString operator+(const wchar_t *lhs, const ECString &rhs);
 
 }
 
-namespace Geometry
-{
-bool PointInPolygon2D(float *point, void *polygon);
-
-}
-
 namespace SaveSchema
 {
 
@@ -391,7 +385,7 @@ __forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
 
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
 {
-    return p->LoadModel((ECBase::ECString *)&name, (void *)param_2);
+    return p->LoadModel((ECBase::ECString *)&name, param_2);
 }
 
 __forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
@@ -3158,7 +3152,7 @@ CCPlaceable::CCPlaceable(const CCPlaceable &source)
 }
 
 // FUNCTION: 0x00752600
-int CCPlaceable::LoadModel(ECBase::ECString *param_1, void *param_2)
+int CCPlaceable::LoadModel(ECBase::ECString *param_1, int param_2)
 {
     CreateAnimBase(1);
     AnimBase *anim = GetAnimation();
@@ -3182,7 +3176,7 @@ int CCPlaceable::LoadModel(ECBase::ECString *param_1, void *param_2)
     }
     unsigned int g1 = CGameObject_data.Get();
     unsigned int g2 = CGameObject_data.Get();
-    return anim->LoadModel(param_1, g2, (int)g1, 4, &position, &placementRotation, (int)param_2) != 0;
+    return anim->LoadModel(param_1, g2, (int)g1, 4, &position, &placementRotation, param_2) != 0;
 }
 
 // FUNCTION: 0x007526F0
