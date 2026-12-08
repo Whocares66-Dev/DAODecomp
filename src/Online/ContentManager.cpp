@@ -470,16 +470,16 @@ void *SmartData::IAttribute::FindMember(unsigned int token)
 }
 
 // FUNCTION: 0x004AAA40
-unsigned ContentManager::ContentIdAt(unsigned index)
+PRCInstalledContent *ContentManager::ContentIdAt(unsigned index)
 {
-    unsigned result = 0;
+    PRCInstalledContent *result = 0;
     ContentArray *a = installedContentList.GetValueAddress();
     if (index < a->InlineSize())
     {
         if (index < a->InlineSize())
-            result = (unsigned)ContentIndex(a, index);
+            result = ContentIndex(a, index);
         else
-            result = (unsigned)ContentArray::s_default;
+            result = ContentArray::s_default;
     }
     return result;
 }

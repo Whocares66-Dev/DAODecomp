@@ -320,7 +320,7 @@ MovementPath::MovementPath(Pathfinding::World *w, MovementParameters *p)
 
 // From src/AI/0x00A62B90_MovementPath_AddWaypoint.cpp
 // FUNCTION: 0x00A62B90
-void MovementPath::AddWaypoint(const ::Vector3 &point)
+void MovementPath::AddWaypoint(const Vector4f &point)
 {
     Pathfinding::Waypoint local;
     local.x = point.x;
@@ -361,8 +361,8 @@ void MovementPath::FinishDirectPath()
             count = ((int)p->waypoints.RawLast() - (int)f) / 12;
         }
         p->RemoveWaypoints(0, count);
-        AddWaypoint(reinterpret_cast<const ::Vector3 &>(heldWaypoint));
-        AddWaypoint(reinterpret_cast<const ::Vector3 &>(heldWaypoint));
+        AddWaypoint(heldWaypoint);
+        AddWaypoint(heldWaypoint);
         SetNextWaypoint(1);
         holdState = 2;
     }

@@ -17,8 +17,6 @@
 #include "AI.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 
-extern CRules *g_rules;
-
 
 float g_lookDistanceLimitsSquared[4];
 

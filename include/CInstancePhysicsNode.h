@@ -5,11 +5,7 @@
 
 namespace Math
 {
-struct Vector3f
-{
-    float x, y, z;
-};
-
+class VectorUA4f;
 } // namespace Math
 class NxActor;
 namespace Physics
@@ -21,7 +17,7 @@ class ISimulatable;
 class CInstancePhysicsNode : public Physics::ISimulatableNode
 {
   public:
-    CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::Vector3f &p, float *q);
+    CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::VectorUA4f &p, float *q);
     virtual void GetWorldMatrix(void *outMatrix);
     virtual Physics::PhysicsActor *GetPhysicsActor();
     virtual Physics::ISimulatable *GetOwnerSimulatable();
@@ -33,8 +29,3 @@ class CInstancePhysicsNode : public Physics::ISimulatableNode
     __m128 worldRows[4];
     Physics::ISimulatable *owner; // +0x50: the SpeedTreeInstance that made the node
 };
-
-// Preserve legacy callers while using the canonical float-pointer declaration.
-#define FromQuaternionTranslation(out, q, t)                                                                           \
-    FromQuaternionTranslation(reinterpret_cast<float *>(out), const_cast<float *>(reinterpret_cast<const float *>(q)), \
-                              reinterpret_cast<float *>(t))

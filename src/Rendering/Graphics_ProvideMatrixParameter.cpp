@@ -62,12 +62,6 @@
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 
-extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
-
-extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
-extern "C" wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
-
 void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
@@ -227,27 +221,6 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
     return true;
 }
 
-extern bool g_forceSimplePixelShader;
-
-extern bool g_materialGlobalFlag;
-
-namespace Multithreading
-{
-
-}
-
-extern unsigned int g_graphicsThreadId;
-
-extern bool g_multiProcessorMode;
-
-extern __m128 g_fogOverrideColor;
-
-extern float g_fogOverrideIntensity;
-
-extern float g_fogOverrideCap;
-
-extern float g_fogOverrideZenith;
-
 inline float *ConstAt0(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
@@ -285,8 +258,6 @@ inline Math::Float4 *Data(std::vector<Math::Float4> &v)
 }
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
-
-extern const unsigned int DAT_00AF046C;
 
 typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 

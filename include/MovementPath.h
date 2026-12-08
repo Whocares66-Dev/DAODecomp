@@ -33,7 +33,7 @@ class MovementPath
     bool IsFree(const Vector4f *position, int areaId, bool flagA, bool flagB);
     static int RandomWaitMs();
     MovementPath(Pathfinding::World *w, MovementParameters *p);
-    void AddWaypoint(const ::Vector3 &point);
+    void AddWaypoint(const Vector4f &point); // CCAreaPathing passes the Vector4f it gave SetStart
     void HoldAtWaypoint();
     void FinishDirectPath();
     bool LookAheadApproach(float *start, float *target, float budget);

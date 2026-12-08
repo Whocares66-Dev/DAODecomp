@@ -19,5 +19,4 @@ struct VertexStreamEntry
     unsigned int byteOffset;
     unsigned int stride;
 };
-
 } // namespace Renderer

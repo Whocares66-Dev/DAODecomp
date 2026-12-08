@@ -49,9 +49,7 @@ void D3DDriver::D3DTextureVolume::BindToStage(int stage)
 
 template std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
-// VC8 passes the result string in the first, hidden stack argument.
-typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
-
+// The StructReader overload Clear (below) resizes through: StructReader has no default constructor.
 namespace ECBase
 {
 template <class T> inline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)

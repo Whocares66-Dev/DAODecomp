@@ -343,8 +343,6 @@ extern CClientOptions *g_ClientOptions;
 #include "SmartData/Attribute.h"
 #include "SmartData/MapMemberIteratorImpl.h"
 
-unsigned int __cdecl Crc32Wide(const void *data, int length);
-
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
 
 typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;
@@ -379,20 +377,8 @@ bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, EC
 
 bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
 
-bool DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
-
 } // namespace ECFileAccess
 
-static const wchar_t &LastPathCharacter(const ECBase::ECString &path)
-{
-    unsigned int length = path.size();
-    unsigned int index = length - 1;
-    if (index <= length)
-    {
-        return path.c_str()[index];
-    }
-    return path.c_str()[length];
-}
 
 #include "ECResMan/DirectorySource.h"
 #include "ECResMan/ErfSource.h"
@@ -404,13 +390,6 @@ class Rect;
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
 
-static void CopyOrientation(Quaternion &out, const Quaternion &orientation)
-{
-    out.x = orientation.x;
-    out.y = orientation.y;
-    out.z = orientation.z;
-    out.w = orientation.w;
-}
 
 static inline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
 {
@@ -468,7 +447,7 @@ inline LocString &LocString::operator=(const LocString &o)
 // FUNCTION: 0x00401ED0
 int UpdateSplashScreenTask::Execute(float dt)
 {
-    this->splash->Slot5();
+    platform->CreateSplashScreen();
     while (g_splashScreenActive != 0)
     {
         Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
@@ -476,9 +455,9 @@ int UpdateSplashScreenTask::Execute(float dt)
         {
             break;
         }
-        this->splash->Slot6();
+        platform->PumpSplashScreenMessages();
     }
-    this->splash->Slot7();
+    platform->DestroySplashScreen();
     delete this;
     return 3;
 }
@@ -1665,8 +1644,8 @@ bool EclipseGame::FindLanguageEntry(const ECBase::ECString &path, const ECBase::
     ECBase::ECList<DirectoryEntry> files((DirectoryEntry()));
     if (ECFileAccess::FindAllFiles(&path, &files, false))
     {
-        ECBase::ECList<DirectoryEntry>::Cursor it;
-        DirectoryEntry current;
+        ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
+        ECFileAccess::DirectoryEntry current;
         current = *files.front(&it);
         while (it.second)
         {
@@ -1887,7 +1866,7 @@ bool EclipseGame::Initialize()
     if (unk1EC == 1)
         return false;
 
-    UpdateSplashScreenTask *task = new UpdateSplashScreenTask(reinterpret_cast<SplashSubobject *>(platform));
+    UpdateSplashScreenTask *task = new UpdateSplashScreenTask(platform);
     Multithreading::ThreadManager::Get()->QueueTask(task, 0);
     int show = !IsInputSuspended();
     Eclipse::PlatformWin32 *pw = static_cast<Eclipse::PlatformWin32 *>(platform);

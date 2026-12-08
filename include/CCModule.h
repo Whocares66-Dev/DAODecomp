@@ -84,7 +84,7 @@ class CCModule : public CGameObject, public CResIFO
                                std::vector<unsigned int> *out);     // 0x00601860
     ECBase::ECString GetPartyPicker();                              // 0x0062EE20
     int GetWaypointIdByTag(ECBase::ECString *tag);                              // 0x005FF890
-    bool IsEventEnabled(unsigned int eventType);                    // 0x005FFE90
+    int IsEventEnabled(unsigned int eventType);                     // 0x005FFE90: int (xor eax,eax; sete al)
     int LoadAreas();                                                // 0x005FE230
     int LoadModuleIFO();                                            // 0x00601E40
     void LoadCampaignCif();                                         // 0x00604E30

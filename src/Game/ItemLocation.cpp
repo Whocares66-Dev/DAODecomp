@@ -728,7 +728,7 @@ ItemMove ItemLocation::MoveItemFindingPlace(CCItem *item, ItemLocation *dest)
             ItemPossessor *p = g_clientExoApp->GetItemPossessorById(ownerId);
             if (p != 0)
             {
-                p->SendInventoryFullTelemetry(reinterpret_cast<bool *>(&moved));
+                p->SendInventoryFullTelemetry(&moved);
             }
         }
         return moved;
