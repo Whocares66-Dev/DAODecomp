@@ -85,19 +85,6 @@ inline bool IteratorValid(const ItemIteratorHandle &it)
     return handle && handle->IsValidBool();
 }
 
-inline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
-{
-    ItemIteratorImpl *handle = it.handle;
-    return handle ? handle->Current() : 0;
-}
-
-inline void IteratorNext(const ItemIteratorHandle &it)
-{
-    ItemIteratorImpl *handle = it.handle;
-    if (handle)
-        handle->Next();
-}
-
 inline unsigned int ReadDword(Gff4::BlockRef *block, unsigned int id, unsigned int value)
 {
     return block->GetRawDword(id, value);

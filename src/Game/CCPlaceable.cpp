@@ -408,19 +408,6 @@ __forceinline bool IteratorValid(ItemIteratorHandle &it)
     return it.handle && (unsigned char)it.handle->IsValid();
 }
 
-__forceinline CCItem *IteratorCurrent(ItemIteratorHandle &it)
-{
-    if (it.handle)
-        return it.handle->Current();
-    return 0;
-}
-
-__forceinline void IteratorNext(ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
-}
-
 } // namespace
 
 static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)

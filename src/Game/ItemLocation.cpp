@@ -32,20 +32,9 @@ static __forceinline bool IterValid(const ItemIteratorHandle &it)
     return it.handle && static_cast<unsigned char>(it.handle->IsValid());
 }
 
-static __forceinline CCItem *IterCurrent(const ItemIteratorHandle &it)
-{
-    return it.handle ? it.handle->Current() : 0;
-}
-
 static __forceinline int IterCurrentId(const ItemIteratorHandle &it)
 {
     return it.handle ? it.handle->CurrentId() : -1;
-}
-
-static __forceinline void IterNext(const ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
 }
 
 // FUNCTION: 0x00761170
@@ -160,10 +149,10 @@ CCItem *ItemLocation::FindByTag(const ECBase::ECString &tag)
     ItemIteratorHandle handle(this);
     while (IterValid(handle))
     {
-        CCItem *item = IterCurrent(handle);
+        CCItem *item = IteratorCurrent(handle);
         if (item && item->tagText == tag)
             return item;
-        IterNext(handle);
+        IteratorNext(handle);
     }
     return 0;
 }
@@ -186,10 +175,10 @@ void ItemLocation::SaveEmptyItemList(Gff4::BlockRef *ref, unsigned int fieldId)
 void ItemLocation::MakeAllItemsDroppable(int unused)
 {
     ItemIteratorHandle it(this);
-    for (; IterValid(it); IterNext(it))
+    for (; IterValid(it); IteratorNext(it))
     {
-        if (IterCurrent(it))
-            IterCurrent(it)->droppable = true;
+        if (IteratorCurrent(it))
+            IteratorCurrent(it)->droppable = true;
     }
 }
 
@@ -216,7 +205,7 @@ int ItemLocation::CountByTag(const ECBase::ECString &tag)
     ItemIteratorHandle it(this);
     while (IterValid(it))
     {
-        CCItem *item = IterCurrent(it);
+        CCItem *item = IteratorCurrent(it);
         if (item && item->tagText == tag)
         {
             if (item->IsStackable())
@@ -224,7 +213,7 @@ int ItemLocation::CountByTag(const ECBase::ECString &tag)
             else
                 count++;
         }
-        IterNext(it);
+        IteratorNext(it);
     }
     return count;
 }
@@ -239,9 +228,9 @@ ItemMove::~ItemMove()
 void ItemLocation::DestroyAllItems()
 {
     ItemIteratorHandle it(this);
-    for (; IterValid(it); IterNext(it))
+    for (; IterValid(it); IteratorNext(it))
     {
-        CCItem *item = IterCurrent(it);
+        CCItem *item = IteratorCurrent(it);
         if (item != 0)
         {
             if (Remove(item, -1).success)
@@ -266,12 +255,12 @@ void ItemLocation::AppendItemsTo(void *outVector)
         ItemIteratorHandle it(this);
         while (IterValid(it))
         {
-            if (IterCurrent(it))
+            if (IteratorCurrent(it))
             {
-                void *item = IterCurrent(it);
+                void *item = IteratorCurrent(it);
                 out->push_back(item);
             }
-            IterNext(it);
+            IteratorNext(it);
         }
     }
 }
@@ -345,14 +334,14 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count)
         {
             if (!noLimit && out.count >= count)
                 break;
-            if (IterCurrent(iter) != 0)
+            if (IteratorCurrent(iter) != 0)
             {
-                CCItem *a = IterCurrent(iter);
+                CCItem *a = IteratorCurrent(iter);
                 if (a->tagText == tag)
                 {
                     if (iter.handle)
                         iter.handle->Current();
-                    CCItem *item = IterCurrent(iter);
+                    CCItem *item = IteratorCurrent(iter);
                     ItemMove m = Remove(item, remaining);
                     if (m.success)
                     {
@@ -362,7 +351,7 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count)
                     }
                 }
             }
-            IterNext(iter);
+            IteratorNext(iter);
         }
     }
     *(&out.success) = noLimit || remaining == 0;
@@ -552,7 +541,7 @@ ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
                             break;
                         }
                     }
-                    IterNext(it);
+                    IteratorNext(it);
                 }
             }
         }
@@ -764,9 +753,9 @@ ItemMove ItemLocation::MoveAllItems(ItemLocation *src, ItemLocation *dest)
     items.ReserveIfAboveSize(src->ItemLocation::GetItemCount());
     {
         ItemIteratorHandle it(src);
-        for (; IterValid(it); IterNext(it))
+        for (; IterValid(it); IteratorNext(it))
         {
-            item = IterCurrent(it);
+            item = IteratorCurrent(it);
             items.push_back(item);
         }
     }

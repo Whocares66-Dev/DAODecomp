@@ -98,12 +98,6 @@ static inline int GetMoneyTotal(Money *m)
     return m->total.Get();
 }
 
-static inline void AdvanceItem(ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
-}
-
 static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned> &storedIds)
 {
     for (unsigned i = 0; i < storedIds.size(); ++i)
@@ -1740,7 +1734,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     entry.GetStructListField(&equipmentList, Gff4::FieldId::SavegameStorySoFarEquipmentList);
     if (!equipmentList.block)
         return;
-    for (ItemIteratorHandle it(hero->equipment.Get()); it.IsValid() && it.handle; AdvanceItem(it))
+    for (ItemIteratorHandle it(hero->equipment.Get()); it.IsValid() && it.handle; IteratorNext(it))
     {
         if (!it.handle->Current())
             continue;

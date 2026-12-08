@@ -589,17 +589,6 @@ static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
     return it.handle && it.handle->IsValidBool();
 }
 
-static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
-{
-    return it.handle ? it.handle->Current() : 0;
-}
-
-static __forceinline void IteratorNext(const ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
-}
-
 namespace Eclipse
 {
 class IGraphicsInternal;

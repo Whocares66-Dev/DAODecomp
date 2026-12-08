@@ -22,3 +22,15 @@ class ItemIteratorHandle
     ItemLocationKey *CurrentLocation(ItemLocationKey *out) const;
     ItemLocationKey GetLocation();
 };
+
+// The iterator's current item and its step (no item / no step without an iterator).
+__forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
+{
+    return it.handle ? it.handle->Current() : 0;
+}
+
+__forceinline void IteratorNext(const ItemIteratorHandle &it)
+{
+    if (it.handle)
+        it.handle->Next();
+}

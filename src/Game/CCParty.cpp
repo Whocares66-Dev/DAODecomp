@@ -217,17 +217,6 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
     return false;
 }
 
-static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
-{
-    return it.handle ? it.handle->Current() : 0;
-}
-
-static __forceinline void IteratorNext(const ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
-}
-
 static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
 {
     return it.handle ? (unsigned int)it.handle->CurrentId() : (unsigned int)-1;
