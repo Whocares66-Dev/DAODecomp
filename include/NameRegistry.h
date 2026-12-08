@@ -19,6 +19,13 @@ struct Slot
     NameRegistryString name;
     int pad[3];
 };
+// One open-addressing hash slot (12 bytes) of the registry's lookup table.
+struct HashEntry
+{
+    unsigned hash;
+    int kind;
+    int index;
+};
 class NameRegistry
 {
   public:
@@ -62,7 +69,7 @@ class NameRegistry
     int pad8[2];
     Block *blocks;
     int pad14;
-    void *p18;
+    NameRegistryString **p18;
     int pad1c[(0x3c - 0x1c) / 4];
     NameRegistryString names0[0x80];
     int pad6[2];
@@ -80,30 +87,24 @@ class NameRegistry
         unsigned *hashTable;
         unsigned *table;
     };
-    void *ptrFF4;
+    HashEntry *ptrFF4;
     int padFF8[(0x1400 - 0xff8) / 4];
     void *p1400;
     int pad1404[(0x1428 - 0x1404) / 4];
-    union {
-        Item *items;
-        void *p1428;
-    };
+    EntryBC *items;
     int pad142c[(0x143c - 0x142c) / 4];
     Node *arr143c[0x10];
     int unk147c;
-    void *p1480;
+    Entry44 *p1480;
     int pad1484[2];
     NameRegistryString w14;
     Slot *p14a8;
-    void *p14ac;
+    Entry40 *p14ac;
     int pad14b0[(0x14e8 - 0x14b0) / 4];
     NameRegistryString w15;
     int pad1504[(0x1518 - 0x1504) / 4];
     void *p1518;
-    union {
-        NameRegistryString *names;
-        void *p151c;
-    };
+    NameRegistryString *names;
     int pad1520[4];
     NameRegistryString w16;
     int pad154c;

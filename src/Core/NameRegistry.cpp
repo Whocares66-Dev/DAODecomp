@@ -131,7 +131,7 @@ int NameRegistry::RemoveEntry(int kind, int index)
     unsigned hash = 0;
     if (kind == 1)
     {
-        hash = HashName((NameRegistryString *)&items[index]);
+        hash = HashName(&items[index].name0);
     }
     else if (kind == 2)
     {
@@ -144,20 +144,16 @@ int NameRegistry::RemoveEntry(int kind, int index)
 
     unsigned slot = hash & 0x3fff;
     unsigned last = (slot - 1) & 0x3fff;
-    for (; ((*(unsigned *)((int)ptrFF4 + slot * 12) != hash || *(int *)((int)ptrFF4 + slot * 12 + 4) != kind) ||
-            *(int *)((int)ptrFF4 + slot * 12 + 8) != index) &&
-           slot != last;
+    for (; ((ptrFF4[slot].hash != hash || ptrFF4[slot].kind != kind) || ptrFF4[slot].index != index) && slot != last;
          slot = (slot + 1) & 0x3fff)
     {
     }
 
-    int off = slot * 12;
-    if (*(int *)((int)ptrFF4 + off + 4) == kind && *(int *)((int)ptrFF4 + off + 8) == index &&
-        *(unsigned *)((int)ptrFF4 + off) == hash)
+    if (ptrFF4[slot].kind == kind && ptrFF4[slot].index == index && ptrFF4[slot].hash == hash)
     {
-        *(int *)((int)ptrFF4 + off) = 0;
-        *(int *)((int)ptrFF4 + off + 4) = 0;
-        *(int *)((int)ptrFF4 + off + 8) = 0;
+        ptrFF4[slot].hash = 0;
+        ptrFF4[slot].kind = 0;
+        ptrFF4[slot].index = 0;
     }
     return 0;
 }
@@ -170,13 +166,13 @@ void NameRegistry::FreeTables()
     {
         operator delete(p1400);
     }
-    if (p1428 != 0)
+    if (items != 0)
     {
-        delete[] (EntryBC *)p1428;
+        delete[] items;
     }
     if (p1480 != 0)
     {
-        delete[] (Entry44 *)p1480;
+        delete[] p1480;
     }
     for (int i = 0x2e; i >= 0; --i)
     {
@@ -193,13 +189,13 @@ void NameRegistry::FreeTables()
     }
     if (p14ac != 0)
     {
-        delete[] (Entry40 *)p14ac;
+        delete[] p14ac;
         p14ac = 0;
     }
-    if (p151c != 0)
+    if (names != 0)
     {
-        delete[] (NameRegistryString *)p151c;
-        p151c = 0;
+        delete[] names;
+        names = 0;
     }
     if (p1518 != 0)
     {
@@ -211,14 +207,14 @@ void NameRegistry::FreeTables()
 
         for (int i = 0; i < 0x100; ++i)
         {
-            if (((NameRegistryString **)p18)[i] != 0)
+            if (p18[i] != 0)
             {
-                NameRegistryString *e = ((NameRegistryString **)p18)[i];
+                NameRegistryString *e = p18[i];
                 if (e != 0)
                 {
                     delete e;
                 }
-                ((NameRegistryString **)p18)[i] = 0;
+                p18[i] = 0;
             }
         }
         operator delete(p18);
