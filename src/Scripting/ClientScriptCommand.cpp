@@ -52,7 +52,6 @@
 #include "CGameEffect.h"
 #include "CDataArrays.h"
 #include "CGameObjectArray.h"
-#include "EquipSlotKey.h"
 #include "CreatureProperties.h"
 #include "CreatureProperty.h"
 #include "Orders.h"
@@ -502,7 +501,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "ObjectTimer.h"
 #include "CAIEvent.h"
 #include "VfxManager.h"
-#include "ECStack.h"
 
 // The exe calls these list members out of line.
 template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair(); // 0x005389F0
@@ -3100,15 +3098,15 @@ int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
         {
             v.pair[0] = ScriptConst::INVENTORY_SLOT_BITE;
             v.pair[1] = defaultSlot;
-            EquipSlotKey key(v.pair);
-            item = attr->Get()->GetItemAt(*(const ItemLocationKey *)&key);
+            ItemLocationKey key(v.pair);
+            item = attr->Get()->GetItemAt(key);
         }
         if (!item)
         {
             v.pair[0] = v.type;
             v.pair[1] = v.slot;
-            EquipSlotKey key(v.pair);
-            item = attr->Get()->GetItemAt(*(const ItemLocationKey *)&key);
+            ItemLocationKey key(v.pair);
+            item = attr->Get()->GetItemAt(key);
             if (!item)
                 goto end;
         }
@@ -3950,7 +3948,7 @@ int ClientScriptCommand::COMMANDMOVETOOBJECT(int commandId, int argumentCount)
     if (g_VirtualMachine->StackPushEngineStructure(ScriptType::Command - ScriptType::EngineStructure, current.value) ==
         0)
         return VMError::StackOverflow;
-    ((CommandPool *)(this))->ReleaseCommand(&held);
+    ReleaseCommand(&held);
     return 0;
 }
 

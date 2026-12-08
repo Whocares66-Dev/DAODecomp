@@ -36,7 +36,6 @@ class ResourceMap : public ECBase::ECHashMap<ECBase::ECString *, Resource *>
 {
   public:
     void GetFirst(Cursor &cursor);                 // 0x004CD5E0
-    void Advance(Cursor &cursor);                  // 0x0084CBF0
     Resource **Find(ECBase::ECString *const &key); // 0x004CEF10: the value's address, or the default's
     void Remove(ECBase::ECString *const &key);     // 0x004CEF80: erases the entry and deletes its resource
     bool Add(ECBase::ECString *const &key, Resource *const &val); // 0x004D0030

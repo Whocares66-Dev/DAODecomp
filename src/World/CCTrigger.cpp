@@ -95,7 +95,6 @@ static inline float LengthXYZ(__m128 v)
     return sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
 }
 
-#include "ECStack.h"
 #include <list>
 
 template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
@@ -955,8 +954,7 @@ void CCTriggerAudioReverb::OnExit(bool controlled)
             unsigned int v = CGameObject_data.Get();
             area->reverbStack.ListRemoveValue(&v);
             ECBase::ECList<unsigned int>::Cursor it;
-            static_cast<ECStack<unsigned int> *>(static_cast<ECBase::ECList<unsigned int> *>(&area->reverbStack))
-                ->Top(&it);
+            area->reverbStack.Top(&it);
             if (it.second)
             {
                 unsigned int *p = area->reverbStack.DerefValidListIterator(&it);

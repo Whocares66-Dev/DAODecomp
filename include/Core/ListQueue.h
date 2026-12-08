@@ -27,6 +27,12 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     // 0x0079A190 (<int>, Core::DerefValidListIterator<int>): dereferences a valid
     // list cursor, else returns fallback.
     T *DerefValidListIterator(Cursor *cursor);
+    // 0x00469870: points the cursor at the last element and returns it; on an
+    // empty queue the cursor is marked invalid and the fallback is returned
+    T *Top(Cursor *cursor);
+    // 0x00649CF0 (<CAIEvent*>, ClientAIMaster::AddEventLater): inserts value
+    // after a valid position, else appends; returns the new element's position
+    Cursor InsertListElementAfter(const T &value, const Cursor &position);
     // 0x0080E2F0 (<void*>, the address library's ListQueue<?>::DeleteAll): frees
     // every element with operator delete, then clears the list; ecx is the queue
     // (AnimationManager::ClearEvents 0x0080E3A0 passes one of the manager's two
@@ -80,5 +86,18 @@ template <class T> void ListQueue<T>::ListRemoveValue(const T *value)
 template <class T> __declspec(noinline) T *ListQueue<T>::DerefValidListIterator(Cursor *cursor)
 {
     return cursor->second ? &*cursor->first : &this->defaultValue;
+}
+
+template <class T> __declspec(noinline) T *ListQueue<T>::Top(Cursor *cursor)
+{
+    if (this->empty())
+    {
+        cursor->second = false;
+        return &this->defaultValue;
+    }
+    cursor->first = this->end();
+    --cursor->first;
+    cursor->second = true;
+    return &*cursor->first;
 }
 } // namespace Core

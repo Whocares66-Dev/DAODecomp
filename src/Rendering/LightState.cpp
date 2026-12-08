@@ -14,6 +14,7 @@
 #include <math.h>
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "Renderer/ObjectNodeLightReference.h"
 #include "TexManager/TextureManager.h"
@@ -400,9 +401,8 @@ void Renderer::LightState::Fill(float *ambient)
             LightSlot *const &slot = ambientGroup[i];
             if (slot->light.target)
             {
-                // ObjectNodeAmbientLight::Color is ICF-folded with ObjectNodePointLight::Color (0x0053CD90).
-                GraphicsStructures::ObjectNodePointLight *light =
-                    static_cast<GraphicsStructures::ObjectNodePointLight *>(slot->light.Get()->node);
+                GraphicsStructures::ObjectNodeAmbientLight *light =
+                    static_cast<GraphicsStructures::ObjectNodeAmbientLight *>(slot->light.Get()->node);
                 Math::Vector4f color(0, 0, 0, 0);
                 light->Color(&color.x);
                 AddVector(lightParams[4], color.x, color.y);

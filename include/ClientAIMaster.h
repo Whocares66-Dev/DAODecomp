@@ -29,14 +29,7 @@ class ClientAIMaster
     int AddEventNow(int day, int time, int caller, int target, int kind,
                     void *state); // 0x00649E40
     int AddEventLater(int day, int time, int caller, int target, int kind,
-                      void *state); // 0x00649FA0
-    // The address library's name; AddEventLater 0x0064A0B6 calls it with ecx =
-    // &delayedEvents (the list is its this).
-    template <class T>
-    typename ECBase::ECList<T>::Cursor InsertListElementAfter(
-        const T &value,
-        const typename ECBase::ECList<T>::Cursor &position); // 0x00649CF0
-
+                      void *state);                    // 0x00649FA0
     Core::ListQueue<unsigned int> objectIds;           // +0x0 structs.csv
     ECBase::ECList<unsigned int>::Cursor walkCursor;   // +0x10: Update 0x0064A2D0 walks objectIds with it (GetFirst
                                                        // / GetNext_0xC take &walkCursor)

@@ -10,7 +10,6 @@
 #include "CProjectileManager.h"
 #include "VfxManager.h"
 #include "Animation/AnimationManager.h"
-#include "ECStack.h"
 class CVirtualMachineScript;
 class CGameObject;
 
@@ -146,22 +145,19 @@ template __declspec(noinline) void std::list<CAIEvent *>::push_front(CAIEvent *c
 
 // FUNCTION: 0x00649CF0
 template <>
-ECBase::ECList<CAIEvent *>::Cursor ClientAIMaster::InsertListElementAfter<CAIEvent *>(
-    CAIEvent *const &value, const ECBase::ECList<CAIEvent *>::Cursor &position)
+Core::ListQueue<CAIEvent *>::Cursor Core::ListQueue<CAIEvent *>::InsertListElementAfter(CAIEvent *const &value,
+                                                                                        const Cursor &position)
 {
-    // This specialization family receives the queue address in ecx.
-    typedef ECBase::ECList<CAIEvent *> List;
-    List &list = reinterpret_cast<List &>(*this);
-    List::Cursor result;
+    Cursor result;
     if (position.second)
     {
         result.first = position.first;
         ++result.first;
-        result.first = list.insert(result.first, value);
+        result.first = insert(result.first, value);
         goto done;
     }
-    list.push_back(value);
-    result.first = list.end();
+    push_back(value);
+    result.first = end();
     --result.first;
 done:
     result.second = true;
@@ -233,8 +229,7 @@ int ClientAIMaster::AddEventLater(int day, int time, int caller, int target, int
     ev->kind = kind;
     ev->data = state;
     int inserted = 0;
-    // Top and InsertListElementAfter both receive the queue as their this pointer.
-    reinterpret_cast<ECStack<CAIEvent *> &>(delayedEvents).Top(&pos);
+    delayedEvents.Top(&pos);
     while (pos.second && !inserted)
     {
         CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.defaultValue;
@@ -243,7 +238,7 @@ int ClientAIMaster::AddEventLater(int day, int time, int caller, int target, int
         EC::WorldTimer *timer = g_clientExoApp->worldTimer;
         if (timer->CompareTimes(curDay, curMs, day, time) == -1)
         {
-            reinterpret_cast<ClientAIMaster &>(delayedEvents).InsertListElementAfter(ev, pos);
+            delayedEvents.InsertListElementAfter(ev, pos);
             inserted = 1;
         }
         else

@@ -51,7 +51,6 @@ template <class T> class ECList : public std::list<T>
     Cursor *erase(void *out, Cursor *position);
     Cursor erase(Cursor *position); // 0x0062ABC0
     T *GetNext_0xC(Cursor *cursor); // 0x0071C190
-    void Advance(int *pos);         // 0x0084CBF0
     bool Contains(void *value);     // 0x00538ED0
     // 0x00649DB0 (<CAIEvent*>, ret 0xC): inserts value before a valid position,
     // else appends; returns the new element's position (valid) through the hidden
@@ -136,26 +135,6 @@ template <class T> __declspec(noinline) typename ECList<T>::Cursor *ECList<T>::e
     Cursor *result = static_cast<Cursor *>(out);
     *result = erased;
     return result == position ? position : result;
-}
-
-template <class T> __declspec(noinline) void ECList<T>::Advance(int *pos)
-{
-    // 0x0084CBF0 is ECHashMap/StringMap::Advance (std::list at +0x4 after traits).
-    // SmartData::MapMemberIteratorImpl::MoveNext casts its ECHashMap* to ECList<int>*.
-    struct HashListLayout
-    {
-        int traits;
-        std::list<T> list;
-    };
-    Cursor *cursor = reinterpret_cast<Cursor *>(pos);
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == reinterpret_cast<HashListLayout *>(this)->list.end())
-        {
-            cursor->second = false;
-        }
-    }
 }
 
 template <class T> __declspec(noinline) bool ECList<T>::Contains(void *value)

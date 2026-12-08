@@ -1,6 +1,5 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/SQProgramBuilderXML2.h"
-#include "ECStack.h"
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
@@ -237,8 +236,8 @@ void Renderer::SQProgramBuilderXML2::ParseKeepDepth()
 // FUNCTION: 0x004728D0
 int Renderer::SQProgramBuilderXML2::GetCurrentState()
 {
-    ECStack<int>::Cursor key;
-    int *p = reinterpret_cast<ECStack<int> *>(&items)->Top(&key);
+    Core::ListQueue<int>::Cursor key;
+    int *p = items.Top(&key);
     return *p;
 }
 

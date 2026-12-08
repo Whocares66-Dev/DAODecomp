@@ -80,7 +80,6 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMes
 #include "Graphics/ISceneInstance.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECList.h"
-#include "ECStack.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/IAttribute.h"
 #include "SmartData/SmartObject.h"
@@ -160,7 +159,7 @@ Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 extern CClientOptions *g_ClientOptions;
 
@@ -2522,12 +2521,12 @@ int GameModeExplore::GetHostileTargetOfCreature(CCCreature *creature)
     {
         return -1;
     }
-    ECStack<int> *list = (ECStack<int> *)&obj->commandQueue;
+    Core::ListQueue<Command *> *list = &obj->commandQueue;
     if (!obj->commandQueue.empty())
     {
-        ECBase::ECList<int>::Cursor it;
-        int *p = list->Top(&it);
-        Command *cmd = (Command *)*p;
+        Core::ListQueue<Command *>::Cursor it;
+        Command **p = list->Top(&it);
+        Command *cmd = *p;
         if (it.second)
         {
             do
@@ -2551,7 +2550,7 @@ int GameModeExplore::GetHostileTargetOfCreature(CCCreature *creature)
                     }
                 }
                 p = list->GetPrev(&it);
-                cmd = (Command *)*p;
+                cmd = *p;
             } while (it.second);
         }
     }

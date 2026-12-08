@@ -120,7 +120,6 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "SubActionProgress.h"
 #include "CreatureProperty.h"
 #include "PartLookAtController.h"
-#include "ECStack.h"
 #include "CurrentActionQueue.h"
 #include "SubAction.h"
 #include <dao_x87.h>
@@ -7993,11 +7992,11 @@ void CCCreature::UpdateMovementSoundState(float dt)
 // FUNCTION: 0x006AD9A0
 bool CCCreature::GetMoveToLocationTarget(Math::Vector4f *targetOut)
 {
-    ECStack<Command *> *st = static_cast<ECStack<Command *> *>(static_cast<ECBase::ECList<Command *> *>(&commandQueue));
+    Core::ListQueue<Command *> *st = &commandQueue;
     Command *cmd;
     if (!commandQueue.empty())
     {
-        ECStack<Command *>::Cursor pr;
+        Core::ListQueue<Command *>::Cursor pr;
         Command *v = *st->Top(&pr);
         if (pr.second)
         {
@@ -9125,6 +9124,7 @@ static __forceinline void SetModelGoreParameter(Graphics::MaterialObjectInstance
     mo->SetFloatParameter(&name, value, false);
 }
 
+// NONMATCHING: 4 bytes differ; declaration-count tie: edi and ebp spill to [esp+0x20]/[esp+0x1c] (exe: [esp+0x1c]/[esp+0x20])
 // FUNCTION: 0x006B19B0
 bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
 {

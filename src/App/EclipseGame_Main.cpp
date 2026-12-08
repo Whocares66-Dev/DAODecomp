@@ -59,7 +59,6 @@ inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
 #include "GUI/DragonAgeGUISystem.h"
 #include "Eclipse/PlatformWin32.h"
 #include "ECFileAccess/FileAccess.h"
-#include "ECStack.h"
 #include "Graphics/IMoviePlayer.h"
 #include "MusicController.h"
 #include "AddInsManager.h"
@@ -1435,7 +1434,7 @@ void EclipseGame::DestroyScene(Graphics::ISceneInstance *scene)
                 scenes.erase(&it);
                 if (bl)
                 {
-                    void **top = static_cast<ECStack<void *> &>(static_cast<ECBase::ECList<void *> &>(scenes)).Top(&it);
+                    void **top = scenes.Top(&it);
                     Graphics::ISceneInstance *v = *(Graphics::ISceneInstance *volatile *)top;
                     g_graphics->SetCurrentScene(v);
                 }

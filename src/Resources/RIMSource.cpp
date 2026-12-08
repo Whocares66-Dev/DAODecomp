@@ -660,7 +660,7 @@ void ECResMan::RIMSource::LoadTextures()
                         }
                     }
                 }
-                map.Advance(it);
+                map.Advance(&it);
             }
         }
         ::operator delete(ptrE8);
@@ -802,12 +802,6 @@ int ECResMan::RIMSource::Execute(float dt)
     }
 early:
     return status;
-}
-
-// Folded with the StringMap cursor advance in FacialAnimationManager.cpp (0x0084CBF0).
-inline __declspec(noinline) void ECResMan::ResourceMap::Advance(Cursor &cursor)
-{
-    Next(cursor);
 }
 
 // FUNCTION: 0x00ACEC70 `dynamic initializer for 'ECResMan::RIMSource::s_infinity''

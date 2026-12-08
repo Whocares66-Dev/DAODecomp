@@ -230,7 +230,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "GameModeLoadingState.h"
 #include "AnimEvent.h"
 #include "CommandParameterBlock.h"
-#include "EquipSlotKey.h"
 #include "CSAreaList.h"
 #include "CResIFO.h"
 #include "SharedCharacterStage.h"
@@ -267,7 +266,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "AbilityInstance.h"
 #include "GuiAbilityRecords.h"
 #include "QuickslotEntry.h"
-#include "ECStack.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
@@ -3599,14 +3597,12 @@ int ScriptCommand::ISPRC(int, int)
 
 // From src/Game/0x00652340_EquipSlotKey_EquipSlotKey.cpp
 // FUNCTION: 0x00652340
-EquipSlotKey::EquipSlotKey(int *pair)
+ItemLocationKey::ItemLocationKey(int *slotAndSet) : ItemLocationKeyTail(UninitializedItemLocationKey())
 {
-    index = 0;
-    group = 0;
-    slot = pair[0];
-    weaponSet = pair[1];
-    unk10 = -1;
-    unk14 = -1;
+    slot = slotAndSet[0];
+    set = slotAndSet[1];
+    reserved10 = -1;
+    reserved14 = -1;
 }
 
 // FUNCTION: 0x00652370
@@ -14223,15 +14219,15 @@ int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
         {
             v.pair[0] = ScriptConst::INVENTORY_SLOT_BITE;
             v.pair[1] = defaultSlot;
-            EquipSlotKey key1(v.pair);
-            item = body->equipment.Get()->GetItemAt(reinterpret_cast<const ItemLocationKey &>(key1));
+            ItemLocationKey key1(v.pair);
+            item = body->equipment.Get()->GetItemAt(key1);
         }
         if (item == 0)
         {
             v.pair[0] = v.type;
             v.pair[1] = v.slot;
-            EquipSlotKey key2(v.pair);
-            item = body->equipment.Get()->GetItemAt(reinterpret_cast<const ItemLocationKey &>(key2));
+            ItemLocationKey key2(v.pair);
+            item = body->equipment.Get()->GetItemAt(key2);
             if (item == 0)
                 goto end;
         }
@@ -16387,7 +16383,7 @@ int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
 
 // From src/Game/0x0066E3A0_CommandPool_ReleaseCommand.cpp
 // FUNCTION: 0x0066E3A0
-void CommandPool::ReleaseCommand(void *command)
+void CVirtualMachineCmdImplementer::ReleaseCommand(void *command)
 {
     if (*(Command **)command != 0)
     {
@@ -16443,7 +16439,7 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
             table->ForScript_SetLocalCommand(&key, cmd, 0, true);
         }
     }
-    ((CommandPool *)this)->ReleaseCommand(&cmd);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -16519,7 +16515,7 @@ int ScriptCommand::COMMANDATTACK(int, int argc)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, made) == 0)
         return Scripting::VMError::StackOverflow;
-    ((CommandPool *)this)->ReleaseCommand(&cmd);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -16527,7 +16523,6 @@ int ScriptCommand::COMMANDATTACK(int, int argc)
 // FUNCTION: 0x0066E860
 int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
 {
-    CommandPool *self = (CommandPool *)this;
     int value = 0;
     int obj = -1;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
@@ -16559,15 +16554,8 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return Scripting::VMError::StackOverflow;
-    self->ReleaseCommand(&argc);
+    ReleaseCommand(&argc);
     return 0;
-}
-
-// CommandPool::ReleaseCommand (0x0066E3A0) is a __thiscall that ignores ECX
-// and releases through g_clientExoApp->aiMaster->commandHandler->pool.
-static __forceinline void ReleaseCommandSlot(ScriptCommand *self, void *cmd)
-{
-    reinterpret_cast<CommandPool *>(self)->ReleaseCommand(cmd);
 }
 
 // From src/Scripting/0x0066E9D0_ScriptCommand_COMMANDTURN.cpp
@@ -16599,7 +16587,7 @@ int ScriptCommand::COMMANDTURN(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &held);
+    ReleaseCommand(&held);
     return 0;
 }
 
@@ -16616,7 +16604,7 @@ int ScriptCommand::REMOVECOMMAND(int, int)
     CCObject *o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
         o->ForScript_RemoveCommand(cmd->sequence);
-    ReleaseCommandSlot(this, &cmd);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -16632,7 +16620,7 @@ int ScriptCommand::GETCOMMANDTYPE(int, int)
         type = cmd->type;
     if (g_pVirtualMachine->StackPushInteger(type) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &cmd);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -16645,7 +16633,7 @@ int ScriptCommand::GETCOMMANDPRIORITY(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPushInteger(0) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &cmd);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -16664,7 +16652,7 @@ int ScriptCommand::GETCOMMANDINT(int, int)
         value = cmd->data->GetInteger(idx);
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &cmd);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -16683,7 +16671,7 @@ int ScriptCommand::SETCOMMANDINT(int, int)
         return Scripting::VMError::StackUnderflow;
     if (local_c != 0)
         local_c->data->SetInteger(local_4, local_8);
-    ((CommandPool *)this)->ReleaseCommand(&local_c);
+    ReleaseCommand(&local_c);
     return 0;
 }
 
@@ -16702,7 +16690,7 @@ int ScriptCommand::GETCOMMANDFLOAT(int, int)
         result = obj->data->GetFloat(index);
     if (g_pVirtualMachine->StackPushFloat(result) == 0)
         return -638;
-    ((CommandPool *)(this))->ReleaseCommand(&obj);
+    ReleaseCommand(&obj);
     return 0;
 }
 
@@ -16726,7 +16714,7 @@ int ScriptCommand::SETCOMMANDFLOAT(int, int)
         cs->data->SetFloat(idx, f);
     if (g_pVirtualMachine->StackPushEngineStructure(2, cs) == 0)
         return -638;
-    reinterpret_cast<CommandPool *>(this)->ReleaseCommand(&cs);
+    ReleaseCommand(&cs);
     return 0;
 }
 
@@ -16745,7 +16733,7 @@ int ScriptCommand::GETCOMMANDOBJECT(int, int)
         value = local8->data->GetObject(local4);
     if (g_pVirtualMachine->StackPushObject(value) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &local8);
+    ReleaseCommand(&local8);
     return 0;
 }
 
@@ -16769,7 +16757,7 @@ int ScriptCommand::SETCOMMANDOBJECT(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, local_c) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &local_c);
+    ReleaseCommand(&local_c);
     return 0;
 }
 
@@ -16788,7 +16776,6 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
     int mode = 1;
     int flag = defaults.flag;
     CScriptLocation *args;
-    CommandPool *self = (CommandPool *)this;
     if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&args) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
@@ -16827,7 +16814,7 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
         delete args;
         args = 0;
     }
-    self->ReleaseCommand(&held);
+    ReleaseCommand(&held);
     return 0;
 }
 
@@ -16870,7 +16857,7 @@ int ScriptCommand::COMMANDMOVETOOBJECT(int, int)
 
     if (g_pVirtualMachine->StackPushEngineStructure(2, command) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &command);
+    ReleaseCommand(&command);
     return 0;
 }
 
@@ -16906,7 +16893,7 @@ int ScriptCommand::COMMANDMOVEAWAYFROMOBJECT(int, int)
 
     if (g_pVirtualMachine->StackPushEngineStructure(2, command) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &command);
+    ReleaseCommand(&command);
     return 0;
 }
 
@@ -16947,7 +16934,7 @@ int ScriptCommand::COMMANDFLY(int, int argc)
         delete loc;
         loc = 0;
     }
-    ReleaseCommandSlot(this, &command);
+    ReleaseCommand(&command);
     return 0;
 }
 
@@ -16977,7 +16964,7 @@ int ScriptCommand::COMMANDUSEOBJECT(int, int)
 
     if (g_pVirtualMachine->StackPushEngineStructure(2, command) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &command);
+    ReleaseCommand(&command);
     return 0;
 }
 
@@ -17018,7 +17005,7 @@ int ScriptCommand::CommandEquipOrUnequipItem(int argc, int unused)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, made) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &cmd);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -17026,7 +17013,6 @@ int ScriptCommand::CommandEquipOrUnequipItem(int argc, int unused)
 // FUNCTION: 0x0066FA20
 int ScriptCommand::COMMANDSWITCHWEAPONSET(int, int)
 {
-    CommandPool *pool = (CommandPool *)this;
     int value;
     if (g_pVirtualMachine->StackPopInteger(&value) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -17039,7 +17025,7 @@ int ScriptCommand::COMMANDSWITCHWEAPONSET(int, int)
     cmd->data = arr;
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return Scripting::VMError::StackOverflow;
-    pool->ReleaseCommand(&ref);
+    ReleaseCommand(&ref);
     return 0;
 }
 
@@ -17070,7 +17056,7 @@ int ScriptCommand::CommandSheatheOrUnsheatheWeapons(int param_1, int argc)
     cmd->data = arr;
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return Scripting::VMError::StackOverflow;
-    ((CommandPool *)this)->ReleaseCommand(&held);
+    ReleaseCommand(&held);
     return 0;
 }
 
@@ -17133,7 +17119,7 @@ int ScriptCommand::COMMANDPLAYANIMATION(int, int argc)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, command.value) == 0)
         return Scripting::VMError::StackOverflow;
-    ((CommandPool *)this)->ReleaseCommand(&holder);
+    ReleaseCommand(&holder);
     return 0;
 }
 
@@ -17162,7 +17148,7 @@ int ScriptCommand::COMMANDWAIT(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, current.value) == 0)
         return Scripting::VMError::StackOverflow;
-    ((CommandPool *)this)->ReleaseCommand(&saved);
+    ReleaseCommand(&saved);
     return 0;
 }
 
@@ -17193,7 +17179,7 @@ int ScriptCommand::COMMANDJUMPTOOBJECT(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, current.value) == 0)
         return Scripting::VMError::StackOverflow;
-    ((CommandPool *)self)->ReleaseCommand(rel);
+    self->ReleaseCommand(rel);
     return 0;
 }
 
@@ -17240,7 +17226,7 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
         delete params;
         params = 0;
     }
-    ReleaseCommandSlot(self, cmds);
+    self->ReleaseCommand(cmds);
     return 0;
 }
 
@@ -17285,7 +17271,7 @@ int ScriptCommand::COMMANDUSEABILITY(int, int)
 
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &cmd);
+    ReleaseCommand(&cmd);
     return Scripting::VMError::Success;
 }
 
@@ -17309,7 +17295,7 @@ int ScriptCommand::COMMANDDOFUNCTION(int, int)
     if (!g_pVirtualMachine->StackPushEngineStructure(2, command))
         return Scripting::VMError::StackOverflow;
     if (command)
-        ReleaseCommandSlot(this, &command);
+        ReleaseCommand(&command);
     return 0;
 }
 
@@ -17336,7 +17322,7 @@ int ScriptCommand::COMMANDDOEVENT(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, command) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommandSlot(this, &command);
+    ReleaseCommand(&command);
     return 0;
 }
 
@@ -18306,7 +18292,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         ::operator delete(old);
         arr = 0;
     }
-    ((CommandPool *)this)->ReleaseCommand(&cmd);
+    ReleaseCommand(&cmd);
     return 0;
 }
 

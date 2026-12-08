@@ -81,8 +81,6 @@ class Sphere;
 class RoomMask;
 class IRoomLayout;
 class KDCreatureBranch;
-class ECStackInt;
-template <class T> class ECStack;
 class ExploredAreaMap;
 class ObjectTimer;
 class CPhysicsTriggerReport;

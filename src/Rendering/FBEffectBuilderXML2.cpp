@@ -6,7 +6,6 @@
 typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > EffectString;
 
 #include "Renderer/FBEffectBuilderXML2.h"
-#include "ECStack.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/FrameBufferFilter.h"
@@ -32,7 +31,7 @@ void __cdecl QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECStri
                                   const ECBase::ECString &effect);
 } // namespace Renderer
 
-// FUNCTION: 0x00469870 ECStack<int>::Top
+// FUNCTION: 0x00469870 Core::ListQueue<int>::Top
 
 // FUNCTION: 0x004698E0
 Renderer::FBEffectBuilderXML2::~FBEffectBuilderXML2()
@@ -46,10 +45,8 @@ int Renderer::FBEffectBuilderXML2::PopState()
     if (!items.empty())
     {
         int previous = items.PopBack();
-        ECStack<int>::Cursor cursor;
-        // The exe passes the same list storage to the stack cursor accessor.
-        ECBase::ECList<int> &stackList = items;
-        stateValue = *static_cast<ECStack<int> &>(stackList).Top(&cursor);
+        Core::ListQueue<int>::Cursor cursor;
+        stateValue = *items.Top(&cursor);
         return previous;
     }
     return 10;
