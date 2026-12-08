@@ -66,14 +66,6 @@ inline GraphicsStructures::ClothAttachment &GetElement(
     return ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default;
 }
 
-struct Vec3
-{
-    float x, y, z;
-    Vec3(const float *p) : x(p[0]), y(p[1]), z(p[2])
-    {
-    }
-};
-
 namespace Physics
 {
 NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
@@ -296,7 +288,7 @@ bool Physics::PhysicsCloth::CreateNxCloth()
     desc.attachmentTearFactor = description->attachmentTearFactor;
     desc.solverIterations = (unsigned)const_cast<const int &>(description->solverIterations);
     {
-        Vec3 extAccel(&description->externalAccelerationX);
+        NxVec3 extAccel(&description->externalAccelerationX);
         desc.externalAcceleration = ToNxVec3(&extAccel.x);
     }
     desc.wakeUpCounter = description->wakeUpCounter;

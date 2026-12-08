@@ -413,12 +413,11 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
     {
         NxSphere sphere;
         shape->isSphere()->getWorldSphere(sphere);
-        AlignedNxVec3 center = {FromNxV(sphere.center)};
+        Vector3f center = ToNxVec3(sphere.center);
         float radius = sphere.radius;
-        Vector3f point = *(const Vector3f *)&center +
-                         (*GetGeodesicSphere()->GetRandomVertex() * radius);
+        Vector3f point = center + (*GetGeodesicSphere()->GetRandomVertex() * radius);
         *outPoint = point;
-        *outNormal = Vector3::Normalized(point - *(const Vector3f *)&center);
+        *outNormal = Vector3::Normalized(point - center);
     }
     else
     {

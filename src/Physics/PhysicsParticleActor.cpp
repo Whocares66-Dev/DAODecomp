@@ -346,15 +346,11 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         out->z = z.z;
         return out;
     }
-    struct __declspec(align(16)) AlignedNxVec3
-    {
-        NxVec3 v;
-    };
     if (shape->isBox())
     {
         NxBoxShape *box = shape->isBox();
-        AlignedNxVec3 a = {ToNxVec3(box->getGlobalPosition().get())};
-        AlignedNxVec3 b = {ToNxVec3(box->getDimensions().get())};
+        Vector3f a = ToNxVec3(box->getGlobalPosition());
+        Vector3f b = ToNxVec3(box->getDimensions());
         static unsigned int s_randomSeed;
         unsigned int c1 = s_randomSeed * 0x343fd + 0x269ec3;
         unsigned int c2 = c1 * 0x343fd + 0x269ec3;
@@ -363,9 +359,9 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         int r3 = (c3 >> 16) & 0x7fff;
         int r2 = (c2 >> 16) & 0x7fff;
         int r1 = (c1 >> 16) & 0x7fff;
-        out->x = (float)(r3 * 6.103701889514923e-05 - 1.0) * b.v.x + a.v.x;
-        out->y = (float)(r2 * 6.103701889514923e-05 - 1.0) * b.v.y + a.v.y;
-        out->z = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * b.v.z + a.v.z;
+        out->x = (float)(r3 * 6.103701889514923e-05 - 1.0) * b.x + a.x;
+        out->y = (float)(r2 * 6.103701889514923e-05 - 1.0) * b.y + a.y;
+        out->z = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * b.z + a.z;
         return out;
     }
     if (shape->isSphere())
@@ -373,7 +369,7 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         Vector3f tmp(0.0f, 0.0f, 0.0f);
         NxSphere sphere;
         shape->isSphere()->getWorldSphere(sphere);
-        AlignedNxVec3 center = {ToNxVec3(&sphere.center.x)};
+        Vector3f center = ToNxVec3(sphere.center);
         float radius = sphere.radius;
         float rnd = RandomUnitFloat();
         Vector3f *v = GetGeodesicSphere()->GetRandomVertex();
@@ -381,7 +377,7 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         tmp.x = v->x * k;
         tmp.y = v->y * k;
         tmp.z = v->z * k;
-        out->simd = _mm_add_ps(_mm_load_ps(&center.v.x), tmp.simd);
+        out->simd = _mm_add_ps(center.simd, tmp.simd);
         return out;
     }
     const Vector3f &z = Vector3f::Zero();
