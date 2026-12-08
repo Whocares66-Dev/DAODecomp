@@ -32,9 +32,9 @@ extern float s_unusedArgument;
 static inline void CopyBounds(Math::AABB &dest, Math::AABB *world)
 {
     dest.CollisionObject::operator=(*world);
-    *(__m128 *)&dest.min = *(const __m128 *)&world->min;
-    *(__m128 *)&dest.max = *(const __m128 *)&world->max;
-    *(__m128 *)&dest.center = *(const __m128 *)&world->center;
+    dest.min.v = world->min.v;
+    dest.max.v = world->max.v;
+    dest.center.v = world->center.v;
 }
 
 #include "Renderer/LightManagerDefault.h"
@@ -388,7 +388,7 @@ void BlurPartition(int index)
 {
     if (g_graphicsDetailLevel >= 2 && index == 0 && (s_flags & 3) != 0)
     {
-        FrameBufferStage *stage = static_cast<FrameBufferStage *>(s_partitions->blurStage);
+        FrameBufferStage *stage = s_partitions->blurStage;
         stage->RunOwnEvent();
     }
 }
@@ -479,8 +479,8 @@ Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
 Math::Matrix4x4f *__cdecl Math::Matrix4x4f::Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b)
 {
     int d = (int)out - (int)a;
-    const __m128 *pa = (const __m128 *)a;
-    const __m128 *pb = (const __m128 *)b;
+    const __m128 *pa = a->row;
+    const __m128 *pb = b->row;
     for (int i = 0; i < 4; ++i)
     {
         __m128 *po = (__m128 *)((char *)out + ((char *)pa - (char *)a));
@@ -521,9 +521,9 @@ void Renderer::ShadowMaps::Partition::Reset()
 {
     sliceStart = 0.0f;
     sliceEnd = 1.0f;
-    projection = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-    projectionView = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-    textureMatrix = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    projection = *Math::Matrix4x4f::GetIdentity();
+    projectionView = *Math::Matrix4x4f::GetIdentity();
+    textureMatrix = *Math::Matrix4x4f::GetIdentity();
     shadowTarget = 0;
     clearFilter = 0;
     previousBoundsValid = false;
@@ -601,10 +601,10 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
     Math::Matrix4x4f m;
     Math::Matrix4x4f *p = Math::Matrix4x4f::Multiply(&m, &projection, &s_lightViewMatrix);
     Math::Matrix4x4f *pv = &projectionView;
-    *(__m128 *)&pv->m[0] = *(__m128 *)&p->m[0];
-    *(__m128 *)&pv->m[4] = *(__m128 *)&p->m[4];
-    *(__m128 *)&pv->m[8] = *(__m128 *)&p->m[8];
-    *(__m128 *)&pv->m[12] = *(__m128 *)&p->m[12];
+    pv->row[0] = p->row[0];
+    pv->row[1] = p->row[1];
+    pv->row[2] = p->row[2];
+    pv->row[3] = p->row[3];
 
     float f = (float)static_cast<unsigned int>(shadowTarget->width);
     float a = (float)(0.5 / f + 0.5);
@@ -612,10 +612,10 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
 
     Math::Matrix4x4f r;
     p = Math::Matrix4x4f::Multiply(&r, &m.operator=(d), pv);
-    *(__m128 *)&textureMatrix.m[0] = *(__m128 *)&p->m[0];
-    *(__m128 *)&textureMatrix.m[4] = *(__m128 *)&p->m[4];
-    *(__m128 *)&textureMatrix.m[8] = *(__m128 *)&p->m[8];
-    *(__m128 *)&textureMatrix.m[12] = *(__m128 *)&p->m[12];
+    textureMatrix.row[0] = p->row[0];
+    textureMatrix.row[1] = p->row[1];
+    textureMatrix.row[2] = p->row[2];
+    textureMatrix.row[3] = p->row[3];
 }
 
 // From src/Core/0x004524D0_Math_Matrix4x4f_OrthographicOffCenter.cpp
@@ -623,7 +623,7 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
 void __cdecl Math::Matrix4x4f::OrthographicOffCenter(float *out, float left, float right, float bottom, float top,
                                                      float zNear, float zFar)
 {
-    *reinterpret_cast<Matrix4x4f *>(out) = *static_cast<const Matrix4x4f *>(GetIdentity());
+    *reinterpret_cast<Matrix4x4f *>(out) = *GetIdentity();
     out[0] = (float)(2.0 / (right - left));
     out[5] = (float)(2.0 / (bottom - top));
     out[10] = (float)(1.0 / (zFar - zNear));
@@ -785,15 +785,15 @@ void SetLightDirection(float *direction)
 void ResetMatrices()
 {
     Math::Matrix4x4f temp;
-    const Math::Matrix4x4f *identity = static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    const Math::Matrix4x4f *identity = Math::Matrix4x4f::GetIdentity();
     temp.row[0] = identity->row[0];
     temp.row[1] = identity->row[1];
     temp.row[2] = identity->row[2];
     float zero = 0.0f;
     temp.m22 = zero;
     temp.row[3] = identity->row[3];
-    memcpy((void *)&s_shaderBuffer.nearTextureMatrix, &temp, sizeof(temp));
-    memcpy((void *)&s_shaderBuffer.farTextureMatrix, &temp, sizeof(temp));
+    memcpy(s_shaderBuffer.nearTextureMatrix, &temp, sizeof(temp));
+    memcpy(s_shaderBuffer.farTextureMatrix, &temp, sizeof(temp));
     if (g_shadowRangeOverrideSq > zero)
     {
         s_farReachSquared = g_shadowRangeOverrideSq;
@@ -810,7 +810,7 @@ void StopPartition()
         s_flags = s_flags & 0xfffffff7;
         Partition *nearPartition = s_partitions + s_nearPartitionIndex;
         s_currentPartitionIndex = -1;
-        memcpy((void *)&s_shaderBuffer.nearTextureMatrix, &nearPartition->textureMatrix,
+        memcpy(s_shaderBuffer.nearTextureMatrix, &nearPartition->textureMatrix,
                sizeof(s_shaderBuffer.nearTextureMatrix));
         memcpy(&s_shaderBuffer.nearEndPlane[0], &nearPartition->endPlane.normal.x, sizeof(unsigned int));
         memcpy(&s_shaderBuffer.nearEndPlane[1], &nearPartition->endPlane.normal.y, sizeof(unsigned int));
@@ -819,7 +819,7 @@ void StopPartition()
         memcpy(&distance, &nearPartition->endPlane.normal.w, sizeof(distance));
         Math::Matrix4x4f *farMatrix = &s_partitions[s_farPartitionIndex].textureMatrix;
         s_shaderBuffer.nearEndPlane[3] = distance;
-        memcpy((void *)&s_shaderBuffer.farTextureMatrix, farMatrix, sizeof(*farMatrix));
+        memcpy(s_shaderBuffer.farTextureMatrix, farMatrix, sizeof(*farMatrix));
         s_shaderBuffer.farTextureMatrix[15] = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
         g_shadowPartitionActive = false;
     }
@@ -886,9 +886,9 @@ inline __declspec(noinline) Math::AABB &Math::AABB::operator=(const Math::AABB &
 {
     const Math::AABB *s = &source;
     CollisionObject::operator=(source);
-    *(__m128 *)&min = *(__m128 *)&s->min;
-    *(__m128 *)&max = *(__m128 *)&s->max;
-    *(__m128 *)&center = *(__m128 *)&s->center;
+    min.v = s->min.v;
+    max.v = s->max.v;
+    center.v = s->center.v;
     return *this;
 }
 
@@ -1043,7 +1043,7 @@ void Renderer::ShadowMaps::Partition::FitProjection(float *params)
     }
     else
     {
-        __m128 *m = (__m128 *)Math::Matrix4x4f::GetIdentity();
+        __m128 *m = Math::Matrix4x4f::GetIdentity()->row;
         _mm_store_ps(projection.v + 0, m[0]);
         _mm_store_ps(projection.v + 4, m[1]);
         _mm_store_ps(projection.v + 8, m[2]);
