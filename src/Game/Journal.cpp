@@ -125,16 +125,6 @@ static inline unsigned ObjectIdOf(CCObject *object)
 #include "Quaternion.h"
 #include <xmmintrin.h>
 
-static inline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
 #include "Messages/Observer.h"
 #undef GetClassInfo
 #undef RegisterClass

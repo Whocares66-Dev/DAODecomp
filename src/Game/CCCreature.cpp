@@ -553,11 +553,6 @@ static __forceinline MeleeRing::Place *&StoreCornerAndGetPlace(FixedArray<MeleeR
     return places.Data()[index];
 }
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
 unsigned __cdecl RandomBelow(unsigned limit);
 
 inline SoundPlayParams::SoundPlayParams()

@@ -164,11 +164,6 @@ namespace Gff4
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 } // namespace Gff4
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames;

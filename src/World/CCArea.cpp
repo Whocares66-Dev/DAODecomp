@@ -609,16 +609,6 @@ void __cdecl operator delete(void *) throw();
 #include "TintBlock.h"
 #include "Gff4/TypeWord.h"
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
 #include "CCCombatData.h"
 
 static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::Vector4f &fwd)

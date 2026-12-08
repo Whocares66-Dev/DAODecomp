@@ -184,16 +184,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, 
 
 extern const double DAT_00ADE210;
 
-static inline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
 // FUNCTION: 0x00899700
 void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
 {
