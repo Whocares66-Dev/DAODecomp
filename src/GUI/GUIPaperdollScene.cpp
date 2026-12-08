@@ -2773,7 +2773,7 @@ void GUI::GUIPaperdoll::BindToMovie(GuiMovie *movie)
 {
     if (movie == 0)
     {
-        SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture>(movie));
+        SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture>(0));
         return;
     }
     SetTextureHandle(movie->BindRenderTargetImage(L"paperdoll", renderTargetWidth, renderTargetHeight));
@@ -3232,7 +3232,7 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
         m->morphRef.operator=(*model->GetMorphSafePointer());
         screenshotPaperdoll->SetCreature(paperCreature.Get(), false, false, 0);
         {
-            Multithreading::SynchSafePointer<GraphicsStructures::Morph> bc2((void *)0);
+            Multithreading::SynchSafePointer<GraphicsStructures::Morph> bc2(0);
             CCCreature *o3 = paperCreature.Get();
             GetCreatureAppearance(o3)->morphRef.operator=(bc2);
         }

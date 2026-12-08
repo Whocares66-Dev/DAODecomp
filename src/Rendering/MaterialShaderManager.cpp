@@ -71,9 +71,9 @@ template <> Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::~S
     target = 0;
 }
 
-template <> Multithreading::SynchSafePointer<Graphics::MaterialPixelShader>::SynchSafePointer(void *object)
+template <> Multithreading::SynchSafePointer<Graphics::MaterialPixelShader>::SynchSafePointer(Graphics::MaterialPixelShader *object)
 {
-    target = static_cast<Graphics::MaterialPixelShader *>(object);
+    target = object;
     weak = false;
     if (target != 0)
         target->AddHolder(this, false);
