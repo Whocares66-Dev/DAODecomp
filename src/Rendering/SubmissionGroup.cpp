@@ -121,7 +121,7 @@ void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
     unsigned int count = this->size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        Renderer::SubmissionStage *s = (Renderer::SubmissionStage *)static_cast<std::vector<void *> &>(*this)[i];
+        SubmissionStage *s = (SubmissionStage *)static_cast<std::vector<void *> &>(*this)[i];
         if (s != 0)
         {
             s->~SubmissionStage();

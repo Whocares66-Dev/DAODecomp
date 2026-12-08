@@ -313,23 +313,6 @@ wchar_t *AddInItem::s_trimChars = L"\t\n ";
 
 // Out of line in ECString.cpp; declaring avoids an 8-pass std::basic_string::resize chain.
 
-static inline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
-{
-    if (arr.RawFirst() != 0 && n < arr.size())
-        return arr.ElementAt(n);
-    return ECBase::ECDynArray<AddInItem>::s_default;
-}
-
-static inline AddInItem &CheckedOrDefault(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
-{
-    return arr[n];
-}
-
-static inline Offer &CheckedOrDefaultOffer(ECBase::ECDynArray<Offer> &arr, unsigned int n)
-{
-    return arr[n];
-}
-
 static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
@@ -463,10 +446,9 @@ void OfferManager::ApplyTextureQuality(int quality)
         int count = (int)addIns0.InlineSize();
         for (int i = count - 1; i >= 0; --i)
         {
-            if (CheckedOrDefault(addIns0, i).textureQuality != value &&
-                CheckedOrDefault(addIns0, i).isGameVersionCompatible)
+            if (addIns0[i].textureQuality != value && addIns0[i].isGameVersionCompatible)
             {
-                switch (CheckedOrDefault(addIns0, i).offerType)
+                switch (addIns0[i].offerType)
                 {
                 case 0: {
                     ECBase::ECString base(L"core");
@@ -518,13 +500,13 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
     int priority = 200000;
     for (int i = (int)addIns0.InlineSize() - 1; i >= 0; --i)
     {
-        if (AtIndex(addIns0, i).w54.ToLowerAscii() == module->ToLowerAscii())
+        if (addIns0.GetOrDefault(i)->w54.ToLowerAscii() == module->ToLowerAscii())
         {
-            ECBase::ECString name = AtIndex(addIns0, i).w38.ToLowerAscii();
+            ECBase::ECString name = addIns0.GetOrDefault(i)->w38.ToLowerAscii();
             ReplaceAllStr(name, " ", "");
             if (mount != 0)
             {
-                if (!AtIndex(addIns0, i).moduleMounted && AtIndex(addIns0, i).isGameVersionCompatible)
+                if (!addIns0.GetOrDefault(i)->moduleMounted && addIns0.GetOrDefault(i)->isGameVersionCompatible)
                 {
                     bool ok = true;
                     ok &= AddOfferSource(&(addIns0.At(i))->w38, &path, priority, false);
@@ -550,10 +532,10 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
                     (addIns0.At(i))->moduleMounted = 1;
                 }
             }
-            else if (AtIndex(addIns0, i).moduleMounted)
+            else if (addIns0.GetOrDefault(i)->moduleMounted)
             {
                 g_tlkTable->UnloadFile(name);
-                path = AtIndex(addIns0, i).w38 + L"\\" + "module";
+                path = addIns0.GetOrDefault(i)->w38 + L"\\" + "module";
                 ReleaseOfferSource(path + FindAlias("CAMP_OVERRIDE"));
                 ReleaseOfferSource(path + FindAlias("CAMP_PATCH"));
                 ReleaseOfferSource(path + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -562,7 +544,7 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
                 ReleaseOfferSource(path + FindAlias("CAMP_ENV"));
                 ReleaseOfferSource(path + FindAlias("CAMP_DATA"));
                 ReleaseOfferSource(path + L"\\");
-                AtIndex(addIns0, i).moduleMounted = 0;
+                addIns0.GetOrDefault(i)->moduleMounted = 0;
             }
         }
         priority -= 7;
@@ -599,7 +581,7 @@ void OfferManager::SetOfferSeen(int offerId, bool seen)
 {
     for (unsigned i = 0; i < offers.Count(); ++i)
     {
-        Offer &offer = CheckedOrDefaultOffer(offers, i);
+        Offer &offer = offers[i];
         if (offer.moduleId == offerId)
         {
             g_addInsManager.MarkAddInSeen(&offer.contentId, seen);
@@ -640,16 +622,16 @@ bool OfferManager::RegisterAddInSources()
     int priority = 200000;
     for (int i = (int)addIns0.InlineSize() - 1; i >= 0; --i)
     {
-        ECBase::ECString name(AtIndex(addIns0, i).w38);
+        ECBase::ECString name(addIns0.GetOrDefault(i)->w38);
         ReplaceAllStr(name, " ", "");
         ECBase::ECString tlk = name + L"_c";
-        if (!AtIndex(addIns0, i).coreMounted && AtIndex(addIns0, i).isGameVersionCompatible)
+        if (!addIns0.GetOrDefault(i)->coreMounted && addIns0.GetOrDefault(i)->isGameVersionCompatible)
         {
-            switch (AtIndex(addIns0, i).offerType)
+            switch (addIns0.GetOrDefault(i)->offerType)
             {
             case 0:
-                ReleaseOfferSource(AtIndex(addIns0, i).w38);
-                AddOfferSource(&AtIndex(addIns0, i).w38, &(AtIndex(addIns0, i).w38 + L"\\"), priority, true);
+                ReleaseOfferSource(addIns0.GetOrDefault(i)->w38);
+                AddOfferSource(&addIns0.GetOrDefault(i)->w38, &(addIns0.GetOrDefault(i)->w38 + L"\\"), priority, true);
                 ResolveAddInImage(i);
                 g_tlkTable->LoadTables(tlk);
                 break;
@@ -672,7 +654,7 @@ bool OfferManager::RegisterAddInSources()
                 g_tlkTable->LoadTables(tlk);
                 break;
             }
-            AtIndex(addIns0, i).coreMounted = 1;
+            addIns0.GetOrDefault(i)->coreMounted = 1;
         }
         priority -= 7;
     }
@@ -824,7 +806,7 @@ bool OfferManager::GetDecodedOfferTextById(int offerId, ECBase::ECString *out)
 {
     for (unsigned i = 0; i < offers.Count(); ++i)
     {
-        Offer &offer = CheckedOrDefaultOffer(offers, i);
+        Offer &offer = offers[i];
         if (offer.moduleId == offerId)
         {
             GetDecodedOfferText(&offer, *out);
@@ -1738,16 +1720,16 @@ void OfferManager::ReleaseAllOfferSources()
         int i = n - 1;
         do
         {
-            ReleaseOfferSource(AtIndex(addIns0, i).w38);
-            ECBase::ECString name = AtIndex(addIns0, i).w38.ToLowerAscii();
+            ReleaseOfferSource(addIns0.GetOrDefault(i)->w38);
+            ECBase::ECString name = addIns0.GetOrDefault(i)->w38.ToLowerAscii();
             ReplaceAllStr(name, " ", "");
             ECBase::ECString tlk = name + L"_c";
-            if (AtIndex(addIns0, i).offerType == 2 || AtIndex(addIns0, i).offerType == 1)
+            if (addIns0.GetOrDefault(i)->offerType == 2 || addIns0.GetOrDefault(i)->offerType == 1)
             {
-                if (AtIndex(addIns0, i).coreMounted)
+                if (addIns0.GetOrDefault(i)->coreMounted)
                 {
                     g_tlkTable->UnloadFile(tlk);
-                    ECBase::ECString path = AtIndex(addIns0, i).w38 + L"\\" + "core";
+                    ECBase::ECString path = addIns0.GetOrDefault(i)->w38 + L"\\" + "core";
                     ReleaseOfferSource(path + FindAlias("CAMP_OVERRIDE"));
                     ReleaseOfferSource(path + FindAlias("CAMP_PATCH"));
                     ReleaseOfferSource(path + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -1757,10 +1739,10 @@ void OfferManager::ReleaseAllOfferSources()
                     ReleaseOfferSource(path + FindAlias("CAMP_DATA"));
                     ReleaseOfferSource(path + L"\\");
                 }
-                if (AtIndex(addIns0, i).moduleMounted)
+                if (addIns0.GetOrDefault(i)->moduleMounted)
                 {
                     g_tlkTable->UnloadFile(name);
-                    ECBase::ECString path = AtIndex(addIns0, i).w38 + L"\\" + "module";
+                    ECBase::ECString path = addIns0.GetOrDefault(i)->w38 + L"\\" + "module";
                     ReleaseOfferSource(path + FindAlias("CAMP_OVERRIDE"));
                     ReleaseOfferSource(path + FindAlias("CAMP_PATCH"));
                     ReleaseOfferSource(path + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -1770,14 +1752,14 @@ void OfferManager::ReleaseAllOfferSources()
                     ReleaseOfferSource(path + FindAlias("CAMP_DATA"));
                     ReleaseOfferSource(path + L"\\");
                 }
-                if (AtIndex(addIns0, i).offerSourceMounted)
+                if (addIns0.GetOrDefault(i)->offerSourceMounted)
                 {
-                    ReleaseOfferSource(AtIndex(addIns0, i).w38 + L"\\");
+                    ReleaseOfferSource(addIns0.GetOrDefault(i)->w38 + L"\\");
                 }
             }
-            else if (AtIndex(addIns0, i).offerType == 0)
+            else if (addIns0.GetOrDefault(i)->offerType == 0)
             {
-                if (AtIndex(addIns0, i).coreMounted)
+                if (addIns0.GetOrDefault(i)->coreMounted)
                 {
                     g_tlkTable->UnloadFile(tlk);
                     ReleaseOfferSource((addIns0.At(i))->w38);
@@ -1785,9 +1767,9 @@ void OfferManager::ReleaseAllOfferSources()
             }
             ECBase::ECString base(L"core");
             base = base + "\\" + L"textures" + "\\";
-            ReleaseOfferSource(AtIndex(addIns0, i).w38 + "\\" + base + L"patch_" + quality);
-            ReleaseOfferSource(AtIndex(addIns0, i).w38 + "\\" + base + quality);
-            AtIndex(addIns0, i).textureQuality = 0;
+            ReleaseOfferSource(addIns0.GetOrDefault(i)->w38 + "\\" + base + L"patch_" + quality);
+            ReleaseOfferSource(addIns0.GetOrDefault(i)->w38 + "\\" + base + quality);
+            addIns0.GetOrDefault(i)->textureQuality = 0;
         } while (--i >= 0);
     }
     ClearAddInItems();
