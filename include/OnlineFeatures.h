@@ -16,6 +16,7 @@
 #include <stddef.h>
 namespace Fesl { class TxnPacket; }
 namespace Fesl { class SessionSettings; }
+namespace Fesl { class CountryTable; class TextList; }
 namespace Fesl { class AchievementGrantList; }
 namespace Fesl { class TextListInterface; }
 
@@ -125,13 +126,13 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void vf34(int code);
     virtual void OnConnected();                            // 0x0048C5A0
     virtual void OnStoreAvailable();                       // 0x004749A0
-    virtual void OnCountryListReceived(void *countryList); // 0x0047E560
+    virtual void OnCountryListReceived(Fesl::CountryTable *countryList); // 0x0047E560
     virtual void OnTermsOfServiceReceived(void *text);     // 0x00486930
     virtual void OnAccountCreated(int a);                  // 0x004749B0
     virtual void vf4C(int account);
     virtual void vf50();
     virtual void vf54(int value);
-    virtual void OnPersonaListReceived(void *personaList); // 0x0047E780
+    virtual void OnPersonaListReceived(Fesl::TextList *personaList); // 0x0047E780
     virtual void OnPersonaNameSuggested(void *a, void *b); // 0x004749F0
     virtual void vf60(int a, int b, int c);
     virtual void vf64(int a, int b, int c, int d);

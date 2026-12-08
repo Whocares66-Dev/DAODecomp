@@ -1558,14 +1558,14 @@ namespace Fesl
 void ConnectionState12::vf4C()
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
-    void *personas = owner->session->list08;
+    TextList *personas = owner->session->list08;
     ListenerList *targets = owner->overrideListeners;
     if (targets == 0)
     {
         targets = &owner->listeners;
     }
     union {
-        void (ConnectionListener::*m)(void *);
+        void (ConnectionListener::*m)(TextList *);
         ListenerList::Callback1 c;
     } cb = {&ConnectionListener::OnPersonaListReceived};
     targets->Notify1(cb.c, (int)personas);
@@ -3579,7 +3579,7 @@ void Fesl::ConnectionState9::FUN_00435EC0(TxnPacket *field, int unused)
             FUN_004359F0(record, &item, &item);
         static_cast<ConnectionStateMachine *>(dispatcher)
             ->GetListeners()
-            ->Notify1(&ConnectionListener::OnCountryListReceived, static_cast<void *>(record));
+            ->Notify1(&ConnectionListener::OnCountryListReceived, record);
     }
     else
     {
@@ -3809,7 +3809,7 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
     }
     static_cast<ConnectionStateMachine *>(dispatcher)
         ->GetListeners()
-        ->Notify1(&ConnectionListener::OnPersonaListReceived, static_cast<void *>(list));
+        ->Notify1(&ConnectionListener::OnPersonaListReceived, list);
 }
 
 // Processes a response and dispatches the resulting list or error.

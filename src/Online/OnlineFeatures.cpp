@@ -129,6 +129,7 @@ ServiceHubImpl *FUN_0041E250();
 
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TextList.h"
+#include "Fesl/CountryTable.h"
 #include "Fesl/FeslStatService.h"
 #include "Fesl/RankingService.h"
 #include "Fesl/AccountService.h"
@@ -2883,19 +2884,7 @@ namespace
 
 
 
-class FeslCountryList
-{
-  public:
-    virtual int GetCount();
-    virtual char *GetEntry(int index);
-};
 
-class FeslPersonaList
-{
-  public:
-    virtual int vf00();
-    virtual void *vf04(int);
-};
 
 
 
@@ -3298,11 +3287,11 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
 }
 
 // FUNCTION: 0x0047E560
-void OnlineFeatures::OnCountryListReceived(void *countryList)
+void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
 {
     GUI::GUILogin *gui = 0;
     IGUISystem *gs = 0;
-    FeslCountryList *countries = (FeslCountryList *)countryList;
+    Fesl::CountryTable *countries = countryList;
     if (g_clientExoApp != 0)
     {
         gs = g_clientExoApp->guiSystem;
@@ -3323,12 +3312,12 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
             do
             {
                 const char *code;
-                char *entry = countries->GetEntry(i);
-                code = (const char *)(entry + 0x80);
+                Fesl::CountryTable::Entry *entry = countries->GetAt(i);
+                code = entry->code;
                 bool isSel = false;
                 if (ECBase::ECString(code) == selected)
                     isSel = true;
-                gui->AddCountryEntry(code, entry, isSel);
+                gui->AddCountryEntry(code, entry->name, isSel);
                 i = i + 1;
             } while (i < count);
         }
@@ -3342,15 +3331,15 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
 }
 
 // FUNCTION: 0x0047E780
-void OnlineFeatures::OnPersonaListReceived(void *personaList)
+void OnlineFeatures::OnPersonaListReceived(Fesl::TextList *personaList)
 {
-    FeslPersonaList *plist = (FeslPersonaList *)personaList;
+    Fesl::TextList *plist = personaList;
     isLoggedIn = 1;
     loggedIn.Set(true);
     loggingIn.Set(false);
-    if (plist->vf00() > 0)
+    if ((int)plist->GetCount() > 0)
     {
-        FUN_0041E260()->vf22(static_cast<const char *>(plist->vf04(0)));
+        FUN_0041E260()->vf22(plist->GetAt(0));
     }
     else
     {
