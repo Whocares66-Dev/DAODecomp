@@ -247,6 +247,7 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "RimLoadedMessage.h"
 #include "Pathfinding/AreaGridMap.h"
 #include "ClientScriptCommand.h"
+#include "CastRecord.h"
 #include <LocString.h>
 #include "MovementController.h"
 #include "LockerUploadRequest.h"
@@ -1703,20 +1704,6 @@ __forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned in
 }
 
 extern const unsigned int DAT_00AF046C;
-
-struct CCommandRec
-{
-    int unk0;
-    CDataArrays *data;
-};
-
-__declspec(align(16)) struct Vec4Out
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
 
 void __cdecl Free(void *p);
 
@@ -9570,7 +9557,7 @@ int ScriptCommand::SETABILITYRESULT(int, int argc)
     CCObject *obj = g_clientExoApp->GetCreatureById(objId);
     if (obj == 0)
         return 1;
-    CCommandRec *cmd = (CCommandRec *)obj->GetCurrentCommand();
+    Command *cmd = obj->GetCurrentCommand();
     if (cmd == 0)
         return 1;
     {
@@ -9578,20 +9565,20 @@ int ScriptCommand::SETABILITYRESULT(int, int argc)
             int v0 = cmd->data->GetInteger(0);
             int o1 = cmd->data->GetObject(1);
             int o0 = cmd->data->GetObject(0);
-            float *vec = (float *)cmd->data->GetVector(0);
-            Vec4Out tmp;
-            tmp.x = vec[0];
-            tmp.y = vec[1];
-            tmp.z = vec[2];
-            int *p = (int *)((CCCreature *)obj)->GetCastRecord();
+            Math::Vector4f *vec = cmd->data->GetVector(0);
+            Math::Vector4f tmp;
+            tmp.x = vec->x;
+            tmp.y = vec->y;
+            tmp.z = vec->z;
+            CastRecord *p = ((CCCreature *)obj)->GetCastRecord();
             if (p != 0)
             {
-                p[1] = o0;
-                p[0] = v0;
-                p[2] = a;
-                *(__m128 *)(p + 4) = *(__m128 *)&tmp;
-                p[0xf] = o1;
-                p[0x10] = b;
+                p->targetId = o0;
+                p->ability = v0;
+                p->result = a;
+                p->location.v = tmp.v;
+                p->itemId = o1;
+                p->targetHook = b;
             }
             return 0;
         }
