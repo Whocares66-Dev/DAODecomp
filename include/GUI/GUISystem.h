@@ -47,8 +47,8 @@ class GUISystem : public IGUISystem
     virtual void OpenScreen(const ECBase::ECString &name);              // slot 17
     virtual void CloseScreen(const ECBase::ECString &name);             // slot 18
     virtual void HideScreen(const ECBase::ECString &name);              // slot 19
-    virtual void CacheScene(unsigned int id);                           // slot 20
-    virtual void UncacheScene(unsigned int id);                         // slot 21
+    virtual void CacheScene(int id);                                    // slot 20
+    virtual void UncacheScene(int id);                                  // slot 21
     virtual void DisplayStatusMessage(ECBase::ECString *text, unsigned int colour); // slot 23
     virtual GUI::GUIScene *Scene(int key);                              // slot 24
     virtual void SetCursor(ECBase::ECString *name);                     // slot 68

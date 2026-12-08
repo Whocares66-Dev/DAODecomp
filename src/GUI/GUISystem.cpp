@@ -285,7 +285,7 @@ GUI::GUIScene *GUI::GUISystem::Scene(int key)
 // FUNCTION: 0x00523FF0
 void GUI::GUISystem::CloseScreen(const ECBase::ECString &name)
 {
-    unsigned int sceneId = SceneIdByName(name);
+    int sceneId = SceneIdByName(name);
     GUIScene *scene = Scene(sceneId);
     if (scene != 0)
     {
@@ -295,7 +295,7 @@ void GUI::GUISystem::CloseScreen(const ECBase::ECString &name)
         const ECBase::ECString &movie = *scene->filename.GetValueAddress();
         m->StopMovie(movie);
         bool alsoUnload = true;
-        if (cachedSceneIds.VectorContains(reinterpret_cast<const int &>(sceneId)))
+        if (cachedSceneIds.VectorContains(sceneId))
         {
             alsoUnload = false;
         }
@@ -305,12 +305,12 @@ void GUI::GUISystem::CloseScreen(const ECBase::ECString &name)
 
 // From src/GUI/0x00524070_GUI_GUISystem_UncacheScene.cpp
 // FUNCTION: 0x00524070
-void GUI::GUISystem::UncacheScene(unsigned int id)
+void GUI::GUISystem::UncacheScene(int id)
 {
-    unsigned int key = id;
-    if (key != 0xffffffff)
+    int key = id;
+    if (key != -1)
     {
-        cachedSceneIds.RemoveValue(reinterpret_cast<const int &>(id));
+        cachedSceneIds.RemoveValue(id);
         GUIScene *scene = Scene(key);
         if (scene != 0)
         {
@@ -341,14 +341,14 @@ void GUI::GUISystem::AddScene(int id, GUIScene *scene)
 
 // From src/GUI/0x00524140_GUI_GUISystem_CacheScene.cpp
 // FUNCTION: 0x00524140
-void GUI::GUISystem::CacheScene(unsigned int id)
+void GUI::GUISystem::CacheScene(int id)
 {
-    if (id != 0xffffffff)
+    if (id != -1)
     {
-        unsigned int key = id;
-        if (cachedSceneIds.IndexOf(reinterpret_cast<const int &>(id)) == -1)
+        int key = id;
+        if (cachedSceneIds.IndexOf(id) == -1)
         {
-            cachedSceneIds.push_back(reinterpret_cast<const int &>(id));
+            cachedSceneIds.push_back(id);
         }
         GUIScene *scene = Scene(key);
         if (scene != 0)
