@@ -479,7 +479,7 @@ bool LodManager::AcquireObject(unsigned int level, unsigned int id)
     if (level <= 2 && id_00 != 0xffffffff)
     {
         {
-            LodBand *band = (LodBand *)((char *)this + 0x5c + (level * 16 - level) * 4);
+            LodBand *band = &bands[level];
             CCObject *obj = g_clientExoApp->GetObjectById(id_00);
             if (obj != 0 && obj->lodClass < 2)
             {
