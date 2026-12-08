@@ -273,9 +273,9 @@ static inline ECBase::ECString *EffectName(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x00451790
-void Renderer::ShadowMaps::Partition::SetUmbraCameraParameters(void *settings, void *desc)
+void Renderer::ShadowMaps::Partition::SetUmbraCameraParameters(float *settings, PartitionDescription *desc)
 {
-    int size = static_cast<PartitionDescription *>(desc)->mapSize;
+    int size = desc->mapSize;
     umbraCamera->setParameters(size, size, 1, 1.0f, 1.0f);
 }
 
@@ -336,7 +336,7 @@ bool IsEnabled()
 }
 
 // FUNCTION: 0x00451830
-void *GetNearPartition()
+Partition *GetNearPartition()
 {
     if (s_nearPartitionIndex != -1)
     {
@@ -346,7 +346,7 @@ void *GetNearPartition()
 }
 
 // FUNCTION: 0x00451850
-void *GetFarPartition()
+Partition *GetFarPartition()
 {
     if (s_farPartitionIndex != -1)
     {
@@ -356,7 +356,7 @@ void *GetFarPartition()
 }
 
 // FUNCTION: 0x00451870
-void *GetCurrentPartition()
+Partition *GetCurrentPartition()
 {
     if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1)
     {
@@ -376,7 +376,7 @@ unsigned int GetPartitionMask(int index)
 }
 
 // FUNCTION: 0x004518C0
-void GetFrameStamp(int *out)
+void GetFrameStamp(unsigned int *out)
 {
     *out = 0;
     out[1] = s_frameStamp;
@@ -842,17 +842,16 @@ namespace Renderer
 namespace ShadowMaps
 {
 // FUNCTION: 0x00452E90
-void ResolveCasterVisibility(void *value)
+void ResolveCasterVisibility(Partition *partition)
 {
     if (g_pIPartitionUmbraCommander)
     {
-        Partition *partition = static_cast<Partition *>(value);
         if (partition)
         {
             Umbra::Camera *camera = partition->umbraCamera;
             if (camera)
             {
-                GetFrameStamp(reinterpret_cast<int *>(&g_pIPartitionUmbraCommander->partitionMask));
+                GetFrameStamp(&g_pIPartitionUmbraCommander->partitionMask);
                 g_pIPartitionUmbraCommander->partition = partition;
                 g_pIPartitionUmbraCommander->partitionMask = partition->partitionMask;
                 camera->resolveVisibility(g_pIPartitionUmbraCommander, 1, 0.0f);
@@ -893,7 +892,7 @@ extern __declspec(selectany) Math::AABB &(Math::AABB::*const g_emit_AABB_assign)
     &Math::AABB::operator=;
 
 // FUNCTION: 0x00452F90
-unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
+unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
 {
     __declspec(align(16)) struct CameraLocals
     {
@@ -1153,9 +1152,9 @@ void Renderer::ShadowMaps::Partition::BuildLightSpaceHull()
 }
 
 // FUNCTION: 0x00453710
-void Renderer::ShadowMaps::Partition::BeginFrame(void *camera)
+void Renderer::ShadowMaps::Partition::BeginFrame(ICameraInternal *camera)
 {
-    BuildFrustum(static_cast<ICameraInternal *>(camera), &s_unusedArgument);
+    BuildFrustum(camera, &s_unusedArgument);
     BuildLightSpaceHull();
     casterCount = 0;
 }
@@ -1165,7 +1164,7 @@ namespace Renderer
 namespace ShadowMaps
 {
 // FUNCTION: 0x00453740
-void UpdateSplits(void *camera)
+void UpdateSplits(ICameraInternal *camera)
 {
     float blend = s_camera->GetFloat138();
     float nearEnd = s_partitionDescriptions[0].range;
@@ -1324,7 +1323,7 @@ Renderer::ShadowMaps::Partition::Partition()
 }
 
 // FUNCTION: 0x00453E20
-bool Renderer::ShadowMaps::Partition::SetCellAndCamera(void *settings, Umbra::Cell *cell)
+bool Renderer::ShadowMaps::Partition::SetCellAndCamera(float *settings, Umbra::Cell *cell)
 {
     SetCell(cell);
     invisibleCasters.Clear(false);
@@ -1464,11 +1463,10 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
             do
             {
                 Graphics::IRenderableNode *current = *it;
-                Graphics::IRenderableNode_data *mark =
-                    reinterpret_cast<Graphics::IRenderableNode_data *>(&current->data);
+                Graphics::IRenderableNode::Head *mark = &current->data;
                 if (!current->slot08() || ((*it)->flags & 0x400) != 0)
                 {
-                    ShadowMaps::GetFrameStamp(reinterpret_cast<int *>(mark));
+                    ShadowMaps::GetFrameStamp(&mark->partitionMask);
                 }
                 else
                 {
@@ -1538,7 +1536,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
     Math::Sphere &sphere = sphereStorage.get();
     Graphics::IRenderableNode *n = node;
 
-    Graphics::IRenderableNode_data *data = reinterpret_cast<Graphics::IRenderableNode_data *>(&n->data);
+    Graphics::IRenderableNode::Head *data = &n->data;
     if (n->GetWorldBoundingSphere(&sphere))
     {
         if (!(n->flags & 0x400))
@@ -1589,17 +1587,17 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
             }
             else
             {
-                ShadowMaps::GetFrameStamp((int *)&data->partitionMask);
+                ShadowMaps::GetFrameStamp(&data->partitionMask);
             }
         }
         else
         {
-            ShadowMaps::GetFrameStamp((int *)&data->partitionMask);
+            ShadowMaps::GetFrameStamp(&data->partitionMask);
         }
     }
     else
     {
-        ShadowMaps::GetFrameStamp((int *)&data->partitionMask);
+        ShadowMaps::GetFrameStamp(&data->partitionMask);
     }
 }
 

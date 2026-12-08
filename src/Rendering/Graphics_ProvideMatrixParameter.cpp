@@ -427,10 +427,10 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
                                          outData, outSize);
         return true;
     case 0x16: {
-        void *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
+        Renderer::ShadowMaps::Partition *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
         if (pvVar3 != 0)
         {
-            *outData = (char *)pvVar3 + 0x40;
+            *outData = &pvVar3->projectionView;
             *outSize = 0x40;
             return true;
         }
@@ -482,16 +482,20 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContex
         return true;
     }
     case 0x17:
-        pvVar1 = Renderer::ShadowMaps::GetNearPartition();
-        if (pvVar1 == 0)
+    {
+        Renderer::ShadowMaps::Partition *nearPartition = Renderer::ShadowMaps::GetNearPartition();
+        if (nearPartition == 0)
             goto fail;
-        pvVar1 = &static_cast<Renderer::ShadowMaps::Partition *>(pvVar1)->shadowTarget->textureHandle;
+        pvVar1 = &nearPartition->shadowTarget->textureHandle;
+    }
         break;
     case 0x18:
-        pvVar1 = Renderer::ShadowMaps::GetFarPartition();
-        if (pvVar1 == 0)
+    {
+        Renderer::ShadowMaps::Partition *farPartition = Renderer::ShadowMaps::GetFarPartition();
+        if (farPartition == 0)
             goto fail;
-        pvVar1 = &static_cast<Renderer::ShadowMaps::Partition *>(pvVar1)->shadowTarget->textureHandle;
+        pvVar1 = &farPartition->shadowTarget->textureHandle;
+    }
         break;
     case 0x14:
         pvVar1 = renderContext->GetCurrentShaderParam();
