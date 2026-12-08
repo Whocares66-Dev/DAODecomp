@@ -171,12 +171,12 @@ static __forceinline ECBase::ECString &GetAttr(XML_Document_Node *n, const ECBas
 static __forceinline void SetCookSource(Physics::ConvexShapePrototype &shape, std::vector<float> *vertices,
                                         std::vector<unsigned> *indices)
 {
-    shape.field_0xF8 = &(*indices)[0];
-    shape.field_0xF4 = &(*vertices)[0];
-    shape.field_0xE0 = vertices->size() / 3;
-    shape.field_0xE4 = indices->size() / 3;
-    shape.field_0xE8 = 3 * sizeof(float);
-    shape.field_0xEC = sizeof(unsigned);
+    shape.triangleIndices = &(*indices)[0];
+    shape.vertices = &(*vertices)[0];
+    shape.vertexCount = vertices->size() / 3;
+    shape.triangleCount = indices->size() / 3;
+    shape.vertexStrideBytes = 3 * sizeof(float);
+    shape.indexSizeBytes = sizeof(unsigned);
 }
 
 static __forceinline void SetCookSource(Physics::MeshShapePrototype &shape, std::vector<float> *vertices,
@@ -1078,8 +1078,8 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
         ConvexShapePrototype shape;
         SetCookSource(shape, vertices, indices);
         PhysicsManager::Get()->CookConvexMesh(&shape, stream);
-        shape.field_0xF8 = 0;
-        shape.field_0xF4 = 0;
+        shape.triangleIndices = 0;
+        shape.vertices = 0;
         PhysicsManager *manager = PhysicsManager::Get();
         NxConvexShapeDesc desc;
         desc.meshData = manager->sdk->createConvexMesh(stream->MakeReadStream());
@@ -3423,7 +3423,7 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(void *
 }
 
 // FUNCTION: 0x005A7900
-void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void *xmlNode, Gff4::FlatFile *flatFile)
+void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Node **xmlNode, Gff4::FlatFile *flatFile)
 {
     {
         Gff4::Template t(0x61746164); // 'data'
@@ -3834,7 +3834,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void *xmlNode, G
     root.AddField(0x1883, 4);
     AddTemplateField(root, 0x18a2, 0x8000000e);
 
-    if (GetAttr(*(XML_Document_Node **)xmlNode, L"UseRemoteMaterial", L"0").WideToLong() != 0)
+    if (GetAttr(*xmlNode, L"UseRemoteMaterial", L"0").WideToLong() != 0)
     {
         root.AddField(0x18bc, 0xc);
         root.AddField(0x18b7, 0xe);
@@ -3842,7 +3842,7 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(void *xmlNode, G
         root.AddField(0x18b9, 0);
         root.AddField(0x18bb, 8);
     }
-    if (GetAttr(*(XML_Document_Node **)xmlNode, L"PreSimulateTime", g_emptyString).size() != 0)
+    if (GetAttr(*xmlNode, L"PreSimulateTime", g_emptyString).size() != 0)
     {
         root.AddField(0x18bd, 8);
     }
