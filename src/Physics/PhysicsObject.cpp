@@ -224,25 +224,6 @@ template <class T> static inline T *OrientationBegin(ECBase::ECDynArray<T> &v)
     return 0;
 }
 
-template <class T> static inline T *OrientationEnd(ECBase::ECDynArray<T> &v, T *&saved)
-{
-    T *f = v.RawFirst();
-    if ((f == 0 ? 0 : (int)(v.RawLast() - f)) != 0)
-    {
-        T *l = v.RawLast();
-        if (f > l)
-            _invalid_parameter_noinfo();
-        saved = l;
-        if (l - 1 > v.RawLast() || l - 1 < v.RawFirst())
-            _invalid_parameter_noinfo();
-        T *p = l - 1;
-        if (p >= v.RawLast())
-            _invalid_parameter_noinfo();
-        return p + 1;
-    }
-    return 0;
-}
-
 } // namespace Physics
 
 // From src/Physics/0x00838FF0_Physics_PhysicsObject_HasActorsOrCloths.cpp
@@ -389,23 +370,18 @@ void Physics::PhysicsObject::SetOrientation(const Quaternion *q, Quaternion *oth
     ECBase::ECDynArray<PhysicsActor *> &v = actors;
     if (!v.empty())
     {
-        struct Pair
+        Quaternion r;
         {
             Quaternion conj;
-            Quaternion r;
-            __forceinline Pair(const Quaternion *q, Quaternion *other)
-            {
-                Quaternion::Multiply(&r, *q, *other->Conjugate(&conj));
-            }
-        };
-        Pair local(q, other);
+            Quaternion::Multiply(&r, *q, *other->Conjugate(&conj));
+        }
 
-        local.r.Normalize();
+        r.Normalize();
         PhysicsActor **it = OrientationBegin(v);
-        while (it != OrientationEnd(v, *(PhysicsActor * **)&local.conj.y))
+        while (it != v.End())
         {
             if (!(*it)->IsKinematic())
-                (*it)->SetGlobalOrientation(&local.r);
+                (*it)->SetGlobalOrientation(&r);
             ++it;
         }
     }
