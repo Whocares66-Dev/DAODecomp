@@ -956,14 +956,12 @@ void GameModeExplore::CastCursorRay()
         to.x = 0;
         to.y = 0;
         to.z = 0;
-        p->UnprojectScreenPoint(pos.x, pos.y, reinterpret_cast<Math::Vector4f *>(&from),
-                                reinterpret_cast<Math::Vector4f *>(&to));
+        p->UnprojectScreenPoint(pos.x, pos.y, &from, &to);
         *(__m128 *)dirBuf = _mm_sub_ps(to.v, from.v);
         __declspec(align(16)) float normBuf[4];
         *(__m128 *)dirBuf =
             *(__m128 *)Vector3::Normalized(reinterpret_cast<Vector3 *>(normBuf), reinterpret_cast<Vector3 *>(dirBuf));
-        int n = world->Raycast(hits, 0x20, reinterpret_cast<Math::Vector4f *>(&from),
-                               reinterpret_cast<Math::Vector4f *>(dirBuf), 0x2607, true, 0);
+        int n = world->Raycast(hits, 0x20, &from, reinterpret_cast<Math::Vector4f *>(dirBuf), 0x2607, true, 0);
         hitCount = n;
         qsort(hits, n, 0x30, World::CompareHitsByCameraDistance);
     }
@@ -1009,8 +1007,7 @@ void GameModeExplore::UpdateLookAtOffset()
         Input *input = Input::Get();
         if (!InputIsDown(input, 0x19) && this->cameraRig != 0)
         {
-            __declspec(align(16)) float vf[4];
-            Vector3 &v = *reinterpret_cast<Vector3 *>(vf);
+            __declspec(align(16)) Vector3 v;
             v.x = creature->orientation.x;
             v.y = creature->orientation.y;
             v.z = creature->orientation.z;
