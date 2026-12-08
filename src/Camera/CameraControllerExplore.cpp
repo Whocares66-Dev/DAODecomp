@@ -438,7 +438,7 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
     if (roomLevel)
         return true;
     Math::Vector4f pos;
-    rig->GetOrbitPlace(&pos.x);
+    rig->GetOrbitPlace(&pos);
     CameraRig *r = rig;
     if (r->IsSphereClear(&pos, wide))
     {

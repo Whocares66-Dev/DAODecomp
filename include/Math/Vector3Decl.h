@@ -88,8 +88,8 @@ struct Vector3
     static Math::Vector4f __cdecl Scale3(const float *v, float s);    // 0x008D8B00
     static Math::Vector4f __cdecl Scale3(const Vector3f &v, float s); // 0x008D8B00
     static float __cdecl Dot3(const float *a, const float *b);        // 0x008D8B60
-    static void *FromSpherical(void *out, float r, float a, float b); // 0x004D4990
-    static void *FromSphericalVector(void *out, void *v);             // 0x004D4A10
+    static Math::Vector4f *FromSpherical(Math::Vector4f *out, float r, float a, float b); // 0x004D4990
+    static Math::Vector4f *FromSphericalVector(Math::Vector4f *out, const Math::Vector4f *v);           // 0x004D4A10
     static Vector3f __cdecl ToSpherical(const Math::Vector4f *v);     // 0x004D4A40
     static float __cdecl AngleBetweenUnit(void *a, void *b);          // 0x004D4B80
     static float AngleBetweenUnitDegrees(void *a, void *b);           // 0x004D4BF0
