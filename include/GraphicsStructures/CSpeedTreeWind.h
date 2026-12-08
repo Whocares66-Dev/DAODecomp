@@ -54,7 +54,7 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     void SetStrengthAndDirection(float, void *, bool);
     void GetStrengthAndDirection(float *, void *);
     void SetNumWindMatricesAndLeafAngles(int, int);
-    static GraphicsStructures::CSpeedTreeWind *Create(void *);
+    static GraphicsStructures::CSpeedTreeWind *Create(int);
     bool LoadWnd(ECBase::ECString *);
     void SetFloatPair_0x10(float, float);
     void SetFloat_0x20(float);
