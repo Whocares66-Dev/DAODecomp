@@ -127,7 +127,8 @@ template <> inline StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECStrin
 {
 }
 
-// FUNCTION: 0x0075CD70
+// FUNCTION: 0x0075CD70 DefaultHashMap<ECBase::ECString,PlotEntry>::~DefaultHashMap
+// (folded with StringMap<?>::~StringMap)
 template <> DefaultHashMap<ECBase::ECString, PlotEntry>::~DefaultHashMap()
 {
 }
