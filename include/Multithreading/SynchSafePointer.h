@@ -12,7 +12,7 @@ template <class T> class SynchSafePointer
   public:
     T *target;
     bool weak;
-    SynchSafePointer(void *object = 0);           // 0x00534A70 (registers this holder with the object's
+    SynchSafePointer(T *object = 0);              // 0x00534A70 (registers this holder with the object's
                                                   // list; a null object registers nothing)
     void CopyFrom(const SynchSafePointer &other); // 0x004F71A0
     void Release();                               // 0x00538F30
@@ -37,7 +37,7 @@ template <class T> class SynchSafePointer
     SynchSafePointer &operator=(T *object);
     ~SynchSafePointer();
 };
-template <> SynchSafePointer<Graphics::Texture>::SynchSafePointer(void *object);
+template <> SynchSafePointer<Graphics::Texture>::SynchSafePointer(Graphics::Texture *object);
 template <> SynchSafePointer<Graphics::Texture>::~SynchSafePointer();
 template <> bool SynchSafePointer<Graphics::Texture>::operator==(const SynchSafePointer &other) const; // 0x00569130 (Morph.cpp)
 } // namespace Multithreading

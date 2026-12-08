@@ -522,7 +522,7 @@ SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned 
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     if (existingHandle == 0)
     {
-        SSP local(existingHandle);
+        SSP local(0);
         Graphics::TextureInternal *r = MakeTexture(
             static_cast<const DDSFileHeader *>(ddsData), size, device, flag);
         if (r != 0)

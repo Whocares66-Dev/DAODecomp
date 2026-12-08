@@ -13,9 +13,9 @@
 namespace Multithreading
 {
 
-template <class T> SynchSafePointer<T>::SynchSafePointer(void *object)
+template <class T> SynchSafePointer<T>::SynchSafePointer(T *object)
 {
-    target = static_cast<T *>(object);
+    target = object;
     weak = false;
     if (target != 0)
         target->AddHolder(this, false);
