@@ -5,23 +5,6 @@
 #include <EASTL/fixed_vector.h>
 #include <EASTL/string.h>
 
-template <> inline void eastl::basic_string<char, eastl::allocator>::DoFree(value_type *p, size_type n)
-{
-    if (p)
-        mAllocator.deallocate(p, n * sizeof(value_type));
-}
-
-template <> inline void eastl::basic_string<char, eastl::allocator>::DeallocateSelf()
-{
-    if ((mpCapacity - mpBegin) > 1)
-        DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
-}
-
-template <> inline eastl::basic_string<char, eastl::allocator>::~basic_string()
-{
-    DeallocateSelf();
-}
-
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/AllocatorImpl.h"

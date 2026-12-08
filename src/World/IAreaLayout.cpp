@@ -66,36 +66,9 @@ inline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned int i)
 
 extern ECBase::ECString g_emptyString;
 
-extern int g_chunkTeleportLoading;
-
-namespace SpeedTree
-{
-
-}
-
-namespace EC
-{
-
-}
-
-extern int g_graphicsDetailLevel;
-
-extern Renderer::FBRenderTargetResource *g_pendingFBBind;
-
-typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
-
-typedef ResourceMap::_Mybase ResourceTree;
-
-// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
-// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
-
-int __cdecl rand();
-
 #include "EC/RoomBounds.h"
 #include <new>
 #include "EC/RoomBoundsMap.h"
-class AtmosphereConstants;
-struct Vector3;
 
 // FUNCTION: 0x005CF920
 ECBase::ECString *EC::ChunkManager::GetTreeController(int index)
@@ -650,7 +623,6 @@ static inline float ReadFloatId(Gff4::StructReader &reader, unsigned int id)
     return reader.ReadFloatById(id, &value);
 }
 
-// NONMATCHING: 4 bytes differ; declaration-count tie: two independent stack loads (eax, ebx) at +0x672 in swapped order
 // FUNCTION: 0x005D1290
 bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 {
