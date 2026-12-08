@@ -51,7 +51,10 @@ static inline void CopyBounds(Math::AABB &dest, Math::AABB *world)
 #include "WideStringStream.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/FBIRunSemantic.h"
-namespace Umbra { class Cell; }
+namespace Umbra
+{
+class Cell;
+}
 
 namespace Renderer
 {
@@ -90,6 +93,8 @@ float Partition::s_boundsSmoothing = 0.35f;
 
 float s_overrideReach = 15.0f;
 
+volatile float s_lightAngleLimit = 0.6f;
+
 int s_nearPartitionIndex = -1;
 
 int s_farPartitionIndex = -1;
@@ -99,6 +104,8 @@ int s_currentPartitionIndex = -1;
 float s_cameraNear = 0.01f;
 
 float s_cameraFar = 10000.0f;
+
+float s_initialBlurWidth = 0.35f;
 
 float s_unusedArgument = 1.0f;
 
@@ -114,11 +121,15 @@ int s_mapFormatCopy = 9;
 
 float s_splitBlendReach = 20.0f;
 
+int s_freezePartitionCells = 0;
+
 float s_cameraMoveThresholdSq = 25.0f;
 
 float s_cameraTurnThresholdCos = 0.95f;
 
 int s_detailLevel = 2;
+
+__declspec(align(16)) volatile float s_speedTreeLightDirection[4] = {0.0f, 0.0f, -1.0f, 1.0f};
 
 Math::Vector4f s_lightDirection(0.0f, 0.0f, -1.0f, 0.0f);
 
@@ -634,14 +645,11 @@ void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
 {
     float v;
     v = center[0] - radius;
-    casterBounds.min.x =
-        PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.x, v), sliceBounds.min.x);
+    casterBounds.min.x = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.x, v), sliceBounds.min.x);
     v = center[0] + radius;
-    casterBounds.max.x =
-        PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.x, v), sliceBounds.max.x);
+    casterBounds.max.x = PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.x, v), sliceBounds.max.x);
     v = center[1] - radius;
-    casterBounds.min.y =
-        PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.y, v), sliceBounds.min.y);
+    casterBounds.min.y = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.y, v), sliceBounds.min.y);
     casterBounds.max.y =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.y, (float)(center[1] + radius)), sliceBounds.max.y);
     v = (double)radius + center[2];
@@ -716,7 +724,6 @@ void SetCamera(ICameraInternal *camera)
 // FUNCTION: 0x00452A90
 void SetLightDirection(float *direction)
 {
-    static volatile float s_lightAngleLimit = 0.6f;
     Math::Vector4f out, in;
     in.x = direction[0];
     in.y = direction[1];
@@ -1197,7 +1204,6 @@ namespace ShadowMaps
 // FUNCTION: 0x00453900
 void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
 {
-    static __declspec(align(16)) volatile float s_speedTreeLightDirection[4] = {0.0f, 0.0f, -1.0f, 1.0f};
     static volatile float s_blurWidth = 0.35f;
     if (s_flags & 0x10)
     {
@@ -1304,12 +1310,10 @@ void Shutdown()
 
 // FUNCTION: 0x00453B40
 Renderer::ShadowMaps::Partition::Partition()
-    : projection(Math::Matrix4x4f::GetIdentity()->m),
-      projectionView(Math::Matrix4x4f::GetIdentity()->m),
-      textureMatrix(Math::Matrix4x4f::GetIdentity()->m), sliceStart(0), sliceEnd(1),
-      partitionMask(0), partitionIndex(-1), previousBoundsValid(false), casterCount(0), umbraCamera(0),
-      sliceCenter(0.0f, 0.0f, 0.0f), shadowTarget(0), clearFilter(0), blurStage(0), depthReachFactor(3),
-      invisibleCasters(0)
+    : projection(Math::Matrix4x4f::GetIdentity()->m), projectionView(Math::Matrix4x4f::GetIdentity()->m),
+      textureMatrix(Math::Matrix4x4f::GetIdentity()->m), sliceStart(0), sliceEnd(1), partitionMask(0),
+      partitionIndex(-1), previousBoundsValid(false), casterCount(0), umbraCamera(0), sliceCenter(0.0f, 0.0f, 0.0f),
+      shadowTarget(0), clearFilter(0), blurStage(0), depthReachFactor(3), invisibleCasters(0)
 {
     Umbra::Camera *cam = Umbra::Camera::create();
     umbraCamera = cam;
@@ -1349,7 +1353,6 @@ void CollectCasters(ECBase::ECDynArray<Graphics::IRenderableNode *> *out)
 // FUNCTION: 0x00453F20
 void UpdatePartitionCells(Umbra::Cell *cell)
 {
-    static int s_freezePartitionCells;
     if (cell != 0 && s_freezePartitionCells == 0 && s_partitionCount == 2)
     {
         s_partitions[0].SetCellAndCamera(&s_unusedArgument, cell);
@@ -1373,7 +1376,6 @@ Renderer::FrameBufferStage::FrameBufferStage(const ECBase::ECString &n, int e)
 // FUNCTION: 0x00454510
 void Renderer::ShadowMaps::CreateBlurFilters()
 {
-    static float s_initialBlurWidth = 0.35f;
     if (s_partitions && s_effect && !s_temporaryTarget)
     {
         s_temporaryTarget = (FBRenderTargetResource *)CreateFrameBufferResource(L"ISMTemporaryTarget", 0);

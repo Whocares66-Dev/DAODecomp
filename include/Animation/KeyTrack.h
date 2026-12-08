@@ -27,6 +27,10 @@ class KeyTrack
         return (unsigned short *)(data + i * stride);
     }
     void FindKeyPair(void *key0, void *key1, float *blend, unsigned short time, unsigned short *cache);
+    float SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry);                    // 0x00811330
+    float *SampleRotation(float *out, unsigned short time, unsigned short *cache, const void *entry); // 0x008118D0
+    void *SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry);       // 0x00811A60
+    void *SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry);       // 0x00811B20
 };
 
 class Animation
@@ -60,10 +64,6 @@ class Animation
                                const Math::Vector4f *animationScale, unsigned int trackBase); // 0x00544F30
     // 0x008110F0: ecx unread, but ApplyAdditiveVector3 keeps this for the call
     void AddScaledVector3(void *dest, void *vec, float scale);
-    // The track samplers run with a KeyTrack as this.
-    float SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry);              // 0x00811330
-    void *SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry); // 0x00811A60
-    void *SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry); // 0x00811B20
     bool AnyTrackHasKey(TrackCursor *tracks, unsigned int count, int stride,
                         int start); // 0x00544270
     float BlendRotations(void *outValue, ClipContribution *entries, unsigned int count, TrackCursor *tracks,

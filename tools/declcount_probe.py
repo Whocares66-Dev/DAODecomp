@@ -192,7 +192,9 @@ def check(copy, flags, addr):
         check=False,
     )
     try:
-        rows = json.loads(p.stdout)
+        # daocheck may print extra lines around the JSON array
+        first, last = p.stdout.index("["), p.stdout.rindex("]")
+        rows = json.loads(p.stdout[first : last + 1])
     except ValueError:
         return None, (p.stdout + p.stderr).strip().splitlines()[-1:] or ["no output"]
     for r in rows:

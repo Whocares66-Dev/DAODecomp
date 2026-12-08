@@ -28,6 +28,7 @@ class ExportValue;
 namespace Animation
 {
 class ModelAnimationNode;
+class KeyTrack;
 
 // One row BindTracks fills per export value (8-byte stride; GraphicsStructures::Object
 // keeps the rows in clipKeyCursors): the matching node's key track (ModelAnimationNode::GetKeys
@@ -42,9 +43,8 @@ struct TrackCursor
     ~TrackCursor()
     {
     }
-    // The node's KeyTrack (BindTracks stores ModelAnimationNode::GetKeys). Untyped while the track samplers
-    // that run on it (0x00811330, 0x008118D0, 0x00811A60, 0x00811B20) are declared on other classes.
-    void *keys;
+    // The node's KeyTrack (BindTracks stores ModelAnimationNode::GetKeys).
+    KeyTrack *keys;
     unsigned short key;
 };
 
