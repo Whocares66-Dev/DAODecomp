@@ -256,7 +256,7 @@ void GameMode::UpdateIdleCursor(float dt)
 {
     int axis = 0x2b;
     AxisPair p;
-    Input::Get()->AxisPair((int *)&p, &axis);
+    Input::Get()->AxisPair(&p.x, &axis);
     bool changed = (p.x != GetLastAxisX(this) || p.y != GetLastAxisY(this));
     if (changed)
     {
