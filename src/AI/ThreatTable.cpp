@@ -158,9 +158,8 @@ void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
         {
             ThreatEntry *entry = GetThreatEntryInline(entries, i);
             float value = entry->threat + amount;
-            // casts match the exe's exact x87 spill/reload sequence around the clamp
-            clamped = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
-            entry->threat = static_cast<volatile float &>(clamped);
+            clamped = value < DAT_00ADE210 ? 0.0f : value;
+            entry->threat = clamped;
 
             value = 0.0f;
             unsigned int id = GetThreatEntryInline(entries, i)->id;
@@ -175,9 +174,7 @@ void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
             }
 
             entry = GetThreatEntryInline(entries, i);
-            // casts match the exe's exact x87 spill/reload sequence around the clamp
-            value = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
-            entry->proximity = static_cast<volatile float &>(value);
+            entry->proximity = value < DAT_00ADE210 ? 0.0f : value;
             ++i;
         } while (i < (entries.*entryCount)());
     }

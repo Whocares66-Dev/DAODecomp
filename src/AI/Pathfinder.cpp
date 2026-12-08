@@ -416,19 +416,9 @@ bool Pathfinding::Pathfinder::IsSmoothingDone(Path *pathSearch, Path **pathSearc
         Path *path = *pathSearchHolder;
         if (path->farGoal == 0)
         {
-            int n = (int)path->waypoints.RawFirstRef();
-            if (n == 0)
-                n = 0;
-            else
-                n = ((int)path->waypoints.RawLast() - n) / 12;
-            if (pathSearch->smoothedThroughIndex >= n - 1)
+            if (pathSearch->smoothedThroughIndex >= (int)path->waypoints.size() - 1)
             {
-                n = (int)*static_cast<Pathfinding::Waypoint *volatile *>(&path->waypoints.RawFirstRef());
-                if (n == 0)
-                    n = 0;
-                else
-                    n = ((int)path->waypoints.RawLast() - n) / 12;
-                if (pathSearch->cornersCutThroughIndex >= n - 1)
+                if (pathSearch->cornersCutThroughIndex >= (int)path->waypoints.size() - 1)
                 {
                     return true;
                 }
@@ -733,21 +723,12 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
 int Pathfinding::Pathfinder::SmoothWindow(Path *s, Path **holder)
 {
     Pathfinding::Path *path = *holder;
-    int n = (int)path->waypoints.RawFirst();
-    if (n != 0)
-    {
-        n = ((int)path->waypoints.RawLast() - n) / 12;
-    }
+    int n = (int)path->waypoints.size();
     int first = s->smoothedThroughIndex;
     int last = first + 10;
     if (last >= n - 1)
     {
-        int c = (int)*static_cast<Pathfinding::Waypoint *volatile *>(&path->waypoints.RawFirstRef());
-        if (c != 0)
-        {
-            c = ((int)path->waypoints.RawLast() - c) / 12;
-        }
-        last = c - 1;
+        last = (int)path->waypoints.size() - 1;
     }
     int removed;
     s->collapseEndIndex = s->smoothedThroughIndex =

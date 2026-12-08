@@ -1290,7 +1290,7 @@ void CCArea::UpdateLayout()
 void CCArea::LoadStaticPhysicsFile(void *position)
 {
     unsigned int size;
-    void *volatile pos = position;
+    void *pos = position;
     EC::ChunkManager *cm = *(EC::ChunkManager *volatile *)&chunkManager_658;
     if (cm)
     {
@@ -4246,7 +4246,6 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
     for (;;)
     {
     retry:
-        _ReadWriteBarrier();
         if (done)
             break;
         double startZ = *(&pos.z);
@@ -4273,7 +4272,6 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
         if (!(Within(target.x, hit.x) && Within(target.y, hit.y)))
             goto retry;
         done = 1;
-        _ReadWriteBarrier();
     }
     return result;
 }
@@ -4397,7 +4395,6 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
     {
         ((KDCreatureNode *)node)->GetEntry(&e);
         CCCreature *obj = e.creature;
-        _ReadWriteBarrier();
         if (obj != 0)
         {
             CRoom *room = obj->room;

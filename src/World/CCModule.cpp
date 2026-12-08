@@ -129,20 +129,6 @@ template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDyn
     return arr.RawFirst() != 0 && i < arr.InlineSize();
 }
 
-template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
-{
-    ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
-    T *p = *static_cast<T **>(&nc->RawFirstRef());
-    return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
-}
-
-template <class T> static __forceinline T &VolatileDynAt(ECBase::ECDynArray<T> *arr, unsigned index)
-{
-    if (index < VolatileDynSize(arr))
-        return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
-    return ECBase::ECDynArray<T>::s_default;
-}
-
 struct __declspec(align(16)) Align16
 {
     float x, y, z, w;
@@ -852,16 +838,14 @@ int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
         index = FindTagIndex(tag->Left(0x40).c_str());
     }
 
-    // Preserve the independent size and bounds reads emitted by the game.
-    ECBase::ECDynArray<TagIndexEntry> *arr = &tagIndex;
-    for (; index < VolatileDynSize(arr); ++index)
+    for (; index < tagIndex.size(); ++index)
     {
-        if (VolatileDynAt(arr, index).objectId == (int)objectId)
+        if (tagIndex[index].objectId == (int)objectId)
             break;
     }
-    if (index < VolatileDynSize(arr))
+    if (index < tagIndex.size())
     {
-        TagIndexEntry *entry = &VolatileDynAt(arr, index);
+        TagIndexEntry *entry = &tagIndex[index];
         if (!wcsncmp(tag->c_str(), entry->name, 0x40))
         {
             tagIndex.RemoveAt(index);
