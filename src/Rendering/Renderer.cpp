@@ -469,11 +469,11 @@ void Renderer::Renderer::CollectResourceFootprint(Graphics::MemoryFootprintTally
 {
     if (synch14.target != 0)
     {
-        static_cast<Graphics::Texture *>(synch14.Get())->CollectResourceFootprint(arg);
+        synch14.Get()->CollectResourceFootprint(arg);
     }
     if (synch20.target != 0)
     {
-        static_cast<Graphics::Texture *>(synch20.Get())->CollectResourceFootprint(arg);
+        synch20.Get()->CollectResourceFootprint(arg);
     }
 }
 
@@ -665,9 +665,9 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ * a2, int a3,
             clearFlags |= 4;
             device->SetClearStencil(0x7f);
         }
-        synch14 = static_cast<void *>(0);
+        synch14 = 0;
         r10 = 0;
-        synch20 = static_cast<void *>(0);
+        synch20 = 0;
         unk1C = 0;
         flag40 = true;
         if (device != 0 && a5 == 1)
@@ -703,14 +703,14 @@ inline bool Renderer::Renderer::IsFullScreen()
 }
 
 // FUNCTION: 0x0045A9F0
-Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::SynchSafePointer<void> target)
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::SynchSafePointer<Graphics::Texture> target)
     : driverManager(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0),
       physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag40(false), flag41(1), flag42(0), flag43(0), flag44(1),
       flag45(0), flag46(0), clearFlags(3), unk4C(0), frameEffects((InitializeClearColor(clearColor), 3)),
       moviePlayer78(0), flag7C(1)
 {
     r10 =
-        device->CreateTextureRenderTarget(static_cast<Graphics::Texture *>(synch14.Get())->GetNativeTexture(), 2, 0x1c);
+        device->CreateTextureRenderTarget(synch14.Get()->GetNativeTexture(), 2, 0x1c);
     device->SetClearDepth(1.0f);
     flag40 = true;
 }
@@ -747,18 +747,18 @@ inline Renderer::Renderer::~Renderer()
     Graphics::GetSubmitDriver()->DestroyRenderTarget(r10);
     Graphics::GetSubmitDriver()->DestroyRenderTarget(unk1C);
     r10 = 0;
-    synch14 = static_cast<void *>(0);
+    synch14 = 0;
     unk1C = 0;
-    synch20 = static_cast<void *>(0);
+    synch20 = 0;
     delete consoleFont;
     device = 0;
 }
 
 // FUNCTION: 0x0045AD90
-inline Multithreading::SynchSafePointer<void> *Renderer::Renderer::GetTargetTexture(Multithreading::SynchSafePointer<void> *out)
+inline Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::Renderer::GetTargetTexture(Multithreading::SynchSafePointer<Graphics::Texture> *out)
 {
     volatile int dummy = 0;
-    Multithreading::SynchSafePointer<void> *p = out;
+    Multithreading::SynchSafePointer<Graphics::Texture> *p = out;
     p->CopyFrom(synch14);
     return out;
 }
@@ -782,7 +782,7 @@ Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, HWND__ *windo
 
 // FUNCTION: 0x0045AE70
 ::Renderer::Renderer *__cdecl Renderer::Renderer::CreateForTexture(
-    Graphics::GraphicsDriver *device, const Multithreading::SynchSafePointer<void> &smartPtr)
+    Graphics::GraphicsDriver *device, const Multithreading::SynchSafePointer<Graphics::Texture> &smartPtr)
 {
     ::Renderer::Renderer *r = new ::Renderer::Renderer(device, smartPtr);
     if (!r->IsValid())
