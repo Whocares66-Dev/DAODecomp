@@ -876,16 +876,6 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const DisableKeyRemappingMessa
     return true;
 }
 
-static inline MessageRegistry *AsRegistry(Eclipse::GroupedInputMappings *self)
-{
-    return reinterpret_cast<MessageRegistry *>(self);
-}
-
-static inline Eclipse::GroupedInputMappings *RegistrySelf()
-{
-    return reinterpret_cast<Eclipse::GroupedInputMappings *>(MessageRegistry::Get());
-}
-
 // From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
 static inline void ClearTokenObject(const ECBase::ECString &name)
 {

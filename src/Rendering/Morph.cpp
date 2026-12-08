@@ -239,14 +239,6 @@ void _invalid_parameter_noinfo();
 
 namespace Gff4
 {
-static __forceinline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
 static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
 {
     int idx = templates.IndexOf(sorted);

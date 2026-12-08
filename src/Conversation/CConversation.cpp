@@ -1560,13 +1560,6 @@ class Curve;
 
 extern float g_shadowRangeOverrideSq;
 
-__forceinline void InitializePosition(Math::Vector4f &v)
-{
-    v.x = 0;
-    v.y = 0;
-    v.z = 0;
-}
-
 static __forceinline void AppendReply(ECBase::ECDynArray<unsigned int> &replies, const unsigned int &id)
 {
     replies.push_back(id);
