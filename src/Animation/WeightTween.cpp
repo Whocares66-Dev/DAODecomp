@@ -6,12 +6,6 @@ inline float Abs(float x)
     return fabs(x);
 }
 
-struct Seg
-{
-    float lo, loT, hiS, hiT;
-    double thr;
-};
-
 // From src/Animation/0x008150F0_Animation_WeightTween_WeightTween.cpp
 // FUNCTION: 0x008150F0
 Animation::WeightTween::WeightTween()
@@ -110,45 +104,41 @@ float Animation::WeightTween::Update(float dt)
                 if (fadeIn != 0)
                 {
                     SetImmediate(1.0f - p[7]);
-                    return (volatile float &)currentWeight;
+                    return currentWeight;
                 }
                 SetImmediate(p[7]);
-                return (volatile float &)currentWeight;
+                return currentWeight;
             }
             float s = curveSearchStart;
-            Seg g;
-            g.lo = s;
-            g.hiS = 1.0f;
-            g.loT = sum - dt;
-            g.hiT = p[6];
-            g.thr = s_curveSearchThreshold;
-            while (g.thr < fabs(dt))
+            float lo = s;
+            float hi = 1.0f;
+            float loT = sum - dt;
+            float hiT = p[6];
+            double threshold = s_curveSearchThreshold;
+            while (threshold < fabs(dt))
             {
-                s = (elapsedSeconds - g.loT) / (g.hiT - g.loT);
-                s = (1.0f - s) * g.lo + g.hiS * s;
+                float t = (elapsedSeconds - loT) / (hiT - loT);
+                s = (1.0f - t) * lo + hi * t;
 
                 float v = (1.0 - s) * (1.0 - s) * (1.0 - s) * p[0] + s * 3.0 * (1.0 - s) * (1.0 - s) * p[2] +
                           s * 3.0 * s * (1.0 - s) * p[4] + s * s * s * p[6];
                 dt = elapsedSeconds - v;
                 if (dt > 0.0f)
                 {
-                    g.lo = s;
-                    g.loT = v;
+                    lo = s;
+                    loT = v;
                 }
                 else
                 {
-                    g.hiS = s;
-                    g.hiT = v;
+                    hi = s;
+                    hiT = v;
                 }
             }
 
             currentWeight = (1.0 - s) * (1.0 - s) * (1.0 - s) * p[1] + s * 3.0 * (1.0 - s) * (1.0 - s) * p[3] +
                             s * 3.0 * s * (1.0 - s) * p[5] + s * s * s * p[7];
             if (fadeIn != 0)
-            {
                 currentWeight = 1.0f - currentWeight;
-                return (volatile float &)currentWeight;
-            }
         }
     }
     return currentWeight;

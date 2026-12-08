@@ -89,6 +89,8 @@ FrameBufferResource *CreateFrameBufferResource(const wchar_t *name, int kind);
 
 namespace ShadowMaps
 {
+float s_blurWidth = 0.35f;
+
 float Partition::s_boundsSmoothing = 0.35f;
 
 float s_overrideReach = 15.0f;
@@ -124,6 +126,7 @@ float s_splitBlendReach = 20.0f;
 
 int s_detailLevel = 2;
 
+__declspec(align(16)) float s_speedTreeLightDirection[4] = {0.0f, 0.0f, -1.0f, 1.0f};
 
 Math::Vector4f s_lightDirection(0.0f, 0.0f, -1.0f, 0.0f);
 
@@ -635,15 +638,15 @@ void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
     casterBounds.min.z =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.min.z, v), (float)(depthReach + sliceBounds.min.z));
     v = center[2] - radius;
-    (volatile float &)casterBounds.max.z =
-        PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.max.z, v), sliceBounds.max.z);
-    casterBounds.min.x = PARTITION_MIN(casterBounds.min.x, casterBounds.max.x - 1.0f);
-    casterBounds.max.x = PARTITION_MAX(casterBounds.max.x, casterBounds.min.x + 1.0f);
-    casterBounds.min.y = PARTITION_MIN(casterBounds.min.y, casterBounds.max.y - 1.0f);
-    casterBounds.max.y = PARTITION_MAX(casterBounds.max.y, casterBounds.min.y + 1.0f);
-    casterBounds.min.z = PARTITION_MIN(casterBounds.min.z, casterBounds.min.z + 1.0f);
-    casterBounds.max.z = PARTITION_MAX(casterBounds.max.z, casterBounds.max.z - 1.0f);
-    ++static_cast<volatile unsigned int &>(casterCount);
+    casterBounds.max.z = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.max.z, v), sliceBounds.max.z);
+    Math::AABB *bounds = &casterBounds;
+    bounds->min.x = PARTITION_MIN(bounds->min.x, bounds->max.x - 1.0f);
+    bounds->max.x = PARTITION_MAX(bounds->max.x, bounds->min.x + 1.0f);
+    bounds->min.y = PARTITION_MIN(bounds->min.y, bounds->max.y - 1.0f);
+    bounds->max.y = PARTITION_MAX(bounds->max.y, bounds->min.y + 1.0f);
+    bounds->min.z = PARTITION_MIN(bounds->min.z, bounds->min.z + 1.0f);
+    bounds->max.z = PARTITION_MAX(bounds->max.z, bounds->max.z - 1.0f);
+    ++casterCount;
 }
 
 namespace Renderer
@@ -1188,8 +1191,6 @@ namespace ShadowMaps
 // FUNCTION: 0x00453900
 void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
 {
-    static volatile float s_blurWidth = 0.35f;
-    static __declspec(align(16)) volatile float s_speedTreeLightDirection[4] = {0.0f, 0.0f, -1.0f, 1.0f};
     static float s_speedTreeLightSwitch;
     if (s_flags & 0x10)
     {
@@ -1241,21 +1242,13 @@ void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
         SetLightDirection(&direction.x);
         UpdateSplits(camera);
         ResetMatrices();
-        unsigned int i = 0;
-        if (static_cast<unsigned int>(s_activePartitionCount) <= 0u)
+        for (unsigned int i = 0; i < (unsigned int)s_activePartitionCount; ++i)
         {
-            return;
-        }
-        Partition *partition = s_partitions;
-        do
-        {
-            FBIAssignFloat32 *vertical = partition->verticalBlurWidth;
-            FBIAssignFloat32 *horizontal = static_cast<FBIAssignFloat32 *volatile &>(partition->horizontalBlurWidth);
+            FBIAssignFloat32 *horizontal = s_partitions[i].horizontalBlurWidth;
+            FBIAssignFloat32 *vertical = s_partitions[i].verticalBlurWidth;
             horizontal->value = s_blurWidth;
-            ++i;
             vertical->value = s_blurWidth;
-            ++partition;
-        } while (i < static_cast<unsigned int>(s_activePartitionCount));
+        }
         return;
     }
     if (s_flags & 4)

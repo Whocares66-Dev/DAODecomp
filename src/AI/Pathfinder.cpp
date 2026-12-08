@@ -730,9 +730,9 @@ int Pathfinding::Pathfinder::SmoothWindow(Path *s, Path **holder)
     {
         last = (int)path->waypoints.size() - 1;
     }
-    int removed;
-    s->collapseEndIndex = s->smoothedThroughIndex =
-        (removed = Smooth(path, first, last), s->tailLength = -1.0f, last - removed);
+    int removed = Smooth(path, first, last);
+    s->tailLength = -1.0f;
+    s->collapseEndIndex = s->smoothedThroughIndex = last - removed;
     s->cornersCutThroughIndex =
         s->cornersCutThroughIndex < s->smoothedThroughIndex ? s->cornersCutThroughIndex : s->smoothedThroughIndex;
     return 3;

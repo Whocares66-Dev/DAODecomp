@@ -479,27 +479,21 @@ ArmyControl::ArmyControl(const ArmyControl &other)
 void ArmyControl::LoadArmyInfosFromGda()
 {
     RegisterClass();
-    C2DASource *table = g_rules->gdaStore->FindTable(0x8e);
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = store->FindTable(0x8e);
     if (table != 0)
     {
-        int count;
-        int initialCount = table->vf14();
-        *(volatile int *)&count = initialCount;
-        int row = 0;
-        if (initialCount > 0)
+        int count = table->vf14();
+        for (int row = 0; row < count; ++row)
         {
             int id;
             int set;
-            do
+            bool both = table->GetIntByRowIndex(row, 0x66fbc936, &id);
+            both &= table->GetIntByRowIndex(row, 0x16a3cb96, &set);
+            if (both && id != 0 && set != 0)
             {
-                bool both = table->GetIntByRowIndex(row, 0x66fbc936, &id);
-                both &= table->GetIntByRowIndex(row, 0x16a3cb96, &set);
-                if (both && id != 0 && set != 0)
-                {
-                    armyInfos.push_back(new ArmyInfo(id, set));
-                }
-                ++row;
-            } while (row < count);
+                armyInfos.push_back(new ArmyInfo(id, set));
+            }
         }
     }
 }

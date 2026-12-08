@@ -9,7 +9,6 @@
 #include "CResGFF.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_WriteBarrier)
 #include <new>
 #include "CCParty.h"
 #include "EclipseGame.h"
@@ -97,36 +96,6 @@ inline void IteratorNext(const ItemIteratorHandle &it)
     ItemIteratorImpl *handle = it.handle;
     if (handle)
         handle->Next();
-}
-
-__forceinline void AppendList(ECBase::ECDynArray<unsigned int> &vec, unsigned int val, unsigned int &value,
-                              unsigned int *&where)
-{
-    unsigned int *first = vec.RawFirst();
-    value = val;
-    unsigned int sz = first == 0 ? 0 : static_cast<unsigned int>(vec.RawLast() - first);
-    _WriteBarrier();
-    unsigned int cap = first == 0 ? 0 : vec.capacity();
-    if (sz < cap)
-    {
-        unsigned int *q = vec.RawLast();
-        *q = static_cast<volatile unsigned int &>(value);
-        vec.RawLastRef() = q + 1;
-    }
-    else
-    {
-        unsigned int *last = vec.RawLast();
-        where = last;
-        if (first > last)
-        {
-            _invalid_parameter_noinfo();
-            last = where;
-        }
-        std::vector<unsigned int>::iterator it;
-        it._Mycont = &vec;
-        it._Myptr = last;
-        vec.insert(it, value);
-    }
 }
 
 inline unsigned int ReadDword(Gff4::BlockRef *block, unsigned int id, unsigned int value)
@@ -495,83 +464,48 @@ int Store::WillBuy(CCItem *item, int unused, int count)
 // FUNCTION: 0x007EBDD0
 int Store::ReadFields(CResGFF *gff, unsigned int *structRef, unsigned int flags)
 {
-    struct
-    {
-        CResGFF::ListRef willNotBuy;
-        CResGFF::ListRef willOnlyBuy;
-        CResGFF::ListRef storeList;
-    } lists;
-    struct
-    {
-        union {
-            unsigned int rejectedType;
-            unsigned int onlyBuyIndex;
-        };
-        int success;
-        union {
-            unsigned int rejectedStruct;
-            unsigned int acceptedType;
-        };
-        union {
-            unsigned int *insertPosition;
-            unsigned int itemStruct;
-        };
-        unsigned int acceptedStruct;
-    } locals;
-
     CCObject::ReadFields(gff, structRef, flags);
-    locals.success = 0;
-    int v = gff->ReadFieldINT(structRef, "MarkDown", &locals.success, markDown.Get());
-    markDown.Set(v);
-    v = gff->ReadFieldINT(structRef, "MarkUp", &locals.success, markUp.Get());
-    markUp.Set(v);
-    v = money;
-    money = gff->ReadFieldINT(structRef, "StoreGold", &locals.success, v);
-    v = maxBuyPrice;
-    maxBuyPrice = gff->ReadFieldINT(structRef, "MaxBuyPrice", &locals.success, v);
-    if (gff->GetList(&lists.willNotBuy, structRef, "WillNotBuy") == 1)
+    int success = 0;
+    int value = gff->ReadFieldINT(structRef, "MarkDown", &success, markDown.Get());
+    markDown.Set(value);
+    value = gff->ReadFieldINT(structRef, "MarkUp", &success, markUp.Get());
+    markUp.Set(value);
+    value = money;
+    money = gff->ReadFieldINT(structRef, "StoreGold", &success, value);
+    value = maxBuyPrice;
+    maxBuyPrice = gff->ReadFieldINT(structRef, "MaxBuyPrice", &success, value);
+    CResGFF::ListRef willNotBuyList;
+    if (gff->GetList(&willNotBuyList, structRef, "WillNotBuy") == 1)
     {
-        unsigned int i = 0;
-        if (gff->GetListCount(&lists.willNotBuy) > i)
+        for (unsigned int i = 0; i < gff->GetListCount(&willNotBuyList); ++i)
         {
-            do
-            {
-                gff->GetListElement(&locals.rejectedStruct, &lists.willNotBuy, i);
-                locals.rejectedType = gff->ReadFieldINT(&locals.rejectedStruct, "BaseItem", &locals.success, 0);
-                willNotBuy.push_back(locals.rejectedType);
-                ++i;
-            } while (i < gff->GetListCount(&lists.willNotBuy));
+            unsigned int element;
+            gff->GetListElement(&element, &willNotBuyList, i);
+            unsigned int baseItem = gff->ReadFieldINT(&element, "BaseItem", &success, 0);
+            willNotBuy.push_back(baseItem);
         }
     }
-    if (gff->GetList(&lists.willOnlyBuy, structRef, "WillOnlyBuy") == 1)
+    CResGFF::ListRef willOnlyBuyList;
+    if (gff->GetList(&willOnlyBuyList, structRef, "WillOnlyBuy") == 1)
     {
-        locals.onlyBuyIndex = 0;
-        if (gff->GetListCount(&lists.willOnlyBuy) > 0)
+        for (unsigned int i = 0; i < gff->GetListCount(&willOnlyBuyList); ++i)
         {
-            do
-            {
-                gff->GetListElement(&locals.acceptedStruct, &lists.willOnlyBuy,
-                                    (volatile unsigned int &)locals.onlyBuyIndex);
-                int result = gff->ReadFieldINT(&locals.acceptedStruct, "BaseItem", &locals.success, 0);
-                AppendList(willOnlyBuy, result, locals.acceptedType, locals.insertPosition);
-                ++locals.onlyBuyIndex;
-            } while (locals.onlyBuyIndex < gff->GetListCount(&lists.willOnlyBuy));
+            unsigned int element;
+            gff->GetListElement(&element, &willOnlyBuyList, i);
+            unsigned int baseItem = gff->ReadFieldINT(&element, "BaseItem", &success, 0);
+            willOnlyBuy.push_back(baseItem);
         }
     }
     if ((flags & 9) != 9)
     {
-        if (gff->GetList(&lists.storeList, structRef, "StoreList") == 1)
+        CResGFF::ListRef storeList;
+        if (gff->GetList(&storeList, structRef, "StoreList") == 1)
         {
-            unsigned int i = 0;
-            if (gff->GetListCount(&lists.storeList) > i)
+            for (unsigned int i = 0; i < gff->GetListCount(&storeList); ++i)
             {
-                ItemRepository **repository = inventory.GetValueAddress();
-                do
-                {
-                    gff->GetListElement(&locals.itemStruct, &lists.storeList, i);
-                    (*repository)->LoadItemsFromTemplate(gff, &locals.itemStruct);
-                    ++i;
-                } while (i < gff->GetListCount(&lists.storeList));
+                unsigned int element;
+                gff->GetListElement(&element, &storeList, i);
+                (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, &element);
             }
         }
         (*inventory.GetValueAddress())->SetMaxInventorySize(-1);

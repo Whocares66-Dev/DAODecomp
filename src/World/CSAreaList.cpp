@@ -200,26 +200,15 @@ int CSAreaList::FindAreaIndexById(unsigned areaId)
 // FUNCTION: 0x006FABB0
 int CSAreaList::LoadAreas()
 {
-    int count = entries.size();
-    int cursor = buildCursor;
-    if (cursor >= count)
-    {
+    if (buildCursor >= (int)entries.size())
         return 1;
-    }
-    ECBase::ECDynArray<Entry> &arr = entries;
-    unsigned idx = cursor;
-    Entry *e = idx < entries.size() ? &arr.RawFirstRef()[idx] : &ECBase::ECDynArray<Entry>::s_default;
-    unsigned id = e->id;
-    unsigned defaultId;
-    (volatile unsigned &)defaultId = id;
-    idx = buildCursor;
-    e = idx < entries.size() ? &arr.RawFirstRef()[idx] : &ECBase::ECDynArray<Entry>::s_default;
-    ECBase::ECString name(e->ref.ToCString());
+    unsigned id = entries[buildCursor].id;
+    ECBase::ECString name(entries[buildCursor].ref.ToCString());
     SaveGame *save = g_clientExoApp->saveGame;
     Gff4::BlockRef block = save->GetAreaStruct(name, false);
     if (block.block != 0)
     {
-        id = block.GetRawDword(0x17, defaultId);
+        id = block.GetRawDword(0x17, id);
     }
     CCArea *area = g_clientExoApp->GetAreaById(id);
     if (area != 0)
@@ -228,7 +217,7 @@ int CSAreaList::LoadAreas()
         ECBase::ECString::Format(&msg, L"CSAreaList::LoadAreas() Trying to load an already loaded area! %i", id);
         return 0x12;
     }
-    area = new CCArea(((Entry *)entries.At(buildCursor))->ref, 0, id);
+    area = new CCArea(entries.At(buildCursor)->ref, 0, id);
     if (!area)
         return 0x12;
     if (!area->Load())
@@ -236,8 +225,8 @@ int CSAreaList::LoadAreas()
         delete area;
         return 0x12;
     }
-    int v = area->CGameObject_data.Get();
-    entries.At(buildCursor)->id = v;
+    unsigned areaId = area->CGameObject_data.Get();
+    entries.At(buildCursor)->id = areaId;
     ++buildCursor;
     return 0;
 }
