@@ -20,16 +20,11 @@ void __cdecl operator delete(void *) throw();
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 
-namespace Physics
-{
-NxVec3 __cdecl ToNxVec3(const float *src);
-Vector3f __cdecl ToNxVec3(const NxVec3 &v);
-
-} // namespace Physics
 #include "Physics/PhysicsTriggerReport.h"
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/TriggerEventObj.h"
+#include "Physics/NxConversions.h"
 namespace Graphics { class IMemoryFootprint; }
 
 // From src/Physics/0x00838DE0_Physics_PhysicsTrigger_PhysicsTrigger.cpp

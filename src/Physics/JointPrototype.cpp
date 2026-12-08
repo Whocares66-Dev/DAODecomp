@@ -49,6 +49,7 @@ namespace nx_header_workaround
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
 #include <limits>
+#include "Physics/NxConversions.h"
 class NxQuat;
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -72,9 +73,7 @@ inline Physics::PrismaticJointPrototype::~PrismaticJointPrototype()
 
 namespace Physics
 {
-NxVec3 __cdecl ToNxVec3(const float *value);
 
-NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
 NxJointLimitDesc ToNxJointLimitDesc(const float *value);
 

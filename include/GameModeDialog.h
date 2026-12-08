@@ -67,7 +67,7 @@ class GameModeDialog : public GameMode
     void AddResponse(int reply_index);                // 0x00690810
     void DeactivateHostiles();                        // 0x0068F6B0
     void EndConversation(Conversation *conversation); // 0x0068F640
-    GameModeDialog(int arg1, CameraRig *camera);           // 0x00690E70
+    GameModeDialog(GameModeController *arg1, CameraRig *camera);           // 0x00690E70
     GameModeDialog(const GameModeDialog &other);      // 0x006918F0
     CCCreature *GetCameraPartner();                         // 0x0068D270
     CCCreature *GetHeroCreature();                          // 0x0068CFA0

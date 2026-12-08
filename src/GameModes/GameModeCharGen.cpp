@@ -64,7 +64,7 @@ MapWithDescriptor DAT_00c36420((LocString()));
 MapWithDescriptor DAT_00c36458((LocString()));
 
 // FUNCTION: 0x00719200
-GameModeCharGen::GameModeCharGen(int a, CameraRig * b) : GameMode(a, b)
+GameModeCharGen::GameModeCharGen(GameModeController *a, CameraRig *b) : GameMode(a, b)
 {
     levelUp = false;
     wasPaused = false;

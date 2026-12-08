@@ -28,6 +28,7 @@
 #include "Math/Matrix4x4f.h"
 #include "Physics/MeshFootprint.h"
 #include "GraphicsStructures/ClothDescription.h"
+#include "Physics/NxConversions.h"
 namespace Physics
 {
 class __declspec(novtable) IPhysicsCloth;
@@ -56,11 +57,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 // FUNCTION: 0x00AD8A70 `dynamic atexit destructor for 'ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default''
 template <> GraphicsStructures::ClothAttachment ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default;
 
-namespace Physics
-{
-float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
-}
-
 inline GraphicsStructures::ClothAttachment &GetElement(
     ECBase::ECDynArray<GraphicsStructures::ClothAttachment> *ev, unsigned i)
 {
@@ -77,16 +73,6 @@ struct Vec3
     {
     }
 };
-
-namespace Physics
-{
-NxVec3 __cdecl ToNxVec3(const float *v);
-}
-
-namespace Physics
-{
-NxMat34 __cdecl ToNxMat34(const float *src);
-}
 
 namespace Physics
 {

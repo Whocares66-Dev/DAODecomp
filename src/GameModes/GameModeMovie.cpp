@@ -225,7 +225,7 @@ SmartData::SmartObject *GameModeMovie::Clone()
 
 // FUNCTION: 0x006DC5A0
 GameModeMovie::GameModeMovie(GameModeController *controller, CameraRig *camera)
-    : GameMode(reinterpret_cast<int>(controller), camera), playing(false), movieQueue(0)
+    : GameMode(controller, camera), playing(false), movieQueue(0)
 {
     returnToStartMenu = false;
     disabled = false;

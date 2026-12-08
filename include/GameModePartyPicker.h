@@ -78,7 +78,7 @@ class GameModePartyPicker : public GameMode
     CCCreature *CreateStageClone(CCCreature *sourceCreature);      // 0x007662A0
     void DeselectEntry(StageEntry *entry);                         // 0x007661B0
     GameModePartyPicker(const GameModePartyPicker &other);         // 0x0076B8A0
-    GameModePartyPicker(int a, CameraRig *b);                           // 0x0076BAB0
+    GameModePartyPicker(GameModeController *a, CameraRig *b);                           // 0x0076BAB0
     void GatherStageMarks();                                       // 0x0076CC90
     StageEntry *PickEntryUnderCursor();                            // 0x007675B0
     void BuildEntries();                                           // 0x0076C170

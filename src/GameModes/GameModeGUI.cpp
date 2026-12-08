@@ -567,7 +567,7 @@ inline void GameModeGUI::RegisterClass()
 
 // FUNCTION: 0x00719080
 GameModeGUI::GameModeGUI(GameModeController *controller, CameraRig *camera)
-    : GameMode(reinterpret_cast<int>(controller), camera), closeSceneCompletely(false)
+    : GameMode(controller, camera), closeSceneCompletely(false)
 {
     wasPaused = false;
     popFullScreensOnLeave = 1;

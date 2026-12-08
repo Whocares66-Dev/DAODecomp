@@ -153,7 +153,7 @@ class GameModeExplore : public GameMode
     void ClearCursorLookTarget();                           // 0x0070BF00
     void EndTargeting();                                    // 0x007113F0
     void FlagSteeringReset();                               // 0x0070AB00
-    GameModeExplore(int a, CameraRig *b);                        // 0x00713920
+    GameModeExplore(GameModeController *a, CameraRig *b);                        // 0x00713920
     int GetHostileTargetOfCreature(CCCreature *creature);         // 0x0070F2F0
     int GetHostileTargetOfCreatureId(int id);               // 0x00710B60
     static void GetObjectCursorName(CCObject *volatile obj,

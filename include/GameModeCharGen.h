@@ -28,7 +28,7 @@ class GameModeCharGen : public GameMode
     virtual bool IsFinished();                     // override slot 11, 0x00719250
     virtual bool IsInterruptible();                // override slot 12, 0x00719260
     virtual bool RunsWorld();                      // override slot 18, 0x005C5E80
-    GameModeCharGen(int a, CameraRig * b);                 // 0x00719200
+    GameModeCharGen(GameModeController *a, CameraRig *b);                 // 0x00719200
     GameModeCharGen(const GameModeCharGen &other); // 0x00719340
     // 0x00C36490: the movie name L"CharGen", a static ECString built by a dynamic
     // initializer (0x00AD1FB0)

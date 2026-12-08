@@ -335,7 +335,7 @@ SmartData::SmartObject *GameModeCutscene::Clone()
 }
 
 // FUNCTION: 0x00692840
-GameModeCutscene::GameModeCutscene(int arg1, CameraRig *camera)
+GameModeCutscene::GameModeCutscene(GameModeController *arg1, CameraRig *camera)
     : GameMode(arg1, camera), savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), subtitleText(ECBase::ECString())
 {
     finished = false;

@@ -14,12 +14,6 @@
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 
-namespace Physics
-{
-NxVec3 __cdecl ToNxVec3(const float *src);
-
-}
-
 #include "Physics/PhysicsObject.h"
 #include "GraphicsStructures/ClothDescription.h"
 #include "Physics/ISimulatable.h"
@@ -37,6 +31,7 @@ template __declspec(noinline) bool std::vector<Physics::PhysicsActor *>::empty()
 
 
 #include "CClientExoApp.h"
+#include "Physics/NxConversions.h"
 namespace Physics { struct MeshFootprint; }
 
 extern CClientExoApp *g_clientExoApp;

@@ -26,7 +26,7 @@ class GameModeDead : public GameMode
     virtual void Leave(int arg);                 // override slot 7, 0x0076E2D0
     virtual void Update(float dt);               // override slot 8, 0x0076E000
     virtual bool IsBaseMode();                   // override slot 10, 0x004137C0
-    GameModeDead(int a, CameraRig * b);                  // 0x0076E0A0
+    GameModeDead(GameModeController *a, CameraRig *b);                  // 0x0076E0A0
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

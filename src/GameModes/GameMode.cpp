@@ -101,7 +101,7 @@ static __forceinline void ClearTokenObject(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x00694210
-GameMode::GameMode(int arg1, CameraRig *camera)
+GameMode::GameMode(GameModeController *controller, CameraRig *camera)
 {
     cameraRig = camera;
     field_0x6C = 0.75f;

@@ -9,6 +9,7 @@ class ShowPartyPickerMessage;
 #include "SmartData/SmartObject.h"
 #include "Input.h"
 class GameModeData;
+class GameModeController;
 namespace Math
 {
 class Vector4f;
@@ -55,7 +56,7 @@ class GameMode : public SmartData::SmartObject
     virtual void UpdateInputContext();        // 0x00694730
 
     GameMode(const GameMode &other);                             // 0x0064D260
-    GameMode(int arg1, CameraRig *camera);                            // 0x00694210
+    GameMode(GameModeController *controller, CameraRig *camera);                            // 0x00694210
     bool HandleMessage(const ::ShowPartyPickerMessage &message); // 0x007183A0
     void ProcessGUIRequest();                                    // 0x006949A0
     static void ResetTimeInModes();                              // 0x00694340
