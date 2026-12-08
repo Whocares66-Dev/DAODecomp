@@ -4349,6 +4349,8 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberN
 
 // FUNCTION: 0x006A47F0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+// FUNCTION: 0x006A4830 ECBase::ECDynArray<CGameEffect *>::At
+
 // FUNCTION: 0x006A4860
 void Gff4::BlockRef::SetSint16(unsigned int fieldId, const short &value)
 {
@@ -8537,6 +8539,8 @@ template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECB
         return static_cast<SmartData::IAttribute *>(*p);
     return 0;
 }
+
+// FUNCTION: 0x006AF070 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
 
 // FUNCTION: 0x006AF0A0 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
@@ -13788,6 +13792,8 @@ int CCCreature::GetKillerDeathAnimation()
 }
 
 // FUNCTION: 0x006BF9F0 IntegerToECString<CCCreature *>
+
+// FUNCTION: 0x006BFAE0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
 // FUNCTION: 0x006BFB00 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 

@@ -1481,6 +1481,8 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Ext
 
 // FUNCTION: 0x00696820 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::GetText
 
+// FUNCTION: 0x006968B0 ECBase::ECDynArray<CCVisualEffect *>::operator[]
+
 // From src/Resources/0x006968E0_Gff4_BlockRef_SetQuaternion.cpp
 // FUNCTION: 0x006968E0
 void Gff4::BlockRef::SetQuaternion(unsigned int label, float *value)

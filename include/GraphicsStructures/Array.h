@@ -43,6 +43,11 @@ template <class T> Array<T>::Array(unsigned int capacity)
     }
 }
 
+template <class T> Array<T>::Array(const Array &other) : data(0)
+{
+    operator=(other);
+}
+
 template <class T> Array<T>::~Array()
 {
     if (data != 0)
@@ -139,12 +144,8 @@ namespace GraphicsStructures
 // The element types whose members are one out-of-line body each in the exe, defined in their own units
 // (Rendering/Array.cpp, ConstructMorphMergeObjectTask.cpp, ObjectNodeEmitterSprite.cpp).
 template <> void Array<Vector3>::SetCapacity(unsigned int n);
-template <> Array<Vector3>::Array(unsigned int n);
-template <> void Array<Vector3>::SetSize(unsigned int n);
 template <> void Array<Vector3f>::SetCapacity(unsigned int n);
-template <> Array<Splat>::~Array();
 template <> void Array<Splat>::SetCapacity(unsigned int n);
-template <> Array<Splat>::Array(unsigned int n);
 template <> void Array<Splat>::SetSize(unsigned int n);
 template <> Array<Vector3f>::Array(unsigned int n);
 template <> void Array<Vector3f>::SetSize(unsigned int n);

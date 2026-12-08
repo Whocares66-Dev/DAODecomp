@@ -1713,5 +1713,3 @@ inline ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLo
     SmartData::ValueToString(&value, &text);
     return text;
 }
-
-// FUNCTION: 0x006AF070 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember

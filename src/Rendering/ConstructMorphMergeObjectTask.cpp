@@ -496,6 +496,8 @@ Graphics::Batch *GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDevice
     return unitBoxDeviceMesh;
 }
 
+// FUNCTION: 0x00573200 GraphicsStructures::Array<Math::Point4f>::Array
+
 namespace GraphicsStructures
 {
 

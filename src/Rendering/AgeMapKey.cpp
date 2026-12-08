@@ -364,6 +364,10 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
     }
 }
 
+// FUNCTION: 0x0053F220 GraphicsStructures::Array<Vector3>::Array
+
+// FUNCTION: 0x0053F250 GraphicsStructures::Array<Vector3>::SetSize
+
 // Preserve the out-of-line axis vector accessors used by InitOrientation.
 
 static inline Vector3f ScaleSpawnVector(const Vector3f *v, const float &s)
@@ -597,6 +601,8 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     }
 }
 
+// FUNCTION: 0x0053FD60 GraphicsStructures::Array<GraphicsStructures::Splat>::~Array
+
 // FUNCTION: 0x0053FF80
 GraphicsStructures::AgeMapKey::AgeMapKey() : color(0.0f, 0.0f, 0.0f, 0.0f)
 {
@@ -719,6 +725,8 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
         inheritRotation.w = u.w;
     }
 }
+
+// FUNCTION: 0x00540450 GraphicsStructures::Array<GraphicsStructures::Splat>::Array
 
 // From src/Core/0x005404E0_ECBase_ECDynArray_RemoveAt.cpp
 // FUNCTION: 0x005404E0

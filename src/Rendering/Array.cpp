@@ -55,39 +55,6 @@ template <> void Array<Vector3f>::SetCapacity(unsigned int n)
     }
 }
 
-// FUNCTION: 0x0053F220
-template <> Array<Vector3>::Array(unsigned int n)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (n != 0)
-    {
-        SetCapacity(n);
-    }
-}
-
-// FUNCTION: 0x0053F250
-template <> void Array<Vector3>::SetSize(unsigned int n)
-{
-    if (n == 0)
-    {
-        if (data != 0)
-        {
-            delete[] data;
-            data = 0;
-            capacity = 0;
-            size = 0;
-            return;
-        }
-    }
-    else if (n > capacity)
-    {
-        SetCapacity(n);
-    }
-    size = n;
-}
-
 } // namespace GraphicsStructures
 // FUNCTION: 0x0053F3D0
 template <> GraphicsStructures::Array<Vector3f>::Array(unsigned int initialCapacity)
@@ -130,13 +97,6 @@ namespace GraphicsStructures
 {
 
 } // namespace GraphicsStructures
-// FUNCTION: 0x0053FD60
-template <> GraphicsStructures::Array<GraphicsStructures::Splat>::~Array()
-{
-    if (data)
-        delete[] data;
-}
-
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0053FD90
@@ -161,18 +121,6 @@ template <> void Array<Splat>::SetCapacity(unsigned int n)
     if (old != 0)
     {
         delete[] old;
-    }
-}
-
-// FUNCTION: 0x00540450
-template <> Array<Splat>::Array(unsigned int n)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (n != 0)
-    {
-        SetCapacity(n);
     }
 }
 

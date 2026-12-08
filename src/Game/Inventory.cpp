@@ -503,5 +503,3 @@ template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<PlotItems>::Ge
     return location->GetItemAttributeByIndex(index);
 }
 } // namespace SmartData
-
-// FUNCTION: 0x00765C80 std::_Find<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >

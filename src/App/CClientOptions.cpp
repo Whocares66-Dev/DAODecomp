@@ -272,6 +272,8 @@ ECBase::ECString EclipseGame::GetLocaleOverride()
     return locale;
 }
 
+// FUNCTION: 0x005DD830 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator[]
+
 // FUNCTION: 0x005DD870 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::GetAt
 
 // FUNCTION: 0x005DDA30

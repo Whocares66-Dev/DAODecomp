@@ -94,8 +94,6 @@ template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_
 
 template __declspec(noinline) std::pair<std::list<Ability *>::iterator, bool>::pair();
 
-// FUNCTION: 0x004E7DE0 ECBase::ECDynArray<QueuedAbility>::operator=
-
 // FUNCTION: 0x00629F90
 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *CreatureAbilities::
     GetInstanceList(unsigned int abilityType)

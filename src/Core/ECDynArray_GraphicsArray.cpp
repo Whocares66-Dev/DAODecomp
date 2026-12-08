@@ -20,11 +20,3 @@ template <> inline __declspec(noinline) Vector3f &GraphicsStructures::Array<Vect
 
 extern __declspec(selectany) Vector3f &(GraphicsStructures::Array<Vector3f>::*const g_emit_ArrayVector3f_Index)(
     unsigned int) = &GraphicsStructures::Array<Vector3f>::operator[];
-
-// From
-// src/Core/0x00573200_ECBase_ECDynArray_ECDynArray_constECBase_ECDynArray.cpp
-// FUNCTION: 0x00573200
-template <> GraphicsStructures::Array<Math::Point4f>::Array(const Array &other) : data(0)
-{
-    operator=(other);
-}
