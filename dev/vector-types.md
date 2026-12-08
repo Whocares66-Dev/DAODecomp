@@ -103,3 +103,13 @@ What this batch fixes instead (section 4): SSE views written through float point
 - Inventory (same 423 units): 1775 -> 1631 casts: Math::Vector4f* -> float* 136 -> 26, Vector3* -> float* 21 -> 4,
   VectorUA4f* -> float* 16 -> 6, Float4* -> float* 8 -> 2, PointUA4f* -> float* 1 -> 0.
 - No header changed, so no declaration count moved.
+
+## Vector3::Normalized has a by-value form (tc7/vector3decl, 2026-12-08)
+Removing the by-value `Vector3f Normalized(const Vector3f &)` declaration (0x00451A30) is wrong. GeodesicSphere's
+constructor 0x00A3CD60 builds each element of `static Vector3f s_icosahedronVertices[12]` in place: it sets the
+element's init-guard bit and pushes the element's address (0xC4BF80, 0xC4BF90, ...) as the result, with a
+Vector3f(a, b, c) input temporary. VC8 does that only for a function returning a 16-byte vector by value; a pointer-out
+call always copies afterwards. SweepCollision 0x007E8C10, UpdateUmbraCamera 0x00466A20 and IsGentleTurn 0x00A4C140 show
+the same by-value result slots. So the original had a by-value declaration at that address (its real signature, or a
+by-value twin folded onto the pointer form). Keep it. Branch tc7/vector3decl (ce97c2818c) is not merged: 7 functions
+still differ without it.
