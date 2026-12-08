@@ -181,11 +181,20 @@ extern "C"
 
 extern ECSpeedTreeAllocator g_speedTreeAllocator; // 0x00BF7460
 
+// The tree LOD settings in .data, in the exe's order (0x00BF73E0..0x00BF73FC).
+float g_treeLodDistances = 15.0f;
+float g_treeLodDistance1 = 20.0f;
+float g_treeLodDistance2 = 35.0f;
+float g_treeLodDistance3 = 120.0f;
+
 namespace SpeedTree
 {
 float s_lodNearDistanceSq = 400.0f; // 0x00BF73F0
 float s_lodFarDistanceSq = 3600.0f; // 0x00BF73F4
+float s_lodFactorSquared = 1.0f;    // 0x00BF73F8
 } // namespace SpeedTree
+
+float g_cutoffFade = 1.0f; // 0x00BF73FC
 
 extern Math::Vector4f g_speedTreeCameraPosition;
 
@@ -220,7 +229,6 @@ namespace Graphics
 unsigned __int64 ParseMaterialCategory(const wchar_t *name);
 
 } // namespace Graphics
-extern float g_cutoffFade;
 
 namespace String
 {
@@ -258,14 +266,6 @@ void GraphicsStructures::SpeedTreeModel::ScaleExtent(float *colors, float scale)
 extern const unsigned int DAT_00AF046C;
 
 extern bool g_inUmbraDepthPass;
-
-float g_treeLodDistances = 15.0f;
-
-float g_treeLodDistance1 = 20.0f;
-
-float g_treeLodDistance2 = 35.0f;
-
-float g_treeLodDistance3 = 120.0f;
 
 unsigned int GraphicsStructures::SpeedTreeInstance::s_windCounter;
 
@@ -1561,6 +1561,8 @@ namespace SpeedTree
 Math::VectorUA4f CameraAngles(0.0f, 0.0f, 0.0f, 1.0f); // 0x00C31708
 
 } // namespace SpeedTree
+
+Math::Vector4f g_treeColorLevelTint(1.0f, 1.0f, 1.0f, 1.0f); // 0x00BF7410
 
 // FUNCTION: 0x00ACF630 `dynamic initializer for 's_defaultLightAmbient''
 // FUNCTION: 0x00AD5D10 `dynamic atexit destructor for 's_defaultLightAmbient''
@@ -4577,7 +4579,6 @@ void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *inst
 }
 
 } // namespace SpeedTree
-float SpeedTree::s_lodFactorSquared = 1.0f;
 
 float SpeedTree::LightAzimuth;
 

@@ -100,7 +100,7 @@ bool g_fogOverrideEnabled;
 
 } // namespace Graphics
 
-Math::Vector4f g_treeColorLevelTint(1.0f, 1.0f, 1.0f, 1.0f);
+extern Math::Vector4f g_treeColorLevelTint;
 
 #include "GameModeLoadingState.h"
 #include "EC/ModelPlacementArray.h"

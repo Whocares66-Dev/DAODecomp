@@ -45,7 +45,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 unsigned char g_rendererSceneEnabled = 1;
 
-float g_cutoffFade = 1.0f;
+extern float g_cutoffFade;
 
 inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)
 {
