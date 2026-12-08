@@ -83,6 +83,7 @@ extern const unsigned int DAT_00AF046C;
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Physics/IPhysicsScene.h"
 #include "Pathfinding/World.h"
+#include "Location.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CClientExoApp *g_clientExoApp;
@@ -2013,15 +2014,6 @@ AnimBase *EC::Cutscene::Actor::GetEntity()
 
 namespace
 {
-struct SetModelPlaceLoc
-{
-    Math::Vector4f pos;
-    float x, y, z, w;
-    int area;
-    SetModelPlaceLoc()
-    {
-    }
-};
 static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::Actor *self, unsigned char storeBase)
 {
     Math::Vector4f v;
@@ -2035,14 +2027,14 @@ static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::A
     int cell = -1;
     if (bVar6 && app && area)
     {
-        SetModelPlaceLoc loc;
-        loc.x = 0.0;
-        loc.y = 0.0;
-        loc.z = 0.0;
-        loc.area = (int)area->CGameObject_data.Get();
+        Location loc;
+        loc.orientation.x = 0.0;
+        loc.orientation.y = 0.0;
+        loc.orientation.z = 0.0;
+        loc.areaId = (int)area->CGameObject_data.Get();
         Pathfinding::World *w = app->pathfindingWorld;
-        loc.pos.v = *(__m128 *)pos;
-        if (w && w->GetCellData(&loc, 0, &cell))
+        loc.position.v = *(__m128 *)pos;
+        if (w && w->GetCellData(static_cast<void *>(&loc), 0, &cell))
         {
             bVar8 = cell != self->lightSubsetCell;
         }
@@ -3685,21 +3677,6 @@ float *CutscenePlayer::SampleLodPosition(float *out, float time)
     return out;
 }
 
-namespace
-{
-struct __declspec(align(4)) LodReadersBuf
-{
-    Gff4::ImageView view;
-    Gff4::ListReader list;
-    Gff4::StructReader root;
-    unsigned int c1[sizeof(EC::Cutscene::Curve) / 4], c0[sizeof(EC::Cutscene::Curve) / 4],
-        c2[sizeof(EC::Cutscene::Curve) / 4];
-    LodReadersBuf()
-    {
-    }
-};
-} // namespace
-
 // FUNCTION: 0x007D2E70
 char __cdecl EC::Cutscene::ReadAreaTagAndLodPosition(ECBase::ECString *resourceName, ECBase::ECString *outAreaTag,
                                                      Math::Vector4f *outLodPosition)
@@ -3709,39 +3686,38 @@ char __cdecl EC::Cutscene::ReadAreaTagAndLodPosition(ECBase::ECString *resourceN
     {
         unsigned int size = res.Size();
         void *data = res.Data();
-        // Keep the original eight-byte image workspace; only the header prefix is
-        // used.
-        LodReadersBuf readers;
-        readers.view = Gff4::ImageView(data, size);
-        if (readers.view.IsValid())
+        Gff4::ImageView view(data, size);
+        if (view.IsValid())
         {
-            readers.view.GetRootStructReader(&readers.root);
+            Gff4::StructReader root;
+            view.GetRootStructReader(&root);
             const wchar_t *def = L"";
             const wchar_t *s;
             {
                 Gff4::TemplateView tv;
-                Gff4::Field *field = readers.root.GetTemplateView(&tv)->FindFieldById(0xbc2);
-                s = readers.root.ReadStringPtr(field, &def);
+                Gff4::Field *field = root.GetTemplateView(&tv)->FindFieldById(0xbc2);
+                s = root.ReadStringPtr(field, &def);
             }
             if (s != 0)
             {
                 if (wcslen(s) != 0)
                 {
                     outAreaTag->Assign(s);
-                    readers.root.ReadListById(&readers.list, 0x1393);
-                    if (readers.list.elements == 0 || *readers.list.elements != 3)
+                    Gff4::ListReader list;
+                    root.ReadListById(&list, 0x1393);
+                    if (list.elements == 0 || *list.elements != 3)
                     {
                         Math::Vector4f z(0.0f, 0.0f, 0.0f);
                         outLodPosition->v = z.v;
                     }
                     else
                     {
-                        ((Curve *)readers.c0)->EC::Cutscene::Curve::Curve(&readers.list.GetStructElement(0));
-                        ((Curve *)readers.c1)->EC::Cutscene::Curve::Curve(&readers.list.GetStructElement(1));
-                        ((Curve *)readers.c2)->EC::Cutscene::Curve::Curve(&readers.list.GetStructElement(2));
-                        outLodPosition->x = ((Curve *)readers.c0)->ValueAt(0.0f);
-                        outLodPosition->y = ((Curve *)readers.c1)->ValueAt(0.0f);
-                        outLodPosition->z = ((Curve *)readers.c2)->ValueAt(0.0f);
+                        Curve x(&list.GetStructElement(0));
+                        Curve y(&list.GetStructElement(1));
+                        Curve z(&list.GetStructElement(2));
+                        outLodPosition->x = x.ValueAt(0.0f);
+                        outLodPosition->y = y.ValueAt(0.0f);
+                        outLodPosition->z = z.ValueAt(0.0f);
                     }
                     return 1;
                 }
@@ -3814,15 +3790,6 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
 
 namespace
 {
-struct SplineBuffers
-{
-    Math::Float4 in;
-    Math::Float4 rot;
-    SplineBuffers()
-    {
-    }
-};
-
 struct LinkRotationsBuf
 {
     Quaternion rot;
@@ -3841,9 +3808,8 @@ struct LinkRotationsBuf
 // FUNCTION: 0x007D32F0
 void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
 {
-    SplineBuffers buffers;
-    Math::Float4 &in = buffers.in;
-    Math::Float4 &rot = buffers.rot;
+    Math::Vector4f in;
+    Math::Vector4f rot;
     struct
     {
         float x, y;
@@ -3856,11 +3822,11 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
     in.y = values.y;
     in.z = z;
     Actor *a = this->actor;
-    Math::Float4 *r = (Math::Float4 *)Quaternion::RotateVector((Vector3 *)&rot, &a->originOri, (Vector3 *)&in);
+    Vector3 *r = Quaternion::RotateVector((Vector3 *)&rot, &a->originOri, (Vector3 *)&in);
     __m128 s = _mm_load_ps(&r->x);
-    s = _mm_add_ps(s, *(__m128 *)&a->originPos);
-    *(__m128 *)&in = s;
-    this->actor->SetStagePlace((const Math::Vector4f *)&in, 1);
+    s = _mm_add_ps(s, a->originPos.v);
+    in.v = s;
+    this->actor->SetStagePlace(&in, 1);
 
     Curve *const &p2 = CurveAt(2);
     Curve *const &p1 = CurveAt(1);
@@ -3872,7 +3838,7 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
     rot.y = p1->SlopeAt(t1);
     float t2 = (float)(TimeValue(tLocal) + start);
     rot.z = p2->SlopeAt(t2);
-    *(__m128 *)&this->actor->travelSlope = *(__m128 *)&rot;
+    this->actor->travelSlope.v = rot.v;
 }
 
 // From src/Conversation/0x007D3460_EC_Cutscene_Actor_ActionRotate_Update.cpp
