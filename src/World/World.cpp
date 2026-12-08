@@ -17,7 +17,7 @@
 #include "Math/Vector4f.h"
 #include "Math/Vector3.h"
 #include "Physics/IPhysicsScene.h"
-#include "World/HitResult.h"
+#include "World/RaycastHit.h"
 #include <math.h>
 #include <new>
 #include <xmmintrin.h>
@@ -70,14 +70,14 @@ static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::Col
 }
 
 // FUNCTION: 0x00648B10
-World::HitResult::HitResult()
+World::RaycastHit::RaycastHit()
 {
     float zero = 0.0f;
     position.x = zero;
     position.y = zero;
     type = 0;
     position.z = zero;
-    id = -1;
+    objectId = -1;
     isWalkable = 0;
     reserved1C = 0;
 }
@@ -105,7 +105,7 @@ Physics::IPhysicsScene *World::CurrentScene()
 // FUNCTION: 0x00648B70
 // Exe quirk: when a hit matches neither branch, out->type is left untouched (retaining whatever the
 // caller's buffer already held).
-void World::ClassifyHit(HitResult *out, Math::CollisionOutputParameter *hit)
+void World::ClassifyHit(RaycastHit *out, Math::CollisionOutputParameter *hit)
 {
     unsigned int flags = hit->collisionMask;
     if (!(flags & 3) && !(flags & 0x20000) && !HasBit(flags, 2))
@@ -118,7 +118,7 @@ void World::ClassifyHit(HitResult *out, Math::CollisionOutputParameter *hit)
     else if (hit->objectId != -1)
     {
         out->type = 2;
-        out->id = hit->objectId;
+        out->objectId = hit->objectId;
     }
 }
 
@@ -143,7 +143,7 @@ void World::OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hi
 }
 
 // FUNCTION: 0x00648C60
-bool World::RaycastClosest(HitResult *out, const float *from, const float *to, unsigned int mask)
+bool World::RaycastClosest(RaycastHit *out, const float *from, const float *to, unsigned int mask)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
@@ -162,7 +162,7 @@ bool World::RaycastClosest(HitResult *out, const float *from, const float *to, u
             ClassifyHit(out, &hit);
             out->isWalkable = (char)(~((unsigned int)hit.collisionMask >> 0x18) & 1);
             out->ownerSimulatable = hit.ownerSimulatable;
-            out->flags = hit.collisionMask;
+            out->collisionFlags = hit.collisionMask;
             out->soundMaterial = hit.soundMaterial;
             return true;
         }
@@ -208,7 +208,7 @@ void World::RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float 
 }
 
 // FUNCTION: 0x006490B0
-bool World::SweepCapsuleNearest(HitResult *out, const Math::Vector4f *from, const float *to, float radius, unsigned int mask,
+bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, const float *to, float radius, unsigned int mask,
                                 int mode)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
@@ -283,7 +283,7 @@ bool World::SweepCapsuleNearest(HitResult *out, const Math::Vector4f *from, cons
 
 // From src/World/0x006493E0_World_OverlapSphereNearest.cpp
 // FUNCTION: 0x006493E0
-bool World::OverlapSphereNearest(HitResult *outPos, const Math::Vector4f *center, float radius, unsigned int mask)
+bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *center, float radius, unsigned int mask)
 {
     const Math::Vector4f *centre = center;
     Physics::IPhysicsScene *scene = CurrentScene();
@@ -399,7 +399,7 @@ int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math:
         result.position.v = position.v;
         // Exe quirk: results[count].type is not cleared before ClassifyHit, so an unclassified hit
         // inherits whatever type the caller's buffer held from an earlier ray.
-        ClassifyHit(reinterpret_cast<HitResult *>(&result), &hit);
+        ClassifyHit(&result, &hit);
         result.ownerSimulatable = hit.ownerSimulatable;
         result.objectId = hit.objectId;
         result.reserved1C = 0;

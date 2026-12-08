@@ -128,9 +128,9 @@ float CRules::GetGlobalFloat(unsigned int row, unsigned int columnHash, float de
 
 // From src/Core/0x00A2CDA0_PooledList_PooledList.cpp
 // FUNCTION: 0x00A2CDA0
-PooledList::~PooledList()
+Container12::~Container12()
 {
-    PooledList *p = list;
+    PooledList *p = data;
     if (p != 0)
     {
         p->Clear();

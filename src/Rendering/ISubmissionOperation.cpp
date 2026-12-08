@@ -56,7 +56,6 @@ namespace ShadowMaps
 } // namespace Renderer
 
 #include "Renderer/SubmissionStage.h"
-#include "Renderer/SubmissionClass.h"
 #include "Renderer/RenderContext.h"
 #include "Renderer/IAffinityDirective.h"
 #include "Graphics/MaterialTechnique.h"
@@ -122,43 +121,43 @@ inline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 
 } // namespace Graphics
 
-// From src/Rendering/0x0046F080_Renderer_SubmissionClass_SetKeepCopy.cpp
+// From src/Rendering/0x0046F080_Renderer_SubmissionStage_SetKeepCopy.cpp
 // FUNCTION: 0x0046F080
-void Renderer::SubmissionClass::SetKeepCopy(bool keep)
+void Renderer::SubmissionStage::SetKeepCopy(bool keep)
 {
     if (keep)
     {
-        unk6C = unk6C | 8;
+        stageFlags = stageFlags | 8;
         return;
     }
-    unk6C = unk6C & 0xfffffff7;
+    stageFlags = stageFlags & 0xfffffff7;
 }
 
-// From src/Rendering/0x0046F0A0_Renderer_SubmissionClass_KeepsCopy.cpp
+// From src/Rendering/0x0046F0A0_Renderer_SubmissionStage_KeepsCopy.cpp
 // FUNCTION: 0x0046F0A0
-bool Renderer::SubmissionClass::KeepsCopy() const
+bool Renderer::SubmissionStage::KeepsCopy() const
 {
-    bool b = (unsigned char)(unk6C >> 3) & (unsigned char)1;
+    bool b = (unsigned char)(stageFlags >> 3) & (unsigned char)1;
     return b;
 }
 
-// From src/Rendering/0x0046F0B0_Renderer_SubmissionClass_SetForceDraw.cpp
+// From src/Rendering/0x0046F0B0_Renderer_SubmissionStage_SetForceDraw.cpp
 // FUNCTION: 0x0046F0B0
-void Renderer::SubmissionClass::SetForceDraw(bool force)
+void Renderer::SubmissionStage::SetForceDraw(bool force)
 {
     if (force)
     {
-        unk6C |= 0x20;
+        stageFlags |= 0x20;
         return;
     }
-    unk6C &= ~0x20u;
+    stageFlags &= ~0x20u;
 }
 
-// From src/Rendering/0x0046F0D0_Renderer_SubmissionClass_HasIncludes.cpp
+// From src/Rendering/0x0046F0D0_Renderer_SubmissionStage_HasIncludes.cpp
 // FUNCTION: 0x0046F0D0
-bool Renderer::SubmissionClass::HasIncludes()
+bool Renderer::SubmissionStage::HasIncludes()
 {
-    unsigned char r = (unsigned char)(unk6C >> 4) & (unsigned char)1;
+    unsigned char r = (unsigned char)(stageFlags >> 4) & (unsigned char)1;
     return r;
 }
 
@@ -175,15 +174,15 @@ Renderer::ISubmissionOperation::ISubmissionOperation(int phase)
 // src/Rendering/0x0046F100_Renderer_ISubmissionOperation_ISubmissionOperation.cpp
 // FUNCTION: 0x0046F100 Renderer::ISubmissionOperation::~ISubmissionOperation
 
-// From src/Rendering/0x0046F110_Renderer_SubmissionClass_SetCondition.cpp
+// From src/Rendering/0x0046F110_Renderer_SubmissionStage_SetCondition.cpp
 // FUNCTION: 0x0046F110
-void Renderer::SubmissionClass::SetCondition(ISubmissionSwitch *cond)
+void Renderer::SubmissionStage::SetCondition(ISubmissionSwitch *cond)
 {
-    if (condition != 0)
+    if (submissionSwitch != 0)
     {
-        delete condition;
+        delete submissionSwitch;
     }
-    condition = cond;
+    submissionSwitch = cond;
     cond->owner = this;
 }
 
@@ -467,11 +466,12 @@ Graphics::MaterialTechnique *Graphics::MaterialObjectInstance::ResolveShader()
 }
 
 // From
-// src/Rendering/0x0046F700_Renderer_SubmissionClass_GetFirstObjectMaterial.cpp
+// src/Rendering/0x0046F700_Renderer_SubmissionStage_GetFirstObjectMaterial.cpp
 // FUNCTION: 0x0046F700
-bool Renderer::SubmissionClass::GetFirstObjectMaterial(Graphics::MaterialSemantic **out)
+bool Renderer::SubmissionStage::GetFirstObjectMaterial(Graphics::MaterialSemantic **out)
 {
-    ECBase::ECDynArray<void *> *v = static_cast<ECBase::ECDynArray<void *> *>(&objects);
+    // The exe's vector<void *> code (the pointer vectors' member functions are one folded body).
+    ECBase::ECDynArray<void *> *v = reinterpret_cast<ECBase::ECDynArray<void *> *>(&items10);
     if (!v->empty())
     {
         void **p;
@@ -624,7 +624,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
 
     {
         Graphics::MaterialSemantic *material;
-        if (reinterpret_cast<SubmissionClass *>(this)->GetFirstObjectMaterial(&material))
+        if (GetFirstObjectMaterial(&material))
         {
             for (unsigned int i = 0; i < objCount; ++i)
                 objects[i]->UpdateBonePalette();

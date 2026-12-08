@@ -2,7 +2,7 @@
 
 namespace Renderer
 {
-class SubmissionClass;
+class SubmissionStage;
 class ISubmissionSwitch
 {
   public:
@@ -15,6 +15,6 @@ class ISubmissionSwitch
     virtual bool IsEnabled();
     virtual int vf08() = 0;
     static ISubmissionSwitch *Create(int type);
-    SubmissionClass *owner; // +0x04: the class this switch gates (SubmissionClass::SetCondition)
+    SubmissionStage *owner; // +0x04: the stage this switch gates (SubmissionStage::SetCondition)
 };
 } // namespace Renderer

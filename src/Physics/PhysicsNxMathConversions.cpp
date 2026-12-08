@@ -55,6 +55,12 @@ NxVec3 __cdecl Physics::ToNxVec3(const float *v)
 
 namespace Physics
 {
+// Folded with ToNxVec3 at 0x00837A40 (the same 25-byte body): the spring triplet {spring, damper, targetValue}.
+NxSpringDesc ToNxSpringDesc(const float *v)
+{
+    return NxSpringDesc(v[0], v[1], v[2]);
+}
+
 // Overload returning Vector3f (FromNxVec3): identical 25-byte body to Physics::ToNxVec3(const float *) (0x00837A40)
 // so /OPT:ICF folds them together right at 0x00837A40.
 Vector3f __cdecl ToNxVec3(const NxVec3 &v)

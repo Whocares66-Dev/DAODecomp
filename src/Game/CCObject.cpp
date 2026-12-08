@@ -50,7 +50,6 @@
 #include "GdaTables.h"
 #include "CAmbientDialogManager.h"
 #include "FloatyLayer.h"
-#include "ObjectMap.h"
 #include "CGameObjectArray.h"
 #include "EventListener.h"
 #include "AnimationPlacement.h"
@@ -641,13 +640,13 @@ float CCObject::GetInteractionRadius()
 }
 
 // FUNCTION: 0x006953E0
-bool __stdcall EffectMatcher::InvalidWordIs(CGameEffect *effect, int value)
+bool EffectMatcherVector::InvalidWordIs(CGameEffect *effect, int value)
 {
     return effect->invalid == value;
 }
 
 // FUNCTION: 0x00695400
-bool __stdcall EffectMatcher::DurationTypeIs(CGameEffect *effect, int type)
+bool EffectMatcherVector::DurationTypeIs(CGameEffect *effect, int type)
 {
     return effect->durationType == type;
 }
@@ -3184,7 +3183,7 @@ CCObject::~CCObject()
     unsigned int uStack_1c;
     unsigned int uVar4 = CGameObject_data.Get();
     CAmbientDialogManager::Get()->Clear(uVar4, false, 1);
-    ((ObjectMap *)FloatyLayer::Get())->EraseAllWithValue(this);
+    FloatyLayer::Get()->RemoveFloatiesOfOwner(this);
     CClientExoApp *app = g_clientExoApp;
     if (app != 0)
     {
@@ -3823,15 +3822,15 @@ void CCObject::RemoveInteractiveEffect()
 {
     EffectMatcherVector v(0);
     EffectMatcher m;
-    m.fn = &EffectMatcher::TypeIs;
+    m.fn = &EffectMatcherVector::TypeIs;
     m.arg = 2;
     m.flag = 0;
     v.push_back(m);
-    m.fn = &EffectMatcher::DurationTypeIs;
+    m.fn = &EffectMatcherVector::DurationTypeIs;
     m.arg = 5;
     m.flag = 0;
     v.push_back(m);
-    m.fn = &EffectMatcher::InvalidWordIs;
+    m.fn = &EffectMatcherVector::InvalidWordIs;
     m.arg = 0;
     m.flag = 0;
     v.push_back(m);
@@ -3845,12 +3844,12 @@ void CCObject::AddInteractiveEffect()
     if (ShouldShowInteractiveEffect())
     {
         EffectMatcher m;
-        MatcherPattern matchers(m, &EffectMatcher::TypeIs, 2, false);
-        m.fn = &EffectMatcher::DurationTypeIs;
+        MatcherPattern matchers(m, &EffectMatcherVector::TypeIs, 2, false);
+        m.fn = &EffectMatcherVector::DurationTypeIs;
         m.arg = 5;
         m.flag = false;
         matchers.push_back(m);
-        m.fn = &EffectMatcher::InvalidWordIs;
+        m.fn = &EffectMatcherVector::InvalidWordIs;
         m.arg = 0;
         m.flag = false;
         matchers.push_back(m);

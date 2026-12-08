@@ -36,7 +36,7 @@ void __cdecl GameModes::ClearType2EffectVisualsInArea()
             CCObject *obj = g_clientExoApp->GetObjectById(ids[i]);
             if (obj != 0 && obj->ShouldShowInteractiveEffect())
             {
-                EffectMatchers vec(&EffectMatcher::TypeIs, 2, false);
+                EffectMatchers vec(&EffectMatcherVector::TypeIs, 2, false);
                 obj->StopEffectVisualsMatching(&vec);
             }
         }

@@ -3,6 +3,7 @@
 
 #include "PCH/GamePCH.h"
 #include "Plots.h"
+#include "PlotManager.h"
 #include "CRules.h"
 #include "CCCreature.h"
 #include "CCPlayer.h"
@@ -35,7 +36,7 @@ LocString __cdecl ReadGFF4(const void *base, int offset);
 typedef std::wstring WideString;
 
 // FUNCTION: 0x0075BC40
-void Plots::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
+void PlotManager::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
 {
     unsigned int idx = flag >> 5;
     unsigned int bit = 1u << (flag & 0x1f);
@@ -46,7 +47,7 @@ void Plots::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
 }
 
 // FUNCTION: 0x0075BC70
-bool Plots::GetStoredFlag(const unsigned int *words, unsigned int flag)
+bool PlotManager::GetStoredFlag(const unsigned int *words, unsigned int flag)
 {
     if ((flag >> 5) > 3)
     {
@@ -56,13 +57,13 @@ bool Plots::GetStoredFlag(const unsigned int *words, unsigned int flag)
 }
 
 // FUNCTION: 0x0075BCA0
-bool Plots::IsPlotGroupType(int entryType)
+bool PlotManager::IsPlotGroupType(int entryType)
 {
     return entryType == 0xe;
 }
 
 // FUNCTION: 0x0075BCB0
-bool Plots::IsCodexType(int entryType)
+bool PlotManager::IsCodexType(int entryType)
 {
     int result = 0;
     C2DASource *table = g_rules->gdaStore->FindTable(0x6c);
@@ -74,7 +75,7 @@ bool Plots::IsCodexType(int entryType)
 }
 
 // FUNCTION: 0x0075BCF0
-bool Plots::IsTutorialType(int entryType)
+bool PlotManager::IsTutorialType(int entryType)
 {
     int result = 0;
     C2DASource *table = g_rules->gdaStore->FindTable(0x6c);
@@ -144,9 +145,9 @@ static __forceinline CScriptEvent *CreatePlotEvent(int type, CCObject *object)
 }
 
 // FUNCTION: 0x0075BEA0
-bool Plots::RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
-                          const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId,
-                          unsigned char newValue, unsigned char oldValue)
+bool PlotManager::RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
+                                const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId,
+                                unsigned char newValue, unsigned char oldValue)
 {
     int result = -1;
     CCParty *party = PlayerParty(ExoPlayer(g_clientExoApp));

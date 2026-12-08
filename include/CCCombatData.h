@@ -4,7 +4,6 @@
 // slots own, 0 overrides.
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
-#include "WeaponSetRecord.h"
 #include "CombatTreeSetRecord.h"
 #include "ThreatTable.h"
 #include <stddef.h>
@@ -34,11 +33,11 @@ class CCCombatData
     CombatTreeSetRecord GetCombatTreeSetRecord();               // 0x00616C20 (the copy of weaponSetRecord, by value)
     ~CCCombatData();                                            // 0x007C38D0
 
-    static const WeaponSetRecord s_weaponSetNone;
-    static const WeaponSetRecord s_weaponSetOW;
-    static const WeaponSetRecord s_weaponSetWS;
-    static const WeaponSetRecord s_weaponSetTW;
-    static const WeaponSetRecord s_weaponSetDW;
+    static const CombatTreeSetRecord s_weaponSetNone;
+    static const CombatTreeSetRecord s_weaponSetOW;
+    static const CombatTreeSetRecord s_weaponSetWS;
+    static const CombatTreeSetRecord s_weaponSetTW;
+    static const CombatTreeSetRecord s_weaponSetDW;
 
     int combatState;                                 // +0x0 structs.csv
     unsigned int attackTargetId;                     // +0x4

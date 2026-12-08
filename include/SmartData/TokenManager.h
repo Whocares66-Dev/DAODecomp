@@ -31,6 +31,7 @@ class TokenManager
     TokenManager();
     virtual const ECBase::ECString *GetName();
     static TokenManager *Get();
+    void UpdateAll(float dt); // 0x005C6430 (never reads this)
     // 0x005C6650, ret 8
     void SetObject(unsigned int hash, SmartObject *object);
     void RegisterToken(const ECBase::ECString &name, SmartObject *object)

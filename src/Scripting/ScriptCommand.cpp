@@ -213,7 +213,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "Animation/AnimationManager.h"
 #include "VfxManager.h"
 #include "GraphicsStructures/Object.h"
-#include "ObjectMap.h"
 #include "EventListener.h"
 #include "AnimationPlacement.h"
 #include "ItemRepository.h"
@@ -261,7 +260,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "ByteArray.h"
 #include "FilteredGroupedItemView.h"
 #include "ECBase/ECStringHashParams.h"
-#include "CCCreatureAppearance.h"
 #include "CItem.h"
 #include "CooldownManager.h"
 #include "CreatureAbilities.h"
@@ -3322,37 +3320,37 @@ int ScriptCommand::SHOWTUTORIAL(int, int)
 }
 
 // FUNCTION: 0x006517B0
-bool __stdcall EffectMatcher::IdIs(CGameEffect *effect, int value)
+bool EffectMatcherVector::IdIs(CGameEffect *effect, int value)
 {
     return effect->id == value;
 }
 
 // FUNCTION: 0x006517D0
-bool __stdcall EffectMatcher::CreatorIs(CGameEffect *effect, int value)
+bool EffectMatcherVector::CreatorIs(CGameEffect *effect, int value)
 {
     return effect->creatorId == value;
 }
 
 // FUNCTION: 0x006517F0
-bool __stdcall EffectMatcher::AbilityIs(CGameEffect *effect, int value)
+bool EffectMatcherVector::AbilityIs(CGameEffect *effect, int value)
 {
     return effect->abilityId == value;
 }
 
 // FUNCTION: 0x00651810
-bool __stdcall EffectMatcher::TypeIs(CGameEffect *effect, int value)
+bool EffectMatcherVector::TypeIs(CGameEffect *effect, int value)
 {
     return effect->effectType == value;
 }
 
 // FUNCTION: 0x00651830
-bool __stdcall EffectMatcher::IgnoreDeathIs(CGameEffect *effect, int value)
+bool EffectMatcherVector::IgnoreDeathIs(CGameEffect *effect, int value)
 {
     return effect->GetIgnoreDeath() == value;
 }
 
 // FUNCTION: 0x00651850
-bool __stdcall EffectMatcher::AbilityIsInjury(CGameEffect *effect, int)
+bool EffectMatcherVector::AbilityIsInjury(CGameEffect *effect, int)
 {
     return effect->abilityId > 500000 && effect->abilityId < 500100;
 }
@@ -15989,7 +15987,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
         int size = res.Size();
         view.data = (Gff4::FileHeader *)res.Data();
         view.size = size;
-        if ((unsigned char)((Gff4::StructReader *)&view)->HasGff4Header())
+        if ((unsigned char)view.HasGff4Header())
         {
             if (EclipseGame::Get()->f208 != 0)
             {
@@ -18487,7 +18485,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     if (typeValue != 0)
     {
         EffectMatcher e;
-        e.fn = &EffectMatcher::TypeIs;
+        e.fn = &EffectMatcherVector::TypeIs;
         e.arg = typeValue;
         e.flag = false;
         matchers.push_back(e);
@@ -18495,7 +18493,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     if (abilityValue > 0)
     {
         EffectMatcher e;
-        e.fn = &EffectMatcher::AbilityIs;
+        e.fn = &EffectMatcherVector::AbilityIs;
         e.arg = abilityValue;
         e.flag = false;
         matchers.push_back(e);
@@ -18503,7 +18501,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     if (creatorValue != -1)
     {
         EffectMatcher e;
-        e.fn = &EffectMatcher::CreatorIs;
+        e.fn = &EffectMatcherVector::CreatorIs;
         e.arg = creatorValue;
         e.flag = false;
         matchers.push_back(e);
@@ -18535,11 +18533,11 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
         {
             EffectMatcherVector matchers(0);
             if (ignoreDeath != 0)
-                matchers.PushBackMatcher(EffectMatcher::IgnoreDeathIs, 0, false);
+                matchers.PushBackMatcher(&EffectMatcherVector::IgnoreDeathIs, 0, false);
             if (injury != 0)
             {
                 EffectMatcher e;
-                e.fn = EffectMatcher::AbilityIsInjury;
+                e.fn = &EffectMatcherVector::AbilityIsInjury;
                 e.arg = 0;
                 e.flag = true;
                 matchers.push_back(e);
@@ -18764,7 +18762,7 @@ int ScriptCommand::REMOVEEFFECT(int, int)
         {
             if (obj->durationType != 6 && obj->durationType != 5)
             {
-                h->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcher::IdIs, obj->id, false), false);
+                h->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcherVector::IdIs, obj->id, false), false);
             }
         }
     }
@@ -18822,12 +18820,12 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
                 CCObject *o2 = g_clientExoApp->GetObjectById(*elem);
                 if (o2 != 0)
                 {
-                    EffectMatcherVector matchers(EffectMatcher::CreatorIs, creator, false);
+                    EffectMatcherVector matchers(&EffectMatcherVector::CreatorIs, creator, false);
 
                     if (ability != 0)
                     {
                         EffectMatcher arg;
-                        arg.fn = EffectMatcher::AbilityIs;
+                        arg.fn = &EffectMatcherVector::AbilityIs;
                         arg.arg = ability;
                         arg.flag = false;
                         matchers.push_back(arg);
@@ -18856,8 +18854,8 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
     if (item != 0)
     {
         EffectMatcher entry;
-        EffectMatcherVector filter(EffectMatcher::TypeIs, 4, false);
-        entry.fn = EffectMatcher::IdIs;
+        EffectMatcherVector filter(&EffectMatcherVector::TypeIs, 4, false);
+        entry.fn = &EffectMatcherVector::IdIs;
         entry.arg = id;
         entry.flag = false;
         filter.push_back(entry);
@@ -18888,7 +18886,7 @@ int ScriptCommand::REMOVEALLITEMVFXS(int, int)
     if (item)
     {
         item->immediate = true;
-        item->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcher::TypeIs, 4, false), false);
+        item->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcherVector::TypeIs, 4, false), false);
         item->immediate = false;
     }
     return 0;

@@ -5,6 +5,7 @@ class ECString;
 }
 namespace Gff4
 {
+class GenericRef;
 class StructReader;
 class TemplateView;
 class ListReader
@@ -18,7 +19,7 @@ class ListReader
     {
     }
     unsigned int GetCount();
-    StructReader GetStructReader(unsigned int index);
+    GenericRef GetGenericRef(unsigned int index); // 0x004D5120
     TemplateView *GetElementTemplateView(TemplateView *out);
     StructReader GetStructElement(unsigned int index);
     int IsValid();

@@ -4,6 +4,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECDynArrayOps.h"
 #include "Renderer/ADAlways.h"
 #include <new>
 #include "Renderer/ADClassAffinity.h"
@@ -125,32 +126,8 @@ void Renderer::SubmissionQueueProgram::Remove(ECBase::ECDynArray<Graphics::IRend
     }
 }
 
-// From
-// src/Rendering/0x0046C970_Renderer_SubmissionQueueProgram_DeleteGroups.cpp
-// FUNCTION: 0x0046C970
-void Renderer::SubmissionQueueProgram::DeleteGroups(bool freeStorage)
-{
-    std::vector<void *> &v = *(std::vector<void *> *)this;
-    unsigned int count = v.size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        Renderer::SubmissionGroup *g = (Renderer::SubmissionGroup *)v[i];
-        if (g != 0)
-        {
-            g->~SubmissionGroup();
-            operator delete(g);
-        }
-    }
-    if (freeStorage)
-    {
-        v.clear();
-        std::vector<void *>().swap(v);
-    }
-    else
-    {
-        v.resize(0, 0);
-    }
-}
+// FUNCTION: 0x0046C970 ECBase::ECDynArray<Renderer::SubmissionGroup *>::DeleteAll
+template void ECBase::ECDynArray<Renderer::SubmissionGroup *>::DeleteAll(bool);
 
 // FUNCTION: 0x0046CA90
 Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<void *>(0), exclusions(0)
@@ -221,7 +198,7 @@ Renderer::SubmissionGroup *Renderer::SubmissionQueueProgram::AddGroup()
 // FUNCTION: 0x0046CD10
 void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
 {
-    reinterpret_cast<SubmissionQueueProgram *>(&groupsA)->DeleteGroups(releaseStorage);
+    groupsA.DeleteAll(releaseStorage);
     groupsB.Clear(false);
     SetActiveList(0);
     groupCount = 0;

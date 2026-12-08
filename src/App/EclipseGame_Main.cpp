@@ -77,7 +77,6 @@ inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
 #include "Graphics.h"
 #include "GraphicsStructures/SceneCamera.h"
 #include "InputMapper.h"
-#include "Language.h"
 #include "ModuleResourceManager.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/ThreadManager.h"
@@ -173,20 +172,7 @@ bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
 
 bool __cdecl FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
 
-bool __stdcall FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
-                                 ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out);
-
 } // namespace ECFileAccess
-
-template <class MemFn, class FreeFn> static inline MemFn AsEclipseGameMethod(FreeFn fn)
-{
-    union {
-        FreeFn f;
-        MemFn m;
-    } u;
-    u.f = fn;
-    return u.m;
-}
 
 void FUN_0042EBD0();
 
@@ -786,14 +772,14 @@ void EclipseGame::LoadCoreRimFiles()
 
 // From src/Resources/0x004021C0_Resources_AreCoreRimFilesLoaded.cpp
 // FUNCTION: 0x004021C0
-bool Resources::AreCoreRimFilesLoaded()
+bool EclipseGame::AreCoreRimFilesLoaded()
 {
     int state;
     bool result = true;
     unsigned i;
-    for (i = 0; i < s_coreRimCount; i++)
+    for (i = 0; i < Resources::s_coreRimCount; i++)
     {
-        const wchar_t *nm = s_coreRimNames[i];
+        const wchar_t *nm = Resources::s_coreRimNames[i];
         state = GetCoreRimLoadStateByRef(nm);
         if (state == 1)
         {
@@ -805,7 +791,7 @@ bool Resources::AreCoreRimFilesLoaded()
 }
 
 // FUNCTION: 0x00402270
-ECBase::ECString Language::ReadInstalledCode()
+ECBase::ECString EclipseGame::ReadInstalledCode()
 {
     ECBase::ECString result;
     HKEY key;
@@ -825,7 +811,7 @@ ECBase::ECString Language::ReadInstalledCode()
 }
 
 // FUNCTION: 0x00402390
-ECString Language::CodeToLocaleName(const ECString &languageCode)
+ECString EclipseGame::CodeToLocaleName(const ECString &languageCode)
 {
     ECString result;
     ECString &code = const_cast<ECString &>(languageCode);
@@ -1671,33 +1657,35 @@ ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntr
 }
 
 // FUNCTION: 0x00409EA0
-bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
-                                               ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out)
+bool EclipseGame::FindLanguageEntry(const ECBase::ECString &path, const ECBase::ECString &label,
+                                    ECBase::ECString &wanted, ECBase::ECDynArray<ECBase::ECString> &fallbacks,
+                                    ECBase::ECString &out)
 {
+    using ECFileAccess::DirectoryEntry;
     ECBase::ECList<DirectoryEntry> files((DirectoryEntry()));
-    if (FindAllFiles(path, &files, false))
+    if (ECFileAccess::FindAllFiles(&path, &files, false))
     {
         ECBase::ECList<DirectoryEntry>::Cursor it;
         DirectoryEntry current;
         current = *files.front(&it);
         while (it.second)
         {
-            if (current.name.EqualsNoCase(*wanted))
+            if (current.name.EqualsNoCase(wanted))
             {
-                *out = current.name;
+                out = current.name;
                 return true;
             }
             current = *files.GetNext(&it);
         }
 
-        for (unsigned i = 0; i < fallbacks->size(); ++i)
+        for (unsigned i = 0; i < fallbacks.size(); ++i)
         {
             current = *files.front(&it);
             while (it.second)
             {
-                if (current.name.EqualsNoCase((*fallbacks)[i]))
+                if (current.name.EqualsNoCase(fallbacks[i]))
                 {
-                    *out = current.name;
+                    out = current.name;
                     return false;
                 }
                 current = *files.GetNext(&it);
@@ -1705,11 +1693,11 @@ bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, voi
         }
 
         current = *files.front(&it);
-        *out = current.name;
+        out = current.name;
         return false;
     }
 
-    *out = g_emptyString;
+    out = g_emptyString;
     return false;
 }
 
@@ -2064,13 +2052,8 @@ void EclipseGame::SetUpFileAliases()
         }
     }
 
-    typedef bool (EclipseGame::*FindLanguageEntryMemFn)(const ECBase::ECString &, const ECBase::ECString &,
-                                                        ECBase::ECString &, ECBase::ECDynArray<ECBase::ECString> &,
-                                                        ECBase::ECString &);
-
-    Language *language = reinterpret_cast<Language *>(this);
-    ECBase::ECString installedCode = language->ReadInstalledCode();
-    ECBase::ECString localeName = language->CodeToLocaleName(installedCode);
+    ECBase::ECString installedCode = ReadInstalledCode();
+    ECBase::ECString localeName = CodeToLocaleName(installedCode);
 
     bool bothEmpty = false;
     if (*g_ClientOptions->attr118.GetValueAddress() == L"" && *g_ClientOptions->attr140.GetValueAddress() == L"")
@@ -2090,7 +2073,7 @@ void EclipseGame::SetUpFileAliases()
             voFallbacks.push_back(localeName);
         }
         voFallbacks.push_back(L"en-us");
-        if (!(this->*AsEclipseGameMethod<FindLanguageEntryMemFn>(&ECFileAccess::FindLanguageEntry))(
+        if (!FindLanguageEntry(
                 voDir, L"VO Language", wantedVo, voFallbacks, voLang))
         {
             if (voLang.size() != 0)
@@ -2121,7 +2104,7 @@ void EclipseGame::SetUpFileAliases()
         tlkFallbacks.push_back((L"core_" + localeName) + L".tlk");
     }
     tlkFallbacks.push_back(L"core_en-us.tlk");
-    if (!(this->*AsEclipseGameMethod<FindLanguageEntryMemFn>(&ECFileAccess::FindLanguageEntry))(
+    if (!FindLanguageEntry(
             tlkDir, L"Locale Language (Talk Tables)", wantedTlk, tlkFallbacks, foundTlk))
     {
         if (foundTlk.size() != 0)

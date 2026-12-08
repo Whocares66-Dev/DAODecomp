@@ -15,17 +15,6 @@ class CD3DEnumeration; // global, no namespace (address library:
 namespace D3DDriver
 {
 
-// 0x48 bytes: what ResetDevice creates the device from (copied to
-// D3DGraphicsDriver+0x12C).
-struct CreationParameters
-{
-    unsigned int adapter;
-    D3DDEVTYPE type;
-    D3DFORMAT adapterFormat;
-    DWORD behavior;
-    D3DPRESENT_PARAMETERS pp;
-};
-
 class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
 {
   public:

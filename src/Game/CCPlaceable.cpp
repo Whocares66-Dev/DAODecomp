@@ -142,7 +142,6 @@ struct Command;
 #include "VfxManager.h"
 #include "GdaTables.h"
 #include "CAmbientDialogManager.h"
-#include "ObjectMap.h"
 #include "CGameObjectArray.h"
 #include "EventListener.h"
 #include "CCCreatureStats.h"

@@ -482,7 +482,7 @@ void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECStri
 
 // From src/Save/0x006CC130_SaveLoadProxy_ReadMetaAreaName.cpp
 // FUNCTION: 0x006CC090
-void HeroInfo::ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest)
+void SaveLoadProxy::ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest)
 {
     *dest = reader.ReadWStringById(0x41a7, L"");
 }
@@ -567,7 +567,7 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocS
 
 // From src/Save/0x006CC8C0_SaveLoadProxy_FindResumePath.cpp
 // FUNCTION: 0x006CC440
-void HeroInfo::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
+void SaveLoadProxy::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
 {
     LocString *out = LocString().CopyTo(dest);
     dest = 0;
@@ -587,7 +587,7 @@ void HeroInfo::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
 }
 
 // FUNCTION: 0x006CC570
-void HeroInfo::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
+void SaveLoadProxy::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
 {
     LocString *out = LocString().CopyTo(dest);
     dest = 0;
@@ -607,7 +607,7 @@ void HeroInfo::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
 }
 
 // FUNCTION: 0x006CC6A0
-void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
+void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
 {
     LocString *out = LocString().CopyTo(dest);
     unsigned int defaultRow = 0;
@@ -879,11 +879,11 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
     {
         // The HeroInfo readers (0x006CC090..0x006CC6A0) get the proxy in ECX.
         ReadMetaTimePlayed(reader, timePlayed);
-        reinterpret_cast<HeroInfo *>(this)->ReadMetaName(reader, heroName);
+        ReadMetaName(reader, heroName);
         ReadMetaClass(reader, className, classId);
-        reinterpret_cast<HeroInfo *>(this)->ReadMetaGender(reader, gender);
-        reinterpret_cast<HeroInfo *>(this)->ReadMetaRace(reader, race);
-        reinterpret_cast<HeroInfo *>(this)->ReadMetaBackground(reader, background);
+        ReadMetaGender(reader, gender);
+        ReadMetaRace(reader, race);
+        ReadMetaBackground(reader, background);
         ReadMetaAreaName(reader, area);
         Gff4::TemplateView view;
         *level = ReadDwordOr(reader, reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaLevel), 0);

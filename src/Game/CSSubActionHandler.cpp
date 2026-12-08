@@ -2061,7 +2061,7 @@ void CSSubActionHandler::SetWeaponState(CCCreature *creature, int mode, unsigned
     }
     if (creature->movementController.combatSpeed == bVar5)
         return;
-    bool bVar2 = creature->combatData->GetCombatTreeSetRecord().weaponSet == CCCombatData::s_weaponSetNone.styleId;
+    bool bVar2 = creature->combatData->GetCombatTreeSetRecord().weaponSet == CCCombatData::s_weaponSetNone.weaponSet;
     if (!bVar2)
         return;
     creature->SetCombatTrees(bVar5);
@@ -3736,7 +3736,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
         if (target != -1)
             path->targetId = target;
         path->stopRadius = radius;
-        int result = reinterpret_cast<CCObject *>(area)->RequestPath(creature, &vectors.goal, dir);
+        int result = area->RequestPath(creature, &vectors.goal, dir);
         data->SetFlag(3, 0);
         if (result == 5 || result == 8)
         {
@@ -4391,8 +4391,8 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                     int creator = data->GetObject(3);
                     int partner = data->GetObject(2);
                     int ability = data->GetInteger(5);
-                    EffectMatcherVector matchers(EffectMatcher::AbilityIs, ability, false);
-                    matchers.push_back(EffectMatcher(EffectMatcher::CreatorIs, creator, false));
+                    EffectMatcherVector matchers(&EffectMatcherVector::AbilityIs, ability, false);
+                    matchers.push_back(EffectMatcher(&EffectMatcherVector::CreatorIs, creator, false));
                     CCCreature *other = g_clientExoApp->GetCreatureById(partner);
                     if (other)
                     {
@@ -4407,8 +4407,8 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                     CCCreature *creature = owner->GetCreature();
                     if (creature)
                     {
-                        EffectMatcherVector ownMatchers(EffectMatcher::AbilityIs, ability, false);
-                        ownMatchers.push_back(EffectMatcher(EffectMatcher::CreatorIs, creator, false));
+                        EffectMatcherVector ownMatchers(&EffectMatcherVector::AbilityIs, ability, false);
+                        ownMatchers.push_back(EffectMatcher(&EffectMatcherVector::CreatorIs, creator, false));
                         creature->RemoveMatchingEffects(&ownMatchers, false);
                         SyncAlign *align = &creature->syncAlign;
                         int restoreAnim = partner == creator ? 0x107 : 1;

@@ -136,7 +136,7 @@ CombatTreeSetRecord CCCombatData::GetCombatTreeSetRecord()
     return weaponSetRecord;
 }
 
-// The weapon styles' tree and overlay names (the exe builds each with WeaponSetRecord's constructor 0x007C3410).
+// The weapon styles' tree and overlay names (the exe builds each with CombatTreeSetRecord's constructor 0x007C3410).
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 

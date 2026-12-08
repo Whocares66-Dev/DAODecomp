@@ -217,8 +217,6 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void SetPosition(const Math::Vector4f *position, bool force); // 0x00695540
     void SetOrientation(const Math::Vector4f *v);                // 0x00694CE0
     unsigned char IsRootMotionClipHeld();
-    int RequestPath(CCCreature *creature, const Math::Vector4f *target,
-                    const Math::Vector4f *overrideStart); // 0x0073EA80
     void ReleaseAnimation();                              // 0x00752B80
     bool CreateAnimBase(int arg);                         // 0x00694DB0
     unsigned char IsAnimationLooping(int animId);         // 0x00695390

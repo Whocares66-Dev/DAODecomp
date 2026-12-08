@@ -25,8 +25,6 @@ class AbilityChains : public AbilityTreeNode
     static ECBase::ECDynArray<QueuedAbility> CollectEntriesNotIn(
         ECBase::ECDynArray<QueuedAbility> *list,
         ECBase::ECDynArray<QueuedAbility> *previous); // 0x0062E2C0
-    AbilityInstance *CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString &itemTag,
-                                           const ResRef *resRef); // 0x0062D960
     AbilityChains *CreateNode(Ability *ability);            // 0x0062DAB0
     void AddNodeRecursive(ECBase::ECList<Ability *> *list,
                           int depth);                                                                   // 0x0062DB40

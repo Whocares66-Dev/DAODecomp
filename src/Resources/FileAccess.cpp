@@ -56,9 +56,6 @@ extern ECBase::ECString g_emptyString;
 
 namespace ECFileAccess
 {
-bool __stdcall FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
-                                 ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out);
-
 bool DeleteFile(const ECBase::ECString &path) throw();
 
 bool RemoveDirectory(const ECBase::ECString *path);

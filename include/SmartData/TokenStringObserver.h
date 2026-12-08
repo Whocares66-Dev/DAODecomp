@@ -54,7 +54,6 @@ class TokenStringObserver : public Messages::Observer
     void Resolve(Messages::Observable *skipOwner); // 0x005C7AC0, ret 4
     void Update(float dt);                         // 0x005C7CF0, ret 4: adds dt to elapsed (+0x40) and
                                                    // compares with delay (+0x3C)
-    void UpdateAll(float dt);                      // 0x005C6430
     static bool s_updateEnabled;                   // 0x00BF9B50: tested first by Update and UpdateAll; the
                                                    // constructor sets the byte after it (0x00BF9B51)
     static ECBase::ECDynArray<void *> s_all;       // 0x00C32628

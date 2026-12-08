@@ -61,24 +61,14 @@ static inline void CopyElement(Gff4::BlockRef &destination, Gff4::BlockRef sourc
     destination.offset = source.offset;
 }
 
-// The address library names the trail array's shared empty element separately.
-template <class T> class VectorAtOrEmpty
-{
-  public:
-    static T s_empty;
-};
-
-template <class T> T VectorAtOrEmpty<T>::s_empty;
-
 template <class T> static inline T *TrailAt(ECBase::ECDynArray<T> &array, unsigned int index)
 {
     if (index < array.InlineSize())
         return &array.CheckedAt(index);
-    return &VectorAtOrEmpty<T>::s_empty;
+    return &ECBase::ECDynArray<T>::s_default;
 }
 
-// The library names this MapObject::VectorAtOrEmpty; it is the array's
-// out-of-line At for MapTrail elements.
+// The array's out-of-line At for MapTrail elements.
 // FUNCTION: 0x007C5510
 template <> MapTrail *ECBase::ECDynArray<MapTrail>::At(unsigned int index)
 {
@@ -88,7 +78,7 @@ template <> MapTrail *ECBase::ECDynArray<MapTrail>::At(unsigned int index)
             _invalid_parameter_noinfo();
         return RawFirst() + index;
     }
-    return &VectorAtOrEmpty<MapTrail>::s_empty;
+    return &s_default;
 }
 
 // FUNCTION: 0x007C5550 SmartData::Attribute<MapLocation *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute

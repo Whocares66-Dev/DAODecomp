@@ -241,7 +241,7 @@ void GameModePregame::Update(float dt)
     {
         // The executable passes the game singleton to the static-state resource
         // check.
-        if (reinterpret_cast<Resources *>(EclipseGame::Get())->AreCoreRimFilesLoaded())
+        if (EclipseGame::Get()->AreCoreRimFilesLoaded())
         {
             showStartMenuContents->Set(true);
         }

@@ -16,6 +16,7 @@ class Template;
 class GroupHostility
 {
   public:
+    void RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int groupB); // 0x0064B750 (never reads this)
     void ClearHostility();                                           // 0x0064BE80
     HostilityRow *FindHostilityRow(volatile unsigned int group);     // 0x0064B830
     HostilityRow *FindOrCreateHostilityRow(unsigned int group);      // 0x0064BF00

@@ -6,7 +6,6 @@
 #include "D3DAdapterInfo.h"
 #include "D3DDeviceCombo.h"
 #include "D3DDeviceInfo.h"
-#include "D3DDriver/D3DDisplaySettings.h"
 #include "ECBase/ECDynArrayOps.h"
 
 namespace ECBase
@@ -257,9 +256,7 @@ CD3DEnumeration::CD3DEnumeration()
     ResetPossibleDepthStencilFormats();
     ResetPossibleMultisampleTypeList();
     ResetPossiblePresentIntervalList();
-    // the exe's one body for this setter carries the address library's
-    // D3DDisplaySettings::SetFlags name
-    ((D3DDriver::D3DDisplaySettings *)this)->SetFlags(1, 1, 1, 0);
+    SetFlags(true, true, true, false);
 }
 
 // FUNCTION: 0x0086D710

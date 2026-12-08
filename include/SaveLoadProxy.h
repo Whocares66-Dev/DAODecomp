@@ -91,6 +91,10 @@ class SaveLoadProxy : public SmartData::SmartObject
     bool ImportHeroFromSave(unsigned int heroIndex, unsigned int saveIndex, bool appearanceOnly,
                             bool refreshSaves);                   // 0x006D1850
     void ReadMetaAreaName(Gff4::StructReader reader, ECBase::ECString *dest); // 0x006CC130
+    void ReadMetaBackground(Gff4::StructReader reader, LocString *dest);      // 0x006CC6A0
+    void ReadMetaGender(Gff4::StructReader reader, LocString *dest);          // 0x006CC570
+    void ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest);     // 0x006CC090
+    void ReadMetaRace(Gff4::StructReader reader, LocString *dest);            // 0x006CC440
     void ReadMetaClass(Gff4::StructReader reader, LocString *destLocString,
                        int *volatile outClassId);                   // 0x006CC300
     void ReadMetaSaveName(Gff4::StructReader reader, ECBase::ECString *dest);   // 0x006CC1D0

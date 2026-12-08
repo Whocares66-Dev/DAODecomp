@@ -6,6 +6,8 @@ class CombatTreeSetRecord
 {
   public:
     CombatTreeSetRecord();  // 0x006A4450
+    CombatTreeSetRecord(int id, const ECBase::ECString &tree, const ECBase::ECString &overlay); // 0x007C3410
+    CombatTreeSetRecord &operator=(const CombatTreeSetRecord &source);                         // 0x0069F7E0
     ~CombatTreeSetRecord(); // 0x00A322A0 (folded with NameRegistry::Entry40::~Entry40)
     int weaponSet;          // +0x0
     ECBase::ECString name;  // +0x4

@@ -1683,21 +1683,21 @@ void CCItem::RemovePropertyVfx(CCItem *item)
             EffectMatcherVector matchers(0);
             {
                 EffectMatcher m;
-                m.fn = EffectMatcher::CreatorIs;
+                m.fn = &EffectMatcherVector::CreatorIs;
                 m.arg = item->CGameObject_data.Get();
                 m.flag = false;
                 matchers.push_back(m);
             }
             {
                 EffectMatcher m;
-                m.fn = EffectMatcher::DurationTypeIs;
+                m.fn = &EffectMatcherVector::DurationTypeIs;
                 m.arg = 4;
                 m.flag = false;
                 matchers.push_back(m);
             }
             {
                 EffectMatcher m;
-                m.fn = EffectMatcher::AbilityIs;
+                m.fn = &EffectMatcherVector::AbilityIs;
                 m.arg = item->currentVfxPropertyId;
                 m.flag = false;
                 matchers.push_back(m);
@@ -1730,11 +1730,11 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
         creatorId = CGameObject_data.Get();
     EffectMatcher m;
     EffectMatcherVector matchers(0);
-    m.fn = &EffectMatcher::CreatorIs;
+    m.fn = &EffectMatcherVector::CreatorIs;
     m.arg = creatorId;
     m.flag = false;
     matchers.push_back(m);
-    m.fn = &EffectMatcher::DurationTypeIs;
+    m.fn = &EffectMatcherVector::DurationTypeIs;
     m.arg = 4;
     m.flag = false;
     matchers.push_back(m);
@@ -1768,11 +1768,11 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
 void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
 {
     EffectMatcherVector matchers(0);
-    PushBackMatcher(matchers, &EffectMatcher::IdIs, propertyEffectIds[index], false);
+    PushBackMatcher(matchers, &EffectMatcherVector::IdIs, propertyEffectIds[index], false);
     creature->RemoveMatchingEffects(&matchers, true);
     propertyEffectIds[index] = -1;
     matchers.ECBase::ECDynArray<EffectMatcher>::Clear(false);
-    PushBackMatcher(matchers, &EffectMatcher::IdIs, propertyVfxIds[index], false);
+    PushBackMatcher(matchers, &EffectMatcherVector::IdIs, propertyVfxIds[index], false);
     immediate = 1;
     RemoveMatchingEffects(&matchers, true);
     immediate = 0;

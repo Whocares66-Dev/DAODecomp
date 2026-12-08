@@ -11,7 +11,6 @@ class PooledList
     // A list node (PooledListNodePool's 0xC-byte element)
     typedef PooledListNode Node;
     void Clear();
-    ~PooledList();
     void *GetNodeValue(Node *node);
     void *StepForward(Node **iterator);
     void *StepBack(Node **iterator);
@@ -31,7 +30,6 @@ class PooledList
     union {
         Node *head;
         Node *unk0;
-        PooledList *list;
     };
     union {
         Node *tail;

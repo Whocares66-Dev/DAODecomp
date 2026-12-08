@@ -254,7 +254,7 @@ bool AnimClip::GetRootTranslation(int timeMs, const Math::Vector4f *base, const 
                                   Math::Vector4f *out)
 {
     bool result = false;
-    if ((unsigned char)((Gff4::StructReader *)this)->HasGff4Header())
+    if ((unsigned char)HasGff4Header())
     {
         __declspec(align(16)) Vector3 zero;
         zero.x = 0.0f;
@@ -308,9 +308,9 @@ float *__cdecl AnimClip::SampleVectorKeys(float *__restrict out, const VectorKey
 // The original callers depend on the registers this out-of-line helper
 // preserves.
 // FUNCTION: 0x00A38EA0
-__declspec(noinline) int Gff4::StructReader::HasGff4Header()
+__declspec(noinline) int Gff4::ImageView::HasGff4Header() const
 {
-    return image != 0 && imageSize > 0x1c && image->magic == 0x20464647 && image->version == 0x302e3456;
+    return data != 0 && size > 0x1c && data->magic == 0x20464647 && data->version == 0x302e3456;
 }
 
 // FUNCTION: 0x00A38ED0
@@ -340,7 +340,7 @@ bool AnimClip::HasGobAnim()
 bool AnimClip::GetRootRotation(int timeMs, const Quaternion *base, float scale, Math::Vector4f *out)
 {
     bool result = false;
-    if ((unsigned char)((Gff4::StructReader *)this)->HasGff4Header())
+    if ((unsigned char)HasGff4Header())
     {
         Quaternion q;
         q.x = 0.0f;

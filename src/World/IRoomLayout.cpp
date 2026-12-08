@@ -66,7 +66,6 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 #include "Eclipse/IGraphicsInternal.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Physics/IPhysicsScene.h"
-#include "World/HitResult.h"
 
 // FUNCTION: 0x00423E70
 void *IRoomLayout::GetName()

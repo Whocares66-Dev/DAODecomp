@@ -1,7 +1,6 @@
 #include "PCH/GamePCH.h"
 #include "FloatyLayer.h"
 #include "MapWithDescriptor.h"
-#include "ObjectMap.h"
 #include "StatsFloaty.h"
 #include "MessageFloaty.h"
 #include "IconFloaty.h"
@@ -570,18 +569,17 @@ void FloatyLayer::RemoveFloaty(unsigned int floatyId)
 }
 
 // FUNCTION: 0x0063DD70
-void ObjectMap::EraseAllWithValue(CCObject *owner)
+void FloatyLayer::RemoveFloatiesOfOwner(CCObject *owner)
 {
-    FloatyLayer *self = reinterpret_cast<FloatyLayer *>(this);
     Map<unsigned int, Floaty *>::Iterator it;
-    self->floaties.Begin(it);
+    floaties.Begin(it);
     while (it.valid)
     {
-        unsigned int id = self->floaties.Key(it);
-        Floaty *floaty = self->floaties.Value(it);
-        self->floaties.Next(it);
+        unsigned int id = floaties.Key(it);
+        Floaty *floaty = floaties.Value(it);
+        floaties.Next(it);
         if (floaty && floaty->targetObject == owner)
-            self->RemoveFloaty(id);
+            RemoveFloaty(id);
     }
 }
 

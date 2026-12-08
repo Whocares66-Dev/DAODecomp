@@ -11,6 +11,7 @@ class ImageView
   public:
     StructReader *GetRootStructReader(StructReader *out);
     TemplateView *GetTemplateView(TemplateView *out, unsigned int index);
+    int HasGff4Header() const; // 0x00A38EA0
     ImageView()
     {
     }

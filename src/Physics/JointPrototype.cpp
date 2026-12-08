@@ -88,7 +88,8 @@ int ToNxD6JointMotion(int *motion);
 
 int ToNxJointProjectionMode(int *mode);
 
-#define ToNxSpringDesc(ptr) (reinterpret_cast<const NxSpringDesc &>(ToNxVec3(ptr)))
+// 0x00837A40: folded with ToNxVec3 (the same three float copies; the result is a plain 12-byte NxSpringDesc).
+NxSpringDesc ToNxSpringDesc(const float *value);
 
 static const float s_infinity = std::numeric_limits<float>::infinity();
 

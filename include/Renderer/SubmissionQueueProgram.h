@@ -33,7 +33,6 @@ class SubmissionQueueProgram : public SubmissionQueue
     void BumpVersion();
     void SetActiveList(unsigned);
     void RemoveObject(Graphics::IRenderableNode *);
-    void DeleteGroups(bool);
     void Classify(Graphics::IRenderableNode *);
     SubmissionGroup *AddGroup();
     void Clear(bool);

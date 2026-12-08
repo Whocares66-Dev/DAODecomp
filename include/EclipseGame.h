@@ -38,6 +38,11 @@ class EclipseGame
     static EclipseGame *Create(Eclipse::PlatformWin32 *platform);           // 0x0040DF70
     static void __cdecl Destroy();                 // 0x00407E00
     static EclipseGame *Get();                     // 0x00401F30: mov eax,[0x00C1D0A0]
+    bool AreCoreRimFilesLoaded();                  // 0x004021C0 (never reads this)
+    ECBase::ECString ReadInstalledCode();          // 0x00402270 (never reads this)
+    ECBase::ECString CodeToLocaleName(const ECBase::ECString &languageCode); // 0x00402390 (never reads this)
+    bool FindLanguageEntry(const ECBase::ECString &path, const ECBase::ECString &label, ECBase::ECString &wanted,
+                           ECBase::ECDynArray<ECBase::ECString> &fallbacks, ECBase::ECString &out); // 0x00409EA0
     AddInsManager *GetAddInManager();              // 0x004028F0: the AddInsManager global's address
     void LoadAddInsXml(bool skipRescan);           // 0x00402CE0
     OnlineFeatures *GetOnlineFeatures();           // 0x00402900: the OnlineFeatures global's address

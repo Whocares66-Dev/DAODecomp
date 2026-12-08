@@ -32,6 +32,9 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     // (AnimationManager::ClearEvents 0x0080E3A0 passes one of the manager's two
     // queues).
     void DeleteAll() throw();
+    // 0x00749590 (<TwoDimArrayCache::Entry*>): destroys every entry through its virtual destructor, then clears the
+    // list; ecx is TwoDimArrayCache::entryList (~TwoDimArrayCache 0x00749D10).
+    void DeleteEntries();
     void ExecuteAndDeleteAll();   // 0x004D1F80
     unsigned int GetSize() const; // 0x007B51E0 (folded Stub::GetDword_0x8)
 };

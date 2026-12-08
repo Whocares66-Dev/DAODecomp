@@ -420,7 +420,7 @@ bool CameraRig::IsSphereClear(Math::Vector4f *position, bool wide)
         {
             radius = s_wideRadiusScale * 0.25;
         }
-        World::HitResult hit;
+        World::RaycastHit hit;
         result = world->OverlapSphereNearest(&hit, position, radius, 0x1024);
     }
     return result == false;
@@ -901,7 +901,7 @@ void CameraRig::ReleasePullIn(float dt)
                 Math::Vector4f local50;
                 float *pfVar3 = (float *)Vector3::Scale3(&local50.x, &local70.x, local78);
                 _mm_store_ps(&local60.x, _mm_add_ps(rawPosition.v, *(__m128 *)pfVar3));
-                World::HitResult hit;
+                World::RaycastHit hit;
                 if (w->SweepCapsuleNearest(&hit, &finalPosition, &local60.x, 0.25f, 0x1024, 0))
                 {
                     pullInReleaseSpeed = 0.0f;
@@ -933,7 +933,7 @@ void CameraRig::UpdatePullIn(float dt)
         World *w = g_clientExoApp->world;
         if (w != 0)
         {
-            World::HitResult hit;
+            World::RaycastHit hit;
             bool hitSomething = w->SweepCapsuleNearest(&hit, &centre, &rawPosition.x, 0.25f, 0x1024, 0);
             if (hitSomething)
             {

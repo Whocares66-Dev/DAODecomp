@@ -213,7 +213,7 @@ unsigned char Gff4::Block::ReadByte(Gff4::Block *file, unsigned int offset)
 }
 
 // FUNCTION: 0x0062A1B0
-void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, const ResRef *itemTemplate)
+void CreatureAbilities::ReadItemDisplay(AbilityInstance *instance, const ResRef *itemTemplate)
 {
     int abilityId;
     ECBase::ECString description;
@@ -1147,8 +1147,8 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
 }
 
 // FUNCTION: 0x0062D960
-AbilityInstance *AbilityChains::CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString &itemTag,
-                                                      const ResRef *resRef)
+AbilityInstance *CreatureAbilities::CreateAbilityInstance(unsigned int abilityId, int hint,
+                                                          const ECBase::ECString &itemTag, const ResRef *resRef)
 {
     AbilityInstance *result = 0;
     hint = GetAbilityType(abilityId, hint);
@@ -1160,9 +1160,9 @@ AbilityInstance *AbilityChains::CreateAbilityInstance(unsigned int abilityId, in
         result->sourceItemTag.Set(itemTag);
         result->refTemplate.GetValueAddress()->Assign(resRef->ToCString());
         result->refTemplate.NotifyObservers();
-        reinterpret_cast<AbilityInstance *>(this)->ReadItemDisplay(result, resRef);
+        ReadItemDisplay(result, resRef);
         SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *list =
-            reinterpret_cast<CreatureAbilities *>(this)->GetInstanceList(hint);
+            GetInstanceList(hint);
         list->GetValueAddress()->push_back(result);
         list->NotifyObservers();
     }
@@ -1476,8 +1476,7 @@ void CreatureAbilities::RebuildMovieQuickSlots()
                     {
                         if (e->resRef.IsNotEmpty())
                         {
-                            value = reinterpret_cast<AbilityChains *>(this)->CreateAbilityInstance(
-                                e->abilityId, 0, e->name, &e->resRef);
+                            value = CreateAbilityInstance(e->abilityId, 0, e->name, &e->resRef);
                         }
                     }
                 }

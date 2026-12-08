@@ -280,7 +280,7 @@ void EC::ChunkManager::UpdateRoomState(IRoomLayout *room, ChunkViewer **, int)
 
 // From src/Camera/0x005C8480_CCameraFixedPolicy_DistanceXY.cpp
 // FUNCTION: 0x005C8480
-float CCameraFixedPolicy::DistanceXY(const Math::Vector4f *pos, IRoomLayout *chunk)
+float EC::ChunkManager::DistanceXY(const Math::Vector4f *pos, IRoomLayout *chunk)
 {
     Math::Vector4f p;
     p.x = pos->x;

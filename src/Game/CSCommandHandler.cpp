@@ -466,7 +466,7 @@ int CSCommandHandler::FlyStart(Command *command, CCObject *object)
 // FUNCTION: 0x00742CE0 CCommandController::~CCommandController
 
 // FUNCTION: 0x00742D10
-bool __stdcall EffectMatcher::VfxIs(CGameEffect *effect, int value)
+bool EffectMatcherVector::VfxIs(CGameEffect *effect, int value)
 {
     return effect->engineParams.GetInteger(2) == value;
 }
@@ -2097,12 +2097,12 @@ int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
                 {
                     EffectMatcherVector vec(0);
                     EffectMatcher m;
-                    m.fn = EffectMatcher::AbilityIs;
+                    m.fn = &EffectMatcherVector::AbilityIs;
                     m.arg = row;
                     m.flag = false;
                     vec.push_back(m);
                     m.arg = vfx;
-                    m.fn = EffectMatcher::VfxIs;
+                    m.fn = &EffectMatcherVector::VfxIs;
                     m.flag = false;
                     vec.push_back(m);
                     static_cast<SEffectsHolder *>(object)->RemoveMatchingEffects(&vec, false);

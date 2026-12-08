@@ -4,6 +4,7 @@
 // matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
 #include "Multithreading/Mutex.h"
+#include "Renderer/VertexStreamList.h"
 struct Vector3f;
 namespace Renderer
 {
@@ -34,6 +35,8 @@ class DebugLineBatch
     static DebugLineBatch *s_instance;                               // 0x00C318E4 (address library ID 100566;
                                                                      // Get reads it at 0x0053BD52)
     void GrowBuffer(unsigned int count);                             // 0x0053BB40
+    // 0x0053BBE0: never reads this; the list is the third argument.
+    void AddStream(void *stream, unsigned int stride, ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams);
     void AddLines(unsigned int lineCount, Vector3f *vertices,
                   unsigned int *colours); // 0x0053BDB0
 

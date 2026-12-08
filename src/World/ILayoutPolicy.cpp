@@ -3,6 +3,7 @@
 #include "CFixedPolicy.h"
 #include "CCameraFixedPolicy.h"
 #include "EC/ChunkViewer.h"
+#include "EC/ChunkManager.h"
 #include "EC/IndoorStreamPolicy.h"
 #include <math.h>
 
@@ -46,7 +47,7 @@ void CCameraFixedPolicy::Decide(EC::ChunkManager *param1, EC::ChunkViewer *param
     {
         q.v = param2->position.v;
     }
-    float dist = reinterpret_cast<CCameraFixedPolicy *>(param1)->DistanceXY(&q, param3);
+    float dist = param1->DistanceXY(&q, param3);
     unsigned idx = 0;
     while (idx < count)
     {

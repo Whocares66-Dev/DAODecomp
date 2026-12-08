@@ -1937,7 +1937,7 @@ bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString 
         }
         if (entry != 0)
         {
-            if (static_cast<unsigned char>(reinterpret_cast<Gff4::StructReader *>(entry)->HasGff4Header()) != 0)
+            if (static_cast<unsigned char>(entry->HasGff4Header()) != 0)
             {
                 std::pair<const int, AnimClip *> item(id, entry);
                 ok = cache->entries.insert(item).second;

@@ -273,11 +273,8 @@ bool __fastcall GraphicsStructures::ReadMesh(MeshBuilderGFF *builder, int, Gff4:
     unsigned int i = 0;
     while (i < (chunkList.first ? *chunkList.first : 0))
     {
-        // At 0x004D5120 the four returned words describe a GenericRef.
-        typedef Gff4::GenericRef (Gff4::ListReader::*ReadElement)(unsigned int);
-        ReadElement readElement = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetStructReader);
         Gff4::StructReader chunkReader;
-        (chunkList.*readElement)(i).GetStructReader(&chunkReader);
+        chunkList.GetGenericRef(i).GetStructReader(&chunkReader);
         MeshChunk *chunk = new MeshChunk;
         builder->mesh.Get()->chunks.push_back(chunk);
         if (!builder->ReadMeshChunk(chunkReader, chunk))

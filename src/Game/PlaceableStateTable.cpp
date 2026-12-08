@@ -1,19 +1,12 @@
 // The original translation unit of the object 0x00A3B9F0..0x00A3C030 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
-#include "AIEventList.h"
+#include "Container12.h"
 #include "PlaceableStateTable.h"
 #include "PlaceableStateTable/Row.h"
 #include "PooledList.h"
 #include <stddef.h>
 #include "G2DA.h"
-
-// The cache's list storage is torn down by the pooled list's destructor
-// (0x00A2CDA0), as in AIMaster's destructor.
-inline Container12::~Container12()
-{
-    reinterpret_cast<PooledList *>(this)->~PooledList();
-}
 
 static inline PlaceableStateTable *FinishAcquire(PlaceableStateTable *table)
 {
@@ -132,19 +125,19 @@ unsigned short PlaceableStateTable::GetActionResult(int state, unsigned int acti
 }
 
 // FUNCTION: 0x00A3BB80
-PooledListNode *AIEventList::GetFrontNode()
+PooledListNode *Container12::GetFrontNode()
 {
     return data->head;
 }
 
 // FUNCTION: 0x00A3BB90
-void *AIEventList::StepForward(PooledListNode **iterator)
+void *Container12::StepForward(PooledListNode **iterator)
 {
     return data->StepForward(iterator);
 }
 
 // FUNCTION: 0x00A3BBA0
-void *AIEventList::RemoveNode(PooledListNode *node)
+void *Container12::RemoveNode(PooledListNode *node)
 {
     return data->RemoveNode(node);
 }
@@ -206,24 +199,23 @@ PlaceableStateTable::PlaceableStateTable(const ECBase::ECString &tableName) : na
 // FUNCTION: 0x00A3BE40
 PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *tableName)
 {
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
-    PooledListNode *node = list->GetFrontNode();
+    PooledListNode *node = GetFrontNode();
     PlaceableStateTable *t = 0;
     while (node != 0)
     {
-        t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
+        t = static_cast<PlaceableStateTable *>(GetNodeValue(node));
         if (t != 0 && *tableName == t->name)
         {
             return FinishAcquire(t);
         }
-        list->StepForward(&node);
+        StepForward(&node);
     }
     t = new PlaceableStateTable(*tableName);
     if (t)
     {
         if (t->stateCount > 0)
         {
-            list->PushBack(t);
+            PushBack(t);
         }
         else
         {
@@ -237,20 +229,19 @@ PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *t
 // FUNCTION: 0x00A3BF20
 void PlaceableStateTableCache::PurgeUnused()
 {
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
-    PooledListNode *node = list->GetFrontNode();
+    PooledListNode *node = GetFrontNode();
     while (node != 0)
     {
-        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
+        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(GetNodeValue(node));
         if (t == 0 || t->useCount != 0)
         {
-            list->StepForward(&node);
+            StepForward(&node);
         }
         else
         {
             delete t;
-            list->RemoveNode(node);
-            node = list->GetFrontNode();
+            RemoveNode(node);
+            node = GetFrontNode();
         }
     }
 }
@@ -258,15 +249,14 @@ void PlaceableStateTableCache::PurgeUnused()
 // FUNCTION: 0x00A3BF90
 PlaceableStateTableCache::~PlaceableStateTableCache()
 {
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
-    PooledListNode *node = list->GetFrontNode();
+    PooledListNode *node = GetFrontNode();
     while (node != 0)
     {
-        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
+        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(GetNodeValue(node));
         if (t != 0)
         {
             delete t;
         }
-        list->StepForward(&node);
+        StepForward(&node);
     }
 }

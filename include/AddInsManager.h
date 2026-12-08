@@ -35,6 +35,9 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     };
 
     AddInsManager();  // 0x005F8FD0
+    // Writes each record whose byte +0x15D is set (and, when +0x15E is set, +0x15F too) into the save's root struct
+    // list 0x3E86, its strings under the ids 0x4024..; returns 1, also when there is no save or no list.
+    int WriteToSave(); // 0x005F03D0, plain ret
     ~AddInsManager(); // 0x005F8AF0
     bool AddFolderSource(const ECBase::ECString &addInName, const ECBase::ECString &subfolder, int priority,
                          bool flag);                              // 0x005ECB30

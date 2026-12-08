@@ -91,9 +91,8 @@ static __forceinline void ReportInvalidPrereq()
 #include "Gff4/BlockRef.h"
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
-#include "AddInList.h"
 
-static inline AddInRecord &PickAddIn(AddInList &list, unsigned index)
+static inline AddInRecord &PickAddIn(AddInsManager &list, unsigned index)
 {
     if (list.RawFirst() != 0 && index < list.InlineSize())
     {
@@ -507,7 +506,7 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
 }
 
 // FUNCTION: 0x005F03D0
-int AddInList::WriteToSave()
+int AddInsManager::WriteToSave()
 {
     Gff4::BlockRef root = g_clientExoApp->saveGame->GetRootStruct();
     Gff4::BlockRef list, element, temp;
