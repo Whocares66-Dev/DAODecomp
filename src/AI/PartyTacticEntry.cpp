@@ -1125,10 +1125,10 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
                 if (presetId != 0)
                 {
                     SetPresetId(presetId);
-                    if (g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->field_0x498 != 0)
+                    if (g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->tutorialControl != 0)
                     {
                         CCModule *m = g_clientExoApp->GetModule();
-                        m->field_0x498->SendEvent(0x430, 0);
+                        m->tutorialControl->SendEvent(0x430, 0);
                     }
                 }
             }
@@ -1152,10 +1152,10 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
                 presetType.NotifyObservers();
                 presetIndex.NotifyObservers();
                 tacticsList.NotifyObservers();
-                if (g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->field_0x498 != 0)
+                if (g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->tutorialControl != 0)
                 {
                     CCModule *m = g_clientExoApp->GetModule();
-                    m->field_0x498->SendEvent(0x430, 0);
+                    m->tutorialControl->SendEvent(0x430, 0);
                 }
             }
         }

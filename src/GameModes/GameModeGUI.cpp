@@ -495,10 +495,10 @@ inline void GameModeGUI::Leave(int arg)
     GameMode::Leave(arg);
     if (g_clientExoApp->GetModule() != 0)
     {
-        if (g_clientExoApp->GetModule()->field_0x498 != 0)
+        if (g_clientExoApp->GetModule()->tutorialControl != 0)
         {
             CCModule *m = g_clientExoApp->GetModule();
-            m->field_0x498->SetEnabled(0);
+            m->tutorialControl->SetEnabled(0);
         }
     }
     CClientExoApp *app = g_clientExoApp;
