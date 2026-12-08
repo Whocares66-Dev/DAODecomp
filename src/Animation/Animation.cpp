@@ -452,50 +452,50 @@ void Animation::DecodeRotation64(unsigned __int64 q, float *out)
 float *Animation::ModelAnimationNode::SampleRotation(float *out, unsigned short time, unsigned short *cache,
                                                     const void *entry)
 {
-    float local_38;
-    float local_34[8];
+    float blend;
+    Quaternion key0;
+    Quaternion key1;
     unsigned char keys[2][8];
 
-    local_34[0] = 0.0f;
-    local_34[1] = 0.0f;
-    local_34[2] = 0.0f;
-    local_34[3] = 1.0f;
-    local_34[7] = 1.0f;
-    local_34[4] = 0.0f;
-    local_34[5] = 0.0f;
-    local_34[6] = 0.0f;
+    key0.x = 0.0f;
+    key0.y = 0.0f;
+    key0.z = 0.0f;
+    key0.w = 1.0f;
+    key1.w = 1.0f;
+    key1.x = 0.0f;
+    key1.y = 0.0f;
+    key1.z = 0.0f;
     if (keyType == 0x12)
     {
-        ((KeyTrack *)this)->FindKeyPair(local_34, local_34 + 4, &local_38, time, cache);
+        ((KeyTrack *)this)->FindKeyPair(&key0, &key1, &blend, time, cache);
     }
     else if (keyType == 10)
     {
-        ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &local_38, time, cache);
-        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[0]), local_34);
-        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[1]), local_34 + 4);
+        ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &blend, time, cache);
+        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[0]), &key0.x);
+        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[1]), &key1.x);
     }
     else if (keyType == 8)
     {
-        ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &local_38, time, cache);
-        ::Animation::DecodeRotation48((unsigned short *)keys[0], local_34);
-        ::Animation::DecodeRotation48((unsigned short *)keys[1], local_34 + 4);
+        ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &blend, time, cache);
+        ::Animation::DecodeRotation48((unsigned short *)keys[0], &key0.x);
+        ::Animation::DecodeRotation48((unsigned short *)keys[1], &key1.x);
     }
     else if (keyType == 6)
     {
-        ((KeyTrack *)this)->FindKeyPair(keys[1], keys[0], &local_38, time, cache);
-        ::Animation::DecodeRotation32(*(unsigned int *)keys[1], local_34);
-        ::Animation::DecodeRotation32(*(unsigned int *)keys[0], local_34 + 4);
+        ((KeyTrack *)this)->FindKeyPair(keys[1], keys[0], &blend, time, cache);
+        ::Animation::DecodeRotation32(*(unsigned int *)keys[1], &key0.x);
+        ::Animation::DecodeRotation32(*(unsigned int *)keys[0], &key1.x);
     }
     else
     {
-        out[0] = local_34[0];
-        out[1] = local_34[1];
-        out[2] = local_34[2];
-        out[3] = local_34[3];
+        out[0] = key0.x;
+        out[1] = key0.y;
+        out[2] = key0.z;
+        out[3] = key0.w;
         return out;
     }
-    Quaternion::Slerp((Quaternion *)out, reinterpret_cast<Quaternion *>(local_34),
-                      reinterpret_cast<Quaternion *>(local_34 + 4), local_38);
+    Quaternion::Slerp((Quaternion *)out, &key0, &key1, blend);
     return out;
 }
 

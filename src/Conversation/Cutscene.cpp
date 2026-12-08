@@ -385,11 +385,6 @@ struct __declspec(align(16)) Quad
     float x, y, z, w;
 };
 
-struct UnalignedQuad
-{
-    float x, y, z, w;
-};
-
 namespace Gff4
 {
 static __forceinline unsigned char ByteById(StructReader &reader, unsigned id, unsigned char &value)
@@ -2158,22 +2153,19 @@ void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *arg, unsigned char store
 float *EC::Cutscene::Actor::GetStageLocalPosition(float *out)
 {
     const Math::Vector4f *st = &player->stagePosition;
-    Quad inv;
+    Quaternion inv;
     const Math::Vector4f *pos = &static_cast<const Math::Vector4f &>(GetPosition());
     Quad diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(pos->v, _mm_load_ps(&st->x)));
-    Quaternion::RotateVector((Vector3 *)out, player->stageOrientation.Conjugate(reinterpret_cast<Quaternion *>(&inv)),
-                             (const Vector3 *)&diff);
+    Quaternion::RotateVector((Vector3 *)out, player->stageOrientation.Conjugate(&inv), (const Vector3 *)&diff);
     return out;
 }
 
 // FUNCTION: 0x007CF6B0
 void EC::Cutscene::Actor::SetStageLocalOrientation(const Quaternion &orientation, bool storeBase)
 {
-    UnalignedQuad product;
-    SetOrientation(
-        *Quaternion::Multiply(reinterpret_cast<Quaternion *>(&product), player->stageOrientation, orientation),
-        storeBase);
+    Quaternion product;
+    SetOrientation(*Quaternion::Multiply(&product, player->stageOrientation, orientation), storeBase);
 }
 
 // FUNCTION: 0x007CF6F0
@@ -2515,18 +2507,20 @@ void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
 {
     if (appliesGad != 0 && blendsGad == 0 && extendsGadAtEnd == 0)
     {
-        Quad local30;
         {
+            Quad local30;
             Quad local40;
             float *pfVar1 = actor->GetStageLocalPosition((float *)&local30);
             *(__m128 *)&local40 = _mm_sub_ps(*(__m128 *)pfVar1, gad.v);
             actor->SetStagePlace((const Math::Vector4f *)&local40, 0);
         }
-        UnalignedQuad product;
-        actor->SetStageLocalOrientation(*Quaternion::Multiply(reinterpret_cast<Quaternion *>(&product),
-                                                              actor->GetStageLocalOrientation(),
-                                                              *appliedGadRotation.Conjugate((Quaternion *)&local30)),
-                                        false);
+        {
+            Quaternion inv;
+            Quaternion product;
+            actor->SetStageLocalOrientation(
+                *Quaternion::Multiply(&product, actor->GetStageLocalOrientation(), *appliedGadRotation.Conjugate(&inv)),
+                false);
+        }
         ResetAppliedGad();
     }
 }
@@ -5293,11 +5287,10 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
     unsigned int w = (gadRotation.data == 0 || gadRotation.offset == -1)
                          ? 0
                          : *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
-    Quad rot;
-    AnimClip::SampleRotationKeys((float *)&rot,
-                                 (AnimClip::RotationKey *)(*(&gadRotation.data) +
-                                                           *(volatile unsigned int *)&gadRotation.offset + 4),
-                                 w / 5, tLocal);
+    Quaternion rot;
+    AnimClip::SampleRotationKeys(
+        &rot.x, (AnimClip::RotationKey *)(*(&gadRotation.data) + *(volatile unsigned int *)&gadRotation.offset + 4),
+        w / 5, tLocal);
 
     RotateGadDelta(&vec);
     if (blendsGad == 0)
@@ -5307,10 +5300,9 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
         Quad pos;
         *(__m128 *)&pos = _mm_add_ps(*(__m128 *)p, *(__m128 *)&vec);
         actor->SetStagePlace((const Math::Vector4f *)&pos, 0);
-        actor->SetStageLocalOrientation(*Quaternion::Multiply((Quaternion *)&pos,
-                                                              *new (&tmp) Quaternion(actor->GetStageLocalOrientation()),
-                                                              *(Quaternion *)&rot),
-                                        false);
+        actor->SetStageLocalOrientation(
+            *Quaternion::Multiply((Quaternion *)&pos, *new (&tmp) Quaternion(actor->GetStageLocalOrientation()), rot),
+            false);
         _mm_store_ps((float *)&gad, _mm_load_ps((float *)&vec));
         appliedGadRotation.x = rot.x;
         appliedGadRotation.y = rot.y;
@@ -5318,7 +5310,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
         appliedGadRotation.w = rot.w;
         return;
     }
-    actor->AddBlendGad(weight, (float *)&vec, (float *)&rot);
+    actor->AddBlendGad(weight, (float *)&vec, &rot.x);
 }
 
 // FUNCTION: 0x007DB400
