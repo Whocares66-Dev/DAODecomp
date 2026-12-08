@@ -503,37 +503,6 @@ enum TelemetryEvent
 };
 
 // Fesl service interfaces used through virtual slots in OnlineFeatures.
-class FeslConnectTarget
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18(void *arg);
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void BeginAccountCreation();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void AcceptTermsOfService(bool accepted);
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54(void *out);
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void Log(int level, const char *msg);
-    virtual void vf64();
-    virtual const char *GetToken();
-};
 
 class FeslRecordTarget
 {
@@ -731,13 +700,12 @@ void OnlineFeatures::BeginConnect()
 {
     if (isConnected == 0 && connectPending == 1)
     {
-        FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
+        Fesl::ConnectionManagerImpl *target = FUN_0041E260();
         if (target != 0)
         {
-            void *arg = p6EE8;
             connectAttempts = connectAttempts + 1;
             connectPending = 0;
-            target->vf18(arg);
+            target->vf06(p6EE8);
         }
     }
 }
@@ -745,8 +713,8 @@ void OnlineFeatures::BeginConnect()
 // FUNCTION: 0x00474700
 void OnlineFeatures::BeginAccountCreationFlow()
 {
-    FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
-    target->BeginAccountCreation();
+    Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+    target->vf14();
 }
 
 // FUNCTION: 0x00474710
@@ -870,8 +838,8 @@ void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
     {
         if (FUN_0041E260() != 0)
         {
-            FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
-            return target->AcceptTermsOfService(termsAccepted);
+            Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+            return target->vf17(termsAccepted);
         }
     }
 }
@@ -987,8 +955,8 @@ ECBase::ECString OnlineFeatures::GetOnlineToken()
     {
         return g_emptyString;
     }
-    FeslConnectTarget *p = (FeslConnectTarget *)FUN_0041E260();
-    tok = ECBase::ECString(p->GetToken());
+    Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+    tok = ECBase::ECString(p->vf26());
     return tok;
 }
 
@@ -1880,10 +1848,10 @@ void OnlineFeatures::Disconnect()
 {
     if (isConnected != 0)
     {
-        FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
+        Fesl::ConnectionManagerImpl *target = FUN_0041E260();
         if (target != 0)
         {
-            target->Log(5, "Disconnect");
+            target->vf24(5, "Disconnect");
         }
         SetCurrentAccountName(g_emptyString);
     }
