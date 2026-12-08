@@ -156,11 +156,11 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                         int size); // 0x00A23A40 (one jmp to the overload below)
     void SetShaderParameterData(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const void *data,
                                 int size); // 0x00A236C0: writes the command
-    virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsFloat(int startRegister, const float *data,
                                                int count); // 0x00A23A50
     virtual void SetVertexShaderConstantsInt(int startRegister, int *data,
                                              int count); // 0x00A23A70
-    virtual void SetPixelShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsFloat(int startRegister, const float *data,
                                               int count); // 0x00A23A90
     virtual void SetPixelShaderConstantsInt(int startRegister, int *data,
                                             int count); // 0x00A23AB0

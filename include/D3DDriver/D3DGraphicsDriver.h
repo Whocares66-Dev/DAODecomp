@@ -131,11 +131,11 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void *GetDevice();                         // 0x0086B500
     virtual void SetTexture(Graphics::TextureInternal *texture, int stage); // 0x00869890
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat); // 0x00868E10
-    virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsFloat(int startRegister, const float *data,
                                                int count); // 0x00868D50
     virtual void SetVertexShaderConstantsInt(int startRegister, int *data,
                                              int count); // 0x00868D80
-    virtual void SetPixelShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsFloat(int startRegister, const float *data,
                                               int count); // 0x00868DB0
     virtual void SetPixelShaderConstantsInt(int startRegister, int *data,
                                             int count); // 0x00868DE0

@@ -168,14 +168,14 @@ bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, void *
                 unsigned n = this->size >> 4;
                 unsigned m = this->vertexRegisterCount;
                 n = n < m ? n : m;
-                driver->SetVertexShaderConstantsFloat(this->vertexRegister, const_cast<void *>(this->data), n);
+                driver->SetVertexShaderConstantsFloat(this->vertexRegister, static_cast<const float *>(this->data), n);
             }
             if (this->pixelShaderHandle != 0)
             {
                 unsigned n = this->size >> 4;
                 unsigned m = this->pixelRegisterCount;
                 n = n < m ? n : m;
-                driver->SetPixelShaderConstantsFloat(this->pixelRegister, const_cast<void *>(this->data), n);
+                driver->SetPixelShaderConstantsFloat(this->pixelRegister, static_cast<const float *>(this->data), n);
             }
             break;
         }

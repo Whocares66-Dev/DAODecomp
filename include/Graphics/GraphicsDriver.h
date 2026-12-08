@@ -214,11 +214,11 @@ class GraphicsDriver
                                           const float *data); // 0x138 (0x0053A890)
     virtual void SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter, void *data,
                                         int size); // 0x13C (0x0053A930)
-    virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsFloat(int startRegister, const float *data,
                                                int count) = 0; // 0x140
     virtual void SetVertexShaderConstantsInt(int startRegister, int *data,
                                              int count) = 0; // 0x144
-    virtual void SetPixelShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsFloat(int startRegister, const float *data,
                                               int count) = 0; // 0x148
     virtual void SetPixelShaderConstantsInt(int startRegister, int *data,
                                             int count) = 0; // 0x14C
