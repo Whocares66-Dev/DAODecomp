@@ -21,8 +21,6 @@ extern const double g_randomScale15;
 
 extern const float kParticleGravity = -9.8f; // 0x00AFA644
 
-extern const double g_particleGravity = -9.8f; // 0x00AFA648
-
 extern const float DAT_00AFA650;
 
 namespace GraphicsStructures
@@ -237,7 +235,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         Math::Vector4f gravityVec;
         gravityVec.x = zero;
         gravityVec.y = zero;
-        gravityVec.z = (currentAge * currentAge - previousAge * previousAge) * 0.5 * g_particleGravity *
+        gravityVec.z = (currentAge * currentAge - previousAge * previousAge) * 0.5 * kParticleGravity *
                        settings->gravityMultiplier;
         position = _mm_add_ps(position, gravityVec.v);
     }

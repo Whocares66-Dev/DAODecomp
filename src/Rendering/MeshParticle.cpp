@@ -21,8 +21,6 @@ inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 
 extern const float DAT_00AFDD34;
 
-extern const double g_particleGravity;
-
 static inline Vector3 *AsVector3(Math::Vector4f &v)
 {
     return reinterpret_cast<Vector3 *>(&v);
@@ -115,7 +113,7 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
         float previousAge = currentAge - dt;
         work.offset.x = 0.0f;
         work.offset.y = 0.0f;
-        work.offset.z = (currentAge * currentAge - previousAge * previousAge) * 0.5 * g_particleGravity *
+        work.offset.z = (currentAge * currentAge - previousAge * previousAge) * 0.5 * -9.8f *
                         properties->gravityMultiplier;
         position.v = _mm_add_ps(newPosition, work.offset.v);
     }

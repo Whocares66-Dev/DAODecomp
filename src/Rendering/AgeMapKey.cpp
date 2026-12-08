@@ -144,7 +144,6 @@ namespace Math
 
 extern const double g_randomScale15;
 
-extern const double g_particleGravity;
 
 extern const float DAT_00AFA650;
 
