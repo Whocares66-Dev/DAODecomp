@@ -84,11 +84,6 @@ static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned
     field.offset = offset;
 }
 
-static inline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
 static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
                                             unsigned int &alignment)
 {

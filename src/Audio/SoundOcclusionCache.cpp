@@ -78,12 +78,6 @@ SoundOcclusionCache::SoundOcclusionCache() : hits(0)
 // Out of line (0x0046C760, folded): known not to throw, so each exit path
 // calls it without an unwind-state store.
 
-// The out-of-range hit (0x00BF9CB0), the pattern of ECDynArray::operator[].
-static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                                           unsigned int i)
-{
-    return hits[i];
-}
 extern CRules *g_rules;
 
 // FUNCTION: 0x00A2C700
@@ -133,7 +127,7 @@ unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue
         for (unsigned i = 0; i < count; ++i)
         {
             float factor = 0.0f;
-            const Math::CollisionOutputParameter &hit = HitAt(hits, i);
+            const Math::CollisionOutputParameter &hit = hits[i];
             const unsigned flags = hit.collisionMask;
             if (static_cast<bool>((flags >> 2) & 1))
             {

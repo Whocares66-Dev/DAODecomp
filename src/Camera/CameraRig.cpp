@@ -59,12 +59,6 @@ static inline Math::Vector4f &CopyPosition(Math::Vector4f &dest, const Math::Vec
     return dest;
 }
 
-static inline CameraRigBehaviour *&BehaviourAt(ECBase::ECDynArray<CameraRigBehaviour *> &list,
-                                                      unsigned int index)
-{
-    return list[index];
-}
-
 static inline Quaternion &AssignQuaternion(Quaternion &dst, const Quaternion &src)
 {
     dst.x = src.x;
@@ -1154,11 +1148,11 @@ unsigned int CameraRig::AddBehaviour(int kind, int key)
     rec->key = key;
     for (; index < behaviours.size(); ++index)
     {
-        if (BehaviourAt(behaviours, index)->key == key)
+        if (behaviours[index]->key == key)
         {
-            if (s_behaviourChannelMasks[BehaviourAt(behaviours, index)->kind] & s_behaviourChannelMasks[kind])
+            if (s_behaviourChannelMasks[behaviours[index]->kind] & s_behaviourChannelMasks[kind])
             {
-                CameraRigBehaviour *removed = BehaviourAt(behaviours, index);
+                CameraRigBehaviour *removed = behaviours[index];
                 behaviours.RemoveAt(index);
                 pool->Release(&removed);
             }
@@ -1166,7 +1160,7 @@ unsigned int CameraRig::AddBehaviour(int kind, int key)
             return index;
         }
 
-        if (BehaviourAt(behaviours, index)->key > key)
+        if (behaviours[index]->key > key)
         {
             behaviours.InsertAt(rec, index);
             return index;

@@ -176,16 +176,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-static __forceinline void AssignLocString(LocString &dst, const LocString &src)
-{
-    dst.resolved = src.resolved;
-    dst.stringId = src.stringId;
-    dst.text = src.text;
-    dst.tlkFlag = src.tlkFlag;
-    dst.hasText = src.hasText;
-    dst.isLiteral = src.isLiteral;
-}
-
 static __forceinline void CopyReplyText(Conversation *&conversation, int replyIndex, LocString &text)
 {
     if (replyIndex != -1)
@@ -690,13 +680,6 @@ class Curve;
 
 } // namespace EC
 
-static void ClearActions(Gff4::ListPtr &actions)
-{
-    actions.list = 0;
-    actions.block = 0;
-    actions.imageSize = 0;
-}
-
 // FUNCTION: 0x0068D8F0
 bool GameModeDialog::TakeReply(int index)
 {
@@ -795,14 +778,6 @@ inline float Vector3::Magnitude(const Vector3 &v)
 static __forceinline Vector3f PositionXYZ(const Math::Vector4f &p)
 {
     return Vector3f(*reinterpret_cast<const Vector3 *>(&p));
-}
-
-// The resource name is the caller's temporary, converted from the literal at
-// the call.
-static __forceinline Renderer::FrameBufferResource *FindEffectResource(Renderer::FrameBufferEffect *effect,
-                                                                       const ECBase::ECString &name)
-{
-    return effect->FindResource(&name);
 }
 
 static __forceinline bool CanTakeFinishedCutReply(GameModeDialog *d)
@@ -1738,11 +1713,6 @@ void GameModeDialog::Leave(int arg)
 
 Messages::ClassInfo GameModeDialog::s_classInfo = {-1, 0};
 
-static __forceinline void ActivateMode(const int &slot, const ECBase::ECString &name)
-{
-    InputModes::Get()->Activate(const_cast<int *>(&slot), name);
-}
-
 // FUNCTION: 0x006913E0
 bool GameModeDialog::BeginConversation()
 {
@@ -1802,7 +1772,7 @@ bool GameModeDialog::BeginConversation()
 
     guiShown = true;
     DeactivateHostiles();
-    ActivateMode(0, L"GameModeDialog");
+    ActivateInputModeSlot(0, L"GameModeDialog");
     inputLockout = 0.0f;
     finished = false;
     began = true;

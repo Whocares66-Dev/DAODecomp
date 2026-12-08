@@ -69,11 +69,6 @@ static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &fr
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 static inline void AssignPrereqText(ECBase::ECString &field, const ECBase::ECString &value)
 {
     field = value;

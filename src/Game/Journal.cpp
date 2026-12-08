@@ -125,16 +125,6 @@ static inline unsigned ObjectIdOf(CCObject *object)
 #include "Quaternion.h"
 #include <xmmintrin.h>
 
-static inline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
 #include "Messages/Observer.h"
 #undef GetClassInfo
 #undef RegisterClass
@@ -2515,13 +2505,6 @@ static inline void RegisterTokenObject(const ECBase::ECString &name, Journal *ob
     static_cast<SmartData::IAttribute *>(&t->tokens)->SetMemberName(&name, key);
 }
 
-static __forceinline void RegisterNamedMember(Journal *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
-{
-    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
-    static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
-}
-
 // FUNCTION: 0x006F6350
 Journal::Journal()
     : plotList(ECBase::ECDynArray<JournalEntry *>(0)), completedPlots(ECBase::ECDynArray<JournalEntry *>(0)),
@@ -2572,14 +2555,6 @@ Journal::Journal()
 inline Messages::ClassInfo *Journal::GetClassInfo()
 {
     return StaticClassInfo();
-}
-
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int hash =
-        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(&name);
-    tm->ClearObject(hash);
 }
 
 // FUNCTION: 0x006F6B40 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute

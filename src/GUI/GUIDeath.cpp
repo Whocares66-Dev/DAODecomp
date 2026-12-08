@@ -5,16 +5,6 @@
 #include "GUI/GUISystem.h"
 #include "SmartData/TokenManager.h"
 
-namespace
-{
-inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    const unsigned int key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(&name, key);
-}
-} // namespace
-
 // FUNCTION: 0x0072E250
 void GUI::GUIDeath::Close()
 {
@@ -53,5 +43,5 @@ SmartData::SmartObject *GUI::GUIDeath::Clone()
 GUI::GUIDeath::GUIDeath() : GUIScene(L"DeathScreen", L"DeathScreen", 5, 0, 0), deathHint(LocString())
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIDeath", this);
-    RegisterMember(this, L"DeathHint", &deathHint);
+    RegisterNamedMember(this, L"DeathHint", &deathHint);
 }

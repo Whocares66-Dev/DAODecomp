@@ -276,11 +276,6 @@ void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECStr
 
 extern float g_triangulateInfinity;
 
-static inline void LoadDependencies(GraphicsStructures::DependencyList &dependencies, const ECBase::ECString &file)
-{
-    dependencies.Load(file);
-}
-
 // FUNCTION: 0x005725D0
 void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(Graphics::IBaseObject *objectIface,
                                                                          ECBase::ECString *mesh)
@@ -295,13 +290,6 @@ void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(Graphic
 }
 
 extern float g_triangulateInfinity;
-
-inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
-{
-    if (i <= name.GetLength())
-        return name.textref()[i];
-    return 0;
-}
 
 // Device state ids returned by Graphics::ParseDeviceStateName.
 enum DeviceStateId

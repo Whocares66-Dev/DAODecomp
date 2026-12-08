@@ -325,16 +325,6 @@ void GraphicsStructures::XMLToGff4Converter::ParseFloatsText(const ECBase::ECStr
 
 extern ECBase::ECString g_emptyString;
 
-static inline void SetCollisionFloat(Gff4::FlatRef *ref, unsigned int fieldId, const float &value)
-{
-    ref->SetFloatField(ref->GetTemplateView().FindFieldById(fieldId), &value);
-}
-
-static inline void SetCollisionDword(Gff4::FlatRef *ref, unsigned int fieldId, const unsigned int &value)
-{
-    ref->SetDwordField(ref->GetTemplateView().FindFieldById(fieldId), &value);
-}
-
 __declspec(noinline) inline void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
 {
     if (field)

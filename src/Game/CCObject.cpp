@@ -143,10 +143,6 @@ namespace Gff4
 {
 
 } // namespace Gff4
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
 
 // The Tag attribute's constructor (0x007510E0) does not throw: the caller keeps
 // no unwinding state for the string temporary around the call.
@@ -155,13 +151,6 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Ext
                      SmartData::ObserverNotification>::Attribute(const ECBase::ECString &value) throw();
 
 // Specialized below (0x00696730).
-
-static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
-{
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 
 static __forceinline void AssignXYZ(Math::Vector4f &dst, float x, float y, float z)
 {
@@ -3151,11 +3140,6 @@ static __forceinline Graphics::IBaseObject *CurrentModelOf(AnimModelLods *lods)
 
 // FUNCTION: 0x0069A130 CCObject::RunEventScript
 
-static __forceinline bool InputKeyDown(int key)
-{
-    return Input::Get()->IsDown(&key);
-}
-
 // FUNCTION: 0x0069A140
 CCObject::~CCObject()
 {
@@ -3430,8 +3414,8 @@ void CCObject::SetVisible(bool show)
     }
     UpdateFade();
     UpdatePlotMarker();
-    bool first = InputKeyDown(0x2d);
-    bool second = InputKeyDown(0x2d);
+    bool first = InputIsDown(0x2d);
+    bool second = InputIsDown(0x2d);
     UpdateInteractionMarker(first, second);
     ApplyShownInRoomFlag();
 }

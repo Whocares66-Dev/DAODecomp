@@ -53,11 +53,6 @@ extern const wchar_t DAT_00af0ca0[];
 
 extern const wchar_t DAT_00af0ca4[];
 
-inline void Multiply(float &out, const float &a, float b)
-{
-    out = a * b;
-}
-
 // From src/Core/0x004CB340_Math_VectorUA4f_Equals4.cpp
 // FUNCTION: 0x004CB340
 int __cdecl Math::VectorUA4f::Equals4(float *a, float *b)

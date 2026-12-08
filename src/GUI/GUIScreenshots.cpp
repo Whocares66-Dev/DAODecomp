@@ -113,11 +113,6 @@ extern const unsigned int DAT_00AF0448;
 
 extern const unsigned int DAT_00AF0458;
 
-static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 #ifdef DeleteFile
 #undef DeleteFile
 #endif
@@ -145,11 +140,6 @@ Messages::ClassInfo GUI::GUIScreenshots::s_classInfo = {-1, 0};
 static inline void AddScreenshotSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->AddSource(&name, false, 0x186a5, 0, 0, 0, 0);
-}
-
-static inline void ReleaseScreenshotSource(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseSource(name);
 }
 
 Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo = {-1, 0};
@@ -530,7 +520,7 @@ void GUI::GUIScreenshots::Close()
     SaveChangedDescriptions();
     ClearLists();
     GUIScene::Close();
-    ReleaseScreenshotSource(L"SCREENSHOTS:");
+    ReleaseSourceByName(L"SCREENSHOTS:");
 }
 
 // FUNCTION: 0x00722180 MessageFactoryRegistry::RegisterText<DeleteScreenshotsMessage>

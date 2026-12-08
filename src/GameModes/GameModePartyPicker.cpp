@@ -154,11 +154,6 @@ inline const unsigned int &ObjIdConstAt(const ECBase::ECDynArray<unsigned int> &
     return a.s_default;
 }
 
-inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x00765360
@@ -536,7 +531,7 @@ void GameModePartyPicker::SelectEntry(StageEntry *entry)
                 break;
         }
         unsigned int creature = entry->creature;
-        ObjIdAt(*selectedPartyMember.GetValueAddressForChange(), i) = creature;
+        (*selectedPartyMember.GetValueAddressForChange())[i] = creature;
         selectedPartyMember.NotifyObservers();
         entry->slot = i;
         chosenCount++;
@@ -859,13 +854,6 @@ static __forceinline GameModePartyPicker::StageEntry &PickedEntry(StageEntryArra
     return StageEntryArray::s_default;
 }
 
-static inline void SetVec(Math::Vector4f &v, float xx, float yy, float zz)
-{
-    v.x = xx;
-    v.y = yy;
-    v.z = zz;
-}
-
 // FUNCTION: 0x007672C0
 void GameModePartyPicker::SetStageCamera()
 {
@@ -883,7 +871,7 @@ void GameModePartyPicker::SetStageCamera()
     center.x = 0.0f;
     center.y = 0.0f;
     center.z = 0.0f;
-    SetVec(forward, 1.0f, 0.0f, 0.0f);
+    SetXYZ(forward, 1.0f, 0.0f, 0.0f);
     for (unsigned i = 0; i < entries.InlineSize(); ++i)
     {
         if (GetStageEntry(entries, i).isLeader)
@@ -903,7 +891,7 @@ void GameModePartyPicker::SetStageCamera()
     Math::Vector4f side, height, lateral, pos;
     {
         float zero = 0.0f;
-        SetVec(side, forward.y - forward.z * zero, forward.z * zero - forward.x, forward.x * zero - forward.y * zero);
+        SetXYZ(side, forward.y - forward.z * zero, forward.z * zero - forward.x, forward.x * zero - forward.y * zero);
         height.x = 0.0f;
         height.y = 0.0f;
         height.z = s_heightOffset;
@@ -1118,15 +1106,6 @@ void GameModePartyPicker::ReadEntryRows()
 
 // FUNCTION: 0x00768B80 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::IndexOf
 
-// The token name is the caller's temporary, converted from the literal at the
-// call (no /GS buffer cookie, as the original): an inline helper taking const
-// ECString&.
-static inline void ClearPartyPickerToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x0076A100 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x0076A180 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>>::GetMemberName
@@ -1154,7 +1133,7 @@ inline SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
 // FUNCTION: 0x0076A980
 GameModePartyPicker::~GameModePartyPicker()
 {
-    ClearPartyPickerToken(L"PartyPicker");
+    ClearTokenObject(L"PartyPicker");
 }
 
 // FUNCTION: 0x0076AAB0
@@ -1353,15 +1332,6 @@ GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
     AddNamedMember(L"LockedPartyMembers", &lockedPartyMembers);
 }
 
-// The input mode and sound category names are the caller's temporaries (no /GS
-// buffer cookie, as the original): inline helpers taking them by const
-// reference.
-static inline void DeactivatePartyPickerInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 static inline void ResumeSoundCategory(const ECBase::ECString &name)
 {
     SoundManager::Get()->SetCategoryPaused(name, false);
@@ -1404,7 +1374,7 @@ void GameModePartyPicker::Leave(int arg)
     ResumeSoundCategory(L"ambient");
     ResumeSoundCategory(L"vfxamb_combat");
     {
-        DeactivatePartyPickerInputMode(0, L"GameModePartyPicker");
+        DeactivateInputMode(0, L"GameModePartyPicker");
     }
     GameMode::Leave(arg);
 }
@@ -1658,17 +1628,11 @@ void GameModePartyPicker::GatherStageMarks()
     SortStageMarks(v104, Pred());
 }
 
-static inline void ActivatePartyPickerInputMode(const ECBase::ECString &name)
-{
-    int slot = 0;
-    InputModes::Get()->Activate(&slot, name);
-}
-
 // FUNCTION: 0x0076CF40
 void GameModePartyPicker::Enter()
 {
     GameMode::Enter();
-    ActivatePartyPickerInputMode(L"GameModePartyPicker");
+    ActivateInputMode(0, L"GameModePartyPicker");
     SoundManager::Get()->SetCategoryPaused(L"ambient", true);
     SoundManager::Get()->SetCategoryPaused(L"vfxamb_combat", true);
     finished = false;

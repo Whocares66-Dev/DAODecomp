@@ -199,16 +199,6 @@ __forceinline CCItem *CreateItemFromTemplate(const ResRef &rr, const ECBase::ECS
 
 using ECBase::ECString;
 
-static inline void AssignTemplateLocString(LocString &d, const LocString &s)
-{
-    d.resolved = s.resolved;
-    d.stringId = s.stringId;
-    d.text = s.text;
-    d.tlkFlag = s.tlkFlag;
-    d.hasText = s.hasText;
-    d.isLiteral = s.isLiteral;
-}
-
 // FUNCTION: 0x00610060 ECBase::ECDynArray<unsigned int>::Resize
 
 // FUNCTION: 0x00752B10
@@ -521,14 +511,14 @@ void __cdecl ItemTemplate::ReadDisplay(const ResRef &resourceName, ECString *nam
         p3->operator=(iconText);
 
         LocString ls;
-        AssignTemplateLocString(ls, self->ReadFieldCExoLocString(&root, "LocalizedName", &success, ls));
+        AssignLocString(ls, self->ReadFieldCExoLocString(&root, "LocalizedName", &success, ls));
         if (success != 0)
         {
             p2->operator=(*ls.GetText());
         }
 
         LocString ld;
-        AssignTemplateLocString(ld, self->ReadFieldCExoLocString(&root, "Description", &success, ld));
+        AssignLocString(ld, self->ReadFieldCExoLocString(&root, "Description", &success, ld));
         if (success != 0)
         {
             p4->operator=(*ld.GetText());

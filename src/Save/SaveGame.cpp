@@ -98,12 +98,6 @@ static inline int GetMoneyTotal(Money *m)
     return m->total.Get();
 }
 
-static inline void AdvanceItem(ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
-}
-
 static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned> &storedIds)
 {
     for (unsigned i = 0; i < storedIds.size(); ++i)
@@ -183,30 +177,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, 
 } // namespace ECBase
 
 extern const double DAT_00ADE210;
-
-// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
-// 0x00642E20), dereferenced.
-static inline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
-                                                  unsigned int index)
-{
-    return *properties.At(index);
-}
-
-static inline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static inline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
-{
-    Gff4::File *file = ref->block->file;
-    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
-}
 
 // FUNCTION: 0x00899700
 void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
@@ -721,16 +691,15 @@ float CreatureProperties::GetTotal(unsigned int id)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        return PropertyAt(*this, id)->GetTotal();
+        return (*At(id))->GetTotal();
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        return PropertyAt(heroicProperties, id - 1000)->GetTotal();
+        return (*heroicProperties.At(id - 1000))->GetTotal();
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        return PropertyAt(s_partyProperties, id - 2000)->GetTotal();
+        return (*s_partyProperties.At(id - 2000))->GetTotal();
     }
     return 0.0f;
 }
@@ -740,16 +709,15 @@ float CreatureProperties::GetBase(unsigned int id)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        return PropertyAt(*this, id)->GetBase();
+        return (*At(id))->GetBase();
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        return PropertyAt(heroicProperties, id - 1000)->GetBase();
+        return (*heroicProperties.At(id - 1000))->GetBase();
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        return PropertyAt(s_partyProperties, id - 2000)->GetBase();
+        return (*s_partyProperties.At(id - 2000))->GetBase();
     }
     return 0.0f;
 }
@@ -759,16 +727,15 @@ float CreatureProperties::GetCurrent(unsigned int id)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        return PropertyAt(*this, id)->GetCurrent();
+        return (*At(id))->GetCurrent();
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        return PropertyAt(heroicProperties, id - 1000)->GetCurrent();
+        return (*heroicProperties.At(id - 1000))->GetCurrent();
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        return PropertyAt(s_partyProperties, id - 2000)->GetCurrent();
+        return (*s_partyProperties.At(id - 2000))->GetCurrent();
     }
     return 0.0f;
 }
@@ -778,16 +745,15 @@ float CreatureProperties::GetModifier(unsigned int id)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        return PropertyAt(*this, id)->GetModifier();
+        return (*At(id))->GetModifier();
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        return PropertyAt(heroicProperties, id - 1000)->GetModifier();
+        return (*heroicProperties.At(id - 1000))->GetModifier();
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        return PropertyAt(s_partyProperties, id - 2000)->GetModifier();
+        return (*s_partyProperties.At(id - 2000))->GetModifier();
     }
     return 0.0f;
 }
@@ -1768,7 +1734,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     entry.GetStructListField(&equipmentList, Gff4::FieldId::SavegameStorySoFarEquipmentList);
     if (!equipmentList.block)
         return;
-    for (ItemIteratorHandle it(hero->equipment.Get()); it.IsValid() && it.handle; AdvanceItem(it))
+    for (ItemIteratorHandle it(hero->equipment.Get()); it.IsValid() && it.handle; IteratorNext(it))
     {
         if (!it.handle->Current())
             continue;

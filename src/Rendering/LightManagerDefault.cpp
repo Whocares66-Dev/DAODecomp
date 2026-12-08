@@ -173,23 +173,6 @@ extern unsigned int g_multisampleRequest;
 
 extern unsigned int g_multisampleLimit;
 
-static inline Graphics::RenderTarget **BoundSlot(unsigned i)
-{
-    if (!(i < Renderer::s_boundTargets.Size()))
-    {
-        return &FixedArray<Graphics::RenderTarget *>::s_default;
-    }
-    return Renderer::s_boundTargets.Data() + i;
-}
-
-static inline void InitializeClearColor(Renderer::ClearColor &color)
-{
-    color.r = 0.0f;
-    color.g = 0.0f;
-    color.b = 0.0f;
-    color.a = 1.0f;
-}
-
 extern bool g_lowEndHardwareMode;
 
 void SetGraphicsDetailLevel(int level);
@@ -444,12 +427,6 @@ template <> Renderer::LightReference *ECBase::ECDynArray<Renderer::LightReferenc
 }
 
 // Keep the request header's original string layout isolated from the STL.
-
-template <class T> static inline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
-{
-    if (entries->IndexOf(value) == -1)
-        entries->push_back(value);
-}
 
 namespace Renderer
 {

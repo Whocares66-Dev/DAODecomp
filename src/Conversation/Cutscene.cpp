@@ -456,13 +456,6 @@ static __forceinline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const C
         clips.push_back(record);
 }
 
-// The emitter times are read as a FixedArray<double> (its s_default
-// 0x00C38E78 past the end).
-static __forceinline double &EmitterTime(FixedArray<double> &times, unsigned int i)
-{
-    return times[i];
-}
-
 static __forceinline void ReplaceExtension(ECBase::ECString &name, const ECBase::ECString &from,
                                            const ECBase::ECString &to)
 {
@@ -5162,8 +5155,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
     {
         for (unsigned int i = 0; i < arr70.count; ++i)
         {
-            if (clipTime == EmitterTime(arr70, i) ||
-                (clipTime - EmitterTime(arr70, i) < dt && clipTime > EmitterTime(arr70, i)))
+            if (clipTime == arr70[i] || (clipTime - arr70[i] < dt && clipTime > arr70[i]))
             {
                 ECBase::ECString emitter(i >= arr78.count ? g_emptyWString : arr78.items[i]);
                 if (!emitter.empty())
@@ -5626,7 +5618,7 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
                         Assign(item, list.GetStructElement(i), fallback.time);
                         Gff4::Field *time = item.GetTemplateView().GetFieldByIndex(0);
                         double value = item.ReadDouble(time, &fallback.time);
-                        EmitterTime(arr70, i) = value;
+                        arr70[i] = value;
                         fallback.name = 0;
                         Gff4::Field *emitter = item.GetTemplateView().GetFieldByIndex(3);
                         StringAt(arr78, i) =

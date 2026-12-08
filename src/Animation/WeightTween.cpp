@@ -1,11 +1,6 @@
 #include "PCH/AnimationPCH.h"
 #include "Animation/WeightTween.h"
 
-inline float Abs(float x)
-{
-    return fabs(x);
-}
-
 // From src/Animation/0x008150F0_Animation_WeightTween_WeightTween.cpp
 // FUNCTION: 0x008150F0
 Animation::WeightTween::WeightTween()

@@ -63,11 +63,6 @@ inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int val
 }
 
 
-static __forceinline void ReadStructFromRef(Gff4::GenericRef &ref, Gff4::StructReader &out)
-{
-    ref.GetStructReader(&out);
-}
-
 __forceinline unsigned char ReadLineAmbientHelper(ConversationFile *dlg, int line)
 {
     unsigned char defaultValue = 0;
@@ -86,7 +81,7 @@ __forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned in
 static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
 {
     Gff4::GenericRef ref = {value->block, value->imageSize, value->a, static_cast<unsigned short>(value->typeIndex)};
-    ReadStructFromRef(ref, reader);
+    ref.GetStructReader(&reader);
 }
 
 static __forceinline void FormatLineId(unsigned int id, ECBase::ECString &name)
@@ -1261,7 +1256,7 @@ int Conversation::FirstAvailable(unsigned int count, unsigned int *lines)
             ref.typeIndex = b;
             ref.imageSize = refSize;
             ref.a = a;
-            ReadStructFromRef(ref, local30);
+            ref.GetStructReader(&local30);
             Gff4::TemplateView *view = local30.GetTemplateView(&tmp2);
             if (view->GetLabel() == 0x5952544e && IsLineAvailable(line))
             {
@@ -1312,7 +1307,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int *lines)
             ref.typeIndex = b;
             ref.imageSize = refSize;
             ref.a = a;
-            ReadStructFromRef(ref, local30);
+            ref.GetStructReader(&local30);
             Gff4::TemplateView *view = local30.GetTemplateView(&tmp2);
             if (view->GetLabel() == 0x594c5052 && IsLineAvailable(line))
             {
@@ -1624,7 +1619,7 @@ static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int in
 {
     Gff4::ListPtr list = LineList(image);
     Gff4::GenericRef ref = MakeLineRef(list.block, list.imageSize, list.list[index * 2 + 2], list.list[index * 2 + 1]);
-    ReadStructFromRef(ref, out);
+    ref.GetStructReader(&out);
 }
 
 static __forceinline unsigned int LineValue(ConversationFile &image, unsigned int line, unsigned int id)

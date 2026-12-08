@@ -208,15 +208,6 @@ void __cdecl StripPathAndExtension(ECBase::ECString *s);
 
 } // namespace String
 
-namespace
-{
-__forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics::MaterialObjectManager *manager,
-                                                                       const ECBase::ECString &name)
-{
-    return manager->CreateInstance((&name));
-}
-
-} // namespace
 __forceinline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src)
 {
     dst->Math::VectorUA4f::VectorUA4f(&src);
@@ -311,14 +302,6 @@ float g_debugSpeedTreeWorldTime;
 #include "Physics/ISimulatable.h"
 
 void operator delete(void *) throw();
-
-__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
-{
-    d->row[0] = s->row[0];
-    d->row[1] = s->row[1];
-    d->row[2] = s->row[2];
-    d->row[3] = s->row[3];
-}
 
 using namespace SpeedTree;
 
@@ -1587,7 +1570,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         delete branchMaterial;
     }
-    branchMaterial = CreateMaterialInstance(mgr, L"SPT_Branch");
+    branchMaterial = CreateNamedMaterialInstance(mgr, L"SPT_Branch");
     if (!branchMaterial)
     {
         return false;
@@ -1598,7 +1581,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         delete frondMaterial;
     }
-    frondMaterial = CreateMaterialInstance(mgr, L"SPT_Fronds");
+    frondMaterial = CreateNamedMaterialInstance(mgr, L"SPT_Fronds");
     if (!frondMaterial)
     {
         return false;
@@ -1621,7 +1604,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         delete leafCardMaterial;
     }
-    leafCardMaterial = CreateMaterialInstance(mgr, L"SPT_LeafCards");
+    leafCardMaterial = CreateNamedMaterialInstance(mgr, L"SPT_LeafCards");
     if (!leafCardMaterial)
     {
         return false;
@@ -1646,7 +1629,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         delete leafMeshMaterial;
     }
-    leafMeshMaterial = CreateMaterialInstance(mgr, L"SPT_LeafMeshes");
+    leafMeshMaterial = CreateNamedMaterialInstance(mgr, L"SPT_LeafMeshes");
     if (!leafMeshMaterial)
     {
         return false;

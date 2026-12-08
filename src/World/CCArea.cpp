@@ -198,11 +198,6 @@ template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
 
 template <> GroundHit *ECBase::ECDynArray<GroundHit>::At(unsigned int index);
 
-static __forceinline GroundHit &GroundHitAt(ECBase::ECDynArray<GroundHit> &hits, unsigned index)
-{
-    return hits[index];
-}
-
 template __declspec(noinline) CCArea::CreaturePoolMap::Base::iterator CCArea::CreaturePoolMap::Base::_Mybase::
     lower_bound(const ECBase::ECString &key);
 
@@ -244,12 +239,6 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBuffer
 }
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
-
-static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,
-                                                                       const ECBase::ECString &name)
-{
-    return effect->FindResource(&name);
-}
 
 #include "CSAreaList.h"
 #include <string>
@@ -297,13 +286,6 @@ extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
 
 extern CRules *g_rules;
-
-// Inline helper keeping GetOrDefault inline even when std::vector<unsigned
-// int>::size is specialized out-of-line.
-template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray<T> &arr, unsigned int n)
-{
-    return arr.GetOrDefault(n);
-}
 
 static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
 {
@@ -424,16 +406,6 @@ static __forceinline void PushBackInline(ECBase::ECDynArray<unsigned int> *arr, 
     {
         arr->insert(arr->end(), *v);
     }
-}
-
-static __forceinline void CopyLocString(LocString &dst, const LocString &src)
-{
-    dst.resolved = src.resolved;
-    dst.stringId = src.stringId;
-    dst.text = src.text;
-    dst.tlkFlag = src.tlkFlag;
-    dst.hasText = src.hasText;
-    dst.isLiteral = src.isLiteral;
 }
 
 struct ExpansionEntry
@@ -621,30 +593,6 @@ void __cdecl operator delete(void *) throw();
 #include "TintBlock.h"
 #include "Gff4/TypeWord.h"
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                                   unsigned int &alignment)
-{
-    Gff4::File *file = block->file;
-    alignment = padding = size = 0;
-    return file;
-}
-
-static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
-{
-    selected = child;
-    return Gff4::TypeWord(4);
-}
-
 #include "CCCombatData.h"
 
 static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::Vector4f &fwd)
@@ -796,7 +744,7 @@ bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *fil
 void __thiscall Renderer::FrameBufferEffect::SetFloatParameter(CCArea *, FrameBufferEffect *effect, const wchar_t *name,
                                                                float value)
 {
-    FrameBufferResource *resource = FindResourceByName(effect, name);
+    FrameBufferResource *resource = FindEffectResource(effect, name);
     if (resource != 0 && resource->kind == 3)
     {
         static_cast<FBFloat32Resource *>(resource)->SetValue(value);
@@ -1598,11 +1546,6 @@ void CCArea::RunEventScript(CScriptEvent *event, ECBase::ECString *script)
     currentEvent = prev;
 }
 
-inline EventListener **EventListenerAt(ECBase::ECDynArray<EventListener *> &arr, unsigned int n)
-{
-    return arr.GetOrDefault(n);
-}
-
 // FUNCTION: 0x0067C010
 EventListener *CCArea::FindEventListener(unsigned int eventId)
 {
@@ -1610,7 +1553,7 @@ EventListener *CCArea::FindEventListener(unsigned int eventId)
     {
         if (!(i < eventListeners.InlineSize()))
             return 0;
-        EventListener *e = *EventListenerAt(eventListeners, i);
+        EventListener *e = *eventListeners.GetOrDefault(i);
         if (e && e->eventType == static_cast<int>(eventId))
             return e;
     }
@@ -1628,18 +1571,13 @@ int CCArea::CreateVisual(VisualEffectParams *request, int a, int b, Math::Vector
                                     d, 0);
 }
 
-inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 // FUNCTION: 0x0067C0D0
 void CCArea::RestoreStateOnObjects()
 {
     for (unsigned int i = 0; i < objectIds.InlineSize(); ++i)
     {
         ECBase::ECDynArray<unsigned int> &ids = objectIds;
-        g_clientExoApp->GetObjectById(ObjIdAt(ids, i))->RestoreState();
+        g_clientExoApp->GetObjectById(ids[i])->RestoreState();
     }
 }
 
@@ -1661,7 +1599,7 @@ void CCArea::SetSoundsAndMusicActive(bool active)
     unsigned int count = objectIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        CCSoundObject *snd = g_clientExoApp->GetSoundObjectById(ObjIdAt(objectIds, i));
+        CCSoundObject *snd = g_clientExoApp->GetSoundObjectById(objectIds[i]);
         if (snd != 0)
             snd->SetActive((unsigned char)active);
     }
@@ -1684,7 +1622,7 @@ unsigned char CCArea::ActivateSoundByTag(const ECBase::ECString &tag, bool activ
     unsigned count = objectIds.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        CCSoundObject *obj = g_clientExoApp->GetSoundObjectById(ObjIdAt(objectIds, i));
+        CCSoundObject *obj = g_clientExoApp->GetSoundObjectById(objectIds[i]);
         if (obj && obj->tagText == tag)
         {
             obj->SetActive(active);
@@ -1701,7 +1639,7 @@ unsigned char CCArea::SetMusicVolumeStateByTag(const ECBase::ECString &tag, int 
     unsigned int count = objectIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        CCTrigger *trig = g_clientExoApp->GetTriggerById(ObjIdAt(objectIds, i));
+        CCTrigger *trig = g_clientExoApp->GetTriggerById(objectIds[i]);
         if (trig != 0 && trig->AsTriggerAudioMusicVolume() != 0 && trig->tagText == tag)
         {
             trig->AsTriggerAudioMusicVolume()->SetEnterState(state);
@@ -1922,10 +1860,10 @@ void CCArea::SuspendForCutscene(int emit)
     {
         do
         {
-            CCObject *object = g_clientExoApp->GetObjectById(ObjIdAt(objectIds, index));
+            CCObject *object = g_clientExoApp->GetObjectById(objectIds[index]);
             if (object != 0)
             {
-                if (g_clientExoApp->GetParty()->IsInParty(ObjIdAt(objectIds, index)))
+                if (g_clientExoApp->GetParty()->IsInParty(objectIds[index]))
                 {
                     object->SetShownInRoom(0);
                     object->notHeldByCutscene = 0;
@@ -1967,7 +1905,7 @@ void CCArea::ResumeAfterCutscene()
     count = objectIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        const unsigned int &id = ObjIdAt(objectIds, i);
+        const unsigned int &id = objectIds[i];
         CClientExoApp *app = g_clientExoApp;
         CCObject *obj = app->GetObjectById(id);
         if (obj != 0)
@@ -1983,7 +1921,7 @@ void CCArea::DeleteListedObjects()
 {
     while (staticObjectIds.InlineSize() != 0)
     {
-        DeleteObjectById(*InlineGetOrDefault(staticObjectIds, 0));
+        DeleteObjectById(*staticObjectIds.GetOrDefault(0));
     }
 }
 
@@ -1995,7 +1933,7 @@ int CCArea::GetFirstObjectId(unsigned int *outId)
     {
         return 0;
     }
-    *outId = *InlineGetOrDefault(objectIds, 0);
+    *outId = *objectIds.GetOrDefault(0);
     return 1;
 }
 
@@ -2005,7 +1943,7 @@ int CCArea::GetNextObjectId(unsigned int *outId)
     ++objectCursor;
     if (objectCursor < (int)objectIds.InlineSize())
     {
-        *outId = ObjIdAt(objectIds, objectCursor);
+        *outId = objectIds[objectCursor];
         return 1;
     }
     return 0;
@@ -2029,7 +1967,7 @@ int CCArea::FindObjectIndexByX(unsigned int *outIndex, float x)
             return 0;
         }
         int mid = (lo + hi) >> 1;
-        CCObject *obj = GetCCObjectById(ObjIdAt(objectIds, mid));
+        CCObject *obj = GetCCObjectById(objectIds[mid]);
         if (obj == 0)
             break;
         if (obj->position.x >= x)
@@ -2049,11 +1987,6 @@ int CCArea::FindObjectIndexByX(unsigned int *outIndex, float x)
     return 0;
 }
 
-inline CCArea::StageEntry *StageEntryAt(ECBase::ECDynArray<CCArea::StageEntry> &arr, unsigned int n)
-{
-    return arr.GetOrDefault(n);
-}
-
 // FUNCTION: 0x0067CDD0
 void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
 {
@@ -2068,7 +2001,7 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
     {
         if (!(i < stages.InlineSize()))
             break;
-        StageEntry *src = StageEntryAt(stages, i);
+        StageEntry *src = stages.GetOrDefault(i);
         ECBase::ECString *s = &src->tag;
         if (*s == *nm)
         {
@@ -2090,7 +2023,7 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
     }
     if ((unsigned)bestIdx < stages.InlineSize())
     {
-        return InlineGetOrDefault(stages, bestIdx);
+        return stages.GetOrDefault(bestIdx);
     }
     return &DAT_00c34cb8;
 }
@@ -2337,7 +2270,7 @@ void CCArea::GetReverbPresetAtPoint(float *point, ECBase::ECString *outName)
     ECBase::ECString best(reverbPreset);
     for (; i < n; ++i)
     {
-        unsigned int id = ObjIdAt(reverbTriggerIds, i);
+        unsigned int id = reverbTriggerIds[i];
         CCTrigger *obj = g_clientExoApp->GetTriggerById(id);
         if (obj != 0)
         {
@@ -2712,7 +2645,7 @@ void CCArea::DestroyOwnedObjects()
 {
     while (ownedObjects.InlineSize() != 0)
     {
-        CGameObject *obj = *InlineGetOrDefault(ownedObjects, 0);
+        CGameObject *obj = *ownedObjects.GetOrDefault(0);
         ownedObjects.RemoveAt(0);
         delete obj;
     }
@@ -2859,7 +2792,7 @@ void CCArea::DestroyAllMobileObjects()
 {
     while (creatures.InlineSize() != 0)
     {
-        DestroyMobileObject(*InlineGetOrDefault(creatures, 0));
+        DestroyMobileObject(*creatures.GetOrDefault(0));
     }
 }
 
@@ -2995,9 +2928,9 @@ void CCArea::UpdateTriggersAtListener(float *position)
     unsigned int n = volumeTriggerIds.InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
-        CCTrigger *t = g_clientExoApp->GetTriggerById(*InlineGetOrDefault(volumeTriggerIds, i));
+        CCTrigger *t = g_clientExoApp->GetTriggerById(*volumeTriggerIds.GetOrDefault(i));
         if (t && t->ContainsPoint(position))
-            soundsRegionsAtListener.push_back(*InlineGetOrDefault(volumeTriggerIds, i));
+            soundsRegionsAtListener.push_back(*volumeTriggerIds.GetOrDefault(i));
     }
     reverbTriggersBefore->Clear(false);
     ECBase::ECDynArray<unsigned int> *tmp = reverbTriggersBefore;
@@ -3006,17 +2939,17 @@ void CCArea::UpdateTriggersAtListener(float *position)
     n = reverbTriggerIds.InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
-        if (soundsRegionsAtListener.VectorContains(*InlineGetOrDefault(reverbTriggerIds, i)))
+        if (soundsRegionsAtListener.VectorContains(*reverbTriggerIds.GetOrDefault(i)))
         {
-            unsigned int *p = InlineGetOrDefault(reverbTriggerIds, i);
+            unsigned int *p = reverbTriggerIds.GetOrDefault(i);
             PushBackInline(reverbTriggersNow, p);
         }
         else
         {
-            CCTrigger *t = g_clientExoApp->GetTriggerById(*InlineGetOrDefault(reverbTriggerIds, i));
+            CCTrigger *t = g_clientExoApp->GetTriggerById(*reverbTriggerIds.GetOrDefault(i));
             if (t && t->ContainsPoint(position))
             {
-                unsigned int *p = InlineGetOrDefault(reverbTriggerIds, i);
+                unsigned int *p = reverbTriggerIds.GetOrDefault(i);
                 reverbTriggersNow->push_back(*p);
             }
         }
@@ -3025,11 +2958,9 @@ void CCArea::UpdateTriggersAtListener(float *position)
     for (unsigned int i = 0; i < n; i++)
     {
         ECBase::ECDynArray<unsigned int> *nowArr = reverbTriggersNow;
-        if (!reverbTriggersBefore
-                 ->VectorContains(*InlineGetOrDefault(*nowArr, i)))
+        if (!reverbTriggersBefore->VectorContains(*(*nowArr).GetOrDefault(i)))
         {
-            CGameObject *o = g_clientExoApp->GetGameObjectById(
-                *InlineGetOrDefault(*reverbTriggersNow, i));
+            CGameObject *o = g_clientExoApp->GetGameObjectById(*(*reverbTriggersNow).GetOrDefault(i));
             if (o)
                 o->AsTrigger()->OnEnter(true);
         }
@@ -3039,11 +2970,9 @@ void CCArea::UpdateTriggersAtListener(float *position)
     {
         ECBase::ECDynArray<unsigned int> *beforeArr =
             reverbTriggersBefore;
-        if (!reverbTriggersNow
-                 ->VectorContains(*InlineGetOrDefault(*beforeArr, i)))
+        if (!reverbTriggersNow->VectorContains(*(*beforeArr).GetOrDefault(i)))
         {
-            CGameObject *o = g_clientExoApp->GetGameObjectById(
-                *InlineGetOrDefault(*reverbTriggersBefore, i));
+            CGameObject *o = g_clientExoApp->GetGameObjectById(*(*reverbTriggersBefore).GetOrDefault(i));
             if (o)
                 o->AsTrigger()->OnExit(true);
         }
@@ -3193,7 +3122,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     ReadFieldCResRef(are_gff, "ScriptResRefID", &success, ResRef("")).ToString(&script);
 
     eventScriptName = script;
-    CopyLocString(areaName, ReadFieldCExoLocString(are_gff, "Name", &success, LocString()));
+    AssignLocString(areaName, ReadFieldCExoLocString(are_gff, "Name", &success, LocString()));
     nameAttribute.Set(*areaName.GetText());
 
     ECBase::ECString rawTag = ReadFieldCExoString(are_gff, "Tag", &success, L"");
@@ -4072,10 +4001,10 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *ou
                 unsigned int best = ~0u;
                 for (unsigned int i = 0; i < hits.size(); ++i)
                 {
-                    if (!HasCollisionBit(GroundHitAt(hits, i), 24))
+                    if (!HasCollisionBit(hits[i], 24))
                     {
                         float distance = pos.z;
-                        const GroundHit::Point3 &contact = GroundHitAt(hits, i).point;
+                        const GroundHit::Point3 &contact = hits[i].point;
                         Vector3 point;
                         point.x = contact.x;
                         point.y = contact.y;
@@ -4091,7 +4020,7 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *ou
                 }
                 if (best != ~0u)
                 {
-                    hit = GroundHitAt(hits, best);
+                    hit = hits[best];
                     success = true;
                 }
             }
@@ -4253,7 +4182,7 @@ IKDNode *CCArea::AllocCreatureTreeNode(int type)
     IKDNode *node;
     if (treeNodesUsed[type] < pool.InlineSize())
     {
-        node = *InlineGetOrDefault(pool, treeNodesUsed[type]);
+        node = *pool.GetOrDefault(treeNodesUsed[type]);
     }
     else
     {
@@ -4727,13 +4656,13 @@ void CCArea::RebuildCreatureTree()
         IKDNode **py = InlineData(treeLeavesByY);
         KDCreatureNode::LinkSorted(py, treeLeavesByY.InlineSize(), 0);
         KDCreatureList y;
-        y.head = static_cast<KDCreatureNode *>(*InlineGetOrDefault(treeLeavesByY, 0));
-        y.node = static_cast<KDCreatureNode *>(*InlineGetOrDefault(treeLeavesByY, treeLeavesByY.InlineSize() - 1));
+        y.head = static_cast<KDCreatureNode *>(*treeLeavesByY.GetOrDefault(0));
+        y.node = static_cast<KDCreatureNode *>(*treeLeavesByY.GetOrDefault(treeLeavesByY.InlineSize() - 1));
         unsigned ny = treeLeavesByY.InlineSize();
         y.count = ny;
         KDCreatureList x;
-        x.head = static_cast<KDCreatureNode *>(*InlineGetOrDefault(treeLeavesByX, 0));
-        x.node = static_cast<KDCreatureNode *>(*InlineGetOrDefault(treeLeavesByX, treeLeavesByX.InlineSize() - 1));
+        x.head = static_cast<KDCreatureNode *>(*treeLeavesByX.GetOrDefault(0));
+        x.node = static_cast<KDCreatureNode *>(*treeLeavesByX.GetOrDefault(treeLeavesByX.InlineSize() - 1));
         unsigned nx = treeLeavesByX.InlineSize();
         x.count = nx;
         creatureTree = BuildCreatureTreeNode(this, &y, &x, 0);
@@ -5067,7 +4996,7 @@ void CCArea::SetCurrent(bool current)
     isCurrent = current;
     for (unsigned int i = 0; i < objectIds.InlineSize(); ++i)
     {
-        CCObject *obj = g_clientExoApp->GetObjectById(ObjIdAt(objectIds, i));
+        CCObject *obj = g_clientExoApp->GetObjectById(objectIds[i]);
         if (obj != 0)
         {
             obj->RequestAILevelUpdate(current);
@@ -5551,12 +5480,6 @@ static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECStrin
            static_cast<SmartData::SmartObject *>(self);
 }
 
-static __forceinline void ClearAreaToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x0068A7E0
 CCArea::~CCArea()
 {
@@ -5571,7 +5494,7 @@ CCArea::~CCArea()
     pooledVfx.Clear(false);
     if (IsCurrentAreaToken(this, L"Area"))
     {
-        ClearAreaToken(L"Area");
+        ClearTokenObject(L"Area");
     }
     DestroyContents();
     CGameObjectArray *objects = g_clientExoApp->objectArray;

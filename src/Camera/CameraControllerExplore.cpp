@@ -877,16 +877,6 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
     }
 }
 
-static __forceinline Input::AxisPoint *InputAxisPair(Input::AxisPoint *out, int key)
-{
-    return Input::Get()->AxisPair(out, &key);
-}
-
-static __forceinline bool InputIsDown(int key)
-{
-    return Input::Get()->IsDown(&key);
-}
-
 // The visible x87 body lets VC8 preserve the original XMM load scheduling in
 // PartyInView / UpdateFocus. Kept out of line, as in the executable (0x00451A30).
 inline __declspec(noinline) Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)

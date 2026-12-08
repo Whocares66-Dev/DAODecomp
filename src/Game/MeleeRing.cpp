@@ -660,14 +660,6 @@ unsigned int MeleeRing::WidthInPlaces(float width)
     return result;
 }
 
-// From src/Game/0x007CBA90_MeleeRing_StandPoint.cpp
-inline Math::Vector4f MakeVector4f(__m128 v)
-{
-    Math::Vector4f r;
-    r.v = v;
-    return r;
-}
-
 
 // FUNCTION: 0x007CBA90
 bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int areaId, float dist, float den,

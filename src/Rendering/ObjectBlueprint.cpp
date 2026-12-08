@@ -58,7 +58,6 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *GraphicsStructures::
     return &ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> >::s_default;
 }
 
-static inline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index);
 
 // FUNCTION: 0x00565F70
 void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *other)
@@ -76,18 +75,13 @@ void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *ot
         unsigned count = start ? meshNames.RawLast() - start : 0;
         if (i >= count)
             break;
-        *bytes += GetMeshName(meshNames, i).size() * sizeof(wchar_t);
+        *bytes += meshNames[i].size() * sizeof(wchar_t);
     }
     *bytes += faceFxActorName.size() * sizeof(wchar_t);
     int rootBytes, rootOther;
     rootNodeBlueprint->GetMemoryFootprint(&rootBytes, &rootOther);
     *bytes += rootBytes;
     *other += rootOther;
-}
-
-static inline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index)
-{
-    return names[index];
 }
 
 // FUNCTION: 0x00566410

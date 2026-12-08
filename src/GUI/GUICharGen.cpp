@@ -82,19 +82,6 @@ namespace GUI
 
 }
 
-static __forceinline void RegisterTokenObject(const ECBase::ECString &name, SmartData::SmartObject *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int hash = Crc32Wide(name.c_str(), (int)name.size());
-    tm->SetObject(hash, object);
-    tm->tokens.SetMemberName(&name, hash);
-}
-
-static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
@@ -1973,13 +1960,6 @@ inline void RegisterGroup(SmartData::IAttribute *attributes, const ECBase::ECStr
     attributes->SetMemberName(&name, key);
 }
 
-inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    const unsigned int key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(&name, key);
-}
-
 } // namespace
 
 // FUNCTION: 0x00737460
@@ -1989,12 +1969,12 @@ GUI::AppearanceSlider<float>::AppearanceSlider(unsigned int group, const TlkStri
       attr9c(value), attrb0(min), attrc0(max), attrd0(reinterpret_cast<bool &>(group) = true), attre0(integral)
 {
     RegisterGroup(this, L"Group", &attr58, group);
-    RegisterMember(this, L"Name", &attr68);
-    RegisterMember(this, L"Value", &attr9c);
-    RegisterMember(this, L"Min", &attrb0);
-    RegisterMember(this, L"Max", &attrc0);
-    RegisterMember(this, L"Enabled", &attrd0);
-    RegisterMember(this, L"Integral", &attre0);
+    RegisterNamedMember(this, L"Name", &attr68);
+    RegisterNamedMember(this, L"Value", &attr9c);
+    RegisterNamedMember(this, L"Min", &attrb0);
+    RegisterNamedMember(this, L"Max", &attrc0);
+    RegisterNamedMember(this, L"Enabled", &attrd0);
+    RegisterNamedMember(this, L"Integral", &attre0);
 }
 
 // FUNCTION: 0x00737820
@@ -2036,8 +2016,8 @@ void *SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdo
 // FUNCTION: 0x007381D0
 GUI::AppearanceSliderGroup::AppearanceSliderGroup(LocString *name) : attr58(*name), sub(true)
 {
-    RegisterMember(this, L"Name", &attr58);
-    RegisterMember(this, L"Enabled", &sub);
+    RegisterNamedMember(this, L"Name", &attr58);
+    RegisterNamedMember(this, L"Enabled", &sub);
 }
 
 // FUNCTION: 0x00738360
@@ -2067,7 +2047,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message
     {
         object = hero;
     }
-    RegisterTokenObject(L"CharGenCreature", object);
+    SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", object);
     return true;
 }
 
@@ -2091,7 +2071,7 @@ bool GUI::GUICharGen::HandleMessage(const ::UpdateHeroAppearanceMessage &message
     {
         object = hero;
     }
-    RegisterTokenObject(L"CharGenCreature", object);
+    SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", object);
     return true;
 }
 
@@ -2664,7 +2644,7 @@ GUI::GUICharGen::GUICharGen()
       paperdoll110(0), beardSliderIndex(-1), attr118(ECBase::ECDynArray<AppearanceSliderGroup *>(0)),
       attr134(ECBase::ECDynArray<AppearanceSlider<float> *>(0)), beardSliderObserver(0)
 {
-    RegisterTokenObject(L"GUICharGen", this);
+    SmartData::TokenManager::Get()->RegisterToken(L"GUICharGen", this);
     AddNamedMember(L"ImportEnabled", &attrC8);
     AddNamedMember(L"CharCreatorRunning", &attrD8);
     AddNamedMember(L"AppearanceSliderGroups", &attr118);

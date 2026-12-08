@@ -1164,14 +1164,6 @@ static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *ou
     table->GetString(id, out, 0);
 }
 
-__forceinline ECBase::ECString LookupText(int id)
-{
-    ECBase::ECString tmp;
-    g_tlkTable->tlkFlag = DAT_00AF1110;
-    g_tlkTable->GetString(id, (&tmp), 0);
-    return tmp;
-}
-
 extern "C" unsigned long __stdcall GetTickCount();
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -1426,14 +1418,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 
 extern const double DAT_00ADE210;
 
-// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
-// 0x00642E20), dereferenced.
-static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
-                                                  unsigned int index)
-{
-    return *properties.At(index);
-}
-
 static __forceinline int StackPushString(const ECBase::ECString &s)
 {
     return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
@@ -1538,11 +1522,6 @@ class CraftingMessageScope
     unsigned int storage[sizeof(ShowCraftingGUIMessage) / sizeof(unsigned int)];
 };
 
-static __forceinline unsigned int FirstObjectId(ECBase::ECDynArray<unsigned int> &objects) throw()
-{
-    return *objects.At(0);
-}
-
 static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
 {
     return reinterpret_cast<Vector3 *>(v);
@@ -1570,16 +1549,11 @@ __forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
 
 CVirtualMachine *g_pVirtualMachine;
 
-inline unsigned int &RuneSlot(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 __forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned int count, unsigned int i)
 {
     for (; i < count; ++i)
     {
-        if (RuneSlot(*a, i) != 0xffffffff)
+        if ((*a)[i] != 0xffffffff)
             return true;
     }
     return false;
@@ -1620,15 +1594,6 @@ extern const unsigned int g_quickbarFieldIds[5];
 int GetAbilityType(unsigned int ability, int hint);
 
 static CreatureProperty *const s_nullProp = 0;
-
-static __forceinline ThreatEntry MakeDefaultThreatEntry()
-{
-    ThreatEntry entry;
-    entry.id = -1;
-    entry.threat = 0.0;
-    entry.proximity = 0.0;
-    return entry;
-}
 
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 
@@ -15549,18 +15514,17 @@ void CreatureProperties::SetBase(unsigned int id, float value)
 {
     if (id < 1000 && id < InlineSize() && PropSlot(*this, id))
     {
-        PropertyAt(*this, id)->SetBase(value);
+        (*At(id))->SetBase(value);
         return;
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        PropertyAt(heroicProperties, id - 1000)->SetBase(value);
+        (*heroicProperties.At(id - 1000))->SetBase(value);
         return;
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && PropSlot(s_partyProperties, id - 2000))
     {
-        PropertyAt(s_partyProperties, id - 2000)->SetBase(value);
+        (*s_partyProperties.At(id - 2000))->SetBase(value);
         return;
     }
     dirty = true;
@@ -15573,7 +15537,7 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
     {
         if (id < InlineSize() && PropSlot(*this, id))
         {
-            PropertyAt(*this, id)->SetCurrent(value);
+            (*At(id))->SetCurrent(value);
             goto done;
         }
     }
@@ -15581,9 +15545,9 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
     {
         unsigned int n = heroicProperties.InlineSize();
         unsigned int idx = id - 1000;
-        if (idx < n && PropertyAt(heroicProperties, idx))
+        if (idx < n && (*heroicProperties.At(idx)))
         {
-            PropertyAt(heroicProperties, idx)->SetCurrent(value);
+            (*heroicProperties.At(idx))->SetCurrent(value);
             goto done;
         }
     }
@@ -15593,7 +15557,7 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
         unsigned int idx = id - 2000;
         if (idx < n && PropSlot(s_partyProperties, idx))
         {
-            PropertyAt(s_partyProperties, idx)->SetCurrent(value);
+            (*s_partyProperties.At(idx))->SetCurrent(value);
         }
     }
 done:
@@ -16170,7 +16134,7 @@ int ScriptCommand::GETSINGLENEARESTOBJECTBYTAG(int, int)
         {
             ECBase::ECDynArray<unsigned int> objs = area->GetNearestObjects(obj, -1, 1, &tag, -1, 0, 0, 0, type);
             if (objs.InlineSize() != 0)
-                result = FirstObjectId(objs);
+                result = (*objs.At(0));
         }
     }
     if (g_pVirtualMachine->StackPushObject(result) == 0)

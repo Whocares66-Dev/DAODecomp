@@ -546,12 +546,6 @@ static inline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerUploadRe
 
 // FUNCTION: 0x00493F20 std::vector<LockerUploadRequest>::push_back
 
-static inline LockerUploadRequest &QueuedUploadAt(ECBase::ECDynArray<LockerUploadRequest> &requests,
-                                                         unsigned int i)
-{
-    return requests[i];
-}
-
 // FUNCTION: 0x004940A0
 LockerManager::LockerManager()
     : uploadQueue(0), downloadQueue(0), unk2934(-1), unk2938(-1), maxLockerFiles(-1), lockerFileCount(-1), unk2944(-1),
@@ -606,7 +600,7 @@ bool LockerManager::QueueUpload(LockerUploadRequest req)
         Multithreading::ScopedLock lock(&uploadQueueMutex, true);
         for (unsigned i = 0; i < uploadQueue.InlineSize(); ++i)
         {
-            if (QueuedUploadAt(uploadQueue, i).fileName == req.fileName)
+            if (uploadQueue[i].fileName == req.fileName)
                 return false;
         }
     }

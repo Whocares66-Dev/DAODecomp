@@ -323,19 +323,6 @@ template <>
 void std::_Tree<
     std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
 
-// The input mode names are the caller's temporaries (no /GS buffer cookie, as
-// the original): inline helpers taking them by const reference (AGENTS.md's
-// string rules).
-static __forceinline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
-static __forceinline void PopInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Pop(name);
-}
-
 class SoundPlayParams;
 
 extern const float g_defaultCreatureHeight;
@@ -503,16 +490,6 @@ extern const unsigned char DAT_00B593FC; // 6: creature game object type ID
 void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void *block);
 void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECString *part, TintBlock *tintBlock);
 
-namespace
-{
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    const unsigned int key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(&name, key);
-}
-} // namespace
-
 template <class T, template <class> class L> static __forceinline void DeleteAttribute(SmartData::Attribute<T *, L> &a)
 {
     if (a.Get())
@@ -520,11 +497,6 @@ template <class T, template <class> class L> static __forceinline void DeleteAtt
         delete a.Get();
         a.Set(0);
     }
-}
-
-static __forceinline void RemoveNamedMember(SmartData::IAttribute *self, const ECBase::ECString &name)
-{
-    self->RemoveMember(self->GetMemberId(&name));
 }
 
 static __forceinline Morph::NodeInfo &FindNode(Morph *morph, const ECString &name)
@@ -581,11 +553,6 @@ static __forceinline MeleeRing::Place *&StoreCornerAndGetPlace(FixedArray<MeleeR
     return places.Data()[index];
 }
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
 unsigned __cdecl RandomBelow(unsigned limit);
 
 inline SoundPlayParams::SoundPlayParams()
@@ -606,11 +573,6 @@ template bool CCCreature::SoundSetMap::Contains(const ECBase::ECString &key);
 
 extern Graphics::IRenderableNode *__cdecl FindEquipmentPartNode(CAppearance *, AnimBase *, unsigned char);
 
-static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
-{
-    owner->DeliverEventScript(event, const_cast<ECBase::ECString *>(&name));
-}
-
 extern int g_timeBeforeDecay;
 
 bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float level);
@@ -620,17 +582,6 @@ void __cdecl ApplyGhostVfxToItem(CCItem *item);
 static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
 {
     return it.handle && it.handle->IsValidBool();
-}
-
-static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
-{
-    return it.handle ? it.handle->Current() : 0;
-}
-
-static __forceinline void IteratorNext(const ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
 }
 
 namespace Eclipse
@@ -6508,10 +6459,10 @@ CCreatureAttribute::~CCreatureAttribute()
 // FUNCTION: 0x006A99F0
 EffectGUIInfo::EffectGUIInfo() : a58(0u), a68(0.0f), a78(0), a88(false)
 {
-    RegisterMember(this, L"AbilityID", &a58);
-    RegisterMember(this, L"RemainingPercent", &a68);
-    RegisterMember(this, L"RemainingTime", &a78);
-    RegisterMember(this, L"IsConsideredHostile", &a88);
+    RegisterNamedMember(this, L"AbilityID", &a58);
+    RegisterNamedMember(this, L"RemainingPercent", &a68);
+    RegisterNamedMember(this, L"RemainingTime", &a78);
+    RegisterNamedMember(this, L"IsConsideredHostile", &a88);
 }
 
 // From src/GUI/0x006A9C60_EffectGUIInfo_EffectGUIInfo.cpp
@@ -9090,12 +9041,6 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
 
 // From src/Game/0x006B19B0_CCCreature_ReapplyGoreThreshold.cpp
 
-static __forceinline void SetModelGoreParameter(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
-                                                float *value)
-{
-    mo->SetFloatParameter(&name, value, false);
-}
-
 // NONMATCHING: 4 bytes differ; declaration-count tie: edi and ebp spill to [esp+0x20]/[esp+0x1c] (exe: [esp+0x1c]/[esp+0x20])
 // FUNCTION: 0x006B19B0
 bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
@@ -9130,7 +9075,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
                         if (mo != 0)
                         {
                             float gore = app->ForScript_GetCreatureGoreLevel();
-                            SetModelGoreParameter(mo, L"mml_fGoreThreshold", &gore);
+                            SetGoreThreshold(mo, L"mml_fGoreThreshold", &gore);
                         }
                     }
                 }
@@ -9157,7 +9102,7 @@ static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, f
         Graphics::MaterialObjectInstance *mo =
             node->GetMaterialInstance();
         if (mo != 0)
-            SetModelGoreParameter(mo, L"mml_fGoreThreshold", goreLevel);
+            SetGoreThreshold(mo, L"mml_fGoreThreshold", goreLevel);
     }
 }
 

@@ -733,11 +733,6 @@ static inline void SetNamedCursor(Eclipse::PlatformWin32 *window, const ECBase::
     window->SetCursorByName(const_cast<ECBase::ECString *>(&name));
 }
 
-static inline void PushMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
 // FUNCTION: 0x00414970
 int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -807,7 +802,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         {
             if ((unsigned short)wp == DAT_00AF02C0)
             {
-                PushMode(L"Console");
+                PushInputMode(L"Console");
                 EclipseGame::Get()->consoleActive = true;
             }
             Console::Console::Get()->OnCharacter(wp);

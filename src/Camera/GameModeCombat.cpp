@@ -8,26 +8,6 @@ class CameraRig;
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
 
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    SmartData::IAttribute *tokens = &manager->tokens;
-    manager->ClearObject(tokens->GetMemberId(&name));
-}
-
-static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
-{
-    attr->RemoveMember(attr->GetMemberId(&name));
-}
-
-template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int h = Crc32Wide(name.c_str(), name.size());
-    tm->SetObject(h, object);
-    tm->tokens.SetMemberName(&name, h);
-}
-
 // FUNCTION: 0x0076E5B0
 void GameModeCombat::Enter()
 {
@@ -81,7 +61,7 @@ SmartData::SmartObject *GameModeCombat::Clone()
 // FUNCTION: 0x0076E920
 GameModeCombat::GameModeCombat(GameModeController *a, CameraRig *b) : GameModeExplore(a, b)
 {
-    RegisterTokenObject(L"GameModeCombat", this);
+    SmartData::TokenManager::Get()->RegisterToken(L"GameModeCombat", this);
     modeNumber = 1;
     disablesSaving = 1;
     enablesSaving = 0;

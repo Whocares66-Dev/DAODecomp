@@ -62,16 +62,6 @@ template <class T> __forceinline T &ArrayElement(ECDynArray<T> *array, unsigned 
 #include <string.h>
 #include <xmmintrin.h>
 
-static inline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
 // FUNCTION: 0x00A59E10
 CDataArrays::CDataArrays()
 {

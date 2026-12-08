@@ -121,3 +121,11 @@ struct Vector3
         z = z_;
     }
 };
+
+// Sets the three components.
+inline void SetVector3(Vector3 &v, float x, float y, float z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}

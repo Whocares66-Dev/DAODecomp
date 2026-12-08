@@ -120,11 +120,6 @@ QuickslotEntry::QuickslotEntry() : abilityId(0), resRef("")
     flag68 = true;
 }
 
-static inline unsigned int GetGff4FieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
 // FUNCTION: 0x0062A040
 void Gff4::Block::WriteByte(unsigned int offset, const unsigned char *value)
 {
@@ -163,7 +158,7 @@ void Gff4::BlockRef::SetInt8(unsigned int fieldId, const char &value)
             return;
         if ((t & 0xffff) == 1)
         {
-            block->WriteByte(GetGff4FieldOffset(field) + blockOffset, (const unsigned char *)&value);
+            block->WriteByte(GetFieldOffset(field) + blockOffset, (const unsigned char *)&value);
         }
     }
 }
@@ -228,7 +223,7 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        return block->GetBlockDataChecked(blockOffset + GetGff4FieldOffset(field), field->typeWord);
+        return block->GetBlockDataChecked(blockOffset + GetFieldOffset(field), field->typeWord);
     }
     return defaultValue;
 }
@@ -400,7 +395,7 @@ unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const unsigned char
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        return block->ReadByteChecked(blockOffset + GetGff4FieldOffset(field), field->typeWord);
+        return block->ReadByteChecked(blockOffset + GetFieldOffset(field), field->typeWord);
     }
     return defaultValue;
 }

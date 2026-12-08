@@ -8,22 +8,6 @@ Messages::ClassInfo GUI::GUIJournal::s_classInfo = {-1, 0};
 
 extern ECBase::ECString g_emptyString;
 
-static inline void RegisterJournalToken(GUI::GUIJournal *journal, const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    unsigned int hash = Crc32Wide(name.c_str(), name.size());
-    manager->SetObject(hash, journal);
-    manager->tokens.SetMemberName(&name, hash);
-}
-
-static inline void RegisterJournalAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
-                                                   const ECBase::ECString &name)
-{
-    unsigned int hash = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(hash, member);
-    attributes->SetMemberName(&name, hash);
-}
-
 // FUNCTION: 0x00707CB0
 void GUI::GUIJournal::Close()
 {
@@ -118,18 +102,18 @@ GUI::GUIJournal::GUIJournal()
       a1c0(ECBase::ECString()), a1e8(ECBase::ECString()), a210(ECBase::ECString()), a238(0), b248(false),
       a258(ECBase::ECString())
 {
-    RegisterJournalToken(this, L"GUIJournal");
-    RegisterJournalAttribute(this, &a0c0, L"NotificationQuest");
-    RegisterJournalAttribute(this, &a0e8, L"NotificationQuestGroup");
-    RegisterJournalAttribute(this, &b110, L"NotificationQuestIsCompleted");
-    RegisterJournalAttribute(this, &a120, L"NotificationCodex");
-    RegisterJournalAttribute(this, &a148, L"NotificationCodexGroup");
-    RegisterJournalAttribute(this, &a170, L"LastSelectedQuest");
-    RegisterJournalAttribute(this, &a198, L"LastSelectedQuestGroup");
-    RegisterJournalAttribute(this, &a1c0, L"LastSelectedCompletedQuest");
-    RegisterJournalAttribute(this, &a1e8, L"LastSelectedCompletedQuestGroup");
-    RegisterJournalAttribute(this, &a210, L"LastSelectedCodex");
-    RegisterJournalAttribute(this, &a238, L"LastSelectedCodexGroup");
-    RegisterJournalAttribute(this, &b248, L"NotificationOpenPRCTab");
-    RegisterJournalAttribute(this, &a258, L"NotificationContentID");
+    SmartData::TokenManager::Get()->RegisterToken(L"GUIJournal", this);
+    RegisterNamedMember(this, L"NotificationQuest", &a0c0);
+    RegisterNamedMember(this, L"NotificationQuestGroup", &a0e8);
+    RegisterNamedMember(this, L"NotificationQuestIsCompleted", &b110);
+    RegisterNamedMember(this, L"NotificationCodex", &a120);
+    RegisterNamedMember(this, L"NotificationCodexGroup", &a148);
+    RegisterNamedMember(this, L"LastSelectedQuest", &a170);
+    RegisterNamedMember(this, L"LastSelectedQuestGroup", &a198);
+    RegisterNamedMember(this, L"LastSelectedCompletedQuest", &a1c0);
+    RegisterNamedMember(this, L"LastSelectedCompletedQuestGroup", &a1e8);
+    RegisterNamedMember(this, L"LastSelectedCodex", &a210);
+    RegisterNamedMember(this, L"LastSelectedCodexGroup", &a238);
+    RegisterNamedMember(this, L"NotificationOpenPRCTab", &b248);
+    RegisterNamedMember(this, L"NotificationContentID", &a258);
 }

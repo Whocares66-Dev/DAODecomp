@@ -43,11 +43,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
-{
-    MessageFactoryRegistry::Get()->RegisterText<T>(name);
-}
-
 namespace GUI
 {
 // The inherited declaration returns int, but this override leaves EAX
@@ -67,12 +62,6 @@ static __forceinline void SendTelemetry()
 {
     ECBase::ECString zero("0");
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &zero, 0);
-}
-
-static inline void ClearCreature(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tokens = SmartData::TokenManager::Get();
-    tokens->ClearObject(tokens->tokens.GetMemberId(&name));
 }
 
 Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};
@@ -737,7 +726,7 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
             g_clientExoApp->aiMaster->Update(0);
     }
 end:
-    ClearCreature(L"CharGenCreature");
+    ClearTokenObject(L"CharGenCreature");
     return true;
 }
 

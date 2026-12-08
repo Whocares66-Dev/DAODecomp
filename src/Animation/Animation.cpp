@@ -25,30 +25,6 @@ struct SampleWork
     Math::Float4 tmp;
 };
 
-inline void CopyRotation(Math::Float4 &dest, const float *src)
-{
-    dest.x = src[0];
-    dest.y = src[1];
-    dest.z = src[2];
-    dest.w = src[3];
-}
-
-inline void CopyRotation(float *dest, const float *src)
-{
-    dest[0] = src[0];
-    dest[1] = src[1];
-    dest[2] = src[2];
-    dest[3] = src[3];
-}
-
-inline void CopyRotation(float *dest, const Math::Float4 &src)
-{
-    dest[0] = src.x;
-    dest[1] = src.y;
-    dest[2] = src.z;
-    dest[3] = src.w;
-}
-
 inline Math::Vector4f *AsVec4(void *v)
 {
     return static_cast<Math::Vector4f *>(v);

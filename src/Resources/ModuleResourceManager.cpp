@@ -37,7 +37,7 @@ extern CTlkTable *g_tlkTable;
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline unsigned ListCount(Gff4::ListReader &l)
+static __forceinline unsigned ImageListCount(Gff4::ListReader &l)
 {
     if (l.base != 0 && l.fieldBase != -1)
     {
@@ -379,7 +379,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                         BuildTextureFolders(quality, texturesFolder, patchTexturesFolder);
                         unsigned int listBase = listStorage.words[0];
                         int fb = (int)listStorage.words[1];
-                        for (unsigned i = 0; i < ListCount(list); i++)
+                        for (unsigned i = 0; i < ImageListCount(list); i++)
                         {
                             ECBase::ECString pkg(Gff4::ReadStringPtrAt(list.base, fb + 4 + i * 4));
                             packageNames.push_back(pkg);

@@ -27,19 +27,12 @@ Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;
 
-static inline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
 static inline void MarkAsSeen(CClientOptions *opt, int mode)
 {
     unsigned bit = 1u << (mode - 1);
     int marked = opt->attr1C8.Get() | bit;
     opt->attr1C8.Set(marked);
 }
-
-static inline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script);
 
 static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
                                       const ECBase::ECString &argument);
@@ -116,7 +109,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
             CScriptEvent *ev = new CScriptEvent;
             ev->type = 0x423;
             ev->SetInteger(0, mode);
-            DeliverEvent(creature, ev, L"genev_tutorial");
+            DeliverNamedEvent(creature, ev, L"genev_tutorial");
         }
     }
     else
@@ -190,15 +183,10 @@ void TutorialControl::SendEvent(int type, int arg)
                 CScriptEvent *ev = new CScriptEvent();
                 ev->type = type;
                 ev->SetInteger(0, trainingMode);
-                DeliverEvent(creature, ev, L"genev_tutorial");
+                DeliverNamedEvent(creature, ev, L"genev_tutorial");
             }
         }
     }
-}
-
-static inline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script)
-{
-    creature->DeliverEventScript(ev, const_cast<ECBase::ECString *>(&script));
 }
 
 static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
@@ -323,18 +311,13 @@ static inline std::vector<Tutorial *>::size_type TutorialVectorSize(const ECBase
     __pragma(inline_depth(255)) return n;
 }
 
-static inline Tutorial *&TutorialElement(Tutorial **&first, unsigned int index)
-{
-    return first[index];
-}
-
 static inline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutorials, unsigned int index)
 {
     unsigned int count = TutorialCount(tutorials, tutorials.RawFirst());
     if (index < count)
     {
         Tutorial **&first = tutorials.RawFirstRef();
-        return TutorialElement(first, index);
+        return first[index];
     }
     return ECBase::ECDynArray<Tutorial *>::s_default;
 }

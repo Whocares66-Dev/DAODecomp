@@ -217,17 +217,6 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
     return false;
 }
 
-static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
-{
-    return it.handle ? it.handle->Current() : 0;
-}
-
-static __forceinline void IteratorNext(const ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
-}
-
 static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
 {
     return it.handle ? (unsigned int)it.handle->CurrentId() : (unsigned int)-1;
@@ -838,11 +827,6 @@ template <> inline CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](uns
     return s_default;
 }
 
-static __forceinline unsigned int GetBlockRefFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
 // FUNCTION: 0x0062F610
 void Gff4::BlockRef::SetFloat(unsigned int fieldId, const float &value)
 {
@@ -864,7 +848,7 @@ void Gff4::BlockRef::SetFloat(unsigned int fieldId, const float &value)
         if ((t & 0xffff) != 8)
             return;
         Gff4::Field *f = (Gff4::Field *)block;
-        f->StoreFloat(GetBlockRefFieldOffset(field) + blockOffset, &value);
+        f->StoreFloat(GetFieldOffset(field) + blockOffset, &value);
     }
 }
 
@@ -1331,7 +1315,7 @@ void Gff4::BlockRef::SetTlkString(unsigned int fieldId, LocString *value)
                 bool f30 = ((t >> 30) & 1) != 0;
                 if (!f30 && (t & 0xffff) == 0x11)
                 {
-                    block->SetLocalisedString(GetBlockRefFieldOffset(field) + blockOffset, value);
+                    block->SetLocalisedString(GetFieldOffset(field) + blockOffset, value);
                 }
             }
         }
@@ -1346,7 +1330,7 @@ LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &default
     Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
-        return block->ReadTlkStringAt(blockOffset + GetBlockRefFieldOffset(field), TypeWord(field->typeWord));
+        return block->ReadTlkStringAt(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
     }
     return defaultValue;
 }
@@ -1552,7 +1536,7 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
     Field *field = view.FindFieldById(fieldId);
     if (field)
     {
-        return block->ReadFloatAt(blockOffset + GetBlockRefFieldOffset(field), field->typeWord);
+        return block->ReadFloatAt(blockOffset + GetFieldOffset(field), field->typeWord);
     }
     return defaultValue;
 }
@@ -4257,12 +4241,6 @@ void CCParty::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>();
 }
 
-static __forceinline void RemoveSelectedRoot(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RemoveRoot(tm->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x0063B8B0
 int CCParty::RemoveFromPartyPool(unsigned int id, bool force)
 {
@@ -4340,7 +4318,7 @@ void CCParty::RegisterClass()
 // FUNCTION: 0x0063BA50
 CCParty::~CCParty()
 {
-    RemoveSelectedRoot(L"SelectedChar");
+    RemoveTokenRoot(L"SelectedChar");
     ClearTokenObject(L"Party");
     while (activePartyIds.InlineSize() != 0)
     {

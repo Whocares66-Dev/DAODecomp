@@ -249,17 +249,6 @@ static inline void DisplayGuiStatus(IGUISystem *gui, const ECBase::ECString &msg
     gui->DisplayStatusMessage(const_cast<ECBase::ECString *>(&msg), colour);
 }
 
-static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
-{
-    attr->RemoveMember(attr->GetMemberId(&name));
-}
-
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(((SmartData::IAttribute *)&tm->tokens)->GetMemberId(&name));
-}
-
 template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
@@ -268,38 +257,10 @@ template <class O> static inline void RegisterTokenObject(const ECBase::ECString
     ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
 }
 
-static inline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
-    attr->AddMember(h, member);
-    attr->SetMemberName(&name, h);
-}
-
-template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
-{
-    MessageFactoryRegistry::Get()->RegisterText<T>(name);
-}
-
-// The slot and the name as the caller's temporaries (the name built first).
-static inline void ActivateInputModeTemp(const int &slot, const ECBase::ECString &name)
-{
-    InputModes::Get()->Activate(const_cast<int *>(&slot), name);
-}
-
 // The name as the caller's temporary, the slot as this call's.
 static __forceinline void ActivateInputModeLocal(const ECBase::ECString &name)
 {
-    ActivateInputModeTemp(2, name);
-}
-
-static inline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
-static inline void PopInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Pop(name);
+    ActivateInputModeSlot(2, name);
 }
 
 static inline bool IsGlowKeyDown()
@@ -1526,17 +1487,12 @@ bool GameModeExplore::CanMoveTo(World::RaycastHit *req)
     return false;
 }
 
-inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 // FUNCTION: 0x0070C900
 void GameModeExplore::SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *param_1, unsigned char param_2)
 {
     for (unsigned int i = 0; i < param_1->size(); ++i)
     {
-        CCCreature *obj = g_clientExoApp->GetCreatureById(ObjIdAt(*param_1, i));
+        CCCreature *obj = g_clientExoApp->GetCreatureById((*param_1)[i]);
         if (obj != 0)
         {
             obj->dragSelectHighlight = param_2;
@@ -1937,7 +1893,7 @@ void GameModeExplore::RefreshObjectGlow()
     {
         for (unsigned int i = 0; i < CallVectorSize(&area->objectIds); ++i)
         {
-            CCObject *obj = g_clientExoApp->GetObjectById(ObjIdAt(area->objectIds, i));
+            CCObject *obj = g_clientExoApp->GetObjectById(area->objectIds[i]);
             if (obj != 0 && obj->CanGlow())
                 obj->UpdateGlow();
         }
@@ -1958,7 +1914,7 @@ void GameModeExplore::UpdateInteractionMarkers()
             InteractionFlag d2 = INPUT_IS_DOWN(Input::Get(), 0x2d);
             for (unsigned int i = 0; i < ids->size(); ++i)
             {
-                CCObject *o = g_clientExoApp->GetObjectById(ObjIdAt(*ids, i));
+                CCObject *o = g_clientExoApp->GetObjectById((*ids)[i]);
                 if (o != 0)
                     o->UpdateInteractionMarker(d1, d2);
             }
@@ -2145,12 +2101,6 @@ inline AutoLevelUpMessage::AutoLevelUpMessage(int id) : value(id)
 {
 }
 
-static inline SmartData::SmartObject *FindTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return manager->GetObject(manager->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x0070D760
 void GameModeExplore::AutoLevelUpParty()
 {
@@ -2160,12 +2110,12 @@ void GameModeExplore::AutoLevelUpParty()
     int count = party->GetActiveCount();
     for (int i = 0; i < count; ++i)
     {
-        unsigned int id = ObjIdAt(party->activePartyIds, i);
+        unsigned int id = party->activePartyIds[i];
         CCCreature *creature = g_clientExoApp->GetCreatureById(id);
         if (creature && creature->canLevelUp.Get() && creature->stats.Get() && creature->stats.Get()->GetAutoLevelUp())
         {
             AutoLevelUpMessage message(id);
-            Messages::Send(&message, FindTokenObject("GUILevelUp"));
+            Messages::Send(&message, GetTokenObject("GUILevelUp"));
         }
     }
 }
@@ -2898,53 +2848,53 @@ void GameModeExplore::UpdateInputContext()
                 if (!IsCursorOverGUI(g_clientExoApp->guiSystem))
                     ActivateInputModeLocal(L"CursorOverPartyMember");
                 else
-                    ActivateInputModeTemp(2, L"CursorOverPortrait");
+                    ActivateInputModeSlot(2, L"CursorOverPortrait");
             }
             else if (object->GetCreature()->IsDead())
-                ActivateInputModeTemp(2, L"CursorOverUsableObject");
+                ActivateInputModeSlot(2, L"CursorOverUsableObject");
             else if (g_clientExoApp->GetParty()->IsInParty(object->CGameObject_data.Get()) == 1)
             {
                 if (!IsCursorOverGUI(g_clientExoApp->guiSystem))
-                    ActivateInputModeTemp(2, L"CursorOverPartyMember");
+                    ActivateInputModeSlot(2, L"CursorOverPartyMember");
                 else
-                    ActivateInputModeTemp(2, L"CursorOverPortrait");
+                    ActivateInputModeSlot(2, L"CursorOverPortrait");
             }
             else
             {
                 CCCreature *creature = object->GetCreature();
                 if (!creature->isHostile.Get())
-                    ActivateInputModeTemp(2, L"CursorOverFriendlyNPC");
+                    ActivateInputModeSlot(2, L"CursorOverFriendlyNPC");
                 else
                 {
                     CCCreature *creature2 = object->GetCreature();
                     if (creature2->isHostile.Get())
-                        ActivateInputModeTemp(2, L"CursorOverHostileNPC");
+                        ActivateInputModeSlot(2, L"CursorOverHostileNPC");
                     else
-                        ActivateInputModeTemp(2, L"CursorOverNull");
+                        ActivateInputModeSlot(2, L"CursorOverNull");
                 }
             }
             break;
         case 7:
-            ActivateInputModeTemp(2, L"CursorOverNull");
+            ActivateInputModeSlot(2, L"CursorOverNull");
             break;
         case 10:
             if (object->interactive)
-                ActivateInputModeTemp(2, L"CursorOverUsableObject");
+                ActivateInputModeSlot(2, L"CursorOverUsableObject");
             else
-                ActivateInputModeTemp(2, L"CursorOverNull");
+                ActivateInputModeSlot(2, L"CursorOverNull");
             break;
         case 8:
-            ActivateInputModeTemp(2, L"CursorOverNull");
+            ActivateInputModeSlot(2, L"CursorOverNull");
             break;
         default:
-            ActivateInputModeTemp(2, L"CursorOverNull");
+            ActivateInputModeSlot(2, L"CursorOverNull");
             break;
         }
     }
     else if (groundWalkable && cursorHit)
-        ActivateInputModeTemp(2, L"CursorOverStaticGeometry");
+        ActivateInputModeSlot(2, L"CursorOverStaticGeometry");
     else
-        ActivateInputModeTemp(2, L"CursorOverNull");
+        ActivateInputModeSlot(2, L"CursorOverNull");
     if (!groundWalkable || !cursorHit)
         s_movePressed = false;
 }

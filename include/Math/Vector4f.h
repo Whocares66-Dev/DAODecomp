@@ -130,3 +130,19 @@ class Vector4f
 };
 
 } // namespace Math
+
+// Sets x, y and z (w untouched).
+__forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+// A vector from an SSE value.
+inline Math::Vector4f MakeVector4f(__m128 v)
+{
+    Math::Vector4f r;
+    r.v = v;
+    return r;
+}

@@ -329,16 +329,6 @@ __forceinline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
     return anim->modelLods->currentModel;
 }
 
-__forceinline void AssignLocString(LocString &dst, const LocString &rhs)
-{
-    dst.resolved = rhs.resolved;
-    dst.stringId = rhs.stringId;
-    dst.text = rhs.text;
-    dst.tlkFlag = rhs.tlkFlag;
-    dst.hasText = rhs.hasText;
-    dst.isLiteral = rhs.isLiteral;
-}
-
 __forceinline bool ReadTableInt(C2DASource *table, unsigned short row, unsigned int column, int &out)
 {
     return table->GetIntByRowId(row, column, &out);
@@ -358,12 +348,6 @@ __forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCa
                                                            const ECBase::ECString &name)
 {
     return cache->Acquire(&name);
-}
-
-__forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    return tm->GetObject(tm->tokens.GetMemberId(&name));
 }
 
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
@@ -414,55 +398,7 @@ __forceinline bool IteratorValid(ItemIteratorHandle &it)
     return it.handle && (unsigned char)it.handle->IsValid();
 }
 
-__forceinline CCItem *IteratorCurrent(ItemIteratorHandle &it)
-{
-    if (it.handle)
-        return it.handle->Current();
-    return 0;
-}
-
-__forceinline void IteratorNext(ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
-}
-
 } // namespace
-
-static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
-{
-    return a.y * b.y + b.x * a.x + offsetZ * b.z;
-}
-
-static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
-{
-    return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
-}
-
-// A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
-static __forceinline Vector3f Sum(const Vector3f &a, const Vector3f &b)
-{
-    return Vector3f(_mm_add_ps(a.simd, b.simd));
-}
-
-static __forceinline float Square(float v)
-{
-    return v * v;
-}
-
-static __forceinline float LengthSquared(const Vector3f &v)
-{
-    return Square(v.y) + Square(v.x) + Square(v.z);
-}
-
-static __forceinline float Range(float &t, const double &hi, const double &lo)
-{
-    if (hi < t)
-        t = static_cast<float>(hi);
-    if (lo > t)
-        t = static_cast<float>(lo);
-    return t;
-}
 
 namespace Geometry
 {
@@ -503,25 +439,6 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
-                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
-{
-    if (position->second)
-    {
-        return *position->first;
-    }
-    return queue.defaultValue;
-}
-
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
-{
-    if (ptr)
-    {
-        delete ptr;
-        ptr = 0;
-    }
-}
-
 template <>
 inline std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
                                                                                 const int &_Val)
@@ -530,11 +447,6 @@ inline std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::ite
     const int saved = _Val;
     insert(_Where, (size_type)1, saved);
     return (begin() + _Off);
-}
-
-__forceinline int MaxInt(int a, int b)
-{
-    return a < b ? b : a;
 }
 
 template std::pair<std::list<SubAction *>::iterator, bool>::pair();
@@ -2143,11 +2055,6 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
     return true;
 }
 
-static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
-{
-    return points[index];
-}
-
 // FUNCTION: 0x0074F650
 void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *query)
 {
@@ -2165,7 +2072,7 @@ void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *qu
     unsigned bestIndex = 0;
     for (int i = 0; i < count; ++i)
     {
-        Math::Vector4f *vertex = PlaceablePointAt(positionList, i);
+        Math::Vector4f *vertex = positionList[i];
         __m128 vertexValue = vertex->v;
         Math::Vector4f delta;
         delta.v = _mm_sub_ps(query->v, vertexValue);
@@ -2177,7 +2084,7 @@ void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *qu
             bestDistance = distance;
         }
     }
-    const Math::Vector4f &nearest = *PlaceablePointAt(positionList, bestIndex);
+    const Math::Vector4f &nearest = *positionList[bestIndex];
     result->v = nearest.v;
     return result;
 }
@@ -2809,7 +2716,7 @@ CCPlaceable::~CCPlaceable()
 {
     SetPlotGiver(false);
     g_clientExoApp->aiMaster->ClearAILevel(this);
-    bool same = GetNamedTokenObject(L"Container") == static_cast<SmartData::SmartObject *>(this);
+    bool same = GetTokenObject(L"Container") == static_cast<SmartData::SmartObject *>(this);
     if (same)
     {
         {

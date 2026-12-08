@@ -202,11 +202,6 @@ static inline void SetCameraViewport(Graphics::ICamera *camera, Eclipse::IGraphi
     camera->SetViewport(0, 0, graphics->vf40(), graphics->GetFrequency());
 }
 
-static inline void ReleaseSourceByName(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseSource(name);
-}
-
 static inline void RemoveAliasByName(const ECBase::ECString &name)
 {
     ECFileAccess::Aliases::Get()->Remove(const_cast<ECBase::ECString *>(&name));
@@ -220,11 +215,6 @@ static inline void AddAlias(const ECBase::ECString &name, const ECBase::ECString
 static inline void AddTextureSource(const ECBase::ECString &name, int priority, int flags)
 {
     ECResMan::Manager()->AddSource(&name, 1, priority, &g_resourceSourceSkipNames, 0, flags, 0);
-}
-
-static inline void ReleaseRimNamed(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseRim(name);
 }
 
 static __forceinline void LogShutdown(int line, unsigned short level, const wchar_t *message)
@@ -1131,10 +1121,10 @@ bool EclipseGame::ShutdownSystems()
         failed = true;
     }
 
-    ReleaseRimNamed(L"globalvfx.rim");
-    ReleaseRimNamed(L"guiglobal.rim");
-    ReleaseRimNamed(L"designerscripts.rim");
-    ReleaseRimNamed(L"global.rim");
+    ReleaseRimByName(L"globalvfx.rim");
+    ReleaseRimByName(L"guiglobal.rim");
+    ReleaseRimByName(L"designerscripts.rim");
+    ReleaseRimByName(L"global.rim");
 
     LogShutdown(0x7b6, 0x16, L"Shutdown - Graphics");
     if (!ShutdownGraphics())

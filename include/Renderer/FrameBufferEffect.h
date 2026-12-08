@@ -62,3 +62,10 @@ class FrameBufferEffect
     }
 };
 } // namespace Renderer
+
+// The effect's resource with a name.
+__forceinline Renderer::FrameBufferResource *FindEffectResource(Renderer::FrameBufferEffect *effect,
+                                                                const ECBase::ECString &name)
+{
+    return effect->FindResource(&name);
+}

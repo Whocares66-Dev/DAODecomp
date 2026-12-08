@@ -200,12 +200,6 @@ inline ECBase::ECString &StrF0(EclipseGame *g)
     return g->strF0;
 }
 
-inline void RemoveTokenRoot(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RemoveRoot(tm->tokens.GetMemberId(&name));
-}
-
 inline void UnloadTlkFile(const ECBase::ECString &name)
 {
     g_tlkTable->UnloadFile(name);
@@ -214,11 +208,6 @@ inline void UnloadTlkFile(const ECBase::ECString &name)
 inline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     target.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
-}
-
-inline void ReleaseRimStr(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseRim(name);
 }
 
 // From src/App/0x005DC3A0_CClientExoApp_RegisterClass.cpp
@@ -702,8 +691,8 @@ int CClientExoApp::UnloadModuleResources()
         (*reinterpret_cast<Slot3Fn **>(u))[3](u, 1);
         moduleSubsystem = 0;
     }
-    ReleaseRimStr(L"moduleglobal.rim");
-    ReleaseRimStr(L"extradesignerscripts.rim");
+    ReleaseRimByName(L"moduleglobal.rim");
+    ReleaseRimByName(L"extradesignerscripts.rim");
     ModuleResourceManager *mgr = moduleResourceManager;
     ECBase::ECString name(mgr->loadedModuleName);
     ReplaceAllStr(name, L" ", L"");

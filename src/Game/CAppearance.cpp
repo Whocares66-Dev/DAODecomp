@@ -140,11 +140,6 @@ using ECBase::ECString;
 
 using Gff4::BlockRef;
 
-static inline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECBase::ECString &value)
-{
-    ref.SetStringById(id, const_cast<ECBase::ECString *>(&value));
-}
-
 #include "Gff4/RootedFile.h"
 // FUNCTION: 0x00424090
 __declspec(noinline) void CAppearance::SetUnk54(unsigned int value)

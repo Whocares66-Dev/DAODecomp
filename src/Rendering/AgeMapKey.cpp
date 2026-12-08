@@ -89,18 +89,6 @@ namespace GraphicsStructures
 
 } // namespace GraphicsStructures
 
-static inline GraphicsStructures::TriangleIndices16 &AtOrDefault(
-    ECBase::ECDynArray<GraphicsStructures::TriangleIndices16> &a, unsigned int n)
-{
-    return a[n];
-}
-
-static inline GraphicsStructures::Dependency *&AtOrDefault(ECBase::ECDynArray<GraphicsStructures::Dependency *> &a,
-                                                           unsigned int n)
-{
-    return a[n];
-}
-
 namespace Physics
 {
 unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
@@ -421,9 +409,9 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         Vector3f sc, sb, sa;
         unsigned count = tris.size();
         unsigned idx = Rand15Spawn(g_randomState) % count;
-        unsigned ia = AtOrDefault(tris, idx).i0;
-        unsigned ib = AtOrDefault(tris, idx).i1;
-        unsigned ic = AtOrDefault(tris, idx).i2;
+        unsigned ia = tris[idx].i0;
+        unsigned ib = tris[idx].i1;
+        unsigned ic = tris[idx].i2;
         Vector3f *a = &verts[ia];
         Vector3f *b = &verts[ib];
         Vector3f *c = &verts[ic];
@@ -697,7 +685,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
         {
             if (i >= size)
                 break;
-            Dependency *dep = AtOrDefault(*deps, i);
+            Dependency *dep = (*deps)[i];
             if (dep && dep->IsObjectAttachment() && dep->targetNode)
             {
                 parent = dep->targetNode;

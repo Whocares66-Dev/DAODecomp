@@ -49,11 +49,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 extern LodManager g_lodManager;
 
-template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
-{
-    MessageFactoryRegistry::Get()->RegisterText<T>(name);
-}
-
 #include "GameMode.h"
 #include "CameraRig.h"
 #include "IGUISystem.h"

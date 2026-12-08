@@ -99,11 +99,6 @@ static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
     movie->GetMovieView()->SetExternalInterfaceRetVal(value);
 }
 
-static unsigned int GetObjectId(const GFxValue &arg)
-{
-    return (unsigned int)arg.GetNumber();
-}
-
 // the CRC of the narrowed name over the wide name's length: the narrow copy is
 // made before the length is read
 static inline unsigned int HashName(const ECBase::PoolCharString &narrow, const ECBase::ECString &name)

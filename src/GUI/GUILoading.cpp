@@ -35,17 +35,6 @@ Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
 
 unsigned int FadeCompleteMessage::GetType::s_guard;
 
-namespace
-{
-inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    const unsigned int key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(&name, key);
-}
-
-} // namespace
-
 Messages::ClassInfo GUI::GUIFadeToBlackLoading::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x007280B0
@@ -251,7 +240,7 @@ SmartData::SmartObject *GUI::GUIFadeToBlackLoading::Clone()
 GUI::GUILoading::GUILoading() : GUIScene(L"Loading", L"load_town", 8, 5, 0x10), GUILoading_data(LocString())
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUILoading", this);
-    RegisterMember(this, L"LoadingText", &GUILoading_data);
+    RegisterNamedMember(this, L"LoadingText", &GUILoading_data);
 }
 
 Messages::ClassInfo GUI::GUILoading::s_classInfo = {-1, 0};
@@ -274,7 +263,7 @@ GUI::GUICustomLoading::GUICustomLoading()
     : GUIScene(L"CustomLoading", L"load_custom", 8, 1, 0x10), GUICustomLoading_data(ECBase::ECString())
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUICustomLoading", this);
-    RegisterMember(this, L"LoadingImage", &GUICustomLoading_data);
+    RegisterNamedMember(this, L"LoadingImage", &GUICustomLoading_data);
 }
 
 // FUNCTION: 0x007287C0 MessageRegistry::RegisterHandler<GUI::GUIFadeToBlackLoading,FadeCompleteMessage,{GUI::GUIFadeToBlackLoading::HandleMessage,0}>

@@ -67,12 +67,6 @@ extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-static inline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
-{
-    SmartData::IAttribute *table = self;
-    table->RemoveMember(table->GetMemberId(&name));
-}
-
 static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int crc = Crc32Wide(name.c_str(), name.size());
@@ -208,14 +202,6 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
     {
         stats->quickbarCursor = stats->quickbarCursor + 1;
     }
-}
-
-// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
-// 0x00642E20), dereferenced.
-static inline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
-                                                  unsigned int index)
-{
-    return *properties.At(index);
 }
 
 extern AppearanceCache g_appearanceCache;
@@ -456,18 +442,18 @@ void CCCreatureStats::UnregisterAttributes()
 {
     if (creatureAbilities != 0)
     {
-        UnregisterNamedMember(this, L"QuickSlots");
-        UnregisterNamedMember(this, L"QuickbarExpandValue");
-        UnregisterNamedMember(this, L"QuickbarLocked");
-        UnregisterNamedMember(this, L"AutoLevelUp");
-        UnregisterNamedMember(this, L"PromptAutoLevelUp");
-        UnregisterNamedMember(this, L"Spells");
-        UnregisterNamedMember(this, L"Talents");
-        UnregisterNamedMember(this, L"Skills");
-        UnregisterNamedMember(this, L"ItemAbilities");
-        UnregisterNamedMember(this, L"TalentChains");
-        UnregisterNamedMember(this, L"SpellChains");
-        UnregisterNamedMember(this, L"SkillChains");
+        RemoveNamedMember(this, L"QuickSlots");
+        RemoveNamedMember(this, L"QuickbarExpandValue");
+        RemoveNamedMember(this, L"QuickbarLocked");
+        RemoveNamedMember(this, L"AutoLevelUp");
+        RemoveNamedMember(this, L"PromptAutoLevelUp");
+        RemoveNamedMember(this, L"Spells");
+        RemoveNamedMember(this, L"Talents");
+        RemoveNamedMember(this, L"Skills");
+        RemoveNamedMember(this, L"ItemAbilities");
+        RemoveNamedMember(this, L"TalentChains");
+        RemoveNamedMember(this, L"SpellChains");
+        RemoveNamedMember(this, L"SkillChains");
         CreatureAbilities *a = creatureAbilities;
         if (a != 0)
         {
@@ -722,16 +708,15 @@ void CreatureProperties::SetModifier(unsigned int id, float value)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        PropertyAt(*this, id)->SetModifier(value);
+        (*At(id))->SetModifier(value);
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        PropertyAt(heroicProperties, id - 1000)->SetModifier(value);
+        (*heroicProperties.At(id - 1000))->SetModifier(value);
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        PropertyAt(s_partyProperties, id - 2000)->SetModifier(value);
+        (*s_partyProperties.At(id - 2000))->SetModifier(value);
     }
     dirty = true;
 }
@@ -741,16 +726,15 @@ void CreatureProperties::AddCurrent(unsigned int id, float value)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        PropertyAt(*this, id)->AddCurrent(value);
+        (*At(id))->AddCurrent(value);
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        PropertyAt(heroicProperties, id - 1000)->AddCurrent(value);
+        (*heroicProperties.At(id - 1000))->AddCurrent(value);
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        PropertyAt(s_partyProperties, id - 2000)->AddCurrent(value);
+        (*s_partyProperties.At(id - 2000))->AddCurrent(value);
     }
     dirty = true;
 }
@@ -760,16 +744,15 @@ void CreatureProperties::AddModifier(unsigned int id, float value)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        PropertyAt(*this, id)->AddModifier(value);
+        (*At(id))->AddModifier(value);
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        PropertyAt(heroicProperties, id - 1000)->AddModifier(value);
+        (*heroicProperties.At(id - 1000))->AddModifier(value);
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        PropertyAt(s_partyProperties, id - 2000)->AddModifier(value);
+        (*s_partyProperties.At(id - 2000))->AddModifier(value);
     }
     dirty = true;
 }

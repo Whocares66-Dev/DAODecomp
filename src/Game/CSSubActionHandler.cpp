@@ -279,39 +279,6 @@ namespace Angle
 
 }
 
-static inline void SetVector3(Vector3 &v, float a, float b, float c)
-{
-    v.x = a;
-    v.y = b;
-    v.z = c;
-}
-
-static inline Pathfinding::World *GetWorld(MovementPath *path)
-{
-    return path->world;
-}
-
-static inline float DotPairUpdateSpeed(const Math::Vector4f *a, const Math::Vector4f *b)
-{
-    float x = b->x;
-    return a->y * b->y + x * a->x + a->z * b->z;
-}
-
-static inline float DotPairFacing(const Math::Vector4f *a, const Math::Vector4f *b)
-{
-    return a->y * b->y + a->x * b->x + a->z * b->z;
-}
-
-static inline double MinD(double a, double b)
-{
-    return a > b ? b : a;
-}
-
-static inline double MaxD(double a, double b)
-{
-    return a < b ? b : a;
-}
-
 #include "AnimModelLods.h"
 
 class CCParty;
@@ -3070,11 +3037,6 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
 // FUNCTION: 0x007A73F0 ChunkPool<SubAction>::ReleaseAll
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
-
-static inline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
-{
-    owner->DeliverEventScript(event, const_cast<ECBase::ECString *>(&name));
-}
 
 // FUNCTION: 0x007A7440
 int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)

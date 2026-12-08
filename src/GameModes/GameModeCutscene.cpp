@@ -89,12 +89,6 @@ static inline void CopyCameraOrientation(Quaternion &dst, const Quaternion &src)
     dst.w = src.w;
 }
 
-static inline void ActivateCutsceneInputMode(const ECBase::ECString &name)
-{
-    int slot = 0;
-    InputModes::Get()->Activate(&slot, name);
-}
-
 // FUNCTION: 0x00691CF0
 ECBase::ECString CutscenePlayer::GetEndScript()
 {
@@ -280,12 +274,6 @@ GameModeCutscene::GameModeCutscene(const GameModeCutscene &other)
 {
 }
 
-static inline void DeactivateMode(const ECBase::ECString &name)
-{
-    int slot = 0;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 // FUNCTION: 0x00692450
 void GameModeCutscene::Leave(int arg)
 {
@@ -311,7 +299,7 @@ void GameModeCutscene::Leave(int arg)
     g_clientExoApp->SetWorldClocksStopped(false);
     g_clientExoApp->guiSystem->CloseConversation();
     ClearTokenObject(L"Cutscene");
-    DeactivateMode(L"GameModeCutscene");
+    DeactivateInputMode(0, L"GameModeCutscene");
     GameModeController::RequestCameraReset(this);
     g_clientExoApp->gameModeController->ShowRoofsForScene(true);
     GameMode::Leave(arg);
@@ -395,7 +383,7 @@ void GameModeCutscene::Enter()
         party->RemoveMembersAreaEntries();
     }
     GameModes::ClearType2EffectVisualsInArea();
-    ActivateCutsceneInputMode(L"GameModeCutscene");
+    ActivateInputMode(0, L"GameModeCutscene");
 }
 
 inline unsigned int &ArrayAt(ECBase::ECDynArray<unsigned int> &a, unsigned int i)

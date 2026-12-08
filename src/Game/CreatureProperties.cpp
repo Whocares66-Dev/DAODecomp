@@ -74,14 +74,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, 
 
 extern CRules *g_rules;
 
-// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
-// 0x00642E20), dereferenced.
-static CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
-                                                  unsigned int index)
-{
-    return *properties.At(index);
-}
-
 // From src/Game/0x00795930_CreatureProperty_CreatureProperty.cpp
 // FUNCTION: 0x00795930 CreatureProperty::~CreatureProperty
 

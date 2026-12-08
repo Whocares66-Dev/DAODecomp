@@ -131,42 +131,6 @@ extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
 
-inline float *ConstAt0(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
-        return &ECBase::ECDynArray<Math::VectorUA4f>::s_default.x;
-    if (!((unsigned int)(a.RawLast() - a.RawFirst()) > 0u))
-        _invalid_parameter_noinfo();
-    return &a.RawFirst()->x;
-}
-
-inline float *ConstAt1(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
-    return n > 1 ? &(a.RawFirst() + 1)->x : &ECBase::ECDynArray<Math::VectorUA4f>::s_default.x;
-}
-
-inline Math::Float4 *Data(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
-    if (n)
-    {
-        Math::Float4 *ptr = a.RawFirst();
-        if (ptr > a.RawLast())
-            _invalid_parameter_noinfo();
-        if (ptr >= a.RawLast())
-            _invalid_parameter_noinfo();
-        return ptr;
-    }
-    else
-    {
-        return 0;
-    }
-}
-
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
 extern const unsigned int DAT_00AF046C;
@@ -881,13 +845,6 @@ inline __declspec(noinline) ECBase::ECDynArray<Graphics::MaterialSamplerState>::
     {
         this->resize(count);
     }
-}
-
-inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
-{
-    if (i <= name.GetLength())
-        return name.textref()[i];
-    return 0;
 }
 
 ECBase::ECString *Graphics::MaterialState::GetName()

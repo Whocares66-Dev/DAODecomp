@@ -63,54 +63,6 @@ __forceinline short addBlock(int block, int delta)
 #include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
 #include "Pathfinding/MapSearchEnvironment.h"
 
-namespace
-{
-__forceinline Pathfinding::Grid *GridFor(const Pathfinding::AreaGridEntry *entry)
-{
-    return entry->grid;
-}
-
-__forceinline void AssignXYZ(Vector3 &out, const Vector3f &v)
-{
-    out.x = v.x;
-    out.y = v.y;
-    out.z = v.z;
-}
-
-__forceinline int RangeCount(const ECBase::ECDynArray<Vector3> &points)
-{
-    int first = (int)points.RawFirst();
-    if (first == 0)
-    {
-        return 0;
-    }
-    return ((int)points.RawLast() - first) / 12;
-}
-
-__forceinline int WaypointCount(const ECBase::ECDynArray<Vector3> &waypoints)
-{
-    int first = (int)waypoints.RawFirst();
-    int count;
-    if (first == 0)
-    {
-        count = 0;
-    }
-    else
-    {
-        count = ((int)waypoints.RawLast() - first) / 12;
-    }
-    return count;
-}
-
-__forceinline int RecountWaypoints(const ECBase::ECDynArray<Vector3> &points)
-{
-    if (points.RawFirst() == 0)
-        return 0;
-    return ((int)points.RawLast() - (int)points.RawFirst()) / 12;
-}
-
-} // namespace
-
 // From src/AI/0x00A49C70_Pathfinding_MapAbstraction_BlockOfCell.cpp
 // FUNCTION: 0x00A49C70
 int Pathfinding::MapAbstraction::BlockOfCell(int column, int row)

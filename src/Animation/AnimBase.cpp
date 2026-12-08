@@ -69,11 +69,6 @@ static __forceinline const Vector3 &GetZeroVector()
     __pragma(inline_depth(255)) return z;
 }
 
-static __forceinline const ECBase::ECString &TreeNameAt(ECBase::ECDynArray<ECBase::ECString> &names, unsigned int i)
-{
-    return names[i];
-}
-
 static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wchar_t *extension)
 {
     ECBase::ECString suffix(extension);
@@ -1295,10 +1290,10 @@ ECBase::ECString *AnimBase::FindTreeNameForClip(const ECBase::ECString *clipName
         Multithreading::ScopedLock lock(&mutex, true);
         for (unsigned int i = 0; i < treeNames.InlineSize(); ++i)
         {
-            TreeRecord *r = treeRecords.GetOrDefault(TreeNameAt(treeNames, i));
+            TreeRecord *r = treeRecords.GetOrDefault(treeNames[i]);
             if (r == 0 || r->isOverrideTree == 0)
             {
-                if (m->HasAnimationNode(*clipName, TreeNameAt(treeNames, i)))
+                if (m->HasAnimationNode(*clipName, treeNames[i]))
                 {
                     found = treeNames.At(i);
                     break;
@@ -2247,12 +2242,6 @@ bool AnimBase::SetHeraldryMap(unsigned char index, ECBase::ECString *texture)
         }
     }
     return true;
-}
-
-static __forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
-                                           float *value)
-{
-    mo->SetFloatParameter(&name, value, false);
 }
 
 // FUNCTION: 0x00A60E50

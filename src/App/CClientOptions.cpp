@@ -955,14 +955,6 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
     }
 }
 
-static inline void ClearOptionToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    unsigned int hash =
-        static_cast<SmartData::IAttribute &>(manager->tokens).GetMemberId(&name);
-    manager->ClearObject(hash);
-}
-
 // FUNCTION: 0x005E4B20 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>>
 
 // FUNCTION: 0x005E4C10 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
@@ -972,7 +964,7 @@ static inline void DestroyOptionTabs(ECBase::ECDynArray<SmartData::SmartObject *
 // FUNCTION: 0x005E4CA0
 CClientOptions::~CClientOptions()
 {
-    ClearOptionToken(L"ClientOptions");
+    ClearToken(L"ClientOptions");
     DestroyOptionTabs(tabs);
 }
 

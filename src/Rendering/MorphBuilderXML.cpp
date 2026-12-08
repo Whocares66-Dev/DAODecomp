@@ -541,11 +541,6 @@ static inline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructR
     reader->MakeListReader(list, reader->GetTemplateView(&view)->FindFieldById(id));
 }
 
-static inline unsigned int ListCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0;
-}
-
 static __forceinline unsigned int ListCountAt(const char *data, unsigned int offset)
 {
     return data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
@@ -779,11 +774,6 @@ static inline unsigned StringListCount(const Gff4::StructReader::ListPointer &li
     return result;
 }
 
-static inline unsigned NodeListCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0u;
-}
-
 static inline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
     int offset;
@@ -885,7 +875,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         ok = true;
         field = root.GetTemplateView().FindFieldById(0x59da);
         InitMorphNodeList(list, root, field);
-        for (count = 0; count < NodeListCount(list); ++count)
+        for (count = 0; count < ListCount(list); ++count)
         {
             Gff4::StructReader reader = list.GetStructElement(count);
             MorphNodeXMLBuilder builder(owner);

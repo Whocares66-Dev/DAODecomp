@@ -321,23 +321,4 @@ inline ADMultiPassAffinity::ADMultiPassAffinity()
 {
 }
 
-inline void InitializeAffinity(ADClassAffinity *p, int a, int b)
-{
-    new (p) ADClassAffinity;
-    p->maskLow = b;
-    p->maskHigh = a;
-}
-
-inline void InitializeAffinity(ADAttributeAffinity *p, int a)
-{
-    new (p) ADAttributeAffinity;
-    p->attributeMask = a;
-}
-
-inline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
-{
-    new (p) ADMultiPassAffinity;
-    p->multiPass = b;
-}
-
 } // namespace Renderer

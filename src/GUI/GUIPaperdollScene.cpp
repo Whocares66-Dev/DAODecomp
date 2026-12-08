@@ -283,14 +283,6 @@ class ScopedPathString
     }
 };
 
-template <class T> static inline void RegisterTokenObject(const ECBase::ECString &name, T *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned hash = Crc32Wide(name.c_str(), (int)name.size());
-    tm->SetObject(hash, object);
-    tm->tokens.SetMemberName(&name, hash);
-}
-
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
 inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
@@ -653,25 +645,6 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
     }
 
     doc.SaveFile(filePath.ToNarrow().c_str());
-}
-
-namespace Gff4
-{
-static inline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
-}
-
-} // namespace Gff4
-static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
-{
-    memset(&field, 0, sizeof(field));
-    field.label = id;
-    field.typeWord = type;
-    field.offset = offset;
 }
 
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
@@ -1066,11 +1039,6 @@ void PortraitSettings::CopyFrom(PortraitSettings *source)
 
 // FUNCTION: 0x007B27C0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
-static inline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 // FUNCTION: 0x007B27F0 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::At
 
 // FUNCTION: 0x007B2830 ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>::At
@@ -1222,7 +1190,7 @@ void UploadCharacterInfo(bool silent)
         req1.description.Assign(L"");
         req1.resourceType = 0x835;
         req1.category = 2;
-        req1.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+        req1.directory = FindAlias(L"PLAYERS").c_str() + folder;
         req1.silent = silent;
         bool queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req1) >= 0;
         if (queued == true)
@@ -1233,7 +1201,7 @@ void UploadCharacterInfo(bool silent)
                 req2.description.Assign(L"Character image");
                 req2.resourceType = 0xce9;
                 req2.category = 3;
-                req2.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+                req2.directory = FindAlias(L"PLAYERS").c_str() + folder;
                 req2.silent = silent;
                 queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req2) >= 0;
             }
@@ -1244,7 +1212,7 @@ void UploadCharacterInfo(bool silent)
                 req3.description.Assign(L"Character portrait");
                 req3.resourceType = 0xce7;
                 req3.category = 4;
-                req3.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+                req3.directory = FindAlias(L"PLAYERS").c_str() + folder;
                 req3.silent = silent;
                 queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req3) >= 0;
             }
@@ -1544,18 +1512,8 @@ inline Resources::~Resources()
     Release();
 }
 
-static inline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
-{
-    return ref.GetTemplateView().FindFieldById(id);
-}
-
 namespace
 {
-inline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
-{
-    Gff4::TemplateView view;
-    return reader.GetTemplateView(&view)->FindFieldById(id);
-}
 
 inline unsigned int ReadDwordById(Gff4::StructReader &reader, unsigned int id, const unsigned int &fallback)
 {
@@ -2775,7 +2733,7 @@ Messages::ClassInfo *GUI::GUIPaperdoll::GetClassInfo()
 // FUNCTION: 0x007BD030
 void GUI::GUIPaperdoll::RegisterTokens()
 {
-    RegisterTokenObject(L"Paperdoll", this);
+    SmartData::TokenManager::Get()->RegisterToken(L"Paperdoll", this);
     AddNamedMember(L"PaperCreature", &paperCreature);
     AddNamedMember(L"CameraMode", &attr144);
     AddNamedMember(L"SeededCharacters", &attr100);

@@ -15,11 +15,6 @@ static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffs
     list.elementType = type;
 }
 
-static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0;
-}
-
 extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x004ECD50

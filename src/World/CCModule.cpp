@@ -164,11 +164,6 @@ namespace Gff4
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 } // namespace Gff4
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames;
@@ -1493,11 +1488,6 @@ CCModule::CCModule(ECBase::ECString n)
     tutorialControl = new TutorialControl;
 }
 
-static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0;
-}
-
 static __forceinline unsigned int ImageAddressOf(Gff4::FileHeader *header)
 {
     return reinterpret_cast<unsigned int>(header);
@@ -1648,29 +1638,23 @@ void CCModule::ReadCifAreaLists()
     }
 }
 
-static __forceinline Gff4::Field *CampaignFieldById(Gff4::StructReader &reader, unsigned int id)
-{
-    Gff4::TemplateView view;
-    return reader.GetTemplateView(&view)->FindFieldById(id);
-}
-
 static __forceinline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader &reader, unsigned int id,
                                                               const Pathfinding::Vector4f &fallback)
 {
     Pathfinding::Vector4f out;
-    reader.ReadFloatVector3(&out, CampaignFieldById(reader, id), &fallback.x);
+    reader.ReadFloatVector3(&out, FindField(reader, id), &fallback.x);
     return out;
 }
 
 static __forceinline Gff4::StructReader ReadCampaignStruct(Gff4::StructReader &reader, unsigned int id)
 {
-    return reader.GetStructField(CampaignFieldById(reader, id));
+    return reader.GetStructField(FindField(reader, id));
 }
 
 static __forceinline Gff4::ListReader ReadCampaignListField(Gff4::StructReader &reader, unsigned int id)
 {
     Gff4::ListReader out;
-    reader.ReadList(&out, CampaignFieldById(reader, id));
+    reader.ReadList(&out, FindField(reader, id));
     return out;
 }
 
@@ -1683,7 +1667,7 @@ static __forceinline unsigned int CampaignListCount(const Gff4::ListReader &list
 
 static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
 {
-    Gff4::Field *field = CampaignFieldById(row, 0xcdc);
+    Gff4::Field *field = FindField(row, 0xcdc);
     if (field)
     {
         int offset = ListOffset(row, *field);

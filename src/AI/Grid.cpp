@@ -30,21 +30,6 @@ using namespace Pathfinding;
 // Grid default constant in .rdata (0x00B5930C; 0x00B59308 is EPSILON from Vector3f.h).
 extern const float kGridDefaultClearance = 1.0f; // 0x00B5930C
 
-inline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
-{
-    return first == 0 ? 0 : (unsigned int)(last - first);
-}
-
-inline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *last)
-{
-    return first == 0 ? 0 : int(last - first);
-}
-
-inline short addBlock(int block, int delta)
-{
-    return (short)(block + delta);
-}
-
 // FUNCTION: 0x00A48F00
 Pathfinding::Grid::Grid()
 {
@@ -511,12 +496,6 @@ Pathfinding::Grid::~Grid()
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                                    unsigned int i)
-{
-    return hits[i];
-}
-
 inline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
 {
     return (unsigned char)((unsigned)h.collisionMask >> bit) & 1;
@@ -547,15 +526,15 @@ bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *s
             physics->RaycastAllRay(&hits, &origin.x, &direction.x, 0x2000024, 0);
             for (unsigned int i = 0; i < hits.InlineSize(); ++i)
             {
-                if (!HitBit(HitAt(hits, i), 25) && HitBit(HitAt(hits, i), 24))
+                if (!HitBit(hits[i], 25) && HitBit(hits[i], 24))
                     continue;
                 int material = 0;
-                if (flags && HitBit(HitAt(hits, i), 5) && !(HitAt(hits, i).collisionMask & (1u << 12)))
+                if (flags && HitBit(hits[i], 5) && !(hits[i].collisionMask & (1u << 12)))
                 {
-                    Physics::ISimulatable *owner = HitAt(hits, i).ownerSimulatable;
+                    Physics::ISimulatable *owner = hits[i].ownerSimulatable;
                     static_cast<GraphicsStructures::Object *>(owner)->GetSoundMaterial(&material);
                 }
-                const Math::CollisionOutputParameter::Point3 &point = HitAt(hits, i).point;
+                const Math::CollisionOutputParameter::Point3 &point = hits[i].point;
                 Vector3 xyz;
                 xyz.x = point.x;
                 xyz.y = point.y;

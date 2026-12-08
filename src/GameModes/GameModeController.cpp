@@ -96,22 +96,10 @@ typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
 
-static inline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
 extern const unsigned short DAT_00AF02C0;
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
-}
-
-static inline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    SmartData::IAttribute *tokens = &manager->tokens;
-    manager->ClearObject(tokens->GetMemberId(&name));
 }
 
 #include "ExitToStartMenuMessage.h"
@@ -403,16 +391,6 @@ ECBase::ECString *CCObject::GetNameText()
     return nameAttribute.GetValueAddress()->GetText();
 }
 
-inline GameModeRequest &RequestAt(RequestArray &a, unsigned int n)
-{
-    return a[n];
-}
-
-inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 // FUNCTION: 0x00640330 ECBase::ECDynArray<GameModeRequest>::IsEmpty
 
 // From src/GameModes/0x00640360_GameModeController_HasLoadingRequest.cpp
@@ -422,7 +400,7 @@ bool GameModeController::HasLoadingRequest()
     bool result = false;
     for (unsigned i = 0; i < static_cast<RequestArray &>(requestQueue).size(); ++i)
     {
-        if (RequestAt(static_cast<RequestArray &>(requestQueue), i).mode == 9)
+        if ((static_cast<RequestArray &>(requestQueue))[i].mode == 9)
             result = true;
     }
     return result;
@@ -491,7 +469,7 @@ void GameModeController::ShowRoofsForScene(bool restore)
         ECBase::ECDynArray<unsigned int> &ids = area->objectIds;
         for (unsigned int i = 0; i < ids.size(); ++i)
         {
-            CCPlaceable *placeable = g_clientExoApp->GetPlaceableById(ObjIdAt(ids, i));
+            CCPlaceable *placeable = g_clientExoApp->GetPlaceableById(ids[i]);
             if (placeable != 0)
                 placeable->UpdateDoorCollision(collision);
         }
@@ -1036,11 +1014,6 @@ static inline void SetText(ECFileAccess::ImageTextInfo *info, const ECBase::ECSt
                                   const ECBase::ECString &key)
 {
     info->map[key] = value;
-}
-
-static inline const ECBase::ECString &FindAlias(const ECBase::ECString &key)
-{
-    return ECFileAccess::Aliases::Get()->Find(key);
 }
 
 // FUNCTION: 0x00642050

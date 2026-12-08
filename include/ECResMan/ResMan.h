@@ -103,3 +103,14 @@ class ResMan
 
 ResMan *Manager(); // 0x004C7990: creates the singleton on first use
 } // namespace ECResMan
+
+// Releases a RIM / a resource source by name.
+inline void ReleaseRimByName(const ECBase::ECString &name)
+{
+    ECResMan::Manager()->ReleaseRim(name);
+}
+
+inline void ReleaseSourceByName(const ECBase::ECString &name)
+{
+    ECResMan::Manager()->ReleaseSource(name);
+}

@@ -291,16 +291,6 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *sy
                                                           float y);
 
 } // namespace GUI
-namespace
-{
-inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    const unsigned int key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(&name, key);
-}
-
-} // namespace
 #include "Messages/PostedMessage.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
@@ -3585,8 +3575,8 @@ GUI::DragData::DragData()
 // FUNCTION: 0x0060E840
 GUI::HighlightInfo::HighlightInfo() : attrBool58(false), attrInt68(0)
 {
-    RegisterMember(this, L"Highlight", &attrBool58);
-    RegisterMember(this, L"HighlightArg", &attrInt68);
+    RegisterNamedMember(this, L"Highlight", &attrBool58);
+    RegisterNamedMember(this, L"HighlightArg", &attrInt68);
 }
 
 // FUNCTION: 0x0060E9C0
