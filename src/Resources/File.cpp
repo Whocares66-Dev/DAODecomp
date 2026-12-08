@@ -372,7 +372,7 @@ bool Gff4::Block::FindChild(unsigned int offset, Block **child)
     Block *result = 0;
     if (children)
     {
-        Map<unsigned int, Block *>::Iterator i = static_cast<Map<unsigned int, Block *> *>(children)->TryFind(offset);
+        Map<unsigned int, Block *>::Iterator i = children->TryFind(offset);
         if (i.valid)
             result = i.it->second;
     }
@@ -388,7 +388,7 @@ bool Gff4::Block::FindChild(unsigned int offset, const Block **child) const
     {
         typedef Map<unsigned int, Block *> ChildMap;
         ChildMap::Iterator found((ChildMap::Iterator::UninitTag()));
-        found = static_cast<ChildMap *>(children)->TryFind(offset);
+        found = children->TryFind(offset);
         if (found.valid)
         {
             result = found.it->second;
@@ -885,13 +885,13 @@ bool Gff4::Block::IsUnset(unsigned int offset, TypeWord typeWord)
         }
     }
     typedef Map<unsigned int, Block *> Children;
-    Children *owner = static_cast<Children *>(children);
+    Children *owner = children;
     if (owner)
     {
         Children::Iterator i = owner->Begin();
-        for (; i.valid; static_cast<Children *>(children)->Next(i))
+        for (; i.valid; children->Next(i))
         {
-            unsigned int key = static_cast<Children *>(children)->Key(i);
+            unsigned int key = children->Key(i);
             if (key >= offset && key < offset + length)
                 return false;
         }
@@ -913,7 +913,7 @@ bool Gff4::File::WriteBlock(Block *block, unsigned int offset, unsigned char *de
     if (size + offset > capacity)
         return false;
     memmove(dest + offset, block->data, size);
-    BlockMap *children = static_cast<BlockMap *>(block->children);
+    BlockMap *children = block->children;
     if (children)
     {
         BlockMap::Iterator cursor = children->Begin();
@@ -960,7 +960,7 @@ bool Gff4::File::AssignBlockOffsets(Block *block, unsigned int *outStart, unsign
         *outEnd = *outStart + size;
     }
 
-    BlockMap *children = static_cast<BlockMap *>(block->children);
+    BlockMap *children = block->children;
     if (children)
     {
         BlockMap::Iterator cursor = children->Begin();
@@ -1037,7 +1037,7 @@ bool Gff4::File::IsBlockSizeValid(Block *block)
     if (expectedSize != block->size)
         return false;
 
-    BlockMap *children = static_cast<BlockMap *>(block->children);
+    BlockMap *children = block->children;
     if (children)
     {
         BlockMap::Iterator cursor = children->Begin();
@@ -1165,15 +1165,15 @@ bool Gff4::Block::RemoveChild(unsigned int offset, Block **child)
     *child = 0;
     if (children)
     {
-        ChildMap::Iterator result = static_cast<ChildMap *>(children)->TryFind(offset);
+        ChildMap::Iterator result = children->TryFind(offset);
         if (result.valid)
         {
             *child = result.it->second;
-            static_cast<ChildMap *>(children)->entries.erase(result.it);
+            children->entries.erase(result.it);
         }
-        if (static_cast<ChildMap *>(children)->entries.size() == 0)
+        if (children->entries.size() == 0)
         {
-            delete static_cast<ChildMap *>(children);
+            delete children;
             children = 0;
         }
     }
@@ -1187,19 +1187,19 @@ void Gff4::Block::Clear()
     typedef Map<unsigned int, Block *> Children;
     if (children)
     {
-        Children::Iterator i = static_cast<Children *>(children)->Begin();
+        Children::Iterator i = children->Begin();
         if (i.valid)
         {
             for (;;)
             {
                 bool cur = i.valid;
-                Block *child = static_cast<Children *>(children)->Value(i);
+                Block *child = children->Value(i);
                 if (child)
                 {
                     child->Clear();
                     delete child;
                 }
-                Children::Tree *t = &static_cast<Children *>(children)->entries;
+                Children::Tree *t = &children->entries;
                 if (!cur)
                     break;
                 ++i.it;
@@ -1207,7 +1207,7 @@ void Gff4::Block::Clear()
                     break;
             }
         }
-        delete static_cast<Children *>(children);
+        delete children;
         children = 0;
     }
     ::operator delete(buffer);
@@ -1223,7 +1223,7 @@ bool Gff4::Block::SetChild(unsigned int offset, void *value)
     if (child && !children)
         children = new ChildMap(0);
 
-    ChildMap *map = static_cast<ChildMap *>(children);
+    ChildMap *map = children;
     if (map)
     {
         ChildMap::Iterator found = map->TryFind(offset);
@@ -1243,20 +1243,20 @@ bool Gff4::Block::SetChild(unsigned int offset, void *value)
 
             if (child)
             {
-                static_cast<ChildMap *>(children)->ValueOrDefault(found) = child;
+                children->ValueOrDefault(found) = child;
                 goto writeOffset;
             }
-            static_cast<ChildMap *>(children)->entries.erase(found.it);
-            if (static_cast<ChildMap *>(children)->entries.empty())
+            children->entries.erase(found.it);
+            if (children->entries.empty())
             {
-                delete static_cast<ChildMap *>(children);
+                delete children;
                 children = 0;
             }
         }
         else
         {
             if (child)
-                static_cast<ChildMap *>(children)->entries.insert(ChildMap::Tree::value_type(offset, child));
+                children->entries.insert(ChildMap::Tree::value_type(offset, child));
             goto writeOffset;
         }
     }
@@ -1275,7 +1275,7 @@ bool Gff4::Block::RemoveChild(unsigned int offset)
         ChildMap::Tree::iterator it;
         bool found = false;
         {
-            ChildMap::Iterator result = static_cast<ChildMap *>(this->children)->TryFind(offset);
+            ChildMap::Iterator result = this->children->TryFind(offset);
             if (result.valid)
             {
                 it = result.it;
@@ -1290,11 +1290,11 @@ bool Gff4::Block::RemoveChild(unsigned int offset)
                 child->Clear();
                 delete child;
             }
-            static_cast<ChildMap *>(this->children)->entries.erase(it);
+            this->children->entries.erase(it);
         }
-        if (static_cast<ChildMap *>(this->children)->entries.size() == 0)
+        if (this->children->entries.size() == 0)
         {
-            delete static_cast<ChildMap *>(this->children);
+            delete this->children;
             this->children = 0;
         }
     }
@@ -1361,9 +1361,9 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
                     static_cast<BlockChildMap *>(children)->Next(i);
                 }
             }
-            if (static_cast<Map<unsigned int, Block *> *>(children)->entries.size() == 0)
+            if (children->entries.size() == 0)
             {
-                delete static_cast<Map<unsigned int, Block *> *>(children);
+                delete children;
                 children = 0;
             }
         }
@@ -1440,7 +1440,7 @@ bool Gff4::Block::ShiftData(unsigned int pos, int delta)
             }
             static_cast<BlockChildMap *>(children)->Next(i);
         }
-        delete static_cast<Map<unsigned int, Block *> *>(children);
+        delete children;
         children = kept;
         if (kept->entries.empty())
         {

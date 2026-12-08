@@ -18,6 +18,7 @@
 #include <xmmintrin.h>
 #include <xstring>
 class Quaternion;
+template <class K, class V> class Map;
 class LocString;
 namespace ECBase
 {
@@ -99,7 +100,7 @@ class Block
     char *data;            // +0x08
     unsigned int size;     // +0x0C
     void *buffer;          // +0x10
-    void *children;        // +0x14
+    Map<unsigned int, Block *> *children; // +0x14
 };
 typedef char Block_size_check[sizeof(Block) == 0x18 ? 1 : -1];
 } // namespace Gff4
