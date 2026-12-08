@@ -1526,19 +1526,6 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 
 extern ECBase::ECString g_emptyString;
 
-struct Matrix44
-{
-    float m[4][4];
-};
-
-class IRenderable
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual Matrix44 *GetTransform();
-};
-
 void __cdecl _invalid_parameter_noinfo();
 
 namespace Renderer
@@ -1921,9 +1908,9 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
 }
 
 // FUNCTION: 0x0052DFA0
-void SpeedTreeModel::SetInstanceConstants(void *instance)
+void SpeedTreeModel::SetInstanceConstants(SpeedTreeInstance *instance)
 {
-    const SpeedTreeInstance *src = static_cast<const SpeedTreeInstance *>(instance);
+    const SpeedTreeInstance *src = instance;
     windMatrixOffset = src->windMatrixOffset;
     treeScale = src->scale;
     Math::Float4 local;
@@ -2738,10 +2725,10 @@ void SpeedTreeModel::CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::Vertex
 
 } // namespace GraphicsStructures
 // FUNCTION: 0x00530A20
-void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr, Math::VectorUA4f *outPtr)
+void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(SpeedTreeInstance *instancePtr, Math::VectorUA4f *outPtr)
 {
     SpeedTreeModel *model = this;
-    SpeedTreeInstance *instance = static_cast<SpeedTreeInstance *>(instancePtr);
+    SpeedTreeInstance *instance = instancePtr;
     float yaw;
     float scale;
     __declspec(align(16)) Math::Vector4f pos;

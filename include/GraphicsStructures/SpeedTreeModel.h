@@ -74,7 +74,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     static int s_instanceCount;                             // count of live models: +1 in the constructor 0x005355B0
                                                             // (0x0053581F), -1 in the destructor 0x00535850
     SpeedTreeModel(int modelId, SpeedTreeLibrary *library); // 0x005355B0
-    void FillBillboardInstance(void *, Math::VectorUA4f *);             // 0x00530A20
+    void FillBillboardInstance(SpeedTreeInstance *, Math::VectorUA4f *);             // 0x00530A20
     // matched members, in address order (signatures from the matched definitions)
     bool IsEnabled() const;                                         // 0x0052CC50
     void SetEnabled(bool enabled);                                  // 0x0052C070
@@ -90,7 +90,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     bool SelectKind(int kind);                                      // 0x0052DD60
     void DrawLeafInstance(SpeedTreeInstance *instance,
                           Renderer::RenderContext *drawArg);      // 0x0052DE10
-    void SetInstanceConstants(void *instance); // 0x0052DFA0
+    void SetInstanceConstants(SpeedTreeInstance *instance); // 0x0052DFA0
     void SetBranchMaterialMaps(CSpeedTreeRT::SMapBank *mapBank); // 0x0052F400
     void SetFrondMaterialMaps(CSpeedTreeRT::SMapBank *mapBank);  // 0x0052F6D0
     bool SetupMaterials();                     // 0x0052F9C0
