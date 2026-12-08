@@ -59,27 +59,6 @@ static inline void SetState(unsigned char v)
 
 extern const float g_preethamAirRefractiveIndex = 1.0003f;
 
-inline void SetSun(AtmosphereSky *sky, const Renderer::ClearColor &c)
-{
-    sky->m28 = c.r;
-    sky->m2c = c.g;
-    sky->m30 = c.b;
-}
-
-inline void SetCloud(AtmosphereSky *sky, const Renderer::ClearColor &c)
-{
-    sky->m68 = c.r;
-    sky->m6c = c.g;
-    sky->m70 = c.b;
-}
-
-inline void SetColor(float *dst, const Renderer::ClearColor &src)
-{
-    dst[0] = src.r;
-    dst[1] = src.g;
-    dst[2] = src.b;
-}
-
 __m128 g_fogOverrideColor;
 
 float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
@@ -663,9 +642,9 @@ AtmosphereSky::AtmosphereSky(void *owner)
 AtmosphereSky &AtmosphereSky::operator=(const AtmosphereSky &source)
 {
     const AtmosphereSky *s = &source;
-    m00 = s->m00;
-    m04 = s->m04;
-    m08 = s->m08;
+    fogColor.r = s->fogColor.r;
+    fogColor.g = s->fogColor.g;
+    fogColor.b = s->fogColor.b;
     m0c = s->m0c;
     m10 = s->m10;
     m14 = s->m14;
@@ -673,9 +652,9 @@ AtmosphereSky &AtmosphereSky::operator=(const AtmosphereSky &source)
     m1c = s->m1c;
     m20 = s->m20;
     m24 = s->m24;
-    m28 = s->m28;
-    m2c = s->m2c;
-    m30 = s->m30;
+    sunColor.r = s->sunColor.r;
+    sunColor.g = s->sunColor.g;
+    sunColor.b = s->sunColor.b;
     m34 = s->m34;
     m38 = s->m38;
     m3c = s->m3c;
@@ -689,9 +668,9 @@ AtmosphereSky &AtmosphereSky::operator=(const AtmosphereSky &source)
     m5c = s->m5c;
     m60 = s->m60;
     m64 = s->m64;
-    m68 = s->m68;
-    m6c = s->m6c;
-    m70 = s->m70;
+    cloudColor.r = s->cloudColor.r;
+    cloudColor.g = s->cloudColor.g;
+    cloudColor.b = s->cloudColor.b;
     m74 = s->m74;
     m78 = s->m78;
     m7c = s->m7c;
@@ -936,15 +915,11 @@ void Graphics::ISceneInstance::UpdateSky()
     }
     if (g_fogOverrideEnabled)
     {
-        // HACK(0x00538FA0): the volatile read loads the global before the atmosphere pointer
-        atmosphere->m10 = (volatile float &)g_fogOverrideCap;
+        atmosphere->m10 = g_fogOverrideCap;
         atmosphere->m0c = g_fogOverrideIntensity;
         atmosphere->m14 = g_fogOverrideZenith;
-        AtmosphereSky *fogSky = atmosphere;
-        SetColor(&fogSky->m00, *(const Renderer::ClearColor *)&g_fogOverrideColor);
-        // HACK(0x00538FA0): the alias keeps the dirty store after SetColor's float stores
-        int &dirty = fogSky->dirty;
-        dirty = 1;
+        atmosphere->fogColor.Set(g_fogOverrideColor.m128_f32);
+        atmosphere->dirty = 1;
         atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
@@ -953,17 +928,17 @@ void Graphics::ISceneInstance::UpdateSky()
         {
             {
                 __declspec(align(16)) Renderer::ClearColor temp;
-                temp.r = atmosphere->m28;
-                temp.g = atmosphere->m2c;
-                temp.b = atmosphere->m30;
+                temp.r = atmosphere->sunColor.r;
+                temp.g = atmosphere->sunColor.g;
+                temp.b = atmosphere->sunColor.b;
                 temp.a = 1.0f;
                 s_savedSunColor = temp;
             }
             {
                 __declspec(align(16)) Renderer::ClearColor temp;
-                temp.r = atmosphere->m68;
-                temp.g = atmosphere->m6c;
-                temp.b = atmosphere->m70;
+                temp.r = atmosphere->cloudColor.r;
+                temp.g = atmosphere->cloudColor.g;
+                temp.b = atmosphere->cloudColor.b;
                 temp.a = 1.0f;
                 s_savedCloudColor = temp;
             }
@@ -985,9 +960,9 @@ void Graphics::ISceneInstance::UpdateSky()
             s_savedBlock0x18 = atmosphere->m18;
             {
                 __declspec(align(16)) Renderer::ClearColor temp;
-                temp.r = atmosphere->m00;
-                temp.g = atmosphere->m04;
-                temp.b = atmosphere->m08;
+                temp.r = atmosphere->fogColor.r;
+                temp.g = atmosphere->fogColor.g;
+                temp.b = atmosphere->fogColor.b;
                 temp.a = 1.0f;
                 s_savedFogColor = temp;
             }
@@ -1001,9 +976,8 @@ void Graphics::ISceneInstance::UpdateSky()
         }
         else
         {
-            AtmosphereSky *sunSky = atmosphere;
-            SetSun(sunSky, s_savedSunColor);
-            sunSky->m34 = s_savedSunIntensity;
+            atmosphere->sunColor.Set(&s_savedSunColor.r);
+            atmosphere->m34 = s_savedSunIntensity;
             atmosphere->m38 = s_savedTurbidity;
             atmosphere->m3c = s_savedEarthReflectance;
             atmosphere->m40 = s_savedMieMultiplier;
@@ -1015,10 +989,9 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->m5c = s_savedCloudDepth;
             atmosphere->m60 = s_savedCloudRangeMultiplier1;
             atmosphere->m64 = s_savedCloudRangeMultiplier2;
-            AtmosphereSky *cloudSky = atmosphere;
-            SetCloud(cloudSky, s_savedCloudColor);
-            SetColor(&cloudSky->m00, s_savedFogColor);
-            cloudSky->m0c = s_savedFogIntensity;
+            atmosphere->cloudColor.Set(&s_savedCloudColor.r);
+            atmosphere->fogColor.Set(&s_savedFogColor.r);
+            atmosphere->m0c = s_savedFogIntensity;
             atmosphere->m10 = s_savedFogCap;
             atmosphere->m18 = s_savedBlock0x18;
             atmosphere->m14 = s_savedFogZenith;
@@ -1042,8 +1015,7 @@ void Graphics::ISceneInstance::UpdateSky()
     ((Math::VectorUA4f *)&cloud[0])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vd0);
     ((Math::VectorUA4f *)&cloud[1])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->ve0);
     ((Math::VectorUA4f *)&cloud[2])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v160);
-    waterFogParameters = atmosphere->v110.z;
-    unk28 = atmosphere->v110.w;
+    waterFogParameters.Set(atmosphere->v110);
     ((Math::VectorUA4f *)&fog[0])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vf0);
     ((Math::VectorUA4f *)&fog[1])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v100);
 }

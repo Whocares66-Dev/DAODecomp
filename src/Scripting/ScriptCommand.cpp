@@ -11998,15 +11998,15 @@ int ScriptCommand::SETATMOSPHERE(int, int)
         switch (mode)
         {
         case 0:
-            atmosphere->m28 = value;
+            atmosphere->sunColor.r = value;
             atmosphere->dirty = 1;
             return 0;
         case 1:
-            atmosphere->m2c = value;
+            atmosphere->sunColor.g = value;
             atmosphere->dirty = 1;
             return 0;
         case 2:
-            atmosphere->m30 = value;
+            atmosphere->sunColor.b = value;
             atmosphere->dirty = 1;
             return 0;
         case 3:
@@ -12038,15 +12038,15 @@ int ScriptCommand::SETATMOSPHERE(int, int)
             atmosphere->dirty = 1;
             return 0;
         case 11:
-            atmosphere->m68 = value;
+            atmosphere->cloudColor.r = value;
             atmosphere->dirty = 1;
             return 0;
         case 12:
-            atmosphere->m6c = value;
+            atmosphere->cloudColor.g = value;
             atmosphere->dirty = 1;
             return 0;
         case 13:
-            atmosphere->m70 = value;
+            atmosphere->cloudColor.b = value;
             atmosphere->dirty = 1;
             return 0;
         case 14:
@@ -12106,6 +12106,13 @@ int ScriptCommand::SETATMOSPHERE(int, int)
     return 0;
 }
 
+// The script's colour vector into one of the atmosphere's colours, component by component.
+inline void SetAtmosphereColor(AtmosphereSky::Rgb &target, const Vector3 &color)
+{
+    for (int i = 0; i < 3; ++i)
+        (&target.r)[i] = (&color.x)[i];
+}
+
 // From src/Scripting/0x00664D60_ScriptCommand_SETATMOSPHERE_RGB.cpp
 // FUNCTION: 0x00664D60
 int ScriptCommand::SETATMOSPHERE_RGB(int, int)
@@ -12127,26 +12134,18 @@ int ScriptCommand::SETATMOSPHERE_RGB(int, int)
         switch (type)
         {
         case 0x14:
-            atmo->m28 = color.x;
-            atmo->m2c = color.y;
-            atmo->m30 = color.z;
+            SetAtmosphereColor(atmo->sunColor, color);
             break;
         case 0x15:
-            atmo->m68 = color.x;
-            atmo->m6c = color.y;
-            atmo->m70 = color.z;
+            SetAtmosphereColor(atmo->cloudColor, color);
             break;
         case 0x17:
-            atmo->m00 = color.x;
-            atmo->m04 = color.y;
-            atmo->m08 = color.z;
+            SetAtmosphereColor(atmo->fogColor, color);
             break;
         default:
             return Scripting::VMError::InvalidOpCode;
         }
-        // HACK(0x00664D60): the alias keeps the dirty store after the last colour fstp (on the member it is scheduled before it)
-        int &dirty = atmo->dirty;
-        dirty = 1;
+        atmo->dirty = 1;
     }
     return 0;
 }
