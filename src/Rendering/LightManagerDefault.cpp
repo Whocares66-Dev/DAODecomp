@@ -386,7 +386,7 @@ float *__cdecl Math::Vector4f::NormalizedXYZ(float *out, const float *v)
     local.y = inv;
     local.z = inv;
     local.w = 1.0f;
-    __m128 b = *(__m128 *)&local.x;
+    __m128 b = local.v;
     *(__m128 *)out = _mm_mul_ps(a, b);
     return out;
 }
@@ -1210,7 +1210,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
-        ((GraphicsStructures::ILight *)((char *)light + 0x180))->GetPosition(&position.x);
+        light->GetPosition(&position.x);
         Math::Vector4f color;
         color.x = 0.0f;
         color.y = 0.0f;
@@ -1226,7 +1226,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         if (fabs(centre.x - position.x) > 0.001f || fabs(centre.y - position.y) > 0.001f ||
             fabs(centre.z - position.z) > 0.001f)
         {
-            *(__m128 *)&direction = _mm_sub_ps(*(__m128 *)&centre, *(__m128 *)&position);
+            direction.v = _mm_sub_ps(centre.v, position.v);
             Math::Vector4f result;
             Math::Vector4f *normalized = Vector3::Normalized(&result, &direction);
             sun = SunDirection(normalized->x, normalized->y, normalized->z);
@@ -1278,7 +1278,7 @@ void Renderer::LightList::Insert(GraphicsStructures::ObjectNodePointLight *light
     {
         if (found)
             break;
-        if (AtOrEmpty(references, i).Get()->node == reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(light))
+        if (AtOrEmpty(references, i).Get()->node == light)
             found = true;
     }
     if (!found)
@@ -1295,7 +1295,7 @@ void Renderer::LightList::Erase(GraphicsStructures::ObjectNodePointLight *light)
     unsigned count = references.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        if (AtOrEmpty(references, i).Get()->node == reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(light))
+        if (AtOrEmpty(references, i).Get()->node == light)
         {
             AtOrEmpty(references, i) = 0;
             references.RemoveAtSwap(i);
@@ -1491,10 +1491,10 @@ void Renderer::LightManagerDefault::ChooseLightsOf(Graphics::IRenderableNode *ob
                     b = true;
                 }
             }
-            ChooseForLevel(const_cast<Graphics::IRenderableNode **>(&obj), &sunDirection.x, &sunColorLevel.x, a, b);
+            ChooseForLevel(&obj, &sunDirection.x, &sunColorLevel.x, a, b);
             return;
         }
-        ChooseForMoving(const_cast<Graphics::IRenderableNode **>(&obj), &sunDirection, &sunColorFigures, false);
+        ChooseForMoving(&obj, &sunDirection, &sunColorFigures, false);
     }
 }
 
