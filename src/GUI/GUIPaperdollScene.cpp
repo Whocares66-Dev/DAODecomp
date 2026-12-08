@@ -1722,15 +1722,20 @@ void GUI::GUIPaperdoll::Update(float dt)
                 else
                 {
                     v = (float)(v / (s_cameraBlendExtraSeconds + 4.0));
-                    Math::Vector4f tmp;
-                    float *lp = Vector3::Lerp(&tmp.x, &pCur->x, &pTgt->x, v);
-                    _mm_store_ps(&pCur->x, _mm_load_ps(lp));
-                    Quaternion *o2 = &cameraOrientation;
-                    Quaternion *q = Quaternion::Slerp((Quaternion *)&tmp, o2, &cameraTargetOrientation, v);
-                    o2->x = q->x;
-                    o2->y = q->y;
-                    o2->z = q->z;
-                    o2->w = q->w;
+                    {
+                        Math::Vector4f tmp;
+                        float *lp = Vector3::Lerp(&tmp.x, &pCur->x, &pTgt->x, v);
+                        _mm_store_ps(&pCur->x, _mm_load_ps(lp));
+                    }
+                    {
+                        Quaternion *o2 = &cameraOrientation;
+                        Quaternion blended;
+                        Quaternion *q = Quaternion::Slerp(&blended, o2, &cameraTargetOrientation, v);
+                        o2->x = q->x;
+                        o2->y = q->y;
+                        o2->z = q->z;
+                        o2->w = q->w;
+                    }
                     g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition, 0.0f, 0);
                     g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraOrientation, 0.0f, false);
                 }
