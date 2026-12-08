@@ -65,7 +65,6 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "GameModeCutscene.h"
 #include "SoundManager.h"
-#include "CreatureArea.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "GUIDialogResultMessage.h"
 #include "LoadModuleSkipUnauthorizedMessage.h"
@@ -1529,10 +1528,10 @@ bool CClientExoApp::RunScriptOnControlledCreature(ECBase::ECString *scriptName)
 // FUNCTION: 0x005D6C20
 void CClientExoApp::RemakeTreeBounds()
 {
-    CreatureArea *area = (CreatureArea *)GetControlledCreatureArea();
+    CCArea *area = GetControlledCreatureArea();
     if (area != 0)
     {
-        EC::ChunkManager *cm = area->chunkManager;
+        EC::ChunkManager *cm = area->chunkManager_658;
         if (cm != 0)
         {
             cm->RemakeTreeBounds();

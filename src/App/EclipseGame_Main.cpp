@@ -1013,8 +1013,8 @@ SmartData::SmartObject *IGUISystem::Clone()
 // FUNCTION: 0x00402C10
 void IGUISystem::RegisterClass()
 {
-    int *p = (int *)StaticClassIdPtr();
-    if (*p == -1)
+    Messages::ClassInfo *p = StaticClassIdPtr();
+    if (p->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }
