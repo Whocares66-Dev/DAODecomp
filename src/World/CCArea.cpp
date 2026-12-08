@@ -1398,7 +1398,7 @@ Physics::IPhysicsTriggerReport *Physics::IPhysicsTriggerReport::DeletingDestruct
 int CCArea::ApplyEffectsAfterLoad()
 {
     ECBase::ECString name(ResRef(ref68).ToCString());
-    ((SEffectsHolder *)((char *)this + 0xCC))->ApplyAllEffects(0);
+    static_cast<SEffectsHolder *>(this)->ApplyAllEffects(0);
     vf64();
     return 1;
 }
