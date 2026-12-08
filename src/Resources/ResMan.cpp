@@ -173,7 +173,7 @@ bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool st
 }
 
 // FUNCTION: 0x004C56B0
-bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name, ECBase::ECString *type, void *loaded,
+bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase::ECString *type, void *loaded,
                                  ECBase::ECString *filter)
 {
     // The virtual call forwards the stack slot, and the override reads its low
@@ -198,7 +198,7 @@ bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name, ECBase::EC
                     if (!hasFilter || (int)source->name.find(*filter, 0) < 0)
                     {
                         result =
-                            source->ListNames(static_cast<NameList *>(names), type,
+                            source->ListNames(names, type,
                                               (unsigned char)(size_t)loaded, matchName.argument);
                     }
                     if (matchName.match == true)

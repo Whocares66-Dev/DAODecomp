@@ -244,7 +244,7 @@ C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
     return 0;
 }
 
-static inline bool CallListNames(void *names, const ECBase::ECString &name, const ECBase::ECString &type,
+static inline bool CallListNames(ECResMan::NameList *names, const ECBase::ECString &name, const ECBase::ECString &type,
                                         void *loaded, const ECBase::ECString &filter)
 {
     return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&name),
