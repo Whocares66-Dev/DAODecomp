@@ -16,8 +16,6 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 
 template void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
 
-template InputMapper::MappingList &InputMapper::MappingList::operator=(const InputMapper::MappingList &);
-
 template Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
@@ -192,6 +190,7 @@ void InputMapper::SetMappingValue(unsigned index, const InputWord *inputWord)
     }
 }
 
+// NONMATCHING: 9 bytes differ; declaration-count tie: two locals exchange stack slots [esp+0x1c]/[esp+0x20]
 // FUNCTION: 0x0087D690
 void InputMapper::Dispatch()
 {
