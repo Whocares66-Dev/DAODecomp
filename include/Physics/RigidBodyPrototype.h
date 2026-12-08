@@ -25,11 +25,14 @@ struct JointPrototype;
 class PhysicsActor;
 // The linked-object interface at +0 of a LinkedObjectPrototype: slot 0 the destructor (DeleteAll in
 // RigidBodyPrototype::~RigidBodyPrototype 0x0081C080), slot 1 Create (PhysicsActor::CreateLinkedObjects 0x0081FF00).
-// No class in the exe implements it, so its name is neutral.
+// No class in the exe implements it, so its name is neutral. The destructor is inline and empty like
+// IMemoryFootprint's (an out-of-line declaration moves SpeedTreeModel::BuildGeometry 0x005339E0's registers).
 class ILinkedObjectPrototype
 {
   public:
-    virtual ~ILinkedObjectPrototype();
+    virtual ~ILinkedObjectPrototype()
+    {
+    }
     virtual void *Create(PhysicsActor *actor, void *nxActor); // slot 1
 };
 
