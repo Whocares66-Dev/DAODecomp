@@ -827,6 +827,10 @@ template <> inline CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](uns
     return s_default;
 }
 
+// FUNCTION: 0x0062F590 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0062F5C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
+// FUNCTION: 0x0062F5E0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
 // FUNCTION: 0x0062F610
 void Gff4::BlockRef::SetFloat(unsigned int fieldId, const float &value)
 {
@@ -861,6 +865,10 @@ LocString Gff4::Block::ReadTlkStringAt(unsigned int offset, TypeWord typeWord)
     }
     return LocString();
 }
+
+// FUNCTION: 0x0062F740 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
+// FUNCTION: 0x0062F760 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x0062F7C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
 
 namespace Data
 {

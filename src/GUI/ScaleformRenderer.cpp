@@ -26,7 +26,6 @@ bool g_scaleformVertexCacheEnabled;
 template __declspec(noinline) ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *,
                                                                                      ECBase::PoolCharString::size_type);
 
-
 // From src/GUI/0x00A1FA00_Renderer_ScaleformRenderer_BeginFrame.cpp
 // FUNCTION: 0x00A1FA00
 void Renderer::ScaleformRenderer::BeginFrame()
@@ -39,10 +38,7 @@ void Renderer::ScaleformRenderer::BeginFrame()
         stream.cachedVertexData = 0;
         stream.cachedIndexStream = 0;
     }
-    // HACK(0x00A1FA00): the stream alias keeps the two byte-count stores after the if (on the member they are hoisted above it)
-    Renderer::GDynamicVertexStream &s = stream;
-    s.indexBytesUsed = 0;
-    s.vertexBytesUsed = 0;
+    stream.BeginFrame();
 }
 
 // From src/GUI/0x00A1FA50_Renderer_ScaleformRenderer_SetPixelShader.cpp
@@ -309,7 +305,8 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
 
     driver->SetTexture(native, stage);
     int pixelIndex = currentPixelShader;
-    D3DDriver::ShaderParameter *atlasParameter = stage == 0 ? vertexShaders[pixelIndex].texture0 : vertexShaders[pixelIndex].texture1;
+    D3DDriver::ShaderParameter *atlasParameter =
+        stage == 0 ? vertexShaders[pixelIndex].texture0 : vertexShaders[pixelIndex].texture1;
     if (atlasParameter)
     {
         float bounds[4];
@@ -339,10 +336,10 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
     row[2] = 0.0f;
 
     SetTexgenRow(row, fill->TextureMatrix.M_[0], invWidth);
-    shaderDriver->SetShaderParameterData(shaderSlotsB[shaderIndex].shader,
-                                         static_cast<D3DDriver::ShaderParameter *const volatile &>(
-                                             shaderSlotsB[shaderIndex].texgenX[stage]),
-                                         row, sizeof(row));
+    shaderDriver->SetShaderParameterData(
+        shaderSlotsB[shaderIndex].shader,
+        static_cast<D3DDriver::ShaderParameter *const volatile &>(shaderSlotsB[shaderIndex].texgenX[stage]), row,
+        sizeof(row));
 
     row[0] = invHeight * fill->TextureMatrix.M_[1][0];
     row[1] = fill->TextureMatrix.M_[1][1] * invHeight;
@@ -647,8 +644,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
 {
     GTextureD3D9Impl *tex = (GTextureD3D9Impl *)texture;
     if (bitmaps != 0 && tex != 0 &&
-        ((tex->d3dTexture != 0 && (tex->d3dTexture)->HasDeviceTexture()) ||
-         tex->CallRecreate()))
+        ((tex->d3dTexture != 0 && (tex->d3dTexture)->HasDeviceTexture()) || tex->CallRecreate()))
     {
         ApplyBlendMode(blendMode);
         ApplySampleMode(0, 1);

@@ -11,6 +11,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
+#include "Math/Point4f.h"
 #include "Quaternion.h"
 #include "Math/Vector3f.h"
 #include <xmmintrin.h>
@@ -139,29 +140,12 @@ void *Vector3::FromHomogeneous(void *v)
 // FUNCTION: 0x004CB510
 Math::Vector4f *__cdecl Math::Vector4f::Cross(Vector4f *out, const Vector4f *a, const Vector4f *b)
 {
-    Math::Vector4f la;
-    Math::Vector4f lb;
-    la.x = a->x;
-    la.y = a->y;
-    la.z = a->z;
-    la.w = a->w;
-    lb.x = b->x;
-    lb.y = b->y;
-    lb.z = b->z;
-    lb.w = b->w;
+    Math::Vector4f la(*a);
+    Math::Vector4f lb(*b);
     la.NormalizeW();
     lb.NormalizeW();
-    __declspec(align(16)) Math::Vector4f t;
-    float inv = lb.w != 0.0f ? 1.0f / lb.w : 1.0f;
-    t.x = lb.x * inv;
-    t.y = *(volatile float *)&lb.y * inv;
-    t.z = lb.z * inv;
-    t.w = 0.0f;
-    inv = la.w != 0.0f ? 1.0f / la.w : 1.0f;
-    Math::Vector4f u;
-    u.x = la.x * inv;
-    u.y = la.y * inv;
-    u.z = la.z * inv;
+    Math::Vector4f t = FromHomogeneous(lb);
+    Math::Vector4f u = FromHomogeneous(la);
     float *o = &out->x;
     o[0] = t.z * u.y - t.y * u.z;
     o[1] = t.x * u.z - t.z * u.x;

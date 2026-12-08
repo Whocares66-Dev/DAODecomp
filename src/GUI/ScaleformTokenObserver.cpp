@@ -29,9 +29,6 @@ template MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_b
 template std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
     const MessageFactoryEntries::value_type &);
 
-// Stray COMDAT annotation (owned by earlier TU in exe):
-// FUNCTION: 0x00474FD0 Messages::MessageFactoryEntry::~MessageFactoryEntry
-
 // From src/GUI/0x00524A80_GUI_ScaleformTokenObserver_ScaleformTokenObserver.cpp
 // FUNCTION: 0x00524A80
 GUI::ScaleformTokenObserver::ScaleformTokenObserver(GuiMovie *movieArg, ECBase::ECString *labelArg, unsigned int idArg,

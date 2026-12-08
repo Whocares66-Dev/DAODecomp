@@ -41,9 +41,8 @@ unsigned int GUI::PrintToLogWindowMessage::GetType::s_guard;
 Messages::ClassInfo GUI::GUIMessage::s_classInfo = {-1, 0};
 unsigned int GUI::GUIMessage::GetType::s_guard;
 
-// Non-GUI COMDAT strays (GOG copies live in src/Rendering/FrameBufferEffects.cpp and src/Online/DADM.cpp):
+// Non-GUI COMDAT stray (GOG copy lives in src/Rendering/FrameBufferEffects.cpp):
 // FUNCTION: 0x004560F0 ECBase::ECDynArray<ECBase::ECString>::At
-// FUNCTION: 0x004A68B0 ECBase::ECDynArray<ECBase::ECString>::Clear
 
 // FUNCTION: 0x00518360
 GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const ECBase::ECString &text, const ECBase::ECString &logType,

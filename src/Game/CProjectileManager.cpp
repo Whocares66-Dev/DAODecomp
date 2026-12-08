@@ -69,7 +69,7 @@ inline ProjectileInitTask::ProjectileInitTask(CProjectile *projectile, CCArea *a
 // FUNCTION: 0x006797D0
 unsigned int CProjectileManager::PickTargetHook(int result)
 {
-    FixedArray<unsigned int> *p = &hitHooks;
+    FixedArray<int> *p = &hitHooks;
     if (result == 3)
     {
         p = &missHooks;

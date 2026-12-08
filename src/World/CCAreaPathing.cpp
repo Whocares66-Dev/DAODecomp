@@ -572,6 +572,11 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
     return 0;
 }
 
+static inline Vector3f PerpendicularXY(const Vector3f &v)
+{
+    return Vector3f(v.y, -v.x, 0.0f);
+}
+
 // FUNCTION: 0x0073E7F0
 int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, float radius, MovementPath *path,
                         int reachable, Math::Vector4f *out)
@@ -586,14 +591,10 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
     candidate.x = dir->x;
     candidate.y = dir->y;
     candidate.z = 0.0f;
-    Math::Vector4f heading;
-    Vector3::Normalized(&heading, &candidate);
+    Vector3f heading = Vector3::Normalized(*(const Vector3f *)&candidate);
     float halfCell = GetGridCellSize() * 0.5;
-    Math::Vector4f delta;
-    delta.x = halfCell * heading.x;
-    delta.y = halfCell * heading.y;
-    delta.z = halfCell * heading.z;
-    candidate.v = _mm_add_ps(pos->v, delta.v);
+    Vector3f delta = heading * halfCell;
+    candidate.v = _mm_add_ps(pos->v, delta.simd);
     candidate.z = GetGroundHeight(&candidate.x);
     if (IsLocationSafe(&candidate, path, false) == 1)
     {
@@ -606,36 +607,23 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
         return 0;
     }
     {
-        Math::Vector4f lateral;
-        lateral.y = -heading.x;
+        Vector3f lateral = PerpendicularXY(heading);
         distance = halfCell;
         const double limit = radius;
         if (limit >= distance)
         {
             do
             {
-                float forwardZ;
-                float forwardX;
                 int halfWidth = (int)((distance + 0.01) / halfCell);
                 int index = -halfWidth;
                 if (index <= halfWidth)
                 {
-                    forwardX = static_cast<volatile float &>(heading.x) * distance;
-                    float forwardY = static_cast<volatile float &>(heading.y) * distance;
-                    forwardZ = heading.z * distance;
                     do
                     {
                         F32vec4 origin(pos->v);
-                        float offset = (float)index;
-                        Math::Vector4f side;
-                        side.x = static_cast<volatile float &>(heading.y) * offset;
-                        side.y = static_cast<volatile float &>(lateral.y) * offset;
-                        side.z = offset * 0.0f;
-                        Math::Vector4f forward;
-                        forward.x = forwardX;
-                        forward.y = forwardY;
-                        forward.z = forwardZ;
-                        candidate.v = (origin += F32vec4(forward.v)) + F32vec4(side.v);
+                        Vector3f side = lateral * (float)index;
+                        Vector3f forward = heading * distance;
+                        candidate.v = (origin += F32vec4(forward.simd)) + F32vec4(side.simd);
                         candidate.z = GetGridHeightAt(&candidate);
                         if (IsLocationSafe(&candidate, path, false) == 1)
                         {

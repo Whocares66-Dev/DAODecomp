@@ -21,10 +21,15 @@ template <class T, class Pr = std::less<T> > class DefaultSet
     typedef std::multiset<T, Pr> Set;
     typedef std::pair<typename Set::const_iterator, bool> Iterator;
     typedef std::pair<typename Set::iterator, bool> MutableIterator;
-    // Out of line in the exe (each owner calls them); defined per instantiation
-    // in the file the exe places them in: `DefaultSet(T defaultValue) :
-    // defaultValue(new T(defaultValue)) {}` and `~DefaultSet() { delete
-    // defaultValue; }`.
+    // Out of line in the exe (each owner calls them). Insert is defined below,
+    // so each user's object instantiates it (CCCreature's emits 0x006B1120).
+    // The constructor, destructor, operator= and Contains are defined per
+    // instantiation in their users' files (PhysicsScene's emits the destructor
+    // 0x00827A30): CCCreature::FindPerceptionNewcomers 0x006B8540 calls
+    // Contains with its body hidden (the id's address escapes), and a visible
+    // destructor or operator= in CCCreature.cpp or CCParty.cpp instantiates the
+    // tree's erase(first, last) with those units' out-of-line clear() (169
+    // bytes; the exe's 0x00600440 is 201).
     explicit DefaultSet(T defaultValue);
     ~DefaultSet();
     DefaultSet &operator=(const DefaultSet &other);
@@ -54,6 +59,11 @@ template <class T, class Pr = std::less<T> > class DefaultSet
     Set set;         // +0x00
     T *defaultValue; // +0x0C
 };
+
+template <class T, class Pr> void DefaultSet<T, Pr>::Insert(const T &value)
+{
+    set.insert(value);
+}
 
 // Begin 0x006AD480 / Next 0x006AD4D0 (one body each for every 4-byte T):
 // defined here, out of class and not inline, so they stay out-of-line calls but

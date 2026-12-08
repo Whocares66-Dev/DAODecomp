@@ -10,11 +10,6 @@ template <class T, class Pr> DefaultSet<T, Pr>::~DefaultSet()
     delete defaultValue;
 }
 
-template <class T, class Pr> void DefaultSet<T, Pr>::Insert(const T &value)
-{
-    set.insert(value);
-}
-
 template <class T, class Pr> DefaultSet<T, Pr> &DefaultSet<T, Pr>::operator=(const DefaultSet &other)
 {
     if (this != &other)
@@ -37,9 +32,6 @@ template DefaultSet<unsigned long>::~DefaultSet();
 
 // FUNCTION: 0x006B10B0 DefaultSet<int>::operator=
 template DefaultSet<int> &DefaultSet<int>::operator=(const DefaultSet<int> &);
-
-// FUNCTION: 0x006B1120 DefaultSet<unsigned long>::Insert
-template void DefaultSet<unsigned long>::Insert(const unsigned long &);
 
 template DefaultSet<unsigned long> &DefaultSet<unsigned long>::operator=(const DefaultSet<unsigned long> &);
 

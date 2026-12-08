@@ -843,6 +843,8 @@ template std::vector<OnlineRec84>::size_type std::vector<OnlineRec84>::size() co
 
 // FUNCTION: 0x00474FB0 ECBase::ECDynArray<AddInRecord>::GetCount
 
+// FUNCTION: 0x00474FD0 Messages::MessageFactoryEntry::~MessageFactoryEntry
+
 // From src/Messaging/0x00475040_ReConnectMessage_Create.cpp
 // FUNCTION: 0x00475040
 Messages::Message *__cdecl ReConnectMessage::Create()

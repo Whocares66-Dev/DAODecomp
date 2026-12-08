@@ -607,6 +607,8 @@ static inline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBase::ECS
     return static_cast<unsigned int>(lines.RawLast() - first);
 }
 
+// FUNCTION: 0x00842950 std::_Tree<std::_Tmap_traits<int,Console::ConsoleString *,std::less<int>,std::allocator<std::pair<int const ,Console::ConsoleString *> >,0> >::insert
+
 // FUNCTION: 0x00842E60
 bool Console::Console::AddFunction(ConsoleFunc *func, const ECBase::ECString &name)
 {

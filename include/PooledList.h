@@ -36,7 +36,7 @@ class PooledList
         Node *unk4;
     };
     union {
-        int count;
+        volatile int count; // every access in the exe is a memory operation, never cached or moved
         int unk8;
     };
 };

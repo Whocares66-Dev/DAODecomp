@@ -6,6 +6,7 @@
 #include "IRoomLayout.h"
 #include "CRoom.h"
 #include "Math/Vector3f.h"
+#include "Math/Point4f.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/VectorUA4f.h"
 #include <vector>
@@ -558,20 +559,9 @@ void GraphicsStructures::ObjectNode::SetOwner(Object *o)
 void GraphicsStructures::ObjectNode::BakeWorldPlacement()
 {
     ObjectNode *__restrict self = this;
-    float inv;
-    Math::Vector4f p;
-    Math::Vector4f c;
-    p.x = 0.0f;
-    p.y = 0.0f;
-    p.z = 0.0f;
-    p.w = 1.0f;
+    Math::Point4f p;
     self->GetWorldTranslation(&p.x);
-
-    inv = (p.w != 0.0f) ? 1.0f / p.w : 1.0f;
-    c.x = inv * p.x;
-    c.y = (volatile float &)p.y * inv;
-    c.z = inv * p.z;
-    c.w = 0.0f;
+    Math::Vector4f c = FromHomogeneous(p);
 
     if (self->boundSphere != 0)
     {

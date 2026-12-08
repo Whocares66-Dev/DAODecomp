@@ -740,12 +740,6 @@ unsigned int SwitchWeaponSetMessage::GetType::s_guard;
 // From src/Game/0x0069F930_CCCreature_StaticClassInfo.cpp
 
 // FUNCTION: 0x0054B380 ECBase::ECDynArray<ECString>::FindOrAppend
-// FUNCTION: 0x0062F590 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x0062F5C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
-// FUNCTION: 0x0062F5E0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-// FUNCTION: 0x0062F740 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-// FUNCTION: 0x0062F760 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-// FUNCTION: 0x0062F7C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
 
 // FUNCTION: 0x0069E280
 ECBase::ECString CreaturePoolRef::GetName()
@@ -7856,11 +7850,9 @@ EffectGUIInfo *__cdecl FindInListByAttribute0x58(int id, ECBase::ECDynArray<Effe
 // From src/Resources/0x006AD530_Gff4_BlockRef_GetUInt16.cpp
 // FUNCTION: 0x006AD400 ECBase::ECList<Command *>::GetPrev
 
-// FUNCTION: 0x006AD480 DefaultSet<int>::Begin
-template const int &DefaultSet<int>::Begin(Iterator &);
+// FUNCTION: 0x006AD480 DefaultSet<unsigned long>::Begin
 
-// FUNCTION: 0x006AD4D0 DefaultSet<unsigned int>::Next
-template const unsigned int &DefaultSet<unsigned int>::Next(Iterator &);
+// FUNCTION: 0x006AD4D0 DefaultSet<unsigned long>::Next
 
 // FUNCTION: 0x006AD530
 unsigned short Gff4::BlockRef::GetUInt16(int fieldId, const unsigned short &defaultValue)
@@ -8788,6 +8780,8 @@ template __declspec(noinline) stdext::_Hash<
 // FUNCTION: 0x006B1030 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 
 // FUNCTION: 0x006B1090 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
+
+// FUNCTION: 0x006B1120 DefaultSet<unsigned long>::Insert
 
 // FUNCTION: 0x006B11D0
 void CCCreature::UpdateControllerExtents()
