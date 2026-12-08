@@ -69,43 +69,6 @@ static inline int RandomRange(int low, int high)
     return value % (high - low + 1) + low;
 }
 
-struct SpatialHitEntry
-{
-    CCObject *obj;
-    unsigned int flags;
-};
-
-struct Hdr
-{
-    int unk;
-    SpatialHitEntry *first;
-    SpatialHitEntry *last;
-    inline unsigned size() const
-    {
-        return first == 0 ? 0 : last - first;
-    }
-    inline bool empty() const
-    {
-        return size() == 0;
-    }
-    inline SpatialHitEntry *data()
-    {
-        if (empty())
-            return 0;
-        SpatialHitEntry *p = first;
-        if (p > last)
-            _invalid_parameter_noinfo();
-        if (p >= last)
-            _invalid_parameter_noinfo();
-        return p;
-    }
-};
-
-__declspec(align(16)) struct ContactVec4
-{
-    float x, y, z, w;
-};
-
 // FUNCTION: 0x0073D520
 float CCArea::GetGroundHeight(const float *position)
 {
@@ -126,12 +89,12 @@ int CCArea::CreatureContactTest(MovementPath *mover, const float *position, unsi
 {
     if (distanceMode != 0)
     {
-        ContactVec4 c;
+        Math::Vector4f c;
         c.x = x;
         c.y = y;
         c.z = 0.0f;
-        ContactVec4 d;
-        *(__m128 *)&d = _mm_sub_ps(_mm_load_ps(position), *(__m128 *)&c);
+        Math::Vector4f d;
+        d.v = _mm_sub_ps(_mm_load_ps(position), c.v);
         float dx = d.x;
         float dy = d.y;
         float dz = d.z;
@@ -228,8 +191,9 @@ static inline float Magnitude(const Math::Vector4f &v)
 // scalar or pointer local more or fewer flips it; aggregate and const locals do
 // not count).
 // FUNCTION: 0x0073D780
-bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, MovementPath *mover, int limitToStartRadii,
-                                       int testPushAside, unsigned int *outBlockerId, int testWalkTarget)
+bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, MovementPath *mover,
+                                       int limitToStartRadii, int testPushAside, unsigned int *outBlockerId,
+                                       int testWalkTarget)
 {
     unsigned int *blocker = outBlockerId;
     const double epsilon = 0.0000009999999974752427;
@@ -612,12 +576,8 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
 int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, float radius, MovementPath *path,
                         int reachable, Math::Vector4f *out)
 {
-    struct
-    {
-        Math::Vector4f *volatile destination;
-        float distance;
-    } search;
-    search.destination = out;
+    Math::Vector4f *destination = out;
+    float distance;
     if (path == 0 || out == 0)
     {
         return 0;
@@ -637,35 +597,32 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
     candidate.z = GetGroundHeight(&candidate.x);
     if (IsLocationSafe(&candidate, path, false) == 1)
     {
-        search.destination->v = candidate.v;
+        destination->v = candidate.v;
         return 1;
     }
     if (halfCell <= 0.0f)
     {
-        search.destination->v = candidate.v;
+        destination->v = candidate.v;
         return 0;
     }
     {
         Math::Vector4f lateral;
         lateral.y = -heading.x;
-        search.distance = halfCell;
+        distance = halfCell;
         const double limit = radius;
-        if (limit >= search.distance)
+        if (limit >= distance)
         {
             do
             {
-                struct
-                {
-                    float forwardZ;
-                    float forwardX;
-                } row;
-                int halfWidth = (int)((search.distance + 0.01) / halfCell);
+                float forwardZ;
+                float forwardX;
+                int halfWidth = (int)((distance + 0.01) / halfCell);
                 int index = -halfWidth;
                 if (index <= halfWidth)
                 {
-                    row.forwardX = static_cast<volatile float &>(heading.x) * search.distance;
-                    float forwardY = static_cast<volatile float &>(heading.y) * search.distance;
-                    row.forwardZ = heading.z * search.distance;
+                    forwardX = static_cast<volatile float &>(heading.x) * distance;
+                    float forwardY = static_cast<volatile float &>(heading.y) * distance;
+                    forwardZ = heading.z * distance;
                     do
                     {
                         F32vec4 origin(pos->v);
@@ -675,24 +632,23 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
                         side.y = static_cast<volatile float &>(lateral.y) * offset;
                         side.z = offset * 0.0f;
                         Math::Vector4f forward;
-                        forward.x = row.forwardX;
+                        forward.x = forwardX;
                         forward.y = forwardY;
-                        forward.z = row.forwardZ;
+                        forward.z = forwardZ;
                         candidate.v = (origin += F32vec4(forward.v)) + F32vec4(side.v);
                         candidate.z = GetGridHeightAt(&candidate);
                         if (IsLocationSafe(&candidate, path, false) == 1)
                         {
                             candidate.z = GroundHeight(&candidate, 0, 0);
-                            search.destination->v = candidate.v;
+                            destination->v = candidate.v;
                             return 1;
                         }
                     } while (++index <= halfWidth);
                 }
-                search.distance = search.distance + halfCell;
-            } while (search.distance <= limit);
+                distance = distance + halfCell;
+            } while (distance <= limit);
         }
-        return GetSafeLocation(pos, radius, path, reachable, search.destination, true, 0,
-                               0.0f);
+        return GetSafeLocation(pos, radius, path, reachable, destination, true, 0, 0.0f);
     }
 }
 
@@ -824,9 +780,7 @@ int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, co
         {
             CWalkHitInfo hit;
             float radius = path->parameters->radius;
-            bool canWalk =
-                ((CCArea *)this)
-                    ->WalkLine(start, goal, radius, kAreaPathingStepZLimit, &hit) == 1;
+            bool canWalk = ((CCArea *)this)->WalkLine(start, goal, radius, kAreaPathingStepZLimit, &hit) == 1;
             if (canWalk)
             {
                 path->Clear();
@@ -894,18 +848,18 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
     IRoomLayout *room = RoomAt(&static_cast<CCObject *>(creature)->position);
     if (room != 0)
     {
-        Hdr *q = (Hdr *)(SpatialQuerySphere(&room->masks, (Math::Sphere *)wrapper.storage));
+        std::vector<CreatureTreeEntry> *q = SpatialQuerySphere(&room->masks, (Math::Sphere *)wrapper.storage);
         unsigned int count = q->size();
-        SpatialHitEntry *base = q->data();
+        CreatureTreeEntry *base = q->empty() ? 0 : &q->front();
         for (unsigned int i = 0; i < count; ++i)
         {
-            CCObject *obj = base[i].obj;
+            CCObject *obj = base[i].creature;
             ScriptVariableKey key;
             CGameObject *value = obj;
             key.table = 0;
             key.mode = 4;
             int v = obj->scriptVariables.ForScript_GetLocalInt(&key);
-            if ((!filter || ((base[i].flags & 2) > 0)) && v <= 0 && obj != 0)
+            if ((!filter || ((base[i].flags & 2u) > 0)) && v <= 0 && obj != 0)
             {
                 unsigned int a = obj->CGameObject_data.Get();
                 unsigned int b = creature->CGameObject_data.Get();

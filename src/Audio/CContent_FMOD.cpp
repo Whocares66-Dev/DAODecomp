@@ -24,8 +24,14 @@
 #include "Settings.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
-namespace EclipsePrivate { class CContent; }
-namespace FMOD { class Event; }
+namespace EclipsePrivate
+{
+class CContent;
+}
+namespace FMOD
+{
+class Event;
+}
 #include <vector>
 
 extern FMOD::System *g_fmodSystem;
@@ -185,11 +191,6 @@ FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKT
 bool GetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int *posMs);
 
 bool SetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int ms);
-
-inline bool FmodReady()
-{
-    return g_fmodEventSystem != 0 && g_fmodUp != 0;
-}
 
 bool __cdecl GetChannelGroupSoundLengthMs(FMOD::ChannelGroup *channelGroup, unsigned int *outLengthMs);
 
@@ -3300,7 +3301,8 @@ EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBas
 WStringMap<EclipsePrivate::CategoryData *> g_audioCategoryTable(0);
 
 // FUNCTION: 0x005C4260
-bool EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames(ECBase::ECString *projectName, std::vector<ECBase::ECString> *out)
+bool EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames(ECBase::ECString *projectName,
+                                                                 std::vector<ECBase::ECString> *out)
 {
     const ECBase::ECString *project = projectName;
     std::vector<ECBase::ECString> *names = out;
@@ -3415,14 +3417,11 @@ EclipsePrivate::CMusicThemeContent_FMOD::CMusicThemeContent_FMOD() : syncPointTi
 bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGroup *group)
 {
     int numChannels;
-    struct Locals
-    {
-        int numGroups;
-        FMOD::Channel *channel;
-        FMOD_SYNCPOINT *point;
-        unsigned int value;
-        FMOD::ChannelGroup *g;
-    } local;
+    int numGroups;
+    FMOD::Channel *channel;
+    FMOD_SYNCPOINT *point;
+    unsigned int value;
+    FMOD::ChannelGroup *g;
     int numSyncPoints;
     FMOD::Sound *sound;
     int i;
@@ -3433,9 +3432,9 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGro
         return false;
     for (i = 0; i < numChannels; ++i)
     {
-        if ((group)->getChannel(i, &local.channel) == 0 && local.channel != 0)
+        if ((group)->getChannel(i, &channel) == 0 && channel != 0)
         {
-            int r = (local.channel)->getCurrentSound(&sound);
+            int r = (channel)->getCurrentSound(&sound);
             numSyncPoints = 0;
             if (r != 0)
                 return false;
@@ -3443,19 +3442,19 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGro
                 return false;
             for (i = 0; i < numSyncPoints; ++i)
             {
-                (sound)->getSyncPoint(i, &local.point);
-                (sound)->getSyncPointInfo(local.point, 0, 0, &local.value, FMOD_TIMEUNIT_MS);
-                syncPointTimes.push_back(local.value);
+                (sound)->getSyncPoint(i, &point);
+                (sound)->getSyncPointInfo(point, 0, 0, &value, FMOD_TIMEUNIT_MS);
+                syncPointTimes.push_back(value);
             }
             return true;
         }
     }
-    if ((group)->getNumGroups(&local.numGroups) != 0)
+    if ((group)->getNumGroups(&numGroups) != 0)
         return false;
-    for (i = 0; i < local.numGroups; ++i)
+    for (i = 0; i < numGroups; ++i)
     {
-        if ((group)->getGroup(i, &local.g) == 0 && local.g != 0)
-            return CollectSyncPoints(local.g);
+        if ((group)->getGroup(i, &g) == 0 && g != 0)
+            return CollectSyncPoints(g);
     }
     return false;
 }
@@ -3813,8 +3812,7 @@ void __cdecl ReleaseAudioCategoryTable()
     g_audioCategoryTable.Begin(cur);
     while (cur.valid)
     {
-        EclipsePrivate::CategoryData *category =
-            (g_audioCategoryTable.Value(cur));
+        EclipsePrivate::CategoryData *category = (g_audioCategoryTable.Value(cur));
         if (category->children != 0)
         {
             delete category->children;
@@ -3950,7 +3948,6 @@ void EclipsePrivate::CContentRenderer::Update(float)
 {
 }
 
-
 void *F_CALLBACK FMODMemoryReallocCallback(void *ptr, unsigned int size, FMOD_MEMORY_TYPE type);
 
 void F_CALLBACK FMODMemoryFreeCallback(void *ptr, FMOD_MEMORY_TYPE type);
@@ -3975,7 +3972,6 @@ class ReverbChannelGroup;
 
 EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBase::ECString &, int,
                                                                      EclipsePrivate::ReverbChannelGroup *, bool);
-
 
 #define LOG(line, message)                                                                                             \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
@@ -4023,8 +4019,8 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
         ECBase::ECString name("Invalid");
         GetSpeakerModeName(&name);
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x222, 0x15,
-                       L"Speaker mode: %ls", name.c_str());
+            ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x222, 0x15, L"Speaker mode: %ls",
+                       name.c_str());
         if (caps & FMOD_CAPS_HARDWARE_EMULATED)
         {
             g_fmodSystem->setDSPBufferSize(0x400, 10);

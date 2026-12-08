@@ -14,7 +14,10 @@ extern const unsigned int DAT_00AF0458;
 #include "OnlineFeatures.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
-namespace Multithreading { class Task; }
+namespace Multithreading
+{
+class Task;
+}
 
 extern const int DAT_00AF0464;
 
@@ -176,7 +179,7 @@ bool ECResMan::ErfSource::OpenFile()
 }
 
 // FUNCTION: 0x004D0930
-bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b, bool immediate)
+bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task *b, bool immediate)
 {
     bool result = false;
     if (Lock(false))
@@ -192,8 +195,7 @@ bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, Multit
             }
             else
             {
-                (Multithreading::ThreadManager::Get())
-                    ->QueueTask(waiter, task);
+                (Multithreading::ThreadManager::Get())->QueueTask(waiter, task);
             }
             result = true;
         }
@@ -516,8 +518,7 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
             {
                 result = true;
                 ECBase::ECString lowered = inputName->ToLowerAscii();
-                void *key = &lowered;
-                Resource *found = *map.Find(reinterpret_cast<ECBase::ECString *&>(key));
+                Resource *found = *map.Find(&lowered);
                 if (found == 0)
                 {
                     ECBase::ECDynArray<Resource> *vec = &resources;
@@ -525,14 +526,10 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
                     vec->resize(index + 1);
                     (*vec)[index].SetName(&lowered);
                     (*vec)[index].offset = (unsigned int)-1;
-                    key = (void *)resource->length;
-                    (*vec)[index].length = (unsigned int)key;
-                    key = (void *)resource->fileSize;
-                    (*vec)[index].fileSize = (unsigned int)key;
+                    SetLength(&(*vec)[index], resource->length);
+                    SetFileSize(&(*vec)[index], resource->fileSize);
                     (*vec)[index].source = this;
-                    key = &(*vec)[index];
-                    ECBase::ECString *elemName = &(*vec)[index].name;
-                    map.Add(elemName, reinterpret_cast<Resource *&>(key));
+                    map.Add(&(*vec)[index].name, &(*vec)[index]);
                     flag = true;
                     reinterpret_cast<TypeList *>(&list)->AddUnique(&lowered.Right(3).ToLowerAscii());
                 }
@@ -555,8 +552,8 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
 
 // FUNCTION: 0x004D19D0
 ECResMan::ErfSource::ErfSource(ECBase::ECString *name, unsigned int arg2, unsigned int arg3)
-    : ResourceSource(*name, arg2, (unsigned char)arg3), unk8C(0), unk90(0), id(0), cipher(0),
-      key0(0), key1(0), resources(0)
+    : ResourceSource(*name, arg2, (unsigned char)arg3), unk8C(0), unk90(0), id(0), cipher(0), key0(0), key1(0),
+      resources(0)
 {
     if (OpenFile() == 1)
     {
