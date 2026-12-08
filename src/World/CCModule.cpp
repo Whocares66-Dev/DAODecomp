@@ -650,7 +650,7 @@ void CCModule::ReadRimTreesFromCifs(Gff4::StructReader *reader)
     void *root = mrm->rootTree;
     if (root != 0)
     {
-        ECBase::ECString text = unk30C.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
+        ECBase::ECString text = campaignStruct.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
         if (text.EqualsNoCase(mrm->loadedModuleName) == notSame)
             notSame = false;
     }
@@ -960,7 +960,7 @@ Gff4::StructReader CCModule::GetAreaRowByTag(ECBase::ECString tag)
             {
                 int idx = addInAreaMaps[i].GetOrDefault(tag);
                 Gff4::StructReader found;
-                found = unk32C[i].GetStructElement((unsigned int)idx);
+                found = cifAreaLists[i].GetStructElement((unsigned int)idx);
                 return found;
             }
         }
@@ -1439,10 +1439,10 @@ CCModule::~CCModule()
         if (player)
             player->DestroyParty();
     }
-    if (field_0x498)
+    if (tutorialControl)
     {
-        delete field_0x498;
-        field_0x498 = 0;
+        delete tutorialControl;
+        tutorialControl = 0;
     }
     if (armyControl)
     {
@@ -1509,9 +1509,9 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
     : CGameObject(DAT_00B593FA, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false),
-      eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
-      unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
-      journal(0), armyControl(0), field_0x498(0)
+      eventListeners(0), tagIndex(0), extraEventScriptNames(0), clientScriptNames(0), areaMap(-1), addInAreaMaps(0),
+      campaignStruct(0, 0, 0), areaListReader(0, 0, 0, 0), cifAreaLists(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
+      journal(0), armyControl(0), tutorialControl(0)
 {
     idInfo = new ModuleIdInfo;
     arrival.areaTag.Assign(L"");
@@ -1553,7 +1553,7 @@ CCModule::CCModule(ECBase::ECString n)
     worldMap = new WorldMap;
     journal = new Journal;
     armyControl = new ArmyControl;
-    field_0x498 = new TutorialControl;
+    tutorialControl = new TutorialControl;
 }
 
 static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
@@ -1658,17 +1658,17 @@ void CCModule::ReadCifAreaLists()
         {
             ECBase::ECString name;
             clientScript.ToString(&name);
-            unk278.push_back(name);
+            clientScriptNames.push_back(name);
         }
         Gff4::StructReader area =
             root.GetStructField(root.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeRootNode));
-        unk32C.push_back(ReadAreaList(area));
-        unsigned int listIndex = unk32C.size() - 1;
-        unsigned int count = ListCount(unk32C[listIndex]);
+        cifAreaLists.push_back(ReadAreaList(area));
+        unsigned int listIndex = cifAreaLists.size() - 1;
+        unsigned int count = ListCount(cifAreaLists[listIndex]);
         AreaListEntry areaMapEntry(0);
         for (unsigned int j = 0; j < count; ++j)
         {
-            Gff4::StructReader item = unk32C[listIndex].GetStructElement(j);
+            Gff4::StructReader item = cifAreaLists[listIndex].GetStructElement(j);
             if (item.dataPtr)
             {
                 Gff4::ListReader names = ReadAreaNames(item);
@@ -1787,8 +1787,8 @@ void CCModule::LoadCampaignCif()
         idInfo = 0;
     }
 
-    unk30C = ReadCampaignStruct(root, 0xcda);
-    areaListReader = ReadCampaignListField(unk30C, 0xcdc);
+    campaignStruct = ReadCampaignStruct(root, 0xcda);
+    areaListReader = ReadCampaignListField(campaignStruct, 0xcdc);
     unsigned int count = CampaignListCount(areaListReader);
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -1808,8 +1808,8 @@ void CCModule::LoadCampaignCif()
     ReadCifAreaLists();
     ReadRimTreesFromCifs(&root);
     g_clientExoApp->RunScriptOnControlledCreature(&clientEventScriptName);
-    for (unsigned int k = 0; k < unk278.InlineSize(); ++k)
-        g_clientExoApp->RunScriptOnControlledCreature(&unk278[k]);
+    for (unsigned int k = 0; k < clientScriptNames.InlineSize(); ++k)
+        g_clientExoApp->RunScriptOnControlledCreature(&clientScriptNames[k]);
 }
 
 extern ECBase::ECString s_defaultCharStageName;
@@ -1874,7 +1874,7 @@ int CCModule::Load()
     hostility.LoadMasterlist(this);
     worldMap->LoadMapResources();
     armyControl->LoadArmyInfosFromGda();
-    field_0x498->CallInitMessageReceiver();
+    tutorialControl->CallInitMessageReceiver();
 
     bool read = ReadFromSave();
     worldMap->ApplyLoadedMaps();

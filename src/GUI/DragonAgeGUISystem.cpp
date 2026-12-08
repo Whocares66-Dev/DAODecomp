@@ -2736,10 +2736,10 @@ bool GUI::DragonAgeGUISystem::Initialize(ECBase::ECString *arg)
 
 static __forceinline void SendSceneTutorial(int eventType)
 {
-    if (g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->field_0x498)
+    if (g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
     {
         CCModule *module = g_clientExoApp->GetModule();
-        module->field_0x498->SendEvent(eventType, 0);
+        module->tutorialControl->SendEvent(eventType, 0);
     }
 }
 
@@ -3123,11 +3123,11 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
         {
             return;
         }
-        if (module->field_0x498 == 0)
+        if (module->tutorialControl == 0)
         {
             return;
         }
-        if (module->field_0x498->trainingMode == 0)
+        if (module->tutorialControl->trainingMode == 0)
         {
             return;
         }

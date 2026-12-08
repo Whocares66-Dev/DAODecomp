@@ -3060,9 +3060,9 @@ unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int ar
             result = 1;
             creature->RefreshInputEffectGroups();
         }
-        if (id != leader.Get() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->field_0x498)
+        if (id != leader.Get() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
         {
-            TutorialControl *tutorial = g_clientExoApp->GetModule()->field_0x498;
+            TutorialControl *tutorial = g_clientExoApp->GetModule()->tutorialControl;
             tutorial->SendEvent(0x424, 0);
         }
     }

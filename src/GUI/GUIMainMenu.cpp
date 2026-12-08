@@ -42,10 +42,10 @@ void GUIMainMenu::OnShow()
 {
     if (g_clientExoApp->GetModule() != 0)
     {
-        if (g_clientExoApp->GetModule()->field_0x498 != 0)
+        if (g_clientExoApp->GetModule()->tutorialControl != 0)
         {
             CCModule *module = g_clientExoApp->GetModule();
-            module->field_0x498->SetEnabled(false);
+            module->tutorialControl->SetEnabled(false);
         }
     }
     system->HideHud();

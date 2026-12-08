@@ -2583,9 +2583,9 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
         }
         if (slot <= 0x31)
         {
-            if (!tag.empty() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->field_0x498)
+            if (!tag.empty() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
             {
-                TutorialControl *tutorial = g_clientExoApp->GetModule()->field_0x498;
+                TutorialControl *tutorial = g_clientExoApp->GetModule()->tutorialControl;
                 tutorial->SendEvent(0x428, 0);
             }
 

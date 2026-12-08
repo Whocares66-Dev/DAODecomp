@@ -15928,7 +15928,7 @@ CCModule	0x490	4	Journal*	journal	1	1	src/App/0x005D5810_CClientExoApp_GetJourna
 CCModule	0x498	4	TutorialControl*	tutorial	8	7	src/AI/0x007AE4B0_PartyTactics_HandleMessage_LoadPresetMessage.cpp	used
 CCModule	0x498	4	TutorialControl*	unk498	1	1	src/App/0x005D6740_CClientExoApp_SetPaused.cpp	used
 CCModule	0x498	4	?	tutorial	1	1	src/Game/0x006368F0_CCParty_SetSelection.cpp	used
-CCModule	0x498	4	void*	field_0x498	1	1	src/GameModes/0x006946E0_GameMode_OnPausedChanged.cpp	used
+CCModule	0x498	4	void*	tutorialControl	1	1	src/GameModes/0x006946E0_GameMode_OnPausedChanged.cpp	used
 CCModule	0x498	4	TutorialControl*	tutorial498	1	1	src/GameModes/0x007188C0_GameModeGUI_Leave.cpp	used
 CCModule	0x498	4	CModuleSub*	unk498	1	1	src/GUI/0x0060BC60_GUI_DragonAgeGUISystem_OnGameModeChanged.cpp	used
 CCModule	0x49C	1	bool	loaded	1	1	src/GameModes/0x006C8EF0_GameModeLoading_AreaLoadSteps.cpp	used

@@ -133,15 +133,15 @@ class CCModule : public CGameObject, public CResIFO
     ECBase::ECString name;                      // +0x230 (CCModule::Load 0x00605552, ForScript_GetName 0x0051B370)
     ECBase::ECString tag;                       // +0x24C
     ECBase::ECDynArray<ECBase::ECString> extraEventScriptNames; // +0x268
-    ECBase::ECDynArray<ECBase::ECString> unk278;                // +0x278
+    ECBase::ECDynArray<ECBase::ECString> clientScriptNames;                // +0x278
     ResRef startMovie;                                          // +0x288
     unsigned char pad2C9[3];
     CSAreaList *areaList;                            // +0x2CC
     WStringMap<int> areaMap;                         // +0x2D0
     ECBase::ECDynArray<AreaListEntry> addInAreaMaps; // +0x2FC
-    Gff4::StructReader unk30C;                       // +0x30C
+    Gff4::StructReader campaignStruct;                       // +0x30C
     Gff4::ListReader areaListReader;                 // +0x31C
-    ECBase::ECDynArray<Gff4::ListReader> unk32C;     // +0x32C: the array the module loads its GFF lists into
+    ECBase::ECDynArray<Gff4::ListReader> cifAreaLists;     // +0x32C: the array the module loads its GFF lists into
     int unk33C;                                      // +0x33C
     ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > linkedMiniMaps; // +0x340
     ECBase::ECString sharedCharAreaName; // +0x350 (CCModule::Load 0x006057DF)
@@ -159,7 +159,7 @@ class CCModule : public CGameObject, public CResIFO
     WorldMap *worldMap;                  // +0x48C
     Journal *journal;                    // +0x490
     ArmyControl *armyControl;            // +0x494
-    TutorialControl *field_0x498;        // +0x498
+    TutorialControl *tutorialControl;        // +0x498
     unsigned char levelLoaded;           // +0x49C (CCModule::Load 0x006054A0)
     unsigned char pad49D[3];
     unsigned long loadTickCount; // +0x4A0 (CCModule::Load 0x00605861)
@@ -173,7 +173,7 @@ typedef char CCModule_eventScriptName_at_0x1F8[offsetof(CCModule, eventScriptNam
 typedef char CCModule_extraEventScriptNames_at_0x268[offsetof(CCModule, extraEventScriptNames) == 0x268 ? 1 : -1];
 typedef char CCModule_areaList_at_0x2CC[offsetof(CCModule, areaList) == 0x2CC ? 1 : -1];
 typedef char CCModule_areaMap_at_0x2D0[offsetof(CCModule, areaMap) == 0x2D0 ? 1 : -1];
-typedef char CCModule_unk32C_at_0x32C[offsetof(CCModule, unk32C) == 0x32C ? 1 : -1];
+typedef char CCModule_cifAreaLists_at_0x32C[offsetof(CCModule, cifAreaLists) == 0x32C ? 1 : -1];
 typedef char CCModule_addInAreaMaps_at_0x2FC[offsetof(CCModule, addInAreaMaps) == 0x2FC ? 1 : -1];
 typedef char CCModule_linkedMiniMaps_at_0x340[offsetof(CCModule, linkedMiniMaps) == 0x340 ? 1 : -1];
 typedef char CCModule_overrideArea_at_0x388[offsetof(CCModule, overrideArea) == 0x388 ? 1 : -1];
@@ -185,5 +185,5 @@ typedef char CCModule_timer_at_0x488[offsetof(CCModule, timer) == 0x488 ? 1 : -1
 typedef char CCModule_worldMap_at_0x48C[offsetof(CCModule, worldMap) == 0x48C ? 1 : -1];
 typedef char CCModule_journal_at_0x490[offsetof(CCModule, journal) == 0x490 ? 1 : -1];
 typedef char CCModule_armyControl_at_0x494[offsetof(CCModule, armyControl) == 0x494 ? 1 : -1];
-typedef char CCModule_field_0x498_at_0x498[offsetof(CCModule, field_0x498) == 0x498 ? 1 : -1];
+typedef char CCModule_tutorialControl_at_0x498[offsetof(CCModule, tutorialControl) == 0x498 ? 1 : -1];
 typedef char CCModule_size_0x4B0[sizeof(CCModule) == 0x4B0 ? 1 : -1];
