@@ -22,90 +22,6 @@ template <>
 __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
     GraphicsStructures::ObjectNode *const &);
 
-class OwnerSub
-{
-  public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf1A();
-    virtual void vf1B();
-    virtual void vf1C();
-    virtual void vf1D();
-    virtual void vf1E();
-    virtual void vf1F();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
-    virtual void vf27();
-    virtual void vf28();
-    virtual unsigned char GetFlags();
-};
-
-namespace GraphicsStructures
-{
-class VSlots
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C(void *visitor);
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38(void *visitor);
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70(void *visitor);
-};
-
-} // namespace GraphicsStructures
 
 extern ECBase::ECString g_emptyString;
 
@@ -517,7 +433,7 @@ void GraphicsStructures::ObjectNode::CreatePhysicsActors(Physics::PhysicsObject 
     }
     if (blueprint->physicsDescription != 0)
     {
-        unsigned char flags = ((OwnerSub *)((char *)owner + 8))->GetFlags();
+        unsigned char flags = owner->GetFlags();
         Physics::PhysicsObject *scene = physicsScene;
         bool flag = (flags & 0x40) > 0;
         Physics::PhysicsActor *actor = scene->CreateActor(blueprint->physicsDescription, *GetName(), flag);
@@ -574,20 +490,20 @@ void GraphicsStructures::ObjectNode::CollectResourceFootprint(Graphics::MemoryFo
     }
     if (drawBatch != 0)
     {
-        ((VSlots *)drawBatch)->vf38(visitor);
+        drawBatch->CollectResourceFootprint(visitor);
     }
     if (blueprint != 0 && blueprint->drawBatch != 0)
     {
-        ((VSlots *)blueprint->drawBatch)->vf38(visitor);
+        blueprint->drawBatch->CollectResourceFootprint(visitor);
     }
     if (materialInstance != 0)
     {
-        ((VSlots *)materialInstance)->vf0C(visitor);
+        materialInstance->VisitResources(visitor);
     }
     v->flags = saved;
     for (unsigned i = 0; i < children.size(); ++i)
     {
-        ((VSlots *)children[i])->vf70(visitor);
+        children[i]->CollectResourceFootprint(visitor);
     }
 }
 
