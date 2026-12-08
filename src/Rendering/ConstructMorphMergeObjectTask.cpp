@@ -1319,21 +1319,21 @@ void *GraphicsStructures::GraphicsStructuresManager::OpenMeshXml(const ECBase::E
 }
 
 // FUNCTION: 0x00578B90
-void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stream, ECBase::ECString *name, Array<Math::Point4f> *positions,
-                                                                      Array<Math::Point4f> *normals, Array<Math::Point4f> *tangents, Array<Math::Point4f> *binormals,
-                                                                      Array<Array<Math::Point4f> > *texCoords, ECBase::ECDynArray<unsigned int> *triangleIndices)
+void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stream, ECBase::ECString *name, void *positions,
+                                                                      void *normals, void *tangents, void *binormals,
+                                                                      void *texCoords, ECBase::ECDynArray<unsigned int> *triangleIndices)
 {
     std::wostream *os = static_cast<std::wostream *>(stream);
     const wchar_t *nameText = name->c_str();
     *os << L"<MeshGroup Name=\"" << nameText << L"\">\n";
-    unsigned int count = positions->size;
+    unsigned int count = static_cast<Array<Math::Point4f> *>(positions)->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"POSITION\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = positions;
+            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)positions;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1342,7 +1342,7 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         }
         *os << L"]]>\n" << L"</Data>\n";
     }
-    Array<Array<Math::Point4f> > *arrays = texCoords;
+    Array<Array<Math::Point4f> > *arrays = static_cast<Array<Array<Math::Point4f> > *>(texCoords);
     count = arrays->size;
     if (count > 0)
     {
@@ -1362,14 +1362,14 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
             *os << L"]]>\n" << L"</Data>\n";
         }
     }
-    count = tangents->size;
+    count = static_cast<Array<Math::Point4f> *>(tangents)->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"TANGENT\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = tangents;
+            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)tangents;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1378,14 +1378,14 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         }
         *os << L"]]>\n" << L"</Data>\n";
     }
-    count = binormals->size;
+    count = static_cast<Array<Math::Point4f> *>(binormals)->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"BINORMAL\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = binormals;
+            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)binormals;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1394,14 +1394,14 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         }
         *os << L"]]>\n" << L"</Data>\n";
     }
-    count = normals->size;
+    count = static_cast<Array<Math::Point4f> *>(normals)->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"NORMAL\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = normals;
+            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)normals;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
