@@ -1,4 +1,5 @@
 #pragma once
+namespace Gff4 { class RootedFile; }
 // CDataArrays: the typed value lists an effect, a script event or a command
 // carries (CGameEffect at +0x54, CScriptEvent, Command::data, SubAction::data),
 // 0x20 bytes (structs.csv). Each list is made when first written and is null
@@ -62,7 +63,7 @@ class CDataArrays
                       Gff4::BlockRef *blockRef); // 0x00A5BAD0
     void WriteToSave(CResGFF *resGff, unsigned int * parentStruct,
                      Gff4::BlockRef *blockRef);                                // 0x00A5AA60
-    static unsigned int __cdecl DefineSaveStruct(void *templateSet); // 0x00A5C6D0
+    static unsigned int __cdecl DefineSaveStruct(Gff4::RootedFile *templateSet); // 0x00A5C6D0
     ECBase::ECDynArray<int> *integers;                               // +0x04
     ECBase::ECDynArray<float> *floats;                               // +0x08
     ECBase::ECDynArray<int> *flags;                                  // +0x0C

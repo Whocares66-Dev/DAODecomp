@@ -214,7 +214,7 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
 // FUNCTION: 0x0075D700 ECBase::ECDynArray<Resources>::Clear
 
 // FUNCTION: 0x0075D7F0
-unsigned int PlotManager::BuildSaveTemplate(void *registry)
+unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
 {
     Gff4::Template t2(0x524d4c50);
     Gff4::Template t1(0x4e454c50);

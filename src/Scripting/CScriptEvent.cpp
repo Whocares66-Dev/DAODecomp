@@ -233,7 +233,7 @@ CScriptEvent::CScriptEvent(const CScriptEvent &other)
 
 // From src/Scripting/0x0069CCA0_CScriptEvent_DefineSaveStruct.cpp
 // FUNCTION: 0x0069CCA0
-unsigned int CScriptEvent::DefineSaveStruct(void *context)
+unsigned int CScriptEvent::DefineSaveStruct(Gff4::RootedFile *context)
 {
     unsigned int r = CDataArrays::DefineSaveStruct(context);
     Gff4::Template local(0x31454353);

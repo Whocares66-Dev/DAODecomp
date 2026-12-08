@@ -24,7 +24,7 @@ class CreaturePropertyAttribute : public CreaturePropertySimple
     virtual void ReadFromSave(Gff4::BlockRef *);
     virtual void ClearModified();
     static int s_saveTemplate;
-    static void DefineSaveStruct(Gff4::Template *, void *);
+    static void DefineSaveStruct(Gff4::Template *, Gff4::RootedFile *);
     union {
         float modifier;
         float unk54;

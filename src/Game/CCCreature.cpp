@@ -11300,19 +11300,19 @@ void CCCreature::ApplyWieldModelTrees(void *item, int kind)
 // FUNCTION: 0x006B7A30
 void __cdecl SaveSchema::AddCreatureCommonFields(Gff4::Template *builder, Gff4::RootedFile *file)
 {
-    CCObject::SaveSchema_IdTagPosition(builder, (int)file);
-    CCObject::SaveSchema_TemplateResRef(builder, (int)file);
-    CCObject::SaveSchema_Orientation(builder, (int)file);
-    CCObject::SaveSchema_Active(builder, (int)file);
-    CCObject::SaveSchema_Immortal(builder, (int)file);
-    CCObject::SaveSchema_Plot(builder, (int)file);
-    CCObject::SaveSchema_IsPlotGiver(builder, (int)file);
+    CCObject::SaveSchema_IdTagPosition(builder, file);
+    CCObject::SaveSchema_TemplateResRef(builder, file);
+    CCObject::SaveSchema_Orientation(builder, file);
+    CCObject::SaveSchema_Active(builder, file);
+    CCObject::SaveSchema_Immortal(builder, file);
+    CCObject::SaveSchema_Plot(builder, file);
+    CCObject::SaveSchema_IsPlotGiver(builder, file);
     SaveSchema::AddObjectEventScriptField(builder, file);
     AddCommandListAndActionQueueFields(builder, file);
-    CCObject::SaveSchema_ScriptVarTable(builder, reinterpret_cast<int>(file));
+    CCObject::SaveSchema_ScriptVarTable(builder, file);
     CCObject::SaveSchema_EffectList(builder, file);
     SaveSchema::AddObjectLoopingAnimationField(builder, file);
-    CCObject::SaveSchema_InteractionRadius(builder, (int)file);
+    CCObject::SaveSchema_InteractionRadius(builder, file);
     AddField(builder, 0x3f87, 5);
     AddField(builder, 0x4043, 4);
     AddField(builder, 0x40d8, 4);
@@ -11397,7 +11397,7 @@ void __cdecl SaveSchema::AddCRL1Fields(Gff4::Template *builder, Gff4::RootedFile
 
 // From src/Save/0x006B8020_SaveSchema_MakeCRL1Template.cpp
 // FUNCTION: 0x006B8020
-unsigned int __cdecl SaveSchema::MakeCRL1Template(void *writer)
+unsigned int __cdecl SaveSchema::MakeCRL1Template(Gff4::RootedFile *writer)
 {
     Gff4::Template t(0x314c5243);
     Gff4::RootedFile *file = static_cast<Gff4::RootedFile *>(writer);

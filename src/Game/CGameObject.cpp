@@ -177,7 +177,7 @@ void CGameObject::SaveToStruct(Gff4::BlockRef *saveBlock)
 
 // From src/Game/0x00A582E0_CGameObject_DefineObjectIdField.cpp
 // FUNCTION: 0x00A582E0
-void CGameObject::DefineObjectIdField(Gff4::Template *saveTemplate, void *registry)
+void CGameObject::DefineObjectIdField(Gff4::Template *saveTemplate, Gff4::RootedFile *registry)
 {
     (void)registry;
     Gff4::Template *schema = saveTemplate;

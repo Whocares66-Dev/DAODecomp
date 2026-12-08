@@ -1059,7 +1059,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int * parent, Gff4::BlockR
 }
 
 // FUNCTION: 0x00A5C6D0
-unsigned int CDataArrays::DefineSaveStruct(void *templateSet)
+unsigned int CDataArrays::DefineSaveStruct(Gff4::RootedFile *templateSet)
 {
     Gff4::Template schema(0x31415444);
     AddSaveField(schema, 0x4101, 0x80000005);

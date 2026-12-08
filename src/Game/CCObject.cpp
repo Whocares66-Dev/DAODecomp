@@ -547,14 +547,14 @@ void CCObject::UpdateModelLoads()
 
 // From src/Game/0x00695280_CCObject_SaveSchema_ScriptVarTable.cpp
 // FUNCTION: 0x00695280
-void __cdecl CCObject::SaveSchema_ScriptVarTable(Gff4::Template *builder, int unused)
+void __cdecl CCObject::SaveSchema_ScriptVarTable(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
-    ScriptVariableTable::DefineSaveStruct(builder, (void *)unused);
+    ScriptVariableTable::DefineSaveStruct(builder, unused);
 }
 
 // From src/Game/0x00695290_CCObject_SaveSchema_EffectList.cpp
 // FUNCTION: 0x00695290
-void __cdecl CCObject::SaveSchema_EffectList(Gff4::Template *schema, void *builder)
+void __cdecl CCObject::SaveSchema_EffectList(Gff4::Template *schema, Gff4::RootedFile *builder)
 {
     EffectsHolder::AddEffectList(schema, builder);
 }
@@ -3679,9 +3679,9 @@ void CCObject::SetShownInRoom(unsigned char on)
 
 // From src/Game/0x0069B660_CCObject_SaveSchema_IdTagPosition.cpp
 // FUNCTION: 0x0069B660
-void __cdecl CCObject::SaveSchema_IdTagPosition(Gff4::Template *builder, int arg2)
+void __cdecl CCObject::SaveSchema_IdTagPosition(Gff4::Template *builder, Gff4::RootedFile *arg2)
 {
-    CGameObject::DefineObjectIdField(builder, reinterpret_cast<void *>(arg2));
+    CGameObject::DefineObjectIdField(builder, arg2);
     Gff4::Template *schema = static_cast<Gff4::Template *>(builder);
     schema->AddField(Gff4::FieldId::SavegameObjectTag, Gff4::FieldType(0xe));
     schema->AddField(Gff4::FieldId::Position, Gff4::FieldType(0xa));
@@ -3689,7 +3689,7 @@ void __cdecl CCObject::SaveSchema_IdTagPosition(Gff4::Template *builder, int arg
 
 // From src/Game/0x0069B6A0_CCObject_SaveSchema_TemplateResRef.cpp
 // FUNCTION: 0x0069B6A0
-void CCObject::SaveSchema_TemplateResRef(Gff4::Template *builder, int unused)
+void CCObject::SaveSchema_TemplateResRef(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     Gff4::Template *schema = static_cast<Gff4::Template *>(builder);
     schema->AddField(Gff4::FieldId::TemplateResRef, Gff4::FieldType(0xe));
@@ -3697,21 +3697,21 @@ void CCObject::SaveSchema_TemplateResRef(Gff4::Template *builder, int unused)
 
 // From src/Game/0x0069B6C0_CCObject_SaveSchema_Orientation.cpp
 // FUNCTION: 0x0069B6C0
-void CCObject::SaveSchema_Orientation(Gff4::Template *builder, int unused)
+void CCObject::SaveSchema_Orientation(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::Orientation, Gff4::FieldType(0xd));
 }
 
 // From src/Game/0x0069B6E0_CCObject_SaveSchema_Active.cpp
 // FUNCTION: 0x0069B6E0
-void CCObject::SaveSchema_Active(Gff4::Template *builder, int unused)
+void CCObject::SaveSchema_Active(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::SavegameObjectActive, Gff4::FieldType(0));
 }
 
 // From src/Game/0x0069B700_CCObject_SaveSchema_InteractionRadius.cpp
 // FUNCTION: 0x0069B700
-void CCObject::SaveSchema_InteractionRadius(Gff4::Template *builder, int unused)
+void CCObject::SaveSchema_InteractionRadius(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::SavegameObjectInteractionRadius,
                                                      Gff4::FieldType(8));
@@ -3719,27 +3719,27 @@ void CCObject::SaveSchema_InteractionRadius(Gff4::Template *builder, int unused)
 
 // From src/Game/0x0069B720_CCObject_SaveSchema_Immortal.cpp
 // FUNCTION: 0x0069B720
-void CCObject::SaveSchema_Immortal(Gff4::Template *builder, int unused)
+void CCObject::SaveSchema_Immortal(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     builder->AddField(Gff4::FieldId::SavegameObjectImmortal, Gff4::FieldType(0));
 }
 
 // From src/Game/0x0069B740_CCObject_SaveSchema_Plot.cpp
 // FUNCTION: 0x0069B740
-void CCObject::SaveSchema_Plot(Gff4::Template *builder, int unused)
+void CCObject::SaveSchema_Plot(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::SavegameObjectPlot, Gff4::FieldType());
 }
 
 // From src/Game/0x0069B760_CCObject_SaveSchema_IsPlotGiver.cpp
 // FUNCTION: 0x0069B760
-void CCObject::SaveSchema_IsPlotGiver(Gff4::Template *builder, int unused)
+void CCObject::SaveSchema_IsPlotGiver(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     builder->AddField(Gff4::FieldId::SavegameIsPlotGiver, Gff4::FieldType(0));
 }
 
 // FUNCTION: 0x0069B780
-void SaveSchema::AddObjectEventScriptField(Gff4::Template *builder, void *)
+void SaveSchema::AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *)
 {
     AddField(static_cast<Gff4::Template *>(builder), 0x3f5d, 0xe);
 }
@@ -3833,20 +3833,20 @@ MapWithDescriptor DAT_00c35308((LocString()));
 // FUNCTION: 0x00AD7070 `dynamic atexit destructor for 'DAT_00c35308''
 
 // FUNCTION: 0x0069B7A0
-void SaveSchema::AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg)
+void SaveSchema::AddCommandListAndActionQueueFields(Gff4::Template *builder, Gff4::RootedFile *arg)
 {
     AddField(builder, 0x4151, Command::BuildSaveTemplate(arg) | 0xc0000000);
     AddField(builder, 0x4164, CurrentActionQueue::BuildSaveTemplate(arg) | 0x40000000);
 }
 
 // FUNCTION: 0x0069B7F0
-void SaveSchema::AddObjectNameField(Gff4::Template *builder, void *)
+void SaveSchema::AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *)
 {
     AddField(builder, 0x3f7f, 0x11);
 }
 
 // FUNCTION: 0x0069B810
-void SaveSchema::AddObjectLoopingAnimationField(Gff4::Template *builder, void *)
+void SaveSchema::AddObjectLoopingAnimationField(Gff4::Template *builder, Gff4::RootedFile *)
 {
     AddField(static_cast<Gff4::Template *>(builder), 0x3f80, 4);
 }

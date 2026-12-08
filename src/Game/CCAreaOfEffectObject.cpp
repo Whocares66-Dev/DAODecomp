@@ -965,11 +965,11 @@ static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned i
 
 // From src/Save/0x007E6630_SaveSchema_MakeAOE1Template.cpp
 // FUNCTION: 0x007E6630
-unsigned int __cdecl SaveSchema::MakeAOE1Template(void *schema)
+unsigned int __cdecl SaveSchema::MakeAOE1Template(Gff4::RootedFile *schema)
 {
     Gff4::Template tmpl(0x31454f41);
-    CCObject::SaveSchema_IdTagPosition(&tmpl, (int)schema);
-    CCObject::SaveSchema_Orientation(&tmpl, (int)schema);
+    CCObject::SaveSchema_IdTagPosition(&tmpl, schema);
+    CCObject::SaveSchema_Orientation(&tmpl, schema);
     AddObjectEventScriptField(&tmpl, schema);
     AddField(&tmpl, 0x40db, 5);
     AddField(&tmpl, 0x40dc, 0);

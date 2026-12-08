@@ -481,10 +481,10 @@ void CCSoundObject::AddToArea(CCArea *area)
 
 // From src/Audio/0x007C3170_CCSoundObject_SaveTemplate.cpp
 // FUNCTION: 0x007C3170
-unsigned int CCSoundObject::SaveTemplate(void *schema)
+unsigned int CCSoundObject::SaveTemplate(Gff4::RootedFile *schema)
 {
     Gff4::Template local(0x31444e53);
-    CCObject::SaveSchema_IdTagPosition(&local, (int)schema);
+    CCObject::SaveSchema_IdTagPosition(&local, schema);
     AddFieldInline(local, 0x4204, 0xe);
     AddFieldInline(local, 0x4205, 5);
     AddFieldInline(local, 0x4206, 0xe);

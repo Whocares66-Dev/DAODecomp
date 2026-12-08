@@ -308,7 +308,7 @@ void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4:
 
 // From src/Game/0x00A64CE0_EffectsHolder_AddEffectListField.cpp
 // FUNCTION: 0x00A64CE0
-void __cdecl EffectsHolder::AddEffectListField(Gff4::Template *unused, void *builder)
+void __cdecl EffectsHolder::AddEffectListField(Gff4::Template *unused, Gff4::RootedFile *builder)
 {
     unsigned int v = CGameEffect::DefineSaveStruct(builder);
     unused->AddField(0x40ef, Gff4::FieldType(v | 0xc0000000));

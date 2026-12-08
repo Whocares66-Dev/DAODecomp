@@ -35,7 +35,7 @@ class Command
     ECBase::ECString GetIconName();
     LocString GetDisplayName();
     int Read(CResGFF *dataNode, unsigned int * key, Gff4::BlockRef &gffStruct);
-    static int __cdecl BuildSaveTemplate(void *builder);
+    static int __cdecl BuildSaveTemplate(Gff4::RootedFile *builder);
     unsigned short sequence;
     unsigned char type; // +0x2
     unsigned char unk3; // +0x3

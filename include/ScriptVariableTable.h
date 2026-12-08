@@ -3,6 +3,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "ScriptVariableKey.h"
+namespace Gff4 { class RootedFile; }
 namespace Gff4 { class Template; }
 
 class CScriptLocation;
@@ -88,7 +89,7 @@ class ScriptVariableTable
                          Gff4::BlockRef *saveStruct); // 0x00702BC0
     void AddValueField(ScriptVariable *record,
                        Gff4::BlockRef *saveStruct);              // 0x00702C70
-    static void DefineSaveStruct(Gff4::Template *builder, void *registry); // 0x007048D0
+    static void DefineSaveStruct(Gff4::Template *builder, Gff4::RootedFile *registry); // 0x007048D0
     void WriteToSaveFixedList(Gff4::BlockRef *saveStruct);       // 0x00704BA0
     void ReadFromListField17000(Gff4::StructReader *r, int create,
                                 bool flag); // 0x00704F60

@@ -178,7 +178,7 @@ extern const bool DAT_00AF1111;
 
 namespace SaveSchema
 {
-unsigned int __cdecl MakeCRL1Template(void *registry);
+unsigned int __cdecl MakeCRL1Template(Gff4::RootedFile *registry);
 
 }
 

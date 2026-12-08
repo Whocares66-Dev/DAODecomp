@@ -286,7 +286,7 @@ int CGameEffect::GetFlags()
 }
 
 // FUNCTION: 0x00A659C0
-unsigned int __cdecl CGameEffect::DefineSaveStruct(void *templateSet)
+unsigned int __cdecl CGameEffect::DefineSaveStruct(Gff4::RootedFile *templateSet)
 {
     Gff4::Template t(0x31454d47);
     AddSaveField(t, Gff4::FieldId::SavegameEffectID, 5);
