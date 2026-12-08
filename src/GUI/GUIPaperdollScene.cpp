@@ -102,14 +102,16 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_paperCreatureTag;
 
-// GUIPaperdollScene tuning constants in .rdata (0x00B217DC..0x00B217EC; 0x00B217E8 is s_initialCameraPitch in
-// GUIPaperdoll.cpp and 0x00B217F0 is _EPSILON). External linkage keeps the non-COMDAT .rdata block intact as in
-// DAOrigins.exe.
+// GUIPaperdollScene tuning constants in .rdata (0x00B217DC..0x00B217EC, then _EPSILON at 0x00B217F0). External
+// linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kPaperdollGravity = -9.8f;           // 0x00B217DC
 extern const float kPaperdollMinCameraPitch = -60.0f;   // 0x00B217E0
 extern const float kPaperdollMaxCameraPitch = 10.0f;    // 0x00B217E4
+const float GUI::GUIPaperdoll::s_initialCameraPitch = -10.0f; // 0x00B217E8
 extern const float kPaperdollCameraBlendSeconds = 4.0f; // 0x00B217EC
 
+// 0x00B24D7C is in the GUIPaperdoll object's .rdata; defined here, the compiler does not fold it into
+// GUIPaperdoll::BuildMorphRecipe, which loads it from memory.
 const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.001f;
 
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s_pendingHeadMorph(0);

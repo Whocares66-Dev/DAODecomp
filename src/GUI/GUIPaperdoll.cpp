@@ -37,8 +37,6 @@
 template <>
 PortraitProperties *SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup>::Get() const throw();
 
-const float GUI::GUIPaperdoll::s_initialCameraPitch = -10.0f;
-
 Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
 
 extern "C" void _ReadBarrier();
