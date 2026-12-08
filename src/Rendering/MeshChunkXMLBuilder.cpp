@@ -50,11 +50,11 @@ inline unsigned int FlatListRef::GetCount()
         return 0;
     const unsigned char *base;
     FlatFile *f = file;
-    unsigned char *first = ((unsigned char **)&f->data)[1];
+    unsigned char *first = f->data.RawFirst();
     if (first != 0)
     {
-        unsigned char *last = ((unsigned char **)&f->data)[2];
-        unsigned char **end = &((unsigned char **)&f->data)[2];
+        unsigned char *last = f->data.RawLast();
+        unsigned char **end = &f->data.RawLastRef();
         if (last - first != 0)
         {
             if (!(first <= last))
