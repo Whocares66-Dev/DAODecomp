@@ -48,7 +48,6 @@ float g_jointLimitInfinity = std::numeric_limits<float>::infinity();
 namespace Math
 {
 
-
 } // namespace Math
 
 namespace GraphicsStructures
@@ -316,7 +315,7 @@ static __forceinline void WriteModelChildEntry(const std::pair<Gff4::FlatFile *,
     reinterpret_cast<unsigned *>(entry.second + ModelDataBegin(entry.first->data))[0] = tag;
 }
 
-template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
+template <> GraphicsStructures::Array<Vector3f>::~Array() throw();
 
 // FUNCTION: 0x00596940
 ECBase::ECString XML_Document_Node::GetName()
@@ -653,15 +652,13 @@ int __stdcall GraphicsStructures::ParseNodeType(const ECBase::ECString &nodeName
     return name->EqualsNoCase(L"NodeEmitterTarget") ? 30 : 0;
 }
 
-
 // From src/Resources/0x00597A20_Gff4_FlatRef_SetStructRefFieldById.cpp
 // FUNCTION: 0x00597A20
 void Gff4::FlatRef::SetStructRefFieldById(unsigned int fieldId, void *structRef)
 {
     TemplateView local;
-    SetStructRefField(
-        reinterpret_cast<FieldRef *>(GetTemplateView(&local)->FindFieldById(fieldId)),
-        static_cast<FlatRef *>(structRef));
+    SetStructRefField(reinterpret_cast<FieldRef *>(GetTemplateView(&local)->FindFieldById(fieldId)),
+                      static_cast<FlatRef *>(structRef));
 }
 
 // From src/Resources/0x00597A60_Gff4_FlatRef_SetDword4Field.cpp
@@ -772,10 +769,10 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xm
     Gff4::FlatRef *flat = flatRef;
     // One full expression, as the original: the literal's temporary string lives
     // until SetDwordField has returned.
-    flat->SetDwordField(flat->GetTemplateView(&tmp)->FindFieldById(0x1797),
-                        (unsigned int *)&(xmlNode = (XML_Document_Node *)((&xmlNode->GetAttribute(
-                                                                              L"Count", g_emptyString)))
-                                                        ->WideToLong()));
+    flat->SetDwordField(
+        flat->GetTemplateView(&tmp)->FindFieldById(0x1797),
+        (unsigned int *)&(xmlNode =
+                              (XML_Document_Node *)((&xmlNode->GetAttribute(L"Count", g_emptyString)))->WideToLong()));
 }
 
 struct NameLiteral_5982A0 : ECBase::ECString
@@ -1039,7 +1036,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointDistance(XML_Document_N
 }
 
 // FUNCTION: 0x005996E0
-Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(std::vector<float> *vertexList, std::vector<unsigned int> *indexList,
+Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(std::vector<float> *vertexList,
+                                                                                std::vector<unsigned int> *indexList,
                                                                                 bool convex, int heightFieldAxis,
                                                                                 float heightFieldExtent)
 {
@@ -1709,8 +1707,7 @@ int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
     return r;
 }
 
-static __forceinline unsigned int AppendSpawnVectors(Gff4::FlatFile *file,
-                                                     GraphicsStructures::Array<Math::Vector4f> &vectors)
+static __forceinline unsigned int AppendSpawnVectors(Gff4::FlatFile *file, GraphicsStructures::Array<Vector3f> &vectors)
 {
     return file->AppendVector4Array(vectors.size, &vectors[0]);
 }
@@ -1758,17 +1755,14 @@ void GraphicsStructures::XMLToGff4Converter::StoreSpawnVolumeData(StreamData *st
         d = stream->frequency;
         dstRef->SetDwordField(FindSpawnField(dstRef, 0x181f), &d);
 
-        Array<Math::Vector4f> arr(0);
+        Array<Vector3f> arr(0);
         // The scalar stream stores a contiguous sequence of XYZ triples.
         const float *p = stream->points.Begin();
         if (p != stream->points.End())
         {
             do
             {
-                Math::Vector4f v;
-                v.x = p[0];
-                v.y = p[1];
-                v.z = p[2];
+                Vector3f v(p[0], p[1], p[2]);
                 arr.PushBack(v);
                 p += 3;
             } while (p != stream->points.End());

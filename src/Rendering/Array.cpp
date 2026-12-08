@@ -3,7 +3,6 @@
 #include "ECMemory/ECMemory.h"
 #include "GraphicsStructures/Splat.h"
 #include "Math/Vector3f.h"
-#include "Math/Vector4f.h"
 #include <string.h>
 #include <xmmintrin.h>
 
@@ -89,27 +88,9 @@ template <> void Array<Vector3>::SetSize(unsigned int n)
     size = n;
 }
 
-
-
-
 } // namespace GraphicsStructures
-template <> void GraphicsStructures::Array<Math::Vector4f>::SetCapacity(unsigned int n)
-{
-    Math::Vector4f *old = data;
-    capacity = n;
-    data = reinterpret_cast<Math::Vector4f *>(new Vector3f[n]);
-    for (unsigned int i = 0; i < size; ++i)
-    {
-        data[i].v = old[i].v;
-    }
-    if (old != 0)
-    {
-        ::operator delete(old);
-    }
-}
-
 // FUNCTION: 0x0053F3D0
-template <> GraphicsStructures::Array<Math::Vector4f>::Array(unsigned int initialCapacity)
+template <> GraphicsStructures::Array<Vector3f>::Array(unsigned int initialCapacity)
 {
     size = 0;
     capacity = 0;

@@ -1,5 +1,8 @@
 #pragma once
-namespace Gff4 { class RootedFile; }
+namespace Gff4
+{
+class RootedFile;
+}
 // CDataArrays: the typed value lists an effect, a script event or a command
 // carries (CGameEffect at +0x54, CScriptEvent, Command::data, SubAction::data),
 // 0x20 bytes (structs.csv). Each list is made when first written and is null
@@ -37,6 +40,7 @@ namespace GraphicsStructures
 template <class T> class Array;
 }
 class CResGFF;
+struct Vector3f;
 
 class CDataArrays
 {
@@ -59,16 +63,16 @@ class CDataArrays
     void SetString(unsigned int index,
                    const ECBase::ECString *value);             // 0x00A5BA10
     void SetVector(unsigned int index, Math::Vector4f *value); // 0x00A5A9B0
-    void ReadFromSave(CResGFF *resGff, unsigned int * parentStruct,
+    void ReadFromSave(CResGFF *resGff, unsigned int *parentStruct,
                       Gff4::BlockRef *blockRef); // 0x00A5BAD0
-    void WriteToSave(CResGFF *resGff, unsigned int * parentStruct,
-                     Gff4::BlockRef *blockRef);                                // 0x00A5AA60
+    void WriteToSave(CResGFF *resGff, unsigned int *parentStruct,
+                     Gff4::BlockRef *blockRef);                                  // 0x00A5AA60
     static unsigned int __cdecl DefineSaveStruct(Gff4::RootedFile *templateSet); // 0x00A5C6D0
-    ECBase::ECDynArray<int> *integers;                               // +0x04
-    ECBase::ECDynArray<float> *floats;                               // +0x08
-    ECBase::ECDynArray<int> *flags;                                  // +0x0C
-    ECBase::ECDynArray<unsigned int> *objects;                       // +0x10
-    ECBase::ECDynArray<ECBase::ECString> *strings;                   // +0x14
-    GraphicsStructures::Array<Math::Vector4f> *vectors;              // +0x18
-    GraphicsStructures::Array<Math::PointUA4f> *quaternions;         // +0x1C
+    ECBase::ECDynArray<int> *integers;                                           // +0x04
+    ECBase::ECDynArray<float> *floats;                                           // +0x08
+    ECBase::ECDynArray<int> *flags;                                              // +0x0C
+    ECBase::ECDynArray<unsigned int> *objects;                                   // +0x10
+    ECBase::ECDynArray<ECBase::ECString> *strings;                               // +0x14
+    GraphicsStructures::Array<Vector3f> *vectors;                                // +0x18
+    GraphicsStructures::Array<Math::PointUA4f> *quaternions;                     // +0x1C
 };

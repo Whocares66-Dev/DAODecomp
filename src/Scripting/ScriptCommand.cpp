@@ -6527,7 +6527,7 @@ int ScriptCommand::GETEVENTLOCATION(int, int)
         return VMError::StackUnderflow;
     VectorStorage pos;
 
-    GraphicsStructures::Array<Math::Vector4f> *vecs = arr->vectors;
+    GraphicsStructures::Array<Vector3f> *vecs = arr->vectors;
     if (vecs != 0)
     {
         int count = vecs->size;

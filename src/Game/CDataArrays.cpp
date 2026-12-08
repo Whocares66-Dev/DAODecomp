@@ -95,15 +95,14 @@ static inline unsigned int AddOffset(unsigned int a, unsigned int b)
 }
 
 static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                                   unsigned int &alignment)
+                                            unsigned int &alignment)
 {
     Gff4::File *file = block->file;
     alignment = padding = size = 0;
     return file;
 }
 
-static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
-                                           unsigned int type)
+static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset, unsigned int type)
 {
     result->blockOffset = offset;
     result->block = block;
@@ -146,32 +145,16 @@ template <> Array<Vector3f> &Array<Vector3f>::operator=(const Array &other)
 
 } // namespace GraphicsStructures
 
-// Folded with GraphicsStructures::Array<Vector3f>::operator= (0x00A59E50).
-template <>
-GraphicsStructures::Array<Math::Vector4f> &GraphicsStructures::Array<Math::Vector4f>::operator=(const Array &other)
-{
-    size = other.size;
-    capacity = other.capacity;
-    if (data != 0)
-    {
-        delete[] data;
-    }
-    memcpy((void *)(data = reinterpret_cast<Math::Vector4f *>(new Vector3f[other.capacity])), other.data,
-           size * sizeof(*data));
-    return *this;
-}
-
 // FUNCTION: 0x00A59F10
 Math::Vector4f *CDataArrays::GetVector(unsigned int index)
 {
     if (vectors && index < vectors->size)
-        return &(*vectors)[index];
-    return reinterpret_cast<Math::Vector4f *>(
-        const_cast<Vector3 *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero())));
+        return reinterpret_cast<Math::Vector4f *>(&(*vectors)[index]);
+    return reinterpret_cast<Math::Vector4f *>(const_cast<Vector3f *>(&Vector3f::Zero()));
 }
 
 // FUNCTION: 0x00A59F60
-template <> GraphicsStructures::Array<Math::Vector4f>::Array(const Array &other)
+template <> GraphicsStructures::Array<Vector3f>::Array(const Array &other)
 {
     data = 0;
     *this = other;
@@ -470,19 +453,19 @@ void Gff4::BlockRef::SetListElementVector4(unsigned int index, const float *vec4
 void CDataArrays::SetVector(unsigned int index, Math::Vector4f *value)
 {
     if (!vectors)
-        vectors = new GraphicsStructures::Array<Math::Vector4f>(0);
-    GraphicsStructures::Array<Math::Vector4f> *array = vectors;
+        vectors = new GraphicsStructures::Array<Vector3f>(0);
+    GraphicsStructures::Array<Vector3f> *array = vectors;
     if (array)
     {
         if (index >= array->size)
             array->SetSize(index + 1);
-        Math::Vector4f &destination = (*vectors)[index];
-        destination.v = value->v;
+        Vector3f &destination = (*vectors)[index];
+        destination.simd = value->v;
     }
 }
 
 // FUNCTION: 0x00A5AA60
-void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::BlockRef *blockArg)
+void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::BlockRef *blockArg)
 {
     CResGFF *res = resArg;
     Gff4::BlockRef *block = blockArg;
@@ -557,7 +540,7 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
                 temporary.quaternions.SetListElementVector4(i, &(*pe)[i].x);
         }
         block->GetStructFieldRef(&temporary.vectors, 0x4106);
-        GraphicsStructures::Array<Math::Vector4f> *pf = vectors;
+        GraphicsStructures::Array<Vector3f> *pf = vectors;
         if (temporary.vectors.block)
         {
             unsigned n = pf ? pf->size : 0;
@@ -666,7 +649,7 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
             }
         }
         {
-            GraphicsStructures::Array<Math::Vector4f> *p = vectors;
+            GraphicsStructures::Array<Vector3f> *p = vectors;
             if (p->size > 0)
             {
                 res->AddList(&list, &temporary.field, "VectorList");
@@ -741,7 +724,7 @@ CDataArrays::~CDataArrays()
         delete array;
         strings = 0;
     }
-    if (GraphicsStructures::Array<Math::Vector4f> *array = vectors)
+    if (GraphicsStructures::Array<Vector3f> *array = vectors)
     {
         delete array;
         vectors = 0;
@@ -788,7 +771,7 @@ CDataArrays::CDataArrays(const CDataArrays &other)
     if (other.vectors != 0)
     {
         delete vectors;
-        vectors = new GraphicsStructures::Array<Math::Vector4f>(*other.vectors);
+        vectors = new GraphicsStructures::Array<Vector3f>(*other.vectors);
     }
     if (other.quaternions != 0)
     {
@@ -878,13 +861,13 @@ template <class T> static inline void ClearGraphicsArray(GraphicsStructures::Arr
 }
 
 // FUNCTION: 0x00A5BAD0
-void CDataArrays::ReadFromSave(CResGFF *res, unsigned int * parent, Gff4::BlockRef *block)
+void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef *block)
 {
     int fieldRead;
     unsigned int dataStruct;
     unsigned int item;
     Math::PointUA4f quat;
-    Math::Vector4f vec(0, 0, 0);
+    Vector3f vec(0, 0, 0);
     if (block->block)
     {
         Gff4::BlockRef intList, floatList, flagList, objectList, stringList, vectorList, quatList;
@@ -948,13 +931,13 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int * parent, Gff4::BlockR
         if (vectorList.block && vectorList.GetListCount() > 0)
         {
             if (!vectors)
-                vectors = new GraphicsStructures::Array<Math::Vector4f>(0);
+                vectors = new GraphicsStructures::Array<Vector3f>(0);
             ClearGraphicsArray(*vectors);
             unsigned int count = vectorList.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
             {
                 Math::Vector4f result;
-                vectors->PushBack(*vectorList.GetListElementVector3(&result, i));
+                vectors->PushBack(reinterpret_cast<const Vector3f &>(*vectorList.GetListElementVector3(&result, i)));
             }
         }
 
@@ -1041,7 +1024,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int * parent, Gff4::BlockR
 
         if (res->GetList(&list, &dataStruct, "VectorList") == 1)
         {
-            GraphicsStructures::Array<Math::Vector4f> *arr = vectors;
+            GraphicsStructures::Array<Vector3f> *arr = vectors;
             for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
             {
                 res->GetListElement(&item, &list, i);

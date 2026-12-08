@@ -174,7 +174,7 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
 }
 
 // FUNCTION: 0x004EE9B0
-int Geometry::SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, const Math::Vector4f *a,
+int Geometry::SegmentIntersectsPolygon(const Vector3f *verts, int count, const Math::Vector4f *a,
                                        const Math::Vector4f *b, Math::Vector4f *outPoint, Math::Vector4f *outNormal)
 {
     float startDistance;
@@ -197,14 +197,14 @@ int Geometry::SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, c
     {
         Vector3 firstEdge;
         Vector3 secondEdge;
-        const Math::Vector4f *vertex = verts;
+        const Vector3f *vertex = verts;
         do
         {
-            const Math::Vector4f &middle = vertex[1];
+            const Vector3f &middle = vertex[1];
             firstEdge.x = middle.x - vertex[0].x;
             firstEdge.y = middle.y - vertex[0].y;
             firstEdge.z = middle.z - vertex[0].z;
-            const Math::Vector4f &last = vertex[2];
+            const Vector3f &last = vertex[2];
             secondEdge.x = last.x - vertex[0].x;
             secondEdge.y = last.y - vertex[0].y;
             secondEdge.z = last.z - vertex[0].z;
@@ -252,7 +252,7 @@ int Geometry::SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, c
 
             Vector3 edge;
             Vector3 toPoint;
-            const Math::Vector4f *current = verts;
+            const Vector3f *current = verts;
             unsigned char inside = 1;
             for (; inside; ++edgeIndex)
             {

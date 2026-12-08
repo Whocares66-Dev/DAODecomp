@@ -11,7 +11,10 @@
 #include "CCObject.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "GraphicsStructures/TriangleIndices16.h"
-namespace GraphicsStructures { class ObjectNode; }
+namespace GraphicsStructures
+{
+class ObjectNode;
+}
 
 // FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
 template <>
@@ -81,7 +84,8 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitterBlueprint::GetMeshPa
 // From
 // src/Rendering/0x00560080_GraphicsStructures_ObjectNodeEmitterBlueprint_ConstructMeshNode.cpp
 // FUNCTION: 0x00560080
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *memory, Object *owner,
+                                                                        ObjectNodeBlueprint *blueprint)
 {
     return new (memory) ObjectNodeEmitterMesh<MeshParticle>(owner, blueprint);
 }
@@ -94,7 +98,8 @@ void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedSpriteNode(
 }
 
 // FUNCTION: 0x00560140
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructSpriteNode(void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructSpriteNode(void *memory, Object *owner,
+                                                                          ObjectNodeBlueprint *blueprint)
 {
     return new (memory) ObjectNodeEmitterSprite<SpriteParticle>(owner, blueprint);
 }
@@ -114,7 +119,8 @@ void *__cdecl GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructPhysicsSp
 }
 
 // FUNCTION: 0x00560370
-void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(Object *model, GraphicsStructures::ObjectNode *emitter)
+void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(Object *model,
+                                                                    GraphicsStructures::ObjectNode *emitter)
 {
     if ((flags131 & 0x40) != 0)
     {
@@ -246,12 +252,9 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
 {
     ObjectNodeEmitter *node =
-        (ObjectNodeEmitter *)(meshParticleModel != 0
-                                  ? ConstructMeshNode(**(&cursor), *(&owner), this)
-                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(**(&cursor),
-                                                                                   *(&owner), this)
-                                                       : ConstructSpriteNode(**(&cursor),
-                                                                             *(&owner), this));
+        (ObjectNodeEmitter *)(meshParticleModel != 0   ? ConstructMeshNode(**(&cursor), *(&owner), this)
+                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(**(&cursor), *(&owner), this)
+                                                       : ConstructSpriteNode(**(&cursor), *(&owner), this));
     int size = GetNodeSize();
     **(&cursor) += size;
     node->emitterBlueprint = this;
@@ -318,8 +321,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     for (unsigned int i = 0; i < count; ++i)
     {
         ObjectNodeBlueprint *bp = children[i];
-        GraphicsStructures::ObjectNode *child =
-            bp->Instantiate(cursor, a2, owner, a4, a5, a6);
+        GraphicsStructures::ObjectNode *child = bp->Instantiate(cursor, a2, owner, a4, a5, a6);
         if (child != 0)
         {
             node->AddChild(child);
@@ -417,15 +419,14 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     }
     if (splat.width > 0.0f)
     {
-        node->splatObject = new SplatObject(&splat.name, splat.gridColumns, splat.gridRows,
-                                            DAT_00AF7EA0, &splat.colourMultiplier);
+        node->splatObject =
+            new SplatObject(&splat.name, splat.gridColumns, splat.gridRows, DAT_00AF7EA0, &splat.colourMultiplier);
         if (splat.flip.flag0 != 0)
         {
             int w = splat.flip.flag2;
             int h = splat.flip.flag1;
             Math::VectorUA4f vec(w, h, h * w, 0.0f);
-            node->splatObject->materialInstance
-                ->SetParameter(L"mml_vContactSheetParams", vec, false);
+            node->splatObject->materialInstance->SetParameter(L"mml_vContactSheetParams", vec, false);
         }
     }
     InitNode(owner, a2, node, a6);
@@ -434,8 +435,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     while (i < count)
     {
         ObjectNodeBlueprint *bp = children[i];
-        ObjectNode *child = bp->Instantiate(cursor, a2, owner, a4,
-                                            a5, a6);
+        ObjectNode *child = bp->Instantiate(cursor, a2, owner, a4, a5, a6);
         if (child != 0)
         {
             node->AddChild(child);
@@ -453,10 +453,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 }
 
 // FUNCTION: 0x005613D0
-GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate(char **cursor, void *a2,
-                                                                                            Object *owner, Object *a4,
-                                                                                            ObjectBlueprint *a5,
-                                                                                            Graphics::GraphicsDriver *a6)
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate(
+    char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
 {
     if ((flags130 & 1) != 0)
     {
@@ -550,7 +548,7 @@ inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *
 namespace GraphicsStructures
 {
 static inline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Vector4f &edgeCB,
-                                     const Math::Vector4f &edgeAB)
+                              const Math::Vector4f &edgeAB)
 {
     const float &qy = edgeCB.y, &pz = edgeAB.z;
     const float &qz = edgeCB.z, &py = edgeAB.y;
@@ -582,7 +580,7 @@ void ObjectNodeEmitterBlueprint::FinishLoading()
         return;
 
     mesh->normals.SetSize(vertices);
-    Array<Math::Vector4f> faceNormals(0);
+    Array<Vector3f> faceNormals(0);
     ECBase::ECDynArray<ECBase::ECDynArray<unsigned> > adjacency(0);
     faceNormals.SetSize(triangles);
     adjacency.resize(vertices);
@@ -597,18 +595,18 @@ void ObjectNodeEmitterBlueprint::FinishLoading()
         adjacency[ib].FindOrAppend(i);
         adjacency[ic].FindOrAppend(i);
 
-        Array<Math::Vector4f> &positions = mesh->verts;
-        edgeAB.v = _mm_sub_ps(positions[ia].v, positions[ib].v);
-        edgeCB.v = _mm_sub_ps(positions[ic].v, positions[ib].v);
+        Array<Vector3f> &positions = mesh->verts;
+        edgeAB.v = _mm_sub_ps(positions[ia].simd, positions[ib].simd);
+        edgeCB.v = _mm_sub_ps(positions[ic].simd, positions[ib].simd);
         CrossEdges(faceOrVertexNormal, edgeCB, edgeAB);
-        faceNormals[i].v = Vector3::Normalized(&unitNormal, &faceOrVertexNormal)->v;
+        faceNormals[i].simd = Vector3::Normalized(&unitNormal, &faceOrVertexNormal)->v;
     }
 
     for (unsigned i = 0; i < mesh->verts.size; ++i)
     {
         faceOrVertexNormal.v = zero.v;
         for (unsigned j = 0; j < adjacency[i].size(); ++j)
-            faceOrVertexNormal.v = _mm_add_ps(faceOrVertexNormal.v, faceNormals[adjacency[i][j]].v);
+            faceOrVertexNormal.v = _mm_add_ps(faceOrVertexNormal.v, faceNormals[adjacency[i][j]].simd);
         reinterpret_cast<Vector3 *>(&mesh->normals[i])
             ->FromVector4Homogeneous(reinterpret_cast<Math::VectorUA4f *>(&edgeCB)->SetFromVector3W(
                 &Vector3::Normalized(&unitNormal, &faceOrVertexNormal)->x, 0.0f));

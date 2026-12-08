@@ -85,7 +85,6 @@ class StructReader
     GenericRef *GetValueRefById(GenericRef *out, unsigned int fieldId);
     __declspec(noalias) const wchar_t *ReadStringPtr(Field *field, const wchar_t **defaultValue);
     const wchar_t *ReadStringById(unsigned int id, const wchar_t **defaultString);
-    ListReader ReadList(Field *field);
     ListReader *ReadList(ListReader *out, Field *field);
     ListReader *ReadListById(ListReader *out, unsigned int fieldId);
     bool HasField(unsigned int fieldId);
@@ -124,7 +123,7 @@ class StructReader
                                                              void *defaultValue); // 0x00589D70
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue);
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
-                                                         const Math::Vector4f &fallback); // 0x00587F20
+                                     const Math::Vector4f &fallback); // 0x00587F20
     __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
                                                              const float *defaultValue); // 0x00588290
     __declspec(noalias) ListPtr *GetListPtrById(ListPtr *__restrict out, unsigned int id);

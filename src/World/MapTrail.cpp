@@ -85,7 +85,8 @@ void MapTrail::LoadFromResource(Gff4::StructReader *resourceStruct)
     primaryPinTag = reader->ReadWStringById(0x5dcf, ECBase::ECString());
     secondPinTag = reader->ReadWStringById(0x5dd0, ECBase::ECString());
 
-    Gff4::ListReader list = reader->ReadList(reader->GetTemplateView().FindFieldById(0x5dd1));
+    Gff4::ListReader list;
+    reader->ReadList(&list, reader->GetTemplateView().FindFieldById(0x5dd1));
     for (unsigned int i = 0; i < (list.first ? *list.first : 0u); ++i)
     {
         Gff4::StructReader s = list.GetStructElement(i);
