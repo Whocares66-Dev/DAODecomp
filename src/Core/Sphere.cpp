@@ -26,7 +26,6 @@ namespace Renderer
 namespace ShadowMaps
 {
 
-
 } // namespace ShadowMaps
 
 class RenderContext;
@@ -131,15 +130,9 @@ void Math::Sphere::TransformPositionInPlace(float *matrix)
     center.v = res.v;
 }
 
-// From src/Rendering/0x0053DF30_RandomSignedUnitFloat.cpp
-// Candidate for 0x0053DF30 RandomSignedUnitFloat.
-
-extern unsigned int g_randomState; // 0x00C31994
-
 namespace GraphicsStructures
 {
 extern unsigned int ClothWindRandomSeed;
-
 
 } // namespace GraphicsStructures
 

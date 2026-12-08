@@ -356,12 +356,6 @@ template <> inline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArr
 {
 }
 
-// From src/Core/0x0053DEF0_RandomUnitFloat.cpp
-// Candidate for 0x0053DEF0 RandomUnitFloat. Check: python tools/daocheck.py
-// <this file>
-
-extern unsigned int g_randomState;
-
 // FUNCTION: 0x0070A9B0
 int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
 {

@@ -320,3 +320,23 @@ Totals now: 33,625 positions; 7,187 impossible (conventions 3,445, `__FILE__` 88
 41 forced (9 debug bucket, 30 library, 2 marker); 26,398 unconstrained; 3 conflicts (CRT, unchanged). PROVEN objects
 (both ends forced, no free position inside) still 2. Maximal runs of adjacent functions with every position between
 them impossible: 131 runs of 2+ functions holding 7,318 functions (was 111 / 5,726), largest 765.
+
+## 8. File statics
+
+A global whose users only match when it is a file `static` had internal linkage, so every function that references it
+was compiled in one object; and since the link lays each object's code out as one run, so was every function between
+them in exe order. VC8 knows that no pointer store and no external call can reach a `static` whose address is never
+taken (binding it to a reference parameter of an inline helper takes it), and schedules its loads and stores
+accordingly; as an `extern` the same source keeps them in program order.
+
+- `g_randomState` 0x00C31994: its 28 references lie in nine functions 0x0053DEF0..0x005405E0 (RandomUnitFloat,
+  RandomSignedUnitFloat, RandomBelow, the four spawn-volume `Sample`s, `ObjectNodeEmitter::Birth` and `SpawnSplat`).
+  `SpawnSplat` issues the state store after the `imul` with the blueprint load before it only when the state is the
+  unit's `static`: as an `extern` it stays 10 bytes off at every declaration count. The unit is
+  `src/Rendering/AgeMapKey.cpp` (0x0053DEF0 on, with the functions between: `Vector3::RotateAboutAxis`,
+  `EmitterParameters`'s constructor, `Splat::Splat`, `EmitterUpdateTask::Execute`); `SpawnVolumeSphere.cpp` and
+  `EmitterParameters.cpp` are gone. `RandomUnitFloat` is `inline` there: `SpawnVolumeSphere::Sample` expands it and
+  `ComputeSpawnCount` calls it, which emits the out-of-line copy the other objects call. Functions before 0x0053DEF0
+  (`ObjectNodeEmitter.cpp`) are not proven to belong to it. The spawn-volume samples that copy the state into a local
+  (`unsigned st = g_randomState; ... g_randomState = st;`) keep that form: the exe holds the state in a register across
+  out-of-line calls, which VC8 does not do for a global, static or not.

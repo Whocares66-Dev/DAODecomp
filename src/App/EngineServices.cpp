@@ -218,12 +218,6 @@ void EngineServices::LaunchProcess(const ECBase::ECString &app, const ECBase::EC
 // From src/Core/0x004CA9A0_Crc32Wide.cpp
 extern const unsigned int g_crc32Table[256];
 
-// From src/Core/0x0053DEF0_RandomUnitFloat.cpp
-// Candidate for 0x0053DEF0 RandomUnitFloat. Check: python tools/daocheck.py
-// <this file>
-
-extern unsigned int g_randomState;
-
 // The script variable name entry registered under key in a name table (the global table when table is null),
 // or the default entry.
 // FUNCTION: 0x004C08D0

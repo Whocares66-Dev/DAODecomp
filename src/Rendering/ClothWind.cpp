@@ -34,7 +34,6 @@ namespace Renderer
 namespace ShadowMaps
 {
 
-
 } // namespace ShadowMaps
 class RenderContext;
 
@@ -210,11 +209,6 @@ namespace Homogeneous
 using Math::Vector4f;
 
 } // namespace Homogeneous
-// From src/Rendering/0x0053DF30_RandomSignedUnitFloat.cpp
-// Candidate for 0x0053DF30 RandomSignedUnitFloat.
-
-extern unsigned int g_randomState; // 0x00C31994
-
 namespace GraphicsStructures
 {
 extern unsigned int ClothWindRandomSeed;
