@@ -265,7 +265,7 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
     bool busy = true;
     while (busy)
     {
-        busy = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->IsInScene();
+        busy = Graphics::GetCurrentDriver()->IsInScene();
         if (busy)
         {
             sleepFn(10);
@@ -596,8 +596,8 @@ void Eclipse::PlatformWin32::HoldCursor()
         ECInput::RawInputWin32 *raw =
             (ECInput::RawInputWin32 *)Input::DeviceStates::Get()->GetRawInputDevice();
         RECT rc;
-        int curX = const_cast<int &>(raw->cursorX);
-        int curY = const_cast<int &>(raw->cursorY);
+        int curX = raw->cursorX;
+        int curY = raw->cursorY;
         rc.top = ((curY - cr.bottom) - half) + cr.top;
         rc.left = curX + wr.left + half;
         rc.top += wr.bottom;
