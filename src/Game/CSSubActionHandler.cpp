@@ -1554,7 +1554,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         v.outPos.x = 0.0f;
         v.outPos.y = 0.0f;
         v.outPos.z = 0.0f;
-        int ok = area->GetSafeLocation(reinterpret_cast<Math::Vector4f *>(&v.pos), 5.0f, creature->Movement(), 0,
+        int ok = area->GetSafeLocation(&v.pos, 5.0f, creature->Movement(), 0,
                                        &v.outPos, true, 1, 0.0f);
         if (ok != 1)
             return -1;
