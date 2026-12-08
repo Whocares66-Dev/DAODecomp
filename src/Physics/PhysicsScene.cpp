@@ -428,7 +428,7 @@ bool Physics::PhysicsScene::RaycastAnySegment(const float *origin, const float *
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    __declspec(align(16)) Math::Vector4f d;
+    Math::Vector4f d;
     __m128 a = *(__m128 *)origin;
     d.v = _mm_sub_ps(*(__m128 *)end, a);
     float sq = (d.x * d.x + d.y * d.y) + d.z * d.z;
@@ -2859,7 +2859,7 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    __declspec(align(16)) Math::Vector4f d;
+    Math::Vector4f d;
     __m128 a = *(const __m128 *)start;
     d.v = _mm_sub_ps(*(const __m128 *)end, a);
     float len2 = (d.x * d.x + d.y * d.y) + d.z * d.z;
@@ -2874,7 +2874,7 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
             return false;
         }
         {
-            __declspec(align(16)) Math::Vector4f nd;
+            Math::Vector4f nd;
             NxRay ray(ToNxVec3(start),
                       ToNxVec3(&::Vector3::DivideScalar(&nd, &d, len)->x));
             NxGroupsMask f;
@@ -2910,7 +2910,7 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
     const float *a = origin;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    __declspec(align(16)) Math::Vector4f d;
+    Math::Vector4f d;
     SubtractVec(d.v, *(const __m128 *)a, *(const __m128 *)b);
     float len2 = d.x * d.x + d.y * d.y + d.z * d.z;
     if (len2 <= Math::EPSILON)
@@ -2920,7 +2920,7 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
         if (len <= Math::EPSILON)
             return;
         {
-            __declspec(align(16)) Math::Vector4f scaled;
+            Math::Vector4f scaled;
             NxRay ray(ToNxVec3(a),
                       ToNxVec3(&::Vector3::DivideScalar(&scaled, &d, len)->x));
             NxGroupsMask filter;
