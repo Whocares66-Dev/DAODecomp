@@ -699,9 +699,9 @@ SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned int low, u
 // FUNCTION: 0x006CCF30
 HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
     : timestampLow(static_cast<unsigned int>(time)), timestampHigh(static_cast<int>(time >> 32)), m60(0),
-      m70(ECBase::ECString()), m98(name), mB4(static_cast<const TlkString &>(LocString())), mE8(0),
-      mF8(static_cast<const TlkString &>(LocString())), m12C(static_cast<const TlkString &>(LocString())),
-      m160(static_cast<const TlkString &>(LocString())), m194(ECBase::ECString()), m1BC(ECBase::ECString()),
+      m70(ECBase::ECString()), m98(name), mB4(LocString()), mE8(0),
+      mF8(LocString()), m12C(LocString()),
+      m160(LocString()), m194(ECBase::ECString()), m1BC(ECBase::ECString()),
       m1E4(ECBase::ECString()), m20C(ECBase::ECString())
 {
     AddNamedMember(L"Level", &m60);
@@ -759,13 +759,16 @@ inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileIn
 
 // FUNCTION: 0x006CD910 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
+typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                             SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
+    SmartObjectAttributes;
+
 // FUNCTION: 0x006CD940
 template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue()
 {
     SaveFileInfo **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
+    SmartObjectAttributes *attributes = *p;
+    return attributes;
 }
 
 // FUNCTION: 0x006CDA00 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -784,9 +787,8 @@ inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *
 template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue()
 {
     HeroInfo **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
+    SmartObjectAttributes *attributes = *p;
+    return attributes;
 }
 
 // FUNCTION: 0x006CDB40 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
