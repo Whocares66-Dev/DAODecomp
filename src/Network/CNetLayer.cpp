@@ -32,7 +32,7 @@ extern const unsigned int DAT_00B58E10;
 
 extern const unsigned int DAT_00B58E14;
 
-extern const unsigned char DAT_00B58E1C;
+extern const unsigned int DAT_00B58E1C;
 
 extern const int DAT_00B58E2C;
 

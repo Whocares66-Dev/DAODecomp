@@ -32,7 +32,7 @@ extern const unsigned short DAT_00B58EA8;
 extern const unsigned int DAT_00B58E08;
 extern const unsigned int DAT_00B58E10;
 extern const unsigned int DAT_00B58E18;
-extern const unsigned char DAT_00B58E1C;
+extern const unsigned int DAT_00B58E1C;
 extern const unsigned int DAT_00B58E20;
 
 typedef ECBase::ECList<unsigned short>::Cursor ReceiveCursor;

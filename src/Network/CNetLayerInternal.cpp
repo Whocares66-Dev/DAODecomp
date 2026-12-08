@@ -698,7 +698,7 @@ extern const unsigned int DAT_00B58E14 = 3U;
 
 extern const unsigned int DAT_00B58E18 = 0U;
 
-extern const unsigned char DAT_00B58E1C = 1;
+extern const unsigned int DAT_00B58E1C = 1U;
 
 extern const unsigned int DAT_00B58E20 = 2U;
 
