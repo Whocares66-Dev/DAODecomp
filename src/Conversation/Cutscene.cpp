@@ -1858,27 +1858,7 @@ void WStringArray::Resize(unsigned int count)
 
 // FUNCTION: 0x007CEE30 ECBase::ECDynArray<EC::Cutscene::Actor::Action*>::At
 
-// From src/Conversation/0x007CEE60_DoubleArray_Resize.cpp
-// FUNCTION: 0x007CEE60
-template <> void FixedArray<double>::Resize(unsigned int n)
-{
-    if (n > 0)
-    {
-        double *dst = new double[n]();
-        unsigned int m = (n < count) ? n : count;
-        for (unsigned int i = 0; i < m; ++i)
-        {
-            dst[i] = static_cast<double *>(data)[i];
-        }
-        ECMemory::Free(data);
-        data = dst;
-        count = n;
-    }
-    else
-    {
-        ((Core::PointerArray *)this)->Free();
-    }
-}
+// FUNCTION: 0x007CEE60 FixedArray<double>::Resize
 
 // The string array's destructor (a jump to Clear), emitted out of line.
 // FUNCTION: 0x007CEFB0 WStringArray::~WStringArray

@@ -2468,33 +2468,6 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *input)
     return 0;
 }
 
-// Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
-template <> inline void FixedArray<void *>::Resize(unsigned int count)
-{
-    if (count > 0)
-    {
-        void **dst = new void *[count]();
-        unsigned int n = this->count;
-        if (count < this->count)
-            n = count;
-        unsigned int i = 0;
-        if (n > 0)
-        {
-            do
-            {
-                dst[i] = Data()[i];
-                ++i;
-            } while (i < n);
-        }
-        ::operator delete(data);
-        data = dst;
-        this->count = count;
-    }
-    else
-    {
-        Free();
-    }
-}
 
 // FUNCTION: 0x007500D0
 void CCPlaceable::RestoreState()
