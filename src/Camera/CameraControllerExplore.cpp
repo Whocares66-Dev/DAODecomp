@@ -8,6 +8,7 @@
 #include "EclipseGame.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
+#include "AreaObjectsIterator.h"
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 
@@ -113,7 +114,6 @@ inline Math::Plane::~Plane()
 {
 }
 
-unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 static __forceinline float Len2(Vector3 v)
 {

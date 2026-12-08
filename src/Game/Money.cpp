@@ -89,12 +89,12 @@ Money::~Money()
 // The original hashes each member name through a reference to the caller's
 // temporary: an inline helper called with a literal (a named local would get a
 // /GS buffer cookie).
-static inline void RegisterNamedMember(Money *self, const ECBase::ECString &name, void *attr)
+static inline void RegisterNamedMember(Money *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int h = Crc32Wide((void *)name.c_str(), name.size());
     SmartData::IAttribute *a = self;
     a->AddMember(h, attr);
-    a->SetMemberName((ECBase::ECString *)&name, h);
+    a->SetMemberName(&name, h);
 }
 
 // FUNCTION: 0x007CA240

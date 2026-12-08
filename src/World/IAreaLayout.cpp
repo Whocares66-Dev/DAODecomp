@@ -50,6 +50,7 @@
 #include "ResourceHandle.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
+#include "SpeedTree.h"
 
 template <> Map<int, int>::Tree::iterator Map<int, int>::Tree::find(const int &);
 
@@ -69,13 +70,11 @@ extern int g_chunkTeleportLoading;
 
 namespace SpeedTree
 {
-void __cdecl SetAllocator();
 
 }
 
 namespace EC
 {
-void GetRoomResourceSizes(int mode, ECBase::ECString *name, bool layoutChunk, int *size, int *gpuSize);
 
 }
 

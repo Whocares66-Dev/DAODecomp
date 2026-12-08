@@ -51,8 +51,8 @@ template <class A> struct IndexedPointerObjectTraits
 template <class A> class IndexedPointerMemberLookup
 {
   public:
-    void *GetMemberName(A *array, unsigned int index);
-    int GetMemberId(void *name); // 0x007268E0: the name text as a signed number
+    ECBase::ECString *GetMemberName(A *array, unsigned int index);
+    int GetMemberId(const ECBase::ECString *name); // 0x007268E0: the name text as a signed number
 
     static __forceinline void *FindMemberPolicy(A *array, unsigned int index)
     {
@@ -71,20 +71,20 @@ template <class A> class IndexedPointerMemberLookup
     {
         return index < array->size();
     }
-    static void AddMemberPolicy(A *, unsigned int, void *)
+    static void AddMemberPolicy(A *, unsigned int, SmartData::IAttribute *)
     {
     }
     static void RemoveMemberPolicy(A *, unsigned int)
     {
     }
-    static void SetMemberNamePolicy(A *, void *, unsigned int)
+    static void SetMemberNamePolicy(A *, const ECBase::ECString *, unsigned int)
     {
     }
-    static unsigned int GetMemberIdPolicy(A *, void *name)
+    static unsigned int GetMemberIdPolicy(A *, const ECBase::ECString *name)
     {
-        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
+        return static_cast<unsigned int>(name->WideToLongSigned());
     }
-    void *GetMemberNamePolicy(A *array, unsigned int index)
+    ECBase::ECString *GetMemberNamePolicy(A *array, unsigned int index)
     {
         return this->GetMemberName(array, index);
     }
@@ -118,7 +118,7 @@ template <class A> class IndexedPointerMemberLookup
 template <class A> class IndexedPointerMemberLookup<A *>
 {
   public:
-    void *GetMemberName(A *object, unsigned int index);
+    ECBase::ECString *GetMemberName(A *object, unsigned int index);
 
     static void *FindMemberPolicy(A **p, unsigned int index)
     {
@@ -142,20 +142,20 @@ template <class A> class IndexedPointerMemberLookup<A *>
         }
         return false;
     }
-    static void AddMemberPolicy(A **, unsigned int, void *)
+    static void AddMemberPolicy(A **, unsigned int, SmartData::IAttribute *)
     {
     }
     static void RemoveMemberPolicy(A **, unsigned int)
     {
     }
-    static void SetMemberNamePolicy(A **, void *, unsigned int)
+    static void SetMemberNamePolicy(A **, const ECBase::ECString *, unsigned int)
     {
     }
-    static unsigned int GetMemberIdPolicy(A **, void *name)
+    static unsigned int GetMemberIdPolicy(A **, const ECBase::ECString *name)
     {
-        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
+        return static_cast<unsigned int>(name->WideToLongSigned());
     }
-    void *GetMemberNamePolicy(A **p, unsigned int index)
+    ECBase::ECString *GetMemberNamePolicy(A **p, unsigned int index)
     {
         return this->GetMemberName(*p, index);
     }

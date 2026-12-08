@@ -1602,7 +1602,7 @@ void *__cdecl SmartData::NamedMemberLookup<
 
 // FUNCTION: 0x00407350
 template <>
-void *SmartData::NamedMemberLookup<
+ECBase::ECString *SmartData::NamedMemberLookup<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > >::
     GetMemberName(
         ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > *members,
@@ -1690,7 +1690,7 @@ void *SmartData::Attribute<
 }
 
 // FUNCTION: 0x00408260
-void *SmartData::Attribute<
+ECBase::ECString *SmartData::Attribute<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
     SmartData::NamedMemberLookup>::GetMemberName(unsigned int key)
 {
@@ -2471,7 +2471,7 @@ int Eclipse::UpdateTask::Execute(float step)
 
 // FUNCTION: 0x00413370
 void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                          SmartData::NamedMemberLookup>::AddMember(unsigned int key, void *member)
+                          SmartData::NamedMemberLookup>::AddMember(unsigned int key, SmartData::IAttribute *member)
 {
     GetValueAddress()->Insert(key, static_cast<IAttribute *>(member));
     NotifyObservers();
@@ -2479,11 +2479,11 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 
 // FUNCTION: 0x004133A0
 void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                          SmartData::NamedMemberLookup>::SetMemberName(void *name, unsigned int key)
+                          SmartData::NamedMemberLookup>::SetMemberName(const ECBase::ECString *name, unsigned int key)
 {
     unsigned int k = key;
     static_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
-        .TryInsert(&k, *static_cast<ECBase::ECString *>(name));
+        .TryInsert(&k, *name);
 }
 
 // String::TextToInt, String::IntToText and Attribute<int>'s text sit in this object after

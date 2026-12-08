@@ -15,7 +15,7 @@ extern NullAttribute g_nullAttribute;
 template <class T> class ObjectIDArrayMemberLookup
 {
   public:
-    void *GetMemberName(T *array, unsigned int index);
+    ECBase::ECString *GetMemberName(T *array, unsigned int index);
 
     static void *FindMemberPolicy(T *, unsigned int)
     {
@@ -25,20 +25,20 @@ template <class T> class ObjectIDArrayMemberLookup
     {
         return index < array->size();
     }
-    static void AddMemberPolicy(T *, unsigned int, void *)
+    static void AddMemberPolicy(T *, unsigned int, SmartData::IAttribute *)
     {
     }
     static void RemoveMemberPolicy(T *, unsigned int)
     {
     }
-    static void SetMemberNamePolicy(T *, void *, unsigned int)
+    static void SetMemberNamePolicy(T *, const ECBase::ECString *, unsigned int)
     {
     }
-    static unsigned int GetMemberIdPolicy(T *, void *name)
+    static unsigned int GetMemberIdPolicy(T *, const ECBase::ECString *name)
     {
-        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
+        return static_cast<unsigned int>(name->WideToLongSigned());
     }
-    void *GetMemberNamePolicy(T *array, unsigned int index)
+    ECBase::ECString *GetMemberNamePolicy(T *array, unsigned int index)
     {
         return this->GetMemberName(array, index);
     }
@@ -64,7 +64,7 @@ template <>
 void *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
                 ObserverNotification>::FindMember(unsigned int);
 template <>
-void *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
+ECBase::ECString *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
                 ObserverNotification>::GetMemberName(unsigned int);
 template <>
 void Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,

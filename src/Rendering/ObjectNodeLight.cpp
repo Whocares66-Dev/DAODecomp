@@ -11,13 +11,11 @@
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
+#include "Math/Math.h"
 class IRoomLayout;
 
 namespace Math
 {
-float __cdecl ReciprocalNR(float x);
-float __cdecl FastSqrt(float x);
-inline __declspec(noinline) float __cdecl FastSqrtNoRefine(float x);
 } // namespace Math
 
 static inline double AbsSum2(float a, float b)

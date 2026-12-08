@@ -78,8 +78,8 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
+#include "GUI/GUIPaperdoll.h"
 
-bool IsLogSuppressed();
 
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
@@ -109,7 +109,7 @@ static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     SmartData::IAttribute *tokens = &manager->tokens;
-    manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    manager->ClearObject(tokens->GetMemberId(&name));
 }
 
 #include "ExitToStartMenuMessage.h"
@@ -835,15 +835,15 @@ static inline void RegisterControllerToken(const ECBase::ECString &name, GameMod
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     unsigned hash = Crc32Wide(name.c_str(), name.size());
     manager->SetObject(hash, controller);
-    static_cast<SmartData::IAttribute &>(manager->tokens).SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+    static_cast<SmartData::IAttribute &>(manager->tokens).SetMemberName(&name, hash);
 }
 
 static inline void RegisterControllerMember(SmartData::IAttribute &owner, const ECBase::ECString &name,
-                                                   void *member)
+                                                   SmartData::IAttribute *member)
 {
     unsigned hash = Crc32Wide(name.c_str(), name.size());
     owner.AddMember(hash, member);
-    owner.SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+    owner.SetMemberName(&name, hash);
 }
 
 // FUNCTION: 0x00641870

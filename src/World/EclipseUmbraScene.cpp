@@ -29,6 +29,7 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "dao_vc8_intrin.h"
 #include "Graphics/ISceneInstance.h"
+#include "SpeedTree.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
@@ -80,7 +81,6 @@ inline Math::AABB &Math::AABB::operator=(const AABB &source)
 
 namespace SpeedTree
 {
-void SetCameraAndLodFactor(Graphics::ICamera *camera);
 
 } // namespace SpeedTree
 

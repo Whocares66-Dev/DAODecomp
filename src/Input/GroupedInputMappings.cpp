@@ -709,7 +709,7 @@ void Eclipse::GroupedInputMappings::ClearKeys()
 // built from its literal.
 static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
 {
-    attr->RemoveMember(attr->GetMemberId((void *)&name));
+    attr->RemoveMember(attr->GetMemberId(&name));
 }
 
 // FUNCTION: 0x00893E80
@@ -744,7 +744,7 @@ inline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::M
 
 // From src/Input/0x00894140_Eclipse_GroupedInputMappings_GroupedInputs_GroupedInputs.cpp
 // The member names reach the table as temporaries built from their literals.
-static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, void *member, ECBase::ECString name)
+static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, SmartData::IAttribute *member, ECBase::ECString name)
 {
     const unsigned int crc = Crc32Wide(const_cast<wchar_t *>(name.c_str()), name.size());
     owner->AddMember(crc, member);
@@ -891,7 +891,7 @@ static inline Eclipse::GroupedInputMappings *RegistrySelf()
 static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x008949F0

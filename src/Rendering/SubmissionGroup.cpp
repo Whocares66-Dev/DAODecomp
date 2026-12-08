@@ -76,7 +76,7 @@ void Renderer::SubmissionGroup::ClearObjects()
 }
 
 // FUNCTION: 0x0046EAA0
-void Renderer::SubmissionGroup::Render(void *ctx)
+void Renderer::SubmissionGroup::Render(RenderContext *ctx)
 {
     if (!unk3c)
         return;
@@ -204,12 +204,12 @@ Renderer::SubmissionGroup::~SubmissionGroup()
 
 // From src/Rendering/0x0046EF40_Renderer_SubmissionGroup_Classify.cpp
 // FUNCTION: 0x0046EF40
-bool Renderer::SubmissionGroup::Classify(void *node)
+bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
 {
     ExclusionDirective **begin;
     ExclusionDirective **end;
     ((ECBase::ECDynArray<ExclusionDirective *> *)&unk10)->GetRange(&begin, &end);
-    Graphics::IRenderableNode *item = static_cast<Graphics::IRenderableNode *>(node);
+    Graphics::IRenderableNode *item = node;
     for (ExclusionDirective **it = begin; it != end; ++it)
     {
         if ((*it)->f04(item) == true)

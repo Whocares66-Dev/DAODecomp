@@ -3,17 +3,23 @@
 extern "C" void _ReadWriteBarrier();
 extern "C" void __cdecl _invalid_parameter_noinfo();
 #pragma intrinsic(_ReadWriteBarrier)
+#include "ECBase/ECDynArray.h"
+namespace Graphics
+{
+class IRenderableNode;
+}
 
 namespace Renderer
 {
+class RenderContext;
 class SubmissionQueue
 {
   public:
     virtual ~SubmissionQueue(); // slot 0, 0x0046D250
-    virtual void AddAll(void *items) = 0;
-    virtual void Submit(void *item) = 0;
-    virtual void Remove(void *objects) = 0;
-    virtual void Render(void *drawContext) = 0;
+    virtual void AddAll(ECBase::ECDynArray<Graphics::IRenderableNode *> *items) = 0;
+    virtual void Submit(Graphics::IRenderableNode *item) = 0;
+    virtual void Remove(ECBase::ECDynArray<Graphics::IRenderableNode *> *objects) = 0;
+    virtual void Render(RenderContext *drawContext) = 0;
     virtual void Clear() = 0;
     SubmissionQueue(int type);
     static void *Create(int type);
@@ -23,9 +29,10 @@ class SubmissionQueue
     }; // +0x4
   protected:
     // The base slot is pure; concrete queues fold this implementation together.
-    __forceinline void AddAllItems(void *items)
+    __forceinline void AddAllItems(ECBase::ECDynArray<Graphics::IRenderableNode *> *items)
     {
-        void **first = ((void ***)items)[1];
+        Graphics::IRenderableNode **first = items->RawFirst();
+        Graphics::IRenderableNode **last = items->RawLast();
         int count;
         if (first == 0)
         {
@@ -33,24 +40,25 @@ class SubmissionQueue
         }
         else
         {
-            count = ((int)((char *)((void ***)items)[2] - (char *)first)) >> 2;
+            count = ((int)((char *)last - (char *)first)) >> 2;
         }
         _ReadWriteBarrier();
-        if (first != 0 && ((unsigned)(((void ***)items)[2] - first) > 0))
+        Graphics::IRenderableNode **data;
+        if (first != 0 && ((unsigned)(last - first) > 0))
         {
-            if (first > ((void ***)items)[2])
+            if (first > last)
                 _invalid_parameter_noinfo();
-            if (first >= ((void ***)items)[2])
+            if (first >= last)
                 _invalid_parameter_noinfo();
-            items = first;
+            data = first;
         }
         else
         {
-            items = 0;
+            data = 0;
         }
         for (unsigned i = 0; i < (unsigned)count; ++i)
         {
-            Submit(((void **)items)[i]);
+            Submit(data[i]);
         }
     }
 };

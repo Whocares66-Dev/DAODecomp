@@ -10,7 +10,6 @@
 #include "GdaStore.h"
 #include "ModuleResourceManager.h"
 
-bool IsLogSuppressed();
 
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
@@ -35,6 +34,7 @@ bool IsLogSuppressed();
 #include <utility>
 #include "LocString.h"
 #include "ECBase/ECDynArrayOps.h"
+#include "GUI/GUIPaperdoll.h"
 
 typedef SaveGame::AddInNames AddInPair;
 

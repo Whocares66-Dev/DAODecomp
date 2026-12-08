@@ -6,6 +6,7 @@
 #include "ECBase/ECString.h"
 #include "CraftItemMessage.h"
 #include "Messages/DataStream.h"
+#include "CharGen.h"
 
 Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
 
@@ -112,7 +113,6 @@ extern wchar_t *s_rimNames[2];
 
 extern unsigned s_rimCount;
 
-void ReleaseRims();
 
 } // namespace CharGen
 
@@ -308,7 +308,7 @@ template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 };
 } // namespace
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -333,9 +333,9 @@ template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue(
 // FUNCTION: 0x00726840 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007268E0
-template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(void *name)
+template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(const ECBase::ECString *name)
 {
-    return static_cast<ECBase::ECString *>(name)->WideToLongSigned();
+    return name->WideToLongSigned();
 }
 
 // FUNCTION: 0x007268F0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberName

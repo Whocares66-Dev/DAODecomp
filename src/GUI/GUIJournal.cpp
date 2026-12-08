@@ -13,7 +13,7 @@ static inline void RegisterJournalToken(GUI::GUIJournal *journal, const ECBase::
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     unsigned int hash = Crc32Wide(name.c_str(), name.size());
     manager->SetObject(hash, journal);
-    manager->tokens.SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+    manager->tokens.SetMemberName(&name, hash);
 }
 
 static inline void RegisterJournalAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
@@ -21,7 +21,7 @@ static inline void RegisterJournalAttribute(SmartData::IAttribute *attributes, S
 {
     unsigned int hash = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(hash, member);
-    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+    attributes->SetMemberName(&name, hash);
 }
 
 // FUNCTION: 0x00707CB0

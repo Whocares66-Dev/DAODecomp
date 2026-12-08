@@ -3,6 +3,7 @@
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
 #include "MessageRegistry.h"
+#include "ECResMan.h"
 
 // File-scope constants in .rdata (0x00AED66C..0x00AED67F).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -120,7 +121,6 @@ extern CClientExoApp *g_clientExoApp;
 
 namespace ECResMan
 {
-void __cdecl ReloadChangedResources(bool flag);
 
 } // namespace ECResMan
 unsigned int __cdecl Crc32Wide(const unsigned char *data, int length);
@@ -256,8 +256,6 @@ bool ContentManager::OpenRedeemCodePage()
 // FUNCTION: 0x004A97F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
 
-
-
 namespace
 {
 template <class T> struct ContentIteratorTraits
@@ -298,7 +296,7 @@ template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue(
     return ContentIteratorTraits<T>::GetValue(view, index);
 }
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     (void)array;
     static ECBase::ECString s_name;
@@ -844,7 +842,7 @@ void ContentManager::RemoveDownloadingContent(ECBase::ECString *contentId)
 
 // From src/Data/0x004AB890_SmartData_IAttribute_AddMember.cpp
 // FUNCTION: 0x004AB890
-void SmartData::IAttribute::AddMember(unsigned int key, void *value)
+void SmartData::IAttribute::AddMember(unsigned int key, SmartData::IAttribute *value)
 {
     this->NotifyObservers();
 }

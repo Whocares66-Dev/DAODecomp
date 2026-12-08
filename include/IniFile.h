@@ -17,3 +17,6 @@ class IniFile
     ListWithDefault sections; // +0x1C: ListWithDefault; Clear pops its list until
                               // the size at +0x24 is 0
 };
+
+// Free functions defined in IniFile.cpp, declared here once for all users.
+int FUN_004E13D0();

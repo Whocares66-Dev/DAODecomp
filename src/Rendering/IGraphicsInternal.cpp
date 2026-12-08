@@ -33,7 +33,6 @@
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/SubmissionQueueNULL.h"
 
-bool IsLogSuppressed();
 
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
@@ -48,8 +47,14 @@ bool IsLogSuppressed();
 #include "Graphics/TextureInternal.h"
 #include "dao_vc8_intrin.h"
 #include "GUI/GUISystem.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GraphicsStructures.h"
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "SpeedTree.h"
+#include "TexManager.h"
 
-void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
+ // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
 extern unsigned char g_gameRenderingEnabled;
 
@@ -68,14 +73,12 @@ bool g_fullscreen;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 
 namespace Renderer
 {
 class RenderContext;
-RenderContext *__cdecl GetViewState();
 
 void __cdecl SelectDepthPath();
 
@@ -93,17 +96,12 @@ void AutoDetectVideoSettings();
 
 void InitUmbra(bool toolset);
 
-Renderer *CreateRenderer(Graphics::GraphicsDriver *, HWND__ *, void *, int, int, int, int, int, int, int, bool);
-
-Renderer *CreateOverlayRenderer(Renderer *);
 
 } // namespace Renderer
 
 namespace Graphics
 {
-void SetForceSimplePixelShader(bool value);
 
-void __cdecl SelectRenderThreadDriver(bool threaded);
 
 } // namespace Graphics
 
@@ -111,20 +109,6 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
-void AdvanceFrameStamp();
-
-void ShutdownPrimitives();
-
-void CreateParticleVertexPools();
-
-void DestroyParticleVertexPools();
-
-void InitializePrimitives(Graphics::GraphicsDriver *driver, Font *font, int segments);
-
-void __cdecl ResetParticleVertexPools();
-
-Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
-                                 bool flagA, bool flagB, float lifetime);
 
 Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
                                                            ECBase::ECDynArray<unsigned int> *colours, bool physics);
@@ -133,9 +117,7 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
 
 namespace TexManager
 {
-void EnableAsyncLoading();
 
-void EnableTexturePool();
 
 } // namespace TexManager
 static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
@@ -183,7 +165,6 @@ static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBa
 
 namespace Multithreading
 {
-void Yield();
 
 void __cdecl Sleep(unsigned int ms);
 
@@ -227,7 +208,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -244,8 +224,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
 
@@ -256,12 +234,9 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -796,7 +771,6 @@ namespace Graphics
 {
 class IRenderable;
 
-bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 
 } // namespace Graphics
 // FUNCTION: 0x005279D0

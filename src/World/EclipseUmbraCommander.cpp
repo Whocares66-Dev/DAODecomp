@@ -33,6 +33,7 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialSemantic.h"
+#include "Graphics.h"
 
 extern unsigned int g_multisampleRequest;
 
@@ -44,7 +45,6 @@ extern Renderer::RenderContext g_viewState;
 
 namespace Graphics
 {
-void SelectRenderThreadDriver(bool threaded);
 
 }
 

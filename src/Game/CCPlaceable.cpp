@@ -8,6 +8,10 @@
 #include "TlkString.h"
 #include "Core/ListQueue.h"
 #include "IGUISystem.h"
+#include "AI.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Math/Math.h"
+#include "SaveSchema.h"
 class ItemRepository;
 struct AnimationRequest;
 struct Command;
@@ -215,11 +219,7 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
-void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
-
-void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 
@@ -380,13 +380,13 @@ __forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCa
 __forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    return tm->GetObject(tm->tokens.GetMemberId((void *)&name));
+    return tm->GetObject(tm->tokens.GetMemberId(&name));
 }
 
 __forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
@@ -489,13 +489,11 @@ static __forceinline float Range(float &t, const double &hi, const double &lo)
 
 namespace Geometry
 {
-bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);
 
 }
 
 namespace Math
 {
-int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
@@ -511,7 +509,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
 
@@ -523,7 +520,6 @@ template void list<unsigned int>::pop_front();
 
 } // namespace std
 
-bool IsLogSuppressed();
 
 namespace std
 {
@@ -1241,7 +1237,7 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
 
 // FUNCTION: 0x0074D3F0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *, unsigned int index)
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -1925,11 +1921,11 @@ typedef SmartData::Attribute<
     SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
     NamedMembersAttr;
 
-static __forceinline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name, void *attr)
+static __forceinline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int h = Crc32Wide(name.c_str(), name.size());
     table->AddMember(h, attr);
-    table->SetMemberName((ECBase::ECString *)&name, h);
+    table->SetMemberName(&name, h);
 }
 
 // FUNCTION: 0x0074EA90

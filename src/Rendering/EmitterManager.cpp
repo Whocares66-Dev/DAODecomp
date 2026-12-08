@@ -19,14 +19,13 @@
 #include "Physics/IPhysicsScene.h"
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsParticleActor.h"
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 
 namespace GraphicsStructures
 {
-void UnlockParticleVertexPools();
 
 struct ObjectNodeEmitter;
 
-void LockParticleVertexPools();
 
 } // namespace GraphicsStructures
 

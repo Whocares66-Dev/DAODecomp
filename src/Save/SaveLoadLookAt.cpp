@@ -14,6 +14,8 @@
 #include "GraphicsStructures/Object.h"
 #include "LookAt/AimInfo.h"
 #include "CRules.h"
+#include "AI.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 
 extern CRules *g_rules;
 
@@ -616,11 +618,9 @@ unsigned int LookAt::FillAttackTargetSlot(AimInfo *aimInfo)
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2OrNull(CCObject *object);
 
 }
 
-unsigned int RandomBelow(unsigned int limit);
 
 float RandomUnitFloat();
 

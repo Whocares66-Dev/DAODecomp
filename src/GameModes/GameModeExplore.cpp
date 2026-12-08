@@ -2,6 +2,7 @@
 
 #include "PCH/GamePCH.h"
 #include "Math/MathEpsilon.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -175,9 +176,6 @@ unsigned int g_selectedTarget = 0xffffffff;
 
 class WorldObject;
 
-unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
-
-unsigned int __cdecl RandomBelow(unsigned int max);
 
 // The visible x87 body lets VC8 preserve the original XMM load scheduling in
 // CastCursorRay / UpdateAim. Kept out of line, as in the executable.
@@ -256,13 +254,13 @@ static inline void DisplayGuiStatus(IGUISystem *gui, const ECBase::ECString &msg
 
 static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
 {
-    attr->RemoveMember(attr->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    attr->RemoveMember(attr->GetMemberId(&name));
 }
 
 static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(((SmartData::IAttribute *)&tm->tokens)->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    tm->ClearObject(((SmartData::IAttribute *)&tm->tokens)->GetMemberId(&name));
 }
 
 template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
@@ -270,14 +268,14 @@ template <class O> static inline void RegisterTokenObject(const ECBase::ECString
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
     tm->SetObject(h, object);
-    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
 }
 
-static inline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, void *member)
+static inline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, SmartData::IAttribute *member)
 {
     unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
     attr->AddMember(h, member);
-    attr->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    attr->SetMemberName(&name, h);
 }
 
 template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
@@ -2198,7 +2196,7 @@ inline AutoLevelUpMessage::AutoLevelUpMessage(int id) : value(id)
 static inline SmartData::SmartObject *FindTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    return manager->GetObject(manager->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x0070D760
@@ -4274,7 +4272,7 @@ GameModeExplore::GameModeExplore(int a, CameraRig *b)
     RegisterTokenObject(L"GameModeExplore", this);
     SmartData::IAttribute *selfAttr = static_cast<SmartData::IAttribute *>(this);
     RegisterNamedMember(selfAttr, L"GUITargetedPlayer", &s_guiTargetedPlayer);
-    RegisterNamedMember(selfAttr, L"InTargetingMode", &g_abilityTargeting);
+    RegisterNamedMember(selfAttr, L"InTargetingMode", &g_abilityTargeting.attr);
     RegisterNamedMember(selfAttr, L"TargetRadius", &s_targetRadius);
     RegisterNamedMember(selfAttr, L"CrossHairPosX", &s_crossHairPosX);
     RegisterNamedMember(selfAttr, L"CrossHairPosY", &s_crossHairPosY);

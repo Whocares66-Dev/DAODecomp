@@ -52,7 +52,7 @@ extern ECBase::ECString g_emptyString;
 
 // From src/Data/0x005C5F70_SmartData_TokenManager_SetRoot.cpp
 // FUNCTION: 0x005C5F70
-void SmartData::TokenManager::SetRoot(unsigned int key, void *attribute)
+void SmartData::TokenManager::SetRoot(unsigned int key, IAttribute *attribute)
 {
     tokens.AddMember(key, attribute);
 }
@@ -268,7 +268,7 @@ void SmartData::TokenManager::ListRootMemberNames(ECBase::ECDynArray<ECBase::ECS
     {
         for (MemberIterator it(lookups[i]); it.IsValid(); it.MoveNext())
         {
-            ECBase::ECString *name = (ECBase::ECString *)it.GetName();
+            ECBase::ECString *name = it.GetName();
             names.push_back(*name);
         }
     }

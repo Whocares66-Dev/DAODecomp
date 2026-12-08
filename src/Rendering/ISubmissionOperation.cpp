@@ -19,6 +19,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "Renderer/ShadowMaps.h"
+#include "Renderer/EclipseUmbraCommander.h"
 
 class EffectName : public ECBase::ECString
 {
@@ -40,7 +41,6 @@ struct SOMaterialSortNodes
 };
 
 class RenderContext;
-RenderContext *GetViewState();
 
 } // namespace Renderer
 
@@ -60,7 +60,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-bool IsEnabled();
 
 }
 
@@ -1018,9 +1017,8 @@ Renderer::ISubmissionOperation *__cdecl Renderer::ISubmissionOperation::Create(i
 }
 
 // FUNCTION: 0x00471CB0
-void Renderer::SubmissionStage::Submit(void *context)
+void Renderer::SubmissionStage::Submit(RenderContext *ctx)
 {
-    RenderContext *ctx = static_cast<RenderContext *>(context);
     if (submissionSwitch == 0 || submissionSwitch->IsEnabled())
     {
         switch (renderMode)

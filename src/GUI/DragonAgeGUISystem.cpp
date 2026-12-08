@@ -307,11 +307,11 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *sy
 } // namespace GUI
 namespace
 {
-inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
-    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    attributes->SetMemberName(&name, key);
 }
 
 } // namespace
@@ -3262,12 +3262,12 @@ template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMe
 }
 
 // FUNCTION: 0x0060C210
-template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMember(unsigned int id, void *member)
+template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMember(unsigned int id, SmartData::IAttribute *member)
 {
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
     {
-        object->AddMember(id, static_cast<void *const volatile &>(member));
+        object->AddMember(id, static_cast<SmartData::IAttribute *const volatile &>(member));
     }
     NotifyObservers();
 }
@@ -3284,7 +3284,7 @@ template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Remov
 }
 
 // FUNCTION: 0x0060C290
-template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(void *name, unsigned int key)
+template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(const ECBase::ECString *name, unsigned int key)
 {
     unsigned int id = *GetValueAddress();
     CCObject *object = g_clientExoApp->GetObjectById(id);
@@ -3296,7 +3296,7 @@ template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMe
 }
 
 // FUNCTION: 0x0060C2C0
-template <> unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberId(void *name)
+template <> unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberId(const ECBase::ECString *name)
 {
     CCObject *object = g_clientExoApp->GetObjectById(Get());
     if (object != 0)
@@ -3308,7 +3308,7 @@ template <> unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup
 }
 
 // FUNCTION: 0x0060C2F0
-template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberName(unsigned int key)
+template <> ECBase::ECString *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberName(unsigned int key)
 {
     CCObject *object = g_clientExoApp->GetObjectById(Get());
     if (object != 0)
@@ -4007,7 +4007,7 @@ template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 };
 } // namespace
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -4612,9 +4612,7 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLo
 
 namespace Messages
 {
-BindingTextRegistry *GetBindingTextRegistry();
 
-void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 } // namespace Messages
 static __forceinline Messages::ClassInfo *InlineInvokeCallbackGetType()

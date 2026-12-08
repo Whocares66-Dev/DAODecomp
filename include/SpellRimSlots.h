@@ -16,3 +16,9 @@ void WaitForTemplateRim(ECBase::ECString *name); // 0x007064F0
 void ReleaseById(unsigned int id);   // 0x00706EF0
 void OnScriptEvent(CScriptEvent *event);     // 0x00707000
 } // namespace SpellRimSlots
+
+// Free functions defined in SpellRimSlots.cpp, declared here once for all users.
+namespace SpellRimSlots
+{
+void ReleaseAll();
+} // namespace SpellRimSlots

@@ -37,13 +37,13 @@ class TokenManager
     {
         unsigned int hash = Crc32Wide(name.c_str(), name.size());
         SetObject(hash, object);
-        tokens.SetMemberName((void *)&name, hash);
+        tokens.SetMemberName(&name, hash);
     }
     void ClearObject(unsigned int hash); // 0x005C6710
     // the member table's slots on the roots: 0x005C5F70 AddMember and 0x005C5F80
     // RemoveMember called directly on the member, 0x005C5F90 FindMember through
     // IAttribute's slot-0 vcall thunk 0x006796E0
-    void SetRoot(unsigned int key, void *attribute);
+    void SetRoot(unsigned int key, IAttribute *attribute);
     void RemoveRoot(unsigned int key);
     void *FindRoot(unsigned int key);
     SmartObject *GetObject(unsigned int key);       // 0x005C6230: FindRoot(key), then its Get

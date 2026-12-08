@@ -853,13 +853,13 @@ __forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCa
 __forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    return tm->GetObject(tm->tokens.GetMemberId((void *)&name));
+    return tm->GetObject(tm->tokens.GetMemberId(&name));
 }
 
 __forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 __forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
@@ -6070,14 +6070,14 @@ class CCCreature;
 static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))) ==
+    return manager->GetObject(manager->tokens.GetMemberId(&name)) ==
            static_cast<SmartData::SmartObject *>(self);
 }
 
 static __forceinline void ClearAreaToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    manager->ClearObject(manager->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x0068A7E0

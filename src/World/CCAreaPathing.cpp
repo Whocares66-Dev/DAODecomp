@@ -4,6 +4,7 @@
 #include "ECBase/ECDynArray.h"
 #include "IRoomLayout.h"
 #include "ECBase/ECString.h"
+#include "CCAreaPathing.h"
 
 class CCCreature;
 

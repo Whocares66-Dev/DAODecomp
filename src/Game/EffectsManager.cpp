@@ -21,6 +21,7 @@
 #include "OnlineFeatures.h"
 #include "AnimBase.h"
 #include "Game/ScriptConstants.h"
+#include "GUI/GUIPaperdoll.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace
@@ -108,7 +109,6 @@ typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 
 
 extern CRules *g_rules;
 
-bool IsLogSuppressed();
 
 static void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
 {

@@ -15,6 +15,9 @@
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsScene.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/ShadowMaps.h"
+#include "SpeedTree.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
@@ -40,7 +43,6 @@ template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>:
 
 namespace Graphics
 {
-unsigned __int64 ParseMaterialCategories(const wchar_t *);
 
 }
 
@@ -94,7 +96,6 @@ namespace Graphics
 {
 bool g_fogOverrideEnabled;
 
-bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
 
 } // namespace Graphics
 
@@ -140,7 +141,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -158,8 +158,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -171,13 +169,10 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -225,7 +220,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 
@@ -663,7 +657,6 @@ namespace Graphics
 {
 class IRenderable;
 
-bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 
 } // namespace Graphics
 
@@ -1294,10 +1287,7 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
                 // Object's IBaseObject interface starts at +8.
                 if (((IBaseObject *)(objectBase + 8))->GetFlags() & 1)
                 {
-                    // IRenderable slot 1 (signature not settled in IRenderable.h) returns
-                    // the renderable's items
-                    typedef void *(__thiscall * ItemsFn)(IRenderable *);
-                    queue->AddAll(((ItemsFn)(*(void ***)(objectBase + 4))[1])((IRenderable *)(objectBase + 4)));
+                    queue->AddAll(((IRenderable *)(objectBase + 4))->GetRenderableNodes());
                 }
             }
         }

@@ -12,7 +12,7 @@ namespace Renderer
 class SubmissionQueueProgram : public SubmissionQueue
 {
   public:
-    virtual void AddAll(void *items)
+    virtual void AddAll(ECBase::ECDynArray<Graphics::IRenderableNode *> *items)
     {
         AddAllItems(items);
     }
@@ -26,15 +26,15 @@ class SubmissionQueueProgram : public SubmissionQueue
     static unsigned s_nextSerial;
     SubmissionQueueProgram();
     virtual ~SubmissionQueueProgram();
-    virtual void Submit(void *);
-    virtual void Remove(void *);
-    virtual void Render(void *);
+    virtual void Submit(Graphics::IRenderableNode *);
+    virtual void Remove(ECBase::ECDynArray<Graphics::IRenderableNode *> *);
+    virtual void Render(RenderContext *);
     virtual void Clear();
     void BumpVersion();
     void SetActiveList(unsigned);
     void RemoveObject(Graphics::IRenderableNode *);
     void DeleteGroups(bool);
-    void Classify(void *);
+    void Classify(Graphics::IRenderableNode *);
     SubmissionGroup *AddGroup();
     void Clear(bool);
     void RebuildFilteredPasses();

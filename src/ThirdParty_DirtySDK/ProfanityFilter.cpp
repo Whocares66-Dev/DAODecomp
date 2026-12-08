@@ -8,12 +8,10 @@
 
 namespace DirtySDK
 {
-int ds_stricmp(const char *, const char *);
 }
 
 namespace DirtySDK
 {
-int ds_snzprintf(char *, int, const char *, ...);
 }
 
 // Cancels an active filter slot, notifying the callback with type 3 and

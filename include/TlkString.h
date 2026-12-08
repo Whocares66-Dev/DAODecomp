@@ -107,7 +107,7 @@ bool Attribute<TlkString, L, S, N>::HasMember(unsigned int id)
 }
 
 template <template <class> class L, template <class> class S, class N>
-void Attribute<TlkString, L, S, N>::AddMember(unsigned int id, void *member)
+void Attribute<TlkString, L, S, N>::AddMember(unsigned int id, SmartData::IAttribute *member)
 {
     L<TlkString>::AddMemberPolicy(this->StoragePtr(), id, member);
     NotifyObservers();
@@ -121,19 +121,19 @@ void Attribute<TlkString, L, S, N>::RemoveMember(unsigned int id)
 }
 
 template <template <class> class L, template <class> class S, class N>
-void Attribute<TlkString, L, S, N>::SetMemberName(void *name, unsigned int id)
+void Attribute<TlkString, L, S, N>::SetMemberName(const ECBase::ECString *name, unsigned int id)
 {
     L<TlkString>::SetMemberNamePolicy(this->StoragePtr(), name, id);
 }
 
 template <template <class> class L, template <class> class S, class N>
-unsigned int Attribute<TlkString, L, S, N>::GetMemberId(void *name)
+unsigned int Attribute<TlkString, L, S, N>::GetMemberId(const ECBase::ECString *name)
 {
     return L<TlkString>::GetMemberIdPolicy(this->StoragePtr(), name);
 }
 
 template <template <class> class L, template <class> class S, class N>
-void *Attribute<TlkString, L, S, N>::GetMemberName(unsigned int id)
+ECBase::ECString *Attribute<TlkString, L, S, N>::GetMemberName(unsigned int id)
 {
     return this->GetMemberNamePolicy(this->StoragePtr(), id);
 }
@@ -184,7 +184,7 @@ template <template <class> class L, template <class> class S, class N> int *Attr
 }
 
 template <template <class> class L, template <class> class S, class N>
-bool Attribute<TlkString, L, S, N>::SetFromAttribute(void *other)
+bool Attribute<TlkString, L, S, N>::SetFromAttribute(SmartData::IAttribute *other)
 {
     IAttribute *o = static_cast<IAttribute *>(other);
     if (GetTypeTag() == o->GetTypeTag())

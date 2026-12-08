@@ -14,7 +14,7 @@ extern NullAttribute g_nullAttribute;
 template <class T> class ExplicitObjectIDMemberLookup
 {
   public:
-    void *GetMemberName(void *array, T index);
+    ECBase::ECString *GetMemberName(void *array, T index);
 
     static void *FindMemberPolicy(T *, unsigned int)
     {
@@ -24,20 +24,20 @@ template <class T> class ExplicitObjectIDMemberLookup
     {
         return false;
     }
-    static void AddMemberPolicy(T *, unsigned int, void *)
+    static void AddMemberPolicy(T *, unsigned int, SmartData::IAttribute *)
     {
     }
     static void RemoveMemberPolicy(T *, unsigned int)
     {
     }
-    static void SetMemberNamePolicy(T *, void *, unsigned int)
+    static void SetMemberNamePolicy(T *, const ECBase::ECString *, unsigned int)
     {
     }
-    static unsigned int GetMemberIdPolicy(T *, void *name)
+    static unsigned int GetMemberIdPolicy(T *, const ECBase::ECString *name)
     {
-        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
+        return static_cast<unsigned int>(name->WideToLongSigned());
     }
-    void *GetMemberNamePolicy(T *val, unsigned int id)
+    ECBase::ECString *GetMemberNamePolicy(T *val, unsigned int id)
     {
         return this->GetMemberName(val, static_cast<T>(id));
     }
