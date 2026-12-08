@@ -529,7 +529,7 @@ void SpeedTreeModel::BuildLeafVertexElements(unsigned int kind)
     {
         leafCardGeometry.vertexCount = 0;
         leafMeshGeometry.vertexCount = 0;
-        field_0xAB8 = 0;
+        leafIndexCount = 0;
         lodCounts = new int[lodCount];
 
         for (int lod = 0; lod < lodCount; ++lod)
@@ -548,7 +548,7 @@ void SpeedTreeModel::BuildLeafVertexElements(unsigned int kind)
                 else
                 {
                     leafMeshGeometry.vertexCount += mesh->vertexCount;
-                    field_0xAB8 += mesh->indexCount;
+                    leafIndexCount += mesh->indexCount;
                 }
             }
         }
@@ -556,8 +556,8 @@ void SpeedTreeModel::BuildLeafVertexElements(unsigned int kind)
         flags |= 0x08000000;
         if (leafMeshGeometry.vertexCount != 0)
         {
-            field_0xABC = new int[field_0xAB8];
-            field_0xAC0 = new int[lodCount];
+            leafIndices = new int[leafIndexCount];
+            leafLodIndexOffsets = new int[lodCount];
         }
     }
 
@@ -746,15 +746,15 @@ void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
     if ((flags & 0x30000) == 0x30000)
     {
         DeleteLeafGeometry();
-        if (field_0xABC != 0)
+        if (leafIndices != 0)
         {
-            delete[] field_0xABC;
-            field_0xABC = 0;
+            delete[] leafIndices;
+            leafIndices = 0;
         }
-        if (field_0xAC0 != 0)
+        if (leafLodIndexOffsets != 0)
         {
-            delete[] field_0xAC0;
-            field_0xAC0 = 0;
+            delete[] leafLodIndexOffsets;
+            leafLodIndexOffsets = 0;
         }
         if (lodCounts != 0)
         {
@@ -907,7 +907,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
         const LeafLod *leaves = geometry;
         do
         {
-            field_0xAC0[lod] = indexOffset;
+            leafLodIndexOffsets[lod] = indexOffset;
             int leafOffset = 0;
             int i = 0;
             if (0 < static_cast<int>(leaves->numLeaves))
@@ -983,7 +983,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                             int index = indexOffset;
                             do
                             {
-                                field_0xABC[index] = mesh->indices[k] + indexBase;
+                                leafIndices[index] = mesh->indices[k] + indexBase;
                                 k = k + 1;
                                 index = index + 1;
                             } while (k < mesh->indexCount);
@@ -1681,8 +1681,8 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         return false;
     }
-    field_0xD14 = branchMaterial->FindSemantic(L"PSSM");
-    field_0xD20 = branchMaterial->FindSemantic(L"DepthWrite");
+    branchPssmSemantic = branchMaterial->FindSemantic(L"PSSM");
+    branchDepthWriteSemantic = branchMaterial->FindSemantic(L"DepthWrite");
     if (frondMaterial)
     {
         delete frondMaterial;
@@ -1700,7 +1700,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
                      ->GetTechnique())
                     ->GetPass(0))
             {
-                field_0xD4C =
+                frondStateEntry =
                     (((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)
                                                                                     frondMaterial->GetSemantic())
                                                     ->GetTechnique())
@@ -1726,7 +1726,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
                      ->GetTechnique())
                     ->GetPass(0))
             {
-                field_0xD50 = (((Graphics::MaterialTechnique
+                leafCardStateEntry = (((Graphics::MaterialTechnique
                                                                                *)((Graphics::MaterialSemantic *)
                                                                                       leafCardMaterial->GetSemantic())
                                                                               ->GetTechnique())
@@ -1735,8 +1735,8 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
             }
         }
     }
-    field_0xD18 = leafCardMaterial->FindSemantic(L"PSSM");
-    field_0xD24 = leafCardMaterial->FindSemantic(L"DepthWrite");
+    leafCardPssmSemantic = leafCardMaterial->FindSemantic(L"PSSM");
+    leafCardDepthWriteSemantic = leafCardMaterial->FindSemantic(L"DepthWrite");
     if (leafMeshMaterial)
     {
         delete leafMeshMaterial;
@@ -1746,7 +1746,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         return false;
     }
-    field_0xD1C = leafMeshMaterial->FindSemantic(L"PSSM");
+    leafMeshPssmSemantic = leafMeshMaterial->FindSemantic(L"PSSM");
     {
         Graphics::MaterialStateOverride *so = &leafCardMaterial->stateOverride;
         so->Reset(2);
@@ -1875,11 +1875,11 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
         Graphics::Batch *value = *static_cast<Graphics::Batch **>(GetLeafLodAt(GetLodMeshes(geom), level));
         if (value != 0)
         {
-            if (field_0xD50 != 0)
+            if (leafCardStateEntry != 0)
             {
                 double d = alpha * 255.0;
                 unsigned int v = (unsigned int)d;
-                field_0xD50->second = v;
+                leafCardStateEntry->second = v;
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 drv->SetRenderState(9, v);
             }
@@ -2873,17 +2873,17 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instanc
             }
             if (g_inUmbraDepthPass)
             {
-                Graphics::MaterialSemantic *ov = (selectedKind == 1) ? field_0xD20 : field_0xD24;
+                Graphics::MaterialSemantic *ov = (selectedKind == 1) ? branchDepthWriteSemantic : leafCardDepthWriteSemantic;
                 if (ov == 0)
                 {
                     return;
                 }
                 selectedMaterial->SetSemanticOverride(ov, 1);
             }
-            if (selectedKind == 2 && field_0xD4C != 0)
+            if (selectedKind == 2 && frondStateEntry != 0)
             {
                 int v = (int)(unsigned)(alpha * 255.0);
-                field_0xD4C->second = v;
+                frondStateEntry->second = v;
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 drv->SetRenderState(9, v);
             }
@@ -4717,9 +4717,9 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary
 {
     unk1C0 = -1.0f;
     unk1C4 = -1.0f;
-    field_0xD4C = 0;
+    frondStateEntry = 0;
     leafRockScalar = 0.0f;
-    field_0xD50 = 0;
+    leafCardStateEntry = 0;
     leafRustleScalar = 0.0f;
     d58 = 0;
     cameraAzimuth = 0.0f;
@@ -4728,18 +4728,18 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary
     alphaMultiplier = 1.0f;
     instanceCount = 0;
     kindMask = 0;
-    field_0xAB8 = 0;
-    field_0xABC = 0;
-    field_0xAC0 = 0;
+    leafIndexCount = 0;
+    leafIndices = 0;
+    leafLodIndexOffsets = 0;
     lodCounts = 0;
     currentGeometry = 0;
     windMatrixOffset = 0.0f;
     treeScale = 0.0f;
-    field_0xD14 = 0;
-    field_0xD18 = 0;
-    field_0xD1C = 0;
-    field_0xD20 = 0;
-    field_0xD24 = 0;
+    branchPssmSemantic = 0;
+    leafCardPssmSemantic = 0;
+    leafMeshPssmSemantic = 0;
+    branchDepthWriteSemantic = 0;
+    leafCardDepthWriteSemantic = 0;
     CopyVector(AsVector4(branchDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
     CopyVector(AsVector4(frondDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
     CopyVector(AsVector4(leafMeshDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
@@ -4813,21 +4813,21 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::Vertex
         do
         {
             void *mesh = 0;
-            if (field_0xAC0 != 0)
+            if (leafLodIndexOffsets != 0)
             {
                 int n;
                 if (i < count - 1)
                 {
-                    n = field_0xAC0[i + 1] - field_0xAC0[i];
+                    n = leafLodIndexOffsets[i + 1] - leafLodIndexOffsets[i];
                 }
                 else
                 {
-                    n = field_0xAB8 - field_0xAC0[i];
+                    n = leafIndexCount - leafLodIndexOffsets[i];
                 }
                 if (n != 0)
                 {
                     Graphics::IndexRenderStream *indexStream =
-                        driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
+                        driver->CreateIndexStream(leafIndices + leafLodIndexOffsets[i], n * 4, 2, 1);
                     indexBufferHandles.push_back(indexStream);
                     mesh =
                         driver->CreateIndexedBatch(indexStream, buffer, n, 0, baseOffset, 0, 0,
