@@ -920,7 +920,7 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
     }
 }
 
-static __forceinline int *InputAxisPair(int *out, int key)
+static __forceinline Input::AxisPoint *InputAxisPair(Input::AxisPoint *out, int key)
 {
     return Input::Get()->AxisPair(out, &key);
 }
@@ -1080,20 +1080,20 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
         }
         else
         {
-            int mouse[2];
-            InputAxisPair(mouse, 0x2b);
+            Input::AxisPoint mouse;
+            InputAxisPair(&mouse, 0x2b);
             Math::Vector4f mouseNear;
             Math::Vector4f mouseFar;
             Math::Vector4f anchorNear;
             Math::Vector4f anchorFar;
             ClearXYZ(mouseNear);
             ClearXYZ(mouseFar);
-            camera->UnprojectScreenPoint(mouse[0], mouse[1], &mouseNear, &mouseFar);
+            camera->UnprojectScreenPoint(mouse.x, mouse.y, &mouseNear, &mouseFar);
             int coordinate = panDragAnchor.x;
             if (coordinate == s_noPanDragPoint.x && (coordinate = panDragAnchor.y) == s_noPanDragPoint.y)
             {
-                panDragAnchor.x = mouse[0] - input->x;
-                panDragAnchor.y = mouse[1] - input->y;
+                panDragAnchor.x = mouse.x - input->x;
+                panDragAnchor.y = mouse.y - input->y;
             }
             ClearXYZ(anchorNear);
             ClearXYZ(anchorFar);
@@ -1120,10 +1120,10 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
     }
     else
     {
-        int mouse[2];
-        InputAxisPair(mouse, 0x2b);
-        panDragAnchor.x = mouse[0];
-        panDragAnchor.y = mouse[1];
+        Input::AxisPoint mouse;
+        InputAxisPair(&mouse, 0x2b);
+        panDragAnchor.x = mouse.x;
+        panDragAnchor.y = mouse.y;
         AddToVector4f(&panOffset, dragPanOffset.v);
         ClearXYZ(dragPanOffset);
     }
