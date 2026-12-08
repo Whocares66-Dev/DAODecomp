@@ -394,9 +394,9 @@ int Plots::GetFlagReward(unsigned int plotIndex, int flagId)
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
-        flagId = 0;
+        unsigned int defaultValue = 0;
         Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(0x32cb);
-        return local.ReadDword(field, reinterpret_cast<unsigned int *>(&flagId));
+        return local.ReadDword(field, &defaultValue);
     }
     return 0;
 }

@@ -51,18 +51,11 @@ static inline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int
     t.AddField(id, Gff4::FieldType(v));
 }
 
-// The army list as the exe's folded pointer-array bodies see it: the count and
-// the search are the out-of-line <unsigned int> instantiations (0x0067D390,
-// 0x008663A0), one body for every 4-byte element.
+// The army list's count is the out-of-line <unsigned int> vector::size (0x0067D390), one folded body for every
+// 4-byte element.
 static inline unsigned int ArmyListCount(ECBase::ECDynArray<ArmyInfo *> *list)
 {
     return reinterpret_cast<std::vector<unsigned int> *>(list)->size();
-}
-
-static inline bool ArmyListContains(ECBase::ECDynArray<ArmyInfo *> *list, ArmyInfo **value)
-{
-    return reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(list)->VectorContains(
-        *reinterpret_cast<unsigned int *>(value));
 }
 
 static inline unsigned int ArmyListInlineCount(const ECBase::ECDynArray<ArmyInfo *> *list)
@@ -380,7 +373,7 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
     {
         SmartData::IAttribute *self = &armies;
         ECBase::ECDynArray<ArmyInfo *> *vec = armies.GetValueAddress();
-        if (!ArmyListContains(vec, &local))
+        if (!vec->VectorContains(local))
         {
             return;
         }
@@ -412,7 +405,7 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
     }
     SmartData::IAttribute *self = &armies;
     ECBase::ECDynArray<ArmyInfo *> *vec = armies.GetValueAddress();
-    if (ArmyListContains(vec, &local))
+    if (vec->VectorContains(local))
     {
         return;
     }

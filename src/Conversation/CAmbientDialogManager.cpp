@@ -531,8 +531,7 @@ void CAmbientDialogManager::Update(float dt)
                 }
                 delete bark;
             }
-            // the pointer arrays share one SwapRemoveAt (<void*> 0x0071D580)
-            reinterpret_cast<ECBase::ECDynArray<void *> &>(savedBarks).SwapRemoveAt(0);
+            savedBarks.SwapRemoveAt(0);
         }
     }
 }
