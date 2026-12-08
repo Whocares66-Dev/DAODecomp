@@ -188,12 +188,11 @@ void CItem::SetVariation(unsigned char variation)
 namespace Items
 {
 // FUNCTION: 0x00A667D0
-ECBase::ECString __cdecl GetVariationModelName(int baseItem, int variation)
+ECBase::ECString __cdecl GetVariationModelName(unsigned short baseItem, unsigned char variation)
 {
     ECBase::ECString modelName;
     ECBase::ECString iconName;
-    GetVariationNames(static_cast<unsigned short>(baseItem), static_cast<unsigned char>(variation), &modelName,
-                      &iconName);
+    GetVariationNames(baseItem, variation, &modelName, &iconName);
     return modelName;
 }
 } // namespace Items

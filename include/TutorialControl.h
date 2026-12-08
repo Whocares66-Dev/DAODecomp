@@ -31,7 +31,7 @@ class TutorialControl : public SmartData::SmartObject
     void ForScript_SetTrainingMode(int mode);              // 0x00692E90
     bool HandleMessage(const ::ConsumeTutorialMessage &message);
     void RefreshPopup();                        // 0x006931E0
-    void SendEvent(int type, CScriptEvent *ev); // 0x00693290
+    void SendEvent(int type, int arg);          // 0x00693290
     void ClearPendingFlag();                    // 0x007CD350 (folded setter: pausedByTutorial = 0)
     void SetEnabled(bool enabled);              // 0x00692E60
 

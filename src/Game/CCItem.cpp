@@ -10,6 +10,7 @@
 #include "SmartData/Attribute.h"
 
 #include "CCItem.h"
+#include "AttackRecord.h"
 #include "CCModule.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
@@ -1815,7 +1816,7 @@ CCItem *CCItem::CreateFromTemplate(const ResRef *resref, void *tagStruct)
 }
 
 // FUNCTION: 0x00757FC0
-void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int *param_2, unsigned int param_3)
+void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, AttackRecord *record, unsigned int param_3)
 {
     CCItem *self = this;
     _ReadWriteBarrier();
@@ -1850,7 +1851,7 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
             ev->SetInteger(1, pw);
             unsigned int obj = (self)->CGameObject_data.Get();
             ev->SetObject(1, obj);
-            ev->target = param_2[1];
+            ev->target = record->targetId;
             param_1->push_back(ev);
         }
         i++;
@@ -1861,7 +1862,7 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
 void CCItem::QueueOnHitEvents(unsigned int param_1, unsigned int param_2)
 {
     ECBase::ECDynArray<CScriptEvent *> local(0);
-    BuildOnHitEvents(&local, (unsigned int *)param_1, param_2);
+    BuildOnHitEvents(&local, (AttackRecord *)param_1, param_2);
     for (unsigned int i = 0; i < local.InlineSize(); ++i)
     {
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, local[i]);

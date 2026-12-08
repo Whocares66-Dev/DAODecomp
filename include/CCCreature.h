@@ -348,8 +348,8 @@ class CCCreature : public CCObject, public ItemPossessor
     bool CanEquipItemInSlot(CCItem *item, int slot,
                             unsigned char *reason); // 0x006AF630
     bool CanLevelUp();                              // 0x006ACBC0
-    int CanPerceive(unsigned int id, int flag, CRoom *r,
-                    float *pos);                            // 0x006A2BB0
+    int CanPerceive(unsigned int id, CCArea *area, CRoom *r,
+                    const float *pos);                            // 0x006A2BB0
     bool CanPerformPlaceableAction(CCPlaceable *placeable); // 0x006A8860
     void CheckRoamDistance();                               // 0x006A2D30
     void ChooseAmbientIdle();                               // 0x006A26D0
@@ -434,6 +434,8 @@ class CCCreature : public CCObject, public ItemPossessor
     int GetLevel();                                               // 0x00630460
     LookAt *GetLookAt();                                          // 0x0069E9D0
     AttackRecord *GetMainHandAttackRecord();                              // 0x006A0160
+    CCObject *GetAttackTarget(AttackRecord *record);                      // 0x006A0480 (ret 4; never reads this)
+    int MergeAttackResults(int a, int b);                                 // 0x0069F530 (ret 8; never reads this)
     int GetMinimapFlags();                                        // 0x006A4270
     bool GetMoveToLocationTarget(Math::Vector4f *targetOut);      // 0x006AD9A0 (writes the whole 16-byte vector)
     AttackRecord *GetOffHandAttackRecord();                               // 0x006A0170
@@ -634,7 +636,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void SyncPositionFromController();                  // 0x006B2220
     bool ThrottleUpdate(float *param_1);                // 0x006A5200
     void TickApproachTimer();                           // 0x006A2D10
-    int TriggerPerception(unsigned int targetId, bool partyMember, CCArea *area, CRoom *room,
+    int TriggerPerception(unsigned long targetId, bool partyMember, CCArea *area, CRoom *room,
                           const Math::Vector4f &position);      // 0x006B32A0
     void TurnToAngle(float angle);                              // 0x006ADE40
     ItemMove Unequip(CCItem *item);                             // 0x006B7690 (hidden ItemMove return slot)
