@@ -4439,7 +4439,7 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, const Math::Vector4f *po
     }
 
     ScopedPooledVfxParams params;
-    params.f0 = 30000;
+    params.row = 30000;
     params.owner = CGameObject_data.Get();
     unsigned handle = VfxManager::Get()->Place(&params, -1, 2, pos, dir, 0);
     PooledVfx entry;

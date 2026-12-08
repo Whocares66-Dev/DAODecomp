@@ -3,6 +3,7 @@
 
 namespace Graphics
 {
+class MaterialPass;
 class MaterialState;
 
 // MaterialPassStateArray::PassBinding (the library's name, addr-lib 32a5e03):
@@ -29,7 +30,7 @@ class MaterialPassStateArray
         ~PassBinding()
         {
         } // 0x004F3330, plain ret
-        int pass;
+        MaterialPass *pass;                                     // +0x0
         Multithreading::SynchSafePointer<MaterialState> states; // +0x4
     };
     MaterialPassStateArray(unsigned int count);

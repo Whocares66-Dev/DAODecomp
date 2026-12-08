@@ -53,7 +53,7 @@ struct ScopedEffectVisualParams : VisualEffectParams
     ScopedEffectVisualParams()
     {
         scale = 1.0f;
-        f0 = 0;
+        row = 0;
         owner = -1;
         tint = 0;
     }
@@ -372,7 +372,7 @@ void SEffectsHolder::GetVisualParams(CGameEffect *self, VisualEffectParams *para
     {
         param_2->scale = 1.0f;
     }
-    param_2->f0 = a->GetInteger(2);
+    param_2->row = a->GetInteger(2);
     *param_3 = a->GetInteger(5);
 }
 

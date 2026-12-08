@@ -76,7 +76,7 @@ void Renderer::EmitterManager::AddObject(void *object)
         object ? static_cast<GraphicsStructures::Object *>(static_cast<Graphics::IBaseObject *>(object)) : 0;
     for (GraphicsStructures::ObjectNodeEmitter **it = owner->emitters.Begin(); it != owner->emitters.End(); ++it)
     {
-        (*it)->manager = this;
+        (*it)->emitterManager = this;
         if ((*it)->emitterBlueprint->splat.spawnOnContact)
             splatEmitters.push_back(*it);
         Multithreading::Task *task = (*it)->updateTask;
@@ -91,7 +91,7 @@ void Renderer::EmitterManager::RemoveObject(void *object)
         object ? static_cast<GraphicsStructures::Object *>(static_cast<Graphics::IBaseObject *>(object)) : 0;
     for (GraphicsStructures::ObjectNodeEmitter **it = owner->emitters.Begin(); it != owner->emitters.End(); ++it)
     {
-        (*it)->manager = 0;
+        (*it)->emitterManager = 0;
         if ((*it)->emitterBlueprint->splat.spawnOnContact)
             splatEmitters.RemoveValueUnordered(*it);
         Multithreading::Task *task = (*it)->updateTask;

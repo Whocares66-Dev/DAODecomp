@@ -59,7 +59,7 @@ class CCObject;
 
 static inline unsigned int EffectKey(const VisualEffectParams &params)
 {
-    return params.f0;
+    return params.row;
 }
 
 // FUNCTION: 0x0079D360
@@ -647,7 +647,7 @@ CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int hel
         unsigned id = effect.CGameObject_data.Get();
         VfxManager *receiver = manager;
         receiver->pendingLoads.push_back(id);
-        g_visualEffectCache.AddReference(descriptor->f0);
+        g_visualEffectCache.AddReference(descriptor->row);
         LoadVFXTask *waiter = new LoadVFXTask(allocated, descriptor, scale);
         Multithreading::ThreadManager::Get()->QueueTask(waiter, 0);
         return allocated;
@@ -865,7 +865,7 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
                                 VisualEffectParams value;
                                 __forceinline ScopedParams()
                                 {
-                                    value.f0 = 0;
+                                    value.row = 0;
                                     value.owner = -1;
                                     value.scale = 1.0f;
                                     value.tint = 0;
@@ -876,7 +876,7 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
                                 }
                             } params;
                             CCVisualEffect *effect = *effects.At(index);
-                            params.value.f0 = effect->row;
+                            params.value.row = effect->row;
                             params.value.owner = newOwner;
                             Graphics::IBaseObject *target = toObject;
                             VfxManager::Get()->Place(&params.value, -1, 2, 0, 0, target);

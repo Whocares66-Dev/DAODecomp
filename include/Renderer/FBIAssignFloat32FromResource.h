@@ -22,8 +22,8 @@ class FBIAssignFloat32FromResource : public FrameBufferInstruction
         enabled = value;
     }
     __declspec(property(get = EnabledFlag, put = SetEnabledFlag)) unsigned char field4;
-    float *field0C;
-    FBFloat32Resource *field10;
+    float *target;             // +0xC
+    FBFloat32Resource *source; // +0x10
     FBIAssignFloat32FromResource(FBFloat32Resource *resource, FrameBufferFilter *filter, const wchar_t *param);
     virtual void Execute();
 };
