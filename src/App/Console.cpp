@@ -26,7 +26,7 @@ template void Map<int, void *>::Tree::_Mybase::_Erase(Map<int, void *>::Tree::_N
 template <> void Map<int, void *>::DeleteValues()
 {
     for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete static_cast<Console::ConsoleString *>(it->second);
+        delete (it->second);
     entries.clear();
 }
 
@@ -918,7 +918,7 @@ void *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
     count = self->matchingFunctions.size();
     for (unsigned i = 0; (int)i < count; ++i)
     {
-        ConsoleFunc **p = (ConsoleFunc **)self->matchingFunctions.GetOrDefault(i);
+        ConsoleFunc **p = self->matchingFunctions.GetOrDefault(i);
         const ECBase::ECString &value = (*p)->vf0C();
         matchingNames.push_back(value);
     }
