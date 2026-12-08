@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/ICameraInternal.h"
+#include "D3DDriver/D3DViewport.h"
 #include "Math/Vector3f.h"
 #include <vector>
 #include "Renderer/FrameBufferEffects.h"
@@ -14,31 +15,6 @@
 int g_lastProjectedScreenY;
 
 int g_lastProjectedScreenX;
-
-namespace Graphics
-{
-struct SubmitDriver
-{
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void s8();
-    virtual void s9();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void SetViewport(void *viewport);
-};
-
-} // namespace Graphics
 
 #include <math.h>
 #include <ostream>
@@ -75,14 +51,14 @@ void Renderer::ICameraInternal::SetViewport(int x, int y, int width, int height)
     {
         height = 1;
     }
-    viewport->slot1(x, y, width, height, 0.0f, 1.0f);
+    viewport->Set(x, y, width, height, 0.0f, 1.0f);
 }
 
 // From src/Rendering/0x00465600_Renderer_ICameraInternal_ApplyViewport.cpp
 // FUNCTION: 0x00465600
 void Renderer::ICameraInternal::ApplyViewport()
 {
-    FrameBufferEffects::OnResize(viewport->Width(), viewport->Height(), viewport->GetWidth(), viewport->GetHeight(), 0);
+    FrameBufferEffects::OnResize(viewport->GetLeft(), viewport->GetTop(), viewport->GetWidth(), viewport->GetHeight(), 0);
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     mgr->GetCurrentDriver()->ApplyViewport(viewport);
 }
@@ -179,7 +155,7 @@ Renderer::ICameraInternal::~ICameraInternal()
     {
         delete queue;
     }
-    ((Graphics::SubmitDriver *)Graphics::GetSubmitDriver())->SetViewport(viewport);
+    Graphics::GetSubmitDriver()->DestroyViewport(viewport);
 }
 
 // From src/Rendering/0x00465850_Renderer_ICameraInternal_SetVec120.cpp
@@ -404,7 +380,7 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     queue = static_cast<SubmissionQueue *>(SubmissionQueue::Create(queueType));
     LoadSubmissionProgram();
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-    viewport = (Viewport *)mgr->GetCurrentDriver()->CreateViewport();
+    viewport = mgr->GetCurrentDriver()->CreateViewport();
     SetViewport(0, 0, 1, 1);
     float q[4];
     q[0] = 0.0f;

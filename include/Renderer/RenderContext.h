@@ -1,5 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
+#include "Math/Matrix4x4f.h"
 
 #include <xmmintrin.h>
 #include <stdlib.h>
@@ -32,9 +33,9 @@ class RenderContext
     ~RenderContext()
     {
     }
-    __m128 projection[4];   // +0x0
-    __m128 objectMatrix[4]; // +0x40
-    __m128 partMatrix[4];   // +0x80
+    Math::Matrix4x4f projection; // +0x0
+    Math::Matrix4x4f objectMatrix; // +0x40
+    Math::Matrix4x4f partMatrix; // +0x80
     float ambientColor[4];  // +0xC0
     Vector4f externalColor; // +0xD0
     float flipbookCoord;    // +0xE0
@@ -44,10 +45,7 @@ class RenderContext
         Graphics::IRenderableNode *currentNode; // the node being drawn (SubmissionQueueNULL::Render 0x00469530)
     }; // +0xE8
     GraphicsStructures::SpeedTreeInstance *speedTreeInstance; // +0xEC
-    union {
-        __m128 viewMatrix[4];
-        __m128 viewRows[4];
-    }; // +0xF0
+    Math::Matrix4x4f viewMatrix; // +0xF0
     Math::Vector4f cameraPos; // +0x130
     bool cameraPositionValid; // +0x140
     char pad_0141[0x3];       // +0x141 unproven

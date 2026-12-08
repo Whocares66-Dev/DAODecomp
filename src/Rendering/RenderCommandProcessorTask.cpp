@@ -199,16 +199,16 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     }
     case CmdDrawBatch: {
         Graphics::Batch * a0 = Read<Graphics::Batch *>(ring);
-        unsigned a1 = Read<unsigned>(ring);
+        const D3DDriver::VertexStreamBinding *a1 = Read<const D3DDriver::VertexStreamBinding *>(ring);
         Graphics::IndexRenderStream * a2 = Read<Graphics::IndexRenderStream *>(ring);
         unsigned a3 = Read<unsigned>(ring);
         unsigned a4 = Read<unsigned>(ring);
-        wrappedDriver->DrawBatch(a0, (int)a3, (int)a4, (int)a1, a2);
+        wrappedDriver->DrawBatch(a0, (int)a3, (int)a4, a1, a2);
         break;
     }
     case CmdDrawBatchIndexedRange: {
         unsigned a0 = Read<unsigned>(ring);
-        unsigned a1 = Read<unsigned>(ring);
+        const D3DDriver::VertexStreamBinding *a1 = Read<const D3DDriver::VertexStreamBinding *>(ring);
         Graphics::IndexRenderStream *a2 = Read<Graphics::IndexRenderStream *>(ring);
         unsigned a3 = Read<unsigned>(ring);
         unsigned a4 = Read<unsigned>(ring);
@@ -218,18 +218,18 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         unsigned a8 = Read<unsigned>(ring);
         unsigned a9 = Read<unsigned>(ring);
         wrappedDriver->DrawBatchIndexedRange((int)a0, (int)a3, (int)a4, (int)a5, (int)a6, (int)a7, (int)a8, (int)a9,
-                                             (int)a1, a2);
+                                             a1, a2);
         break;
     }
     case CmdDrawBatchRange: {
         Graphics::Batch * a0 = Read<Graphics::Batch *>(ring);
-        unsigned a1 = Read<unsigned>(ring);
+        const D3DDriver::VertexStreamBinding *a1 = Read<const D3DDriver::VertexStreamBinding *>(ring);
         Graphics::IndexRenderStream * a2 = Read<Graphics::IndexRenderStream *>(ring);
         unsigned a3 = Read<unsigned>(ring);
         unsigned a4 = Read<unsigned>(ring);
         unsigned a5 = Read<unsigned>(ring);
         unsigned a6 = Read<unsigned>(ring);
-        wrappedDriver->DrawBatchRange(a0, (int)a3, (int)a4, (int)a5, (int)a6, (int)a1, a2);
+        wrappedDriver->DrawBatchRange(a0, (int)a3, (int)a4, (int)a5, (int)a6, a1, a2);
         break;
     }
     case CmdCopyBackBufferToSurface: {

@@ -181,10 +181,10 @@ void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndElement(con
     {
         if (_wcsicmp(name, L"MaterialObjectParameters") == 0)
         {
-            builder.EndElement((unsigned short *)L"MaterialObject");
+            builder.EndElement(L"MaterialObject");
             return;
         }
-        builder.EndElement((unsigned short *)name);
+        builder.EndElement(name);
     }
 }
 
@@ -354,7 +354,7 @@ void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildEle
                 output += 2;
             } while (state.more);
         }
-        builder.StartElement((unsigned short *)name, (unsigned short **)list);
+        builder.StartElement(name, list);
         delete[] list;
     }
     return this;
