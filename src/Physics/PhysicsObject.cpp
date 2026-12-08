@@ -43,10 +43,9 @@ extern CClientExoApp *g_clientExoApp;
 
 namespace Physics
 {
-__forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsObject *self,
+__forceinline PhysicsActor *FinishCreateActor(PhysicsActor *actor, PhysicsObject *self,
                                               RigidBodyPrototype *prototype, const ECBase::ECString *param2, bool flag)
 {
-    PhysicsActor *const actor = (PhysicsActor *)actorHandle;
     int type;
     if (flag)
     {
@@ -68,14 +67,14 @@ __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsO
         }
     }
 
-    void *ppu;
+    ISimulatableNode *ppu;
     if (self->owner != 0)
         ppu = self->owner->FindSimulatableNodeByName(param2);
     else
         ppu = 0;
 
     actor->Create(prototype, ppu, type, 0);
-    self->actors.push_back(reinterpret_cast<PhysicsActor *const &>(actorHandle));
+    self->actors.push_back(actor);
     return actor;
 }
 
@@ -707,9 +706,9 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
             prototype->bodyType = 1;
     }
 
-    PhysicsActor *const actor = new PhysicsActor((int)self, (int)self->scene);
+    PhysicsActor *const actor = new PhysicsActor(self, self->scene);
 
-    return FinishCreateActor((unsigned int)actor, self, prototype, &name, flag);
+    return FinishCreateActor(actor, self, prototype, &name, flag);
 }
 
 // From src/Physics/0x00839F10_Physics_PhysicsObject_CreateCloth.cpp
@@ -731,9 +730,9 @@ unsigned int Physics::PhysicsObject::GetActorNames(ECBase::ECDynArray<ECBase::EC
 }
 
 // Folded with Stub::SetDword_0x28 (0x0054F750).
-void Physics::PhysicsObject::SetOwner(void *o)
+void Physics::PhysicsObject::SetOwner(ISimulatable *o)
 {
-    owner = static_cast<ISimulatable *>(o);
+    owner = o;
 }
 
 // Folded with G2DA::GetColumnCount (0x004ECF70).

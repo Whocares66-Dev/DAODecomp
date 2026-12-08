@@ -431,7 +431,7 @@ void Physics::PhysicsScene::SetPromoteStaticToKinematic(bool value)
 // FUNCTION: 0x00821080
 Physics::PhysicsActor *Physics::PhysicsScene::CreateActor(RigidBodyPrototype *prototype)
 {
-    PhysicsActor *actor = new PhysicsActor(0, (int)nxScene->userData);
+    PhysicsActor *actor = new PhysicsActor(0, static_cast<PhysicsScene *>(nxScene->userData));
     actor->Create(prototype, 0, 0, 1);
     return actor;
 }
@@ -2144,8 +2144,8 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
 }
 
 // FUNCTION: 0x0082B8D0
-Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
-    : IPhysicsObject(), actors((this->scene = scene, 0)), cloths(0), owner(static_cast<ISimulatable *>(owner))
+Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, ISimulatable *owner)
+    : IPhysicsObject(), actors((this->scene = scene, 0)), cloths(0), owner(owner)
 {
     unk2C = 0;
 }
@@ -2306,7 +2306,7 @@ void Physics::PhysicsScene::FlushDeferred()
 }
 
 // FUNCTION: 0x0082C400
-Physics::PhysicsObject *Physics::PhysicsScene::CreatePhysicsObject(const float *position, void *owner)
+Physics::PhysicsObject *Physics::PhysicsScene::CreatePhysicsObject(const float *position, ISimulatable *owner)
 {
     return new PhysicsObject(this, owner);
 }

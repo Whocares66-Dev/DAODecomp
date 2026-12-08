@@ -92,8 +92,8 @@ class PhysicsActor : public IPhysicsActor
     virtual int Slot32();                                       // 32 0x00424040, unnamed
     virtual ECBase::ECString *GetName();                        // 33 0x00A11390, unnamed
 
-    PhysicsActor(int a, int b); // 0x0081EFC0
-    bool Create(RigidBodyPrototype *prototype, void *owner, int group,
+    PhysicsActor(PhysicsObject *object, PhysicsScene *scene); // 0x0081EFC0
+    bool Create(RigidBodyPrototype *prototype, ISimulatableNode *owner, int group,
                 bool forceStatic);             // 0x00820470
     void CreateJoints();                       // 0x0081FDF0
     void CreateTriggerShapes(float margin);    // 0x00820120

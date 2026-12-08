@@ -71,7 +71,7 @@ class PhysicsScene : public IPhysicsScene
   public:
     virtual ~PhysicsScene(); // slot 0, 0x0082D410 (deleting 0x0082DE90)
     virtual PhysicsObject *CreatePhysicsObject(const float *position,
-                                               void *owner);       // slot 1, 0x0082C400
+                                               ISimulatable *owner); // slot 1, 0x0082C400
     virtual PhysicsTrigger *CreateTrigger(int a, int b);           // slot 2, 0x00821AD0
     virtual IPhysicsController *CreateController(SCtrlDesc *desc); // slot 3, 0x00821B40
     virtual bool RaycastClosestSegment(RaycastResult *out, const float *origin, const float *end, unsigned filter,

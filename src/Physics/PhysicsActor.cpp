@@ -846,8 +846,8 @@ void Physics::PhysicsActor::ReleaseNxActor(NxActor *actor)
 }
 
 // FUNCTION: 0x0081EFC0
-Physics::PhysicsActor::PhysicsActor(int a, int b)
-    : object((PhysicsObject *)a), scene((PhysicsScene *)b), nxActors(0), node(0), unk20(false), name(), unk40(-1),
+Physics::PhysicsActor::PhysicsActor(PhysicsObject *objectArg, PhysicsScene *sceneArg)
+    : object(objectArg), scene(sceneArg), nxActors(0), node(0), unk20(false), name(), unk40(-1),
       unk44(-1), shapes(0), triggerShapes(0), convexMeshes(0), triangleMeshes(0), jointPrototypes(0),
       linkedObjectPrototypes(0), joints(0), linkedObjects(0)
 {
@@ -1229,9 +1229,8 @@ bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *o
 }
 
 // FUNCTION: 0x00820470
-bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int group, bool forceStatic)
+bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, ISimulatableNode *ownerNode, int group, bool forceStatic)
 {
-    ISimulatableNode *ownerNode = static_cast<ISimulatableNode *>(owner);
     unk20 = forceStatic;
     unk40 = TypeOf(proto);
     name = proto->GetName();

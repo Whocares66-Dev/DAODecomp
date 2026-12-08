@@ -38,7 +38,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual ~PhysicsObject(); // slot 0, 0x0082B970
     virtual void GetMemoryFootprint(int *bytes,
                                     int *other); // override slot 1, matched, 0x00839220
-    virtual void SetOwner(void *owner);          // slot 2, a folded setter of +0x28
+    virtual void SetOwner(ISimulatable *owner);       // slot 2, a folded setter of +0x28
                                                  // (Stub::SetDword_0x28 0x0054F750); name INFERRED
     virtual Physics::PhysicsActor *CreateActor(Physics::RigidBodyPrototype *desc, const ECBase::ECString &name,
                                                bool flag); // new slot 3, matched, 0x00839DA0
@@ -71,7 +71,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual void DisableCollisionsBetweenActors();                                   // new slot 26, matched, 0x00839AE0
     virtual void SetRoomId(int roomId);                                              // new slot 27, matched, 0x00839340
     virtual PhysicsActor *FindActorBySimulatableNodeName(const ECBase::ECString *name);                         // new slot 28, matched, 0x0082B950
-    PhysicsObject(PhysicsScene *scene, void *owner);
+    PhysicsObject(PhysicsScene *scene, ISimulatable *owner);
     ShapeRef FindShapeByName(ECBase::ECString *name);
     ECBase::ECDynArray<PhysicsActor *> actors;
     ECBase::ECDynArray<PhysicsCloth *> cloths;

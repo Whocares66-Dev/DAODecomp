@@ -31,6 +31,7 @@ namespace Physics
 class MaterialPrototype;
 class IPhysicsTriggerReport;
 class PhysicsObject;
+class ISimulatable;
 class PhysicsTrigger;
 class IPhysicsController;
 struct SCtrlDesc;
@@ -46,7 +47,7 @@ class IPhysicsScene
     }
     virtual PhysicsObject *CreatePhysicsObject(
         const float *position,
-        void *owner) = 0;                                    // slot 1, ret 8 (SpeedTreeInstance::AttachToPhysicsScene
+        ISimulatable *owner) = 0;                                    // slot 1, ret 8 (SpeedTreeInstance::AttachToPhysicsScene
                                                              // passes its position)
     virtual PhysicsTrigger *CreateTrigger(int a, int b) = 0; // slot 2, ret 8
     virtual IPhysicsController *CreateController(SCtrlDesc *desc) = 0; // slot 3, ret 4

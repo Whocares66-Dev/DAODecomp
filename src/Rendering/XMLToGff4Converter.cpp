@@ -171,12 +171,12 @@ static __forceinline ECBase::ECString &GetAttr(XML_Document_Node *n, const ECBas
 static __forceinline void SetCookSource(Physics::ConvexShapePrototype &shape, std::vector<float> *vertices,
                                         std::vector<unsigned> *indices)
 {
-    shape.field_0xF8 = &(*indices)[0];
-    shape.field_0xF4 = &(*vertices)[0];
-    shape.field_0xE0 = vertices->size() / 3;
-    shape.field_0xE4 = indices->size() / 3;
-    shape.field_0xE8 = 3 * sizeof(float);
-    shape.field_0xEC = sizeof(unsigned);
+    shape.triangles = &(*indices)[0];
+    shape.points = &(*vertices)[0];
+    shape.numVertices = vertices->size() / 3;
+    shape.numTriangles = indices->size() / 3;
+    shape.pointStrideBytes = 3 * sizeof(float);
+    shape.triangleIndexStride = sizeof(unsigned);
 }
 
 static __forceinline void SetCookSource(Physics::MeshShapePrototype &shape, std::vector<float> *vertices,
@@ -1078,8 +1078,8 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
         ConvexShapePrototype shape;
         SetCookSource(shape, vertices, indices);
         PhysicsManager::Get()->CookConvexMesh(&shape, stream);
-        shape.field_0xF8 = 0;
-        shape.field_0xF4 = 0;
+        shape.triangles = 0;
+        shape.points = 0;
         PhysicsManager *manager = PhysicsManager::Get();
         NxConvexShapeDesc desc;
         desc.meshData = manager->sdk->createConvexMesh(stream->MakeReadStream());

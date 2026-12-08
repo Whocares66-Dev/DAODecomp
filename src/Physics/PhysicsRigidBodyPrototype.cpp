@@ -198,13 +198,13 @@ Physics::MeshShapePrototype::MeshShapePrototype()
 Physics::ConvexShapePrototype::ConvexShapePrototype()
     : Physics::ShapePrototype(4, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
 {
-    field_0xE0 = 0;
-    field_0xE4 = 0;
-    field_0xE8 = 0;
-    field_0xEC = 0;
-    field_0xF0 = 0;
-    field_0xF4 = 0;
-    field_0xF8 = 0;
+    numVertices = 0;
+    numTriangles = 0;
+    pointStrideBytes = 0;
+    triangleIndexStride = 0;
+    convexFlags = 0;
+    points = 0;
+    triangles = 0;
     cookedMesh = 0;
     field_0x100 = 0;
 }
@@ -215,8 +215,8 @@ void Physics::ConvexShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraO
     *sizeOut = 0;
     *extraOut = 0;
     *sizeOut += 0x110;
-    *sizeOut = field_0xE8 * field_0xE0 + *sizeOut;
-    *sizeOut = *sizeOut + field_0xEC * field_0xE4 * 3;
+    *sizeOut = pointStrideBytes * numVertices + *sizeOut;
+    *sizeOut = *sizeOut + triangleIndexStride * numTriangles * 3;
 }
 
 // From src/Physics/0x0081B690_Physics_MeshShapePrototype_MeshShapePrototype.cpp
@@ -236,8 +236,8 @@ Physics::MeshShapePrototype::~MeshShapePrototype()
 // FUNCTION: 0x0081B720
 Physics::ConvexShapePrototype::~ConvexShapePrototype()
 {
-    delete (char *)field_0xF4;
-    delete (char *)field_0xF8;
+    delete (char *)points;
+    delete (char *)triangles;
     delete cookedMesh;
 }
 
@@ -343,25 +343,25 @@ Physics::ConvexShapePrototype *Physics::ConvexShapePrototype::Clone()
 {
     ConvexShapePrototype *result = new ConvexShapePrototype();
     ShapePrototype::CopyCommonFieldsTo(result);
-    result->field_0xE0 = field_0xE0;
-    result->field_0xE4 = field_0xE4;
-    result->field_0xE8 = field_0xE8;
-    result->field_0xEC = field_0xEC;
-    result->field_0xF0 = field_0xF0;
+    result->numVertices = numVertices;
+    result->numTriangles = numTriangles;
+    result->pointStrideBytes = pointStrideBytes;
+    result->triangleIndexStride = triangleIndexStride;
+    result->convexFlags = convexFlags;
     result->field_0x100 = field_0x100;
     if (cookedMesh != 0)
     {
         result->cookedMesh = cookedMesh->Clone();
     }
-    if ((unsigned)field_0xE8 > 0u && (unsigned)field_0xE0 > 0u)
+    if ((unsigned)pointStrideBytes > 0u && (unsigned)numVertices > 0u)
     {
-        result->field_0xF4 = ::operator new(field_0xE8 * field_0xE0);
-        memcpy(result->field_0xF4, field_0xF4, field_0xE8 * field_0xE0);
+        result->points = ::operator new(pointStrideBytes * numVertices);
+        memcpy(result->points, points, pointStrideBytes * numVertices);
     }
-    if ((unsigned)field_0xEC > 0u && (unsigned)field_0xE4 > 0u)
+    if ((unsigned)triangleIndexStride > 0u && (unsigned)numTriangles > 0u)
     {
-        result->field_0xF8 = ::operator new(field_0xEC * field_0xE4 * 3);
-        memcpy(result->field_0xF8, field_0xF8, field_0xE4 * field_0xEC * 3);
+        result->triangles = ::operator new(triangleIndexStride * numTriangles * 3);
+        memcpy(result->triangles, triangles, numTriangles * triangleIndexStride * 3);
     }
     return result;
 }

@@ -595,7 +595,7 @@ void GraphicsStructures::Object::SetPhysicsObject(Physics::PhysicsObject *physic
             delete this->physicsObject;
         }
         this->physicsObject = physicsObject;
-        physicsObject->SetOwner((char *)this + 0xC);
+        physicsObject->SetOwner(this);
         if (rootNode)
         {
             rootNode->AttachPhysicsActors(this->physicsObject);
