@@ -412,3 +412,64 @@ Sites (round tc11, base fd0fab7641):
   before `delta` and two loop loads (`row`/`col`) swap, 4 bytes); `ScriptCommand::GETDISTANCEBETWEENOBJECTS`
   0x00655A50 (not a slot question: the by-value `PositionCopy` arguments load `o1` before `o2`; every plain
   `_mm_sub_ps(o2, o1)` form loads `o2` first, 2 bytes).
+
+## Ghidra-shaped bodies rewritten without volatile (round tc13, 2026-12-08)
+
+Functions that matched only through `volatile`/`_ReadWriteBarrier` and were rewritten as plain source. What the hack
+stood for, by shape:
+- A count read and then the same members read again for the entries (`mov eax,[esi+0xb4]; ...; mov ecx,[esi+0xb4]`
+  after the ternary) is a plain `inline` helper that takes the struct by reference: VC8 inlines a plain `inline`
+  function late, so its loads are not merged with the caller's (the vector::size() rule above). ApplyGadStep 0x007D92E0
+  and AddExtendedGadAtEnd 0x007D9450: `ListLength(gadPosition)` = `(data == 0 || offset == -1) ? 0 : *HeaderAt(data,
+  offset)`; the same expression written in place or in a `__forceinline` helper merges the loads (2 bytes). Likewise a
+  pointer member reloaded after a compare (`mov ecx,[edi+0xd40]` again before the call) is the second read made
+  through a plain inline accessor: PortraitRenderer::RefreshClone 0x007F4440 is
+  `sourceCreature->appearance->GetAppearanceType() == sourceCreature->appearance->GetOriginalAppearanceType() &&
+  sourceCreature->ForScript_IsHumanoid()` (`GetOriginalAppearanceType` is plain inline, `GetAppearanceType`
+  forceinline); direct member reads, a local pointer or a file-local helper all keep one load.
+- A member stored and then reloaded (`mov [esi+0x24],ecx; mov eax,[esi+0x24]`) for `new T[capacity]`:
+  `capacity = growBy + count; growBy *= 2; T *dst = new T[capacity];` (CResGFF::AddStruct 0x00A36520 / AddLabel
+  0x00A365D0, as AddField 0x00A36B90 already was); copying growBy into a local first (`old = growBy; capacity = old +
+  count; growBy = old * 2;`) forwards the stored value. AddLabel's backward search is a plain
+  `for (unsigned i = count; i > 0; --i) { Label *p = &labels[i - 1]; if (key.w[0] == p->w[0] && ...) return i - 1; }`
+  and the append `labels[count] = key;`.
+- One `return false` block for a chain of tests that the exe places after the last test (it falls through into it,
+  `je` to the rest): `bool sameKind = a && b && ... && g; if (!sameKind) return false;` (CCItem::CanMergeWith
+  0x00755A70). Separate `if (!a) return false;` statements give the same block but shrink-wrap the first one before
+  the callee-saved pushes; `if (!(a && ...)) return false;` and `if (a && ...) { ... } return false;` move the block
+  to the end. The reverse: a false block right after one test inside an `if` (`jne` over it) is its own early-return
+  statement, `if (table != 0) { if (table->FindRow(row) == -1) return false; ... }` (CCItem::MergeStack 0x00755D10),
+  not a test merged with `&&`.
+- `Attribute<ECDynArray<T>>::GetValueAddress()` is CSE'd across calls when its body is visible, so repeated
+  out-of-line calls in the exe for the same attribute (0x00403C70, folded) are `GetValueAddress()` for the first and
+  `GetValueAddressForChange()` for the second (CanMergeWith: `InlineSize()` of each `GetValueAddress()` compared, then
+  the loop arrays from `GetValueAddressForChange()`; the exe keeps `&properties` in ebx across both).
+- A parameter stored back to its own slot before a call that takes it by reference is a named copy declared before
+  the test: `FacialAnimationPlayer *target = player; if (!target) return false; players.RemoveValue(target); delete
+  player;` (FacialAnimationManager::DestroyPlayer 0x0084D060; the dead-parameter-slot rule).
+- Counted loops with a constant 1 in a register, the index in a dead parameter slot and a byte offset bumped in a stack
+  slot are plain nested `for` loops: ScriptVariableTable::CopyFrom 0x00705760 is `for (int type = 0; type < 13;
+  ++type) { ECDynArray<ScriptVariable> &bucket = source->byType[type]; for (unsigned index = 0; index <
+  bucket.GetSize(); ++index) { ScriptVariable var = bucket[index]; switch (var.type) ... } }` (VC8 pools the `1`
+  argument into ebp and counts the outer loop down by itself).
+- `lea esi,[eax+0x20]; mov eax,[esi+4]` (the member's address formed first, its count read through it) where plain
+  code gives `mov esi,[eax]; mov eax,[esi+0x24]; add esi,0x20`: the count is read through the element pointer while
+  the body uses a reference, `SoundEmitter *emitter = emitters[i]; InstanceVec &instances = emitter->instances;
+  unsigned n = emitter->instances.InlineSize();` (SoundManager::UnregisterInstance 0x005B7AC0; the element read keeps
+  the unit's `CheckedElementOrZero`, whose dead `_invalid_parameter_noinfo` test is what keeps the exe's second range
+  test; `i < InlineSize() ? a[i] : 0`, `Count()`, `size()` and `GetOrDefault` all merge it).
+Kept (best plain form, what still differs): Cutscene Actor::SetOrientation 0x007CDDE0 (`cmp [esi+0x154],0; je; mov
+ecx,[esi+0x154]` versus `mov ecx,..; test ecx,ecx`; GetOrientation 0x007CDEA0 gets that shape from plain code because
+ecx holds `this`; if/else orders, locals, a plain inline `GetModel()` in Actor.h all give the register form);
+Actor::Actor 0x007DFC60 (the action loop's `GenericRef` fill: `locals.ref.a = entry->offset` first gives 4 bytes, the
+offset in edx instead of eax; the defaults' union overlay stays); ItemLocation::MoveItemTo 0x00762990 (`bool canRemove
+= item->location == 0 || item->location->CanRemoveChecked(item) == true;` gives the exe's register allocation and block
+shape but `cmp al,1` for `test al,al`, 3 bytes; `!= 0`, `!= false`, `!!`, `? true : false` and the plain `||` keep
+the key in ebx and spill canRemove, 347; the ternary `loc ? loc->CanRemoveChecked(item) : true` gives the registers
+with `mov bl,al`, 223); LightManagerDefault::LightManagerDefault 0x00464BE0 (with `Quaternion` members at +0x9C/+0xAC
+and the whole member-initializer list the store order is the exe's, but `shadowDirection(-Vector3f::UnitZ())` needs a
+Vector4f constructor from a Vector3f that the header lacks, and three `UnitZ()` calls expand the guard three times);
+D3DStateCache::Flush 0x0086F030 (a plain `for (p = GetData(); p != End(); ++p) switch` scores 670, the existing
+continue-per-case form 567 without its two volatile reads: register choice in cases 10 and 11);
+AtmosphereSky::Recompute 0x0055BFA0 and OrthogonalCamera::GetFrustumPlanes 0x00A254D0 (overlay-heavy, 515 and 1016
+without their volatiles; not rewritten).

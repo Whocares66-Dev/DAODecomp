@@ -5042,42 +5042,43 @@ EC::Cutscene::Actor::ActionShake::~ActionShake()
     noiseTables.DeleteAll(false);
 }
 
+// The number of words in a GFF list: its count word, or 0 for a missing list
+static inline unsigned int ListLength(const Gff4::StructReader::ListPointer &list)
+{
+    return (list.data == 0 || list.offset == -1) ? 0
+                                                 : *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset);
+}
+
 // FUNCTION: 0x007D92E0
 void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float weight)
 {
     Math::Vector4f vec;
-    unsigned int v = (gadPosition.data == 0 || gadPosition.offset == -1)
-                         ? 0
-                         : *Gff4::StructReader::ListPointer::HeaderAt(gadPosition.data, gadPosition.offset);
-    _ReadWriteBarrier();
-    AnimClip::SampleVectorKeys(&vec.x, 
-                                 Gff4::StructReader::ListPointer::EntriesAt<AnimClip::VectorKey>(gadPosition.data, gadPosition.offset), v >> 2,
-                                 tLocal);
-
-    unsigned int w = (gadRotation.data == 0 || gadRotation.offset == -1)
-                         ? 0
-                         : *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
+    unsigned int positionWords = ListLength(gadPosition);
+    AnimClip::SampleVectorKeys(
+        &vec.x, Gff4::StructReader::ListPointer::EntriesAt<AnimClip::VectorKey>(gadPosition.data, gadPosition.offset),
+        positionWords / 4, tLocal);
+    unsigned int rotationWords = ListLength(gadRotation);
     Quaternion rot;
     AnimClip::SampleRotationKeys(
-        &rot.x, (AnimClip::RotationKey *)(*(&gadRotation.data) + *(volatile unsigned int *)&gadRotation.offset + 4),
-        w / 5, tLocal);
+        &rot.x, Gff4::StructReader::ListPointer::EntriesAt<AnimClip::RotationKey>(gadRotation.data, gadRotation.offset),
+        rotationWords / 5, tLocal);
 
     RotateGadDelta(&vec);
     if (blendsGad == 0)
     {
-        Quaternion tmp;
-        Math::Vector4f *p = actor->GetStageLocalPosition((Math::Vector4f *)&tmp);
-        Math::Vector4f pos;
-        pos.v = _mm_add_ps(p->v, vec.v);
-        actor->SetStagePlace((const Math::Vector4f *)&pos, 0);
-        actor->SetStageLocalOrientation(
-            *Quaternion::Multiply((Quaternion *)&pos, *new (&tmp) Quaternion(actor->GetStageLocalOrientation()), rot),
-            false);
-        _mm_store_ps(&gad.x, _mm_load_ps(&vec.x));
-        appliedGadRotation.x = rot.x;
-        appliedGadRotation.y = rot.y;
-        appliedGadRotation.z = rot.z;
-        appliedGadRotation.w = rot.w;
+        {
+            Math::Vector4f local;
+            Math::Vector4f pos;
+            pos.v = _mm_add_ps(actor->GetStageLocalPosition(&local)->v, vec.v);
+            actor->SetStagePlace(&pos, 0);
+        }
+        {
+            Quaternion product;
+            actor->SetStageLocalOrientation(*Quaternion::Multiply(&product, actor->GetStageLocalOrientation(), rot),
+                                            false);
+        }
+        gad.v = vec.v;
+        appliedGadRotation = rot;
         return;
     }
     actor->AddBlendGad(weight, &vec.x, &rot.x);
@@ -5175,35 +5176,17 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
 // FUNCTION: 0x007D9450
 void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
 {
-    int positionCount;
-    if (gadPosition.data != 0 && (int)gadPosition.offset != -1)
-    {
-        positionCount = *Gff4::StructReader::ListPointer::HeaderAt(gadPosition.data, gadPosition.offset);
-    }
-    else
-    {
-        positionCount = 0;
-    }
-    int positionStart = positionCount - 3;
-    float z = Gff4::ReadFloat((void *volatile &)gadPosition.data, gadPosition.offset + 4 + (positionStart + 2) * 4);
+    int positionStart = ListLength(gadPosition) - 3;
+    float z = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + (positionStart + 2) * 4);
     float y = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + (positionStart + 1) * 4);
     AxisVector3 position;
     position.x = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + positionStart * 4);
     position.y = y;
     position.z = z;
 
-    int rotationCount;
-    if (gadRotation.data != 0 && (int)gadRotation.offset != -1)
-    {
-        rotationCount = *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
-    }
-    else
-    {
-        rotationCount = 0;
-    }
-    int rotationStart = rotationCount - 4;
+    int rotationStart = ListLength(gadRotation) - 4;
     Quaternion rotation;
-    rotation.x = Gff4::ReadFloat((void *volatile &)gadRotation.data, gadRotation.offset + 4 + rotationStart * 4);
+    rotation.x = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + rotationStart * 4);
     rotation.y = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 1) * 4);
     rotation.z = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 2) * 4);
     rotation.w = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 3) * 4);

@@ -1186,66 +1186,31 @@ int CCItem::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tagI
 // FUNCTION: 0x00755A70
 bool CCItem::CanMergeWith(CCItem *other)
 {
-    if (!(tagText == other->tagText))
-        goto fail;
-    int t = other->materialType.Get();
-    if (materialType.Get() != t)
-        goto fail;
-    t = other->abilityId.Get();
-    if ((int)abilityId.Get() != t)
-        goto fail;
-    t = other->storeFlag.Get();
-    if ((int)storeFlag.Get() != t)
-        goto fail;
-    t = other->damaged.Get();
-    if (damaged.Get() != t)
-        goto fail;
-    bool b = other->indestructible.Get();
-    if (indestructible.Get() != b)
-        goto fail;
-    b = other->irremovable.Get();
-    if (irremovable.Get() != b)
-        goto fail;
-
+    bool sameKind = tagText == other->tagText && materialType.Get() == other->materialType.Get() &&
+                    abilityId.Get() == other->abilityId.Get() && storeFlag.Get() == other->storeFlag.Get() &&
+                    damaged.Get() == other->damaged.Get() && indestructible.Get() == other->indestructible.Get() &&
+                    irremovable.Get() == other->irremovable.Get();
+    if (!sameKind)
+        return false;
     bool result = false;
-    int count = 0;
-    ECBase::ECDynArray<SmartData::Attribute<int> > *a = properties.GetValueAddress();
-    if (a->RawFirst() == 0)
-        count = 0;
-    else
-        count = (a->RawLast() - a->RawFirst());
-    ECBase::ECDynArray<SmartData::Attribute<int> > *o = other->properties.GetValueAddress();
-    int ocount = 0;
-    if (o->RawFirst() == 0)
-        ocount = 0;
-    else
-        ocount = (o->RawLast() - o->RawFirst());
-    if (count != ocount)
-        return (volatile bool &)result;
-
-    result = true;
-    ECBase::ECDynArray<SmartData::Attribute<int> > *thisVec = properties.GetValueAddressForChange();
-    ECBase::ECDynArray<SmartData::Attribute<int> > *otherProps = other->properties.GetValueAddressForChange();
-    ECBase::ECDynArray<SmartData::Attribute<int> > *thisPP = propertyPowers.GetValueAddress();
-    ECBase::ECDynArray<SmartData::Attribute<int> > *otherPP = other->propertyPowers.GetValueAddress();
-    unsigned int idx = 0;
-    if (idx >= thisVec->size())
-        return (volatile bool &)result;
-    while (true)
+    if (properties.GetValueAddress()->InlineSize() == other->properties.GetValueAddress()->InlineSize())
     {
-        int i = otherProps->IndexOf((*thisVec)[idx]);
-        if (i == -1 || !((*thisPP)[idx] == (*otherPP)[i]))
+        result = true;
+        PropertyArray *props = properties.GetValueAddressForChange();
+        PropertyArray *otherProps = other->properties.GetValueAddressForChange();
+        PropertyArray *powers = propertyPowers.GetValueAddress();
+        PropertyArray *otherPowers = other->propertyPowers.GetValueAddress();
+        for (unsigned int i = 0; i < props->size(); ++i)
         {
-            result = false;
-            break;
+            int j = otherProps->IndexOf((*props)[i]);
+            if (j == -1 || !((*powers)[i] == (*otherPowers)[j]))
+            {
+                result = false;
+                break;
+            }
         }
-        ++idx;
-        if (idx >= thisVec->size())
-            break;
     }
-    return (volatile bool &)result;
-fail:
-    return false;
+    return result;
 }
 
 // FUNCTION: 0x00755CB0
@@ -1276,40 +1241,25 @@ bool CCItem::MergeStack(CCItem *other)
     if ((unsigned char)other->CanStack(this) != 0)
     {
         if (infiniteStock.Get())
-        {
             return true;
-        }
         C2DASource *table = g_rules->gdaStore->FindTable(6);
         if (table != 0)
         {
             if (table->FindRow(GetBaseItem()) == -1)
                 return false;
+            int maxStack = 0;
+            if (table->GetIntByRowId(GetBaseItem(), 0x39974122, &maxStack) == true)
             {
-                struct
+                if (stackSize.Get() + other->stackSize.Get() > maxStack)
                 {
-                    int maxStack;
-                    int first;
-                } values;
-                values.maxStack = 0;
-                if (table->GetIntByRowId(GetBaseItem(), 0x39974122, &values.maxStack) == true)
-                {
-                    SmartData::Attribute<int> *otherStack = &other->stackSize;
-                    values.first = stackSize.Get();
-                    int second = otherStack->Get();
-                    int first = (volatile int &)values.first;
-                    int limit = values.maxStack;
-                    if (first + second > limit)
-                    {
-                        int thisSize = stackSize.Get();
-                        SetStackSize(limit);
-                        CCItem *remaining = (CCItem *volatile &)other;
-                        remaining->SetStackSize(otherStack->Get() + (thisSize - values.maxStack));
-                        return false;
-                    }
-                    SetStackSize(stackSize.Get() + otherStack->Get());
-                    vf64();
-                    return true;
+                    int thisSize = stackSize.Get();
+                    SetStackSize(maxStack);
+                    other->SetStackSize(other->stackSize.Get() + (thisSize - maxStack));
+                    return false;
                 }
+                SetStackSize(stackSize.Get() + other->stackSize.Get());
+                vf64();
+                return true;
             }
         }
     }

@@ -1314,84 +1314,55 @@ static __forceinline ECBase::ECString *VariableCopyValue(const ECBase::ECString 
 // FUNCTION: 0x00705760
 void ScriptVariableTable::CopyFrom(ScriptVariableTable *source)
 {
-    ECBase::ECDynArray<ScriptVariable> *bucket = source->byType;
-    unsigned int index;
-    int buckets = 13;
-    int one = 1;
-    do
+    for (int type = 0; type < 13; ++type)
     {
-        index = 0;
-        if (bucket->GetSize() > 0)
+        ECBase::ECDynArray<ScriptVariable> &bucket = source->byType[type];
+        for (unsigned int index = 0; index < bucket.GetSize(); ++index)
         {
-            unsigned int offset = 0;
-            do
+            ScriptVariable var = bucket[index];
+            switch (var.type)
             {
-                ScriptVariable *first = bucket->RawFirst();
-                const ScriptVariable *__restrict elem;
-                if (first == 0 || static_cast<unsigned int volatile &>(index) >= bucket->Count())
-                {
-                    elem = &ECBase::ECDynArray<ScriptVariable>::s_default;
-                }
-                else
-                {
-                    elem = bucket->RawFirstRef() + offset;
-                }
-                ScriptVariable var;
-                ScriptVariableNames *table = elem->id.table;
-                unsigned int mode = elem->id.mode;
-                var.id.table = table;
-                var.id.mode = mode;
-                // Copy the type and value payload, including the padding of its byte fields.
-                memcpy(&var.type, &elem->type, sizeof(var) - sizeof(var.id));
-                unsigned int typeByte = var.type;
-                switch (typeByte)
-                {
-                case 1:
-                    this->ForScript_SetLocalInt(&var.id, source->ForScript_GetLocalInt(&var.id), one, var.flag);
-                    break;
-                case 2:
-                    this->ForScript_SetLocalFloat(&var.id, source->ForScript_GetLocalFloat(&var.id), one, var.flag);
-                    break;
-                case 3: {
-                    this->ForScript_SetLocalString(
-                        &var.id, VariableCopyValue(source->ForScript_GetLocalString(&var.id)), one, var.flag);
-                    break;
+            case 1:
+                this->ForScript_SetLocalInt(&var.id, source->ForScript_GetLocalInt(&var.id), 1, var.flag);
+                break;
+            case 2:
+                this->ForScript_SetLocalFloat(&var.id, source->ForScript_GetLocalFloat(&var.id), 1, var.flag);
+                break;
+            case 3: {
+                this->ForScript_SetLocalString(&var.id, VariableCopyValue(source->ForScript_GetLocalString(&var.id)), 1,
+                                               var.flag);
+                break;
                 }
                 case 4:
-                    this->ForScript_SetLocalObject(&var.id, source->ForScript_GetLocalObject(&var.id), one, var.flag);
+                    this->ForScript_SetLocalObject(&var.id, source->ForScript_GetLocalObject(&var.id), 1, var.flag);
                     break;
                 case 5:
-                    this->ForScript_SetLocalLocation(&var.id, source->ForScript_GetLocalLocation(&var.id), one,
-                                                     var.flag);
+                    this->ForScript_SetLocalLocation(&var.id, source->ForScript_GetLocalLocation(&var.id), 1, var.flag);
                     break;
                 case 6:
-                    this->ForScript_SetLocalPlayer(&var.id, source->ForScript_GetLocalPlayer(&var.id), one, var.flag);
+                    this->ForScript_SetLocalPlayer(&var.id, source->ForScript_GetLocalPlayer(&var.id), 1, var.flag);
                     break;
                 case 8:
-                    this->ForScript_SetLocalEvent(&var.id, source->ForScript_GetLocalEvent(&var.id), one, var.flag);
+                    this->ForScript_SetLocalEvent(&var.id, source->ForScript_GetLocalEvent(&var.id), 1, var.flag);
                     break;
                 case 9:
-                    this->ForScript_SetLocalCommand(&var.id, source->ForScript_GetLocalCommand(&var.id), one, var.flag);
+                    this->ForScript_SetLocalCommand(&var.id, source->ForScript_GetLocalCommand(&var.id), 1, var.flag);
                     break;
                 case 10:
-                    this->ForScript_SetLocalEffect(&var.id, source->ForScript_GetLocalEffect(&var.id), one, var.flag);
+                    this->ForScript_SetLocalEffect(&var.id, source->ForScript_GetLocalEffect(&var.id), 1, var.flag);
                     break;
                 case 11:
-                    this->ForScript_SetLocalItemProperty(&var.id, source->ForScript_GetLocalItemProperty(&var.id), one,
+                    this->ForScript_SetLocalItemProperty(&var.id, source->ForScript_GetLocalItemProperty(&var.id), 1,
                                                          var.flag);
                     break;
                 case 12: {
                     this->ForScript_SetLocalResource(
-                        &var.id, VariableCopyValue(source->ForScript_GetLocalResource(&var.id)), one, var.flag);
+                        &var.id, VariableCopyValue(source->ForScript_GetLocalResource(&var.id)), 1, var.flag);
                     break;
                 }
                 }
-                index += one;
-                ++offset;
-            } while (index < bucket->GetSize());
         }
-        ++bucket;
-    } while ((buckets -= one) != 0);
+    }
 }
 
 extern unsigned int g_scriptVarTemplateSVI1;
