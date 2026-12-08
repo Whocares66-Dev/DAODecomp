@@ -427,10 +427,7 @@ Online::EntitlementInfo::EntitlementInfo()
 }
 
 // From src/Online/0x004741E0_Online_EntitlementInfo_EntitlementInfo.cpp
-// FUNCTION: 0x004741E0
-Online::EntitlementInfo::~EntitlementInfo()
-{
-}
+// FUNCTION: 0x004741E0 Online::EntitlementInfo::~EntitlementInfo
 
 // From src/Resources/0x00474240_StringTable_GetStringAtOffset.cpp
 // FUNCTION: 0x00474240
