@@ -336,7 +336,7 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
         for (int i = 3; i != 0; name++, --i)
         {
             Multithreading::SynchSafePointer<Graphics::MaterialState> local =
-                Graphics::MaterialStateManager::Get()->FindOrLoad((ECBase::ECString *)name);
+                Graphics::MaterialStateManager::Get()->FindOrLoad(name);
             if (local.target != 0)
             {
                 Graphics::DeviceStatePair *d = local.Get()->FindDeviceState(0x20);
