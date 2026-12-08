@@ -1353,24 +1353,23 @@ void Conversation::RemoveParticipant(unsigned int creatureId)
     }
 }
 
+// HACK(0x007F0E80): vector::erase(first, last) written out (the compiler keeps it out of line here)
+static __forceinline void EraseParticipants(std::vector<Conversation::Participant>::iterator first,
+                                            std::vector<Conversation::Participant>::iterator last,
+                                            Conversation::Participant *&end)
+{
+    if (first != last)
+    {
+        Conversation::Participant *ptr = stdext::unchecked_copy(last._Myptr, end, first._Myptr);
+        end = ptr;
+    }
+}
+
 template <> inline void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index)
 {
-    typedef std::vector<Conversation::Participant>::iterator It;
-    // HACK(0x007F0E80): vector::erase(first, last) written out (the compiler keeps it out of line here)
-    struct Local
-    {
-        static __forceinline void Erase(ECBase::ECDynArray<Conversation::Participant> *self, It first, It last)
-        {
-            if (first != last)
-            {
-                Conversation::Participant *ptr = stdext::unchecked_copy(last._Myptr, self->_Mylast, first._Myptr);
-                self->_Mylast = ptr;
-            }
-        }
-    };
     if (this->RawFirst() && index < this->size())
     {
-        Local::Erase(this, this->begin() + index, this->begin() + index + 1);
+        EraseParticipants(this->begin() + index, this->begin() + index + 1, this->_Mylast);
     }
 }
 

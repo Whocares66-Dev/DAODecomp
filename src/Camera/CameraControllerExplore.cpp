@@ -1219,34 +1219,29 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
     static float s_keepInViewMarginFraction = 0.25f;
     if (panDragAnchor.x != s_noPanDragPoint.x || panDragAnchor.y != s_noPanDragPoint.y)
     {
-        panOffset.v = _mm_add_ps(dragPanOffset.v, panOffset.v);
-        ((volatile Math::Vector4f *)&dragPanOffset)->x = 0.0f;
-        ((volatile Math::Vector4f *)&dragPanOffset)->y = 0.0f;
-        ((volatile Math::Vector4f *)&dragPanOffset)->z = 0.0f;
+        AddToVector4f(&panOffset, dragPanOffset.v);
+        ClearXYZ(dragPanOffset);
         panDragAnchor.x = s_noPanDragPoint.x;
         panDragAnchor.y = s_noPanDragPoint.y;
     }
-    struct Local
-    {
-        Math::Vector4f delta;
-        Vector3 p;
-    } local;
-    local.delta.v = _mm_sub_ps(targetLastPosition.v, leader->position.v);
-    local.delta.z = 0.0f;
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(targetLastPosition.v, leader->position.v);
+    delta.z = 0.0f;
     if (IsHostileTargetInCentre(leader, partyList))
     {
         Rect rect;
         EclipseGame::Get()->GetClientRect(&rect);
         int marginX = 0;
-        Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta, (const Vector3 *)&flatRight);
-        float len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
+        Math::Vector4f p;
+        Vector3::ProjectOnto((Vector3 *)&p, (const Vector3 *)&delta, (const Vector3 *)&flatRight);
+        float len = sqrtf((p.x * p.x + p.y * p.y) + p.z * p.z);
         if (len > 0.0f)
         {
             marginX = (int)((float)rect.w * s_keepInViewMarginFraction);
         }
         int marginY = 0;
-        Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta, (const Vector3 *)&flatForward);
-        len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
+        Vector3::ProjectOnto((Vector3 *)&p, (const Vector3 *)&delta, (const Vector3 *)&flatForward);
+        len = sqrtf((p.x * p.x + p.y * p.y) + p.z * p.z);
         if (len > 0.0f)
         {
             marginY = (int)((float)rect.h * s_keepInViewMarginFraction);
@@ -1268,14 +1263,14 @@ offscreen:
     if (!ObjectScreenPosition(leader, 0))
     {
     add:
-        AddVec4(panOffset, local.delta);
+        AddVec4(panOffset, delta);
     }
-    local.delta.v = _mm_sub_ps(focus.v, leader->position.v);
-    local.delta.z = 0.0f;
-    if ((float)(local.delta.x * local.delta.x + local.delta.y * local.delta.y + local.delta.z * local.delta.z) <
+    delta.v = _mm_sub_ps(focus.v, leader->position.v);
+    delta.z = 0.0f;
+    if ((float)(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) <
         (float)(panOffset.x * panOffset.x + panOffset.y * panOffset.y + panOffset.z * panOffset.z))
     {
-        panOffset.v = local.delta.v;
+        panOffset.v = delta.v;
     }
 }
 

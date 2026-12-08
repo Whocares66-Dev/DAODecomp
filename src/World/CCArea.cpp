@@ -376,18 +376,6 @@ static __forceinline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCAr
     to.valid = from.valid;
 }
 
-// Aligned storage for the raycast's XYZ copy and SIMD output.
-
-namespace RaycastWalk
-{
-__declspec(align(16)) struct Vector3 : ::Vector3
-{
-    float w;
-};
-
-} // namespace RaycastWalk
-typedef RaycastWalk::Vector3 SegmentVector;
-
 __forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                      unsigned i)
 {
@@ -398,7 +386,7 @@ __forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::Co
 struct Frame
 {
     ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
-    SegmentVector vv;
+    Math::Vector4f vv;
     __forceinline Frame() : hits(0)
     {
     }
@@ -2172,10 +2160,10 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
         ECBase::ECString *s = &src->tag;
         if (*s == *nm)
         {
-            SegmentVector v;
-            v.CopyXYZ(src);
-            SegmentVector d;
-            _mm_store_ps((float *)&d, _mm_sub_ps(_mm_load_ps((float *)&v), _mm_load_ps(pos)));
+            Math::Vector4f v;
+            ((::Vector3 *)&v)->CopyXYZ(src);
+            Math::Vector4f d;
+            _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&v.x), _mm_load_ps(pos)));
             float zero = 0.0f;
             sq = d.x * d.x + d.y * d.y + zero * zero;
             float dist = sqrtf(sq);
@@ -4080,8 +4068,8 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
         unsigned idx = count - 1;
         Math::CollisionOutputParameter *p = GetHit(hits, 0);
         Math::CollisionOutputParameter::Point3 tmp;
-        SegmentVector &vv = frame.vv;
-        SegmentVector *v = &vv;
+        Math::Vector4f &vv = frame.vv;
+        ::Vector3 *v = (::Vector3 *)&vv;
         tmp.x = p->pointX;
         tmp.y = p->pointY;
         tmp.z = p->pointZ;

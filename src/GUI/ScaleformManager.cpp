@@ -1276,23 +1276,19 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
 // FUNCTION: 0x00515560
 void GUI::ScaleformManager::MoviesUnderPoint(const Input::AxisPoint *point, std::vector<GuiMovie *> &outVector)
 {
-    struct State
-    {
-        GuiMovie *movie;
         std::pair<std::set<GuiMovie *>::const_iterator, bool> it;
-    } state;
-    DefaultSet<GuiMovie *, LayerLess>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *, LayerLess>::Iterator *>(&state.it);
+    DefaultSet<GuiMovie *, LayerLess>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *, LayerLess>::Iterator *>(&it);
     movies.Begin(dit);
-    while (state.it.second)
+    while (it.second)
     {
-        GuiMovie *const &current = CurrentMovie(movies, dit);
-        if (current->active ? ((state.movie = current), true) : ((state.movie = current), false))
+        GuiMovie *movie = CurrentMovie(movies, dit);
+        if (movie->active)
         {
-            bool hit = state.movie->GetMovieView()->HitTest((float)ReadPointX(point), (float)ReadPointY(point),
+            bool hit = movie->GetMovieView()->HitTest((float)ReadPointX(point), (float)ReadPointY(point),
                                                             GFxMovieView::HitTest_ShapesNoInvisible);
             if (hit)
             {
-                outVector.push_back(state.movie);
+                outVector.push_back(movie);
             }
         }
         movies.Next(dit);

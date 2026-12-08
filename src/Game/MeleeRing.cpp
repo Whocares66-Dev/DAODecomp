@@ -16,19 +16,6 @@
 #include "Geometry.h"
 #pragma intrinsic(fabs, sqrt)
 
-// PlaceDirection's 16-byte aligned difference: the original subtracts through a by-value operator- (the result
-// pointer's register is loaded second); Math::Vector4f has no such operator.
-struct __declspec(align(16)) AVector3
-{
-    float x, y, z, w;
-    AVector3 operator-(const AVector3 &b) const
-    {
-        AVector3 r;
-        *(__m128 *)&r = _mm_sub_ps(*(__m128 *)this, *(__m128 *)&b);
-        return r;
-    }
-};
-
 namespace std
 {
 template <> void list<unsigned int>::push_back(const unsigned int &);
@@ -546,8 +533,15 @@ Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *param_1, unsigned int *pa
 // FUNCTION: 0x007CB6B0
 Vector3 *MeleeRing::PlaceDirection(Vector3 *out, unsigned int *index)
 {
-    AVector3 local = *(AVector3 *)PlaceMiddle((Math::Vector4f *)&local, index) - *(AVector3 *)&centre;
+    __m128 d;
+    {
+        Math::Vector4f middle;
+        d = _mm_sub_ps(PlaceMiddle(&middle, index)->v, centre.v);
+    }
+    {
+        Math::Vector4f local(d);
     Vector3::Normalized(out, (const Vector3 *)&local);
+    }
     return out;
 }
 

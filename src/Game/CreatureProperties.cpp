@@ -247,54 +247,36 @@ void CreatureProperties::ResetToDefaultsFromTemplate(void *templateStruct, void 
     ResetToDefaults();
 }
 
-// A save list element: the reference, then the word after it. The reference's
-// type word and that word are where GetGenericListElement stores its result.
-struct CreaturePropertySaveElem
-{
-    Gff4::BlockRef ref;
-    unsigned int resultTail;
-};
-
 // FUNCTION: 0x00795E30
 void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
 {
     Gff4::BlockRef *saveStruct = saveStructPtr;
     unsigned int count;
-    struct Locals
-    {
-        int def;
-        CreaturePropertySaveElem e;
-        Gff4::BlockRef sub;
-        Gff4::BlockRef list;
-        Gff4::BlockRef tmp;
-    };
-    __declspec(align(8)) Locals v;
-    saveStruct->GetGenericListField(&v.list, Gff4::FieldId::SavegameStatList);
-    v.e.ref.block = 0;
-    v.sub.block = 0;
-    v.sub.blockOffset = 0;
-    v.sub.offset = 0;
-    count = v.list.GetListCount();
+    Gff4::BlockRef list;
+    saveStruct->GetGenericListField(&list, Gff4::FieldId::SavegameStatList);
+    Gff4::RefOut element;
+    Gff4::BlockRef sub;
+    sub.block = 0;
+    sub.blockOffset = 0;
+    sub.offset = 0;
+    count = list.GetListCount();
     unsigned int i = 0;
     if (i < count)
     {
         do
         {
-            Gff4::BlockRef *p = v.list.GetGenericListElement((Gff4::BlockRef *)&v.e.ref.offset, i);
-            v.e.ref.block = p->block;
-            v.e.ref.blockOffset = p->blockOffset;
-            if (v.e.ref.block != 0)
+            element = list.GetGenericListElement(i);
+            if (element.block != 0)
             {
-                v.sub = *v.e.ref.ResolveStruct(&v.tmp);
-                if (v.sub.block != 0)
+                Gff4::BlockRef resolved;
+                sub = *((Gff4::BlockRef *)&element)->ResolveStruct(&resolved);
+                if (sub.block != 0)
                 {
-                    v.def = 0xffff;
-                    unsigned short idx =
-                        v.sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, *(const unsigned short *)&v.def);
+                    unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
                     if (idx < reinterpret_cast<std::vector<unsigned int> *>(this)->size())
                     {
                         CreatureProperty **slot = &(*this)[idx];
-                        (*slot)->ReadFromSave(&v.sub);
+                        (*slot)->ReadFromSave(&sub);
                     }
                 }
             }
@@ -303,28 +285,28 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
     }
     if (saveStruct->HasField(Gff4::FieldId::SavegameHeroicStatList))
     {
-        v.list = *saveStruct->GetGenericListField(&v.tmp, Gff4::FieldId::SavegameHeroicStatList);
-        count = v.list.GetListCount();
+        {
+            Gff4::BlockRef field;
+            list = *saveStruct->GetGenericListField(&field, Gff4::FieldId::SavegameHeroicStatList);
+        }
+        count = list.GetListCount();
         i = 0;
         if (i < count)
         {
             do
             {
-                Gff4::BlockRef *p = v.list.GetGenericListElement((Gff4::BlockRef *)&v.e.ref.offset, i);
-                v.e.ref.block = p->block;
-                v.e.ref.blockOffset = p->blockOffset;
-                if (v.e.ref.block != 0)
+                element = list.GetGenericListElement(i);
+                if (element.block != 0)
                 {
-                    v.sub = *v.e.ref.ResolveStruct(&v.tmp);
-                    if (v.sub.block != 0)
+                    Gff4::BlockRef resolved;
+                    sub = *((Gff4::BlockRef *)&element)->ResolveStruct(&resolved);
+                    if (sub.block != 0)
                     {
-                        v.def = 0xffff;
-                        unsigned short idx =
-                            v.sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, *(const unsigned short *)&v.def);
+                        unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
                         if (idx < heroicProperties.InlineSize())
                         {
                             CreatureProperty **slot = &heroicProperties[idx];
-                            (*slot)->ReadFromSave(&v.sub);
+                            (*slot)->ReadFromSave(&sub);
                         }
                     }
                 }
@@ -334,28 +316,28 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
     }
     if (saveStruct->HasField(Gff4::FieldId::SavegameHeroicPartyStatList) && isHero == true)
     {
-        v.list = *saveStruct->GetGenericListField(&v.tmp, Gff4::FieldId::SavegameHeroicPartyStatList);
-        count = v.list.GetListCount();
+        {
+            Gff4::BlockRef field;
+            list = *saveStruct->GetGenericListField(&field, Gff4::FieldId::SavegameHeroicPartyStatList);
+        }
+        count = list.GetListCount();
         i = 0;
         if (i < count)
         {
             do
             {
-                Gff4::BlockRef *p = v.list.GetGenericListElement((Gff4::BlockRef *)&v.e.ref.offset, i);
-                v.e.ref.block = p->block;
-                v.e.ref.blockOffset = p->blockOffset;
-                if (v.e.ref.block != 0)
+                element = list.GetGenericListElement(i);
+                if (element.block != 0)
                 {
-                    v.sub = *v.e.ref.ResolveStruct(&v.tmp);
-                    if (v.sub.block != 0)
+                    Gff4::BlockRef resolved;
+                    sub = *((Gff4::BlockRef *)&element)->ResolveStruct(&resolved);
+                    if (sub.block != 0)
                     {
-                        v.def = 0xffff;
-                        unsigned short idx =
-                            v.sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, *(const unsigned short *)&v.def);
+                        unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
                         if (idx < s_partyProperties.InlineSize())
                         {
                             CreatureProperty **slot = &s_partyProperties[idx];
-                            (*slot)->ReadFromSave(&v.sub);
+                            (*slot)->ReadFromSave(&sub);
                         }
                     }
                 }

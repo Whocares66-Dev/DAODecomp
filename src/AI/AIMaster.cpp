@@ -12,6 +12,7 @@
 #include "CCArea.h"
 #include "CCModule.h"
 #include "CAIEvent.h"
+#include "CDataArrays.h"
 #include "CVirtualMachine.h"
 #include "EC/WorldTimer.h"
 #include "PooledList.h"
@@ -26,12 +27,6 @@
 class CVirtualMachineScript;
 
 extern CVirtualMachine *g_pVirtualMachine;
-
-class DeletableObject
-{
-  public:
-    virtual void Release(int freeMemory);
-};
 
 namespace Clock
 {
@@ -77,7 +72,7 @@ void AIMaster::DeleteEventData(int type, void *data)
         case 10:
         case 0x13:
         case 0x18:
-            ((DeletableObject *)data)->Release(1);
+            delete static_cast<CDataArrays *>(data);
         }
     }
 }
