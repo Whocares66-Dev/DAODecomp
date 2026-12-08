@@ -3967,9 +3967,9 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static bool IsValid(T *v, int i)
+    static int Size(T *v)
     {
-        return i >= 0 && i < SmartData::IndexedPointerObjectTraits<T>::Count(v);
+        return SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
     static void *Get(T *v, unsigned int i)
     {
@@ -3979,9 +3979,9 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static bool IsValid(ECBase::ECDynArray<E> *v, int i)
+    static int Size(ECBase::ECDynArray<E> *v)
     {
-        return i >= 0 && i < (int)v->size();
+        return (int)v->size();
     }
     static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
@@ -4009,7 +4009,7 @@ namespace SmartData
 {
 template <class T> bool PointerArrayMemberIteratorImpl<T>::IsValid()
 {
-    return PointerArrayAccess<T>::IsValid(view, index);
+    return index >= 0 && index < PointerArrayAccess<T>::Size(view);
 }
 } // namespace SmartData
 
