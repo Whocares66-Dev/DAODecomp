@@ -2,6 +2,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
 #include <xmmintrin.h>
+#include <stddef.h>
 #include <string>
 
 namespace Physics
@@ -38,6 +39,16 @@ struct __declspec(align(16)) JointVec3
     }
 };
 
+// A joint's motor (revolute and pulley prototypes): ToNxMotorDesc 0x00837880
+// reads velocity and maxForce as floats at +0x0/+0x4 and freeSpin as a byte at
+// +0x8 into NxMotorDesc's velTarget, maxForce and freeSpin.
+struct JointMotor
+{
+    float velocity; // +0x0
+    float maxForce; // +0x4
+    bool freeSpin;  // +0x8
+};
+
 struct JointPrototype : public Graphics::IMemoryFootprint
 {
   public:
@@ -60,3 +71,5 @@ struct JointPrototype : public Graphics::IMemoryFootprint
     ECBase::ECString name;
 };
 } // namespace Physics
+typedef char Physics_JointMotor_freeSpin_at_0x8[offsetof(Physics::JointMotor, freeSpin) == 0x8 ? 1 : -1];
+typedef char Physics_JointMotor_size_0xC[sizeof(Physics::JointMotor) == 0xC ? 1 : -1];

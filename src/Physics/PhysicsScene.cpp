@@ -521,25 +521,19 @@ void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 cou
 {
     if (count <= 0)
         return;
+    for (NxU32 j = 0; j < count; ++j)
     {
-        int *p = (int *)pairs + 1;
-        int n = count;
+        NxActorGroup a = pairs[j].actor[0]->getGroup();
+        NxActorGroup b = pairs[j].actor[1]->getGroup();
+        unsigned int i = 0;
         do
         {
-            NxActorGroup a = ((NxActor *)p[-1])->getGroup();
-            NxActorGroup b = ((NxActor *)p[0])->getGroup();
-            unsigned int i = 0;
-            do
-            {
-                if (((a == s_collidingGroups[i]) || (b == s_collidingGroups[i])) && (a != 3) && (b != 3))
-                    break;
-                i = i + 1;
-            } while (i < 3);
-            if (i == 3)
-                *((unsigned char *)p + 4) = 1;
-            p += 3;
-            n = n - 1;
-        } while (n != 0);
+            if (((a == s_collidingGroups[i]) || (b == s_collidingGroups[i])) && (a != 3) && (b != 3))
+                break;
+            i = i + 1;
+        } while (i < 3);
+        if (i == 3)
+            pairs[j].filtered = true;
     }
 }
 
