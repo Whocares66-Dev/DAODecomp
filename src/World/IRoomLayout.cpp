@@ -79,18 +79,6 @@ extern bool s_poolFallbackEnabled;
 
 }
 
-namespace
-{
-struct PoolTls
-{
-    unsigned int ids[32];
-    unsigned int count;
-};
-
-extern __declspec(thread) PoolTls g_poolTls;
-
-} // namespace
-
 #include "World.h"
 #include "CCArea.h"
 #include "CCModule.h"
