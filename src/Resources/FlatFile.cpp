@@ -6,6 +6,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/FlatRef.h"
+#include "Gff4/FlatListRef.h"
 #include <wchar.h>
 #include "Gff4/TypeWord.h"
 #include "Math/Matrix4x4f.h"
@@ -165,12 +166,12 @@ void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)
 // FUNCTION: 0x00A2A5B0
 void Gff4::Field::SwapEndian()
 {
-    void *p = this;
+    unsigned int *p = &label;
     int n = 3;
     do
     {
         Endian::SwapUInt32(p);
-        p = (char *)p + 4;
+        ++p;
         n = n - 1;
     } while (n != 0);
 }
@@ -290,18 +291,18 @@ void Gff4::FlatRef::SetStructRefField(Field *field, FlatRef *target)
     if (field != 0 && IsReference(field->typeWord))
     {
         FlatFile *f = this->file;
-        unsigned int base = ((unsigned int *)&f->data)[1];
-        if (base == 0 || ((unsigned int *)&f->data)[2] - base == 0)
+        unsigned int base = (unsigned int)f->data.RawFirst();
+        if (base == 0 || (unsigned int)f->data.RawLast() - base == 0)
         {
             base = 0;
         }
         else
         {
-            if (base > ((unsigned int *)&f->data)[2])
+            if (base > (unsigned int)f->data.RawLast())
             {
                 _invalid_parameter_noinfo();
             }
-            if (!(base < ((unsigned int *)&f->data)[2]))
+            if (!(base < (unsigned int)f->data.RawLast()))
             {
                 _invalid_parameter_noinfo();
             }
@@ -355,9 +356,10 @@ void *Gff4::FlatFile::GetOffsetFirstRefAt(void *__restrict out, unsigned int off
     offset = k;
     unsigned int *p = refs.Find(offset);
     unsigned int value = *(unsigned short *)p;
-    ((unsigned int *)out)[1] = k;
-    ((void **)out)[0] = this;
-    ((unsigned int *)out)[2] = value;
+    FlatListRef *list = static_cast<FlatListRef *>(out);
+    list->offset = k;
+    list->file = this;
+    list->index = value;
     return out;
 }
 
@@ -705,7 +707,7 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
         totalFields += GetTemplateView(&view, i)->GetFieldCount();
     }
 
-    unsigned int headerSize = numTemplates * 0x10 + 0x1c + totalFields * 0xc;
+    unsigned int headerSize = numTemplates * sizeof(TemplateRecord) + sizeof(FileHeader) + totalFields * sizeof(Field);
     unsigned int alignPad = (alignment - headerSize % alignment) % alignment;
     unsigned int alignedHeaderSize = alignPad + headerSize;
 
@@ -717,8 +719,8 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
     head.platform = platform;
     memcpy(imgPtr, &head, sizeof(head));
 
-    TemplateRecord *tmplOut = (TemplateRecord *)(imgPtr + 0x1c);
-    Field *fieldOut = (Field *)(imgPtr + 0x1c + numTemplates * 0x10);
+    TemplateRecord *tmplOut = (TemplateRecord *)(imgPtr + sizeof(FileHeader));
+    Field *fieldOut = (Field *)(imgPtr + sizeof(FileHeader) + numTemplates * sizeof(TemplateRecord));
     for (unsigned int i = 0; i < numTemplates; ++i)
     {
         TemplateView view;
