@@ -33,8 +33,7 @@ static inline const unsigned int *KeyWordPtr(const InputMapper::KeyWord &kw)
 
 // From src/Input/0x0087B630_InputMapper_Entry_Entry.cpp
 // FUNCTION: 0x0087B630
-InputMapper::Entry::Entry(unsigned int w, unsigned int s, ECBase::ECString t, bool ignore)
-    : word(w), state(s), text(t), ignoreModifiers(ignore)
+InputMapper::Entry::Entry(KeyWord k, ECBase::ECString t, bool ignore) : key(k), text(t), ignoreModifiers(ignore)
 {
 }
 
@@ -46,7 +45,7 @@ int InputMapper::IsKeyValidForEntry(unsigned index, InputWord *key)
     Entry &entry = texts[index];
     if (key->value != 0)
     {
-        unsigned state = entry.state;
+        unsigned state = entry.key.state;
         KeyWord empty;
         if (!(empty != KeyWordPtr(MergeEvent(&key->value, &state))))
             return 0;
@@ -55,7 +54,6 @@ int InputMapper::IsKeyValidForEntry(unsigned index, InputWord *key)
 }
 
 // Defined here, away from its callers in InputMapper.cpp, which only declare it.
-// NONMATCHING: 5 bytes differ; the unwind-state store of the filler element is scheduled before the word store, the exe stores it after
 // FUNCTION: 0x0087C840
 template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int count)
 {
@@ -149,7 +147,7 @@ unsigned int InputMapper::AddEntry(InputWord *word, InputWord *state, ECBase::EC
     }
     unsigned int count = texts.size();
     index.value = count;
-    texts.push_back(Entry(key.word, key.state, *text, *flag));
+    texts.push_back(Entry(key, *text, *flag));
     (*mappings)[key].push_back(index.value);
     return count;
 }
@@ -173,20 +171,20 @@ void InputMapper::SetMappingValue(unsigned index, const InputWord *inputWord)
     Entry &entry = FindMappingEntry(texts, index);
     BindingMap::Tree *mappings = &byKeyWithModifiers.entries;
     // MergeEvent receives a copy of the entry state by address.
-    KeyWord word = MergeEvent(&key.value, &static_cast<const unsigned &>(static_cast<int>(entry.state)));
+    KeyWord word = MergeEvent(&key.value, &static_cast<const unsigned &>(static_cast<int>(entry.key.state)));
     if (entry.ignoreModifiers)
     {
         InputWord stripped;
         word = MergeEvent(&key.StripModifiers(&stripped)->value,
-                          &static_cast<const unsigned &>(static_cast<int>(entry.state)));
+                          &static_cast<const unsigned &>(static_cast<int>(entry.key.state)));
         mappings = &byKeyWithoutModifiers.entries;
     }
-    if (word != &entry.word)
+    if (word != &entry.key.word)
     {
-        (*mappings)[*reinterpret_cast<KeyWord *>(&entry)].ListRemoveValue(&index);
-        entry.word = word.word;
-        entry.state = word.state;
-        (*mappings)[*reinterpret_cast<KeyWord *>(&entry)].push_back(index);
+        (*mappings)[entry.key].ListRemoveValue(&index);
+        entry.key.word = word.word;
+        entry.key.state = word.state;
+        (*mappings)[entry.key].push_back(index);
     }
 }
 
