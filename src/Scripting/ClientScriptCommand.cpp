@@ -633,7 +633,7 @@ int ClientScriptCommand::STRINGTOINT(int id, int nArgs)
     ECBase::ECString s;
     if (g_VirtualMachine->StackPopString(&s) == 0)
         return VMError::StackUnderflow;
-    int v = ((ECBase::ECString *)&s)->WideToLongSigned();
+    int v = s.WideToLongSigned();
     if (g_VirtualMachine->StackPushInteger(v) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -833,9 +833,9 @@ int ClientScriptCommand::STRINGUPPERCASE(int id, int nArgs)
     if (g_VirtualMachine->StackPopString(&src) == 0)
         return VMError::StackUnderflow;
     if (id == kStringUpperCase)
-        ((ECBase::ECString *)&src)->ToUpperAscii(dst);
+        src.ToUpperAscii(dst);
     else if (id == kStringLowerCase)
-        ((ECBase::ECString *)&src)->ToLowerAscii(dst);
+        src.ToLowerAscii(dst);
     if (g_VirtualMachine->StackPushString(&dst) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -856,7 +856,7 @@ int ClientScriptCommand::STRINGTOFLOAT(int id, int nArgs)
     ECBase::ECString s;
     if (!g_VirtualMachine->StackPopString(&s))
         return VMError::StackUnderflow;
-    float f = ((ECBase::ECString *)&s)->WideToFloat();
+    float f = s.WideToFloat();
     if (g_VirtualMachine->StackPushFloat(f) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -1251,10 +1251,10 @@ int ClientScriptCommand::EQUIPITEM(int id, int nArgs)
         return VMError::StackUnderflow;
     if (g_VirtualMachine->StackPopInteger(&slot) == 0)
         return VMError::StackUnderflow;
-    CCCreature *creature = (CCCreature *)g_clientExoApp->GetCreatureById(creatureId);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0)
     {
-        CCItem *item = (CCItem *)g_clientExoApp->GetItemById(itemId);
+        CCItem *item = g_clientExoApp->GetItemById(itemId);
         if (item != 0)
             creature->Equip(item, slot, static_cast<int>(ScriptConst::INVALID_WEAPON_SET));
     }
@@ -1709,7 +1709,7 @@ int ClientScriptCommand::GET2DARESOURCE(int commandId, int argumentCount)
     C2DASource *table = store->FindTable(tableId);
     if (table)
     {
-        unsigned int crc = ((ECBase::ECString *)&name)->Trim(L" \t").ToLowerAscii().Crc32();
+        unsigned int crc = name.Trim(L" \t").ToLowerAscii().Crc32();
         table->GetStringByRowId(rowId, crc, &result);
     }
     if (!g_VirtualMachine->StackPushResource(&result))
@@ -1760,7 +1760,7 @@ int ClientScriptCommand::GET2DAINT(int commandId, int argumentCount)
     if (table != 0)
     {
         table->GetIntByRowId(
-            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(L" \t"))->ToLowerAscii().Crc32(), &value);
+            row, ((ECBase::ECString *)&popped.Trim(L" \t"))->ToLowerAscii().Crc32(), &value);
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
@@ -1785,7 +1785,7 @@ int ClientScriptCommand::GET2DAFLOAT(int commandId, int argumentCount)
     if (table != 0)
     {
         table->GetFloatByRowId(
-            row, ((ECBase::ECString *)&((ECBase::ECString *)&popped)->Trim(L" \t"))->ToLowerAscii().Crc32(), &value);
+            row, ((ECBase::ECString *)&popped.Trim(L" \t"))->ToLowerAscii().Crc32(), &value);
     }
     if (g_VirtualMachine->StackPushFloat(value) == 0)
         return VMError::StackOverflow;
@@ -2986,7 +2986,7 @@ int ClientScriptCommand::GETCREATURERACIALTYPE(int commandId, int argumentCount)
     CGameObject *go = g_clientExoApp->GetGameObjectById((int)obj);
     if (go != 0)
     {
-        CCCreature *c = (CCCreature *)go->GetCreature();
+        CCCreature *c = go->GetCreature();
         if (c != 0)
             racial = c->GetRacialType();
     }
@@ -4005,7 +4005,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
     {
         if (obj->objectType == DAT_00B593FC)
         {
-            CCCreature *creature = (CCCreature *)obj->GetCreature();
+            CCCreature *creature = obj->GetCreature();
             if (creature && creature->equipment.Get())
             {
                 if (mode > 0)
@@ -4261,7 +4261,7 @@ int ClientScriptCommand::GETOBJECTSINAREA(int commandId, int argumentCount)
     }
     else
     {
-        CCAreaOfEffectObject *aoe = (CCAreaOfEffectObject *)g_clientExoApp->GetAreaOfEffectObjectById(areaId);
+        CCAreaOfEffectObject *aoe = g_clientExoApp->GetAreaOfEffectObjectById(areaId);
         if (aoe != 0)
             aoe->GetCreaturesInside(&objects);
     }
