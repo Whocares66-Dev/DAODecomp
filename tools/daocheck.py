@@ -398,6 +398,7 @@ class Checker:
         self.learned = {}  # symbol -> address, learned this run
         self.learned_where = {}
         self.learned_by = {}  # symbol -> labels of the functions referencing it
+        self.unit_statics = set()  # learned symbols that are statics of this unit (no scope in the object)
         self.thunk_alternative = {}  # all uses so far called this same thunk
         self.section_offsets = {}  # SECREL symbol offsets in the linked output section
         self.problems = []  # (symbol, message)
@@ -510,14 +511,9 @@ class Checker:
         if name not in self.learned:
             self.learned_where[name] = where
         self.learned.setdefault(name, guess)
-        agree = daodb.names_agree(name, guess)
-        if agree is False and sym["storage"] == 3 and sym["section"] > 0:
-            # a unit static carries no scope in the object: the library may qualify it by the function or class that
-            # uses it (Renderer::FrameBufferEffects::Startup::s_smartObject); its own name is what can be compared
-            want = (daodb.table().get(guess, {}).get("name") or "").split("::")[-1]
-            own = (daodb.demangle(name) or name).split("::")[-1].lstrip("_")
-            if want and want == own:
-                agree = True
+        if sym["storage"] == 3 and sym["section"] > 0:
+            self.unit_statics.add(name)
+        agree = self.name_agrees(name, guess)
         if agree is False:
             t = daodb.table().get(guess, {})
             want = t.get("name") or ""
@@ -539,6 +535,18 @@ class Checker:
         if sym["section"] > 0:
             self.aux(sym["section"], sym, guess)
         return guess + addend
+
+    def name_agrees(self, name, address):
+        """daodb.names_agree, except for a static of this unit: it carries no scope in the object, and the library may
+        qualify it by the function or class that uses it (Renderer::FrameBufferEffects::Startup::s_smartObject); its
+        own name is what can be compared. The reference check and the learned-reference listing both use this."""
+        agree = daodb.names_agree(name, address)
+        if agree is False and name in self.unit_statics:
+            want = (daodb.table().get(address, {}).get("name") or "").split("::")[-1]
+            own = (daodb.demangle(name) or name).split("::")[-1].lstrip("_")
+            if want and want == own:
+                agree = True
+        return agree
 
     def section_owner(self, index):
         for s in self.coff.section_symbols(index):
@@ -1422,7 +1430,7 @@ def _run_check(args, src, pe, work, *, record_attempt=False):
             "references learned from the original (name check: ok / unnamed / WRONG):"
         )
         for k, v in sorted(ck.learned.items(), key=lambda kv: kv[1]):
-            ag = daodb.names_agree(k, v)
+            ag = ck.name_agrees(k, v)
             print(
                 "  0x%08x %-8s %s  [%s]"
                 % (

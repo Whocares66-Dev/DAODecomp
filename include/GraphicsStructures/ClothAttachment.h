@@ -7,10 +7,10 @@
 // TwoWayAttachment 0x1853, TearableAttachment 0x1854, ShapeName 0x1855,
 // VertexID 0x1856, LocalPos 0x1857), then push_back 0x0058E170 copies it.
 // No constructor of its own: 0x0058F3E0 constructs only the string (0x004C0D90)
-// and copy-constructs the position in place (0x004621A0). Its copy
-// constructor's code is the one at 0x0058C230 (the library names it
-// ModelNodeRecord's, a class of the same layout), which copies the position
-// through the 16-byte copy at 0x00933D70.
+// and copy-constructs the position in place (0x004621A0). Its implicit copy
+// constructor is 0x0058C230 (called only by vector<ClothAttachment>'s
+// _Uninit_copy 0x0058CAA0, _Uninit_fill_n 0x0058CEC0 and _Insert_n 0x0058D9C0),
+// which copies the position through the 16-byte copy at 0x00933D70.
 #include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"
 #include <stddef.h>
