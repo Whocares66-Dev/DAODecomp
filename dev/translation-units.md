@@ -340,3 +340,16 @@ accordingly; as an `extern` the same source keeps them in program order.
   (`ObjectNodeEmitter.cpp`) are not proven to belong to it. The spawn-volume samples that copy the state into a local
   (`unsigned st = g_randomState; ... g_randomState = st;`) keep that form: the exe holds the state in a register across
   out-of-line calls, which VC8 does not do for a global, static or not.
+
+Scan for more (2026-12-08, `build/tu/scan.pickle` data references): 730 `.data`/`.bss` globals are referenced from
+annotated functions in two or more files. Leaving out class statics and message `s_classInfo`/`s_guard` (external by
+C++ rules), initializer and third-party users, and windows that cross a forced cut, about 20 engine globals have all
+their users within 0x40000 bytes. Only a user that does not match as an `extern` (NONMATCHING, a HACK, a `volatile` or
+barrier) can prove internal linkage; four such were compiled both ways and none matches only as a `static`:
+`g_scaleformVertexCacheEnabled` (GDynamicVertexStream::PrepareIndexedPrimitive 0x00A26A70 matches as `extern` and
+differs by 51 bytes as `static`, so it is external), `g_treeColorLevelTint` (SpeedTreeModel::UpdateShaderConstants
+0x00530DB0: same bytes both ways, its `volatile` is needed either way), `g_mmhExtension` (PHYLoader::ReadPHYRoot
+0x0058BB90 differs as a `static`; the static's own initializer changes the frame, so this is not evidence) and
+`g_particleStandardVertexPool` (ObjectNodeEmitterSpriteLinked's two NONMATCHING `Fill`s stay 1,243 bytes off).
+`g_defaultLightSlot` (LightList::ChooseFor's HACK) has its address taken in its unit, so `static` cannot change its
+aliasing.
