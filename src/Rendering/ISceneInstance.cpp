@@ -602,7 +602,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
             if ((ReadObjectFlags(objectInterface) & 2) != 0)
             {
                 this->HandleObjectEvent(objectInterface, 2);
-                ((IBaseObject *)objectInterface)->ClearFlagBits(2);
+                objectInterface->ClearFlagBits(2);
                 if (physicsManager != 0)
                 {
                     IRenderable *host = (IRenderable *)((char *)objectInterface - 4);
@@ -615,7 +615,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
         case 1:
             if ((ReadObjectFlags(objectInterface) & 2) == 0)
             {
-                ((IBaseObject *)objectInterface)->SetFlagBits(2);
+                objectInterface->SetFlagBits(2);
                 this->HandleObjectEvent(objectInterface, 1);
             }
             break;
@@ -1129,7 +1129,7 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
     {
         return;
     }
-    GraphicsStructures::Object *obj = (GraphicsStructures::Object *)((char *)param_1 - 8);
+    GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(param_1);
     void *local = obj;
     if (obj == 0)
     {
@@ -1137,7 +1137,7 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
     }
     if (((ECBase::ECList<GraphicsStructures::Object *> *)&objects)->Contains(&local))
     {
-        Graphics::IBaseObject *iface = (Graphics::IBaseObject *)((char *)obj + 8);
+        Graphics::IBaseObject *iface = static_cast<Graphics::IBaseObject *>(obj);
         if ((iface->GetFlags() & 0x40) == 0)
         {
             reinterpret_cast<ECBase::ECDynArray<void *> &>(updateObjects).RemoveValue(local);
@@ -1148,7 +1148,7 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
             (physicsScene->IsStaticPhysicsLoaded() == 0 ||
              (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))
         {
-            physicsManager->vfunction6(physicsScene, (char *)obj + 0xc);
+            physicsManager->vfunction6(physicsScene, static_cast<Physics::ISimulatable *>(obj));
         }
         obj->SetScene(0);
         if (flag)
