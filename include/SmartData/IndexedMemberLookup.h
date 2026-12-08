@@ -27,8 +27,8 @@ template <class T> class ArrayMemberIteratorImpl : public MemberIteratorImpl
     {
         return index;
     }
-    virtual void *GetValue();
-    const T *container;
+    virtual IAttribute *GetValue();
+    T *container;
     int index;
 };
 

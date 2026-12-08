@@ -3298,7 +3298,7 @@ template <> bool PointerArrayMemberIteratorImpl<ItemRepository>::IsValid()
 {
     return index >= 0 && index < location->CountItems();
 }
-template <> void *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
+template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
 {
     return location->GetItemAttributeByIndex(index);
 }

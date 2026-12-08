@@ -449,12 +449,12 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 // FUNCTION: 0x006FD3D0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ArmyInfo *> >::GetMemberName
 
 // FUNCTION: 0x006FD450
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue()
 {
     ArmyInfo *p = (*view)[index];
     if (p != 0)
         return static_cast<SmartData::IAttribute *>(p);
-    return (void *)0;
+    return 0;
 }
 
 // FUNCTION: 0x006FD490 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName

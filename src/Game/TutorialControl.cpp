@@ -307,12 +307,12 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 // FUNCTION: 0x00693840 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00693870
-template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::GetValue()
+template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::GetValue()
 {
     Tutorial **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
+        return static_cast<SmartData::IAttribute *>(*p);
+    return 0;
 }
 
 // FUNCTION: 0x00693950

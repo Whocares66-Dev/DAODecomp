@@ -1268,7 +1268,7 @@ ECBase::ECString *LoadModuleSkipUnauthorizedMessage::GetName()
 // FUNCTION: 0x005D6390 ECBase::ECDynArray<SaveGame::AddInNames>::operator[]
 
 // FUNCTION: 0x005D6400
-template <> ECBase::ECString *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
+template <> ECBase::ECString *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(unsigned int *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     ((&s_name))->IntToWide(index);
@@ -2044,12 +2044,12 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Modul
 // FUNCTION: 0x005D84C0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x005D84F0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::GetValue()
 {
     ModuleInfo **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
+        return static_cast<SmartData::IAttribute *>(*p);
+    return 0;
 }
 
 // FUNCTION: 0x005D8530 SmartData::Attribute<ECBase::ECDynArray<?*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember

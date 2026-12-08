@@ -114,7 +114,7 @@ template <> struct IndexedPointerObjectTraits<FilteredGroupedItemView>
     {
         return obj->GetEntryCount();
     }
-    static void *GetAt(FilteredGroupedItemView *obj, unsigned int index)
+    static SmartData::IAttribute *GetAt(FilteredGroupedItemView *obj, unsigned int index)
     {
         return obj->GetEntry(index);
     }

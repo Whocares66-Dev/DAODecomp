@@ -104,12 +104,12 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWay
 // FUNCTION: 0x007C3E80 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x007C3EB0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint *> >::GetValue()
 {
     CCWayPoint *p = (*view)[index];
     if (p != 0)
         return static_cast<SmartData::IAttribute *>(p);
-    return (void *)0;
+    return 0;
 }
 
 // FUNCTION: 0x007C3F10 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute

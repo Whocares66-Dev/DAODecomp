@@ -1228,7 +1228,7 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Party
 // FUNCTION: 0x007AEA50 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x007AEA70
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> >::GetValue()
 {
     PartyTacticEntry *p = (*view)[index];
     if (p != 0)

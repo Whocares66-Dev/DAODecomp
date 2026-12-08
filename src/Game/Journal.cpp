@@ -1338,12 +1338,12 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 // FUNCTION: 0x006EEC80 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EECA0 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EECD0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::GetValue()
 {
     JournalEntry **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::IsValid()
 {
@@ -1355,12 +1355,12 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Jo
 // FUNCTION: 0x006EEE10 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EEE30 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EEE60
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::GetValue()
 {
     PlotGroup **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::IsValid()
 {
@@ -1372,12 +1372,12 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Pl
 // FUNCTION: 0x006EEFA0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EEFC0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EEFF0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::GetValue()
 {
     CodexGroup **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::IsValid()
 {
@@ -1390,12 +1390,12 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Co
 // FUNCTION: 0x006EF1A0 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EF1C0 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EF1F0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::GetValue()
 {
     ConversationRecord **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::IsValid()
 {
@@ -1429,12 +1429,12 @@ unsigned char Journal::RemovePlot(const ECBase::ECString &plotResRef)
 // FUNCTION: 0x006EF7F0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EF810 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EF840
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::GetValue()
 {
     ChanterEntry **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::IsValid()
 {
@@ -1446,12 +1446,12 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Ch
 // FUNCTION: 0x006EF980 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EF9A0 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EF9D0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::GetValue()
 {
     CodexEntry **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::IsValid()
 {
@@ -1463,12 +1463,12 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Co
 // FUNCTION: 0x006EFB10 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EFB30 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EFB60
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::GetValue()
 {
     ConversationLine **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::IsValid()
 {
@@ -1480,12 +1480,12 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Co
 // FUNCTION: 0x006EFCA0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EFCC0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EFCF0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::GetValue()
 {
     CCObject **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::IsValid()
 {
@@ -1497,12 +1497,12 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CC
 // FUNCTION: 0x006EFE30 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EFE50 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EFE80
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::GetValue()
 {
     PlotTip **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::IsValid()
 {
@@ -1531,9 +1531,9 @@ template <class T> bool SmartData::ArrayMemberIteratorImpl<T>::IsValid()
     return index >= 0 && index < (int)container->size();
 }
 
-template <class T> void *SmartData::ArrayMemberIteratorImpl<T>::GetValue()
+template <class T> SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<T>::GetValue()
 {
-    return (void *)&(*container)[index];
+    return &(*container)[index];
 }
 
 // FUNCTION: 0x006F0BD0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
