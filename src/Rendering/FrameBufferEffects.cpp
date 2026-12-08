@@ -670,11 +670,11 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
 }
 
 // FUNCTION: 0x00456B40
-void *Gff4::StructReader::ReadListById(void *out, unsigned int fieldId)
+Gff4::ListReader *Gff4::StructReader::ReadListById(ListReader *out, unsigned int fieldId)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    ReadList(static_cast<ListReader *>(out), f);
+    ReadList(out, f);
     return out;
 }
 

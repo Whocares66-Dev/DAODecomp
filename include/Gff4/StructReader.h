@@ -87,7 +87,7 @@ class StructReader
     const wchar_t *ReadStringById(unsigned int id, const wchar_t **defaultString);
     ListReader ReadList(Field *field);
     ListReader *ReadList(ListReader *out, Field *field);
-    void *ReadListById(void *out, unsigned int fieldId);
+    ListReader *ReadListById(ListReader *out, unsigned int fieldId);
     bool HasField(unsigned int fieldId);
     unsigned int ReadDword(Field *field, unsigned int *value);
     __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
