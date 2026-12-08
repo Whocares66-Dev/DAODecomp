@@ -34,7 +34,6 @@
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/SubmissionQueueNULL.h"
 
-
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -55,7 +54,7 @@
 #include "SpeedTree.h"
 #include "TexManager.h"
 
- // 0x00542970, the setter for the graphics option at 0x00BF7B74
+// 0x00542970, the setter for the graphics option at 0x00BF7B74
 
 extern unsigned char g_gameRenderingEnabled;
 
@@ -64,7 +63,6 @@ extern ECBase::ECString g_emptyString;
 unsigned int g_streamingThreadId = 0xffffffff;
 
 Graphics::MaterialPass *g_lastAppliedMaterialPass;
-
 
 GUI::ScaleformManager *g_scaleformManager;
 
@@ -97,19 +95,16 @@ void AutoDetectVideoSettings();
 
 void InitUmbra(bool toolset);
 
-
 } // namespace Renderer
 
 namespace Graphics
 {
-
 
 } // namespace Graphics
 
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
-
 
 Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
                                                            ECBase::ECDynArray<unsigned int> *colours, bool physics);
@@ -119,10 +114,9 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
 namespace TexManager
 {
 
-
 } // namespace TexManager
 static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
-                                                                      const ECBase::ECString &name)
+                                                               const ECBase::ECString &name)
 {
     return manager->CreateInstance(&name);
 }
@@ -140,21 +134,6 @@ static inline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *scene)
 static inline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera)
 {
     return camera->GetScene();
-}
-
-static inline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
-{
-    return static_cast<int>(objects.size());
-}
-
-static inline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
-{
-    return ObjectCount(objects) ? &*objects.begin() : 0;
-}
-
-static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
-{
-    return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
 }
 
 #include "Graphics/GraphicsDriver.h"
@@ -235,7 +214,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-
 
 } // namespace ShadowMaps
 
@@ -606,7 +584,9 @@ void Eclipse::IGraphicsInternal::DestroyScene(Graphics::ISceneInstance *scene)
 }
 
 // FUNCTION: 0x005275C0
-Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6)
+Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2,
+                                                                           Graphics::IBaseObject *a3, int a4, int a5,
+                                                                           int a6)
 {
     Graphics::IBaseObject *result;
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
@@ -623,13 +603,12 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBas
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
-            &(*name + L".mmh"), a2, a3, GetMaxInt(),
-            ECMemory::GetCurrentPoolId(), a4, a5, a6);
+            &(*name + L".mmh"), a2, a3, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
     }
     else
     {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(
-            &(*name + L".mmh"), a2, a3, a4, a5, a6);
+        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(&(*name + L".mmh"), a2, a3, a4,
+                                                                                         a5, a6);
     }
     return result;
 }
@@ -788,10 +767,10 @@ namespace Graphics
 {
 class IRenderable;
 
-
 } // namespace Graphics
 // FUNCTION: 0x005279D0
-Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c, ECFileAccess::ImageTextInfo *a13, bool a14, int a15)
+Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c,
+                                           ECFileAccess::ImageTextInfo *a13, bool a14, int a15)
     : name(n)
 {
     crop.x = c.x;
@@ -1017,7 +996,8 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNode(const ECBase:
 }
 
 // FUNCTION: 0x00527F90
-void Eclipse::IGraphicsInternal::RequestScreenshot(Renderer::ShaderParameter *request, bool deferred, bool hideInterfaceArg)
+void Eclipse::IGraphicsInternal::RequestScreenshot(Renderer::ShaderParameter *request, bool deferred,
+                                                   bool hideInterfaceArg)
 {
     if (deferred || hideInterfaceArg)
     {
@@ -1089,7 +1069,8 @@ GuiMovieRef::GuiMovieRef(GPtr<GFxMovieView> view) : movie(view)
 }
 
 // FUNCTION: 0x00528170
-Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(ECBase::ECDynArray<ECBase::ECString> *nameList, const ECBase::ECString *a2, int a3, int a4, int a5)
+Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(
+    ECBase::ECDynArray<ECBase::ECString> *nameList, const ECBase::ECString *a2, int a3, int a4, int a5)
 {
     if (IsLogSuppressed())
     {
@@ -1203,7 +1184,7 @@ static inline bool AdvanceGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSe
 }
 
 static inline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies,
-                                                          const DefaultSet<GuiMovieEntry>::Iterator &it, bool valid)
+                                                   const DefaultSet<GuiMovieEntry>::Iterator &it, bool valid)
 {
     return valid ? *it.first : *movies.defaultValue;
 }
@@ -1339,8 +1320,8 @@ int Eclipse::UpdateAndRenderLoadingGUITask::GetStageCount()
 // FUNCTION: 0x00528B00
 bool Eclipse::IGraphicsInternal::DestroyRegisteredObjects()
 {
-    Graphics::IBaseObject **it = ObjectBegin(objects);
-    while (it != ObjectEnd(objects))
+    Graphics::IBaseObject **it = objects.Begin();
+    while (it != objects.End())
     {
         scene58->RemoveObject(*it, false);
         delete *it;
@@ -1709,9 +1690,8 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
     Graphics::MaterialManager::Get()->LoadStandardMaterials();
     GraphicsStructures::CreateParticleVertexPools();
 
-    renderer =
-        Renderer::CreateRenderer(directDriver, window,
-                                 &ECBase::ECString(L"MainRenderTexture"), width, height, 0, 0x21, 1, 1, 0, false);
+    renderer = Renderer::CreateRenderer(directDriver, window, &ECBase::ECString(L"MainRenderTexture"), width, height, 0,
+                                        0x21, 1, 1, 0, false);
 
     GraphicsStructures::Font *font = renderer->consoleFont;
     GraphicsStructures::InitializePrimitives(directDriver, font, 0xf);
@@ -1881,7 +1861,8 @@ inline GuiMovieEntry::GuiMovieEntry() : layer(-1), safePtr(0)
 }
 
 // FUNCTION: 0x0052A370
-GuiMovieEntry::GuiMovieEntry(GPtr<GFxMovieView> movie, int id, const Multithreading::SynchSafePointer<Graphics::Texture> &reference)
+GuiMovieEntry::GuiMovieEntry(GPtr<GFxMovieView> movie, int id,
+                             const Multithreading::SynchSafePointer<Graphics::Texture> &reference)
     : first(movie), layer(id), safePtr(reference)
 {
 }
@@ -2156,8 +2137,8 @@ template <> void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
 }
 
 // FUNCTION: 0x0052B490
-inline void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
-                                                    const Multithreading::SynchSafePointer<Graphics::Texture> &renderTarget)
+inline void Eclipse::IGraphicsInternal::AddGuiMovie(
+    GPtr<GFxMovieView> view, int layer, const Multithreading::SynchSafePointer<Graphics::Texture> &renderTarget)
 {
     if (view.GetPtr() == 0)
         return;

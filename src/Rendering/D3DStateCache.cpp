@@ -423,7 +423,7 @@ void D3DDriver::D3DStateCache::Flush(int unused)
     for (;;)
     {
         ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
-        D3DStateChange *p2 = vec->size() ? &*(vec->end() - 1) + 1 : 0;
+        D3DStateChange *p2 = vec->End();
         if (p == p2)
         {
             vec->resize(0);
@@ -578,8 +578,7 @@ void D3DDriver::D3DDeviceStateCache::DrawPrimitiveUP(unsigned int primitiveType,
 void D3DDriver::D3DDeviceStateCache::DrawIndexedPrimitiveUP(unsigned int primitiveType, unsigned int minVertexIndex,
                                                             unsigned int numVertices, unsigned int primitiveCount,
                                                             const void *indexData, unsigned int indexFormat,
-                                                            const void *vertexData,
-                                                            unsigned int stride)
+                                                            const void *vertexData, unsigned int stride)
 {
     this->Flush(0);
     device->DrawIndexedPrimitiveUP((D3DPRIMITIVETYPE)primitiveType, minVertexIndex, numVertices, primitiveCount,

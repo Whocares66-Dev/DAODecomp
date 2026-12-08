@@ -431,17 +431,6 @@ static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(
     return trees.GetOrDefault(index);
 }
 
-static __forceinline GraphicsStructures::ObjectNode **RangeBegin(
-    ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &v)
-{
-    return v.size() != 0 ? &*v.begin() : 0;
-}
-
-static __forceinline GraphicsStructures::ObjectNode **RangeEnd(ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &v)
-{
-    return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
-}
-
 namespace std
 {
 template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_back(
@@ -449,26 +438,6 @@ template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_
 
 } // namespace std
 
-namespace
-{
-// the children's element range through the vector's own checked iterators
-static __forceinline GraphicsStructures::ObjectNode **ChildrenBegin(
-    ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &children)
-{
-    if (children.size())
-        return &*children.begin();
-    return 0;
-}
-
-static __forceinline GraphicsStructures::ObjectNode **ChildrenEnd(
-    ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &children)
-{
-    if (children.size())
-        return &*(children.end() - 1) + 1;
-    return 0;
-}
-
-} // namespace
 #pragma inline_depth(0)
 static __forceinline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
 {
@@ -1822,7 +1791,8 @@ float AnimationController::AccumulateOverrideVector4(void *outQuat, ::Animation:
             ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
-                ::Animation::BlendNode::Vector4 *pv = (::Animation::BlendNode::Vector4 *)keys->SampleVector4Track(&tmp, layers[i].time, &track->key, &layers[i]);
+                ::Animation::BlendNode::Vector4 *pv = (::Animation::BlendNode::Vector4 *)keys->SampleVector4Track(
+                    &tmp, layers[i].time, &track->key, &layers[i]);
                 sample = *pv;
                 AccumulateWeightedVector4(outQuat, &sample, &total, weight);
             }
@@ -1847,7 +1817,8 @@ void AnimationController::ApplyAdditiveVector4(void *out, ::Animation::ClipContr
             ::Animation::KeyTrack *track = slot->keys;
             if (track != 0)
             {
-                value = *(::Animation::BlendNode::Vector4 *)track->SampleVector4Track(temp, entries[i].time, &slot->key, &entries[i]);
+                value = *(::Animation::BlendNode::Vector4 *)track->SampleVector4Track(temp, entries[i].time, &slot->key,
+                                                                                      &entries[i]);
                 this->AddScaledVector4(out, &value, scale);
             }
         }
@@ -3742,9 +3713,9 @@ void GraphicsStructures::Object::SetRoom(IRoomLayout *newRoom)
         {
             node->SetRoom(r);
         }
-        GraphicsStructures::Dependency **volatile begin;
+        GraphicsStructures::Dependency **begin;
         GraphicsStructures::Dependency **end;
-        dependents.GetRange((GraphicsStructures::Dependency ***)&begin, (&end));
+        dependents.GetRange(&begin, &end);
         GraphicsStructures::Dependency **p = begin;
         GraphicsStructures::Dependency **last = end;
         for (; p != last; ++p)
@@ -3823,7 +3794,7 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
     if (transformsPending != 1)
         goto done;
 
-        GraphicsStructures::Dependency **end;
+    GraphicsStructures::Dependency **end;
     GraphicsStructures::Dependency **begin;
     anyPending = 0;
     dependencies.GetRange(&begin, &end);
@@ -4349,7 +4320,7 @@ bool GraphicsStructures::Object::CollectNodes(void *filterArg, std::vector<unsig
         if ((*static_cast<IObjectNodeFunctor *>(filterArg))(current))
             outNodes->push_back(node);
         ECBase::ECDynArray<ObjectNode *> *children = &current->children;
-        for (ObjectNode **value = RangeBegin(*children); value != RangeEnd(*children); ++value)
+        for (ObjectNode **value = children->Begin(); value != children->End(); ++value)
             queue.push_back(*value);
         current = queue.PopFront();
         node = current;
@@ -4459,7 +4430,7 @@ unsigned GraphicsStructures::Object::GetSnapToPointCount()
 {
     if (!snapToPointsBuilt)
     {
-        for (ObjectNode **it = ChildrenBegin(rootNode->children); it != ChildrenEnd(rootNode->children); ++it)
+        for (ObjectNode **it = rootNode->children.Begin(); it != rootNode->children.End(); ++it)
         {
             if ((*it)->GetKind() == 0x10)
                 snapToPointNodes.push_back(*it);
@@ -4474,7 +4445,7 @@ unsigned int GraphicsStructures::Object::GetUsePointCount()
 {
     if (!usePointsBuilt)
     {
-        for (ObjectNode **it = ChildrenBegin(rootNode->children); it != ChildrenEnd(rootNode->children); ++it)
+        for (ObjectNode **it = rootNode->children.Begin(); it != rootNode->children.End(); ++it)
         {
             if ((*it)->GetKind() == 0xf)
                 usePointNodes.push_back(*it);
@@ -5007,10 +4978,10 @@ unsigned int GraphicsStructures::Object::GetPhysicsDescriptionNames(ECBase::ECDy
 {
     ECBase::ECDynArray<ECBase::ECString> *out = outNames;
     HasPhysicsNodes();
-    ObjectNode **cur = RangeBegin(physicsNodes);
+    ObjectNode **cur = physicsNodes.Begin();
     for (;;)
     {
-        ObjectNode **endp = RangeEnd(physicsNodes);
+        ObjectNode **endp = physicsNodes.End();
         if (cur == endp)
             break;
         ECBase::ECDynArray<Physics::ShapePrototype *> *shapes = &(*cur)->blueprint->physicsDescription->shapes;

@@ -74,7 +74,8 @@ void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
 }
 
 // FUNCTION: 0x0053D660
-void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(Renderer::RenderContext *a, Graphics::MaterialPass *pass, unsigned int c)
+void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(Renderer::RenderContext *a, Graphics::MaterialPass *pass,
+                                                              unsigned int c)
 {
     unsigned count = emitters.size();
     for (unsigned i = 0; i < count; ++i)
@@ -94,21 +95,6 @@ void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(Renderer::RenderCo
     }
 }
 
-static inline GraphicsStructures::ObjectNodeEmitter **FirstEmitter(
-    ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *> &emitters)
-{
-    if (emitters.InlineSize() > 0)
-    {
-        GraphicsStructures::ObjectNodeEmitter **first = emitters.RawFirst();
-        if (first > emitters.RawLast())
-            _invalid_parameter_noinfo();
-        if (first >= emitters.RawLast())
-            _invalid_parameter_noinfo();
-        return first;
-    }
-    return 0;
-}
-
 template <>
 inline __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
     GraphicsStructures::ObjectNodeEmitter *>::End()
@@ -123,7 +109,7 @@ void GraphicsStructures::ObjectNodeEmitterGroup::SetEmitterCutoffOpacity(float o
 {
     ECBase::ECDynArray<ObjectNodeEmitter *> &list = emitters;
     ObjectNodeEmitter **end = list.End();
-    ObjectNodeEmitter **emitter = FirstEmitter(list);
+    ObjectNodeEmitter **emitter = list.Begin();
     for (; emitter != end; ++emitter)
         (*emitter)->opacity = opacity;
 }

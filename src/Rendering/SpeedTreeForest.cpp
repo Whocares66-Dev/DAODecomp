@@ -362,13 +362,6 @@ typedef std::basic_stringstream<char, std::char_traits<char>, std::allocator<cha
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
 
-template <class T> static __forceinline T *VectorData(std::vector<T> &values)
-{
-    if (!values.empty())
-        return &*values.begin();
-    return 0;
-}
-
 // FUNCTION: 0x004E1D40 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::~basic_stringstream
 // FUNCTION: 0x004E2500 std::operator<<
 // FUNCTION: 0x004E2710 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::basic_stringstream
@@ -1645,7 +1638,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
             {
                 frondStateEntry =
                     (((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)frondMaterial->GetSemantic())
-                                                    ->GetTechnique())
+                          ->GetTechnique())
                          ->GetPass(0))
                         ->FindStateBlockEntry(9);
             }
@@ -1668,9 +1661,9 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
             {
                 leafCardStateEntry =
                     (((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)leafCardMaterial->GetSemantic())
-                                                                              ->GetTechnique())
-                                                   ->GetPass(0))
-                                  ->FindStateBlockEntry(9);
+                          ->GetTechnique())
+                         ->GetPass(0))
+                        ->FindStateBlockEntry(9);
             }
         }
     }
@@ -2781,7 +2774,8 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instanc
             }
             if (g_inUmbraDepthPass)
             {
-                Graphics::MaterialSemantic *ov = (selectedKind == 1) ? branchDepthWriteSemantic : leafCardDepthWriteSemantic;
+                Graphics::MaterialSemantic *ov =
+                    (selectedKind == 1) ? branchDepthWriteSemantic : leafCardDepthWriteSemantic;
                 if (ov == 0)
                 {
                     return;
@@ -3886,7 +3880,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
 GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::FindModelByName(const ECBase::ECString &name)
 {
     unsigned count = models.size();
-    SpeedTreeModel **base = VectorData(models);
+    SpeedTreeModel **base = models.Begin();
     for (unsigned i = 0; i < count; ++i)
     {
         ECBase::ECString *modelName = &base[i]->name;
@@ -5223,7 +5217,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::S
     SynchSafePointer<Mesh> mesh(new Mesh(driver));
     void *buffer = operator new(vertexCount * stride);
     unsigned int count = trees->size();
-    SpeedTreeModel **begin = VectorData(*trees);
+    SpeedTreeModel **begin = trees->Begin();
     unsigned int baseVertex = 0;
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -5274,7 +5268,7 @@ bool GraphicsStructures::SpeedTreeLibrary::FinishLoading()
         unsigned int c1 = 0, c2 = 0, c3 = 0, c4 = 0;
         unsigned int s1 = 0, s2 = 0, s3 = 0, s4 = 0;
         total = models.size();
-        it = VectorData(models);
+        it = models.Begin();
         for (unsigned int i = 0; i < total; ++i)
         {
             SpeedTreeModel *m = it[i];

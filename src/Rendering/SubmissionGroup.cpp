@@ -9,13 +9,6 @@
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
-static inline Renderer::IAffinityDirective **Data(std::vector<Renderer::IAffinityDirective *> &v)
-{
-    if (v.size() != 0)
-        return &*v.begin();
-    return 0;
-}
-
 // From src/Rendering/0x0046E9F0_Renderer_ADAttributeAffinity_Matches.cpp
 // FUNCTION: 0x0046E9F0
 bool Renderer::ADAttributeAffinity::Matches(Graphics::IRenderableNode *node)
@@ -85,11 +78,7 @@ void Renderer::SubmissionGroup::Render(RenderContext *ctx)
 void *Renderer::SubmissionGroup::FindClass(const wchar_t *name)
 {
     unsigned count = this->size();
-    void **__restrict base;
-    if (!this->empty())
-        base = &this->front();
-    else
-        base = 0;
+    void **__restrict base = this->Begin();
     for (unsigned i = 0; i < count; ++i)
     {
         IRoomLayout *layout = (IRoomLayout *)base[i];
@@ -162,7 +151,7 @@ void Renderer::SubmissionGroup::MergeExclusion(IAffinityDirective *directive)
 {
     int key = directive->GetKind();
     size_t n = exclusions.size();
-    IAffinityDirective **p = Data(exclusions);
+    IAffinityDirective **p = exclusions.Begin();
     for (size_t i = 0; i < n; ++i)
     {
         if (p[i]->GetKind() == key)
