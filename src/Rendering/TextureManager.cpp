@@ -487,7 +487,7 @@ const ECBase::ECString &TexManager::TextureManager::FindNameByTexture(const Text
 
 // From src/Rendering/0x008455E0_TexManager_DDSResourceHelper_FreeResource.cpp
 // FUNCTION: 0x008455E0
-void TexManager::DDSResourceHelper::FreeResource(void *holder, unsigned a, unsigned b)
+void TexManager::DDSResourceHelper::FreeResource(void *holder, unsigned length, Resource *resource)
 {
     if (holder != 0)
     {
@@ -1147,12 +1147,12 @@ int TexManager::GetTextureHeight(const ECBase::ECString &name)
 
 // From src/Rendering/0x00847670_TexManager_DDSResourceHelper_LoadResource.cpp
 // FUNCTION: 0x00847670
-bool __stdcall TexManager::DDSResourceHelper::LoadResource(void *ddsBytes, unsigned size, void **outObject,
-                                                           unsigned *outObjectSize)
+bool TexManager::DDSResourceHelper::LoadResource(unsigned char *ddsBytes, unsigned size, Resource *resource,
+                                                 void **outObject, unsigned *outObjectSize)
 {
     unsigned char bl = g_graphics->f_c8;
     TexManager::TextureManager::TexturePtr *h = new TexManager::TextureManager::TexturePtr(0);
-    *h = TexManager::TextureManager::Get()->MakeTextureHandle(this, (unsigned int)ddsBytes, 0, bl == 0);
+    *h = TexManager::TextureManager::Get()->MakeTextureHandle(ddsBytes, size, 0, bl == 0);
     if (h->target != 0)
     {
         *outObject = h;
