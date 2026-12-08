@@ -1364,15 +1364,23 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
         if (section.dataPtr == 0)
             goto fail;
         {
-            data = (void *)minVer;
-            Gff4::Field *f1 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
-            minVer = section.ReadDword(f1, (unsigned int *)&data);
-            data = (void *)0xffffffff;
-            Gff4::Field *f2 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameSaveVersionInternal);
-            int r2 = section.ReadDword(f2, (unsigned int *)&data);
-            *(unsigned char *)&data = 0;
-            Gff4::Field *f3 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
-            section.ReadByte(f3, (unsigned char *)&data);
+            int r2;
+            {
+                unsigned int defaultValue = minVer;
+                Gff4::Field *f1 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
+                minVer = section.ReadDword(f1, &defaultValue);
+            }
+            {
+                unsigned int defaultValue = 0xffffffff;
+                Gff4::Field *f2 =
+                    section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameSaveVersionInternal);
+                r2 = section.ReadDword(f2, &defaultValue);
+            }
+            {
+                unsigned char defaultValue = 0;
+                Gff4::Field *f3 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
+                section.ReadByte(f3, &defaultValue);
+            }
             if (r2 == -1)
                 goto fail;
             goto success;

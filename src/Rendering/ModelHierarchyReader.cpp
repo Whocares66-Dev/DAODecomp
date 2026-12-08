@@ -669,30 +669,18 @@ template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::Fi
 }
 
 // FUNCTION: 0x0058D0A0
-bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructReader *volatile reader,
-                                                                 AgeMapKey *element)
+bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructReader *reader, AgeMapKey *element)
 {
-    Gff4::StructReader *self = reader;
-    float def0 = 0.0f;
-    union {
-        Gff4::TemplateView view;
-        float f[4];
-    } vec;
+    element->percentLifeElapsed = ReadSpawnFloat(reader, 0x1798, 0.0f);
+    element->scaleX = ReadSpawnFloat(reader, 0x1799, 0.0f);
+    element->scaleY = ReadSpawnFloat(reader, 0x179a, 0.0f);
+    Math::Float4 zero;
+    zero.x = 0.0f;
+    zero.y = 0.0f;
+    zero.z = 0.0f;
+    zero.w = 0.0f;
     Math::Float4 buf;
-    Gff4::Field *f1 = self->GetTemplateView(&vec.view)->FindFieldById(0x1798);
-    element->percentLifeElapsed = self->ReadFloat(f1, &def0);
-    *(float *)&reader = 0.0f;
-    Gff4::Field *f2 = self->GetTemplateView(&vec.view)->FindFieldById(0x1799);
-    element->scaleX = self->ReadFloat(f2, (float *)&reader);
-    *(float *)&reader = 0.0f;
-    Gff4::Field *f3 = self->GetTemplateView(&vec.view)->FindFieldById(0x179a);
-    element->scaleY = self->ReadFloat(f3, (float *)&reader);
-    vec.f[0] = 0.0f;
-    vec.f[1] = 0.0f;
-    vec.f[2] = 0.0f;
-    vec.f[3] = 0.0f;
-    // vec's storage doubles as the zero default (a Vector4f cannot be a union member).
-    Math::Vector4f *p = static_cast<Math::Vector4f *>(self->ReadVector4ById(&buf, 0x179b, &vec));
+    Math::Vector4f *p = static_cast<Math::Vector4f *>(reader->ReadVector4ById(&buf, 0x179b, &zero));
     memcpy((void *)&element->color, p, sizeof(*p));
     return true;
 }

@@ -529,24 +529,19 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
         driver->CreateIndexStream(indices, indexStride * indexCount, 2, terrainMesh.Get()->indexFormat);
     terrainMesh.Get()->deviceBuffer1 = ib;
 
-    vertices = new MeshChunk;
-    MeshChunk *chunk = static_cast<MeshChunk *>(vertices);
+    MeshChunk *chunk = new MeshChunk;
     chunk->name = terrainMesh.Get()->name;
-    unsigned bytesPerVertex = stride;
-    unsigned triangleCount = triangles;
-    unsigned indexFormat = chunkFormat;
-    volatile MeshChunk *fields = chunk;
-    fields->vertexSize = bytesPerVertex;
-    fields->storedVertexCount = triangleCount;
-    fields->indexCount = indexCount;
-    fields->primitiveType = 0;
-    fields->indexFormat = indexFormat;
-    fields->baseVertex = 0;
-    fields->vertexByteOffset = 0;
-    fields->startIndex = 0;
-    fields->vertexCount = vertexCount;
+    chunk->vertexSize = stride;
+    chunk->storedVertexCount = triangles;
+    chunk->indexCount = indexCount;
+    chunk->primitiveType = 0;
+    chunk->indexFormat = chunkFormat;
+    chunk->baseVertex = 0;
+    chunk->vertexByteOffset = 0;
+    chunk->startIndex = 0;
+    chunk->vertexCount = vertexCount;
     ECBase::ECDynArray<MeshChunk *> &chunks = terrainMesh.Get()->chunks;
-    chunks.push_back(reinterpret_cast<MeshChunk *const &>(vertices));
+    chunks.push_back(chunk);
 
     Renderer::VertexStreamEntry stream;
     stream.stream = terrainMesh.Get()->deviceBuffer0;

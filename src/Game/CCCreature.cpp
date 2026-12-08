@@ -12620,29 +12620,22 @@ void CCCreature::UpdateCorpseDecay(int dtMs)
     {
         int delta = g_timeBeforeDecay - t;
         int remain = delta & ((delta < 0) - 1);
-        // VC8 uses the incoming argument slot for the x87 integer load and the
-        // rounded fade value.
-        static_cast<volatile int &>(dtMs) = remain;
         if (remain < s_corpseFadeMs)
         {
-            *(float *)&dtMs = (float)dtMs / (float)s_corpseFadeMs;
-            SetFade(*(float *)&dtMs, true);
+            SetFade((float)remain / (float)s_corpseFadeMs, true);
             if (remain <= s_corpseDecayStepMs && !corpseDecayStarted)
                 DecayCorpse(false);
-            dtMs = CGameObject_data.Get();
-            s_pendingCorpseIds.RemoveValue((unsigned int &)dtMs);
+            s_pendingCorpseIds.RemoveValue(CGameObject_data.Get());
             return;
         }
-        dtMs = CGameObject_data.Get();
-        s_pendingCorpseIds.FindOrAppend((unsigned int &)dtMs);
+        s_pendingCorpseIds.FindOrAppend(CGameObject_data.Get());
         return;
     }
     SetFade(0.0f, false);
     DecayCorpse(true);
     if (creaturePoolRef.ptr != 0)
         SetActive(false);
-    dtMs = CGameObject_data.Get();
-    s_pendingCorpseIds.RemoveValue((unsigned int &)dtMs);
+    s_pendingCorpseIds.RemoveValue(CGameObject_data.Get());
 }
 
 // FUNCTION: 0x006BC7F0

@@ -5762,18 +5762,27 @@ EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor(Gff4::StructReader *gf
 {
     Gff4::TemplateView buf;
     Gff4::StructReader *reader = gffStruct;
-    actor = 0;
-    Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x15fe);
-    actorId = reader->ReadDword(field, (unsigned int *)&actor);
-    actor = 0;
-    field = reader->GetTemplateView(&buf)->FindFieldById(0x15ff);
-    field4C = reader->ReadDword(field, (unsigned int *)&actor);
-    *(unsigned char *)&actor = 0;
-    field = reader->GetTemplateView(&buf)->FindFieldById(0x1604);
-    flag49 = reader->ReadByte(field, (unsigned char *)&actor) != 0;
-    *(unsigned char *)&actor = 0;
-    field = reader->GetTemplateView(&buf)->FindFieldById(0x1605);
-    flag48 = reader->ReadByte(field, (unsigned char *)&actor) != 0;
+    Gff4::Field *field;
+    {
+        unsigned int defaultValue = 0;
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x15fe);
+        actorId = reader->ReadDword(field, &defaultValue);
+    }
+    {
+        unsigned int defaultValue = 0;
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x15ff);
+        field4C = reader->ReadDword(field, &defaultValue);
+    }
+    {
+        unsigned char defaultValue = 0;
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x1604);
+        flag49 = reader->ReadByte(field, &defaultValue) != 0;
+    }
+    {
+        unsigned char defaultValue = 0;
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x1605);
+        flag48 = reader->ReadByte(field, &defaultValue) != 0;
+    }
 }
 
 // From
@@ -5785,10 +5794,12 @@ EC::Cutscene::Actor::ActionChangeVisibility::ActionChangeVisibility(Gff4::Struct
     Gff4::StructReader *reader = gffStruct;
     Gff4::TemplateView buf;
     unsigned int dflt = 0;
-    *(unsigned char *)&actor = 0;
-    Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x1630);
-    unsigned char v = reader->ReadByte(field, (unsigned char *)&actor);
-    this->visible = v != 0;
+    {
+        unsigned char defaultValue = 0;
+        Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x1630);
+        unsigned char v = reader->ReadByte(field, &defaultValue);
+        this->visible = v != 0;
+    }
 }
 
 // From
@@ -6302,9 +6313,9 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader *gf
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x15bc);
     if (field != 0)
     {
-        *(unsigned char *)&actor = 0;
+        unsigned char defaultValue = 0;
         field = reader->GetTemplateView().FindFieldById(0x15bc);
-        unsigned char b = reader->ReadByte(field, (unsigned char *)&actor);
+        unsigned char b = reader->ReadByte(field, &defaultValue);
         headMove = b;
     }
     wsA = wsB;

@@ -404,9 +404,11 @@ bool G2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
                 static_cast<unsigned short>(field->typeWord));
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
-    *(float *)&rowIndex = 0.0f;
-    Gff4::Field *f2 = row.GetTemplateView(&tv)->FindFieldById(columnIndex + 0x2715);
-    *out = row.ReadFloat(f2, (float *)&rowIndex);
+    {
+        float defaultValue = 0.0f;
+        Gff4::Field *f2 = row.GetTemplateView(&tv)->FindFieldById(columnIndex + 0x2715);
+        *out = row.ReadFloat(f2, &defaultValue);
+    }
     return true;
 }
 
@@ -471,10 +473,12 @@ bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
     unsigned int col = columnIndex + 0x2715;
-    *(unsigned char *)&rowIndex = 0;
-    Gff4::Field *fv2 = row.GetTemplateView(&tmp)->FindFieldById(col);
-    unsigned char v = row.ReadByte(fv2, (unsigned char *)&rowIndex);
-    *out = v != 0;
+    {
+        unsigned char defaultValue = 0;
+        Gff4::Field *fv2 = row.GetTemplateView(&tmp)->FindFieldById(col);
+        unsigned char v = row.ReadByte(fv2, &defaultValue);
+        *out = v != 0;
+    }
     return true;
 }
 
@@ -537,10 +541,12 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
                     static_cast<unsigned short>(field->typeWord));
         }
         Gff4::StructReader row = list.GetStructElement(columnIndex);
-        *(unsigned char *)&columnIndex = 0;
-        Gff4::Field *f2 = row.GetTemplateView().FindFieldById(0x2af7);
-        unsigned char b = row.ReadByte(f2, (unsigned char *)&columnIndex);
-        *out = b;
+        {
+            unsigned char defaultValue = 0;
+            Gff4::Field *f2 = row.GetTemplateView().FindFieldById(0x2af7);
+            unsigned char b = row.ReadByte(f2, &defaultValue);
+            *out = b;
+        }
         return true;
     }
     else

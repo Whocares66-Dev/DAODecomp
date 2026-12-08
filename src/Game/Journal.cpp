@@ -725,17 +725,14 @@ JournalEntry::JournalEntry()
 // From src/Game/0x006EC420_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC420
 PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
-    : resRef(*resRefIn), name(static_cast<const TlkString &>(*nameIn)),
-      expandedInCurrentQuests((*(bool *)&resRefIn = true, *(bool *)&resRefIn)),
-      expandedInCompletedQuests((*(bool *)&resRefIn = true, *(bool *)&resRefIn)),
-      priority((resRefIn = (ECBase::ECString *)0xffff, *(unsigned short *)&resRefIn))
+    : resRef(*resRefIn), name(static_cast<const TlkString &>(*nameIn)), expandedInCurrentQuests(true),
+      expandedInCompletedQuests(true), priority(0xffff)
 {
     {
         PlotMemberName temporary(L"ResRef");
         ECBase::ECString &s = temporary.get();
-        unsigned int &key = *(unsigned int *)&resRefIn;
         // Crc32Wide has a legacy void* declaration; it only reads the text.
-        key = Crc32Wide(s.c_str(), s.size());
+        unsigned int key = Crc32Wide(s.c_str(), s.size());
         static_cast<SmartData::Attribute<
             ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
             SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)

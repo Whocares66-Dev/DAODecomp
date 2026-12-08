@@ -931,21 +931,27 @@ unsigned char CCItem::LoadPlacementFromStruct(Gff4::StructReader *gff4Struct, in
         return 0;
     }
     Gff4::StructReader *reader = gff4Struct;
-    b = baseItemRow;
-    Gff4::TemplateView viewBuf;
-    Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(1000);
-    int v = reader->ReadDword(field, (unsigned int *)&b);
-    ((CItem *)this)->SetBaseItem(v);
+    {
+        unsigned int defaultValue = baseItemRow;
+        Gff4::TemplateView viewBuf;
+        Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(1000);
+        int v = reader->ReadDword(field, &defaultValue);
+        ((CItem *)this)->SetBaseItem(v);
+    }
     C2DASource *table = g_rules->gdaStore->FindTable(6);
     if (table != 0)
     {
         unsigned short row = baseItemRow;
         if (table->FindRow(row) != -1)
         {
-            b = stackSize.Get();
-            SetStackSize(static_cast<int>(reader->ReadDwordById(Gff4::FieldId::ItemStackSize, (unsigned int *)&b)));
-            *(unsigned char *)&b = variation;
-            SetVariation(reader->ReadByteById(Gff4::FieldId::ItemModelVariation, (unsigned char *)&b));
+            {
+                unsigned int defaultValue = stackSize.Get();
+                SetStackSize(static_cast<int>(reader->ReadDwordById(Gff4::FieldId::ItemStackSize, &defaultValue)));
+            }
+            {
+                unsigned char defaultValue = variation;
+                SetVariation(reader->ReadByteById(Gff4::FieldId::ItemModelVariation, &defaultValue));
+            }
             return 1;
         }
     }
