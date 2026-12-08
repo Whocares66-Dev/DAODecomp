@@ -1293,7 +1293,7 @@ bool GUI::DragonAgeGUISystem::ShowPopup(PopupData *popupData)
     bool result = false;
     if (!popupPending && !dialogBoxUp)
     {
-        LocString *s = (LocString *)((char *)popupData + 0x28);
+        LocString *s = &popupData->locs28[0];
         if (s->EnsureResolved())
         {
             result = true;
