@@ -596,6 +596,7 @@ static inline float ReadFloatId(Gff4::StructReader &reader, unsigned int id)
     return reader.ReadFloatById(id, &value);
 }
 
+// NONMATCHING: 4 bytes differ; two independent stack loads at +0x672/+0x676 ([esp+0x20] and [esp+0x1c]) swap order (declaration-count tie)
 // FUNCTION: 0x005D1290
 bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 {
