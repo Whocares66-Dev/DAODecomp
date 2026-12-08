@@ -32,11 +32,6 @@ inline bool TestFlag(unsigned flags, unsigned bit)
 
 extern CRules *g_rules;
 
-struct F7
-{
-    float v[7];
-};
-
 class WideLocalString : public ECBase::ECString
 {
   public:
@@ -159,9 +154,9 @@ float MovementAnimController::ComputeRunBlend(float speed)
         {
             result = 1.0f;
         }
-        else if (speed > data.gameSpeeds[0])
+        else if (speed > data.speeds.gameSpeeds[0])
         {
-            result = speed / data.gameSpeeds[1];
+            result = speed / data.speeds.gameSpeeds[1];
         }
     }
     return result;
@@ -216,7 +211,7 @@ void MovementAnimController::SetRunLeanWeights(float leanValue, float blend)
 bool MovementAnimController::IsRunSpeed(float speed) const
 {
     bool r = false;
-    if (speed > data.gameSpeeds[1] - 0.000000999999997475242708)
+    if (speed > data.speeds.gameSpeeds[1] - 0.000000999999997475242708)
         r = true;
     return r;
 }
@@ -595,22 +590,22 @@ float MovementAnimController::ComputePlayRate(float speed)
     {
         if (data.strafing)
         {
-            fVar1 = data.animSpeeds[2];
+            fVar1 = data.speeds.animSpeeds[2];
         }
         else
         {
-            fVar1 = data.animSpeeds[3];
+            fVar1 = data.speeds.animSpeeds[3];
         }
         local_8 = fVar1;
-        fVar2 = data.gameSpeeds[2];
+        fVar2 = data.speeds.gameSpeeds[2];
         local_4 = fVar2;
     }
     else
     {
-        local_8 = data.animSpeeds[0];
-        fVar1 = data.animSpeeds[1];
-        local_4 = data.gameSpeeds[0];
-        fVar2 = data.gameSpeeds[1];
+        local_8 = data.speeds.animSpeeds[0];
+        fVar1 = data.speeds.animSpeeds[1];
+        local_4 = data.speeds.gameSpeeds[0];
+        fVar2 = data.speeds.gameSpeeds[1];
     }
     float r1 = speed / fVar1;
     ratio = r1;
@@ -911,16 +906,16 @@ void MovementAnimController::LoadAppearance(unsigned short param, char param2)
         }
         AnimBase *ab = data.animBase;
         ab->SetWeight(currentTreeName, 0.0f, 4.0f, 0);
-        F7 ones = {{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}};
-        *(F7 *)data.animSpeeds = ones;
+        Data::Speeds defaults;
+        data.speeds = defaults;
         data.combat = false;
-        g_rules->GetFloat(2, data.appearanceRow, 0x7fb8c4e9, &data.animSpeeds[2]);
-        g_rules->GetFloat(2, data.appearanceRow, 0x10727878, &data.animSpeeds[3]);
-        g_rules->GetFloat(2, data.appearanceRow, 0xcd9cc343, &data.animSpeeds[0]);
-        g_rules->GetFloat(2, data.appearanceRow, 0xbd6d4446, &data.animSpeeds[1]);
-        g_rules->GetFloat(2, data.appearanceRow, 0x958f23c8, &data.gameSpeeds[0]);
-        g_rules->GetFloat(2, data.appearanceRow, 0xa0dcd78c, &data.gameSpeeds[1]);
-        g_rules->GetFloat(2, data.appearanceRow, 0xdc3ebb2, &data.gameSpeeds[2]);
+        g_rules->GetFloat(2, data.appearanceRow, 0x7fb8c4e9, &data.speeds.animSpeeds[2]);
+        g_rules->GetFloat(2, data.appearanceRow, 0x10727878, &data.speeds.animSpeeds[3]);
+        g_rules->GetFloat(2, data.appearanceRow, 0xcd9cc343, &data.speeds.animSpeeds[0]);
+        g_rules->GetFloat(2, data.appearanceRow, 0xbd6d4446, &data.speeds.animSpeeds[1]);
+        g_rules->GetFloat(2, data.appearanceRow, 0x958f23c8, &data.speeds.gameSpeeds[0]);
+        g_rules->GetFloat(2, data.appearanceRow, 0xa0dcd78c, &data.speeds.gameSpeeds[1]);
+        g_rules->GetFloat(2, data.appearanceRow, 0xdc3ebb2, &data.speeds.gameSpeeds[2]);
     }
 }
 

@@ -40,8 +40,19 @@ class MovementAnimController
         LeanController *lean;
         InclineController *incline;
         unsigned short appearanceRow;
-        float animSpeeds[4];
-        float gameSpeeds[3];
+        // Reset as a whole: LoadAppearance 0x00A6B2B0 builds a default one and assigns it (a 28-byte rep movsd).
+        struct Speeds
+        {
+            float animSpeeds[4];
+            float gameSpeeds[3];
+            __forceinline Speeds()
+            {
+                for (int i = 0; i < 4; ++i)
+                    animSpeeds[i] = 1.0f;
+                for (int i = 0; i < 3; ++i)
+                    gameSpeeds[i] = 1.0f;
+            }
+        } speeds; // +0x20
         int pad3C;
         unsigned int moveFlags;
         unsigned int previousMoveFlags;
@@ -71,14 +82,10 @@ class MovementAnimController
         float targetSpeed;
         int state;
 
-        // The arrays are filled by loops and the input vectors by Set: each its own store group, so VC8 keeps the
-        // member stores in this order (direct member stores alone are interleaved by the scheduler).
+        // The speed arrays are filled by Speeds' loops and the input vectors by Set: each its own store group, so VC8
+        // keeps the member stores in this order (direct member stores alone are interleaved by the scheduler).
         __forceinline Data(AnimBase *p) : animBase(p), lean(0), incline(0), appearanceRow(0)
         {
-            for (int i = 0; i < 4; ++i)
-                animSpeeds[i] = 1.0f;
-            for (int i = 0; i < 3; ++i)
-                gameSpeeds[i] = 1.0f;
             moveFlags = 0;
             playRateMultiplier = 1.0f;
             previousMoveFlags = 0;
