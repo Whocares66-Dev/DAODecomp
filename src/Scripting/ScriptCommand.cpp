@@ -17427,19 +17427,7 @@ void CVirtualMachineCommands::ReportMessage(ECBase::ECString *text)
 // FUNCTION: 0x006709D0 std::vector<EffectMatcher>::insert
 // FUNCTION: 0x00670A80 std::vector<EffectMatcher>::push_back
 
-template <> inline ECBase::ECDynArray<EffectMatcher>::ECDynArray(const EffectMatcher *, unsigned int)
-{
-}
-
-// FUNCTION: 0x00670B20 EffectMatcherVector::EffectMatcherVector
-EffectMatcherVector::EffectMatcherVector(unsigned int count)
-    : ECBase::ECDynArray<EffectMatcher>(static_cast<const EffectMatcher *>(0), 0)
-{
-    if (count > 0)
-    {
-        this->resize(count, EffectMatcher());
-    }
-}
+// FUNCTION: 0x00670B20 ECBase::ECDynArray<EffectMatcher>::ECDynArray
 
 // FUNCTION: 0x00670BA0
 void ThreatTable::Resize(int n)

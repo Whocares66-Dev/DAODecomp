@@ -99,7 +99,7 @@ template <class T> class ECDynArray : public std::vector<T>
         return s_default;
     }
     // Out of line, one COMDAT per element type (e.g. <unsigned int> 0x005C1770,
-    // <std::wstring*> 0x00A2DAB0; thiscall, ret 4): the element's address when
+    // <ECBase::PoolString*> 0x00A2DAB0; thiscall, ret 4): the element's address when
     // the index is in range (size() tests the null start), else s_default's.
     T *At(unsigned int n);
     const T *At(unsigned int n) const;

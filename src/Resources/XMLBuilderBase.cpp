@@ -1,7 +1,7 @@
 #include "PCH/ResourcesPCH.h"
 #include "ECBase/ECString.h"
 #include "XMLParser2/XMLBuilderBase.h"
-#include "XMLParser2/XMLAttributes.h"
+#include "Online/NameValueMap.h"
 #include "WideStringStream.h"
 
 #include "XMLParser2/ExpatApi.h"
@@ -47,7 +47,7 @@ void XMLParser2::XMLBuilderBase::CharacterData(const wchar_t *text, int count)
 // FUNCTION: 0x008525E0
 void XMLParser2::XMLBuilderBase::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
-    XMLAttributes map;
+    Online::NameValueMap map((ECBase::ECString()));
     for (int i = 0; attrs[i] != 0; i += 2)
     {
         ECBase::ECString key(attrs[i]);

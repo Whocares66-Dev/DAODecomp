@@ -16,7 +16,7 @@ extern "C"
 #include "XMLParser3000/ExpatParser.h"
 #include "ECBase/ECString.h"
 #include "XMLParser2/ExpatApi.h"
-#include "XMLParser2/XMLAttributes.h"
+#include "Online/NameValueMap.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
 
 extern "C"
@@ -215,7 +215,7 @@ XMLParser3000::ExpatParser::~ExpatParser()
 // FUNCTION: 0x00851AB0
 void XMLParser3000::ExpatParser::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
-    XMLParser2::XMLAttributes map;
+    Online::NameValueMap map((ECBase::ECString()));
     for (int i = 0; attrs[i] != 0; i += 2)
     {
         ECBase::ECString key(attrs[i]);

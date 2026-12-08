@@ -7,6 +7,11 @@
 
 #include "XMLParser3000/XMLNodeBuilder.h"
 #include "Gff4/FlatRef.h"
+
+namespace Online
+{
+class NameValueMap;
+}
 namespace GraphicsStructures
 {
 class MeshChunk;
@@ -51,8 +56,8 @@ class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuil
     virtual void SetName(const ECBase::ECString &name);   // 0x0057F630
     virtual MeshChunk *TakeMeshChunk();                   // 0x0057F640
     virtual void AddStream(StreamDataXMLBuilder *stream); // 0x00580250
-    virtual void ReadAttributes(XMLParser2::XMLAttributes *);
-    virtual void *StartChildElement(const wchar_t *, XMLParser2::XMLAttributes *);
+    virtual void ReadAttributes(Online::NameValueMap *);
+    virtual void *StartChildElement(const wchar_t *, Online::NameValueMap *);
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     bool LogOptimization();
     void WriteBounds(const Math::Vector4f &boxMin, const Math::Vector4f &boxMax, const Math::Vector4f &sphere);

@@ -3,11 +3,15 @@
 #include "XMLParser2/IXMLParser.h"
 #include "ECBase/ECString.h"
 
+namespace Online
+{
+class NameValueMap;
+}
+
 class WideStringStream;
 
 namespace XMLParser2
 {
-class XMLAttributes;
 
 // The expat-driven builder base. vftable 0x00B2B6EC, 7 slots: IBuilder's four
 // (slot 0 is IBuilder's own destructor 0x004727E0: this class adds no
@@ -23,13 +27,13 @@ class XMLBuilderBase : public IBuilder
     explicit XMLBuilderBase(IXMLParser *source);
 
     virtual void StartElement(const wchar_t *name,
-                              const wchar_t **attrs); // 0x008525E0: builds XMLAttributes
+                              const wchar_t **attrs); // 0x008525E0: builds Online::NameValueMap
     virtual void EndElement(const wchar_t *name);     // 0x00852410
     virtual void CharacterData(const wchar_t *text,
                                int count); // 0x00852530: into a WideStringStream
     // slots 4-6: empty here (folded with Stub::NoOp_8 0x00738C90 and Stub::NoOp_4
     // 0x00455850)
-    virtual void StartElement(const ECBase::ECString &name, XMLAttributes &attrs)
+    virtual void StartElement(const ECBase::ECString &name, Online::NameValueMap &attrs)
     {
     }
     virtual void EndElement(const ECBase::ECString &name)

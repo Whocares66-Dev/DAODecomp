@@ -10,7 +10,6 @@
 #pragma intrinsic(_WriteBarrier)
 
 template <> void std::vector<RegistryHandler *>::resize(size_type);
-template <> std::vector<std::vector<RegistryHandler *> >::vector(size_type);
 
 MessageRegistry *g_messageRegistry;
 
@@ -31,8 +30,8 @@ void MessageRegistry::AssignClassId(int *classId)
 MessageRegistry::SlotVectorBase &MessageRegistry::GetRow(unsigned int index)
 {
 
-    if (index < rows().size())
-        return static_cast<std::vector<RegistrySlots> &>(rows())[index];
+    if (index < rowVector.size())
+        return rowVector.ElementAt(index);
     return s_defaultRow;
 }
 
@@ -60,7 +59,7 @@ bool MessageRegistry::HasHandler(Messages::ClassInfo *a, Messages::ClassInfo *b)
     if (a->id >= 0 && b->id >= 0)
     {
 
-        if ((unsigned int)a->id < rows().size())
+        if ((unsigned int)a->id < rowVector.size())
         {
 
             RegistrySlots *row = &static_cast<RegistrySlots &>(GetRow(a->id));
@@ -96,10 +95,10 @@ RegistryHandler *MessageRegistry::Find(Messages::ClassInfo *a, Messages::ClassIn
         {
             if (HasHandler(p, b))
             {
-                RegistrySlots *begin = rows().first();
+                RegistrySlots *begin = rowVector.RawFirst();
                 unsigned int idx = (unsigned int)p->id;
                 RegistrySlots *row;
-                if (begin == 0 || idx >= rows().size())
+                if (begin == 0 || idx >= rowVector.size())
                 {
                     row = &s_defaultRow;
                 }
@@ -177,7 +176,7 @@ void MessageRegistry::Post(const Messages::PostedMessage &message)
 }
 
 // MessageRegistry's constructor calls the row vector constructor at 0x004D9100.
-// FUNCTION: 0x004D9100 std::vector<std::vector<Messages::Private::MessageHandler *>>::vector
+// FUNCTION: 0x004D9100 ECBase::ECDynArray<ECBase::ECDynArray<Messages::Private::MessageHandler *> >::ECDynArray
 
 // FUNCTION: 0x004D9170
 MessageRegistry::MessageRegistry() : rowVector(0), nextClassId(0)
@@ -191,11 +190,11 @@ void MessageRegistry::Register(Messages::ClassInfo *receiverClass, Messages::Cla
 {
     if (receiverClass->id == -1)
     {
-        rows().push_back(RegistrySlots(0));
-        receiverClass->id = rows().size() - 1;
+        rowVector.push_back(RegistrySlots(0));
+        receiverClass->id = rowVector.size() - 1;
     }
     AssignClassId(&messageClass->id);
-    RegistrySlots *row = &rows().rowOrDefault(static_cast<unsigned int>(receiverClass->id));
+    RegistrySlots *row = &rowOrDefault(static_cast<unsigned int>(receiverClass->id));
     if (Row::first(*row) == 0 || !(static_cast<unsigned int>(messageClass->id) < row->size()))
     {
         row->resize(static_cast<unsigned int>(messageClass->id) + 1);
@@ -215,40 +214,4 @@ MessageRegistry::Row MessageRegistry::s_defaultRow;
 template <> inline __declspec(noinline) void std::vector<RegistryHandler *>::resize(size_type _Newsize)
 {
     resize(_Newsize, value_type());
-}
-
-template <> std::vector<RegistrySlots>::vector(const allocator_type &_Al) : _Mybase(_Al)
-{
-    _WriteBarrier();
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
-
-namespace
-{
-struct RowVectorTag
-{
-};
-
-struct RowVectorInit : std::vector<RegistrySlots>
-{
-    static void *operator new(size_t, void *p, RowVectorTag *)
-    {
-        return p;
-    }
-    __forceinline explicit RowVectorInit(unsigned int count) : std::vector<RegistrySlots>(allocator_type())
-    {
-        if (count > 0)
-        {
-            resize(count, RegistrySlots(0));
-        }
-    }
-};
-} // namespace
-
-template <> inline __declspec(noinline) std::vector<std::vector<RegistryHandler *> >::vector(size_type _Count)
-{
-    __assume(this != 0);
-    new (this, static_cast<RowVectorTag *>(0)) RowVectorInit(_Count);
 }

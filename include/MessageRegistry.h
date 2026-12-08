@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <deque>
+#include "ECBase/ECDynArray.h"
 #include "Messages/PostedMessage.h"
 
 namespace Messages
@@ -26,10 +27,9 @@ class MessageRegistry
     class Row;
 
   private:
-    class Rows;
-    // One slot vector per message class id.
-    std::vector<std::vector<RegistryHandler *> > rowVector;
-    Rows &rows();
+    // One slot array per message class id.
+    ECBase::ECDynArray<ECBase::ECDynArray<RegistryHandler *> > rowVector;
+    ECBase::ECDynArray<RegistryHandler *> &rowOrDefault(unsigned int index);
     MessageRegistry(const MessageRegistry &);
     MessageRegistry &operator=(const MessageRegistry &);
 

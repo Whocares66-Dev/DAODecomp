@@ -4,6 +4,11 @@
 #include <xutility>
 #include "XMLParser3000/XMLNodeBuilder.h"
 #include "GraphicsStructures/XMLBuilder.h"
+
+namespace Online
+{
+class NameValueMap;
+}
 namespace Graphics { class GraphicsDriver; }
 namespace ECBase { class ECString; }
 
@@ -66,7 +71,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     static bool s_fullPrecisionPositions;
     static void SetFullPrecisionPositions(bool enabled);
     static void ClearFullPrecisionPositions();
-    StreamDataXMLBuilder(XMLParser2::XMLAttributes *);
+    StreamDataXMLBuilder(Online::NameValueMap *);
     StreamDataXMLBuilder();
     bool isIndexData; // +0x18 Semantic="Indices" (SetIsIndexData)
     bool hasSemantic; // +0x19 any other Semantic (SetHasSemantic)

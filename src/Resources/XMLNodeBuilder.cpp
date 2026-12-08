@@ -64,7 +64,7 @@ XMLParser3000::XMLNodeBuilder::~XMLNodeBuilder()
     XMLNodeBuilder_data.Release();
 }
 
-void *XMLParser3000::XMLNodeBuilder::StartChildElement(const wchar_t *, XMLParser2::XMLAttributes *)
+void *XMLParser3000::XMLNodeBuilder::StartChildElement(const wchar_t *, Online::NameValueMap *)
 {
     return 0;
 }
@@ -75,6 +75,6 @@ void XMLParser3000::XMLNodeBuilder::EndElement(wchar_t const *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void XMLParser3000::XMLNodeBuilder::ReadAttributes(XMLParser2::XMLAttributes *)
+void XMLParser3000::XMLNodeBuilder::ReadAttributes(Online::NameValueMap *)
 {
 }

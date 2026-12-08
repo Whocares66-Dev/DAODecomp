@@ -1,5 +1,5 @@
 #include "PCH/ResourcesPCH.h"
-#include "XMLParser2/XMLAttributes.h"
+#include "Online/NameValueMap.h"
 #include <new>
 #include "XML_Document_Node.h"
 #include <stddef.h>
@@ -84,9 +84,9 @@ void XML_Document_Node::AddAttribute(const ECBase::ECString *name, const ECBase:
 
 // From src/Resources/0x005B5B80_XML_Document_Node_ReadAttributes.cpp
 // FUNCTION: 0x005B5B80
-void XML_Document_Node::ReadAttributes(XMLParser2::XMLAttributes *attributeList)
+void XML_Document_Node::ReadAttributes(Online::NameValueMap *attributeList)
 {
-    XMLParser2::XMLAttributes::Cursor cursor = attributeList->First();
+    Online::NameValueMap::Cursor cursor = attributeList->First();
     while (cursor.second)
     {
         AddAttribute(&attributeList->GetKey(cursor), &attributeList->GetValue(cursor));
@@ -96,7 +96,7 @@ void XML_Document_Node::ReadAttributes(XMLParser2::XMLAttributes *attributeList)
 
 // From src/Resources/0x005B5BF0_XML_Document_Node_StartChildElement.cpp
 // FUNCTION: 0x005B5BF0
-void *XML_Document_Node::StartChildElement(const wchar_t *name, XMLParser2::XMLAttributes *attributeList)
+void *XML_Document_Node::StartChildElement(const wchar_t *name, Online::NameValueMap *attributeList)
 {
     XML_Document_Node *child = new XML_Document_Node();
     {

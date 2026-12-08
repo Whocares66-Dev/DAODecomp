@@ -4,6 +4,11 @@
 #include "XMLParser2/XMLBuilderBase.h"
 #include <vector>
 #include <stddef.h>
+
+namespace Online
+{
+class NameValueMap;
+}
 namespace Gff4
 {
 class FlatFile;
@@ -38,7 +43,7 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
     {
     } // override slot 3, 0x00738C90
     // Slots 4 through 6 fold to no-ops in the builder's executable vftable.
-    virtual void StartElement(const ECBase::ECString &, XMLParser2::XMLAttributes &)
+    virtual void StartElement(const ECBase::ECString &, Online::NameValueMap &)
     {
     }
     virtual void EndElement(const ECBase::ECString &)

@@ -27,25 +27,9 @@ class MessageRegistry::Row : public RegistrySlots
     }
 };
 
-class MessageRegistry::Rows : public ECBase::ECDynArray<RegistrySlots>
+inline RegistrySlots &MessageRegistry::rowOrDefault(unsigned int index)
 {
-  public:
-    explicit Rows(unsigned count) : ECBase::ECDynArray<RegistrySlots>(count)
-    {
-    }
-    RegistrySlots *first() const
-    {
-        return _Myfirst;
-    }
-    RegistrySlots &rowOrDefault(unsigned index)
-    {
-        if (index < size())
-            return static_cast<std::vector<RegistrySlots> &>(*this)[index];
-        return s_defaultRow;
-    }
-};
-
-inline MessageRegistry::Rows &MessageRegistry::rows()
-{
-    return reinterpret_cast<Rows &>(rowVector);
+    if (index < rowVector.size())
+        return rowVector.ElementAt(index);
+    return s_defaultRow;
 }

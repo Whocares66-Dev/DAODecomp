@@ -213,6 +213,7 @@ static inline unsigned int AddOffset(unsigned int a, unsigned int b)
     return a + b;
 }
 
+// FUNCTION: 0x00899700
 void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
 {
     fileType = static_cast<unsigned int>(type);

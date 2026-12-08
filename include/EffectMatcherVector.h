@@ -37,7 +37,9 @@ class EffectMatcherVector : public ECBase::ECDynArray<EffectMatcher>
     bool AbilityIs(CGameEffect *, int);      // 0x006517F0
     bool VfxIs(CGameEffect *, int);          // 0x00742D10
     using std::vector<EffectMatcher>::_Tidy;
-    EffectMatcherVector(unsigned int);
+    __forceinline EffectMatcherVector(unsigned int count) : ECBase::ECDynArray<EffectMatcher>(count)
+    {
+    }
     EffectMatcherVector(EffectMatcher::Predicate, int, bool);       // 0x006741E0
     void PushBackMatcher(EffectMatcher::Predicate testFunction, int value, bool flag); // 0x00672E70
     void Clear(bool release); // 0x00756700 (12-byte elements; CCItem::RemovePropertyEffects 0x00757DB4)

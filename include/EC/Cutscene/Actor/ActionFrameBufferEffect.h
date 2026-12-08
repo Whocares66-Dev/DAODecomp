@@ -46,10 +46,9 @@ class Actor::ActionFrameBufferEffect : public Actor::Action
         float def;
         signed char curve;
     };
-    static Key s_emptyKey;
 
     // One effect parameter's value, 0x18 bytes
-    // (ActionFrameBufferEffect::s_emptyParameter 0x00C38ED4's size; the vector at
+    // (ECDynArray<ParameterValue>::s_default 0x00C38ED4's size; the vector at
     // +0x44 is walked with a 24-byte stride in Update 0x007D4500; ParameterSet's
     // constructor 0x007D99B0 copies six dwords into its +0x28). Members from
     // Update: the target object (a 4-float value is stored at target+0x2C), four
@@ -61,7 +60,6 @@ class Actor::ActionFrameBufferEffect : public Actor::Action
         float v[4];                           // +0x04
         signed char curve[4];                 // +0x14
     };
-    static ParameterValue s_emptyParameter;
 
     // The parameters by name plus one name and value (constructor 0x007D99B0,
     // destructor 0x007D9A80, size 0x40: std::map head at +4 made by _Buynode

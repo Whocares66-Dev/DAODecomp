@@ -6,7 +6,7 @@
 #include "GUI/ScaleformAtlas.h"
 #include "StringMap.h"
 #include "WideStringStream.h"
-#include "XMLParser2/XMLAttributes.h"
+#include "Online/NameValueMap.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECStringHashParams.h"
 #include <hash_map>
@@ -40,7 +40,7 @@ template std::pair<AtlasRecordMap::Map::iterator, bool> AtlasRecordMap::Map::_My
 
 // From src/GUI/0x00526E80_ScaleformAtlasReader_StartElement.cpp
 // FUNCTION: 0x00526E80
-void ScaleformAtlasReader::StartElement(const ECBase::ECString &elementName, XMLParser2::XMLAttributes &attributes)
+void ScaleformAtlasReader::StartElement(const ECBase::ECString &elementName, Online::NameValueMap &attributes)
 {
     StringMap<ECBase::ECString, ECBase::ECString> *attrMap =
         reinterpret_cast<StringMap<ECBase::ECString, ECBase::ECString> *>(&attributes);
