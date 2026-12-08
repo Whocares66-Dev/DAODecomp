@@ -64,14 +64,18 @@ struct GenericBlockRef
     void SetWideString(ECBase::ECString value); // 0x00702AC0
 };
 
-// A reference field (GetReferenceField 0x00643310): the same three words as a
-// BlockRef (block, the field's offset in it, the field's type word with bit 29
-// cleared), and the callers use it as one (IsReferenceNull, AllocateReferenced,
-// ResolveReference, SetReferenceNull take it as `this`). Its third word is a
+// A reference field (GetReferenceField 0x00643310): the block, the field's
+// offset in it (where the child-block reference is kept) and the referenced
+// struct's type word (the field's, bit 29 cleared). Its third word is a
 // TypeWord: GetReferenceField compiles to the exe's bytes only when the word it
 // stores is class-typed, while BlockRef's own members (GetStructField 0x004D9FC0,
 // GetStructLabel 0x004D9F30 and the other BlockRef accessors) only with a plain
-// unsigned int.
+// unsigned int. The members below take GetReferenceField's result as `this` at
+// every exe call (CreateFile 0x006489A0, GetPlayerCharCharStruct 0x00643420,
+// CCCreature SaveToStruct 0x006B2470 / LoadFromStruct 0x006BE980,
+// CurrentActionQueue WriteBlank 0x00743D80 / Write 0x00745110 / Read
+// 0x00747100); GetTypeWord is called only by ResolveReference, on its own
+// `this`.
 struct Handle
 {
     Block *block;
@@ -86,6 +90,12 @@ struct Handle
     Handle(Block *b, unsigned int o, TypeWord t) : block(b), blockOffset(o), typeWord(t)
     {
     }
+
+    int *GetTypeWord(int *out);  // 0x00642E10
+    BlockRef ResolveReference(); // 0x00643220
+    void AllocateReferenced();   // 0x00642D90
+    bool IsReferenceNull();      // 0x00642DC0
+    void SetReferenceNull();     // 0x0069F9F0
 };
 
 class BlockRef
@@ -150,13 +160,6 @@ class BlockRef
     GenericBlockRef GetGenericRefField(unsigned int fieldId);      // 0x004DA0C0
     BlockRef *GetGenericListField(BlockRef *out, unsigned int id); // 0x004DA130
     Handle GetReferenceField(unsigned int fieldId);                // 0x00643310
-    int *GetTypeWord(int *out);                                    // 0x00642E10
-
-    // references
-    BlockRef ResolveReference();            // 0x00643220
-    void AllocateReferenced();          // 0x00642D90
-    bool IsReferenceNull();             // 0x00642DC0
-    void SetReferenceNull();            // 0x0069F9F0
 
     // lists
     unsigned int GetListCount();                                 // 0x004DB2A0

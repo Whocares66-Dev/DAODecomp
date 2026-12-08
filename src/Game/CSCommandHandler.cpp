@@ -933,7 +933,7 @@ void CurrentActionQueue::WriteBlank(Gff4::BlockRef *structRef)
     Gff4::BlockRef list;
     Gff4::BlockRef *ref = structRef;
     Gff4::Handle commandRef = ref->GetReferenceField(0x4150);
-    reinterpret_cast<Gff4::BlockRef *>(&commandRef)->SetReferenceNull();
+    commandRef.SetReferenceNull();
     ref->GetStructListField(&list, 0x415a);
     if (list.block != 0)
     {
@@ -1366,12 +1366,11 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
     Gff4::BlockRef *target = gffStruct;
     {
         bool keep = false;
-        Gff4::Handle ref = target->GetReferenceField(0x4150);
-        Gff4::BlockRef *commandRef = reinterpret_cast<Gff4::BlockRef *>(&ref);
+        Gff4::Handle commandRef = target->GetReferenceField(0x4150);
         if (command != 0)
         {
-            commandRef->AllocateReferenced();
-            Gff4::BlockRef resolved = commandRef->ResolveReference();
+            commandRef.AllocateReferenced();
+            Gff4::BlockRef resolved = commandRef.ResolveReference();
             if (resolved.block != 0)
             {
                 keep = command->Write(0, 0, resolved) != 0;
@@ -1379,7 +1378,7 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
         }
         if (!keep)
         {
-            commandRef->SetReferenceNull();
+            commandRef.SetReferenceNull();
         }
     }
     Gff4::BlockRef list;
@@ -2259,8 +2258,7 @@ int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
 {
     Gff4::BlockRef *source = structRef;
     Gff4::BlockRef list;
-    Gff4::Handle commandField = source->GetReferenceField(0x4150);
-    Gff4::BlockRef &reference = reinterpret_cast<Gff4::BlockRef &>(commandField);
+    Gff4::Handle reference = source->GetReferenceField(0x4150);
     if (!reference.IsReferenceNull())
     {
         Gff4::BlockRef resolved = reference.ResolveReference();
