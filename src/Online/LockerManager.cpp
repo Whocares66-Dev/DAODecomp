@@ -94,22 +94,6 @@ static inline bool NotEqualString(ECBase::ECString &lhs, const ECBase::ECString 
     return lhs != (ECBase::ECString *)&rhs;
 }
 
-struct LockerDirectoryEntry
-{
-    DirectoryEntry entry;
-    char rest[8];
-};
-
-struct LockerDirectory
-{
-    char name[0x60];
-    int numFiles;
-    int maxFiles;
-    int numBytes;
-    int maxBytes;
-    LockerDirectoryEntry files[1];
-};
-
 #include <stddef.h>
 
 namespace
@@ -144,6 +128,10 @@ extern const unsigned char DAT_00AF0460;
 
 #include "ATL/CW2AEX.h"
 #include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/FeslUnknown_0041E270.h"
+#include "TransactorImpl.h"
 #include "Fesl/DomainPartition.h"
 #include <stdlib.h>
 #include <string>
@@ -152,29 +140,7 @@ extern const unsigned char DAT_00AF0460;
 // kept annotated here until tools/daodb.py allows CW2AEX vs DAOAddressLibrary typo CA2WEX at 0x00479760).
 // FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
 
-class IC
-{
-  public:
-    virtual void vf00();
-    virtual void vf04(Fesl::TxnPacket *a, Fesl::TxnPacket *b, int c);
-};
 
-class IB
-{
-  public:
-    virtual IC *vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C(Fesl::TxnPacket *d);
-};
 
 ServiceHubImpl *FUN_0041E250();
 
@@ -240,11 +206,11 @@ bool LockerManager::AcquireLockerUrl()
     {
         if (FUN_0041E250()->GetService0() != 0)
         {
-            if (static_cast<IB *>(FUN_0041E250()->GetService0())->vf00() != 0)
+            if (static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf00() != 0)
             {
-                static_cast<IB *>(FUN_0041E250()->GetService0())->vf2C(download2924);
-                IC *u = static_cast<IB *>(FUN_0041E250()->GetService0())->vf00();
-                u->vf04(download2924, download2928, 10000);
+                static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf2C(download2924);
+                TransactorImpl *u = static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf00();
+                u->FUN_00430430(download2924, download2928, 10000);
                 if (download2928->HasError() == 1 || download2928->GetStatus() != 0)
                 {
                     ECBase::ECString w130;
@@ -269,12 +235,12 @@ void LockerManager::DeleteFileById(int id)
 {
     if (transfer.api != 0)
     {
-        LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
+        DirtySDK::LockerDirectory *obj = DirtySDK::LockerApiGetDirectory(transfer.api);
         if (obj != 0 && obj->numFiles > 0)
         {
             for (int i = 0; i < obj->numFiles; ++i)
             {
-                ECBase::ECString s(obj->files[i].entry.identifier);
+                ECBase::ECString s(obj->files[i].info.identifier);
                 if (s.WideToLongSigned() == id)
                 {
                     DirtySDK::FUN_00A1DD60(transfer.api, i);
@@ -288,8 +254,8 @@ void LockerManager::DeleteFileById(int id)
 // FUNCTION: 0x004917A0
 void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
 {
-    LockerDirectory *obj =
-        static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(event->api));
+    DirtySDK::LockerDirectory *obj =
+        DirtySDK::LockerApiGetDirectory(event->api);
     int i = 0;
     if (obj != 0)
     {
@@ -305,11 +271,11 @@ void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
             unk295c = 0;
             if (obj->numFiles > 0)
             {
-                LockerDirectoryEntry *entryPtr = obj->files;
+                DirtySDK::LockerFile *entryPtr = obj->files;
                 do
                 {
                     {
-                        ECBase::ECString s(entryPtr->entry.fileType);
+                        ECBase::ECString s(entryPtr->info.fileType);
                         switch (s.WideToLongSigned())
                         {
                         case 1:
@@ -438,20 +404,20 @@ void LockerManager::ShowTransferProgress(LockerTransfer *transfer, DirtySDK::Loc
 // FUNCTION: 0x004923A0
 DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 {
-    LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
+    DirtySDK::LockerDirectory *obj = DirtySDK::LockerApiGetDirectory(transfer.api);
     if (obj != 0 && obj->numFiles > 0)
     {
-        LockerDirectoryEntry *entryPtr = obj->files;
+        DirtySDK::LockerFile *entryPtr = obj->files;
         for (int i = 0; i < obj->numFiles; ++i)
         {
             {
-                const DirectoryEntry *entry = &entryPtr->entry;
+                const DirectoryEntry *entry = &entryPtr->info;
                 ECBase::ECString s(entry->identifier);
                 ECBase::ECString cmp;
                 cmp.AssignUtf8(entry->fileName);
                 if (cmp.EqualsNoCase(*name))
                 {
-                    return obj->files[i].entry;
+                    return obj->files[i].info;
                 }
             }
             ++entryPtr;
@@ -532,7 +498,7 @@ bool LockerManager::StartDownload()
     }
 
     LockerDownloadRequest request(*downloadQueue.At(0));
-    LockerDirectory *directory = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
+    DirtySDK::LockerDirectory *directory = DirtySDK::LockerApiGetDirectory(transfer.api);
     if (directory == 0)
     {
         OnlineDebugOutput(0, "StartDownload() failed! No Directory");
@@ -572,11 +538,11 @@ bool LockerManager::StartDownload()
     }
 
     currentOperation = 3;
-    transfer.total = directory->files[request.state].entry.fileSize;
+    transfer.total = directory->files[request.state].info.fileSize;
     transfer.startTime = GetTickCount();
     DirtySDK::LockerApiStartDownload(transfer.api, request.state);
     ECBase::ECString message, name;
-    name.AssignUtf8(directory->files[request.state].entry.fileName);
+    name.AssignUtf8(directory->files[request.state].info.fileName);
     ECBase::ECString::Format(&message, L"Downloading file: %s : %d/%d", name.c_str(), transfer.received, transfer.total);
     OnlineDebugOutput(0, message.ToNarrow().c_str());
     return true;
@@ -950,7 +916,7 @@ bool LockerManager::StartUpload()
         }
     }
     transfer.startTime = GetTickCount();
-    DirtySDK::LockerApiStartUpload(transfer.api, &entry, (int)transfer.name24, overwrite, 0);
+    DirtySDK::LockerApiStartUpload(transfer.api, &entry, transfer.name24, overwrite, 0);
     return true;
 }
 
@@ -958,12 +924,12 @@ bool LockerManager::StartUpload()
 int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
 {
     DirtySDK::LockerApiRef **api = locker;
-    LockerDirectory *directory =
-        api != 0 && *api != 0 ? static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(*api)) : 0;
+    DirtySDK::LockerDirectory *directory =
+        api != 0 && *api != 0 ? DirtySDK::LockerApiGetDirectory(*api) : 0;
     struct
     {
         int index;
-        LockerDirectoryEntry *entry;
+        DirtySDK::LockerFile *entry;
         ECBase::ECDynArray<int> *list;
         Multithreading::Mutex *mutex;
     } state;
@@ -981,7 +947,7 @@ int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
         ECBase::ECString other;
         DirtySDK::LockerApiSortDirectory(*api, 4, -1);
         ECBase::ECString directoryName;
-        directoryName.AssignUtf8(directory->name);
+        directoryName.AssignUtf8(directory->pers);
         ECBase::ECString::Format(&message, L"QueueLockerCleanup running on the locker for \"%s\"...",
                                  directoryName.c_str());
         OnlineDebugOutput(0, message.ToNarrow().c_str());
@@ -991,22 +957,22 @@ int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
             state.entry = directory->files;
             do
             {
-                if (state.entry->entry.version == 0)
+                if (state.entry->info.version == 0)
                 {
-                    name.AssignUtf8(state.entry->entry.fileName);
+                    name.AssignUtf8(state.entry->info.fileName);
                     for (int j = 0; j < directory->numFiles; ++j)
                     {
                         if (j != state.index)
                         {
-                            other.AssignUtf8(directory->files[j].entry.fileName);
+                            other.AssignUtf8(directory->files[j].info.fileName);
                             if (name == other)
                             {
-                                ECBase::ECString id(directory->files[j].entry.identifier);
+                                ECBase::ECString id(directory->files[j].info.identifier);
                                 int value = id.WideToLongSigned();
                                 if (!state.list->VectorContains(value))
                                 {
                                     Multithreading::ScopedLock lock(state.mutex, true);
-                                    ECBase::ECString currentId(state.entry->entry.identifier);
+                                    ECBase::ECString currentId(state.entry->info.identifier);
                                     int n = currentId.WideToLongSigned();
                                     value = n;
                                     state.list->push_back(value);
@@ -1423,23 +1389,7 @@ class PopupStorage
     }
 };
 
-class VObj
-{
-  public:
-    virtual void *vf00();
-    virtual char *vf04();
-    virtual void *vf08();
-    virtual void *vf0C();
-    virtual void *vf10();
-    virtual void *vf14();
-    virtual void *vf18();
-    virtual void *vf1C();
-    virtual void *vf20();
-    virtual void *vf24();
-    virtual VObj *vf28();
-};
 
-#define AS(p) ((VObj *)(p))
 
 Fesl::ConnectionManagerImpl *FUN_0041E260();
 
@@ -1508,7 +1458,7 @@ bool LockerManager::Connect()
         return false;
     }
     if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->GetManager5() != 0 &&
-          AS(FUN_0041E250()->GetManager5())->vf28() != 0 && FUN_0041E250()->vf54() != 0))
+          static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser() != 0 && FUN_0041E250()->vf54() != 0))
     {
         GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gs != 0)
@@ -1524,7 +1474,8 @@ bool LockerManager::Connect()
         }
         return false;
     }
-    char *name = AS(AS(FUN_0041E250()->GetManager5())->vf28())->vf04();
+    const char *name = static_cast<Fesl::UserInfo *>(
+        static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())->GetUnk04();
     reinterpret_cast<Fesl::DomainPartition *>(FUN_0041E250()->vf54())->Format(buf);
     strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(transfer.name24, name, 0x40);
