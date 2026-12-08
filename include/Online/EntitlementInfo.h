@@ -9,7 +9,7 @@ namespace Online
 class EntitlementInfo
 {
   public:
-    EntitlementInfo();  // 0x00474190
+    EntitlementInfo(); // 0x00474190
     // Copy ctor (0x00475170) and destructor (0x004741E0) are compiler-generated
     // inline: the exe's _Destroy_range<PrereqItem *> 0x0047CC80 destroys the two
     // strings itself.
