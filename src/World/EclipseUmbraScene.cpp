@@ -664,13 +664,13 @@ EclipseUmbraScene::~EclipseUmbraScene()
 {
     unitSphereModel->release();
     unitSphereModel = 0;
-    AsUmbraRef(camera)->release();
+    camera->release();
     camera = 0;
-    AsUmbraRef(cameraCell)->release();
+    cameraCell->release();
     cameraCell = 0;
-    AsUmbraRef(shadowCell)->release();
+    shadowCell->release();
     shadowCell = 0;
-    AsUmbraRef(unk20)->release();
+    unk20->release();
     EclipseUmbraCommander *commander = umbraCommander;
     unk20 = 0;
     if (commander != 0)
