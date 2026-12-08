@@ -86,8 +86,6 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> JournalMes
 
 // Defined out of line in src/Data/Attribute.cpp (0x006EB390, 152 bytes).
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};
 
 extern "C" void _ReadBarrier(void);
@@ -3033,18 +3031,4 @@ Journal::Journal(const Journal &source)
 SmartData::SmartObject *Journal::Clone()
 {
     return new Journal(*this);
-}
-
-template <> ECBase::ECString SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
-
-template <> ECBase::ECString SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
 }

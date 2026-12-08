@@ -130,8 +130,6 @@ inline __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, Smart
     return this->value;
 }
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-
 template <> Backpack **SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 
 template <>

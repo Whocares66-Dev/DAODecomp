@@ -13809,32 +13809,9 @@ int CCCreature::GetKillerDeathAnimation()
     return result;
 }
 
-// From src/Core/0x006BF9F0_ECBase_ECString_AssignInt.cpp
-// FUNCTION: 0x006BF9F0
-void __cdecl ECBase::ECString::AssignInt(int value, ECString *out)
-{
-    std::wstringstream stream;
-    stream << (unsigned __int64)(__int64)value;
-    out->Assign(stream.str().c_str());
-}
+// FUNCTION: 0x006BF9F0 IntegerToECString<CCCreature *>
 
-// The value getter is the shared out-of-line 0x0053CC40; its body in this unit
-// shapes GetText's register use.
-template <>
-inline __declspec(noinline) GUI::DragData *SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::Get()
-    const throw()
-{
-    return this->value;
-}
-
-// From src/Data/0x006BFB00_SmartData_Attribute_GetText.cpp
-// FUNCTION: 0x006BFB00
-template <> ECBase::ECString SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
+// FUNCTION: 0x006BFB00 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
 // From src/Game/0x006BFC80_CCCreature_OnAnimEventDeathblowDieMerge.cpp
 // FUNCTION: 0x006BFC80

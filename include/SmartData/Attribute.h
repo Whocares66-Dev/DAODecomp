@@ -4,6 +4,7 @@
 #include "SmartData/IAttribute.h"
 #include "Messages/Observable.h"
 #include "ECBase/ECString.h"
+#include <sstream>
 #include "ECBase/ECHashMap.h"
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/PointerMemberLookup.h"
@@ -301,10 +302,16 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
 } // namespace SmartData
 
 void __cdecl ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value);
-void __cdecl FormatUIntToWString(unsigned int *value, ECBase::ECString *out);
 void __cdecl ParseBoolFromWString(const ECBase::ECString *text, bool *out);
 void __cdecl FormatBoolToWString(bool *value, ECBase::ECString *out);
-void __cdecl IntegerToECString(int value, ECBase::ECString *out);
+// A pointer attribute's text: the address as a number. GetText and GetTextInto pass it Get()'s result; every unit
+// that uses one emits it (0x006BF9F0; 0x005C7350 is the copy of the units built with debug information).
+template <class T> void IntegerToECString(T value, ECBase::ECString *out)
+{
+    std::wstringstream stream;
+    stream << (unsigned __int64)value;
+    out->Assign(stream.str().c_str());
+}
 class AbilityInstance;
 namespace String
 {
@@ -323,18 +330,12 @@ namespace SmartData
 {
 class SmartObject;
 template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *value);
-template <class T> void ValueToString(T *value, ECBase::ECString *out);
-template <class T> inline void ValueToString(T **value, ECBase::ECString *out)
+// A value's text, streamed (<short> 0x004A0770, <unsigned int> 0x004B1A90)
+template <class T> void ValueToString(T *value, ECBase::ECString *out)
 {
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(*value), out);
-}
-inline void ValueToString(AbilityInstance **value, ECBase::ECString *out)
-{
-    IntegerToECString(reinterpret_cast<int>(*value), out);
-}
-inline void ValueToString(SmartObject **value, ECBase::ECString *out)
-{
-    IntegerToECString(reinterpret_cast<int>(*value), out);
+    std::wstringstream stream;
+    stream << *value;
+    out->Assign(stream.str().c_str());
 }
 void ConvertBoolFromString(const ECBase::ECString *string, unsigned char *out);
 void ConvertBoolToString(const unsigned char *value, ECBase::ECString *outString);
@@ -363,10 +364,6 @@ template <class T> struct ValueTraits<T *>
     }
     static void FromText(const ECBase::ECString *, T **)
     {
-    }
-    static void ToText(T **val, ECBase::ECString *out)
-    {
-        SmartData::ValueToString(val, out);
     }
 };
 
@@ -398,7 +395,7 @@ template <> struct ValueTraits<unsigned int>
     }
     static void ToText(unsigned int *v, ECBase::ECString *out)
     {
-        FormatUIntToWString(v, out);
+        SmartData::ValueToString(v, out);
     }
 };
 
@@ -659,6 +656,23 @@ void Attribute<T, L, S, N>::NotifyObservers()
     ObserverNotification::TailCallNotifyObservers(this);
 }
 
+namespace Detail
+{
+// An attribute's text: a value through its type's converter, from a copy (Attribute<unsigned int>::GetTextInto
+// 0x004B1BC0); a pointer through IntegerToECString, straight from Get() (0x006BFAE0)
+template <class T, template <class> class L, template <class> class S, class N>
+inline void WriteText(Attribute<T, L, S, N> &attribute, ECBase::ECString *out)
+{
+    T value = attribute.Get();
+    ValueTraits<T>::ToText(&value, out);
+}
+template <class T, template <class> class L, template <class> class S, class N>
+inline void WriteText(Attribute<T *, L, S, N> &attribute, ECBase::ECString *out)
+{
+    IntegerToECString(attribute.Get(), out);
+}
+} // namespace Detail
+
 template <class T, template <class> class L, template <class> class S, class N>
 void Attribute<T, L, S, N>::SetFromText(const ECBase::ECString *text)
 {
@@ -670,8 +684,7 @@ void Attribute<T, L, S, N>::SetFromText(const ECBase::ECString *text)
 template <class T, template <class> class L, template <class> class S, class N>
 ECBase::ECString *Attribute<T, L, S, N>::GetTextInto(ECBase::ECString *out)
 {
-    T val = Get();
-    Detail::ValueTraits<T>::ToText(&val, out);
+    Detail::WriteText(*this, out);
     return out;
 }
 
@@ -679,8 +692,7 @@ template <class T, template <class> class L, template <class> class S, class N>
 ECBase::ECString Attribute<T, L, S, N>::GetText()
 {
     ECBase::ECString result;
-    T val = Get();
-    Detail::ValueTraits<T>::ToText(&val, &result);
+    Detail::WriteText(*this, &result);
     return result;
 }
 

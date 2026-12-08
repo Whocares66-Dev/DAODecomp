@@ -15,8 +15,6 @@ Messages::ClassInfo GUI::GUICredits::s_classInfo = {-1, 0};
 #undef GetClassInfo
 #undef RegisterClass
 
-extern template std::wstring::~basic_string();
-
 extern CClientOptions *g_ClientOptions;
 extern const unsigned int DAT_00AF046C;
 

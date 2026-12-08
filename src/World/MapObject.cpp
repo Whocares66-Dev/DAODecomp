@@ -46,8 +46,6 @@
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-
 namespace
 {
 enum FieldTypeCode
@@ -934,11 +932,4 @@ void MapObject::CopyPinsFrom(MapObject *other)
         }
         sourceTrails->Clear(false);
     }
-}
-
-template <> inline ECBase::ECString SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
 }

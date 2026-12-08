@@ -278,9 +278,6 @@ template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 // Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
 template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::GetText();
-
 namespace GUI
 {
 // This aggregate keeps the output pointer on the stack under VC8 fastcall.
@@ -4564,7 +4561,7 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLo
 {
     ECBase::ECString result;
     unsigned int value = Get();
-    ::FormatUIntToWString(&value, &result);
+    SmartData::ValueToString(&value, &result);
     return result;
 }
 
@@ -4977,7 +4974,7 @@ MapWithDescriptor DAT_00c338b8((LocString()));
 
 MapWithDescriptor DAT_00c338f0((LocString()));
 
-// Non-GUI COMDAT strays (GOG copies live in src/Game/CCCreatureTextHelpers.cpp and src/Game/ArmyControl.cpp):
+// Non-GUI COMDAT strays (GOG copies live in src/Game/CCCreature.cpp and src/Game/ArmyControl.cpp):
 // FUNCTION: 0x006BFAE0 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 // FUNCTION: 0x006FDEE0 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 

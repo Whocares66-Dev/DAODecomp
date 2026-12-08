@@ -117,8 +117,6 @@ extern NameEntryPool g_scriptVarNameEntryPool;
 extern const int DAT_00B5940C;
 
 
-template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
-
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string();
 
 // From src/Scripting/ScriptVariableTable.cpp
@@ -694,7 +692,7 @@ ScriptVariable *ScriptVariableTable::CreateVariable(ScriptVariableKey *name, uns
     switch (type)
     {
     case 3:
-        local.value = new std::wstring();
+        local.value = new ECBase::ECString();
         break;
     case 5:
         local.value = new CScriptLocation();

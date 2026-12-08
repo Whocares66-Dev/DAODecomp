@@ -5,8 +5,6 @@
 #include "Ability.h"
 #include "AbilityGUIInfo.h"
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
-
 namespace
 {
 inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)

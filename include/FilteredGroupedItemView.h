@@ -120,12 +120,3 @@ template <> struct IndexedPointerObjectTraits<FilteredGroupedItemView>
     }
 };
 } // namespace SmartData
-
-// The text of the item-list attribute is the pointer as a number (folds with 0x006BFB00).
-template <>
-inline ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}

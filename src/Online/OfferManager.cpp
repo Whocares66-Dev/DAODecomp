@@ -950,13 +950,6 @@ template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *v
     stream >> *value;
 }
 
-template <class T> void ValueToString(T *value, ECBase::ECString *outString)
-{
-    std::wstringstream ss;
-    ss << *value;
-    outString->Assign(ss.str().c_str());
-}
-
 } // namespace SmartData
 // FUNCTION: 0x0049DB50 ECBase::ECDynArray<OfferTag>::ECDynArray
 template ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int);
@@ -1644,13 +1637,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
     }
 }
 
-// FUNCTION: 0x004A1CA0
-template <> inline ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    IntegerToECString(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
+// FUNCTION: 0x004A1CA0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
 // Declared in include/SmartData/Attribute.h (required out-of-line definition).
 template <> short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()

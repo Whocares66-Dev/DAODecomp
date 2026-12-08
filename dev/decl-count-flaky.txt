@@ -19,3 +19,4 @@
 
 0x007C0480  ForScript_PreloadCharGen  # two independent stack loads (esi/edi) at +0x5c5 swap with ECString.h's declaration count (declcount_probe --at top: matches at k = 8..45); registered NONMATCHING; the tie lies in GamePCH.h..GameModeController.h (unit includes 1-5): --at top matches only at k = 0 and 23-60 (needs 4-41 fewer declarations there), --at include:6 and later every k
 0x0087D690  InputMapper::Dispatch  # two loop locals exchange [esp+0x1c]/[esp+0x20]; matched after the three layout-assert typedefs left InputMapper.h (each weighs 2): --at top -14..+15, --at include:4 -20..+9, --at includes/before -20..+31; unregistered
+0x005D1290  IAreaLayout::Load  # two independent stack loads (eax/ebx) at +0x672 swap with ECString.h's declaration count (removing ECString::AssignInt: lost; with it: MATCH); registered NONMATCHING
