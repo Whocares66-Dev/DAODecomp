@@ -515,11 +515,11 @@ void Gff4::FlatRef::SetOffsetFieldById(int fieldId, unsigned int offset)
 
 // From src/Resources/0x00569220_Gff4_FlatRef_GetStructListElement.cpp
 // FUNCTION: 0x00569220
-void *Gff4::FlatRef::GetStructListElement(void *out, unsigned int index)
+Gff4::FlatRef *Gff4::FlatRef::GetStructListElement(FlatRef *out, unsigned int index)
 {
     TemplateView view;
     unsigned int size = file->GetTemplateView(&view, dataOffset)->GetStructSize();
-    ((FlatRef *)out)->Set(file, dataOffset, size * index + 4 + offset);
+    out->Set(file, dataOffset, size * index + 4 + offset);
     return out;
 }
 
@@ -1057,7 +1057,7 @@ static __forceinline FlatListRef *GetList(FlatRef &ref, FlatListRef &out, unsign
     return static_cast<FlatListRef *>(file->GetOffsetFirstRefAt(static_cast<void *>(&out), offset));
 }
 
-static __forceinline void SetStringOffset(FlatRef &ref, void *field, const wchar_t *value)
+static __forceinline void SetStringOffset(FlatRef &ref, Field *field, const wchar_t *value)
 {
     if (field)
         ref.SetOffsetField(field, ref.file->AddString(&value));

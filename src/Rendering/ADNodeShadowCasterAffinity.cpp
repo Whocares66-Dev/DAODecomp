@@ -304,7 +304,8 @@ IAffinityDirective *__cdecl CreateAffinityDirective(int type, void *arg)
         ADClassAffinity *p = (ADClassAffinity *)::operator new(sizeof(ADClassAffinity));
         if (p)
         {
-            InitializeAffinity(p, ((const int *)arg)[1], ((const int *)arg)[0]);
+            const unsigned long long categories = *(const unsigned long long *)arg;
+            InitializeAffinity(p, (int)(categories >> 32), (int)categories);
             return p;
         }
         break;
@@ -313,7 +314,7 @@ IAffinityDirective *__cdecl CreateAffinityDirective(int type, void *arg)
         ADAttributeAffinity *p = (ADAttributeAffinity *)::operator new(sizeof(ADAttributeAffinity));
         if (p)
         {
-            InitializeAffinity(p, ((const int *)arg)[0]);
+            InitializeAffinity(p, *(const int *)arg);
             return p;
         }
         break;

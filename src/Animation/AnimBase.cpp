@@ -302,11 +302,11 @@ bool AnimBase::IsAnimationLoaded(ECBase::ECString *name, ECBase::ECString *treeN
 
 // From src/Animation/0x00A5CB70_AnimBase_AddToScene.cpp
 // FUNCTION: 0x00A5CB70
-void AnimBase::AddToScene(void *scene)
+void AnimBase::AddToScene(Graphics::ISceneInstance *scene)
 {
     if (scene != 0)
     {
-        sceneInstance = (Graphics::ISceneInstance *)scene;
+        sceneInstance = scene;
         Graphics::IBaseObject *model = modelLods->currentModel;
         if (model != 0)
         {
@@ -317,10 +317,10 @@ void AnimBase::AddToScene(void *scene)
 
 // From src/Animation/0x00A5CBA0_AnimBase_GetSceneInstance.cpp
 // FUNCTION: 0x00A5CBA0
-void *AnimBase::GetSceneInstance()
+Graphics::ISceneInstance *AnimBase::GetSceneInstance()
 {
     Graphics::IBaseObject *cur = modelLods->currentModel;
-    void *result = 0;
+    Graphics::ISceneInstance *result = 0;
     if (cur != 0)
     {
         GraphicsStructures::Object *o = static_cast<GraphicsStructures::Object *>(cur);
@@ -357,28 +357,28 @@ bool AnimBase::SetFacingFromDirection(Vector3 *direction, bool useElevation)
 
 // From src/Animation/0x00A5CCC0_AnimBase_SetOrientation.cpp
 // FUNCTION: 0x00A5CCC0
-bool AnimBase::SetOrientation(void *orientation)
+bool AnimBase::SetOrientation(const Quaternion *orientation)
 {
     Graphics::IBaseObject *model = modelLods->currentModel;
     bool result = false;
     if (model)
     {
-        model->SetOrientation(static_cast<const Quaternion *>(orientation));
+        model->SetOrientation(orientation);
         result = true;
     }
     SoundEmitter *emitter = voiceEmitter;
     if (emitter)
     {
-        emitter->SetFromRotation(static_cast<const Quaternion *>(orientation));
+        emitter->SetFromRotation(orientation);
     }
     return result;
 }
 
 // From src/Animation/0x00A5CD00_AnimBase_GetOrientation.cpp
 // FUNCTION: 0x00A5CD00
-void *AnimBase::GetOrientation(void *outQuat)
+Quaternion *AnimBase::GetOrientation(Quaternion *outQuat)
 {
-    Quaternion *out = (Quaternion *)outQuat;
+    Quaternion *out = outQuat;
     AnimModelLods *lods = modelLods;
     void *model = lods->currentModel;
     out->x = 0.0f;
@@ -452,7 +452,7 @@ bool AnimBase::SetPosition(Vector3 *position)
 
 // From src/Animation/0x00A5CEB0_AnimBase_LoadModel.cpp
 // FUNCTION: 0x00A5CEB0
-bool AnimBase::LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, Math::Vector4f *d, void *e, int f)
+bool AnimBase::LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, Math::Vector4f *d, const Quaternion *e, int f)
 {
     ECBase::ECString key;
     FormatModelKey(name, &key);
@@ -467,7 +467,7 @@ bool AnimBase::LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, M
 
 // From src/Animation/0x00A5CF90_AnimBase_LoadModels.cpp
 // FUNCTION: 0x00A5CF90
-bool AnimBase::LoadModels(ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c, Math::Vector4f *d, void *e, int f, Graphics::IBaseObject *g)
+bool AnimBase::LoadModels(ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c, Math::Vector4f *d, const Quaternion *e, int f, Graphics::IBaseObject *g)
 {
     ECBase::ECString key;
     FormatModelKey(b, &key);
@@ -921,7 +921,7 @@ bool AnimBase::HasAnimationById(unsigned int id, ECBase::ECString *arg)
 // FUNCTION: 0x00A5D980
 void AnimBase::RemoveFromScene()
 {
-    Graphics::ISceneInstance *scene = (Graphics::ISceneInstance *)(GetSceneInstance());
+    Graphics::ISceneInstance *scene = GetSceneInstance();
     if (scene != 0)
     {
         scene->RemoveObject(modelLods->currentModel, 0);
@@ -999,7 +999,7 @@ bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECStrin
         voiceEmitter = new SoundEmitter;
         {
             Quaternion orientation;
-            voiceEmitter->SetFromRotation(static_cast<Quaternion *>(GetOrientation(&orientation)));
+            voiceEmitter->SetFromRotation(GetOrientation(&orientation));
         }
         if (voiceAtListener)
         {

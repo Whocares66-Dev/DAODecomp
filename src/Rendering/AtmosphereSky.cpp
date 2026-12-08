@@ -203,11 +203,11 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
     else
     {
         SetVector(v110, 0.0f, 0.0f, 0.0f, 0.0f);
-        __m128 *id = (__m128 *)Math::Matrix4x4f::GetIdentity();
-        _mm_store_ps((float *)&v120, _mm_load_ps((float *)(id + 0)));
-        _mm_store_ps((float *)&v130, _mm_load_ps((float *)(id + 1)));
-        _mm_store_ps((float *)&v140, _mm_load_ps((float *)(id + 2)));
-        _mm_store_ps((float *)&v150, _mm_load_ps((float *)(id + 3)));
+        const Math::Matrix4x4f *id = Math::Matrix4x4f::GetIdentity();
+        _mm_store_ps(v120.m128_f32, _mm_load_ps(id->row[0].m128_f32));
+        _mm_store_ps(v130.m128_f32, _mm_load_ps(id->row[1].m128_f32));
+        _mm_store_ps(v140.m128_f32, _mm_load_ps(id->row[2].m128_f32));
+        _mm_store_ps(v150.m128_f32, _mm_load_ps(id->row[3].m128_f32));
         v160.x = 0;
         v160.y = 1;
         v160.z = 0;

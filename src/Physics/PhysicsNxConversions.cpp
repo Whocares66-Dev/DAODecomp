@@ -140,7 +140,7 @@ NxJointDriveDesc __cdecl ToNxJointDriveDesc(const D6JointPrototype::Drive *in);
 
 NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const D6JointPrototype::SoftLimit *in);
 
-NxMotorDesc __cdecl ToNxMotorDesc(const float *in);
+NxMotorDesc __cdecl ToNxMotorDesc(const JointMotor *in);
 
 NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
 
@@ -384,13 +384,13 @@ NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const D6JointProtot
 }
 
 // FUNCTION: 0x00837880
-// The engine's motor (velTarget, maxForce, a byte flag) as an NxMotorDesc.
-NxMotorDesc __cdecl Physics::ToNxMotorDesc(const float *in)
+// The engine's joint motor (Physics::JointMotor) as an NxMotorDesc.
+NxMotorDesc __cdecl Physics::ToNxMotorDesc(const JointMotor *in)
 {
     NxMotorDesc out;
-    out.maxForce = in[1];
-    out.velTarget = in[0];
-    out.freeSpin = ((const unsigned char *)in)[8];
+    out.maxForce = in->maxForce;
+    out.velTarget = in->velocity;
+    out.freeSpin = in->freeSpin;
     return out;
 }
 

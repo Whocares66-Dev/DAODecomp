@@ -252,7 +252,7 @@ void Renderer::InitUmbra(bool toolset)
     if (!g_umbraInitialized)
     {
         Graphics::GraphicsDriver *driver = Graphics::GetDirectDriver();
-        g_pUmbraRenderer = static_cast<IUmbraRenderer *>(driver->GetUmbraRenderer());
+        g_pUmbraRenderer = driver->GetUmbraRenderer();
         if (toolset)
             g_umbraServices = new EclipseToolsetUmbraServices(g_pUmbraRenderer);
         else

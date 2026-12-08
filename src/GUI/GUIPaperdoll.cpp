@@ -3605,7 +3605,7 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     CCCreature *o2 = paperCreature.Get();
     RefreshPaperCreature(o2->appearance);
     {
-        Multithreading::SynchSafePointer<GraphicsStructures::Morph> tmp((void *)0);
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> tmp(0);
         CCCreature *o3 = paperCreature.Get();
         CAppearance *app3 = o3->appearance;
         app3->morphRef.operator=(tmp);

@@ -9,6 +9,10 @@
 #include "GameMode.h"
 #include "Math/Vector3.h"
 #include <vector>
+namespace Graphics
+{
+class ISceneInstance;
+}
 #include <stddef.h>
 class CCCreature;
 class CCWayPoint;
@@ -87,7 +91,7 @@ class GameModePartyPicker : public GameMode
     void SetOpeningPoses();                                        // 0x00766AB0
     void SetStageCamera();                                         // 0x007672C0
 
-    void *stageScene;                       // +0x84
+    Graphics::ISceneInstance *stageScene;  // +0x84
     ECBase::ECDynArray<StageEntry> entries; // +0x88 (s_default 0x00C375A8; entriesBegin +0x8C, entriesEnd
                                             // +0x90)
     bool finished;                          // +0x98

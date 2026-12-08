@@ -820,10 +820,10 @@ void CharGen::ReleaseRims()
 }
 
 // FUNCTION: 0x007B1910
-void *Gff4::FlatRef::GetFieldRefById(FieldRef *out, unsigned int key)
+Gff4::FlatRef *Gff4::FlatRef::GetFieldRefById(FlatRef *out, unsigned int id)
 {
     Gff4::TemplateView buf;
-    void *field = (GetTemplateView(&buf))->FindFieldById(key);
+    Field *field = GetTemplateView(&buf)->FindFieldById(id);
     GetFieldRef(out, field);
     return out;
 }
@@ -1766,7 +1766,7 @@ template <class T> struct PointerArrayAccess
     {
         return SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
-    static inline void *Get(T *v, unsigned int i)
+    static inline SmartData::IAttribute *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -1778,12 +1778,12 @@ template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
     {
         return (int)v->size();
     }
-    static inline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static inline SmartData::IAttribute *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
             return static_cast<SmartData::IAttribute *>(*p);
-        return (void *)0;
+        return 0;
     }
 };
 } // namespace
@@ -1795,7 +1795,7 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
     return &s_name;
 }
 
-template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
+template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
     return PointerArrayAccess<T>::Get(view, index);
 }
@@ -1805,9 +1805,9 @@ template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
     return index >= 0 && index < PointerArrayAccess<T>::Size(view);
 }
 
-template <class T> void *SmartData::ArrayMemberIteratorImpl<T>::GetValue()
+template <class T> SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<T>::GetValue()
 {
-    return (void *)&(*container)[index];
+    return &(*container)[index];
 }
 
 template <class T> bool SmartData::ArrayMemberIteratorImpl<T>::IsValid()
@@ -2406,7 +2406,7 @@ static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math:
         memset(&value, 0, sizeof(value));
     else
         memcpy(&value, source, sizeof(value));
-    ref.SetVector4Field(reinterpret_cast<Gff4::FieldRef *>(FindField(ref, id)), &value.x);
+    ref.SetVector4Field(FindField(ref, id), value);
 }
 
 typedef Map<unsigned, unsigned> AbilityMap;
@@ -2773,7 +2773,7 @@ void GUI::GUIPaperdoll::BindToMovie(GuiMovie *movie)
 {
     if (movie == 0)
     {
-        SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture>(movie));
+        SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture>(0));
         return;
     }
     SetTextureHandle(movie->BindRenderTargetImage(L"paperdoll", renderTargetWidth, renderTargetHeight));
@@ -3028,8 +3028,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     FlatRef morphRef;
     {
         FlatRef fields, listStorage;
-        file.GetRootRef(&fields)->GetFieldRefById(reinterpret_cast<Gff4::FieldRef *>(&morphRef),
-                                                  Gff4::FieldId::CharMOP);
+        file.GetRootRef(&fields)->GetFieldRefById(&morphRef, Gff4::FieldId::CharMOP);
         morphRef.SetStringField(Gff4::FieldId::MorphName, &ECString(L"Head_Morph"));
         morphRef.SetOffsetFieldById(
             Gff4::FieldId::MorphParts,
@@ -3232,7 +3231,7 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
         m->morphRef.operator=(*model->GetMorphSafePointer());
         screenshotPaperdoll->SetCreature(paperCreature.Get(), false, false, 0);
         {
-            Multithreading::SynchSafePointer<GraphicsStructures::Morph> bc2((void *)0);
+            Multithreading::SynchSafePointer<GraphicsStructures::Morph> bc2(0);
             CCCreature *o3 = paperCreature.Get();
             GetCreatureAppearance(o3)->morphRef.operator=(bc2);
         }

@@ -41,16 +41,15 @@ D3DDriver::ShaderParameter *Graphics::Shader::GetParameterByName(const ECBase::P
     return ParameterTable(self->parameters)->FindParameterByName(name);
 }
 
-// From src/Rendering/0x008740B0_Graphics_Shader_IsValid.cpp
+// D3DPixelShader::IsValid has the same code (folded with this one)
 // FUNCTION: 0x008740B0
-bool Graphics::Shader::IsValid() const
+bool D3DDriver::D3DVertexShader::IsValid() const
 {
-    const D3DDriver::D3DPixelShader *self = static_cast<const D3DDriver::D3DPixelShader *>(this);
-    if (*reinterpret_cast<const bool *>((const char *)this + 0x10) != 0)
+    if (lost != 0)
     {
         return false;
     }
-    return self->d3dResource != 0 ? true : false;
+    return shader != 0 ? true : false;
 }
 
 // From src/Rendering/0x008740D0_D3DDriver_D3DVertexShader_OnDeviceReset.cpp
@@ -270,16 +269,6 @@ void D3DDriver::D3DVertexShader::SetParameterVector2(ShaderParameter *parameter,
 D3DDriver::ShaderParameter *D3DDriver::D3DVertexShader::GetParameterByName(const ECBase::PoolCharString &name)
 {
     return reinterpret_cast<ShaderConstantTable *>(&params)->FindParameterByName(name);
-}
-
-// folded in the exe with Graphics::Shader::IsValid (0x008740B0)
-bool D3DDriver::D3DVertexShader::IsValid() const
-{
-    if (lost != 0)
-    {
-        return false;
-    }
-    return shader != 0 ? true : false;
 }
 
 // folded in the exe with Graphics::Shader::GetMemoryFootprint (0x00872820)

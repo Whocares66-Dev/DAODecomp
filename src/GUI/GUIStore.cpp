@@ -158,7 +158,7 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemVi
 }
 
 // FUNCTION: 0x00729420
-template <> void *SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView>::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<FilteredGroupedItemView>::GetValue()
 {
     return view->GetEntry(index);
 }

@@ -43,8 +43,8 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void BeginScene();                                      // 0x00A22800
     virtual void EndScene();                                        // 0x00A22860
     virtual bool IsInScene();                                       // 0x00A220A0
-    virtual Graphics::VertexRenderStream *CreateVertexStream(void *data, unsigned int size, unsigned int flags, int a4,
-                                                             bool a5, bool a6); // 0x00A21F40
+    virtual Graphics::VertexRenderStream *CreateVertexStream(const void *data, unsigned int size, unsigned int flags,
+                                                             int a4, bool a5, bool a6); // 0x00A21F40
     virtual Graphics::IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
                                                            unsigned int formatIndex); // 0x00A21F50
     virtual void DestroyStream(Graphics::RenderStream *stream);                       // 0x00A22430
@@ -103,24 +103,24 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void SetTextureLoadSize(int width, int height);                                    // 0x00A21FF0
     virtual Graphics::Texture2D *CreateTextureFromMemory(const void *data, unsigned int size); // 0x00A22000
     virtual void DestroyTexture(Graphics::TextureInternal *texture);                                                // 0x00A225E0
-    virtual void UpdateTexture(void *src, void *dst)
+    virtual void UpdateTexture(Graphics::Texture2D *src, Graphics::Texture2D *dst)
     {
     } // 0x00738C90 (folded NoOp_8)
-    virtual void CopyBackBufferToSurface(void *target, int index);                   // 0x00A23170
+    virtual void CopyBackBufferToSurface(Graphics::RenderTarget *target, int index); // 0x00A23170
     virtual Graphics::RenderTarget *CreateBackBufferRenderTarget(int index, int a2); // 0x00A22120
-    virtual Graphics::RenderTarget *CreateTextureRenderTarget(void *texture, int depthMode,
+    virtual Graphics::RenderTarget *CreateTextureRenderTarget(Graphics::TextureInternal *texture, int depthMode,
                                                               int formatIndex); // 0x00A22130
     virtual void DestroyRenderTarget(Graphics::RenderTarget *target);           // 0x00A22670
     virtual void UnbindRenderTarget(unsigned int index);                        // 0x00A23200
-    virtual void StretchRect(void *src, void *dst, const tagRECT *srcRect, const tagRECT *dstRect,
-                             int filter);                           // 0x00A23270
+    virtual void StretchRect(Graphics::RenderTarget *src, Graphics::RenderTarget *dst, const tagRECT *srcRect,
+                             const tagRECT *dstRect, int filter); // 0x00A23270
     virtual GraphicsStructures::FontGlyphBatch *CreateFontGlyphBatch(const ECBase::ECString *name, int sizeA, int sizeB,
                                                                      int flags);                    // 0x00A22070
     virtual void DestroyFontGlyphBatch(GraphicsStructures::FontGlyphBatch *batch);                // 0x00A22700
     virtual unsigned int PackColor(const float *color);             // 0x00A22080
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0x00A22090
-    virtual void *GetDevice();            // 0x00A22300
+    virtual IDirect3DDevice9 *GetDevice(); // 0x00A22300
     virtual Graphics::GraphicsDriver *GetWrappedDriver()
     {
         return wrappedDriver;
@@ -130,7 +130,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                     HWND__ *window);                                                // 0x00A23410
     virtual void PresentSurface(Graphics::SwapChain *swapChain);                                    // 0x00A233A0
     virtual void SetRenderTargetTexture(Graphics::RenderTarget *target, int index, bool a, bool b); // 0x00A234F0
-    virtual void ApplyViewport(void *object);                                                       // 0x00A235C0
+    virtual void ApplyViewport(Graphics::IViewport *viewport);                                      // 0x00A235C0
     virtual int vfunction69(
         Graphics::PixelShader *shader,
         const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22150
@@ -171,8 +171,8 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void *LockBuffer(Graphics::RenderStream *buffer, unsigned int offset, unsigned int size,
                              unsigned int flags);        // 0x00A22E60
     virtual void UnlockBuffer(Graphics::RenderStream *buffer);     // 0x00A22EA0
-    virtual void *GetUmbraRenderer();                  // 0x00A222B0
-    virtual void DestroyUmbraRenderer(void *renderer); // 0x00A222C0
+    virtual IUmbraRenderer *GetUmbraRenderer();                    // 0x00A222B0
+    virtual void DestroyUmbraRenderer(IUmbraRenderer *renderer);   // 0x00A222C0
     virtual void vfunction91(Graphics::Texture2D *texture, int level, int *rect, Graphics::LockedRect *locked,
                              int unused); // 0x00A22170
     virtual void UploadTextureLevel(Graphics::Texture2D *texture, int level, int *rect, Graphics::LockedRect *source,

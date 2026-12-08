@@ -117,9 +117,9 @@ int ItemLocation::CountItems()
 }
 
 // FUNCTION: 0x00761280
-void *ItemLocation::GetItemAttributeByIndex(int index)
+SmartData::IAttribute *ItemLocation::GetItemAttributeByIndex(int index)
 {
-    return static_cast<SmartData::IAttribute *>(GetItemByIndex(index));
+    return GetItemByIndex(index);
 }
 
 // FUNCTION: 0x007612A0

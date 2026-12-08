@@ -32,7 +32,7 @@ extern const unsigned int DAT_00B58E10;
 
 extern const unsigned int DAT_00B58E14;
 
-extern const unsigned char DAT_00B58E1C;
+extern const unsigned int DAT_00B58E1C;
 
 extern const int DAT_00B58E2C;
 
@@ -153,73 +153,6 @@ extern const int DAT_00B58904 = -1;
 
 extern const int DAT_00B58908 = 30;
 
-// Network packet/buffer and calendar/timeout constants (GOG .rdata 0x00B58BC4..0x00B58C3F, 124 B).
-
-namespace NetLayerConfig
-{
-extern const int kMinPacketSize = 0;
-
-extern const int kMaxUdpPayloadSize = 1340;
-
-extern const int kMaxMessageSize = 32000;
-
-extern const int kMaxShortValue = 32767;
-
-extern const int kMinChannelCount = 1;
-
-extern const int kChannelCount = 6;
-
-extern const int kPacketHeaderSize = 12;
-
-extern const int kDefaultProtocolVersion = 1;
-
-extern const int kMinPlayerCount = 1;
-
-extern const int kUdpIpHeaderSize = 28;
-
-extern const int kMinHour = 0;
-
-extern const int kMaxHour = 23;
-
-extern const int kHoursMax = 23;
-
-extern const int kMinMinute = 0;
-
-extern const int kMaxMinute = 59;
-
-extern const int kMinutesMax = 59;
-
-extern const int kMinSecond = 0;
-
-extern const int kSecondsWindow = 56;
-
-extern const int kMaxSecond = 59;
-
-extern const int kMinMillisecond = 0;
-
-extern const int kBaseMillisecond = 0;
-
-extern const int kMaxMillisecond = 999;
-
-extern const int kMonthsPerYear = 12;
-
-extern const int kDaysPerMonth = 28;
-
-extern const int kDaysPerYear = 336;
-
-extern const int kHoursPerDay = 24;
-
-extern const int kMinutesPerHour = 60;
-
-extern const int kMillisecondsPerSecond = 1000;
-
-extern const int kMillisecondsPerMinute = 60000;
-
-extern const int kDefaultPingIntervalMs = 1000;
-
-extern const int kInvalidConnectionResult = -2;
-
-} // namespace NetLayerConfig
 extern const unsigned int DAT_00B58E0C;
 
 // FUNCTION: 0x00A32B50
@@ -505,14 +438,12 @@ int CNetLayer::QueueFrame(int connection, int channel, void *frame, unsigned int
 int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, unsigned int flags)
 {
     unsigned int i = 0;
-    unsigned int *puVar6 = (unsigned int *)&windows[0].connectionId;
     do
     {
-        unsigned int uVar7 = *puVar6;
-        if (uVar7 == (unsigned int)target ||
-            (uVar7 != 0xfffffffe &&
-             ((puVar6[-1] == 1 && target == -1) ||
-              (target == -9 && GetPlayerInfo(uVar7)->isGameMaster == 1))))
+        if (windows[i].connectionId == target ||
+            (windows[i].connectionId != -2 &&
+             ((windows[i].inUse == 1 && target == -1) ||
+              (target == -9 && GetPlayerInfo(windows[i].connectionId)->isGameMaster == 1))))
         {
             int channel;
             unsigned char *frame;
@@ -520,14 +451,14 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
             if ((flags & 4) != 0)
             {
                 channel = 0;
-                frame = (unsigned char *)(puVar6 + 0x66);
-                len = puVar6[0x246];
+                frame = windows[i].frame0;
+                len = windows[i].frame0Length;
             }
             else
             {
                 channel = 1;
-                frame = (unsigned char *)(puVar6 + 0x156);
-                len = puVar6[0x247];
+                frame = windows[i].frame1;
+                len = windows[i].frame1Length;
             }
 
             int flushed = 0;
@@ -614,19 +545,18 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
             }
             if (flushed == 1 || len == 0)
             {
-                ((CNetLayerWindow *)((char *)puVar6 - 0xc))->StartSendTimer();
+                windows[i].StartSendTimer();
             }
             if (channel == 1)
             {
-                puVar6[0x247] = len;
+                windows[i].frame1Length = len;
             }
             else
             {
-                puVar6[0x246] = len;
+                windows[i].frame0Length = len;
             }
         }
         i++;
-        puVar6 += 0x254;
     } while (i < 4);
     return 1;
 }
@@ -1896,7 +1826,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
                     ::operator delete(outAddress);
                     ::operator delete(unused);
                 }
-                state.list = (ECBase::ECString *)((char *)state.list + 0x1c);
+                ++state.list;
                 --state.count;
             }
         }

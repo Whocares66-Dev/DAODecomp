@@ -124,7 +124,7 @@ void AnimBaseWield::RequestModelLod(int lod, bool keep, bool async)
 }
 
 // FUNCTION: 0x00A66A90
-void AnimBaseWield::AddToScene(void *scene)
+void AnimBaseWield::AddToScene(Graphics::ISceneInstance *scene)
 {
     if (scene != 0)
     {
@@ -151,7 +151,7 @@ void AnimBaseWield::AddToScene(void *scene)
 // FUNCTION: 0x00A66AF0
 void AnimBaseWield::RemoveWeaponsFromScene()
 {
-    Graphics::ISceneInstance *scene = (Graphics::ISceneInstance *)(GetSceneInstance());
+    Graphics::ISceneInstance *scene = GetSceneInstance();
     if (scene != 0)
     {
         AnimModelLods **p = weaponLods;
@@ -270,7 +270,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                                     Vector3::Scale3(&vectors.scaled.x,
                                                     &Quaternion::RotateVector(
                                                          &vectors.rotated, vectors.rotation.Conjugate(&vectors.inverse),
-                                                         static_cast<Quaternion *>(GetOrientation(&vectors.orientation))
+                                                         GetOrientation(&vectors.orientation)
                                                              ->GetYAxis(&vectors.axis))
                                                          ->x,
                                                     offset);

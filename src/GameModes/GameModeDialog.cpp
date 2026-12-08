@@ -1175,12 +1175,12 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 // FUNCTION: 0x0068EDE0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x0068EE10
-template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::GetValue()
+template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::GetValue()
 {
     Response **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
+        return static_cast<SmartData::IAttribute *>(*p);
+    return 0;
 }
 
 // FUNCTION: 0x0068EE70 ConversationData::~ConversationData

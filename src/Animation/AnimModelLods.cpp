@@ -449,15 +449,10 @@ AnimModelLods::~AnimModelLods()
 // FUNCTION: 0x00A68400
 void AnimModelLods::CollectModelFiles(ECBase::ECDynArray<ECBase::ECString> *modelNames)
 {
-    unsigned int level = 0;
-    ECBase::ECDynArray<ECBase::ECString> *outFileNames = lodNames;
-    do
+    for (unsigned int level = 0; level <= 3; ++level)
     {
-        CollectModelFilesForLevel(modelNames, level, outFileNames,
-                                  (ECBase::ECDynArray<unsigned int> *)(outFileNames + 4));
-        level = level + 1;
-        outFileNames = outFileNames + 1;
-    } while (level <= 3);
+        CollectModelFilesForLevel(modelNames, level, &lodNames[level], &lodHashes[level]);
+    }
 }
 
 // FUNCTION: 0x00A68A40

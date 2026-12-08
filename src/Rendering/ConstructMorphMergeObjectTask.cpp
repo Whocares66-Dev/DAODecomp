@@ -1615,7 +1615,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
             ++i;
         } while (i < count);
     }
-    return Multithreading::SynchSafePointer<ObjectBlueprint>((void *)0);
+    return Multithreading::SynchSafePointer<ObjectBlueprint>(0);
 }
 
 // FUNCTION: 0x00579EB0
@@ -1867,7 +1867,7 @@ void GraphicsStructures::GraphicsStructuresManager::AddMesh(Multithreading::Sync
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GraphicsStructures::GraphicsStructuresManager::
     FindOrLoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device)
 {
-    Multithreading::SynchSafePointer<Morph> result((void *)0);
+    Multithreading::SynchSafePointer<Morph> result(0);
     {
         Multithreading::ScopedLock lock(&mutex, false);
         lock.Lock(-1);

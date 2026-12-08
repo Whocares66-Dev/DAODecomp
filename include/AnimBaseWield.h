@@ -30,7 +30,7 @@ class AnimBaseWield : public AnimBase
                               const ECBase::ECString &heraldryMap); // 0x00A675D0
     virtual void RemoveWeaponsFromScene();                          // 0x00A66AF0
     virtual ~AnimBaseWield();                                       // 0x00A67230
-    virtual void AddToScene(void *scene);                           // 0x00A66A90
+    virtual void AddToScene(Graphics::ISceneInstance *scene);                           // 0x00A66A90
     virtual void RemoveFromScene();                                 // 0x00A66930
     virtual void Unload();                                          // 0x00A67220
     virtual bool SetOpacity(float alpha,

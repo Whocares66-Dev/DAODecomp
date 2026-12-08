@@ -464,7 +464,7 @@ D3DDriver::ShaderParameter *D3DDriver::D3DPixelShader::GetParameterByName(const 
     return ParameterTable(parameters)->FindParameterByName(name);
 }
 
-// folded in the exe with Graphics::Shader::IsValid (0x008740B0)
+// folded in the exe with D3DVertexShader::IsValid (0x008740B0)
 bool D3DDriver::D3DPixelShader::IsValid() const
 {
     if (lost != 0)

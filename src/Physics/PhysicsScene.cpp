@@ -521,25 +521,19 @@ void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 cou
 {
     if (count <= 0)
         return;
+    for (NxU32 j = 0; j < count; ++j)
     {
-        int *p = (int *)pairs + 1;
-        int n = count;
+        NxActorGroup a = pairs[j].actor[0]->getGroup();
+        NxActorGroup b = pairs[j].actor[1]->getGroup();
+        unsigned int i = 0;
         do
         {
-            NxActorGroup a = ((NxActor *)p[-1])->getGroup();
-            NxActorGroup b = ((NxActor *)p[0])->getGroup();
-            unsigned int i = 0;
-            do
-            {
-                if (((a == s_collidingGroups[i]) || (b == s_collidingGroups[i])) && (a != 3) && (b != 3))
-                    break;
-                i = i + 1;
-            } while (i < 3);
-            if (i == 3)
-                *((unsigned char *)p + 4) = 1;
-            p += 3;
-            n = n - 1;
-        } while (n != 0);
+            if (((a == s_collidingGroups[i]) || (b == s_collidingGroups[i])) && (a != 3) && (b != 3))
+                break;
+            i = i + 1;
+        } while (i < 3);
+        if (i == 3)
+            pairs[j].filtered = true;
     }
 }
 
@@ -2452,19 +2446,20 @@ static float s_sdkParam8 = 0;
 static float s_sdkParam68 = 0;
 static float s_sdkParam69 = 0;
 static float s_sdkParam73 = 0.001f;
+float Physics::PhysicsScene::s_maxTimestep = 0.033333335f;
+int Physics::PhysicsScene::s_maxIterations = 1;
+bool Physics::PhysicsScene::s_accumulateTimeSteps;
 static float s_defaultMaterialValue24 = 0.5f;
 static float s_defaultMaterialValue14 = 0.5f;
 static float s_defaultMaterialValue1C = 0.5f;
-static float s_defaultMaterialValue34 = 0.5f;
 static float s_defaultMaterialValue2C = 0.5f;
-static Physics::StaticVec3 s_upVector = {0, 0, 1, 1};
-static float s_vectorScaleDivisor = 1.0f;
+static float s_defaultMaterialValue34 = 0.5f;
 static unsigned char s_enableSse = 0;
 
 // FUNCTION: 0x0082CCC0
 void Physics::PhysicsScene::Simulate()
 {
-    // 0x00C1282C (immediately following s_upVector.z at 0x00C12828; likely the 4th component of {0,0,1,1} in the exe).
+    static Physics::StaticVec3 s_upVector = {0, 0, 1, 1};
     static const float s_minStepSeconds = 0.01666666753590107f;
     register int one = 1;
     if (s_applySdkParameters == one)
@@ -2490,8 +2485,8 @@ void Physics::PhysicsScene::Simulate()
         m->setStaticFrictionV(s_defaultMaterialValue34);
         m->setDynamicFrictionV(s_defaultMaterialValue2C);
         float inv;
-        if (s_vectorScaleDivisor != 0.0f)
-            inv = 1.0f / s_vectorScaleDivisor;
+        if (s_upVector.w != 0.0f)
+            inv = 1.0f / s_upVector.w;
         else
             inv = 1.0f;
         m->setDirOfAnisotropy(ToNxVec3((s_upVector * inv).data()));
@@ -3288,12 +3283,6 @@ bool Physics::PhysicsScene::SweepCapsule(ECBase::ECDynArray<Math::CollisionOutpu
     }
     return hitsPtr->InlineSize() > 0;
 }
-
-float Physics::PhysicsScene::s_maxTimestep = 0.033333335f;
-
-int Physics::PhysicsScene::s_maxIterations = 1;
-
-bool Physics::PhysicsScene::s_accumulateTimeSteps;
 
 // FUNCTION: 0x0082FA20
 bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hitsPtr, const float *startPtr, const float *endPtr, float height,

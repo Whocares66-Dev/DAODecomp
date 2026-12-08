@@ -596,8 +596,7 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
             CachedData *cd = cache->CreateCachedData(Cached_Vertex, this);
             if (cd)
             {
-                Graphics::VertexRenderStream *r =
-                    driver->CreateVertexStream((void *)vertices, size * count, 2, 1, 0, 0);
+                Graphics::VertexRenderStream *r = driver->CreateVertexStream(vertices, size * count, 2, 1, 0, 0);
                 if (r)
                 {
                     D3DDriver::VertexStreamBinding *h =

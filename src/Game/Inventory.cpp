@@ -482,7 +482,7 @@ template <> bool PointerArrayMemberIteratorImpl<Backpack>::IsValid()
 {
     return index >= 0 && index < location->CountItems();
 }
-template <> void *PointerArrayMemberIteratorImpl<Backpack>::GetValue()
+template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<Backpack>::GetValue()
 {
     return location->GetItemAttributeByIndex(index);
 }
@@ -490,7 +490,7 @@ template <> bool PointerArrayMemberIteratorImpl<Inventory>::IsValid()
 {
     return index >= 0 && index < location->CountItems();
 }
-template <> void *PointerArrayMemberIteratorImpl<Inventory>::GetValue()
+template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<Inventory>::GetValue()
 {
     return location->GetItemAttributeByIndex(index);
 }
@@ -498,7 +498,7 @@ template <> bool PointerArrayMemberIteratorImpl<PlotItems>::IsValid()
 {
     return index >= 0 && index < location->CountItems();
 }
-template <> void *PointerArrayMemberIteratorImpl<PlotItems>::GetValue()
+template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<PlotItems>::GetValue()
 {
     return location->GetItemAttributeByIndex(index);
 }

@@ -8,7 +8,7 @@ class MaterialShader;
 
 namespace Multithreading
 {
-template <> SynchSafePointer<int>::SynchSafePointer(void *object);
+template <> SynchSafePointer<int>::SynchSafePointer(int *object);
 template <> void SynchSafePointer<int>::CopyFrom(const SynchSafePointer &other);
 template <> SynchSafePointer<int>::~SynchSafePointer();
 template <> void SynchSafePointer<int>::MakeWeak();
@@ -21,7 +21,7 @@ template <> SynchSafePointer<void>::~SynchSafePointer();
 template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(void *object);
 template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(const SynchSafePointer &other);
 
-template <> SynchSafePointer<Graphics::MaterialShader>::SynchSafePointer(void *object);
+template <> SynchSafePointer<Graphics::MaterialShader>::SynchSafePointer(Graphics::MaterialShader *object);
 template <> void SynchSafePointer<Graphics::MaterialShader>::CopyFrom(const SynchSafePointer &other);
 template <> SynchSafePointer<Graphics::MaterialShader>::~SynchSafePointer();
 template <> void SynchSafePointer<Graphics::MaterialShader>::MakeStrong();
@@ -51,9 +51,9 @@ void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
 template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release();
 
 // FUNCTION: 0x00534A70 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer
-template <> Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer(void *object)
+template <> Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer(GraphicsStructures::Morph *object)
 {
-    target = static_cast<GraphicsStructures::Morph *>(object);
+    target = object;
     weak = false;
     if (target != 0)
     {
@@ -80,9 +80,9 @@ template <class T> SynchSafePointer<T> &SynchSafePointer<T>::operator=(const Syn
     return *this;
 }
 
-template <class T> static inline void RegisterStrong(SynchSafePointer<T> *holder, void *object)
+template <class T> static inline void RegisterStrong(SynchSafePointer<T> *holder, T *object)
 {
-    holder->target = static_cast<T *>(object);
+    holder->target = object;
     holder->weak = false;
     if (holder->target)
         (holder->target)->AddHolder(holder, false);
@@ -121,7 +121,7 @@ template <class T> static inline void Unregister(SynchSafePointer<T> *holder)
     holder->target = 0;
 }
 
-template <> SynchSafePointer<Animation::AnimationTree>::SynchSafePointer(void *object)
+template <> SynchSafePointer<Animation::AnimationTree>::SynchSafePointer(Animation::AnimationTree *object)
 {
     RegisterStrong(this, object);
 }
@@ -136,7 +136,7 @@ SynchSafePointer<Animation::AnimationTree> &SynchSafePointer<Animation::Animatio
     return AssignPtrStrong(this, object);
 }
 
-template <> SynchSafePointer<Animation::ModelAnimation>::SynchSafePointer(void *object)
+template <> SynchSafePointer<Animation::ModelAnimation>::SynchSafePointer(Animation::ModelAnimation *object)
 {
     RegisterStrong(this, object);
 }
@@ -151,7 +151,7 @@ SynchSafePointer<Animation::ModelAnimation> &SynchSafePointer<Animation::ModelAn
     return AssignPtrStrong(this, object);
 }
 
-template <> SynchSafePointer<Graphics::Material>::SynchSafePointer(void *object)
+template <> SynchSafePointer<Graphics::Material>::SynchSafePointer(Graphics::Material *object)
 {
     RegisterStrong(this, object);
 }
@@ -165,7 +165,7 @@ SynchSafePointer<Graphics::Material> &SynchSafePointer<Graphics::Material>::oper
     return AssignPtrStrong(this, object);
 }
 
-template <> SynchSafePointer<Graphics::MaterialObject>::SynchSafePointer(void *object)
+template <> SynchSafePointer<Graphics::MaterialObject>::SynchSafePointer(Graphics::MaterialObject *object)
 {
     RegisterStrong(this, object);
 }
@@ -180,7 +180,7 @@ SynchSafePointer<Graphics::MaterialObject> &SynchSafePointer<Graphics::MaterialO
     return AssignPtrStrong(this, object);
 }
 
-template <> SynchSafePointer<Graphics::MaterialState>::SynchSafePointer(void *object)
+template <> SynchSafePointer<Graphics::MaterialState>::SynchSafePointer(Graphics::MaterialState *object)
 {
     RegisterStrong(this, object);
 }
@@ -195,7 +195,7 @@ SynchSafePointer<Graphics::MaterialState> &SynchSafePointer<Graphics::MaterialSt
     return AssignPtrStrong(this, object);
 }
 
-template <> SynchSafePointer<Graphics::Texture>::SynchSafePointer(void *object)
+template <> SynchSafePointer<Graphics::Texture>::SynchSafePointer(Graphics::Texture *object)
 {
     RegisterStrong(this, object);
 }
@@ -209,7 +209,7 @@ SynchSafePointer<Graphics::Texture> &SynchSafePointer<Graphics::Texture>::operat
     return AssignPtrStrong(this, object);
 }
 
-template <> SynchSafePointer<GraphicsStructures::Mesh>::SynchSafePointer(void *object)
+template <> SynchSafePointer<GraphicsStructures::Mesh>::SynchSafePointer(GraphicsStructures::Mesh *object)
 {
     RegisterStrong(this, object);
 }
@@ -224,7 +224,7 @@ SynchSafePointer<GraphicsStructures::Mesh> &SynchSafePointer<GraphicsStructures:
     return AssignPtrStrong(this, object);
 }
 
-template <> SynchSafePointer<GraphicsStructures::ObjectBlueprint>::SynchSafePointer(void *object)
+template <> SynchSafePointer<GraphicsStructures::ObjectBlueprint>::SynchSafePointer(GraphicsStructures::ObjectBlueprint *object)
 {
     RegisterStrong(this, object);
 }
@@ -331,9 +331,9 @@ static inline Graphics::MaterialPixelShader *AsConcreteShader(Graphics::Material
     return static_cast<Graphics::MaterialPixelShader *>(shader);
 }
 
-template <> SynchSafePointer<Graphics::MaterialShader>::SynchSafePointer(void *object)
+template <> SynchSafePointer<Graphics::MaterialShader>::SynchSafePointer(Graphics::MaterialShader *object)
 {
-    target = static_cast<Graphics::MaterialShader *>(object);
+    target = object;
     weak = false;
     if (target != 0)
         AsConcreteShader(target)->AddHolder(this, false);
@@ -393,9 +393,9 @@ static inline Graphics::Texture *AsErasedTarget(void *object)
     return static_cast<Graphics::Texture *>(object);
 }
 
-template <class T> static inline void ErasedCtor(SynchSafePointer<T> *holder, void *object)
+template <class T> static inline void ErasedCtor(SynchSafePointer<T> *holder, T *object)
 {
-    holder->target = static_cast<T *>(object);
+    holder->target = object;
     holder->weak = false;
     if (holder->target != 0)
         (AsErasedTarget(holder->target))->AddHolder(holder, false);
@@ -471,7 +471,7 @@ static inline SynchSafePointer<T> &ErasedAssignRef(SynchSafePointer<T> *holder, 
     return *holder;
 }
 
-template <> SynchSafePointer<int>::SynchSafePointer(void *object)
+template <> SynchSafePointer<int>::SynchSafePointer(int *object)
 {
     ErasedCtor(this, object);
 }

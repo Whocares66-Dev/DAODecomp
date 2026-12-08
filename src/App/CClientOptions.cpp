@@ -596,10 +596,10 @@ bool SmartData::ArrayMemberIteratorImpl<
 
 // FUNCTION: 0x005E0040
 template <>
-void *SmartData::ArrayMemberIteratorImpl<
+SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >::GetValue()
 {
-    return (void *)&(*container)[index];
+    return &(*container)[index];
 }
 
 // FUNCTION: 0x005E01B0 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator==
@@ -620,10 +620,10 @@ template <> SmartData::Attribute<int, SmartData::NoMemberLookup> *ECBase::ECDynA
 
 // FUNCTION: 0x005E0700
 template <>
-inline void *SmartData::ArrayMemberIteratorImpl<
+inline SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::GetValue()
 {
-    return (void *)&(*container)[index];
+    return &(*container)[index];
 }
 
 // FUNCTION: 0x005E0730 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator

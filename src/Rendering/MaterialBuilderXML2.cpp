@@ -2,6 +2,7 @@
 // MaterialArtEffectTexture, MaterialBuilderXML2 and its element builders (the
 // Temp classes), in the exe's order.
 #include "Renderer/FrameBufferResource.h"
+#include "Renderer/FBVector4fResource.h"
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Graphics/TemplateShaderParamRef.h"
@@ -764,7 +765,7 @@ void Graphics::MaterialEffectParamTemp::Build()
         case 4: {
             TemplateShaderParamRef<Math::Vector4f> *sp = TemplateShaderParamRef<Math::Vector4f>::Create(&name);
             param = sp;
-            sp->vf2C(reinterpret_cast<Math::Vector4f *>(reinterpret_cast<char *>(res) + 0x2c));
+            sp->vf2C(reinterpret_cast<Math::Vector4f *>(static_cast<Renderer::FBVector4fResource *>(res)->vecRaw));
             break;
         }
         }
@@ -1685,7 +1686,7 @@ void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
         if (parent->GetKind() & 16)
         {
             MaterialParamSetTemp *set =
-                (MaterialParamSetTemp *)self->FindParamSet(((ECBase::ECString *)((char *)child + 8))->c_str());
+                (MaterialParamSetTemp *)self->FindParamSet(static_cast<MaterialParamSetRef *>(child)->name.c_str());
             if (set)
             {
                 ECBase::ECDynArray<void *> internal(0);

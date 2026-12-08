@@ -82,7 +82,7 @@ LoadVFXTask::~LoadVFXTask()
 // FUNCTION: 0x0079D410
 bool VfxManager::AddEffectToScene(void *effect, Graphics::IBaseObject *ownerInterface)
 {
-    void *scene = g_graphics->GetCurrentScene();
+    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     if (ownerInterface != 0)
     {
         scene =

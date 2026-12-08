@@ -1453,7 +1453,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(p->position.m128_f32, position, direction,
+        Birth(&p->position, position, direction,
               directionGiven);
         if (emitterBlueprint->flags130 & 1)
         {
@@ -1656,7 +1656,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(p->position.m128_f32, position, direction,
+        Birth(&p->position, position, direction,
               directionGiven);
         if (emitterBlueprint->flags130 & 1)
         {

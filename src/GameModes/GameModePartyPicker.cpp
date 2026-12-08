@@ -898,7 +898,7 @@ void GameModePartyPicker::SetStageCamera()
 
     float distance = s_distanceNarrow;
     Graphics::ICamera *camera =
-        static_cast<Graphics::ISceneInstance *>(stageScene)->GetCamera();
+        stageScene->GetCamera();
     if (camera && camera->GetAspectRatio() >= 1.600000023841858)
         distance = s_distanceWide;
 
@@ -1043,7 +1043,7 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     end.floats = _mm_load_ps(&vB.x);
     query.vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
     Vector3::Normalized(&query.dir, &query.vD);
-    Physics::IPhysicsScene *scene = static_cast<Graphics::ISceneInstance *>(stageScene)->GetPhysicsScene(0);
+    Physics::IPhysicsScene *scene = stageScene->GetPhysicsScene(0);
     int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true, scene);
     if (n <= 0)
         return 0;
@@ -1158,10 +1158,10 @@ static inline void ClearPartyPickerToken(const ECBase::ECString &name)
 
 // FUNCTION: 0x0076A270
 template <>
-inline void *SmartData::ArrayMemberIteratorImpl<
+inline SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> > >::GetValue()
 {
-    return (void *)&(*container)[index];
+    return &(*container)[index];
 }
 
 // FUNCTION: 0x0076A2A0 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
