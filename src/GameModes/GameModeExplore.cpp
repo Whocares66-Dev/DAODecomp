@@ -1492,17 +1492,12 @@ bool GameModeExplore::CanMoveTo(World::RaycastHit *req)
     return false;
 }
 
-inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 // FUNCTION: 0x0070C900
 void GameModeExplore::SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *param_1, unsigned char param_2)
 {
     for (unsigned int i = 0; i < param_1->size(); ++i)
     {
-        CCCreature *obj = g_clientExoApp->GetCreatureById(ObjIdAt(*param_1, i));
+        CCCreature *obj = g_clientExoApp->GetCreatureById((*param_1)[i]);
         if (obj != 0)
         {
             obj->dragSelectHighlight = param_2;
@@ -1903,7 +1898,7 @@ void GameModeExplore::RefreshObjectGlow()
     {
         for (unsigned int i = 0; i < CallVectorSize(&area->objectIds); ++i)
         {
-            CCObject *obj = g_clientExoApp->GetObjectById(ObjIdAt(area->objectIds, i));
+            CCObject *obj = g_clientExoApp->GetObjectById(area->objectIds[i]);
             if (obj != 0 && obj->CanGlow())
                 obj->UpdateGlow();
         }
@@ -1924,7 +1919,7 @@ void GameModeExplore::UpdateInteractionMarkers()
             InteractionFlag d2 = INPUT_IS_DOWN(Input::Get(), 0x2d);
             for (unsigned int i = 0; i < ids->size(); ++i)
             {
-                CCObject *o = g_clientExoApp->GetObjectById(ObjIdAt(*ids, i));
+                CCObject *o = g_clientExoApp->GetObjectById((*ids)[i]);
                 if (o != 0)
                     o->UpdateInteractionMarker(d1, d2);
             }
@@ -2120,7 +2115,7 @@ void GameModeExplore::AutoLevelUpParty()
     int count = party->GetActiveCount();
     for (int i = 0; i < count; ++i)
     {
-        unsigned int id = ObjIdAt(party->activePartyIds, i);
+        unsigned int id = party->activePartyIds[i];
         CCCreature *creature = g_clientExoApp->GetCreatureById(id);
         if (creature && creature->canLevelUp.Get() && creature->stats.Get() && creature->stats.Get()->GetAutoLevelUp())
         {

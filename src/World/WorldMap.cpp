@@ -715,11 +715,6 @@ void WorldMap::ResolveMapConnections()
     }
 }
 
-inline MapObject *&MapAt(ECBase::ECDynArray<MapObject *> &a, unsigned int n)
-{
-    return a[n];
-}
-
 // From src/World/0x00700EB0_WorldMap_FindMapByName.cpp
 // FUNCTION: 0x00700EB0
 MapObject *WorldMap::FindMapByName(const ECBase::ECString &name)
@@ -727,10 +722,10 @@ MapObject *WorldMap::FindMapByName(const ECBase::ECString &name)
     MapObject *result = 0;
     for (unsigned int i = 0; i < maps.size(); ++i)
     {
-        ECBase::ECString *s = MapAt(maps, i)->tag.GetValueAddress();
+        ECBase::ECString *s = maps[i]->tag.GetValueAddress();
         if (*s == name)
         {
-            result = MapAt(maps, i);
+            result = maps[i];
             break;
         }
     }
@@ -744,10 +739,10 @@ MapObject *WorldMap::FindLoadedMapByName(ECBase::ECString *name)
     MapObject *result = 0;
     for (unsigned int i = 0; i < maps.size(); ++i)
     {
-        ECBase::ECString &key = MapAt(maps, i)->ownResourceName;
+        ECBase::ECString &key = maps[i]->ownResourceName;
         if (key.EqualsNoCase(*name))
         {
-            result = MapAt(maps, i);
+            result = maps[i];
             break;
         }
     }
@@ -786,7 +781,7 @@ void WorldMap::WriteToSave(Gff4::BlockRef *saveStruct)
                 do
                 {
                     list.GetStructListElement(&elem, index);
-                    MapAt(maps, index)->SaveToStruct(&elem);
+                    maps[index]->SaveToStruct(&elem);
                     index = index + 1;
                 } while (index < count);
             }

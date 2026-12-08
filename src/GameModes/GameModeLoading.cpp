@@ -1167,11 +1167,6 @@ bool GameModeLoading::AcceptData(GameModeData *data)
     return false;
 }
 
-inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 // From src/GameModes/0x006C6EE0_GameModeLoading_IsAnyObjectLoading.cpp
 // FUNCTION: 0x006C6EE0
 bool GameModeLoading::IsAnyObjectLoading()
@@ -1181,7 +1176,7 @@ bool GameModeLoading::IsAnyObjectLoading()
     int i;
     for (i = 0; (unsigned int)i < members.size(); ++i)
     {
-        CCCreature *creature = g_clientExoApp->GetCreatureById(ObjIdAt(members, i));
+        CCCreature *creature = g_clientExoApp->GetCreatureById(members[i]);
         if (creature->pendingAppearance != 0)
         {
             creature->UpdateModelLoads();

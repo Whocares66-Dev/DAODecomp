@@ -404,31 +404,6 @@ class ILight;
 
 } // namespace GraphicsStructures
 
-static __forceinline GraphicsStructures::ObjectNode *&AtOrDefault(
-    ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &a, unsigned int n)
-{
-    return a[n];
-}
-
-static __forceinline Animation::ModelAnimationTree *&AtOrDefault(ECBase::ECDynArray<Animation::ModelAnimationTree *> &a,
-                                                                 unsigned int n)
-{
-    return a[n];
-}
-
-static __forceinline Animation::ModelAnimationTree::Entry &AtOrDefault(
-    ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &a, unsigned int n)
-{
-    return a[n];
-}
-
-// This instantiation also has callers that use the out-of-line vector::size().
-static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(
-    ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees, unsigned int index)
-{
-    return trees.GetOrDefault(index);
-}
-
 namespace std
 {
 template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_back(
@@ -452,11 +427,6 @@ static __forceinline Graphics::IRenderableNode **NodePtrAt(ECBase::ECDynArray<Gr
                                                            unsigned int i)
 {
     return &nodes[i];
-}
-
-__forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes, unsigned int i)
-{
-    return nodes[i];
 }
 
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty()
@@ -2048,7 +2018,7 @@ void GraphicsStructures::Object::ApplyTintColor(Math::VectorUA4f *tint)
     unsigned count = renderableNodes.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        NodeAt(renderableNodes, i)->SetTintColor(tint);
+        renderableNodes[i]->SetTintColor(tint);
     }
     tintColor.Math::VectorUA4f::VectorUA4f(tint);
 }
@@ -2282,9 +2252,9 @@ void GraphicsStructures::Object::SetLightmapOnMeshNodes(wchar_t *textures, const
     unsigned count = renderableNodes.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (NodeAt(renderableNodes, i)->GetKind() != 1)
+        if (renderableNodes[i]->GetKind() != 1)
             continue;
-        ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(NodeAt(renderableNodes, i));
+        ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(renderableNodes[i]);
         unsigned char has = mesh->GetMaterialInstance()->HasTextureParameters();
         if (has && emptyName)
         {
@@ -2312,7 +2282,7 @@ void GraphicsStructures::Object::vfunction12(int value)
     unsigned count = renderableNodes.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        Graphics::IRenderableNode *node = NodeAt(renderableNodes, i);
+        Graphics::IRenderableNode *node = renderableNodes[i];
         if (node->GetKind() == 1)
             node->lightSubsetId = value;
     }
@@ -2327,7 +2297,7 @@ void *GraphicsStructures::Object::GetSingleMeshInterface()
     int count = renderableNodes.InlineSize();
     for (int i = 0; i < count; ++i)
     {
-        Graphics::IRenderableNode *node = NodeAt(renderableNodes, i);
+        Graphics::IRenderableNode *node = renderableNodes[i];
         if (node->GetKind() == 1)
         {
             if (found)
@@ -2345,7 +2315,7 @@ bool GraphicsStructures::Object::HasNodeOfKind(int kind)
     unsigned count = renderableNodes.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        if (NodeAt(renderableNodes, i)->GetKind() == kind)
+        if (renderableNodes[i]->GetKind() == kind)
         {
             return true;
         }
@@ -2359,9 +2329,9 @@ Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(
     int count = (int)renderableNodes.size();
     for (int i = 0; i < count; ++i)
     {
-        if (NodeAt(renderableNodes, i)->GetName()->EqualsNoCase(*name) == true)
+        if (renderableNodes[i]->GetName()->EqualsNoCase(*name) == true)
         {
-            return NodeAt(renderableNodes, i);
+            return renderableNodes[i];
         }
     }
     return 0;
@@ -2455,7 +2425,7 @@ int GraphicsStructures::Object::SumNodeBatchPrimitiveCounts()
     int total = 0;
     for (unsigned int i = 0; i < renderableNodes.InlineSize(); ++i)
     {
-        total += NodeAt(renderableNodes, i)->GetPrimitiveCount();
+        total += renderableNodes[i]->GetPrimitiveCount();
     }
     return total;
 }
@@ -2468,7 +2438,7 @@ int GraphicsStructures::Object::SumNodeBatchVertexCounts()
     int total = 0;
     for (unsigned int i = 0; i < renderableNodes.InlineSize(); ++i)
     {
-        total += NodeAt(renderableNodes, i)->GetVertexCount();
+        total += renderableNodes[i]->GetVertexCount();
     }
     return total;
 }
@@ -2484,7 +2454,7 @@ void GraphicsStructures::Object::SetUserParametersOnNodes(void *parameters)
     {
         do
         {
-            Graphics::IRenderableNode *node = NodeAt(renderableNodes, i);
+            Graphics::IRenderableNode *node = renderableNodes[i];
             node->SetUserParameters(static_cast<UserParamMap *>(parameters));
             ++i;
         } while (i < count);
@@ -2505,7 +2475,7 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(RemoteMaterial *param)
         {
             do
             {
-                Graphics::MaterialObjectInstance *mi = NodeAt(renderableNodes, i)->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mi = renderableNodes[i]->GetMaterialInstance();
                 if (mi != 0)
                 {
                     bool has =
@@ -2535,7 +2505,7 @@ void GraphicsStructures::Object::RemoveRemoteMaterial(Graphics::IBaseObject *mat
         unsigned count = renderableNodes.InlineSize();
         for (unsigned i = 0; i < count; ++i)
         {
-            Graphics::MaterialObjectInstance *inst = NodeAt(renderableNodes, i)->GetMaterialInstance();
+            Graphics::MaterialObjectInstance *inst = renderableNodes[i]->GetMaterialInstance();
             if (inst != 0)
             {
                 bool has = inst->GetMaterialObjectHandle()->Get()->HasTextureParameter(
@@ -2559,7 +2529,7 @@ void GraphicsStructures::Object::SetVfxMeshColorOnNodes(void *color)
     unsigned int count = renderableNodes.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        NodeAt(renderableNodes, i)->slot0A(color);
+        renderableNodes[i]->slot0A(color);
     }
 }
 
@@ -2569,9 +2539,9 @@ void GraphicsStructures::Object::SetEnvModelCutAwayOverride(bool override)
     unsigned int count = renderableNodes.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (NodeAt(renderableNodes, i)->GetKind() == 1)
+        if (renderableNodes[i]->GetKind() == 1)
         {
-            static_cast<ObjectNodeMesh *>(NodeAt(renderableNodes, i))->byte1C9 = override;
+            static_cast<ObjectNodeMesh *>(renderableNodes[i])->byte1C9 = override;
         }
     }
     if (override)
@@ -2594,7 +2564,7 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
     ECBase::ECString name(L"mml_vUserColorMultiplier");
     for (unsigned int i = 0; i < count; ++i)
     {
-        Graphics::IRenderableNode *node = NodeAt(renderableNodes, i);
+        Graphics::IRenderableNode *node = renderableNodes[i];
         if (node != 0)
         {
             ObjectNodeMesh *mesh;
@@ -2670,8 +2640,7 @@ Graphics::MaterialObjectInstance *GraphicsStructures::Object::FindMaterialInstan
                 {
                     break;
                 }
-                Graphics::MaterialObjectInstance *r =
-                    this->FindMaterialInstanceByNodeName(AtOrDefault(node->children, i), nodeName);
+                Graphics::MaterialObjectInstance *r = this->FindMaterialInstanceByNodeName(node->children[i], nodeName);
                 if (r != 0)
                 {
                     return r;
@@ -2690,11 +2659,11 @@ int GraphicsStructures::Object::CountPlayingAnimationEntries()
     int count = 0;
     for (unsigned i = 0; i < animationTrees.InlineSize(); ++i)
     {
-        Animation::ModelAnimationTree *tree = AtOrDefault(animationTrees, i);
+        Animation::ModelAnimationTree *tree = animationTrees[i];
         int n = TreeEntries(tree).InlineSize();
         for (unsigned j = 0; (int)j < n; ++j)
         {
-            Animation::ModelAnimationTree::Entry *e = &AtOrDefault(TreeEntries(tree), j);
+            Animation::ModelAnimationTree::Entry *e = &TreeEntries(tree)[j];
             if (e && e->tween.currentWeight > 0.0f && e->alive && e->GetClipLength() > -1.0f)
                 ++count;
         }
@@ -3014,7 +2983,7 @@ bool GraphicsStructures::Object::IsAnimationNodeAdditive(const ECBase::ECString 
         unsigned int i = 0;
         while (i < animationTrees.InlineSize() && !found)
         {
-            Animation::ModelAnimationTree *tree = *AnimationTreeAt(animationTrees, i);
+            Animation::ModelAnimationTree *tree = *animationTrees.GetOrDefault(i);
             bool *out = &result;
             found = tree->IsAdditive(clipName->c_str(), out);
             ++i;
@@ -3044,7 +3013,7 @@ bool GraphicsStructures::Object::IsAnimationNodeOverride(const ECBase::ECString 
         unsigned int i = 0;
         while (i < animationTrees.InlineSize() && !found)
         {
-            Animation::ModelAnimationTree *tree = *AnimationTreeAt(animationTrees, i);
+            Animation::ModelAnimationTree *tree = *animationTrees.GetOrDefault(i);
             bool *out = &result;
             found = tree->IsOverride(clipName->c_str(), out);
             ++i;
@@ -3074,7 +3043,7 @@ unsigned char GraphicsStructures::Object::IsAnimationNodeLooping(const ECBase::E
         unsigned int i = 0;
         while (i < animationTrees.InlineSize() && !found)
         {
-            Animation::ModelAnimationTree *tree = *AnimationTreeAt(animationTrees, i);
+            Animation::ModelAnimationTree *tree = *animationTrees.GetOrDefault(i);
             bool *out = &looping;
             found = tree->IsLooping(clipName->c_str(), out);
             ++i;
@@ -3251,9 +3220,9 @@ bool GraphicsStructures::Object::GetTexturedMeshNames(wchar_t *out, unsigned int
     for (; i < count;)
     {
         {
-            if (NodeAt(renderableNodes, i)->GetKind() == 1)
+            if (renderableNodes[i]->GetKind() == 1)
             {
-                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(NodeAt(renderableNodes, i));
+                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(renderableNodes[i]);
                 bool hasTex = mesh->GetMaterialInstance()->HasTextureParameters();
                 if (hasTex)
                 {
@@ -3625,7 +3594,7 @@ void GraphicsStructures::Object::ApplyLightmapRecords(ECBase::ECDynArray<Lightma
     {
         do
         {
-            Graphics::IRenderableNode *node = NodeAt(renderableNodes, idx);
+            Graphics::IRenderableNode *node = renderableNodes[idx];
             if (node->GetKind() == 1)
             {
                 ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(node);
@@ -4330,7 +4299,7 @@ void GraphicsStructures::Object::AppendEntryNames(std::vector<ECBase::ECString> 
 {
     for (unsigned int i = 0; i < animationTrees.InlineSize(); ++i)
     {
-        outNames->push_back((*AnimationTreeAt(animationTrees, i))->GetTreeName());
+        outNames->push_back((*animationTrees.GetOrDefault(i))->GetTreeName());
     }
 }
 
@@ -4344,10 +4313,10 @@ unsigned int GraphicsStructures::Object::GetNodesOfKind(int kind,
     outNodes->ReserveIfAboveSize(n);
     for (unsigned int i = 0; i < n; ++i)
     {
-        if (NodeAt(renderableNodes, i)->GetKind() == kind)
+        if (renderableNodes[i]->GetKind() == kind)
         {
             ++count;
-            outNodes->push_back(NodeAt(renderableNodes, i));
+            outNodes->push_back(renderableNodes[i]);
         }
     }
     return count;
@@ -4541,7 +4510,7 @@ void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase
     {
         do
         {
-            Graphics::IRenderableNode *node = NodeAt(renderableNodes, i);
+            Graphics::IRenderableNode *node = renderableNodes[i];
             node->GetUserParamName(&name);
             if (name.size() > 0)
             {

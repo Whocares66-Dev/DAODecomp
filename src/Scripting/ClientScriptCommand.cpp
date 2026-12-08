@@ -3069,11 +3069,6 @@ end:
     return g_VirtualMachine->StackPushObject(result) ? 0 : VMError::StackOverflow;
 }
 
-inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 // FUNCTION: 0x006D86F0
 int ClientScriptCommand::GETSELECTEDCHARACTER(int commandId, int argumentCount)
 {
@@ -3084,7 +3079,7 @@ int ClientScriptCommand::GETSELECTEDCHARACTER(int commandId, int argumentCount)
     if (g_clientExoApp->GetParty() != 0)
     {
         CCParty *party = g_clientExoApp->GetParty();
-        value = ObjIdAt(party->selectedIds, index);
+        value = party->selectedIds[index];
     }
     int r = g_VirtualMachine->StackPushObject(value);
     return r != 0 ? 0 : VMError::StackOverflow;
@@ -3100,7 +3095,7 @@ int ClientScriptCommand::GETCONTROLLEDCHARACER(int commandId, int argumentCount)
     if (g_clientExoApp->GetParty() != 0)
     {
         CCParty *party = g_clientExoApp->GetParty();
-        value = ObjIdAt(party->activePartyIds, index);
+        value = party->activePartyIds[index];
     }
     int r = g_VirtualMachine->StackPushObject(value);
     return r != 0 ? 0 : VMError::StackOverflow;

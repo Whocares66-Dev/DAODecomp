@@ -806,14 +806,6 @@ inline Math::CollisionOutputParameter *__cdecl std::_Copy_backward_opt<
     return _Dest;
 }
 
-// The out-of-range hit of a raycast's result array (0x00BF9CB0; read inline,
-// like ECDynArray's default)
-inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                                    unsigned int i)
-{
-    return hits[i];
-}
-
 // From src/World/0x005D1E00_IAreaLayout_RoomAt.cpp
 // FUNCTION: 0x005D1E00
 IRoomLayout *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point)
@@ -840,10 +832,10 @@ IRoomLayout *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Ve
             {
                 for (unsigned i = 0; i < results.InlineSize(); ++i)
                 {
-                    int id = HitAt(results, i).GetId();
+                    int id = results[i].GetId();
                     if (id != -1)
                     {
-                        if (!HitAt(results, i).IsFlag())
+                        if (!results[i].IsFlag())
                         {
                             room = GetRoomById(id);
                             if (room)

@@ -163,12 +163,6 @@ inline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
     return s->viewport;
 }
 
-static inline Renderer::FrameBufferEffect *&AtOrDefault(ECBase::ECDynArray<Renderer::FrameBufferEffect *> &a,
-                                                               unsigned int n)
-{
-    return a[n];
-}
-
 // FUNCTION: 0x0045D070 Renderer::FrameBufferInstruction::~FrameBufferInstruction
 Renderer::FrameBufferInstruction::FrameBufferInstruction() : enabled(0), unk8(0)
 {
@@ -1246,7 +1240,7 @@ void Renderer::FrameBufferEffect::EnableDependencies()
     unsigned int count = requirements.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        FrameBufferEffect *effect = AtOrDefault(requirements, i);
+        FrameBufferEffect *effect = requirements[i];
         if (!effect->enabled)
         {
             effect->SetEnabled(true);
@@ -1373,7 +1367,7 @@ void Renderer::FrameBufferEffect::RemoveDependent(FrameBufferEffect *effect)
         {
             return;
         }
-        if (AtOrDefault(*d, index) == effect)
+        if ((*d)[index] == effect)
         {
             removed = true;
             d->RemoveAt(index);
@@ -1389,7 +1383,7 @@ void Renderer::FrameBufferEffect::DetachFromRequirements()
 
     for (unsigned i = 0; i < count;)
     {
-        AtOrDefault(requirements, i)->RemoveDependent(this);
+        requirements[i]->RemoveDependent(this);
         if (i + 1 < count)
         {
             ++i;
@@ -1525,7 +1519,7 @@ void Renderer::FrameBufferEffect::ReleaseRequirements()
     unsigned count = requirements.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        FrameBufferEffect *req = AtOrDefault(requirements, i);
+        FrameBufferEffect *req = requirements[i];
         unsigned dcount = req->dependents.size();
         unsigned j = 0;
         unsigned char any = 0;
@@ -1533,7 +1527,7 @@ void Renderer::FrameBufferEffect::ReleaseRequirements()
         {
             if (j < dcount)
             {
-                FrameBufferEffect *d = AtOrDefault(req->dependents, j);
+                FrameBufferEffect *d = req->dependents[j];
                 if (d != this)
                     any |= d->enabled;
                 ++j;

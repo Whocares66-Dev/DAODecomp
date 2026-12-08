@@ -318,18 +318,13 @@ static inline std::vector<Tutorial *>::size_type TutorialVectorSize(const ECBase
     __pragma(inline_depth(255)) return n;
 }
 
-static inline Tutorial *&TutorialElement(Tutorial **&first, unsigned int index)
-{
-    return first[index];
-}
-
 static inline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutorials, unsigned int index)
 {
     unsigned int count = TutorialCount(tutorials, tutorials.RawFirst());
     if (index < count)
     {
         Tutorial **&first = tutorials.RawFirstRef();
-        return TutorialElement(first, index);
+        return first[index];
     }
     return ECBase::ECDynArray<Tutorial *>::s_default;
 }

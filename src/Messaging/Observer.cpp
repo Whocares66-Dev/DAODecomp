@@ -19,12 +19,6 @@ static inline unsigned CountObserved(const ECBase::ECDynArray<Messages::Observab
     return observed.RawFirst() == 0 ? 0 : (observed.RawLast() - observed.RawFirst());
 }
 
-static inline Messages::Observable *&GetObserved(ECBase::ECDynArray<Messages::Observable *> &observed,
-                                                        unsigned index)
-{
-    return observed[index];
-}
-
 // From src/Messaging/0x004E96B0_Messages_Observer_StopObserving.cpp
 // FUNCTION: 0x004E96B0
 void Messages::Observer::StopObserving(Observable *observable)
@@ -81,7 +75,7 @@ void Messages::Observer::StopObservingAll()
 
     while (i != CountObserved(observed))
     {
-        GetObserved(observed, i)->RemoveObserver(this);
+        observed[i]->RemoveObserver(this);
         i = i + 1;
     }
     observed.Clear(false);

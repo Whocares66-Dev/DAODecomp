@@ -2093,11 +2093,6 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
     return true;
 }
 
-static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
-{
-    return points[index];
-}
-
 // FUNCTION: 0x0074F650
 void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *query)
 {
@@ -2115,7 +2110,7 @@ void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *qu
     unsigned bestIndex = 0;
     for (int i = 0; i < count; ++i)
     {
-        Math::Vector4f *vertex = PlaceablePointAt(positionList, i);
+        Math::Vector4f *vertex = positionList[i];
         __m128 vertexValue = vertex->v;
         Math::Vector4f delta;
         delta.v = _mm_sub_ps(query->v, vertexValue);
@@ -2127,7 +2122,7 @@ void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *qu
             bestDistance = distance;
         }
     }
-    const Math::Vector4f &nearest = *PlaceablePointAt(positionList, bestIndex);
+    const Math::Vector4f &nearest = *positionList[bestIndex];
     result->v = nearest.v;
     return result;
 }

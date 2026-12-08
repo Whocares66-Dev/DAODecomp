@@ -1412,24 +1412,6 @@ GraphicsStructures::GraphicsStructuresManager::~GraphicsStructuresManager()
 {
 }
 
-static inline Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &AtOrDefault(
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> > &a, unsigned int n)
-{
-    return a[n];
-}
-
-static inline Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &AtOrDefault(
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> > &a, unsigned int n)
-{
-    return a[n];
-}
-
-static inline Multithreading::SynchSafePointer<GraphicsStructures::Morph> &AtOrDefault(
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> > &a, unsigned int n)
-{
-    return a[n];
-}
-
 // FUNCTION: 0x005797C0
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::GraphicsStructuresManager::FindMesh(
     ECBase::ECString *name)
@@ -1442,13 +1424,13 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
     {
         do
         {
-            if (AtOrDefault(meshes, i).target != 0)
+            if (meshes[i].target != 0)
             {
-                if (AtOrDefault(meshes, i).target != 0)
+                if (meshes[i].target != 0)
                 {
-                    if (AtOrDefault(meshes, i).Get()->GetName()->EqualsNoCase(*name))
+                    if (meshes[i].Get()->GetName()->EqualsNoCase(*name))
                     {
-                        Multithreading::SynchSafePointer<Mesh> local(AtOrDefault(meshes, i));
+                        Multithreading::SynchSafePointer<Mesh> local(meshes[i]);
                         local.MakeStrong();
                         return local;
                     }
@@ -1532,14 +1514,14 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
     {
         do
         {
-            if (AtOrDefault(objectBlueprints, i).target != 0)
+            if (objectBlueprints[i].target != 0)
             {
-                if (AtOrDefault(objectBlueprints, i).target != 0)
+                if (objectBlueprints[i].target != 0)
                 {
-                    ECBase::ECString *s = &AtOrDefault(objectBlueprints, i).Get()->name;
+                    ECBase::ECString *s = &objectBlueprints[i].Get()->name;
                     if (s->EqualsNoCase(*name))
                     {
-                        Multithreading::SynchSafePointer<ObjectBlueprint> local(AtOrDefault(objectBlueprints, i));
+                        Multithreading::SynchSafePointer<ObjectBlueprint> local(objectBlueprints[i]);
                         local.MakeStrong();
                         return local;
                     }
@@ -1748,7 +1730,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     unsigned int i = 0;
     while (i < meshes.size())
     {
-        if (AtOrDefault(meshes, i).target != 0)
+        if (meshes[i].target != 0)
         {
             i = i + 1;
         }
@@ -1761,7 +1743,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     i = 0;
     while (i < objectBlueprints.size())
     {
-        if (AtOrDefault(objectBlueprints, i).target != 0)
+        if (objectBlueprints[i].target != 0)
         {
             i = i + 1;
         }
@@ -1774,7 +1756,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     i = 0;
     while (i < morphs.size())
     {
-        if (AtOrDefault(morphs, i).target != 0)
+        if (morphs[i].target != 0)
         {
             i = i + 1;
         }
@@ -1807,12 +1789,12 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph> GraphicsStructures::
         unsigned int count = morphs.size();
         for (unsigned int i = 0; i < count; ++i)
         {
-            if (AtOrDefault(morphs, i).target)
+            if (morphs[i].target)
             {
-                ECBase::ECString *str = &AtOrDefault(morphs, i).Get()->name;
+                ECBase::ECString *str = &morphs[i].Get()->name;
                 if (str->EqualsNoCase(*name))
                 {
-                    result = AtOrDefault(morphs, i);
+                    result = morphs[i];
                     result.MakeStrong();
                     return result;
                 }

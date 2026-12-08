@@ -204,14 +204,6 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
     }
 }
 
-// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
-// 0x00642E20), dereferenced.
-static inline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
-                                                  unsigned int index)
-{
-    return *properties.At(index);
-}
-
 extern AppearanceCache g_appearanceCache;
 
 extern const int DAT_00B5940C;
@@ -716,16 +708,15 @@ void CreatureProperties::SetModifier(unsigned int id, float value)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        PropertyAt(*this, id)->SetModifier(value);
+        (*At(id))->SetModifier(value);
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        PropertyAt(heroicProperties, id - 1000)->SetModifier(value);
+        (*heroicProperties.At(id - 1000))->SetModifier(value);
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        PropertyAt(s_partyProperties, id - 2000)->SetModifier(value);
+        (*s_partyProperties.At(id - 2000))->SetModifier(value);
     }
     dirty = true;
 }
@@ -735,16 +726,15 @@ void CreatureProperties::AddCurrent(unsigned int id, float value)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        PropertyAt(*this, id)->AddCurrent(value);
+        (*At(id))->AddCurrent(value);
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        PropertyAt(heroicProperties, id - 1000)->AddCurrent(value);
+        (*heroicProperties.At(id - 1000))->AddCurrent(value);
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        PropertyAt(s_partyProperties, id - 2000)->AddCurrent(value);
+        (*s_partyProperties.At(id - 2000))->AddCurrent(value);
     }
     dirty = true;
 }
@@ -754,16 +744,15 @@ void CreatureProperties::AddModifier(unsigned int id, float value)
 {
     if (id < 1000 && id < InlineSize() && (*this)[id])
     {
-        PropertyAt(*this, id)->AddModifier(value);
+        (*At(id))->AddModifier(value);
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        PropertyAt(heroicProperties, id - 1000)->AddModifier(value);
+        (*heroicProperties.At(id - 1000))->AddModifier(value);
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
-        PropertyAt(s_partyProperties, id - 2000)->AddModifier(value);
+        (*s_partyProperties.At(id - 2000))->AddModifier(value);
     }
     dirty = true;
 }

@@ -1418,14 +1418,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 
 extern const double DAT_00ADE210;
 
-// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
-// 0x00642E20), dereferenced.
-static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
-                                                  unsigned int index)
-{
-    return *properties.At(index);
-}
-
 static __forceinline int StackPushString(const ECBase::ECString &s)
 {
     return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
@@ -1530,11 +1522,6 @@ class CraftingMessageScope
     unsigned int storage[sizeof(ShowCraftingGUIMessage) / sizeof(unsigned int)];
 };
 
-static __forceinline unsigned int FirstObjectId(ECBase::ECDynArray<unsigned int> &objects) throw()
-{
-    return *objects.At(0);
-}
-
 static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
 {
     return reinterpret_cast<Vector3 *>(v);
@@ -1562,16 +1549,11 @@ __forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
 
 CVirtualMachine *g_pVirtualMachine;
 
-inline unsigned int &RuneSlot(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 __forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned int count, unsigned int i)
 {
     for (; i < count; ++i)
     {
-        if (RuneSlot(*a, i) != 0xffffffff)
+        if ((*a)[i] != 0xffffffff)
             return true;
     }
     return false;
@@ -15541,18 +15523,17 @@ void CreatureProperties::SetBase(unsigned int id, float value)
 {
     if (id < 1000 && id < InlineSize() && PropSlot(*this, id))
     {
-        PropertyAt(*this, id)->SetBase(value);
+        (*At(id))->SetBase(value);
         return;
     }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() && (*heroicProperties.At(id - 1000)))
     {
-        PropertyAt(heroicProperties, id - 1000)->SetBase(value);
+        (*heroicProperties.At(id - 1000))->SetBase(value);
         return;
     }
     else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && PropSlot(s_partyProperties, id - 2000))
     {
-        PropertyAt(s_partyProperties, id - 2000)->SetBase(value);
+        (*s_partyProperties.At(id - 2000))->SetBase(value);
         return;
     }
     dirty = true;
@@ -15565,7 +15546,7 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
     {
         if (id < InlineSize() && PropSlot(*this, id))
         {
-            PropertyAt(*this, id)->SetCurrent(value);
+            (*At(id))->SetCurrent(value);
             goto done;
         }
     }
@@ -15573,9 +15554,9 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
     {
         unsigned int n = heroicProperties.InlineSize();
         unsigned int idx = id - 1000;
-        if (idx < n && PropertyAt(heroicProperties, idx))
+        if (idx < n && (*heroicProperties.At(idx)))
         {
-            PropertyAt(heroicProperties, idx)->SetCurrent(value);
+            (*heroicProperties.At(idx))->SetCurrent(value);
             goto done;
         }
     }
@@ -15585,7 +15566,7 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
         unsigned int idx = id - 2000;
         if (idx < n && PropSlot(s_partyProperties, idx))
         {
-            PropertyAt(s_partyProperties, idx)->SetCurrent(value);
+            (*s_partyProperties.At(idx))->SetCurrent(value);
         }
     }
 done:
@@ -16162,7 +16143,7 @@ int ScriptCommand::GETSINGLENEARESTOBJECTBYTAG(int, int)
         {
             ECBase::ECDynArray<unsigned int> objs = area->GetNearestObjects(obj, -1, 1, &tag, -1, 0, 0, 0, type);
             if (objs.InlineSize() != 0)
-                result = FirstObjectId(objs);
+                result = (*objs.At(0));
         }
     }
     if (g_pVirtualMachine->StackPushObject(result) == 0)

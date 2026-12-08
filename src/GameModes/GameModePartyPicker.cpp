@@ -154,11 +154,6 @@ inline const unsigned int &ObjIdConstAt(const ECBase::ECDynArray<unsigned int> &
     return a.s_default;
 }
 
-inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    return a[n];
-}
-
 extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x00765360
@@ -536,7 +531,7 @@ void GameModePartyPicker::SelectEntry(StageEntry *entry)
                 break;
         }
         unsigned int creature = entry->creature;
-        ObjIdAt(*selectedPartyMember.GetValueAddressForChange(), i) = creature;
+        (*selectedPartyMember.GetValueAddressForChange())[i] = creature;
         selectedPartyMember.NotifyObservers();
         entry->slot = i;
         chosenCount++;
