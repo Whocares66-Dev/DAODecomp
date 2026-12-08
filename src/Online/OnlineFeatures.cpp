@@ -789,9 +789,9 @@ OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &src)
 }
 
 // FUNCTION: 0x00474C10
-ECBase::ECDynArray<unsigned int> *OnlineFeatures::GetAchievementList()
+ECBase::ECDynArray<OnlineFeatures::Achievement *> *OnlineFeatures::GetAchievementList()
 {
-    return reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&vec6F00);
+    return &vec6F00;
 }
 
 // FUNCTION: 0x00474C20
@@ -4517,7 +4517,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                msg.c_str());
             }
         }
-        ECBase::ECDynArray<Achievement *> &list = *reinterpret_cast<ECBase::ECDynArray<Achievement *> *>(&vec6F00);
+        ECBase::ECDynArray<Achievement *> &list = vec6F00;
         list.Clear(false);
         ECBase::ECDynArray<Achievement> &items = vec6EF0;
         unsigned achievementCount = items.InlineSize();
@@ -4605,7 +4605,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
             }
         }
     }
-    ECBase::ECDynArray<Achievement *> &list = *reinterpret_cast<ECBase::ECDynArray<Achievement *> *>(&vec6F00);
+    ECBase::ECDynArray<Achievement *> &list = vec6F00;
     std::sort(list.begin(), list.end(), AchievementLess());
     offlineAchievementsInitialized = 1;
 }

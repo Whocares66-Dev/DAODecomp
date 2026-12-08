@@ -298,7 +298,10 @@ def map_annotations(src, procs):
             # `// FUNCTION: 0x... std::vector<Foo>::erase`: a function defined elsewhere (a template member in a
             # header, instantiated by this file), found among the compiled functions by its name
             # compared without template arguments (the compiler spells out defaults: std::allocator<Foo>, ...),
-            # then narrowed to those mentioning every type named in the annotation's arguments
+            # then narrowed to those mentioning every type named in the annotation's arguments, then by the template
+            # arguments where both names spell them (daodb.template_args_agree): those that agree if any; else those
+            # it cannot tell (a shorthand annotation: stdext::_Hash<GUI::AtlasEntry>); never one with other arguments
+            # (ECDynArray<Achievement> is not ECDynArray<Achievement *>)
             want = squash(named)
             params = want[want.index("(") :] if "(" in want else None
             base = daodb.strip_templates(want.split("(")[0])
@@ -322,6 +325,11 @@ def map_annotations(src, procs):
                     or params in squash(p[1])
                 )
             ]
+            targs = [daodb.template_args_agree(named, p[1]) for p in cands]
+            other_targs = [p for p, v in zip(cands, targs, strict=True) if v is False]
+            cands = [p for p, v in zip(cands, targs, strict=True) if v is True] or [
+                p for p, v in zip(cands, targs, strict=True) if v is None
+            ]
             if not cands and re.fullmatch(r"[A-Za-z_]\w*", want):
                 # an `extern "C"` function: the listing has no comment for it and its symbol is the undecorated `_name`
                 cands = [
@@ -329,6 +337,19 @@ def map_annotations(src, procs):
                 ]
             if len(cands) == 1:
                 out.append((addr, cands[0]))
+            elif not cands and other_targs:
+                errors.append(
+                    "0x%08x (line %d): no compiled function is named %s; compiled only with other template "
+                    "arguments: %s"
+                    % (
+                        addr,
+                        line,
+                        named,
+                        "; ".join(
+                            sorted({p[1].split("(")[0] for p in other_targs})[:8]
+                        ),
+                    )
+                )
             elif not cands:
                 near = sorted(
                     {

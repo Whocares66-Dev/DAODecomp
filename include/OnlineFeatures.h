@@ -181,7 +181,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char SendOnlineRecords(const char **names, int count); // 0x00474770
     void SetPrcRebootFlag(unsigned char connecting);        // 0x00474870
     void AcceptTermsOfService(bool termsAccepted);          // 0x00474940
-    ECBase::ECDynArray<unsigned int> *GetAchievementList(); // 0x00474C10
+    ECBase::ECDynArray<Achievement *> *GetAchievementList(); // 0x00474C10
     bool CanShowOnlineScreen(int scene);                    // 0x00474C20
     ECBase::ECString GetOnlineToken();                      // 0x00474CE0
     void ApplyAddInChanges(int unused);                     // 0x00474DD0
@@ -343,7 +343,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     Fesl::SessionSettings *p6EE8;                                      // +0x6EE8
     unsigned char offlineAchievementsInitialized;      // +0x6EEC
     ECBase::ECDynArray<Achievement> vec6EF0;           // +0x6EF0
-    ECBase::ECDynArray<int> vec6F00;                   // +0x6F00
+    ECBase::ECDynArray<Achievement *> vec6F00;         // +0x6F00
     Gff4::RootedFile *file6F10;                        // +0x6F10
 };
 
