@@ -27,7 +27,8 @@
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
 
-struct AnimEvent;
+struct AnimationEvent;
+typedef AnimationEvent AnimEvent;
 
 namespace Animation
 {

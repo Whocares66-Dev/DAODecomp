@@ -9,7 +9,8 @@
 
 class MovementPath;
 class MovementAnimController;
-struct AnimEvent;
+struct AnimationEvent;
+typedef AnimationEvent AnimEvent;
 class AnimBase;
 class CCArea;
 class CCObject;

@@ -2718,7 +2718,7 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
 
 // From src/Game/0x006A1240_LoadWeaponAndApplyTint.cpp
 // FUNCTION: 0x006A1240
-bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, int slot, int a5, int a6)
+bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, int slot, void *a5, void *a6)
 {
     bool r = false;
     if (animBase != 0 && (animBase->flags & 2) != 0)
@@ -5352,7 +5352,7 @@ bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield,
     }
     TintBlock tint;
     app->LoadSlotTints(&tint, slot);
-    bool ok = LoadWeaponAndApplyTint(wield, &name, &tint, slot, p4, 1);
+    bool ok = LoadWeaponAndApplyTint(wield, &name, &tint, slot, (void *)p4, (void *)1);
     if (!ok)
     {
         return false;
