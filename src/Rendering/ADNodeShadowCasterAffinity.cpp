@@ -294,7 +294,7 @@ __forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
 }
 
 // FUNCTION: 0x0046E770
-void *__cdecl CreateAffinityDirective(int type, void *arg)
+IAffinityDirective *__cdecl CreateAffinityDirective(int type, void *arg)
 {
     switch (type)
     {

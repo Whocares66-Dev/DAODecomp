@@ -17,6 +17,7 @@ class ICameraInternal;
 
 namespace ShadowMaps
 {
+class Partition;
 struct PartitionDescription
 {
     float range;
@@ -26,11 +27,11 @@ struct PartitionDescription
 
 void SetEnabled(unsigned char enabled);        // 0x00451800
 bool IsEnabled();                              // 0x00451820
-void *GetNearPartition();                      // 0x00451830
-void *GetFarPartition();                       // 0x00451850
-void *GetCurrentPartition();                   // 0x00451870
+Partition *GetNearPartition();                     // 0x00451830
+Partition *GetFarPartition();                      // 0x00451850
+Partition *GetCurrentPartition();                 // 0x00451870
 unsigned int GetPartitionMask(int index);      // 0x004518A0
-void GetFrameStamp(int *out);                  // 0x004518C0
+void GetFrameStamp(unsigned int *out);                 // 0x004518C0
 void BlurPartition(int index);                 // 0x004518E0
 void BindBackbuffer();                         // 0x00451910
 void ReleaseCommander();                       // 0x00451930
@@ -39,7 +40,7 @@ void SetCamera(ICameraInternal *camera);       // 0x00452960
 void SetLightDirection(float *direction);      // 0x00452A90
 void ResetMatrices();                          // 0x00452CB0
 void StopPartition();                          // 0x00452D40
-void ResolveCasterVisibility(void *partition); // 0x00452E90
+void ResolveCasterVisibility(Partition *partition); // 0x00452E90
 void StartPartition(unsigned int index);       // 0x00453440
 void Update(Graphics::ISceneInstance *scene,
             ICameraInternal *camera);                                      // 0x00453900

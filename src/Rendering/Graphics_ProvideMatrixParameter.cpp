@@ -124,43 +124,33 @@ template __declspec(noinline) void vector<Math::Float4>::resize(size_type count)
 
 } // namespace std
 
-struct __declspec(align(16)) MatrixStorage
-{
-    Math::Float4 row0, row1, row2, row3;
-};
-
 // From src/Rendering/0x004F85D0_Graphics_ProvideMatrixParameter.cpp
 // FUNCTION: 0x004F85D0
 bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderContext *renderContext, Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4)
 {
     bool bl = false;
-    MatrixStorage local350Value;
-    Math::Matrix4x4f &local350 = *(Math::Matrix4x4f *)&local350Value;
-    MatrixStorage local290Value;
-    Math::Matrix4x4f &local290 = *(Math::Matrix4x4f *)&local290Value;
-    MatrixStorage tempsValue[9];
-    Math::Matrix4x4f *temps = (Math::Matrix4x4f *)tempsValue;
-    MatrixStorage local2d0Value;
-    Math::Matrix4x4f &local2d0 = *(Math::Matrix4x4f *)&local2d0Value;
-    MatrixStorage local310Value;
-    Math::Matrix4x4f &local310 = *(Math::Matrix4x4f *)&local310Value;
+    Math::Matrix4x4f local350;
+    Math::Matrix4x4f local290;
+    Math::Matrix4x4f temps[9];
+    Math::Matrix4x4f local2d0;
+    Math::Matrix4x4f local310;
 
     switch (usageId)
     {
     case 0x22:
         bl = true;
     case 0x21:
-        local350 = *(Math::Matrix4x4f *)renderContext;
+        local350 = renderContext->projection;
         break;
     case 0x24:
         bl = true;
     case 0x23:
-        local350 = *(Math::Matrix4x4f *)renderContext->GetViewMatrix();
+        local350 = *renderContext->GetViewMatrix();
         break;
     case 0x26:
         bl = true;
     case 0x25:
-        local350 = *(Math::Matrix4x4f *)renderContext->GetViewMatrix();
+        local350 = *renderContext->GetViewMatrix();
         local350 = *local350.InverseRigid(&temps[3]);
         break;
     case 2:
@@ -183,41 +173,41 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
     case 7:
         local350 = *Math::Matrix4x4f::Multiply(
             &temps[0],
-            Math::Matrix4x4f::Multiply(&temps[5], (Math::Matrix4x4f *)renderContext,
-                                       (Math::Matrix4x4f *)renderContext->GetViewMatrix()),
+            Math::Matrix4x4f::Multiply(&temps[5], &renderContext->projection,
+                                       renderContext->GetViewMatrix()),
             &renderContext->partMatrix);
         break;
     case 10:
         bl = true;
     case 9:
         local350 = *Math::Matrix4x4f::Multiply(
-            &temps[7], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
+            &temps[7], renderContext->GetViewMatrix(),
             &renderContext->partMatrix);
         break;
     case 12:
         bl = true;
     case 11:
         local350 = *Math::Matrix4x4f::Multiply(
-                        &temps[2], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
+                        &temps[2], renderContext->GetViewMatrix(),
                         &renderContext->partMatrix)
                         ->InverseRigid(&temps[1]);
         break;
     case 0x27:
         local350 = *Math::Matrix4x4f::Multiply(
-            &temps[4], (Math::Matrix4x4f *)renderContext,
-            (Math::Matrix4x4f *)renderContext->GetViewMatrix());
+            &temps[4], &renderContext->projection,
+            renderContext->GetViewMatrix());
         break;
     case 14:
         bl = true;
     case 13:
         local2d0 = *Math::Matrix4x4f::Multiply(
-            &temps[6], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
+            &temps[6], renderContext->GetViewMatrix(),
             &renderContext->partMatrix);
         local310 = *Math::Matrix4x4f::GetIdentity();
         local310.row0.w = local2d0.row0.w;
         local310.row1.w = local2d0.row1.w;
         local310.row2.w = local2d0.row2.w;
-        local350 = *Math::Matrix4x4f::Multiply(&local290, (Math::Matrix4x4f *)renderContext, &local310);
+        local350 = *Math::Matrix4x4f::Multiply(&local290, &renderContext->projection, &local310);
         break;
     case 0x13:
         local350 = *static_cast<Math::Matrix4x4f *>(renderContext->GetCurrentShaderParam());
@@ -437,10 +427,10 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
                                          outData, outSize);
         return true;
     case 0x16: {
-        void *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
+        Renderer::ShadowMaps::Partition *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
         if (pvVar3 != 0)
         {
-            *outData = (char *)pvVar3 + 0x40;
+            *outData = &pvVar3->projectionView;
             *outSize = 0x40;
             return true;
         }
@@ -492,16 +482,20 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContex
         return true;
     }
     case 0x17:
-        pvVar1 = Renderer::ShadowMaps::GetNearPartition();
-        if (pvVar1 == 0)
+    {
+        Renderer::ShadowMaps::Partition *nearPartition = Renderer::ShadowMaps::GetNearPartition();
+        if (nearPartition == 0)
             goto fail;
-        pvVar1 = &static_cast<Renderer::ShadowMaps::Partition *>(pvVar1)->shadowTarget->textureHandle;
+        pvVar1 = &nearPartition->shadowTarget->textureHandle;
+    }
         break;
     case 0x18:
-        pvVar1 = Renderer::ShadowMaps::GetFarPartition();
-        if (pvVar1 == 0)
+    {
+        Renderer::ShadowMaps::Partition *farPartition = Renderer::ShadowMaps::GetFarPartition();
+        if (farPartition == 0)
             goto fail;
-        pvVar1 = &static_cast<Renderer::ShadowMaps::Partition *>(pvVar1)->shadowTarget->textureHandle;
+        pvVar1 = &farPartition->shadowTarget->textureHandle;
+    }
         break;
     case 0x14:
         pvVar1 = renderContext->GetCurrentShaderParam();

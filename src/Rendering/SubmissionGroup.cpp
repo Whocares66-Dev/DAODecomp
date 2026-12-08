@@ -18,7 +18,7 @@ inline int Renderer::SubmissionGroup::SizeOf() const
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
-static inline Renderer::ExclusionDirective **Data(std::vector<Renderer::ExclusionDirective *> &v)
+static inline Renderer::IAffinityDirective **Data(std::vector<Renderer::IAffinityDirective *> &v)
 {
     if (v.size() != 0)
         return &*v.begin();
@@ -163,25 +163,25 @@ void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
 void Renderer::SubmissionGroup::DeleteAll()
 {
     DeleteClasses(true);
-    unk10.DeleteAll(true);
+    exclusions.DeleteAll(true);
 }
 
 // FUNCTION: 0x0046ED50
-void Renderer::SubmissionGroup::MergeExclusion(ExclusionDirective *directive)
+void Renderer::SubmissionGroup::MergeExclusion(IAffinityDirective *directive)
 {
-    int key = directive->GetId();
-    size_t n = unk10.size();
-    ExclusionDirective **p = Data(unk10);
+    int key = directive->GetKind();
+    size_t n = exclusions.size();
+    IAffinityDirective **p = Data(exclusions);
     for (size_t i = 0; i < n; ++i)
     {
-        if (p[i]->GetId() == key)
+        if (p[i]->GetKind() == key)
         {
-            p[i]->f0C(directive);
+            p[i]->Merge(directive);
             delete directive;
             return;
         }
     }
-    unk10.push_back(directive);
+    exclusions.push_back(directive);
 }
 
 // FUNCTION: 0x0046EE50
@@ -206,13 +206,13 @@ Renderer::SubmissionGroup::~SubmissionGroup()
 // FUNCTION: 0x0046EF40
 bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
 {
-    ExclusionDirective **begin;
-    ExclusionDirective **end;
-    ((ECBase::ECDynArray<ExclusionDirective *> *)&unk10)->GetRange(&begin, &end);
+    IAffinityDirective **begin;
+    IAffinityDirective **end;
+    ((ECBase::ECDynArray<IAffinityDirective *> *)&exclusions)->GetRange(&begin, &end);
     Graphics::IRenderableNode *item = node;
-    for (ExclusionDirective **it = begin; it != end; ++it)
+    for (IAffinityDirective **it = begin; it != end; ++it)
     {
-        if ((*it)->f04(item) == true)
+        if ((*it)->Matches(item) == true)
         {
             return false;
         }
@@ -236,17 +236,17 @@ bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
 }
 
 // FUNCTION: 0x0046F040
-void Renderer::SubmissionGroup::AddExclusion(ExclusionDirective *directive)
+void Renderer::SubmissionGroup::AddExclusion(IAffinityDirective *directive)
 {
-    ExclusionDirective *copy = directive;
+    IAffinityDirective *copy = directive;
     if (copy != 0)
     {
-        ExclusionDirective *d = copy;
-        if (d->IsMergeable())
+        IAffinityDirective *d = copy;
+        if (d->vf08())
         {
             MergeExclusion(d);
             return;
         }
-        unk10.push_back(directive);
+        exclusions.push_back(directive);
     }
 }

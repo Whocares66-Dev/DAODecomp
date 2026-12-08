@@ -42,8 +42,8 @@ namespace GraphicsStructures
 
 template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
 {
-    unsigned int tail = unk524;
-    unsigned int head = unk520;
+    unsigned int tail = ringTail;
+    unsigned int head = ringHead;
     unsigned int count = 0;
     if (tail > head)
     {
@@ -62,7 +62,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(Renderer::Rende
     if (opacity > zero)
     {
         unsigned int count = GetParticleCount();
-        if (count > 0 && unk50C == 1)
+        if (count > 0 && drawBatchFilled == 1)
         {
             materialInstance->Render(GetDrawBatch(), context, 1);
         }
@@ -127,8 +127,8 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysic
     if (emitterBlueprint->flags130 & 1)
     {
         physicsWorld->ReleaseMaterial(&owner->textureVariant);
-        unsigned int index = unk520;
-        unsigned int end = unk524;
+        unsigned int index = ringHead;
+        unsigned int end = ringTail;
         while (index != end)
         {
             index = NextRingIndex(index);
@@ -139,17 +139,17 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysic
 // FUNCTION: 0x00584A50
 template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear()
 {
-    unsigned int index = unk520;
-    if (index != unk524)
+    unsigned int index = ringHead;
+    if (index != ringTail)
     {
-        unsigned int end = static_cast<volatile unsigned int &>(unk524);
+        unsigned int end = static_cast<volatile unsigned int &>(ringTail);
         do
         {
             index = NextRingIndex(index);
         } while (index != end);
     }
-    unk520 = 0;
-    unk524 = 0;
+    ringHead = 0;
+    ringTail = 0;
 }
 
 // FUNCTION: 0x00584A90
@@ -157,14 +157,14 @@ template <>
 void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *position, float *direction, EmitterUpdateContext *updateContext,
                                                                   bool directionGiven)
 {
-    unsigned int cur = unk524;
+    unsigned int cur = ringTail;
     unsigned int ring = NextRingIndex(cur);
     unsigned int cnt = emitterBlueprint->ribbonCycleLength;
     if (cnt > 0)
     {
-        unk528 = (unk528 + 1) % cnt;
+        segmentCursor = (segmentCursor + 1) % cnt;
     }
-    if (ring != unk520)
+    if (ring != ringHead)
     {
         SpriteParticle *p = &particles[cur];
         unsigned int seed = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
@@ -189,21 +189,21 @@ void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *positio
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
                 static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
         }
-        unk524 = ring;
+        ringTail = ring;
     }
 }
 
 // FUNCTION: 0x00584C00
 template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::RemoveOldestParticle(unsigned int index)
 {
-    unk520 = NextRingIndex(unk520);
+    ringHead = NextRingIndex(ringHead);
 }
 
 // FUNCTION: 0x00584C20
 template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
 {
-    unsigned int idx = unk520;
-    if (idx != unk524)
+    unsigned int idx = ringHead;
+    if (idx != ringTail)
     {
         do
         {
@@ -220,7 +220,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(
             }
             if (dead)
             {
-                unsigned int index = unk520;
+                unsigned int index = ringHead;
                 RemoveOldestParticle(index);
                 while (index != idx)
                 {
@@ -233,16 +233,16 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(
                 p->Update(context, &params, dt);
             }
             idx = NextRingIndex(idx);
-        } while (idx != unk524);
+        } while (idx != ringTail);
     }
-    unsigned int i = unk520;
-    if (i != unk524)
+    unsigned int i = ringHead;
+    if (i != ringTail)
     {
         do
         {
             particles[i].UpdateOrientation(context, &params, dt);
             i = NextRingIndex(i);
-        } while (i != unk524);
+        } while (i != ringTail);
     }
 }
 
@@ -252,14 +252,14 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::Unregiste
     if (emitterBlueprint->flags130 & 1)
     {
         physicsWorld->ReleaseMaterial(&owner->textureVariant);
-        unsigned int index = unk520;
-        if (index != unk524)
+        unsigned int index = ringHead;
+        if (index != ringTail)
         {
             do
             {
                 particles[index].ReleasePhysicsActor();
                 index = NextRingIndex(index);
-            } while (index != unk524);
+            } while (index != ringTail);
         }
     }
 }
@@ -267,17 +267,17 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::Unregiste
 // FUNCTION: 0x00584DB0
 template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::Clear()
 {
-    unsigned int index = unk520;
-    if (index != unk524)
+    unsigned int index = ringHead;
+    if (index != ringTail)
     {
         do
         {
             particles[index].ReleasePhysicsActor();
             index = NextRingIndex(index);
-        } while (index != unk524);
+        } while (index != ringTail);
     }
-    unk520 = 0;
-    unk524 = 0;
+    ringHead = 0;
+    ringTail = 0;
 }
 
 } // namespace GraphicsStructures
@@ -292,14 +292,14 @@ template <>
 void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *position, float *direction,
                                                                          EmitterUpdateContext *updateContext, bool directionGiven)
 {
-    unsigned int idx = unk524;
+    unsigned int idx = ringTail;
     unsigned int next = NextRingIndex(idx);
     unsigned int count = emitterBlueprint->ribbonCycleLength;
     if (count > 0)
     {
-        unk528 = (unk528 + 1) % count;
+        segmentCursor = (segmentCursor + 1) % count;
     }
-    if (next != unk520)
+    if (next != ringHead)
     {
         PhysicsSpriteParticle *__restrict p = &particles[idx];
         ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle> *__restrict self = this;
@@ -320,7 +320,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *
         {
             p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
         }
-        unk524 = next;
+        ringTail = next;
     }
 }
 
@@ -376,7 +376,7 @@ static __forceinline Math::Float4 MakeTexCoord(float u, float v, float w, float 
 // The ribbon: one quad between each particle and the next, widened along the mean of their second axes.
 template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
 {
-    unk50C = false;
+    drawBatchFilled = false;
     float zero = 0.0f;
     if (!(opacity <= zero) && (owner->GetFlags() & 0x20))
     {
@@ -395,7 +395,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
             else
             {
                 divisor = cycle;
-                segment = (unk528 - count % cycle + cycle + 1) % cycle;
+                segment = (segmentCursor - count % cycle + cycle + 1) % cycle;
             }
             float flipStep = 0.0f;
             float previousV = 0.0f;
@@ -421,7 +421,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 colour.z = 0.0f;
                 colour.w = 0.0f;
                 Vector3f currentPosition(0.0f, 0.0f, 0.0f);
-                T *first = &particles[unk520];
+                T *first = &particles[ringHead];
                 ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
                 float scaleX, scaleY;
                 blueprint->EvaluateAgeMap(AsColorPoint(colour), &scaleX, &scaleY, &blueprint->ageMap,
@@ -439,9 +439,9 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 drawBatch->SetMinVertexIndex(0);
                 drawBatch->SetElementCount(quads * 6);
                 drawBatch->SetVertexCount((quads * 2) * 2);
-                unk52C = flipStep + unk52C;
-                unsigned int current = unk520;
-                if (current != unk524)
+                flipPhase = flipStep + flipPhase;
+                unsigned int current = ringHead;
+                if (current != ringTail)
                 {
                     float segments = (float)divisor;
                     do
@@ -455,7 +455,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         previousV = (float)nextSegment / segments;
                         T *particle = &particles[current];
                         Math::Vector4f flipVec;
-                        flipVec.z = unk52C;
+                        flipVec.z = flipPhase;
                         Math::Vector4f corner;
                         corner.v = F32vec4(previousPosition.v) + F32vec4(up.v);
                         vertices[0].SetParticleVertexStandard(AsVector3(corner),
@@ -464,7 +464,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         vertices[1].SetParticleVertexStandard(AsVector3(corner),
                                                               MakeTexCoord(0.0f, startV, flipVec.z, 1.0f), packed);
                         unsigned int nextIndex = NextRingIndex(current);
-                        if (nextIndex != unk524)
+                        if (nextIndex != ringTail)
                         {
                             T *next = &particles[nextIndex];
                             float width = scaleY;
@@ -498,9 +498,9 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         segment = nextSegment % divisor;
                         vertices += 4;
                         previousPosition.v = currentPosition.simd;
-                    } while (current != unk524);
+                    } while (current != ringTail);
                 }
-                unk50C = true;
+                drawBatchFilled = true;
             }
         }
     }
@@ -510,14 +510,14 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
 template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::RemoveOldestParticle(unsigned int index)
 {
     particles[index].ReleasePhysicsActor();
-    unk520 = NextRingIndex(unk520);
+    ringHead = NextRingIndex(ringHead);
 }
 
 // FUNCTION: 0x00584FC0
 template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
 {
-    unsigned int idx = unk520;
-    if (idx != unk524)
+    unsigned int idx = ringHead;
+    if (idx != ringTail)
     {
         do
         {
@@ -534,7 +534,7 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdatePar
             }
             if (dead)
             {
-                unsigned int index = unk520;
+                unsigned int index = ringHead;
                 RemoveOldestParticle(index);
                 while (index != idx)
                 {
@@ -547,16 +547,16 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdatePar
                 p->UpdateFromPhysics(context, &params, dt);
             }
             idx = NextRingIndex(idx);
-        } while (idx != unk524);
+        } while (idx != ringTail);
     }
-    unsigned int i = unk520;
-    if (i != unk524)
+    unsigned int i = ringHead;
+    if (i != ringTail)
     {
         do
         {
             particles[i].UpdateOrientation(context, &params, dt);
             i = NextRingIndex(i);
-        } while (i != unk524);
+        } while (i != ringTail);
     }
 }
 
@@ -569,10 +569,10 @@ ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLin
                                                                                     ObjectNodeBlueprint *blueprint)
     : ObjectNodeEmitterSprite<PhysicsSpriteParticle>(owner, blueprint)
 {
-    unk52C = 0.0f;
-    unk520 = 0;
-    unk524 = 0;
-    unk528 = 0xffffffff;
+    flipPhase = 0.0f;
+    ringHead = 0;
+    ringTail = 0;
+    segmentCursor = 0xffffffff;
     ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
     if (obj != 0)
     {
@@ -586,7 +586,7 @@ ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLin
         {
             v = 0.0f;
         }
-        unk52C = v;
+        flipPhase = v;
     }
     particles.SetSize(0x101);
 }
@@ -600,10 +600,10 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
                                                                              ObjectNodeBlueprint *blueprint)
     : ObjectNodeEmitterSprite<SpriteParticle>(owner, blueprint)
 {
-    unk52C = 0.0f;
-    unk520 = 0;
-    unk524 = 0;
-    unk528 = 0xffffffff;
+    flipPhase = 0.0f;
+    ringHead = 0;
+    ringTail = 0;
+    segmentCursor = 0xffffffff;
     ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
     if (obj != 0)
     {
@@ -617,7 +617,7 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
         {
             v = 0.0f;
         }
-        unk52C = v;
+        flipPhase = v;
     }
     particles.SetSize(0x101);
 }

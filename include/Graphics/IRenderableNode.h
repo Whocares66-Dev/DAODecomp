@@ -92,9 +92,9 @@ class IRenderableNode
     { // +4: the umbra partition mark's first word, cleared by
       // folded clear dword 0x0 (0x00451780)
         unsigned partitionMask;
+        unsigned frameStamp; // +8; the constructor leaves it (ShadowMaps::GetFrameStamp writes both words)
         Head();
     } data; // +4
-    unsigned unk8;
     void GetClasses(unsigned int *count, void ***data); // 0x0046C790
     int stamp;                              // +0xC (-1)
     ECBase::ECDynArray<void *> items;       // +0x10 the submission groups that accepted the node (Classify)

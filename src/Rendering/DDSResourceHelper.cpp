@@ -125,37 +125,37 @@ static inline Graphics::TextureVolume *CreateVolume(Graphics::GraphicsDriver *de
 }
 
 // FUNCTION: 0x0084AE70
-bool __cdecl TexManager::DDS::IsDXT1(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsDXT1(const DDSPixelFormat *ddspf)
 {
-    const unsigned char *p = ddspf;
-    if ((p[4] & 4) != 0 && *(const int *)(p + 8) == 0x31545844)
+    const DDSPixelFormat *p = ddspf;
+    if ((p->flags & 4) != 0 && p->fourCC == 0x31545844)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084AE90
-bool __cdecl TexManager::DDS::IsDXT3(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsDXT3(const DDSPixelFormat *ddspf)
 {
-    const unsigned char *p = ddspf;
-    if ((p[4] & 4) != 0 && *(const unsigned int *)(p + 8) == 0x33545844)
+    const DDSPixelFormat *p = ddspf;
+    if ((p->flags & 4) != 0 && p->fourCC == 0x33545844)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084AEB0
-bool __cdecl TexManager::DDS::IsDXT5(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsDXT5(const DDSPixelFormat *ddspf)
 {
-    const unsigned char *p = ddspf;
-    if ((p[4] & 4) != 0 && *(const int *)(p + 8) == 0x35545844)
+    const DDSPixelFormat *p = ddspf;
+    if ((p->flags & 4) != 0 && p->fourCC == 0x35545844)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084AED0
-bool __cdecl TexManager::DDS::IsATI2(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsATI2(const DDSPixelFormat *ddspf)
 {
-    const unsigned char *p = ddspf;
-    if ((p[4] & 4) != 0 && *(const int *)(p + 8) == 0x32495441)
+    const DDSPixelFormat *p = ddspf;
+    if ((p->flags & 4) != 0 && p->fourCC == 0x32495441)
         return true;
     return false;
 }
@@ -169,60 +169,59 @@ bool __cdecl TexManager::DDS::IsCompressedFormatId(unsigned int formatId)
 }
 
 // FUNCTION: 0x0084AF10
-bool __cdecl TexManager::DDS::IsA8R8G8B8(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsA8R8G8B8(const DDSPixelFormat *ddspf)
 {
-    const unsigned char *p = ddspf;
-    if ((*(const unsigned int *)(p + 4) & 0x40) != 0 && (*(const unsigned int *)(p + 4) & 1) != 0 &&
-        *(const int *)(p + 0xc) == 0x20 && *(const int *)(p + 0x10) == 0xff0000 && *(const int *)(p + 0x14) == 0xff00 &&
-        *(const int *)(p + 0x18) == 0xff && *(const int *)(p + 0x1c) == (int)0xff000000)
+    const DDSPixelFormat *p = ddspf;
+    if ((p->flags & 0x40) != 0 && (p->flags & 1) != 0 && p->rgbBitCount == 0x20 && p->rMask == 0xff0000 &&
+        p->gMask == 0xff00 && p->bMask == 0xff && p->aMask == 0xff000000)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084AF60
-bool __cdecl TexManager::DDS::IsR8G8B8(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsR8G8B8(const DDSPixelFormat *ddspf)
 {
-    const unsigned char *p = ddspf;
-    if ((*(const unsigned int *)(p + 4) & 0x40) != 0 && (*(const unsigned int *)(p + 4) & 1) == 0 &&
-        *(const int *)(p + 0xc) == 0x18 && *(const int *)(p + 0x10) == 0xff0000 && *(const int *)(p + 0x14) == 0xff00 &&
-        *(const int *)(p + 0x18) == 0xff)
+    const DDSPixelFormat *p = ddspf;
+    if ((p->flags & 0x40) != 0 && (p->flags & 1) == 0 && p->rgbBitCount == 0x18 && p->rMask == 0xff0000 &&
+        p->gMask == 0xff00 && p->bMask == 0xff)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084AFA0
-bool __cdecl TexManager::DDS::IsX8R8G8B8(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsX8R8G8B8(const DDSPixelFormat *ddspf)
 {
-    const unsigned int *p = (const unsigned int *)ddspf;
-    if ((p[1] & 0x40) != 0 && (p[1] & 1) == 0 && p[3] == 0x20 && p[4] == 0xff0000 && p[5] == 0xff00 && p[6] == 0xff)
+    const DDSPixelFormat *p = ddspf;
+    if ((p->flags & 0x40) != 0 && (p->flags & 1) == 0 && p->rgbBitCount == 0x20 && p->rMask == 0xff0000 &&
+        p->gMask == 0xff00 && p->bMask == 0xff)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084AFE0
-bool __cdecl TexManager::DDS::IsA4R4G4B4(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsA4R4G4B4(const DDSPixelFormat *ddspf)
 {
-    const unsigned int *p = (const unsigned int *)ddspf;
-    if ((p[1] & 0x40) != 0 && (p[1] & 1) != 0 && p[3] == 0x10 && p[4] == 0xf00 && p[5] == 0xf0 && p[6] == 0xf &&
-        p[7] == 0xf000)
+    const DDSPixelFormat *p = ddspf;
+    if ((p->flags & 0x40) != 0 && (p->flags & 1) != 0 && p->rgbBitCount == 0x10 && p->rMask == 0xf00 &&
+        p->gMask == 0xf0 && p->bMask == 0xf && p->aMask == 0xf000)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084B020
-bool __cdecl TexManager::DDS::IsFloatFourCC(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsFloatFourCC(const DDSPixelFormat *ddspf)
 {
-    const unsigned char *p = ddspf;
-    if ((p[4] & 4) != 0 && (p[8] & 0x71) != 0)
+    const DDSPixelFormat *p = ddspf;
+    if ((p->flags & 4) != 0 && (p->fourCC & 0x71) != 0)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084B040
-bool __cdecl TexManager::DDS::IsL8(const unsigned char *ddspf)
+bool __cdecl TexManager::DDS::IsL8(const DDSPixelFormat *ddspf)
 {
-    const int *p = (const int *)ddspf;
-    if (p[3] == 8 && p[4] == 0xff && p[5] == 0 && p[6] == 0)
+    const DDSPixelFormat *p = ddspf;
+    if (p->rgbBitCount == 8 && p->rMask == 0xff && p->gMask == 0 && p->bMask == 0)
         return true;
     return false;
 }
@@ -241,12 +240,12 @@ bool __cdecl TexManager::DDS::IsCubeMap(const unsigned int *caps)
 }
 
 // FUNCTION: 0x0084B0C0
-bool __cdecl TexManager::DDS::IsVolume(const unsigned char *ddsHeader)
+bool __cdecl TexManager::DDS::IsVolume(const DDSFileHeader *ddsHeader)
 {
-    const unsigned int *p = (const unsigned int *)ddsHeader;
-    if ((p[0x70 / 4] & 0x200000) != 0 && p[0x18 / 4] > 0)
+    const DDSFileHeader *p = ddsHeader;
+    if ((p->caps[1] & 0x200000) != 0 && p->depth > 0)
     {
-        if (p[0x18 / 4] == 1)
+        if (p->depth == 1)
             return false;
         return true;
     }
@@ -261,7 +260,7 @@ static const DDSFormat s_formatInfo[10] = {{0, 0x16, 4, 8, 8},     {1, 0x18, 4, 
                                            {8, 0xC, 1, 1, 1}};
 
 // FUNCTION: 0x0084B0E0
-const DDSFormat *__cdecl DDS::GetFormatInfo(const unsigned char *pixelFormat)
+const DDSFormat *__cdecl DDS::GetFormatInfo(const DDSPixelFormat *pixelFormat)
 {
     if (IsDXT1(pixelFormat))
     {
@@ -587,7 +586,7 @@ Graphics::TextureInternal *__cdecl TexManager::CreateUncompressedTextureFromDDS(
                                                            Graphics::GraphicsDriver *device,
                                                            const DDSFormat *formatInfo, int pool)
 {
-    bool isVolume = TexManager::DDS::IsVolume((const unsigned char *)dds);
+    bool isVolume = TexManager::DDS::IsVolume(dds);
     if (TexManager::DDS::IsCubeMap(dds->caps))
     {
         return TexManager::CreateCubeTextureFromDDS(dds, data, device, formatInfo, pool);
@@ -895,7 +894,7 @@ Graphics::TextureInternal *__cdecl TexManager::CreateCompressedTextureFromDDS(co
                                                          Graphics::GraphicsDriver *device, const DDSFormat *formatInfo,
                                                          int pool)
 {
-    bool isVolume = TexManager::DDS::IsVolume((const unsigned char *)dds);
+    bool isVolume = TexManager::DDS::IsVolume(dds);
     if (TexManager::DDS::IsCubeMap(dds->caps))
     {
         return TexManager::CreateCompressedCubeTextureFromDDS(dds, data, device, formatInfo, pool);
@@ -914,7 +913,7 @@ Graphics::TextureInternal *TexManager::MakeTexture(const DDSFileHeader *header, 
         (header->flags & 1) != 0)
     {
         const DDSFormat *formatInfo =
-            DDS::GetFormatInfo(header->pixelFormat);
+            DDS::GetFormatInfo(&header->pixelFormat);
         if (formatInfo != 0)
         {
             if (DDS::IsCompressedFormatId(formatInfo->id) == true)

@@ -259,7 +259,7 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
         return;
     }
     ChooseCompactFormat();
-    if (GetColumnCount() == 0)
+    if (GetVertexData() == 0)
     {
         if (HasSemantic())
         {
@@ -277,14 +277,14 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
     }
     if (HasSemantic())
     {
-        int base = GetDataSize() + GetColumnCount();
+        char *base = GetDataSize() + GetVertexData();
         int n = ParseVertexElement(text, GetDataType(), reinterpret_cast<unsigned char *>(base));
         AddDataSize(n);
     }
     else
     {
-        int base = GetDataSize() + GetColumnCount();
-        int n = ParseIndexList(text, GetIndexType(), (void *)base);
+        char *base = GetDataSize() + GetVertexData();
+        int n = ParseIndexList(text, GetIndexType(), base);
         AddDataSize(n);
     }
 }
@@ -697,9 +697,9 @@ int GraphicsStructures::StreamDataXMLBuilder::GetIndexCount()
 }
 
 // folded in the exe with G2DA::GetColumnCount (0x004ECF70)
-unsigned int GraphicsStructures::StreamDataXMLBuilder::GetColumnCount()
+char *GraphicsStructures::StreamDataXMLBuilder::GetVertexData()
 {
-    return reinterpret_cast<unsigned int>(vertexData);
+    return vertexData;
 }
 
 // folded in the exe with D3DDriver::D3DIndexStream::GetSizeInBytes (0x0086A210)

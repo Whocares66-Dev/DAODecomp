@@ -586,60 +586,60 @@ int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &nameR
     ECBase::ECString *name = const_cast<ECBase::ECString *>(&nameRef);
     bool bVar1;
 
-    bVar1 = name->operator==((const wchar_t *)L"SAMP_ADDRESSU");
+    bVar1 = name->operator==(L"SAMP_ADDRESSU");
     if (bVar1)
     {
         return SAMP_ADDRESSU;
     }
-    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_ADDRESSV");
+    bVar1 = (name)->operator==(L"SAMP_ADDRESSV");
     if (bVar1)
     {
         return SAMP_ADDRESSV;
     }
-    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_ADDRESSW");
+    bVar1 = (name)->operator==(L"SAMP_ADDRESSW");
     if (bVar1)
     {
         return SAMP_ADDRESSW;
     }
-    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MAGFILTER");
+    bVar1 = (name)->operator==(L"SAMP_MAGFILTER");
     if (bVar1)
     {
         return SAMP_MAGFILTER;
     }
-    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MINFILTER");
+    bVar1 = (name)->operator==(L"SAMP_MINFILTER");
     if (bVar1)
     {
         return SAMP_MINFILTER;
     }
-    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MIPFILTER");
+    bVar1 = (name)->operator==(L"SAMP_MIPFILTER");
     if (bVar1)
     {
         return SAMP_MIPFILTER;
     }
-    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MIPMAPLODBIAS");
+    bVar1 = (name)->operator==(L"SAMP_MIPMAPLODBIAS");
     if (bVar1)
     {
         return SAMP_MIPMAPLODBIAS;
     }
-    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MAXMIPLEVEL");
+    bVar1 = (name)->operator==(L"SAMP_MAXMIPLEVEL");
     if (bVar1)
     {
         return SAMP_MAXMIPLEVEL;
     }
-    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MAXANISOTROPY");
+    bVar1 = (name)->operator==(L"SAMP_MAXANISOTROPY");
     if (!bVar1)
     {
-        bVar1 = (name)->operator==((const wchar_t *)L"SAMP_SRGBTEXTURE");
+        bVar1 = (name)->operator==(L"SAMP_SRGBTEXTURE");
         if (bVar1)
         {
             return SAMP_SRGBTEXTURE;
         }
-        bVar1 = (name)->operator==((const wchar_t *)L"SAMP_ELEMENTINDEX");
+        bVar1 = (name)->operator==(L"SAMP_ELEMENTINDEX");
         if (bVar1)
         {
             return SAMP_ELEMENTINDEX;
         }
-        bVar1 = (name)->operator==((const wchar_t *)L"SAMP_BORDERCOLOR");
+        bVar1 = (name)->operator==(L"SAMP_BORDERCOLOR");
         if (bVar1)
         {
             return SAMP_BORDERCOLOR;
@@ -653,27 +653,27 @@ int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &nameR
 unsigned int Graphics::MaterialState::ParseSamplerStateValue(const ECBase::ECString &value)
 {
     ECBase::ECString *s = const_cast<ECBase::ECString *>(&value);
-    if (s->operator==((const wchar_t *)L"TEXADD_WRAP"))
+    if (s->operator==(L"TEXADD_WRAP"))
         return TEXADD_WRAP;
-    if (s->operator==((const wchar_t *)L"TEXADD_MIRROR"))
+    if (s->operator==(L"TEXADD_MIRROR"))
         return TEXADD_MIRROR;
-    if (s->operator==((const wchar_t *)L"TEXADD_CLAMP"))
+    if (s->operator==(L"TEXADD_CLAMP"))
         return TEXADD_CLAMP;
-    if (s->operator==((const wchar_t *)L"TEXADD_BORDER"))
+    if (s->operator==(L"TEXADD_BORDER"))
         return TEXADD_BORDER;
-    if (s->operator==((const wchar_t *)L"TEXADD_MIRRORONCE"))
+    if (s->operator==(L"TEXADD_MIRRORONCE"))
         return TEXADD_MIRRORONCE;
-    if (s->operator==((const wchar_t *)L"TEXFILT_NONE"))
+    if (s->operator==(L"TEXFILT_NONE"))
         return TEXFILT_NONE;
-    if (s->operator==((const wchar_t *)L"TEXFILT_POINT"))
+    if (s->operator==(L"TEXFILT_POINT"))
         return TEXFILT_POINT;
-    if (s->operator==((const wchar_t *)L"TEXFILT_LINEAR"))
+    if (s->operator==(L"TEXFILT_LINEAR"))
         return TEXFILT_LINEAR;
-    if (s->operator==((const wchar_t *)L"TEXFILT_ANISOTROPIC"))
+    if (s->operator==(L"TEXFILT_ANISOTROPIC"))
         return TEXFILT_ANISOTROPIC;
-    if (s->operator==((const wchar_t *)L"TEXFILT_PYRAMIDALQUAD"))
+    if (s->operator==(L"TEXFILT_PYRAMIDALQUAD"))
         return TEXFILT_PYRAMIDALQUAD;
-    if (s->operator==((const wchar_t *)L"TEXFILT_GAUSSIANQUAD"))
+    if (s->operator==(L"TEXFILT_GAUSSIANQUAD"))
         return TEXFILT_GAUSSIANQUAD;
     int result = s->WideToLong();
     if (result == 0)
@@ -822,7 +822,7 @@ void Graphics::MaterialState::CreateDeviceStates(Multithreading::SynchSafePointe
             if (entry.samplerIndicesByShader.values.find(serial) == entry.samplerIndicesByShader.values.end())
             {
                 int &index = entry.samplerIndicesByShader.values[serial];
-                index = static_cast<GraphicsDriver *>(driver)->vfunction69(deviceShader, entry.samplerName);
+                index = driver->vfunction69(deviceShader, entry.samplerName);
             }
             entry.samplerIndex = entry.samplerIndicesByShader.values[serial];
             if (static_cast<unsigned short>(entry.samplerIndex) != 0xffff)
@@ -900,7 +900,7 @@ ECBase::ECString *Graphics::MaterialState::GetName()
 
 // From src/Rendering/0x004FB6B0_Graphics_MaterialState_MaterialState.cpp
 // FUNCTION: 0x004FB6B0
-Graphics::MaterialState::MaterialState(void *device)
+Graphics::MaterialState::MaterialState(GraphicsDriver *device)
 {
     shader = 0;
     driver = device;

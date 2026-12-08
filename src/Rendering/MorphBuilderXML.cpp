@@ -134,7 +134,7 @@ static __forceinline Graphics::MaterialObject *MakeMaterial(Graphics::GraphicsDr
 // From
 // src/Rendering/0x00587BD0_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
 // FUNCTION: 0x00587BD0
-GraphicsStructures::MorphBuilderXML::MorphBuilderXML(Graphics::GraphicsDriver *owner) : morph(0), owner(owner), unk18(0)
+GraphicsStructures::MorphBuilderXML::MorphBuilderXML(Graphics::GraphicsDriver *owner) : morph(0), owner(owner), parseState(0)
 {
 }
 
@@ -144,17 +144,17 @@ GraphicsStructures::MorphBuilderXML::MorphBuilderXML(Graphics::GraphicsDriver *o
 GraphicsStructures::MorphBuilderXML::~MorphBuilderXML()
 {
     morph = 0;
-    unk18 = 0;
+    parseState = 0;
 }
 
 // From
 // src/Rendering/0x00587C20_GraphicsStructures_MorphBuilderXML_TakeMorph.cpp
 // FUNCTION: 0x00587C20
-void *GraphicsStructures::MorphBuilderXML::TakeMorph()
+GraphicsStructures::Morph *GraphicsStructures::MorphBuilderXML::TakeMorph()
 {
-    void *p = morph;
+    Morph *p = morph;
     morph = 0;
-    unk18 = 0;
+    parseState = 0;
     return p;
 }
 
@@ -368,7 +368,7 @@ void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildEle
 // FUNCTION: 0x00588410
 GraphicsStructures::MorphNodeXMLBuilder::~MorphNodeXMLBuilder()
 {
-    reinterpret_cast<ECBase::ECDynArray<void *> &>(list).DestroyAll(false);
+    list.DestroyAll(false);
 }
 
 // From
@@ -380,10 +380,9 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
     {
         StreamDataXMLBuilder *sb = static_cast<StreamDataXMLBuilder *>(child);
         bool flag = sb->isEmpty;
-        unsigned int obj = (unsigned int)sb;
         if (!flag && sb->HasSemantic())
         {
-            reinterpret_cast<std::vector<unsigned int> &>(list).push_back(obj);
+            list.push_back(sb);
             *done = false;
         }
         else
@@ -481,7 +480,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
                 {
                     int offset = s->GetStride() * k;
                     memcpy((char *)data + nodeInfo.vertexDeclaration[j].offset + dst,
-                           (char *)s->GetColumnCount() + offset, s->GetStride());
+                           s->GetVertexData() + offset, s->GetStride());
                     ++k;
                     dst += total;
                 } while (k < s->GetElementCount());
@@ -706,16 +705,16 @@ void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name
 {
     if (_wcsicmp(name, L"Morph") == 0)
     {
-        if (unk18 == 0)
+        if (parseState == 0)
         {
-            unk18 = 1;
+            parseState = 1;
             ReadAttributes(attributeMap);
             return this;
         }
     }
     else if (_wcsicmp(name, L"Part") == 0)
     {
-        if (unk18 == 1)
+        if (parseState == 1)
         {
             XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
             p->ReadAttributes(attributeMap);
@@ -725,7 +724,7 @@ void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name
     }
     else if (_wcsicmp(name, L"TintFile") == 0)
     {
-        if (unk18 == 1)
+        if (parseState == 1)
         {
             XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
             p->ReadAttributes(attributeMap);
@@ -733,12 +732,12 @@ void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name
             return p;
         }
     }
-    else if (_wcsicmp(name, L"MeshHierarchy") == 0 && unk18 == 1)
+    else if (_wcsicmp(name, L"MeshHierarchy") == 0 && parseState == 1)
     {
         MorphNodeXMLBuilder *p = new MorphNodeXMLBuilder(owner);
         if (p == 0)
         {
-            unk18 = 3;
+            parseState = 3;
             delete morph;
             morph = 0;
         }
@@ -959,9 +958,9 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, X
     if (_wcsicmp(name, L"Morph") == 0)
     {
         *done = false;
-        if (unk18 == 1)
+        if (parseState == 1)
         {
-            unk18 = 2;
+            parseState = 2;
             return true;
         }
     }
@@ -1044,7 +1043,7 @@ void GraphicsStructures::MorphBuilderXML::ReadAttributes(XMLParser2::XMLAttribut
     morph = new GraphicsStructures::Morph(owner);
     if (morph == 0)
     {
-        unk18 = 3;
+        parseState = 3;
         return;
     }
     XMLParser2::XMLAttributes *attrs = attributeMap;

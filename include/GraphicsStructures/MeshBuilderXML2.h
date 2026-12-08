@@ -51,7 +51,7 @@ class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase
     int field40;                                   // +0x40: zeroed
     Gff4::FlatFile mesh;                           // +0x44: constructor 0x00A2C3C0 with 'MESH', 'V0.1'
                                                    // (0x00583250, 0x00583255), ends at +0xF0
-    ECBase::ECDynArray<void *> field_F0;           // +0xF0: constructor 0x00519A40 (0x00583285),
+    ECBase::ECDynArray<unsigned int> chunkOffsets; // +0xF0: the file offset of each MESHGROUP struct;  constructor 0x00519A40 (0x00583285),
                                                    // 0x10 bytes to +0x100
 };
 } // namespace GraphicsStructures

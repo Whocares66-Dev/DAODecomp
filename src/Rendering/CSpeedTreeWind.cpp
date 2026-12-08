@@ -843,8 +843,8 @@ Math::Matrix4x4fArray::~Matrix4x4fArray()
 // From
 // src/Rendering/0x00A572E0_GraphicsStructures_CSpeedTreeWind_WindInstance_WindInstance.cpp
 // FUNCTION: 0x00A572E0
-GraphicsStructures::CSpeedTreeWind::WindInstance::WindInstance(void *owner)
-    : owner((CSpeedTreeWind *)owner), lastUpdateTime(0.0f), gustStrength(0.0f), gustEndTime(0.0f), bendAngle(0.0f),
+GraphicsStructures::CSpeedTreeWind::WindInstance::WindInstance(CSpeedTreeWind *owner)
+    : owner(owner), lastUpdateTime(0.0f), gustStrength(0.0f), gustEndTime(0.0f), bendAngle(0.0f),
       windMatrices(0), leafAngleMatrices(0), phase(0.0f)
 {
     SetMatrixAndLeafAngleCounts(1, 1);
@@ -897,9 +897,9 @@ GraphicsStructures::CSpeedTreeWind::CSpeedTreeWind(int count)
 
 // From src/Rendering/0x00A57610_GraphicsStructures_CSpeedTreeWind_Create.cpp
 // FUNCTION: 0x00A57610
-GraphicsStructures::CSpeedTreeWind *GraphicsStructures::CSpeedTreeWind::Create(void *arg)
+GraphicsStructures::CSpeedTreeWind *GraphicsStructures::CSpeedTreeWind::Create(int arg)
 {
-    return new CSpeedTreeWind((int)arg);
+    return new CSpeedTreeWind(arg);
 }
 
 // From src/Rendering/0x00A57680_GraphicsStructures_CSpeedTreeWind_LoadWnd.cpp

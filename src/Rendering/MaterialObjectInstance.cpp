@@ -343,7 +343,7 @@ bool Graphics::MaterialObjectInstance::HasTextureParameters()
 // From
 // src/Rendering/0x004F29B0_Graphics_MaterialObjectInstance_CreateVector4Provider.cpp
 // FUNCTION: 0x004F29B0
-void *Graphics::MaterialObjectInstance::CreateVector4Provider(const void *value, bool byReference)
+Graphics::MaterialObjectInstance::Vector4Provider *Graphics::MaterialObjectInstance::CreateVector4Provider(const void *value, bool byReference)
 {
     if (byReference)
         return new ParameterValueProvider<Math::VectorUA4f, ParameterAccessByReference<Math::VectorUA4f> >(value);
@@ -353,7 +353,7 @@ void *Graphics::MaterialObjectInstance::CreateVector4Provider(const void *value,
 // From
 // src/Rendering/0x004F2A50_Graphics_MaterialObjectInstance_CreateMatrixProvider.cpp
 // FUNCTION: 0x004F2A50
-void *Graphics::MaterialObjectInstance::CreateMatrixProvider(const float *value, bool byReference)
+Graphics::MaterialObjectInstance::MatrixProvider *Graphics::MaterialObjectInstance::CreateMatrixProvider(const float *value, bool byReference)
 {
     if (byReference)
         return new ParameterValueProvider<Math::Matrix4x4f, ParameterAccessByReference<Math::Matrix4x4f> >(value);
@@ -469,7 +469,7 @@ float *Graphics::MaterialObjectInstance::GetFloatParameter(const ECBase::ECStrin
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
     if (floatProviders.entries.find(id) != floatProviders.entries.end())
-        return static_cast<IParameterValueProvider<float> *>(floatProviders.FindValue(id))->Get();
+        return floatProviders.FindValue(id)->Get();
     return 0;
 }
 
@@ -501,21 +501,21 @@ bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *reques
         break;
     }
     case 2: {
-        Map<unsigned int, void *>::Iterator pos = vector4Providers.TryFind(key);
+        Map<unsigned int, Vector4Provider *>::Iterator pos = vector4Providers.TryFind(key);
         if (pos.valid)
         {
             value =
-                static_cast<IParameterValueProvider<Math::VectorUA4f> *>(vector4Providers.ValueOrDefault(pos))->Get();
+                vector4Providers.ValueOrDefault(pos)->Get();
             size = 16;
         }
         break;
     }
     case 3: {
-        Map<unsigned int, void *>::Iterator pos = vector4ArrayProviders.TryFind(key);
+        Map<unsigned int, Vector4ArrayProvider *>::Iterator pos = vector4ArrayProviders.TryFind(key);
         if (pos.valid)
         {
             IParameterValueProvider<Vector4Array> *provider =
-                static_cast<IParameterValueProvider<Vector4Array> *>(vector4ArrayProviders.ValueOrDefault(pos));
+                vector4ArrayProviders.ValueOrDefault(pos);
             Vector4Array *array = provider->Get();
             value = array->DataOrNull();
             size = array->InlineSize() * 16;
@@ -523,20 +523,20 @@ bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *reques
         break;
     }
     case 1: {
-        Map<unsigned int, void *>::Iterator pos = floatProviders.TryFind(key);
+        Map<unsigned int, FloatProvider *>::Iterator pos = floatProviders.TryFind(key);
         if (pos.valid)
         {
-            value = static_cast<IParameterValueProvider<float> *>(floatProviders.ValueOrDefault(pos))->Get();
+            value = floatProviders.ValueOrDefault(pos)->Get();
             size = 4;
         }
         break;
     }
     case 5: {
-        Map<unsigned int, void *>::Iterator pos = matrixProviders.TryFind(key);
+        Map<unsigned int, MatrixProvider *>::Iterator pos = matrixProviders.TryFind(key);
         if (pos.valid)
         {
             value =
-                static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(matrixProviders.ValueOrDefault(pos))->Get();
+                matrixProviders.ValueOrDefault(pos)->Get();
             size = 64;
         }
         break;
@@ -666,10 +666,10 @@ void Graphics::MaterialObjectInstance::RemoveFloatParameter(const ECBase::ECStri
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    Map<unsigned int, void *>::Tree &m = floatProviders.entries;
+    Map<unsigned int, FloatProvider *>::Tree &m = floatProviders.entries;
     if (m.find(id) != m.end())
     {
-        delete static_cast<IParameterValueProvider<float> *>(m[id]);
+        delete m[id];
         m.erase(id);
     }
 }
@@ -679,10 +679,10 @@ void Graphics::MaterialObjectInstance::RemoveVector4Parameter(const ECBase::ECSt
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    Map<unsigned int, void *>::Tree &m = vector4Providers.entries;
+    Map<unsigned int, Vector4Provider *>::Tree &m = vector4Providers.entries;
     if (m.find(id) != m.end())
     {
-        delete static_cast<IParameterValueProvider<Math::VectorUA4f> *>(m[id]);
+        delete m[id];
         m.erase(id);
     }
 }
@@ -694,10 +694,10 @@ void Graphics::MaterialObjectInstance::RemoveVector4ArrayParameter(const ECBase:
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    Map<unsigned int, void *>::Tree &m = vector4ArrayProviders.entries;
+    Map<unsigned int, Vector4ArrayProvider *>::Tree &m = vector4ArrayProviders.entries;
     if (m.find(id) != m.end())
     {
-        delete static_cast<IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *>(m[id]);
+        delete m[id];
         m.erase(id);
     }
 }
@@ -707,10 +707,10 @@ void Graphics::MaterialObjectInstance::RemoveMatrixParameter(const ECBase::ECStr
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    Map<unsigned int, void *>::Tree &m = matrixProviders.entries;
+    Map<unsigned int, MatrixProvider *>::Tree &m = matrixProviders.entries;
     if (m.find(id) != m.end())
     {
-        delete static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(m[id]);
+        delete m[id];
         m.erase(id);
     }
 }
@@ -721,13 +721,13 @@ void Graphics::MaterialObjectInstance::SetParameter(const ECBase::ECString &name
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
-    Map<unsigned int, void *>::Tree &m = vector4Providers.entries;
+    Map<unsigned int, Vector4Provider *>::Tree &m = vector4Providers.entries;
     if (m.find(id) != m.end())
     {
-        static_cast<IParameterValueProvider<Math::VectorUA4f> *>(m[id])->Set(&value);
+        m[id]->Set(&value);
         return;
     }
-    void *provider = CreateVector4Provider(&value, byReference);
+    Vector4Provider *provider = CreateVector4Provider(&value, byReference);
     m[id] = provider;
 }
 
@@ -738,13 +738,13 @@ void Graphics::MaterialObjectInstance::SetFloatParameter(const ECBase::ECString 
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
-    Map<unsigned int, void *>::Tree &m = floatProviders.entries;
+    Map<unsigned int, FloatProvider *>::Tree &m = floatProviders.entries;
     if (m.find(id) != m.end())
     {
-        static_cast<IParameterValueProvider<float> *>(m[id])->Set(value);
+        m[id]->Set(value);
         return;
     }
-    void *p;
+    FloatProvider *p;
     if (byReference)
         p = new ParameterValueProvider<float, ParameterAccessByReference<float> >(value);
     else
@@ -759,13 +759,13 @@ void Graphics::MaterialObjectInstance::SetMatrixParameter(const ECBase::ECString
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
-    Map<unsigned int, void *>::Tree &m = matrixProviders.entries;
+    Map<unsigned int, MatrixProvider *>::Tree &m = matrixProviders.entries;
     if (m.find(id) != m.end())
     {
-        static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(m[id])->Set((const Math::Matrix4x4f *)value);
+        m[id]->Set((const Math::Matrix4x4f *)value);
         return;
     }
-    void *provider = CreateMatrixProvider(value, byReference);
+    MatrixProvider *provider = CreateMatrixProvider(value, byReference);
     m[id] = provider;
 }
 
@@ -774,9 +774,9 @@ Math::VectorUA4f *Graphics::MaterialObjectInstance::GetVector4Parameter(const EC
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    Map<unsigned int, void *>::Tree &m = vector4Providers.entries;
+    Map<unsigned int, Vector4Provider *>::Tree &m = vector4Providers.entries;
     if (m.find(id) != m.end())
-        return static_cast<IParameterValueProvider<Math::VectorUA4f> *>(m[id])->Get();
+        return m[id]->Get();
     return 0;
 }
 
@@ -787,9 +787,9 @@ ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObjectInstance::GetVecto
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    Map<unsigned int, void *>::Tree &m = vector4ArrayProviders.entries;
+    Map<unsigned int, Vector4ArrayProvider *>::Tree &m = vector4ArrayProviders.entries;
     if (m.find(id) != m.end())
-        return static_cast<IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *>(m[id])->Get();
+        return m[id]->Get();
     return 0;
 }
 
@@ -882,7 +882,7 @@ done:
 // From
 // src/Rendering/0x004F4670_Graphics_MaterialObjectInstance_CreateVector4ArrayProvider.cpp
 // FUNCTION: 0x004F4670
-void *Graphics::MaterialObjectInstance::CreateVector4ArrayProvider(ECBase::ECDynArray<Math::VectorUA4f> *value,
+Graphics::MaterialObjectInstance::Vector4ArrayProvider *Graphics::MaterialObjectInstance::CreateVector4ArrayProvider(ECBase::ECDynArray<Math::VectorUA4f> *value,
                                                                    bool byReference)
 {
     if (byReference)
@@ -943,15 +943,14 @@ void Graphics::MaterialObjectInstance::SetVector4ArrayParameter(const ECBase::EC
     typedef ECBase::ECDynArray<Math::VectorUA4f> Vector4Array;
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
-    Map<unsigned int, void *>::Tree &m = vector4ArrayProviders.entries;
+    Map<unsigned int, Vector4ArrayProvider *>::Tree &m = vector4ArrayProviders.entries;
     if (m.find(id) != m.end())
     {
-        static_cast<IParameterValueProvider<Vector4Array> *>(m[id])->Set(value);
+        m[id]->Set(value);
         return;
     }
     Vector4Array *val = value;
-    IParameterValueProvider<Vector4Array> *provider =
-        static_cast<IParameterValueProvider<Vector4Array> *>(CreateVector4ArrayProvider(val, byReference));
+    IParameterValueProvider<Vector4Array> *provider = CreateVector4ArrayProvider(val, byReference);
     Vector4Array *def =
         GetMaterialObjectHandle()->Get()->FindVector4ArrayParameter(name);
     if (def != 0)
@@ -1004,12 +1003,31 @@ void Graphics::MaterialObjectInstance::SetMaterialObject(Multithreading::SynchSa
     semantic = materialObject.Get()->GetSemantic();
 }
 
-typedef Map<unsigned int, void *>::Tree ProviderMapTree;
-
-template <> void Map<unsigned int, void *>::DeleteValues()
+template <> void Map<unsigned int, Graphics::MaterialObjectInstance::FloatProvider *>::DeleteValues()
 {
     for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete static_cast<Graphics::MaterialObjectInstance::IParameterValueProvider<float> *>(it->second);
+        delete it->second;
+    entries.clear();
+}
+
+template <> void Map<unsigned int, Graphics::MaterialObjectInstance::Vector4Provider *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
+    entries.clear();
+}
+
+template <> void Map<unsigned int, Graphics::MaterialObjectInstance::Vector4ArrayProvider *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
+    entries.clear();
+}
+
+template <> void Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
     entries.clear();
 }
 
@@ -1362,9 +1380,6 @@ namespace Graphics
 // FUNCTION: 0x004F5E30
 void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
 {
-    typedef Map<unsigned int, void *> ProviderMap;
-    typedef ProviderMap::Iterator ProviderIterator;
-
     {
         const TextureParameterMap &textures = source->textureParameters;
         struct
@@ -1394,13 +1409,13 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
     }
 
     {
-        ProviderIterator cursor((ProviderIterator::UninitTag()));
-        ProviderMap &values = source->vector4Providers;
+        Map<unsigned int, Vector4Provider *>::Iterator cursor((Map<unsigned int, Vector4Provider *>::Iterator::UninitTag()));
+        Map<unsigned int, Vector4Provider *> &values = source->vector4Providers;
         values.Begin(cursor);
         while (cursor.valid)
         {
             IParameterValueProvider<Math::VectorUA4f> *provider =
-                static_cast<IParameterValueProvider<Math::VectorUA4f> *>(source->vector4Providers.Value(cursor));
+                source->vector4Providers.Value(cursor);
             if (!provider->IsReference())
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
@@ -1413,14 +1428,13 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
     }
 
     {
-        ProviderIterator cursor((ProviderIterator::UninitTag()));
-        ProviderMap &values = source->vector4ArrayProviders;
+        Map<unsigned int, Vector4ArrayProvider *>::Iterator cursor((Map<unsigned int, Vector4ArrayProvider *>::Iterator::UninitTag()));
+        Map<unsigned int, Vector4ArrayProvider *> &values = source->vector4ArrayProviders;
         values.Begin(cursor);
         while (cursor.valid)
         {
             IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *provider =
-                static_cast<IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *>(
-                    source->vector4ArrayProviders.Value(cursor));
+                source->vector4ArrayProviders.Value(cursor);
             if (!provider->IsReference())
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
@@ -1432,13 +1446,13 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
     }
 
     {
-        ProviderIterator cursor((ProviderIterator::UninitTag()));
-        ProviderMap &values = source->floatProviders;
+        Map<unsigned int, FloatProvider *>::Iterator cursor((Map<unsigned int, FloatProvider *>::Iterator::UninitTag()));
+        Map<unsigned int, FloatProvider *> &values = source->floatProviders;
         values.Begin(cursor);
         while (cursor.valid)
         {
             IParameterValueProvider<float> *provider =
-                static_cast<IParameterValueProvider<float> *>(source->floatProviders.Value(cursor));
+                source->floatProviders.Value(cursor);
             if (!provider->IsReference())
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
@@ -1450,13 +1464,13 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
     }
 
     {
-        ProviderIterator cursor((ProviderIterator::UninitTag()));
-        ProviderMap &values = source->matrixProviders;
+        Map<unsigned int, MatrixProvider *>::Iterator cursor((Map<unsigned int, MatrixProvider *>::Iterator::UninitTag()));
+        Map<unsigned int, MatrixProvider *> &values = source->matrixProviders;
         values.Begin(cursor);
         while (cursor.valid)
         {
             IParameterValueProvider<Math::Matrix4x4f> *provider =
-                static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(source->matrixProviders.Value(cursor));
+                source->matrixProviders.Value(cursor);
             if (!provider->IsReference())
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();

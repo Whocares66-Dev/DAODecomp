@@ -48,7 +48,7 @@ class FlatRef
         unsigned char *dataOffsetPtr;
     };
     void *GetFieldPtr(void *);
-    void SetVector4Field(void *, const float *);
+    void SetVector4Field(Field *, const float *);
     void SetVector4Field(FieldRef *, const float *);
     void SetDwordField(Field *, const unsigned int *);
     void SetDwordField(Field *, const unsigned int &);

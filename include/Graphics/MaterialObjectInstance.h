@@ -61,6 +61,10 @@ class MaterialObjectInstance : public IMemoryFootprint
         // by-reference ones with folded return true 0x004137C0).
         virtual bool IsReference() = 0;
     };
+    typedef IParameterValueProvider<Math::VectorUA4f> Vector4Provider;
+    typedef IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > Vector4ArrayProvider;
+    typedef IParameterValueProvider<float> FloatProvider;
+    typedef IParameterValueProvider<Math::Matrix4x4f> MatrixProvider;
     // How a provider holds its value: a pointer to the caller's (vftable
     // 0x00AF276C: Get folded get dword 0x4, Set folded set dword 0x4) or a copy
     // (vftable 0x00AF2780: Get folded get address 0x4, Set 0x004F2950).
@@ -142,12 +146,12 @@ class MaterialObjectInstance : public IMemoryFootprint
     void SetBoolean(unsigned int index, bool asFloat, bool value);          // 0x004F2550
     bool HasTextureParameters();            // 0x004F2990
     bool HasSemanticAffinity(int affinity); // 0x004F2B40
-    void *CreateVector4Provider(const void *value,
+    Vector4Provider *CreateVector4Provider(const void *value,
                                 bool byReference); // 0x004F29B0
-    void *CreateMatrixProvider(const float *value,
+    MatrixProvider *CreateMatrixProvider(const float *value,
                                bool byReference); // 0x004F2A50 (SetMatrixParameter
                                                   // 0x004F4131 passes this in ecx)
-    void *CreateVector4ArrayProvider(ECBase::ECDynArray<Math::VectorUA4f> *value,
+    Vector4ArrayProvider *CreateVector4ArrayProvider(ECBase::ECDynArray<Math::VectorUA4f> *value,
                                      bool byReference); // 0x004F4670 (SetVector4ArrayParameter 0x004F4801
                                                         // passes this in ecx)
     bool ProvideParameter(ParameterRequest *request,
@@ -202,10 +206,10 @@ class MaterialObjectInstance : public IMemoryFootprint
     MaterialObjectInstance *inst44;                  // +0x44 (SetInstanceOverride 0x004F2830)
     int unk48;                                       // +0x48 (its clear-after-render flag)
     TextureParameterMap textureParameters;           // +0x4C (0x004F50FD)
-    Map<unsigned int, void *> vector4ArrayProviders; // +0x64
-    Map<unsigned int, void *> vector4Providers;      // +0x78
-    Map<unsigned int, void *> floatProviders;        // +0x8C
-    Map<unsigned int, void *> matrixProviders;       // +0xA0
+    Map<unsigned int, Vector4ArrayProvider *> vector4ArrayProviders; // +0x64
+    Map<unsigned int, Vector4Provider *> vector4Providers; // +0x78
+    Map<unsigned int, FloatProvider *> floatProviders; // +0x8C
+    Map<unsigned int, MatrixProvider *> matrixProviders; // +0xA0
     MaterialStateOverride stateOverride;             // +0xB4 (0x004F51B8)
 };
 typedef char MaterialObjectInstance_size[sizeof(MaterialObjectInstance) == 0xE0 ? 1 : -1];

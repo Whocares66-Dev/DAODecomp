@@ -27,9 +27,9 @@ template <class T> class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitte
     virtual void RemoveOldestParticle(unsigned int index);       // 0x00584F80
     unsigned int NextRingIndex(unsigned int index);              // 0x00584920 (both instances share it)
 
-    unsigned int unk520; // +0x520
-    unsigned int unk524; // +0x524
-    unsigned int unk528; // +0x528
-    float unk52C;        // +0x52C
+    unsigned int ringHead; // +0x520
+    unsigned int ringTail; // +0x524
+    unsigned int segmentCursor; // +0x528
+    float flipPhase;        // +0x52C
 };
 } // namespace GraphicsStructures

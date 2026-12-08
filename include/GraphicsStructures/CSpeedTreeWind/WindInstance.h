@@ -49,7 +49,7 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
         }
         void Fill(OscillationParameters *, float, float);
     };
-    WindInstance(void *owner);
+    WindInstance(CSpeedTreeWind *owner);
     virtual ~WindInstance();
     virtual float GetStrength();
     virtual void GetSmoothedOscillationValues(float *);

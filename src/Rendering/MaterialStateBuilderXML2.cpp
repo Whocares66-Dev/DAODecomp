@@ -160,7 +160,7 @@ inline void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
 // From
 // src/Rendering/0x0050ED30_Graphics_MaterialStateBuilderXML2_MaterialStateBuilderXML2.cpp
 // FUNCTION: 0x0050ED30
-Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, void *device)
+Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, GraphicsDriver *device)
     : synch(0), lists(0), deviceHandle(device), s24(), s40(), s5c(), s78(), s94()
 {
     unkB0 = -1;

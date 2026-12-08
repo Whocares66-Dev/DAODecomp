@@ -10,6 +10,7 @@
 namespace Graphics
 {
 class MaterialPixelShader;
+class GraphicsDriver;
 
 // A material's device-state block. RTTI: IMemoryFootprint at +0 (vftable
 // 0x00AF4004), SynchSafePointerList<MaterialState> at +4 (its
@@ -18,7 +19,7 @@ class MaterialPixelShader;
 class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>, public IMemoryFootprint
 {
   public:
-    MaterialState(void *driver);                             // 0x004FB6B0
+    MaterialState(GraphicsDriver *driver);                             // 0x004FB6B0
     virtual ~MaterialState();                                // 0x004FB7E0
     virtual void GetMemoryFootprint(int *total, int *video); // 0x004FA100
     DeviceStatePair *FindDeviceState(int state);             // 0x004FA270
@@ -46,7 +47,7 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     bool valid;                                             // +0x24 (0x004FB78E)
     ECBase::ECDynArray<DeviceStatePair> deviceStates;       // +0x28 (0x004FB743)
     ECBase::ECDynArray<MaterialSamplerState> samplerStates; // +0x38 (0x004FB752)
-    void *driver;                                           // +0x48 (0x004FB78B)
+    GraphicsDriver *driver;                                        // +0x48 (0x004FB78B)
     unsigned int serial;                                    // +0x4C (0x004FB797)
     unsigned short word50;                                  // +0x50 (0x004FB7A9)
     // +0x54: a target of the +0x30 SynchSafePointer family (SetMaterialObject

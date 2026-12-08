@@ -80,9 +80,9 @@ class FlatFile : public File
     void BuildImage(unsigned int platform, unsigned char **outData,
                     int *outSize);                                          // 0x00A2BF50
     int Reset(const Template &root);                                        // 0x00A2C240
-    unsigned int SetRootTemplate(void *tmpl);                               // 0x0056AE80
+    unsigned int SetRootTemplate(Template *tmpl);                               // 0x0056AE80
     unsigned int AppendArray(unsigned int count, const void *data);         // 0x0056B160
-    int AddBlob16(unsigned int count, void *src);                           // 0x0056B1C0
+    int AddBlob16(unsigned int count, const void *src);                           // 0x0056B1C0
     int AddString(const wchar_t *const *name);                                              // 0x0056B220
     int AddSortedTemplate(const Template *def);                             // 0x0056F010
     inline __declspec(noinline) int AddAlignedTemplate(const Template *def) // 0x0056F0D0

@@ -1730,7 +1730,7 @@ Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphi
             MorphBuilderXML builder(device);
             if (MorphParseSucceeded(parser.Parse(static_cast<const char *>(res.Data()), res.Size(), &builder)))
             {
-                result = static_cast<Morph *>(builder.TakeMorph());
+                result = builder.TakeMorph();
             }
         }
     }
@@ -1742,7 +1742,7 @@ Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphi
             MorphBuilderXML builder(device);
             if (MorphParseSucceeded(builder.Load(&res)))
             {
-                result = static_cast<Morph *>(builder.TakeMorph());
+                result = builder.TakeMorph();
             }
         }
     }

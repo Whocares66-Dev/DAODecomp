@@ -452,7 +452,7 @@ void EC::ChunkManager::LoadWind()
             delete speedTreeWind;
         }
         GraphicsStructures::CSpeedTreeWind *w =
-            GraphicsStructures::CSpeedTreeWind::Create((void *)5);
+            GraphicsStructures::CSpeedTreeWind::Create(5);
         bool ok = w->LoadWnd(&s2c);
         if (ok)
         {

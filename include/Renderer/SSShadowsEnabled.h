@@ -7,14 +7,14 @@ namespace Renderer
 class SSShadowsEnabled : public ISubmissionSwitch
 {
   public:
-    SSShadowsEnabled() : unk04(0)
+    SSShadowsEnabled()
     {
+        owner = 0;
     }
     virtual ~SSShadowsEnabled()
     {
     }
     virtual bool IsEnabled();
     virtual int vf08();
-    int unk04;
 };
 } // namespace Renderer

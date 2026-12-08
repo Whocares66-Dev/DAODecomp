@@ -548,7 +548,7 @@ void Morph::NodeInfo::VisitResources(Graphics::MemoryFootprintTally *visitor)
 
 // From src/Resources/0x00569170_Gff4_FlatRef_SetVector4Field.cpp
 // FUNCTION: 0x00569170
-void Gff4::FlatRef::SetVector4Field(void *field, const float *v)
+void Gff4::FlatRef::SetVector4Field(Gff4::Field *field, const float *v)
 {
     if (field)
     {
@@ -783,10 +783,10 @@ template void MorphIndexedStringHash::_Copy(const MorphIndexedStringHash &);
 template MorphIndexedStringHash::_Hash(const MorphIndexedStringHash &);
 
 // FUNCTION: 0x0056AE80
-unsigned int Gff4::FlatFile::SetRootTemplate(void *tmpl)
+unsigned int Gff4::FlatFile::SetRootTemplate(Template *tmpl)
 {
     // the aligned copy is the call's temporary, destroyed after Reset
-    return Reset(MakeAlignedStruct(*(Template *)tmpl));
+    return Reset(MakeAlignedStruct(*tmpl));
 }
 
 typedef StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map MorphNodeTable;
@@ -832,7 +832,7 @@ unsigned int Gff4::FlatFile::AppendArray(unsigned int count, const void *data)
 
 // From src/Resources/0x0056B1C0_Gff4_FlatFile_AddBlob16.cpp
 // FUNCTION: 0x0056B1C0
-int Gff4::FlatFile::AddBlob16(unsigned int count, void *src)
+int Gff4::FlatFile::AddBlob16(unsigned int count, const void *src)
 {
     if (count == 0)
     {
@@ -1147,7 +1147,7 @@ static __forceinline void SetStringOffset(FlatRef &ref, void *field, const wchar
 static __forceinline void StringField(FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
     TemplateView view;
-    void *field = ref.GetTemplateView(&view)->FindFieldById(id);
+    Field *field = ref.GetTemplateView(&view)->FindFieldById(id);
     SetStringOffset(ref, field, text.c_str());
 }
 

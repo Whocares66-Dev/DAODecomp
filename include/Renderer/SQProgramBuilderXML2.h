@@ -14,7 +14,7 @@ namespace XMLParser2 { class IXMLParser; }
 
 namespace Renderer
 {
-class AffinityDirective;
+class IAffinityDirective;
 class SubmissionGroup;
 class SubmissionQueueProgram;
 class SubmissionStage;
@@ -22,7 +22,7 @@ class SubmissionStage;
 class SQProgramBuilderXML2 : public XMLParser2::IBuilder
 {
   public:
-    SQProgramBuilderXML2(XMLParser2::IXMLParser *parser, void *program); // 0x00472AF0
+    SQProgramBuilderXML2(XMLParser2::IXMLParser *parser, SubmissionQueueProgram *program); // 0x00472AF0
     virtual ~SQProgramBuilderXML2();                   // 0x00472A00
     virtual void StartElement(const wchar_t *name,
                               const wchar_t **attrs);          // 0x00472BC0
@@ -40,7 +40,7 @@ class SQProgramBuilderXML2 : public XMLParser2::IBuilder
     int GetCurrentState();                                // 0x004728D0
     void ReadProgramId(wchar_t **attrs);                  // 0x00472900
     int PopState();                                       // 0x00472A60
-    void *MakeAffinityDirective(int kind, wchar_t *text); // 0x00472E00
+    IAffinityDirective *MakeAffinityDirective(int kind, wchar_t *text); // 0x00472E00
     void ParseForce(wchar_t *text);                       // 0x00472F60
     void ParseEffect(wchar_t *text);                      // 0x00473110
     void ParseRequires(wchar_t *text);                    // 0x00473210
