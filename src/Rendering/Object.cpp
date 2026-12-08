@@ -4642,7 +4642,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
     facialAnimationPlayer = player;
 
     ObjectNode *poseRoot = FindRootNodeByName(reinterpret_cast<const ECBase::ECString *>(player->GetString_BC()));
-    player->SetPoseStore(static_cast<FacialAnimation::IFaceAnimatableNode *>(poseRoot));
+    player->SetPoseStore(poseRoot);
 
     Core::ListQueue<ObjectNode *> queue(0);
     ObjectNode *neck = FindRootNodeByName(GetNeckNodeName());
