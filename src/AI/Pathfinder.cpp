@@ -322,8 +322,7 @@ float Pathfinding::Pathfinder::OctileDistance2D(Vector3 *a, Vector3 *b)
     if ((s_guard & 1) == 0)
     {
         s_guard |= 1;
-        volatile float t = (float)sqrt(2.0);
-        s_sqrt2 = t;
+        s_sqrt2 = sqrt(2.0f);
     }
     float dx = fabs(a->x - b->x);
     float dy = fabs(a->y - b->y);
