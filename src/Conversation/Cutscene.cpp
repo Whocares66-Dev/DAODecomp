@@ -845,11 +845,11 @@ static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterV
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70
 EC::Cutscene::Actor::ClipRecord::ClipRecord(const ECBase::ECString &n, const ECBase::ECString &clipName, float start,
-                                            float stop, void *action)
+                                            float stop, ActionPlayAnimation *action)
     : name(n), desc(clipName)
 {
     f38 = start;
-    i40 = (int)action;
+    this->action = action;
     f3c = stop;
 }
 
@@ -1166,7 +1166,7 @@ EC::Cutscene::Actor::ClipRecord::ClipRecord(const ClipRecord &src) : name(src.na
 {
     f38 = src.f38;
     f3c = src.f3c;
-    i40 = src.i40;
+    action = src.action;
 }
 
 // From src/Core/0x004C0350_WideEqualNoCase.cpp
@@ -1206,7 +1206,7 @@ inline EC::Cutscene::Actor::ClipRecord *std::_Find(EC::Cutscene::Actor::ClipReco
     for (; first != last; ++first)
     {
         if (first->name == val.name && first->desc == val.desc && first->f38 == val.f38 && first->f3c == val.f3c &&
-            first->i40 == val.i40)
+            first->action == val.action)
             break;
     }
     return first;
@@ -4036,9 +4036,8 @@ int __fastcall EC::Cutscene::VectorIndexOf<EC::Cutscene::Actor::ClipRecord>(
 }
 
 // FUNCTION: 0x007D3A90
-void *EC::Cutscene::Actor::GetExtendedGadOrientation(void *outQuat)
+Quaternion *EC::Cutscene::Actor::GetExtendedGadOrientation(Quaternion *out)
 {
-    Quaternion *out = (Quaternion *)outQuat;
     *out = *(Quaternion *)Math::VectorUA4f::UnitW();
     for (BlendGadRecord *it = extendedList.Begin(); it != extendedList.End(); ++it)
     {
@@ -4056,7 +4055,7 @@ void EC::Cutscene::Actor::ResetClipGads()
 {
     for (ClipRecord *it = clipRecords.Begin(); it != clipRecords.End(); ++it)
     {
-        ((ActionPlayAnimation *)it->i40)->ResetAppliedGad();
+        it->action->ResetAppliedGad();
     }
 }
 
@@ -4073,8 +4072,8 @@ void EC::Cutscene::Actor::ActionPlayAnimation::RotateGadDelta(void *vec)
     }
     {
         __declspec(align(16)) float x[4];
-        __declspec(align(16)) float y[4];
-        Vector3 *r2 = Quaternion::RotateVector((Vector3 *)x, (const Quaternion *)actor->GetExtendedGadOrientation(y),
+        __declspec(align(16)) Quaternion y;
+        Vector3 *r2 = Quaternion::RotateVector((Vector3 *)x, actor->GetExtendedGadOrientation(&y),
                                                (const Vector3 *)vec);
         *(__m128 *)vec = *(__m128 *)r2;
     }
@@ -4438,7 +4437,7 @@ void EC::Cutscene::Actor::RemoveAnimationsNotCovering(volatile float time)
         else
         {
             RemoveAnimation(&r->name, &r->desc);
-            reinterpret_cast<ActionPlayAnimation *>(r->i40)->UndoAppliedGad();
+            r->action->UndoAppliedGad();
             clipRecords.RemoveAt(i);
         }
     }
