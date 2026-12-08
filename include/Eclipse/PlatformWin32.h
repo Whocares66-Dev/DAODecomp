@@ -69,7 +69,7 @@ class PlatformWin32 : public IPlatform
     bool fullscreen;            // +0x5F
     bool displayModePending;    // +0x60
     bool windowActive;          // +0x61
-    WStringMap<void *> cursors; // +0x64
+    WStringMap<HICON__ *> cursors; // +0x64
     HICON__ *currentCursor;        // +0x90
     int lastMouseX;             // +0x94
     int lastMouseY;             // +0x98
