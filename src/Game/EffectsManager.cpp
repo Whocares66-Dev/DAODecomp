@@ -864,7 +864,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
                 int notify = holder->notify;
                 int eventWasEnabled = aoe->IsEventEnabled(ScriptConst::EVENT_TYPE_ENTER);
                 aoe->SetEventEnabled(ScriptConst::EVENT_TYPE_ENTER, notify);
-                aoe->SetOrientation(&orientation.v);
+                aoe->SetOrientation(&orientation);
                 aoe->SetLocation(area, &position, 0);
                 aoe->SetEventEnabled(ScriptConst::EVENT_TYPE_ENTER, eventWasEnabled);
                 int effectId = effect->id;

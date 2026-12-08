@@ -214,7 +214,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void ForScript_ClearAllCommands(bool a, bool b);              // 0x0073C930
     void RefreshGroundCache();                                    // 0x006954C0
     void SetPosition(const Math::Vector4f *position, bool force); // 0x00695540
-    void SetOrientation(const __m128 *v);                         // 0x00694CE0
+    void SetOrientation(const Math::Vector4f *v);                // 0x00694CE0
     unsigned char IsRootMotionClipHeld();
     int RequestPath(CCCreature *creature, const Math::Vector4f *target,
                     const Math::Vector4f *overrideStart); // 0x0073EA80
@@ -516,15 +516,15 @@ inline SEffectsHolder *CCObject::AsEffectsHolder()
 
 inline void CCObject::SetFacingAngle(float angle)
 {
-    __declspec(align(16)) float v[3];
+    Math::Vector4f v;
     float c;
     float s;
     float rad = (float)(-angle * 0.017453279346227646);
     DAO_SinCos(rad, &s, &c);
-    v[0] = s;
-    v[1] = c;
-    v[2] = 0.0f;
-    SetOrientation((const __m128 *)v);
+    v.x = s;
+    v.y = c;
+    v.z = 0.0f;
+    SetOrientation(&v);
 }
 
 inline unsigned char CCObject::GetObjectType()

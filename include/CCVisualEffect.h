@@ -39,7 +39,7 @@ class CCVisualEffect : public CCObject
     virtual void SetPlotGiver(bool)
     {
     }
-    virtual void SetOrientation(const __m128 *orientation); // 0x007E9A70
+    virtual void SetOrientation(const Math::Vector4f *orientation); // 0x007E9A70
 
     void PlayPhaseAnimation(unsigned short animationId);    // 0x007E9950
     void StopPhaseAnimation(unsigned short animationId);    // 0x007E99A0

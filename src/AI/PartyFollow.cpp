@@ -481,7 +481,7 @@ void PartyFollow::Update(CCParty *partyObject)
                                             WouldBeLocation(&work.jumpPosition.x, follower, movingLeader, slot, 1));
                                         follower->ForScript_ClearAllCommands(1, 0);
                                         follower->SetOrientation(
-                                            (const __m128 *)Vector3::Normalized(&work.facing, &dir));
+                                            (const Math::Vector4f *)Vector3::Normalized(&work.facing, &dir));
                                         follower->QueueJumpToLocation(&pos, static_cast<volatile int &>(jumpArea), 1, 1,
                                                                       0);
                                     }

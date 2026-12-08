@@ -3812,7 +3812,7 @@ void CCCreature::ApplyRootMotion(float dt)
     vel.z = 0.0f;
     Vector3 *nv = Vector3::Normalized((Vector3 *)&angles, (const Vector3 *)&vel);
     vel.v = *(__m128 *)nv;
-    SetOrientation(&vel.v);
+    SetOrientation(&vel);
     rec = sa->record;
     if (rec != 0 && rec->rate < -1e-06f)
     {
@@ -6534,7 +6534,7 @@ void CCCreature::ForScript_SpawnBodyBag(bool flag)
             bodyBagId = obj->CGameObject_data.Get();
             obj->lootableObjectId = CGameObject_data.Get();
             obj->SetPosition(&position, false);
-            obj->SetOrientation(&orientation.v);
+            obj->SetOrientation(&orientation);
             obj->UpdateRoom();
             obj->SetIsBodyBag(1);
             obj->ForScript_SetPlot(1);
@@ -12383,7 +12383,7 @@ void CCCreature::UpdateMovement(float dt)
                 if (!IsRootMotionClipHeld())
                 {
                     UpdateController(dt, &u.position);
-                    SetOrientation(&u.direction.v);
+                    SetOrientation(&u.direction);
                 }
                 else if (GetAnimation())
                 {
@@ -13211,7 +13211,7 @@ bool CCCreature::BuildModel(CAppearance *input, char update, unsigned char rebui
             if (input->loaded == 1 && !preserve)
             {
                 SetPosition(&pos, false);
-                SetOrientation(&dir.v);
+                SetOrientation(&dir);
             }
             AnimBase *current = GetAnimation();
             if (current)

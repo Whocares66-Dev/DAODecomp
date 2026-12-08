@@ -3175,7 +3175,7 @@ void GameModeExplore::UpdateAim()
             ((CCObject *)visual)->SetPosition(&g_abilityTargeting.center, false);
             if (g_abilityTargeting.shape == 2)
             {
-                visual->SetOrientation(&g_abilityTargeting.direction.v);
+                visual->SetOrientation(&g_abilityTargeting.direction);
             }
         }
         savedThis->MarkAimedArea();
