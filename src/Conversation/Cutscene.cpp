@@ -199,11 +199,11 @@ namespace
 {
 typedef EC::Cutscene::Actor::ActionSound StdLayoutPlayMovie;
 
-typedef char StdOffset0_unk28[offsetof(StdLayoutPlayMovie, unk28) == 0x28 ? 1 : -1];
+typedef char StdOffset0_event[offsetof(StdLayoutPlayMovie, event) == 0x28 ? 1 : -1];
 
-typedef char StdOffset0_unk2C[offsetof(StdLayoutPlayMovie, unk2C) == 0x2C ? 1 : -1];
+typedef char StdOffset0_eventPath[offsetof(StdLayoutPlayMovie, eventPath) == 0x2C ? 1 : -1];
 
-typedef char StdOffset0_unk48[offsetof(StdLayoutPlayMovie, unk48) == 0x48 ? 1 : -1];
+typedef char StdOffset0_playing[offsetof(StdLayoutPlayMovie, playing) == 0x48 ? 1 : -1];
 
 } // namespace
 
@@ -1050,10 +1050,10 @@ bool CutscenePlayer::IsFinished()
 // FUNCTION: 0x007CD2D0
 void EC::Cutscene::Actor::ActionSound::Stop()
 {
-    if (unk28 != 0)
+    if (event != 0)
     {
-        unk28->Stop(1);
-        unk48 = 0;
+        event->Stop(1);
+        playing = 0;
     }
 }
 
@@ -1061,14 +1061,14 @@ void EC::Cutscene::Actor::ActionSound::Stop()
 // FUNCTION: 0x007CD2F0
 void EC::Cutscene::Actor::ActionSound::SetPaused(bool paused)
 {
-    if (unk28 != 0)
+    if (event != 0)
     {
         if (paused)
         {
-            unk28->Pause();
+            event->Pause();
             return;
         }
-        unk28->Resume();
+        event->Resume();
     }
 }
 
@@ -2357,14 +2357,14 @@ void EC::Cutscene::Actor::ActionSetGore::Update(float dt, float tLocal)
     CCCreature *creature = actor->GetMappedCreature();
     if (creature != 0 && creature->appearance != 0)
     {
-        creature->appearance->SetGore(unk28);
+        creature->appearance->SetGore(gore);
         creature->ApplyGoreLevel(creature->appearance);
         return;
     }
     AnimBase *entity = actor->GetEntity();
     if (entity != 0)
     {
-        SetModelGoreThreshold(static_cast<AnimBaseWield *>(entity), unk28);
+        SetModelGoreThreshold(static_cast<AnimBaseWield *>(entity), gore);
     }
 }
 
@@ -3830,11 +3830,11 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
     {
         if (idx >= curves.size())
             break;
-        if (CurveAt(idx)->HasVertices() && unk28)
+        if (CurveAt(idx)->HasVertices() && event)
         {
             EclipsePrivate::ParamInfo info;
             float v = EvalCurve(idx, tLocal);
-            if (unk28->GetParameterInfoByIndex(idx, &info))
+            if (event->GetParameterInfoByIndex(idx, &info))
             {
                 float val = (float)((v + 100.0) / 100.0);
                 if (val > info.rangeMax)
@@ -3842,17 +3842,17 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
                 if (val < info.rangeMin)
                     val = info.rangeMin;
                 info.value = val;
-                unk28->SetParameterByIndex(idx, &info);
+                event->SetParameterByIndex(idx, &info);
             }
         }
         ++idx;
     }
     if (tLocal < 0.001 && tLocal - dt <= 0.0)
     {
-        if (unk28 && !unk28->IsPlaying(1))
-            unk48 = 0;
+        if (event && !event->IsPlaying(1))
+            playing = 0;
     }
-    if (unk28 && !unk28->IsPlaying(1) && !unk48)
+    if (event && !event->IsPlaying(1) && !playing)
     {
         CutscenePlayer *player = actor->player;
         if (player->state == 5)
@@ -3860,15 +3860,15 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
             if (player->clock < stop && !player->seekMode)
             {
                 float d = player->clock - start;
-                unk48 = unk28->Start(0, true);
+                playing = event->Start(0, true);
                 float zero = 0.0f;
                 if (d > zero)
-                    unk28->SetPlaybackPositionMs((unsigned long long)(__int64)(d * 1000.0));
+                    event->SetPlaybackPositionMs((unsigned long long)(__int64)(d * 1000.0));
             }
         }
         else
         {
-            unk48 = unk28->Start(0, true);
+            playing = event->Start(0, true);
         }
     }
 }
@@ -5258,22 +5258,22 @@ void EC::Cutscene::Actor::Action::LoadCurves(Gff4::StructReader *gffStruct)
 // FUNCTION: 0x007D91A0
 EC::Cutscene::Actor::ActionSound::~ActionSound()
 {
-    if (unk28 != 0)
+    if (event != 0)
     {
-        SoundEventInstance *local = unk28;
+        SoundEventInstance *local = event;
         Emitter *em = &actor->soundEmitter;
         em->instances.RemoveValue(local);
         if (actor->player->skipped == 0)
         {
-            unk28->PinProject(true);
+            event->PinProject(true);
         }
         else
         {
-            if (unk28 == 0)
+            if (event == 0)
                 goto done;
-            delete unk28;
+            delete event;
         }
-        unk28 = 0;
+        event = 0;
     }
 done:;
 }
@@ -5642,22 +5642,22 @@ bool EC::Cutscene::Actor::SnapToWalkmesh(float *position)
 EC::Cutscene::Actor::ActionSound::ActionSound(Gff4::StructReader *reader, EC::Cutscene::Actor *actor)
     : Action(reader, actor)
 {
-    unk28 = 0;
-    unk48 = 0;
-    unk2C = reader->ReadWStringById(0x1626, ECBase::ECString());
-    if (unk2C.size() != 0)
+    event = 0;
+    playing = 0;
+    eventPath = reader->ReadWStringById(0x1626, ECBase::ECString());
+    if (eventPath.size() != 0)
     {
-        ECBase::ECString sub = unk2C.CheckedSubstring(0, unk2C.find(L'/', 0));
+        ECBase::ECString sub = eventPath.CheckedSubstring(0, eventPath.find(L'/', 0));
         this->actor->player->LoadSoundProject(sub);
-        unk28 = new SoundEventInstance();
-        if (!unk28->Resolve(unk2C, false, false, 0) && unk28 != 0)
+        event = new SoundEventInstance();
+        if (!event->Resolve(eventPath, false, false, 0) && event != 0)
         {
-            delete unk28;
-            unk28 = 0;
+            delete event;
+            event = 0;
         }
-        if (unk28 != 0)
+        if (event != 0)
         {
-            this->actor->soundEmitter.AttachInstance(unk28);
+            this->actor->soundEmitter.AttachInstance(event);
         }
     }
 }
@@ -6269,7 +6269,7 @@ EC::Cutscene::Actor::ActionSetGore::ActionSetGore(Gff4::StructReader *gffStruct,
     float dflt = 0.0f;
     Gff4::StructReader *reader = gffStruct;
     Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x1676);
-    unk28 = reader->ReadFloat(field, &dflt);
+    gore = reader->ReadFloat(field, &dflt);
 }
 
 // From
