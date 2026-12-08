@@ -746,9 +746,9 @@ int SlotItemLocation::GetItemCount()
 
 template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
 
-static __forceinline void *OwnerIdOf(CCCreature *o)
+static __forceinline unsigned int OwnerIdOf(CCCreature *o)
 {
-    void *id = (void *)o->CGameObject_data.Get();
+    unsigned int id = o->CGameObject_data.Get();
     return id;
 }
 
