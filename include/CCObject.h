@@ -277,7 +277,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void ForScript_RemoveCommand(short commandId);               // 0x0073C9E0
     void ForScript_RemoveCommandByIndex(unsigned short param_1); // 0x0073CA90
     float GetAppliedFade();                                      // 0x00695140
-    int GetCommandByIndex(unsigned short param_1);               // 0x0073C6D0
+    Command *GetCommandByIndex(unsigned short param_1);            // 0x0073C6D0
     Command *GetCurrentCommand();                                // 0x0073C5F0: [[this+0x2DC]],
                                                                  // CurrentActionQueue::command
     int GetCurrentCommandType();                                 // 0x0073C600

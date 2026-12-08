@@ -8550,7 +8550,7 @@ int ScriptCommand::CLEARCURRENTCOMMAND(int, int)
 int ScriptCommand::GETCOMMANDBYINDEX(int, int)
 {
     int objId;
-    int b = 0;
+    Command *b = 0;
     int idx = 0;
     CCObject *obj;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
@@ -8560,7 +8560,7 @@ int ScriptCommand::GETCOMMANDBYINDEX(int, int)
         return Scripting::VMError::StackUnderflow;
     if (obj != 0)
         b = obj->GetCommandByIndex((unsigned short)idx);
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)b) != 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, b) != 0)
         return 0;
     return Scripting::VMError::StackOverflow;
 }
