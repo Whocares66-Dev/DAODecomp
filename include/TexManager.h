@@ -14,11 +14,15 @@ namespace TexManager
 {
 // These fields are the fixed-width prefix of the DDS file header, including its
 // magic.
+struct DDSPixelFormat
+{
+    unsigned size, flags, fourCC, rgbBitCount, rMask, gMask, bMask, aMask;
+};
 struct DDSFileHeader
 {
     unsigned magic, size, flags, height, width, pitch, depth, mipCount;
     unsigned reserved1[11];
-    unsigned char pixelFormat[32]; // +0x4C, the DDS_PIXELFORMAT the Is* tests read
+    DDSPixelFormat pixelFormat;    // +0x4C
     unsigned caps[4];              // +0x6C
     unsigned reserved2;
 };
