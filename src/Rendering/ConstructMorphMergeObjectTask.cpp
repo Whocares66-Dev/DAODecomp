@@ -1258,7 +1258,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x005784A0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(ECBase::ECString *name, ECBase::ECString *name2, int a, int b, int c,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c,
                                                                           ECBase::ECString *name3, ECBase::ECString *variant)
 {
     ECBase::ECString *v = variant;
@@ -2027,7 +2027,7 @@ void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(void *han
 }
 
 // FUNCTION: 0x0057B370
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(ECBase::ECString *name, ECBase::ECString *objectName, int a3, int pool,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool,
                                                                         int w1, int w2, int w3, ECBase::ECString *replaceNode,
                                                                         ECBase::ECString *variant, void *lightmaps)
 {

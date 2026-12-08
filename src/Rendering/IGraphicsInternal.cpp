@@ -604,7 +604,7 @@ Graphics::ISceneInstance *Eclipse::IGraphicsInternal::CreateScene()
 // FUNCTION: 0x00527530
 void *Eclipse::IGraphicsInternal::CreateSceneCamera(ECBase::ECString *name)
 {
-    return new GraphicsStructures::SceneCamera(static_cast<const ECBase::ECString *>(name), false, 0);
+    return new GraphicsStructures::SceneCamera(name, false, 0);
 }
 
 // FUNCTION: 0x005275B0
@@ -999,15 +999,13 @@ void Eclipse::IGraphicsInternal::PresentRect(int a, int b, int c, int d, HWND__ 
 // FUNCTION: 0x00527EA0
 Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateDebugBox(Math::Vector4f *min, Math::Vector4f *max)
 {
-    return GraphicsStructures::CreateBoxPrimitive(static_cast<const Math::Vector4f *>(min),
-                                                  static_cast<const Math::Vector4f *>(max), false, -1, false, false,
-                                                  10.0f);
+    return GraphicsStructures::CreateBoxPrimitive(min, max, false, -1, false, false, 10.0f);
 }
 
 // FUNCTION: 0x00527ED0
 void *Eclipse::IGraphicsInternal::CreateDebugMesh(std::vector<float> *points)
 {
-    return GraphicsStructures::CreateTriangleMeshPrimitive(4, static_cast<std::vector<float> *>(points), 0, false);
+    return GraphicsStructures::CreateTriangleMeshPrimitive(4, points, 0, false);
 }
 
 // FUNCTION: 0x00527EF0
@@ -1018,16 +1016,13 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNode(const ECBase:
     {
         if (Multithreading::GetCurrentThreadId() == g_streamingThreadId)
         {
-            return static_cast<Graphics::IBaseObject *>(
-                GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectDirect(
-                    const_cast<ECBase::ECString *>(&model), const_cast<ECBase::ECString *>(&name), GetMaxInt(),
-                    ECMemory::GetCurrentPoolId(), a3, a4, a5, &g_emptyString, &g_emptyString, 0));
+            return GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectDirect(
+                &model, &name, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5, &g_emptyString, &g_emptyString,
+                0);
         }
     }
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
-    return static_cast<Graphics::IBaseObject *>(manager->CreateObjectFromArgs(const_cast<ECBase::ECString *>(&model),
-                                                                              const_cast<ECBase::ECString *>(&name), a3,
-                                                                              a4, a5, &g_emptyString, &g_emptyString));
+    return manager->CreateObjectFromArgs(&model, &name, a3, a4, a5, &g_emptyString, &g_emptyString);
 }
 
 // FUNCTION: 0x00527F90

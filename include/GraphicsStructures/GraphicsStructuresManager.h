@@ -58,10 +58,10 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     // blueprint (+0x68) and object (+0x78) arrays, calling each element's
     // footprint slot
     virtual void GetMemoryFootprint(int *total, int *other);
-    virtual Graphics::IBaseObject *CreateObjectFromArgs(ECBase::ECString *name, ECBase::ECString *name2, int a, int b, int c, ECBase::ECString *name3,
+    virtual Graphics::IBaseObject *CreateObjectFromArgs(const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c, ECBase::ECString *name3,
                                        ECBase::ECString *variant); // slot 2, 0x005784A0 (ret 0x1C)
     virtual Graphics::IBaseObject *CreateObject(ObjectParams *objectParams);    // slot 3, 0x00578340 (ret 4)
-    virtual Graphics::IBaseObject *CreateObjectDirect(ECBase::ECString *name, ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
+    virtual Graphics::IBaseObject *CreateObjectDirect(const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
                                      ECBase::ECString *replaceNode, ECBase::ECString *variant,
                                      void *lightmaps); // slot 4, 0x0057B370 (ret 0x28)
     virtual Graphics::IBaseObject *CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
