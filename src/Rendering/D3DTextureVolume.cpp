@@ -13,10 +13,6 @@
 #include "D3DDriver/ScratchTextureKey.h"
 #include <map>
 
-typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
-                                            unsigned usage, unsigned format, unsigned pool,
-                                            IDirect3DCubeTexture9 **ppCubeTexture, void **pSharedHandle);
-
 namespace D3DDriver
 {
 // FUNCTION: 0x008749C0
@@ -25,12 +21,6 @@ inline D3DTextureMixIn::~D3DTextureMixIn()
 }
 
 } // namespace D3DDriver
-
-typedef void *(__thiscall *ManagerVfn)(void *self);
-
-typedef void(__stdcall *LockFace5Fn)(void *self, unsigned, unsigned, unsigned, unsigned);
-
-typedef void(__stdcall *LockFace6Fn)(void *self, unsigned, unsigned, unsigned, unsigned, unsigned);
 
 inline unsigned CubeFaceFlags(unsigned a)
 {
@@ -108,8 +98,6 @@ void D3DDriver::D3DTextureCubeMap::BindToStageIfValid(int stage)
 // FUNCTION: 0x00874A90
 void D3DDriver::D3DTextureVolume::Lock(int level, void *box, void *lockedBox, unsigned int flags)
 {
-    typedef long(__stdcall * LockBoxFn)(IDirect3DVolumeTexture9 * self, unsigned int level, void *lockedBox, void *box,
-                                        unsigned int flags);
     unsigned int esi = (flags & 1) + (flags & 1);
     esi = esi | (flags & 0xc);
     esi = esi * 16;
@@ -120,19 +108,14 @@ void D3DDriver::D3DTextureVolume::Lock(int level, void *box, void *lockedBox, un
     esi = esi * 8;
     esi = esi | (flags & 2);
     esi = esi * 8;
-    void **vtbl = *(void ***)tex;
-    LockBoxFn fn = (LockBoxFn)vtbl[19];
-    fn(tex, level, lockedBox, box, esi);
+    tex->LockBox(level, static_cast<D3DLOCKED_BOX *>(lockedBox), static_cast<const D3DBOX *>(box), esi);
 }
 
 // From src/Rendering/0x00874AF0_D3DDriver_D3DTextureVolume_Unlock.cpp
 // FUNCTION: 0x00874AF0
 void D3DDriver::D3DTextureVolume::Unlock(int level)
 {
-    typedef long(__stdcall * UnlockBoxFn)(IDirect3DVolumeTexture9 * self, unsigned int level);
-    IDirect3DVolumeTexture9 *tex = this->d3dTexture;
-    UnlockBoxFn fn = (UnlockBoxFn)(*(void ***)tex)[20];
-    fn(tex, level);
+    this->d3dTexture->UnlockBox(level);
 }
 
 // From src/Rendering/0x00874B10_D3DDriver_D3DTexture2D_OnDeviceLost.cpp
@@ -176,9 +159,9 @@ void D3DDriver::D3DTexture2D::CreateDeviceTexture(IDirect3DDevice9 *device, int 
 void D3DDriver::D3DTextureCubeMap::CreateDeviceTexture(IDirect3DDevice9 *device, int, int)
 {
     unsigned lv = levels;
-    CreateCubeTextureFn fn = (CreateCubeTextureFn)(*(void ***)device)[25];
-    fn(device, edgeLength, lv, usage, format, 0, (IDirect3DCubeTexture9 **)&device, 0);
-    deviceTexture = (IDirect3DCubeTexture9 *)device;
+    IDirect3DCubeTexture9 *tex;
+    device->CreateCubeTexture(edgeLength, lv, usage, static_cast<D3DFORMAT>(format), D3DPOOL_DEFAULT, &tex, 0);
+    deviceTexture = tex;
 }
 
 // From
