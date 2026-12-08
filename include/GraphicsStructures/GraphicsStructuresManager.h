@@ -44,6 +44,7 @@ namespace GraphicsStructures
 {
 class ObjectParams;
 class Mesh;
+template <class T> class Array;
 class Morph;
 class ObjectBlueprint;
 class Object;
@@ -117,7 +118,8 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual void PurgeExpired();             // slot 27, 0x0057ABC0
     virtual void ExportObjectMeshXml(const ECBase::ECString *modelName, ECBase::ECString *dir,
                                      ECBase::ECString *name); // slot 28, 0x00577B70 (ret 0xC)
-    virtual void WriteMeshGroupXml(void *stream, ECBase::ECString *name, void *a1, void *a2, void *a3, void *a4, void *a5,
+    virtual void WriteMeshGroupXml(void *stream, ECBase::ECString *name, Array<Math::Point4f> *a1, Array<Math::Point4f> *a2,
+                                   Array<Math::Point4f> *a3, Array<Math::Point4f> *a4, Array<Array<Math::Point4f> > *a5,
                                    ECBase::ECDynArray<unsigned int> *a6); // slot 29, 0x00578B90 (ret 0x20)
     virtual void *OpenMeshXml(const ECBase::ECString &dir,
                               const ECBase::ECString &name); // slot 30, 0x005788B0 (ret 8)
