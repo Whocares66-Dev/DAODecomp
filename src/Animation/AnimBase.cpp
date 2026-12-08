@@ -40,8 +40,6 @@ template <> int ECBase::ECDynArray<ECBase::ECString>::IndexOf(const ECBase::ECSt
 template <> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
 template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
 template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-template <> WStringMap<void *>::WStringMap(void *);
-template <> WStringMap<void *>::~WStringMap();
 
 template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
 {
@@ -1217,20 +1215,20 @@ template <> void Map<int, AnimBase::ClipEventsEntry *>::DeleteValues()
 AnimClip *AnimBase::GetNodeById(unsigned int animId)
 {
     AnimClip *node = 0;
-    WStringMap<void *>::Map::iterator end;
+    WStringMap<AnimBase::TreeRecord *>::Map::iterator end;
     if (animId == 0)
         return 0;
     {
         Multithreading::ScopedLock lock(&mutex, true);
-        WStringMap<void *>::Map::iterator it;
+        WStringMap<AnimBase::TreeRecord *>::Map::iterator it;
         for (unsigned int i = 0; i < treeNames.InlineSize(); ++i)
         {
             const ECBase::ECString &name = treeNames[i];
-            WStringMap<void *> *records = &treeRecords;
+            WStringMap<AnimBase::TreeRecord *> *records = &treeRecords;
             it = records->map.find(name);
             end = records->map.end();
-            void *&value = it != end ? it->second : records->defaultValue;
-            TreeRecord *record = static_cast<TreeRecord *>(value);
+            TreeRecord *&value = it != end ? it->second : records->defaultValue;
+            TreeRecord *record = value;
             Map<int, AnimClip *> *cache;
             if (record && (cache = record->gadCache) != 0)
             {
@@ -1248,20 +1246,20 @@ AnimClip *AnimBase::GetNodeById(unsigned int animId)
 AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
 {
     ClipEventsEntry *entry = 0;
-    WStringMap<void *>::Map::iterator end;
+    WStringMap<AnimBase::TreeRecord *>::Map::iterator end;
     if (animId == 0)
         return 0;
     {
         Multithreading::ScopedLock lock(&mutex, true);
-        WStringMap<void *>::Map::iterator it;
+        WStringMap<AnimBase::TreeRecord *>::Map::iterator it;
         for (unsigned int i = 0; i < treeNames.InlineSize(); ++i)
         {
             const ECBase::ECString &name = treeNames[i];
-            WStringMap<void *> *records = &treeRecords;
+            WStringMap<AnimBase::TreeRecord *> *records = &treeRecords;
             it = records->map.find(name);
             end = records->map.end();
-            void *&value = it != end ? it->second : records->defaultValue;
-            TreeRecord *record = static_cast<TreeRecord *>(value);
+            TreeRecord *&value = it != end ? it->second : records->defaultValue;
+            TreeRecord *record = value;
             if (!record)
                 continue;
             Map<int, ClipEventsEntry *> *cache = record->eventsCache;
@@ -1313,8 +1311,8 @@ ECBase::ECString *AnimBase::FindTreeNameForClip(const ECBase::ECString *clipName
         Multithreading::ScopedLock lock(&mutex, true);
         for (unsigned int i = 0; i < treeNames.InlineSize(); ++i)
         {
-            unsigned char *r = (unsigned char *)treeRecords.GetOrDefault(TreeNameAt(treeNames, i));
-            if (r == 0 || r[0xc] == 0)
+            TreeRecord *r = treeRecords.GetOrDefault(TreeNameAt(treeNames, i));
+            if (r == 0 || r->isOverrideTree == 0)
             {
                 if (m->HasAnimationNode(*clipName, TreeNameAt(treeNames, i)))
                 {
@@ -2538,7 +2536,7 @@ inline bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<Animation
         treeRecords.Insert(s, rec);
         treeNames.push_back(s);
     }
-    TreeRecord *rec2 = static_cast<TreeRecord *>(treeRecords.GetOrDefault(s));
+    TreeRecord *rec2 = treeRecords.GetOrDefault(s);
     rec2->flags |= 1;
     Graphics::IBaseObject *m = modelLods->currentModel;
     if (m != 0)
@@ -2578,7 +2576,7 @@ bool AnimBase::AddTree(const ECBase::ECString &tree, unsigned int flags)
             treeNames.push_back(name);
         }
 
-        TreeRecord *record = static_cast<TreeRecord *>(treeRecords.GetOrDefault(name));
+        TreeRecord *record = treeRecords.GetOrDefault(name);
         record->isOverrideTree = (flags >> 4) & 1;
         bool loadTree = (flags & 1) && !(record->flags & 1);
         bool loadGad = (flags & 12) && !(record->flags & 12);
@@ -2681,7 +2679,7 @@ bool AnimBase::RemoveTree(const ECBase::ECString *tree, unsigned int flags)
         {
             name.resize(name.size() - 4);
         }
-        TreeRecord *rec = static_cast<TreeRecord *>(treeRecords.GetOrDefault(name));
+        TreeRecord *rec = treeRecords.GetOrDefault(name);
         if (rec != 0)
         {
             rec->flags &= ~flags;
@@ -2734,9 +2732,9 @@ AnimBase::~AnimBase()
 {
     struct Iter
     {
-        WStringMap<void *>::Map::iterator pos;
+        WStringMap<AnimBase::TreeRecord *>::Map::iterator pos;
         bool valid;
-        __forceinline bool Next(WStringMap<void *> *m)
+        __forceinline bool Next(WStringMap<AnimBase::TreeRecord *> *m)
         {
             ++pos;
             bool result;
@@ -2754,7 +2752,7 @@ AnimBase::~AnimBase()
     };
     Iter it;
     Multithreading::ScopedLock lock(&mutex, true);
-    WStringMap<void *> *map = &treeRecords;
+    WStringMap<AnimBase::TreeRecord *> *map = &treeRecords;
     if (!map->map.empty())
     {
         it.pos = map->map.begin();
