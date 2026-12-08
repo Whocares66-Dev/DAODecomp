@@ -252,6 +252,71 @@ counts and call direction, CCTrigger's and ScriptCommand's from class interleavi
 extern global used by one function of another object reads as that object's item; initializer slots are therefore
 not used as proofs (their owners come from the globals' first users).
 
-Not done: inlining of non-inline functions as a same-unit proof (needs our sources' inline/non-inline knowledge),
-.CRT$XCU unit-block parsing (k live, k zeros per template static) as a per-object item, and `tools/emit_order.py`
-as supporting evidence.
+Since (309d988091): a member of a ledger global is that global's item, and a window left without a free position
+refutes the data proofs that closed it: 5,615 impossible (.bss 1,433 -> 910). The forced cuts depend on tu_map's name
+classifier (`neutral()`; without it 191 instead of 41), so new same-object kinds are validated against them only as
+one check among several.
+
+### Exe-derived evidence kinds, round 2 (tc15/tu_evidence)
+
+Every candidate kind is a set of same-object claims (lo, hi) checked by `Solve.same_object_check` before use:
+contradicted by a debug-bucket edge or library change inside, a held-out known cut inside (`HELD_OUT`: Fesl,
+CNetLayer, CCTrigger, LookAt/PartConfig, ScriptCommand, DAThreadManager), users of two `__FILE__` strings inside, or a
+window that must hold a cut (markers, `__FILE__` pairs, identical copies) left without a free position. A kind with any
+contradiction is not applied; `python tools/tu_bounds.py --evidence` measures the rejected ones again
+(build/tu/evidence.json).
+
+Fix first: the `.data` region ended at the section's file-aligned raw size, so the first .bss globals
+(0x00C1D024..0x00C1E000, ECDynArray `s_default`s and the first objects' dynamic statics) were read as .data. It now
+ends at the last initialized byte. No proof changed; one more marker window (0x00A6DDB0..0x00A6E4E0) became valid.
+
+Adopted, **exact-owner section order** (`Solve.order_merges`). Items whose object is certain, not read from users: a
+dynamic initializer (.text$yc) is its object's own code; an atexit thunk (.text$yd) or EH handler stub (.text$x)
+referenced by exactly one function was compiled with it (a COMDAT function's thunk and stub are its first definer's,
+like the function); the static a thunk destroys (`mov ecx, offset x; jmp ~X`) is defined by the thunk's unit. Every
+section is laid out in the one object order, so `owner(item) <= owner(next item)` along .text$yc, .text$yd, .text$x,
+.bss and .data, and `F <= next F` along main .text. A strongly connected component of these relations is one object;
+one holding main functions F1 < F2 makes every position between them impossible. The cycles close because inside an
+object the thunks and the statics are not in code order (thunks: 43 out-of-code-order pairs; .bss/.data statics in
+name-hash/definition order).
+- Owned items 5,773 (3,762 EH stubs of main functions, 23 of initializers; 444 thunks of main functions, 594 of
+  initializers; 950 destroyed statics). 25 cycles, 0 contradictions, 1,837 positions not covered by code proofs,
+  net +1,572 impossible. Of these the stubs and thunks alone give 624, the .text$yc order 37 more, the statics 911.
+- Held-out: ScriptCommandCore+ScriptCommand (0x0064DC00..0x00679670) goes from 699 to 130 of 700 positions
+  unconstrained, all inside it; no claim crosses a held-out cut. EA 1.05: the 41 mappable thunk inversions recur
+  (their functions' thunks are out of code order there too).
+- Multi-file cycles (leads for restoration, not moves): 0x0062F410..0x006334F0 (CCParty.cpp 88, CCCreature.cpp 6,
+  PartyTacticEntry.cpp 1), 0x0069FDB0..0x006C1E30 (CCCreature.cpp 475, DefaultSet_CCCreature.cpp 2),
+  0x00616B80..0x00616C70 (LoadGameMessage.cpp 4, CameraRig.cpp 1).
+- Residual risk, not seen: a COMDAT function whose thunk was kept from an earlier object whose referencing code was
+  then removed (the thunk would sit in another run than the function).
+
+Rejected (each contradicted; numbers from `--evidence`):
+- **Inlining / callee body visible.** Under /Ob1 only `inline` functions are expanded, and a header-inline body is
+  visible in every unit, so an inlined (or register-knowledge) callee proves nothing about units unless its body was
+  visible in one unit only, which the exe cannot show: the only unfolded identical copies are EH-bearing header
+  COMDATs split by the /Z7 buckets (the bucket table is derived from them), not statics. Measured with the same fact
+  read from register use (a caller relying on its callee keeping ecx): 217 claims, contradicted by 63 bucket edges,
+  72 library changes, 86 held-out cuts, 72 `__FILE__` pairs, 92 windows.
+- **.CRT$XCU blocks.** 3,098 slots: 713 live, 2,385 zero, 179 live runs. The live slots are in exactly .text$yc order
+  (0 out of order), so the initializer order is already in the adopted kind; a zero slot has no owner, and a live slot
+  after zeros may be a template static's slot of the same object (its first definer), so zero runs do not delimit
+  objects (Fesl core's nine slots share one live run with Scaleform's and the renderer's).
+- **tools/emit_order.py**: it compiles our sources (the c1 list comes from our units' `cl /E`); not exe evidence.
+- **Private copies of read-only data** (duplicated .rdata contents, strings and code-pointer tables excluded, the
+  most-used copy of each value dropped as a possible pooled literal): scalars 32 claims, other 6, both contradicted
+  (`__FILE__` pairs, held-out cuts, windows): extern globals with equal values (`g_lineOfSightEyeHeight` used by
+  ScriptCommand and ClientScriptCommand, `g_invalidTeamId`) read like per-unit copies. **Replicated header statics**
+  (initializers identical but for their own global): 10 claims, contradicted (a generic zeroing initializer shared by
+  unrelated globals).
+- **String pool / float pools**: under /GF every literal is a COMDAT (no code-referenced string in .data); `__real`
+  constants are pooled (the most-used copy of each value spans many objects).
+- **Compile switches per function**: all 7,948 EH FuncInfos are version 0x19930522 with EHFlags 1 except
+  LogitechLCD's 26 (EHFlags 0, already a library); every EH stub checks the EH cookie; 0 switches inside a library
+  run. Function alignment differs only for catch funclets, CRT and import thunks. `_ftol2` vs `_ftol2_sse` is the
+  64- vs 32-bit conversion, not a flag.
+
+Totals now: 33,625 positions; 7,187 impossible (conventions 3,445, `__FILE__` 883, order 1,837, .data 377, .bss 645);
+41 forced (9 debug bucket, 30 library, 2 marker); 26,398 unconstrained; 3 conflicts (CRT, unchanged). PROVEN objects
+(both ends forced, no free position inside) still 2. Maximal runs of adjacent functions with every position between
+them impossible: 131 runs of 2+ functions holding 7,318 functions (was 111 / 5,726), largest 765.
