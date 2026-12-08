@@ -957,8 +957,7 @@ bool CCParty::IsPerceivingHostiles()
     bool found = false;
     for (unsigned i = 0; i < activePartyIds.InlineSize(); ++i)
     {
-        unsigned int *elem = (i < activePartyIds.InlineSize()) ? activePartyIds.RawFirst() + i
-                                                               : &ECBase::ECDynArray<unsigned int>::s_default;
+        unsigned int *elem = &activePartyIds[i];
         CCCreature *creature = g_clientExoApp->GetCreatureById(*elem);
         if (creature && creature->IsPerceivingHostiles())
         {
@@ -1188,8 +1187,7 @@ void CCParty::RefreshMembers()
     unsigned int count = activePartyIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        unsigned int *elem = (i < activePartyIds.InlineSize()) ? activePartyIds.RawFirst() + i
-                                                               : &ECBase::ECDynArray<unsigned int>::s_default;
+        unsigned int *elem = &activePartyIds[i];
         CCCreature *c = g_clientExoApp->GetCreatureById(*elem);
         if (c != 0)
         {
@@ -1204,8 +1202,7 @@ void CCParty::RemoveMembersAreaEntries()
     unsigned int count = activePartyIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        unsigned int *elem = (i < activePartyIds.InlineSize()) ? activePartyIds.RawFirst() + i
-                                                               : &ECBase::ECDynArray<unsigned int>::s_default;
+        unsigned int *elem = &activePartyIds[i];
         CCCreature *c = g_clientExoApp->GetCreatureById(*elem);
         if (c != 0)
         {
@@ -2674,14 +2671,7 @@ bool CCParty::AppendToSelection(unsigned int id, int unused)
 
 static __forceinline CCCreature *&GetSelElem(ECBase::ECDynArray<CCCreature *> *sel, unsigned int i)
 {
-    CCCreature **p = sel->RawFirst();
-    unsigned int count = p ? (unsigned int)(sel->RawLast() - p) : 0;
-    if (i < count)
-    {
-        _ReadWriteBarrier();
-        return p[i];
-    }
-    return ECBase::ECDynArray<CCCreature *>::s_default;
+    return (*sel)[i];
 }
 
 // FUNCTION: 0x00635630
@@ -2879,27 +2869,10 @@ void CCParty::GetSelectionFiltered(unsigned int flags, std::vector<CCCreature *>
     ECBase::ECDynArray<CCCreature *> *sel = selectedCreatures.GetValueAddress();
     for (unsigned i = 0; i < ((std::vector<unsigned int> *)sel)->size(); ++i)
     {
-        CCCreature **p = sel->RawFirst();
-        CCCreature **a;
-        if (i < (p ? (unsigned int)(sel->RawLast() - p) : 0))
-        {
-            _ReadWriteBarrier();
-            a = p + i;
-        }
-        else
-        {
-            a = &ECBase::ECDynArray<CCCreature *>::s_default;
-        }
+        CCCreature **a = &(*sel)[i];
         if (*a)
         {
-            if (i < (p ? (unsigned int)(sel->RawLast() - p) : 0))
-            {
-                a = sel->RawFirst() + i;
-            }
-            else
-            {
-                a = &ECBase::ECDynArray<CCCreature *>::s_default;
-            }
+            a = &(*sel)[i];
             if (!(flags & (*a)->GetEffectsFlags()))
                 out->push_back(GetSelElem(sel, i));
         }
@@ -3020,8 +2993,7 @@ void CCParty::SelectFirstControllable()
     unsigned int i = 0;
     while (i < activePartyIds.InlineSize())
     {
-        unsigned int *q = i < activePartyIds.InlineSize() ? activePartyIds.RawFirst() + i
-                                                          : &ECBase::ECDynArray<unsigned int>::s_default;
+        unsigned int *q = &activePartyIds[i];
         CCCreature *c = g_clientExoApp->GetCreatureById(*q);
         if (c != 0 && c->controllable != 0 && c->IsDead() == 0)
         {

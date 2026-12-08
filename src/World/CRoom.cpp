@@ -81,9 +81,7 @@ static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBas
 
 static __forceinline unsigned int &RoomVisAt(ECBase::ECDynArray<unsigned int> &v, unsigned int n)
 {
-    if (n < v.InlineSize())
-        return v.CheckedAt(n);
-    return ECBase::ECDynArray<unsigned int>::s_default;
+    return v[n];
 }
 
 // Keep indexed access inline when Unload calls vector::size out of line.

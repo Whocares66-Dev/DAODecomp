@@ -818,7 +818,7 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
     for (unsigned int index = 0; index < nodes->size(); ++index)
     {
         Graphics::IRenderableNode **entry =
-            index < nodes->InlineSize() ? &nodes->CheckedAt(index) : &RenderableNodes::s_default;
+            &(*nodes)[index];
         RemoveNode(*entry);
     }
 }

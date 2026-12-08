@@ -2903,12 +2903,7 @@ void GUI::GUIPaperdoll::SetSkinTone(float value)
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
     unsigned idx = (unsigned)skinTone;
     ECBase::ECString *src;
-    if (idx < cfg->skinTones.InlineSize())
-        src = &cfg->skinTones.RawFirst()[idx];
-    else
-        src = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-
-    ECBase::ECDynArray<ECBase::ECString> *arr = &morphRecipe->names2;
+    src = &cfg->skinTones[idx];ECBase::ECDynArray<ECBase::ECString> *arr = &morphRecipe->names2;
     ECBase::ECString *dst;
     if (!arr->empty())
         dst = &arr->CheckedAt(0);

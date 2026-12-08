@@ -82,9 +82,7 @@ SoundOcclusionCache::SoundOcclusionCache() : hits(0)
 static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                            unsigned int i)
 {
-    if (i < hits.InlineSize())
-        return hits.CheckedAt(i);
-    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
+    return hits[i];
 }
 extern CRules *g_rules;
 

@@ -467,10 +467,7 @@ static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArra
 static inline OnlineFeatures::Achievement &AchievementAtBarrier(
     ECBase::ECDynArray<OnlineFeatures::Achievement> &arr, const unsigned int &i)
 {
-    if (!arr.RawFirst() || i >= arr.InlineSize())
-        return ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
-    _ReadWriteBarrier();
-    return arr.RawFirst()[i];
+    return arr[i];
 }
 
 static inline AddInRecord &UncheckedRecord(ECBase::ECDynArray<AddInRecord> &arr, unsigned int i)

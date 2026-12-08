@@ -140,18 +140,12 @@ template <class T> static __forceinline unsigned int UncheckedBoundsSize(const E
 
 template <class T> static inline T &UncheckedBoundsAt(const ECBase::ECDynArray<T> *arr, unsigned int i)
 {
-    if (i < UncheckedBoundsSize(arr))
-    {
-        T *base = arr->RawFirst();
-        _ReadBarrier();
-        return base[i];
-    }
-    return ECBase::ECDynArray<T>::s_default;
+    return (*const_cast<ECBase::ECDynArray<T> *>(arr))[i];
 }
 
 template <class T> static inline T &AtRef(ECBase::ECDynArray<T> &a, unsigned int i)
 {
-    return (a.RawFirst() == 0 || !(i < a.InlineSize())) ? ECBase::ECDynArray<T>::s_default : a.RawFirst()[i];
+    return a[i];
 }
 
 static inline unsigned ObjectIdOf(CCObject *object)
@@ -2509,14 +2503,7 @@ void Journal::CompletePlotGroup(const ECBase::ECString &groupName, bool postEven
         }
         if (*(*p)->name.GetValueAddress() == groupName)
         {
-            if (i < ids.InlineSize())
-            {
-                p = ids.RawFirst() + i;
-            }
-            else
-            {
-                p = &ECBase::ECDynArray<JournalEntry *>::s_default;
-            }
+            p = &ids[i];
             CompletePlot(*(*p)->resRef.GetValueAddress(), postEvent);
         }
     }

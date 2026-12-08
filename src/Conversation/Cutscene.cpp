@@ -122,9 +122,7 @@ static __forceinline float RoundFloat(volatile float x)
 static __forceinline Math::CollisionOutputParameter *ElemAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &v,
                                                             unsigned int i)
 {
-    if (i < v.InlineSize())
-        return &v.CheckedAt(i);
-    return &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
+    return &v[i];
 }
 
 static __forceinline float MaxHeight(float a, float b)
@@ -146,14 +144,6 @@ static __forceinline unsigned char GetFlagByte(const Math::CollisionOutputParame
 {
     unsigned int f = *(const unsigned int *)(const float *)&e->collisionMask;
     return (unsigned char)(f >> 24);
-}
-
-static __forceinline EC::Cutscene::Actor::ClipRecord *ClipAt(ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord> &arr,
-                                                             unsigned int i)
-{
-    if (i < arr.InlineSize())
-        return &((EC::Cutscene::Actor::ClipRecord *volatile &)arr.RawFirstRef())[i];
-    return &ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::s_default;
 }
 
 static __forceinline unsigned int &CrustAt(const std::vector<unsigned int> &values, unsigned int i)
@@ -696,61 +686,6 @@ template <>
 EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue
     ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::s_default =
         EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue();
-
-static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
-{
-
-    if (i < keys.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return (Key *)((char *)keys.RawFirst() + off);
-    }
-    return &ECBase::ECDynArray<Key>::s_default;
-}
-
-static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
-{
-
-    if (i < keys.InlineSize())
-    {
-        _ReadWriteBarrier();
-        Key *found = (Key *)((char *)keys.RawFirst() + off);
-
-        return found;
-    }
-
-    return &ECBase::ECDynArray<Key>::s_default;
-}
-
-static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
-{
-    if (i < keys.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return (Key *)((char *)keys.RawFirst() + off);
-    }
-    return &ECBase::ECDynArray<Key>::s_default;
-}
-
-static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
-{
-
-    if (parameters.RawFirst() == 0 || j >= (unsigned)(parameters.RawLast() - parameters.RawFirst()))
-        return &ECBase::ECDynArray<ParameterValue>::s_default;
-    _ReadWriteBarrier();
-    return (ParameterValue *)((char *)parameters.RawFirst() + off);
-}
-
-static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
-{
-
-    if (j < parameters.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return (ParameterValue *)((char *)parameters.RawFirst() + off);
-    }
-    return &ECBase::ECDynArray<ParameterValue>::s_default;
-}
 
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70
@@ -4195,23 +4130,21 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal
     effect->SetEnabled(ac->master != 0 || ac->player->cameraActor == actor);
 
     unsigned i = 0;
-    int off = 0;
-    for (; i < keys.InlineSize(); i++, off += 12)
+    for (; i < keys.InlineSize(); i++)
     {
-        Key *valueKey = DefaultAt(keys, i, off);
+        Key *valueKey = &keys[i];
         float value = valueKey->def;
-        if (KeyAtUncached(keys, i, off)->curve != -1)
+        if (keys[i].curve != -1)
         {
-            value = EvalCurve(KeyAt(keys, i, off)->curve, tLocal);
+            value = EvalCurve(keys[i].curve, tLocal);
         }
-        KeyAt(keys, i, off)->res->SetValue(value);
+        keys[i].res->SetValue(value);
     }
 
     unsigned j = 0;
-    int off2 = 0;
-    for (; j < parameters.InlineSize(); j++, off2 += 24)
+    for (; j < parameters.InlineSize(); j++)
     {
-        ParameterValue p = *ParamAt(parameters, j, off2);
+        ParameterValue p = parameters[j];
         for (int k = 0; k < 4; k++)
         {
             int c = p.curve[k];
@@ -4219,7 +4152,7 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal
                 p.v[c] = EvalCurve(c, tLocal);
         }
         Math::VectorUA4f tmp(p.v);
-        ParamAtTarget(parameters, j, off2)->target->value.Math::VectorUA4f::VectorUA4f(&tmp);
+        parameters[j].target->value.Math::VectorUA4f::VectorUA4f(&tmp);
     }
 
     if (timeResource != 0)
@@ -4261,7 +4194,7 @@ void EC::Cutscene::Actor::RemoveAnimationsNotCovering(volatile float time)
     unsigned int i = 0;
     while (i < clipRecords.InlineSize())
     {
-        ClipRecord *r = ClipAt(clipRecords, i);
+        ClipRecord *r = &clipRecords[i];
         double start = r->f38;
         double t = time;
         if (!(t < start || t >= r->f3c))
@@ -5804,8 +5737,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
         Renderer::FrameBufferEffect *current = *slot;
         if (name == current->name)
         {
-            effect = *(i < loaded.InlineSize() ? loaded.RawFirst() + i
-                                               : &ECBase::ECDynArray<Renderer::FrameBufferEffect *>::s_default);
+            effect = loaded[i];
             loaded.RemoveAt(i);
             break;
         }

@@ -30,11 +30,7 @@ static inline void SetHeraldryTexture(const ECBase::ECString &name,
                                              const ECBase::ECString &heraldryMap)
 {
     Graphics::IRenderableNode **pp;
-    if (!list.RawFirst() || i >= list.InlineSize())
-        pp = &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
-    else
-        pp = list.RawFirst() + i;
-    Graphics::IRenderableNode *obj = *pp;
+    pp = list.GetOrDefault(i);Graphics::IRenderableNode *obj = *pp;
     obj->GetMaterialInstance()->SetTextureParameter(name, heraldryMap);
 }
 
@@ -602,9 +598,7 @@ bool AnimBaseWield::ApplyWeaponTint(TintBlock *tint, unsigned char slot)
             weapon->GetNodesOfKind(1, &list);
             for (unsigned int i = 0; i < list.InlineSize(); ++i)
             {
-                Graphics::IRenderableNode **p = i < list.InlineSize()
-                                                    ? &list.CheckedAt(i)
-                                                    : &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
+                Graphics::IRenderableNode **p = &list[i];
                 SetTintMaskColors(*p, tint);
             }
         }

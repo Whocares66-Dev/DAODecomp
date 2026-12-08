@@ -52,37 +52,23 @@ template <class T> static inline T *ElemAt(ECBase::ECDynArray<T> *a, unsigned in
 
 template <class T> static inline T **DynAtOrDefault(ECBase::ECDynArray<T *> &arr, unsigned int i)
 {
-    return (i < arr.InlineSize()) ? (arr.RawFirst() + i) : &ECBase::ECDynArray<T *>::s_default;
+    return &arr[i];
 }
 
 static __forceinline ECBase::ECString *getSub(AddInItem *it, unsigned j)
 {
     ECBase::ECDynArray<PRCItem> &entries = it->v1c0;
-    if (j < entries.InlineSize())
-    {
-        if (!(j < entries.InlineSize()))
-            _invalid_parameter_noinfo();
-        return &entries.RawFirst()[j].name;
-    }
-    return &ECBase::ECDynArray<PRCItem>::s_default.name;
+    return &entries[j].name;
 }
 
 static __forceinline AddInItem *getOffer(ECBase::ECDynArray<AddInItem> *arr, unsigned i)
 {
-    if (i < arr->InlineSize())
-        return &arr->ElementAt(i);
-    return &ECBase::ECDynArray<AddInItem>::s_default;
+    return &(*arr)[i];
 }
 
 static inline AddInRecord *getRecord(ECBase::ECDynArray<AddInRecord> *mgr, unsigned i)
 {
-    if (i < mgr->InlineSize())
-    {
-        if (!(i < mgr->InlineSize()))
-            _invalid_parameter_noinfo();
-        return &mgr->RawFirst()[i];
-    }
-    return &ECBase::ECDynArray<AddInRecord>::s_default;
+    return &(*mgr)[i];
 }
 
 namespace Online

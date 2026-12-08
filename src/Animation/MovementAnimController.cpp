@@ -944,17 +944,7 @@ void MovementAnimController::UpdatePlayRate()
         unsigned count = arr->InlineSize();
         for (unsigned i = 0; i < count; ++i)
         {
-            // the start re-read for the element, as the exe reads it
-            ECBase::ECString *first = *(ECBase::ECString *volatile *)&arr->RawFirstRef();
-            const ECBase::ECString *name;
-            if (first == 0 || i >= (unsigned)(arr->RawLast() - first))
-            {
-                name = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-            }
-            else
-            {
-                name = *(ECBase::ECString *volatile *)&arr->RawFirstRef() + i;
-            }
+            const ECBase::ECString *name = &(*arr)[i];
             AnimBase *__restrict ab = data.animBase;
             ab->SetSpeed(name, ((volatile float &)rate), 0);
         }

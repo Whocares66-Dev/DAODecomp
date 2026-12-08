@@ -404,9 +404,7 @@ void ItemLocation::SaveItemList(Gff4::BlockRef *sb, unsigned int listId)
             {
                 Gff4::BlockRef elem;
                 list.GetStructListElement(&elem, i);
-                CCItem *const *savedItem = items.RawFirst() != 0 && i < items.InlineSize()
-                                               ? items.RawFirst() + i
-                                               : &ECBase::ECDynArray<CCItem *>::s_default;
+                CCItem *const *savedItem = items.GetOrDefault(i);
                 CCItem *item = *savedItem;
                 item->SaveToStruct(&elem);
                 ItemLocationKey key = FindItemLocationOrInvalid(item);

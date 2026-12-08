@@ -22,10 +22,7 @@ static inline unsigned CountObserved(const ECBase::ECDynArray<Messages::Observab
 static inline Messages::Observable *&GetObserved(ECBase::ECDynArray<Messages::Observable *> &observed,
                                                         unsigned index)
 {
-    if (observed.RawFirst() == 0 || index >= CountObserved(observed))
-        return ECBase::ECDynArray<Messages::Observable *>::s_default;
-    Messages::Observable **volatile *data = &observed.RawFirstRef();
-    return (*data)[index];
+    return observed[index];
 }
 
 // From src/Messaging/0x004E96B0_Messages_Observer_StopObserving.cpp

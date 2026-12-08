@@ -63,9 +63,7 @@ static inline void CopyElement(Gff4::BlockRef &destination, Gff4::BlockRef sourc
 
 template <class T> static inline T *TrailAt(ECBase::ECDynArray<T> &array, unsigned int index)
 {
-    if (index < array.InlineSize())
-        return &array.CheckedAt(index);
-    return &ECBase::ECDynArray<T>::s_default;
+    return &array[index];
 }
 
 // The array's out-of-line At for MapTrail elements.

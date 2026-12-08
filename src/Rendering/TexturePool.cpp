@@ -330,11 +330,7 @@ void TexManager::TexturePool::PreallocateTextures()
     {
         do
         {
-            Spec *spec;
-            if (i < specs.InlineSize())
-                spec = &((Spec *volatile &)specs.RawFirstRef())[i];
-            else
-                spec = &ECBase::ECDynArray<Spec>::s_default;
+            Spec *spec = &specs[i];
             unsigned k = 0;
             if (spec->count > 0)
             {

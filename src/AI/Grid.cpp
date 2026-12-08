@@ -514,9 +514,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                     unsigned int i)
 {
-    if (i < hits.InlineSize())
-        return hits.CheckedAt(i);
-    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
+    return hits[i];
 }
 
 inline bool HitBit(const Math::CollisionOutputParameter &h, int bit)

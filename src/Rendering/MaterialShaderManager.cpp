@@ -25,11 +25,7 @@ template <class T>
 static inline Multithreading::SynchSafePointer<T> &ShaderAtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<T> > &shaders, unsigned index)
 {
-    if (index < shaders.InlineSize())
-    {
-        return shaders.CheckedAt(index);
-    }
-    return ECBase::ECDynArray<Multithreading::SynchSafePointer<T> >::s_default;
+    return shaders[index];
 }
 
 bool g_forceSimplePixelShader;
@@ -140,16 +136,7 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
     unsigned count = vertexShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        VertexShaderPointer *shader;
-        if (i < vertexShaders.InlineSize())
-        {
-            shader = &vertexShaders.RawFirst()[i];
-            _ReadWriteBarrier();
-        }
-        else
-        {
-            shader = &VertexShaderArray::s_default;
-        }
+        VertexShaderPointer *shader = &vertexShaders[i];
         if (shader->IsValid())
         {
             int shaderTotal, shaderVideo;
@@ -162,15 +149,7 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
     count = pixelShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        PixelShaderPointer *shader;
-        if (i < pixelShaders.InlineSize())
-        {
-            shader = &pixelShaders.RawFirst()[i];
-        }
-        else
-        {
-            shader = &PixelShaderArray::s_default;
-        }
+        PixelShaderPointer *shader = &pixelShaders[i];
         if (shader->IsValid())
         {
             int shaderTotal, shaderVideo;

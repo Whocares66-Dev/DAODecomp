@@ -2171,11 +2171,7 @@ __forceinline unsigned int SliderArraySize(ECBase::ECDynArray<GUI::AppearanceSli
 inline GUI::AppearanceSlider<float> **SliderAt(ECBase::ECDynArray<GUI::AppearanceSlider<float> *> *arr,
                                                       unsigned i)
 {
-    if (i < arr->size())
-    {
-        return &arr->ElementAt(i);
-    }
-    return &ECBase::ECDynArray<GUI::AppearanceSlider<float> *>::s_default;
+    return &(*arr)[i];
 }
 
 inline void RefreshSliderAttr(SmartData::IAttribute *a)

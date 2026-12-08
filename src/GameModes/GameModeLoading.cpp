@@ -1169,9 +1169,7 @@ bool GameModeLoading::AcceptData(GameModeData *data)
 
 inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return a.s_default;
+    return a[n];
 }
 
 // From src/GameModes/0x006C6EE0_GameModeLoading_IsAnyObjectLoading.cpp

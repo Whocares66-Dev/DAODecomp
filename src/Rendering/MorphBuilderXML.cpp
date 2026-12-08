@@ -103,9 +103,7 @@ ECBase::ECString g_morphNameAttribute(L"Name");
 static inline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
     ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *> &arr, unsigned int i)
 {
-    if (i < arr.InlineSize())
-        return &arr.CheckedAt(i);
-    return &arr.s_default;
+    return &arr[i];
 }
 
 static __forceinline Graphics::MaterialObject *MakeMaterial(Graphics::GraphicsDriver *p)

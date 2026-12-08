@@ -127,12 +127,7 @@ extern ECBase::ECString g_emptyString;
 
 template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
 {
-    if (i < arr.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return *(T *)(i * sizeof(T) + (char *)arr.RawFirstRef());
-    }
-    return ECBase::ECDynArray<T>::s_default;
+    return arr[i];
 }
 
 template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
@@ -463,25 +458,15 @@ void CCModule::RunEventScripts(CScriptEvent *event)
 {
     RunEventScript(event, &eventScriptName, false);
     unsigned i = 0;
-    int off = 0;
     while (i < extraEventScriptNames.InlineSize())
     {
-        ECBase::ECString *p;
-        if (i < extraEventScriptNames.InlineSize())
-            p = (ECBase::ECString *)((char *)extraEventScriptNames.RawFirst() + off);
-        else
-            p = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+        ECBase::ECString *p = &extraEventScriptNames[i];
         if (p->size() != 0)
         {
-            ECBase::ECString *q;
-            if (i < extraEventScriptNames.InlineSize())
-                q = (ECBase::ECString *)((char *)extraEventScriptNames.RawFirst() + off);
-            else
-                q = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+            ECBase::ECString *q = &extraEventScriptNames[i];
             RunEventScript(event, q, false);
         }
         i++;
-        off += 0x1c;
     }
     if (event != 0)
     {
@@ -977,23 +962,17 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::v
     ECBase::ECString s = savedTag->Left(0x40);
     const wchar_t *str = s.c_str();
     unsigned i = FindTagIndex(str);
-    int off = i * 0x88;
     while (i < tagIndex.InlineSize() &&
-           (ECBase::ECString((i < tagIndex.InlineSize() ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
-                                                        : &ECBase::ECDynArray<TagIndexEntry>::s_default)
-                                 ->name)) == *tag)
+           (ECBase::ECString(tagIndex[i].name)) == *tag)
     {
-        TagIndexEntry *e = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
-                                                       : &ECBase::ECDynArray<TagIndexEntry>::s_default;
+        TagIndexEntry *e = &tagIndex[i];
         CCObject *obj = g_clientExoApp->GetObjectById(e->objectId);
         if (obj && obj->GetArea() == area)
         {
-            TagIndexEntry *e2 = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
-                                                            : &ECBase::ECDynArray<TagIndexEntry>::s_default;
+            TagIndexEntry *e2 = &tagIndex[i];
             out->push_back(*(const unsigned int *)&e2->objectId);
         }
         ++i;
-        off += 0x88;
     }
 }
 

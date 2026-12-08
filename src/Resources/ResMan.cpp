@@ -182,7 +182,7 @@ void ECResMan::ResMan::NotifySourceListeners(int event, void *source)
     unsigned count = dynArray.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ListenerFn &fn = i < dynArray.InlineSize() ? dynArray.RawFirst()[i] : ECBase::ECDynArray<ListenerFn>::s_default;
+        ListenerFn &fn = dynArray[i];
         fn(event, source);
     }
 }

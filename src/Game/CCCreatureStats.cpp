@@ -92,11 +92,7 @@ static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBas
 
 static inline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
 {
-    if (index < props.InlineSize())
-    {
-        return &props.CheckedAt(index);
-    }
-    return &ECBase::ECDynArray<CreatureProperty *>::s_default;
+    return &props[index];
 }
 
 static inline float LookupPropBase(CreatureProperties &props, unsigned int index)
@@ -1968,13 +1964,11 @@ void CCCreatureStats::ForScript_GetConditionedAbilities(std::vector<unsigned int
 {
     for (unsigned int i = 0; i < activeModalAbilities.InlineSize(); ++i)
     {
-        int *elem = (i < activeModalAbilities.InlineSize()) ? activeModalAbilities.RawFirst() + i
-                                                            : &ECBase::ECDynArray<int>::s_default;
+        int *elem = &activeModalAbilities[i];
         int r = ForScript_CanUseConditionedAbility(*elem, conditions, 0);
         if (r != 1)
         {
-            int *p = (i < activeModalAbilities.InlineSize()) ? activeModalAbilities.RawFirst() + i
-                                                             : &ECBase::ECDynArray<int>::s_default;
+            int *p = &activeModalAbilities[i];
             out->push_back(*(const unsigned int *)p);
         }
     }

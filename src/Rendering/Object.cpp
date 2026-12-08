@@ -409,34 +409,26 @@ class ILight;
 static __forceinline GraphicsStructures::ObjectNode *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::s_default;
+    return a[n];
 }
 
 static __forceinline Animation::ModelAnimationTree *&AtOrDefault(ECBase::ECDynArray<Animation::ModelAnimationTree *> &a,
                                                                  unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<Animation::ModelAnimationTree *>::s_default;
+    return a[n];
 }
 
 static __forceinline Animation::ModelAnimationTree::Entry &AtOrDefault(
     ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::s_default;
+    return a[n];
 }
 
 // This instantiation also has callers that use the out-of-line vector::size().
 static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(
     ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees, unsigned int index)
 {
-    if (trees.RawFirst() != 0 && index < trees.InlineSize())
-        return &trees.CheckedAt(index);
-    return &ECBase::ECDynArray<Animation::ModelAnimationTree *>::s_default;
+    return trees.GetOrDefault(index);
 }
 
 static __forceinline GraphicsStructures::ObjectNode **RangeBegin(
@@ -492,16 +484,12 @@ class ISceneInstance;
 static __forceinline Graphics::IRenderableNode **NodePtrAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes,
                                                            unsigned int i)
 {
-    if (i < nodes.InlineSize())
-        return &nodes.CheckedAt(i);
-    return &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
+    return &nodes[i];
 }
 
 __forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes, unsigned int i)
 {
-    if (i < nodes.InlineSize())
-        return nodes.CheckedAt(i);
-    return ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
+    return nodes[i];
 }
 
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty()
@@ -3473,14 +3461,7 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
         for (i = 0; i < count; ++i)
         {
             ExportValue *e;
-            if (i < exportValues.InlineSize())
-            {
-                e = exportValues.RawFirst() + i;
-            }
-            else
-            {
-                e = &ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
-            }
+            e = &exportValues[i];
             GetExportFootprint(*e, &sys, &oth);
             *ps += sys;
             *po += oth;

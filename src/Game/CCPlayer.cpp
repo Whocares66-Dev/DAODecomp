@@ -359,9 +359,7 @@ void CCPlayer::DestroyParty()
         {
             do
             {
-                unsigned int *idp = ids.RawFirst() != 0 && i < ids.InlineSize()
-                                        ? ids.RawFirst() + i
-                                        : &ECBase::ECDynArray<unsigned int>::s_default;
+                unsigned int *idp = ids.GetOrDefault(i);
                 CCCreature *c = g_clientExoApp->GetCreatureById(*idp);
                 if (c != 0)
                 {

@@ -2167,14 +2167,7 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
 
 static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
 {
-    const void *slot;
-    if (index < points.InlineSize())
-        slot = &points.CheckedAt(index);
-    else
-        slot = &ECBase::ECDynArray<Math::Vector4f *>::s_default;
-    Math::Vector4f *vertex;
-    memcpy(&vertex, slot, sizeof vertex);
-    return vertex;
+    return points[index];
 }
 
 // FUNCTION: 0x0074F650

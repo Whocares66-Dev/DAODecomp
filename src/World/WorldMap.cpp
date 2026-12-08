@@ -718,9 +718,7 @@ void WorldMap::ResolveMapConnections()
 
 inline MapObject *&MapAt(ECBase::ECDynArray<MapObject *> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return a.s_default;
+    return a[n];
 }
 
 // From src/World/0x00700EB0_WorldMap_FindMapByName.cpp

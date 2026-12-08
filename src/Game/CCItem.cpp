@@ -1754,15 +1754,7 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
     ECBase::ECDynArray<unsigned int> *slots = runeSlots.GetValueAddress();
     for (; i < slots->InlineSize(); ++i)
     {
-        unsigned int *runeId;
-        if (i < runeSlots.GetValueAddress()->InlineSize())
-        {
-            runeId = &runeSlots.GetValueAddress()->RawFirst()[i];
-        }
-        else
-        {
-            runeId = &ECBase::ECDynArray<unsigned int>::s_default;
-        }
+        unsigned int *runeId = &(*runeSlots.GetValueAddress())[i];
         CCItem *item = g_clientExoApp->GetItemById(*runeId);
         if (item)
             item->RemoveCreatedEffects(wearer, creatorId);
@@ -2405,10 +2397,7 @@ void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
     for (; j < runeSlots.GetValueAddress()->InlineSize(); ++j)
     {
         ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
-        unsigned int *first = rs->RawFirst();
-        unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
-                               ? (_ReadBarrier(), first[j])
-                               : ECBase::ECDynArray<unsigned int>::s_default;
+        unsigned int &id = (*rs)[j];
         CClientExoApp *app = g_clientExoApp;
         CCItem *item = app->GetItemById(id);
         if (item != 0)

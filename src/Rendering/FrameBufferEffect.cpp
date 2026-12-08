@@ -166,9 +166,7 @@ inline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 static inline Renderer::FrameBufferEffect *&AtOrDefault(ECBase::ECDynArray<Renderer::FrameBufferEffect *> &a,
                                                                unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<Renderer::FrameBufferEffect *>::s_default;
+    return a[n];
 }
 
 // FUNCTION: 0x0045D070 Renderer::FrameBufferInstruction::~FrameBufferInstruction
@@ -1407,7 +1405,7 @@ void Renderer::FrameBufferStage::Refresh()
     for (unsigned int i = 0; i < filters.size(); ++i)
     {
         FrameBufferFilter *const *p =
-            (i < filters.size()) ? filters.RawFirst() + i : &ECBase::ECDynArray<FrameBufferFilter *>::s_default;
+            &filters[i];
         (*p)->Refresh();
     }
 }
@@ -1428,7 +1426,7 @@ void Renderer::FrameBufferEffect::Refresh()
     for (unsigned int i = 0; i < stages.size(); ++i)
     {
         FrameBufferStage **p =
-            (i < stages.size()) ? stages.RawFirst() + i : &ECBase::ECDynArray<FrameBufferStage *>::s_default;
+            &stages[i];
         (*p)->Refresh();
     }
 }

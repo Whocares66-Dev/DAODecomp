@@ -1541,9 +1541,7 @@ bool GameModeExplore::CanMoveTo(World::RaycastHit *req)
 
 inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return a.s_default;
+    return a[n];
 }
 
 // FUNCTION: 0x0070C900

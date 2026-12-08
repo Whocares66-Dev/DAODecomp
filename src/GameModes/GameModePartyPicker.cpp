@@ -156,9 +156,7 @@ inline const unsigned int &ObjIdConstAt(const ECBase::ECDynArray<unsigned int> &
 
 inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return a.s_default;
+    return a[n];
 }
 
 extern CClientExoApp *g_clientExoApp;

@@ -71,13 +71,7 @@ static __forceinline const Vector3 &GetZeroVector()
 
 static __forceinline const ECBase::ECString &TreeNameAt(ECBase::ECDynArray<ECBase::ECString> &names, unsigned int i)
 {
-    ECBase::ECString *begin = names.RawFirstRef();
-    unsigned int count = begin == 0 ? 0 : (unsigned int)(names.RawLastRef() - begin);
-    if (i < count)
-    {
-        return *((ECBase::ECString *volatile &)names.RawFirstRef() + i);
-    }
-    return ECBase::ECDynArray<ECBase::ECString>::s_default;
+    return names[i];
 }
 
 static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wchar_t *extension)
@@ -2143,14 +2137,7 @@ bool AnimBase::StopClipGroup(ECBase::ECDynArray<ECBase::ECString> *clips)
                     do
                     {
                         ECBase::ECString *clip;
-                        if (v->RawFirst() == 0 || i >= v->InlineSize())
-                        {
-                            clip = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-                        }
-                        else
-                        {
-                            clip = (ECBase::ECString *volatile &)v->RawFirstRef() + i;
-                        }
+                        clip = (*v).GetOrDefault(i);
                         self->ReleaseClipAttachments(*clip);
                         ++i;
                     } while (i < v->size());
