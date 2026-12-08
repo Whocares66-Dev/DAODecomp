@@ -4,6 +4,7 @@ Used by tools/workgraph.py to tell a private copy of a class (a header redefinin
 an unrelated nested type of the same short name (GFxValueDataStream's `struct Entry`, SafePointerNameMap's `Node`).
 """
 
+import functools
 import re
 from collections import defaultdict
 
@@ -19,8 +20,22 @@ STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
 PREPROC = re.compile(r"^[ \t]*#[^\n]*(?:\\\n[^\n]*)*", re.M)
 
 # headers that are a third-party SDK's own: the classes they define are theirs, and they are never copies
-# (gfx/: the Scaleform GFx SDK; EASTL/, EABase/: EA's open-source template library, as tools/lint.py treats them)
+# (gfx/: the Scaleform GFx SDK, in include/; EASTL/, EABase/: EA's open-source template library, from third_party/src)
 SDK_DIRS = ("gfx/", "EASTL/", "EABase/")
+
+
+@functools.lru_cache(maxsize=None)
+def third_party_sdk_texts():
+    """{include name: text} of the SDK headers outside include/ (EASTL/, EABase/ in daodb.THIRD_PARTY_INCLUDE's
+    folders): they own the classes they define, as if they were in include/."""
+    import daodb
+
+    out = {}
+    for root in reversed(daodb.third_party_include()):  # the first folder on the include path wins
+        for d in SDK_DIRS:
+            for p in (root / d).rglob("*.h") if (root / d).is_dir() else ():
+                out[p.relative_to(root).as_posix()] = p.read_text(encoding="utf-8", errors="replace")
+    return out
 
 
 def is_sdk(rel):
@@ -64,7 +79,10 @@ def copies(texts):
     or either one global (a copy that dropped the owner's namespace, or wrapped a global class in its own).
     Pathfinding::Block is not a copy of Gff4::Block. Nested classes match only by exact qualified name.
     """
-    defs = {rel: definitions(t) for rel, t in texts.items()}
+    defs = {
+        rel: definitions(t)
+        for rel, t in {**third_party_sdk_texts(), **texts}.items()
+    }
     owners = defaultdict(set)  # qualified name -> owning headers
     by_short = defaultdict(
         set
@@ -103,4 +121,4 @@ def copies(texts):
                     found.add(q)
                     break
         out[rel] = sorted(found)
-    return out
+    return {rel: out[rel] for rel in texts}

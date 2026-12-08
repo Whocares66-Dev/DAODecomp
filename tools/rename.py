@@ -59,7 +59,7 @@ def clang_args():
             daocheck.MSVC / "SDK" / "Include",
         ]
         + daocheck.PHYSX_INCLUDE
-        + daocheck.TINYXML_INCLUDE
+        + daocheck.THIRD_PARTY_INCLUDE
     )
     args = [
         "--target=i686-pc-windows-msvc",

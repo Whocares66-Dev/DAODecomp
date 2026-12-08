@@ -89,9 +89,7 @@ REINTERPRET_CAST = re.compile(
 def code_files():
     for base in ("include", "src"):
         for p in sorted((ROOT / base).rglob("*")):
-            if p.suffix.lower() in (".h", ".hpp", ".cpp", ".c") and not p.relative_to(
-                ROOT
-            ).as_posix().startswith(("include/EASTL/", "include/EABase/")):
+            if p.suffix.lower() in (".h", ".hpp", ".cpp", ".c"):
                 yield p
 
 

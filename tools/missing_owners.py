@@ -27,7 +27,7 @@ roots = (
     [Path("include")]
     + list(daocheck.PHYSX_INCLUDE)
     + list(daocheck.FMOD_INCLUDE)
-    + list(daocheck.TINYXML_INCLUDE)
+    + list(daocheck.THIRD_PARTY_INCLUDE)
 )
 atl = daocheck.MSVC / "VC" / "atlmfc" / "include"
 if atl.is_dir():

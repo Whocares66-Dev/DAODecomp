@@ -301,10 +301,7 @@ def _sdk_include_dirs():
         for p in (FMOD / "api" / "inc", FMOD / "fmoddesignerapi" / "api" / "inc")
         if p.is_dir()
     ]
-    tinyxml = [
-        p for p in (daodb.third_party("src", "tinyxml-2.5.3", "tinyxml"),) if p.is_dir()
-    ]
-    return physx + fmod + tinyxml
+    return physx + fmod + daodb.third_party_include()
 
 
 DXSDK = Path(os.environ.get("DAO_DXSDK_ROOT", r"C:\toolchains\dxsdk-nov2007\x"))

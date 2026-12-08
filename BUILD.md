@@ -187,6 +187,7 @@ Open-source libraries compiled into `DAOrigins.exe` are **never checked into git
 third_party/
   dl/       # Downloaded upstream archives & ezlcd SDK checkout
   src/      # Extracted untouched upstream sources (referenced by build scripts & headers)
+    eastl-dao-59dbb36532c8/
     expat-1.95.7/
     ezlcd-g15ping/
     libjpeg-6b/
@@ -221,12 +222,50 @@ All 6 libraries are built with VC++ 2005 SP1 (flags in §3, plus the library-spe
 > - EZ LCD: the exe's wrapper (`lgLcdConnectContextExW`, `CEzLcdPage : CLCDManager`, virtual `CEzLcd`) is the Logitech G-series LCD SDK 3.x one (EX API); the g15ping fork is the older 1.x wrapper (no Ex API). No archive of the 3.x wrapper could be obtained (Logitech removed the LGS downloads), so the 4 differing functions stay.
 > - CRT: `libcmt` of KB971090 (identical to KB2538218's code; the SP1/RTM `libcmt` differs in 62 objects, and the exe agrees with KB971090 in 68 of 84 functions there against 26). The remaining differing names are mostly pairing noise (`_invoke_watson` exists twice in `invarg.obj`, the exe address is paired to both) plus `output.obj`/`open.obj` internals.
 
+### Header-Only Sources: EASTL and EABase
+
+FESL's containers are EA's open-source template library, EASTL, with its base headers EABase (BSD 3-clause licence;
+the notices are in the headers, and the 2016 revision's licence text is the tree's `LICENSE-electronicarts-EASTL`).
+Nothing is built from it: its headers are on the compile include path. The source is one pinned commit of the
+`dao-decomp` branch of the EASTL fork, fetched by `python tools/third_party/fetch_sources.py` (downloads the archive
+into `third_party/dl/eastl/`, checks the sha256, unpacks it with `tools/third_party/extract.py`):
+
+| `third_party/src/` folder | Source | Commit (`daodb.EASTL_COMMIT`) | Archive URL | Archive SHA-256 |
+|---|---|---|---|---|
+| `eastl-dao-59dbb36532c8` | `https://github.com/Whocares66-Dev/EASTL`, branch `dao-decomp` | `59dbb36532c825de81ceadacaa08325644631c24` | `https://github.com/Whocares66-Dev/EASTL/archive/59dbb36532c825de81ceadacaa08325644631c24.zip` | `cf6579019a761a56c7559287d99d1b8770b903822c007b0a8377262ddab1d995` |
+
+The branch starts from the original upstream, `https://github.com/paulhodge/EASTL` commit
+`b76917f2a8e6348a2dfd9068c4a2e5462ad31461` (EA's EASTL as published in 2010: vector, list, string, the fixed
+containers, red-black tree, hashtable, `fixed_string.h`), and adds two commits:
+
+1. **The revision the game was built with.** Two behaviours differ from the 2010 snapshot, and both are in EA's later
+   public EASTL:
+   - `allocate_memory`: an `EASTL_FORCE_INLINE` overload taking the container's alignment and offset as template
+     arguments (`allocator.h`), called by `vector.h`, `list.h`, `internal/red_black_tree.h` and
+     `internal/hashtable.h`. With the 2010 out-of-line four-argument template, VC++ 2005 emits `allocate_memory` as its
+     own function, which also references the aligned `allocate` overload; the exe has no such function.
+   - `fixed_map()`: the node pool is constructed on `mBuffer` directly, with no `mAllocator.reset(mBuffer)` afterwards,
+     as `ServiceHubImpl::ServiceHubImpl` (0x0042FE80) does.
+2. **Files taken unmodified from `https://github.com/electronicarts/EASTL` commit
+   `ef2dac0531b3cb2cc2a1ff68e5507adfb2579fbf`** (EASTL 3.0, BSD 3-clause): `include/EASTL/vector_map.h` (FESL uses
+   `eastl::vector_map`, which the 2010 snapshot lacks), `include/EASTL/initializer_list.h` (included by `vector_map.h`;
+   on VC++ 2005, which has no `std::initializer_list`, it supplies one) and `include/EABase/` (from
+   `test/packages/EABase/include/Common/EABase`, replacing the 2010 snapshot's older EABase), plus its `LICENSE` as
+   `LICENSE-electronicarts-EASTL`.
+
+Include order (`daodb.THIRD_PARTY_INCLUDE`, used by every compile and parse through `tools/pch_build.py`
+`include_dirs()`): the repository's `include/`, the compiler, platform and middleware SDKs, TinyXML, then the fork's
+`include/` (which has both `EASTL/` and `EABase/`), and the DirectX SDK last. The FESL units configure EASTL on the
+compile line: `/DEASTL_USER_DEFINED_ALLOCATOR` in their `// FLAGS:` line (the allocator's members are FESL's own, out
+of line).
+
 > `third_party/src` and `third_party/built` are kept read-only (`attrib +R /S /D`) so a stray recursive delete fails; clear it with `attrib -R /S /D third_party\src third_party\built` before a rebuild.
 
 Helper build scripts in `tools/third_party/`:
 - `python tools/third_party/build.py` — builds `zlib`, `libjpeg`, `tinyxml`, and `expat` variants
 - `python tools/third_party/build_nxustream.py` — builds `nxustream2-2.8.1-O2Ob1.lib`
 - `python tools/third_party/build_ezlcd.py g15ping` — builds `ezlcd-g15ping-O2.lib` (and `O2Ob1`) with `/EHa`
+- `python tools/third_party/fetch_sources.py` — fetches and unpacks the EASTL/EABase headers (the fork's pinned commit)
 
 ---
 

@@ -125,7 +125,7 @@ def refresh_locked(repo, cache):
         str(repo),
         str(daocheck.MSVC),
         daocheck.DEFAULT_FLAGS,
-        list(map(str, daocheck.PHYSX_INCLUDE + daocheck.TINYXML_INCLUDE)),
+        list(map(str, daocheck.PHYSX_INCLUDE + daocheck.THIRD_PARTY_INCLUDE)),
         os.environ.get("CL"),
         os.environ.get("_CL_"),
     ]
