@@ -25,6 +25,8 @@
 #include "Physics/ISimulatable.h"
 #include "Physics/Contact.h"
 #include "GraphicsStructures/Object.h"
+#include "CCObject.h"
+#include "IRoomLayout.h"
 #include "Math/Vector3.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
@@ -184,7 +186,7 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
                         static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
                     if (object && object->room)
                     {
-                        result = *(int *)((char *)object->room + 0x14);
+                        result = object->room->roomId;
                     }
                 }
                 return result;
@@ -463,9 +465,7 @@ unsigned int __cdecl Physics::GetActorObjectId(NxActor *actor)
     {
         if (actor->getGroup() == 4)
         {
-            return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                          SmartData::ObserverNotification> *)((char *)actor->userData + 4))
-                ->Get();
+            return static_cast<CCObject *>(actor->userData)->CGameObject_data.Get();
         }
         return (unsigned int)((ActorUserRecord *)actor->userData)->objectId;
     }
