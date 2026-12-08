@@ -95,6 +95,12 @@ void GASFunctionRefBase::Invoke(const GASFnCall &fn, const char *methodName) con
     Function->Invoke(fn, LocalFrame, methodName);
 }
 
+// FUNCTION: 0x00980CF0
+bool GASFunctionRefBase::operator!=(const GASFunctionRefBase &other) const
+{
+    return Function != other.Function;
+}
+
 // Checks whether the referenced function object is a native C function.
 // FUNCTION: 0x00980D10
 bool GASFunctionRefBase::IsCFunction() const
@@ -227,11 +233,6 @@ void GASCFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, 
         else
             pFunction(fn);
     }
-}
-
-bool GASFunctionRefBase::operator!=(const GASFunctionRefBase &other) const
-{
-    return Function != other.Function;
 }
 
 // From src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp
