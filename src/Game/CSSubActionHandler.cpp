@@ -2293,7 +2293,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     MovementPath *path = creature->Movement();
     int areaId = area->CGameObject_data.Get();
     path->LiftObstacle();
-    path->SetStart(areaId, position, *reinterpret_cast<const Math::Vector4f *>(((Vector3 *)&Vector3f::UnitX())));
+    path->SetStart(areaId, position, *reinterpret_cast<const Math::Vector4f *>((&Vector3f::UnitX())));
 
     // Angular step: the creature's personal space as degrees of the circle,
     // clamped to 10..90.
@@ -2325,7 +2325,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
             if (path->IsFree(&point, areaId, 0, relaxed))
             {
                 path->SetGoal(areaId, &point,
-                              reinterpret_cast<const Math::Vector4f *>(((Vector3 *)&Vector3f::UnitX())));
+                              reinterpret_cast<const Math::Vector4f *>((&Vector3f::UnitX())));
                 if (path->Direct(0, 1))
                 {
                     if (relaxed || path->IsFree(&point, areaId, 0, 1))
@@ -2356,7 +2356,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
             if (path->IsFree(&point, areaId, 0, relaxed))
             {
                 path->SetGoal(areaId, &point,
-                              reinterpret_cast<const Math::Vector4f *>(((Vector3 *)&Vector3f::UnitX())));
+                              reinterpret_cast<const Math::Vector4f *>((&Vector3f::UnitX())));
                 if (path->Direct(0, 1))
                 {
                     if (relaxed || path->IsFree(&point, areaId, 0, 1))
