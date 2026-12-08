@@ -181,17 +181,17 @@ void LookAt::ClearEyeOffsetRotation()
 }
 
 // FUNCTION: 0x006CA150
-void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, float *q, bool force)
+void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Quaternion *q, bool force)
 {
     // Pass the four rotation components together in the x86 argument slots.
     typedef void (PartLookAtController::*UpdatePart)(float, Quaternion, bool);
     const UpdatePart update = reinterpret_cast<UpdatePart>(&PartLookAtController::Update);
     if (flag != 0)
     {
-        (p->*update)(dt, *(Quaternion *)q, force);
+        (p->*update)(dt, *q, force);
         Quaternion c;
         Quaternion product;
-        *(Quaternion *)q = *Quaternion::Multiply(&product, *(Quaternion *)q, *p->rotation.Conjugate(&c));
+        *q = *Quaternion::Multiply(&product, *q, *p->rotation.Conjugate(&c));
     }
     else
     {
@@ -203,7 +203,7 @@ void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, fl
         (p->*update)(dt, *(const Quaternion *)Math::VectorUA4f::UnitW(), force);
         Quaternion c;
         Quaternion product;
-        *(Quaternion *)q = *Quaternion::Multiply(&product, *(Quaternion *)q, *p->rotation.Conjugate(&c));
+        *q = *Quaternion::Multiply(&product, *q, *p->rotation.Conjugate(&c));
     }
 }
 
@@ -481,9 +481,9 @@ void LookAt::Apply(float dt, bool force)
         }
         Quaternion q;
         q = targetRotation;
-        ApplyPart(&bodyController, follow[2], dt, (float *)&q, force);
-        ApplyPart(&headController, follow[1], dt, (float *)&q, force);
-        ApplyPart(&eyesController, *follow, dt, (float *)&q, force);
+        ApplyPart(&bodyController, follow[2], dt, &q, force);
+        ApplyPart(&headController, follow[1], dt, &q, force);
+        ApplyPart(&eyesController, *follow, dt, &q, force);
         // The executable tests x three times while returning to neutral.
         if (state == 2 && 0.0001 > q.x && 0.0001 > q.x && 0.0001 > q.x && q.w < 1.0001 && 0.9999 < q.w)
         {

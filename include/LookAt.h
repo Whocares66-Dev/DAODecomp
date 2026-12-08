@@ -75,7 +75,7 @@ class LookAt
                          void *offset);                                                          // 0x006CA040
     void SetTargetPosition(unsigned char hasTarget, void *position);                             // 0x006CA100
     void ClearEyeOffsetRotation();                                                               // 0x006CA130
-    void ApplyPart(PartLookAtController *p, unsigned char flag, float dt, float *q, bool force); // 0x006CA150
+    void ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Quaternion *q, bool force); // 0x006CA150
     void RecomputeTargetRotation();                                                              // 0x006CA250
     static bool __cdecl GetModelEyePlacement(LookAt *cfg, void *model, Quaternion *outPos, Quaternion *outRot,
                                              Quaternion *outUp,
