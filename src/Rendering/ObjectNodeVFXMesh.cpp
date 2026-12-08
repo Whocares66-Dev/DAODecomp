@@ -1050,8 +1050,8 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
 // From
 // src/Rendering/0x0055BA50_GraphicsStructures_ObjectNodeMesh_LockVertexBuffer.cpp
 // FUNCTION: 0x0055B860
-GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
-    : ObjectNode(static_cast<Object *>(owner), blueprint), ptr1B0(0), word1B4(0),
+GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
+    : ObjectNode(owner, blueprint), ptr1B0(0), word1B4(0),
       word1B6(0), ptr1B8(0), lightState1BC(0), sp1C0(0)
 {
     ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
@@ -1060,16 +1060,16 @@ GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(void *owner, GraphicsStructur
     byte1CA = meshBlueprint->GetByte_0x1A9();
     if (byte1C9 == true)
     {
-        static_cast<Object *>(owner)->SetFlagBits(8);
+        owner->SetFlagBits(8);
     }
     if (byte1CA == 1)
     {
-        static_cast<Object *>(owner)->SetFlagBits(0x10);
+        owner->SetFlagBits(0x10);
     }
 }
 
 // FUNCTION: 0x0055B9E0
-GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
     : ObjectNodeMesh(owner, blueprint), vfxColor(1.0f, 1.0f, 1.0f, 1.0f)
 {
 }

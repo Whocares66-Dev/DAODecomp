@@ -5,7 +5,7 @@
 namespace TexManager
 {
 // FUNCTION: 0x0084C010
-bool __cdecl TGA::IsRLETrueColor(void *header)
+bool __cdecl TGA::IsRLETrueColor(const TGAHdr *header)
 {
     unsigned char local[12] = {0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     if (memcmp(local, header, 12) == 0)
@@ -52,11 +52,9 @@ void *__cdecl TGA::DecodeUncompressed(const unsigned char *pixels, const TGAHdr 
 }
 
 // FUNCTION: 0x0084C220
-void *__cdecl TGA::DecodeRLE(unsigned char *pixels, void *header, void *format)
+void *__cdecl TGA::DecodeRLE(unsigned char *pixels, const TGAHdr *h, const TGAFmt *f)
 {
     const unsigned char *src = pixels;
-    const TGAHdr *h = (const TGAHdr *)header;
-    const TGAFmt *f = (const TGAFmt *)format;
     unsigned size = (unsigned)h->height * (unsigned)h->width * (unsigned)f->dstBpp;
     int pad = f->dstBpp - f->srcBpp;
     unsigned char *p = (unsigned char *)::operator new(size);
@@ -138,11 +136,11 @@ void *__cdecl TGA::DecodeRLE(unsigned char *pixels, void *header, void *format)
 }
 
 // FUNCTION: 0x0084C430
-bool __cdecl TGA::Is24BitTrueColor(void *header)
+bool __cdecl TGA::Is24BitTrueColor(const TGAHdr *header)
 {
-    if (IsRLETrueColor(header) || ((const unsigned char *)header)[2] == 2)
+    if (IsRLETrueColor(header) || header->imageType == 2)
     {
-        if (((const unsigned char *)header)[0x10] == 0x18)
+        if (header->bpp == 0x18)
         {
             return true;
         }
@@ -151,12 +149,11 @@ bool __cdecl TGA::Is24BitTrueColor(void *header)
 }
 
 // FUNCTION: 0x0084C460
-bool __cdecl TGA::Is32BitTrueColor(void *header)
+bool __cdecl TGA::Is32BitTrueColor(const TGAHdr *header)
 {
-    const unsigned char *p = (const unsigned char *)header;
-    if (IsRLETrueColor(header) || p[2] == 2)
+    if (IsRLETrueColor(header) || header->imageType == 2)
     {
-        if (p[0x10] == 0x20)
+        if (header->bpp == 0x20)
         {
             return true;
         }
@@ -167,7 +164,7 @@ bool __cdecl TGA::Is32BitTrueColor(void *header)
 static const int s_formatInfo[5] = {3, 4, 4, 0, 0};
 
 // FUNCTION: 0x0084C490
-const void *__cdecl TGA::GetFormatInfo(void *header)
+const void *__cdecl TGA::GetFormatInfo(const TGAHdr *header)
 {
     static const int s_formatInfo32[4] = {4, 4, 3, 0};
     if (Is24BitTrueColor(header))
@@ -181,7 +178,7 @@ const void *__cdecl TGA::GetFormatInfo(void *header)
 // FUNCTION: 0x0084C4C0
 __declspec(noinline) bool TexManager::FillTGADataOp::Execute()
 {
-    void *header = this->header;
+    TGAHdr *header = this->header;
     unsigned char *pixels = (unsigned char *)this->fileData + 0x12;
     void *pvVar2;
     if (TexManager::TGA::IsRLETrueColor(header))
@@ -190,8 +187,7 @@ __declspec(noinline) bool TexManager::FillTGADataOp::Execute()
     }
     else
     {
-        pvVar2 = TexManager::TGA::DecodeUncompressed(pixels, static_cast<TGAHdr *>(header),
-                                                     static_cast<TGAFmt *>(this->format));
+        pvVar2 = TexManager::TGA::DecodeUncompressed(pixels, header, this->format);
     }
     if (pvVar2 == 0)
     {
@@ -199,13 +195,12 @@ __declspec(noinline) bool TexManager::FillTGADataOp::Execute()
     }
     Graphics::LockedRect lr;
     RECT rect;
-    rect.bottom = ((unsigned short *)this->header)[7];
+    rect.bottom = this->header->height;
     rect.top = 0;
     rect.left = 0;
-    rect.right = ((unsigned short *)this->header)[6];
+    rect.right = this->header->width;
     this->texture->LockLevel(0, &rect, &lr, 0);
-    unsigned size = (unsigned)((unsigned short *)this->header)[7] * (unsigned)((unsigned short *)this->header)[6] *
-                    *(unsigned *)((char *)this->format + 4);
+    unsigned size = (unsigned)this->header->height * (unsigned)this->header->width * (unsigned)this->format->dstBpp;
     memcpy(lr.bits, pvVar2, size);
     this->texture->UnlockLevel(0);
     operator delete(pvVar2);
@@ -220,18 +215,18 @@ TexManager::FillTGADataOp *MakeFillTGADataOp()
 // FUNCTION: 0x0084C590
 Graphics::Texture2D *TexManager::CreateTextureFromTGA(void *tgaHeader, Graphics::GraphicsDriver *device)
 {
-    const TGAFmt *info = static_cast<const TGAFmt *>(TGA::GetFormatInfo(tgaHeader));
+    const TGAHdr *hdr = static_cast<const TGAHdr *>(tgaHeader);
+    const TGAFmt *info = static_cast<const TGAFmt *>(TGA::GetFormatInfo(hdr));
     if (info == 0)
     {
         return 0;
     }
-    const TGAHdr *hdr = static_cast<const TGAHdr *>(tgaHeader);
     Graphics::Texture2D *tex = device->CreateTexture2D(hdr->width, hdr->height, 0, 4, info->format, 1);
     FillTGADataOp op;
     op.texture = tex;
     op.fileData = tgaHeader;
-    op.header = tgaHeader;
-    op.format = const_cast<TGAFmt *>(info);
+    op.header = static_cast<TGAHdr *>(tgaHeader);
+    op.format = info;
     op.Execute();
     return tex;
 }

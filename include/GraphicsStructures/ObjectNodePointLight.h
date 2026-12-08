@@ -36,8 +36,8 @@ class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint
                                     Graphics::GraphicsDriver *readerWord); // 0x0055FAC0
     virtual unsigned GetNodeSize();                   // 0x0055F3E0
     virtual unsigned char GetUseVariationTint();      // 0x0055F3F0
-    static void *__cdecl ConstructNode(void *memory, void *owner,
-                                       void *blueprint); // 0x0055F220
+    static void *__cdecl ConstructNode(void *memory, Object *owner,
+                                       ObjectNodeBlueprint *blueprint); // 0x0055F220
     Math::Vector4f color;                                // +0x130 (node SetColor)
     float radius;                                        // +0x140 (node radius)
     int unk144;                                          // +0x144

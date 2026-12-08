@@ -36,13 +36,13 @@ namespace GraphicsStructures
 
 // From src/Rendering/0x0057CB20_GraphicsStructures_ObjectNodeMesh_Construct.cpp
 // FUNCTION: 0x0057CB20
-GraphicsStructures::ObjectNodeMesh *ObjectNodeMesh::Construct(void *where, void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeMesh *ObjectNodeMesh::Construct(void *where, Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
 {
     return new (where) ObjectNodeMesh(owner, blueprint);
 }
 
 // FUNCTION: 0x0057CB80
-void *ObjectNodeVFXMesh::Construct(void *where, void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
+void *ObjectNodeVFXMesh::Construct(void *where, Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
 {
     return new (where) ObjectNodeVFXMesh(owner, blueprint);
 }

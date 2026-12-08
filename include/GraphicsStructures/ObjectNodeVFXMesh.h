@@ -28,9 +28,9 @@ class ObjectNodeVFXMesh : public GraphicsStructures::ObjectNodeMesh
     // 0x0055B4F0 (not declared: secondary table) virtual ~ObjectNodeVFXMesh(); //
     // override slot 0 of the table at +428, 0x0055B510 (not declared: secondary
     // table)
-    static void *Construct(void *where, void *owner,
+    static void *Construct(void *where, Object *owner,
                            GraphicsStructures::ObjectNodeBlueprint *blueprint);         // 0x0057CB80
-    ObjectNodeVFXMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint); // 0x0055B9E0
+    ObjectNodeVFXMesh(Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint); // 0x0055B9E0
 
     Math::Vector4f vfxColor; // +0x1D0, copied to RenderContext::externalColor
 };

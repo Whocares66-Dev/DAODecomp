@@ -58,16 +58,16 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     virtual void AttachToObject(void *model, GraphicsStructures::ObjectNode *emitter); // slot 6, 0x00560370
     virtual unsigned char GetUseVariationTint();             // 0x00561A60
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector);  // 0x005603B0
-    static void *ConstructLinkedPhysicsSpriteNode(void *memory, void *owner,
-                                                  void *blueprint); // 0x005601A0
-    static void *ConstructLinkedSpriteNode(void *memory, void *owner,
-                                           void *blueprint); // 0x005600E0
-    static void *ConstructMeshNode(void *memory, void *owner,
-                                   void *blueprint); // 0x00560080
-    static void *__cdecl ConstructPhysicsSpriteNode(void *memory, void *owner,
-                                                    void *blueprint); // 0x00560200
-    static void *ConstructSpriteNode(void *memory, void *owner,
-                                     void *blueprint); // 0x00560140
+    static void *ConstructLinkedPhysicsSpriteNode(void *memory, Object *owner,
+                                                  ObjectNodeBlueprint *blueprint); // 0x005601A0
+    static void *ConstructLinkedSpriteNode(void *memory, Object *owner,
+                                           ObjectNodeBlueprint *blueprint); // 0x005600E0
+    static void *ConstructMeshNode(void *memory, Object *owner,
+                                   ObjectNodeBlueprint *blueprint); // 0x00560080
+    static void *__cdecl ConstructPhysicsSpriteNode(void *memory, Object *owner,
+                                                    ObjectNodeBlueprint *blueprint); // 0x00560200
+    static void *ConstructSpriteNode(void *memory, Object *owner,
+                                     ObjectNodeBlueprint *blueprint); // 0x00560140
     void EvaluateAgeMap(Math::PointUA4f &outRgba, float *outScaleX, float *outScaleY,
                         ECBase::ECDynArray<AgeMapKey> *ageMap, float t, const Math::PointUA4f &colourMul, float mulX,
                         float mulY, float size);               // 0x005607C0
