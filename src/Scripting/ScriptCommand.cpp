@@ -17015,7 +17015,7 @@ unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
 static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
 {
-    return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
+    return static_cast<const KDCreatureNode *>(node)->creature->position;
 }
 
 template <class P> static __forceinline void SortRange(IKDNode **first, IKDNode **last, P pred)
