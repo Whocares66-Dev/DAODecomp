@@ -11,6 +11,7 @@
 #include "Gff4/GenericRef.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "MovementAnimController.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 namespace Animation
 {
@@ -53,9 +54,7 @@ static __forceinline unsigned GetListCount(Gff4::ListReader *reader)
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 

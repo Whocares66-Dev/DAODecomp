@@ -33,6 +33,8 @@
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "GraphicsStructures/MeshBuilderXML2.h"
+#include "ECMemory/ECMemory.h"
+#include "Renderer/SubmissionQueueProgram.h"
 namespace Math { class AABB; }
 namespace Math { class Matrix4x4f; }
 namespace GraphicsStructures { class ObjectNodeBlueprint; }
@@ -57,7 +59,6 @@ using namespace Graphics;
 
 namespace ECMemory
 {
-void __cdecl Free(void *memory);
 
 } // namespace ECMemory
 
@@ -927,9 +928,7 @@ extern const unsigned int DAT_00AF046C;
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 static inline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,

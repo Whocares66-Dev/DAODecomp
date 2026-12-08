@@ -15,6 +15,7 @@
 #include "Multithreading/ScopedLock.h"
 #include "Clip.h"
 #include "Math/Matrix4x4fArray.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 // Externally defined STL specializations (prevents redundant COMDAT bloat and preserves VC8 COFF wave order).
 template <> void std::list<void *>::push_back(void *const &);
@@ -22,9 +23,7 @@ template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 

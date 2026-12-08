@@ -78,8 +78,8 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
+#include "GUI/GUIPaperdoll.h"
 
-bool IsLogSuppressed();
 
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};

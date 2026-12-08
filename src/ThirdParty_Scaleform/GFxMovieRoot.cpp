@@ -5,6 +5,7 @@
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxTimers.h"
 #include "gfx/GFxCharacter.h"
+#include "GFxLoader.h"
 
 template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 {
@@ -40,7 +41,6 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxFunction.h"
 #include "gfx/GFxObjectProto.h"
 
-bool FUN_0090C600(GFxString *path);
 
 #include "gfx/GFxConstShapeWithStyles.h"
 #include "gfx/GCompoundShape.h"

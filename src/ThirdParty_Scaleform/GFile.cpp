@@ -3,7 +3,6 @@
 #include "gfx/GFILEFile.h"
 #include "GSysFile.h"
 
-GFILEFile *FUN_0041CA90(const char *, int, int);
 
 // Emitted with GSysFile's base GFile/GDelegatedFile and GUnopenedFile vftables.
 // FUNCTION: 0x0041B8F0 GFile::GFile

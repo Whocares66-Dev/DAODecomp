@@ -6,6 +6,7 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Gff4/StructReader.h"
+#include "ECMemory/Pools.h"
 
 inline Resources::~Resources()
 {
@@ -27,7 +28,6 @@ extern ECBase::ECString g_emptyString;
 
 namespace ECMemory
 {
-unsigned int GetCurrentPoolId();
 
 }
 

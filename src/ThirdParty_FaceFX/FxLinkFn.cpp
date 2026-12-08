@@ -371,7 +371,6 @@ template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value
     }
 }
 
-FxClass *FUN_00A0DBC0(const FxName &name);
 
 // Serializes a node pointer using its archive index and type name.
 // FUNCTION: 0x00A11620

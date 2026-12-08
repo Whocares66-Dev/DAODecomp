@@ -13,7 +13,6 @@
 // External Attribute COMDATs owned by ClientAIMaster.cpp / GroupHostility.cpp / PartyTacticEntry.cpp /
 // CClientExoApp.cpp / GameModePregame.cpp / GUIScreenshots.cpp.
 
-bool IsLogSuppressed();
 
 #include "SetClientOptionMessage.h"
 #include "SmartData/MemberIterator.h"
@@ -41,6 +40,8 @@ bool IsLogSuppressed();
 #include "Renderer/FrameBufferEffects.h"
 #include "ECLog.h"
 #include "EngineServices.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Renderer/Renderer.h"
 
 inline IniFile::~IniFile()
 {
@@ -63,7 +64,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 namespace Renderer
 {
-void __cdecl SetMultisampleRequest(int level);
 
 }
 

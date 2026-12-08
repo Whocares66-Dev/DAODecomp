@@ -57,6 +57,10 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/SubmissionQueueProgram.h"
+#include "SpeedTree.h"
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 
@@ -74,7 +78,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -91,8 +94,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -103,12 +104,9 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -120,7 +118,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 extern unsigned int g_graphicsThreadId;
@@ -182,9 +179,7 @@ typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > 
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 // Out of line in the exe for this element (0x004F8DC0), defined after

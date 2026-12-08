@@ -5,6 +5,11 @@
 #define Core FrameBufferCore
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
+#include "ECMemory/Pools.h"
+#include "GraphicsStructures.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 template <> inline ECBase::ECDynArray<unsigned>::~ECDynArray()
 {
@@ -49,11 +54,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECMemory
 {
-unsigned int __cdecl GetCurrentPoolId();
 
-void __cdecl PushPoolId(unsigned int id);
-
-void __cdecl PopPoolId(unsigned int id) throw();
 
 } // namespace ECMemory
 
@@ -89,7 +90,6 @@ void *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int seg
 
 void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
 
-Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
 
 } // namespace GraphicsStructures
 
@@ -110,9 +110,7 @@ extern unsigned char g_vfxModelLoadInProgress;
 
 namespace XMLParser2
 {
-IXMLParser *CreateXMLParser(void *buffer, unsigned int length);
 
-void DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
@@ -155,7 +153,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -179,13 +176,10 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -197,7 +191,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 

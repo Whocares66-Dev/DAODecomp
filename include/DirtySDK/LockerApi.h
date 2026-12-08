@@ -23,3 +23,34 @@ void __cdecl LockerApiAbort(LockerApiRef *ref);                  // 0x00A1DEE0
 unsigned int __cdecl LockerApiGetError(LockerApiRef *ref);       // 0x00A1DF60
 
 } // namespace DirtySDK
+
+// Free functions defined in LockerApi.cpp, declared here once for all users.
+namespace DirtySDK
+{
+struct LockerApiRef;
+} // namespace DirtySDK
+
+namespace DirtySDK
+{
+void FUN_00A1DD60(LockerApiRef *, int);
+} // namespace DirtySDK
+
+namespace DirtySDK
+{
+void FUN_00A1D850(LockerApiRef *);
+} // namespace DirtySDK
+
+namespace DirtySDK
+{
+int FUN_00A1DF70(LockerApiRef *);
+} // namespace DirtySDK
+
+namespace DirtySDK
+{
+void FUN_00A1D890(LockerApiRef *, const char *, const char *);
+} // namespace DirtySDK
+
+namespace DirtySDK
+{
+void FUN_00A1D8D0(LockerApiRef *, const char *, const char *);
+} // namespace DirtySDK

@@ -21,6 +21,7 @@
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "Gff4/FlatFile.h"
+#include "GraphicsStructures.h"
 namespace ECFileAccess { class ImageTextInfo; }
 
 int g_primitiveSegments;

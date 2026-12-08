@@ -55,6 +55,7 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "D3DDriver/D3DDisplaySettings.h"
+#include "NVAPI_unit_01.h"
 namespace Graphics { class IndexRenderStream; }
 namespace Graphics { class TextureInternal; }
 
@@ -1183,7 +1184,6 @@ D3DDriver::D3DSwapChain::~D3DSwapChain()
 // From src/Rendering/0x0086E020_D3DDriver_NvapiStatusIsError.cpp
 // Candidate for 0x0086E020 D3DDriver::NvapiStatusIsError.
 
-int FUN_00A1E7A4(int status, char *buf);
 
 namespace D3DDriver
 {

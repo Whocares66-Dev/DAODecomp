@@ -1,8 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxSoundObject.h"
 #include "gfx/GASSoundCtorFunction.h"
+#include "gfx/GFxAction.h"
 
-void EmptyNativeConstructor(const GASFnCall &fn);
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)

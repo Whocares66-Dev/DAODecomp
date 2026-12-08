@@ -137,3 +137,12 @@ typedef char ManagerGroupsOffset[offsetof(AchievementManagerImpl, groups) == 0xE
 typedef char ManagerDatesOffset[offsetof(AchievementManagerImpl, dates) == 0xF4 ? 1 : -1];
 typedef char ManagerSize[sizeof(AchievementManagerImpl) == 0x110 ? 1 : -1];
 } // namespace Fesl
+
+// Free functions defined in AchievementManagerImpl.cpp, declared here once for all users.
+namespace Fesl
+{
+class AchievementManagerImpl;
+} // namespace Fesl
+class ServiceHubImpl;
+
+::Fesl::AchievementManagerImpl * FUN_004405D0(::ServiceHubImpl *);

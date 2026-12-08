@@ -31,6 +31,7 @@
 #include "RefHandle.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
+#include "Renderer/SubmissionQueueProgram.h"
 namespace Graphics { class GraphicsDriver; }
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
@@ -54,9 +55,7 @@ static inline TextureMap &AsTextureMap(Graphics::TextureParameterMap &textures)
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 // folded with CLCDBase's 0x004FE8F0

@@ -612,3 +612,20 @@ typedef char
 typedef char GUI__GUIPaperdoll_CommandCreateCreature_off_appearance
     [offsetof(GUI::GUIPaperdoll::CommandCreateCreature, appearance) == 0x10 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_SliderEntry_size[sizeof(GUI::GUIPaperdoll::SliderEntry) == 0x50 ? 1 : -1];
+
+// Free functions defined in GUIPaperdoll.cpp, declared here once for all users.
+namespace GUI
+{
+class GUIPaperdoll;
+} // namespace GUI
+
+bool IsLogSuppressed();
+
+void ProfileLoadTag(int);
+
+namespace GUI
+{
+bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *);
+} // namespace GUI
+
+void OnlineDebugOutput(int, const char *);

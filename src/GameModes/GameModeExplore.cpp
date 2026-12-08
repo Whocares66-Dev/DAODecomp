@@ -2,6 +2,7 @@
 
 #include "PCH/GamePCH.h"
 #include "Math/MathEpsilon.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -175,9 +176,6 @@ unsigned int g_selectedTarget = 0xffffffff;
 
 class WorldObject;
 
-unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
-
-unsigned int __cdecl RandomBelow(unsigned int max);
 
 // The visible x87 body lets VC8 preserve the original XMM load scheduling in
 // CastCursorRay / UpdateAim. Kept out of line, as in the executable.

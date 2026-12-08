@@ -23,6 +23,8 @@
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
+#include "Clock.h"
+#include "GUI/GUIPaperdoll.h"
 
 template <class T> static inline size_t InlineVectorSize(const std::vector<T> *v)
 {
@@ -171,7 +173,6 @@ class CVirtualMachineStack;
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 
 }
 
@@ -2907,7 +2908,6 @@ int CVirtualMachine::RunLoadedScript(int param, char keep)
     return chunk;
 }
 
-void ProfileLoadTag(int);
 
 // From src/Scripting/0x00A31E70_CVirtualMachine_RunScript.cpp
 // FUNCTION: 0x00A31E70

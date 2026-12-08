@@ -2,7 +2,6 @@
 #include "gfx/GFxNumber.h"
 #include <float.h>
 
-unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
 
 extern const GASNameFunction g_gasNumberFunctionTable[];
 

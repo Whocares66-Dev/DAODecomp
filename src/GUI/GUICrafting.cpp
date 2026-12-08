@@ -6,6 +6,7 @@
 #include "ECBase/ECString.h"
 #include "CraftItemMessage.h"
 #include "Messages/DataStream.h"
+#include "CharGen.h"
 
 Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
 
@@ -112,7 +113,6 @@ extern wchar_t *s_rimNames[2];
 
 extern unsigned s_rimCount;
 
-void ReleaseRims();
 
 } // namespace CharGen
 

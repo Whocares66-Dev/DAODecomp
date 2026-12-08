@@ -1,10 +1,10 @@
 #include "PCH/AIPCH.h"
 #include "MovementPath.h"
+#include "GameModes.h"
 namespace Math { class Vector4f; }
 
 namespace GameModes
 {
-float __cdecl DistanceToFocus2D(Math::Vector4f *position);
 }
 
 __declspec(align(16)) struct AlignedVec4
