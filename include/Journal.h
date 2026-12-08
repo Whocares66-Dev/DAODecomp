@@ -8,7 +8,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "LocString.h"
-#include "PlotDestinationMap.h"
+#include "Map.h"
 #include "CCObject.h"
 #include "ChanterBoard.h"
 #include "CodexGroup.h"
@@ -77,13 +77,6 @@ class Journal : public SmartData::SmartObject
     void RefreshCodexUpdated();                                                      // 0x006ED6C0
     int GetCodexGroup(ECBase::ECString *entry);                                      // 0x006EE300
     unsigned char RemovePlot(const ECBase::ECString &plotResRef);                    // 0x006EF5E0
-    template <class K, class V> struct MapFindResult
-    {
-        typename std::map<K, V>::iterator it;
-        bool found;
-    };
-    // 0x006F0680 (<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >)
-    template <class K, class V> MapFindResult<K, V> MapTryFind(const K &key);
     PlotGroup *FindGroup(const ECBase::ECString &name); // 0x006F13B0
     void AddEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                   const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
@@ -140,7 +133,7 @@ class Journal : public SmartData::SmartObject
     SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup> chanterBoard; // +0xE8
     SmartData::Attribute<bool, SmartData::NoMemberLookup> codexUpdated;                // +0xF8
     ECBase::ECDynArray<unsigned int> plotGiverIds;                                     // +0x108
-    PlotDestinationMap plotDestinationMap;                                             // +0x118
+    Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > plotDestinationMap;                                             // +0x118
     SmartData::Attribute<ECBase::ECDynArray<CCObject *>,
                          SmartData::IndexedPointerMemberLookup> plotGivers; // +0x150
     SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,

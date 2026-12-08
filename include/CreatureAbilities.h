@@ -44,6 +44,9 @@ class CreatureAbilities
     SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *GetInstanceList(
         unsigned int abilityType);               // 0x00629F90
     ECBase::ECString GetModuleListWithCurrent(); // 0x0062A3B0
+    void ReadItemDisplay(AbilityInstance *instance, const ResRef *itemTemplate); // 0x0062A1B0
+    AbilityInstance *CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString &itemTag,
+                                           const ResRef *resRef); // 0x0062D960
     bool HasItemAbilitySource(int abilityId, ECBase::ECString *itemTag,
                               int itemId);                          // 0x0062AA20
     bool HasQuickslotFor(int abilityId, ECBase::ECString *itemTag); // 0x0062ACA0

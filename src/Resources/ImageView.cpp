@@ -30,9 +30,14 @@ Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int typ
 
 // From src/Resources/0x004D5120_Gff4_ListReader_GetStructReader.cpp
 // FUNCTION: 0x004D5120
-Gff4::StructReader Gff4::ListReader::GetStructReader(unsigned int index)
+Gff4::GenericRef Gff4::ListReader::GetGenericRef(unsigned int index)
 {
-    return StructReader((int)imageAddress, (int)imageSize, elements[index + 1], (int)elementType);
+    GenericRef ref;
+    ref.block = reinterpret_cast<Block *>(imageAddress);
+    ref.imageSize = imageSize;
+    ref.a = elements[index + 1];
+    ref.typeIndex = elementType;
+    return ref;
 }
 
 // FUNCTION: 0x004D5150

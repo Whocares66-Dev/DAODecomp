@@ -76,6 +76,7 @@ class CCModule : public CGameObject, public CResIFO
                                     const ECBase::ECString &b); // 0x00602AF0: LINKAREAMINIMAPS 0x0065F7C0 passes two
                                                                 // CVirtualMachine::StackPopString results
     Gff4::StructReader GetAreaRowByTag(ECBase::ECString tag);   // 0x00600BD0
+    unsigned char ReloadModelInstances(ECBase::ECString *resource); // 0x00602B70 (never reads this)
     ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > GetLinkAreaMiniMaps(); // 0x006825E0
     int GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType,
                          unsigned skip); // 0x005FF580

@@ -239,14 +239,14 @@ static __forceinline Vector3f ScaleDirection(const Vector3f &v, float width)
 
 // From src/Game/0x007E67F0_CProjectile_PlaySurfaceHitSound.cpp
 // FUNCTION: 0x007E67F0
-void CProjectile::PlaySurfaceHitSound(World::HitResult *hit)
+void CProjectile::PlaySurfaceHitSound(World::RaycastHit *hit)
 {
     int soundMatType = 0;
     if (g_rules->GetInt(4, projectileRow, 0x35db27aa, &soundMatType))
     {
-        if ((hit->flags & 0x1000) == 0)
+        if ((hit->collisionFlags & 0x1000) == 0)
         {
-            SoundManager::Get()->PlayWeaponHitSound(soundMatType, hit->soundMaterial, (Math::Vector4f *)hit);
+            SoundManager::Get()->PlayWeaponHitSound(soundMatType, hit->soundMaterial, &hit->position);
         }
     }
 }
@@ -1188,7 +1188,7 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
     if (static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(row))->staticCollisions &&
         !IsInsideCasterSpace())
     {
-        World::HitResult hit;
+        World::RaycastHit hit;
         World *staticWorld = g_clientExoApp->world;
         if (staticWorld->RaycastClosest(&hit, &from->x, &to->x, kProjectileStaticMask) == true)
         {
@@ -1198,9 +1198,9 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
                 PlaySurfaceHitSound(&hit);
                 return true;
             }
-            if (hit.type == 2 && hit.id != targetId && hit.id != casterId)
+            if (hit.type == 2 && hit.objectId != targetId && hit.objectId != casterId)
             {
-                *outHitObject = hit.id;
+                *outHitObject = hit.objectId;
                 return true;
             }
         }

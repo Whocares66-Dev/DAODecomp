@@ -40,7 +40,7 @@
 #include "ECBase/ECString.h"
 #include "Core/ListQueue.h"
 #include "LocString.h"
-#include "AIEventList.h"
+#include "Container12.h"
 #include "ScriptVariableTable.h"
 #include "Resources.h"
 
@@ -130,6 +130,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                                 ECBase::ECString *outName); // 0x0067DCB0
     // CCCreature::SnapToGround 0x006B1790: a free spot near pos along dir / a
     // safe location around position
+    int RequestPath(CCCreature *creature, const Math::Vector4f *target,
+                    const Math::Vector4f *overrideStart); // 0x0073EA80
     int NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, float radius, MovementPath *path,
                     int reachable, Math::Vector4f *out);
     int GetSafeLocation(const Math::Vector4f *position, float maxRadius, MovementPath *path, int reachable,
@@ -398,7 +400,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     ECBase::ECString tag;                                       // +0x180
     void *idInfo;                                               // +0x19C
     ECBase::ECString layoutName;                                // +0x1A0 (CCArea::LoadLayout 0x0067F290)
-    AIEventList expansions;                                     // +0x1BC
+    Container12 expansions;                                     // +0x1BC
     ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds; // +0x1C0 (structs.csv):
                                                                 // GetAreasOfEffectAffecting 0x0073EFE0 walks
                                                                 // +0x1C4..+0x1C8, CCTrigger::SetLocation

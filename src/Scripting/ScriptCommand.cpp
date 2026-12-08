@@ -213,7 +213,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "Animation/AnimationManager.h"
 #include "VfxManager.h"
 #include "GraphicsStructures/Object.h"
-#include "ObjectMap.h"
 #include "EventListener.h"
 #include "AnimationPlacement.h"
 #include "ItemRepository.h"
@@ -261,7 +260,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "ByteArray.h"
 #include "FilteredGroupedItemView.h"
 #include "ECBase/ECStringHashParams.h"
-#include "CCCreatureAppearance.h"
 #include "CItem.h"
 #include "CooldownManager.h"
 #include "CreatureAbilities.h"
@@ -15989,7 +15987,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
         int size = res.Size();
         view.data = (Gff4::FileHeader *)res.Data();
         view.size = size;
-        if ((unsigned char)((Gff4::StructReader *)&view)->HasGff4Header())
+        if ((unsigned char)view.HasGff4Header())
         {
             if (EclipseGame::Get()->f208 != 0)
             {

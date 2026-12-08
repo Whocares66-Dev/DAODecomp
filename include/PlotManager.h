@@ -42,6 +42,15 @@ class PlotManager
     void WriteToSave(Gff4::BlockRef *plmr);                // 0x0075CE00
     PlotEntry *FindPlot(ECBase::ECString *key);                             // 0x0075E850
     void ShowAllCodexEntries();                            // 0x00760250
+    // The plot helpers below never read this (defined in the plots unit).
+    bool GetStoredFlag(const unsigned int *words, unsigned int flag); // 0x0075BC70
+    bool IsCodexType(int entryType);                                  // 0x0075BCB0
+    bool IsPlotGroupType(int entryType);                              // 0x0075BCA0
+    bool IsTutorialType(int entryType);                               // 0x0075BCF0
+    bool RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
+                       const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId, unsigned char newValue,
+                       unsigned char oldValue); // 0x0075BEA0
+    void SetStoredFlag(unsigned int *words, unsigned int flag, bool value); // 0x0075BC40
 
     DefaultHashMap<ECBase::ECString, PlotEntry> plots; // +0x0, 0x5C bytes (hash_map, key +0x28, default entry +0x44)
     ECBase::ECDynArray<Resources> resources;           // +0x5C

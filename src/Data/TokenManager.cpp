@@ -121,13 +121,13 @@ static inline void **GetObserverSlot(std::vector<void *> &observers, unsigned in
 }
 
 // FUNCTION: 0x005C6430
-void SmartData::TokenStringObserver::UpdateAll(float dt)
+void SmartData::TokenManager::UpdateAll(float dt)
 {
-    if (s_updateEnabled)
+    if (TokenStringObserver::s_updateEnabled)
     {
-        for (unsigned index = 0; index < s_all.size(); ++index)
+        for (unsigned index = 0; index < TokenStringObserver::s_all.size(); ++index)
         {
-            static_cast<TokenStringObserver *>(*GetObserverSlot(s_all, index))->Update(dt);
+            static_cast<TokenStringObserver *>(*GetObserverSlot(TokenStringObserver::s_all, index))->Update(dt);
         }
     }
 }

@@ -50,7 +50,6 @@
 #include "GdaTables.h"
 #include "CAmbientDialogManager.h"
 #include "FloatyLayer.h"
-#include "ObjectMap.h"
 #include "CGameObjectArray.h"
 #include "EventListener.h"
 #include "AnimationPlacement.h"
@@ -3184,7 +3183,7 @@ CCObject::~CCObject()
     unsigned int uStack_1c;
     unsigned int uVar4 = CGameObject_data.Get();
     CAmbientDialogManager::Get()->Clear(uVar4, false, 1);
-    ((ObjectMap *)FloatyLayer::Get())->EraseAllWithValue(this);
+    FloatyLayer::Get()->RemoveFloatiesOfOwner(this);
     CClientExoApp *app = g_clientExoApp;
     if (app != 0)
     {

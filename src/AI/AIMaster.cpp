@@ -5,7 +5,7 @@
 #include "Math/MathEpsilon.h"
 #include "AIMaster.h"
 #include "AIMaster/LevelList.h"
-#include "AIEventList.h"
+#include "Container12.h"
 #include "CClientExoApp.h"
 #include "CGameObject.h"
 #include "CCObject.h"
@@ -36,15 +36,6 @@ class DeletableObject
 namespace Clock
 {
 
-}
-
-inline Container12::~Container12()
-{
-    reinterpret_cast<PooledList *>(this)->~PooledList();
-}
-
-inline AIEventList::~AIEventList()
-{
 }
 
 namespace World_Update
@@ -92,43 +83,43 @@ void AIMaster::DeleteEventData(int type, void *data)
 }
 
 // FUNCTION: 0x0064A580
-inline __declspec(noinline) void AIEventList::PushFront(void *value)
+inline __declspec(noinline) void Container12::PushFront(void *value)
 {
     data->PushFront(value);
 }
 
 // FUNCTION: 0x0064A590
-inline __declspec(noinline) void AIEventList::PushBack(void *value)
+inline __declspec(noinline) void Container12::PushBack(void *value)
 {
     data->PushBack(value);
 }
 
 // FUNCTION: 0x0064A5A0
-inline __declspec(noinline) PooledListNode *AIEventList::InsertAfter(void *value, PooledListNode *afterNode)
+inline __declspec(noinline) PooledListNode *Container12::InsertAfter(void *value, PooledListNode *afterNode)
 {
     return data->InsertAfter(value, afterNode);
 }
 
 // FUNCTION: 0x0064A5B0
-inline __declspec(noinline) PooledListNode *AIEventList::InsertBefore(void *value, PooledListNode *beforeNode)
+inline __declspec(noinline) PooledListNode *Container12::InsertBefore(void *value, PooledListNode *beforeNode)
 {
     return data->InsertBefore(value, beforeNode);
 }
 
 // FUNCTION: 0x0064A5C0
-inline __declspec(noinline) int AIEventList::GetCount()
+inline __declspec(noinline) int Container12::GetCount()
 {
     return data->count;
 }
 
 // FUNCTION: 0x0064A5D0
-inline __declspec(noinline) void *AIEventList::GetNodeValue(PooledListNode *node)
+inline __declspec(noinline) void *Container12::GetNodeValue(PooledListNode *node)
 {
     return data->GetNodeValue(node);
 }
 
 // FUNCTION: 0x0064A5E0
-inline __declspec(noinline) void *AIEventList::GetFrontValue()
+inline __declspec(noinline) void *Container12::GetFrontValue()
 {
     PooledList *list = data;
     if (list->head == 0)
@@ -139,25 +130,25 @@ inline __declspec(noinline) void *AIEventList::GetFrontValue()
 }
 
 // FUNCTION: 0x0064A5F0
-inline __declspec(noinline) void *AIEventList::StepBack(PooledListNode **iterator)
+inline __declspec(noinline) void *Container12::StepBack(PooledListNode **iterator)
 {
     return data->StepBack(iterator);
 }
 
 // FUNCTION: 0x0064A600
-inline __declspec(noinline) PooledListNode *AIEventList::GetBackNode()
+inline __declspec(noinline) PooledListNode *Container12::GetBackNode()
 {
     return data->tail;
 }
 
 // FUNCTION: 0x0064A610
-inline __declspec(noinline) int AIEventList::IsEmpty()
+inline __declspec(noinline) int Container12::IsEmpty()
 {
     return data->head == 0;
 }
 
 // FUNCTION: 0x0064A620
-inline __declspec(noinline) void *AIEventList::PopFront()
+inline __declspec(noinline) void *Container12::PopFront()
 {
     return data->PopFront();
 }
@@ -325,7 +316,7 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
     elem[0] = 0;
     if (list.block != 0)
     {
-        AIEventList *q = &eventQueue;
+        Container12 *q = &eventQueue;
         rec.block = 0;
         rec.blockOffset = 0;
         rec.offset = 0;
@@ -429,7 +420,7 @@ CCObject *AIMaster::LevelList::NextObject()
 // FUNCTION: 0x0064AC80
 void AIMaster::ClearEvents()
 {
-    AIEventList *q = &eventQueue;
+    Container12 *q = &eventQueue;
     while (!q->IsEmpty())
     {
         CAIEvent *e = (CAIEvent *)q->PopFront();

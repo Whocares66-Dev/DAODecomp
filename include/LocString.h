@@ -58,7 +58,7 @@ class LocString
     unsigned char hasText;   // +0x25
     unsigned char isLiteral; // +0x26
 
-    // From 0x006CC570 (HeroInfo::ReadMetaGender): the compiler-inlined
+    // From 0x006CC570 (SaveLoadProxy::ReadMetaGender): the compiler-inlined
     // member-wise copy.
     __forceinline LocString *CopyTo(LocString *d) const
     {

@@ -5,7 +5,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DRenderTarget.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
-#include "D3DDriver/D3DDisplaySettings.h"
+#include "D3DDriver/CreationParameters.h"
 #include "D3DDriver/D3DTexture2D.h"
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DViewport.h"

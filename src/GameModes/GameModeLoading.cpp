@@ -88,7 +88,6 @@
 #include "GdaStore.h"
 #include "C2DASource.h"
 #include "SaveLoadProxy.h"
-#include "AddInList.h"
 #include "AddInsManager.h"
 #include "Renderer/ShaderParameter.h"
 #include "MovementPath.h"
@@ -1030,7 +1029,7 @@ void GameModeLoading::Worker(float dt)
                 game.SetInt32(Gff4::FieldId::SavegameEffectStartingID, CGameEffect::s_nextEffectId);
             }
         }
-        reinterpret_cast<AddInList *>(EclipseGame::Get()->GetAddInManager())->WriteToSave();
+        EclipseGame::Get()->GetAddInManager()->WriteToSave();
         s->SetSaveStep(SaveWriteMetadata);
         break;
     }

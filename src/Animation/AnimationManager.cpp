@@ -231,10 +231,9 @@ void *Animation::AnimationManager::PopEvent(unsigned char which)
 // Same-unit visible COMDAT body (0x00A38EA0): VC8's register allocator relies
 // on seeing that HasGff4Header preserves ecx/edx and does not write through
 // image when coalescing converted into esi across the call.
-inline __declspec(noinline) int Gff4::StructReader::HasGff4Header() const
+inline __declspec(noinline) int Gff4::ImageView::HasGff4Header() const
 {
-    unsigned int *p = reinterpret_cast<unsigned int *>(image);
-    return p != 0 && imageSize > 0x1c && p[0] == 0x20464647 && p[1] == 0x302e3456;
+    return data != 0 && size > 0x1c && data->magic == 0x20464647 && data->version == 0x302e3456;
 }
 
 static __forceinline const char *ImageData(const Gff4::FileHeader *header)
@@ -274,7 +273,7 @@ static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, 
 {
     image.data = static_cast<Gff4::FileHeader *>(data);
     image.size = size;
-    if (written && static_cast<unsigned char>(reinterpret_cast<const Gff4::StructReader &>(image).HasGff4Header()))
+    if (written && static_cast<unsigned char>(image.HasGff4Header()))
         return true;
     if (data)
         ::operator delete(data);
@@ -553,7 +552,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
                 unsigned int outSize = 0;
                 builder.WriteGff(&outData, &outSize, 0x20204350);
                 Gff4::ImageView view(outData, outSize);
-                if (static_cast<unsigned char>(reinterpret_cast<Gff4::StructReader &>(view).HasGff4Header()))
+                if (static_cast<unsigned char>(view.HasGff4Header()))
                 {
                     Gff4::StructReader reader;
                     view.GetRootStructReader(&reader);

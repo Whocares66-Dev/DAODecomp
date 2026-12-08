@@ -80,6 +80,7 @@ class StructReader
     TemplateView *GetTemplateView(TemplateView *out);
     unsigned int *GetFieldTypeWord(unsigned int *out, Field *field);
     unsigned int GetFieldRawDword(Field *field);
+    GenericRef *GetGenericRef(GenericRef *out, Field *field); // 0x00815800
     StructReader GetStructField(Field *field);
     void GetStructField(StructReader *out, Field *field);
     GenericRef *GetValueRefById(GenericRef *out, unsigned int fieldId);
@@ -133,7 +134,5 @@ class StructReader
     LocString ReadLocalisedString(const Field *field, const LocString &defaultValue);
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
     double ReadDouble(Field *field, double *defaultValue);
-    int HasGff4Header();
-    int HasGff4Header() const;
 };
 } // namespace Gff4

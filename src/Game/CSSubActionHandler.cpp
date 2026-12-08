@@ -3736,7 +3736,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
         if (target != -1)
             path->targetId = target;
         path->stopRadius = radius;
-        int result = reinterpret_cast<CCObject *>(area)->RequestPath(creature, &vectors.goal, dir);
+        int result = area->RequestPath(creature, &vectors.goal, dir);
         data->SetFlag(3, 0);
         if (result == 5 || result == 8)
         {

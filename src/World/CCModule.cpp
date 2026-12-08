@@ -1219,7 +1219,7 @@ struct ReloadModelLocals
 
 // From src/Resources/0x00602B70_ECResMan_ReloadModelInstances.cpp
 // FUNCTION: 0x00602B70
-unsigned char __stdcall ECResMan::ReloadModelInstances(ECBase::ECString *resource)
+unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
 {
     ReloadModelLocals ctx(resource);
     if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ctx.ids))
@@ -1321,10 +1321,6 @@ void CCModule::OpenCampaignCif(const ECBase::ECString &name)
     PreloadCifResources(&name);
 }
 
-// This call site passes the module in ECX. The shared implementation uses only
-// the stack argument.
-typedef unsigned char(__thiscall *ReloadModelFn)(CCModule *, void *);
-
 // FUNCTION: 0x006031C0
 void __cdecl ECResMan::ReloadChangedResources(bool flag)
 {
@@ -1358,8 +1354,7 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
                     name = name.Left(pos);
                     if (g_clientExoApp && g_clientExoApp->GetModule())
                     {
-                        ReloadModelFn reload = reinterpret_cast<ReloadModelFn>(&ECResMan::ReloadModelInstances);
-                        reload(g_clientExoApp->GetModule(), &name);
+                        g_clientExoApp->GetModule()->ReloadModelInstances(&name);
                     }
                 }
                 else if (ext == L"dds" || ext == L"xds" || ext == L"tga")

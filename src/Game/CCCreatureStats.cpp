@@ -6,7 +6,7 @@
 #define NOMINMAX
 #include "CCCreatureStats.h"
 #include "CCCreature.h"
-#include "CCCreatureAppearance.h"
+#include "CAppearance.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"
 #include "CResGFF.h"
@@ -641,9 +641,9 @@ unsigned int CCCreatureStats::GetAutoLevelUp()
 
 // From src/Game/0x0071A210_CCCreatureAppearance_GetRestrictionGroup.cpp
 // FUNCTION: 0x0071A210
-unsigned int CCCreatureAppearance::GetRestrictionGroup()
+unsigned int CAppearance::GetRestrictionGroup()
 {
-    AppearanceCache::AppearanceEntry *entry = static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(restrictionKey));
+    AppearanceCache::AppearanceEntry *entry = static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType));
     return entry->i9C.v;
 }
 
@@ -1381,7 +1381,7 @@ int CCCreatureStats::ForScript_CanUseConditionedAbility(unsigned int ability, in
         unsigned int group = 0;
         if (creature && creature->appearance)
         {
-            group = reinterpret_cast<CCCreatureAppearance *>(creature->appearance)->GetRestrictionGroup();
+            group = creature->appearance->GetRestrictionGroup();
         }
         if (!(restriction & group))
         {

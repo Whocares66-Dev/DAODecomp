@@ -94,7 +94,6 @@ struct AnimEvent;
 class AnimationEvent;
 class CAppearance;
 class TintBlock;
-class CCCreatureAppearance;
 class CastRecord;
 class AcquireAllItemsMessage;
 class DropItemMessage;

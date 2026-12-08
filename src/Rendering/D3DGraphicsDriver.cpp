@@ -54,7 +54,8 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
-#include "D3DDriver/D3DDisplaySettings.h"
+#include "D3DDriver/CreationParameters.h"
+#include "CD3DEnumeration.h"
 #include "NVAPI_unit_01.h"
 namespace Graphics { class IndexRenderStream; }
 namespace Graphics { class TextureInternal; }
@@ -311,8 +312,8 @@ DisplaySettings D3DDriver::D3DGraphicsDriver::GetDisplaySettings()
     DisplaySettings r;
     if (parameterCopy != 0)
     {
-        r.width = parameterCopy->width;
-        r.height = parameterCopy->height;
+        r.width = parameterCopy->pp.BackBufferWidth;
+        r.height = parameterCopy->pp.BackBufferHeight;
     }
     else
     {
@@ -376,8 +377,8 @@ void D3DDriver::D3DGraphicsDriver::Clear(unsigned int flags)
         D3DVIEWPORT9 nvp;
         nvp.X = 0;
         nvp.Y = 0;
-        nvp.Width = parameterCopy->width;
-        nvp.Height = parameterCopy->height;
+        nvp.Width = parameterCopy->pp.BackBufferWidth;
+        nvp.Height = parameterCopy->pp.BackBufferHeight;
         nvp.MinZ = vp.MinZ;
         nvp.MaxZ = vp.MaxZ;
         device->SetViewport(&nvp);
@@ -1018,11 +1019,10 @@ unsigned int D3DDriver::D3DGraphicsDriver::PackColor(const float *color)
 }
 
 // FUNCTION: 0x00869A60
-bool D3DDriver::D3DGraphicsDriver::HasDisplaySettingsChanged(const D3DDisplaySettings *settings)
+bool D3DDriver::D3DGraphicsDriver::HasDisplaySettingsChanged(const CreationParameters *settings)
 {
-    const D3DDisplaySettings *p = parameterCopy;
-    if (settings->adapterOrdinal == p->adapterOrdinal && settings->deviceType == p->deviceType &&
-        settings->behaviorFlags == p->behaviorFlags)
+    const CreationParameters *p = parameterCopy;
+    if (settings->adapter == p->adapter && settings->type == p->type && settings->behavior == p->behavior)
         return false;
     return true;
 }
@@ -1031,7 +1031,7 @@ bool D3DDriver::D3DGraphicsDriver::HasDisplaySettingsChanged(const D3DDisplaySet
 bool D3DDriver::D3DGraphicsDriver::ToggleFullscreen()
 {
     windowed = (windowed == false);
-    CreationParameters settings = *(CreationParameters *)parameterCopy;
+    CreationParameters settings = *parameterCopy;
     int nowWindowed = (settings.pp.Windowed == 0);
     int mode[15];
     mode[0] = 1;
@@ -1080,10 +1080,10 @@ bool D3DDriver::D3DGraphicsDriver::ToggleFullscreen()
 }
 
 // FUNCTION: 0x00869B90
-bool D3DDriver::D3DGraphicsDriver::SetDisplaySettings(const D3DDisplaySettings *settings)
+bool D3DDriver::D3DGraphicsDriver::SetDisplaySettings(const CreationParameters *settings)
 {
     ::operator delete(parameterCopy);
-    D3DDisplaySettings *p = (D3DDisplaySettings *)::operator new(0x48);
+    CreationParameters *p = (CreationParameters *)::operator new(0x48);
     parameterCopy = p;
     *p = *settings;
     return true;
@@ -1385,8 +1385,8 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
     {
         bVar6 = true;
     }
-    const D3DDisplaySettings *settings = parameterCopy;
-    if (settings != 0 && settings->windowed == 0 && !bVar6)
+    const CreationParameters *settings = parameterCopy;
+    if (settings != 0 && settings->pp.Windowed == 0 && !bVar6)
     {
         DEVMODEW local_e0;
         local_e0.dmSize = 0xdc;
@@ -1394,8 +1394,8 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
         BOOL BVar8 = EnumDisplaySettingsW(NULL, (DWORD)-2, &local_e0);
         if (BVar8 != 0 && (local_e0.dmFields & 0x80000) != 0 && (local_e0.dmFields & 0x100000) != 0)
         {
-            unsigned w = parameterCopy->width;
-            unsigned h = parameterCopy->height;
+            unsigned w = parameterCopy->pp.BackBufferWidth;
+            unsigned h = parameterCopy->pp.BackBufferHeight;
             if ((local_e0.dmFields & 0x80) != 0)
             {
                 if (local_e0.dmOrientation == 0 || local_e0.dmOrientation == 2)
@@ -1509,7 +1509,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(
 bool D3DDriver::D3DGraphicsDriver::SetDisplayMode(int *width, int *height, bool windowed)
 {
     this->windowed = windowed;
-    CreationParameters copy = *reinterpret_cast<CreationParameters *>(parameterCopy);
+    CreationParameters copy = *parameterCopy;
     int t[15];
     t[0] = 1;
     t[2] = 1;
@@ -1590,7 +1590,7 @@ bool D3DDriver::D3DGraphicsDriver::ResetDevice()
         Sleep(100);
         hr = dev->TestCooperativeLevel();
     }
-    CreationParameters *params = reinterpret_cast<CreationParameters *>(parameterCopy);
+    CreationParameters *params = parameterCopy;
     dev->Reset(&params->pp);
     OnDeviceReset(dev);
     unsigned m = resetables.InlineSize();
@@ -1922,7 +1922,7 @@ D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int *params, bool windo
     textureLoadHeight = -1;
     umbraRenderer = 0;
     resetables.Clear(false);
-    parameterCopy = (D3DDisplaySettings *)::operator new(0x48);
+    parameterCopy = (CreationParameters *)::operator new(0x48);
     memcpy(parameterCopy, params, 0x48);
     device = 0;
     RECT rc;
@@ -1954,12 +1954,12 @@ void D3DDriver::D3DGraphicsDriver::RegisterResetable(D3DResetable *resetable)
 
 // From src/Rendering/0x0086BCC0_D3DDriver_D3DDisplaySettings_SetFlags.cpp
 // FUNCTION: 0x0086BCC0
-void D3DDriver::D3DDisplaySettings::SetFlags(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
+void CD3DEnumeration::SetFlags(bool software, bool hardware, bool pureHardware, bool mixed)
 {
-    flag39 = r;
-    flag3A = g;
-    flag3B = b;
-    flag3C = a;
+    softwareVP = software;
+    hardwareVP = hardware;
+    pureHardwareVP = pureHardware;
+    mixedVP = mixed;
 }
 
 // folded in the exe with Stub::GetDword_0x168 (0x0086B4D0)

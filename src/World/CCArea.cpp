@@ -153,7 +153,6 @@ void ProfileLoadTag(int);
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "GroupHostility.h"
-#include "AIEventList.h"
 #include "ClientAIMaster.h"
 #include "CProjectileManager.h"
 #include "Quaternion.h"
@@ -3817,7 +3816,7 @@ void CCArea::DestroyContents()
     DestroyAllMobileObjects();
     UnregisterFromWorld();
 
-    AIEventList *events = &expansions;
+    Container12 *events = &expansions;
     int empty;
     if (!events->IsEmpty())
     {
@@ -5904,12 +5903,6 @@ int CCArea::RemoveObject(unsigned int param)
         }
     }
     return 1;
-}
-
-// The expansion list uses the pooled-list owner cleanup.
-inline Container12::~Container12()
-{
-    reinterpret_cast<PooledList *>(this)->~PooledList();
 }
 
 // FUNCTION: 0x0068B1B0

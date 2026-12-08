@@ -43,7 +43,6 @@ static inline int Size(ECBase::ECDynArray<CCObject *> &a)
 #include "Math/CollisionOutputParameter.h"
 #include "Math/Vector3.h"
 #include "Physics/IPhysicsScene.h"
-#include "World/HitResult.h"
 #include <math.h>
 #include <new>
 

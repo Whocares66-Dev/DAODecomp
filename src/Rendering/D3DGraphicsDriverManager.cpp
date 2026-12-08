@@ -475,10 +475,9 @@ IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParam
         dev->windowedRect = client;
         dev->initialWindowRect = window;
     }
-    const D3DDisplaySettings *settings = reinterpret_cast<const D3DDisplaySettings *>(p);
-    if (!flag && dev->device != 0 && !dev->HasDisplaySettingsChanged(settings))
+    if (!flag && dev->device != 0 && !dev->HasDisplaySettingsChanged(p))
     {
-        char c = dev->SetDisplaySettings(settings);
+        char c = dev->SetDisplaySettings(p);
         if (c == 1)
             c = dev->ResetDevice();
         if (c == 0)
@@ -1324,8 +1323,8 @@ Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps(
     {
         for (unsigned ai = 0; ai < enumeration->adapterInfoList.size(); ai++)
         {
-            D3DDisplaySettings *settings = driver->parameterCopy;
-            if (settings->adapterOrdinal == enumeration->adapterInfoList[ai]->AdapterOrdinal)
+            CreationParameters *settings = driver->parameterCopy;
+            if (settings->adapter == enumeration->adapterInfoList[ai]->AdapterOrdinal)
             {
                 unsigned n = enumeration->adapterInfoList[ai]->displayModeList.size();
                 for (unsigned j = 0; j < n; j++)

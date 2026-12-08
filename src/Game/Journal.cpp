@@ -56,7 +56,6 @@ unsigned int SetActiveQuestMessage::GetType::s_guard;
 #include "PlotTip.h"
 #include "ConversationRecord.h"
 #include "ConversationLine.h"
-#include "PlotDestinationMap.h"
 #include "PlotManager.h"
 #include "CCObject.h"
 #include "CCCreature.h"
@@ -133,10 +132,7 @@ template <class T> struct ArrayBounds
     }
 };
 
-static inline Journal *AsDestinationMap(PlotDestinationMap &map)
-{
-    return reinterpret_cast<Journal *>(&map);
-}
+typedef Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > PlotDestinations;
 
 template <class T> static __forceinline unsigned int UncheckedBoundsSize(const ECBase::ECDynArray<T> *arr)
 {
@@ -1096,17 +1092,17 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
     saveStruct->GetStructListField(&destList, 0x4081);
     if (destList.block != 0)
     {
-        typedef Map<PlotDestinationMap::Key, PlotDestinationMap::Value>::Iterator Iterator;
-        PlotDestinationMap *destinations = &plotDestinationMap;
+        typedef PlotDestinations::Iterator Iterator;
+        PlotDestinations *destinations = &plotDestinationMap;
         Iterator cursor((Iterator::UninitTag()));
-        destList.ResizeList(destinations->map.size());
-        if (destinations->map.size() == 0)
+        destList.ResizeList(destinations->entries.size());
+        if (destinations->entries.size() == 0)
         {
             cursor.valid = false;
         }
         else
         {
-            cursor.it = destinations->map.begin();
+            cursor.it = destinations->entries.begin();
             cursor.valid = true;
         }
         unsigned int i = 0;
@@ -1116,11 +1112,11 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             const Gff4::BlockRef *__restrict source =
                 (destList.GetStructListElement(&tmp, i));
             Gff4::BlockRef dest = *source;
-            ECBase::ECString tag(cursor.valid ? cursor.it->first : plotDestinationMap.defaultKey);
+            ECBase::ECString tag(cursor.valid ? cursor.it->first : plotDestinationMap.key);
             dest.SetStringById(0x4082, &tag);
             Gff4::BlockRef guids;
             dest.GetStructFieldRef(&guids, 0x4083);
-            PlotDestinationMap::Value &plotGuids = cursor.valid ? cursor.it->second : plotDestinationMap.defaultValue;
+            ECBase::ECDynArray<ECBase::ECString> &plotGuids = cursor.valid ? cursor.it->second : plotDestinationMap.defaultValue;
             unsigned int guidCount = plotGuids.InlineSize();
             guids.ResizeList(guidCount);
             for (unsigned int j = 0; j < guidCount; ++j)
@@ -1130,7 +1126,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             if (cursor.valid)
             {
                 ++cursor.it;
-                if (cursor.it == plotDestinationMap.map.end())
+                if (cursor.it == plotDestinationMap.entries.end())
                 {
                     cursor.valid = false;
                 }
@@ -1454,22 +1450,7 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Pl
     return index >= 0 && index < (int)view->size();
 }
 
-// FUNCTION: 0x006F0680
-template <>
-Journal::MapFindResult<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > Journal::MapTryFind<
-    ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >(const ECBase::ECString &key)
-{
-    PlotDestinationMap::Map *m = reinterpret_cast<PlotDestinationMap::Map *>(this);
-    MapFindResult<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > out;
-    out.found = false;
-    PlotDestinationMap::Map::iterator i = m->find(key);
-    if (i != m->end())
-    {
-        out.found = true;
-        out.it = i;
-    }
-    return out;
-}
+// FUNCTION: 0x006F0680 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::TryFind
 
 template <class T> bool SmartData::ArrayMemberIteratorImpl<T>::IsValid()
 {
@@ -1645,12 +1626,12 @@ void Journal::RebuildPlotDestinations()
         if (player && plots)
         {
             unsigned area = player->GetControlledCreatureAreaId();
-            typedef Map<PlotDestinationMap::Key, PlotDestinationMap::Value>::Iterator Iterator;
+            typedef PlotDestinations::Iterator Iterator;
             Iterator cursor((Iterator::UninitTag()));
-            const PlotDestinationMap::Map &tree = plotDestinationMap.map;
+            const PlotDestinations::Tree &tree = plotDestinationMap.entries;
             if (!tree.empty())
             {
-                cursor.it = plotDestinationMap.map.begin();
+                cursor.it = plotDestinationMap.entries.begin();
                 cursor.valid = true;
             }
             else
@@ -1659,9 +1640,9 @@ void Journal::RebuildPlotDestinations()
             }
             while (cursor.valid)
             {
-                PlotDestinationMap::Map::iterator it = cursor.it;
-                const ECBase::ECString &tag = cursor.valid ? it->first : plotDestinationMap.defaultKey;
-                PlotDestinationMap::Value &guids = cursor.valid ? it->second : plotDestinationMap.defaultValue;
+                PlotDestinations::Tree::iterator it = cursor.it;
+                const ECBase::ECString &tag = cursor.valid ? it->first : plotDestinationMap.key;
+                ECBase::ECDynArray<ECBase::ECString> &guids = cursor.valid ? it->second : plotDestinationMap.defaultValue;
                 ECBase::ECString text;
                 bool active = false;
                 for (unsigned i = 0; i < guids.size(); ++i)
@@ -2479,15 +2460,14 @@ void Journal::SortCodexEntries()
 // FUNCTION: 0x006F58E0
 void Journal::RemovePlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGuid)
 {
-    MapFindResult<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > r =
-        AsDestinationMap(plotDestinationMap)->MapTryFind<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >(*tag);
-    if (r.found)
+    PlotDestinations::Iterator r = plotDestinationMap.TryFind(*tag);
+    if (r.valid)
     {
         ECBase::ECDynArray<ECBase::ECString> *list = &r.it->second;
         list->Vector_RemoveValue(*plotGuid);
         if (list->InlineSize() == 0)
         {
-            plotDestinationMap.map.erase(r.it);
+            plotDestinationMap.entries.erase(r.it);
             int count = 0;
             unsigned int id = (unsigned int)g_clientExoApp->GetModule()->ForScript_GetObjectByTag(tag, count);
             while (id != 0xffffffff)
@@ -2571,9 +2551,9 @@ void Journal::RegisterMessageHandlers()
 
 // From src/Game/0x006F6090_PlotDestinationMap_Insert.cpp
 // FUNCTION: 0x006F6090
-bool PlotDestinationMap::Insert(const Key &tag, const Value &plots)
+template <> bool PlotDestinations::Insert(const ECBase::ECString &tag, const ECBase::ECDynArray<ECBase::ECString> &plots)
 {
-    return map.insert(Map::value_type(tag, plots)).second;
+    return entries.insert(Tree::value_type(tag, plots)).second;
 }
 
 // FUNCTION: 0x006F6110
@@ -2591,13 +2571,11 @@ void Journal::AddPlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGu
 {
     if (tag->size() > 0)
     {
-        MapFindResult<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > found =
-            AsDestinationMap(plotDestinationMap)
-                ->MapTryFind<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >(*tag);
-        if (found.found)
+        PlotDestinations::Iterator found = plotDestinationMap.TryFind(*tag);
+        if (found.valid)
         {
-            const PlotDestinationMap::Map::iterator &it = found.it;
-            PlotDestinationMap::Value *__restrict guids = &it->second;
+            const PlotDestinations::Tree::iterator &it = found.it;
+            ECBase::ECDynArray<ECBase::ECString> *__restrict guids = &it->second;
             guids->push_back(*plotGuid);
         }
         else
@@ -2612,17 +2590,15 @@ void Journal::AddPlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGu
 }
 
 // From src/Game/0x006F6210_PlotDestinationMap_PlotDestinationMap.cpp
-// FUNCTION: 0x006F6210
-PlotDestinationMap::PlotDestinationMap(Value v0) : defaultValue(0)
+// FUNCTION: 0x006F6210 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::Map
+template <>
+__declspec(noinline) Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >::Map(
+    ECBase::ECDynArray<ECBase::ECString> v0) : defaultValue(0)
 {
     defaultValue = v0;
 }
 
-// From src/Game/0x006F62C0_PlotDestinationMap_PlotDestinationMap.cpp
-// FUNCTION: 0x006F62C0
-PlotDestinationMap::~PlotDestinationMap()
-{
-}
+// FUNCTION: 0x006F62C0 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::~Map
 
 static inline void RegisterTokenObject(const ECBase::ECString &name, Journal *object)
 {
@@ -3011,8 +2987,9 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
 // From
 // src/Game/0x006F82B0_PlotDestinationMap_PlotDestinationMap_constPlotDestinationMap.cpp
 // FUNCTION: 0x006F82B0
-PlotDestinationMap::PlotDestinationMap(const PlotDestinationMap &source)
-    : map(source.map), defaultKey(source.defaultKey), defaultValue(source.defaultValue)
+template <>
+__declspec(noinline) Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >::Map(const PlotDestinations &source)
+    : entries(source.entries), key(source.key), defaultValue(source.defaultValue)
 {
 }
 

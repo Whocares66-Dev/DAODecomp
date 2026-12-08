@@ -62,18 +62,17 @@ extern const unsigned int DAT_00AF046C;
 
 
 // FUNCTION: 0x00815800
-Gff4::GenericRef *Animation::ModelAnimation::MakeTrackRef(Gff4::GenericRef *out, Gff4::Field *arg)
+Gff4::GenericRef *Gff4::StructReader::GetGenericRef(GenericRef *out, Field *arg)
 {
     Gff4::GenericRef *ref = out;
     if (arg != 0)
     {
-        Gff4::StructReader *reader = (Gff4::StructReader *)this;
         unsigned tmp;
-        unsigned typeWord = *(unsigned short *)reader->GetFieldTypeWord(&tmp, arg);
-        unsigned raw = reader->GetFieldRawDword(arg);
-        ref->block = reinterpret_cast<Block *>(reader->image);
+        unsigned typeWord = *(unsigned short *)GetFieldTypeWord(&tmp, arg);
+        unsigned raw = GetFieldRawDword(arg);
+        ref->block = reinterpret_cast<Block *>(image);
         ref->typeIndex = typeWord;
-        ref->imageSize = reader->imageSize;
+        ref->imageSize = imageSize;
         ref->a = raw;
         return out;
     }
@@ -456,9 +455,7 @@ void Animation::ModelAnimation::Load()
                 unsigned char target = item.ReadByte(field, &defaultTarget);
                 unsigned int keySize = g_keySizeByTarget[target];
                 Gff4::GenericRef ref;
-                // The matched MakeTrackRef takes the item reader in ECX.
-                reinterpret_cast<ModelAnimation *>(&item)->MakeTrackRef(
-                    &ref, item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
+                item.GetGenericRef(&ref, item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
                 Gff4::StructReader track;
                 ref.GetStructReader(&track);
                 unsigned int *keys =

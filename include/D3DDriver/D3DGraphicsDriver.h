@@ -12,14 +12,13 @@
 #include "ECBase/ECDynArray.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DDeviceStateCache.h"
-#include "D3DDriver/D3DDisplaySettings.h"
+#include "D3DDriver/CreationParameters.h"
 namespace Graphics { class TextureInternal; }
 struct IDirect3DTexture9;
 
 namespace D3DDriver
 {
 class D3DResetable;
-class D3DDisplaySettings;
 class D3DGraphicsDriverManager;
 class D3DGraphicsCapabilitiesDriver;
 class D3DUmbraRenderer;
@@ -156,8 +155,8 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     {
         return resetFailed;
     } // 0x0086B4C0 (folded GetByte_0x16C)
-    virtual bool HasDisplaySettingsChanged(const D3DDisplaySettings *settings); // 0x00869A60
-    virtual bool SetDisplaySettings(const D3DDisplaySettings *settings);        // 0x00869B90
+    virtual bool HasDisplaySettingsChanged(const CreationParameters *settings); // 0x00869A60
+    virtual bool SetDisplaySettings(const CreationParameters *settings);        // 0x00869B90
     virtual void ReleaseResetables(bool unused);                                // 0x0086AF30
     virtual void RestoreResetables();                                           // 0x0086AFB0
     virtual void ApplyWindowStyle();                                            // 0x00869BD0
@@ -199,7 +198,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     int maxAnisotropy;         // +0x10C
     float clearDepth;          // +0x110
     int pad114[(0x12c - 0x114) / 4];
-    D3DDisplaySettings *parameterCopy;             // +0x12C
+    CreationParameters *parameterCopy;             // +0x12C
     bool windowed;                                 // +0x130
     RECT windowedRect;                             // +0x134
     RECT fullscreenRect;                           // +0x144

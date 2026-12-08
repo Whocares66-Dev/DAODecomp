@@ -70,11 +70,6 @@ static inline bool PlotsHasFlagViaReader(Plots &plots, unsigned int plotIndex, i
     return result;
 }
 
-static inline Plots *AsPlots(PlotManager *self)
-{
-    return reinterpret_cast<Plots *>(self);
-}
-
 static inline TutorialControl *ModuleTutorialControl(CCModule *module)
 {
     return module->tutorialControl;
@@ -366,14 +361,13 @@ bool PlotManager::LoadPlotResources()
             entry.flags[3] = PlotWord(image, index, Gff4::FieldId::PlotFlags4, defaultValue = 0);
             plots.map[guid] = entry;
             unsigned type = PlotWord(image, index, Gff4::FieldId::PlotEntryType, defaultValue = 0);
-            Plots *plotOps = AsPlots(this);
-            if (plotOps->IsCodexType(type) && journal)
+            if (IsCodexType(type) && journal)
             {
                 ECBase::ECString entryName(PlotString(image, index, Gff4::FieldId::TemplateResRef, (defaultValue = 0)));
                 LocString text = image.GetPlotName(index);
                 journal->AddCodexEntry(type, entryName, static_cast<const TlkString &>(text));
             }
-            if (plotOps->IsPlotGroupType(type) && journal)
+            if (IsPlotGroupType(type) && journal)
             {
                 unsigned groupDefault;
                 ECBase::ECString groupName(PlotString(image, index, Gff4::FieldId::TemplateResRef, (groupDefault = 0)));
@@ -468,13 +462,12 @@ void PlotManager::Load(Gff4::BlockRef *saveStruct)
             {
                 Resources res(resources[entry.resourceIndex]);
                 Plots p(res.Data(), res.Size());
-                Plots *plotOps = AsPlots(this);
-                if (plotOps->IsCodexType(p.GetPlotEntryType(entry.plotIndex)))
+                if (IsCodexType(p.GetPlotEntryType(entry.plotIndex)))
                 {
                     ECBase::ECString name(p.GetPlotTemplateResRef(entry.plotIndex));
                     for (int flag = 0; flag < 128; ++flag)
                     {
-                        bool set = plotOps->GetStoredFlag(entry.flags, flag);
+                        bool set = GetStoredFlag(entry.flags, flag);
                         if (set)
                         {
                             LocString text = p.GetFlagJournalText(entry.plotIndex, flag);
@@ -532,10 +525,9 @@ bool PlotManager::GetPlotFlag(ECBase::ECString *guid, int flag, char runScript, 
     PlotEntry *entry = FindPlot(guid);
     if (entry)
     {
-        Plots *plotOps = AsPlots(this);
         unsigned int idx = entry->resourceIndex;
         if (idx == 0xffffffff)
-            return plotOps->GetStoredFlag(entry->flags, flag);
+            return GetStoredFlag(entry->flags, flag);
         Resources res(resources[idx]);
         Plots pl(res.Data(), res.Size());
         const wchar_t *script = pl.GetPlotScript(entry->plotIndex);
@@ -546,16 +538,16 @@ bool PlotManager::GetPlotFlag(ECBase::ECString *guid, int flag, char runScript, 
         {
             if (script && *script)
             {
-                return plotOps->RunPlotScript(0x1c, script, tmpl, guidStr, entryType, flag, owner, 0, 0);
+                return RunPlotScript(0x1c, script, tmpl, guidStr, entryType, flag, owner, 0, 0);
             }
         }
         else
         {
             if (script && *script && runScript)
             {
-                plotOps->RunPlotScript(0x1c, script, tmpl, guidStr, entryType, flag, owner, 0, 0);
+                RunPlotScript(0x1c, script, tmpl, guidStr, entryType, flag, owner, 0, 0);
             }
-            return plotOps->GetStoredFlag(entry->flags, flag);
+            return GetStoredFlag(entry->flags, flag);
         }
     }
     return false;
@@ -718,18 +710,17 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
     ECBase::ECString resref(plots.GetPlotTemplateResRef(entry->plotIndex));
     int type = plots.GetPlotEntryType(entry->plotIndex);
     int priority = plots.GetPlotPriority(entry->plotIndex);
-    Plots *plotOps = AsPlots(this);
     unsigned int *words = entry->flags;
-    old = plotOps->GetStoredFlag(words, flag);
+    old = GetStoredFlag(words, flag);
     if (flag > 127)
     {
         if (script && *script)
-            plotOps->RunPlotScript(27, script, resref, plotGuid, type, flag, owner, value, 0);
+            RunPlotScript(27, script, resref, plotGuid, type, flag, owner, value, 0);
     }
     else
     {
         if (script && *script && callScript)
-            plotOps->RunPlotScript(27, script, resref, plotGuid, type, flag, owner, value, old);
+            RunPlotScript(27, script, resref, plotGuid, type, flag, owner, value, old);
         if (value)
         {
             int count = plots.GetFlagAssistCount(entry->plotIndex, flag);
@@ -748,7 +739,7 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
                 }
             }
         }
-        plotOps->SetStoredFlag(words, flag, value);
+        SetStoredFlag(words, flag, value);
     }
     if (value)
     {
@@ -827,13 +818,13 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
                     journal->AddEntry(resref, name, text, parent, area, offer);
                 }
             }
-            else if (plotOps->IsCodexType(type) && static_cast<unsigned char>(text.HasText()))
+            else if (IsCodexType(type) && static_cast<unsigned char>(text.HasText()))
             {
-                bool notify = !plotOps->IsTutorialType(type);
+                bool notify = !IsTutorialType(type);
                 bool uber = priority == 1 || priority == 0;
                 journal->UpdateCodexEntry(&resref, flag, &static_cast<const TlkString &>(text), true, notify, uber);
             }
-            if (plotOps->IsTutorialType(type))
+            if (IsTutorialType(type))
             {
                 if (g_ClientOptions->attr98.Get())
                     ModuleTutorialControl(g_clientExoApp->GetModule())
@@ -904,7 +895,7 @@ void PlotManager::ShowAllCodexEntries()
             Resources res(resources[entry.resourceIndex]);
             Plots p(res.Data(), res.Size());
             unsigned int entryType = p.GetPlotEntryType(entry.plotIndex);
-            if (AsPlots(this)->IsCodexType(entryType))
+            if (IsCodexType(entryType))
             {
                 unsigned int flagIdx = 0;
                 int flagId = p.GetFlagIdByIndex(entry.plotIndex, 0);

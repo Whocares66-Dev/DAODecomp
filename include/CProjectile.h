@@ -39,7 +39,7 @@ class CProjectile : public CCObject
     virtual void Update();         // slot 87: folded with Stub::NoOp 0x005BDCF0
     virtual void Update(float dt); // slot 113, new: 0x007E9630
 
-    void PlaySurfaceHitSound(World::HitResult *hit);   // 0x007E67F0
+    void PlaySurfaceHitSound(World::RaycastHit *hit);   // 0x007E67F0
     void MarkForRemoval();                 // 0x007E6850
     void StopAttachedEffect();             // 0x007E6860
     bool SetModelRotation(Quaternion *rotation); // 0x007E6880

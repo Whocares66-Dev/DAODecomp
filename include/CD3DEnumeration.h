@@ -11,6 +11,7 @@ class CD3DEnumeration
 {
   public:
     void ResetPossiblePresentIntervalList(); // 0x0086CCA0
+    void SetFlags(bool software, bool hardware, bool pureHardware, bool mixed); // 0x0086BCC0
     void BuildPresentIntervalList(D3DDeviceInfo *pDeviceInfo,
                                   D3DDeviceCombo *pDeviceCombo); // 0x0086CD30
     void ResetPossibleDepthStencilFormats();                     // 0x0086D0F0

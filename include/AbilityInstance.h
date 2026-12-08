@@ -23,8 +23,6 @@ class AbilityInstance : public SmartData::SmartObject
     virtual ~AbilityInstance();                  // slot 4, 0x0075A880 (body 0x0075A0E0)
     void ResetAttributes();                      // 0x00759FA0
     void SetCooldownEntry(CooldownEntry *entry); // 0x0075A8A0
-    void ReadItemDisplay(AbilityInstance *instance,
-                         const ResRef *itemTemplate); // 0x0062A1B0
     SmartData::Attribute<Ability *, SmartData::PointerMemberLookup> abilityTemplate; // +0x58
     SmartData::Attribute<unsigned int> status;                                       // +0x68
     SmartData::Attribute<int> isError;                                               // +0x78

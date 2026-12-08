@@ -105,8 +105,14 @@ class __declspec(align(16)) CAppearance
     static bool __cdecl ApplyModelScale(const CAppearance *appearance,
                                         AnimBase *model); // 0x006A13C0
     static bool IsCombatHumanoid(unsigned int aprRow);    // 0x0069F030
-    bool LoadFromGdaRow(void *out, unsigned row,
-                        int tableId); // 0x007498F0 (the library files it under TintFile)
+    unsigned int GetRestrictionGroup();                   // 0x0071A210
+    // The tint loaders (0x00749600..0x00749B10) never read `this`; they pass it on to the merge callback.
+    typedef void(__thiscall *Merge)(void *, TintBlock *, TintBlock *);
+    bool LoadTint(TintBlock *block, ECBase::ECString *name);                                       // 0x00749600, ret 8
+    bool LoadTintFromGdaRow(TintBlock *block, int row, int tableId);                               // 0x007498F0, ret 0xC
+    bool LoadTintFromGdaRowAndMerge(TintBlock *out, int row, int tableId, Merge merge);            // 0x007499B0
+    bool LoadMaterialTypeTint(TintBlock *out, int row);                                            // 0x00749AE0
+    bool LoadTintOverride(TintBlock *out, int row);                                                // 0x00749B10
     void SetGender(unsigned char g);  // 0x00747B50
     void SetGore(float value);        // 0x00747C40
     void SetHeadPartVariation(unsigned char part,

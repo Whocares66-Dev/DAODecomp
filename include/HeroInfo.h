@@ -21,12 +21,6 @@ class HeroInfo : public SmartData::SmartObject
     // the table at +28, 0x006CBD60 (not declared: secondary table) virtual
     // ~HeroInfo();  // override slot 0 of the table at +32, 0x006CBD40 (not
     // declared: secondary table)
-    void ReadMetaBackground(Gff4::StructReader reader,
-                            LocString *dest);                        // 0x006CC6A0
-    void ReadMetaGender(Gff4::StructReader reader, LocString *dest); // 0x006CC570
-    void ReadMetaName(Gff4::StructReader reader,
-                      ECBase::ECString *dest);                     // 0x006CC090
-    void ReadMetaRace(Gff4::StructReader reader, LocString *dest); // 0x006CC440
 
     unsigned __int64 timestamp; // +0x58
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,

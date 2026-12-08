@@ -1032,20 +1032,19 @@ void CAppearance::ApplySkinTintToParts(TintBlock tint, ECBase::ECDynArray<TintBl
 
 // From src/Resources/0x00749590_TwoDimArrayCache_DeleteEntries.cpp
 // FUNCTION: 0x00749590
-void TwoDimArrayCache::DeleteEntries()
+template <> void Core::ListQueue<TwoDimArrayCache::Entry *>::DeleteEntries()
 {
-    std::list<EntryPtr> *list = reinterpret_cast<std::list<EntryPtr> *>(this);
-    for (std::list<EntryPtr>::iterator i = list->begin(); i != list->end(); ++i)
+    for (std::list<EntryPtr>::iterator i = begin(); i != end(); ++i)
     {
         EntryPtr e = *i;
         if (e)
             e->Destroy(1);
     }
-    list->clear();
+    clear();
 }
 
 // FUNCTION: 0x00749600
-bool TintFile::Load(TintBlock *block, ECBase::ECString *name)
+bool CAppearance::LoadTint(TintBlock *block, ECBase::ECString *name)
 {
     if (!name->empty())
     {
@@ -1101,24 +1100,24 @@ bool TintFile::Load(TintBlock *block, ECBase::ECString *name)
 }
 
 // FUNCTION: 0x007498F0
-bool TintFile::LoadFromGdaRow(TintBlock *block, int row, int tableId)
+bool CAppearance::LoadTintFromGdaRow(TintBlock *block, int row, int tableId)
 {
-    ECBase::ECString name = GetFileNameFromGdaRow(row, tableId);
+    ECBase::ECString name = TintFile::GetFileNameFromGdaRow(row, tableId);
     if (!name.empty())
     {
-        return Load(block, &name);
+        return LoadTint(block, &name);
     }
     return false;
 }
 
 // FUNCTION: 0x007499B0
-bool TintFile::LoadFromGdaRowAndMerge(TintBlock *out, int row, int tableId, Merge mergeFn)
+bool CAppearance::LoadTintFromGdaRowAndMerge(TintBlock *out, int row, int tableId, Merge mergeFn)
 {
-    ECBase::ECString name = GetFileNameFromGdaRow(row, tableId);
+    ECBase::ECString name = TintFile::GetFileNameFromGdaRow(row, tableId);
     if (!name.empty())
     {
         TintBlock block;
-        if (Load(&block, &name))
+        if (LoadTint(&block, &name))
         {
             if (mergeFn != 0)
             {
@@ -1131,24 +1130,24 @@ bool TintFile::LoadFromGdaRowAndMerge(TintBlock *out, int row, int tableId, Merg
 }
 
 // FUNCTION: 0x00749AE0
-bool TintFile::LoadMaterialTypeTint(TintBlock *out, int row)
+bool CAppearance::LoadMaterialTypeTint(TintBlock *out, int row)
 {
     if (row == 0)
     {
         return true;
     }
     // CopyColors uses the same two stack arguments and ignores the ECX receiver.
-    return LoadFromGdaRowAndMerge(out, row, 0x59, &TintBlock::CopyColors);
+    return LoadTintFromGdaRowAndMerge(out, row, 0x59, &TintBlock::CopyColors);
 }
 
 // FUNCTION: 0x00749B10
-bool TintFile::LoadTintOverride(TintBlock *out, int row)
+bool CAppearance::LoadTintOverride(TintBlock *out, int row)
 {
     if (row == 0)
     {
         return true;
     }
-    return LoadFromGdaRowAndMerge(out, row, 0x57, &TintBlock::CopyColors);
+    return LoadTintFromGdaRowAndMerge(out, row, 0x57, &TintBlock::CopyColors);
 }
 
 // FUNCTION: 0x00749B40
@@ -1157,7 +1156,7 @@ bool CAppearance::LoadSkinTint(TintBlock *dest)
     bool ok = true;
     if (static_cast<int>(skinTint) > 0)
     {
-        ok = reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(dest, skinTint, 0x55,
+        ok = LoadTintFromGdaRowAndMerge(dest, skinTint, 0x55,
                                                                         &TintBlock::CopySkinColor);
     }
     return ok;
@@ -1166,21 +1165,21 @@ bool CAppearance::LoadSkinTint(TintBlock *dest)
 // FUNCTION: 0x00749B60
 bool CAppearance::LoadTattooTint(TintBlock *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(dest, tattooTint, 0x56,
+    return LoadTintFromGdaRowAndMerge(dest, tattooTint, 0x56,
                                                                       &TintBlock::CopyOtherColors);
 }
 
 // FUNCTION: 0x00749B80
 bool CAppearance::LoadBodyTint(TintBlock *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(dest, bodyTint, 0x58,
+    return LoadTintFromGdaRowAndMerge(dest, bodyTint, 0x58,
                                                                       &TintBlock::CopyColors);
 }
 
 // FUNCTION: 0x00749BA0
 bool CAppearance::LoadEyeTint(TintBlock *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRow(dest, eyesColor, 0x53);
+    return LoadTintFromGdaRow(dest, eyesColor, 0x53);
 }
 
 // Keep these scalar stores in order before the tint block is constructed.
@@ -1204,7 +1203,7 @@ static inline void InitializeAppearanceState(volatile CAppearance &appearance)
 // FUNCTION: 0x00749BC0
 bool CAppearance::LoadHairTint(TintBlock *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRow(dest, hairColor, 0x54);
+    return LoadTintFromGdaRow(dest, hairColor, 0x54);
 }
 
 // From src/Game/0x00749BE0_CAppearance_LoadSlotTints.cpp
@@ -1216,9 +1215,9 @@ bool CAppearance::LoadSlotTints(TintBlock *record, unsigned int slot)
     int iVar3;
 
     iVar3 = GetSlotMaterialType((unsigned char)slot);
-    bVar1 = reinterpret_cast<TintFile *>(this)->LoadMaterialTypeTint(record, iVar3);
+    bVar1 = LoadMaterialTypeTint(record, iVar3);
     iVar3 = GetSlotTintOverride((unsigned char)slot);
-    bVar2 = reinterpret_cast<TintFile *>(this)->LoadTintOverride(record, iVar3);
+    bVar2 = LoadTintOverride(record, iVar3);
     if (bVar2 && bVar1)
     {
         return true;
@@ -1237,7 +1236,7 @@ CAppearance::~CAppearance()
 // FUNCTION: 0x00749D10
 TwoDimArrayCache::~TwoDimArrayCache()
 {
-    reinterpret_cast<TwoDimArrayCache *>(&entryList)->DeleteEntries();
+    entryList.DeleteEntries();
 }
 
 // FUNCTION: 0x00749FA0

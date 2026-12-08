@@ -1834,7 +1834,7 @@ bool CClientExoApp::FrameUpdate()
     Animation::AnimationManager::Get()->SetTimeScale(static_cast<double>(scale));
     Math::Vector4f origin = GetCameraPosition();
     Physics::PhysicsManager::Get()->SetDebugRenderOrigin(&origin.v);
-    reinterpret_cast<SmartData::TokenStringObserver *>(SmartData::TokenManager::Get())->UpdateAll(dt);
+    SmartData::TokenManager::Get()->UpdateAll(dt);
     return false;
 }
 

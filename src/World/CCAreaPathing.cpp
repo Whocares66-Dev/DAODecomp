@@ -40,7 +40,7 @@ template <class T> static inline typename std::vector<T>::size_type CallVectorSi
 void __cdecl _invalid_parameter_noinfo();
 // CCAreaPathing constants in .rdata (0x00B1B7B4..0x00B1B7BF; 0x00B1B7B0 1e-6f is already in non-COMDAT .rdata).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kAreaPathingStepZLimit = 0.5f; // 0x00B1B7B4 (CCObject::RequestPath)
+extern const float kAreaPathingStepZLimit = 0.5f; // 0x00B1B7B4 (CCArea::RequestPath)
 extern const float kAreaPathingWalkMargin = 0.5f; // 0x00B1B7B8
 extern const float kAreaPathingZero = 0.0f;       // 0x00B1B7BC
 
@@ -481,7 +481,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
         if (world)
         {
             float rr = 0.15000000596046448 < path->parameters->radius ? 0.15f : path->parameters->radius;
-            World::HitResult hit;
+            World::RaycastHit hit;
             Math::Vector4f offs;
             offs.x = 0.0f;
             offs.y = 0.0f;
@@ -690,7 +690,7 @@ struct MoverAccess
 float g_requestPathStepScale = 1.0f;
 
 // FUNCTION: 0x0073EA80
-int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, const Math::Vector4f *overrideStart)
+int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, const Math::Vector4f *overrideStart)
 {
     int area = CGameObject_data.Get();
     if (!creature)
@@ -729,19 +729,18 @@ int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, co
         goal = *target;
         Math::Vector4f unit;
         direction = *(Math::Vector4f *)::Vector3::Normalized((::Vector3 *)&unit, AsVector3(Subtract(goal, start)));
-        CCArea *a = (CCArea *)this;
         int currentArea = CGameObject_data.Get();
         if (!path->IsFree(target, currentArea, 0, 0))
         {
             Math::Vector4f neg = FromXYZ(-direction.x, -direction.y, -direction.z);
-            a->NearestFree(target, &neg, 2.0f, path, 0, &goal);
+            NearestFree(target, &neg, 2.0f, path, 0, &goal);
         }
         currentArea = CGameObject_data.Get();
         if (!path->IsFree(&start, currentArea, 0, 0))
         {
-            if (a->FanSearch(&start, (::Vector3 *)&direction, 5.0f, path, &start))
+            if (FanSearch(&start, (::Vector3 *)&direction, 5.0f, path, &start))
                 path->startsAwayFromMover = true;
-            else if (a->NearestFree(&start, &direction, 5.0f, path, 0, &start))
+            else if (NearestFree(&start, &direction, 5.0f, path, 0, &start))
                 creature->SetPosition(&start, false);
         }
         path->SetStart(area, start, creature->orientation);
@@ -780,7 +779,7 @@ int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, co
         {
             CWalkHitInfo hit;
             float radius = path->parameters->radius;
-            bool canWalk = ((CCArea *)this)->WalkLine(start, goal, radius, kAreaPathingStepZLimit, &hit) == 1;
+            bool canWalk = WalkLine(start, goal, radius, kAreaPathingStepZLimit, &hit) == 1;
             if (canWalk)
             {
                 path->Clear();

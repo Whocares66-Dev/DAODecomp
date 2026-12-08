@@ -156,7 +156,6 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "StringPairEntry.h"
 #include "MoveUpdateFrame.h"
 #include "Graphics/MaterialObject.h"
-#include "StringHandlePair.h"
 #include "LodManager.h"
 #include "NameRegistry.h"
 #include "TutorialControl.h"
@@ -173,14 +172,12 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "Journal.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "TintFile.h"
 #include "Gff4/Template.h"
 #include "MapWithDescriptor.h"
 #include "AnimationRequest.h"
 #include "CVirtualMachine.h"
 #include "LocString.h"
 #include "Animation/AnimationManager.h"
-#include "ObjectMap.h"
 #include "CGameObjectArray.h"
 #include "EventListener.h"
 #include "AnimationPlacement.h"
@@ -1683,11 +1680,7 @@ MoveUpdateFrame::MoveUpdateFrame()
     targetObject = 0;
 }
 
-// FUNCTION: 0x0069F780
-StringHandlePair::~StringHandlePair()
-{
-    res.Release();
-}
+// FUNCTION: 0x0069F780 std::pair<const ECBase::ECString,Resources>::~pair
 
 // FUNCTION: 0x0069F7E0
 StringPairEntry &StringPairEntry::operator=(const StringPairEntry &source)
@@ -1753,11 +1746,7 @@ SubActionProgress *CCObject::GetOrCreateSubActionProgress()
     return 0;
 }
 
-// FUNCTION: 0x0069F990
-StringHandlePair::StringHandlePair(const ECBase::ECString &name, const Resources *handle)
-    : text(name), res(*handle)
-{
-}
+// FUNCTION: 0x0069F990 std::pair<const ECBase::ECString,Resources>::pair
 
 // FUNCTION: 0x0069F9F0
 void Gff4::BlockRef::SetReferenceNull()
@@ -1785,10 +1774,7 @@ int ItemLocation::CountItemsIf(unsigned char (*predicate)(CCItem *))
     return count;
 }
 
-// FUNCTION: 0x0069FAB0
-StringHandlePair::StringHandlePair(const StringHandlePair &source) : text(source.text), res(source.res)
-{
-}
+// FUNCTION: 0x0069FAB0 std::pair<const ECBase::ECString,Resources>::pair(const std::pair<const ECBase::ECString,Resources>&)
 
 // Compiler-emitted COMDAT: the copy GOG keeps is this object's (its EH unwind code calls it).
 // FUNCTION: 0x0069FB10 std::vector<TintBlock,std::allocator<TintBlock> >::size
@@ -11949,7 +11935,7 @@ CCCreature::SoundSetData::SoundSetData(Resources unused) : map(), name(), res(un
 // FUNCTION: 0x006B9BC0
 bool CCCreature::SoundSetData::InsertName(const ECBase::ECString &name, const Resources *handle)
 {
-    return map.insert(reinterpret_cast<const SoundSetMap::value_type &>(StringHandlePair(name, handle))).second;
+    return map.insert(SoundSetMap::value_type(name, *handle)).second;
 }
 
 // From src/Game/0x006B9CB0_CCCreature_LockedQueue_LockedQueue.cpp
@@ -12990,7 +12976,7 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
         {
             ECString name(names[i]);
             name.append(L".tnt");
-            reinterpret_cast<TintFile *>(appearance)->Load(&blocks[i], &name);
+            appearance->LoadTint(&blocks[i], &name);
         }
     }
 
