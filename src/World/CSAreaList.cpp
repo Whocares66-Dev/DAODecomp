@@ -48,14 +48,7 @@ void CSAreaList::RunPRCScripts()
     for (unsigned i = 0; (int)i < count; ++i)
     {
         ECBase::ECString *s;
-        if (i < prcScripts.size())
-        {
-            s = &prcScripts.RawFirst()[i];
-        }
-        else
-        {
-            s = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-        }
+        s = &prcScripts[i];
         g_pVirtualMachine->RunScript(s, controlled, 1, 0x50);
     }
 }
@@ -68,14 +61,7 @@ int CSAreaList::WriteNextAreaToSave()
     {
         unsigned idx = buildCursor;
         CSAreaList::Entry *e;
-        if (idx < entries.size())
-        {
-            e = &entries.RawFirst()[idx];
-        }
-        else
-        {
-            e = &ECBase::ECDynArray<CSAreaList::Entry>::s_default;
-        }
+        e = &entries[idx];
         CCArea *area = g_clientExoApp->GetAreaById(e->id);
         buildCursor = buildCursor + 1;
         if (area != 0)
@@ -94,14 +80,7 @@ void CSAreaList::RestoreStateOnAreas()
     for (unsigned i = 0; i < entries.size(); ++i)
     {
         CSAreaList::Entry *e;
-        if (i < entries.size())
-        {
-            e = &entries.RawFirst()[i];
-        }
-        else
-        {
-            e = &ECBase::ECDynArray<CSAreaList::Entry>::s_default;
-        }
+        e = &entries[i];
         CCArea *area = g_clientExoApp->GetAreaById(e->id);
         if (area != 0)
         {
@@ -191,11 +170,7 @@ CCArea * CSAreaList::FindArea(ECBase::ECString *param)
         Entry *e;
         // the array's first word read through the reference accessor (the value
         // accessor RawFirst allocates the registers differently)
-        if (i < entries.size())
-            e = &entries.RawFirstRef()[i];
-        else
-            e = &ECBase::ECDynArray<Entry>::s_default;
-        CCArea *area = app->GetAreaById(e->id);
+        e = &entries[i];CCArea *area = app->GetAreaById(e->id);
         if (area)
         {
             CCArea *found = area;
@@ -318,7 +293,7 @@ void CSAreaList::PrepareSaveStructs()
     ECBase::ECDynArray<ECString> added(0);
     for (unsigned i = 0; i < entries.size(); ++i)
     {
-        Entry *entry = i < entries.size() ? &entries.RawFirstRef()[i] : &ECBase::ECDynArray<Entry>::s_default;
+        Entry *entry = &entries[i];
         CCArea *area = g_clientExoApp->GetAreaById(entry->id);
         if (area)
         {
@@ -385,7 +360,7 @@ void CSAreaList::PrepareSaveStructs()
     }
     for (unsigned i = 0; i < entries.size(); ++i)
     {
-        Entry *entry = i < entries.size() ? &entries.RawFirstRef()[i] : &ECBase::ECDynArray<Entry>::s_default;
+        Entry *entry = &entries[i];
         CCArea *area = g_clientExoApp->GetAreaById(entry->id);
         if (area)
         {

@@ -163,15 +163,7 @@ void CScriptEvent::WriteToSave(Gff4::BlockRef *handle)
             do
             {
                 ECBase::ECDynArray<ResourceName> *values = resourceNames;
-                ResourceName *source;
-                if (values->RawFirst() == 0 || index >= values->Count())
-                {
-                    source = &ECBase::ECDynArray<ResourceName>::s_default;
-                }
-                else
-                {
-                    source = static_cast<ResourceName *volatile &>(values->RawFirstRef()) + index;
-                }
+                ResourceName *source = &(*values)[index];
                 names.SetListElementString(index, &ECBase::ECString(*source));
                 ++index;
             } while (index < count);

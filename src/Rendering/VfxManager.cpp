@@ -705,9 +705,7 @@ void VfxManager::DispatchAnimationEvents()
                 {
                     do
                     {
-                        AnimationEvent **event = events.RawFirst() && j < events.InlineSize()
-                                                     ? events.RawFirst() + j
-                                                     : &ECBase::ECDynArray<AnimationEvent *>::s_default;
+                        AnimationEvent **event = events.GetOrDefault(j);
                         HandleAnimationEvent(*event);
                         ++j;
                     } while (j < count);

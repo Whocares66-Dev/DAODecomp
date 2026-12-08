@@ -420,17 +420,13 @@ void *CopyVector4At(void *out, unsigned char *base, int offset)
 static __forceinline Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &AtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> > &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::s_default;
+    return a[n];
 }
 
 static __forceinline GraphicsStructures::ObjectNodeBlueprint *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::s_default;
+    return a[n];
 }
 
 // FUNCTION: 0x0058C850

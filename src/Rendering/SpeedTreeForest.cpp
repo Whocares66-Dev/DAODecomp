@@ -2093,33 +2093,25 @@ static __forceinline float &AtOrDefault(ECBase::ECDynArray<float> &a, unsigned i
 static __forceinline GraphicsStructures::SpeedTreeModel *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *>::s_default;
+    return a[n];
 }
 
 static __forceinline GraphicsStructures::SpeedTreeInstance *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::s_default;
+    return a[n];
 }
 
 static __forceinline GraphicsStructures::SpeedTreeForest::ModelGroup *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::s_default;
+    return a[n];
 }
 
 static __forceinline GraphicsStructures::SpeedTreeWorld::WindProxy *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeWorld::WindProxy *> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<GraphicsStructures::SpeedTreeWorld::WindProxy *>::s_default;
+    return a[n];
 }
 
 // FUNCTION: 0x0052EA80

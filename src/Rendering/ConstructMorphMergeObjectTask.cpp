@@ -1413,25 +1413,19 @@ GraphicsStructures::GraphicsStructuresManager::~GraphicsStructuresManager()
 static inline Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &AtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> > &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::s_default;
+    return a[n];
 }
 
 static inline Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &AtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> > &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::s_default;
+    return a[n];
 }
 
 static inline Multithreading::SynchSafePointer<GraphicsStructures::Morph> &AtOrDefault(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> > &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::s_default;
+    return a[n];
 }
 
 // FUNCTION: 0x005797C0

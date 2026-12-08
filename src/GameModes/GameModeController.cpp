@@ -405,16 +405,12 @@ ECBase::ECString *CCObject::GetNameText()
 
 inline GameModeRequest &RequestAt(RequestArray &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return a.s_default;
+    return a[n];
 }
 
 inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return a.s_default;
+    return a[n];
 }
 
 // FUNCTION: 0x00640330 ECBase::ECDynArray<GameModeRequest>::IsEmpty

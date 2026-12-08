@@ -540,9 +540,7 @@ template __declspec(noinline) std::vector<Graphics::IRenderableNode *>::size_typ
 static __forceinline Graphics::IRenderableNode **NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes,
                                                         unsigned i)
 {
-    if (i < nodes->InlineSize())
-        return &nodes->CheckedAt(i);
-    return &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
+    return &(*nodes)[i];
 }
 
 namespace EC

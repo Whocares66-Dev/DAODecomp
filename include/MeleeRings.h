@@ -25,8 +25,6 @@ class MeleeRings
     unsigned char ClaimNearest(Math::Vector4f *, unsigned int, unsigned int, Math::Vector4f *, float, float, unsigned char);
     __forceinline MeleeRing *&Slot(unsigned i)
     {
-        if (i < rings.InlineSize())
-            return rings.CheckedAt(i);
-        return ECBase::ECDynArray<MeleeRing *>::s_default;
+        return rings[i];
     }
 };

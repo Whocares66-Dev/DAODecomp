@@ -62,11 +62,7 @@ static inline Math::Vector4f &CopyPosition(Math::Vector4f &dest, const Math::Vec
 static inline CameraRigBehaviour *&BehaviourAt(ECBase::ECDynArray<CameraRigBehaviour *> &list,
                                                       unsigned int index)
 {
-    if (index < list.size())
-    {
-        return list.ElementAt(index);
-    }
-    return ECBase::ECDynArray<CameraRigBehaviour *>::s_default;
+    return list[index];
 }
 
 static inline Quaternion &AssignQuaternion(Quaternion &dst, const Quaternion &src)

@@ -2053,8 +2053,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                     {
                         if (effects[i]->CCObject::GetCurrentModel())
                         {
-                            CCVisualEffect **p = i < effects.size() ? effects.RawFirst() + i
-                                                                    : &ECBase::ECDynArray<CCVisualEffect *>::s_default;
+                            CCVisualEffect **p = &effects[i];
                             Graphics::IBaseObject *model =
                                 (*p)->CCObject::GetCurrentModel();
                             model->SetFlagBits(0x3020);
@@ -2064,8 +2063,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                                                        : &ECBase::ECDynArray<CCVisualEffect *>::s_default;
                                 if (j >= GetEffectObject(*p)->emitters.size())
                                     break;
-                                p = i < effects.size() ? effects.RawFirst() + i
-                                                       : &ECBase::ECDynArray<CCVisualEffect *>::s_default;
+                                p = &effects[i];
                                 GraphicsStructures::ObjectNodeEmitter *emitter = GetEffectObject(*p)->emitters[j];
                                 if (emitter->emitType == 1)
                                 {

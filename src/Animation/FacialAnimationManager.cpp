@@ -303,9 +303,7 @@ bool FacialAnimation::FacialAnimationManager::UpdatePlayers(double dt)
     bool result = true;
     for (unsigned int i = 0; i < players.InlineSize(); ++i)
     {
-        FacialAnimationPlayer **player = (i < players.InlineSize())
-                                             ? &players.RawFirst()[i]
-                                             : &ECBase::ECDynArray<FacialAnimationPlayer *>::s_default;
+        FacialAnimationPlayer **player = &players[i];
         bool updated = (*player)->Update(dt, ignoreVoicePosition);
         result = result & updated;
     }

@@ -811,9 +811,7 @@ inline Math::CollisionOutputParameter *__cdecl std::_Copy_backward_opt<
 inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                     unsigned int i)
 {
-    if (i < hits.InlineSize())
-        return hits.CheckedAt(i);
-    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
+    return hits[i];
 }
 
 // From src/World/0x005D1E00_IAreaLayout_RoomAt.cpp

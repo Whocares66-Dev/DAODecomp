@@ -87,15 +87,7 @@ void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *ot
 
 static inline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECString> &names, unsigned index)
 {
-    ECBase::ECString *const volatile &first = names.RawFirstRef();
-    const ECBase::ECString *start = first;
-    unsigned count = start ? names.RawLast() - start : 0;
-    if (index < count)
-    {
-        const ECBase::ECString *name = first + index;
-        return *name;
-    }
-    return ECBase::ECDynArray<ECBase::ECString>::s_default;
+    return names[index];
 }
 
 // FUNCTION: 0x00566410

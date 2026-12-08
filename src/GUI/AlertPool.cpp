@@ -122,14 +122,7 @@ static __forceinline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned in
 
 static __forceinline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
 {
-    Alert **first = v->RawFirst();
-    unsigned int count = first != 0 ? (unsigned int)(v->RawLast() - first) : 0u;
-    if (i < count)
-    {
-        _ReadWriteBarrier();
-        return *(first + i);
-    }
-    return ECBase::ECDynArray<Alert *>::s_default;
+    return (*v)[i];
 }
 
 static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString * address)
@@ -233,14 +226,7 @@ void AlertPool::ReleaseAll()
         do
         {
             Alert **ref;
-            if (i < freeList.Count())
-            {
-                ref = freeList.RawFirst() + i;
-            }
-            else
-            {
-                ref = &ECBase::ECDynArray<Alert *>::s_default;
-            }
+            ref = &freeList[i];
             Release(ref);
             ++i;
         } while (i < count);

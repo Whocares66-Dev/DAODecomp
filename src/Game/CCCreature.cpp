@@ -679,37 +679,27 @@ int __fastcall ControlledCreatureId(CCParty *party);
 
 static __forceinline CreatureProperty *&CreaturePropAt(CreatureProperties *props, unsigned int index)
 {
-    if (index < props->InlineSize())
-        return props->CheckedAt(index);
-    return ECBase::ECDynArray<CreatureProperty *>::s_default;
+    return (*props)[index];
 }
 
 static __forceinline int &IntArrayAt(ECBase::ECDynArray<int> *arr, unsigned int index)
 {
-    if (index < arr->InlineSize())
-        return arr->CheckedAt(index);
-    return ECBase::ECDynArray<int>::s_default;
+    return (*arr)[index];
 }
 
 static __forceinline unsigned int &UIntArrayAt(ECBase::ECDynArray<unsigned int> *arr, unsigned int index)
 {
-    if (index < arr->InlineSize())
-        return arr->CheckedAt(index);
-    return ECBase::ECDynArray<unsigned int>::s_default;
+    return (*arr)[index];
 }
 
 static __forceinline EffectGUIInfo *&EffectGuiAt(ECBase::ECDynArray<EffectGUIInfo *> *arr, unsigned int index)
 {
-    if (index < arr->InlineSize())
-        return arr->CheckedAt(index);
-    return ECBase::ECDynArray<EffectGUIInfo *>::s_default;
+    return (*arr)[index];
 }
 
 static __forceinline Math::VectorUA4f *VectorUA4fAt(ECBase::ECDynArray<Math::VectorUA4f> *arr, unsigned int index)
 {
-    if (index < arr->InlineSize())
-        return &arr->CheckedAt(index);
-    return &ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+    return &(*arr)[index];
 }
 
 static __forceinline float CreatureProperties_GetFloat(CreatureProperties *props, unsigned int index)

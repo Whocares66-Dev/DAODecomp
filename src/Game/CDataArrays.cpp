@@ -47,13 +47,7 @@ template <class T> __forceinline unsigned int ArraySize(ECDynArray<T> *array)
 
 template <class T> __forceinline T &ArrayElement(ECDynArray<T> *array, unsigned int index)
 {
-    if (array->RawFirst() != 0 && index < ArraySize(array))
-    {
-        if (!(index < ArraySize(array)))
-            _invalid_parameter_noinfo();
-        return array->RawFirst()[index];
-    }
-    return ECDynArray<T>::s_default;
+    return (*array)[index];
 }
 
 } // namespace

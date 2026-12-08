@@ -412,15 +412,7 @@ void AnimModelLods::CollectModelFilesForLevel(ECBase::ECDynArray<ECBase::ECStrin
     ECBase::ECString local;
     for (unsigned int i = 0; i < names->size(); ++i)
     {
-        const ECBase::ECString *p;
-        if (names->RawFirstRef() == 0 || i >= (unsigned int)(names->RawLastRef() - names->RawFirstRef()))
-        {
-            p = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-        }
-        else
-        {
-            p = &(*(ECBase::ECString *volatile *)&names->RawFirstRef())[i];
-        }
+        const ECBase::ECString *p = &(*names)[i];
         unsigned int h = ModelFileForLevel((ECBase::ECString *)p, level, &local);
         if (local.size() > 0)
         {

@@ -113,16 +113,7 @@ bool DirectorySource::ListNames(NameList *out, ECBase::ECString *type, unsigned 
         unsigned int i = 0;
         for (; ok == true && i < without;)
         {
-            ECBase::ECString *child;
-            if (children.RawFirst() == 0 || i >= static_cast<unsigned int>(children.RawLast() - children.RawFirst()))
-            {
-                child = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-            }
-            else
-            {
-                _ReadBarrier();
-                child = children.RawFirst() + i;
-            }
+            ECBase::ECString *child = &children[i];
             // ResMan's legacy declaration represents this flag as a full stack
             // argument.
             ok &= Manager()->ListNames(out, child, type, *reinterpret_cast<void **>(&loaded), &g_emptyString);
@@ -143,16 +134,7 @@ void DirectorySource::ReleaseChildren()
         children.RawFirst() == 0 ? 0 : static_cast<unsigned int>(children.RawLast() - children.RawFirst());
     for (unsigned int i = 0; i < count; ++i)
     {
-        ECBase::ECString *child;
-        if (children.RawFirst() == 0 || i >= static_cast<unsigned int>(children.RawLast() - children.RawFirst()))
-        {
-            child = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-        }
-        else
-        {
-            _ReadBarrier();
-            child = children.RawFirst() + i;
-        }
+        ECBase::ECString *child = &children[i];
         Manager()->ReleaseSource(*((child)));
     }
     Manager()->UnregisterRimsOfSource(this);
@@ -283,16 +265,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                     unsigned int dot = item.name.rfind(L'.');
                     for (unsigned int i = 0; i < count && skipped == false; ++i)
                     {
-                        ECBase::ECString *name;
-                        if (i < skip->Count())
-                        {
-                            _ReadBarrier();
-                            name = skip->RawFirst() + i;
-                        }
-                        else
-                        {
-                            name = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-                        }
+                        ECBase::ECString *name = &(*skip)[i];
                         skipped = item.name.PrefixEqualsNoCase(name, dot);
                     }
                 }

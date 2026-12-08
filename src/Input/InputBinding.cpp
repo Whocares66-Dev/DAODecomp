@@ -72,11 +72,7 @@ int Input::IsKeyValidForBinding(int *index, InputWord *word)
 {
     unsigned int idx = *index;
     InputBinding *b;
-    if (idx < bindings.InlineSize())
-        b = &bindings.CheckedAt(idx);
-    else
-        b = &ECBase::ECDynArray<Input::Binding>::s_default;
-    if (word->value != 0)
+    b = &bindings[idx];if (word->value != 0)
     {
         // Validated's unused integer argument carries FirstKey's pointer in the
         // executable.

@@ -1575,9 +1575,7 @@ CVirtualMachine *g_pVirtualMachine;
 
 inline unsigned int &RuneSlot(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return a.s_default;
+    return a[n];
 }
 
 __forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned int count, unsigned int i)

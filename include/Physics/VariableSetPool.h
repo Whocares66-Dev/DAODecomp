@@ -82,7 +82,7 @@ template <class T> void VariableSetPool<T>::ReleaseAll()
     {
         do
         {
-            T **item = i < items.InlineSize() ? items.RawFirst() + i : &ECBase::ECDynArray<T *>::s_default;
+            T **item = &items[i];
             Release(item);
             ++i;
         } while (i < count);

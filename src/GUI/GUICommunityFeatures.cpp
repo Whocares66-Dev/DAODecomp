@@ -108,13 +108,7 @@ static __forceinline unsigned int ShotArraySize(ECBase::ECDynArray<GUI::GUIScree
 static __forceinline GUI::GUIScreenshotInfo *const &ShotArrayGet(ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *arr,
                                                                  unsigned int i)
 {
-    if (i < ShotArraySize(arr))
-    {
-        GUI::GUIScreenshotInfo **begin = arr->RawFirst();
-        _ReadBarrier();
-        return begin[i];
-    }
-    return ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::s_default;
+    return (*arr)[i];
 }
 
 // Word-aligned storage keeps VC8's original local frame layout while

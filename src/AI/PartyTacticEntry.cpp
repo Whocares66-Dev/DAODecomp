@@ -772,7 +772,7 @@ void PartyTactics::RefreshAllItems(bool flag)
     for (unsigned int i = 0; i < list->size(); ++i)
     {
         PartyTacticEntry *&entry =
-            (i < list->InlineSize()) ? list->CheckedAt(i) : ECBase::ECDynArray<PartyTacticEntry *>::s_default;
+            (*list)[i];
         entry->RefreshItem(flag);
     }
 }
@@ -1189,11 +1189,7 @@ bool PartyTactics::HandleMessage(const SavePresetMessage &message)
 
 static inline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<unsigned> &pool, unsigned index)
 {
-    const unsigned *first = pool.RawFirst();
-    if (!first || index >= pool.InlineSize())
-        return ECBase::ECDynArray<unsigned>::s_default;
-    _ReadWriteBarrier();
-    return first[index];
+    return const_cast<ECBase::ECDynArray<unsigned> &>(pool)[index];
 }
 
 // FUNCTION: 0x007AE950 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute

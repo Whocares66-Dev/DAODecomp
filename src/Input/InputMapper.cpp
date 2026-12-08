@@ -155,13 +155,7 @@ unsigned int InputMapper::AddEntry(InputWord *word, InputWord *state, ECBase::EC
 static inline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<InputMapper::Entry> &entries,
                                                    const unsigned &index)
 {
-    if (entries.RawFirst())
-    {
-        unsigned i = index;
-        if (i < entries.InlineSize())
-            return entries.CheckedAt(i);
-    }
-    return ECBase::ECDynArray<InputMapper::Entry>::s_default;
+    return *entries.GetOrDefault(index);
 }
 
 // FUNCTION: 0x0087D5A0

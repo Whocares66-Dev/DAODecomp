@@ -91,17 +91,13 @@ namespace GraphicsStructures
 static inline GraphicsStructures::TriangleIndices16 &AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::TriangleIndices16> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default;
+    return a[n];
 }
 
 static inline GraphicsStructures::Dependency *&AtOrDefault(ECBase::ECDynArray<GraphicsStructures::Dependency *> &a,
                                                            unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return ECBase::ECDynArray<GraphicsStructures::Dependency *>::s_default;
+    return a[n];
 }
 
 namespace Physics

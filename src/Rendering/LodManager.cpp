@@ -587,14 +587,7 @@ void LodManager::ClassifyDistancesTimed()
                 }
                 ECBase::ECDynArray<DistanceEntry> *list = &lists[band];
                 DistanceEntry *entry;
-                if (count < list->InlineSize())
-                {
-                    entry = &list->CheckedAt(count);
-                }
-                else
-                {
-                    entry = &ECBase::ECDynArray<DistanceEntry>::s_default;
-                }
+                entry = &(*list)[count];
                 BandOfDistance(entry);
                 count = count + 1;
                 if (field160 != 0)
@@ -635,14 +628,7 @@ void LodManager::Update(float deltaTime)
     while (i < count)
     {
         unsigned int *id;
-        if (i < tail.InlineSize())
-        {
-            id = tail.RawFirst() + i;
-        }
-        else
-        {
-            id = &ECBase::ECDynArray<unsigned int>::s_default;
-        }
+        id = &tail[i];
         CCObject *obj = g_clientExoApp->GetObjectById(*id);
         if (obj != 0)
         {

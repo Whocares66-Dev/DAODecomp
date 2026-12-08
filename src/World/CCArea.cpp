@@ -213,9 +213,7 @@ template <> GroundHit *ECBase::ECDynArray<GroundHit>::At(unsigned int index);
 
 static __forceinline GroundHit &GroundHitAt(ECBase::ECDynArray<GroundHit> &hits, unsigned index)
 {
-    if (index < hits.InlineSize())
-        return hits.CheckedAt(index);
-    return ECBase::ECDynArray<GroundHit>::s_default;
+    return hits[index];
 }
 
 template __declspec(noinline) CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(
@@ -325,11 +323,7 @@ extern CRules *g_rules;
 // int>::size is specialized out-of-line.
 template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray<T> &arr, unsigned int n)
 {
-    if (arr.RawFirst() != 0 && n < arr.InlineSize())
-    {
-        return &arr.CheckedAt(n);
-    }
-    return &ECBase::ECDynArray<T>::s_default;
+    return arr.GetOrDefault(n);
 }
 
 static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
@@ -1706,11 +1700,7 @@ void CCArea::RunEventScript(CScriptEvent *event, ECBase::ECString *script)
 
 inline EventListener **EventListenerAt(ECBase::ECDynArray<EventListener *> &arr, unsigned int n)
 {
-    if (arr.RawFirst() != 0 && n < arr.InlineSize())
-    {
-        return &arr.CheckedAt(n);
-    }
-    return &ECBase::ECDynArray<EventListener *>::s_default;
+    return arr.GetOrDefault(n);
 }
 
 // FUNCTION: 0x0067C010
@@ -1740,9 +1730,7 @@ int CCArea::CreateVisual(VisualEffectParams *request, int a, int b, Math::Vector
 
 inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
 {
-    if (n < a.InlineSize())
-        return a.CheckedAt(n);
-    return a.s_default;
+    return a[n];
 }
 
 // FUNCTION: 0x0067C0D0
@@ -2163,11 +2151,7 @@ int CCArea::FindObjectIndexByX(unsigned int *outIndex, float x)
 
 inline CCArea::StageEntry *StageEntryAt(ECBase::ECDynArray<CCArea::StageEntry> &arr, unsigned int n)
 {
-    if (arr.RawFirst() != 0 && n < arr.InlineSize())
-    {
-        return &arr.CheckedAt(n);
-    }
-    return &ECBase::ECDynArray<CCArea::StageEntry>::s_default;
+    return arr.GetOrDefault(n);
 }
 
 // FUNCTION: 0x0067CDD0
@@ -2269,12 +2253,7 @@ static __forceinline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &
 
 static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
 {
-    if (i < vfx.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return vfx.RawFirst() + i;
-    }
-    return &ECBase::ECDynArray<PooledVfx>::s_default;
+    return &vfx[i];
 }
 
 // FUNCTION: 0x0067D110
@@ -5025,13 +5004,7 @@ CCObject *CCArea::CreateObject(int type, const ResRef *templateRef, const Math::
         for (i = 0; i < vec->size(); ++i)
         {
             unsigned int *p;
-            if (i < vec->InlineSize())
-            {
-                p = &vec->CheckedAt(i);
-            }
-            else
-                p = &ECBase::ECDynArray<unsigned int>::s_default;
-            CCCreature *c = g_clientExoApp->GetCreatureById(*p);
+            p = &(*vec)[i];CCCreature *c = g_clientExoApp->GetCreatureById(*p);
             if (c != 0 && c->creaturePoolRef.GetAvailable() != 0)
             {
                 c->creaturePoolRef.SetAvailable(0);

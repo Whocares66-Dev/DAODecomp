@@ -322,16 +322,12 @@ static inline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsigned in
 
 static inline AddInItem &CheckedOrDefault(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
 {
-    if (n < arr.size())
-        return arr.ElementAt(n);
-    return ECBase::ECDynArray<AddInItem>::s_default;
+    return arr[n];
 }
 
 static inline Offer &CheckedOrDefaultOffer(ECBase::ECDynArray<Offer> &arr, unsigned int n)
 {
-    if (n < arr.size())
-        return arr.ElementAt(n);
-    return ECBase::ECDynArray<Offer>::s_default;
+    return arr[n];
 }
 
 static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
@@ -1830,11 +1826,7 @@ void OfferManager::SnapshotAddInItems()
 
     for (unsigned int i = 0; i < addIns0.GetCount(); ++i)
     {
-        AddInItem *v;
-        if (addIns0.RawFirst() == 0 || i >= addIns0.InlineSize())
-            v = &ECBase::ECDynArray<AddInItem>::s_default;
-        else
-            v = (AddInItem *volatile &)addIns0.RawFirstRef() + i;
+        AddInItem *v = &addIns0[i];
         list.push_back(*v);
     }
 }

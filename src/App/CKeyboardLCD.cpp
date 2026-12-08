@@ -32,9 +32,7 @@ template <class T> T *NameAttr<T>::Get()
 
 static inline CreatureProperty **PropPtr(PropArray &a, unsigned int index)
 {
-    if (index < a.size())
-        return &a.CheckedAt(index);
-    return &PropArray::s_default;
+    return &a[index];
 }
 static inline float PropTotal(CreatureProperties &p, unsigned int id)
 {
