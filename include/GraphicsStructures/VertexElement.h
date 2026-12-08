@@ -7,11 +7,11 @@ class VertexElement
   public:
     VertexElement();
     VertexElement &operator=(const VertexElement &source);
-    int stream;
-    int offset;
+    unsigned int stream;
+    unsigned int offset;
     int type;
     int usage;
-    int usageIndex;
-    int method;
+    unsigned int usageIndex;
+    unsigned int method;
 };
 } // namespace GraphicsStructures

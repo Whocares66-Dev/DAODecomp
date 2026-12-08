@@ -3841,7 +3841,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                                 char *buf = (char *)::operator new(n);
                                 for (unsigned j = 0; j < n; ++j)
                                     buf[j] = data.GetListElementByte(j);
-                                (GetProfileAchievementManager())->PrimarySlot14(reinterpret_cast<char *>(buf), n);
+                                (GetProfileAchievementManager())->PrimarySlot14(buf, n);
                                 for (unsigned j = 0; j < n; ++j)
                                     buf[j] = data.GetListElementByte(j);
                                 ImportLocalAchievementData(buf, n);

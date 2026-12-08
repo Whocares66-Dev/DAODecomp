@@ -3,8 +3,6 @@
 #include "PCH/AnimationPCH.h"
 #include "Animation/ModelAnimationNode.h"
 
-typedef Animation::Animation AnimationController;
-
 extern "C" void *memcpy(void *dst, const void *src, size_t count);
 
 static inline float FastRecip(float x)

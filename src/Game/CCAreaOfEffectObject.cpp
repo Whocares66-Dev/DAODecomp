@@ -825,11 +825,10 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, const Math::Vector4f *rawPo
         Pathfinding::AreaGridMap *grids;
         if (world && (grids = world->areaGrids))
         {
-            Pathfinding::Grid **slot =
-                reinterpret_cast<Pathfinding::Grid **>(grids->Find(area->CGameObject_data.Get()));
-            if (slot && *slot)
+            Pathfinding::AreaGridEntry *entry = grids->Find(area->CGameObject_data.Get());
+            if (entry && entry->grid)
             {
-                Pathfinding::Grid *grid = *slot;
+                Pathfinding::Grid *grid = entry->grid;
                 int column = grid->ColumnOfPoint(&newPosition->x);
                 int row = grid->RowOfPoint(&newPosition->x);
                 int range = static_cast<int>(radius + 1.0) + 1;

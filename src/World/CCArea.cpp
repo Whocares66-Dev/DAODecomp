@@ -3722,7 +3722,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
     int center = 0;
     ECBase::ECDynArray<float> distances(0);
     ECBase::ECDynArray<unsigned int> *ids = &objectIds;
-    CCObject *object;
+    CGameObject *found;
     if (source && source->AsObject())
     {
         unsigned int sourceId = source->CGameObject_data.Get();
@@ -3762,9 +3762,11 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                 const unsigned int key = id;
                 if (!result.VectorContains(key))
                 {
-                    if (objects->GetGameObject(id, reinterpret_cast<CGameObject **>(&object)) == DAT_00B59409 &&
-                        ObjectPassesSearchFilter(object, typeMask, tag, group, source, hostility, living, perceived))
+                    if (objects->GetGameObject(id, &found) == DAT_00B59409 &&
+                        ObjectPassesSearchFilter(static_cast<CCObject *>(found), typeMask, tag, group, source,
+                                                 hostility, living, perceived))
                     {
+                        CCObject *object = static_cast<CCObject *>(found);
                         Math::Vector4f delta;
                         delta.v = _mm_sub_ps(object->position.v, origin);
                         float squared = Vector3::Dot3(&delta.x, &delta.x);
@@ -3847,10 +3849,11 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math:
             unsigned int id = ids[index];
             if (!result.VectorContains(id))
             {
-                CCObject *object;
-                if (objects->GetGameObject(id, reinterpret_cast<CGameObject **>(&object)) == DAT_00B59409 && object &&
-                    (typeMask & (1u << (object->objectType - 1))))
+                CGameObject *found;
+                if (objects->GetGameObject(id, &found) == DAT_00B59409 && found &&
+                    (typeMask & (1u << (found->objectType - 1))))
                 {
+                    CCObject *object = static_cast<CCObject *>(found);
                     Math::Vector4f delta;
                     delta.v = _mm_sub_ps(object->position.v, origin->v);
                     float squared = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;

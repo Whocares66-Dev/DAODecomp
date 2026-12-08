@@ -885,22 +885,7 @@ int __cdecl Renderer::FBEclipseResource::IsRegistered(ECBase::ECString *key)
 // FUNCTION: 0x00457250
 void ::Renderer::FrameBufferEffects::Sort()
 {
-    union {
-        unsigned char c;
-        int i;
-    } flag;
-    ::Renderer::FrameBufferEffect **lastp = this->effects.RawLast();
-    flag.c = 0;
-    if (this->effects.RawFirst() > lastp)
-    {
-        _invalid_parameter_noinfo();
-    }
-    ::Renderer::FrameBufferEffect **firstp = this->effects.RawFirst();
-    if (firstp > this->effects.RawLast())
-    {
-        _invalid_parameter_noinfo();
-    }
-    std::_Sort(firstp, lastp, (lastp - firstp), reinterpret_cast<FrameBufferEffectLayerLess &>(flag));
+    std::sort(effects.begin(), effects.end(), FrameBufferEffectLayerLess());
 }
 
 // FUNCTION: 0x004572A0 ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ReserveIfAboveSize
