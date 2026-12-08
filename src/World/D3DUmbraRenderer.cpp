@@ -19,11 +19,6 @@ inline Renderer::IUmbraRenderer::~IUmbraRenderer()
 extern "C" void *__stdcall D3DXMatrixLookAtLH(void *, const void *, const void *, const void *);
 IDirect3DVertexShader9 *g_umbraSavedVertexShader;
 IDirect3DPixelShader9 *g_umbraSavedPixelShader;
-struct QIter
-{
-    QueryHead *cont;
-    QNode *ptr;
-};
 
 template <> inline void std::vector<unsigned int>::push_back(const unsigned int &key)
 {
@@ -125,42 +120,9 @@ void D3DDriver::D3DUmbraRenderer::DrawQuery(Umbra::Commander::OcclusionQuery *qu
 // FUNCTION: 0x00877C30
 void D3DDriver::D3DUmbraRenderer::ReleaseResources(int a1)
 {
-    QNode *endPtr;
-    if (((QueryHead *)((char *)&queries + 4))->count != 0)
+    for (QueryMap::Cursor position = queries.First(); position.second; queries.Next(position))
     {
-        QIter it;
-        QIter last;
-        it.cont = (QueryHead *)((char *)&queries + 4);
-        it.ptr = ((QueryHead *)((char *)&queries + 4))->listHead->next;
-        do
-        {
-            if (it.cont == 0)
-            {
-                it.cont = 0;
-                _invalid_parameter_noinfo();
-            }
-            if (it.ptr == it.cont->listHead)
-            {
-                _invalid_parameter_noinfo();
-            }
-            it.ptr->value->Release();
-
-            if (it.ptr == it.cont->listHead)
-            {
-                _invalid_parameter_noinfo();
-            }
-            it.ptr = it.ptr->next;
-            last.cont = (QueryHead *)((char *)&queries + 4);
-            last.ptr = ((QueryHead *)((char *)&queries + 4))->listHead;
-            if (it.cont != last.cont)
-            {
-                _invalid_parameter_noinfo();
-            }
-            if (it.ptr == last.ptr)
-            {
-                break;
-            }
-        } while (1);
+        queries.GetValue(position)->Release();
     }
     vertexDeclaration->Release();
     vertexDeclaration = 0;
