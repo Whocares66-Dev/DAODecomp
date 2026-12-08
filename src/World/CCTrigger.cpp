@@ -62,16 +62,8 @@ namespace SaveSchema
 
 extern const unsigned char DAT_00B593FE;
 
-// The default arguments are distinct temporaries with their own lifetimes (Load
+// The default argument is a distinct temporary with its own lifetime (Load
 // 0x0079A1D0).
-class TriggerDefaultString : public ECBase::ECString
-{
-  public:
-    TriggerDefaultString(const wchar_t *s) : ECBase::ECString(s)
-    {
-    }
-};
-
 class TriggerDefaultResRef : public ResRef
 {
   public:
@@ -700,7 +692,7 @@ int CCTrigger::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::BlockRef *mode)
     if (mode->block != 0)
     {
         templateRef
-            .CopyLowered(CResRef(mode->GetStringById(3, TriggerDefaultString(L""))));
+            .CopyLowered(CResRef(mode->GetStringById(3, L"")));
         if (templateRef.IsNotEmpty())
         {
             result = this->LoadTemplate(&templateRef, true, 0);
