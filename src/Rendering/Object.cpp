@@ -1510,18 +1510,6 @@ struct TrackSlot
     unsigned short cache[2];
 };
 
-struct VecBlendNode
-{
-    RawVec value;
-    int scale[3];
-    unsigned int firstChild;
-    unsigned int childCount;
-    float weight;
-    unsigned short track;
-    unsigned short time;
-    int pad2C;
-};
-
 struct Vec4BlendNode
 {
     PlainVec4 value;
@@ -1529,19 +1517,6 @@ struct Vec4BlendNode
     unsigned int firstChild, childCount;
     float weight;
     unsigned short track, time;
-    int pad2C;
-};
-
-struct FloatBlendNode
-{
-    float value;
-    int pad04[3];
-    int scale[3];
-    unsigned int firstChild;
-    unsigned int childCount;
-    float weight;
-    unsigned short track;
-    unsigned short time;
     int pad2C;
 };
 
@@ -1620,38 +1595,38 @@ void AnimationController::ApplyAdditiveVector3(void *out, void *entries, unsigne
 // FUNCTION: 0x00544140
 void AnimationController::BlendTreeVector3(void *out, void *nodes, unsigned int count, void *tracks, unsigned int base)
 {
-    VecBlendNode *n = (VecBlendNode *)nodes;
+    ::Animation::BlendNode *n = (::Animation::BlendNode *)nodes;
     ZeroVec4 accum;
     ZeroVec4 v;
     float total = 0.0f;
     *(__m128 *)out = *(__m128 *)neutral;
     for (unsigned int i = 0; i < count; i++)
     {
-        VecBlendNode *node = &n[i];
+        ::Animation::BlendNode *node = &n[i];
         if (node->childCount == 0)
         {
             TrackSlot *t = &((TrackSlot *)tracks)[node->track + base];
             RawVec tmp;
             if (t->keys != 0)
-                *(__m128 *)&node->value =
-                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, t->cache, node->scale);
+                *(__m128 *)node->rotation =
+                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, t->cache, node->sample);
             else
-                *(__m128 *)&node->value = *(__m128 *)neutral;
+                *(__m128 *)node->rotation = *(__m128 *)neutral;
         }
         else
         {
-            *(__m128 *)&accum = *(__m128 *)&n[node->firstChild].value;
+            *(__m128 *)&accum = *(__m128 *)n[node->firstChild].rotation;
             total = n[node->firstChild].weight;
             for (unsigned int k = 1; k < node->childCount; k++)
             {
-                *(__m128 *)&v = *(__m128 *)&n[node->firstChild + k].value;
+                *(__m128 *)&v = *(__m128 *)n[node->firstChild + k].rotation;
                 AccumulateWeightedVector3(&accum, &v, &total, n[node->firstChild + k].weight);
             }
-            *(__m128 *)&node->value = *(__m128 *)&accum;
+            *(__m128 *)node->rotation = *(__m128 *)&accum;
         }
     }
     if (count > 0)
-        *(__m128 *)out = *(__m128 *)&n[count - 1].value;
+        *(__m128 *)out = *(__m128 *)n[count - 1].rotation;
 }
 
 // FUNCTION: 0x00544270
@@ -1746,17 +1721,17 @@ void AnimationController::ApplyAdditiveFloat(void *out, void *entries, unsigned 
 void AnimationController::BlendTreeFloat(float *out, void *nodes, unsigned int count, void *tracks,
                                          unsigned int trackBase)
 {
-    FloatBlendNode *n = (FloatBlendNode *)nodes;
+    ::Animation::BlendNode *n = (::Animation::BlendNode *)nodes;
     *out = neutral[0];
     float total = 0.0f;
     for (unsigned int i = 0; i < count; i++)
     {
-        FloatBlendNode *node = &n[i];
+        ::Animation::BlendNode *node = &n[i];
         if (node->childCount == 0)
         {
             TrackSlot *t = &((TrackSlot *)tracks)[node->track + trackBase];
             if (t->keys != 0)
-                node->value = t->keys->SampleFloatTrack(node->time, t->cache, node->scale);
+                node->value = t->keys->SampleFloatTrack(node->time, t->cache, node->sample);
             else
                 node->value = neutral[0];
         }
