@@ -48,6 +48,9 @@
 #include "SmartData/TokenManager.h"
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
+#include "GFxJpegSupport.h"
+#include "gfx/GJPEGUtil.h"
+#include "GJPEGSystem_jpeglib.h"
 class GFxMovieView;
 #include <vector>
 
@@ -91,6 +94,9 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientExoApp *g_clientExoApp;
 
 extern ECBase::ECString g_emptyString;
+
+// The jpeglib-based system GFxJpegSupport installs (defined in GJPEGUtil.cpp).
+extern GJPEGSystem_jpeglib g_jpegSystemInstance;
 
 using Messages::ClassInfo;
 
@@ -265,6 +271,16 @@ GUI::GUIManager *GUI::GUIManager::Get()
         ProfileLoadTag(2);
     }
     return s_instance;
+}
+
+// FUNCTION: 0x00510E10 GFxState::GFxState
+
+// FUNCTION: 0x00510E70 GFxState::~GFxState
+
+// FUNCTION: 0x00510E80
+GFxJpegSupport::GFxJpegSupport()
+{
+    GJPEGSystem::SetSystem(&g_jpegSystemInstance);
 }
 
 // FUNCTION: 0x00510EE0 GFxSharedState::GetRenderConfig
