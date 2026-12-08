@@ -167,7 +167,7 @@ Math::Vector4f *__cdecl Math::Vector4f::Cross(Vector4f *out, const Vector4f *a, 
     u.x = la.x * inv;
     u.y = la.y * inv;
     u.z = la.z * inv;
-    float *o = (float *)out;
+    float *o = &out->x;
     o[0] = t.z * u.y - t.y * u.z;
     o[1] = t.x * u.z - t.z * u.x;
     o[2] = t.y * u.x - t.x * u.y;

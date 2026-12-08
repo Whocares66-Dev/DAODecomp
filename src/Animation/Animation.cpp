@@ -284,7 +284,7 @@ float *AnimationController::GetNeutralVector3()
 float *AnimationController::GetNeutralVector4()
 {
     static Math::PointUA4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
-    return (float *)&s_zero;
+    return &s_zero.x;
 }
 
 // FUNCTION: 0x008112E0

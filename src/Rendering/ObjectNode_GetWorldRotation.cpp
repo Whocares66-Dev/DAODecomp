@@ -701,8 +701,7 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *a1, 
 
     inv = 1.0f / owner->GetScale();
     _mm_store_ps(&localTranslationSum.x,
-                 _mm_add_ps(_mm_add_ps(_mm_load_ps(&animationTranslation.x), _mm_load_ps(&restTranslation.x)),
-                            _mm_load_ps(&faceTranslation.x)));
+                 _mm_add_ps(_mm_add_ps(animationTranslation.simd, restTranslation.v), faceTranslation.simd));
     {
         Quaternion faceProduct;
         Math::Matrix4x4f::FromQuaternionTranslation(

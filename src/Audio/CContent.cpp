@@ -27,7 +27,7 @@ EclipsePrivate::CContentRenderer::~CContentRenderer()
 void EclipsePrivate::CContentRenderer::SetListenerPosition(const float *position)
 {
     __m128 v = _mm_load_ps(position);
-    _mm_store_ps((float *)&this->listenerPosition, v);
+    this->listenerPosition.v = v;
 }
 
 // FUNCTION: 0x005BDD20

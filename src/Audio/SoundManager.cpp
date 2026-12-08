@@ -379,7 +379,7 @@ bool SoundManager::SetListenerPosition(const Math::Vector4f *camera, const Math:
         __m128 d = _mm_sub_ps(camera->v, pv);
         Math::Vector4f s;
         Math::Vector4f dd;
-        _mm_store_ps(&dd.x, d);
+        dd.v = d;
         s.x = dd.x * b;
         s.y = dd.y * b;
         s.z = dd.z * b;
@@ -387,7 +387,7 @@ bool SoundManager::SetListenerPosition(const Math::Vector4f *camera, const Math:
     }
     if (Vector3::NotEquals((const Vector3 *)&pos, (const Vector3 *)this))
     {
-        listenerPosition.v = _mm_load_ps(&pos.x);
+        listenerPosition.v = pos.v;
         result = true;
     }
     return result;

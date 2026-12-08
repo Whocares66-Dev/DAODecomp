@@ -3174,7 +3174,7 @@ inline __declspec(noinline) float *GUI::DragonAgeGUISystem::ClampToMapRadius(flo
         b.y = cy;
         b.z = 0.0f;
         CCArea *areaRaw = g_clientExoApp->GetControlledCreatureArea();
-        _mm_store_ps(&a.x, _mm_sub_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x)));
+        _mm_store_ps(&a.x, _mm_sub_ps(a.v, _mm_load_ps(&b.x)));
         b.v = a.v;
         float dx = b.x;
         float dy = b.y;

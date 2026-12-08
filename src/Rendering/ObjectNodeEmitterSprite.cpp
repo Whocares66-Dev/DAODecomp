@@ -440,7 +440,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::BakeWorl
     p.y = zero;
     p.z = zero;
     p.w = 1.0f;
-    GetWorldTranslation((float *)&p);
+    GetWorldTranslation(&p.x);
     if (p.w != 0.0f)
     {
         inv = 1.0f / p.w;
@@ -1308,7 +1308,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
     p.y = zero;
     p.z = zero;
     p.w = 1.0f;
-    GetWorldTranslation((float *)&p);
+    GetWorldTranslation(&p.x);
     if (p.w != 0.0f)
     {
         inv = 1.0f / p.w;

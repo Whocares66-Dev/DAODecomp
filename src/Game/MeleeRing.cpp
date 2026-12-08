@@ -684,7 +684,7 @@ unsigned int MeleeRing::WidthInPlaces(float width)
         pp = places.Data();
     float r = radius;
     float dir[4];
-    float *d = (float *)PlaceDirection((Vector3 *)dir, &(*pp)->lowCorner);
+    float *d = &PlaceDirection((Vector3 *)dir, &(*pp)->lowCorner)->x;
     unsigned int result = 1;
     unsigned int i = 1;
     __declspec(align(16)) float tmp[4];
@@ -1134,13 +1134,13 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
     Math::Vector4f p = PointAtRingHeight(position);
     __declspec(align(16)) Math::Vector4f d;
     __declspec(align(16)) Math::Vector4f copy;
-    __m128 cv = _mm_load_ps((float *)&centre);
-    __m128 pv = _mm_load_ps((float *)&p);
-    _mm_store_ps((float *)&d, _mm_sub_ps(pv, cv));
-    _mm_store_ps((float *)&copy, _mm_load_ps((float *)&d));
+    __m128 cv = _mm_load_ps(&centre.x);
+    __m128 pv = p.v;
+    _mm_store_ps(&d.x, _mm_sub_ps(pv, cv));
+    _mm_store_ps(&copy.x, d.v);
     float dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
     float dist = sqrtf(dist2);
-    _mm_store_ps((float *)&d, _mm_load_ps((float *)&copy));
+    _mm_store_ps(&d.x, copy.v);
     __declspec(align(16)) Math::Vector4f q;
     q.x = p.x;
     q.y = p.y;
@@ -1161,7 +1161,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
         d.x = sx;
         d.y = scaled.y;
         d.z = scaled.z;
-        _mm_store_ps((float *)&q, _mm_add_ps(base, d.v));
+        _mm_store_ps(&q.x, _mm_add_ps(base, d.v));
     }
     markPlaces(id, p, q, radius, dist);
 }

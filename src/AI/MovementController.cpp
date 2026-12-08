@@ -584,7 +584,7 @@ void MovementController::StepPosition(MovementUpdate *frame)
     Math::Vector4f delta;
     UpdateSpeed(frame->milliseconds, -1.0f);
     float steps = StepLength(frame->milliseconds);
-    _mm_store_ps((float *)&groundNormal, _mm_load_ps((float *)&frame->ground));
+    _mm_store_ps(&groundNormal.x, frame->ground.v);
     float factor = SlopeFactor(steps, &dir->x);
     __m128 pos = frame->position.v;
     delta.x = dir->x * factor;
@@ -707,7 +707,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             Vec *point = GetNextWaypoint(&delta);
             // Exe quirk: subtracts currentDirection rather than currentPosition on the first-waypoint branch.
             waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&currentDirection.x));
-            currentDirection.v = (Vector3::Normalized(&result, &waypoint))->v;
+            currentDirection.v = Vector3::Normalized(&result, &waypoint)->v;
             blend = 1.0f;
         }
 
@@ -728,14 +728,14 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         {
             if (distance > 0.0f)
             {
-                Vec *displacement = (Vec *)Vector3::Scale3(
-                    &delta.x, (float *)Vector3::Normalized(&result, &delta), travelDistance);
+                Vec *displacement =
+                    (Vec *)Vector3::Scale3(&delta.x, &Vector3::Normalized(&result, &delta)->x, travelDistance);
                 currentPosition.v = _mm_add_ps(displacement->v, currentPosition.v);
                 if (distance < 0.5f && path->NextWaypoint() < count - 1)
                 {
                     Vec *point = GetWaypoint(&result, path->NextWaypoint() + 1);
                     waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&position->x));
-                    heading = (Vector3::Normalized(&delta, &waypoint))->v;
+                    heading = Vector3::Normalized(&delta, &waypoint)->v;
                     (finished) = false;
                 }
                 else
@@ -746,7 +746,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                     __m128 current = waypoint.v;
                     _ReadBarrier();
                     waypoint.v = _mm_sub_ps(current, heading);
-                    heading = (Vector3::Normalized(&result, &waypoint))->v;
+                    heading = Vector3::Normalized(&result, &waypoint)->v;
                     (finished) = false;
                 }
             }
@@ -764,7 +764,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             Vec *point = GetNextWaypoint(&result);
             currentDirection.v = _mm_sub_ps(point->v, position->v);
             currentDirection.z = 0.0f;
-            heading = (Vector3::Normalized(&result, &currentDirection))->v;
+            heading = Vector3::Normalized(&result, &currentDirection)->v;
         }
     }
     else
@@ -781,7 +781,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     ScaleXYZ(&waypoint, &movementDirection, 1.0f - blend);
     outputDirection->v = waypoint.v;
     waypoint.v = _mm_add_ps(_mm_load_ps(&waypoint.x), blendedHeading);
-    outputDirection->v = (Vector3::Normalized(&result, &waypoint))->v;
+    outputDirection->v = Vector3::Normalized(&result, &waypoint)->v;
     return static_cast<volatile bool &>(finished);
 }
 
@@ -828,16 +828,15 @@ void MovementController::FollowPath(MovementUpdate *p)
         frame.step = SlopeFactor(frame.step, &((float &)frame.b.x));
         bool moving = AdvanceAlongPath(p->area, frame.step, &frame.a, &frame.b);
         p->position.v = frame.a.v;
-        _mm_store_ps((float *)&movementDirection,
-                     _mm_load_ps((float *)Vector3::Normalized(&frame.a, &frame.b)));
+        _mm_store_ps(&movementDirection.x, Vector3::Normalized(&frame.a, &frame.b)->v);
         if (hasMoveTarget)
         {
             DirectionToTarget(&frame.a, p);
-            SetDesiredFacing((float *)&frame.a);
+            SetDesiredFacing(&frame.a.x);
         }
         else
         {
-            SetDesiredFacing((float *)&frame.b);
+            SetDesiredFacing(&frame.b.x);
         }
         if (moving)
         {

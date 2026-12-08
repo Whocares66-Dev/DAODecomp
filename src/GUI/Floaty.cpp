@@ -301,7 +301,7 @@ void Floaty::Update(float dt)
     Graphics::ICamera *piVar4 = obj2->GetCamera();
     if (piVar4 != 0)
     {
-        FloatyLayer::Get()->WorldToStage((const float *)&pos, &local40.x, &local40.y, &onScreen);
+        FloatyLayer::Get()->WorldToStage(&pos.x, &local40.x, &local40.y, &onScreen);
         if (onScreen)
         {
             if (IsKind(1) || IsKind(2))
@@ -317,7 +317,7 @@ void Floaty::Update(float dt)
                     tmp.x = 0.0f;
                     tmp.y = 0.0f;
                     tmp.z = 0.0f;
-                    piVar4->GetPosition((float *)(&tmp));
+                    piVar4->GetPosition(&tmp.x);
                     World *world = (g_clientExoApp->world);
                     if (world != 0 && world->IsRayClear(&tmp.x, &pos.x, 0x3024, 0.0f))
                     {
@@ -355,7 +355,7 @@ visible:
         tmp.x = 0.0f;
         tmp.y = 0.0f;
         tmp.z = 0.0f;
-        piVar4->GetPosition((float *)(&tmp));
+        piVar4->GetPosition(&tmp.x);
         local40.z = Math::Vector4f::Distance(pos, tmp);
         if (local40.NotEquals3(&stagePositionAndDistance))
         {

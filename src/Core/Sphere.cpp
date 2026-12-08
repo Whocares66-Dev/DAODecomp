@@ -54,7 +54,7 @@ inline __declspec(noinline) Math::Sphere::Sphere() : center(0.0f, 0.0f, 0.0f)
 {
     radius = 1.0f;
     Math::Vector4f t(0.0f, 0.0f, 0.0f);
-    _mm_store_ps(&center.x, _mm_load_ps(&t.x));
+    _mm_store_ps(&center.x, t.v);
 }
 
 void dao_emit_Sphere_ctor(Math::Sphere *p)
@@ -82,7 +82,7 @@ void Math::Sphere::SetCenterRadius(const void *centerRadius)
 inline __declspec(noinline) void Math::Sphere::Set(const __m128 *c, const float *r)
 {
     radius = *r;
-    _mm_store_ps(&center.x, *c);
+    center.v = *c;
 }
 
 extern __declspec(selectany) void (Math::Sphere::*const g_emit_Sphere_Set)(const __m128 *,
@@ -95,7 +95,7 @@ inline __declspec(noinline) Math::Sphere &Math::Sphere::operator=(const Sphere &
     if (&other != this)
     {
         radius = other.radius;
-        _mm_store_ps(&center.x, _mm_load_ps(&other.center.x));
+        _mm_store_ps(&center.x, other.center.v);
     }
     return *this;
 }

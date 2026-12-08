@@ -264,7 +264,7 @@ bool AnimClip::GetRootTranslation(int timeMs, const Math::Vector4f *base, const 
         // a POD output buffer: a vector with a constructor here schedules the x87
         // product differently
         AxisVector3 rot;
-        float *r = (float *)Quaternion::RotateVector(AsVector3(&rot.x), q, &zero);
+        float *r = &Quaternion::RotateVector(AsVector3(&rot.x), q, &zero)->x;
         Math::Float4 scaled;
         scaled.x = r[0] * scale;
         scaled.y = r[1] * scale;

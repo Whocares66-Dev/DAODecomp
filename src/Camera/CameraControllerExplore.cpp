@@ -214,7 +214,7 @@ Math::Vector4f *Math::SineEase::EaseVector(Math::Vector4f *out, const __m128 *fr
     __m128 fr = *from;
     __m128 d = _mm_sub_ps(to->v, fr);
     Vec4 dv;
-    _mm_store_ps(&dv.x, d);
+    dv.v = d;
     Math::Vector4f v;
     v.x = dv.x * f;
     v.y = dv.y * f;
@@ -792,7 +792,7 @@ void CameraControllerExplore::PullToParty(float dt, bool inView, PartyMembers *p
     {
         CCObject *member = (*party)[i]->creature;
         Math::Vector4f delta;
-        _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&member->position.x), _mm_load_ps(&focus.x)));
+        _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&member->position.x), focus.v));
         float z = 0.0f;
         double zSquared = (double)z * z;
         float distanceSquared = (float)((delta.x * delta.x + delta.y * delta.y) + zSquared);

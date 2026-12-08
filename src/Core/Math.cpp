@@ -1135,7 +1135,7 @@ Quaternion Quaternion::FromYawPitchRoll(float yaw, float pitch, float roll)
     roll = roll * 0.017453279346227646;
     yaw = yaw * 0.017453279346227646;
     pitch = pitch * 0.017453279346227646;
-    const float *ay = (const float *)Vector3::UnitY();
+    const float *ay = &Vector3::UnitY()->x;
     const float *ax = (const float *)((Vector3 *)&Vector3f::UnitX());
     const float *az = (const float *)(Vector3 *)&Vector3f::UnitZ();
     Quaternion qY;
@@ -1172,7 +1172,7 @@ float Quaternion::Pitch(Quaternion *q)
         s_yAxis[2] = 0.0f;
     }
     __declspec(align(16)) Quaternion axis;
-    float *p = (float *)q->GetYAxis((Vector3 *)&axis);
+    float *p = &q->GetYAxis((Vector3 *)&axis)->x;
     *(__m128 *)s_yAxis = *(__m128 *)p;
     float y = s_yAxis[1];
     float x = s_yAxis[0];

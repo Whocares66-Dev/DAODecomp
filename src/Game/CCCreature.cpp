@@ -5861,7 +5861,7 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                                                this->position.v);
                                 Vector3::Normalized(&a, &diff);
                                 __m128 origin = _mm_load_ps(&this->position.x);
-                                __m128 current = _mm_load_ps(&tp.x);
+                                __m128 current = tp.v;
                                 _ReadBarrier();
                                 _mm_store_ps(&diff.x, _mm_sub_ps(current, origin));
                                 Vector3::Normalized(&tp, &diff);
@@ -6489,7 +6489,7 @@ float *CCCreature::UpdateMapIconPosition(float dt)
         float t2 = ((((((speed * dt) / dist) > 0.0f) ? ((speed * dt) / dist) : 0.0f) < 1.0f)
                         ? ((((speed * dt) / dist) > 0.0f) ? ((speed * dt) / dist) : 0.0f)
                         : 1.0f);
-        float *r = Vector3::Lerp((float *)&diff, (float *)&mapIconPosition, (float *)&pos, t2);
+        float *r = Vector3::Lerp(&diff.x, &mapIconPosition.x, &pos.x, t2);
         mapIconPosition.v = *(__m128 *)r;
         return &mapIconPosition.x;
     }
@@ -10529,10 +10529,9 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
                     work.gv.z = 0.0f;
                     Vector3 *nr = Vector3::Normalized((Vector3 *)&work.nb, (Vector3 *)&work.gv);
                     float f = slopeSlideSpeed;
-                    _mm_store_ps((float *)&work.gv, _mm_load_ps((float *)nr));
-                    void *s2 =
-                        Vector3::Scale3(&work.gv, (const float *)Vector3::Scale3(&work.nb, (const float *)&work.gv, dt),
-                                        slopeSlideSpeed);
+                    _mm_store_ps(&work.gv.x, _mm_load_ps(&nr->x));
+                    void *s2 = Vector3::Scale3(&work.gv, (const float *)Vector3::Scale3(&work.nb, &work.gv.x, dt),
+                                               slopeSlideSpeed);
                     work.diff.v = _mm_add_ps(_mm_load_ps((float *)s2), work.diff.v);
                 }
             }

@@ -249,7 +249,7 @@ static inline Math::Vector4f NormalizeSwingVec4(const Math::Vector4f &v)
 
 static inline Math::Vector4f SubtractPoint(const Math::Vector4f &from, const Math::Vector4f &point)
 {
-    __m128 rhs = _mm_load_ps(&point.x);
+    __m128 rhs = point.v;
     __m128 lhs = _mm_load_ps(&from.x);
     _ReadWriteBarrier();
     Math::Vector4f r;
@@ -607,7 +607,7 @@ void MovementController::SetDesiredDirection(Math::Vector4f *vector)
 {
     Math::Vector4f tmp;
     __m128 *p = (__m128 *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)vector);
-    _mm_store_ps((float *)&movementDirection, *p);
+    movementDirection.v = *p;
 }
 
 // FUNCTION: 0x007A23F0
@@ -648,10 +648,8 @@ int CSSubActionHandler::AimWait(SubAction *subAction, CCObject *owner)
             return -7;
         if (!Combat::LineOfSight(obj, target, id, 0))
             return -1;
-        _mm_store_ps((float *)&pt,
-                     _mm_sub_ps(_mm_load_ps((float *)&target->position), _mm_load_ps((float *)&obj->position)));
-        _mm_store_ps((float *)&result,
-                     _mm_load_ps((float *)Vector3::Normalized((Vector3 *)&delta, (const Vector3 *)&pt)));
+        _mm_store_ps(&pt.x, _mm_sub_ps(_mm_load_ps(&target->position.x), _mm_load_ps(&obj->position.x)));
+        _mm_store_ps(&result.x, _mm_load_ps(&Vector3::Normalized((Vector3 *)&delta, (const Vector3 *)&pt)->x));
     }
     else
     {
@@ -662,9 +660,8 @@ int CSSubActionHandler::AimWait(SubAction *subAction, CCObject *owner)
         pt.z = p->z;
         if (!Combat::LineOfSightToPoint(obj, &pt.x, 0xffffffff))
             return -1;
-        _mm_store_ps((float *)&delta, _mm_sub_ps(_mm_load_ps((float *)&pt), _mm_load_ps((float *)&obj->position)));
-        _mm_store_ps((float *)&result,
-                     _mm_load_ps((float *)Vector3::Normalized((Vector3 *)&out, (const Vector3 *)&delta)));
+        _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&pt.x), _mm_load_ps(&obj->position.x)));
+        _mm_store_ps(&result.x, _mm_load_ps(&Vector3::Normalized((Vector3 *)&out, (const Vector3 *)&delta)->x));
     }
 
     facing.x = obj->orientation.x;
@@ -1498,13 +1495,13 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         switch (ty)
         {
         default:
-            rhs = *(__m128 *)Vector3::Scale3(&v.scaleDefault, (float *)&target->orientation, creature->PersonalSpace());
+            rhs = *(__m128 *)Vector3::Scale3(&v.scaleDefault, &target->orientation.x, creature->PersonalSpace());
             lhs = target->position.v;
             normalOut = &v.normalDefault;
             _ReadWriteBarrier();
             posValue = _mm_add_ps(lhs, rhs);
             v.pos.v = posValue;
-            v.d.v = _mm_sub_ps(_mm_load_ps((float *)&target->position), posValue);
+            v.d.v = _mm_sub_ps(target->position.v, posValue);
             fv = *(__m128 *)Vector3::Normalized((Vector3 *)normalOut, (const Vector3 *)&v.d);
             goto StoreLocation;
         case 13:
@@ -1523,7 +1520,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             CCCreature *pc = target->GetCreature();
             if (pc && pc->IsControlled() && creature->InPartyByte())
             {
-                creature->PlaceInPartyFormation(pc, (float *)&v.pos);
+                creature->PlaceInPartyFormation(pc, &v.pos.x);
                 fv = creature->orientation.v;
                 goto StoreLocation;
             }
@@ -1540,7 +1537,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         _ReadWriteBarrier();
         posValue = _mm_add_ps(lhs, rhs);
         v.pos.v = posValue;
-        v.d.v = _mm_sub_ps(_mm_load_ps((float *)&target->position), posValue);
+        v.d.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
         fv = *(__m128 *)Vector3::Normalized((Vector3 *)normalOut, (const Vector3 *)&v.d);
     StoreLocation:
         v.facing.v = fv;
@@ -1629,9 +1626,9 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
             if (controlled != 0)
             {
                 v.d.v = _mm_sub_ps(v.a0.v, controlled->position.v);
-                if (Vector3::LengthSquared2D((float *)&v.d) < 0.01f)
+                if (Vector3::LengthSquared2D(&v.d.x) < 0.01f)
                 {
-                    c->PlaceInPartyFormation(controlled, (float *)&v.a0);
+                    c->PlaceInPartyFormation(controlled, &v.a0.x);
                 }
             }
         }
@@ -2076,7 +2073,7 @@ bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *su
     local.y = v->y;
     local.z = v->z;
     Math::Vector4f d;
-    _mm_store_ps(&d.x, _mm_sub_ps(cur, _mm_load_ps(&local.x)));
+    _mm_store_ps(&d.x, _mm_sub_ps(cur, local.v));
     float zero = 0.0f;
     float sum = d.x * d.x + d.y * d.y + zero * zero;
     float dist = (float)sqrt((double)sum);
@@ -2111,7 +2108,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
 
         {
             Math::Vector4f tmp;
-            in.v = (Vector3::Normalized(&tmp, &in))->v;
+            in.v = Vector3::Normalized(&tmp, &in)->v;
         }
         double ang = Vector3::ToAngle(*(const Vector3 *)&in);
         float w = Angle::Wrap((float)(ang - Vector3::ToAngle(*(const Vector3 *)&owner->orientation)), -180.0f, 180.0f);
@@ -2625,7 +2622,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
         aim.x = 0.0f;
         aim.y = 0.0f;
         aim.z = 0.0f;
-        QueueAimFireIfSeen(creature, queueTarget, (float *)&aim);
+        QueueAimFireIfSeen(creature, queueTarget, &aim.x);
         return 1;
     }
     return -1;
@@ -2767,7 +2764,7 @@ int CSSubActionHandler::TurnToObject(SubAction *subAction, CCObject *owner)
                 }
                 else
                 {
-                    s = _mm_load_ps(&tmp.x);
+                    s = tmp.v;
                 }
                 _mm_store_ps(&tmp.x, _mm_sub_ps(s, _mm_load_ps(&creature->position.x)));
                 Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&tmp);
@@ -3610,7 +3607,7 @@ void __cdecl CSSubActionHandler::CreaturesInTheWayInCombat(CCCreature *creature,
         Math::Vector4f n;
         Vector3::Normalized((Vector3 *)&n, (const Vector3 *)dir);
         ScaleInPlace(n, s_blockerProbeStepMax < len ? s_blockerProbeStepMax : len);
-        _mm_store_ps(&pos.x, _mm_add_ps(creature->position.v, _mm_load_ps(&n.x)));
+        _mm_store_ps(&pos.x, _mm_add_ps(creature->position.v, n.v));
     }
     {
         ECBase::ECDynArray<CCCreature *> blockers(0);

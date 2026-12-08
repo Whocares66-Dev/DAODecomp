@@ -980,8 +980,8 @@ static inline float RoundDown(float x)
 static inline void CopyAABB(Math::AABB &dst, const Math::AABB &src)
 {
     dst.Math::CollisionObject::operator=(src);
-    _mm_store_ps(&dst.min.x, _mm_load_ps(&src.min.x));
-    _mm_store_ps(&dst.max.x, _mm_load_ps(&src.max.x));
+    _mm_store_ps(&dst.min.x, src.min.v);
+    _mm_store_ps(&dst.max.x, src.max.v);
     _mm_store_ps(&dst.center.x, _mm_load_ps(&src.center.x));
 }
 
@@ -995,20 +995,20 @@ void Renderer::ShadowMaps::Partition::FitProjection(float *params)
         {
             __declspec(align(16)) float d[4];
             __declspec(align(16)) float t[4];
-            _mm_store_ps(d, _mm_sub_ps(_mm_load_ps(&casterBounds.min.x), _mm_load_ps(&previousCasterBounds.min.x)));
+            _mm_store_ps(d, _mm_sub_ps(casterBounds.min.v, previousCasterBounds.min.v));
             t[0] = d[0] * s;
             t[1] = d[1] * s;
             t[2] = d[2] * s;
-            _mm_store_ps(&casterBounds.min.x, _mm_add_ps(_mm_load_ps(&previousCasterBounds.min.x), *(__m128 *)t));
+            _mm_store_ps(&casterBounds.min.x, _mm_add_ps(previousCasterBounds.min.v, *(__m128 *)t));
         }
         {
             __declspec(align(16)) float d[4];
             __declspec(align(16)) float t[4];
-            _mm_store_ps(d, _mm_sub_ps(_mm_load_ps(&casterBounds.max.x), _mm_load_ps(&previousCasterBounds.max.x)));
+            _mm_store_ps(d, _mm_sub_ps(casterBounds.max.v, previousCasterBounds.max.v));
             t[0] = d[0] * s;
             t[1] = d[1] * s;
             t[2] = d[2] * s;
-            _mm_store_ps(&casterBounds.max.x, _mm_add_ps(_mm_load_ps(&previousCasterBounds.max.x), *(__m128 *)t));
+            _mm_store_ps(&casterBounds.max.x, _mm_add_ps(previousCasterBounds.max.v, *(__m128 *)t));
         }
     }
     if (casterCount > 0)
@@ -1528,7 +1528,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                 v.z = sphere.center.z;
                 v.w = 1.0f;
                 vs.NormalizedW(Math::Matrix4x4f::MultiplyVector4(&out.x, ShadowMaps::s_lightViewMatrix.m, &v.x));
-                partition->AddSphere((float *)&vs, sphere.radius);
+                partition->AddSphere(&vs.x, sphere.radius);
                 unsigned int b = bounds->GetFlags();
                 unsigned int flags = n->flags;
                 if (b & 0x20)

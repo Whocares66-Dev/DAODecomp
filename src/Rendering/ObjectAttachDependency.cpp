@@ -84,7 +84,7 @@ Math::Vector4f *Math::Vector4f::AddHomogeneous(const Vector4f *other)
     this->NormalizeW();
     tmp.NormalizeW();
     float keepW = this->w;
-    _mm_store_ps((float *)this, _mm_add_ps(_mm_load_ps((float *)this), _mm_load_ps(&tmp.x)));
+    _mm_store_ps(&this->x, _mm_add_ps(_mm_load_ps(&this->x), tmp.v));
     this->w = keepW;
     return this;
 }

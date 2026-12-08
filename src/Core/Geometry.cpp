@@ -73,7 +73,7 @@ int Geometry::FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, co
     __m128 cb = _mm_sub_ps(_mm_load_ps(&c->x), vb);
     __m128 vab = _mm_sub_ps(_mm_load_ps(&a->x), vb);
     Math::Vector4f ab;
-    _mm_store_ps(&ab.x, vab);
+    ab.v = vab;
     float dz = 0.0f;
     float len2 = cb.m128_f32[0] * cb.m128_f32[0] + cb.m128_f32[1] * cb.m128_f32[1] + dz * dz;
     float dot = Dot3(ab, cb, ab.z);
@@ -83,7 +83,7 @@ int Geometry::FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, co
     pr.y = t * cb.m128_f32[1];
     pr.z = t * cb.m128_f32[2];
     Math::Vector4f diff;
-    _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&pr.x), vab));
+    _mm_store_ps(&diff.x, _mm_sub_ps(pr.v, vab));
     float d2 = diff.x * diff.x + diff.y * diff.y + dz * dz;
     *outDist2 = d2;
     if (dot >= 0.0 && dot <= len2)
@@ -111,10 +111,10 @@ int Geometry::PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f 
 // FUNCTION: 0x004EB070
 bool Geometry::PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vector4f *b, Math::Vector4f *c)
 {
-    float *pp = (float *)p;
-    float *pa = (float *)a;
-    float *pb = (float *)b;
-    float *pc = (float *)c;
+    float *pp = &p->x;
+    float *pa = &a->x;
+    float *pb = &b->x;
+    float *pc = &c->x;
     if (0.0f > (pp[0] - pa[0]) * (pb[1] - pa[1]) - (pb[0] - pa[0]) * (pp[1] - pa[1]))
     {
         return false;
@@ -263,7 +263,7 @@ bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::V
         rightEnd.x = rightDirection[0] * reach;
         rightEnd.y = rightDirection[1] * reach;
         rightEnd.z = rightDirection[2] * reach;
-        _mm_store_ps(&rightEnd.x, _mm_add_ps(base2, _mm_load_ps(&rightEnd.x)));
+        _mm_store_ps(&rightEnd.x, _mm_add_ps(base2, rightEnd.v));
 
         if (0.0 < SideOfEdge(*point, rightEnd, *origin))
         {

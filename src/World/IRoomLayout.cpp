@@ -148,10 +148,10 @@ void IRoomLayout::SetBounds(const Math::Vector4f *first, const Math::Vector4f *s
     box.lo[2] = (pa->z < pb->z) ? pa->z : pb->z;
     __m128 vhi = *(__m128 *)box.hi;
     __m128 vlo = *(__m128 *)box.lo;
-    _mm_store_ps((float *)&bounds.max, vhi);
-    _mm_store_ps((float *)&bounds.min, vlo);
+    bounds.max.v = vhi;
+    _mm_store_ps(&bounds.min.x, vlo);
     Math::Vector4f sum;
-    _mm_store_ps((float *)&sum, _mm_add_ps(vlo, vhi));
+    _mm_store_ps(&sum.x, _mm_add_ps(vlo, vhi));
     Math::Vector4f c;
     Math::Vector4f *cp = (Math::Vector4f *)Vector3::DivideScalar(&c, &sum, 2.0f);
     boundsCenter.v = cp->v;

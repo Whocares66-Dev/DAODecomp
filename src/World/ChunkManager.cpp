@@ -747,7 +747,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     viewers.ReserveIfAboveSize(3);
     field4F8.ReserveIfAboveSize(2);
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
-    _mm_store_ps(&field520.x, _mm_load_ps(&zero.x));
+    _mm_store_ps(&field520.x, zero.v);
     listener4E4 = 0;
     reinterpret_cast<GameModeLoadingState *>(this->scene)->SetGameLoadStep(reinterpret_cast<int>(this));
     int type = layoutType;

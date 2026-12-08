@@ -2143,7 +2143,7 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
         v.z = t.z;
         v.w = t.w;
         v.NormalizeW();
-        _mm_store_ps((float *)&boundsMin, v.v);
+        _mm_store_ps(&boundsMin.x, v.v);
 
         if (boundsBox != 0)
         {
@@ -4192,7 +4192,7 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         v.z = minOut[2];
         v.w = 1.0f;
         Math::Vector4f res;
-        float *r = Math::Matrix4x4f::MultiplyVector4((float *)&res, (float *)&m, (float *)&v);
+        float *r = Math::Matrix4x4f::MultiplyVector4(&res.x, (float *)&m, &v.x);
         Math::Vector4f q;
         q.x = r[0];
         q.y = r[1];
@@ -4205,7 +4205,7 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         v.y = maxOut[1];
         v.z = maxOut[2];
         v.w = 1.0f;
-        r = Math::Matrix4x4f::MultiplyVector4((float *)&res, (float *)&m, (float *)&v);
+        r = Math::Matrix4x4f::MultiplyVector4(&res.x, (float *)&m, &v.x);
         q.x = r[0];
         q.y = r[1];
         q.z = r[2];

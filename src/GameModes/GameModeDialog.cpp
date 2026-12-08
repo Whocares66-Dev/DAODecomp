@@ -1819,7 +1819,7 @@ bool GameModeDialog::BeginConversation()
             mc->HardStop();
             Math::Vector4f diff(_mm_sub_ps(partner->position.v, speaker->position.v));
             Math::Vector4f dir;
-            mc->SetDesiredFacing((float *)Vector3::Normalized(&dir, &diff));
+            mc->SetDesiredFacing(&Vector3::Normalized(&dir, &diff)->x);
         }
         if (partner->GetArea() != 0 && partner->GetArea()->AsArea() != 0)
         {

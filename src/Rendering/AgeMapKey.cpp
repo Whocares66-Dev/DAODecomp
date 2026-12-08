@@ -524,8 +524,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         work.tmp.w = r[3];
         work.tmp.NormalizeW();
         pos.v = work.tmp.v;
-        float *rv =
-            (float *)Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), (const Vector3 *)&vel);
+        float *rv = &Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), (const Vector3 *)&vel)->x;
         vel.v = *(__m128 *)rv;
     }
     else
@@ -545,7 +544,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     if ((this->emitterBlueprint->flags131 & 0x80) != 0)
     {
         scratch.v = _mm_sub_ps(this->params.v50.v, pos.v);
-        float *r = (float *)Vector3::Normalized(&work.mat, &scratch);
+        float *r = &Vector3::Normalized(&work.mat, &scratch)->x;
         vel.v = *(__m128 *)r;
     }
     if (this->params.spawnSpreadX != 0.0)
@@ -554,9 +553,10 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         int r = (g_randomState >> 0x10) & 0x7fff;
         Vector3 *axis = ((Vector3 *)&Vector3f::UnitX());
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
-        float *rr = (float *)Vector3::RotateAboutAxis(
-            (Vector3 *)&scratch, (const Vector3 *)&vel,
-            Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale);
+        float *rr = &Vector3::RotateAboutAxis(
+                         (Vector3 *)&scratch, (const Vector3 *)&vel,
+                         Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale)
+                         ->x;
         vel.v = *(__m128 *)rr;
     }
     if (this->params.spawnSpreadY != 0.0)
@@ -565,9 +565,10 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         int r = (g_randomState >> 0x10) & 0x7fff;
         Vector3 *axis = Vector3::UnitY();
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
-        float *rr = (float *)Vector3::RotateAboutAxis(
-            (Vector3 *)&scratch, (const Vector3 *)&vel,
-            Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale);
+        float *rr = &Vector3::RotateAboutAxis(
+                         (Vector3 *)&scratch, (const Vector3 *)&vel,
+                         Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale)
+                         ->x;
         vel.v = *(__m128 *)rr;
     }
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
@@ -584,7 +585,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     {
         float dt = g_graphics->frameSeconds;
         scratch.v = _mm_sub_ps(this->inheritPosition.v, this->previousInheritPosition.v);
-        float *dv = (float *)Vector3::DivideScalar(&work.mat, &scratch, dt);
+        float *dv = &Vector3::DivideScalar(&work.mat, &scratch, dt)->x;
         __m128 result = _mm_add_ps(*(__m128 *)dv, vel.v);
         _mm_store_ps(outPositionAndVelocity[0].m128_f32, pos.v);
         _mm_store_ps(outPositionAndVelocity[1].m128_f32, result);

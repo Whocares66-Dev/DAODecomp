@@ -572,7 +572,7 @@ void LookAt::GetObjectEyePlacement(CCObject *object, Math::Vector4f *outPos, Qua
     }
     if (outUp != 0)
     {
-        const float *p = (const float *)Math::VectorUA4f::UnitW();
+        const float *p = &Math::VectorUA4f::UnitW()->x;
         outUp->x = p[0];
         outUp->y = p[1];
         outUp->z = p[2];

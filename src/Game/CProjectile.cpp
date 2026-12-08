@@ -894,7 +894,7 @@ Quaternion CProjectile::GetLaunchRotation()
 {
     LaunchRotationScratch s;
     Math::Vector4f *p = GetDestination(&s.d);
-    _mm_store_ps((float *)&s.d, _mm_sub_ps(p->v, position.v));
+    _mm_store_ps(&s.d.x, _mm_sub_ps(p->v, position.v));
     Vector3::Normalized(&s.dir, &s.d);
     unsigned int row = projectileRow;
     ProjectileCache::ProjectileEntry *entry =

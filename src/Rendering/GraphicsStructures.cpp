@@ -925,7 +925,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
             indices, indexCount * 2, 2, mesh.Get()->indexFormat));
     else
         mesh.Get()->deviceBuffer1 = 0;
-    delete[] reinterpret_cast<float *>(vertices);
+    delete[] &vertices->x;
     mesh.Get()->name.Assign(L"Primitive");
     mesh.Get()->version = 1;
     mesh.Get()->ownsDeviceBuffers = g_primitiveGraphicsDriver;

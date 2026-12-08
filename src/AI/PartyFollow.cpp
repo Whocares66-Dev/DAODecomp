@@ -199,8 +199,7 @@ float *PartyFollow::WouldBeLocation(float *out, CCCreature *followerObject, CCCr
             dir.v = leader->orientation.v;
         }
         unsigned int objectId = leader->CGameObject_data.Get();
-        PartyFollow::SlotLocation(objectId, (float *)&pos, (float *)&dir, slot, follower, follower->GetArea(), out,
-                                  arrival);
+        PartyFollow::SlotLocation(objectId, &pos.x, &dir.x, slot, follower, follower->GetArea(), out, arrival);
         return out;
     }
     leader->GetArea()->GetSafeLocation((const Math::Vector4f *)(out), 4.0f, follower->Movement(), 1,

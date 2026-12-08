@@ -367,7 +367,7 @@ void SEffectsHolder::GetVisualParams(CGameEffect *self, VisualEffectParams *para
     {
         float local[4];
         float w = 1.0f;
-        void *t = ((Math::VectorUA4f *)local)->SetFromVector3W((const float *)a->GetVector(3), w);
+        void *t = ((Math::VectorUA4f *)local)->SetFromVector3W(&a->GetVector(3)->x, w);
         param_2->SetTint(t);
     }
     float s = a->GetFloat(3);

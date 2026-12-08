@@ -546,7 +546,7 @@ void CursorTarget::ResetAbilityTargeting()
     shape = 0;
     center.v = a;
     *(volatile float *)&t[2] = z;
-    _mm_store_ps((float *)&direction, _mm_load_ps(t));
+    _mm_store_ps(&direction.x, _mm_load_ps(t));
     scriptRequest = 0;
     scriptArg3 = 0;
     scriptArg4 = -1;
@@ -3341,10 +3341,10 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
             {
                 diff.v = _mm_sub_ps(point.v, p->v);
                 __declspec(align(16)) Vector3 norm;
-                point.v = _mm_add_ps(
-                    _mm_load_ps((const float *)p),
-                    _mm_load_ps((const float *)((Math::Vector4f *)Vector3::Scale3(
-                        &diff, (const float *)Vector3::Normalized(&norm, (const Vector3 *)&diff), values.radius))));
+                point.v =
+                    _mm_add_ps(_mm_load_ps(&p->x),
+                               _mm_load_ps((const float *)((Math::Vector4f *)Vector3::Scale3(
+                                   &diff, &Vector3::Normalized(&norm, (const Vector3 *)&diff)->x, values.radius))));
             }
         }
     }

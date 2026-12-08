@@ -50,7 +50,7 @@ __forceinline Vector4f operator-(const Vector4f &a, const Vector4f &b)
 __forceinline Vector4f operator+(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
-    r.v = _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
+    r.v = _mm_add_ps(a.v, b.v);
     return r;
 }
 
@@ -3041,7 +3041,7 @@ void GraphicsStructures::SpeedTreeInstance::UpdateRenderTransform()
 void GraphicsStructures::SpeedTreeInstance::SetPosition(float *pos)
 {
     __m128 v = _mm_load_ps(pos);
-    _mm_store_ps((float *)&position, v);
+    position.v = v;
     UpdateRenderTransform();
     UpdateYawVector();
 }
@@ -3341,7 +3341,7 @@ void SpeedTreeForest::UpdateLightProbe()
         (Renderer::LightManagerDefault *)g_graphics->GetCurrentScene()->GetManager(1);
     if (mgr != 0 && stamp350 != (unsigned int)mgr->lightsStamp)
     {
-        mgr->ChooseForPoint((float *)&bounds.center, bounds.radius, &lightState, 8);
+        mgr->ChooseForPoint(&bounds.center.x, bounds.radius, &lightState, 8);
         Renderer::LightGroup *group = &lightState.probeGroup;
         int begin = (int)group->slots.RawFirst();
         int count = begin == 0 ? 0 : ((int)group->slots.RawLast() - begin) >> 2;
@@ -4881,7 +4881,7 @@ void SpeedTreeForest::UpdateGroupLods(ModelGroup *batch)
 bool SpeedTreeForest::Cull(Renderer::ICuller *culler)
 {
     float radius = bounds.radius;
-    if (!culler->TestSphere((float *)&bounds.center, radius))
+    if (!culler->TestSphere(&bounds.center.x, radius))
     {
         return false;
     }

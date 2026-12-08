@@ -46,8 +46,8 @@ static inline unsigned NextRandom(unsigned state)
 void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *normal, bool within, bool invertNormals,
                                                    bool normalsAsDirection)
 {
-    float *outPosition = (float *)position;
-    float *outNormal = (float *)normal;
+    float *outPosition = &position->x;
+    float *outNormal = &normal->x;
     float r = this->radius;
     if (within)
         r *= RandomUnitFloat();

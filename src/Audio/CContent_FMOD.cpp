@@ -484,7 +484,7 @@ void EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats(int *current, int *ma
 void EclipsePrivate::CContentRenderer_FMOD::SetListenerPosition(const float *position)
 {
     __m128 v = _mm_load_ps(position);
-    _mm_store_ps((float *)&this->listenerPosition, v);
+    this->listenerPosition.v = v;
     if (g_fmodUp != 0 && g_fmodEventSystem != 0)
     {
         FMOD_VECTOR p;
@@ -866,9 +866,9 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
             SetCallback(false);
         }
         ApplyVolumeAndPitch();
-        Set3DPosition((const float *)&position);
-        Set3DOrientation((const float *)&orientation);
-        Set3DVelocity((const float *)&velocity);
+        Set3DPosition(&position.x);
+        Set3DOrientation(&orientation.x);
+        Set3DVelocity(&velocity.x);
         if (startPaused)
         {
             event->setPaused(true);

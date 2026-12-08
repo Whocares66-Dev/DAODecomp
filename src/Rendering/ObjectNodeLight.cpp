@@ -476,7 +476,7 @@ void GraphicsStructures::ObjectNodeLightProbe::Score(const Math::Vector4f *cente
     v.y = 0.0f;
     v.z = 0.0f;
     GetPosition(&v.x);
-    _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&v.x), _mm_load_ps(&center->x)));
+    _mm_store_ps(&d.x, _mm_sub_ps(v.v, _mm_load_ps(&center->x)));
     float s = Math::FastSqrt((d.x * d.x + d.y * d.y) + d.z * d.z);
     if (s == 0.0f)
     {

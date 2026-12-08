@@ -514,8 +514,8 @@ void Renderer::LightManagerDefault::PrepareFrame()
                     hp.w = 1.0f;
                     Math::Vector4f d;
                     Math::Vector4f n;
-                    shadowDirection.NormalizedW(Math::Vector4f::NormalizedXYZ(
-                        (float *)&n, (float *)Math::Vector4f::SubHomogeneous(&d, &hp, &focus)));
+                    shadowDirection.NormalizedW(
+                        Math::Vector4f::NormalizedXYZ(&n.x, &Math::Vector4f::SubHomogeneous(&d, &hp, &focus)->x));
                     return;
                 }
                 shadowDirection.NormalizedW(&focus.x);

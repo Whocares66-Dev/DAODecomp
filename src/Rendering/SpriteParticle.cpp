@@ -417,12 +417,10 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *a
 done:
     if (roll != 0.0f)
     {
-        float *p1 =
-            (float *)Vector3::RotateAboutAxis((Vector3 *)&l.rotate, (Vector3 *)&axisA, (Vector3 *)&normal, roll);
+        float *p1 = &Vector3::RotateAboutAxis((Vector3 *)&l.rotate, (Vector3 *)&axisA, (Vector3 *)&normal, roll)->x;
         axisA = *(__m128 *)p1;
         _ReadWriteBarrier();
-        float *p2 = (float *)Vector3::RotateAboutAxis((Vector3 *)&l.rotate, (Vector3 *)&axisB, (Vector3 *)&normal,
-                                                      roll);
+        float *p2 = &Vector3::RotateAboutAxis((Vector3 *)&l.rotate, (Vector3 *)&axisB, (Vector3 *)&normal, roll)->x;
         axisB = *(__m128 *)p2;
     }
 }

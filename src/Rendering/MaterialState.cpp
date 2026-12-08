@@ -135,17 +135,17 @@ inline float *ConstAt0(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
-        return (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+        return &ECBase::ECDynArray<Math::VectorUA4f>::s_default.x;
     if (!((unsigned int)(a.RawLast() - a.RawFirst()) > 0u))
         _invalid_parameter_noinfo();
-    return (float *)a.RawFirst();
+    return &a.RawFirst()->x;
 }
 
 inline float *ConstAt1(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
     unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
-    return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+    return n > 1 ? &(a.RawFirst() + 1)->x : &ECBase::ECDynArray<Math::VectorUA4f>::s_default.x;
 }
 
 inline Math::Float4 *Data(std::vector<Math::Float4> &v)
