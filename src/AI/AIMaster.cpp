@@ -585,7 +585,7 @@ void AIMaster::UpdateObjects()
     const int *bud = &World_Update::s_phaseBudgetsMicroseconds[4];
     LevelList *list = &levelLists[4];
     int done;
-    void *firstObj;
+    CCObject *firstObj;
     do
     {
         unsigned __int64 start = Clock::Microseconds();
@@ -603,7 +603,7 @@ void AIMaster::UpdateObjects()
             now = Clock::Microseconds();
             if (first == 1 || unlimited || (__int64)(now - start) <= budget)
             {
-                void *obj = list->NextObject();
+                CCObject *obj = list->NextObject();
                 if (first == 1)
                 {
                     firstObj = obj;
@@ -617,9 +617,9 @@ void AIMaster::UpdateObjects()
                 {
                     done = 1;
                 }
-                else if (*((char *)obj + 0x2c5) != 0)
+                else if (obj->active != 0)
                 {
-                    ((VF)(*(void ***)obj)[0x15c / 4])(obj);
+                    obj->Update();
                     ((VF)(*(void ***)obj)[0x64 / 4])(obj);
                 }
                 first = 0;
