@@ -369,15 +369,12 @@ void Equipment::RemoveItem(CCItem *item)
     ItemLocationKey key = FindItemLocationOrInvalid((it));
     if (key.slot != 0xff)
     {
-        unsigned int active = activeWeaponSet.Get();
-        _ReadWriteBarrier();
-        unsigned int idx = key.set;
-        if (idx == active)
+        if (key.set == activeWeaponSet.Get())
         {
-            slots.Remove((it), -1);
+            slots.Remove(it, -1);
             return;
         }
-        weaponSets.GetOrDefault(idx)->Remove((it), -1);
+        weaponSets.GetOrDefault(key.set)->Remove(it, -1);
     }
 }
 

@@ -70,7 +70,7 @@ static inline void LinkFreeElements(unsigned char *entry, unsigned int stride, u
 
 // FUNCTION: 0x00A08470
 FxMemoryAllocationPolicy::FxMemoryAllocationPolicy(unsigned int kind, unsigned char usePools, Allocate allocate,
-                                                   Allocate allocateDebug, Free free)
+                                                   AllocateDebug allocateDebug, Free free)
     : allocationType(kind), useMemoryPools(usePools), userAllocate(allocate), userAllocateDebug(allocateDebug),
       userFree(free)
 {
@@ -94,11 +94,9 @@ void *__cdecl FUN_00A084B0(size_t size)
 }
 
 // FUNCTION: 0x00A084C0
-void *__cdecl FUN_00A084C0(unsigned int size)
+void *__cdecl FUN_00A084C0(unsigned int size, const char *)
 {
-    void *p = ::operator new(size);
-    _ReadWriteBarrier();
-    return p;
+    return ::operator new(size);
 }
 
 // FUNCTION: 0x00A084D0
@@ -217,7 +215,8 @@ void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
         break;
     case 1:
         gAllocationPolicy.userAllocate = FUN_00A084A0;
-        gAllocationPolicy.userAllocateDebug = reinterpret_cast<FxMemoryAllocationPolicy::Allocate>(&::FUN_0041CDD0);
+        gAllocationPolicy.userAllocateDebug =
+            reinterpret_cast<FxMemoryAllocationPolicy::AllocateDebug>(&::FUN_0041CDD0);
         gAllocationPolicy.userFree = reinterpret_cast<FxMemoryAllocationPolicy::Free>(&::FUN_0041CDE0);
         break;
     }

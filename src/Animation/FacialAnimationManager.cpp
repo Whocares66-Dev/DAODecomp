@@ -114,11 +114,9 @@ void *__cdecl FacialAnimation::FacialAnimationManager::Allocate(unsigned int siz
 // From
 // src/Animation/0x0084C620_FacialAnimation_FacialAnimationManager_AllocateDebug.cpp
 // FUNCTION: 0x0084C620
-void *__cdecl FacialAnimation::FacialAnimationManager::AllocateDebug(unsigned int size)
+void *__cdecl FacialAnimation::FacialAnimationManager::AllocateDebug(unsigned int size, const char *)
 {
-    void *p = Allocate(size);
-    _ReadWriteBarrier();
-    return p;
+    return Allocate(size);
 }
 
 // From src/Animation/0x0084C630_FacialAnimation_FacialAnimationManager_Free.cpp
