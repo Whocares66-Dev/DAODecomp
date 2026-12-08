@@ -229,6 +229,7 @@ template <class T> __forceinline void CopyRotation(T &d, const TreeInstance &s)
     d.w = s.orientation.w;
 }
 
+// NONMATCHING: 6 bytes differ; declaration-count tie: two independent loads (ebx <- [esp+0x10], esi <- [ebp+8]) issue in swapped order
 // FUNCTION: 0x00A289C0
 void TreeInstanceArray::Resize(unsigned int n)
 {
