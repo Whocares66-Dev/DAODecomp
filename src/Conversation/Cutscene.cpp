@@ -105,11 +105,6 @@ template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~
 
 namespace
 {
-__declspec(align(16)) struct RealignPose
-{
-    float f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10;
-};
-
 static __forceinline float GetClipLength(const ECBase::ECString &clip)
 {
     return Animation::AnimationManager::Get()->GetAnimationLength(clip);
@@ -2630,37 +2625,36 @@ void EC::Cutscene::Actor::ReleaseModelHandle()
 }
 
 // FUNCTION: 0x007D07A0
-void EC::Cutscene::Actor::GetModelPlacement(float *position, float *rotation, float *third, bool resetFirst)
+void EC::Cutscene::Actor::GetModelPlacement(Math::Vector4f *position, Quaternion *rotation, Quaternion *third, bool resetFirst)
 {
     if (resetFirst)
     {
         ReleaseModelHandle();
     }
     LookAt *cfg = GetLookAt();
-    char r = (char)LookAt::GetModelEyePlacement(cfg, GetModelHandle(), (Quaternion *)position, (Quaternion *)rotation,
-                                                (Quaternion *)third, 0);
+    char r = (char)LookAt::GetModelEyePlacement(cfg, GetModelHandle(), position, rotation, third, 0);
     if (r == 0)
     {
         if (position != 0)
         {
-            *(__m128 *)position = GetPosition().v;
+            position->v = GetPosition().v;
         }
         if (rotation != 0)
         {
-            __declspec(align(16)) float tmp[4];
-            float *p = (float *)GetOrientation(tmp);
-            rotation[0] = p[0];
-            rotation[1] = p[1];
-            rotation[2] = p[2];
-            rotation[3] = p[3];
+            __declspec(align(16)) Quaternion tmp;
+            Quaternion *p = (Quaternion *)GetOrientation(&tmp);
+            rotation->x = p->x;
+            rotation->y = p->y;
+            rotation->z = p->z;
+            rotation->w = p->w;
         }
         if (third != 0)
         {
             const float *p = (const float *)Math::VectorUA4f::UnitW();
-            third[0] = p[0];
-            third[1] = p[1];
-            third[2] = p[2];
-            third[3] = p[3];
+            third->x = p[0];
+            third->y = p[1];
+            third->z = p[2];
+            third->w = p[3];
         }
     }
 }
@@ -2686,25 +2680,27 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
     {
         realignWanted = false;
     }
-    RealignPose p;
-    p.f8 = 0.0f;
-    p.f9 = 0.0f;
-    p.f10 = 0.0f;
-    p.f0 = 0.0f;
-    p.f1 = 0.0f;
-    p.f2 = 0.0f;
-    p.f3 = 1.0f;
-    p.f7 = 1.0f;
-    float *third = realignWanted ? &p.f4 : 0;
-    p.f4 = 0.0f;
-    p.f5 = 0.0f;
-    p.f6 = 0.0f;
-    GetModelPlacement(&p.f8, &p.f0, third, local4c);
+    Quaternion rot;
+    Quaternion offset;
+    Math::Vector4f pos;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    rot.w = 1.0f;
+    offset.w = 1.0f;
+    Quaternion *third = realignWanted ? &offset : 0;
+    offset.x = 0.0f;
+    offset.y = 0.0f;
+    offset.z = 0.0f;
+    GetModelPlacement(&pos, &rot, third, local4c);
     if (third != 0)
     {
         if (!realignSkipsToleranceTest && !realigned)
         {
-            float d = Math::VectorUA4f::Dot4(third, &lk->eyeOffsetRotation.x);
+            float d = Math::VectorUA4f::Dot4(&third->x, &lk->eyeOffsetRotation.x);
             double absd = RoundFloat((float)fabs(d));
             float half = (float)(s_toleranceDegrees * 0.017453279346227646 * 0.5);
             float c = (float)cos((double)half);
@@ -2715,7 +2711,7 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
         }
     }
     realigned = third != 0;
-    lk->SetEyePlacement(&p.f8, &p.f0, third);
+    lk->SetEyePlacement(&pos, &rot, third);
 }
 
 // From src/Conversation/0x007D09C0_EC_Cutscene_Actor_HasHeadtrackingAction.cpp
@@ -2865,8 +2861,8 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
         buf.v.x = 0.0f;
         buf.v.y = 0.0f;
         buf.z = 0.0f;
-        other->GetModelPlacement(&buf.v.x, 0, 0, slot.b);
-        lookAt->SetTargetPosition(1, &buf);
+        other->GetModelPlacement(reinterpret_cast<Math::Vector4f *>(&buf), 0, 0, slot.b);
+        lookAt->SetTargetPosition(1, reinterpret_cast<const Math::Vector4f *>(&buf));
     }
     else
     {

@@ -71,24 +71,24 @@ class LookAt
     void SetTurnSpeedMultiplier(float multiplier); // 0x006C9F10
     void InitState();                              // 0x006C9F80
     void SetNeutralOffset(float yaw, float pitch); // 0x006C9FE0
-    void SetEyePlacement(void *eyePosition, void *rotation,
-                         void *offset);                                                          // 0x006CA040
-    void SetTargetPosition(unsigned char hasTarget, void *position);                             // 0x006CA100
+    void SetEyePlacement(const Math::Vector4f *eyePosition, const Quaternion *rotation,
+                         const Quaternion *offset);                                                          // 0x006CA040
+    void SetTargetPosition(unsigned char hasTarget, const Math::Vector4f *position);                             // 0x006CA100
     void ClearEyeOffsetRotation();                                                               // 0x006CA130
     void ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Quaternion *q, bool force); // 0x006CA150
     void RecomputeTargetRotation();                                                              // 0x006CA250
-    static bool __cdecl GetModelEyePlacement(LookAt *cfg, void *model, Quaternion *outPos, Quaternion *outRot,
+    static bool __cdecl GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outPos, Quaternion *outRot,
                                              Quaternion *outUp,
                                              AimInfo *aimInfo); // 0x006CA450 (cfg: GetModelEyePlacementThiscall passes
                                                                 // this)
     void SetTargetSlot(int objectId, int slot);                 // 0x006CA950
     void Apply(float dt, bool force);                           // 0x006CA990
-    unsigned char GetModelEyePlacementThiscall(void *a1, void *a2, void *a3, void *a4, void *a5); // 0x006CAAD0
+    unsigned char GetModelEyePlacementThiscall(void *model, Math::Vector4f *outPos, Quaternion *outRot, Quaternion *outUp, AimInfo *aimInfo); // 0x006CAAD0
     void Enable();                                                                                // 0x006CAB00
     void ResetToNeutralNoRestart();                                                               // 0x006CAB40
     void ResetToNeutral();                                                                        // 0x006CAB90
-    void GetObjectEyePlacement(CCObject *object, float *outPos, float *outRot, float *outUp,
-                               void *aimInfo);           // 0x006CABF0
+    void GetObjectEyePlacement(CCObject *object, Math::Vector4f *outPos, Quaternion *outRot, Quaternion *outUp,
+                               AimInfo *aimInfo);           // 0x006CABF0
     unsigned int FillAttackTargetSlot(AimInfo *aimInfo); // 0x006CACD0
     void Update(float dt);                               // 0x006CAD80
     static void __cdecl ApplyDegreeTuning();             // 0x007F5FB0

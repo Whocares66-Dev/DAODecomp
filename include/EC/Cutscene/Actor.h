@@ -162,7 +162,7 @@ class __declspec(align(16)) Actor
                                                                         // 0x005D58C0's result
     void *GetModelComponents();                                         // 0x007CD270
     Graphics::IBaseObject *GetModelHandle();                            // 0x007D0640
-    void GetModelPlacement(float *position, float *rotation, float *third,
+    void GetModelPlacement(Math::Vector4f *position, Quaternion *rotation, Quaternion *third,
                            bool resetFirst);                // 0x007D07A0
     void *GetOrientation(void *outQuaternion);              // 0x007CDEA0
     Math::Vector4f GetPosition();                           // 0x007CDD30
