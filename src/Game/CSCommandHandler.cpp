@@ -192,11 +192,9 @@ int Command::operator==(const Command &other) const
 // FUNCTION: 0x007420F0
 int Command::RespectsHoldPosition()
 {
-    unsigned int local;
-    unsigned char *out = (unsigned char *)&local + 3;
-    *out = 0;
-    g_rules->GetBool(0x5e, this->type, 0x60ba01ed, out);
-    return *out;
+    unsigned char out = 0;
+    g_rules->GetBool(0x5e, this->type, 0x60ba01ed, &out);
+    return out;
 }
 
 // From src/Game/0x00742120_SubAction_SubAction.cpp
