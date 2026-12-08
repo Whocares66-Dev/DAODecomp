@@ -300,15 +300,13 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
 void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
 {
     PooledListNode *node;
-    int elem[2];
-    int out[2];
     Gff4::BlockRef rec;
     Gff4::BlockRef list;
     Gff4::BlockRef handle;
     unsigned int index;
     saveRef->GetGenericListField(&list, 0x40f6);
     index = 0;
-    elem[0] = 0;
+    Gff4::RefOut elem;
     if (list.block != 0)
     {
         Container12 *q = &eventQueue;
@@ -321,10 +319,8 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
         while (node != 0)
         {
             CAIEvent *ev = (CAIEvent *)q->GetNodeValue(node);
-            Gff4::BlockRef *ep = list.GetGenericListElement((Gff4::BlockRef *)out, index);
-            elem[0] = (int)ep->block;
-            elem[1] = ep->blockOffset;
-            if (elem[0] != 0)
+            elem = list.GetGenericListElement(index);
+            if (elem.block != 0)
             {
                 unsigned int t = ev->GetSaveStructType();
                 ((Gff4::BlockRef *)&elem)->NewStructBlock(t);
@@ -345,13 +341,11 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
 // FUNCTION: 0x0064AAD0
 int AIMaster::Load(Gff4::BlockRef *save)
 {
-    int elem[2];
-    int elemOut[2];
     Gff4::BlockRef handle;
     Gff4::BlockRef list;
 
     save->GetGenericListField(&list, 0x40f6);
-    elem[0] = 0;
+    Gff4::RefOut elem;
     handle.block = 0;
     handle.blockOffset = 0;
     handle.offset = 0;
@@ -361,13 +355,11 @@ int AIMaster::Load(Gff4::BlockRef *save)
     {
         do
         {
-            Gff4::BlockRef *p = list.GetGenericListElement((Gff4::BlockRef *)elemOut, index);
-            elem[0] = (int)p->block;
-            elem[1] = p->blockOffset;
-            if (elem[0] != 0)
+            elem = list.GetGenericListElement(index);
+            if (elem.block != 0)
             {
                 Gff4::BlockRef resolved;
-                handle = *((Gff4::BlockRef *)elem)->ResolveStruct(&resolved);
+                handle = *((Gff4::BlockRef *)&elem)->ResolveStruct(&resolved);
                 if (handle.block != 0)
                 {
                     CAIEvent *ev = new CAIEvent();

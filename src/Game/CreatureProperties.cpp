@@ -553,25 +553,6 @@ void CreatureProperties::RegisterSaveStructs(Gff4::Template *templ, Gff4::Rooted
     AddField(*saveTemplate, Gff4::FieldId::SavegameHeroicPartyStatList, 0xa000ffff);
 }
 
-// The element reference, then the word after it: GetGenericListElement stores
-// its result over the reference's type word and that word.
-struct SaveListElementSlot
-{
-    Gff4::BlockRef current;
-    unsigned int resultTail;
-    SaveListElementSlot()
-    {
-        current.block = 0;
-    }
-};
-
-static __forceinline void ReadSaveListElement(SaveListElementSlot &slot, Gff4::BlockRef &list, unsigned int index)
-{
-    const Gff4::BlockRef &result = *list.GetGenericListElement((Gff4::BlockRef *)&slot.current.offset, index);
-    slot.current.block = result.block;
-    slot.current.blockOffset = result.blockOffset;
-}
-
 static __forceinline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::BlockRef &element, Gff4::BlockRef &resolved)
 {
     const Gff4::BlockRef &handle = *element.ResolveStruct(&resolved);
@@ -598,7 +579,8 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
     const unsigned int propertyIdField = Gff4::FieldId::SavegameStatPropertyIndex;
     // The save field is 16 bits. The writer widens IDs in its stack locals.
     unsigned int listCount;
-    __declspec(align(8)) SaveListElementSlot cursor;
+    Gff4::RefOut cursor;
+    Gff4::BlockRef &element = reinterpret_cast<Gff4::BlockRef &>(cursor);
 
     if (!list->block)
         return;
@@ -620,10 +602,9 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
                 {
                     const unsigned int pendingId = state.pending[i];
                     unsigned int savedId = pendingId;
-                    ReadSaveListElement(cursor, *list, first + i);
-                    cursor.current
-                        .NewStructBlock((*properties)[static_cast<unsigned short>(pendingId)]->GetSaveStructType());
-                    ResolveSaveStruct(state.target, cursor.current, state.resolved);
+                    cursor = list->GetGenericListElement(first + i);
+                    element.NewStructBlock((*properties)[static_cast<unsigned short>(pendingId)]->GetSaveStructType());
+                    ResolveSaveStruct(state.target, element, state.resolved);
                     state.target.SetUInt16(propertyIdField, *reinterpret_cast<unsigned short *>(&savedId));
                     (*properties)[static_cast<unsigned short>(pendingId)]->WriteToSave(&state.target);
                 }
@@ -635,10 +616,10 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
         bool saved = false;
         for (unsigned int index = 0; index < listCount; ++index)
         {
-            ReadSaveListElement(cursor, *list, index);
-            if (cursor.current.block)
+            cursor = list->GetGenericListElement(index);
+            if (cursor.block)
             {
-                ResolveSaveStruct(state.target, cursor.current, state.resolved);
+                ResolveSaveStruct(state.target, element, state.resolved);
                 if (state.target.block)
                 {
                     if (state.target.GetUInt16(propertyIdField, 0xffff) == id)

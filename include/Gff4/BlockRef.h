@@ -30,8 +30,10 @@ namespace Gff4
 class Block;
 class Field;
 
-// A generic reference read from a field (GetGenericRefField 0x004DA0C0): a
-// block and an offset, 8 bytes.
+// A generic reference, 8 bytes: a block and an offset. Read from a field
+// (GetGenericRefField 0x004DA0C0) or a generic list's element
+// (GetGenericListElement 0x004DA1C0, which writes only these two words through
+// its hidden return pointer and returns that pointer).
 struct RefOut
 {
     Block *block;
@@ -147,7 +149,6 @@ class BlockRef
     bool RemoveListElement(unsigned int index);                  // 0x004DD810
     BlockRef *AppendStructListElement(BlockRef *outRef);              // 0x004DD910
     BlockRef *GetStructListElement(BlockRef *out, unsigned int index); // 0x004DB2E0
-    BlockRef *GetGenericListElement(BlockRef *out, unsigned int index); // 0x004DA1C0
     RefOut GetGenericListElement(unsigned int index);            // 0x004DA1C0
     void SetListUInt8(unsigned int index, const unsigned char &value); // 0x004782F0
     unsigned char GetListElementByte(int index);                 // 0x0047C940
