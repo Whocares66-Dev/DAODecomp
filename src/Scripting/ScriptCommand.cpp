@@ -14293,19 +14293,19 @@ end:
     return g_pVirtualMachine->StackPushObject(result) ? 0 : VMError::StackOverflow;
 }
 
-#pragma inline_depth(0)
-// FUNCTION: 0x00669E60
-ClusterEntry::~ClusterEntry()
-{
-}
-#pragma inline_depth()
-
 // FUNCTION: 0x00669DE0
 ClusterEntry::ClusterEntry()
 {
     friendlyCount = 0;
     memberCount = 0;
 }
+
+#pragma inline_depth(0)
+// FUNCTION: 0x00669E60
+ClusterEntry::~ClusterEntry()
+{
+}
+#pragma inline_depth()
 
 // From src/Scripting/0x00669E80_ScriptCommand_SETMODALABILITY.cpp
 // FUNCTION: 0x00669E80
@@ -18305,7 +18305,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
     if (g_pVirtualMachine->StackPopArray(&arr) == 0)
         return Scripting::VMError::StackUnderflow;
     int b;
-    ECBase::ECDynArray<float *> *elems;
+    ScriptArray::StructureArray *elems;
     int a;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -18316,7 +18316,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         return Scripting::VMError::StackUnderflow;
 
     int count = arr->Size();
-    elems = (ECBase::ECDynArray<float *> *)arr->GetStructureVector();
+    elems = arr->GetStructureVector();
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *handler = master->commandHandler;
     Command *cmd = 0;
@@ -18329,13 +18329,13 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         current->data = data;
         for (int i = 0; i < count; ++i)
         {
-            float *p = *elems->At(i);
-            if (p != 0)
+            const CScriptLocation *loc = static_cast<const CScriptLocation *>(*elems->At(i));
+            if (loc != 0)
             {
                 Math::Vector4f v;
-                v.x = p[0];
-                v.y = p[1];
-                v.z = p[2];
+                v.x = loc->position.x;
+                v.y = loc->position.y;
+                v.z = loc->position.z;
                 data->SetVector(i + 5, &v);
             }
         }
