@@ -1,30 +1,16 @@
 #pragma once
 #include "Multithreading/Task.h"
 #include "VfxManager.h"
-struct VFXParams
-{
-    int a, b, c, d;
-};
 struct VFXData
 {
-    int handle;
-    int a;
-    int b;
-    float c;
-    int d;
+    CCVisualEffect *handle;
+    ScopedVisualEffectParams params;
     float s;
-    VFXData() : c(1.0f), b(-1), a(0), d(0)
-    {
-    }
-    ~VFXData()
-    {
-        reinterpret_cast<VisualEffectParams *>(&a)->ReleaseTint();
-    }
 };
 class LoadVFXTask : public Multithreading::Task
 {
   public:
-    LoadVFXTask(unsigned int handle, const VFXParams *params, float scale);
+    LoadVFXTask(CCVisualEffect *handle, const VisualEffectParams *params, float scale);
     virtual ~LoadVFXTask();
     virtual int Execute(float dt);
     VFXData data; // +0x18; total LoadVFXTask size is 0x30.

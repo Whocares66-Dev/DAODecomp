@@ -64,13 +64,10 @@ static inline unsigned int EffectKey(const VisualEffectParams &params)
 // FUNCTION: 0x006968B0 ECBase::ECDynArray<CCVisualEffect* >::At
 
 // FUNCTION: 0x0079D360
-LoadVFXTask::LoadVFXTask(unsigned int handle, const VFXParams *params, float scale) : Multithreading::Task(5)
+LoadVFXTask::LoadVFXTask(CCVisualEffect *handle, const VisualEffectParams *params, float scale) : Multithreading::Task(5)
 {
     data.handle = handle;
-    data.a = params->a;
-    data.b = params->b;
-    *(int *)&data.c = params->c;
-    data.d = params->d;
+    static_cast<VisualEffectParams &>(data.params) = *params;
     data.s = scale;
 }
 
@@ -286,7 +283,7 @@ bool VfxManager::DetonateEmitter(void *event)
 // FUNCTION: 0x0079D9A0 ChunkPool<CCVisualEffect>::ReleaseAll
 
 // FUNCTION: 0x0079D9F0
-void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool loaded, Graphics::IBaseObject *crustTarget)
+void VfxManager::FinishPlacement(CCVisualEffect **effectHolder, unsigned int ownerId, bool loaded, Graphics::IBaseObject *crustTarget)
 {
     if (*effectHolder == 0)
     {
@@ -294,7 +291,7 @@ void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool
     }
     if (loaded)
     {
-        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
+        if (list44.VectorContains(*effectHolder))
         {
             if (!AddEffectToScene(*effectHolder, crustTarget))
                 goto remove;
@@ -319,21 +316,21 @@ void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool
                 effect->SetOrientation(&effect->orientation.v);
             }
         }
-        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
+        if (list44.VectorContains(*effectHolder))
         {
             return;
         }
     }
 remove:
-    list44.RemoveValue(*reinterpret_cast<CCVisualEffect **>(effectHolder));
-    pool.Release(reinterpret_cast<CCVisualEffect **>(effectHolder));
+    list44.RemoveValue(*effectHolder);
+    pool.Release(effectHolder);
 }
 
 // From src/Rendering/0x0079DAE0_CCVisualEffectPool_CCVisualEffectPool.cpp
 // FUNCTION: 0x0079DAE0 ChunkPool<CCVisualEffect>::~ChunkPool
 
 // FUNCTION: 0x0079DB90
-void VfxManager::LoadAndPlace(void **effectHolder, VisualEffectParams *descriptor, Graphics::IBaseObject *crustTarget, float size)
+void VfxManager::LoadAndPlace(CCVisualEffect **effectHolder, VisualEffectParams *descriptor, Graphics::IBaseObject *crustTarget, float size)
 {
     Graphics::IBaseObject *crust = crustTarget;
     bool loaded = false;
@@ -357,7 +354,7 @@ void VfxManager::LoadAndPlace(void **effectHolder, VisualEffectParams *descripto
     }
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
     {
-        FinalizeVFXTask *task = new FinalizeVFXTask(static_cast<EffectObj *>(*effectHolder), descriptor->owner, loaded);
+        FinalizeVFXTask *task = new FinalizeVFXTask(*effectHolder, descriptor->owner, loaded);
         Multithreading::ThreadManager::Get()->QueueTask(task, 0);
     }
     else
@@ -652,12 +649,11 @@ CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int hel
         VfxManager *receiver = manager;
         receiver->pendingLoads.push_back(id);
         g_visualEffectCache.AddReference(descriptor->f0);
-        LoadVFXTask *waiter = new LoadVFXTask(reinterpret_cast<unsigned>(allocated),
-                                              reinterpret_cast<const VFXParams *>(descriptor), scale);
+        LoadVFXTask *waiter = new LoadVFXTask(allocated, descriptor, scale);
         Multithreading::ThreadManager::Get()->QueueTask(waiter, 0);
         return allocated;
     }
-    manager->LoadAndPlace(reinterpret_cast<void **>(&result), descriptor, target, scale);
+    manager->LoadAndPlace(&result, descriptor, target, scale);
     return result;
 }
 
@@ -769,7 +765,7 @@ void __stdcall VfxManager::ApplyRemoteMaterial(unsigned int effectHandle)
 // FUNCTION: 0x0079ED10
 int LoadVFXTask::Execute(float unused)
 {
-    VfxManager::Get()->LoadAndPlace((void **)&data.handle, reinterpret_cast<VisualEffectParams *>(&data.a), 0, data.s);
+    VfxManager::Get()->LoadAndPlace(&data.handle, &data.params, 0, data.s);
     delete this;
     return 3;
 }
@@ -778,10 +774,10 @@ int LoadVFXTask::Execute(float unused)
 // FUNCTION: 0x0079ED50
 int FinalizeVFXTask::Execute(float unused)
 {
-    void *local = (void *)this->holder->attr.Get();
-    VfxManager::Get()->pendingLoads.RemoveValue((unsigned int)local);
-    static_cast<TwoDimArrayCache *>(&g_visualEffectCache)->ReleaseReference(this->holder->cacheKey);
-    VfxManager::Get()->FinishPlacement((void **)&this->holder, this->ownerId, this->loaded, 0);
+    unsigned int local = this->holder->CGameObject_data.Get();
+    VfxManager::Get()->pendingLoads.RemoveValue(local);
+    static_cast<TwoDimArrayCache *>(&g_visualEffectCache)->ReleaseReference(this->holder->row);
+    VfxManager::Get()->FinishPlacement(&this->holder, this->ownerId, this->loaded, 0);
     delete this;
     return 3;
 }
