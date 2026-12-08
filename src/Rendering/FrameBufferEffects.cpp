@@ -43,16 +43,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern ECBase::ECString g_emptyString;
 extern SmartData::TokenManager *g_tokenManager;
 
-namespace Gff4
-{
-struct ValueBlock
-{
-    int pad0[6];
-    int base; // +0x18
-};
-
-} // namespace Gff4
-
 namespace Renderer
 {
 extern float g_effectDeltaTime;
@@ -681,13 +671,13 @@ namespace Gff4
 // FUNCTION: 0x00456B80
 float ValueRef::ReadFloat()
 {
-    return *(float *)(reinterpret_cast<char *>(block) + block->base + offset);
+    return *(float *)((char *)image + image->dataOffset + offset);
 }
 
 // FUNCTION: 0x00456B90
 Math::Vector4f ValueRef::ReadVector4()
 {
-    return *(Math::Vector4f *)(reinterpret_cast<char *>(block) + block->base + offset);
+    return *(Math::Vector4f *)((char *)image + image->dataOffset + offset);
 }
 } // namespace Gff4
 
@@ -1242,7 +1232,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
                             unsigned int imageSize = element.imageSize;
                             value.offset = raw;
                             int kind = resource->kind;
-                            value.block = reinterpret_cast<Gff4::ValueBlock *>(image);
+                            value.image = image;
                             value.imageSize = imageSize;
                             value.type = type;
                             switch (kind)

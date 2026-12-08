@@ -165,22 +165,6 @@ __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
 
 extern NameEntryPool g_scriptVarNameEntryPool;
 
-namespace Gff4
-{
-struct ValueBlock
-{
-    union {
-        char bytes[1];
-        struct
-        {
-            int header[6];
-            int base; // +0x18
-        };
-    };
-};
-
-} // namespace Gff4
-
 extern const int DAT_00B5940C;
 
 
@@ -579,7 +563,7 @@ namespace Gff4
 unsigned int ValueRef::ReadDword()
 {
     unsigned int value;
-    memcpy(&value, block->bytes + block->base + offset, sizeof(value));
+    memcpy(&value, (const char *)image + image->dataOffset + offset, sizeof(value));
     return value;
 }
 
@@ -587,7 +571,7 @@ unsigned int ValueRef::ReadDword()
 // FUNCTION: 0x00702E30
 ECBase::ECString ValueRef::ReadString()
 {
-    return ReadStringAt(block->bytes + block->base, offset);
+    return ReadStringAt((char *)image + image->dataOffset, offset);
 }
 } // namespace Gff4
 
@@ -1278,7 +1262,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
                     Gff4::Field *f = e.GetTemplateView(&tv2)->FindFieldById(Gff4::FieldId::ScriptVarTableValue);
                     unsigned int ty = *e.GetFieldTypeWord(&tw, f);
                     value.ref.offset = e.GetFieldRawDword(f);
-                    value.ref.block = reinterpret_cast<Gff4::ValueBlock *>(e.image);
+                    value.ref.image = e.image;
                     value.ref.imageSize = e.imageSize;
                     value.ref.type = ty;
                     ScriptVariableKey key(GetDword_0xD0(), &name, 1);
