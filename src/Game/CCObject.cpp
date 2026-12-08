@@ -231,7 +231,7 @@ void CCObject::SetId(int id)
 // FUNCTION: 0x00694CE0
 void CCObject::SetOrientation(const Math::Vector4f *v)
 {
-    _mm_store_ps((float *)&orientation, v->v);
+    _mm_store_ps(&orientation.x, v->v);
     OnOrientationChanged();
 }
 
@@ -693,7 +693,7 @@ void CCObject::RefreshGroundCache()
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 1.0f;
-        _mm_store_ps((float *)&groundVector, _mm_load_ps((float *)&v));
+        _mm_store_ps(&groundVector.x, v.v);
         groundHeight = position.z;
         CCArea *area = GetArea();
         if (area != 0)

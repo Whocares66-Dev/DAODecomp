@@ -119,7 +119,7 @@ bool GraphicsStructures::ObjectBlueprint::ExpandObjectBounds(Object *object, cha
     v.y = boxMin.y * f1;
     v.z = boxMin.z * f1;
     __m128 *lo = &object->boundsMin.v;
-    _mm_store_ps((float *)lo, _mm_min_ps(*lo, _mm_load_ps(&v.x)));
+    _mm_store_ps((float *)lo, _mm_min_ps(*lo, v.v));
 
     float f2 = boxMax.w != 0.0f ? 1.0f / boxMax.w : 1.0f;
     Math::Vector4f u;

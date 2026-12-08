@@ -1972,7 +1972,7 @@ namespace
 static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::Actor *self, unsigned char storeBase)
 {
     Math::Vector4f v;
-    float *__restrict pos = (float *)arg;
+    float *__restrict pos = &arg->x;
     float local_54 = 0.0f;
     CClientExoApp *app = g_clientExoApp;
     CutscenePlayer *pl = self->player;
@@ -2531,7 +2531,7 @@ void EC::Cutscene::Actor::GetModelPlacement(Math::Vector4f *position, Quaternion
         }
         if (third != 0)
         {
-            const float *p = (const float *)Math::VectorUA4f::UnitW();
+            const float *p = &Math::VectorUA4f::UnitW()->x;
             third->x = p[0];
             third->y = p[1];
             third->z = p[2];

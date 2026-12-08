@@ -409,14 +409,14 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
                     wp.x = t->x;
                     wp.y = t->y;
                     wp.z = t->z;
-                    path->SetWaypointAndTruncate((float *)&wp, index);
+                    path->SetWaypointAndTruncate(&wp.x, index);
                     return true;
                 }
                 ::Vector3 *t = (::Vector3 *)target;
                 wp.x = t->x;
                 wp.y = t->y;
                 wp.z = t->z;
-                path->SetWaypointAndTruncate((float *)&wp, stopIdx + 1);
+                path->SetWaypointAndTruncate(&wp.x, stopIdx + 1);
                 return true;
             }
         }
@@ -443,7 +443,7 @@ bool MovementPath::IsLongPath(float limit)
     {
         float r2 = limit * limit;
         Math::Vector4f d;
-        _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&startPosition.x), _mm_load_ps(&goalPosition.x)));
+        _mm_store_ps(&d.x, _mm_sub_ps(startPosition.v, goalPosition.v));
         float zero = 0.0f;
         float d2 = d.x * d.x + d.y * d.y + zero * zero;
         if (d2 > r2)

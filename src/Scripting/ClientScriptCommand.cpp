@@ -4175,7 +4175,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
         tmp.x = location->position.x;
         tmp.y = location->position.y;
         tmp.z = location->position.z;
-        _mm_store_ps(&position.x, tmp.v);
+        position.simd = tmp.v;
         int areaId = location->area;
         CCArea *area = (CCArea *)(app->GetGameObjectById(areaId));
         if (area)

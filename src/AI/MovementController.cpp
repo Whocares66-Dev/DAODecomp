@@ -584,7 +584,7 @@ void MovementController::StepPosition(MovementUpdate *frame)
     Math::Vector4f delta;
     UpdateSpeed(frame->milliseconds, -1.0f);
     float steps = StepLength(frame->milliseconds);
-    _mm_store_ps(&groundNormal.x, frame->ground.v);
+    groundNormal.v = frame->ground.v;
     float factor = SlopeFactor(steps, &dir->x);
     __m128 pos = frame->position.v;
     delta.x = dir->x * factor;
