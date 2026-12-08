@@ -12179,6 +12179,7 @@ int ScriptCommand::SETATMOSPHERE_RGB(int, int)
         default:
             return Scripting::VMError::InvalidOpCode;
         }
+        // HACK(0x00664D60): the alias keeps the dirty store after the last colour fstp (on the member it is scheduled before it)
         int &dirty = atmo->dirty;
         dirty = 1;
     }

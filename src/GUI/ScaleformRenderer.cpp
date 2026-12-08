@@ -39,6 +39,7 @@ void Renderer::ScaleformRenderer::BeginFrame()
         stream.cachedVertexData = 0;
         stream.cachedIndexStream = 0;
     }
+    // HACK(0x00A1FA00): the stream alias keeps the two byte-count stores after the if (on the member they are hoisted above it)
     Renderer::GDynamicVertexStream &s = stream;
     s.indexBytesUsed = 0;
     s.vertexBytesUsed = 0;

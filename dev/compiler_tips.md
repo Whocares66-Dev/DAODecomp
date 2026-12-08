@@ -571,7 +571,11 @@ Round tc13, second batch (rewrite_mid list; all of a function's volatiles remove
   `Math::Vector4f &loc = location; loc.x = 0.0f; ...` (CastRecord::Reset / CastRecord 0x00695420 / 0x00696690) or
   `Math::Vector4f *target = &to; target->v = *to;` (VectorEase::Start 0x0076EE00). `_mm_store_ps(&to.x, ...)` also
   matches Start but changes its caller EaseFocusBackToTarget 0x0076F470 (21 bytes): check the unit's callers of a
-  rewritten body.
+  rewritten body. Such an alias that exists only to fix a store order or force a reload is a hack in plain C++: mark it
+  `// HACK(0xADDR)` with its dev/hack-matches.tsv row unless it is natural code (named for what it is and used more
+  than once, or shortening an access path the function repeats); BeginFrame, PushBack/PushFront, SETATMOSPHERE_RGB,
+  UpdateSky, CastRecord, VectorEase::Start and MovementPath::Clear's reload alias are marked; SetTimeScale's `from` is
+  not (the fade's start value, used twice, as StartRoofFade's parameter).
 - A struct parameter copied member by member with a reload forced by a volatile is the whole-struct assignment
   after the scalar stores, `flatRef = flatRef_;` (MeshChunkXMLBuilder 0x005800F0); a parameter stored back to its own
   slot before `Find(offset)` is a named copy `unsigned int key = offset; refs.Find(key)` (FlatFile::

@@ -936,11 +936,13 @@ void Graphics::ISceneInstance::UpdateSky()
     }
     if (g_fogOverrideEnabled)
     {
+        // HACK(0x00538FA0): the volatile read loads the global before the atmosphere pointer
         atmosphere->m10 = (volatile float &)g_fogOverrideCap;
         atmosphere->m0c = g_fogOverrideIntensity;
         atmosphere->m14 = g_fogOverrideZenith;
         AtmosphereSky *fogSky = atmosphere;
         SetColor(&fogSky->m00, *(const Renderer::ClearColor *)&g_fogOverrideColor);
+        // HACK(0x00538FA0): the alias keeps the dirty store after SetColor's float stores
         int &dirty = fogSky->dirty;
         dirty = 1;
         atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
@@ -993,6 +995,7 @@ void Graphics::ISceneInstance::UpdateSky()
             s_savedMoonAlpha = atmosphere->m78;
             s_savedBlock0x80 = atmosphere->m80;
             s_savedDiscAngle = atmosphere->m7c;
+            // HACK(0x00538FA0): the alias keeps the capture-flag store after the m7c load
             unsigned char &capture = s_skyHoldCapture;
             capture = 0;
         }
