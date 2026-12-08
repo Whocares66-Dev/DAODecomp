@@ -1822,7 +1822,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                     {
                         Vector3f step = movement * (float)(i + 1);
                         Math::Vector4f divided;
-                        base = ((Math::Vector4f *)Vector3::DivideScalar(&divided, &step, (float)count))->v;
+                        base = Vector3::DivideScalar(&divided, reinterpret_cast<const Math::Vector4f *>(&step), (float)count)->v;
                         offset = previousWorldPosition.v;
                     }
                     else
@@ -1986,7 +1986,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                     {
                         Vector3f step = movement * (float)(i + 1);
                         Math::Vector4f divided;
-                        base = ((Math::Vector4f *)Vector3::DivideScalar(&divided, &step, (float)count))->v;
+                        base = Vector3::DivideScalar(&divided, reinterpret_cast<const Math::Vector4f *>(&step), (float)count)->v;
                         offset = previousWorldPosition.v;
                     }
                     else

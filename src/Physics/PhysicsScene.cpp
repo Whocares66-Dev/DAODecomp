@@ -267,7 +267,7 @@ struct __declspec(align(16)) CapsuleVec
 
 static inline const ::Vector3 &DivideCapsuleVec(const CapsuleVec &v, float s, CapsuleVec &out)
 {
-    return *static_cast<const ::Vector3 *>(::Vector3::DivideScalar(&out, const_cast<CapsuleVec *>(&v), s));
+    return *reinterpret_cast<const ::Vector3 *>(::Vector3::DivideScalar(reinterpret_cast<Math::Vector4f *>(&out), reinterpret_cast<const Math::Vector4f *>(&v), s));
 }
 
 struct ControllerHitReportBlock
@@ -466,8 +466,9 @@ bool Physics::PhysicsScene::RaycastAnySegment(const float *origin, const float *
     {
         return false;
     }
-    float unit[4];
-    NxRay nxray(ToNxVec3(origin), ToNxVec3((const float *)::Vector3::DivideScalar(unit, d, s)));
+    Math::Vector4f unit;
+    NxRay nxray(ToNxVec3(origin),
+                ToNxVec3(&::Vector3::DivideScalar(&unit, reinterpret_cast<const Math::Vector4f *>(d), s)->x));
     unsigned int hit[4];
     hit[0] = hitMask;
     hit[1] = 0;
@@ -2880,7 +2881,7 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         return false;
     NxRaycastHit hit;
     locals.ray.NxRay::NxRay(ToNxVec3(&saved->x),
-                            ToNxVec3((const float *)::Vector3::DivideScalar(&AlignedVec3(), &delta, len)));
+                            ToNxVec3(&::Vector3::DivideScalar(&Math::Vector4f(), reinterpret_cast<const Math::Vector4f *>(&delta), len)->x));
     NxRay &ray = locals.ray;
     mask.bits0 = filter;
     mask.bits1 = 0;
@@ -2945,8 +2946,9 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
             return false;
         }
         {
-            __declspec(align(16)) float nd[4];
-            NxRay ray(ToNxVec3(start), ToNxVec3((const float *)::Vector3::DivideScalar(nd, d, len)));
+            __declspec(align(16)) Math::Vector4f nd;
+            NxRay ray(ToNxVec3(start),
+                      ToNxVec3(&::Vector3::DivideScalar(&nd, reinterpret_cast<const Math::Vector4f *>(d), len)->x));
             NxGroupsMask f;
             f.bits0 = mask;
             f.bits1 = 0;
@@ -2990,8 +2992,9 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
         if (len <= 0.000001f)
             return;
         {
-            __declspec(align(16)) float scaled[4];
-            NxRay ray(ToNxVec3(a), ToNxVec3((float *)::Vector3::DivideScalar(scaled, d, len)));
+            __declspec(align(16)) Math::Vector4f scaled;
+            NxRay ray(ToNxVec3(a),
+                      ToNxVec3(&::Vector3::DivideScalar(&scaled, reinterpret_cast<const Math::Vector4f *>(d), len)->x));
             NxGroupsMask filter;
             filter.bits0 = mask;
             filter.bits1 = 0;

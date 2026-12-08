@@ -2579,7 +2579,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                         return Scripting::VMError::DivideByZero;
                     }
                     Math::Vector4f res;
-                    StackPushVector((float *)Vector3::DivideScalar(&res.x, &v.x, s));
+                    StackPushVector(&Vector3::DivideScalar(&res, &v, s)->x);
                 }
                 *pc += 2;
                 break;

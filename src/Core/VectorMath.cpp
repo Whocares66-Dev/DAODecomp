@@ -134,12 +134,12 @@ Math::Vector4f *__cdecl Math::Vector4f::SubHomogeneous(Vector4f *out, const Vect
 
 // From src/Core/0x004D47E0_Vector3_DivideScalar.cpp
 // FUNCTION: 0x004D47E0
-void *Vector3::DivideScalar(void *out, void *v, float s)
+Math::Vector4f *Vector3::DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s)
 {
     s = 1.0f / s;
-    ((float *)out)[0] = ((float *)v)[0] * s;
-    ((float *)out)[1] = ((float *)v)[1] * s;
-    ((float *)out)[2] = ((float *)v)[2] * s;
+    out->x = v->x * s;
+    out->y = v->y * s;
+    out->z = v->z * s;
     return out;
 }
 
