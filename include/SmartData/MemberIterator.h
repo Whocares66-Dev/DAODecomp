@@ -12,10 +12,10 @@ struct MemberIteratorNode
     virtual void Advance();
     virtual bool Slot2();
     virtual unsigned int GetKey();
-    virtual void *GetValue();
+    virtual IAttribute *GetValue();
     virtual void Slot5();
     virtual void Slot6();
-    virtual void *GetNameForKey(unsigned int key);
+    virtual ECBase::ECString *GetNameForKey(unsigned int key);
 };
 class MemberIterator
 {

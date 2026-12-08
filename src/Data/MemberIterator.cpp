@@ -54,7 +54,7 @@ SmartData::IAttribute *SmartData::MemberIterator::GetValue()
 {
     if (current != 0)
     {
-        IAttribute *v = static_cast<IAttribute *>(current->GetValue());
+        IAttribute *v = current->GetValue();
         if (v != 0)
         {
             return v;
@@ -68,7 +68,7 @@ ECBase::ECString *SmartData::MemberIterator::GetName()
 {
     if (owner != 0)
     {
-        return static_cast<ECBase::ECString *>(static_cast<MemberIteratorNode *>(owner)->GetNameForKey(GetKey()));
+        return static_cast<MemberIteratorNode *>(owner)->GetNameForKey(GetKey());
     }
     return &g_emptyString;
 }
