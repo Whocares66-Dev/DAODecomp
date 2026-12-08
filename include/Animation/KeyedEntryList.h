@@ -8,11 +8,11 @@ class KeyedEntryList
     struct Entry;
 
     KeyedEntryList();
-    void GetFirstAndLast(void *outFirst, void *outLast);
-    void RemoveValue(void *value);
-    static bool ReleaseIfListed(void *object);
+    void GetFirstAndLast(Entry **outFirst, Entry **outLast);
+    void RemoveValue(Entry *value);
+    static bool ReleaseIfListed(Graphics::IBaseObject *object);
     static Graphics::IBaseObject *TakeByKey(unsigned key, unsigned *extra);
-    static void Replace(unsigned key, void *object, unsigned extra);
+    static void Replace(unsigned key, Graphics::IBaseObject *object, unsigned extra);
     static KeyedEntryList s_entries;
 
     ECBase::ECDynArray<Entry> entries; // VC8: first at +4, last at +8, capacity end at +12.

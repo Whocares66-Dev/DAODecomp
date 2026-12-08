@@ -1,13 +1,14 @@
 #pragma once
 #include "Multithreading/Task.h"
+#include "ECResMan/ResourceSource.h"
 
 namespace ECResMan
 {
 class DeleteSourceTask : public Multithreading::Task
 {
   public:
-    DeleteSourceTask(Multithreading::Task *source);
+    DeleteSourceTask(ResourceSource *source);
     virtual int Execute(float unused);
-    Multithreading::Task *unk18;
+    ResourceSource *source;
 };
 } // namespace ECResMan

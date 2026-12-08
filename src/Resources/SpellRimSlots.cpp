@@ -92,20 +92,20 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(ECBase::ECString *name)
 }
 
 // FUNCTION: 0x007065D0
-void KeyedEntryList::GetFirstAndLast(void *outFirst, void *outLast)
+void KeyedEntryList::GetFirstAndLast(Entry **outFirst, Entry **outLast)
 {
     if (!entries.empty())
     {
-        *(Entry **)outFirst = &entries.front();
-        *(Entry **)outLast = &entries.back() + 1;
+        *outFirst = &entries.front();
+        *outLast = &entries.back() + 1;
         return;
     }
-    *(Entry **)outFirst = 0;
-    *(Entry **)outLast = 0;
+    *outFirst = 0;
+    *outLast = 0;
 }
 
 // FUNCTION: 0x00706700
-bool KeyedEntryList::ReleaseIfListed(void *object)
+bool KeyedEntryList::ReleaseIfListed(Graphics::IBaseObject *object)
 {
     Entry *first;
     Entry *last;
@@ -120,7 +120,7 @@ bool KeyedEntryList::ReleaseIfListed(void *object)
     {
         if (entry->obj == object)
         {
-            reinterpret_cast<Graphics::IBaseObject *>(entry->obj)->ClearFlagBits(1);
+            entry->obj->ClearFlagBits(1);
             return true;
         }
         ++entry;
@@ -129,9 +129,9 @@ bool KeyedEntryList::ReleaseIfListed(void *object)
 }
 
 // FUNCTION: 0x00706750
-void KeyedEntryList::RemoveValue(void *value)
+void KeyedEntryList::RemoveValue(Entry *value)
 {
-    entries.erase(std::remove(entries.begin(), entries.end(), *(Entry *)value), entries.end());
+    entries.erase(std::remove(entries.begin(), entries.end(), *value), entries.end());
 }
 
 // FUNCTION: 0x007067C0
@@ -145,7 +145,7 @@ Graphics::IBaseObject *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
         if (entry->key == key)
         {
             *extra = entry->value;
-            Graphics::IBaseObject *model = reinterpret_cast<Graphics::IBaseObject *>(entry->obj);
+            Graphics::IBaseObject *model = entry->obj;
             s_entries.RemoveValue(entry);
             if (model != 0)
             {
@@ -188,7 +188,7 @@ void __cdecl ReleaseAll()
 {
     volatile unsigned int first;
     unsigned int last;
-    KeyedEntryList::s_entries.GetFirstAndLast((void *)&first, (void *)&last);
+    KeyedEntryList::s_entries.GetFirstAndLast((KeyedEntryList::Entry **)&first, (KeyedEntryList::Entry **)&last);
     unsigned int p = first;
     unsigned int end = last;
     if (p < end)
@@ -198,12 +198,12 @@ void __cdecl ReleaseAll()
             KeyedEntryList::Entry *e = (KeyedEntryList::Entry *)p;
             if (e->obj != 0)
             {
-                delete reinterpret_cast<Graphics::IBaseObject *>(e->obj);
+                delete e->obj;
             }
             p += sizeof(KeyedEntryList::Entry);
         } while (p < end);
     }
-    reinterpret_cast<ECBase::ECDynArray<KeyedEntryList::Entry> *>(&KeyedEntryList::s_entries)->Clear(false);
+    KeyedEntryList::s_entries.entries.Clear(false);
 
     WStringMap<int>::Iterator it;
     g_rimRefCounts.Begin(it);
@@ -247,28 +247,28 @@ void RimRefCount::Release(ECBase::ECString *name)
 
 // From src/Animation/0x00706DE0_KeyedEntryList_Replace.cpp
 // FUNCTION: 0x00706DE0
-void KeyedEntryList::Replace(unsigned key, void *object, unsigned extra)
+void KeyedEntryList::Replace(unsigned key, Graphics::IBaseObject *object, unsigned extra)
 {
-    void *first;
-    void *last;
+    Entry *first;
+    Entry *last;
     unsigned original = (unsigned)object;
     if (original != 0)
     {
         Entry entry;
         entry.key = key;
         entry.value = extra;
-        entry.obj = static_cast<AnimModel *>(object);
+        entry.obj = object;
         s_entries.GetFirstAndLast(&first, &last);
-        Entry *value = (Entry *)first;
-        Entry *end = (Entry *)last;
+        Entry *value = first;
+        Entry *end = last;
         while (value < end)
         {
             if (value->key == key)
             {
-                AnimModel *old = value->obj;
+                Graphics::IBaseObject *old = value->obj;
                 if ((unsigned)old != original && old != 0)
                 {
-                    delete reinterpret_cast<Graphics::IBaseObject *>(old);
+                    delete old;
                 }
                 s_entries.RemoveValue(value);
                 break;
