@@ -118,31 +118,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
 
-inline bool validateMaterial(Graphics::Material *m)
-{
-    int count = m->semantics.size();
-    if (count == 0)
-        m->isValid = false;
-    if (m->defaultSemantic == 0)
-        m->isValid = false;
-    if (m->isValid)
-    {
-        unsigned int n = m->semantics.size();
-        bool r = false;
-        while (n != 0)
-        {
-            --n;
-            if (!(*m->semantics.GetOrDefault(n))->IsValid())
-                m->isValid = false;
-            else
-                r = true;
-        }
-        m->isValid = r;
-        return r;
-    }
-    return *(&m->isValid);
-}
-
 // From src/Rendering/0x004F6A60_Graphics_MaterialSemantic_GetCategories.cpp
 // FUNCTION: 0x004F6660
 unsigned __int64 __cdecl Graphics::ParseMaterialCategory(const wchar_t *token)
@@ -301,15 +276,7 @@ void Graphics::MaterialSemantic::RemoveCategories(unsigned int low, unsigned int
 // FUNCTION: 0x004F6B40
 unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t *list)
 {
-    union {
-        unsigned long long q;
-        struct
-        {
-            unsigned lo, hi;
-        } p;
-    } r;
-    r.p.lo = 0;
-    r.p.hi = 0;
+    unsigned long long r = 0;
     static wchar_t s_buffer[512];
     int n = wcslen(list);
     if ((unsigned)n >= 0x200)
@@ -319,12 +286,10 @@ unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t *list
     wchar_t *tok = wcstok(s_buffer, L", ");
     while (tok != 0)
     {
-        unsigned long long v = ParseMaterialCategory(tok);
-        r.p.lo |= (unsigned)v;
-        r.p.hi |= (unsigned)(v >> 32);
+        r |= ParseMaterialCategory(tok);
         tok = wcstok(0, L", ");
     }
-    return r.q;
+    return r;
 }
 
 int Graphics::MaterialSemantic::s_nextInstanceId;
@@ -332,13 +297,6 @@ int Graphics::MaterialSemantic::s_nextInstanceId;
 int Graphics::MaterialSemantic::s_nextNameId;
 
 WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);
-
-inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
-{
-    if (i <= name.GetLength())
-        return name.textref()[i];
-    return 0;
-}
 
 // Device state ids returned by Graphics::ParseDeviceStateName.
 enum DeviceStateId
@@ -534,9 +492,10 @@ void Graphics::MaterialSemantic::GetMemoryFootprint(int *first, int *second)
     *p2 = 0;
     *p1 = *p1 + 0x40;
     *p1 = *p1 + *(unsigned int *)((char *)&name + 20) * 2;
-    techniqueTree->GetMemoryFootprint(reinterpret_cast<int *>(&first), reinterpret_cast<int *>(&second));
-    *p1 = *p1 + (int)first;
-    *p2 = *p2 + (int)second;
+    int treeFirst, treeSecond;
+    techniqueTree->GetMemoryFootprint(&treeFirst, &treeSecond);
+    *p1 = *p1 + treeFirst;
+    *p2 = *p2 + treeSecond;
 }
 
 // From src/Rendering/0x004F6D60_Graphics_MaterialSemantic_SetCategories.cpp
