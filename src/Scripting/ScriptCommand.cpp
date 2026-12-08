@@ -1595,15 +1595,6 @@ int GetAbilityType(unsigned int ability, int hint);
 
 static CreatureProperty *const s_nullProp = 0;
 
-static __forceinline ThreatEntry MakeDefaultThreatEntry()
-{
-    ThreatEntry entry;
-    entry.id = -1;
-    entry.threat = 0.0;
-    entry.proximity = 0.0;
-    return entry;
-}
-
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 
 // FUNCTION: 0x0064DBA0

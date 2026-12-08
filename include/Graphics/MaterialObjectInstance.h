@@ -217,3 +217,10 @@ class MaterialObjectInstance : public IMemoryFootprint
 };
 
 } // namespace Graphics
+
+// A float material parameter set by name (the gore thresholds).
+__forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *instance, const ECBase::ECString &name,
+                                    float *value)
+{
+    instance->SetFloatParameter(&name, value, false);
+}

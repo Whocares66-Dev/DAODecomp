@@ -210,11 +210,6 @@ inline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from
     target.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-inline void ReleaseRimStr(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseRim(name);
-}
-
 // From src/App/0x005DC3A0_CClientExoApp_RegisterClass.cpp
 
 // From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
@@ -696,8 +691,8 @@ int CClientExoApp::UnloadModuleResources()
         (*reinterpret_cast<Slot3Fn **>(u))[3](u, 1);
         moduleSubsystem = 0;
     }
-    ReleaseRimStr(L"moduleglobal.rim");
-    ReleaseRimStr(L"extradesignerscripts.rim");
+    ReleaseRimByName(L"moduleglobal.rim");
+    ReleaseRimByName(L"extradesignerscripts.rim");
     ModuleResourceManager *mgr = moduleResourceManager;
     ECBase::ECString name(mgr->loadedModuleName);
     ReplaceAllStr(name, L" ", L"");

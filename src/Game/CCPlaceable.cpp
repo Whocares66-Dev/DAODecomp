@@ -329,16 +329,6 @@ __forceinline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
     return anim->modelLods->currentModel;
 }
 
-__forceinline void AssignLocString(LocString &dst, const LocString &rhs)
-{
-    dst.resolved = rhs.resolved;
-    dst.stringId = rhs.stringId;
-    dst.text = rhs.text;
-    dst.tlkFlag = rhs.tlkFlag;
-    dst.hasText = rhs.hasText;
-    dst.isLiteral = rhs.isLiteral;
-}
-
 __forceinline bool ReadTableInt(C2DASource *table, unsigned short row, unsigned int column, int &out)
 {
     return table->GetIntByRowId(row, column, &out);

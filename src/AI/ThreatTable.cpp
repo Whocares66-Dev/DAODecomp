@@ -18,15 +18,6 @@ inline bool ThreatTable::EntryLess::operator()(const ThreatEntry &left, const Th
     return TotalThreat(left) > TotalThreat(right);
 }
 
-static inline ThreatEntry MakeDefaultThreatEntry()
-{
-    ThreatEntry entry;
-    entry.id = -1;
-    entry.threat = 0.0;
-    entry.proximity = 0.0;
-    return entry;
-}
-
 static inline ThreatEntry *GetThreatEntryInline(std::vector<ThreatEntry> &entries, unsigned int index)
 {
     if (index < entries.size())

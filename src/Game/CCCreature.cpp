@@ -9041,12 +9041,6 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
 
 // From src/Game/0x006B19B0_CCCreature_ReapplyGoreThreshold.cpp
 
-static __forceinline void SetModelGoreParameter(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
-                                                float *value)
-{
-    mo->SetFloatParameter(&name, value, false);
-}
-
 // NONMATCHING: 4 bytes differ; declaration-count tie: edi and ebp spill to [esp+0x20]/[esp+0x1c] (exe: [esp+0x1c]/[esp+0x20])
 // FUNCTION: 0x006B19B0
 bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
@@ -9081,7 +9075,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
                         if (mo != 0)
                         {
                             float gore = app->ForScript_GetCreatureGoreLevel();
-                            SetModelGoreParameter(mo, L"mml_fGoreThreshold", &gore);
+                            SetGoreThreshold(mo, L"mml_fGoreThreshold", &gore);
                         }
                     }
                 }
@@ -9108,7 +9102,7 @@ static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, f
         Graphics::MaterialObjectInstance *mo =
             node->GetMaterialInstance();
         if (mo != 0)
-            SetModelGoreParameter(mo, L"mml_fGoreThreshold", goreLevel);
+            SetGoreThreshold(mo, L"mml_fGoreThreshold", goreLevel);
     }
 }
 

@@ -176,16 +176,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-static __forceinline void AssignLocString(LocString &dst, const LocString &src)
-{
-    dst.resolved = src.resolved;
-    dst.stringId = src.stringId;
-    dst.text = src.text;
-    dst.tlkFlag = src.tlkFlag;
-    dst.hasText = src.hasText;
-    dst.isLiteral = src.isLiteral;
-}
-
 static __forceinline void CopyReplyText(Conversation *&conversation, int replyIndex, LocString &text)
 {
     if (replyIndex != -1)
@@ -788,14 +778,6 @@ inline float Vector3::Magnitude(const Vector3 &v)
 static __forceinline Vector3f PositionXYZ(const Math::Vector4f &p)
 {
     return Vector3f(*reinterpret_cast<const Vector3 *>(&p));
-}
-
-// The resource name is the caller's temporary, converted from the literal at
-// the call.
-static __forceinline Renderer::FrameBufferResource *FindEffectResource(Renderer::FrameBufferEffect *effect,
-                                                                       const ECBase::ECString &name)
-{
-    return effect->FindResource(&name);
 }
 
 static __forceinline bool CanTakeFinishedCutReply(GameModeDialog *d)

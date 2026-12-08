@@ -2244,12 +2244,6 @@ bool AnimBase::SetHeraldryMap(unsigned char index, ECBase::ECString *texture)
     return true;
 }
 
-static __forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
-                                           float *value)
-{
-    mo->SetFloatParameter(&name, value, false);
-}
-
 // FUNCTION: 0x00A60E50
 bool AnimBase::ResetGore()
 {

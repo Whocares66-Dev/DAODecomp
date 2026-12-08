@@ -1217,12 +1217,6 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDr
     return true;
 }
 
-static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
-                                                                            const ECBase::ECString &name)
-{
-    return manager->CreateInstance((&name));
-}
-
 template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::InitializeDrawBatch()
 {
     VertexElement standard[4];
@@ -1252,7 +1246,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::Initiali
                     materialInstance = 0;
                 }
                 Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
-                materialInstance = CreateSpriteMaterial(manager, L"default_alpha.mao");
+                materialInstance = CreateNamedMaterialInstance(manager, L"default_alpha.mao");
             }
         }
     }

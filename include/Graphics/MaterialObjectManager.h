@@ -43,3 +43,10 @@ class MaterialObjectManager : public IMemoryFootprint
     Multithreading::Mutex mutex;  // +0x34
 };
 } // namespace Graphics
+
+// A material instance created by name.
+__forceinline Graphics::MaterialObjectInstance *CreateNamedMaterialInstance(Graphics::MaterialObjectManager *manager,
+                                                                            const ECBase::ECString &name)
+{
+    return manager->CreateInstance(&name);
+}

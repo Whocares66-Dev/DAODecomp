@@ -240,12 +240,6 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBuffer
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
-static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,
-                                                                       const ECBase::ECString &name)
-{
-    return effect->FindResource(&name);
-}
-
 #include "CSAreaList.h"
 #include <string>
 #include "dao_vc8_intrin.h"
@@ -412,16 +406,6 @@ static __forceinline void PushBackInline(ECBase::ECDynArray<unsigned int> *arr, 
     {
         arr->insert(arr->end(), *v);
     }
-}
-
-static __forceinline void CopyLocString(LocString &dst, const LocString &src)
-{
-    dst.resolved = src.resolved;
-    dst.stringId = src.stringId;
-    dst.text = src.text;
-    dst.tlkFlag = src.tlkFlag;
-    dst.hasText = src.hasText;
-    dst.isLiteral = src.isLiteral;
 }
 
 struct ExpansionEntry
@@ -760,7 +744,7 @@ bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *fil
 void __thiscall Renderer::FrameBufferEffect::SetFloatParameter(CCArea *, FrameBufferEffect *effect, const wchar_t *name,
                                                                float value)
 {
-    FrameBufferResource *resource = FindResourceByName(effect, name);
+    FrameBufferResource *resource = FindEffectResource(effect, name);
     if (resource != 0 && resource->kind == 3)
     {
         static_cast<FBFloat32Resource *>(resource)->SetValue(value);
@@ -3138,7 +3122,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     ReadFieldCResRef(are_gff, "ScriptResRefID", &success, ResRef("")).ToString(&script);
 
     eventScriptName = script;
-    CopyLocString(areaName, ReadFieldCExoLocString(are_gff, "Name", &success, LocString()));
+    AssignLocString(areaName, ReadFieldCExoLocString(are_gff, "Name", &success, LocString()));
     nameAttribute.Set(*areaName.GetText());
 
     ECBase::ECString rawTag = ReadFieldCExoString(are_gff, "Tag", &success, L"");

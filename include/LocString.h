@@ -72,4 +72,15 @@ class LocString
     }
 };
 
+// Copies a localised string member by member (the stored text, not a resolve).
+__forceinline void AssignLocString(LocString &dst, const LocString &src)
+{
+    dst.resolved = src.resolved;
+    dst.stringId = src.stringId;
+    dst.text = src.text;
+    dst.tlkFlag = src.tlkFlag;
+    dst.hasText = src.hasText;
+    dst.isLiteral = src.isLiteral;
+}
+
 #endif
