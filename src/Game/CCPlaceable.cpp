@@ -120,7 +120,7 @@ struct Command;
 #include "ECBase/ECDynArrayOps.h"
 #include "IRoomLayout.h"
 #include "CCCombatData.h"
-#include "AnimationEvent.h"
+#include "AnimEvent.h"
 #include "CCAreaOfEffectObject.h"
 #include "EffectsHolder.h"
 #include "CRoom.h"

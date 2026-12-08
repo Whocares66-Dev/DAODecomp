@@ -686,7 +686,7 @@ void VfxManager::Remove(unsigned int id, bool flag)
 // FUNCTION: 0x0079EB00
 void VfxManager::DispatchAnimationEvents()
 {
-    ECBase::ECDynArray<AnimationEvent *> events(0);
+    ECBase::ECDynArray<AnimEvent *> events(0);
     unsigned int n = list44.InlineSize();
     if (n != 0)
     {
@@ -697,16 +697,16 @@ void VfxManager::DispatchAnimationEvents()
             if (effect->active == 1)
             {
                 Animation::AnimationManager *manager = Animation::AnimationManager::Get();
-                manager->TakeEventsFor(effect->CGameObject_data.Get(), events, reinterpret_cast<AnimationEvent *>(1));
+                manager->TakeEventsFor(effect->CGameObject_data.Get(), events, reinterpret_cast<AnimEvent *>(1));
                 unsigned int count = events.InlineSize();
                 unsigned int j = 0;
                 if (count > 0)
                 {
                     do
                     {
-                        AnimationEvent **event = events.RawFirst() && j < events.InlineSize()
+                        AnimEvent **event = events.RawFirst() && j < events.InlineSize()
                                                      ? events.RawFirst() + j
-                                                     : &ECBase::ECDynArray<AnimationEvent *>::s_default;
+                                                     : &ECBase::ECDynArray<AnimEvent *>::s_default;
                         HandleAnimationEvent(*event);
                         ++j;
                     } while (j < count);

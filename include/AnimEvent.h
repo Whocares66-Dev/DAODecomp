@@ -12,6 +12,7 @@ struct AnimEvent
     AnimEvent()
     {
     }
+    int GetAnimationId(); // 0x00694C40
     AnimEvent(unsigned int owner, const wchar_t *name, double time, const wchar_t *value, int type)
         : type(type), time(time), owner(owner), name(name), value(value)
     {

@@ -77,7 +77,7 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "Angle.h"
 #include "Notifications.h"
 #include "FormPackage.h"
-#include "AnimationEvent.h"
+#include "AnimEvent.h"
 #include "ShowAbilityHeaderMessage.h"
 #include "MinimizedAbilityHeaderList.h"
 #include "Physics/IPhysicsScene.h"
@@ -6897,7 +6897,7 @@ void CCCreature::SetVisible(bool visible)
 // FUNCTION: 0x006AA8F0
 bool CCCreature::FadeOutFinishedAnimation(void *event)
 {
-    if (((AnimationEvent *)event)->GetAnimationId() == 0x6d)
+    if (((AnimEvent *)event)->GetAnimationId() == 0x6d)
     {
         if (!IsInCombat())
         {
@@ -8774,7 +8774,7 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent *param_1)
     bool bVar6 = false;
     if (param_1 != 0)
     {
-        int iVar3 = reinterpret_cast<AnimationEvent *>(param_1)->GetAnimationId();
+        int iVar3 = reinterpret_cast<AnimEvent *>(param_1)->GetAnimationId();
         AnimBase *anim = GetAnimation();
         bVar6 = iVar3 != anim->currentAnimId;
     }

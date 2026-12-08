@@ -14,7 +14,7 @@
 #include "CResGFF.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
-#include "AnimationEvent.h"
+#include "AnimEvent.h"
 #include "CCPlaceable.h"
 #include "ItemMove.h"
 #include "CClientExoApp.h"
@@ -210,9 +210,9 @@ template <> inline void FixedArray<AttackRecord *>::Resize(unsigned int count)
 // FUNCTION: 0x004E9640 ECBase::ECDynArray<void *>::RemoveValue
 
 // FUNCTION: 0x00694C40
-int AnimationEvent::GetAnimationId()
+int AnimEvent::GetAnimationId()
 {
-    return GdaTables::GetAnimId(this->name18);
+    return GdaTables::GetAnimId(this->name);
 }
 
 // FUNCTION: 0x00694CB0
@@ -319,7 +319,7 @@ bool CCObject::HasAnimation(int id)
 // FUNCTION: 0x00694E90
 bool CCObject::FadeOutFinishedAnimation(void *event)
 {
-    AnimationEvent *ev = (AnimationEvent *)event;
+    AnimEvent *ev = (AnimEvent *)event;
     unsigned int animId = ev->GetAnimationId();
     animBase->SetWeightById(animId, 0.0f, -1.0f, 0);
     animBase->StopAnimationById(animId);
@@ -1615,7 +1615,7 @@ void CCObject::PlayOverlayAnimation(int animId, unsigned char force, float blend
 // FUNCTION: 0x00696BD0
 unsigned char CCObject::OnAnimEventBlendStart(void *eventRecord)
 {
-    unsigned int animId = ((AnimationEvent *)eventRecord)->GetAnimationId();
+    unsigned int animId = ((AnimEvent *)eventRecord)->GetAnimationId();
     AnimBase *b = animBase;
     do
     {
@@ -1634,7 +1634,7 @@ unsigned char CCObject::OnAnimEventBlendStart(void *eventRecord)
 unsigned char CCObject::OnAnimEventAnimationDone(void *eventRecord)
 {
     void *rec = eventRecord;
-    int animId = ((AnimationEvent *)rec)->GetAnimationId();
+    int animId = ((AnimEvent *)rec)->GetAnimationId();
     if (IsAnimationLooping(animId) == 1)
     {
         return 1;
@@ -3041,12 +3041,12 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
 }
 
 // FUNCTION: 0x00699560
-template <> inline void ECBase::ECDynArray<AnimationEvent *>::DeleteAll(bool release)
+template <> inline void ECBase::ECDynArray<AnimEvent *>::DeleteAll(bool release)
 {
     const size_t count = size();
     for (size_t i = 0; i < count; ++i)
     {
-        AnimationEvent *event = ElementAt(i);
+        AnimEvent *event = ElementAt(i);
         if (event != 0)
         {
             delete event;
@@ -3055,7 +3055,7 @@ template <> inline void ECBase::ECDynArray<AnimationEvent *>::DeleteAll(bool rel
     if (release)
     {
         clear();
-        std::vector<AnimationEvent *>().swap(*this);
+        std::vector<AnimEvent *>().swap(*this);
     }
     else
     {
@@ -3304,7 +3304,7 @@ static __forceinline void ReadEventListener(ECBase::ECDynArray<EventListener *> 
 // FUNCTION: 0x0069A600
 void CCObject::DispatchAnimationEvents(bool soundOnly)
 {
-    static ECBase::ECDynArray<AnimationEvent *> s_events(0);
+    static ECBase::ECDynArray<AnimEvent *> s_events(0);
     Animation::AnimationManager::Get()->TakeEventsFor(CGameObject_data.Get(), s_events, (void *)1);
     for (unsigned int i = 0; i < s_events.InlineSize(); ++i)
     {
