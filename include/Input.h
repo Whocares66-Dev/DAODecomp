@@ -35,8 +35,8 @@ class Input
     Input();             // 0x00891BC0
     static Input *Get(); // 0x00891C30
 
-    int IsKeyValidForBinding(int *index, unsigned int *word); // 0x00891100
-    void Bind(int *key, unsigned int * input);                           // 0x00891170
+    int IsKeyValidForBinding(int *index, InputWord *word); // 0x00891100
+    void Bind(int *key, const InputWord *input);                           // 0x00891170
     int AppendBinding(const InputWord *key,
                       const int *input); // input: the id           // 0x00892210
     int AppendBindingPair(const InputWord *key1, const InputWord *key2, const int *input); // 0x008922A0

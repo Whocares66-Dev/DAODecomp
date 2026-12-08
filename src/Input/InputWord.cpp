@@ -149,7 +149,7 @@ unsigned int InputWord::GetState() const
 
 // From src/Input/0x00880790_InputMapper_KeyWord_KeyWord.cpp
 // FUNCTION: 0x00880790
-InputMapper::KeyWord::KeyWord(const InputWord *first, const InputWord *second) : word(*first), state(*second)
+InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *second) : word(*first), state(*second)
 {
 }
 
@@ -158,7 +158,7 @@ InputMapper::KeyWord::KeyWord(const InputWord *first, const InputWord *second) :
 InputMapper::KeyWord InputMapper::KeyWord::StripModifiers()
 {
     InputWord tmp;
-    return InputMapper::KeyWord(word.StripModifiers(&tmp), &state);
+    return InputMapper::KeyWord(&((InputWord *)this)->StripModifiers(&tmp)->value, &state.value);
 }
 
 // From src/Input/0x00880C40_InputWord_Validated.cpp
@@ -195,24 +195,24 @@ const int WheelDown = 23;
 
 } // namespace
 // FUNCTION: 0x008807E0
-InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *keyWord, const InputWord *event)
+InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, const unsigned *event)
 {
     InputWord converted;
     unsigned convertedState;
-    const InputWord &first = *keyWord;
-    if (!first.value)
+    const unsigned &first = *keyWord;
+    if (!first)
         return KeyWord(&first, event);
 
-    const InputWord &second = *event;
-    const InputWord *key = &first;
-    const InputWord &source = second;
-    unsigned keyDevice = first.value & DeviceMask;
-    unsigned eventDevice = second.value & DeviceMask;
+    const unsigned &second = *event;
+    InputWord *key = (InputWord *)&first;
+    const InputWord &source = *reinterpret_cast<const InputWord *>(&second);
+    unsigned keyDevice = first & DeviceMask;
+    unsigned eventDevice = second & DeviceMask;
     if (keyDevice == eventDevice)
     {
         if (eventDevice == Keyboard)
             return KeyWord(&first, &second);
-        if ((second.value & DeviceMask) == Mouse)
+        if ((second & DeviceMask) == Mouse)
         {
             unsigned state = source.GetState();
             if (state == Release || state == Press || state == DoubleClick)
@@ -223,7 +223,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *keyWord, c
                 {
                     convertedState = Wheel;
                     converted.SetMouse(&convertedState);
-                    return KeyWord(&first, &converted);
+                    return KeyWord(&first, &converted.value);
                 }
             }
             else if (state == MouseMove)
@@ -239,13 +239,13 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *keyWord, c
                 {
                     convertedState = Press;
                     converted.SetMouse(&convertedState);
-                    return KeyWord(&first, &converted);
+                    return KeyWord(&first, &converted.value);
                 }
             }
         }
-        if ((second.value & DeviceMask) == Axis)
+        if ((second & DeviceMask) == Axis)
             return KeyWord(&first, &second);
-        if ((second.value & DeviceMask) == Gamepad)
+        if ((second & DeviceMask) == Gamepad)
         {
             int code = key->GetCode();
             if (code == 0 || code == 1 || code == 2 || code == 3 || code == 4 || code == 5 || code == 6 || code == 7 ||
@@ -262,19 +262,19 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *keyWord, c
         {
             convertedState = Press;
             converted.SetKeyboard(&convertedState);
-            return KeyWord(&first, &converted);
+            return KeyWord(&first, &converted.value);
         }
         if (source.GetState() == Release)
         {
             convertedState = Release;
             converted.SetKeyboard(&convertedState);
-            return KeyWord(&first, &converted);
+            return KeyWord(&first, &converted.value);
         }
         if (source.GetState() == Wheel)
         {
             convertedState = Press;
             converted.SetKeyboard(&convertedState);
-            return KeyWord(&first, &converted);
+            return KeyWord(&first, &converted.value);
         }
     }
     else if (keyDevice == Mouse && eventDevice == Keyboard)
@@ -285,20 +285,20 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *keyWord, c
             {
                 convertedState = Press;
                 converted.SetMouse(&convertedState);
-                return KeyWord(&first, &converted);
+                return KeyWord(&first, &converted.value);
             }
             if (source.GetState() == Release)
             {
                 convertedState = Release;
                 converted.SetMouse(&convertedState);
-                return KeyWord(&first, &converted);
+                return KeyWord(&first, &converted.value);
             }
         }
         else if ((key->GetCode() == WheelUp || key->GetCode() == WheelDown) && source.GetState() == Press)
         {
             convertedState = Wheel;
             converted.SetMouse(&convertedState);
-            return KeyWord(&first, &converted);
+            return KeyWord(&first, &converted.value);
         }
     }
     return KeyWord();
@@ -308,18 +308,18 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *keyWord, c
 // FUNCTION: 0x00880BE0
 bool InputMapper::KeyWord::operator<(const KeyWord &other) const
 {
-    if (word.value == other.word.value)
+    if (word == other.word)
     {
-        return state.value < other.state.value;
+        return state < other.state;
     }
-    return word.value < other.word.value;
+    return word < other.word;
 }
 
 // From src/Input/0x00880C00_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C00
-int InputMapper::KeyWord::operator==(const KeyWord *other) const
+int InputMapper::KeyWord::operator==(const unsigned int *other) const
 {
-    if (word.value == other->word.value && state.value == other->state.value)
+    if (word == other[0] && state == other[1])
     {
         return 1;
     }
@@ -328,7 +328,7 @@ int InputMapper::KeyWord::operator==(const KeyWord *other) const
 
 // From src/Input/0x00880C20_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C20
-bool InputMapper::KeyWord::operator!=(const KeyWord *other)
+bool InputMapper::KeyWord::operator!=(const unsigned int *other)
 {
     return !static_cast<unsigned char>(static_cast<const KeyWord *>(this)->operator==(other));
 }

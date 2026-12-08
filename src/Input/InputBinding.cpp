@@ -70,7 +70,7 @@ inline __declspec(noinline) InputWord *InputBinding::SecondKey(InputWord *out)
 }
 
 // FUNCTION: 0x00891100
-int Input::IsKeyValidForBinding(int *index, unsigned int *word)
+int Input::IsKeyValidForBinding(int *index, InputWord *word)
 {
     unsigned int idx = *index;
     InputBinding *b;
@@ -78,13 +78,13 @@ int Input::IsKeyValidForBinding(int *index, unsigned int *word)
         b = &bindings.CheckedAt(idx);
     else
         b = (InputBinding *)&ECBase::ECDynArray<Input::Binding>::s_default;
-    if (*word != 0)
+    if (word->value != 0)
     {
         // Validated's unused integer argument carries FirstKey's pointer in the
         // executable.
         if (InputWord::Validated(reinterpret_cast<InputWord *>(&word),
                                  reinterpret_cast<int>(b->FirstKey(reinterpret_cast<InputWord *>(&index))),
-                                 reinterpret_cast<InputWord *>(word))
+                                 word)
                 ->value == 0)
             return 0;
     }
@@ -92,7 +92,7 @@ int Input::IsKeyValidForBinding(int *index, unsigned int *word)
 }
 
 // FUNCTION: 0x00891170
-void Input::Bind(int *key, unsigned int * input)
+void Input::Bind(int *key, const InputWord *input)
 {
     unsigned idx = (unsigned)*key;
     Binding *p;
@@ -101,7 +101,7 @@ void Input::Bind(int *key, unsigned int * input)
     else
         p = &ECBase::ECDynArray<Binding>::s_default;
     unsigned int *value = reinterpret_cast<unsigned int *>(
-        reinterpret_cast<InputWord *>(&key)->CopyDword(input));
+        reinterpret_cast<InputWord *>(&key)->CopyDword(&input->value));
     *p = *(Binding *)&InputBinding(*value);
 }
 
