@@ -1,5 +1,7 @@
 #pragma once
+#define DIRECTINPUT_VERSION 0x0800
 #include <windows.h>
+#include <dinput.h>
 #include "IRawInput.h"
 #include "InputWord.h"
 #include "Input/StateAnswer.h"
@@ -32,34 +34,6 @@ struct WindowKeyEvent
     unsigned int state;
     unsigned int modifiers;
     unsigned char character;
-};
-
-class IDirectInputDevice8
-{
-  public:
-    virtual int __stdcall QueryInterface(void *riid, void **out);
-    virtual unsigned __stdcall AddRef();
-    virtual unsigned __stdcall Release();
-    virtual int __stdcall GetCapabilities(void *caps);
-    virtual int __stdcall EnumObjects(void *callback, void *ref, unsigned flags);
-    virtual int __stdcall GetProperty(void *guid, void *prop);
-    virtual int __stdcall SetProperty(void *guid, void *prop);
-    virtual int __stdcall Acquire();
-    virtual int __stdcall Unacquire();
-    virtual int __stdcall GetDeviceState(unsigned cbData, void *data);
-    virtual int __stdcall GetDeviceData(unsigned cbObjectData, void *rgdod, unsigned *pdwInOut, unsigned dwFlags);
-    virtual int __stdcall SetDataFormat(const void *lpdf);
-    virtual int __stdcall SetEventNotification(void *hEvent);
-    virtual int __stdcall SetCooperativeLevel(HWND__ *hwnd, unsigned dwFlags);
-};
-
-class IDirectInput8
-{
-  public:
-    virtual int __stdcall QueryInterface(void *riid, void **out);
-    virtual unsigned __stdcall AddRef();
-    virtual unsigned __stdcall Release();
-    virtual int __stdcall CreateDevice(const void *rguid, IDirectInputDevice8 **lplpDirectInputDevice, void *pUnkOuter);
 };
 
 class RawInputWin32 : public IRawInput
@@ -105,9 +79,9 @@ class RawInputWin32 : public IRawInput
     volatile int previousCursorY;
     volatile int mouseX;
     int mouseY;
-    IDirectInput8 *directInput;
-    IDirectInputDevice8 *keyboard;
-    IDirectInputDevice8 *mouse;
+    IDirectInput8W *directInput;
+    IDirectInputDevice8W *keyboard;
+    IDirectInputDevice8W *mouse;
     bool directInputInitialized;
     bool skipKeyboardRead;
     bool pendingEventSet;
@@ -117,7 +91,7 @@ class RawInputWin32 : public IRawInput
     char pad13D[3];
     ECBase::ECDynArray<TypedCharacter> typedCharacters; // +0x140
     ECBase::ECDynArray<WindowKeyEvent> windowKeyEvents; // +0x150
-    Map<unsigned int, unsigned int> lastPressTime;      // +0x160
+    Map<DWORD, DWORD> lastPressTime;      // +0x160
     int previousMouseModifiers;
     bool cursorInside;
     bool mouseOk;

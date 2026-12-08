@@ -161,17 +161,7 @@ def compile_unit(src, flags, workdir):
     MSVC = unit_toolchain(text)
     env = os.environ.copy()
     env.update(
-        INCLUDE=";".join(
-            str(p)
-            for p in [
-                daodb.REPO / "include",
-                MSVC / "VC" / "INCLUDE",
-                MSVC / "SDK" / "Include",
-            ]
-            + PHYSX_INCLUDE
-            + FMOD_INCLUDE
-            + TINYXML_INCLUDE
-        ),
+        INCLUDE=";".join(str(p) for p in pch_build.include_dirs(MSVC, daodb.REPO)),
         LIB=";".join(str(p) for p in [MSVC / "VC" / "LIB", MSVC / "SDK" / "Lib"]),
         PATH=str(MSVC / "VC" / "Bin") + os.pathsep + env.get("PATH", ""),
         # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%
@@ -974,17 +964,7 @@ def score(rep):
 def compiler_environment(workdir, repo=None):
     env = os.environ.copy()
     env.update(
-        INCLUDE=";".join(
-            str(p)
-            for p in [
-                ((repo or daodb.REPO) / "include").resolve(),
-                MSVC / "VC" / "INCLUDE",
-                MSVC / "SDK" / "Include",
-            ]
-            + PHYSX_INCLUDE
-            + FMOD_INCLUDE
-            + TINYXML_INCLUDE
-        ),
+        INCLUDE=";".join(str(p) for p in pch_build.include_dirs(MSVC, repo or daodb.REPO)),
         LIB=";".join(str(p) for p in [MSVC / "VC" / "LIB", MSVC / "SDK" / "Lib"]),
         PATH=str(MSVC / "VC" / "Bin") + os.pathsep + env.get("PATH", ""),
         # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%

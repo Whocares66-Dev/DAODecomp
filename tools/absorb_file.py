@@ -664,7 +664,7 @@ def clang_args(extra_include=None):
         "-w",
         "-Wno-everything",
     ]
-    for p in D.PHYSX_INCLUDE + D.FMOD_INCLUDE + D.TINYXML_INCLUDE:
+    for p in D.PHYSX_INCLUDE + D.FMOD_INCLUDE + D.TINYXML_INCLUDE + D.pch_build.include_dirs()[-1:]:
         a += ["-isystem", str(p)]
     if extra_include:
         a += ["-I", str(extra_include)]
