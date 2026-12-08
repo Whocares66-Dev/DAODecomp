@@ -24,7 +24,6 @@ int g_lastProjectedScreenX;
 #include <xmmintrin.h>
 
 
-
 // FUNCTION: 0x004655A0
 const ECBase::ECString *Renderer::ICameraInternal::GetName()
 {

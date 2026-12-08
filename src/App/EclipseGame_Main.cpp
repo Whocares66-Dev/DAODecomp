@@ -2081,8 +2081,7 @@ void EclipseGame::SetUpFileAliases()
             voFallbacks.push_back(localeName);
         }
         voFallbacks.push_back(L"en-us");
-        if (!FindLanguageEntry(
-                voDir, L"VO Language", wantedVo, voFallbacks, voLang))
+        if (!FindLanguageEntry(voDir, L"VO Language", wantedVo, voFallbacks, voLang))
         {
             if (voLang.size() != 0)
             {
@@ -2112,8 +2111,7 @@ void EclipseGame::SetUpFileAliases()
         tlkFallbacks.push_back((L"core_" + localeName) + L".tlk");
     }
     tlkFallbacks.push_back(L"core_en-us.tlk");
-    if (!FindLanguageEntry(
-            tlkDir, L"Locale Language (Talk Tables)", wantedTlk, tlkFallbacks, foundTlk))
+    if (!FindLanguageEntry(tlkDir, L"Locale Language (Talk Tables)", wantedTlk, tlkFallbacks, foundTlk))
     {
         if (foundTlk.size() != 0)
         {

@@ -76,9 +76,6 @@ struct TargetIteratorWorkspace
 
 } // namespace
 
-
-
-
 template <class T> static __forceinline void RemoveRegistryValue(const T &value) throw()
 {
     DirtyFlaggable::s_registry.RemoveValue(value);

@@ -15,5 +15,5 @@ class UpdateSplashScreenTask : public Multithreading::Task
     {
     }
     virtual int Execute(float dt); // override slot 2, matched, 0x00401ED0
-    Eclipse::IPlatform *platform; // shows, pumps and closes the splash screen
+    Eclipse::IPlatform *platform;  // shows, pumps and closes the splash screen
 };

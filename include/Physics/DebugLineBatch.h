@@ -9,7 +9,7 @@ namespace Renderer
 {
 class RenderContext;
 struct VertexStreamEntry;
-}
+} // namespace Renderer
 namespace ECBase
 {
 template <class T> class ECDynArray;
