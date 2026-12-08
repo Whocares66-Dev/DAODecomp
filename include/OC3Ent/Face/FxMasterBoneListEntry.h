@@ -73,9 +73,9 @@ template <> struct FxArrayStorage<FxMasterBonePose> : public FxArrayFields<FxMas
     __forceinline FxArrayStorage(unsigned length, StoreMode)
     {
         if (!length)
-            static_cast<FxMasterBonePose *volatile &>(data) = 0;
+            data = 0;
         else
-            static_cast<FxMasterBonePose *volatile &>(data) =
+            data =
                 static_cast<FxMasterBonePose *>(FxAlloc(length * sizeof(*data)));
         capacity = length;
         count = 0;

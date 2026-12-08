@@ -106,7 +106,7 @@ class CResGFF
                      int index); // 0x00A36CB0
     int GetList(void *outList, unsigned int *structHandle,
                 const char *label);                       // 0x00A36CF0
-    unsigned int GetListCount(void *volatile list); // 0x00A36D70
+    unsigned int GetListCount(void *list); // 0x00A36D70
     int GetListElement(unsigned int *outStruct, void *list,
                        unsigned int index);                    // 0x00A36DC0 (ghidra_fixes: void*
                                                                // list, the object GetList fills)

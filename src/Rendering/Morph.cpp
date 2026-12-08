@@ -446,11 +446,7 @@ void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other)
     int *bytes = main;
     if (vertexStream)
     {
-        Graphics::VertexRenderStream *stream = static_cast<Graphics::VertexRenderStream *volatile &>(vertexStream);
-        // IMemoryFootprint follows the Token base in a vertex stream.
-        __assume(stream != 0);
-        Graphics::IMemoryFootprint *footprint = static_cast<Graphics::IMemoryFootprint *>(stream);
-        footprint->GetMemoryFootprint(bytes, other);
+        vertexStream->GetMemoryFootprint(bytes, other);
     }
     else
     {

@@ -50,7 +50,6 @@ namespace nx_header_workaround
 #include "dao_vc8_intrin.h"
 #include <limits>
 class NxQuat;
-#pragma intrinsic(_ReadWriteBarrier)
 
 void __cdecl operator delete(void *) throw();
 

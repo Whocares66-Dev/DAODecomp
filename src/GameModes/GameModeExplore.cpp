@@ -543,10 +543,9 @@ void CursorTarget::ResetAbilityTargeting()
     __m128 a = _mm_load_ps(t);
     t[0] = z;
     t[1] = z;
-    _ReadWriteBarrier();
     shape = 0;
     center.v = a;
-    *(volatile float *)&t[2] = z;
+    t[2] = z;
     _mm_store_ps((float *)&direction, _mm_load_ps(t));
     scriptRequest = 0;
     scriptArg3 = 0;

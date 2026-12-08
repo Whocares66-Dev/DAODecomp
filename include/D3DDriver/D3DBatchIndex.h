@@ -49,7 +49,7 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
     void DrawRange(D3DStateCache *cache, int baseVertexIndex, int minVertexIndex, int numVertices, int startIndex,
                    int primCount, int instances, int offset, const VertexStreamBinding *single,
                    Graphics::IndexRenderStream *indexStreamOverride); // 0x00870E70
-    void UnbindStreams(D3DStateCache *volatile cache, const VertexStreamBinding *binding,
+    void UnbindStreams(D3DStateCache *cache, const VertexStreamBinding *binding,
                        int unused); // 0x00870C90
 
     Graphics::IndexRenderStream *indexStream; // +0x6C structs.csv (its slot 5 CollectResourceFootprint,

@@ -887,11 +887,6 @@ static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
     return field->offset;
 }
 
-static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
 static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
 {
     return a + b;

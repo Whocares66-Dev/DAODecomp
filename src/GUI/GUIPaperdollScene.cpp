@@ -91,10 +91,6 @@ inline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f &pos)
 #include "Messages/DataStream.h"
 #include <windows.h>
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern CRules *g_rules;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -2049,7 +2045,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const EquipmentChangedMessage &msg)
     typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                                  SmartData::ObserverNotification>
         SelAttr;
-    DragonAgeGUISystem *gui = (DragonAgeGUISystem *)(*(CClientExoApp *volatile *)&g_clientExoApp)->guiSystem;
+    DragonAgeGUISystem *gui = (DragonAgeGUISystem *)g_clientExoApp->guiSystem;
     unsigned int id = (gui != 0 ? &gui->selectedChar : &SelAttr(0xffffffffu))->Get();
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)

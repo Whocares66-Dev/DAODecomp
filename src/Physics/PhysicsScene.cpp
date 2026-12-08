@@ -956,35 +956,35 @@ void Physics::PhysicsScene::ReleaseSdkResource(NxTriangleMesh *triangleMesh)
 // FUNCTION: 0x00823DE0
 void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *variableSet)
 {
-    IPhysicsVariableSet *set = *(IPhysicsVariableSet *volatile *)&variableSet;
+    IPhysicsVariableSet *set = variableSet;
     if (set->IsActorPoseSet())
     {
-        variableSet = set;
-        s_nxMat34VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxMat34> **>(&variableSet));
+        PhysicsNxActorVariableSet<NxMat34> *p = static_cast<PhysicsNxActorVariableSet<NxMat34> *>(set);
+        s_nxMat34VariableSetPool.Release(&p);
         return;
     }
     if (set->IsActorOrientationSet())
     {
-        variableSet = set;
-        s_nxQuatVariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxQuat> **>(&variableSet));
+        PhysicsNxActorVariableSet<NxQuat> *p = static_cast<PhysicsNxActorVariableSet<NxQuat> *>(set);
+        s_nxQuatVariableSetPool.Release(&p);
         return;
     }
     if (set->IsActorPositionSet())
     {
-        variableSet = set;
-        s_nxVec3VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxVec3> **>(&variableSet));
+        PhysicsNxActorVariableSet<NxVec3> *p = static_cast<PhysicsNxActorVariableSet<NxVec3> *>(set);
+        s_nxVec3VariableSetPool.Release(&p);
         return;
     }
     if (set->vf24())
     {
-        variableSet = set;
-        s_nxUnknown16VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet_Unknown16 **>(&variableSet));
+        PhysicsNxActorVariableSet_Unknown16 *p = static_cast<PhysicsNxActorVariableSet_Unknown16 *>(set);
+        s_nxUnknown16VariableSetPool.Release(&p);
         return;
     }
     if (set->IsClothFloatSet())
     {
-        variableSet = set;
-        s_nxClothFloatVariableSetPool.Release(reinterpret_cast<PhysicsNxClothVariableSet<float> **>(&variableSet));
+        PhysicsNxClothVariableSet<float> *p = static_cast<PhysicsNxClothVariableSet<float> *>(set);
+        s_nxClothFloatVariableSetPool.Release(&p);
     }
 }
 
@@ -1660,7 +1660,7 @@ void Physics::PhysicsScene::ReleaseMaterialAndPrototype(ECBase::ECString *name)
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     std::map<ECBase::ECString, unsigned int> &names = materialNames.map;
-    ECBase::ECString *key = static_cast<ECBase::ECString *>(*(void *volatile *)&name);
+    ECBase::ECString *key = name;
     unsigned int handle = names[*key];
     NxScene *__restrict scene = nxScene;
     NxMaterial *material = scene->getMaterialFromIndex((NxMaterialIndex)handle);
@@ -2685,7 +2685,7 @@ void Physics::PhysicsScene::ReleaseMaterial(ECBase::ECString *name)
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     std::map<ECBase::ECString, unsigned int> &m = materialNames.map;
-    ECBase::ECString *key = static_cast<ECBase::ECString *>(*(void *volatile *)&name);
+    ECBase::ECString *key = name;
     unsigned int handle = m[*key];
     NxMaterial *material = nxScene->getMaterialFromIndex((NxMaterialIndex)handle);
     mutex.Lock(-1);

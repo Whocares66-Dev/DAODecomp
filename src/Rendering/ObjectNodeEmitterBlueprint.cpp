@@ -23,8 +23,6 @@ __declspec(selectany) GraphicsStructures::TriangleIndices16
 
 extern const int DAT_00AF7EA0;
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 // FUNCTION: 0x0055FFE0
 unsigned GraphicsStructures::ObjectNodeEmitterBlueprint::GetNodeSize()
 {

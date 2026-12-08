@@ -38,10 +38,7 @@ Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 
 extern "C" void _ReadBarrier();
 
-extern "C" void _ReadWriteBarrier();
-
 #pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern const unsigned int DAT_00AF0448;
 
@@ -1114,7 +1111,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::SelectScreenshotMessage &m
 // FUNCTION: 0x00623310
 bool GUI::GUICommunityFeatures::HandleMessage(const ::UnselectAllScreenshotsMessage &message)
 {
-    GUICommunityFeatures *volatile self = this;
+    GUICommunityFeatures *self = this;
     unsigned int i = 0;
     ECBase::ECDynArray<GUIScreenshotInfo *> *a = attr128.GetValueAddressForChange();
     for (; i < a->InlineSize(); ++i)

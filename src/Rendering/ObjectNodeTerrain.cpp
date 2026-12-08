@@ -515,7 +515,7 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     unsigned triangles = vertexCount / 3;
     terrainMesh = new Mesh(driver);
     unsigned format = wide ? 1 : 0;
-    volatile unsigned chunkFormat = format;
+    unsigned chunkFormat = format;
     terrainMesh.Get()->indexFormat = format;
     terrainMesh.Get()->version = 1;
     terrainMesh.Get()->ownsDeviceBuffers = driver;
@@ -530,8 +530,8 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     vertices = new MeshChunk;
     MeshChunk *chunk = static_cast<MeshChunk *>(vertices);
     chunk->name = terrainMesh.Get()->name;
-    unsigned bytesPerVertex = static_cast<volatile unsigned &>(stride);
-    unsigned triangleCount = static_cast<volatile unsigned &>(triangles);
+    unsigned bytesPerVertex = stride;
+    unsigned triangleCount = triangles;
     unsigned indexFormat = chunkFormat;
     volatile MeshChunk *fields = chunk;
     fields->vertexSize = bytesPerVertex;

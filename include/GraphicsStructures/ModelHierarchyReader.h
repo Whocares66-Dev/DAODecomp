@@ -109,7 +109,7 @@ class ModelHierarchyReader
     Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint();                // 0x0057A510: the pointer at +0x24
     bool FinishBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle); // 0x00596540
     bool FinishOwnBlueprint();                                                       // 0x00596820
-    bool VisitNodeChildren(ObjectNodeBlueprint *volatile node);                      // 0x0058CBD0
+    bool VisitNodeChildren(ObjectNodeBlueprint *node);                            // 0x0058CBD0
     bool VisitChildNode(ObjectNodeBlueprint *node);                                  // 0x0058C1C0
     bool VisitChildNodeAndFinish(GraphicsStructures::ObjectNodeBlueprint *node);                                        // 0x0058C1A0
     bool VisitLightProbeNode(ObjectNodeLightProbeBlueprint *probeNode);              // 0x0058C940

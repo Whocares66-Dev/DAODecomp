@@ -110,7 +110,7 @@ template <class T> struct VectorAccess : std::vector<T>
                 _invalid_parameter_noinfo();
             if (!(position < ((const VectorAccess *)_Mycont)->_Mylast))
                 _invalid_parameter_noinfo();
-            ++static_cast<T *volatile &>(position);
+            ++position;
             return *this;
         }
         bool operator==(const iterator &other) const
@@ -592,7 +592,6 @@ void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvi
     }
 }
 
-// NONMATCHING: 9 bytes differ; exact size 609 bytes; VC8 places spilled current in [esp+0x24] and end in [esp+0x20] instead of [esp+0x38]/[esp+0x24] because &width is address-taken in the same TU as WriteNodeWord (0x00A547F0)
 // FUNCTION: 0x00A555B0
 bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned goal, std::vector<unsigned> *outPath,
                         EC::ITimer *timer, float timeLimit, int width)

@@ -657,10 +657,10 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
     Graphics::GetSubmitDriver()->DestroyRenderTarget(g_mainRenderTarget);
     Graphics::RenderTarget *t = FrameBufferEffects::s_driver->CreateBackBufferRenderTarget(0, (size << 16) | 2);
     g_mainRenderTarget = t;
-    if (t != 0)
+    if (g_mainRenderTarget != 0)
     {
-        t->widthScale = 1.0f;
-        ((Graphics::RenderTarget *volatile &)g_mainRenderTarget)->heightScale = 1.0f;
+        g_mainRenderTarget->widthScale = 1.0f;
+        g_mainRenderTarget->heightScale = 1.0f;
         ReleaseRenderTargets(0);
         FrameBufferEffects::OnResize(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
                                      g_mainRenderTarget->GetWidth(), g_mainRenderTarget->GetHeight(), 1);

@@ -16,26 +16,11 @@ static inline __m128 SubtractPosition(__m128 target, __m128 start)
 
 // From src/Animation/0x00A65B70_RootMotion_RootMotion.cpp
 // FUNCTION: 0x00A65B70
-RootMotion::RootMotion() : position(0.0f, 0.0f, 0.0f), baseOrientation(0.0f, 0.0f, 0.0f, 1.0f)
+RootMotion::RootMotion()
+    : position(0.0f, 0.0f, 0.0f), baseOrientation(0.0f, 0.0f, 0.0f, 1.0f), currentOrientation(0.0f, 0.0f, 0.0f, 1.0f),
+      playRate(0.0f), translationScale(1.0f), yawScale(1.0f), clipTimeMs(0), clip(0), targetPosition(0.0f, 0.0f, 0.0f),
+      targetYaw(0.0f), endTimeMs(0), hasTargetPosition(false), hasTargetYaw(false), runWithoutClip(false), pauseFactor(1.0f)
 {
-    currentOrientation.w = 1.0f;
-    currentOrientation.x = 0.0f;
-    currentOrientation.y = 0.0f;
-    currentOrientation.z = 0.0f;
-    playRate = 0.0f;
-    *(volatile int *)&clipTimeMs = 0;
-    *(volatile float *)&translationScale = 1.0f;
-    *(AnimClip *volatile *)&clip = 0;
-    *(volatile float *)&yawScale = 1.0f;
-    targetPosition.x = 0.0f;
-    targetPosition.y = 0.0f;
-    targetPosition.z = 0.0f;
-    targetYaw = 0.0f;
-    *(volatile int *)&endTimeMs = 0;
-    *(volatile unsigned char *)&hasTargetPosition = 0;
-    *(volatile unsigned char *)&hasTargetYaw = 0;
-    *(volatile unsigned char *)&runWithoutClip = 0;
-    pauseFactor = 1.0f;
 }
 
 // From src/Animation/0x00A65BD0_RootMotion_Start.cpp

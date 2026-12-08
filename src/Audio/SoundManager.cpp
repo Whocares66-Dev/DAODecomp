@@ -248,17 +248,14 @@ void *SoundManager::GetOutputHandle()
 float SoundManager::DecibelsToGain(float decibels)
 {
     float t = decibels / 20.0;
-    float g = (float)pow(10.0, (double)t);
-    *(volatile float *)&g = g;
+    float g = pow(10.0f, t);
     if (g <= 0.001f)
     {
-        volatile float z = 0.0f;
-        return z;
+        g = 0.0f;
     }
-    if (g > 1.0f)
+    else if (g > 1.0f)
     {
-        volatile float o = 1.0f;
-        return o;
+        g = 1.0f;
     }
     return g;
 }
@@ -2804,8 +2801,7 @@ void SoundManager::UpdatePlaybackLimits()
                         Math::Vector4f pos;
                         p->GetPosition(&pos);
                         *(__m128 *)d = _mm_sub_ps(pos.v, *(const __m128 *)&lpos);
-                        volatile float dot = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
-                        len = (float)sqrt((double)dot);
+                        len = sqrt((d[0] * d[0] + d[1] * d[1]) + d[2] * d[2]);
                         p->listenerDistance = len;
                         if (p->maxPlaybacks > 0)
                             maxPlay = p->maxPlaybacks;

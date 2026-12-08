@@ -20,7 +20,7 @@ class MaterialPrototype
     char pad_0014[0xC];
     Vector3 anisotropyDirection;
     int unk2C;
-    volatile int materialFlags, frictionCombineMode, restitutionCombineMode;
+    int materialFlags, frictionCombineMode, restitutionCombineMode;
     ECBase::ECString name;
     char pad58[8];
 };

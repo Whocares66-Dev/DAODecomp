@@ -574,12 +574,7 @@ static inline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerUploadRe
 static inline LockerUploadRequest &QueuedUploadAt(ECBase::ECDynArray<LockerUploadRequest> &requests,
                                                          unsigned int i)
 {
-    if (i < requests.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return requests.RawFirst()[i];
-    }
-    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
+    return requests[i];
 }
 
 // FUNCTION: 0x004940A0

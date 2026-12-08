@@ -151,20 +151,18 @@ void MovementAnimController::StartLeafClips(unsigned int offset)
 // FUNCTION: 0x00A69B50
 float MovementAnimController::ComputeRunBlend(float speed)
 {
-    volatile float result = 0.0f;
+    float result = 0.0f;
     unsigned char f = (unsigned char)(data.moveFlags >> 1);
-    if (f & 1)
+    if (!(f & 1))
     {
-        return result;
-    }
-    if (data.combat)
-    {
-        result = 1.0f;
-        return result;
-    }
-    if (speed > data.gameSpeeds[0])
-    {
-        result = speed / data.gameSpeeds[1];
+        if (data.combat)
+        {
+            result = 1.0f;
+        }
+        else if (speed > data.gameSpeeds[0])
+        {
+            result = speed / data.gameSpeeds[1];
+        }
     }
     return result;
 }

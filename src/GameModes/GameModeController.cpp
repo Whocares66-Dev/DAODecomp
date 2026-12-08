@@ -540,9 +540,9 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
     {
         *taken = false;
         *fromQueue = false;
-        while (currentModeObject == 0 || (*(GameMode *volatile *)&currentModeObject)->IsBaseMode() ||
-               (*(GameMode *volatile *)&currentModeObject)->IsFinished() ||
-               ((unsigned char)(*(GameMode *volatile *)&currentModeObject)->IsInterruptible() &&
+        while (currentModeObject == 0 || currentModeObject->IsBaseMode() ||
+               currentModeObject->IsFinished() ||
+               ((unsigned char)currentModeObject->IsInterruptible() &&
                 !static_cast<RequestArray &>(requestQueue).IsEmpty()))
         {
             RequestArray *queue = (&requestQueue);
@@ -701,7 +701,7 @@ static inline void InitializeRequest(GameModeRequest &request)
 void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
 {
     GameModeRequest request;
-    const int activeMode = static_cast<const volatile int &>(mode);
+    const int activeMode = mode;
     const int savedMode = mode;
     RequestMode(request) = savedMode;
     RequestFiledInMode(request) = GetGameMode();
@@ -744,12 +744,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
         static_cast<RequestArray &>(requestQueue).InsertAt(request, 0);
         return;
     }
-    GameModeRequest updated;
-    RequestMode(updated) = savedMode;
-    RequestFiledInMode(updated) = static_cast<const volatile int &>(RequestFiledInMode(request));
-    RequestForce(updated) = static_cast<const volatile int &>(RequestForce(request));
-    updated.data = static_cast<GameModeData *const volatile &>(request.data);
-    baseRequest = updated;
+    baseRequest = request;
     if (baseRequest.data)
     {
         baseRequest.data->FreeContents();
