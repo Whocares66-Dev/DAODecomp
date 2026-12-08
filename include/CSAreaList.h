@@ -21,11 +21,6 @@ class CSAreaList : public CResLST
   public:
     CSAreaList(ResRef name);
     virtual ~CSAreaList(); // vtable slot 0
-    __forceinline void *GetLoadedData() const
-    {
-        return reinterpret_cast<void *>(CResGFF::loaded);
-    }
-    __declspec(property(get = GetLoadedData)) void *unk5C;
     // 0x48 bytes (UpdateStep divides the span by 0x48)
     struct Entry
     {
