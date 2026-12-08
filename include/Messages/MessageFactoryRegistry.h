@@ -121,3 +121,9 @@ template <class T> void Messages::BindingTextRegistry::RegisterBindingText(const
 {
     entries[Crc32Wide(name.c_str(), (int)name.length())] = BindingTextEntry(CreatorOf<T>(), name);
 }
+
+// A message type's factory registered under its text name.
+template <class T> inline void RegisterMessageText(const ECBase::ECString &name)
+{
+    MessageFactoryRegistry::Get()->RegisterText<T>(name);
+}

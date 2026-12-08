@@ -3045,11 +3045,6 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
-static inline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
-{
-    owner->DeliverEventScript(event, const_cast<ECBase::ECString *>(&name));
-}
-
 // FUNCTION: 0x007A7440
 int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
 {

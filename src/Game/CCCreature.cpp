@@ -573,11 +573,6 @@ template bool CCCreature::SoundSetMap::Contains(const ECBase::ECString &key);
 
 extern Graphics::IRenderableNode *__cdecl FindEquipmentPartNode(CAppearance *, AnimBase *, unsigned char);
 
-static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
-{
-    owner->DeliverEventScript(event, const_cast<ECBase::ECString *>(&name));
-}
-
 extern int g_timeBeforeDecay;
 
 bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float level);

@@ -34,8 +34,6 @@ static inline void MarkAsSeen(CClientOptions *opt, int mode)
     opt->attr1C8.Set(marked);
 }
 
-static inline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script);
-
 static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
                                       const ECBase::ECString &argument);
 
@@ -111,7 +109,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
             CScriptEvent *ev = new CScriptEvent;
             ev->type = 0x423;
             ev->SetInteger(0, mode);
-            DeliverEvent(creature, ev, L"genev_tutorial");
+            DeliverNamedEvent(creature, ev, L"genev_tutorial");
         }
     }
     else
@@ -185,15 +183,10 @@ void TutorialControl::SendEvent(int type, int arg)
                 CScriptEvent *ev = new CScriptEvent();
                 ev->type = type;
                 ev->SetInteger(0, trainingMode);
-                DeliverEvent(creature, ev, L"genev_tutorial");
+                DeliverNamedEvent(creature, ev, L"genev_tutorial");
             }
         }
     }
-}
-
-static inline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script)
-{
-    creature->DeliverEventScript(ev, const_cast<ECBase::ECString *>(&script));
 }
 
 static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,

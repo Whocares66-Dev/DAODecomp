@@ -43,11 +43,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
-{
-    MessageFactoryRegistry::Get()->RegisterText<T>(name);
-}
-
 namespace GUI
 {
 // The inherited declaration returns int, but this override leaves EAX

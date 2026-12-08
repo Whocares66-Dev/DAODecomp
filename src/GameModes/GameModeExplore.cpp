@@ -257,11 +257,6 @@ template <class O> static inline void RegisterTokenObject(const ECBase::ECString
     ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
 }
 
-template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
-{
-    MessageFactoryRegistry::Get()->RegisterText<T>(name);
-}
-
 // The name as the caller's temporary, the slot as this call's.
 static __forceinline void ActivateInputModeLocal(const ECBase::ECString &name)
 {
