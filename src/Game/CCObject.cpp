@@ -162,7 +162,6 @@ extern const int DAT_00B5940C;
 
 extern const int g_invalidTeamId;
 
-
 // FUNCTION: 0x004E9640 ECBase::ECDynArray<void *>::RemoveValue
 
 // FUNCTION: 0x00694C40
@@ -620,11 +619,7 @@ void CastRecord::Reset()
     targetId = -1;
     result = 0x80000000;
     impactCounter = 1;
-    // HACK(0x00695420): the location alias keeps its three zero stores after the integer stores (on the member they are scheduled first)
-    Math::Vector4f &loc = location;
-    loc.x = 0.0f;
-    loc.y = 0.0f;
-    loc.z = 0.0f;
+    SetXYZ(location, 0.0f, 0.0f, 0.0f);
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -913,8 +908,8 @@ Graphics::IBaseObject *CCObject::GetCurrentModel()
 
 // From src/Game/0x006958F0_CCObject_PlayOnAnimBase.cpp
 // FUNCTION: 0x006958F0
-void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, ECBase::ECString *name1, ECBase::ECString *name2,
-                              bool rootMotion)
+void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, ECBase::ECString *name1,
+                              ECBase::ECString *name2, bool rootMotion)
 {
     GetAnimation()->SetCurrentAnimation(anim, speed, blend, zero, name1, name2, rootMotion);
     if (rootMotion)
@@ -1282,7 +1277,8 @@ __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, c
     second = last - corner;
     first = next - corner;
     plane.SetFromPointNormal(reinterpret_cast<const Vector3 *>(&corner),
-                             Vector3::Cross(reinterpret_cast<Vector3 *>(&normal), reinterpret_cast<const Vector3 *>(&first),
+                             Vector3::Cross(reinterpret_cast<Vector3 *>(&normal),
+                                            reinterpret_cast<const Vector3 *>(&first),
                                             reinterpret_cast<const Vector3 *>(&second)));
 }
 
@@ -1336,8 +1332,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
         Math::Vector4f end;
         Math::Plane &plane = planes[i];
         if (plane.IntersectSegment(
-                rayStart,
-                static_cast<const Vector3 *>(reinterpret_cast<Vector3 *>(&end)->FromHomogeneous(&world)),
+                rayStart, static_cast<const Vector3 *>(reinterpret_cast<Vector3 *>(&end)->FromHomogeneous(&world)),
                 reinterpret_cast<Vector3 *>(&intersection), true))
         {
             float distance =
@@ -1443,11 +1438,7 @@ CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
     targetId = 0xffffffff;
     result = (int)0x80000000;
     impactCounter = 1;
-    // HACK(0x00696690): the location alias keeps its three zero stores after the integer stores (on the member they are scheduled first)
-    Math::Vector4f &loc = location;
-    loc.x = 0.0f;
-    loc.y = 0.0f;
-    loc.z = 0.0f;
+    SetXYZ(location, 0.0f, 0.0f, 0.0f);
     eventName = g_emptyString;
     itemId = 0xffffffff;
     targetHook = 0;
@@ -1455,8 +1446,8 @@ CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
 
 // FUNCTION: 0x00696730
 template <>
-inline SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                 SmartData::ExternalStorage, SmartData::ObserverNotification> *
+inline SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
+                            SmartData::ObserverNotification> *
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Set(const ECBase::ECString &value)
 {
@@ -1543,8 +1534,7 @@ void CCObject::ForScript_DestroyObject(int param_1)
 // FUNCTION: 0x00696AB0
 void CCObject::ClearModelStateMasks()
 {
-    Graphics::IBaseObject *m =
-        CCObject::GetCurrentModel(); // a direct call to 0x006958D0
+    Graphics::IBaseObject *m = CCObject::GetCurrentModel(); // a direct call to 0x006958D0
     if (m != 0)
     {
         Graphics::IAnimatable *p = m->AsAnimatable();
@@ -1835,8 +1825,7 @@ void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *s
 {
     CScriptEvent *prev = currentScriptEvent;
     currentScriptEvent = scriptEvent;
-    g_pVirtualMachine->RunScript(script, CGameObject_data.Get(), 1,
-                                 scriptEvent->type);
+    g_pVirtualMachine->RunScript(script, CGameObject_data.Get(), 1, scriptEvent->type);
     currentScriptEvent = prev;
 }
 
@@ -2125,13 +2114,11 @@ unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int 
             float local20[4];
         } scratch;
     } l;
-    reader->ReadFloatVector3(&l.local30,
-                             reader->GetTemplateView(&l.scratch.view)->FindFieldById(Gff4::FieldId::Position),
-                             &position.x);
+    reader->ReadFloatVector3(
+        &l.local30, reader->GetTemplateView(&l.scratch.view)->FindFieldById(Gff4::FieldId::Position), &position.x);
     SetPosition(&l.local30, false);
     Quaternion *rot = &placementRotation;
-    Math::Vector4f *pfVar1 =
-        reader->ReadFloatVector4ById(l.scratch.local20, Gff4::FieldId::Orientation, rot);
+    Math::Vector4f *pfVar1 = reader->ReadFloatVector4ById(l.scratch.local20, Gff4::FieldId::Orientation, rot);
     rot->x = pfVar1->x;
     rot->y = pfVar1->y;
     rot->z = pfVar1->z;
@@ -2529,7 +2516,8 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
             {
                 // The exe walks the list through the folded <unsigned int> instantiation (its s_default is
                 // ECDynArray<unsigned int>::s_default); RegisterEventListener pushes ints.
-                ECBase::ECDynArray<unsigned int> *vec = reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&entry->objects);
+                ECBase::ECDynArray<unsigned int> *vec =
+                    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&entry->objects);
                 if (vec != 0)
                 {
                     unsigned int i = 0;
@@ -2651,7 +2639,8 @@ void CCObject::EventHandler(int event, int a, void *data, int b, int c)
         void *d = data;
         if (d != 0)
         {
-            g_pVirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(d), CGameObject_data.Get(), event);
+            g_pVirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(d), CGameObject_data.Get(),
+                                                  event);
             return;
         }
     }
@@ -3517,8 +3506,7 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     effect.offset = 0;
     static_cast<SEffectsHolder *>(this)->ReadFromSave(gff, handle, &effect);
     scriptVariables.ReadFromGff3(gff, handle, 1, (flags & 1) != 1);
-    resRef.CopyLowered(
-        gff->ReadFieldCResRef(handle, "Conversation", &success, resRef));
+    resRef.CopyLowered(gff->ReadFieldCResRef(handle, "Conversation", &success, resRef));
     return result;
 }
 
@@ -3643,8 +3631,7 @@ void CCObject::SaveSchema_Active(Gff4::Template *builder, Gff4::RootedFile *unus
 // FUNCTION: 0x0069B700
 void CCObject::SaveSchema_InteractionRadius(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
-    builder->AddField(Gff4::FieldId::SavegameObjectInteractionRadius,
-                                                     Gff4::FieldType(8));
+    builder->AddField(Gff4::FieldId::SavegameObjectInteractionRadius, Gff4::FieldType(8));
 }
 
 // From src/Game/0x0069B720_CCObject_SaveSchema_Immortal.cpp

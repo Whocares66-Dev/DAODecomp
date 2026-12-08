@@ -131,8 +131,9 @@ class Vector4f
 
 } // namespace Math
 
-// Sets x, y and z (w untouched).
-__forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
+// Sets x, y and z (w untouched). Plain inline: CastRecord::Reset 0x00695420 and its constructor 0x00696690 store
+// the three zeros after their integer stores, as a body inlined late does.
+inline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
 {
     v.x = x;
     v.y = y;
