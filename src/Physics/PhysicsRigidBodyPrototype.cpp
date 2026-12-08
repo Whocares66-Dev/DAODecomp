@@ -407,7 +407,7 @@ void Physics::RigidBodyPrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
     int count2 = linked.size();
     for (int i = 0; i < count2; ++i)
     {
-        linked[i]->Footprint()->GetMemoryFootprint(&partSize, &partExtra);
+        linked[i]->GetMemoryFootprint(&partSize, &partExtra);
         *sizeOut += partSize;
         *extraOut += partExtra;
     }

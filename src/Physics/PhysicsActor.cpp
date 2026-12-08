@@ -1087,7 +1087,7 @@ void Physics::PhysicsActor::CreateLinkedObjects()
     unsigned int count = linkedObjectPrototypes.size();
     for (unsigned int i = 0; i < count; i++)
     {
-        PhysicsActor *other = object->FindActorBySimulatableNodeName((const ECBase::ECString *)((char *)linkedObjectPrototypes[i] + 8));
+        PhysicsActor *other = object->FindActorBySimulatableNodeName(&linkedObjectPrototypes[i]->name);
         void *linked = linkedObjectPrototypes[i]->Create(this, other);
         if (linked != 0)
             linkedObjects.push_back(linked);
