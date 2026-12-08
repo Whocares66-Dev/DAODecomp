@@ -86,11 +86,6 @@ namespace SpeedTree
 
 namespace Renderer
 {
-template <class T> static inline Umbra::ReferenceCount *AsUmbraRef(T *p)
-{
-    return reinterpret_cast<Umbra::ReferenceCount *>(p);
-}
-
 template <class T> static inline const Umbra::Vector3 &AsUmbraVec3(const T &v)
 {
     return reinterpret_cast<const Umbra::Vector3 &>(v);
@@ -781,7 +776,7 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
     UmbraBinding *binding = node->umbraBlock;
     if (binding != 0)
     {
-        Umbra::ReferenceCount *ref = AsUmbraRef(binding->object);
+        Umbra::ReferenceCount *ref = binding->object;
         if (ref != 0)
         {
             ::operator delete(ref->getUserPointer());
@@ -807,7 +802,7 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
     if ((flags & 0x100) != 0 && object->umbraProxy != 0)
     {
         UmbraBinding *binding = static_cast<UmbraBinding *>(object->umbraProxy);
-        Umbra::ReferenceCount *ref = AsUmbraRef(binding->object);
+        Umbra::ReferenceCount *ref = binding->object;
         if (ref != 0)
         {
             ::operator delete(ref->getUserPointer());
@@ -869,7 +864,7 @@ static inline void BindObject(Umbra::Object *proxy, Graphics::IBaseObject *objec
     {
         user = 0;
     }
-    AsUmbraRef(proxy)->setUserPointer(user);
+    proxy->setUserPointer(user);
 }
 
 static __forceinline GraphicsStructures::Object *GetNodeOwner(Graphics::IRenderableNode *node)
@@ -894,7 +889,7 @@ static inline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNode *nod
     {
         user = 0;
     }
-    AsUmbraRef(proxy)->setUserPointer(user);
+    proxy->setUserPointer(user);
 }
 
 // NONMATCHING: 6 bytes differ; declaration-count tie listed in dev/decl-count-flaky.txt (independent loads esi=[ebp+8] and edi=[esp+0x2c] swap at +0x51e after Umbra::Object::set)
@@ -1058,7 +1053,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         RemoveNode(node);
     }
     UmbraBinding *binding = new UmbraBinding();
-    binding->ref4 = AsUmbraRef(secondary);
+    binding->ref4 = secondary;
     binding->object = object;
     binding->ref8 = model;
     binding->enabled = enabled;
@@ -1092,7 +1087,7 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
         BindObject(second, objectInterface);
         UmbraBinding *binding = new UmbraBinding();
         binding->object = first;
-        binding->ref4 = AsUmbraRef(second);
+        binding->ref4 = second;
         binding->ref8 = 0;
         first->set(8, true);
         second->set(8, false);
