@@ -932,12 +932,12 @@ int CCCreature::AnimationStepLength(unsigned int animId)
 
 // From src/Game/0x006958A0_CCObject_OnAnimEventDetonateEmitter.cpp
 // FUNCTION: 0x006958A0
-unsigned char CCObject::OnAnimEventDetonateEmitter(void *eventRecord)
+unsigned char CCObject::OnAnimEventDetonateEmitter(AnimationEvent *eventRecord)
 {
     AnimBase *anim = GetAnimation();
     Graphics::IBaseObject *t = anim->modelLods->currentModel;
-    // The detonation event's payload carries the emitter name at byte 0x1C.
-    t->TriggerEmitterBurst(*reinterpret_cast<const wchar_t *const *>(static_cast<const char *>(eventRecord) + 0x1C));
+    // The detonation event's value is the emitter name.
+    t->TriggerEmitterBurst(eventRecord->value);
     return 1;
 }
 
@@ -1911,15 +1911,15 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
     int result = area->GetFirstObjectId(&id);
     while (result == 1)
     {
-        CCObject *pointer;
+        CGameObject *pointer;
         CGameObjectArray *objects = g_clientExoApp->objectArray;
-        if (objects->GetGameObject(id, reinterpret_cast<CGameObject **>(&pointer)) != DAT_00B59409)
+        if (objects->GetGameObject(id, &pointer) != DAT_00B59409)
         {
             result = area->GetNextObjectId(&id);
             continue;
         }
 
-        CCObject *object = pointer;
+        CCObject *object = static_cast<CCObject *>(pointer);
         __declspec(align(16)) Math::Vector4f objectPosition;
         objectPosition.v = object->position.v;
         bool active = (unsigned char)static_cast<SEffectsHolder *>(object)->IsActive() || includeInactive;
@@ -2457,13 +2457,12 @@ void CCObject::RemoveAttachedObject(unsigned int objectId)
 
 // From src/Game/0x00698420_CommandPool_ReleaseQueue.cpp
 // FUNCTION: 0x00698420
-void CommandPool::ReleaseQueue(void *listQueue)
+void CommandPool::ReleaseQueue(Core::ListQueue<Command *> *queue)
 {
-    Core::ListQueue<void *> *q = static_cast<Core::ListQueue<void *> *>(listQueue);
-    while (q->size() != 0)
+    while (queue->size() != 0)
     {
-        void *item = q->PopFront();
-        Release(reinterpret_cast<Command **>(&item));
+        Command *item = queue->PopFront();
+        Release(&item);
     }
 }
 
@@ -2516,7 +2515,7 @@ unsigned char CCObject::RaiseProjectileLaunched(AnimationEvent *eventRecord)
 
 static __forceinline void PushLodTailId(unsigned int &id)
 {
-    reinterpret_cast<std::vector<void *> *>(&g_lodManager.tail)->push_back(reinterpret_cast<void *&>(id));
+    g_lodManager.tail.push_back(id);
 }
 
 // From src/Game/0x006985F0_CCObject_DeliverEventScript.cpp
@@ -2566,8 +2565,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
             EventListener *entry = FindEventListener(listenerType);
             if (entry != 0)
             {
-                // The exe walks the list through the folded <unsigned int> instantiation.
-                ECBase::ECDynArray<unsigned int> *vec = reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&entry->objects);
+                ECBase::ECDynArray<int> *vec = &entry->objects;
                 if (vec != 0)
                 {
                     unsigned int i = 0;

@@ -172,7 +172,7 @@ class __declspec(align(16)) Actor
     Math::Vector4f GetPosition();                           // 0x007CDD30
     Quaternion GetStageLocalOrientation();                  // 0x007CF6F0
     float *GetStageLocalOrientation(float *out);            // 0x007CF6F0
-    float *GetStageLocalPosition(float *out);               // 0x007CF640
+    Math::Vector4f *GetStageLocalPosition(Math::Vector4f *out); // 0x007CF640
     void *GetStagePlacePosition(void *out, ECBase::ECString *placeTag); // 0x007D3600
     bool HasHeadtrackingAction();                           // 0x007D09C0
     bool HasRealignContAt(float time);                      // 0x007D0A50

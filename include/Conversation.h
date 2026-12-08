@@ -7,6 +7,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
+#include "Math/Vector4f.h"
 #include "LocString.h"
 #include "Resources.h"
 #include "Gff4/ImageView.h"
@@ -116,8 +117,7 @@ class Conversation
     ECBase::ECString unk44;                       // +0x44: 0x007F18B5
     ECBase::ECDynArray<unsigned int> usedLines;   // +0x60: 0x007F18C3
     ECBase::ECDynArray<Participant> participants; // +0x70: 0x007F18D1
-    Vector3 cameraTurnOffset;                     // +0x80: 0x007F18D8 fst x3
-    float unk8C;                                  // +0x8C
+    Math::Vector4f cameraTurnOffset;              // +0x80: 0x007F18D8 fst x3 (x, y, z), movaps by its users
     int passedLineCount;                          // +0x90
     bool ending;                                  // +0x94: 0x007F18EC
     int unk98;                                    // +0x98

@@ -64,7 +64,6 @@ OnlineFeatures g_onlineFeatures;
 #include "Fesl/AccountInfo.h"
 #include "Fesl/NameRequest.h"
 #include "Fesl/IntrusiveList.h"
-#include "Fesl/AchievementDefinition.h"
 #include "Fesl/GameRecord.h"
 #include "Fesl/StatsReader.h"
 #include "Fesl/TelemetryManagerImpl.h"
@@ -3384,22 +3383,22 @@ void OnlineFeatures::LoadAchievementDefinitions(Fesl::AchievementManagerParamete
             ECBase::ECString description;
             if (count > 0)
             {
-                Fesl::AchievementDefinition *row = definitions.entries;
+                Fesl::AchievementManagerParameters::OfflineAwardId *row = definitions.entries;
                 do
                 {
                     if (table->GetIntByIndices(i, 0, (int *)&rowId) &&
                         table->GetStringByRowId(rowId, 0xbb263395, &name) &&
                         table->GetStringByRowId(rowId, 0x781b98a7, &description) && rowId <= 399 && name.size() < 32)
                     {
-                        row->SetName(name.ToNarrow().c_str());
-                        row->SetDescription(description.ToNarrow().c_str());
+                        row->SetId(name.ToNarrow().c_str());
+                        row->SetGroup(description.ToNarrow().c_str());
                         ++okCount;
                         ++row;
                     }
                     ++i;
                 } while (i < count);
             }
-            sink->SetOfflineAwardIds(reinterpret_cast<Fesl::AchievementManagerParameters::OfflineAwardId *>(definitions.entries), okCount);
+            sink->SetOfflineAwardIds(definitions.entries, okCount);
         }
     }
 }
