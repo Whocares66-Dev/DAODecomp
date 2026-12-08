@@ -1764,36 +1764,6 @@ void GUI::GUIPaperdoll::Update(float dt)
 
 // FUNCTION: 0x007B5170 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-namespace
-{
-template <class T> struct PointerArrayAccess
-{
-    static inline int Size(T *v)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::Count(v);
-    }
-    static inline SmartData::IAttribute *Get(T *v, unsigned int i)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
-    }
-};
-
-template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
-{
-    static inline int Size(ECBase::ECDynArray<E> *v)
-    {
-        return (int)v->size();
-    }
-    static inline SmartData::IAttribute *Get(ECBase::ECDynArray<E> *v, unsigned int i)
-    {
-        E *p = v->GetOrDefault(i);
-        if (*p != 0)
-            return static_cast<SmartData::IAttribute *>(*p);
-        return 0;
-    }
-};
-} // namespace
-
 template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1803,12 +1773,12 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
-    return PointerArrayAccess<T>::Get(view, index);
+    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
 }
 
 template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 {
-    return index >= 0 && index < PointerArrayAccess<T>::Size(view);
+    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
 }
 
 template <class T> SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<T>::GetValue()

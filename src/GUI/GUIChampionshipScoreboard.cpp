@@ -49,32 +49,10 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 
 // FUNCTION: 0x0072C6A0 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-namespace
-{
-template <class T> struct PointerArrayAccess
-{
-    static SmartData::IAttribute *Get(T *v, unsigned int i)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
-    }
-};
-
-template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
-{
-    static SmartData::IAttribute *Get(ECBase::ECDynArray<E> *v, unsigned int i)
-    {
-        E *p = v->GetOrDefault(i);
-        if (*p != 0)
-            return static_cast<SmartData::IAttribute *>(*p);
-        return 0;
-    }
-};
-} // namespace
-
 // FUNCTION: 0x0072C6D0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::GetValue
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
-    return PointerArrayAccess<T>::Get(view, index);
+    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
 }
 
 template <>

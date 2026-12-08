@@ -286,29 +286,8 @@ void GUI::GUICrafting::RegisterMessageHandlers()
 
 // FUNCTION: 0x00726680 SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-namespace
-{
-template <class T> struct PointerArrayAccess
-{
-    static SmartData::IAttribute *Get(T *v, unsigned int i)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
-    }
-};
-
-template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
-{
-    static SmartData::IAttribute *Get(ECBase::ECDynArray<E> *v, unsigned int i)
-    {
-        E *p = v->GetOrDefault(i);
-        if (*p != 0)
-            return static_cast<SmartData::IAttribute *>(*p);
-        return 0;
-    }
-};
-} // namespace
-
-template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A>
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -317,7 +296,7 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
-    return PointerArrayAccess<T>::Get(view, index);
+    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
 }
 
 // FUNCTION: 0x00726700 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Ingredient *> >::GetMemberName
