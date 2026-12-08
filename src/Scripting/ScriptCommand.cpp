@@ -9616,7 +9616,7 @@ int ScriptCommand::RETRIEVEATTACKIMPACTDAMAGEEFFECT(int, int)
     if (c != 0)
     {
         CCCombatData *cd = c->combatData;
-        b = static_cast<CGameEffect *>(cd->ForScript_GetAttackImpactDamageEffect((void *)id));
+        b = static_cast<CGameEffect *>(cd->ForScript_GetAttackImpactDamageEffect(id));
     }
     if (g_pVirtualMachine->StackPushEngineStructure(3, b) == 0)
         return Scripting::VMError::StackOverflow;

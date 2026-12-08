@@ -177,12 +177,11 @@ CGameEffect *CCCombatData::FindImpactEffect(unsigned int id)
 }
 
 // FUNCTION: 0x007C3770
-CGameEffect *CCCombatData::ForScript_GetAttackImpactDamageEffect(void *id)
+CGameEffect *CCCombatData::ForScript_GetAttackImpactDamageEffect(unsigned int id)
 {
-    CGameEffect *effect = FindImpactEffect(reinterpret_cast<unsigned int>(id));
-    id = effect;
+    CGameEffect *effect = FindImpactEffect(id);
     if (effect != 0)
-        impactEffects.RemoveValue(*reinterpret_cast<CGameEffect **>(&id));
+        impactEffects.RemoveValue(effect);
     return effect;
 }
 
