@@ -963,7 +963,7 @@ inline SmartData::SmartObject *WorldMap::Clone()
     return new WorldMap(*this);
 }
 
-static inline bool ListMapNames(void *names, const ECBase::ECString &prefix, const ECBase::ECString &ext,
+static inline bool ListMapNames(ECResMan::NameList *names, const ECBase::ECString &prefix, const ECBase::ECString &ext,
                                        void *a3, const ECBase::ECString &filter)
 {
     return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&prefix),

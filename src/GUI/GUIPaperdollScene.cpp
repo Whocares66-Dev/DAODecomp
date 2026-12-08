@@ -2620,8 +2620,7 @@ void GUI::GUIPaperdoll::Setup()
     if (renderTargetHandle.target == 0)
         return;
     Eclipse::IGraphicsInternal *graphics = g_graphics;
-    p80 = Renderer::Renderer::CreateForTexture(Graphics::GetDirectDriver(),
-                                               *(const Multithreading::SynchSafePointer<void> *)&renderTargetHandle);
+    p80 = Renderer::Renderer::CreateForTexture(Graphics::GetDirectDriver(), renderTargetHandle);
     p80->SetClearColor(ClearColorInit(0.0f, 0.0f, 0.0f, 1.0f));
     SetRendererFlag7C(p80, false);
     p84 = g_graphics->CreateScene();

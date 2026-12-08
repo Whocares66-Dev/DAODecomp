@@ -399,9 +399,7 @@ void PortraitRenderer::Setup()
     if (targetTexture.target)
     {
         Eclipse::IGraphicsInternal *graphics = g_graphics;
-        renderer = Renderer::Renderer::CreateForTexture(
-            Graphics::GetDirectDriver(),
-            reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(targetTexture));
+        renderer = Renderer::Renderer::CreateForTexture(Graphics::GetDirectDriver(), targetTexture);
         renderer->flag7C = false;
         renderer->SetClearColor(ClearColorValue(0.0f, 0.0f, 0.0f, 0.0f));
         scene->offscreenTarget = renderer;
