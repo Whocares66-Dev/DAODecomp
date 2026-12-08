@@ -627,9 +627,9 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
     bool result = false;
     unsigned stride;
     unsigned size;
-    void *declaration;
+    VertexElement *declaration;
     char *data = (char *)LockVertexBuffer(&declaration, &size);
-    stride = GetVertexStride(static_cast<VertexElement *>(declaration));
+    stride = GetVertexStride(declaration);
     unsigned quotient = (int)size / (int)stride;
     if (quotient > positions->size() / 3)
     {
@@ -637,7 +637,7 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
         return false;
     }
     {
-        VertexElement *decl = (VertexElement *)declaration;
+        VertexElement *decl = declaration;
         if (decl->stream != -1)
         {
             // The executable loops on this same element when its usage is nonzero.
@@ -859,11 +859,6 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
     lightState1BC = 0;
 }
 
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(void *elements);
-
-} // namespace GraphicsStructures
 // FUNCTION: 0x0055B420
 Graphics::IRenderableNode *GraphicsStructures::ObjectNodeCloth::vf2C()
 {
@@ -1075,10 +1070,10 @@ GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(Object *owner, Graphics
 }
 
 // FUNCTION: 0x0055BA50
-void *GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(void **decl, unsigned int *byte_size)
+void *GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(VertexElement **decl, unsigned int *byte_size)
 {
     ObjectNodeMeshBlueprint *bp = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
-    void **d = decl;
+    VertexElement **d = decl;
     MeshChunk *chunk = bp->boundingShape;
     if (d != 0)
     {

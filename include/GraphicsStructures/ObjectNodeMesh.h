@@ -42,7 +42,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual void BakeWorldPlacement();             // 0x0055AD80
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *); // 0x0055A900
     virtual void GetMemoryFootprint(int *, int *); // 0x00559EB0
-    virtual void *LockVertexBuffer(void **, unsigned int *);
+    virtual void *LockVertexBuffer(VertexElement **, unsigned int *);
     virtual void *LockIndexBuffer(unsigned int *, unsigned int *);
     virtual void UnlockVertexBuffer();                                                            // 0x0055A3B0
     virtual void UnlockIndexBuffer();                                                             // 0x0055A400

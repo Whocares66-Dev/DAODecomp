@@ -43,7 +43,6 @@ int g_terrainMaskTextureCounter;
 namespace GraphicsStructures
 {
 using namespace Graphics;
-unsigned int GetVertexStride(void *declaration);
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005B1E80
