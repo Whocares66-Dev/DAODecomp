@@ -29,19 +29,6 @@ double __cdecl ceil(double x);
 
 extern "C" int _ftol2_sse();
 
-struct StampVec4
-{
-    float x, y, z, w;
-    StampVec4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d)
-    {
-    }
-};
-
-__declspec(align(16)) struct AlignedVec4Rec
-{
-    float x, y, z, w;
-};
-
 // FUNCTION: 0x00AD48A0 `dynamic initializer for 'Pathfinding::Grid::s_infinityClear''
 float Pathfinding::Grid::s_infinityClear = std::numeric_limits<float>::infinity();
 
@@ -511,13 +498,9 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
     } limits;
     limits.cellSize = grid->cellSize;
 
-    struct Box3
+    struct
     {
-        float x, y, z, w;
-    };
-    struct Bounds
-    {
-        Box3 lo, hi;
+        Math::Vector4f lo, hi;
     } bounds;
 
     bounds.lo.x = pos[0] - radius;
@@ -588,12 +571,12 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, Math::Vector4f *p1
     {
         return false;
     }
-    AlignedVec4Rec mnv;
+    Math::Vector4f mnv;
     mnv.x = p0[0];
     mnv.y = p0[1];
     mnv.z = p0[2];
     _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(*(__m128 *)&mnv, p1->v), p2->v));
-    AlignedVec4Rec mxv;
+    Math::Vector4f mxv;
     mxv.x = p0[0];
     mxv.y = p0[1];
     mxv.z = p0[2];
