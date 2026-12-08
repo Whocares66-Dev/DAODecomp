@@ -5823,9 +5823,7 @@ static __forceinline unsigned char *MapBytes(ECBase::ECDynArray<unsigned char> &
 
 static __forceinline IAreaLayout *SceneLayout(Graphics::ISceneInstance *s)
 {
-    void *rawLayout = s->layout;
-    IAreaLayout *areaLayout = static_cast<IAreaLayout *>(rawLayout);
-    return areaLayout;
+    return s->layout;
 }
 
 static __forceinline SaveGame *CurrentSave()
@@ -6385,7 +6383,7 @@ int CCArea::Load()
     else
     {
         const Math::Vector4f &lo = SceneLayout(scene)->v50;
-        IAreaLayout *layout = static_cast<IAreaLayout *>(scene->layout);
+        IAreaLayout *layout = scene->layout;
         float bottom = lo.y;
         minimapBottom.Set(bottom);
         float left = lo.x;

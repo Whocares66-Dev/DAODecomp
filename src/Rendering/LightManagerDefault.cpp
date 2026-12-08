@@ -7,6 +7,8 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "IRoomLayout.h"
+#include "IAreaLayout.h"
+#include "EC/ChunkManager.h"
 #include "Renderer/LightSlot.h"
 #include "Renderer/ObjectNodeLightReference.h"
 #include "Renderer/Renderer.h"
@@ -461,11 +463,11 @@ FixedArray<int> *Renderer::LightManagerDefault::LightSubsetOf(Graphics::IRendera
 {
     if (useLightSubsets)
     {
-        LightSubsetLayout *l = layout;
+        IAreaLayout *l = layout;
         int id = renderable->lightSubsetId;
         if (l != 0 && id != -1)
         {
-            return l->subsets + id;
+            return l->lightSubsets + id;
         }
     }
     return 0;
@@ -512,16 +514,16 @@ void Renderer::LightManagerDefault::PrepareFrame()
 {
     NextFrame();
     Graphics::ISceneInstance *s = ISceneSubManager_data.scene;
-    LightSubsetLayout *lay = (LightSubsetLayout *)s->layout;
+    IAreaLayout *lay = s->layout;
     layout = lay;
     if (lay != 0)
     {
-        if (lay->type == 1)
+        if (lay->layoutType == 1)
         {
-            *(__m128 *)&shadowDirection = *(__m128 *)&lay->sunDir;
+            *(__m128 *)&shadowDirection = lay->sunlightDirection.v;
             return;
         }
-        if (lay->type == 2)
+        if (lay->layoutType == 2)
         {
             IRoomLayout *f = s->focusObject;
             if (f != 0 && f->dynShadowEnabled != 0)
@@ -618,31 +620,31 @@ bool Renderer::LightManagerDefault::GetSun(float *outDirection, float *outLevelC
                                            unsigned char *outOccludable)
 {
     bool result = false;
-    LightSubsetLayout *layout = static_cast<LightSubsetLayout *>(ISceneSubManager_data.scene->layout);
+    IAreaLayout *layout = ISceneSubManager_data.scene->layout;
     if (layout != 0)
     {
-        if (layout->mode == 1)
+        if (layout->layoutType == 1)
         {
             unsigned *d = (unsigned *)outDirection;
-            d[0] = layout->direction[0];
-            d[1] = layout->direction[1];
-            unsigned d2 = layout->direction[2];
+            d[0] = *(unsigned *)&layout->sunlightDirection.x;
+            d[1] = *(unsigned *)&layout->sunlightDirection.y;
+            unsigned d2 = *(unsigned *)&layout->sunlightDirection.z;
             outDirection[3] = 1.0f;
             d[2] = d2;
             unsigned *lc = (unsigned *)outLevelColour;
-            lc[0] = layout->levelColour[0];
-            lc[1] = layout->levelColour[1];
-            lc[2] = layout->levelColour[2];
-            lc[3] = layout->levelColour[3];
+            lc[0] = *(unsigned *)&layout->sunlightColor.x;
+            lc[1] = *(unsigned *)&layout->sunlightColor.y;
+            lc[2] = *(unsigned *)&layout->sunlightColor.z;
+            lc[3] = *(unsigned *)&layout->sunlightColor.w;
             unsigned *fc = (unsigned *)outFigureColour;
-            fc[0] = layout->figureColour[0];
-            fc[1] = layout->figureColour[1];
-            fc[2] = layout->figureColour[2];
-            fc[3] = layout->figureColour[3];
-            *outOccludable = layout->occludable;
+            fc[0] = *(unsigned *)&layout->sunlightCharacterColor.x;
+            fc[1] = *(unsigned *)&layout->sunlightCharacterColor.y;
+            fc[2] = *(unsigned *)&layout->sunlightCharacterColor.z;
+            fc[3] = *(unsigned *)&layout->sunlightCharacterColor.w;
+            *outOccludable = layout->bf0;
             result = true;
         }
-        else if (layout->mode == 2)
+        else if (layout->layoutType == 2)
         {
             unsigned *d = (unsigned *)outDirection;
             d[0] = *(unsigned *)&shadowDirection.x;

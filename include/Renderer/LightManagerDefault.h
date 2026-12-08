@@ -7,6 +7,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
 #include "Graphics/IRenderableNode.h"
+class IAreaLayout;
 namespace GraphicsStructures
 {
 class ObjectNodePointLight;
@@ -20,35 +21,6 @@ class ObjectNodeLightReference;
 #include "Renderer/LightState.h"
 #include "Renderer/LightList.h"
 template <class T> class FixedArray;
-namespace Renderer
-{
-class LightSubsetLayout
-{
-  public:
-    int pad0[0x1f];
-    union {
-        int type;
-        int mode;
-    };
-    int pad80[13];
-    unsigned levelColour[4], figureColour[4];
-    int padD4[3];
-    union {
-        struct
-        {
-            float x, y, z, w;
-        } sunDir;
-        struct
-        {
-            unsigned direction[3];
-            int padEC;
-        };
-    };
-    unsigned char occludable;
-    int padF4[(0x4a0 - 0xf4) / 4];
-    FixedArray<int> *subsets;
-};
-} // namespace Renderer
 namespace Renderer
 {
 class LightManagerDefault : public Graphics::ISceneSubManager
@@ -107,7 +79,7 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     Math::Vector4f sunColorFigures; // +0x110
     bool sunOccludable;             // +0x120
     bool useLightSubsets;           // +0x121
-    LightSubsetLayout *layout;      // +0x124
+    IAreaLayout *layout;            // +0x124
     char pad_0128[0x8];             // +0x128 to the end, unproven
 };
 } // namespace Renderer

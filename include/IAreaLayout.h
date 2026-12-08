@@ -92,8 +92,8 @@ class IAreaLayout
     // (_Buynode 0x0051F0D0), the default value zeroed by the constructor
     Map<int, int> roomIdOfCell;
     EC::RoomBoundsMap roomBounds; // +0x45C (RoomBoundsMap(RoomBounds()) 0x005C9E82)
-    void *p4a0;                   // +0x4A0: freed with operator delete by Clear (0x005CFA8A)
-    int p4a4;                     // +0x4A4
+    FixedArray<int> *lightSubsets; // +0x4A0: freed with operator delete by Clear (0x005CFA8A)
+    int lightSubsetCount;          // +0x4A4
 };
 
 typedef char IAreaLayout_off_s2c[offsetof(IAreaLayout, s2c) == 0x2C ? 1 : -1];
@@ -106,5 +106,5 @@ typedef char IAreaLayout_off_rooms[offsetof(IAreaLayout, rooms) == 0x424 ? 1 : -
 typedef char IAreaLayout_off_layoutName[offsetof(IAreaLayout, layoutName) == 0x42C ? 1 : -1];
 typedef char IAreaLayout_off_roomIdOfCell[offsetof(IAreaLayout, roomIdOfCell) == 0x448 ? 1 : -1];
 typedef char IAreaLayout_off_roomBounds[offsetof(IAreaLayout, roomBounds) == 0x45C ? 1 : -1];
-typedef char IAreaLayout_off_p4a4[offsetof(IAreaLayout, p4a4) == 0x4A4 ? 1 : -1];
+typedef char IAreaLayout_off_lightSubsetCount[offsetof(IAreaLayout, lightSubsetCount) == 0x4A4 ? 1 : -1];
 typedef char IAreaLayout_size[sizeof(IAreaLayout) == 0x4B0 ? 1 : -1];
