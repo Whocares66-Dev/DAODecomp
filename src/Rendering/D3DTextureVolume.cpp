@@ -617,11 +617,11 @@ void D3DDriver::D3DTextureCubeMap::LockFace(unsigned a1, unsigned a2, const tagR
         IDirect3DDevice9 *d3dDev = static_cast<IDirect3DDevice9 *>(drv->GetDevice());
         IDirect3DTexture9 *tex = GetScratchTexture(size, size, (int)format, d3dDev);
         unsigned f = CubeFaceFlags(a5);
-        tex->LockRect(0, reinterpret_cast<D3DLOCKED_RECT *>(a4), 0, f);
+        tex->LockRect(0, (D3DLOCKED_RECT *)a4, 0, f);
         return;
     }
     unsigned f = CubeFaceFlags(a5);
-    deviceTexture->LockRect((D3DCUBEMAP_FACES)a1, a2, reinterpret_cast<D3DLOCKED_RECT *>(a4), a3, f);
+    deviceTexture->LockRect((D3DCUBEMAP_FACES)a1, a2, (D3DLOCKED_RECT *)a4, a3, f);
 }
 
 // From src/Rendering/0x00876450_D3DDriver_D3DTexture2D_UnlockLevel.cpp

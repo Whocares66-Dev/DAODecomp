@@ -2081,8 +2081,9 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
         }
         else
         {
-            instruction = new FBIBindTarget(static_cast<FBRenderTargetResource *>(resource), slot, viewport);
-            g_pendingFBBind = static_cast<FBRenderTargetResource *>(resource);
+            FBRenderTargetResource *target = static_cast<FBRenderTargetResource *>(resource);
+            instruction = new FBIBindTarget(target, slot, viewport);
+            g_pendingFBBind = target;
         }
     }
     else
