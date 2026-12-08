@@ -1029,7 +1029,7 @@ void Renderer::FBRenderTargetResource::SetTextureParam8(float value)
 {
     if (renderTarget)
     {
-        ((float *)renderTarget)[2] = value;
+        renderTarget->widthScale = value;
     }
 }
 
@@ -1039,7 +1039,7 @@ void Renderer::FBRenderTargetResource::SetTextureParamC(float value)
 {
     if (renderTarget != 0)
     {
-        ((float *)renderTarget)[3] = value;
+        renderTarget->heightScale = value;
     }
 }
 
