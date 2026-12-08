@@ -39,15 +39,13 @@ typedef Map<unsigned int, float>::Tree NearFadeEntries;
 
 template __declspec(noinline) void std::vector<CameraRigBehaviour *>::resize(size_type);
 
-extern const float g_defaultFieldOfView = 1.5707964f;
-
 extern const float DAT_00AE2E00;
 
-// CameraRig constants in .rdata (0x00B107E8, 0x00B10800..0x00B10807; s_defaultLimits and 1e-6f are already emitted).
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+// CameraRig constants in .rdata, in the exe's order: the behaviour channel masks (0x00B107D0), the update step
+// (0x00B107E8) and the default limits (0x00B107EC). External linkage keeps the non-COMDAT .rdata block intact.
+static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
 extern const float kCameraRigSubstepSeconds = 0.015f; // 0x00B107E8
 const float CameraRig::s_defaultLimits[4] = {3.1241369247436523f, 0.017453279346227646f, 10.0f, 5.0f};
-extern const float kCameraRigZero = 0.0f;     // 0x00B10804
 
 static inline float ZeroRawPos(float *raw)
 {
@@ -1079,7 +1077,7 @@ CameraRig::CameraRig()
     (float volatile &)trailCountdown = (float)countdown;
     pullInReleaseAllowed = 1;
     measuredYaw = 0.0f;
-    measuredPitch = g_defaultFieldOfView;
+    measuredPitch = 1.5707964f;
     zoom = 0.0f;
     measuredRadius = 0.0f;
     pitchRate = 0.0f;
@@ -1153,8 +1151,6 @@ void CameraRig::ClearBehaviours()
     zoom = 0.0f;
     measuredRadius = 0.0f;
 }
-
-static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
 
 // FUNCTION: 0x006C4430
 unsigned int CameraRig::AddBehaviour(int kind, int key)

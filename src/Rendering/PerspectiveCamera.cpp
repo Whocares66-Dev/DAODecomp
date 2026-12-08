@@ -15,8 +15,6 @@
 
 #undef far
 
-extern const float g_defaultFieldOfView;
-
 // From
 // src/Rendering/0x00A259E0_Renderer_PerspectiveCamera_PerspectiveCamera.cpp
 // FUNCTION: 0x00A259E0
