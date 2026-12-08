@@ -129,7 +129,7 @@ NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
 
 int __cdecl ToNxControllerAction(int *action);
 
-unsigned int __cdecl FromNxTriggerFlags(unsigned int *flags);
+unsigned int __cdecl FromNxTriggerFlags(NxTriggerFlag *flags);
 
 unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 
@@ -330,7 +330,7 @@ int __cdecl Physics::ToNxControllerAction(int *action)
 }
 
 // FUNCTION: 0x00837720
-unsigned int __cdecl Physics::FromNxTriggerFlags(unsigned int *flags)
+unsigned int __cdecl Physics::FromNxTriggerFlags(NxTriggerFlag *flags)
 {
     unsigned int r = 0;
     unsigned int f = *flags;

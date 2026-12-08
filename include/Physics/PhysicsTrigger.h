@@ -10,6 +10,6 @@ class PhysicsTrigger : public Physics::IPhysicsTrigger
     virtual ~PhysicsTrigger();
     PhysicsTrigger(Physics::PhysicsActor *p);
     PhysicsTrigger *ScalarDelete(unsigned char flags);
-    Physics::PhysicsActor *unk4; // +0x4
+    Physics::PhysicsActor *actor; // +0x4
 };
 } // namespace Physics
