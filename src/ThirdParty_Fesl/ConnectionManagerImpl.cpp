@@ -2476,7 +2476,7 @@ static void NotifyTermsOfServiceError(Fesl::ConnectionStateMachine *owner, int c
 
 static void NotifyTermsOfServiceReceived(Fesl::ConnectionStateMachine *owner, char *text)
 {
-    ListenersOf(owner)->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceReceived, static_cast<void *>(text));
+    ListenersOf(owner)->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceReceived, text);
 }
 
 static void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code)

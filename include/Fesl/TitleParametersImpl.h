@@ -47,8 +47,8 @@ class TitleParametersImpl : public TitleParameters
     {
         return &frameworkParameters;
     }
-    virtual void *GetAchievementManagerParameters();            // slot 6, 0x004298F0 (returns +0x1EC)
-    virtual const void *GetAchievementManagerParameters() const // slot 7, 0x004298F0 (returns +0x1EC)
+    virtual AchievementManagerParameters *GetAchievementManagerParameters();            // slot 6, 0x004298F0 (returns +0x1EC)
+    virtual const AchievementManagerParameters *GetAchievementManagerParameters() const // slot 7, 0x004298F0 (returns +0x1EC)
     {
         return &achievementManagerParameters;
     }

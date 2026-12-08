@@ -2901,7 +2901,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
         AchievementManagerImpl *object = GetAchievementManager();
         result = object->TranslateError(0);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
+        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, this, result);
     }
     else
     {
@@ -2910,7 +2910,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
             AchievementManagerImpl *object = GetAchievementManager();
             result = object->TranslateError(-710);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, this, result);
         }
         else
         {
@@ -2918,7 +2918,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
             AchievementManagerImpl *object = GetAchievementManager();
             result = object->TranslateError(error);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, this, result);
         }
     }
 }
@@ -2955,7 +2955,7 @@ void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
         AchievementManagerImpl *object = GetAchievementManager();
         result = object->TranslateError(0);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, static_cast<void *>(this), result);
+        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, this, result);
     }
     else
     {
@@ -2964,7 +2964,7 @@ void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
             AchievementManagerImpl *object = GetAchievementManager();
             result = object->TranslateError(-711);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, static_cast<void *>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, this, result);
         }
         else
         {
@@ -2972,7 +2972,7 @@ void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
             AchievementManagerImpl *object = GetAchievementManager();
             result = object->TranslateError(error);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, static_cast<void *>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, this, result);
         }
     }
 }
@@ -3235,7 +3235,7 @@ void AchievementGrant::vf30()
         {
             int result = GetAchievementManager()->TranslateError(error);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, this, result);
             return;
         }
     }
@@ -3243,7 +3243,7 @@ void AchievementGrant::vf30()
     {
         int result = GetAchievementManager()->TranslateError(-707);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
+        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, this, result);
     }
 }
 
@@ -3255,7 +3255,7 @@ void AchievementGrant::vf34()
     {
         int result = GetAchievementManager()->TranslateError(-707);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, static_cast<void *>(this), result);
+        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, this, result);
         return;
     }
     if (!HasDate())
@@ -4047,8 +4047,7 @@ namespace Fesl
 void AchievementManagerImpl::vf04()
 {
     TitleParametersImpl *title = DAT_00C1DA08;
-    const AchievementManagerParameters *params =
-        static_cast<const AchievementManagerParameters *>(title->GetAchievementManagerParameters());
+    const AchievementManagerParameters *params = title->GetAchievementManagerParameters();
     const AchievementManagerParameters::OfflineAwardId *ids = params->GetOfflineAwardIds();
     unsigned count = params->GetOfflineAwardIdCount();
     strcpy(client.GetText(), DAT_00BF1088);

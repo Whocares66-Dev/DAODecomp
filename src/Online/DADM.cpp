@@ -270,7 +270,7 @@ bool DADM::QueueStartServiceTask()
     {
         EclipseGame *g = EclipseGame::Get();
         OnlineFeatures *f = g->GetOnlineFeatures();
-        DADM *edi = (DADM *)((char *)f + 0x6d2c);
+        DADM *edi = &f->dadm;
         if (edi != 0)
         {
             StartDADMServiceTask *t = new StartDADMServiceTask(edi);
@@ -1320,14 +1320,6 @@ void DADM::Shutdown()
     state = 1;
 }
 
-struct OfferInstallMessage
-{
-    int unk0;
-    ECBase::ECString first;
-    ECBase::ECString second;
-    ECBase::ECString third;
-};
-
 // From src/Online/0x004A79F0_DADM_OpenHeartBeatSocket.cpp
 // FUNCTION: 0x004A79F0
 bool DADM::OpenHeartBeatSocket()
@@ -1350,10 +1342,10 @@ bool DADM::OpenHeartBeatSocket()
         }
     }
     heartBeatSocket = socket(2, 2, 0);
-    unsigned *p = (unsigned *)malloc(16);
+    sockaddr_in *p = (sockaddr_in *)malloc(16);
     memset(p, 0, 16);
-    *(unsigned short *)p = 2;
-    ((unsigned short *)p)[1] = htons((unsigned short)udpPort);
+    p->sin_family = 2;
+    p->sin_port = htons((unsigned short)udpPort);
     if (bind(heartBeatSocket, (sockaddr *)p, 16) == -1)
     {
         free(p);
@@ -1386,14 +1378,13 @@ void DADM::RequestDownloadOf(MessageEntry *message)
 
 // From src/Online/0x004A7B20_DADM_RequestInstall.cpp
 // FUNCTION: 0x004A7B20
-void DADM::RequestInstall(void *message)
+void DADM::RequestInstall(MessageEntry *message)
 {
     if (message != 0)
     {
-        OfferInstallMessage *request = static_cast<OfferInstallMessage *>(message);
-        bool installed = IsOfferKnown(request->first, request->second, request->third);
+        bool installed = IsOfferKnown(message->name4, message->name20, message->name3c);
         BeginContentEvent(installed);
-        bool ok = QueueCommand8(*(int *)message, (int)this, false);
+        bool ok = QueueCommand8(message->requestId, (int)this, false);
         if (!ok)
         {
             ApplyInstalledContent(false, installed);

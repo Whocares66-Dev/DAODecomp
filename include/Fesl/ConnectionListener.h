@@ -29,7 +29,7 @@ class ConnectionListener
     virtual void OnConnected() = 0;                            // new slot 14, 0x008E17D6
     virtual void OnStoreAvailable() = 0;                       // new slot 15, 0x008E17D6
     virtual void OnCountryListReceived(CountryTable *countryList) = 0; // new slot 16, 0x008E17D6
-    virtual void OnTermsOfServiceReceived(void *text) = 0;     // new slot 17, 0x008E17D6
+    virtual void OnTermsOfServiceReceived(char *text) = 0;     // new slot 17, 0x008E17D6
     virtual void OnAccountCreated(int a) = 0;                  // new slot 18, 0x008E17D6
     virtual void vf4C(int account) = 0;                        // new slot 19, 0x008E17D6
     virtual void vf50() = 0;                                   // new slot 20, 0x008E17D6

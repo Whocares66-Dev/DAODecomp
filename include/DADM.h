@@ -175,7 +175,7 @@ class DADM
                               int kind);   // 0x004A7B80
     void Shutdown();                       // 0x004A7950
     void RequestDownloadOf(MessageEntry *message); // 0x004A7AF0, ret 4
-    void RequestInstall(void *message);    // 0x004A7B20, ret 4
+    void RequestInstall(MessageEntry *message);    // 0x004A7B20, ret 4
     void RetryInstall(int contentId);      // 0x004A8590, ret 4
     void RetryDownload(int contentId);     // 0x004A8610, ret 4
     bool AddOfferRequest(ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3, void *s4,
