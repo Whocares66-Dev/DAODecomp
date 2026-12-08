@@ -225,11 +225,11 @@ found:
 }
 
 // FUNCTION: 0x005CFB70
-void EC::ChunkManager::SetAtmosphere(AtmosphereConstants *src)
+void EC::ChunkManager::SetAtmosphere(AtmosphereSky *src)
 {
-    liveAtmosphere.AtmosphereConstants::operator=(*src);
+    liveAtmosphere = *src;
     liveAtmosphere.dirty = 1;
-    reinterpret_cast<AtmosphereSky &>(liveAtmosphere).Recompute(this, 0.0f, 1.0003f, 2.545e25f, 0.0035f);
+    liveAtmosphere.Recompute(this, 0.0f, 1.0003f, 2.545e25f, 0.0035f);
 }
 
 // From src/World/0x005CFBD0_EC_ChunkManager_ResetAtmosphere.cpp
@@ -308,8 +308,7 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
 // FUNCTION: 0x005D00B0
 void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
 {
-    // The live constants start with the sky fields used by SetDefaults.
-    reinterpret_cast<AtmosphereSky &>(liveAtmosphere).SetDefaults(0);
+    liveAtmosphere.SetDefaults(0);
     bool needsFallbackColor = true;
     Gff4::Field *field;
     field = gff->GetTemplateView().FindFieldById(0x57e4);

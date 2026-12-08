@@ -12057,7 +12057,7 @@ int ScriptCommand::SETATMOSPHERE(int, int)
     CCArea *area = sb->GetControlledArea();
     if (area != 0)
     {
-        AtmosphereConstants *atmosphere = &area->chunkManager_658->liveAtmosphere;
+        AtmosphereSky *atmosphere = &area->chunkManager_658->liveAtmosphere;
         switch (mode)
         {
         case 0:
@@ -12186,7 +12186,7 @@ int ScriptCommand::SETATMOSPHERE_RGB(int, int)
     CCArea *area = g_clientExoApp->GetParty()->GetControlledArea();
     if (area != 0)
     {
-        AtmosphereConstants *atmo = &area->chunkManager_658->liveAtmosphere;
+        AtmosphereSky *atmo = &area->chunkManager_658->liveAtmosphere;
         switch (type)
         {
         case 0x14:

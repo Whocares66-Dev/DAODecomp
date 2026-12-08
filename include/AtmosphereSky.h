@@ -1,10 +1,10 @@
 #pragma once
-// AtmosphereSky: sky/atmosphere scattering parameters and derived shader
-// constants (sizeof 0x170). Proven by AtmosphereSky::SetDefaults (0x0055C910)
-// and AtmosphereSky::Recompute (0x0055BFA0).
-#include <stddef.h>
+// AtmosphereSky: sky/atmosphere scattering parameters, the shader constants derived from them, and the object that
+// owns the block (sizeof 0x180). One class: the constructor (0x00538370) builds the Point4f members inline next to
+// owner and calls SetDefaults on itself, and operator= (0x00538490) copies every member through +0x170 in one
+// function; SetDefaults (0x0055C910) and Recompute (0x0055BFA0) never reach past +0x16C.
 #include <xmmintrin.h>
-#include "AtmosphereConstants.h"
+#include "Math/Point4f.h"
 
 namespace EC
 {
@@ -14,7 +14,9 @@ class ChunkManager;
 class AtmosphereSky
 {
   public:
-    void SetDefaults(int preset); // 0x0055C910
+    AtmosphereSky(void *owner);                            // 0x00538370
+    AtmosphereSky &operator=(const AtmosphereSky &source); // 0x00538490
+    void SetDefaults(int preset);                          // 0x0055C910
     void Recompute(EC::ChunkManager *layout, float time, float airIndex, float molecularDensity,
                    float scatteringParameter); // 0x0055BFA0
 
@@ -24,7 +26,8 @@ class AtmosphereSky
     int dirty;
     float m88;
     int pad8c;
-    Math::Point4f v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110;
+    Math::Point4f v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110; // (0, 0, 0, 1) each: the constructor 0x00538370
     __m128 v120, v130, v140, v150;
     Math::Point4f v160;
+    void *owner; // +0x170
 };

@@ -10,7 +10,7 @@
 #include "IAreaLayout.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
-class AtmosphereConstants;
+class AtmosphereSky;
 struct Vector3;
 class ILayoutPolicy;
 namespace EC
@@ -75,7 +75,7 @@ class ChunkManager : public IAreaLayout
     void RemakeTreeBounds();                               // 0x005C8520
     void RemovePendingRoom(IRoomLayout *room);                    // 0x005C92B0
     void ResetAtmosphere();                                // 0x005CFBD0
-    void SetAtmosphere(AtmosphereConstants *src);                         // 0x005CFB70
+    void SetAtmosphere(AtmosphereSky *src);                // 0x005CFB70
     void SetChunkSize(float width, float height);          // 0x005CF950
     static void __cdecl SetGlobalFlags(unsigned int bits); // 0x005C8410
     void SetViewer(ChunkViewer *viewer);                   // 0x005C97F0

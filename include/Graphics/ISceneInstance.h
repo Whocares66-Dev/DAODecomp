@@ -5,7 +5,7 @@ namespace EC { class ModelPlacement; class ChunkManager; }
 #define NOMINMAX
 #include <xmmintrin.h>
 #include <new>
-#include "AtmosphereConstants.h"
+#include "AtmosphereSky.h"
 #include "Math/VectorUA4f.h"
 #include <xutility>
 #include "Math/Vector3.h"
@@ -134,7 +134,7 @@ class ISceneInstance
     PlayerPosition playerPosition;
     GraphicsStructures::SpeedTreeWorld *speedTreeWorld;
     Renderer::Renderer *offscreenTarget;
-    AtmosphereConstants *atmosphere;
+    AtmosphereSky *atmosphere;
     unsigned char forceSeparateAlphaBlend;
     char pad8d[3];
     Core::ListQueue<GraphicsStructures::Object *> objects;

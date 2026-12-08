@@ -23,7 +23,7 @@
 #include "Map.h"
 #include "EC/RoomBoundsMap.h"
 #include "Resources.h"
-#include "AtmosphereConstants.h"
+#include "AtmosphereSky.h"
 #include "IRoomLayout.h"
 #include <stddef.h>
 
@@ -79,8 +79,8 @@ class IAreaLayout
     char padf1[0xF];
     Math::Vector4f v100;                // +0x100 (1, 1, 1)
     Math::Vector4f v110;                // +0x110 (500, 0.1, 0)
-    AtmosphereConstants liveAtmosphere; // +0x120 (structs.csv; AtmosphereConstants(0) 0x005C9DE1)
-    AtmosphereConstants areaAtmosphere; // +0x2A0 (structs.csv; 0x005C9DED)
+    AtmosphereSky liveAtmosphere;       // +0x120 (structs.csv; AtmosphereSky(0) 0x005C9DE1)
+    AtmosphereSky areaAtmosphere;       // +0x2A0 (structs.csv; 0x005C9DED)
     Resources res420;                   // +0x420 (cleared 0x005C9DF8, released 0x005C9F71)
     FixedArray<IRoomLayout *> rooms;    // +0x424 (FixedArray(0) 0x005C9E09; the
                                         // count at +0x428 is GetRoomCount)

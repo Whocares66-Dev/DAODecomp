@@ -2,7 +2,7 @@
 #include <xmmintrin.h>
 #include <new>
 #include <math.h>
-#include "AtmosphereConstants.h"
+#include "AtmosphereSky.h"
 #include "Math/VectorUA4f.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"

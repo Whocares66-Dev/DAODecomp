@@ -63,14 +63,14 @@ struct Color4
     float x, y, z, w;
 };
 
-inline void SetSun(AtmosphereConstants *sky, const Color4 &c)
+inline void SetSun(AtmosphereSky *sky, const Color4 &c)
 {
     sky->m28 = c.x;
     sky->m2c = c.y;
     sky->m30 = c.z;
 }
 
-inline void SetCloud(AtmosphereConstants *sky, const Color4 &c)
+inline void SetCloud(AtmosphereSky *sky, const Color4 &c)
 {
     sky->m68 = c.x;
     sky->m6c = c.y;
@@ -340,7 +340,6 @@ enum SamplerStateValueId
     TEXFILT_GAUSSIANQUAD = 10,
 };
 
-#include "AtmosphereConstants.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/SynchSafePointerListBase.h"
@@ -651,17 +650,17 @@ void Math::CollisionOutputParameter::Reset()
 
 // From src/Rendering/0x00538370_AtmosphereConstants_AtmosphereConstants.cpp
 // FUNCTION: 0x00538370
-AtmosphereConstants::AtmosphereConstants(void *owner)
+AtmosphereSky::AtmosphereSky(void *owner)
 {
     this->owner = owner;
-    ((AtmosphereSky *)this)->SetDefaults(2);
+    SetDefaults(2);
 }
 
 // From src/Rendering/0x00538490_AtmosphereConstants_operator.cpp
 // FUNCTION: 0x00538490
-AtmosphereConstants &AtmosphereConstants::operator=(const AtmosphereConstants &source)
+AtmosphereSky &AtmosphereSky::operator=(const AtmosphereSky &source)
 {
-    const AtmosphereConstants *s = &source;
+    const AtmosphereSky *s = &source;
     m00 = s->m00;
     m04 = s->m04;
     m08 = s->m08;
@@ -943,25 +942,24 @@ void Graphics::ISceneInstance::UpdateSky()
     EC::ChunkManager *owner = layout;
     if (owner)
     {
-        AtmosphereConstants *sky = &owner->liveAtmosphere;
+        AtmosphereSky *sky = &owner->liveAtmosphere;
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
-        ((AtmosphereSky *)sky)->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
-                        0.0035f);
+        sky->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
         *atmosphere = *sky;
     }
     else
     {
-        ((AtmosphereSky *)atmosphere)->SetDefaults(2);
+        atmosphere->SetDefaults(2);
     }
     if (g_fogOverrideEnabled)
     {
         atmosphere->m10 = (volatile float &)g_fogOverrideCap;
         atmosphere->m0c = g_fogOverrideIntensity;
         atmosphere->m14 = g_fogOverrideZenith;
-        AtmosphereConstants *fogSky = atmosphere;
+        AtmosphereSky *fogSky = atmosphere;
         SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
         (volatile int &)fogSky->dirty = 1;
-        ((AtmosphereSky *)atmosphere)->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+        atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -1016,7 +1014,7 @@ void Graphics::ISceneInstance::UpdateSky()
         }
         else
         {
-            AtmosphereConstants *sunSky = atmosphere;
+            AtmosphereSky *sunSky = atmosphere;
             SetSun(sunSky, s_savedSunColor);
             sunSky->m34 = s_savedSunIntensity;
             atmosphere->m38 = s_savedTurbidity;
@@ -1030,7 +1028,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->m5c = s_savedCloudDepth;
             atmosphere->m60 = s_savedCloudRangeMultiplier1;
             atmosphere->m64 = s_savedCloudRangeMultiplier2;
-            AtmosphereConstants *cloudSky = atmosphere;
+            AtmosphereSky *cloudSky = atmosphere;
             SetCloud(cloudSky, s_savedCloudColor);
             SetColor(&cloudSky->m00, s_savedFogColor);
             cloudSky->m0c = s_savedFogIntensity;
@@ -1043,7 +1041,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->m7c = s_savedDiscAngle;
             atmosphere->dirty = 1;
         }
-        ((AtmosphereSky *)atmosphere)->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+        atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     Math::Float4 *fog = fogParameters.Begin();
     Math::Float4 *sky = skyParameters.Begin();
@@ -1268,8 +1266,8 @@ Graphics::ISceneInstance::ISceneInstance(bool deferring)
         lightManager = Graphics::ISceneSubManager::Create(1, this);
         emitterManager = Graphics::ISceneSubManager::Create(2, this);
     }
-    atmosphere = new AtmosphereConstants(this);
-    ((AtmosphereSky *)atmosphere)->SetDefaults(2);
+    atmosphere = new AtmosphereSky(this);
+    atmosphere->SetDefaults(2);
     s_backgroundCategories = ParseMaterialCategories(L"vista") | ParseMaterialCategories(L"static3") |
                              ParseMaterialCategories(L"sky") | ParseMaterialCategories(L"terrain");
     s_terrainCategory = ParseMaterialCategories(L"terrain");
