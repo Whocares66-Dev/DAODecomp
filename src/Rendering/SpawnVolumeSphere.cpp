@@ -19,15 +19,7 @@ static inline float RandomUnitFloat()
     return (float)((float)(int)((g_randomState >> 16) & 0x7fff) * 3.0518509447574615e-05);
 }
 
-namespace
-{
-struct __declspec(align(16)) VectorStorage : Vector3
-{
-};
-
-} // namespace
-
-static inline void Cross(Vector3 &result, float leftZ, float leftY, float leftX, const Vector3 &right)
+static inline void Cross(Math::Vector4f &result, float leftZ, float leftY, float leftX, const Vector3 &right)
 {
     result.x = leftY * right.z - leftZ * right.y;
     result.y = leftZ * right.x - leftX * right.z;
@@ -100,24 +92,24 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     float angle = (float)((angleFraction + angleFraction) * 3.1415927410125732);
     const Vector3f &unitZ = Vector3f::UnitZ();
     const Vector3 &cylinderAxis = this->axis;
-    VectorStorage tangent;
+    Math::Vector4f tangent;
     {
-        VectorStorage cross;
+        Math::Vector4f cross;
         Cross(cross, unitZ.z, unitZ.y, unitZ.x, cylinderAxis);
         Vector3::Normalized(&tangent, &cross);
     }
-    VectorStorage rotatedTangent;
-    Vector3 *direction;
+    Math::Vector4f rotatedTangent;
+    Math::Vector4f *direction;
     {
         Quaternion rotation;
         rotation.FromAxisAngle(&cylinderAxis.x, angle);
-        direction = Quaternion::RotateVector(&rotatedTangent, &rotation, &tangent);
+        direction = Quaternion::RotateVector(&rotatedTangent, &rotation, reinterpret_cast<const Vector3 *>(&tangent));
     }
 
-    VectorStorage unitDirection;
-    *(__m128 *)outNormal = *(__m128 *)Vector3::Normalized(&unitDirection, direction);
+    Math::Vector4f unitDirection;
+    *(__m128 *)outNormal = Vector3::Normalized(&unitDirection, direction)->v;
 
-    VectorStorage radial, axial;
+    Math::Vector4f radial, axial;
     radial.x = radialDistance * outNormal->x;
     radial.y = radialDistance * outNormal->y;
     radial.z = radialDistance * outNormal->z;
@@ -126,17 +118,17 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     axial.x = axialDistance * axisData[0];
     axial.y = axialDistance * axisData[1];
     axial.z = axialDistance * axisData[2];
-    *(__m128 *)outPosition = _mm_add_ps(*(__m128 *)&axial, *(__m128 *)&radial);
+    *(__m128 *)outPosition = _mm_add_ps(axial.v, radial.v);
 
     if (normalsAsDirection)
     {
         if (invertNormals)
         {
-            VectorStorage neg;
+            Math::Vector4f neg;
             neg.x = -outNormal->x;
             neg.y = -outNormal->y;
             neg.z = -outNormal->z;
-            *(__m128 *)outNormal = *(__m128 *)&neg;
+            *(__m128 *)outNormal = neg.v;
         }
     }
     else

@@ -356,16 +356,14 @@ lower address = nearer `esp`). Locals that live in memory (address taken, aggreg
   compare with the exe's slot order.
 
 Sites (round tc11, base fd0fab7641):
-- Replaced: `SpeedTreeInstance::CreatePhysicsActor` 0x005313E0 (`V4` ->
+- Replaced: `SpawnVolumeCylinder::Sample` 0x0053E540 (`VectorStorage : Vector3` -> `Math::Vector4f`, slots unchanged:
+  all 16-byte, the order is the count order; one `Vector3` view at the `RotateVector` input);
+  `SpeedTreeInstance::CreatePhysicsActor` 0x005313E0 (`V4` ->
   `Math::Float4`, `V3` -> `Vector3f`, whose constructor is the three zero stores). `Math::Vector4f` for `p` grows the
   frame (16-alignment inside a 300-byte frame); the unaligned 16-byte type keeps it. The inline `Set(a, b, c)` the
   local types had is three temporaries then three stores: `float px = s * pos[0]; ...; p.x = px; ...`; storing
   `p.x = s * pos[0]` directly moves the stores between the multiplies.
-- Kept, plain form measured: `SpawnVolumeCylinder::Sample` 0x0053E540 (`VectorStorage : Vector3` -> `Math::Vector4f`
-  matches all three functions of the unit with the same slots, all 16-byte locals in count order, but the
-  `RotateVector` input then needs a `Vector3` view, one more `reinterpret_cast` than the baseline allows; the
-  `Math::Vector4f` overloads of `RotateVector`/`Normalized` in `SpawnVolumeSphere::Sample` 0x0053E380, which would
-  pay for it, change that function's argument order); `OrthogonalCamera::GetFrustumPlanes` 0x00A254D0 (96 bytes of vectors, small regime;
+- Kept, plain form measured: `OrthogonalCamera::GetFrustumPlanes` 0x00A254D0 (96 bytes of vectors, small regime;
   plain locals give `v`(50 references) `vec`(43) `n`(30) `p`(26) `q`(11) `outv`(10) from the bottom, the exe has
   n, p, q, vec, v, outv: the exe's order is not a count order of this body); `SpriteParticle::InitOrientation`
   0x0057C520 (nine function-scope vectors, 160 bytes, large regime: tmp, neg, diff, rotate come out right, then the
