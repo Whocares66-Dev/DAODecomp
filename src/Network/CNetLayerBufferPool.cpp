@@ -428,7 +428,7 @@ unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, i
                 unsigned char used = pg->usedSlots;
                 if (used == 0)
                 {
-                    if (((unsigned char *)&id)[1] != used)
+                    if (pageIndex != used)
                     {
                         if (((unsigned int)pg - used) != 0)
                         {

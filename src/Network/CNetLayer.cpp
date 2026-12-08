@@ -505,14 +505,12 @@ int CNetLayer::QueueFrame(int connection, int channel, void *frame, unsigned int
 int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, unsigned int flags)
 {
     unsigned int i = 0;
-    unsigned int *puVar6 = (unsigned int *)&windows[0].connectionId;
     do
     {
-        unsigned int uVar7 = *puVar6;
-        if (uVar7 == (unsigned int)target ||
-            (uVar7 != 0xfffffffe &&
-             ((puVar6[-1] == 1 && target == -1) ||
-              (target == -9 && GetPlayerInfo(uVar7)->isGameMaster == 1))))
+        if (windows[i].connectionId == target ||
+            (windows[i].connectionId != -2 &&
+             ((windows[i].inUse == 1 && target == -1) ||
+              (target == -9 && GetPlayerInfo(windows[i].connectionId)->isGameMaster == 1))))
         {
             int channel;
             unsigned char *frame;
@@ -520,14 +518,14 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
             if ((flags & 4) != 0)
             {
                 channel = 0;
-                frame = (unsigned char *)(puVar6 + 0x66);
-                len = puVar6[0x246];
+                frame = windows[i].frame0;
+                len = windows[i].frame0Length;
             }
             else
             {
                 channel = 1;
-                frame = (unsigned char *)(puVar6 + 0x156);
-                len = puVar6[0x247];
+                frame = windows[i].frame1;
+                len = windows[i].frame1Length;
             }
 
             int flushed = 0;
@@ -614,19 +612,18 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
             }
             if (flushed == 1 || len == 0)
             {
-                ((CNetLayerWindow *)((char *)puVar6 - 0xc))->StartSendTimer();
+                windows[i].StartSendTimer();
             }
             if (channel == 1)
             {
-                puVar6[0x247] = len;
+                windows[i].frame1Length = len;
             }
             else
             {
-                puVar6[0x246] = len;
+                windows[i].frame0Length = len;
             }
         }
         i++;
-        puVar6 += 0x254;
     } while (i < 4);
     return 1;
 }
@@ -1896,7 +1893,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
                     ::operator delete(outAddress);
                     ::operator delete(unused);
                 }
-                state.list = (ECBase::ECString *)((char *)state.list + 0x1c);
+                ++state.list;
                 --state.count;
             }
         }
