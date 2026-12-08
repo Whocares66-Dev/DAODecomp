@@ -170,14 +170,6 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator
 // External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
 extern const float kChunkTileFadeDistanceSq = 2500.0f; // 0x00AFFE88
 
-namespace EC
-{
-// FUNCTION: 0x0054E770
-ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(&v)
-{
-}
-} // namespace EC
-
 // FUNCTION: 0x005CBC20
 float EC::TileFade::Begin()
 {

@@ -82,6 +82,7 @@ class ObjectNodeCrust;
 #include "Math/Float4.h"
 #include "Math/PointUA4f.h"
 #include "Gff4/FlatFile.h"
+#include "EC/ModelPlacementOverrides.h"
 #include <stdlib.h>
 class IRoomLayout;
 namespace Graphics
@@ -5209,6 +5210,14 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     animationSpeed = source->animationSpeed;
     SyncUmbraProxyVisibility();
 }
+
+namespace EC
+{
+// FUNCTION: 0x0054E770
+ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(&v)
+{
+}
+} // namespace EC
 
 // FUNCTION: 0x0054E7E0
 Animation::ModelAnimationTree::Entry::Entry(bool flag, float time) : Multithreading::SynchSafePointer<int>(0)
