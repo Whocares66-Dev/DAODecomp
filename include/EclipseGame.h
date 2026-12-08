@@ -45,6 +45,11 @@ class EclipseGame
     bool LaunchDebugServer();                      // 0x004027F0
 
     int Run(ECBase::ECString *commandLine);    // 0x00410D30
+    // Initialize's language setup calls these on this (mov ecx, ebp); they do not read it.
+    ECBase::ECString ReadInstalledCode();                                    // 0x00402270
+    ECBase::ECString CodeToLocaleName(const ECBase::ECString &languageCode); // 0x00402390
+    bool FindLanguageEntry(const ECBase::ECString &path, const ECBase::ECString &label, const ECBase::ECString &wanted,
+                           ECBase::ECDynArray<ECBase::ECString> &fallbacks, ECBase::ECString &out); // 0x00409EA0
     bool Update();                 // 0x00412EB0
     void FrameStep();              // 0x004025C0
     bool UpdateRenderTimer();      // 0x00402690
