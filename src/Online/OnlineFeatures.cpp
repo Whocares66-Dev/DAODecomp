@@ -130,6 +130,8 @@ ServiceHubImpl *FUN_0041E250();
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TextList.h"
 #include "Fesl/FeslStatService.h"
+#include "Fesl/RankingService.h"
+#include "Fesl/AccountService.h"
 #include "ATL/CAtlException.h"
 #include "ATL/CW2AEX.h"
 #include "Fesl/ServiceRegistrar.h"
@@ -2871,42 +2873,7 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
 
 namespace
 {
-class FeslServiceRoot
-{
-  public:
-    virtual TransactorImpl *vf00();
-    virtual FeslServiceRoot *vf04();
-    virtual __int64 vf08();
-    virtual FeslServiceRoot *vf0C();
-    virtual void vf10(Fesl::TxnPacket *p, void *a, void *b, int c, int d, int e);
-    virtual void vf14(char *buf, unsigned int n);
-    virtual void vf18();
-    virtual FeslServiceRoot *vf1C();
-    virtual Fesl::FeslDateTime *vf20();
-    virtual FeslServiceRoot *vf24();
-    virtual FeslServiceRoot *vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual FeslServiceRoot *vf3C();
-    virtual FeslServiceRoot *vf40();
-    virtual void vf44();
-    virtual FeslServiceRoot *vf48();
-};
 
-class FeslTosService
-{
-  public:
-    virtual TransactorImpl *vf00();
-    virtual FeslTosService *vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1c(Fesl::TxnPacket *a, const char *b);
-};
 
 class FeslAchItem
 {
@@ -3101,12 +3068,12 @@ void OnlineFeatures::RequestTermsOfService()
 {
     if (FUN_0041E250() != 0)
     {
-        if (static_cast<FeslTosService *>(FUN_0041E250()->GetService0()) != 0)
+        if (static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0()) != 0)
         {
-            if (static_cast<FeslTosService *>(FUN_0041E250()->GetService0())->vf00() != 0)
+            if (static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf00() != 0)
             {
-                static_cast<FeslTosService *>(FUN_0041E250()->GetService0())->vf1c(p6D14, str6C20.ToNarrow().c_str());
-                static_cast<FeslTosService *>(FUN_0041E250()->GetService0())
+                static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf1C(p6D14, str6C20.ToNarrow().c_str());
+                static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())
                     ->vf00()
                     ->SendRequest(p6D14,
                                   reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
@@ -3725,7 +3692,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             text = text.Left(0xff);
         }
         update.owner =
-            Fesl::StatOwner(static_cast<Fesl::AccountManager *>(FUN_0041E250()->GetManager5())->vf28()->vf08(), 1);
+            Fesl::StatOwner(static_cast<Fesl::UserInfo *>(static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())->GetUnk88(), 1);
         update.count = 1;
         ATL::CW2AEX<128> narrowName(name.c_str());
         ATL::CW2AEX<128> narrowText(text.c_str());
@@ -3743,10 +3710,10 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             stat.text = 0;
         }
         update.stats = &stat;
-        static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf0C(p6D0C, &update, 1);
+        static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())->UpdateStats(p6D0C, &update, 1);
         if (p6D0C->HasError() != 1 && p6D0C->GetStatus() == FeslSuccess)
         {
-            static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
+            static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
                 ->vf00()
                 ->SendRequest(
                     p6D0C, reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
@@ -4133,24 +4100,17 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         char buf[128];
         buf[0] = 0;
         memset(buf + 1, 0, 127);
-        struct
-        {
-            char *p;
-            unsigned lo, hi;
-            int one;
-            int unused;
-        } args;
-        args.p = buf;
-        args.lo = 0;
-        args.hi = 0;
-        args.one = 0;
-        *(unsigned __int64 *)&args.lo = static_cast<FeslServiceRoot *>(FUN_0041E250()->GetManager5())->vf28()->vf08();
-        args.one = 1;
+        const char *keys = buf;
+        Fesl::StatOwner owner;
+        owner.persona = static_cast<Fesl::UserInfo *>(
+                            static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
+                            ->GetUnk88();
+        owner.type = 1;
         CopyNarrowText(buf, name.ToNarrow().c_str());
-        static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())->vf10(p6D0C, &args.lo, &args.p, 1, flags, 0);
+        static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())->GetStats(p6D0C, &owner, &keys, 1, flags, 0);
         if (p6D0C->HasError() != 1 && p6D0C->GetStatus() == FeslSuccess)
         {
-            static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
+            static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
                 ->vf00()
                 ->SendRequest(
                     p6D0C, reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
