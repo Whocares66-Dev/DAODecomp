@@ -879,24 +879,24 @@ __forceinline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *
         unsigned int bits;
     } def;
     def.field = value;
-    return gff->ReadFieldBYTE(h, (char *)label, ok, (unsigned char)def.bits);
+    return gff->ReadFieldBYTE(h, label, ok, (unsigned char)def.bits);
 }
 
 template <class T> __forceinline int ReadInt(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
-    return gff->ReadFieldINT(h, (char *)label, ok, value);
+    return gff->ReadFieldINT(h, label, ok, value);
 }
 
 template <class T>
 __forceinline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
-    return gff->ReadFieldDWORD(h, (char *)label, ok, value);
+    return gff->ReadFieldDWORD(h, label, ok, value);
 }
 
 template <class T>
 __forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
 {
-    return (T)gff->ReadFieldINT(h, (char *)label, ok, value);
+    return (T)gff->ReadFieldINT(h, label, ok, value);
 }
 
 __forceinline bool IteratorValid(ItemIteratorHandle &it)

@@ -412,24 +412,24 @@ __forceinline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *
         unsigned int bits;
     } def;
     def.field = value;
-    return gff->ReadFieldBYTE(h, (char *)label, ok, (unsigned char)def.bits);
+    return gff->ReadFieldBYTE(h, label, ok, (unsigned char)def.bits);
 }
 
 template <class T> __forceinline int ReadInt(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
-    return gff->ReadFieldINT(h, (char *)label, ok, value);
+    return gff->ReadFieldINT(h, label, ok, value);
 }
 
 template <class T>
 __forceinline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
-    return gff->ReadFieldDWORD(h, (char *)label, ok, value);
+    return gff->ReadFieldDWORD(h, label, ok, value);
 }
 
 template <class T>
 __forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
 {
-    return (T)gff->ReadFieldINT(h, (char *)label, ok, value);
+    return (T)gff->ReadFieldINT(h, label, ok, value);
 }
 
 __forceinline bool IteratorValid(ItemIteratorHandle &it)
@@ -2022,7 +2022,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     {
         templateRef
             .CopyLowered(
-                gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, ResRef("")));
+                gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef("")));
         if (success)
             result = LoadTemplate(&templateRef, false, param5);
         if (CResRef(gff->ref68).IsNotEqual(&templateRef))
@@ -2576,10 +2576,10 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     ECBase::ECString::Format(&label, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
     vf70(label.c_str());
     autoRemoveKey = ReadByte(gff, h, "AutoRemoveKey", &ok, autoRemoveKey);
-    SetCurrentHealth(gff->ReadFieldSHORT(h, (char *)"Health", &ok, (short)GetHealth()), 1);
-    SetMaxHealth(gff->ReadFieldSHORT(h, (char *)"MaxHealth", &ok, (short)GetMaxHealth()));
+    SetCurrentHealth(gff->ReadFieldSHORT(h, "Health", &ok, (short)GetHealth()), 1);
+    SetMaxHealth(gff->ReadFieldSHORT(h, "MaxHealth", &ok, (short)GetMaxHealth()));
     keyName = gff->ReadFieldCExoString(h, "KeyName", &ok, keyName);
-    AssignLocString(locPopupText, gff->ReadFieldCExoLocString(h, (char *)"LocPopupText", &ok, locPopupText));
+    AssignLocString(locPopupText, gff->ReadFieldCExoLocString(h, "LocPopupText", &ok, locPopupText));
     trapDisarmable = ReadByte(gff, h, "TrapDisarmable", &ok, trapDisarmable);
     trapDetectable = ReadByte(gff, h, "TrapDetectable", &ok, trapDetectable);
     trapDisarm = ReadInt(gff, h, "TrapDisarm", &ok, trapDisarm);
@@ -2599,7 +2599,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     if (staticValue == 1)
         ForScript_SetPlot(true);
     artMode.CopyLowered(
-        gff->ReadFieldCResRef(h, (char *)"ArtMode", &ok, ResRef(artMode)));
+        gff->ReadFieldCResRef(h, "ArtMode", &ok, ResRef(artMode)));
     appearance = (unsigned short)ReadDword(gff, h, "Appearance", &ok, appearance);
     pickLock = ReadInt(gff, h, "PickLock", &ok, pickLock);
     keyRequired = ReadByte(gff, h, "KeyRequired", &ok, keyRequired);
@@ -2630,8 +2630,8 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     }
     treasureRank = ReadInt(gff, h, "Rank", &ok, treasureRank);
     treasureCategory = ReadInt(gff, h, "TreasureCategory", &ok, treasureCategory);
-    roomId1 = gff->ReadFieldINT(h, (char *)"RoomID1", &ok, roomId1);
-    roomId2 = gff->ReadFieldINT(h, (char *)"RoomID2", &ok, roomId2);
+    roomId1 = gff->ReadFieldINT(h, "RoomID1", &ok, roomId1);
+    roomId2 = gff->ReadFieldINT(h, "RoomID2", &ok, roomId2);
     return 1;
 }
 

@@ -437,7 +437,7 @@ void CCTrigger::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *o
 // FUNCTION: 0x007998C0
 int CCTriggerTrap::ReadFields(CResGFF *a1, unsigned int *a2, unsigned int a3)
 {
-    CCTrigger::ReadFields((CResGFF *)a1, (unsigned int *)a2, (unsigned int)a3);
+    CCTrigger::ReadFields(a1, a2, a3);
     trapDisarmable = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDisarmable", (int *)&a3, 0);
     trapDetectable = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDetectable", (int *)&a3, 0);
     trapDisarm = ((CResGFF *)a1)->ReadFieldBYTE((unsigned int *)a2, "TrapDisarm", (int *)&a3, 0);
@@ -451,7 +451,7 @@ int CCTriggerTrap::ReadFields(CResGFF *a1, unsigned int *a2, unsigned int a3)
 // FUNCTION: 0x00799970
 int CCTriggerAreaTransition::ReadFields(CResGFF *a1, unsigned int *a2, unsigned int a3)
 {
-    CCTrigger::ReadFields((CResGFF *)a1, (unsigned int *)a2, (unsigned int)a3);
+    CCTrigger::ReadFields(a1, a2, a3);
     unsigned short v = ((CResGFF *)a1)->ReadFieldWORD((unsigned int *)a2, "LoadScreenID", (int *)&a3, 0);
     this->loadScreenId = v;
     return 1;
