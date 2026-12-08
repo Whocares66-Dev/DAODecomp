@@ -3,6 +3,7 @@
 #include "GUI/ChampionshipScoreboardEntry.h"
 #include "SmartData/TokenManager.h"
 #include "ECBase/ECDynArrayOps.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 Messages::ClassInfo GUI::GUIChampionshipScoreboard::s_classInfo = {-1, 0};
 
@@ -48,8 +49,6 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 // FUNCTION: 0x0072C680 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x0072C6A0 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 // FUNCTION: 0x0072C6D0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::GetValue
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()

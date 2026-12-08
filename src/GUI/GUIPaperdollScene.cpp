@@ -389,6 +389,7 @@ template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigne
 #include "CreatureProperty.h"
 #include "ItemIteratorHandle.h"
 #include <tinyxml.h>
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
@@ -1763,8 +1764,6 @@ void GUI::GUIPaperdoll::Update(float dt)
 }
 
 // FUNCTION: 0x007B5170 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
 {

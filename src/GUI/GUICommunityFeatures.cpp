@@ -29,6 +29,7 @@
 #include "SelectScreenshotMessage.h"
 #include "UnselectAllScreenshotsMessage.h"
 #include "UploadSelectedScreenshotsMessage.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 
@@ -1326,8 +1327,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::FilterScreenshotListMessag
     ApplyFilter(message.filterType);
     return true;
 }
-
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 template <class A>
 ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)

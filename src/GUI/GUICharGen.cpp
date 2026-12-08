@@ -63,6 +63,7 @@ unsigned int CharGenUpdateBeardMessage::GetType::s_guard;
 #include "SmartData/CustomPolicyHelpers/MemberSetterFunctor.h"
 #include "SmartData/AttributeFormatters.h"
 #include "String/String.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 extern "C" void _ReadWriteBarrier();
 
@@ -2332,8 +2333,6 @@ static __forceinline AppearanceSliders *ConfigureAndAppendSlider(
     }
     return arr;
 }
-
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
 {

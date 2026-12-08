@@ -39,6 +39,7 @@ unsigned int ErrorResultMessage::GetType::s_guard;
 #include "Eclipse/IGraphicsInternal.h"
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 #undef GetClassInfo
 #undef RegisterClass
 
@@ -1249,8 +1250,6 @@ SmartData::SmartObject *GUI::GUIScene::Clone()
 {
     return new GUIScene(*this);
 }
-
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 template <class A>
 ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)

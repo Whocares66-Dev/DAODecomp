@@ -326,6 +326,7 @@ unsigned int GUI::ForceInventoryRefreshMessage::GetType::s_guard;
 #include "SmartData/Attribute.h"
 #include "Ability.h"
 #include "CCObject.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 unsigned int CycleFullScreenGUILeftMessage::GetType::s_guard;
 unsigned int CycleFullScreenGUIRightMessage::GetType::s_guard;
@@ -3962,8 +3963,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::DialogBoxClosedMessage 
 // From
 // src/GUI/0x0060FEA0_GUI_DragonAgeGUISystem_RegisterHandler_HideGUIScreenMessage.cpp
 // FUNCTION: 0x0060FC50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 template <class A>
 ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)

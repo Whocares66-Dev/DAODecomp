@@ -115,6 +115,7 @@ void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 #include <time.h>
 #include <sstream>
 #include "AbilityInstance.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -240,8 +241,6 @@ bool ContentManager::OpenRedeemCodePage()
 // FUNCTION: 0x004A97D0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x004A97F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
-
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 {
