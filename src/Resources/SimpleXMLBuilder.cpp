@@ -81,7 +81,7 @@ XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()
 }
 
 // FUNCTION: 0x00852280
-void XMLParser2::SimpleXMLBuilder::EndElement(unsigned short *name)
+void XMLParser2::SimpleXMLBuilder::EndElement(const wchar_t *name)
 {
     XMLBuilderBase::EndElement(name);
     if (!stack.empty())
@@ -101,8 +101,8 @@ XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(ECBase::ECString *arg1, bool arg2
 }
 
 // FUNCTION: 0x00852370
-void XMLParser2::SimpleXMLBuilder::StartElement(unsigned short *name, unsigned short **attributes)
+void XMLParser2::SimpleXMLBuilder::StartElement(const wchar_t *name, const wchar_t **attributes)
 {
-    stack.push_back(reinterpret_cast<const wchar_t *>(name));
+    stack.push_back(name);
     XMLBuilderBase::StartElement(name, attributes);
 }

@@ -22,9 +22,9 @@ class XMLBuilderBase : public IBuilder
     // sets itself as the user data and installs the three static callbacks
     explicit XMLBuilderBase(IXMLParser *source);
 
-    virtual void StartElement(unsigned short *name,
-                              unsigned short **attrs); // 0x008525E0: builds XMLAttributes
-    virtual void EndElement(unsigned short *name);     // 0x00852410
+    virtual void StartElement(const wchar_t *name,
+                              const wchar_t **attrs); // 0x008525E0: builds XMLAttributes
+    virtual void EndElement(const wchar_t *name);     // 0x00852410
     virtual void CharacterData(const wchar_t *text,
                                int count); // 0x00852530: into a WideStringStream
     // slots 4-6: empty here (folded with Stub::NoOp_8 0x00738C90 and Stub::NoOp_4
@@ -39,10 +39,10 @@ class XMLBuilderBase : public IBuilder
     {
     }
 
-    static void __cdecl StartElementCallback(void *userData, unsigned short *name,
-                                             unsigned short **attrs); // 0x008523F0
+    static void __cdecl StartElementCallback(void *userData, const wchar_t *name,
+                                             const wchar_t **attrs); // 0x008523F0
     static void __cdecl EndElementCallback(void *userData,
-                                           unsigned short *name); // 0x005076E0
+                                           const wchar_t *name); // 0x005076E0
     static void __cdecl CharacterDataCallback(void *userData, const wchar_t *text,
                                               int count); // 0x00472490
 

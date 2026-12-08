@@ -1038,7 +1038,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(void *attributeMap)
 }
 
 // FUNCTION: 0x00580D60
-void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
+void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t *name)
 {
     if (_wcsicmp(reinterpret_cast<const wchar_t *>(name), L"Meta") == 0)
     {
@@ -1182,7 +1182,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::M
 }
 
 // FUNCTION: 0x005812B0
-void GraphicsStructures::MeshBuilderXML2::StartElement(unsigned short *element, unsigned short **attributeList)
+void GraphicsStructures::MeshBuilderXML2::StartElement(const wchar_t *element, const wchar_t **attributeList)
 {
     const wchar_t *name = reinterpret_cast<const wchar_t *>(element);
     const wchar_t **attributes = (const wchar_t **)attributeList;
