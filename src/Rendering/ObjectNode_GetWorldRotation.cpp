@@ -314,7 +314,7 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *ot
 void GraphicsStructures::ObjectNode::GetWorldMatrix(void *matrix16)
 {
     owner->EnsureTransformsUpdated();
-    __m128 *src = (__m128 *)((char *)this + 0x60);
+    __m128 *src = (__m128 *)&worldMatrix;
     __m128 *out = (__m128 *)matrix16;
     out[0] = src[0];
     out[1] = src[1];
@@ -401,7 +401,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindNodeByName(c
     {
         return 0;
     }
-    if (GetName()->EqualsNoCase(*(ECBase::ECString *)name))
+    if (GetName()->EqualsNoCase(*name))
     {
         return this;
     }
@@ -569,7 +569,7 @@ void GraphicsStructures::ObjectNode::BakeWorldPlacement()
     p.y = 0.0f;
     p.z = 0.0f;
     p.w = 1.0f;
-    self->GetWorldTranslation((float *)&p);
+    self->GetWorldTranslation(&p.x);
 
     inv = (p.w != 0.0f) ? 1.0f / p.w : 1.0f;
     c.x = inv * p.x;
@@ -756,7 +756,7 @@ copyA2:
 }
 
 // FUNCTION: 0x0055EC80
-bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int mode)
+bool GraphicsStructures::ObjectNode::ApplyMorph(Morph *morph, bool highLod, int mode)
 {
     ObjectNodeBlueprint *volatile *vbp = (ObjectNodeBlueprint **)&blueprint;
     restTranslation.v = (*vbp)->translation.v;
@@ -767,7 +767,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int m
     localRotation.w = bq->rotation.w;
 
     ECBase::ECString *p = bq->GetAddress_0xC0();
-    Morph::NodeInfo *nodeInfo = ((Morph *)morph)->nodes.FindOrDefault(*p);
+    Morph::NodeInfo *nodeInfo = morph->nodes.FindOrDefault(*p);
 
     int m = mode;
     if (m < 0)

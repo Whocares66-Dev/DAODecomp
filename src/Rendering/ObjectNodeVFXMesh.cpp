@@ -975,14 +975,14 @@ GraphicsStructures::ObjectNodeVFXMesh::~ObjectNodeVFXMesh()
 }
 
 // FUNCTION: 0x0055B540
-bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *morph, bool highLod, int mode)
+bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(Morph *morph, bool highLod, int mode)
 {
     bool result = ObjectNode::ApplyMorph(morph, highLod, mode);
     ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     if (meshBlueprint->boundingShape != 0)
     {
         const ECBase::ECString *key = meshBlueprint->GetAddress_0xC0();
-        Morph::NodeInfo *info = static_cast<Morph *>(morph)->nodes.FindOrDefault(*key);
+        Morph::NodeInfo *info = morph->nodes.FindOrDefault(*key);
         switch (mode)
         {
         case 0:
