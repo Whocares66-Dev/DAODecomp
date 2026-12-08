@@ -57,6 +57,29 @@ def third_party(*parts):
     return here
 
 
+# Open-source headers the game's code includes, from the ignored third_party/src (BUILD.md section 4; fetched by
+# tools/third_party/fetch_sources.py), in search order: TinyXML 2.5.3, then EASTL. For EASTL, EABase from the 2016
+# EASTL tree comes first (it shadows the 2010 tree's older EABase), then the 2010 EASTL tree (vector, list, string, the
+# fixed containers), then the 2016 tree for the headers the 2010 one lacks (vector_map.h).
+_EASTL_2010 = ("eastl-b76917f2a8e6", "EASTL-b76917f2a8e6348a2dfd9068c4a2e5462ad31461")
+_EASTL_2016 = ("eastl-ef2dac0531b3", "EASTL-ef2dac0531b3cb2cc2a1ff68e5507adfb2579fbf")
+THIRD_PARTY_INCLUDE = (
+    ("tinyxml-2.5.3", "tinyxml"),
+    _EASTL_2016 + ("test", "packages", "EABase", "include", "Common"),
+    _EASTL_2010 + ("include",),
+    _EASTL_2016 + ("include",),
+)
+
+
+def third_party_include():
+    """The THIRD_PARTY_INCLUDE folders that are present (the one definition every compile and parse uses)."""
+    return [
+        p
+        for p in (third_party("src", *parts) for parts in THIRD_PARTY_INCLUDE)
+        if p.is_dir()
+    ]
+
+
 def check_work(default):
     # A source-job Codex CLI runs with only its draft directory writable.
     return Path(os.environ.get("DAO_CHECK_WORK") or default)

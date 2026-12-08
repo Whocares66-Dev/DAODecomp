@@ -448,7 +448,7 @@ def clang_vc8_args():
         daocheck.PHYSX / "SDKs" / "NxCharacter" / "include",
     ] + [
         d
-        for d in (list(daocheck.FMOD_INCLUDE) + list(daocheck.TINYXML_INCLUDE))
+        for d in (list(daocheck.FMOD_INCLUDE) + list(daocheck.THIRD_PARTY_INCLUDE))
         if d.exists()
     ]
     args = [

@@ -85,11 +85,10 @@ FMOD_INCLUDE = [
     for p in (FMOD / "api" / "inc", FMOD / "fmoddesignerapi" / "api" / "inc")
     if p.is_dir()
 ]
-# TinyXML 2.5.3 as the game builds it (BUILD.md section 4: third_party/src, not committed): the engine's XML code
-# includes its real <tinyxml.h>; the library itself is linked from third_party/built
-TINYXML_INCLUDE = [
-    p for p in (daodb.third_party("src", "tinyxml-2.5.3", "tinyxml"),) if p.is_dir()
-]
+# Open-source headers from third_party/src (BUILD.md section 4, not committed): TinyXML 2.5.3 (the engine's XML code
+# includes its real <tinyxml.h>; the library itself is linked from third_party/built) and EASTL/EABase (FESL's
+# containers), in daodb.THIRD_PARTY_INCLUDE's order
+THIRD_PARTY_INCLUDE = daodb.third_party_include()
 # /Ob1: only functions marked inline (or defined in a class body) are inlined. The game's expat was built so
 # (addr-lib-agent, 2026-11-20: 222 of 257 functions by bytes, /O2 alone fewer); 400 matched files checked identical
 # under it, and 2 deferred functions matched only with it.

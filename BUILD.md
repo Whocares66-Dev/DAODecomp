@@ -187,6 +187,8 @@ Open-source libraries compiled into `DAOrigins.exe` are **never checked into git
 third_party/
   dl/       # Downloaded upstream archives & ezlcd SDK checkout
   src/      # Extracted untouched upstream sources (referenced by build scripts & headers)
+    eastl-b76917f2a8e6/
+    eastl-ef2dac0531b3/
     expat-1.95.7/
     ezlcd-g15ping/
     libjpeg-6b/
@@ -221,12 +223,31 @@ All 6 libraries are built with VC++ 2005 SP1 (flags in §3, plus the library-spe
 > - EZ LCD: the exe's wrapper (`lgLcdConnectContextExW`, `CEzLcdPage : CLCDManager`, virtual `CEzLcd`) is the Logitech G-series LCD SDK 3.x one (EX API); the g15ping fork is the older 1.x wrapper (no Ex API). No archive of the 3.x wrapper could be obtained (Logitech removed the LGS downloads), so the 4 differing functions stay.
 > - CRT: `libcmt` of KB971090 (identical to KB2538218's code; the SP1/RTM `libcmt` differs in 62 objects, and the exe agrees with KB971090 in 68 of 84 functions there against 26). The remaining differing names are mostly pairing noise (`_invoke_watson` exists twice in `invarg.obj`, the exe address is paired to both) plus `output.obj`/`open.obj` internals.
 
+### Header-Only Sources: EASTL and EABase
+
+FESL's containers are EA's open-source template library (BSD licence). Nothing is built from it; its headers are on the
+compile include path. Fetched by `python tools/third_party/fetch_sources.py` (downloads into `third_party/dl/eastl/`,
+checks the sha256, unpacks with `tools/third_party/extract.py`):
+
+| `third_party/src/` folder | Upstream | Archive URL | Archive SHA-256 | Used for |
+|---|---|---|---|---|
+| `eastl-b76917f2a8e6` | EASTL as published in 2010, commit `b76917f2a8e6348a2dfd9068c4a2e5462ad31461` | `https://github.com/paulhodge/EASTL/archive/b76917f2a8e6348a2dfd9068c4a2e5462ad31461.zip` | `c945cf669714ed11f7661788c26c87b4d856fd03b0139a84aee4742a2fdcc0d9` | `include/`: vector, list, string, fixed containers, red-black tree, hashtable, `fixed_string.h` |
+| `eastl-ef2dac0531b3` | EASTL 3.0, commit `ef2dac0531b3cb2cc2a1ff68e5507adfb2579fbf` | `https://github.com/electronicarts/EASTL/archive/ef2dac0531b3cb2cc2a1ff68e5507adfb2579fbf.zip` | `0afae761079e5f6a044295e0fc2f2b305f2ee79ff4fcd73c3f395ec97f76aad4` | EABase (`test/packages/EABase/include/Common`); `include/` for headers the 2010 tree lacks (`vector_map.h`) |
+
+Include order (`daodb.THIRD_PARTY_INCLUDE`, used by every compile and parse through `tools/pch_build.py`
+`include_dirs()`): after the repository's `include/` and the SDKs, TinyXML, then the 2016 tree's EABase (it shadows the
+older EABase inside the 2010 tree), the 2010 `include/`, and the 2016 `include/`. The committed subset in
+`include/EASTL` and `include/EABase` comes first and takes precedence; the `third_party` trees supply the headers it
+does not have. The FESL units configure EASTL on the compile line: `/DEASTL_USER_DEFINED_ALLOCATOR` in their
+`// FLAGS:` line (the allocator's members are FESL's own, out of line).
+
 > `third_party/src` and `third_party/built` are kept read-only (`attrib +R /S /D`) so a stray recursive delete fails; clear it with `attrib -R /S /D third_party\src third_party\built` before a rebuild.
 
 Helper build scripts in `tools/third_party/`:
 - `python tools/third_party/build.py` — builds `zlib`, `libjpeg`, `tinyxml`, and `expat` variants
 - `python tools/third_party/build_nxustream.py` — builds `nxustream2-2.8.1-O2Ob1.lib`
 - `python tools/third_party/build_ezlcd.py g15ping` — builds `ezlcd-g15ping-O2.lib` (and `O2Ob1`) with `/EHa`
+- `python tools/third_party/fetch_sources.py` — fetches and unpacks the EASTL/EABase header trees
 
 ---
 
