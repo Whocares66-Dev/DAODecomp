@@ -44,7 +44,7 @@ bool ItemFilterAccessories::Accept(CCObject *item)
 // FUNCTION: 0x0080E090
 bool ItemFilter::IsCraftingItem(CCObject *item)
 {
-    return static_cast<CCItem *>(item)->tagText.Find(L"_im_cft", 0) == 3;
+    return (item)->tagText.Find(L"_im_cft", 0) == 3;
 }
 
 // From src/GUI/0x0080E0C0_ItemFilterOther_Accept.cpp
