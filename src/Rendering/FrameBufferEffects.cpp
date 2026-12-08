@@ -1294,7 +1294,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
     unsigned int size = (unsigned int)res->Size();
     void *data = res->Data();
     Gff4::ImageView view(data, size);
-    if (data != 0 && size > 0x1c && ((int *)data)[0] == 0x20464647 && ((int *)data)[1] == 0x302e3456)
+    if (data != 0 && size > 0x1c && view.data->magic == 0x20464647 && view.data->version == 0x302e3456)
     {
         Gff4::StructReader reader;
         view.GetRootStructReader(&reader);
@@ -1318,7 +1318,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
                 int idx = *(int *)(reader.dataPtr + g->offset);
                 if (idx != -1)
                 {
-                    SetList(list, (char *)((int)reader.image + idx + *(int *)((char *)reader.image + 0x18)),
+                    SetList(list, (char *)((int)reader.image + idx + reader.image->dataOffset),
                             reader.image, reader.imageSize, *(unsigned short *)&g->typeWord);
                     if (list.base != 0)
                     {
