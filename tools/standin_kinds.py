@@ -237,6 +237,10 @@ def census(splits=name_splits.OUTPUT):
     }
 
 
+# an out-of-class definition `struct Outer::Name {` / `struct Outer::Name : Base {`
+OUT_OF_CLASS = re.compile(r"\b(?:struct|class|union)\s+((?:\w+::)+\w+)\s*(?:\{|:(?!:))")
+
+
 def local_types(text):
     """[qualified name] of every class, struct or union the .cpp text defines (inside functions too)."""
     import header_spans
@@ -261,17 +265,27 @@ def _header_types():
 def local_type_kinds(texts):
     """{kind: {file: [items]}} for 'duplicate local type' and 'local overlay type'; texts = {rel: .cpp text}."""
     defs = {rel: sorted(set(local_types(t))) for rel, t in texts.items()}
+    # `struct Outer::Name {` completes the nested type Outer declares (`struct Name;` in its header): a definition,
+    # not a copy of another class, so it is compared by its qualified name instead of its last part
+    completed = {rel: set(OUT_OF_CLASS.findall(classdb.strip(t))) for rel, t in texts.items()}
+
+    def key(rel, n):
+        done = any(n == q or n.endswith("::" + q) for q in completed[rel])
+        return n if done else n.split("::")[-1]
+
     where = defaultdict(set)
     for rel, names in defs.items():
         for n in names:
-            where[n.split("::")[-1]].add(rel)
+            where[key(rel, n)].add(rel)
     header = _header_types()
     out = {k: defaultdict(list) for k in ("duplicate local type", "local overlay type")}
     for rel, names in defs.items():
         code = classdb.strip(texts[rel])
-        for short in sorted({n.split("::")[-1] for n in names}):
-            if len(where[short]) > 1 or short in header:
-                out["duplicate local type"][rel].append(short)
+        keys = {key(rel, n) for n in names}
+        for k in sorted(keys):
+            if len(where[k]) > 1 or ("::" not in k and k in header):
+                out["duplicate local type"][rel].append(k.split("::")[-1])
+        for short in sorted({k.split("::")[-1] for k in keys}):
             cast = re.compile(
                 r"\(\s*(?:const\s+)?(?:struct\s+|class\s+)?(?:\w+::)*%s\s*\*+\s*\)"
                 r"|reinterpret_cast\s*<\s*(?:const\s+)?(?:\w+::)*%s\s*\*" % (short, short)
