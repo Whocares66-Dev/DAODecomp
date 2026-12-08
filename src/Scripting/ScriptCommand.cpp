@@ -14428,25 +14428,23 @@ int ScriptCommand::SETCREATUREPROPERTY(int, int)
     int flag = 1;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return Scripting::VMError::StackUnderflow;
-    char *creature = (char *)g_clientExoApp->GetCreatureById(objId);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(objId);
     if (creature == 0)
         return 0;
-    SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-        *attr = (SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                      SmartData::ObserverNotification> *)(creature + 0x7c4);
+    SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *attr = &creature->stats;
     if (attr->Get() == 0)
         return 0;
     switch (flag)
     {
     case ScriptConst::PROPERTY_VALUE_TOTAL:
     case ScriptConst::PROPERTY_VALUE_BASE:
-        ((CCCreatureStats *)attr->Get())->SetBase(value, f, 1);
+        attr->Get()->SetBase(value, f, 1);
         return 0;
     case ScriptConst::PROPERTY_VALUE_CURRENT:
-        ((CCCreatureStats *)attr->Get())->SetCurrent(value, f, 1);
+        attr->Get()->SetCurrent(value, f, 1);
         return 0;
     case ScriptConst::PROPERTY_VALUE_MODIFIER:
-        ((CCCreatureStats *)attr->Get())->SetModifier(value, f, 1);
+        attr->Get()->SetModifier(value, f, 1);
         return 0;
     }
     return 0;
@@ -14644,11 +14642,10 @@ int ScriptCommand::GETITEMMATERIALTYPE(int, int)
     int value = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *item = g_clientExoApp->GetItemById(id);
+    CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification> *)((char *)item + 0x4fc))
-                    ->Get();
+        value = item->materialType
+                    .Get();
     if (g_pVirtualMachine->StackPushInteger(value) != 0)
         return 0;
     return Scripting::VMError::StackOverflow;
@@ -14683,13 +14680,10 @@ int ScriptCommand::GETITEMMATERIALPROGRESSION(int, int)
     int result = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *item = g_clientExoApp->GetItemById(id);
+    CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
     {
-        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification> *attr =
-            (SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)item + 0x50c);
+        SmartData::Attribute<int> *attr = &item->materialProgression;
         result = attr->Get();
     }
     if (g_pVirtualMachine->StackPushInteger(result) != 0)
@@ -15126,12 +15120,11 @@ int ScriptCommand::GETTACTICTARGETTYPE(int, int)
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
     idx = idx - 1;
-    void *e = PartyTactics::EntryOf(obj, idx);
+    PartyTacticEntry *e = PartyTactics::EntryOf(obj, idx);
     if (e != 0)
     {
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification> *)((char *)e + 0x68))
-                    ->Get();
+        value = e->target
+                    .Get();
     }
     int r = g_pVirtualMachine->StackPushInteger(value);
     return r != 0 ? 0 : Scripting::VMError::StackOverflow;
@@ -15149,12 +15142,11 @@ int ScriptCommand::GETTACTICTARGETOBJECT(int, int)
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
     idx = idx - 1;
-    void *entry = PartyTactics::EntryOf(obj, idx);
+    PartyTacticEntry *entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0)
     {
-        value = (int)((SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> *)((char *)entry + 0x78))
-                    ->Get();
+        value = (int)entry->targetId
+                    .Get();
     }
     return g_pVirtualMachine->StackPushObject(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -15171,12 +15163,11 @@ int ScriptCommand::GETTACTICCONDITION(int, int)
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
     idx = idx - 1;
-    void *entry = PartyTactics::EntryOf(obj, idx);
+    PartyTacticEntry *entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0)
     {
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification> *)((char *)entry + 0x88))
-                    ->Get();
+        value = entry->condition
+                    .Get();
     }
     if (g_pVirtualMachine->StackPushInteger(value) != 0)
         return 0;
@@ -15195,14 +15186,11 @@ int ScriptCommand::GETTACTICCONDITIONOBJECT(int, int)
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
     idx = idx - 1;
-    void *entry = PartyTactics::EntryOf(obj, idx);
+    PartyTacticEntry *entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0)
     {
-        SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification> *attr =
-            (SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)entry + 0x98);
-        value = (int)attr->Get();
+        SmartData::Attribute<unsigned int> *attr = &entry->conditionId;
+        value = attr->Get();
     }
     if (g_pVirtualMachine->StackPushObject(value) != 0)
         return 0;
@@ -15221,11 +15209,10 @@ int ScriptCommand::GETTACTICCOMMAND(int, int)
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
     idx = idx - 1;
-    void *entry = PartyTactics::EntryOf(obj, idx);
+    PartyTacticEntry *entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0)
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification> *)((char *)entry + 0xa8))
-                    ->Get();
+        value = entry->command
+                    .Get();
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
@@ -15488,9 +15475,8 @@ int ScriptCommand::SETAUTOLEVELUP(int, int)
     if (creature != 0)
     {
         CCCreatureStats *stats =
-            ((SmartData::Attribute<CCCreatureStats *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                   SmartData::ObserverNotification> *)((char *)creature + 0x7c4))
-                ->Get();
+            creature->stats
+                .Get();
         if (stats != 0)
             stats->ForScript_SetAutoLevelUp(value);
     }
@@ -15598,11 +15584,10 @@ int ScriptCommand::GETITEMVALUE(int, int)
     int value = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *item = g_clientExoApp->GetItemById(id);
+    CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
-        value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification> *)((char *)item + 0x5a8))
-                    ->Get();
+        value = item->cost
+                    .Get();
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
@@ -15614,7 +15599,7 @@ int ScriptCommand::ISITEMIRREMOVABLE(int, int)
     unsigned int result = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *item = g_clientExoApp->GetItemById(id);
+    CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
     {
         result = static_cast<CCItem *>(item)->irremovable.Get();
@@ -15762,9 +15747,8 @@ int ScriptCommand::CANUSECONDITIONEDABILITY(int, int)
     if (creature != 0)
     {
         CCCreatureStats *stats =
-            ((SmartData::Attribute<CCCreatureStats *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                   SmartData::ObserverNotification> *)((char *)creature + 0x7c4))
-                ->Get();
+            creature->stats
+                .Get();
         value = (stats->ForScript_CanUseConditionedAbility(a, b, 0) == 1);
     }
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
