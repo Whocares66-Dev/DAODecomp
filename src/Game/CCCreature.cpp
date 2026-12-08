@@ -8288,24 +8288,24 @@ void CCCreature::SteerDrive(float heading, float a, float b, unsigned int flag)
         g_clientExoApp->GetParty()->FlipFormationSide();
     }
     CurrentActionQueue *p = currentActionQueue;
-    int *node = (int *)p->command;
-    if (node != 0 && ((char *)node)[2] == '!')
+    Command *node = p->command;
+    if (node != 0 && node->type == '!')
     {
         Core::ListQueue<SubAction *> *list = &p->subActions;
         ECBase::ECList<SubAction *>::Cursor pr;
-        int *cur = *(int **)list->GetFirst(&pr);
+        SubAction *cur = *list->GetFirst(&pr);
         CDataArrays *arr;
         if (pr.second != true)
             return;
         for (;;)
         {
-            if (cur != 0 && *cur == 0x10)
+            if (cur != 0 && cur->type == 0x10)
             {
-                arr = (CDataArrays *)cur[7];
+                arr = cur->data;
                 if (arr != 0)
                     break;
             }
-            cur = *(int **)list->GetNext_0xC(&pr);
+            cur = *list->GetNext_0xC(&pr);
             if (pr.second != true)
                 return;
         }
