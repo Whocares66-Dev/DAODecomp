@@ -291,11 +291,6 @@ void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
 
-static bool GetGraphicsOption(SmartData::Attribute<bool> &option)
-{
-    return option.Get();
-}
-
 #include <windows.h>
 #include <string.h>
 #include "Multithreading/Mutex.h"
@@ -1838,7 +1833,7 @@ bool EclipseGame::InitializeGraphics()
         g_graphics->IsFullScreen();
         b30 = (EngineServices::Get()->GetByte_0xE4() == 0);
         opts = g_ClientOptions;
-        d410 = GetGraphicsOption(opts->fullScreen);
+        d410 = opts->fullScreen.Get();
         iStack44 = opts->resolutionWidth.Get();
         iVar6 = opts->resolutionHeight.Get();
         if (static_cast<unsigned int>(screenWidth) > 0)
@@ -1862,9 +1857,9 @@ bool EclipseGame::InitializeGraphics()
         SetGraphicsDetailLevel(iVar7);
         iVar7 = opts->texturePack.Get();
         ::SetTextureQuality(iVar7);
-        uVar3 = GetGraphicsOption(opts->debugOptions.enableDefaultPoolTextures);
+        uVar3 = opts->debugOptions.enableDefaultPoolTextures.Get();
         static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetIgnoreVoicePosition(uVar3);
-        uVar3 = GetGraphicsOption(opts->debugOptions.enableCharacterLightRig);
+        uVar3 = opts->debugOptions.enableCharacterLightRig.Get();
         g_graphics->SetFlag_0xC7(uVar3);
         ECBase::ECString name(*opts->debugOptions.defaultSubmissionQueue.GetValueAddress());
         g_graphics->SetString_0xD0(name);
@@ -1891,11 +1886,11 @@ bool EclipseGame::InitializeGraphics()
         {
             GetEclipseGame()->CreateScenes();
             D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->vfunction8();
-            d410 = GetGraphicsOption(opts->debugOptions.enableAnimation);
+            d410 = opts->debugOptions.enableAnimation.Get();
             static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetFlag_BF7B74(d410);
-            d410 = GetGraphicsOption(opts->debugOptions.enableFullPixelShaders);
+            d410 = opts->debugOptions.enableFullPixelShaders.Get();
             static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetSimplePixelShaders(!d410);
-            if (GetGraphicsOption(opts->debugOptions.enableAdaptiveLod))
+            if (opts->debugOptions.enableAdaptiveLod.Get())
             {
                 EC::ChunkManager::SetGlobalFlags(1);
             }
@@ -1903,9 +1898,9 @@ bool EclipseGame::InitializeGraphics()
             {
                 EC::ChunkManager::ClearGlobalFlags(1);
             }
-            d410 = GetGraphicsOption(opts->enableFrameBufferEffects);
+            d410 = opts->enableFrameBufferEffects.Get();
             static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetFrameEffectsEnabled(d410);
-            d410 = GetGraphicsOption(opts->debugOptions.forceTextureMemoryLimit);
+            d410 = opts->debugOptions.forceTextureMemoryLimit.Get();
             TexManager::TextureManager::Get()->SetFlag_0xA9(d410, 0);
             return true;
         }
