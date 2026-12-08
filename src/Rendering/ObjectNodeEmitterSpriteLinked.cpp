@@ -177,7 +177,7 @@ void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *positio
             (float)(a * 6.103701889514923e-05 - 1.0) * params.initialRotationSpeedRange + params.initialRotationSpeed;
         p->scale =
             (float)((float)(int)((seed >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) * params.scaleRange + 1.0f;
-        Birth(p->position.m128_f32, position, direction, false);
+        Birth(&p->position, position, direction, false);
         float local_10[4];
         local_10[0] = 0.0f;
         local_10[1] = 0.0f;
@@ -313,7 +313,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *
         p->scale = (float)((float)(int)((ParticleRandomSeedRibbon >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) *
                        self->params.scaleRange +
                    1.0;
-        Birth(p->position.m128_f32, position, direction, false);
+        Birth(&p->position, position, direction, false);
         Quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
         worldMatrix.ToQuaternion(&q.x, owner->GetScale());
         if ((emitterBlueprint->flags130 & 1) != 0)
