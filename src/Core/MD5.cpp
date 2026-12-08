@@ -180,10 +180,10 @@ void MD5::Final()
 
 // From src/Core/0x004E41A0_MD5_HashString.cpp
 // FUNCTION: 0x004E41A0
-void MD5::HashString(WString *s, unsigned char *out)
+void MD5::HashString(const ECBase::ECString *s, unsigned char *out)
 {
     Init();
-    const ECBase::ECString *str = reinterpret_cast<const ECBase::ECString *>(s);
+    const ECBase::ECString *str = s;
     Update(reinterpret_cast<unsigned char *>(const_cast<char *>(str->ToNarrow().c_str())), str->size());
     Final();
     for (unsigned int i = 0; i < 16; i++)
