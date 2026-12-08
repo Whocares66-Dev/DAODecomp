@@ -2766,7 +2766,7 @@ void CCObject::EventHandler(int event, int a, void *data, int b, int c)
             }
             if (event == 5)
             {
-                AddEffect(data);
+                AddEffect(static_cast<CGameEffect *>(data));
                 return;
             }
             if (event == 0xe)
