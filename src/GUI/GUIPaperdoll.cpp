@@ -3665,7 +3665,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *structReader, boo
             _ReadWriteBarrier(); // as above
             for (unsigned int i = 0; i < StringCount(names2, valid2); ++i)
             {
-                if ((names2.*readString)i.size() > 0)
+                if ((names2.*readString)(i).size() > 0)
                     morphRecipe->names2[i] = (names2.*readString)(i);
             }
         }
