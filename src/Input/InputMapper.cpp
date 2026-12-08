@@ -143,14 +143,14 @@ InputMapper *InputMapper::Get()
 }
 
 // FUNCTION: 0x0087D480
-unsigned int InputMapper::AddEntry(InputWord *word, unsigned int *state, ECBase::ECString *text, bool *flag)
+unsigned int InputMapper::AddEntry(InputWord *word, InputWord *state, ECBase::ECString *text, bool *flag)
 {
     InputWord index;
     BindingMap::Tree *mappings = &byKeyWithModifiers.entries;
-    KeyWord key(&word->value, state);
+    KeyWord key(&word->value, &state->value);
     if (*flag)
     {
-        key = KeyWord(&word->StripModifiers(&index)->value, state);
+        key = KeyWord(&word->StripModifiers(&index)->value, &state->value);
         mappings = &byKeyWithoutModifiers.entries;
     }
     unsigned int count = texts.size();

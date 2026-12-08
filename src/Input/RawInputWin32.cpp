@@ -35,7 +35,7 @@ struct AxisTemps
 inline const unsigned int *AxisWord(AxisTemps &t, unsigned int axis)
 {
     t.w.MakeAxis(&axis);
-    return (const unsigned int *)t.s.CopyDword(&t.w.value);
+    return (const unsigned int *)t.s.CopyDword(&t.w);
 }
 
 #define BTN(n)                                                                                                         \
@@ -759,7 +759,7 @@ void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *param_1)
                                     unsigned int word0 = scan->dwOfs;
                                     InputWord kw;
                                     param_1->push_back(
-                                        ECInput::Event(kw.MakeKeyboard(&word0, &mask), &st.value, scan->dwTimeStamp, scan->dwSequence));
+                                        ECInput::Event(kw.MakeKeyboard(&word0, &mask), &st, scan->dwTimeStamp, scan->dwSequence));
                                 }
                                 else
                                 {

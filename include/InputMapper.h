@@ -84,7 +84,7 @@ class InputMapper
     static void BuildKeyNames();                                                                        // 0x00882680
     static WStringMap<unsigned int> s_keyCodesByName;                                                   // 0x00C3B7D4
     static InputMapper *Get();                                                                          // 0x0087D320
-    unsigned int AddEntry(InputWord *word, unsigned int *state, ECBase::ECString *text, bool *flag); // 0x0087D480
+    unsigned int AddEntry(InputWord *word, InputWord *state, ECBase::ECString *text, bool *flag); // 0x0087D480
     void CollectMessages(ECBase::ECList<unsigned int> *entries,
                          std::vector<Messages::Message *> *out); // 0x0087C950
     void Dispatch();                                             // 0x0087D690

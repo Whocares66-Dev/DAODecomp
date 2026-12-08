@@ -58,10 +58,11 @@ ECBase::ECString Eclipse::GroupedInputMappings::GroupedInputs::GetName()
 }
 
 // FUNCTION: 0x00892820
-void Eclipse::GroupedInputMappings::AddMapperEntry(const InputWord &key, const InputWord &state,
+void Eclipse::GroupedInputMappings::AddMapperEntry(const unsigned int &key, const unsigned int &state,
                                                    const ECBase::ECString &text, const bool &flag)
 {
-    InputMapper::Get()->AddEntry(const_cast<InputWord *>(&key), const_cast<unsigned int *>(&state.value),
+    InputMapper::Get()->AddEntry(const_cast<InputWord *>(reinterpret_cast<const InputWord *>(&key)),
+                                 const_cast<InputWord *>(reinterpret_cast<const InputWord *>(&state)),
                                  const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
 }
 
@@ -912,7 +913,7 @@ inline Messages::ClassInfo *Eclipse::GroupedInputMappings::GetClassInfo()
 }
 
 // FUNCTION: 0x00894BB0
-void Eclipse::GroupedInputMappings::AddMapping(const ECBase::ECString &name, unsigned int *state,
+void Eclipse::GroupedInputMappings::AddMapping(const ECBase::ECString &name, InputWord *state,
                                                const ECBase::ECString &text, const bool &flag)
 {
     InputWord key;

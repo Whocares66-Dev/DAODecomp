@@ -6,8 +6,8 @@
 #include "Renderer/GTextureD3D9Impl.h"
 
 // FUNCTION: 0x00880520
-ECInput::Event::Event(InputWord *word, unsigned int *state, unsigned int timestamp, unsigned int sequence)
-    : key(&word->value, state)
+ECInput::Event::Event(InputWord *word, InputWord *state, unsigned int timestamp, unsigned int sequence)
+    : key(&word->value, &state->value)
 {
     this->timestamp = timestamp;
     this->sequence = sequence;
