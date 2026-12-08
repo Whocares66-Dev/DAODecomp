@@ -620,7 +620,7 @@ TintBlock::TintBlock()
 // FUNCTION: 0x00748370
 void AppearanceCache::AppearanceEntry::Load()
 {
-    C2DASource *table = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(2));
+    C2DASource *table = g_rules->gdaStore->FindTable(2);
     if (table != 0)
     {
         unsigned k = key;
@@ -719,7 +719,7 @@ int CAppearance::GetSlotSoundMatType(unsigned int slot)
 // FUNCTION: 0x00748630
 C2DASource *CAppearance::HeadVariationTable(unsigned char part)
 {
-    unsigned int table;
+    int table;
     C2DASource *result = 0;
     if (part < 6)
     {
@@ -740,7 +740,7 @@ C2DASource *CAppearance::HeadVariationTable(unsigned char part)
             break;
         }
         unsigned short type = appearanceType;
-        if (g_rules->GetInt(2, type, column, (int *)&table))
+        if (g_rules->GetInt(2, type, column, &table))
         {
             GdaStore *store = g_rules->gdaStore;
             result = store->FindTable(table);
