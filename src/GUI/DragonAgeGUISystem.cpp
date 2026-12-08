@@ -3898,17 +3898,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &me
     return true;
 }
 
-inline void *StopDraggingType()
-{
-    typedef struct GUI::StopDraggingMessage::GetType TypeGuard;
-    if ((TypeGuard::s_guard & 1) == 0)
-    {
-        TypeGuard::s_guard |= 1;
-        GUI::StopDraggingMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &GUI::StopDraggingMessage::s_classInfo;
-}
-
 // From src/GUI/0x0060FAC0_GUI_DragonAgeGUISystem_HideAndUnstack.cpp
 // FUNCTION: 0x0060FAC0
 void GUI::DragonAgeGUISystem::HideAndUnstack(int sceneId)

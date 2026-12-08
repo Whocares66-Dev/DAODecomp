@@ -45,11 +45,6 @@ void __stdcall ChooseBehaviorFlags(CreationParameters *, D3DCAPS9 *);
 
 } // namespace D3DDriver
 
-static inline IDirect3D9 *AsD3D9(IDirect3D9 * raw)
-{
-    return raw;
-}
-
 namespace D3DDriver
 {
 // FUNCTION: 0x00865370
