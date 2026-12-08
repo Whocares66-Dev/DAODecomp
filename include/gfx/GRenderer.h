@@ -341,6 +341,7 @@ class GRenderer : public GRefCountBase<GRenderer>
         UInt Triangles;
         UInt Lines;
         UInt Primitives;
+        UInt Masks; // +0xC: ScaleformRenderer::GetRenderStats (0x00A205B0) stores a fourth counter here
 
         Stats()
         {

@@ -1184,7 +1184,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::EndNode()
 // From
 // src/Physics/0x005B03A0_GraphicsStructures_PHYToBlueprintBuilder_PHYToBlueprintBuilder.cpp
 // FUNCTION: 0x005B03A0
-GraphicsStructures::PHYToBlueprintBuilder::PHYToBlueprintBuilder() : data((void *)0), list(0)
+GraphicsStructures::PHYToBlueprintBuilder::PHYToBlueprintBuilder() : data(0), list(0)
 {
     shapeType = -1;
     jointType = -1;

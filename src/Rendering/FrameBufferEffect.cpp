@@ -2398,7 +2398,7 @@ void Renderer::FBRenderTargetResource::AdoptShared(Multithreading::SynchSafePoin
         {
             D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
             Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-            void *native = shared->Get()->GetNativeTexture();
+            Graphics::TextureInternal *native = shared->Get()->GetNativeTexture();
             renderTarget = dev->CreateTextureRenderTarget(native, 0, depthFormat);
             textureHandle = *shared;
             unsigned uVar4 = renderTarget->GetWidth();

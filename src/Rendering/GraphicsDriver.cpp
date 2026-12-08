@@ -45,9 +45,9 @@ void Graphics::GraphicsDriver::PresentSurfaceRect(SwapChain *swapChain, int left
 }
 
 // FUNCTION: 0x0053A820
-void Graphics::GraphicsDriver::ApplyViewport(void *object)
+void Graphics::GraphicsDriver::ApplyViewport(IViewport *viewport)
 {
-    static_cast<D3DDriver::D3DViewport *>(object)->Apply();
+    viewport->Apply();
 }
 
 // FUNCTION: 0x0053A830
@@ -217,19 +217,19 @@ D3DDriver::ShaderParameter *Graphics::GraphicsDriver::vfunction70(
 }
 
 // the exe folds this trivial body with bytes 33c0c3cccccc (0x004137B0)
-void *Graphics::GraphicsDriver::GetDevice()
+IDirect3DDevice9 *Graphics::GraphicsDriver::GetDevice()
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 33c0c3cccccc (0x004137B0)
-void *Graphics::GraphicsDriver::GetUmbraRenderer()
+Renderer::IUmbraRenderer *Graphics::GraphicsDriver::GetUmbraRenderer()
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes c20400cccccc (0x00455850)
-void Graphics::GraphicsDriver::DestroyUmbraRenderer(void *)
+void Graphics::GraphicsDriver::DestroyUmbraRenderer(Renderer::IUmbraRenderer *)
 {
 }
 

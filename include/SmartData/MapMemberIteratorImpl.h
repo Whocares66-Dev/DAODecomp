@@ -53,7 +53,7 @@ template <class T> class MapMemberIteratorImpl : public MemberIteratorImpl
         return valid;
     }
     virtual unsigned int GetKey();
-    virtual void *GetValue();
+    virtual IAttribute *GetValue();
     T *map;             // +0x04
     MapMemberCursor it; // +0x08
     bool valid;         // +0x10
@@ -79,7 +79,7 @@ template <class T> unsigned int MapMemberIteratorImpl<T>::GetKey()
     return m->defaultKey;
 }
 
-template <class T> void *MapMemberIteratorImpl<T>::GetValue()
+template <class T> IAttribute *MapMemberIteratorImpl<T>::GetValue()
 {
     T *m = map;
     if (valid != 0)

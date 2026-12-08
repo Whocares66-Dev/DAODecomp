@@ -32,7 +32,7 @@ extern const unsigned short DAT_00B58EA8;
 extern const unsigned int DAT_00B58E08;
 extern const unsigned int DAT_00B58E10;
 extern const unsigned int DAT_00B58E18;
-extern const unsigned char DAT_00B58E1C;
+extern const unsigned int DAT_00B58E1C;
 extern const unsigned int DAT_00B58E20;
 
 typedef ECBase::ECList<unsigned short>::Cursor ReceiveCursor;
@@ -339,8 +339,7 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
     if (payload != 0 && size > 0)
     {
 
-        ((unsigned char *)payload)[7] = ((unsigned char *)payload)[7] ^
-                                        ((((!primaryQueue.ids.empty()) << 6) ^ ((unsigned char *)payload)[7]) & 0x40);
+        static_cast<FrameHeader *>(payload)->moreQueued = !primaryQueue.ids.empty();
         static_cast<FrameHeader *>(payload)->type = t;
         unsigned char *bytes = (unsigned char *)payload;
         bytes[3] = (unsigned char)(sequence >> 8);

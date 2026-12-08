@@ -1200,9 +1200,9 @@ Vector3 *CSSubActionHandler::PlainApproachGoal(Vector3 *out, CCArea *area, CCCre
     __m128 scaled = d.v;
     _ReadWriteBarrier();
     d.v = _mm_add_ps(scaled, base);
-    ((float *)out)[0] = d.x;
-    ((float *)out)[1] = d.y;
-    ((float *)out)[2] = d.z;
+    out->x = d.x;
+    out->y = d.y;
+    out->z = d.z;
     double maxRadius = (double)minimum - distance;
     if (maxRadius < 0.5)
     {
@@ -1234,14 +1234,14 @@ Vector3 *CSSubActionHandler::PlainApproachGoal(Vector3 *out, CCArea *area, CCCre
 // FUNCTION: 0x007A3370
 void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, int ms, void *placement)
 {
-    char *pl = (char *)placement;
-    if (pl[1] != 0)
+    AnimationPlacement *pl = static_cast<AnimationPlacement *>(placement);
+    if (pl->hasTargetPosition)
     {
-        creature->SetRootMotionTargetPosition((__m128 *)(pl + 0x10));
+        creature->SetRootMotionTargetPosition((__m128 *)&pl->pos);
     }
-    if (pl[0] != 0)
+    if (pl->hasTargetYaw)
     {
-        creature->SetRootMotionTargetYaw(*(float *)(pl + 0x20));
+        creature->SetRootMotionTargetYaw(pl->targetYaw);
         CCCreature *iVar = creature->GetCreature();
         if (iVar != 0)
         {
@@ -1252,7 +1252,7 @@ void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, i
             iVar->movementController.SetDesiredFacing(&v.x);
         }
     }
-    int t = (int)(*(float *)(pl + 0x24) * (float)ms);
+    int t = (int)(pl->rootMotionDurationFraction * (float)ms);
     if (t < 0x65)
     {
         t = 0x65;
@@ -1521,8 +1521,7 @@ void __cdecl CSSubActionHandler::KeepWalkerOutOfConversation(CCCreature *__restr
     mp = creature->Movement();
     if (mp == 0 || mp->inTheWayState == 4)
         return;
-    GameModeDialog *dlg =
-        static_cast<GameModeDialog *>(((GameMode **)g_clientExoApp->gameModeController->modes)[4]);
+    GameModeDialog *dlg = static_cast<GameModeDialog *>(g_clientExoApp->gameModeController->modes[4]);
 
     float v = creature->PersonalSpace() * 2.0f;
     Math::Vector4f off;

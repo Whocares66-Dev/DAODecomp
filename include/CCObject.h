@@ -35,6 +35,7 @@ class Template;
 namespace Graphics
 {
 class IBaseObject;
+class ISceneInstance;
 }
 namespace GraphicsStructures
 {
@@ -134,7 +135,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position, int flag);
     virtual void RemoveFromArea();
     virtual short GetAction(unsigned int param_1);
-    virtual void AddToScene(void *scene);
+    virtual void AddToScene(Graphics::ISceneInstance *scene);
     virtual void ResetVisualState();
     virtual Graphics::IBaseObject *GetModelObject(); // slot 67, 0x0069A100: jmp to GetCurrentModel
     Graphics::IBaseObject *GetCurrentModel();        // 0x006958D0: the direct body, called by 49 sites

@@ -78,7 +78,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     void *GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *position);      // 0x0074F650
     virtual void RemoveFromArea();                               // slot 63, 0x00750A60
     virtual short GetAction(unsigned int param_1);               // slot 64, 0x0074C720
-    virtual void AddToScene(void *scene);                        // slot 65, 0x0074F7A0
+    virtual void AddToScene(Graphics::ISceneInstance *scene);                        // slot 65, 0x0074F7A0
     virtual int GetHealth();                                     // slot 72, 0x00750F50
     virtual void SetCurrentHealth(int value, int flag);          // slot 73, 0x0074E8E0
     virtual int GetMaxHealth();                                  // slot 74, 0x00750F60
@@ -110,8 +110,8 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual int LoadTemplate(const ResRef *resref, bool flag,
                              ECBase::ECString *tag);           // slot 112, 0x0074BFB0
     virtual void FinishLoad(unsigned int param_1); // slot 113, 0x007528D0
-    virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
-    virtual void SetLocString_0x590(unsigned char *record); // slot 115, 0x00750F00
+    virtual LocString *GetLocString_0x590();       // slot 114, 0x00750EF0
+    virtual void SetLocString_0x590(const LocString *record); // slot 115, 0x00750F00
     // ItemPossessor's slots (table +0x440)
     virtual CCItem *FindItemByTag(ECBase::ECString *tag);      // 0x0074CFA0
     virtual unsigned int GetOwnerId();           // shared body 0x007EBCF0

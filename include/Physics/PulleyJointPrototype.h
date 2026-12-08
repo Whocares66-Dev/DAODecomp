@@ -19,20 +19,13 @@ class PulleyJointPrototype : public JointPrototype
     unsigned int GetFlags() const;                          // 0x00830D40
 
   public:
-    struct Motor
-    {
-        float velocity;
-        float maxForce;
-        bool freeSpin;
-    };
-
     JointVec3 pulleyA;
     JointVec3 pulleyB;
     float distance;
     float stiffness;
     float ratio;
     unsigned int flags;
-    Motor motor;
+    JointMotor motor;
 };
 
 } // namespace Physics

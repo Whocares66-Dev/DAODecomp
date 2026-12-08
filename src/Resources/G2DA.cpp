@@ -330,8 +330,7 @@ bool G2DA::Load()
         }
         view = new Gff4::ImageView(res24.Data(), res24.Size());
         imageData = view;
-        if (view == 0 || view->data == 0 || view->size <= 0x1c || *(int *)view->data != 0x20464647 ||
-            ((int *)view->data)[1] != 0x302e3456)
+        if (view == 0 || !view->IsValid())
         {
             res24.Release();
             return false;

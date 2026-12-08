@@ -931,20 +931,6 @@ ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesNonComba
 
 ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesCombat(s_leafNamesCombatList, 7);
 
-struct StringArrayWords
-{
-    ECBase::ECString *volatile first;
-    ECBase::ECString *last;
-};
-
-static inline int StringArrayWordSize(StringArrayWords *w)
-{
-    ECBase::ECString *f = w->first;
-    if (f == 0)
-        return 0;
-    return (w->last - f);
-}
-
 // From src/Animation/0x00A6B5D0_MovementAnimController_UpdatePlayRate.cpp
 // FUNCTION: 0x00A6B5D0
 void MovementAnimController::UpdatePlayRate()
@@ -958,20 +944,19 @@ void MovementAnimController::UpdatePlayRate()
         {
             arr = &s_leafNamesNonCombat;
         }
-        // the array's first/last words re-read at each use, as the exe reads them
-        StringArrayWords *words = (StringArrayWords *)((char *)arr + 4);
-        unsigned count = StringArrayWordSize(words);
+        unsigned count = arr->InlineSize();
         for (unsigned i = 0; i < count; ++i)
         {
-            ECBase::ECString *first = words->first;
+            // the start re-read for the element, as the exe reads it
+            ECBase::ECString *first = *(ECBase::ECString *volatile *)&arr->RawFirstRef();
             const ECBase::ECString *name;
-            if (first == 0 || i >= (unsigned)(words->last - first))
+            if (first == 0 || i >= (unsigned)(arr->RawLast() - first))
             {
                 name = &ECBase::ECDynArray<ECBase::ECString>::s_default;
             }
             else
             {
-                name = words->first + i;
+                name = *(ECBase::ECString *volatile *)&arr->RawFirstRef() + i;
             }
             AnimBase *__restrict ab = data.animBase;
             ab->SetSpeed(name, ((volatile float &)rate), 0);

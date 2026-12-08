@@ -2525,12 +2525,12 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 }
 
 // FUNCTION: 0x00413550
-void *SmartData::Attribute<
-    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::Set(void *input)
+SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                     SmartData::NamedMemberLookup> *
+SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                     SmartData::NamedMemberLookup>::
+    Set(const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members)
 {
-    const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
-        *static_cast<const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *>(input);
     if (value != members)
     {
         value.Base::operator=(members);
@@ -2545,7 +2545,7 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 {
     ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > members(*GetValueAddress());
     MembersFromString(text, &members);
-    Set(&members);
+    Set(members);
 }
 
 // FUNCTION: 0x00413630

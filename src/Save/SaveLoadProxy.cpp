@@ -764,7 +764,7 @@ typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribu
     SmartObjectAttributes;
 
 // FUNCTION: 0x006CD940
-template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue()
+template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue()
 {
     SaveFileInfo **p = view->GetOrDefault(index);
     SmartObjectAttributes *attributes = *p;
@@ -784,7 +784,7 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 }
 
 // FUNCTION: 0x006CDB00
-template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue()
+template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue()
 {
     HeroInfo **p = view->GetOrDefault(index);
     SmartObjectAttributes *attributes = *p;

@@ -14,7 +14,7 @@ extern NullAttribute g_nullAttribute;
 template <class T> class ExplicitObjectIDMemberLookup
 {
   public:
-    ECBase::ECString *GetMemberName(void *array, T index);
+    ECBase::ECString *GetMemberName(T *array, T index);
 
     static void *FindMemberPolicy(T *, unsigned int)
     {

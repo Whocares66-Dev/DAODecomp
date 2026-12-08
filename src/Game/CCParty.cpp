@@ -1694,13 +1694,13 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
     void *mem = ::operator new(12);
     if (mem != 0)
     {
-        return new (mem) ObjectIDArrayIteratorImpl((ECBase::ECDynArray<unsigned int> *)((char *)this + 0xc));
+        return new (mem) ObjectIDArrayIteratorImpl(&this->value);
     }
     return 0;
 }
 
 // FUNCTION: 0x00631A60
-inline void *ObjectIDArrayIteratorImpl::GetValue()
+inline SmartData::IAttribute *ObjectIDArrayIteratorImpl::GetValue()
 {
     CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
     if (o != 0)
@@ -1764,12 +1764,12 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 // FUNCTION: 0x00631C50 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00631C80
-template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::GetValue()
+template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::GetValue()
 {
     CCCreature **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::IsValid()
@@ -1958,12 +1958,12 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 // FUNCTION: 0x00632400 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00632430
-template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::GetValue()
+template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::GetValue()
 {
     PartyPickerEntry **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::IsValid()
@@ -1989,12 +1989,12 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 
 // FUNCTION: 0x006325C0
 template <>
-inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::GetValue()
+inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::GetValue()
 {
     PartyMemberApproval **p = view->GetOrDefault(index);
     if (*p != 0)
         return static_cast<SmartData::IAttribute *>(*p);
-    return (void *)0;
+    return 0;
 }
 
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::IsValid()
@@ -2222,10 +2222,10 @@ bool CCParty::GetFollowerFormationPositionForControlled(unsigned int followerId,
 
 // FUNCTION: 0x00633600
 template <>
-inline void *SmartData::ArrayMemberIteratorImpl<
+inline SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> > >::GetValue()
 {
-    return (void *)&(*container)[index];
+    return &(*container)[index];
 }
 
 template <>

@@ -394,9 +394,9 @@ done:
 }
 
 // FUNCTION: 0x004D7420 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer
-template <> Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer(void *object)
+template <> Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer(Graphics::MaterialVertexShader *object)
 {
-    target = static_cast<Graphics::MaterialVertexShader *>(object);
+    target = object;
     weak = false;
     if (target != 0)
         target->AddHolder(this, false);

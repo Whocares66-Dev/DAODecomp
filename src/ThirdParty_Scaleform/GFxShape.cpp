@@ -959,8 +959,6 @@ void *GFxConstShapeCharacterDef::vf17_00945EB0() const
 
 // === FROM GFxConstShapeNoStyles.cpp ===
 
-static const float g_gfxDefaultCurveError = 100.0f;
-
 // Splits a quadratic Bezier into two three-point curves.
 // FUNCTION: 0x00945EC0
 void FUN_00945EC0(float x0, float y0, float x1, float y1, float x2, float y2, float t, float *first, float *second)
@@ -3262,7 +3260,7 @@ void GFxPathPacker::ClosePath()
 void GFxConstShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                                  GFxScale9GridInfo *s9g) const
 {
-    FUN_0094A480(mesh, tolerance, ctx, s9g, g_gfxDefaultCurveError);
+    FUN_0094A480(mesh, tolerance, ctx, s9g, 100.0f);
 }
 
 // FUNCTION: 0x0094C330
@@ -3295,7 +3293,7 @@ inline const UByte *GFxShapeNoStyles::vf16() const
 // FUNCTION: 0x0094C3F0
 void GFxShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const
 {
-    FUN_0094A640(mesh, tolerance, ctx, s9g, g_gfxDefaultCurveError);
+    FUN_0094A640(mesh, tolerance, ctx, s9g, 100.0f);
 }
 
 // From src/ThirdParty_Scaleform/0x0094C420_FUN_0094C420.cpp

@@ -5,6 +5,10 @@
 // and the owner id); the base table 0x00B1CE74 has 26 slots, the pure ones
 // filled by the subclasses.
 #include "ItemLocationKey.h"
+namespace SmartData
+{
+class IAttribute;
+}
 // only named here: a file that calls these members includes ItemMove.h (and
 // ECString.h / ECDynArray.h as it needs them)
 namespace ECBase
@@ -78,7 +82,7 @@ class ItemLocation
     bool CanRemoveChecked(CCItem *item);                            // 0x007611E0
     CCItem *GetItemAt(const ItemLocationKey &location);             // 0x00761260: slot 18
     int ContainsItemOrFalse(CCItem *item);                            // 0x00761230
-    void *GetItemAttributeByIndex(int index);                       // 0x00761280
+    SmartData::IAttribute *GetItemAttributeByIndex(int index); // 0x00761280
     ItemLocationKey FindItemLocationOrInvalid(CCItem *item);        // 0x007612E0
     ItemLocationKey FindLocationForOrInvalid(CCItem *item);         // 0x00761340
     CCItem *FindByTag(const ECBase::ECString &tag);                 // 0x007613A0

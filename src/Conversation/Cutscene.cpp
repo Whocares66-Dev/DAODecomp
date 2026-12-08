@@ -1302,7 +1302,7 @@ void EC::Cutscene::Actor::SetOrientation(const Quaternion &quaternion, bool stor
             CCCreature *creature = GetMappedCreature();
             if (creature)
             {
-                creature->GetAnimation()->SetOrientation((void *)&quaternion);
+                creature->GetAnimation()->SetOrientation(&quaternion);
             }
         }
     }
@@ -1316,7 +1316,7 @@ void EC::Cutscene::Actor::SetOrientation(const Quaternion &quaternion, bool stor
         {
             AnimBase *anim = assembledEntity;
             if (anim)
-                anim->SetOrientation((void *)&quaternion);
+                anim->SetOrientation(&quaternion);
         }
     }
     soundEmitter.SetFromRotation(&quaternion);
@@ -1753,17 +1753,11 @@ void EC::Cutscene::Actor::ActionSpeakLine::SetPaused(bool paused)
 // FUNCTION: 0x007CE6F0
 void EC::Cutscene::Actor::ActionSetFog::Update(float dt, float tLocal)
 {
-    struct __declspec(align(16)) FogBlock
-    {
-        float a, b, c, d;
-        float f40;
-        float f44;
-        float f48;
-    } local;
-    local.f44 = this->cap;
-    *(__m128 *)&local = this->fog.value;
-    local.f40 = this->intensity;
-    local.f48 = this->zenith;
+    Graphics::FogOverride local;
+    local.cap = this->cap;
+    *(__m128 *)&local.red = this->fog.value;
+    local.intensity = this->intensity;
+    local.zenith = this->zenith;
     Graphics::SetFogOverride(this->enabled ? &local : 0);
 }
 
@@ -1905,7 +1899,7 @@ double Gff4::StructReader::ReadDouble(Gff4::Field *field, double *default_)
         Gff4::FileHeader *header = GetQword_0x0(&view)->data;
         int rel = header->dataOffset;
         char *base = (char *)header + rel;
-        return GetDoubleAtOffset(base, ((int *)field)[2] + (int)dataPtr - (int)base);
+        return GetDoubleAtOffset(base, field->offset + (int)dataPtr - (int)base);
     }
     return *default_;
 }
@@ -2024,10 +2018,7 @@ void CutscenePlayer::UnbindObject(CCObject *obj)
     Conversation *conv = conversation;
     if (conv != 0)
     {
-        unsigned int objectId =
-            ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                   SmartData::ObserverNotification> *)((char *)obj + 4))
-                ->Get();
+        unsigned int objectId = obj->CGameObject_data.Get();
         conv->MarkParticipantForRemoval(objectId);
         return;
     }
@@ -2470,7 +2461,8 @@ EC::Cutscene::Actor *CutscenePlayer::FindActorJumpedToPlaceAt(const ECBase::ECSt
             for (unsigned j = 0; j < actor->actions.size(); ++j)
             {
                 EC::Cutscene::Actor::Action *action = actor->actions[j];
-                if (action->type == 0x19 && ((ECBase::ECString *)(action + 1))->operator==(tag) &&
+                if (action->type == 0x19 &&
+                    static_cast<EC::Cutscene::Actor::ActionJumpToPlace *>(action)->placeTag == tag &&
                     time >= action->start && action->stop >= best)
                 {
                     best = action->stop;
@@ -3674,15 +3666,16 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         }
         else
         {
-            char *entry = (char *)area->FindNearestNamedEntry((ECBase::ECString *)&tag, &creature->position.x);
-            if (*(int *)(entry + 0x48) == 0)
+            CCArea::StageEntry *entry = static_cast<CCArea::StageEntry *>(
+                area->FindNearestNamedEntry((ECBase::ECString *)&tag, &creature->position.x));
+            if (entry->resource.size() == 0)
                 return false;
 
-            placement.pos.CopyXYZ(entry);
+            placement.pos.CopyXYZ(&entry->position);
             __m128 entryPosition = *(__m128 *)&placement.pos;
             _ReadWriteBarrier();
             *(__m128 *)&placement.pos = entryPosition;
-            up.CopyXYZ(entry + 0xc);
+            up.CopyXYZ(&entry->direction);
             *(__m128 *)&dir = *(__m128 *)&up;
         }
         up.x = 0.0f;

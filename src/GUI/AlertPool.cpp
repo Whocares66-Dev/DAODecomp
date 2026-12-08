@@ -146,7 +146,7 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static void *Get(T *v, unsigned int i)
+    static SmartData::IAttribute *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -158,7 +158,7 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static SmartData::IAttribute *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
@@ -179,7 +179,7 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
     return &s_name;
 }
 
-template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
+template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
     return PointerArrayAccess<T>::Get(view, index);
 }
@@ -329,7 +329,7 @@ bool AlertPool::Grow(unsigned int n)
     {
         cnt = 1;
     }
-    void *p = ::operator new(cnt * 0x180);
+    Alert *p = static_cast<Alert *>(::operator new(cnt * sizeof(Alert)));
     if (p == 0)
     {
         return false;
@@ -346,9 +346,9 @@ bool AlertPool::Grow(unsigned int n)
             Alert **slot;
             SlotAtOffset(freeList, idx, n, slot);
             n = n + 4;
-            *slot = (Alert *)p;
+            *slot = p;
             idx = idx + 1;
-            p = (char *)p + 0x180;
+            p = p + 1;
             cnt = cnt - 1;
         } while (cnt != 0);
     }

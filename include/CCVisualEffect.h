@@ -11,6 +11,7 @@ class VectorUA4f;
 namespace Graphics
 {
 class IBaseObject;
+class ISceneInstance;
 }
 
 class CCVisualEffect : public CCObject
@@ -23,7 +24,7 @@ class CCVisualEffect : public CCObject
     {
         return this;
     }
-    virtual void AddToScene(void *scene); // 0x007E9AB0
+    virtual void AddToScene(Graphics::ISceneInstance *scene); // 0x007E9AB0
     virtual void ResetVisualState();      // 0x007E9910
     virtual void RestoreState()
     {

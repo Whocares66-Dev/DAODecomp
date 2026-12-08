@@ -58,11 +58,6 @@ static inline void SetState(unsigned char v)
 
 extern const float g_preethamAirRefractiveIndex = 1.0003f;
 
-struct SkyMatrix
-{
-    int data[16];
-};
-
 struct Color4
 {
     float x, y, z, w;
@@ -600,10 +595,9 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
                 objectInterface->ClearFlagBits(2);
                 if (physicsManager != 0)
                 {
-                    IRenderable *host = (IRenderable *)((char *)objectInterface - 4);
-                    host->UpdateTransforms(0);
-                    physicsManager
-                        ->vfunction5(physicsScene, (Physics::ISimulatable *)((char *)objectInterface + 4));
+                    GraphicsStructures::Object &object = static_cast<GraphicsStructures::Object &>(*objectInterface);
+                    object.UpdateTransforms(0);
+                    physicsManager->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(object));
                 }
             }
             break;
@@ -837,7 +831,7 @@ Math::CollisionOutputParameter::CollisionOutputParameter(Math::CollisionOutputPa
 
 // From src/Rendering/0x005389B0_Graphics_SetFogOverride.cpp
 // FUNCTION: 0x005389B0
-void Graphics::SetFogOverride(const void *fog_or_null)
+void Graphics::SetFogOverride(const FogOverride *fog_or_null)
 {
     if (fog_or_null == 0)
     {
@@ -845,10 +839,10 @@ void Graphics::SetFogOverride(const void *fog_or_null)
         return;
     }
     g_fogOverrideEnabled = true;
-    g_fogOverrideColor = *(const __m128 *)fog_or_null;
-    g_fogOverrideIntensity = ((const float *)fog_or_null)[4];
-    g_fogOverrideCap = ((const float *)fog_or_null)[5];
-    g_fogOverrideZenith = ((const float *)fog_or_null)[6];
+    g_fogOverrideColor = *(const __m128 *)&fog_or_null->red;
+    g_fogOverrideIntensity = fog_or_null->intensity;
+    g_fogOverrideCap = fog_or_null->cap;
+    g_fogOverrideZenith = fog_or_null->zenith;
 }
 
 // FUNCTION: 0x00538C00
@@ -961,35 +955,34 @@ template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Re
     target = 0;
 }
 
-static unsigned char s_skyHold;
-static unsigned char s_skyHoldCapture;
-static float s_savedSunIntensity = 7.0f;
-static float s_savedTurbidity = 1.0f;
-static float s_savedEarthReflectance = 1.0f;
-static float s_savedMieMultiplier = 1.0f;
-static float s_savedRayleighMultiplier = 1.0f;
-static float s_savedDistanceMultiplier = 1.0f;
-static float s_savedAtmosphereAlpha = 1.0f;
-static float s_savedCloudDensity = 1.0f;
-static float s_savedCloudSharpness = 0.2f;
-static float s_savedCloudDepth = -120.0f;
-static float s_savedCloudRangeMultiplier1 = 2.0f;
-static float s_savedCloudRangeMultiplier2 = 2.0f;
-static float s_savedFogIntensity;
-static float s_savedFogCap = 1.0f;
-static float s_savedFogZenith;
-static float s_savedBlock0x18 = 1.0f;
-static float s_savedMoonScale = 10.0f;
-static float s_savedMoonAlpha = 1.0f;
-static float s_savedBlock0x80;
-static float s_savedDiscAngle;
-static __declspec(align(16)) Color4 s_savedSunColor = {1.0f, 1.0f, 1.0f, 1.0f};
-static __declspec(align(16)) Color4 s_savedCloudColor = {1.0f, 1.0f, 1.0f, 1.0f};
-static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
-
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()
 {
+    static unsigned char s_skyHold;
+    static unsigned char s_skyHoldCapture;
+    static float s_savedSunIntensity = 7.0f;
+    static float s_savedTurbidity = 1.0f;
+    static float s_savedEarthReflectance = 1.0f;
+    static float s_savedMieMultiplier = 1.0f;
+    static float s_savedRayleighMultiplier = 1.0f;
+    static float s_savedDistanceMultiplier = 1.0f;
+    static float s_savedAtmosphereAlpha = 1.0f;
+    static float s_savedCloudDensity = 1.0f;
+    static float s_savedCloudSharpness = 0.2f;
+    static float s_savedCloudDepth = -120.0f;
+    static float s_savedCloudRangeMultiplier1 = 2.0f;
+    static float s_savedCloudRangeMultiplier2 = 2.0f;
+    static float s_savedFogIntensity;
+    static float s_savedFogCap = 1.0f;
+    static float s_savedFogZenith;
+    static float s_savedBlock0x18 = 1.0f;
+    static float s_savedMoonScale = 10.0f;
+    static float s_savedMoonAlpha = 1.0f;
+    static float s_savedBlock0x80;
+    static float s_savedDiscAngle;
+    static __declspec(align(16)) Color4 s_savedSunColor = {1.0f, 1.0f, 1.0f, 1.0f};
+    static __declspec(align(16)) Color4 s_savedCloudColor = {1.0f, 1.0f, 1.0f, 1.0f};
+    static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
     EC::ChunkManager *owner = layout;
     if (owner)
     {
@@ -1095,22 +1088,22 @@ void Graphics::ISceneInstance::UpdateSky()
         }
         ((AtmosphereSky *)atmosphere)->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
-    Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
-    Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();
-    Math::Vector4f *cloud = (Math::Vector4f *)cloudParameters.GetData();
-    ((Math::VectorUA4f *)(sky + 0))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v90);
-    ((Math::VectorUA4f *)(sky + 1))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->va0);
-    ((Math::VectorUA4f *)(sky + 2))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vb0);
-    ((Math::VectorUA4f *)(sky + 3))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vc0);
-    ((Math::VectorUA4f *)(sky + 4))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v110);
-    *(SkyMatrix *)(sky + 5) = *(SkyMatrix *)&atmosphere->v120;
-    ((Math::VectorUA4f *)(cloud + 0))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vd0);
-    ((Math::VectorUA4f *)(cloud + 1))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->ve0);
-    ((Math::VectorUA4f *)(cloud + 2))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v160);
+    Math::Float4 *fog = fogParameters.Begin();
+    Math::Float4 *sky = skyParameters.Begin();
+    Math::Float4 *cloud = cloudParameters.Begin();
+    ((Math::VectorUA4f *)&sky[0])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v90);
+    ((Math::VectorUA4f *)&sky[1])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->va0);
+    ((Math::VectorUA4f *)&sky[2])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vb0);
+    ((Math::VectorUA4f *)&sky[3])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vc0);
+    ((Math::VectorUA4f *)&sky[4])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v110);
+    memcpy(&sky[5], &atmosphere->v120, 4 * sizeof(__m128)); // the sky matrix, rows v120..v150
+    ((Math::VectorUA4f *)&cloud[0])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vd0);
+    ((Math::VectorUA4f *)&cloud[1])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->ve0);
+    ((Math::VectorUA4f *)&cloud[2])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v160);
     waterFogParameters = atmosphere->v110.z;
     unk28 = atmosphere->v110.w;
-    ((Math::VectorUA4f *)(fog + 0))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vf0);
-    ((Math::VectorUA4f *)(fog + 1))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v100);
+    ((Math::VectorUA4f *)&fog[0])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vf0);
+    ((Math::VectorUA4f *)&fog[1])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v100);
 }
 
 // FUNCTION: 0x005395B0
@@ -1244,8 +1237,7 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
     GraphicsStructures::Object *object = *objectList->GetFirst(&position);
     while (position.second)
     {
-        // Object's IRenderable interface starts at +4.
-        ((IRenderable *)((char *)object + 4))->UpdateTransforms(0);
+        object->UpdateTransforms(0);
         object = *objectList->GetNext_0xC(&position);
     }
 
@@ -1281,11 +1273,11 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
             for (unsigned int i = 0; i < count; ++i)
             {
                 IRenderable *renderable = renderables[i];
-                char *objectBase = (char *)renderable->GetAnimatable();
-                // Object's IBaseObject interface starts at +8.
-                if (((IBaseObject *)(objectBase + 8))->GetFlags() & 1)
+                GraphicsStructures::Object *object =
+                    static_cast<GraphicsStructures::Object *>(renderable->GetAnimatable());
+                if (object->GetFlags() & 1)
                 {
-                    queue->AddAll(((IRenderable *)(objectBase + 4))->GetRenderableNodes());
+                    queue->AddAll(object->GetRenderableNodes());
                 }
             }
         }

@@ -448,7 +448,7 @@ void CreaturePropertyDepletable::SetCurrent(float value)
     current = Math::Clamp(value, GetTotal(), minimumCurrent);
     if (owner != 0)
     {
-        *((char *)owner + 0x20) = 1;
+        owner->dirty = true;
     }
 }
 

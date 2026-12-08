@@ -1,6 +1,7 @@
 #include "PCH/GUIPCH.h"
 #include <istream>
 #include "Endian.h"
+#include "Math/Color4f.h"
 
 namespace Messages
 {
@@ -28,11 +29,11 @@ void Endian::SwapColorArray(void *p, int count)
 {
     if ((unsigned)count > 0)
     {
-        Endian *e = (Endian *)p;
+        Math::Color4f *c = (Math::Color4f *)p;
         do
         {
-            e->SwapVector4();
-            e = (Endian *)((char *)e + 0x10);
+            ((Endian *)c)->SwapVector4();
+            c += 1;
             count = count - 1;
         } while (count != 0);
     }

@@ -3971,7 +3971,7 @@ template <class T> struct PointerArrayAccess
     {
         return SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
-    static void *Get(T *v, unsigned int i)
+    static SmartData::IAttribute *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -3983,12 +3983,12 @@ template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
     {
         return (int)v->size();
     }
-    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static SmartData::IAttribute *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
             return static_cast<SmartData::IAttribute *>(*p);
-        return (void *)0;
+        return 0;
     }
 };
 } // namespace
@@ -4000,7 +4000,7 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
     return &s_name;
 }
 
-template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
+template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
     return PointerArrayAccess<T>::Get(view, index);
 }

@@ -257,10 +257,10 @@ namespace TexManager
 // FUNCTION: 0x0084B0E0
 const DDSFormat *__cdecl DDS::GetFormatInfo(const DDSPixelFormat *pixelFormat)
 {
-    static const DDSFormat s_formatInfo[10] = {
-        {0, 0x16, 4, 8, 8}, {1, 0x18, 4, 0x10, 0x10}, {2, 0x1A, 4, 0x10, 0x10}, {9, 0x28, 4, 0x10, 0x10},
-        {3, 3, 1, 4, 4},    {4, 4, 1, 3, 4},          {5, 4, 1, 4, 4},          {6, 0x25, 1, 2, 2},
-        {7, 0x21, 1, 8, 8}, {8, 0xC, 1, 1, 1}};
+    static const DDSFormat s_formatInfo[10] = {{0, 0x16, 4, 8, 8},     {1, 0x18, 4, 0x10, 0x10}, {2, 0x1A, 4, 0x10, 0x10},
+                                               {9, 0x28, 4, 0x10, 0x10}, {3, 3, 1, 4, 4},         {4, 4, 1, 3, 4},
+                                               {5, 4, 1, 4, 4},          {6, 0x25, 1, 2, 2},      {7, 0x21, 1, 8, 8},
+                                               {8, 0xC, 1, 1, 1}};
     if (IsDXT1(pixelFormat))
     {
         return s_formatInfo;

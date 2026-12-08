@@ -286,7 +286,7 @@ void CCModule::GetDebugString(ECBase::ECString *out)
 // FUNCTION: 0x005FE2E0
 CResIFO::CResIFO(const ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
 {
-    strncpy((char *)this + 0x58, "IFO ", 4);
+    strncpy(fileTypeTag, "IFO ", 4);
 }
 
 // FUNCTION: 0x005FE3E0

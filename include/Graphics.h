@@ -42,7 +42,17 @@ class Renderable
 class IRenderable;
 bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 extern bool g_fogOverrideEnabled;
-void SetFogOverride(const void *fog_or_null);
+// What a cutscene's fog action passes to SetFogOverride (EC::Cutscene::Actor::ActionSetFog::Update 0x007CE6F0 builds
+// it in an aligned frame; SetFogOverride 0x005389B0 copies the colour with movaps and the three scalars).
+// The colour is four floats, copied as one __m128: no array member (the caller's frame has no /GS cookie).
+struct __declspec(align(16)) FogOverride
+{
+    float red, green, blue, alpha; // +0x00
+    float intensity;               // +0x10
+    float cap;                     // +0x14
+    float zenith;                  // +0x18
+};
+void SetFogOverride(const FogOverride *fog_or_null);
 void SetForceSimplePixelShader(bool enable);
 bool ProvideTextureParameter(int usage, Renderer::RenderContext *renderContext, void **outData, unsigned int *outSize);
 class MaterialStateOverride;
