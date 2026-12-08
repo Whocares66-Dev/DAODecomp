@@ -1278,19 +1278,19 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const
     {
         EngineServices::GetLog()->DisableChannel(0x17);
     }
-    header = (Header *)zero;
-    structs = (StructEntry *)zero;
+    header = 0;
+    structs = 0;
     structCapacity = zero;
-    fields = (FieldEntry *)zero;
+    fields = 0;
     fieldCapacity = zero;
-    labels = (Label *)zero;
+    labels = 0;
     labelCapacity = zero;
-    fieldData = (char *)zero;
+    fieldData = 0;
     fieldDataCapacity = zero;
-    fieldIndices = (char *)zero;
+    fieldIndices = 0;
     fieldIndicesCapacity = zero;
     fieldIndicesWasted = zero;
-    listIndices = (char *)zero;
+    listIndices = 0;
     listIndicesCapacity = zero;
     listIndicesWasted = zero;
     structGrowBy = kGffDefaultStructGrowBy;
