@@ -107,7 +107,7 @@ extern FixedArray<Graphics::RenderTarget *> s_boundTargets;
 extern unsigned char g_effectPassFlag;
 void __cdecl SetEffectPassFlag();
 void __cdecl ClearEffectPassFlag();
-int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effectsOut);
+int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName, ECBase::ECDynArray<FrameBufferEffect *> *effectsOut);
 FrameBufferEffect *LoadFBEffectFromGFF(Gff4::StructReader *gffStruct);
 class FBEffectRequest;
 extern ECBase::ECDynArray<FBEffectRequest *> *s_pendingFBEffectRequests;

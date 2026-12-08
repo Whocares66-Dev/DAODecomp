@@ -189,10 +189,9 @@ void Renderer::IFBGenericSurfaceResource::SetFormat(int format)
 }
 
 // FUNCTION: 0x004558F0
-int __cdecl Renderer::LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effectsOut)
+int __cdecl Renderer::LoadFrameBufferEffects(const ECBase::ECString &fileName, ECBase::ECDynArray<FrameBufferEffect *> *effectsOut)
 {
-    int result = FrameBufferEffect::LoadEffectFile(fileName,
-                                                   *static_cast<ECBase::ECDynArray<FrameBufferEffect *> *>(effectsOut));
+    int result = FrameBufferEffect::LoadEffectFile(fileName, *effectsOut);
     ProcessFBEffectRequests();
     return result;
 }
