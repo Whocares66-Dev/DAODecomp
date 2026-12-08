@@ -3477,8 +3477,8 @@ void CCArea::UpdateTriggersAtListener(float *position)
         if (t && t->ContainsPoint(position))
             soundsRegionsAtListener.push_back(*InlineGetOrDefault(volumeTriggerIds, i));
     }
-    static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->Clear(false);
-    std::vector<unsigned int> *tmp = reverbTriggersBefore;
+    reverbTriggersBefore->Clear(false);
+    ECBase::ECDynArray<unsigned int> *tmp = reverbTriggersBefore;
     reverbTriggersBefore = reverbTriggersNow;
     reverbTriggersNow = tmp;
     n = reverbTriggerIds.InlineSize();
@@ -3499,29 +3499,29 @@ void CCArea::UpdateTriggersAtListener(float *position)
             }
         }
     }
-    n = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow)->InlineSize();
+    n = reverbTriggersNow->InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
-        ECBase::ECDynArray<unsigned int> *nowArr = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow);
-        if (!static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)
+        ECBase::ECDynArray<unsigned int> *nowArr = reverbTriggersNow;
+        if (!reverbTriggersBefore
                  ->VectorContains(*InlineGetOrDefault(*nowArr, i)))
         {
             CGameObject *o = g_clientExoApp->GetGameObjectById(
-                *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow), i));
+                *InlineGetOrDefault(*reverbTriggersNow, i));
             if (o)
                 o->AsTrigger()->OnEnter(true);
         }
     }
-    n = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->InlineSize();
+    n = reverbTriggersBefore->InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
         ECBase::ECDynArray<unsigned int> *beforeArr =
-            static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore);
-        if (!static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow)
+            reverbTriggersBefore;
+        if (!reverbTriggersNow
                  ->VectorContains(*InlineGetOrDefault(*beforeArr, i)))
         {
             CGameObject *o = g_clientExoApp->GetGameObjectById(
-                *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore), i));
+                *InlineGetOrDefault(*reverbTriggersBefore, i));
             if (o)
                 o->AsTrigger()->OnExit(true);
         }
