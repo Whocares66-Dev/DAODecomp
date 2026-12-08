@@ -782,9 +782,9 @@ class RigidBodyPrototype;
 
 RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &orientation);
 
-class PhysicsActor;
+class IPhysicsActor;
 
-PhysicsActor *GetActorOwner(NxActor *actor);
+IPhysicsActor *GetActorOwner(NxActor *actor);
 
 int GetActorRoomId(NxActor *actor);
 
@@ -2892,7 +2892,7 @@ void CCCreature::CreateCoarseSelectionActor()
                                     unsigned int id = simulatable->vf20();
                                     Physics::SetActorObjectId(actor->GetNxActor(0), id);
                                     actor->SetGroupsMask(0x20000);
-                                    Physics::PhysicsActor *owner = Physics::GetActorOwner(actor->GetNxActor(0));
+                                    Physics::IPhysicsActor *owner = Physics::GetActorOwner(actor->GetNxActor(0));
                                     Physics::ISimulatable *ownerSimulatable = owner->GetOwnerSimulatable();
                                     Physics::GetActorRoomId(actor->GetNxActor(0));
                                     if (ownerSimulatable != 0)

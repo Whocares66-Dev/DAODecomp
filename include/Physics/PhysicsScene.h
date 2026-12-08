@@ -44,6 +44,8 @@ class NxVec3;
 namespace Physics
 {
 class PhysicsActor;
+class IPhysicsTriggerReport;
+class IPhysicsActor;
 class PhysicsCloth;
 struct SCtrlDesc;
 class IPhysicsController;
@@ -108,7 +110,7 @@ class PhysicsScene : public IPhysicsScene
     virtual bool IsSimulationEnabled();                            // slot 23, 0x0082D7D0
     virtual void Pause();                                          // slot 24, 0x00821030
     virtual void Resume();                                         // slot 25, 0x00821040
-    virtual void SetTriggerReport(int value);                      // slot 26, 0x008224F0
+    virtual void SetTriggerReport(IPhysicsTriggerReport *report);                      // slot 26, 0x008224F0
     virtual bool vfunction28();                                    // slot 27, 0x00821000
     virtual void vfunction29(bool value);                          // slot 28, 0x00821010
     virtual void SetMuteActorPoseErrors(bool value);               // slot 29, 0x00821020
@@ -162,7 +164,7 @@ class PhysicsScene : public IPhysicsScene
     void AddRadialImpulse(const float *position, float magnitude, float radius);
     void SetClothParameter(NxCloth *nxCloth, float value,
                            int parameter);                       // 0x0082C860
-    void QueueObjectRelease(void *object);                       // 0x00829C30
+    void QueueObjectRelease(IPhysicsActor *object);                       // 0x00829C30
     void QueueClothRelease(PhysicsCloth *cloth);                 // 0x00829D90
     void QueueControllerRelease(IPhysicsController *controller); // 0x00829E10
     void PushFilter(bool value, const NxGroupsMask &a,
@@ -246,7 +248,7 @@ class PhysicsScene : public IPhysicsScene
     ECBase::ECDynArray<NxActor *> loadedActors;             // +0xE4: RecordLoadedActor 0x008283A0
     ECBase::ECDynArray<NxTriangleMesh *> loadedMeshes;      // +0xF4: RecordLoadedTriangleMesh 0x008283D0
     ECBase::ECDynArray<IPhysicsVariableSet *> variableSets; // +0x104
-    ECBase::ECDynArray<PhysicsActor *> objectReleaseQueue;  // +0x114: QueueObjectRelease 0x00829C30
+    ECBase::ECDynArray<IPhysicsActor *> objectReleaseQueue;  // +0x114: QueueObjectRelease 0x00829C30
     ECBase::ECDynArray<PhysicsCloth *> clothReleaseQueue;   // +0x124: QueueClothRelease 0x00829D90
     ECBase::ECDynArray<IPhysicsController *> controllerReleaseQueue; // +0x134: QueueControllerRelease 0x00829E10
     std::vector<bool> filterValues;                // +0x144: PushFilter 0x0082D900 / PopFilter 0x0082C930

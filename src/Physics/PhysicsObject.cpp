@@ -643,18 +643,18 @@ void Physics::PhysicsObject::DisableCollisionsBetweenActors()
 
 // From src/Physics/0x00839BD0_Physics_PhysicsObject_ReleaseActor.cpp
 // FUNCTION: 0x00839BD0
-void Physics::PhysicsObject::ReleaseActor(void *actor)
+void Physics::PhysicsObject::ReleaseActor(PhysicsActor *actor)
 {
-    PhysicsActor *v = (PhysicsActor *)actor;
+    PhysicsActor *v = actor;
     actors.RemoveValue(v);
     scene->QueueObjectRelease(actor);
 }
 
 // From src/Physics/0x00839C00_Physics_PhysicsObject_RemoveActor.cpp
 // FUNCTION: 0x00839C00
-void Physics::PhysicsObject::RemoveActor(void *actor)
+void Physics::PhysicsObject::RemoveActor(PhysicsActor *actor)
 {
-    PhysicsActor *value = (PhysicsActor *)actor;
+    PhysicsActor *value = actor;
     actors.RemoveValue(value);
 }
 
@@ -672,7 +672,7 @@ void Physics::PhysicsObject::ReleaseCloth(PhysicsCloth *cloth)
 Physics::PhysicsObject::~PhysicsObject()
 {
     while (actors.size())
-        scene->QueueObjectRelease((void *)actors.front());
+        scene->QueueObjectRelease(actors.front());
     for (PhysicsCloth **it = VecBegin(cloths); it != VecEnd(cloths); ++it)
         scene->QueueClothRelease(*it);
     cloths.Clear(false);

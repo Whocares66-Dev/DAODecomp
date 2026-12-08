@@ -161,7 +161,7 @@ struct __declspec(align(16)) StaticVec3
     }
 };
 
-PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
+IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
 int __cdecl GetActorSoundMaterial(NxActor *actor);
 
@@ -754,18 +754,13 @@ bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const
     return false;
 }
 
-template <class T> static inline void AssignTriggerHandler(T &report, void *handler)
-{
-    report.SetHandler(handler);
-}
-
 // FUNCTION: 0x008224F0
-void Physics::PhysicsScene::SetTriggerReport(int value)
+void Physics::PhysicsScene::SetTriggerReport(IPhysicsTriggerReport *report)
 {
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     // the handler at +4, through the folded dword setter (0x00837BF0)
-    AssignTriggerHandler(triggerReport, (void *)value);
+    triggerReport.SetHandler(report);
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
 }
@@ -1235,8 +1230,8 @@ void Physics::PhysicsScene::GetFilteredContacts(void *out)
     static_cast<ECBase::ECDynArray<Contact> *>(out)->ReserveContactVector(v.InlineSize());
     for (int i = v.InlineSize() - 1; i >= 0; --i)
     {
-        if ((v[i].ownerA && static_cast<PhysicsActor *>(v[i].ownerA)->ReturnsFalse()) ||
-            (v[i].ownerB && static_cast<PhysicsActor *>(v[i].ownerB)->ReturnsFalse()))
+        if ((v[i].ownerA && v[i].ownerA->Slot17()) ||
+            (v[i].ownerB && v[i].ownerB->Slot17()))
         {
             static_cast<ECBase::ECDynArray<Contact> *>(out)->push_back(v[i]);
         }
@@ -1422,7 +1417,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
         Math::CollisionOutputParameter storage;
         Math::CollisionOutputParameter *record = &storage;
         NxActor *actor = &hit.shape->getActor();
-        PhysicsActor *owner = GetActorOwner(actor);
+        IPhysicsActor *owner = GetActorOwner(actor);
         hitOwner = owner;
         if (owner)
         {
@@ -1683,7 +1678,7 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
     {
         Math::CollisionOutputParameter storage;
         Math::CollisionOutputParameter *__restrict record = &storage;
-        PhysicsActor *owner = GetActorOwner(&actor);
+        IPhysicsActor *owner = GetActorOwner(&actor);
         if (owner)
         {
             ISimulatable *value = owner->GetOwnerSimulatable();
@@ -1725,12 +1720,11 @@ void Physics::PhysicsScene::ReleaseMaterialAndPrototype(ECBase::ECString *name)
 }
 
 // FUNCTION: 0x00829C30
-void Physics::PhysicsScene::QueueObjectRelease(void *object)
+void Physics::PhysicsScene::QueueObjectRelease(IPhysicsActor *obj)
 {
     NxShape *const *shapes = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsActor *obj = static_cast<PhysicsActor *>(object);
     unsigned int i = 0;
     if (obj->GetNxActor(0) != 0)
     {
@@ -1749,7 +1743,7 @@ void Physics::PhysicsScene::QueueObjectRelease(void *object)
     }
     obj->ReleaseOwner();
     obj->RemoveFromScene();
-    objectReleaseQueue.push_back(reinterpret_cast<PhysicsActor *&>(object));
+    objectReleaseQueue.push_back(obj);
 }
 
 // FUNCTION: 0x00829D90
@@ -1771,7 +1765,7 @@ void Physics::PhysicsScene::QueueControllerRelease(IPhysicsController *controlle
 // FUNCTION: 0x00829E90
 void Physics::PhysicsScene::ProcessQueuedObjectReleases()
 {
-    PhysicsActor **cur = objectReleaseQueue.Begin();
+    IPhysicsActor **cur = objectReleaseQueue.Begin();
     while (cur != objectReleaseQueue.End())
     {
         for (unsigned int i = 0; (*cur)->GetNxActor(i); ++i)
@@ -2126,7 +2120,7 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
         }
         else if (remove && removed)
         {
-            PhysicsActor *owner = GetActorOwner(actor);
+            PhysicsActor *owner = static_cast<PhysicsActor *>(GetActorOwner(actor));
             if (owner)
                 owner->ReleaseNxActor(actor);
         }
@@ -2670,7 +2664,7 @@ Physics::PhysicsScene::~PhysicsScene()
         NxShape *const *shapes = actor->getShapes();
         for (unsigned int i = 0; i < count; ++i)
             DestroyShapeUserRecord(shapes[i]);
-        PhysicsActor *owner = GetActorOwner(actor);
+        IPhysicsActor *owner = GetActorOwner(actor);
         if (owner)
         {
             delete owner;
@@ -3114,7 +3108,7 @@ bool Physics::PhysicsScene::OverlapSphere(ECBase::ECDynArray<Math::CollisionOutp
     {
         Math::CollisionOutputParameter e;
         NxActor *actor = &(*it)->getActor();
-        PhysicsActor *owner = GetActorOwner(actor);
+        IPhysicsActor *owner = GetActorOwner(actor);
         if (owner)
         {
             e.ownerSimulatable = owner->GetOwnerSimulatable();
@@ -3181,7 +3175,7 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
         if (hits)
         {
             Math::CollisionOutputParameter e;
-            PhysicsActor *owner = GetActorOwner(actor);
+            IPhysicsActor *owner = GetActorOwner(actor);
             if (owner)
             {
                 e.ownerSimulatable = owner->GetOwnerSimulatable();
@@ -3254,7 +3248,7 @@ bool Physics::PhysicsScene::OverlapBox(ECBase::ECDynArray<Math::CollisionOutputP
     {
         Math::CollisionOutputParameter e;
         NxActor *actor = &(*it)->getActor();
-        PhysicsActor *owner = GetActorOwner(actor);
+        IPhysicsActor *owner = GetActorOwner(actor);
         if (owner)
         {
             e.ownerSimulatable = owner->GetOwnerSimulatable();
@@ -3307,7 +3301,7 @@ bool Physics::PhysicsScene::SweepCapsule(ECBase::ECDynArray<Math::CollisionOutpu
         {
             Math::CollisionOutputParameter e;
             NxActor *actor = &begin->hitShape->getActor();
-            PhysicsActor *owner = GetActorOwner(actor);
+            IPhysicsActor *owner = GetActorOwner(actor);
             if (owner)
             {
                 e.ownerSimulatable = owner->GetOwnerSimulatable();
@@ -3383,7 +3377,7 @@ bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputPar
         {
             Math::CollisionOutputParameter e;
             NxActor *actor = &begin->hitShape->getActor();
-            PhysicsActor *owner = GetActorOwner(actor);
+            IPhysicsActor *owner = GetActorOwner(actor);
             if (owner)
             {
                 e.ownerSimulatable = owner->GetOwnerSimulatable();

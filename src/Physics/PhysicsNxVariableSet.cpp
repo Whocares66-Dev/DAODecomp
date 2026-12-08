@@ -81,7 +81,7 @@ extern bool g_physicsReportErrors;
 namespace Physics
 {
 
-PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
+IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
 template <class T> bool PhysicsNxActorVariableSet<T>::IsActorVariableSet()
 {

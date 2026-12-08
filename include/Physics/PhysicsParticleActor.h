@@ -56,21 +56,21 @@ class PhysicsParticleActor : public IPhysicsActor
     virtual bool IsDynamic();                                   // 14 0x00819980
     virtual bool IsKinematic();                                 // 15 0x00819990
     virtual bool IsStatic();                                    // 16 0x008199A0
-    virtual bool ReturnsTrue();                                 // 17 0x004137C0 (Stub::ReturnTrue)
-    virtual int Slot18();                                       // 18 0x004137B0 (Stub::ReturnZero)
-    virtual void Slot19(void *arg);                             // 19 0x00455850 (Stub::NoOp_4)
-    virtual int Slot20();                                       // 20 0x004137B0 (Stub::ReturnZero)
-    virtual void GetJointsWithActor(void *otherActor,
+    virtual bool Slot17();                                 // 17 0x004137C0 (Stub::ReturnTrue)
+    virtual ISimulatable *GetOwnerSimulatable();                                       // 18 0x004137B0 (Stub::ReturnZero)
+    virtual void SetUnk1C(void *arg);                             // 19 0x00455850 (Stub::NoOp_4)
+    virtual void *GetUnk1C();                                       // 20 0x004137B0 (Stub::ReturnZero)
+    virtual void GetJointsWithActor(IPhysicsActor *otherActor,
                                     std::vector<unsigned int> &outVector); // 21 0x0081AC40
     virtual void SetGroupsMaskBits(unsigned int mask, bool on);            // 22 0x00819A40
     virtual bool HasGroupsMaskBits(unsigned int mask);                     // 23 0x00819AC0
     virtual void SetGroupsMask(unsigned int mask);                         // 24 0x00819AF0
     virtual unsigned int GetGroupsMask();                                  // 25 0x00819B30
-    virtual int GetUnk10();                                                // 26 0x0041F050 (Stub::GetDword_0x10)
-    virtual float *GetRandomPoint(float *out);                             // 27 0x0081A850
+    virtual int GetUnk48();                                                // 26 0x0041F050 (Stub::GetDword_0x10)
+    virtual float *GetRandomPointInside(float *out);                             // 27 0x0081A850
     virtual NxActor *GetNxActor(unsigned int index);                       // 28 0x008197B0
-    virtual void Slot29();                                                 // 29 0x005BDCF0 (Stub::NoOp)
-    virtual void Slot30();                                                 // 30 0x005BDCF0 (Stub::NoOp)
+    virtual void ReleaseOwner();                                                 // 29 0x005BDCF0 (Stub::NoOp)
+    virtual void RemoveFromScene();                                                 // 30 0x005BDCF0 (Stub::NoOp)
     virtual void SetRoomId(int roomId);                                    // 31 0x008197E0
     virtual void Slot32(void *arg);                                        // 32 0x00455850 (Stub::NoOp_4)
 

@@ -58,7 +58,7 @@ class PhysicsObject;
 
 PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
 
-PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
+IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
 int __cdecl GetActorSoundMaterial(NxActor *actor);
 
@@ -66,7 +66,7 @@ int __cdecl GetActorRoomId(NxActor *actor);
 
 void __cdecl SetActorObjectId(NxActor *actor, int objectId);
 
-void __cdecl SetActorOwner(NxActor *actor, void *owner);
+void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
 
 void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
 
@@ -76,13 +76,13 @@ float __cdecl GetShapeVolume(NxShape *shape);
 
 unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
 
-void *__cdecl GetShapeOwner(NxShape *shape);
+IPhysicsActor *__cdecl GetShapeOwner(NxShape *shape);
 
 void __cdecl SetShapeVolume(NxShape *shape, float volume);
 
 void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
 
-void __cdecl SetShapeOwner(NxShape *shape, void *owner);
+void __cdecl SetShapeOwner(NxShape *shape, IPhysicsActor *owner);
 
 void __cdecl DestroyActorUserRecord(NxActor *actor);
 
@@ -123,13 +123,13 @@ PhysicsCtrlUser *__cdecl Physics::GetControllerUser(NxActor *actor)
 // FUNCTION: 0x0081C4C0
 // The actor's user data is its ActorUserRecord; group 4 actors carry none of
 // interest.
-Physics::PhysicsActor *__cdecl Physics::GetActorOwner(NxActor *actor)
+Physics::IPhysicsActor *__cdecl Physics::GetActorOwner(NxActor *actor)
 {
     if (actor != 0 && actor->userData != 0)
     {
         if (actor->getGroup() != 4)
         {
-            return (PhysicsActor *)((ActorUserRecord *)actor->userData)->owner;
+            return ((ActorUserRecord *)actor->userData)->owner;
         }
     }
     return 0;
@@ -148,7 +148,7 @@ int __cdecl Physics::GetActorSoundMaterial(NxActor *actor)
             if (record->owner)
             {
                 int result = 0;
-                ISimulatable *simulatable = ((PhysicsActor *)record->owner)->GetOwnerSimulatable();
+                ISimulatable *simulatable = record->owner->GetOwnerSimulatable();
                 if (simulatable)
                 {
                     GraphicsStructures::Object *object =
@@ -177,7 +177,7 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
             if (record->owner)
             {
                 int result = -1;
-                ISimulatable *simulatable = ((PhysicsActor *)record->owner)->GetOwnerSimulatable();
+                ISimulatable *simulatable = record->owner->GetOwnerSimulatable();
                 if (simulatable)
                 {
                     GraphicsStructures::Object *object =
@@ -217,7 +217,7 @@ void __cdecl Physics::SetActorObjectId(NxActor *actor, int objectId)
 }
 
 // FUNCTION: 0x0081C620
-void __cdecl Physics::SetActorOwner(NxActor *actor, void *owner)
+void __cdecl Physics::SetActorOwner(NxActor *actor, IPhysicsActor *owner)
 {
     if (actor != 0 && actor->getGroup() != 4)
     {
@@ -228,13 +228,13 @@ void __cdecl Physics::SetActorOwner(NxActor *actor, void *owner)
             {
                 ActorUserRecord *mem = (ActorUserRecord *)::operator new(sizeof(ActorUserRecord));
                 record = mem != 0 ? new (mem) ActorUserRecord : 0;
-                record->owner = (int)owner;
+                record->owner = owner;
                 actor->userData = record;
             }
         }
         else
         {
-            record->owner = (int)owner;
+            record->owner = owner;
         }
     }
 }
@@ -331,7 +331,7 @@ unsigned char __cdecl Physics::GetShapeAllowEmitterSpawn(NxShape *shape)
 }
 
 // FUNCTION: 0x0081C7B0
-void *__cdecl Physics::GetShapeOwner(NxShape *shape)
+Physics::IPhysicsActor *__cdecl Physics::GetShapeOwner(NxShape *shape)
 {
     if (shape != 0)
     {
@@ -390,7 +390,7 @@ void __cdecl Physics::SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char al
 }
 
 // FUNCTION: 0x0081C880
-void __cdecl Physics::SetShapeOwner(NxShape *shape, void *owner)
+void __cdecl Physics::SetShapeOwner(NxShape *shape, IPhysicsActor *owner)
 {
     if (shape == 0)
     {
@@ -405,12 +405,12 @@ void __cdecl Physics::SetShapeOwner(NxShape *shape, void *owner)
         }
         ShapeUserRecord *mem = (ShapeUserRecord *)::operator new(sizeof(ShapeUserRecord));
         record = mem != 0 ? new (mem) ShapeUserRecord() : 0;
-        record->owner = static_cast<PhysicsActor *>(owner);
+        record->owner = owner;
         shape->userData = record;
     }
     else
     {
-        record->owner = static_cast<PhysicsActor *>(owner);
+        record->owner = owner;
     }
 }
 

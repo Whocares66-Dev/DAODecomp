@@ -10,7 +10,7 @@
 namespace Physics
 {
 class PhysicsActor;
-PhysicsActor *__cdecl GetActorOwner(NxActor *actor); // 0x0081C4C0
+IPhysicsActor *__cdecl GetActorOwner(NxActor *actor); // 0x0081C4C0
 NxVec3 __cdecl ToNxVec3(const float *src);           // 0x00837A40
 } // namespace Physics
 

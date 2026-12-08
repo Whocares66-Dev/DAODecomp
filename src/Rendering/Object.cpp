@@ -3356,7 +3356,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(Physics::IPhysicsScene *
 static inline bool HasAttachedObjects(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects);
 
 // FUNCTION: 0x00547880
-void GraphicsStructures::Object::ReleaseNodePhysicsActor(void *actor)
+void GraphicsStructures::Object::ReleaseNodePhysicsActor(Physics::PhysicsActor *actor)
 {
     physicsObject->ReleaseActor(actor);
     while (HasAttachedObjects(attachedObjects))

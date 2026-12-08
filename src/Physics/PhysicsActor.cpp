@@ -97,13 +97,13 @@ float __cdecl GetShapeVolume(NxShape *shape);
 
 unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
 
-void *__cdecl GetShapeOwner(NxShape *shape);
+IPhysicsActor *__cdecl GetShapeOwner(NxShape *shape);
 
 void __cdecl SetShapeVolume(NxShape *shape, float volume);
 
 void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
 
-void __cdecl SetShapeOwner(NxShape *shape, void *owner);
+void __cdecl SetShapeOwner(NxShape *shape, IPhysicsActor *owner);
 
 void __cdecl SetActorRoomId(NxActor *actor, int roomId);
 
@@ -128,7 +128,7 @@ namespace Physics
 {
 unsigned int __cdecl GetActorObjectId(NxActor *actor); // 0x0081C970
 void __cdecl SetActorObjectId(NxActor *actor, int id);
-void __cdecl SetActorOwner(NxActor *actor, void *owner);
+void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
 
 inline const float *PositionOf(RigidBodyPrototype *p)
 {
@@ -271,7 +271,7 @@ static __forceinline Vector3f NegatedNormal(const Vector3f &axis)
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-bool Physics::PhysicsActor::ReturnsFalse()
+bool Physics::PhysicsActor::Slot17()
 {
     return false;
 }
@@ -1098,20 +1098,20 @@ void Physics::PhysicsActor::CreateLinkedObjects()
 }
 
 // FUNCTION: 0x00820010
-void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor *actor, std::vector<IPhysicsJoint *> *out)
+void Physics::PhysicsActor::GetJointsWithActor(IPhysicsActor *actor, std::vector<unsigned int> &out)
 {
     // the caller's list of joints (std::vector<Joint*>::push_back is out of line
     // in this file, this one inline)
-    std::vector<IPhysicsJoint *> &found = *out;
+    std::vector<unsigned int> &found = out;
     for (unsigned i = 0; i < joints.size(); ++i)
     {
-        PhysicsActor *a;
-        PhysicsActor *b;
+        IPhysicsActor *a;
+        IPhysicsActor *b;
         joints[i]->GetActors(&a, &b);
         if (a == actor || b == actor)
         {
             Joint *joint = joints[i];
-            found.push_back(joint);
+            found.push_back((unsigned int)joint);
         }
     }
 }
