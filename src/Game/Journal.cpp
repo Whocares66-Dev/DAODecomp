@@ -118,30 +118,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template <class T> struct ArrayBounds
-{
-    T *first;
-    T *last;
-    inline ArrayBounds(const ArrayBounds &other) : first(other.first)
-    {
-        if (first)
-            last = other.last;
-    }
-};
-
 typedef Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > PlotDestinations;
-
-template <class T> static __forceinline unsigned int UncheckedBoundsSize(const ECBase::ECDynArray<T> *arr)
-{
-    ArrayBounds<T> b(
-        *reinterpret_cast<const ArrayBounds<T> *>(&const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirstRef()));
-    return b.first ? static_cast<unsigned int>(b.last - b.first) : 0;
-}
-
-template <class T> static inline T &UncheckedBoundsAt(const ECBase::ECDynArray<T> *arr, unsigned int i)
-{
-    return (*const_cast<ECBase::ECDynArray<T> *>(arr))[i];
-}
 
 template <class T> static inline T &AtRef(ECBase::ECDynArray<T> &a, unsigned int i)
 {
@@ -595,11 +572,9 @@ int Journal::FindEntryIndexByResRef(const ECBase::ECString &key, ECBase::ECDynAr
 // FUNCTION: 0x006EBAC0
 bool Journal::IsInPlotGroups(const ECBase::ECString *resref)
 {
-    unsigned int i = 0;
-    ECBase::ECDynArray<PlotGroup *> *groups = plotGroups.GetValueAddress();
-    for (; i < UncheckedBoundsSize(groups); ++i)
+    for (unsigned int i = 0; i < plotGroups.GetValueAddress()->size(); ++i)
     {
-        if (UncheckedBoundsAt(groups, i)->resRef.GetValueAddress()->EqualsNoCase(*resref))
+        if ((*plotGroups.GetValueAddress())[i]->resRef.GetValueAddress()->EqualsNoCase(*resref))
         {
             return true;
         }

@@ -18,33 +18,6 @@
 
 extern CRules *g_rules;
 
-struct ArrayBounds
-{
-    Alert **first;
-    Alert **last;
-    inline ArrayBounds(const ArrayBounds &other) : first(other.first)
-    {
-        if (first)
-            last = other.last;
-    }
-};
-
-static __forceinline unsigned int BoundsSize(ECBase::ECDynArray<Alert *> *v)
-{
-    ArrayBounds b = *reinterpret_cast<const ArrayBounds *>(&v->RawFirstRef());
-    return b.first ? (unsigned int)(b.last - b.first) : 0u;
-}
-
-static __forceinline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
-{
-    if (i < BoundsSize(v))
-    {
-        Alert **base = v->RawFirst();
-        return base[i];
-    }
-    return ECBase::ECDynArray<Alert *>::s_default;
-}
-
 #include <AlertPool.h>
 #include "Multithreading/ScopedLock.h"
 
@@ -89,32 +62,7 @@ static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned 
     }
 }
 
-static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
-{
-    Alert **first = array.RawFirst();
-    if (!first)
-        return 0;
-
-    Alert **last;
-    const unsigned char *from = reinterpret_cast<const unsigned char *>(&array.RawLastRef());
-    unsigned char *to = reinterpret_cast<unsigned char *>(&last);
-    for (unsigned int n = 0; n < sizeof(last); ++n)
-        to[n] = from[n];
-
-    return static_cast<unsigned int>(last - first);
-}
-
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
-
-static __forceinline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
-{
-    if (i < BoundsSize(v))
-    {
-        Alert **base = v->RawFirst();
-        return base[i];
-    }
-    return ECBase::ECDynArray<Alert *>::s_default;
-}
 
 static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString *address)
 {
@@ -179,10 +127,9 @@ Alert::Alert()
 int Notifications::FindByType(int type)
 {
     unsigned int i = 0;
-    ECBase::ECDynArray<Alert *> *v = alerts.GetValueAddress();
-    while (i < BoundsSize(v))
+    while (i < alerts.GetValueAddress()->size())
     {
-        if (FindAt(v, i)->type.Get() == (unsigned int)type)
+        if ((*alerts.GetValueAddress())[i]->type.Get() == (unsigned int)type)
             return i;
         ++i;
     }
@@ -337,11 +284,9 @@ Alert *AlertPool::Acquire()
 // FUNCTION: 0x00628CB0
 Notifications::~Notifications()
 {
-    unsigned int i = 0;
-    ECBase::ECDynArray<Alert *> *arr = alerts.GetValueAddress();
-    for (; i < AlertCount(*arr); ++i)
+    for (unsigned int i = 0; i < alerts.GetValueAddress()->size(); ++i)
     {
-        ReleaseAlertSlot(pool, arr->GetOrDefault(i));
+        ReleaseAlertSlot(pool, alerts.GetValueAddress()->GetOrDefault(i));
     }
     alerts.GetValueAddressForChange()->Clear(false);
     uberAlerts.GetValueAddress()->DestroyAll(0);
@@ -606,14 +551,14 @@ void Notifications::AddApprovalChange(int follower, int amount)
         return;
     }
     unsigned int index = 0;
-    ECBase::ECDynArray<Alert *> *list = alerts.GetValueAddress();
     for (;; ++index)
     {
-        if (index >= BoundsSize(list))
+        if (index >= alerts.GetValueAddress()->size())
         {
             goto create;
         }
-        if (FirstAt(list, index)->type.Get() == 8 && (*list)[index]->objectId.Get() == (unsigned int)follower)
+        if ((*alerts.GetValueAddress())[index]->type.Get() == 8 &&
+            (*alerts.GetValueAddress())[index]->objectId.Get() == (unsigned int)follower)
         {
             break;
         }
