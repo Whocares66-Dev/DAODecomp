@@ -1740,7 +1740,7 @@ template __declspec(noinline) std::pair<const ECBase::ECString, Resources>::pair
                                                                            const Resources &);
 
 // FUNCTION: 0x0069F9F0
-void Gff4::BlockRef::SetReferenceNull()
+void Gff4::Handle::SetReferenceNull()
 {
     block->RemoveChild(blockOffset);
 }
@@ -9364,8 +9364,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
     if (block.HasField(Gff4::FieldId::SavegameObjectImportance))
         block.SetInt32(Gff4::FieldId::SavegameObjectImportance, importance);
     {
-        Gff4::Handle refHandle = block.GetReferenceField(Gff4::FieldId::SavegameCreatureStats);
-        Gff4::BlockRef &reference = reinterpret_cast<Gff4::BlockRef &>(refHandle);
+        Gff4::Handle reference = block.GetReferenceField(Gff4::FieldId::SavegameCreatureStats);
         if (combatantType == 0)
         {
             Gff4::BlockRef child(0, 0, 0);
@@ -13378,7 +13377,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                 Gff4::Handle ref = block->GetReferenceField(0x3f51);
                 Gff4::BlockRef data(0, 0, 0);
                 if (ref.block)
-                    data = reinterpret_cast<Gff4::BlockRef &>(ref).ResolveReference();
+                    data = ref.ResolveReference();
                 else
                     data = block->GetStructField(0x3f51);
                 if (data.block && stats.Get())

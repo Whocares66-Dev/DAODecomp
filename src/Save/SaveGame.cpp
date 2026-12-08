@@ -311,15 +311,15 @@ Gff4::BlockRef *Gff4::GenericBlockRef::ResolveStruct(Gff4::BlockRef *out)
 
 // From src/Resources/0x00642D90_Gff4_BlockRef_AllocateReferenced.cpp
 // FUNCTION: 0x00642D90
-void Gff4::BlockRef::AllocateReferenced()
+void Gff4::Handle::AllocateReferenced()
 {
-    void *p = block->file->NewBlockFwd(TypeWord(offset), 0, 0);
+    void *p = block->file->NewBlockFwd(typeWord, 0, 0);
     block->SetChild(blockOffset, p);
 }
 
 // From src/Resources/0x00642DC0_Gff4_BlockRef_IsReferenceNull.cpp
 // FUNCTION: 0x00642DC0
-bool Gff4::BlockRef::IsReferenceNull()
+bool Gff4::Handle::IsReferenceNull()
 {
     Gff4::Block *local = 0;
     bool r = block->FindChild(blockOffset, &local);
@@ -334,9 +334,9 @@ void Gff4::Block::WriteUInt64(unsigned int offset, const unsigned long long *val
 
 // From src/Resources/0x00642E10_Gff4_BlockRef_GetTypeWord.cpp
 // FUNCTION: 0x00642E10
-int *Gff4::BlockRef::GetTypeWord(int *out)
+int *Gff4::Handle::GetTypeWord(int *out)
 {
-    *out = offset;
+    *out = typeWord;
     return out;
 }
 
@@ -537,7 +537,7 @@ void SaveGame::GetStorySoFarStruct(Gff4::BlockRef *outHandle)
 }
 
 // FUNCTION: 0x00643220
-Gff4::BlockRef Gff4::BlockRef::ResolveReference()
+Gff4::BlockRef Gff4::Handle::ResolveReference()
 {
     Gff4::Block *child = 0;
     Gff4::BlockRef r;
@@ -657,11 +657,11 @@ Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
                 Gff4::BlockRef h;
                 if (ref.block != 0)
                 {
-                    if (reinterpret_cast<Gff4::BlockRef *>(&ref)->IsReferenceNull())
+                    if (ref.IsReferenceNull())
                     {
                         goto fail;
                     }
-                    h = reinterpret_cast<Gff4::BlockRef *>(&ref)->ResolveReference();
+                    h = ref.ResolveReference();
                 }
                 else
                 {
@@ -2282,11 +2282,10 @@ void SaveGame::CreateFile()
                     Gff4::Handle refField = structField.GetReferenceField(Gff4::FieldId::SavegamePlayerCharChar);
                     if (refField.block != 0)
                     {
-                        Gff4::BlockRef &reference = *reinterpret_cast<Gff4::BlockRef *>(&refField);
-                        if (reference.IsReferenceNull())
+                        if (refField.IsReferenceNull())
                         {
-                            reference.AllocateReferenced();
-                            reference.ResolveReference();
+                            refField.AllocateReferenced();
+                            refField.ResolveReference();
                         }
                     }
                 }
