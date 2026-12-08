@@ -100,10 +100,7 @@ Graphics::TextureInternal::~TextureInternal()
     mutex = 0;
     if (nativeTexture != 0)
     {
-        void *drv = Graphics::GetSubmitDriver();
-        typedef void(__thiscall * Fn)(void *, void *);
-        Fn f = (Fn)(*(void ***)drv)[0xd8 / 4];
-        f(drv, nativeTexture);
+        Graphics::GetSubmitDriver()->DestroyRenderTarget(nativeTexture);
         nativeTexture = 0;
     }
     s_totalTextureBytes -= registeredMemory;

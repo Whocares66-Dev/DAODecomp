@@ -75,13 +75,7 @@ struct SunVec4
     float x, y, z, w;
 };
 
-typedef char(__thiscall *Fn_bc)(void *self, float *a, float *b);
-
 typedef void *(__thiscall *Fn_34)(void *self, void *out);
-
-typedef void *(__thiscall *Fn_70)(void *self);
-
-typedef void(__thiscall *Fn_74)(void *self, void *out);
 
 // The aligned overload shares the executable body at 0x00451A30; its body here lets VC8 see it does not escape
 // its arguments (ChooseForMoving shares the result's stack slot).
