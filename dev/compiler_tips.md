@@ -640,3 +640,57 @@ PrepareIndexedPrimitive 0x00A26A70 (2, `imul` order), FillLeafMeshVertices 0x005
 list above. Reduced: FacialAnimationPlayer::GetAnimDuration 0x0084E8B0 (FxAnim's `GetEndTime()`/`GetDuration()`
 inline accessors; one volatile left for the else arm's second rounding, 6 without it), UpdateSky (the
 `g_fogOverrideCap` load before the `atmosphere` load, 8).
+
+## What a caller knows about its callees: bodies, escapes and their traces (round tc16, 2026-12-08)
+
+Five registered NONMATCHING functions came down to what VC8 knew about a callee when it compiled the caller. The
+quick way to find out which fact the exe's caller had is to swap the callee for stubs in the unit and watch the caller:
+no body, a leaf body, a body that stores its pointer argument in a global (the pointer escapes), a body that calls an
+unknown function. Each answers one question (is the body seen at all, does the argument escape, are globals written).
+
+- **An inline member the exe calls out of line still gives its body to the caller.** ObjectNodeEmitterSpriteLinked<T>::
+  Fill 0x005850E0 / 0x00585940 calls SpriteParticle::GetPercentLifeElapsed 0x0053F380 and ParticleVertexStandard::
+  SetParticleVertexStandard 0x00550650; both are in-class bodies in their headers. How to tell from the exe: the
+  callee's copy lies among another object's functions (here ObjectNodeEmitter's and ObjectNodeEmitterSprite's, the first
+  objects in link order that use it, where every use is expanded), and its only call sites are in a later object. What
+  the body gives the out-of-line caller: (1) constant members of a temporary passed by const reference are stored once
+  before the loop (`fld1; fst uv1.x; fst uv1.w; ...` ahead of the loop for four `Math::Vector4f(1.0f, v, flip, 1.0f)`
+  arguments; each temporary then keeps its own slot for the whole loop, where named locals set up by hand had been
+  standing in); (2) a member read that follows a nested call in argument order is made after it and shared
+  (`e->F(.., &e->m, p->G(), ..)` loads `e` once after `G`; without G's body VC8 loads `e` before the nested call and
+  spills it); (3) two calls of a member whose body reads no memory (`NextRingIndex(i)`) are merged into one. A
+  `__declspec(noalias)` declaration is not the same as the body (Fill: 547 bytes off with it).
+- **A local's stack slot depends on how long the compiler must keep it, not only on its reference count.** Fill's unused
+  `Math::Sphere sphere;` sits in the middle of the frame (0xa4, below the call temporaries). With the constructor known
+  not to keep `this` (a visible body, or `__declspec(noalias)`) the local is dead after its constructor and is packed at
+  the top (0x154), shifting every temporary; with the plain out-of-line constructor it escapes, lives to the end of its
+  scope and gets the exe's slot (any later call taking its address does the same). So a frame whose named locals are
+  right but whose temporaries are all shifted by one object's size: look for a local whose callee is declared with more
+  knowledge than the original had. Math::Sphere::Sphere() is plain again for this reason.
+- **A loop variable stored at the latch and reloaded at the loop head** (`mov [esp+N],ebx` ... `jne top`, `top: mov
+  ebx,[esp+N]`, the loop entered by a jump past the reload) is two variables that VC8 did not merge: `current = next;`
+  followed by another statement that still needs a register pair (`segment = nextSegment % divisor;`). With the copy as
+  the body's last statement the two are one register and there is no store; with it before the two calls that precede
+  the latch the store moves up to that point. Source loop forms (`for`, `do`, `while`, one variable or two, a second
+  `Next(current)` in the increment) all come out the same otherwise.
+- **Declared and then assigned is not copy-constructed, for operand order.** `Vector3f previousPosition;
+  previousPosition.simd = first->position;` and `Math::Vector4f previousPosition(first->position);` store the same
+  bytes there, but the later `addps` of `up` and `previousPosition` loads the other operand first (the commutative
+  order follows the symbols' order of creation, whatever the source's operand order or `F32vec4` / `_mm_add_ps`).
+- **A parameter used as its own cursor keeps its register.** SQProgramBuilderXML2::ParseForce 0x00472F60 is
+  `if (text == 0) text = wcstok(text, L" \t"); ... text = wcstok(0, L" \t");`: the known-null argument is pushed from
+  the parameter's own register. Copied into a local first (`wchar_t *token = text;`), VC8 pushes another register it
+  knows to be zero. The error code is a plain `items.push_back(3)`, whose temporary takes the dead parameter's slot.
+- **The same callee, two callers, opposite needs** (CCArea::FindObjectIndexByX 0x0067CD00, which only writes
+  `*outIndex`): AddToObjectLists 0x00682450 matches from plain source only while the callee's body is in the unit and
+  does not keep the pointer (it replaced a volatile parameter, a float/index union and three casts); GetNearestObjects-
+  ToLocation 0x00684DD0 matches only when its `center` counts as escaped after the call (callee hidden, or a stub that
+  keeps the pointer), 6 bytes otherwise. Both saw one callee, so the second function's own source makes `center`
+  escape in a way that leaves no instruction; not found.
+- **Free-choice scratch registers go round eax, ecx, edx, skipping the busy ones.** AnimationManager::ListTreeClips
+  0x0080ECF0: a value loaded into a scratch register and copied to a callee-saved one (`mov ecx,[m]; ...; mov esi,ecx;
+  mov [x],ecx`, the member-wise `image.data = data;` with `data` used again after a call) takes one turn of that
+  rotation; the form that loads it straight into esi (`image = Gff4::ImageView(data, size); buffer = image.data;`) does
+  not, and every later pick is one step on (32 bytes of register names, exact size). When a function differs only by
+  such a rotation from one point on, count the picks before that point: one value there was or was not a scratch
+  temporary in the original.
