@@ -1199,7 +1199,7 @@ bool CCPlaceable::HasLosMask()
     bool r;
     if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
     {
-        ScriptVariableTable *sb = (ScriptVariableTable *)((char *)this + 0x2e0);
+        ScriptVariableTable *sb = &scriptVariables;
         if (sb != 0)
         {
             int key[2];
