@@ -584,12 +584,10 @@ namespace Math
 // FUNCTION: 0x004522E0
 inline __declspec(noinline) CollisionObject &CollisionObject::operator=(const CollisionObject &source)
 {
-    Math::Matrix4x4f *m = reinterpret_cast<Math::Matrix4x4f *>(matrices);
-    const Math::Matrix4x4f *sm = reinterpret_cast<const Math::Matrix4x4f *>(source.matrices);
-    m[0] = sm[0];
-    m[1] = sm[1];
-    m[2] = sm[2];
-    m[3] = sm[3];
+    matrices[0] = source.matrices[0];
+    matrices[1] = source.matrices[1];
+    matrices[2] = source.matrices[2];
+    matrices[3] = source.matrices[3];
     return *this;
 }
 
