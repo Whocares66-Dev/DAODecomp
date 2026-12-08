@@ -264,9 +264,9 @@ Graphics::PixelShader *Graphics::MaterialPass::GetPixelShaderHandle()
 }
 
 // FUNCTION: 0x00503D40
-void Graphics::MaterialPass::ApplyParameter(void *binding, void *block)
+void Graphics::MaterialPass::ApplyParameter(MaterialParam *binding, void *block)
 {
-    static_cast<MaterialParam *>(binding)->Apply(GetVertexShaderHandle(), GetPixelShaderHandle(), block,
+    binding->Apply(GetVertexShaderHandle(), GetPixelShaderHandle(), block,
                                                  Graphics::GetCurrentDriver());
 }
 
@@ -554,7 +554,7 @@ static bool FindParameterRecord(const ECBase::ECDynArray<D3DDriver::ShaderConsta
 
 } // namespace Graphics
 // FUNCTION: 0x005049B0
-void Graphics::MaterialPass::ApplyParameters(Renderer::RenderContext *context, void *block)
+void Graphics::MaterialPass::ApplyParameters(Renderer::RenderContext *context, MaterialParameterBlock *block)
 {
     VertexShader *vs;
     PixelShader *ps;
@@ -571,8 +571,7 @@ void Graphics::MaterialPass::ApplyParameters(Renderer::RenderContext *context, v
         do
         {
             MaterialParam *param = *cur;
-            if (ProvideShaderParameter(param, context,
-                                       static_cast<MaterialParameterBlock *>(block)))
+            if (ProvideShaderParameter(param, context, block))
             {
                 param->Apply(vs, ps, block, driver);
             }
@@ -584,8 +583,7 @@ void Graphics::MaterialPass::ApplyParameters(Renderer::RenderContext *context, v
     MaterialParam **e = end;
     for (MaterialParam **p = begin; p < e; p = p + 1)
     {
-        ProvideShaderParameter(*p, context,
-                               static_cast<MaterialParameterBlock *>(block));
+        ProvideShaderParameter(*p, context, block);
     }
 }
 
