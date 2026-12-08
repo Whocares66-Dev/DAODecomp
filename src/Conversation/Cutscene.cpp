@@ -1022,9 +1022,9 @@ Conversation::Participant *EC::Cutscene::Actor::FindConversationParticipant()
 }
 
 // FUNCTION: 0x007CD270
-void *EC::Cutscene::Actor::GetModelComponents()
+ECBase::ECDynArray<GraphicsStructures::ILight *> *EC::Cutscene::Actor::GetModelComponents()
 {
-    void *r = 0;
+    ECBase::ECDynArray<GraphicsStructures::ILight *> *r = 0;
     if (model)
     {
         r = model->slot45();
@@ -2756,8 +2756,7 @@ void EC::Cutscene::Actor::StopActions()
 // FUNCTION: 0x007D0B80
 void EC::Cutscene::Actor::SetLightRadius(float radius)
 {
-    ECBase::ECDynArray<GraphicsStructures::ILight *> *c =
-        (ECBase::ECDynArray<GraphicsStructures::ILight *> *)GetModelComponents();
+    ECBase::ECDynArray<GraphicsStructures::ILight *> *c = GetModelComponents();
     if (c != 0)
     {
         unsigned n = c->size();
@@ -2773,8 +2772,7 @@ void EC::Cutscene::Actor::SetLightRadius(float radius)
 // FUNCTION: 0x007D0C00
 void EC::Cutscene::Actor::SetLightColor(const float *rgba)
 {
-    ECBase::ECDynArray<GraphicsStructures::ILight *> *c =
-        (ECBase::ECDynArray<GraphicsStructures::ILight *> *)GetModelComponents();
+    ECBase::ECDynArray<GraphicsStructures::ILight *> *c = GetModelComponents();
     if (c != 0)
     {
         unsigned n = c->size();
@@ -2790,8 +2788,7 @@ void EC::Cutscene::Actor::SetLightColor(const float *rgba)
 // FUNCTION: 0x007D0C80
 void EC::Cutscene::Actor::SetLightIntensity(float intensity)
 {
-    ECBase::ECDynArray<GraphicsStructures::ILight *> *c =
-        (ECBase::ECDynArray<GraphicsStructures::ILight *> *)GetModelComponents();
+    ECBase::ECDynArray<GraphicsStructures::ILight *> *c = GetModelComponents();
     if (c != 0)
     {
         unsigned n = c->size();
@@ -6771,8 +6768,7 @@ void EC::Cutscene::Actor::SetModel(Graphics::IBaseObject *newModel, bool borrowe
     model = newModel;
     modelNotOwned = borrowed;
     AddAnimationTree(&player->blendtree);
-    ECBase::ECDynArray<GraphicsStructures::ILight *> *lv =
-        (ECBase::ECDynArray<GraphicsStructures::ILight *> *)GetModelComponents();
+    ECBase::ECDynArray<GraphicsStructures::ILight *> *lv = GetModelComponents();
     if (lv != 0)
     {
         unsigned i;
@@ -7305,7 +7301,7 @@ EC::Cutscene::Actor::~Actor()
             }
         }
     }
-    void *ent = GetEntity();
+    AnimBase *ent = GetEntity();
     if (ent != 0 && modelNotOwned == false && assembledEntity != 0)
     {
         assembledEntity->RemoveFromScene();
@@ -7603,7 +7599,7 @@ static __forceinline void CopyFollowerLookup(FollowerMap::FindResult &dst, const
 }
 
 // FUNCTION: 0x007E2210
-bool EC::Cutscene::Actor::FindFollowerAniHackEntry(void **outEntry)
+bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEntry)
 {
     static unsigned char s_loaded;
 
@@ -7935,7 +7931,7 @@ bool CutscenePlayer::BindObjectIdToActorByTag(const ECBase::ECString &tag, int o
 // FUNCTION: 0x007E33C0
 void EC::Cutscene::Actor::ApplyFollowerAniHack()
 {
-    void *result = 0;
+    FollowerAniHackEntry *result = 0;
     if (FindFollowerAniHackEntry(&result))
     {
         followerEntryFound = true;
@@ -7952,7 +7948,7 @@ void EC::Cutscene::Actor::ApplyFollowerAniHack()
 
     followerRuleApplied = true;
     const int count = actions.InlineSize();
-    FollowerAniHackEntry *entry = static_cast<FollowerAniHackEntry *>(result);
+    FollowerAniHackEntry *entry = result;
     for (int i = count - 1; i >= 0; --i)
     {
         if (actions[i]->type != 4)
@@ -8124,7 +8120,7 @@ bool EC::Cutscene::Actor::Bind()
             GetModelHandle()->SetUniformScale(modelScale);
     }
     ECBase::ECDynArray<GraphicsStructures::ILight *> *components =
-        static_cast<ECBase::ECDynArray<GraphicsStructures::ILight *> *>(GetModelComponents());
+        GetModelComponents();
     if (components)
     {
         unsigned count = components->size();

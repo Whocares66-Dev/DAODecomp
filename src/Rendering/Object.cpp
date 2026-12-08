@@ -5988,7 +5988,7 @@ void GraphicsStructures::Object::slot16(int value)
 }
 
 // folded in the exe with Stub::GetAddress_0x68 (0x00439320)
-void *GraphicsStructures::Object::slot45()
+ECBase::ECDynArray<GraphicsStructures::ILight *> *GraphicsStructures::Object::slot45()
 {
     return &lightNodes;
 }

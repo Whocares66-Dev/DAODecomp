@@ -247,7 +247,7 @@ class Object : public Graphics::IAnimatable,
                                             Math::Vector4f *c6,
                                             Math::Vector4f *c7); // slot 44, 0x0054F930 (adjustor{4} to IRenderable
                                                                  // slot 6, 0x00543010, ret 0x20)
-    virtual void *slot45();                                      // slot 45, 0x00439320 (&lightNodes)
+    virtual ECBase::ECDynArray<ILight *> *slot45();                                      // slot 45, 0x00439320 (&lightNodes)
     virtual void *GetBoundsBoxInterface();                       // slot 46, 0x0054F860
     virtual void *CreateCopy(ECBase::ECString *arg);                         // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer,

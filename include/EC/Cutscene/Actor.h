@@ -32,6 +32,10 @@ namespace Graphics
 {
 class IBaseObject;
 }
+namespace GraphicsStructures
+{
+class ILight;
+}
 
 namespace EC
 {
@@ -150,7 +154,7 @@ class __declspec(align(16)) Actor
     void DetachCrust(int hostActorId, int crustActorId);                // 0x007D4410
     void DispatchMappedCreatureAnimationSounds();                       // 0x007CE560
     Conversation::Participant *FindConversationParticipant();                                // 0x007CD250
-    bool FindFollowerAniHackEntry(void **outEntry);                     // 0x007E2210
+    bool FindFollowerAniHackEntry(FollowerAniHackEntry **outEntry);                     // 0x007E2210
     void ForceModelLevel(AnimBase *modelHolder);                        // 0x007CD160
     CAppearance *GetAppearanceRecord();                                 // 0x007CE5A0
     AnimBase *GetEntity();                                              // 0x007CF410
@@ -160,7 +164,7 @@ class __declspec(align(16)) Actor
     LookAt *GetLookAt();                                                // 0x007CF730
     CCCreature *GetMappedCreature();                                    // 0x007CDD10: CClientExoApp::GetCreatureById
                                                                         // 0x005D58C0's result
-    void *GetModelComponents();                                         // 0x007CD270
+    ECBase::ECDynArray<GraphicsStructures::ILight *> *GetModelComponents();                                         // 0x007CD270
     Graphics::IBaseObject *GetModelHandle();                            // 0x007D0640
     void GetModelPlacement(Math::Vector4f *position, Quaternion *rotation, Quaternion *third,
                            bool resetFirst);                // 0x007D07A0
