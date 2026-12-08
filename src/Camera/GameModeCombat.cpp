@@ -8,11 +8,6 @@ class CameraRig;
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
 
-static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
-{
-    attr->RemoveMember(attr->GetMemberId(&name));
-}
-
 // FUNCTION: 0x0076E5B0
 void GameModeCombat::Enter()
 {

@@ -490,16 +490,6 @@ extern const unsigned char DAT_00B593FC; // 6: creature game object type ID
 void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void *block);
 void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECString *part, TintBlock *tintBlock);
 
-namespace
-{
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    const unsigned int key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(&name, key);
-}
-} // namespace
-
 template <class T, template <class> class L> static __forceinline void DeleteAttribute(SmartData::Attribute<T *, L> &a)
 {
     if (a.Get())
@@ -507,11 +497,6 @@ template <class T, template <class> class L> static __forceinline void DeleteAtt
         delete a.Get();
         a.Set(0);
     }
-}
-
-static __forceinline void RemoveNamedMember(SmartData::IAttribute *self, const ECBase::ECString &name)
-{
-    self->RemoveMember(self->GetMemberId(&name));
 }
 
 static __forceinline Morph::NodeInfo &FindNode(Morph *morph, const ECString &name)
@@ -6495,10 +6480,10 @@ CCreatureAttribute::~CCreatureAttribute()
 // FUNCTION: 0x006A99F0
 EffectGUIInfo::EffectGUIInfo() : a58(0u), a68(0.0f), a78(0), a88(false)
 {
-    RegisterMember(this, L"AbilityID", &a58);
-    RegisterMember(this, L"RemainingPercent", &a68);
-    RegisterMember(this, L"RemainingTime", &a78);
-    RegisterMember(this, L"IsConsideredHostile", &a88);
+    RegisterNamedMember(this, L"AbilityID", &a58);
+    RegisterNamedMember(this, L"RemainingPercent", &a68);
+    RegisterNamedMember(this, L"RemainingTime", &a78);
+    RegisterNamedMember(this, L"IsConsideredHostile", &a88);
 }
 
 // From src/GUI/0x006A9C60_EffectGUIInfo_EffectGUIInfo.cpp

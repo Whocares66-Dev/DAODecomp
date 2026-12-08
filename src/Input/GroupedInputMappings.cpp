@@ -675,13 +675,6 @@ void Eclipse::GroupedInputMappings::ClearKeys()
     attrMap.NotifyObservers();
 }
 
-// The member names reach GetMemberId as const references, each a temporary
-// built from its literal.
-static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
-{
-    attr->RemoveMember(attr->GetMemberId(&name));
-}
-
 // FUNCTION: 0x00893E80
 Eclipse::GroupedInputMappings::GroupedInputs::~GroupedInputs()
 {
@@ -711,16 +704,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInpu
 }
 } // namespace ECBase
 
-// From src/Input/0x00894140_Eclipse_GroupedInputMappings_GroupedInputs_GroupedInputs.cpp
-// The member names reach the table as temporaries built from their literals.
-static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, SmartData::IAttribute *member,
-                                              ECBase::ECString name)
-{
-    const unsigned int crc = Crc32Wide(name.c_str(), name.size());
-    owner->AddMember(crc, member);
-    owner->SetMemberName(&name, crc);
-}
-
 // FUNCTION: 0x00894140
 Eclipse::GroupedInputMappings::GroupedInputs::GroupedInputs(const ECBase::ECString &p, LocString *text, bool valid,
                                                             bool hidden)
@@ -731,11 +714,11 @@ Eclipse::GroupedInputMappings::GroupedInputs::GroupedInputs(const ECBase::ECStri
       hiddenFromIni(hidden), name(p), keysToSave(0)
 {
     description.Set(*text->GetText());
-    RegisterNamedMember(this, &description, L"Description");
-    RegisterNamedMember(this, &primaryMappedKey, L"PrimaryMappedKey");
-    RegisterNamedMember(this, &secondaryMappedKey, L"SecondaryMappedKey");
-    RegisterNamedMember(this, &remappingPrimary, L"RemappingPrimary");
-    RegisterNamedMember(this, &remappingSecondary, L"RemappingSecondary");
+    RegisterNamedMember(this, L"Description", &description);
+    RegisterNamedMember(this, L"PrimaryMappedKey", &primaryMappedKey);
+    RegisterNamedMember(this, L"SecondaryMappedKey", &secondaryMappedKey);
+    RegisterNamedMember(this, L"RemappingPrimary", &remappingPrimary);
+    RegisterNamedMember(this, L"RemappingSecondary", &remappingSecondary);
 }
 
 // FUNCTION: 0x00894490

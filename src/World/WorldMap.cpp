@@ -1009,14 +1009,6 @@ unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder)
 // FUNCTION: 0x00701DF0 MessageFactoryRegistry::RegisterText<WorldMapPreTransitionMessage>
 // FUNCTION: 0x00701EB0 MessageFactoryRegistry::RegisterText<WorldMapSwapMapsMessage>
 
-// From src/World/0x00701F70_WorldMap_WorldMap.cpp
-static __forceinline void RegWorldMapAttr(WorldMap *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
-{
-    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
-    static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
-}
-
 // FUNCTION: 0x00701F70
 WorldMap::WorldMap()
     : maps(0), primaryMap(0), secondaryMap(0), fadeMap(0), guiStatus(0), guiTravelStatus(0), lastClickedPinIndex(0)
@@ -1030,12 +1022,12 @@ WorldMap::WorldMap()
     MessageFactoryRegistry::Get()->RegisterText<WorldMapClosedMessage>(L"WorldMapClosedMessage");
     MessageFactoryRegistry::Get()->RegisterText<WorldMapPreTransitionMessage>(L"WorldMapPreTransitionMessage");
     MessageFactoryRegistry::Get()->RegisterText<WorldMapSwapMapsMessage>(L"WorldMapSwapMapsMessage");
-    RegWorldMapAttr(this, L"PrimaryMap", &primaryMap);
-    RegWorldMapAttr(this, L"SecondaryMap", &secondaryMap);
-    RegWorldMapAttr(this, L"FadeMap", &fadeMap);
-    RegWorldMapAttr(this, L"GUIStatus", &guiStatus);
-    RegWorldMapAttr(this, L"GUITravelStatus", &guiTravelStatus);
-    RegWorldMapAttr(this, L"LastClickedPinIndex", &lastClickedPinIndex);
+    RegisterNamedMember(this, L"PrimaryMap", &primaryMap);
+    RegisterNamedMember(this, L"SecondaryMap", &secondaryMap);
+    RegisterNamedMember(this, L"FadeMap", &fadeMap);
+    RegisterNamedMember(this, L"GUIStatus", &guiStatus);
+    RegisterNamedMember(this, L"GUITravelStatus", &guiTravelStatus);
+    RegisterNamedMember(this, L"LastClickedPinIndex", &lastClickedPinIndex);
     SmartData::TokenManager::Get()->RegisterToken(L"WorldMap", this);
 }
 

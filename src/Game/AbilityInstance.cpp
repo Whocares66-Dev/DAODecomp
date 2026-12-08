@@ -45,18 +45,13 @@ AbilityInstance::AbilityInstance()
     AddNamedMember(L"PendingActivation", &pendingActivation);
 }
 
-static inline void RemoveNamedAttribute(SmartData::IAttribute *attributes, const ECBase::ECString &name)
-{
-    attributes->RemoveMember(attributes->GetMemberId(&name));
-}
-
 // FUNCTION: 0x0075A8A0
 void AbilityInstance::SetCooldownEntry(CooldownEntry *entry)
 {
     if (cooldownEntry != 0)
     {
-        RemoveNamedAttribute(this, L"CooldownTime");
-        RemoveNamedAttribute(this, L"CooldownPercentage");
+        RemoveNamedMember(this, L"CooldownTime");
+        RemoveNamedMember(this, L"CooldownPercentage");
     }
     cooldownEntry = entry;
     if (cooldownEntry != 0)

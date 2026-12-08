@@ -2515,13 +2515,6 @@ static inline void RegisterTokenObject(const ECBase::ECString &name, Journal *ob
     static_cast<SmartData::IAttribute *>(&t->tokens)->SetMemberName(&name, key);
 }
 
-static __forceinline void RegisterNamedMember(Journal *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
-{
-    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
-    static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
-}
-
 // FUNCTION: 0x006F6350
 Journal::Journal()
     : plotList(ECBase::ECDynArray<JournalEntry *>(0)), completedPlots(ECBase::ECDynArray<JournalEntry *>(0)),

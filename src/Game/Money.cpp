@@ -85,18 +85,6 @@ Money::~Money()
 {
 }
 
-// From src/Game/0x007CA240_Money_Money.cpp
-// The original hashes each member name through a reference to the caller's
-// temporary: an inline helper called with a literal (a named local would get a
-// /GS buffer cookie).
-static inline void RegisterNamedMember(Money *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
-{
-    unsigned int h = Crc32Wide(name.c_str(), name.size());
-    SmartData::IAttribute *a = self;
-    a->AddMember(h, attr);
-    a->SetMemberName(&name, h);
-}
-
 // FUNCTION: 0x007CA240
 Money::Money(int arg1) : gold(0), silver(0), copper(0), total(0)
 {

@@ -249,24 +249,12 @@ static inline void DisplayGuiStatus(IGUISystem *gui, const ECBase::ECString &msg
     gui->DisplayStatusMessage(const_cast<ECBase::ECString *>(&msg), colour);
 }
 
-static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
-{
-    attr->RemoveMember(attr->GetMemberId(&name));
-}
-
 template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     tm->SetObject(h, object);
     ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
-}
-
-static inline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
-    attr->AddMember(h, member);
-    attr->SetMemberName(&name, h);
 }
 
 template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)

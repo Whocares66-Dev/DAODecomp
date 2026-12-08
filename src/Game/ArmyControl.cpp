@@ -30,14 +30,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-static __forceinline void RegisterNamedMember(ArmyControl *self, const ECBase::ECString &name,
-                                              SmartData::IAttribute *attr)
-{
-    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
-    static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
-}
-
 // The army list as the exe's folded pointer-array bodies see it: the count and
 // the search are the out-of-line <unsigned int> instantiations (0x0067D390,
 // 0x008663A0), one body for every 4-byte element.

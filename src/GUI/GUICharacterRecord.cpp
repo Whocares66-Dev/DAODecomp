@@ -17,14 +17,6 @@ typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::Inte
                              SmartData::ObserverNotification>
     SelectedCharAttribute;
 
-static inline void RegisterRecordAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
-                                                  const ECBase::ECString &name)
-{
-    unsigned int hash = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(hash, member);
-    attributes->SetMemberName(&name, hash);
-}
-
 // FUNCTION: 0x00735950
 template <>
 SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
@@ -156,5 +148,5 @@ GUI::GUICharacterRecord::GUICharacterRecord()
     : GUIScene(L"CharacterRecord", L"CharacterRecord", 3, 10, 0), paperdoll(0), attr(0.0f)
 {
     SmartData::TokenManager::Get()->RegisterToken("GUICharacterRecord", this);
-    RegisterRecordAttribute(this, &attr, "GameCompletionPercentage");
+    RegisterNamedMember(this, "GameCompletionPercentage", &attr);
 }

@@ -87,3 +87,9 @@ class IAttribute
     }
 };
 } // namespace SmartData
+
+// Removes the member registered under a name.
+__forceinline void RemoveNamedMember(SmartData::IAttribute *owner, const ECBase::ECString &name)
+{
+    owner->RemoveMember(owner->GetMemberId(&name));
+}

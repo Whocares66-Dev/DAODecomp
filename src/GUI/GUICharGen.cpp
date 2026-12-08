@@ -1965,13 +1965,6 @@ inline void RegisterGroup(SmartData::IAttribute *attributes, const ECBase::ECStr
     attributes->SetMemberName(&name, key);
 }
 
-inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    const unsigned int key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(&name, key);
-}
-
 } // namespace
 
 // FUNCTION: 0x00737460
@@ -1981,12 +1974,12 @@ GUI::AppearanceSlider<float>::AppearanceSlider(unsigned int group, const TlkStri
       attr9c(value), attrb0(min), attrc0(max), attrd0(reinterpret_cast<bool &>(group) = true), attre0(integral)
 {
     RegisterGroup(this, L"Group", &attr58, group);
-    RegisterMember(this, L"Name", &attr68);
-    RegisterMember(this, L"Value", &attr9c);
-    RegisterMember(this, L"Min", &attrb0);
-    RegisterMember(this, L"Max", &attrc0);
-    RegisterMember(this, L"Enabled", &attrd0);
-    RegisterMember(this, L"Integral", &attre0);
+    RegisterNamedMember(this, L"Name", &attr68);
+    RegisterNamedMember(this, L"Value", &attr9c);
+    RegisterNamedMember(this, L"Min", &attrb0);
+    RegisterNamedMember(this, L"Max", &attrc0);
+    RegisterNamedMember(this, L"Enabled", &attrd0);
+    RegisterNamedMember(this, L"Integral", &attre0);
 }
 
 // FUNCTION: 0x00737820
@@ -2028,8 +2021,8 @@ void *SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdo
 // FUNCTION: 0x007381D0
 GUI::AppearanceSliderGroup::AppearanceSliderGroup(LocString *name) : attr58(*name), sub(true)
 {
-    RegisterMember(this, L"Name", &attr58);
-    RegisterMember(this, L"Enabled", &sub);
+    RegisterNamedMember(this, L"Name", &attr58);
+    RegisterNamedMember(this, L"Enabled", &sub);
 }
 
 // FUNCTION: 0x00738360

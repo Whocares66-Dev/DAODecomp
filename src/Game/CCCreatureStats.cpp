@@ -67,12 +67,6 @@ extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-static inline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
-{
-    SmartData::IAttribute *table = self;
-    table->RemoveMember(table->GetMemberId(&name));
-}
-
 static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int crc = Crc32Wide(name.c_str(), name.size());
@@ -456,18 +450,18 @@ void CCCreatureStats::UnregisterAttributes()
 {
     if (creatureAbilities != 0)
     {
-        UnregisterNamedMember(this, L"QuickSlots");
-        UnregisterNamedMember(this, L"QuickbarExpandValue");
-        UnregisterNamedMember(this, L"QuickbarLocked");
-        UnregisterNamedMember(this, L"AutoLevelUp");
-        UnregisterNamedMember(this, L"PromptAutoLevelUp");
-        UnregisterNamedMember(this, L"Spells");
-        UnregisterNamedMember(this, L"Talents");
-        UnregisterNamedMember(this, L"Skills");
-        UnregisterNamedMember(this, L"ItemAbilities");
-        UnregisterNamedMember(this, L"TalentChains");
-        UnregisterNamedMember(this, L"SpellChains");
-        UnregisterNamedMember(this, L"SkillChains");
+        RemoveNamedMember(this, L"QuickSlots");
+        RemoveNamedMember(this, L"QuickbarExpandValue");
+        RemoveNamedMember(this, L"QuickbarLocked");
+        RemoveNamedMember(this, L"AutoLevelUp");
+        RemoveNamedMember(this, L"PromptAutoLevelUp");
+        RemoveNamedMember(this, L"Spells");
+        RemoveNamedMember(this, L"Talents");
+        RemoveNamedMember(this, L"Skills");
+        RemoveNamedMember(this, L"ItemAbilities");
+        RemoveNamedMember(this, L"TalentChains");
+        RemoveNamedMember(this, L"SpellChains");
+        RemoveNamedMember(this, L"SkillChains");
         CreatureAbilities *a = creatureAbilities;
         if (a != 0)
         {

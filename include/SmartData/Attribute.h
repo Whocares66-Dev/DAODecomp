@@ -1187,3 +1187,12 @@ template <> int Attribute<float, NoMemberLookup, CustomStorage, ObserverNotifica
 template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::CreateMemberIterator();
 template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetOwner();
 } // namespace SmartData
+
+// Registers a member under a name (its CRC is the key).
+__forceinline void RegisterNamedMember(SmartData::IAttribute *owner, const ECBase::ECString &name,
+                                       SmartData::IAttribute *member)
+{
+    const unsigned int key = Crc32Wide(name.c_str(), name.size());
+    owner->AddMember(key, member);
+    owner->SetMemberName(&name, key);
+}
