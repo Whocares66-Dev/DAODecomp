@@ -23,7 +23,8 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 typedef DeletingMap<int, GUI::GUIScene *> SceneMap;
 typedef SceneMap::Tree::_Mybase SceneTree;
-template void SceneTree::_Erase(_Nodeptr);
+// The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
+template __declspec(noinline) void SceneTree::_Erase(_Nodeptr);
 
 template <>
 ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,

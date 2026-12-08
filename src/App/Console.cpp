@@ -22,7 +22,9 @@ typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
 typedef ConsoleNameMap::_Mybase ConsoleNameTree;
 
 // The int-keyed line maps delete their ConsoleString* values and clear (0x007F93A0).
-template void Map<int, Console::ConsoleString *>::Tree::_Mybase::_Erase(Map<int, Console::ConsoleString *>::Tree::_Nodeptr);
+// The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
+template __declspec(noinline) void Map<int, Console::ConsoleString *>::Tree::_Mybase::_Erase(
+    Map<int, Console::ConsoleString *>::Tree::_Nodeptr);
 
 template <> void Map<int, Console::ConsoleString *>::DeleteValues()
 {

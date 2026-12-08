@@ -1003,6 +1003,16 @@ void Graphics::MaterialObjectInstance::SetMaterialObject(Multithreading::SynchSa
     semantic = materialObject.Get()->GetSemantic();
 }
 
+// The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
+template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::FloatProvider *>::Tree::_Mybase::
+    _Erase(Map<unsigned int, Graphics::MaterialObjectInstance::FloatProvider *>::Tree::_Nodeptr);
+template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::Vector4Provider *>::Tree::
+    _Mybase::_Erase(Map<unsigned int, Graphics::MaterialObjectInstance::Vector4Provider *>::Tree::_Nodeptr);
+template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::Vector4ArrayProvider *>::Tree::
+    _Mybase::_Erase(Map<unsigned int, Graphics::MaterialObjectInstance::Vector4ArrayProvider *>::Tree::_Nodeptr);
+template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::Tree::
+    _Mybase::_Erase(Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::Tree::_Nodeptr);
+
 template <> void Map<unsigned int, Graphics::MaterialObjectInstance::FloatProvider *>::DeleteValues()
 {
     for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)

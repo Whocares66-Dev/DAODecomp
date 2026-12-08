@@ -150,7 +150,8 @@ GraphicsStructures::CrustHookMap::~CrustHookMap()
 
 typedef NodeMap::_Mybase NodeTree;
 
-template void NodeTree::_Erase(NodeTree::_Nodeptr);
+// The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
+template __declspec(noinline) void NodeTree::_Erase(NodeTree::_Nodeptr);
 
 // From src/Rendering/0x00563450_GraphicsStructures_CrustHookMap_AddNode.cpp
 // FUNCTION: 0x00563450
