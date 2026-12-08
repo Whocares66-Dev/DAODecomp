@@ -12,10 +12,13 @@ template <class T> class ListQueue : public ECBase::ECList<T>
   public:
     ListQueue(T fallback = T());       // 0x004C5C60
     ListQueue(const ListQueue &other); // 0x007D7B80 (<unsigned int>)
-    ~ListQueue() throw();              // out of line, folded with the list's own destructor
-                                       // (e.g. 0x005744E0)
-    T PopFront();                      // 0x00616E50 (ECString)
-    T PopBack();                       // 0x004729A0
+    // 0x007D9FF0 (<unsigned int>): out of line in both its callers, the Map<?, ListQueue<unsigned int>>
+    // constructors 0x007DF5D0 and 0x0087CFB0 (the list's assignment, then the fallback)
+    ListQueue &operator=(const ListQueue &other);
+    ~ListQueue() throw(); // out of line, folded with the list's own destructor
+                          // (e.g. 0x005744E0)
+    T PopFront();         // 0x00616E50 (ECString)
+    T PopBack();          // 0x004729A0
     // 0x00745230 (<unsigned int>): removes every element equal to *value; ret 4
     // (CProjectileManager::RemoveProjectile 0x00679B90,
     // TwoDimArrayCache::ReleaseReference 0x004E1210)
@@ -53,6 +56,12 @@ template <class T> __declspec(noinline) ListQueue<T>::ListQueue(const ListQueue 
 
 template <class T> __declspec(noinline) ListQueue<T>::~ListQueue() throw()
 {
+}
+
+template <class T> ListQueue<T> &ListQueue<T>::operator=(const ListQueue &other)
+{
+    ECBase::ECList<T>::operator=(other);
+    return *this;
 }
 
 // Out of line, its body visible to its callers (0x00745230: cmp [ecx+8],0, then
