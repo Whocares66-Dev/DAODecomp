@@ -48,47 +48,47 @@ WStringMap<unsigned int> InputMapper::s_keyCodesByName(0);
 
 // From src/Input/0x00880570_InputWord_MakeKeyboard.cpp
 // FUNCTION: 0x00880570
-unsigned int *InputWord::MakeKeyboard(unsigned int *code, unsigned int *mods)
+InputWord *InputWord::MakeKeyboard(unsigned int *code, unsigned int *mods)
 {
     word = *code | *mods | 0x10000000;
-    return &word;
+    return this;
 }
 
 // From src/Input/0x00880590_InputWord_MakeMouse.cpp
 // FUNCTION: 0x00880590
-unsigned int *InputWord::MakeMouse(unsigned int *code, unsigned int *mods)
+InputWord *InputWord::MakeMouse(unsigned int *code, unsigned int *mods)
 {
     word = *code | *mods | 0x20000000;
-    return (unsigned int *)this;
+    return this;
 }
 
 // From src/Input/0x008805B0_InputWord_MakeAxis.cpp
 // FUNCTION: 0x008805B0
-unsigned int *InputWord::MakeAxis(unsigned int *code)
+InputWord *InputWord::MakeAxis(unsigned int *code)
 {
     word = *code | 0x30000000;
-    return &word;
+    return this;
 }
 
 // From src/Input/0x008805D0_InputWord_MakeGamepad.cpp
 // FUNCTION: 0x008805D0
-unsigned int *InputWord::MakeGamepad(unsigned int *code)
+InputWord *InputWord::MakeGamepad(unsigned int *code)
 {
     word = *code | 0x40000000;
-    return &word;
+    return this;
 }
 
 // From src/Input/0x008805F0_InputWord_StripModifiers.cpp
 // FUNCTION: 0x008805F0
-unsigned int *InputWord::StripModifiers(unsigned int *out) const
+InputWord *InputWord::StripModifiers(InputWord *out) const
 {
-    *out = word & 0xf00fffff;
+    out->value = word & 0xf00fffff;
     return out;
 }
 
 // From src/Input/0x00880610_InputWord_GetCode.cpp
 // FUNCTION: 0x00880610
-int InputWord::GetCode()
+int InputWord::GetCode() const
 {
     return code;
 }
@@ -126,18 +126,18 @@ int __cdecl IsGamepadButton(unsigned int code)
 } // namespace InputCode
 // From src/Input/0x00880740_InputWord_SetKeyboard.cpp
 // FUNCTION: 0x00880740
-unsigned int *InputWord::SetKeyboard(const unsigned int *code)
+InputWord *InputWord::SetKeyboard(const unsigned int *code)
 {
     word = *code | 0x10000000;
-    return &word;
+    return this;
 }
 
 // From src/Input/0x00880760_InputWord_SetMouse.cpp
 // FUNCTION: 0x00880760
-unsigned int *InputWord::SetMouse(const unsigned int *code)
+InputWord *InputWord::SetMouse(const unsigned int *code)
 {
     word = *code | 0x20000000;
-    return &word;
+    return this;
 }
 
 // From src/Input/0x00880780_InputWord_GetState.cpp
@@ -149,7 +149,7 @@ unsigned int InputWord::GetState() const
 
 // From src/Input/0x00880790_InputMapper_KeyWord_KeyWord.cpp
 // FUNCTION: 0x00880790
-InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *second) : word(*first), state(*second)
+InputMapper::KeyWord::KeyWord(const InputWord *first, const InputWord *second) : word(*first), state(*second)
 {
 }
 
@@ -157,8 +157,8 @@ InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *sec
 // FUNCTION: 0x008807B0
 InputMapper::KeyWord InputMapper::KeyWord::StripModifiers()
 {
-    unsigned int tmp;
-    return InputMapper::KeyWord(((InputWord *)this)->StripModifiers(&tmp), &state.value);
+    InputWord tmp;
+    return InputMapper::KeyWord(word.StripModifiers(&tmp), &state);
 }
 
 // From src/Input/0x00880C40_InputWord_Validated.cpp
@@ -195,24 +195,24 @@ const int WheelDown = 23;
 
 } // namespace
 // FUNCTION: 0x008807E0
-InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, const unsigned *event)
+InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *keyWord, const InputWord *event)
 {
     InputWord converted;
     unsigned convertedState;
-    const unsigned &first = *keyWord;
-    if (!first)
+    const InputWord &first = *keyWord;
+    if (!first.value)
         return KeyWord(&first, event);
 
-    const unsigned &second = *event;
-    InputWord *key = (InputWord *)&first;
-    const InputWord &source = *reinterpret_cast<const InputWord *>(&second);
-    unsigned keyDevice = first & DeviceMask;
-    unsigned eventDevice = second & DeviceMask;
+    const InputWord &second = *event;
+    const InputWord *key = &first;
+    const InputWord &source = second;
+    unsigned keyDevice = first.value & DeviceMask;
+    unsigned eventDevice = second.value & DeviceMask;
     if (keyDevice == eventDevice)
     {
         if (eventDevice == Keyboard)
             return KeyWord(&first, &second);
-        if ((second & DeviceMask) == Mouse)
+        if ((second.value & DeviceMask) == Mouse)
         {
             unsigned state = source.GetState();
             if (state == Release || state == Press || state == DoubleClick)
@@ -223,7 +223,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, co
                 {
                     convertedState = Wheel;
                     converted.SetMouse(&convertedState);
-                    return KeyWord(&first, &converted.value);
+                    return KeyWord(&first, &converted);
                 }
             }
             else if (state == MouseMove)
@@ -239,13 +239,13 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, co
                 {
                     convertedState = Press;
                     converted.SetMouse(&convertedState);
-                    return KeyWord(&first, &converted.value);
+                    return KeyWord(&first, &converted);
                 }
             }
         }
-        if ((second & DeviceMask) == Axis)
+        if ((second.value & DeviceMask) == Axis)
             return KeyWord(&first, &second);
-        if ((second & DeviceMask) == Gamepad)
+        if ((second.value & DeviceMask) == Gamepad)
         {
             int code = key->GetCode();
             if (code == 0 || code == 1 || code == 2 || code == 3 || code == 4 || code == 5 || code == 6 || code == 7 ||
@@ -262,19 +262,19 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, co
         {
             convertedState = Press;
             converted.SetKeyboard(&convertedState);
-            return KeyWord(&first, &converted.value);
+            return KeyWord(&first, &converted);
         }
         if (source.GetState() == Release)
         {
             convertedState = Release;
             converted.SetKeyboard(&convertedState);
-            return KeyWord(&first, &converted.value);
+            return KeyWord(&first, &converted);
         }
         if (source.GetState() == Wheel)
         {
             convertedState = Press;
             converted.SetKeyboard(&convertedState);
-            return KeyWord(&first, &converted.value);
+            return KeyWord(&first, &converted);
         }
     }
     else if (keyDevice == Mouse && eventDevice == Keyboard)
@@ -285,20 +285,20 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, co
             {
                 convertedState = Press;
                 converted.SetMouse(&convertedState);
-                return KeyWord(&first, &converted.value);
+                return KeyWord(&first, &converted);
             }
             if (source.GetState() == Release)
             {
                 convertedState = Release;
                 converted.SetMouse(&convertedState);
-                return KeyWord(&first, &converted.value);
+                return KeyWord(&first, &converted);
             }
         }
         else if ((key->GetCode() == WheelUp || key->GetCode() == WheelDown) && source.GetState() == Press)
         {
             convertedState = Wheel;
             converted.SetMouse(&convertedState);
-            return KeyWord(&first, &converted.value);
+            return KeyWord(&first, &converted);
         }
     }
     return KeyWord();
@@ -308,18 +308,18 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, co
 // FUNCTION: 0x00880BE0
 bool InputMapper::KeyWord::operator<(const KeyWord &other) const
 {
-    if (word == other.word)
+    if (word.value == other.word.value)
     {
-        return state < other.state;
+        return state.value < other.state.value;
     }
-    return word < other.word;
+    return word.value < other.word.value;
 }
 
 // From src/Input/0x00880C00_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C00
-int InputMapper::KeyWord::operator==(const unsigned int *other) const
+int InputMapper::KeyWord::operator==(const KeyWord *other) const
 {
-    if (word == other[0] && state == other[1])
+    if (word.value == other->word.value && state.value == other->state.value)
     {
         return 1;
     }
@@ -328,7 +328,7 @@ int InputMapper::KeyWord::operator==(const unsigned int *other) const
 
 // From src/Input/0x00880C20_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C20
-bool InputMapper::KeyWord::operator!=(const unsigned int *other)
+bool InputMapper::KeyWord::operator!=(const KeyWord *other)
 {
     return !static_cast<unsigned char>(static_cast<const KeyWord *>(this)->operator==(other));
 }
@@ -446,19 +446,19 @@ template <> bool Map<int, LocString>::Insert(const int &key, const LocString &va
 }
 
 // FUNCTION: 0x00882010
-void InputNames::Register(const unsigned int *word, const ECBase::ECString &name)
+void InputNames::Register(const InputWord *word, const ECBase::ECString &name)
 {
     const Word &key = *reinterpret_cast<const Word *>(word);
     if (byWord.entries.find(key) == byWord.entries.end())
     {
     }
     byWord.entries[key] = name;
-    byName.map[name].value = *word;
+    byName.map[name].value = word->value;
 }
 
 // From src/Input/0x00882070_InputNames_NameOf.cpp
 // FUNCTION: 0x00882070
-ECBase::ECString InputNames::NameOf(const unsigned int *word)
+ECBase::ECString InputNames::NameOf(const InputWord *word)
 {
     const Word &key = *reinterpret_cast<const Word *>(word);
     if (byWord.entries.find(key) == byWord.entries.end())
@@ -470,14 +470,14 @@ ECBase::ECString InputNames::NameOf(const unsigned int *word)
 }
 
 // FUNCTION: 0x008820F0
-unsigned int *InputNames::WordOf(unsigned int *out, const ECBase::ECString &name)
+InputWord *InputNames::WordOf(InputWord *out, const ECBase::ECString &name)
 {
     if (byName.map.find(name) == byName.map.end())
     {
-        *out = 0;
+        out->value = 0;
         return out;
     }
-    *out = byName.map[name].value;
+    out->value = byName.map[name].value;
     return out;
 }
 
@@ -513,33 +513,33 @@ InputNames *InputNames::Get()
 // Same-TU callees (0x00880570..0x00881C70) and WStringMap::Insert template
 // body: VC8 sees their bodies don't escape const-ref scalar temporaries and
 // packs all 716 into 2 stack slots!
-unsigned int *InputWord::MakeKeyboard(const unsigned int &code, const unsigned int &mods)
+InputWord *InputWord::MakeKeyboard(const unsigned int &code, const unsigned int &mods)
 {
     word = code | mods | 0x10000000;
-    return &word;
+    return this;
 }
 
-unsigned int *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mods)
+InputWord *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mods)
 {
     word = code | mods | 0x20000000;
-    return &word;
+    return this;
 }
 
-unsigned int *InputWord::MakeAxis(const unsigned int &code)
+InputWord *InputWord::MakeAxis(const unsigned int &code)
 {
     word = code | 0x30000000;
-    return &word;
+    return this;
 }
 
-unsigned int *InputWord::MakeGamepad(const unsigned int &code)
+InputWord *InputWord::MakeGamepad(const unsigned int &code)
 {
     word = code | 0x40000000;
-    return &word;
+    return this;
 }
 
 // From src/Input/0x008823C0_InputWord_Parse.cpp
 // FUNCTION: 0x008823C0
-unsigned int *InputWord::Parse(ECBase::ECString *text)
+InputWord *InputWord::Parse(ECBase::ECString *text)
 {
     value = 0;
     ECBase::ECDynArray<ECBase::ECString> parts(0);
@@ -569,11 +569,11 @@ unsigned int *InputWord::Parse(ECBase::ECString *text)
         ECBase::ECString last = parts.Back().Trim(L" \t");
         if (InputNames::Get()->HasName(last))
         {
-            unsigned int named;
-            value = *InputNames::Get()->WordOf(&named, last) | flags;
+            InputWord named;
+            value = InputNames::Get()->WordOf(&named, last)->value | flags;
         }
     }
-    return &value;
+    return this;
 }
 
 #define ADD_KEY_KB(row, code, name)                                                                                    \
@@ -827,8 +827,8 @@ ECBase::ECString InputWord::ToIniText() const
         text.append(L"Alt + ");
     if (value & 0x200000)
         text.append(L"Control + ");
-    unsigned int local50;
-    unsigned int *word = StripModifiers(&local50);
+    InputWord local50;
+    InputWord *word = StripModifiers(&local50);
     text.append(InputNames::Get()->NameOf(word));
     return text;
 }

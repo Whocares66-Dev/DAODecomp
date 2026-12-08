@@ -4,11 +4,11 @@
 #include <vector>
 #include <map>
 #include "ECBase/ECString.h"
+#include "InputWord.h"
 #include "LocString.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include "Core/ListQueue.h"
-class InputWord;
 
 namespace Messages
 {
@@ -27,39 +27,18 @@ class InputMapper
     class KeyWord
     {
       public:
-        struct StateWord
+        KeyWord()
         {
-            __forceinline StateWord() : value(0)
-            {
-            }
-            __forceinline StateWord(unsigned int v) : value(v)
-            {
-            }
-            __forceinline StateWord &operator=(unsigned int v)
-            {
-                value = v;
-                return *this;
-            }
-            __forceinline operator unsigned int &()
-            {
-                return value;
-            }
-            __forceinline operator unsigned int() const
-            {
-                return value;
-            }
-            unsigned int value;
-        };
-        KeyWord() : word(0), state(0)
-        {
+            word.value = 0;
+            state.value = 0;
         }
-        KeyWord(const unsigned int *first, const unsigned int *second);
+        KeyWord(const InputWord *first, const InputWord *second);
         KeyWord StripModifiers();                   // 0x008807B0
         bool operator<(const KeyWord &other) const; // 0x00880BE0
-        int operator==(const unsigned int *other) const;
-        bool operator!=(const unsigned int *other);
-        unsigned int word; // +0x0
-        StateWord state;   // +0x4
+        int operator==(const KeyWord *other) const;
+        bool operator!=(const KeyWord *other);
+        InputWord word;  // +0x0
+        InputWord state; // +0x4
     };
     // One mapping: the key word and state it answers to, its message text, and
     // whether modifiers are ignored. 0x28 bytes (constructor 0x0087B630). The
@@ -67,13 +46,13 @@ class InputMapper
     class Entry
     {
       public:
-        Entry(unsigned int w, unsigned int s, ECBase::ECString t, bool ignore);
+        Entry(const InputWord &w, const InputWord &s, ECBase::ECString t, bool ignore);
         // as the dynamic array's filler element (ECDynArray<Entry>(count) 0x0087C840): the flag is left unset
-        Entry() : word(0), state(0), text(L"")
+        Entry() : word(0u), state(0u), text(L"")
         {
         }
-        unsigned int word;
-        unsigned int state;
+        InputWord word;
+        InputWord state;
         ECBase::ECString text;
         bool ignoreModifiers;
     };
@@ -84,13 +63,13 @@ class InputMapper
     static void BuildKeyNames();                                                                        // 0x00882680
     static WStringMap<unsigned int> s_keyCodesByName;                                                   // 0x00C3B7D4
     static InputMapper *Get();                                                                          // 0x0087D320
-    unsigned int AddEntry(unsigned int *word, unsigned int *state, ECBase::ECString *text, bool *flag); // 0x0087D480
+    unsigned int AddEntry(InputWord *word, InputWord *state, ECBase::ECString *text, bool *flag); // 0x0087D480
     void CollectMessages(ECBase::ECList<unsigned int> *entries,
                          std::vector<Messages::Message *> *out); // 0x0087C950
     void Dispatch();                                             // 0x0087D690
-    static KeyWord __cdecl MergeEvent(const unsigned *keyWord,
-                                      const unsigned *volatile event); // 0x008807E0
-    int IsKeyValidForEntry(unsigned index, unsigned *key);             // 0x0087B970
+    static KeyWord __cdecl MergeEvent(const InputWord *keyWord,
+                                      const InputWord *volatile event); // 0x008807E0
+    int IsKeyValidForEntry(unsigned index, InputWord *key);             // 0x0087B970
     void SetReceiver(Messages::MessageReceiver *target);               // folded setter of +0x0 (0x00867F40)
     void SetMappingValue(unsigned int index,
                          const InputWord *key); // 0x0087D5A0 (key: InputWord)
