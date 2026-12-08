@@ -16,6 +16,7 @@ class WideStringStream;
 #include "ChunkPool.h"
 #include "Renderer/LightState.h"
 #include <stddef.h>
+#include <iosfwd>
 namespace Math { class Vector4f; }
 namespace Graphics { class ISceneInstance; }
 namespace Graphics { class Batch; }
@@ -38,6 +39,11 @@ class IBaseObject;
 namespace ECBase
 {
 class ECString;
+}
+
+namespace Math
+{
+class Point4f;
 }
 
 namespace GraphicsStructures
@@ -101,7 +107,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual unsigned char ExportObjectMorph(Graphics::IBaseObject *object8, ECBase::ECString *name, unsigned int platformTag, unsigned char **outData,
                                             unsigned int *outSize); // slot 18, 0x0057A180 (ret 0x14)
     virtual bool FindObjectsByModelName(ECBase::ECString *name,
-                                        void *outVector); // slot 19, 0x00578780 (ret 8)
+                                        ECBase::ECDynArray<Graphics::IBaseObject *> *outVector); // slot 19, 0x00578780 (ret 8)
     virtual void *GetObject(ECBase::ECString * handle);                  // slot 20, 0x00572590 (ret 4): calls this->slot 10
                                                           // (FindByName) and returns the result minus 8
     virtual void *GetRenderable(ECBase::ECString * handle);              // slot 21, 0x005725B0 (ret 4)
@@ -118,11 +124,13 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual void PurgeExpired();             // slot 27, 0x0057ABC0
     virtual void ExportObjectMeshXml(const ECBase::ECString *modelName, ECBase::ECString *dir,
                                      ECBase::ECString *name); // slot 28, 0x00577B70 (ret 0xC)
-    virtual void WriteMeshGroupXml(void *stream, ECBase::ECString *name, void *a1, void *a2, void *a3, void *a4, void *a5,
+    virtual void WriteMeshGroupXml(std::wofstream *stream, ECBase::ECString *name, Array<Math::Point4f> *positions,
+                                   Array<Math::Point4f> *normals, Array<Math::Point4f> *tangents,
+                                   Array<Math::Point4f> *binormals, Array<Array<Math::Point4f> > *texCoords,
                                    ECBase::ECDynArray<unsigned int> *a6); // slot 29, 0x00578B90 (ret 0x20)
-    virtual void *OpenMeshXml(const ECBase::ECString &dir,
+    virtual std::wofstream *OpenMeshXml(const ECBase::ECString &dir,
                               const ECBase::ECString &name); // slot 30, 0x005788B0 (ret 8)
-    virtual void CloseMeshXml(void *stream);                 // slot 31, 0x00579300 (ret 4)
+    virtual void CloseMeshXml(std::wofstream *stream);                 // slot 31, 0x00579300 (ret 4)
     virtual Multithreading::SynchSafePointer<Mesh> FindMesh(
         ECBase::ECString *name); // slot 32, 0x005797C0 (ret 8): walks +0x58 under the mutex
     virtual Multithreading::SynchSafePointer<Mesh> FindOrLoadMesh(ECBase::ECString *name,
