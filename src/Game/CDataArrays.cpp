@@ -83,32 +83,6 @@ static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
     return field->offset;
 }
 
-static inline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
-{
-    Gff4::File *file = ref->block->file;
-    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
-}
-
-static inline unsigned int AddOffset(unsigned int a, unsigned int b)
-{
-    return a + b;
-}
-
-static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                            unsigned int &alignment)
-{
-    Gff4::File *file = block->file;
-    alignment = padding = size = 0;
-    return file;
-}
-
-static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset, unsigned int type)
-{
-    result->blockOffset = offset;
-    result->block = block;
-    result->offset = type;
-}
-
 // FUNCTION: 0x00A59E10
 CDataArrays::CDataArrays()
 {

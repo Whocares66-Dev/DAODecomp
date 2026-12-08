@@ -95,7 +95,7 @@ void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset
 {
     this->file = file;
     this->index = index;
-    this->dataOffsetPtr = reinterpret_cast<unsigned char *>(offset);
+    this->dataOffset = offset;
     return this;
 }
 
