@@ -640,3 +640,40 @@ PrepareIndexedPrimitive 0x00A26A70 (2, `imul` order), FillLeafMeshVertices 0x005
 list above. Reduced: FacialAnimationPlayer::GetAnimDuration 0x0084E8B0 (FxAnim's `GetEndTime()`/`GetDuration()`
 inline accessors; one volatile left for the else arm's second rounding, 6 without it), UpdateSky (the
 `g_fogOverrideCap` load before the `atmosphere` load, 8).
+
+## Inlining by branch count, return-block placement, calls merged after colouring (round tc16, 2026-12-08)
+
+Gff4::Block::ShiftData 0x004DC930 (was NONMATCHING, 314 bytes), measured with about 150 forms of the function:
+- Whether VC8 expands a destructor at a `delete` (the `InlProfit` frequency rule above) follows the number of
+  conditional branches above the statement **in the source function that holds it**, each `if`, early return and
+  each `&&`/`||` operand counting once: `delete children` is expanded under two (one `if (...) return false;` and
+  `if (children)`) and called under three; `delete kept` one level deeper is a call. A condition hidden in an inline
+  helper (`if (!OffsetInRange(end, size)) return false;`) counts as one branch however many tests the helper has; the
+  same tests written out (`if (end < 0 || end >= size)`) count two and the destructor becomes a call (the function
+  shrinks by 30 to 38 bytes). The count does not carry through an inlined caller: a `__forceinline` body keeps its
+  own count. `do { } while (false)` around the statement expands both.
+- Where the `return false` block sits tells which function returned: the block is placed at the first `return false`
+  of the outer function, and later failures (also those of an inlined helper) jump back to it. With all three range
+  tests in one inline helper the block follows the last test; the exe has it after the first (`jb ok; xor al,al;
+  jmp exit; ok:`), so the first test is the function's own `if (pos >= size) return false;`. Three tests and an
+  expanded destructor cannot both come from one function (three branches), so the rest of ShiftData is an inline
+  function of its own, with the end test through a range helper.
+- One call block reached from two places can be two calls in the source, merged after register allocation: with
+  one `kept->Insert(newKey, ...)` behind a `keep` flag, `kept` loses its register to the constant 0 inside the loop
+  (reloaded at the call) and a named `newKey` takes the lower slot; with two calls (`Insert(key, ...)` and
+  `Insert(key + delta, ...)`) `kept` has two uses, keeps edi, and `key` and the `key + delta` temporary share the
+  slot the exe shares with the destructor's 8-byte temporary. An 8-byte temporary joins the last 4-byte slot of the
+  frame, so which local it joins shows the order of the 4-byte locals.
+- `if (a && b) X; else if (!a && c) Y; else Z;` (the second test repeats the first, negated) gives one Z block that
+  both failures reach and keeps the `!a` arm out of line behind the function's `ret`; nested `if (a) { if (b) X; else
+  Z; } else if (c) Y; else Z;` gives the same bytes with two registers swapped (ebx/ebp, 35 bytes), and one Z after
+  the chain reached by `goto`/flags gives the blocks in line (13 bytes shorter).
+
+Also measured this round, not committed:
+- Geometry::NearestPointOnSegment 0x004EED50 tests `eax` after its call to 0x004D4EB0 where every other caller of
+  Vector3::Equals tests `al`: it called an `int` function with the same body, which the linker folded. Defined in the
+  unit (`int SamePoint(const Vector3f *, const Vector3f *)`, not static) the caller matches; it needs the fold recorded
+  in the address library before daocheck accepts the second name.
+- Geometry::InCone2D 0x004EB3B0 loads two of its three pointer arguments only where they are first used. A scalar
+  parameter (pointer, reference, `__restrict`, address taken by an inlined helper) is loaded at entry; a member of a
+  class passed by value is loaded at first use. `Math::Vector4f` by value does not compile on x86 (C2719).
