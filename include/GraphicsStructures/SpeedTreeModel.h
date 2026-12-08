@@ -28,6 +28,7 @@ namespace Graphics { struct DeviceStatePair; }
 #include "Math/Float4.h"
 namespace Graphics
 {
+class Batch;
 class MaterialObjectInstance;
 class MaterialSemantic;
 class RenderStream;
@@ -57,17 +58,10 @@ class SpeedTreeModel : public CSpeedTreeRT
         unsigned int vertexSize;             // +0x04
         unsigned int vertexCount;            // +0x08
         Map<int, int> elementKinds;          // +0x0C, 0x14 bytes (0x00533D26 lea ecx,[edi+0xC])
-        FixedArray<unsigned int> indices;    // +0x20, 8 bytes (constructor 0x00455B30 at 0x0053549C)
+        // +0x20, 8 bytes (constructor 0x00455B30 at 0x0053549C): one batch per LOD (the loaders store
+        // CreateBatch / CreateIndexedBatch results, the destructor passes each to DestroyBatch)
+        FixedArray<Graphics::Batch *> batches;
         CSpeedTreeRT::SGeometry sdkGeometry; // +0x28, 0x198 bytes (0x0090A518 at 0x005354A9)
-    };
-    // the per-LOD mesh table: {data +0, count +4}
-    class LodMeshArray
-    {
-      public:
-        void *GetAt(unsigned int index);
-        static void *s_default;
-        void **data;        // +0x0 (0x0052D111 mov ecx,[ecx])
-        unsigned int count; // +0x4 (0x0052D104 cmp eax,[ecx+4])
     };
 
     virtual ~SpeedTreeModel();                              // slot 0, 0x00536E60 (body 0x00535850)
