@@ -162,7 +162,7 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
 
     StraightWalkScratch temporary;
     StraightWalkScratch::Direction &delta = temporary.direction;
-    *reinterpret_cast<__m128 *>(&delta) = _mm_sub_ps(toV.v, cur.v);
+    _mm_store_ps(&delta.x, _mm_sub_ps(toV.v, cur.v));
     float len = Length(delta);
     if (areaGrid == 0)
     {
@@ -175,7 +175,7 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
     float cell = g->cellSize;
     float half = cell * 0.5;
     __declspec(align(16)) Math::Vector4f n;
-    n.v = *reinterpret_cast<__m128 *>(&delta);
+    n.v = _mm_load_ps(&delta.x);
     float step = half / len;
     n.z = 0.0f;
     Vector3 *dir = Vector3::Normalized(reinterpret_cast<Vector3 *>(&delta), reinterpret_cast<const Vector3 *>(&n));

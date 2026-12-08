@@ -307,8 +307,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                                                                reinterpret_cast<const Vector3 *>(&rec->position));
                         placed.v = _mm_add_ps(_mm_load_ps(&position.x), _mm_load_ps(&rv->x));
                         Quaternion product;
-                        orient = *Quaternion::Multiply(&product, reinterpret_cast<const Quaternion &>(rec->orientation),
-                                                       rotation);
+                        orient = *Quaternion::Multiply(&product, rec->orientation, rotation);
                         inst->SetPosition(&placed.x);
                         inst->SetOrientation(&orient);
                         inst->SetScale(rec->scale);

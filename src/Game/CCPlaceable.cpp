@@ -3122,17 +3122,20 @@ void CCPlaceable::InitBodyBagFromCreature(CCCreature *creature)
         if (destroyRequested == 0)
         {
             ECBase::ECString name;
-            Math::Vector4f q;
             GetBodyBagModelName(&name, creature);
             SetIsBodyBag(0);
             LoadModel(&name, 0);
             CCArea *area = creature->GetArea();
             Graphics::ISceneInstance *scene = area->scene;
             AddToScene(scene);
-            GetAnimation()->SetOrientation(creature->GetAnimation()->GetOrientation(reinterpret_cast<Quaternion *>(&q)));
+            {
+                Quaternion orientation;
+                GetAnimation()->SetOrientation(creature->GetAnimation()->GetOrientation(&orientation));
+            }
             CCArea *a = GetArea();
             if (a != 0)
             {
+                Math::Vector4f q;
                 q.x = position.x;
                 q.y = position.y;
                 q.z = position.z;

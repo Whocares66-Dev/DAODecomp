@@ -203,7 +203,7 @@ bool OffscreenIndicatorFloaty::IsKind(int kind)
 }
 
 // FUNCTION: 0x00764670
-DebugWorldSpaceTextFloaty::DebugWorldSpaceTextFloaty()
+DebugWorldSpaceTextFloaty::DebugWorldSpaceTextFloaty() : worldPosition(0.0f, 0.0f, 0.0f)
 {
 }
 
@@ -486,8 +486,7 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
                 position.y = 0.0f;
                 position.z = 0.0f;
                 camera->GetPosition(&position.x);
-                distance =
-                    Math::Vector4f::Distance(*reinterpret_cast<const Math::Vector4f *>(&worldPosition), position);
+                distance = Math::Vector4f::Distance(worldPosition, position);
                 movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
                 if (movie != 0)
                 {

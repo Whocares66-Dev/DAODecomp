@@ -7164,7 +7164,7 @@ void CCCreature::UpdateThreatTable()
         float factor = CreatureProperties_GetFloat(&stats.Get()->properties, 0x28);
         float t = (float)((float)(unsigned int)objectTimer->deltaMilliseconds * 0.0010000000474974513);
         float amount = t * factor;
-        combatData->threatTable.UpdateAndSort(amount, (const Vec4 *)&position);
+        combatData->threatTable.UpdateAndSort(amount, &position);
     }
 }
 

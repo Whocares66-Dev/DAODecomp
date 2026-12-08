@@ -3933,10 +3933,11 @@ template __declspec(noinline) RoomDoorMap::Map(AreaIdList);
 // From src/World/0x00684DD0_CCArea_GetNearestObjectsToLocation.cpp
 // NONMATCHING: 6 bytes differ; VC8 uses eax instead of esi as the scratch pointer for ECDynArray::s_default at +0x14a..+0x154 in the merged CCArea TU
 // FUNCTION: 0x00684DD0
-ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(Vector3 *position, int typeMask, int maxCount)
+ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math::Vector4f *position, int typeMask,
+                                                                     int maxCount)
 {
     ECBase::ECDynArray<unsigned int> result(0);
-    const Math::Vector4f *origin = reinterpret_cast<const Math::Vector4f *>(position);
+    const Math::Vector4f *origin = position;
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     ECBase::ECDynArray<float> distances(0);
     ECBase::ECDynArray<unsigned int> ids(0);
