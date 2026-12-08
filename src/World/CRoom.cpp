@@ -134,8 +134,8 @@ static __forceinline void ResetDarkness(Math::SineFade &fade)
 
 inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7)
 {
-    poolA = reinterpret_cast<void *>(b);
-    poolB = reinterpret_cast<void *>(a);
+    poolA = b;
+    poolB = a;
 }
 
 // FUNCTION: 0x005D1FA0
@@ -147,8 +147,8 @@ void CRoom::SetModelHandle(unsigned int index, Graphics::IBaseObject *value)
 // FUNCTION: 0x005D1FC0
 int FreeLODMemoryTask::Execute(float unused)
 {
-    ECMemory::FreeSubPool((unsigned int)this->poolA);
-    ECMemory::FreeSubPool((unsigned int)this->poolB);
+    ECMemory::FreeSubPool(this->poolA);
+    ECMemory::FreeSubPool(this->poolB);
     delete this;
     return 3;
 }
