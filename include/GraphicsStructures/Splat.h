@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Math/Vector3f.h"
+
 namespace GraphicsStructures
 {
 class __declspec(align(16)) Splat
@@ -9,14 +11,8 @@ class __declspec(align(16)) Splat
     {
     }
     Splat();
-    float positionX;        // +0x0
-    float positionY;        // +0x4
-    float positionZ;        // +0x8
-    char pad_000C[0x4];     // +0xC unproven
-    float normalX;          // +0x10
-    float normalY;          // +0x14
-    float normalZ;          // +0x18
-    char pad_001C[0x4];     // +0x1C unproven
+    Vector3f position;      // +0x0 (SetCapacity 0x0053FD90 copies it with movaps)
+    Vector3f normal;        // +0x10
     float age;              // +0x20
     float inverseLife;      // +0x24
     float scaleX;           // +0x28

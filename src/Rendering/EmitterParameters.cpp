@@ -48,8 +48,7 @@ namespace GraphicsStructures
 // FUNCTION: 0x0053E310
 Splat::Splat()
 {
-    flipbookPosition = scaleY = scaleX = inverseLife = age = normalZ = normalY = normalX = positionZ = positionY =
-        positionX = 0.0f;
+    flipbookPosition = scaleY = scaleX = inverseLife = age = 0.0f;
 }
 
 } // namespace GraphicsStructures
