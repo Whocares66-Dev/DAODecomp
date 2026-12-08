@@ -2242,25 +2242,18 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
         {
             Math::Matrix4x4f m;
             m = wind->GetWindMatrix(j);
-            AtOrDefault(windMatrices[i], j * 4)
-                .Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&Math::VectorUA4f(&m.row0)));
-            AtOrDefault(windMatrices[i], j * 4 + 1)
-                .Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&Math::VectorUA4f(&m.row1)));
-            AtOrDefault(windMatrices[i], j * 4 + 2)
-                .Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&Math::VectorUA4f(&m.row2)));
+            AtOrDefault(windMatrices[i], j * 4) = Math::VectorUA4f(&m.row0);
+            AtOrDefault(windMatrices[i], j * 4 + 1) = Math::VectorUA4f(&m.row1);
+            AtOrDefault(windMatrices[i], j * 4 + 2) = Math::VectorUA4f(&m.row2);
             const void *row3 = &m.row3;
-            AtOrDefault(windMatrices[i], j * 4 + 3).Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(row3));
+            AtOrDefault(windMatrices[i], j * 4 + 3) = Math::VectorUA4f(row3);
         }
         for (unsigned j = n; j < 7; j++)
         {
-            AtOrDefault(windMatrices[i], j * 4)
-                .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(1, 0, 0, 0));
-            AtOrDefault(windMatrices[i], j * 4 + 1)
-                .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0, 1, 0, 0));
-            AtOrDefault(windMatrices[i], j * 4 + 2)
-                .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0, 0, 1, 0));
-            AtOrDefault(windMatrices[i], j * 4 + 3)
-                .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0, 0, 0, 1));
+            AtOrDefault(windMatrices[i], j * 4) = Math::VectorUA4f(1, 0, 0, 0);
+            AtOrDefault(windMatrices[i], j * 4 + 1) = Math::VectorUA4f(0, 1, 0, 0);
+            AtOrDefault(windMatrices[i], j * 4 + 2) = Math::VectorUA4f(0, 0, 1, 0);
+            AtOrDefault(windMatrices[i], j * 4 + 3) = Math::VectorUA4f(0, 0, 0, 1);
         }
         wind->GetNumLeafAngleMatrices();
         wind->GetRockAngles(&AtOrDefault(rockAngles[i], 0));
@@ -2273,8 +2266,7 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
         }
         windSwayTime[i] += (float)pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
         float t = windSwayTime[i];
-        reinterpret_cast<Math::VectorUA4f &>(windSway[i])
-            .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(
+        reinterpret_cast<Math::VectorUA4f &>(windSway[i]) = (Math::VectorUA4f(
                 cos((float)(t * 0.05000000074505806)) * (sin((float)(t * 0.07500000298023224)) * 0.001500000013038516),
                 cos((float)(t * 0.10000000149011612)) * 0.001500000013038516, 0, 0));
         count = wind->GetNumLeafAngleMatrices();
@@ -4614,22 +4606,18 @@ void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *inst
         {
             Math::Matrix4x4f matrix;
             matrix = instance->ownedBuffer->GetWindMatrix(i);
-            s_windMatrices[4 * i].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row0)));
-            s_windMatrices[4 * i + 1].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row1)));
-            s_windMatrices[4 * i + 2].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row2)));
-            s_windMatrices[4 * i + 3].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row3)));
+            s_windMatrices[4 * i] = VectorUA4f(&matrix.row0);
+            s_windMatrices[4 * i + 1] = VectorUA4f(&matrix.row1);
+            s_windMatrices[4 * i + 2] = VectorUA4f(&matrix.row2);
+            s_windMatrices[4 * i + 3] = VectorUA4f(&matrix.row3);
         }
 
         for (unsigned i = count; i < 7; ++i)
         {
-            s_windMatrices[4 * i].VectorUA4f::VectorUA4f(
-                static_cast<const void *>(&VectorUA4f(1.0f, 0.0f, 0.0f, 0.0f)));
-            s_windMatrices[4 * i + 1].VectorUA4f::VectorUA4f(
-                static_cast<const void *>(&VectorUA4f(0.0f, 1.0f, 0.0f, 0.0f)));
-            s_windMatrices[4 * i + 2].VectorUA4f::VectorUA4f(
-                static_cast<const void *>(&VectorUA4f(0.0f, 0.0f, 1.0f, 0.0f)));
-            s_windMatrices[4 * i + 3].VectorUA4f::VectorUA4f(
-                static_cast<const void *>(&VectorUA4f(0.0f, 0.0f, 0.0f, 1.0f)));
+            s_windMatrices[4 * i] = VectorUA4f(1.0f, 0.0f, 0.0f, 0.0f);
+            s_windMatrices[4 * i + 1] = VectorUA4f(0.0f, 1.0f, 0.0f, 0.0f);
+            s_windMatrices[4 * i + 2] = VectorUA4f(0.0f, 0.0f, 1.0f, 0.0f);
+            s_windMatrices[4 * i + 3] = VectorUA4f(0.0f, 0.0f, 0.0f, 1.0f);
         }
         *outData = &s_windMatrices[0];
     }
@@ -5124,8 +5112,7 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
     for (unsigned int i = 0; i < 5; ++i)
     {
         windSwayTime[i] = 0.0f;
-        reinterpret_cast<Math::VectorUA4f &>(windSway[i])
-            .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+        reinterpret_cast<Math::VectorUA4f &>(windSway[i]) = (Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
         leafAngles[i].resize(0x14);
         windMatrices[i].resize(0x1c);
         windPhases[i] = (float)((float)i * (double)0.2f);
