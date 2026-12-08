@@ -18,7 +18,6 @@
 #include "GFxImageResource.h"
 #include "GFxResourceLib.h"
 #include "GFxImageCreator.h"
-#include "gfx/GFxMesh.h"
 #include "gfx/GFxShape.h"
 #include "gfx/GFxScale9Grid.h"
 #include "GFxLineStyle.h"
