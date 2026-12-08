@@ -252,6 +252,13 @@ repository), then confirmed on the functions listed.
   parameters; the callee's parameters are freed when the expansion is done; (3) after all inlining, the remaining
   pieces of structs that were only ever reached through inlined references (offset 4, 8, 12 ...), each taking the
   free list's top or else a fresh number.
+- **Statics and globals** take their numbers from the second block (32, 33, ... in order of first reference), the
+  function's own symbols from the first (1 to 31) and then from later blocks (160 and up). So `static * local` loads
+  the static first exactly while the local is one of the function's first 31 symbols (parameters, locals and the
+  pieces of directly accessed structs all count). CameraRig::UpdateOrbit 0x006C2C20's `s_zoomEaseAcceleration *
+  difference` loads the static first in the exe; in our body `difference` is the 40th symbol because three vectors
+  written member by member bring 13 piece symbols before it. The original reached those vectors through inline
+  code; until the body is written that way the static keeps its volatile.
 - **Consequence: the operand order shows the original's inline structure.** `c.x = p.x * inv; c.y = p.y * inv;` with
   the exe's `fld st(0); fmul [p.x]` then `fld [p.y]; fmul st(1)` says: `p.x`'s piece was made before `inv`, `p.y`'s
   after. That is a vector built by an inline constructor (offset-0 piece at the bind), then an inline function with a
@@ -295,7 +302,12 @@ repository), then confirmed on the functions listed.
   neighbours left the number where it was). PhysicsSpriteParticle::OnContact 0x00554280's cross product mixes both
   kinds (`axisA.x`/`axisB.x` through the named pointers, the other members through temporaries): the exe's order
   needs the `axisB` pointer's number to be 0 and the `axisA` pointer's 1 modulo 8 (ours: 5 and 6). These keep their
-  volatile; do not pad declarations to move the numbers.
+  volatile; do not pad declarations to move the numbers. Measured the same way and kept (temporary or pointer number
+  on the wrong side of the multiple): CameraControllerExplore::EaseTacticalHeight 0x00770030 (temporary 424),
+  SpeedTreeModel::UpdateShaderConstants 0x00530DB0 (984), TransformBuilder::ApplyToMatrix 0x00587F90,
+  LeanController::Update 0x00A6DEE0 (member against the heading pointer; the `Vector3f::Dot`/`Cross` members give 27
+  bytes, plain helpers 24), CCPlaceable::Covers 0x0074DC40, and CCCreature::UpdateMovementSoundState 0x006AD8F0 the
+  other way round (the exe loads `dt` first, our temporary 167 puts the member first).
 - When testing: strip all of a function's volatiles together, look at which operand the exe loads first at each
   site, and ask which inline call would have allocated the two symbols in that order (the symbol-order trace shows
   the numbers our source gives). A named `float` for an argument, a member written directly instead of through the

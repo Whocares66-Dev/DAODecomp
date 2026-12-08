@@ -28,4 +28,13 @@ class Point4f : public Vector4f
     } // 0x00462180 out of line
 };
 
+// The x, y and z of a homogeneous point divided by its w (x, y, z unchanged when w is 0). Inline in
+// ObjectNode::BakeWorldPlacement 0x0055E730, ObjectNodeMesh::UpdateWorldTransform 0x0055A450 and Vector4f::Cross
+// 0x004CB510; the scale lives in the function, so each caller multiplies in its own operand order.
+inline Vector4f FromHomogeneous(const Vector4f &v)
+{
+    float inv = (v.w != 0.0f) ? 1.0f / v.w : 1.0f;
+    return Vector4f(v.x * inv, v.y * inv, v.z * inv);
+}
+
 } // namespace Math

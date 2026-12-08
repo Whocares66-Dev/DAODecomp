@@ -555,12 +555,6 @@ void GraphicsStructures::ObjectNode::SetOwner(Object *o)
     }
 }
 
-static inline Math::Vector4f FromHomogeneous(const Math::Vector4f &v)
-{
-    float inv = (v.w != 0.0f) ? 1.0f / v.w : 1.0f;
-    return Math::Vector4f(v.x * inv, v.y * inv, v.z * inv);
-}
-
 // FUNCTION: 0x0055E730
 void GraphicsStructures::ObjectNode::BakeWorldPlacement()
 {

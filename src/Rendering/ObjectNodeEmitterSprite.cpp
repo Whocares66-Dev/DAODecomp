@@ -1292,12 +1292,6 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Register
     }
 }
 
-static inline Math::Vector4f FromHomogeneous(const Math::Vector4f &v)
-{
-    float inv = (v.w != 0.0f) ? 1.0f / v.w : 1.0f;
-    return Math::Vector4f(v.x * inv, v.y * inv, v.z * inv);
-}
-
 // FUNCTION: 0x00552260
 template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement()
 {

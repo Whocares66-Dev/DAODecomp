@@ -11,6 +11,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
+#include "Math/Point4f.h"
 #include "Quaternion.h"
 #include "Math/Vector3f.h"
 #include <xmmintrin.h>
@@ -133,12 +134,6 @@ void *Vector3::FromHomogeneous(void *v)
     y = p[1] * inv;
     z = inv * p[2];
     return this;
-}
-
-static inline Math::Vector4f FromHomogeneous(const Math::Vector4f &v)
-{
-    float inv = (v.w != 0.0f) ? 1.0f / v.w : 1.0f;
-    return Math::Vector4f(v.x * inv, v.y * inv, v.z * inv);
 }
 
 // From src/Core/0x004CB510_Math_Vector4f_Cross.cpp
