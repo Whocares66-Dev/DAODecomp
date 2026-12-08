@@ -21,7 +21,7 @@ class GdaStore
     Map<unsigned int, M2DA *> nameMap;                 // +0x14
     C2DASource **tableSlots;                           // +0x28
     int tableSlotCount;                                // +0x2C
-    M2DA *unk30;                                       // +0x30
+    M2DA *indexTable;                                // +0x30
 
     GdaStore();                                  // 0x004E0A90
     ~GdaStore();                                 // 0x004E0B30

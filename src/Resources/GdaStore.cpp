@@ -93,25 +93,25 @@ template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &val
 // FUNCTION: 0x004DF4F0
 bool GdaStore::GetRowId(int row, int *value)
 {
-    if (unk30 == 0)
+    if (indexTable == 0)
         return false;
-    int column = unk30->FindColumn(0x66FBC936);
-    return unk30->GetIntByIndices(row, column, value);
+    int column = indexTable->FindColumn(0x66FBC936);
+    return indexTable->GetIntByIndices(row, column, value);
 }
 
 // FUNCTION: 0x004DF530
 bool GdaStore::GetRowWorksheet(int row, ECBase::ECString *text)
 {
-    if (unk30 == 0)
+    if (indexTable == 0)
         return false;
-    int column = unk30->FindColumn(0xABD5A48D);
-    return unk30->GetStringByIndices(row, column, text);
+    int column = indexTable->FindColumn(0xABD5A48D);
+    return indexTable->GetStringByIndices(row, column, text);
 }
 
 // FUNCTION: 0x004DF580
 C2DASource *GdaStore::FindTable(unsigned int tableId)
 {
-    int row = unk30->FindRow(tableId);
+    int row = indexTable->FindRow(tableId);
     if (row == -1)
         return 0;
     if (row < 0 || tableSlots[row] == 0)
@@ -244,7 +244,7 @@ C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
     return 0;
 }
 
-static inline bool CallListNames(void *names, const ECBase::ECString &name, const ECBase::ECString &type,
+static inline bool CallListNames(ECResMan::NameList *names, const ECBase::ECString &name, const ECBase::ECString &type,
                                         void *loaded, const ECBase::ECString &filter)
 {
     return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&name),
@@ -300,12 +300,12 @@ void GdaStore::Load()
     if (names.size() != 0)
     {
         M2DA *table = new M2DA(L"M2DA_");
-        unk30 = table;
-        if (unk30 == 0)
+        indexTable = table;
+        if (indexTable == 0)
             return;
 
         table->AddMatchingParts(&names, false);
-        tableSlotCount = unk30->GetRowCount();
+        tableSlotCount = indexTable->GetRowCount();
         tableSlots = new C2DASource *[tableSlotCount];
         ECBase::ECString worksheet;
         ECResMan::NameList one((ECBase::ECString()));
