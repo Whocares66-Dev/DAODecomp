@@ -19,6 +19,7 @@
 #include "Renderer/ShadowMaps.h"
 #include "SpeedTree.h"
 #include "EC/ChunkManager.h"
+#include "Renderer/ClearColor.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
@@ -58,30 +59,25 @@ static inline void SetState(unsigned char v)
 
 extern const float g_preethamAirRefractiveIndex = 1.0003f;
 
-struct Color4
+inline void SetSun(AtmosphereSky *sky, const Renderer::ClearColor &c)
 {
-    float x, y, z, w;
-};
-
-inline void SetSun(AtmosphereSky *sky, const Color4 &c)
-{
-    sky->m28 = c.x;
-    sky->m2c = c.y;
-    sky->m30 = c.z;
+    sky->m28 = c.r;
+    sky->m2c = c.g;
+    sky->m30 = c.b;
 }
 
-inline void SetCloud(AtmosphereSky *sky, const Color4 &c)
+inline void SetCloud(AtmosphereSky *sky, const Renderer::ClearColor &c)
 {
-    sky->m68 = c.x;
-    sky->m6c = c.y;
-    sky->m70 = c.z;
+    sky->m68 = c.r;
+    sky->m6c = c.g;
+    sky->m70 = c.b;
 }
 
-inline void SetColor(float *dst, const Color4 &src)
+inline void SetColor(float *dst, const Renderer::ClearColor &src)
 {
-    dst[0] = src.x;
-    dst[1] = src.y;
-    dst[2] = src.z;
+    dst[0] = src.r;
+    dst[1] = src.g;
+    dst[2] = src.b;
 }
 
 __m128 g_fogOverrideColor;
@@ -936,9 +932,9 @@ void Graphics::ISceneInstance::UpdateSky()
     static float s_savedMoonAlpha = 1.0f;
     static float s_savedBlock0x80;
     static float s_savedDiscAngle;
-    static __declspec(align(16)) Color4 s_savedSunColor = {1.0f, 1.0f, 1.0f, 1.0f};
-    static __declspec(align(16)) Color4 s_savedCloudColor = {1.0f, 1.0f, 1.0f, 1.0f};
-    static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
+    static __declspec(align(16)) Renderer::ClearColor s_savedSunColor = {1.0f, 1.0f, 1.0f, 1.0f};
+    static __declspec(align(16)) Renderer::ClearColor s_savedCloudColor = {1.0f, 1.0f, 1.0f, 1.0f};
+    static __declspec(align(16)) Renderer::ClearColor s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
     EC::ChunkManager *owner = layout;
     if (owner)
     {
@@ -957,7 +953,7 @@ void Graphics::ISceneInstance::UpdateSky()
         atmosphere->m0c = g_fogOverrideIntensity;
         atmosphere->m14 = g_fogOverrideZenith;
         AtmosphereSky *fogSky = atmosphere;
-        SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
+        SetColor(&fogSky->m00, *(const Renderer::ClearColor *)&g_fogOverrideColor);
         (volatile int &)fogSky->dirty = 1;
         atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
@@ -966,19 +962,19 @@ void Graphics::ISceneInstance::UpdateSky()
         if (s_skyHoldCapture == 1)
         {
             {
-                __declspec(align(16)) Color4 temp;
-                temp.x = atmosphere->m28;
-                temp.y = atmosphere->m2c;
-                temp.z = atmosphere->m30;
-                temp.w = 1.0f;
+                __declspec(align(16)) Renderer::ClearColor temp;
+                temp.r = atmosphere->m28;
+                temp.g = atmosphere->m2c;
+                temp.b = atmosphere->m30;
+                temp.a = 1.0f;
                 s_savedSunColor = temp;
             }
             {
-                __declspec(align(16)) Color4 temp;
-                temp.x = atmosphere->m68;
-                temp.y = atmosphere->m6c;
-                temp.z = atmosphere->m70;
-                temp.w = 1.0f;
+                __declspec(align(16)) Renderer::ClearColor temp;
+                temp.r = atmosphere->m68;
+                temp.g = atmosphere->m6c;
+                temp.b = atmosphere->m70;
+                temp.a = 1.0f;
                 s_savedCloudColor = temp;
             }
             s_savedSunIntensity = atmosphere->m34;
@@ -998,11 +994,11 @@ void Graphics::ISceneInstance::UpdateSky()
             s_savedFogZenith = atmosphere->m14;
             s_savedBlock0x18 = atmosphere->m18;
             {
-                __declspec(align(16)) Color4 temp;
-                temp.x = atmosphere->m00;
-                temp.y = atmosphere->m04;
-                temp.z = atmosphere->m08;
-                temp.w = 1.0f;
+                __declspec(align(16)) Renderer::ClearColor temp;
+                temp.r = atmosphere->m00;
+                temp.g = atmosphere->m04;
+                temp.b = atmosphere->m08;
+                temp.a = 1.0f;
                 s_savedFogColor = temp;
             }
             s_savedMoonScale = atmosphere->m74;
