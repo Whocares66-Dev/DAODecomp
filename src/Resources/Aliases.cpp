@@ -26,7 +26,7 @@ static inline bool ResolveAlias(ECFileAccess::AliasNode *node, const ECBase::ECS
 }
 
 // FUNCTION: 0x004C9E30
-ECBase::ECString ECFileAccess::Aliases::GetExtensionForType(int *type)
+ECBase::ECString ECFileAccess::Aliases::GetExtensionForType(const int &type)
 {
     enum ResourceType
     {
@@ -141,7 +141,7 @@ ECBase::ECString ECFileAccess::Aliases::GetExtensionForType(int *type)
     };
 
     ECBase::ECString result;
-    switch (*type)
+    switch (type)
     {
     case ResType_None:
         result.Assign(L"");

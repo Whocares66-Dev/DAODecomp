@@ -1155,7 +1155,7 @@ int CCItem::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tagI
     {
         name.append(L".");
         int type = 0x7e9;
-        name.append(ECFileAccess::Aliases::Get()->GetExtensionForType(&type));
+        name.append(ECFileAccess::Aliases::Get()->GetExtensionForType(type));
     }
     Resources res = Resources::Find(name, DAT_00AF046C);
     if (res.resource == 0)

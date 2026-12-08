@@ -1311,8 +1311,8 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const
     if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&base))
     {
         base.append(1, L'.');
-        unsigned int type = resType;
-        base.append(ECFileAccess::Aliases::Get()->GetExtensionForType((int *)&type));
+        int type = resType;
+        base.append(ECFileAccess::Aliases::Get()->GetExtensionForType(type));
     }
     resourceAC = Resources::Find(base, DAT_00AF046C);
     if (resourceAC.resource != 0)

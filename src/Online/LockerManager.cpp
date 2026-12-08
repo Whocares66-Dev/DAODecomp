@@ -509,7 +509,7 @@ bool LockerManager::StartDownload()
     ECBase::ECString first(request.first);
     ECBase::ECString second(request.second);
     int type = request.resourceType;
-    ECBase::ECString extension = ECFileAccess::Aliases::Get()->GetExtensionForType(&type);
+    ECBase::ECString extension = ECFileAccess::Aliases::Get()->GetExtensionForType(type);
     ECBase::ECString path = second + "\\" + first + L"." + extension;
     unsigned int disposition = DAT_00AF0450;
     if (request.flag44)
@@ -792,7 +792,7 @@ bool LockerManager::StartUpload()
     else
     {
         int typeCopy = req.resourceType;
-        ext = ECFileAccess::Aliases::Get()->GetExtensionForType(&typeCopy);
+        ext = ECFileAccess::Aliases::Get()->GetExtensionForType(typeCopy);
     }
 
     strncpy(entry.fileName, fileName.ToNarrow().c_str(), 0x80);
