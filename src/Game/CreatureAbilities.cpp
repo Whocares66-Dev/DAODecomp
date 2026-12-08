@@ -236,7 +236,7 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
 }
 
 // FUNCTION: 0x0062A300
-AbilityInstance *AbilityInstance::FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
+AbilityInstance *CreatureAbilities::FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
                                              ECBase::ECString *itemTag)
 {
     unsigned int i = 0;
@@ -356,7 +356,7 @@ void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, CCCre
 // FUNCTION: 0x0062AA20
 bool CreatureAbilities::HasItemAbilitySource(int abilityId, ECBase::ECString *itemTag, int itemId)
 {
-    AbilityInstance *ai = reinterpret_cast<AbilityInstance *>(this)->FindInList(
+    AbilityInstance *ai = FindInList(
         abilityId, GetInstanceList(4)->GetValueAddress(), itemTag);
     if (ai != 0)
     {
@@ -379,7 +379,7 @@ bool CreatureAbilities::CanUseItem(int abilityId, CCCreature *creature, ECString
     bool result = false;
     if (creature != 0)
     {
-        AbilityInstance *ai = reinterpret_cast<AbilityInstance *>(this)->FindInList(
+        AbilityInstance *ai = FindInList(
             abilityId, GetInstanceList(4)->GetValueAddress(), tag);
         if (ai != 0)
         {
@@ -476,7 +476,7 @@ int CreatureAbilities::NextFreeQuickslot(int from)
 void CreatureAbilities::DetachInstanceCooldown(int abilityId, int type, ECString *tag)
 {
     AbilityInstance *ai =
-        reinterpret_cast<AbilityInstance *>(this)->FindInList(abilityId, GetInstanceList(type)->GetValueAddress(), tag);
+        FindInList(abilityId, GetInstanceList(type)->GetValueAddress(), tag);
     if (ai != 0)
     {
         ai->SetCooldownEntry(0);
@@ -491,7 +491,7 @@ AbilityInstance *CreatureAbilities::FindInstance(int abilityId, void *itemTag)
     {
         return 0;
     }
-    return reinterpret_cast<AbilityInstance *>(this)->FindInList(
+    return FindInList(
         abilityId, GetInstanceList(abilityType)->GetValueAddress(), static_cast<ECString *>(itemTag));
 }
 
@@ -1026,7 +1026,7 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
     SmartData::Attribute<AbilityInstanceList, SmartData::IndexedPointerMemberLookup> *list = GetInstanceList(type);
     ECString *itemTag = static_cast<ECString *>(tag);
     AbilityInstance *instance =
-        reinterpret_cast<AbilityInstance *>(this)->FindInList(abilityId, list->GetValueAddress(), itemTag);
+        FindInList(abilityId, list->GetValueAddress(), itemTag);
     tag = instance;
     if (instance != 0)
     {
@@ -1136,7 +1136,7 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
     if (item)
         itemTag = item->tagText;
 
-    AbilityInstance *instance = reinterpret_cast<AbilityInstance *>(this)->FindInList(abilityId, instances, &itemTag);
+    AbilityInstance *instance = FindInList(abilityId, instances, &itemTag);
     if (!instance)
     {
         instance = new AbilityInstance();
