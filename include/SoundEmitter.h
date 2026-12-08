@@ -29,7 +29,7 @@ class SoundEmitter
     {
         if (Vector3::NotEquals((Vector3 *)&position, (Vector3 *)&p))
         {
-            *(__m128 *)&position = *(__m128 *)&p;
+            position.v = p.v;
             dirty = 1;
         }
     }
