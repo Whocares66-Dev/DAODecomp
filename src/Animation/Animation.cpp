@@ -232,11 +232,9 @@ void __stdcall Animation::AddScaledVector3(void *dest, void *vec, float scale)
 // FUNCTION: 0x00811130
 void *AnimationController::AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight, float weight)
 {
-    float sum = weight + *totalWeight;
-    *totalWeight = sum;
+    *totalWeight = weight + *totalWeight;
     Quaternion buf;
-    float d;
-    *(volatile float *)&d = sum;
+    float d = *totalWeight;
     _mm_store_ss(&buf.x, _mm_rcp_ss(_mm_load_ss(&d)));
     buf.x = (float)((2.0 - d * buf.x) * buf.x);
     float y = (float)(buf.x * (2.0 - buf.x * d));

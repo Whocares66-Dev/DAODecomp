@@ -1987,7 +1987,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const EquipmentChangedMessage &msg)
     typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                                  SmartData::ObserverNotification>
         SelAttr;
-    DragonAgeGUISystem *gui = (DragonAgeGUISystem *)(*(CClientExoApp *volatile *)&g_clientExoApp)->guiSystem;
+    DragonAgeGUISystem *gui = (DragonAgeGUISystem *)g_clientExoApp->guiSystem;
     unsigned int id = (gui != 0 ? &gui->selectedChar : &SelAttr(0xffffffffu))->Get();
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)

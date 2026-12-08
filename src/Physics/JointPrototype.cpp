@@ -51,7 +51,6 @@ namespace nx_header_workaround
 #include <limits>
 #include "Physics/NxConversions.h"
 class NxQuat;
-#pragma intrinsic(_ReadWriteBarrier)
 
 void __cdecl operator delete(void *) throw();
 

@@ -625,7 +625,8 @@ static inline float SplatPercentLifeElapsed(const GraphicsStructures::Splat &par
     if (particle.age < 0.0f)
         goto expired;
 
-    fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife;
+    float elapsed = particle.age;
+    fraction = elapsed * particle.inverseLife;
     if (fraction >= 1.0f)
         goto expired;
     return static_cast<float>(fraction);
@@ -1212,14 +1213,8 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
 {
     _mm_store_ps(&previousWorldPosition.x, worldPosition.v);
     previousInheritPosition.v = inheritPosition.v;
-    Quaternion *ir = &inheritRotation;
-    Quaternion tmp;
-    Quaternion *c = inheritRotation.Conjugate(&tmp);
-    Quaternion &conjugate = previousInheritRotationConjugate;
-    conjugate.x = c->x;
-    conjugate.y = c->y;
-    conjugate.z = c->z;
-    conjugate.w = c->w;
+    Quaternion conjugate;
+    previousInheritRotationConjugate = *inheritRotation.Conjugate(&conjugate);
     if ((emitterBlueprint->flags131 & 0x40) != 0)
     {
         if (targetNode != 0)
@@ -1228,20 +1223,16 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         }
     }
     static_cast<ObjectNode *>(this)->GetWorldTranslationXYZ(&worldPosition.x);
-    Quaternion *wr = &worldRotation;
-    GetWorldRotation(&wr->x);
+    GetWorldRotation(&worldRotation.x);
     switch (params.alignmentMode)
     {
     case 1:
         inheritPosition.v = worldPosition.v;
-        ir->x = wr->x;
-        ir->y = wr->y;
-        ir->z = wr->z;
-        ir->w = wr->w;
+        inheritRotation = worldRotation;
         break;
     case 2:
         parent->GetWorldTranslationXYZ(&inheritPosition.x);
-        parent->GetWorldRotation(&ir->x);
+        parent->GetWorldRotation(&inheritRotation.x);
         break;
     case 3: {
         ObjectNode *p = parent;
@@ -1250,7 +1241,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
             p = p->parent;
         }
         p->GetWorldTranslationXYZ(&inheritPosition.x);
-        p->GetWorldRotation(&ir->x);
+        p->GetWorldRotation(&inheritRotation.x);
         break;
     }
     case 4:
@@ -1264,11 +1255,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     {
         previousWorldPosition.v = worldPosition.v;
         previousInheritPosition.v = inheritPosition.v;
-        c = inheritRotation.Conjugate(&tmp);
-        conjugate.x = c->x;
-        conjugate.y = c->y;
-        conjugate.z = c->z;
-        conjugate.w = c->w;
+        previousInheritRotationConjugate = *inheritRotation.Conjugate(&conjugate);
     }
 }
 

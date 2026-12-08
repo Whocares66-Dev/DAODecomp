@@ -109,21 +109,10 @@ void Graphics::MaterialStateManager::GetMemoryFootprint(int *main, int *other)
             : (unsigned)(((char *)IMemoryFootprint_data.RawLast() - (char *)IMemoryFootprint_data.RawFirst()) >> 3);
     for (unsigned i = 0; i < count; ++i)
     {
-        int *p;
-        int *first = (int *)IMemoryFootprint_data.RawFirst();
-        if (i < (first ? (unsigned)(((char *)IMemoryFootprint_data.RawLast() - (char *)first) >> 3) : 0))
+        Multithreading::SynchSafePointer<Graphics::MaterialState> *p = &IMemoryFootprint_data[i];
+        if (p->target != 0)
         {
-            _ReadWriteBarrier();
-            p = first + i * 2;
-        }
-        else
-        {
-            p = (int *)&ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::s_default;
-        }
-        if (*p != 0)
-        {
-            Graphics::IMemoryFootprint *f =
-                reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialState> *>(p)->Get();
+            Graphics::IMemoryFootprint *f = p->Get();
             int x;
             int y;
             f->GetMemoryFootprint(&y, &x);

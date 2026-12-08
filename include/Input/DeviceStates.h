@@ -30,7 +30,7 @@ class Input::DeviceStates : public ECBase::ECList<ECInput::Event>
         if (!(s_guard & 1))
         {
             s_guard |= 1;
-            static_cast<volatile unsigned &>(s_rawInputDeviceIndex) = s_nextDeviceIndex++;
+            s_rawInputDeviceIndex = s_nextDeviceIndex++;
         }
         return s_rawInputDeviceIndex;
     }

@@ -97,16 +97,6 @@ static inline unsigned int GetFieldOffset(const Gff4::Field *field)
     return field->offset;
 }
 
-static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static inline unsigned int AddOffset(unsigned int a, unsigned int b)
-{
-    return a + b;
-}
-
 static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
                                                    unsigned int &alignment)
 {
@@ -1048,8 +1038,7 @@ bool Gff4::BlockRef::IsFieldUnset(unsigned int id)
     Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
-        return block->IsUnset(AddOffset(static_cast<volatile unsigned int &>(blockOffset),
-                                        GetFieldOffset(static_cast<volatile Gff4::Field *>(field))),
+        return block->IsUnset(GetFieldOffset(field) + blockOffset,
                               TypeWord(field->typeWord));
     }
     return true;

@@ -925,10 +925,7 @@ void CProjectile::SetWeaponTrailsActive(bool active)
             model->GetNodesOfKind(0x15, &s_trailObjects);
             for (unsigned int i = 0; i < s_trailObjects.InlineSize(); ++i)
             {
-                Graphics::IRenderableNode **element = &s_trailObjects.CheckedAt(i);
-                _ReadWriteBarrier(); // the exe takes the element's address before it
-                                     // reads it
-                Graphics::IRenderableNode *node = *element;
+                Graphics::IRenderableNode *node = s_trailObjects[i];
                 SetTrailActive(static_cast<GraphicsStructures::ObjectNodeWeapontrail *>(node), active);
             }
         }

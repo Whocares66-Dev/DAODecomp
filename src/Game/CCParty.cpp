@@ -2907,7 +2907,7 @@ void CCParty::GetSelectionFiltered(unsigned int flags, std::vector<CCCreature *>
 }
 
 // FUNCTION: 0x00636180
-void CCParty::SetLeader(volatile unsigned int id)
+void CCParty::SetLeader(unsigned int id)
 {
     register unsigned int leaderId = id;
     CCParty *self = this;

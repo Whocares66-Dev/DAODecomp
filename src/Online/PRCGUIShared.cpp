@@ -453,7 +453,7 @@ void PRCGUIShared::ShowDialogBoxOk(unsigned int stringId)
 {
     PopupData popup;
     popup.first.SetStringId(stringId);
-    *(volatile char *)&popup.showInputBox = 0;
+    popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
@@ -496,7 +496,7 @@ void __fastcall DADM::ShowDownloadFailedPopup(PRCGUIShared *)
     PopupData popup;
 
     popup.first.SetStringId(0x61484);
-    *(volatile char *)&popup.showInputBox = 0;
+    popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     ((ECBase::ECString &)popup.slots[0]).Assign(L"PRCGUIShared.OpenTechnicalHelp");
     popup.locs28[1].SetStringId(0x4f76c);

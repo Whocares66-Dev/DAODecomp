@@ -304,11 +304,9 @@ __declspec(noinline) unsigned int CBWCBlowFish::DecryptBlock(Block *block)
     L ^= F(R) ^ state.pArray[3];
     R ^= F(L) ^ state.pArray[2];
     L ^= F(R) ^ state.pArray[1];
-    _ReadWriteBarrier();
-    unsigned int t = state.pArray[0];
+    block->a = state.pArray[0] ^ R;
     block->b = L;
-    block->a = t ^ R;
-    return t ^ R;
+    return block->a;
 }
 
 // FUNCTION: 0x004F2100

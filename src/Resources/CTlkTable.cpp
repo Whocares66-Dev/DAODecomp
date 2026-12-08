@@ -183,7 +183,6 @@ const wchar_t *TlkFile::FindString(unsigned int key)
             if (list.base != 0)
             {
                 unsigned int count = *list.first;
-                _ReadWriteBarrier();
                 unsigned int hash = key * 0x8000 + ~key;
                 hash = ((hash >> 12) ^ hash) * 5;
                 hash = ((hash >> 4) ^ hash) * 0x809;

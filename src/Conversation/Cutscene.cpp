@@ -702,7 +702,6 @@ static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int o
 
     if (i < keys.InlineSize())
     {
-        _ReadWriteBarrier();
         return (Key *)((char *)keys.RawFirst() + off);
     }
     return &ECBase::ECDynArray<Key>::s_default;
@@ -713,7 +712,6 @@ static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, i
 
     if (i < keys.InlineSize())
     {
-        _ReadWriteBarrier();
         Key *found = (Key *)((char *)keys.RawFirst() + off);
 
         return found;
@@ -726,7 +724,6 @@ static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned 
 {
     if (i < keys.InlineSize())
     {
-        _ReadWriteBarrier();
         return (Key *)((char *)keys.RawFirst() + off);
     }
     return &ECBase::ECDynArray<Key>::s_default;
@@ -737,7 +734,6 @@ static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> 
 
     if (parameters.RawFirst() == 0 || j >= (unsigned)(parameters.RawLast() - parameters.RawFirst()))
         return &ECBase::ECDynArray<ParameterValue>::s_default;
-    _ReadWriteBarrier();
     return (ParameterValue *)((char *)parameters.RawFirst() + off);
 }
 
@@ -746,7 +742,6 @@ static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterV
 
     if (j < parameters.InlineSize())
     {
-        _ReadWriteBarrier();
         return (ParameterValue *)((char *)parameters.RawFirst() + off);
     }
     return &ECBase::ECDynArray<ParameterValue>::s_default;

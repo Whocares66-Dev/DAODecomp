@@ -149,8 +149,7 @@ unsigned int *Gff4::StructReader::GetFieldTypeWord(unsigned int *out, Field *fie
 // FUNCTION: 0x004D52E0
 unsigned int Gff4::StructReader::GetFieldRawDword(Field *field)
 {
-    unsigned int idx = static_cast<unsigned short>(field->typeWord);
-    _ReadWriteBarrier();
+    unsigned int idx = field->typeWord & 0xffff;
     if (idx == 0xffff)
     {
         return *(unsigned int *)(dataPtr + field->offset + 4);

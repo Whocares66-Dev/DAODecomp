@@ -2529,7 +2529,7 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
     void *g = 0;
     Math::Vector4f position;
     Quaternion rotation;
-    volatile bool result;
+    bool result;
     unsigned int key;
 
     key = 0xffffffff;
@@ -4867,7 +4867,7 @@ void CCCreature::SnapToGround(Math::Vector4f *position)
     {
         RefreshGroundCache();
         float fVar1 = groundHeight;
-        volatile float z = this->position.z;
+        float z = this->position.z;
         position->z = z;
         position->z = GetArea()->GroundHeight(position, 0, 0);
         float h = GetHeight(0);
@@ -5606,9 +5606,9 @@ void CCCreature::UpdateTerrainTilt()
 // FUNCTION: 0x006A7AE0
 void CCCreature::UpdateBodyTilt(float dt)
 {
-    static volatile float s_bodyTiltRateScaleMode2 = 0.2f;
-    static volatile float s_bodyTiltRateScaleMode1 = 0.8f;
-    static volatile float s_bodyTiltRateScaleRootMotion = 0.1f;
+    static float s_bodyTiltRateScaleMode2 = 0.2f;
+    static float s_bodyTiltRateScaleMode1 = 0.8f;
+    static float s_bodyTiltRateScaleRootMotion = 0.1f;
     UpdateTerrainTilt();
     float rate = 1.0f;
     if (movementController.state == 2)
@@ -6845,7 +6845,7 @@ void CCCreature::UpdateSelectionRing(bool param_1)
         return;
     }
     int zero = 0;
-    volatile int value = zero;
+    int value = zero;
     CCParty *party = g_clientExoApp->GetParty();
     unsigned char inParty = isInParty.Get();
     unsigned char sel;
@@ -7488,7 +7488,6 @@ void CCCreature::CreateMeleeRings()
 {
     static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
     static float s_meleeRingOffsetLimit = 0.5f;
-    CCCreature *volatile self = this;
     unsigned int i;
     MeleeRings *rings = &meleeRings;
     rings->DestroyRings();
@@ -7515,7 +7514,7 @@ void CCCreature::CreateMeleeRings()
     else
         f18 = lo;
     f18 = f18 < s_meleeRingOffsetLimit ? (lo < old ? old : lo) : s_meleeRingOffsetLimit;
-    f18 = (volatile float &)f18 * 0.6000000238418579; // 0x00B0F500 CCCreature::s_bodyRadiusScale
+    f18 = f18 * 0.6000000238418579; // 0x00B0F500 CCCreature::s_bodyRadiusScale
     i = 0;
 
     MeleeRing *r = rings->At(0);
@@ -7554,7 +7553,7 @@ void CCCreature::CreateMeleeRings()
 
     for (unsigned int j = 0; j < rings->rings.InlineSize(); ++j)
     {
-        self->UpdateMeleeRingCentre((int)j);
+        UpdateMeleeRingCentre((int)j);
     }
 }
 
@@ -8041,9 +8040,6 @@ found:
 // FUNCTION: 0x006ADA50
 void CCCreature::ApplySavedPortraitSettings()
 {
-    volatile int pad0;
-    volatile int pad1;
-
     float v;
     if (g_clientExoApp != 0 && g_clientExoApp->saveGame != 0 && charType == 1)
     {
@@ -11420,7 +11416,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
         CCCreature *other = query.entries[i].creature;
         unsigned long otherId = other->CGameObject_data.Get();
         bool tracked, visible;
-        volatile bool &sightTest = visible;
+        bool &sightTest = visible;
         volatile bool &trackingTest = tracked;
         sightTest = true;
         trackingTest = false;
@@ -14611,7 +14607,7 @@ void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool param_2)
         gff->GetRootStruct(&root);
         LoadEquipItemList(gff, &root, *(bool *)&inv);
         *(&modelBuildAllowed) = saved;
-        CAppearance *app = *(CAppearance *volatile *)&appearance;
+        CAppearance *app = appearance;
         SetAppearance(app, false, false, true);
     }
     delete gff;

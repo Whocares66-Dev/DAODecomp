@@ -459,27 +459,17 @@ int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, void *
     return 0;
 }
 
-static inline CAIEvent *InitNewEvent(CAIEvent *ev, ObjectId callerId, ObjectId targetId, int kind)
-{
-    volatile CAIEvent *fields = ev;
-    fields->dueDay = 0;
-    fields->dueMilliseconds = 0;
-    fields->callerId = callerId;
-    fields->targetId = targetId;
-    fields->kind = kind;
-    return ev;
-}
-
-static inline void SendNewEvent(AIMaster *self, CAIEvent *ev, void *data)
-{
-    ev->data = data;
-    self->ProcessEvent(&ev);
-}
-
 // FUNCTION: 0x0064AD80
 int AIMaster::DeliverNow(ObjectId callerId, ObjectId targetId, int kind, void *data)
 {
-    SendNewEvent(this, InitNewEvent(new CAIEvent(), callerId, targetId, kind), data);
+    CAIEvent *ev = new CAIEvent();
+    ev->dueDay = 0;
+    ev->dueMilliseconds = 0;
+    ev->callerId = callerId;
+    ev->targetId = targetId;
+    ev->kind = kind;
+    ev->data = data;
+    ProcessEvent(&ev);
     return 1;
 }
 

@@ -1066,7 +1066,6 @@ void PartyTactics::CopyEntryValues(TacticArray *destination, TacticArray *source
         n = 0;
     else
     {
-        _ReadWriteBarrier();
         n = d->RawLast() - first;
     }
     if (n == s->InlineSize())
@@ -1088,7 +1087,6 @@ void PartyTactics::CopyEntryValues(TacticArray *destination, TacticArray *source
 bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
 {
     const LoadPresetMessage *msg = &message;
-    SmartData::Attribute<bool> *volatile dirtyPtr = &dirty;
     *dirty.GetValueAddress() = false;
     if (msg->presetType == 2)
     {
@@ -1159,7 +1157,7 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
         }
         tacticsList.NotifyObservers();
     }
-    dirtyPtr->NotifyObservers();
+    dirty.NotifyObservers();
     return true;
 }
 

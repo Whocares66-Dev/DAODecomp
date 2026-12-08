@@ -89,10 +89,7 @@ Messages::ClassInfo Journal::s_classInfo = {-1, 0};
 
 extern "C" void _ReadBarrier(void);
 
-extern "C" void _ReadWriteBarrier(void);
-
 #pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -1350,8 +1347,7 @@ unsigned char Journal::RemovePlot(const ECBase::ECString &plotResRef)
     lists[0] = plotList.GetValueAddress();
     lists[1] = completedPlots.GetValueAddress();
     lists[2] = &orphans;
-    volatile unsigned char removed = 0;
-    _ReadWriteBarrier();
+    unsigned char removed = 0;
     for (unsigned int i = 0; i < 3; ++i)
     {
         ECBase::ECDynArray<JournalEntry *> *list = lists[i];

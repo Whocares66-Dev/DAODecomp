@@ -202,7 +202,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     void SetControlled(unsigned int id);                                       // 0x0062F260
     void SetFollowerState(unsigned int id, int state);                         // 0x0063B9A0
     void SetHero(CCCreature *creature);                                        // 0x00630240
-    void SetLeader(volatile unsigned int id);                                  // 0x00636180
+    void SetLeader(unsigned int id);                                           // 0x00636180
     bool SetSelection(ECBase::ECDynArray<unsigned int> *ids,
                       bool clearFirst); // 0x00635630
     unsigned char SetSelection(unsigned int id, unsigned char click,
