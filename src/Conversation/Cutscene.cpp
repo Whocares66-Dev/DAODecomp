@@ -29,6 +29,7 @@ static __forceinline float CubicCoordinate(const float points[4][2], unsigned in
 #pragma intrinsic(fabs)
 #include "EC/ChunkManager.h"
 #include "Gff4/GenericRef.h"
+#include "Gff4/GenericListEntry.h"
 #include "Conversation.h"
 #include "SoundManager.h"
 #include "MusicController.h"
@@ -2347,7 +2348,7 @@ void EC::Cutscene::Actor::ActionAutoAdjustHeight::Update(float dt, float tLocal)
     Math::Vector4f tmp;
     Math::Vector4f *p = this->actor->GetStageLocalPosition(&tmp);
     Math::Vector4f r;
-    _mm_store_ps(&r.x, _mm_add_ps(*(__m128 *)&this->data.field_0x30, p->v));
+    _mm_store_ps(&r.x, _mm_add_ps(offset.v, p->v));
     this->actor->SetStagePlace(&r, 0);
 }
 
@@ -4961,7 +4962,7 @@ bool EC::Cutscene::Actor::TraceGroundHeight(float *position, float range)
 // src/Conversation/0x007DD0D0_EC_Cutscene_Actor_ActionAutoAdjustHeight_ActionAutoAdjustHeight.cpp
 // FUNCTION: 0x007DD0D0
 EC::Cutscene::Actor::ActionAutoAdjustHeight::ActionAutoAdjustHeight(Gff4::StructReader *gffStruct, Actor *actor)
-    : Action(gffStruct, actor)
+    : Action(gffStruct, actor), offset(0.0f, 0.0f, 0.0f)
 {
     if (g_clientExoApp != 0)
     {
@@ -4978,7 +4979,7 @@ EC::Cutscene::Actor::ActionAutoAdjustHeight::ActionAutoAdjustHeight(Gff4::Struct
                 tmp.x = 0.0f;
                 tmp.y = 0.0f;
                 tmp.z = (float)(h - 1.75);
-                *(__m128 *)&data.field_0x30 = tmp.v;
+                offset.v = tmp.v;
             }
         }
     }
@@ -6795,14 +6796,14 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         movedThisStep = false;
         nextRealignTime = 0.0f;
         i = 0;
-        unsigned char *__restrict entry = (unsigned char *)locals.list.list + 4;
-        for (; i < (locals.list.list ? *locals.list.list : 0); ++i, entry += 8)
+        const Gff4::GenericListEntry *__restrict entry = (const Gff4::GenericListEntry *)(locals.list.list + 1);
+        for (; i < (locals.list.list ? *locals.list.list : 0); ++i, ++entry)
         {
-            unsigned offset = *(volatile unsigned *)(entry + 4);
+            unsigned offset = *(volatile const int *)&entry->offset;
             locals.ref.block = locals.list.block;
             locals.ref.imageSize = locals.list.imageSize;
             locals.ref.a = offset;
-            locals.ref.typeIndex = *(unsigned short *)entry;
+            locals.ref.typeIndex = entry->type;
             locals.ref.GetStructReader(&action);
             if (action.dataPtr)
                 AddAction(&action);

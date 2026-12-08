@@ -1105,20 +1105,17 @@ void CCParty::UpdateMemberGuiStats()
                 if (inv->backpack.Get()->dirty)
                 {
                     inv->backpack.NotifyObservers();
-                    DirtyFlaggable *flags = (DirtyFlaggable *)((char *)inv->backpack.Get() + 0x48);
-                    flags->dirty = false;
+                    inv->backpack.Get()->ClearDirty();
                 }
                 if (inv->plotItems.Get()->dirty)
                 {
                     inv->plotItems.NotifyObservers();
-                    DirtyFlaggable *flags = (DirtyFlaggable *)((char *)inv->plotItems.Get() + 0x48);
-                    flags->dirty = false;
+                    inv->plotItems.Get()->ClearDirty();
                 }
                 if (inv->money.Get()->dirty)
                 {
                     inv->money.NotifyObservers();
-                    DirtyFlaggable *flags = (DirtyFlaggable *)((char *)inv->money.Get() + 0x58);
-                    flags->dirty = false;
+                    inv->money.Get()->ClearDirty();
                     if (!sentMoneyUpdate && g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0)
                     {
                         AIMaster *ai = g_clientExoApp->aiMaster;

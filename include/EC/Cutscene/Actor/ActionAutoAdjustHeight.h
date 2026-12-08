@@ -11,18 +11,9 @@ class Actor::ActionAutoAdjustHeight : public Actor::Action
   public:
     ActionAutoAdjustHeight(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
-    struct Data
-    {
-        int field_0x28, pad2C;
-        float field_0x30, field_0x34, field_0x38, field_0x3C;
-        Data()
-        {
-            field_0x30 = 0.0f;
-            field_0x34 = 0.0f;
-            field_0x38 = 0.0f;
-        }
-    };
-    Data data;
+    // +0x30 (16-aligned after Action's 0x28 bytes): added to the actor's stage-local position by Update
+    // (0x007D1280); the constructor (0x007DD0D0) zeroes x, y, z, then sets z to the party leader's height - 1.75.
+    Math::Vector4f offset;
 };
 } // namespace Cutscene
 } // namespace EC

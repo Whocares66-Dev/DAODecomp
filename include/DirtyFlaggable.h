@@ -17,5 +17,17 @@ class DirtyFlaggable
     {
     }
     static ECBase::ECDynArray<void *> s_registry; // 0x00C348A4
+    // Inline members called on the derived item locations: the exe adjusts to this base with a plain add and no
+    // null test (CCParty::UpdateMemberGuiStats 0x0062FD60: `add eax,0x48; mov byte ptr [eax+4],0`;
+    // CCPlaceable::Update 0x0074DA40: `add ecx,0x48; cmp byte ptr [ecx+4],0; ... jmp [vftable+4]`).
+    void ClearDirty()
+    {
+        dirty = false;
+    }
+    void UpdateIfDirty()
+    {
+        if (dirty)
+            vf04();
+    }
     bool dirty;
 };
