@@ -307,8 +307,6 @@ ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset
 
 void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
 
-void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
-
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 } // namespace Gff4
@@ -353,7 +351,6 @@ static inline void RegisterConversationLines(SmartData::SmartObject *object, con
 
 namespace Convert
 {
-
 
 } // namespace Convert
 #include "TutorialControl.h"

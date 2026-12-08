@@ -69,7 +69,7 @@ class Block
                                    TypeWord typeWord); // 0x00479A90
     unsigned char ReadByteChecked(unsigned int offset,
                                   TypeWord typeWord); // 0x00479AB0
-    void *ReadVector3Checked(void *out, unsigned int offset,
+    Math::Vector4f *ReadVector3Checked(Math::Vector4f *out, unsigned int offset,
                              TypeWord typeWord); // 0x005FEA20
     static wchar_t *__cdecl GetBlockData(void *file,
                                       unsigned int offset); // 0x0062A060

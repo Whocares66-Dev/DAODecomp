@@ -82,7 +82,7 @@ class BlockRef
     void SetUInt32(unsigned int fieldId, void *value);                                             // 0x00478420
     void SetUInt64(unsigned int fieldId, unsigned long long *value);                               // 0x00643390
     void SetFloat(unsigned int fieldId, float *value);                                             // 0x0062F610
-    void SetVector3(unsigned int label, void *value);                                              // 0x005FE630
+    void SetVector3(unsigned int label, Math::Vector4f *value);                                              // 0x005FE630
     void SetQuaternion(unsigned int label, float *value);                                           // 0x006968E0
     void SetStringById(unsigned int id, void *value);                                              // 0x004799E0
     void SetWideString(int fieldId, void *text);                                                   // 0x006432A0

@@ -186,7 +186,6 @@ enum FieldTypeCode
 
 namespace Gff4
 {
-void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 } // namespace Gff4
 
@@ -338,7 +337,7 @@ template <> inline TagIndexEntry *ECBase::ECDynArray<TagIndexEntry>::At(unsigned
 
 // From src/Resources/0x005FE630_Gff4_BlockRef_SetVector3.cpp
 // FUNCTION: 0x005FE630
-void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
+void Gff4::BlockRef::SetVector3(unsigned int label, Math::Vector4f *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -357,7 +356,7 @@ void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
             return;
         if ((t & 0xffff) != 10)
             return;
-        block->WriteVector4AlignedAt(GetFieldOffset(field) + blockOffset, (__m128 *)value);
+        block->WriteVector4AlignedAt(GetFieldOffset(field) + blockOffset, &value->v);
     }
 }
 
@@ -376,10 +375,10 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
 namespace Gff4
 {
 // FUNCTION: 0x005FE6A0
-inline __declspec(noinline) void *CopyVector3(void *out, void *file, unsigned int offset)
+inline __declspec(noinline) float *CopyVector3(float *out, Block *file, unsigned int offset)
 {
-    float *src = (float *)(static_cast<Block *>(file)->data + offset);
-    float *dst = (float *)out;
+    float *src = (float *)(file->data + offset);
+    float *dst = out;
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
@@ -447,14 +446,14 @@ int CCModule::OnGameLoaded()
 }
 
 // FUNCTION: 0x005FEA20
-void *Gff4::Block::ReadVector3Checked(void *out, unsigned int offset, TypeWord typeWord)
+Math::Vector4f *Gff4::Block::ReadVector3Checked(Math::Vector4f *out, unsigned int offset, TypeWord typeWord)
 {
     if (offset + 0x10 <= this->size)
     {
-        CopyVector3(out, this, offset);
+        CopyVector3(&out->x, this, offset);
         return out;
     }
-    float *f = (float *)out;
+    float *f = &out->x;
     f[0] = 0.0f;
     f[1] = 0.0f;
     f[2] = 0.0f;
