@@ -173,10 +173,9 @@ inline __declspec(noinline) Vector3 *__cdecl Vector3::Normalized(Vector3 *out, c
 }
 
 // FUNCTION: 0x0057BF30
-void GraphicsStructures::SpriteParticle::Update(void *emitter, void *params, float dt)
+void GraphicsStructures::SpriteParticle::Update(void *emitter, EmitterParameters *settings, float dt)
 {
     EmitterUpdateContext *frame = static_cast<EmitterUpdateContext *>(emitter);
-    const EmitterParameters *settings = static_cast<const EmitterParameters *>(params);
     float zero = 0.0f;
     Math::Vector4f direction;
     struct
@@ -305,9 +304,8 @@ void GraphicsStructures::SpriteParticle::Update(void *emitter, void *params, flo
 }
 
 // FUNCTION: 0x0057C340
-void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, void *, float dt)
+void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *params, void *, float dt)
 {
-    EmitterParameters *params = static_cast<EmitterParameters *>(parameters);
     unsigned int seed = ParticleRandomSeedSpread * 0x343fd + 0x269ec3;
     int r = (int)((seed >> 16) & 0x7fff);
     ParticleRandomSeedSpread = seed;
@@ -362,11 +360,10 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, v
 #pragma inline_depth(0)
 
 // FUNCTION: 0x0057C520
-void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *parameters, float base, float range,
+void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, EmitterParameters *params, float base, float range,
                                                          Quaternion *frame)
 {
     float *a = static_cast<float *>(a0);
-    EmitterParameters *params = static_cast<EmitterParameters *>(parameters);
     struct Locals
     {
         Math::Vector4f tmp, neg, diff, rotate, y, x, cross4, cross3, inner;
@@ -464,10 +461,10 @@ static inline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
                                             Math::Vector4f &side);
 
 // FUNCTION: 0x0057C7B0
-void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, void *params, float dt)
+void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, EmitterParameters *params, float dt)
 {
     rotationSpeed *= 1.0f;
-    const EmitterParameters &settings = *static_cast<const EmitterParameters *>(params);
+    const EmitterParameters &settings = *params;
     const EmitterUpdateContext &context = *static_cast<const EmitterUpdateContext *>(updateContext);
     if (!movementSpreadDisabled && (settings.movementSpreadX != 0.0f || settings.movementSpreadY != 0.0f))
         ApplyMovementSpread(params, updateContext, dt);
