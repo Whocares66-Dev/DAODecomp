@@ -1711,7 +1711,7 @@ unsigned char CCObject::OnAnimEventVFXInstant(AnimationEvent *eventRecord)
 
 // From src/Game/0x00696F00_CCObject_AddToScene.cpp
 // FUNCTION: 0x00696F00
-void CCObject::AddToScene(void *scene)
+void CCObject::AddToScene(Graphics::ISceneInstance *scene)
 {
     if (scene != 0)
     {
@@ -2298,7 +2298,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         AnimBase *anim = GetAnimation();
         if (anim)
         {
-            q = static_cast<Quaternion *>(anim->GetOrientation(&temp));
+            q = anim->GetOrientation(&temp);
         }
         else
         {

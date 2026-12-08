@@ -2680,7 +2680,7 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
     AnimBase *self = animBase;
     void *g = 0;
     Math::Vector4f position;
-    Math::Vector4f rotation;
+    Quaternion rotation;
     volatile bool result;
     unsigned int key;
 
@@ -2704,7 +2704,7 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    bool success = self->LoadModels(nameList, mask, mask, 2, &position, &rotation.x, unused, static_cast<Graphics::IBaseObject *>(g));
+    bool success = self->LoadModels(nameList, mask, mask, 2, &position, &rotation, unused, static_cast<Graphics::IBaseObject *>(g));
     result = success;
     if (g != 0 && key != 0xffffffff)
     {

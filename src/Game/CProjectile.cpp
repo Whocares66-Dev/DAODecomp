@@ -361,7 +361,7 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
     Math::Vector4f axisOut;
     Quaternion orient;
     const Vector3 *axis =
-        static_cast<Quaternion *>(GetAnimation()->GetOrientation(&orient))->GetYAxis((Vector3 *)&axisOut);
+        GetAnimation()->GetOrientation(&orient)->GetYAxis((Vector3 *)&axisOut);
     Math::Vector4f scaled;
     scaled.x = axis->x * distance;
     scaled.y = axis->y * distance;
