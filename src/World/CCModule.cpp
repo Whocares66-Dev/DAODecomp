@@ -706,7 +706,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     idx += offset;
     if (DynArrayIsValid(tagIndex, idx))
     {
-        if (((ECBase::ECString *)&s)->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
+        if (s.operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
         {
             return (tagIndex.At(idx))->objectId;
         }
