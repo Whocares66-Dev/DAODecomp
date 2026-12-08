@@ -58,7 +58,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     void SetOverride(const ECBase::ECString &name);                // 0x004FE930
     void SetMaterial(const ECBase::ECString &name);                // 0x00501540
     void SetSemantic(MaterialSemantic *semantic);                              // 0x004FE940
-    unsigned int GetSemantic();                                    // 0x0042F940 (the folded getter of +0x74;
+    MaterialSemantic *GetSemantic();                                  // 0x0042F940 (the folded getter of +0x74;
                                 // MaterialObjectInstance::SetMaterialObject 0x004F4A41)
     bool IsValid();                            // 0x004FE920 (the folded get byte 0x10: field10; the
                                                // library's comment names it)
@@ -95,7 +95,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     int field18;                                                                   // +0x18 (-1)
     ECBase::ECString name1C, name38, name54;                                       // +0x1C, +0x38, +0x54
     Graphics::GraphicsDriver * materialId;                                                       // +0x70
-    unsigned int semantic;                                                         // +0x74
+    MaterialSemantic *semantic;                                                      // +0x74
     TextureParameterMap textureDefaults;                                           // +0x78
     Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > vector4ArrayDefaults; // +0x90
     Map<unsigned int, Math::Float4> vector4Defaults;                               // +0xB0
