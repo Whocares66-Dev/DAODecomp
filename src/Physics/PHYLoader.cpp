@@ -230,7 +230,7 @@ static __forceinline void ReadPhyCookedData(GraphicsStructures::PHYLoader *loade
         memcpy(&count, base + offset, sizeof(count));
     else
         count = 0;
-    stream->storeBuffer(reinterpret_cast<int>(base + offset + 4), count);
+    stream->storeBuffer(base + offset + 4, count);
     loader->part->SetShapeCookedData(stream);
 }
 

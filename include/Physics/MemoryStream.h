@@ -92,7 +92,7 @@ class MemoryStream : public Graphics::IMemoryFootprint
     virtual void *storeDword(int);                  // 0x0082FFB0
     virtual MemoryStream *storeFloat(float);        // 0x0082FFD0
     virtual MemoryStream *storeDouble(double);      // 0x0082FFF0
-    virtual MemoryStream *storeBuffer(int, int);    // 0x00830010
+    virtual MemoryStream *storeBuffer(const void *, unsigned int);    // 0x00830010
     virtual MemoryStream *Clone();                  // 0x00830190
     MemoryReadStream MakeReadStream();              // 0x00830160
     BufferHolder buffer;
