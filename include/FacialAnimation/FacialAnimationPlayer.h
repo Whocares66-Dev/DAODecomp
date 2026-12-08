@@ -19,6 +19,7 @@ namespace FacialAnimation
 {
 class FacialAnimationBlueprint;
 class IFaceAnimatable;
+class IFaceAnimatableNode;
 // The player's RTTI puts this interface between the concrete player and
 // IMemoryFootprint.
 class IFacialAnimationPlayer : public Graphics::IMemoryFootprint
@@ -31,7 +32,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     class PoseEntry
     {
       public:
-        int node;
+        IFaceAnimatableNode *node;
         float fadeRotationX;
         float fadeRotationY;
         float fadeRotationZ;
@@ -125,9 +126,9 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     bool Update(double time, unsigned char ignoreVoicePosition); // 0x00850FB0
     virtual ~FacialAnimationPlayer();
     virtual void GetMemoryFootprint(int *, int *);
-    virtual bool SetAnimatable(void *, bool);
-    virtual bool BindBone(ECBase::ECString *, void *, int);
-    virtual bool SetPoseStore(void *);
+    virtual bool SetAnimatable(IFaceAnimatable *, bool);
+    virtual bool BindBone(ECBase::ECString *, IFaceAnimatableNode *, int);
+    virtual bool SetPoseStore(IFaceAnimatableNode *);
     virtual bool UnbindBones();
     virtual bool PlayAnimation(ECBase::ECString *, ECBase::ECString *, SoundEventInstance *, int, bool); // 0x0084EEF0
     virtual bool StopAnimation(bool fade, bool stopSound);
@@ -141,7 +142,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     IFaceAnimatable *animatable;
     SoundEventInstance *soundInstance;
     PoseVector poses;
-    void *poseStore;
+    IFaceAnimatableNode *poseStore;
     Math::Float4 v28, v38, v48, v58;
     double fadeOutStartTime;
     double currentTime;

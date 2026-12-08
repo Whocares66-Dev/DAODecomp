@@ -1329,7 +1329,7 @@ void GraphicsStructures::TriggerSubObject::GetMemoryFootprint(int *systemBytes, 
 
 // From src/Rendering/0x00543DC0_GraphicsStructures_Object_GetFaceFXActor.cpp
 // FUNCTION: 0x00543DC0
-void *GraphicsStructures::Object::GetFaceFXActor()
+FacialAnimation::FacialAnimationBlueprint *GraphicsStructures::Object::GetFaceFXActor()
 {
     return slot43()->Get()->faceFxActor;
 }
@@ -4642,7 +4642,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
     facialAnimationPlayer = player;
 
     ObjectNode *poseRoot = FindRootNodeByName(reinterpret_cast<const ECBase::ECString *>(player->GetString_BC()));
-    player->SetPoseStore(static_cast<FacialAnimation::IFaceAnimatableNode *>(poseRoot));
+    player->SetPoseStore(poseRoot);
 
     Core::ListQueue<ObjectNode *> queue(0);
     ObjectNode *neck = FindRootNodeByName(GetNeckNodeName());

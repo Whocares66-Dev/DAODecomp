@@ -86,9 +86,9 @@ int HostilityRow::FindGroupIndex(unsigned int group)
 
 // From src/AI/0x0064B690_HostilityRow_Save.cpp
 // FUNCTION: 0x0064B690
-void HostilityRow::Save(void *saveStruct)
+void HostilityRow::Save(Gff4::BlockRef *block)
 {
-    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    void *saveStruct;
     if (block->block)
     {
         Gff4::BlockRef local;
@@ -420,10 +420,9 @@ int HostilityRow::AddHostileGroup(unsigned long group)
 
 // From src/AI/0x0064BD20_HostilityRow_Load.cpp
 // FUNCTION: 0x0064BD20
-void HostilityRow::Load(void *saveStruct)
+void HostilityRow::Load(Gff4::BlockRef *r)
 {
-    Gff4::BlockRef *r = (Gff4::BlockRef *)saveStruct;
-    if (*(int *)saveStruct != 0)
+    if (r->block != 0)
     {
         unsigned int tmp = (unsigned int)groupId;
         groupId = (int)r->GetRawDword(0x4043, &tmp);

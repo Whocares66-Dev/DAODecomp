@@ -176,9 +176,9 @@ int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, in
     PooledListNode *it = eventQueue.GetFrontNode();
     while (it != 0 && !found)
     {
-        int *pv = (int *)eventQueue.GetNodeValue(it);
-        int b = pv[2];
-        int a = pv[1];
+        CAIEvent *pv = (CAIEvent *)eventQueue.GetNodeValue(it);
+        int b = pv->dueMilliseconds;
+        int a = pv->dueDay;
         EC::WorldTimer *wt = g_clientExoApp->worldTimer;
         if (wt->CompareTimes(a, b, param_1, param_2) == 1)
         {
@@ -244,9 +244,9 @@ int AIMaster::EventPending(int param_1, int param_2)
     {
         return 0;
     }
-    int *pv = (int *)eventQueue.GetFrontValue();
-    int b = pv[2];
-    int a = pv[1];
+    CAIEvent *pv = (CAIEvent *)eventQueue.GetFrontValue();
+    int b = pv->dueMilliseconds;
+    int a = pv->dueDay;
     EC::WorldTimer *wt = g_clientExoApp->worldTimer;
     int r = wt->CompareTimes(a, b, param_1, param_2);
     return r <= 0;
@@ -585,7 +585,7 @@ void AIMaster::UpdateObjects()
     const int *bud = &World_Update::s_phaseBudgetsMicroseconds[4];
     LevelList *list = &levelLists[4];
     int done;
-    void *firstObj;
+    CCObject *firstObj;
     do
     {
         unsigned __int64 start = Clock::Microseconds();
@@ -603,7 +603,7 @@ void AIMaster::UpdateObjects()
             now = Clock::Microseconds();
             if (first == 1 || unlimited || (__int64)(now - start) <= budget)
             {
-                void *obj = list->NextObject();
+                CCObject *obj = list->NextObject();
                 if (first == 1)
                 {
                     firstObj = obj;
@@ -617,9 +617,9 @@ void AIMaster::UpdateObjects()
                 {
                     done = 1;
                 }
-                else if (*((char *)obj + 0x2c5) != 0)
+                else if (obj->active != 0)
                 {
-                    ((VF)(*(void ***)obj)[0x15c / 4])(obj);
+                    obj->Update();
                     ((VF)(*(void ***)obj)[0x64 / 4])(obj);
                 }
                 first = 0;

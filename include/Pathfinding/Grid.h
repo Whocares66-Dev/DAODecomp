@@ -3,6 +3,10 @@
 #include "Math/Vector4f.h"
 
 class CCArea;
+namespace Graphics
+{
+class ISceneInstance;
+}
 
 namespace Pathfinding
 {
@@ -28,7 +32,7 @@ class Grid
                                int column2);     // 0x00A49320
     unsigned char CellKind(int row, int column); // 0x00A49070
     float *CellPosition(float *out, int row, int column, bool useTrace,
-                        CCArea *area);                // 0x00A49B70
+                        Graphics::ISceneInstance *scene);                // 0x00A49B70
     int CellRingCounter(int row, int col);            // 0x00A49240
     unsigned char CellSoundData(int row, int column); // 0x00A49290
     int ColumnOfPoint(const float *point);                  // 0x00A49440
@@ -41,14 +45,14 @@ class Grid
     void RemovePlaceableCounter(int row, int column); // 0x00A49110
     void RemoveRingCounter(int row, int column);      // 0x00A491F0
     int RowOfPoint(const float *point);                     // 0x00A49410
-    void SetAbstraction(void *mapAbstraction);        // 0x00A497C0
+    void SetAbstraction(MapAbstraction *mapAbstraction);       // 0x00A497C0
     void SetArrays(unsigned char *cells, short *heights, unsigned char *soundData, unsigned char *lightSubsets8,
                    unsigned short *lightSubsets16,
                    unsigned int lightCount);                   // 0x00A49470
     void SetCellKind(int row, int column, unsigned char kind); // 0x00A49550
     void SetNormal(Math::Vector4f *normal);                    // 0x00A48F70
 
-    bool TraceGround(float *position, CCArea *area, unsigned char * flags); // 0x00A49890
+    bool TraceGround(float *position, Graphics::ISceneInstance *scene, unsigned char * flags); // 0x00A49890
 
     static const float s_defaultCellSize; // 0x00B59310
     static float s_infinityClear;         // 0x00C4C0C0, +infinity copied by the startup

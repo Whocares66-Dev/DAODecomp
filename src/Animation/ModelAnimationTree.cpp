@@ -518,7 +518,7 @@ void ModelAnimationTree::GetMemoryFootprint(int *bytes, int *other)
 }
 
 // FUNCTION: 0x008141B0
-void ModelAnimationTree::EntryRange(void **begin, void **end)
+void ModelAnimationTree::EntryRange(Entry **begin, Entry **end)
 {
     std::vector<Entry> *vec = reinterpret_cast<std::vector<Entry> *>(this);
     if (!vec->empty())
@@ -534,21 +534,20 @@ void ModelAnimationTree::EntryRange(void **begin, void **end)
 // FUNCTION: 0x00814260
 void ModelAnimationTree::Advance(double dt, bool fireEvents)
 {
-    int base = (int)treeDefinition.Get()->nodes;
+    AnimationTree::Node *node = treeDefinition.Get()->nodes;
     AnimationTree *tree = treeDefinition.Get();
     GraphicsStructures::Object *obj = model;
     void *sink = (void *)obj->slot15();
     Entry *p;
     Entry *end;
-    reinterpret_cast<ModelAnimationTree *>(&entries)->EntryRange((void **)&p, (void **)&end);
+    reinterpret_cast<ModelAnimationTree *>(&entries)->EntryRange(&p, &end);
     unsigned int index = 0;
     Entry *e = p;
     if (e < end)
     {
-        p = (Entry *)(base + 8);
         do
         {
-            unsigned int flags = *(unsigned int *)p;
+            unsigned int flags = node->playbackFlags;
             e->RetireIfFinished(obj, flags);
             e->previousTime = e->playhead;
             if (e->alive)
@@ -559,7 +558,7 @@ void ModelAnimationTree::Advance(double dt, bool fireEvents)
                     e->FireEvents(sink, tree->GetNodeName(index), flags, dt);
                 }
             }
-            p = (Entry *)((char *)p + 0x1c);
+            node++;
             e++;
             index++;
         } while (e < end);
@@ -578,7 +577,7 @@ void ModelAnimationTree::UpdateWeights()
     {
         Entry *begin;
         Entry *last;
-        reinterpret_cast<ModelAnimationTree *>(&entries)->EntryRange((void **)&begin, (void **)&last);
+        reinterpret_cast<ModelAnimationTree *>(&entries)->EntryRange(&begin, &last);
         it = begin;
         end = last;
     }

@@ -492,10 +492,10 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
         WriteByte(offset + 1, edgeCount, bytes);
 
     int width = (blocksX + 1) / 2;
-    int column = totalColumn / entranceCount - unk40 * (superBlock % width);
-    int row = totalRow / entranceCount - unk40 * (superBlock / width);
-    column = (int)(16.0 * (float)column / (float)unk40);
-    row = (int)((float)row * 16.0 / (float)unk40);
+    int column = totalColumn / entranceCount - superBlockSide * (superBlock % width);
+    int row = totalRow / entranceCount - superBlockSide * (superBlock / width);
+    column = (int)(16.0 * (float)column / (float)superBlockSide);
+    row = (int)((float)row * 16.0 / (float)superBlockSide);
     WriteByte(offset, (row & 15) | (column << 4), bytes);
     return edgeCount;
 }
@@ -788,7 +788,7 @@ MapAbstractionBuilder::MapAbstractionBuilder(Grid *grid, int blockSize)
         blockSide = 8;
         blockArea = 0x40;
     }
-    unk40 = blockSide * 2;
+    superBlockSide = blockSide * 2;
 }
 
 // FUNCTION: 0x00A51C20

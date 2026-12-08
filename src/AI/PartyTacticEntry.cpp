@@ -82,9 +82,9 @@ static inline void Add(Gff4::Template &t, unsigned int id, unsigned int v)
     t.AddField(id, Gff4::FieldType(v));
 }
 
-static inline PartyTacticEntry **ElementAt(void *list, unsigned int idx)
+static inline PartyTacticEntry **ElementAt(ECBase::ECDynArray<PartyTacticEntry *> *list, unsigned int idx)
 {
-    return &(*(ECBase::ECDynArray<PartyTacticEntry *> *)list)[idx];
+    return &(*list)[idx];
 }
 
 template __declspec(noinline) void std::vector<TacticArray>::resize(unsigned int);
@@ -851,10 +851,10 @@ PartyTacticEntry::PartyTacticEntry()
 
 // From src/AI/0x007AD880_PartyTacticEntry_WriteToSave.cpp
 // FUNCTION: 0x007AD880
-void PartyTacticEntry::WriteToSave(void *saveStruct)
+void PartyTacticEntry::WriteToSave(Gff4::BlockRef *blk)
 {
-    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
-    if (*(int *)saveStruct == 0)
+    void *saveStruct;
+    if (blk->block == 0)
         return;
     *(unsigned char *)&saveStruct = enabled.Get();
     blk->SetUInt8(0x41b9, &saveStruct);
@@ -984,9 +984,9 @@ PartyTacticEntry *PartyTactics::EntryOf(int id, int index)
 }
 
 // FUNCTION: 0x007ADD20
-void PartyTacticEntry::ReadFromSave(void *saveStruct)
+void PartyTacticEntry::ReadFromSave(Gff4::BlockRef *block)
 {
-    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    void *saveStruct;
     if (block->block != 0)
     {
         saveStruct = 0;
@@ -1197,8 +1197,8 @@ bool PartyTactics::HandleMessage(const SavePresetMessage &message)
             *pi = m->presetIndex;
             int *pt = presetType.GetValueAddress();
             *pt = 1;
-            unsigned char *pd = (unsigned char *)dirty.GetValueAddress();
-            *pd = 0;
+            bool *pd = dirty.GetValueAddress();
+            *pd = false;
             dirty.NotifyObservers();
             presetType.NotifyObservers();
             presetIndex.NotifyObservers();
@@ -1798,7 +1798,7 @@ bool __cdecl PartyTactics::IsCommandValid(unsigned int creature, int target, int
 // FUNCTION: 0x007B0170
 bool PartyTactics::HandleMessage(const ValidateActionMessage &message)
 {
-    void *pvVar3 = tacticsList.GetValueAddress();
+    ECBase::ECDynArray<PartyTacticEntry *> *pvVar3 = tacticsList.GetValueAddress();
     int local_8 = 0;
     PartyTacticEntry **piVar5 = ElementAt(pvVar3, message.data4);
     int iVar4 = (*piVar5)->condition.Get();

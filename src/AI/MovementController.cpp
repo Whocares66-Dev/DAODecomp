@@ -64,14 +64,14 @@ static inline double MaxD(double a, double b)
 }
 
 // FUNCTION: 0x00A62FD0
-void *MovementController::GetWaypoint(Math::Vector4f *out, int index)
+Math::Vector4f *MovementController::GetWaypoint(Math::Vector4f *out, int index)
 {
     path->GetWaypoint(out, index);
     return out;
 }
 
 // FUNCTION: 0x00A62FF0
-void *MovementController::GetNextWaypoint(Math::Vector4f *out)
+Math::Vector4f *MovementController::GetNextWaypoint(Math::Vector4f *out)
 {
     int index = path->NextWaypoint();
     path->GetWaypoint(out, index);
@@ -261,7 +261,7 @@ float MovementController::SlopeFactor(float speed, float *dir)
 }
 
 // FUNCTION: 0x00A63520
-void MovementController::PushAnimInput(void *position)
+void MovementController::PushAnimInput(MovementUpdate *update)
 {
     if (!visible)
     {
@@ -270,7 +270,7 @@ void MovementController::PushAnimInput(void *position)
     __declspec(align(16)) int inputStorage[sizeof(MovementInput) / sizeof(int)];
     MovementInput &in = *(MovementInput *)inputStorage;
     float scale = speed * slopeFactor;
-    *&in.vecs[0] = *(__m128 *)position;
+    *&in.vecs[0] = update->position.v;
     *&in.vecs[1] = movementDirection.v;
     *&in.vecs[2] = desiredFacing.v;
     *&in.vecs[3] = facing.v;
@@ -353,7 +353,7 @@ float MovementController::StopClipTravelLeft()
 }
 
 // FUNCTION: 0x00A63770
-void *MovementController::DirectionToTarget(void *out, MovementUpdate *input)
+Math::Vector4f *MovementController::DirectionToTarget(Math::Vector4f *out, MovementUpdate *input)
 {
     Math::Vector4f t;
     t.x = moveTargetPoint.x;
@@ -511,7 +511,7 @@ void MovementController::TurnTowardMovement(MovementUpdate *param_1)
     desiredDirection.z = desiredFacing.z;
     if (hasMoveTarget)
     {
-        desiredDirection.v = *(__m128 *)DirectionToTarget(&rotatedDirection, param_1);
+        desiredDirection.v = DirectionToTarget(&rotatedDirection, param_1)->v;
     }
     if ((desiredDirection.x == 0.0f && desiredDirection.y == 0.0f && desiredDirection.z == 0.0f) || state == 0)
     {
@@ -704,7 +704,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         {
             path->startsAwayFromMover = false;
             AdvanceWaypoint();
-            Vec *point = (Vec *)GetNextWaypoint(&delta);
+            Vec *point = GetNextWaypoint(&delta);
             // Exe quirk: subtracts currentDirection rather than currentPosition on the first-waypoint branch.
             waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&currentDirection.x));
             currentDirection.v = (Vector3::Normalized(&result, &waypoint))->v;
@@ -733,7 +733,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                 currentPosition.v = _mm_add_ps(displacement->v, currentPosition.v);
                 if (distance < 0.5f && path->NextWaypoint() < count - 1)
                 {
-                    Vec *point = (Vec *)GetWaypoint(&result, path->NextWaypoint() + 1);
+                    Vec *point = GetWaypoint(&result, path->NextWaypoint() + 1);
                     waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&position->x));
                     heading = (Vector3::Normalized(&delta, &waypoint))->v;
                     (finished) = false;
@@ -761,7 +761,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             currentPosition.v = waypoint.v;
             if (!AdvanceWaypoint())
                 (finished) = true;
-            Vec *point = (Vec *)GetNextWaypoint(&result);
+            Vec *point = GetNextWaypoint(&result);
             currentDirection.v = _mm_sub_ps(point->v, position->v);
             currentDirection.z = 0.0f;
             heading = (Vector3::Normalized(&result, &currentDirection))->v;

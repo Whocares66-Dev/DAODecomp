@@ -176,7 +176,7 @@ static inline void AddStructList(Gff4::Template &schema, unsigned int id, unsign
     schema.AddField(id, Gff4::FieldType(index | 0xc0000000u));
 }
 
-static inline void WriteString(Gff4::FlatRef &ref, void *field, const wchar_t *const &value)
+static inline void WriteString(Gff4::FlatRef &ref, Gff4::Field *field, const wchar_t *const &value)
 {
     if (field)
     {
@@ -186,7 +186,7 @@ static inline void WriteString(Gff4::FlatRef &ref, void *field, const wchar_t *c
 
 static inline void SetStringField(Gff4::FlatRef &ref, unsigned int id, const ECBase::ECString &text)
 {
-    void *field = ref.GetTemplateView().FindFieldById(id);
+    Gff4::Field *field = ref.GetTemplateView().FindFieldById(id);
     WriteString(ref, field, text.c_str());
 }
 

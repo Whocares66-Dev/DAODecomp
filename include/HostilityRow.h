@@ -16,11 +16,11 @@ class HostilityRow
     HostilityRow();
     int FindGroupIndex(unsigned int group);
     int IsHostileTo(unsigned int group);
-    void Save(void *saveStruct);
+    void Save(Gff4::BlockRef *saveStruct);
     int RemoveHostileGroup(unsigned int group);
     void Clear();
     int AddHostileGroup(unsigned long group);
-    void Load(void *saveStruct);
+    void Load(Gff4::BlockRef *saveStruct);
     static void DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile *file);
     int groupId;
     ECBase::ECDynArray<unsigned long> *groups;

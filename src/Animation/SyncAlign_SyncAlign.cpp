@@ -295,15 +295,15 @@ int SyncAlign::AreBothRatesStopped()
 void SyncAlign::AttachRecord(unsigned char flag)
 {
     SyncRecord *piVar1 = GetRecord();
-    int iVar2 = (int)g_clientExoApp->GetCreatureById(partnerId);
-    piVar1->partner = (CCCreature *)iVar2;
+    CCCreature *iVar2 = g_clientExoApp->GetCreatureById(partnerId);
+    piVar1->partner = iVar2;
     piVar1->partnerNode = 0;
     piVar1->atGoal = 0;
     if (iVar2 != 0)
     {
         piVar1->useNodes = flag;
         int v = owner->CGameObject_data.Get();
-        ((CCCreature *)iVar2)->syncAlign.followerId = v;
+        iVar2->syncAlign.followerId = v;
         UpdateRecord();
     }
 }

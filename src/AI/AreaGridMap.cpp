@@ -109,7 +109,7 @@ Pathfinding::AreaGridEntry *Pathfinding::AreaGridMap::Find(int key)
 }
 
 // FUNCTION: 0x00A486B0
-void Pathfinding::AreaGridMap::FUN_00A486B0(int *key)
+void Pathfinding::AreaGridMap::EraseEntry(int *key)
 {
     Tree::iterator it;
     it = entries.find(*key);
@@ -125,7 +125,7 @@ bool Pathfinding::AreaGridMap::RemoveAreaGrid(int key)
 {
     if (Find(key) != 0)
     {
-        FUN_00A486B0(&key);
+        EraseEntry(&key);
     }
     return true;
 }

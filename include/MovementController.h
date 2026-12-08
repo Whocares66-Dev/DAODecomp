@@ -40,8 +40,8 @@ class MovementController
     int HasAlternatePath();                                    // 0x007A23A0
     void SetDesiredDirection(Math::Vector4f *vector);                    // 0x007A23C0
     void SetMoveTarget(int targetId, bool flag);               // 0x007A3400
-    void *GetWaypoint(Math::Vector4f *out, int index);                   // 0x00A62FD0
-    void *GetNextWaypoint(Math::Vector4f *out);                          // 0x00A62FF0
+    Math::Vector4f *GetWaypoint(Math::Vector4f *out, int index);                  // 0x00A62FD0
+    Math::Vector4f *GetNextWaypoint(Math::Vector4f *out);                         // 0x00A62FF0
     void ReleaseAnimController();                              // 0x00A630C0
     unsigned char IsMoving();                                  // 0x00A630E0
     float StepLength(int ms);                                  // 0x00A63100
@@ -52,10 +52,10 @@ class MovementController
     void CreateAlternatePath();                                // 0x00A63240
     void SelectPrimaryPath();                                  // 0x00A632C0
     float SlopeFactor(float speed, float *dir);                // 0x00A63450
-    void PushAnimInput(void *position);                        // 0x00A63520
+    void PushAnimInput(MovementUpdate *update);                       // 0x00A63520
     void UpdateSpeed(int dt, float dist);                      // 0x00A635D0
     float StopClipTravelLeft();                                // 0x00A636B0
-    void *DirectionToTarget(void *out, MovementUpdate *input); // 0x00A63770
+    Math::Vector4f *DirectionToTarget(Math::Vector4f *out, MovementUpdate *input); // 0x00A63770
     void SetState(int state);                                  // 0x00A63800
     void SetDesiredFacing(float *dir);                         // 0x00A638B0
     void SetDesiredFacing(const Vector3 &dir);                 // 0x00A638B0

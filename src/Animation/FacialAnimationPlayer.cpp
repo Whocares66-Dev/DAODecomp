@@ -49,13 +49,13 @@ inline void Copy4(float *d, const float *s)
 // From
 // src/Animation/0x0084E750_FacialAnimation_FacialAnimationPlayer_SetAnimatable.cpp
 // FUNCTION: 0x0084E750
-bool FacialAnimation::FacialAnimationPlayer::SetAnimatable(void *animatable, bool bind)
+bool FacialAnimation::FacialAnimationPlayer::SetAnimatable(IFaceAnimatable *animatable, bool bind)
 {
     if (this->animatable != 0)
     {
         this->UnbindBones();
     }
-    this->animatable = (IFaceAnimatable *)animatable;
+    this->animatable = animatable;
     if (bind)
     {
         return this->animatable->SetFacialAnimationPlayer(this);
@@ -66,7 +66,7 @@ bool FacialAnimation::FacialAnimationPlayer::SetAnimatable(void *animatable, boo
 // From
 // src/Animation/0x0084E780_FacialAnimation_FacialAnimationPlayer_SetPoseStore.cpp
 // FUNCTION: 0x0084E780
-bool FacialAnimation::FacialAnimationPlayer::SetPoseStore(void *store)
+bool FacialAnimation::FacialAnimationPlayer::SetPoseStore(IFaceAnimatableNode *store)
 {
     poseStore = store;
     return true;
@@ -167,12 +167,12 @@ typedef std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry> PoseEntri
 template PoseEntries::iterator PoseEntries::erase(PoseEntries::iterator, PoseEntries::iterator);
 
 // FUNCTION: 0x0084EA30
-bool FacialAnimation::FacialAnimationPlayer::BindBone(ECBase::ECString *name, void *node, int level)
+bool FacialAnimation::FacialAnimationPlayer::BindBone(ECBase::ECString *name, IFaceAnimatableNode *node, int level)
 {
     unsigned int index = blueprint->GetBoneIndex(name);
     if (index == -1)
         return false;
-    PoseAt(poses, index)->node = reinterpret_cast<int>(node);
+    PoseAt(poses, index)->node = node;
     PoseAt(poses, index)->level = level;
     return true;
 }
@@ -375,13 +375,13 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
         if (poseStore != 0)
         {
             PoseWeights *weights =
-                static_cast<IFaceAnimatableNode *>(poseStore)->GetOrCreateVector4ArrayParameter(poseStoreKey);
+                poseStore->GetOrCreateVector4ArrayParameter(poseStoreKey);
             if (weights != 0)
             {
                 if (weights->size() < 2)
                 {
                     weights->Resize(2, Math::VectorUA4f(Math::Float4::Zero()));
-                    weights = static_cast<IFaceAnimatableNode *>(poseStore)->SetVector4ArrayParameter(&poseStoreKey,
+                    weights = poseStore->SetVector4ArrayParameter(&poseStoreKey,
                                                                                                       weights);
                 }
                 if (resetPose)
@@ -451,7 +451,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
 
         for (unsigned int i = 0; i < poses.size(); ++i)
         {
-            IFaceAnimatableNode *node = reinterpret_cast<IFaceAnimatableNode *>(PoseAt(poses, i)->node);
+            IFaceAnimatableNode *node = PoseAt(poses, i)->node;
             if (node != 0 && PoseAt(poses, i)->level >= playLevel)
             {
                 const FxBone &reference = actorInstance->GetActor()->bones.GetRefBone(i);

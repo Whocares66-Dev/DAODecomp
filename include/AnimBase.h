@@ -211,7 +211,7 @@ class AnimBase
                                                     // SetTintColor (slot 9); the constructor 0x00A60B50 copies
                                                     // Vector3::Zero into it
     Math::VectorUA4f color;                         // +0x28
-    WStringMap<void *> treeRecords;                 // +0x38
+    WStringMap<TreeRecord *> treeRecords;                 // +0x38
     ECBase::ECDynArray<ECBase::ECString> treeNames; // +0x64
     char pad_74[0x80 - 0x74];                       // +0x74 unproven
     RootMotion rootMotion;                          // +0x80 (0x00A60BD8 lea ecx,[esi+0x80];

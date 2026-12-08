@@ -128,7 +128,7 @@ int MovementPath::Step(float timeLimit)
             local->wide = true;
         }
         unsigned int mover = parameters->moverId;
-        result = world->Step(&startPosition.x, &goalPosition.x, mover, (void **)&local, timeLimit);
+        result = world->Step(&startPosition.x, &goalPosition.x, mover, &local, timeLimit);
     }
     return result;
 }
@@ -273,11 +273,11 @@ bool MovementPath::SetGoal(int areaId, const Vector4f *position, const Vector4f 
 
 // From src/AI/0x00A629F0_MovementPath_SetObstacle.cpp
 // FUNCTION: 0x00A629F0
-void MovementPath::SetObstacle(void *position, int owner, unsigned char flagA, unsigned char flagB)
+void MovementPath::SetObstacle(const Vector4f *position, int areaId, unsigned char flagA, unsigned char flagB)
 {
     LiftObstacle();
-    parameters->stampAreaId = owner;
-    *(__m128 *)&parameters->stampPosition = *(__m128 *)position;
+    parameters->stampAreaId = areaId;
+    *(__m128 *)&parameters->stampPosition = position->v;
     parameters->stampedRadius = parameters->radius;
     parameters->ghost = flagA;
     parameters->soft = flagB;

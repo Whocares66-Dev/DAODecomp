@@ -347,7 +347,7 @@ template void StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECS
 // Unloads every blueprint name that maps to the given blueprint; false when the
 // blueprint is null, none maps to it, or one fails to unload.
 // FUNCTION: 0x0084CC50
-bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(void *blueprint)
+bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(FacialAnimationBlueprint *blueprint)
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
@@ -414,15 +414,15 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int
 // FUNCTION: 0x0084CF30 stdext::_Hash<FacialAnimation::FacialAnimationBlueprint>::erase
 
 // FUNCTION: 0x0084D060
-bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
+bool FacialAnimation::FacialAnimationManager::DestroyPlayer(FacialAnimationPlayer *player)
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
-    FacialAnimationPlayer *p = static_cast<FacialAnimationPlayer *>(player);
-    *static_cast<void *volatile *>(&player) = p;
+    FacialAnimationPlayer *p = player;
+    *static_cast<FacialAnimationPlayer *volatile *>(&player) = p;
     if (!p)
         return false;
-    players.RemoveValue(*(FacialAnimationPlayer **)(&player));
+    players.RemoveValue(player);
     delete p;
     return true;
 }
@@ -490,17 +490,18 @@ inline void FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition(unsi
 // From
 // src/Animation/0x0084D3A0_FacialAnimation_FacialAnimationManager_CreatePlayer.cpp
 // FUNCTION: 0x0084D3A0
-void *FacialAnimation::FacialAnimationManager::CreatePlayer(void *blueprint)
+FacialAnimation::FacialAnimationPlayer *FacialAnimation::FacialAnimationManager::CreatePlayer(
+    FacialAnimationBlueprint *blueprint)
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
-    blueprint = FacialAnimationPlayer::Create((FacialAnimationBlueprint *)blueprint);
-    if (!blueprint)
+    FacialAnimationPlayer *player = FacialAnimationPlayer::Create(blueprint);
+    if (!player)
     {
         return 0;
     }
-    ((std::vector<unsigned int> *)(&players))->push_back(*(unsigned int *)(&blueprint));
-    return blueprint;
+    players.push_back(player);
+    return player;
 }
 
 // From
