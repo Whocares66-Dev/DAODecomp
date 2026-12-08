@@ -338,7 +338,7 @@ enum
 
 } // namespace
 // FUNCTION: 0x004B9140
-bool __cdecl ECMemory::Statistics(int *a, int *b, int *c, int poolId)
+bool __cdecl ECMemory::Statistics(unsigned int *a, unsigned int *b, const wchar_t **c, int poolId)
 {
     bool result = false;
     *a = 0;
@@ -364,7 +364,7 @@ bool __cdecl ECMemory::Statistics(int *a, int *b, int *c, int poolId)
             *a += g_memoryManager->poolSlots[poolId]->GetUsedBytes();
             if (c != 0)
             {
-                *c = reinterpret_cast<int>(g_memoryManager->poolSlots[poolId]->name);
+                *c = g_memoryManager->poolSlots[poolId]->name;
             }
             result = true;
         }

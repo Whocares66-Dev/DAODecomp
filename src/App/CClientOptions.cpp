@@ -415,10 +415,8 @@ void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
     for (unsigned int i = 0; i < v874[group].size(); ++i)
     {
         ECBase::ECString &name = v874[group][i];
-        SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(group));
-        ECBase::ECString current = curTab->FindMemberByName(name)->GetText();
-        SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(group));
-        ECBase::ECString saved = savedTab->FindMemberByName(name)->GetText();
+        ECBase::ECString current = (*tabs.GetOrDefault(group))->FindMemberByName(name)->GetText();
+        ECBase::ECString saved = (*g_ClientOptionsSaved->tabs.GetOrDefault(group))->FindMemberByName(name)->GetText();
         if (current != &saved)
         {
             ini->WriteIniString(current, str550 + L"DragonAge.ini", s_groupNames[group], name);
@@ -436,10 +434,8 @@ void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *nam
     SmartData::IAttribute *tabAttr = TabAttribute(*tabs.GetOrDefault(tab));
     if ((unsigned char)tabAttr->HasMember(tabAttr->GetMemberId(name)) != 0)
     {
-        SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(tab));
-        ECBase::ECString current = curTab->FindMemberByName(*name)->GetText();
-        SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(tab));
-        ECBase::ECString saved = FindOptionMember(savedTab, savedTab->GetMemberId(name))->GetText();
+        ECBase::ECString current = (*tabs.GetOrDefault(tab))->FindMemberByName(*name)->GetText();
+        ECBase::ECString saved = (*g_ClientOptionsSaved->tabs.GetOrDefault(tab))->FindMemberByName(*name)->GetText();
         if (current != &saved)
         {
             ECBase::ECString message;
@@ -913,9 +909,7 @@ void CClientOptions::CopyToSaved(bool rebuildVideoModes)
                 {
                     SmartData::SmartObject **s2 = g_ClientOptionsSaved->tabs.GetOrDefault(i);
                     ECBase::ECString *name = it.GetName();
-                    SmartData::IAttribute *dst = TabAttribute(*s2);
-                    unsigned int r = dst->GetMemberId(name);
-                    SmartData::IAttribute *obj = FindOptionMember(dst, r);
+                    SmartData::IAttribute *obj = (*s2)->FindMemberByName(*name);
                     obj->SetFromAttribute(it.GetValue());
                     it.MoveNext();
                 } while (it.IsValid());
@@ -944,9 +938,7 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
                     SmartData::IAttribute *val = it.GetValue();
                     SmartData::SmartObject **slot = source->tabs.GetOrDefault(group);
                     ECBase::ECString *name = it.GetName();
-                    SmartData::IAttribute *sub = TabAttribute(*slot);
-                    unsigned id = sub->GetMemberId(name);
-                    SmartData::IAttribute *attr = FindOptionMember(sub, id);
+                    SmartData::IAttribute *attr = (*slot)->FindMemberByName(*name);
                     val->SetFromAttribute(attr);
                     it.MoveNext();
                 } while (it.IsValid());
