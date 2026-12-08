@@ -38,15 +38,6 @@ struct StackString : ECBase::ECString
     }
     using ECBase::ECString::operator=;
 };
-template <class T> struct VectorAccess : std::vector<T>
-{
-    static __forceinline bool HasEntries(std::vector<T> &v)
-    {
-        T *std::vector<T>::*first = &VectorAccess::_Myfirst;
-        T *std::vector<T>::*last = &VectorAccess::_Mylast;
-        return v.*first && (v.*last - v.*first);
-    }
-};
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
 
 // FUNCTION: 0x006FA260
@@ -509,7 +500,7 @@ int CSAreaList::ReadAreas(void *)
 
     CollectPRCScripts();
     std::vector<Entry> &e = entries;
-    if (VectorAccess<Entry>::HasEntries(e))
+    if (!e.empty())
     {
         e.resize(0);
     }

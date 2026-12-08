@@ -742,45 +742,6 @@ int AIMaster::DefineSaveStruct(Gff4::RootedFile *gffSchema)
     return gffSchema->AddTemplate(&local);
 }
 
-// From src/AI/0x0064B750_AIMaster_RefreshPerceptionForGroupChange.cpp
-
-// the element access as the exe inlines it here: the null-start count test,
-// then the vector's checked operator[] through a copied iterator
-
-namespace
-{
-struct CreatureIdIterator
-{
-    const void *container;
-    unsigned int *ptr;
-    inline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
-    {
-    }
-    inline CreatureIdIterator &operator+=(int n)
-    {
-        ptr += n;
-        return *this;
-    }
-    inline CreatureIdIterator operator+(int n) const
-    {
-        CreatureIdIterator t = *this;
-        return t += n;
-    }
-};
-
-} // namespace
-
-static inline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
-{
-    if (i < v->InlineSize())
-    {
-        if (!(i < v->InlineSize()))
-            _invalid_parameter_noinfo();
-        return *(CreatureIdIterator(v->RawFirst(), v) + i).ptr;
-    }
-    return ECBase::ECDynArray<unsigned int>::s_default;
-}
-
 namespace World_Update
 {
 extern const int s_phaseBudgetsMicroseconds[5] = {128, 192, 480, 1200, 3000};

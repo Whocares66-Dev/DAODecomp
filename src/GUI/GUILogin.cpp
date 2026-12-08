@@ -39,6 +39,7 @@ unsigned int ErrorResultMessage::GetType::s_guard;
 #include "Eclipse/IGraphicsInternal.h"
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 #undef GetClassInfo
 #undef RegisterClass
 
@@ -1250,37 +1251,8 @@ SmartData::SmartObject *GUI::GUIScene::Clone()
     return new GUIScene(*this);
 }
 
-namespace
-{
-template <class T> struct PointerArrayAccess
-{
-    static SmartData::IAttribute *Get(T *v, unsigned int i)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
-    }
-    static int Size(T *v)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::Count(v);
-    }
-};
-
-template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
-{
-    static SmartData::IAttribute *Get(ECBase::ECDynArray<E> *v, unsigned int i)
-    {
-        E *p = v->GetOrDefault(i);
-        if (*p != 0)
-            return static_cast<SmartData::IAttribute *>(*p);
-        return 0;
-    }
-    static int Size(ECBase::ECDynArray<E> *v)
-    {
-        return (int)v->size();
-    }
-};
-} // namespace
-
-template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A>
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -1289,12 +1261,12 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
-    return PointerArrayAccess<T>::Get(view, index);
+    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
 }
 
 template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 {
-    return index >= 0 && index < PointerArrayAccess<T>::Size(view);
+    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
 }
 
 // FUNCTION: 0x0061CB60 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute

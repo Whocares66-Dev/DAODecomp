@@ -50,30 +50,6 @@ void __stdcall CopyJointSpringDesc(float *dest, float *src);
 
 } // namespace Physics
 
-class Axis3
-{
-  public:
-    float x, y, z, w;
-    Axis3(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-    inline operator const float *() const
-    {
-        return &x;
-    }
-};
-
-class __declspec(align(16)) AlignedQuaternion : public Quaternion
-{
-  public:
-    AlignedQuaternion()
-    {
-    }
-    ~AlignedQuaternion()
-    {
-    }
-};
-
 // From
 // src/Physics/0x005AED20_GraphicsStructures_PHYToBlueprintBuilder_GetXml.cpp
 // FUNCTION: 0x005AED20
@@ -518,7 +494,7 @@ Physics::BoxShapePrototype::BoxShapePrototype()
 Physics::CapsuleShapePrototype::CapsuleShapePrototype()
     : ShapePrototype(3, Vec4f(0.0f, 0.0f, 1.5f, 1.0f),
                      *reinterpret_cast<const Vec4f *>(
-                         AlignedQuaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
+                         Quaternion().FromAxisAngle(PaddedVec3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
 {
     radius = 1.0f;
     height = 1.0f;

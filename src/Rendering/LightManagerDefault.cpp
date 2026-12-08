@@ -160,21 +160,6 @@ int Renderer::LightList::AdvanceGroupFades(LightGroup &group, bool atOnce)
     return group.AdvanceFades(atOnce);
 }
 
-namespace
-{
-class StaticVectorUA4f : public Math::VectorUA4f
-{
-  public:
-    StaticVectorUA4f(const void *src) throw() : VectorUA4f(src)
-    {
-    }
-    ~StaticVectorUA4f() throw()
-    {
-    }
-};
-
-} // namespace
-
 #undef FindResource
 
 namespace SpeedTree

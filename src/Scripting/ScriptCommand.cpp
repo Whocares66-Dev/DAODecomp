@@ -17414,10 +17414,6 @@ void AIMaster::AppendCommaText(const ECBase::ECString &text)
     }
 }
 
-namespace
-{
-} // namespace
-
 namespace World_Update
 {
 extern const int s_phaseBudgetsMicroseconds[5];

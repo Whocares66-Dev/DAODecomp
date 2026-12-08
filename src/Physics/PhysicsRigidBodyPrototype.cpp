@@ -20,19 +20,6 @@
 #include "VC8StringOperations.h"
 #include "ECBase/ECString.h"
 
-struct Vec3T
-{
-    float x, y, z;
-    int w;
-    Vec3T(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-    float *p()
-    {
-        return &x;
-    }
-};
-
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 void __cdecl operator delete(void *) throw();
@@ -278,7 +265,7 @@ Physics::ShapePrototype *Physics::ShapePrototype::Clone()
 // FUNCTION: 0x0081B930
 Physics::BoxShapePrototype *Physics::BoxShapePrototype::Clone()
 {
-    BoxShapePrototype *dest = new BoxShapePrototype(Vec3T(0.0f, 0.0f, 0.0f).p());
+    BoxShapePrototype *dest = new BoxShapePrototype(PaddedVec3(0.0f, 0.0f, 0.0f));
     CopyCommonFieldsTo(dest);
     *(&dest->vec0E0) = *(&this->vec0E0);
     return dest;

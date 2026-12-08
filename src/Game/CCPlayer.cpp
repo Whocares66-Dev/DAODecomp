@@ -57,34 +57,6 @@ enum FieldTypeCode
 
 } // namespace
 
-namespace Gff4
-{
-struct SaveprofileFileArg
-{
-    RootedFile *file;
-};
-
-int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
-
-
-int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
-
-unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
-
-unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
-
-
-unsigned int __cdecl DefineModuleStruct(RootedFile *file);
-
-int __fastcall DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file);
-
-int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
-
-int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
-
-
-} // namespace Gff4
-
 static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));

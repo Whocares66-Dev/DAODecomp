@@ -326,6 +326,7 @@ unsigned int GUI::ForceInventoryRefreshMessage::GetType::s_guard;
 #include "SmartData/Attribute.h"
 #include "Ability.h"
 #include "CCObject.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 unsigned int CycleFullScreenGUILeftMessage::GetType::s_guard;
 unsigned int CycleFullScreenGUIRightMessage::GetType::s_guard;
@@ -3963,37 +3964,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::DialogBoxClosedMessage 
 // src/GUI/0x0060FEA0_GUI_DragonAgeGUISystem_RegisterHandler_HideGUIScreenMessage.cpp
 // FUNCTION: 0x0060FC50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-namespace
-{
-template <class T> struct PointerArrayAccess
-{
-    static int Size(T *v)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::Count(v);
-    }
-    static SmartData::IAttribute *Get(T *v, unsigned int i)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
-    }
-};
-
-template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
-{
-    static int Size(ECBase::ECDynArray<E> *v)
-    {
-        return (int)v->size();
-    }
-    static SmartData::IAttribute *Get(ECBase::ECDynArray<E> *v, unsigned int i)
-    {
-        E *p = v->GetOrDefault(i);
-        if (*p != 0)
-            return static_cast<SmartData::IAttribute *>(*p);
-        return 0;
-    }
-};
-} // namespace
-
-template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A>
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -4002,14 +3974,14 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
-    return PointerArrayAccess<T>::Get(view, index);
+    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
 }
 
 namespace SmartData
 {
 template <class T> bool PointerArrayMemberIteratorImpl<T>::IsValid()
 {
-    return index >= 0 && index < PointerArrayAccess<T>::Size(view);
+    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
 }
 } // namespace SmartData
 

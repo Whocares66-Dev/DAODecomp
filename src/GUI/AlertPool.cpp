@@ -142,37 +142,10 @@ static __forceinline void SetWasUberRaw(Alert *alert, unsigned int value)
     reinterpret_cast<SmartData::Attribute<unsigned int> &>(alert->wasUber).Set(value);
 }
 
-namespace
-{
-template <class T> struct PointerArrayAccess
-{
-    static SmartData::IAttribute *Get(T *v, unsigned int i)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
-    }
-    static int Size(T *v)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::Count(v);
-    }
-};
+#include "SmartData/IndexedPointerArrayTraits.h"
 
-template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
-{
-    static SmartData::IAttribute *Get(ECBase::ECDynArray<E> *v, unsigned int i)
-    {
-        E *p = v->GetOrDefault(i);
-        if (*p != 0)
-            return static_cast<SmartData::IAttribute *>(*p);
-        return 0;
-    }
-    static int Size(ECBase::ECDynArray<E> *v)
-    {
-        return (int)v->size();
-    }
-};
-} // namespace
-
-template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A>
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -181,12 +154,12 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
-    return PointerArrayAccess<T>::Get(view, index);
+    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
 }
 
 template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 {
-    return index >= 0 && index < PointerArrayAccess<T>::Size(view);
+    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
 }
 
 // From src/GUI/0x00627D50_Alert_SetQuest.cpp

@@ -115,6 +115,7 @@ void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 #include <time.h>
 #include <sstream>
 #include "AbilityInstance.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -241,45 +242,14 @@ bool ContentManager::OpenRedeemCodePage()
 
 // FUNCTION: 0x004A97F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
-
-namespace
-{
-template <class T> struct ContentIteratorTraits
-{
-    static bool IsValid(SmartData::PointerArrayMemberIteratorImpl<T> *self)
-    {
-        return self->index >= 0 && self->index < SmartData::IndexedPointerObjectTraits<T>::Count(self->view);
-    }
-    static SmartData::IAttribute *GetValue(T *view, int index)
-    {
-        return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, static_cast<unsigned int>(index));
-    }
-};
-
-template <class E> struct ContentIteratorTraits<ECBase::ECDynArray<E *> >
-{
-    static bool IsValid(SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<E *> > *self)
-    {
-        return self->index >= 0 && self->index < (int)self->view->size();
-    }
-    static SmartData::IAttribute *GetValue(ECBase::ECDynArray<E *> *view, int index)
-    {
-        E **p = view->GetOrDefault(index);
-        if (*p != 0)
-            return static_cast<SmartData::IAttribute *>(*p);
-        return 0;
-    }
-};
-} // namespace
-
 template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 {
-    return ContentIteratorTraits<T>::IsValid(this);
+    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
 }
 
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
-    return ContentIteratorTraits<T>::GetValue(view, index);
+    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
 }
 
 template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)

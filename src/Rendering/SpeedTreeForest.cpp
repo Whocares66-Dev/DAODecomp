@@ -335,18 +335,13 @@ float g_debugSpeedTreeWorldTime;
 
 void operator delete(void *) throw();
 
-class Axis3
+__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
-  public:
-    float x, y, z, w;
-    Axis3(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-    __forceinline operator const float *() const
-    {
-        return &x;
-    }
-};
+    d->row[0] = s->row[0];
+    d->row[1] = s->row[1];
+    d->row[2] = s->row[2];
+    d->row[3] = s->row[3];
+}
 
 using namespace SpeedTree;
 
@@ -1301,9 +1296,9 @@ Physics::BoxShapePrototype::BoxShapePrototype(float *src)
 // src/Physics/0x0052D380_Physics_CapsuleShapePrototype_CapsuleShapePrototype.cpp
 // FUNCTION: 0x0052D380
 Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
-    : ShapePrototype(
-          3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
-          *reinterpret_cast<const Vec4f *>(Quaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
+    : ShapePrototype(3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
+                     *reinterpret_cast<const Vec4f *>(
+                         Quaternion().FromAxisAngle(Physics::PaddedVec3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
 {
     this->radius = radius;
     this->height = height;
