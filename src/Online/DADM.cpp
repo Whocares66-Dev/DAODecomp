@@ -868,7 +868,7 @@ void DADM::RemoveContentEntry(int requestId, int kind)
             ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
             if (cm)
             {
-                AttrDownloading *field = &cm->field_0xA4;
+                AttrDownloading *field = &cm->downloadingContentList;
                 ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
                 unsigned j = 0;
                 if (arr->size() > 0)
@@ -973,7 +973,7 @@ void DADM::HandleDisconnect()
         ContentManager *cm = f->contentManager;
         if (cm != 0)
         {
-            AttrDownloading *s = &cm->field_0xA4;
+            AttrDownloading *s = &cm->downloadingContentList;
             s->GetValueAddress()->DeleteAll(false);
             s->NotifyObservers();
             cm->MarkProgressDirty();
@@ -1311,7 +1311,7 @@ void DADM::Shutdown()
         ContentManager *cm = f->contentManager;
         if (cm != 0)
         {
-            AttrDownloading *arr = &cm->field_0xA4;
+            AttrDownloading *arr = &cm->downloadingContentList;
             arr->GetValueAddress()->DeleteAll(false);
             arr->NotifyObservers();
             cm->MarkProgressDirty();
@@ -1344,8 +1344,8 @@ bool DADM::OpenHeartBeatSocket()
         ContentManager *cm = of->contentManager;
         if (cm != 0)
         {
-            cm->field_0xA4.GetValueAddress()->DeleteAll(false);
-            cm->field_0xA4.NotifyObservers();
+            cm->downloadingContentList.GetValueAddress()->DeleteAll(false);
+            cm->downloadingContentList.NotifyObservers();
             cm->MarkProgressDirty();
         }
     }
@@ -1435,7 +1435,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
     }
     if (cm)
     {
-        AttrDownloading *field = &cm->field_0xA4;
+        AttrDownloading *field = &cm->downloadingContentList;
         ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
         for (unsigned j = 0; j < arr->size(); ++j)
         {
@@ -1455,7 +1455,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
             messages.RemoveAt(messageIndex);
         if (cm)
         {
-            AttrDownloading *field = &cm->field_0xA4;
+            AttrDownloading *field = &cm->downloadingContentList;
             ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
             if (downloadIndex >= 0 && downloadIndex < (int)arr->InlineSize())
                 arr->RemoveAt(downloadIndex);
@@ -1581,7 +1581,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
                 case 13:
                     percent = 100;
                 }
-                AttrDownloading *field = &cm->field_0xA4;
+                AttrDownloading *field = &cm->downloadingContentList;
                 ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
                 (*arr)[downloadIndex]->a108.Set(kind);
                 (*arr)[downloadIndex]->a118.Set(percent);

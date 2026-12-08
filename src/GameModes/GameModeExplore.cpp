@@ -349,14 +349,16 @@ struct InteractionFlag
     }
 };
 
-struct DragPoint
+
+struct DragPoint : Input::AxisPoint
 {
-    int x, y;
     DragPoint()
     {
     }
-    DragPoint(int a, int b) : x(a), y(b)
+    DragPoint(int a, int b)
     {
+        x = a;
+        y = b;
     }
 };
 
@@ -844,25 +846,15 @@ int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
     Graphics::ICamera *camera = scene->GetCamera();
     if (camera != 0)
     {
-        struct Vec4Pod
-        {
-            union {
-                struct
-                {
-                    float x, y, z, w;
-                };
-                __m128 v;
-            };
-        };
-        Vec4Pod position;
+        Math::Vector4f position;
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
         camera->GetPosition(&position.x);
-        Vec4Pod delta1;
+        Math::Vector4f delta1;
         delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
         float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
-        Vec4Pod delta2;
+        Math::Vector4f delta2;
         delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
         float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
@@ -952,8 +944,8 @@ void GameModeExplore::CastCursorRay()
 {
     hitCount = 0;
     World *world = g_clientExoApp->world;
-    DragPoint pos;
-    INPUT_AXIS_PAIR(Input::Get(), &pos.x, 0x2b);
+    Input::AxisPoint pos;
+    INPUT_AXIS_PAIR(Input::Get(), &pos, 0x2b);
     if (pos.x <= -1 || pos.y <= -1)
     {
         hitCount = 0;
@@ -963,22 +955,12 @@ void GameModeExplore::CastCursorRay()
     Graphics::ICamera *p = s->GetCamera();
     if (p != 0)
     {
-        struct Vec4Pod
-        {
-            union {
-                struct
-                {
-                    float x, y, z, w;
-                };
-                __m128 v;
-            };
-        };
         __declspec(align(16)) float dirBuf[4];
-        Vec4Pod from;
+        Math::Vector4f from;
         from.x = 0;
         from.y = 0;
         from.z = 0;
-        Vec4Pod to;
+        Math::Vector4f to;
         to.x = 0;
         to.y = 0;
         to.z = 0;
@@ -1255,7 +1237,7 @@ void GameModeExplore::BeginDragSelect()
         g_clientExoApp->guiSystem->GetSelectionBox();
     if (box != 0)
     {
-        box->SetCorners(s_dragSelectStart, s_dragSelectStart);
+        box->SetCorners(&s_dragSelectStart.x, &s_dragSelectStart.x);
     }
 }
 
@@ -3634,11 +3616,11 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
     int a, b;
     bool down = INPUT_IS_DOWN(Input::Get(), 0x31);
     list->Clear(false);
-    DragPoint axis;
-    INPUT_AXIS_PAIR(Input::Get(), &axis.x, 0x2b);
+    Input::AxisPoint axis;
+    INPUT_AXIS_PAIR(Input::Get(), &axis, 0x2b);
 
-    DragPoint minimum(MinInt(axis.x, s_dragSelectStart[0]), MinInt(axis.y, s_dragSelectStart[1]));
-    DragPoint maximum(MaxInt(axis.x, s_dragSelectStart[0]), MaxInt(axis.y, s_dragSelectStart[1]));
+    DragPoint minimum(MinInt(axis.x, s_dragSelectStart.x), MinInt(axis.y, s_dragSelectStart.y));
+    DragPoint maximum(MaxInt(axis.x, s_dragSelectStart.x), MaxInt(axis.y, s_dragSelectStart.y));
     int width = maximum.x - minimum.x;
     int height = maximum.y - minimum.y;
     __declspec(align(16)) Rect rect;
@@ -3707,20 +3689,20 @@ void GameModeExplore::UpdateDragSelect()
 
     if (!s_dragSelecting && down)
     {
-        if (s_dragSelectStart[0] == s_noDragStart.x && s_dragSelectStart[1] == s_noDragStart.y)
+        if (s_dragSelectStart.x == s_noDragStart.x && s_dragSelectStart.y == s_noDragStart.y)
         {
-            DragPoint temp;
+            Input::AxisPoint temp;
             int key = 0x2b;
-            int *v = Input::Get()->AxisPair(&temp.x, &key);
-            s_dragSelectStart[0] = v[0];
-            s_dragSelectStart[1] = v[1];
+            Input::AxisPoint *v = Input::Get()->AxisPair(&temp, &key);
+            s_dragSelectStart.x = v->x;
+            s_dragSelectStart.y = v->y;
         }
         else
         {
-            DragPoint temp;
+            Input::AxisPoint temp;
             int key = 0x2b;
-            int *v = Input::Get()->AxisPair(&temp.x, &key);
-            if (abs(v[0] - s_dragSelectStart[0]) * 2 > 7)
+            Input::AxisPoint *v = Input::Get()->AxisPair(&temp, &key);
+            if (abs(v->x - s_dragSelectStart.x) * 2 > 7)
                 BeginDragSelect();
         }
     }
@@ -3739,7 +3721,7 @@ void GameModeExplore::UpdateDragSelect()
             if (party && s_dragSelection.InlineSize())
                 party->SetSelection(&s_dragSelection, true);
             s_dragSelecting = false;
-            *(DragPoint *)s_dragSelectStart = s_noDragStart;
+            s_dragSelectStart = s_noDragStart;
             box->visible = false;
             return;
         }
@@ -3747,18 +3729,18 @@ void GameModeExplore::UpdateDragSelect()
     else
     {
         SetDragSelectHighlight(&s_dragSelection, false);
-        *(DragPoint *)s_dragSelectStart = s_noDragStart;
+        s_dragSelectStart = s_noDragStart;
     }
     if (s_dragSelecting)
     {
-        DragPoint p;
+        Input::AxisPoint p;
         box->visible = true;
         int key = 0x2b;
-        Input::Get()->AxisPair(&p.x, &key);
-        DragPoint tl(p.x < s_dragSelectStart[0] ? p.x : s_dragSelectStart[0],
-                     p.y < s_dragSelectStart[1] ? p.y : s_dragSelectStart[1]);
-        DragPoint br(p.x > s_dragSelectStart[0] ? p.x : s_dragSelectStart[0],
-                     p.y > s_dragSelectStart[1] ? p.y : s_dragSelectStart[1]);
+        Input::Get()->AxisPair(&p, &key);
+        DragPoint tl(p.x < s_dragSelectStart.x ? p.x : s_dragSelectStart.x,
+                     p.y < s_dragSelectStart.y ? p.y : s_dragSelectStart.y);
+        DragPoint br(p.x > s_dragSelectStart.x ? p.x : s_dragSelectStart.x,
+                     p.y > s_dragSelectStart.y ? p.y : s_dragSelectStart.y);
         if (!s_dragBoxMoved && (abs(tl.x - br.x) > 2 || abs(tl.y - br.y) > 2))
             s_dragBoxMoved = true;
         box->SetCorners(&tl.x, &br.x);
@@ -3977,11 +3959,8 @@ void GameModeExplore::Update(float dt)
         UpdateCursor();
         UpdateHighlightedObject();
     }
-    struct
-    {
-        int x, y;
-    } axis;
-    INPUT_AXIS_PAIR(Input::Get(), &axis.x, 0x2b);
+    Input::AxisPoint axis;
+    INPUT_AXIS_PAIR(Input::Get(), &axis, 0x2b);
     if (axis.x == -1 && axis.y == -1)
         pickTimer = -1.0f;
     UpdatePartyFollowers();
@@ -4347,7 +4326,7 @@ bool GameModeExplore::RunsPerception()
     return true;
 }
 
-int GameModeExplore::s_dragSelectStart[2];
+Input::AxisPoint GameModeExplore::s_dragSelectStart;
 
 // FUNCTION: 0x00AD1B50 `dynamic initializer for 'DAT_00c35e7c''
 // FUNCTION: 0x00AD7590 `dynamic atexit destructor for 'DAT_00c35e7c''

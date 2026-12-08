@@ -1582,7 +1582,7 @@ namespace Fesl
 {
 // Online: the definition's date for an offline-granted award, else the award's own.
 // FUNCTION: 0x0043A140
-const FeslDateTime *AchievementGrant::GetDate()
+FeslDateTime *AchievementGrant::GetDate()
 {
     if (!IsOnline())
         return 0;
@@ -3409,7 +3409,7 @@ void Fesl::AchievementManagerImpl::RebuildGroupList()
 }
 
 // FUNCTION: 0x0043FD20
-void *Fesl::AchievementManagerImpl::PrimarySlot24()
+Fesl::AchievementGroupList *Fesl::AchievementManagerImpl::PrimarySlot24()
 {
     RebuildGroupList();
     return &groupList;
@@ -3423,7 +3423,7 @@ template IndexedAwardErrorMap::fixed_map();
 template void IndexedAwardErrorTree::DoNukeSubtree(IndexedAwardErrorTree::node_type *);
 
 // FUNCTION: 0x0043FD30
-void *Fesl::AchievementManagerImpl::PrimarySlot28(const char *s)
+Fesl::AchievementGroup *Fesl::AchievementManagerImpl::PrimarySlot28(const char *s)
 {
     if (s && *s)
     {
@@ -3737,7 +3737,7 @@ namespace Fesl
 // Rebuilds the group's award list from its definitions (one award per definition; online, owned by the current
 // user) and returns it.
 // FUNCTION: 0x00440B50
-void *AchievementGroup::vf0C()
+AchievementGrantList *AchievementGroup::vf0C()
 {
     awards.values.clear();
     AchievementGroupEntry definitions;

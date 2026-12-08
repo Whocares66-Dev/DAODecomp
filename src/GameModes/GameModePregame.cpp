@@ -321,7 +321,7 @@ int GameModeData::vf10()
     return 0;
 }
 
-int GameModeData::vf14()
+GameModeLoadingData *GameModeData::vf14()
 {
     return 0;
 }

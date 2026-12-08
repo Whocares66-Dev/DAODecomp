@@ -3856,24 +3856,24 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StartDraggingMessage &m
     GuiMovie *movie = scaleformManager->FindMovie(L"Tooltips");
     if (movie != 0)
     {
-        int out[2];
+        Input::AxisPoint out;
         {
             int key = 0x2b;
-            Input::Get()->AxisPair(out, &key);
+            Input::Get()->AxisPair(&out, &key);
         }
         GFxMouseEvent ev;
-        float fx = (float)out[0];
+        float fx = (float)out.x;
         ev.SpecialKeysState.States = 0;
         ev.x = fx;
         ev.Type = GFxEvent::MouseDown;
-        ev.y = (float)out[1];
+        ev.y = (float)out.y;
         ev.ScrollDelta = 0.0f;
         ev.Button = 0;
         ev.MouseIndex = 0;
         {
             movie->GetMovieView()->HandleEvent(ev);
         }
-        movie->SendMouseMove(out, true);
+        movie->SendMouseMove(&out, true);
         movie->Step(0.0f, 0.0f, false);
         GFxValue args[2];
         args[0].SetNumber(message.x);

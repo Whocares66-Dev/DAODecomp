@@ -19,6 +19,12 @@ class InputWord;
 class Input
 {
   public:
+    // A pair of axis values (the cursor position for the cursor axis).
+    struct AxisPoint
+    {
+        int x;
+        int y;
+    };
     // The element of the binding array (12 bytes: the library names its
     // constructors InputBinding::InputBinding 0x00891090/0x008910A0/0x008910C0
     // and the array's default element ECDynArray<Input::Binding>::s_default is
@@ -40,10 +46,10 @@ class Input
     int AppendBinding(const InputWord *key,
                       const int *input); // input: the id           // 0x00892210
     int AppendBindingPair(const InputWord *key1, const InputWord *key2, const int *input); // 0x008922A0
-    bool IsDown(const int *key);                                                           // 0x00892340
-    int IntValue(const int *key);                                                          // 0x008924F0
-    float FloatValue(const int *key);                                                      // 0x008925B0
-    int *AxisPair(int *out, const int *key);                                               // 0x00892670
+    bool IsDown(const int *key);                         // 0x00892340
+    int IntValue(const int *key);                        // 0x008924F0
+    float FloatValue(const int *key);                    // 0x008925B0
+    AxisPoint *AxisPair(AxisPoint *out, const int *key); // 0x00892670
 
     static void AllowModes(const ECBase::ECString &text, const ECBase::ECString *names,
                            unsigned int count); // 0x006DC880

@@ -16,6 +16,8 @@
 #include <stddef.h>
 namespace Fesl { class TxnPacket; }
 namespace Fesl { class SessionSettings; }
+namespace Fesl { class CountryTable; class TextList; }
+namespace Fesl { class AchievementGrantList; }
 namespace Fesl { class TextListInterface; }
 
 class OfferManager;
@@ -124,13 +126,13 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void vf34(int code);
     virtual void OnConnected();                            // 0x0048C5A0
     virtual void OnStoreAvailable();                       // 0x004749A0
-    virtual void OnCountryListReceived(void *countryList); // 0x0047E560
+    virtual void OnCountryListReceived(Fesl::CountryTable *countryList); // 0x0047E560
     virtual void OnTermsOfServiceReceived(void *text);     // 0x00486930
     virtual void OnAccountCreated(int a);                  // 0x004749B0
     virtual void vf4C(int account);
     virtual void vf50();
     virtual void vf54(int value);
-    virtual void OnPersonaListReceived(void *personaList); // 0x0047E780
+    virtual void OnPersonaListReceived(Fesl::TextList *personaList); // 0x0047E780
     virtual void OnPersonaNameSuggested(void *a, void *b); // 0x004749F0
     virtual void vf60(int a, int b, int c);
     virtual void vf64(int a, int b, int c, int d);
@@ -225,7 +227,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char UnlockAchievementByIndex(unsigned int index);          // 0x0047DAC0
     void MergeOnlineAchievements();                                      // 0x0047DC60
     void SyncAchievementsFromAwards();                                   // 0x0047E150
-    void LogAwardList(void *awardList);                                  // 0x0047E960
+    void LogAwardList(Fesl::AchievementGrantList *awardList);                                // 0x0047E960
     bool ForScript_IncrementAchievementCountByID(unsigned int index,
                                                  int inc);       // 0x0047EB30
     void LoadAchievementDefinitions(void *sink);                 // 0x0047EC00

@@ -36,8 +36,8 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     virtual void PrimarySlot18(char *buffer, unsigned size);   // 0x00437C80
     virtual int PrimarySlot1C() const;                         // 0x00437DC0
     virtual int PrimarySlot20() const;                         // 0x00437630
-    virtual void *PrimarySlot24();                             // 0x0043FD20
-    virtual void *PrimarySlot28(const char *name);             // 0x0043FD30
+    virtual AchievementGroupList *PrimarySlot24();                          // 0x0043FD20
+    virtual AchievementGroup *PrimarySlot28(const char *name);             // 0x0043FD30
     virtual void *PrimarySlot2C(const char *name);             // 0x0043B620
     virtual void *PrimarySlot30();                             // 0x0043B8F0
     virtual void *PrimarySlot34(const char *name);             // 0x0043B950

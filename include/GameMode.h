@@ -7,6 +7,7 @@ class ShowPartyPickerMessage;
 // GameMode::Clone 0x0064D3A0), vftable 0x00B06DE4 with 30 slots. The derived
 // modes are 0x700 bytes.
 #include "SmartData/SmartObject.h"
+#include "Input.h"
 class GameModeData;
 class Quaternion;
 class CameraRig;
@@ -72,11 +73,7 @@ class GameMode : public SmartData::SmartObject
     float idleTime;         // +0x74
     // the cursor axis last read (Input::AxisPair 0x2B); the constructor
     // 0x00694210 zeroes it before the body
-    struct AxisPair
-    {
-        int x;
-        int y;
-    };
+    typedef Input::AxisPoint AxisPair;
     struct AxisPosition : AxisPair
     {
         AxisPosition()

@@ -469,9 +469,9 @@ bool GameModeLoading::IsInterruptible()
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-int GameModeLoadingData::vf14()
+GameModeLoadingData *GameModeLoadingData::vf14()
 {
-    return reinterpret_cast<int>(this);
+    return this;
 }
 
 // From src/GameModes/0x006C58D0_GameModeLoading_GetLoadKind.cpp
@@ -1126,7 +1126,7 @@ SmartData::SmartObject *GameModeLoading::Clone()
 bool GameModeLoading::AcceptData(GameModeData *data)
 {
     GameModeData *src = data;
-    GameModeLoadingData *r = (GameModeLoadingData *)src->vf14();
+    GameModeLoadingData *r = src->vf14();
     if (r == 0)
     {
         src->FreeContents();

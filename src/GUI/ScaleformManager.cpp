@@ -172,7 +172,7 @@ inline void PopInputMode(const ECBase::ECString &name)
 
 // From src/GUI/0x00510850_GUI_ScaleformManager_MouseToViewport.cpp
 // FUNCTION: 0x00510850
-int *GUI::ScaleformManager::MouseToViewport(int *p)
+Input::AxisPoint *GUI::ScaleformManager::MouseToViewport(Input::AxisPoint *p)
 {
     int local = 0x2b;
     Input::Get()->AxisPair(p, &local);
@@ -181,15 +181,15 @@ int *GUI::ScaleformManager::MouseToViewport(int *p)
     {
         return p;
     }
-    if (p[0] >= r->fixedViewportLeft && p[1] <= r->width + r->fixedViewportLeft && p[1] >= r->fixedViewportTop &&
-        p[1] <= r->height + r->fixedViewportTop)
+    if (p->x >= r->fixedViewportLeft && p->y <= r->width + r->fixedViewportLeft && p->y >= r->fixedViewportTop &&
+        p->y <= r->height + r->fixedViewportTop)
     {
-        p[0] = p[0] - r->fixedViewportLeft;
-        p[1] = p[1] - r->fixedViewportTop;
+        p->x = p->x - r->fixedViewportLeft;
+        p->y = p->y - r->fixedViewportTop;
         return p;
     }
-    p[1] = -1;
-    p[0] = -1;
+    p->y = -1;
+    p->x = -1;
     return p;
 }
 
@@ -546,9 +546,9 @@ void GUI::ScaleformManager::StopMovie(const ECBase::ECString &name)
     GuiMovie *movie = FindMovie(name);
     if (movie != 0)
     {
-        int pos[2];
-        MouseToViewport(pos);
-        movie->SyncButtons(false, false, false, pos);
+        Input::AxisPoint pos;
+        MouseToViewport(&pos);
+        movie->SyncButtons(false, false, false, &pos);
         movie->FinishSceneFromGame();
     }
 }
@@ -560,10 +560,10 @@ void GUI::ScaleformManager::HideMovie(const ECBase::ECString &name)
     GuiMovie *movie = FindMovie(name);
     if (movie != 0)
     {
-        int pos[2];
-        pos[0] = 0;
-        pos[1] = 0;
-        movie->SendMouseMove(pos, 0);
+        Input::AxisPoint pos;
+        pos.x = 0;
+        pos.y = 0;
+        movie->SendMouseMove(&pos, 0);
         movie->Step(0.0f, 0.0f, false);
         movie->SetActive(false);
     }
@@ -721,25 +721,25 @@ void GUI::ScaleformManager::DispatchMouseDown(int button, bool dblclick)
             return;
         }
     }
-    int pos[2];
-    MouseToViewport(pos);
-    if (pos[0] != -1 || pos[1] != -1)
+    Input::AxisPoint pos;
+    MouseToViewport(&pos);
+    if (pos.x != -1 || pos.y != -1)
     {
         if (hovered != 0)
         {
-            hovered->MouseDown(button, pos, dblclick);
+            hovered->MouseDown(button, &pos, dblclick);
         }
         for (unsigned i = 0; i < draggedMovies.InlineSize(); ++i)
         {
             if ((*draggedMovies.GetOrDefault(i)) != hovered)
             {
-                (*draggedMovies.GetOrDefault(i))->MouseDown(button, pos, dblclick);
+                (*draggedMovies.GetOrDefault(i))->MouseDown(button, &pos, dblclick);
             }
         }
         GuiMovie *pm = pressedMovie;
         if (pm != 0 && pm != hovered)
         {
-            pm->MouseDown(button, pos, dblclick);
+            pm->MouseDown(button, &pos, dblclick);
         }
         if (hovered != 0)
         {
@@ -772,15 +772,15 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
             return;
         }
     }
-    int pos[2];
-    MouseToViewport(pos);
-    if (pos[0] == -1 && pos[1] == -1)
+    Input::AxisPoint pos;
+    MouseToViewport(&pos);
+    if (pos.x == -1 && pos.y == -1)
     {
         return;
     }
     if (hovered != 0)
     {
-        hovered->MouseUp(button, pos);
+        hovered->MouseUp(button, &pos);
     }
     unsigned i = 0;
     while (i < draggedMovies.InlineSize())
@@ -788,7 +788,7 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
         GuiMovie *m = (*draggedMovies.GetOrDefault(i));
         if (m != hovered)
         {
-            (*draggedMovies.GetOrDefault(i))->MouseUp(button, pos);
+            (*draggedMovies.GetOrDefault(i))->MouseUp(button, &pos);
         }
         i++;
     }
@@ -797,7 +797,7 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
     {
         if (p != hovered)
         {
-            p->MouseUp(button, pos);
+            p->MouseUp(button, &pos);
         }
         if (pressedMovie->IsHoldingButton())
         {
@@ -819,16 +819,16 @@ bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollUpMessage &mess
             GuiMovie *movie = hoveredArr.Back();
             if (movie != 0)
             {
-                int p[2];
-                MouseToViewport(p);
-                if (p[0] != -1 || p[1] != -1)
+                Input::AxisPoint p;
+                MouseToViewport(&p);
+                if (p.x != -1 || p.y != -1)
                 {
-                    float fx = (float)p[0];
+                    float fx = (float)p.x;
                     GFxMouseEvent ev;
                     ev.Type = GFxEvent::MouseWheel;
                     ev.x = fx;
                     ev.Button = 0;
-                    ev.y = (float)p[1];
+                    ev.y = (float)p.y;
                     ev.MouseIndex = 0;
                     ev.ScrollDelta = 3.0f;
                     movie->GetMovieView()->HandleEvent(ev);
@@ -853,16 +853,16 @@ bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollDownMessage &me
             GuiMovie *movie = hoveredArr.Back();
             if (movie != 0)
             {
-                int pt[2];
-                MouseToViewport(pt);
-                if (pt[0] != -1 || pt[1] != -1)
+                Input::AxisPoint pt;
+                MouseToViewport(&pt);
+                if (pt.x != -1 || pt.y != -1)
                 {
-                    float fx = (float)pt[0];
+                    float fx = (float)pt.x;
                     GFxMouseEvent ev;
                     ev.Type = GFxEvent::MouseWheel;
                     ev.x = fx;
                     ev.Button = 0;
-                    ev.y = (float)pt[1];
+                    ev.y = (float)pt.y;
                     ev.MouseIndex = 0;
                     ev.ScrollDelta = -3.0f;
                     movie->GetMovieView()->HandleEvent(ev);
@@ -1072,9 +1072,9 @@ void GUI::ScaleformManager::OpenMovie(int sceneId, const ECBase::ECString &name,
     {
         movie->SetActive(true);
         movie->Rewind();
-        int point[2];
-        MouseToViewport(point);
-        movie->SendMouseMove(point, true);
+        Input::AxisPoint point;
+        MouseToViewport(&point);
+        movie->SendMouseMove(&point, true);
     }
 }
 
@@ -1142,14 +1142,14 @@ void GUI::ScaleformManager::SendKeysAndText()
 }
 
 // From src/GUI/0x00515560_GUI_ScaleformManager_MoviesUnderPoint.cpp
-static inline int ReadPointX(const int *p)
+static inline int ReadPointX(const Input::AxisPoint *p)
 {
-    return p[0];
+    return p->x;
 }
 
-static inline int ReadPointY(const int *p)
+static inline int ReadPointY(const Input::AxisPoint *p)
 {
-    return p[1];
+    return p->y;
 }
 
 // Implicitly instantiated by ScaleformManager's constructors and LoadAtlasDescriptors.
@@ -1259,7 +1259,7 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
 }
 
 // FUNCTION: 0x00515560
-void GUI::ScaleformManager::MoviesUnderPoint(const int *point, std::vector<GuiMovie *> &outVector)
+void GUI::ScaleformManager::MoviesUnderPoint(const Input::AxisPoint *point, std::vector<GuiMovie *> &outVector)
 {
     struct State
     {
@@ -1288,31 +1288,31 @@ void GUI::ScaleformManager::MoviesUnderPoint(const int *point, std::vector<GuiMo
 // FUNCTION: 0x00515680
 void GUI::ScaleformManager::SendMouseMoves()
 {
-    int pt[2];
-    MouseToViewport(pt);
-    if (pt[0] == -1 && pt[1] == -1)
+    Input::AxisPoint pt;
+    MouseToViewport(&pt);
+    if (pt.x == -1 && pt.y == -1)
     {
         for (unsigned i = 0; i < hoveredMovies.InlineSize(); ++i)
         {
-            (*hoveredMovies.GetOrDefault(i))->SendMouseMove(pt, false);
+            (*hoveredMovies.GetOrDefault(i))->SendMouseMove(&pt, false);
         }
         hoveredMovies.Clear(false);
         return;
     }
     ECBase::ECDynArray<GuiMovie *> under(0);
-    MoviesUnderPoint(pt, under);
+    MoviesUnderPoint(&pt, under);
     for (unsigned i = 0; i < hoveredMovies.InlineSize(); i++)
     {
         if (!under.VectorContains(*hoveredMovies.GetOrDefault(i)))
         {
-            (*hoveredMovies.GetOrDefault(i))->SendMouseMove(pt, false);
+            (*hoveredMovies.GetOrDefault(i))->SendMouseMove(&pt, false);
         }
     }
     hoveredMovies = under;
     bool seen = false;
     for (unsigned n = hoveredMovies.InlineSize(); n > 0; --n)
     {
-        (*hoveredMovies.GetOrDefault(n - 1))->SendMouseMove(pt, !seen);
+        (*hoveredMovies.GetOrDefault(n - 1))->SendMouseMove(&pt, !seen);
         if ((*hoveredMovies.GetOrDefault(n - 1))->flags & 0x20)
         {
             seen = true;
@@ -1320,15 +1320,15 @@ void GUI::ScaleformManager::SendMouseMoves()
     }
     for (unsigned i = 0; i < draggedMovies.InlineSize(); i++)
     {
-        (*draggedMovies.GetOrDefault(i))->SendMouseMove(pt, true);
+        (*draggedMovies.GetOrDefault(i))->SendMouseMove(&pt, true);
     }
     if (pressedMovie && pressedMovie->IsShown())
     {
-        pressedMovie->SendMouseMove(pt, true);
+        pressedMovie->SendMouseMove(&pt, true);
         bool l = IsKeyDown(0x36);
         bool m = IsKeyDown(0x37);
         bool r = IsKeyDown(0x38);
-        pressedMovie->SyncButtons(l, m, r, pt);
+        pressedMovie->SyncButtons(l, m, r, &pt);
         if (!l && !m && !r)
         {
             pressedMovie = 0;
@@ -1342,14 +1342,14 @@ void GUI::ScaleformManager::StartDragging(GuiMovie *movie)
 {
     if (movie != 0)
     {
-        int pos[2];
-        MouseToViewport(pos);
+        Input::AxisPoint pos;
+        MouseToViewport(&pos);
         bool left = IsKeyDown(0x36);
         bool middle = IsKeyDown(0x37);
         bool right = IsKeyDown(0x38);
         if (pressedMovie != 0)
         {
-            pressedMovie->SyncButtons(left, middle, right, pos);
+            pressedMovie->SyncButtons(left, middle, right, &pos);
         }
         GuiMovie *const &m = movie;
         if (draggedMovies.IndexOf(m) == -1)

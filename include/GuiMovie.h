@@ -1,6 +1,7 @@
 #pragma once
 namespace Graphics { class Texture; }
 #include <stddef.h>
+#include "Input.h"
 // One open Scaleform movie of the GUI (ScaleformManager's movie set). No RTTI
 // and no virtual functions: the exe stores no vftable pointer at +0 (the
 // constructor 0x0051A040 starts with the name string).
@@ -71,11 +72,11 @@ class GuiMovie
     // 0x00518860, ret 8: when the second argument is set, the state (+0x38) is
     // not 1 and neither coordinate of the first is -1, the event carries the two
     // ints (fild, 0x005188AE/0x005188BF); otherwise a fixed default (0x005188FD)
-    void SendMouseMove(int *pos, bool usePosition);
-    void MouseDown(int button, int *pos, bool doubleClick); // 0x00518970, ret 0xC
-    void MouseUp(int button, int *pos);                     // 0x00518A50, ret 8
+    void SendMouseMove(Input::AxisPoint *pos, bool usePosition);
+    void MouseDown(int button, Input::AxisPoint *pos, bool doubleClick); // 0x00518970, ret 0xC
+    void MouseUp(int button, Input::AxisPoint *pos);                  // 0x00518A50, ret 8
     void SyncButtons(bool left, bool middle, bool right,
-                     int *pos); // 0x00518BD0, ret 0x10
+                     Input::AxisPoint *pos); // 0x00518BD0, ret 0x10
 
     void FinishSceneFromGame();                 // 0x00518CD0
     void StartSceneFromGame();                  // 0x00518D20

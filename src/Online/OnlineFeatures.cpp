@@ -133,9 +133,11 @@ extern const int DAT_00AF0454;
 
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TextList.h"
+#include "Fesl/CountryTable.h"
 #include "Fesl/FeslStatService.h"
 #include "Fesl/RankingService.h"
 #include "Fesl/AccountService.h"
+#include "Fesl/FeslUnknown_00440040.h"
 #include "ATL/CAtlException.h"
 #include "ATL/CW2AEX.h"
 #include "Fesl/ServiceRegistrar.h"
@@ -2870,92 +2872,16 @@ namespace
 {
 
 
-class FeslAchItem
-{
-  public:
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual void vC();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual unsigned char v1C();
-    virtual Fesl::FeslDateTime *v20();
-};
-
-class FeslAchList
-{
-  public:
-    virtual void v0();
-    virtual void v4();
-    virtual FeslAchItem *v8(const char *);
-};
-
-class FeslAchCategory
-{
-  public:
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual FeslAchList *vC();
-};
 
 
-class FeslAwardCategoryList
-{
-  public:
-    virtual void vf00();
-    virtual int vf04();
-    virtual void vf08();
-    virtual void *vf0C(int index);
-};
-
-class FeslAwardCategoryHolder
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void *vf0C();
-};
 
 
-class FeslCountryList
-{
-  public:
-    virtual int GetCount();
-    virtual char *GetEntry(int index);
-};
 
-class FeslPersonaList
-{
-  public:
-    virtual int vf00();
-    virtual void *vf04(int);
-};
 
-class FeslAwardEntry
-{
-  public:
-    virtual void vf00();
-    virtual const char *GetName();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual bool IsOffline();
-    virtual int GetValue();
-    virtual unsigned char GetCountOf();
-};
 
-class FeslAwardList
-{
-  public:
-    virtual void vf00();
-    virtual int GetCount();
-    virtual void vf08();
-    virtual FeslAwardEntry *GetAt(int);
-};
+
+
+
 
 class FeslAchievementSink
 {
@@ -3226,16 +3152,15 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
 void OnlineFeatures::MergeOnlineAchievements()
 {
     {
-        FeslAchList *list;
-        list = 0;
+        Fesl::AchievementGrantList *list = 0;
         if (FUN_0041E250())
         {
             Fesl::AchievementManager *manager = GetProfileAchievementManager();
             if (manager)
             {
-                FeslAchCategory *category = static_cast<FeslAchCategory *>(manager->PrimarySlot28("default"));
+                Fesl::AchievementGroup *category = manager->PrimarySlot28("default");
                 if (category)
-                    list = category->vC();
+                    list = category->vf0C();
             }
         }
 
@@ -3245,15 +3170,15 @@ void OnlineFeatures::MergeOnlineAchievements()
                 vec6EF0[i].isOnline = 1;
             if (list)
             {
-                FeslAchItem *award = list->v8(vec6EF0[i].str00.ToNarrow().c_str());
+                Fesl::AchievementGrant *award = list->Find(vec6EF0[i].str00.ToNarrow().c_str());
                 if (award)
                 {
-                    if (award->v1C())
+                    if (award->HasDate())
                     {
                         vec6EF0[i].isUnlocked = 1;
                         vec6EF0[i].isOnline = 1;
                     }
-                    Fesl::FeslDateTime *date = award->v20();
+                    Fesl::FeslDateTime *date = award->GetDate();
                     if (date && date->year > 1970)
                         DateTimeLocalization::FormatDate(date->ToTime64(),
                                                          &vec6EF0.At(i)->strD4);
@@ -3263,16 +3188,15 @@ void OnlineFeatures::MergeOnlineAchievements()
     }
 
     {
-        FeslAchList *list;
-        list = 0;
+        Fesl::AchievementGrantList *list = 0;
         if (FUN_0041E250())
         {
             Fesl::AchievementManager *manager = GetProfileAchievementManager();
             if (manager)
             {
-                FeslAchCategory *category = static_cast<FeslAchCategory *>(manager->PrimarySlot28("specialization"));
+                Fesl::AchievementGroup *category = manager->PrimarySlot28("specialization");
                 if (category)
-                    list = category->vC();
+                    list = category->vf0C();
             }
         }
 
@@ -3282,15 +3206,15 @@ void OnlineFeatures::MergeOnlineAchievements()
                 vec6EF0[i].isOnline = 1;
             if (list)
             {
-                FeslAchItem *award = list->v8(vec6EF0[i].str00.ToNarrow().c_str());
+                Fesl::AchievementGrant *award = list->Find(vec6EF0[i].str00.ToNarrow().c_str());
                 if (award)
                 {
-                    if (award->v1C())
+                    if (award->HasDate())
                     {
                         vec6EF0[i].isUnlocked = 1;
                         vec6EF0[i].isOnline = 1;
                     }
-                    Fesl::FeslDateTime *date = award->v20();
+                    Fesl::FeslDateTime *date = award->GetDate();
                     if (date && date->year > 1970)
                         DateTimeLocalization::FormatDate(date->ToTime64(), &vec6EF0[i].strD4);
                 }
@@ -3309,18 +3233,18 @@ void OnlineFeatures::SyncAchievementsFromAwards()
         {
             for (unsigned i = 0; i < vec6EF0.InlineSize(); ++i)
             {
-                FeslAchCategory *x = static_cast<FeslAchCategory *>(store->PrimarySlot28(AchievementAtInline(vec6EF0, i)->str1C.ToNarrow().c_str()));
+                Fesl::AchievementGroup *x = store->PrimarySlot28(AchievementAtInline(vec6EF0, i)->str1C.ToNarrow().c_str());
                 if (x)
                 {
-                    FeslAchList *y = x->vC();
+                    Fesl::AchievementGrantList *y = x->vf0C();
                     if (y)
                     {
-                        FeslAchItem *z = y->v8(vec6EF0.At(i)->str00.ToNarrow().c_str());
+                        Fesl::AchievementGrant *z = y->Find(vec6EF0.At(i)->str00.ToNarrow().c_str());
                         if (z)
                         {
-                            unsigned char v = z->v1C();
+                            unsigned char v = z->HasDate();
                             vec6EF0.At(i)->isUnlocked = v;
-                            Fesl::FeslDateTime *r = z->v20();
+                            Fesl::FeslDateTime *r = z->GetDate();
                             if (r && r->year > 0x7b2)
                                 DateTimeLocalization::FormatDate(r->ToTime64(),
                                                                  &vec6EF0.At(i)->strD4);
@@ -3358,11 +3282,11 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
 }
 
 // FUNCTION: 0x0047E560
-void OnlineFeatures::OnCountryListReceived(void *countryList)
+void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
 {
     GUI::GUILogin *gui = 0;
     IGUISystem *gs = 0;
-    FeslCountryList *countries = (FeslCountryList *)countryList;
+    Fesl::CountryTable *countries = countryList;
     if (g_clientExoApp != 0)
     {
         gs = g_clientExoApp->guiSystem;
@@ -3383,12 +3307,12 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
             do
             {
                 const char *code;
-                char *entry = countries->GetEntry(i);
-                code = (entry + 0x80);
+                Fesl::CountryTable::Entry *entry = countries->GetAt(i);
+                code = entry->code;
                 bool isSel = false;
                 if (ECBase::ECString(code) == selected)
                     isSel = true;
-                gui->AddCountryEntry(code, entry, isSel);
+                gui->AddCountryEntry(code, entry->name, isSel);
                 i = i + 1;
             } while (i < count);
         }
@@ -3402,15 +3326,15 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
 }
 
 // FUNCTION: 0x0047E780
-void OnlineFeatures::OnPersonaListReceived(void *personaList)
+void OnlineFeatures::OnPersonaListReceived(Fesl::TextList *personaList)
 {
-    FeslPersonaList *plist = (FeslPersonaList *)personaList;
+    Fesl::TextList *plist = personaList;
     isLoggedIn = 1;
     loggedIn.Set(true);
     loggingIn.Set(false);
-    if (plist->vf00() > 0)
+    if ((int)plist->GetCount() > 0)
     {
-        FUN_0041E260()->vf22(static_cast<const char *>(plist->vf04(0)));
+        FUN_0041E260()->vf22(plist->GetAt(0));
     }
     else
     {
@@ -3424,35 +3348,35 @@ void OnlineFeatures::OnPersonaListReceived(void *personaList)
 }
 
 // FUNCTION: 0x0047E960
-void OnlineFeatures::LogAwardList(void *awardList)
+void OnlineFeatures::LogAwardList(Fesl::AchievementGrantList *awardList)
 {
     if (!awardList)
         return;
-    FeslAwardList *list = (FeslAwardList *)awardList;
+    Fesl::AchievementGrantList *list = awardList;
     int i = 0;
-    if (list->GetCount() > 0)
+    if ((int)list->Count() > 0)
     {
         do
         {
             {
-                FeslAwardEntry *e = list->GetAt(i);
+                Fesl::AchievementGrant *e = list->At(i);
                 ECBase::ECString name(e->GetName());
                 ECBase::ECString line;
-                if (e->IsOffline())
+                if (e->vf14())
                 {
                     const wchar_t *p = name.c_str();
-                    ECBase::ECString::Format(&line, L"Offline %s = %d (count %d)", p, e->GetCountOf(), e->GetValue());
+                    ECBase::ECString::Format(&line, L"Offline %s = %d (count %d)", p, e->HasDate(), e->vf18());
                     line.ToNarrow();
                 }
                 else
                 {
                     const wchar_t *p = name.c_str();
-                    ECBase::ECString::Format(&line, L"Online %s = %d (count %d)", p, e->GetCountOf(), e->GetValue());
+                    ECBase::ECString::Format(&line, L"Online %s = %d (count %d)", p, e->HasDate(), e->vf18());
                     line.ToNarrow();
                 }
             }
             ++i;
-        } while (i < list->GetCount());
+        } while (i < (int)list->Count());
     }
 }
 
@@ -3848,18 +3772,18 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
             Fesl::AchievementManager *b = GetProfileAchievementManager();
             if (b != (Fesl::AchievementManager *)zero)
             {
-                FeslAwardCategoryList *c = (FeslAwardCategoryList *)b->PrimarySlot24();
-                if (c != (FeslAwardCategoryList *)zero)
+                Fesl::AchievementGroupList *c = b->PrimarySlot24();
+                if (c != (Fesl::AchievementGroupList *)zero)
                 {
                     int i = 0;
-                    if (c->vf04() > 0)
+                    if ((int)c->Count() > 0)
                     {
                         do
                         {
-                            FeslAwardCategoryHolder *d = (FeslAwardCategoryHolder *)c->vf0C(i);
+                            Fesl::AchievementGroup *d = c->At(i);
                             if (d != 0)
                             {
-                                void *award = d->vf0C();
+                                Fesl::AchievementGrantList *award = d->vf0C();
                                 if (award != 0)
                                 {
                                     awardsReceived = 1;
@@ -3867,7 +3791,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
                                 }
                             }
                             i = i + 1;
-                        } while (i < c->vf04());
+                        } while (i < (int)c->Count());
                     }
                 }
             }

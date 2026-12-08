@@ -751,7 +751,7 @@ bool PRCGUIShared::HandleMessage(const RetryDownloadOrInstallMessage &message)
         ContentManager *cm = of->contentManager;
         if (cm != 0)
         {
-            ECBase::ECDynArray<PRCDownloadingContent *> *downloads = cm->field_0xA4.GetValueAddress();
+            ECBase::ECDynArray<PRCDownloadingContent *> *downloads = cm->downloadingContentList.GetValueAddress();
             int count = downloads->InlineSize();
             if (message.downloadIndex >= 0 && message.downloadIndex < count)
             {
@@ -795,13 +795,13 @@ bool PRCGUIShared::HandleMessage(const SetOfferSeenMessage &message)
         ECBase::ECString name(L"");
         if (content != 0)
         {
-            ECBase::ECDynArray<PRCOffer *> offers(*content->field_0xC0.GetValueAddress());
-            if (offers.InlineSize() > (message.offerIndex))
+            ECBase::ECDynArray<PRCOffer *> offers(*content->offersList.GetValueAddress());
+            if (offers.InlineSize() > message.offerIndex)
             {
                 (*offers.At(message.offerIndex))->a78.Set(true);
                 name = *(*offers.At(message.offerIndex))->a0D0.GetValueAddress();
             }
-            content->field_0xC0.NotifyObservers();
+            content->offersList.NotifyObservers();
         }
         if (offerManager != 0 && name.size() != 0)
         {
@@ -835,7 +835,7 @@ bool PRCGUIShared::HandleMessage(const SetAddInSeenMessage &message)
         ECBase::ECString name(L"");
         if (content != 0)
         {
-            AttrInstalled &installed = content->field_0x88;
+            AttrInstalled &installed = content->installedContentList;
             ECBase::ECDynArray<PRCInstalledContent *> entries(*installed.GetValueAddress());
             if (entries.InlineSize() > (request->addInIndex))
             {

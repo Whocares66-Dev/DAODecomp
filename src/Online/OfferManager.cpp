@@ -1291,7 +1291,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
         ContentManager *content = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
         if (content)
         {
-            content->field_0x1AC.Set(false);
+            content->entitlementQueryActive.Set(false);
             content->MarkStatusDirty();
             content->Refresh(0, 1);
         }
@@ -1538,7 +1538,7 @@ bool OfferManager::RequestEntitlements()
                 ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
                 if (cm != 0)
                 {
-                    cm->field_0x1AC.Set(1);
+                    cm->entitlementQueryActive.Set(1);
                 }
                 return true;
             }
