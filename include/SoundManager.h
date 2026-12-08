@@ -134,6 +134,11 @@ class SoundManager
     {
         int musicDuckCount, sfxDuckCount, musicDuckScale;
         int voiceDuckCount, ambientDuckCount, voiceDuckScale;
+        DuckingSettings()
+            : musicDuckCount(0), sfxDuckCount(0), musicDuckScale(1), voiceDuckCount(0), ambientDuckCount(0),
+              voiceDuckScale(1)
+        {
+        }
     } ducking; // +0x10
     struct ListenerBalanceSettings
     {
@@ -161,25 +166,14 @@ class SoundManager
         ListenerBalanceSettings listener; // +0x34
         OutputSettings output;            // +0x3C
 
-        __forceinline SoundSettings(DuckingSettings &ducking, const float &decibels)
+        __forceinline SoundSettings(const float &decibels)
         {
-            double volume = decibels;
-            static_cast<volatile int &>(ducking.musicDuckCount) = 0;
-            static_cast<volatile int &>(ducking.sfxDuckCount) = 0;
-            static_cast<volatile int &>(ducking.musicDuckScale) = 1;
-            static_cast<volatile int &>(ducking.voiceDuckCount) = 0;
-            static_cast<volatile int &>(ducking.ambientDuckCount) = 0;
-            static_cast<volatile int &>(ducking.voiceDuckScale) = 1;
-            static_cast<volatile float &>(stealthVolumeDb) = static_cast<float>(volume);
-
-            double scale = 1.8f;
-            static_cast<volatile unsigned char &>(enableAltAudioMode) = 0;
-            static_cast<volatile float &>(conversationDistanceScale) = static_cast<float>(scale);
-            static_cast<volatile unsigned char &>(usePcm16SoftwareOutput) = 0;
-
-            double balance = s_listenerBalance;
-            static_cast<volatile int &>(listener.maxAmbientVoices) = 6;
-            static_cast<volatile float &>(listener.listenerBalance) = static_cast<float>(balance);
+            stealthVolumeDb = decibels;
+            enableAltAudioMode = 0;
+            conversationDistanceScale = 1.8f;
+            usePcm16SoftwareOutput = 0;
+            listener.maxAmbientVoices = 6;
+            listener.listenerBalance = s_listenerBalance;
             output.limitSurroundTo51 = 1;
             output.forceStereo = 0;
             output.softwareChannels = 0x40;

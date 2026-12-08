@@ -1,12 +1,15 @@
 #pragma once
 #include <stddef.h>
+#include "Math/Vector4f.h"
 
 // DeathblowParams: the parameters of a deathblow. No vftable (no RTTI), no
 // base. sizeof 0x40: the creator at 0x00746325 pushes 0x40 for the allocator
 // 0x00413660 and calls the constructor 0x00742D60 on the result (0x00746335);
-// the other caller 0x007A71BF constructs one in a stack frame. Members are
-// those the constructor stores (0x00742D66..0x00742D90); the float/int split
-// follows its fldz/fst and zeroing stores. Gaps stay pad.
+// the other caller 0x007A71BF constructs one in a 16-aligned stack slot. Members
+// are those the constructor stores (0x00742D66..0x00742D90); the float/int split
+// follows its fldz/fst and zeroing stores. +0x20 is a Math::Vector4f: its x, y, z
+// stores form their own group between the scalar ones (an inline constructor in
+// the member-initializer list), and it makes the class 16-aligned. Gaps stay pad.
 class DeathblowParams
 {
   public:
@@ -22,10 +25,7 @@ class DeathblowParams
     float distanceOffset;              // +0x14: 0.0 (fst, 0x00742D66)
     float reserved18;                  // +0x18: 0.0
     int pad1C;                         // +0x1C
-    float reserved20;                  // +0x20: 0.0
-    float reserved24;                  // +0x24: 0.0
-    float reserved28;                  // +0x28: 0.0
-    int pad2C;                         // +0x2C
+    Math::Vector4f reserved20;         // +0x20: x, y, z 0.0
     unsigned char reserved30;          // +0x30: cleared
     unsigned char reserved31;          // +0x31: cleared
     unsigned short pad32;              // +0x32

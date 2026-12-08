@@ -91,12 +91,10 @@ class CCTrigger : public CCObject
     float minX, maxX, minY, maxY;                   // +0x4C0
     int reserved4D0;
     int pad4D4[3];
-    // Exe quirk: GetNearestPointOnOutline (0x00798DE0) compares the query point against cachedQueryX/Y/Z
-    // without ever updating them (only cachedNearestX/Y/Z at +0x4F0 is written).
-    float cachedQueryX, cachedQueryY, cachedQueryZ; // +0x4E0
-    int unk4EC;
-    float cachedNearestX, cachedNearestY, cachedNearestZ; // +0x4F0
-    int unk4FC;
+    // Exe quirk: GetNearestPointOnOutline (0x00798DE0) compares the query point against cachedQuery
+    // without ever updating it (only cachedNearest at +0x4F0 is written, with movaps).
+    Math::Vector4f cachedQuery;   // +0x4E0
+    Math::Vector4f cachedNearest; // +0x4F0
     int spawnHandled; // +0x500
     int pad504[3];
 };

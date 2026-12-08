@@ -1604,7 +1604,7 @@ bool SoundManager::LookupSoundEventPaths(unsigned int, std::vector<ECBase::ECStr
 
 // FUNCTION: 0x005B8DF0
 SoundManager::SoundManager()
-    : listenerPosition(0.0f, 0.0f, 0.0f), settings(ducking, s_stealthDuckingDecibels), soundOff(false), voiceOff(false),
+    : listenerPosition(0.0f, 0.0f, 0.0f), settings(s_stealthDuckingDecibels), soundOff(false), voiceOff(false),
       musicOff(false), soundSlider(10.0f), voiceSlider(10.0f), musicSlider(10.0f), tableProjects(0), liveInstances(0),
       maxPlaybackGroups(0), emitters(0), categoryDuckingEvents(0)
 {

@@ -145,11 +145,11 @@ int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vecto
     Math::Vector4f *result = out;
     Math::Vector4f best(0.0f, 0.0f, 0.0f);
     float bestDistance = 10000.0f;
-    // Exe quirk: compares against cachedQueryX/Y/Z, which GetNearestPointOnOutline never writes
-    // (only cachedNearestX/Y/Z is updated at 0x00798FF4).
-    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(&cachedQueryX)))
+    // Exe quirk: compares against cachedQuery, which GetNearestPointOnOutline never writes
+    // (only cachedNearest is updated at 0x00798FF4).
+    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(&cachedQuery)))
     {
-        result->v = _mm_load_ps(&cachedNearestX);
+        result->v = _mm_load_ps(&cachedNearest.x);
         return true;
     }
 
@@ -195,7 +195,7 @@ int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vecto
             }
         } while (++i < outlineCount);
     }
-    _mm_store_ps(&cachedNearestX, best.v);
+    _mm_store_ps(&cachedNearest.x, best.v);
     result->v = best.v;
     return true;
 }
@@ -1131,15 +1131,9 @@ inline int CCTriggerAudioReverb::GetDataClass()
 CCTrigger::CCTrigger()
     : CCObject(DAT_00B593FE, -1), linkedToFlags(0), autoRemoveKey(0), trapOneShot(1), cursor(0), highlightHeight(0.1f),
       pointCount(0), points(0), outlineCount(0), outlineIndices(0), pad49C(0), creatorId(-1), unk4A4(-1), unk4A8(-1),
-      reserved4AC(0), trackedIds4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f), reserved4D0(0)
+      reserved4AC(0), trackedIds4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f), reserved4D0(0),
+      cachedQuery(0.0f, 0.0f, 0.0f), cachedNearest(0.0f, 0.0f, 0.0f), spawnHandled(0)
 {
-    cachedQueryX = 0.0f;
-    cachedQueryY = 0.0f;
-    cachedQueryZ = 0.0f;
-    cachedNearestX = 0.0f;
-    cachedNearestY = 0.0f;
-    cachedNearestZ = 0.0f;
-    *(volatile int *)&spawnHandled = 0;
     g_clientExoApp->aiMaster->SetAILevel(this, 0);
 }
 

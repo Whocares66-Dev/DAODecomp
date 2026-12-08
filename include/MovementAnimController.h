@@ -29,6 +29,12 @@ class MovementAnimController
         {
             volatile float x, y;
             float z, w;
+            void Set(float x_, float y_, float z_)
+            {
+                x = x_;
+                y = y_;
+                z = z_;
+            }
         };
         AnimBase *animBase;
         LeanController *lean;
@@ -65,66 +71,45 @@ class MovementAnimController
         float targetSpeed;
         int state;
 
+        // The arrays are filled by loops and the input vectors by Set: each its own store group, so VC8 keeps the
+        // member stores in this order (direct member stores alone are interleaved by the scheduler).
         __forceinline Data(AnimBase *p) : animBase(p), lean(0), incline(0), appearanceRow(0)
         {
-            ((volatile float &)animSpeeds[0]) = 1.0f;
-            ((volatile float &)animSpeeds[1]) = 1.0f;
-            ((volatile float &)animSpeeds[2]) = 1.0f;
-            ((volatile float &)animSpeeds[3]) = 1.0f;
-            ((volatile float &)gameSpeeds[0]) = 1.0f;
-            ((volatile float &)gameSpeeds[1]) = 1.0f;
-            ((volatile float &)gameSpeeds[2]) = 1.0f;
-            ((volatile unsigned int &)moveFlags) = 0;
-            ((volatile float &)playRateMultiplier) = 1.0f;
-            ((volatile unsigned int &)previousMoveFlags) = 0;
-            ((volatile int &)mode) = 1;
-            ((volatile float &)straightShare) = 0.0f;
-            ((volatile int &)motionClass) = 0;
-            ((volatile int &)transitionClip) = 0;
-            ((volatile float &)blend) = -1.0f;
-            ((volatile int &)nextStopClip) = 0;
-            ((volatile bool &)combat) = false;
-            ((volatile bool &)leafClipsRunning) = false;
-            ((volatile float &)leafStartOffset) = 0.0f;
-            ((volatile bool &)locked) = false;
-            ((volatile float &)appliedPlayRate) = 0.0f;
-            ((volatile bool &)strafing) = false;
-            ((volatile bool &)active) = false;
-            previousInput[0].x = 0.0f;
-            previousInput[0].y = 0.0f;
-            previousInput[0].z = 0.0f;
-            previousInput[1].x = 0.0f;
-            previousInput[1].y = 0.0f;
-            previousInput[1].z = 0.0f;
-            previousInput[2].x = 0.0f;
-            previousInput[2].y = 0.0f;
-            previousInput[2].z = 0.0f;
-            previousInput[3].x = 0.0f;
-            previousInput[3].y = 0.0f;
-            previousInput[3].z = 0.0f;
-            previousInput[4].x = 0.0f;
-            previousInput[4].y = 0.0f;
-            previousInput[4].z = 1.0f;
-            ((volatile int &)previousState) = 0;
+            for (int i = 0; i < 4; ++i)
+                animSpeeds[i] = 1.0f;
+            for (int i = 0; i < 3; ++i)
+                gameSpeeds[i] = 1.0f;
+            moveFlags = 0;
+            playRateMultiplier = 1.0f;
+            previousMoveFlags = 0;
+            mode = 1;
+            straightShare = 0.0f;
+            motionClass = 0;
+            transitionClip = 0;
+            blend = -1.0f;
+            nextStopClip = 0;
+            combat = false;
+            leafClipsRunning = false;
+            leafStartOffset = 0.0f;
+            locked = false;
+            appliedPlayRate = 0.0f;
+            strafing = false;
+            active = false;
+            previousInput[0].Set(0.0f, 0.0f, 0.0f);
+            previousInput[1].Set(0.0f, 0.0f, 0.0f);
+            previousInput[2].Set(0.0f, 0.0f, 0.0f);
+            previousInput[3].Set(0.0f, 0.0f, 0.0f);
+            previousInput[4].Set(0.0f, 0.0f, 1.0f);
+            previousState = 0;
             previousRemainingDistance = 0.0f;
             previousSpeed = 0.0f;
             previousTargetSpeed = 0.0f;
-            input[0].x = 0.0f;
-            input[0].y = 0.0f;
-            input[0].z = 0.0f;
-            input[1].x = 0.0f;
-            input[1].y = 0.0f;
-            input[1].z = 0.0f;
-            input[2].x = 0.0f;
-            input[2].y = 0.0f;
-            input[2].z = 0.0f;
-            input[3].x = 0.0f;
-            input[3].y = 0.0f;
-            input[3].z = 0.0f;
-            input[4].x = 0.0f;
-            input[4].y = 0.0f;
-            input[4].z = 1.0f;
-            ((volatile int &)state) = 0;
+            input[0].Set(0.0f, 0.0f, 0.0f);
+            input[1].Set(0.0f, 0.0f, 0.0f);
+            input[2].Set(0.0f, 0.0f, 0.0f);
+            input[3].Set(0.0f, 0.0f, 0.0f);
+            input[4].Set(0.0f, 0.0f, 1.0f);
+            state = 0;
             remainingDistance = 0.0f;
             speed = 0.0f;
             targetSpeed = 0.0f;

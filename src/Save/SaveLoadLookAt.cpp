@@ -383,70 +383,21 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outP
 LookAt::LookAt(CCCreature *creature)
     : owner(creature), model(0), eyesController(GetPartConfig(0), GetEffectsHolder(creature)->GetAnimation()),
       headController(GetPartConfig(1), GetEffectsHolder(creature)->GetAnimation()),
-      bodyController(GetPartConfig(2), GetEffectsHolder(creature)->GetAnimation())
+      bodyController(GetPartConfig(2), GetEffectsHolder(creature)->GetAnimation()), eyePosition(0.0f, 0.0f, 0.0f),
+      eyeOrientation(0.0f, 0.0f, 0.0f, 1.0f), eyeRotation(0.0f, 0.0f, 0.0f, 1.0f),
+      eyeOffsetRotation(0.0f, 0.0f, 0.0f, 1.0f), targetPosition(0.0f, 0.0f, 0.0f),
+      neutralOffset(0.0f, 0.0f, 0.0f, 1.0f), targetRotation(0.0f, 0.0f, 0.0f, 1.0f)
 {
-    eyePosition.x = 0.0;
-    eyePosition.y = 0.0;
-    eyePosition.z = 0.0;
-    eyeOrientation.x = 0.0;
-    eyeOrientation.y = 0.0;
-    eyeOrientation.z = 0.0;
-    eyeOrientation.w = 1.0;
-    static_cast<volatile float &>(eyeRotation.w) = 1.0;
-    eyeRotation.x = 0.0;
-    eyeRotation.y = 0.0;
-    eyeRotation.z = 0.0;
-    eyeOffsetRotation.x = 0.0;
-    eyeOffsetRotation.y = 0.0;
-    eyeOffsetRotation.z = 0.0;
-    static_cast<volatile float &>(eyeOffsetRotation.w) = 1.0;
-    targetPosition.x = 0.0;
-    targetPosition.y = 0.0;
-    targetPosition.z = 0.0;
-    neutralOffset.x = 0.0;
-    neutralOffset.y = 0.0;
-    neutralOffset.z = 0.0;
-    static_cast<volatile float &>(neutralOffset.w) = 1.0;
-    targetRotation.w = 1.0;
-    targetRotation.x = 0.0;
-    targetRotation.y = 0.0;
-    targetRotation.z = 0.0;
     InitState();
 }
 
 // FUNCTION: 0x006CA800
 LookAt::LookAt(AnimBase *model)
     : owner(0), model(model), eyesController(GetPartConfig(0), model), headController(GetPartConfig(1), model),
-      bodyController(GetPartConfig(2), model)
+      bodyController(GetPartConfig(2), model), eyePosition(0.0f, 0.0f, 0.0f), eyeOrientation(0.0f, 0.0f, 0.0f, 1.0f),
+      eyeRotation(0.0f, 0.0f, 0.0f, 1.0f), eyeOffsetRotation(0.0f, 0.0f, 0.0f, 1.0f), targetPosition(0.0f, 0.0f, 0.0f),
+      neutralOffset(0.0f, 0.0f, 0.0f, 1.0f), targetRotation(0.0f, 0.0f, 0.0f, 1.0f)
 {
-    float zero = 0.0f;
-    float one = 1.0f;
-    eyePosition.x = zero;
-    eyePosition.y = zero;
-    eyePosition.z = zero;
-    eyeOrientation.x = zero;
-    eyeOrientation.y = zero;
-    eyeOrientation.z = zero;
-    (eyeOrientation.w) = one;
-    ((volatile float &)eyeRotation.w) = one;
-    eyeRotation.x = zero;
-    eyeRotation.y = zero;
-    eyeRotation.z = zero;
-    eyeOffsetRotation.x = zero;
-    eyeOffsetRotation.y = zero;
-    eyeOffsetRotation.z = zero;
-    ((volatile float &)eyeOffsetRotation.w) = one;
-    targetPosition.x = zero;
-    targetPosition.y = zero;
-    targetPosition.z = zero;
-    neutralOffset.x = zero;
-    neutralOffset.y = zero;
-    neutralOffset.z = zero;
-    ((volatile float &)neutralOffset.w) = one;
-    (targetRotation.w) = one;
-    targetRotation.x = zero;
-    targetRotation.y = zero;
-    targetRotation.z = zero;
     InitState();
 }
 

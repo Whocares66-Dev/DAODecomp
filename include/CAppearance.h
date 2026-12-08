@@ -3,6 +3,7 @@
 // parts). 0x1F0 bytes: operator new(0x1F0) in CCCreature at 0x006B40D6,
 // constructor 0x0074A440; the creature holds a pointer at +0x7B0.
 #include "TintBlock.h"
+#include "Math/Vector3f.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
@@ -21,7 +22,7 @@ class CCItem;
 class AnimBase;
 class C2DASource;
 
-class __declspec(align(16)) CAppearance
+class CAppearance
 {
   public:
     CAppearance();                                     // 0x0074A440
@@ -139,8 +140,7 @@ class __declspec(align(16)) CAppearance
     ECBase::ECString VariationModelName(C2DASource *table,
                                         unsigned char variation); // 0x00749200
 
-    // +0x0 vftable
-    unsigned int never_set_04[3];                    // +0x4: no function reads or writes these
+    // +0x0 vftable, then +0x4..+0x10 padding: the class is 16-aligned (Vector3f f40)
     unsigned int bodyTintMask;                       // +0x10
     unsigned int originalBodyTintMask;               // +0x14
     unsigned char tattoo;                            // +0x18
@@ -153,10 +153,8 @@ class __declspec(align(16)) CAppearance
     unsigned int eyesColor;                          // +0x30
     unsigned int never_set_34[3];                    // +0x34: not touched by the constructor or any
                                                      // matched function
-    float f40;                                       // +0x40 (constructor stores 0.0)
-    float f44;                                       // +0x44
-    float f48;                                       // +0x48
-    unsigned int never_set_4C;                       // +0x4C
+    Vector3f f40;                                    // +0x40 (the constructor zeroes x, y, z; the copy
+                                                     // constructor 0x007F41D0 copies x, y, z)
     unsigned char gender;                            // +0x50
     unsigned char genderPad[3];                      // +0x51
     unsigned int dw54;                               // +0x54
