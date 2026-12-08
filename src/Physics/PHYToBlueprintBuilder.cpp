@@ -63,17 +63,6 @@ class Axis3
     }
 };
 
-class __declspec(align(16)) AlignedQuaternion : public Quaternion
-{
-  public:
-    AlignedQuaternion()
-    {
-    }
-    ~AlignedQuaternion()
-    {
-    }
-};
-
 // From
 // src/Physics/0x005AED20_GraphicsStructures_PHYToBlueprintBuilder_GetXml.cpp
 // FUNCTION: 0x005AED20
@@ -516,9 +505,9 @@ Physics::BoxShapePrototype::BoxShapePrototype()
 // src/Physics/0x005AF440_Physics_CapsuleShapePrototype_CapsuleShapePrototype.cpp
 // FUNCTION: 0x005AF440
 Physics::CapsuleShapePrototype::CapsuleShapePrototype()
-    : ShapePrototype(3, Vec4f(0.0f, 0.0f, 1.5f, 1.0f),
-                     *reinterpret_cast<const Vec4f *>(
-                         AlignedQuaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
+    : ShapePrototype(
+          3, Vec4f(0.0f, 0.0f, 1.5f, 1.0f),
+          *reinterpret_cast<const Vec4f *>(Quaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
 {
     radius = 1.0f;
     height = 1.0f;
