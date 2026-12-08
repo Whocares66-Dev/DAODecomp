@@ -1301,9 +1301,9 @@ Physics::BoxShapePrototype::BoxShapePrototype(float *src)
 // src/Physics/0x0052D380_Physics_CapsuleShapePrototype_CapsuleShapePrototype.cpp
 // FUNCTION: 0x0052D380
 Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
-    : ShapePrototype(3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
-                     *reinterpret_cast<const Vec4f *>(
-                         Quaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
+    : ShapePrototype(
+          3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
+          *reinterpret_cast<const Vec4f *>(Quaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
 {
     this->radius = radius;
     this->height = height;
@@ -2199,9 +2199,9 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
         }
         windSwayTime[i] += pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
         float t = windSwayTime[i];
-        windSway[i] = (Math::VectorUA4f(
-                cos((float)(t * 0.05000000074505806)) * (sin((float)(t * 0.07500000298023224)) * 0.001500000013038516),
-                cos((float)(t * 0.10000000149011612)) * 0.001500000013038516, 0, 0));
+        windSway[i] = (Math::VectorUA4f(cos((float)(t * 0.05000000074505806)) *
+                                            (sin((float)(t * 0.07500000298023224)) * 0.001500000013038516),
+                                        cos((float)(t * 0.10000000149011612)) * 0.001500000013038516, 0, 0));
         count = wind->GetNumLeafAngleMatrices();
         float *out = &AtOrDefault(leafAngles[i], 0).x;
         for (int j = 0; j < count; j++)
@@ -2593,27 +2593,20 @@ bool SpeedTreeModel::SetupMaterials()
     }
     branchMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), branchAmbient, true);
     branchMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), branchDiffuse, true);
-    branchMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), branchDiffuseScale,
-                                 true);
+    branchMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), branchDiffuseScale, true);
     branchMaterial->SetFloatParameter(&StackMaterialStringW(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust, true);
     frondMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), frondAmbient, true);
     frondMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), frondDiffuse, true);
     frondMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), frondDiffuseScale, true);
     frondMaterial->SetFloatParameter(&StackMaterialStringW(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust, true);
-    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), leafMeshAmbient,
-                                   true);
-    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), leafMeshDiffuse,
-                                   true);
-    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), leafMeshDiffuseScale,
-                                   true);
+    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), leafMeshAmbient, true);
+    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), leafMeshDiffuse, true);
+    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), leafMeshDiffuseScale, true);
     leafMeshMaterial->SetFloatParameter(&StackMaterialStringW(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust,
                                         true);
-    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), leafCardAmbient,
-                                   true);
-    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), leafCardDiffuse,
-                                   true);
-    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), leafCardDiffuseScale,
-                                   true);
+    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), leafCardAmbient, true);
+    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), leafCardDiffuse, true);
+    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), leafCardDiffuseScale, true);
     leafCardMaterial->SetFloatParameter(&StackMaterialStringW(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust,
                                         true);
     return true;
