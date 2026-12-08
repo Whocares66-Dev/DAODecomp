@@ -11,6 +11,7 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
+#include "World.h"
 #include <vector>
 #include <stddef.h>
 
@@ -38,7 +39,7 @@ class CProjectile : public CCObject
     virtual void Update();         // slot 87: folded with Stub::NoOp 0x005BDCF0
     virtual void Update(float dt); // slot 113, new: 0x007E9630
 
-    void PlaySurfaceHitSound(void *hit);   // 0x007E67F0
+    void PlaySurfaceHitSound(World::HitResult *hit);   // 0x007E67F0
     void MarkForRemoval();                 // 0x007E6850
     void StopAttachedEffect();             // 0x007E6860
     bool SetModelRotation(void *rotation); // 0x007E6880
