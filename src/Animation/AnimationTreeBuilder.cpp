@@ -180,7 +180,7 @@ static inline void WriteString(Gff4::FlatRef &ref, void *field, const wchar_t *c
 {
     if (field)
     {
-        ref.SetOffsetField(field, ref.file->AddString(const_cast<const wchar_t **>(&value)));
+        ref.SetOffsetField(field, ref.file->AddString(&value));
     }
 }
 

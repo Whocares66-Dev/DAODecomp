@@ -845,9 +845,9 @@ int Gff4::FlatFile::AddBlob16(unsigned int count, void *src)
 
 // From src/Resources/0x0056B220_Gff4_FlatFile_AddString.cpp
 // FUNCTION: 0x0056B220
-inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
+inline __declspec(noinline) int Gff4::FlatFile::AddString(const wchar_t *const *name)
 {
-    wchar_t *s = *(wchar_t **)name;
+    const wchar_t *s = *name;
     if (s == 0 || *s == L'\0')
     {
         return -1;
@@ -859,8 +859,8 @@ inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
         unsigned int *v = &strings.GetOrDefault(key);
         return *v;
     }
-    short *data = *(short **)name;
-    unsigned int r = AppendData(2, 2, data, true, wcslen((wchar_t *)data) + 1);
+    const wchar_t *data = *name;
+    unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
     unsigned int value = r;
     refs.insert(RefMap::value_type(r, 0xE));
     strings.Insert(key, value);
@@ -1092,7 +1092,7 @@ template MorphIndexedStringMap::ECHashMap(const MorphIndexedStringMap &);
 // FUNCTION: 0x0056C4D0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >
 
 // FUNCTION: 0x0056C5F0
-void Gff4::FlatRef::SetStringElement(unsigned int index, void *text)
+void Gff4::FlatRef::SetStringElement(unsigned int index, const wchar_t *text)
 {
     int s = file->AddString(&text);
     unsigned int *p = (unsigned int *)&file->data;
@@ -1228,7 +1228,7 @@ namespace GraphicsStructures
 // FUNCTION: 0x0056CEF0
 void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates)
 {
-    ref->SetStringField(2, const_cast<ECBase::ECString *>(&name));
+    ref->SetStringField(2, &name);
     // SetVector4Field copies 16 aligned bytes. CopyXYZ writes only x, y and z.
     Math::Vector4f position;
     reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&translation);
@@ -1574,7 +1574,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
         list.file = root.file;
         list.offset = partOffset;
         for (unsigned int i = 0; i < partNames.size(); ++i)
-            list.SetStringElement(i, const_cast<wchar_t *>(partNames[i].c_str()));
+            list.SetStringElement(i, partNames[i].c_str());
     }
 
     unsigned int tintOffset = AllocStringList(root.file, tintFileNames.size());

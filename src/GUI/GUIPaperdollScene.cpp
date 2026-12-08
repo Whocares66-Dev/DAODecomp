@@ -2334,9 +2334,9 @@ unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
 
 // Keeping the matched FlatFile/FlatRef inline-header bodies visible lets VC8
 // prove stack-local string/scalar pointers passed by address do not escape.
-inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
+inline __declspec(noinline) int Gff4::FlatFile::AddString(const wchar_t *const *name)
 {
-    wchar_t *s = *static_cast<wchar_t **>(name);
+    const wchar_t *s = *name;
     if (s == 0 || *s == L'\0')
     {
         return -1;
@@ -2348,7 +2348,7 @@ inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
         unsigned int *v = &strings.GetOrDefault(key);
         return *v;
     }
-    wchar_t *data = *static_cast<wchar_t **>(name);
+    const wchar_t *data = *name;
     unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
     unsigned int value = r;
     refs.insert(RefMap::value_type(r, 0xE));
@@ -2382,7 +2382,7 @@ static inline void Add(Gff4::Template &record, unsigned id, const unsigned &type
 
 static inline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
-    ref.SetStringField(id, const_cast<ECBase::ECString *>(&text));
+    ref.SetStringField(id, &text);
 }
 
 static inline void WriteString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)

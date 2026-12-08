@@ -60,13 +60,12 @@ class FlatRef
     void *Set(FlatFile *, unsigned int, unsigned int);
     void *GetStructListElement(void *, unsigned int);
     void SetVector4FieldById(unsigned int, const float *);
-    void SetStringElement(unsigned int, void *);
-    inline __declspec(noinline) void SetStringField(unsigned int fieldId, ECBase::ECString *text)
+    void SetStringElement(unsigned int, const wchar_t *);
+    inline __declspec(noinline) void SetStringField(unsigned int fieldId, const ECBase::ECString *text)
     {
         Gff4::TemplateView buf;
         Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
-        void *s;
-        s = (void *)text->c_str();
+        const wchar_t *s = text->c_str();
         if (field)
         {
             unsigned int off = file->AddString(&s);
