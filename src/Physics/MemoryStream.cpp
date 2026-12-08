@@ -21,7 +21,7 @@ Physics::MemoryStream *Physics::MemoryStream::storeWord(NxU16 value)
 
 // From src/Physics/0x0082FFB0_Physics_MemoryStream_storeDword.cpp
 // FUNCTION: 0x0082FFB0
-void *Physics::MemoryStream::storeDword(int value)
+Physics::MemoryStream *Physics::MemoryStream::storeDword(int value)
 {
     buffer.p->storeDword(value);
     return this;
@@ -100,6 +100,6 @@ Physics::MemoryStream *Physics::MemoryStream::Clone()
         delete result->buffer.p;
         result->buffer.p = 0;
     }
-    result->buffer.p = static_cast<MemoryWriteStream *>(buffer->Clone());
+    result->buffer.p = buffer->Clone();
     return result;
 }

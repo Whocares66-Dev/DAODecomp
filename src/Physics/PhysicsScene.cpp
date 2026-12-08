@@ -182,7 +182,7 @@ int __cdecl ToNxEnum(int *mode);
 
 NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
 
-double *__cdecl ToNxExtendedVec3(double *out, const float *in);
+NxExtendedVec3 *__cdecl ToNxExtendedVec3(NxExtendedVec3 *out, const float *in);
 
 NxVec3 __cdecl ToNxVec3(const float *src);
 
@@ -431,7 +431,7 @@ void Physics::PhysicsScene::SetPromoteStaticToKinematic(bool value)
 // FUNCTION: 0x00821080
 Physics::PhysicsActor *Physics::PhysicsScene::CreateActor(RigidBodyPrototype *prototype)
 {
-    PhysicsActor *actor = new PhysicsActor(0, (int)nxScene->userData);
+    PhysicsActor *actor = new PhysicsActor(0, static_cast<PhysicsScene *>(nxScene->userData));
     actor->Create(prototype, 0, 0, 1);
     return actor;
 }
@@ -548,9 +548,9 @@ void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 cou
 } // namespace Physics
 
 // FUNCTION: 0x00821AD0
-Physics::PhysicsTrigger *Physics::PhysicsScene::CreateTrigger(int a, int b)
+Physics::PhysicsTrigger *Physics::PhysicsScene::CreateTrigger(RigidBodyPrototype *prototype, int b)
 {
-    return new PhysicsTrigger(CreateActor((RigidBodyPrototype *)a));
+    return new PhysicsTrigger(CreateActor(prototype));
 }
 
 // FUNCTION: 0x00821B40
@@ -566,7 +566,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxCapsuleControllerDesc cd;
         NxExtendedVec3 pos;
-        memcpy(&cd.position, ToNxExtendedVec3(&pos.x, &cap->position.x), sizeof(NxExtendedVec3));
+        memcpy(&cd.position, ToNxExtendedVec3(&pos, &cap->position.x), sizeof(NxExtendedVec3));
         cd.upDirection = ToNxControllerUpAxis(&cap->upAxis);
         cd.slopeLimit = cap->slope;
         cd.stepOffset = cap->step;
@@ -576,7 +576,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         cd.height = cap->height;
         cd.userData = hit;
         ::NxController *sh = controllerManager->createController(nxScene, cd);
-        return new PhysicsControllerCapsule(this, reinterpret_cast<IPhysicsControllerShape *>(sh));
+        return new PhysicsControllerCapsule(this, static_cast<NxCapsuleController *>(sh));
     }
     case 1: {
         struct BoxDescView : public SCtrlDesc
@@ -587,7 +587,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxBoxControllerDesc bd;
         NxExtendedVec3 pos;
-        memcpy(&bd.position, ToNxExtendedVec3(&pos.x, &box->position.x), sizeof(NxExtendedVec3));
+        memcpy(&bd.position, ToNxExtendedVec3(&pos, &box->position.x), sizeof(NxExtendedVec3));
         bd.upDirection = ToNxControllerUpAxis(&box->upAxis);
         bd.slopeLimit = box->slope;
         bd.stepOffset = box->step;
@@ -617,7 +617,7 @@ bool Physics::RaycastReportClosest::onHit(const NxRaycastHit &hit)
         hitOwner = GetActorOwner(actor);
         if (hitOwner)
         {
-            result->physicsActor = (int)hitOwner;
+            result->physicsActor = hitOwner;
             ISimulatable *v = hitOwner->GetOwnerSimulatable();
             Math::CollisionOutputParameter *rec = result;
             rec->writtenFields |= 8;
@@ -683,7 +683,7 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *
 // FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
 
 // FUNCTION: 0x00822210
-bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const float *originPtr, const float *dirPtr,
+bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, PhysicsActor *object, const float *originPtr, const float *dirPtr,
                                          unsigned mask)
 {
     const AlignedVec3 &origin = *(const AlignedVec3 *)originPtr;
@@ -692,7 +692,7 @@ bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const
     lock.Lock(-1);
     if (object)
     {
-        PhysicsActor *actorObject = (PhysicsActor *)object;
+        PhysicsActor *actorObject = object;
         unsigned index = 0;
         while (actorObject->GetNxActor(index))
         {
@@ -1177,17 +1177,17 @@ void Physics::PhysicsScene::AddDynamicActor(PhysicsActor *actor)
 }
 
 // FUNCTION: 0x00826CD0
-void Physics::PhysicsScene::GetContacts(void *filter, void *out)
+void Physics::PhysicsScene::GetContacts(IPhysicsActor *filter, ECBase::ECDynArray<Contact> *out)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     ECBase::ECDynArray<Contact> v(contactReport.contacts);
-    static_cast<ECBase::ECDynArray<Contact> *>(out)->ReserveContactVector(v.InlineSize());
+    out->ReserveContactVector(v.InlineSize());
     if (filter == 0)
     {
-        *static_cast<ECBase::ECDynArray<Contact> *>(out) = v;
+        *out = v;
     }
     else
     {
@@ -1195,7 +1195,7 @@ void Physics::PhysicsScene::GetContacts(void *filter, void *out)
         {
             if (v[i].ownerA == filter || v[i].ownerB == filter)
             {
-                static_cast<ECBase::ECDynArray<Contact> *>(out)->push_back(v[i]);
+                out->push_back(v[i]);
             }
         }
     }
@@ -1204,7 +1204,7 @@ void Physics::PhysicsScene::GetContacts(void *filter, void *out)
 }
 
 // FUNCTION: 0x00826E60
-void Physics::PhysicsScene::GetFilteredContacts(void *out)
+void Physics::PhysicsScene::GetFilteredContacts(ECBase::ECDynArray<Contact> *out)
 {
     Multithreading::Mutex *m = &mutex;
     Multithreading::ScopedLock lock(m, false);
@@ -1212,13 +1212,13 @@ void Physics::PhysicsScene::GetFilteredContacts(void *out)
     m->Lock(-1);
     PhysicsManager::Get()->Lock(true);
     ECBase::ECDynArray<Contact> v(contactReport.contacts);
-    static_cast<ECBase::ECDynArray<Contact> *>(out)->ReserveContactVector(v.InlineSize());
+    out->ReserveContactVector(v.InlineSize());
     for (int i = v.InlineSize() - 1; i >= 0; --i)
     {
         if ((v[i].ownerA && v[i].ownerA->Slot17()) ||
             (v[i].ownerB && v[i].ownerB->Slot17()))
         {
-            static_cast<ECBase::ECDynArray<Contact> *>(out)->push_back(v[i]);
+            out->push_back(v[i]);
         }
     }
     PhysicsManager::Get()->Unlock();
@@ -1406,7 +1406,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
         hitOwner = owner;
         if (owner)
         {
-            record->physicsActor = reinterpret_cast<int>(owner);
+            record->physicsActor = owner;
             record->ownerSimulatable = owner->GetOwnerSimulatable();
             record->writtenFields = 8;
         }
@@ -2144,8 +2144,8 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
 }
 
 // FUNCTION: 0x0082B8D0
-Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
-    : IPhysicsObject(), actors((this->scene = scene, 0)), cloths(0), owner(static_cast<ISimulatable *>(owner))
+Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, ISimulatable *owner)
+    : IPhysicsObject(), actors((this->scene = scene, 0)), cloths(0), owner(owner)
 {
     unk2C = 0;
 }
@@ -2306,7 +2306,7 @@ void Physics::PhysicsScene::FlushDeferred()
 }
 
 // FUNCTION: 0x0082C400
-Physics::PhysicsObject *Physics::PhysicsScene::CreatePhysicsObject(const float *position, void *owner)
+Physics::PhysicsObject *Physics::PhysicsScene::CreatePhysicsObject(const float *position, ISimulatable *owner)
 {
     return new PhysicsObject(this, owner);
 }
@@ -2533,32 +2533,32 @@ void Physics::PhysicsScene::Simulate()
         float dt = PhysicsManager::Get()->GetTimer()->GetDeltaSeconds();
         if (s_accumulateTimeSteps)
         {
-            unkCC = unkCC + dt;
+            accumulatedStepTime = accumulatedStepTime + dt;
             if (paused)
             {
                 mutex.Lock(-1);
                 PhysicsManager::Get()->Lock(true);
                 nxScene->simulate(0.0f);
                 nxScene->flushStream();
-                unkCC = 0.0f;
+                accumulatedStepTime = 0.0f;
                 resultsPending = true;
                 return;
             }
-            if (unkCC > 0.10000000149011612)
+            if (accumulatedStepTime > 0.10000000149011612)
             {
                 Lock(true);
                 nxScene->simulate(0.1f);
                 nxScene->flushStream();
-                unkCC = 0.0f;
+                accumulatedStepTime = 0.0f;
                 resultsPending = true;
                 return;
             }
-            if (unkCC > s_minStepSeconds)
+            if (accumulatedStepTime > s_minStepSeconds)
             {
                 Lock(true);
-                nxScene->simulate(unkCC);
+                nxScene->simulate(accumulatedStepTime);
                 nxScene->flushStream();
-                unkCC = 0.0f;
+                accumulatedStepTime = 0.0f;
                 resultsPending = true;
                 return;
             }
@@ -2769,7 +2769,7 @@ void Physics::PhysicsScene::PushFilter(bool value, const NxGroupsMask &a, const 
 // FUNCTION: 0x0082DA80
 Physics::PhysicsScene::PhysicsScene(NxScene *scene, PhysicsWorld *owner, bool enabled)
     : mutex(true, 7), nxScene(scene), world(owner), materialNames(0), materials(0), materialPrototypes(0),
-      simulationEnabled(enabled), paused(false), unkCC(0.0f), resultsPending(false), dynamicActors(0), loadedActors(0),
+      simulationEnabled(enabled), paused(false), accumulatedStepTime(0.0f), resultsPending(false), dynamicActors(0), loadedActors(0),
       loadedMeshes(0), variableSets(0), objectReleaseQueue(0), clothReleaseQueue(0), controllerReleaseQueue(0),
       filterMasks0(0), filterMasks1(0), filterOps(0), muteActorPoseErrors(false), unk189(false),
       promoteStaticToKinematic(false), staticPhysicsLoaded(false), maskBufferCount(0), actorUserRecords(0),
@@ -2882,11 +2882,11 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         out->writtenFields |= 4;
         out->collisionMask = group;
         NxActor *obj = &shape->getActor();
-        void *owner = GetActorOwner(obj);
+        IPhysicsActor *owner = GetActorOwner(obj);
         if (owner)
         {
-            out->physicsActor = (int)owner;
-            ISimulatable *v = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
+            out->physicsActor = owner;
+            ISimulatable *v = owner->GetOwnerSimulatable();
             out->writtenFields |= 8;
             out->ownerSimulatable = v;
         }
@@ -3027,11 +3027,11 @@ bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *o
         out->collisionMask = group;
         NxActor *obj = &shape->getActor();
         obj->getGroup();
-        void *owner = GetActorOwner(obj);
+        IPhysicsActor *owner = GetActorOwner(obj);
         if (owner != 0)
         {
-            out->physicsActor = (int)owner;
-            ISimulatable *uv = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
+            out->physicsActor = owner;
+            ISimulatable *uv = owner->GetOwnerSimulatable();
             out->writtenFields |= 8;
             out->ownerSimulatable = uv;
         }

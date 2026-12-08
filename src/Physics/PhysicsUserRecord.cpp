@@ -25,6 +25,8 @@
 #include "Physics/ISimulatable.h"
 #include "Physics/Contact.h"
 #include "GraphicsStructures/Object.h"
+#include "CCObject.h"
+#include "IRoomLayout.h"
 #include "Math/Vector3.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
@@ -37,7 +39,7 @@
 #include "Console/Console.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsNxActorVariableSet.h"
-struct PhysicsCtrlUser;
+class CCObject;
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -56,7 +58,7 @@ namespace Physics
 {
 class PhysicsObject;
 
-PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
+CCObject *__cdecl GetControllerUser(NxActor *actor);
 
 IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
@@ -108,13 +110,13 @@ Physics::ActorUserRecord::ActorUserRecord()
 // FUNCTION: 0x0081C490
 // A controller's actor (group 4) carries the controller's user object in its
 // userData.
-PhysicsCtrlUser *__cdecl Physics::GetControllerUser(NxActor *actor)
+CCObject *__cdecl Physics::GetControllerUser(NxActor *actor)
 {
     if (actor != 0 && actor->userData != 0)
     {
         if (actor->getGroup() == 4)
         {
-            return static_cast<PhysicsCtrlUser *>(actor->userData);
+            return static_cast<CCObject *>(actor->userData);
         }
     }
     return 0;
@@ -184,7 +186,7 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
                         static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
                     if (object && object->room)
                     {
-                        result = *(int *)((char *)object->room + 0x14);
+                        result = object->room->roomId;
                     }
                 }
                 return result;
@@ -463,9 +465,7 @@ unsigned int __cdecl Physics::GetActorObjectId(NxActor *actor)
     {
         if (actor->getGroup() == 4)
         {
-            return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                          SmartData::ObserverNotification> *)((char *)actor->userData + 4))
-                ->Get();
+            return static_cast<CCObject *>(actor->userData)->CGameObject_data.Get();
         }
         return (unsigned int)((ActorUserRecord *)actor->userData)->objectId;
     }

@@ -13,7 +13,17 @@
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 
-class NxControllerShapeHitAction;
+namespace Physics
+{
+// The handler the hit report forwards to (one object; the report calls its slots 1 and 2).
+class IControllerHitHandler
+{
+  public:
+    virtual void vf00();
+    virtual int onShapeHit(void *hit);
+    virtual int onControllerHit(unsigned long long *hit);
+};
+} // namespace Physics
 
 namespace Physics
 {
@@ -23,6 +33,6 @@ class PhysicsControllerHitReport : public NxUserControllerHitReport
     PhysicsControllerHitReport(); // 0x00837D30
     virtual NxControllerAction onShapeHit(const NxControllerShapeHit &hit);
     virtual NxControllerAction onControllerHit(const NxControllersHit &hit);
-    NxControllerShapeHitAction *unk4;
+    IControllerHitHandler *handler;
 };
 } // namespace Physics

@@ -17,8 +17,6 @@
 #include "Math/Vector3f.h"
 #include "dao_x87.h"
 
-typedef void(__thiscall *DrawFn)(void *self, void *decl, void *context, int flags);
-
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned count);
 
 static __forceinline bool SelectSemanticNamed(Graphics::MaterialObjectInstance *m, const ECBase::ECString &name)
@@ -59,7 +57,7 @@ void Physics::DebugLineBatch::Clear()
 
 // From src/Physics/0x0053BA60_Physics_DebugLineBatch_Draw.cpp
 // FUNCTION: 0x0053BA60
-void Physics::DebugLineBatch::Draw(void *materialInstance, void *context)
+void Physics::DebugLineBatch::Draw(Graphics::MaterialObjectInstance *materialInstance, Renderer::RenderContext *context)
 {
     if (usedLines != 0)
     {
@@ -68,9 +66,9 @@ void Physics::DebugLineBatch::Draw(void *materialInstance, void *context)
         memcpy(dst, cpuBuffer, count);
         device->UnlockBuffer(vertexBuffer);
         unsigned int lines = usedLines * 2;
-        SelectSemanticNamed((Graphics::MaterialObjectInstance *)materialInstance, L"Default");
+        SelectSemanticNamed(materialInstance, L"Default");
         vertexDeclaration->SetElementCount(lines);
-        ((DrawFn)(*(int **)materialInstance)[2])(materialInstance, vertexDeclaration, context, 1);
+        materialInstance->Render(vertexDeclaration, context, 1);
     }
 }
 

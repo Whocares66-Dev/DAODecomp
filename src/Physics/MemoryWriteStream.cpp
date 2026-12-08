@@ -133,7 +133,7 @@ MemoryWriteStream::~MemoryWriteStream()
 }
 
 // FUNCTION: 0x0083A4C0
-void *MemoryWriteStream::Clone()
+MemoryWriteStream *MemoryWriteStream::Clone()
 {
     MemoryWriteStream *copy = new MemoryWriteStream();
     copy->capacity = capacity;

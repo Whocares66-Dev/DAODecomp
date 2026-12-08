@@ -68,7 +68,7 @@ class PhysicsActor : public IPhysicsActor
     virtual void SetKinematic(bool on);                         // 12 0x0081E330
     virtual int GetMode()
     {
-        return unk40;
+        return bodyType;
     } // 13 folded getter of +0x40 (0x00875210)
     virtual bool IsDynamic();                    // 14 0x0081CE50
     virtual bool IsKinematic();                  // 15 0x0081F0D0
@@ -92,9 +92,9 @@ class PhysicsActor : public IPhysicsActor
     virtual int Slot32();                                       // 32 0x00424040, unnamed
     virtual ECBase::ECString *GetName();                        // 33 0x00A11390, unnamed
 
-    PhysicsActor(int a, int b); // 0x0081EFC0
-    bool Create(RigidBodyPrototype *prototype, void *owner, int group,
-                bool forceStatic);             // 0x00820470
+    PhysicsActor(PhysicsObject *object, PhysicsScene *scene); // 0x0081EFC0
+    bool Create(RigidBodyPrototype *prototype, ISimulatableNode *owner, int group,
+                bool makeStatic);             // 0x00820470
     void CreateJoints();                       // 0x0081FDF0
     void CreateTriggerShapes(float margin);    // 0x00820120
     ShapeRef FindShapeByName(ECBase::ECString *name);      // 0x0081EBB0
@@ -132,13 +132,13 @@ class PhysicsActor : public IPhysicsActor
     // slots 19/20; ReleaseOwner 0x0081CD70 calls its ClearPhysicsActor and clears
     // it, GetOwnerSimulatable 0x0081CDB0 returns its GetOwnerSimulatable
     ISimulatableNode *node; // +0x1C
-    bool unk20;             // +0x20: GetOwnerSimulatable answers 0 while set
+    bool forceStatic;             // +0x20: GetOwnerSimulatable answers 0 while set
     // the constructor builds it with the string constructor 0x004C0D90;
     // GetMemoryFootprint 0x0081E3F0 adds twice its length (+0x38) to 0xCC
     ECBase::ECString name; // +0x24
-    int unk40;             // +0x40: -1 after the constructor; slot 13; IsDynamic: == 0
+    int bodyType;             // +0x40: -1 after the constructor; slot 13; IsDynamic: == 0
     int unk44;             // +0x44: -1 after the constructor
-    int unk48;             // +0x48: slot 26; the constructor leaves it
+    int actorGroup;             // +0x48: slot 26; the constructor leaves it
     // The arrays: the constructor builds each with ECDynArray's count constructor
     // (0). +0x4C: AddShapesOf 0x0081FD90 appends an NxActor's getShapes();
     // CreateTriggerShapes 0x00820120 builds a trigger shape from each and appends

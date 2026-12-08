@@ -472,7 +472,7 @@ class Object : public Graphics::IAnimatable,
     Math::Vector4f place;                                               // +0x100
     Math::Vector4f lastPlace;                                           // +0x110
     Quaternion orientation;                                             // +0x120
-    Math::Vector4f lastOrientation;                                     // +0x130
+    Quaternion lastOrientation;                                           // +0x130
     Math::Vector4f boundsMin;                                           // +0x140
     Math::Vector4f boundsMax;                                           // +0x150
     ECBase::ECString textureVariant;                                    // +0x160

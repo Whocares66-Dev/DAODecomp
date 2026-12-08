@@ -190,7 +190,7 @@ void Physics::PhysicsActor::RemoveFromScene()
 // FUNCTION: 0x0081CDB0
 Physics::ISimulatable *Physics::PhysicsActor::GetOwnerSimulatable()
 {
-    if (!unk20 && node != 0)
+    if (!forceStatic && node != 0)
     {
         return node->GetOwnerSimulatable();
     }
@@ -200,7 +200,7 @@ Physics::ISimulatable *Physics::PhysicsActor::GetOwnerSimulatable()
 // FUNCTION: 0x0081CE50
 bool Physics::PhysicsActor::IsDynamic()
 {
-    return unk40 == 0;
+    return bodyType == 0;
 }
 
 float RandomUnitFloat();
@@ -613,7 +613,7 @@ void Physics::PhysicsActor::AddLocalTorque(const float *torque, int mode)
 // FUNCTION: 0x0081E330
 void Physics::PhysicsActor::SetKinematic(bool on)
 {
-    if (unk40 != 2)
+    if (bodyType != 2)
     {
         bool dynamic = IsDynamic();
         if (on)
@@ -621,13 +621,13 @@ void Physics::PhysicsActor::SetKinematic(bool on)
             if (dynamic)
                 scene->RemoveDynamicActor(this);
             nxActors[0]->raiseBodyFlag(NX_BF_KINEMATIC);
-            unk40 = 1;
+            bodyType = 1;
             return;
         }
         if (!dynamic)
             scene->AddDynamicActor(this);
         nxActors[0]->clearBodyFlag(NX_BF_KINEMATIC);
-        unk40 = 0;
+        bodyType = 0;
     }
 }
 
@@ -846,8 +846,8 @@ void Physics::PhysicsActor::ReleaseNxActor(NxActor *actor)
 }
 
 // FUNCTION: 0x0081EFC0
-Physics::PhysicsActor::PhysicsActor(int a, int b)
-    : object((PhysicsObject *)a), scene((PhysicsScene *)b), nxActors(0), node(0), unk20(false), name(), unk40(-1),
+Physics::PhysicsActor::PhysicsActor(PhysicsObject *objectArg, PhysicsScene *sceneArg)
+    : object(objectArg), scene(sceneArg), nxActors(0), node(0), forceStatic(false), name(), bodyType(-1),
       unk44(-1), shapes(0), triggerShapes(0), convexMeshes(0), triangleMeshes(0), jointPrototypes(0),
       linkedObjectPrototypes(0), joints(0), linkedObjects(0)
 {
@@ -856,19 +856,19 @@ Physics::PhysicsActor::PhysicsActor(int a, int b)
 // FUNCTION: 0x0081F0D0
 inline bool Physics::PhysicsActor::IsKinematic()
 {
-    return unk40 == 1;
+    return bodyType == 1;
 }
 
 // FUNCTION: 0x0081F0E0
 inline bool Physics::PhysicsActor::IsStatic()
 {
-    return unk40 == 2;
+    return bodyType == 2;
 }
 
 // FUNCTION: 0x0081F0F0
 inline int Physics::PhysicsActor::GetUnk48()
 {
-    return unk48;
+    return actorGroup;
 }
 
 // Folded with Physics::PhysicsActor::GetUnk48 (0x0081F0F0).
@@ -902,7 +902,7 @@ Physics::PhysicsActor::~PhysicsActor()
         }
         triangleMeshes.Clear(false);
     }
-    if (unk40 == 0)
+    if (bodyType == 0)
         scene->RemoveDynamicActor(this);
 }
 
@@ -922,7 +922,7 @@ bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *
                 strcpy((char *)p->name, proto->name8.ToNarrow().c_str());
             }
         }
-        p->shapeFlags |= unk20 ? 7u : 0u;
+        p->shapeFlags |= forceStatic ? 7u : 0u;
         p->dimensions = ToNxVec3(&dims.x);
         Math::Matrix4x4f pose;
         p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
@@ -954,7 +954,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
             desc->radius = capsule->radius;
             desc->height = capsule->height;
             desc->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
-            desc->shapeFlags |= unk20 ? 7 : 0;
+            desc->shapeFlags |= forceStatic ? 7 : 0;
             out->push_back((NxShapeDesc *const &)desc);
             return true;
         }
@@ -979,7 +979,7 @@ bool Physics::PhysicsActor::MakeSphereShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     p->radius = static_cast<SphereShapePrototype *>(proto)->radius;
     Math::Matrix4x4f pose;
     p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
-    p->shapeFlags |= unk20 ? 7 : 0;
+    p->shapeFlags |= forceStatic ? 7 : 0;
     out->push_back((NxShapeDesc *)p);
     return true;
 }
@@ -1001,7 +1001,7 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShape
             strcpy((char *)desc->name, proto->name8.ToNarrow().c_str());
         }
     }
-    desc->shapeFlags |= unk20 ? 7 : 0;
+    desc->shapeFlags |= forceStatic ? 7 : 0;
     desc->meshFlags = ((MeshShapePrototype *)proto)->smoothSphereCollisions == 1;
     MemoryStream *data = ((MeshShapePrototype *)proto)->GetMesh();
     NxTriangleMesh *mesh = PhysicsManager::Get()->CreateTriangleMesh(data);
@@ -1031,7 +1031,7 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *
             strcpy((char *)desc->name, proto->name8.ToNarrow().c_str());
         }
     }
-    desc->shapeFlags |= unk20 ? 7 : 0;
+    desc->shapeFlags |= forceStatic ? 7 : 0;
     desc->meshFlags = ((MeshShapePrototype *)proto)->smoothSphereCollisions == 1;
     MemoryStream *data = ((MeshShapePrototype *)proto)->GetMesh();
     NxConvexMesh *mesh = PhysicsManager::Get()->CreateConvexMesh(data);
@@ -1229,11 +1229,10 @@ bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *o
 }
 
 // FUNCTION: 0x00820470
-bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int group, bool forceStatic)
+bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, ISimulatableNode *ownerNode, int group, bool makeStatic)
 {
-    ISimulatableNode *ownerNode = static_cast<ISimulatableNode *>(owner);
-    unk20 = forceStatic;
-    unk40 = TypeOf(proto);
+    forceStatic = makeStatic;
+    bodyType = TypeOf(proto);
     name = proto->GetName();
     jointPrototypes = proto->joints;
     node = ownerNode;
@@ -1289,7 +1288,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int g
         }
 
         NxBodyDesc bodyDesc;
-        if (!unk20 && body->bodyType != 2)
+        if (!forceStatic && body->bodyType != 2)
         {
             desc.body = &bodyDesc;
             desc.density = body->density;
@@ -1306,12 +1305,12 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int g
         if (node)
         {
             Math::Matrix4x4f pose;
-            node->GetWorldMatrix((float *)&pose);
-            desc.globalPose = ToNxMat34((float *)&pose);
+            node->GetWorldMatrix(&pose.m00);
+            desc.globalPose = ToNxMat34(&pose.m00);
         }
         desc.flags |= NX_AF_USER_ACTOR_PAIR_FILTERING;
         desc.group = (NxActorGroup)group;
-        unk48 = group;
+        actorGroup = group;
 
         int len = (int)body->GetName().size();
         if (len > 0)

@@ -480,13 +480,13 @@ bool Physics::PhysicsManager::CookTriangleMesh(MeshShapePrototype *proto, Memory
 bool Physics::PhysicsManager::CookConvexMesh(ConvexShapePrototype *proto, MemoryStream *owner)
 {
     NxConvexMeshDesc d;
-    d.numVertices = proto->field_0xE0;
-    d.numTriangles = proto->field_0xE4;
-    d.pointStrideBytes = proto->field_0xE8;
-    d.triangleStrideBytes = proto->field_0xEC * 3;
-    d.points = proto->field_0xF4;
-    d.triangles = proto->field_0xF8;
-    d.flags = proto->field_0xF0;
+    d.numVertices = proto->numVertices;
+    d.numTriangles = proto->numTriangles;
+    d.pointStrideBytes = proto->pointStrideBytes;
+    d.triangleStrideBytes = proto->triangleIndexStride * 3;
+    d.points = proto->points;
+    d.triangles = proto->triangles;
+    d.flags = proto->convexFlags;
     NxStream *stream = owner->buffer.p;
     if (NxCookConvexMesh(d, *stream))
         return true;

@@ -12,7 +12,7 @@ class MeshShapePrototype : public ShapePrototype
     virtual ~MeshShapePrototype();
     virtual void GetMemoryFootprint(int *sizeOut, int *extraOut);
     virtual MeshShapePrototype *Clone();
-    void SetMesh(void *mesh);
+    void SetMesh(MemoryStream *mesh);
     void SetMesh(const void *mesh);
     MemoryStream *GetMesh();
     MeshShapePrototype *ScalarDelete(unsigned char flags);

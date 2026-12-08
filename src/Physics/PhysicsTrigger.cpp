@@ -84,19 +84,19 @@ Graphics::IMemoryFootprint *Physics::ControllerUserSlot::GetUserObject()
 // FUNCTION: 0x00838DE0
 Physics::PhysicsTrigger::PhysicsTrigger(Physics::PhysicsActor *p)
 {
-    unk4 = p;
+    actor = p;
 }
 
 // From src/Physics/0x00838E00_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838E00
 Physics::PhysicsTrigger::~PhysicsTrigger()
 {
-    delete unk4;
+    delete actor;
 }
 
 namespace Physics
 {
-unsigned int __cdecl FromNxTriggerFlags(unsigned int *);
+unsigned int __cdecl FromNxTriggerFlags(NxTriggerFlag *);
 
 } // namespace Physics
 
@@ -127,7 +127,7 @@ void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerF
         TriggerEventObjImp evA, evB;
         evA.shape = &a;
         evB.shape = &b;
-        unsigned int f = FromNxTriggerFlags((unsigned int *)&flags);
+        unsigned int f = FromNxTriggerFlags(&flags);
         handler->OnTrigger(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
     }
 }

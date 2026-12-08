@@ -595,7 +595,7 @@ void GraphicsStructures::Object::SetPhysicsObject(Physics::PhysicsObject *physic
             delete this->physicsObject;
         }
         this->physicsObject = physicsObject;
-        physicsObject->SetOwner((char *)this + 0xC);
+        physicsObject->SetOwner(this);
         if (rootNode)
         {
             rootNode->AttachPhysicsActors(this->physicsObject);
@@ -1081,7 +1081,7 @@ void GraphicsStructures::Object::SetOrientation(const Quaternion *orientation)
     Physics::PhysicsObject *po = physicsObject;
     if (po != 0)
     {
-        po->SetOrientation((Quaternion *)orientation, (Quaternion *)&lastOrientation);
+        po->SetOrientation(orientation, &lastOrientation);
     }
     lastOrientation.x = this->orientation.x;
     lastOrientation.y = this->orientation.y;

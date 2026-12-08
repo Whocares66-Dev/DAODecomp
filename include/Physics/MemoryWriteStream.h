@@ -35,7 +35,7 @@ class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint
     virtual NxStream &storeFloat(NxF32 f);                         // 0x0083A300
     virtual NxStream &storeDouble(NxF64 f);                        // 0x0083A320
     virtual NxStream &storeBuffer(const void *buffer, NxU32 size); // 0x0083A340
-    virtual void *Clone();                                         // slot 13, 0x0083A4C0
+    virtual MemoryWriteStream *Clone();                                         // slot 13, 0x0083A4C0
     virtual void GetMemoryFootprint(int *size, int *extra);        // 0x0083A530
     // Secondary table at +4: deleting destructor adjustor at 0x0083A420.
     MemoryWriteStream(); // 0x0083A3F0

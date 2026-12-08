@@ -11,6 +11,7 @@
 #undef min
 #undef max
 #include <NxPhysics.h>
+#include <NxExtended.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include "Math/Vector3f.h"
@@ -23,7 +24,7 @@ namespace Physics
 {
 NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 NxVec3 __cdecl ToNxVec3(const float *v);
-double *__cdecl ToNxExtendedVec3(double *out, const float *in);
+NxExtendedVec3 *__cdecl ToNxExtendedVec3(NxExtendedVec3 *out, const float *in);
 float *__cdecl ToNxVec3FromDoubles(float *out, const double *src);
 float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
 NxMat34 __cdecl ToNxMat34(const float *src);
@@ -63,13 +64,13 @@ Vector3f __cdecl ToNxVec3(const NxVec3 &v)
 } // namespace Physics
 
 // FUNCTION: 0x00837A60
-double *__cdecl Physics::ToNxExtendedVec3(double *out, const float *in)
+NxExtendedVec3 *__cdecl Physics::ToNxExtendedVec3(NxExtendedVec3 *out, const float *in)
 {
-    double *__restrict d = out;
+    NxExtendedVec3 *__restrict d = out;
     const float *__restrict s = in;
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
+    d->x = s[0];
+    d->y = s[1];
+    d->z = s[2];
     return out;
 }
 

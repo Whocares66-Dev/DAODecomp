@@ -4,43 +4,8 @@
 #include "PCH/CorePCH.h"
 #include "CPhysicsTriggerReport.h"
 #include "CCPlaceable.h"
+#include "CCObject.h"
 #include "CClientExoApp.h"
-
-struct PhysicsCtrlUser
-{
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C(void *p, int n);
-};
 
 class NxActor;
 
@@ -48,7 +13,7 @@ namespace Physics
 {
 unsigned int __cdecl GetActorObjectId(NxActor *actor);
 
-PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
+CCObject *__cdecl GetControllerUser(NxActor *actor);
 
 } // namespace Physics
 
@@ -70,10 +35,10 @@ void CPhysicsTriggerReport::OnTrigger(Physics::TriggerEventObjImp *a, unsigned i
             CCPlaceable *pl = app->GetPlaceableById(oid);
             if (pl != 0)
             {
-                PhysicsCtrlUser *pv = Physics::GetControllerUser(a->actor);
+                CCObject *pv = Physics::GetControllerUser(a->actor);
                 if (pv != 0)
                 {
-                    pl->RaiseTrapTriggeredEvent(((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get(),
+                    pl->RaiseTrapTriggeredEvent(pv->CGameObject_data.Get(),
                                                 &b->linearVelocity);
                 }
             }
@@ -83,14 +48,14 @@ void CPhysicsTriggerReport::OnTrigger(Physics::TriggerEventObjImp *a, unsigned i
         {
             a->ReadShape();
             b->ReadShape();
-            PhysicsCtrlUser *pv = Physics::GetControllerUser(a->actor);
+            CCObject *pv = Physics::GetControllerUser(a->actor);
             if (pv != 0)
             {
                 CClientExoApp *app = g_clientExoApp;
                 CCPlaceable *pl = app->GetPlaceableById(Physics::GetActorObjectId(b->actor));
                 if (pl != 0 && pl->baseType == 1 && pl->doorMoving == 0)
                 {
-                    pv->vf7C((char *)pv + 0x120, 1);
+                    pv->OnPositionChanged(&pv->position, 1);
                 }
             }
             return;
@@ -113,10 +78,10 @@ void CPhysicsTriggerReport::OnTrigger(Physics::TriggerEventObjImp *a, unsigned i
             return;
         if (b->actor == 0)
             return;
-        PhysicsCtrlUser *pv = Physics::GetControllerUser(b->actor);
+        CCObject *pv = Physics::GetControllerUser(b->actor);
         if (pv == 0)
             return;
-        unsigned int id = ((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get();
+        unsigned int id = pv->CGameObject_data.Get();
         pl->RaisePlaceableCollisionEvent(id);
     }
 }

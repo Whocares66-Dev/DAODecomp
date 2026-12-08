@@ -413,7 +413,7 @@ void Renderer::Renderer::DrawPhysicsDebug()
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     if (mgr->IsDebugVisualizationEnabled())
     {
-        void *context = ::Renderer::GetViewState();
+        ::Renderer::RenderContext *context = ::Renderer::GetViewState();
         Physics::DebugLineBatch::Get()->Draw(physicsDebugMaterial, context);
     }
 }

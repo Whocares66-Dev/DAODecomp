@@ -45,7 +45,8 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
-struct PhysicsCtrlUser;
+#include "Physics/D6JointPrototype.h"
+class CCObject;
 class NxQuat;
 
 // The records are built in place without an unwind entry (no matching placement
@@ -76,7 +77,7 @@ RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const
 
 RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &orientation);
 
-PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
+CCObject *__cdecl GetControllerUser(NxActor *actor);
 
 IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
@@ -129,25 +130,25 @@ NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
 
 int __cdecl ToNxControllerAction(int *action);
 
-unsigned int __cdecl FromNxTriggerFlags(unsigned int *flags);
+unsigned int __cdecl FromNxTriggerFlags(NxTriggerFlag *flags);
 
 unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 
 NxJointLimitDesc __cdecl ToNxJointLimitDesc(const float *in);
 
-NxJointDriveDesc __cdecl ToNxJointDriveDesc(const void *in);
+NxJointDriveDesc __cdecl ToNxJointDriveDesc(const D6JointPrototype::Drive *in);
 
-NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const void *in);
+NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const D6JointPrototype::SoftLimit *in);
 
 NxMotorDesc __cdecl ToNxMotorDesc(const float *in);
 
-NxMeshData __cdecl CopyNamedDesc(const void *src);
+NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
 
 NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
 NxVec3 __cdecl ToNxVec3(const float *v);
 
-double *__cdecl ToNxExtendedVec3(double *out, const float *in);
+NxExtendedVec3 *__cdecl ToNxExtendedVec3(NxExtendedVec3 *out, const float *in);
 
 float *__cdecl ToNxVec3FromDoubles(float *out, const double *src);
 
@@ -165,13 +166,6 @@ Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34
 #include <xmmintrin.h>
 #include <math.h>
 #include "Physics/PhysicsControllerHitReport.h"
-
-class NxControllerShapeHitAction
-{
-  public:
-    virtual void vf0();
-    virtual int onShapeHit(void *hit);
-};
 
 struct __declspec(align(16)) MyNxVec3
 {
@@ -217,42 +211,6 @@ static inline const MyNxVec3 &AsMyVec(const NxVec3 &v)
 #include "EC/WDObject.h"
 #include "ECBase/ECString.h"
 #include "EC/GameObjectProxy.h"
-
-namespace EC
-{
-void Reg(WDObject *);
-
-class TypedObject
-{
-  public:
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5C();
-    virtual void GetTypeName(void *outString);
-};
-
-} // namespace EC
 
 // FUNCTION: 0x00837640
 int __cdecl Physics::ToNxJointProjectionMode(int *mode)
@@ -330,7 +288,7 @@ int __cdecl Physics::ToNxControllerAction(int *action)
 }
 
 // FUNCTION: 0x00837720
-unsigned int __cdecl Physics::FromNxTriggerFlags(unsigned int *flags)
+unsigned int __cdecl Physics::FromNxTriggerFlags(NxTriggerFlag *flags)
 {
     unsigned int r = 0;
     unsigned int f = *flags;
@@ -404,26 +362,24 @@ NxJointLimitDesc __cdecl Physics::ToNxJointLimitDesc(const float *in)
 }
 
 // FUNCTION: 0x00837840
-NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const void *in)
+NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const D6JointPrototype::Drive *in)
 {
     NxJointDriveDesc out;
-    const NxJointDriveDesc *s = (const NxJointDriveDesc *)in;
-    out.spring = s->spring;
-    out.driveType = s->driveType;
-    out.damping = s->damping;
-    out.forceLimit = s->forceLimit;
+    out.spring = in->spring;
+    out.driveType = in->type;
+    out.damping = in->damping;
+    out.forceLimit = in->forceLimit;
     return out;
 }
 
 // FUNCTION: 0x00837860
-NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const void *in)
+NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const D6JointPrototype::SoftLimit *in)
 {
     NxJointLimitSoftDesc out;
-    const float *s = (const float *)in;
-    out.value = s[0];
-    out.restitution = s[1];
-    out.damping = s[3];
-    out.spring = s[2];
+    out.value = in->value;
+    out.restitution = in->restitution;
+    out.damping = in->damping;
+    out.spring = in->spring;
     return out;
 }
 
@@ -439,10 +395,9 @@ NxMotorDesc __cdecl Physics::ToNxMotorDesc(const float *in)
 }
 
 // FUNCTION: 0x008378A0
-NxMeshData __cdecl Physics::CopyNamedDesc(const void *src)
+NxMeshData __cdecl Physics::CopyNamedDesc(const MeshFootprint *s)
 {
     NxMeshData dst;
-    const MeshFootprint *s = (const MeshFootprint *)src;
     dst.verticesPosBegin = s->verticesPosBegin;
     dst.verticesNormalBegin = s->verticesNormalBegin;
     dst.verticesPosByteStride = s->verticesPosByteStride;

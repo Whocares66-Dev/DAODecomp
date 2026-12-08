@@ -480,21 +480,21 @@ void Physics::PhysicsParticleActor::GetJointsWithActor(IPhysicsActor *otherActor
 }
 
 // FUNCTION: 0x0081AC50
-bool Physics::PhysicsParticleActor::CreateShapeDesc(void **outDesc, ShapePrototype *prototype)
+bool Physics::PhysicsParticleActor::CreateShapeDesc(NxShapeDesc **outDesc, ShapePrototype *prototype)
 {
     scene->mutex.Lock(-1);
     PhysicsManager *pm = PhysicsManager::Get();
     pm->Lock(1);
-    void **out = outDesc;
+    NxShapeDesc **out = outDesc;
     ShapePrototype *proto = prototype;
     bool r = true;
     switch (proto->kind)
     {
     case 2:
-        r = MakeBoxShapeDesc((NxShapeDesc **)out, proto);
+        r = MakeBoxShapeDesc(out, proto);
         break;
     case 1:
-        r = MakeSphereShapeDesc((NxShapeDesc **)out, proto);
+        r = MakeSphereShapeDesc(out, proto);
         break;
     }
     if (!r)
@@ -509,12 +509,12 @@ bool Physics::PhysicsParticleActor::CreateShapeDesc(void **outDesc, ShapePrototy
     {
         PhysicsScene *s = scene;
         int v = s->materialNames.map[proto->name74];
-        NxShapeDesc *d = (NxShapeDesc *)*out;
+        NxShapeDesc *d = *out;
         d->materialIndex = (NxMaterialIndex)v;
     }
     if (proto->collisionMask != 0)
     {
-        NxShapeDesc *d = (NxShapeDesc *)*out;
+        NxShapeDesc *d = *out;
         NxGroupsMask m = d->groupsMask;
         m.bits0 |= proto->collisionMask;
         m.bits1 = 0;
@@ -522,7 +522,7 @@ bool Physics::PhysicsParticleActor::CreateShapeDesc(void **outDesc, ShapePrototy
         m.bits3 = 0;
         d->groupsMask = m;
     }
-    ((NxShapeDesc *)*out)->group = (NxCollisionGroup)proto->collisionGroup;
+    (*out)->group = (NxCollisionGroup)proto->collisionGroup;
     PhysicsScene *s = scene;
     pm = PhysicsManager::Get();
     pm->Unlock();
@@ -549,7 +549,7 @@ inline NxShapeDesc *CreateParticleShape(PhysicsParticleActor *actor, RigidBodyPr
     {
         first = &ECBase::ECDynArray<ShapePrototype *>::s_default;
     }
-    actor->CreateShapeDesc((void **)&shape, *first);
+    actor->CreateShapeDesc(&shape, *first);
     return shape;
 }
 } // namespace Physics
@@ -571,9 +571,9 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
         desc.density = 0.000001f;
     Math::Matrix4x4f matrix;
     Math::Matrix4x4f::FromTranslation(&matrix, (float *)position);
-    desc.globalPose = ToNxMat34((float *)&matrix);
+    desc.globalPose = ToNxMat34(&matrix.m00);
     desc.group = (NxActorGroup)group;
-    unk10 = group;
+    actorGroup = group;
     int nameSize = static_cast<int>(prototype->GetName().size());
     if (nameSize > 0)
     {
@@ -640,7 +640,7 @@ void *Physics::PhysicsParticleActor::GetUnk1C()
 
 int Physics::PhysicsParticleActor::GetUnk48()
 {
-    return unk10;
+    return actorGroup;
 }
 
 void Physics::PhysicsParticleActor::ReleaseOwner()
