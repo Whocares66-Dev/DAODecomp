@@ -185,7 +185,7 @@ The game was compiled with `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame point
 - **`/EHsc` TU-wide nothrow inference** (`GraphicsStructures::SpeedTreeInstance::SpeedTreeInstance` 0x00531D00): VC8 `/EHsc` infers `nothrow` for any callee whose body is in the same TU and makes only nothrow calls (`extern "C"` CRT like `fmod` counts). Consolidating such callees into the same TU can delete a constructor's base-class unwind state and drop the entire EH frame; splitting the original TU (`SpeedTreeInstance_2.cpp`) restores it.
 - **`__declspec(noalias)` separates no-escape from nothrow** (`SpeedTreeForest::GrowBoundsByInstance` 0x00532120 and `SpeedTreeForest::SpeedTreeForest` 0x00535BB0, one original unit): the first needs to know that `Math::Sphere::Sphere()` does not keep its `this` (else the local sphere counts as escaped and one `addps` loses its memory operand), the second needs the call to count as throwing (its cleanup-state store before `bounds` is constructed). A visible body gives both facts (no escape, and nothrow); a body that also calls an unknown function gives only the first. `__declspec(noalias) Sphere();` in `Math/Sphere.h` gives exactly that pair with no body in the unit: both match in the restored unit, and the other 79 units that include `Sphere.h` keep every match (3,347 functions before and after). Where a unit was split for "EH nothrow inference" while another function needs a copied body, try `noalias` on the callee's header declaration before splitting.
   Applied to the private `inline __declspec(noinline)` copies of other files' functions (2026-12-07): `noalias` on the real declaration replaced the copy for `StructReader::ReadStringPtr`/`GetListReaderById`/`ReadFloatVector3(..., const Vector4f &)`/`ReadFloatVector3ById`, `BlockRef::SetInt32`/`SetUInt32`/`SetStringById`, `ECList<DirectoryEntry>::front(Cursor*)`/`GetNext`, `Sphere::Set`/`operator=` and `Vector4f::Distance` (all 448 includers of the changed headers keep every match). It is not a general substitute for a visible body: `Vector3::Magnitude`, `StructReader::ReadDword`, `HasGff4Header` and `Block::WriteUint32` callers still differ (the body also tells the caller which registers and x87 slots survive the call), and on `Vector3::Normalized` (both pointer overloads), `FlatRef::SetDwordField`/`SetByteField` and `ItemLocation::FindItemLocationOrInvalid` the attribute fixes one unit and breaks another (`PartyFollow::SlotOffsetLocation`, `CCCreature::PushAside`, `XMLToGff4Converter::ReadXMLNode`, `Equipment::RemoveItem`), so those copies stay.
-- **Unstable declaration-order stack-slot packing & POD-vs-EH ranges** (`OfferManager::ParseEntitlementListResponse` 0x0049E6D0 [4,438 B], `CCArea::WriteToSave` 0x00683C80 [2,779 B], `SpeedTreeForest::BuildBillboards` 0x00534230 [2,110 B], `GrowBoundsByInstance` 0x00532120 [959 B]): VC8 orders stack slots by weighted reference count (loop refs weigh more) and breaks ties with an unstable in-place sort of declaration position — use true original declaration order (read from constructor order!) and separate lexical `{}` scopes per role instead of artificial struct groupings. Moreover, VC8 starts a POD local's packing range at the first EH object of its enclosing scope, so moving a POD local from a nested block to function scope lets it share slots with early temporaries (`BuildBillboards`).
+- **Unstable declaration-order stack-slot packing & POD-vs-EH ranges** (`OfferManager::ParseEntitlementListResponse` 0x0049E6D0 [4,438 B], `CCArea::WriteToSave` 0x00683C80 [2,779 B], `SpeedTreeForest::BuildBillboards` 0x00534230 [2,110 B], `GrowBoundsByInstance` 0x00532120 [959 B]): VC8 orders stack slots by reference count (a reference inside a loop counts once, see "Stack-slot order" below) and, in frames above 128 bytes, breaks ties unstably — use true original declaration order (read from constructor order!) and separate lexical `{}` scopes per role instead of artificial struct groupings. Moreover, VC8 starts a POD local's packing range at the first EH object of its enclosing scope, so moving a POD local from a nested block to function scope lets it share slots with early temporaries (`BuildBillboards`).
 - **Bit-field typing for `fimul`** (`Animation::ModelAnimationTree::Entry::FireEvents` 0x00811D10): VC8 emits `fimul` on a `movzx`'d temp ONLY when the member is 32-bit bit-field typed (`unsigned int previousTime : 16; unsigned int alive : 8;`), whereas `unsigned short` always emits `fild + fmulp`.
 - **`const float &` prevents x87 CSE / commutative `FMUL` reordering** (`Renderer::ScaleformRenderer::ApplyFillTexture` 0x00A20020, `SpeedTreeForest::GrowBoundsByInstance` 0x00532120): passing a float by `const float &` into a `__forceinline` helper makes it an indirect operand and stops VC8 commutative `FMUL` canonicalization; reading a struct float field via `const float &` earlier in a function stops VC8 from reversing x87 CSE operand load order in later compares.
 - **Scalar-replaced struct copy via scoped `tmp`** (`GraphicsStructures::ReadMesh` 0x0057EEE0): initializing a small struct through a scoped copy (`MakeListReader(&tmp, field); list = tmp;`) keeps `list` non-escaped so VC8 scalar-replaces it, fixing both load order and SIB `[offset + data]` operand order.
@@ -217,9 +217,10 @@ The game was compiled with `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame point
   with an ebp frame); per-candidate mode under 3 candidates or 100 blocks, else group mode, where a block joins its
   first predecessor's group if that leaves a free register. Lever: nested ifs vs `&&` reorder predecessors without
   changing instructions. The register pick penalises registers a neighbour prefers (copy and add/lea tuples).
-- **Stack packing**: size, then IL reference count (taken before scheduling/tail merge); ties by who reaches its count
-  first; buckets joined newest-first. A named address-taken local after an EH region never shares a slot with
-  earlier ones, a compiler temporary (const-ref argument, `&T(expr)`) can.
+- **Stack packing**: two regimes by the total size of the packed locals (measured 2026-12-08, see "Stack-slot order"
+  below): up to 128 bytes, size ascending, then reference count, then earlier last reference; above 128 bytes,
+  references per byte. Sibling-scope buckets rank by their busiest member. A named address-taken local after an EH
+  region never shares a slot with earlier ones, a compiler temporary (const-ref argument, `&T(expr)`) can.
 - **Code deleted after colouring still counts**: a repeated range test in a checked accessor or a duplicated loop latch
   adds priority/references without bytes. Declaring a loop counter in its `for` raises its priority.
 
@@ -318,3 +319,68 @@ function before its user), alone and combined.
   both builds; if its EA address lies among a different object's functions than its GOG address does, it is a
   pick-any COMDAT (its first user's copy) or an ICF fold, and its GOG position is no evidence for its unit
   (GuiMovie::GetMovieView: GOG 0x00510FA0 in ScaleformManager's run, EA 0x004F8900 in DragonAgeGUISystem's).
+
+## Stack-slot order of locals (VC8 SP1 /O2, measured 2026-12-08)
+
+Measured with small units compiled with the game flags (`/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR`, about 1,000
+generated functions; the `_name$ = -N` equates of a `/FAs` listing give each local's frame offset, more negative =
+lower address = nearer `esp`). Locals that live in memory (address taken, aggregates, spills, `/GS` parameter copies
+`_p$GSCopy$`) are packed into slots by these rules:
+
+- **The reference count** is the number of IL references to the variable after early optimisation: each `&x`, each
+  member read or write (`x.y = f` counts once per member store, also when an inlined member function such as
+  `Set(a, b, c)` does the stores through `this`), each read through a pointer the compiler can see is `&x`
+  (`Vector3 *v = (Vector3 *)&x; v->y` counts on `x`). Stores the compiler deletes as dead (writes after the last
+  use) do not count. **A reference inside a loop counts once**: there is no loop weighting
+  (`S32 a, b; use(&b); use(&b); for (...) use(&a);` puts `b` lowest). **Declaration order never matters** (all 24
+  declaration orders of one function give the same layout; random tests with shuffled declarations: 0 exceptions).
+- **Frames whose packed locals total at most 128 bytes**: ascending size (an `int` below a `double` below a 12-byte
+  struct below a 16-byte vector), then **more references lower**, then **the earlier last reference lower** (the one
+  that reaches its final count first). 16-aligned and unaligned objects of one size sort together (alignment only adds
+  padding). 363 of 363 generated functions follow this exactly. Examples: `A16 a, b; use(&a); use(&a); use(&b);
+  use(&b); use(&b); use(&a);` (3 and 3; `b`'s last use comes first) puts `b` below `a`;
+  `int a; double d; use(&d); use(&d); use(&d); use(&a);` still puts `a` (4 bytes) lowest.
+- **Frames above 128 bytes** (the sum of the locals' sizes; 128 is still the small regime, 132 is not): **references
+  per byte**, highest lowest. A busy 64-byte struct goes below a quiet 32-byte one (`S64 x; S32 y; S64 z;` used
+  `x y x z` gives x, y, z), and an `int` used once goes above a 32-byte struct used nine times. All 207 large
+  generated frames are ordered by references per byte; **ties in references per byte are broken unstably** (neither
+  declaration order, first use nor last use predicts them: last-use order holds for 186 of 336 tied pairs). There is
+  no source-level lever for such a tie other than a real change in references.
+- **Sibling `{}` scopes share one slot** (a bucket): locals of different blocks whose scopes do not overlap, also of
+  different sizes (a `Vector4f` and a later `int ring[8]` share; the bucket takes the larger size). The bucket ranks by
+  its busiest member (`c` with 2 references ranks above a bucket of `a`(2) and `b`(1) only when it reaches its last
+  reference first). Parameters already loaded into registers give up their argument slot to the top-ranked local
+  (`_b$ = 8` beside `_n$ = 8`). In a function with an EH object, locals declared before the first EH object do not
+  share (`{V a;} {V b;} D d(0);` gives two slots; `D d(0); {V a;} {V b;}` gives one).
+- What this means for overlay structs: a struct of locals (`struct Work { Vector4f a, b, c; } w;`) pins the order the
+  struct declares, whatever the counts. Replace it by plain locals only where the rule above gives the exe's order:
+  count each variable's references in the exe body (`_x$[esp+N]` per variable in the listing is a good proxy) and
+  compare with the exe's slot order.
+
+Sites (round tc11, base fd0fab7641):
+- Replaced: `SpawnVolumeCylinder::Sample` 0x0053E540 (`VectorStorage : Vector3` -> `Math::Vector4f`, slots unchanged:
+  all 16-byte, the order is the count order; one `Vector3` view at the `RotateVector` input);
+  `SpeedTreeInstance::CreatePhysicsActor` 0x005313E0 (`V4` ->
+  `Math::Float4`, `V3` -> `Vector3f`, whose constructor is the three zero stores). `Math::Vector4f` for `p` grows the
+  frame (16-alignment inside a 300-byte frame); the unaligned 16-byte type keeps it. The inline `Set(a, b, c)` the
+  local types had is three temporaries then three stores: `float px = s * pos[0]; ...; p.x = px; ...`; storing
+  `p.x = s * pos[0]` directly moves the stores between the multiplies.
+- Kept, plain form measured: `OrthogonalCamera::GetFrustumPlanes` 0x00A254D0 (96 bytes of vectors, small regime;
+  plain locals give `v`(50 references) `vec`(43) `n`(30) `p`(26) `q`(11) `outv`(10) from the bottom, the exe has
+  n, p, q, vec, v, outv: the exe's order is not a count order of this body); `SpriteParticle::InitOrientation`
+  0x0057C520 (nine function-scope vectors, 160 bytes, large regime: tmp, neg, diff, rotate come out right, then the
+  ties x/y (2 references each) and inner/cross4/cross3 (1 each) come out x, y and inner, cross4, cross3, the exe has
+  y, x and cross4, cross3, inner: unstable ties); `CCArea::RaycastAllSegmentWalk` 0x006851D0 (`hits` and `vv` are
+  both 16 bytes; plain `vv` has at least as many references as `hits` and goes below it, the exe has `hits` below;
+  per-block vectors or by-value temporaries do not share one slot there, each gets its own and the frame grows);
+  `CCArea::WalkLine` 0x00685920 (plain locals: the `/GS` copies of `collision` and `width` (shared with `scale`)
+  come out swapped, plus one x87 operand order in `scale * direction.x`, 33 bytes); `CCArea::LineOfSightRaised`
+  0x0067C610 (plain `Math::Vector4f out, b, a` give the exe's slots; only the subtraction differs: `LosVec4`'s
+  by-value `operator-` loads `out` before `to`, every `_mm_sub_ps` form tried loads `to` first, 8 bytes);
+  `CCCreature::UpdateController` 0x006B6880 (plain locals give the exe's slots exactly, `e`/`flags` and
+  `out1c`/`radius` sharing by scope; one x87 order: `slopeSlideSpeed * e` loads the member first, the struct piece
+  loads first, 9 bytes); `Pathfinder::CanWalkStraight` 0x00A4BB80 (a block-scoped `Math::Vector4f delta` and a later
+  `int ring[8]` share the slot as the union does; the block moves the declarations of `g`, `half`, `step`, `n`
+  before `delta` and two loop loads (`row`/`col`) swap, 4 bytes); `ScriptCommand::GETDISTANCEBETWEENOBJECTS`
+  0x00655A50 (not a slot question: the by-value `PositionCopy` arguments load `o1` before `o2`; every plain
+  `_mm_sub_ps(o2, o1)` form loads `o2` first, 2 bytes).

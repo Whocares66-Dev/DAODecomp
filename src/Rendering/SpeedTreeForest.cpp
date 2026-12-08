@@ -73,28 +73,6 @@ __forceinline Vector4f operator*(const Vector4f &a, float s)
 }
 
 } // namespace Math
-struct __declspec(align(16)) V3
-{
-    float x, y, z;
-    __forceinline void Set(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
-struct V4
-{
-    float x, y, z, w;
-    __forceinline void Set(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
 extern "C"
 {
     __int64 __cdecl _time64(__int64 *timer);
@@ -2945,17 +2923,14 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
         if (n != 0)
         {
             Physics::RigidBodyPrototype proto;
-            V4 p;
+            Math::Float4 p;
             float dim[3];
             CSpeedTreeRT::ECollisionObjectType type;
-            V3 dims;
+            Vector3f dims;
             float pos[3];
             float rot[3];
             Quaternion q2;
             Quaternion q;
-            dims.x = 0.0f;
-            dims.y = 0.0f;
-            dims.z = 0.0f;
             Physics::ShapePrototype *shape = 0;
             proto.bodyType = 2;
             proto.collisionGroup = 5;
@@ -2965,7 +2940,12 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                 switch (type)
                 {
                 case 2: {
-                    dims.Set(scale * dim[0], scale * dim[1], scale * dim[2]);
+                    float dx = scale * dim[0];
+                    float dy = scale * dim[1];
+                    float dz = scale * dim[2];
+                    dims.x = dx;
+                    dims.y = dy;
+                    dims.z = dz;
                     shape = new Physics::BoxShapePrototype(&dims.x);
                     break;
                 }
@@ -2978,7 +2958,12 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                 }
                 if (shape)
                 {
-                    p.Set(scale * pos[0], scale * pos[1], scale * pos[2]);
+                    float px = scale * pos[0];
+                    float py = scale * pos[1];
+                    float pz = scale * pos[2];
+                    p.x = px;
+                    p.y = py;
+                    p.z = pz;
                     p.w = 1.0f;
                     shape->SetPose(*(const IntVec4 *)&p,
                                    *(const Math::Vec4a *)SpeedTree::QuaternionFromAngles(
