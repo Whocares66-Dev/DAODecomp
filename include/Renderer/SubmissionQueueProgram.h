@@ -26,7 +26,7 @@ class SubmissionQueueProgram : public SubmissionQueue
     static unsigned s_nextSerial;
     SubmissionQueueProgram();
     virtual ~SubmissionQueueProgram();
-    virtual void Submit(Graphics::IRenderableNode *);
+    virtual void Submit(void *);
     virtual void Remove(void *);
     virtual void Render(void *);
     virtual void Clear();
@@ -34,7 +34,7 @@ class SubmissionQueueProgram : public SubmissionQueue
     void SetActiveList(unsigned);
     void RemoveObject(Graphics::IRenderableNode *);
     void DeleteGroups(bool);
-    void Classify(Graphics::IRenderableNode *);
+    void Classify(void *);
     SubmissionGroup *AddGroup();
     void Clear(bool);
     void RebuildFilteredPasses();

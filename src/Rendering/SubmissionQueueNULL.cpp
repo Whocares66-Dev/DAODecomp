@@ -138,9 +138,9 @@ Renderer::SubmissionQueueNULL::SubmissionQueueNULL() : SubmissionQueue(0), f8(-1
 
 // From src/Rendering/0x00469850_Renderer_SubmissionQueueNULL_Submit.cpp
 // FUNCTION: 0x00469850
-void Renderer::SubmissionQueueNULL::Submit(Graphics::IRenderableNode *obj)
+void Renderer::SubmissionQueueNULL::Submit(void *obj)
 {
-    items.push_back(obj);
+    items.push_back(reinterpret_cast<Graphics::IRenderableNode *const &>(obj));
 }
 
 // From src/Rendering/0x00469860_Renderer_SubmissionQueueNULL_Clear.cpp

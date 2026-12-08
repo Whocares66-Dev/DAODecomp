@@ -23,7 +23,7 @@ class SubmissionQueueNULL : public SubmissionQueue
     }
     SubmissionQueueNULL();
     virtual ~SubmissionQueueNULL();
-    virtual void Submit(Graphics::IRenderableNode *obj);
+    virtual void Submit(void *obj);
     virtual void Remove(void *objects);
     virtual void Render(void *drawContext);
     virtual void Clear();
