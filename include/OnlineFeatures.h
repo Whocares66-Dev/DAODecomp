@@ -3,7 +3,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Fesl/ConnectionListener.h"
-#include "Fesl/AchievementDefinition.h"
+#include "Fesl/AchievementManagerParameters.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "FeslText.h"
 #include "SmartData/SmartObject.h"
@@ -50,13 +50,13 @@ struct OnlineRec84
 };
 
 // One entry in OnlineFeatures::definitions (0x44 bytes; 400 * 0x44 = 0x6A40).
-struct OnlineAchievementDefEntry : public Fesl::AchievementDefinition
+struct OnlineAchievementDefEntry : public Fesl::AchievementManagerParameters::OfflineAwardId
 {
     OnlineAchievementDefEntry()
     {
-        name[0] = 0;
-        id = -1;
-        description[0] = 0;
+        id[0] = 0;
+        xboxId = -1;
+        group[0] = 0;
     }
 };
 

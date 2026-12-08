@@ -9,6 +9,7 @@
 #include "VisualEffectCache.h"
 #include "CCArea.h"
 #include "Animation/AnimationManager.h"
+#include "AnimationEvent.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Multithreading/ThreadManager.h"
 #include "AnimModelLods.h"
@@ -263,10 +264,10 @@ void VfxManager::StartHeldEffect(unsigned int handle)
 }
 
 // FUNCTION: 0x0079D850
-bool VfxManager::DetonateEmitter(void *event)
+bool VfxManager::DetonateEmitter(AnimationEvent *event)
 {
     bool result = false;
-    CCVisualEffect *effect = Find(static_cast<unsigned int *>(event)[5]);
+    CCVisualEffect *effect = Find(event->owner);
     if (effect != 0)
     {
         unsigned char handled = effect->OnAnimEventDetonateEmitter(event);
@@ -469,9 +470,9 @@ void VfxManager::DestroyAllEffects()
 // FUNCTION: 0x0079E2B0 ChunkPool<CCVisualEffect>::Acquire
 
 // FUNCTION: 0x0079E3A0
-bool VfxManager::DestroyEffectIfFinished(void *message)
+bool VfxManager::DestroyEffectIfFinished(AnimationEvent *event)
 {
-    unsigned int id = static_cast<unsigned int *>(message)[5];
+    unsigned int id = event->owner;
     CCVisualEffect *effect = Find(id);
     if (effect != 0)
     {
@@ -658,10 +659,10 @@ CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int hel
 }
 
 // FUNCTION: 0x0079EAA0
-bool VfxManager::HandleAnimationEvent(void *event)
+bool VfxManager::HandleAnimationEvent(AnimationEvent *event)
 {
     bool handled = false;
-    switch (*(int *)event)
+    switch (event->type)
     {
     case 8:
         handled = OnAnimationEvent8(event);

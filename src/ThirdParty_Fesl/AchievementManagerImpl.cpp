@@ -318,7 +318,7 @@ typedef eastl::list<Award>::iterator AwardIterator;
 
 typedef bool(__cdecl *AwardOrder)(Award, Award);
 
-#include "Fesl/AchievementDefinition.h"
+#include "Fesl/AchievementManagerParameters.h"
 #include "Fesl/FeslUnknown_00439950.h"
 #include "Fesl/FeslUnknown_0043C3A0.h"
 #include <EASTL/algorithm.h>
@@ -627,20 +627,20 @@ int FUN_00437500(const Fesl::AchievementHistoryEntry *second, const Fesl::Achiev
 }
 
 // FUNCTION: 0x00437540
-void Fesl::AchievementDefinition::SetName(const char *source)
+void Fesl::AchievementManagerParameters::OfflineAwardId::SetId(const char *source)
 {
     if (source == 0)
     {
-        name[0] = 0;
+        id[0] = 0;
         return;
     }
-    strncpy(name, source, sizeof(name));
+    strncpy(id, source, sizeof(id));
 }
 
 // FUNCTION: 0x00437560
-void Fesl::AchievementDefinition::SetDescription(const char *s)
+void Fesl::AchievementManagerParameters::OfflineAwardId::SetGroup(const char *s)
 {
-    copyAwardString(description, s);
+    copyAwardString(group, s);
 }
 
 // FUNCTION: 0x00437580

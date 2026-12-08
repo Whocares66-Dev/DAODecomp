@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 namespace Graphics { class IBaseObject; }
+class AnimationEvent;
 class CCObject;
 
 namespace GraphicsStructures
@@ -38,13 +39,13 @@ class VfxManager
                             Graphics::IBaseObject *ownerModel); // 0x0079D690
     CCVisualEffect *Find(unsigned int id);     // 0x0079D780
     void StartHeldEffect(unsigned int handle); // 0x0079D810
-    bool DetonateEmitter(void *event);         // 0x0079D850
+    bool DetonateEmitter(AnimationEvent *event); // 0x0079D850
     void FinishPlacement(CCVisualEffect **effectHolder, unsigned int ownerId, bool loaded,
                          Graphics::IBaseObject *crustTarget);                                                               // 0x0079D9F0
     void LoadAndPlace(CCVisualEffect **effectHolder, VisualEffectParams *descriptor, Graphics::IBaseObject *crustTarget, float size); // 0x0079DB90
     void DestroyEffect(CCVisualEffect *effect);                                                            // 0x0079DF10
     void DestroyAllEffects();                                                                              // 0x0079E0B0
-    bool DestroyEffectIfFinished(void *message);                                                           // 0x0079E3A0
+    bool DestroyEffectIfFinished(AnimationEvent *event);                                                         // 0x0079E3A0
     bool StopEffect(CCVisualEffect *effect, bool immediate);                                               // 0x0079E3E0
     void ReleaseListedEffects();                                                                           // 0x0079E460
     void CollectEffectsOfObject(unsigned int objectId,
@@ -56,7 +57,7 @@ class VfxManager
     CCVisualEffect *CreateEffect(VisualEffectParams *descriptor, int heldMode, const Math::Vector4f *pos,
                                  const Math::Vector4f *dir,
                                  Graphics::IBaseObject * crustTarget);                        // 0x0079E8A0
-    bool HandleAnimationEvent(void *event);                               // 0x0079EAA0
+    bool HandleAnimationEvent(AnimationEvent *event);                         // 0x0079EAA0
     bool OnAnimationEvent8(void *event);                                  // 0x0091FC50 (folded Stub::ReturnFalse_4)
     void Remove(unsigned int id, bool flag);                              // 0x0079EAE0
     void DispatchAnimationEvents();                                       // 0x0079EB00
