@@ -622,8 +622,8 @@ int ClientScriptCommand::CONSOLECOMMAND(int commandId, int parameterCount)
 // FUNCTION: 0x006D2950
 int ClientScriptCommand::UNEQUIPITEM(int commandId, int parameterCount)
 {
-    void *obj;
-    int r = g_VirtualMachine->StackPopObject((int *)&obj);
+    int obj;
+    int r = g_VirtualMachine->StackPopObject(&obj);
     return r != 0 ? 0 : VMError::StackUnderflow;
 }
 
@@ -798,8 +798,8 @@ int ClientScriptCommand::RANDOM(int id, int nArgs)
 int ClientScriptCommand::OBJECTTOSTRING(int id, int nArgs)
 {
     ECBase::ECString s;
-    void *obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     ECBase::ECString::Format(&s, L"%x", obj);
     if (g_VirtualMachine->StackPushString(&s) == 0)
@@ -1264,9 +1264,9 @@ int ClientScriptCommand::EQUIPITEM(int id, int nArgs)
 // FUNCTION: 0x006D3E10
 int ClientScriptCommand::GETISOBJECTVALID(int id, int nArgs)
 {
-    void *obj;
+    int obj;
     int found = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     if (g_clientExoApp->GetGameObjectById((int)obj) != 0)
         found = 1;
@@ -1848,9 +1848,9 @@ int ClientScriptCommand::GETARRAYSIZE(int commandId, int argumentCount)
 // FUNCTION: 0x006D59E0
 int ClientScriptCommand::GETISVISIBLE(int commandId, int argumentCount)
 {
-    void *obj;
+    int obj;
     int visible = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCObject *o = g_clientExoApp->GetObjectById((unsigned int)obj);
     if (o != 0)
@@ -2227,8 +2227,8 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
 // FUNCTION: 0x006D67A0
 int ClientScriptCommand::SETOBJECTACTIVE(int id, int nArgs)
 {
-    unsigned int objectId;
-    if (!g_VirtualMachine->StackPopObject((int *)&objectId))
+    int objectId;
+    if (!g_VirtualMachine->StackPopObject(&objectId))
         return VMError::StackUnderflow;
     int active = 0;
     if (nArgs >= 2 && !g_VirtualMachine->StackPopInteger(&active))
@@ -2707,9 +2707,9 @@ int ClientScriptCommand::SETPLACEABLESTATE(int commandId, int argumentCount)
 // FUNCTION: 0x006D7920
 int ClientScriptCommand::GETPLACEABLESTATE(int commandId, int argumentCount)
 {
-    void *obj;
+    int obj;
     int result = -1;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCPlaceable *p = g_clientExoApp->GetPlaceableById((int)obj);
     if (p != 0)
@@ -2798,8 +2798,8 @@ int ClientScriptCommand::ENGINE_SETIMMORTAL(int commandId, int argumentCount)
 int ClientScriptCommand::GETPLACEABLETREASURERANK(int commandId, int argumentCount)
 {
     int value = 0;
-    void *obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCPlaceable *p = g_clientExoApp->GetPlaceableById((unsigned int)obj);
     if (p != 0)
@@ -2810,9 +2810,9 @@ int ClientScriptCommand::GETPLACEABLETREASURERANK(int commandId, int argumentCou
 // FUNCTION: 0x006D7BE0
 int ClientScriptCommand::GETOBJECTVISIBILITY(int commandId, int argumentCount)
 {
-    void *obj;
+    int obj;
     int visible = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCObject *o = g_clientExoApp->GetObjectById((unsigned int)obj);
     if (o != 0)
@@ -2875,8 +2875,8 @@ int ClientScriptCommand::SETTACTICENTRY(int commandId, int argumentCount)
 // FUNCTION: 0x006D7DE0
 int ClientScriptCommand::SETPRIMARYCONTROLLED(int commandId, int argumentCount)
 {
-    void *obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
@@ -2896,9 +2896,9 @@ int ClientScriptCommand::SETPRIMARYCONTROLLED(int commandId, int argumentCount)
 // FUNCTION: 0x006D7E60
 int ClientScriptCommand::GETCREATUREBODYBAG(int commandId, int argumentCount)
 {
-    void *obj;
+    int obj;
     unsigned int id = 0xffffffff;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCCreature *c = g_clientExoApp->GetCreatureById((unsigned int)obj);
     if (c != 0)
@@ -2926,9 +2926,9 @@ int ClientScriptCommand::GETOBJECTTYPE(int commandId, int argumentCount)
 // FUNCTION: 0x006D7F30
 int ClientScriptCommand::GETPLACEABLEBASETYPE(int commandId, int argumentCount)
 {
-    void *obj;
+    int obj;
     unsigned int result = ScriptConst::PLACEABLE_TYPE_INVALID;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCPlaceable *p = g_clientExoApp->GetPlaceableById((int)obj);
     if (p != 0)
@@ -2952,9 +2952,9 @@ int ClientScriptCommand::GETBASEITEMTYPE(int commandId, int argumentCount)
 // FUNCTION: 0x006D8000
 int ClientScriptCommand::GETCREATURETREASURECATEGORY(int commandId, int argumentCount)
 {
-    void *obj;
+    int obj;
     int value = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCCreature *creature = g_clientExoApp->GetCreatureById((int)obj);
     if (creature != 0)
@@ -2966,8 +2966,8 @@ int ClientScriptCommand::GETCREATURETREASURECATEGORY(int commandId, int argument
 int ClientScriptCommand::GETPLACEABLETREASURECATEGORY(int commandId, int argumentCount)
 {
     int value = 0;
-    void *obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCPlaceable *placeable = g_clientExoApp->GetPlaceableById((unsigned int)obj);
     if (placeable != 0)
@@ -2979,9 +2979,9 @@ int ClientScriptCommand::GETPLACEABLETREASURECATEGORY(int commandId, int argumen
 // FUNCTION: 0x006D80C0
 int ClientScriptCommand::GETCREATURERACIALTYPE(int commandId, int argumentCount)
 {
-    void *obj;
+    int obj;
     int racial = -1;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CGameObject *go = g_clientExoApp->GetGameObjectById((int)obj);
     if (go != 0)
@@ -3190,8 +3190,8 @@ int ClientScriptCommand::GETCONTROLLEDCHARACER(int commandId, int argumentCount)
 // FUNCTION: 0x006D8810
 int ClientScriptCommand::PERFORMDIALOG(int commandId, int argumentCount)
 {
-    void *obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     ECBase::ECString text;
     if (g_VirtualMachine->StackPopString(&text) == 0)
@@ -3289,8 +3289,8 @@ int ClientScriptCommand::FLOATTOSTRING(int commandId, int argumentCount)
 int ClientScriptCommand::ISHOSTILETOPLAYER(int commandId, int argumentCount)
 {
     int value = 0;
-    void *obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCCreature *creature = g_clientExoApp->GetCreatureById((unsigned int)obj);
     if (creature != 0)
@@ -3547,9 +3547,9 @@ int ClientScriptCommand::GETCREATURERANK(int commandId, int argumentCount)
 // FUNCTION: 0x006D95E0
 int ClientScriptCommand::GETMONEY(int commandId, int argumentCount)
 {
-    void *obj;
+    int obj;
     int value = 0;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CGameObject *go = g_clientExoApp->GetGameObjectById((int)obj);
     if (go == 0)
@@ -3633,8 +3633,8 @@ int ClientScriptCommand::FIREPROJECTILE(int commandId, int argumentCount)
 int ClientScriptCommand::GETITEMVALUE(int commandId, int argumentCount)
 {
     int value = 0;
-    void *obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCItem *item = g_clientExoApp->GetItemById((unsigned int)obj);
     if (item != 0)
@@ -3745,10 +3745,10 @@ int ClientScriptCommand::GETARMOUR(int commandId, int argumentCount)
 // FUNCTION: 0x006D9E10
 int __stdcall CClientVirtualMachineCommands::PopCreaturePropertyValue(float *out)
 {
-    unsigned int objectId;
+    int objectId;
     int level;
     int type;
-    if (!g_VirtualMachine->StackPopObject((int *)(&objectId)))
+    if (!g_VirtualMachine->StackPopObject(&objectId))
         return -0x27f;
     if (!g_VirtualMachine->StackPopInteger(&level))
         return -0x27f;
@@ -3808,8 +3808,8 @@ template <class T> static __forceinline typename std::list<T>::size_type CallLis
 int ClientScriptCommand::GETCOMMANDQUEUESIZE(int commandId, int argumentCount)
 {
     unsigned int value = 0;
-    void *obj;
-    if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     CCObject *target = g_clientExoApp->GetObjectById((unsigned int)obj);
     if (target != 0)
@@ -3900,11 +3900,11 @@ int CClientVirtualMachineCommands::AddCommand(int a, int paramCount)
     Command *local_14 = 0;
     int local_10 = -1;
     CSCommandHandler *pCVar1 = g_clientExoApp->aiMaster->commandHandler;
-    unsigned int local_c;
+    int local_c;
     int local_8;
     int local_4;
 
-    if (g_VirtualMachine->StackPopObject((int *)&local_c) == 0)
+    if (g_VirtualMachine->StackPopObject(&local_c) == 0)
     {
         return -0x27f;
     }
@@ -4110,8 +4110,8 @@ int ClientScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCou
 // FUNCTION: 0x006DAA60
 int ClientScriptCommand::GETPARTYLIST(int commandId, int argumentCount)
 {
-    void *popped;
-    if (g_VirtualMachine->StackPopObject((int *)&popped) == 0)
+    int popped;
+    if (g_VirtualMachine->StackPopObject(&popped) == 0)
         return VMError::StackUnderflow;
     ECBase::ECDynArray<unsigned int> ids;
     CCPlayer *player = g_clientExoApp->player;
