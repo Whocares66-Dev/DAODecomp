@@ -21,7 +21,7 @@ namespace GUI
 class GUILoading : public GUI::GUIScene
 {
   public:
-    DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
+    DAO_DECLARE_CLASS_INFO_GUARDED(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00728620
     {
         return StaticClassInfo();
