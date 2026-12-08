@@ -800,7 +800,7 @@ float *CameraRig::GetOrbitPlace(float *out)
         float x, y, z, w;
     } local40, local30, local20;
     void *v = OrbitFarOffset(&local30);
-    float *p = (float *)Vector3::FromSphericalVector((Math::Vector4f *)&local40, v);
+    float *p = &Vector3::FromSphericalVector((Math::Vector4f *)&local40, (const Math::Vector4f *)v)->x;
     float *q = static_cast<float *>(GetOrbitCentre(&local20));
     *(__m128 *)out = _mm_add_ps(*(__m128 *)p, *(__m128 *)q);
     return out;

@@ -206,7 +206,7 @@ float __cdecl Math::Vector4f::Dot4(const Vector4f &a, const Vector4f &b)
 
 // From src/Core/0x004D4990_Vector3_FromSpherical.cpp
 // FUNCTION: 0x004D4990
-void *Vector3::FromSpherical(void *out, float r, float a, float b)
+Math::Vector4f *Vector3::FromSpherical(Math::Vector4f *out, float r, float a, float b)
 {
     __declspec(align(16)) float t[4];
     float cosA;
@@ -215,19 +215,17 @@ void *Vector3::FromSpherical(void *out, float r, float a, float b)
     float cosB;
     DAO_SinCos(a, &sinA, &cosA);
     DAO_SinCos(b, &sinB, &cosB);
-    Vector3 *v = (Vector3 *)out;
-    v->x = cosA * r * sinB;
-    v->y = sinA * r * sinB;
-    v->z = r * cosB;
+    out->x = cosA * r * sinB;
+    out->y = sinA * r * sinB;
+    out->z = r * cosB;
     t[0] = 0.0f;
     return out;
 }
 
 // From src/Core/0x004D4A10_Vector3_FromSphericalVector.cpp
 // FUNCTION: 0x004D4A10
-void *Vector3::FromSphericalVector(void *out, void *v)
+Math::Vector4f *Vector3::FromSphericalVector(Math::Vector4f *out, const Math::Vector4f *src)
 {
-    Vector3 *src = (Vector3 *)v;
     FromSpherical(out, src->x, src->y, src->z);
     return out;
 }
