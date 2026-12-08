@@ -58,11 +58,11 @@ float PartyFollow::GetSlotLength(int slot)
     float result = 5.0f;
     if (slot < 11)
     {
-        float *p = s_walkFormation[slot];
+        const FormationRow &p = s_walkFormation[slot];
         Math::Vector4f pos;
-        pos.x = p[0];
-        pos.y = p[1];
-        pos.z = p[2];
+        pos.x = p.x;
+        pos.y = p.y;
+        pos.z = p.z;
         Math::Vector4f zero;
         zero.x = 0.0f;
         zero.y = 0.0f;
@@ -106,38 +106,36 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
     Math::Vector4f &leaderPosV = *reinterpret_cast<Math::Vector4f *>(leaderPos);
     Math::Vector4f &leaderDirV = *reinterpret_cast<Math::Vector4f *>(leaderDir);
     Math::Vector4f *outV = reinterpret_cast<Math::Vector4f *>(out);
-    // SlotOffsetLocation (0x00A38A40) takes a formation offset row (float[4]) as ecx, not a
-    // PartyFollow instance; the cast reflects its address-library placement on PartyFollow.
     if (arrival == 0)
     {
         switch (g_debugPartyFollowFormation)
         {
         case 1:
             *(Pathfinding::Vector4f *)out =
-                ((PartyFollow *)s_formationTight1[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
+                s_formationTight1[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         case 2:
             *(Pathfinding::Vector4f *)out =
-                ((PartyFollow *)s_formationTight2[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
+                s_formationTight2[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         case 3:
             *(Pathfinding::Vector4f *)out =
-                ((PartyFollow *)s_formationTight3[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
+                s_formationTight3[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         case 4:
             *(Pathfinding::Vector4f *)out =
-                ((PartyFollow *)s_arrivalFormation[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
+                s_arrivalFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         default:
             *(Pathfinding::Vector4f *)out =
-                ((PartyFollow *)s_walkFormation[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
+                s_walkFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         }
     }
     else
     {
         *(Pathfinding::Vector4f *)out =
-            ((PartyFollow *)s_arrivalFormation[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
+            s_arrivalFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
     }
 
     if (movement != 0)
@@ -501,28 +499,28 @@ PartyFollow::~PartyFollow()
 {
 }
 
-float PartyFollow::s_walkFormation[11][4] = {
+PartyFollow::FormationRow PartyFollow::s_walkFormation[11] = {
     {-1.5f, -1.0f, 0.0f, 0.0f}, {1.5f, -1.0f, 0.0f, 0.0f},  {0.0f, -2.5f, 0.0f, 0.0f}, {-1.5f, -4.0f, 0.0f, 0.0f},
     {1.5f, -4.0f, 0.0f, 0.0f},  {-3.0f, -2.0f, 0.0f, 0.0f}, {3.0f, -2.0f, 0.0f, 0.0f}, {-1.0f, -3.0f, 0.0f, 0.0f},
     {1.0f, -3.0f, 0.0f, 0.0f},  {-3.5f, -1.0f, 0.0f, 0.0f}, {3.5f, -1.0f, 0.0f, 0.0f}};
 
-float PartyFollow::s_arrivalFormation[11][4] = {
+PartyFollow::FormationRow PartyFollow::s_arrivalFormation[11] = {
     {-1.0f, -0.5f, 0.0f, 0.0f}, {1.0f, -0.5f, 0.0f, 0.0f},  {0.0f, -1.0f, 0.0f, 0.0f}, {-2.0f, -1.0f, 0.0f, 0.0f},
     {2.0f, -1.0f, 0.0f, 0.0f},  {-3.0f, -1.0f, 0.0f, 0.0f}, {3.0f, -1.0f, 0.0f, 0.0f}, {-1.0f, -2.0f, 0.0f, 0.0f},
     {1.0f, -2.0f, 0.0f, 0.0f},  {-3.0f, -2.0f, 0.0f, 0.0f}, {3.0f, -2.0f, 0.0f, 0.0f}};
 
-float PartyFollow::s_formationTight1[11][4] = {
+PartyFollow::FormationRow PartyFollow::s_formationTight1[11] = {
     {-1.38f, -0.88f, 0.0f, 0.0f}, {1.38f, -0.88f, 0.0f, 0.0f}, {0.0f, -2.13f, 0.0f, 0.0f},
     {-1.63f, -3.25f, 0.0f, 0.0f}, {1.63f, -3.25f, 0.0f, 0.0f}, {-3.0f, -1.75f, 0.0f, 0.0f},
     {3.0f, -1.75f, 0.0f, 0.0f},   {-1.0f, -2.75f, 0.0f, 0.0f}, {1.0f, -2.75f, 0.0f, 0.0f},
     {-3.38f, -1.25f, 0.0f, 0.0f}, {3.38f, -1.25f, 0.0f, 0.0f}};
 
-float PartyFollow::s_formationTight2[11][4] = {
+PartyFollow::FormationRow PartyFollow::s_formationTight2[11] = {
     {-1.25f, -0.75f, 0.0f, 0.0f}, {1.25f, -0.75f, 0.0f, 0.0f}, {0.0f, -1.75f, 0.0f, 0.0f}, {-1.75f, -2.5f, 0.0f, 0.0f},
     {1.75f, -2.5f, 0.0f, 0.0f},   {-3.0f, -1.5f, 0.0f, 0.0f},  {3.0f, -1.5f, 0.0f, 0.0f},  {-1.0f, -2.5f, 0.0f, 0.0f},
     {1.0f, -2.5f, 0.0f, 0.0f},    {-3.25f, -1.5f, 0.0f, 0.0f}, {3.25f, -1.5f, 0.0f, 0.0f}};
 
-float PartyFollow::s_formationTight3[11][4] = {
+PartyFollow::FormationRow PartyFollow::s_formationTight3[11] = {
     {-1.13f, -0.63f, 0.0f, 0.0f}, {1.13f, -0.63f, 0.0f, 0.0f}, {0.0f, -1.38f, 0.0f, 0.0f},
     {-1.88f, -1.75f, 0.0f, 0.0f}, {1.88f, -1.75f, 0.0f, 0.0f}, {-3.0f, -1.25f, 0.0f, 0.0f},
     {3.0f, -1.25f, 0.0f, 0.0f},   {-1.0f, -2.25f, 0.0f, 0.0f}, {1.0f, -2.25f, 0.0f, 0.0f},

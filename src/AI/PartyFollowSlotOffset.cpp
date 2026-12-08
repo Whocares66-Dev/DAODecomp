@@ -6,11 +6,10 @@
 #include <math.h>
 #include <xmmintrin.h>
 
-// Note: `this` (ECX) at runtime is a 4-float formation row (e.g. s_walkFormation[slot]), not a PartyFollow instance.
 // FUNCTION: 0x00A38A40
-Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, const Math::Vector4f &leaderDir)
+Math::Vector4f PartyFollow::FormationRow::SlotOffsetLocation(const Math::Vector4f &leaderPos, const Math::Vector4f &leaderDir)
 {
-    const float *offset = slotLength;
+    const float *offset = &x;
     Math::Vector4f result;
     Math::Vector4f *out = &result;
     out->x = leaderPos.x;
