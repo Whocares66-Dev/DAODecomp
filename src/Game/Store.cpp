@@ -25,6 +25,7 @@
 #include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
+#include "IGUISystem.h"
 #include "CExoGFF.h"
 #include "CResRef.h"
 #include "ResRef.h"
@@ -431,8 +432,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
 bool Store::HandleMessage(const ::OpenStoreMessage &message)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"Store", this);
-    Messages::Send(&SetFullScreenGUIMessage(L"Store"),
-                   reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
+    Messages::Send(&SetFullScreenGUIMessage(L"Store"), g_clientExoApp->GetGUISystem());
     return true;
 }
 
@@ -848,7 +848,7 @@ bool Store::BuyItem(CCCreature *creature, CCItem *item, int count)
                     }
                     Messages::Send(
                         &GUI::InvokeCallbackMessage(L"Store", L"Store.FlashFullOverlay", *removed.message.GetText()),
-                        reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
+                        g_clientExoApp->GetGUISystem());
                 }
             }
             return *(&removed.success);

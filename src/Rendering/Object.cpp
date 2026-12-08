@@ -2846,14 +2846,13 @@ bool GraphicsStructures::Object::SetAnimationNodeSpeed(const ECBase::ECString *t
 // From src/Rendering/0x00546F40_GraphicsStructures_Object_SeekAnimationNode.cpp
 // FUNCTION: 0x00546F40
 bool GraphicsStructures::Object::SeekAnimationNode(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
-                                                   float time, int flag)
+                                                   float time, bool flag)
 {
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
         const wchar_t *name = nodeName->c_str();
-        typedef bool(__thiscall * SeekFn)(Animation::ModelAnimationTree *, const void *, float, int);
-        return (*reinterpret_cast<SeekFn **>(tree))[0x3C / 4](tree, name, time, flag);
+        return tree->Seek(name, time, flag);
     }
     return false;
 }
@@ -2928,13 +2927,12 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightEased(const ECBase::ECStr
 // src/Rendering/0x00547130_GraphicsStructures_Object_SetAnimationNodeWeightCurve.cpp
 // FUNCTION: 0x00547130
 bool GraphicsStructures::Object::SetAnimationNodeWeightCurve(const ECBase::ECString *treeName,
-                                                             const ECBase::ECString *nodeName, float *a, unsigned int b)
+                                                             const ECBase::ECString *nodeName, float *a, bool b)
 {
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {
-        typedef bool(__thiscall * SetCurveFn)(Animation::ModelAnimationTree *, const wchar_t *, float *, unsigned int);
-        return (*reinterpret_cast<SetCurveFn **>(tree))[0x18 / 4](tree, nodeName->c_str(), a, b);
+        return tree->SetWeightCurve(nodeName->c_str(), a, b);
     }
     return false;
 }

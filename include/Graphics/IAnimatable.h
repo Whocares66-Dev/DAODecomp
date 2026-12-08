@@ -60,7 +60,7 @@ class IAnimatable
     virtual void SetAnimationScaleVector(const Math::Vector4f *scale) = 0; // slot 12, 0x0054F7C0
     virtual int *GetAnimationScaleVector() = 0;                            // slot 13, 0x0054F7E0
     virtual bool SeekAnimationNode(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float time,
-                                   int flag) = 0; // slot 14, 0x00546F40
+                                   bool flag) = 0; // slot 14, 0x00546F40
     virtual float GetAnimationNodeTime(const ECBase::ECString *treeName,
                                        const ECBase::ECString *nodeName) = 0; // slot 15, 0x00546F90
     virtual bool PlayAnimationNodes(ECBase::ECString *treeName, ECBase::ECDynArray<ECBase::ECString> *nodeNames,
@@ -72,8 +72,9 @@ class IAnimatable
                                         float second) = 0; // slot 18, 0x00547090
     virtual bool SetAnimationNodeWeightEased(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float weight,
                                              float second) = 0; // slot 19, 0x005470E0
-    virtual bool SetAnimationNodeWeightCurve(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float * a,
-                                             unsigned int b) = 0; // slot 20, 0x00547130
+    virtual bool SetAnimationNodeWeightCurve(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
+                                             float *a,
+                                             bool b) = 0; // slot 20, 0x00547130
     virtual float GetAnimationNodeWeight(const ECBase::ECString *treeName,
                                          const ECBase::ECString &nodeName) = 0; // slot 21, 0x005471C0
     virtual bool SetAnimationNodeNotifyTime(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,

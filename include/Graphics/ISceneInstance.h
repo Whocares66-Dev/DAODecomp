@@ -83,6 +83,7 @@ class ISceneInstance
     bool IsActive();
     void ClearDrawFlag();
     void SetFocusObject(IRoomLayout *);
+    void SetLayout(EC::ChunkManager *chunkManager); // 0x00537F80 (ChunkManager::Initialize 0x005C9721)
     bool ObjectLacksFlag0x100(IBaseObject *, void *);
     void SetObjectDetached(IBaseObject *, int);
     void SetCutoff(float, bool);

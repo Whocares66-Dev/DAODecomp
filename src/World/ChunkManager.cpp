@@ -722,7 +722,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
     _mm_store_ps(&field520.x, zero.v);
     listener4E4 = 0;
-    reinterpret_cast<GameModeLoadingState *>(this->scene)->SetGameLoadStep(reinterpret_cast<int>(this));
+    this->scene->SetLayout(this);
     int type = layoutType;
     if (type == 1)
     {

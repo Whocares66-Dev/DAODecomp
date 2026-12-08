@@ -132,7 +132,7 @@ class Object : public Graphics::IAnimatable,
     virtual void SetAnimationScaleVector(const Math::Vector4f *scale); // slot 12, 0x0054F7C0
     virtual int *GetAnimationScaleVector();                            // slot 13, 0x0054F7E0
     virtual bool SeekAnimationNode(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float time,
-                                   int flag); // slot 14, 0x00546F40
+                                   bool flag); // slot 14, 0x00546F40
     virtual float GetAnimationNodeTime(const ECBase::ECString *treeName,
                                        const ECBase::ECString *nodeName); // slot 15, 0x00546F90
     virtual bool PlayAnimationNodes(ECBase::ECString *treeName, ECBase::ECDynArray<ECBase::ECString> *nodeNames,
@@ -148,7 +148,7 @@ class Object : public Graphics::IAnimatable,
                                              float second); // slot 19, 0x005470E0
     virtual bool SetAnimationNodeWeightCurve(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
                                              float *a,
-                                             unsigned int b); // slot 20, 0x00547130
+                                             bool b); // slot 20, 0x00547130
     virtual float GetAnimationNodeWeight(const ECBase::ECString *treeName,
                                          const ECBase::ECString &nodeName); // slot 21, 0x005471C0
     virtual bool SetAnimationNodeNotifyTime(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,

@@ -2885,11 +2885,7 @@ void OnlineFeatures::RequestTermsOfService()
                 static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf1C(p6D14, str6C20.ToNarrow().c_str());
                 static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())
                     ->vf00()
-                    ->SendRequest(p6D14,
-                                  reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
-                                  reinterpret_cast<TransactorImpl::DefinitionCallback>(
-                                      &OnlineFeatures::OnTermsOfServiceDownloaded),
-                                  0, 10000);
+                    ->SendRequest(p6D14, this, &OnlineFeatures::OnTermsOfServiceDownloaded, 0, 10000);
             }
         }
     }
@@ -3523,10 +3519,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         {
             static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
                 ->vf00()
-                ->SendRequest(
-                    p6D0C, reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
-                    reinterpret_cast<TransactorImpl::DefinitionCallback>(&OnlineFeatures::FormatFeslResultError), 0,
-                    10000);
+                ->SendRequest(p6D0C, this, &OnlineFeatures::FormatFeslResultError, 0, 10000);
             return true;
         }
         GetFeslErrorText(p6D0C->GetStatus(), 0, 0);
@@ -3536,7 +3529,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
 
 // From src/Online/0x0047FA60_OnlineFeatures_OnStatisticReceived.cpp
 // FUNCTION: 0x0047FA60
-void OnlineFeatures::OnStatisticReceived(Fesl::TxnPacket *result, void *userData)
+void OnlineFeatures::OnStatisticReceived(Fesl::TxnPacket *result, int)
 {
     Fesl::TxnPacket *statResult = result;
     if (!statResult->HasError())
@@ -3921,10 +3914,7 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         {
             static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
                 ->vf00()
-                ->SendRequest(
-                    p6D0C, reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
-                    reinterpret_cast<TransactorImpl::DefinitionCallback>(&OnlineFeatures::OnStatisticReceived), 0,
-                    10000);
+                ->SendRequest(p6D0C, this, &OnlineFeatures::OnStatisticReceived, 0, 10000);
             return true;
         }
         GetFeslErrorText(p6D0C->GetStatus(), 0, 0);

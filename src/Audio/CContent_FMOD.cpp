@@ -19,7 +19,7 @@
 #include "ECFileAccess/FileAccess.h"
 #include "ECLog.h"
 #include "EngineServices.h"
-#include "Settings.h"
+#include "SoundSettings.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 namespace EclipsePrivate
@@ -3861,7 +3861,7 @@ EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBas
     ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", line, 0x15, message)
 
 // FUNCTION: 0x005C54B0
-bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, void *extra)
+bool EclipsePrivate::CContentRenderer_FMOD::Init(SoundSettings *settings, bool flag, void *extra)
 {
     void *output = extra;
     FMOD_Memory_Initialize(0, 0, FMODMemoryAllocCallback, FMODMemoryReallocCallback, FMODMemoryFreeCallback,
@@ -3891,11 +3891,11 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
     FMOD_CAPS caps;
     FMOD_SPEAKERMODE speaker = FMOD_SPEAKERMODE_STEREO;
     FMOD_RESULT result = g_fmodSystem->getDriverCaps(0, &caps, 0, 0, &speaker);
-    if (settings->forceStereo)
+    if (settings->output.forceStereo)
         speaker = FMOD_SPEAKERMODE_STEREO;
     if (result == FMOD_OK)
     {
-        if (speaker == FMOD_SPEAKERMODE_7POINT1 && settings->limitSurroundTo51)
+        if (speaker == FMOD_SPEAKERMODE_7POINT1 && settings->output.limitSurroundTo51)
             speaker = FMOD_SPEAKERMODE_5POINT1;
         if (g_fmodSystem->setSpeakerMode(speaker) == FMOD_OK)
             speakerMode = speaker;
@@ -3918,33 +3918,33 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
         else if (settings->usePcm16SoftwareOutput)
             g_fmodSystem->setSoftwareFormat(48000, FMOD_SOUND_FORMAT_PCM16, 0, 0, FMOD_DSP_RESAMPLER_CUBIC);
     }
-    g_fmodSystem->setSoftwareChannels(settings->softwareChannels);
+    g_fmodSystem->setSoftwareChannels(settings->output.softwareChannels);
     g_fmodEventSystem->setPluginPath(0);
-    if (settings->streamBufferBytes >= 0x2000)
-        g_fmodSystem->setStreamBufferSize(settings->streamBufferBytes, FMOD_TIMEUNIT_RAWBYTES);
+    if (settings->output.streamBufferBytes >= 0x2000)
+        g_fmodSystem->setStreamBufferSize(settings->output.streamBufferBytes, FMOD_TIMEUNIT_RAWBYTES);
     FMOD_ADVANCEDSETTINGS advanced;
     memset(&advanced, 0, sizeof(advanced));
     advanced.cbsize = sizeof(advanced);
-    advanced.maxADPCMcodecs = settings->maxAdpcmCodecs;
-    advanced.maxMPEGcodecs = settings->maxMpegCodecs;
+    advanced.maxADPCMcodecs = settings->output.maxAdpcmCodecs;
+    advanced.maxMPEGcodecs = settings->output.maxMpegCodecs;
     advanced.eventqueuesize = 0x400;
     advanced.defaultDecodeBufferSize = 0xc80;
     g_fmodSystem->setAdvancedSettings(&advanced);
     if (g_fmodSystem->setOutput(FMOD_OUTPUTTYPE_DSOUND) != FMOD_OK)
         output = 0;
-    result = g_fmodEventSystem->init(settings->maxEventChannels,
+    result = g_fmodEventSystem->init(settings->output.maxEventChannels,
                                      FMOD_INIT_SOFTWARE_OCCLUSION | FMOD_INIT_VOL0_BECOMES_VIRTUAL, output,
                                      FMOD_EVENT_INIT_NORMAL);
     if (result == FMOD_ERR_OUTPUT_ALLOCATED)
     {
         g_fmodSystem->setSoftwareFormat(48000, FMOD_SOUND_FORMAT_PCM16, 0, 0, FMOD_DSP_RESAMPLER_LINEAR);
-        result = g_fmodEventSystem->init(settings->maxEventChannels, FMOD_INIT_SOFTWARE_OCCLUSION, output,
+        result = g_fmodEventSystem->init(settings->output.maxEventChannels, FMOD_INIT_SOFTWARE_OCCLUSION, output,
                                          FMOD_EVENT_INIT_NORMAL);
         if (result == FMOD_ERR_OUTPUT_ALLOCATED)
         {
             g_fmodSystem->setSpeakerMode(FMOD_SPEAKERMODE_STEREO);
             speakerMode = FMOD_SPEAKERMODE_STEREO;
-            result = g_fmodEventSystem->init(settings->maxEventChannels, FMOD_INIT_SOFTWARE_OCCLUSION, output,
+            result = g_fmodEventSystem->init(settings->output.maxEventChannels, FMOD_INIT_SOFTWARE_OCCLUSION, output,
                                              FMOD_EVENT_INIT_NORMAL);
         }
     }

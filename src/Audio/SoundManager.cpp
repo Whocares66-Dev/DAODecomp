@@ -2052,7 +2052,7 @@ SoundEventInstance::~SoundEventInstance()
         SoundManager::Get()->UnloadProject(&projectName, 0);
 }
 
-static inline SoundManager::SoundSettings GetSoundSettings(SoundManager *manager)
+static inline SoundSettings GetSoundSettings(SoundManager *manager)
 {
     return manager->settings;
 }
@@ -2210,7 +2210,7 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
             projectName = project;
         }
         {
-            SoundManager::SoundSettings settings = GetSoundSettings(SoundManager::Get());
+            SoundSettings settings = GetSoundSettings(SoundManager::Get());
             const int limit = settings.listener.maxAmbientVoices;
             if (limit >= 0 && content->IsAmbientVO(name) && SoundManager::Get()->ambientVoicesPlaying >= limit)
                 return false;
@@ -2258,7 +2258,7 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
 
 typedef WStringMap<CategoryDuckingEvent *> CategoryMap;
 
-static inline const SoundManager::SoundSettings &Settings(const SoundManager *manager)
+static inline const SoundSettings &Settings(const SoundManager *manager)
 {
     return manager->settings;
 }
@@ -2277,7 +2277,6 @@ inline void *operator new(size_t, unsigned char *p, FindResultPlacementTag)
 // FUNCTION: 0x005BAC80
 bool SoundEventInstance::Start(bool startPaused, bool cutsceneScale)
 {
-    typedef SoundManager::SoundSettings SoundSettings;
     // VC8 copies the contiguous settings block before OnStart.
     float settingsSnapshot[sizeof(SoundSettings) / sizeof(float)];
     if (content != 0)
@@ -3242,7 +3241,7 @@ bool SoundManager::Initialize(bool a, bool b, void *c)
         projects = new SoundProjectMap();
     }
     // The renderer reads its settings from the contiguous option fields.
-    if (!renderer->Init(reinterpret_cast<class ::Settings *>(&settings), a, c))
+    if (!renderer->Init(&settings, a, c))
     {
         Shutdown();
         goto LAB_end;

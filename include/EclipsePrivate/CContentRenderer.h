@@ -12,7 +12,7 @@ namespace ECBase
 {
 class ECString;
 }
-class Settings;
+struct SoundSettings;
 
 namespace EclipsePrivate
 {
@@ -34,7 +34,7 @@ class CContentRenderer
         listenerUp.z = 0;
     }
     virtual ~CContentRenderer(); // slot 0, 0x005BDEF0
-    virtual bool Init(Settings *settings, bool flag,
+    virtual bool Init(SoundSettings *settings, bool flag,
                       void *extra); // slot 1, 0x005C54B0 (CContentRenderer_FMOD::Init, matched)
     virtual bool GetInitFlag();     /* new slot 2, not yet matched, named after
                                        EclipsePrivate::CContentRenderer_FMOD::GetInitFlag */
