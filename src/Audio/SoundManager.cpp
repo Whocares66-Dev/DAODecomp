@@ -2703,7 +2703,7 @@ bool SoundManager::EventExists(ECBase::ECString *name)
                 {
                     ECBase::PoolCharString d = sub.ToNarrow();
                     const char *dp = d.c_str();
-                    unsigned char buf[16];
+                    char buf[16];
                     int n = 0;
                     unsigned char c;
                     const unsigned char *p = pb;
@@ -2713,7 +2713,7 @@ bool SoundManager::EventExists(ECBase::ECString *name)
                         if (c == 0 || c == 0x3b)
                         {
                             buf[n] = 0;
-                            if (strcmp((const char *)buf, dp) == 0)
+                            if (strcmp(buf, dp) == 0)
                             {
                                 return true;
                             }
