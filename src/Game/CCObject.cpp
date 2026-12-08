@@ -3151,11 +3151,6 @@ static __forceinline Graphics::IBaseObject *CurrentModelOf(AnimModelLods *lods)
 
 // FUNCTION: 0x0069A130 CCObject::RunEventScript
 
-static __forceinline bool InputKeyDown(int key)
-{
-    return Input::Get()->IsDown(&key);
-}
-
 // FUNCTION: 0x0069A140
 CCObject::~CCObject()
 {
@@ -3430,8 +3425,8 @@ void CCObject::SetVisible(bool show)
     }
     UpdateFade();
     UpdatePlotMarker();
-    bool first = InputKeyDown(0x2d);
-    bool second = InputKeyDown(0x2d);
+    bool first = InputIsDown(0x2d);
+    bool second = InputIsDown(0x2d);
     UpdateInteractionMarker(first, second);
     ApplyShownInRoomFlag();
 }

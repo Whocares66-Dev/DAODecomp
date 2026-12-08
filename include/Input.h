@@ -71,3 +71,24 @@ class Input
     ECBase::ECHashMap<int, BindingList> map; // +0x10, 0x3C bytes: binding indices by input id (operator[]
                                              // 0x00892130)
 };
+
+// One input's state; the input id is a local copy (the members take its address).
+inline int InputInt(int key)
+{
+    return Input::Get()->IntValue(&key);
+}
+
+inline float InputFloat(int key)
+{
+    return Input::Get()->FloatValue(&key);
+}
+
+__forceinline bool InputIsDown(int key)
+{
+    return Input::Get()->IsDown(&key);
+}
+
+__forceinline Input::AxisPoint *InputAxisPair(Input::AxisPoint *out, int key)
+{
+    return Input::Get()->AxisPair(out, &key);
+}

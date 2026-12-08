@@ -25,21 +25,6 @@ inline void *operator new(unsigned int, Quaternion *p)
     return p;
 }
 
-inline float GetAxis(int key)
-{
-    return Input::Get()->FloatValue(&key);
-}
-
-inline int GetIntAxis(int key)
-{
-    return Input::Get()->IntValue(&key);
-}
-
-inline bool IsKeyDown(int key)
-{
-    return Input::Get()->IsDown(&key);
-}
-
 static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
     return game->platform;
@@ -134,9 +119,9 @@ void GameModeFlyCam::Leave(int arg)
 // FUNCTION: 0x0076D620
 int GameModeFlyCam::UpdateMouseLook()
 {
-    float yaw = -(float)GetIntAxis(0x1c) * 0.5;
-    float pitch = -(float)GetIntAxis(0x1d) * 0.5;
-    if (IsKeyDown(0x26))
+    float yaw = -(float)InputInt(0x1c) * 0.5;
+    float pitch = -(float)InputInt(0x1d) * 0.5;
+    if (InputIsDown(0x26))
     {
         FlyCamLookFrame look;
         EclipseGame::Get()->GetClientRect(&look.rect);
@@ -152,15 +137,15 @@ int GameModeFlyCam::UpdateMouseLook()
     else
     {
         int key = 0x24;
-        if (!IsKeyDown(key) && !IsKeyDown(0x25))
+        if (!InputIsDown(key) && !InputIsDown(0x25))
         {
             GetPlatform(EclipseGame::Get())->ReleaseCursor();
             return 1;
         }
         float speed = 1.0f;
-        if (IsKeyDown(0x22))
+        if (InputIsDown(0x22))
             speed = s_fastSpeedFactor;
-        if (IsKeyDown(0x23))
+        if (InputIsDown(0x23))
             speed = s_slowSpeedFactor;
         FlyCamMoveFrame move;
         move.dir.y = 0.0f;
@@ -169,9 +154,9 @@ int GameModeFlyCam::UpdateMouseLook()
         move.dir.x = move.temp.rate * yaw;
         if (pitch > 0.10000000149011612 || pitch < -0.10000000149011612)
         {
-            if (IsKeyDown(key))
+            if (InputIsDown(key))
                 move.dir.y = speed * 0.25 * pitch;
-            else if (IsKeyDown(0x25))
+            else if (InputIsDown(0x25))
                 move.dir.z = pitch * move.temp.rate;
         }
         CameraRig *__restrict rig = cameraRig;
@@ -246,8 +231,8 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
         cameraRig->SetOrientation(&motion.orientationCopy, 0.0f, 0);
     }
 
-    motion.yaw = GetAxis(0x29);
-    float fwd = GetAxis(0x2a);
+    motion.yaw = InputFloat(0x29);
+    float fwd = InputFloat(0x2a);
 
     motion.direction.x = 0.0f;
     motion.direction.y = 0.0f;

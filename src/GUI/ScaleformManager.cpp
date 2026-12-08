@@ -146,11 +146,6 @@ inline void ListXmlNames(ECResMan::NameList &names, const ECBase::ECString &ext)
     ECResMan::Manager()->ListNames(&names, &g_emptyString, const_cast<ECBase::ECString *>(&ext), 0, &g_emptyString);
 }
 
-static inline bool IsKeyDown(int key)
-{
-    return Input::Get()->IsDown(&key);
-}
-
 static inline void InsertMovie(DefaultSet<GuiMovie *, LayerLess> &movies, GuiMovie *movie)
 {
     movies.Insert(movie);
@@ -1326,9 +1321,9 @@ void GUI::ScaleformManager::SendMouseMoves()
     if (pressedMovie && pressedMovie->IsShown())
     {
         pressedMovie->SendMouseMove(&pt, true);
-        bool l = IsKeyDown(0x36);
-        bool m = IsKeyDown(0x37);
-        bool r = IsKeyDown(0x38);
+        bool l = InputIsDown(0x36);
+        bool m = InputIsDown(0x37);
+        bool r = InputIsDown(0x38);
         pressedMovie->SyncButtons(l, m, r, &pt);
         if (!l && !m && !r)
         {
@@ -1345,9 +1340,9 @@ void GUI::ScaleformManager::StartDragging(GuiMovie *movie)
     {
         Input::AxisPoint pos;
         MouseToViewport(&pos);
-        bool left = IsKeyDown(0x36);
-        bool middle = IsKeyDown(0x37);
-        bool right = IsKeyDown(0x38);
+        bool left = InputIsDown(0x36);
+        bool middle = InputIsDown(0x37);
+        bool right = InputIsDown(0x38);
         if (pressedMovie != 0)
         {
             pressedMovie->SyncButtons(left, middle, right, &pos);

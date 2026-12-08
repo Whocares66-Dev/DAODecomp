@@ -32,26 +32,6 @@ extern CClientOptions *g_ClientOptions;
 #define DAO_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define CLAMP(v, lo, hi) DAO_MIN(DAO_MAX(v, lo), hi)
 
-static inline int InputInt(int key)
-{
-    return Input::Get()->IntValue(&key);
-}
-
-static inline float InputFloat(int key)
-{
-    return Input::Get()->FloatValue(&key);
-}
-
-static inline bool InputIsDown(int key)
-{
-    return Input::Get()->IsDown(&key);
-}
-
-static inline Input::AxisPoint *InputAxisPair(Input::AxisPoint *out, int key)
-{
-    return Input::Get()->AxisPair(out, &key);
-}
-
 static inline void HoldCursor(EclipseGame *game)
 {
     game->platform->HoldCursor();
