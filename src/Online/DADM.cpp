@@ -906,6 +906,8 @@ template <> void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
     }
 }
 
+// FUNCTION: 0x004A68B0 ECBase::ECDynArray<ECBase::ECString>::Clear
+
 // FUNCTION: 0x004A69B0
 DADM::DADM()
     : state(1), isBusy(0), heartBeatSocket(-1), pendingPacketSize(0), hasPendingPacketSize(0),
