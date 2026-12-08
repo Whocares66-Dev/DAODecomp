@@ -504,8 +504,7 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(Graphics::Memo
     ObjectNode::CollectResourceFootprint(visitor);
     if (sp1C0.target != 0)
     {
-        void *obj = sp1C0.Get();
-        (*(void(__thiscall **)(void *, void *))(*(char **)obj + 0x10))(obj, visitor);
+        sp1C0.Get()->CollectResourceFootprint(visitor);
     }
     if (ptr1B8 != 0)
     {
