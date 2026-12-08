@@ -278,21 +278,6 @@ static void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
     shape->collisionMask = owner;
 }
 
-struct ShapeRange
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-};
-
-static ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-    shapes->GetRange(&first, &last);
-    ShapeRange result = {first, last};
-    return result;
-}
-
 namespace GraphicsStructures
 {
 extern int s_primitiveTopologies[7];
@@ -576,17 +561,6 @@ Graphics::Batch *GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDevice
 
 namespace GraphicsStructures
 {
-struct SphereCount
-{
-    int value;
-};
-
-static SphereCount SphereDoubleCount(int count)
-{
-    SphereCount result = {count * 2};
-    return result;
-}
-
 void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString &name, float value);
 
 void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value);
@@ -1713,8 +1687,8 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
 {
     if (object8 != 0)
     {
-        void *other = static_cast<Object *>(object8)->GetMorphSafePointer();
-        Multithreading::SynchSafePointer<Morph> sp(*(Multithreading::SynchSafePointer<Morph> *)other);
+        Multithreading::SynchSafePointer<Morph> *other = static_cast<Object *>(object8)->GetMorphSafePointer();
+        Multithreading::SynchSafePointer<Morph> sp(*other);
         if (sp.target == 0)
         {
         }
@@ -1913,11 +1887,11 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
 }
 
 // FUNCTION: 0x0057AD10
-void GraphicsStructures::GraphicsStructuresManager::AddMesh(void *handle)
+void GraphicsStructures::GraphicsStructuresManager::AddMesh(Multithreading::SynchSafePointer<Mesh> *handle)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    meshes.push_back(*(Multithreading::SynchSafePointer<Mesh> *)handle);
+    meshes.push_back(*handle);
     meshes.Back().MakeWeak();
 }
 
@@ -2015,13 +1989,13 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 }
 
 // FUNCTION: 0x0057B2D0
-void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(void *handle)
+void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle)
 {
-    if (*(int *)handle != 0)
+    if (handle->target != 0)
     {
         Multithreading::ScopedLock lock(&mutex, false);
         lock.Lock(-1);
-        objectBlueprints.push_back(*(Multithreading::SynchSafePointer<ObjectBlueprint> *)handle);
+        objectBlueprints.push_back(*handle);
         objectBlueprints.Back().MakeWeak();
     }
 }

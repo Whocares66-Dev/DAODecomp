@@ -77,7 +77,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld) = 0; // 36
     virtual void vf94();                                    // 37, folded no op
     virtual void SpawnParticle(
-        float *position, float *direction, void *updateContext,
+        float *position, float *direction, EmitterUpdateContext *updateContext,
         bool directionGiven) = 0;            // 38 (bool:
                                              // ObjectNodeEmitterSprite<PhysicsSpriteParticle>::SpawnParticle
                                              // 0x005525B0 hands it to Birth's bool

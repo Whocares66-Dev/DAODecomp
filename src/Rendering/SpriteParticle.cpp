@@ -173,9 +173,8 @@ inline __declspec(noinline) Vector3 *__cdecl Vector3::Normalized(Vector3 *out, c
 }
 
 // FUNCTION: 0x0057BF30
-void GraphicsStructures::SpriteParticle::Update(void *emitter, EmitterParameters *settings, float dt)
+void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, EmitterParameters *settings, float dt)
 {
-    EmitterUpdateContext *frame = static_cast<EmitterUpdateContext *>(emitter);
     float zero = 0.0f;
     Math::Vector4f direction;
     struct
@@ -360,10 +359,9 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *
 #pragma inline_depth(0)
 
 // FUNCTION: 0x0057C520
-void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, EmitterParameters *params, float base, float range,
+void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *a, EmitterParameters *params, float base, float range,
                                                          Quaternion *frame)
 {
-    float *a = static_cast<float *>(a0);
     struct Locals
     {
         Math::Vector4f tmp, neg, diff, rotate, y, x, cross4, cross3, inner;
@@ -378,14 +376,14 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, EmitterParame
     {
     case 0: {
         Math::Vector4f &tmp = l.tmp;
-        tmp.x = -a[8];
-        tmp.y = -a[9];
-        tmp.z = -a[10];
+        tmp.x = -a->vectors[2].x;
+        tmp.y = -a->vectors[2].y;
+        tmp.z = -a->vectors[2].z;
         axisA = tmp.v;
-        axisB = *(__m128 *)(a + 12);
-        tmp.x = -a[4];
-        tmp.y = -a[5];
-        tmp.z = -a[6];
+        axisB = a->vectors[3].v;
+        tmp.x = -a->vectors[1].x;
+        tmp.y = -a->vectors[1].y;
+        tmp.z = -a->vectors[1].z;
         res.v = tmp.v;
         break;
     }
@@ -408,14 +406,14 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, EmitterParame
     case 3: {
         Vector3::NormalizedPair(
             Negate(l.neg, (const Vector3 &)velocity),
-            *Vector3::Cross((Vector3 *)&l.inner, &Negate(l.tmp, (const Vector3 &)velocity), (const Vector3 *)(a + 4)),
+            *Vector3::Cross((Vector3 *)&l.inner, &Negate(l.tmp, (const Vector3 &)velocity), (const Vector3 *)&a->vectors[1]),
             axisA.m128_f32, axisB.m128_f32);
         res.v = *(__m128 *)Vector3::Cross((Vector3 *)&l.cross4, (const Vector3 *)&axisA, (const Vector3 *)&axisB);
         break;
     }
     case 4: {
         Math::Vector4f &diff = l.diff;
-        const __m128 origin = _mm_load_ps(a);
+        const __m128 origin = _mm_load_ps(&a->vectors[0].x);
         diff.v = _mm_sub_ps(position, origin);
         const Vector3 &nz = Negate(l.neg, *(const Vector3 *)&Vector3f::UnitZ());
         Vector3::NormalizedPair(Negate(l.tmp, *(const Vector3 *)&Vector3f::UnitZ()),
@@ -461,11 +459,11 @@ static inline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
                                             Math::Vector4f &side);
 
 // FUNCTION: 0x0057C7B0
-void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, EmitterParameters *params, float dt)
+void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params, float dt)
 {
     rotationSpeed *= 1.0f;
     const EmitterParameters &settings = *params;
-    const EmitterUpdateContext &context = *static_cast<const EmitterUpdateContext *>(updateContext);
+    const EmitterUpdateContext &context = *updateContext;
     if (!movementSpreadDisabled && (settings.movementSpreadX != 0.0f || settings.movementSpreadY != 0.0f))
         ApplyMovementSpread(params, updateContext, dt);
     const float &acceleration = settings.rotationalAcceleration;

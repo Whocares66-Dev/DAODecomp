@@ -154,7 +154,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear()
 
 // FUNCTION: 0x00584A90
 template <>
-void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *position, float *direction, void *updateContext,
+void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *position, float *direction, EmitterUpdateContext *updateContext,
                                                                   bool directionGiven)
 {
     unsigned int cur = unk524;
@@ -200,7 +200,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::RemoveOldestPart
 }
 
 // FUNCTION: 0x00584C20
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(void *context, float dt)
+template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
 {
     unsigned int idx = unk520;
     if (idx != unk524)
@@ -290,7 +290,7 @@ namespace GraphicsStructures
 // FUNCTION: 0x00584E10
 template <>
 void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *position, float *direction,
-                                                                         void *updateContext, bool directionGiven)
+                                                                         EmitterUpdateContext *updateContext, bool directionGiven)
 {
     unsigned int idx = unk524;
     unsigned int next = NextRingIndex(idx);
@@ -514,7 +514,7 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::RemoveOld
 }
 
 // FUNCTION: 0x00584FC0
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(void *context, float dt)
+template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
 {
     unsigned int idx = unk520;
     if (idx != unk524)

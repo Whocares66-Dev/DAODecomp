@@ -18,6 +18,7 @@ namespace GraphicsStructures
 {
 class ObjectNodeEmitter;
 class EmitterParameters;
+struct EmitterUpdateContext;
 
 class PhysicsSpriteParticle : public SpriteParticle
 {
@@ -30,7 +31,7 @@ class PhysicsSpriteParticle : public SpriteParticle
     PhysicsSpriteParticle *CopyActorFrom(const PhysicsSpriteParticle *other); // 0x00554050
     void CreatePhysicsActor(Physics::PhysicsScene *scene,
                             ObjectNodeEmitter *emitter); // 0x00554080
-    void UpdateFromPhysics(void *updateContext, EmitterParameters *params,
+    void UpdateFromPhysics(EmitterUpdateContext *updateContext, EmitterParameters *params,
                            float dt);                        // 0x00554220
     void OnContact(float *contactPoint, float *contactNormal); // 0x00554280
 
