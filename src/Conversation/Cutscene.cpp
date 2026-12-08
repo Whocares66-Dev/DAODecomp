@@ -417,11 +417,6 @@ bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
 
 template __declspec(noinline) void NoiseVector::resize(size_type);
 
-struct __declspec(align(16)) AlignedVec3
-{
-    float x, y, z, w;
-};
-
 #define PLAYER_STAGE(player) (reinterpret_cast<Stage *>(&(player)->stageData))
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
@@ -1270,10 +1265,11 @@ Math::Vector4f EC::Cutscene::Actor::GetPosition()
     out.z = 0.0f;
     if (model != 0)
     {
-        AlignedVec3 v;
-        float *r = static_cast<float *>(((Vector3 *)&v)
-                                            ->FromHomogeneous(&const_cast<Math::Vector4f *>(
-                                                &static_cast<const Math::Vector4f &>(model->GetPlace()))->x));
+        Math::Vector4f v;
+        float *r = static_cast<float *>(
+            ((Vector3 *)&v)
+                ->FromHomogeneous(
+                    &const_cast<Math::Vector4f *>(&static_cast<const Math::Vector4f &>(model->GetPlace()))->x));
         _mm_store_ps(&out.x, _mm_load_ps(r));
         return out;
     }
@@ -2063,7 +2059,7 @@ struct SetModelPlaceLoc
 };
 static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::Actor *self, unsigned char storeBase)
 {
-    AlignedVec3 v;
+    Math::Vector4f v;
     float *__restrict pos = (float *)arg;
     float local_54 = 0.0f;
     CClientExoApp *app = g_clientExoApp;
@@ -2131,7 +2127,7 @@ static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::A
     v.z = pos[2] + local_54;
     if (Vector3::NotEquals((const Vector3 *)&self->soundEmitter.position, (const Vector3 *)&v))
     {
-        self->soundEmitter.position.v = *(__m128 *)&v;
+        self->soundEmitter.position.v = v.v;
         self->soundEmitter.dirty = 1;
     }
     if (storeBase != 0)
@@ -2541,12 +2537,11 @@ void EC::Cutscene::Actor::ActionAutoAdjustHeight::Update(float dt, float tLocal)
 void EC::Cutscene::Actor::SetStagePlace(const Math::Vector4f *localPosition, int flag)
 {
     CutscenePlayer *p = player;
-    AlignedVec3 tmp;
-    Math::Vector4f *r = (Math::Vector4f *)Quaternion::RotateVector((Vector3 *)&tmp, &p->stageOrientation,
-                                                                   (const Vector3 *)localPosition);
-    AlignedVec3 out;
+    Math::Vector4f tmp;
+    Math::Vector4f *r = Quaternion::RotateVector(&tmp, &p->stageOrientation, (const Vector3 *)localPosition);
+    Math::Vector4f out;
     _mm_store_ps(&out.x, _mm_add_ps(_mm_load_ps(&p->stagePosition.x), _mm_load_ps(&r->x)));
-    SetModelPlace((Math::Vector4f *)&out, (unsigned char)flag);
+    SetModelPlace(&out, (unsigned char)flag);
 }
 
 // FUNCTION: 0x007D06C0
@@ -5034,8 +5029,8 @@ void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCatego
                 cameraTargetActor = player->FindActorById(cameraTarget);
             if (cameraTargetActor)
             {
-                AlignedVec3 direction;
-                AlignedVec3 normalized;
+                Math::Vector4f direction;
+                Math::Vector4f normalized;
                 {
                     Math::Vector4f target, position;
                     cameraTargetActor->GetStageLocalPosition(&target.x);
@@ -5043,8 +5038,7 @@ void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCatego
                     _mm_store_ps(&direction.x, _mm_sub_ps(target.v, position.v));
                 }
 
-                _mm_store_ps(&direction.x,
-                             _mm_load_ps(&Vector3::Normalized((Vector3 *)&normalized, (Vector3 *)&direction)->x));
+                _mm_store_ps(&direction.x, _mm_load_ps(&Vector3::Normalized(&normalized, &direction)->x));
                 float yaw = Vector3::ToAngle(*(Vector3 *)&direction);
                 float pitch = Vector3::Elevation((Vector3 *)&direction);
                 float roll = Quaternion::Roll(GetStageLocalOrientation());

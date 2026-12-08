@@ -133,14 +133,6 @@ Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::Ph
 
 namespace Physics
 {
-struct __declspec(align(16)) AlignedVec3
-{
-    float x, y, z, w;
-    ~AlignedVec3()
-    {
-    }
-};
-
 struct __declspec(align(16)) StaticVec3
 {
     float x, y, z, w;
@@ -671,11 +663,11 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *
 // FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
 
 // FUNCTION: 0x00822210
-bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, PhysicsActor *object, const float *originPtr, const float *dirPtr,
-                                         unsigned mask)
+bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, PhysicsActor *object, const float *originPtr,
+                                         const float *dirPtr, unsigned mask)
 {
-    const AlignedVec3 &origin = *(const AlignedVec3 *)originPtr;
-    const AlignedVec3 &dir = *(const AlignedVec3 *)dirPtr;
+    const Math::Vector4f &origin = *(const Math::Vector4f *)originPtr;
+    const Math::Vector4f &dir = *(const Math::Vector4f *)dirPtr;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     if (object)
@@ -2809,8 +2801,8 @@ static inline const Math::Vector4f &SweepCapsuleMotion(const Math::Vector4f &sta
 bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const float *originPtr, const float *endPtr,
                                                   unsigned filter, bool flag)
 {
-    const AlignedVec3 &origin = *(const AlignedVec3 *)originPtr;
-    const AlignedVec3 &end = *(const AlignedVec3 *)endPtr;
+    const Math::Vector4f &origin = *(const Math::Vector4f *)originPtr;
+    const Math::Vector4f &end = *(const Math::Vector4f *)endPtr;
     struct Locals
     {
         Multithreading::ScopedLock lock;
@@ -2820,18 +2812,17 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         }
     };
     NxGroupsMask mask;
-    const AlignedVec3 *saved = &origin;
+    const Math::Vector4f *saved = &origin;
     Locals locals(&mutex);
     locals.lock.Lock(-1);
-    AlignedVec3 delta;
-    *(__m128 *)&delta = _mm_sub_ps(*(const __m128 *)&end, *(const __m128 *)&origin);
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(end.v, origin.v);
     float len2 = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     float len = sqrtf(len2);
     if (len <= Math::EPSILON)
         return false;
     NxRaycastHit hit;
-    locals.ray.NxRay::NxRay(ToNxVec3(&saved->x),
-                            ToNxVec3(&::Vector3::DivideScalar(&Math::Vector4f(), (const Math::Vector4f *)&delta, len)->x));
+    locals.ray.NxRay::NxRay(ToNxVec3(&saved->x), ToNxVec3(&::Vector3::DivideScalar(&Math::Vector4f(), &delta, len)->x));
     NxRay &ray = locals.ray;
     mask.bits0 = filter;
     mask.bits1 = 0;
@@ -2964,8 +2955,8 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
 bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *originPtr, const float *dirPtr,
                                               unsigned hitMask, unsigned flag)
 {
-    const AlignedVec3 &origin = *(const AlignedVec3 *)originPtr;
-    const AlignedVec3 &dir = *(const AlignedVec3 *)dirPtr;
+    const Math::Vector4f &origin = *(const Math::Vector4f *)originPtr;
+    const Math::Vector4f &dir = *(const Math::Vector4f *)dirPtr;
     struct Locals
     {
         NxGroupsMask mask;
