@@ -368,7 +368,7 @@ void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildEle
 // FUNCTION: 0x00588410
 GraphicsStructures::MorphNodeXMLBuilder::~MorphNodeXMLBuilder()
 {
-    reinterpret_cast<ECBase::ECDynArray<void *> &>(list).DestroyAll(false);
+    list.DestroyAll(false);
 }
 
 // From
@@ -380,10 +380,9 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
     {
         StreamDataXMLBuilder *sb = static_cast<StreamDataXMLBuilder *>(child);
         bool flag = sb->isEmpty;
-        unsigned int obj = (unsigned int)sb;
         if (!flag && sb->HasSemantic())
         {
-            reinterpret_cast<std::vector<unsigned int> &>(list).push_back(obj);
+            list.push_back(sb);
             *done = false;
         }
         else
