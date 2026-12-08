@@ -75,7 +75,7 @@ class __declspec(align(16)) CAppearance
     bool LoadSkinTint(TintBlock *dest);                                                              // 0x00749B40
     bool LoadSlotTints(TintBlock *record, unsigned int slot);                                        // 0x00749BE0
     bool LoadTattooTint(TintBlock *dest);                                                            // 0x00749B60
-    static void *__cdecl ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c); // 0x00748AE0
+    static int __cdecl ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c); // 0x00748AE0
     ECBase::ECString PartModelName(unsigned int part, int head,
                                    bool useDefault); // 0x0074AB40
     void ResetHead();                                // 0x0074BA60

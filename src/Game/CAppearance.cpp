@@ -868,37 +868,37 @@ void CAppearance::SizeFromAprBase(unsigned short type)
 
 // From src/Game/0x00748AE0_CAppearance_ReadFromGff3.cpp
 // FUNCTION: 0x00748AE0
-void *__cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c)
+int __cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c)
 {
-    void *success;
+    int success;
     unsigned int handle;
     unsigned int tmp;
     unsigned int elem;
     a->GetStruct((int *)&handle, b, "Appearance Data");
     ((unsigned char *)&tmp)[0] = self->gender;
-    self->SetGender(a->ReadFieldBYTE(&handle, "Gender", (int *)&success, tmp));
+    self->SetGender(a->ReadFieldBYTE(&handle, "Gender", &success, tmp));
     unsigned short at = self->appearanceType;
-    int t = ReadAppearanceInt(a, &handle, "Appearance_Type", (int *)&success, (unsigned int)at);
+    int t = ReadAppearanceInt(a, &handle, "Appearance_Type", &success, (unsigned int)at);
     self->SizeFromAprBase((unsigned short)t);
     self->SetOriginalType(Snapshot(self->appearanceType));
-    int v = ReadAppearanceInt(a, &handle, "BodyTintMask", (int *)&success, self->bodyTintMask);
+    int v = ReadAppearanceInt(a, &handle, "BodyTintMask", &success, self->bodyTintMask);
     self->SetBodyTintMask(v);
-    v = ReadAppearanceInt(a, &handle, "BodyTint", (int *)&success, self->bodyTint);
+    v = ReadAppearanceInt(a, &handle, "BodyTint", &success, self->bodyTint);
     self->SetBodyTint(v);
     self->originalBodyTint = Snapshot(self->bodyTint);
     self->originalBodyTintMask = Snapshot(self->bodyTintMask);
-    v = ReadAppearanceInt(a, &handle, "SkinTint", (int *)&success, self->skinTint);
+    v = ReadAppearanceInt(a, &handle, "SkinTint", &success, self->skinTint);
     self->SetSkinTint(v);
-    v = ReadAppearanceInt(a, &handle, "TattooTint", (int *)&success, self->tattooTint);
+    v = ReadAppearanceInt(a, &handle, "TattooTint", &success, self->tattooTint);
     self->SetTattooTint(v);
-    unsigned int eyes = ReadAppearanceInt(a, &handle, "EyesColor", (int *)&success, self->eyesColor);
+    unsigned int eyes = ReadAppearanceInt(a, &handle, "EyesColor", &success, self->eyesColor);
     self->SetEyesColor(eyes);
-    int hair = ReadAppearanceInt(a, &handle, "HairColor", (int *)&success, self->hairColor);
+    int hair = ReadAppearanceInt(a, &handle, "HairColor", &success, self->hairColor);
     self->SetHairColor(hair);
     ((unsigned char *)&tmp)[0] = self->tattoo;
-    self->SetTattoo(a->ReadFieldBYTE(&handle, "Tattoo", (int *)&success, tmp));
+    self->SetTattoo(a->ReadFieldBYTE(&handle, "Tattoo", &success, tmp));
     {
-        self->SetMorphName(&a->ReadFieldCExoString(&handle, "HeadMorph", (int *)&success, self->headMorphName));
+        self->SetMorphName(&a->ReadFieldCExoString(&handle, "HeadMorph", &success, self->headMorphName));
     }
     char list[20];
     a->GetList(list, &handle, "PartList");
@@ -916,7 +916,7 @@ void *__cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned 
             {
                 unsigned int part = a->GetStructType(&elem);
                 self->SetHeadPartVariation((unsigned char)part,
-                                           a->ReadFieldBYTE(&elem, "PartVariation", (int *)&success,
+                                           a->ReadFieldBYTE(&elem, "PartVariation", &success,
                                                             self->GetHeadPartVariation((unsigned char)part)));
             }
             index = index + 1;
