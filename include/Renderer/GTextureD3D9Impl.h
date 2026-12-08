@@ -7,7 +7,7 @@
 #include "GTextureImplNode.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
-namespace Graphics { class TextureInternal; }
+namespace Graphics { class Texture; class TextureInternal; }
 class GRenderer;
 
 namespace Renderer
@@ -40,7 +40,7 @@ class GTextureD3D9Impl : public GTextureImplNode
     float uvTop;                                     // +0x2C (0)
     float uvRight;                                   // +0x30 (1)
     float uvBottom;                                  // +0x34 (1)
-    Multithreading::SynchSafePointer<void> resource; // +0x38: the texture resource the device texture came from
+    Multithreading::SynchSafePointer<Graphics::Texture> resource; // +0x38: the texture resource the device texture came from
     Graphics::TextureInternal *d3dTexture;                                // +0x40: the device texture (null while empty)
 };
 } // namespace Renderer

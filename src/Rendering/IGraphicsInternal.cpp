@@ -18,6 +18,7 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialPass.h"
+#include "Graphics/Texture.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/SceneCamera.h"
 #include "GUI/ScaleformManager.h"
@@ -1209,10 +1210,7 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
             {
                 Multithreading::SynchSafePointer<Graphics::Texture> &ptr =
                     const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(entry.safePtr);
-                SmartData::Attribute<Graphics::TextureInternal *> *attribute =
-                    reinterpret_cast<SmartData::Attribute<Graphics::TextureInternal *> *>(ptr.Get());
-                Graphics::RenderTarget *target =
-                    attribute->Get()->GetNativeTexture();
+                Graphics::RenderTarget *target = ptr.Get()->GetNativeTexture()->GetNativeTexture();
                 Renderer::SetRenderTarget(target, 0);
                 renderThreadDriver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
                 renderThreadDriver->SetClearStencil(0);

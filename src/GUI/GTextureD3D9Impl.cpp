@@ -151,14 +151,14 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromResource(void *textureHandle, in
         height = 0;
         width = 0;
     }
-    Multithreading::SynchSafePointer<void> &handle =
-        *static_cast<Multithreading::SynchSafePointer<void> *>(textureHandle);
+    Multithreading::SynchSafePointer<Graphics::Texture> &handle =
+        *static_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(textureHandle);
     if (handle.target != 0)
     {
         width = newWidth;
         height = newHeight;
         resource = handle;
-        d3dTexture = static_cast<Graphics::Texture *>(handle.Get())->GetNativeTexture();
+        d3dTexture = handle.Get()->GetNativeTexture();
     }
     CallOnChange(0);
     return true;
@@ -386,14 +386,12 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char *filename, int t
         CallOnChange(0);
         return true;
     }
-    resource = reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(
-        TexManager::TextureManager::Get()->Load(ECBase::ECString(filename), 1, 0));
+    resource = TexManager::TextureManager::Get()->Load(ECBase::ECString(filename), 1, 0);
     if (resource.target != 0)
     {
-        if (static_cast<Graphics::Texture *>(resource.Get())->GetNativeTexture() != 0)
+        if (resource.Get()->GetNativeTexture() != 0)
         {
-            Graphics::TextureInternal *texture = (
-                static_cast<Graphics::Texture *>(resource.Get())->GetNativeTexture());
+            Graphics::TextureInternal *texture = resource.Get()->GetNativeTexture();
             d3dTexture = texture;
             width = targetWidth;
             height = targetHeight;
