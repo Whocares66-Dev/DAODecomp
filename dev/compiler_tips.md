@@ -412,3 +412,31 @@ Sites (round tc11, base fd0fab7641):
   before `delta` and two loop loads (`row`/`col`) swap, 4 bytes); `ScriptCommand::GETDISTANCEBETWEENOBJECTS`
   0x00655A50 (not a slot question: the by-value `PositionCopy` arguments load `o1` before `o2`; every plain
   `_mm_sub_ps(o2, o1)` form loads `o2` first, 2 bytes).
+- Ghidra-shaped bodies rewritten without volatiles, measured 2026-12-08 (round tc13). (1) An attribute's array read
+  outside a loop: the exe tests the count inline (`mov eax,[esi+4]; test; je; mov ecx,[esi+8]; sub; sar; je`) and
+  then reads element 0 with its own full checked access (the start copied, not reloaded, the end reloaded, the start
+  reloaded for the element; again after each call) and calls the accessor once. That is
+  `attr.GetValueAddress()->InlineSize() != 0` then `(*attr.GetValueAddress())[0]` at each use
+  (SaveLoadProxy::FindResumePath 0x006CC8C0: a view struct, a volatile start pointer and two inline_depth pragmas
+  gone). A reference local (`ECDynArray<T> &a = *attr.GetValueAddress(); a.InlineSize(); a[0]`, const or not) merges
+  the loads; `size()`/`empty()` there are called out of line. (2) A member pointer tested from a register
+  (`mov eax,[edi+0x658]; test eax,eax`) and read again from memory after the calls is two named locals in a function
+  with an EH frame: `EC::ChunkManager *chunks = chunkManager_658; if (chunks) { ... EC::ChunkManager *layout =
+  chunkManager_658; ECString path = layout->layoutName + L".bin";` (CCArea::LoadStaticPhysicsFile 0x0067B210; a plain
+  `if (chunkManager_658)` gives `cmp [m],0`, the same member read inline in the expression loads it after the push).
+  (3) A count stored to its stack slot on both arms of `first == 0 ? 0 : size` and decremented in memory is a plain
+  `unsigned count = arr.InlineSize(); for (unsigned i = 0; i < count;) { ... arr.RemoveAt(i); --count; ... }`: the
+  slot comes from register pressure, not from a volatile (CCArea::AddWaitingObjects 0x0067F420, four volatile stores
+  and the self/array pointer aliases gone). (4) Kept, plain forms measured: D3DGraphicsDriver::
+  QueryTextureFilterSupport 0x0086B560 (three `or [esi+0x1a8]` in a row and the device reloaded after its null test:
+  plain members merge the ORs into `or 0x38`, also as 1-bit bit-fields; only the volatile member does it),
+  CClientOptions::LoadGroupFromIni 0x005DE2B0 (the plain `read` bool takes bl and `group` is reloaded each
+  iteration; the exe spills `read` and keeps `group` in ebx), CCCreatureStats::RemoveAbility 0x0071EF00 (plain
+  parameters give the exe's code except `abilityType` and `tag` swapped between ebx and the spill slot: six uses each),
+  IGenericMeshFrustumCuller::SetCamera 0x00A242D0 (a `Math::Vector4f &forward` alias, a plain `up` vector copied by
+  `.v`, `cos(float)`/`tan(float)` and a named `bool perspective` give everything but `this`/`camera` swapped in
+  esi/edi), EclipseUmbraScene::AddObject 0x00467FF0 (block-scoped `begin`/`end` take the dead parameter slot as the
+  overlay did; object/first/second rotate through ebx/edi/ebp), CCArea::WalkSegment / SpatialQueryNode / ThreatTable::
+  UpdateAndSort / SpeedTreeModel::BuildGeometry (loop invariants hoisted out of a structured loop, tail merging of the
+  far recursive calls, the copied position parameter, the kind parameter kept in a register instead of its slot). GameModePartyPicker::
+  SetStageCamera 0x007672C0's `_ReadBarrier` changed nothing and is gone; its volatile float stays (x87 operand order).

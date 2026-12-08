@@ -495,41 +495,6 @@ void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECStrin
         reader.ReadWStringById(Gff4::FieldId::SavegameJournalStoryText, ECBase::ECString());
 }
 
-template <class T> struct SaveArrayView
-{
-    struct Bounds
-    {
-        T *first;
-        T *last;
-    };
-    int unk0;
-    Bounds storage;
-
-    inline unsigned GetCount(const Bounds &range) const
-    {
-        return range.first == 0 ? 0 : static_cast<unsigned>(range.last - range.first);
-    }
-
-    inline unsigned GetCount(T *begin) const
-    {
-        return begin == 0 ? 0 : static_cast<unsigned>(storage.last - begin);
-    }
-
-    inline T &ElementAt(unsigned index, T *begin)
-    {
-        if (!(index < GetCount(begin)))
-            _invalid_parameter_noinfo();
-        return storage.first[index];
-    }
-
-    inline T &At(unsigned index, T *begin)
-    {
-        if (begin && index < GetCount(begin))
-            return ElementAt(index, begin);
-        return ECBase::ECDynArray<T>::s_default;
-    }
-};
-
 // From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
 // FUNCTION: 0x006CC300
 void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocString, int *volatile outClassId)
@@ -637,8 +602,6 @@ static inline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString
     info.SetMemberName(&name, id);
 }
 
-#pragma inline_depth(0)
-
 // FUNCTION: 0x006CC8C0
 bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
 {
@@ -650,20 +613,16 @@ bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
     }
     if (!found)
     {
-        __pragma(inline_depth(255)) SaveArrayView<SaveFileInfo *> &saves =
-            reinterpret_cast<SaveArrayView<SaveFileInfo *> &>(*saveFileList.GetValueAddress());
-        if (saves.GetCount(saves.storage))
+        if (saveFileList.GetValueAddress()->InlineSize() != 0)
         {
-            int slot = saves.At(0, saves.storage.first)->slot.Get();
-            int kind = saves.At(0, static_cast<SaveFileInfo **const volatile &>(saves.storage.first))->saveType.Get();
-            __pragma(inline_depth(0)) *outPath = SaveGame::FindSave(*currentHeroDir.GetValueAddress(), slot, kind);
+            int slot = (*saveFileList.GetValueAddress())[0]->slot.Get();
+            int kind = (*saveFileList.GetValueAddress())[0]->saveType.Get();
+            *outPath = SaveGame::FindSave(*currentHeroDir.GetValueAddress(), slot, kind);
             return CanOpenForRead(outPath);
         }
     }
     return found;
 }
-
-#pragma inline_depth(255)
 
 // FUNCTION: 0x006CCA00
 SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned __int64 keyValue,

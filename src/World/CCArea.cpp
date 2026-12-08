@@ -1289,19 +1289,17 @@ void CCArea::UpdateLayout()
 // FUNCTION: 0x0067B210
 void CCArea::LoadStaticPhysicsFile(void *position)
 {
-    unsigned int size;
-    void *pos = position;
-    EC::ChunkManager *cm = *(EC::ChunkManager *volatile *)&chunkManager_658;
-    if (cm)
+    EC::ChunkManager *chunks = chunkManager_658;
+    if (chunks)
     {
         if (scene != 0)
         {
             Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
             if (physics != 0)
             {
-                cm = chunkManager_658;
-                ECBase::ECString path = cm->layoutName + L".bin";
-                size = 0;
+                EC::ChunkManager *layout = chunkManager_658;
+                ECBase::ECString path = layout->layoutName + L".bin";
+                unsigned int size = 0;
                 ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
                 if (file.handle != INVALID_HANDLE_VALUE)
                 {
@@ -1319,7 +1317,7 @@ void CCArea::LoadStaticPhysicsFile(void *position)
                 }
             }
         }
-        chunkManager_658->LoadStatic(*(const Math::Vector4f *)pos);
+        chunkManager_658->LoadStatic(*static_cast<const Math::Vector4f *>(position));
     }
 }
 
@@ -2731,71 +2729,46 @@ bool CCArea::LoadLayout(unsigned int *are_gff)
 // FUNCTION: 0x0067F420
 bool CCArea::AddWaitingObjects()
 {
-    CCArea *self = this;
     bool placeableMoved = false;
-    unsigned int count;
-    unsigned int i = 0;
-    CCPlaceable *pl;
-    CCCreature *cr;
-
-    ECBase::ECDynArray<CCPlaceable *> *arr = &self->waitingPlaceables;
-    CCPlaceable **pv = arr->RawFirst();
-    if (pv == 0)
-        (volatile unsigned int &)count = 0;
-    else
-        (volatile unsigned int &)count = arr->InlineSize();
-    if (i < count)
-    {
-        do
+    unsigned int count = waitingPlaceables.InlineSize();
+    for (unsigned int i = 0; i < count;)
         {
-            CCPlaceable **entry = &(*arr)[i];
-            pl = *entry;
-            pl->UpdateModelLoads();
-            if (pl->loadFinished != 0)
+        CCPlaceable *placeable = waitingPlaceables[i];
+        placeable->UpdateModelLoads();
+        if (placeable->loadFinished != 0)
             {
-                pl->SetLocation(self, &pl->position, 0);
-                arr->RemoveAt(i);
-                count--;
+            placeable->SetLocation(this, &placeable->position, 0);
+            waitingPlaceables.RemoveAt(i);
+            --count;
             }
             else
             {
                 placeableMoved = true;
-                i++;
+            ++i;
             }
-        } while (i < count);
     }
     bool creatureMoved = false;
-    ECBase::ECDynArray<CCCreature *> *carr = &self->waitingCreatures;
-    i = 0;
-    CCCreature **cv = carr->RawFirst();
-    if (cv == 0)
-        (volatile unsigned int &)count = 0;
-    else
-        (volatile unsigned int &)count = carr->InlineSize();
-    if (i < count)
-    {
-        do
+    count = waitingCreatures.InlineSize();
+    for (unsigned int i = 0; i < count;)
         {
-            CCCreature **entry = &(*carr)[i];
-            cr = *entry;
-            if (cr->pendingAppearance != 0)
-                cr->UpdateModelLoads();
-            if (placeableMoved || cr->pendingAppearance != 0)
+        CCCreature *creature = waitingCreatures[i];
+        if (creature->pendingAppearance != 0)
+            creature->UpdateModelLoads();
+        if (placeableMoved || creature->pendingAppearance != 0)
             {
                 creatureMoved = true;
-                i++;
+            ++i;
             }
             else
             {
-                Math::Vector4f p;
-                p.x = cr->position.x;
-                p.y = cr->position.y;
-                p.z = cr->position.z;
-                cr->SetLocation(self, &p, 0);
-                carr->RemoveAt(i);
-                count--;
+            Math::Vector4f position;
+            position.x = creature->position.x;
+            position.y = creature->position.y;
+            position.z = creature->position.z;
+            creature->SetLocation(this, &position, 0);
+            waitingCreatures.RemoveAt(i);
+            --count;
             }
-        } while (i < count);
     }
     return placeableMoved || creatureMoved;
 }
