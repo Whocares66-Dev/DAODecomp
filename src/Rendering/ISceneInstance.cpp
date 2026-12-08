@@ -1170,8 +1170,8 @@ void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInte
         emitterManager->RemoveObject(pvVar1);
         return;
     }
-    char *object = objectInterface ? (char *)objectInterface - 8 : 0;
-    void *renderable = object ? object + 4 : 0;
+    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(objectInterface);
+    void *renderable = static_cast<IRenderable *>(object);
     reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(renderable);
 }
 

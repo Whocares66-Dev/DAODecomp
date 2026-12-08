@@ -210,14 +210,12 @@ bool Renderer::IGenericMeshFrustumCuller::TestSphere(float *center, float radius
     else
     {
         unsigned int i = 0;
-        float *p = (float *)&frustumPlanes[0] + 6;
         do
         {
-            float v = Dot(*(Math::Vector4f *)(p - 2), *(Math::Vector4f *)center) + p[1];
+            float v = Dot(frustumPlanes[i].normal, *(Math::Vector4f *)center) + frustumPlanes[i].normal.w;
             if (v <= -radius)
                 return false;
             i = i + 1;
-            p = p + 8;
         } while (i < 6);
     }
     return true;

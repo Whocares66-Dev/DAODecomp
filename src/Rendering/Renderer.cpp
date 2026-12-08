@@ -170,7 +170,7 @@ void SetGraphicsDetailLevel(int level)
     float s = 0.0f;
     if (g_graphicsDetailLevel == 0)
         s = 0.2f;
-    float *vs = (float *)((char *)Renderer::GetViewState() + 0xc0);
+    float *vs = Renderer::GetViewState()->ambientColor;
     vs[0] = s;
     vs[1] = s;
     vs[2] = s;
