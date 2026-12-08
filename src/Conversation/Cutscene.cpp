@@ -308,11 +308,11 @@ typedef char StdOffset0_wsA[offsetof(StdLayoutClass2, wsA) == 0x28 ? 1 : -1];
 
 typedef char StdOffset0_wsB[offsetof(StdLayoutClass2, wsB) == 0x44 ? 1 : -1];
 
-typedef char StdOffset0_field_0x60[offsetof(StdLayoutClass2, field_0x60) == 0x60 ? 1 : -1];
+typedef char StdOffset0_pendingStart[offsetof(StdLayoutClass2, pendingStart) == 0x60 ? 1 : -1];
 
 typedef char StdOffset0_pad_0061[offsetof(StdLayoutClass2, pad_0061) == 0x61 ? 1 : -1];
 
-typedef char StdOffset0_field_0x64[offsetof(StdLayoutClass2, field_0x64) == 0x64 ? 1 : -1];
+typedef char StdOffset0_headMove[offsetof(StdLayoutClass2, headMove) == 0x64 ? 1 : -1];
 
 typedef char StdOffset0_loc68[offsetof(StdLayoutClass2, loc68) == 0x68 ? 1 : -1];
 
@@ -1086,7 +1086,7 @@ bool EC::Cutscene::Actor::ActionHeadtracking::WantsSubsteps()
 // FUNCTION: 0x007CD340
 void EC::Cutscene::Actor::ActionHeadtracking::Reset()
 {
-    unk34 = 0.0f;
+    lookAtTime = 0.0f;
 }
 
 // FUNCTION: 0x007CD350
@@ -1760,11 +1760,11 @@ void EC::Cutscene::Actor::ActionSetFog::Update(float dt, float tLocal)
         float f44;
         float f48;
     } local;
-    local.f44 = this->field_0x44;
+    local.f44 = this->cap;
     *(__m128 *)&local = this->fog.value;
-    local.f40 = this->field_0x40;
-    local.f48 = this->field_0x48;
-    Graphics::SetFogOverride(this->field_0x28 ? &local : 0);
+    local.f40 = this->intensity;
+    local.f48 = this->zenith;
+    Graphics::SetFogOverride(this->enabled ? &local : 0);
 }
 
 // From src/Conversation/0x007CE740_EC_Cutscene_Actor_ActionPlayMovie_Update.cpp
@@ -1833,7 +1833,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Stop()
     {
         p->StopAnimation(1, 1);
     }
-    field_0x60 = 0; // pendingStart
+    pendingStart = 0; // pendingStart
 }
 
 // From
@@ -1859,16 +1859,16 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
                 EC::Cutscene::FacialAnimationPlayer *pl = actor->GetFacialAnimationPlayer();
                 if (pl != 0)
                 {
-                    pl->SeekAnimation(a, &wsB, (double)tLocal, field_0x64);
+                    pl->SeekAnimation(a, &wsB, (double)tLocal, headMove);
                 }
             }
         }
     }
     else
     {
-        // field_0x60 is pendingStart: set when PlayAnimation succeeds, cleared once IsPlaying() becomes true (or on
+        // pendingStart is pendingStart: set when PlayAnimation succeeds, cleared once IsPlaying() becomes true (or on
         // Stop).
-        if (field_0x60 != 0)
+        if (pendingStart != 0)
             goto LAB_007ceab1;
         if (wsA.size() != 0 && wsB.size() != 0)
         {
@@ -1877,20 +1877,20 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
             if (mgr->LoadAnimSet(a))
             {
                 EC::Cutscene::FacialAnimationPlayer *pl = actor->GetFacialAnimationPlayer();
-                if (pl != 0 && pl->PlayAnimation(&wsA, &wsB, 0, field_0x64, false))
+                if (pl != 0 && pl->PlayAnimation(&wsA, &wsB, 0, headMove, false))
                 {
-                    field_0x60 = 1; // pendingStart
+                    pendingStart = 1; // pendingStart
                 }
             }
         }
     }
-    if (field_0x60 == 0)
+    if (pendingStart == 0)
         return;
 LAB_007ceab1: {
     EC::Cutscene::FacialAnimationPlayer *pl = actor->GetFacialAnimationPlayer();
     if (pl != 0 && pl->IsPlaying())
     {
-        field_0x60 = 0; // pendingStart
+        pendingStart = 0; // pendingStart
     }
 }
 }
@@ -2256,7 +2256,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                         EclipseGame::Get() && static_cast<unsigned char>(EclipseGame::Get()->IsCapturingMovie())
                             ? 0
                             : voiceEvent;
-                    if (p->PlayAnimation(&facialAnimSetName, &facialAnimGroupName, sound, facialLevel, false))
+                    if (p->PlayAnimation(&facialAnimSetName, &facialAnimGroupName, sound, faHeadMove, false))
                         isSpeaking = true;
                 }
             }
@@ -2309,7 +2309,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
     {
         FacialAnimation::FacialAnimationPlayer *p = actor->GetFacialAnimationPlayer();
         if (p)
-            p->SeekAnimation(&facialAnimSetName, &facialAnimGroupName, static_cast<double>(tLocal), facialLevel);
+            p->SeekAnimation(&facialAnimSetName, &facialAnimGroupName, static_cast<double>(tLocal), faHeadMove);
     }
     if (isSpeaking)
     {
@@ -2347,7 +2347,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
 // FUNCTION: 0x007CFC90
 void EC::Cutscene::Actor::ActionTogglePhysics::Update(float dt, float tLocal)
 {
-    this->actor->SetClothPhysics(this->field_0x28);
+    this->actor->SetClothPhysics(this->clothPhysics);
 }
 
 // From src/Conversation/0x007CFCA0_EC_Cutscene_Actor_ActionSetGore_Update.cpp
@@ -2733,7 +2733,7 @@ bool EC::Cutscene::Actor::HasRealignContAt(float time)
         if (actions[i]->type == 0x1c)
         {
             ActionHeadtracking *action = static_cast<ActionHeadtracking *>(actions[i]);
-            if (action->field_0x31 && action->start <= time + 0.0001 && action->stop >= time - 0.0001)
+            if (action->realignCont && action->start <= time + 0.0001 && action->stop >= time - 0.0001)
                 return true;
         }
         ++i;
@@ -2811,7 +2811,7 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
     {
         return;
     }
-    Actor *other = actor->player->FindActorById(field_0x28);
+    Actor *other = actor->player->FindActorById(targetActorId);
     if (other == actor)
     {
         other = 0;
@@ -2822,13 +2822,13 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
     if (firstFrame)
     {
         lookAt->Enable();
-        lookAt->SetTurnSpeedMultiplier(field_0x2C);
+        lookAt->SetTurnSpeedMultiplier(turnSpeed);
         if (other == 0)
         {
             lookAt->SetNeutralOffset(0.0f, 0.0f);
             lookAt->SetTargetPosition(0, 0);
         }
-        if (field_0x30)
+        if (realignStart)
         {
             actor->realignWanted = 1;
             actor->realignSkipsToleranceTest = 1;
@@ -2856,14 +2856,14 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
     }
     slot.f = 1.0f / actor->player->fps;
     buf.d = tLocal;
-    while (slot.f + field_0x34 <= buf.d)
+    while (slot.f + lookAtTime <= buf.d)
     {
         CutscenePlayer *p = actor->player;
         if (p->seekMode != 0 && p->periodicRealignment == 0)
         {
-            slot.f = tLocal - field_0x34;
+            slot.f = tLocal - lookAtTime;
         }
-        field_0x34 = field_0x34 + slot.f;
+        lookAtTime = lookAtTime + slot.f;
         lookAt->Apply(slot.f, false);
         actor->movedThisStep = 1;
     }
@@ -2952,9 +2952,9 @@ void Actor::ActionLinkToActor::Unlink()
 // FUNCTION: 0x007D11E0
 void EC::Cutscene::Actor::ActionMakeActiveCamera::Update(float dt, float tLocal)
 {
-    if (this->field_0x28 != -1)
+    if (this->cameraActorId != -1)
     {
-        this->actor->player->cameraActor = this->actor->player->FindActorById(this->field_0x28);
+        this->actor->player->cameraActor = this->actor->player->FindActorById(this->cameraActorId);
     }
 }
 
@@ -2963,7 +2963,7 @@ void EC::Cutscene::Actor::ActionMakeActiveCamera::Update(float dt, float tLocal)
 // FUNCTION: 0x007D1210
 void EC::Cutscene::Actor::ActionDrawWeapon::Update(float dt, float tLocal)
 {
-    if (unk28)
+    if (drawMain)
     {
         AttachSlot(3, 0x48859b70);
     }
@@ -2971,7 +2971,7 @@ void EC::Cutscene::Actor::ActionDrawWeapon::Update(float dt, float tLocal)
     {
         AttachSlot(3, 0x7083f7d4);
     }
-    if (unk29)
+    if (drawOff)
     {
         AttachSlot(4, 0x9cc4a4af);
     }
@@ -5578,7 +5578,7 @@ EC::Cutscene::Actor::ActionAnimateFace::~ActionAnimateFace()
     }
     FacialAnimation::FacialAnimationManager *m = FacialAnimation::FacialAnimationManager::Get();
     m->UnloadAnimSet(&wsA);
-    field_0x60 = 0;
+    pendingStart = 0;
 }
 
 // FUNCTION: 0x007D99B0
@@ -5676,19 +5676,19 @@ EC::Cutscene::Actor::ActionHeadtracking::ActionHeadtracking(Gff4::StructReader *
     } slot;
     slot.f = 1.0f;
     Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x15f5);
-    this->field_0x2C = reader->ReadFloat(field, &slot.f);
+    this->turnSpeed = reader->ReadFloat(field, &slot.f);
     slot.u = 0xffffffff;
     field = reader->GetTemplateView(&buf)->FindFieldById(0x15f4);
-    this->field_0x28 = reader->ReadDword(field, &slot.u);
+    this->targetActorId = reader->ReadDword(field, &slot.u);
     slot.c = 0;
     field = reader->GetTemplateView(&buf)->FindFieldById(0x15fc);
     unsigned char b0 = reader->ReadByte(field, &slot.c);
-    this->field_0x30 = b0 != 0;
+    this->realignStart = b0 != 0;
     slot.c = 0;
     field = reader->GetTemplateView(&buf)->FindFieldById(0x15fd);
     unsigned char b1 = reader->ReadByte(field, &slot.c);
-    this->field_0x34 = 0.0f;
-    this->field_0x31 = b1 != 0;
+    this->lookAtTime = 0.0f;
+    this->realignCont = b1 != 0;
 }
 
 // From
@@ -6071,7 +6071,7 @@ EC::Cutscene::Actor::ActionSpeakLine::ActionSpeakLine(Gff4::StructReader *reader
         voiceWasPlaying = 0;
         defaultByte = 0;
         Gff4::Field *byte = reader->GetTemplateView(&flagsView)->FindFieldById(0x15bc);
-        facialLevel = reader->ReadByte(byte, &defaultByte);
+        faHeadMove = reader->ReadByte(byte, &defaultByte);
         defaultByte = 0;
         byte = reader->GetTemplateView(&flagsView)->FindFieldById(0x15bd);
         isTextOnly = reader->ReadByte(byte, &defaultByte) != 0;
@@ -6144,20 +6144,20 @@ EC::Cutscene::Actor::ActionJumpToPlace::ActionJumpToPlace(Gff4::StructReader *gf
 {
     Gff4::TemplateView buf;
     Gff4::StructReader *sr = gffStruct;
-    this->field_0x70[0] = 0.0f;
-    this->field_0x70[1] = 0.0f;
-    this->field_0x70[2] = 0.0f;
-    this->field_0x80[0] = 0.0f;
-    this->field_0x80[1] = 0.0f;
-    this->field_0x80[2] = 0.0f;
-    this->field_0x8C = 1.0f;
+    this->placedPosition[0] = 0.0f;
+    this->placedPosition[1] = 0.0f;
+    this->placedPosition[2] = 0.0f;
+    this->placedOrientation[0] = 0.0f;
+    this->placedOrientation[1] = 0.0f;
+    this->placedOrientation[2] = 0.0f;
+    this->placedOrientationW = 1.0f;
     *(const wchar_t **)&actor = L"";
     Gff4::Field *field = sr->GetTemplateView(&buf)->FindFieldById(1);
-    field_0x28.Assign(sr->ReadStringPtr(field, (const wchar_t **)&actor));
+    placeTag.Assign(sr->ReadStringPtr(field, (const wchar_t **)&actor));
     *(const wchar_t **)&actor = L"";
     field = sr->GetTemplateView(&buf)->FindFieldById(0x15cc);
-    field_0x44.Assign(sr->ReadStringPtr(field, (const wchar_t **)&actor));
-    this->field_0x60 = 0;
+    lookAtTag.Assign(sr->ReadStringPtr(field, (const wchar_t **)&actor));
+    this->resolved = 0;
 }
 
 // FUNCTION: 0x007DC690 EC::Cutscene::Actor::ActionJumpToPlace::~ActionJumpToPlace
@@ -6165,23 +6165,23 @@ EC::Cutscene::Actor::ActionJumpToPlace::ActionJumpToPlace(Gff4::StructReader *gf
 // FUNCTION: 0x007DC720
 void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
 {
-    if (!field_0x60)
+    if (!resolved)
     {
         CutscenePlayer *player = actor->player;
         _ReadBarrier();
         Stage &stage = *PLAYER_STAGE(player);
         if (reinterpret_cast<const Gff4::ImageView &>(stage).IsValid())
         {
-            Math::Vector4f &position = *reinterpret_cast<Math::Vector4f *>(field_0x70);
-            Quaternion &orientation = *reinterpret_cast<Quaternion *>(field_0x80);
+            Math::Vector4f &position = *reinterpret_cast<Math::Vector4f *>(placedPosition);
+            Quaternion &orientation = *reinterpret_cast<Quaternion *>(placedOrientation);
             Math::Vector4f direction;
             __declspec(align(16)) Quaternion rotation;
-            if (stage.GetPlacePose(&field_0x28, &position.x, &orientation.x) && !field_0x44.empty())
+            if (stage.GetPlacePose(&placeTag, &position.x, &orientation.x) && !lookAtTag.empty())
             {
                 bool gotTarget = false;
                 {
                     Math::Vector4f target(0.0f, 0.0f, 0.0f);
-                    if (PLAYER_STAGE(actor->player)->GetPlacePose(&field_0x44, &target.x, &direction.x))
+                    if (PLAYER_STAGE(actor->player)->GetPlacePose(&lookAtTag, &target.x, &direction.x))
                     {
                         direction.v = _mm_sub_ps(target.v, position.v);
                         gotTarget = true;
@@ -6205,10 +6205,10 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
             position.v = _mm_add_ps(_mm_load_ps(&rotated->x), current->stagePosition.v);
             actor->SnapToWalkmesh(&position.x);
         }
-        field_0x60 = 1;
+        resolved = 1;
     }
-    actor->SetModelPlace(reinterpret_cast<Math::Vector4f *>(field_0x70), true);
-    actor->SetStageLocalOrientation(*reinterpret_cast<const Quaternion *>(field_0x80), true);
+    actor->SetModelPlace(reinterpret_cast<Math::Vector4f *>(placedPosition), true);
+    actor->SetStageLocalOrientation(*reinterpret_cast<const Quaternion *>(placedOrientation), true);
 }
 
 // From
@@ -6242,7 +6242,7 @@ EC::Cutscene::Actor::ActionMakeActiveCamera::ActionMakeActiveCamera(Gff4::Struct
     Gff4::StructReader *reader = gffStruct;
     actor = (void *)0xffffffff;
     Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x15ea);
-    this->field_0x28 = reader->ReadDword(field, (unsigned int *)&actor);
+    this->cameraActorId = reader->ReadDword(field, (unsigned int *)&actor);
 }
 
 // From
@@ -6256,7 +6256,7 @@ EC::Cutscene::Actor::ActionTogglePhysics::ActionTogglePhysics(Gff4::StructReader
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x1644);
     unsigned char v = reader->ReadByte(field, (&defaultValue));
-    this->field_0x28 = (v != 0);
+    this->clothPhysics = (v != 0);
 }
 
 // From
@@ -6294,7 +6294,7 @@ EC::Cutscene::Actor::ActionSetFog::ActionSetFog(Gff4::StructReader *gffStruct, A
     Gff4::StructReader *reader = gffStruct;
     flag = 0;
     Gff4::Field *field = reader->GetTemplateView(&local.vec)->FindFieldById(0xc60);
-    field_0x28 = reader->ReadByte(field, &flag) != 0;
+    enabled = reader->ReadByte(field, &flag) != 0;
     def.x = 0.0f;
     def.y = 0.0f;
     def.z = 0.0f;
@@ -6302,13 +6302,13 @@ EC::Cutscene::Actor::ActionSetFog::ActionSetFog(Gff4::StructReader *gffStruct, A
     fog.value = vec->v;
     d = 0.0f;
     field = reader->GetTemplateView(&local.ref)->FindFieldById(0x5802);
-    field_0x40 = reader->ReadFloat(field, &d);
+    intensity = reader->ReadFloat(field, &d);
     d = 0.0f;
     field = reader->GetTemplateView(&local.ref)->FindFieldById(0x5803);
-    field_0x44 = reader->ReadFloat(field, &d);
+    cap = reader->ReadFloat(field, &d);
     d = 0.0f;
     field = reader->GetTemplateView(&local.ref)->FindFieldById(0x5804);
-    field_0x48 = reader->ReadFloat(field, &d);
+    zenith = reader->ReadFloat(field, &d);
 }
 
 // From
@@ -6374,11 +6374,11 @@ EC::Cutscene::Actor::ActionDrawWeapon::ActionDrawWeapon(Gff4::StructReader *gffS
     unsigned char def = 0;
     Gff4::Field *f1 = reader->GetTemplateView(&view)->FindFieldById(0x1662);
     unsigned char a = reader->ReadByte(f1, &def);
-    unk28 = a != 0;
+    drawMain = a != 0;
     def = 0;
     Gff4::Field *f2 = reader->GetTemplateView(&view)->FindFieldById(0x1663);
     unsigned char b = reader->ReadByte(f2, &def);
-    unk29 = b != 0;
+    drawOff = b != 0;
 }
 
 // From
@@ -6441,8 +6441,8 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader *gf
         unsigned long id = loc68.stringId;
         wsB = ECBase::ECString(id, 0) + L"_m";
     }
-    field_0x60 = 0;
-    field_0x64 = 0;
+    pendingStart = 0;
+    headMove = 0;
     int view;
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x15bc);
     if (field != 0)
@@ -6450,7 +6450,7 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader *gf
         *(unsigned char *)&actor = 0;
         field = reader->GetTemplateView().FindFieldById(0x15bc);
         unsigned char b = reader->ReadByte(field, (unsigned char *)&actor);
-        field_0x64 = b;
+        headMove = b;
     }
     wsA = wsB;
     if (wsA.size() != 0 && wsB.size() != 0)
@@ -7159,7 +7159,7 @@ void CutscenePlayer::ApplyHenchmanActions()
             for (int k = a->actions.size() - 1; k >= 0; --k)
             {
                 EC::Cutscene::Actor::Action *local = a->actions[k];
-                if (local->type == 0x1c && static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local)->field_0x28 ==
+                if (local->type == 0x1c && static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local)->targetActorId ==
                                                static_cast<int>(0xee6b2800))
                 {
                     if (a == henchmanActor)
@@ -7169,7 +7169,7 @@ void CutscenePlayer::ApplyHenchmanActions()
                     }
                     else
                     {
-                        static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local)->field_0x28 =
+                        static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local)->targetActorId =
                             henchmanActor->actorId;
                     }
                 }
@@ -7210,7 +7210,7 @@ static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamer
                     EC::Cutscene::Actor::Action *action =
                         *actions.At(index);
                     const ECBase::ECString &place =
-                        static_cast<EC::Cutscene::Actor::ActionJumpToPlace *>(action)->field_0x28;
+                        static_cast<EC::Cutscene::Actor::ActionJumpToPlace *>(action)->placeTag;
                     self->name = PLAYER_STAGE(self->actor->player)->GetPlaceDefaultCamera(place);
                     break;
                 }

@@ -28,7 +28,7 @@ class Actor::ActionSpeakLine : public Actor::Action
     bool isSpeaking;                      // +0x61
     unsigned char voiceWasPlaying;        // +0x62
     SoundEventInstance *voiceEvent;       // +0x64
-    int facialLevel;                            // +0x68
+    int faHeadMove;                            // +0x68
     bool isTextOnly;                      // +0x6C
     LocString text;                       // +0x70
 };
