@@ -451,16 +451,6 @@ void operator delete(void *p);
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <>
-inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
-                                                                                const int &_Val)
-{
-    size_type _Off = size() == 0 ? 0 : _Where - begin();
-    const int saved = _Val;
-    insert(_Where, (size_type)1, saved);
-    return (begin() + _Off);
-}
-
 namespace Items
 {
 ECBase::ECString __cdecl GetVariationModelName(unsigned short baseItem, unsigned char variation);

@@ -427,16 +427,6 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <>
-inline std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
-                                                                                const int &_Val)
-{
-    size_type _Off = size() == 0 ? 0 : _Where - begin();
-    const int saved = _Val;
-    insert(_Where, (size_type)1, saved);
-    return (begin() + _Off);
-}
-
 template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 // The Tag attribute's copy (the call goes to 0x007510E0, folded with its value

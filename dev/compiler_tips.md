@@ -1661,3 +1661,43 @@ Private per-unit copies of container members were moved to one place each; what 
 - Kept per unit, measured: `DefaultSet<T, Pr>::~DefaultSet` (a header body makes CCCreature.cpp and CCParty.cpp
   instantiate the tree's erase(first, last) 0x00600440 with their out-of-line clear(): 86 bytes off in both);
   `Vector3::Normalized` (see the tc17 note: CCCreature::PushAside and Pathfinder::CanWalkStraight).
+
+## One definition per name, measured: STL members, callee bodies, front (round tc21, 2026-12-08)
+
+Nineteen names that two to five units each defined, checked over every changed unit and every includer of a changed
+header (396 units: annotated status and every unannotated body with a known exe address):
+
+- **A hand-written library member can be the one that is wrong.** The per-unit `std::vector<int>::insert(iterator,
+  const int &)` copied the value into a local and called `insert(where, 1, copy)`: 65 bytes off the exe's 0x004AC010 in
+  every unit that emitted it. The library's own body (`_Insert_n(_Where, 1, _Val)`) equals the exe in CCCreature,
+  CSSubActionHandler and ScriptCommand.
+- **Deleting a hand-written member specialization: the library or primary instance gives the same bytes when no
+  caller expands it.** `vector<unsigned>::push_back` (three units, one of them the copy "needed" for StartElement's
+  cleanup stores), `list<unsigned>::push_back` in CCArea, the empty `~ECDynArray` specializations,
+  `ECList<ECString>::GetFirst/GetNext_0xC` (one copy plain `inline`), `ECDynArray<unsigned>::IndexOf`, and
+  `ECHashMap<ECString, unsigned>::FindCursor` (the primary's extra `r.second = false;` after `Cursor r;` leaves the same
+  97 bytes at 0x004C5BF0): no function changed.
+- **Where a caller expands the in-class library member, the explicit instantiation with the attribute keeps it out of
+  line with the library's body.** Without their copies, `CCPlaceable::OnAnimEventProjectileLoad` 0x00751410 (389 bytes,
+  `list<unsigned>::push_back`) and eight units' callers of `std::pair<list<ECString>::iterator, bool>::pair()` /
+  `pair<list<DirectoryEntry>::iterator, bool>::pair()` (0x005389F0; 375 to 1266 bytes each) expand them;
+  `template __declspec(noinline) ...;` in the unit restores every byte (the `: first(), second()` copies and the
+  library's `first(_Ty1()), second(_Ty2())` give the same constructor).
+- **A caller depends on what its callee's callee writes.** `MeleeRings::NearestUsableRing` 0x007CC1A0 and
+  `ClaimNearest` 0x007CC5B0 only destroy `FixedArray` locals (`~FixedArray` calls `Core::PointerArray::Free`), yet lose
+  252 and 195 bytes when Free's body is not in the unit. The body in `PointerArray.h` for all 186 includers keeps
+  MeleeRing but takes the registered `ObjectNodeMeshBlueprint::ApplyMorph` 0x0057D940 from 279 to 2043 bytes, so
+  not every original unit saw it: Free stays defined in MeleeRing.cpp and ChunkManager.cpp (both `inline
+  __declspec(noinline)`, COMDAT pick-any).
+- **Bodies a caller needs, placed for every includer.** `FxCompiledFaceGraph::Compile` 0x00A1BE80 is 415 bytes off
+  with `FxArray<FxFaceGraphNode *>::Reserve/PushBack` declared only; as `inline __declspec(noinline)` explicit
+  specializations in `FxArray.h` after the word-array helpers, all 33 includers keep their bytes. `ECList<T>::front(
+  Cursor *)` (0x005D7080) as an in-class `__declspec(noinline)` body in `ECList.h`: the units whose copies went need it
+  (`GUIScreenshots::RefreshData` 1015, `GUIPaperdoll::HandleMessage` 652, three SaveLoadProxy functions 613 to 1243
+  bytes off without), and the callers that matched with the declaration only (EclipseGame_Main, DirectorySource,
+  FileAccess, SaveGame, GUICommunityFeatures) still match with the body; none of the 357 includers changed.
+- **An `inline` specialization nothing in its unit calls emits nothing**: Console.cpp's `ListQueue<void *>::PopFront`
+  and ModelHierarchyReader.cpp's `IndexOf`/`FindOrAppend` copies were dead text.
+- **A non-inline definition is COMDAT selection 1.** Making the one remaining copy plain is safe only when no other
+  object defines the symbol (`GASEnvironment::~GASEnvironment` in GFxSprite.cpp, its exe position); read every
+  affected object's section aux records for a selection-1 definition that another object also defines.
