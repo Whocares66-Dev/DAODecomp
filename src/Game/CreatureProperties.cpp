@@ -205,31 +205,12 @@ void CreatureProperties::ResetToDefaults()
 // FUNCTION: 0x00795DA0
 void CreatureProperties::ClearAllModified()
 {
-    unsigned int length;
-    if (RawFirst() == 0)
-    {
-        length = 0;
-    }
-    else
-    {
-        length = RawLast() - RawFirst();
-    }
-    _ReadWriteBarrier();
+    unsigned int length = InlineSize();
     unsigned short n = static_cast<unsigned short>(length);
-    if (n > 0)
+    for (unsigned short i = 0; i < n; ++i)
     {
-        unsigned i = 0;
-        unsigned count = n;
-        do
-        {
-            if ((*this)[i] != 0)
-            {
-                CreatureProperty **property = &(*this)[i];
-                (*property)->ClearModified();
-            }
-            ++i;
-            --count;
-        } while (count != 0);
+        if ((*this)[i] != 0)
+            (*this)[i]->ClearModified();
     }
 }
 
@@ -396,21 +377,6 @@ void CreatureProperty::SetCurrent(float)
 {
 }
 
-// The default property by row, inline with the count's null-start-first form
-// (Count) in both tests; the class's operator[] (InlineSize) allocates the
-// registers of LoadDefinitions' second loop differently.
-static __forceinline CreatureProperty **DefaultPropertyAt(unsigned int row)
-{
-    ECBase::ECDynArray<CreatureProperty *> &properties = CreatureProperties::s_defaultProperties;
-    if (row < properties.Count())
-    {
-        if (!(row < properties.Count()))
-            _invalid_parameter_noinfo();
-        return properties.RawFirst() + row;
-    }
-    return &ECBase::ECDynArray<CreatureProperty *>::s_default;
-}
-
 // FUNCTION: 0x007964F0
 void __cdecl CreatureProperties::LoadDefinitions()
 {
@@ -441,8 +407,7 @@ void __cdecl CreatureProperties::LoadDefinitions()
         table->GetIntByRowIndex(row, 0xe24b074d, &b);
         if (b != 0 || a != 0)
         {
-            _ReadWriteBarrier();
-            CreatureProperty *p = *DefaultPropertyAt(row);
+            CreatureProperty *p = s_defaultProperties[row];
             if (p != 0)
             {
                 p->SetRegenerationParameter(0, a);
