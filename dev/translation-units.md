@@ -353,3 +353,42 @@ differs by 51 bytes as `static`, so it is external), `g_treeColorLevelTint` (Spe
 `g_particleStandardVertexPool` (ObjectNodeEmitterSpriteLinked's two NONMATCHING `Fill`s stay 1,243 bytes off).
 `g_defaultLightSlot` (LightList::ChooseFor's HACK) has its address taken in its unit, so `static` cannot change its
 aliasing.
+
+## 9. The EA build's link order (tools/tu_bounds.py --ea)
+
+The EA 1.05 build links the same objects (rebuilt with a few source changes) in another order; the address library's
+`ea-1.05` column places 33,625 of the 33,626 main `.text` functions there. In each build an object's code is one run,
+its ordinary functions keep their order up to local reorders, and a pick-any COMDAT (header inline, template instance,
+compiler-made member) or ICF survivor sits in whichever object needed it first in that build's order. `--ea` runs the
+solve, then `ea_order`, and writes only `build/tu/ea_order.json`; its cuts are reported, not added to the solve.
+
+- Anchors: functions with a one-to-one EA address, no EA note in the address library (`ambiguous`, `shared`,
+  `changed`), no fold at their GOG address, and not `neutral()` (24,093 of 33,626).
+- **Same object: nothing.** Functions that are neighbours in both builds (1,777 co-runs) can be one object's end and
+  the next one's start: the EA order keeps most object neighbours. Of the 17 held-out cuts only CNetLayer's end
+  (0x00A454D0) is an EA breakpoint. So keeping the same neighbours in both builds is no evidence that two functions
+  share an object; only a cut can be read.
+- **Cut (separation).** At a breakpoint (anchors i, i+1 not neighbours in EA) the reconnection distance is the
+  smallest `max(dl + 1, dr, |EA rank(R) - EA rank(L)|)` over L = anchor i - dl and R = anchor i + dr. Were the two
+  sides one object, its ordinary functions next to the breakpoint would lie within (moved COMDATs + local reorder)
+  places of each other in both orders. A distance above the window W (default 16 anchors) is a cut, provided no
+  object holds more than W anchors of moved COMDATs or reordered functions at one place in either build. Separations
+  at most W anchors apart form one window `(lo, hi]` holding at least one cut; the functions inside (moved COMDATs,
+  small objects) are not assigned.
+- **Calibration, checked each run (`valid`).** Every breakpoint the solve proves inside one object (all positions
+  impossible) or that lies inside a held-out object must have a distance below W (largest measured: 8, the PhysX
+  shape descriptors' `isValid` and a Gff4 inline among OnlineFeatures' functions; ScriptCommand's message classes 7),
+  no window may lie inside a held-out object, and every window must keep a free position in the solve. W = 8 fails
+  the first check; from W = 12 to 48 nothing contradicts (173 to 66 windows).
+- Moves the two builds show at one place: header-inline message classes (`TakeScreenshotMessage`'s six members leave
+  ScriptCommand in EA), Math and Gff4 header inlines (eleven sit between ShadowMaps::ReleaseCommander and
+  Partition::Reset here and elsewhere in EA: distance 13, which W = 12 would read as a cut), and short reorders inside
+  one object (ScriptCommand's SCREENSHOT pair, CCTrigger's deleting destructors). This is why a single breakpoint, a
+  reversed pair or a far function between two neighbours in EA is not a cut by itself.
+- Not used: data and EH items (their order follows the functions'), alignment and byte distances (ranks only), library
+  code (Scaleform, FaceFX, Fesl, DirtySDK keep their object order, so EA adds almost nothing there).
+
+Output per window: the window, its exact flag (one position), margin (smallest distance in it), the last anchor before
+and first after with their EA addresses and the nearest annotated functions' files (`one_file_across`: a file that
+holds both sides), the EA anchors between the sides, whether tu_map or a forced cut has a cut inside. `--ea-at ADDR`
+prints an address's GOG/EA neighbourhood with the distance at each breakpoint.

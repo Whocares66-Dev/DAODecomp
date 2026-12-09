@@ -38,7 +38,11 @@ tools/link/conventions.py).
 
 --evidence also measures the candidate kinds that failed validation (evidence_audit: build/tu/evidence.json).
 
+--ea runs the solve and then only ea_order (the cuts the EA 1.05 build's other link order proves, with their
+calibration; build/tu/ea_order.json), writing nothing else; the cuts are reported, not added to the solve.
+
 usage: python tools/tu_bounds.py [--audit REF] [--since "2026-12-05 08:00"] [--no-audit] [--evidence]
+       python tools/tu_bounds.py --ea [--ea-window 16] [--ea-at 0xADDR ...]
 """
 
 import argparse
@@ -2089,15 +2093,217 @@ def evidence_audit(P):
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# The EA 1.05 build's object order (--ea)
+
+EA_WINDOW = 16  # anchors; must exceed every reconnection distance the solve proves inside one object (checked)
+EA_COL = "ea-1.05"
+
+
+def ea_anchors(m, nf):
+    """GOG main function -> EA 1.05 address, for the functions whose EA place shows where their object is.
+
+    The address library pairs the builds instruction by instruction (DAOAddressLibrary dev/BUILDS.md). Left out:
+    functions without a one-to-one pair (an EA address shared by several GOG ones or the reverse), IDs with an EA
+    note (`ambiguous`/`shared`: identical bodies the two linkers folded differently; `changed` code), GOG addresses
+    that hold several IDs or a folds.csv row (ICF here), and neutral() functions (templates, STL/CRT,
+    compiler-made members, Stub:: keepers): pick-any COMDATs and ICF survivors sit wherever an object needed them
+    first. Returns (anchors, counts of the dropped by reason)."""
+    import csv
+
+    data = daodb.ADDRLIB / "data"
+    with open(data / "notes.csv", encoding="utf-8") as f:
+        noted = {r["id"] for r in csv.DictReader(f) if r["build"] == EA_COL}
+    with open(data / "folds.csv", encoding="utf-8") as f:
+        folded = {r["id"] for r in csv.DictReader(f)}
+    g2e, e2g, ids = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
+    with open(data / "addresses.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["kind"] != "function" or not r["gog-1.05"]:
+                continue
+            g = int(r["gog-1.05"], 16)
+            ids[g].add(r["id"])
+            if r[EA_COL]:
+                e = int(r[EA_COL], 16)
+                g2e[g].add(e)
+                e2g[e].add(g)
+    out, why = {}, collections.Counter()
+    for a in m.fstarts[:nf]:
+        es = g2e.get(a, ())
+        if len(es) != 1 or len(e2g[next(iter(es))]) != 1:
+            why["no one-to-one EA address"] += 1
+        elif ids[a] & noted:
+            why["EA note"] += 1
+        elif len(ids[a]) > 1 or ids[a] & folded:
+            why["fold"] += 1
+        elif neutral(m, a):
+            why["neutral"] += 1
+        else:
+            out[a] = next(iter(es))
+    return out, dict(why)
+
+
+def ea_order(P, W=EA_WINDOW, at=()):
+    """Object cuts the EA 1.05 build's link order proves (P: a Solve after run()).
+
+    Both builds link the same objects (EA's rebuilt in 2013 with a few source changes) in different orders. In each
+    build an object's code is one run, its ordinary functions keep their order up to local reorders, and a pick-any
+    COMDAT sits in whichever object needed it first in that build's order. Anchors (ea_anchors) are read in GOG
+    order; an anchor's EA rank is its place among the anchors in EA order.
+
+    - Co-runs (anchors consecutive in both orders) prove nothing about objects: the EA order keeps most object
+      neighbours (of the held-out cuts only CNetLayer's end is an EA breakpoint), so two functions that are
+      neighbours in both builds can be one object's end and the next one's start. There is no same-object kind.
+    - Separation: a GOG breakpoint (anchors i and i+1 not EA-consecutive) whose reconnection distance exceeds W. The
+      distance is the smallest max(dl + 1, dr, |EA rank(R) - EA rank(L)|) over L = anchor i - dl and R = anchor
+      i + dr: how far one must look on either side to find the two sides together again in the EA order. Were the
+      two sides one object, its ordinary functions next to the breakpoint would lie within (moved COMDATs + local
+      reorder) places of each other in both orders. So a separation is a cut, provided no object holds more than W
+      anchors of moved COMDATs or reordered functions at one place in either build. Separations at most W anchors
+      apart (moved COMDATs and small objects between two bodies) form one window: (lo, hi] holds at least one cut.
+    - Calibration, checked every run (`valid`): every breakpoint the solve proves inside one object (all its
+      positions impossible) or that lies inside a held-out object has a reconnection distance below W; no window
+      lies inside a held-out object or has no free position in the solve."""
+    m = P.m
+    anc, dropped = ea_anchors(m, P.nf)
+    seq = sorted(anc)
+    gr = {a: i for i, a in enumerate(seq)}
+    eo = sorted(seq, key=lambda a: anc[a])
+    er = {a: i for i, a in enumerate(eo)}
+    n = len(seq)
+    cap = 4 * W + 64
+
+    def recon(i):
+        best = cap
+        for dl in range(cap):
+            if i - dl < 0 or dl + 1 >= best:
+                break
+            e = er[seq[i - dl]]
+            for k in range(max(0, e - best + 1), min(n, e + best)):
+                g = gr[eo[k]]
+                if g > i:
+                    w = max(dl + 1, g - i, abs(k - e))
+                    if w < best:
+                        best = w
+        return best
+
+    brk = {i: recon(i) for i in range(n - 1) if er[seq[i + 1]] != er[seq[i]] + 1}
+    held_cuts = sorted({x for objs in HELD_OUT.values() for o in objs for x in o if x is not None} - {0x00401740})
+
+    def positions(lo, hi):
+        return P.addrs[bisect.bisect_right(P.addrs, lo) : bisect.bisect_right(P.addrs, hi)]
+
+    def inside_held(lo, hi):
+        return next(("%s 0x%08X..0x%08X" % (k, x, y) for k, objs in HELD_OUT.items() for x, y in objs
+                     if x is not None and y is not None and x <= lo and hi < y), None)
+
+    known = []  # breakpoints inside one object: their reconnection distances calibrate W
+    for i, w in brk.items():
+        lo, hi = seq[i], seq[i + 1]
+        pos = positions(lo, hi)
+        if (pos and all(p in P.merged for p in pos)) or inside_held(lo, hi):
+            known.append((w, lo, hi))
+    known.sort(reverse=True)
+    seps = sorted(i for i, w in brk.items() if w > W)
+    groups = []
+    for i in seps:
+        if groups and i - groups[-1][-1] <= W:
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+    ann = annotations("HEAD")
+    annl = sorted(ann)
+
+    def files_near(a, side):
+        k = bisect.bisect_right(annl, a) - 1 if side < 0 else bisect.bisect_left(annl, a)
+        return (set(ann[annl[k]]), annl[k]) if 0 <= k < len(annl) else (set(), None)
+
+    tm = set(P.tm_cuts)
+    wins, bad = [], collections.Counter()
+    for g in groups:
+        lo, hi = seq[g[0]], seq[g[-1] + 1]
+        pos = positions(lo, hi)
+        lf, la = files_near(lo, -1)
+        rf, ra = files_near(hi, 1)
+        k1, k2 = sorted((er[lo], er[hi]))
+        between = eo[k1 + 1 : k2]
+        problems = []
+        h = inside_held(lo, hi)
+        if h:
+            problems.append("inside held-out " + h)
+        if pos and all(p in P.merged for p in pos):
+            problems.append("no free position: " + P.merged[pos[0]][:100])
+        for p in problems:
+            bad[p.split(":")[0].split(" 0x")[0]] += 1
+        wins.append(
+            dict(
+                window=[hx(lo), hx(hi)],
+                positions=len(pos),
+                exact=len(pos) == 1,
+                margin=min(brk[i] for i in g),
+                left=dict(last=hx(lo), name=m.names.get(lo) or "", ea=hx(anc[lo]), annotated=hx(la) if la else None, files=sorted(lf)),
+                right=dict(first=hx(hi), name=m.names.get(hi) or "", ea=hx(anc[hi]), annotated=hx(ra) if ra else None, files=sorted(rf)),
+                inside=[dict(address=hx(p), name=m.names.get(p) or "", ea=hx(anc[p]) if p in anc else None) for p in pos[:-1]][:24],
+                ea_between=dict(anchors=len(between), first=[dict(gog=hx(x), name=(m.names.get(x) or "")[:60]) for x in between[:4]]),
+                one_file_across=sorted(lf & rf),
+                tu_map_cut_inside=any(lo < c <= hi for c in tm),
+                forced_cut_inside=[hx(c) for c in P.cuts if lo < c <= hi],
+                problems=problems,
+            )
+        )
+    valid = not bad and (not known or known[0][0] < W)
+    near = {}
+    for a in at:
+        i = bisect.bisect_left(seq, a)
+        near[hx(a)] = [
+            dict(gog=hx(x), ea=hx(anc[x]), ea_rank=er[x], name=m.names.get(x) or "", files=ann.get(x, []), breakpoint_after=brk.get(gr[x]))
+            for x in seq[max(0, i - 6) : i + 7]
+        ]
+    summary = dict(
+        window=W,
+        valid=valid,
+        anchors=n,
+        dropped=dropped,
+        breakpoints=len(brk),
+        held_out_cuts=len(held_cuts),
+        held_out_cuts_at_breakpoints=[hx(c) for c in held_cuts if c in gr and gr[c] - 1 in brk],
+        known_same_object_breakpoints=len(known),
+        known_largest_reconnection=[dict(distance=w, between=[hx(a), hx(b)], names=[m.names.get(a) or "", m.names.get(b) or ""]) for w, a, b in known[:5]],
+        separations=len(seps),
+        cut_windows=len(wins),
+        exact_cuts=sum(1 for w in wins if w["exact"]),
+        windows_one_file_across=sum(1 for w in wins if w["one_file_across"]),
+        windows_without_tu_map_cut=sum(1 for w in wins if not w["tu_map_cut_inside"]),
+        windows_with_forced_cut=sum(1 for w in wins if w["forced_cut_inside"]),
+        contradictions=dict(bad),
+    )
+    return dict(summary=summary, method=ea_order.__doc__, windows=wins, at=near)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--audit", default="claude/addr-parity", help="git ref whose src/ annotations are audited")
     ap.add_argument("--since", default="2026-12-05 08:00", help="audit this ref's commits since this time")
     ap.add_argument("--no-audit", action="store_true")
     ap.add_argument("--evidence", action="store_true", help="also measure the rejected candidate kinds (build/tu/evidence.json)")
+    ap.add_argument("--ea", action="store_true", help="only the EA 1.05 object-order cuts (build/tu/ea_order.json); writes nothing else")
+    ap.add_argument("--ea-window", type=int, default=EA_WINDOW, help="anchors (default %d)" % EA_WINDOW)
+    ap.add_argument("--ea-at", nargs="*", default=[], help="addresses whose GOG/EA neighbourhood --ea prints")
     a = ap.parse_args()
     P = Solve()
     P.run()
+    if a.ea:
+        ea = ea_order(P, a.ea_window, [int(x, 16) for x in a.ea_at])
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        (OUT_DIR / "ea_order.json").write_text(json.dumps(ea, indent=1), encoding="utf-8")
+        print(json.dumps(ea["summary"], indent=1))
+        for k, rows in ea["at"].items():
+            print("near %s (GOG order; break = reconnection distance where the EA order breaks after it):" % k)
+            for r in rows:
+                print("  %s EA %s rank %6d %-60s %s%s" % (r["gog"], r["ea"], r["ea_rank"], r["name"][:60], ",".join(r["files"]),
+                                                       "" if r["breakpoint_after"] is None else "  | break %d" % r["breakpoint_after"]))
+        print("written build/tu/ea_order.json")
+        return
     validation = P.validate()
     print("VALIDATION (held-out known objects; never used to fit):")
     for k, v in validation.items():
