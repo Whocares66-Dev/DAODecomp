@@ -326,7 +326,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool CanBleed();                                              // 0x006A3A30
     bool CanCorpseDecay();                                        // 0x006A3AD0
     static int s_corpseFadeMs;
-    static volatile int s_stealthCrustVfxId;
+    static int s_stealthCrustVfxId;
     static int s_corpseDecayStepMs;
     static ECBase::ECDynArray<unsigned int> s_pendingCorpseIds;
     bool CanEquipItemInSlot(CCItem *item, int slot,
@@ -483,7 +483,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void CreatePhysicsController(float a, float b);
     void SetCombatTrees(int on); // 0x006A7F30
     bool MeetsItemPropertyCondition(CCItem *item,
-                                    volatile unsigned int propertyIndex);                             // 0x006ACF60
+                                    unsigned int propertyIndex);                                      // 0x006ACF60
     bool MeetsItemRequirement(CCItem *item, int index);                                               // 0x006ACEB0
     void MoveLootToBag(CCPlaceable *bag);                                                             // 0x006B9620
     void MoveToLocation(Math::Vector4f *point, int run, float distance, int playerIssued, int delay); // 0x006ADF70

@@ -14449,7 +14449,7 @@ unsigned int CCCreature::GetOwnerId()
 }
 
 // CCCreature's plain .data, in the exe's order (0x00C021B8..0x00C021CC).
-volatile int CCCreature::s_stealthCrustVfxId = 90284;
+int CCCreature::s_stealthCrustVfxId = 90284;
 int g_timeBeforeDecay = 60000;
 int CCCreature::s_corpseFadeMs = 2000;
 int CCCreature::s_corpseDecayStepMs = 1500;
