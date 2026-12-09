@@ -479,14 +479,11 @@ FxArchive &FUN_00A1A880(FxArchive &archive, FxCompiledFaceGraphLink &link)
     link.linkFnType = count;
     if (count == 0)
     {
-        FxArray<float> *params = &link.params;
-        float *data = params->data;
-        params->data = 0;
-        _ReadWriteBarrier();
-        unsigned capacity = params->capacity;
-        params->capacity = 0;
-        params->count = 0;
-        FxFree(data, capacity * sizeof(*data));
+        FxArray<float> &params = link.params;
+        FxArray<float> empty;
+        FxSwap(params.data, empty.data);
+        FxSwap(params.capacity, empty.capacity);
+        FxSwap(params.count, empty.count);
     }
     return archive;
 }
@@ -637,17 +634,10 @@ template <> void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFace
             ++replacement.count;
         }
         FUN_00A1AA50(replacement.data + replacement.count, &value);
-        // Keep the capacity reload ahead of the pointer store.
-        FxCompiledFaceGraphLink *oldData = data;
-        data = replacement.data;
-        replacement.data = oldData;
-        unsigned oldCapacity = capacity;
-        capacity = replacement.capacity;
-        replacement.capacity = oldCapacity;
-        _ReadWriteBarrier();
-        unsigned oldCount = count;
-        count = replacement.count + 1;
-        replacement.count = oldCount;
+        ++replacement.count;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
     }
     else
     {
@@ -855,20 +845,20 @@ void FxHashTable::Clear()
     do
     {
         FxCompiledHashBucket *bucket = reinterpret_cast<FxCompiledHashBucket *>(bucketCount - 2);
-        volatile FxCompiledHashBucket *fields = bucket;
-        FxCompiledHashEntry *entries = fields->data;
-        fields->data = 0;
-        unsigned int capacity = fields->capacity;
-        fields->capacity = 0;
-        unsigned int count = fields->count;
-        fields->count = 0;
-        FxCompiledHashEntry *end = entries + count;
-        for (FxCompiledHashEntry *entry = entries; entry != end; ++entry)
+        FxArrayStorage<FxCompiledHashEntry> old;
+        old.data = 0;
+        old.capacity = 0;
+        old.count = 0;
+        FxSwap(bucket->data, old.data);
+        FxSwap(bucket->capacity, old.capacity);
+        FxSwap(bucket->count, old.count);
+        FxCompiledHashEntry *end = old.data + old.count;
+        for (FxCompiledHashEntry *entry = old.data; entry != end; ++entry)
         {
             if (entry)
                 entry->key.~FxString();
         }
-        FxFree(entries, capacity * sizeof(FxCompiledHashEntry));
+        FxFree(old.data, old.capacity * sizeof(FxCompiledHashEntry));
         bucketCount += 3;
     } while (--remaining);
     self->count = 0;
@@ -1033,15 +1023,10 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar
                 ++key;
             } while (i < length);
         }
-        FxCompiledFaceGraphNode *oldData = data;
-        _WriteBarrier();
-        data = tmp.data;
-        _WriteBarrier();
-        tmp.data = oldData;
+        tmp.count = length;
+        FxSwap(data, tmp.data);
         FxSwap(capacity, tmp.capacity);
-        unsigned oldCount = count;
-        count = length;
-        tmp.count = oldCount;
+        FxSwap(count, tmp.count);
     }
     return ar;
 }

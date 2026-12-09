@@ -8069,10 +8069,7 @@ float TagFieldReader::FUN_00425E50(const char *key, float fallback)
     _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
     TxnPacket *fields = owner;
     const char *value = fields->Find(buffer);
-    if (value)
-        return static_cast<float>(atof(value));
-    volatile float result = fallback;
-    return result;
+    return static_cast<float>(value ? atof(value) : fallback);
 }
 
 // FUNCTION: 0x00425EE0

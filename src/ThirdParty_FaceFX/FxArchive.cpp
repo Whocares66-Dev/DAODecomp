@@ -44,13 +44,8 @@ static inline const char *ArchiveNameCString(FxString &text)
 {
     if (!text.buf.data)
     {
-        char *buffer = static_cast<char *>(FxAlloc(16));
-        char *old = text.buf.data;
-        text.buf.data = buffer;
-        unsigned int capacity = text.buf.size;
-        text.buf.size = 16;
-        (volatile unsigned int &)text.buf.length = 0;
-        FxFree(old, capacity);
+        FxArrayBase<char> buffer(16u);
+        text.buf.Swap(buffer);
     }
     text.buf.data[text.buf.length] = 0;
     return text.buf.data;
@@ -464,31 +459,28 @@ FxArchive::NameEntry::NameEntry(const FxString &value) : text(value.buf)
 {
 }
 
-// FUNCTION: 0x00A0E590
-unsigned FxArchive::AddObject(FxObject *storedNode, unsigned index)
+// The index of an object in an archive's object list, or ~0u.
+static inline unsigned IndexOfObject(const FxArray<FxObject *> &objects, const FxObject *object)
 {
-    FxObject *const node = static_cast<FxObject *volatile &>(storedNode);
+    for (unsigned i = 0; i < objects.count; ++i)
+        if (object == objects.data[i])
+            return i;
+    return ~0u;
+}
+
+// FUNCTION: 0x00A0E590
+unsigned FxArchive::AddObject(FxObject *node, unsigned index)
+{
     unsigned slot = index;
     if (node)
     {
         if (slot == ~0u)
         {
-            unsigned i = 0;
-            unsigned count = directory->objects.count;
-            while (i < count)
-            {
-                if (node == directory->objects.data[i])
-                    goto found;
-                ++i;
-            }
-            goto append;
-        found:
-            if (i != ~0u)
-                return i;
-        append:
-            FxArray<FxObject *> *array = &static_cast<Directory *volatile &>(directory)->objects;
-            slot = array->count;
-            array->PushBack(storedNode);
+            unsigned found = IndexOfObject(directory->objects, node);
+            if (found != ~0u)
+                return found;
+            slot = directory->objects.count;
+            directory->objects.PushBack(node);
             return slot;
         }
 
@@ -497,8 +489,7 @@ unsigned FxArchive::AddObject(FxObject *storedNode, unsigned index)
             unsigned toAppend = slot == 0 ? 1 : slot - directory->objects.count + 1;
             for (unsigned j = 0; j < toAppend; ++j)
             {
-                storedNode = 0;
-                directory->objects.PushBack(storedNode);
+                directory->objects.PushBack(0);
             }
         }
         directory->objects.data[slot] = node;
@@ -590,14 +581,11 @@ void FxArchive::DiscardObjects(bool destroy)
         entry->archive = 0;
         entry->position = 0;
     }
-    Directory *current = directory;
-    FxArray<Directory::ObjectReference *> *references = &current->references;
-    Directory::ObjectReference **data = references->data;
-    static_cast<Directory::ObjectReference **volatile &>(references->data) = 0;
-    unsigned capacity = static_cast<volatile unsigned &>(references->capacity);
-    references->capacity = 0;
-    references->count = 0;
-    FxFree(data, capacity * sizeof(*data));
+    FxArray<Directory::ObjectReference *> &references = directory->references;
+    FxArray<Directory::ObjectReference *> empty;
+    FxSwap(references.data, empty.data);
+    FxSwap(references.capacity, empty.capacity);
+    FxSwap(references.count, empty.count);
 }
 
 // FUNCTION: 0x00A0E920
@@ -985,17 +973,18 @@ void FxArchive::ClassVersions::Clear()
     for (unsigned int i = 0; i < 128; ++i)
     {
         FxArray<ClassVersion> &bucket = buckets[i];
-        ClassVersion *data = bucket.data;
-        (ClassVersion *volatile &)bucket.data = 0;
-        unsigned int capacity = (volatile unsigned int &)bucket.capacity;
-        (volatile unsigned int &)bucket.capacity = 0;
-        unsigned int count = (volatile unsigned int &)bucket.count;
-        (unsigned int &)bucket.count = 0;
-        ClassVersion *end = data + count;
-        for (ClassVersion *item = data; item != end; ++item)
+        FxArrayStorage<ClassVersion> old;
+        old.data = 0;
+        old.capacity = 0;
+        old.count = 0;
+        FxSwap(bucket.data, old.data);
+        FxSwap(bucket.capacity, old.capacity);
+        FxSwap(bucket.count, old.count);
+        ClassVersion *end = old.data + old.count;
+        for (ClassVersion *item = old.data; item != end; ++item)
             if (item)
                 item->~ClassVersion();
-        FxFree(data, capacity * sizeof(ClassVersion));
+        FxFree(old.data, old.capacity * sizeof(ClassVersion));
     }
     count = 0;
     removed = 0;
@@ -1171,6 +1160,15 @@ updateStatus:
     active = store->vfunction1();
 }
 
+// Destroys a heap object made with FxAlloc and clears the pointer.
+template <class T> inline void FxDelete(T *&object)
+{
+    if (object)
+        object->~T();
+    FxFree(object, sizeof(T));
+    object = 0;
+}
+
 // FUNCTION: 0x00A0FD00
 void FxArchive::Close()
 {
@@ -1187,14 +1185,10 @@ void FxArchive::Close()
         licenseeProjectNameLength = 0;
     }
     DiscardObjects(false);
-    if (directory)
-        directory->~Directory();
-    FxFree(directory, sizeof(*directory));
-    static_cast<Directory *volatile &>(directory) = 0;
-    FxArchiveStore *stream = static_cast<FxArchiveStore *volatile &>(store);
-    if (stream)
+    FxDelete(directory);
+    if (store)
     {
-        unsigned size = stream->GetKind();
+        unsigned size = store->GetKind();
         store->vf0C();
         store->Destroy();
         FxFree(store, size);
@@ -1228,12 +1222,14 @@ void FUN_00A0FDB0(bool destroy)
                 a = g_fxArchiveRegistry;
             }
         }
-        FxArchive **p = a->data;
-        (FxArchive * *volatile &)a->data = 0;
-        unsigned n = (volatile unsigned int &)a->capacity;
-        a->capacity = 0;
-        (volatile unsigned int &)a->count = 0;
-        OC3Ent::Face::FxFree(p, n * 4);
+        FxArrayStorage<FxArchive *> old;
+        old.data = 0;
+        old.capacity = 0;
+        old.count = 0;
+        FxSwap(a->data, old.data);
+        FxSwap(a->capacity, old.capacity);
+        FxSwap(a->count, old.count);
+        FxFree(old.data, old.capacity * sizeof(FxArchive *));
     }
 }
 

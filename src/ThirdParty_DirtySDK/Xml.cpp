@@ -334,9 +334,8 @@ unsigned char *__cdecl XmlSkip(unsigned char *p)
                 }
                 else
                 {
+                    depth += (p[1] == '/') ? -1 : 1;
                     ++p;
-                    depth += (*p == '/') ? -1 : 1;
-                    _ReadWriteBarrier();
                     while (*p != 0 && *p != '>')
                     {
                         ++p;

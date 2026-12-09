@@ -39,15 +39,6 @@ template <> inline FxArray<FxName>::FxArray(unsigned int reserved)
 }
 
 
-template <class T> static inline void SwapStorage(T *&left, T *&right)
-{
-    T *saved = left;
-    _WriteBarrier();
-    left = right;
-    _WriteBarrier();
-    right = saved;
-}
-
 extern FxClass *g_fxObjectClass;
 
 FxClass *g_fxPhonemeMapClass;
@@ -125,11 +116,10 @@ template <> FxArchive &FxArray<FxPhonemeMap::Record>::Serialize(FxArchive &arc)
                 ++current;
             } while (i < length);
         }
-        SwapStorage(data, temporary.data);
+        temporary.count = length;
+        FxSwap(data, temporary.data);
         FxSwap(capacity, temporary.capacity);
-        unsigned int oldCount = count;
-        count = length;
-        temporary.count = oldCount;
+        FxSwap(count, temporary.count);
     }
     return arc;
 }
@@ -165,11 +155,10 @@ template <> FxArchive &FxArray<FxName>::Serialize(FxArchive &arc)
                 ++current;
             } while (i < length);
         }
-        SwapStorage(data, temporary.data);
+        temporary.count = length;
+        FxSwap(data, temporary.data);
         FxSwap(capacity, temporary.capacity);
-        unsigned int oldCount = count;
-        count = length;
-        temporary.count = oldCount;
+        FxSwap(count, temporary.count);
     }
     return arc;
 }

@@ -348,9 +348,10 @@ TelemRecord *TelemApiRingPop(TelemApiRef *ring, TelemRecord *out)
         *out = *entry;
     if (ring->tail == ring->head)
     {
-        *(volatile unsigned *)&ring->flags |= 1;
-        if (ring->callbacks[1].func)
-            ring->callbacks[1].func(ring, ring->callbacks[1].userData);
+        ring->flags |= 1;
+        TelemCallback *cb = &ring->callbacks[1];
+        if (cb->func)
+            cb->func(ring, cb->userData);
     }
     else
     {

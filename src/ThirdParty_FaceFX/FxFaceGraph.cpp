@@ -199,12 +199,7 @@ void FxFaceGraph::Relink(bool clear)
             FxFaceGraphNode *node = nodes.data[i];
             if (node)
             {
-                void *p = static_cast<FxFaceGraphNode **&>(node->nodes.data);
-                static_cast<FxFaceGraphNode **volatile &>(node->nodes.data) = 0;
-                unsigned size = static_cast<unsigned volatile &>(node->nodes.capacity);
-                static_cast<unsigned &>(node->nodes.capacity) = 0;
-                static_cast<unsigned volatile &>(node->nodes.count) = 0;
-                FxFree(p, size * 4);
+                node->nodes.Clear();
             }
         }
     }
@@ -432,14 +427,10 @@ void FxFaceGraph::RebuildNodeGroups(bool clear)
 {
     if (clear)
     {
-        FxFaceGraphNodeGroup *old = *(FxFaceGraphNodeGroup **)&entries.data;
-        *(FxFaceGraphNodeGroup *volatile *)&entries.data = 0;
-        unsigned oldCapacity = *(volatile unsigned *)&entries.capacity;
-        *(volatile unsigned *)&entries.capacity = 0;
-        unsigned oldCount = *(volatile unsigned *)&entries.count;
-        *(unsigned *)&entries.count = 0;
-        DestroyNodeGroups(old, old + oldCount);
-        FxFree(old, oldCapacity * 16);
+        FxArray<FxFaceGraphNodeGroup> empty;
+        FxSwap(entries.data, empty.data);
+        FxSwap(entries.capacity, empty.capacity);
+        FxSwap(entries.count, empty.count);
     }
     unsigned n = nodes.count;
     for (unsigned i = 0; i < n; ++i)
@@ -493,22 +484,13 @@ void FxFaceGraph::Clear()
         node->~FxFaceGraphNode();
         FxFree(node, size);
     }
-    FxFaceGraphNode **data = static_cast<FxFaceGraphNode **&>(nodes.data);
-    static_cast<FxFaceGraphNode **volatile &>(nodes.data) = 0;
-    unsigned int capacity = static_cast<volatile unsigned int &>(nodes.capacity);
-    static_cast<unsigned int &>(nodes.capacity) = 0;
-    static_cast<volatile unsigned int &>(nodes.count) = 0;
-    FxFree(data, capacity * sizeof(*data));
+    nodes.Clear();
     if (hash)
         hash->Clear();
-    FxFaceGraphNodeGroup *groups = static_cast<FxFaceGraphNodeGroup *&>(entries.data);
-    static_cast<FxFaceGraphNodeGroup *volatile &>(entries.data) = 0;
-    unsigned int groupCapacity = static_cast<volatile unsigned int &>(entries.capacity);
-    static_cast<volatile unsigned int &>(entries.capacity) = 0;
-    unsigned int groupCount = static_cast<volatile unsigned int &>(entries.count);
-    static_cast<unsigned int &>(entries.count) = 0;
-    DestroyNodeGroups(groups, groups + groupCount);
-    FxFree(groups, groupCapacity * sizeof(*groups));
+    FxArray<FxFaceGraphNodeGroup> empty;
+    FxSwap(entries.data, empty.data);
+    FxSwap(entries.capacity, empty.capacity);
+    FxSwap(entries.count, empty.count);
 }
 
 // FUNCTION: 0x00A16450
