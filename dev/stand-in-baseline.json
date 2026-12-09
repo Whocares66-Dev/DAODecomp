@@ -5,7 +5,7 @@
  "Fesl stand-in": 0,
  "unmarked warning hack": 0,
  "fnptr cast": 0,
- "reinterpret_cast": 969,
+ "reinterpret_cast": 941,
  "duplicate local type": 8,
  "local overlay type": 8,
  "frame-layout struct": 100,
