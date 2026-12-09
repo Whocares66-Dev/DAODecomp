@@ -2,6 +2,9 @@
 (same interface as tools/frame_kinds.py: check_file(text, rel) -> {kind: [items]}). AGENTS.md allows both as a
 last resort; counting them keeps the total from growing.
 
+  forced noinline  a `__declspec(noinline)` outside the Scaleform SDK headers: keeps out of line a call the
+                   original's own inlining decided -- usually a sign the unit's content differs from the original's
+  forced inline    a `__forceinline` outside the Scaleform SDK headers, the converse
   forced barrier   a call of _ReadWriteBarrier / _ReadBarrier / _WriteBarrier (declarations and
                    `#pragma intrinsic` lines are not counted; they go with the last call)
   forced volatile  a `volatile` qualifier in comment-stripped code, except
@@ -50,6 +53,10 @@ REAL_NAMES = {
     # QueryTextureFilterSupport 0x0086B560 ors it three separate times (plain folds them into one or: 108 bytes off)
     "include/D3DDriver/D3DGraphicsDriver.h": {"unsupportedFilterFlags2"},
 }
+NOINLINE = re.compile(r"__declspec\s*\(\s*noinline\s*\)")
+FORCEINLINE = re.compile(r"\b__forceinline\b")
+# the Scaleform SDK's own headers force inlining as the SDK does; everything else is ours to justify
+INLINE_EXEMPT = ("include/gfx/",)
 BARRIER = re.compile(r"\b(_ReadWriteBarrier|_ReadBarrier|_WriteBarrier)\s*\(\s*(void)?\s*\)")
 VOLATILE = re.compile(r"\bvolatile\b")
 OPEN = re.compile(r"\b(namespace|class|struct|union|enum)\b[^;{}()]*\{")
@@ -201,8 +208,15 @@ def check_file(text, rel):
     rel = rel.replace("\\", "/")
     code = classdb.strip(text)
     funcs = _funcs(code)
-    out = {"forced barrier": [], "forced volatile": []}
+    out = {"forced barrier": [], "forced volatile": [], "forced noinline": [], "forced inline": []}
     line = lambda p: code.count("\n", 0, p) + 1
+    if not rel.startswith(INLINE_EXEMPT):
+        for kind, rx in (("forced noinline", NOINLINE), ("forced inline", FORCEINLINE)):
+            for m in rx.finditer(code):
+                ls = code.rfind("\n", 0, m.start()) + 1
+                if code[ls:m.start()].lstrip().startswith("#"):
+                    continue
+                out[kind].append("%s:%d" % (rel, line(m.start())))
     for m in BARRIER.finditer(code):
         ls = code.rfind("\n", 0, m.start()) + 1
         lt = code[ls:m.start()]

@@ -75,6 +75,8 @@ KINDS = (
     "bound temporary",
     "forced barrier",
     "forced volatile",
+    "forced noinline",
+    "forced inline",
     "duplicate definition",
 )
 
