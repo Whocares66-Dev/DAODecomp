@@ -83,7 +83,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f *a3,
                              Math::Vector4f *a4); // 0x00697830
     virtual void RemoveVfx(int handle,
-                           int immediate);                 // slot 17, 0x00695360 (table 0x00B0ED8C)
+                           bool immediate);                       // slot 17, 0x00695360 (table 0x00B0ED8C)
     virtual void ApplyCameraShake(CGameEffect *effect);           // 0x00695FE0
     virtual void SetAnimationPaused(unsigned char paused); // slot 19, 0x00695380 (table 0x00B0ED8C)
     virtual int GetModelLodLevel();                        // 0x00695DE0
@@ -122,14 +122,14 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void vfC0();
     virtual CCObject *GetObjectById(unsigned int objectId);
     virtual void EventHandler(int event, int a, void *data, int b, int c);
-    virtual unsigned char OnAnimEventAnimationDone(AnimationEvent *eventRecord);
+    virtual bool OnAnimEventAnimationDone(AnimationEvent *eventRecord);
     virtual bool FadeOutFinishedAnimation(AnimationEvent *event);
-    virtual unsigned char OnAnimEventBlendStart(AnimationEvent *eventRecord);
+    virtual bool OnAnimEventBlendStart(AnimationEvent *eventRecord);
     virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f *position);
-    virtual unsigned char RaiseProjectileLaunched(AnimationEvent *eventRecord);
-    virtual unsigned char OnAnimEventDetonateEmitter(AnimationEvent *eventRecord);
-    virtual unsigned char OnAnimEventGameSpeed(AnimationEvent *eventRecord);
-    virtual unsigned char OnAnimEventVFXInstant(AnimationEvent *eventRecord);
+    virtual bool RaiseProjectileLaunched(AnimationEvent *eventRecord);
+    virtual bool OnAnimEventDetonateEmitter(AnimationEvent *eventRecord);
+    virtual bool OnAnimEventGameSpeed(AnimationEvent *eventRecord);
+    virtual bool OnAnimEventVFXInstant(AnimationEvent *eventRecord);
     virtual void OnCommandStarted(int commandType);
     virtual void OnAnimEventProjectileLoad();
     virtual void ConsumeAmmunition();
@@ -160,7 +160,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     }
     virtual void SetMaxHealth(int value);
     virtual void ForScript_SetLocName(const LocString &locName);
-    virtual void SetShownInRoom(unsigned char on);
+    virtual void SetShownInRoom(bool on);
     virtual bool GetShownInRoom();
     virtual void SetVisible(bool visible); // slot 79, 0x0069A950 (its matched source takes bool, mov
                                            // bl,[esp+0xc]); SetActive 0x00698D81 pushes 1 / 0
@@ -324,7 +324,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void SetEventEnabled(int event, int enable);            // 0x00698C00
     void SetEventScript(ECBase::ECString *name);                        // 0x00651A90
     void SetFade(float alpha, bool flag);                   // 0x00695060
-    void SetMapNoteVisible(unsigned char visible);          // 0x00697970
+    void SetMapNoteVisible(bool visible);                   // 0x00697970
     void SetModelFlag0x80(unsigned char set);               // 0x00695C90
     void SetPreviousCommand(Command *command);                 // 0x0073CB20
     void SetRoom(CRoom *r);                                 // 0x00695D10
@@ -398,7 +398,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     ECBase::ECString wsB;            // +0x1E8
     ECBase::ECString wsC;            // +0x204
     ECBase::ECString wsD;            // +0x220
-    unsigned char shownInRoom;       // +0x23C
+    bool shownInRoom;                // +0x23C
     unsigned char notHeldByCutscene; // +0x23D
     unsigned char sceneControlled;   // +0x23E
     unsigned char unk23F;

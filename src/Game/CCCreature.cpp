@@ -653,7 +653,7 @@ static __forceinline double ReadStatValue(SmartData::Attribute<CCCreatureStats *
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
-bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
+bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
 
 static __forceinline float CreatureProperties_GetCurrent(CreatureProperties *props, unsigned int id)
 {
@@ -2237,7 +2237,7 @@ bool CCCreature::GetShownInRoom()
 
 // From src/Game/0x006A0EA0_CCCreature_SetShownInRoom.cpp
 // FUNCTION: 0x006A0EA0
-void CCCreature::SetShownInRoom(unsigned char on)
+void CCCreature::SetShownInRoom(bool on)
 {
     if (on != shownInRoom)
     {
@@ -2399,7 +2399,8 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
 
 // From src/Game/0x006A1240_LoadWeaponAndApplyTint.cpp
 // FUNCTION: 0x006A1240
-bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, int slot, int a5, int a6)
+bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, unsigned char slot,
+                                    int a5, int a6)
 {
     bool r = false;
     if (animBase != 0 && (animBase->flags & 2) != 0)
@@ -2414,7 +2415,7 @@ bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a
 }
 
 // FUNCTION: 0x006A1290
-bool AnimBaseWield::ApplyHeraldry(AnimBaseWield *wield, int slot, unsigned char heraldryId)
+bool AnimBaseWield::ApplyHeraldry(AnimBaseWield *wield, unsigned char slot, unsigned char heraldryId)
 {
     bool result = false;
     if (wield != 0 && (wield->flags & 2) != 0)
@@ -2422,7 +2423,7 @@ bool AnimBaseWield::ApplyHeraldry(AnimBaseWield *wield, int slot, unsigned char 
         ECBase::ECString text;
         C2DASource *table = g_rules->gdaStore->FindTable(99);
         table->GetStringByRowId(heraldryId, 0x34312823, &text);
-        result = wield->SetWeaponHeraldryMap((unsigned char)slot, text);
+        result = wield->SetWeaponHeraldryMap(slot, text);
     }
     return result;
 }
@@ -3029,7 +3030,7 @@ int CCCreature::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *
 
 // From src/Game/0x006A2900_CCCreature_LoadTemplateAndFinish.cpp
 // FUNCTION: 0x006A2900
-int CCCreature::LoadTemplateAndFinish(const ResRef *resref, void *fields, ECBase::ECString *tag)
+int CCCreature::LoadTemplateAndFinish(const ResRef *resref, bool async, ECBase::ECString *tag)
 {
     bool saved = modelBuildAllowed;
     modelBuildAllowed = false;
@@ -3037,7 +3038,7 @@ int CCCreature::LoadTemplateAndFinish(const ResRef *resref, void *fields, ECBase
     modelBuildAllowed = saved;
     if (ok)
     {
-        OnCreated((int)fields);
+        OnCreated(async);
         return 1;
     }
     return 0;
@@ -4997,10 +4998,10 @@ void CCCreature::SetGender(unsigned char gender)
 }
 
 // FUNCTION: 0x006A6940
-bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned int p4)
+bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned int p4)
 {
     ECBase::ECString name;
-    name = Items::GetVariationModelName(app->GetSlotBaseItem((unsigned char)slot), app->GetSlotVariation((unsigned char)slot));
+    name = Items::GetVariationModelName(app->GetSlotBaseItem(slot), app->GetSlotVariation(slot));
     if (name.size() != 0)
     {
         ECBase::ECString::Format(&name, L"%s%s", L"w_", name.c_str());
@@ -5012,15 +5013,15 @@ bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield,
     {
         return false;
     }
-    AnimBaseWield::ApplyHeraldry(wield, slot, app->GetSlotHeraldry((unsigned char)slot));
+    AnimBaseWield::ApplyHeraldry(wield, slot, app->GetSlotHeraldry(slot));
     int c1 = -1;
     int c2 = -1;
-    if (g_rules->GetInt(6, app->GetSlotBaseItem((unsigned char)slot), 0x7083f7d4, &c1))
+    if (g_rules->GetInt(6, app->GetSlotBaseItem(slot), 0x7083f7d4, &c1))
     {
-        if (g_rules->GetInt(6, app->GetSlotBaseItem((unsigned char)slot), 0xa4c2c80b, &c2))
+        if (g_rules->GetInt(6, app->GetSlotBaseItem(slot), 0xa4c2c80b, &c2))
         {
-            unsigned char part = ((unsigned char)slot == 3) ? (unsigned char)c1 : (unsigned char)c2;
-            if (!AttachWeaponPart(wield, app, (unsigned char)slot, part))
+            unsigned char part = (slot == 3) ? (unsigned char)c1 : (unsigned char)c2;
+            if (!AttachWeaponPart(wield, app, slot, part))
             {
                 return false;
             }
@@ -7181,7 +7182,7 @@ void CCCreature::LeaveCombat()
 
 // From src/Game/0x006ABDC0_CCCreature_Load.cpp
 // FUNCTION: 0x006ABDC0
-int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, int flag)
+int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, bool async)
 {
     bool savedAllowed = modelBuildAllowed;
     modelBuildAllowed = false;
@@ -7225,7 +7226,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
     modelBuildAllowed = savedAllowed;
     loading = 0;
     if (result != 0)
-        OnCreated(flag);
+        OnCreated(async);
     LoadEquipmentLayout();
     return result;
 }
@@ -7310,15 +7311,11 @@ void CCCreature::CreateMeleeRings()
     float f10 = 0.0f;
     float f14 = 0.0f;
     float f18 = 0.0f;
-    union {
-        unsigned char byte;
-        bool flag;
-    } b19;
-    b19.byte = 0;
+    unsigned char updateAlways = 0;
     g_rules->GetFloat(2, appearanceType, 0x6b668b36, &f10);
     g_rules->GetFloat(2, appearanceType, 0x126d9f8a, &f14);
     g_rules->GetFloat(2, appearanceType, 0xed58b0c9, &f18);
-    g_rules->GetBool(2, appearanceType, 0x7acd13ee, &b19.byte);
+    g_rules->GetBool(2, appearanceType, 0x7acd13ee, &updateAlways);
 
     lo = -s_meleeRingOffsetLimit;
     double old = f18;
@@ -7336,7 +7333,7 @@ void CCCreature::CreateMeleeRings()
     r->BuildPlaces();
     r->SetDisabledArc(f10, f14);
     r->offset = f18;
-    r->updateAlways = b19.flag;
+    r->updateAlways = updateAlways;
 
     do
     {
@@ -7352,13 +7349,13 @@ void CCCreature::CreateMeleeRings()
             t->GetFloatByRowId(appearanceType, 0xae283c02, &fc);
             t->GetFloatByRowId(appearanceType, 0x6b668b36, &f10);
             t->GetFloatByRowId(appearanceType, 0x126d9f8a, &f14);
-            t->GetBoolByRowId(appearanceType, 0x7acd13ee, &b19.byte);
+            t->GetBoolByRowId(appearanceType, 0x7acd13ee, &updateAlways);
             r = rings->At(i + 1);
             r->radius = fc + 1.2000000476837158;
             r->countIndex = 0;
             r->BuildPlaces();
             r->SetDisabledArc(f10, f14);
-            r->updateAlways = b19.flag;
+            r->updateAlways = updateAlways;
             r->crustId = crust;
         }
         i = i + 1;
@@ -7926,7 +7923,7 @@ void CCCreature::ApplySavedPortraitSettings()
 
 // From src/Game/0x006ADCF0_CCCreature_SteerDrive.cpp
 // FUNCTION: 0x006ADCF0
-void CCCreature::SteerDrive(float heading, float a, float b, unsigned int flag)
+void CCCreature::SteerDrive(float heading, float a, float b, bool flag)
 {
     float d = Angle::Wrap(Vector3::ToAngle(*(Vector3 *)&orientation), 0.0f, 360.0f) - heading;
     if (fabsf(d) > 90.0f)
@@ -7958,16 +7955,11 @@ void CCCreature::SteerDrive(float heading, float a, float b, unsigned int flag)
         arr->SetFloat(0, heading);
         arr->SetFloat(1, a);
         arr->SetFloat(2, b);
-        arr->SetFlag(1, static_cast<unsigned char>(flag));
+        arr->SetFlag(1, flag);
         arr->SetFlag(2, 1);
         return;
     }
-    union {
-        int i;
-        bool b;
-    } flagVal;
-    flagVal.i = flag;
-    QueueDriveCommand(heading, a, b, flagVal.b);
+    QueueDriveCommand(heading, a, b, flag);
 }
 
 // From src/Game/0x006ADE40_CCCreature_TurnToAngle.cpp
@@ -8517,7 +8509,7 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
 // FUNCTION: 0x006AF790 ChunkPool<ChunkRecord8>::~ChunkPool
 
 // FUNCTION: 0x006AFA40
-unsigned char CCCreature::RaiseProjectileLaunched(AnimationEvent *eventRecord)
+bool CCCreature::RaiseProjectileLaunched(AnimationEvent *eventRecord)
 {
     CastRecord *rec;
     GetLookAt()->shotLoaded = 0;
@@ -8953,8 +8945,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
             ReloadHeldItemModel(slot);
             if (app->GetSlotBaseItem(slot) != 0xffff && app->GetSlotVariation(slot) != 0xff)
             {
-                if (!EquipWeaponModel(*reinterpret_cast<const unsigned int *>(&slot), app, anim,
-                                      CGameObject_data.Get()))
+                if (!EquipWeaponModel(slot, app, anim, CGameObject_data.Get()))
                     appearance->SetSlotGore(slot, 0.0f);
             }
             if (appearance->ForScript_GetCreatureGoreLevel() != app->ForScript_GetCreatureGoreLevel())
@@ -14341,16 +14332,9 @@ int CCCreature::RebuildAppearanceFromEquipment()
 }
 
 // FUNCTION: 0x006C1E00
-int CCCreature::LoadAppearance(CAppearance *a, int b, int c, int d)
+int CCCreature::LoadAppearance(CAppearance *a, bool async, bool flag, bool force)
 {
-    union {
-        int i;
-        bool flag;
-    } fb, fc, fd;
-    fb.i = b;
-    fc.i = c;
-    fd.i = d;
-    SetAppearance(a, fb.flag, fc.flag, fd.flag);
+    SetAppearance(a, async, flag, force);
     return 1;
 }
 
@@ -14391,7 +14375,7 @@ void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool destroyInven
 
 // From src/Game/0x006C2010_CCCreature_OnCreated.cpp
 // FUNCTION: 0x006C2010
-void CCCreature::OnCreated(int gffStruct)
+void CCCreature::OnCreated(bool async)
 {
     if (&scriptVariables != 0)
     {
@@ -14413,7 +14397,7 @@ void CCCreature::OnCreated(int gffStruct)
     int attr = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, attr);
     CAppearance *ap = appearance;
-    LoadAppearance(ap, gffStruct, 0, 1);
+    LoadAppearance(ap, async, false, true);
     int id = g_clientExoApp->GetControlledCreatureId();
     if (!IsHostileTo(id))
     {

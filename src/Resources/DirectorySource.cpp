@@ -104,14 +104,15 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
 namespace ECResMan
 {
 // FUNCTION: 0x004CED00
-bool DirectorySource::ListNames(NameList *out, ECBase::ECString *type, unsigned char loaded, unsigned int without)
+bool DirectorySource::ListNames(NameList *out, ECBase::ECString *type, unsigned char loaded, bool named)
 {
     bool ok = true;
-    if (static_cast<unsigned char>(without) == ok && field0xC0 == ok)
+    if (named == ok && field0xC0 == ok)
     {
-        without = children.RawFirst() == 0 ? 0 : static_cast<unsigned int>(children.RawLast() - children.RawFirst());
+        unsigned int count =
+            children.RawFirst() == 0 ? 0 : static_cast<unsigned int>(children.RawLast() - children.RawFirst());
         unsigned int i = 0;
-        for (; ok == true && i < without;)
+        for (; ok == true && i < count;)
         {
             ECBase::ECString *child = &children[i];
             // ResMan's legacy declaration represents this flag as a full stack
@@ -122,7 +123,7 @@ bool DirectorySource::ListNames(NameList *out, ECBase::ECString *type, unsigned 
     }
     if (ok == true)
     {
-        return ResourceSource::ListNames(out, type, loaded, 0);
+        return ResourceSource::ListNames(out, type, loaded, false);
     }
     return ok;
 }

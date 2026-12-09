@@ -232,7 +232,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     unsigned char GetObjectType(); // 0x006898D0
     int CreateVisualForEffect(CGameEffect *effect);
     int CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f * a3, Math::Vector4f * a4);
-    virtual void RemoveVfx(int handle, int immediate); // 0x00695360
+    virtual void RemoveVfx(int handle, bool immediate); // 0x00695360
     TeamMap *GetTeamMapForType(int object_type);       // 0x006863C0
     void HandleEvent(int type, int a2, void *p, int a4,
                      int a5);                 // 0x0067F180 (library name; was EventHandler)
@@ -337,7 +337,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                                                        Math::Sphere *sphere); // 0x00686F70 (reads the radius at
                                                                               // +0x20, passes the center at +0x10)
     void StopVfxByKey(int key);                                               // 0x0067D110
-    void SuspendForCutscene(int emit);                                        // 0x0067C980
+    void SuspendForCutscene(bool emit);                                       // 0x0067C980
     void UnloadRooms();                                                       // 0x0067B390
     void UnregisterEventListener(unsigned int listener_id,
                                  int event_id);    // 0x0067FAF0

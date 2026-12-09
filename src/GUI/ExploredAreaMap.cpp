@@ -298,8 +298,8 @@ void ExploredAreaMap::UpdateMapNoteVisible(unsigned int objectId)
     CCObject *obj = g_clientExoApp->GetObjectById(objectId);
     if (obj != 0)
     {
-        unsigned char vis = !NoExploredCellNear(&obj->position.x);
-        obj->SetMapNoteVisible(vis);
+        bool visible = !NoExploredCellNear(&obj->position.x);
+        obj->SetMapNoteVisible(visible);
     }
 }
 

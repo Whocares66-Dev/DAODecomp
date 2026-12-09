@@ -45,20 +45,34 @@ static inline void SetFileSize(Resource *r, unsigned int n)
     r->fileSize = n;
 }
 
+// The ERF V2.0 and V2.2 file headers: the 16-byte UTF-16 signature, then the fields ReadHeader reads after it.
+struct ErfHeaderV20
+{
+    wchar_t signature[8];
+    unsigned int fileCount;
+    unsigned int year;
+    unsigned int day;
+    unsigned int unknown;
+};
+
+struct ErfHeaderV22
+{
+    wchar_t signature[8];
+    unsigned int fileCount;
+    unsigned int year;
+    unsigned int day;
+    unsigned int unknown;
+    unsigned int flags;
+    unsigned int moduleId;
+    unsigned int digest[4];
+};
+
 // FUNCTION: 0x004D03D0
 bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUnused, unsigned short *outFlags)
 {
     wchar_t magic[8];
-    struct Header20
-    {
-        wchar_t magic[8];
-        unsigned int data[4];
-    } h20;
-    struct Header22
-    {
-        wchar_t magic[8];
-        unsigned int data[10];
-    } h22;
+    ErfHeaderV20 h20;
+    ErfHeaderV22 h22;
     bool result = false;
     *outCount = 0;
     *outUnused = 0;
@@ -71,9 +85,9 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
             {
                 if (wcsncmp(magic, L"ERF V2.0", 8) == 0)
                 {
-                    if (file->Read(h20.data, 0x10, 1) == 0x10)
+                    if (file->Read(&h20.fileCount, 0x10, 1) == 0x10)
                     {
-                        *outCount = h20.data[0];
+                        *outCount = h20.fileCount;
                         int dot = (int)name.find_last_of(L".", 0xffffffff);
                         if (dot > 0)
                         {
@@ -89,9 +103,9 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                 }
                 else if (wcsncmp(magic, L"ERF V2.2", 8) == 0)
                 {
-                    if (file->Read(h22.data, 0x28, 1) == 0x28)
+                    if (file->Read(&h22.fileCount, 0x28, 1) == 0x28)
                     {
-                        *outCount = h22.data[0];
+                        *outCount = h22.fileCount;
                         int dot = (int)name.find_last_of(L".", 0xffffffff);
                         if (dot > 0)
                         {
@@ -102,13 +116,13 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                                     *outFlags |= 0x10;
                             }
                         }
-                        unk90 = h22.data[4];
-                        id = h22.data[5];
+                        unk90 = h22.flags;
+                        id = h22.moduleId;
                         unk8C = 1;
-                        ((volatile unsigned *)keyCheck)[0] = h22.data[6];
-                        ((unsigned *)keyCheck)[1] = h22.data[7];
-                        ((unsigned *)keyCheck)[2] = h22.data[8];
-                        ((unsigned *)keyCheck)[3] = h22.data[9];
+                        ((volatile unsigned *)keyCheck)[0] = h22.digest[0];
+                        ((unsigned *)keyCheck)[1] = h22.digest[1];
+                        ((unsigned *)keyCheck)[2] = h22.digest[2];
+                        ((unsigned *)keyCheck)[3] = h22.digest[3];
                         _ReadWriteBarrier();
                         if (cipher != 0)
                         {

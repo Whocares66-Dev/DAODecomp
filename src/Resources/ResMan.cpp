@@ -129,13 +129,7 @@ bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool st
 bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase::ECString *type, void *loaded,
                                  ECBase::ECString *filter)
 {
-    // The virtual call forwards the stack slot, and the override reads its low
-    // byte.
-    union {
-        bool match;
-        unsigned int argument;
-    } matchName;
-    matchName.match = name->size() != 0;
+    bool matchName = name->size() != 0;
     bool result = true;
     bool hasFilter = filter->size() != 0;
     ECBase::ECList<ResourceSource *>::Cursor cursor;
@@ -146,15 +140,13 @@ bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase
         {
             if (!source->closed)
             {
-                if (!matchName.match || source->name == *name)
+                if (!matchName || source->name == *name)
                 {
                     if (!hasFilter || (int)source->name.find(*filter, 0) < 0)
                     {
-                        result =
-                            source->ListNames(names, type,
-                                              (unsigned char)(size_t)loaded, matchName.argument);
+                        result = source->ListNames(names, type, (unsigned char)(size_t)loaded, matchName);
                     }
-                    if (matchName.match == true)
+                    if (matchName == true)
                         break;
                 }
             }

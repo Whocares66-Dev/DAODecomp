@@ -66,16 +66,7 @@ void PlayerSteering::ApplySteering()
     }
     if (changed != 0 || creature->movementController.driven == 0)
     {
-        unsigned int flag;
-        if (!(magnitude > 0.949999988079071) || reverse != 0)
-        {
-            flag = 0;
-        }
-        else
-        {
-            flag = 1;
-        }
-        creature->SteerDrive(heading, facing, cameraYaw, flag);
+        creature->SteerDrive(heading, facing, cameraYaw, (magnitude > 0.949999988079071 && reverse == 0) ? 1 : 0);
     }
 }
 

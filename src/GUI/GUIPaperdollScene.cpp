@@ -3281,7 +3281,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         paperdoll->paperCreature.Get()->ResetFade();
         GUIPaperdoll *pd = paperdoll;
         pd->paperCreature.Get()->AddToScene(pd->p84);
-        paperdoll->paperCreature.Get()->SetShownInRoom(1);
+        paperdoll->paperCreature.Get()->SetShownInRoom(true);
         if (paperdoll->paperdollMode == 1)
         {
             GraphicsStructures::Object *m2 = PaperdollModel(paperdoll->paperCreature.Get());

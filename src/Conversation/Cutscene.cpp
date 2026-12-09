@@ -635,8 +635,6 @@ static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned
     return result;
 }
 
-bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield, unsigned id);
-
 template std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
 
 namespace EC
@@ -7719,18 +7717,12 @@ bool EC::Cutscene::Actor::Bind()
                     assembledEntity->LodLevelFromBand(0, 0);
                     unsigned objectId = mappedCreatureId;
                     BuildAppearanceModel(app, assembledEntity, false, objectId);
-                    union {
-                        unsigned int word;
-                        unsigned char byte;
-                    } slot;
-                    unsigned char s = 3;
-                    slot.byte = s;
+                    unsigned char slot = 3;
                     do
                     {
-                        EquipWeaponModel(slot.word, app, (AnimBaseWield *)assembledEntity, ~0u);
-                        ++s;
-                        slot.byte = s;
-                    } while (s < 5);
+                        EquipWeaponModel(slot, app, (AnimBaseWield *)assembledEntity, ~0u);
+                        ++slot;
+                    } while (slot < 5);
                     unsigned type = appearance.appearanceType;
                     appearanceType = (unsigned short)type;
                     AddOverlayTree();
@@ -7896,7 +7888,7 @@ bool CutscenePlayer::Update(float dt)
         if ((flags & 2) && g_areaChunkQueueEmpty)
         {
             if (area)
-                area->SuspendForCutscene(1);
+                area->SuspendForCutscene(true);
             g_graphics->SetCutsceneRunning();
             if (scene && scene->umbraScene)
                 scene->umbraScene->BuildSceneDatabase();

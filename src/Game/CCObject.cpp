@@ -294,40 +294,36 @@ bool CCObject::OnAnimationEvent(AnimationEvent *event, bool skip)
         AnimEventGameSpeed = 0x21,
         AnimEventVFXInstant = 0x26,
     };
-    union {
-        unsigned char byte;
-        bool flag;
-    } result;
-    result.byte = 0;
+    bool result = false;
     if (!skip)
     {
         switch (event->type)
         {
         case AnimEventBlendStart:
-            result.byte = OnAnimEventBlendStart(event);
+            result = OnAnimEventBlendStart(event);
             break;
         case AnimEventAnimationDone:
-            result.byte = OnAnimEventAnimationDone(event);
+            result = OnAnimEventAnimationDone(event);
             break;
         case AnimEventProjectileLoad:
             OnAnimEventProjectileLoad();
-            result.byte = 1;
+            result = true;
             break;
         case AnimEventProjectileLaunch:
-            result.byte = RaiseProjectileLaunched(event);
+            result = RaiseProjectileLaunched(event);
             break;
         case AnimEventDetonateEmitter:
-            result.byte = OnAnimEventDetonateEmitter(event);
+            result = OnAnimEventDetonateEmitter(event);
             break;
         case AnimEventGameSpeed:
-            result.byte = OnAnimEventGameSpeed(event);
+            result = OnAnimEventGameSpeed(event);
             break;
         case AnimEventVFXInstant:
-            result.byte = OnAnimEventVFXInstant(event);
+            result = OnAnimEventVFXInstant(event);
             break;
         }
     }
-    return result.flag;
+    return result;
 }
 
 // From src/Game/0x00694FC0_CCObject_HasAnimationModel.cpp
@@ -436,12 +432,7 @@ void CCObject::SetModelRoom()
 // FUNCTION: 0x006951C0
 bool CCObject::GetShownInRoom()
 {
-    union {
-        unsigned char byte;
-        bool flag;
-    } v;
-    v.byte = shownInRoom;
-    return v.flag;
+    return shownInRoom;
 }
 
 // From src/Game/0x006951D0_CCObject_ResetFade.cpp
@@ -556,14 +547,9 @@ float CCObject::PersonalSpaces(CCObject *first, CCObject *second)
 
 // From src/Game/0x00695360_CCObject_RemoveVfx.cpp
 // FUNCTION: 0x00695360
-void CCObject::RemoveVfx(int handle, int immediate)
+void CCObject::RemoveVfx(int handle, bool immediate)
 {
-    union {
-        int i;
-        bool flag;
-    } v;
-    v.i = immediate;
-    VfxManager::Get()->Remove(handle, v.flag);
+    VfxManager::Get()->Remove(handle, immediate);
 }
 
 // From src/Game/0x00695380_CCObject_SetAnimationPaused.cpp
@@ -885,7 +871,7 @@ int CCCreature::AnimationStepLength(unsigned int animId)
 
 // From src/Game/0x006958A0_CCObject_OnAnimEventDetonateEmitter.cpp
 // FUNCTION: 0x006958A0
-unsigned char CCObject::OnAnimEventDetonateEmitter(AnimationEvent *eventRecord)
+bool CCObject::OnAnimEventDetonateEmitter(AnimationEvent *eventRecord)
 {
     AnimBase *anim = GetAnimation();
     Graphics::IBaseObject *t = anim->modelLods->currentModel;
@@ -1564,7 +1550,7 @@ void CCObject::PlayOverlayAnimation(int animId, unsigned char force, float blend
 
 // From src/Game/0x00696BD0_CCObject_OnAnimEventBlendStart.cpp
 // FUNCTION: 0x00696BD0
-unsigned char CCObject::OnAnimEventBlendStart(AnimationEvent *eventRecord)
+bool CCObject::OnAnimEventBlendStart(AnimationEvent *eventRecord)
 {
     unsigned int animId = eventRecord->GetAnimationId();
     AnimBase *b = animBase;
@@ -1582,7 +1568,7 @@ unsigned char CCObject::OnAnimEventBlendStart(AnimationEvent *eventRecord)
 
 // From src/Game/0x00696C50_CCObject_OnAnimEventAnimationDone.cpp
 // FUNCTION: 0x00696C50
-unsigned char CCObject::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
+bool CCObject::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
 {
     AnimationEvent *rec = eventRecord;
     int animId = rec->GetAnimationId();
@@ -1622,7 +1608,7 @@ fade:
 
 // From src/Game/0x00696D20_CCObject_OnAnimEventGameSpeed.cpp
 // FUNCTION: 0x00696D20
-unsigned char CCObject::OnAnimEventGameSpeed(AnimationEvent *eventRecord)
+bool CCObject::OnAnimEventGameSpeed(AnimationEvent *eventRecord)
 {
     static float s_rampSeconds = 0.1f;
     ECBase::ECString name(eventRecord->value);
@@ -1637,7 +1623,7 @@ unsigned char CCObject::OnAnimEventGameSpeed(AnimationEvent *eventRecord)
 
 // From src/Game/0x00696DE0_CCObject_OnAnimEventVFXInstant.cpp
 // FUNCTION: 0x00696DE0
-unsigned char CCObject::OnAnimEventVFXInstant(AnimationEvent *eventRecord)
+bool CCObject::OnAnimEventVFXInstant(AnimationEvent *eventRecord)
 {
     ECBase::ECString s(eventRecord->value);
     int value = ((&s))->WideToLongSigned();
@@ -2020,14 +2006,9 @@ void CCObject::UpdateControlledRoom()
 
 // From src/Game/0x00697970_CCObject_SetMapNoteVisible.cpp
 // FUNCTION: 0x00697970
-void CCObject::SetMapNoteVisible(unsigned char visible)
+void CCObject::SetMapNoteVisible(bool visible)
 {
-    union {
-        unsigned char byte;
-        bool flag;
-    } v;
-    v.byte = visible;
-    *mapNoteVisibleAttribute.GetValueAddress() = v.flag;
+    *mapNoteVisibleAttribute.GetValueAddress() = visible;
     mapNoteVisibleAttribute.NotifyObservers();
 }
 
@@ -2449,7 +2430,7 @@ Core::ListQueue<unsigned int> *CCObject::GetProjectileQueue()
 
 // From src/Game/0x006985A0_CCObject_RaiseProjectileLaunched.cpp
 // FUNCTION: 0x006985A0
-unsigned char CCObject::RaiseProjectileLaunched(AnimationEvent *eventRecord)
+bool CCObject::RaiseProjectileLaunched(AnimationEvent *eventRecord)
 {
     unsigned int id = GetProjectileQueue()->PopFront();
     CProjectile *p = g_clientExoApp->GetProjectileById(id);
@@ -3588,7 +3569,7 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
 
 // From src/Game/0x0069B640_CCObject_SetShownInRoom.cpp
 // FUNCTION: 0x0069B640
-void CCObject::SetShownInRoom(unsigned char on)
+void CCObject::SetShownInRoom(bool on)
 {
     if (shownInRoom != on)
     {

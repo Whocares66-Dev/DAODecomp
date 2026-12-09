@@ -203,7 +203,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void EventHandler(int event, int a, void *data, int b, int c);
     virtual bool FadeOutFinishedAnimation(AnimationEvent *event);
     virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f *position);
-    virtual unsigned char RaiseProjectileLaunched(AnimationEvent *eventRecord);
+    virtual bool RaiseProjectileLaunched(AnimationEvent *eventRecord);
     virtual void OnCommandStarted(int commandType);
     virtual void OnAnimEventProjectileLoad();
     virtual void ConsumeAmmunition();
@@ -222,7 +222,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void SetCurrentHealth(int value, int flag);
     virtual int GetMaxHealth();
     virtual void SetMaxHealth(int value);
-    virtual void SetShownInRoom(unsigned char on);
+    virtual void SetShownInRoom(bool on);
     virtual bool GetShownInRoom();
     virtual void SetVisible(bool visible); // slot 79, 0x006AA890 (its matched source takes bool);
                                            // CCObject::SetActive 0x00698D81 pushes 1 / 0
@@ -272,7 +272,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual int IsDead();
     virtual int LoadTemplate(const ResRef *resref, bool flag,
                              ECBase::ECString *tag);   // new slot 117, matched, 0x006A27B0
-    virtual void OnCreated(int gffStruct); // new slot 118, matched, 0x006C2010
+    virtual void OnCreated(bool async);                // new slot 118, matched, 0x006C2010
     virtual void MarkEffectsDirty();
     virtual unsigned int GetDefaultEffectFlags(); // SEffectsHolder override slot 3, 0x006A9000
     virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // 0x006BA790
@@ -467,12 +467,12 @@ class CCCreature : public CCObject, public ItemPossessor
                                      bool checkFacing);                                          // 0x006A8380
     void JoinPartyInventory(Inventory *partyInventory);                                          // 0x006A8C10
     void LeaveCombat();                                                                          // 0x006ABBF0
-    int Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, int flag); // 0x006ABDC0
-    int LoadAppearance(CAppearance *a, int b, int c, int d);                                              // 0x006C1E00
+    int Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, bool async); // 0x006ABDC0
+    int LoadAppearance(CAppearance *a, bool async, bool flag, bool force);                         // 0x006C1E00
     void LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct,
                            bool replaceInventory); // 0x006BCC30
     void LoadEquipmentLayout();                    // 0x006A3EB0
-    int LoadTemplateAndFinish(const ResRef *resref, void *fields,
+    int LoadTemplateAndFinish(const ResRef *resref, bool async,
                               ECBase::ECString *tag); // 0x006A2900
     bool MakeAbilityCastSoundKey(AnimEvent *eventString,
                                  unsigned int *key); // 0x006A5B00
@@ -610,7 +610,7 @@ class CCCreature : public CCObject, public ItemPossessor
     static Messages::ClassInfo s_classInfo;
     static Messages::ClassInfo *StaticClassInfo(); // 0x0069F930
     void SteerDrive(float heading, float a, float b,
-                    unsigned int flag);                 // 0x006ADCF0
+                    bool flag);                         // 0x006ADCF0
     void StopAllSounds();                               // 0x0069E590
     void StopMovement(bool setStopping);                // 0x006A9430
     bool SwingIsMainHand(AnimEvent *event);                  // 0x0069E690

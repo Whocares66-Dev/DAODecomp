@@ -588,7 +588,7 @@ void CCPlaceable::SetIsBodyBag(int flag)
 }
 
 // FUNCTION: 0x0074BDC0
-void CCPlaceable::SetShownInRoom(unsigned char on)
+void CCPlaceable::SetShownInRoom(bool on)
 {
     shownInRoom = on;
     CCObject::ApplyShownInRoomFlag();
@@ -1038,7 +1038,7 @@ bool CCPlaceable::IsRemovedWhenDead()
 }
 
 // FUNCTION: 0x0074D200
-unsigned char CCPlaceable::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
+bool CCPlaceable::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
 {
     stateAnimationPlaying = 0;
     if (health <= 0)
@@ -1310,11 +1310,11 @@ void CCPlaceable::AIUpdate(float dt)
     collisionEventRaised = 0;
     if (seen == 0 || (room == 0 && usesOwnRoom != 0))
     {
-        SetShownInRoom(0);
+        SetShownInRoom(false);
     }
     else
     {
-        SetShownInRoom(1);
+        SetShownInRoom(true);
         ApplyFade(false);
     }
     SetRoomSeenState(&seen);
