@@ -1300,11 +1300,7 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
 template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
     ECFileAccess::DirectoryEntry>::size() const;
 
-template <>
-inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
-    : first(), second()
-{
-}
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 // FUNCTION: 0x00625830
 void GUI::GUICommunityFeatures::RefreshData()

@@ -41,7 +41,17 @@ template <class T> class ECList : public std::list<T>
     T &front();                  // 0x00697BF0 (<unsigned int>)
     // 0x005D7080 (ECList<ECFileAccess::DirectoryEntry>; the library names it
     // ECList<?>::front): the first position, as GetFirst
-    T *front(Cursor *cursor);
+    __declspec(noinline) T *front(Cursor *cursor)
+    {
+        if (this->empty())
+        {
+            cursor->second = false;
+            return &this->defaultValue;
+        }
+        cursor->first = this->begin();
+        cursor->second = true;
+        return &*cursor->first;
+    }
     // 0x0062ABC0 (ret 8): constructs a Cursor in the raw storage at out
     // (std::pair's constructor, 0x005389F0), erases the position's element
     // (std::list::erase), stores the following position in *out and clears the
