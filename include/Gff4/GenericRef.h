@@ -4,7 +4,6 @@
 // files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
 #include <string>
-class Block;
 
 namespace ECBase
 {
@@ -13,12 +12,13 @@ class ECString;
 
 namespace Gff4
 {
+struct FileHeader;
 class GenericRef
 {
   public:
     StructReader *GetStructReader(StructReader *out); // 0x004D53E0
 
-    Block *block;           // +0x0
+    FileHeader *image;      // +0x0 the GFF image: GetStructReader (0x004D53E0) reads its dataOffset (+0x18)
     unsigned int imageSize; // +0x4
     unsigned int a;         // +0x8
     unsigned int typeIndex; // +0xC

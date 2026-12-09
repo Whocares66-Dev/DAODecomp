@@ -49,17 +49,17 @@ __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4:
         if (idx != -1)
         {
             unsigned int count = (unsigned short)field->typeWord;
-            unsigned int *img = (unsigned int *)image;
+            Gff4::FileHeader *img = image;
             unsigned int size = imageSize;
-            out->listAddress = (unsigned int)img + idx + ((Gff4::FileHeader *)img)->dataOffset;
+            out->listAddress = (unsigned int)img + idx + img->dataOffset;
             out->elementType = count;
-            out->imageAddress = (unsigned int)img;
+            out->image = img;
             out->imageSize = size;
             return out;
         }
     }
     out->listAddress = 0;
-    out->imageAddress = 0;
+    out->image = 0;
     out->imageSize = 0;
     out->elementType = (unsigned int)-1;
     return out;

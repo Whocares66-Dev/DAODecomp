@@ -36,7 +36,7 @@ class CurveListReader : public Gff4::ListReader
     CurveListReader()
     {
         elements = 0;
-        imageAddress = 0;
+        image = 0;
         imageSize = 0;
         elementType = 0;
     }

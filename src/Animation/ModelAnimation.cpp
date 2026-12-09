@@ -70,13 +70,13 @@ Gff4::GenericRef *Gff4::StructReader::GetGenericRef(GenericRef *out, Field *arg)
         unsigned tmp;
         unsigned typeWord = *(unsigned short *)GetFieldTypeWord(&tmp, arg);
         unsigned raw = GetFieldRawDword(arg);
-        ref->block = reinterpret_cast<Block *>(image);
+        ref->image = image;
         ref->typeIndex = typeWord;
         ref->imageSize = imageSize;
         ref->a = raw;
         return out;
     }
-    ref->block = 0;
+    ref->image = 0;
     ref->imageSize = 0;
     ref->typeIndex = 0xffffffff;
     ref->a = 0xffffffff;
@@ -337,11 +337,6 @@ static __forceinline char *ImageDataAt(Gff4::FileHeader *image, unsigned int raw
     return reinterpret_cast<char *>(image) + image->dataOffset + raw;
 }
 
-static __forceinline unsigned int ImageAddr(Gff4::FileHeader *image)
-{
-    return reinterpret_cast<unsigned int>(image);
-}
-
 // Points list at the list a struct field names, or empties it.
 static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::StructReader &reader,
                                       const Gff4::Field *field)
@@ -352,14 +347,14 @@ static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::Struct
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         Gff4::FileHeader *image = reader.image;
         list.base = ImageDataAt(image, raw);
-        list.imageAddress = ImageAddr(image);
+        list.image = image;
         list.imageSize = reader.imageSize;
         list.elementType = type;
     }
     else
     {
         list.listAddress = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = ~0u;
     }
@@ -374,13 +369,13 @@ static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &read
         Gff4::FileHeader *image = reader.image;
         list.elementType = static_cast<unsigned short>(field->typeWord);
         list.base = ImageDataAt(image, raw);
-        list.imageAddress = ImageAddr(image);
+        list.image = image;
         list.imageSize = reader.imageSize;
     }
     else
     {
         list.listAddress = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = ~0u;
     }

@@ -363,14 +363,14 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader &reader, Gff4::
     if (field == 0 || (offset = *(int *)(reader.dataPtr + field->offset)) == -1)
     {
         result.first = 0;
-        result.imageAddress = 0;
+        result.image = 0;
         result.imageSize = 0;
         result.elementType = 0xffffffff;
     }
     else
     {
         result.first = (unsigned int *)((char *)reader.image + reader.image->dataOffset + offset);
-        result.imageAddress = (unsigned int)reader.image;
+        result.image = reader.image;
         result.imageSize = reader.imageSize;
         result.elementType = (field->typeWord >> 16);
     }
@@ -384,14 +384,14 @@ __forceinline Gff4::ListReader GetList(Gff4::StructReader *reader, Gff4::Field *
     if (f == 0 || (iVar1 = *(int *)(reader->dataPtr + f->offset)) == -1)
     {
         r.first = 0;
-        r.imageAddress = 0;
+        r.image = 0;
         r.imageSize = 0;
         r.elementType = 0xffffffff;
     }
     else
     {
         r.first = (unsigned int *)((char *)reader->image + reader->image->dataOffset + iVar1);
-        r.imageAddress = (unsigned int)reader->image;
+        r.image = reader->image;
         r.imageSize = reader->imageSize;
         r.elementType = (f->typeWord >> 16);
     }
@@ -595,7 +595,7 @@ template <bool SplitAdd> static __forceinline Gff4::ListReader ReadListImpl(Stru
             {
                 address = base + image->dataOffset + offset;
             }
-            return Gff4::ListReader(address, base, size, type);
+            return Gff4::ListReader(address, image, size, type);
         }
     }
     return Gff4::ListReader(0, 0, 0, ~0u);
@@ -625,12 +625,12 @@ static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned
             Gff4::FileHeader *image = reader->image;
             result.imageSize = reader->imageSize;
             result.list = reinterpret_cast<unsigned *>(reinterpret_cast<char *>(image) + image->dataOffset + offset);
-            result.block = reinterpret_cast<Gff4::Block *>(image);
+            result.image = image;
             return result;
         }
     }
     result.list = 0;
-    result.block = 0;
+    result.image = 0;
     result.imageSize = 0;
     return result;
 }
@@ -2794,7 +2794,7 @@ Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
     if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + (field)->offset)) == -1)
     {
         local30.listAddress = 0;
-        local30.imageAddress = 0;
+        local30.image = 0;
         local30.imageSize = 0;
         local30.elementType = 0xffffffff;
     }
@@ -2805,7 +2805,7 @@ Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
         int p = (int)img + img->dataOffset;
         p += iVar1;
         local30.listAddress = p;
-        local30.imageAddress = (unsigned int)img;
+        local30.image = img;
         local30.imageSize = local20.imageSize;
         local30.elementType = flags;
     }
@@ -2827,7 +2827,7 @@ void Stage::FindPlaceByTag(Gff4::StructReader *out, const wchar_t *tag)
         if (field == 0 || (iVar1 = *(int *)(root.dataPtr + field->offset)) == -1)
         {
             list.listAddress = 0;
-            list.imageAddress = 0;
+            list.image = 0;
             list.imageSize = 0;
             list.elementType = 0xffffffff;
         }
@@ -2838,7 +2838,7 @@ void Stage::FindPlaceByTag(Gff4::StructReader *out, const wchar_t *tag)
             int p = (int)img + img->dataOffset;
             p += iVar1;
             list.listAddress = p;
-            list.imageAddress = (unsigned int)img;
+            list.image = img;
             list.imageSize = root.imageSize;
             list.elementType = flags;
         }
@@ -2897,7 +2897,7 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
     if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + (field)->offset)) == -1)
     {
         local30.listAddress = 0;
-        local30.imageAddress = 0;
+        local30.image = 0;
         local30.imageSize = 0;
         local30.elementType = 0xffffffff;
     }
@@ -2908,7 +2908,7 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
         int p = (int)img + img->dataOffset;
         p += iVar1;
         local30.listAddress = p;
-        local30.imageAddress = (unsigned int)img;
+        local30.image = img;
         local30.imageSize = local20.imageSize;
         local30.elementType = flags;
     }
@@ -2932,7 +2932,7 @@ void Stage::FindCameraByTag(Gff4::StructReader *out, const wchar_t *tag)
         if (field == 0 || (off = *(int *)(root.dataPtr + field->offset)) == -1)
         {
             local30.listAddress = 0;
-            local30.imageAddress = 0;
+            local30.image = 0;
             local30.imageSize = 0;
             local30.elementType = 0xffffffff;
         }
@@ -2943,7 +2943,7 @@ void Stage::FindCameraByTag(Gff4::StructReader *out, const wchar_t *tag)
             int p = (int)img + img->dataOffset;
             p += off;
             local30.listAddress = p;
-            local30.imageAddress = (unsigned int)img;
+            local30.image = img;
             local30.imageSize = root.imageSize;
             local30.elementType = flags;
         }
@@ -3113,7 +3113,7 @@ __forceinline float InitializePosition(Math::Vector4f &position)
 static __forceinline void ClearActions(Gff4::ListPtr &actions)
 {
     actions.list = 0;
-    actions.block = 0;
+    actions.image = 0;
     actions.imageSize = 0;
 }
 
@@ -5214,7 +5214,7 @@ static __forceinline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
             unsigned type = static_cast<unsigned short>(field->typeWord);
             unsigned image = reinterpret_cast<unsigned>(reader.image);
             unsigned base = reader.image->dataOffset + image;
-            return Gff4::ListReader(base + offset, image, reader.imageSize, type);
+            return Gff4::ListReader(base + offset, reader.image, reader.imageSize, type);
         }
     }
     return Gff4::ListReader(0, 0, 0, ~0u);
@@ -6740,7 +6740,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         for (; i < (locals.list.list ? *locals.list.list : 0); ++i, ++entry)
         {
             unsigned offset = *(volatile const int *)&entry->offset;
-            locals.ref.block = locals.list.block;
+            locals.ref.image = locals.list.image;
             locals.ref.imageSize = locals.list.imageSize;
             locals.ref.a = offset;
             locals.ref.typeIndex = entry->type;
@@ -6831,14 +6831,14 @@ void CutscenePlayer::ApplyHenchmanActions()
         {
             struct
             {
-                Gff4::Block *block;
+                Gff4::FileHeader *header;
                 unsigned int offset;
                 unsigned int a, b;
-            } image = {henchmanActions.block, henchmanActions.imageSize, 0, 0};
+            } image = {henchmanActions.image, henchmanActions.imageSize, 0, 0};
             _WriteBarrier();
             unsigned int value = henchmanActions.list[i * 2 + 2];
             Gff4::GenericRef ref;
-            ref.block = image.block;
+            ref.image = image.header;
             ref.typeIndex = *(const unsigned short *)&henchmanActions.list[i * 2 + 1];
             ref.imageSize = image.offset;
             ref.a = value;

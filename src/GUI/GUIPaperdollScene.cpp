@@ -1520,7 +1520,7 @@ __forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned
             unsigned size = reader.imageSize;
             unsigned base = reinterpret_cast<unsigned>(image);
             unsigned address = base + image->dataOffset + offset;
-            return Gff4::ListReader(address, base, size, type);
+            return Gff4::ListReader(address, image, size, type);
         }
     }
     return Gff4::ListReader(0, 0, 0, ~0u);

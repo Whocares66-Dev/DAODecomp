@@ -5,6 +5,7 @@ class ECString;
 }
 namespace Gff4
 {
+struct FileHeader;
 class GenericRef;
 class StructReader;
 class TemplateView;
@@ -14,8 +15,8 @@ class ListReader
     ListReader()
     {
     }
-    ListReader(unsigned int listAddress, unsigned int imageAddress, unsigned int imageSize, unsigned int elementType)
-        : listAddress(listAddress), imageAddress(imageAddress), imageSize(imageSize), elementType(elementType)
+    ListReader(unsigned int listAddress, FileHeader *image, unsigned int imageSize, unsigned int elementType)
+        : listAddress(listAddress), image(image), imageSize(imageSize), elementType(elementType)
     {
     }
     unsigned int GetCount();
@@ -31,7 +32,7 @@ class ListReader
         void *base;
     };
     union {
-        unsigned int imageAddress;
+        FileHeader *image; // the GFF image, as StructReader::image
         int fieldBase;
     };
     unsigned int imageSize;

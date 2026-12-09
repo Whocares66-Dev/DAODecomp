@@ -1292,7 +1292,7 @@ static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &r
     if (field == 0 || (offset = readOffset(field->offset, root.dataPtr)) == -1)
     {
         list.listAddress = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = ~0u;
     }
@@ -1301,7 +1301,7 @@ static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &r
         unsigned int type = field->typeWord & 0xffff;
         unsigned int image = reinterpret_cast<unsigned int>(root.image);
         list.listAddress = image + root.image->dataOffset + offset;
-        list.imageAddress = image;
+        list.image = root.image;
         list.imageSize = root.imageSize;
         list.elementType = type;
     }
@@ -1448,7 +1448,7 @@ static __forceinline void ReadTileList(Gff4::ListReader &list, Gff4::StructReade
     if (field == 0 || (offset = ReadListOffset(field->offset, root.dataPtr)) == -1)
     {
         list.listAddress = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = ~0u;
     }
@@ -1457,7 +1457,7 @@ static __forceinline void ReadTileList(Gff4::ListReader &list, Gff4::StructReade
         unsigned int type = field->typeWord & 0xffff;
         unsigned int image = reinterpret_cast<unsigned int>(root.image);
         list.listAddress = image + root.image->dataOffset + offset;
-        list.imageAddress = image;
+        list.image = root.image;
         list.imageSize = root.imageSize;
         list.elementType = type;
     }

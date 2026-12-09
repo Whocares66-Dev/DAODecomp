@@ -80,7 +80,7 @@ __forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned in
 
 static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
 {
-    Gff4::GenericRef ref = {value->block, value->imageSize, value->a, static_cast<unsigned short>(value->typeIndex)};
+    Gff4::GenericRef ref = {value->image, value->imageSize, value->a, static_cast<unsigned short>(value->typeIndex)};
     ref.GetStructReader(&reader);
 }
 
@@ -1226,7 +1226,7 @@ int Conversation::FirstAvailable(unsigned int count, unsigned int *lines)
             Gff4::Field *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int entry;
             int off = 0;
-            void *refImage;
+            Gff4::FileHeader *refImage;
             unsigned int refSize;
             if (field == 0 || (memcpy(&off, root.dataPtr + field->offset, sizeof(off)), off == -1))
             {
@@ -1244,7 +1244,7 @@ int Conversation::FirstAvailable(unsigned int count, unsigned int *lines)
             Gff4::StructReader local30;
             Gff4::TemplateView tmp2;
             unsigned int a = *(unsigned int *)(entry + 8 + line * 8);
-            ref.block = static_cast<Gff4::Block *>(refImage);
+            ref.image = refImage;
             unsigned short b = *(unsigned short *)(entry + 4 + line * 8);
             ref.typeIndex = b;
             ref.imageSize = refSize;
@@ -1277,7 +1277,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int *lines)
             Gff4::Field *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int entry;
             int off = 0;
-            void *refImage;
+            Gff4::FileHeader *refImage;
             unsigned int refSize;
             if (field == 0 || (memcpy(&off, root.dataPtr + field->offset, sizeof(off)), off == -1))
             {
@@ -1295,7 +1295,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int *lines)
             Gff4::StructReader local30;
             Gff4::TemplateView tmp2;
             unsigned int a = *(unsigned int *)(entry + 8 + line * 8);
-            ref.block = static_cast<Gff4::Block *>(refImage);
+            ref.image = refImage;
             unsigned short b = *(unsigned short *)(entry + 4 + line * 8);
             ref.typeIndex = b;
             ref.imageSize = refSize;
@@ -1548,11 +1548,12 @@ static __forceinline const unsigned int *Children(ConversationFile &image, unsig
     return reinterpret_cast<const unsigned int *>(list.data + list.offset) + 1;
 }
 
-static __forceinline Gff4::GenericRef MakeLineRef(Gff4::Block *block, unsigned size, unsigned offset, unsigned type)
+static __forceinline Gff4::GenericRef MakeLineRef(Gff4::FileHeader *image, unsigned size, unsigned offset,
+                                                  unsigned type)
 {
     Gff4::GenericRef ref;
     ref.imageSize = size;
-    ref.block = block;
+    ref.image = image;
     ref.a = offset;
     ref.typeIndex = static_cast<unsigned short>(type);
     return ref;
@@ -1574,7 +1575,7 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
     if (!field || offset == -1)
     {
         list.list = 0;
-        list.block = 0;
+        list.image = 0;
         list.imageSize = 0;
     }
     else
@@ -1582,7 +1583,7 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
         int dataBase = root.image->dataOffset;
         list.list =
             reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(root.image) + dataBase + offset);
-        list.block = reinterpret_cast<Gff4::Block *>(root.image);
+        list.image = root.image;
         list.imageSize = root.imageSize;
     }
     return list;
@@ -1591,7 +1592,7 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
 static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int index, Gff4::StructReader &out)
 {
     Gff4::ListPtr list = LineList(image);
-    Gff4::GenericRef ref = MakeLineRef(list.block, list.imageSize, list.list[index * 2 + 2], list.list[index * 2 + 1]);
+    Gff4::GenericRef ref = MakeLineRef(list.image, list.imageSize, list.list[index * 2 + 2], list.list[index * 2 + 1]);
     ref.GetStructReader(&out);
 }
 

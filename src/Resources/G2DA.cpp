@@ -7,10 +7,10 @@
 namespace ECBase { class ECString; }
 
 static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffset, unsigned int secondOffset,
-                                  const Gff4::FileHeader *image, unsigned int size, unsigned int type)
+                                  Gff4::FileHeader *image, unsigned int size, unsigned int type)
 {
-    list.base = const_cast<char *>(reinterpret_cast<const char *>(image) + firstOffset + secondOffset);
-    list.imageAddress = reinterpret_cast<unsigned int>(image);
+    list.base = reinterpret_cast<char *>(image) + firstOffset + secondOffset;
+    list.image = image;
     list.imageSize = size;
     list.elementType = type;
 }
@@ -242,7 +242,7 @@ int G2DA::FindColumn(unsigned int columnHash)
     else
     {
         lr.base = 0;
-        lr.imageAddress = 0;
+        lr.image = 0;
         lr.imageSize = 0;
         lr.elementType = 0xffffffff;
     }
@@ -283,7 +283,7 @@ int G2DA::FindRow(int rowId)
     else
     {
         lr.base = 0;
-        lr.imageAddress = 0;
+        lr.image = 0;
         lr.imageSize = 0;
         lr.elementType = 0xffffffff;
     }
@@ -356,7 +356,7 @@ bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, ECBase::ECString *o
                        listOffset = *reinterpret_cast<const unsigned int *>(fieldOffset + data)) == 0xffffffffu)
     {
         list.base = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = 0xffffffff;
     }
@@ -389,7 +389,7 @@ bool G2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
     if (field == 0 || v == -1)
     {
         list.base = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = 0xffffffff;
     }
@@ -420,7 +420,7 @@ bool G2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
     if (f == 0 || (value = *(int *)(root.dataPtr + f->offset)) == -1)
     {
         list.base = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = 0xffffffff;
     }
@@ -452,7 +452,7 @@ bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
     if (fv == 0 || (iVar1 = *(int *)(root.dataPtr + fv->offset)) == -1)
     {
         list.base = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = 0xffffffff;
     }
@@ -462,7 +462,7 @@ bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
         int img = (int)root.image;
         int ds = img + iVar1 + root.image->dataOffset;
         list.base = (char *)ds;
-        list.imageAddress = static_cast<unsigned int>(img);
+        list.image = root.image;
         list.imageSize = root.imageSize;
         list.elementType = f;
     }
@@ -498,7 +498,7 @@ bool G2DA::GetRowStruct(int rowIndex, Gff4::StructReader *out)
     else
     {
         lr.base = 0;
-        lr.imageAddress = 0;
+        lr.image = 0;
         lr.imageSize = 0;
         lr.elementType = 0xffffffff;
     }
@@ -526,7 +526,7 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
         if (field == 0 || (idx = *(int *)(root.dataPtr + field->offset)) == -1)
         {
             list.base = 0;
-            list.imageAddress = 0;
+            list.image = 0;
             list.imageSize = 0;
             list.elementType = 0xffffffff;
         }
@@ -551,7 +551,7 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
         if (field3 == 0 || (idx3 = *(int *)(root.dataPtr + field3->offset)) == -1)
         {
             list.base = 0;
-            list.imageAddress = 0;
+            list.image = 0;
             list.imageSize = 0;
             list.elementType = 0xffffffff;
         }
@@ -616,7 +616,7 @@ bool G2DA::NumberRows(unsigned int first)
     else
     {
         lr.base = 0;
-        lr.imageAddress = 0;
+        lr.image = 0;
         lr.imageSize = 0;
         lr.elementType = 0xffffffff;
     }

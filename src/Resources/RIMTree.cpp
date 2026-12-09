@@ -444,7 +444,7 @@ static inline Gff4::ListReader ReadChildList(const Gff4::StructReader &reader, c
             unsigned int size = reader.imageSize;
             result.elementType = static_cast<unsigned short>(field->typeWord);
             result.listAddress = imageAddress + header->dataOffset + index;
-            result.imageAddress = imageAddress;
+            result.image = header;
             result.imageSize = size;
             return result;
         }

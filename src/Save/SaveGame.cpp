@@ -1857,9 +1857,9 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
             {
                 Gff4::ListReader &oldList = *new (readers.oldListStorage) Gff4::ListReader;
                 root.GetListReaderById(reinterpret_cast<Gff4::StructReader::ListPointer *>(&oldList), Gff4::FieldId::SavegameAddinsList);
-                if (oldList.listAddress != 0 && oldList.imageAddress != 0xffffffff)
+                if (oldList.listAddress != 0 && oldList.fieldBase != -1)
                 {
-                    unsigned int count = *(unsigned int *)(oldList.imageAddress + oldList.listAddress);
+                    unsigned int count = *(unsigned int *)(oldList.fieldBase + oldList.listAddress);
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {

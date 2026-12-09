@@ -35,7 +35,7 @@ static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4:
         {
             unsigned int elem = static_cast<unsigned short>(field->typeWord);
             unsigned int image = reinterpret_cast<unsigned int>(reader.image);
-            return Gff4::ListReader(image + reader.image->dataOffset + off, image, reader.imageSize, elem);
+            return Gff4::ListReader(image + reader.image->dataOffset + off, reader.image, reader.imageSize, elem);
         }
     }
     return Gff4::ListReader(0, 0, 0, -1);
