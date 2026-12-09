@@ -180,11 +180,6 @@ struct Command;
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

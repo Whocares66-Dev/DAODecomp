@@ -8,11 +8,6 @@
 #include "Gff4/StructReader.h"
 #include "ECMemory/Pools.h"
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 extern const unsigned int DAT_00AF0468;
 
 template __declspec(noinline) bool std::vector<Resources>::empty() const;

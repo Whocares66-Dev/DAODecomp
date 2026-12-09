@@ -156,11 +156,6 @@ void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void 
 
 } // namespace GraphicsStructures
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 extern ECBase::ECString g_emptyString;
 
 extern const unsigned int DAT_00AF046C;

@@ -55,11 +55,6 @@
 
 Messages::ClassInfo CCItem::s_classInfo = {-1, 0};
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

@@ -1454,11 +1454,6 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
     return (begin() + _Off);
 }
 
-// The exe inlines the release (PreloadCifResources 0x00602780).
-inline Resources::~Resources()
-{
-    Release();
-}
 
 void __cdecl _invalid_parameter_noinfo();
 

@@ -23,11 +23,6 @@ bool __fastcall ReadMesh(MeshBuilderGFF *, int, Gff4::StructReader, Resources *)
 
 }
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 extern const unsigned int DAT_00AF046C;
 
 namespace

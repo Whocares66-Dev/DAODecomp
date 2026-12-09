@@ -214,11 +214,6 @@ static void LogMusicWarning(const ECBase::ECString &)
 {
 }
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 namespace EclipsePrivate
 {
 // FUNCTION: 0x005BE1C0

@@ -1482,11 +1482,6 @@ bool GUI::GUIPaperdoll::HandleMessage(const SetCameraPresetMessage &msg)
 
 // FUNCTION: 0x007B4A60 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::IndexOf
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 namespace
 {
 

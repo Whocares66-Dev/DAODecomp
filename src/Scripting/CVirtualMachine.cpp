@@ -149,11 +149,6 @@ static inline const wchar_t *StringData(const ECBase::ECString &s)
     return s.c_str();
 }
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 __declspec(noinline) int CVirtualMachineStack::GetDword_0x0()
 {
     return sp;
