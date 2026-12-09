@@ -7,7 +7,6 @@
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECHashMap.h"
 
-typedef ECBase::ECHashMap<ECBase::ECString, unsigned int>::Base ParameterIdHash;
 typedef ECBase::ECHashMap<unsigned int, ECBase::ECString>::Base ParameterNameHash;
 
 // The 12-byte result holds a checked hash iterator and a separate validity flag.
@@ -19,24 +18,6 @@ ECBase::ECHashMap<unsigned int, ECBase::ECString>::Cursor ECBase::ECHashMap<unsi
     Cursor result;
     ParameterNameHash::iterator entry;
     entry = find(id);
-    if (entry != end())
-    {
-        result.second = true;
-        result.first = entry;
-    }
-    return result;
-}
-
-// This lookup returns the checked iterator and a separate found flag.
-// Keep its body visible so VC8 can keep the iterator fields across validation
-// calls.
-template <>
-inline __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, unsigned int>::Cursor ECBase::ECHashMap<
-    ECBase::ECString, unsigned int>::FindCursor(const ECBase::ECString &name)
-{
-    Cursor result;
-    ParameterIdHash::iterator entry;
-    entry = find(name);
     if (entry != end())
     {
         result.second = true;

@@ -53,25 +53,6 @@ template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_
 template __declspec(noinline) void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);
 
-typedef ECBase::ECHashMap<ECBase::ECString, unsigned int>::Base BoneHashMap;
-
-// Visible COMDAT body: lets VC8 see that result does not escape, keeping its
-// container/node in esi/edi across _invalid_parameter_noinfo in GetBoneIndex
-// (0x0084D6D0), while matching MaterialParameterNames.cpp's FindCursor.
-template <>
-inline __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, unsigned int>::Cursor ECBase::ECHashMap<
-    ECBase::ECString, unsigned int>::FindCursor(const ECBase::ECString &key)
-{
-    Cursor result;
-    BoneHashMap::iterator entry = find(key);
-    if (entry != end())
-    {
-        result.second = true;
-        result.first = entry;
-    }
-    return result;
-}
-
 namespace FacialAnimation
 {
 OC3Ent::Face::FxActor *__cdecl CreateFxActor();
