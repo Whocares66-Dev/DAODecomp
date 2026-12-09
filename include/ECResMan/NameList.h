@@ -2,6 +2,14 @@
 #include "Core/ListQueue.h"
 #include "ECBase/ECString.h"
 
+namespace ECBase
+{
+// Expanded in NameList's destructor 0x004DFAE0, where VC8 calls the primary's plain inline body out of line.
+template <> __forceinline ECList<ECString>::~ECList()
+{
+}
+} // namespace ECBase
+
 namespace Core
 {
 // The queue of strings (NameList's base). Its destructor may throw: NameList's
@@ -12,13 +20,18 @@ template <> class ListQueue<ECBase::ECString> : public ECBase::ECList<ECBase::EC
 {
   public:
     using std::list<ECBase::ECString>::front;
-    ~ListQueue();                // inline in NameList's destructor
+    __forceinline ~ListQueue() // inline in NameList's destructor
+    {
+    }
     ECBase::ECString PopFront(); // 0x00616E50
 
   protected:
     // the list head and the fallback copied in place: inline in
     // NameList::NameList 0x004DFA60
-    ListQueue(CopyFallback tag, const ECBase::ECString &value);
+    __forceinline ListQueue(CopyFallback tag, const ECBase::ECString &value)
+        : ECBase::ECList<ECBase::ECString>(tag, value)
+    {
+    }
 };
 } // namespace Core
 

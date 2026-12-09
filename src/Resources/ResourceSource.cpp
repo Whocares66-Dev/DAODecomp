@@ -158,19 +158,6 @@ void ECResMan::NameList::Splice(NameList *other)
     splice(end(), *other);
 }
 
-template <> inline ECBase::ECList<ECBase::ECString>::~ECList()
-{
-}
-
-inline Core::ListQueue<ECBase::ECString>::~ListQueue()
-{
-}
-
-inline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, const ECBase::ECString &value)
-    : ECBase::ECList<ECBase::ECString>(tag, value)
-{
-}
-
 // From src/Resources/0x004E6A90_ECResMan_ResourceSource_ListNames.cpp
 // FUNCTION: 0x004E6A90
 bool ECResMan::ResourceSource::ListNames(NameList *names, ECBase::ECString *type, unsigned char loaded, bool named)
