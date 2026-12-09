@@ -119,28 +119,21 @@ template <> inline FxArray<FxMasterBoneListEntry>::FxArray(unsigned int length)
 // FUNCTION: 0x00A18AD0
 template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
 {
-    union {
-        unsigned int version;
-        unsigned int index;
-        unsigned int capacity;
-        unsigned short archiveVersion;
-    } local;
-
     FxArchive *ar = &archive;
     if (ar->GetArchiveVersion() < 1700 && ar->IsLoading())
     {
-        local.version = 0;
-        ar->operator<<(local.archiveVersion);
+        VersionSlot version;
+        version.raw = 0;
+        ar->operator<<(version.value);
     }
 
     unsigned length = count;
     ar->operator<<(length);
-    unsigned offset = 0;
     if (ar->IsSaving())
     {
-        for (local.index = 0; local.index < length; ++local.index, ++offset)
+        for (unsigned index = 0; index < length; ++index)
         {
-            FxMasterBonePose *pose = data + offset;
+            FxMasterBonePose *pose = data + index;
             FxBone *bone = &pose->bone;
             FxArchive &stream = ar->operator<<(pose->index);
             bone->Serialize(stream);
@@ -149,29 +142,18 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
     }
 
     {
-        FxArrayStorage<FxMasterBonePose> replacement(length, local.capacity, offset);
-        unsigned allocated = replacement.capacity;
-        if (length > 0)
+        FxArrayStorage<FxMasterBonePose> replacement(length);
+        for (unsigned i = 0; i < length; ++i)
         {
-            FxMasterBonePose *pose = replacement.data;
-            for (unsigned i = 0; i < length; ++i, ++pose)
-            {
-                FUN_00A186E0(pose);
-                FxArchive &stream = ar->operator<<(pose->index);
-                pose->bone.Serialize(stream);
-            }
-            allocated = local.capacity;
+            FxMasterBonePose *pose = replacement.data + i;
+            FUN_00A186E0(pose);
+            FxArchive &stream = ar->operator<<(pose->index);
+            pose->bone.Serialize(stream);
         }
-
-        FxMasterBonePose *oldData = data;
-        static_cast<FxMasterBonePose *&>(data) = replacement.data;
-        static_cast<FxMasterBonePose *volatile &>(replacement.data) = oldData;
-        unsigned oldCapacity = capacity;
-        static_cast<unsigned &>(capacity) = allocated;
-        static_cast<unsigned volatile &>(replacement.capacity) = oldCapacity;
-        unsigned oldCount = count;
-        static_cast<unsigned volatile &>(replacement.count) = oldCount;
-        count = length;
+        replacement.count = length;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
     }
     return *ar;
 }
