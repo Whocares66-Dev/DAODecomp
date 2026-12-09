@@ -37,11 +37,9 @@ extern "C" void _ReadWriteBarrier();
 
 static inline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
 {
-    unsigned int n = text.size();
-    _ReadWriteBarrier();
-    if (i > n)
+    if (i > text.size())
         return 0;
-    return text.c_str()[i];
+    return text[i];
 }
 
 static inline const wchar_t *ConsoleText(const ECBase::ECString &text)
