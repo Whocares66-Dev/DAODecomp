@@ -3537,11 +3537,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::DialogBoxClosedMessage 
 // src/GUI/0x0060FEA0_GUI_DragonAgeGUISystem_RegisterHandler_HideGUIScreenMessage.cpp
 // FUNCTION: 0x0060FC50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
-{
-    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
-}
-
 namespace SmartData
 {
 template <class T> bool PointerArrayMemberIteratorImpl<T>::IsValid()

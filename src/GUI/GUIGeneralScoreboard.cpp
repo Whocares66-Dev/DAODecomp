@@ -40,10 +40,6 @@ GUI::GeneralScoreboardEntry::GeneralScoreboardEntry()
 // FUNCTION: 0x0072D330 SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x0072D360 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> >::GetValue
-template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
-{
-    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
-}
 
 template <>
 inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> >::InternalStorage(

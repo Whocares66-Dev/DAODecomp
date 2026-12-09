@@ -1664,11 +1664,6 @@ void GUI::GUIPaperdoll::Update(float dt)
 
 // FUNCTION: 0x007B5170 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
-{
-    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
-}
-
 template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 {
     return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);

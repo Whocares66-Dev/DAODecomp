@@ -1091,11 +1091,6 @@ SmartData::SmartObject *GUI::GUIScene::Clone()
     return new GUIScene(*this);
 }
 
-template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
-{
-    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
-}
-
 template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 {
     return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);

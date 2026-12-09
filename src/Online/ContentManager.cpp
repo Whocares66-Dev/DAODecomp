@@ -233,11 +233,6 @@ template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
     return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
 }
 
-template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
-{
-    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
-}
-
 // FUNCTION: 0x004A9810 ECBase::ECDynArray<PRCInstalledContent*>::At
 template PRCInstalledContent **ECBase::ECDynArray<PRCInstalledContent *>::At(unsigned int);
 
