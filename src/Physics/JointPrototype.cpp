@@ -58,10 +58,6 @@ inline Physics::PrismaticJointPrototype::PrismaticJointPrototype(const ECBase::E
 {
 }
 
-inline Physics::PrismaticJointPrototype::~PrismaticJointPrototype()
-{
-}
-
 namespace Physics
 {
 
