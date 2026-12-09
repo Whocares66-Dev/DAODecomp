@@ -523,32 +523,29 @@ void CameraControllerBase::Update(float dt)
     }
     UpdateTargetHeight(dt);
     Math::Vector4f place;
-    struct
-    {
-        float pitch, yaw, zoomIn;
-    } input;
-    ReadInput(&input.yaw, &input.pitch, &input.zoomIn, dt, 0, 0, 0);
-    int hasInput = (input.yaw == 0.0f && input.pitch == 0.0f && input.zoomIn == 0.0f) ? 0 : 1;
+    float yaw, pitch, zoomIn;
+    ReadInput(&yaw, &pitch, &zoomIn, dt, 0, 0, 0);
+    int hasInput = (yaw == 0.0f && pitch == 0.0f && zoomIn == 0.0f) ? 0 : 1;
     self->hadInput = hasInput;
 
     int lockMode = self->pitchLock;
     if (self->pitchLock == 1)
     {
-        input.pitch = 0.0f;
+        pitch = 0.0f;
     }
     self->rig->orbitBlendMode = lockMode;
     CameraRig *ratesRig = self->rig;
-    ratesRig->yawRate = -input.yaw;
-    ratesRig->pitchRate = -input.pitch;
+    ratesRig->yawRate = -yaw;
+    ratesRig->pitchRate = -pitch;
     if (self->scriptZoomTarget != -9999.0f)
     {
         if (dt != 65505.0)
         {
             if (self->scriptZoomTarget > self->zoomSetting)
             {
-                input.zoomIn = dt + self->zoomSetting;
-                self->zoomSetting = input.zoomIn;
-                if (self->zoomMost < input.zoomIn)
+                float zoom = dt + self->zoomSetting;
+                self->zoomSetting = zoom;
+                if (self->zoomMost < zoom)
                 {
                     self->zoomSetting = self->zoomMost;
                     self->scriptZoomTarget = -9999.0f;
@@ -556,9 +553,9 @@ void CameraControllerBase::Update(float dt)
             }
             else
             {
-                input.zoomIn = self->zoomSetting - dt;
-                self->zoomSetting = input.zoomIn;
-                if (input.zoomIn < self->zoomLeast)
+                float zoom = self->zoomSetting - dt;
+                self->zoomSetting = zoom;
+                if (zoom < self->zoomLeast)
                 {
                     self->zoomSetting = self->zoomLeast;
                     self->scriptZoomTarget = -9999.0f;
@@ -568,7 +565,7 @@ void CameraControllerBase::Update(float dt)
     }
     else
     {
-        ApplyZoomDelta(input.zoomIn);
+        ApplyZoomDelta(zoomIn);
     }
     self->rig->SetZoom(GetNormalizedZoom());
     if (self->rig->IsPositionBlending())
