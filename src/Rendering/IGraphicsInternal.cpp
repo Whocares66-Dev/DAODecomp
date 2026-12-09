@@ -891,10 +891,11 @@ void Eclipse::IGraphicsInternal::SetPlayerPosition(const Math::Vector4f *positio
     scene58->SetPlayerPosition(position);
 }
 
+Graphics::ISceneInstance *Eclipse::IGraphicsInternal::s_lastRenderedScene;
+
 // FUNCTION: 0x00527E10
 void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
 {
-    static Graphics::ISceneInstance *volatile s_lastRenderedScene;
     Graphics::ISceneInstance *old = scene58;
     scene58 = scene;
     s_lastRenderedScene = scene;
@@ -1152,9 +1153,9 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
     static unsigned char s_suppressMovies;
     if (fieldF0 != 0 && hideInterface == 0 && s_suppressMovies == 0)
     {
-        _ReadWriteBarrier();
-        fieldF0->renderingToScreen = false;
-        fieldF0->BeginFrame();
+        Renderer::ScaleformRenderer *const &scaleform = fieldF0;
+        scaleform->renderingToScreen = false;
+        scaleform->BeginFrame();
         DefaultSet<GuiMovieEntry>::Iterator it;
         for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
         {

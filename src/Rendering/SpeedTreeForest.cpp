@@ -4344,23 +4344,10 @@ void __cdecl SpeedTree::DrawFadedInstances(Renderer::RenderContext *renderContex
 
     SpeedTreeInstance **begin;
     SpeedTreeInstance **end;
-    g_fadedTreeInstances.GetRange(&begin, &end);
-    SpeedTreeInstance *inst;
-    bool visible;
-    if (begin >= end)
-        goto finish;
-
-    // Peel the visibility query so VC8 shares the body without loop padding.
-    inst = *begin;
-    visible = inst->IsVisible();
-    goto tested;
-
-    do
+    for (g_fadedTreeInstances.GetRange(&begin, &end); begin < end; ++begin)
     {
-        inst = *begin;
-        visible = inst->IsVisible();
-    tested:
-        if (visible)
+        SpeedTreeInstance *inst = *begin;
+        if (inst->IsVisible())
         {
             SpeedTreeModel *model = inst->model;
             Graphics::MaterialStateOverride *mat;
@@ -4393,11 +4380,7 @@ void __cdecl SpeedTree::DrawFadedInstances(Renderer::RenderContext *renderContex
                 mat->dirty = false;
             }
         }
-        ++begin;
-    } while (begin < end);
-    // Keep the loop's final comparison separate from the initial range guard.
-    _ReadWriteBarrier();
-finish:
+    }
     g_fadedTreeInstances.Clear(false);
 }
 
@@ -5118,17 +5101,14 @@ void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStream
 }
 
 // FUNCTION: 0x005370A0
-void SpeedTreeForest::AddInstance(GraphicsStructures::SpeedTreeInstance *__restrict instance)
+void SpeedTreeForest::AddInstance(GraphicsStructures::SpeedTreeInstance *instance)
 {
-    SpeedTreeInstance *const *__restrict entry = &instance;
-    SpeedTreeInstance *tree = instance;
-    if (tree)
+    if (instance)
     {
-        GrowBoundsByInstance(tree);
-        SpeedTreeModel *model = tree->model;
+        GrowBoundsByInstance(instance);
+        SpeedTreeModel *model = instance->model;
         ModelGroup *group = GetModelGroup(model);
-        group->instances.push_back(*entry);
-        _ReadWriteBarrier();
+        group->instances.push_back(instance);
     }
 }
 

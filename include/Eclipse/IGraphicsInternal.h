@@ -141,8 +141,9 @@ class IGraphicsInternal : public IGraphics
     void TickScene(Graphics::ISceneInstance *scene, bool tickFaces, bool stepWorld, bool frameFirst); // 0x0052A090
     void HandleDeviceEvents();                                                                        // 0x0052A210
 
-    static bool s_worldVisible;             // 0x00BF733F
-    static GuiMovieEntry s_nullMixGuiMovie; // 0x00BF....
+    static bool s_worldVisible;                           // 0x00BF733F
+    static GuiMovieEntry s_nullMixGuiMovie;               // 0x00BF....
+    static Graphics::ISceneInstance *s_lastRenderedScene; // 0x00C31684 (written by RenderScene)
 
     ECBase::ECDynArray<Graphics::IBaseObject *> objects; // +0x04
     bool pillarboxOn;                                    // +0x14

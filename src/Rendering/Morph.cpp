@@ -541,12 +541,12 @@ void Morph::NodeInfo::Release(Graphics::GraphicsDriver *manager)
         delete material;
         material = 0;
     }
-    translation.z = translation.y = translation.x = 0.0f;
-    static_cast<Graphics::VertexRenderStream *volatile &>(vertexStream) = 0;
-    static_cast<VertexElement *volatile &>(vertexDeclaration) = 0;
-    static_cast<volatile unsigned int &>(vertexCount) = 0;
-    static_cast<Graphics::MaterialObject *volatile &>(material) = 0;
-    static_cast<volatile bool &>(hasVertexDeltas) = true;
+    SetVector3(translation, 0.0f, 0.0f, 0.0f);
+    vertexStream = 0;
+    vertexDeclaration = 0;
+    vertexCount = 0;
+    material = 0;
+    hasVertexDeltas = true;
 }
 
 // FUNCTION: 0x00569680

@@ -62,7 +62,7 @@ class Renderer
     virtual Graphics::GraphicsDriver *GetGraphicsDriver(); // slot 9 (GetDword_0x8)
     virtual Graphics::RenderTarget *GetRenderTarget();     // slot 10 (GetDword_0x10)
     virtual Graphics::SwapChain *GetSwapChain();           // slot 11, 0x0053CC40 (folded getter of +0xC)
-    virtual Multithreading::SynchSafePointer<Graphics::Texture> *GetTargetTexture(Multithreading::SynchSafePointer<Graphics::Texture> *out);             // slot 12, 0x0045AD90
+    virtual Multithreading::SynchSafePointer<Graphics::Texture> GetTargetTexture(); // slot 12, 0x0045AD90
     virtual MoviePlayerInternal *GetMoviePlayer();         // slot 13, 0x00870880 (folded getter of +0x78)
     virtual bool IsFullScreen();                           // slot 14, 0x0045A9D0
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *arg);        // slot 15, 0x00459860
