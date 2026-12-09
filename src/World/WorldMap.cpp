@@ -4,7 +4,6 @@
 #include "PCH/WorldPCH.h"
 #include "SmartData/Attribute.h"
 
-
 #include "dao_vc8_intrin.h"
 #include <windows.h>
 #undef GetObject
@@ -58,8 +57,6 @@
 #include "GUI/GUIPaperdoll.h"
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
 
@@ -473,15 +470,13 @@ void WorldMap::StartTravelling(const ECBase::ECString &area, const ECBase::ECStr
     bool buildPath = encounterArea.size() != 0 && encounterWaypoint.size() != 0;
     MapRef(primaryMap)->BuildTravelPath(lastClickedPinIndex.Get(), buildPath, startPin);
     primaryMap.NotifyObservers();
-    unsigned int *st = guiTravelStatus.GetValueAddress();
     if (buildPath)
     {
-        _ReadWriteBarrier();
-        *st = 1;
+        *guiTravelStatus.GetValueAddress() = 1;
     }
     else
     {
-        *st = 2;
+        *guiTravelStatus.GetValueAddress() = 2;
     }
     guiTravelStatus.NotifyObservers();
     IGUISystem *guiSystem = g_clientExoApp->guiSystem;
@@ -855,7 +850,7 @@ inline SmartData::SmartObject *WorldMap::Clone()
 }
 
 static inline bool ListMapNames(ECResMan::NameList *names, const ECBase::ECString &prefix, const ECBase::ECString &ext,
-                                       void *a3, const ECBase::ECString &filter)
+                                void *a3, const ECBase::ECString &filter)
 {
     return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&prefix),
                                           const_cast<ECBase::ECString *>(&ext), a3,

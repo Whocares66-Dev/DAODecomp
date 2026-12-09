@@ -132,17 +132,15 @@ Gff4::Field *Gff4::TemplateView::FindFieldById(unsigned int fieldId)
 // FUNCTION: 0x004D52B0
 unsigned int *Gff4::StructReader::GetFieldTypeWord(unsigned int *out, Field *field)
 {
-    unsigned int *o = out;
-    Field *f = field;
-    unsigned int v = f->typeWord;
-    unsigned int lo = v & 0xffff;
-    if (lo == 0xffff)
+    if ((field->typeWord & 0xffff) == 0xffff)
     {
-        v = *(unsigned int *)(dataPtr + f->offset);
+        *out = *(unsigned int *)(dataPtr + field->offset);
     }
-    _ReadWriteBarrier();
-    *o = v;
-    return o;
+    else
+    {
+        *out = field->typeWord;
+    }
+    return out;
 }
 
 // From src/Resources/0x004D52E0_Gff4_StructReader_GetFieldRawDword.cpp

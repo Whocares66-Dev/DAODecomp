@@ -20,7 +20,6 @@
 #include "FormPackage.h"
 #include <algorithm>
 
-
 #undef Yield
 
 namespace Multithreading
@@ -82,8 +81,7 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(ECBase::ECString *name)
     }
     for (unsigned int i = 0; i < 9; ++i)
     {
-        if (FormPackage::s_slots[i].loaded &&
-            FormPackage::s_slots[i].templateName.EqualsNoCase(*name))
+        if (FormPackage::s_slots[i].loaded && FormPackage::s_slots[i].templateName.EqualsNoCase(*name))
         {
             WaitUntilLoaded(&FormPackage::s_slots[i].rimName);
             return;
@@ -186,22 +184,12 @@ namespace SpellRimSlots
 // FUNCTION: 0x00706C00
 void __cdecl ReleaseAll()
 {
-    volatile unsigned int first;
-    unsigned int last;
-    KeyedEntryList::s_entries.GetFirstAndLast((KeyedEntryList::Entry **)&first, (KeyedEntryList::Entry **)&last);
-    unsigned int p = first;
-    unsigned int end = last;
-    if (p < end)
+    KeyedEntryList::Entry *first;
+    KeyedEntryList::Entry *last;
+    KeyedEntryList::s_entries.GetFirstAndLast(&first, &last);
+    for (KeyedEntryList::Entry *e = first; e < last; ++e)
     {
-        do
-        {
-            KeyedEntryList::Entry *e = (KeyedEntryList::Entry *)p;
-            if (e->obj != 0)
-            {
-                delete e->obj;
-            }
-            p += sizeof(KeyedEntryList::Entry);
-        } while (p < end);
+        delete e->obj;
     }
     KeyedEntryList::s_entries.entries.Clear(false);
 

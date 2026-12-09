@@ -21,8 +21,6 @@ inline __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, boo
 {
 }
 
-
-
 // VC8 inlined one level of _Erase inside GdaStore::DeleteIndexedTables while keeping _Tree::erase(first, last)
 // at 201B (calling _Erase out of line).
 struct IndexedTableTreeAccess : IndexedTableTree
@@ -245,7 +243,7 @@ C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
 }
 
 static inline bool CallListNames(ECResMan::NameList *names, const ECBase::ECString &name, const ECBase::ECString &type,
-                                        void *loaded, const ECBase::ECString &filter)
+                                 void *loaded, const ECBase::ECString &filter)
 {
     return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&name),
                                           const_cast<ECBase::ECString *>(&type), loaded,
@@ -383,26 +381,22 @@ TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
     {
         return e;
     }
+    Entry *entry;
+    if (CallListSize(&entryList) >= entryLimit && entryList.front()->GetReferenceCount() <= 0)
     {
-        Entry *listed;
-        if (CallListSize(&entryList) >= entryLimit && entryList.front()->GetReferenceCount() <= 0)
-        {
-            listed = e = entryList.PopFront();
-            entryMap.erase(e->key);
-        }
-        else
-        {
-            listed = e = CreateEntry();
-        }
-        e->Reset();
-        e->key = key;
-        _ReadWriteBarrier(); // carried from master's matched form: keeps the key
-                             // store before the vtable load (open)
-        e->Load();
-        entryList.push_back(listed);
+        entry = entryList.PopFront();
+        entryMap.erase(entry->key);
     }
-    entryMap.insert(EntryHash::value_type(key, e));
-    return e;
+    else
+    {
+        entry = CreateEntry();
+    }
+    entry->Reset();
+    entry->key = key;
+    entry->Load();
+    entryList.push_back(entry);
+    entryMap.insert(EntryHash::value_type(key, entry));
+    return entry;
 }
 
 // From src/Resources/0x004E11F0_TwoDimArrayCache_AddReference.cpp
