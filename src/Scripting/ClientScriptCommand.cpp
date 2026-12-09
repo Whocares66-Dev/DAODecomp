@@ -3011,52 +3011,47 @@ int ClientScriptCommand::ISCAMPAIGNLOADED(int commandId, int argumentCount)
 // FUNCTION: 0x006D8560
 int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
 {
-    struct
-    {
-        int slot;
-        int type;
-        CGameObject *gameObj;
-        int objId;
-        int pair[2];
-    } v;
+    int type;
+    int objId;
     int defaultSlot = ScriptConst::INVALID_WEAPON_SET;
-    v.slot = defaultSlot;
-    v.gameObj = 0;
+    int slot = defaultSlot;
+    CGameObject *gameObj = 0;
     int result = defaultSlot;
-    if (!g_VirtualMachine->StackPopInteger(&v.type))
+    if (!g_VirtualMachine->StackPopInteger(&type))
         return VMError::StackUnderflow;
-    if (!g_VirtualMachine->StackPopObject(&v.objId))
+    if (!g_VirtualMachine->StackPopObject(&objId))
         return VMError::StackUnderflow;
-    if (!g_VirtualMachine->StackPopInteger(&v.slot))
+    if (!g_VirtualMachine->StackPopInteger(&slot))
         return VMError::StackUnderflow;
-    if ((unsigned)v.type > ScriptConst::INVENTORY_SLOT_DOG_COLLAR)
+    if ((unsigned)type > ScriptConst::INVENTORY_SLOT_DOG_COLLAR)
         goto end;
     CGameObjectArray *objects = g_clientExoApp->objectArray;
-    bool ok = objects->GetGameObject(v.objId, &v.gameObj);
+    bool ok = objects->GetGameObject(objId, &gameObj);
     if (ok != DAT_00B59409)
         goto end;
     {
-        CCCreature *body = v.gameObj->GetCreature();
+        CCCreature *body = gameObj->GetCreature();
         if (!body)
             goto end;
         SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attr = &body->equipment;
         if (!attr->Get())
             goto end;
-        if (v.slot >= attr->Get()->GetSetCount() || v.slot < 0)
+        if (slot >= attr->Get()->GetSetCount() || slot < 0)
             goto end;
         CCItem *item = 0;
-        if (v.type == ScriptConst::INVENTORY_SLOT_MAIN)
+        int slotAndSet[2];
+        if (type == ScriptConst::INVENTORY_SLOT_MAIN)
         {
-            v.pair[0] = ScriptConst::INVENTORY_SLOT_BITE;
-            v.pair[1] = defaultSlot;
-            ItemLocationKey key(v.pair);
+            slotAndSet[0] = ScriptConst::INVENTORY_SLOT_BITE;
+            slotAndSet[1] = defaultSlot;
+            ItemLocationKey key(slotAndSet);
             item = attr->Get()->GetItemAt(key);
         }
         if (!item)
         {
-            v.pair[0] = v.type;
-            v.pair[1] = v.slot;
-            ItemLocationKey key(v.pair);
+            slotAndSet[0] = type;
+            slotAndSet[1] = slot;
+            ItemLocationKey key(slotAndSet);
             item = attr->Get()->GetItemAt(key);
             if (!item)
                 goto end;
