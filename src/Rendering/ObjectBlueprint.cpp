@@ -221,23 +221,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectBlueprint::Fi
 
 // FUNCTION: 0x00567D10 ECBase::ECDynArray<GraphicsStructures::ModelExport >::ECDynArray
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
 // FUNCTION: 0x00567D80 Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::SynchSafePointerList
 
-// FUNCTION: 0x00567DD0
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        v->Back()->operator=(0);
-        v = &self->holders;
-    }
-}
+// FUNCTION: 0x00567DD0 Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::~SynchSafePointerList
 
 // FUNCTION: 0x00567E90
 GraphicsStructures::ObjectBlueprint::~ObjectBlueprint()

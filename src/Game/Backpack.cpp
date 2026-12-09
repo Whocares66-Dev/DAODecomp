@@ -7,12 +7,6 @@
 #include <vector>
 #include "DirtyFlaggableInline.h"
 
-inline DirtyFlaggable::~DirtyFlaggable() throw()
-{
-    void *const value = this;
-    s_registry.RemoveValue(value);
-}
-
 // From src/Game/0x0080D120_Backpack_SaveSchema.cpp
 // FUNCTION: 0x0080D120
 void __cdecl Backpack::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file)

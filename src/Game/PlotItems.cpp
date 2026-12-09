@@ -11,12 +11,6 @@
 #include "DirtyFlaggableInline.h"
 
 
-inline DirtyFlaggable::~DirtyFlaggable()
-{
-    void *self = this;
-    s_registry.RemoveValue(self);
-}
-
 // FUNCTION: 0x0080CFB0
 void __cdecl Inventory::DeclarePlotItemsField(Gff4::Template *schema, Gff4::RootedFile *file)
 {

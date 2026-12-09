@@ -3871,11 +3871,6 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
                                    static_cast<float>(ColorCount(&CharGenMorphConfig::skinTones)) - 1.0));
 }
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 // The exe shares this with other identical functions (0x005BDCF0).
 void GUI::GUIPaperdoll::Command::Finish()
 {

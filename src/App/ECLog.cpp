@@ -35,11 +35,6 @@ extern const unsigned char DAT_00AF0462;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
-inline IniFile::~IniFile()
-{
-    Clear();
-}
-
 // The CRT's inline swprintf (<swprintf.inl>), first used in link order by this unit.
 // FUNCTION: 0x004BF090 swprintf
 

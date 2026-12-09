@@ -20,11 +20,6 @@ extern Input *g_input;
 
 Messages::ClassInfo Eclipse::GroupedInputMappings::s_classInfo = {-1, 0};
 
-inline IniFile::~IniFile()
-{
-    Clear();
-}
-
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
 Eclipse::GroupedInputMappings *g_groupedInputMappings;

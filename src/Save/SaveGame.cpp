@@ -151,10 +151,6 @@ template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>:
 
 extern "C" __int64 __cdecl _time64(__int64 *timer);
 
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
-
 template <> ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::front();
 
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();

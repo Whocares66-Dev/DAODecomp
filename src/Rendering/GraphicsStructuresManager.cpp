@@ -89,11 +89,6 @@ void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void 
 
 } // namespace GraphicsStructures
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 extern ECBase::ECString g_emptyString;
 
 extern ECBase::ECString g_mmhExtension;

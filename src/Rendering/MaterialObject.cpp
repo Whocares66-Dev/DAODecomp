@@ -415,21 +415,7 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, Mater
 // FUNCTION: 0x00500BB0 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray<Graphics::MaterialTextureDeclaration>
 // FUNCTION: 0x00500C20 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x00500D30
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialObject>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Graphics::MaterialObject> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Graphics::MaterialObject> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
+// FUNCTION: 0x00500D30 Multithreading::SynchSafePointerList<Graphics::MaterialObject>::~SynchSafePointerList
 
 // FUNCTION: 0x00500DF0
 void Graphics::MaterialObject::AddTextureRequest(const ECBase::ECString &name, const ECBase::ECString &resource_name)

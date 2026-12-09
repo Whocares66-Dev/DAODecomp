@@ -12,11 +12,6 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 extern const unsigned int DAT_00AF046C;
 
 typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;

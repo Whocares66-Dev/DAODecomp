@@ -279,10 +279,6 @@ class ScopedPathString
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
-
 template <>
 inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
     : first(), second()
@@ -1481,11 +1477,6 @@ bool GUI::GUIPaperdoll::HandleMessage(const SetCameraPresetMessage &msg)
 // FUNCTION: 0x007B49D0 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::GetOrDefault
 
 // FUNCTION: 0x007B4A60 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::IndexOf
-
-inline Resources::~Resources()
-{
-    Release();
-}
 
 namespace
 {

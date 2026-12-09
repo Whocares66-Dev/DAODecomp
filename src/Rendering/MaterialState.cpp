@@ -675,8 +675,6 @@ void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other)
     *main = *main + dc * 8 + sc * 0x44;
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
 
 // FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back
 
@@ -801,19 +799,7 @@ void Graphics::MaterialState::CreateDeviceStates(Multithreading::SynchSafePointe
 
 // FUNCTION: 0x004FA650 Graphics::MaterialStateEntry::MaterialStateEntry
 
-// FUNCTION: 0x004FA7A0
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Graphics::MaterialState> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Graphics::MaterialState> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
+// FUNCTION: 0x004FA7A0 Multithreading::SynchSafePointerList<Graphics::MaterialState>::~SynchSafePointerList
 
 // FUNCTION: 0x004FA860 Graphics::MaterialStateEntry::~MaterialStateEntry
 

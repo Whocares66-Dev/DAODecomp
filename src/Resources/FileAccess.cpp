@@ -48,10 +48,6 @@ template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>:
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
     const ECFileAccess::DirectoryEntry &);
 
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
-{
-}
-
 extern ECBase::ECString g_emptyString;
 
 namespace ECFileAccess

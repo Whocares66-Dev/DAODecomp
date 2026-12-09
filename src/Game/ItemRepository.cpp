@@ -10,12 +10,6 @@
 #include "DirtyFlaggableInline.h"
 
 
-inline DirtyFlaggable::~DirtyFlaggable()
-{
-    void *p = this;
-    s_registry.RemoveValue(p);
-}
-
 // From src/Game/0x0080D2A0_ItemRepository_ItemRepository.cpp
 // FUNCTION: 0x0080D2A0
 ItemRepository::~ItemRepository()

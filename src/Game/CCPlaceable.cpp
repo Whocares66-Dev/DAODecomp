@@ -180,11 +180,6 @@ struct Command;
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 extern CRules *g_rules;
 
 extern CClientExoApp *g_clientExoApp;

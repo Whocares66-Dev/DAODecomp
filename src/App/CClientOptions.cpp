@@ -43,11 +43,6 @@
 #include "GUI/GUIPaperdoll.h"
 #include "Renderer/Renderer.h"
 
-inline IniFile::~IniFile()
-{
-    Clear();
-}
-
 Messages::ClassInfo CClientOptions::s_classInfo = {-1, 0};
 
 extern Eclipse::IGraphicsInternal *g_graphics;

@@ -32,11 +32,6 @@ inline const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex)
     return ReadStringField3(GetPlotStruct(plotIndex), defaultValue);
 }
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 static inline unsigned int ReadPlotDword(Gff4::StructReader &reader, unsigned int id, unsigned int fallback)
 {
     Gff4::TemplateView view;

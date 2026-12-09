@@ -8,11 +8,6 @@
 
 extern const unsigned int DAT_00AF046C;
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 namespace GUI
 {
 // FUNCTION: 0x00522F50

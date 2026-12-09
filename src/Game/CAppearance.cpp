@@ -121,11 +121,6 @@ template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 #include "AppearanceCache.h"
 #include "GraphicsStructures/ZeroVector4.h"
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 extern const unsigned int DAT_00AF046C;
 
 #include "SaveGame.h"

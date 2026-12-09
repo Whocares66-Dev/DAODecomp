@@ -1562,3 +1562,38 @@ a known address): none changed.
   of WriteUint32 still need the body (Gff4::File::ConvertToType 0x004DCB70 571 bytes, BlockRef::RemoveListElement
   0x004DD810 217 bytes off without it); both functions sit among OnlineFeatures' emitted inlines in the exe, so their
   bodies belong in the Gff4 headers, a change to measure over all Gff4 includers.
+
+## One definition per function: where the original had it, and what the private copies stood for (round tc20, 2026-12-08)
+
+Seven functions whose bodies several units each defined (59 copies, lint kind `duplicate definition`) were put back in one place.
+How the exe tells where that place was, and what each copy had been standing in for:
+
+- **Calls only from unwind funclets: a header inline.** `DirtyFlaggable::~DirtyFlaggable` 0x00798040 and
+  `ECMemory::PoolScope::~PoolScope` 0x004136F0 are called only from `__unwindfunclet` code (0x00AB66C8..., 0x00A79F48...);
+  every normal path expands them. VC8 calls an inline destructor out of line in an unwind funclet even where it
+  expands it everywhere else, so the body belongs in the class's header and the one copy is annotated by name in the
+  unit the exe places it in.
+- **An out-of-line copy that sits among other units' functions in the EA build: a COMDAT.** `IniFile::~IniFile`
+  0x0048A9D0 lies with OnlineFeatures' functions in this build and with CClientOptions' in the EA build: the first
+  object in link order that needs a copy emits it, so it is a header inline. A function that keeps the same neighbours
+  (its class's other members) in both builds and that no caller expands (`Resources::~Resources` 0x004D5890: one `jmp`
+  to Release, 331 direct calls, none expanded) is an ordinary function of its unit: plain, not `inline`, not
+  `__declspec(noinline)`.
+- **A class template member: one definition in the header, out of the class and without `inline`.** /Ob1 never expands
+  it, every unit that needs an instance emits it, and the exe's per-T copies (`SynchSafePointerList<T>::
+  ~SynchSafePointerList`, eleven identical bodies but for the vftable; `WStringMap<T>::GetFoundValue` 0x005B78D0) are
+  annotated by name in their units. Explicit specializations that repeat the primary body are copies too.
+- **What the callee is decides an EH layout.** The exe's expanded `~PoolScope` calls `PoolIdPop` 0x00413690 with no
+  unwind state around it; with `PoolIdPop` declared without `throw()` the callers grow (Pool::Reallocate 0x004BA9D0
+  +10 bytes, ReadRequestTask::Execute 0x004E9E20 +16). The unit copies had called `ECMemory::PopPoolId` (another
+  address, declared `throw()`) to get that layout; the header now declares `void __cdecl PoolIdPop(unsigned int)
+  throw();`.
+- **A register kept across a test call: the test's body is seen.** The SynchSafePointerList destructor keeps
+  `&holders` in edi across the call to 0x0086BEE0 and passes it to `Back` (0x004FA180). That is `holders.IsEmpty()`,
+  the out-of-line ECDynArray template member whose body the caller sees (it writes nothing), not `vector::empty`
+  hidden behind a body-less `template <>` declaration; the copies had made up for the hidden body with a pointer
+  local reassigned at the end of every pass. Plain `while (!holders.IsEmpty()) holders.Back()->operator=(0);`
+  matches in every unit; the eleven `vector::empty` declarations went with the copies.
+- **Two exe copies of one body are two functions.** `SynchSafePointerListBase::AddHolder` 0x004D7360 and 0x004F45B0
+  are byte-identical (relocations included) but separate in this build: two symbols in the original, here a const and
+  a non-const overload. They are not one definition and stay.

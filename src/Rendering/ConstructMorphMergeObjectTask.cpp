@@ -102,15 +102,6 @@ template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
 
-namespace ECMemory
-{
-inline PoolScope::~PoolScope()
-{
-    PopPoolId(poolId);
-}
-
-} // namespace ECMemory
-
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
 ECBase::ECString DAT_00C31D8C(L".mor");
@@ -164,11 +155,6 @@ Graphics::Batch *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radi
 void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
 
 } // namespace GraphicsStructures
-
-inline Resources::~Resources()
-{
-    Release();
-}
 
 extern ECBase::ECString g_emptyString;
 

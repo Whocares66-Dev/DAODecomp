@@ -28,17 +28,6 @@ extern const unsigned int DAT_00AF0458;
 
 extern const unsigned char DAT_00AF0460;
 
-namespace ECMemory
-{
-
-
-inline PoolScope::~PoolScope()
-{
-    PopPoolId(poolId);
-}
-
-} // namespace ECMemory
-
 namespace ECResMan
 {
 inline void ReleaseReadRequestTask(ReadRequestTask *task)

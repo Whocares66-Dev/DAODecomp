@@ -835,10 +835,6 @@ static inline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *driver, 
 }
 
 } // namespace GraphicsStructures
-inline Resources::~Resources()
-{
-    Release();
-}
 
 extern const unsigned int DAT_00AF046C;
 

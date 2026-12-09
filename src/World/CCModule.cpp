@@ -104,12 +104,6 @@ template <> ECBase::ECDynArray<TagIndexEntry>::ECDynArray(unsigned int count)
     }
 }
 
-// The exe inlines the release (PreloadCifResources 0x00602780).
-inline Resources::~Resources()
-{
-    Release();
-}
-
 void __cdecl _invalid_parameter_noinfo();
 
 extern const unsigned char DAT_00B593FA;

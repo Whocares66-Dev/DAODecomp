@@ -72,21 +72,7 @@ int MaterialShader::GetTechnique()
 } // namespace Graphics
 int Graphics::MaterialShader::s_nextSerial;
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x004FCD60
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
+// FUNCTION: 0x004FCD60 Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::~SynchSafePointerList
 
 // From
 // src/Rendering/0x004FCE20_Graphics_MaterialPixelShader_MaterialPixelShader.cpp

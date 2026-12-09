@@ -706,8 +706,6 @@ ECBase::ECHashMap<ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::ECHash
 {
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
 // FUNCTION: 0x0056B110 Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::SynchSafePointerList
 
 // From src/Resources/0x0056B160_Gff4_FlatFile_AppendArray.cpp
@@ -761,19 +759,7 @@ inline __declspec(noinline) int Gff4::FlatFile::AddString(const wchar_t *const *
     return result;
 }
 
-// FUNCTION: 0x0056B340
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<GraphicsStructures::Morph> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<GraphicsStructures::Morph> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
+// FUNCTION: 0x0056B340 Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::~SynchSafePointerList
 
 // FUNCTION: 0x0056B400
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprintNode(

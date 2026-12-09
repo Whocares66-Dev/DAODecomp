@@ -41,10 +41,6 @@ inline void ECDynArrayResizeDefault(std::vector<SmartData::Attribute<ECBase::ECS
 
 } // namespace ECBase
 
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
-
 typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification>
     StrAttr;

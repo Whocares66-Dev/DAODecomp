@@ -104,21 +104,7 @@ void GraphicsStructures::Mesh::GetMemoryFootprint(int *firstTotal, int *secondTo
     }
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x005554D0
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<GraphicsStructures::Mesh> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
+// FUNCTION: 0x005554D0 Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::~SynchSafePointerList
 
 // From src/Rendering/0x00555590_GraphicsStructures_Mesh_Mesh.cpp
 // FUNCTION: 0x00555590

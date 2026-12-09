@@ -64,11 +64,6 @@ extern ECBase::ECString g_mmhExtension;
 
 extern const unsigned int DAT_00AF046C;
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 namespace Gff4
 {
 inline GenericRef MakeRef(FileHeader *image, unsigned imageSize, unsigned offset, unsigned type)

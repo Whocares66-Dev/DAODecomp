@@ -3358,8 +3358,3 @@ const float SoundManager::s_stealthDuckingDecibels = -12.0f;
 const wchar_t *g_voiceCategoryNames[4] = {L"VOconversation", L"VOambient", L"VOambient_ss", L"VOnarration"};
 
 SoundManager *SoundManager::s_instance;
-
-template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
-{
-    return result.found ? result.it->second : defaultValue;
-}
