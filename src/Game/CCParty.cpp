@@ -1090,33 +1090,12 @@ void CCParty::UpdateMemberGuiStats()
 // FUNCTION: 0x0062FFC0
 unsigned int CCParty::GetCommonEffectFlags()
 {
-    EffectVectorStorage<unsigned int> *v = (EffectVectorStorage<unsigned int> *)selectedCreatures.GetValueAddress();
+    ECBase::ECDynArray<CCCreature *> *v = selectedCreatures.GetValueAddress();
     unsigned int result = 0xffffffff;
     for (unsigned int i = 0; i < v->size(); ++i)
     {
-        unsigned int *_Myfirst = v->_Myfirst;
-        unsigned int n = _Myfirst == 0 ? 0 : (unsigned int)(v->_Mylast - _Myfirst);
-        unsigned int *p;
-        if (i < n)
-        {
-            _ReadWriteBarrier();
-            p = _Myfirst + i;
-        }
-        else
-            p = (unsigned int *)&ECBase::ECDynArray<CCCreature *>::s_default;
-        if (*p != 0)
-        {
-            unsigned int *q;
-            if (_Myfirst != 0 && i < (unsigned int)(v->_Mylast - _Myfirst))
-            {
-                q = v->_Myfirst;
-                _ReadWriteBarrier();
-                q += i;
-            }
-            else
-                q = (unsigned int *)&ECBase::ECDynArray<CCCreature *>::s_default;
-            result &= ((CCCreature *)*q)->GetEffectsFlags();
-        }
+        if ((*v)[i] != 0)
+            result &= (*v)[i]->GetEffectsFlags();
     }
     return result;
 }
