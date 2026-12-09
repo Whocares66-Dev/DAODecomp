@@ -25,9 +25,8 @@ ItemPossessor::~ItemPossessor()
 }
 
 // FUNCTION: 0x00763040
-ItemMove ItemPossessor::RemoveItemFromItsLocation(CCItem *item, int count) throw()
+ItemMove ItemPossessor::RemoveItemFromItsLocation(CCItem *item, int count)
 {
-    void *volatile local = 0;
     return ItemLocation::RemoveItemFromItsLocation(item, count);
 }
 
