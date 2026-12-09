@@ -332,17 +332,13 @@ int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int
     int oneShot = trapOneShot;
     this->trapOneShot = gff->ReadFieldBYTE(structHandle, "TrapOneShot", &success, oneShot);
     {
-        struct
+        ECBase::ECString linked;
         {
-            CResGFF::ListRef list;
-            ECBase::ECString linked;
-        } geometry;
-        {
-            geometry.linked = gff->ReadFieldCExoString(structHandle, "LinkedTo", &success, L"");
+            linked = gff->ReadFieldCExoString(structHandle, "LinkedTo", &success, L"");
         }
         if (success == 1)
         {
-            this->linkedTo = geometry.linked;
+            this->linkedTo = linked;
         }
         this->linkedToFlags = gff->ReadFieldBYTE(structHandle, "LinkedToFlags", &success, 0);
         unsigned int autoRemove = gff->ReadFieldBYTE(structHandle, "AutoRemoveKey", &success, 0);
@@ -359,9 +355,10 @@ int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int
         {
             this->highlightHeight = highlight;
         }
-        if (gff->GetList(&geometry.list, structHandle, "Geometry") != 0)
+        CResGFF::ListRef list;
+        if (gff->GetList(&list, structHandle, "Geometry") != 0)
         {
-            unsigned int count = gff->GetListCount(&geometry.list);
+            unsigned int count = gff->GetListCount(&list);
             this->pointCount = count;
             this->outlineCount = count;
             if (this->points != 0)
@@ -383,7 +380,7 @@ int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int
                 do
                 {
                     unsigned int elem;
-                    if (gff->GetListElement(&elem, &geometry.list, i) != 0 && gff->GetStructType(&elem) == 3)
+                    if (gff->GetListElement(&elem, &list, i) != 0 && gff->GetStructType(&elem) == 3)
                     {
                         Math::Vector4f p;
                         p.x = gff->ReadFieldFLOAT(&elem, "XPoint", &success, 0.0f);

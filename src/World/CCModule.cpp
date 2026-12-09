@@ -129,11 +129,6 @@ template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDyn
     return arr.RawFirst() != 0 && i < arr.InlineSize();
 }
 
-struct __declspec(align(16)) Align16
-{
-    float x, y, z, w;
-};
-
 namespace
 {
 enum FieldTypeCode
@@ -1154,32 +1149,18 @@ bool CCModule::ForScript_LinkAreaMiniMaps(const ECBase::ECString &a, const ECBas
     return true;
 }
 
-struct ReloadModelLocals
-{
-    int pad[3];
-    Quaternion orientation;
-    ECBase::ECDynArray<Graphics::IBaseObject *> ids;
-    ECBase::ECString *key;
-    ReloadModelLocals(ECBase::ECString *p) : ids((key = p, 0))
-    {
-    }
-    ~ReloadModelLocals()
-    {
-    }
-};
-
 // From src/Resources/0x00602B70_ECResMan_ReloadModelInstances.cpp
 // FUNCTION: 0x00602B70
 unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
 {
-    ReloadModelLocals ctx(resource);
-    if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ctx.ids))
+    ECBase::ECDynArray<Graphics::IBaseObject *> ids(0);
+    if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ids))
     {
         return 0;
     }
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    int count = ctx.ids.RawFirst() == 0 ? 0 : (ctx.ids.RawLast() - ctx.ids.RawFirst());
-    Quaternion &col = ctx.orientation;
+    int count = ids.InlineSize();
+    Quaternion col;
     col.x = 0.0f;
     col.y = 0.0f;
     col.z = 0.0f;
@@ -1192,15 +1173,7 @@ unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
     ECBase::ECString name;
     for (int i = 0; i < count; ++i)
     {
-        Graphics::IBaseObject *obj;
-        Graphics::IBaseObject **entry;
-        Graphics::IBaseObject **first = ctx.ids.RawFirst();
-        unsigned size = first ? ctx.ids.RawLast() - first : 0;
-        if ((unsigned)i < size)
-            entry = first + i;
-        else
-            entry = &ECBase::ECDynArray<Graphics::IBaseObject *>::s_default;
-        obj = *entry;
+        Graphics::IBaseObject *obj = ids[i];
         pos = obj->GetPlace();
         CopyOrientation(col, obj->GetOrientation());
         name = *(obj->slot02());
@@ -1208,8 +1181,8 @@ unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
             scene->RemoveObject(obj, false);
         GraphicsStructures::GraphicsStructuresManager::Get()->UnregisterObject(obj);
         delete obj;
-        Graphics::IBaseObject *n = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
-                                                                                       &g_emptyString, &g_emptyString);
+        Graphics::IBaseObject *n = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(
+            resource, &name, -1, -1, 0, &g_emptyString, &g_emptyString);
         if (n)
         {
             n->SetPlace(&pos);
@@ -1449,15 +1422,8 @@ CCModule::CCModule(ECBase::ECString n)
     arrival.areaTag.Assign(L"");
     AsCResRef(arrival.areaResRef)->SetFromWideCString(L"");
     arrival.waypointTag.Assign(L"");
-    Align16 v;
-    v.x = 0.0;
-    v.y = 0.0;
-    v.z = 0.0;
-    _mm_store_ps(&arrival.facing.x, _mm_load_ps(&v.x));
-    v.x = 0.0;
-    v.y = 0.0;
-    v.z = 0.0;
-    _mm_store_ps(&arrival.position.x, _mm_load_ps(&v.x));
+    arrival.facing = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
+    arrival.position = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
     name = n;
     flag194 = 1;
     unk170 = 1;

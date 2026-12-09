@@ -682,24 +682,19 @@ void ConversationFile::GetLineCut(Gff4::StructReader *out, unsigned int line)
 const wchar_t *ConversationFile::GetLineCutResRef(unsigned int line)
 {
     Gff4::StructReader sr;
-    struct
+    Gff4::GenericRef valueRef;
+    const Gff4::GenericRef *value;
     {
-        Gff4::GenericRef local20;
-        Gff4::TemplateView local10;
-    } bufs;
-    // The line reader and the template view share one stack slot; the bytes keep the shared slot, and C++03 cannot
-    // place both (they have constructors) in a union.
-    const Gff4::GenericRef *value = GetLine((Gff4::StructReader *)&bufs.local10, line)
-                                        ->GetValueRefById(&bufs.local20, Gff4::FieldId::ConversationLineCut);
+        Gff4::StructReader lineReader;
+        value = GetLine(&lineReader, line)->GetValueRefById(&valueRef, Gff4::FieldId::ConversationLineCut);
+    }
     ReadCutStruct(value, sr);
     if (sr.dataPtr != 0)
     {
-        Gff4::TemplateView *tv = sr.GetTemplateView(&bufs.local10);
-        if (tv->GetLabel() == 0x52545543)
+        if (sr.GetTemplateView().GetLabel() == 0x52545543)
         {
             const wchar_t *defaultName = L"";
-            Gff4::Field *field = sr.GetTemplateView(&bufs.local10)
-                              ->FindFieldById(Gff4::FieldId::ConversationLineCutResRef);
+            Gff4::Field *field = sr.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineCutResRef);
             return sr.ReadStringPtr(field, &defaultName);
         }
     }

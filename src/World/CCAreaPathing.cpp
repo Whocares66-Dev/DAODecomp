@@ -453,14 +453,8 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, fl
 
 // FUNCTION: 0x0073E370
 int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, MovementPath *path, int reachable,
-                            Math::Vector4f *out, bool snap, int creatureCheck, float minRadius)
+                            Math::Vector4f *out, bool snap, bool creatureCheck, float minRadius)
 {
-    union {
-        int raw;
-        bool flag;
-    } checkArg;
-    checkArg.raw = creatureCheck;
-    bool &check = checkArg.flag;
     Math::Vector4f p;
     float cell, ring;
     if (!path || !out)
@@ -470,7 +464,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
     p.z = position->z;
     if (snap)
         p.z = GetGroundHeight(&p.x);
-    if (minRadius == 0.0f && IsLocationSafe(&p, path, check))
+    if (minRadius == 0.0f && IsLocationSafe(&p, path, creatureCheck))
     {
         out->v = p.v;
         return 1;
@@ -518,7 +512,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.x = x;
                 p.y = y0;
                 p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, check) &&
+                if (IsLocationSafe(&p, path, creatureCheck) &&
                     (!reachable || IsSegmentClearExceptMover(position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
@@ -528,7 +522,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.x = x;
                 p.y = y1;
                 p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, check) &&
+                if (IsLocationSafe(&p, path, creatureCheck) &&
                     (!reachable || IsSegmentClearExceptMover(position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
@@ -547,7 +541,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.x = x0;
                 p.y = y;
                 p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, check) &&
+                if (IsLocationSafe(&p, path, creatureCheck) &&
                     (!reachable || IsSegmentClearExceptMover(position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
@@ -557,7 +551,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.x = x1;
                 p.y = y;
                 p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, check) &&
+                if (IsLocationSafe(&p, path, creatureCheck) &&
                     (!reachable || IsSegmentClearExceptMover(position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);

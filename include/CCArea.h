@@ -133,7 +133,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, float radius, MovementPath *path,
                     int reachable, Math::Vector4f *out);
     int GetSafeLocation(const Math::Vector4f *position, float maxRadius, MovementPath *path, int reachable,
-                        Math::Vector4f *out, bool snap, int creatureCheck, float minRadius);
+                        Math::Vector4f *out, bool snap, bool creatureCheck, float minRadius);
     int RemoveObject(unsigned int objectId); // 0x0068B050
 
     // NOTE: 0x00707040 actually operates on a SharedCharacterStage* (writes
@@ -179,7 +179,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                        const Math::Vector4f *position); // 0x00687830
     CCObject *CreateObjectFromTemplate(int type, const ResRef *templateRef,
                                        const Math::Vector4f *position); // 0x006861F0
-    bool CreatePool(const ResRef *name, unsigned int size);                   // 0x00687410
+    bool CreatePool(const ResRef &name, unsigned int size);                   // 0x00687410
     void CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
                            ECBase::ECDynArray<CCCreature *> *out); // 0x0073F230 (filter passed on to
                                                                    // ObjectsNearCreature as pushed)

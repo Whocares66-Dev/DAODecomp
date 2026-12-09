@@ -825,26 +825,21 @@ ResRef CResGFF::ReadFieldCResRef(unsigned int *structRef, const char *label, int
             *success = 0;
             goto copy;
         }
-        union {
-            unsigned int bytesLeft;
-            unsigned char length;
-        } data;
-        unsigned char *p = (unsigned char *)GetFieldDataPtr(fieldEntry, (int *)&data.bytesLeft);
-        if (p == 0 || data.bytesLeft < 1)
+        unsigned int bytesLeft;
+        unsigned char *p = (unsigned char *)GetFieldDataPtr(fieldEntry, (int *)&bytesLeft);
+        if (p == 0 || bytesLeft < 1)
         {
             *success = 0;
             goto copy;
         }
         unsigned char length = *p;
-        unsigned int left = data.bytesLeft;
-        data.length = length;
-        if (left < (unsigned int)length + 1)
+        if (bytesLeft < (unsigned int)length + 1)
         {
             *success = 0;
             goto copy;
         }
         *success = 1;
-        return ResRef((const char *)(p + 1), data.length);
+        return ResRef((const char *)(p + 1), length);
     }
 copy:
     return defaultValue;

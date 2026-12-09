@@ -164,19 +164,15 @@ const wchar_t *TlkFile::FindString(unsigned int key)
                 unsigned int firstSlot = ((hash >> 16) ^ hash) % count;
                 unsigned int slot = firstSlot;
                 {
-                    union {
-                        unsigned int stringRef;
-                        const wchar_t *stringPtr;
-                    } fallback;
-                    fallback.stringRef = 0;
                     unsigned int entryKey;
                     do
                     {
-                        entryKey = ReadDwordInline(list.GetStructElement(slot), 0x4a3a, &fallback.stringRef);
+                        unsigned int defaultKey = 0;
+                        entryKey = ReadDwordInline(list.GetStructElement(slot), 0x4a3a, &defaultKey);
                         if (entryKey == key)
                         {
-                            fallback.stringPtr = 0;
-                            return ReadStringPtrInline(list.GetStructElement(slot), 0x4a3b, &fallback.stringPtr);
+                            const wchar_t *defaultString = 0;
+                            return ReadStringPtrInline(list.GetStructElement(slot), 0x4a3b, &defaultString);
                         }
                         if (entryKey == 0xffffffff)
                             break;
