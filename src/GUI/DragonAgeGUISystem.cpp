@@ -1025,16 +1025,7 @@ int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 }
 
 // From src/GUI/0x00606EC0_GUI_ForceInventoryRefreshMessage_GetType.cpp
-// FUNCTION: 0x00606EC0
-inline Messages::ClassInfo *GUI::ForceInventoryRefreshMessage::GetType() const
-{
-    return StaticClassInfo();
-}
-
-Messages::ClassInfo *ForceEmitForceInventoryRefreshGetType(GUI::ForceInventoryRefreshMessage *m)
-{
-    return m->ForceInventoryRefreshMessage::GetType();
-}
+// FUNCTION: 0x00606EC0 GUI::ForceInventoryRefreshMessage::GetType
 
 // From src/GUI/0x00606EF0_GUI_ForceInventoryRefreshMessage_InitType.cpp
 // FUNCTION: 0x00606EF0

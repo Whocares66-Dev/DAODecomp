@@ -10,7 +10,10 @@ class ForceInventoryRefreshMessage : public Messages::Message
     ForceInventoryRefreshMessage() : Messages::Message()
     {
     }
-    virtual Messages::ClassInfo *GetType() const;
+    virtual Messages::ClassInfo *GetType() const
+    {
+        return StaticClassInfo();
+    }
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

@@ -95,11 +95,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-inline Messages::ClassInfo *GUI::ForceInventoryRefreshMessage::GetType() const
-{
-    return StaticClassInfo();
-}
-
 // FUNCTION: 0x007306D0
 Messages::Message *PartyBackpackChangedMessage::Create()
 {
