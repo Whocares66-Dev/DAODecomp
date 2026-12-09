@@ -64,12 +64,6 @@ unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 using GraphicsStructures::AttrMap;
 
-struct AttrIterator
-{
-    AttrMap::Entries::const_iterator it;
-    bool more;
-};
-
 typedef std::list<AttrMap::Entries::value_type> AttrList;
 
 template <class Node> static inline AttrList::const_iterator First(Node *head, const AttrList *list)
@@ -313,24 +307,25 @@ void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildEle
         AttrMap *map = (AttrMap *)attributeMap;
         const wchar_t **list = new const wchar_t *[map->entries.size() * 2 + 1];
         list[map->entries.size() * 2] = 0;
-        AttrIterator state;
+        AttrMap::Entries::const_iterator it;
+        bool more;
         if (!map->entries.empty())
         {
-            state.it = First(map->entries.end()._Mynode(), (const AttrList *)((const char *)map + 4));
-            state.more = true;
+            it = First(map->entries.end()._Mynode(), (const AttrList *)((const char *)map + 4));
+            more = true;
             const wchar_t **output = list;
             do
             {
-                output[0] = (state.more ? state.it->first : map->defaultKey).c_str();
-                output[1] = (state.more ? state.it->second : map->defaultValue).c_str();
-                if (state.more)
+                output[0] = (more ? it->first : map->defaultKey).c_str();
+                output[1] = (more ? it->second : map->defaultValue).c_str();
+                if (more)
                 {
-                    ++state.it;
-                    if (state.it == map->entries.end())
-                        state.more = false;
+                    ++it;
+                    if (it == map->entries.end())
+                        more = false;
                 }
                 output += 2;
-            } while (state.more);
+            } while (more);
         }
         builder.StartElement(name, list);
         delete[] list;
