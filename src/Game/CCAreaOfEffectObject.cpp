@@ -887,34 +887,28 @@ void CCAreaOfEffectObject::OnPositionChanged(const Math::Vector4f *pos, int arg)
 // FUNCTION: 0x007E64D0
 void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
 {
-    struct
-    {
-        CGameObject *raw;
-        unsigned int key;
-    } locals;
+    CGameObject *raw;
 
     if (attachedToId != DAT_00B5940C)
     {
-        CCCreature *oldOwner = LookupCreature(g_clientExoApp->objectArray, attachedToId, locals.raw);
+        CCCreature *oldOwner = LookupCreature(g_clientExoApp->objectArray, attachedToId, raw);
         if (oldOwner)
         {
-            locals.key = CGameObject_data.Get();
-            oldOwner->ownedAreasOfEffect.RemoveValue(locals.key);
+            oldOwner->ownedAreasOfEffect.RemoveValue(CGameObject_data.Get());
             oldOwner->RemoveAttachedObject(CGameObject_data.Get());
         }
     }
 
-    CCCreature *owner = LookupCreature(g_clientExoApp->objectArray, ownerId, locals.raw);
+    CCCreature *owner = LookupCreature(g_clientExoApp->objectArray, ownerId, raw);
     if (owner)
     {
-        locals.key = CGameObject_data.Get();
-        if (owner->ownedAreasOfEffect.IndexOf(locals.key) == -1)
-            AppendAreaEffectId(owner->ownedAreasOfEffect, locals.key);
+        unsigned int key = CGameObject_data.Get();
+        if (owner->ownedAreasOfEffect.IndexOf(key) == -1)
+            AppendAreaEffectId(owner->ownedAreasOfEffect, key);
         owner->AddAttachedObject(CGameObject_data.Get());
         if (g_clientExoApp->GetGameMode() == 9)
         {
-            locals.key = CGameObject_data.Get();
-            owner->triggerSet.FindOrAppend(locals.key);
+            owner->triggerSet.FindOrAppend(CGameObject_data.Get());
         }
     }
     attachedToId = ownerId;

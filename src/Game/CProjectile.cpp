@@ -95,40 +95,11 @@ struct __declspec(align(16)) StickAttachment
     }
 };
 
-struct __declspec(align(16)) StickPositions
-{
-    Math::Vector4f impact, spawn;
-    StickPositions()
-    {
-    }
-};
-
-struct __declspec(align(16)) StickDirection
-{
-    Vector3 value;
-    float w;
-    StickDirection()
-    {
-    }
-};
-
 struct __declspec(align(16)) LaunchRotationScratch
 {
     Math::Vector4f dir;
     Math::Vector4f d;
     LaunchRotationScratch()
-    {
-    }
-};
-
-struct ProjectileRayHits
-{
-    ECBase::ECDynArray<unsigned int> ids;
-    Math::Vector4f end;
-    ProjectileRayHits()
-    {
-    }
-    ~ProjectileRayHits()
     {
     }
 };
@@ -807,9 +778,8 @@ void CProjectile::StickInTarget(CCObject *hitObject)
     GraphicsStructures::ObjectNode *impact = FindModelNodeByName(model, s_impactHookNodeName);
     if (spawn && impact)
     {
-        StickPositions positions;
-        Math::Vector4f &spawnPos = positions.spawn;
-        Math::Vector4f &impactPos = positions.impact;
+        Math::Vector4f impactPos;
+        Math::Vector4f spawnPos;
         spawnPos.x = 0.0f;
         spawnPos.y = 0.0f;
         spawnPos.z = 0.0f;
@@ -828,16 +798,16 @@ void CProjectile::StickInTarget(CCObject *hitObject)
         inverse.y = -inverse.y;
         inverse.z = -inverse.z;
 
-        StickDirection direction;
-        Vector3 &v = direction.value;
-        v.FromHomogeneous(Math::Vector4f::SubHomogeneous(&Vector4Scratch().value, &spawnPos, &impactPos));
+        Math::Vector4f direction;
+        ((Vector3 *)&direction)
+            ->FromHomogeneous(Math::Vector4f::SubHomogeneous(&Vector4Scratch().value, &spawnPos, &impactPos));
         int type = GetAttackRecord()->result;
         if (type == 5 || type == 3)
         {
             Math::Vector4f dest;
-            *(__m128 *)&v = *(__m128 *)&SubtractVec4(position, *GetDestination(&dest));
+            direction.v = SubtractVec4(position, *GetDestination(&dest)).v;
         }
-        AssignOffset(offset, *Quaternion::RotateVector(&Vector3(), &inverse, &v));
+        AssignOffset(offset, *Quaternion::RotateVector(&Vector3(), &inverse, (Vector3 *)&direction));
         {
             Quaternion product;
             AssignRotation(rotation, *Quaternion::Multiply(&product, inverse, orientation));
@@ -1204,14 +1174,16 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
     }
 
     row = projectileRow;
-    if (static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(row))->dynamicCollisions)
+    ProjectileCache::ProjectileEntry *entry =
+        static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(row));
+    if (entry->dynamicCollisions)
     {
-        ProjectileRayHits query;
-        ECBase::ECDynArray<unsigned int> &ids = query.ids;
+        ECBase::ECDynArray<unsigned int> ids;
         World *centerWorld = g_clientExoApp->world;
         centerWorld->RaycastObjectIds(&ids, &from->x, &to->x, kProjectileDynamicMask);
         if (modelWidth > kProjectileMinModelWidth)
         {
+            Math::Vector4f end;
             const Vector3f dir = Vector3::Normalized(Vector3f(to->v) - Vector3f(from->v));
             const Vector3f &(*const unitZ)() = &Vector3f::UnitZ;
             const Vector3f &up = unitZ();
@@ -1219,10 +1191,10 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
                 Vector3f(up.z * dir.y - up.y * dir.z, up.x * dir.z - up.z * dir.x, up.y * dir.x - up.x * dir.y));
             g_clientExoApp->world->RaycastObjectIds(
                 &ids, Coordinates(Vector3f(from->v) + ScaleDirection(side, modelWidth)),
-                RayEnd(query.end, Math::Vector4f(ScaleDirection(side, modelWidth).simd), *to), kProjectileDynamicMask);
+                RayEnd(end, Math::Vector4f(ScaleDirection(side, modelWidth).simd), *to), kProjectileDynamicMask);
             g_clientExoApp->world->RaycastObjectIds(
                 &ids, Coordinates(Vector3f(from->v) + ScaleDirection(-side, modelWidth)),
-                RayEnd(query.end, Math::Vector4f(ScaleDirection(-side, modelWidth).simd), *to), kProjectileDynamicMask);
+                RayEnd(end, Math::Vector4f(ScaleDirection(-side, modelWidth).simd), *to), kProjectileDynamicMask);
         }
 
         for (unsigned int i = 0; i < reportedObjects.InlineSize(); ++i)

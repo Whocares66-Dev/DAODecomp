@@ -472,14 +472,6 @@ struct IconString : ECString
     }
 };
 
-struct LoadItemLists
-{
-    Gff4::BlockRef properties, runes, powers, vfx, effects;
-    LoadItemLists()
-    {
-    }
-};
-
 } // namespace
 // From src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp
 // FUNCTION: 0x007532E0
@@ -954,15 +946,12 @@ void CCItem::RegisterDataTree()
     if (!dataTreeRegistered)
     {
         dataTreeRegistered = true;
-        struct
-        {
-            int x, y;
-        } size;
-        GetInventorySize(&size.x);
+        int size[2];
+        GetInventorySize(size);
         SmartData::Attribute<int> *base = &baseItemId;
         base->Set(GetBaseItem());
-        sizeX.Set(size.x);
-        sizeY.Set(size.y);
+        sizeX.Set(size[0]);
+        sizeY.Set(size[1]);
         icon.Set(iconName);
         equippableSlots.Set(GetEquippableSlots());
         int mask = 0;
@@ -1838,7 +1827,6 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
         unsigned char pad6;
         unsigned char byte;
     } defaults;
-    LoadItemLists lists;
 
     if (source->block)
     {
@@ -1866,11 +1854,15 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
                 unsigned oldAbility = abilityId.Get();
                 SetAbilityId(source->GetRawDword(Gff4::FieldId::ItemAbilityID, oldAbility));
             }
-            source->GetStructFieldRef(&lists.properties, Gff4::FieldId::ItemProperties);
-            source->GetStructFieldRef(&lists.powers, Gff4::FieldId::ItemPropertyPowers);
-            source->GetStructFieldRef(&lists.effects, Gff4::FieldId::ItemPropertyEffectID);
-            source->GetStructFieldRef(&lists.vfx, Gff4::FieldId::ItemPropertyVFXID);
-            if (lists.properties.block && lists.powers.block)
+            Gff4::BlockRef propertyList;
+            Gff4::BlockRef powerList;
+            Gff4::BlockRef vfxList;
+            Gff4::BlockRef effectList;
+            source->GetStructFieldRef(&propertyList, Gff4::FieldId::ItemProperties);
+            source->GetStructFieldRef(&powerList, Gff4::FieldId::ItemPropertyPowers);
+            source->GetStructFieldRef(&effectList, Gff4::FieldId::ItemPropertyEffectID);
+            source->GetStructFieldRef(&vfxList, Gff4::FieldId::ItemPropertyVFXID);
+            if (propertyList.block && powerList.block)
             {
                 PropertyArray *ids = properties.GetValueAddress();
                 ids->Clear(false);
@@ -1881,17 +1873,17 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
                 propertyEffectIds.Clear(false);
                 propertyVfxIds.Clear(false);
 
-                unsigned count = lists.properties.GetListCount();
+                unsigned count = propertyList.GetListCount();
                 static_cast<PropertyArrayReserve *>(ids)->ReserveIfLarger(count);
                 static_cast<PropertyArrayReserve *>(powers)->ReserveIfLarger(count);
                 propertyEffectIds.ReserveIfAboveSize(count);
                 propertyVfxIds.ReserveIfAboveSize(count);
-                for (unsigned i = 0; i < lists.properties.GetListCount(); ++i)
+                for (unsigned i = 0; i < propertyList.GetListCount(); ++i)
                 {
-                    unsigned property = lists.properties.GetListElementDword(i);
-                    defaults.low.word = lists.powers.GetListElementDword(i);
-                    unsigned effect = lists.effects.GetListElementDword(i);
-                    unsigned vfx = lists.vfx.GetListElementDword(i);
+                    unsigned property = propertyList.GetListElementDword(i);
+                    defaults.low.word = powerList.GetListElementDword(i);
+                    unsigned effect = effectList.GetListElementDword(i);
+                    unsigned vfx = vfxList.GetListElementDword(i);
                     AddProperty(property, defaults.low.word, effect, vfx);
                 }
             }
@@ -1942,10 +1934,11 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
         Gff4::Field *field = source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
         if (field && (field->typeWord & 0xFFFF) == 14)
         {
-            source->GetStructFieldRef(&lists.runes, Gff4::FieldId::ItemSubitemsResRefs);
-            if (lists.runes.block)
+            Gff4::BlockRef runeList;
+            source->GetStructFieldRef(&runeList, Gff4::FieldId::ItemSubitemsResRefs);
+            if (runeList.block)
             {
-                unsigned count = lists.runes.GetListCount();
+                unsigned count = runeList.GetListCount();
                 ECBase::ECDynArray<unsigned> *slots = runeSlots.GetValueAddress();
                 unsigned size;
                 if (!slots->RawFirst())
@@ -1962,7 +1955,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
                 }
                 for (unsigned i = 0; i < count; ++i)
                 {
-                    ECBase::ECString name = lists.runes.GetListElementString(i);
+                    ECBase::ECString name = runeList.GetListElementString(i);
                     if (name.size())
                     {
                         CCItem *rune = CreateItemFromTemplate(MakeResRef(&name), "");

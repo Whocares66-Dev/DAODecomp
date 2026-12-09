@@ -41,7 +41,7 @@ class CAppearance
     void CopyFrom(CAppearance *src);                       // 0x0074A610
     void EquipmentPartName(ECBase::ECString *out,
                            unsigned char part); // 0x00748120 (a member: FindEquipmentPartNode passes ecx at 0x006A10F1)
-    C2DASource *EquipmentVariationTable(unsigned int slot); // 0x00748550
+    C2DASource *EquipmentVariationTable(unsigned char slot); // 0x00748550
     float ForScript_GetCreatureGoreLevel();                 // 0x00748520
     wchar_t GenderLetter(unsigned char param_1);            // 0x00749020 (callers pass this in ecx)
     ECBase::ECString GetBodyTintMaskFile();                 // 0x00748790
@@ -75,10 +75,10 @@ class CAppearance
                                                  ECBase::ECString *resref);                                 // 0x006A4F00
     bool LoadHairTint(TintBlock *dest);                                                              // 0x00749BC0
     bool LoadSkinTint(TintBlock *dest);                                                              // 0x00749B40
-    bool LoadSlotTints(TintBlock *record, unsigned int slot);                                        // 0x00749BE0
+    bool LoadSlotTints(TintBlock *record, unsigned char slot);                                       // 0x00749BE0
     bool LoadTattooTint(TintBlock *dest);                                                            // 0x00749B60
     static int __cdecl ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, unsigned int flags); // 0x00748AE0
-    ECBase::ECString PartModelName(unsigned int part, int head,
+    ECBase::ECString PartModelName(unsigned char part, int head,
                                    bool useDefault); // 0x0074AB40
     void ResetHead();                                // 0x0074BA60
     void SetBodyTintMask(int value);                 // 0x00423EE0

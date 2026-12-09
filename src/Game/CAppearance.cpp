@@ -583,11 +583,11 @@ float CAppearance::ForScript_GetCreatureGoreLevel()
 
 // From src/Game/0x00748550_CAppearance_EquipmentVariationTable.cpp
 // FUNCTION: 0x00748550
-C2DASource *CAppearance::EquipmentVariationTable(unsigned int slot)
+C2DASource *CAppearance::EquipmentVariationTable(unsigned char slot)
 {
     C2DASource *result = 0;
-    unsigned short baseItem = GetSlotBaseItem((unsigned char)slot);
-    unsigned char variation = GetSlotVariation((unsigned char)slot);
+    unsigned short baseItem = GetSlotBaseItem(slot);
+    unsigned char variation = GetSlotVariation(slot);
     if (variation != 0xff && baseItem != 0xffff)
     {
         int table;
@@ -1002,13 +1002,10 @@ ECBase::ECString CAppearance::VariationModelName(C2DASource *table, unsigned cha
             }
             else
             {
-                union {
-                    unsigned int word;
-                    unsigned char byte;
-                } g;
-                g.byte = gender;
+                unsigned char genderIndex = gender;
                 const wchar_t *xs = x.c_str();
-                ECBase::ECString::Format(&tmp, L"%hc%hc_", (unsigned int)xs[0], (unsigned int)GenderLetter(g.word));
+                ECBase::ECString::Format(&tmp, L"%hc%hc_", (unsigned int)xs[0],
+                                         (unsigned int)GenderLetter(genderIndex));
             }
             result = tmp + result;
         }
@@ -1199,15 +1196,15 @@ bool CAppearance::LoadHairTint(TintBlock *dest)
 
 // From src/Game/0x00749BE0_CAppearance_LoadSlotTints.cpp
 // FUNCTION: 0x00749BE0
-bool CAppearance::LoadSlotTints(TintBlock *record, unsigned int slot)
+bool CAppearance::LoadSlotTints(TintBlock *record, unsigned char slot)
 {
     bool bVar1;
     bool bVar2;
     int iVar3;
 
-    iVar3 = GetSlotMaterialType((unsigned char)slot);
+    iVar3 = GetSlotMaterialType(slot);
     bVar1 = LoadMaterialTypeTint(record, iVar3);
-    iVar3 = GetSlotTintOverride((unsigned char)slot);
+    iVar3 = GetSlotTintOverride(slot);
     bVar2 = LoadTintOverride(record, iVar3);
     if (bVar2 && bVar1)
     {
@@ -1442,9 +1439,8 @@ static inline ECBase::ECDynArray<ECBase::ECString> *MorphPartNames(GraphicsStruc
 }
 
 // FUNCTION: 0x0074AB40
-ECBase::ECString CAppearance::PartModelName(unsigned int partIndex, int head, bool useDefault)
+ECBase::ECString CAppearance::PartModelName(unsigned char part, int head, bool useDefault)
 {
-    unsigned char part = static_cast<unsigned char>(partIndex);
     ECBase::ECString name, race;
     if (head == 1)
     {
@@ -1497,7 +1493,7 @@ ECBase::ECString CAppearance::PartModelName(unsigned int partIndex, int head, bo
                 }
                 else
                 {
-                    table = EquipmentVariationTable(partIndex);
+                    table = EquipmentVariationTable(part);
                     variation = GetSlotVariation(part);
                     if (variation == 0xff)
                         variation = part;
@@ -1534,12 +1530,8 @@ bool CAppearance::HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool f
         }
         else
         {
-            union {
-                unsigned int word;
-                unsigned char byte;
-            } g;
-            g.byte = gender;
-            ECString::Format(&prefix, L"%hc%hc_", *race.c_str(), GenderLetter(g.word));
+            unsigned char genderIndex = gender;
+            ECString::Format(&prefix, L"%hc%hc_", *race.c_str(), GenderLetter(genderIndex));
         }
         ECString::Format(&model, L"%s%s", prefix.c_str(), suffix.c_str());
         if (fixed)
@@ -1643,26 +1635,22 @@ bool CAppearance::BodyModels(std::vector<ECBase::ECString> *names, ECBase::ECDyn
     {
         count = 2;
     }
-    union {
-        unsigned int value;
-        unsigned char byte;
-    } slot;
-    slot.byte = 0;
-    if (slot.byte < count)
+    unsigned char slot = 0;
+    if (slot < count)
     {
         do
         {
-            e8 = PartModelName(slot.value, 0, true);
+            e8 = PartModelName(slot, 0, true);
             if (e8.size() != 0)
             {
                 names->push_back(e8);
                 TintBlock cc;
-                LoadSlotTints(&cc, slot.value);
-                EquipmentPartName(&cc.name, (unsigned char)slot.value);
+                LoadSlotTints(&cc, slot);
+                EquipmentPartName(&cc.name, slot);
                 tints->push_back(cc);
             }
-            slot.byte++;
-        } while (slot.byte < count);
+            slot++;
+        } while (slot < count);
     }
     e8 = PartModelName(4, 0, true);
     if (e8.size() != 0)

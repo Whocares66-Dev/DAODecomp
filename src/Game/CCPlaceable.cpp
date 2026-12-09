@@ -1375,24 +1375,6 @@ void CCPlaceable::ApplyWalkPatch(unsigned short param_1, int param_2)
     }
 }
 
-namespace
-{
-#pragma inline_depth(0)
-struct RotationFrame
-{
-    Quaternion quat;
-    __declspec(align(16)) Vector3 rot;
-    __forceinline RotationFrame(Vector3 *up) : quat(Quaternion::FromTo(Vector3::UnitY(), up))
-    {
-    }
-    ~RotationFrame()
-    {
-    }
-};
-#pragma inline_depth()
-
-} // namespace
-
 // FUNCTION: 0x0074DC40
 bool CCPlaceable::Covers(float *point)
 {
@@ -1428,22 +1410,21 @@ bool CCPlaceable::Covers(float *point)
                 pts.At(3)->x -= half;
                 float &y3 = pts.At(3)->y;
                 y3 = (volatile float &)y3 + half;
-                RotationFrame frame((Vector3 *)&orientation);
-                tmp.v =
-                    _mm_add_ps(*(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(0)),
-                               position.v);
+                Quaternion rotation = Quaternion::FromTo(Vector3::UnitY(), (Vector3 *)&orientation);
+                Math::Vector4f rotated;
+                tmp.v = _mm_add_ps(
+                    *(__m128 *)Quaternion::RotateVector((Vector3 *)&rotated, &rotation, (Vector3 *)pts.At(0)),
+                    position.v);
                 pts.At(0)->v = tmp.v;
-                tmp.v =
-                    _mm_add_ps(*(__m128 *)&position,
-                               *(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(1)));
+                tmp.v = _mm_add_ps(*(__m128 *)&position, *(__m128 *)Quaternion::RotateVector(
+                                                             (Vector3 *)&rotated, &rotation, (Vector3 *)pts.At(1)));
                 pts.At(1)->v = tmp.v;
-                tmp.v =
-                    _mm_add_ps(*(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(2)),
-                               *(__m128 *)&position);
+                tmp.v = _mm_add_ps(
+                    *(__m128 *)Quaternion::RotateVector((Vector3 *)&rotated, &rotation, (Vector3 *)pts.At(2)),
+                    *(__m128 *)&position);
                 pts.At(2)->v = tmp.v;
-                tmp.v =
-                    _mm_add_ps(position.v,
-                               *(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(3)));
+                tmp.v = _mm_add_ps(position.v, *(__m128 *)Quaternion::RotateVector((Vector3 *)&rotated, &rotation,
+                                                                                   (Vector3 *)pts.At(3)));
                 pts.At(3)->v = tmp.v;
                 return Geometry::PointInPolygon2D(point, &pts);
             }
@@ -2327,7 +2308,7 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *input)
                 g->GetRawDword(Gff4::FieldId::SavegameObjectDCDetectCheck, *(const unsigned int *)&trapDetection);
         if (g->HasField(Gff4::FieldId::SavegameObjectDCDisarmCheck))
             trapDisarm = g->GetRawDword(Gff4::FieldId::SavegameObjectDCDisarmCheck, *(const unsigned int *)&trapDisarm);
-        unsigned char keep = interactive;
+        bool keep = interactive;
         ((*inventory.GetValueAddress()))->LoadItemList(g, Gff4::FieldId::SavegameItems);
         interactive = keep;
         return 1;
@@ -2436,7 +2417,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
         LoadWalkPatches(gff, h);
     if ((flags & 9) != 9 && inventory.Get())
     {
-        unsigned char saved = interactive;
+        bool saved = interactive;
         (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, h);
         interactive = saved;
     }
@@ -2468,22 +2449,12 @@ void CCPlaceable::RemoveFromArea()
 
 bool CCObject::IsPickable()
 {
-    union {
-        unsigned char raw;
-        bool flag;
-    } v;
-    v.raw = interactive;
-    return v.flag;
+    return interactive;
 }
 
 bool CCObject::IsUsableNow()
 {
-    union {
-        unsigned char raw;
-        bool flag;
-    } v;
-    v.raw = interactive;
-    return v.flag;
+    return interactive;
 }
 
 bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)

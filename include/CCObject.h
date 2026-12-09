@@ -224,7 +224,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     int GetNextAnimation();                               // 0x00695700
     void UpdateRoom();                                    // 0x00695D70
     void ReplayEffectAnimation(unsigned char flag);       // 0x006964D0
-    void SetObjectInteractive(unsigned char value);       // 0x0069BA70
+    void SetObjectInteractive(bool value);                // 0x0069BA70
     unsigned char GetObjectInteractive();                 // 0x0069A020: mov al,[ecx+0x42C] (interactive)
     void AddInteractiveEffect();                          // 0x0069B900
     void ApplyShownInRoomFlag();                          // 0x0069A7A0
@@ -466,7 +466,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char unk423;
     unsigned int savedUnavailableLodLevels;
     int savedModelLodLevel;
-    unsigned char interactive; // +0x42C: constructed 1
+    bool interactive;          // +0x42C: constructed 1
     unsigned char highlighted; // +0x42D
     unsigned char areaTargetHighlight;
     unsigned char mouseOver;
