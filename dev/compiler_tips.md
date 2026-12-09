@@ -1000,3 +1000,59 @@ Each was a trick that steered one instruction; the plain source was a different 
   passed by value and a `const unsigned char *` parameter do not reproduce the unused argument slot either) and
   SpawnSplat 0x005405E0 (without its phantom branch only the slots of `sine` and `cosine` swap, 4 bytes; reading the
   row axis back from the column axis changes the float staging).
+## Round tc18 (2026-12-08): one plain rewrite, and what four kept hacks hang on
+
+- **A conditional on narrow members: `if`/`else`, not a ternary.** MaterialPass::AssignParameterRegisters 0x005043B0:
+  `unsigned n = vertex ? p->vertexRegisterCount : p->pixelRegisterCount;` (unsigned short members) joins the two
+  `movzx` in a 16-bit value and widens it again after the join (`movzx eax,word ..; movzx edi,ax`); written
+  `if (vertex) n = p->vertexRegisterCount; else n = p->pixelRegisterCount;` each arm loads straight into the 32-bit
+  variable, as the exe does. With that, `parameters->InlineSize()`, `(*parameters)[i]` and `unsigned first = *offset;
+  *offset = first + n;` ahead of the store of `first`, the function matches as written. Its volatile parameter,
+  volatile count, `_ReadBarrier` and hand-expanded checked access were standing in for plain register pressure: with
+  four callee-saved registers busy (index, element, the bool, the register count) the count gets a stack slot and is
+  stored on both arms of the size ternary, and the array pointer shares a register with the register count and is
+  loaded again from its argument slot after the virtual call. When a small loop is held together by volatiles, write
+  the plain loop first and vary its small conditional forms before anything else.
+- **What an unused or address-taken local leaves behind** (measured on MaterialPass::BuildConstantRanges 0x00504F10,
+  plain body). An unused local object gets no frame bytes, whatever its constructor (none, empty, empty with an
+  empty destructor). A reference bound to a variable, the variable passed by const reference or by address to an
+  inline function, and a local object that stores its address and is used only through inline members all leave it a
+  register candidate: after inlining nothing is left of the address. A call in unreachable code is different:
+  `if (false) f(&x);` emits nothing but `x` stays address-taken, so every read of it is a memory operand
+  (`cmp byte ptr [x],0` at each test) and it is loaded again after every call. So a parameter the exe never holds in a
+  register although one is free was address-taken in code that left no instruction. BuildConstantRanges keeps its
+  hacks: such an escape of `vertex` gives the exe's byte registers for the two flags after it but not the float
+  flag's reload in the switch arms, nor the 8 unused frame bytes.
+- **Which of buffer and index is the SIB base can be a tie between a temporary and a named symbol.**
+  GASActionBuffer::Execute 0x0093DF70 reads 16-bit values as `Buffer[i] | (Buffer[i + 1] << 8)`. Where the index is
+  stepped by constants between the reads (`i += 2; ... i += 1;`, `Buffer[curpc++]`), VC8 rewrites the addresses
+  relative to the stepped index, and the high byte's address is formed late from a compiler temporary that holds the
+  buffer pointer plus the named index. The operand with the larger key is the base: 64 * (temporary number mod 1024)
+  for the temporary, 32 * symbol number (mod 65536) for the named index; the low byte keeps the early named-against-
+  named order. A function's own named symbols are numbered while its text is first read, in blocks of 32 that
+  alternate with the blocks the other record kinds take, so an index's number follows everything in the function's
+  text above it (symbols, call targets, literals); inline expansions come afterwards and move only the temporaries'
+  numbers. Execute's four differing bytes are four such high-byte loads (the exe has `[ebx+eax+1]`, buffer first), and
+  its dead locals move index and temporary across each other with a margin of 3 symbols. No rewrite of the read
+  itself decides it; the natural locals the function could still gain (a dead `int i = pc; i += 2;` in one case, a
+  named copy of `curpc`) do not reach the window. Kept.
+- **Three things read off CCModule::ReadCifAreaLists 0x006048B0** (kept NONMATCHING with its hacks; the plain form
+  below is one allocator decision from the exe, measured with a diagnostic compile).
+  (1) *One more scratch-register pick.* `*(int *)(reader.dataPtr + field->offset)` reads the offset inside the address
+  expression; `reader.dataPtr + Gff4::GetFieldOffset(field)` (or a named local for the offset) makes the offset a value
+  of its own, which takes one turn of the eax, ecx, edx rotation. The exe's second list read has that extra turn
+  (`mov ecx,[eax+8]; mov edx,[item.dataPtr]; mov edx,[edx+ecx]`), and every scratch pick after it follows.
+  (2) *A struct member read in the body is an early symbol, one read only by inline code a late one.* With
+  `if (item.dataPtr)` in the loop body the piece `item.dataPtr` is numbered when the body is read, long before the
+  inline read's offset, and the offset becomes the SIB base (`[ecx+edx]`); with the test in an inline predicate the
+  piece is numbered after all inlining and is the base, as in the exe (`[edx+ecx]`). The first read's reader is only
+  ever touched by inline code and has the exe's order either way.
+  (3) *A constant is one register candidate for all its uses, the compiler's own included.* The -1 of the exception
+  state stores (`mov [esp+N],esi`) and the -1 of the source (`idx != -1`, `elementType = -1`) are one candidate. Its
+  benefit counts stores (one block weight each) and not compares; with a positive benefit it takes a callee-saved
+  register for its whole range, here from the first state store through both loops, which leaves the inner loops no
+  register for 0. In the exe the same constant stops at the first list read (later uses are immediates) and 0 takes
+  its register from there on. The plain form (both reads through one inline function returning `ListReader(...)` by
+  value from each arm, a plain inner loop) reproduces every byte of the exe but four once the -1 is put off, and
+  differs by 437 bytes as compiled; twelve statement orders, 24 argument orders, the out-pointer body, other element
+  accessors and loop forms do not change the decision.

@@ -587,7 +587,7 @@ class GASAsFunctionObject : public GASFunctionObject
     }
     void SetLength(int len)
     {
-        // HACK(0x0093DF70): keeps 0x00943490 and 0x009700C0 matching after this header change (symbol numbering)
+        // a length is never negative; the assertion is an empty statement here, and 0x00943490 / 0x009700C0 need it
         GASSERT(len >= 0);
         Length = len;
     }
