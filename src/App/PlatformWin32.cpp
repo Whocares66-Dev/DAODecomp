@@ -693,16 +693,6 @@ typedef Input::DeviceStates DeviceStates;
 
 extern const unsigned short DAT_00AF02C0;
 
-struct InputLocals
-{
-    unsigned hotkeyCode, hotkeyMods, releaseStateCode, releaseCode, releaseMods;
-    InputWord hotkeyState;
-    unsigned hotkeyStateCode;
-    InputWord releaseState;
-    POINT heldPoint, clientPoint, leavePoint;
-    InputWord hotkeyWord, releaseWord;
-};
-
 static inline void SetNamedCursor(Eclipse::PlatformWin32 *window, const ECBase::ECString &name)
 {
     window->SetCursorByName(const_cast<ECBase::ECString *>(&name));
@@ -711,19 +701,23 @@ static inline void SetNamedCursor(Eclipse::PlatformWin32 *window, const ECBase::
 // FUNCTION: 0x00414970
 int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
-    InputLocals input;
+    unsigned hotkeyCode, hotkeyMods, releaseStateCode, releaseCode, releaseMods;
+    InputWord hotkeyState;
+    unsigned hotkeyStateCode;
+    InputWord releaseState;
+    POINT heldPoint, clientPoint, leavePoint;
+    InputWord hotkeyWord, releaseWord;
     LRESULT result;
     switch (msg)
     {
     case WM_HOTKEY:
         if (wp != 0xfffffffe && wp != 0xffffffff && HIWORD(lp) == VK_SNAPSHOT)
         {
-            input.hotkeyStateCode = 0x20000;
-            input.hotkeyState.SetKeyboard(&input.hotkeyStateCode);
-            input.hotkeyMods = 0;
-            input.hotkeyCode = 0xb7;
-            ECInput::Event event(input.hotkeyWord.MakeKeyboard(&input.hotkeyCode, &input.hotkeyMods),
-                                 &input.hotkeyState, 0, 0);
+            hotkeyStateCode = 0x20000;
+            hotkeyState.SetKeyboard(&hotkeyStateCode);
+            hotkeyMods = 0;
+            hotkeyCode = 0xb7;
+            ECInput::Event event(hotkeyWord.MakeKeyboard(&hotkeyCode, &hotkeyMods), &hotkeyState, 0, 0);
             static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetPendingEvent(event);
         }
@@ -747,12 +741,11 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
     case WM_KEYUP:
         if (wp == VK_SNAPSHOT)
         {
-            input.releaseStateCode = 0x10000;
-            input.releaseState.SetKeyboard(&input.releaseStateCode);
-            input.releaseMods = 0;
-            input.releaseCode = 0xb7;
-            ECInput::Event event(input.releaseWord.MakeKeyboard(&input.releaseCode, &input.releaseMods),
-                                 &input.releaseState, 0, 0);
+            releaseStateCode = 0x10000;
+            releaseState.SetKeyboard(&releaseStateCode);
+            releaseMods = 0;
+            releaseCode = 0xb7;
+            ECInput::Event event(releaseWord.MakeKeyboard(&releaseCode, &releaseMods), &releaseState, 0, 0);
             static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetPendingEvent(event);
         }
@@ -868,17 +861,15 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         self->lastMouseY = (short)HIWORD(lp);
         if (self->cursorHeld)
         {
-            input.heldPoint.x = -1;
-            input.heldPoint.y = -1;
-            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
-                ->SetHeldCursorPoint(&input.heldPoint);
+            heldPoint.x = -1;
+            heldPoint.y = -1;
+            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())->SetHeldCursorPoint(&heldPoint);
         }
         else
         {
-            input.clientPoint.x = (short)lp;
-            input.clientPoint.y = (short)HIWORD(lp);
-            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
-                ->SetHeldCursorPoint(&input.clientPoint);
+            clientPoint.x = (short)lp;
+            clientPoint.y = (short)HIWORD(lp);
+            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())->SetHeldCursorPoint(&clientPoint);
         }
         break;
     }
@@ -892,10 +883,9 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         break;
     case WM_MOUSELEAVE: {
         self->cursorInside = false;
-        input.leavePoint.x = -1;
-        input.leavePoint.y = -1;
-        static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
-            ->SetHeldCursorPoint(&input.leavePoint);
+        leavePoint.x = -1;
+        leavePoint.y = -1;
+        static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())->SetHeldCursorPoint(&leavePoint);
         static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
             ->cursorInside = false;
         break;
