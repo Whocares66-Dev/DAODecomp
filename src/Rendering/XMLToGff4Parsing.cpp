@@ -325,6 +325,15 @@ void GraphicsStructures::XMLToGff4Converter::ParseFloatsText(const ECBase::ECStr
 
 extern ECBase::ECString g_emptyString;
 
+__declspec(noinline) inline void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
+{
+    if (field)
+    {
+        unsigned int *p = (unsigned int *)GetFieldPtr(field);
+        *p = *v;
+    }
+}
+
 // FUNCTION: 0x005B48A0
 GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLStreamData(XML_Document_Node *xmlNode)
 {
