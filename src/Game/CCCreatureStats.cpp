@@ -2583,21 +2583,17 @@ int CCCreatureStats::LoadFromTemplate(CResGFF *gff, unsigned int *structure, uns
     }
     SetClass((short)LookupPropBase(properties, 0x1b));
     int ok;
-    union {
-        unsigned char b;
-        unsigned int u;
-    } def;
-    def.b = startingPackage;
-    startingPackage = gff->ReadFieldBYTE(structure, "StartingPackage", &ok, def.u);
+    unsigned char package = startingPackage;
+    startingPackage = gff->ReadFieldBYTE(structure, "StartingPackage", &ok, package);
     LoadTemplateAbilityLists(gff, structure);
-    def.u = perceptionClass;
-    def.u = gff->ReadFieldBYTE(structure, "PerceptionClass", &ok, def.u);
+    int perception = perceptionClass;
+    perception = gff->ReadFieldBYTE(structure, "PerceptionClass", &ok, perception);
     if (ok != 0)
     {
-        perceptionClass = def.u;
+        perceptionClass = perception;
     }
     float range;
-    if (g_rules->GetFloat(0x86, def.u, 0x45bd822c, &range))
+    if (g_rules->GetFloat(0x86, perception, 0x45bd822c, &range))
     {
         perceptionRange = range;
     }
