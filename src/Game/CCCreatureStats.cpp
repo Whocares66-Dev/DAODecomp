@@ -36,15 +36,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, 
 }
 
 } // namespace ECBase
-template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
-{
-    size_t extra = 0;
-    size_t current = this->InlineSize();
-    extra = other->InlineSize();
-    this->reserve(current + extra);
-    this->insert(this->end(), other->begin(), other->end());
-}
-
 #pragma intrinsic(_ReadWriteBarrier)
 #ifdef GetObject
 #undef GetObject

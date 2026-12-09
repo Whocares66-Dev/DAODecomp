@@ -97,25 +97,6 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     return &*cursor->first;
 }
 
-template <>
-inline ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
-    Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
 namespace ECFileAccess
 {
 bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,

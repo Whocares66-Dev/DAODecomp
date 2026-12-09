@@ -1623,3 +1623,41 @@ objects' COMDATs read.
 - An inline virtual written out of the class in two units (`ForceInventoryRefreshMessage::GetType`) is the in-class body
   of its siblings: in the class, the unit that constructs the message emits it through the vftable and the
   emitter function that called it non-virtually is not needed.
+
+## One definition for template members, specializations and header inlines (round tc20, 2026-12-08)
+
+Private per-unit copies of container members were moved to one place each; what the bytes said about the form:
+
+- **A template member's body goes in the class, not after it, when it moves into a widely included header.**
+  `ECDynArray<T>::Sort` and `append` (six unit copies each) as out-of-class definitions in `ECBase/ECDynArray.h`,
+  either one alone, flip `D3DGraphicsDriverManager::FitCreationParametersToMode` 0x00866E00 (two loads swap, 9 bytes)
+  although that unit instantiates neither, and no number of plain declarations restores it
+  (`declcount_probe.py --at top --at before --at all-includes`, k = 0..63: never a match); they also flip three
+  registered ties (0x007C0480, 0x00557590, 0x00588A60). Written in the class, replacing the member's declaration,
+  the header's 574 includers keep their status (with this round's other header bodies, the registered tie
+  ModelAnimation::Load 0x00815FB0 moves to 4 bytes and CCCreature::ReapplyGoreThreshold 0x006B19B0 to a match). So an out-of-class template member definition moves VC8's
+  numbering in a way a declaration does not: try the in-class body first.
+- **An in-class member is still emitted where VC8 calls it.** With `Sort` in the class, MaterialPass::
+  ResolveParameters 0x00505150 expands it as the exe does (as a non-inline member the call stays: 2454 bytes off), and
+  ObjectBlueprint, SpeedTreeForest, EclipseUmbraCommander and GameModePartyPicker still emit the exe's out-of-line
+  copies (0x00567A50, 0x005338B0, 0x0045C5E0 / 0x0045C650, 0x0076ABD0), annotated by name. `append` in the class is
+  still called out of line by every caller (0x0071D410, 0x00A3AC00); its body is
+  `size_t extra = 0; size_t current = size(); extra = other->size(); reserve(current + extra); insert(...)`: the
+  shorter `reserve(size() + other->size())` is 2 bytes off in the out-of-line copy.
+- **A primary body made visible breaks a specialization defined later in the unit** (C2908 "already instantiated"):
+  declare the explicit specialization ahead of its first use. The caller keeps its knowledge (declaration only), as
+  for `FindCursor<const wchar_t *, unsigned int>` (lower_bound) ahead of AnimationTree::FindEntryIndex 0x00812320.
+- **A deleting destructor expands a destructor body it can see.** `Math::Plane::~Plane` (0x00451CA0, reached in the
+  exe only from unwind funclets and vector destructor iterators) as an in-class body: Plane.cpp's scalar deleting
+  destructor 0x00451CB0 now equals the exe's (22 bytes off while the destructor was declared only).
+- **The same inline body can be expanded in one destructor and called in another.** `ECList<ECString>::~ECList`,
+  plain inline in the primary, is called out of line inside NameList::~NameList 0x004DFAE0 (the exe expands it:
+  107 bytes against our 5-byte jump); a `__forceinline` specialization beside the class that needs it (ECResMan/
+  NameList.h) gives the exe's body there and changes none of the header's other includers.
+- Per-unit inline specializations whose body is the primary's (`~ECDynArray<T>` for ECString, CollisionOutputParameter,
+  VectorUA4f and void* in nine units, `DeleteAll<Message *>` in three Input units, `ECList<DirectoryEntry>::GetNext`
+  in four) changed no function when deleted, and a header body for the last (`ECList<T>::GetNext`, plain inline)
+  keeps every caller of 0x00406030 as it was.
+- Kept per unit, measured: `DefaultSet<T, Pr>::~DefaultSet` (a header body makes CCCreature.cpp and CCParty.cpp
+  instantiate the tree's erase(first, last) 0x00600440 with their out-of-line clear(): 86 bytes off in both);
+  `Vector3::Normalized` (see the tc17 note: CCCreature::PushAside and Pathfinder::CanWalkStraight).

@@ -1729,23 +1729,6 @@ bool CClientExoApp::FrameUpdate()
     return false;
 }
 
-template <> inline ECFileAccess::DirectoryEntry *AppDirectoryList::GetNext(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
 // From src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp
 // FUNCTION: 0x005D7840
 ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name)

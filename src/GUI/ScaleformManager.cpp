@@ -108,10 +108,6 @@ template
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-template <class T, class Pr> DefaultSet<T, Pr>::DefaultSet(T defaultValue) : defaultValue(new T(defaultValue))
-{
-}
-
 template <>
 inline __declspec(noinline) std::pair<std::multiset<GuiMovie *>::const_iterator, bool>::pair() : first(), second()
 {

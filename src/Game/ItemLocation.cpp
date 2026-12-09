@@ -15,12 +15,6 @@
 #include "Gff4/RootedFile.h"
 #include "SaveLoadProxy.h"
 
-template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
-{
-    this->reserve(this->size() + other->size());
-    this->insert(this->end(), other->begin(), other->end());
-}
-
 extern CClientExoApp *g_clientExoApp;
 
 template __declspec(noinline) bool std::vector<CCItem *>::empty() const;

@@ -94,10 +94,6 @@ extern "C" void _ReadWriteBarrier();
 
 template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
 
-template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
-{
-}
-
 static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
 {
     Gff4::Block *block = src.block;

@@ -47,20 +47,6 @@ Graphics::MaterialParameterBlock::Range ECBase::ECDynArray<Graphics::MaterialPar
 // FUNCTION: 0x00ACF250 `dynamic initializer for 'ECBase::ECDynArray<Graphics::ParamRange>::s_default''
 template <> Graphics::ParamRange ECBase::ECDynArray<Graphics::ParamRange>::s_default = Graphics::ParamRange();
 
-template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
-{
-    size_t extra = 0;
-    size_t current = this->size();
-    extra = other->size();
-    this->reserve(current + extra);
-    this->insert(this->end(), other->begin(), other->end());
-}
-
-template <class T> template <class Pred> inline void ECBase::ECDynArray<T>::Sort(const Pred &pred)
-{
-    std::sort(this->begin(), this->end(), pred);
-}
-
 namespace Renderer
 {
 class RenderContext;

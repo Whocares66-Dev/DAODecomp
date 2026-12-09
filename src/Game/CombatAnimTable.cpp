@@ -10,15 +10,6 @@
 #include "CRules.h"
 #include "GdaStore.h"
 
-template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
-{
-    size_t extra = 0;
-    size_t current = this->size();
-    extra = other->size();
-    this->reserve(current + extra);
-    this->insert(this->end(), other->begin(), other->end());
-}
-
 extern CRules *g_rules;
 
 template <class M> inline ECBase::ECDynArray<int> *const &LookupRef(M &m, const int &k)

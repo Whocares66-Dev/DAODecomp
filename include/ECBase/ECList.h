@@ -69,6 +69,23 @@ template <class T> inline ECList<T>::~ECList()
 {
 }
 
+template <class T> inline T *ECList<T>::GetNext(Cursor *cursor)
+{
+    if (cursor->second)
+    {
+        ++cursor->first;
+        if (cursor->first == this->end())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*cursor->first;
+        }
+    }
+    return &this->defaultValue;
+}
+
 template <class T> __declspec(noinline) T *ECList<T>::GetFirst(Cursor *cursor)
 {
     if (this->empty())

@@ -593,10 +593,6 @@ const ECBase::ECString &Console::Console::ExecuteCommand(const ECBase::ECString 
     return s_result;
 }
 
-template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
-{
-}
-
 static inline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBase::ECString> &lines)
 {
     const ECBase::ECString *first = lines.RawFirst();

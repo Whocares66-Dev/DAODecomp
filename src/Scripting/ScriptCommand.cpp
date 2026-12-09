@@ -1554,12 +1554,6 @@ enum FieldTypeCode
 
 } // namespace
 
-template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
-{
-    this->reserve(this->size() + other->size());
-    this->insert(this->end(), other->begin(), other->end());
-}
-
 // The array has no destructor work beyond the vector's out-of-line cleanup.
 
 template <>

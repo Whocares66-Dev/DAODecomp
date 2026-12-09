@@ -15,7 +15,10 @@ namespace Math
 class Plane
 {
   public:
-    virtual ~Plane();                                   // 0x00451CA0
+    // 0x00451CA0: expanded at every call; only unwind funclets and vector destructors reach the copy
+    virtual ~Plane()
+    {
+    }
     Plane();                                            // 0x004D4250
     Plane(const ::Vector3 *point, const ::Vector3 *normal); // 0x004D4270
     float SignedDistance(const ::Vector3 *p) const;       // 0x004D42D0

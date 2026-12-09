@@ -35,10 +35,6 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 {
 }
 
-template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
-
 // The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
@@ -612,11 +608,6 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
 #include "Renderer/TransformDistanceLess.h"
 #include "Renderer/NodePositionDistanceLess.h"
 #include <stdlib.h>
-
-template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
-{
-    std::sort(this->begin(), this->end(), pred);
-}
 
 template __declspec(noinline) void PoolStringMap::Base::_Mylist::clear();
 

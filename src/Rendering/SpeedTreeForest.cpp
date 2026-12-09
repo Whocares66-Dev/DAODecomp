@@ -3848,12 +3848,7 @@ template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &ke
     return entries.insert(std::pair<const int, int>(key, value)).second;
 }
 
-// FUNCTION: 0x005338B0
-template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
-{
-    std::sort(this->begin(), this->end(), pred);
-}
-
+// FUNCTION: 0x005338B0 ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::Sort<SpeedTree::FartherFromPoint>
 template void ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::Sort<SpeedTree::FartherFromPoint>(
     const SpeedTree::FartherFromPoint &);
 

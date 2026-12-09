@@ -23,6 +23,12 @@ using namespace Animation;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
+// The node index's lookup is defined below (lower_bound, not the primary's find); FindEntryIndex 0x00812320 calls it
+// with only this declaration in view.
+template <>
+ECBase::ECHashMap<const wchar_t *, unsigned int>::Cursor ECBase::ECHashMap<const wchar_t *, unsigned int>::FindCursor(
+    const wchar_t *const &key);
+
 namespace Gff4
 {
 

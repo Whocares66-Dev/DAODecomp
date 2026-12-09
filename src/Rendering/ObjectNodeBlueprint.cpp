@@ -30,20 +30,6 @@ typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
 
 typedef GraphicsStructures::Morph::TargetMap TargetMap;
 
-template <class K, class V, class P>
-typename ECBase::ECHashMap<K, V, P>::Cursor ECBase::ECHashMap<K, V, P>::FindCursor(const K &key)
-{
-    Cursor r;
-    r.second = false;
-    typename Base::iterator i = this->find(key);
-    if (i != this->end())
-    {
-        r.second = true;
-        r.first = i;
-    }
-    return r;
-}
-
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/Event.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"

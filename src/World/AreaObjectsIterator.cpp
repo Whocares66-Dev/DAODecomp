@@ -69,10 +69,6 @@ static inline float *ProjectablePosition(const Math::Vector4f &position)
     return const_cast<float *>(&position.x);
 }
 
-template <> inline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
-{
-}
-
 // FUNCTION: 0x007C4C30
 __declspec(noinline) TargetIterator::TargetIterator(int referenceId)
 {

@@ -215,13 +215,23 @@ template <class T> class ECDynArray : public std::vector<T>
     // int>::append): __thiscall, ret 4, the other array by address; appends its
     // elements (ItemLocation::MoveItemList adds a move's displaced items to its
     // own).
-    void append(const ECDynArray *other);
+    void append(const ECDynArray *other)
+    {
+        size_t extra = 0;
+        size_t current = this->size();
+        extra = other->size();
+        this->reserve(current + extra);
+        this->insert(this->end(), other->begin(), other->end());
+    }
     // 0x00541AA0 (<GraphicsStructures::EmitterAttachmentShape>,
     // ObjectNodeEmitter::BindToPhysicsShapes 0x005420F0):
     // __thiscall, ret 4: the vector's resize(count, T()) with a value-initialized
     // pad element
     void ResizeZeroFilled(unsigned int count);
-    template <class Pred> void Sort(const Pred &pred);
+    template <class Pred> void Sort(const Pred &pred)
+    {
+        std::sort(this->begin(), this->end(), pred);
+    }
     // 0x00568570
     // (<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>,
     // ObjectBlueprint::Instantiate 0x00568590): __thiscall, ret 4: operator=
