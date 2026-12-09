@@ -2176,21 +2176,20 @@ void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstan
     {
         if (boundsBox == 0)
         {
-            struct
-            {
-                Math::Vector4f size, corner;
-            } bounds;
-            SetPrimitiveColor(::new (&bounds.corner, inPlace) Math::VectorUA4f(1.0f, 1.0f, 0.0f, 1.0f));
+            SetPrimitiveColor(&Math::VectorUA4f(1.0f, 1.0f, 0.0f, 1.0f));
             SetPrimitiveMaterialFlags(true, true);
-            bounds.size.x = boundsMax.x;
-            bounds.size.y = boundsMax.y;
-            bounds.size.z = boundsMax.z;
-
-            bounds.corner.x = boundsMin.x;
-            bounds.corner.y = boundsMin.y;
-            bounds.corner.z = boundsMin.z;
-            Object *box =
-                static_cast<Object *>(CreateBoxPrimitive(&bounds.corner, &bounds.size, false, -1, false, false, 10.0f));
+            Object *box;
+            {
+                Math::Vector4f size;
+                size.x = boundsMax.x;
+                size.y = boundsMax.y;
+                size.z = boundsMax.z;
+                Math::Vector4f corner;
+                corner.x = boundsMin.x;
+                corner.y = boundsMin.y;
+                corner.z = boundsMin.z;
+                box = static_cast<Object *>(CreateBoxPrimitive(&corner, &size, false, -1, false, false, 10.0f));
+            }
             GraphicsStructures::ObjectNode *node = rootNode;
             boundsBox = box;
             boundsBox->AttachToObjectNode(this, node, node->GetName(), 0, 0);
