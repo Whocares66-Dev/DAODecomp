@@ -11,10 +11,6 @@
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/SubmissionQueueProgram.h"
 
-template <> inline ECBase::ECDynArray<unsigned>::~ECDynArray()
-{
-}
-
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"

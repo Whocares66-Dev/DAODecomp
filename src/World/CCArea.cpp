@@ -31,10 +31,6 @@ template __declspec(noinline) bool std::vector<void *>::empty() const;
 
 template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
 
-template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
-
 // The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
