@@ -95,6 +95,8 @@ float Partition::s_boundsSmoothing = 0.35f;
 
 float s_overrideReach = 15.0f;
 
+float s_lightAngleLimit = 0.6f;
+
 
 int s_nearPartitionIndex = -1;
 
@@ -710,7 +712,6 @@ void SetCamera(ICameraInternal *camera)
 // FUNCTION: 0x00452A90
 void SetLightDirection(float *direction)
 {
-    static volatile float s_lightAngleLimit = 0.6f;
     Math::Vector4f out, in;
     in.x = direction[0];
     in.y = direction[1];
