@@ -93,13 +93,6 @@ static inline void SerializeBone(FxBone *element, FxArchive &arc)
     element->Serialize(arc);
 }
 
-static inline void SwapBoneUint(unsigned int &a, unsigned int &b)
-{
-    unsigned int tmp = a;
-    a = b;
-    b = tmp;
-}
-
 // FUNCTION: 0x00A14C60
 template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
 {
@@ -132,15 +125,10 @@ template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
                 ++item;
             } while (i < length);
         }
-        FxBone *oldData = data;
-        _WriteBarrier();
-        data = pending.data;
-        _WriteBarrier();
-        pending.data = oldData;
-        SwapBoneUint(capacity, pending.capacity);
-        unsigned int oldCount = count;
-        count = length;
-        pending.count = oldCount;
+        pending.count = length;
+        FxSwap(data, pending.data);
+        FxSwap(capacity, pending.capacity);
+        FxSwap(count, pending.count);
     }
     return arc;
 }
