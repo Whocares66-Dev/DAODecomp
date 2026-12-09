@@ -86,11 +86,6 @@ struct Buf256
     int data[64];
 };
 
-union HashCtx {
-    CryptMD5 md5;
-    CryptSha1 sha1;
-};
-
 struct Work
 {
     int a[28];
@@ -327,7 +322,6 @@ static int ProtoSSLBuildRecord(ProtoSSLRef *ssl, int type, const unsigned char *
     {
         MacHeader macHdr;
         Digest20 digest;
-        HashCtx ctx;
         unsigned char *seq = (unsigned char *)&s->writeSeq;
         macHdr.seq0 = 0;
         macHdr.seq1 = 0;
@@ -342,32 +336,34 @@ static int ProtoSSLBuildRecord(ProtoSSLRef *ssl, int type, const unsigned char *
         macHdr.lenLo = (unsigned char)total;
         if (s->suite->mac == 16)
         {
-            CryptMD5Init(&ctx.md5);
-            CryptMD5Update(&ctx.md5, (const char *)s->writeMac, 16);
-            CryptMD5Update(&ctx.md5, g_ssl3MacPad1, 48);
-            CryptMD5Update(&ctx.md5, (const char *)&macHdr, 11);
-            CryptMD5Update(&ctx.md5, (const char *)dst, total);
-            CryptMD5Final(&ctx.md5, (unsigned char *)&digest, 16);
-            CryptMD5Init(&ctx.md5);
-            CryptMD5Update(&ctx.md5, (const char *)s->writeMac, 16);
-            CryptMD5Update(&ctx.md5, g_ssl3MacPad2, 48);
-            CryptMD5Update(&ctx.md5, (const char *)&digest, 16);
-            CryptMD5Final(&ctx.md5, dst + total, 16);
+            CryptMD5 md5;
+            CryptMD5Init(&md5);
+            CryptMD5Update(&md5, (const char *)s->writeMac, 16);
+            CryptMD5Update(&md5, g_ssl3MacPad1, 48);
+            CryptMD5Update(&md5, (const char *)&macHdr, 11);
+            CryptMD5Update(&md5, (const char *)dst, total);
+            CryptMD5Final(&md5, (unsigned char *)&digest, 16);
+            CryptMD5Init(&md5);
+            CryptMD5Update(&md5, (const char *)s->writeMac, 16);
+            CryptMD5Update(&md5, g_ssl3MacPad2, 48);
+            CryptMD5Update(&md5, (const char *)&digest, 16);
+            CryptMD5Final(&md5, dst + total, 16);
             total += 16;
         }
         if (s->suite->mac == 20)
         {
-            CryptSha1Init(&ctx.sha1);
-            CryptSha1Update(&ctx.sha1, s->writeMac, 20);
-            CryptSha1Update(&ctx.sha1, g_ssl3MacPad1, 40);
-            CryptSha1Update(&ctx.sha1, &macHdr, 11);
-            CryptSha1Update(&ctx.sha1, dst, total);
-            CryptSha1Final(&ctx.sha1, (unsigned char *)&digest, 20);
-            CryptSha1Init(&ctx.sha1);
-            CryptSha1Update(&ctx.sha1, s->writeMac, 20);
-            CryptSha1Update(&ctx.sha1, g_ssl3MacPad2, 40);
-            CryptSha1Update(&ctx.sha1, &digest, 20);
-            CryptSha1Final(&ctx.sha1, dst + total, 20);
+            CryptSha1 sha1;
+            CryptSha1Init(&sha1);
+            CryptSha1Update(&sha1, s->writeMac, 20);
+            CryptSha1Update(&sha1, g_ssl3MacPad1, 40);
+            CryptSha1Update(&sha1, &macHdr, 11);
+            CryptSha1Update(&sha1, dst, total);
+            CryptSha1Final(&sha1, (unsigned char *)&digest, 20);
+            CryptSha1Init(&sha1);
+            CryptSha1Update(&sha1, s->writeMac, 20);
+            CryptSha1Update(&sha1, g_ssl3MacPad2, 40);
+            CryptSha1Update(&sha1, &digest, 20);
+            CryptSha1Final(&sha1, dst + total, 20);
             total += 20;
         }
         if (s->suite->cipher == 1)
@@ -895,22 +891,25 @@ int __cdecl ProtoSSLParseCertificate(void *sslVoid, void *certVoid, unsigned cha
         return -26;
     }
 
-    HashCtx ctx;
     Digest20 hash1;
     Digest20 hash2;
     int hashLen;
     switch (cert->sigType)
     {
-    case 8:
-        CryptMD5Init(&ctx.md5);
-        CryptMD5Update(&ctx.md5, (const char *)pInfData, iInfSize);
-        CryptMD5Final(&ctx.md5, (unsigned char *)&hash1, hashLen = 16);
+    case 8: {
+        CryptMD5 md5;
+        CryptMD5Init(&md5);
+        CryptMD5Update(&md5, (const char *)pInfData, iInfSize);
+        CryptMD5Final(&md5, (unsigned char *)&hash1, hashLen = 16);
         break;
-    case 9:
-        CryptSha1Init(&ctx.sha1);
-        CryptSha1Update(&ctx.sha1, pInfData, iInfSize);
-        CryptSha1Final(&ctx.sha1, (unsigned char *)&hash1, hashLen = 20);
+    }
+    case 9: {
+        CryptSha1 sha1;
+        CryptSha1Init(&sha1);
+        CryptSha1Update(&sha1, pInfData, iInfSize);
+        CryptSha1Final(&sha1, (unsigned char *)&hash1, hashLen = 20);
         break;
+    }
     default:
         hashLen = 0;
         break;
@@ -1275,10 +1274,6 @@ static int ProtoSSLVerifyServerFinished(ProtoSSLRef *ssl, const unsigned char *b
 // FUNCTION: 0x0044E780
 void __cdecl ProtoSSLUpdate(ProtoSSLRef *ssl)
 {
-    struct
-    {
-        unsigned char b0, b1, b2, b3;
-    } alert;
     int progress;
     ProtoSSLSession *buf = ssl->session;
 
@@ -1437,9 +1432,10 @@ void __cdecl ProtoSSLUpdate(ProtoSSLRef *ssl)
                                 {
                                     if (ProtoSSLFindHandshakeMessage(ssl, 0xd))
                                     {
-                                        alert.b0 = 1;
-                                        alert.b1 = 0x29;
-                                        ProtoSSLBuildRecord(ssl, 0x15, &alert.b0, 2, 0, 0);
+                                        unsigned char alert[4];
+                                        alert[0] = 1;
+                                        alert[1] = 0x29;
+                                        ProtoSSLBuildRecord(ssl, 0x15, alert, 2, 0, 0);
                                     }
                                     else if (ProtoSSLFindHandshakeMessage(ssl, 0xe))
                                     {
