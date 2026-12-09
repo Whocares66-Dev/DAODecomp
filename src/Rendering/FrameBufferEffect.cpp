@@ -60,14 +60,6 @@ Renderer::FBRenderTargetResource *g_pendingFBBind;
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 typedef ResourceMap::_Mybase ResourceTree;
 
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
-{
-}
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
-{
-}
-
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 // Externally defined specializations (owned by GUIMap.cpp / ScreenFade.cpp).
 template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get();

@@ -226,14 +226,6 @@ typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 
 typedef ResourceMap::_Mybase ResourceTree;
 
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
-{
-}
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
-{
-}
-
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
 #include "CSAreaList.h"
