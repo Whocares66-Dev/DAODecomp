@@ -361,21 +361,6 @@ struct Color4f;
 // the address library's String: the engine's text-to-number helpers, called on
 // an ECString
 
-// the exe calls these vector members out of line (one folded body each:
-// 0x0049D170 for 4-byte elements, 0x0040AB40 for strings). The 4-byte one's
-// body is visible here, as the original unit's <vector> gave it, but not
-// inlined: StartElement's cleanup-state stores land as in the exe only when the
-// optimizer sees what push_back touches (an address passed to a call whose body
-// is hidden counts as escaped; dev/compiler_tips.md). Why the original did not
-// inline these in-class STL members is open (dev/2026-11-24-open-shims.md).
-template <> inline __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-
 // <windows.h> (through MaterialTechnique.h) maps FindResource to
 // FindResourceW/A; the engine member is FindResource
 #undef FindResource
