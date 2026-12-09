@@ -13,7 +13,6 @@ class StatsFloaty : public Floaty
                                         // (Floaty::Update(float) in the base)
     StatsFloaty();                      // 0x007645C0
 
-    int unk4C; // +0x4C
 
     struct StatsSnapshot
     {
