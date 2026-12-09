@@ -1387,8 +1387,8 @@ every includer:
   well.** Renderer::ICameraInternal's constructor 0x00465DA0 needed `volatile float f10` and `volatile bool
   projectionDirty` until the six floats at +0x10..+0x2C became `Math::Vector4f cachedPosition(0, 0, 0)` and
   `cachedOrientation(0, 0, 0, 1)`; plain scalars there let VC8 sink the vftable store below the first float stores.
-  Not found for MovementAnimController 0x00A69EC0 (Data's input vectors): one volatile store in `InputVector::Set`
-  is kept there.
+  Not found for MovementAnimController 0x00A69EC0 (Data's input vectors, x and y stored through a volatile self
+  reference in `InputVector::Set`; plain 12, `x` alone volatile 7, `const float &` parameters 12, `z` first 36).
 - **A member triple written through the struct's inline setter is its own store group**: CollisionOutputParameter::
   Reset 0x00538330 is `physicsActor = 0; point.Set(z, z, z); normal.Set(z, z, 1.0f); collisionMask = 0; ...` (the
   same `Set` its constructor uses); written component by component VC8 moves the integer stores into the float run.
@@ -1398,6 +1398,10 @@ every includer:
   three separate `or [esi+0x1A8], 8 / edx / ecx` in D3DGraphicsDriver::QueryTextureFilterSupport 0x0086B560 (the
   constants shared through registers with the other member's `or`s) and the constructor's store order 0x0086BA80 are
   what a volatile member gives.
+- **A byte member copied through a `bool` local is converted** (`cmp byte ptr [m],0; setne al`): ObjectNodePointLight-
+  Blueprint::version is the MMH byte (`unsigned char`, like the node's), copied as `unsigned char lightVersion =
+  version; node->version = lightVersion;` next to `bool flag = canBeOccluded;` (Instantiate 0x0055FAC0); the two
+  plain member copies give the right instructions in other registers (25).
 - **Where a volatile reference is declared matters.** FloatRamp::Advance 0x0045F080 stores the fraction and
   multiplies by it from memory on both paths; `volatile float &t = fraction;` at the top of the function flips the
   earlier `elapsed + dt` to `fld [elapsed]; fadd [dt]` (6 bytes); declared at the store, the body matches.
