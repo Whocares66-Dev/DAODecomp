@@ -956,3 +956,47 @@ unknown function. Each answers one question (is the body seen at all, does the a
   COMDAT has external linkage). Check the exe's cross-references of a global before choosing its linkage: one
   contiguous code range means one unit. The fix waits for that unit to be one file again (the state is used from
   AgeMapKey.cpp, ObjectNodeEmitter.cpp and SpawnVolumeSphere.cpp; five other files only carry an unused `extern`).
+## What five registered hacks stood for (round tc17, 2026-12-08)
+
+Each was a trick that steered one instruction; the plain source was a different shape of the same statement.
+
+- **A product kept in two steps is a named value used twice.** BuildSphereMesh 0x00555930 computes the index count as
+  `add eax,eax; lea eax,[eax+eax*2]` (times 2, then times 3). Every single expression (`nv * 6`, `nv * 2 * 3`, a named
+  `triangleCount` used once, sums, shifts, inline helpers) is folded to times 6 and comes out `lea` then `add`. With
+  `int triangleCount = nv * 2;` used in two places (`*outIndexCount = triangleCount * 3;` and
+  `new unsigned short[triangleCount * 3]`) the count stays a value of its own and the two `* 3` are merged afterwards.
+  So a constant multiplication the exe does in two steps points at a named intermediate with more than one use,
+  not at a wrapper type. (The ring loop there is a plain `for`: as a hand-rotated `if (0 < rings) do { } while`
+  it has another number of compiler temporaries, which flips an x87 operand order further down, see "x87 operand order".)
+- **A loop that keeps a member counter in memory has the shape of its neighbours.** GFxCSSLexer::GetNextToken
+  0x009A8AC0 / 0x009A8DB0: `++prevColumn; ++p; while (p != end && *p != '"') { ++current.Length; ++prevColumn; ++p; }`
+  loads `prevColumn` once and stores it every pass (the increment in front of the loop makes its value known). Written
+  like the whitespace loop above it, `do { ++prevColumn; ++p; if (p == end || *p == '"') break; ++current.Length; }
+  while (1);`, there is one increment statement, VC8 copies it to the loop's bottom itself and both copies stay
+  `add [mem],1`. Before taking a pointer or reference to force a memory operand, write the loop the way the same
+  function writes its other loops.
+- **A register-to-register copy of a loop bound is a second read of the same member.** ListenerList::Add 0x00440390
+  scans its vector twice; the second loop reloads the start but takes its end from the first loop's register through
+  `mov ecx,edx`. That is two plain loops, each with its own `begin()` and `end()`: the second `end()` is known to
+  equal the first (nothing was stored in between), so its value is copied, while the start register was advanced and
+  must be loaded again. One `end` variable shared by both loops gives no copy; a named copy of it is propagated away.
+- **How many conditions stand above a call decides whether a library member is expanded** (adds to "Inlining by
+  branch count"): `if (RawFirst() && index < size()) erase(...)` calls `vector::erase` out of line for a 20-byte
+  element, `if (index < size()) erase(...)` expands it, and both compile to the same tests (`size()` already tests the
+  unset start, so the first test is folded). ECDynArray<Conversation::Participant>::RemoveAt 0x007F0E80 expands it;
+  the header's body now has the one condition and every other instance (48 units) is unchanged. When the exe expands
+  a member that our build calls, count the `&&` operands above the call before writing the member out by hand, and
+  drop a test the callee's own inline code already makes.
+- **A buffer the function frees with a null test at its end is a local container.** GFxFontDataCompactedGfx::Read
+  0x00961A10 allocates 4096 bytes before it sizes the font's own vector and ends with `test edi,edi; je; push edi;
+  call free`: a `GPodVector<UByte> buf(4096)` (constructor, then the destructor's `if (Array)`), not a raw pointer
+  with a hand-written test. It also explains the element read `[edi+ecx]`: the array pointer is a member the
+  function only reaches through inline accessors, so it becomes a symbol after the loop index and is the base; a
+  plain `UByte *buf` local is older than the index and gives `[ecx+edi]` in every form. The remaining register pair
+  (`Array` and `Size` of the destination inside `push_back`) follows the number of named locals ahead of it with
+  period 8; the body that matches names the chunk size and the remainder (`int bufSize = buf.capacity();`,
+  `int remaining = dataSize - total; int count = remaining > bufSize ? bufSize : remaining;`).
+- Kept after new measurements (rows in dev/hack-matches.tsv): Fesl's base64 append 0x00420510 (a one-pointer class
+  passed by value and a `const unsigned char *` parameter do not reproduce the unused argument slot either) and
+  SpawnSplat 0x005405E0 (without its phantom branch only the slots of `sine` and `cosine` swap, 4 bytes; reading the
+  row axis back from the column axis changes the float staging).

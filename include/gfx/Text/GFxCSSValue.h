@@ -116,15 +116,14 @@ template <class Char> GFxCSSValue<Char> GFxCSSLexer<Char>::GetNextToken()
     }
     else if (*p == '"')
     {
-        ++prevColumn;
-        ++p;
-        unsigned *column = &prevColumn; // HACK(0x009A8AC0): counting through a pointer keeps the column in memory
-        while (p != end && *p != '"')
+        do
         {
-            ++current.Length;
-            ++*column;
+            ++prevColumn;
             ++p;
-        }
+            if (p == end || *p == '"')
+                break;
+            ++current.Length;
+        } while (1);
         ++prevColumn;
         ++current.Length;
         current.Type = 1;

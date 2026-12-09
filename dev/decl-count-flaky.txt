@@ -34,7 +34,7 @@
 # (with --expand) sees the window change.
 # 0x004678F0 AddNode            matches; k = 0-19 (margin -0/+19: one declaration fewer loses it); includes: any k; symbols in the closure of Renderer/IPartitionUmbraCommander.h (the unit's 5th include)
 # 0x005339E0 BuildGeometry      matches; k = 0-37 48-63 (margin -16/+37); includes: any k; symbols in the closure of GraphicsStructures/SpeedTreeInstance.h (the unit's 4th include)
-# 0x00557590 BuildPrimitiveBlueprint  differs; k = 38-60 at top and after the includes, never right above it: 4-26 fewer declarations in front of the unit's own symbols. Cause: the SphereCount / SphereDoubleCount wrapper above BuildSphereMesh 0x00555930 (a hack, now marked; weight 14): without it k = 0-10 52-63 (margin -12/+10). BuildSphereMesh then needs its real source form (add eax,eax; lea eax,[eax+eax*2]; 29 plain forms give lea, add, and the plainest one does so at every count: not a count tie)
+# 0x00557590 BuildPrimitiveBlueprint  matches since the SphereCount / SphereDoubleCount wrapper above BuildSphereMesh 0x00555930 is gone (tc17/hacks; it weighed 14); k = 0-7 49-63 at top (margin -15/+7); its NONMATCHING marker and row are left for the integration to decide
 # 0x00588A60 ReadNode           matches; k = 0-15 40-63 (margin -24/+15); includes: any k; symbols in GraphicsStructures/VertexElement.h (the unit's 7th include)
 # 0x005D1290 IAreaLayout::Load  matches; fails only at k = 12 24-26 53 (margin -10/+11); symbols in the unit (same window after the last include)
 # 0x006B19B0 ReapplyGoreThreshold  matches; fails only at k = 10-12 (margin -51/+9); includes: any k (header symbols; the header was not located)

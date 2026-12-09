@@ -127,30 +127,6 @@ enum
     GFx_CompactedFontBufSize = 4096
 };
 
-// Reads size bytes of the stream into data through the buffer buf.
-static __forceinline void GFx_ReadCompactedFontData(GPodVector<UByte> &data, GFxStream *in, UInt size, UByte *buf)
-{
-    data.capacity(size);
-    int total = 0;
-    do
-    {
-        int count = (int)(size - total) > GFx_CompactedFontBufSize ? GFx_CompactedFontBufSize : size - total;
-        int read = in->ReadToBuffer(buf, count);
-        total += read;
-        if (read > 0)
-        {
-            const UByte *pend = buf + GFx_CompactedFontBufSize; // HACK(0x00961A10)
-            for (int i = 0; i < read; ++i)
-                data.push_back(pend[i - GFx_CompactedFontBufSize]); // HACK(0x00961A10)
-        }
-        if (read != count)
-        {
-            in->LogError("Could not read tag DefineCompactedFont. Broken gfx file.\n");
-            break;
-        }
-    } while (total < (int)size);
-}
-
 GFxSystemFontResourceKeyInterface g_GFxSystemFontResourceKeyInterface;
 
 static inline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize)
@@ -1563,15 +1539,32 @@ void GFxFontDataCompactedGfx::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
     in->LogParse("reading DefineCompactedFont:\n");
 
     UInt dataSize = tag.TagLength - 2;
-    UByte *buf = (UByte *)GALLOC(GFx_CompactedFontBufSize);
-    GFx_ReadCompactedFontData(Container, in, dataSize, buf);
+    GPodVector<UByte> buf(GFx_CompactedFontBufSize);
+    int bufSize = buf.capacity();
+    Container.capacity(dataSize);
+    int total = 0;
+    do
+    {
+        int remaining = dataSize - total;
+        int count = remaining > bufSize ? bufSize : remaining;
+        int read = in->ReadToBuffer(&buf[0], count);
+        total += read;
+        if (read > 0)
+        {
+            for (int i = 0; i < read; ++i)
+                Container.push_back(buf[i]);
+        }
+        if (read != count)
+        {
+            in->LogError("Could not read tag DefineCompactedFont. Broken gfx file.\n");
+            break;
+        }
+    } while (total < (int)dataSize);
 
     CompactedFont.AcquireFont(0);
     SetFontMetrics(CompactedFont.GetLeading(), CompactedFont.GetAscent(), CompactedFont.GetDescent());
     in->LogParse("read font \"%s\"\n", GetName());
     Flags = CompactedFont.GetFontFlags();
-    if (buf)
-        GFREE(buf);
 }
 
 // FUNCTION: 0x00961B70
