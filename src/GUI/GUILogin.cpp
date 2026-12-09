@@ -51,13 +51,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// VC8 can see the integer attribute constructor here and still calls it out of line.
-template <>
-inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &initialValue) throw()
-    : InternalStorage<int>(initialValue)
-{
-}
-
 Messages::ClassInfo GUI::GUILogin::s_classInfo = {-1, 0};
 
 Messages::ClassInfo DoLoginMessage::s_classInfo = {-1, 0};

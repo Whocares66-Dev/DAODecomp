@@ -43,13 +43,6 @@ Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PresetIds;
 
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<unsigned> *SmartData::Attribute<
-    ECBase::ECDynArray<unsigned>, ObjectIDArrayMemberLookup>::GetValueAddress()
-{
-    return &value;
-}
-
 typedef SmartData::Attribute<int> IntAttr;
 
 typedef ECBase::ECDynArray<PartyTacticEntry *> TacticArray;

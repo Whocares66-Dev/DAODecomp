@@ -32,11 +32,14 @@
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
 class CreatureProperty;
-// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
+// Kept here (measured 2026-12-08): with the header's primary Get (non-inline template member, with or without its
+// __assume) CCCreature::OnGroupChanged 0x006B8250 is 21 bytes off (the two Get() temporaries passed to push_back
+// get two slots); not a declaration-count tie (declcount_probe --at top, k = 0..8: none match).
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }
+// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "CRules.h"
 #include "CCParty.h"

@@ -210,13 +210,6 @@ template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(
     _Insert(end(), value);
 }
 
-template <>
-inline __declspec(noinline) ItemRepository **SmartData::Attribute<
-    ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
-{
-    return &this->value;
-}
-
 namespace
 {
 struct TemplateText

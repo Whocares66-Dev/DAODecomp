@@ -15,11 +15,6 @@ AbilityGUIInfo::~AbilityGUIInfo()
 {
 }
 
-template <>
-inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &value) throw() : InternalStorage<int>(value)
-{
-}
-
 // FUNCTION: 0x0075AD40
 Ability::Ability()
     : abilityId(0u), m068(0u), m078(0u), m088(0u), m098(false), m0A8(ECBase::ECString()), m0D0(ECBase::ECString()),
