@@ -164,9 +164,6 @@ template <> std::wistream &std::wistream::operator>>(unsigned int &);
 template <> std::wistream &std::wistream::operator>>(short &);
 template <> std::wistream &std::wistream::operator>>(unsigned short &);
 template <> std::wistream &std::wistream::operator>>(float &);
-template <>
-std::pair<Gff4::FlatFile::RefMap::_Mybase::iterator, bool> Gff4::FlatFile::RefMap::_Mybase::insert(
-    const Gff4::FlatFile::RefMap::_Mybase::value_type &);
 
 namespace Math
 {
@@ -390,16 +387,7 @@ extern ECBase::ECString g_emptyString;
 
 extern const unsigned int DAT_00AF046C;
 
-// From src/Resources/0x0057F700_Gff4_FlatRef_SetByteField.cpp
-// FUNCTION: 0x0057F700
-inline __declspec(noinline) void Gff4::FlatRef::SetByteField(Gff4::Field *fieldRef, const unsigned char *value)
-{
-    if (fieldRef != 0)
-    {
-        unsigned char *p = (unsigned char *)GetFieldPtr(fieldRef);
-        *p = *value;
-    }
-}
+// FUNCTION: 0x0057F700 Gff4::FlatRef::SetByteField
 
 // From src/Resources/0x0057F720_Gff4_FlatRef_SetVector4Field.cpp
 // FUNCTION: 0x0057F720

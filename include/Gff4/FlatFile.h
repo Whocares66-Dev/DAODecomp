@@ -27,6 +27,7 @@
 // The constructor stores the header words after building every member
 // (0x00A2C47E), so the first 0x2C bytes are not built by File::File 0x004DEE40.
 #include <hash_map>
+#include <string>
 #include <utility>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
@@ -78,12 +79,33 @@ class FlatFile : public File
                       void *data);                    // 0x00A2BE90
     int AddCountedBlock(int count, const void *data); // 0x00A2BEF0
     void BuildImage(unsigned int platform, unsigned char **outData,
-                    int *outSize);                                          // 0x00A2BF50
-    int Reset(const Template &root);                                        // 0x00A2C240
-    unsigned int SetRootTemplate(Template *tmpl);                               // 0x0056AE80
-    unsigned int AppendArray(unsigned int count, const void *data);         // 0x0056B160
-    int AddBlob16(unsigned int count, const void *src);                           // 0x0056B1C0
-    int AddString(const wchar_t *const *name);                                              // 0x0056B220
+                    int *outSize);                                        // 0x00A2BF50
+    int Reset(const Template &root);                                      // 0x00A2C240
+    unsigned int SetRootTemplate(Template *tmpl);                         // 0x0056AE80
+    unsigned int AppendArray(unsigned int count, const void *data);       // 0x0056B160
+    int AddBlob16(unsigned int count, const void *src);                   // 0x0056B1C0
+    inline __declspec(noinline) int AddString(const wchar_t *const *name) // 0x0056B220
+    {
+        const wchar_t *s = *name;
+        if (s == 0 || *s == L'\0')
+        {
+            return -1;
+        }
+        ECBase::ECString key(s);
+        unsigned int result;
+        if (strings.Contains(key))
+        {
+            unsigned int *v = &strings.GetOrDefault(key);
+            return *v;
+        }
+        const wchar_t *data = *name;
+        unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
+        unsigned int value = r;
+        refs.insert(RefMap::value_type(r, 0xE));
+        strings.Insert(key, value);
+        result = r;
+        return result;
+    }
     int AddSortedTemplate(const Template *def);                             // 0x0056F010
     inline __declspec(noinline) int AddAlignedTemplate(const Template *def) // 0x0056F0D0
     {

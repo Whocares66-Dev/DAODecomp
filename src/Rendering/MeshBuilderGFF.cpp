@@ -112,21 +112,6 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, un
     return result;
 }
 
-// Unannotated COMDAT body (owned by src/Resources/StructReaderDword.cpp at 0x004E4300)
-// so VC8 keeps ReadMeshChunk's exact frame size (1753 B) and 0 ref problems.
-inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(Field *field, unsigned *value)
-{
-    if (field)
-    {
-        ImageView buf;
-        StructReader *s = this;
-        FileHeader *image = s->GetQword_0x0(&buf)->data;
-        char *data = reinterpret_cast<char *>(image) + image->dataOffset;
-        return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
-    }
-    return *value;
-}
-
 // FUNCTION: 0x0057E7D0
 bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader, MeshChunk *chunk)
 {

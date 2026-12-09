@@ -2144,46 +2144,12 @@ unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
     return r;
 }
 
-// Keeping the matched FlatFile/FlatRef inline-header bodies visible lets VC8
-// prove stack-local string/scalar pointers passed by address do not escape.
-inline __declspec(noinline) int Gff4::FlatFile::AddString(const wchar_t *const *name)
-{
-    const wchar_t *s = *name;
-    if (s == 0 || *s == L'\0')
-    {
-        return -1;
-    }
-    ECBase::ECString key(s);
-    unsigned int result;
-    if (strings.Contains(key))
-    {
-        unsigned int *v = &strings.GetOrDefault(key);
-        return *v;
-    }
-    const wchar_t *data = *name;
-    unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
-    unsigned int value = r;
-    refs.insert(RefMap::value_type(r, 0xE));
-    strings.Insert(key, value);
-    result = r;
-    return result;
-}
-
 inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
 {
     if (field)
     {
         unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
         *p = *v;
-    }
-}
-
-inline __declspec(noinline) void Gff4::FlatRef::SetByteField(Gff4::Field *fieldRef, const unsigned char *value)
-{
-    if (fieldRef != 0)
-    {
-        unsigned char *p = static_cast<unsigned char *>(GetFieldPtr(fieldRef));
-        *p = *value;
     }
 }
 

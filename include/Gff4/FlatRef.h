@@ -37,7 +37,14 @@ class FlatRef
     void SetVector4Field(Field *field, const Math::Vector4f &value); // 0x0057F720
     void SetDwordField(Field *, const unsigned int *);
     void SetDwordField(Field *, const unsigned int &);
-    void SetFloatField(Field *, const float *);
+    inline __declspec(noinline) void SetFloatField(Field *field, const float *value) // 0x005691C0
+    {
+        if (field)
+        {
+            float *p = static_cast<float *>(GetFieldPtr(field));
+            *p = *value;
+        }
+    }
     TemplateView *GetTemplateView(TemplateView *);
     TemplateView GetTemplateView();
     void SetOffsetField(Field *field, unsigned int value);
@@ -57,7 +64,14 @@ class FlatRef
             SetOffsetField(field, off);
         }
     }
-    void SetByteField(Field *, const unsigned char *);
+    inline __declspec(noinline) void SetByteField(Field *field, const unsigned char *value) // 0x0057F700
+    {
+        if (field)
+        {
+            unsigned char *p = static_cast<unsigned char *>(GetFieldPtr(field));
+            *p = *value;
+        }
+    }
     void SetByteFieldById(unsigned int id, const unsigned char &value)
     {
         SetByteField((GetTemplateView)().FindFieldById(id), &value);

@@ -50,8 +50,10 @@ class Block
                     unsigned int c); // 0x004DC750: reallocates the data (memset/memmove)
     bool ShiftData(unsigned int pos,
                    int delta); // 0x004DC930: shifts data and child offsets
-    void WriteUint32(unsigned int offset,
-                     const unsigned int *value);                       // 0x00474E10
+    inline __declspec(noinline) void WriteUint32(unsigned int offset, const unsigned int *value) // 0x00474E10
+    {
+        *(unsigned int *)(data + offset) = *value;
+    }
     void WriteVector4AlignedAt(unsigned int offset, __m128 *source);   // 0x005FE3E0
     void WriteByte(unsigned int offset, const unsigned char *value);   // 0x0062A040
     LocString ReadTlkStringAt(unsigned int offset, TypeWord typeWord); // 0x0062F700

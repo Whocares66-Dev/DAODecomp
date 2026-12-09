@@ -800,19 +800,6 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
     }
 }
 
-__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, const wchar_t **defaultValue)
-{
-    if (field != 0)
-    {
-        Gff4::ImageView buf;
-        Gff4::FileHeader *p = GetQword_0x0(&buf)->data;
-        char *base = (char *)p + p->dataOffset;
-        int offset = (int)dataPtr + field->offset - (int)base;
-        return Gff4::ReadStringPtrAt(base, offset);
-    }
-    return *defaultValue;
-}
-
 static inline unsigned int ReadPlotDwordPlain(Gff4::StructReader &reader, unsigned int id,
                                                      unsigned int *defaultValue)
 {
