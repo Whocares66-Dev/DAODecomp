@@ -442,27 +442,9 @@ void Gff4::FlatRef::SetVector4Field(Gff4::Field *field, const float *v)
     }
 }
 
-// From src/Resources/0x005691A0_Gff4_FlatRef_SetDwordField.cpp
-// FUNCTION: 0x005691A0
-inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
-{
-    if (field)
-    {
-        unsigned int *p = (unsigned int *)GetFieldPtr(field);
-        *p = *v;
-    }
-}
+// FUNCTION: 0x005691A0 Gff4::FlatRef::SetDwordField
 
-// From src/Resources/0x005691C0_Gff4_FlatRef_SetFloatField.cpp
-// FUNCTION: 0x005691C0
-inline __declspec(noinline) void Gff4::FlatRef::SetFloatField(Gff4::Field *field, const float *v)
-{
-    if (field != 0)
-    {
-        float *p = (float *)GetFieldPtr(field);
-        *p = *v;
-    }
-}
+// FUNCTION: 0x005691C0 Gff4::FlatRef::SetFloatField
 
 // From src/Resources/0x005691E0_Gff4_FlatRef_SetOffsetFieldById.cpp
 // FUNCTION: 0x005691E0

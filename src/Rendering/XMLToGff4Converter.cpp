@@ -58,23 +58,6 @@ template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 
 } // namespace GraphicsStructures
 
-__declspec(noinline) inline void Gff4::FlatRef::SetFloatField(Gff4::Field *field, const float *v)
-{
-    if (field)
-    {
-        float *p = (float *)GetFieldPtr(field);
-        *p = *v;
-    }
-}
-
-// The original unit sees this body (noinline, still called out of line); it
-// changes how the callers' stack slots are shared.
-__declspec(noinline) inline void Gff4::FlatRef::SetByteField(Gff4::Field *field, const unsigned char *value)
-{
-    if (field)
-        *(unsigned char *)GetFieldPtr(field) = *value;
-}
-
 static __forceinline void SetFloat_g7(Gff4::FlatRef *out, unsigned int id, const float *v)
 {
     out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
