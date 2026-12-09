@@ -1931,10 +1931,6 @@ void GameModeExplore::UpdateHighlightedObject()
     }
 }
 
-inline AutoLevelUpMessage::AutoLevelUpMessage(int id) : value(id)
-{
-}
-
 // FUNCTION: 0x0070D760
 void GameModeExplore::AutoLevelUpParty()
 {
