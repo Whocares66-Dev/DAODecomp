@@ -310,87 +310,80 @@ bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4
     __declspec(align(16)) Math::Vector4f delta;
     _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&to->x), _mm_load_ps(&from->x)));
 
-    struct
-    {
-        float z, x, y;
-    } normal;
-    normal.x = 0;
-    normal.y = 0;
-    normal.z = 0;
-    struct
-    {
-        float z, x, y;
-    } point;
+    float normalX = 0;
+    float normalY = 0;
+    float normalZ = 0;
+    float pointX, pointY, pointZ;
 
     if (code & 1)
     {
-        point.z = (max->x - from->x) / delta.x;
-        point.y = from->y * (1.0f - point.z) + to->y * point.z;
-        point.z = from->z * (1.0f - point.z) + to->z * point.z;
-        if (point.y >= min->y && point.y <= max->y && point.z >= min->z && point.z <= max->z)
+        float t = (max->x - from->x) / delta.x;
+        pointY = from->y * (1.0f - t) + to->y * t;
+        pointZ = from->z * (1.0f - t) + to->z * t;
+        if (pointY >= min->y && pointY <= max->y && pointZ >= min->z && pointZ <= max->z)
         {
-            point.x = max->x;
-            normal.x = 1;
+            pointX = max->x;
+            normalX = 1;
             goto hit;
         }
     }
     else if (code & 2)
     {
-        point.z = (min->x - from->x) / delta.x;
-        point.y = from->y * (1.0f - point.z) + to->y * point.z;
-        point.z = from->z * (1.0f - point.z) + to->z * point.z;
-        if (point.y >= min->y && point.y <= max->y && point.z >= min->z && point.z <= max->z)
+        float t = (min->x - from->x) / delta.x;
+        pointY = from->y * (1.0f - t) + to->y * t;
+        pointZ = from->z * (1.0f - t) + to->z * t;
+        if (pointY >= min->y && pointY <= max->y && pointZ >= min->z && pointZ <= max->z)
         {
-            point.x = min->x;
-            normal.x = -1;
+            pointX = min->x;
+            normalX = -1;
             goto hit;
         }
     }
     if (code & 4)
     {
-        point.z = (max->y - from->y) / delta.y;
-        point.x = from->x * (1.0f - point.z) + to->x * point.z;
-        point.z = from->z * (1.0f - point.z) + to->z * point.z;
-        if (point.x >= min->x && point.x <= max->x && point.z >= min->z && point.z <= max->z)
+        float t = (max->y - from->y) / delta.y;
+        pointX = from->x * (1.0f - t) + to->x * t;
+        pointZ = from->z * (1.0f - t) + to->z * t;
+        if (pointX >= min->x && pointX <= max->x && pointZ >= min->z && pointZ <= max->z)
         {
-            point.y = max->y;
-            normal.y = 1;
+            pointY = max->y;
+            normalY = 1;
             goto hit;
         }
     }
     else if (code & 8)
     {
-        point.z = (min->y - from->y) / delta.y;
-        point.x = from->x * (1.0f - point.z) + to->x * point.z;
-        point.z = from->z * (1.0f - point.z) + to->z * point.z;
-        if (point.x >= min->x && point.x <= max->x && point.z >= min->z && point.z <= max->z)
+        float t = (min->y - from->y) / delta.y;
+        pointX = from->x * (1.0f - t) + to->x * t;
+        pointZ = from->z * (1.0f - t) + to->z * t;
+        if (pointX >= min->x && pointX <= max->x && pointZ >= min->z && pointZ <= max->z)
         {
-            point.y = min->y;
-            normal.y = -1;
+            pointY = min->y;
+            normalY = -1;
             goto hit;
         }
     }
     if (code & 16)
     {
-        normal.z = (max->z - from->z) / delta.z;
-        point.x = from->x * (1.0f - normal.z) + to->x * normal.z;
-        point.y = from->y * (1.0f - normal.z) + to->y * normal.z;
-        if (point.x >= min->x && point.x <= max->x && point.y >= min->y && point.y <= max->y)
+        float t = (max->z - from->z) / delta.z;
+        pointX = from->x * (1.0f - t) + to->x * t;
+        pointY = from->y * (1.0f - t) + to->y * t;
+        if (pointX >= min->x && pointX <= max->x && pointY >= min->y && pointY <= max->y)
         {
-            point.z = max->z;
-            normal.z = 1;
+            pointZ = max->z;
+            normalZ = 1;
             goto hit;
         }
     }
     else if (code & 32)
     {
-        normal.z = (min->z - from->z) / delta.z;
-        point.x = from->x * (1.0f - normal.z) + to->x * normal.z;
-        point.y = from->y * (1.0f - normal.z) + to->y * normal.z;
-        if (point.x >= min->x && point.x <= max->x && point.y >= min->y && point.y <= max->y)
+        float t = (min->z - from->z) / delta.z;
+        pointX = from->x * (1.0f - t) + to->x * t;
+        pointY = from->y * (1.0f - t) + to->y * t;
+        if (pointX >= min->x && pointX <= max->x && pointY >= min->y && pointY <= max->y)
         {
-            point.z = min->z;
-            normal.z = -1;
+            pointZ = min->z;
+            normalZ = -1;
             goto hit;
         }
     }
@@ -400,15 +393,15 @@ hit:
     result = true;
     if (hitOut)
     {
-        hitOut->x = point.x;
-        hitOut->y = point.y;
-        hitOut->z = point.z;
+        hitOut->x = pointX;
+        hitOut->y = pointY;
+        hitOut->z = pointZ;
     }
     if (normalOut)
     {
-        normalOut->x = normal.x;
-        normalOut->y = normal.y;
-        normalOut->z = normal.z;
+        normalOut->x = normalX;
+        normalOut->y = normalY;
+        normalOut->z = normalZ;
     }
     return result;
 }

@@ -491,37 +491,30 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
     {
         return false;
     }
-    struct
-    {
-        int rowMax;
-        float cellSize;
-    } limits;
-    limits.cellSize = grid->cellSize;
+    float cellSize = grid->cellSize;
 
-    struct
-    {
-        Math::Vector4f lo, hi;
-    } bounds;
+    Math::Vector4f lo;
+    Math::Vector4f hi;
 
-    bounds.lo.x = pos[0] - radius;
-    bounds.lo.y = pos[1] - radius;
-    bounds.lo.z = pos[2];
-    bounds.hi.x = pos[0] + radius;
-    bounds.hi.y = radius + pos[1];
-    bounds.hi.z = pos[2];
+    lo.x = pos[0] - radius;
+    lo.y = pos[1] - radius;
+    lo.z = pos[2];
+    hi.x = pos[0] + radius;
+    hi.y = radius + pos[1];
+    hi.z = pos[2];
 
-    if (bounds.lo.x < Grid::s_infinityClear && bounds.hi.x > -Grid::s_infinityClear)
+    if (lo.x < Grid::s_infinityClear && hi.x > -Grid::s_infinityClear)
     {
         Math::Vector4f cell;
         cell.z = 0.0f;
-        cell.x = bounds.hi.x;
-        cell.y = bounds.lo.y;
-        int row = grid->RowOfPoint(&bounds.lo.x);
-        limits.rowMax = grid->RowOfPoint(&bounds.hi.x);
-        int colMin = grid->ColumnOfPoint(&bounds.lo.x);
-        int colMax = grid->ColumnOfPoint(&bounds.hi.x);
+        cell.x = hi.x;
+        cell.y = lo.y;
+        int row = grid->RowOfPoint(&lo.x);
+        int rowMax = grid->RowOfPoint(&hi.x);
+        int colMin = grid->ColumnOfPoint(&lo.x);
+        int colMax = grid->ColumnOfPoint(&hi.x);
 
-        for (; row <= limits.rowMax; ++row)
+        for (; row <= rowMax; ++row)
         {
             for (int col = colMin; col <= colMax; ++col)
             {
@@ -542,7 +535,7 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
                     float zero = 0.0f;
                     float d2 = (dy * dy + dx * dx) + zero * zero;
                     float dist = (float)sqrt((double)d2);
-                    if (dist < limits.cellSize)
+                    if (dist < cellSize)
                     {
                         return false;
                     }

@@ -21,6 +21,11 @@ class StatsFloaty : public Floaty
         int currentHealth;
         int totalHealth;
         int rank;
+        bool operator==(const StatsSnapshot &other) const
+        {
+            return flags == other.flags && currentHealth == other.currentHealth && totalHealth == other.totalHealth &&
+                   rank == other.rank;
+        }
     };
     __declspec(align(8)) StatsSnapshot lastStats; // +0x50
 };

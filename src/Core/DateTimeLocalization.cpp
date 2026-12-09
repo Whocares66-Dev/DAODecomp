@@ -154,10 +154,6 @@ void __cdecl DateTimeLocalization::ApplyDateTimeFormat(__time64_t time, ECString
 bool __cdecl DateTimeLocalization::FormatNumber(ECString *number, ECString *out, int decimals)
 {
     bool ok = true;
-    struct
-    {
-        wchar_t a, b, c, d;
-    } sep;
     ECString *outp = out;
     ECString localeIdText;
     unsigned long locale = 0;
@@ -174,12 +170,10 @@ bool __cdecl DateTimeLocalization::FormatNumber(ECString *number, ECString *out,
     ReadColumn(0x2fca2941, &thou);
     ReadColumn(0xc10b603e, &dec);
 
-    sep.a = 0;
-    sep.b = 0;
-    sep.c = 0;
-    sep.d = 0;
-    sep.a = *thou.c_str();
-    sep.c = *dec.c_str();
+    wchar_t thousandSeparator[2] = {0};
+    wchar_t decimalSeparator[2] = {0};
+    thousandSeparator[0] = *thou.c_str();
+    decimalSeparator[0] = *dec.c_str();
 
     NUMBERFMTW fmt;
     memset(&fmt.LeadingZero, 0, sizeof(fmt) - sizeof(fmt.NumDigits));
@@ -187,8 +181,8 @@ bool __cdecl DateTimeLocalization::FormatNumber(ECString *number, ECString *out,
     fmt.LeadingZero = 1;
     fmt.Grouping = 3;
     fmt.NegativeOrder = 1;
-    fmt.lpThousandSep = &sep.a;
-    fmt.lpDecimalSep = &sep.c;
+    fmt.lpThousandSep = thousandSeparator;
+    fmt.lpDecimalSep = decimalSeparator;
 
     const wchar_t *lpValue = number->c_str();
     wchar_t buf[256];

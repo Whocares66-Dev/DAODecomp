@@ -24,12 +24,6 @@ inline float Half(float v)
     return v * 0.5;
 }
 
-__declspec(align(16)) struct WaypointSlot
-{
-    Vector3 v;
-    float w;
-};
-
 // From src/AI/0x00A62590_MovementParameters_MovementParameters.cpp
 // FUNCTION: 0x00A62590
 MovementParameters::~MovementParameters()
@@ -440,12 +434,12 @@ bool MovementPath::IsLongPath(float limit)
         float acc = 0.0f;
         for (int index = 1; index < count; ++index)
         {
-            WaypointSlot a;
-            WaypointSlot b;
-            a.v.CopyXYZ(&path->GetWaypoint(index - 1)->x);
-            b.v.CopyXYZ(&path->GetWaypoint(index)->x);
+            __declspec(align(16)) Vector3 from;
+            __declspec(align(16)) Vector3 to;
+            from.CopyXYZ(&path->GetWaypoint(index - 1)->x);
+            to.CopyXYZ(&path->GetWaypoint(index)->x);
             Math::Vector4f e;
-            _mm_store_ps(&e.x, _mm_sub_ps(_mm_load_ps(&b.v.x), _mm_load_ps(&a.v.x)));
+            _mm_store_ps(&e.x, _mm_sub_ps(_mm_load_ps(&to.x), _mm_load_ps(&from.x)));
             float t = e.x * e.x + e.y * e.y + zero * zero;
             acc = t + acc;
             if (acc > r2)

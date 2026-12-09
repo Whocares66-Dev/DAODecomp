@@ -574,14 +574,8 @@ void StatsFloaty::Update(float dt)
     }
     if (name.size() == 0)
         name = *static_cast<CCObject *>(targetObject)->tagAttribute.Get();
-    union {
-        int whole;
-        unsigned char byte;
-    } same;
-    same.whole = s.flags == lastStats.flags && s.currentHealth == lastStats.currentHealth &&
-                 s.totalHealth == lastStats.totalHealth && s.rank == lastStats.rank;
-    bool different = !same.byte;
-    if (different)
+    bool changed = !(s == lastStats);
+    if (changed)
     {
         lastStats.flags = s.flags;
         lastStats.currentHealth = s.currentHealth;
