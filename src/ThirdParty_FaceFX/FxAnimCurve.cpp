@@ -11,15 +11,6 @@ namespace Face
 {
 
 
-template <class T> static inline void SwapStorage(T *&left, T *&right)
-{
-    T *saved = left;
-    _WriteBarrier();
-    left = right;
-    _WriteBarrier();
-    right = saved;
-}
-
 extern FxClass *g_fxNamedObjectClass;
 FxObject *FUN_00A171C0();
 
@@ -181,11 +172,10 @@ template <> FxArchive &FxArray<FxAnimCurve::Key>::Serialize(FxArchive &arc)
                 ++current;
             } while (i < length);
         }
-        SwapStorage(data, temporary.data);
+        temporary.count = length;
+        FxSwap(data, temporary.data);
         FxSwap(capacity, temporary.capacity);
-        unsigned int oldCount = count;
-        count = length;
-        temporary.count = oldCount;
+        FxSwap(count, temporary.count);
     }
     return arc;
 }
@@ -223,10 +213,8 @@ void FxAnimCurve::InsertKeys(float *values, unsigned keyCount)
             } while (++index < keyCount);
         FxSwap(keys.data, temporary.data);
         FxSwap(keys.capacity, temporary.capacity);
-        unsigned oldCount = keys.count;
-        keys.count = keyCount;
-        temporary.count = oldCount;
-        static_cast<volatile unsigned &>(cachedKeyIndex) = -1;
+        FxSwap(keys.count, temporary.count);
+        cachedKeyIndex = -1;
     }
 }
 
