@@ -5,7 +5,10 @@ namespace Messages { struct ClassInfo; }
 class CharGenUpdateBeardMessage : public Messages::GameMessage
 {
   public:
-    CharGenUpdateBeardMessage();
+    CharGenUpdateBeardMessage()
+    {
+        beardValue = 0;
+    }
     virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

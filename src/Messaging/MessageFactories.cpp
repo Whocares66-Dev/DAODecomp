@@ -6403,11 +6403,6 @@ Messages::Message *ImportHeroMessage::Create()
 }
 
 // From src/Messaging/0x007780C0_CharGenUpdateBeardMessage_Create.cpp
-inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
-{
-    beardValue = 0;
-}
-
 // FUNCTION: 0x007780C0
 Messages::Message *CharGenUpdateBeardMessage::Create()
 {

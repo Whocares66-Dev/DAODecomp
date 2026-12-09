@@ -166,11 +166,7 @@ Messages::ClassInfo *CharGenUpdateBeardMessage::GetType() const
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x007344A0
-inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
-{
-    beardValue = 0;
-}
+// FUNCTION: 0x007344A0 CharGenUpdateBeardMessage::CharGenUpdateBeardMessage
 
 // From src/Messaging/0x007344C0_CharGenUpdateBeardMessage_InitType.cpp
 // FUNCTION: 0x007344C0
