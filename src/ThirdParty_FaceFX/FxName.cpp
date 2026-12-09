@@ -134,25 +134,15 @@ bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
     {
         if (!b.buf.data)
         {
-            char *p = (char *)OC3Ent::Face::FxAlloc(16);
-            char *old = b.buf.data;
-            b.buf.data = p;
-            unsigned int capacity = b.buf.size;
-            b.buf.size = 16;
-            (volatile unsigned &)b.buf.length = 0;
-            OC3Ent::Face::FxFree(old, capacity);
+            OC3Ent::Face::FxArrayBase<char> buffer(16u);
+            b.buf.Swap(buffer);
         }
         b.buf.data[b.buf.length] = 0;
         char *data = b.buf.data;
         if (!a.buf.data)
         {
-            char *p = (char *)OC3Ent::Face::FxAlloc(16);
-            char *old = a.buf.data;
-            a.buf.data = p;
-            unsigned int capacity = a.buf.size;
-            a.buf.size = 16;
-            (volatile unsigned &)a.buf.length = 0;
-            OC3Ent::Face::FxFree(old, capacity);
+            OC3Ent::Face::FxArrayBase<char> buffer(16u);
+            a.buf.Swap(buffer);
         }
         a.buf.data[a.buf.length] = 0;
         return !std::char_traits<char>::compare(a.buf.data, data, (unsigned &)count);
@@ -167,18 +157,7 @@ bool OC3Ent::Face::operator==(const OC3Ent::Face::FxString &lhs, const char *tex
     if (text && value.buf.length == strlen(text))
     {
         unsigned int count = value.buf.length;
-        if (!value.buf.data)
-        {
-            void *p = OC3Ent::Face::FxAlloc(16);
-            void *old = value.buf.data;
-            value.buf.data = static_cast<char *>(p);
-            unsigned int size = value.buf.size;
-            (unsigned &)value.buf.size = 16;
-            (volatile unsigned &)value.buf.length = 0;
-            OC3Ent::Face::FxFree(old, size);
-        }
-        value.buf.data[value.buf.length] = 0;
-        return std::char_traits<char>::compare(value.buf.data, text, count) == 0;
+        return std::char_traits<char>::compare(value.c_str(), text, count) == 0;
     }
     return false;
 }
@@ -266,13 +245,8 @@ const char *FxName::GetCString()
     FxString *s = &(*entry)->string;
     if (s->buf.data == 0)
     {
-        void *fresh = FxAlloc(0x10);
-        void *old = s->buf.data;
-        s->buf.data = (char *)fresh;
-        unsigned int size = s->buf.size;
-        s->buf.size = 0x10;
-        *(volatile unsigned int *)&s->buf.length = 0;
-        FxFree(old, size);
+        FxArrayBase<char> buffer(16u);
+        s->buf.Swap(buffer);
     }
     char *data = s->buf.data;
     data[*(unsigned int *)&s->buf.length] = 0;
@@ -546,17 +520,18 @@ void FxUnknown_00A09060::Clear()
     for (unsigned int i = 0; i < 4096; ++i)
     {
         FxArray<Entry> &bucket = buckets[i];
-        Entry *data = (Entry *&)bucket.data;
-        (Entry *volatile &)bucket.data = 0;
-        unsigned int capacity = (volatile unsigned int &)bucket.capacity;
-        (volatile unsigned int &)bucket.capacity = 0;
-        unsigned int count = (volatile unsigned int &)bucket.count;
-        (unsigned int &)bucket.count = 0;
-        Entry *end = data + count;
-        for (Entry *item = data; item != end; ++item)
+        FxArrayStorage<Entry> old;
+        old.data = 0;
+        old.capacity = 0;
+        old.count = 0;
+        FxSwap(bucket.data, old.data);
+        FxSwap(bucket.capacity, old.capacity);
+        FxSwap(bucket.count, old.count);
+        Entry *end = old.data + old.count;
+        for (Entry *item = old.data; item != end; ++item)
             if (item)
                 item->~Entry();
-        FxFree(data, capacity * sizeof(Entry));
+        FxFree(old.data, old.capacity * sizeof(Entry));
     }
     count = 0;
     removed = 0;
@@ -580,13 +555,8 @@ static __forceinline void ReleaseName(FxRefString **&entry)
         FxString &text = value->string;
         if (!text.buf.data)
         {
-            char *buffer = static_cast<char *>(FxAlloc(16));
-            char *old = text.buf.data;
-            text.buf.data = buffer;
-            unsigned int capacity = text.buf.size;
-            text.buf.size = 16;
-            (volatile unsigned int &)text.buf.length = 0;
-            FxFree(old, capacity);
+            FxArrayBase<char> buffer(16u);
+            text.buf.Swap(buffer);
         }
         text.buf.data[text.buf.length] = 0;
         g_fxNameHashTable.Remove(text.buf.data);
