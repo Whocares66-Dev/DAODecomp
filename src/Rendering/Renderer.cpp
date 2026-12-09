@@ -755,12 +755,9 @@ inline Renderer::Renderer::~Renderer()
 }
 
 // FUNCTION: 0x0045AD90
-inline Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::Renderer::GetTargetTexture(Multithreading::SynchSafePointer<Graphics::Texture> *out)
+inline Multithreading::SynchSafePointer<Graphics::Texture> Renderer::Renderer::GetTargetTexture()
 {
-    volatile int dummy = 0;
-    Multithreading::SynchSafePointer<Graphics::Texture> *p = out;
-    p->CopyFrom(synch14);
-    return out;
+    return synch14;
 }
 
 namespace Renderer
