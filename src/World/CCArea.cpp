@@ -35,10 +35,6 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 {
 }
 
-template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
-
 // The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
