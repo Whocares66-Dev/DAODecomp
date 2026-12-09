@@ -12,7 +12,7 @@ class AnimBaseWield : public AnimBase
 {
   public:
     AnimBaseWield(); // 0x00A66880
-    static bool ApplyHeraldry(AnimBaseWield *wield, int slot,
+    static bool ApplyHeraldry(AnimBaseWield *wield, unsigned char slot,
                               unsigned char heraldryId); // 0x006A1290
     void ResetWeaponLods(unsigned char slot);            // 0x00A66950
     Graphics::IBaseObject *GetWeapon(int slot);          // 0x00A66B40
@@ -21,7 +21,7 @@ class AnimBaseWield : public AnimBase
                             unsigned int weaponItem); // 0x00A66B70
     bool DetachWeapon(int slot);                      // 0x00A66E70
     void UnloadWeapons();                             // 0x00A66ED0
-    bool LoadWeapon(ECBase::ECString *name, int slot, int a, int b,
+    bool LoadWeapon(ECBase::ECString *name, unsigned char slot, int a, int b,
                     int c); // 0x00A672F0
     bool ApplyWeaponTint(TintBlock *tint,
                          unsigned char slot); // 0x00A67510 (ret 8; the slot a byte: sub bl,3 on [esp+..],

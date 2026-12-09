@@ -653,7 +653,7 @@ static __forceinline double ReadStatValue(SmartData::Attribute<CCCreatureStats *
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
-bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
+bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
 
 static __forceinline float CreatureProperties_GetCurrent(CreatureProperties *props, unsigned int id)
 {
@@ -2399,7 +2399,7 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
 
 // From src/Game/0x006A1240_LoadWeaponAndApplyTint.cpp
 // FUNCTION: 0x006A1240
-bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, int slot, int a5, int a6)
+bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, unsigned char slot, int a5, int a6)
 {
     bool r = false;
     if (animBase != 0 && (animBase->flags & 2) != 0)
@@ -2414,7 +2414,7 @@ bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a
 }
 
 // FUNCTION: 0x006A1290
-bool AnimBaseWield::ApplyHeraldry(AnimBaseWield *wield, int slot, unsigned char heraldryId)
+bool AnimBaseWield::ApplyHeraldry(AnimBaseWield *wield, unsigned char slot, unsigned char heraldryId)
 {
     bool result = false;
     if (wield != 0 && (wield->flags & 2) != 0)
@@ -2422,7 +2422,7 @@ bool AnimBaseWield::ApplyHeraldry(AnimBaseWield *wield, int slot, unsigned char 
         ECBase::ECString text;
         C2DASource *table = g_rules->gdaStore->FindTable(99);
         table->GetStringByRowId(heraldryId, 0x34312823, &text);
-        result = wield->SetWeaponHeraldryMap((unsigned char)slot, text);
+        result = wield->SetWeaponHeraldryMap(slot, text);
     }
     return result;
 }
@@ -4997,10 +4997,10 @@ void CCCreature::SetGender(unsigned char gender)
 }
 
 // FUNCTION: 0x006A6940
-bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned int p4)
+bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned int p4)
 {
     ECBase::ECString name;
-    name = Items::GetVariationModelName(app->GetSlotBaseItem((unsigned char)slot), app->GetSlotVariation((unsigned char)slot));
+    name = Items::GetVariationModelName(app->GetSlotBaseItem(slot), app->GetSlotVariation(slot));
     if (name.size() != 0)
     {
         ECBase::ECString::Format(&name, L"%s%s", L"w_", name.c_str());
@@ -5012,15 +5012,15 @@ bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield,
     {
         return false;
     }
-    AnimBaseWield::ApplyHeraldry(wield, slot, app->GetSlotHeraldry((unsigned char)slot));
+    AnimBaseWield::ApplyHeraldry(wield, slot, app->GetSlotHeraldry(slot));
     int c1 = -1;
     int c2 = -1;
-    if (g_rules->GetInt(6, app->GetSlotBaseItem((unsigned char)slot), 0x7083f7d4, &c1))
+    if (g_rules->GetInt(6, app->GetSlotBaseItem(slot), 0x7083f7d4, &c1))
     {
-        if (g_rules->GetInt(6, app->GetSlotBaseItem((unsigned char)slot), 0xa4c2c80b, &c2))
+        if (g_rules->GetInt(6, app->GetSlotBaseItem(slot), 0xa4c2c80b, &c2))
         {
-            unsigned char part = ((unsigned char)slot == 3) ? (unsigned char)c1 : (unsigned char)c2;
-            if (!AttachWeaponPart(wield, app, (unsigned char)slot, part))
+            unsigned char part = (slot == 3) ? (unsigned char)c1 : (unsigned char)c2;
+            if (!AttachWeaponPart(wield, app, slot, part))
             {
                 return false;
             }
@@ -8944,7 +8944,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
             ReloadHeldItemModel(slot);
             if (app->GetSlotBaseItem(slot) != 0xffff && app->GetSlotVariation(slot) != 0xff)
             {
-                if (!EquipWeaponModel(*reinterpret_cast<const unsigned int *>(&slot), app, anim,
+                if (!EquipWeaponModel(slot, app, anim,
                                       CGameObject_data.Get()))
                     appearance->SetSlotGore(slot, 0.0f);
             }
