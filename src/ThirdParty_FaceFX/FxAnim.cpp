@@ -384,51 +384,7 @@ template <> inline FxArray<unsigned>::~FxArray()
 
 template <> void FxArray<unsigned>::PushBack(const unsigned &value)
 {
-    if (count >= capacity)
-    {
-        struct Growth
-        {
-            unsigned capacity;
-            unsigned count;
-        } temp;
-        unsigned *storage;
-        if (capacity == 0)
-            temp.capacity = 1;
-        else
-        {
-            temp.capacity = capacity * 2;
-            if (!temp.capacity)
-            {
-                storage = 0;
-                goto copyElements;
-            }
-        }
-        storage = (unsigned *)FxAlloc(temp.capacity * 4);
-    copyElements:
-        temp.count = 0;
-        for (; temp.count < count; ++temp.count)
-        {
-            unsigned *dest = storage + temp.count;
-            if (dest)
-                *dest = data[temp.count];
-        }
-        unsigned *dest = storage + temp.count;
-        if (dest)
-            *dest = value;
-        unsigned *old = data;
-        data = storage;
-        unsigned oldCapacity = capacity;
-        capacity = temp.capacity;
-        count = temp.count + 1;
-        FxFree(old, oldCapacity * 4);
-    }
-    else
-    {
-        unsigned *p = data + count;
-        if (p)
-            *p = value;
-        ++count;
-    }
+    FxPushBackPointer(*this, value);
 }
 
 template <> inline FxArray<unsigned int>::FxArray(DefaultConstruct)
