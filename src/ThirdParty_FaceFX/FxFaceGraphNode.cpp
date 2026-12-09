@@ -261,15 +261,10 @@ template <> FxArchive &FxArray<FxFaceGraphNodeLink>::Serialize(FxArchive &arc)
                 ++item;
             } while (i < length);
         }
-        FxFaceGraphNodeLink *oldData = data;
-        _WriteBarrier();
-        data = pending.data;
-        _WriteBarrier();
-        pending.data = oldData;
+        pending.count = length;
+        FxSwap(data, pending.data);
         FxSwap(capacity, pending.capacity);
-        unsigned int oldCount = count;
-        count = length;
-        pending.count = oldCount;
+        FxSwap(count, pending.count);
     }
     return arc;
 }
@@ -305,15 +300,10 @@ template <> FxArchive &FxArray<FxFaceGraphNodeUserProperty>::Serialize(FxArchive
                 ++item;
             } while (i < length);
         }
-        FxFaceGraphNodeUserProperty *oldData = data;
-        _WriteBarrier();
-        data = pending.data;
-        _WriteBarrier();
-        pending.data = oldData;
+        pending.count = length;
+        FxSwap(data, pending.data);
         FxSwap(capacity, pending.capacity);
-        unsigned int oldCount = count;
-        count = length;
-        pending.count = oldCount;
+        FxSwap(count, pending.count);
     }
     return arc;
 }
