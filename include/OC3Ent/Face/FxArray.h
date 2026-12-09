@@ -123,26 +123,6 @@ template <class T> class FxArray : public FxArrayStorage<T>
         count = 0;
     }
 
-    __forceinline FxArray(unsigned oldCapacity, unsigned &newCapacity)
-    {
-        if (!oldCapacity)
-        {
-            newCapacity = 1;
-            goto allocate;
-        }
-        newCapacity = oldCapacity * 2;
-        if (!newCapacity)
-        {
-            data = 0;
-            goto ready;
-        }
-    allocate:
-        data = static_cast<T *>(FxAlloc(newCapacity * sizeof(T)));
-    ready:
-        capacity = newCapacity;
-        count = 0;
-    }
-
     __forceinline unsigned Length() const
     {
         return count;

@@ -81,19 +81,6 @@ template <> struct FxArrayStorage<FxMasterBonePose> : public FxArrayFields<FxMas
         count = 0;
     }
 
-    __forceinline FxArrayStorage(unsigned n, unsigned &savedCapacity, unsigned emptyCapacity)
-    {
-        const unsigned reserved = n ? n : emptyCapacity;
-        savedCapacity = reserved;
-        if (!n)
-            static_cast<FxMasterBonePose *volatile &>(data) = 0;
-        else
-            static_cast<FxMasterBonePose *volatile &>(data) =
-                static_cast<FxMasterBonePose *>(FxAlloc(n * sizeof(*data)));
-        capacity = reserved;
-        count = 0;
-    }
-
     ~FxArrayStorage(); // 0x00A187A0
 };
 
