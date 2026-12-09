@@ -685,27 +685,34 @@ static __forceinline void CopyArchiveNameEntry(FxArchive::NameEntry *destination
     new (destination) FxArchive::NameEntry(&source);
 }
 
+template <> inline FxArray<FxArchive::NameEntry>::FxArray(unsigned int length)
+{
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxArchive::NameEntry *>(FxAlloc(length * sizeof(FxArchive::NameEntry)));
+    capacity = length;
+    count = 0;
+}
+
 // FUNCTION: 0x00A0EB00
 template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEntry &value)
 {
     if (count >= capacity)
     {
-        unsigned n;
-        FxArray tmp(capacity, n);
+        unsigned int length;
+        if (capacity == 0)
+            length = 1;
+        else
+            length = capacity * 2;
+        FxArray tmp(length);
         for (; tmp.count < count; ++tmp.count)
-        {
             CopyArchiveNameEntry(&tmp.data[tmp.count], data[tmp.count]);
-        }
         ConstructArchiveNameEntry(&tmp.data[tmp.count], value);
-        FxArchive::NameEntry *p = data;
-        data = tmp.data;
-        (FxArchive::NameEntry *volatile &)tmp.data = p;
-        unsigned c = capacity;
-        capacity = n;
-        (unsigned volatile &)tmp.capacity = c;
-        unsigned s = count;
-        count = tmp.count + 1;
-        tmp.count = s;
+        ++tmp.count;
+        FxSwap(data, tmp.data);
+        FxSwap(capacity, tmp.capacity);
+        FxSwap(count, tmp.count);
     }
     else
     {
