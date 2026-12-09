@@ -1661,3 +1661,34 @@ Private per-unit copies of container members were moved to one place each; what 
 - Kept per unit, measured: `DefaultSet<T, Pr>::~DefaultSet` (a header body makes CCCreature.cpp and CCParty.cpp
   instantiate the tree's erase(first, last) 0x00600440 with their out-of-line clear(): 86 bytes off in both);
   `Vector3::Normalized` (see the tc17 note: CCCreature::PushAside and Pathfinder::CanWalkStraight).
+
+## One definition for the Gff4 accessors and two texture getters (round tc21, 2026-12-08)
+
+Measured over every includer of the changed headers (263 units, 12,595 annotated functions, 59,386 unannotated
+bodies with a known exe address).
+
+- **A copy whose address in the other build lies among another unit's functions is a header inline, even when no
+  caller expands it.** `Block::WriteUint32` 0x00474E10 (OnlineFeatures here, Gff4 block helpers in the EA build),
+  `FlatRef::SetFloatField` 0x005691C0 and `FlatFile::AddString` 0x0056B220 (Morph here, AnimationTreeBuilder there),
+  `FlatRef::SetByteField` 0x0057F700 (MeshChunkXMLBuilder here, GUI HeadPreset there), `StructReader::ReadDword`
+  0x004E4300 (CTlkTable here, SaveGame there) and `StructReader::ReadStringPtr` 0x00456370 (FrameBufferEffects here,
+  ModelAnimation there) are called out of line by every caller, yet each is a COMDAT the first object that needs it
+  emits. As in-class `inline __declspec(noinline)` bodies they keep every includer's bytes, the private copies
+  (the "visible to this caller" ones included) go, and the exe's copy is annotated by name in its unit.
+- **A getter that its own unit never calls, sitting between its class's members, is that unit's plain function.**
+  `TextureManager::GetMipSkip` / `GetTexturePool` (0x00844F90 / 0x00844FA0, between SetMipSkip and SetNextTextureSize):
+  TextureManager.cpp has no call to them, so an `inline` body there is never emitted and the exe's copy can only be an
+  ordinary definition. The callers in DDSResourceHelper keep their bytes without the body.
+- **One unit not seeing a header body is a measurable fact.** `FlatRef::SetDwordField(Field *, const unsigned int *)`
+  0x005691A0 moves between units like its siblings, but with its body visible XMLToGff4Converter's ReadXMLNode
+  0x0059EEC0 and ReadXMLJoint 0x005A5620 lay out a branch to the common exit differently (164 and 2510 bytes), whether
+  the body is in the class or after it; SetFloatField's and SetByteField's bodies the same callers do see. Kept per
+  unit (Morph, GUIPaperdollScene, XMLToGff4Parsing).
+- **A header body compiles what its includers did not.** `AddString` compares `ECString` keys of a `std::map`, which
+  needs std's `operator<` from `<string>` (C2678 in three includers without it), and it instantiates the hash map's
+  `insert`, so a body-less `template <>` declaration of that member later in an includer is C2908. Deleting that
+  declaration (MeshChunkXMLBuilder) changed none of its functions.
+- **Kept: one exe function behind two overloads.** `StructReader::ReadFloatVector3` 0x00587F20 is declared with a
+  `const float *` and a `const Math::Vector4f &` default; callers pass Vector4f temporaries, Vector3f members and float
+  pointers, so the one parameter type is not decided by the bytes, and an in-class body would need `Math::Vector4f`
+  complete in Gff4/StructReader.h (35 includers do not include it).
