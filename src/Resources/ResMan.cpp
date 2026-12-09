@@ -614,20 +614,6 @@ ECResMan::RimMap::RimMap(RimEntry fallback) : ECBase::ECHashMap<ECBase::ECString
 {
 }
 
-template <class K, class V, class P>
-typename ECBase::ECHashMap<K, V, P>::Cursor ECBase::ECHashMap<K, V, P>::FindCursor(const K &key)
-{
-    Cursor r;
-    r.second = false;
-    typename Base::iterator i = this->find(key);
-    if (i != this->end())
-    {
-        r.second = true;
-        r.first = i;
-    }
-    return r;
-}
-
 // From src/Resources/0x004C7A10_ECResMan_ResMan_ReleaseSourceRef.cpp
 // FUNCTION: 0x004C7880
 ECResMan::ResMan::ResMan()

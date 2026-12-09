@@ -129,8 +129,9 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     }
     // The position of key and whether it was found (0x005ABAF0 for <const wchar_t *, ?>, 0x00506730 for
     // <unsigned int, ECString>, 0x004C5BF0 for <ECString, ?>): the result cleared, lower_bound, then
-    // the iterator and found set when it is not end(). Defined per instantiation in the file the exe places it in;
-    // AnimationTree::FindEntryIndex 0x00812320 sees only this declaration.
+    // the iterator and found set when it is not end(). Defined below; the instantiations whose exe body is another
+    // shape are explicit specializations in their units (<const wchar_t *, unsigned int> uses lower_bound and is
+    // declared ahead of AnimationTree::FindEntryIndex 0x00812320, which sees only that declaration).
     Cursor FindCursor(const K &key);
 
     // The walk's first position out of line (0x004CD5E0; FacialAnimationManager::LoadAnimSetFromResource 0x0084DBA0
@@ -161,6 +162,19 @@ template <class K, class V, class P> typename ECHashMap<K, V, P>::Cursor ECHashM
             result.second = true;
     }
     return result;
+}
+
+template <class K, class V, class P> typename ECHashMap<K, V, P>::Cursor ECHashMap<K, V, P>::FindCursor(const K &key)
+{
+    Cursor r;
+    r.second = false;
+    typename Base::iterator i = this->find(key);
+    if (i != this->end())
+    {
+        r.second = true;
+        r.first = i;
+    }
+    return r;
 }
 
 template <class K, class V, class P> __declspec(noinline) void ECHashMap<K, V, P>::Advance(Cursor *cursor)
