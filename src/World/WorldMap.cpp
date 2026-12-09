@@ -73,10 +73,6 @@ template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECStrin
 
 template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor);
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 template <>
 inline __declspec(noinline) MapObject **SmartData::Attribute<MapObject *,
                                                              SmartData::PointerMemberLookup>::GetValueAddress()

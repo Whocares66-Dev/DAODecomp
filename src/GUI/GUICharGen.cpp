@@ -25,10 +25,6 @@ template <> void CharGenMessageFactoryMap::_Mylist::_Incsize(CharGenMessageFacto
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 namespace Online
 {
 

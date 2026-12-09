@@ -1526,3 +1526,15 @@ Each site below matched only through a `volatile` or `_ReadWriteBarrier`; the pl
   0x0075CB30 reads field 3 through GetPlotStruct in line) are in the next run. A header inline is listed where its
   header is included, so it would not sit between those functions; an inline defined at that place in the unit of
   its callers would. Such a copy is evidence about the unit's extent, not a reason for a header body.
+
+## One definition for a body repeated per unit (round tc20, 2026-12-08)
+
+- **A polymorphic base whose vftable only its destructor stores had an inline constructor.** Messages::Private::
+  MessageHandler's vftable 0x00AE8910 has one reference in the exe, the store in its scalar deleting destructor
+  0x006A4D30; no function stores it as a constructor would, so there is no out-of-line constructor anywhere and every
+  derived constructor (the MemberFunctionMessageHandler<...> handlers) expanded the base's, VC8 dropping the base
+  vftable store the derived one overwrites. Before choosing between "header inline" and "one unit" for a constructor
+  of a class with a vftable, count the vftable's references: a constructor that was ever emitted leaves one. Its 52
+  per-unit `inline` copies became one in-class `{}` in the header: all 58 includers keep every function's bytes
+  (5,891 annotated, the unannotated bodies unit_vs_exe compares unchanged), so an empty body moved from a unit-level
+  `inline` definition to the class body changes neither codegen nor the declaration-count ties of these units.

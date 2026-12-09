@@ -309,10 +309,6 @@ struct DragPoint : Input::AxisPoint
 };
 
 // Handler_0x0070D9A0 specialization (FocusCameraOnObject)
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 #undef GameModeData
 
 extern LodManager g_lodManager;

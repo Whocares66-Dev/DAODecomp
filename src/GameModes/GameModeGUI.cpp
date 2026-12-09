@@ -41,10 +41,6 @@ Messages::ClassInfo FindAbilityChainsMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GameModeGUI::s_classInfo = {-1, 0};
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern LodManager g_lodManager;
 
 #include "GameMode.h"

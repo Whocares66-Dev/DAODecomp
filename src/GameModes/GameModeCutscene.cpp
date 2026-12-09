@@ -66,10 +66,6 @@ extern CClientOptions *g_ClientOptions;
 
 Messages::ClassInfo GameModeCutscene::s_classInfo = {-1, 0};
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // The names below are the caller's temporaries, built from the literals at the
 // call.
 static inline void CopyCameraXYZ(float *dst, const Math::Vector4f &src)

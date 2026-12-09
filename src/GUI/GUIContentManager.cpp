@@ -24,10 +24,6 @@ Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
 #include "GoToRedeemCodeMessage.h"
 #include "GUIPRCDialogResultMessage.h"
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern CClientExoApp *g_clientExoApp;
 
 class PRCInstalledContent;

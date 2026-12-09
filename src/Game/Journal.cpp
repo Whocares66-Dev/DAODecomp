@@ -106,10 +106,6 @@ inline __declspec(noinline) ECBase::ECDynArray<CodexEntry *> *SmartData::Attribu
     return &this->value;
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 typedef Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > PlotDestinations;
 
 static inline unsigned ObjectIdOf(CCObject *object)

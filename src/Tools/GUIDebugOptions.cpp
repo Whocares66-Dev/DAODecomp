@@ -34,10 +34,6 @@ inline SmartData::InternalStorage<ECBase::ECDynArray<unsigned int> >::InternalSt
 {
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 bool GUI::GUIDebugOptions::HandleMessage(const TestMessage &)
 {
     return true;

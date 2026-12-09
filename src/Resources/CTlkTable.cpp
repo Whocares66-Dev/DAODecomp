@@ -28,10 +28,6 @@ extern const unsigned int DAT_00AF046C;
 
 extern CTlkTable *g_tlkTable;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 inline Messages::ClassInfo *CTlkTable::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(Messages::MessageObserver::StaticClassInfo())

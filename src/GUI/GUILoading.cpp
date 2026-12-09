@@ -11,10 +11,6 @@
 #include "SmartData/TokenManager.h"
 #include <string.h>
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 #include "GUI/GUICustomLoading.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUILoading.h"

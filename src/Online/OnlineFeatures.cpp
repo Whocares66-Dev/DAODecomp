@@ -436,10 +436,6 @@ static inline AddInRecord &UncheckedRecord(ECBase::ECDynArray<AddInRecord> &arr,
 }
 
 } // namespace
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // FUNCTION: 0x00474290
 OnlineFeatures::Achievement::Achievement()
 {

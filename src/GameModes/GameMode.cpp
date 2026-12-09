@@ -37,10 +37,6 @@ Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
 extern LodManager g_lodManager;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 class GameModeController;
 
 class CameraRig;

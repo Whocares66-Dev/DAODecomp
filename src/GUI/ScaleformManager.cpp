@@ -92,10 +92,6 @@ ClassInfo StopMovieMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo PlayMovieMessage::s_classInfo = {-1, 0};
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 
 // Out of line in the exe: the result pairs' constructor (0x005389F0).

@@ -60,10 +60,6 @@ inline Resources::~Resources()
     Release();
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern CRules *g_rules;
 
 extern CClientExoApp *g_clientExoApp;

@@ -13,10 +13,6 @@
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 template <>
 int SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>::Get() const;

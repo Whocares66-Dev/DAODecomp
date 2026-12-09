@@ -57,10 +57,6 @@ bool __cdecl IsAnyShot(GUI::GUIScreenshotInfo *)
     return true;
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern template class std::map<ECBase::ECString, ECBase::ECString>;
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CommMessageFactoryMap;

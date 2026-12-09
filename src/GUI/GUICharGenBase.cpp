@@ -39,10 +39,6 @@
 #include "Messages/DataStream.h"
 #include "PerformAbilityMessage.h"
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 namespace GUI
 {
 // The inherited declaration returns int, but this override leaves EAX

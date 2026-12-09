@@ -202,10 +202,6 @@ float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
 
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // FUNCTION: 0x00642BA0
 SaveGame::SaveGame() : timestamp(0), fileBuffer(0), fileSize(0), saveFile(0), metaFile(0)
 {

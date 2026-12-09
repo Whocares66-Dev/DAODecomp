@@ -72,10 +72,6 @@ __declspec(noinline) inline std::vector<SmartData::Attribute<int> >::size_type s
     return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // The array attributes' value address (folded out of line at 0x00403C70,
 // this+0xC): the handler reads each array once per loop, so its body is in this
 // unit.

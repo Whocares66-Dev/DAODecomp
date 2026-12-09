@@ -200,10 +200,6 @@ ECBase::ECString *HideBookBackMessage::GetName()
     return &s_name;
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // FUNCTION: 0x00717090
 void GUI::GUIBookback::Close()
 {

@@ -16,10 +16,6 @@
 
 extern CClientExoApp *g_clientExoApp;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 Messages::ClassInfo ScriptDialogResultMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUIPopupLayer::s_classInfo = {-1, 0};

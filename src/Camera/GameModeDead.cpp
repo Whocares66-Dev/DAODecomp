@@ -20,10 +20,6 @@ extern CClientExoApp *g_clientExoApp;
 
 Messages::ClassInfo GameModeDead::s_classInfo = {-1, 0};
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // FUNCTION: 0x0076DFE0
 GameModeDead::~GameModeDead()
 {

@@ -24,10 +24,6 @@
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 Messages::ClassInfo CharGenSelectLevelupClassMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
