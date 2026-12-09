@@ -19,14 +19,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-template <> inline FxArray<FxFaceGraphNode *>::~FxArray()
-{
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
 template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
 {
     ReserveWordArray(*this, length);
@@ -65,18 +57,6 @@ void(__cdecl *PTR_NoOp_00C1C088)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreF
 void(__cdecl *PTR_NoOp_00C1C08C)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
 
 void(__cdecl *PTR_NoOp_00C1C090)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
-
-template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
-{
-}
-
-template <> inline FxArray<float>::~FxArray()
-{
-    FxFree(data, capacity * sizeof(float));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
 
 FxObject *FUN_00A15080(); // FxBonePoseNode's create function
 FxObject *FUN_00A17F60(); // FxMorphTargetNode's

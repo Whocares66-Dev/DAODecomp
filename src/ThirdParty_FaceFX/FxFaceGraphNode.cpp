@@ -32,14 +32,6 @@ template <class T> static inline void SerializeGraphElement(T *node, FxArchive &
 
 void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty *);
 
-template <> inline FxArray<FxFaceGraphNode *>::~FxArray()
-{
-    FxFree(data, capacity * sizeof(FxFaceGraphNode *));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
 extern FxClass *g_fxNamedObjectClass;
 
 FxClass *g_fxFaceGraphNodeClass;
@@ -357,13 +349,6 @@ void FxFaceGraphNode::AddUserProperty(const FxFaceGraphNodeUserProperty &propert
 {
     if (FindUserProperty(property.name) == static_cast<unsigned int>(-1))
         userProperties.PushBack(property);
-}
-
-template <> inline FxArray<FxFaceGraphNode *>::FxArray(unsigned int length)
-{
-    data = length ? static_cast<FxFaceGraphNode **>(FxAlloc(length * sizeof(FxFaceGraphNode *))) : 0;
-    capacity = length;
-    count = 0;
 }
 
 // FUNCTION: 0x00A14790

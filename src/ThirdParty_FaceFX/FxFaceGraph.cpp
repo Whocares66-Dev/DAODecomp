@@ -25,14 +25,6 @@ template <> inline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length)
 
 void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last);
 
-template <> inline FxArray<FxFaceGraphNode *>::~FxArray()
-{
-    FxFree(data, capacity * sizeof(FxFaceGraphNode *));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
 // This copy folds with the dword-array copy at 0x00A156C0. Keep it visible to
 // VC8 so PushBack's callers can retain the known contents of a temporary group.
 template <> __declspec(noinline) FxArray<FxFaceGraphNode *>::FxArray(const FxArray &source)
@@ -66,16 +58,6 @@ FxClass *g_fxFaceGraphClass;
 int FxFaceGraph::FindNodeTypeIndex(FxClass *key)
 {
     return FindNodeType(key);
-}
-
-template <> inline FxArray<FxFaceGraphNode *>::FxArray(unsigned int length)
-{
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxFaceGraphNode **>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
 }
 
 
