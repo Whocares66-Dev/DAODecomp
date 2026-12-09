@@ -1149,3 +1149,64 @@ temporary of the array's own storage type, not through separate locals:
   value from each arm, a plain inner loop) reproduces every byte of the exe but four once the -1 is put off, and
   differs by 437 bytes as compiled; twelve statement orders, 24 argument orders, the out-pointer body, other element
   accessors and loop forms do not change the decision.
+
+## Forced loads, stores and orders that were plain source (round tc19, 2026-12-08)
+
+Volatile casts, volatile locals and compiler barriers removed from the rendering units, and what the exe had instead:
+- **A dead `mov dword ptr [esp+N], 0` in a function that copy-constructs into a caller's pointer and returns it is a
+  class returned by value.** VC8 keeps the store of the hidden return's construction flag even when nothing reads
+  it. Object::GetModelNameCopy 0x00543440 is `ECString GetModelNameCopy() { return blueprint.Get()->name; }` and
+  Renderer::GetTargetTexture 0x0045AD90 is `SynchSafePointer<Texture> GetTargetTexture() { return synch14; }` (the
+  copy constructor's inline `CopyFrom`); a `volatile int dummy = 0;` and an explicit `ECString *out` parameter had
+  stood in for them. Both are virtuals; the slot does not move.
+- **An early `return r;` inside the `if` folds the other exit's load.** Material::Validate 0x00503240 reloads the flag
+  on the false path (`mov al,[esi+0x38]`) and returns the loop result from a register on the true one: one exit after
+  the `if`, `if (isValid) { ... isValid = r; } return isValid;`.
+- **A tail call the exe does not make can be a named result.** SpeedTreeForest::AddInstance 0x005370A0 calls
+  `push_back` and returns (`call; pop; pop; ret 4`): `SpeedTreeModel *model = instance->model; ModelGroup *group =
+  GetModelGroup(model); group->instances.push_back(instance);`. As one expression VC8 makes it a `jmp`; with only
+  `group` named it is a call but `model` goes to eax instead of the dead `instance` register (2 bytes). The `__restrict`
+  parameter, the `&instance` alias and the barrier are gone.
+- **A walk over an address-taken range pair** is the plain `for (arr.GetRange(&begin, &end); begin < end; ++begin)`
+  also where a hand-rotated loop with `goto` and a barrier stood (SpeedTree::DrawFadedInstances 0x00534CF0: the exe's
+  separate range guard and latch compare are VC8's own rotation of that loop).
+- **A `movaps` member store kept ahead of the next statement's vftable load** is `_mm_store_ps(&member.x, v)`:
+  assigned through `.v` (`animationScale.v = source->animationScale.v`) VC8 hoists `mov eax,[esi]; mov edx,[eax+0x94]`
+  above the store (Object::TakeOverFrom 0x0054E180).
+- **A member vector reset before a run of pointer/int resets keeps its float stores together when it goes through the
+  plain inline setter** (`SetVector3(translation, 0.0f, 0.0f, 0.0f); vertexStream = 0; ...`, Morph::NodeInfo::Release
+  0x00569500); `translation.z = translation.y = translation.x = 0.0f` lets VC8 move the integer stores between the
+  `fst`s. Five volatile stores had pinned the order (the "own store group" rule of the tc16 section).
+- **A function that differs from a matched sibling only in being written out by hand is written as the sibling.**
+  CSpeedTreeWind::WindInstance::GetRockAngles 0x00A56410 matches as GetRustleAngles is written,
+  `AtFloat(leafRock.Values(), 0)` for the source; the open-coded ternary needed a barrier.
+- **A member tested in memory and loaded again for two uses in the block** (`cmp [edi+0xf0],ebx; ...; mov
+  eax,[edi+0xf0]`; the tc13 MovementPath shape) took a barrier in IGraphicsInternal::DisplayMovies 0x00528640; a
+  reference declared in the tested block and used for both uses, `Renderer::ScaleformRenderer *const &scaleform =
+  fieldF0; scaleform->renderingToScreen = false; scaleform->BeginFrame();`, gives it.
+- **A function-local static that the exe treats as an external variable has external linkage.** The light angle
+  limit 0x00BF2090 of ShadowMaps::SetLightDirection 0x00452A90 is loaded right after the first `Normalized` call and
+  spilled across `acos`, as a load that a call may change must be; and RenderScene 0x00527E10 stores the scene to
+  0x00C31684 after the `scene58` store has been scheduled early. Both bodies are byte-exact with a namespace-scope
+  `float s_lightAngleLimit = 0.6f;` / `Graphics::ISceneInstance *s_lastRenderedScene;` (a file `static` or a local
+  static gives the volatile-less code: the load sunk to the compare, 409 bytes; the store order, 10). The address
+  library names both as function-local statics, so their volatiles stay until it renames them.
+Kept (best plain form, what differs): ObjectNode::ApplyMorph 0x0055EC80 (the exe reloads `blueprint` after the
+`movaps` store and copies the rotation through the reloaded pointer; direct reads, a named copy, `_mm_store_ps` and
+plain inline copy helpers give 46..146); ObjectNodeCloth::UploadSimulationResults 0x00564300 (one turn of the
+scratch rotation, ecx for edx, in both shadow-copy blocks: 24 whatever the helper's argument form or the driver
+chain); ObjectNodeMeshBlueprint::Instantiate 0x0057D010 (`node->SetRenderFlag(0x400, true)` gives the exe's `lea
+ecx,[ebp+0x180]` first but spills `node`, 945; open-coded without the barrier 14); ObjectNodeMeshBlueprint::
+ObjectNodeMeshBlueprint 0x0057D7D0 (the tint's fourth word stored early; `memcpy` 63, a 4-float constructor 296);
+LightManagerDefault::LightManagerDefault 0x00464BE0 (`SetXYZ` for the four vectors: 24, `useLightSubsets` and the `d`
+setup scheduled into the float stores); AtmosphereSky::SetDefaults 0x0055C910 (statement orders around the `memcpy`
+of `v160`: 30..76); MaterialStateOverride::Apply 0x004F5720 (MaterialPassStateArray::GetDword_0x0's body is in the
+unit, so VC8 sinks the call below the count test; plain loops 15..26); D3DSwapChain::SaveToFile 0x00879750 (the
+region rectangle: seven statement orders including the sibling branch's `region.width += region.x`, 46..554);
+SelectionBox::CreateGraphics 0x00555000 (the exe's frame is 16 bytes larger; the stream entry declared ahead of the
+string temporary does not give it, 30); IPartitionUmbraCommander::command 0x004552A0 (`this` in ebx: 18 for every
+form of the flag test); IGraphicsInternal::DrawGuiMovies 0x005287B0 (the iterator test's volatile: 187);
+Object::GetMemoryFootprint 0x00548000 (its three switch-arm barriers keep four calls of 0x0050F210 from being merged:
+four different classes' GetMemoryFootprint folded by the linker, one address library name); ObjectNodeLookup
+0x00548A70 (`operator[]`, `CheckedAt`, `ElementAt`, `GetOrDefault`, `begin() + i`: 280..434); Object::AddMorphTargets
+0x0054EE40 (556..819).
