@@ -260,19 +260,6 @@ static __forceinline const wchar_t *GffString(const char *base, int offset)
     return reinterpret_cast<const wchar_t *>(base + offset + sizeof(unsigned int));
 }
 
-// The converted image becomes the view; a buffer that is not a GFF image is freed again.
-static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, unsigned int size, bool written)
-{
-    image = Gff4::ImageView(data, size);
-    Gff4::FileHeader *buffer = image.data;
-    if (written && image.HasGff4Header())
-        return true;
-    if (buffer)
-        ::operator delete(buffer);
-    return false;
-}
-
-// NONMATCHING: 32 bytes differ; exact size; the scratch registers after the WriteGff call are rotated by one (the converted size in ecx, exe edx) and two independent instructions swapped
 // FUNCTION: 0x0080ECF0
 bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName,
                                                 ECBase::ECDynArray<ECBase::ECString> *nodeNames,
@@ -302,8 +289,15 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
             {
                 builder.AnimationTreeBuilder::LinkParents();
                 bool written = builder.WriteGff(&converted, &convertedSize, 0x20204350) != 0;
-                if (!SetConvertedImage(image, converted, convertedSize, written))
+                image.data = static_cast<Gff4::FileHeader *>(converted);
+                image.size = convertedSize;
+                bool valid = written && image.IsValid();
+                if (!valid)
+                {
+                    if (converted)
+                        ::operator delete(converted);
                     return false;
+                }
             }
             else
             {
@@ -546,7 +540,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
                 unsigned int outSize = 0;
                 builder.WriteGff(&outData, &outSize, 0x20204350);
                 Gff4::ImageView view(outData, outSize);
-                if (view.HasGff4Header())
+                if (view.IsValid())
                 {
                     Gff4::StructReader reader;
                     view.GetRootStructReader(&reader);

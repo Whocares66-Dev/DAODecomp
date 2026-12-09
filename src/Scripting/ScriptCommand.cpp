@@ -15792,7 +15792,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
         int size = res.Size();
         view.data = (Gff4::FileHeader *)res.Data();
         view.size = size;
-        if (view.HasGff4Header())
+        if (view.IsValid())
         {
             if (EclipseGame::Get()->f208 != 0)
             {
