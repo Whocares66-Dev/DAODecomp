@@ -3315,28 +3315,7 @@ SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroupAt(unsigned index)
 }
 
 } // namespace GraphicsStructures
-// Vector3::Normalized is a header inline the exe calls out of line (0x00451A30 lies among its first user's functions),
-// so its callers see its body: GrowBoundsByInstance keeps the sphere's centre across the call (the sum's last addps
-// reads it from the local) because the body writes only through `out`.
-inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
-}
-
+// NONMATCHING: 262 bytes differ; the sphere centre is loaded into xmm1 before the &sum push instead of folded into the second addps (3 bytes longer), later rows shifted
 // FUNCTION: 0x00532120
 void GraphicsStructures::SpeedTreeForest::GrowBoundsByInstance(SpeedTreeInstance *inst)
 {

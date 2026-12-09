@@ -7094,12 +7094,6 @@ template <> inline FollowerMap::~WStringMap()
 {
 }
 
-// The x, y, z of a 16-byte vector as the 3-vector the Vector3 functions take.
-static __forceinline Vector3 &AsVector3(Math::Vector4f &v)
-{
-    return reinterpret_cast<Vector3 &>(v);
-}
-
 // FUNCTION: 0x007E10A0
 CutscenePlayer::~CutscenePlayer()
 {
@@ -7147,19 +7141,23 @@ CutscenePlayer::~CutscenePlayer()
                         Math::Vector4f facing;
                         facing.v = object->orientation.v;
                         Math::Vector4f oldPosition;
-                        AsVector3(oldPosition).CopyXYZ(&record.position);
-                        if (Vector3::Equals(&AsVector3(position), &AsVector3(oldPosition)))
+                        reinterpret_cast<Vector3 &>(oldPosition).CopyXYZ(&record.position);
+                        if (Vector3::Equals(reinterpret_cast<const Vector3 *>(&position),
+                                            reinterpret_cast<const Vector3 *>(&oldPosition)))
                         {
                             Math::Vector4f oldFacing;
-                            AsVector3(oldFacing).CopyXYZ(&record.facing);
-                            if (Vector3::Equals(&AsVector3(facing), &AsVector3(oldFacing)))
+                            reinterpret_cast<Vector3 &>(oldFacing).CopyXYZ(&record.facing);
+                            if (Vector3::Equals(reinterpret_cast<const Vector3 *>(&facing),
+                                                reinterpret_cast<const Vector3 *>(&oldFacing)))
                             {
                                 Math::Vector4f finalPos;
-                                AsVector3(finalPos).CopyXYZ(&record.finalPos);
+                                reinterpret_cast<Vector3 &>(finalPos).CopyXYZ(&record.finalPos);
                                 Math::Vector4f rotated;
-                                position.v = _mm_add_ps(
-                                    stagePosition.v,
-                                    Quaternion::RotateVector(&rotated, &stageOrientation, &AsVector3(finalPos))->v);
+                                position.v =
+                                    _mm_add_ps(stagePosition.v,
+                                               Quaternion::RotateVector(&rotated, &stageOrientation,
+                                                                        reinterpret_cast<const Vector3 *>(&finalPos))
+                                                   ->v);
                                 Quaternion orientation;
                                 Quaternion::Multiply(&orientation, stageOrientation, record.finalOri);
                                 Math::Vector4f forward;
@@ -7167,7 +7165,9 @@ CutscenePlayer::~CutscenePlayer()
                                 forward.y = 1.0f;
                                 forward.z = 0.0f;
                                 Math::Vector4f turned;
-                                facing.v = Quaternion::RotateVector(&turned, &orientation, &AsVector3(forward))->v;
+                                facing.v = Quaternion::RotateVector(&turned, &orientation,
+                                                                    reinterpret_cast<const Vector3 *>(&forward))
+                                               ->v;
                                 facing.z = 0.0f;
                                 Math::Vector4f normalized;
                                 facing.v = Vector3::Normalized(&normalized, &facing)->v;
@@ -7186,10 +7186,10 @@ CutscenePlayer::~CutscenePlayer()
                     else
                     {
                         Math::Vector4f restorePosition;
-                        AsVector3(restorePosition).CopyXYZ(&record.position);
+                        reinterpret_cast<Vector3 &>(restorePosition).CopyXYZ(&record.position);
                         object->SetPosition(&restorePosition, true);
                         Math::Vector4f restoreFacing;
-                        AsVector3(restoreFacing).CopyXYZ(&record.facing);
+                        reinterpret_cast<Vector3 &>(restoreFacing).CopyXYZ(&record.facing);
                         object->SetOrientation(&restoreFacing);
                     }
                 restored:
@@ -7197,14 +7197,15 @@ CutscenePlayer::~CutscenePlayer()
                     if (placeable)
                     {
                         Math::Vector4f placePosition;
-                        AsVector3(placePosition).CopyXYZ(&record.position);
+                        reinterpret_cast<Vector3 &>(placePosition).CopyXYZ(&record.position);
                         placeable->CCObject::GetCurrentModel()->SetPlaceXYZ(&placePosition.x);
                         Math::Vector4f pitchFacing;
-                        AsVector3(pitchFacing).CopyXYZ(&record.facing);
+                        reinterpret_cast<Vector3 &>(pitchFacing).CopyXYZ(&record.facing);
                         Math::Vector4f yawFacing;
-                        AsVector3(yawFacing).CopyXYZ(&record.facing);
+                        reinterpret_cast<Vector3 &>(yawFacing).CopyXYZ(&record.facing);
                         placeable->CCObject::GetCurrentModel()->SetOrientation(&Quaternion::FromYawPitchRoll(
-                            Vector3::ToAngle(AsVector3(yawFacing)), Vector3::Elevation(&AsVector3(pitchFacing)), 0.0f));
+                            Vector3::ToAngle(reinterpret_cast<const Vector3 &>(yawFacing)),
+                            Vector3::Elevation(reinterpret_cast<const Vector3 *>(&pitchFacing)), 0.0f));
                         placeable->CCObject::GetCurrentModel()
                             ->AsAnimatable()
                             ->RemoveAllAnimationTrees();

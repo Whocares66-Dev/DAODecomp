@@ -957,8 +957,9 @@ unknown function. Each answers one question (is the body seen at all, does the a
   AgeMapKey.cpp, ObjectNodeEmitter.cpp and SpawnVolumeSphere.cpp; five other files only carry an unused `extern`).
 ## Callee bodies the unit really saw, overlays that pinned an order, bool tests (round tc17, 2026-12-08)
 
-Three registered NONMATCHING functions matched from plainer source than they had; in each the hack or the recorded
-explanation was standing in for something simpler.
+One registered NONMATCHING function matched from plainer source than it had and two more have their cause found (one
+waits for a fold in the address library, one for two callers of a header inline to be rewritten); in each the hack
+or the recorded explanation was standing in for something simpler.
 
 - **A read of an address-taken local survives a call whose body the unit sees.** SpeedTreeForest::
   GrowBoundsByInstance 0x00532120: the exe's `addps xmm0,[sphere centre]` after `Vector3::Normalized(&dir, &delta)`
@@ -968,7 +969,13 @@ explanation was standing in for something simpler.
   `Sphere()`, `Set` and `operator=` at once (each alone changes nothing), and those are three ordinary functions of
   another unit. The callee that mattered is the one between the two reads: 0x00451A30 lies among ShadowMaps'
   functions in the GOG build and elsewhere in the EA build, so it is a header inline called out of line, and its
-  callers see the body (it writes only through `out`). So when a function seems to need several callees declared
+  callers see the body (it writes only through `out`). One body in `Math/Vector3f.h` (both pointer forms, plain
+  `inline`, the per-unit copies deleted) was measured over the header's 221 includers: VC8 calls it out of line
+  everywhere by itself and every function keeps its status except CCCreature::PushAside 0x006AC0A0 (its locals are
+  shaped for a hidden callee: 37 bytes, best visible-body form 18, the frame 0x10 larger) and Pathfinder::
+  CanWalkStraight 0x00A4BB80 (two loads swap, 4 bytes). Until those two are rewritten the header keeps the
+  declarations, the seven older unit copies stay and GrowBoundsByInstance stays registered. So when a
+  function seems to need several callees declared
   with more knowledge than their unit could give, look at the calls between the two accesses that differ and check
   each callee's kind (GOG against EA address of its neighbours) before anything else.
 - **An overlay struct of locals pins the slot order, also where VC8 would have chosen the exe's.**
@@ -978,26 +985,33 @@ explanation was standing in for something simpler.
   declaration orders). The ties among equal reference counts are VC8's own, but they are a function of the real
   locals; an overlay changes the counts (one object, many references). The slot order also showed the type: the
   3-vectors must be 16-byte objects (`Math::Vector4f`); as 12-byte `Vector3` locals the function is 1248 bytes off,
-  as `__declspec(align(16)) Vector3` 422, because size enters the order. Remove all of a function's overlays
-  together before recording a slot tie.
+  as `__declspec(align(16)) Vector3` 422, and any single one of them as `Vector3` 10 to 1153, because size enters
+  the order. So the objects the 3-vector functions (`CopyXYZ`, `Equals`, `RotateVector`, `ToAngle`) work on here are
+  16 bytes; our 12-byte `Vector3` parameter types need a cast at each such call until the vector types are settled.
+  Remove all of a function's overlays together before recording a slot tie.
 - **`bool f() { return a && b && c && d; }` returns through `mov eax,1` / `xor eax,eax`.** A callee that sets the
   full register while every caller tests `al` is a plain `bool` function, not an `int` one with a cast at each
   caller: Gff4::ImageView::HasGff4Header 0x00A38EA0 (seven callers, five casts gone).
-- **One body among a unit's ordinary functions, other units' callers that behave as if they saw it.** 0x00A38EA0
-  sits between AnimClip's functions in both builds (an ordinary function there; AnimClip's own two callers call it
-  where a visible inline would be expanded), and it is byte for byte the validity test the other units expand in
-  line (`ImageView::IsValid`). The five callers outside AnimClip.cpp are that inline's out-of-line copies, folded
-  with AnimClip's function by the linker, and they see the body. AnimationManager::ListTreeClips 0x0080ECF0 shows
-  it: with the body visible the converted buffer is read once into esi and is still valid after the call, so the
-  source reads the variable twice (`image.data = converted; ... if (converted) delete converted;`); with the body
-  hidden a named copy is needed and VC8 splits it (`mov ecx,[m]; mov [x],ecx; mov esi,ecx`) or, for a whole-struct
-  assignment from a constructor temporary, takes one more turn of the scratch-register rotation (the 32 bytes).
-  Until the address library records the fold, the unit carries the body as an `inline __declspec(noinline)` copy.
+- **One body among a unit's ordinary functions, other units' callers that behave as callers of an inline.**
+  0x00A38EA0 sits between AnimClip's functions in both builds and is an ordinary function there: AnimClip's two
+  callers keep values in ecx/edx across the call (`xor dl,dl; call`), which VC8 does only for a non-inline body
+  compiled earlier in the unit (an in-class or `inline __declspec(noinline)` body in the header loses both, 136 and
+  more bytes). It is also byte for byte the validity test the other units expand in line (`ImageView::IsValid`), and
+  the callers outside the animation library behave as callers of that inline: written with `IsValid()` (plain
+  in-class inline) AnimationManager::ListTreeClips 0x0080ECF0, GetTree 0x0080F980, LoadModuleResources 0x005FCE80
+  and LOADCUTSCENE 0x0066D230 are all 0 bytes off, VC8 choosing by itself to call it where the exe calls and to
+  expand it at ListTreeClips' first test; only the call target's name differs. AnimBase::CacheClipGad 0x00A60010,
+  in the library, is 97 bytes off that way: it calls the ordinary function. So two source functions with one body
+  were folded by the linker. One exe address has one name here, so until the address library records the fold the
+  outside callers keep calling the declared-only function and ListTreeClips stays registered (32 bytes: with the
+  body hidden the converted buffer needs a named copy across the call, which VC8 splits into `mov ecx,[m]; mov
+  [x],ecx; mov esi,ecx`, or one more turn of the scratch-register rotation for a whole-struct assignment). A
+  private copy of the body in the caller's unit makes it match and is not a fix: two definitions of one function.
 - **Where the failure block of a two-part test sits.** `bool valid = a && f(); if (!valid) { cleanup; return false;
   }` keeps the block in line right after the test (success jumps over it, later failures jump back into its tail);
   `if (!a || !f()) { cleanup; return false; }`, the same test in an empty-then `if/else` and a `do { if (ok) break;
-  ... } while (false)` move the block out of line to the next break in the code (259 bytes in ListTreeClips);
-  reusing the function's `result` for the flag is the same as the named bool.
+  ... } while (false)` move the block out of line to the next break in the code (259 bytes in ListTreeClips, measured
+  with the callee's body visible); reusing the function's `result` for the flag is the same as the named bool.
 - Measured, not solved: ObjectNodeMeshBlueprint::ApplyMorph 0x0057D940's first duplicate-flag loop written plainly
   in the function is the exe's size only when the last flag read comes before the w copy, and 16 bytes shorter in
   the exe's statement order, because VC8 then carries the array's count and data in ecx/edx over the back edge;

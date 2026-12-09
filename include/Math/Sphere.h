@@ -14,6 +14,8 @@ __declspec(align(16)) class Sphere
     // Out of line (0x004D4F40) and plain: a caller cannot tell whether the constructor keeps `this`, so a local
     // sphere counts as live to the end of its scope. The unused local of the ribbon's Fill (0x005850E0 /
     // 0x00585940) gets its stack slot from that; declared noalias it is packed above the call temporaries.
+    // GrowBoundsByInstance 0x00532120 (NONMATCHING, 3 bytes longer) does not need more knowledge of this
+    // constructor: it needs the body of Vector3::Normalized, called between its two reads of the local sphere.
     Sphere();
     void SetCenterRadius(const void *centerRadius);
     __declspec(noalias) void Set(const __m128 *c, const float *r);

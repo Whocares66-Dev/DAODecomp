@@ -11,9 +11,9 @@ class ImageView
   public:
     StructReader *GetRootStructReader(StructReader *out);
     TemplateView *GetTemplateView(TemplateView *out, unsigned int index);
-    // 0x00A38EA0, among AnimClip's functions: the same test as IsValid, which the other units expand. Its callers
-    // outside AnimClip.cpp see the body (ListTreeClips 0x0080ECF0 keeps the converted buffer in a register across
-    // the call): they are IsValid's out-of-line copies, folded with this one by the linker.
+    // 0x00A38EA0, an ordinary function among AnimClip's (its two callers there rely on the registers it leaves
+    // alone). It is the same test as IsValid: the callers in other units behave as callers of that inline's
+    // out-of-line copy do (ListTreeClips 0x0080ECF0), which the linker would have folded with this function.
     bool HasGff4Header() const;
     ImageView()
     {

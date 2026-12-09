@@ -260,13 +260,19 @@ static __forceinline const wchar_t *GffString(const char *base, int offset)
     return reinterpret_cast<const wchar_t *>(base + offset + sizeof(unsigned int));
 }
 
-// Gff4::ImageView::HasGff4Header (0x00A38EA0) is the header's inline validity test called out of line: this unit's
-// callers see its body, so ListTreeClips keeps the converted buffer in esi across the call.
-inline __declspec(noinline) bool Gff4::ImageView::HasGff4Header() const
+// The converted image becomes the view; a buffer that is not a GFF image is freed again.
+static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, unsigned int size, bool written)
 {
-    return data != 0 && size > 0x1c && data->magic == 0x20464647 && data->version == 0x302e3456;
+    image = Gff4::ImageView(data, size);
+    Gff4::FileHeader *buffer = image.data;
+    if (written && image.HasGff4Header())
+        return true;
+    if (buffer)
+        ::operator delete(buffer);
+    return false;
 }
 
+// NONMATCHING: 32 bytes differ; exact size; the scratch registers after the WriteGff call are rotated by one (the converted size in ecx, exe edx) and two independent instructions swapped
 // FUNCTION: 0x0080ECF0
 bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName,
                                                 ECBase::ECDynArray<ECBase::ECString> *nodeNames,
@@ -296,15 +302,8 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
             {
                 builder.AnimationTreeBuilder::LinkParents();
                 bool written = builder.WriteGff(&converted, &convertedSize, 0x20204350) != 0;
-                image.data = static_cast<Gff4::FileHeader *>(converted);
-                image.size = convertedSize;
-                bool valid = written && image.HasGff4Header();
-                if (!valid)
-                {
-                    if (converted)
-                        ::operator delete(converted);
+                if (!SetConvertedImage(image, converted, convertedSize, written))
                     return false;
-                }
             }
             else
             {
