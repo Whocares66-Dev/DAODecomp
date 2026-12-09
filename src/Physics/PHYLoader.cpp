@@ -821,25 +821,22 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
         part->SetObjectVolume(state.volume);
     }
 
-    union {
-        Gff4::ListPtr listRef;
-        Gff4::GenericRef genericRef;
-    } ref;
-    reader->GetListPtrById(&ref.listRef, 6999);
-    const unsigned *list = ref.listRef.list;
-    const unsigned count = ref.listRef.Count();
+    Gff4::ListPtr listRef;
+    reader->GetListPtrById(&listRef, 6999);
+    const unsigned *list = listRef.list;
+    const unsigned count = listRef.Count();
     _WriteBarrier();
     if (count > 0)
     {
-        const unsigned imageSize = ref.listRef.imageSize;
-        Block *block = ref.listRef.block;
+        const unsigned imageSize = listRef.imageSize;
+        Block *block = listRef.block;
         const unsigned *offsetWord = list + 2;
         state.remaining = count;
         do
         {
-            ref.genericRef = Gff4::MakeRef(block, imageSize, *offsetWord, offsetWord[-1]);
+            Gff4::GenericRef childRef = Gff4::MakeRef(block, imageSize, *offsetWord, offsetWord[-1]);
             Gff4::StructReader child;
-            ref.genericRef.GetStructReader(&child);
+            childRef.GetStructReader(&child);
             Gff4::TemplateView view;
             const int label = child.GetTemplateView(&view)->GetLabel();
             if (label == 0x65646f6e || label == 0x6868736d)
