@@ -9,7 +9,8 @@ import classdb
 
 # an out-of-line definition starting at column 0: `[template<...>] [specifiers] Ret A::B<..>::name(`
 DEFINITION = re.compile(
-    r"^(?!\s)(?:template\s*<[^>]*>\s*)?(?:(?:inline|static|__forceinline|virtual|const|unsigned|signed)\s+)*"
+    r"^(?!\s)(?:template\s*<[^>]*>\s*)?(?:(?:inline|static|__forceinline|virtual|const|unsigned|signed"
+    r"|__declspec\s*\([^()]*\))\s+)*"
     r"[\w:<>,\s\*&]*?\b((?:\w+(?:<[^<>()]*>)?::)+~?\w+)\s*\(",
     re.M,
 )
@@ -46,7 +47,7 @@ def _parameter(text):
         elif ch == "=" and depth == 0:
             text = text[:i]
             break
-    tokens = re.findall(r"::|\w+|[^\w\s]", text)
+    tokens = re.findall(r"::|\w+|[^\w\s]", _spelling(text))
     # a global qualifier `::T` names the same type as `T`
     tokens = [t for i, t in enumerate(tokens) if t != "::" or (i and re.match(r"\w|>", tokens[i - 1])
                                                                 and tokens[i - 1] not in _TYPE_WORDS)]
@@ -75,6 +76,12 @@ def signature(params, tail):
     return "(%s)%s" % (", ".join(types), " const" if re.match(r"\s*const(?!\w)", tail) else "")
 
 
+def _spelling(text):
+    """One spelling per type: a bare `unsigned` is `unsigned int`, whitespace collapsed."""
+    text = re.sub(r"\bunsigned\b(?!\s+(?:int|char|short|long|__int64)\b)", "unsigned int", text)
+    return re.sub(r"\s+", " ", text)
+
+
 def definitions(text):
     """{qualified name with its parameter types} of the out-of-line function bodies a .cpp text defines."""
     code = classdb.strip(text)
@@ -86,7 +93,7 @@ def definitions(text):
         body = code.find("{", close)
         semi = code.find(";", close)
         if body != -1 and (semi == -1 or body < semi):
-            names.add(m.group(1) + signature(code[m.end():close], code[close + 1:body]))
+            names.add(_spelling(m.group(1)) + signature(code[m.end():close], code[close + 1:body]))
     return names
 
 
