@@ -508,12 +508,14 @@ void FxActorInstance::SetActor(void *value)
     {
         if (!same)
             actor->RemoveInstance(this);
-        FxChannelNodeState *old = channels.data;
-        static_cast<FxChannelNodeState *volatile &>(channels.data) = 0;
-        unsigned capacity = static_cast<volatile unsigned &>(channels.capacity);
-        channels.capacity = 0;
-        static_cast<volatile unsigned &>(channels.count) = 0;
-        FxFree(old, capacity * sizeof(*old));
+        FxArrayStorage<FxChannelNodeState> old;
+        old.data = 0;
+        old.capacity = 0;
+        old.count = 0;
+        FxSwap(channels.data, old.data);
+        FxSwap(channels.capacity, old.capacity);
+        FxSwap(channels.count, old.count);
+        FxFree(old.data, old.capacity * sizeof(FxChannelNodeState));
         actor = 0;
     }
     actor = target;
