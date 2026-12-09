@@ -4690,12 +4690,12 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
 }
 
 // FUNCTION: 0x00687410
-bool CCArea::CreatePool(const ResRef *name, unsigned int size)
+bool CCArea::CreatePool(const ResRef &name, unsigned int size)
 {
     if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING && size != 0 && size <= 50)
     {
         ECBase::ECString key;
-        name->ToString(&key);
+        name.ToString(&key);
         CreaturePoolMap &pools = creaturePools;
         if (!pools.Contains(key))
         {

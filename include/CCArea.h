@@ -179,7 +179,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                        const Math::Vector4f *position); // 0x00687830
     CCObject *CreateObjectFromTemplate(int type, const ResRef *templateRef,
                                        const Math::Vector4f *position); // 0x006861F0
-    bool CreatePool(const ResRef *name, unsigned int size);                   // 0x00687410
+    bool CreatePool(const ResRef &name, unsigned int size);                   // 0x00687410
     void CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
                            ECBase::ECDynArray<CCCreature *> *out); // 0x0073F230 (filter passed on to
                                                                    // ObjectsNearCreature as pushed)

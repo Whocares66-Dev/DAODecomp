@@ -6653,26 +6653,13 @@ int ScriptCommand::GETOBJECTBYTAG(int, int)
     return 0;
 }
 
-struct CreatePoolLocals
-{
-    char pad[3];
-    char name[0x41];
-    ECBase::ECString s;
-    __forceinline CreatePoolLocals()
-    {
-    }
-    __forceinline ~CreatePoolLocals()
-    {
-    }
-};
-
 // From src/Scripting/0x006598D0_ScriptCommand_CREATEPOOL.cpp
 // FUNCTION: 0x006598D0
 int ScriptCommand::CREATEPOOL(int, int)
 {
-    CreatePoolLocals locals;
+    ECBase::ECString resource;
     bool created = false;
-    if (g_pVirtualMachine->StackPopResource(&locals.s) == 0)
+    if (g_pVirtualMachine->StackPopResource(&resource) == 0)
         return Scripting::VMError::StackUnderflow;
     int size = 0;
     if (g_pVirtualMachine->StackPopInteger(&size) == 0)
@@ -6680,8 +6667,7 @@ int ScriptCommand::CREATEPOOL(int, int)
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        new (locals.name, CResRefPlace()) CResRef(locals.s);
-        created = area->CreatePool((const ResRef *)locals.name, size);
+        created = area->CreatePool(resource, size);
     }
     if (g_pVirtualMachine->StackPushInteger(created) == 0)
         return Scripting::VMError::StackOverflow;
