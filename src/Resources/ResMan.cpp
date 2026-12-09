@@ -144,9 +144,7 @@ bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase
                 {
                     if (!hasFilter || (int)source->name.find(*filter, 0) < 0)
                     {
-                        result =
-                            source->ListNames(names, type,
-                                              (unsigned char)(size_t)loaded, matchName);
+                        result = source->ListNames(names, type, (unsigned char)(size_t)loaded, matchName);
                     }
                     if (matchName == true)
                         break;

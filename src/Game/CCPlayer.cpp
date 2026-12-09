@@ -197,7 +197,8 @@ CCPlayer::CCPlayer(void *arg) : party(0), controlledId(-1), playerId(0), attrFlo
 }
 
 // FUNCTION: 0x0069D790
-unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct, bool async)
+unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct,
+                                                bool async)
 {
     CExoGFF *reader = 0;
     unsigned int root;

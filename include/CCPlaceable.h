@@ -73,7 +73,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual bool OnAnimationEvent(AnimationEvent *event, bool skip); // slot 46, 0x0074C360
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c);                                  // slot 50, 0x0074D030
-    virtual bool OnAnimEventAnimationDone(AnimationEvent *eventRecord);          // slot 51, 0x0074D200
+    virtual bool OnAnimEventAnimationDone(AnimationEvent *eventRecord); // slot 51, 0x0074D200
     virtual void PlayImpactSound(int weaponMaterial,
                                  Math::Vector4f *position); // slot 54, 0x0074C110
     virtual void OnAnimEventProjectileLoad();  // slot 60, 0x00751410

@@ -2399,7 +2399,8 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
 
 // From src/Game/0x006A1240_LoadWeaponAndApplyTint.cpp
 // FUNCTION: 0x006A1240
-bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, unsigned char slot, int a5, int a6)
+bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, unsigned char slot,
+                                    int a5, int a6)
 {
     bool r = false;
     if (animBase != 0 && (animBase->flags & 2) != 0)
@@ -8944,8 +8945,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
             ReloadHeldItemModel(slot);
             if (app->GetSlotBaseItem(slot) != 0xffff && app->GetSlotVariation(slot) != 0xff)
             {
-                if (!EquipWeaponModel(slot, app, anim,
-                                      CGameObject_data.Get()))
+                if (!EquipWeaponModel(slot, app, anim, CGameObject_data.Get()))
                     appearance->SetSlotGore(slot, 0.0f);
             }
             if (appearance->ForScript_GetCreatureGoreLevel() != app->ForScript_GetCreatureGoreLevel())
