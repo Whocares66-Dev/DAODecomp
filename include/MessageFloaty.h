@@ -16,7 +16,6 @@ class MessageFloaty : public Floaty
     virtual bool IsKind(int kind);
     virtual bool HasStyle(int style);
     virtual void SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration);
-    int unk4C;
     int messageStyle;
 
     __forceinline float &GetDuration()

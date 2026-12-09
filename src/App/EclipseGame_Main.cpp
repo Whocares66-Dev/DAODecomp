@@ -1424,9 +1424,8 @@ void EclipseGame::DestroyScene(Graphics::ISceneInstance *scene)
                 scenes.erase(&it);
                 if (bl)
                 {
-                    void **top = scenes.Top(&it);
-                    Graphics::ISceneInstance *v = *(Graphics::ISceneInstance *volatile *)top;
-                    g_graphics->SetCurrentScene(v);
+                    void *top = *scenes.Top(&it);
+                    g_graphics->SetCurrentScene(static_cast<Graphics::ISceneInstance *>(top));
                 }
                 break;
             }

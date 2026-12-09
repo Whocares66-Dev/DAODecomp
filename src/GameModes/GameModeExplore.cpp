@@ -1544,18 +1544,15 @@ int GameModeExplore::GetSecondaryActionKind(CCObject *object)
 }
 
 // FUNCTION: 0x0070CDA0
-void GameModeExplore::GetObjectCursorName(CCObject *volatile obj, ECBase::ECString *out)
+void GameModeExplore::GetObjectCursorName(CCObject *obj, ECBase::ECString *out)
 {
-    ECBase::ECString *str = out;
-    str->Assign(L"standard");
-    CCObject *self = obj;
-    unsigned char t = self->objectType;
+    out->Assign(L"standard");
+    unsigned char t = obj->objectType;
     if (t == 6)
     {
-        CCObject *object = self;
+        CCObject *object = obj;
         CCCreature *creature = object->GetCreature();
-        obj = (CCObject *)0x32;
-        bool down = Input::Get()->IsDown((int *)&obj);
+        bool down = INPUT_IS_DOWN(Input::Get(), 0x32);
         int action;
         if (!down)
         {
@@ -1617,12 +1614,11 @@ void GameModeExplore::GetObjectCursorName(CCObject *volatile obj, ECBase::ECStri
     }
     else if (t == 0xa)
     {
-        CCPlaceable *p = self->AsPlaceable();
+        CCPlaceable *p = obj->AsPlaceable();
         if (p->interactive != 0)
         {
             unsigned short a = (unsigned short)p->GetAction(0);
-            obj = (CCObject *)0x32;
-            bool down = Input::Get()->IsDown((int *)&obj);
+            bool down = INPUT_IS_DOWN(Input::Get(), 0x32);
             C2DASource *table;
             unsigned columnHash;
             unsigned short act;
@@ -1653,12 +1649,11 @@ void GameModeExplore::GetObjectCursorName(CCObject *volatile obj, ECBase::ECStri
                 table->GetStringByRowId(act, columnHash, out);
         }
     }
-    if (*str != L"standard")
+    if (*out != L"standard")
     {
-        obj = (CCObject *)0x49;
-        if (Input::Get()->IsDown((int *)&obj))
+        if (INPUT_IS_DOWN(Input::Get(), 0x49))
         {
-            *str = *str + L"_pressed";
+            *out = *out + L"_pressed";
         }
     }
 }

@@ -12,11 +12,7 @@ GTextureImplNode::~GTextureImplNode()
     }
     if (pNext)
     {
-        GRendererNode *prev = reinterpret_cast<GRendererNode *volatile &>(pPrev);
-        prev->pNext = (GRendererNode *&)pNext;
-        pNext->pPrev = pPrev;
-        pPrev = 0;
-        pNext = 0;
+        RemoveNode();
     }
 }
 

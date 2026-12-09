@@ -60,7 +60,6 @@ class ActionBarFloaty : public Floaty
     virtual void Init(bool announce, void *obj, unsigned int id);
     virtual bool IsKind(int kind);
     virtual void Update(float dt);
-    int pad4C;
     float lastProgress;
     bool lastProgressWasInterrupted;
 };

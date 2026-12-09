@@ -89,13 +89,13 @@ GEXPORT void GMatrix2D::SetInverse(const GMatrix2D &m)
         M_[1][2] = -m.M_[1][2];
         return;
     }
-    det = 1.0f / det;
-    M_[0][0] = det * m.M_[1][1];
-    M_[1][1] = m.M_[0][0] * det;
-    M_[0][1] = -m.M_[0][1] * det;
-    M_[1][0] = -m.M_[1][0] * det;
-    M_[0][2] = -(M_[0][0] * m.M_[0][2] + (*(volatile const float *)&M_[0][1]) * m.M_[1][2]);
-    M_[1][2] = -(m.M_[1][2] * M_[1][1] + (*(volatile const float *)&M_[1][0]) * m.M_[0][2]);
+    Float inv = 1.0f / det;
+    M_[0][0] = inv * m.M_[1][1];
+    M_[1][1] = m.M_[0][0] * inv;
+    M_[0][1] = -m.M_[0][1] * inv;
+    M_[1][0] = -m.M_[1][0] * inv;
+    M_[0][2] = -(M_[0][0] * m.M_[0][2] + M_[0][1] * m.M_[1][2]);
+    M_[1][2] = -(M_[1][0] * m.M_[0][2] + M_[1][1] * m.M_[1][2]);
 }
 
 // FUNCTION: 0x00977BD0

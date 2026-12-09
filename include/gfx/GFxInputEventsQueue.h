@@ -23,29 +23,36 @@ class GFxInputEventsQueue
             MouseButtonUp = 0x80
         };
 
+        struct MouseData
+        {
+            Float X, Y;
+            UInt16 Buttons;
+            SInt8 Wheel;
+            UInt8 Flags;
+            UInt8 Index;
+
+            bool IsButtonUp() const
+            {
+                return !(Flags & MouseMove) && (Flags & MouseButtonUp) && Buttons != 0;
+            }
+            bool IsButtonDown() const
+            {
+                return !(Flags & (MouseMove | MouseButtonUp)) && Buttons != 0;
+            }
+        };
+        struct KeyData
+        {
+            UInt CharCode;
+            UInt16 KeyCode;
+            UInt8 AsciiCode;
+            UInt8 Flags;
+            UInt8 Down;
+        };
+
         UInt Type;
         union {
-            struct
-            {
-                Float X, Y;
-                UInt16 Buttons;
-                SInt8 Wheel;
-                UInt8 Flags;
-                UInt8 Index;
-
-                bool IsButtonDown() const
-                {
-                    return !(Flags & (MouseMove | MouseButtonUp)) && Buttons != 0;
-                }
-            } Mouse;
-            struct
-            {
-                UInt CharCode;
-                UInt16 KeyCode;
-                UInt8 AsciiCode;
-                UInt8 Flags;
-                UInt8 Down;
-            } Key;
+            MouseData Mouse;
+            KeyData Key;
         };
     };
 

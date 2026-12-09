@@ -529,14 +529,16 @@ int ScriptVariableTable::ForScript_GetLocalInt(const ScriptVariableKey *key)
 // FUNCTION: 0x00702EC0
 float ScriptVariableTable::ForScript_GetLocalFloat(const ScriptVariableKey *key)
 {
-    volatile float result = 0.0f;
-    ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 2);
-    if (var != 0)
+    float result = 0.0f;
+    ScriptVariable *found = FindVariable(const_cast<ScriptVariableKey *>(key), 2);
+    if (found)
     {
-        result = var->floatValue;
-        return result;
+        result = found->floatValue;
     }
-    IsLogSuppressed();
+    else
+    {
+        IsLogSuppressed();
+    }
     return result;
 }
 

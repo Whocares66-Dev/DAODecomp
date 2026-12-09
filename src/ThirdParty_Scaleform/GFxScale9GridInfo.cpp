@@ -361,11 +361,10 @@ static __forceinline bool Clip(Scale9ClipRect &q, Scale9ClipRect c)
     return true;
 }
 
-static inline Float Scale(Float *x, Float *y, Float f)
+static inline void Scale(Float *x, Float *y, Float f)
 {
     *x *= f;
     *y *= f;
-    return f;
 }
 
 // Builds transformed and clipped rectangles.
@@ -408,13 +407,13 @@ void GFxTexture9Grid::Compute(const GFxScale9GridInfo &sg, const GRectF &clipRec
             e.Coords.Bottom = q.w;
             sg.Transform(&e.Coords.Left, &e.Coords.Top);
             sg.Transform(&e.Coords.Right, &e.Coords.Bottom);
-            Float f = Scale(&e.Coords.Left, &e.Coords.Top, scaleMultiplier);
-            Scale(&e.Coords.Right, &e.Coords.Bottom, f);
+            Scale(&e.Coords.Left, &e.Coords.Top, scaleMultiplier);
+            Scale(&e.Coords.Right, &e.Coords.Bottom, scaleMultiplier);
             e.TextureCoords.Left = sx * (q.x - x);
             e.TextureCoords.Top = sy * (q.y - y);
             e.TextureCoords.Right = (q.z - x) * sx;
             e.TextureCoords.Bottom = (q.w - y) * sy;
-            (volatile UInt32 &)e.Color.Raw = 0xFFFFFFFFu;
+            e.Color = 0xFFFFFFFFu;
             NumBitmaps++;
         }
     }

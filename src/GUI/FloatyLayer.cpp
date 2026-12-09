@@ -115,27 +115,6 @@ template __declspec(noinline) OffscreenIndicatorFloaty *&ECBase::ECDynArray<Offs
 template __declspec(noinline) DebugWorldSpaceTextFloaty *&ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[](
     unsigned int);
 
-namespace
-{
-
-// The growth loop keeps its byte offset in the stack slot used by push_back.
-template <class T>
-inline void SlotAtOffset(ECBase::ECDynArray<T> &array, unsigned int index,
-                                const volatile unsigned int &byteOffset, T *&slot)
-{
-    if (index < array.InlineSize())
-    {
-        slot = array.RawFirst();
-        slot = reinterpret_cast<T *>(reinterpret_cast<char *>(slot) + byteOffset);
-    }
-    else
-    {
-        slot = &ECBase::ECDynArray<T>::s_default;
-    }
-}
-
-} // namespace
-
 namespace GUI
 {
 
@@ -192,39 +171,18 @@ template <class T> FloatyPool<T>::~FloatyPool()
     }
 }
 
-template <class T> bool FloatyPool<T>::Grow(unsigned int n)
+template <class T> bool FloatyPool<T>::Grow(unsigned int count)
 {
-    // The pool rounds each slot up to a 16-byte stride.
-    const unsigned int stride = (sizeof(T) + 15) & ~15u;
-    unsigned int slots = n;
-    if (slots <= 1)
-    {
-        slots = 1;
-    }
-    char *block = static_cast<char *>(::operator new(slots * stride));
+    if (count <= 1)
+        count = 1;
+    T *block = static_cast<T *>(::operator new(count * sizeof(T)));
     if (block == 0)
-    {
         return false;
-    }
-    n = reinterpret_cast<unsigned int>(block);
-    chunks.push_back(reinterpret_cast<void *const &>(n));
-    ECBase::ECDynArray<T *> *list = &items;
-    unsigned int index = list->InlineSize();
-    list->resize(index + slots);
-    if (slots > 0)
-    {
-        n = index * sizeof(T *);
-        do
-        {
-            T **slot;
-            SlotAtOffset(*list, index, n, slot);
-            n += sizeof(T *);
-            *slot = reinterpret_cast<T *>(block);
-            ++index;
-            block += stride;
-            --slots;
-        } while (slots != 0);
-    }
+    chunks.push_back(block);
+    unsigned int first = items.InlineSize();
+    items.resize(first + count);
+    for (unsigned int i = 0; i < count; ++i)
+        *items.GetOrDefault(first + i) = &block[i];
     return true;
 }
 

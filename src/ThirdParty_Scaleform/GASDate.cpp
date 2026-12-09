@@ -4,9 +4,7 @@
 
 extern const char g_gasDateClassName[];
 
-extern "C" void _ReadWriteBarrier();
 
-#pragma intrinsic(_ReadWriteBarrier)
 
 #ifndef GFC_NO_FXPLAYER_AS_DATE
 static const int g_gasDateDaysPerMonth[2][12] = {31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365,
@@ -164,11 +162,7 @@ void GASDateProto::getDate(const GASFnCall &fn)
         int l = rem == 0 && (year % 100 != 0 || year % 400 == 0);
         if (day < g_gasDateDaysPerMonth[(unsigned char)l][month])
         {
-            day -= g_gasDateDaysPerMonth[leap][month - 1];
-            _ReadWriteBarrier();
-            GASValue *result = fn.Result;
-            double value = (double)(day + 1);
-            result->SetNumber(value);
+            fn.Result->SetNumber(day - g_gasDateDaysPerMonth[leap][month - 1] + 1);
             return;
         }
     }
@@ -464,11 +458,7 @@ void GASDateProto::getUTCDate(const GASFnCall &fn)
         int isLeap = rem == 0 && (year % 100 != 0 || year % 400 == 0);
         if (day < g_gasDateDaysPerMonth[(unsigned char)isLeap][month])
         {
-            day -= g_gasDateDaysPerMonth[leap][month - 1];
-            _ReadWriteBarrier();
-            GASValue *result = fn.Result;
-            double value = (double)(day + 1);
-            result->SetNumber(value);
+            fn.Result->SetNumber(day - g_gasDateDaysPerMonth[leap][month - 1] + 1);
             return;
         }
     }
@@ -481,11 +471,7 @@ void GASDateProto::getUTCDay(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Date, "Date");
     GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
-    int day = (int)(self->Date / 86400000);
-    _ReadWriteBarrier();
-    GASValue *result = fn.Result;
-    double value = (double)((day + 4) % 7);
-    result->SetNumber(value);
+    fn.Result->SetNumber(((int)(self->Date / 86400000) + 4) % 7);
 }
 
 // FUNCTION: 0x009C1F30

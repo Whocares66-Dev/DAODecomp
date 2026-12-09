@@ -12,7 +12,6 @@ class DebugWorldSpaceTextFloaty : public Floaty
     virtual void Update(float dt);
 
   private:
-    int pad4C;
     Math::Vector4f worldPosition; // +0x50 (16-aligned: FloatyPool::Grow 0x0063DB60 allocates 0x80 per floaty)
     ECBase::ECString text;
 };

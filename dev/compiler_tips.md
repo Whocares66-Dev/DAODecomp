@@ -1447,3 +1447,61 @@ the ItemLocationKey(__int64, slot set) constructor in EquipmentItemIteratorImpl:
 stores in either order or chained give the exe's store order but VC8 schedules the epilogue pops earlier, 52);
 DerivedFunctionality::Formula_Attack .. Formula_ManaStamina 0x0079CB30-0x0079CF50 (the result float takes the dead
 `properties` slot: 178-190 with a reference, LookupValue or an array).
+
+## Forced volatiles and barriers that were real inline members, joins and types (round tc19, 2026-12-08)
+
+Each site below matched only through a `volatile` or `_ReadWriteBarrier`; the plain source is the shape on the right.
+- **A reload of a member right after its store is a read through an inline member of the member's own type.**
+  `Right = Left + w` reloading the stored `Left` is `GRect::SetWidth(w)` / `SetHeight(h)`, and `(Right - Left)`
+  read back is `Width()` (GFxMovieRoot::UpdateViewport 0x0094FB80: every reload right; kept for one x87 order in
+  `AppendScaling`). Zero stores followed by `fldz; fadd st(0),st(0)` into the last two fields is `GRect::Clear()`
+  (`SetRect(GPoint(0, 0), GSize(0, 0))` computes `0 + 0`; GFxEditTextCharacterDef 0x009249B0). A list unlink whose
+  `pPrev` is reloaded is `GRendererNode::RemoveNode()` (~GTextureImplNode 0x00A278A0). A second read of a field
+  inside an `&&` chain is a plain in-class predicate on the field's struct (`Mouse.IsButtonUp()`,
+  GFxMouseState::UpdateState 0x009516A0). A value store before a type store kept in order is `GASValue::SetInt(0)`
+  (GASSoundProto::GetBytesLoaded 0x009B99D0).
+- **A store kept first in a run of field stores through a pointer is the run written through a reference to the
+  sub-struct**: `entry->Type = 1; Entry::KeyData &k = entry->Key; k.KeyCode = ...` (GFxInputEventsQueue::PushKey /
+  PushMouseButtons / PushMouseWheel 0x0094DCF0 / 0x0094DC30 / 0x0094DC90; the union members needed type names).
+- **A member reloaded for one shared statement after an if/else is that statement after the join**:
+  `if (z < 0.01f) ScaleMultiplier = 1.0f; else ScaleMultiplier = (Float)(32766.0 / z); ScaleMultiplierInv = 1.0f /
+  ScaleMultiplier;` (GFxMeshSet::SetShapeBounds 0x009D0B40); with an early return in the first arm each arm forwards
+  its own value.
+- **`std::wstring::operator[]` reads the size again at each use; `c_str()[i]` after one `size()` does not.** A helper
+  `if (i > s.size()) return 0; return s[i];` gives the exe's second size load in Console::PrintAt 0x008431A0, and
+  `if (i <= s->size()) return &(*s)[i]; return &(*s)[s->size()];` the clamped pointer of OfferManager::
+  DecodeObfuscatedString 0x004988B0.
+- **An argument computed before `this` is loaded is the expression written in the call**: `fn.Result->SetNumber(day -
+  table[leap][month - 1] + 1)` subtracts before loading `fn.Result`; `day -= ...; fn.Result->SetNumber(day + 1)` or a
+  named value does not (GASDateProto getDate / getUTCDate / getUTCDay 0x009C10D0 / 0x009C1D50 / 0x009C1EA0).
+- **A reciprocal assigned back to its operand (`det = 1.0f / det`) and a named one (`Float inv = 1.0f / det`) order
+  later x87 products differently**; the named local gave GMatrix2D::SetInverse 0x00977B30 its memory-first loads.
+- **A queue element read before the global that receives it** is `void *top = *queue.Top(&it);
+  g_graphics->SetCurrentScene(static_cast<ISceneInstance *>(top));`; dereferencing a cast pointer in the argument loads
+  `g_graphics` first (EclipseGame::DestroyScene 0x004068C0).
+- **A Ghidra copy of an output parameter moves temporaries between dead parameter slots.** With `ECString *str = out`
+  removed (and the parameter no longer reused as the IsDown key: `INPUT_IS_DOWN(Input::Get(), 0x32)`), the key
+  temporaries take `obj`'s slot as in the exe (GameModeExplore::GetObjectCursorName 0x0070CDA0). Placement new into a
+  parameter slot copy: `void *where = dst; new (where) T(*src);` (PostedMessage::CopyPostedMessage 0x004D7FB0;
+  `std::_Construct` itself is 9 bytes off).
+- **A class whose first member sits at +0x10 after its vptr is 16-aligned**, and an unused int at the end of the base
+  in every derived class is that alignment's tail. Floaty's `fixedWorldPosition` is a `Vector3f`; with that,
+  `sizeof(MessageFloaty)` is 0x60 and FloatyPool<T>::Grow (six instances, 0x0063D340..) and AlertPool::Grow
+  0x00628B10 are TaskPool::Grow's plain loop `for (i < count) *items.GetOrDefault(first + i) = &block[i];`, without
+  the volatile byte-offset helper and the hand-made 16-byte stride.
+- **A bool tested as `mov cl,[m]; and cl,1` instead of `test byte ptr [m],1`** came from a ternary inline returning
+  bool: the object's own `IsReadOnly()` (`editorKit ? editorKit->IsReadOnly() : def->IsReadOnly()`) behind an `&&`
+  that already tested the kit (GFxEditTextCharacter::SetTextValue 0x00928BB0).
+- Smaller ones: two flags set by `if (Invoke(...)) flag = result.GetBool();` instead of a ternary with a volatile
+  fallback (GUIWorldMap::PollTravelDone 0x0072EDC0); a float getter in its integer sibling's single-exit shape
+  (ScriptVariableTable::ForScript_GetLocalFloat 0x00702EC0); `ids[i]` for a hand-checked element plus `_ReadBarrier`
+  (GUIFloatyLayer::OnShow 0x00725200); a plain flag loop over `addIns0[i]` (OfferManager::BuildPresentationLists
+  0x0049E4C0); a sibling's two-return shape instead of mask arithmetic (ScriptCommand::PRINTOBJECT 0x0064E1A0);
+  `e.Color = 0xFFFFFFFFu` (GColor's constructor keeps the colour store after the float stores; GFxTexture9Grid::
+  Compute 0x009D5230).
+- Open, measured: a final virtual call that the exe makes with `call` + `ret` where VC8 emits a tail `jmp` (no
+  barrier: GASColorProto::setTransform 0x009B9EA0, FloatyLayer::SignalDamage 0x0063FB80; a GPtr owning the object
+  does not stop it); the dead `mov [esp+N],0` before an NRVO copy constructor in a unit without EH
+  (GFxTextFormat::Merge 0x009A0EE0); PathsIterator::PathsIterator 0x00947220 is one `lea` operand order from plain
+  (stream constructor in the initializer list, `Stream.ReadU8/ReadU16/ReadUInt4`, a `Skip(n)` inline whose store
+  through the stream keeps `PathFlags` reloaded, `FillBase = LineBase = 0`).

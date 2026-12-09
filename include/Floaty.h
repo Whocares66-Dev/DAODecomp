@@ -4,15 +4,9 @@
 #include <string>
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 class CCObject;
 class CCCreature;
-struct FloatyVec
-{
-    FloatyVec() : x(0.0f), y(0.0f), z(0.0f)
-    {
-    }
-    float x, y, z, w;
-};
 namespace ECBase
 {
 class ECString;
@@ -33,14 +27,13 @@ class Floaty
     void QueueDestroy();
     void Show();
     void Hide();
-    char pad_0004[12];
     void *targetObject;
     unsigned int floatyId;
     bool visible;
     float secondsRemaining;
     bool pendingRemoval, stagePositionChanged, useFixedWorldPosition;
     int lastStackOffset, poolKind, unk2C;
-    FloatyVec fixedWorldPosition;
+    Vector3f fixedWorldPosition; // +0x30
     Vector3 stagePositionAndDistance;
     // the exe zeroes the three words with integer stores (a float zero would go
     // through fldz)
