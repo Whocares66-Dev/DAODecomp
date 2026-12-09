@@ -570,13 +570,7 @@ bool SmartData::ArrayMemberIteratorImpl<
 
 // FUNCTION: 0x005E0010 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x005E0040
-template <>
-SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > >::GetValue()
-{
-    return &(*container)[index];
-}
+// FUNCTION: 0x005E0040 SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetValue
 
 // FUNCTION: 0x005E01B0 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator==
 

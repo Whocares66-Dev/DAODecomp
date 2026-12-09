@@ -95,4 +95,9 @@ template <class A> ECBase::ECString *IndexedMemberLookup<A>::GetMemberName(A *, 
     s_name.IntToWide(index);
     return &s_name;
 }
+
+template <class T> IAttribute *ArrayMemberIteratorImpl<T>::GetValue()
+{
+    return &(*container)[index];
+}
 } // namespace SmartData
