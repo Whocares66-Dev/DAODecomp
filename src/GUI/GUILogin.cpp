@@ -1091,14 +1091,6 @@ SmartData::SmartObject *GUI::GUIScene::Clone()
     return new GUIScene(*this);
 }
 
-template <class A>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
     return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);

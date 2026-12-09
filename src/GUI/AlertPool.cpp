@@ -71,14 +71,6 @@ static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString *addre
 
 #include "SmartData/IndexedPointerArrayTraits.h"
 
-template <class A>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
     return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);

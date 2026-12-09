@@ -238,14 +238,6 @@ template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorI
     return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
 }
 
-template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
-{
-    (void)array;
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
 // FUNCTION: 0x004A9810 ECBase::ECDynArray<PRCInstalledContent*>::At
 template PRCInstalledContent **ECBase::ECDynArray<PRCInstalledContent *>::At(unsigned int);
 
