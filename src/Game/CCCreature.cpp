@@ -10786,28 +10786,6 @@ bool CCCreature::HandleMessage(const HideAbilityHeaderMessage &m)
     return true;
 }
 
-// SAMEUNIT: 0x007612E0 (canonical body in src/Game/ItemLocation.cpp). With the lookup's body
-// visible VC8 shares one stack slot between both keys (frame 0x8C).
-inline __declspec(noinline) ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem *item)
-{
-    struct
-    {
-        unsigned int tag;
-        unsigned int key[sizeof(ItemLocationKey) / sizeof(unsigned int)]; // filled by the lookup, not constructed
-    } buf;
-    ItemLocationKey *src;
-    buf.tag = 0;
-    if (item != 0)
-    {
-        src = FindItemLocation(reinterpret_cast<ItemLocationKey *>(buf.key), item);
-    }
-    else
-    {
-        src = &s_invalidLocation;
-    }
-    return *src;
-}
-
 // FUNCTION: 0x006B7690
 ItemMove CCCreature::Unequip(CCItem *item)
 {
