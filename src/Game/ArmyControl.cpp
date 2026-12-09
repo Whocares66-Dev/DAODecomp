@@ -291,21 +291,15 @@ int ArmyControl::ForScript_GetPlotActionCount(unsigned int id)
 // FUNCTION: 0x006FD0B0
 void ArmyInfo::ReadFromSave(Gff4::BlockRef *block)
 {
-    void *saveStruct;
-    register int zero = 0;
     if (block->block != 0)
     {
-        saveStruct = (void *)zero;
-        unsigned int stateValue = block->GetUInt16(0x41cd, *(const unsigned short *)&saveStruct);
-        volatile int *__restrict statePtr = state.GetValueAddress();
-        *statePtr = stateValue;
-        saveStruct = (void *)zero;
-        unsigned int healthValue = block->GetRawDword(0x41ce, *(const unsigned int *)&saveStruct);
+        unsigned int stateValue = block->GetUInt16(0x41cd, 0);
+        *state.GetValueAddress() = stateValue;
+        unsigned int healthValue = block->GetRawDword(0x41ce, 0);
         *health.GetValueAddress() = healthValue;
         if (block->HasField(0x41cf))
         {
-            *(unsigned char *)&saveStruct = zero;
-            updated.Set(block->GetUInt8(0x41cf, *(const unsigned char *)&saveStruct) != 0);
+            updated.Set(block->GetUInt8(0x41cf, 0) != 0);
         }
     }
 }
