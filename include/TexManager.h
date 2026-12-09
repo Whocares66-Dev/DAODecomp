@@ -46,8 +46,8 @@ Graphics::Texture2D *CreateTexture2DFromDDS(const DDSFileHeader *, unsigned, Gra
 Graphics::TextureCubeMap *CreateCubeTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                                    const DDSFormat *,
                                                    int); // 0x0084B450
-Graphics::TextureVolume *CreateVolumeTextureFromDDS(const DDSFileHeader *, unsigned,
-                                                    Graphics::GraphicsDriver *volatile, const DDSFormat *,
+Graphics::TextureVolume *CreateVolumeTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
+                                                    const DDSFormat *,
                                                     int); // 0x0084B630
 Graphics::TextureInternal *CreateUncompressedTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                        const DDSFormat *, int); // 0x0084B7C0
