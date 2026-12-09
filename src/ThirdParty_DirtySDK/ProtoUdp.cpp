@@ -89,6 +89,7 @@ int ProtoUdpSend(ProtoUdpRef *udp, const char *data, int length, const sockaddr 
 // FUNCTION: 0x0044F690
 void ProtoUdpUpdate(ProtoUdpRef *udp)
 {
+    int len;
     if (udp->socket && NetCritTry(&udp->crit))
     {
         while (udp->read != udp->write)
@@ -96,7 +97,7 @@ void ProtoUdpUpdate(ProtoUdpRef *udp)
             int *entry = (int *)(udp->write + udp->buffer);
             int fromStorage[4];
             sockaddr_in &from = *(sockaddr_in *)fromStorage;
-            int len = 16;
+            len = 16;
             int result = SocketRecvfrom(udp->socket, (char *)(entry + 5), udp->size, 0, (sockaddr *)&from, &len);
             if (result <= 0)
                 break;
@@ -109,7 +110,6 @@ void ProtoUdpUpdate(ProtoUdpRef *udp)
             }
         }
         NetCritLeave(&udp->crit);
-        _ReadWriteBarrier();
     }
 }
 
