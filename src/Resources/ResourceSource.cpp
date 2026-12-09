@@ -173,7 +173,7 @@ inline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, const ECBa
 
 // From src/Resources/0x004E6A90_ECResMan_ResourceSource_ListNames.cpp
 // FUNCTION: 0x004E6A90
-bool ECResMan::ResourceSource::ListNames(NameList *names, ECBase::ECString *type, unsigned char loaded, unsigned unread)
+bool ECResMan::ResourceSource::ListNames(NameList *names, ECBase::ECString *type, unsigned char loaded, bool named)
 {
     NameList found((ECBase::ECString()));
     ECBase::ECString suffix;

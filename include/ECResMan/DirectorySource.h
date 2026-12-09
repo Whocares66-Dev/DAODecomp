@@ -23,7 +23,7 @@ class DirectorySource : public ResourceSource
     virtual bool Empty(bool a, bool b);              // slot 3, 0x004CFDD0
     virtual bool Add(ECBase::ECString *name, unsigned int size); // slot 4, 0x004D01E0
     virtual bool ListNames(NameList *names, ECBase::ECString *type, unsigned char loaded,
-                           unsigned int unread); // slot 5, 0x004CED00
+                           bool named); // slot 5, 0x004CED00
     virtual bool Decrypt(unsigned char *bytes,
                          unsigned int size); // slot 6, folded with
                                              // Stub::ReturnTrue_8 at 0x00821560
