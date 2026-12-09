@@ -539,7 +539,7 @@ bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *s
                 xyz.x = point.x;
                 xyz.y = point.y;
                 xyz.z = point.z;
-                const AlignedPoint &hitp = AlignedPoint(xyz);
+                AlignedPoint hitp(xyz);
                 Math::Vector4f aligned;
                 aligned.x = hitp.point.x;
                 aligned.y = hitp.point.y;
