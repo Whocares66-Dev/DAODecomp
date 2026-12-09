@@ -3915,47 +3915,40 @@ void GFxShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &confi
 {
     bool useEdgeAA;
     UInt key;
-    struct
-    {
-        Float tolerance;
-        UInt fillStylesNum;
-        Float temp;
-    } locals;
     if (config.IsUsingEdgeAA() && (config.IsEdgeAATextured() || !HasTexturedFill()))
     {
         useEdgeAA = true;
-        locals.temp = (Float)(scale * 0.8410000205039978);
-        locals.temp = locals.temp * locals.temp;
-        key = (*(UInt *)&locals.temp >> 23) & 255;
+        Float edgeScale = (Float)(scale * 0.8410000205039978);
+        Float keyScale = edgeScale * edgeScale;
+        key = (*(UInt *)&keyScale >> 23) & 255;
     }
     else
     {
         useEdgeAA = false;
-        locals.temp = scale;
-        key = (*(UInt *)&locals.temp >> 24) & 127;
+        Float keyScale = scale;
+        key = (*(UInt *)&keyScale >> 24) & 127;
     }
-    locals.temp = (Float)(20.0 / scale);
+    Float pixelSize = (Float)(20.0 / scale);
     PreTessellatedScaleKey = key;
-    locals.tolerance = (Float)(locals.temp * 0.75 * config.GetMaxCurvePixelError());
-    GFxMeshSet *mesh = new GFxMeshSet(locals.temp, locals.tolerance, !useEdgeAA, false);
+    Float tolerance = (Float)(pixelSize * 0.75 * config.GetMaxCurvePixelError());
+    GFxMeshSet *mesh = new GFxMeshSet(pixelSize, tolerance, !useEdgeAA, false);
     GCompoundShape cs;
-    cs.SetCurveTolerance(locals.tolerance);
+    cs.SetCurveTolerance(tolerance);
     cs.SetNonZeroFill((Flags2C & 8) != 0);
     if (Flags2C & Flags_ValidBounds)
         mesh->SetShapeBounds(Bound, maxStroke);
 
     GFxPathData::PathsIterator reader(this);
 
-    locals.fillStylesNum = 0;
-    const GFxFillStyle *pfillStyles = vf10_00944580(&locals.fillStylesNum);
+    UInt fillStylesNum = 0;
+    const GFxFillStyle *pfillStyles = vf10_00944580(&fillStylesNum);
     UInt end = reader.Count;
     while (reader.CurIndex < end)
     {
         if (reader.IsNewShape())
         {
-            locals.temp = (Float)(locals.tolerance * 0.25);
-            cs.RemoveShortSegments(locals.temp);
-            mesh->AddTessellatedShape(cs, pfillStyles, locals.fillStylesNum, NULL, config);
+            cs.RemoveShortSegments((Float)(tolerance * 0.25));
+            mesh->AddTessellatedShape(cs, pfillStyles, fillStylesNum, NULL, config);
             cs.RemoveAll();
             if (reader.CurIndex >= end)
                 break;
@@ -3972,9 +3965,8 @@ void GFxShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &confi
         }
         end = reader.Count;
     }
-    locals.temp = (Float)(locals.tolerance * 0.25);
-    cs.RemoveShortSegments(locals.temp);
-    mesh->AddTessellatedShape(cs, pfillStyles, locals.fillStylesNum, NULL, config);
+    cs.RemoveShortSegments((Float)(tolerance * 0.25));
+    mesh->AddTessellatedShape(cs, pfillStyles, fillStylesNum, NULL, config);
     CachedMeshes[PreTessellatedScaleKey] = mesh;
 }
 
