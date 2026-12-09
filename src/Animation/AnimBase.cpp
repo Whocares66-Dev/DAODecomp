@@ -1416,7 +1416,7 @@ done:
 // FUNCTION: 0x00A5EFA0
 float AnimBase::GetWeight(ECBase::ECString *name, ECBase::ECString *treeName)
 {
-    volatile float result = 0.0f;
+    float result = 0.0f;
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model != 0)
     {
@@ -1431,9 +1431,7 @@ float AnimBase::GetWeight(ECBase::ECString *name, ECBase::ECString *treeName)
             {
                 result = tree->GetAnimationNodeWeight(treeName, *name);
             }
-            return result;
         }
-        return result;
     }
     return result;
 }
@@ -2102,7 +2100,6 @@ bool AnimBase::StopAnimation(const ECBase::ECString &clip, const ECBase::ECStrin
 #pragma inline_depth(0)
 bool AnimBase::StopClipGroup(ECBase::ECDynArray<ECBase::ECString> *clips)
 {
-    AnimBase *volatile self = this;
     ECBase::ECDynArray<ECBase::ECString> *v = clips;
     bool result = false;
     Graphics::IBaseObject *model = modelLods->currentModel;
@@ -2122,7 +2119,7 @@ bool AnimBase::StopClipGroup(ECBase::ECDynArray<ECBase::ECString> *clips)
                     {
                         ECBase::ECString *clip;
                         clip = (*v).GetOrDefault(i);
-                        self->ReleaseClipAttachments(*clip);
+                        ReleaseClipAttachments(*clip);
                         ++i;
                     } while (i < v->size());
                 }
