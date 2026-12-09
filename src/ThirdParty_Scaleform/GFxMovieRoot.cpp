@@ -64,8 +64,6 @@ void __cdecl FUN_0094D0E0(void *);
 #include "gfx/GFxInputEventsQueue.h"
 #include "gfx/GFxButton.h"
 
-extern "C" void _ReadWriteBarrier(void);
-
 #include "gfx/GFxStream.h"
 #include "gfx/GFxShapeCharacterDef.h"
 
@@ -413,12 +411,13 @@ void GFxInputEventsQueue::PushMouseButtons(UInt index, const GPointF &pos, UInt1
         PendingMouseMask &= ~(1u << index);
 
     Entry *entry = Append();
-    static_cast<Entry *>(entry)->Type = 0;
-    static_cast<volatile Entry *>(entry)->Mouse.Index = UInt8(index);
-    entry->Mouse.X = pos.x;
-    entry->Mouse.Y = pos.y;
-    entry->Mouse.Buttons = buttons;
-    entry->Mouse.Flags = flags;
+    entry->Type = Entry::MouseEvent;
+    Entry::MouseData &m = entry->Mouse;
+    m.Index = UInt8(index);
+    m.X = pos.x;
+    m.Y = pos.y;
+    m.Buttons = buttons;
+    m.Flags = flags;
 }
 
 // FUNCTION: 0x0094DC90
@@ -428,13 +427,14 @@ void GFxInputEventsQueue::PushMouseWheel(SInt index, const GPointF &pos, SInt wh
         PendingMouseMask &= ~(1 << index);
 
     Entry *entry = Append();
-    entry->Type = 0;
-    static_cast<volatile Entry *>(entry)->Mouse.Index = UInt8(index);
-    entry->Mouse.X = pos.x;
-    entry->Mouse.Y = pos.y;
-    entry->Mouse.Wheel = wheel;
-    entry->Mouse.Buttons = 0;
-    entry->Mouse.Flags = 0x20;
+    entry->Type = Entry::MouseEvent;
+    Entry::MouseData &m = entry->Mouse;
+    m.Index = UInt8(index);
+    m.X = pos.x;
+    m.Y = pos.y;
+    m.Wheel = wheel;
+    m.Buttons = 0;
+    m.Flags = 0x20;
 }
 
 // FUNCTION: 0x0094DE70
@@ -466,13 +466,14 @@ void GFxInputEventsQueue::PushCharacter(UInt character)
 // FUNCTION: 0x0094DCF0
 void GFxInputEventsQueue::PushKey(UInt16 key, UInt8 ascii, UInt character, UInt8 down, GFxSpecialKeysState flags)
 {
-    volatile Entry *entry = Append();
-    entry->Type = 1;
-    entry->Key.KeyCode = key;
-    entry->Key.AsciiCode = ascii;
-    entry->Key.CharCode = character;
-    entry->Key.Flags = flags.States;
-    entry->Key.Down = down;
+    Entry *entry = Append();
+    entry->Type = Entry::KeyEvent;
+    Entry::KeyData &k = entry->Key;
+    k.KeyCode = key;
+    k.AsciiCode = ascii;
+    k.CharCode = character;
+    k.Flags = flags.States;
+    k.Down = down;
 }
 
 // FUNCTION: 0x0094DD30
@@ -1788,9 +1789,7 @@ void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
     UInt16 mask = event->Mouse.Buttons;
     if (mask)
     {
-        if (!(event->Mouse.Flags & GFxInputEventsQueue::Entry::MouseMove) &&
-            (event->Mouse.Flags & GFxInputEventsQueue::Entry::MouseButtonUp) &&
-            (_ReadWriteBarrier(), event->Mouse.Buttons))
+        if (event->Mouse.IsButtonUp())
             CurButtonsState = old & ~UInt(mask);
         else
             CurButtonsState = old | mask;
