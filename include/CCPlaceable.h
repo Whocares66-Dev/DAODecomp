@@ -88,7 +88,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual int GetMaxHealth();                                  // slot 74, 0x00750F60
     virtual void SetMaxHealth(int value);                        // slot 75, 0x00750F70
     virtual void ForScript_SetLocName(const LocString &locName); // slot 76, 0x0074CFC0
-    virtual void SetShownInRoom(unsigned char on);               // slot 77, 0x0074BDC0
+    virtual void SetShownInRoom(bool on);                        // slot 77, 0x0074BDC0
     virtual void SetActive(unsigned char active);                // slot 80, 0x0074F200
     virtual void UpdateAILevel();                                // slot 85, 0x0074D840
     virtual void RestoreState();                                 // slot 86, 0x007500D0

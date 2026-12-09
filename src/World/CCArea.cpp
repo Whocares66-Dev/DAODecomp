@@ -1814,7 +1814,7 @@ float CCArea::GetGridClearance(int unused)
 }
 
 // FUNCTION: 0x0067C980
-void CCArea::SuspendForCutscene(int emit)
+void CCArea::SuspendForCutscene(bool emit)
 {
     if (chunkManager_658 != 0)
     {
@@ -1852,12 +1852,12 @@ void CCArea::SuspendForCutscene(int emit)
             {
                 if (g_clientExoApp->GetParty()->IsInParty(objectIds[index]))
                 {
-                    object->SetShownInRoom(0);
+                    object->SetShownInRoom(false);
                     object->notHeldByCutscene = 0;
                 }
                 else
                 {
-                    object->SetShownInRoom((unsigned char)emit);
+                    object->SetShownInRoom(emit);
                 }
             }
             ++index;
@@ -1897,7 +1897,7 @@ void CCArea::ResumeAfterCutscene()
         CCObject *obj = app->GetObjectById(id);
         if (obj != 0)
         {
-            obj->SetShownInRoom(1);
+            obj->SetShownInRoom(true);
             obj->notHeldByCutscene = 1;
         }
     }
@@ -2081,7 +2081,7 @@ void CCArea::StopVfxByKey(int key)
             CCVisualEffect *effect = VfxManager::Get()->Find(pooledVfx[i].handle);
             if (effect != 0)
             {
-                effect->SetShownInRoom(0);
+                effect->SetShownInRoom(false);
             }
             pooledVfx[i].free = 1;
             pooledVfx[i].key = -1;

@@ -436,12 +436,7 @@ void CCObject::SetModelRoom()
 // FUNCTION: 0x006951C0
 bool CCObject::GetShownInRoom()
 {
-    union {
-        unsigned char byte;
-        bool flag;
-    } v;
-    v.byte = shownInRoom;
-    return v.flag;
+    return shownInRoom;
 }
 
 // From src/Game/0x006951D0_CCObject_ResetFade.cpp
@@ -3588,7 +3583,7 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
 
 // From src/Game/0x0069B640_CCObject_SetShownInRoom.cpp
 // FUNCTION: 0x0069B640
-void CCObject::SetShownInRoom(unsigned char on)
+void CCObject::SetShownInRoom(bool on)
 {
     if (shownInRoom != on)
     {

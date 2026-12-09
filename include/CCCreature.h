@@ -222,7 +222,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void SetCurrentHealth(int value, int flag);
     virtual int GetMaxHealth();
     virtual void SetMaxHealth(int value);
-    virtual void SetShownInRoom(unsigned char on);
+    virtual void SetShownInRoom(bool on);
     virtual bool GetShownInRoom();
     virtual void SetVisible(bool visible); // slot 79, 0x006AA890 (its matched source takes bool);
                                            // CCObject::SetActive 0x00698D81 pushes 1 / 0

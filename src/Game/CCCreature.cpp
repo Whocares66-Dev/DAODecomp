@@ -2237,7 +2237,7 @@ bool CCCreature::GetShownInRoom()
 
 // From src/Game/0x006A0EA0_CCCreature_SetShownInRoom.cpp
 // FUNCTION: 0x006A0EA0
-void CCCreature::SetShownInRoom(unsigned char on)
+void CCCreature::SetShownInRoom(bool on)
 {
     if (on != shownInRoom)
     {

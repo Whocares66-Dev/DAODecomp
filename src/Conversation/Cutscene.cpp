@@ -7915,7 +7915,7 @@ bool CutscenePlayer::Update(float dt)
         if ((flags & 2) && g_areaChunkQueueEmpty)
         {
             if (area)
-                area->SuspendForCutscene(1);
+                area->SuspendForCutscene(true);
             g_graphics->SetCutsceneRunning();
             if (scene && scene->umbraScene)
                 scene->umbraScene->BuildSceneDatabase();

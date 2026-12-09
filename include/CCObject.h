@@ -160,7 +160,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     }
     virtual void SetMaxHealth(int value);
     virtual void ForScript_SetLocName(const LocString &locName);
-    virtual void SetShownInRoom(unsigned char on);
+    virtual void SetShownInRoom(bool on);
     virtual bool GetShownInRoom();
     virtual void SetVisible(bool visible); // slot 79, 0x0069A950 (its matched source takes bool, mov
                                            // bl,[esp+0xc]); SetActive 0x00698D81 pushes 1 / 0
@@ -398,7 +398,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     ECBase::ECString wsB;            // +0x1E8
     ECBase::ECString wsC;            // +0x204
     ECBase::ECString wsD;            // +0x220
-    unsigned char shownInRoom;       // +0x23C
+    bool shownInRoom;                // +0x23C
     unsigned char notHeldByCutscene; // +0x23D
     unsigned char sceneControlled;   // +0x23E
     unsigned char unk23F;
