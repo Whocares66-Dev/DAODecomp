@@ -349,7 +349,7 @@ int CEzLcd::AddNewPage()
 
 // From src/ThirdParty_LogitechLCD/0x00897C80_CEzLcd_Initialize.cpp
 // FUNCTION: 0x00897C80
-int CEzLcd::Initialize(const wchar_t *nameIn, int p2, int p3, Pair *volatile p4, int p5, int p6)
+int CEzLcd::Initialize(const wchar_t *nameIn, int p2, int p3, Pair *p4, int p5, int p6)
 {
     if (unk2F8 != 0)
         return 0x80004005;
@@ -358,22 +358,17 @@ int CEzLcd::Initialize(const wchar_t *nameIn, int p2, int p3, Pair *volatile p4,
     unk8 = p6;
     wcscpy_s(name, 260, nameIn);
 
-    ((int &)unk300) = 1;
-    ((int &)unk304) = 0;
-    ((int &)unk334) = 0x80000000;
-    ((int &)unk338) = 0x80000000;
-    // Read this argument between the sentinel and button-state initialization.
-    Pair *p4Copy = p4;
-    ((int &)unk308) = 0;
-    ((int &)unk318) = 0;
-    ((int &)unk30C) = 0;
-    ((volatile int &)unk31C) = 0;
-    ((volatile int &)unk310) = 0;
-    ((volatile int &)unk320) = 0;
-    ((volatile int &)unk314) = 0;
-    ((volatile int &)unk324) = 0;
-    ((volatile int &)unk32C) = p3;
-    unk328 = p4Copy;
+    unk300 = 1;
+    unk304 = 0;
+    unk334 = 0x80000000;
+    unk338 = 0x80000000;
+    for (int i = 0; i < 4; ++i)
+    {
+        buttonState[i] = 0;
+        (&unk318)[i] = 0;
+    }
+    unk328 = p4;
+    unk32C = p3;
     unk330 = p2;
     page = 0;
     unk2FC = 0;

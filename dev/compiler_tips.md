@@ -1149,3 +1149,69 @@ temporary of the array's own storage type, not through separate locals:
   value from each arm, a plain inner loop) reproduces every byte of the exe but four once the -1 is put off, and
   differs by 437 bytes as compiled; twelve statement orders, 24 argument orders, the out-pointer body, other element
   accessors and loop forms do not change the decision.
+
+## Forced barriers and volatiles in the middleware units (round tc19, 2026-12-08)
+
+What the `_ReadWriteBarrier` / `_WriteBarrier` calls and one-site volatile casts in FaceFX, DirtySDK, Fesl and the LCD
+wrapper stood for, by shape:
+- **A FaceFX array replaced after loading: three `FxSwap`s, the temporary's count set first.** The Serialize bodies
+  that loaded into a temporary array and then stored `data` through two write barriers (FxArray<T>::Serialize for
+  FxAnimGroup, FxAnimCurve, FxAnimBoneWeight, FxAnim, FxBone, FxAnimCurve::Key, FxCompiledFaceGraphNode,
+  FxFaceGraphNodeLink, FxFaceGraphNodeUserProperty, FxPhonemeMap::Record, FxName) are `pending.count = length;
+  FxSwap(data, pending.data); FxSwap(capacity, pending.capacity); FxSwap(count, pending.count);`. `FxSwap` loads the
+  array's own field before the temporary's (`mov ecx,[edi]; mov edx,[esp+N]`); a hand-written swap that reads the
+  temporary first needs the barrier. The same holds for a PushBack's `++replacement.count;` before the swaps
+  (FxArray<FxCompiledFaceGraphLink>::PushBack 0x00A1ACD0) and for Reserve and copy-assignment (`FxArray local(source);`
+  then the three swaps, FxArray<FxString>::operator= 0x00A13A90).
+- **Releasing a FaceFX array is a swap with an empty one.** `old = data; data = 0; n = capacity; capacity = 0; count =
+  0; FxFree(old, n * size)` (the data store comes before the capacity load, which a plain sequence reorders) is
+  `FxArray<T> empty; FxSwap(a.data, empty.data); FxSwap(a.capacity, empty.capacity); FxSwap(a.count, empty.count);`
+  where the unit has an inline `~FxArray<T>`, or a `FxArrayStorage<T> old` zeroed member by member, the three swaps,
+  the element destructor loop and `FxFree(old.data, old.capacity * sizeof(T))` where it has not (FxFaceGraph::Clear /
+  Relink / RebuildNodeGroups, DiscardObjects, ClassVersions::Clear, the FxName intern table's Clear, FxHashTable::
+  Clear, SetActor, the class and archive registries' teardown, FxMasterBoneList's loader). An existing inline
+  `Clear()` with that body is called as such (`node->nodes.Clear()`). Where the exe keeps the array's address in its
+  own register, name it by reference first (`FxArray<float> &params = link.params;`).
+- **FxString's lazy 16-byte buffer is a swap with a fresh buffer**: `if (!s.buf.data) { FxArrayBase<char> buffer(16u);
+  s.buf.Swap(buffer); }` (the inline destructor frees the old block), or the inline `c_str()` itself (FxString
+  operator== 0x00A08DE0). Written as stores, the `length = 0` store needs a volatile.
+- **A find loop as its own inline function keeps the caller's later member load.** FxArchive::AddObject 0x00A0E590:
+  with the search over `directory->objects` in a `static inline` helper, `directory` is loaded again for the append
+  (`mov ecx,[ebx+0x28]`), where the loop written in place merges the two loads; `object == data[i]` gives `cmp
+  ebp,[edx]` and the reverse order `cmp [edx],ebp`.
+- **A delete helper keeps the cleared pointer's store ahead of the next member load**: `template <class T> inline void
+  FxDelete(T *&p) { if (p) p->~T(); FxFree(p, sizeof(T)); p = 0; }` (FxArchive::Close 0x00A0FD00); written in place,
+  the `p = 0` store sinks below the next member load.
+- **An address-taken local still in scope at the last call blocks the tail call.** ProtoUdpUpdate 0x0044F690 ends
+  with `call NetCritLeave; add esp,4` where the plain body ends with `jmp NetCritLeave`: the `int len` whose address
+  goes to SocketRecvfrom is declared at function scope (it lives to the end), not in the loop body. A barrier after
+  the last call had stood in for that.
+- **A char compared in memory and loaded again after a pointer store** (`cmp byte ptr [eax],0x2f; mov [p],eax; ...;
+  mov cl,[eax]`) where `p` lives in memory (its address is passed elsewhere): the test reads ahead of the increment,
+  `depth += (p[1] == '/') ? -1 : 1; ++p;` (XmlSkip 0x0044FB60); `++p` first lets VC8 reuse the loaded byte.
+- **A float result rounded on both arms** (`fld [arg]; fstp [esp]; fld [esp]` on the fallback arm, as after `atof`) is
+  one conversion of a conditional: `return static_cast<float>(value ? atof(value) : fallback);`
+  (Fesl::TagFieldReader 0x00425E50).
+- **A named pointer to a member struct keeps earlier stores above a later load through it**: LockerApiSortDirectory
+  0x00A1D9D0 stores `sort`/`direction` and only then reloads the count, with `LockerDirectory *directory =
+  &ref->directory; MergeSort(..., directory->numFiles, ...)`; read through `ref` the count is loaded before the stores.
+  Likewise a callback slot reached through `TelemCallback *cb = &ring->callbacks[1];` keeps the flag store before the
+  callback load (TelemApiRingPop 0x004455C0, as the push function in the same unit is written).
+- **Interleaved zero stores to two runs of members** (+0x308, +0x318, +0x30C, +0x31C, ...) are one loop over two
+  4-element arrays, fully unrolled: `for (int i = 0; i < 4; ++i) { a[i] = 0; b[i] = 0; }` (CEzLcd::Initialize
+  0x00897C80, which also stores its pointer argument before the int one).
+Kept (plain forms measured, best score): FxCompiledFaceGraph::~FxCompiledFaceGraph 0x00A1C310 (28: the exe reads all
+three fields before it builds the temporary; the swap stores the temporary after each read, 38);
+FxArray<FxUnknown_00A09060::Entry>::Remove 0x00A09160 (the entry copy as copy-and-swap is not expanded inline; 11 for
+plain stores); FxName::operator==(const char *) 0x00A08FE0 (5: the argument is loaded before the slot dereference);
+FxFaceGraphNodeUserProperty::SetStringProperty 0x00A13350 (FxString::operator= 0x00A08CF0 has one call in the exe and
+is expanded here, an inline member; as an in-class inline VC8 tail-calls it, 19); FxAnim::Serialize 0x00A0D330 (44:
+`this` of InsertKeys formed between the argument pushes; seven loop forms); FxList::PushBack 0x00A0A320 (21: the value
+and the predecessor are loaded before the null test of the new node; a node constructor or a by-value helper load
+them inside); FxArray<NameEntry>::Serialize 0x00A0ECA0 and the ClassVersion copy (the header constructors' volatiles,
+2 and 261); DirtySDK's MD5 block reads (1696), ds_strnzcat (17, jump threading of the bound test), SocketNtohl (36),
+the receive-thread flag `running` (a volatile member form is 9 bytes off in SocketCreate), SocketTranslateAddress (6,
+`and` operand order), SocketGetLocalAddress (459), TagFieldReserve (156), NetLibDestroy's busy-wait (53, a genuine
+cross-thread counter); Fesl's TagArchive readers (143..187: a plain inline reader is not expanded, the forceinline one
+merges the position loads), member-callback thunk 0x00431FA0 (17) and the cast-heavy readers; AMD's GPU count read
+(10 and 5).
