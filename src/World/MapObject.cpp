@@ -837,8 +837,7 @@ static inline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Fie
         {
             unsigned elementType = static_cast<unsigned short>(field->typeWord);
             char *list = reinterpret_cast<char *>(root.image) + root.image->dataOffset + listOffset;
-            return Gff4::ListReader(reinterpret_cast<unsigned>(list), reinterpret_cast<unsigned>(root.image),
-                                    root.imageSize, elementType);
+            return Gff4::ListReader(reinterpret_cast<unsigned>(list), root.image, root.imageSize, elementType);
         }
     }
     return Gff4::ListReader(0, 0, 0, -1);

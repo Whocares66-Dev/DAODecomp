@@ -151,7 +151,7 @@ const wchar_t *TlkFile::FindString(unsigned int key)
         {
             unsigned int elementType = static_cast<unsigned short>(listField->typeWord);
             char *data = (char *)root.image + root.image->dataOffset;
-            list.imageAddress = reinterpret_cast<unsigned int>(root.image);
+            list.image = root.image;
             list.base = data + listOffset;
             list.imageSize = root.imageSize;
             list.elementType = elementType;

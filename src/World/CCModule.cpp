@@ -1483,12 +1483,12 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
         // constant 0 is split and kept in edx here, as in the exe) and the arms are merged afterwards: no bytes.
         if (static_cast<unsigned int>(offset) == type) // HACK(0x006048B0): phantom compare
         {
-            out.imageAddress = ImageAddressOf(header);
+            out.image = header;
             out.elementType = type;
         }
         else // HACK(0x006048B0): identical arm, merged after colouring
         {
-            out.imageAddress = ImageAddressOf(header);
+            out.image = header;
             out.elementType = type;
         }
         out.base = list;
@@ -1496,7 +1496,7 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
     else
     {
         out.listAddress = 0;
-        out.imageAddress = 0;
+        out.image = 0;
         out.imageSize = 0;
         out.elementType = ~0u;
     }
@@ -1514,14 +1514,14 @@ static __forceinline Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
         Gff4::FileHeader *header = reader.image;
         unsigned int size = reader.imageSize;
         result.base = reinterpret_cast<char *>(header) + header->dataOffset + offset;
-        result.imageAddress = ImageAddressOf(header);
+        result.image = header;
         result.imageSize = size;
         result.elementType = type;
     }
     else
     {
         result.first = 0;
-        result.imageAddress = 0;
+        result.image = 0;
         result.imageSize = 0;
         result.elementType = ~0u;
     }
@@ -1640,7 +1640,7 @@ static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
         if (offset != -1)
         {
             unsigned int image = ImageAddressOf(row.image);
-            return Gff4::ListReader(image + row.image->dataOffset + offset, image, row.imageSize,
+            return Gff4::ListReader(image + row.image->dataOffset + offset, row.image, row.imageSize,
                                     (unsigned short)field->typeWord);
         }
     }

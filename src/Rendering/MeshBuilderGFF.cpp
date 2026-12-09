@@ -154,7 +154,7 @@ bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader
     if (!field || (listOffset = *reinterpret_cast<int *>(reader.dataPtr + field->offset)) == -1)
     {
         list.listAddress = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = (unsigned)-1;
     }
@@ -163,7 +163,7 @@ bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader
         unsigned elementType = static_cast<unsigned short>(field->typeWord);
         list.first =
             reinterpret_cast<unsigned *>(reader.image->dataOffset + reinterpret_cast<char *>(reader.image) + listOffset);
-        list.imageAddress = reinterpret_cast<unsigned>(reader.image);
+        list.image = reader.image;
         list.imageSize = reader.imageSize;
         list.elementType = elementType;
     }
@@ -219,7 +219,7 @@ static inline Gff4::ListReader ReadChunks(Gff4::StructReader &reader, Gff4::Fiel
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         unsigned int image = reinterpret_cast<unsigned int>(reader.image);
-        return Gff4::ListReader(image + reader.image->dataOffset + offset, image, reader.imageSize, type);
+        return Gff4::ListReader(image + reader.image->dataOffset + offset, reader.image, reader.imageSize, type);
     }
     return Gff4::ListReader(0, 0, 0, 0);
 }

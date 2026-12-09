@@ -226,7 +226,7 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     if (fd == 0 || (off = *(unsigned int *)(root.dataPtr + fd->offset)) == 0xffffffff)
     {
         list.listAddress = 0;
-        list.imageAddress = 0;
+        list.image = 0;
         list.imageSize = 0;
         list.elementType = 0xffffffff;
     }
@@ -234,7 +234,7 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     {
         unsigned int word = static_cast<unsigned short>(fd->typeWord);
         list.listAddress = (unsigned int)((char *)root.image + root.image->dataOffset + off);
-        list.imageAddress = (unsigned int)root.image;
+        list.image = root.image;
         list.imageSize = root.imageSize;
         list.elementType = word;
     }

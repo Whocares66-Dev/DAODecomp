@@ -104,10 +104,10 @@ Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_areaColorCurveTe
 Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_defaultColorCurveTexture(0); // 0x00ACE660, .bss 0x00C1EB20
 
 // The reader's four words as the original's inline setter wrote them.
-inline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsigned size, unsigned type)
+inline void SetList(Gff4::ListReader &list, char *ptr, Gff4::FileHeader *image, unsigned size, unsigned type)
 {
     list.base = ptr;
-    list.fieldBase = (int)image;
+    list.image = image;
     list.imageSize = size;
     list.elementType = type;
 }
@@ -603,17 +603,17 @@ inline Gff4::ListReader *Gff4::StructReader::ReadList(ListReader *out, Field *fi
         if (idx != -1)
         {
             unsigned int count = (unsigned short)field->typeWord;
-            unsigned int *img = (unsigned int *)(unsigned int)image;
+            FileHeader *img = image;
             unsigned int size = imageSize;
-            out->listAddress = (int)img + idx + ((FileHeader *)img)->dataOffset;
+            out->listAddress = (int)img + idx + img->dataOffset;
             out->elementType = count;
-            out->imageAddress = (unsigned int)img;
+            out->image = img;
             out->imageSize = size;
             return out;
         }
     }
     out->listAddress = 0;
-    out->imageAddress = 0;
+    out->image = 0;
     out->imageSize = 0;
     out->elementType = -1;
     return out;

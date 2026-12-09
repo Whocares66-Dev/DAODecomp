@@ -33,7 +33,7 @@ Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int typ
 Gff4::GenericRef Gff4::ListReader::GetGenericRef(unsigned int index)
 {
     GenericRef ref;
-    ref.image = reinterpret_cast<FileHeader *>(imageAddress);
+    ref.image = image;
     ref.imageSize = imageSize;
     ref.a = elements[index + 1];
     ref.typeIndex = elementType;
@@ -259,7 +259,7 @@ Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
 Gff4::TemplateView *Gff4::ListReader::GetElementTemplateView(TemplateView *out)
 {
     Gff4::ImageView view;
-    view.data = reinterpret_cast<FileHeader *>(imageAddress);
+    view.data = image;
     view.size = imageSize;
     view.GetTemplateView(out, elementType);
     return out;
@@ -271,7 +271,7 @@ Gff4::StructReader Gff4::ListReader::GetStructElement(unsigned int index)
 {
     TemplateView buf;
     int size = GetElementTemplateView(&buf)->GetStructSize();
-    return StructReader(imageSize, elementType, imageAddress, size * index + 4 + listAddress);
+    return StructReader(imageSize, elementType, reinterpret_cast<unsigned int>(image), size * index + 4 + listAddress);
 }
 
 // From src/Resources/0x004D54D0_Gff4_StructReader_GetTemplateView.cpp

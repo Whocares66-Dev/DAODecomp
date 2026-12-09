@@ -105,7 +105,7 @@ static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsig
             const unsigned int type = static_cast<unsigned short>(field->typeWord);
             const unsigned int imageAddress = reinterpret_cast<unsigned int>(sr->image);
             const unsigned int listAddress = sr->image->dataOffset + imageAddress + offset;
-            return Gff4::ListReader(listAddress, imageAddress, sr->imageSize, type);
+            return Gff4::ListReader(listAddress, sr->image, sr->imageSize, type);
         }
     }
     return Gff4::ListReader(0, 0, 0, 0xffffffff);
