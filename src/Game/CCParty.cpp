@@ -3845,16 +3845,10 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
 {
     if (follower && storage)
     {
-        struct
-        {
-            SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup> *source;
-            ItemLocation *destination;
-            SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *target;
-        } locations;
-        locations.source = &storage->inventory;
-        ItemLocation *container = *locations.source->GetValueAddress();
-        locations.target = &follower->equipment;
-        locations.destination = *locations.target->GetValueAddress();
+        SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup> *source = &storage->inventory;
+        ItemLocation *container = *source->GetValueAddress();
+        SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *target = &follower->equipment;
+        ItemLocation *destination = *target->GetValueAddress();
         RestoreEntry currentEntry;
         ECBase::ECDynArray<CCItem *> list(0);
         RestoreFlagsGuard guard(this, follower, container, list, currentEntry);
@@ -3866,10 +3860,10 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
             ItemLocationKey position;
             position.slot = item->slot;
             position.set = item->weaponSet;
-            ItemLocation::MoveItemTo(current, locations.destination, &position);
+            ItemLocation::MoveItemTo(current, destination, &position);
         }
-        locations.source->NotifyObservers();
-        locations.target->NotifyObservers();
+        source->NotifyObservers();
+        target->NotifyObservers();
     }
 }
 
