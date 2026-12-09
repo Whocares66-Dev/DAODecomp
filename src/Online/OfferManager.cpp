@@ -63,29 +63,6 @@ extern CTlkTable *g_tlkTable;
 
 // From src/Online/0x0049B310_OfferManager_Update.cpp
 
-extern "C" void _ReadBarrier();
-
-#pragma intrinsic(_ReadBarrier)
-
-inline AddInItem &PickElem(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
-{
-    if (i < (first == 0 ? 0 : (unsigned int)(a->RawLast() - first)))
-    {
-        _ReadBarrier();
-        return first[i];
-    }
-    return ECBase::ECDynArray<AddInItem>::s_default;
-}
-
-inline AddInItem &PickValue(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
-{
-    if (i < (first == 0 ? 0 : (unsigned int)(a->RawLast() - first)))
-    {
-        return a->RawFirst()[i];
-    }
-    return ECBase::ECDynArray<AddInItem>::s_default;
-}
-
 // From src/Online/0x00497A30_OfferManager_ReleaseOfferSource.cpp
 
 static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
@@ -104,12 +81,8 @@ template <> inline Offer *ECBase::ECDynArray<Offer>::At(unsigned int);
 static inline wchar_t *ClampedCharAt(ECBase::ECString *s, unsigned int i)
 {
     if (i <= s->size())
-    {
-        return const_cast<wchar_t *>(s->c_str()) + i;
-    }
-    _ReadWriteBarrier();
-    unsigned int n = s->size();
-    return const_cast<wchar_t *>(s->c_str()) + n;
+        return &(*s)[i];
+    return &(*s)[s->size()];
 }
 
 // From src/Online/0x00497360_Offer_Offer.cpp
@@ -1014,44 +987,16 @@ void AddInItem::ParsePrereqItem(TiXmlAttribute *element, TiXmlElement *context)
 // FUNCTION: 0x0049E4C0
 void OfferManager::BuildPresentationLists()
 {
-    AddInItem *v;
-    unsigned int i = 0;
-    if (addIns0.GetCount() > 0)
+    for (unsigned int i = 0; i < addIns0.GetCount(); ++i)
     {
-        int off = 0;
-        do
-        {
-            AddInItem *first = addIns0.RawFirst();
-            const AddInItem *p = &PickElem(&addIns0, first, i);
-            if (p->HasFlag(1))
-            {
-                v = &PickValue(&addIns0, first, i);
-                u30.push_back(v);
-            }
-            first = addIns0.RawFirst();
-            p = &PickElem(&addIns0, first, i);
-            if (p->HasFlag(2))
-            {
-                v = &PickValue(&addIns0, first, i);
-                u40.push_back(v);
-            }
-            first = addIns0.RawFirst();
-            p = &PickElem(&addIns0, first, i);
-            if (p->HasFlag(4))
-            {
-                v = &PickValue(&addIns0, first, i);
-                u50.push_back(v);
-            }
-            first = addIns0.RawFirst();
-            p = &PickElem(&addIns0, first, i);
-            if (p->HasFlag(8))
-            {
-                v = &PickValue(&addIns0, first, i);
-                u60.push_back(v);
-            }
-            ++i;
-            off += 0x1d0;
-        } while (i < addIns0.GetCount());
+        if (addIns0[i].HasFlag(1))
+            u30.push_back(&addIns0[i]);
+        if (addIns0[i].HasFlag(2))
+            u40.push_back(&addIns0[i]);
+        if (addIns0[i].HasFlag(4))
+            u50.push_back(&addIns0[i]);
+        if (addIns0[i].HasFlag(8))
+            u60.push_back(&addIns0[i]);
     }
 }
 
