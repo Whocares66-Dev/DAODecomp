@@ -12239,21 +12239,21 @@ void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsign
         if (count == 1)
             count = 0;
 
-        float needed = (float)total / const_cast<float &>(loadFactor);
+        float needed = (float)total / loadFactor;
 
         if (needed > (float)count)
         {
-            needed = MaxFloat(needed, (float)count * const_cast<float &>(growthFactor));
+            needed = MaxFloat(needed, (float)count * growthFactor);
             unsigned int selected =
                 *LowerBoundU32(const_cast<unsigned int *>(DAT_00AE12A0), const_cast<unsigned int *>(DAT_00AE12A0 + 256),
                                (unsigned int)needed);
-            threshold = (unsigned int)(float)ceil((float)selected * const_cast<float &>(loadFactor));
+            threshold = (unsigned int)(float)ceil((float)selected * loadFactor);
             out->count = selected;
             out->changed = true;
             return;
         }
 
-        threshold = (unsigned int)(float)ceil((float)count * const_cast<float &>(loadFactor));
+        threshold = (unsigned int)(float)ceil((float)count * loadFactor);
     }
     out->count = 0;
     out->changed = false;
@@ -12492,8 +12492,6 @@ Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, co
 // FUNCTION: 0x0042EF70 Fesl::StateMachine::StateMachine
 Fesl::StateMachine::StateMachine()
 {
-    table.growth.loadFactor = 1.0f;
-    table.growth.growthFactor = 2.0f;
     table.bucketCount = 1;
     table.buckets = DAT_00BF149C;
     table.count = 0;

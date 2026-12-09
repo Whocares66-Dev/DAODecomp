@@ -43,12 +43,8 @@ Messages::Private::MessageHandler **__thiscall MessageRegistry::Row::GetSlot(Reg
     return &MessageRegistry::s_defaultSlot;
 }
 
-// FUNCTION: 0x004D7FB0
-void Messages::PostedMessage::CopyPostedMessage(Messages::PostedMessage *volatile dst,
-                                                const Messages::PostedMessage *src)
-{
-    new (dst) Messages::PostedMessage(*src);
-}
+// The deque's push_back (Post 0x004D8C60) constructs its element through std::_Construct, out of line.
+// FUNCTION: 0x004D7FB0 std::_Construct<Messages::PostedMessage,Messages::PostedMessage>
 
 // From src/Messaging/0x004D8230_MessageRegistry_HasHandler.cpp
 

@@ -46,21 +46,26 @@ typedef std::vector<EC::Cutscene::Curve *> CurveVector;
 __declspec(noinline) inline EC::Cutscene::Actor::Action::Action(Gff4::StructReader *reader, EC::Cutscene::Actor *actor)
     : start(0.0f), stop(0.0f), type(0xff), curves(0)
 {
-    Gff4::StructReader *const sr = *(Gff4::StructReader *volatile *)&reader;
-    unsigned char b1 = 0;
+    unsigned char typeDefault = 0;
     Gff4::TemplateView buf;
-    Gff4::Field *f = sr->GetTemplateView(&buf)->FindFieldById(0x14b4);
-    type = sr->ReadByte(f, &b1);
-    *(float *)&reader = 0.0f;
-    f = sr->GetTemplateView(&buf)->FindFieldById(0x14b5);
-    start = sr->ReadFloat(f, (float *)&reader);
-    *(float *)&reader = 0.0f;
-    f = sr->GetTemplateView(&buf)->FindFieldById(0x14b6);
-    stop = sr->ReadFloat(f, (float *)&reader);
-    *(unsigned char *)&reader = 0xff;
-    f = sr->GetTemplateView(&buf)->FindFieldById(0x14b8);
-    category = sr->ReadByte(f, (unsigned char *)&reader);
+    Gff4::Field *f = reader->GetTemplateView(&buf)->FindFieldById(0x14b4);
+    type = reader->ReadByte(f, &typeDefault);
+    {
+        float startDefault = 0.0f;
+        f = reader->GetTemplateView(&buf)->FindFieldById(0x14b5);
+        start = reader->ReadFloat(f, &startDefault);
+    }
+    {
+        float stopDefault = 0.0f;
+        f = reader->GetTemplateView(&buf)->FindFieldById(0x14b6);
+        stop = reader->ReadFloat(f, &stopDefault);
+    }
+    {
+        unsigned char categoryDefault = 0xff;
+        f = reader->GetTemplateView(&buf)->FindFieldById(0x14b8);
+        category = reader->ReadByte(f, &categoryDefault);
+    }
     firstFrame = true;
-    LoadCurves(sr);
+    LoadCurves(reader);
     this->actor = actor;
 }

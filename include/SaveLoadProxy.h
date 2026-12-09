@@ -96,7 +96,7 @@ class SaveLoadProxy : public SmartData::SmartObject
     void ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest);     // 0x006CC090
     void ReadMetaRace(Gff4::StructReader reader, LocString *dest);            // 0x006CC440
     void ReadMetaClass(Gff4::StructReader reader, LocString *destLocString,
-                       int *volatile outClassId);                   // 0x006CC300
+                       int *outClassId);                                        // 0x006CC300
     void ReadMetaSaveName(Gff4::StructReader reader, ECBase::ECString *dest);   // 0x006CC1D0
     void ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECString *dest);  // 0x006CC270
     void ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECString *dest); // 0x006CC040

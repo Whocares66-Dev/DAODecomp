@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Fesl/FeslUnknown_00442DD0.h"
-#include "dao_vc8_intrin.h"
 #include <string.h>
 
 namespace Fesl
@@ -22,7 +21,6 @@ class ListenerList
     // Scalar deleting destructor at 0x00433920.
     virtual __forceinline ~ListenerList() throw()
     {
-        _ReadWriteBarrier();
         entries.clear();
     }
 

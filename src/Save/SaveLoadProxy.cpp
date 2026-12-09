@@ -456,22 +456,22 @@ void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECStrin
 
 // From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
 // FUNCTION: 0x006CC300
-void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocString, int *volatile outClassId)
+void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocString, int *outClassId)
 {
-    Gff4::TemplateView buf;
-    LocString *d;
-    d = LocString().CopyTo(destLocString);
-    destLocString = 0;
-    Gff4::Field *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
-    unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
-    int *id = outClassId;
-    *id = value;
+    LocString *d = LocString().CopyTo(destLocString);
+    {
+        unsigned int defaultValue = 0;
+        Gff4::TemplateView buf;
+        Gff4::Field *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
+        *outClassId = reader.ReadDword(field, &defaultValue);
+    }
     C2DASource *table = g_rules->gdaStore->FindTable(3);
     if (table != 0)
     {
-        if (table->GetIntByRowId(*id, 0x3273f70d, (int *)&outClassId))
+        int nameId;
+        if (table->GetIntByRowId(*outClassId, 0x3273f70d, &nameId))
         {
-            *d = LocString((unsigned int)outClassId);
+            *d = LocString(nameId);
         }
     }
 }
@@ -481,11 +481,13 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocS
 void SaveLoadProxy::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
 {
     LocString *out = LocString().CopyTo(dest);
-    dest = 0;
-
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0x41a5);
-    int rowId = reader.ReadDword(field, reinterpret_cast<unsigned int *>(&dest));
+    int rowId;
+    {
+        unsigned int defaultRow = 0;
+        Gff4::TemplateView view;
+        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0x41a5);
+        rowId = reader.ReadDword(field, &defaultRow);
+    }
     C2DASource *table = g_rules->gdaStore->FindTable(0x5);
     if (table != 0)
     {
@@ -501,11 +503,13 @@ void SaveLoadProxy::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
 void SaveLoadProxy::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
 {
     LocString *out = LocString().CopyTo(dest);
-    dest = 0;
-
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0x41a4);
-    int rowId = reader.ReadDword(field, reinterpret_cast<unsigned int *>(&dest));
+    int rowId;
+    {
+        unsigned int defaultRow = 0;
+        Gff4::TemplateView view;
+        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0x41a4);
+        rowId = reader.ReadDword(field, &defaultRow);
+    }
     C2DASource *table = g_rules->gdaStore->FindTable(0x5c);
     if (table != 0)
     {
