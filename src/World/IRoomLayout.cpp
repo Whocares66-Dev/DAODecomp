@@ -124,19 +124,16 @@ void IRoomLayout::SetBounds(const Math::Vector4f *first, const Math::Vector4f *s
 {
     const Math::Vector4f *pa = first;
     const Math::Vector4f *pb = second;
-    struct Box
-    {
-        __declspec(align(16)) float lo[4];
-        __declspec(align(16)) float hi[4];
-    } box;
-    box.hi[0] = (pa->x > pb->x) ? pa->x : pb->x;
-    box.hi[1] = (pa->y > pb->y) ? pa->y : pb->y;
-    box.hi[2] = (pa->z > pb->z) ? pa->z : pb->z;
-    box.lo[0] = (pa->x < pb->x) ? pa->x : pb->x;
-    box.lo[1] = (pa->y < pb->y) ? pa->y : pb->y;
-    box.lo[2] = (pa->z < pb->z) ? pa->z : pb->z;
-    __m128 vhi = *(__m128 *)box.hi;
-    __m128 vlo = *(__m128 *)box.lo;
+    Math::Vector4f hi;
+    hi.x = (pa->x > pb->x) ? pa->x : pb->x;
+    hi.y = (pa->y > pb->y) ? pa->y : pb->y;
+    hi.z = (pa->z > pb->z) ? pa->z : pb->z;
+    Math::Vector4f lo;
+    lo.x = (pa->x < pb->x) ? pa->x : pb->x;
+    lo.y = (pa->y < pb->y) ? pa->y : pb->y;
+    lo.z = (pa->z < pb->z) ? pa->z : pb->z;
+    __m128 vhi = hi.v;
+    __m128 vlo = lo.v;
     bounds.max.v = vhi;
     _mm_store_ps(&bounds.min.x, vlo);
     Math::Vector4f sum;
@@ -144,8 +141,9 @@ void IRoomLayout::SetBounds(const Math::Vector4f *first, const Math::Vector4f *s
     Math::Vector4f c;
     Math::Vector4f *cp = (Math::Vector4f *)Vector3::DivideScalar(&c, &sum, 2.0f);
     boundsCenter.v = cp->v;
-    *(__m128 *)box.lo = _mm_sub_ps(vhi, vlo);
-    float lenSq = (box.lo[1] * box.lo[1] + box.lo[0] * box.lo[0]) + box.lo[2] * box.lo[2];
+    Math::Vector4f extent;
+    extent.v = _mm_sub_ps(vhi, vlo);
+    float lenSq = extent.x * extent.x + extent.y * extent.y + extent.z * extent.z;
     float r = (float)sqrt((double)lenSq);
     boundsRadius = (float)(r * 0.5);
 }
