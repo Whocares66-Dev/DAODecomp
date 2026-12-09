@@ -354,10 +354,10 @@ inline unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
     return ReadStructDword(GetPlotStruct(plotIndex), 13022, &defaultValue);
 }
 
-// Still a forced emission: PlotManager.cpp defines GetPlotGuid, GetPlotTemplateResRef and GetPlotEntryType
-// inline too (it expands GetPlotTemplateResRef in 0x0075CB30, Load and FindPlot and calls the out-of-line
-// copies elsewhere), so the original declared them inline and this object emitted the out-of-line copies from
-// a caller not known yet.
+// Still a forced emission, and PlotManager.cpp still holds second copies of these three inlines: their exe copies
+// lie here in this file's order with no caller in this object; all ten calls and the expansions (0x0075CB30,
+// Load, FindPlot) are in PlotManager's run, so the inline was defined in the unit of its callers. The cut at
+// 0x0075CB30 is unproven (this file also holds PlotManager members): one definition waits for that unit.
 unsigned int dao_emit_Plots_comdats(Plots *p, unsigned int idx)
 {
     p->GetPlotGuid(idx);

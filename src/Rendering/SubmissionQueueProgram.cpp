@@ -133,16 +133,6 @@ Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<void *>(0), ex
 #pragma inline_depth(0)
 #pragma inline_depth(255)
 
-template <> inline void std::vector<void *>::_Tidy() throw()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
-
 // From src/Rendering/0x0046CB00_Renderer_SubmissionQueueProgram_Classify.cpp
 // FUNCTION: 0x0046CB00
 void Renderer::SubmissionQueueProgram::Classify(Graphics::IRenderableNode *obj)

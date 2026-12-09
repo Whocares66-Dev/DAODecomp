@@ -105,16 +105,6 @@ bool Renderer::SubmissionGroup::HasIncludes()
     return false;
 }
 
-template <> inline void std::vector<void *>::_Tidy() throw()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
-
 // FUNCTION: 0x0046EC10
 void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
 {
