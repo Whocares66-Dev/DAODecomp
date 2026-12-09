@@ -70,10 +70,7 @@ class ShapePrototype : public Graphics::IMemoryFootprint
     Quaternion v40;
     Vec4f v50;
     Quaternion v60;
-    union {
-        bool b70;
-        volatile unsigned char flag;
-    };
+    bool b70;
     bool b71;
     ECBase::ECString name74; // physics material name
     Math::Matrix4x4f m90;
