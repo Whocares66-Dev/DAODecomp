@@ -3658,16 +3658,11 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
 {
     Math::Vector4f in;
     Math::Vector4f rot;
-    struct
-    {
-        float x, y;
-    } values;
-    float z;
-    values.x = EvalCurve(0, tLocal);
-    values.y = EvalCurve(1, tLocal);
-    z = EvalCurve(2, tLocal);
-    in.x = values.x;
-    in.y = values.y;
+    float x = EvalCurve(0, tLocal);
+    float y = EvalCurve(1, tLocal);
+    float z = EvalCurve(2, tLocal);
+    in.x = x;
+    in.y = y;
     in.z = z;
     Actor *a = this->actor;
     Vector3 *r = Quaternion::RotateVector((Vector3 *)&rot, &a->originOri, (Vector3 *)&in);
@@ -3835,11 +3830,6 @@ namespace Cutscene
 // FUNCTION: 0x007D3CF0
 void Actor::ActionLinkToActor::Update(float dt, float tLocal)
 {
-    struct
-    {
-        Graphics::IBaseObject *self;
-        Actor *target;
-    } models;
     Actor *target = actor->player->FindActorById(actorId);
     if (target == 0)
         return;
@@ -3871,7 +3861,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 t->GetStringByRowId(field4C, 0x90028895, &name);
         }
     }
-    models.self = actor->GetModelHandle();
+    Graphics::IBaseObject *self = actor->GetModelHandle();
     Graphics::IAnimatable *b = 0;
     GraphicsStructures::ObjectNode *c = 0;
     Graphics::IBaseObject *th = target->GetModelHandle();
@@ -3884,7 +3874,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         else
             c = b->FindNodeByName(&name);
     }
-    if (models.self != 0 && c != 0)
+    if (self != 0 && c != 0)
     {
         if (flag48)
         {
@@ -3907,7 +3897,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             }
             Quaternion::Multiply(&rotations.ori, *actor->originOri.Conjugate(&conj),
                                  *new (&rotations.rot) Quaternion(actor->GetStageLocalOrientation()));
-            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
+            self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
                                             (const Math::VectorUA4f *)&pos, (const Math::VectorUA4f *)&rotations.ori);
             if (actor->player->state == 5)
             {
@@ -3946,11 +3936,11 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         }
         else
         {
-            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
+            self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
                                             0, 0);
         }
         if (tLocal >= stop - start)
-            models.self->DetachFromNode(c);
+            self->DetachFromNode(c);
     }
 }
 
