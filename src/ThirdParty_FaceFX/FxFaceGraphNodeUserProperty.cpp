@@ -230,15 +230,9 @@ FxFaceGraphNodeUserProperty::~FxFaceGraphNodeUserProperty()
 template <> FxArray<FxString> &FxArray<FxString>::operator=(const FxArray &source)
 {
     FxArray local(source);
-    FxString *oldData = data;
-    data = local.data;
-    unsigned oldCapacity = capacity;
-    capacity = local.capacity;
-    static_cast<volatile unsigned &>(local.capacity) = oldCapacity;
-    unsigned oldCount = count;
-    count = local.count;
-    local.count = oldCount;
-    local.data = oldData;
+    FxSwap(data, local.data);
+    FxSwap(capacity, local.capacity);
+    FxSwap(count, local.count);
     return *this;
 }
 
