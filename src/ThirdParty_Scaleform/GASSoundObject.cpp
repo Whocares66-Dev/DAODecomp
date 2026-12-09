@@ -4,20 +4,13 @@
 #include "gfx/GFxAction.h"
 
 
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern const GASNameFunction g_gasSoundFunctionTable[];
 
 // FUNCTION: 0x009B99D0
 void GASSoundProto::GetBytesLoaded(const GASFnCall &fn)
 {
-    GASValue *result = fn.Result;
-    if (result->T.Type >= GASValue::STRING)
-        result->DropRefs();
-    result->NV.Int32Value = 0;
-    _ReadWriteBarrier();
-    result->T.Type = GASValue::INTEGER;
+    fn.Result->SetInt(0);
 }
 
 // FUNCTION: 0x009B9A00 GASSoundObject::GASSoundObject
