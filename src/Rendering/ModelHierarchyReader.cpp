@@ -1150,11 +1150,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *st
 bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::StructReader *reader,
                                                                        SpawnVolumeMesh *mesh)
 {
-    union {
-        Gff4::TemplateView view;
-        float f[4];
-    } scratch;
-    Gff4::TemplateView &buf = scratch.view;
     // aligned scratch for VectorUA4f::SetFromVector3W (no constructor runs)
     __declspec(align(16)) Math::VectorUA4f homogeneous;
     Gff4::StructReader::ListPointer list;
@@ -1163,19 +1158,24 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
     unsigned char isTriangles;
     {
         unsigned int defaultCount = 0;
-        Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MMHDataCount);
+        Gff4::TemplateView view;
+        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHDataCount);
         count = reader->ReadDword(field, &defaultCount);
     }
     {
         unsigned char defaultTriangles = 0;
-        Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MMHDataIsIndexStream);
+        Gff4::TemplateView view;
+        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHDataIsIndexStream);
         isTriangles = reader->ReadByte(field, &defaultTriangles);
     }
     if (isTriangles)
     {
         unsigned int triangleCount = count / 3;
         mesh->tris.resize(triangleCount);
-        reader->MakeListReader(&list, reader->GetTemplateView(&buf)->FindFieldById(8));
+        {
+            Gff4::TemplateView view;
+            reader->MakeListReader(&list, reader->GetTemplateView(&view)->FindFieldById(8));
+        }
         if (triangleCount > 0)
         {
             unsigned int i = 0;
@@ -1193,12 +1193,16 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
     {
         Array<Vector3f> *verts = &mesh->verts;
         mesh->verts.SetSize(count);
-        reader->MakeListReader(&list, reader->GetTemplateView(&buf)->FindFieldById(0x10));
+        {
+            Gff4::TemplateView view;
+            reader->MakeListReader(&list, reader->GetTemplateView(&view)->FindFieldById(0x10));
+        }
         for (unsigned int i = 0; i < count; i++)
         {
-            Gff4::CopyFloatVector3(&scratch.f[0], list.data, list.offset + i * 0x10 + 4);
+            Vector3 position;
+            Gff4::CopyFloatVector3(&position.x, list.data, list.offset + i * 0x10 + 4);
             reinterpret_cast<Vector3 *>(&(*verts)[i])
-                ->FromVector4Homogeneous(homogeneous.SetFromVector3W(&scratch.f[0], 0.0f));
+                ->FromVector4Homogeneous(homogeneous.SetFromVector3W(&position.x, 0.0f));
         }
     }
     return true;
