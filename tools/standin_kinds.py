@@ -29,7 +29,8 @@ counted per file and kind. tools/lint.py --strict fails when a kind's total grow
                       exempts nothing)
   frame-layout struct, slot union, bound temporary
                       locals grouped into one object (or one union slot, or a reference-bound temporary) to pin the
-                      stack frame instead of being written as the function's own locals (tools/frame_kinds.py)
+                      stack frame instead of being written as the function's own locals (tools/frame_kinds.py);
+                      dev/original-local-types.tsv rows of these kinds exempt the original's own record types
   forced barrier, forced volatile
                       a compiler barrier call, or a `volatile` that is not the original's own (atomics, Interlocked
                       operands, SDK thread state: tools/forced_kinds.py), forcing a load, store or order
@@ -207,6 +208,7 @@ def census(splits=name_splits.OUTPUT):
     """{kind: {file: [items]}}. The fake overloads need the measuring link's name_splits.json (None when absent)."""
     out = {k: defaultdict(list) for k in KINDS}
     hack_rows = nonmatching.hack_registry()[0]
+    original = original_local_types()
     for p in code_files():
         rel = p.relative_to(ROOT).as_posix()
         text = p.read_text(encoding="utf-8", errors="replace")
@@ -233,7 +235,7 @@ def census(splits=name_splits.OUTPUT):
             if not any(lo <= pos < hi for lo, hi in fnptr_spans):
                 out["reinterpret_cast"][rel].append("reinterpret_cast")
         for k, items in frame_kinds.check_file(text, rel).items():
-            out[k][rel] += items
+            out[k][rel] += [i for i in items if (rel, _frame_type(i), k) not in original]
         for k, items in forced_kinds.check_file(text, rel).items():
             out[k][rel] += items
     cpp = {}
@@ -254,6 +256,12 @@ def census(splits=name_splits.OUTPUT):
         k: ({f: v for f, v in d.items() if v} if d is not None else None)
         for k, d in out.items()
     }
+
+
+def _frame_type(item):
+    """The type name of a frame_kinds item `file:line Name vars`."""
+    parts = item.split(" ")
+    return parts[1] if len(parts) > 1 else ""
 
 
 # an out-of-class definition `struct Outer::Name {` / `struct Outer::Name : Base {`
