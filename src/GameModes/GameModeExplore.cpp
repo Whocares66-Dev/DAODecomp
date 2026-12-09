@@ -352,10 +352,6 @@ static __forceinline unsigned char IsInsideAimedArea(CCObject *object, CursorTar
 
 Messages::ClassInfo SetQuickslotMessage::s_classInfo = {-1, 0};
 
-template <> inline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
-{
-}
-
 // FUNCTION: 0x0070A9B0
 int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
 {
