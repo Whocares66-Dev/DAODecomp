@@ -240,12 +240,8 @@ void LodBand::EvictOverBudget()
             return;
         LodEntry best;
         best.weight = -1.0f;
-        struct
-        {
-            LodMap::const_iterator it;
-            bool valid;
-        } it;
-        const LodMap *map = &self->entries.entries;
+        Map<unsigned int, LodEntry>::Iterator it((Map<unsigned int, LodEntry>::Iterator::UninitTag()));
+        LodMap *map = &self->entries.entries;
         if (map->size() != 0)
         {
             bool valid = true;
