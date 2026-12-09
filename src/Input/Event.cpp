@@ -25,26 +25,6 @@ ECInput::Event::Event() : timestamp(0), sequence(0)
 {
 }
 
-// Defined here (away from InputMapper.cpp's noinline std::vector<Messages::Message *>::_Tidy)
-// so it matches the folded ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0) byte-for-byte.
-template <> inline void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
-{
-    unsigned int count = this->size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        delete ElementAt(i);
-    }
-    if (freeStorage)
-    {
-        this->clear();
-        std::vector<Messages::Message *>().swap(*this);
-    }
-    else
-    {
-        this->resize(0, 0);
-    }
-}
-
 // Folded in the exe with NxConvexForceFieldShapeDesc::isValid (0x008A4B30).
 bool Renderer::GTextureD3D9Impl::IsDataValid() const
 {

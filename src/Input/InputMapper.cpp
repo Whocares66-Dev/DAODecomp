@@ -63,26 +63,6 @@ template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int coun
     }
 }
 
-// Defined here (away from InputMapper.cpp's noinline std::vector<Messages::Message *>::_Tidy)
-// so it matches the folded ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0) byte-for-byte.
-template <> inline void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
-{
-    unsigned int count = this->size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        delete ElementAt(i);
-    }
-    if (freeStorage)
-    {
-        this->clear();
-        std::vector<Messages::Message *>().swap(*this);
-    }
-    else
-    {
-        this->resize(0, 0);
-    }
-}
-
 static inline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
                                          const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
 {
