@@ -891,10 +891,11 @@ void Eclipse::IGraphicsInternal::SetPlayerPosition(const Math::Vector4f *positio
     scene58->SetPlayerPosition(position);
 }
 
+Graphics::ISceneInstance *Eclipse::IGraphicsInternal::s_lastRenderedScene;
+
 // FUNCTION: 0x00527E10
 void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
 {
-    static Graphics::ISceneInstance *volatile s_lastRenderedScene;
     Graphics::ISceneInstance *old = scene58;
     scene58 = scene;
     s_lastRenderedScene = scene;
