@@ -2106,24 +2106,26 @@ void CCObject::OnPositionChanged(const Math::Vector4f *newPosition, int flag)
 // FUNCTION: 0x00697B50
 unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int b)
 {
-    __declspec(align(16)) struct
+    Math::Vector4f loadedPosition;
     {
-        Math::Vector4f local30;
-        union {
-            Gff4::TemplateView view;
-            float local20[4];
-        } scratch;
-    } l;
-    reader->ReadFloatVector3(
-        &l.local30, reader->GetTemplateView(&l.scratch.view)->FindFieldById(Gff4::FieldId::Position), &position.x);
-    SetPosition(&l.local30, false);
+        Gff4::TemplateView view;
+        reader->ReadFloatVector3(&loadedPosition,
+                                 reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::Position), &position.x);
+    }
+    SetPosition(&loadedPosition, false);
     Quaternion *rot = &placementRotation;
-    Math::Vector4f *pfVar1 = reader->ReadFloatVector4ById(l.scratch.local20, Gff4::FieldId::Orientation, rot);
-    rot->x = pfVar1->x;
-    rot->y = pfVar1->y;
-    rot->z = pfVar1->z;
-    rot->w = pfVar1->w;
-    SetOrientation((const Math::Vector4f *)rot->GetYAxis((Vector3 *)l.scratch.local20));
+    {
+        Math::Vector4f orientation;
+        Math::Vector4f *read = reader->ReadFloatVector4ById(&orientation, Gff4::FieldId::Orientation, rot);
+        rot->x = read->x;
+        rot->y = read->y;
+        rot->z = read->z;
+        rot->w = read->w;
+    }
+    {
+        Math::Vector4f yAxis;
+        SetOrientation((const Math::Vector4f *)rot->GetYAxis((Vector3 *)&yAxis));
+    }
     return 1;
 }
 
@@ -3822,7 +3824,7 @@ void CCObject::AddInteractiveEffect()
 
 // From src/Game/0x0069BA70_CCObject_SetObjectInteractive.cpp
 // FUNCTION: 0x0069BA70
-void CCObject::SetObjectInteractive(unsigned char value)
+void CCObject::SetObjectInteractive(bool value)
 {
     interactive = value;
     if (ShouldShowInteractiveEffect())
