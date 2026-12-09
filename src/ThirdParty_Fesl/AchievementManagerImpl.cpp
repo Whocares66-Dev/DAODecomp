@@ -3842,16 +3842,10 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
 {
     if (!reply->HasError())
     {
-        struct DefinitionIteration
-        {
-            explicit DefinitionIteration(TxnPacket *reply) : reader(reply)
-            {
-            }
-            NextChunkReader reader;
-            char field[32];
-        } iter(reply);
+        NextChunkReader reader(reply);
+        char field[32];
         AchievementDefPacket result;
-        while (iter.reader.ReadNextAchievementDef(&result))
+        while (reader.ReadNextAchievementDef(&result))
         {
             bool added = false;
             AchievementDefinitionEntry record;
@@ -3877,10 +3871,10 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
             char value[32];
             TagFieldReader *fields = &result.fields;
             unsigned char *cursor = fields->GetPrefix();
-            while (fields->ReadNextField(&cursor, iter.field, sizeof(iter.field)))
+            while (fields->ReadNextField(&cursor, field, sizeof(field)))
             {
-                fields->GetStringField(iter.field, value, sizeof(value));
-                record.SetAttribute(iter.field, value);
+                fields->GetStringField(field, value, sizeof(value));
+                record.SetAttribute(field, value);
             }
             record.GetAttribute(DAT_00BF1E14, value, sizeof(value));
             eastl::string text(value);
