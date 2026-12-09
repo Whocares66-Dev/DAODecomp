@@ -406,7 +406,7 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(FixedArra
     bool result = false;
     if (count == leafRustle.angles.count)
     {
-        float *src = AtFloat(*((FixedArray<float> *)&leafRustle.angles), 0);
+        float *src = AtFloat(leafRustle.Values(), 0);
         float *dst = &FixedArray<float>::s_default;
         if (count > 0)
         {
@@ -428,8 +428,7 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(void *out)
     bool result = false;
     if (n == leafRock.angles.count)
     {
-        _ReadWriteBarrier();
-        float *src = (leafRock.angles.count <= 0) ? &FixedArray<float>::s_default : (float *)leafRock.angles.data;
+        float *src = AtFloat(leafRock.Values(), 0);
         float *dst = &FixedArray<float>::s_default;
         if (n > 0)
         {
