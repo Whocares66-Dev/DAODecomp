@@ -128,59 +128,6 @@ namespace GraphicsStructures
 bool __stdcall ReadNodeBoundingBox(Gff4::StructReader *reader, Multithreading::SynchSafePointer< ::ObjectNode> nodePtr);
 
 } // namespace GraphicsStructures
-__forceinline void GraphicsStructures::ClothDescription::SetDefaults()
-{
-    unk00 = 0.0f;
-    unk04 = 0.0f;
-    unk08 = 0.0f;
-    unk10 = 0.0f;
-    unk14 = 0.0f;
-    unk18 = 0.0f;
-    unk1c = 1.0f;
-    thickness = 0.01f;
-    solverIterations = 5;
-    density = 1.0f;
-    bendingStiffness = 1.0f;
-    stretchingStiffness = 1.0f;
-    dampingCoefficient = 0.5f;
-    friction = 0.5f;
-    pressure = 1.0f;
-    tearFactor = 1.5f;
-    collisionResponseCoefficient = 0.2f;
-    attachmentResponseCoefficient = 0.2f;
-    attachmentTearFactor = 1.5f;
-    externalAccelerationX = 0.0f;
-    externalAccelerationY = 0.0f;
-    externalAccelerationZ = 0.0f;
-    collisionGroup = 2;
-    groupsMaskBits = 0;
-    wakeUpCounter = 0.3999999761581421f;
-    flags = 0;
-    unk74 = 0;
-    sleepLinearVelocity = -1.0f;
-    windEnabled = 1;
-    windSpace = 0;
-    windDirectionX = 1.0f;
-    windDirectionY = 0.0f;
-    windDirectionZ = 0.0f;
-    windChannelResponse = 0.0f;
-    windChannelRateLimit = 0.0f;
-    windStrength = 0.0f;
-    gustStrengthMin = 0.0f;
-    gustStrengthMax = 0.0f;
-    gustDurationMin = 0.0f;
-    gustDurationMax = 0.0f;
-    gustIntervalMin = 0.0f;
-    gustIntervalMax = 0.0f;
-    gustDirectionChange = 0.0f;
-    gustAxisRatioX = 0.0f;
-    gustAxisRatioY = 0.0f;
-    gustAxisRatioZ = 0.0f;
-    scaleStrengthByWorldWind = 1;
-    useWorldWindDirection = 1;
-    worldWindSamplePeriod = 10000.0f;
-    useWorldWindParameters = 1;
-}
 
 #pragma intrinsic(_ReadBarrier)
 
@@ -771,7 +718,17 @@ GraphicsStructures::SpawnVolumeMesh::SpawnVolumeMesh() : verts(0), normals(0), t
 }
 
 // FUNCTION: 0x0058E460
-GraphicsStructures::ClothDescription::ClothDescription() : attachments((SetDefaults(), 0)), clothMeshStream(0)
+GraphicsStructures::ClothDescription::ClothDescription()
+    : unk00(0.0f, 0.0f, 0.0f), unk10(0.0f, 0.0f, 0.0f, 1.0f), thickness(0.01f), density(1.0f), bendingStiffness(1.0f),
+      stretchingStiffness(1.0f), dampingCoefficient(0.5f), friction(0.5f), pressure(1.0f), tearFactor(1.5f),
+      collisionResponseCoefficient(0.2f), attachmentResponseCoefficient(0.2f), attachmentTearFactor(1.5f),
+      solverIterations(5), externalAcceleration(0.0f, 0.0f, 0.0f), wakeUpCounter(0.3999999761581421f),
+      sleepLinearVelocity(-1.0f), collisionGroup(2), groupsMaskBits(0), flags(0), unk74(0), windEnabled(true),
+      windSpace(0), windDirection(1.0f, 0.0f, 0.0f), windChannelResponse(0.0f), windChannelRateLimit(0.0f),
+      windStrength(0.0f), gustStrengthMin(0.0f), gustStrengthMax(0.0f), gustDurationMin(0.0f), gustDurationMax(0.0f),
+      gustIntervalMin(0.0f), gustIntervalMax(0.0f), gustDirectionChange(0.0f), gustAxisRatio(0.0f, 0.0f, 0.0f),
+      worldWindSamplePeriod(10000.0f), scaleStrengthByWorldWind(true), useWorldWindDirection(true),
+      useWorldWindParameters(true), attachments(0), clothMeshStream(0)
 {
 }
 
@@ -2134,7 +2091,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     }
     {
         unsigned zero = 0;
-        const_cast<int &>(cloth->solverIterations) =
+        cloth->solverIterations =
             reader->ReadDword(ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothSolverIterations), &zero);
     }
     {
@@ -2142,7 +2099,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         Math::Vector4f v;
         reader->ReadFloatVector3(&v, ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothExternalAcceleration),
                                  &zero.x);
-        StoreVector_5918A0(&cloth->externalAccelerationX, v);
+        StoreVector_5918A0(&cloth->externalAcceleration.x, v);
     }
     {
         FloatDefault_5918A0 storage;
@@ -2160,7 +2117,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         zero = reader->ReadFloat(field, &zero);
         cloth->sleepLinearVelocity = zero;
     }
-    int &clothFlags = const_cast<int &>(cloth->flags);
+    int &clothFlags = cloth->flags;
     {
         zeroByte = 0;
         Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagPressure);
@@ -2289,7 +2246,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     }
     if (flags)
         flags |= 0x80000000;
-    const_cast<int &>(cloth->groupsMaskBits) = flags;
+    cloth->groupsMaskBits = flags;
     cloth->clothMeshStream = new Physics::MemoryStream;
     {
         // the cooked mesh blob: MakeListReader writes the list's data and its offset; the blob is
