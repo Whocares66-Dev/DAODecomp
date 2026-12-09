@@ -205,10 +205,7 @@ namespace SaveSchema
 } // namespace SaveSchema
 
 // Out-of-line STL/engine specializations present in the game binary.
-template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
-{
-    _Insert(end(), value);
-}
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
 template <>
 inline __declspec(noinline) ItemRepository **SmartData::Attribute<

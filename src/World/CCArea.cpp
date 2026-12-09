@@ -544,10 +544,6 @@ void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, Gff4::R
 void __cdecl AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *registry);
 
 } // namespace SaveSchema
-template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
-{
-    _Insert(end(), value);
-}
 
 template <>
 inline __declspec(noinline) ItemRepository **SmartData::Attribute<
