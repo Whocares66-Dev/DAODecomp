@@ -86,7 +86,19 @@ class StructReader
     StructReader GetStructField(Field *field);
     void GetStructField(StructReader *out, Field *field);
     GenericRef *GetValueRefById(GenericRef *out, unsigned int fieldId);
-    __declspec(noalias) const wchar_t *ReadStringPtr(Field *field, const wchar_t **defaultValue);
+    // 0x00456370
+    __declspec(noalias) inline __declspec(noinline) const wchar_t *ReadStringPtr(Field *field,
+                                                                                 const wchar_t **defaultValue)
+    {
+        if (field != 0)
+        {
+            ImageView buf;
+            FileHeader *header = GetQword_0x0(&buf)->data;
+            char *base = reinterpret_cast<char *>(header) + header->dataOffset;
+            return ReadStringPtrAt(base, dataPtr + field->offset - base);
+        }
+        return *defaultValue;
+    }
     const wchar_t *ReadStringById(unsigned int id, const wchar_t **defaultString);
     ListReader *ReadList(ListReader *out, Field *field);
     ListReader *ReadListById(ListReader *out, unsigned int fieldId);

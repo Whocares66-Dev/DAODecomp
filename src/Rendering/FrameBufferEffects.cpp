@@ -523,18 +523,7 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
 
 // FUNCTION: 0x00456320 Math::PointUA4f::GetOrigin
 
-// FUNCTION: 0x00456370
-inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, const wchar_t **defaultValue)
-{
-    if (field != 0)
-    {
-        Gff4::ImageView buf;
-        FileHeader *header = GetQword_0x0(&buf)->data;
-        char *base = (char *)header + header->dataOffset;
-        return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset - base));
-    }
-    return *defaultValue;
-}
+// FUNCTION: 0x00456370 Gff4::StructReader::ReadStringPtr
 
 // FUNCTION: 0x004564F0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::AddNamedMember
 void dao_emit_AddNamedMember(
