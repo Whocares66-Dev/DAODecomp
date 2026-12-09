@@ -11,7 +11,7 @@ import classdb
 DEFINITION = re.compile(
     r"^(?!\s)(?:template\s*<[^>]*>\s*)?(?:(?:inline|static|__forceinline|virtual|const|unsigned|signed"
     r"|__declspec\s*\([^()]*\))\s+)*"
-    r"[\w:<>,\s\*&]*?\b((?:\w+(?:<[^<>()]*>)?::)+~?\w+)\s*\(",
+    r"[\w:<>,\s\*&]*?\b((?:\w+(?:<(?:[^<>()]|<[^<>()]*>)*>)?::)+~?\w+)\s*\(",
     re.M,
 )
 
