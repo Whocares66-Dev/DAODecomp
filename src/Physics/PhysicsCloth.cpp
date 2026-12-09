@@ -286,19 +286,19 @@ bool Physics::PhysicsCloth::CreateNxCloth()
     desc.collisionResponseCoefficient = description->collisionResponseCoefficient;
     desc.attachmentResponseCoefficient = description->attachmentResponseCoefficient;
     desc.attachmentTearFactor = description->attachmentTearFactor;
-    desc.solverIterations = (unsigned)const_cast<const int &>(description->solverIterations);
+    desc.solverIterations = (unsigned)description->solverIterations;
     {
-        NxVec3 extAccel(&description->externalAccelerationX);
+        NxVec3 extAccel(&description->externalAcceleration.x);
         desc.externalAcceleration = ToNxVec3(&extAccel.x);
     }
     desc.wakeUpCounter = description->wakeUpCounter;
     desc.sleepLinearVelocity = description->sleepLinearVelocity;
     {
         Math::Vector4f gm;
-        GroupMaskVector src((unsigned)const_cast<const int &>(description->groupsMaskBits));
+        GroupMaskVector src((unsigned)description->groupsMaskBits);
         memcpy(&desc.groupsMask, Math::Vector4f::Copy(&gm, (const Math::Vector4f *)&src), sizeof(desc.groupsMask));
     }
-    desc.flags = ((unsigned)const_cast<const int &>(description->flags) & ~0x208) | 4;
+    desc.flags = ((unsigned)description->flags & ~0x208) | 4;
     desc.meshData = CopyNamedDesc(meshData);
     desc.collisionGroup = (NxCollisionGroup)collisionGroup;
     desc.clothMesh = nxClothMesh;

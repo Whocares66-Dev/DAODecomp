@@ -4,12 +4,12 @@
 class FloatRamp
 {
   public:
-    // Inline: Renderer::FBFloat32Resource's constructor 0x0045F180 zeroes t,
+    // Inline: Renderer::FBFloat32Resource's constructor 0x0045F180 zeroes fraction,
     // active, elapsed, duration and +0x10 in its own body, and SetValue
-    // 0x0045ED90 clears active, t, elapsed and duration (no call in either).
+    // 0x0045ED90 clears active, fraction, elapsed and duration (no call in either).
     FloatRamp()
     {
-        t = 0.0f;
+        fraction = 0.0f;
         active = 0;
         elapsed = 0.0f;
         duration = 0.0f;
@@ -18,7 +18,7 @@ class FloatRamp
     void Stop()
     {
         active = 0;
-        t = 0.0f;
+        fraction = 0.0f;
         elapsed = 0.0f;
         duration = 0.0f;
     }
@@ -33,10 +33,7 @@ class FloatRamp
         float saved;
     }; // +0x10, zeroed by the constructor; not read by Begin or Advance
     float elapsed; // +0x14
-    union {
-        volatile float t;
-        float fraction;
-    }; // +0x18
+    float fraction;       // +0x18
     unsigned char active; // +0x1C
   protected:
     struct Uninitialized

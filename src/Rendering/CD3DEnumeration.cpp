@@ -87,7 +87,7 @@ void CD3DEnumeration::BuildPresentIntervalList(D3DDeviceInfo *pDeviceInfo, D3DDe
     for (unsigned int i = 0; i < count; i++)
     {
         UINT pi = possiblePresentIntervals[i];
-        if (*(BOOL *)&pDeviceCombo->Windowed)
+        if (pDeviceCombo->Windowed)
         {
             if (pi == D3DPRESENT_INTERVAL_TWO || pi == D3DPRESENT_INTERVAL_THREE || pi == D3DPRESENT_INTERVAL_FOUR)
                 continue;
@@ -196,7 +196,7 @@ void CD3DEnumeration::BuildMultiSampleTypeList(D3DDeviceCombo *device_combo)
             sampleType = possibleMultisampleTypes[i];
             HRESULT hr =
                 d3d->CheckDeviceMultiSampleType(combo->AdapterOrdinal, combo->DeviceType, combo->BackBufferFormat,
-                                                *(BOOL *)&combo->Windowed, sampleType, &quality);
+                                                combo->Windowed, sampleType, &quality);
             if (hr >= 0)
             {
                 combo->multiSampleTypeList.push_back(sampleType);
@@ -223,7 +223,7 @@ void CD3DEnumeration::BuildDSMSConflictList(D3DDeviceCombo *device_combo)
         {
             D3DMULTISAMPLE_TYPE ms = device_combo->multiSampleTypeList[j];
             d3d->CheckDeviceMultiSampleType(device_combo->AdapterOrdinal, device_combo->DeviceType, fmt,
-                                            *(BOOL *)&device_combo->Windowed, ms, NULL);
+                                            device_combo->Windowed, ms, NULL);
         }
     }
 }
@@ -292,7 +292,9 @@ int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDevi
                     combo->DeviceType = device_info->DevType;
                     combo->AdapterFormat = adapterFormat;
                     combo->BackBufferFormat = backBufferFormat;
-                    combo->Windowed = (windowed != 0);
+                    // Stand-in (with the deviceInfo store below): plain, VC8 moves the argument push of
+                    // BuildDepthStencilFormatList above these stores and hoists the combos list load.
+                    static_cast<volatile BOOL &>(combo->Windowed) = (windowed != 0);
                     BuildDepthStencilFormatList(combo);
                     BuildMultiSampleTypeList(combo);
                     if (combo->multiSampleTypeList.empty())
@@ -304,7 +306,7 @@ int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDevi
                         BuildDSMSConflictList(combo);
                         BuildPresentIntervalList(device_info, combo);
                         combo->adapterInfo = adapter_info;
-                        combo->deviceInfo = device_info;
+                        static_cast<D3DDeviceInfo *volatile &>(combo->deviceInfo) = device_info;
                         ECBase::ECDynArray<D3DDeviceCombo *> &list = device_info->combos;
                         if (list.InlineSize() < list.capacity())
                         {

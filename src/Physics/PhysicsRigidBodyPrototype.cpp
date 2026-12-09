@@ -110,7 +110,7 @@ void Physics::ShapePrototype::SetPose(const Vec4f &position, const Quaternion &r
 {
     v50 = position;
     v60 = rotation;
-    flag = 1;
+    b70 = true;
 }
 
 // From src/Physics/0x0081B420_Physics_ShapePrototype_GetLocalPose.cpp

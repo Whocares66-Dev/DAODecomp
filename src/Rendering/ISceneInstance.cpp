@@ -615,21 +615,17 @@ bool __cdecl Graphics::CompareRenderablesByZDescending(IRenderable *a, IRenderab
 void Math::CollisionOutputParameter::Reset()
 {
     float z = 0.0f;
-    volatilePhysicsActor = 0;
-    volatilePointX = z;
-    volatilePointY = z;
-    volatilePointZ = z;
-    volatileNormalX = z;
-    volatileNormalY = z;
-    volatileNormalZ = 1.0f;
-    volatileCollisionMask = 0;
-    volatileOwnerSimulatable = 0;
-    unk30 = z;
-    volatileObjectId = -1;
-    unk2C = 0;
-    volatileWrittenFields = 0;
-    volatileRoomId = -1;
-    volatileSoundMaterial = -1;
+    physicsActor = 0;
+    point.Set(z, z, z);
+    normal.Set(z, z, 1.0f);
+    collisionMask = 0;
+    ownerSimulatable = 0;
+    f30 = z;
+    objectId = -1;
+    i2C = 0;
+    writtenFields = 0;
+    roomId = -1;
+    soundMaterial = -1;
 }
 
 // From src/Rendering/0x00538370_AtmosphereConstants_AtmosphereConstants.cpp
@@ -752,7 +748,7 @@ void Graphics::ISceneInstance::UpdatePhysics()
 Math::CollisionOutputParameter::CollisionOutputParameter(Math::CollisionOutputParameter *src)
 {
     Math::CollisionOutputParameter *s = src;
-    volatileWrittenFields = s->volatileWrittenFields;
+    writtenFields = s->writtenFields;
     pointX = s->pointX;
     pointY = s->pointY;
     pointZ = s->pointZ;

@@ -4,6 +4,7 @@
 // (push 0x110 before ctor 0x0058E460 at 0x00591930), 0 virtual slots own, 0
 // overrides.
 #include "ECBase/ECString.h"
+#include "Math/Vector4f.h"
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include <stddef.h>
@@ -22,18 +23,11 @@ namespace GraphicsStructures
 class ClothDescription
 {
   public:
-    __forceinline void SetDefaults();
     ClothDescription();  // 0x0058E460
     ~ClothDescription(); // 0x005B3980
 
-    float unk00;                                     // +0x0
-    float unk04;                                     // +0x4
-    float unk08;                                     // +0x8
-    int gap0c;                                       // +0xC
-    float unk10;                                     // +0x10
-    float unk14;                                     // +0x14
-    float unk18;                                     // +0x18
-    float unk1c;                                     // +0x1C
+    Math::Vector4f unk00;                            // +0x0 (the constructor sets x, y, z)
+    Math::Vector4f unk10;                            // +0x10 (0, 0, 0, 1)
     float thickness;                                 // +0x20
     float density;                                   // +0x24
     float bendingStiffness;                          // +0x28
@@ -45,24 +39,18 @@ class ClothDescription
     float collisionResponseCoefficient;              // +0x40
     float attachmentResponseCoefficient;             // +0x44
     float attachmentTearFactor;                      // +0x48
-    volatile int solverIterations;                   // +0x4C
-    float externalAccelerationX;                     // +0x50
-    float externalAccelerationY;                     // +0x54
-    float externalAccelerationZ;                     // +0x58
-    int gap5c;                                       // +0x5C
+    int solverIterations;                            // +0x4C
+    Math::Vector4f externalAcceleration;             // +0x50
     float wakeUpCounter;                             // +0x60
     float sleepLinearVelocity;                       // +0x64
-    volatile int collisionGroup;                     // +0x68
-    volatile int groupsMaskBits;                     // +0x6C
-    volatile int flags;                              // +0x70
-    volatile int unk74;                              // +0x74
-    volatile bool windEnabled;                       // +0x78
+    int collisionGroup;                              // +0x68
+    int groupsMaskBits;                              // +0x6C
+    int flags;                                       // +0x70
+    int unk74;                                       // +0x74
+    bool windEnabled;                                // +0x78
     char pad_0079[0x3];                              // +0x79 nothing proves a field here
-    volatile int windSpace;                          // +0x7C
-    volatile float windDirectionX;                   // +0x80
-    float windDirectionY;                            // +0x84
-    float windDirectionZ;                            // +0x88
-    int gap8c;                                       // +0x8C
+    int windSpace;                                   // +0x7C
+    Math::Vector4f windDirection;                    // +0x80
     float windChannelResponse;                       // +0x90
     float windChannelRateLimit;                      // +0x94
     float windStrength;                              // +0x98
@@ -74,14 +62,11 @@ class ClothDescription
     float gustIntervalMax;                           // +0xB0
     float gustDirectionChange;                       // +0xB4
     int gapB8[2];                                    // +0xB8
-    float gustAxisRatioX;                            // +0xC0
-    float gustAxisRatioY;                            // +0xC4
-    float gustAxisRatioZ;                            // +0xC8
-    int gapCC;                                       // +0xCC
+    Math::Vector4f gustAxisRatio;                    // +0xC0
     float worldWindSamplePeriod;                     // +0xD0
-    volatile bool scaleStrengthByWorldWind;          // +0xD4
-    volatile bool useWorldWindDirection;             // +0xD5
-    volatile bool useWorldWindParameters;            // +0xD6
+    bool scaleStrengthByWorldWind;                   // +0xD4
+    bool useWorldWindDirection;                      // +0xD5
+    bool useWorldWindParameters;                     // +0xD6
     char pad_00D7[0x1];                              // +0xD7 nothing proves a field here
     ECBase::ECDynArray<ClothAttachment> attachments; // +0xD8
     Physics::MemoryStream *clothMeshStream;          // +0xE8

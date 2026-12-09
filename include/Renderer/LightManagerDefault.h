@@ -49,7 +49,7 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     void ChooseForMoving(Graphics::IRenderableNode **, Math::Vector4f *, Math::Vector4f *, bool);
     LightManagerDefault(void *scene);
     static int pointLights, pointLightsOther, lightsOfType2, lightsOfType3;
-    void ChooseLightsOf(Graphics::IRenderableNode *volatile obj);
+    void ChooseLightsOf(Graphics::IRenderableNode *obj);
     LightList levelDynamic;         // +0xC
     LightList levelStatic;          // +0x24
     LightList probes;               // +0x3C
@@ -70,7 +70,7 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     int layoutStamp;                // +0xD4
     int frameStamp;                 // +0xD8
     float unkDC;                    // +0xDC
-    volatile float unkE0;           // +0xE0
+    float unkE0;                    // +0xE0
     float unkE4;                    // +0xE4
     float unkE8;                    // +0xE8
     int unkEC;                      // +0xEC

@@ -57,7 +57,7 @@ GraphicsStructures::ObjectNodePointLightBlueprint::ObjectNodePointLightBlueprint
     affectDomain = 0;
     flicker[0] = 0.0f;
     isStatic = false;
-    version = false;
+    version = 0;
     flicker[1] = 1.0f;
     useVariationTint = false;
     flicker[2] = 0.0f;

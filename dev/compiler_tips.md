@@ -1368,3 +1368,46 @@ Object::GetMemoryFootprint 0x00548000 (its three switch-arm barriers keep four c
 four different classes' GetMemoryFootprint folded by the linker, one address library name); ObjectNodeLookup
 0x00548A70 (`operator[]`, `CheckedAt`, `ElementAt`, `GetOrDefault`, `begin() + i`: 280..434); Object::AddMorphTargets
 0x0054EE40 (556..819).
+
+## Volatile members in headers: views, vectors and setters (round tc19, 2026-12-08)
+
+Measured by removing `volatile` from header members (and the casts that stripped it at other users), then compiling
+every includer:
+- **A `volatile` on a parameter of a declaration whose definition has none changes nothing** (top-level qualifiers are
+  not part of the function type): GDynamicVertexStream::LockVertices, TexManager::CreateVolumeTextureFromDDS and
+  LightManagerDefault::ChooseLightsOf lost theirs without a byte moving.
+- **Interleaved integer stores among the float stores of a constructor came from vector members.** The 11 volatile
+  members of GraphicsStructures::ClothDescription pinned its integer stores between float runs (0x0058E460); the float
+  triples at +0x0, +0x50, +0x80 and +0xC0 whose fourth float nobody writes, and the (0, 0, 0, 1) at +0x10, are
+  `Math::Vector4f` members (the reader stores +0x50 with one `movaps`). Initialised in the member-initializer list
+  (`unk00(0, 0, 0), unk10(0, 0, 0, 1), thickness(0.01f), ..., solverIterations(5), externalAcceleration(0, 0, 0),
+  ...`), each vector's inline constructor is its own store group and the integers stay between them as in the exe;
+  the comma-operator call of a `SetDefaults()` inside `attachments(...)` and its two copies went with it.
+- **A vftable store that the exe makes first, ahead of the first argument load, can follow from vector members as
+  well.** Renderer::ICameraInternal's constructor 0x00465DA0 needed `volatile float f10` and `volatile bool
+  projectionDirty` until the six floats at +0x10..+0x2C became `Math::Vector4f cachedPosition(0, 0, 0)` and
+  `cachedOrientation(0, 0, 0, 1)`; plain scalars there let VC8 sink the vftable store below the first float stores.
+  Not found for MovementAnimController 0x00A69EC0 (Data's input vectors, x and y stored through a volatile self
+  reference in `InputVector::Set`; plain 12, `x` alone volatile 7, `const float &` parameters 12, `z` first 36).
+- **A member triple written through the struct's inline setter is its own store group**: CollisionOutputParameter::
+  Reset 0x00538330 is `physicsActor = 0; point.Set(z, z, z); normal.Set(z, z, 1.0f); collisionMask = 0; ...` (the
+  same `Set` its constructor uses); written component by component VC8 moves the integer stores into the float run.
+  Likewise a `writtenFields |= 1` that the exe keeps after three hit-point stores is behind `info->point.Set(v->x,
+  v->y, v->z)` (CCArea::RaycastAllSegmentWalk 0x006851D0). The union "volatile views" of all fifteen members are gone.
+- **Three `x |= c` statements on one plain member are merged into one `or`** (`or dword ptr [m], 0x38`); the exe's
+  three separate `or [esi+0x1A8], 8 / edx / ecx` in D3DGraphicsDriver::QueryTextureFilterSupport 0x0086B560 (the
+  constants shared through registers with the other member's `or`s) and the constructor's store order 0x0086BA80 are
+  what a volatile member gives.
+- **A byte member copied through a `bool` local is converted** (`cmp byte ptr [m],0; setne al`): ObjectNodePointLight-
+  Blueprint::version is the MMH byte (`unsigned char`, like the node's), copied as `unsigned char lightVersion =
+  version; node->version = lightVersion;` next to `bool flag = canBeOccluded;` (Instantiate 0x0055FAC0); the two
+  plain member copies give the right instructions in other registers (25).
+- **Where a volatile reference is declared matters.** FloatRamp::Advance 0x0045F080 stores the fraction and
+  multiplies by it from memory on both paths; `volatile float &t = fraction;` at the top of the function flips the
+  earlier `elapsed + dt` to `fld [elapsed]; fadd [dt]` (6 bytes); declared at the store, the body matches.
+Kept (best form measured): WeightTween::elapsedSeconds stays volatile (every access in the exe reloads or stores:
+Update 0x008151F0 reads it twice per pass of the curve search; plain, 490 bytes) and D3DGraphicsDriver::
+unsupportedFilterFlags2 (above); CD3DEnumeration::EnumerateDeviceCombos 0x0086D710 keeps two volatile stores
+(`Windowed`, `deviceInfo`: the plain stores let VC8 move the argument push above them and hoist the combos list
+load, 194; the readers elsewhere match plain); LightManagerDefault's `unkE0` store is a local cast in its already
+kept constructor.

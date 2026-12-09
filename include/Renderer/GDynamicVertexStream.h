@@ -25,7 +25,7 @@ class GDynamicVertexStream
     GDynamicVertexStream();                                                                               // 0x00A26520
     bool Initialize();                                                                                    // 0x00A270E0
     void *LockIndices(int count);                                                                         // 0x00A26720
-    void *LockVertices(volatile int count, int stride);                                                   // 0x00A26670
+    void *LockVertices(int count, int stride);                                                            // 0x00A26670
     bool PrepareIndexedPrimitive(int *drawParams);                                                        // 0x00A26A70
     void ResetSizes();                                                                                    // 0x00A26590
     void SetIndexData(void *indices, int count);                                                          // 0x00A26600

@@ -24,15 +24,17 @@ class MovementAnimController
     virtual ~MovementAnimController();
     struct Data
     {
-        // These input components must be re-read at each use in the movement code.
         struct InputVector
         {
-            volatile float x, y;
+            float x, y;
             float z, w;
+            // Only Data's constructor calls it. Stand-in: with plain x and y stores VC8 schedules
+            // MovementAnimController's vftable store after the first loads (0x00A69EC0, 7..12 bytes).
             void Set(float x_, float y_, float z_)
             {
-                x = x_;
-                y = y_;
+                volatile InputVector &v = *this;
+                v.x = x_;
+                v.y = y_;
                 z = z_;
             }
         };

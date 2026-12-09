@@ -1168,6 +1168,8 @@ void FloatRamp::Advance(float dt)
             elapsed = duration;
         }
         dt = elapsed / duration;
+        // Stand-in: the exe stores the fraction and multiplies by it from memory on both paths.
+        volatile float &t = fraction;
         t = dt;
         if (dt >= 1.0f)
         {
