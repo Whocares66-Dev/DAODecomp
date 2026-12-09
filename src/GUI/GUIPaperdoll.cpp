@@ -3619,14 +3619,8 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *structReader, boo
 // FUNCTION: 0x0080AB30
 void GUI::GUIPaperdoll::KeepNonSliderTargets()
 {
-    struct
-    {
-        float first;
-        int rest[49];
-    } vals;
-    vals.first = 0.0f;
-    memset(vals.rest, 0, 0xc4);
-    ApplySliderValues(&vals.first, false);
+    float values[50] = {0.0f};
+    ApplySliderValues(values, false);
     vec1E8 = morphRecipe->weights;
 }
 
