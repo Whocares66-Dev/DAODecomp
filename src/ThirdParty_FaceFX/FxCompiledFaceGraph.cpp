@@ -19,15 +19,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
-{
-    ReserveWordArray(*this, length);
-}
-
-template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBack(FxFaceGraphNode *const &value)
-{
-    FxPushBackPointer(*this, value);
-}
 
 extern FxClass *g_fxFaceGraphNodeClass;
 
