@@ -9,11 +9,6 @@
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
 
-// The exe expands the destructor inside the unit's loops over ShaderParameter ranges.
-inline D3DDriver::ShaderParameter::~ShaderParameter()
-{
-}
-
 template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy();
 
 template void std::_Destroy_range<D3DDriver::ShaderParameter,

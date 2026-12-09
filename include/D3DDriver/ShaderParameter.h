@@ -9,7 +9,9 @@ class ShaderParameter
   public:
     ShaderParameter();
     ShaderParameter(const ShaderParameter &source);
-    ~ShaderParameter();
+    ~ShaderParameter()
+    {
+    }
     void *PackData(const void *data, unsigned bytes, unsigned *registers);
     unsigned PackMember(unsigned *dst, const unsigned **source, unsigned rows, unsigned columns, unsigned elements,
                         unsigned *bytes, int memberKind);

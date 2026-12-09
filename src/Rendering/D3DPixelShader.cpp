@@ -283,10 +283,7 @@ void D3DDriver::D3DPixelShader::SetParameterMatrix(ShaderParameter *parameter, c
     SetFloatConstant(parameter, param2, 0x40u);
 }
 
-// FUNCTION: 0x00871CA0
-inline D3DDriver::ShaderParameter::~ShaderParameter()
-{
-}
+// FUNCTION: 0x00871CA0 D3DDriver::ShaderParameter::~ShaderParameter
 
 // FUNCTION: 0x00872510 std::vector<D3DDriver::ShaderConstant>::_Tidy
 template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy();
