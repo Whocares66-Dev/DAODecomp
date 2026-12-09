@@ -897,14 +897,6 @@ missing:
     return out;
 }
 
-// VC8 uses both bodies to determine that the final property ID can share a stack slot.
-// SAMEUNIT: 0x00474E10
-inline void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
-{
-    const unsigned int word = *value;
-    memcpy(data + offset, &word, sizeof(word));
-}
-
 // From src/Scripting/0x00643BF0_SaveGame_ForScript_LogStoryEvent.cpp
 // FUNCTION: 0x00643BF0
 void SaveGame::ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b)
