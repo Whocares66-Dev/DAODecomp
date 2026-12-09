@@ -614,7 +614,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     GFxASCharacter *FindTargetByValue(const GASValue &val);                         // 0x00935650
 
     GASObject *OperatorNew(const GASFunctionRef &constructor, int nargs = 0, int argsTopOff = -1); // 0x0093A8F0
-    GPtr<GASObject> OperatorNew(const GASString &className, int nargs = 0, int argsTopOff = -1);   // 0x0093ACF0
+    GPtr<GASObject> OperatorNew(const GASString &className, int nargs = 0, int argsTopOff = -1);   // inline
     GASObject *OperatorNewRaw(const GASString &className, int nargs = 0, int argsTopOff = -1);     // 0x0093BD20
     GASObject *OperatorNew(GASObject *ppackageObj, const GASString &className, int nargs = 0,
                            int argsTopOff = -1); // 0x0093ACF0
@@ -767,6 +767,10 @@ inline GPtr<GASObject> GASEnvironment::GetPrototype(GASBuiltinType typeArg) cons
 inline bool GASEnvironment::CheckExtensions() const
 {
     return GetGC()->CheckExtensions();
+}
+inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
+{
+    return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
 }
 
 inline const GASString &GASStringContext::GetBuiltin(GASBuiltinType btypeArg) const

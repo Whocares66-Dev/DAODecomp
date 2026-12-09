@@ -2520,23 +2520,6 @@ GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg, UInt exclude
 
 // FUNCTION: 0x00935810 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString>
 
-inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &classNameArg, int nargsArg, int argsTopOffArg)
-{
-    GASSERT(classNameArg != "");
-
-    GASObject *globalVar = GetGC()->pGlobal;
-    GASValue ctorVar;
-
-    if (globalVar->GetMember(this, classNameArg, &ctorVar))
-    {
-        if (ctorVar.IsFunction())
-        {
-            return OperatorNew(ctorVar.ToFunction(), nargsArg, argsTopOffArg);
-        }
-    }
-    return 0;
-}
-
 // FUNCTION: 0x009358D0 std::ghash_set<RecursionDescr>::find_index_core
 
 // FUNCTION: 0x00935940 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::set_raw_capacity
