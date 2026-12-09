@@ -1066,3 +1066,29 @@ or the recorded explanation was standing in for something simpler.
   load through an add node at the last sort and so always precedes the scalar, whatever `p`'s number.
 - When testing a header change through an overlay include directory: a header that is part of the unit's
   precompiled header is taken from the PCH, not from the overlay; edit the header itself for such a unit.
+
+## Growing a FaceFX array: a local storage object and three swaps (round tc18, 2026-12-08)
+
+FaceFX's word-array Reserve / PushBack (FxArray<unsigned int>::Reserve 0x00A10B20, FxArray<FxClass *>::PushBack
+0x00A0E430) and the pose array's Serialize (FxArray<FxMasterBonePose>::Serialize 0x00A18AD0) grow an array through a
+temporary of the array's own storage type, not through separate locals:
+- The shape: a local `FxArrayStorage<T> temp;` filled member by member (`temp.data` allocated or 0, `temp.capacity`,
+  `temp.count`), elements copied in a loop that counts on `temp.count` itself (`for (temp.count = 0; temp.count <
+  array.count; ++temp.count)`), then `FxSwap(array.data, temp.data); FxSwap(array.capacity, temp.capacity);
+  FxSwap(array.count, temp.count);` and `FxFree(temp.data, temp.capacity * sizeof(T))` for the swapped-out block.
+- What it gives: the destination `temp.data + temp.count` is formed again each pass (`lea edx,[eax+ecx*4]`, no
+  strength-reduced pointer), the counter's register is stored straight into the array's count after the loop, the
+  old data and capacity are read just before their slots are overwritten (`mov edx,[esi]; mov [esi],eax; mov
+  eax,[esi+4]; mov [esi+4],edi; mov [esi+8],ecx`), and the new capacity known from the storage constructor is
+  reused from a register or a spill instead of being reloaded from the temporary.
+- The same body with separate locals (`T *storage; unsigned i;`) strength-reduces the destination (`add edx,4`) and
+  orders the stores differently; an anonymous struct, a barrier and volatile stores had been standing in for the
+  storage object. In the pose Serialize, a count stored into the temporary before the swaps (`replacement.count =
+  length;`) gives the exe's `count = length` store, and the element pointer formed inside the loop
+  (`replacement.data + i`) gives the load of the data pointer after the loop guard.
+- The storage constructor takes the length by value: the exe's copy of the length into a register (spilled across
+  the loop and stored as the new capacity) comes from the inlined by-value parameter; a `const unsigned &` length
+  parameter reloads it from the caller's variable instead (FxArray<FxArchive::NameEntry>::PushBack 0x00A0EB00 matches
+  with a by-value length constructor). Kept: FxArray<FxArchive::NameEntry>::Serialize 0x00A0ECA0 in this plain form
+  is 2 bytes off (its load loop's guard is `test eax,eax` where the exe compares with the zero register, `cmp
+  eax,ebp`; the pose Serialize of the same shape gets the `cmp`), so its 3-argument constructor stays.
