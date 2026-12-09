@@ -7,7 +7,6 @@
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_WriteBarrier)
 
 template <> void std::vector<RegistryHandler *>::resize(size_type);
 
@@ -44,10 +43,11 @@ Messages::Private::MessageHandler **__thiscall MessageRegistry::Row::GetSlot(Reg
 }
 
 // FUNCTION: 0x004D7FB0
-void Messages::PostedMessage::CopyPostedMessage(Messages::PostedMessage *volatile dst,
+void Messages::PostedMessage::CopyPostedMessage(Messages::PostedMessage *dst,
                                                 const Messages::PostedMessage *src)
 {
-    new (dst) Messages::PostedMessage(*src);
+    void *where = dst;
+    new (where) Messages::PostedMessage(*src);
 }
 
 // From src/Messaging/0x004D8230_MessageRegistry_HasHandler.cpp
