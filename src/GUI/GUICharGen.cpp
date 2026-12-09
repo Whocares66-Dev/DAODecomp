@@ -1149,24 +1149,13 @@ Messages::Message *CharGenSaveInfoMessage::Create()
 // FUNCTION: 0x00736040
 template <> float SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Call()
 {
-    struct TypedFunctor
-    {
-        void *vtable;
-        GUI::GUIPaperdoll *object;
-        float (GUI::GUIPaperdoll::*member)();
-    };
-    union {
-        MemberGetterFunctor *self;
-        TypedFunctor *typed;
-    } view;
-    view.self = this;
-    return (view.typed->object->*view.typed->member)();
+    return (object->*function)();
 }
 
 // FUNCTION: 0x00736050
 template <> void SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Call(float value)
 {
-    fn((char *)obj + adj, value);
+    (object->*function)(value);
 }
 
 // From src/Messaging/0x00736140_CharGenResetCreatureMessage_Clone.cpp
@@ -1681,33 +1670,18 @@ GUI::AppearanceSlider<float>::~AppearanceSlider()
 
 // FUNCTION: 0x007380A0
 template <>
-void *SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(GUI::GUIPaperdoll *object,
-                                                                                            void *function, int adjust)
+SmartData::CustomPolicyHelpers::GetterFunctor<float> *SmartData::CustomPolicyHelpers::MemberGetterFunctor<
+    float, GUI::GUIPaperdoll>::Create(GUI::GUIPaperdoll *object, float (GUI::GUIPaperdoll::*function)())
 {
-    SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll> *p =
-        (SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll> *)::operator new(0x10);
-    if (p != 0)
-    {
-        p->SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::MemberGetterFunctor(
-            object, function, adjust);
-        return p;
-    }
-    return 0;
+    return new MemberGetterFunctor(object, function);
 }
 
 // FUNCTION: 0x007380D0
 template <>
-void *SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(GUI::GUIPaperdoll *object,
-                                                                                            void *function, int adjust)
+SmartData::CustomPolicyHelpers::SetterFunctor<float> *SmartData::CustomPolicyHelpers::MemberSetterFunctor<
+    float, GUI::GUIPaperdoll>::Create(GUI::GUIPaperdoll *object, void (GUI::GUIPaperdoll::*function)(float))
 {
-    typedef SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll> T;
-    T *p = (T *)::operator new(0x10);
-    if (p != 0)
-    {
-        new (p) T(object, function, adjust);
-        return p;
-    }
-    return 0;
+    return new MemberSetterFunctor(object, function);
 }
 
 // FUNCTION: 0x007381D0
@@ -1911,13 +1885,6 @@ __declspec(selectany) GUIPaperdoll::SliderEntry s_defaultSliderEntry;
 
 typedef ECBase::ECDynArray<GUI::AppearanceSlider<float> *> AppearanceSliders;
 
-// VC8 represents these member pointers as a code pointer and a this adjustment.
-struct PaperdollMemberFunction
-{
-    void *function;
-    int adjustment;
-};
-
 // ECBase::ECDynArray::GetOrDefault with the slider list's default element under the name the address library gives
 // it (0x00C36BB8; GetOrDefault itself references ECDynArray<SliderEntry>::s_default, the same address).
 static __forceinline AppearanceSliderEntry *SliderEntryAt(ECBase::ECDynArray<AppearanceSliderEntry> *defs, unsigned i)
@@ -1928,14 +1895,13 @@ static __forceinline AppearanceSliderEntry *SliderEntryAt(ECBase::ECDynArray<App
 }
 
 static __forceinline void BindSliderAccessors(GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper,
-                                              PaperdollMemberFunction setter, const PaperdollMemberFunction &getter)
+                                              GUI::GUIPaperdoll::SliderEntry::Setter setter,
+                                              const GUI::GUIPaperdoll::SliderEntry::Getter &getter)
 {
-    slider->attr9c.getter = static_cast<SmartData::CustomPolicyHelpers::GetterFunctor<float> *>(
-        SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, getter.function,
-                                                                                              getter.adjustment));
-    slider->attr9c.setter = static_cast<SmartData::CustomPolicyHelpers::SetterFunctor<float> *>(
-        SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, setter.function,
-                                                                                              setter.adjustment));
+    slider->attr9c.getter =
+        SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, getter);
+    slider->attr9c.setter =
+        SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, setter);
 }
 
 template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
@@ -1968,8 +1934,7 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group,
         AppearanceSlider<float> *slider = new AppearanceSlider<float>(
             group, static_cast<const TlkString *>(&selected->text), (paperdoll110->*selected->getter)(),
             selected->isInteger, selected->rangeMin, selected->rangeMax);
-        BindSliderAccessors(slider, paperdoll110, reinterpret_cast<const PaperdollMemberFunction &>(selected->setter),
-                            reinterpret_cast<const PaperdollMemberFunction &>(selected->getter));
+        BindSliderAccessors(slider, paperdoll110, selected->setter.fn, selected->getter);
         AppearanceSliders *arr = attr134.GetValueAddress();
         arr->push_back(slider);
         if (sliderId == 0x2a)

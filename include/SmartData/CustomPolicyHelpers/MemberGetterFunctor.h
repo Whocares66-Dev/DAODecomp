@@ -1,25 +1,23 @@
 #pragma once
 #include "SmartData/CustomPolicyHelpers/Functors.h"
 
-namespace GUI
-{
-class GUIPaperdoll;
-}
 namespace SmartData
 {
 namespace CustomPolicyHelpers
 {
+// Reads the value through a member function of an object (0x10 bytes: the
+// GUIPaperdoll instantiation's Call 0x00736040 adds the this adjustment at +0xC
+// to the object and jumps to the code pointer at +0x8).
 template <class T, class C> class MemberGetterFunctor : public GetterFunctor<T>
 {
   public:
-    MemberGetterFunctor(C *obj, void *fn, int adj) : object(obj), function(fn), adjust(adj)
+    MemberGetterFunctor(C *obj, T (C::*fn)()) : object(obj), function(fn)
     {
     }
     virtual T Call();
-    static void *Create(C *object, void *function, int adjust);
-    C *object;
-    void *function;
-    int adjust;
+    static GetterFunctor<T> *Create(C *object, T (C::*function)());
+    C *object;          // +0x4
+    T (C::*function)(); // +0x8
 };
 } // namespace CustomPolicyHelpers
 } // namespace SmartData

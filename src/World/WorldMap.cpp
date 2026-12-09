@@ -850,10 +850,10 @@ inline SmartData::SmartObject *WorldMap::Clone()
 }
 
 static inline bool ListMapNames(ECResMan::NameList *names, const ECBase::ECString &prefix, const ECBase::ECString &ext,
-                                void *a3, const ECBase::ECString &filter)
+                                unsigned char loaded, const ECBase::ECString &filter)
 {
     return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&prefix),
-                                          const_cast<ECBase::ECString *>(&ext), a3,
+                                          const_cast<ECBase::ECString *>(&ext), loaded,
                                           const_cast<ECBase::ECString *>(&filter));
 }
 

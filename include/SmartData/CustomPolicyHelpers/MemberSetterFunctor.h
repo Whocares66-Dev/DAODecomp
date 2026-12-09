@@ -1,30 +1,22 @@
 #pragma once
 #include "SmartData/CustomPolicyHelpers/Functors.h"
 
-namespace GUI
-{
-class GUIPaperdoll;
-}
-
 namespace SmartData
 {
 namespace CustomPolicyHelpers
 {
-
+// Writes the value through a member function of an object (0x10 bytes, laid out
+// as MemberGetterFunctor: the object, then the member-function pointer).
 template <class T, class C> class MemberSetterFunctor : public SetterFunctor<T>
 {
   public:
-    MemberSetterFunctor(C *o, void *f, int a) : obj(o), fnPtr(f), adj(a)
+    MemberSetterFunctor(C *obj, void (C::*fn)(T)) : object(obj), function(fn)
     {
     }
     virtual void Call(T value);
-    static void *Create(C *object, void *function, int adjust);
-    C *obj; // +0x4
-    union {
-        void *fnPtr;
-        void(__thiscall *fn)(void *, T);
-    }; // +0x8
-    int adj; // +0xC
+    static SetterFunctor<T> *Create(C *object, void (C::*function)(T));
+    C *object;              // +0x4
+    void (C::*function)(T); // +0x8
 };
 } // namespace CustomPolicyHelpers
 } // namespace SmartData

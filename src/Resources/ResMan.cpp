@@ -126,7 +126,7 @@ bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool st
 }
 
 // FUNCTION: 0x004C56B0
-bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase::ECString *type, void *loaded,
+bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase::ECString *type, unsigned char loaded,
                                  ECBase::ECString *filter)
 {
     bool matchName = name->size() != 0;
@@ -144,7 +144,7 @@ bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase
                 {
                     if (!hasFilter || (int)source->name.find(*filter, 0) < 0)
                     {
-                        result = source->ListNames(names, type, (unsigned char)(size_t)loaded, matchName);
+                        result = source->ListNames(names, type, loaded, matchName);
                     }
                     if (matchName == true)
                         break;
