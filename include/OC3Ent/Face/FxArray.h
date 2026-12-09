@@ -194,31 +194,22 @@ template <class T> __forceinline void ReserveWordArray(FxArray<T> &array, unsign
 {
     if (length > array.capacity)
     {
-        struct
-        {
-            T *storage;
-            unsigned copied;
-        } copy;
-        T *&storage = copy.storage;
+        FxArrayStorage<T> temp;
         if (!length)
-            storage = 0;
+            temp.data = 0;
         else
-            storage = static_cast<T *>(FxAlloc(length * sizeof(*storage)));
-        unsigned &i = copy.copied;
-        i = 0;
-        for (; i < array.count; ++i)
+            temp.data = static_cast<T *>(FxAlloc(length * sizeof(T)));
+        temp.capacity = length;
+        for (temp.count = 0; temp.count < array.count; ++temp.count)
         {
-            T *destination = storage + i;
+            T *destination = temp.data + temp.count;
             if (destination)
-                *destination = array.data[i];
+                *destination = array.data[temp.count];
         }
-        T *oldData = array.data;
-        array.data = storage;
-        unsigned oldCapacity = array.capacity;
-        array.capacity = length;
-        _ReadWriteBarrier();
-        array.count = i;
-        FxFree(oldData, oldCapacity * sizeof(*storage));
+        FxSwap(array.data, temp.data);
+        FxSwap(array.capacity, temp.capacity);
+        FxSwap(array.count, temp.count);
+        FxFree(temp.data, temp.capacity * sizeof(T));
     }
 }
 
@@ -228,52 +219,41 @@ template <class T> __forceinline void SerializeArrayElement(T *element, FxArchiv
     element->Serialize(archive);
 }
 
-template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &arrayRef, T *const &value)
+// Appends to an array of words (pointers, dwords), doubling its storage when full.
+template <class T> __forceinline void FxPushBackPointer(FxArray<T> &array, const T &value)
 {
-    FxArray<T *> *__restrict array = &arrayRef;
-    if (array->count >= array->capacity)
+    if (array.count >= array.capacity)
     {
-        struct Growth
-        {
-            T **data;
-            unsigned int capacity, count;
-        } temp;
-        if (array->capacity == 0)
+        FxArrayStorage<T> temp;
+        if (array.capacity == 0)
             temp.capacity = 1;
         else
+            temp.capacity = array.capacity * 2;
+        if (!temp.capacity)
+            temp.data = 0;
+        else
+            temp.data = static_cast<T *>(FxAlloc(temp.capacity * sizeof(T)));
+        for (temp.count = 0; temp.count < array.count; ++temp.count)
         {
-            temp.capacity = array->capacity * 2;
-            if (!temp.capacity)
-            {
-                temp.data = 0;
-                goto copyElements;
-            }
-        }
-        temp.data = static_cast<T **>(FxAlloc(temp.capacity * sizeof(T *)));
-    copyElements:
-        temp.count = 0;
-        for (; temp.count < array->count; ++temp.count)
-        {
-            T **destination = temp.data + temp.count;
+            T *destination = temp.data + temp.count;
             if (destination)
-                *destination = array->data[temp.count];
+                *destination = array.data[temp.count];
         }
-        T **destination = temp.data + temp.count;
+        T *destination = temp.data + temp.count;
         if (destination)
             *destination = value;
-        T **oldData = array->data;
-        array->data = temp.data;
-        unsigned oldCapacity = array->capacity;
-        static_cast<volatile unsigned &>(array->capacity) = temp.capacity;
-        static_cast<volatile unsigned &>(array->count) = temp.count + 1;
-        FxFree(oldData, oldCapacity * sizeof(T *));
+        ++temp.count;
+        FxSwap(array.data, temp.data);
+        FxSwap(array.capacity, temp.capacity);
+        FxSwap(array.count, temp.count);
+        FxFree(temp.data, temp.capacity * sizeof(T));
     }
     else
     {
-        T **destination = array->data + array->count;
+        T *destination = array.data + array.count;
         if (destination)
             *destination = value;
-        ++array->count;
+        ++array.count;
     }
 }
 
