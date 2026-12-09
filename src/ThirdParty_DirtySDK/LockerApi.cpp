@@ -36,14 +36,14 @@ struct LockerApiRef
     int totalSize;                                                     // 0x62e84
     int recvPos;                                                       // 0x62e88
     int bodySize;                                                      // 0x62e8c
-    unsigned sort;
-    volatile int direction; // 0x62e90
-    int lastEvent;          // 0x62e98
-    int error;              // 0x62e9c
-    char gameFilter[0x40];  // 0x62ea0
-    int state;              // 0x62ee0
-    char xmlBuf[0x20000];   // 0x62ee4
-    char metaBuf[0x800];    // 0x82ee4
+    unsigned sort;                                                     // 0x62e90
+    int direction;                                                     // 0x62e94
+    int lastEvent;                                                     // 0x62e98
+    int error;                                                         // 0x62e9c
+    char gameFilter[0x40];                                             // 0x62ea0
+    int state;                                                         // 0x62ee0
+    char xmlBuf[0x20000];                                              // 0x62ee4
+    char metaBuf[0x800];                                               // 0x82ee4
 };
 } // namespace DirtySDK
 
@@ -768,7 +768,8 @@ void LockerApiSortDirectory(LockerApiRef *ref, int a, int b)
     {
         ref->sort = a;
         ref->direction = b;
-        MergeSort(ref, (char *)ref->directory.files, (volatile int &)ref->directory.numFiles, 0x194, FUN_00A1C780);
+        LockerDirectory *directory = &ref->directory;
+        MergeSort(ref, (char *)directory->files, directory->numFiles, 0x194, FUN_00A1C780);
         for (int i = 0; i < ref->directory.numFiles; ++i)
             ref->directory.files[i].id = i;
     }
