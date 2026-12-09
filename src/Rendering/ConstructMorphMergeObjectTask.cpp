@@ -98,10 +98,6 @@ namespace ECFileAccess
 class ImageTextInfo;
 }
 
-template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
-{
-}
-
 namespace ECMemory
 {
 inline PoolScope::~PoolScope()
