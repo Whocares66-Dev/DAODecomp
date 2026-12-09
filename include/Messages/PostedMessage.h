@@ -40,7 +40,7 @@ struct PostedMessage
     {
         delete message;
     }
-    static void CopyPostedMessage(PostedMessage *volatile dst, const PostedMessage *src);
+    static void CopyPostedMessage(PostedMessage *dst, const PostedMessage *src);
 };
 
 void Post(Message *message, MessageReceiver *receiver);
