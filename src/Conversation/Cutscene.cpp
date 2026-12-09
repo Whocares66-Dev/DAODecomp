@@ -5382,26 +5382,28 @@ EC::Cutscene::Actor::ActionHeadtracking::ActionHeadtracking(Gff4::StructReader *
     : EC::Cutscene::Actor::Action(reader, static_cast<Actor *>(actor))
 {
     Gff4::TemplateView buf;
-    union {
-        float f;
-        unsigned int u;
-        unsigned char c;
-    } slot;
-    slot.f = 1.0f;
-    Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x15f5);
-    this->turnSpeed = reader->ReadFloat(field, &slot.f);
-    slot.u = 0xffffffff;
-    field = reader->GetTemplateView(&buf)->FindFieldById(0x15f4);
-    this->targetActorId = reader->ReadDword(field, &slot.u);
-    slot.c = 0;
-    field = reader->GetTemplateView(&buf)->FindFieldById(0x15fc);
-    unsigned char b0 = reader->ReadByte(field, &slot.c);
-    this->realignStart = b0 != 0;
-    slot.c = 0;
-    field = reader->GetTemplateView(&buf)->FindFieldById(0x15fd);
-    unsigned char b1 = reader->ReadByte(field, &slot.c);
+    Gff4::Field *field;
+    {
+        float defaultSpeed = 1.0f;
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x15f5);
+        this->turnSpeed = reader->ReadFloat(field, &defaultSpeed);
+    }
+    {
+        unsigned int defaultActor = 0xffffffff;
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x15f4);
+        this->targetActorId = reader->ReadDword(field, &defaultActor);
+    }
+    {
+        unsigned char defaultFlag = 0;
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x15fc);
+        this->realignStart = reader->ReadByte(field, &defaultFlag) != 0;
+    }
+    {
+        unsigned char defaultFlag = 0;
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x15fd);
+        this->realignCont = reader->ReadByte(field, &defaultFlag) != 0;
+    }
     this->lookAtTime = 0.0f;
-    this->realignCont = b1 != 0;
 }
 
 // From
@@ -5488,11 +5490,6 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     : Action(reader, owner), isOverrideOrAdditive(0), sampledTimeScale(0.0f), arr70(0), arr78(0),
       extendedGadApplied(false), gad(0.0f, 0.0f, 0.0f)
 {
-    union {
-        double time;
-        const wchar_t *name;
-        Gff4::StructReader::ListPointer listPtr;
-    } fallback;
     Gff4::ImageView image;
     Gff4::ListReader list;
     appliedGadRotation.x = 0.0f;
@@ -5527,21 +5524,24 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     }
     {
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1520);
-        reader->MakeListReader(&fallback.listPtr, field);
-        gadPosition.data = fallback.listPtr.data;
-        gadPosition.offset = fallback.listPtr.offset;
+        Gff4::StructReader::ListPointer listPtr;
+        reader->MakeListReader(&listPtr, field);
+        gadPosition.data = listPtr.data;
+        gadPosition.offset = listPtr.offset;
     }
     {
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1521);
-        reader->MakeListReader(&fallback.listPtr, field);
-        gadRotation.data = fallback.listPtr.data;
-        gadRotation.offset = fallback.listPtr.offset;
+        Gff4::StructReader::ListPointer listPtr;
+        reader->MakeListReader(&listPtr, field);
+        gadRotation.data = listPtr.data;
+        gadRotation.offset = listPtr.offset;
     }
     {
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1524);
-        reader->MakeListReader(&fallback.listPtr, field);
-        clipTimeSampleData = fallback.listPtr.data;
-        clipTimeSampleListOffset = static_cast<int>(fallback.listPtr.offset);
+        Gff4::StructReader::ListPointer listPtr;
+        reader->MakeListReader(&listPtr, field);
+        clipTimeSampleData = listPtr.data;
+        clipTimeSampleListOffset = static_cast<int>(listPtr.offset);
     }
     {
         unsigned char b = 0;
@@ -5599,14 +5599,14 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
                     for (unsigned i = 0; i < (list.first ? *list.first : 0); ++i)
                     {
                         Gff4::StructReader item;
-                        Assign(item, list.GetStructElement(i), fallback.time);
+                        double defaultTime;
+                        Assign(item, list.GetStructElement(i), defaultTime);
                         Gff4::Field *time = item.GetTemplateView().GetFieldByIndex(0);
-                        double value = item.ReadDouble(time, &fallback.time);
+                        double value = item.ReadDouble(time, &defaultTime);
                         arr70[i] = value;
-                        fallback.name = 0;
+                        const wchar_t *defaultName = 0;
                         Gff4::Field *emitter = item.GetTemplateView().GetFieldByIndex(3);
-                        StringAt(arr78, i) =
-                            ECBase::ECString(item.ReadStringPtr(emitter, &fallback.name));
+                        StringAt(arr78, i) = ECBase::ECString(item.ReadStringPtr(emitter, &defaultName));
                     }
                 }
             }
