@@ -279,17 +279,3 @@ bool Graphics::Material::IsValid()
     return isValid;
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<T> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<T> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}

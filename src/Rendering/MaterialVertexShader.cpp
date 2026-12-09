@@ -57,21 +57,7 @@ void Graphics::MaterialPixelShader::GetMemoryFootprint(int *total, int *video)
     *video += byteSize;
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x004FD160
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
+// FUNCTION: 0x004FD160 Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::~SynchSafePointerList
 
 // From
 // src/Rendering/0x004FD220_Graphics_MaterialVertexShader_MaterialVertexShader.cpp

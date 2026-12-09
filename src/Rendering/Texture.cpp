@@ -115,23 +115,9 @@ void Graphics::Texture::ReleaseNative()
     UnlockMutex();
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
 // FUNCTION: 0x0053C0C0 Multithreading::SynchSafePointerList<Graphics::Texture>::SynchSafePointerList
 
-// FUNCTION: 0x0053C110
-template <> Multithreading::SynchSafePointerList<Graphics::Texture>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Graphics::Texture> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Graphics::Texture> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
+// FUNCTION: 0x0053C110 Multithreading::SynchSafePointerList<Graphics::Texture>::~SynchSafePointerList
 
 // From src/Rendering/0x0053C1D0_Graphics_Texture_Texture.cpp
 // FUNCTION: 0x0053C1D0

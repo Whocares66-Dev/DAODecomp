@@ -299,28 +299,12 @@ bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<const wchar_t *> 
     return true;
 }
 
-// the exe calls empty out of line (0x0086BEE0, one folded body)
-template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
 // From
 // src/Core/0x00812F20_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
 // FUNCTION: 0x00812F20 Multithreading::SynchSafePointerList<Animation::AnimationTree>::SynchSafePointerList
 // From
 // src/Core/0x00812F70_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
 // FUNCTION: 0x00812F70 Multithreading::SynchSafePointerList<Animation::AnimationTree>::~SynchSafePointerList
-template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<T> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        Multithreading::SynchSafePointer<void> **p = &v->Back();
-        (*p)->operator=(0);
-        v = &self->holders;
-    }
-}
 
 // From src/Animation/0x00813030_Animation_AnimationTree_AnimationTree.cpp
 // FUNCTION: 0x00813030
