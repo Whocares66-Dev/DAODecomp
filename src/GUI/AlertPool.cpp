@@ -46,21 +46,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::Destro
     this->resize(0, 0);
 }
 
-// the element's slot at a byte offset, or the static default (inline in the
-// exe's pool growth)
-static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned int idx,
-                                       const volatile unsigned int &off, Alert **&result)
-{
-    if (idx < a.size())
-    {
-        result = a.RawFirst();
-        result = (Alert **)((char *)result + off);
-    }
-    else
-    {
-        result = &ECBase::ECDynArray<Alert *>::s_default;
-    }
-}
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
@@ -216,34 +201,16 @@ AlertPool::~AlertPool()
 // FUNCTION: 0x00628B10
 bool AlertPool::Grow(unsigned int n)
 {
-    unsigned int cnt = n;
-    if (cnt <= 1)
-    {
-        cnt = 1;
-    }
-    Alert *p = static_cast<Alert *>(::operator new(cnt * sizeof(Alert)));
-    if (p == 0)
-    {
+    if (n <= 1)
+        n = 1;
+    Alert *block = static_cast<Alert *>(::operator new(n * sizeof(Alert)));
+    if (block == 0)
         return false;
-    }
-    n = (unsigned int)p;
-    ((std::vector<unsigned int> *)&items)->push_back(n);
-    unsigned int idx = freeList.size();
-    freeList.resize(idx + cnt);
-    if (cnt > 0)
-    {
-        n = idx * 4;
-        do
-        {
-            Alert **slot;
-            SlotAtOffset(freeList, idx, n, slot);
-            n = n + 4;
-            *slot = p;
-            idx = idx + 1;
-            p = p + 1;
-            cnt = cnt - 1;
-        } while (cnt != 0);
-    }
+    items.push_back(block);
+    unsigned int first = freeList.InlineSize();
+    freeList.resize(first + n);
+    for (unsigned int i = 0; i < n; ++i)
+        *freeList.GetOrDefault(first + i) = &block[i];
     return true;
 }
 
