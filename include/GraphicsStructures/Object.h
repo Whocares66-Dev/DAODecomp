@@ -197,7 +197,7 @@ class Object : public Graphics::IAnimatable,
                                                            // its time)
     virtual void UpdateBoundsBoxAndExports(double unused); // slot 52, 0x005476A0
     virtual void SetByte_0xEF(const unsigned char *value); // slot 53, 0x0054F6E0
-    virtual ECBase::ECString *GetModelNameCopy(ECBase::ECString *outName); // slot 54, 0x00543440
+    virtual ECBase::ECString GetModelNameCopy();           // slot 54, 0x00543440 (returned by value)
     virtual unsigned char GetByte_0xEF(); // slot 55, 0x0054F760 (mov al,[ecx+0xEF]: flagEF; the library
                                           // reads unsigned char)
     virtual float GetScale();             // slot 56, 0x0054F7B0 (folded get float 0x5C, folded)

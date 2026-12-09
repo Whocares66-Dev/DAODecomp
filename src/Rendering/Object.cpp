@@ -956,12 +956,9 @@ void GraphicsStructures::Object::ResetHeadBaseNodeToRest()
 
 // From src/Rendering/0x00543440_GraphicsStructures_Object_GetModelNameCopy.cpp
 // FUNCTION: 0x00543440
-ECBase::ECString *GraphicsStructures::Object::GetModelNameCopy(ECBase::ECString *outName)
+ECBase::ECString GraphicsStructures::Object::GetModelNameCopy()
 {
-    volatile int tmp = 0;
-    ECBase::ECString *src = &blueprint.Get()->name;
-    outName->ECBase::ECString::ECString(*src);
-    return outName;
+    return blueprint.Get()->name;
 }
 
 // From src/Rendering/0x00543470_GraphicsStructures_Object_SetPlace.cpp
@@ -3394,7 +3391,6 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
     }
     {
         count = exportValues.InlineSize();
-        _ReadWriteBarrier();
         for (i = 0; i < count; ++i)
         {
             ExportValue *e;
@@ -5043,8 +5039,7 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     Quaternion sourceOrientation = static_cast<Graphics::IRenderable *>(source)->GetOrientation();
     SetPlace(&sourcePlace);
     SetOrientation(&sourceOrientation);
-    animationScale.v = source->animationScale.v;
-    _ReadWriteBarrier();
+    _mm_store_ps(&animationScale.x, source->animationScale.v);
     SetRoom(source->room);
     ClearFlagBits(~0u);
     SetFlagBits(source->flags);
