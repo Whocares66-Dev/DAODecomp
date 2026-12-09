@@ -42,25 +42,6 @@ static inline bool HasBit(unsigned int flags, unsigned int bit)
 
 template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
 
-inline Math::CollisionOutputParameter::CollisionOutputParameter(CollisionOutputParameter *)
-{
-    pointX = 0.0f;
-    pointY = 0.0f;
-    physicsActor = 0;
-    pointZ = 0.0f;
-    collisionMask = 0;
-    normalX = 0.0f;
-    ownerSimulatable = 0;
-    normalY = 0.0f;
-    objectId = -1;
-    i2C = 0;
-    normalZ = 1.0f;
-    writtenFields = 0;
-    roomId = -1;
-    soundMaterial = -1;
-    f30 = 0.0f;
-}
-
 static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                     unsigned int index)
 {
