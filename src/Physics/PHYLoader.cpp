@@ -87,10 +87,6 @@ using GraphicsStructures::PHYLoader;
 
 // From src/Physics/0x0058B9A0_GraphicsStructures_PHYLoader_PHYLoader.cpp
 
-template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
-{
-}
-
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);

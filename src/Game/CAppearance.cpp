@@ -114,10 +114,6 @@ static inline bool operator!=(ECString &a, const ECString &b)
 
 } // namespace ECBase
 
-template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
-{
-}
-
 #include "AppearanceCache.h"
 #include "GraphicsStructures/ZeroVector4.h"
 
