@@ -558,11 +558,11 @@ bool D3DDriver::D3DGraphicsDriverManager::FindBestCreationParameters(CreationPar
                     do
                     {
                         D3DDeviceCombo *combo = dev->combos[k];
-                        if (!*(BOOL *)&combo->Windowed || combo->AdapterFormat == mode.Format)
+                        if (!combo->Windowed || combo->AdapterFormat == mode.Format)
                         {
                             d3d->GetDeviceCaps(i, combo->DeviceType, &caps);
                             if (en->confirmDevice(d3d, &caps, combo->AdapterFormat, combo->BackBufferFormat,
-                                                  *(BOOL *)&combo->Windowed != 0) &&
+                                                  combo->Windowed != 0) &&
                                 ModeSatisfiesRequest(combo, request, options))
                             {
                                 float score = ScoreModeAgainstRequest(combo, &defaults, &mode);
@@ -1011,7 +1011,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
             desiredMode.Width = request->pp.BackBufferWidth;
             desiredMode.Height = request->pp.BackBufferHeight;
         }
-        else if (const_cast<const BOOL &>(combo->Windowed))
+        else if (combo->Windowed)
         {
             desiredMode.Width = 640;
             desiredMode.Height = 480;
@@ -1162,7 +1162,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
         present = 0;
     else
         present = request->pp.Flags;
-    if (const_cast<const BOOL &>(combo->Windowed))
+    if (combo->Windowed)
         selectedMode.RefreshRate = 0;
     else
     {
@@ -1214,7 +1214,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
     output->pp.MultiSampleQuality = quality;
     output->pp.SwapEffect = swap;
     output->pp.hDeviceWindow = hwnd;
-    output->pp.Windowed = const_cast<const BOOL &>(combo->Windowed);
+    output->pp.Windowed = combo->Windowed;
     output->pp.EnableAutoDepthStencil = enabled;
     output->pp.AutoDepthStencilFormat = static_cast<D3DFORMAT>(depth);
     output->pp.Flags = present;
