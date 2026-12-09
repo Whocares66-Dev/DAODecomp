@@ -164,9 +164,6 @@ template <> std::wistream &std::wistream::operator>>(unsigned int &);
 template <> std::wistream &std::wistream::operator>>(short &);
 template <> std::wistream &std::wistream::operator>>(unsigned short &);
 template <> std::wistream &std::wistream::operator>>(float &);
-template <>
-std::pair<Gff4::FlatFile::RefMap::_Mybase::iterator, bool> Gff4::FlatFile::RefMap::_Mybase::insert(
-    const Gff4::FlatFile::RefMap::_Mybase::value_type &);
 
 namespace Math
 {

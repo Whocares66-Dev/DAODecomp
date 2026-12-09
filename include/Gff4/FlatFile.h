@@ -27,6 +27,7 @@
 // The constructor stores the header words after building every member
 // (0x00A2C47E), so the first 0x2C bytes are not built by File::File 0x004DEE40.
 #include <hash_map>
+#include <string>
 #include <utility>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
