@@ -3551,39 +3551,25 @@ AwardHistoryRecord *AwardHistoryList::At(int index)
 // FUNCTION: 0x00440390
 void Fesl::ListenerList::Add(void *value)
 {
-    void *const entry = value;
-    void **slot = entries.begin();
-    void **cursor = entries.end();
-    while (slot != cursor)
+    for (void **it = entries.begin(), **end = entries.end(); it != end; ++it)
     {
-        if (*slot == entry)
+        if (*it == value)
             return;
-        ++slot;
     }
 
-    InlinePtrVector *array = &entries;
     if (!dispatchDepth)
     {
-        void **end = cursor;
-        // HACK(0x00440390): both arms are the same and are merged after register allocation, so the test on
-        // `cursor` emits nothing. It keeps the old `cursor` (edx) live past `end = cursor`, so `end` cannot share
-        // edx and takes ecx: the exe's `mov ecx,edx` before the loop. Reusing `cursor` as the scan cursor keeps
-        // the copy from being propagated away.
-        if (cursor) // HACK(0x00440390): phantom test
-            cursor = array->begin();
-        else // HACK(0x00440390): identical arm
-            cursor = array->begin();
-        for (; cursor != end; ++cursor)
+        for (void **it = entries.begin(), **end = entries.end(); it != end; ++it)
         {
-            if (!*cursor)
+            if (!*it)
             {
-                *cursor = entry;
+                *it = value;
                 return;
             }
         }
     }
 
-    array->push_back(value);
+    entries.push_back(value);
 }
 
 // FUNCTION: 0x00440400
