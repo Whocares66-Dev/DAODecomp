@@ -272,7 +272,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual int IsDead();
     virtual int LoadTemplate(const ResRef *resref, bool flag,
                              ECBase::ECString *tag);   // new slot 117, matched, 0x006A27B0
-    virtual void OnCreated(int gffStruct); // new slot 118, matched, 0x006C2010
+    virtual void OnCreated(bool async);    // new slot 118, matched, 0x006C2010
     virtual void MarkEffectsDirty();
     virtual unsigned int GetDefaultEffectFlags(); // SEffectsHolder override slot 3, 0x006A9000
     virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // 0x006BA790
@@ -467,12 +467,12 @@ class CCCreature : public CCObject, public ItemPossessor
                                      bool checkFacing);                                          // 0x006A8380
     void JoinPartyInventory(Inventory *partyInventory);                                          // 0x006A8C10
     void LeaveCombat();                                                                          // 0x006ABBF0
-    int Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, int flag); // 0x006ABDC0
-    int LoadAppearance(CAppearance *a, int b, int c, int d);                                              // 0x006C1E00
+    int Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, bool async); // 0x006ABDC0
+    int LoadAppearance(CAppearance *a, bool async, bool flag, bool force);                                // 0x006C1E00
     void LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct,
                            bool replaceInventory); // 0x006BCC30
     void LoadEquipmentLayout();                    // 0x006A3EB0
-    int LoadTemplateAndFinish(const ResRef *resref, void *fields,
+    int LoadTemplateAndFinish(const ResRef *resref, bool async,
                               ECBase::ECString *tag); // 0x006A2900
     bool MakeAbilityCastSoundKey(AnimEvent *eventString,
                                  unsigned int *key); // 0x006A5B00

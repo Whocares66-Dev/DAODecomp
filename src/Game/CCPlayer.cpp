@@ -197,7 +197,7 @@ CCPlayer::CCPlayer(void *arg) : party(0), controlledId(-1), playerId(0), attrFlo
 }
 
 // FUNCTION: 0x0069D790
-unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct, int flag)
+unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct, bool async)
 {
     CExoGFF *reader = 0;
     unsigned int root;
@@ -212,7 +212,7 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCr
             if (reader->loaded != 0)
             {
                 reader->GetRootStruct(&root);
-                int loaded = cr->Load(reader, &root, gffStruct, flag);
+                int loaded = cr->Load(reader, &root, gffStruct, async);
                 if (!loaded)
                 {
                     delete reader;
@@ -237,7 +237,7 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCr
 }
 
 // FUNCTION: 0x0069D910
-CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, int arg3)
+CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, bool async)
 {
     ResRef tmpl(L"default_player");
     CCCreature *hero = 0;
@@ -249,7 +249,7 @@ CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, int a
     hero = new CCCreature(arg, 1, 1);
     hero->playerId = playerId;
     hero->SetIsPlayerCharacter(1);
-    if (LoadCreatureFromTemplate(&tmpl, hero, record, arg3) != 0)
+    if (LoadCreatureFromTemplate(&tmpl, hero, record, async) != 0)
     {
         SetControlled(0);
         delete hero;
@@ -290,7 +290,7 @@ void CCPlayer::RaiseEntryEvents(CCObject *creature)
 }
 
 // FUNCTION: 0x0069DBB0
-int CCPlayer::LoadFromSavegame(int arg)
+int CCPlayer::LoadFromSavegame(bool async)
 {
     register unsigned int heroId = 0xffffffff;
     Gff4::BlockRef rec(0, 0, 0);
@@ -331,7 +331,7 @@ int CCPlayer::LoadFromSavegame(int arg)
             playTime = static_cast<int>(game->timerB4->GetTotalSeconds());
         }
     }
-    CCCreature *hero = CreateHero(heroId, &rec, arg);
+    CCCreature *hero = CreateHero(heroId, &rec, async);
     CClientExoApp *app = g_clientExoApp;
     CCObject *creature = app->GetObjectById(g_clientExoApp->GetParty()->GetHero());
     if (hero != 0 && creature == hero)
@@ -414,7 +414,7 @@ int CCPlayer::CreateHeroFromChargen(SaveGame *saveGame, bool appearanceOnly)
     }
     this->DestroyParty();
     CCParty *party = this->CreateParty(0xffffffff);
-    CCCreature *hero = this->CreateHero(0xffffffff, &creatureRecord, 0);
+    CCCreature *hero = this->CreateHero(0xffffffff, &creatureRecord, false);
     if (party->GetActiveCount() == 0)
     {
         if (hero != 0)
@@ -467,7 +467,7 @@ void CCPlayer::ResetForCharGen()
     }
     DestroyParty();
     CreateParty(0xffffffff);
-    LoadFromSavegame(0);
+    LoadFromSavegame(false);
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)

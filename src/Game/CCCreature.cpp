@@ -3029,7 +3029,7 @@ int CCCreature::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *
 
 // From src/Game/0x006A2900_CCCreature_LoadTemplateAndFinish.cpp
 // FUNCTION: 0x006A2900
-int CCCreature::LoadTemplateAndFinish(const ResRef *resref, void *fields, ECBase::ECString *tag)
+int CCCreature::LoadTemplateAndFinish(const ResRef *resref, bool async, ECBase::ECString *tag)
 {
     bool saved = modelBuildAllowed;
     modelBuildAllowed = false;
@@ -3037,7 +3037,7 @@ int CCCreature::LoadTemplateAndFinish(const ResRef *resref, void *fields, ECBase
     modelBuildAllowed = saved;
     if (ok)
     {
-        OnCreated((int)fields);
+        OnCreated(async);
         return 1;
     }
     return 0;
@@ -7181,7 +7181,7 @@ void CCCreature::LeaveCombat()
 
 // From src/Game/0x006ABDC0_CCCreature_Load.cpp
 // FUNCTION: 0x006ABDC0
-int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, int flag)
+int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, bool async)
 {
     bool savedAllowed = modelBuildAllowed;
     modelBuildAllowed = false;
@@ -7225,7 +7225,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
     modelBuildAllowed = savedAllowed;
     loading = 0;
     if (result != 0)
-        OnCreated(flag);
+        OnCreated(async);
     LoadEquipmentLayout();
     return result;
 }
@@ -14332,16 +14332,9 @@ int CCCreature::RebuildAppearanceFromEquipment()
 }
 
 // FUNCTION: 0x006C1E00
-int CCCreature::LoadAppearance(CAppearance *a, int b, int c, int d)
+int CCCreature::LoadAppearance(CAppearance *a, bool async, bool flag, bool force)
 {
-    union {
-        int i;
-        bool flag;
-    } fb, fc, fd;
-    fb.i = b;
-    fc.i = c;
-    fd.i = d;
-    SetAppearance(a, fb.flag, fc.flag, fd.flag);
+    SetAppearance(a, async, flag, force);
     return 1;
 }
 
@@ -14382,7 +14375,7 @@ void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool destroyInven
 
 // From src/Game/0x006C2010_CCCreature_OnCreated.cpp
 // FUNCTION: 0x006C2010
-void CCCreature::OnCreated(int gffStruct)
+void CCCreature::OnCreated(bool async)
 {
     if (&scriptVariables != 0)
     {
@@ -14404,7 +14397,7 @@ void CCCreature::OnCreated(int gffStruct)
     int attr = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, attr);
     CAppearance *ap = appearance;
-    LoadAppearance(ap, gffStruct, 0, 1);
+    LoadAppearance(ap, async, false, true);
     int id = g_clientExoApp->GetControlledCreatureId();
     if (!IsHostileTo(id))
     {
