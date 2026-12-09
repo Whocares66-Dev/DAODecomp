@@ -34,9 +34,7 @@
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GASStyleSheetCtorFunction.h"
 
-extern "C" void _ReadWriteBarrier();
 
-#pragma intrinsic(_ReadWriteBarrier)
 #include <math.h>
 #include <string.h>
 #include "gfx/GASTextFieldCtorFunction.h"
@@ -1859,12 +1857,7 @@ GFxEditTextCharacterDef::GFxEditTextCharacterDef()
     Color.SetGreen(0);
     Color.SetBlue(0);
     Color.SetAlpha(255);
-    static_cast<volatile Float &>(TextRect.Left) = 0;
-    static_cast<Float &>(TextRect.Top) = 0;
-    Float zero = 0;
-    Float end = zero + zero;
-    TextRect.Right = end;
-    TextRect.Bottom = end;
+    TextRect.Clear();
 }
 
 // FUNCTION: 0x00924AF0
@@ -2069,7 +2062,6 @@ void GFxEditTextCharacter::GetInitialFormats(GFxTextFormat *ptextFmt, GFxTextPar
     }
 }
 
-extern "C" void _ReadWriteBarrier(void);
 
 namespace
 {
@@ -2705,18 +2697,12 @@ void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
     else
         pDocument->SetText(ptext);
 done:
-    GFxTextDocView *current = pDocument;
-    if (current->GetEditorKit())
-    {
-        bool readOnly = current->GetEditorKit()->IsReadOnly();
-        _ReadWriteBarrier();
-        if (!readOnly)
+    if (pDocument->GetEditorKit() && !IsReadOnly())
         {
-            UPInt length = current->GetStyledText()->GetLength();
+            UPInt length = pDocument->GetStyledText()->GetLength();
             if (pDocument->GetEditorKit()->GetCursorPos() > length)
                 pDocument->GetEditorKit()->SetCursorPos(length, false);
         }
-    }
     if (pCSS && pCSS->pASStyleSheet && pDocument->MayHaveUrl())
         FUN_009287F0();
     if (changed)
