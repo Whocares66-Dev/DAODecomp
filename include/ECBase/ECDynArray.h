@@ -494,7 +494,7 @@ template <class T> void ECDynArray<T>::ReserveContactVector(unsigned int n)
 
 template <class T> void ECDynArray<T>::RemoveAt(unsigned int index)
 {
-    if (this->RawFirst() && index < this->size())
+    if (index < this->size())
     {
         this->erase(this->begin() + index, this->begin() + index + 1);
     }

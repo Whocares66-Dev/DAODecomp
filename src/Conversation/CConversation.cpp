@@ -1183,8 +1183,6 @@ bool Conversation::IsLineAvailable(unsigned int line)
 }
 
 // FUNCTION: 0x007F0E80 ECBase::ECDynArray<Conversation::Participant>::RemoveAt
-template <>
-inline void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index);
 
 // From src/Conversation/0x007F0F50_Conversation_Conversation.cpp
 // FUNCTION: 0x007F0F50
@@ -1345,26 +1343,6 @@ void Conversation::RemoveParticipant(unsigned int creatureId)
     {
         if (participants[i].objectId == creatureId)
             participants.RemoveAt(i);
-    }
-}
-
-// HACK(0x007F0E80): vector::erase(first, last) written out (the compiler keeps it out of line here)
-static __forceinline void EraseParticipants(std::vector<Conversation::Participant>::iterator first,
-                                            std::vector<Conversation::Participant>::iterator last,
-                                            Conversation::Participant *&end)
-{
-    if (first != last)
-    {
-        Conversation::Participant *ptr = stdext::unchecked_copy(last._Myptr, end, first._Myptr);
-        end = ptr;
-    }
-}
-
-template <> inline void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index)
-{
-    if (this->RawFirst() && index < this->size())
-    {
-        EraseParticipants(this->begin() + index, this->begin() + index + 1, this->_Mylast);
     }
 }
 
