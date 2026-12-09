@@ -52,19 +52,7 @@ Messages::ClassInfo *RimUnloadedMessage::GetType() const
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x004E4300
-inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(Field *field, unsigned *value)
-{
-    if (field)
-    {
-        ImageView buf;
-        StructReader *s = this;
-        FileHeader *image = s->GetQword_0x0(&buf)->data;
-        char *data = reinterpret_cast<char *>(image) + image->dataOffset;
-        return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
-    }
-    return *value;
-}
+// FUNCTION: 0x004E4300 Gff4::StructReader::ReadDword
 
 // FUNCTION: 0x004E4430
 unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned int *value)

@@ -1,4 +1,6 @@
 #pragma once
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
 #include <stddef.h>
 
@@ -89,7 +91,17 @@ class StructReader
     ListReader *ReadList(ListReader *out, Field *field);
     ListReader *ReadListById(ListReader *out, unsigned int fieldId);
     bool HasField(unsigned int fieldId);
-    unsigned int ReadDword(Field *field, unsigned int *value);
+    inline __declspec(noinline) unsigned int ReadDword(Field *field, unsigned int *value) // 0x004E4300
+    {
+        if (field)
+        {
+            ImageView buf;
+            FileHeader *header = GetQword_0x0(&buf)->data;
+            char *data = reinterpret_cast<char *>(header) + header->dataOffset;
+            return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
+        }
+        return *value;
+    }
     __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
     ECBase::ECString ReadWString(Field *field, const ECBase::ECString &defaultText);
     float ReadFloat(Field *field, float *defaultValue);

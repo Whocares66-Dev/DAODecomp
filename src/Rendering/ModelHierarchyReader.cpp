@@ -989,20 +989,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
 
 // Inline in the original: ReadClothMeshGroup (0x0058ECE0) destroys its bounds
 // without a call.
-// Same-unit bodies: ReadClothMeshGroup's register use needs them visible here
-// (out of line at 0x004E4300 and 0x00A485A0).
-inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(Field *field, unsigned int *value)
-{
-    if (field)
-    {
-        Gff4::ImageView buf;
-        FileHeader *header = GetQword_0x0(&buf)->data;
-        char *data = reinterpret_cast<char *>(header) + header->dataOffset;
-        return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
-    }
-    return *value;
-}
-
 static __forceinline unsigned int ReadAttachmentDword_58F3E0(Gff4::StructReader *reader, unsigned int id,
                                                              const unsigned int &fallback)
 {
