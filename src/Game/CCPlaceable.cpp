@@ -1614,8 +1614,7 @@ void CCPlaceable::UnstampTrapPatch()
     unsigned int idx = state;
     if (idx < walkPatches.count)
     {
-        Pathfinding::AreaGridEntry *const volatile *slot = &walkPatches.Data()[idx];
-        Pathfinding::AreaGridEntry *entry = *slot;
+        Pathfinding::AreaGridEntry *entry = *walkPatches.At(idx);
         if (entry != 0)
         {
             Pathfinding::Grid *patch = entry->grid;
