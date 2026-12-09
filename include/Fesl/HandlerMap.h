@@ -61,6 +61,9 @@ struct HandlerMap
 
     struct GrowthPolicy
     {
+        GrowthPolicy() : loadFactor(1.0f), growthFactor(2.0f), threshold(0)
+        {
+        }
         struct Result
         {
             bool changed;
@@ -70,8 +73,8 @@ struct HandlerMap
         void CalculateBucketCount(Result *result, unsigned buckets, unsigned entries,
                                   unsigned added); // 0x0042E400
 
-        volatile float loadFactor;
-        volatile float growthFactor;
+        float loadFactor;
+        float growthFactor;
         unsigned threshold;
     };
 
