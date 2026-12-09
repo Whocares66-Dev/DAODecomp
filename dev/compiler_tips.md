@@ -1732,3 +1732,52 @@ header (396 units: annotated status and every unannotated body with a known exe 
 - **A non-inline definition is COMDAT selection 1.** Making the one remaining copy plain is safe only when no other
   object defines the symbol (`GASEnvironment::~GASEnvironment` in GFxSprite.cpp, its exe position); read every
   affected object's section aux records for a selection-1 definition that another object also defines.
+
+## Header bodies against the callers that did not see them (round tc21, 2026-12-08)
+
+Eleven functions defined in several units (round tc21 list u6); where the exe put each, and what decided between a
+header body and a unit's own definition. Measured over 228 units (every includer of the changed headers): no
+annotated function changed status, unit_vs_exe's differing bodies 57 -> 57.
+
+- **A constructor that one unit expands and another calls is a header inline.** AutoLevelUpMessage(int) 0x0064DC30
+  sits before its class's GetType/InitType in both builds (ScriptCommand's object), its one call is from
+  ScriptCommand::STARTCHARGEN and GameModeExplore::AutoLevelUpParty expands it; an ordinary function of one unit
+  cannot be expanded in another, so the body goes in the class (`AutoLevelUpMessage(int id) : value(id) {}`).
+  VC8 still calls it out of line in STARTCHARGEN and emits the copy there; the annotation names it.
+- **Same neighbours in both builds and a caller that "needed" a private copy: measure without it.**
+  ItemLocation::FindItemLocationOrInvalid 0x007612E0 keeps ItemLocation's members as neighbours in both builds. As a
+  plain (not inline) function of ItemLocation.cpp, with CCCreature.cpp's copy deleted, all 40 + 583 functions of
+  both units match: the copy's recorded reason (Unequip's shared key slot) no longer held.
+- **A COMDAT placed differently in the two builds is a header inline, but the header may not reach every caller.**
+  Math::Vector4f::DistanceSquared 0x0045B080 lies among EclipseUmbraCommander's functions here and CProjectileManager's
+  in the EA build. As an in-class body in Math/Vector4f.h (also `__declspec(noinline)`), CCPlaceable::GetPatchUseSpot
+  0x0074DFB0 changes: with the body visible VC8 knows the two calls are pure, passes a register for the second call's
+  argument where the exe reloads it from its slot and inverts the following test (4 bytes shorter); the exe's caller did not see the body. LookAt::Update 0x006CAD80 needs it (3 bytes off
+  without). So the original's body was in a header SaveLoadLookAt's unit included and CCPlaceable's did not; it
+  stays in its two units until that header is known.
+- **A small inline the exe calls everywhere can still be expanded by VC8 once visible.** Vector3::Magnitude 0x00451990
+  as a plain `inline` body in Math/Vector3f.h is expanded in CAmbientDialogManager::Arm 0x006FF190 (1018 bytes for
+  191) and CCArea::IsSegmentClearOfCreatures 0x0073D780 (1734 for 633); all 24 exe call sites call it, and every
+  unit that saw no body matched, so the header body is `inline __declspec(noinline)`.
+- **A position-dependent difference that is not a declaration-count tie.** Pathfinder::CanWalkStraight 0x00A4BB80
+  matches with Vector3::Normalized's body defined after the unit's includes, and is 4 bytes off (the loop head loads
+  `row` before `col`) with the same body in Math/Vector3f.h; `declcount_probe --at top/--at before`, k = 0..64,
+  never matches, and swapping the `prev` stores or the declarations, or a `for` loop, does not either. So where a
+  body sits counts for more than the number of declarations ahead of the function.
+- CCCreature::PushAside 0x006AC0A0 with Normalized's body visible, best natural form 17 bytes (slot pairing only):
+  `Vector3f` by value (`Vector3::Normalized(Vector3f(other->position.v) - Vector3f(dir->v))`, a named `sum`, the
+  push and target in a block, a zeroed `safe` out vector); the exe pairs {first result, push}, {subtraction
+  temporary, safe}, {second result, sum}, ours {temporary, push}, {first result, third result}. GrowBoundsByInstance
+  0x00532120 matches with both pointer forms' bodies visible. Normalized stays per unit for these two.
+- **std::_Tree::clear called out of line at some sites and expanded at others.** The exe calls 0x006318E0 from
+  CCCreature::ForScript_ClearPerceptionList, FindPerceptionNewcomers and CCParty::UpdateSurvival, while the
+  erase(first, last) instance 0x00600440 expands it. Without the units' out-of-line declarations VC8 expands it in
+  all three (UpdateSurvival 850 bytes for 787, also through a `static inline` helper), so these units' erase
+  instances, created as soon as ~DefaultSet's body is visible, call clear and differ from 0x00600440 by 86 bytes.
+  ~DefaultSet stays per unit.
+- **An explicit specialization that repeats the primary body can still be what a caller needs.**
+  `Attribute<unsigned int>::Get` as CCCreature's `inline __declspec(noinline)` specialization: without it (the
+  header's non-inline primary, with or without its `__assume(this != 0)`) CCCreature::OnGroupChanged 0x006B8250
+  gives its two Get() temporaries two slots (21 bytes); not a declaration-count tie (k = 0..8). CCItem's identical
+  copy and the other Attribute copies (GetValueAddress for ECDynArray<unsigned> and ItemRepository *, Attribute<int>
+  from const int &) changed nothing when deleted.

@@ -63,21 +63,9 @@ extern const unsigned int DAT_00AF046C;
 
 extern const unsigned char DAT_00B593FD;
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
-
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<SmartData::Attribute<int> > *SmartData::Attribute<
     ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup>::GetValueAddress()
-{
-    return &this->value;
-}
-
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<unsigned int> *SmartData::Attribute<
-    ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetValueAddress()
 {
     return &this->value;
 }

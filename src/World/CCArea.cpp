@@ -545,13 +545,6 @@ void __cdecl AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *regis
 
 } // namespace SaveSchema
 
-template <>
-inline __declspec(noinline) ItemRepository **SmartData::Attribute<
-    ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
-{
-    return &this->value;
-}
-
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *arg);

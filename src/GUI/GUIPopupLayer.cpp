@@ -213,14 +213,6 @@ static inline void RegisterPopupResultMessage(const ECBase::ECString &name)
     MessageFactoryRegistry::Get()->RegisterText<ScriptDialogResultMessage>(name);
 }
 
-// The compiler sees the int constructor's body while keeping its call out of
-// line.
-template <>
-inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &initialValue) throw()
-    : InternalStorage<int>(initialValue)
-{
-}
-
 // Both scalar constructors let VC8 reuse the argument's temporary stack slot.
 template <>
 __declspec(noalias) SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(

@@ -111,7 +111,7 @@ bool ItemLocation::CanRemove(CCItem *item)
 }
 
 // FUNCTION: 0x007612E0
-inline ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem *item)
+ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem *item)
 {
     struct
     {

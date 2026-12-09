@@ -32,11 +32,14 @@
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
 class CreatureProperty;
-// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
+// Kept here (measured 2026-12-08): with the header's primary Get (non-inline template member, with or without its
+// __assume) CCCreature::OnGroupChanged 0x006B8250 is 21 bytes off (the two Get() temporaries passed to push_back
+// get two slots); not a declaration-count tie (declcount_probe --at top, k = 0..8: none match).
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }
+// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "CRules.h"
 #include "CCParty.h"
@@ -10776,28 +10779,6 @@ bool CCCreature::HandleMessage(const HideAbilityHeaderMessage &m)
     return true;
 }
 
-// SAMEUNIT: 0x007612E0 (canonical body in src/Game/ItemLocation.cpp). With the lookup's body
-// visible VC8 shares one stack slot between both keys (frame 0x8C).
-inline __declspec(noinline) ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem *item)
-{
-    struct
-    {
-        unsigned int tag;
-        unsigned int key[sizeof(ItemLocationKey) / sizeof(unsigned int)]; // filled by the lookup, not constructed
-    } buf;
-    ItemLocationKey *src;
-    buf.tag = 0;
-    if (item != 0)
-    {
-        src = FindItemLocation(reinterpret_cast<ItemLocationKey *>(buf.key), item);
-    }
-    else
-    {
-        src = &s_invalidLocation;
-    }
-    return *src;
-}
-
 // FUNCTION: 0x006B7690
 ItemMove CCCreature::Unequip(CCItem *item)
 {
@@ -12033,13 +12014,6 @@ void CCCreature::UpdateMovement(float dt)
         }
     }
     CCObject::UpdateMovement(dt);
-}
-
-// SAMEUNIT 0x00451990: Vector3::Magnitude's body (as in src/Core/Vector3.cpp),
-// visible here as a COMDAT.
-inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
-{
-    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
 // FUNCTION: 0x006BBB70

@@ -280,12 +280,7 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "KDCreatureNode.h"
 #include "Core/ListQueue.h"
 
-// From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
-// FUNCTION: 0x0064DC30
-inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
-{
-    this->value = value;
-}
+// FUNCTION: 0x0064DC30 AutoLevelUpMessage::AutoLevelUpMessage(int)
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
