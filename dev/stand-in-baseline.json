@@ -6,9 +6,9 @@
  "unmarked warning hack": 0,
  "fnptr cast": 0,
  "reinterpret_cast": 969,
- "duplicate local type": 9,
+ "duplicate local type": 8,
  "local overlay type": 8,
- "frame-layout struct": 189,
- "slot union": 45,
+ "frame-layout struct": 158,
+ "slot union": 39,
  "bound temporary": 6
 }
