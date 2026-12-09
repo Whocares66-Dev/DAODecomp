@@ -66,20 +66,9 @@ class ICameraInternal : public Graphics::ICamera
     Graphics::IViewport *viewport;
     SubmissionQueue *queue; // +0x8: SubmissionQueue::Create(queueType); GetSubmissionQueue, SetSubmissionQueue
     int pad0c;
-    union {
-        float cachedPosition[4];
-        struct
-        {
-            volatile float f10;
-            float f14, f18;
-            int pad1c;
-        };
-    };
-    float f20, f24, f28, f2c;
-    union {
-        volatile bool projectionDirty;
-        unsigned char dirty;
-    };
+    Math::Vector4f cachedPosition;    // +0x10 (w not set by the constructor)
+    Math::Vector4f cachedOrientation; // +0x20
+    bool projectionDirty;
     char pad31[15];
     Math::Matrix4x4f projection, view;
     Math::Matrix4x4f cameraToWorld;

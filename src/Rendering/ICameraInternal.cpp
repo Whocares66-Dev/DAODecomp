@@ -58,7 +58,7 @@ void Renderer::ICameraInternal::ApplyViewport()
 // FUNCTION: 0x00465670
 void Renderer::ICameraInternal::SetNearFar(float nearValue, float farValue)
 {
-    dirty = 1;
+    projectionDirty = true;
     nearDistance = nearValue;
     farDistance = farValue;
 }
@@ -185,7 +185,7 @@ void Renderer::ICameraInternal::SetPositionOrientation(float *position, float *r
     view = *m;
     Math::Matrix4x4f *r = view.InverseRigid(&prod);
     cameraToWorld = *r;
-    GetPosition(cachedPosition);
+    GetPosition(&cachedPosition.x);
 }
 
 // From src/Rendering/0x00465960_Renderer_ICameraInternal_SetViewMatrix.cpp
@@ -205,7 +205,7 @@ void Renderer::ICameraInternal::SetViewMatrix(float *matrix)
     c->row[1] = r[1];
     c->row[2] = r[2];
     c->row[3] = r[3];
-    GetPosition(cachedPosition);
+    GetPosition(&cachedPosition.x);
 }
 
 // From
@@ -217,7 +217,7 @@ void Renderer::ICameraInternal::SetProjectionMatrix(const Math::Matrix4x4f *matr
     projection.row[1] = matrix->row[1];
     projection.row[2] = matrix->row[2];
     projection.row[3] = matrix->row[3];
-    dirty = 0;
+    projectionDirty = false;
 }
 
 // From src/Rendering/0x00465A20_Renderer_ICameraInternal_GetPosition.cpp
@@ -249,10 +249,10 @@ float *Renderer::ICameraInternal::GetForward(float *out)
 // FUNCTION: 0x00465AA0
 Math::Matrix4x4f Renderer::ICameraInternal::GetProjectionMatrix()
 {
-    if (dirty)
+    if (projectionDirty)
     {
         BuildProjection();
-        dirty = 0;
+        projectionDirty = false;
     }
     Math::Matrix4x4f result;
     result = projection;
@@ -315,10 +315,10 @@ void Renderer::ICameraInternal::ProjectToScreen(float *world, float *x, float *y
     {
         v = *r;
     }
-    if (dirty != 0)
+    if (projectionDirty)
     {
         BuildProjection();
-        dirty = 0;
+        projectionDirty = false;
     }
     r = (Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4((float *)tmp, projection.m, &v.x);
     if (&v != r)
@@ -361,7 +361,7 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
 // From src/Rendering/0x00465DA0_Renderer_ICameraInternal_ICameraInternal.cpp
 // FUNCTION: 0x00465DA0
 Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queueType)
-    : f10(0.0f), f14(0.0f), f18(0.0f), f20(0.0f), f24(0.0f), f28(0.0f), f2c(1.0f), projectionDirty(true), name(nm)
+    : cachedPosition(0.0f, 0.0f, 0.0f), cachedOrientation(0.0f, 0.0f, 0.0f, 1.0f), projectionDirty(true), name(nm)
 {
     const Vector3f &zv = Vector3f::Zero();
     f120 = zv.x;
