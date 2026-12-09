@@ -907,10 +907,6 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
 {
     SocketState *pState = g_socketState;
     unsigned int iMapEntry;
-    union {
-        sockaddr address;
-        timeval timeout;
-    } work;
 
     if (iOption == 'ladr')
     {
@@ -919,7 +915,8 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
     }
     else if (iOption == 'madr')
     {
-        const sockaddr *pAddr = SocketTranslateAddress((const sockaddr *)pData2, &work.address);
+        sockaddr address;
+        const sockaddr *pAddr = SocketTranslateAddress((const sockaddr *)pData2, &address);
         memcpy(pData3, pAddr, sizeof(*pAddr));
         return 0;
     }
@@ -936,11 +933,12 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
         fd_set fdRead;
         fd_set fdExcept;
         int iCount;
+        timeval timeout;
 
-        work.timeout.tv_sec = iData1 / 1000;
+        timeout.tv_sec = iData1 / 1000;
         FD_ZERO(&fdRead);
         FD_ZERO(&fdExcept);
-        work.timeout.tv_usec = iData1 % 1000;
+        timeout.tv_usec = iData1 % 1000;
 
         if (pData2 != 0)
         {
@@ -962,7 +960,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
             }
             NetCritLeave(0);
         }
-        return select(iCount, &fdRead, 0, &fdExcept, &work.timeout);
+        return select(iCount, &fdRead, 0, &fdExcept, &timeout);
     }
     else if (iOption == 'push')
     {
