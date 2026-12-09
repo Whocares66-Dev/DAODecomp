@@ -29,21 +29,19 @@ GUIWorldMap::~GUIWorldMap()
 // FUNCTION: 0x0072EDC0
 bool GUIWorldMap::PollTravelDone()
 {
-    char travelling = 0;
-    volatile char fallback = 0;
+    bool travelling = false;
+    bool animating = false;
     GuiMovie *movie = g_scaleformManager->FindMovie(L"WorldMap");
     if (movie != 0)
     {
         GFxValue result;
         if (movie->Invoke("WorldMap.GetTravelling", &result, 0, 0))
-        {
             travelling = result.GetBool();
-        }
-        bool ok = movie->Invoke("WorldMap.GetAnimating", &result, 0, 0);
-        char animating = ok ? result.GetBool() : fallback;
-        if (travelling != 0)
+        if (movie->Invoke("WorldMap.GetAnimating", &result, 0, 0))
+            animating = result.GetBool();
+        if (travelling)
         {
-            if (animating == 0)
+            if (!animating)
             {
                 movie->Invoke("WorldMap.AreaLoadedNotify", &result, 0, 0);
             }
