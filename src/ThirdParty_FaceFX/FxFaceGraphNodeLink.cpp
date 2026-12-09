@@ -90,13 +90,11 @@ void FxFaceGraphNodeLink::Serialize(FxArchive &arc)
     linkFnType = GetLinkFunctionType(nameB);
     if (!linkFnType)
     {
-        FxArray<float> *__restrict params = &list;
-        float *data = static_cast<float *&>(params->data);
-        static_cast<float *volatile &>(params->data) = 0;
-        unsigned capacity = static_cast<volatile unsigned &>(params->capacity);
-        static_cast<volatile unsigned &>(params->capacity) = 0;
-        static_cast<volatile unsigned &>(params->count) = 0;
-        FxFree(data, capacity * sizeof(float));
+        FxArray<float> &params = list;
+        FxArray<float> empty;
+        FxSwap(params.data, empty.data);
+        FxSwap(params.capacity, empty.capacity);
+        FxSwap(params.count, empty.count);
     }
 }
 
