@@ -11,6 +11,6 @@
  "frame-layout struct": 98,
  "slot union": 14,
  "bound temporary": 1,
- "forced barrier": 244,
- "forced volatile": 489
+ "forced barrier": 210,
+ "forced volatile": 417
 }
