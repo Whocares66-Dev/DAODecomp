@@ -20,7 +20,6 @@ static inline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *list)
 }
 
 #include "EffectsHolder.h"
-#include "dao_vc8_intrin.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "EffectsManager.h"
@@ -35,20 +34,6 @@ static inline EffectMatcher DefaultEffectMatcher()
 
 // FUNCTION: 0x00AD4D70 `dynamic initializer for 'ECBase::ECDynArray<EffectMatcher>::s_default''
 template <> EffectMatcher ECBase::ECDynArray<EffectMatcher>::s_default = DefaultEffectMatcher();
-
-class EffectIndices : public std::vector<unsigned>
-{
-  public:
-    unsigned &operator[](unsigned i)
-    {
-        unsigned count = _Myfirst ? unsigned(_Mylast - _Myfirst) : 0;
-        if (i < count)
-            _ReadWriteBarrier();
-        else
-            _ReadWriteBarrier();
-        return _Myfirst[i];
-    }
-};
 
 ILodRecycler *ILodRecycler::s_instance;
 
@@ -297,7 +282,7 @@ void EffectsHolder::CollectMatchingEffects(void *outEffects, int type, int creat
     if (list != 0)
     {
         list->CollectMatchingEffects(outEffects, type, 0, creator, field44, effectId, durationType);
-        EffectIndices *v = static_cast<EffectIndices *>(outEffects);
+        ECBase::ECDynArray<CGameEffect *> *v = static_cast<ECBase::ECDynArray<CGameEffect *> *>(outEffects);
         for (unsigned int i = 0; i < v->size(); ++i)
         {
             (*v)[i];

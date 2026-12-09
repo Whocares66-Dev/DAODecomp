@@ -1740,22 +1740,14 @@ CCItem *CCItem::CreateFromTemplate(const ResRef *resref, void *tagStruct)
 // FUNCTION: 0x00757FC0
 void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, AttackRecord *record, unsigned int param_3)
 {
-    CCItem *self = this;
-    _ReadWriteBarrier();
     C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
-    unsigned int i = 0;
     if (table == 0)
     {
         return;
     }
-    ECBase::ECDynArray<SmartData::Attribute<int> > *arr = self->properties.GetValueAddress();
+    ECBase::ECDynArray<SmartData::Attribute<int> > *arr = properties.GetValueAddress();
     unsigned int count = arr->InlineSize();
-    _ReadWriteBarrier();
-    if (i >= count)
-    {
-        return;
-    }
-    do
+    for (unsigned int i = 0; i < count; ++i)
     {
         int rowId = (*arr)[i].Get();
         int hit = 0;
@@ -1767,17 +1759,12 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, AttackRecord
             ev->creator = param_3;
             ev->SetObject(0, param_3);
             ev->SetInteger(0, rowId);
-            ECBase::ECDynArray<SmartData::Attribute<int> > *arr2 =
-                (self)->propertyPowers.GetValueAddress();
-            int pw = (*arr2)[i].Get();
-            ev->SetInteger(1, pw);
-            unsigned int obj = (self)->CGameObject_data.Get();
-            ev->SetObject(1, obj);
+            ev->SetInteger(1, (*propertyPowers.GetValueAddress())[i].Get());
+            ev->SetObject(1, CGameObject_data.Get());
             ev->target = record->targetId;
             param_1->push_back(ev);
         }
-        i++;
-    } while (i < count);
+    }
 }
 
 // FUNCTION: 0x00758180
@@ -2271,7 +2258,6 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
     int propertyType;
     table = g_rules->gdaStore->FindTable(0x6b);
     propertyArray = properties.GetValueAddress();
-    ECBase::ECDynArray<SmartData::Attribute<int> > *savedProperties = propertyArray;
     int propertyCount = propertyArray->InlineSize();
     applied = false;
     unsigned int index = propertyCount - 1;
@@ -2287,12 +2273,9 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
             switch (propertyType)
             {
             case 2: {
-                propertyArray = propertyPowers.GetValueAddress();
-                int power = (*propertyArray)[index].Get();
-                _ReadWriteBarrier();
-                ApplyPropertyVfx(outer_item, index, propertyId, power);
+                ECBase::ECDynArray<SmartData::Attribute<int> > *powers = propertyPowers.GetValueAddress();
+                ApplyPropertyVfx(outer_item, index, propertyId, (*powers)[index].Get());
                 applied = true;
-                propertyArray = savedProperties;
                 break;
             }
             }

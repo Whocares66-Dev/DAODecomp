@@ -1246,3 +1246,63 @@ the receive-thread flag `running` (a volatile member form is 9 bytes off in Sock
 cross-thread counter); Fesl's TagArchive readers (143..187: a plain inline reader is not expanded, the forceinline one
 merges the position loads), member-callback thunk 0x00431FA0 (17) and the cast-heavy readers; AMD's GPU count read
 (10 and 5).
+
+## What forced volatiles and barriers stood for: accessors, exits, exception specifications (round tc19, 2026-12-08)
+
+Measured by removing a function's `volatile` / `_ReadWriteBarrier` sites together and then varying the plain source.
+- **A dead zero store before the call of a function that returns a class by value is the result-object flag**, and VC8
+  emits it only when the function has no exception specification. `ItemMove ItemPossessor::RemoveItemFromItsLocation(
+  CCItem *, int) { return ItemLocation::RemoveItemFromItsLocation(item, count); }` (0x00763040; `ItemMove` has a
+  destructor) stores `mov dword ptr [esp+N], 0` into its own 4-byte local before the call; declared `throw()` or
+  `__declspec(nothrow)` the store and the local disappear. An unexplained `push ecx` frame with one zero store in such
+  a forwarding function: look at the exception specification before adding a local.
+- **A float initialised to a constant and loaded from its slot at every exit is one return at the end.** AnimBase::
+  GetWeight 0x00A5EFA0 (`fldz; fstp [r]` at entry, `fld [r]` before each `ret`): nested `if`s and a single `return
+  result;`; with early `return result;` statements VC8 propagates the constant into those exits.
+- **Hand-written element access is usually the class's own accessor.** Ranges written out (`first ? last - first :
+  0`, `RawFirst() + i`, a pointer into the data, a local accessor struct) needed barriers to get the exe's loads;
+  the real accessor of the real element type gives them: `(*v)[i]` on the attribute's `ECDynArray<CCCreature *>`
+  (CCParty::GetCommonEffectFlags 0x0062FFC0, read twice: test, then use), `s_defaultProperties[row]`
+  (CreatureProperties::LoadDefinitions 0x007964F0), `*walkPatches.At(idx)` (CCPlaceable::UnstampTrapPatch 0x0074E640,
+  as ApplyWalkPatch). An element read whose value is unused still leaves the operator's count computation behind
+  (`mov ecx,[v+4]; test ecx,ecx; je; mov eax,[v+8]; sub eax,ecx; sar eax,2` and nothing using eax): EffectsHolder::
+  CollectMatchingEffects 0x00A64D10 is `for (i < v->size()) (*v)[i];` on an `ECDynArray<CGameEffect *>`.
+- **A count tested as 16 bits after the join of its null test** (`test ax,ax` on the joined value, `movzx` after) is
+  a named 32-bit count copied into an `unsigned short`: `unsigned int length = InlineSize(); unsigned short n =
+  length; for (unsigned short i = 0; i < n; ++i)` (CreatureProperties::ClearAllModified 0x00795DA0). Casting
+  `Count()` or `InlineSize()` to 16 bits directly truncates inside the arm.
+- **One pointer local reloaded from a spill after a call can be two locals.** CCItem::ApplyLastOnHitPropertyVfx
+  0x00759880: the property-array pointer is reloaded from its slot after the powers read; that is VC8 spilling the
+  long-lived pointer around a second local (`ECDynArray<...> *powers = propertyPowers.GetValueAddress();`), not one
+  variable reassigned and restored.
+- **A self alias of `this` with a barrier and a hand-rotated `do/while`** was a plain `for (unsigned i = 0; i < count;
+  ++i)` over a named count, members through `this` (CCItem::BuildOnHitEvents 0x00757FC0); `i < arr->InlineSize()` in
+  the condition reads the count again each pass.
+- **`fabs` of a `float` is the float overload.** `turnAttack = fabs(delta) <= 45.0f;` gives the exe's `fabs; fstp [m];
+  fld [m]; fcomp [45.0]`; a named `float magnitude = (float)fabs((double)delta)` compares the constant first
+  (CSSubActionHandler::AttackPrepare 0x007A6150).
+- **GFF reads with plain default arguments.** `unsigned int v = block->GetUInt16(0x41cd, 0); *state.GetValueAddress() =
+  v;` and the same for the next field: the by-reference default temporaries share one slot by themselves and the
+  store lands after the next call's pushes (ArmyInfo::ReadFromSave 0x006FD0B0; a reused `void *` slot, a `register
+  int zero` and a volatile store pointer had stood in).
+- A vector member assigned with a bare `movaps`, after which the exe loads the next member only behind the store, is
+  a `Pathfinding::Vector4f` member assigned through its inline `operator=`: LeanController::direction that way makes
+  Update 0x00A6DEE0's barrier unnecessary (measured; the function stays 8 bytes off in two x87 operand orders without
+  its volatile reads, so the member type is unchanged for now).
+Kept after plain forms were measured (best plain score, what differs): FacialAnimationManager::GetAnimDuration
+0x0084E3F0 (140: the then-arm's duration is stored into the slot of the compared end time and reloaded before the
+join store; named local, `GetDuration()`, max-shaped ternaries 140-184); CProjectile::BeginCessation 0x007E6B40 (37:
+the clamp's two arms join through a stack temporary before the member store); CreaturePropertyAttribute's Formula_*
+0x0079CB30-0x0079CF50 (170-182: the exe's result never takes the dead parameter slot; value() by return, by
+reference, inline or forceinline alike); SlotItemLocation::GetItemAtLocation 0x007F5170 (2: `cmp [slot],size` against
+`cmp size,[slot]` in every compare form) and FindItemLocation 0x007F5080 (17: pop scheduling among the key stores);
+ListItemLocation::FindItemLocation 0x007CAA00 (30: the exe returns the hidden result pointer, a by-value return; the
+virtual is declared in the pointer form across its family); Equipment::FindLocationFor 0x00797EC0 (158: the item is
+pushed from its argument slot with ebp free); CSCommandHandler::InteractStart 0x00743690 (40: edi/ebx swapped);
+CCParty::CycleSelection 0x00636CD0 (145: scratch-register copies of the start); CCCreatureStats::UpdateQuickbarUsable
+0x0071D4A0 (65: the quickbar address is formed with its own `lea`; written in the body the tree `size()` is called
+out of line) and CheckModalAbilities 0x0071DEE0 (358: one 4-byte slot fewer); ItemLocation::Remove 0x007619E0 (171:
+count and limit swapped between ebx and memory); ModelAnimation::FindEventIndex 0x00815EE0 (187: the list start read
+again inside the count); CSSubActionHandler::Swing 0x007A87C0 (10: subps operand load order) and PlainApproachGoal
+0x007A31C0 (2: xmm0/xmm1); AnimBase::ApplyMaterialOverrides 0x00A5DEC0 (273+, hand-strided body);
+FacialAnimationPlayer::PlayAnimation 0x0084EEF0 (50: frame 8 bytes larger in the exe).

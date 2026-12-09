@@ -2485,8 +2485,7 @@ int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
         Vector3::Normalized(&direction, &offset);
         float angle = Vector3::AngleBetweenUnitDegrees(&creature->orientation, &direction);
         float delta = static_cast<float>(angle - 90.0);
-        volatile float magnitude = static_cast<float>(fabs(static_cast<double>(delta)));
-        turnAttack = magnitude <= 45.0f;
+        turnAttack = fabs(delta) <= 45.0f;
     }
     if (!turnAttack)
     {
