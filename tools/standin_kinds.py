@@ -34,6 +34,9 @@ counted per file and kind. tools/lint.py --strict fails when a kind's total grow
   forced barrier, forced volatile
                       a compiler barrier call, or a `volatile` that is not the original's own (atomics, Interlocked
                       operands, SDK thread state: tools/forced_kinds.py), forcing a load, store or order
+  duplicate definition  a qualified function whose body two or more src/ .cpp files define (a private copy of
+                      a member or template body the original defined once): one item per defining file and name
+                      (tools/dup_definitions.py)
   reinterpret_cast    all remaining `reinterpret_cast<` occurrences not already counted under `fnptr cast` (disjoint
                       from `fnptr cast` so expressions are not double-counted)
 """
@@ -49,6 +52,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "link"))
 import accept  # noqa: E402
 import classdb  # noqa: E402
+import dup_definitions  # noqa: E402
 import forced_kinds  # noqa: E402
 import frame_kinds  # noqa: E402
 import name_splits  # noqa: E402
@@ -71,6 +75,7 @@ KINDS = (
     "bound temporary",
     "forced barrier",
     "forced volatile",
+    "duplicate definition",
 )
 
 FESL = re.compile(
@@ -246,6 +251,8 @@ def census(splits=name_splits.OUTPUT):
             )
     for k, d in local_type_kinds(cpp).items():
         out[k].update(d)
+    for rel, names in dup_definitions.duplicates(cpp).items():
+        out["duplicate definition"][rel] += names
     fake = name_splits.fake_overloads(splits)
     if fake is None:
         out["fake overload"] = None
