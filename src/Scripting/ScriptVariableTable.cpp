@@ -929,104 +929,97 @@ void ScriptVariableTable::ForScript_SetLocalResource(const ScriptVariableKey *ke
 // FUNCTION: 0x00704240
 void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, int create, bool flag)
 {
-    struct
-    {
-        unsigned int location, effect, itemProperty, command, event;
-    } handles;
-    struct
-    {
-        Gff4::BlockRef itemProperty, effect, command;
-    } blocks;
-    blocks.command.block = 0;
-    blocks.command.blockOffset = 0;
-    blocks.command.offset = 0;
+    unsigned int locationHandle;
+    unsigned int effectHandle;
+    unsigned int itemPropertyHandle;
+    unsigned int commandHandle;
+    unsigned int eventHandle;
+    Gff4::BlockRef itemPropertyBlock;
+    Gff4::BlockRef effectBlock;
+    Gff4::BlockRef commandBlock;
+    commandBlock.block = 0;
+    commandBlock.blockOffset = 0;
+    commandBlock.offset = 0;
 
     CScriptLocation location;
     CScriptEvent event;
     Command command;
     ECBase::ECString name;
-    struct
-    {
-        CResGFF::ListRef list;
-        ECBase::ECString value;
-    } variables;
-    struct
-    {
-        unsigned element;
-        int success;
-    } field;
+    CResGFF::ListRef list;
+    ECBase::ECString stringValue;
+    unsigned element;
+    int success;
 
-    if (gff->GetList(&variables.list, structRef, "VarTable"))
+    if (gff->GetList(&list, structRef, "VarTable"))
     {
-        for (unsigned index = 0; index < gff->GetListCount(&variables.list); ++index)
+        for (unsigned index = 0; index < gff->GetListCount(&list); ++index)
         {
-            gff->GetListElement(&field.element, &variables.list, index);
-            name = gff->ReadFieldCExoString(&field.element, "Name", &field.success, L"");
-            unsigned type = gff->ReadFieldBYTE(&field.element, "Type", &field.success, 0);
+            gff->GetListElement(&element, &list, index);
+            name = gff->ReadFieldCExoString(&element, "Name", &success, L"");
+            unsigned type = gff->ReadFieldBYTE(&element, "Type", &success, 0);
             ScriptVariableKey key(GetDword_0xD0(), &name, 1);
 
             switch (type)
             {
             case 1: {
-                int value = gff->ReadFieldINT(&field.element, "Value", &field.success, 0);
+                int value = gff->ReadFieldINT(&element, "Value", &success, 0);
                 ForScript_SetLocalInt(&key, value, create, flag);
                 break;
             }
             case 2: {
-                float value = gff->ReadFieldFLOAT(&field.element, "Value", &field.success, 0.0f);
+                float value = gff->ReadFieldFLOAT(&element, "Value", &success, 0.0f);
                 ForScript_SetLocalFloat(&key, value, create, flag);
                 break;
             }
             case 3:
-                variables.value = gff->ReadFieldCExoString(&field.element, "Value", &field.success, L"");
-                ForScript_SetLocalString(&key, &variables.value, create, flag);
+                stringValue = gff->ReadFieldCExoString(&element, "Value", &success, L"");
+                ForScript_SetLocalString(&key, &stringValue, create, flag);
                 break;
             case 4:
                 ForScript_SetLocalObject(&key, -1, create, flag);
                 break;
             case 5:
-                gff->GetStruct(&handles.location, &field.element, "Value");
-                location.ReadFromGff(gff, &handles.location);
+                gff->GetStruct(&locationHandle, &element, "Value");
+                location.ReadFromGff(gff, &locationHandle);
                 ForScript_SetLocalLocation(&key, &location, create, flag);
                 break;
             case 6: {
-                unsigned value = gff->ReadFieldDWORD(&field.element, "Value", &field.success, 0);
+                unsigned value = gff->ReadFieldDWORD(&element, "Value", &success, 0);
                 ForScript_SetLocalPlayer(&key, value, create, flag);
                 break;
             }
             case 8:
-                gff->GetStruct(&handles.event, &field.element, "Value");
-                event.ReadFromResGFF(gff, &handles.event);
+                gff->GetStruct(&eventHandle, &element, "Value");
+                event.ReadFromResGFF(gff, &eventHandle);
                 ForScript_SetLocalEvent(&key, &event, create, flag);
                 break;
             case 9:
-                gff->GetStruct(&handles.command, &field.element, "Value");
-                command.Read(gff, &handles.command, blocks.command);
+                gff->GetStruct(&commandHandle, &element, "Value");
+                command.Read(gff, &commandHandle, commandBlock);
                 ForScript_SetLocalCommand(&key, &command, create, flag);
                 break;
             case 10: {
-                gff->GetStruct(&handles.effect, &field.element, "Value");
+                gff->GetStruct(&effectHandle, &element, "Value");
                 CGameEffect effect(0);
-                blocks.effect.block = 0;
-                blocks.effect.blockOffset = 0;
-                blocks.effect.offset = 0;
-                effect.ReadFromSave(gff, &handles.effect, &blocks.effect);
+                effectBlock.block = 0;
+                effectBlock.blockOffset = 0;
+                effectBlock.offset = 0;
+                effect.ReadFromSave(gff, &effectHandle, &effectBlock);
                 ForScript_SetLocalEffect(&key, &effect, create, flag);
                 break;
             }
             case 11: {
-                gff->GetStruct(&handles.itemProperty, &field.element, "Value");
+                gff->GetStruct(&itemPropertyHandle, &element, "Value");
                 CGameEffect itemProperty(0);
-                blocks.itemProperty.block = 0;
-                blocks.itemProperty.blockOffset = 0;
-                blocks.itemProperty.offset = 0;
-                itemProperty.ReadFromSave(gff, &handles.itemProperty, &blocks.itemProperty);
+                itemPropertyBlock.block = 0;
+                itemPropertyBlock.blockOffset = 0;
+                itemPropertyBlock.offset = 0;
+                itemProperty.ReadFromSave(gff, &itemPropertyHandle, &itemPropertyBlock);
                 ForScript_SetLocalItemProperty(&key, &itemProperty, create, flag);
                 break;
             }
             case 12: {
-                ECBase::ECString resource(
-                    AsRef(gff->ReadFieldCExoString(&field.element, "Value", &field.success, L"")));
+                ECBase::ECString resource(AsRef(gff->ReadFieldCExoString(&element, "Value", &success, L"")));
                 ForScript_SetLocalResource(&key, &resource, create, flag);
                 break;
             }
