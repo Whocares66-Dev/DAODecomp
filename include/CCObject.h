@@ -83,7 +83,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f *a3,
                              Math::Vector4f *a4); // 0x00697830
     virtual void RemoveVfx(int handle,
-                           int immediate);                 // slot 17, 0x00695360 (table 0x00B0ED8C)
+                           bool immediate);                // slot 17, 0x00695360 (table 0x00B0ED8C)
     virtual void ApplyCameraShake(CGameEffect *effect);           // 0x00695FE0
     virtual void SetAnimationPaused(unsigned char paused); // slot 19, 0x00695380 (table 0x00B0ED8C)
     virtual int GetModelLodLevel();                        // 0x00695DE0

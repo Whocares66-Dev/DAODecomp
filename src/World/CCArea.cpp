@@ -5934,14 +5934,9 @@ void CCArea::RunEventScript(int eventId)
     RunAreaEventScript(reinterpret_cast<void *>(eventId));
 }
 
-void CCArea::RemoveVfx(int handle, int immediate)
+void CCArea::RemoveVfx(int handle, bool immediate)
 {
-    union {
-        int i;
-        bool flag;
-    } v;
-    v.i = immediate;
-    VfxManager::Get()->Remove(handle, v.flag);
+    VfxManager::Get()->Remove(handle, immediate);
 }
 
 // FUNCTION: 0x00AD0DB0 `dynamic initializer for 'DAT_00c34bd8''

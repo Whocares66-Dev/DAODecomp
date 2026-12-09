@@ -1667,7 +1667,7 @@ bool SEffectsHolder::IsActive()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void SEffectsHolder::RemoveVfx(int, int)
+void SEffectsHolder::RemoveVfx(int, bool)
 {
 }
 

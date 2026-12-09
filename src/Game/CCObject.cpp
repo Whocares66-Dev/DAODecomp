@@ -547,14 +547,9 @@ float CCObject::PersonalSpaces(CCObject *first, CCObject *second)
 
 // From src/Game/0x00695360_CCObject_RemoveVfx.cpp
 // FUNCTION: 0x00695360
-void CCObject::RemoveVfx(int handle, int immediate)
+void CCObject::RemoveVfx(int handle, bool immediate)
 {
-    union {
-        int i;
-        bool flag;
-    } v;
-    v.i = immediate;
-    VfxManager::Get()->Remove(handle, v.flag);
+    VfxManager::Get()->Remove(handle, immediate);
 }
 
 // From src/Game/0x00695380_CCObject_SetAnimationPaused.cpp
