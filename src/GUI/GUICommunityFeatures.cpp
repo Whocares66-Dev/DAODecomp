@@ -1153,11 +1153,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::FilterScreenshotListMessag
     return true;
 }
 
-template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
-{
-    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
-}
-
 // From
 // src/GUI/0x00625100_GUI_GUICommunityFeatures_GUICommunityFeatures_constGUICommunityFeatures.cpp
 // FUNCTION: 0x00624970 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute

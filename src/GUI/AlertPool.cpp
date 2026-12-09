@@ -71,11 +71,6 @@ static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString *addre
 
 #include "SmartData/IndexedPointerArrayTraits.h"
 
-template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
-{
-    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
-}
-
 // From src/GUI/0x00627D50_Alert_SetQuest.cpp
 // FUNCTION: 0x00627D50
 void Alert::SetQuest(const ECBase::ECString &questResRef, const ECBase::ECString &questName, bool questCompleted)

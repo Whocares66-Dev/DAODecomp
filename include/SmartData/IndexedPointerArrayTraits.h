@@ -24,6 +24,11 @@ template <class E> struct IndexedPointerObjectTraits<ECBase::ECDynArray<E> >
     }
 };
 
+template <class T> bool PointerArrayMemberIteratorImpl<T>::IsValid()
+{
+    return index >= 0 && index < IndexedPointerObjectTraits<T>::Count(view);
+}
+
 template <class T> IAttribute *PointerArrayMemberIteratorImpl<T>::GetValue()
 {
     return IndexedPointerObjectTraits<T>::GetAt(view, index);

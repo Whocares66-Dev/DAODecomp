@@ -1091,11 +1091,6 @@ SmartData::SmartObject *GUI::GUIScene::Clone()
     return new GUIScene(*this);
 }
 
-template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
-{
-    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
-}
-
 // FUNCTION: 0x0061CB60 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0061CBE0
