@@ -54,12 +54,6 @@ template __declspec(noinline) void vector<MeleeRing *>::resize(size_type); // 0x
 
 }
 
-struct __declspec(align(16)) PlaceFacesAwayPair
-{
-    Math::Vector4f dir;
-    Math::Vector4f norm;
-};
-
 __declspec(noinline) inline void Core::PointerArray::Free() throw()
 {
     ::operator delete(data);
@@ -549,13 +543,13 @@ Vector3 *MeleeRing::PlaceDirection(Vector3 *out, unsigned int *index)
 // FUNCTION: 0x007CB700
 bool MeleeRing::PlaceFacesAway(unsigned int *index, const Math::Vector4f *point)
 {
-    float dot;
-    PlaceFacesAwayPair t;
-    PlaceDirection((Vector3 *)&t.dir, index);
-    __declspec(align(16)) Math::Vector4f diff;
+    Math::Vector4f dir;
+    PlaceDirection((Vector3 *)&dir, index);
+    Math::Vector4f diff;
     diff.v = _mm_sub_ps(point->v, centre.v);
-    Vector3::Normalized(&t.norm, &diff);
-    dot = t.dir.x * t.norm.x + t.norm.y * t.dir.y + t.norm.z * t.dir.z;
+    Math::Vector4f norm;
+    Vector3::Normalized(&norm, &diff);
+    float dot = dir.x * norm.x + norm.y * dir.y + norm.z * dir.z;
     if (dot < 0.0f)
         return true;
     return false;
