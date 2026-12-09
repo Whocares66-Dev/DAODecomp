@@ -146,7 +146,7 @@ class MeleeRing
     float disabledStart;                     // +0x1C
     float disabledEnd;                       // +0x20
     float offset;                            // +0x24
-    bool updateAlways;                       // +0x28
+    unsigned char updateAlways;              // +0x28
     char pad_0029[0x3];                      // +0x29 unproven
     int crustId;                             // +0x2C
     Core::ListQueue<unsigned int> claimants; // +0x30

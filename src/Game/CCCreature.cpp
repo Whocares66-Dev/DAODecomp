@@ -7310,15 +7310,11 @@ void CCCreature::CreateMeleeRings()
     float f10 = 0.0f;
     float f14 = 0.0f;
     float f18 = 0.0f;
-    union {
-        unsigned char byte;
-        bool flag;
-    } b19;
-    b19.byte = 0;
+    unsigned char updateAlways = 0;
     g_rules->GetFloat(2, appearanceType, 0x6b668b36, &f10);
     g_rules->GetFloat(2, appearanceType, 0x126d9f8a, &f14);
     g_rules->GetFloat(2, appearanceType, 0xed58b0c9, &f18);
-    g_rules->GetBool(2, appearanceType, 0x7acd13ee, &b19.byte);
+    g_rules->GetBool(2, appearanceType, 0x7acd13ee, &updateAlways);
 
     lo = -s_meleeRingOffsetLimit;
     double old = f18;
@@ -7336,7 +7332,7 @@ void CCCreature::CreateMeleeRings()
     r->BuildPlaces();
     r->SetDisabledArc(f10, f14);
     r->offset = f18;
-    r->updateAlways = b19.flag;
+    r->updateAlways = updateAlways;
 
     do
     {
@@ -7352,13 +7348,13 @@ void CCCreature::CreateMeleeRings()
             t->GetFloatByRowId(appearanceType, 0xae283c02, &fc);
             t->GetFloatByRowId(appearanceType, 0x6b668b36, &f10);
             t->GetFloatByRowId(appearanceType, 0x126d9f8a, &f14);
-            t->GetBoolByRowId(appearanceType, 0x7acd13ee, &b19.byte);
+            t->GetBoolByRowId(appearanceType, 0x7acd13ee, &updateAlways);
             r = rings->At(i + 1);
             r->radius = fc + 1.2000000476837158;
             r->countIndex = 0;
             r->BuildPlaces();
             r->SetDisabledArc(f10, f14);
-            r->updateAlways = b19.flag;
+            r->updateAlways = updateAlways;
             r->crustId = crust;
         }
         i = i + 1;

@@ -827,7 +827,7 @@ MeleeRing::MeleeRing()
     radius = 0.0f;
     countIndex = 0;
     offset = 0.0f;
-    updateAlways = false;
+    updateAlways = 0;
     crustId = 0;
 }
 
