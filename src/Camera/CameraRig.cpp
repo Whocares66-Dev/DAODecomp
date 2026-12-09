@@ -802,34 +802,30 @@ static inline void ScaleYZ(float *dst, const float *src, float s)
 void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
 {
     static float s_pullInRate = 15.0f;
-    __declspec(align(16)) struct
-    {
-        Math::Vector4f delta, offset, direction, centre;
-    } vectors;
+    Math::Vector4f delta;
+    Math::Vector4f offset;
+    Math::Vector4f direction;
+    Math::Vector4f centre;
     __m128 diff = _mm_sub_ps(hitPosition->v, rawPosition.v);
-    float wantedDistance = PullInLength(diff, vectors.delta);
+    float wantedDistance = PullInLength(diff, delta);
 
-    GetOrbitCentre(&vectors.centre);
-    vectors.offset.v = _mm_sub_ps(vectors.centre.v, rawPosition.v);
-    float maxDistance = (0.0 < PullInLength(vectors.offset.v, vectors.delta) - 0.25)
-                            ? PullInLength(vectors.offset.v, vectors.delta) - 0.25
-                            : 0.0;
+    GetOrbitCentre(&centre);
+    offset.v = _mm_sub_ps(centre.v, rawPosition.v);
+    float maxDistance = (0.0 < PullInLength(offset.v, delta) - 0.25) ? PullInLength(offset.v, delta) - 0.25 : 0.0;
     wantedDistance = wantedDistance < maxDistance ? wantedDistance : maxDistance;
 
-    GetOrbitDirection(&vectors.direction);
+    GetOrbitDirection(&direction);
 
-    vectors.delta.x = vectors.direction.x * wantedDistance;
-    ScaleYZ(&vectors.delta.y, &vectors.direction.y, wantedDistance);
-    vectors.delta.v =
-        _mm_sub_ps(_mm_add_ps(vectors.delta.v, rawPosition.v), finalPosition.v);
-    float distanceSquared =
-        vectors.delta.x * vectors.delta.x + vectors.delta.y * vectors.delta.y + vectors.delta.z * vectors.delta.z;
+    delta.x = direction.x * wantedDistance;
+    ScaleYZ(&delta.y, &direction.y, wantedDistance);
+    delta.v = _mm_sub_ps(_mm_add_ps(delta.v, rawPosition.v), finalPosition.v);
+    float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     if (distanceSquared > Math::EPSILON)
     {
-        Vector3::Normalized(&vectors.offset, &vectors.delta);
-        orientation.GetYAxis((Vector3 *)&vectors.delta);
-        volatile float dot = (volatile float &)vectors.delta.y * vectors.offset.y + vectors.offset.x * vectors.delta.x +
-                             (volatile float &)vectors.delta.z * vectors.offset.z;
+        Vector3::Normalized(&offset, &delta);
+        orientation.GetYAxis((Vector3 *)&delta);
+        volatile float dot =
+            (volatile float &)delta.y * offset.y + offset.x * delta.x + (volatile float &)delta.z * offset.z;
         if (dot < 0.0f)
         {
             return;
@@ -843,11 +839,11 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
         pullIn = limitedDistance;
 
         const float factor = pullIn;
-        vectors.offset.x = factor * vectors.direction.x;
-        ScaleYZ(&vectors.offset.y, &vectors.direction.y, factor);
-        vectors.offset.v = _mm_add_ps(vectors.offset.v, rawPosition.v);
+        offset.x = factor * direction.x;
+        ScaleYZ(&offset.y, &direction.y, factor);
+        offset.v = _mm_add_ps(offset.v, rawPosition.v);
         World *world = g_clientExoApp->world;
-        if (world == 0 || world->IsRayClear(&vectors.offset.x, &vectors.centre.x, 0x1024, 0.0f))
+        if (world == 0 || world->IsRayClear(&offset.x, &centre.x, 0x1024, 0.0f))
         {
             pullInReleaseSpeed = 0.0f;
             return;
