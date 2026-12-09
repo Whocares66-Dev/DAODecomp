@@ -357,7 +357,7 @@ static inline Physics::ShapeRef *FirstShape(Physics::PhysicsActor *actor)
     return count != 0 ? (0 < count ? actor->shapes.RawFirst() : &ECBase::ECDynArray<Physics::ShapeRef>::s_default) : 0;
 }
 
-// NONMATCHING: 440 bytes differ; exact size (1875 B); register colouring swaps this/particle (esi/edi) and scratch slots, plus FirstShape jump-threading
+// NONMATCHING: 438 bytes differ; exact size (1875 B); register colouring swaps this/particle (esi/edi) and scratch slots, plus FirstShape jump-threading
 // FUNCTION: 0x00583F80
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Update(bool presimulate,
@@ -373,10 +373,9 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     UpdateMotionFrames(false);
     unsigned int steps;
     float dt;
-    float zero = 0.0f;
     if (presimulate)
     {
-        if (presimulateTime < zero)
+        if (presimulateTime < 0.0f)
             presimulateTime = owner->slot43()->Get()->presimulateTime;
         steps = (unsigned int)(presimulateTime / g_particleSubstepDivisor);
         dt = g_particleSubstepSeconds;
@@ -408,7 +407,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     {
         EmitterUpdateContext context;
         BuildUpdateContext(&context, &position.x, &forward.x, &cameraUp.x, &cameraRight.x);
-        float flipRate = zero;
+        float flipRate = 0.0f;
         if (emitterBlueprint->flip.flag0)
         {
             flipRate = (emitterBlueprint->flip.framesPerSecond * g_graphics->frameSeconds) /
@@ -418,10 +417,10 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         {
             Array<MeshParticle> *arr = &particles;
             MeshParticle *p = &(*arr)[i];
-            if (p->age >= zero)
+            if (p->age >= 0.0f)
                 p->age = dt + p->age;
             bool dead = true;
-            if (!(p->age < zero))
+            if (!(p->age < 0.0f))
                 dead = 1.0 <= p->inverseLife * p->age;
             if (dead)
             {
