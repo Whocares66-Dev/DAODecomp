@@ -43,26 +43,16 @@ template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
     if (n > capacity)
     {
         FxArrayStorage<FxMasterBonePose> temp(n, FxArrayStorage<FxMasterBonePose>::storeImmediately);
-        unsigned i = temp.count;
-        while (i < count)
+        while (temp.count < count)
         {
-            const FxMasterBonePose *source = data + i;
-            FxMasterBonePose *dest = temp.data + i;
+            const FxMasterBonePose *source = data + temp.count;
+            FxMasterBonePose *dest = temp.data + temp.count;
             new (dest) FxMasterBonePose(source);
-            temp.count = i + 1;
-            i = temp.count;
+            ++temp.count;
         }
-
-        FxMasterBonePose *oldData = data;
-        data = temp.data;
-        temp.data = oldData;
-        _ReadWriteBarrier();
-        unsigned oldCapacity = capacity;
-        static_cast<unsigned &>(capacity) = n;
-        static_cast<volatile unsigned &>(temp.capacity) = oldCapacity;
-        unsigned oldSize = count;
-        count = i;
-        temp.count = oldSize;
+        FxSwap(data, temp.data);
+        FxSwap(capacity, temp.capacity);
+        FxSwap(count, temp.count);
     }
 }
 
@@ -503,14 +493,15 @@ FxArchive &operator<<(FxArchive &archive, FxMasterBoneList &list)
         if (archive.IsLoading())
         {
             FxArray<FxMasterBoneListEntry> &bones = list.bones;
-            FxMasterBoneListEntry *data = static_cast<FxMasterBoneListEntry *&>(bones.data);
-            static_cast<FxMasterBoneListEntry *volatile &>(bones.data) = 0;
-            unsigned int capacity = static_cast<volatile unsigned int &>(bones.capacity);
-            static_cast<volatile unsigned int &>(bones.capacity) = 0;
-            unsigned int count = static_cast<volatile unsigned int &>(bones.count);
-            static_cast<unsigned int &>(bones.count) = 0;
-            DestroyMasterBoneEntries(data, data + count);
-            FxFree(data, capacity * sizeof(*data));
+            FxArrayStorage<FxMasterBoneListEntry> old;
+            old.data = 0;
+            old.capacity = 0;
+            old.count = 0;
+            FxSwap(bones.data, old.data);
+            FxSwap(bones.capacity, old.capacity);
+            FxSwap(bones.count, old.count);
+            DestroyMasterBoneEntries(old.data, old.data + old.count);
+            FxFree(old.data, old.capacity * sizeof(FxMasterBoneListEntry));
             unsigned int length = 0;
             archive.operator<<(length);
             bones.Reserve(length);
