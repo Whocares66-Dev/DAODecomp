@@ -244,20 +244,7 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
     return 0;
 }
 
-// FUNCTION: 0x004C5BF0 ECBase::ECHashMap<ECBase::ECString, Math::VectorUA4f>::FindCursor
-template <>
-ECBase::ECHashMap<ECBase::ECString, Math::VectorUA4f>::Cursor ECBase::ECHashMap<
-    ECBase::ECString, Math::VectorUA4f>::FindCursor(const ECBase::ECString &key)
-{
-    Cursor result;
-    iterator it = find(key);
-    if (it != end())
-    {
-        result.second = true;
-        result.first = it;
-    }
-    return result;
-}
+// FUNCTION: 0x004C5BF0 ECBase::ECHashMap<ECBase::ECString,ECResMan::RimEntry,ECBase::ECHashParams<ECBase::ECString> >::FindCursor
 
 template <> inline ECBase::ECList<void *>::ECList(CopyFallback, void *const &value) : defaultValue(value)
 {
