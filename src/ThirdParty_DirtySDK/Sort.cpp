@@ -20,13 +20,9 @@ namespace DirtySDK
 // FUNCTION: 0x0044F160
 void MergeSort(void *context, char *base, int count, int size, int (*compare)(void *, const void *, const void *))
 {
-    struct
-    {
-        int bufferLocal[256];
-        int runsLocal[512];
-        char *listLocal1[512];
-        char *listLocal2[512];
-    } storage;
+    int bufferLocal[256];
+    int runsLocal[512];
+    char *listLocal[2][512];
     int *runs;
     char **lists[2];
     void *buffer;
@@ -34,9 +30,9 @@ void MergeSort(void *context, char *base, int count, int size, int (*compare)(vo
         return;
     if (count < 512)
     {
-        runs = storage.runsLocal;
-        lists[0] = storage.listLocal1;
-        lists[1] = storage.listLocal2;
+        runs = runsLocal;
+        lists[0] = listLocal[0];
+        lists[1] = listLocal[1];
     }
     else
     {
@@ -46,7 +42,7 @@ void MergeSort(void *context, char *base, int count, int size, int (*compare)(vo
         lists[1] = (char **)FESL::Alloc(bytes, 'lsor', DirtyMemGroupQuery());
     }
     if (size <= 1024)
-        buffer = storage.bufferLocal;
+        buffer = bufferLocal;
     else
         buffer = FESL::Alloc(size, 'lsor', DirtyMemGroupQuery());
     char *cur = (char *)base;
@@ -71,24 +67,19 @@ void MergeSort(void *context, char *base, int count, int size, int (*compare)(vo
     while (runs[1])
     {
         int *r = runs;
-        struct
-        {
-            int *outRun;
-            char **leftEnd;
-        } merge;
-        merge.outRun = runs;
+        int *outRun = runs;
         int a = *r++;
         char **out = lists[~pass & 1];
         char **left = lists[pass & 1];
-        merge.leftEnd = left + a;
-        char **right = merge.leftEnd;
+        char **leftEnd = left + a;
+        char **right = leftEnd;
         int b = *r++;
         char **rightEnd = right + b;
         while (a)
         {
-            while (left != merge.leftEnd || right != rightEnd)
+            while (left != leftEnd || right != rightEnd)
             {
-                if (left == merge.leftEnd)
+                if (left == leftEnd)
                     *out++ = *right++;
                 else if (right == rightEnd)
                     *out++ = *left++;
@@ -97,16 +88,16 @@ void MergeSort(void *context, char *base, int count, int size, int (*compare)(vo
                 else
                     *out++ = *right++;
             }
-            *merge.outRun++ = a + b;
+            *outRun++ = a + b;
             a = *r++;
             b = *r++;
             left = rightEnd;
-            merge.leftEnd = left + a;
-            right = merge.leftEnd;
+            leftEnd = left + a;
+            right = leftEnd;
             rightEnd = right + b;
         }
-        *merge.outRun++ = 0;
-        *merge.outRun++ = 0;
+        *outRun++ = 0;
+        *outRun++ = 0;
         ++pass;
     }
     if (pass)
@@ -131,13 +122,13 @@ void MergeSort(void *context, char *base, int count, int size, int (*compare)(vo
             }
         }
     }
-    if (runs != storage.runsLocal)
+    if (runs != runsLocal)
     {
         FESL::Free(runs, 'lsor', DirtyMemGroupQuery());
         FESL::Free(lists[0], 'lsor', DirtyMemGroupQuery());
         FESL::Free(lists[1], 'lsor', DirtyMemGroupQuery());
     }
-    if (buffer != storage.bufferLocal)
+    if (buffer != bufferLocal)
         FESL::Free(buffer, 'lsor', DirtyMemGroupQuery());
 }
 } // namespace DirtySDK
