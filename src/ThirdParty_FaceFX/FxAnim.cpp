@@ -168,13 +168,6 @@ static inline void SerializeAnimCurve(FxAnimCurve *element, FxArchive &arc)
     element->Serialize(arc);
 }
 
-static inline void SwapAnimUint(unsigned int &a, unsigned int &b)
-{
-    unsigned int tmp = a;
-    a = b;
-    b = tmp;
-}
-
 // FUNCTION: 0x00A0CA90
 template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
 {
@@ -206,15 +199,10 @@ template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
                 ++item;
             } while (i < length);
         }
-        FxAnimCurve *oldData = data;
-        _WriteBarrier();
-        data = pending.data;
-        _WriteBarrier();
-        pending.data = oldData;
-        SwapAnimUint(capacity, pending.capacity);
-        unsigned int oldCount = count;
-        count = length;
-        pending.count = oldCount;
+        pending.count = length;
+        FxSwap(data, pending.data);
+        FxSwap(capacity, pending.capacity);
+        FxSwap(count, pending.count);
     }
     return arc;
 }
@@ -302,15 +290,10 @@ template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &archive
             ConstructAtFxName(&current->name);
             SerializeBoneWeight(archive, *current);
         }
-        FxAnim::NamedValue *oldData = data;
-        _WriteBarrier();
-        data = pending.data;
-        _WriteBarrier();
-        pending.data = oldData;
+        pending.count = length;
+        FxSwap(data, pending.data);
         FxSwap(capacity, pending.capacity);
-        unsigned int oldCount = count;
-        count = length;
-        pending.count = oldCount;
+        FxSwap(count, pending.count);
     }
     return archive;
 }
@@ -588,15 +571,10 @@ template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
                 ++item;
             } while (i < length);
         }
-        FxAnim *oldData = data;
-        _WriteBarrier();
-        data = pending.data;
-        _WriteBarrier();
-        pending.data = oldData;
+        pending.count = length;
+        FxSwap(data, pending.data);
         FxSwap(capacity, pending.capacity);
-        unsigned int oldCount = count;
-        count = length;
-        pending.count = oldCount;
+        FxSwap(count, pending.count);
     }
     return arc;
 }
