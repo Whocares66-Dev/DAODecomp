@@ -80,12 +80,6 @@ template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSe
 
 namespace Physics
 {
-// Folded with Stub::GetDword_0x4 (0x00A222A0).
-template <class T> NxActor *PhysicsNxActorVariableSet<T>::GetNxActor()
-{
-    return nxActor;
-}
-
 template NxActor *PhysicsNxActorVariableSet<NxMat34>::GetNxActor();
 template NxActor *PhysicsNxActorVariableSet<NxQuat>::GetNxActor();
 template NxActor *PhysicsNxActorVariableSet<NxVec3>::GetNxActor();
