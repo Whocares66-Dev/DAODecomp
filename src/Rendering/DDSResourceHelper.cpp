@@ -85,17 +85,6 @@ static inline unsigned MaxU(unsigned a, unsigned b)
 }
 } // namespace TexManager
 
-// 0x00844F90 and 0x00844FA0 (folded getters), out of line but visible to the callers below.
-__declspec(noinline) inline int TexManager::TextureManager::GetMipSkip()
-{
-    return mipSkip;
-}
-
-__declspec(noinline) inline TexManager::TexturePool *TexManager::TextureManager::GetTexturePool()
-{
-    return texturePool;
-}
-
 TexManager::DDSResourceHelper *CreateDDSResourceHelper()
 {
     return new TexManager::DDSResourceHelper();

@@ -115,17 +115,6 @@ ECBase::ECString g_ddsExtension(L"dds");
 template <>
 TexManager::TextureManager::TexturePtr ECBase::ECDynArray<TexManager::TextureManager::TexturePtr>::s_default(0);
 
-// 0x00844F90 and 0x00844FA0 (folded getters), out of line but visible to the callers below.
-__declspec(noinline) inline int TexManager::TextureManager::GetMipSkip()
-{
-    return mipSkip;
-}
-
-__declspec(noinline) inline TexManager::TexturePool *TexManager::TextureManager::GetTexturePool()
-{
-    return texturePool;
-}
-
 __declspec(noinline) inline Graphics::TextureInternal *Graphics::Texture::GetNativeTexture()
 {
     return nativeTexture;
@@ -286,6 +275,17 @@ void TexManager::TextureManager::SetMipSkip(int mipSkip)
     {
         this->mipSkip = mipSkip;
     }
+}
+
+// 0x00844F90 and 0x00844FA0: the identical-code folding keeps these two getters' copies here.
+int TexManager::TextureManager::GetMipSkip()
+{
+    return mipSkip;
+}
+
+TexManager::TexturePool *TexManager::TextureManager::GetTexturePool()
+{
+    return texturePool;
 }
 
 // FUNCTION: 0x00844FB0
