@@ -265,10 +265,6 @@ static __forceinline void UpdateSurfaceRow(CClientExoApp *app, CCArea *area, Mat
     }
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern const float DAT_00B58750;
 
 EffectGUIInfo *FindInListByAttribute0x58(int id, ECBase::ECDynArray<EffectGUIInfo *> *list);

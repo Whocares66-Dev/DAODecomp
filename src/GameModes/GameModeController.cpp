@@ -97,10 +97,6 @@ extern CClientExoApp *g_clientExoApp; // 0x00C327EC
 
 extern const unsigned short DAT_00AF02C0;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 #include "ExitToStartMenuMessage.h"
 #include "CCObject.h"
 #include "CDataArrays.h"

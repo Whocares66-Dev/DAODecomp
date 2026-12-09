@@ -47,10 +47,6 @@ static inline void ShowInformationDialog(PRCGUIShared *context, unsigned int str
     context->ShowDialogBoxOk(stringId);
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 Messages::ClassInfo GUI::DialogBoxClosedMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo RefreshBalanceAndEntitlementsMessage::s_classInfo = {-1, 0};

@@ -69,10 +69,6 @@ static inline IntAttr &PresetIdAt(ECBase::ECDynArray<IntAttr> &ids, unsigned int
 
 extern CClientExoApp *g_clientExoApp;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern CRules *g_rules;
 
 static inline PartyTacticEntry **ElementAt(ECBase::ECDynArray<PartyTacticEntry *> *list, unsigned int idx)

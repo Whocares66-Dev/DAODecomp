@@ -28,10 +28,6 @@ template <>
 ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                        SmartData::ObserverNotification>::GetValueAddress();
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // From src/GUI/0x00523880_FloatyLayer_Get.cpp
 // FUNCTION: 0x00523880
 FloatyLayer *FloatyLayer::Get()

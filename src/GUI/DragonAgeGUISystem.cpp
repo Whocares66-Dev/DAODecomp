@@ -233,10 +233,6 @@ Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 template __declspec(noinline) bool std::vector<int>::empty() const;
 
 template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;

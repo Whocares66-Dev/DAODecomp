@@ -79,10 +79,6 @@ namespace CharGen
 
 } // namespace CharGen
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 template __declspec(noinline) void std::vector<GUI::HeadPreset::ModelWeight>::push_back(
     const GUI::HeadPreset::ModelWeight &value);
 

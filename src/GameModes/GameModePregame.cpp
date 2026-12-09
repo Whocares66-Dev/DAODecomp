@@ -44,10 +44,6 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern CClientExoApp *g_clientExoApp;
 
 #include "GameModePregame.h"

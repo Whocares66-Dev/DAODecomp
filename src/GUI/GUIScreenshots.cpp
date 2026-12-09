@@ -121,10 +121,6 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 typedef ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                                 SmartData::ObserverNotification> >
     StringArray;

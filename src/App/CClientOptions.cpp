@@ -58,10 +58,6 @@ CClientOptions *g_ClientOptionsSaved;
 
 CClientOptions *g_ClientOptionsDefaults;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 namespace Renderer
 {
 

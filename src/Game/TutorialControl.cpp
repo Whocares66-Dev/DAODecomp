@@ -35,10 +35,6 @@ static inline void MarkAsSeen(CClientOptions *opt, int mode)
 static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
                                       const ECBase::ECString &argument);
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // FUNCTION: 0x00692DF0
 void Messages::MessageReceiver::CallInitMessageReceiver()
 {

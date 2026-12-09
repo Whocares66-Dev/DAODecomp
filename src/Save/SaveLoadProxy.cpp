@@ -63,10 +63,6 @@ enum SaveKind
 
 } // namespace
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 #undef GetClassInfo
 #undef RegisterClass
 

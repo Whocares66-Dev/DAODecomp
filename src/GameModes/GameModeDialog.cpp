@@ -172,10 +172,6 @@ MapWithDescriptor DAT_00c34ec0((LocString()));
 
 static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 static __forceinline void CopyReplyText(Conversation *&conversation, int replyIndex, LocString &text)
 {
     if (replyIndex != -1)

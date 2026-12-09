@@ -49,10 +49,6 @@ static __forceinline void StopSoundPath(ECBase::ECString path)
     SoundManager::Get()->StopByPath(&path);
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // FUNCTION: 0x006DBDA0
 void GameModeMovie::Enter()
 {

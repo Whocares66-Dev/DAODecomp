@@ -31,10 +31,6 @@ Messages::ClassInfo CloseStoreMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUIStore::s_classInfo = {-1, 0};
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // FUNCTION: 0x00729030
 Messages::ClassInfo *PartyBackpackChangedMessage::GetType() const
 {

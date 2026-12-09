@@ -145,10 +145,6 @@ template __declspec(noinline) bool std::vector<CCCreature *>::empty() const;
 
 template __declspec(noinline) void std::vector<CCCreature *>::push_back(CCCreature *const &);
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern CClientExoApp *g_clientExoApp;

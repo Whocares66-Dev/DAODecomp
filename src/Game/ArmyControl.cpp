@@ -24,10 +24,6 @@ template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size
 // 0x006FC420: the army list's element access, out of line in the exe
 template __declspec(noinline) ArmyInfo *const &ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int n) const;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // The army list as the exe's folded pointer-array bodies see it: the count and
 // the search are the out-of-line <unsigned int> instantiations (0x0067D390,
 // 0x008663A0), one body for every 4-byte element.

@@ -32,10 +32,6 @@ SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage
     Attribute(const SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                          SmartData::ObserverNotification> &);
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // FUNCTION: 0x0071FD60
 ShowItemExamineMessage::ShowItemExamineMessage()
 {

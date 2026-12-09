@@ -136,10 +136,6 @@ static inline void StopPauseDucking(const ECBase::ECString &path)
     SoundManager::Get()->StopByPath(&const_cast<ECBase::ECString &>(path));
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern const unsigned char DAT_00B593FA;
 
 extern const unsigned char DAT_00B593FB;

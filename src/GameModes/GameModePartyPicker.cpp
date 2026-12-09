@@ -340,10 +340,6 @@ void __fastcall GameModePartyPicker::RedrawMouseOverTint(StageEntry *entry)
     }
 }
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 // FUNCTION: 0x00765950
 void GameModePartyPicker::StageEntry::Refresh()
 {

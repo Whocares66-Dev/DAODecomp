@@ -45,10 +45,6 @@ template <>
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
     size_type count);
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern CClientOptions *g_ClientOptions;
 
 extern CClientExoApp *g_clientExoApp;

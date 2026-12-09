@@ -59,10 +59,6 @@ Messages::ClassInfo Store::s_classInfo = {-1, 0};
 // Out-of-line VC8 template code the exe calls.
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 namespace
 {
 // The template's name, converted at a stack address for the copy assignment.

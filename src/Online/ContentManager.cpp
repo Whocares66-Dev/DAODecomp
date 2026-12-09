@@ -123,10 +123,6 @@ extern NullAttribute g_nullAttribute;
 
 } // namespace SmartData
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
 class PRCInstalledContent;

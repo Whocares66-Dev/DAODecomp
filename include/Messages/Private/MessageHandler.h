@@ -11,7 +11,9 @@ namespace Private
 class MessageHandler
 {
   public:
-    MessageHandler();
+    MessageHandler()
+    {
+    }
     virtual ~MessageHandler()
     {
     }

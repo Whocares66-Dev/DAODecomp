@@ -147,10 +147,6 @@ static inline ECBase::ECString *RimNameArgument(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
 }
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
 

@@ -29,10 +29,6 @@ inline IniFile::~IniFile()
 
 Eclipse::GroupedInputMappings *g_groupedInputMappings;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 #include "MapWithDescriptor.h"
 #include "D3DDriver/ShaderMember.h"
 #include "Gff4/FlatFile.h"

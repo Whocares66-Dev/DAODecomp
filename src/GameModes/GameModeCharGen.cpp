@@ -32,10 +32,6 @@
 extern CClientExoApp *g_clientExoApp;
 extern GUI::ScaleformManager *g_scaleformManager;
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 Messages::ClassInfo GameModeCharGen::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x00AD1EF0 `dynamic initializer for 'DAT_00c363b0''

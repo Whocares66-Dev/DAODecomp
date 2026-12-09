@@ -535,10 +535,6 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
 #include "HideFullScreenGUIMessage.h"
 #include "Combat.h"
 
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
 extern CClientExoApp *g_clientExoApp;
 
 extern LodManager g_lodManager;
