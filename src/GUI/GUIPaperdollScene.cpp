@@ -283,10 +283,6 @@ class ScopedPathString
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
-
 template <>
 inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
     : first(), second()

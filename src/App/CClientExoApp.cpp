@@ -2554,9 +2554,6 @@ namespace ECFileAccess
 bool __cdecl FindAllFiles(const ECBase::ECString *path, AppDirectoryList *files, bool sort);
 
 } // namespace ECFileAccess
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
 
 static inline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
                                                             const AppDirectoryList::Cursor &cursor)

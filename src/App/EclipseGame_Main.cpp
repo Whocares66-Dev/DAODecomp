@@ -25,9 +25,6 @@
 #include "EclipseGame.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECFileAccess/DirectoryEntry.h"
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
-{
-}
 #include "Multithreading/Task.h"
 #define LOCSTRING_DTOR
 #define LOCSTRING_ASSIGN

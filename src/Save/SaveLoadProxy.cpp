@@ -79,10 +79,6 @@ extern CClientOptions *g_ClientOptions;
 extern ECBase::ECString g_emptyString;
 
 
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
-
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
 
 template <>

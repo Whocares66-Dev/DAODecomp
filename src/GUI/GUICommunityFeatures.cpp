@@ -1328,10 +1328,6 @@ inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::i
 {
 }
 
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
-
 // FUNCTION: 0x00625830
 void GUI::GUICommunityFeatures::RefreshData()
 {
