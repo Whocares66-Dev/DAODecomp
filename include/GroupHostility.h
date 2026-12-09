@@ -18,7 +18,7 @@ class GroupHostility
   public:
     void RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int groupB); // 0x0064B750 (never reads this)
     void ClearHostility();                                           // 0x0064BE80
-    HostilityRow *FindHostilityRow(volatile unsigned int group);     // 0x0064B830
+    HostilityRow *FindHostilityRow(unsigned int group);              // 0x0064B830
     HostilityRow *FindOrCreateHostilityRow(unsigned int group);      // 0x0064BF00
     int ForScript_GetGroupHostility(unsigned int a, unsigned int b); // 0x0064B9A0
     int ForScript_IsObjectHostile(unsigned int a,

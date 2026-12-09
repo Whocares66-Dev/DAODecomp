@@ -1368,3 +1368,39 @@ Object::GetMemoryFootprint 0x00548000 (its three switch-arm barriers keep four c
 four different classes' GetMemoryFootprint folded by the linker, one address library name); ObjectNodeLookup
 0x00548A70 (`operator[]`, `CheckedAt`, `ElementAt`, `GetOrDefault`, `begin() + i`: 280..434); Object::AddMorphTargets
 0x0054EE40 (556..819).
+
+## Volatile parameters and members in headers (round tc19, 2026-12-08)
+
+- **A local declared in an inner block can take a dead parameter's stack slot; one declared at function scope gets
+  a frame slot of its own.** SaveLoadProxy::ReadMetaClass 0x006CC300 keeps the GFF default in the `destLocString`
+  slot and the 2DA name id in the `outClassId` slot: `{ unsigned int defaultValue = 0; Gff4::TemplateView buf;
+  ... *outClassId = reader.ReadDword(field, &defaultValue); }` and `if (table) { int nameId; if
+  (table->GetIntByRowId(*outClassId, ..., &nameId)) ... }`. With `defaultValue` at function scope the frame grows by
+  4 bytes (172). The same gives ReadMetaRace / ReadMetaGender 0x006CC440 / 0x006CC570 and EC::Cutscene::Actor::Action::
+  Action 0x007DA530 (the start, stop and category defaults, each in its own block, share the `reader` slot; the type
+  default at function scope keeps its frame byte). A parameter overwritten through a cast (`dest = 0; ReadDword(field,
+  (unsigned int *)&dest)`, `*(float *)&reader = 0.0f`), a volatile pointer parameter and a volatile read of the
+  parameter had stood in.
+- **A top-level `volatile` on a by-value scalar parameter is not part of the mangled name; on a pointer parameter it
+  is** (`PAH` becomes `RAH`). A scalar's qualifier in the class declaration does nothing (only the definition's body
+  sees it) and goes from the header alone; a pointer parameter's must change in the declaration and the definition
+  together, or the definition is a second function.
+- **A cdecl `(T *, const T &)` body that stores its pointer argument back into its own slot** (`mov esi,[esp+N]; mov
+  [esp+N],esi`) before a placement copy-construction is VC8's `std::_Construct<T,T>` (`void *_Vptr = _Ptr; ::new
+  (_Vptr) T(_Val);`), called out of line by `deque::push_back`: 0x004D7FB0 for Messages::PostedMessage (from
+  MessageRegistry::Post). Annotate it by name; a hand-written copy function with a volatile pointer parameter had stood
+  in.
+- **A volatile member that every reader casts away pins only the constructor's stores.** HandlerMap::GrowthPolicy's
+  `loadFactor` / `growthFactor` (all reads in CalculateBucketCount 0x0042E400 were `const_cast`): plain members let
+  StateMachine::StateMachine 0x0042EF70 store the vftable after the two floats; the exe's order comes from a
+  GrowthPolicy constructor `GrowthPolicy() : loadFactor(1.0f), growthFactor(2.0f), threshold(0)` (EASTL's rehash
+  policy) with the body's `threshold = 0` reset after the bucket fields.
+- Fesl::ListenerList's inline destructor needs no barrier: `entries.clear();` alone gives 0x00433920.
+Kept (plain forms measured, best score): ErrorQueue::AddNewErrorCase 0x00420F30 (the size is loaded ahead of the last
+callback word's store, 86..91 for eleven forms: member or struct copy of the callback, the length set before or after
+the log call, the size parameter reassigned); GroupHostility::FindHostilityRow 0x0064B830 (46..49: group and row swap
+registers in the compare; `GetOrDefault`, `operator[]`, a named row, the reversed compare, `>` arms, a named key);
+the ItemLocationKey(__int64, slot set) constructor in EquipmentItemIteratorImpl::CurrentLocation 0x007972B0 (plain
+stores in either order or chained give the exe's store order but VC8 schedules the epilogue pops earlier, 52);
+DerivedFunctionality::Formula_Attack .. Formula_ManaStamina 0x0079CB30-0x0079CF50 (the result float takes the dead
+`properties` slot: 178-190 with a reference, LookupValue or an array).
