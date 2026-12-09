@@ -129,14 +129,15 @@ void GFxMeshSet::SetShapeBounds(const GRectF &r, Float strokeExtent)
     Float z = maxval(c, f);
     if (z < 0.01f)
     {
-        (Float &)ScaleMultiplier = 1.0f;
-        ScaleMultiplierInv = 1.0f / (volatile Float &)ScaleMultiplier;
-        return;
+        ScaleMultiplier = 1.0f;
     }
-    Float m = (Float)(strokeExtent + strokeExtent + 50.0 + 20.0);
-    z += (m < 2000.0) ? 2000.0f : m;
-    (Float &)ScaleMultiplier = (Float)(32766.0 / z);
-    ScaleMultiplierInv = 1.0f / (volatile Float &)ScaleMultiplier;
+    else
+    {
+        Float m = (Float)(strokeExtent + strokeExtent + 50.0 + 20.0);
+        z += (m < 2000.0) ? 2000.0f : m;
+        ScaleMultiplier = (Float)(32766.0 / z);
+    }
+    ScaleMultiplierInv = 1.0f / ScaleMultiplier;
 }
 
 // FUNCTION: 0x009D0C90 GPodBVector<GTessellator::TriangleType,10>::~GPodBVector
