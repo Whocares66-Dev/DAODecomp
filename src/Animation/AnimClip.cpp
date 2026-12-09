@@ -147,47 +147,35 @@ float *__cdecl AnimClip::SampleRotationKeys(float *out, const RotationKey *keys,
 // FUNCTION: 0x00A38F70
 bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
 {
-    struct
-    {
-        union {
-            Gff4::TemplateView templateView;
-            ListPointer listPointer;
-            const wchar_t *defaultName;
-        };
-        Gff4::StructReader root;
-        Gff4::ListReader list;
-        union {
-            Gff4::TemplateView trackTemplateView;
-            float rotation[4];
-        };
-    } locals;
-    Gff4::StructReader *sr = (GetRootStructReader(&locals.root));
-    Gff4::Field *field = sr->GetTemplateView(&locals.templateView)->FindFieldById(0xfa5);
-    sr->ReadList(&locals.list, field);
+    Gff4::StructReader root;
+    Gff4::ListReader list;
+    Gff4::StructReader *sr = (GetRootStructReader(&root));
+    Gff4::Field *field = FindField(*sr, 0xfa5);
+    sr->ReadList(&list, field);
 
     unsigned int i = 0;
     for (;;)
     {
-        if (i >= (locals.list.first ? *locals.list.first : 0))
+        if (i >= (list.first ? *list.first : 0))
             return false;
-        locals.root.Gff4::StructReader::StructReader(locals.list.GetStructElement(i));
-        locals.defaultName = 0;
-        field = locals.root.GetTemplateView(&locals.trackTemplateView)->FindFieldById(4000);
-        int r = wcscmp(locals.root.ReadStringPtr(field, &locals.defaultName), L"gob_gobrotation");
+        root.Gff4::StructReader::StructReader(list.GetStructElement(i));
+        const wchar_t *defaultName = 0;
+        field = FindField(root, 4000);
+        int r = wcscmp(root.ReadStringPtr(field, &defaultName), L"gob_gobrotation");
         if (r == 0)
         {
-            field = locals.root.GetTemplateView(&locals.trackTemplateView)->FindFieldById(0xfa4);
-            locals.root.MakeListReader(&locals.listPointer, field);
-            if (!locals.listPointer.data)
+            field = FindField(root, 0xfa4);
+            ListPointer listPointer;
+            root.MakeListReader(&listPointer, field);
+            if (!listPointer.data)
                 return false;
-            if (locals.listPointer.offset != -1 &&
-                *ListPointer::HeaderAt(locals.listPointer.data, locals.listPointer.offset) != 0)
+            if (listPointer.offset != -1 && *ListPointer::HeaderAt(listPointer.data, listPointer.offset) != 0)
             {
-                ListPointer keys = locals.listPointer;
+                ListPointer keys = listPointer;
                 float t = (float)((double)timeMs / 1000.0);
-                float *pf =
-                    SampleRotationKeys(locals.rotation, ListPointer::EntriesAt<RotationKey>(keys.data, keys.offset),
-                                       *ListPointer::HeaderAt(keys.data, keys.offset) / 5, t);
+                float rotation[4];
+                float *pf = SampleRotationKeys(rotation, ListPointer::EntriesAt<RotationKey>(keys.data, keys.offset),
+                                               *ListPointer::HeaderAt(keys.data, keys.offset) / 5, t);
                 out->x = pf[0];
                 out->y = pf[1];
                 out->z = pf[2];
