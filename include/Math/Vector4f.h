@@ -117,10 +117,13 @@ class Vector4f
     static Vector4f *__cdecl Copy(Vector4f *dst,
                                   const Vector4f *src); // 0x008377B0
 
-    Vector4f *NormalizedW(const float *source);                    // 0x00452EF0
-    Vector4f *NormalizeW();                                        // 0x004D4650
-    void DivideInPlace(float s);                                   // 0x004D4210
-    Vector4f *DivideByW();                                         // 0x004D4E10
+    Vector4f *NormalizedW(const float *source); // 0x00452EF0
+    Vector4f *NormalizeW();                     // 0x004D4650
+    void DivideInPlace(float s);                // 0x004D4210
+    Vector4f *DivideByW();                      // 0x004D4E10
+    // x, y and z from a 3-vector, w untouched; returns this. All 54 calls (27 functions) run it on a 16-aligned
+    // vector they then use as one (movaps, a Vector4f parameter or return slot), from 12-byte data.
+    float *CopyXYZ(const void *src);                               // 0x004D4580
     Vector4f *SetFromVector3W(const float *xyz, float w);          // 0x004D4E90
     void Saturate();                                               // 0x0053DD70
     Float4 Scaled(float s) const;                                  // 0x0053DEC0

@@ -765,7 +765,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(Morph *morph, bool highLod, int 
         return true;
     }
     Math::Vector4f tmp;
-    ((Vector3 *)&tmp)->CopyXYZ(&nodeInfo->translation);
+    tmp.CopyXYZ(&nodeInfo->translation);
     restTranslation.v = _mm_add_ps(restTranslation.v, tmp.v);
     return true;
 }

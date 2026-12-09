@@ -44,7 +44,7 @@ __forceinline void CopyCoordinates(Math::Vector4f &out, const float *point)
 
 struct __declspec(align(16)) AlignedWaypoint
 {
-    Vector3 point;
+    Math::Vector4f point;
     __forceinline explicit AlignedWaypoint(Vector3 &source)
     {
         point.CopyXYZ(&source.x);
@@ -357,8 +357,8 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
     {
         return 0;
     }
-    __declspec(align(16)) Vector3 local_30;
-    __declspec(align(16)) Vector3 local_20;
+    Math::Vector4f local_30;
+    Math::Vector4f local_20;
     local_30.CopyXYZ(p->GetWaypoint(last));
     local_20.CopyXYZ(p->GetWaypoint(first));
     bool canWalk = this->CanWalkStraight(&local_20.x, &local_30.x, 0, 0);
@@ -376,8 +376,7 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
         float twice = this->smoothingSize + this->smoothingSize;
         if (IsFartherThan2D(p->GetWaypoint(first), p->GetWaypoint(first + 1), twice) != 0)
         {
-            int cnt = (int)(Distance2D(p->GetWaypoint(first), p->GetWaypoint(first + 1)) /
-                            this->smoothingSize);
+            int cnt = (int)(Distance2D(p->GetWaypoint(first), p->GetWaypoint(first + 1)) / this->smoothingSize);
             Vector3 *w1 = p->GetWaypoint(first + 1);
             Vector3 *w0 = p->GetWaypoint(first);
             if (cnt > 0)
@@ -520,9 +519,9 @@ void Pathfinding::Pathfinder::AppendCellPath(Path *state, Path *path, std::vecto
         path->AddWaypoint(waypoint);
         if (path->GetPointCount() > 1)
         {
-            state->tailLength = Distance2D(path->GetWaypoint(path->GetPointCount() - 1),
-                                           path->GetWaypoint(path->GetPointCount() - 2)) +
-                                state->tailLength;
+            state->tailLength =
+                Distance2D(path->GetWaypoint(path->GetPointCount() - 1), path->GetWaypoint(path->GetPointCount() - 2)) +
+                state->tailLength;
         }
     }
 }
@@ -815,7 +814,6 @@ int Pathfinding::Pathfinder::CornerPass(Path *s, Path **holder)
     }
     return 3;
 }
-
 
 // FUNCTION: 0x00A4D1F0
 int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)

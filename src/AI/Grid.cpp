@@ -503,7 +503,7 @@ inline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
 
 struct __declspec(align(16)) AlignedPoint
 {
-    Vector3 point;
+    Math::Vector4f point;
     inline explicit AlignedPoint(Vector3 &source)
     {
         point.CopyXYZ(&source.x);
@@ -511,7 +511,7 @@ struct __declspec(align(16)) AlignedPoint
 };
 
 // FUNCTION: 0x00A49890
-bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *scene, unsigned char * flags)
+bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *scene, unsigned char *flags)
 {
     bool found = false;
     if (scene || (scene = g_graphics->GetCurrentScene()) != 0)

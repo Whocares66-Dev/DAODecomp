@@ -62,7 +62,7 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(CollisionOutputP
 }
 
 static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                                           unsigned int index)
+                                                    unsigned int index)
 {
     if (index < hits.InlineSize())
         return hits.CheckedAt(index);
@@ -128,12 +128,14 @@ void World::CollectRayHits(void *hits, const float *from, const float *to, unsig
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
-        scene->RaycastAllSegment(static_cast<std::vector<Math::CollisionOutputParameter> *>(hits), from, to, mask, 0, flag);
+        scene->RaycastAllSegment(static_cast<std::vector<Math::CollisionOutputParameter> *>(hits), from, to, mask, 0,
+                                 flag);
     }
 }
 
 // FUNCTION: 0x00648C00
-void World::OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius, unsigned int mask)
+void World::OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius,
+                          unsigned int mask)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
@@ -157,7 +159,7 @@ bool World::RaycastClosest(RaycastHit *out, const float *from, const float *to, 
             xyz.x = hit.pointX;
             xyz.y = hit.pointY;
             xyz.z = hit.pointZ;
-            reinterpret_cast<Vector3 *>(&point)->CopyXYZ(&xyz);
+            point.CopyXYZ(&xyz);
             out->position.v = point.v;
             ClassifyHit(out, &hit);
             out->isWalkable = (char)(~((unsigned int)hit.collisionMask >> 0x18) & 1);
@@ -179,15 +181,15 @@ bool World::IsRayClear(const float *from, const float *to, unsigned int mask, fl
         return false;
     }
     Math::CollisionOutputParameter out((Math::CollisionOutputParameter::ZeroInitTag()));
-    bool hit = scene->RaycastClosestSegment(&out, from, to,
-                                            mask, false);
+    bool hit = scene->RaycastClosestSegment(&out, from, to, mask, false);
     return !hit;
 }
 
 // FUNCTION: 0x00648F90 ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve
 
 // FUNCTION: 0x00648FC0
-void World::RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float *from, const float *to, unsigned int mask)
+void World::RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float *from, const float *to,
+                             unsigned int mask)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
@@ -208,15 +210,14 @@ void World::RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float 
 }
 
 // FUNCTION: 0x006490B0
-bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, const float *to, float radius, unsigned int mask,
-                                int mode)
+bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, const float *to, float radius,
+                                unsigned int mask, int mode)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
         ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
-        if (scene->SweepCapsule(&hits, &from->x, to, radius, mask,
-                                0))
+        if (scene->SweepCapsule(&hits, &from->x, to, radius, mask, 0))
         {
             const Math::Vector4f &origin = *from;
             unsigned int bestIndex = 0;
@@ -228,7 +229,7 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
                 xyz.x = hit.pointX;
                 xyz.y = hit.pointY;
                 xyz.z = hit.pointZ;
-                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz);
                 bestDistance = Math::Vector4f::Distance(position, origin);
             }
             for (unsigned int i = 1; i < hits.InlineSize(); ++i)
@@ -239,7 +240,7 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
                 xyz.x = hit.pointX;
                 xyz.y = hit.pointY;
                 xyz.z = hit.pointZ;
-                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz);
                 Math::Vector4f delta;
                 delta.v = _mm_sub_ps(position.v, origin.v);
                 float dx = delta.x, dy = delta.y, dz = delta.z;
@@ -258,14 +259,14 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
                 xyz.x = hit.pointX;
                 xyz.y = hit.pointY;
                 xyz.z = hit.pointZ;
-                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz);
             }
             {
                 Vector3 xyz;
                 xyz.x = hit.normalX;
                 xyz.y = hit.normalY;
                 xyz.z = hit.normalZ;
-                reinterpret_cast<Vector3 *>(&normal)->CopyXYZ(&xyz);
+                normal.CopyXYZ(&xyz);
             }
             if (position.x == position.x && normal.x == normal.x)
             {
@@ -301,7 +302,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
                 xyz.x = firstHit.pointX;
                 xyz.y = firstHit.pointY;
                 xyz.z = firstHit.pointZ;
-                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz);
                 bestDistance = Math::Vector4f::Distance(position, *centre);
             }
             for (unsigned int i = 1; i < hits.InlineSize(); ++i)
@@ -312,7 +313,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
                 xyz.x = candidate.pointX;
                 xyz.y = candidate.pointY;
                 xyz.z = candidate.pointZ;
-                reinterpret_cast<Vector3 *>(&candidatePoint)->CopyXYZ(&xyz);
+                candidatePoint.CopyXYZ(&xyz);
                 Math::Vector4f delta;
                 delta.v = _mm_sub_ps(candidatePoint.v, centre->v);
                 float dx = delta.x, dy = delta.y, dz = delta.z;
@@ -331,14 +332,14 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
                 xyz.x = hit.pointX;
                 xyz.y = hit.pointY;
                 xyz.z = hit.pointZ;
-                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz);
             }
             {
                 Vector3 xyz;
                 xyz.x = hit.normalX;
                 xyz.y = hit.normalY;
                 xyz.z = hit.normalZ;
-                reinterpret_cast<Vector3 *>(&normal)->CopyXYZ(&xyz);
+                normal.CopyXYZ(&xyz);
             }
             Math::Vector4f offset(normal.x * radius, normal.y * radius, normal.z * radius);
             outPos->position.v = _mm_add_ps(position.v, offset.v);
@@ -395,7 +396,7 @@ int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math:
         xyz.x = hit.pointX;
         xyz.y = hit.pointY;
         xyz.z = hit.pointZ;
-        reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+        position.CopyXYZ(&xyz);
         result.position.v = position.v;
         // Exe quirk: results[count].type is not cleared before ClassifyHit, so an unclassified hit
         // inherits whatever type the caller's buffer held from an earlier ray.

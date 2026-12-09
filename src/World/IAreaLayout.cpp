@@ -136,7 +136,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutpu
 
 } // namespace ECBase
 
-
 // Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
 IRoomLayout *IAreaLayout::GetLayoutChunk()
 {
@@ -290,23 +289,17 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     {
         Gff4::StructReader reader = gff->GetStructField(field);
         zero = 0.0f;
-        liveAtmosphere.m34 =
-            (field = reader.GetTemplateView().FindFieldById(0x57f8), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m34 = (field = reader.GetTemplateView().FindFieldById(0x57f8), reader.ReadFloat(field, &zero));
         zero = 0.0f;
-        liveAtmosphere.m38 =
-            (field = reader.GetTemplateView().FindFieldById(0x57f9), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m38 = (field = reader.GetTemplateView().FindFieldById(0x57f9), reader.ReadFloat(field, &zero));
         zero = 0.0f;
-        liveAtmosphere.m3c =
-            (field = reader.GetTemplateView().FindFieldById(0x57fa), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m3c = (field = reader.GetTemplateView().FindFieldById(0x57fa), reader.ReadFloat(field, &zero));
         zero = 0.0f;
-        liveAtmosphere.m40 =
-            (field = reader.GetTemplateView().FindFieldById(0x57fb), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m40 = (field = reader.GetTemplateView().FindFieldById(0x57fb), reader.ReadFloat(field, &zero));
         zero = 0.0f;
-        liveAtmosphere.m44 =
-            (field = reader.GetTemplateView().FindFieldById(0x57fc), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m44 = (field = reader.GetTemplateView().FindFieldById(0x57fc), reader.ReadFloat(field, &zero));
         zero = 0.0f;
-        liveAtmosphere.m48 =
-            (field = reader.GetTemplateView().FindFieldById(0x57fe), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m48 = (field = reader.GetTemplateView().FindFieldById(0x57fe), reader.ReadFloat(field, &zero));
         if (reader.GetTemplateView().FindFieldById(0x57f7))
         {
             Math::Vector4f a;
@@ -434,20 +427,15 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     {
         Gff4::StructReader reader = gff->GetStructField(field);
         zero = 0.0f;
-        liveAtmosphere.m54 =
-            (field = reader.GetTemplateView().FindFieldById(0x585c), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m54 = (field = reader.GetTemplateView().FindFieldById(0x585c), reader.ReadFloat(field, &zero));
         zero = 0.0f;
-        liveAtmosphere.m58 =
-            (field = reader.GetTemplateView().FindFieldById(0x585d), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m58 = (field = reader.GetTemplateView().FindFieldById(0x585d), reader.ReadFloat(field, &zero));
         zero = 0.0f;
-        liveAtmosphere.m5c =
-            (field = reader.GetTemplateView().FindFieldById(0x585e), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m5c = (field = reader.GetTemplateView().FindFieldById(0x585e), reader.ReadFloat(field, &zero));
         zero = 0.0f;
-        liveAtmosphere.m60 =
-            (field = reader.GetTemplateView().FindFieldById(0x585f), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m60 = (field = reader.GetTemplateView().FindFieldById(0x585f), reader.ReadFloat(field, &zero));
         zero = 0.0f;
-        liveAtmosphere.m64 =
-            (field = reader.GetTemplateView().FindFieldById(0x5860), reader.ReadFloat(field, &zero));
+        liveAtmosphere.m64 = (field = reader.GetTemplateView().FindFieldById(0x5860), reader.ReadFloat(field, &zero));
         Math::Vector4f a;
         Math::Vector4f b;
         a.x = 0;
@@ -536,7 +524,7 @@ EC::RoomBounds &EC::RoomBoundsMap::MapFindValue(const int &key)
 Math::Vector4f *EC::ChunkManager::GetRoomBoundsMin(Math::Vector4f *outVec3, int roomId)
 {
     RoomBounds rb = roomBounds.MapFindValue(roomId);
-    reinterpret_cast<Vector3 *>(outVec3)->CopyXYZ(&rb.minX);
+    outVec3->CopyXYZ(&rb.minX);
     return outVec3;
 }
 
@@ -544,7 +532,7 @@ Math::Vector4f *EC::ChunkManager::GetRoomBoundsMin(Math::Vector4f *outVec3, int 
 Math::Vector4f *EC::ChunkManager::GetRoomBoundsMax(Math::Vector4f *outVec3, int roomId)
 {
     RoomBounds rb = roomBounds.MapFindValue(roomId);
-    reinterpret_cast<Vector3 *>(outVec3)->CopyXYZ(&rb.maxX);
+    outVec3->CopyXYZ(&rb.maxX);
     return outVec3;
 }
 

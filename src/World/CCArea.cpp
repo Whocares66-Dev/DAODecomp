@@ -1693,7 +1693,7 @@ unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector
                         src.x = co.point.x;
                         src.y = co.point.y;
                         src.z = co.point.z;
-                        reinterpret_cast<Vector3 *>(&tmp)->CopyXYZ(&src);
+                        tmp.CopyXYZ(&src);
                         out->v = tmp.v;
                     }
                 }
@@ -1993,7 +1993,7 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
         if (*s == *nm)
         {
             Math::Vector4f v;
-            ((::Vector3 *)&v)->CopyXYZ(src);
+            v.CopyXYZ(src);
             Math::Vector4f d;
             _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&v.x), _mm_load_ps(pos)));
             float zero = 0.0f;
@@ -3853,7 +3853,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
         Math::CollisionOutputParameter *p = GetHit(hits, 0);
         Math::CollisionOutputParameter::Point3 tmp;
         Math::Vector4f &vv = frame.vv;
-        ::Vector3 *v = (::Vector3 *)&vv;
+        Math::Vector4f *v = &vv;
         tmp.x = p->pointX;
         tmp.y = p->pointY;
         tmp.z = p->pointZ;
@@ -4014,7 +4014,7 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *ou
                     normal.x = hit.normal.x;
                     normal.y = hit.normal.y;
                     normal.z = hit.normal.z;
-                    reinterpret_cast<Vector3 *>(&aligned)->CopyXYZ(&normal);
+                    aligned.CopyXYZ(&normal);
                     static_cast<Math::Vector4f *>(outPoint)->v = aligned.v;
                 }
             }

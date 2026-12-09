@@ -1,7 +1,10 @@
 #include "PCH/AIPCH.h"
 #include "MovementPath.h"
 #include "GameModes.h"
-namespace Math { class Vector4f; }
+namespace Math
+{
+class Vector4f;
+}
 
 namespace GameModes
 {
@@ -84,7 +87,7 @@ void MovementPath::ClearWaypoints()
 Math::Vector4f *MovementPath::GetWaypoint(Math::Vector4f *out, int index)
 {
     Vector3 *src = path->GetWaypoint(index);
-    ((Vector3 *)out)->CopyXYZ(&src->x);
+    out->CopyXYZ(&src->x);
     return out;
 }
 
@@ -320,7 +323,7 @@ void MovementPath::HoldAtWaypoint()
         int index = p->nextIndex;
         Vector3 *src = p->GetWaypoint(index);
         Math::Vector4f local;
-        ((::Vector3 *)&local)->CopyXYZ(&src->x);
+        local.CopyXYZ(&src->x);
         heldWaypoint.v = local.v;
         holdState = 1;
         return;
@@ -434,8 +437,8 @@ bool MovementPath::IsLongPath(float limit)
         float acc = 0.0f;
         for (int index = 1; index < count; ++index)
         {
-            __declspec(align(16)) Vector3 from;
-            __declspec(align(16)) Vector3 to;
+            Math::Vector4f from;
+            Math::Vector4f to;
             from.CopyXYZ(&path->GetWaypoint(index - 1)->x);
             to.CopyXYZ(&path->GetWaypoint(index)->x);
             Math::Vector4f e;
