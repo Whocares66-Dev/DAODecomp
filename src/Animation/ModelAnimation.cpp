@@ -122,14 +122,10 @@ void Animation::ModelAnimation::GetMemoryFootprint(int *bytes, int *other)
 // FUNCTION: 0x00815950
 unsigned int Clip::EventKey::GetTarget()
 {
-    struct
-    {
-        unsigned int defaultValue;
-        Gff4::TemplateView view;
-    } lookup;
-    lookup.defaultValue = 0;
-    Gff4::Field *field = GetTemplateView(&lookup.view)->GetFieldByIndex(2);
-    return ReadDword(field, &lookup.defaultValue);
+    unsigned int defaultValue = 0;
+    Gff4::TemplateView view;
+    Gff4::Field *field = GetTemplateView(&view)->GetFieldByIndex(2);
+    return ReadDword(field, &defaultValue);
 }
 
 namespace
