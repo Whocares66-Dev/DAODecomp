@@ -30,7 +30,7 @@ float *Math::Vector4f::CopyXYZ(const void *src)
 
 // From src/Core/0x004D45A0_Vector3_FromVector4Homogeneous.cpp
 // FUNCTION: 0x004D45A0
-void *Vector3::FromVector4Homogeneous(void *v)
+void *Vector3f::FromVector4Homogeneous(void *v)
 {
     Math::VectorUA4f local(v);
     local.DivideByW();

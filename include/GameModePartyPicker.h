@@ -7,6 +7,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GameMode.h"
+#include "Quaternion.h"
 #include "Math/Vector3.h"
 #include <vector>
 namespace Graphics
@@ -105,10 +106,7 @@ class GameModePartyPicker : public GameMode
     float savedCameraPosY;                  // +0xB4
     float savedCameraPosZ;                  // +0xB8
     float savedCameraPosW;                  // +0xBC
-    float savedCameraOrientationX;          // +0xC0
-    float savedCameraOrientationY;          // +0xC4
-    float savedCameraOrientationZ;          // +0xC8
-    float savedCameraOrientationW;          // +0xCC
+    Quaternion savedCameraOrientation;      // +0xC0
     float savedCameraFov;                   // +0xD0
     float phaseTimer;                       // +0xD4
     double lastSoundTime;                   // +0xD8

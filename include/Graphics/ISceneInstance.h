@@ -113,7 +113,7 @@ class ISceneInstance
         float x, y, z, w;
         PlayerPosition()
         {
-            const Vector3 &zero = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+            const Vector3f &zero = Vector3f::Zero();
             x = zero.x;
             y = zero.y;
             z = zero.z;

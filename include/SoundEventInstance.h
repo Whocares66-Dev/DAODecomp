@@ -15,7 +15,7 @@ class Event;
 }
 class SoundDuck;
 struct Vector3;
-
+class Quaternion;
 
 // One playing (or pending) sound event. Size 0xC8 (operator new in
 // SoundManager::PlayOneShot 0x005BC7F0). Offsets from the address library's
@@ -46,7 +46,7 @@ class SoundEventInstance
     void Set3DVelocity(const Math::Vector4f *velocity);                // 0x005B6780
     void Set3DPosition(const Math::Vector4f *position);                // 0x005B67D0
     void Set3DOrientation(const Math::Vector4f *forward);              // 0x005B67F0
-    void SetOrientationFromQuat(const float *quatXyzw);                // 0x005B6810
+    void SetOrientationFromQuat(const Quaternion *quat);               // 0x005B6810
     // the content's event path, with its file part replaced by the sound
     // definition's name when it has one
     bool GetEventPath(ECBase::ECString *outName);                   // 0x005B6860

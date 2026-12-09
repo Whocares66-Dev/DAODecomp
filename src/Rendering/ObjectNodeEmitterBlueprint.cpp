@@ -595,9 +595,8 @@ void ObjectNodeEmitterBlueprint::FinishLoading()
         faceOrVertexNormal.v = zero.v;
         for (unsigned j = 0; j < adjacency[i].size(); ++j)
             faceOrVertexNormal.v = _mm_add_ps(faceOrVertexNormal.v, faceNormals[adjacency[i][j]].simd);
-        reinterpret_cast<Vector3 *>(&mesh->normals[i])
-            ->FromVector4Homogeneous(reinterpret_cast<Math::VectorUA4f *>(&edgeCB)->SetFromVector3W(
-                &Vector3::Normalized(&unitNormal, &faceOrVertexNormal)->x, 0.0f));
+        mesh->normals[i].FromVector4Homogeneous(reinterpret_cast<Math::VectorUA4f *>(&edgeCB)->SetFromVector3W(
+            &Vector3::Normalized(&unitNormal, &faceOrVertexNormal)->x, 0.0f));
     }
 }
 } // namespace GraphicsStructures

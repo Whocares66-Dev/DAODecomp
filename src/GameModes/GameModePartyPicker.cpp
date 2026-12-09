@@ -1232,11 +1232,9 @@ GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
     : GameMode(other), stageScene(other.stageScene), entries(other.entries), finished(other.finished),
       hoveredEntry(other.hoveredEntry), showing(other.showing), leaving(other.leaving), chosenCount(other.chosenCount),
       savedCameraPosX(other.savedCameraPosX), savedCameraPosY(other.savedCameraPosY),
-      savedCameraPosZ(other.savedCameraPosZ), savedCameraOrientationX(other.savedCameraOrientationX),
-      savedCameraOrientationY(other.savedCameraOrientationY), savedCameraOrientationZ(other.savedCameraOrientationZ),
-      savedCameraOrientationW(other.savedCameraOrientationW), savedCameraFov(other.savedCameraFov),
-      phaseTimer(other.phaseTimer), lastSoundTime(other.lastSoundTime), scratchWaypoint(other.scratchWaypoint),
-      v0e4(other.v0e4), v0f4(other.v0f4), v104(other.v104), v114(other.v114),
+      savedCameraPosZ(other.savedCameraPosZ), savedCameraOrientation(other.savedCameraOrientation),
+      savedCameraFov(other.savedCameraFov), phaseTimer(other.phaseTimer), lastSoundTime(other.lastSoundTime),
+      scratchWaypoint(other.scratchWaypoint), v0e4(other.v0e4), v0f4(other.v0f4), v104(other.v104), v114(other.v114),
       selectedPartyMember(other.selectedPartyMember), mouseOverName(other.mouseOverName),
       mouseOverDescription(other.mouseOverDescription), lockedPartyMembers(other.lockedPartyMembers)
 {
@@ -1245,8 +1243,7 @@ GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
 // FUNCTION: 0x0076BAB0
 GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
     : GameMode(a, b), entries(), savedCameraPosX(0.0f), savedCameraPosY(0.0f), savedCameraPosZ(0.0f),
-      savedCameraOrientationX(0.0f), savedCameraOrientationY(0.0f), savedCameraOrientationZ(0.0f),
-      savedCameraOrientationW(1.0f), lastSoundTime(0.0), v0e4(), v0f4(), v104(), v114(),
+      savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), lastSoundTime(0.0), v0e4(), v0f4(), v104(), v114(),
       selectedPartyMember(ECBase::ECDynArray<unsigned int>(0)), mouseOverName(ECBase::ECString()),
       mouseOverDescription(ECBase::ECString()),
       lockedPartyMembers(ECBase::ECDynArray<SmartData::Attribute<unsigned int> >(0))
@@ -1297,7 +1294,7 @@ void GameModePartyPicker::Leave(int arg)
     lockedPartyMembers.NotifyObservers();
     cameraRig->ClearBehaviours();
     cameraRig->SetPosition((const Math::Vector4f *)&savedCameraPosX, 0.0f, 0);
-    cameraRig->SetOrientation((Quaternion *)&savedCameraOrientationX, 0.0f, 0);
+    cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
     cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
     CCModule *mod = g_clientExoApp->GetModule();
     mod->overrideArea->RestorePreviousActive();
@@ -1585,7 +1582,7 @@ void GameModePartyPicker::Enter()
     stageScene = g_clientExoApp->GetModule()->overrideArea->scene;
     GatherStageMarks();
     _mm_store_ps(&savedCameraPosX, cameraRig->finalPosition.v);
-    *reinterpret_cast<Quaternion *>(&savedCameraOrientationX) = cameraRig->GetOrientation();
+    savedCameraOrientation = cameraRig->GetOrientation();
     savedCameraFov = cameraRig->GetFOV();
     g_clientExoApp->GetGUISystem()->ShowScene(0x22);
     phaseTimer = 0.0f;

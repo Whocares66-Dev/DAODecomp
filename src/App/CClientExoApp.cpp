@@ -1193,7 +1193,7 @@ void __fastcall CTlkTable::CreateGlobal(CClientExoApp *)
 // FUNCTION: 0x005D6610
 void CClientExoApp::UpdateSoundListener()
 {
-    Math::Float4 orient;
+    Quaternion orient;
     Math::Vector4f vel;
     Math::Vector4f pos;
     pos.x = 0.0f;
@@ -1240,7 +1240,7 @@ void CClientExoApp::UpdateSoundListener()
             orient.y = cam->orientation.y;
             orient.z = cam->orientation.z;
             orient.w = cam->orientation.w;
-            SoundManager::Get()->SetListenerOrientationFromQuat(&orient.x);
+            SoundManager::Get()->SetListenerOrientationFromQuat(&orient);
         }
         SoundManager::Get()->SetListenerPosition(&pos, moved ? &vel : 0);
     }

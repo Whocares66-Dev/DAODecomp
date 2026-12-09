@@ -15,6 +15,7 @@ class CContentRenderer;
 }
 class SoundEventInstance;
 class SoundEmitter;
+class Quaternion;
 class MusicController;
 class SoundPlayParams;
 namespace Math
@@ -103,7 +104,7 @@ class SoundManager
     bool FlushListenerPosition();                           // 0x005B6440
     void SetListenerOrientation(const float *forward,
                                 const float *up);     // 0x005B64A0
-    void SetListenerOrientationFromQuat(float *quat); // 0x005B64C0
+    void SetListenerOrientationFromQuat(const Quaternion *quat); // 0x005B64C0
     bool GetProjectEventNames(const ECBase::ECString &project,
                               ECBase::ECDynArray<ECBase::ECString> *names); // 0x005B6B60
     void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names);                                     // 0x005B6B80

@@ -2042,7 +2042,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                 if (voiceEvent)
                 {
                     voiceEvent->Set3DPosition((&static_cast<const Math::Vector4f &>(actor->GetPosition())));
-                    voiceEvent->SetOrientationFromQuat(&actor->GetOrientation(&Quaternion())->x);
+                    voiceEvent->SetOrientationFromQuat(actor->GetOrientation(&Quaternion()));
                     if (!voiceEvent->IsPlaying(true) && voiceEvent->Start(0, false))
                         isSpeaking = true;
                 }
@@ -4611,7 +4611,7 @@ void CutscenePlayer::Step(float dt, bool playAll)
         SoundManager::Get()->SetListenerPosition(&static_cast<const Math::Vector4f &>(cameraActor->GetPosition()), 0);
         {
             Quaternion orient;
-            SoundManager::Get()->SetListenerOrientationFromQuat(&cameraActor->GetOrientation(&orient)->x);
+            SoundManager::Get()->SetListenerOrientationFromQuat(cameraActor->GetOrientation(&orient));
         }
         if (state == 5)
         {

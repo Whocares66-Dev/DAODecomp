@@ -13,6 +13,7 @@
 // - The float constructor stores x, y, z in order (UnitX/UnitY/UnitZ's
 // statics).
 // - CopyXYZ 0x004D4580 is Math::Vector4f's (Math/Vector4f.h): every caller runs it on a 16-byte vector.
+// - FromVector4Homogeneous 0x004D45A0 is Vector3f's (Math/Vector3f.h): both callers run it on Array<Vector3f> elements.
 // - The 16-byte, 16-aligned 3-vector of the stride-0x10 arrays
 // (Endian::SwapVector3Array 0x004D45F0, the vector
 //   constructor iterator callers of 0x00451950) is Vector3f (Math/Vector3f.h),
@@ -78,7 +79,6 @@ struct Vector3
     static Vector3 *Cross(Vector3 *out, const Vector3 *a,
                           const Vector3 *b); // 0x00451AF0 (plain ret; returns out in eax)
     void *FromHomogeneous(void *v);          // 0x004CB4D0
-    void *FromVector4Homogeneous(void *v);   // 0x004D45A0
     static Math::Vector4f *DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s); // 0x004D47E0
     static void *Scale3(void *out, const float *v, float s);                                    // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps
