@@ -54,7 +54,7 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     virtual ~SpeedTreeForest(); // slot 34, scalar deleting destructor 0x00533340,
                                 // body 0x00532EF0
 
-    void AddInstance(SpeedTreeInstance *__restrict instance); // 0x005370A0
+    void AddInstance(SpeedTreeInstance *instance); // 0x005370A0
     void GrowBoundsByInstance(SpeedTreeInstance *instance);   // 0x00532120 (the library names it
                                                               // SpeedTree::GrowBoundsByInstance;
                                                               // AddInstance calls it on this)
