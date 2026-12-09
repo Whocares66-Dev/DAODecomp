@@ -1801,10 +1801,9 @@ int ScriptCommand::PRINTOBJECT(int, int)
     int value;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
-    int m = g_pVirtualMachine->StackPopInteger(&value) != 0 ? -1 : 0;
-    int t = m & -VMError::StackUnderflow;
-    _ReadWriteBarrier();
-    return t + VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&value) == 0)
+        return VMError::StackUnderflow;
+    return 0;
 }
 
 // From src/Scripting/0x0064E1F0_ScriptCommand_PRINTVECTOR.cpp
