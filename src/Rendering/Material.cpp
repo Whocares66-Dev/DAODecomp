@@ -278,4 +278,3 @@ bool Graphics::Material::IsValid()
 {
     return isValid;
 }
-

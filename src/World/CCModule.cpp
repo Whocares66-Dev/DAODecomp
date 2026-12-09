@@ -104,7 +104,6 @@ template <> ECBase::ECDynArray<TagIndexEntry>::ECDynArray(unsigned int count)
     }
 }
 
-
 void __cdecl _invalid_parameter_noinfo();
 
 extern const unsigned char DAT_00B593FA;
