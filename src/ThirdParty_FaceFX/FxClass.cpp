@@ -120,12 +120,14 @@ void FUN_00A0DD80()
             *slot = 0;
         }
         FxArray<FxClass *> *array = g_fxClassRegistry;
-        FxClass **data = array->data;
-        (FxClass * *volatile &)array->data = 0;
-        unsigned int capacity = (volatile unsigned int &)array->capacity;
-        array->capacity = 0;
-        (volatile unsigned int &)array->count = 0;
-        FxFree(data, capacity * sizeof(*data));
+        FxArrayStorage<FxClass *> old;
+        old.data = 0;
+        old.capacity = 0;
+        old.count = 0;
+        FxSwap(array->data, old.data);
+        FxSwap(array->capacity, old.capacity);
+        FxSwap(array->count, old.count);
+        FxFree(old.data, old.capacity * sizeof(FxClass *));
         DestroyClassArray(g_fxClassRegistry);
         FxFree(g_fxClassRegistry, sizeof(*g_fxClassRegistry));
         g_fxClassRegistry = 0;
