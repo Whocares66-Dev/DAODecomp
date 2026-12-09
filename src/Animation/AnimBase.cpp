@@ -41,11 +41,6 @@ template <> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::EC
 template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
 template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
-template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
-{
-    return result.found ? result.it->second : defaultValue;
-}
-
 static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, const ECBase::ECString *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();

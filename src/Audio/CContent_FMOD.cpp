@@ -34,11 +34,6 @@ class Event;
 
 extern FMOD::System *g_fmodSystem;
 
-template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
-{
-    return result.found ? result.it->second : defaultValue;
-}
-
 FMOD::EventSystem *g_fmodEventSystem;
 
 unsigned char g_fmodUp;

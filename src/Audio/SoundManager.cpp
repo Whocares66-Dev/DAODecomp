@@ -3359,7 +3359,3 @@ const wchar_t *g_voiceCategoryNames[4] = {L"VOconversation", L"VOambient", L"VOa
 
 SoundManager *SoundManager::s_instance;
 
-template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
-{
-    return result.found ? result.it->second : defaultValue;
-}

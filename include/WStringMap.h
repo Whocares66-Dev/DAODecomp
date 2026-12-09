@@ -218,6 +218,11 @@ template <class T> void WStringMap<T>::Erase(FindResult *result)
     }
 }
 
+template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
+{
+    return result.found ? result.it->second : defaultValue;
+}
+
 template <class T> void WStringMap<T>::ClearAndDeleteValues()
 {
     for (typename Map::iterator it = map.begin(); it != map.end(); ++it)
