@@ -500,9 +500,6 @@ void Math::CollisionObject::vf04(void *)
 }
 
 // FUNCTION: 0x00451CA0 Math::Plane::~Plane
-inline Math::Plane::~Plane()
-{
-}
 
 // FUNCTION: 0x00451D00
 void Renderer::ShadowMaps::Partition::Reset()

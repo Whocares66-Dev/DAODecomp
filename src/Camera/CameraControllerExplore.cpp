@@ -71,12 +71,6 @@ template <> inline __declspec(noinline) void std::vector<ActivePartyMember *>::p
         insert(end(), _Val);
 }
 
-// Inline here: the ground plane below is destroyed with no call; only the unwind
-// funclet reaches the out-of-line copy 0x00451CA0.
-inline Math::Plane::~Plane()
-{
-}
-
 
 // FUNCTION: 0x0076EA20
 Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
