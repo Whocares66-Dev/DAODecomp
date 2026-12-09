@@ -118,23 +118,16 @@ void GUI::GUIDebugOptions::OnShow()
     if (movie)
     {
         SmartData::Attribute<bool> attrB(false);
-        union {
-            int integer;
-            float real;
-            int *tag;
-        } temporary;
-        temporary.integer = 0;
-        SmartData::Attribute<int> attrI(temporary.integer);
-        temporary.real = 0.0f;
-        SmartData::Attribute<float> attrF(temporary.real);
+        SmartData::Attribute<int> attrI(0);
+        SmartData::Attribute<float> attrF(0.0f);
         DebugOptions *options = &g_ClientOptions->debugOptions;
         SmartData::MemberIterator it(static_cast<SmartData::IAttribute *>(options));
         if (it.IsValid())
         {
-            temporary.tag = attrB.IAttribute::GetTypeTag();
+            int *boolTag = attrB.IAttribute::GetTypeTag();
             do
             {
-                if (it.GetValue()->GetTypeTag() == temporary.tag)
+                if (it.GetValue()->GetTypeTag() == boolTag)
                 {
                     attrB.SetFromAttribute(it.GetValue());
                     GFxValue args[2];
