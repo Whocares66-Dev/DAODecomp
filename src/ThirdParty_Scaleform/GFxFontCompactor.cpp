@@ -139,30 +139,27 @@ UInt GFxFontCompactor::navigateToEndGlyph(UInt pos) const
 // FUNCTION: 0x009D76C0
 bool GFxFontCompactor::contoursEqual(UInt pos, const GFxFontCompactor *other, UInt otherPos) const
 {
-    struct
-    {
-        UInt otherCount;
-        UInt count;
-    } edges;
+    UInt count;
+    UInt otherCount;
     UByte left[12];
     UByte right[12];
     const GFxPathDataDecoder<ContainerType> *decoders[2];
     decoders[0] = &Decoder;
-    UInt next = decoders[0]->ReadUInt30(pos, &edges.count) + pos;
+    UInt next = decoders[0]->ReadUInt30(pos, &count) + pos;
     decoders[1] = &other->Decoder;
-    UInt otherNext = decoders[1]->ReadUInt30(otherPos, &edges.otherCount) + otherPos;
-    if (edges.count != edges.otherCount)
+    UInt otherNext = decoders[1]->ReadUInt30(otherPos, &otherCount) + otherPos;
+    if (count != otherCount)
         return false;
 
-    edges.count >>= 1;
-    while (edges.count--)
+    count >>= 1;
+    while (count--)
     {
         UInt length = decoders[0]->ReadRawEdge(next, left);
-        edges.otherCount = decoders[1]->ReadRawEdge(otherNext, right);
-        if (length != edges.otherCount || memcmp(left, right, length) != 0)
+        UInt otherLength = decoders[1]->ReadRawEdge(otherNext, right);
+        if (length != otherLength || memcmp(left, right, length) != 0)
             return false;
         next += length;
-        otherNext += edges.otherCount;
+        otherNext += otherLength;
     }
     return true;
 }
