@@ -300,15 +300,6 @@ static inline const float *ScaleComponents(const Math::Vector4f &scale)
     return &scale.x;
 }
 
-struct ClothWindUpdate
-{
-    ClothWindUpdate()
-    {
-    }
-    Math::Vector4f wind;
-    Math::Vector4f position;
-};
-
 // FUNCTION: 0x00563950
 void GraphicsStructures::ObjectNodeCloth::Update()
 {
@@ -316,7 +307,8 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     Vector3 *windPosition;
     NxCloth *cloth;
     Math::Vector4f cameraOffset;
-    ClothWindUpdate windUpdate;
+    Math::Vector4f windVector;
+    Math::Vector4f position;
 
     physicsCloth->GetBoundingSphere(&clothBounds);
     if (boundSphere == 0)
@@ -402,28 +394,26 @@ void GraphicsStructures::ObjectNodeCloth::Update()
         return;
     }
 
-    windUpdate.position.x = 0.0f;
-    windUpdate.position.y = 0.0f;
-    windUpdate.position.z = 0.0f;
-    windUpdate.position.w = 1.0f;
-    node->GetWorldTranslation(&windUpdate.position.x);
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    position.w = 1.0f;
+    node->GetWorldTranslation(&position.x);
     ClothWind *clothWind = &wind;
     // The camera offset's slot holds the homogeneous divide's result (a scoped Vector3 lands in a slot of its own).
-    windPosition =
-        static_cast<Vector3 *>(reinterpret_cast<Vector3 *>(&cameraOffset)->FromHomogeneous(&windUpdate.position.x));
+    windPosition = static_cast<Vector3 *>(reinterpret_cast<Vector3 *>(&cameraOffset)->FromHomogeneous(&position.x));
     clothWind->Update(windDeltaTime, windPosition);
-    clothWind->GetWindVector(&windUpdate.wind.x);
+    clothWind->GetWindVector(&windVector.x);
     if (windSpace == 1)
     {
         Quaternion orientation = owner->GetOrientation();
         Math::Vector4f rotatedWind;
-        windUpdate.wind.v =
-            Quaternion::RotateVector(&rotatedWind, &orientation, reinterpret_cast<const Vector3 *>(&windUpdate.wind))
-                ->v;
+        windVector.v =
+            Quaternion::RotateVector(&rotatedWind, &orientation, reinterpret_cast<const Vector3 *>(&windVector))->v;
     }
-    physicsCloth->physicsObject->scene->SetClothParameter(cloth, windUpdate.wind.x, 0xc);
-    physicsCloth->physicsObject->scene->SetClothParameter(cloth, windUpdate.wind.y, 0xd);
-    physicsCloth->physicsObject->scene->SetClothParameter(cloth, windUpdate.wind.z, 0xe);
+    physicsCloth->physicsObject->scene->SetClothParameter(cloth, windVector.x, 0xc);
+    physicsCloth->physicsObject->scene->SetClothParameter(cloth, windVector.y, 0xd);
+    physicsCloth->physicsObject->scene->SetClothParameter(cloth, windVector.z, 0xe);
     physicsCloth->nxCloth->wakeUp(0.39999998f);
     simulationResultsPending = true;
 }
