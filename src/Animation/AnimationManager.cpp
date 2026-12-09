@@ -265,7 +265,7 @@ static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, 
 {
     image = Gff4::ImageView(data, size);
     Gff4::FileHeader *buffer = image.data;
-    if (written && static_cast<unsigned char>(image.HasGff4Header()))
+    if (written && image.HasGff4Header())
         return true;
     if (buffer)
         ::operator delete(buffer);
@@ -546,7 +546,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
                 unsigned int outSize = 0;
                 builder.WriteGff(&outData, &outSize, 0x20204350);
                 Gff4::ImageView view(outData, outSize);
-                if (static_cast<unsigned char>(view.HasGff4Header()))
+                if (view.HasGff4Header())
                 {
                     Gff4::StructReader reader;
                     view.GetRootStructReader(&reader);
