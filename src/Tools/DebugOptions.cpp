@@ -15,11 +15,6 @@ static __forceinline void InitOption(SmartData::SmartObject &obj, SmartData::Att
     obj.AddNamedMember(name, &attr);
 }
 
-inline IniFile::~IniFile()
-{
-    Clear();
-}
-
 extern CClientOptions *g_ClientOptions;
 
 // From src/Tools/0x006F87A0_DebugOptions_GetSliderRange.cpp
