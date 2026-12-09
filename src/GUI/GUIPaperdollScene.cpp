@@ -1651,33 +1651,6 @@ void GUI::GUIPaperdoll::Update(float dt)
 
 // FUNCTION: 0x007B5170 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
-{
-    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
-}
-
-template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
-{
-    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
-}
-
-template <class T> SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<T>::GetValue()
-{
-    return &(*container)[index];
-}
-
-template <class T> bool SmartData::ArrayMemberIteratorImpl<T>::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}
-
 // FUNCTION: 0x007B5200 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::GetMemberName
 
 // FUNCTION: 0x007B5280 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName

@@ -190,4 +190,11 @@ template <class A> class IndexedPointerMemberLookup<A *>
         return 0;
     }
 };
+
+template <class A> ECBase::ECString *IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
 } // namespace SmartData

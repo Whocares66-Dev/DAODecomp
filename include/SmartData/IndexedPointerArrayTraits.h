@@ -23,4 +23,14 @@ template <class E> struct IndexedPointerObjectTraits<ECBase::ECDynArray<E> >
         return 0;
     }
 };
+
+template <class T> bool PointerArrayMemberIteratorImpl<T>::IsValid()
+{
+    return index >= 0 && index < IndexedPointerObjectTraits<T>::Count(view);
+}
+
+template <class T> IAttribute *PointerArrayMemberIteratorImpl<T>::GetValue()
+{
+    return IndexedPointerObjectTraits<T>::GetAt(view, index);
+}
 } // namespace SmartData

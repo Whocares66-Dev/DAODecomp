@@ -1021,16 +1021,7 @@ int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 }
 
 // From src/GUI/0x00606EC0_GUI_ForceInventoryRefreshMessage_GetType.cpp
-// FUNCTION: 0x00606EC0
-inline Messages::ClassInfo *GUI::ForceInventoryRefreshMessage::GetType() const
-{
-    return StaticClassInfo();
-}
-
-Messages::ClassInfo *ForceEmitForceInventoryRefreshGetType(GUI::ForceInventoryRefreshMessage *m)
-{
-    return m->ForceInventoryRefreshMessage::GetType();
-}
+// FUNCTION: 0x00606EC0 GUI::ForceInventoryRefreshMessage::GetType
 
 // From src/GUI/0x00606EF0_GUI_ForceInventoryRefreshMessage_InitType.cpp
 // FUNCTION: 0x00606EF0
@@ -3532,27 +3523,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::DialogBoxClosedMessage 
 // From
 // src/GUI/0x0060FEA0_GUI_DragonAgeGUISystem_RegisterHandler_HideGUIScreenMessage.cpp
 // FUNCTION: 0x0060FC50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-template <class A>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
-{
-    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
-}
-
-namespace SmartData
-{
-template <class T> bool PointerArrayMemberIteratorImpl<T>::IsValid()
-{
-    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
-}
-} // namespace SmartData
 
 // FUNCTION: 0x0060FCD0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::HighlightInfo *> >::GetMemberName
 // FUNCTION: 0x0060FD50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName

@@ -56,24 +56,6 @@ static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString *addre
 
 #include "SmartData/IndexedPointerArrayTraits.h"
 
-template <class A>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
-{
-    return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, index);
-}
-
-template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
-{
-    return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);
-}
-
 // From src/GUI/0x00627D50_Alert_SetQuest.cpp
 // FUNCTION: 0x00627D50
 void Alert::SetQuest(const ECBase::ECString &questResRef, const ECBase::ECString &questName, bool questCompleted)

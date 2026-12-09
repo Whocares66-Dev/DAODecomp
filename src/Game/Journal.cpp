@@ -1149,14 +1149,6 @@ void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, con
     self->erase(std::remove(self->begin(), self->end(), *value), self->end());
 }
 
-template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
-{
-    (void)array;
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
 // FUNCTION: 0x006EEB80 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006EEC00 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<JournalEntry *> >::GetMemberName
 // FUNCTION: 0x006EEC80 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
@@ -1333,16 +1325,6 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Pl
 }
 
 // FUNCTION: 0x006F0680 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::TryFind
-
-template <class T> bool SmartData::ArrayMemberIteratorImpl<T>::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}
-
-template <class T> SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<T>::GetValue()
-{
-    return &(*container)[index];
-}
 
 // FUNCTION: 0x006F0BD0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006F0C40 SmartData::operator==<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>

@@ -1597,3 +1597,29 @@ How the exe tells where that place was, and what each copy had been standing in 
 - **Two exe copies of one body are two functions.** `SynchSafePointerListBase::AddHolder` 0x004D7360 and 0x004F45B0
   are byte-identical (relocations included) but separate in this build: two symbols in the original, here a const and
   a non-const overload. They are not one definition and stay.
+
+## One body for a template member: where every includer instantiates it (round tc20, 2026-12-08)
+
+Measured moving the SmartData iterator and lookup members (`PointerArrayMemberIteratorImpl<T>`, `ArrayMemberIteratorImpl<T>`,
+`IndexedPointerMemberLookup<A>::GetMemberName`) from per-unit copies into headers, every includer compiled and its
+objects' COMDATs read.
+
+- **A template member body in a header is instantiated by every unit that builds the class's vftable**, not only by
+  the units that had a copy: with the bodies in `IndexedPointerMemberLookup.h` (239 includers), units that only
+  construct an attribute of an array type (an `Attribute<ECDynArray<Alert *>, ...>` member) now emit
+  `PointerArrayMemberIteratorImpl<...>::GetValue/IsValid`, where before the vftable named an external symbol. Two
+  consequences: (1) the instance must see every partial specialization its body relies on (the array traits
+  `IndexedPointerObjectTraits<ECDynArray<E> >` live in `IndexedPointerArrayTraits.h`; without them C2039 on the primary
+  traits' `CountItems`), so such a body goes into the header that declares what it needs; (2) the new instance meets
+  any non-inline explicit specialization of the same member in another unit.
+- **`/Gy` COMDAT selection:** an implicit template instance (and an `inline` explicit specialization) is selection 2,
+  pick any; a non-inline explicit specialization is selection 1, no duplicates. A selection-1 definition in one object
+  and an instance of the same symbol in another is a second definition. Where the explicit specialization's body is
+  the template's, delete it: the unit's own instance has the same bytes (CClientOptions 0x005DFF20 / 0x005E0040, name-only
+  annotations, 0 bytes differ). Read the objects' section aux records (selection byte) to find these before a link does.
+- Annotated functions of 239 units kept their bytes; the only status changes were two registered declaration-count
+  ties (the header bodies add symbols ahead of every function): CCCreature::ReapplyGoreThreshold 0x006B19B0 matches,
+  Store::Store 0x007ED830 is back at its registered 694 bytes.
+- An inline virtual written out of the class in two units (`ForceInventoryRefreshMessage::GetType`) is the in-class body
+  of its siblings: in the class, the unit that constructs the message emits it through the vftable and the
+  emitter function that called it non-virtually is not needed.

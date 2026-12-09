@@ -2124,13 +2124,6 @@ inline SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
     return &(*container)[index];
 }
 
-template <>
-bool SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> > >::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}
-
 // FUNCTION: 0x006336A0 std::operator==<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
 // FUNCTION: 0x00633730 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==

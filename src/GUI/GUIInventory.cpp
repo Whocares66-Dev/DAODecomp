@@ -91,11 +91,6 @@ static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
-inline Messages::ClassInfo *GUI::ForceInventoryRefreshMessage::GetType() const
-{
-    return StaticClassInfo();
-}
-
 // FUNCTION: 0x007306D0
 Messages::Message *PartyBackpackChangedMessage::Create()
 {
