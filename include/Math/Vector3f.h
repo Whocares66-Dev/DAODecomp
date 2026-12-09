@@ -124,3 +124,9 @@ inline Vector3f Vector3::Normalized(const Vector3f &v)
     float r = 1.0f / len;
     return Vector3f(v.x * r, v.y * r, v.z * r);
 }
+
+// Out of line at 0x00451990 (ShadowMaps' object in this build, among PhysicsScene's in the EA build).
+inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
+{
+    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}

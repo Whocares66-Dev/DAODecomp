@@ -762,14 +762,6 @@ bool GameModeDialog::HandleMessage(const ::SkipDialogMessage &message)
     return false;
 }
 
-// Vector3::Magnitude (0x00451990, src/Core/Vector3.cpp): its body visible here
-// lets VC8 reuse the distance's and the focus name's stack slots in Update, as
-// the original does.
-inline float Vector3::Magnitude(const Vector3 &v)
-{
-    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
 // x, y and z of a position, as a 16-aligned 3-vector (fld/fstp each).
 static __forceinline Vector3f PositionXYZ(const Math::Vector4f &p)
 {

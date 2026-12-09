@@ -408,12 +408,7 @@ void ReleaseCommander()
 
 // FUNCTION: 0x00451960 Vector3f::UnitX
 
-// From src/Core/0x00451990_Vector3_Magnitude.cpp
-// FUNCTION: 0x00451990
-inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
-{
-    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
+// FUNCTION: 0x00451990 Vector3::Magnitude
 
 // From src/Core/0x004519D0_Math_Vector4f_Distance.cpp
 // FUNCTION: 0x004519D0

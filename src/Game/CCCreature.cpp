@@ -12026,13 +12026,6 @@ void CCCreature::UpdateMovement(float dt)
     CCObject::UpdateMovement(dt);
 }
 
-// SAMEUNIT 0x00451990: Vector3::Magnitude's body (as in src/Core/Vector3.cpp),
-// visible here as a COMDAT.
-inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
-{
-    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
 // FUNCTION: 0x006BBB70
 void CCCreature::MoveTo(float dt, Math::Vector4f *requested, RootMotion *rootMotion)
 {

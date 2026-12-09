@@ -58,13 +58,6 @@ static inline void UnloadBank(const ECBase::ECString &bank)
 // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
 // different callers.
 
-// Vector3::Magnitude (0x00451990, src/Core/Vector3.cpp): its body visible here lets VC8 lay out
-// the stack slots in Arm identically to the original (same pattern as GameModeDialog.cpp / CCCreature.cpp).
-inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
-{
-    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
 extern const unsigned int DAT_00AF0468;
 
 static inline float MagnitudeXYZ(const __m128 &delta)
