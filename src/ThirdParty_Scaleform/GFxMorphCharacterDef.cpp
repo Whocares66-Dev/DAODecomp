@@ -332,19 +332,16 @@ void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess *load, GFxTagType t
     stream->LogParse("morph fill style type = 0x%X\n", start.Type);
     if (start.Type == GFxFill_Solid)
     {
-        struct ColorPair
-        {
-            GColor start;
-            GColor end;
-        } colors;
-        stream->ReadRgba(&colors.start);
-        stream->ReadRgba(&colors.end);
-        start.RawColor = colors.start.Raw;
-        end.RawColor = colors.end.Raw;
+        GColor startColor;
+        GColor endColor;
+        stream->ReadRgba(&startColor);
+        stream->ReadRgba(&endColor);
+        start.RawColor = startColor.Raw;
+        end.RawColor = endColor.Raw;
         stream->LogParse("morph fill style begin color: ");
-        stream->LogParseClass(colors.start);
+        stream->LogParseClass(startColor);
         stream->LogParse("morph fill style end color: ");
-        stream->LogParseClass(colors.end);
+        stream->LogParseClass(endColor);
         return;
     }
 
@@ -353,21 +350,16 @@ void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess *load, GFxTagType t
         stream->ReadMatrix(&start.ImageMatrix);
         stream->ReadMatrix(&end.ImageMatrix);
         UByte count = stream->ReadU8();
-        struct
-        {
-            UInt reserved;
-            bool linearRGB;
-        } flags;
-        flags.linearRGB = false;
+        bool linearRGB = false;
         if (tagType == GFxTag_DefineShapeMorph2 || start.Type == GFxFill_FocalPointGradient)
         {
             if (count & 0x10)
-                flags.linearRGB = true;
+                linearRGB = true;
             count &= 15;
         }
 
-        start.pGradientData = new GFxGradientData(GFxFillType(start.Type), count, flags.linearRGB);
-        end.pGradientData = new GFxGradientData(GFxFillType(end.Type), count, flags.linearRGB);
+        start.pGradientData = new GFxGradientData(GFxFillType(start.Type), count, linearRGB);
+        end.pGradientData = new GFxGradientData(GFxFillType(end.Type), count, linearRGB);
         if (!start.pGradientData || !end.pGradientData)
         {
             start.Type = GFxFill_Solid;
