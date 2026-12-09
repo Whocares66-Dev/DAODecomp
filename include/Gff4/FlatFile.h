@@ -83,7 +83,28 @@ class FlatFile : public File
     unsigned int SetRootTemplate(Template *tmpl);                               // 0x0056AE80
     unsigned int AppendArray(unsigned int count, const void *data);         // 0x0056B160
     int AddBlob16(unsigned int count, const void *src);                           // 0x0056B1C0
-    int AddString(const wchar_t *const *name);                                              // 0x0056B220
+    inline __declspec(noinline) int AddString(const wchar_t *const *name) // 0x0056B220
+    {
+        const wchar_t *s = *name;
+        if (s == 0 || *s == L'\0')
+        {
+            return -1;
+        }
+        ECBase::ECString key(s);
+        unsigned int result;
+        if (strings.Contains(key))
+        {
+            unsigned int *v = &strings.GetOrDefault(key);
+            return *v;
+        }
+        const wchar_t *data = *name;
+        unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
+        unsigned int value = r;
+        refs.insert(RefMap::value_type(r, 0xE));
+        strings.Insert(key, value);
+        result = r;
+        return result;
+    }
     int AddSortedTemplate(const Template *def);                             // 0x0056F010
     inline __declspec(noinline) int AddAlignedTemplate(const Template *def) // 0x0056F0D0
     {
