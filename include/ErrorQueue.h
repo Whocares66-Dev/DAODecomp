@@ -33,7 +33,7 @@ class ErrorQueue
   public:
     ErrorQueue(); // 0x0042A0F0
     bool AddNewErrorCase(int code, FeslCallback callback, const void *payload,
-                         volatile unsigned size); // 0x00420F30
+                         unsigned size);          // 0x00420F30
     bool Pop(ErrorCase *out);                     // 0x00420E70
     bool FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c, unsigned d, unsigned e, unsigned f,
                       unsigned state); // 0x00420FF0
