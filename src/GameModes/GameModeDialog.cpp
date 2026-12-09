@@ -625,10 +625,10 @@ Gff4::StructReader *ConversationFile::GetLine(Gff4::StructReader *out, unsigned 
     GetRootStructReader(&root);
     Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
     Gff4::GenericRef ref;
-    Gff4::GenericRef ref2 = {list->block, list->imageSize, 0, 0};
+    Gff4::GenericRef ref2 = {list->image, list->imageSize, 0, 0};
     const unsigned int *item = list->list + index * 2;
     int v = ((const Gff4::GenericListEntry *)(item + 1))->offset;
-    ref.block = ref2.block;
+    ref.image = ref2.image;
     ref.typeIndex = ((const Gff4::GenericListEntry *)(item + 1))->type;
     ref.a = v;
     ref.imageSize = ref2.imageSize;
@@ -1527,7 +1527,7 @@ static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::FileHead
                                          int offset, unsigned int type)
 {
     Gff4::GenericRef ref;
-    ref.block = (Gff4::Block *)image;
+    ref.image = image;
     ref.imageSize = size;
     ref.a = offset;
     ref.typeIndex = type;

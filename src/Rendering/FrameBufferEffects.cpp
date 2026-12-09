@@ -279,7 +279,7 @@ Gff4::GenericRef *Gff4::StructReader::GetValueRefById(GenericRef *out, unsigned 
     unsigned int *tw = GetFieldTypeWord(&fieldId, f);
     unsigned int t = *tw;
     unsigned int raw = GetFieldRawDword(f);
-    out->block = (Block *)image;
+    out->image = image;
     out->imageSize = imageSize;
     out->a = raw;
     out->typeIndex = t;

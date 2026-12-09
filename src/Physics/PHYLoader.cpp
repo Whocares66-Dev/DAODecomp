@@ -71,11 +71,11 @@ inline Resources::~Resources()
 
 namespace Gff4
 {
-inline GenericRef MakeRef(Block *block, unsigned imageSize, unsigned offset, unsigned type)
+inline GenericRef MakeRef(FileHeader *image, unsigned imageSize, unsigned offset, unsigned type)
 {
     GenericRef ref;
     ref.imageSize = imageSize;
-    ref.block = block;
+    ref.image = image;
     ref.a = offset;
     ref.typeIndex = type & 0xffff;
     return ref;
@@ -178,7 +178,7 @@ static inline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &
 {
     const unsigned offset = entry[1];
     _ReadBarrier();
-    ref.block = list.block;
+    ref.image = list.image;
     ref.imageSize = list.imageSize;
     ref.a = offset;
     ref.typeIndex = static_cast<unsigned short>(entry[0]);
@@ -280,7 +280,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
         Gff4::GenericRef value;
         reader->GetValueRefById(&value, 0x1b56);
         Gff4::GenericRef ref;
-        ref.block = value.block;
+        ref.image = value.image;
         ref.imageSize = value.imageSize;
         ref.typeIndex = static_cast<unsigned short>(value.typeIndex);
         ref.a = value.a;
@@ -447,7 +447,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         Gff4::GenericRef tmpRef;
         reader->GetValueRefById(&tmpRef, 0x17c0);
         Gff4::GenericRef jointRef;
-        jointRef.block = tmpRef.block;
+        jointRef.image = tmpRef.image;
         jointRef.imageSize = tmpRef.imageSize;
         jointRef.typeIndex = static_cast<unsigned short>(tmpRef.typeIndex);
         jointRef.a = tmpRef.a;
@@ -676,13 +676,13 @@ Gff4::ListPtr *Gff4::StructReader::GetListPtrById(Gff4::ListPtr *__restrict out,
             char *sum = (char *)h + h->dataOffset;
             sum += idx;
             out->list = (const unsigned int *)sum;
-            out->block = (::Block *)h;
+            out->image = h;
             out->imageSize = imageSize;
             return out;
         }
     }
     out->list = 0;
-    out->block = 0;
+    out->image = 0;
     out->imageSize = 0;
     return out;
 }
@@ -775,12 +775,12 @@ void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
     if (count > 0)
     {
         const unsigned imageSize = ref.listRef.imageSize;
-        Block *block = ref.listRef.block;
+        Gff4::FileHeader *image = ref.listRef.image;
         const unsigned *offsetWord = list + 2;
         unsigned remaining = count;
         for (unsigned i = 0; i < ReadPhyNodeCount(&remaining); ++i)
         {
-            ref.genericRef = Gff4::MakeRef(block, imageSize, *offsetWord, offsetWord[-1]);
+            ref.genericRef = Gff4::MakeRef(image, imageSize, *offsetWord, offsetWord[-1]);
             Gff4::StructReader child;
             ref.genericRef.GetStructReader(&child);
             const int label = child.GetTemplateView().GetLabel();
@@ -829,12 +829,12 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
     if (count > 0)
     {
         const unsigned imageSize = listRef.imageSize;
-        Block *block = listRef.block;
+        Gff4::FileHeader *image = listRef.image;
         const unsigned *offsetWord = list + 2;
         state.remaining = count;
         do
         {
-            Gff4::GenericRef childRef = Gff4::MakeRef(block, imageSize, *offsetWord, offsetWord[-1]);
+            Gff4::GenericRef childRef = Gff4::MakeRef(image, imageSize, *offsetWord, offsetWord[-1]);
             Gff4::StructReader child;
             childRef.GetStructReader(&child);
             Gff4::TemplateView view;

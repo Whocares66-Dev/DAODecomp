@@ -33,7 +33,7 @@ Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int typ
 Gff4::GenericRef Gff4::ListReader::GetGenericRef(unsigned int index)
 {
     GenericRef ref;
-    ref.block = reinterpret_cast<Block *>(imageAddress);
+    ref.image = reinterpret_cast<FileHeader *>(imageAddress);
     ref.imageSize = imageSize;
     ref.a = elements[index + 1];
     ref.typeIndex = elementType;
@@ -226,7 +226,7 @@ Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
     int size = a;
     if (size != -1)
     {
-        const FileHeader *header = (const FileHeader *)block;
+        const FileHeader *header = image;
         unsigned int lo = imageSize;
         out->typeIndex = typeIndex;
         unsigned int end = (header->dataOffset + size);

@@ -51,9 +51,9 @@ namespace GraphicsStructures
 {
 struct ChildRef : Gff4::GenericRef
 {
-    __forceinline ChildRef(Block *b, unsigned size, int offset, unsigned type)
+    __forceinline ChildRef(Gff4::FileHeader *b, unsigned size, int offset, unsigned type)
     {
-        block = b;
+        image = b;
         a = offset;
         imageSize = size;
         typeIndex = type;
@@ -78,7 +78,7 @@ struct ListPtr_58FAC0 : Gff4::ListPtr
         unsigned int offset = p[1];
         _ReadBarrier();
         Gff4::GenericRef r;
-        r.block = block;
+        r.image = image;
         r.imageSize = imageSize;
         r.a = offset;
         r.typeIndex = (unsigned short)p[0];
@@ -89,7 +89,7 @@ struct ListPtr_58FAC0 : Gff4::ListPtr
         unsigned int offset = p[1];
         _ReadBarrier();
         Gff4::GenericRef r;
-        r.block = block;
+        r.image = image;
         r.imageSize = imageSize;
         r.a = offset;
         r.typeIndex = (unsigned short)p[0];
@@ -847,7 +847,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::Stru
         unsigned int type = p[-1];
         unsigned int offset = p[0];
         Gff4::GenericRef ref;
-        ref.block = list.block;
+        ref.image = list.image;
         ref.typeIndex = static_cast<unsigned short>(type);
         ref.imageSize = list.imageSize;
         ref.a = offset;
@@ -907,7 +907,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
             int dataOffset = static_cast<int>(entry[1]);
             _ReadBarrier();
             Gff4::GenericRef ref;
-            ref.block = list.block;
+            ref.image = list.image;
             ref.imageSize = list.imageSize;
             ref.a = dataOffset;
             ref.typeIndex = static_cast<unsigned short>(entry[0]);
@@ -1251,7 +1251,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
+        ChildRef(list.image, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1352,7 +1352,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
+        ChildRef(list.image, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1523,7 +1523,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
                     int dataOffset = e->offset;
                     _ReadBarrier();
                     Gff4::StructReader sub;
-                    ChildRef(list.block, list.imageSize, dataOffset, e->type).GetStructReader(&sub);
+                    ChildRef(list.image, list.imageSize, dataOffset, e->type).GetStructReader(&sub);
                     int label = sub.GetTemplateView().GetLabel();
                     switch (label)
                     {
@@ -1597,7 +1597,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReade
     _ReadBarrier();
     if (count > 0)
     {
-        Block *block = list.block;
+        Gff4::FileHeader *image = list.image;
         unsigned imageSize = list.imageSize;
         const unsigned *element = list.list + 1;
         unsigned remaining = count;
@@ -1606,7 +1606,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReade
             int dataOffset = static_cast<int>(element[1]);
             _ReadBarrier();
             Gff4::StructReader child;
-            ChildRef(block, imageSize, dataOffset, static_cast<unsigned short>(element[0])).GetStructReader(&child);
+            ChildRef(image, imageSize, dataOffset, static_cast<unsigned short>(element[0])).GetStructReader(&child);
             if (child.GetTemplateView().GetLabel() == 'atad' && mesh)
                 ReadSpawnVolumeMeshData(&child, mesh);
             element += 2;
@@ -1635,14 +1635,14 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::Str
     if (count > 0)
     {
         unsigned imageSize = list.imageSize;
-        Block *block = list.block;
+        Gff4::FileHeader *image = list.image;
         const unsigned *__restrict entry = list.list + 1;
         unsigned remaining = count;
         do
         {
             unsigned type = static_cast<unsigned short>(entry[0]);
             unsigned offset = static_cast<const volatile unsigned &>(entry[1]);
-            ref.block = block;
+            ref.image = image;
             ref.a = offset;
             ref.imageSize = imageSize;
             ref.typeIndex = type;
@@ -1689,7 +1689,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
+        ChildRef(list.image, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1791,7 +1791,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupB
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
+        ChildRef(list.image, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1996,9 +1996,9 @@ struct FloatDefault_5918A0
 // The list element as ReadClothBlueprint builds it: the fields in order.
 struct ClothChildRef_5918A0 : Gff4::GenericRef
 {
-    __forceinline ClothChildRef_5918A0(Block *b, unsigned int size, unsigned int offset, unsigned int type)
+    __forceinline ClothChildRef_5918A0(Gff4::FileHeader *b, unsigned int size, unsigned int offset, unsigned int type)
     {
-        block = b;
+        image = b;
         imageSize = size;
         a = offset;
         typeIndex = type;
@@ -2312,7 +2312,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         _ReadBarrier();
 
         Gff4::StructReader sub;
-        ClothChildRef_5918A0(list.block, list.imageSize, dataOffset, static_cast<unsigned short>(entry[0]))
+        ClothChildRef_5918A0(list.image, list.imageSize, dataOffset, static_cast<unsigned short>(entry[0]))
             .GetStructReader(&sub);
 
         unsigned label = sub.GetTemplateView().GetLabel();
@@ -2609,7 +2609,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             Gff4::GenericRef ref;
             unsigned type = offsetWord[-1];
             unsigned offset = *offsetWord;
-            ref.block = list.block;
+            ref.image = list.image;
             ref.typeIndex = static_cast<unsigned short>(type);
             ref.imageSize = list.imageSize;
             ref.a = offset;
@@ -2800,7 +2800,7 @@ struct AmbientChildRef : Gff4::GenericRef
     {
         unsigned offset = entry[1];
         _ReadBarrier();
-        block = list.block;
+        image = list.image;
         imageSize = list.imageSize;
         a = offset;
         typeIndex = static_cast<unsigned short>(*entry);
@@ -2916,11 +2916,11 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
 // The list element as ReadPointLightBlueprint builds it: the offset read first.
 struct PointLightChildRef_5946F0 : Gff4::GenericRef
 {
-    __forceinline PointLightChildRef_5946F0(Block *const &b, const unsigned int &size,
+    __forceinline PointLightChildRef_5946F0(Gff4::FileHeader *const &b, const unsigned int &size,
                                             const Gff4::GenericListEntry *entry)
     {
         a = entry->offset;
-        block = b;
+        image = b;
         imageSize = size;
         typeIndex = entry->type;
     }
@@ -3024,7 +3024,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     {
         const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1) + i;
         Gff4::StructReader sub;
-        PointLightChildRef_5946F0(list.block, list.imageSize, entry).GetStructReader(&sub);
+        PointLightChildRef_5946F0(list.image, list.imageSize, entry).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -3100,7 +3100,7 @@ static __forceinline Gff4::GenericRef MeshChildRef(const Gff4::ListPtr &list, co
     unsigned offset = *offsetWord;
     Gff4::GenericRef ref;
     ref.typeIndex = static_cast<unsigned short>(type);
-    ref.block = list.block;
+    ref.image = list.image;
     ref.a = offset;
     ref.imageSize = list.imageSize;
     return ref;
@@ -3304,7 +3304,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
+        ChildRef(list.image, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -3405,7 +3405,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTarget
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
+        ChildRef(list.image, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -3523,14 +3523,14 @@ static __forceinline void ReadChildList_595E90(Gff4::StructReader *reader, Gff4:
             list += offset;
             Gff4::ListPtr *out = result;
             out->list = reinterpret_cast<const unsigned *>(list);
-            out->block = reinterpret_cast<Block *>(image);
+            out->image = image;
             out->imageSize = size;
             return;
         }
     }
     Gff4::ListPtr *out = result;
     out->list = 0;
-    out->block = 0;
+    out->image = 0;
     out->imageSize = 0;
 }
 
@@ -3548,7 +3548,7 @@ static __forceinline Gff4::GenericRef ObjectChildRef_595E90(const Gff4::ListPtr 
     unsigned offset = *offsetWord;
     Gff4::GenericRef ref;
     ref.typeIndex = static_cast<unsigned short>(type);
-    ref.block = list.block;
+    ref.image = list.image;
     ref.a = offset;
     ref.imageSize = list.imageSize;
     return ref;

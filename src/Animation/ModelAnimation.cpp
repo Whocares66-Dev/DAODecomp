@@ -70,13 +70,13 @@ Gff4::GenericRef *Gff4::StructReader::GetGenericRef(GenericRef *out, Field *arg)
         unsigned tmp;
         unsigned typeWord = *(unsigned short *)GetFieldTypeWord(&tmp, arg);
         unsigned raw = GetFieldRawDword(arg);
-        ref->block = reinterpret_cast<Block *>(image);
+        ref->image = image;
         ref->typeIndex = typeWord;
         ref->imageSize = imageSize;
         ref->a = raw;
         return out;
     }
-    ref->block = 0;
+    ref->image = 0;
     ref->imageSize = 0;
     ref->typeIndex = 0xffffffff;
     ref->a = 0xffffffff;
