@@ -414,7 +414,7 @@ void SoundManager::SetListenerOrientation(const float *forward, const float *up)
 
 // From src/Audio/0x005B64C0_SoundManager_SetListenerOrientationFromQuat.cpp
 // FUNCTION: 0x005B64C0
-void SoundManager::SetListenerOrientationFromQuat(float *quat)
+void SoundManager::SetListenerOrientationFromQuat(const Quaternion *quat)
 {
     __declspec(align(16)) Vector3 v;
     __declspec(align(16)) Vector3 fwd;
@@ -423,12 +423,12 @@ void SoundManager::SetListenerOrientationFromQuat(float *quat)
     v.x = 0.0f;
     v.y = 1.0f;
     v.z = 0.0f;
-    Quaternion::RotateVector(&up, reinterpret_cast<const Quaternion *>(quat), &v);
+    Quaternion::RotateVector(&up, quat, &v);
 
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = -1.0f;
-    Quaternion::RotateVector(&fwd, reinterpret_cast<const Quaternion *>(quat), &v);
+    Quaternion::RotateVector(&fwd, quat, &v);
 
     SetListenerOrientation(&up.x, &fwd.x);
 }
@@ -635,7 +635,7 @@ void SoundEventInstance::Set3DOrientation(const Math::Vector4f *forward)
 
 // From src/Audio/0x005B6810_SoundEventInstance_SetOrientationFromQuat.cpp
 // FUNCTION: 0x005B6810
-void SoundEventInstance::SetOrientationFromQuat(const float *quat_xyzw)
+void SoundEventInstance::SetOrientationFromQuat(const Quaternion *quat)
 {
     if (content)
     {
@@ -644,7 +644,7 @@ void SoundEventInstance::SetOrientationFromQuat(const float *quat_xyzw)
         v.x = 0.0f;
         v.y = 1.0f;
         v.z = 0.0f;
-        Quaternion::RotateVector(&out, reinterpret_cast<const Quaternion *>(quat_xyzw), &v);
+        Quaternion::RotateVector(&out, quat, &v);
         content->Set3DOrientation(&out.x);
     }
 }
