@@ -1360,25 +1360,7 @@ void EclipseGame::ProcessCommandIni()
 
 // FUNCTION: 0x00406000 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute *,ECBase::ECHashParams<unsigned int> >,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SmartData[::IAttribute]::GetMemberId
 
-// FUNCTION: 0x00406030
-template <>
-inline ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
-    Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
+// FUNCTION: 0x00406030 ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext
 
 // FUNCTION: 0x004063B0
 bool EclipseGame::CreateGUISystem()
