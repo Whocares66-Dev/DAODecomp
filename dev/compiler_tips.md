@@ -1149,3 +1149,34 @@ temporary of the array's own storage type, not through separate locals:
   value from each arm, a plain inner loop) reproduces every byte of the exe but four once the -1 is put off, and
   differs by 437 bytes as compiled; twelve statement orders, 24 argument orders, the out-pointer body, other element
   accessors and loop forms do not change the decision.
+
+## Barriers that stood for a store's place, a reused name, a second test (round tc19, 2026-12-08)
+
+All of a unit's `_ReadWriteBarrier` / `volatile` sites were removed together and then one function at a time; four
+matched again from plain source:
+- **One store after an `if` without `else` is tail-duplicated; a store in each arm is merged.** `unsigned v =
+  f->typeWord; if ((v & 0xffff) == 0xffff) v = *(unsigned *)(data + f->offset); *out = v;` copies the store into
+  both paths (9 bytes longer); `if (...) *out = <read>; else *out = f->typeWord;` gives the exe's single shared
+  `mov [eax],edx` after the join (StructReader::GetFieldTypeWord 0x004D52B0).
+- **The reverse: two constant stores kept as branches after one accessor call are two calls.** `unsigned *st =
+  attr.GetValueAddress(); if (b) *st = 1; else *st = 2;` is if-converted (`neg; sbb; add`); `if (b)
+  *attr.GetValueAddress() = 1; else *attr.GetValueAddress() = 2;` (out-of-line accessor) has the call hoisted above
+  the branch and the two `mov dword ptr [eax],n` kept in their arms (WorldMap::StartTravelling 0x00700990).
+- **A member store that the exe keeps ahead of a virtual call's vtable load can be a name reused for a second role.**
+  `Entry *e = *map.Find(key); if (e) return e; ... listed = e = Pop() / Create(); e->Reset(); e->key = key;
+  e->Load();` lets VC8 hoist `e`'s vtable load above the key store; with a fresh `Entry *entry` for the pop/create
+  path (and `entry` pushed, inserted and returned) the store stays first (TwoDimArrayCache::GetEntry 0x004E1140).
+- **`delete p` already tests p.** A hand-written `if (e->obj != 0) delete e->obj;` inside a range walk changes the
+  loop's shape (290 bytes); `for (Entry *e = first; e < last; ++e) delete e->obj;` with `first`/`last` declared as
+  the real pointer type for `GetFirstAndLast(&first, &last)` matches (SpellRimSlots::ReleaseAll 0x00706C00; the
+  volatile `unsigned` start and the casts gone).
+Measured and kept (best plain score): the child-list loops of ModelHierarchyReader (`int offset = entry[1];
+barrier; ChildRef(list.block, list.imageSize, offset, type)`): without the barrier the offset and block loads or
+their registers swap (ReadSnaptoPoint / UsePoint / Bone / EmitterTarget 4 bytes, AgeMaps 12, Crust 12, Terrain 8);
+no named offset, a GenericRef filled member by member, a by-value entry copy, a by-value ref from the constructor,
+constructors taking the list by reference or value and the entry, and a plain-inline instead of `__forceinline`
+constructor move it. PHYLoader's `count = list ? *list : 0` before the loop guard (ReadPHYCollisionObject 8):
+ternary, `if/else`, `Count()` and `count = 0; if (list)` all thread the zero arm to the exit (the purge-loop family
+above). XMLToGff4Converter::ReadXMLModelNodes 0x005A62B0: the barriers keep four identical `ReadXMLNamedNode` /
+`ReadXMLNodeTerrain` call arms from being tail-merged (997 bytes without); the exe's distinct call sites suggest
+distinct functions folded by the linker, which needs the folds in the address library first.
