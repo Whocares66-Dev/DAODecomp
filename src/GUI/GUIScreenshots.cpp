@@ -57,25 +57,7 @@ template <class Elem, class List> inline void PushToList(List &list, const Elem 
 
 template void std::vector<BoolAttr>::push_back(const BoolAttr &);
 
-template <>
-inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
-    : first(), second()
-{
-}
-
-template <>
-inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::front(
-    Cursor *cursor)
-{
-    if (empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace ECFileAccess
 {

@@ -113,9 +113,7 @@ inline __declspec(noinline) std::pair<std::multiset<GuiMovie *>::const_iterator,
 {
 }
 
-template <> __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair() : first(), second()
-{
-}
+template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
 inline void ListXmlNames(ECResMan::NameList &names, const ECBase::ECString &ext)
 {

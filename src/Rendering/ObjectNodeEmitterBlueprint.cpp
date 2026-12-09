@@ -492,16 +492,6 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
     memset(&flags130, 0, 3);
 }
 
-template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &value)
-{
-    std::vector<unsigned int>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-    {
-        return -1;
-    }
-    return (it - this->begin());
-}
-
 template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
 {
     int index = IndexOf(value);

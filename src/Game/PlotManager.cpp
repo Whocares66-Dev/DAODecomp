@@ -208,36 +208,7 @@ extern const unsigned int DAT_00AF046C;
 
 extern ECBase::ECString g_emptyString;
 
-typedef std::list<ECBase::ECString>::iterator NameIterator;
-
-template <> inline __declspec(noinline) std::pair<NameIterator, bool>::pair() : first(), second()
-{
-}
-
-template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *cursor)
-{
-    if (this->empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = this->begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
-
-template <> inline ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == this->end())
-            cursor->second = false;
-        else
-            return &*cursor->first;
-    }
-    return &defaultValue;
-}
+template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
 static inline unsigned int PlotCount(Plots &plots)
 {

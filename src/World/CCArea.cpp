@@ -31,10 +31,6 @@ template __declspec(noinline) bool std::vector<void *>::empty() const;
 
 template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
 
-template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
-
 // The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
@@ -225,14 +221,6 @@ extern Renderer::FBRenderTargetResource *g_pendingFBBind;
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 
 typedef ResourceMap::_Mybase ResourceTree;
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
-{
-}
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
-{
-}
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
@@ -556,10 +544,6 @@ void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, Gff4::R
 void __cdecl AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *registry);
 
 } // namespace SaveSchema
-template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
-{
-    _Insert(end(), value);
-}
 
 template <>
 inline __declspec(noinline) ItemRepository **SmartData::Attribute<

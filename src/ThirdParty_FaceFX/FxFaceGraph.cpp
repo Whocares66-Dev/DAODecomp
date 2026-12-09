@@ -102,11 +102,6 @@ void FxFaceGraphNodeGroup::Clear()
     nodes.capacity = 0;
 }
 
-template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBack(FxFaceGraphNode *const &value)
-{
-    FxPushBackPointer(*this, value);
-}
-
 // FUNCTION: 0x00A15760
 bool FxFaceGraphNodeGroup::AddNode(FxFaceGraphNode *node)
 {
@@ -233,11 +228,6 @@ template <> inline FxArray<FxFaceGraphNodeGroup>::~FxArray()
     data = 0;
     count = 0;
     capacity = 0;
-}
-
-template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
-{
-    ReserveWordArray(*this, length);
 }
 
 // FUNCTION: 0x00A159B0

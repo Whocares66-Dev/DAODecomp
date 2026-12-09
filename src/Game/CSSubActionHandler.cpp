@@ -110,16 +110,6 @@ struct __declspec(align(16)) BandState
     CSSubActionHandler *self;
 };
 
-template <>
-inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
-                                                                                const int &_Val)
-{
-    size_type _Off = size() == 0 ? 0 : _Where - begin();
-    const int saved = _Val;
-    insert(_Where, (size_type)1, saved);
-    return (begin() + _Off);
-}
-
 typedef unsigned int ColumnId;
 
 typedef ECBase::ECDynArray<int> CombatColumns;

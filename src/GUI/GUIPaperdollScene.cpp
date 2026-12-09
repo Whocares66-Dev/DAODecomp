@@ -279,23 +279,7 @@ class ScopedPathString
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
-template <>
-inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
-    : first(), second()
-{
-}
-
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::front(Cursor *cursor)
-{
-    if (empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::GetNext(Cursor *cursor)
 {

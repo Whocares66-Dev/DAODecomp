@@ -274,6 +274,17 @@ template <class T> __forceinline void FxPushBackPointer(FxArray<T> &array, const
     }
 }
 
+// The node-pointer array's growth members, one out-of-line copy each (0x00A10B20, 0x00A0E430).
+template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned int length)
+{
+    ReserveWordArray(*this, length);
+}
+
+template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBack(FxFaceGraphNode *const &value)
+{
+    FxPushBackPointer(*this, value);
+}
+
 __forceinline FxArrayStorage<FxString>::~FxArrayStorage()
 {
     FxArray<FxString>::DestroyRange(data, data + count);

@@ -205,10 +205,7 @@ namespace SaveSchema
 } // namespace SaveSchema
 
 // Out-of-line STL/engine specializations present in the game binary.
-template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
-{
-    _Insert(end(), value);
-}
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
 template <>
 inline __declspec(noinline) ItemRepository **SmartData::Attribute<
@@ -429,16 +426,6 @@ extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 extern ECBase::ECString g_emptyString;
 
 template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
-
-template <>
-inline std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
-                                                                                const int &_Val)
-{
-    size_type _Off = size() == 0 ? 0 : _Where - begin();
-    const int saved = _Val;
-    insert(_Where, (size_type)1, saved);
-    return (begin() + _Off);
-}
 
 template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 

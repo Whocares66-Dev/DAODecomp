@@ -154,18 +154,6 @@ int Console::Console::GetLineHeight()
     return 0;
 }
 
-// folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
-template <> inline void *Core::ListQueue<void *>::PopFront() throw()
-{
-    if (!this->empty())
-    {
-        void *value = this->std::list<void *>::front();
-        this->erase(this->begin());
-        return value;
-    }
-    return defaultValue;
-}
-
 class Command;
 
 // FUNCTION: 0x00840D60

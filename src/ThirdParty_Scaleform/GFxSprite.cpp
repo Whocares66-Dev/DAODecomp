@@ -3658,7 +3658,7 @@ GASEnvironment::GASEnvironment()
 }
 
 // FUNCTION: 0x0096C7F0
-inline __declspec(noinline) GASEnvironment::~GASEnvironment()
+GASEnvironment::~GASEnvironment()
 {
 }
 

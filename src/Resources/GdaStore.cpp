@@ -16,10 +16,7 @@ typedef Map<unsigned int, C2DASource *> TableMap;
 
 typedef Map<unsigned int, M2DA *>::Tree IndexedTableTree;
 
-template <>
-inline __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair() : first(), second()
-{
-}
+template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
 // VC8 inlined one level of _Erase inside GdaStore::DeleteIndexedTables while keeping _Tree::erase(first, last)
 // at 201B (calling _Erase out of line).
@@ -42,32 +39,6 @@ struct IndexedTableTreeAccess : IndexedTableTree
         _Rmost() = _Myhead;
     }
 };
-
-template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *position)
-{
-    if (this->empty())
-    {
-        position->second = false;
-        return &defaultValue;
-    }
-    position->first = this->begin();
-    position->second = true;
-    return &*position->first;
-}
-
-template <>
-inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *position)
-{
-    if (position->second)
-    {
-        ++position->first;
-        if (position->first == this->end())
-            position->second = false;
-        else
-            return &*position->first;
-    }
-    return &defaultValue;
-}
 
 #include "ECBase/ECHashParams.h"
 #include "TwoDimArrayCache.h"

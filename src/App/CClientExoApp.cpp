@@ -1477,11 +1477,7 @@ ModuleInfo::ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &dis
 // From src/World/0x005D6F90_ModuleInfo_ModuleInfo.cpp
 // FUNCTION: 0x005D6F90 ModuleInfo::~ModuleInfo
 
-template <>
-inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
-    : first(), second()
-{
-}
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 // FUNCTION: 0x005D7010
 template <>
@@ -1515,17 +1511,6 @@ ECBase::ECString *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLooku
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> AppDirectoryList;
 
 // FUNCTION: 0x005D7080 ECBase::ECList<?>::front
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::front(Cursor *cursor)
-{
-    if (empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
 
 // FUNCTION: 0x005D7180
 void CClientExoApp::ShutdownGame()

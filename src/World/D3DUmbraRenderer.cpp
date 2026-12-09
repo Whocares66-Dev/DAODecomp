@@ -20,14 +20,6 @@ extern "C" void *__stdcall D3DXMatrixLookAtLH(void *, const void *, const void *
 IDirect3DVertexShader9 *g_umbraSavedVertexShader;
 IDirect3DPixelShader9 *g_umbraSavedPixelShader;
 
-template <> inline void std::vector<unsigned int>::push_back(const unsigned int &key)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, key);
-    else
-        insert(end(), key);
-}
-
 // From
 // src/World/0x008772A0_D3DDriver_D3DUmbraRenderer_CreatePositionVertexDeclaration.cpp
 // FUNCTION: 0x008772A0

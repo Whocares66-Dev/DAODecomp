@@ -527,11 +527,6 @@ void GASGlobalContext::InitStandardMembers()
     GFxASCharacter::InitStandardMembers(this);
 }
 
-// Defining the destructor emits the scalar deleting destructor for the vftable.
-inline __declspec(noinline) GASEnvironment::~GASEnvironment()
-{
-}
-
 // === FROM GASActionBuffer.cpp ===
 // FUNCTION: 0x00930C00
 GASUnknown_00930C00::GASUnknown_00930C00(GASEnvironment *env, GFxActionLogger *logger)
