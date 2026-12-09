@@ -95,5 +95,10 @@ __forceinline FxArray<FxFaceGraphNodeUserProperty>::FxArray(unsigned length)
 {
 }
 
+// The storage destructor does the work.
+template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
+{
+}
+
 } // namespace Face
 } // namespace OC3Ent

@@ -1371,50 +1371,6 @@ void GFxTextLineBuffer::SetHScrollOffset(UInt offsetArg)
     Geom.HScrollOffset = offsetArg;
 }
 
-#ifdef GFC_BUILD_DEBUG
-void GFxTextLineBuffer::Dump() const
-{
-    printf("Dumping lines...\n");
-    printf("VisibleRect: { %f, %f, {%f, %f}}\n", Geom.VisibleRect.Left, Geom.VisibleRect.Top, Geom.VisibleRect.Width(),
-           Geom.VisibleRect.Height());
-    ConstIterator linesIt = Begin();
-    UInt i = 0;
-    for (; !linesIt.IsFinished(); ++linesIt)
-    {
-        const Line &line = *linesIt;
-        printf("Line[%d]\n", i++);
-        printf("   TextPos = %d, NumGlyphs = %d, Len = %d\n", line.GetTextPos(), line.GetNumGlyphs(),
-               line.GetTextLength());
-        printf("   Bounds = { %f, %f, {%f, %f}}\n", line.GetOffsetX(), line.GetOffsetY(), Float(line.GetWidth()),
-               Float(line.GetHeight()));
-    }
-    printf("...end\n\n");
-}
-
-void GFxTextLineBuffer::CheckIntegrity() const
-{
-    ConstIterator linesIt = Begin();
-    UInt nextpos = 0;
-    for (; !linesIt.IsFinished(); ++linesIt)
-    {
-        const Line &line = *linesIt;
-        UInt l = 0;
-        GlyphIterator git = const_cast<Line &>(line).Begin();
-        for (; !git.IsFinished(); ++git)
-        {
-            const GFxTextLineBuffer::GlyphEntry &glyph = git.GetGlyph();
-            l += glyph.GetLength();
-        }
-        if (!(line.GetTextPos() == nextpos || line.GetTextPos() == nextpos + 1))
-        {
-            Dump();
-            GASSERT(0);
-        }
-        nextpos = line.GetTextPos() + l;
-    }
-}
-#endif
-
 // FUNCTION: 0x00922FC0 GFxTextHighlightInfo::GetTextColor
 
 // FUNCTION: 0x00923000 GFxTextHighlightInfo::GetUnderlineColor

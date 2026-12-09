@@ -779,11 +779,6 @@ template <> inline __declspec(noinline) void GASArrayObject::Sort<GASArraySortFu
     }
 }
 
-inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
-{
-    return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
-}
-
 // FUNCTION: 0x009B7EF0
 template <> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor &sf)
 {

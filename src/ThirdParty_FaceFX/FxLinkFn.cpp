@@ -35,28 +35,12 @@ template <> __forceinline FxArray<unsigned int>::FxArray(unsigned length)
     count = 0;
 }
 
-template <> inline FxArray<unsigned int>::~FxArray()
-{
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
 template <> __forceinline FxArray<float>::FxArray(const unsigned int &reserve, ReserveStorage)
 {
     unsigned n = reserve;
     data = AllocateArrayStorage<float>(n);
     capacity = n;
     count = 0;
-}
-
-template <> inline FxArray<float>::~FxArray()
-{
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
 }
 
 template <> inline FxArray<FxLinkFn::Param>::FxArray(const unsigned int &reserve, ReserveStorage)

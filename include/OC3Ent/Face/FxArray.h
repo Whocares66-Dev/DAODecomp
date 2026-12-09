@@ -169,6 +169,43 @@ template <class T> __forceinline T *AllocateArrayStorage(unsigned int length)
     return length == 0 ? 0 : static_cast<T *>(FxAlloc(length * sizeof(T)));
 }
 
+class FxFaceGraphNode;
+
+// The word arrays (dwords, floats, node pointers): freed as (data, capacity * 4).
+template <> inline FxArray<unsigned int>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+template <> inline FxArray<float>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+template <> inline FxArray<FxFaceGraphNode *>::FxArray(unsigned int length)
+{
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxFaceGraphNode **>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
+template <> inline FxArray<FxFaceGraphNode *>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
 // Grows an array of words (pointers, dwords) by copying them into new storage.
 template <class T> __forceinline void ReserveWordArray(FxArray<T> &array, unsigned length)
 {

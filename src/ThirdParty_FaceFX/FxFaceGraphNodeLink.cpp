@@ -10,14 +10,6 @@ namespace Face
 {
 
 
-template <> inline FxArray<float>::~FxArray()
-{
-    FxFree(data, capacity * sizeof(float));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
 extern FxClass *g_fxObjectClass;
 FxObject *FUN_00A131B0();
 

@@ -893,39 +893,6 @@ missing:
     return out;
 }
 
-// VC8 uses both bodies to determine that the final property ID can share a stack slot.
-// SAMEUNIT: 0x00474E10
-inline void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
-{
-    const unsigned int word = *value;
-    memcpy(data + offset, &word, sizeof(word));
-}
-
-// SAMEUNIT: 0x00478420
-inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, const unsigned int &value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = view.FindFieldById(fieldId);
-    if (field != 0)
-    {
-        unsigned int flags = field->typeWord;
-        unsigned char a = (unsigned char)(flags >> 31) & 1;
-        if (a)
-            return;
-        unsigned char b = (unsigned char)(flags >> 29) & 1;
-        if (b)
-            return;
-        unsigned char c = (unsigned char)(flags >> 30) & 1;
-        if (c)
-            return;
-        if ((flags & 0xffff) == 4)
-        {
-            block->WriteUint32(field->offset + blockOffset, &value);
-        }
-    }
-}
-
 // From src/Scripting/0x00643BF0_SaveGame_ForScript_LogStoryEvent.cpp
 // FUNCTION: 0x00643BF0
 void SaveGame::ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b)

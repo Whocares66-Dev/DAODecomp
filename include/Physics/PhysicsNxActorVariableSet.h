@@ -45,6 +45,12 @@ inline PhysicsNxActorVariableSet<T>::PhysicsNxActorVariableSet() : nxActor(0), m
 {
 }
 
+// Folded with Stub::GetDword_0x4 (0x00A222A0).
+template <class T> NxActor *PhysicsNxActorVariableSet<T>::GetNxActor()
+{
+    return nxActor;
+}
+
 class PhysicsNxActorVariableSet_Unknown16 : public IPhysicsVariableSet
 {
   public:

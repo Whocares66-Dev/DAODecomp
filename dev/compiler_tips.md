@@ -1538,3 +1538,27 @@ Each site below matched only through a `volatile` or `_ReadWriteBarrier`; the pl
   per-unit `inline` copies became one in-class `{}` in the header: all 58 includers keep every function's bytes
   (5,891 annotated, the unannotated bodies unit_vs_exe compares unchanged), so an empty body moved from a unit-level
   `inline` definition to the class body changes neither codegen nor the declaration-count ties of these units.
+
+## One definition instead of per-unit copies: what moved without a byte changing (round tc20, 2026-12-08)
+
+Measured over every includer of each changed header (89 units, 3932 annotated functions, every unannotated body with
+a known address): none changed.
+- **Explicit specializations of a class template's members can live in the template's header.** FaceFX's word-array
+  members (`FxArray<float>::~FxArray`, `FxArray<unsigned int>::~FxArray`, `FxArray<FxFaceGraphNode *>`'s length
+  constructor and destructor, `FxArray<FxFaceGraphNodeUserProperty>::~FxArray`) were defined in two to three units
+  each; one `inline` definition right after the template (node pointers need only a forward declaration) gives the
+  same code in all 33 includers, including the units that had no copy. A copy's spelling (`sizeof(*data)` against
+  `sizeof(T)`, a chained `capacity = count = 0;`, `if/else` against `?:` for a constant-zero length) made no
+  difference. An empty specialization the exe calls out of line (0x00A14670, a `jmp` to the storage destructor) is
+  still emitted where it was; annotate it by name.
+- **An inline member's position does not matter when no caller's code depends on what precedes it.** The `GPtr`
+  `GASEnvironment::OperatorNew(const GASString &, ...)` copy in mid-file in two units, moved to the header's block of
+  `GASEnvironment` inlines (after `GASGlobalContext`): no change in 46 includers. An in-class empty virtual destructor
+  in place of an out-of-class `inline` one in the unit, and a template member body moved from two units to its header,
+  likewise.
+- **A private copy kept for a caller's sake can become unneeded when its partner goes.** SaveGame.cpp carried bodies
+  of `BlockRef::SetUInt32` and `Block::WriteUint32` ("VC8 uses both bodies"); without both, every SaveGame function
+  keeps its bytes: the `__declspec(noalias)` declaration of SetUInt32 tells its callers enough. File.cpp's own callers
+  of WriteUint32 still need the body (Gff4::File::ConvertToType 0x004DCB70 571 bytes, BlockRef::RemoveListElement
+  0x004DD810 217 bytes off without it); both functions sit among OnlineFeatures' emitted inlines in the exe, so their
+  bodies belong in the Gff4 headers, a change to measure over all Gff4 includers.

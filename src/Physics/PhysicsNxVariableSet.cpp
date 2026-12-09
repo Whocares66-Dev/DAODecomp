@@ -87,10 +87,6 @@ template <class T> bool PhysicsNxActorVariableSet<T>::IsActorVariableSet()
 {
     return true;
 }
-template <class T> NxActor *PhysicsNxActorVariableSet<T>::GetNxActor()
-{
-    return nxActor;
-}
 
 template <class T> bool PhysicsNxActorVariableSet<T>::IsActorPositionSet()
 {

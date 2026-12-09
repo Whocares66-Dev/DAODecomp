@@ -9,11 +9,6 @@
 #include "gfx/GASStyleSheetCtorFunction.h"
 #include "gfx/GFxText.h"
 
-inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
-{
-    return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
-}
-
 extern const GASNameFunction g_gasStyleSheetFunctionTable[];
 
 extern const char g_gasStyleSheetWhiteSpace[];

@@ -358,13 +358,6 @@ FxAnim::FxAnim()
 
 // FUNCTION: 0x00A0D310 OC3Ent::Face::FxAnim::`scalar deleting destructor'
 
-template <> inline FxArray<unsigned>::~FxArray()
-{
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    capacity = count = 0;
-}
-
 template <> void FxArray<unsigned>::PushBack(const unsigned &value)
 {
     FxPushBackPointer(*this, value);
