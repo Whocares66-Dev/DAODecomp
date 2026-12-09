@@ -27,6 +27,9 @@ counted per file and kind. tools/lint.py --strict fails when a kind's total grow
                       (both local type kinds skip the file's types dev/original-local-types.tsv lists for that kind:
                       the original's own file-private types, each row with its exe evidence; a row without evidence
                       exempts nothing)
+  frame-layout struct, slot union, bound temporary
+                      locals grouped into one object (or one union slot, or a reference-bound temporary) to pin the
+                      stack frame instead of being written as the function's own locals (tools/frame_kinds.py)
   reinterpret_cast    all remaining `reinterpret_cast<` occurrences not already counted under `fnptr cast` (disjoint
                       from `fnptr cast` so expressions are not double-counted)
 """
@@ -42,6 +45,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "link"))
 import accept  # noqa: E402
 import classdb  # noqa: E402
+import frame_kinds  # noqa: E402
 import name_splits  # noqa: E402
 import nonmatching  # noqa: E402
 
@@ -57,6 +61,9 @@ KINDS = (
     "reinterpret_cast",
     "duplicate local type",
     "local overlay type",
+    "frame-layout struct",
+    "slot union",
+    "bound temporary",
 )
 
 FESL = re.compile(
@@ -219,6 +226,8 @@ def census(splits=name_splits.OUTPUT):
             pos = rm.start()
             if not any(lo <= pos < hi for lo, hi in fnptr_spans):
                 out["reinterpret_cast"][rel].append("reinterpret_cast")
+        for k, items in frame_kinds.check_file(text, rel).items():
+            out[k][rel] += items
     cpp = {}
     for p in code_files():
         if p.suffix.lower() == ".cpp" and p.relative_to(ROOT).as_posix().startswith("src/"):

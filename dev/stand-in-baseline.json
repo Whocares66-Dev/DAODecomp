@@ -7,5 +7,8 @@
  "fnptr cast": 0,
  "reinterpret_cast": 969,
  "duplicate local type": 9,
- "local overlay type": 8
+ "local overlay type": 8,
+ "frame-layout struct": 189,
+ "slot union": 45,
+ "bound temporary": 6
 }
