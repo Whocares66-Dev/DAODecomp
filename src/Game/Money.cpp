@@ -13,11 +13,6 @@
 #include "Gff4/Template.h"
 
 
-inline DirtyFlaggable::~DirtyFlaggable()
-{
-    s_registry.RemoveValue((void *const &)this);
-}
-
 // From src/Game/0x007C9F50_Money_UpdateDenominations.cpp
 // FUNCTION: 0x007C9F50
 void Money::UpdateDenominations()

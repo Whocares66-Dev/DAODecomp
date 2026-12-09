@@ -76,11 +76,6 @@ struct TargetIteratorWorkspace
 
 } // namespace
 
-template <class T> static __forceinline void RemoveRegistryValue(const T &value) throw()
-{
-    DirtyFlaggable::s_registry.RemoveValue(value);
-}
-
 void __cdecl _invalid_parameter_noinfo();
 
 static __forceinline ItemLocation *EqSet0Arg(Equipment *eq)
@@ -634,12 +629,7 @@ inline void Equipment::Load(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/Game/0x00798040_DirtyFlaggable_DirtyFlaggable.cpp
-// FUNCTION: 0x00798040
-inline DirtyFlaggable::~DirtyFlaggable()
-{
-    RemoveRegistryValue<void *>(this);
-}
+// FUNCTION: 0x00798040 DirtyFlaggable::~DirtyFlaggable
 
 // From src/Game/0x007980B0_Equipment_Equipment.cpp
 // FUNCTION: 0x007980B0
