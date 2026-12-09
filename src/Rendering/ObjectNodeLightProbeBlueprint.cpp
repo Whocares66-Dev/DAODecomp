@@ -133,8 +133,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodePointLightBlueprin
     node->mmhId = id;
     bool flag = canBeOccluded;
     node->canBeOccluded = flag;
-    flag = version;
-    node->version = flag;
+    unsigned char lightVersion = version;
+    node->version = lightVersion;
     unsigned char tint = GetUseVariationTint();
     void *aux = context;
     node->useVariationTint = tint;

@@ -46,8 +46,8 @@ class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint
     int mmhId;                                           // +0x154
     int affectDomain;                                    // +0x158
     bool isStatic;                                       // +0x15C
-    volatile bool version;                               // +0x15D (Instantiate reads +0x15E before it)
-    volatile bool canBeOccluded;                         // +0x15E
+    unsigned char version;                               // +0x15D (the MMH byte; Instantiate copies it to the node)
+    bool canBeOccluded;                                  // +0x15E
     bool useVariationTint;                               // +0x15F
 };
 struct PointLightColor

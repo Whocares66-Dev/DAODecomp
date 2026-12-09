@@ -2947,13 +2947,13 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     {
         unsigned char b = 0;
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightCanBeOccluded);
-        const_cast<bool &>(node->canBeOccluded) = reader->ReadByte(field, &b) != 0;
+        node->canBeOccluded = reader->ReadByte(field, &b) != 0;
     }
     {
         unsigned char b = 0;
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeLightVersion);
         // the byte as read: Instantiate and ObjectNodePointLight test it against 0 and 1
-        reinterpret_cast<unsigned char &>(const_cast<bool &>(node->version)) = reader->ReadByte(field, &b);
+        node->version = reader->ReadByte(field, &b);
     }
     {
         unsigned char b = 0;
