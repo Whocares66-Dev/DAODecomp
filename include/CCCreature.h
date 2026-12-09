@@ -203,7 +203,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void EventHandler(int event, int a, void *data, int b, int c);
     virtual bool FadeOutFinishedAnimation(AnimationEvent *event);
     virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f *position);
-    virtual unsigned char RaiseProjectileLaunched(AnimationEvent *eventRecord);
+    virtual bool RaiseProjectileLaunched(AnimationEvent *eventRecord);
     virtual void OnCommandStarted(int commandType);
     virtual void OnAnimEventProjectileLoad();
     virtual void ConsumeAmmunition();

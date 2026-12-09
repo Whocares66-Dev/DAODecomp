@@ -1038,7 +1038,7 @@ bool CCPlaceable::IsRemovedWhenDead()
 }
 
 // FUNCTION: 0x0074D200
-unsigned char CCPlaceable::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
+bool CCPlaceable::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
 {
     stateAnimationPlaying = 0;
     if (health <= 0)

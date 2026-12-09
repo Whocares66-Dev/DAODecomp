@@ -8517,7 +8517,7 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
 // FUNCTION: 0x006AF790 ChunkPool<ChunkRecord8>::~ChunkPool
 
 // FUNCTION: 0x006AFA40
-unsigned char CCCreature::RaiseProjectileLaunched(AnimationEvent *eventRecord)
+bool CCCreature::RaiseProjectileLaunched(AnimationEvent *eventRecord)
 {
     CastRecord *rec;
     GetLookAt()->shotLoaded = 0;
