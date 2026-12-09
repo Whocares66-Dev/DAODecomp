@@ -1152,9 +1152,9 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
     static unsigned char s_suppressMovies;
     if (fieldF0 != 0 && hideInterface == 0 && s_suppressMovies == 0)
     {
-        _ReadWriteBarrier();
-        fieldF0->renderingToScreen = false;
-        fieldF0->BeginFrame();
+        Renderer::ScaleformRenderer *const &scaleform = fieldF0;
+        scaleform->renderingToScreen = false;
+        scaleform->BeginFrame();
         DefaultSet<GuiMovieEntry>::Iterator it;
         for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
         {
