@@ -2962,22 +2962,21 @@ void CCCreature::ChooseAmbientIdle()
     ScriptVariableTable *sb = &scriptVariables;
     if (sb != 0)
     {
-        union {
-            int buf[4];
-            float f;
-        } u;
-        u.buf[0] = 0;
-        u.buf[1] = 1;
-        int r = sb->ForScript_GetLocalInt((const ScriptVariableKey *)&u.buf[0]);
+        int r;
+        {
+            ScriptVariableKey flagsKey;
+            flagsKey.mode = 1;
+            r = sb->ForScript_GetLocalInt(&flagsKey);
+        }
         if ((r & 1) > 0 && (r & 2) > 0)
         {
-            u.buf[2] = 0;
-            u.buf[3] = 3;
-            int n = sb->ForScript_GetLocalInt((const ScriptVariableKey *)&u.buf[2]);
-            u.f = 0.0f;
-            if (n > 0 && g_rules->GetFloat(0xaa, n, 0x52be3c5e, &u.f) == true)
+            ScriptVariableKey rowKey;
+            rowKey.mode = 3;
+            int n = sb->ForScript_GetLocalInt(&rowKey);
+            float animation = 0.0f;
+            if (n > 0 && g_rules->GetFloat(0xaa, n, 0x52be3c5e, &animation) == true)
             {
-                int v = (int)u.f;
+                int v = (int)animation;
                 if (v >= 0)
                 {
                     CCObject *obj = this;
@@ -3640,57 +3639,37 @@ int CCCreature::IsImmortal()
     return 0;
 }
 
-namespace
-{
-struct DeathblowSyncVectors
-{
-    Math::Vector4f off, scaled;
-    DeathblowSyncVectors()
-    {
-    }
-};
-} // namespace
-
 // From src/Game/0x006A3780_CCCreature_FindDeathblowSyncPlacement.cpp
 // FUNCTION: 0x006A3780
 int CCCreature::FindDeathblowSyncPlacement(CCCreature *target)
 {
     static float s_deathblowSyncMaxDistance = 1.5f;
-    struct
-    {
-        int chosen;
-        float best;
-        int row;
-    } state;
-    state.chosen = 0;
-    state.row = 0;
+    int chosen = 0;
+    int row = 0;
     if (target->appearance != 0)
-        state.row = target->appearance->appearanceType;
-    state.best = 65505.0f;
+        row = target->appearance->appearanceType;
+    float best = 65505.0f;
     for (unsigned n = 0; n < 5; ++n)
     {
         int i = n + 1;
-        struct
-        {
-            float angTgt, dist, pct;
-        } placement;
-        if (!GdaTables::GetSyncPlacement(i + 0x75, state.row, &placement.pct, &placement.pct, &placement.angTgt,
-                                         &placement.dist))
-            return state.chosen;
-        DeathblowSyncVectors vectors;
+        float angTgt, dist, pct;
+        if (!GdaTables::GetSyncPlacement(i + 0x75, row, &pct, &pct, &angTgt, &dist))
+            return chosen;
         __declspec(align(16)) Vector3 rot;
-        Quaternion q = Quaternion::FromYawPitchRoll(-placement.angTgt, 0.0f, 0.0f);
+        Quaternion q = Quaternion::FromYawPitchRoll(-angTgt, 0.0f, 0.0f);
         Quaternion::RotateVector(&rot, &q, (Vector3 *)&target->orientation);
-        vectors.scaled.x = placement.dist * rot.x;
-        vectors.scaled.y = rot.y * placement.dist;
-        vectors.scaled.z = placement.dist * rot.z;
+        Math::Vector4f scaled;
+        scaled.x = dist * rot.x;
+        scaled.y = rot.y * dist;
+        scaled.z = dist * rot.z;
 
-        vectors.off.v = _mm_sub_ps(_mm_add_ps(target->position.v, vectors.scaled.v), position.v);
-        float d = vectors.off.x * vectors.off.x + vectors.off.y * vectors.off.y + vectors.off.z * vectors.off.z;
-        if (d < (float)(s_deathblowSyncMaxDistance * s_deathblowSyncMaxDistance) && state.best > d)
+        Math::Vector4f off;
+        off.v = _mm_sub_ps(_mm_add_ps(target->position.v, scaled.v), position.v);
+        float d = off.x * off.x + off.y * off.y + off.z * off.z;
+        if (d < (float)(s_deathblowSyncMaxDistance * s_deathblowSyncMaxDistance) && best > d)
         {
-            state.best = d;
-            state.chosen = i;
+            best = d;
+            chosen = i;
             double a = PersonalSpace();
             double b = PersonalSpace();
             float prod = (float)(b * a);
@@ -3698,7 +3677,7 @@ int CCCreature::FindDeathblowSyncPlacement(CCCreature *target)
                 break;
         }
     }
-    return state.chosen;
+    return chosen;
 }
 
 // From src/Game/0x006A3920_CCCreature_QueueInteractCommand.cpp
@@ -3918,23 +3897,19 @@ void CCCreature::LoadEquipmentLayout()
     C2DASource *table = g_rules->gdaStore->FindTable(0xa1);
     if (table)
     {
-        struct
-        {
-            int flag;
-            int count;
-            int layout;
-        } values;
-        values.count = table->vf14();
-        for (int row = 0; row < values.count; ++row)
+        int count = table->vf14();
+        for (int row = 0; row < count; ++row)
         {
             ECBase::ECString str;
             table->GetStringByRowIndex(row, 0x88578372, &str);
             if (tagText == str || row == 0)
             {
-                table->GetIntByRowIndex(row, 0x35a753c0, &values.layout);
-                table->GetIntByRowIndex(row, 0xaf79ba5c, &values.flag);
-                equipmentLayout.Set(values.layout);
-                canSwitchWeaponSets.Set(values.flag != 0);
+                int layout;
+                table->GetIntByRowIndex(row, 0x35a753c0, &layout);
+                int flag;
+                table->GetIntByRowIndex(row, 0xaf79ba5c, &flag);
+                equipmentLayout.Set(layout);
+                canSwitchWeaponSets.Set(flag != 0);
                 table->GetIntByRowIndex(row, 0xbf749e61, (int *)&equippableSlotMask);
             }
         }
@@ -11333,13 +11308,6 @@ static __forceinline void SetPerceivedIterator(DefaultSet<unsigned long>::Mutabl
 // FUNCTION: 0x006B89B0
 void CCCreature::UpdatePerception()
 {
-    struct
-    {
-        unsigned char passResult;
-        unsigned char encounteredStealth;
-        bool skipEvent;
-        unsigned char stealthed;
-    } flags;
     unsigned int myId = CGameObject_data.Get();
     if (IsDead())
     {
@@ -11365,7 +11333,7 @@ void CCCreature::UpdatePerception()
     {
         stealthCheckDue = true;
     }
-    flags.encounteredStealth = 0;
+    unsigned char encounteredStealth = 0;
     for (unsigned int i = 0; i < pendingHostilityChanged.InlineSize(); ++i)
     {
         CCCreature *other = g_clientExoApp->GetCreatureById(pendingHostilityChanged[i]);
@@ -11382,23 +11350,24 @@ void CCCreature::UpdatePerception()
     int eventEnabled = IsEventEnabled(ScriptConst::EVENT_TYPE_PERCEPTION_DISAPPEAR);
     while (it.second)
     {
-        if (!CheckStillPerceived(this, id, partyMember, area, curRoom, &flags.stealthed))
+        unsigned char stealthed;
+        if (!CheckStillPerceived(this, id, partyMember, area, curRoom, &stealthed))
         {
-            flags.skipEvent = false;
+            bool skipEvent = false;
             CCCreature *other = g_clientExoApp->GetCreatureById(id);
             if (other)
             {
                 if (!other->IsActivePartyMember() && (combatantType == ScriptConst::CREATURE_TYPE_NON_COMBATANT ||
                                                       other->combatantType == ScriptConst::CREATURE_TYPE_NON_COMBATANT))
                 {
-                    flags.skipEvent = true;
+                    skipEvent = true;
                 }
                 else
                 {
-                    flags.skipEvent = false;
+                    skipEvent = false;
                 }
             }
-            if (eventEnabled == 1 && !flags.skipEvent)
+            if (eventEnabled == 1 && !skipEvent)
             {
                 CScriptEvent *ev = new CScriptEvent();
                 ev->type = ScriptConst::EVENT_TYPE_PERCEPTION_DISAPPEAR;
@@ -11408,11 +11377,11 @@ void CCCreature::UpdatePerception()
                 aiMaster->AddEventDeltaTime(0, 0, myId, myId, 10, ev);
             }
             meleeRings.ClearBody(id);
-            if (flags.stealthed)
+            if (stealthed)
             {
                 ResetStealthCheckCountdown(id, true);
             }
-            flags.encounteredStealth |= flags.stealthed;
+            encounteredStealth |= stealthed;
             if (IsControlled())
             {
                 CCCreature *formerTarget = g_clientExoApp->GetCreatureById(id);
@@ -11434,11 +11403,11 @@ void CCCreature::UpdatePerception()
 
     if (!IsDead())
     {
-        FindPerceptionNewcomers(area, curRoom, partyMember, &flags.stealthed);
-        flags.encounteredStealth |= flags.stealthed;
+        unsigned char stealthed;
+        FindPerceptionNewcomers(area, curRoom, partyMember, &stealthed);
+        encounteredStealth |= stealthed;
     }
-    flags.passResult = flags.encounteredStealth;
-    if (!flags.passResult)
+    if (!encounteredStealth)
     {
         stealthCheckCountdown = 0;
     }
