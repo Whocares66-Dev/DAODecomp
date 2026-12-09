@@ -102,15 +102,6 @@ template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
 
-namespace ECMemory
-{
-inline PoolScope::~PoolScope()
-{
-    PopPoolId(poolId);
-}
-
-} // namespace ECMemory
-
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
 ECBase::ECString DAT_00C31D8C(L".mor");

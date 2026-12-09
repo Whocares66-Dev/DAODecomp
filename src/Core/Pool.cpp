@@ -940,15 +940,6 @@ void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
     return 0;
 }
 
-namespace ECMemory
-{
-inline PoolScope::~PoolScope()
-{
-    PopPoolId(poolId);
-}
-
-} // namespace ECMemory
-
 namespace
 {
 // The footer after the payload.

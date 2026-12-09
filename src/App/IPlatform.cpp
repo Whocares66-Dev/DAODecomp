@@ -39,7 +39,7 @@ void __cdecl PoolIdPush(unsigned int id)
 }
 
 // FUNCTION: 0x00413690 PoolIdPop
-void __cdecl PoolIdPop(unsigned int id)
+void __cdecl PoolIdPop(unsigned int id) throw()
 {
     ECMemory::PopPoolId(id);
 }
@@ -81,14 +81,10 @@ inline PoolScope::PoolScope(const int &id) : poolId(id)
     ::PoolIdPush(poolId);
 }
 
-// The pool scope's inline destructor; the exe calls it out of line only from AllocateInPool's unwind funclet.
-// FUNCTION: 0x004136F0 ECMemory::PoolScope::~PoolScope
-inline PoolScope::~PoolScope()
-{
-    ::PoolIdPop(poolId);
-}
-
 } // namespace ECMemory
+
+// The pool scope's inline destructor (PoolScope.h); the exe calls it out of line only from unwind funclets.
+// FUNCTION: 0x004136F0 ECMemory::PoolScope::~PoolScope
 
 // FUNCTION: 0x00413700
 void *__cdecl ECMemory::AllocateInPool(unsigned int size, int poolId, const wchar_t *file, int line)

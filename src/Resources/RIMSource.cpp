@@ -20,16 +20,6 @@ extern const unsigned char DAT_00AF0460;
 
 extern ECBase::ECString g_ddsExtension;
 
-namespace ECMemory
-{
-
-inline PoolScope::~PoolScope()
-{
-    PopPoolId(poolId);
-}
-
-} // namespace ECMemory
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include "ResourceArray.h"

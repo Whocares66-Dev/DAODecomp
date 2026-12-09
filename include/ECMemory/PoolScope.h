@@ -3,6 +3,7 @@
 #include "ECMemory/Pools.h"
 
 void __cdecl PoolIdPush(unsigned int id);
+void __cdecl PoolIdPop(unsigned int id) throw();
 
 namespace ECMemory
 {
@@ -21,4 +22,11 @@ inline PoolScope::PoolScope(const int &id) : poolId(id)
     ::PoolIdPush(poolId);
 }
 #endif
+
+// Inline: every user expands it (a call of PoolIdPop 0x00413690); the one out-of-line copy (0x004136F0, IPlatform)
+// is called only from unwind funclets.
+inline PoolScope::~PoolScope()
+{
+    ::PoolIdPop(poolId);
+}
 } // namespace ECMemory
