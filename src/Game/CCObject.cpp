@@ -2006,14 +2006,9 @@ void CCObject::UpdateControlledRoom()
 
 // From src/Game/0x00697970_CCObject_SetMapNoteVisible.cpp
 // FUNCTION: 0x00697970
-void CCObject::SetMapNoteVisible(unsigned char visible)
+void CCObject::SetMapNoteVisible(bool visible)
 {
-    union {
-        unsigned char byte;
-        bool flag;
-    } v;
-    v.byte = visible;
-    *mapNoteVisibleAttribute.GetValueAddress() = v.flag;
+    *mapNoteVisibleAttribute.GetValueAddress() = visible;
     mapNoteVisibleAttribute.NotifyObservers();
 }
 

@@ -324,7 +324,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void SetEventEnabled(int event, int enable);            // 0x00698C00
     void SetEventScript(ECBase::ECString *name);                        // 0x00651A90
     void SetFade(float alpha, bool flag);                   // 0x00695060
-    void SetMapNoteVisible(unsigned char visible);          // 0x00697970
+    void SetMapNoteVisible(bool visible);                   // 0x00697970
     void SetModelFlag0x80(unsigned char set);               // 0x00695C90
     void SetPreviousCommand(Command *command);                 // 0x0073CB20
     void SetRoom(CRoom *r);                                 // 0x00695D10
