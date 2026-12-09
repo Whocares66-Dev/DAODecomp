@@ -966,7 +966,7 @@ Each was a trick that steered one instruction; the plain source was a different 
   `new unsigned short[triangleCount * 3]`) the count stays a value of its own and the two `* 3` are merged afterwards.
   So a constant multiplication the exe does in two steps points at a named intermediate with more than one use,
   not at a wrapper type. (The ring loop there is a plain `for`: as a hand-rotated `if (0 < rings) do { } while`
-  it has one compiler temporary fewer, which flips an x87 operand order further down, see "x87 operand order".)
+  it has another number of compiler temporaries, which flips an x87 operand order further down, see "x87 operand order".)
 - **A loop that keeps a member counter in memory has the shape of its neighbours.** GFxCSSLexer::GetNextToken
   0x009A8AC0 / 0x009A8DB0: `++prevColumn; ++p; while (p != end && *p != '"') { ++current.Length; ++prevColumn; ++p; }`
   loads `prevColumn` once and stores it every pass (the increment in front of the loop makes its value known). Written
