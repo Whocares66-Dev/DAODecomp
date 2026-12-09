@@ -1272,7 +1272,7 @@ Renderer::LightManagerDefault::LightManagerDefault(void *scene) : Graphics::ISce
     ((volatile int &)lightsStamp) = 1;
     ((volatile int &)layoutStamp) = 1;
     ((volatile int &)frameStamp) = 1;
-    unkE0 = 0.0f;
+    ((volatile float &)unkE0) = 0.0f;
     unkE4 = 0.0f;
     unkE8 = 0.0f;
     sunDirection.x = 0.0f;
