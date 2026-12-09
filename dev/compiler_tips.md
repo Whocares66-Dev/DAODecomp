@@ -1190,7 +1190,8 @@ Volatile casts, volatile locals and compiler barriers removed from the rendering
   0x00C31684 after the `scene58` store has been scheduled early. Both bodies are byte-exact with a namespace-scope
   `float s_lightAngleLimit = 0.6f;` / `Graphics::ISceneInstance *s_lastRenderedScene;` (a file `static` or a local
   static gives the volatile-less code: the load sunk to the compare, 409 bytes; the store order, 10). The address
-  library names both as function-local statics, so their volatiles stay until it renames them.
+  library renamed them (`Renderer::ShadowMaps::s_lightAngleLimit`, a namespace-scope global, and the static data member
+  `Eclipse::IGraphicsInternal::s_lastRenderedScene`) and both volatiles are gone.
 Kept (best plain form, what differs): ObjectNode::ApplyMorph 0x0055EC80 (the exe reloads `blueprint` after the
 `movaps` store and copies the rotation through the reloaded pointer; direct reads, a named copy, `_mm_store_ps` and
 plain inline copy helpers give 46..146); ObjectNodeCloth::UploadSimulationResults 0x00564300 (one turn of the
