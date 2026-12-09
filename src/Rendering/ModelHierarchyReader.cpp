@@ -1201,8 +1201,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
         {
             Vector3 position;
             Gff4::CopyFloatVector3(&position.x, list.data, list.offset + i * 0x10 + 4);
-            reinterpret_cast<Vector3 *>(&(*verts)[i])
-                ->FromVector4Homogeneous(homogeneous.SetFromVector3W(&position.x, 0.0f));
+            (*verts)[i].FromVector4Homogeneous(homogeneous.SetFromVector3W(&position.x, 0.0f));
         }
     }
     return true;

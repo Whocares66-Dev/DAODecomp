@@ -104,6 +104,11 @@ struct __declspec(align(16)) Vector3f
         y = o.y;
         z = o.z;
     }
+
+    // x, y and z of a homogeneous 4-vector divided by its w; returns this. Both calls run it on an Array<Vector3f>
+    // element (ReadSpawnVolumeMeshData 0x0058FAA3, ObjectNodeEmitterBlueprint::FinishLoading 0x0056220A, through
+    // the 16-byte element accessor 0x005728B0).
+    void *FromVector4Homogeneous(void *v); // 0x004D45A0
 };
 
 #include <math.h>
