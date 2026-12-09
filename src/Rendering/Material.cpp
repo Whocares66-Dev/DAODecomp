@@ -40,9 +40,8 @@ __forceinline bool validateMaterial(Graphics::Material *m)
                 r = true;
         }
         m->isValid = r;
-        return r;
     }
-    return *(volatile bool *)&m->isValid;
+    return m->isValid;
 }
 
 int Graphics::Material::s_nextSerial;
