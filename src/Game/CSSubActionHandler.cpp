@@ -67,14 +67,6 @@ struct __declspec(align(16)) JumpVectors
     Math::Vector4f normalCreature, normalDefault;
 };
 
-struct __declspec(align(16)) JumpLocals
-{
-    Math::Vector4f out;
-    int padding[3];
-    int flag;
-    Math::Vector4f a0, a1, d;
-};
-
 struct ClipArgs
 {
     int partner;          // 0x00
@@ -162,32 +154,6 @@ struct MoveUpdateSnap
     CCArea *area;
     CCObject *target;
     MoveUpdateSnap()
-    {
-    }
-};
-
-struct FlyGoalVectors
-{
-    Math::Vector4f goal, facing;
-    FlyGoalVectors()
-    {
-    }
-};
-
-struct FlyLocations
-{
-    FlyLocation b, a;
-    FlyLocations()
-    {
-    }
-};
-
-struct AttackPrepareVectors
-{
-    Math::Vector4f strike;
-    Math::Vector4f offset;
-    Math::Vector4f direction;
-    AttackPrepareVectors()
     {
     }
 };
@@ -892,18 +858,19 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
     CCCreature *creature = owner->GetCreature();
     if (creature)
     {
-        FlyGoalVectors vectors;
+        Math::Vector4f goal;
+        Math::Vector4f facing;
         Math::Vector4f work;
         Math::Vector4f *v = subAction->data->GetVector(0);
-        vectors.goal.x = v->x;
-        vectors.goal.y = v->y;
-        vectors.goal.z = v->z;
+        goal.x = v->x;
+        goal.y = v->y;
+        goal.z = v->z;
         v = subAction->data->GetVector(1);
-        vectors.facing.x = v->x;
-        vectors.facing.y = v->y;
-        vectors.facing.z = v->z;
-        float angle = Vector3::ToAngle(*(Vector3 *)&vectors.facing);
-        _mm_store_ps(&work.x, _mm_sub_ps(_mm_load_ps(&creature->position.x), _mm_load_ps(&vectors.goal.x)));
+        facing.x = v->x;
+        facing.y = v->y;
+        facing.z = v->z;
+        float angle = Vector3::ToAngle(*(Vector3 *)&facing);
+        _mm_store_ps(&work.x, _mm_sub_ps(_mm_load_ps(&creature->position.x), _mm_load_ps(&goal.x)));
         float zero = 0;
         float distance = (float)sqrt((work.x * work.x + work.y * work.y) + zero * zero);
         // VC8 shares one stack slot between the DAO_SinCos cosine pointer and AnimationLength result,
@@ -930,10 +897,11 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         if (!walkOverride)
         {
             CClientExoApp *app = g_clientExoApp;
-            FlyLocations locations;
-            locations.a.Set(creature->position, creature->orientation, creature->areaId);
-            locations.b.Set(vectors.goal, vectors.facing, creature->areaId);
-            if (!app->pathfindingWorld->CanWalkStraight(&locations.a, &locations.b, 1, 1))
+            FlyLocation from;
+            from.Set(creature->position, creature->orientation, creature->areaId);
+            FlyLocation to;
+            to.Set(goal, facing, creature->areaId);
+            if (!app->pathfindingWorld->CanWalkStraight(&from, &to, 1, 1))
                 return -4;
         }
         int anim = 0xfc;
@@ -1008,7 +976,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         data->SetInteger(0, anim);
         data->SetFlag(1, 1);
         data->SetFlag(2, 1);
-        data->SetVector(1, &vectors.goal);
+        data->SetVector(1, &goal);
         data->SetFloat(2, angle);
         data->SetFloat(1, fraction);
         creature->AddSubAction(0x25, data, 0, 1, 0);
@@ -1557,21 +1525,23 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
 // FUNCTION: 0x007A4100
 int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
 {
-    JumpLocals v;
-    v.a0.x = 0;
-    v.a0.y = 0;
-    v.a0.z = 0;
-    v.a1.x = 0;
-    v.a1.y = 0;
-    v.a1.z = 0;
-    v.out.x = 0;
-    v.out.y = 0;
-    v.out.z = 0;
+    Math::Vector4f position;
+    Math::Vector4f facing;
+    Math::Vector4f safePosition;
+    position.x = 0;
+    position.y = 0;
+    position.z = 0;
+    facing.x = 0;
+    facing.y = 0;
+    facing.z = 0;
+    safePosition.x = 0;
+    safePosition.y = 0;
+    safePosition.z = 0;
     CDataArrays *arrays = subAction->data;
-    v.a0.v = arrays->GetVector(0)->v;
-    v.a1.v = arrays->GetVector(1)->v;
+    position.v = arrays->GetVector(0)->v;
+    facing.v = arrays->GetVector(1)->v;
     int obj = arrays->GetObject(0);
-    v.flag = arrays->GetFlag(0);
+    int flag = arrays->GetFlag(0);
     CCArea *area = g_clientExoApp->GetAreaById(obj);
     CCCreature *c = owner->GetCreature();
     if (c != 0 && c->IsDead() != 1 && area != 0)
@@ -1586,14 +1556,15 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
             CCCreature *controlled = g_clientExoApp->GetControlledCreature();
             if (controlled != 0)
             {
-                v.d.v = _mm_sub_ps(v.a0.v, controlled->position.v);
-                if (Vector3::LengthSquared2D(&v.d.x) < 0.01f)
+                Math::Vector4f offset;
+                offset.v = _mm_sub_ps(position.v, controlled->position.v);
+                if (Vector3::LengthSquared2D(&offset.x) < 0.01f)
                 {
-                    c->PlaceInPartyFormation(controlled, &v.a0.x);
+                    c->PlaceInPartyFormation(controlled, &position.x);
                 }
             }
         }
-        int r = area->GetSafeLocation(&v.a0, 20.0f, c->Movement(), v.flag, &v.out, true, 1, 0.0f);
+        int r = area->GetSafeLocation(&position, 20.0f, c->Movement(), flag, &safePosition, true, 1, 0.0f);
         if (r == 1)
         {
             c->RemoveSyncEffects();
@@ -1604,20 +1575,20 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
             CCArea *cur = c->GetArea();
             if (area == cur)
             {
-                c->SetPosition(&v.out, false);
-                c->ReattachAreasOfEffect(&v.out, area->CGameObject_data.Get());
+                c->SetPosition(&safePosition, false);
+                c->ReattachAreasOfEffect(&safePosition, area->CGameObject_data.Get());
             }
             else
             {
                 if (player != 0)
                 {
-                    c->ReattachAreasOfEffect(&v.out, -1);
+                    c->ReattachAreasOfEffect(&safePosition, -1);
                 }
-                c->SetLocation(area, &v.out, 0);
+                c->SetLocation(area, &safePosition, 0);
                 if (player == 0)
-                    c->ReattachAreasOfEffect(&v.out, area->CGameObject_data.Get());
+                    c->ReattachAreasOfEffect(&safePosition, area->CGameObject_data.Get());
             }
-            c->SetOrientation(&v.a1);
+            c->SetOrientation(&facing);
             return 1;
         }
         c->Movement()->Clear();
@@ -2506,11 +2477,13 @@ int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
     bool turnAttack = false;
     if (creature->GetAppearanceHasTurnAttacks())
     {
-        AttackPrepareVectors vectors;
-        target->GetStrikePoint(&vectors.strike, &creature->position);
-        vectors.offset.v = _mm_sub_ps(vectors.strike.v, creature->position.v);
-        Vector3::Normalized(&vectors.direction, &vectors.offset);
-        float angle = Vector3::AngleBetweenUnitDegrees(&creature->orientation, &vectors.direction);
+        Math::Vector4f strike;
+        target->GetStrikePoint(&strike, &creature->position);
+        Math::Vector4f offset;
+        offset.v = _mm_sub_ps(strike.v, creature->position.v);
+        Math::Vector4f direction;
+        Vector3::Normalized(&direction, &offset);
+        float angle = Vector3::AngleBetweenUnitDegrees(&creature->orientation, &direction);
         float delta = static_cast<float>(angle - 90.0);
         volatile float magnitude = static_cast<float>(fabs(static_cast<double>(delta)));
         turnAttack = magnitude <= 45.0f;
@@ -3908,10 +3881,6 @@ static __forceinline void ClearAlternate(MovementController &mc)
 // FUNCTION: 0x007A9BD0
 int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *owner)
 {
-    struct
-    {
-        Math::Vector4f pos, point, goal;
-    } vectors;
     CCCreature *creature = owner->GetCreature();
     if (!HasCreatureAndSubAction(creature, subAction))
         return -3;
@@ -3925,10 +3894,11 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
     int count = data->GetInteger(4);
     if (!data->GetFlag(0))
     {
-        vectors.pos.x = creature->position.x;
-        vectors.pos.y = creature->position.y;
-        vectors.pos.z = creature->position.z;
-        data->SetVector(2, &vectors.pos);
+        Math::Vector4f position;
+        position.x = creature->position.x;
+        position.y = creature->position.y;
+        position.z = creature->position.z;
+        data->SetVector(2, &position);
         data->SetFlag(3, 1);
         data->SetFlag(4, 1);
         data->SetFlag(14, 1);
@@ -3941,12 +3911,13 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
             do
             {
                 Math::Vector4f *v = data->GetVector(i);
-                vectors.point.x = v->x;
-                vectors.point.y = v->y;
-                vectors.point.z = v->z;
-                PlainApproachGoal((Vector3 *)&vectors.goal, area, creature, (const Vector3 *)&vectors.point, minimum,
-                                  maximum);
-                data->SetVector(i, &vectors.goal);
+                Math::Vector4f point;
+                point.x = v->x;
+                point.y = v->y;
+                point.z = v->z;
+                Math::Vector4f goal;
+                PlainApproachGoal((Vector3 *)&goal, area, creature, (const Vector3 *)&point, minimum, maximum);
+                data->SetVector(i, &goal);
                 ++i;
             } while (--remaining);
         }
@@ -3969,14 +3940,15 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
         goto done;
     {
         Math::Vector4f *v = data->GetVector(index);
-        vectors.point.x = v->x;
-        vectors.point.y = v->y;
-        vectors.point.z = v->z;
+        Math::Vector4f point;
+        point.x = v->x;
+        point.y = v->y;
+        point.z = v->z;
         float distance = data->GetFloat(2);
         if ((loop || current < count - 1) && 1.5 > distance)
             distance = 1.5f;
         bool reached = result != 0;
-        if (reached || SubActions::WithinBand(&creature->position, &vectors.point, distance, 0.0f))
+        if (reached || SubActions::WithinBand(&creature->position, &point, distance, 0.0f))
         {
             CScriptEvent *event = new CScriptEvent();
             event->type = ScriptConst::EVENT_TYPE_REACHED_WAYPOINT;
