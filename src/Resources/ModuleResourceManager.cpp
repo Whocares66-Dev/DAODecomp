@@ -355,7 +355,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
             {
                 unsigned size = res.Size();
                 Gff4::ImageView view(res.Data(), size);
-                if ((unsigned char)view.HasGff4Header())
+                if (view.HasGff4Header())
                 {
                     union {
                         Gff4::StructReader::ListPointer pointer;
