@@ -300,10 +300,7 @@ template <> FxArchive &FxArray<FxFaceGraphNodeUserProperty>::Serialize(FxArchive
     return arc;
 }
 
-// FUNCTION: 0x00A14670
-template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
-{
-}
+// FUNCTION: 0x00A14670 OC3Ent::Face::FxArray<OC3Ent::Face::FxFaceGraphNodeUserProperty>::~FxArray
 
 // FUNCTION: 0x00A14680
 FxFaceGraphNode::~FxFaceGraphNode()
