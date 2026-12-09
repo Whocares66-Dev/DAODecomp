@@ -8,7 +8,9 @@
  "reinterpret_cast": 969,
  "duplicate local type": 8,
  "local overlay type": 8,
- "frame-layout struct": 136,
- "slot union": 34,
- "bound temporary": 1
+ "frame-layout struct": 100,
+ "slot union": 24,
+ "bound temporary": 1,
+ "forced barrier": 247,
+ "forced volatile": 490
 }

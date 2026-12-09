@@ -30,6 +30,9 @@ counted per file and kind. tools/lint.py --strict fails when a kind's total grow
   frame-layout struct, slot union, bound temporary
                       locals grouped into one object (or one union slot, or a reference-bound temporary) to pin the
                       stack frame instead of being written as the function's own locals (tools/frame_kinds.py)
+  forced barrier, forced volatile
+                      a compiler barrier call, or a `volatile` that is not the original's own (atomics, Interlocked
+                      operands, SDK thread state: tools/forced_kinds.py), forcing a load, store or order
   reinterpret_cast    all remaining `reinterpret_cast<` occurrences not already counted under `fnptr cast` (disjoint
                       from `fnptr cast` so expressions are not double-counted)
 """
@@ -45,6 +48,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "link"))
 import accept  # noqa: E402
 import classdb  # noqa: E402
+import forced_kinds  # noqa: E402
 import frame_kinds  # noqa: E402
 import name_splits  # noqa: E402
 import nonmatching  # noqa: E402
@@ -64,6 +68,8 @@ KINDS = (
     "frame-layout struct",
     "slot union",
     "bound temporary",
+    "forced barrier",
+    "forced volatile",
 )
 
 FESL = re.compile(
@@ -227,6 +233,8 @@ def census(splits=name_splits.OUTPUT):
             if not any(lo <= pos < hi for lo, hi in fnptr_spans):
                 out["reinterpret_cast"][rel].append("reinterpret_cast")
         for k, items in frame_kinds.check_file(text, rel).items():
+            out[k][rel] += items
+        for k, items in forced_kinds.check_file(text, rel).items():
             out[k][rel] += items
     cpp = {}
     for p in code_files():

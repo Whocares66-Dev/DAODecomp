@@ -1,0 +1,225 @@
+"""Stand-in kinds for forced volatile accesses and compiler barriers, counted by tools/standin_kinds.py
+(same interface as tools/frame_kinds.py: check_file(text, rel) -> {kind: [items]}). AGENTS.md allows both as a
+last resort; counting them keeps the total from growing.
+
+  forced barrier   a call of _ReadWriteBarrier / _ReadBarrier / _WriteBarrier (declarations and
+                   `#pragma intrinsic` lines are not counted; they go with the last call)
+  forced volatile  a `volatile` qualifier in comment-stripped code, except
+                     - GCC `asm volatile` (never compiled by VC8)
+                     - the SDK threading primitives files (REAL_FILES)
+                     - a statement naming an Interlocked* function (the API's `LONG volatile *` operand type)
+                     - a declaration whose declared name is in REAL_NAMES for that file (the original's own
+                       volatile members / variables: atomics, thread flags, SDK task and binding state)
+                   each item carries its mechanism:
+                     barrier RW / barrier R / barrier W
+                     local          a volatile automatic or static local (`volatile T x`, `T *volatile p`)
+                     local alias    a local pointer/reference to volatile (`volatile T &r = x`, `volatile T *p = &x`)
+                     parameter      top-level volatile on a parameter (`T x` / `T *volatile p`), declaration or definition
+                     param alias    a parameter pointer/reference to volatile (`const volatile T &x`)
+                     cast read      a volatile cast at one read  (`(volatile T &)x`, `*(volatile T *)&x`, static_cast<volatile T &>)
+                     cast write     a volatile cast at one store (the cast operand is assigned)
+                     member         a volatile data member / global / static data member (incl. union views and
+                                    members of file-local structs)
+"""
+import re
+
+import classdb
+
+REAL_FILES = {
+    "include/gfx/GAtomic.h",            # GAtomicOps / GAtomicInt / GLock: the SDK's interlocked layer
+    "include/gfx/GThreads.h",           # GEvent State/Temporary, GSemaphore Value
+    "include/gfx/GThreads_win32.h",     # GMutexImpl LockCount
+}
+REAL_NAMES = {
+    "include/gfx/GFxMovieDef.h": {"LoadingCanceled", "BindState", "BindingFrame", "BytesLoaded", "BindingCanceled"},
+    "include/gfx/GFxPlayerImpl.h": {"Done"},
+    "include/gfx/GFxResource.h": {"State", "pResource"},
+    "include/gfx/GFxResourceHandle.h": {"ResourceCount", "pResources", "Frozen"},
+    "include/gfx/GFxString.h": {"RefCount"},
+    "include/gfx/GFxTaskManager.h": {"CurrentState"},
+    "include/gfx/GRefCount.h": {"RefCount"},
+    "include/GFxLoadCSSTask.h": {"Done"},                      # set with InterlockedExchange by the task
+    "include/GFxLoadXMLTask.h": {"Done"},
+    "include/Multithreading/AtomicInt.h": {"value"},          # Interlocked* operand
+    "include/Renderer/GraphicsCommandRing.h": {"pendingCommands"},  # InterlockedIncrement/Decrement operand
+    "src/ThirdParty_Scaleform/GThreadsWin32.cpp": {"pRunningThreads"},
+    "src/ThirdParty_DirtySDK/DirtyNetWin.cpp": {"thread", "life"},   # receive-thread life flag (and its pointer)
+}
+BARRIER = re.compile(r"\b(_ReadWriteBarrier|_ReadBarrier|_WriteBarrier)\s*\(\s*(void)?\s*\)")
+VOLATILE = re.compile(r"\bvolatile\b")
+OPEN = re.compile(r"\b(namespace|class|struct|union|enum)\b[^;{}()]*\{")
+
+
+def _funcs(code):
+    """[(open brace, close brace)] of function bodies (outermost), as frame_kinds.spans finds them."""
+    opens = {m.end() - 1 for m in OPEN.finditer(code)}
+    stack, funcs = [], []
+    for i, ch in enumerate(code):
+        if ch == "{":
+            if i in opens:
+                stack.append(("type", i))
+            else:
+                incode = any(k in ("func", "block") for k, _ in stack)
+                prev = code[:i].rstrip()[-1:]
+                if incode:
+                    kind = "block"
+                elif prev in "=,{":
+                    kind = "init"
+                elif prev == ")" or re.search(r"\)\s*(const|throw\s*\(\s*\))?\s*(:[^;{}]*)?$", code[max(0, i - 300):i]):
+                    kind = "func"
+                else:
+                    kind = "other"
+                stack.append((kind, i))
+        elif ch == "}" and stack:
+            kind, start = stack.pop()
+            if kind == "func":
+                funcs.append((start, i))
+    return funcs
+
+
+def _stmt(code, pos):
+    a = max(code.rfind(";", 0, pos), code.rfind("{", 0, pos), code.rfind("}", 0, pos)) + 1
+    ends = [x for x in (code.find(";", pos), code.find("{", pos), code.find("}", pos)) if x >= 0]
+    return a, (min(ends) if ends else len(code))
+
+
+def _opener(code, pos, lo):
+    """Index and char of the nearest unmatched '(' before pos (back to lo), or None."""
+    depth = 0
+    for i in range(pos - 1, lo - 1, -1):
+        c = code[i]
+        if c == ")":
+            depth += 1
+        elif c == "(":
+            if depth == 0:
+                return i
+            depth -= 1
+    return None
+
+
+def _close(code, i):
+    depth = 0
+    for j in range(i, len(code)):
+        if code[j] == "(":
+            depth += 1
+        elif code[j] == ")":
+            depth -= 1
+            if depth == 0:
+                return j
+    return len(code)
+
+
+def _operand_end(code, j):
+    """End of the unary operand that starts at j (identifier chain, member access, subscripts, calls)."""
+    m = re.match(r"\s*[&*]*\s*(?:\(|[A-Za-z_])", code[j:])
+    if not m:
+        return j
+    k = j
+    while True:
+        m = re.match(r"\s*[&*]*\s*", code[k:])
+        k += m.end()
+        if k < len(code) and code[k] == "(":
+            k = _close(code, k) + 1
+        else:
+            m = re.match(r"[A-Za-z_]\w*(?:::\w+)*", code[k:])
+            if not m:
+                return k
+            k += m.end()
+        while True:
+            m = re.match(r"\s*(?:\.|->)\s*[A-Za-z_]\w*|\s*\[", code[k:])
+            if not m:
+                break
+            if m.group(0).strip() == "[":
+                depth, q = 0, k + m.end() - 1
+                for q in range(q, len(code)):
+                    depth += code[q] == "["
+                    depth -= code[q] == "]"
+                    if depth == 0:
+                        break
+                k = q + 1
+            else:
+                k += m.end()
+        m = re.match(r"\s*\(", code[k:])
+        if m and code[k:k + m.end()].strip() == "(":
+            k = _close(code, k + m.end() - 1) + 1
+        return k
+
+
+def _rw(code, end):
+    rest = code[end:end + 12]          # `((volatile T &)x) = v`: the cast's own parentheses may close first
+    return "write" if re.match(r"[\s)]*(?:[-+*/|&^%]|<<|>>)?=(?!=)", rest) else "read"
+
+
+def _declared_name(code, pos, stop):
+    seg = code[pos:stop]
+    seg = re.split(r"=|\)|,|\[|(?<!:):(?!:)|;|\{", seg)[0]
+    names = re.findall(r"[A-Za-z_]\w*", seg)
+    return names[-1] if names else "?"
+
+
+def _alias(code, pos, stop):
+    """True when a `*` or `&` sits between this `volatile` and the declared name: the volatile is on the pointee."""
+    seg = re.split(r"=|\)|,|(?<!:):(?!:)|;|\{|\[", code[pos:stop])[0]
+    name = re.search(r"([A-Za-z_]\w*)\s*$", seg)
+    return bool(re.search(r"[*&]", seg[:name.start()] if name else seg))
+
+
+def classify(code, pos, funcs):
+    """(mechanism, subject) of the `volatile` at pos."""
+    s0, s1 = _stmt(code, pos)
+    before = code[s0:pos]
+    m = re.search(r"\b(static_cast|reinterpret_cast|const_cast)\s*<[^<>;]*$", before)
+    if m:                                                  # static_cast<volatile T &>(x)
+        lp = code.find("(", code.find(">", pos))
+        end = _close(code, lp) + 1
+        return "cast " + _rw(code, end), " ".join(code[lp + 1:end - 1].split())
+    inf = any(a <= pos <= b for a, b in funcs)
+    op = _opener(code, pos, s0)
+    if op is not None:
+        cl = _close(code, op)
+        inner = code[op + 1:cl]
+        words = re.sub(r"\b(const|volatile|unsigned|signed|struct|class|union|long|short|__restrict)\b", " ", inner)
+        is_type = re.fullmatch(r"[\s\w:<>,*&]*[*&]\s*", inner) and not re.search(r"\w\s+\w", words.strip())
+        if is_type and re.match(r"\s*[&*(A-Za-z_]", code[cl + 1:cl + 40]):   # C-style cast (T &)x, *(T *)&x
+            end = _operand_end(code, cl + 1)
+            return "cast " + _rw(code, end), " ".join(code[cl + 1:end].split())
+        if not inf or re.search(r"\)\s*$", code[:op].rstrip()):            # parameter list
+            name = _declared_name(code, pos + len("volatile"), cl)
+            return ("param alias" if _alias(code, pos + len("volatile"), cl) else "parameter"), name
+    name = _declared_name(code, pos + len("volatile"), s1)
+    if inf:
+        return ("local alias" if _alias(code, pos + len("volatile"), s1) else "local"), name
+    return "member", name
+
+
+def check_file(text, rel):
+    rel = rel.replace("\\", "/")
+    code = classdb.strip(text)
+    funcs = _funcs(code)
+    out = {"forced barrier": [], "forced volatile": []}
+    line = lambda p: code.count("\n", 0, p) + 1
+    for m in BARRIER.finditer(code):
+        ls = code.rfind("\n", 0, m.start()) + 1
+        lt = code[ls:m.start()]
+        if lt.lstrip().startswith("#") or re.search(r"\bvoid\s*$", code[max(0, m.start() - 12):m.start()]):
+            continue
+        out["forced barrier"].append("%s:%d barrier %s" % (rel, line(m.start()),
+                                     {"_ReadWriteBarrier": "RW", "_ReadBarrier": "R", "_WriteBarrier": "W"}[m.group(1)]))
+    if rel in REAL_FILES:
+        return out
+    real = REAL_NAMES.get(rel, set())
+    for m in VOLATILE.finditer(code):
+        p = m.start()
+        if re.search(r"\b(?:__)?asm(?:__)?\s*$", code[max(0, p - 12):p]):
+            continue
+        s0, s1 = _stmt(code, p)
+        ls = code.rfind("\n", 0, p) + 1
+        if code[ls:p].lstrip().startswith("#") and re.search(r"\b_?[Ii]nterlocked\w*", code[ls:code.find("\n", p)]):
+            continue
+        if re.search(r"\b_?[Ii]nterlocked\w*", code[s0:s1]):
+            continue
+        mech, name = classify(code, p, funcs)
+        if mech in ("member", "local", "local alias") and name in real:
+            continue
+        out["forced volatile"].append("%s:%d %s %s" % (rel, line(p), mech, name))
+    return out
