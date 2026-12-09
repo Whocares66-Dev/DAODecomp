@@ -99,11 +99,6 @@ class StagePlaceArgs : public VisualEffectParams
 #include "Messages/DataStream.h"
 namespace Physics { class IPhysicsScene; }
 
-template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
-{
-    std::sort(this->begin(), this->end(), pred);
-}
-
 Messages::ClassInfo GameModePartyPicker::s_classInfo = {-1, 0};
 
 Messages::ClassInfo PanCameraLeftMessage::s_classInfo = {-1, 0};

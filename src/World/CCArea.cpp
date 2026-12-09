@@ -613,11 +613,6 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
 #include "Renderer/NodePositionDistanceLess.h"
 #include <stdlib.h>
 
-template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
-{
-    std::sort(this->begin(), this->end(), pred);
-}
-
 template __declspec(noinline) void PoolStringMap::Base::_Mylist::clear();
 
 template __declspec(noinline) void PoolStringMap::Base::_Myvec::_Assign_n(

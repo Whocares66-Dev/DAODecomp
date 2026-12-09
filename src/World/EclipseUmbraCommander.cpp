@@ -57,11 +57,6 @@ namespace Graphics
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
 
-template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
-{
-    std::sort(this->begin(), this->end(), pred);
-}
-
 // FUNCTION: 0x00ACE730 `dynamic initializer for 'g_viewState''
 // FUNCTION: 0x00AD54E0 `dynamic atexit destructor for 'g_viewState''
 Renderer::RenderContext g_viewState;

@@ -195,11 +195,7 @@ template <class T> T ListQueue<T>::PopFront()
 }
 } // namespace Core
 
-// FUNCTION: 0x00567A50
-template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
-{
-    std::sort(this->begin(), this->end(), pred);
-}
+// FUNCTION: 0x00567A50 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::Sort<GraphicsStructures::ExportCopySourceLess>
 
 // FUNCTION: 0x00567BE0
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectBlueprint::FindNodeByName(
