@@ -140,24 +140,6 @@ static inline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
 }
 } // namespace Renderer
 
-// The original passes the left operand in ECX and the return buffer on the stack.
-// A VC8 single-inheritance member pointer expresses that convention.
-template <class T> struct LinkedStringOperation
-{
-    typedef std::wstring(__cdecl *Function)(const std::wstring &, T);
-    typedef std::wstring (std::wstring::*Member)(T) const;
-
-    static Member Bind(Function operation)
-    {
-        union {
-            Function function;
-            Member member;
-        } entry;
-        entry.function = operation;
-        return entry.member;
-    }
-};
-
 inline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 {
     return s->viewport;

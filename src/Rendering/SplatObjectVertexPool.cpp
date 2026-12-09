@@ -164,16 +164,12 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
     if (nextSlot >= slotCapacity)
     {
         unsigned int key;
-        struct
-        {
-            SplatSlotMap::const_iterator iter;
-            bool valid;
-        } it;
+        Map<unsigned int, unsigned int>::Iterator it((Map<unsigned int, unsigned int>::Iterator::UninitTag()));
         SplatSlotMap *map = &slotById.entries;
         if (!map->empty())
         {
             bool valid = true;
-            it.iter = map->begin();
+            it.it = map->begin();
             it.valid = valid;
             do
             {
@@ -181,7 +177,7 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
                 const unsigned int *p;
                 if (c)
                 {
-                    p = &it.iter->first;
+                    p = &it.it->first;
                 }
                 else
                     p = &slotById.key;
@@ -191,8 +187,8 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
                 *b = *a - firstSlot;
                 if (!c)
                     break;
-                ++it.iter;
-                if (it.iter == map->end())
+                ++it.it;
+                if (it.it == map->end())
                     break;
                 valid = it.valid;
             } while (valid);

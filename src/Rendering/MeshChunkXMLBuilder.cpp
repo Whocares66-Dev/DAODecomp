@@ -1081,14 +1081,10 @@ GraphicsStructures::MeshBuilderXML2::~MeshBuilderXML2()
 // FUNCTION: 0x005815E0
 void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
 {
-    struct
-    {
-        unsigned int format;
-        Gff4::TemplateView view;
-    } buffer;
     flatRef40.SetStringField(2, &name);
-    buffer.format = model.Get()->indexFormat;
-    flatRef40.SetDwordField(flatRef40.GetTemplateView(&buffer.view)->FindFieldById(0x1f60), &buffer.format);
+    unsigned int format = model.Get()->indexFormat;
+    Gff4::TemplateView view;
+    flatRef40.SetDwordField(flatRef40.GetTemplateView(&view)->FindFieldById(0x1f60), &format);
 }
 
 // FUNCTION: 0x00581640

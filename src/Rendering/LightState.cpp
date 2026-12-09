@@ -416,10 +416,7 @@ void Renderer::LightState::Fill(float *ambient)
     unsigned index;
     unsigned dynamicCount;
     dynamicCount = dynamicGroup.slots.size();
-    __declspec(align(16)) struct
-    {
-        float x, y, z, w;
-    } pos;
+    Math::Vector4f pos;
     pos.x = 0.0;
     pos.y = 0.0;
     pos.z = 0.0;

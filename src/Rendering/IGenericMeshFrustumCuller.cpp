@@ -376,10 +376,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *co
 // FUNCTION: 0x00A24BB0
 bool Renderer::CShadowCasterCuller::IsSphereReachable(float *center, float radius)
 {
-    __declspec(align(16)) struct
-    {
-        float x, y, z, w;
-    } d;
+    Math::Vector4f d;
     __m128 a = _mm_load_ps(&anchorPosition.x);
     __m128 c = _mm_load_ps(center);
     __m128 r = _mm_sub_ps(c, a);
@@ -390,10 +387,7 @@ bool Renderer::CShadowCasterCuller::IsSphereReachable(float *center, float radiu
         if (!IGenericMeshFrustumCuller::TestSphere(center, radius))
         {
             int plane = 0;
-            struct
-            {
-                float x, y, z;
-            } p;
+            Vector3 p;
             p.x = 0.0f;
             p.y = 0.0f;
             p.z = 0.0f;
@@ -442,17 +436,15 @@ bool Renderer::CShadowCasterCuller::TestSphere(float *center, float radius)
     bool reachable = IsSphereReachable(center, radius);
     if (reachable)
     {
-        struct
-        {
-            Math::Vector4f hi, lo;
-        } box;
-        box.lo.x = center[0] - radius;
-        box.lo.y = center[1] - radius;
-        box.lo.z = center[2] - radius;
-        box.hi.x = center[0] + radius;
-        box.hi.y = center[1] + radius;
-        box.hi.z = center[2] + radius;
-        volume.Merge(&box.lo, &box.hi);
+        Math::Vector4f lo;
+        lo.x = center[0] - radius;
+        lo.y = center[1] - radius;
+        lo.z = center[2] - radius;
+        Math::Vector4f hi;
+        hi.x = center[0] + radius;
+        hi.y = center[1] + radius;
+        hi.z = center[2] + radius;
+        volume.Merge(&lo, &hi);
         return true;
     }
     return false;

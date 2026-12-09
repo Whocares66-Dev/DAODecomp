@@ -373,27 +373,18 @@ void Graphics::MaterialObjectInstance::VisitResources(Graphics::MemoryFootprintT
     // the texture map walked as Map<unsigned int,RefHandle>'s Begin/Value/Next do
     // it, inline, with an iterator whose valid byte is left unset until the walk
     // starts
-    typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::Tree Tree;
-    struct
-    {
-        Tree::const_iterator it;
-        bool valid;
-    } i;
-    const Tree *map = &textureParameters.entries;
+    typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
+    TextureMap::Iterator i((TextureMap::Iterator::UninitTag()));
+    TextureMap::Tree *map = &textureParameters.entries;
     if (map->size())
     {
         i.it = map->begin();
         i.valid = true;
         do
         {
-            if ((i.valid ? const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(i.it->second)
-                         : textureParameters.defaultValue)
-                    .target)
+            if ((i.valid ? i.it->second : textureParameters.defaultValue).target)
             {
-                Texture *texture =
-                    (i.valid ? const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(i.it->second)
-                             : textureParameters.defaultValue)
-                        .Get();
+                Texture *texture = (i.valid ? i.it->second : textureParameters.defaultValue).Get();
                 texture->CollectResourceFootprint(sink);
             }
             if (!i.valid)
@@ -406,13 +397,10 @@ void Graphics::MaterialObjectInstance::VisitResources(Graphics::MemoryFootprintT
 // The memory scan calls the checked iterator increment out of line.
 #pragma inline_depth(2)
 
-template <class Tree> static __forceinline void CountProviderMemory(const Tree &tree, int *bytes, int entrySize)
+template <class M> static __forceinline void CountProviderMemory(M &map, int *bytes, int entrySize)
 {
-    struct
-    {
-        typename Tree::const_iterator it;
-        bool valid;
-    } scan;
+    typename M::Iterator scan((typename M::Iterator::UninitTag()));
+    typename M::Tree &tree = map.entries;
     if (tree.size() != 0)
     {
         scan.it = tree.begin();
@@ -435,9 +423,9 @@ void Graphics::MaterialObjectInstance::GetMemoryFootprint(int *systemBytes, int 
     *systemBytes = 0;
     *otherBytes = 0;
     *systemBytes += sizeof(MaterialObjectInstance);
-    CountProviderMemory(textureParameters.entries, systemBytes, 4);
-    CountProviderMemory(vector4Providers.entries, systemBytes, 0x14);
-    CountProviderMemory(floatProviders.entries, systemBytes, 8);
+    CountProviderMemory(textureParameters, systemBytes, 4);
+    CountProviderMemory(vector4Providers, systemBytes, 0x14);
+    CountProviderMemory(floatProviders, systemBytes, 8);
 }
 
 // FUNCTION: 0x004F2EC0 ECBase::ECDynArray<Math::VectorUA4f>::DataOrNull
@@ -1376,12 +1364,9 @@ namespace Graphics
 void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
 {
     {
-        const Map<unsigned int, Multithreading::SynchSafePointer<Texture> > &textures = source->textureParameters;
-        struct
-        {
-            Map<unsigned int, Multithreading::SynchSafePointer<Texture> >::Tree::const_iterator it;
-            bool valid;
-        } texture;
+        typedef Map<unsigned int, Multithreading::SynchSafePointer<Texture> > TextureMap;
+        TextureMap &textures = source->textureParameters;
+        TextureMap::Iterator texture((TextureMap::Iterator::UninitTag()));
         if (textures.entries.size())
         {
             texture.it = textures.entries.begin();
@@ -1391,9 +1376,8 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
                 MaterialParameterNames *names = MaterialParameterNames::Get();
                 const unsigned &key = texture.valid ? texture.it->first : source->textureParameters.key;
                 const ECBase::ECString *name = names->GetName(key);
-                SetTextureParameterFromHandle(
-                    name, const_cast<Multithreading::SynchSafePointer<Texture> *>(
-                              texture.valid ? &texture.it->second : &source->textureParameters.defaultValue));
+                SetTextureParameterFromHandle(name, texture.valid ? &texture.it->second
+                                                                  : &source->textureParameters.defaultValue);
                 if (!texture.valid)
                     break;
                 ++texture.it;

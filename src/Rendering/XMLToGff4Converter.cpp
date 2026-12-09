@@ -1463,70 +1463,66 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_N
 void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_Node *node, Gff4::FlatRef *ref)
 {
     ECBase::ECString text;
-    struct
-    {
-        Math::Vector4f swingSpring, swingAxis, jointSpring, swingLimit, twistSpring;
-    } v;
+    Math::Vector4f jointSpring;
+    Math::Vector4f swingAxis;
+    Math::Vector4f swingLimit;
+    Math::Vector4f swingSpring;
+    Math::Vector4f twistSpring;
     unsigned int mode;
-    union {
-        float distance;
-        unsigned int modeValue;
-    };
+    float distance;
     text = node->GetAttribute(L"JointSpring", g_emptyString);
-    v.jointSpring.x = 0.0f;
-    v.jointSpring.y = 0.0f;
-    v.jointSpring.z = 0.0f;
+    jointSpring.x = 0.0f;
+    jointSpring.y = 0.0f;
+    jointSpring.z = 0.0f;
     if (text.empty())
-        v.jointSpring.v = Vector3f::Zero().simd;
+        jointSpring.v = Vector3f::Zero().simd;
     else
-        ParseVector3Text(text, &v.jointSpring.x);
+        ParseVector3Text(text, &jointSpring.x);
     text = node->GetAttribute(L"ProjectionDistance", g_emptyString);
     if (text.empty())
         distance = 1.0f;
     else
         distance = text.WideToFloat();
     text = node->GetAttribute(L"SwingAxis", g_emptyString);
-    v.swingAxis.x = 0.0f;
-    v.swingAxis.y = 0.0f;
-    v.swingAxis.z = 0.0f;
+    swingAxis.x = 0.0f;
+    swingAxis.y = 0.0f;
+    swingAxis.z = 0.0f;
     if (text.empty())
-        v.swingAxis.v = Vector3f::UnitZ().simd;
+        swingAxis.v = Vector3f::UnitZ().simd;
     else
-        ParseVector3Text(text, &v.swingAxis.x);
+        ParseVector3Text(text, &swingAxis.x);
     text = node->GetAttribute(L"SwingLimit", g_emptyString);
-    v.swingLimit.x = 0.0f;
-    v.swingLimit.y = 0.0f;
-    v.swingLimit.z = 0.0f;
+    swingLimit.x = 0.0f;
+    swingLimit.y = 0.0f;
+    swingLimit.z = 0.0f;
     if (text.empty())
-        v.swingLimit.v = Vector3f::UnitZ().simd;
+        swingLimit.v = Vector3f::UnitZ().simd;
     else
-        ParseVector3Text(text, &v.swingLimit.x);
+        ParseVector3Text(text, &swingLimit.x);
     text = node->GetAttribute(L"SwingSpring", g_emptyString);
-    v.swingSpring.x = 0.0f;
-    v.swingSpring.y = 0.0f;
-    v.swingSpring.z = 0.0f;
+    swingSpring.x = 0.0f;
+    swingSpring.y = 0.0f;
+    swingSpring.z = 0.0f;
     if (text.empty())
-        v.swingSpring.v = Vector3f::Zero().simd;
+        swingSpring.v = Vector3f::Zero().simd;
     else
-        ParseVector3Text(text, &v.swingSpring.x);
+        ParseVector3Text(text, &swingSpring.x);
     text = node->GetAttribute(L"TwistSpring", g_emptyString);
-    v.twistSpring.x = 0.0f;
-    v.twistSpring.y = 0.0f;
-    v.twistSpring.z = 0.0f;
+    twistSpring.x = 0.0f;
+    twistSpring.y = 0.0f;
+    twistSpring.z = 0.0f;
     if (text.empty())
-        v.twistSpring.v = Vector3f::Zero().simd;
+        twistSpring.v = Vector3f::Zero().simd;
     else
-        ParseVector3Text(text, &v.twistSpring.x);
+        ParseVector3Text(text, &twistSpring.x);
     WideStringStream stream;
-    struct
-    {
-        Math::Vector4f low, high;
-    } twist;
-    CopyXYZ(twist.low, Vector3f::UnitZ());
-    CopyXYZ(twist.high, Vector3f::UnitZ());
+    Math::Vector4f twistLow;
+    Math::Vector4f twistHigh;
+    CopyXYZ(twistLow, Vector3f::UnitZ());
+    CopyXYZ(twistHigh, Vector3f::UnitZ());
     stream.ResetWideStringStream(node->GetAttribute(L"TwistLimit", g_emptyString));
-    ReadVector3FromStream(&stream, &twist.low.x);
-    ReadVector3FromStream(&stream, &twist.high.x);
+    ReadVector3FromStream(&stream, &twistLow.x);
+    ReadVector3FromStream(&stream, &twistHigh.x);
     mode = 0;
     switch (node->GetAttribute(L"PROJECTIONMODE", g_emptyString).WideToLong())
     {
@@ -1549,16 +1545,18 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
         flags |= 8;
     if (bits & 16)
         flags |= 16;
-    SetVector4Val(ref, 0x17ca, &v.swingAxis.x);
+    SetVector4Val(ref, 0x17ca, &swingAxis.x);
     SetFloatVal(ref, 0x17cb, &distance);
-    SetVector4Val(ref, 0x17cc, &twist.low.x);
-    SetVector4Val(ref, 0x17cd, &twist.high.x);
-    SetVector4Val(ref, 0x17ce, &v.swingLimit.x);
-    SetVector4Val(ref, 0x17cf, &v.twistSpring.x);
-    SetVector4Val(ref, 0x17d0, &v.swingSpring.x);
-    SetVector4Val(ref, 0x17d1, &v.jointSpring.x);
-    modeValue = mode;
-    SetDwordVal(ref, 0x17d2, &modeValue);
+    SetVector4Val(ref, 0x17cc, &twistLow.x);
+    SetVector4Val(ref, 0x17cd, &twistHigh.x);
+    SetVector4Val(ref, 0x17ce, &swingLimit.x);
+    SetVector4Val(ref, 0x17cf, &twistSpring.x);
+    SetVector4Val(ref, 0x17d0, &swingSpring.x);
+    SetVector4Val(ref, 0x17d1, &jointSpring.x);
+    {
+        unsigned int projectionMode = mode;
+        SetDwordVal(ref, 0x17d2, &projectionMode);
+    }
     SetDwordVal(ref, 0x17d3, &flags);
 }
 
@@ -1970,29 +1968,19 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeWeapontrail(XML_Document
     out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
     out->SetStringField(6001, &node->GetAttribute(L"MaterialObject", g_emptyString));
     {
-        union {
-            float v;
-            bool b;
-        } value;
-        SetFloat_g7(out, 0x1894, &(value.v = node->GetAttribute(L"SegmentLength", g_emptyString).WideToFloat()));
+        float segmentLength;
+        SetFloat_g7(out, 0x1894, &(segmentLength = node->GetAttribute(L"SegmentLength", g_emptyString).WideToFloat()));
     }
     {
-        union {
-            float v;
-            bool b;
-        } value;
-        SetFloat_g7(out, 0x1895, &(value.v = node->GetAttribute(L"Duration", g_emptyString).WideToFloat()));
+        float duration;
+        SetFloat_g7(out, 0x1895, &(duration = node->GetAttribute(L"Duration", g_emptyString).WideToFloat()));
     }
     {
         Gff4::TemplateView tv;
-        union {
-            float v;
-            bool b;
-        } value;
+        unsigned char useVariationTint;
         out->SetByteField(
             out->GetTemplateView(&tv)->FindFieldById(0x18c4),
-            (const unsigned char *)&(
-                value.b = node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0));
+            &(useVariationTint = node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0));
     }
 }
 

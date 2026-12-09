@@ -531,12 +531,7 @@ bool D3DDriver::D3DGraphicsDriverManager::FindBestCreationParameters(CreationPar
     CreationParameters defaults;
     D3DCAPS9 caps;
     CreationParameters result;
-    struct
-    {
-        CD3DEnumeration *enumeration;
-        D3DDISPLAYMODE mode;
-    } context;
-    context.enumeration = en;
+    D3DDISPLAYMODE mode;
     IDirect3D9 *d3d = direct3D9;
     ApplyCreationParameterDefaults(&defaults, request, options);
     float bestScore = -1.0f;
@@ -549,7 +544,7 @@ bool D3DDriver::D3DGraphicsDriverManager::FindBestCreationParameters(CreationPar
     do
     {
         D3DAdapterInfo *adapter = (*adapters)[i];
-        d3d->GetAdapterDisplayMode(adapter->AdapterOrdinal, &context.mode);
+        d3d->GetAdapterDisplayMode(adapter->AdapterOrdinal, &mode);
         unsigned j;
         unsigned dc = adapter->deviceInfoList.size();
         j = 0;
@@ -563,15 +558,14 @@ bool D3DDriver::D3DGraphicsDriverManager::FindBestCreationParameters(CreationPar
                     do
                     {
                         D3DDeviceCombo *combo = dev->combos[k];
-                        if (!*(BOOL *)&combo->Windowed || combo->AdapterFormat == context.mode.Format)
+                        if (!*(BOOL *)&combo->Windowed || combo->AdapterFormat == mode.Format)
                         {
                             d3d->GetDeviceCaps(i, combo->DeviceType, &caps);
-                            if (context.enumeration->confirmDevice(d3d, &caps, combo->AdapterFormat,
-                                                                   combo->BackBufferFormat,
-                                                                   *(BOOL *)&combo->Windowed != 0) &&
+                            if (en->confirmDevice(d3d, &caps, combo->AdapterFormat, combo->BackBufferFormat,
+                                                  *(BOOL *)&combo->Windowed != 0) &&
                                 ModeSatisfiesRequest(combo, request, options))
                             {
-                                float score = ScoreModeAgainstRequest(combo, &defaults, &context.mode);
+                                float score = ScoreModeAgainstRequest(combo, &defaults, &mode);
                                 if (score > bestScore)
                                 {
                                     best = combo;

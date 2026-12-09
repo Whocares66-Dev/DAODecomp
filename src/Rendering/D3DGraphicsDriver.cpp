@@ -1795,18 +1795,14 @@ bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *fil
     const ECBase::ECString &file = *filename;
     D3DVERTEXELEMENT9 decl[MAX_FVF_DECL_SIZE];
     D3DINDEXBUFFER_DESC indexDesc;
-    struct
-    {
-        unsigned long materialCount;
-        ID3DXBuffer *adjacency;
-        ID3DXBuffer *effects;
-        ID3DXBuffer *materials;
-    } meshInfo;
+    unsigned long materialCount;
+    ID3DXBuffer *adjacency;
+    ID3DXBuffer *effects;
+    ID3DXBuffer *materials;
     ID3DXMesh *mesh;
     void *data;
 
-    D3DXLoadMeshFromXW(file.c_str(), D3DXMESH_MANAGED, device, &meshInfo.adjacency, &meshInfo.materials,
-                       &meshInfo.effects, &meshInfo.materialCount, &mesh);
+    D3DXLoadMeshFromXW(file.c_str(), D3DXMESH_MANAGED, device, &adjacency, &materials, &effects, &materialCount, &mesh);
     unsigned int vertexCount = mesh->GetNumVertices();
     unsigned int stride = mesh->GetNumBytesPerVertex();
     mesh->GetDeclaration(decl);

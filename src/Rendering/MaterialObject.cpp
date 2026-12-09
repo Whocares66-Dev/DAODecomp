@@ -172,12 +172,8 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
     if (materialSemantic)
         materialSemantic->NotifyPasses(collector);
 
-    const TextureMap::Tree *map = &textureDefaults.entries;
-    struct
-    {
-        TextureMap::Tree::const_iterator it;
-        bool valid;
-    } scan;
+    TextureMap::Tree *map = &textureDefaults.entries;
+    TextureMap::Iterator scan((TextureMap::Iterator::UninitTag()));
     if (map->size())
     {
         scan.it = map->begin();
@@ -186,9 +182,7 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
         {
             if ((scan.valid ? scan.it->second : textureDefaults.defaultValue).target)
             {
-                Texture *texture = const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(
-                                       scan.valid ? scan.it->second : textureDefaults.defaultValue)
-                                       .Get();
+                Texture *texture = (scan.valid ? scan.it->second : textureDefaults.defaultValue).Get();
                 texture->CollectResourceFootprint(collector);
             }
             if (!scan.valid)

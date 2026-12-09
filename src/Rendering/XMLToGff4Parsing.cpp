@@ -337,35 +337,27 @@ __declspec(noinline) inline void Gff4::FlatRef::SetDwordField(Gff4::Field *field
 // FUNCTION: 0x005B48A0
 GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLStreamData(XML_Document_Node *xmlNode)
 {
-    struct ReadContext
-    {
-        __forceinline ReadContext(XML_Document_Node *source, XMLToGff4Converter *owner) : node(source), reader(owner)
-        {
-        }
-        XML_Document_Node *node;
-        XMLToGff4Converter *reader;
-    } context(xmlNode, this);
     StreamData *data = new StreamData();
     if (data == 0)
         return 0;
     ECBase::ECString attributeValue;
-    if (context.node->GetAttribute(L"Semantic", g_emptyString).EqualsNoCase(L"Indices"))
+    if (xmlNode->GetAttribute(L"Semantic", g_emptyString).EqualsNoCase(L"Indices"))
     {
         data->kind = 1;
-        data->indexType = ParseIndexType(&context.node->GetAttribute(L"IndexType", g_emptyString));
-        data->count = context.node->GetAttribute(L"IndexCount", g_emptyString).WideToLongSigned();
-        attributeValue = context.node->GetAttribute(L"PrimitiveType", g_emptyString);
+        data->indexType = ParseIndexType(&xmlNode->GetAttribute(L"IndexType", g_emptyString));
+        data->count = xmlNode->GetAttribute(L"IndexCount", g_emptyString).WideToLongSigned();
+        attributeValue = xmlNode->GetAttribute(L"PrimitiveType", g_emptyString);
         if (attributeValue.length() > 0)
             data->primitiveType = ParsePrimitiveType(&attributeValue);
         WideStringStream stream;
-        stream.ResetWideStringStream(context.node->GetText());
+        stream.ResetWideStringStream(xmlNode->GetText());
         switch (data->indexType)
         {
         case 0:
-            context.reader->ReadUShortListFromStream(&stream, &data->indices);
+            ReadUShortListFromStream(&stream, &data->indices);
             break;
         case 1:
-            context.reader->ReadIntListFromStream(&stream, &data->vec30);
+            ReadIntListFromStream(&stream, &data->vec30);
             break;
         default:
             delete data;
@@ -376,21 +368,21 @@ GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLS
     else
     {
         data->kind = 2;
-        data->semantic = ParseVertexSemantic(&context.node->GetAttribute(L"Semantic", g_emptyString));
-        data->elementType = ParseVertexElementType(&context.node->GetAttribute(L"Type", g_emptyString));
-        data->count = context.node->GetAttribute(L"ElementCount", g_emptyString).WideToLongSigned();
-        if (context.node->GetAttribute(L"Looping", g_emptyString).WideToLongSigned() != 0)
+        data->semantic = ParseVertexSemantic(&xmlNode->GetAttribute(L"Semantic", g_emptyString));
+        data->elementType = ParseVertexElementType(&xmlNode->GetAttribute(L"Type", g_emptyString));
+        data->count = xmlNode->GetAttribute(L"ElementCount", g_emptyString).WideToLongSigned();
+        if (xmlNode->GetAttribute(L"Looping", g_emptyString).WideToLongSigned() != 0)
             data->looping = 1;
-        if (context.node->GetAttribute(L"Instance", g_emptyString).WideToLongSigned() != 0)
+        if (xmlNode->GetAttribute(L"Instance", g_emptyString).WideToLongSigned() != 0)
             data->instance = 1;
-        attributeValue = context.node->GetAttribute(L"Frequency", g_emptyString);
+        attributeValue = xmlNode->GetAttribute(L"Frequency", g_emptyString);
         if (attributeValue.length() > 0)
             data->frequency = attributeValue.WideToLongSigned();
         WideStringStream stream;
-        stream.ResetWideStringStream(context.node->GetText());
+        stream.ResetWideStringStream(xmlNode->GetText());
         if ((unsigned)data->elementType <= 3)
         {
-            context.reader->ReadFloatListFromStream(&stream, &data->points);
+            ReadFloatListFromStream(&stream, &data->points);
         }
         else
         {
@@ -398,7 +390,7 @@ GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLS
             data = 0;
         }
     }
-    data->name50 = context.node->GetText();
+    data->name50 = xmlNode->GetText();
     return data;
 }
 
