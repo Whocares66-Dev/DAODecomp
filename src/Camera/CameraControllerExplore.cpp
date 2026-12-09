@@ -1087,7 +1087,7 @@ static __forceinline void Stop(Camera::VectorEase &ease)
 
 static __forceinline void Stop(FloatRamp &ramp)
 {
-    ramp.t = 0.0f;
+    ramp.fraction = 0.0f;
     ramp.active = 0;
     ramp.elapsed = 0.0f;
     ramp.duration = 0.0f;
