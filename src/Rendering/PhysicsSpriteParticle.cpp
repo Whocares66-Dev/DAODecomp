@@ -98,8 +98,8 @@ void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::Phys
 }
 
 // FUNCTION: 0x00554220
-void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(EmitterUpdateContext *updateContext, EmitterParameters *params,
-                                                                  float dt)
+void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(EmitterUpdateContext *updateContext,
+                                                                  EmitterParameters *params, float dt)
 {
     Math::Matrix4x4f mtx;
     if (actor != 0)
@@ -122,7 +122,7 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(float *contactPoint, f
     c.x = puVar1->y * puVar2->z - puVar1->z * puVar2->y;
     c.y = ((volatile Math::Float4 *)puVar1)->z * puVar2->x - puVar1->x * puVar2->z;
     c.z = ((volatile Math::Float4 *)puVar2)->y * puVar1->x - ((volatile Math::Float4 *)puVar1)->y * puVar2->x;
-    float *pn = ((Vector3 *)&m)->CopyXYZ(contactNormal);
+    float *pn = m.CopyXYZ(contactNormal);
     __declspec(align(16)) Math::Float4 nrm;
     nrm.x = -pn[0];
     nrm.y = -pn[1];
@@ -142,7 +142,7 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(float *contactPoint, f
     *(__m128 *)puVar1 = *(__m128 *)r;
     r = Quaternion::RotateVector((Vector3 *)&m, &q, (Vector3 *)puVar2);
     *(__m128 *)puVar2 = *(__m128 *)r;
-    ((Vector3 *)&c)->CopyXYZ(contactPoint);
+    c.CopyXYZ(contactPoint);
     m.x = nrm.x * 0.009999999776482582;
     m.y = nrm.y * 0.009999999776482582;
     m.z = nrm.z * 0.009999999776482582;

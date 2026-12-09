@@ -2606,7 +2606,7 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
 // FUNCTION: 0x00546920
 void GraphicsStructures::Object::SetTintColor(const Vector3 *src)
 {
-    __declspec(align(16)) Vector3 local30;
+    Math::Vector4f local30;
     __declspec(align(16)) Math::VectorUA4f local20;
     local30.CopyXYZ(src);
     ApplyTintColor(local20.SetFromVector3W(&local30.x, tintColor.w));

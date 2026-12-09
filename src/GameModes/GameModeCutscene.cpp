@@ -4,7 +4,6 @@
 #include "PCH/GamePCH.h"
 #define LOCSTRING_ASSIGN
 
-
 #include <xlocale>
 #include "MapWithDescriptor.h"
 #include "dao_vc8_intrin.h"
@@ -225,13 +224,13 @@ GameModeCutsceneData *GameModeCutsceneData::Create(const ECBase::ECString *name)
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-GameModeCutsceneData * GameModeData::vf08()
+GameModeCutsceneData *GameModeData::vf08()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-GameModeCutsceneData * GameModeCutsceneData::vf08()
+GameModeCutsceneData *GameModeCutsceneData::vf08()
 {
     return this;
 }
@@ -279,7 +278,7 @@ void GameModeCutscene::Leave(int arg)
     g_graphics->EndPillarbox();
     {
         Math::Vector4f position;
-        reinterpret_cast<Vector3 &>(position).CopyXYZ(savedCameraPosition);
+        position.CopyXYZ(savedCameraPosition);
         cameraRig->SetPosition(&position, 0.0f, 0);
     }
     cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);

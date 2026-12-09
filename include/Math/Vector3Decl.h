@@ -12,7 +12,7 @@
 //   explicitly, as UnitX/UnitY/UnitZ do theirs.
 // - The float constructor stores x, y, z in order (UnitX/UnitY/UnitZ's
 // statics).
-// - CopyXYZ 0x004D4580 copies x, y and z with fld/fstp and returns this.
+// - CopyXYZ 0x004D4580 is Math::Vector4f's (Math/Vector4f.h): every caller runs it on a 16-byte vector.
 // - The 16-byte, 16-aligned 3-vector of the stride-0x10 arrays
 // (Endian::SwapVector3Array 0x004D45F0, the vector
 //   constructor iterator callers of 0x00451950) is Vector3f (Math/Vector3f.h),
@@ -67,7 +67,6 @@ struct Vector3
     static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v); // 0x00451A30
     static Vector3 *__cdecl ProjectOnto(Vector3 *__restrict out, const Vector3 *a,
                                         const Vector3 *b); // 0x0076EA20
-    float *CopyXYZ(const void *src);                              // 0x004D4580
     __forceinline float Dot(const Vector3 &o) const
     {
         return x * o.x + y * o.y + z * o.z;
@@ -77,22 +76,22 @@ struct Vector3
     // (src/Core/0x..._Vector3_*.cpp) compiles to:
     static float Magnitude(const Vector3 &v); // 0x00451990
     static Vector3 *Cross(Vector3 *out, const Vector3 *a,
-                          const Vector3 *b);                 // 0x00451AF0 (plain ret; returns out in eax)
-    void *FromHomogeneous(void *v);                          // 0x004CB4D0
-    void *FromVector4Homogeneous(void *v);                   // 0x004D45A0
-    static Math::Vector4f *DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s);  // 0x004D47E0
-    static void *Scale3(void *out, const float *v, float s); // 0x008D8B00
+                          const Vector3 *b); // 0x00451AF0 (plain ret; returns out in eax)
+    void *FromHomogeneous(void *v);          // 0x004CB4D0
+    void *FromVector4Homogeneous(void *v);   // 0x004D45A0
+    static Math::Vector4f *DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s); // 0x004D47E0
+    static void *Scale3(void *out, const float *v, float s);                                    // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps
     // (CCCreature::UpdateTerrainTilt 0x006A7520: the result temporaries share the
     // slots of dead locals, which an explicit out cannot reproduce)
-    static Math::Vector4f __cdecl Scale3(const float *v, float s);    // 0x008D8B00
-    static Math::Vector4f __cdecl Scale3(const Vector3f &v, float s); // 0x008D8B00
-    static float __cdecl Dot3(const float *a, const float *b);        // 0x008D8B60
-    static Math::Vector4f *FromSpherical(Math::Vector4f *out, float r, float a, float b); // 0x004D4990
-    static Math::Vector4f *FromSphericalVector(Math::Vector4f *out, const Math::Vector4f *v);           // 0x004D4A10
-    static Vector3f __cdecl ToSpherical(const Math::Vector4f *v);     // 0x004D4A40
-    static float __cdecl AngleBetweenUnit(void *a, void *b);          // 0x004D4B80
-    static float AngleBetweenUnitDegrees(void *a, void *b);           // 0x004D4BF0
+    static Math::Vector4f __cdecl Scale3(const float *v, float s);                            // 0x008D8B00
+    static Math::Vector4f __cdecl Scale3(const Vector3f &v, float s);                         // 0x008D8B00
+    static float __cdecl Dot3(const float *a, const float *b);                                // 0x008D8B60
+    static Math::Vector4f *FromSpherical(Math::Vector4f *out, float r, float a, float b);     // 0x004D4990
+    static Math::Vector4f *FromSphericalVector(Math::Vector4f *out, const Math::Vector4f *v); // 0x004D4A10
+    static Vector3f __cdecl ToSpherical(const Math::Vector4f *v);                             // 0x004D4A40
+    static float __cdecl AngleBetweenUnit(void *a, void *b);                                  // 0x004D4B80
+    static float AngleBetweenUnitDegrees(void *a, void *b);                                   // 0x004D4BF0
     static float __cdecl AngleBetweenRadians(const void *a,
                                              const void *b);       // 0x004D4C20
     static float AngleBetween(const Vector3 *a, const Vector3 *b); // 0x004D4C90

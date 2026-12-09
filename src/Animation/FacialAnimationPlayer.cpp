@@ -9,7 +9,10 @@
 #include "SoundEventInstance.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Quaternion.h"
-namespace ECBase { class ECString; }
+namespace ECBase
+{
+class ECString;
+}
 
 namespace
 {
@@ -372,15 +375,13 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
     {
         if (poseStore != 0)
         {
-            PoseWeights *weights =
-                poseStore->GetOrCreateVector4ArrayParameter(poseStoreKey);
+            PoseWeights *weights = poseStore->GetOrCreateVector4ArrayParameter(poseStoreKey);
             if (weights != 0)
             {
                 if (weights->size() < 2)
                 {
                     weights->Resize(2, Math::VectorUA4f(Math::Float4::Zero()));
-                    weights = poseStore->SetVector4ArrayParameter(&poseStoreKey,
-                                                                                                      weights);
+                    weights = poseStore->SetVector4ArrayParameter(&poseStoreKey, weights);
                 }
                 if (resetPose)
                 {
@@ -495,8 +496,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 if (weight > 0.0f && PoseAt(poses, i)->level >= fadeOutLevel)
                 {
                     Math::Vector4f fadePos;
-                    reinterpret_cast<Vector3 *>(&fadePos)->CopyXYZ(
-                        &(poses).At(i)->fadePositionX);
+                    fadePos.CopyXYZ(&(poses).At(i)->fadePositionX);
                     Math::Vector4f scaledPos(fadePos.x * weight, fadePos.y * weight, fadePos.z * weight);
                     position.v = _mm_add_ps(position.v, scaledPos.v);
 
@@ -505,14 +505,13 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                     Quaternion *q = Quaternion::Multiply(
                         &mulOut, rotation,
                         *Quaternion::Slerp(&slerpOut, reinterpret_cast<const Quaternion *>(Math::VectorUA4f::UnitW()),
-                                           reinterpret_cast<const Quaternion *>(
-                                               &(poses).At(i)->fadeRotationX),
+                                           reinterpret_cast<const Quaternion *>(&(poses).At(i)->fadeRotationX),
                                            weight));
                     rotation = *q;
 
                     Math::Vector4f fadeScale;
                     float *fs = &(poses).At(i)->fadeScaleX;
-                    reinterpret_cast<Vector3 *>(&fadeScale)->CopyXYZ(fs);
+                    fadeScale.CopyXYZ(fs);
                     Math::Vector4f scaledScale(fadeScale.x * weight, fadeScale.y * weight, fadeScale.z * weight);
                     scaling.v = _mm_add_ps(scaling.v, scaledScale.v);
                 }
@@ -753,7 +752,8 @@ found:
 }
 
 // FUNCTION: 0x00850BB0
-bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(ECBase::ECString *animArg, ECBase::ECString *groupArg, double time, int level)
+bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(ECBase::ECString *animArg, ECBase::ECString *groupArg,
+                                                           double time, int level)
 {
     const ECBase::ECString &anim = *animArg;
     const ECBase::ECString &group = *groupArg;

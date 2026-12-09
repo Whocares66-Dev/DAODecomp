@@ -44,10 +44,6 @@ typename ECBase::ECHashMap<K, V, P>::Cursor ECBase::ECHashMap<K, V, P>::FindCurs
     return r;
 }
 
-
-
-
-
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/Event.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
@@ -94,10 +90,6 @@ template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::Get
 {
     return name;
 }
-
-
-
-
 
 // FUNCTION: 0x00571570
 int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(Object *arg)
@@ -198,8 +190,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::Ve
     unsigned n = children.size();
     for (unsigned i = 0; i < n; i++)
     {
-        children[i]->ComputeBindMatrices(*reinterpret_cast<const Math::VectorUA4f *>(&local_80),
-                                         position);
+        children[i]->ComputeBindMatrices(*reinterpret_cast<const Math::VectorUA4f *>(&local_80), position);
     }
 }
 
@@ -406,7 +397,8 @@ void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, O
 }
 
 // FUNCTION: 0x00572230
-void GraphicsStructures::ObjectNodeBlueprint::InitNode(Object *owner, void *, ObjectNode *node, Graphics::GraphicsDriver *)
+void GraphicsStructures::ObjectNodeBlueprint::InitNode(Object *owner, void *, ObjectNode *node,
+                                                       Graphics::GraphicsDriver *)
 {
     node->localRotation.x = rotation.x;
     node->localRotation.y = rotation.y;
@@ -418,7 +410,6 @@ void GraphicsStructures::ObjectNodeBlueprint::InitNode(Object *owner, void *, Ob
     node->instantiated = 0;
     BindExportValues(owner, node);
 }
-
 
 // FUNCTION: 0x00572290
 void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, const void *weights, char apply)
@@ -444,7 +435,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
             if (node)
             {
                 Math::Vector4f base;
-                reinterpret_cast<Vector3 *>(&base)->CopyXYZ(&sum);
+                base.CopyXYZ(&sum);
                 Math::Vector4f diff;
                 diff.v = _mm_sub_ps(node->translation.v, translation.v);
                 float factor = modelWeights[i].weight;

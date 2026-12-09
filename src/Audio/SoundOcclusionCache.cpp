@@ -143,11 +143,10 @@ unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue
             else if (static_cast<bool>((flags >> 5) & 1))
             {
                 Math::Vector4f position;
-                Vector3 &pos = *reinterpret_cast<Vector3 *>(&position);
                 float xyz[] = {hit.point.x, hit.point.y, hit.point.z};
                 bool duplicate = false;
-                pos.CopyXYZ(xyz);
-                factor = pos.Dot(pos);
+                position.CopyXYZ(xyz);
+                factor = position.x * position.x + position.y * position.y + position.z * position.z;
                 factor = sqrtf(factor);
                 for (unsigned j = 0; j < distances.size(); ++j)
                 {

@@ -277,10 +277,6 @@ typename ECBase::ECHashMap<K, V, P>::Cursor ECBase::ECHashMap<K, V, P>::FindCurs
     return r;
 }
 
-
-
-
-
 // Vector components accumulate by node name and then by material parameter name.
 typedef ECBase::ECDynArray<Math::VectorUA4f> ParameterArray;
 
@@ -501,7 +497,8 @@ Gff4::FlatRef *Gff4::FlatRef::GetStructListElement(FlatRef *out, unsigned int in
 }
 
 // FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt
-template <> inline __declspec(noinline) Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
+template <>
+inline __declspec(noinline) Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
 }
@@ -577,8 +574,7 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
             ECBase::ECString *name = names->GetName(TextureParameterKey(m, it));
             if (!remove && TextureParameterValue(m, it).target)
                 instance->SetTextureParameter(
-                    *name,
-                    TexManager::TextureManager::Get()->FindNameByTexture(TextureParameterValue(m, it)));
+                    *name, TexManager::TextureManager::Get()->FindNameByTexture(TextureParameterValue(m, it)));
             else
                 instance->RemoveTextureParameter(name);
         }
@@ -876,7 +872,8 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                     if (textures.entries.size())
                         for (BeginXmlTextureParameters(textures, it); it.valid; NextXmlTextureParameter(textures, it))
                         {
-                            const ECBase::ECString &key = *(Graphics::MaterialParameterNames::Get()->GetName(XmlTextureParameterKey(textures, it)));
+                            const ECBase::ECString &key = *(
+                                Graphics::MaterialParameterNames::Get()->GetName(XmlTextureParameterKey(textures, it)));
                             const ECBase::ECString &resource = TexManager::TextureManager::Get()->FindNameByTexture(
                                 XmlTextureParameterValue(textures, it));
                             if (resource.length())
@@ -895,7 +892,8 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                     if (arrays.entries.size())
                         for (BeginConstMap(arrays, it); it.valid; NextConstMap(arrays, it))
                         {
-                            const ECBase::ECString &key = *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(arrays, it)));
+                            const ECBase::ECString &key =
+                                *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(arrays, it)));
                             VectorParameterArray &value = const_cast<VectorParameterArray &>(ValueConstMap(arrays, it));
                             WriteMorphXmlText(
                                 WriteMorphXmlText(stream, "\t<vector4farray Name=\"")->ResetWideStringStream(key),
@@ -937,7 +935,8 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                     if (vectors.entries.size())
                         for (BeginConstMap(vectors, it); it.valid; NextConstMap(vectors, it))
                         {
-                            const ECBase::ECString &key = *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(vectors, it)));
+                            const ECBase::ECString &key =
+                                *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(vectors, it)));
                             const Math::Float4 &value = ValueConstMap(vectors, it);
                             WriteMorphXmlText(
                                 WriteMorphXmlText(stream, "\t<vector4f Name=\"")->ResetWideStringStream(key),
@@ -958,7 +957,8 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                     if (floats.entries.size())
                         for (BeginConstMap(floats, it); it.valid; NextConstMap(floats, it))
                         {
-                            const ECBase::ECString &key = *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(floats, it)));
+                            const ECBase::ECString &key =
+                                *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(floats, it)));
                             const float &value = ValueConstMap(floats, it);
                             WriteMorphXmlText(
                                 WriteMorphXmlFloatRef(
@@ -1124,7 +1124,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     ref->SetStringField(2, &name);
     // SetVector4Field copies 16 aligned bytes. CopyXYZ writes only x, y and z.
     Math::Vector4f position;
-    reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&translation);
+    position.CopyXYZ(&translation);
     {
         Gff4::TemplateView view;
         ref->SetVector4Field(ref->GetTemplateView(&view)->FindFieldById(4), &position.x);
@@ -1633,8 +1633,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *s
             ParameterArray &array = inner.GetValue(parameterCursor);
             if (array.InlineSize() == 1)
                 node.material->SetVector4Parameter(
-                    const_cast<ECBase::ECString *>(&ParameterName(inner, parameterCursor)),
-                    array[0]);
+                    const_cast<ECBase::ECString *>(&ParameterName(inner, parameterCursor)), array[0]);
             else
                 node.material->SetVector4ArrayParameter(
                     const_cast<ECBase::ECString *>(&ParameterName(inner, parameterCursor)), &array);

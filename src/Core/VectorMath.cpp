@@ -19,7 +19,7 @@
 
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580
-float *Vector3::CopyXYZ(const void *src)
+float *Math::Vector4f::CopyXYZ(const void *src)
 {
     const float *s = (const float *)src;
     x = s[0];
