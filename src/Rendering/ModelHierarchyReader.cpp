@@ -566,27 +566,6 @@ namespace GraphicsStructures
 bool __stdcall ReadAgeMapElement(Gff4::StructReader *reader, AgeMapKey *element);
 
 } // namespace GraphicsStructures
-template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &value)
-{
-    std::vector<unsigned int>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-    {
-        return -1;
-    }
-    return (it - this->begin());
-}
-
-template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
-{
-    int index = IndexOf(value);
-    if (index != -1)
-    {
-        return index;
-    }
-    int result = this->RawFirst() == 0 ? 0 : (this->RawLast() - this->RawFirst());
-    this->push_back(value);
-    return result;
-}
 
 // FUNCTION: 0x0058D0A0
 bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructReader *reader, AgeMapKey *element)
