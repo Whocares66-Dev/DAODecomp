@@ -189,10 +189,7 @@ unsigned int D3DDriver::GetPrimitiveCount(unsigned int count, unsigned int primi
 
 // FUNCTION: 0x00868140 Graphics::GraphicsDriver::~GraphicsDriver
 // FUNCTION: 0x00868150 Graphics::GraphicsDriver::LoadMeshFromXFile
-// FUNCTION: 0x00868180
-inline Graphics::SwapChain::~SwapChain()
-{
-}
+// FUNCTION: 0x00868180 Graphics::SwapChain::~SwapChain
 
 // From src/Rendering/0x00865230_D3DDriver_GetFormatColorBits.cpp
 
