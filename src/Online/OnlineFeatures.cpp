@@ -811,11 +811,7 @@ void OnlineFeatures::ApplyAddInChanges(int unused)
     mgr->ApplyChanges();
 }
 
-// FUNCTION: 0x00474E10
-inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
-{
-    *(unsigned int *)((unsigned char *)this->data + offset) = *value;
-}
+// FUNCTION: 0x00474E10 Gff4::Block::WriteUint32
 
 // FUNCTION: 0x00474E30 ATL::AtlConvAllocMemory<char>
 
