@@ -7922,7 +7922,7 @@ void CCCreature::ApplySavedPortraitSettings()
 
 // From src/Game/0x006ADCF0_CCCreature_SteerDrive.cpp
 // FUNCTION: 0x006ADCF0
-void CCCreature::SteerDrive(float heading, float a, float b, unsigned int flag)
+void CCCreature::SteerDrive(float heading, float a, float b, bool flag)
 {
     float d = Angle::Wrap(Vector3::ToAngle(*(Vector3 *)&orientation), 0.0f, 360.0f) - heading;
     if (fabsf(d) > 90.0f)
@@ -7954,16 +7954,11 @@ void CCCreature::SteerDrive(float heading, float a, float b, unsigned int flag)
         arr->SetFloat(0, heading);
         arr->SetFloat(1, a);
         arr->SetFloat(2, b);
-        arr->SetFlag(1, static_cast<unsigned char>(flag));
+        arr->SetFlag(1, flag);
         arr->SetFlag(2, 1);
         return;
     }
-    union {
-        int i;
-        bool b;
-    } flagVal;
-    flagVal.i = flag;
-    QueueDriveCommand(heading, a, b, flagVal.b);
+    QueueDriveCommand(heading, a, b, flag);
 }
 
 // From src/Game/0x006ADE40_CCCreature_TurnToAngle.cpp

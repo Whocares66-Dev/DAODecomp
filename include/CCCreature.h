@@ -610,7 +610,7 @@ class CCCreature : public CCObject, public ItemPossessor
     static Messages::ClassInfo s_classInfo;
     static Messages::ClassInfo *StaticClassInfo(); // 0x0069F930
     void SteerDrive(float heading, float a, float b,
-                    unsigned int flag);                 // 0x006ADCF0
+                    bool flag);                         // 0x006ADCF0
     void StopAllSounds();                               // 0x0069E590
     void StopMovement(bool setStopping);                // 0x006A9430
     bool SwingIsMainHand(AnimEvent *event);                  // 0x0069E690
