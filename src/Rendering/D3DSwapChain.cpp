@@ -22,10 +22,6 @@
 extern const unsigned int DAT_00AF0448;
 extern const unsigned int DAT_00AF0458;
 
-inline Graphics::SwapChain::~SwapChain()
-{
-}
-
 namespace D3DDriver
 {
 int NextPowerOfTwo(int n);

@@ -1505,3 +1505,24 @@ Each site below matched only through a `volatile` or `_ReadWriteBarrier`; the pl
   (GFxTextFormat::Merge 0x009A0EE0); PathsIterator::PathsIterator 0x00947220 is one `lea` operand order from plain
   (stream constructor in the initializer list, `Stream.ReadU8/ReadU16/ReadUInt4`, a `Skip(n)` inline whose store
   through the stream keeps `PathFlags` reloaded, `FillBase = LineBase = 0`).
+
+## Per-unit copies of one inline, read from the exe (round tc20, 2026-12-08)
+
+- **An element destructor the unit cannot see changes every `std::vector<T>` member that destroys elements.**
+  `D3DDriver::ShaderParameter::~ShaderParameter` was declared in its header and defined inline only in the two
+  shader units; ShaderConstantTable's instances of `vector<ShaderParameter>::_Insert_n`, `erase`, `resize`,
+  `_Uninit_copy` and `_Uninit_fill_n` were 441, 85, 31, 36 and 34 bytes off the exe. With the body in the class
+  all five equal the exe (and the member destructors it runs, `~ECDynArray<unsigned char>` and
+  `~ECDynArray<ShaderMember>`, are emitted and equal too), and no annotated function of the header's 13 includers
+  changes. So an unannotated STL instance that differs around its destroy loops points at the element type's
+  destructor being an inline that unit did not see.
+- **`template <> inline void std::vector<void *>::_Tidy() throw()` in a unit can be standing in for nothing.**
+  SubmissionGroup.cpp and SubmissionQueueProgram.cpp each carried it; without either, both units keep every
+  status (including the named copy 0x0046C760) and every unannotated body. Delete such a specialization and
+  measure before keeping it.
+- **Where the exe keeps an inline's one copy says which unit defined it.** Plots::GetPlotGuid 0x0075C390,
+  GetPlotTemplateResRef 0x0075C3E0 and GetPlotEntryType 0x0075C510 lie among Plots' functions in that file's
+  definition order, the object has no call to them, and all ten calls plus the expanded uses (GetPlotGuidByResRef
+  0x0075CB30 reads field 3 through GetPlotStruct in line) are in the next run. A header inline is listed where its
+  header is included, so it would not sit between those functions; an inline defined at that place in the unit of
+  its callers would. Such a copy is evidence about the unit's extent, not a reason for a header body.

@@ -85,12 +85,6 @@ void *GraphicsStructures::ExportValue::GetValuePointer()
     }
 }
 
-// folded in the exe with Stub::GetDword_0x20 (0x009601A0)
-template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::GetName() const
-{
-    return name;
-}
-
 // FUNCTION: 0x00571570
 int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(Object *arg)
 {
