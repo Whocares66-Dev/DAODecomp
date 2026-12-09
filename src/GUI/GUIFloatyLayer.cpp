@@ -48,9 +48,7 @@ void GUI::GUIFloatyLayer::OnShow()
     ECBase::ECDynArray<unsigned int> ids(area->objectIds);
     for (unsigned int i = 0; i < ids.InlineSize(); ++i)
     {
-        const unsigned int *id = &ids.RawFirstRef()[i];
-        _ReadBarrier();
-        CCObject *object = g_clientExoApp->GetObjectById(*id);
+        CCObject *object = g_clientExoApp->GetObjectById(ids[i]);
         if (object != 0)
         {
             object->UpdatePlotMarker();
