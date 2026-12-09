@@ -44,6 +44,11 @@ REAL_NAMES = {
     "include/Renderer/GraphicsCommandRing.h": {"pendingCommands"},  # InterlockedIncrement/Decrement operand
     "src/ThirdParty_Scaleform/GThreadsWin32.cpp": {"pRunningThreads"},
     "src/ThirdParty_DirtySDK/DirtyNetWin.cpp": {"thread", "life"},   # receive-thread life flag (and its pointer)
+    # every access in the exe is a separate store or reload: WeightTween::Update 0x008151F0 reloads it twice per
+    # pass of its curve search with only stack stores between (plain: 490 bytes off)
+    "include/Animation/WeightTween.h": {"elapsedSeconds"},
+    # QueryTextureFilterSupport 0x0086B560 ors it three separate times (plain folds them into one or: 108 bytes off)
+    "include/D3DDriver/D3DGraphicsDriver.h": {"unsupportedFilterFlags2"},
 }
 BARRIER = re.compile(r"\b(_ReadWriteBarrier|_ReadBarrier|_WriteBarrier)\s*\(\s*(void)?\s*\)")
 VOLATILE = re.compile(r"\bvolatile\b")
