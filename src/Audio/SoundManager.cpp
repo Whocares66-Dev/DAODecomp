@@ -3054,14 +3054,14 @@ void MusicController::UpdateDucks()
             SoundManager::Get()->PlayOneShot(&name, 0, false, 0);
         }
         {
-            const ECBase::ECString &name = ECBase::ECString(L"audio_categories/ducking/OnExploreMusic");
-            SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&name));
+            ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
+            SoundManager::Get()->StopByPath(&name);
         }
         goto checkplaying;
     }
     {
-        const ECBase::ECString &name = ECBase::ECString(L"audio_categories/ducking/OnCombatMusic");
-        SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&name));
+        ECBase::ECString name(L"audio_categories/ducking/OnCombatMusic");
+        SoundManager::Get()->StopByPath(&name);
     }
     {
         ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
@@ -3071,12 +3071,12 @@ checkplaying:
     if (playing)
         goto store;
 both: {
-    const ECBase::ECString &name = ECBase::ECString(L"audio_categories/ducking/OnCombatMusic");
-    SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&name));
+    ECBase::ECString name(L"audio_categories/ducking/OnCombatMusic");
+    SoundManager::Get()->StopByPath(&name);
 }
     {
-        const ECBase::ECString &name = ECBase::ECString(L"audio_categories/ducking/OnExploreMusic");
-        SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&name));
+        ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
+        SoundManager::Get()->StopByPath(&name);
     }
 store:
     seenTrack = track;
