@@ -21,4 +21,12 @@ class GRendererNode
         proot->pNext->pPrev = this;
         proot->pNext = this;
     }
+
+    void RemoveNode()
+    {
+        pPrev->pNext = pNext;
+        pNext->pPrev = pPrev;
+        pPrev = 0;
+        pNext = 0;
+    }
 };
