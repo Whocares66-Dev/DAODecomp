@@ -115,9 +115,7 @@ bool DirectorySource::ListNames(NameList *out, ECBase::ECString *type, unsigned 
         for (; ok == true && i < count;)
         {
             ECBase::ECString *child = &children[i];
-            // ResMan's legacy declaration represents this flag as a full stack
-            // argument.
-            ok &= Manager()->ListNames(out, child, type, *reinterpret_cast<void **>(&loaded), &g_emptyString);
+            ok &= Manager()->ListNames(out, child, type, loaded, &g_emptyString);
             ++i;
         }
     }
