@@ -68,4 +68,7 @@
 # 0x007C0480 ForScript_PreloadCharGen also matches (1595 bytes) after separating diagnostics from GUIPaperdoll.h.
 # 0x00845D80 TextureManager::Load swapped two loads after the shared header cleanup. Removing its unused
 # CClientOptions.h include restored all 1751 bytes.
-# Still differ: 0x004678F0 (6 bytes), 0x00A289C0 (6 bytes).
+# 0x00A289C0 TreeInstanceArray::Resize matches after correcting the unaligned math declarations.
+# 0x007C0480 shifted by 4 bytes during that change. Grouping and sorting the includes in
+# GUIPaperdollScene.cpp restores all 1595 bytes without adding declarations for the count.
+# Still differs: 0x004678F0 (6 bytes).

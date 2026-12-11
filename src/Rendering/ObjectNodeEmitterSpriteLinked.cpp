@@ -310,28 +310,13 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *
     }
 }
 
-static __forceinline unsigned PackLinkedColor(const Math::Float4 &color)
+static __forceinline unsigned PackLinkedColor(const Math::PointUA4f &color)
 {
     unsigned alpha = DAO_FloatToInt(color.w);
     unsigned red = DAO_FloatToInt(color.x);
     unsigned green = DAO_FloatToInt(color.y);
     unsigned blue = DAO_FloatToInt(color.z);
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
-}
-
-static __forceinline Math::Vector4f &AsColorVec4(Math::Float4 &v)
-{
-    return reinterpret_cast<Math::Vector4f &>(v);
-}
-
-static __forceinline Math::PointUA4f &AsColorPoint(Math::Float4 &v)
-{
-    return reinterpret_cast<Math::PointUA4f &>(v);
-}
-
-static __forceinline void AssignLinkedColor(Math::Float4 &dst, const Math::Float4 &src)
-{
-    memcpy(&dst, &src, sizeof(dst));
 }
 
 static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
@@ -386,15 +371,11 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 static_cast<ParticleVertexStandard *>(g_particleStandardVertexPool->Allocate(&quads, &base));
             if (vertices)
             {
-                Math::Float4 colour;
-                colour.x = 0.0f;
-                colour.y = 0.0f;
-                colour.z = 0.0f;
-                colour.w = 0.0f;
+                Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
                 Vector3f currentPosition(0.0f, 0.0f, 0.0f);
                 T *first = &particles[ringHead];
                 float scaleX, scaleY;
-                emitterBlueprint->EvaluateAgeMap(AsColorPoint(colour), &scaleX, &scaleY, &emitterBlueprint->ageMap,
+                emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap,
                                                  first->GetPercentLifeElapsed(), params.ageMapColorMultiplier,
                                                  params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier,
                                                  first->scale);
@@ -403,8 +384,8 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 Vector3f up;
                 up.simd = ScaleAxis(first->axisB, scaleY);
                 colour.w = colour.w * alpha;
-                AsColorVec4(colour).Saturate();
-                AssignLinkedColor(colour, AsColorVec4(colour).Scaled(255.0f));
+                colour.Saturate();
+                colour = colour.Scaled(255.0f);
                 unsigned int packed = PackLinkedColor(colour);
                 drawBatch->SetStartIndex(0);
                 drawBatch->SetFirstVertex(base);
@@ -448,10 +429,10 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                             up.simd = ScaleAxis(unit->v, width);
                             currentPosition.simd = next->position;
                             emitterBlueprint->EvaluateAgeMap(
-                                AsColorPoint(colour), &scaleX, &scaleY, &emitterBlueprint->ageMap,
-                                next->GetPercentLifeElapsed(), params.ageMapColorMultiplier,
-                                params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, next->scale);
-                            AssignLinkedColor(colour, AsColorVec4(colour).Scaled(255.0f));
+                                colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, next->GetPercentLifeElapsed(),
+                                params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
+                                params.ageMapScaleYMultiplier, next->scale);
+                            colour = colour.Scaled(255.0f);
                             packed = PackLinkedColor(colour);
                         }
                         else

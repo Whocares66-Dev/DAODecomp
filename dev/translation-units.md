@@ -337,7 +337,12 @@ accordingly; as an `extern` the same source keeps them in program order.
   `EmitterParameters`'s constructor, `Splat::Splat`, `EmitterUpdateTask::Execute`); `SpawnVolumeSphere.cpp` and
   `EmitterParameters.cpp` are gone. `RandomUnitFloat` is `inline` there: `SpawnVolumeSphere::Sample` expands it and
   `ComputeSpawnCount` calls it, which emits the out-of-line copy the other objects call. Functions before 0x0053DEF0
-  (`ObjectNodeEmitter.cpp`) are not proven to belong to it. The spawn-volume samples that copy the state into a local
+  (`ObjectNodeEmitter.cpp`) are not proven to belong to it. The annotation for `Math::PointUA4f::Scaled`
+  (0x0053DEC0) is in `AgeMapKey.cpp` because `FillSplats` calls it at 0x0054025D and emits the shared COMDAT.
+  This does not establish an earlier boundary for the file. The sprite and animation units also use the header
+  definition. In particular, VC8 needs to see the body when compiling `SampleVector4Track` (0x00811B20)
+  to reproduce the stack layout for the two returned values at 0x00811B93 and 0x00811BBB.
+  The spawn-volume samples that copy the state into a local
   (`unsigned st = g_randomState; ... g_randomState = st;`) keep that form: the exe holds the state in a register across
   out-of-line calls, which VC8 does not do for a global, static or not.
 

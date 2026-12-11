@@ -5,7 +5,7 @@
 #include <limits>
 #include <math.h>
 #include "dao_vc8_intrin.h"
-#include "Math/Float4.h"
+#include "Math/PointUA4f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include <windows.h>
@@ -49,15 +49,6 @@ namespace TexManager
 unsigned int *g_threadLoadingSlots[2] = {(&g_graphicsThreadId), &g_streamingThreadId};
 bool g_asyncLoadingEnabled;
 bool g_texturePoolEnabled;
-
-// VC8 passes the manager in ecx and this one-word handle reference on the
-// stack.
-struct TextureReference
-{
-    TextureManager::TexturePtr *handle;
-};
-
-void __fastcall ColorizeMipLevels(TextureManager *manager, TextureReference texture);
 
 Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                                      const DDSFormat *, int);
@@ -161,28 +152,6 @@ struct DDSFileHeader;
 typedef TexManager::TextureManager::TexturePtr SSP;
 
 typedef TexManager::TextureManager::TextureMap TextureMap;
-
-template <> __declspec(noinline) void TextureMap::Map::_Mybase::const_iterator::_Inc()
-{
-    _SCL_SECURE_VALIDATE(this->_Mycont != NULL);
-    if (_Isnil(_Ptr))
-    {
-        _SCL_SECURE_OUT_OF_RANGE;
-    }
-    else if (!_Isnil(_Right(_Ptr)))
-    {
-        _Ptr = _Min(_Right(_Ptr));
-    }
-    else
-    {
-        _Nodeptr parent;
-        while (!_Isnil(parent = _Parent(_Ptr)) && _Ptr == _Right(parent))
-        {
-            _Ptr = parent;
-        }
-        _Ptr = parent;
-    }
-}
 
 // FUNCTION: 0x00569130
 template <> inline __declspec(noinline) bool SSP::operator==(const SSP &other) const
@@ -363,32 +332,20 @@ int TexManager::TextureManager::GetImageFormat(const ECBase::ECString *wpath)
     return result;
 }
 
-static inline Math::Vector4f *AsVec4(Math::Float4 *p)
-{
-    return reinterpret_cast<Math::Vector4f *>(p);
-}
-
 // FUNCTION: 0x00845190
-void __fastcall TexManager::ColorizeMipLevels(TextureManager *, TextureReference reference)
+void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
 {
     Graphics::Texture2D *tex;
-    DimensionsResult dims = Dimensions(reference.handle);
+    DimensionsResult dims = Dimensions(&texture);
     int w = dims.w, h = dims.h;
-    int levels = (int)GetInternal(reference.handle)->GetLevels();
-    Math::Float4 c[2];
-    c[0].x = 0.0f;
+    int levels = (int)GetInternal(&texture)->GetLevels();
+    Math::PointUA4f low(0.0f, 255.0f, 0.0f, 255.0f);
+    Math::PointUA4f high(255.0f, 0.0f, 0.0f, 255.0f);
     int count, mipH;
     Product(h, w, count, mipH);
-    c[0].y = 255.0f;
-    c[0].z = 0.0f;
-    c[0].w = 255.0f;
-    c[1].x = 255.0f;
-    c[1].y = 0.0f;
-    c[1].z = 0.0f;
-    c[1].w = 255.0f;
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     tex = dev->CreateTexture2D(w, h, levels, 0, 3, 1);
-    reference.handle->Get()->ReleaseNative();
+    texture.Get()->ReleaseNative();
     if (levels == 0)
     {
         levels = 1;
@@ -414,11 +371,7 @@ void __fastcall TexManager::ColorizeMipLevels(TextureManager *, TextureReference
             t = sqrtf(t);
             t = sqrtf(t);
         }
-        Math::Float4 a;
-        Math::Float4 b;
-        Math::Float4 sum;
-        reinterpret_cast<Math::VectorUA4f *>(Math::Vector4f::Scaled_cdecl(AsVec4(&b), t, AsVec4(&c[1])))
-            ->Add(&sum, Math::Vector4f::Scaled_cdecl(AsVec4(&a), 1.0f - t, AsVec4(&c[0])));
+        Math::PointUA4f sum = Math::PointUA4f::Scaled_cdecl(t, high).Add(Math::PointUA4f::Scaled_cdecl(1.0f - t, low));
         unsigned int color = dev->PackColor(&sum.x);
         for (int k = 0; k < count; ++k)
         {
@@ -429,7 +382,7 @@ void __fastcall TexManager::ColorizeMipLevels(TextureManager *, TextureReference
         mipH = (mipH + 1) >> 1;
         count = w * mipH;
     }
-    reference.handle->Get()->SetNativeTexture(tex);
+    texture.Get()->SetNativeTexture(tex);
 }
 
 // FUNCTION: 0x008453F0
@@ -515,7 +468,7 @@ SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned 
         existingHandle->Get()->SetNativeTexture(r);
         if (r == 0)
         {
-            *existingHandle = (Graphics::Texture *)0;
+            *existingHandle = 0;
         }
         return *existingHandle;
     }
@@ -529,12 +482,12 @@ SSP TexManager::TextureManager::LoadTGA(const void *data, TexturePtr *existing, 
     if (existing == 0)
     {
         Graphics::Texture *texture = new Graphics::Texture();
-        Graphics::TextureInternal *native = CreateTextureFromTGA(const_cast<void *>(data), driver);
+        Graphics::TextureInternal *native = CreateTextureFromTGA(data, driver);
         texture->SetNativeTexture(native);
         return SSP(texture);
     }
     existing->Get()->ReleaseNative();
-    Graphics::TextureInternal *native = CreateTextureFromTGA(const_cast<void *>(data), driver);
+    Graphics::TextureInternal *native = CreateTextureFromTGA(data, driver);
     existing->Get()->SetNativeTexture(native);
     return *existing;
 }
@@ -573,27 +526,37 @@ SSP TexManager::TextureManager::LoadWithD3DX(const void *data, unsigned int size
 void TexManager::TextureManager::PruneTextureCache()
 {
     TexturePtr missing = FindCachedTexture(g_defaultMissingTextureName);
-    TextureMap::Iterator entry;
-    textures.Begin(entry);
-    while (entry.valid)
+    TextureMap::FindResult entry;
+    TextureMap::Map &items = textures.map;
+    if (items.size() != 0)
     {
-        TexturePtr &value = const_cast<TexturePtr &>(textures.Value(entry));
-        TextureMap::Iterator current;
-        current.it = entry.it;
-        current.valid = entry.valid;
-        textures.Next(entry);
+        entry.it = items.begin();
+        entry.found = true;
+    }
+    else
+        entry.found = false;
+    while (entry.found)
+    {
+        const TexturePtr &value = entry.found ? entry.it->second : textures.defaultValue;
+        TextureMap::FindResult current(entry.it, entry.found);
+        if (entry.found)
+        {
+            ++entry.it;
+            if (entry.it == items.end())
+                entry.found = false;
+        }
         if (value.target == 0)
         {
-            if (current.valid)
-                textures.map.erase(reinterpret_cast<TextureMap::Map::iterator &>(current.it));
+            if (current.found)
+                items.erase(current.it);
         }
         else if (value == missing)
         {
-            ECBase::ECString &name = current.valid ? const_cast<ECBase::ECString &>(current.it->first) : textures.name;
+            const ECBase::ECString &name = current.found ? current.it->first : textures.name;
             if (!name.EqualsNoCase(g_defaultMissingTextureName))
             {
-                if (current.valid)
-                    textures.map.erase(reinterpret_cast<TextureMap::Map::iterator &>(current.it));
+                if (current.found)
+                    items.erase(current.it);
             }
         }
     }
@@ -960,8 +923,7 @@ TexManager::TextureManager::TexturePtr TexManager::TextureManager::LoadTextureRe
     }
     if (flag74 == 1 && result.target)
     {
-        TextureReference ref = {&result};
-        TexManager::ColorizeMipLevels(this, ref);
+        ColorizeMipLevels(result);
     }
     return result;
 }

@@ -3,10 +3,17 @@
 // Object::BuildClipLists 0x0054D4B0, the array constructor 0x0054C9E0 push
 // 0x30). Element type INFERRED (dev/ANIMATION.md); Object::blendNodes (+0x208)
 // holds them.
+#include "Math/PointUA4f.h"
+
 namespace Animation
 {
 struct BlendNode
 {
+    __forceinline void SetVector4(const Math::PointUA4f &sampleValue)
+    {
+        memcpy(&vector4, &sampleValue, sizeof(sampleValue));
+    }
+
     // A 4-vector copied as four dwords (Animation::BlendTreeVector4 0x00544AB0).
     struct Vector4
     {

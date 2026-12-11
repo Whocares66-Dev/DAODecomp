@@ -23,8 +23,6 @@
 
 namespace Math
 {
-struct Float4;
-
 class Vector4f
 {
   public:
@@ -112,8 +110,6 @@ class Vector4f
                                            const Vector4f &b); // 0x004D4750
     static Vector4f *__cdecl DivideXYZ(Vector4f *out, const Vector4f *v,
                                        float s); // 0x004D4820
-    static Vector4f *__cdecl Scaled_cdecl(Vector4f *out, float scalar,
-                                          const Vector4f *v); // 0x00810F10
     static Vector4f *__cdecl Copy(Vector4f *dst,
                                   const Vector4f *src); // 0x008377B0
 
@@ -125,10 +121,7 @@ class Vector4f
     // vector they then use as one (movaps, a Vector4f parameter or return slot), from 12-byte data.
     float *CopyXYZ(const void *src);                               // 0x004D4580
     Vector4f *SetFromVector3W(const float *xyz, float w);          // 0x004D4E90
-    void Saturate();                                               // 0x0053DD70
-    Float4 Scaled(float s) const;                                  // 0x0053DEC0
     Vector4f *AddHomogeneous(const Vector4f *other);               // 0x00568D30
-    Vector4f *DividedByScalar(Vector4f *out, float divisor) const; // 0x00810ED0
     Vector4f *Add(Vector4f *result, const Vector4f *other) const;  // 0x00A38A20
 };
 

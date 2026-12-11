@@ -71,3 +71,7 @@ class HeadPreset
     ECBase::ECDynArray<Texture> textures;         // +0x50
 };
 } // namespace GUI
+
+// The copy constructor is defined in GUIPaperdollScene.cpp (0x007BDB90).
+template <>
+ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);

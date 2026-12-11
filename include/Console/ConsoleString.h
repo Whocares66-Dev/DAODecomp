@@ -1,36 +1,11 @@
 #pragma once
 // sizeof 0x3C (proven-class-sizes).
-#include <stddef.h>
+#include "Math/PointUA4f.h"
 #include "ECBase/ECString.h"
 
 namespace Console
 {
 extern const float s_lineFadeSeconds;
-
-// An RGBA line color, 0 to 255 per component, kept as the raw words the line copies (the exe builds two constant
-// ones as static data and copy-initializes the two line colors from them).
-struct ConsoleColorValue
-{
-    union {
-        float components[4];
-        int words[4];
-    };
-};
-
-class ConsoleColor : public ConsoleColorValue
-{
-  public:
-    ConsoleColor(const ConsoleColorValue &other)
-    {
-        words[0] = other.words[0];
-        words[1] = other.words[1];
-        words[2] = other.words[2];
-        words[3] = other.words[3];
-    }
-    ~ConsoleColor()
-    {
-    }
-};
 
 class ConsoleString
 {
@@ -47,14 +22,14 @@ class ConsoleString
     ConsoleString(const wchar_t *text, float timeToLive); // 0x008449B0
     void UpdateColor();                                   // 0x00844AA0
 
-    static ConsoleColor s_visibleColor;
-    static ConsoleColor s_fadedColor;
+    static Math::PointUA4f s_visibleColor;
+    static Math::PointUA4f s_fadedColor;
     static int s_nextId;
 
     ECBase::ECString str;   // +0x4
     float remainingSeconds; // +0x20
     float fadeSeconds;      // +0x24
-    ConsoleColorValue color; // +0x28
+    Math::PointUA4f color;  // +0x28
     int id;                 // +0x38
 };
 } // namespace Console

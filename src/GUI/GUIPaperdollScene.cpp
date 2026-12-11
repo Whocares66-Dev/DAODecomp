@@ -2,82 +2,81 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "GUI/GUIPaperdoll.h"
-#include "AnimModelLods.h"
-#include "CClientExoApp.h"
-#include "GameModeController.h"
-#include "LodManager.h"
-#include "PortraitSettings.h"
-#include "GUIPaperdollScene.h"
-
-extern LodManager g_lodManager;
-
-extern CClientExoApp *g_clientExoApp;
-
-ECBase::ECString g_paperCreatureTag(L"paperdoll"); // the paperdoll creatures' tag, built at startup (0x00AD2E70)
-
-namespace GraphicsStructures
-{
-class Object;
-
-} // namespace GraphicsStructures
-
-namespace GUI
-{
-void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructures::Object *, CCCreature *);
-
-} // namespace GUI
-using GUI::GUIPaperdoll;
-
-typedef GUI::GUIPaperdoll::CommandCreateCreature CommandCreateCreature;
-
 #include "AnimBaseWield.h"
-#include "CameraRig.h"
+#include "AnimModelLods.h"
+#include "CCItem.h"
 #include "CCModule.h"
 #include "CCWayPoint.h"
+#include "CClientExoApp.h"
+#include "CameraRig.h"
+#include "CharGen.h"
 #include "CharGenAssignAbilityMessage.h"
 #include "CharGenAssignAttributeMessage.h"
 #include "CharGenSelectBackgroundMessage.h"
 #include "CharGenSelectClassMessage.h"
 #include "CharGenSelectGenderMessage.h"
 #include "CharGenSelectRaceMessage.h"
+#include "CreatureProperty.h"
+#include "ECFileAccess/DirectoryEntry.h"
+#include "ECResMan/ReadRequest.h"
 #include "EclipseGame.h"
 #include "EquipmentChangedMessage.h"
-#include "Gff4/FieldIds.h"
-#include "GraphicsStructures/SceneCamera.h"
 #include "GUI/CharGenMorphConfig.h"
 #include "GUI/ComposeMorphTask.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUIPaperdollScene.h"
+#include "GameModeController.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/FlatListRef.h"
+#include "Gff4/FlatRef.h"
+#include "Gff4/TemplateView.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/SceneCamera.h"
 #include "GuiMovie.h"
+#include "ItemIteratorHandle.h"
 #include "LoadSeededCharactersMessage.h"
+#include "LockerUploadRequest.h"
+#include "LodManager.h"
 #include "MessageRegistry.h"
+#include "Messages/DataStream.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Multithreading/ThreadManager.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
 #include "PortraitRenderer.h"
+#include "PortraitSettings.h"
 #include "Renderer/Renderer.h"
 #include "RotatePaperdollCameraMessage.h"
 #include "RotatePaperdollLeftMessage.h"
 #include "RotatePaperdollRightMessage.h"
 #include "SaveGame.h"
+#include "ScriptVariableKey.h"
 #include "SetCameraPresetMessage.h"
 #include "SharedCharacterStage.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 #include "SmartData/TokenManager.h"
 #include "TexManager/TextureManager.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
 #include "UpdatePortraitMessage.h"
 #include "VfxManager.h"
 #include "WideStringStream.h"
-#include "ECFileAccess/DirectoryEntry.h"
-#include "Gff4/FlatListRef.h"
-#include "Gff4/FlatRef.h"
-#include "Gff4/TemplateView.h"
-#include "CharGen.h"
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Messages/DataStream.h"
+#include <tinyxml.h>
 #include <windows.h>
+
+extern LodManager g_lodManager;
+
+ECBase::ECString g_paperCreatureTag(L"paperdoll"); // the paperdoll creatures' tag, built at startup (0x00AD2E70)
+
+namespace GUI
+{
+void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructures::Object *, CCCreature *);
+
+} // namespace GUI
 
 // GUIPaperdollScene tuning constants in .rdata (0x00B217DC..0x00B217EC, then _EPSILON at 0x00B217F0). External
 // linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -91,16 +90,6 @@ extern const float kPaperdollCameraBlendSeconds = 4.0f;       // 0x00B217EC
 // GUIPaperdoll::BuildMorphRecipe, which loads it from memory.
 const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.001f;
 
-#include "ECResMan/ReadRequest.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "CCItem.h"
-#include "CreatureProperty.h"
-#include "ItemIteratorHandle.h"
-#include <tinyxml.h>
-#include "SmartData/IndexedPointerArrayTraits.h"
 __forceinline GraphicsStructures::Object *PaperdollModel(CCObject *c)
 {
     return static_cast<GraphicsStructures::Object *>(c->CCObject::GetCurrentModel());
@@ -111,21 +100,15 @@ inline void SetPlaceXYZVal(GraphicsStructures::Object *m, const Math::Vector4f &
     m->SetPlaceXYZ(&pos.x);
 }
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern CRules *g_rules;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern ECBase::ECString g_paperCreatureTag;
 
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s_pendingHeadMorph(0);
 
 ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
 
-Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature(
+Map<CCCreature *, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature(
     Multithreading::SynchSafePointer<GraphicsStructures::Morph>(0));
 
 Messages::ClassInfo EquipmentChangedMessage::s_classInfo = {-1, 0};
@@ -156,9 +139,6 @@ static inline ECBase::ECString *RimNameArgument(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
 }
-template <>
-ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
-
 static inline const ECBase::ECString *AsECStringPtr(const ECBase::ECString &s)
 {
     return &s;
@@ -374,8 +354,6 @@ static inline bool MatchesStoredId(unsigned int index, const unsigned int &id, u
 
 namespace GUI
 {
-class GUIPaperdoll;
-
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 
 } // namespace GUI
@@ -638,22 +616,6 @@ template <> inline ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::~ECDynArr
 
 using namespace GUI;
 
-namespace
-{
-template <class T> T ReadValueAt(void *data, unsigned int offset);
-
-template <> inline int ReadValueAt<int>(void *data, unsigned int offset)
-{
-    return static_cast<int>(Gff4::ReadDwordAt(data, offset));
-}
-
-template <> inline float ReadValueAt<float>(void *data, unsigned int offset)
-{
-    return Gff4::ReadFloat(data, offset);
-}
-
-} // namespace
-
 // FUNCTION: 0x007B1650 GUI::GUIPaperdoll::Command::~Command
 void ForceCommandDestructor(GUI::GUIPaperdoll::Command *c)
 {
@@ -814,7 +776,7 @@ void SetCameraPresetMessage::Read(Messages::DataStream *stream)
 // From
 // src/GUI/0x007B2070_GUI_GUIPaperdoll_CommandCreateCreature_CommandCreateCreature.cpp
 // FUNCTION: 0x007B2070
-CommandCreateCreature::CommandCreateCreature(int req, CCCreature *src, void *pd, bool a, bool b)
+GUI::GUIPaperdoll::CommandCreateCreature::CommandCreateCreature(int req, CCCreature *src, void *pd, bool a, bool b)
     : request(req), pendingCreature(0), source(src), paperdoll((GUIPaperdoll *)pd), flagA(a), flagB(b)
 {
     appearance.CopyFrom(src->appearance);
@@ -1187,7 +1149,6 @@ void UploadCharacterInfo(bool silent)
 
 } // namespace Online
 
-// The head-morph map's members, emitted for g_paperdollHeadMorphByCreature.
 // FUNCTION: 0x007B38A0
 void GUI::GUIPaperdoll::UpdateCamera(int preset)
 {
@@ -1455,7 +1416,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const SetCameraPresetMessage &msg)
     return true;
 }
 
-// FUNCTION: 0x007B49D0 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::GetOrDefault
+// FUNCTION: 0x007B49D0 Map<CCCreature *,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::GetOrDefault
 
 // FUNCTION: 0x007B4A60 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::IndexOf
 
@@ -1509,7 +1470,8 @@ static __forceinline void ReadUniqueInts(
         ECBase::ECDynArray<SmartData::Attribute<int> > *values = attr.GetValueAddress();
         for (unsigned i = 0; i < count; ++i)
         {
-            SmartData::Attribute<int> value(ReadValueAt<int>(list.data, offset + (i + 1) * sizeof(int)));
+            SmartData::Attribute<int> value(
+                static_cast<int>(Gff4::ReadDwordAt(list.data, offset + (i + 1) * sizeof(int))));
             if (values->IndexOf(value) != -1)
                 continue;
             values->push_back(value);
@@ -1532,7 +1494,7 @@ static __forceinline void ReadUniqueFloats(
         ECBase::ECDynArray<SmartData::Attribute<float> > *values = attr.GetValueAddress();
         for (unsigned i = 0; i < count; ++i)
         {
-            SmartData::Attribute<float> value(ReadValueAt<float>(list.data, offset + (i + 1) * sizeof(float)));
+            SmartData::Attribute<float> value(Gff4::ReadFloat(list.data, offset + (i + 1) * sizeof(float)));
             if (values->IndexOf(value) != -1)
                 continue;
             values->push_back(value);
@@ -2406,7 +2368,7 @@ void GUI::GUIPaperdoll::Setup()
     UpdateCamera(0);
 }
 
-// FUNCTION: 0x007BBC70 std::_Tree<std::_Tmap_traits<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> > >::erase
+// FUNCTION: 0x007BBC70 std::_Tree<std::_Tmap_traits<CCCreature *,Multithreading::SynchSafePointer<GraphicsStructures::Morph> > >::erase
 
 // FUNCTION: 0x007BBD40 MessageFactoryRegistry::RegisterText<SetCameraPresetMessage>
 
@@ -2472,17 +2434,14 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
                 }
                 Graphics::IBaseObject *obj = paperCreature.Get()->CCObject::GetCurrentModel();
                 GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(obj);
-                arg = (int)paperCreature.Get();
-                if (!(g_paperdollHeadMorphByCreature.GetOrDefault(*(unsigned int *)&arg) ==
-                      *model->GetMorphSafePointer()))
+                CCCreature *current = paperCreature.Get();
+                if (!(g_paperdollHeadMorphByCreature.GetOrDefault(current) == *model->GetMorphSafePointer()))
                 {
                     paperCreature.Get()->ResetVisualState();
                     model->ClearMorph();
-                    arg = (int)paperCreature.Get();
+                    current = paperCreature.Get();
                     CAppearance *appearance = paperCreature.Get()->appearance;
-                    appearance->morphRef =
-                        g_paperdollHeadMorphByCreature.GetOrDefault(
-                            *(unsigned int *)&arg);
+                    appearance->morphRef = g_paperdollHeadMorphByCreature.GetOrDefault(current);
                     paperCreature.Get()->SetAppearance(paperCreature.Get()->appearance, false, false, false);
                 }
                 else if (alreadySelected)
@@ -2672,9 +2631,9 @@ void GUI::GUIPaperdoll::RegisterMessageHandlers()
                           &GUI::GUIPaperdoll::HandleMessage>();
 }
 
-// FUNCTION: 0x007BD6C0 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Map
+// FUNCTION: 0x007BD6C0 Map<CCCreature *,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Map
 
-// FUNCTION: 0x007BD760 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::~Map
+// FUNCTION: 0x007BD760 Map<CCCreature *,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::~Map
 
 // FUNCTION: 0x007BD8F0
 void GUI::GUIPaperdoll::RegisterClass()
@@ -2685,7 +2644,7 @@ void GUI::GUIPaperdoll::RegisterClass()
     }
 }
 
-// FUNCTION: 0x007BD920 Map<unsigned int,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Insert
+// FUNCTION: 0x007BD920 Map<CCCreature *,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Insert
 
 // FUNCTION: 0x007BDB90
 template <>
@@ -3063,8 +3022,9 @@ void ForScript_PreloadCharGen()
             creature->SetModelLodLevel(0);
             creature->stats.Get()->SetBase(0x1b, (float)head, 0);
             creature->stats.Get()->SetBase(0x25, (float)skin, 0);
-            int varKey[2] = {0, 11};
-            creature->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)varKey, 1, 1, true);
+            ScriptVariableKey varKey;
+            varKey.mode = 11;
+            creature->scriptVariables.ForScript_SetLocalInt(&varKey, 1, 1, true);
             creature->SetAppearance(&appearance, 0, 0, 1);
             g_paperdollCreatures.push_back(creature);
             bool shared = (skin == 1 && race == 2) || (skin == 2 && race == 1);
@@ -3105,7 +3065,7 @@ void ForScript_PreloadCharGen()
                 Graphics::IBaseObject *m = creature->CCObject::GetCurrentModel();
                 GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(m);
                 model->SetFlagBits(0x2000);
-                g_paperdollHeadMorphByCreature.Insert(*(unsigned int *)&creature, *model->GetMorphSafePointer());
+                g_paperdollHeadMorphByCreature.Insert(creature, *model->GetMorphSafePointer());
             }
         }
     }

@@ -1384,14 +1384,6 @@ unsigned int GraphicsStructures::Object::vf20()
 
 namespace
 {
-struct ZeroPlainVec4
-{
-    float x, y, z, w;
-    ZeroPlainVec4() : x(0), y(0), z(0), w(0)
-    {
-    }
-};
-
 __declspec(align(16)) struct RawVec
 {
     float x, y, z, w;
@@ -1742,16 +1734,15 @@ void GraphicsStructures::ExportValue::BlendTreeRotation(void *output, ::Animatio
         CopyRotation(out, nodes[count - 1].rotation);
 }
 
-// From src/Animation/0x005448C0_Animation_AccumulateOverrideVector4.cpp
 // FUNCTION: 0x005448C0
-float GraphicsStructures::ExportValue::AccumulateOverrideVector4(void *outQuat, ::Animation::ClipContribution *layers,
+float GraphicsStructures::ExportValue::AccumulateOverrideVector4(Math::PointUA4f *out,
+                                                                 ::Animation::ClipContribution *layers,
                                                                  unsigned int count, ::Animation::TrackCursor *tracks,
                                                                  unsigned int base)
 {
-    ::Animation::BlendNode::Vector4 tmp;
-    ::Animation::BlendNode::Vector4 sample = *(::Animation::BlendNode::Vector4 *)GetNeutralVector4();
+    Math::PointUA4f sample = GetNeutralVector4();
     float total = 0.0f;
-    *(::Animation::BlendNode::Vector4 *)outQuat = *(::Animation::BlendNode::Vector4 *)GetNeutralVector4();
+    *out = GetNeutralVector4();
     for (unsigned int i = 0; i < count; i++)
     {
         unsigned int idx = layers[i].track;
@@ -1762,24 +1753,20 @@ float GraphicsStructures::ExportValue::AccumulateOverrideVector4(void *outQuat, 
             ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
-                ::Animation::BlendNode::Vector4 *pv = (::Animation::BlendNode::Vector4 *)keys->SampleVector4Track(
-                    &tmp, layers[i].time, &track->key, &layers[i]);
-                sample = *pv;
-                AccumulateWeightedVector4(outQuat, &sample, &total, weight);
+                sample = keys->SampleVector4Track(layers[i].time, &track->key, &layers[i]);
+                AccumulateWeightedVector4(out, &sample, &total, weight);
             }
         }
     }
     return total;
 }
 
-// From src/Animation/0x005449D0_Animation_ApplyAdditiveVector4.cpp
 // FUNCTION: 0x005449D0
-void GraphicsStructures::ExportValue::ApplyAdditiveVector4(void *out, ::Animation::ClipContribution *entries,
+void GraphicsStructures::ExportValue::ApplyAdditiveVector4(Math::PointUA4f *out, ::Animation::ClipContribution *entries,
                                                            unsigned int count, ::Animation::TrackCursor *tracks,
                                                            unsigned int base)
 {
-    ::Animation::BlendNode::Vector4 value = *(::Animation::BlendNode::Vector4 *)GetNeutralVector4();
-    int temp[4];
+    Math::PointUA4f value = GetNeutralVector4();
     for (unsigned int i = 0; i < count; i++)
     {
         float scale = entries[i].weight;
@@ -1789,50 +1776,48 @@ void GraphicsStructures::ExportValue::ApplyAdditiveVector4(void *out, ::Animatio
             ::Animation::KeyTrack *track = slot->keys;
             if (track != 0)
             {
-                value = *(::Animation::BlendNode::Vector4 *)track->SampleVector4Track(temp, entries[i].time, &slot->key,
-                                                                                      &entries[i]);
+                value = track->SampleVector4Track(entries[i].time, &slot->key, &entries[i]);
                 this->AddScaledVector4(out, &value, scale);
             }
         }
     }
 }
 
-// From src/Animation/0x00544AB0_Animation_BlendTreeVector4.cpp
 // FUNCTION: 0x00544AB0
-void GraphicsStructures::ExportValue::BlendTreeVector4(void *out, ::Animation::BlendNode *nodes, unsigned int count,
-                                                       ::Animation::TrackCursor *tracks, unsigned int base)
+void GraphicsStructures::ExportValue::BlendTreeVector4(Math::PointUA4f *out, ::Animation::BlendNode *nodes,
+                                                       unsigned int count, ::Animation::TrackCursor *tracks,
+                                                       unsigned int base)
 {
     typedef ::Animation::BlendNode::Vector4 Vector4;
-    ZeroPlainVec4 accum;
-    ZeroPlainVec4 v;
+    Math::PointUA4f accum(0, 0, 0, 0);
+    Math::PointUA4f v(0, 0, 0, 0);
     float total = 0.0f;
-    *(Vector4 *)out = *(Vector4 *)&x;
+    memcpy(out, &x, sizeof(Vector4));
     for (unsigned int i = 0; i < count; i++)
     {
         ::Animation::BlendNode *node = &nodes[i];
         if (node->childCount == 0)
         {
             ::Animation::TrackCursor *t = &tracks[node->track + base];
-            ::Animation::BlendNode::Vector4 tmp;
             if (t->keys != 0)
-                node->vector4 = *(Vector4 *)t->keys->SampleVector4Track(&tmp, node->time, &t->key, node->sample);
+                node->SetVector4(t->keys->SampleVector4Track(node->time, &t->key, node->sample));
             else
-                node->vector4 = *(Vector4 *)&x;
+                memcpy(&node->vector4, &x, sizeof(Vector4));
         }
         else
         {
-            *(Vector4 *)&accum = nodes[node->firstChild].vector4;
+            memcpy(&accum, &nodes[node->firstChild].vector4, sizeof(accum));
             total = nodes[node->firstChild].weight;
             for (unsigned int k = 1; k < node->childCount; k++)
             {
-                *(Vector4 *)&v = nodes[node->firstChild + k].vector4;
+                memcpy(&v, &nodes[node->firstChild + k].vector4, sizeof(v));
                 AccumulateWeightedVector4(&accum, &v, &total, nodes[node->firstChild + k].weight);
             }
-            node->vector4 = *(Vector4 *)&accum;
+            node->SetVector4(accum);
         }
     }
     if (count > 0)
-        *(Vector4 *)out = nodes[count - 1].vector4;
+        memcpy(out, &nodes[count - 1].vector4, sizeof(Vector4));
 }
 
 // FUNCTION: 0x00544C60 ECBase::ECDynArray<Animation::BlendNode>::operator[]
@@ -1968,20 +1953,10 @@ void GraphicsStructures::ExportValue::UpdateVector4Controller(
     ::Animation::TrackCursor *tracks, unsigned int trackCount, int trackStride, const Math::Vector4f *animationScale,
     unsigned int trackBase)
 {
-    unsigned int b[4];
-    unsigned int a[4];
     if (AnyTrackHasKey(tracks, trackCount, trackStride, trackBase) == 1)
     {
-        unsigned int *n = reinterpret_cast<unsigned int *>(GetNeutralVector4());
-        a[0] = n[0];
-        a[1] = n[1];
-        a[2] = n[2];
-        a[3] = n[3];
-        n = reinterpret_cast<unsigned int *>(GetNeutralVector4());
-        b[0] = n[0];
-        b[1] = n[1];
-        b[2] = n[2];
-        b[3] = n[3];
+        Math::PointUA4f a = GetNeutralVector4();
+        Math::PointUA4f b = GetNeutralVector4();
         float w = AccumulateOverrideVector4(&a, overrides, overrideCount, tracks, trackBase);
         if (w < 1.0f)
         {
@@ -1995,17 +1970,10 @@ void GraphicsStructures::ExportValue::UpdateVector4Controller(
         }
         else
         {
-            b[0] = a[0];
-            b[1] = a[1];
-            b[2] = a[2];
-            b[3] = a[3];
+            b = a;
         }
         ApplyAdditiveVector4(&b, additives, additiveCount, tracks, trackBase);
-        int *o = intTarget;
-        o[0] = b[0];
-        o[1] = b[1];
-        o[2] = b[2];
-        o[3] = b[3];
+        memcpy(target, &b, sizeof(b));
     }
 }
 

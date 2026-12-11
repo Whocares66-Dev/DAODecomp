@@ -41,12 +41,16 @@ class PointUA4f
         z = z_;
         w = w_;
     }
+    explicit __forceinline PointUA4f(const float (&components)[4])
+    {
+        memcpy(this, components, sizeof(*this));
+    }
     // Copy-built by a memcpy, like operator=: ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint
     // 0x00561B10 copies GetOne() into +0x1E4 with its last dword move before the scale
     // stores that follow (the implicit member-wise copy sinks it after them).
     __forceinline PointUA4f(const PointUA4f &o)
     {
-        memcpy((void *)this, (const void *)&o, sizeof(*this));
+        memcpy(this, &o, sizeof(*this));
     }
     __forceinline ~PointUA4f()
     {
@@ -68,9 +72,23 @@ class PointUA4f
     // orders them the other way).
     __forceinline PointUA4f &operator=(const PointUA4f &o)
     {
-        memcpy((void *)this, (const void *)&o, sizeof(*this));
+        memcpy(this, &o, sizeof(*this));
         return *this;
     }
+    void Saturate(); // 0x0053DD70
+    inline __declspec(noinline) PointUA4f Scaled(float s) const
+    {
+        PointUA4f out;
+        out.x = s * x;
+        out.y = y * s;
+        out.z = z * s;
+        out.w = s * w;
+        return out;
+    }
+    PointUA4f Add(const PointUA4f &other) const;                     // 0x00810EA0
+    PointUA4f DividedByScalar(float divisor) const;                  // 0x00810ED0
+    static PointUA4f Scaled_cdecl(float scalar, const PointUA4f &v); // 0x00810F10
+
     float x, y, z, w;
 };
 

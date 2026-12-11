@@ -57,5 +57,5 @@ Graphics::Texture2D *CreateCompressedTexture2DFromDDS(const DDSFileHeader *, uns
 Graphics::TextureInternal *CreateCompressedTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *, const DDSFormat *,
                                      int);                                               // 0x0084BF60
 Graphics::TextureInternal *MakeTexture(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *, int); // 0x0084BFA0
-Graphics::Texture2D *CreateTextureFromTGA(void *, Graphics::GraphicsDriver *);           // 0x0084C590
+Graphics::Texture2D *CreateTextureFromTGA(const void *, Graphics::GraphicsDriver *);                      // 0x0084C590
 } // namespace TexManager

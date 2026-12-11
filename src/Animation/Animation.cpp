@@ -2,10 +2,9 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Animation/ModelAnimationNode.h"
 #include "Math/PointUA4f.h"
+#include "Math/Float4.h"
 #include "Quaternion.h"
 #include "GraphicsStructures/ExportValue.h"
 
@@ -18,31 +17,6 @@ inline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value, float 
     result.z = value.z * scalar;
 }
 
-struct SampleWork
-{
-    Math::Float4 b;
-    Math::Float4 a;
-    Math::Float4 tmp;
-};
-
-inline Math::Vector4f *AsVec4(void *v)
-{
-    return static_cast<Math::Vector4f *>(v);
-}
-
-inline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, void *out, const float &s)
-{
-    typedef Math::Vector4f *(Math::Vector4f::*ScaleVector)(Math::Vector4f *, float) const;
-    const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);
-    return (v->*scaled)(AsVec4(out), s);
-}
-
-} // namespace
-
-extern float g_lookDistanceLimitsSquared[4];
-
-namespace
-{
 inline float InverseRoot(float value)
 {
     float result;
@@ -56,21 +30,11 @@ namespace Animation
 {
 extern const int g_rotationOrder[4][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {1, 2, 0, 3}, {1, 2, 3}};
 
-void InitializeLookAtThresholds();
-
-void DecodeRotation32(unsigned int, float *);
-
-void DecodeRotation48(unsigned short *, float *);
-
-void DecodeRotation64(unsigned __int64, float *);
-
 void __cdecl DecodeRotation32(unsigned int packed, float *out);
 
 void __cdecl DecodeRotation48(unsigned short *packed, float *out);
 
 void __cdecl DecodeRotation64(unsigned __int64 packed, float *out);
-
-typedef ::Animation::KeyTrack KeyTrack;
 
 } // namespace Animation
 
@@ -97,71 +61,54 @@ float *GraphicsStructures::ExportValue::GetNeutralFloat()
     return &s_value;
 }
 
-// From src/Core/0x00810EA0_Math_VectorUA4f_Add.cpp
 // FUNCTION: 0x00810EA0
-inline __declspec(noinline) void *Math::VectorUA4f::Add(void *out, void *other)
+inline __declspec(noinline) Math::PointUA4f Math::PointUA4f::Add(const PointUA4f &other) const
 {
-    float *o = (float *)out;
-    float *b = (float *)other;
-    o[0] = b[0] + x;
-    o[1] = b[1] + y;
-    o[2] = b[2] + z;
-    o[3] = b[3] + w;
-    return out;
+    PointUA4f result;
+    result.x = other.x + x;
+    result.y = other.y + y;
+    result.z = other.z + z;
+    result.w = other.w + w;
+    return result;
 }
 
 // FUNCTION: 0x00810ED0
-Math::Vector4f *Math::Vector4f::DividedByScalar(Vector4f *out, float divisor) const
+Math::PointUA4f Math::PointUA4f::DividedByScalar(float divisor) const
 {
     float inv = 1.0f / divisor;
-    float *o = &out->x;
-    o[0] = x * inv;
-    o[1] = y * inv;
-    o[2] = z * inv;
-    o[3] = w * inv;
-    return out;
+    PointUA4f result;
+    result.x = x * inv;
+    result.y = y * inv;
+    result.z = z * inv;
+    result.w = w * inv;
+    return result;
 }
 
 // FUNCTION: 0x00810F10
-Math::Vector4f *__cdecl Math::Vector4f::Scaled_cdecl(Vector4f *out, float scalar, const Vector4f *v)
+Math::PointUA4f Math::PointUA4f::Scaled_cdecl(float scalar, const PointUA4f &v)
 {
-    out->x = v->x * scalar;
-    out->y = v->y * scalar;
-    out->z = v->z * scalar;
-    out->w = scalar * v->w;
-    return out;
+    PointUA4f result;
+    result.x = v.x * scalar;
+    result.y = v.y * scalar;
+    result.z = v.z * scalar;
+    result.w = scalar * v.w;
+    return result;
 }
 
 // FUNCTION: 0x00810F40
-void GraphicsStructures::ExportValue::AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight,
-                                                                float weight)
+void GraphicsStructures::ExportValue::AccumulateWeightedVector4(Math::PointUA4f *accum, const Math::PointUA4f *sample,
+                                                                float *totalWeight, float weight)
 {
-    float a[4];
-    float b[4];
-    float c[4];
-    float *tw = totalWeight;
-    const Math::Vector4f *r = ScaleFloat4(static_cast<Math::Vector4f *>(accum), a, *tw);
-    memcpy(accum, r, sizeof(Math::Float4));
-    float divisor = weight + *tw;
-    *tw = divisor;
-    void *d = Math::Vector4f::Scaled_cdecl(AsVec4(b), weight, static_cast<Math::Vector4f *>(sample))
-                  ->DividedByScalar(AsVec4(a), divisor);
-    void *t = static_cast<Math::VectorUA4f *>(accum)->Add(c, d);
-    memcpy(accum, t, sizeof(Math::Float4));
+    *accum = accum->Scaled(*totalWeight);
+    float divisor = weight + *totalWeight;
+    *totalWeight = divisor;
+    *accum = accum->Add(Math::PointUA4f::Scaled_cdecl(weight, *sample).DividedByScalar(divisor));
 }
 
 // FUNCTION: 0x00810FE0
-void GraphicsStructures::ExportValue::AddScaledVector4(void *dest, void *vec, float scale)
+void GraphicsStructures::ExportValue::AddScaledVector4(Math::PointUA4f *dest, const Math::PointUA4f *vec, float scale)
 {
-    float local_20[4];
-    int local_10[4];
-    void *other = Math::Vector4f::Scaled_cdecl(AsVec4(local_20), scale, static_cast<Math::Vector4f *>(vec));
-    int *puVar1 = static_cast<int *>(static_cast<Math::VectorUA4f *>(dest)->Add(local_10, other));
-    int *d = static_cast<int *>(dest);
-    d[0] = puVar1[0];
-    d[1] = puVar1[1];
-    d[2] = puVar1[2];
-    d[3] = puVar1[3];
+    *dest = dest->Add(Math::PointUA4f::Scaled_cdecl(scale, *vec));
 }
 
 // FUNCTION: 0x00811030
@@ -250,10 +197,10 @@ float *GraphicsStructures::ExportValue::GetNeutralVector3()
 }
 
 // FUNCTION: 0x008112A0
-float *GraphicsStructures::ExportValue::GetNeutralVector4()
+const Math::PointUA4f &GraphicsStructures::ExportValue::GetNeutralVector4()
 {
     static Math::PointUA4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
-    return &s_zero.x;
+    return s_zero;
 }
 
 // FUNCTION: 0x008112E0
@@ -263,15 +210,14 @@ float *GraphicsStructures::ExportValue::GetNeutralRotation()
     return &s_identity.x;
 }
 
-// From src/Animation/0x00811330_Animation_SampleFloatTrack.cpp
 // FUNCTION: 0x00811330
 float Animation::KeyTrack::SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry)
 {
-    float local;
-    FindKeyPair((&time), (&local), (float *)&cache, (unsigned short)time, cache);
-    float x = *(float *)&cache;
-    float t = *(float *)&time;
-    return (1.0f - x) * t + local * x;
+    float key0;
+    float key1;
+    float blend;
+    FindKeyPair(&key0, &key1, &blend, static_cast<unsigned short>(time), cache);
+    return (1.0f - blend) * key0 + key1 * blend;
 }
 
 // FUNCTION: 0x00811370
@@ -415,14 +361,12 @@ void Animation::DecodeRotation64(unsigned __int64 q, float *out)
     res[3] = component[g_rotationOrder[index][3]];
 }
 
-// From src/Animation/0x008118D0_Animation_ModelAnimationNode_SampleRotation.cpp
 // FUNCTION: 0x008118D0
 float *Animation::KeyTrack::SampleRotation(float *out, unsigned short time, unsigned short *cache, const void *entry)
 {
     float blend;
     Quaternion key0;
     Quaternion key1;
-    unsigned char keys[2][8];
 
     key0.x = 0.0f;
     key0.y = 0.0f;
@@ -438,21 +382,24 @@ float *Animation::KeyTrack::SampleRotation(float *out, unsigned short time, unsi
     }
     else if (stride == 10)
     {
-        FindKeyPair(keys[0], keys[1], &blend, time, cache);
-        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[0]), &key0.x);
-        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[1]), &key1.x);
+        unsigned __int64 first, second;
+        FindKeyPair(&first, &second, &blend, time, cache);
+        DecodeRotation64(first, &key0.x);
+        DecodeRotation64(second, &key1.x);
     }
     else if (stride == 8)
     {
-        FindKeyPair(keys[0], keys[1], &blend, time, cache);
-        ::Animation::DecodeRotation48((unsigned short *)keys[0], &key0.x);
-        ::Animation::DecodeRotation48((unsigned short *)keys[1], &key1.x);
+        unsigned short first[3], second[3];
+        FindKeyPair(first, second, &blend, time, cache);
+        DecodeRotation48(first, &key0.x);
+        DecodeRotation48(second, &key1.x);
     }
     else if (stride == 6)
     {
-        FindKeyPair(keys[1], keys[0], &blend, time, cache);
-        ::Animation::DecodeRotation32(*(unsigned int *)keys[1], &key0.x);
-        ::Animation::DecodeRotation32(*(unsigned int *)keys[0], &key1.x);
+        unsigned int first, second;
+        FindKeyPair(&first, &second, &blend, time, cache);
+        DecodeRotation32(first, &key0.x);
+        DecodeRotation32(second, &key1.x);
     }
     else
     {
@@ -466,7 +413,6 @@ float *Animation::KeyTrack::SampleRotation(float *out, unsigned short time, unsi
     return out;
 }
 
-// From src/Animation/0x00811A60_Animation_SampleVector3Track.cpp
 // FUNCTION: 0x00811A60
 void *Animation::KeyTrack::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry)
 {
@@ -497,23 +443,14 @@ void *Animation::KeyTrack::SampleVector3Track(void *out, unsigned int time, unsi
     return out;
 }
 
-// From src/Animation/0x00811B20_Animation_SampleVector4Track.cpp
 // FUNCTION: 0x00811B20
-void *Animation::KeyTrack::SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry)
+Math::PointUA4f Animation::KeyTrack::SampleVector4Track(unsigned int time, unsigned short *cache, void *entry)
 {
     Math::Float4 key0;
     Math::Float4 key1;
-    SampleWork w;
-    FindKeyPair((&key0), (&key1), (float *)&cache, (unsigned short)time, cache);
-    w.a.x = key0.x;
-    w.a.y = key0.y;
-    w.a.z = key0.z;
-    w.a.w = key0.w;
-    w.b.x = key1.x;
-    w.b.y = key1.y;
-    w.b.z = key1.z;
-    w.b.w = key1.w;
-    void *other = ScaleFloat4(AsVec4(&w.b), &w.tmp, *(float *)&cache);
-    reinterpret_cast<Math::VectorUA4f *>(ScaleFloat4(AsVec4(&w.a), &w.b, 1.0f - *(float *)&cache))->Add(out, other);
-    return out;
+    float blend;
+    FindKeyPair(&key0, &key1, &blend, static_cast<unsigned short>(time), cache);
+    Math::PointUA4f a(key0.x, key0.y, key0.z, key0.w);
+    Math::PointUA4f b(key1.x, key1.y, key1.z, key1.w);
+    return a.Scaled(1.0f - blend).Add(b.Scaled(blend));
 }

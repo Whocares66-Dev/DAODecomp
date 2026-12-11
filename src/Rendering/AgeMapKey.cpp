@@ -148,6 +148,8 @@ unsigned int VertexElementSizeOf(int);
 
 typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
 
+// FUNCTION: 0x0053DEC0 Math::PointUA4f::Scaled
+
 // FUNCTION: 0x0053DEF0
 inline float RandomUnitFloat(void)
 {
@@ -922,9 +924,8 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
         float scaleX, scaleY;
         emitterBlueprint->EvaluateAgeMap(color, &scaleX, &scaleY, &emitterBlueprint->splat.list, age,
                                          object->colourMultiplier, 1.0f, 1.0f, 1.0f);
-        Math::Vector4f &colorVec = reinterpret_cast<Math::Vector4f &>(color);
-        colorVec.Saturate();
-        color = reinterpret_cast<const Math::PointUA4f &>(static_cast<const Math::Float4 &>(colorVec.Scaled(255.0f)));
+        color.Saturate();
+        color = color.Scaled(255.0f);
         unsigned argb = PackSplatColor(color);
         splatObject->vertexPool->SetSlotColor(particle.poolSlot, argb, particle.flipbookPosition);
     }

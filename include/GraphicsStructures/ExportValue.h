@@ -5,6 +5,7 @@
 namespace Math
 {
 class Vector4f;
+class PointUA4f;
 }
 namespace Animation
 {
@@ -103,11 +104,12 @@ class ExportValue
                                Animation::TrackCursor *tracks, unsigned int base); // 0x00544620
     void BlendTreeRotation(void *output, Animation::BlendNode *nodes, unsigned int count,
                            Animation::TrackCursor *tracks, unsigned int base); // 0x00544700
-    float AccumulateOverrideVector4(void *outQuat, Animation::ClipContribution *layers, unsigned int count,
+    float AccumulateOverrideVector4(Math::PointUA4f *out, Animation::ClipContribution *layers, unsigned int count,
                                     Animation::TrackCursor *tracks, unsigned int base); // 0x005448C0
-    void ApplyAdditiveVector4(void *out, Animation::ClipContribution *entries, unsigned int count,
+    void ApplyAdditiveVector4(Math::PointUA4f *out, Animation::ClipContribution *entries, unsigned int count,
                               Animation::TrackCursor *tracks, unsigned int base); // 0x005449D0
-    void BlendTreeVector4(void *out, Animation::BlendNode *nodes, unsigned int count, Animation::TrackCursor *tracks,
+    void BlendTreeVector4(Math::PointUA4f *out, Animation::BlendNode *nodes, unsigned int count,
+                          Animation::TrackCursor *tracks,
                           unsigned int base); // 0x00544AB0
     void UpdateRotationController(Animation::BlendNode *nodes, unsigned int nodeCount,
                                   Animation::ClipContribution *overrides, unsigned int overrideCount,
@@ -122,13 +124,14 @@ class ExportValue
     void AccumulateWeightedFloat(float *accum, float *value, float *totalWeight, float weight);  // 0x00810E30
     void AddScaledFloat(float *dest, float *src, float scale);                                   // 0x00810E70
     float *GetNeutralFloat();                                                                    // 0x00810E90
-    void AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight, float weight); // 0x00810F40
-    void AddScaledVector4(void *dest, void *vec, float scale);                                   // 0x00810FE0
+    void AccumulateWeightedVector4(Math::PointUA4f *accum, const Math::PointUA4f *sample, float *totalWeight,
+                                   float weight);                                                // 0x00810F40
+    void AddScaledVector4(Math::PointUA4f *dest, const Math::PointUA4f *vec, float scale);       // 0x00810FE0
     void AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight, float weight); // 0x00811030
     void *AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight, float weight); // 0x00811130
     void ComposeAdditiveRotation(void *dest, void *quat, float weight);                          // 0x008111E0
     float *GetNeutralVector3();                                                                  // 0x00811270
-    float *GetNeutralVector4();                                                                  // 0x008112A0
+    const Math::PointUA4f &GetNeutralVector4();                                                  // 0x008112A0
     float *GetNeutralRotation();                                                                 // 0x008112E0
 };
 } // namespace GraphicsStructures

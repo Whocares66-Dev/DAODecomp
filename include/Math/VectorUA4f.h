@@ -17,7 +17,6 @@ class VectorUA4f
     static bool __cdecl NotEqualsHomogeneous(void *a, void *b);
     VectorUA4f(float x, float y, float z, float w);
     void Set(float x, float y, float z, float w);
-    void *Add(void *out, void *other);
     VectorUA4f(const void *src);
     VectorUA4f()
     {

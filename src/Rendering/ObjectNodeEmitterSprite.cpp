@@ -561,11 +561,6 @@ static __forceinline const Vector3f &AsVector3fRef(const __m128 &v)
     return *reinterpret_cast<const Vector3f *>(&v);
 }
 
-static __forceinline Math::Vector4f &AsColorVec4(Math::PointUA4f &c)
-{
-    return reinterpret_cast<Math::Vector4f &>(c);
-}
-
 const float g_particleSubstepSeconds = 0.0666f;
 
 const double g_particleSubstepDivisor = 0.0666f;
@@ -656,11 +651,6 @@ static __forceinline void SetActorRadius(PhysicsSpriteParticle &particle, float 
     particle.SetActorRadius(radius);
 }
 
-static __forceinline void AssignColor(Math::PointUA4f &dst, const Math::Float4 &src)
-{
-    dst = reinterpret_cast<const Math::PointUA4f &>(src);
-}
-
 } // namespace
 
 // FUNCTION: 0x00550860 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex
@@ -708,7 +698,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                 emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, ageMap, percent, colourMul, mulX, mulY,
                                                  size);
                 colour.w = colour.w * alpha;
-                AsColorVec4(colour).Saturate();
+                colour.Saturate();
                 unsigned int packed = PackParticleColor(colour);
                 scaleX = scaleX * viewScale;
                 scaleY = scaleY * viewScale;
@@ -797,8 +787,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                                                      params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
                                                      params.ageMapScaleYMultiplier, size);
                     colour.w = colour.w * alpha;
-                    AsColorVec4(colour).Saturate();
-                    AssignColor(colour, AsColorVec4(colour).Scaled(255.0f));
+                    colour.Saturate();
+                    colour = colour.Scaled(255.0f);
                     unsigned int packed = PackScaledColor(colour);
                     Vector3f right = AsVector3fRef(particle.axisA) * scaleX;
                     const Vector3f &axisB = AsVector3fRef(particle.axisB);
@@ -813,16 +803,16 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                     particle.GetAxisB(binormal);
                     particle.GetNormal(normal);
                     Math::Vector4f corner;
-                    _mm_store_ps(&corner.x, F32vec4(lower.simd) - F32vec4(right.simd));
+                    corner.v = F32vec4(lower.simd) - F32vec4(right.simd);
                     vertices[0].SetParticleVertexTangent(corner, Math::Vector4f(0.0f, 0.0f, flipVec.z, 1.0f), packed,
                                                          tangent, binormal, normal);
-                    _mm_store_ps(&corner.x, F32vec4(lower.simd) + F32vec4(right.simd));
+                    corner.v = F32vec4(lower.simd) + F32vec4(right.simd);
                     vertices[1].SetParticleVertexTangent(corner, Math::Vector4f(0.0f, 1.0f, flipVec.z, 1.0f), packed,
                                                          tangent, binormal, normal);
-                    _mm_store_ps(&corner.x, F32vec4(upper.simd) + F32vec4(right.simd));
+                    corner.v = F32vec4(upper.simd) + F32vec4(right.simd);
                     vertices[2].SetParticleVertexTangent(corner, Math::Vector4f(1.0f, 1.0f, flipVec.z, 1.0f), packed,
                                                          tangent, binormal, normal);
-                    _mm_store_ps(&corner.x, F32vec4(upper.simd) - F32vec4(right.simd));
+                    corner.v = F32vec4(upper.simd) - F32vec4(right.simd);
                     vertices[3].SetParticleVertexTangent(corner, Math::Vector4f(1.0f, 0.0f, flipVec.z, 1.0f), packed,
                                                          tangent, binormal, normal);
                     float larger = scaleX > scaleY ? scaleX : scaleY;

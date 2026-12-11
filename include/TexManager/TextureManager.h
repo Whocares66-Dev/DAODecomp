@@ -71,6 +71,7 @@ class TextureManager : public Graphics::IMemoryFootprint
                                                                           TexturePtr *existingHandle, int flag); // 0x008456D0
     void SetFlag_0xA9(unsigned char flag, const wchar_t *name); // 0x00844F40
     void FlushPendingLoads();                                   // 0x00844F60
+    void ColorizeMipLevels(TexturePtr &texture);                // 0x00845190
     void PruneTextureCache();                                   // 0x00845A50 (ReleaseGraphicsCaches 0x006C5200 calls it
                                                                 // with no arguments)
     void SetMipSkip(int mipSkip);                               // 0x00844F70

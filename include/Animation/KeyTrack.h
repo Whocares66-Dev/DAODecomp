@@ -4,6 +4,11 @@
 #include <stdlib.h>
 #include <xmmintrin.h>
 
+namespace Math
+{
+class PointUA4f;
+}
+
 namespace Animation
 {
 // A node's key array (ModelAnimationNode +0x10, returned by GetKeys 0x00818630); the address library names
@@ -23,6 +28,6 @@ class KeyTrack
     float SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry);                    // 0x00811330
     float *SampleRotation(float *out, unsigned short time, unsigned short *cache, const void *entry); // 0x008118D0
     void *SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry);       // 0x00811A60
-    void *SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry);       // 0x00811B20
+    Math::PointUA4f SampleVector4Track(unsigned int time, unsigned short *cache, void *entry);        // 0x00811B20
 };
 } // namespace Animation

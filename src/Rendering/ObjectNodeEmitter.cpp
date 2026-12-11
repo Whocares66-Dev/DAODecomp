@@ -1,4 +1,4 @@
-// The functions 0x0053DAB0..0x0053DEC0 in exe order; which original object they belong to is not proven (the
+// The functions 0x0053DAB0..0x0053DD70 in exe order; which original object they belong to is not proven (the
 // emitter unit from 0x0053DEF0 on is src/Rendering/AgeMapKey.cpp).
 
 #include "Math/MathEpsilon.h"
@@ -29,7 +29,7 @@
 #include "ECBase/ECStringHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
-#include "Math/Float4.h"
+#include "Math/PointUA4f.h"
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
@@ -222,26 +222,13 @@ void GraphicsStructures::ObjectNodeEmitter::FadeIn()
 // FUNCTION: 0x0053DD30 Math::Vector4f::UnitZW
 extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitZW)() = &Math::Vector4f::UnitZW;
 
-// From src/Core/0x0053DD70_Math_Vector4f_Saturate.cpp
 // FUNCTION: 0x0053DD70
-void Math::Vector4f::Saturate()
+void Math::PointUA4f::Saturate()
 {
     x = MAX(0.0f, MIN(1.0f, x));
     y = MAX(0.0f, MIN(1.0f, y));
     z = MAX(0.0f, MIN(1.0f, z));
     w = MAX(0.0f, MIN(1.0f, w));
-}
-
-// From src/Core/0x0053DEC0_Math_Vector4f_Scaled.cpp
-// FUNCTION: 0x0053DEC0
-Math::Float4 Math::Vector4f::Scaled(float s) const
-{
-    Float4 out;
-    out.x = s * x;
-    out.y = y * s;
-    out.z = z * s;
-    out.w = s * w;
-    return out;
 }
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)

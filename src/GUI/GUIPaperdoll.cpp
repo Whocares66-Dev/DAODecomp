@@ -41,46 +41,9 @@ PortraitProperties *SmartData::Attribute<PortraitProperties *, SmartData::Pointe
 
 Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
 
-extern "C" void _ReadBarrier();
-
-#pragma intrinsic(_ReadBarrier)
-
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
-extern CClientExoApp *g_clientExoApp;
-
-extern CRules *g_rules;
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern LodManager g_lodManager;
-
-extern ECBase::ECString g_paperCreatureTag;
-
-extern ECBase::ECDynArray<CCCreature *> g_paperdollCreatures;
-
-extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
-
 extern const unsigned int DAT_00AF046C;
 
-typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-    PaperCreatureAttribute;
-
-// The exe sets the paper creature through the attribute's vftable.
-static __declspec(noinline) void SetPaperCreature(PaperCreatureAttribute &attribute, CCCreature *creature)
-{
-    attribute.Set(creature);
-}
-
 __declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase::ECString name, int component);
-
-namespace CharGen
-{
-
-} // namespace CharGen
 
 template __declspec(noinline) void std::vector<GUI::HeadPreset::ModelWeight>::push_back(
     const GUI::HeadPreset::ModelWeight &value);
@@ -100,9 +63,6 @@ template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::
 template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(unsigned int n);
 
 template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int n);
-
-template <>
-ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
