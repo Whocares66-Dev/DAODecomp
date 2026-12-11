@@ -3,6 +3,7 @@
 
 // Scene headers supply their own VC8 container layouts.
 #include "PCH/GraphicsPCH.h"
+#include "Math/Vector3Normalized.h"
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -23,7 +24,10 @@
 #include "General/SafePointerList.h"
 #include "General/SafePointer.h"
 #include "Renderer/EclipseUmbraCommander.h"
-namespace GraphicsStructures { class ObjectNodeLight; }
+namespace GraphicsStructures
+{
+class ObjectNodeLight;
+}
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
@@ -72,27 +76,6 @@ extern int g_graphicsDetailLevel;
 
 typedef void *(__thiscall *Fn_34)(void *self, void *out);
 
-// The aligned overload shares the executable body at 0x00451A30; its body here lets VC8 see it does not escape
-// its arguments (ChooseForMoving shares the result's stack slot).
-inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
-}
-
 inline Math::Vector4f SunDirection(float x, float y, float z)
 {
     Math::Vector4f v;
@@ -108,7 +91,8 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 typedef ECBase::ECDynArray<GraphicsStructures::ILight *> LightVector;
 
 // FUNCTION: 0x00461EB0
-bool __cdecl Renderer::LightList::LightBefore(const GraphicsStructures::ObjectNodeLight *a, const GraphicsStructures::ObjectNodeLight *b)
+bool __cdecl Renderer::LightList::LightBefore(const GraphicsStructures::ObjectNodeLight *a,
+                                              const GraphicsStructures::ObjectNodeLight *b)
 {
     const GraphicsStructures::ObjectNodeLight *pa = a;
     const GraphicsStructures::ObjectNodeLight *pb = b;
@@ -498,7 +482,8 @@ void Renderer::LightManagerDefault::PrepareFrame()
 
 // From src/Rendering/0x00462470_Renderer_LightManagerDefault_SetSunOf.cpp
 // FUNCTION: 0x00462470
-void Renderer::LightManagerDefault::SetSunOf(LightState *state, FixedArray<int> *subset, float *direction, float *colour, bool atOnce)
+void Renderer::LightManagerDefault::SetSunOf(LightState *state, FixedArray<int> *subset, float *direction,
+                                             float *colour, bool atOnce)
 {
     float k = 1.0f;
     if (subset != 0 && sunOccludable && (subset->Size() == 0 || *subset->Data() != -1))
@@ -769,7 +754,7 @@ template <> inline General::SafePointerList<Renderer::ObjectNodeLightReference>:
 namespace Renderer
 {
 // FUNCTION: 0x00463280
-ObjectNodeLightReference::ObjectNodeLightReference(GraphicsStructures::ObjectNodeLight * p)
+ObjectNodeLightReference::ObjectNodeLightReference(GraphicsStructures::ObjectNodeLight *p)
 {
     node = p;
 }
@@ -798,10 +783,10 @@ Renderer::LightManagerDefault::~LightManagerDefault()
 
 // FUNCTION: 0x00463DB0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back
 
-
 // FUNCTION: 0x00463E40
 void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStorage, bool layoutChanged,
-                                    bool requireOwnerFlag, int room, int otherRoom, unsigned mask, FixedArray<int> *subsetStorage)
+                                    bool requireOwnerFlag, int room, int otherRoom, unsigned mask,
+                                    FixedArray<int> *subsetStorage)
 {
     LightGroup *group = static_cast<LightGroup *>(groupStorage);
     bool priorityReset = false;
@@ -1024,7 +1009,8 @@ void Renderer::LightManagerDefault::ChooseForPoint(float *place, float radius, L
 
 // From src/Rendering/0x00464310_Renderer_LightManagerDefault_ChooseForLevel.cpp
 // FUNCTION: 0x00464310
-void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **pr, float *p2, float *p3, bool p4, bool p5)
+void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **pr, float *p2, float *p3, bool p4,
+                                                   bool p5)
 {
     Graphics::IRenderableNode *renderable = *pr;
     LightStateOwner *state = static_cast<LightStateOwner *>(renderable->GetLightState());
@@ -1142,8 +1128,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     if (g_graphicsDetailLevel == 0 && figureStatic.references.size() > 1 && p3->x == 0.0f && p3->y == 0.0f &&
         p3->z == 0.0f)
     {
-        General::SafePointer<ObjectNodeLightReference> *handle =
-            figureStatic.references.At(1);
+        General::SafePointer<ObjectNodeLightReference> *handle = figureStatic.references.At(1);
         GraphicsStructures::ObjectNodePointLight *light =
             (GraphicsStructures::ObjectNodePointLight *)handle->Get()->node;
         Math::Vector4f position;

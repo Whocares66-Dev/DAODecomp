@@ -303,13 +303,9 @@ float __cdecl Vector3::AngleBetweenRadians(const void *a, const void *b)
     __declspec(align(16)) Vector3 va(pa->x, pa->y, 0.0f);
     __declspec(align(16)) Vector3 vb(pb->x, pb->y, 0.0f);
     __declspec(align(16)) Vector3 normalizedB;
-    // VC8 passes the result buffer as the first argument and returns its address.
-    typedef Vector3 (*NormalizeByValue)(const Vector3 &);
-    typedef Vector3 *(*NormalizeInto)(Vector3 *, const Vector3 &);
-    NormalizeInto normalize = reinterpret_cast<NormalizeInto>((&Normalized));
-    // Relies on right-to-left argument evaluation so normalize(&normalizedB, vb) reads vb before normalize(&vb, va)
-    // reuses vb's storage for exact bytes.
-    return AngleBetweenUnit(normalize(&vb, va), normalize(&normalizedB, vb));
+    // The second normalization reuses vb after its components have been read.
+    Vector3 *unitB = Normalized(&normalizedB, &vb);
+    return AngleBetweenUnit(Normalized(&vb, &va), unitB);
 }
 
 // From src/Core/0x004D4C90_Vector3_AngleBetween.cpp

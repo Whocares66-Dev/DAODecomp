@@ -1,36 +1,509 @@
-// The original translation unit of the object 0x0075CB30..0x00760460 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// PlotManager and Plots, 0x0075BC10..0x00760460. The three inline plot accessors are emitted
+// among the Plots methods and used only by the PlotManager methods that follow them.
 
 #include "PCH/GamePCH.h"
+#include "Plots.h"
 #include "PlotManager.h"
-#include <Plots.h>
-#include "Gff4/RootedFile.h"
 #include "Journal.h"
+#include "CRules.h"
+#include "CCCreature.h"
+#include "CCPlayer.h"
+#include "CClientExoApp.h"
+#include "CScriptEvent.h"
+#include "CVirtualMachine.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/RootedFile.h"
 #include "CCModule.h"
 #include "TutorialControl.h"
-#include "CClientExoApp.h"
 #include "Gff4/BlockRef.h"
 #include "ECResMan/NameList.h"
 #include "Gff4/FieldIds.h"
-
-extern CClientOptions *g_ClientOptions;
+#include "LocString.h"
+#include <cstring>
+#include <new>
 
 extern CRules *g_rules;
 
-typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotMap;
-
-static inline const wchar_t *ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue)
+// FUNCTION: 0x0075BC10
+ECBase::ECString Journal::GetStoryPlotResRef()
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::TemplateResRef);
-    return reader.ReadStringPtr(field, &defaultValue);
+    return storyPlot;
 }
 
+// FUNCTION: 0x0075BC40
+void PlotManager::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
+{
+    unsigned int idx = flag >> 5;
+    unsigned int bit = 1u << (flag & 0x1f);
+    if (value)
+        words[idx] |= bit;
+    else
+        words[idx] &= ~bit;
+}
+
+// FUNCTION: 0x0075BC70
+bool PlotManager::GetStoredFlag(const unsigned int *words, unsigned int flag)
+{
+    if ((flag >> 5) > 3)
+    {
+        return false;
+    }
+    return (1u << (flag & 0x1f) & words[flag >> 5]) != 0;
+}
+
+// FUNCTION: 0x0075BCA0
+bool PlotManager::IsPlotGroupType(int entryType)
+{
+    return entryType == 0xe;
+}
+
+// FUNCTION: 0x0075BCB0
+bool PlotManager::IsCodexType(int entryType)
+{
+    int result = 0;
+    C2DASource *table = g_rules->gdaStore->FindTable(0x6c);
+    if (table)
+    {
+        table->GetIntByRowId(entryType, 0xeb84ee4d, &result);
+    }
+    return result != 0;
+}
+
+// FUNCTION: 0x0075BCF0
+bool PlotManager::IsTutorialType(int entryType)
+{
+    int result = 0;
+    C2DASource *table = g_rules->gdaStore->FindTable(0x6c);
+    if (table != 0)
+    {
+        int *out = &result;
+        table->GetIntByRowId(entryType, 0x12e4743c, out);
+    }
+    return result != 0;
+}
+
+namespace LocalisedString
+{
+// FUNCTION: 0x0075BD30
+LocString __cdecl ReadGFF4(const void *base, int offset)
+{
+    const char *data = static_cast<const char *>(base);
+    LocString result;
+    const int fieldOffset = offset;
+    unsigned int stringId;
+    int textOffset;
+    memcpy(&stringId, data + fieldOffset, sizeof(stringId));
+    memcpy(&textOffset, data + fieldOffset + sizeof(stringId), sizeof(textOffset));
+    result.stringId = stringId;
+
+    if (textOffset != 0)
+    {
+        const wchar_t *chars;
+        switch (textOffset)
+        {
+        case -1:
+            chars = L"";
+            break;
+        default:
+            // The UTF-16 text follows a four-byte length.
+            chars = reinterpret_cast<const wchar_t *>(data + textOffset + 4);
+            break;
+        }
+        result.SetText(chars);
+    }
+    return result;
+}
+
+// FUNCTION: 0x0075BE70
+LocString __cdecl ReadGFF4(const char *base, int offset)
+{
+    return LocalisedString::ReadGFF4(static_cast<const void *>(base), offset);
+}
+
+} // namespace LocalisedString
+
+static inline CCPlayer *ExoPlayer(CClientExoApp *app)
+{
+    return app->player;
+}
+
+static inline CCParty *PlayerParty(CCPlayer *player)
+{
+    return player->party;
+}
+
+static __forceinline CScriptEvent *CreatePlotEvent(int type, CCObject *object)
+{
+    CScriptEvent *event = new CScriptEvent;
+    if (event)
+    {
+        event->type = type;
+        event->creator = object->CGameObject_data.Get();
+    }
+    return event;
+}
+
+// FUNCTION: 0x0075BEA0
+bool PlotManager::RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
+                                const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId,
+                                unsigned char newValue, unsigned char oldValue)
+{
+    int result = -1;
+    CCParty *party = PlayerParty(ExoPlayer(g_clientExoApp));
+    if (party != 0)
+    {
+        int id = g_clientExoApp->GetControlledCreatureId();
+        CCObject *obj = g_clientExoApp->GetCreatureById(id);
+        if (obj != 0)
+        {
+            CScriptEvent *ev = CreatePlotEvent(eventType, obj);
+            if (ev != 0)
+            {
+                ev->SetString(0, &plotGuid);
+                ev->SetString(1, &templateResRef);
+                ev->SetInteger(1, flag);
+                ev->SetInteger(2, newValue);
+                ev->SetInteger(3, oldValue);
+                ev->SetInteger(4, flag > 0x7f);
+                ev->SetInteger(5, entryType);
+                ev->SetObject(0, ownerId);
+                obj->RunScriptWithEvent(ev, (ECBase::ECString *)&script);
+                int outType;
+                int value;
+                if (g_pVirtualMachine->GetReturnInteger(&outType, &value) != 0)
+                {
+                    result = value;
+                }
+                delete ev;
+            }
+        }
+    }
+    bool r = result != 0;
+    return r;
+}
+
+// FUNCTION: 0x0075C030
+LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const LocString &defaultValue)
+{
+    ImageView local;
+    if (descriptor != 0)
+    {
+        FileHeader *obj = GetQword_0x0(&local)->data;
+        char *base = (char *)obj + obj->dataOffset;
+        int offset = descriptor->offset + (int)dataPtr - (int)base;
+        return LocalisedString::ReadGFF4(base, offset);
+    }
+    return defaultValue;
+}
+
+// FUNCTION: 0x0075C160
+LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const LocString &defaultValue)
+{
+    TemplateView buf;
+    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
+    return ReadLocalisedString(f, defaultValue);
+}
+
+// FUNCTION: 0x0075C1B0
+Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
+{
+    Gff4::StructReader root;
+    GetRootStructReader(&root);
+    Gff4::TemplateView view;
+    Gff4::Field *fd = root.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotPlots);
+    Gff4::ListReader list;
+    unsigned int off;
+    if (fd == 0 || (off = *(unsigned int *)(root.dataPtr + fd->offset)) == 0xffffffff)
+    {
+        list.listAddress = 0;
+        list.image = 0;
+        list.imageSize = 0;
+        list.elementType = 0xffffffff;
+    }
+    else
+    {
+        unsigned int word = static_cast<unsigned short>(fd->typeWord);
+        list.listAddress = (unsigned int)((char *)root.image + root.image->dataOffset + off);
+        list.image = root.image;
+        list.imageSize = root.imageSize;
+        list.elementType = word;
+    }
+    return list.GetStructElement(index);
+}
+
+static inline Gff4::StructReader ReadFlagElement(Gff4::ListReader &list, unsigned int index) throw()
+{
+    return list.GetStructElement(index);
+}
+
+static inline bool HasFlagElement(const Gff4::ListReader &list, unsigned int index)
+{
+    return list.first != 0 && index < *list.first;
+}
+
+static inline void ReadStructList(Gff4::StructReader &reader, Gff4::ListReader *list, unsigned int fieldId)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
+    reader.ReadList(list, field);
+}
+
+static inline const wchar_t *ReadStructString(Gff4::StructReader &reader, unsigned int fieldId,
+                                              const wchar_t **defaultValue)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
+    return reader.ReadStringPtr(field, defaultValue);
+}
+
+static inline unsigned int ReadStructDword(Gff4::StructReader &reader, unsigned int fieldId, unsigned int *defaultValue)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
+    return reader.ReadDword(field, defaultValue);
+}
+
+static inline unsigned char ReadStructByte(Gff4::StructReader &reader, unsigned int fieldId,
+                                           unsigned char *defaultValue)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
+    return reader.ReadByte(field, defaultValue);
+}
+
+// FUNCTION: 0x0075C250
+Gff4::StructReader *Plots::FindFlagStruct(Gff4::StructReader *out, unsigned int plotIndex, int flagId)
+{
+    Gff4::ListReader list;
+    ReadStructList(GetPlotStruct(plotIndex), &list, Gff4::FieldId::PlotFlags);
+    int target = flagId;
+    unsigned int i;
+    for (i = 0; HasFlagElement(list, i); i++)
+    {
+        Gff4::StructReader flag = ReadFlagElement(list, i);
+        plotIndex = 0;
+        Gff4::TemplateView view;
+        Gff4::Field *f = flag.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagID);
+        if (flag.ReadDword(f, &plotIndex) == target)
+        {
+            *out = flag;
+            return out;
+        }
+    }
+    out->typeIndex = 0;
+    out->image = 0;
+    out->imageSize = 0;
+    out->dataPtr = 0;
+    return out;
+}
+
+// FUNCTION: 0x0075C330
+Gff4::StructReader Plots::GetFlagAssistStruct(unsigned int plotIndex, int flagId, unsigned int index)
+{
+    Gff4::ListReader list;
+    Gff4::StructReader found;
+    Gff4::TemplateView view;
+    Gff4::StructReader *reader = FindFlagStruct(&found, plotIndex, flagId);
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotAssistList);
+    reader->ReadList(&list, field);
+    return list.GetStructElement(index);
+}
+
+// FUNCTION: 0x0075C390
+inline const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
+{
+    const wchar_t *defaultValue = 0;
+    return ReadStructString(GetPlotStruct(plotIndex), Gff4::FieldId::PlotGuid, &defaultValue);
+}
+
+// FUNCTION: 0x0075C3E0
 inline const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex)
 {
     const wchar_t *defaultValue = 0;
-    return ReadStringField3(GetPlotStruct(plotIndex), defaultValue);
+    return ReadStructString(GetPlotStruct(plotIndex), Gff4::FieldId::TemplateResRef, &defaultValue);
 }
+
+// FUNCTION: 0x0075C430
+LocString Plots::GetPlotName(unsigned int plotIndex)
+{
+    return GetPlotStruct(plotIndex).GetLocalisedString(Gff4::FieldId::PlotName, LocString());
+}
+
+// FUNCTION: 0x0075C4C0
+const wchar_t *Plots::GetPlotScript(unsigned int plotIndex)
+{
+    const wchar_t *defaultValue = 0;
+    return ReadStructString(GetPlotStruct(plotIndex), Gff4::FieldId::PlotScript, &defaultValue);
+}
+
+// FUNCTION: 0x0075C510
+inline unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
+{
+    unsigned int defaultValue = 0;
+    return ReadStructDword(GetPlotStruct(plotIndex), Gff4::FieldId::PlotEntryType, &defaultValue);
+}
+
+// FUNCTION: 0x0075C560
+int Plots::GetPlotPriority(unsigned int plotIndex)
+{
+    unsigned int defaultValue = 0;
+    return ReadStructDword(GetPlotStruct(plotIndex), Gff4::FieldId::PlotPriority, &defaultValue);
+}
+
+// FUNCTION: 0x0075C5B0
+bool Plots::GetPlotAllowPausing(unsigned int line)
+{
+    unsigned char flag = 0;
+    return ReadStructByte(GetPlotStruct(line), Gff4::FieldId::PlotAllowPausing, &flag) != 0;
+}
+
+// FUNCTION: 0x0075C600
+const wchar_t *Plots::GetFlagName(unsigned int plotIndex, int flagId)
+{
+    Gff4::StructReader local;
+    Gff4::TemplateView view;
+    FindFlagStruct(&local, plotIndex, flagId);
+    if (local.dataPtr != 0)
+    {
+        const wchar_t *defaultName = L"";
+        Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagName);
+        return local.ReadStringPtr(field, &defaultName);
+    }
+    return L"";
+}
+
+// FUNCTION: 0x0075C660
+int Plots::GetFlagReward(unsigned int plotIndex, int flagId)
+{
+    Gff4::StructReader local;
+    Gff4::TemplateView view;
+    FindFlagStruct(&local, plotIndex, flagId);
+    if (local.dataPtr != 0)
+    {
+        unsigned int defaultValue = 0;
+        Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagReward);
+        return local.ReadDword(field, &defaultValue);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0075C6C0
+const wchar_t *Plots::GetFlagAreaLocationTag(unsigned int plotIndex, int flagId)
+{
+    Gff4::StructReader local;
+    Gff4::TemplateView view;
+    FindFlagStruct(&local, plotIndex, flagId);
+    if (local.dataPtr != 0)
+    {
+        const wchar_t *defaultName = L"";
+        Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagAreaLocationTag);
+        return local.ReadStringPtr(field, &defaultName);
+    }
+    return L"";
+}
+
+// FUNCTION: 0x0075C720
+LocString Plots::GetFlagJournalText(unsigned int plotIndex, int flagId)
+{
+    Gff4::StructReader reader;
+    FindFlagStruct(&reader, plotIndex, flagId);
+    if (reader.dataPtr != 0)
+        return reader.GetLocalisedString(Gff4::FieldId::PlotFlagJournal, LocString());
+    return LocString();
+}
+
+// FUNCTION: 0x0075C7D0
+bool Plots::GetFlagEndsPlot(unsigned int plotIndex, unsigned int flagId)
+{
+    Gff4::StructReader reader;
+    Gff4::TemplateView view;
+    FindFlagStruct(&reader, plotIndex, flagId);
+    if (reader.dataPtr != 0)
+    {
+        unsigned char defaultValue = 0;
+        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagEndsPlot);
+        return reader.ReadByte(field, &defaultValue) != 0;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0075C830
+const wchar_t *Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
+{
+    Gff4::StructReader local;
+    Gff4::TemplateView view;
+    FindFlagStruct(&local, plot, flag);
+    if (local.dataPtr != 0)
+    {
+        const wchar_t *defaultName = L"";
+        Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagOfferID);
+        return local.ReadStringPtr(field, &defaultName);
+    }
+    return L"";
+}
+
+// FUNCTION: 0x0075C890
+ECBase::ECString Plots::GetParentPlot(unsigned int plot)
+{
+    return GetPlotStruct(plot).ReadWStringById(Gff4::FieldId::PlotParentPlot, ECBase::ECString());
+}
+
+// FUNCTION: 0x0075C920
+int Plots::GetFlagAssistCount(unsigned int plot, int flag)
+{
+    Gff4::ListReader list;
+    Gff4::StructReader plotReader;
+    Gff4::TemplateView view;
+    Gff4::StructReader *reader = FindFlagStruct(&plotReader, plot, flag);
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotAssistList);
+    reader->ReadList(&list, field);
+    if (list.first != 0)
+        return *list.first;
+    return 0;
+}
+
+// FUNCTION: 0x0075C980
+ECBase::ECString Plots::GetFlagAssistTag(unsigned int plot, int flag, unsigned int index)
+{
+    return GetFlagAssistStruct(plot, flag, index).ReadWStringById(Gff4::FieldId::PlotAssistTag, ECBase::ECString());
+}
+
+// FUNCTION: 0x0075CA20
+int Plots::GetFlagAssistAdvancesPlot(unsigned int plot, int flag, unsigned int index)
+{
+    unsigned char defaultValue = 0;
+    return ReadStructByte(GetFlagAssistStruct(plot, flag, index), Gff4::FieldId::PlotAssistAdvancesPlot,
+                          &defaultValue) != 0;
+}
+
+// FUNCTION: 0x0075CA80
+int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
+{
+    Gff4::ListReader list;
+    int result = -1;
+    ReadStructList(GetPlotStruct(plot), &list, Gff4::FieldId::PlotFlags);
+    unsigned int count = list.first != 0 ? *list.first : 0;
+    if (count > index)
+    {
+        Gff4::StructReader flag = ReadFlagElement(list, index);
+        if (flag.dataPtr != 0)
+        {
+            plot = 0;
+            Gff4::TemplateView view;
+            Gff4::Field *f2 = flag.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagID);
+            result = flag.ReadDword(f2, &plot);
+        }
+    }
+    return result;
+}
+
+extern CClientOptions *g_ClientOptions;
+
+typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotMap;
 
 static inline unsigned int ReadPlotDword(Gff4::StructReader &reader, unsigned int id, unsigned int fallback)
 {
@@ -78,6 +551,7 @@ bool PlotManager::GetPlotGuidByResRef(ECBase::ECString *resRef, ECBase::ECString
         {
             Resources res(resources[resIdx]);
             Plots p(res.Data(), res.Size());
+            // The lookup uses the first plot in each resource (EBX is zero at 0x0075CBD7).
             if (*ref == ECBase::ECString(p.GetPlotTemplateResRef(0)))
             {
                 *out = plots.GetKey(cur);
@@ -91,9 +565,6 @@ bool PlotManager::GetPlotGuidByResRef(ECBase::ECString *resRef, ECBase::ECString
 
 extern "C" void _ReadWriteBarrier();
 
-
-template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
-
 static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
 {
     Gff4::Block *block = src.block;
@@ -106,11 +577,6 @@ static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
 
 // FUNCTION: 0x0075CD70 ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap
 template <> ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap()
-{
-}
-
-// The creature-pool dictionary's copy of the same destructor (CCArea).
-template <> inline ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~ECHashMap()
 {
 }
 
@@ -183,7 +649,6 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
     return registry->AddTemplate(&t2);
 }
 
-typedef PlotMap::Base PlotEntryTable;
 // FUNCTION: 0x0075DA30
 template <>
 ECBase::ECHashMap<ECBase::ECString, PlotEntry>::ECHashMap(PlotEntry value)
@@ -250,9 +715,9 @@ static inline unsigned int PlotWord(Plots &plots, unsigned index, unsigned id, u
     return ReadPlotWordRef(plots.GetPlotStruct(index), id, fallback);
 }
 
-static inline const wchar_t *PlotString(Plots &plots, unsigned index, unsigned id, unsigned &fallback)
+static inline const wchar_t *PlotString(Plots &plots, unsigned index, unsigned id, const wchar_t *&fallback)
 {
-    return ReadPlotStringRef(plots.GetPlotStruct(index), id, reinterpret_cast<const wchar_t *&>(fallback));
+    return ReadPlotStringRef(plots.GetPlotStruct(index), id, fallback);
 }
 
 // FUNCTION: 0x0075DB80
@@ -265,6 +730,7 @@ bool PlotManager::LoadPlotResources()
         ECResMan::Manager()->ListNames(&names, &empty, &ext, 0, &g_emptyString);
     }
     unsigned defaultValue;
+    const wchar_t *defaultString;
     ECResMan::NameList::Cursor it;
     names.GetFirst(&it);
     while (it.second)
@@ -279,10 +745,10 @@ bool PlotManager::LoadPlotResources()
         for (unsigned index = 0; index < PlotCount(image); ++index)
         {
             PlotEntry entry;
-            ECBase::ECString guid(PlotString(image, index, Gff4::FieldId::PlotGuid, (defaultValue = 0)));
+            ECBase::ECString guid(PlotString(image, index, Gff4::FieldId::PlotGuid, (defaultString = 0)));
             if (plots.HasKey(guid))
             {
-                ECBase::ECString filename(PlotString(image, index, Gff4::FieldId::TemplateResRef, (defaultValue = 0)));
+                ECBase::ECString filename(PlotString(image, index, Gff4::FieldId::TemplateResRef, (defaultString = 0)));
                 filename.append(L".plo");
                 if (!filename.EqualsNoCase(name))
                     continue;
@@ -298,13 +764,14 @@ bool PlotManager::LoadPlotResources()
             unsigned type = PlotWord(image, index, Gff4::FieldId::PlotEntryType, defaultValue = 0);
             if (IsCodexType(type) && journal)
             {
-                ECBase::ECString entryName(PlotString(image, index, Gff4::FieldId::TemplateResRef, (defaultValue = 0)));
+                ECBase::ECString entryName(
+                    PlotString(image, index, Gff4::FieldId::TemplateResRef, (defaultString = 0)));
                 LocString text = image.GetPlotName(index);
                 journal->AddCodexEntry(type, entryName, static_cast<const TlkString &>(text));
             }
             if (IsPlotGroupType(type) && journal)
             {
-                unsigned groupDefault;
+                const wchar_t *groupDefault;
                 ECBase::ECString groupName(PlotString(image, index, Gff4::FieldId::TemplateResRef, (groupDefault = 0)));
                 LocString text = image.GetPlotName(index);
                 journal->AddPlotGroup(groupName, text);
@@ -733,8 +1200,7 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
                         if (!alerted && !ends && !journal->IsInCompletedPlots(resref))
                         {
                             CCParty *party = g_clientExoApp->GetParty();
-                            party->notifications.AddJournalAlert(&resref, name.GetText(),
-                                                                 false, 0);
+                            party->notifications.AddJournalAlert(&resref, name.GetText(), false, 0);
                         }
                     }
                     if (ends)
@@ -742,8 +1208,7 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
                         if (journal->IsInPlotList(resref))
                         {
                             CCParty *party = g_clientExoApp->GetParty();
-                            party->notifications.AddJournalAlert(&resref, name.GetText(),
-                                                                 group, 0);
+                            party->notifications.AddJournalAlert(&resref, name.GetText(), group, 0);
                         }
                         journal->CompletePlot(resref, true);
                     }
@@ -762,8 +1227,7 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
             if (IsTutorialType(type))
             {
                 if (g_ClientOptions->attr98.Get())
-                    ModuleTutorialControl(g_clientExoApp->GetModule())
-                        ->AddTutorial(*guid, flag);
+                    ModuleTutorialControl(g_clientExoApp->GetModule())->AddTutorial(*guid, flag);
                 if (HasFlag(guid, flag + 1))
                     SetPlotFlag(guid, flag + 1, true, false, 0xffffffff);
             }
@@ -771,36 +1235,8 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
     }
 }
 
-static inline unsigned int ReadPlotDwordPlain(Gff4::StructReader &reader, unsigned int id,
-                                                     unsigned int *defaultValue)
-{
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
-    return reader.ReadDword(field, defaultValue);
-}
-
-static inline const wchar_t *ReadPlotStringPlain(Gff4::StructReader &reader, unsigned int id,
-                                                        const wchar_t **defaultValue)
-{
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
-    return reader.ReadStringPtr(field, defaultValue);
-}
-
-inline unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
-{
-    unsigned int defaultValue = 0;
-    return ReadPlotDwordPlain(GetPlotStruct(plotIndex), Gff4::FieldId::PlotEntryType, &defaultValue);
-}
-
-inline const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
-{
-    const wchar_t *defaultValue = 0;
-    return ReadPlotStringPlain(GetPlotStruct(plotIndex), Gff4::FieldId::PlotGuid, &defaultValue);
-}
-
 static inline void SetPlotFlagStr(PlotManager *self, const ECBase::ECString &guid, int flag, bool value,
-                                         bool callScript, unsigned owner)
+                                  bool callScript, unsigned owner)
 {
     self->SetPlotFlag(const_cast<ECBase::ECString *>(&guid), flag, value, callScript, owner);
 }

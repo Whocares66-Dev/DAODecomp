@@ -6,6 +6,7 @@
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
 #include "PCH/GamePCH.h"
+#include "Math/Vector3Normalized.h"
 #ifdef GetObject
 #undef GetObject
 #endif
@@ -173,32 +174,10 @@ static inline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vect
     return r;
 }
 
-// Callee body (matched elsewhere at 0x00451A30): VC8's alias analysis sees
-// Normalized does not escape v, allowing Swing (0x007A87C0) to reuse the stack
-// slot across Normalized calls.
-inline __declspec(noinline) Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
-}
-
 static inline Math::Vector4f NormalizeSwingVec4(const Math::Vector4f &v)
 {
     Math::Vector4f r;
-    Vector3::Normalized((Vector3 *)&r, (const Vector3 *)&v);
+    Vector3::Normalized(&r, &v);
     return r;
 }
 

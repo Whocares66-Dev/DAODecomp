@@ -21,16 +21,6 @@ template <class T> inline T ReadInput(const volatile T &input)
     return input;
 }
 
-// BoneArray::At 0x0084E960, inlined at these call sites: out of range returns
-// the zeroed s_default.
-inline FacialAnimation::FacialAnimationPlayer::PoseEntry *PoseAt(
-    ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry> &a, unsigned int i)
-{
-    if (i < a.size())
-        return &static_cast<std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry> &>(a)[i];
-    return &FacialAnimation::FacialAnimationPlayer::BoneArray::s_default;
-}
-
 // The pose entry's vector groups are assigned as units: one At for each side.
 inline void Copy3(float *d, const float *s)
 {
@@ -154,7 +144,8 @@ void __cdecl OC3Ent::Face::FxAnimGroupNode::Construct(void *node)
 }
 
 // FUNCTION: 0x0084E960
-FacialAnimation::FacialAnimationPlayer::PoseEntry *FacialAnimation::FacialAnimationPlayer::BoneArray::At(unsigned int i)
+inline FacialAnimation::FacialAnimationPlayer::PoseEntry *FacialAnimation::FacialAnimationPlayer::BoneArray::At(
+    unsigned int i)
 {
     if (i < size())
         return &std::vector<PoseEntry>::operator[](i);
@@ -173,8 +164,8 @@ bool FacialAnimation::FacialAnimationPlayer::BindBone(ECBase::ECString *name, IF
     unsigned int index = blueprint->GetBoneIndex(name);
     if (index == -1)
         return false;
-    PoseAt(poses, index)->node = node;
-    PoseAt(poses, index)->level = level;
+    poses.At(index)->node = node;
+    poses.At(index)->level = level;
     return true;
 }
 
@@ -183,8 +174,8 @@ bool FacialAnimation::FacialAnimationPlayer::UnbindBones()
 {
     for (unsigned int i = 0; i < poses.size(); ++i)
     {
-        PoseAt(poses, i)->node = 0;
-        PoseAt(poses, i)->level = 2;
+        poses.At(i)->node = 0;
+        poses.At(i)->level = 2;
     }
     poseStore = 0;
     return true;
@@ -192,13 +183,7 @@ bool FacialAnimation::FacialAnimationPlayer::UnbindBones()
 
 static inline void CopyWeights(Math::VectorUA4f &dst, const Math::VectorUA4f &src)
 {
-    dst.Math::VectorUA4f::VectorUA4f(&src);
-}
-
-// The player stores the snapshot in the four-float member used by StopAnimation.
-template <class T> static inline void CopyWeights(Math::Float4 &dst, const T &src)
-{
-    reinterpret_cast<Math::VectorUA4f *>(&dst)->Math::VectorUA4f::VectorUA4f(&src);
+    dst = src;
 }
 
 // FUNCTION: 0x0084EC40
@@ -209,13 +194,13 @@ bool FacialAnimation::FacialAnimationPlayer::StopAnimation(bool fade, bool stopS
         return false;
     actorInstance->StopAnim();
     fadeOutStartTime = currentTime;
-    CopyWeights(v28, v48);
-    CopyWeights(v38, v58);
+    CopyWeights(fadeWeights0, currentWeights0);
+    CopyWeights(fadeWeights1, currentWeights1);
     for (unsigned int i = 0; i < poses.size(); ++i)
     {
-        Copy3(&PoseAt(poses, i)->fadePositionX, &PoseAt(poses, i)->positionX);
-        Copy4(&PoseAt(poses, i)->fadeRotationX, &PoseAt(poses, i)->rotationX);
-        Copy3(&PoseAt(poses, i)->fadeScaleX, &PoseAt(poses, i)->scaleX);
+        Copy3(&poses.At(i)->fadePositionX, &poses.At(i)->positionX);
+        Copy4(&poses.At(i)->fadeRotationX, &poses.At(i)->rotationX);
+        Copy3(&poses.At(i)->fadeScaleX, &poses.At(i)->scaleX);
     }
     if (soundInstance && stopSound)
         soundInstance->Stop(0);
@@ -430,28 +415,30 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 }
                 if (weight > 0.0f)
                 {
-                    CopyWeights((*weights)[0],
-                                Math::VectorUA4f(v28.x * weight + (*weights)[0].x, v28.y * weight + (*weights)[0].y,
-                                                 v28.z * weight + (*weights)[0].z, (*weights)[0].w + v28.w * weight));
+                    CopyWeights((*weights)[0], Math::VectorUA4f(fadeWeights0.x * weight + (*weights)[0].x,
+                                                                fadeWeights0.y * weight + (*weights)[0].y,
+                                                                fadeWeights0.z * weight + (*weights)[0].z,
+                                                                (*weights)[0].w + fadeWeights0.w * weight));
 
-                    CopyWeights((*weights)[1],
-                                Math::VectorUA4f(v38.x * weight + (*weights)[1].x, v38.y * weight + (*weights)[1].y,
-                                                 v38.z * weight + (*weights)[1].z, (*weights)[1].w + v38.w * weight));
+                    CopyWeights((*weights)[1], Math::VectorUA4f(fadeWeights1.x * weight + (*weights)[1].x,
+                                                                fadeWeights1.y * weight + (*weights)[1].y,
+                                                                fadeWeights1.z * weight + (*weights)[1].z,
+                                                                (*weights)[1].w + fadeWeights1.w * weight));
                 }
-                CopyWeights(v48, (*weights)[0]);
-                CopyWeights(v58, (*weights)[1]);
+                CopyWeights(currentWeights0, (*weights)[0]);
+                CopyWeights(currentWeights1, (*weights)[1]);
                 if (saveFadeStart)
                 {
-                    CopyWeights(v28, (*weights)[0]);
-                    CopyWeights(v38, (*weights)[1]);
+                    CopyWeights(fadeWeights0, (*weights)[0]);
+                    CopyWeights(fadeWeights1, (*weights)[1]);
                 }
             }
         }
 
         for (unsigned int i = 0; i < poses.size(); ++i)
         {
-            IFaceAnimatableNode *node = PoseAt(poses, i)->node;
-            if (node != 0 && PoseAt(poses, i)->level >= playLevel)
+            IFaceAnimatableNode *node = poses.At(i)->node;
+            if (node != 0 && poses.At(i)->level >= playLevel)
             {
                 const FxBone &reference = actorInstance->GetActor()->bones.GetRefBone(i);
                 FxVec3 pos;
@@ -493,10 +480,10 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 Math::Vector4f scaling;
                 ToEngineScale(scaling, scale);
 
-                if (weight > 0.0f && PoseAt(poses, i)->level >= fadeOutLevel)
+                if (weight > 0.0f && poses.At(i)->level >= fadeOutLevel)
                 {
                     Math::Vector4f fadePos;
-                    fadePos.CopyXYZ(&(poses).At(i)->fadePositionX);
+                    fadePos.CopyXYZ(&poses.At(i)->fadePositionX);
                     Math::Vector4f scaledPos(fadePos.x * weight, fadePos.y * weight, fadePos.z * weight);
                     position.v = _mm_add_ps(position.v, scaledPos.v);
 
@@ -505,12 +492,11 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                     Quaternion *q = Quaternion::Multiply(
                         &mulOut, rotation,
                         *Quaternion::Slerp(&slerpOut, reinterpret_cast<const Quaternion *>(Math::VectorUA4f::UnitW()),
-                                           reinterpret_cast<const Quaternion *>(&(poses).At(i)->fadeRotationX),
-                                           weight));
+                                           reinterpret_cast<const Quaternion *>(&poses.At(i)->fadeRotationX), weight));
                     rotation = *q;
 
                     Math::Vector4f fadeScale;
-                    float *fs = &(poses).At(i)->fadeScaleX;
+                    float *fs = &poses.At(i)->fadeScaleX;
                     fadeScale.CopyXYZ(fs);
                     Math::Vector4f scaledScale(fadeScale.x * weight, fadeScale.y * weight, fadeScale.z * weight);
                     scaling.v = _mm_add_ps(scaling.v, scaledScale.v);
@@ -518,36 +504,36 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
 
                 node->SetFaceFXTransform(&rotation.x, &position.x, &scaling.x);
 
-                PoseEntry &pPos = *PoseAt(poses, i);
+                PoseEntry &pPos = *poses.At(i);
                 pPos.positionX = position.x;
                 pPos.positionY = position.y;
                 pPos.positionZ = position.z;
 
-                PoseEntry &pRot = *PoseAt(poses, i);
+                PoseEntry &pRot = *poses.At(i);
                 pRot.rotationX = rotation.x;
                 pRot.rotationY = rotation.y;
                 pRot.rotationZ = rotation.z;
                 pRot.rotationW = rotation.w;
 
-                PoseEntry &pScale = *PoseAt(poses, i);
+                PoseEntry &pScale = *poses.At(i);
                 pScale.scaleX = scaling.x;
                 pScale.scaleY = scaling.y;
                 pScale.scaleZ = scaling.z;
 
                 if (saveFadeStart)
                 {
-                    PoseEntry &sPos = *PoseAt(poses, i);
+                    PoseEntry &sPos = *poses.At(i);
                     sPos.fadePositionX = position.x;
                     sPos.fadePositionY = position.y;
                     sPos.fadePositionZ = position.z;
 
-                    PoseEntry &sRot = *PoseAt(poses, i);
+                    PoseEntry &sRot = *poses.At(i);
                     sRot.fadeRotationX = rotation.x;
                     sRot.fadeRotationY = rotation.y;
                     sRot.fadeRotationZ = rotation.z;
                     sRot.fadeRotationW = rotation.w;
 
-                    PoseEntry &sScale = *PoseAt(poses, i);
+                    PoseEntry &sScale = *poses.At(i);
                     sScale.fadeScaleX = scaling.x;
                     sScale.fadeScaleY = scaling.y;
                     sScale.fadeScaleZ = scaling.z;
@@ -601,21 +587,16 @@ void FacialAnimation::FacialAnimationPlayer::PoseVector::Clear(bool release)
     }
 }
 
-static inline Math::VectorUA4f *AsVectorUA4f(Math::Float4 &v)
-{
-    return reinterpret_cast<Math::VectorUA4f *>(&v);
-}
-
 // FUNCTION: 0x008509A0
 FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
     : blueprint(0), animatable(0), soundInstance(0), poses(0), poseStore(0), fadeOutStartTime(-1.0), currentTime(0.0),
       looping(false), fadingOut(false), playLevel(2)
 {
     actorInstance = 0;
-    AsVectorUA4f(v28)->Set(0.0f, 0.0f, 0.0f, 0.0f);
-    AsVectorUA4f(v38)->Set(0.0f, 0.0f, 0.0f, 0.0f);
-    AsVectorUA4f(v48)->Set(0.0f, 0.0f, 0.0f, 0.0f);
-    AsVectorUA4f(v58)->Set(0.0f, 0.0f, 0.0f, 0.0f);
+    fadeWeights0.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    fadeWeights1.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    currentWeights0.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    currentWeights1.Set(0.0f, 0.0f, 0.0f, 0.0f);
 }
 
 // FUNCTION: 0x00850AE0

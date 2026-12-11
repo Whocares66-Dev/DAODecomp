@@ -9,10 +9,6 @@
 #endif
 extern const float kSpeedTreeLodMinFactor = 0.01f; // 0x00AF6E40
 extern const float kSpeedTreeLodHalfFactor = 0.5f; // 0x00AF6E44
-static const float s_minLodSize = 2.0f;
-static const float s_maxLodSize = 30.0f;
-static const float s_nearDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.001f};
-static const float s_farDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.004f};
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 
@@ -139,6 +135,7 @@ extern "C"
 #include "GraphicsStructures/SpeedTreeWorld/WindProxy.h"
 #include "Quaternion.h"
 #include "Math/Vector3f.h"
+#include "Math/Vector3Normalized.h"
 #include <sstream>
 #include "GraphicsStructures/Mesh.h"
 #include "Renderer/SOSMResetInvisibles.h"
@@ -1494,26 +1491,13 @@ using ECBase::ECString;
 
 extern unsigned int DAT_00c33ae4;
 
-struct __declspec(align(16)) LightDirVectorStorage
-{
-    LightDirVectorStorage()
-    {
-    }
-    Vector3 xyz;
-    float w;
-};
-
 // FUNCTION: 0x0052D6D0
 void SpeedTree::SetLightDirection(const float *param_1)
 {
-    LightDirVectorStorage in;
-    in.xyz.x = param_1[0];
-    in.xyz.y = param_1[1];
-    in.xyz.z = param_1[2];
-    LightDirVectorStorage out;
-    Vector3 *n = Vector3::Normalized(&out.xyz, &in.xyz);
-    *(__m128 *)&in = *(__m128 *)n;
-    LightDirection.Set(in.xyz.x, in.xyz.y, in.xyz.z, 1.0f);
+    Math::Vector4f in(param_1[0], param_1[1], param_1[2]);
+    Math::Vector4f out;
+    in.v = Vector3::Normalized(&out, &in)->v;
+    LightDirection.Set(in.x, in.y, in.z, 1.0f);
     float az = (float)atan2((double)LightDirection.y, (double)LightDirection.x);
     LightAzimuth = az * 57.29582595825195;
     float el = (float)asin((double)LightDirection.z);
@@ -1876,22 +1860,26 @@ void GraphicsStructures::SpeedTreeInstance::SetTint(const float *tint)
 // FUNCTION: 0x0052E260
 void GraphicsStructures::SpeedTreeInstance::SetLodDistances()
 {
+    static const float s_minLodSize = 2.0f;
+    static const float s_maxLodSize = 30.0f;
+    static const float s_nearDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.001f};
+    static const float s_farDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.004f};
     static const double s_sizeRange = 28.0;
 
-    float fVar1 = size;
-    float local8 = (fVar1 > s_minLodSize) ? fVar1 : s_minLodSize;
-    if (local8 < 30.0)
+    float lodSize = size;
+    float lowerBoundedSize = (lodSize > s_minLodSize) ? lodSize : s_minLodSize;
+    if (lowerBoundedSize < 30.0)
     {
-        if (!(fVar1 > s_minLodSize))
+        if (!(lodSize > s_minLodSize))
         {
-            fVar1 = s_minLodSize;
+            lodSize = s_minLodSize;
         }
     }
     else
     {
-        fVar1 = s_maxLodSize;
+        lodSize = s_maxLodSize;
     }
-    float t = (float)(((double)fVar1 - 2.0) / s_sizeRange);
+    float t = (float)(((double)lodSize - 2.0) / s_sizeRange);
     float nearLerp = (g_treeLodDistance1 - g_treeLodDistances) * t + g_treeLodDistances;
     float nearD = nearLerp * s_nearDistanceScaleByDrawDistance[drawDistanceStep];
     float farLerp = (g_treeLodDistance3 - g_treeLodDistance2) * t + g_treeLodDistance2;
@@ -3315,7 +3303,6 @@ SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroupAt(unsigned index)
 }
 
 } // namespace GraphicsStructures
-// NONMATCHING: 262 bytes differ; the sphere centre is loaded into xmm1 before the &sum push instead of folded into the second addps (3 bytes longer), later rows shifted
 // FUNCTION: 0x00532120
 void GraphicsStructures::SpeedTreeForest::GrowBoundsByInstance(SpeedTreeInstance *inst)
 {
@@ -3854,7 +3841,6 @@ template void ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::Sort<
 
 namespace GraphicsStructures
 {
-// NONMATCHING: 644 bytes differ; declaration-count tie: VC8 jump-threads the vertex-element blocks differently (duplicated tails, sizes folded to immediates), 965 vs 952 bytes
 // FUNCTION: 0x005339E0
 void SpeedTreeModel::BuildGeometry(int kind)
 {

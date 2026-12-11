@@ -1,5 +1,6 @@
 #include "Rect.h"
 #include "PCH/GamePCH.h"
+#include "Math/Vector3Normalized.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include "MapWithDescriptor.h"
@@ -10,7 +11,6 @@
 #include "Graphics/ISceneInstance.h"
 #include "AreaObjectsIterator.h"
 extern Eclipse::IGraphicsInternal *g_graphics;
-
 
 struct __declspec(align(16)) AlignedVector
 {
@@ -70,7 +70,6 @@ template <> inline __declspec(noinline) void std::vector<ActivePartyMember *>::p
     else
         insert(end(), _Val);
 }
-
 
 // FUNCTION: 0x0076EA20
 Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
@@ -280,8 +279,8 @@ void CameraControllerExplore::ApplyOrbit()
         CameraRig *sceneRig = rig;
         float closeOrbitRadius = closeRadius;
         Math::Vector4f *focusPosition = &focus;
-        sceneRig->StartOrbit(0xffffffff, GetPivotOffset(&pivot), closeOrbitRadius,
-                             farOrbitRadius, orbitPitch, focusPosition);
+        sceneRig->StartOrbit(0xffffffff, GetPivotOffset(&pivot), closeOrbitRadius, farOrbitRadius, orbitPitch,
+                             focusPosition);
         sceneRig = rig;
         sceneRig->StartLookAt(0xffffffff, &GetPivotOffset(&pivot)->v, &focusPosition->v);
     }
@@ -290,8 +289,7 @@ void CameraControllerExplore::ApplyOrbit()
     CameraRig *sceneRig = rig;
     float closeOrbitRadius = closeRadius;
     Math::Vector4f *focusPosition = &focus;
-    sceneRig->SetOrbit(GetPivotOffset(&pivot), closeOrbitRadius, farOrbitRadius,
-                       orbitPitch, focusPosition);
+    sceneRig->SetOrbit(GetPivotOffset(&pivot), closeOrbitRadius, farOrbitRadius, orbitPitch, focusPosition);
     sceneRig = rig;
     sceneRig->SetLookAt(&GetPivotOffset(&pivot)->v, &focusPosition->v);
     rig->pullInReleaseAllowed = focusEase.active == 0;
@@ -421,7 +419,7 @@ bool CameraControllerExplore::PanClearsLevel(const Math::Vector4f *pos)
 
 // From src/Camera/0x0076F470_CameraControllerExplore_EaseFocusBackToTarget.cpp
 
-__forceinline float Distance(const __m128 *a, const __m128 *b)
+inline float Distance(const __m128 *a, const __m128 *b)
 {
     __declspec(align(16)) float d[4];
     *(__m128 *)d = _mm_sub_ps(_mm_load_ps((const float *)b), _mm_load_ps((const float *)a));
@@ -742,7 +740,7 @@ float CameraControllerExplore::GetRoofCutoffHeight()
     return result;
 }
 
-static __forceinline void ScaleVector(Math::Vector4f &result, const Math::Vector4f &v, float scale)
+static inline void ScaleVector(Math::Vector4f &result, const Math::Vector4f &v, float scale)
 {
     result.x = v.x * scale;
     result.y = v.y * scale;
@@ -825,7 +823,7 @@ void CameraControllerExplore::PullToParty(float dt, bool inView, PartyMembers *p
     }
 }
 
-static __forceinline float GreaterHeight(float a, float b)
+static inline float GreaterHeight(float a, float b)
 {
     return a > b ? a : b;
 }
@@ -868,27 +866,6 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
         }
         partyHeight = static_cast<volatile float &>(partyHeight) + step;
     }
-}
-
-// The visible x87 body lets VC8 preserve the original XMM load scheduling in
-// PartyInView / UpdateFocus. Kept out of line, as in the executable (0x00451A30).
-inline __declspec(noinline) Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= Math::EPSILON)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
 }
 
 // FUNCTION: 0x00770230
@@ -953,21 +930,21 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
     return false;
 }
 
-static __forceinline void ClearXYZ(Math::Vector4f &value)
+static inline void ClearXYZ(Math::Vector4f &value)
 {
     value.x = 0.0f;
     value.y = 0.0f;
     value.z = 0.0f;
 }
 
-static __forceinline void ScaleXYZ(Math::Vector4f &to, const Math::Vector4f &from, float s)
+static inline void ScaleXYZ(Math::Vector4f &to, const Math::Vector4f &from, float s)
 {
     to.x = from.x * s;
     to.y = from.y * s;
     to.z = from.z * s;
 }
 
-static __forceinline void AddToVector4f(Math::Vector4f *dst, const __m128 &delta)
+static inline void AddToVector4f(Math::Vector4f *dst, const __m128 &delta)
 {
     dst->v = _mm_add_ps(delta, dst->v);
 }
@@ -975,19 +952,19 @@ static __forceinline void AddToVector4f(Math::Vector4f *dst, const __m128 &delta
 // The candidate offset is a temporary bound to this reference. A named local
 // passed by address cannot share the mouse-hit slot (it follows the plane's EH
 // region); the temporary can, which gives the original frame.
-static __forceinline bool PanOffsetFits(CameraControllerExplore *controller, CCObject *target,
-                                        CameraControllerExplore::PartyMembers *party, const Math::Vector4f &offset)
+static inline bool PanOffsetFits(CameraControllerExplore *controller, CCObject *target,
+                                 CameraControllerExplore::PartyMembers *party, const Math::Vector4f &offset)
 {
     return controller->PartyInView(target, party, const_cast<Math::Vector4f *>(&offset)) &&
            controller->PanClearsLevel(&offset);
 }
 
-template <class T> static __forceinline const Vector3 *AsPlanePoint(const T *p)
+template <class T> static inline const Vector3 *AsPlanePoint(const T *p)
 {
     return reinterpret_cast<const Vector3 *>(p);
 }
 
-static __forceinline Vector3 *AsPlanePointMut(Math::Vector4f *p)
+static inline Vector3 *AsPlanePointMut(Math::Vector4f *p)
 {
     return reinterpret_cast<Vector3 *>(p);
 }
@@ -1071,7 +1048,7 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
     }
 }
 
-static __forceinline void Stop(Camera::VectorEase &ease)
+static inline void Stop(Camera::VectorEase &ease)
 {
     ease.active = 0;
     ease.fraction = 0.0f;
@@ -1079,7 +1056,7 @@ static __forceinline void Stop(Camera::VectorEase &ease)
     ease.length = 0.0f;
 }
 
-static __forceinline void Stop(FloatRamp &ramp)
+static inline void Stop(FloatRamp &ramp)
 {
     ramp.fraction = 0.0f;
     ramp.active = 0;
@@ -1153,7 +1130,7 @@ void CameraControllerExplore::OnTargetChanged(CCObject *target, CCObject *p2)
     }
 }
 
-static __forceinline unsigned char IsActive(const Camera::VectorEase &ease)
+static inline unsigned char IsActive(const Camera::VectorEase &ease)
 {
     return ease.active;
 }
@@ -1194,7 +1171,7 @@ bool CameraControllerExplore::IsHostileTargetInCentre(CCCreature *leader, PartyM
     return result;
 }
 
-static __forceinline void AddVec4(Math::Vector4f &dst, const Math::Vector4f &rhs)
+static inline void AddVec4(Math::Vector4f &dst, const Math::Vector4f &rhs)
 {
     dst.v = _mm_add_ps(dst.v, rhs.v);
 }
@@ -1367,12 +1344,12 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
     }
 }
 
-static __forceinline unsigned int GetTargetId(const CameraControllerBase &controller)
+static inline unsigned int GetTargetId(const CameraControllerBase &controller)
 {
     return controller.targetId;
 }
 
-static __forceinline void GetCameraYAxis(CameraRig &camera, AxisVector3 &axis)
+static inline void GetCameraYAxis(CameraRig &camera, AxisVector3 &axis)
 {
     camera.orientation.GetYAxis(reinterpret_cast<Vector3 *>(&axis));
 }

@@ -584,25 +584,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     return true;
 }
 
-inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
-}
-
 namespace GraphicsStructures
 {
 } // namespace GraphicsStructures
@@ -3640,8 +3621,7 @@ bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
         VisitChildNode(n->GetClothBlueprint());
     else if (n->IsWeapontrail())
         VisitNodeChildren(n);
-    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true),
-                                                          Vector3f::Zero());
+    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true), Vector3f::Zero());
     return true;
 }
 

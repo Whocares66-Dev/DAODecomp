@@ -852,7 +852,6 @@ inline void Store::RegisterClass()
 
 extern const unsigned char DAT_00B59403;
 
-// NONMATCHING: 694 bytes differ; declaration-count tie: the constant -1 stays in ebp (or ebp,-1) in the exe, ours pushes -1 and keeps 0 in ebp
 // FUNCTION: 0x007ED830
 Store::Store()
     : CCObject(DAT_00B59403, -1), inventory(static_cast<ItemRepository *>(0)), markUp(100), markDown(100), money(-1),

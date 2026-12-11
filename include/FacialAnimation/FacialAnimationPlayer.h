@@ -112,7 +112,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
         PoseEntry *At(unsigned int index); // 0x0084E960
         static PoseEntry s_default;        // 0x00C13888
     };
-    class PoseVector : public ECBase::ECDynArray<PoseEntry>
+    class PoseVector : public BoneArray
     {
       public:
         PoseVector(unsigned int count);
@@ -143,7 +143,8 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     SoundEventInstance *soundInstance;
     PoseVector poses;
     IFaceAnimatableNode *poseStore;
-    Math::Float4 v28, v38, v48, v58;
+    Math::VectorUA4f fadeWeights0, fadeWeights1;       // +0x28
+    Math::VectorUA4f currentWeights0, currentWeights1; // +0x48
     double fadeOutStartTime;
     double currentTime;
     int fadeOutLevel;

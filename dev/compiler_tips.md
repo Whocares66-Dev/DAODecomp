@@ -1768,7 +1768,7 @@ annotated function changed status, unit_vs_exe's differing bodies 57 -> 57.
   `Vector3f` by value (`Vector3::Normalized(Vector3f(other->position.v) - Vector3f(dir->v))`, a named `sum`, the
   push and target in a block, a zeroed `safe` out vector); the exe pairs {first result, push}, {subtraction
   temporary, safe}, {second result, sum}, ours {temporary, push}, {first result, third result}. GrowBoundsByInstance
-  0x00532120 matches with both pointer forms' bodies visible. Normalized stays per unit for these two.
+  0x00532120 matches with both pointer forms' bodies visible. See the 2026-12-11 update below for the shared header.
 - **std::_Tree::clear called out of line at some sites and expanded at others.** The exe calls 0x006318E0 from
   CCCreature::ForScript_ClearPerceptionList, FindPerceptionNewcomers and CCParty::UpdateSurvival, while the
   erase(first, last) instance 0x00600440 expands it. Without the units' out-of-line declarations VC8 expands it in
@@ -1781,3 +1781,19 @@ annotated function changed status, unit_vs_exe's differing bodies 57 -> 57.
   gives its two Get() temporaries two slots (21 bytes); not a declaration-count tie (k = 0..8). CCItem's identical
   copy and the other Attribute copies (GetValueAddress for ECDynArray<unsigned> and ItemRepository *, Attribute<int>
   from const int &) changed nothing when deleted.
+
+## Checking translation units against the linked calls (2026-12-11)
+
+- The merged `Game/PlotManager.cpp` emits all 57 annotated bodies without an artificial caller.
+  VC8 places GetPlotGuid and GetPlotTemplateResRef between 0x0075C330 and 0x0075C430, and
+  GetPlotEntryType between 0x0075C4C0 and 0x0075C560, as in GOG. The real callers in the second
+  run account for all three out-of-line copies. This supports keeping the two runs together.
+  Template emission still puts 0x0075D0D0 and 0x0075D700 after 0x0075D7F0 in the object.
+- A separate `Math/Vector3Normalized.h` lets seven units share the two pointer overloads where
+  VC8 needs their bodies. It keeps those definitions out of the general Vector3f header and
+  preserves PushAside and CanWalkStraight. GrowBoundsByInstance matches all 959 bytes.
+  Check both calls in AngleBetweenRadians (0x004D4C5B and 0x004D4C6E) after the pure link.
+  The cast through a function pointer selected a 103-byte particle routine. Both calls go to
+  the 184-byte normalization routine at 0x00451A30 in GOG. Using the same float literal as
+  ShadowMaps lets the linker fold the copies together. A separate static constant changed the
+  relocation target and prevented folding even when the instruction bytes matched.

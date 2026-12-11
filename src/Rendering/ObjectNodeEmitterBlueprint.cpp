@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/Vector3Normalized.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "GraphicsStructures/ObjectNodeEmitterMesh.h"
@@ -502,25 +503,6 @@ template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::Fi
     int result = this->RawFirst() == 0 ? 0 : (this->RawLast() - this->RawFirst());
     this->push_back(value);
     return result;
-}
-
-inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
 }
 
 namespace GraphicsStructures

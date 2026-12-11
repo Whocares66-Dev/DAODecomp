@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/Vector3Normalized.h"
 #include "FixedArray.h"
 template <> FixedArray<unsigned>::~FixedArray() throw();
 
@@ -21,7 +22,10 @@ template <> FixedArray<unsigned>::~FixedArray() throw();
 #include <dao_x87.h>
 #include <math.h>
 #include <xmmintrin.h>
-namespace ECBase { class ECString; }
+namespace ECBase
+{
+class ECString;
+}
 
 // SpeedTree wind constants in .rdata (0x00B59354..0x00B59358; flanked by PI at 0x00B59350 and EPSILON at 0x00B5935C).
 extern const float kSpeedTreeRadToDeg = 57.295780181884766f; // 0x00B59354
@@ -30,39 +34,20 @@ extern const float kSpeedTreeUnitScale = 1.0f;               // 0x00B59358
 namespace Gff4
 {
 // The view slot is also passed as a Vector4f's storage, so it is taken untyped.
-static __forceinline float ReadFloatId(StructReader &reader, unsigned id, float *value, void *view)
+static inline float ReadFloatId(StructReader &reader, unsigned id, float *value, void *view)
 {
     Field *field = reader.GetTemplateView((TemplateView *)view)->FindFieldById(id);
     return reader.ReadFloat(field, value);
 }
 
-static __forceinline unsigned char ReadByteId(StructReader &reader, unsigned id, unsigned char *value, TemplateView *view)
+static inline unsigned char ReadByteId(StructReader &reader, unsigned id, unsigned char *value, TemplateView *view)
 {
     Field *field = reader.GetTemplateView(view)->FindFieldById(id);
     return reader.ReadByte(field, value);
 }
 } // namespace Gff4
 
-inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
-}
-
-static __forceinline float *AtFloat(FixedArray<float> &a, unsigned int index)
+static inline float *AtFloat(FixedArray<float> &a, unsigned int index)
 {
     if (index >= a.count)
         return &FixedArray<float>::s_default;
@@ -343,7 +328,8 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::Smoother::Advance(float a
 }
 
 // FUNCTION: 0x00A562B0
-void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(OscillationParameters *params, float dt, float t)
+void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(OscillationParameters *params, float dt,
+                                                                         float t)
 {
     float *p = params->v;
     float amp = p[0] + t * (p[1] - p[0]);
@@ -675,9 +661,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
     ((&v74))->Advance(dt, owner->response, owner->limit);
     float p1 = pow(((Smoother *)&v44)->value, owner->bendExponent);
     float p2 = pow(((Smoother *)&v44)->value, owner->leafExponent);
-    float len = ((&v64))->value * ((&v64))->value +
-                ((&v54))->value * ((&v54))->value +
-                ((&v74))->value * ((&v74))->value;
+    float len =
+        ((&v64))->value * ((&v64))->value + ((&v54))->value * ((&v54))->value + ((&v74))->value * ((&v74))->value;
     if (len != 0.0f)
         len = sqrt(len);
     bendAngle = p1 * owner->maxBendAngle * len;
@@ -838,8 +823,8 @@ Math::Matrix4x4fArray::~Matrix4x4fArray()
 // src/Rendering/0x00A572E0_GraphicsStructures_CSpeedTreeWind_WindInstance_WindInstance.cpp
 // FUNCTION: 0x00A572E0
 GraphicsStructures::CSpeedTreeWind::WindInstance::WindInstance(CSpeedTreeWind *owner)
-    : owner(owner), lastUpdateTime(0.0f), gustStrength(0.0f), gustEndTime(0.0f), bendAngle(0.0f),
-      windMatrices(0), leafAngleMatrices(0), phase(0.0f)
+    : owner(owner), lastUpdateTime(0.0f), gustStrength(0.0f), gustEndTime(0.0f), bendAngle(0.0f), windMatrices(0),
+      leafAngleMatrices(0), phase(0.0f)
 {
     SetMatrixAndLeafAngleCounts(1, 1);
 }

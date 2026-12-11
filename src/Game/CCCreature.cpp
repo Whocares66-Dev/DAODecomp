@@ -8919,7 +8919,6 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
 
 // From src/Game/0x006B19B0_CCCreature_ReapplyGoreThreshold.cpp
 
-// NONMATCHING: 4 bytes differ; declaration-count tie: edi and ebp spill to [esp+0x20]/[esp+0x1c] (exe: [esp+0x1c]/[esp+0x20])
 // FUNCTION: 0x006B19B0
 bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
 {

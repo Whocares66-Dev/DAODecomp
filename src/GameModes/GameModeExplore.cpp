@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0070A9B0..0x00713F00 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
+#include "Math/Vector3Normalized.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
@@ -173,28 +174,6 @@ unsigned int g_selectedTarget = 0xffffffff;
 
 class WorldObject;
 
-
-// The visible x87 body lets VC8 preserve the original XMM load scheduling in
-// CastCursorRay / UpdateAim. Kept out of line, as in the executable.
-inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
-}
-
 static inline bool InputIsDown(Input *input, int key)
 {
     return input->IsDown(&key);
@@ -294,7 +273,6 @@ struct InteractionFlag
         return value;
     }
 };
-
 
 struct DragPoint : Input::AxisPoint
 {
@@ -587,7 +565,7 @@ Messages::ClassInfo *EnableObjectGlowMessage::GetType() const
 void EnableObjectGlowMessage::InitType()
 {
     if (StaticClassInfo()->id == -1)
-        {
+    {
         Messages::GameMessage::StaticClassInfo();
     }
 }
@@ -870,8 +848,7 @@ bool GameModeExplore::HandleMessage(const SelectPreviousCharacterMessage &messag
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(&message,
-                       p);
+        Messages::Send(&message, p);
     }
     return true;
 }
@@ -891,8 +868,7 @@ bool GameModeExplore::HandleMessage(const SelectPartyMemberIndexMessage &message
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(&message,
-                       p);
+        Messages::Send(&message, p);
     }
     return true;
 }
@@ -902,8 +878,7 @@ bool GameModeExplore::HandleMessage(const ToggleFullPartySelectMessage &message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(&message,
-                       p);
+        Messages::Send(&message, p);
     }
     return true;
 }
@@ -968,8 +943,8 @@ void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, i
 // FUNCTION: 0x0070BC60
 bool GameModeExplore::HandleMessage(const ::PerformUseObjectMessage &messageRef)
 {
-    g_clientExoApp->gameModeController->orders
-        ->UseObject(messageRef.actorId, messageRef.targetId, (unsigned short)messageRef.actionType);
+    g_clientExoApp->gameModeController->orders->UseObject(messageRef.actorId, messageRef.targetId,
+                                                          (unsigned short)messageRef.actionType);
     return true;
 }
 
@@ -1007,8 +982,7 @@ void GameModeExplore::BeginDragSelect()
 {
     s_dragSelecting = true;
     s_dragBoxMoved = false;
-    GraphicsStructures::SelectionBox *box =
-        g_clientExoApp->guiSystem->GetSelectionBox();
+    GraphicsStructures::SelectionBox *box = g_clientExoApp->guiSystem->GetSelectionBox();
     if (box != 0)
     {
         box->SetCorners(&s_dragSelectStart.x, &s_dragSelectStart.x);
@@ -3011,7 +2985,7 @@ void GameModeExplore::Leave(int arg)
 }
 
 // FUNCTION: 0x00711680
-void GameModeExplore::UseAbility(int a, int b, int c, int d, Math::Vector4f * e)
+void GameModeExplore::UseAbility(int a, int b, int c, int d, Math::Vector4f *e)
 {
     g_clientExoApp->gameModeController->orders->UseAbility(a, b, c, d, e);
     EndTargeting();
@@ -3129,8 +3103,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnPlayerMessage &message
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item, obj->CGameObject_data.Get(),
-                       &v);
+            UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item, obj->CGameObject_data.Get(), &v);
             return true;
         }
         if (g_abilityTargeting.scriptRequest != 0)
@@ -3157,8 +3130,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnSelectedTargetMessage 
             v.x = zero;
             v.y = zero;
             v.z = zero;
-            UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item, target->CGameObject_data.Get(),
-                       &v);
+            UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item, target->CGameObject_data.Get(), &v);
             return true;
         }
         if (g_abilityTargeting.scriptRequest != 0)
@@ -3395,8 +3367,7 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
 // FUNCTION: 0x00712450
 void GameModeExplore::UpdateDragSelect()
 {
-    GraphicsStructures::SelectionBox *box =
-        g_clientExoApp->guiSystem->GetSelectionBox();
+    GraphicsStructures::SelectionBox *box = g_clientExoApp->guiSystem->GetSelectionBox();
     if (!box)
         return;
     CameraControllerBase *cc = g_clientExoApp->gameModeController->cameraController;
@@ -3475,7 +3446,6 @@ void GameModeExplore::UpdateDragSelect()
     else
         box->visible = false;
 }
-
 
 // FUNCTION: 0x00712700
 void GameModeExplore::UpdateSelectedTargetMarker()

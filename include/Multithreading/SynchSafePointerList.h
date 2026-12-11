@@ -26,7 +26,9 @@ template <class T> SynchSafePointerList<T>::~SynchSafePointerList()
     lock.Lock(-1);
     while (!holders.IsEmpty())
     {
-        holders.Back()->operator=(0);
+        // The base stores holder addresses without their target type. Restore T before
+        // clearing the pointer: shaders use the vbptr at +0x30 (0x004D7450), others +4 (0x00458420).
+        static_cast<SynchSafePointer<T> *>(static_cast<void *>(holders.Back()))->operator=(0);
     }
 }
 } // namespace Multithreading

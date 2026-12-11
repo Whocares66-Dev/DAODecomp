@@ -865,7 +865,6 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     return result;
 }
 
-// NONMATCHING: 4 bytes differ; declaration-count tie listed in dev/decl-count-flaky.txt (independent loads edx/[esp+0x68] and edi/[esp+0x18] swap at +0xfe/+0x102)
 // FUNCTION: 0x00557590
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, Vector3 *positions,
                                                                                   float *values, int count,
