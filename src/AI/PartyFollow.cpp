@@ -17,6 +17,10 @@
 #include "SubAction.h"
 #include "Command.h"
 #include "AreaObjectsIterator.h"
+#include "ECBase/ECListFront.h"
+
+extern template std::pair<std::list<Command *>::iterator, bool>::pair();
+extern template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 int g_debugPartyFollowFormation;
 
@@ -511,15 +515,3 @@ PartyFollow::FormationRow PartyFollow::s_formationTight3[11] = {
     {-1.88f, -1.75f, 0.0f, 0.0f}, {1.88f, -1.75f, 0.0f, 0.0f}, {-3.0f, -1.25f, 0.0f, 0.0f},
     {3.0f, -1.25f, 0.0f, 0.0f},   {-1.0f, -2.25f, 0.0f, 0.0f}, {1.0f, -2.25f, 0.0f, 0.0f},
     {-3.13f, -1.75f, 0.0f, 0.0f}, {3.13f, -1.75f, 0.0f, 0.0f}};
-
-template <> Command *&ECBase::ECList<Command *>::front()
-{
-    Cursor cursor;
-    return *GetFirst(&cursor);
-}
-
-template <> SubAction *&ECBase::ECList<SubAction *>::front()
-{
-    Cursor cursor;
-    return *GetFirst(&cursor);
-}

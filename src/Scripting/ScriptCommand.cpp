@@ -7,20 +7,9 @@
 #include "SmartData/Attribute.h"
 #include "SaveLoadProxy.h"
 
-class CCCreature;
-
-template <>
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::
-    basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::insert(
-        size_type, const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &,
-        size_type, size_type);
-template <>
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::reserve(size_type);
-
 #define LOCSTRING_ASSIGN
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
-// Script command ID constants emitted at 0x00B06EAC..0x00B07BD8 (3,372 bytes, 843 u32s).
 
 #include "AutoLevelUpMessage.h"
 #include "MapWithDescriptor.h"
@@ -49,10 +38,6 @@ void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAlloc
 #include "CCObject.h"
 #include "VMCommandHandler.h"
 #include "ECBase/ECDynArray.h"
-class CreatureProperty;
-template <>
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > **ECBase::ECDynArray<
-    std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > *>::At(unsigned int);
 #include "CCArea.h"
 #include "CCModule.h"
 #include "CDataArrays.h"
@@ -280,15 +265,27 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "KDCreatureNode.h"
 #include "Core/ListQueue.h"
 
-// FUNCTION: 0x0064DC30 AutoLevelUpMessage::AutoLevelUpMessage(int)
+class CreatureProperty;
+template <> ECBase::ECString **ECBase::ECDynArray<ECBase::ECString *>::At(unsigned int);
+template <>
+std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::
+    basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::insert(
+        size_type, const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &,
+        size_type, size_type);
+template <>
+void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::reserve(size_type);
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 template __declspec(noinline) void std::vector<int>::resize(size_type);
+template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
+template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
+
 #ifdef GetObject
 #undef GetObject
 #endif
 
+// Script command ID constants emitted at 0x00B06EAC..0x00B07BD8 (3,372 bytes, 843 u32s).
 extern const unsigned int COMMAND_PRINTINTEGER = 0;
 extern const unsigned int COMMAND_PRINTFLOAT = 1;
 extern const unsigned int COMMAND_PRINTSTRING = 2;
@@ -1417,8 +1414,6 @@ extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 namespace Lod
 {
 unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
@@ -1438,8 +1433,6 @@ void operator delete(void *p);
 extern CVirtualMachine *g_pVirtualMachine;
 
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
-
-void __cdecl _invalid_parameter_noinfo();
 
 extern const unsigned char DAT_00B593FA;
 
@@ -1554,8 +1547,6 @@ int GetAbilityType(unsigned int ability, int hint);
 
 static CreatureProperty *const s_nullProp = 0;
 
-template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
-
 // FUNCTION: 0x0064DBA0
 void Journal::SetStoryPlot(ECBase::ECString w0)
 {
@@ -1569,6 +1560,8 @@ GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, bo
     this->container = container;
     this->canAddItems = canAddItems;
 }
+
+// FUNCTION: 0x0064DC30 AutoLevelUpMessage::AutoLevelUpMessage(int)
 
 // From src/Messaging/0x0064DC50_AutoLevelUpMessage_GetType.cpp
 // FUNCTION: 0x0064DC50
@@ -15737,7 +15730,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
             }
             else
             {
-                GameModeCutsceneData *cd = (GameModeCutsceneData *)GameModeCutsceneData::Create(&copy);
+                GameModeCutsceneData *cd = GameModeCutsceneData::Create(&copy);
                 if (cd != 0)
                 {
                     g_clientExoApp->gameModeController->SetGameMode(5, 1, cd);
@@ -17481,8 +17474,6 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
     }
     return 0;
 }
-
-template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
 static __forceinline float PerceptionRange(CCCreature &creature)
 {
@@ -19754,4 +19745,3 @@ MapWithDescriptor DAT_00c34a58((LocString()));
 // FUNCTION: 0x00AD6E30 `dynamic atexit destructor for 'DAT_00c349e8''
 // FUNCTION: 0x00AD6E40 `dynamic atexit destructor for 'DAT_00c34a20''
 // FUNCTION: 0x00AD6E50 `dynamic atexit destructor for 'DAT_00c34a58''
-

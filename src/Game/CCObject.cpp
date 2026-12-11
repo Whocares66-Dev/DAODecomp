@@ -79,6 +79,7 @@
 #include "Gff4/RootedFile.h"
 #include "AI.h"
 #include "GUI/GUIPaperdoll.h"
+#include "ECBase/ECListFront.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -119,6 +120,7 @@ extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 extern ECBase::ECString g_emptyString;
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+extern template std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
@@ -161,8 +163,6 @@ static __forceinline void AssignXYZ(Math::Vector4f &dst, float x, float y, float
 extern const int DAT_00B5940C;
 
 extern const int g_invalidTeamId;
-
-// FUNCTION: 0x004E9640 ECBase::ECDynArray<void *>::RemoveValue
 
 // FUNCTION: 0x00694C40
 int AnimationEvent::GetAnimationId()
@@ -1084,8 +1084,6 @@ void CCObject::SetModelFlag0x80(unsigned char set)
         }
     }
 }
-
-extern template std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
 // From src/Game/0x00695CD0_CCObject_GetArea.cpp
 // FUNCTION: 0x00695CD0
@@ -2110,12 +2108,8 @@ unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int 
     return 1;
 }
 
-// FUNCTION: 0x00697BF0
-template <> unsigned int &ECBase::ECList<unsigned int>::front()
-{
-    Cursor cursor;
-    return *GetFirst(&cursor);
-}
+// FUNCTION: 0x00697BF0 ECBase::ECList<unsigned int>::front
+template unsigned int &ECBase::ECList<unsigned int>::front();
 
 // FUNCTION: 0x00697C10
 Quaternion Gff4::BlockRef::GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue)
@@ -2369,8 +2363,8 @@ void CCObject::UnregisterEventListener(unsigned int listenerId, int eventType)
     EventListener *entry = FindEventListener(eventType);
     if (entry != 0)
     {
-        void *id = (void *)listenerId;
-        ((ECBase::ECDynArray<void *> *)&entry->objects)->RemoveValue(id);
+        unsigned int id = listenerId;
+        entry->objects.RemoveValue(id);
     }
 }
 
@@ -2497,10 +2491,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
             EventListener *entry = FindEventListener(listenerType);
             if (entry != 0)
             {
-                // The exe walks the list through the folded <unsigned int> instantiation (its s_default is
-                // ECDynArray<unsigned int>::s_default); RegisterEventListener pushes ints.
-                ECBase::ECDynArray<unsigned int> *vec =
-                    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&entry->objects);
+                ECBase::ECDynArray<unsigned int> *vec = &entry->objects;
                 if (vec != 0)
                 {
                     unsigned int i = 0;
@@ -3518,7 +3509,8 @@ void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
             eventListeners.push_back(entry);
         }
     }
-    entry->objects.push_back((int)listenerId);
+    unsigned int id = listenerId;
+    entry->objects.push_back(id);
 }
 
 // FUNCTION: 0x0069B3D0

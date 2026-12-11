@@ -18,15 +18,6 @@ template __declspec(noinline) void std::vector<CSAreaList::Entry>::resize(size_t
 
 extern ECBase::ECString g_emptyString;
 
-struct WideString : ECBase::ECString
-{
-    __forceinline WideString(const wchar_t *s) : ECBase::ECString(s)
-    {
-    }
-    __forceinline ~WideString()
-    {
-    }
-};
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
 
 // FUNCTION: 0x006FA260
@@ -380,7 +371,7 @@ int CSAreaList::CollectPRCScripts()
     {
         ECBase::ECString gda(L"GDA");
         ECBase::ECString empty(L"");
-        ECResMan::Manager()->ListNames(&names, &empty, &gda, 0, &g_emptyString);
+        ECResMan::Manager()->ListNames(&names, empty, gda, 0, g_emptyString);
     }
 
     int added = parts.AddMatchingParts(&names, false);
@@ -474,8 +465,8 @@ int CSAreaList::ReadAreas(void *)
     else
     {
         ECResMan::NameList names((ECBase::ECString()));
-        ECResMan::Manager()->ListNames(&names, &g_clientExoApp->BuildModuleFolder(WideString(L"OVERRIDE"), 0),
-                                       &WideString(L"are"), 0, &g_emptyString);
+        ECResMan::Manager()->ListNames(&names, g_clientExoApp->BuildModuleFolder(L"OVERRIDE", 0), L"are", 0,
+                                       g_emptyString);
         if (!names.size())
             return 0;
 

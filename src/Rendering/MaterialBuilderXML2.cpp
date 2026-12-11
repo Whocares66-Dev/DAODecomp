@@ -1247,7 +1247,7 @@ Graphics::MaterialTechniqueTemp::~MaterialTechniqueTemp()
     }
 }
 
-// FUNCTION: 0x0050BA70 ECBase::ECDynArray<void *>::RemoveAtSwap
+// FUNCTION: 0x0050BA70 ECBase::ECDynArray<Graphics::MaterialArtParameter *>::RemoveAtSwap
 
 // FUNCTION: 0x0050BB20
 Graphics::MaterialLogicTemp::~MaterialLogicTemp()
@@ -1319,17 +1319,17 @@ void Graphics::MaterialPassTemp::AddParam(Graphics::MaterialArtParameter *parame
             if (found.valid)
             {
                 Graphics::MaterialArtParameter *obj =
-                    (Graphics::MaterialArtParameter *)paramsById.ValueOrDefault(found);
-                unsigned index = ((ECBase::ECDynArray<unsigned int> *)&params)->IndexOf((const unsigned int &)obj);
-                ((ECBase::ECDynArray<void *> *)&params)->RemoveAtSwap(index);
-                paramsById.entries.erase(*(&found.it));
+                    static_cast<MaterialArtParameter *>(paramsById.ValueOrDefault(found));
+                unsigned index = params.IndexOf(obj);
+                params.RemoveAtSwap(index);
+                paramsById.entries.erase(found.it);
                 if (obj != 0)
                 {
                     delete obj;
                 }
             }
         }
-        ((std::vector<unsigned int> &)params).push_back((const unsigned int &)parameter);
+        params.push_back(parameter);
     }
 }
 
@@ -1348,18 +1348,17 @@ void Graphics::MaterialPassTemp::AddInternalParam(MaterialParam *parameter, bool
             Map<unsigned int, void *>::Iterator found = FindById(paramsById, parameter->nameId);
             if (found.valid)
             {
-                MaterialParam *value = (MaterialParam *)paramsById.ValueOrDefault(found);
-                unsigned int idx =
-                    ((ECBase::ECDynArray<unsigned int> *)&internalParams)->IndexOf((const unsigned int &)value);
-                ((ECBase::ECDynArray<void *> *)&internalParams)->RemoveAtSwap(idx);
-                paramsById.entries.erase(*(&found.it));
+                MaterialParam *value = static_cast<MaterialParam *>(paramsById.ValueOrDefault(found));
+                unsigned int idx = internalParams.IndexOf(value);
+                internalParams.RemoveAtSwap(idx);
+                paramsById.entries.erase(found.it);
                 if (value != 0)
                 {
                     delete value;
                 }
             }
         }
-        ((std::vector<unsigned int> &)internalParams).push_back((const unsigned int &)parameter);
+        internalParams.push_back(parameter);
     }
 }
 

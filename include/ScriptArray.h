@@ -17,15 +17,7 @@
 // element's VM type: 3 int, 4 float, 5 string, 6 object, 0x60 resource, 0x10+n
 // structure n.
 
-#include <string>
-#include "ECMemory/StringAllocator.h"
-
-namespace ECBase
-{
-template <class T> class ECDynArray;
-class ECString;
-typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > PoolString;
-} // namespace ECBase
+#include "CScriptEvent.h"
 
 // The shared elements of a script array: {elements, refCount}, one copy per
 // element type, all folded by the linker (constructor 0x00A2DFD0, scalar
@@ -76,12 +68,10 @@ class ScriptArray
     };
     typedef ECBase::ECDynArray<int> IntArray;
     typedef ECBase::ECDynArray<float> FloatArray;
-    // strings and resource names are two element types: each has its own At
-    // (0x00A2DAB0, 0x00A2DAE0), and ReadArrayElement copies a string element with
-    // the pool string's copy constructor (0x004C2510) and a resource name with a
-    // conversion from ECString (0x0069BBD0)
-    typedef ECBase::ECDynArray<ECBase::PoolString *> StringArray;
-    typedef ECBase::ECDynArray<ECBase::ECString *> ResourceArray;
+    // Distinct At defaults at 0x00C34B84 and 0x00C4BE48. Resource copies call
+    // 0x0069BBD0, the 19-byte ResourceName copy emitted in CScriptEvent.cpp.
+    typedef ECBase::ECDynArray<ECBase::ECString *> StringArray;
+    typedef ECBase::ECDynArray<CScriptEvent::ResourceName *> ResourceArray;
     typedef ECBase::ECDynArray<unsigned int> ObjectArray;
     typedef ECBase::ECDynArray<void *> StructureArray;
 

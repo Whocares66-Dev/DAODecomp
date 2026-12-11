@@ -51,8 +51,8 @@
 #include "GFxJpegSupport.h"
 #include "gfx/GJPEGUtil.h"
 #include "GJPEGSystem_jpeglib.h"
-class GFxMovieView;
 #include <vector>
+class GFxMovieView;
 
 namespace GUI
 {
@@ -114,11 +114,6 @@ inline __declspec(noinline) std::pair<std::multiset<GuiMovie *>::const_iterator,
 }
 
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
-
-inline void ListXmlNames(ECResMan::NameList &names, const ECBase::ECString &ext)
-{
-    ECResMan::Manager()->ListNames(&names, &g_emptyString, const_cast<ECBase::ECString *>(&ext), 0, &g_emptyString);
-}
 
 static inline void InsertMovie(DefaultSet<GuiMovie *, LayerLess> &movies, GuiMovie *movie)
 {
@@ -1331,7 +1326,7 @@ void GUI::ScaleformManager::LoadAtlasDescriptors()
     ECBase::ECDynArray<ECBase::ECString> atl(0);
     ECBase::ECDynArray<ECBase::ECString> ats(0);
     ECResMan::NameList names((ECBase::ECString()));
-    ListXmlNames(names, L"xml");
+    ECResMan::Manager()->ListNames(&names, g_emptyString, L"xml", 0, g_emptyString);
 
     ECBase::ECList<ECBase::ECString>::Cursor it;
     names.GetFirst(&it);
@@ -1812,11 +1807,3 @@ template <class T, class Pr> typename DefaultSet<T, Pr>::Iterator DefaultSet<T, 
     }
     return next;
 }
-
-namespace Physics
-{
-class PhysicsActor;
-} // namespace Physics
-
-template DefaultSet<Physics::PhysicsActor *>::DefaultSet(Physics::PhysicsActor *);
-template void DefaultSet<Physics::PhysicsActor *>::Insert(Physics::PhysicsActor *const &);

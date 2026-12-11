@@ -10,6 +10,8 @@
 #include "CProjectileManager.h"
 #include "VfxManager.h"
 #include "Animation/AnimationManager.h"
+#include "ECBase/ECListFront.h"
+
 class CVirtualMachineScript;
 class CGameObject;
 
@@ -29,6 +31,15 @@ template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair
 
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
+typedef ECBase::ECList<CAIEvent *>::Cursor EventCursor;
+
+// Keep the out-of-line queue helpers visible to VC8 so its register and
+// cursor-slot choices match in both event insertion methods.
+
+template __declspec(noinline) std::pair<std::list<CAIEvent *>::iterator, bool>::pair();
+template __declspec(noinline) void std::list<CAIEvent *>::push_back(CAIEvent *const &);
+template __declspec(noinline) void std::list<CAIEvent *>::push_front(CAIEvent *const &);
+
 // FUNCTION: 0x00649990
 void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
 {
@@ -46,12 +57,6 @@ void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
 // The queue uses the standard list's out-of-line sentinel allocation.
 // FUNCTION: 0x006499B0 std::list<void *>::_Buynode
 template __declspec(noinline) std::list<void *>::_Nodeptr std::list<void *>::_Buynode();
-
-template <> CAIEvent *&ECBase::ECList<CAIEvent *>::front()
-{
-    Cursor cursor;
-    return *GetFirst(&cursor);
-}
 
 // FUNCTION: 0x006499D0
 int ClientAIMaster::IsFrontEventDue(int day, int time)
@@ -133,15 +138,6 @@ void ClientAIMaster::FlushDeferredRemovals()
     }
     deferredRemovals.Clear(false);
 }
-
-typedef ECBase::ECList<CAIEvent *>::Cursor EventCursor;
-
-// Keep the out-of-line queue helpers visible to VC8 so its register and
-// cursor-slot choices match in both event insertion methods.
-
-template __declspec(noinline) std::pair<std::list<CAIEvent *>::iterator, bool>::pair();
-template __declspec(noinline) void std::list<CAIEvent *>::push_back(CAIEvent *const &);
-template __declspec(noinline) void std::list<CAIEvent *>::push_front(CAIEvent *const &);
 
 // FUNCTION: 0x00649CF0
 template <>

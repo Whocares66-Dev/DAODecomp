@@ -16,23 +16,17 @@
 class InputNames
 {
   public:
-    // The mapped word: 4 bytes, zeroed by its default constructor. Used as both
-    // the key of byWord (zeroing +0xC in constructor 0x00882160) and the value
-    // of byName (WStringMap<Word>: constructor 0x00882200 zeroes the default
-    // value at +0x28 before assigning the argument, and InputNames::InputNames
-    // 0x00882280 passes a zeroed temporary).
+    // The mapped value is zero-initialized on insertion (0x0051FE10).
+    // Raw InputWord temporaries have an empty constructor. Using it here
+    // loses the zero store even though Register and WordOf still match.
     struct Word
     {
-        __forceinline Word() : value(0)
+        Word() : value(0)
         {
-        }
-        __forceinline bool operator<(const Word &other) const
-        {
-            return value < other.value;
         }
         unsigned int value;
     };
-    // word -> name (0x2C bytes: tree +0x0, default key Word +0xC, default
+    // word -> name (0x2C bytes: tree +0x0, default key InputWord +0xC, default
     // value ECString +0x10). Direct members (not inheriting Online::TextTable)
     // emit the exact 3-state EH table at 0x00B98F58/0x00B98F70 (state 2 unwinds
     // text at +0x10 to state 1); its destructor folds with
@@ -41,12 +35,12 @@ class InputNames
     {
       public:
         typedef std::map<K, ECBase::ECString> WordTree;
-        TextTable(ECBase::ECString text); // 0x00882160 (for K = Word)
+        TextTable(ECBase::ECString text); // 0x00882160 (for K = InputWord)
         WordTree entries;                 // +0x00
         K key;                            // +0x0C
         ECBase::ECString text;            // +0x10
     };
-    typedef TextTable<Word> NameByWord;
+    typedef TextTable<InputWord> NameByWord;
     // name -> word: the engine's WStringMap with a 4-byte value (0x2C bytes: tree
     // +0x0, key string +0xC, the default value +0x28). Constructor 0x00882200
     // (ret 4, the default word as its argument); destructor

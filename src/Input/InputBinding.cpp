@@ -71,14 +71,12 @@ inline __declspec(noinline) InputWord *InputBinding::SecondKey(InputWord *out)
 int Input::IsKeyValidForBinding(int *index, InputWord *word)
 {
     unsigned int idx = *index;
-    InputBinding *b;
-    b = &bindings[idx];if (word->value != 0)
+    InputBinding *b = &bindings[idx];
+    if (word->value != 0)
     {
-        // Validated's unused integer argument carries FirstKey's pointer in the
-        // executable.
         InputWord first;
         InputWord valid;
-        if (InputWord::Validated(&valid, reinterpret_cast<unsigned int>(b->FirstKey(&first)), word)->value == 0)
+        if (InputWord::Validated(&valid, b->FirstKey(&first), word)->value == 0)
             return 0;
     }
     return 1;
@@ -135,19 +133,18 @@ Input *Input::Get()
 // FUNCTION: 0x00892210
 int Input::AppendBinding(const InputWord *key, const int *input)
 {
-    bindings.push_back((const Binding &)InputBinding(key->value));
-    int count = bindings.InlineSize();
-    key = (const InputWord *)(count + -1);
-    map[*input].push_back(*(unsigned int *)&key);
-    return bindings.InlineSize() + -1;
+    bindings.push_back(InputBinding(key->value));
+    unsigned int index = bindings.InlineSize() - 1;
+    map[*input].push_back(index);
+    return bindings.InlineSize() - 1;
 }
 
 // FUNCTION: 0x008922A0
 int Input::AppendBindingPair(const InputWord *key1, const InputWord *key2, const int *input)
 {
-    bindings.push_back((const Binding &)InputBinding(key1->value, key2->value));
-    key2 = (const InputWord *)(bindings.InlineSize() - 1);
-    map[*input].push_back(*(unsigned int *)&key2);
+    bindings.push_back(InputBinding(key1->value, key2->value));
+    unsigned int index = bindings.InlineSize() - 1;
+    map[*input].push_back(index);
     return bindings.InlineSize() - 1;
 }
 
@@ -189,38 +186,36 @@ bool Input::IsDown(const int *key)
 }
 
 // FUNCTION: 0x008924F0
-int Input::IntValue(const int *param_1)
+int Input::IntValue(const int *key)
 {
-    const int *key = param_1;
     if (!InputModes::Get()->AllowsInput(key))
         return 0;
     BindingList *lst = &map[*key];
     unsigned int idx = lst->front();
-    InputBinding *b;
-    b = (&bindings[idx]);
-    InputWord *p = b->FirstKey((InputWord *)&param_1);
+    InputBinding *b = &bindings[idx];
+    InputWord first;
+    InputWord *p = b->FirstKey(&first);
     if (p->value == 0)
         return 0;
     StateAnswer ans;
-    DeviceStates::Get()->GetInputState(b->FirstKey((InputWord *)&param_1), &ans);
+    DeviceStates::Get()->GetInputState(b->FirstKey(&first), &ans);
     return ans.AsInt();
 }
 
 // FUNCTION: 0x008925B0
-float Input::FloatValue(const int *param_1)
+float Input::FloatValue(const int *key)
 {
-    const int *key = param_1;
     if (!InputModes::Get()->AllowsInput(key))
         return 0.0f;
     BindingList *lst = &map[*key];
     unsigned int idx = lst->front();
-    InputBinding *b;
-    b = (&bindings[idx]);
-    InputWord *p = b->FirstKey((InputWord *)&param_1);
+    InputBinding *b = &bindings[idx];
+    InputWord first;
+    InputWord *p = b->FirstKey(&first);
     if (p->value == 0)
         return 0.0f;
     StateAnswer ans;
-    DeviceStates::Get()->GetInputState(b->FirstKey((InputWord *)&param_1), &ans);
+    DeviceStates::Get()->GetInputState(b->FirstKey(&first), &ans);
     return ans.AsFloat();
 }
 
@@ -232,16 +227,16 @@ Input::AxisPoint *Input::AxisPair(AxisPoint *out, const int *key)
     {
         BindingList *lst = &map[*k];
         unsigned int idx = lst->front();
-        InputBinding *b;
-        b = (&bindings[idx]);
-        if (b->FirstKey((InputWord *)&key)->value != 0)
+        InputBinding *b = &bindings[idx];
+        InputWord axisKey;
+        if (b->FirstKey(&axisKey)->value != 0)
         {
-            if (b->SecondKey((InputWord *)&key)->value != 0)
+            if (b->SecondKey(&axisKey)->value != 0)
             {
                 StateAnswer a;
                 StateAnswer c;
-                DeviceStates::Get()->GetInputState(b->FirstKey((InputWord *)&key), &a);
-                DeviceStates::Get()->GetInputState(b->SecondKey((InputWord *)&key), &c);
+                DeviceStates::Get()->GetInputState(b->FirstKey(&axisKey), &a);
+                DeviceStates::Get()->GetInputState(b->SecondKey(&axisKey), &c);
                 int hi = c.AsInt();
                 out->x = a.AsInt();
                 out->y = hi;

@@ -99,7 +99,7 @@ template <class T> class ECDynArray : public std::vector<T>
         return s_default;
     }
     // Out of line, one COMDAT per element type (e.g. <unsigned int> 0x005C1770,
-    // <ECBase::PoolString*> 0x00A2DAB0; thiscall, ret 4): the element's address when
+    // <ECBase::ECString*> 0x00A2DAB0; thiscall, ret 4): the element's address when
     // the index is in range (size() tests the null start), else s_default's.
     T *At(unsigned int n);
     const T *At(unsigned int n) const;
@@ -137,15 +137,11 @@ template <class T> class ECDynArray : public std::vector<T>
             return &this->back() + 1;
         return 0;
     }
-    // Appends and returns the new element's index, inline. For 4-byte elements:
-    // the exe pushes through std::vector<unsigned int>::push_back (0x0049D170,
-    // the library's name for the one folded body) with the value as an unsigned
-    // temporary, which shares the new expression's slot
-    // (MaterialBuilderXML2::StartElement 0x0050D090 matches only so; a plain
-    // push_back(value) moves its cleanup-state stores).
+    // StartElement (0x0050D090) passes a temporary to push_back. Its slot is
+    // shared with the result of new during exception cleanup.
     __forceinline unsigned int Add(T value)
     {
-        reinterpret_cast<std::vector<unsigned int> *>(this)->push_back(reinterpret_cast<unsigned int>(value));
+        this->push_back(T(value));
         return Count() - 1;
     }
     void DeleteAllVirtual(unsigned char freeStorage); // e.g. <CreatureProperty*> 0x00796940:

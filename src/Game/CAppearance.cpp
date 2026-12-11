@@ -5,9 +5,6 @@
 #include "GraphicsStructures/Morph.h"
 #include "CAppearance.h"
 #include "Math/Math.h"
-
-template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
-
 #include "AnimBase.h"
 #include "CResGFF.h"
 #include "Gff4/BlockRef.h"
@@ -16,6 +13,15 @@ template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<Graphics
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TintFile.h"
+#include "TwoDimArrayCache.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "AppearanceCache.h"
+#include "GraphicsStructures/ZeroVector4.h"
+#include "SaveGame.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/RootedFile.h"
+
+template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
 extern CRules *g_rules;
 
@@ -27,8 +33,9 @@ Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString 
 
 }
 
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
+typedef TwoDimArrayCache::Entry *EntryPtr;
 
+template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
 
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *model, unsigned char part);
 
@@ -42,24 +49,6 @@ __declspec(noinline) void CAppearance::SetBodyTintMask(int value)
 {
     bodyTintMask = value;
 }
-
-#include "TwoDimArrayCache.h"
-
-typedef TwoDimArrayCache::Entry *EntryPtr;
-
-typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<int>,
-                                           std::allocator<std::pair<const int, EntryPtr> >, false> >
-    EntryHash;
-
-// The exe calls these list and hash members out of line.
-
-namespace std
-{
-template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
-
-template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
-
-} // namespace std
 
 __declspec(noinline) void CAppearance::SetTattooTint(int value)
 {
@@ -103,8 +92,6 @@ template <class T> static inline T Snapshot(const T &field)
     return value;
 }
 
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
-
 namespace ECBase
 {
 static inline bool operator!=(ECString &a, const ECString &b)
@@ -114,13 +101,7 @@ static inline bool operator!=(ECString &a, const ECString &b)
 
 } // namespace ECBase
 
-#include "AppearanceCache.h"
-#include "GraphicsStructures/ZeroVector4.h"
-
 extern const unsigned int DAT_00AF046C;
-
-#include "SaveGame.h"
-#include "Gff4/FieldIds.h"
 
 template <> inline ECBase::PoolCharString::~basic_string()
 {
@@ -131,7 +112,6 @@ using ECBase::ECString;
 
 using Gff4::BlockRef;
 
-#include "Gff4/RootedFile.h"
 // FUNCTION: 0x00424090
 __declspec(noinline) void CAppearance::SetUnk54(unsigned int value)
 {
@@ -571,7 +551,6 @@ float CAppearance::ForScript_GetCreatureGoreLevel()
     return gore[0];
 }
 
-
 // From src/Game/0x00748550_CAppearance_EquipmentVariationTable.cpp
 // FUNCTION: 0x00748550
 C2DASource *CAppearance::EquipmentVariationTable(unsigned char slot)
@@ -595,7 +574,6 @@ C2DASource *CAppearance::EquipmentVariationTable(unsigned char slot)
     }
     return result;
 }
-
 
 // FUNCTION: 0x007485D0
 int CAppearance::GetSlotSoundMatType(unsigned int slot)
@@ -1673,4 +1651,3 @@ void CAppearance::ResetHead()
     headPartVariation[1] = on;
     headPartVariation[2] = on;
 }
-

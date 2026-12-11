@@ -11,42 +11,14 @@
 #include "ECBase/ECStringHashParams.h"
 #include "ECBase/ECHashMap.h"
 
-// Out-of-line STL / ECDynArray specializations matching the exe's call
-// boundaries. Must appear before headers that instantiate ECDynArray<unsigned
-// int/int/void*> and match ChunkPool.h's vector<void*>/vector<unsigned int>
-// destructor declarations.
+// Declare these before the headers that instantiate the vectors. Otherwise
+// VC8 expands the two 5-byte ECDynArray destructors to 42 bytes each.
 template <> std::vector<void *>::~vector() throw();
 
 template <> std::vector<unsigned int>::~vector() throw();
 
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
-
-template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
-template __declspec(noinline) bool std::vector<void *>::empty() const;
-
-template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
-
-// The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
-typedef ECBase::ECDynArray<unsigned int> AreaIdList;
-
-typedef ECBase::ECHashMap<ECBase::ECString, AreaIdList *> PoolStringMap;
-
-typedef PoolStringMap::Base::_Mybase PoolHash;
-
-typedef PoolHash::_Mylist PoolHashList;
-
-typedef PoolHash::_Myvec PoolHashBuckets;
-
-template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
-
 #include "CCArea.h"
 #include "AreaEntry.h"
-
 #include "ObjectTimer.h"
 #include "SoundManager.h"
 #include "OnMinimapScaleChangedMessage.h"
@@ -74,9 +46,6 @@ template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, cons
 #include "EC/WorldTimer.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
-
-template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
-
 #include "SmartData/Attribute.h"
 #include "Math/Vector4f.h"
 #include <string.h>
@@ -85,9 +54,6 @@ template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](con
 #include "ResRef.h"
 #include "SEffectsHolder.h"
 #include "VisualEffectParams.h"
-
-void ProfileLoadTag(int);
-
 #include "CGameEffect.h"
 #include "CResARE.h"
 #include "CCPlaceable.h"
@@ -173,6 +139,121 @@ void ProfileLoadTag(int);
 #include "ECResMan/ResMan.h"
 #include <utility>
 #include "ECBase/ECDynArrayOps.h"
+#include "CSAreaList.h"
+#include <string>
+#include "dao_vc8_intrin.h"
+#include "CResIFO.h"
+#include "CResGFF.h"
+#include "SharedCharacterStage.h"
+#include "ScriptCache.h"
+#include "ArmyControl.h"
+#include "WorldMap.h"
+#include "Journal.h"
+#include "TutorialControl.h"
+#include "ModuleResourceManager.h"
+#include "GdaStore.h"
+#include "C2DASource.h"
+#include "GameModeLoadingData.h"
+#include "AddInsManager.h"
+#include "OnlineFeatures.h"
+#include "OfferManager.h"
+#include "CAmbientDialogManager.h"
+#include "WorldDatabase.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "GdaTables.h"
+#include "RimLoadedMessage.h"
+#include "Messages/DataStream.h"
+#include "EffectMatcherVector.h"
+#include "EffectsManager.h"
+#include "CCItem.h"
+#include "CAppearance.h"
+#include "PlaceableStateTable.h"
+#include "FloatyLayer.h"
+#include "LodManager.h"
+#include "Clock.h"
+#include "AnimBase.h"
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/IRenderable.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "Physics/PhysicsObject.h"
+#include "Pathfinding/Grid.h"
+#include "Pathfinding/AreaGridMap.h"
+#include "Math/Point4f.h"
+#include "Math/Vector3f.h"
+#include "dao_x87.h"
+#include "Angle.h"
+#include "ItemLocation.h"
+#include "ItemPossessor.h"
+#include "ItemRepository.h"
+#include "ItemMove.h"
+#include "ItemIteratorHandle.h"
+#include "ItemIteratorImpl.h"
+#include "CProjectile.h"
+#include "ScriptVariableKey.h"
+#include "CExoGFF.h"
+#include "LocString.h"
+#include "FixedArray.h"
+#include "Gff4/ListReader.h"
+#include "DisplayFloatyMessage.h"
+#include "AcquireItemMessage.h"
+#include "InventoryClosedMessage.h"
+#include "HideFullScreenGUIMessage.h"
+#include "Combat.h"
+#include "Container12.h"
+#include "Physics/IPhysicsTriggerReport.h"
+#include "TintBlock.h"
+#include "Gff4/TypeWord.h"
+#include "CCCombatData.h"
+#include "Map.h"
+#include "EC/CExteriorChunk.h"
+#include "Renderer/RenderContext.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ICamera.h"
+#include "Renderer/SubmissionQueue.h"
+#include "Renderer/TransformDistanceLess.h"
+#include "Renderer/NodePositionDistanceLess.h"
+#include <stdlib.h>
+#include "Elem16.h"
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "ECFileAccess/Aliases.h"
+#include "RoomDoorMap.h"
+#include "ConversationData.h"
+#include "Conversation.h"
+#include "GameModeDialog.h"
+#include "Response.h"
+#include "SelectResponseMessage.h"
+#include "MapWithDescriptor.h"
+
+template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
+template __declspec(noinline) bool std::vector<void *>::empty() const;
+
+template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
+
+// The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
+typedef ECBase::ECDynArray<unsigned int> AreaIdList;
+
+typedef ECBase::ECHashMap<ECBase::ECString, AreaIdList *> PoolStringMap;
+
+typedef PoolStringMap::Base::_Mybase PoolHash;
+
+typedef PoolHash::_Mylist PoolHashList;
+
+typedef PoolHash::_Myvec PoolHashBuckets;
+
+template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
+
+template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
+
+void ProfileLoadTag(int);
 
 namespace ECBase
 {
@@ -224,29 +305,6 @@ typedef ResourceMap::_Mybase ResourceTree;
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
-#include "CSAreaList.h"
-#include <string>
-#include "dao_vc8_intrin.h"
-#include "CResIFO.h"
-#include "CResGFF.h"
-#include "SharedCharacterStage.h"
-#include "ScriptCache.h"
-#include "ArmyControl.h"
-#include "WorldMap.h"
-#include "Journal.h"
-#include "TutorialControl.h"
-#include "ModuleResourceManager.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
-#include "GameModeLoadingData.h"
-#include "AddInsManager.h"
-#include "OnlineFeatures.h"
-#include "OfferManager.h"
-#include "CAmbientDialogManager.h"
-#include "WorldDatabase.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
-#include "GdaTables.h"
-
 typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
 
 template <> inline __declspec(noinline) ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other)
@@ -261,9 +319,6 @@ extern const bool DAT_00B59409;
 extern ECBase::ECString g_emptyString;
 
 // Built at startup (0x00AD0E70): what FindNearestNamedEntry returns when nothing is near.
-
-#include "RimLoadedMessage.h"
-#include "Messages/DataStream.h"
 
 extern const unsigned int DAT_00AF0444;
 
@@ -464,8 +519,6 @@ template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArra
 Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
 
 #pragma intrinsic(_ReadWriteBarrier)
-#include "EffectMatcherVector.h"
-#include "EffectsManager.h"
 
 Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
 
@@ -478,46 +531,9 @@ Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
 #ifdef GetObject
 #undef GetObject
 #endif
-#include "CCItem.h"
-#include "CAppearance.h"
-#include "PlaceableStateTable.h"
-#include "FloatyLayer.h"
-#include "LodManager.h"
-#include "Clock.h"
-#include "AnimBase.h"
-#include "AnimModelLods.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/IRenderable.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "Physics/PhysicsObject.h"
-#include "Pathfinding/Grid.h"
-#include "Pathfinding/AreaGridMap.h"
-#include "Math/Point4f.h"
-#include "Math/Vector3f.h"
-#include "dao_x87.h"
-#include "Angle.h"
-#include "ItemLocation.h"
-#include "ItemPossessor.h"
-#include "ItemRepository.h"
-#include "ItemMove.h"
-#include "ItemIteratorHandle.h"
-#include "ItemIteratorImpl.h"
-#include "CProjectile.h"
-#include "ScriptVariableKey.h"
-#include "CExoGFF.h"
-#include "LocString.h"
-#include "FixedArray.h"
 
 // its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
-
-#include "Gff4/ListReader.h"
-#include "DisplayFloatyMessage.h"
-#include "AcquireItemMessage.h"
-#include "InventoryClosedMessage.h"
-#include "HideFullScreenGUIMessage.h"
-#include "Combat.h"
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -552,15 +568,7 @@ void __cdecl AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile
 } // namespace SaveSchema
 extern const unsigned char DAT_00B593FE;
 
-#include "Container12.h"
-#include "Physics/IPhysicsTriggerReport.h"
-
 void __cdecl operator delete(void *) throw();
-
-#include "TintBlock.h"
-#include "Gff4/TypeWord.h"
-
-#include "CCCombatData.h"
 
 static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::Vector4f &fwd)
 {
@@ -574,44 +582,36 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
     return &dir;
 }
 
-#include "Map.h"
-#include "EC/CExteriorChunk.h"
-
-#include "Renderer/RenderContext.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ICamera.h"
-#include "Renderer/SubmissionQueue.h"
-#include "Renderer/TransformDistanceLess.h"
-#include "Renderer/NodePositionDistanceLess.h"
-#include <stdlib.h>
-
 template __declspec(noinline) void PoolStringMap::Base::_Mylist::clear();
 
 template __declspec(noinline) void PoolStringMap::Base::_Myvec::_Assign_n(
     PoolStringMap::Base::_Myvec::size_type, const PoolStringMap::Base::_Myvec_value_type &);
 
-#include "Elem16.h"
-#include "EngineServices.h"
-#include "ECLog.h"
-#include "ECFileAccess/Aliases.h"
-
 void operator delete(void *p) throw();
 
 void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
-#include "RoomDoorMap.h"
 
 typedef ECBase::ECDynArray<unsigned int> RoomIds;
 
 typedef Map<RoomDoorKey, RoomIds> DoorMap;
 
-#include "ConversationData.h"
-#include "Conversation.h"
-#include "GameModeDialog.h"
-#include "Response.h"
-#include "SelectResponseMessage.h"
-#include "MapWithDescriptor.h"
+typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
+
+template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
+
+template void ECBase::ECDynArray<unsigned char>::ReserveIfAboveSize(unsigned int);
+
+// Out-of-line in src/Core/Map.cpp (0x006889D0); explicit instantiation here keeps
+// CCArea::CCArea calling it out of line with the exact Map EH table.
+template __declspec(noinline) RoomDoorMap::Map(AreaIdList);
+
+typedef WStringMap<float> PresetWeights;
+
+template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
+
+template __declspec(noinline) float &PresetWeights::Map::operator[](const ECBase::ECString &);
+
+template __declspec(noinline) void Map<int, TeamMap *>::Tree::_Mybase::_Erase(Map<int, TeamMap *>::Tree::_Nodeptr);
 
 MapWithDescriptor DAT_00c34bd8((LocString()));
 
@@ -634,10 +634,6 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
 }
-
-typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
-
-template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
 template <class T> bool WStringMap<T>::Contains(const ECBase::ECString &key)
 {
@@ -2690,11 +2686,11 @@ void CCArea::RegisterMessageHandlers()
 // FUNCTION: 0x0067FAF0
 void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
 {
-    EventListener *pvVar1 = FindEventListener(event_id);
-    if (pvVar1 != 0)
+    EventListener *entry = FindEventListener(event_id);
+    if (entry != 0)
     {
-        event_id = listener_id;
-        pvVar1->objects.RemoveValue(event_id);
+        unsigned int id = listener_id;
+        entry->objects.RemoveValue(id);
     }
 }
 
@@ -2845,8 +2841,6 @@ void CCArea::SetEventEnabled(int event, int enable)
     else
         disabledEvents.erase(event);
 }
-
-template void ECBase::ECDynArray<unsigned char>::ReserveIfAboveSize(unsigned int);
 
 // FUNCTION: 0x00681F50
 ECBase::ECDynArray<unsigned char> CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
@@ -3027,9 +3021,8 @@ void CCArea::RegisterEventListener(unsigned int listener, int eventType)
         eventListeners.push_back(entry);
     }
 done:
-    // the exe inlines VC8's push_back with an inline size(); this unit has
-    // std::vector<int>::size() out of line
-    reinterpret_cast<std::vector<long> &>(entry->objects).push_back(listener);
+    unsigned int id = listener;
+    entry->objects.push_back(id);
 }
 
 // FUNCTION: 0x00682A70
@@ -3677,12 +3670,6 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
     }
     return result;
 }
-
-typedef RoomDoorMap::Tree::_Mybase RoomDoorTree;
-
-// Out-of-line in src/Core/Map.cpp (0x006889D0); explicit instantiation here keeps
-// CCArea::CCArea calling it out of line with the exact Map EH table.
-template __declspec(noinline) RoomDoorMap::Map(AreaIdList);
 
 // From src/World/0x00684DD0_CCArea_GetNearestObjectsToLocation.cpp
 // NONMATCHING: 6 bytes differ; the ids[index] element pointer is built in eax instead of esi (the exe treats center as escaped after FindObjectIndexByX)
@@ -4410,10 +4397,6 @@ int __cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
     return SaveGame::s_areaTemplate = definition_arg->AddTemplate(&local);
 }
 
-typedef WStringMap<float> PresetWeights;
-
-template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
-
 static __forceinline bool NeedsPreset(const PresetWeights &weights, const ECBase::ECDynArray<ECBase::ECString> &presets)
 {
     if (weights.map.size() > 0)
@@ -4604,8 +4587,6 @@ void CCArea::RebuildCreatureTree()
     }
 }
 
-template __declspec(noinline) float &PresetWeights::Map::operator[](const ECBase::ECString &);
-
 // From src/World/0x00686F70_CCArea_SpatialQuerySphere.cpp
 // FUNCTION: 0x00686F70
 std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask *unused, Math::Sphere *sphere)
@@ -4742,8 +4723,6 @@ CCObject *CCArea::CreateObject(int type, const ResRef *templateRef, const Math::
     }
     return result;
 }
-
-template __declspec(noinline) void Map<int, TeamMap *>::Tree::_Mybase::_Erase(Map<int, TeamMap *>::Tree::_Nodeptr);
 
 // FUNCTION: 0x00687980
 void CCArea::AddObjectToTeam(CGameObject *object, int team)
@@ -5063,6 +5042,8 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     SEffectsHolder::ReadFromSave(0, 0, saveStructPtr);
 }
 
+// GOG calls vector<unsigned int>::push_back for all three appends in RoomsSeen.
+#pragma inline_depth(0)
 // FUNCTION: 0x006886F0
 void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
 {
@@ -5155,6 +5136,8 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
         }
     }
 }
+
+#pragma inline_depth()
 
 static __forceinline void ReadMinimapVector(Gff4::StructReader &sr, Math::Vector4f *out, unsigned int id,
                                             const Math::Vector4f &def)

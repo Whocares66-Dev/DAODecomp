@@ -95,6 +95,7 @@
 #include "PartyFollow.h"
 #include "LodManager.h"
 #include "ECBase/ECString.h"
+
 #include "D3DDriver/D3DBatch.h"
 #include <d3d9.h>
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -103,6 +104,10 @@
 #include "Graphics/Batch.h"
 #include "CRoom.h"
 #include "GUIPaperdollScene.h"
+
+// Worker copies the slot folder through the string copy at 0x004C2510 (call at 0x006C6A24).
+template __declspec(noinline) std::basic_string<
+    wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(const ECBase::PoolString &);
 class GameModeData;
 
 namespace

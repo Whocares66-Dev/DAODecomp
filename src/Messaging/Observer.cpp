@@ -14,10 +14,7 @@ Multithreading::Mutex g_observerMutex(1, 0);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-static inline unsigned CountObserved(const ECBase::ECDynArray<Messages::Observable *> &observed)
-{
-    return observed.RawFirst() == 0 ? 0 : (observed.RawLast() - observed.RawFirst());
-}
+// FUNCTION: 0x004E9640 ECBase::ECDynArray<Messages::Observable *>::RemoveValue
 
 // From src/Messaging/0x004E96B0_Messages_Observer_StopObserving.cpp
 // FUNCTION: 0x004E96B0
@@ -73,7 +70,7 @@ void Messages::Observer::StopObservingAll()
     }
     unsigned int i = 0;
 
-    while (i != CountObserved(observed))
+    while (i != observed.InlineSize())
     {
         observed[i]->RemoveObserver(this);
         i = i + 1;
@@ -92,5 +89,3 @@ Messages::Observer::~Observer()
 void Messages::Observer::OnNotifierDestroyed(void *)
 {
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

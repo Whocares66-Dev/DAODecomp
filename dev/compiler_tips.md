@@ -1797,3 +1797,20 @@ annotated function changed status, unit_vs_exe's differing bodies 57 -> 57.
   the 184-byte normalization routine at 0x00451A30 in GOG. Using the same float literal as
   ShadowMaps lets the linker fold the copies together. A separate static constant changed the
   relocation target and prevented folding even when the instruction bytes matched.
+
+- Check the targets of folded template calls in the pure link. GOG's 16 calls to the
+  zero-argument `ECList<T>::front` all reach 0x00697BF0. The 32-byte body calls both
+  the cursor constructor and GetFirst. Inlining the constructor in even one instantiation
+  leaves a separate 29-byte function. Nine callers used those shorter copies before
+  sharing the definition in `ECBase/ECListFront.h` and keeping the constructor out of line.
+- The two VM arrays have distinct fallback objects (0x00C34B84 and 0x00C4BE48).
+  The string path at 0x00A2F9D7 calls 0x004C2510 directly. The resource paths at
+  0x00A2EE7F and 0x00A2FA5A call a 19-byte wrapper at 0x0069BBD0, between the event
+  comparison and serialization routines. VC8 already emitted this implicit copy in
+  CScriptEvent.cpp. Using `ECString *` and `CScriptEvent::ResourceName *` also folds
+  both deletion loops to the same 277-byte DeleteAll (0x00A2E710). These type names
+  are inferred from the call sites and the shared bodies.
+- In CCArea.cpp, removing the early vector destructor declarations passes the annotated
+  comparisons but expands two ECDynArray destructors from 5 to 42 bytes. Moving the
+  declarations past the includes gives VC8 error C2908. Compare the unannotated
+  template bodies as well when regrouping includes.

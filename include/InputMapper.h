@@ -27,39 +27,16 @@ class InputMapper
     class KeyWord
     {
       public:
-        struct StateWord
-        {
-            __forceinline StateWord() : value(0)
-            {
-            }
-            __forceinline StateWord(unsigned int v) : value(v)
-            {
-            }
-            __forceinline StateWord &operator=(unsigned int v)
-            {
-                value = v;
-                return *this;
-            }
-            __forceinline operator unsigned int &()
-            {
-                return value;
-            }
-            __forceinline operator unsigned int() const
-            {
-                return value;
-            }
-            unsigned int value;
-        };
-        KeyWord() : word(0), state(0)
+        KeyWord() : word(InputWord::Unbound()), state(InputWord::Unbound())
         {
         }
         KeyWord(const unsigned int *first, const unsigned int *second);
         KeyWord StripModifiers();                   // 0x008807B0
         bool operator<(const KeyWord &other) const; // 0x00880BE0
-        int operator==(const unsigned int *other) const;
-        bool operator!=(const unsigned int *other);
-        unsigned int word; // +0x0
-        StateWord state;   // +0x4
+        int operator==(const KeyWord &other) const;
+        bool operator!=(const KeyWord &other);
+        InputWord word;  // +0x0
+        InputWord state; // +0x4
     };
     // One mapping: the key word and state it answers to, its message text, and
     // whether modifiers are ignored. 0x28 bytes (constructor 0x0087B630). The
@@ -82,12 +59,13 @@ class InputMapper
     static void BuildKeyNames();                                                                  // 0x00882680
     static WStringMap<unsigned int> s_keyCodesByName;                                             // 0x00C3B7D4
     static InputMapper *Get();                                                                    // 0x0087D320
-    unsigned int AddEntry(InputWord *word, InputWord *state, ECBase::ECString *text, bool *flag); // 0x0087D480
+    unsigned int AddEntry(const InputWord *word, const InputWord *state, const ECBase::ECString *text,
+                          const bool *flag); // 0x0087D480
     void CollectMessages(ECBase::ECList<unsigned int> *entries,
                          std::vector<Messages::Message *> *out); // 0x0087C950
     void Dispatch();                                             // 0x0087D690
-    static KeyWord __cdecl MergeEvent(const unsigned *keyWord,
-                                      const unsigned *volatile event); // 0x008807E0
+    static KeyWord __cdecl MergeEvent(const InputWord *keyWord,
+                                      const InputWord &event);         // 0x008807E0
     int IsKeyValidForEntry(unsigned index, InputWord *key);            // 0x0087B970
     void SetReceiver(Messages::MessageReceiver *target);               // folded setter of +0x0 (0x00867F40)
     void SetMappingValue(unsigned int index,

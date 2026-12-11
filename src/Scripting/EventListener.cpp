@@ -15,7 +15,7 @@ EventListener::EventListener() : objects(0)
 int EventListener::ReadFromGff3(CResGFF *resGff, unsigned int *structRef)
 {
     unsigned int structHandle;
-    int objectId;
+    unsigned int objectId;
     int success;
     CResGFF::ListRef list;
     CResGFF *gff = resGff;

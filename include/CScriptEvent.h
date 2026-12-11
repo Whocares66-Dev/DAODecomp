@@ -44,6 +44,12 @@ class CScriptEvent : public CDataArrays
     ECBase::ECString ownScript; // +0x2C
     struct ResourceName : public ECBase::ECString
     {
+        ResourceName()
+        {
+        }
+        explicit ResourceName(const ECBase::ECString &value) : ECString(value)
+        {
+        }
         using ECBase::ECString::operator=;
     };
     ECBase::ECDynArray<ResourceName> *resourceNames; // +0x48 (s_default 0x00C35388)

@@ -11,6 +11,16 @@ class InputWord
     InputWord()
     {
     }
+    static InputWord Unbound()
+    {
+        InputWord key;
+        key.value = 0;
+        return key;
+    }
+    bool operator<(const InputWord &other) const
+    {
+        return value < other.value;
+    }
     InputWord(const unsigned int &encoded); // 0x00A12A40
     InputWord *MakeKeyboard(unsigned int *code, unsigned int *mods);
     InputWord *MakeKeyboard(const unsigned int &code, const unsigned int &mods);
@@ -27,7 +37,7 @@ class InputWord
     InputWord *SetMouse(const unsigned int *code);    // 0x00880760
     unsigned int GetState() const;
     InputWord *CopyDword(const InputWord *src); // 0x00A12A40 (returns this; the folded Stub::CopyDword)
-    static InputWord *__cdecl Validated(InputWord *out, unsigned int unused, InputWord *word);
+    static InputWord *__cdecl Validated(InputWord *out, const InputWord *first, InputWord *word);
     InputWord *Parse(ECBase::ECString *text);
     ECBase::ECString ToIniText() const;
     ECBase::ECString ToDisplayText() const; // 0x00881090

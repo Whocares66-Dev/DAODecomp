@@ -26,6 +26,12 @@
 #include <cstring>
 #include <new>
 
+extern const unsigned int DAT_00AF046C;
+
+extern ECBase::ECString g_emptyString;
+
+template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
+
 extern CRules *g_rules;
 
 // FUNCTION: 0x0075BC10
@@ -669,12 +675,6 @@ void PlotManager::Clear()
     resources.Clear(false);
 }
 
-extern const unsigned int DAT_00AF046C;
-
-extern ECBase::ECString g_emptyString;
-
-template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
-
 static inline unsigned int PlotCount(Plots &plots)
 {
     __declspec(align(8)) Gff4::StructReader root;
@@ -727,7 +727,7 @@ bool PlotManager::LoadPlotResources()
     ECResMan::NameList names((ECBase::ECString()));
     {
         ECBase::ECString ext(L"PLO"), empty(L"");
-        ECResMan::Manager()->ListNames(&names, &empty, &ext, 0, &g_emptyString);
+        ECResMan::Manager()->ListNames(&names, empty, ext, 0, g_emptyString);
     }
     unsigned defaultValue;
     const wchar_t *defaultString;

@@ -845,21 +845,13 @@ inline SmartData::SmartObject *WorldMap::Clone()
     return new WorldMap(*this);
 }
 
-static inline bool ListMapNames(ECResMan::NameList *names, const ECBase::ECString &prefix, const ECBase::ECString &ext,
-                                unsigned char loaded, const ECBase::ECString &filter)
-{
-    return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&prefix),
-                                          const_cast<ECBase::ECString *>(&ext), loaded,
-                                          const_cast<ECBase::ECString *>(&filter));
-}
-
 // FUNCTION: 0x00701990
 void WorldMap::LoadMapResources()
 {
     if (maps.empty())
     {
         ECResMan::NameList names((ECBase::ECString()));
-        ListMapNames(&names, L"", L"MAP", 0, g_emptyString);
+        ECResMan::Manager()->ListNames(&names, L"", L"MAP", 0, g_emptyString);
         ECResMan::NameList::Cursor it;
         names.GetFirst(&it);
         if (it.second)

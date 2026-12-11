@@ -142,8 +142,10 @@ unsigned int InputWord::GetState() const
 
 // From src/Input/0x00880790_InputMapper_KeyWord_KeyWord.cpp
 // FUNCTION: 0x00880790
-InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *second) : word(*first), state(*second)
+InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *second)
 {
+    word.value = *first;
+    state.value = *second;
 }
 
 // From src/Input/0x008807B0_InputMapper_KeyWord_StripModifiers.cpp
@@ -151,7 +153,7 @@ InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *sec
 InputMapper::KeyWord InputMapper::KeyWord::StripModifiers()
 {
     InputWord tmp;
-    return InputMapper::KeyWord(&((InputWord *)this)->StripModifiers(&tmp)->value, &state.value);
+    return InputMapper::KeyWord(&word.StripModifiers(&tmp)->value, &state.value);
 }
 
 // From src/Input/0x00880C40_InputWord_Validated.cpp
@@ -188,17 +190,16 @@ const int WheelDown = 23;
 
 } // namespace
 // FUNCTION: 0x008807E0
-InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, const unsigned *event)
+InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const InputWord &event)
 {
     InputWord converted;
     unsigned convertedState;
-    const unsigned &first = *keyWord;
+    const unsigned &first = key->value;
     if (!first)
-        return KeyWord(&first, event);
+        return KeyWord(&first, &event.value);
 
-    const unsigned &second = *event;
-    InputWord *key = (InputWord *)&first;
-    const InputWord &source = *reinterpret_cast<const InputWord *>(&second);
+    const unsigned &second = event.value;
+    const InputWord &source = event;
     unsigned keyDevice = first & DeviceMask;
     unsigned eventDevice = second & DeviceMask;
     if (keyDevice == eventDevice)
@@ -301,18 +302,18 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, co
 // FUNCTION: 0x00880BE0
 bool InputMapper::KeyWord::operator<(const KeyWord &other) const
 {
-    if (word == other.word)
+    if (word.value == other.word.value)
     {
-        return state < other.state;
+        return state.value < other.state.value;
     }
-    return word < other.word;
+    return word.value < other.word.value;
 }
 
 // From src/Input/0x00880C00_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C00
-int InputMapper::KeyWord::operator==(const unsigned int *other) const
+int InputMapper::KeyWord::operator==(const KeyWord &other) const
 {
-    if (word == other[0] && state == other[1])
+    if (word.value == other.word.value && state.value == other.state.value)
     {
         return 1;
     }
@@ -321,17 +322,16 @@ int InputMapper::KeyWord::operator==(const unsigned int *other) const
 
 // From src/Input/0x00880C20_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C20
-bool InputMapper::KeyWord::operator!=(const unsigned int *other)
+bool InputMapper::KeyWord::operator!=(const KeyWord &other)
 {
     return !static_cast<unsigned char>((this)->operator==(other));
 }
 
 // FUNCTION: 0x00880C40
-InputWord *__cdecl InputWord::Validated(InputWord *out, unsigned int unused, InputWord *word)
+InputWord *__cdecl InputWord::Validated(InputWord *out, const InputWord *first, InputWord *word)
 {
     if (word->value != 0)
     {
-        unsigned int kind = word->value & 0xf0000000;
         if ((word->value & 0xf0000000) == 0x10000000 && InputCode::IsKeyboardButton(word->GetCode()))
             goto copy;
         if ((word->value & 0xf0000000) == 0x20000000 &&
@@ -428,10 +428,6 @@ bool InputNames::HasName(const ECBase::ECString &name)
     return byName.map.find(name) != byName.map.end();
 }
 
-template <> WStringMap<InputNames::Word>::WStringMap(InputNames::Word defaultValue);
-
-template <> InputNames::TextTable<InputNames::Word>::TextTable(ECBase::ECString text);
-
 // FUNCTION: 0x00881C70
 template <> bool Map<int, LocString>::Insert(const int &key, const LocString &value)
 {
@@ -441,7 +437,7 @@ template <> bool Map<int, LocString>::Insert(const int &key, const LocString &va
 // FUNCTION: 0x00882010
 void InputNames::Register(const InputWord *word, const ECBase::ECString &name)
 {
-    const Word &key = *reinterpret_cast<const Word *>(word);
+    const InputWord &key = *word;
     if (byWord.entries.find(key) == byWord.entries.end())
     {
     }
@@ -453,7 +449,7 @@ void InputNames::Register(const InputWord *word, const ECBase::ECString &name)
 // FUNCTION: 0x00882070
 ECBase::ECString InputNames::NameOf(const InputWord *word)
 {
-    const Word &key = *reinterpret_cast<const Word *>(word);
+    const InputWord &key = *word;
     if (byWord.entries.find(key) == byWord.entries.end())
     {
         return ECBase::ECString(L"---<ERROR - Unregistered value >---");
@@ -475,7 +471,7 @@ InputWord *InputNames::WordOf(InputWord *out, const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x00882160
-template <> InputNames::TextTable<InputNames::Word>::TextTable(ECBase::ECString text)
+template <> InputNames::TextTable<InputWord>::TextTable(ECBase::ECString text) : key(InputWord::Unbound())
 {
     this->text = text;
 }

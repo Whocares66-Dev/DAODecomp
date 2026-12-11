@@ -69,6 +69,8 @@ int CScriptEvent::Equals(const CScriptEvent *other)
     return CDataArrays::Equals(other);
 }
 
+// FUNCTION: 0x0069BBD0 CScriptEvent::ResourceName::ResourceName(const CScriptEvent::ResourceName &)
+
 // From src/Scripting/0x0069BC60_CScriptEvent_WriteToResGFF.cpp
 // FUNCTION: 0x0069BC60
 int CScriptEvent::WriteToResGFF(CResGFF *r, unsigned int *structId)

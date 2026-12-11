@@ -31,16 +31,7 @@
 #include "Gff4/TemplateView.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
-class CreatureProperty;
-// Kept here (measured 2026-12-08): with the header's primary Get (non-inline template member, with or without its
-// __assume) CCCreature::OnGroupChanged 0x006B8250 is 21 bytes off (the two Get() temporaries passed to push_back
-// get two slots); not a declaration-count tie (declcount_probe --at top, k = 0..8: none match).
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
-// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
 #include "CRules.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
@@ -222,6 +213,18 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "GUI/DragData.h"
 #include <sstream>
 
+class CreatureProperty;
+
+// Kept here (measured 2026-12-08): with the header's primary Get (non-inline template member, with or without its
+// __assume) CCCreature::OnGroupChanged 0x006B8250 is 21 bytes off (the two Get() temporaries passed to push_back
+// get two slots); not a declaration-count tie (declcount_probe --at top, k = 0..8: none match).
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
+{
+    return this->value;
+}
+// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
+template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
 typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
 
@@ -272,7 +275,6 @@ extern const float DAT_00B58750;
 
 EffectGUIInfo *FindInListByAttribute0x58(int id, ECBase::ECDynArray<EffectGUIInfo *> *list);
 
-
 CRules *g_rules;
 
 class CCCreatureStats;
@@ -304,9 +306,12 @@ class CCCreature;
 
 class CreatureProperties;
 
-template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
+
+// Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
+template <> SmartData::Attribute<int> *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
 
 template <>
 void std::_Tree<
@@ -405,20 +410,6 @@ static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hi
     node->SetRenderFlag(0x400, hidden);
 }
 
-typedef TwoDimArrayCache::Entry *EntryPtr;
-
-typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<int>,
-                                           std::allocator<std::pair<const int, EntryPtr> >, false> >
-    EntryHash;
-
-namespace std
-{
-template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
-
-template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
-
-} // namespace std
-
 extern const unsigned int DAT_00AF0468;
 
 template __declspec(noinline) CCCreature::SoundSetMap::iterator CCCreature::SoundSetMap::_Mybase::lower_bound(
@@ -451,8 +442,6 @@ template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const
 void *operator new(unsigned int size);
 
 void operator delete(void *p);
-
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 namespace Items
 {
@@ -7620,9 +7609,6 @@ bool CCCreature::MeetsItemRequirement(CCItem *item, int index)
     return result;
 }
 
-// Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
-template <> SmartData::Attribute<int> *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
-
 // FUNCTION: 0x006ACF60
 bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyIndex)
 {
@@ -8431,7 +8417,6 @@ void CCCreature::RaiseAbilityImpact(AnimationEvent *param_1)
         }
     }
 }
-
 
 // From src/Game/0x006AF630_CCCreature_CanEquipItemInSlot.cpp
 // FUNCTION: 0x006AF630

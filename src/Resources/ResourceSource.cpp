@@ -4,15 +4,13 @@
 #include "PCH/ResourcesPCH.h"
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/NameList.h"
+#include "ECResMan/ResMan.h"
+#include <stddef.h>
+#include <algorithm>
 
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-#include "ECResMan/ResMan.h"
-#include <stddef.h>
-
-#include <algorithm>
 
 // FUNCTION: 0x004E6550
 bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b, unsigned char * c)
@@ -160,15 +158,15 @@ void ECResMan::NameList::Splice(NameList *other)
 
 // From src/Resources/0x004E6A90_ECResMan_ResourceSource_ListNames.cpp
 // FUNCTION: 0x004E6A90
-bool ECResMan::ResourceSource::ListNames(NameList *names, ECBase::ECString *type, unsigned char loaded, bool named)
+bool ECResMan::ResourceSource::ListNames(NameList *names, const ECBase::ECString &type, unsigned char loaded,
+                                         bool named)
 {
     NameList found((ECBase::ECString()));
     ECBase::ECString suffix;
-    ECBase::ECString *typeName = (type);
-    unsigned count = typeName->size();
+    unsigned count = type.size();
     if (count > 0)
     {
-        typeName->ToLowerAscii(suffix);
+        type.ToLowerAscii(suffix);
         if (*suffix.c_str() != L'.')
         {
             suffix.Insert(L".", 0);

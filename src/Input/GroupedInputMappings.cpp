@@ -6,9 +6,6 @@
 #include "Eclipse/GroupedInputMappings.h"
 #include "InputWord.h"
 #include "InputMapper.h"
-
-extern Input *g_input;
-
 #include "DisableKeyRemappingMessage.h"
 #include "EclipseGame.h"
 #include "EnableKeyRemappingMessage.h"
@@ -17,22 +14,14 @@ extern Input *g_input;
 #include "MessageRegistry.h"
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "MapWithDescriptor.h"
+
+extern Input *g_input;
 
 Messages::ClassInfo Eclipse::GroupedInputMappings::s_classInfo = {-1, 0};
 
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-
 Eclipse::GroupedInputMappings *g_groupedInputMappings;
-
-#include "MapWithDescriptor.h"
-#include "D3DDriver/ShaderMember.h"
-#include "Gff4/FlatFile.h"
-
-// Defined in src/Data/SmartObject.cpp.
-typedef stdext::_Hash<
-    stdext::_Hmap_traits<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int>,
-                         std::allocator<std::pair<const unsigned int, SmartData::IAttribute *> >, false> >
-    SmartAttrHash;
 
 using namespace ECBase;
 
@@ -52,8 +41,7 @@ ECBase::ECString Eclipse::GroupedInputMappings::GroupedInputs::GetName()
 void Eclipse::GroupedInputMappings::AddMapperEntry(const InputWord &key, const InputWord &state,
                                                    const ECBase::ECString &text, const bool &flag)
 {
-    InputMapper::Get()->AddEntry(const_cast<InputWord *>(&key), const_cast<InputWord *>(&state),
-                                 const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
+    InputMapper::Get()->AddEntry(&key, &state, &text, &flag);
 }
 
 struct BindModifierLocals
@@ -679,12 +667,6 @@ Eclipse::GroupedInputMappings::GroupedInputs::~GroupedInputs()
 
 namespace ECBase
 {
-} // namespace ECBase
-
-template ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int);
-
-namespace ECBase
-{
 // FUNCTION: 0x008940D0 ECBase::ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray
 // the default element is left as the stack has it
 
@@ -726,7 +708,8 @@ void Eclipse::GroupedInputMappings::GroupedInputs::AddMapperEntries(const unsign
 }
 
 // FUNCTION: 0x008944E0
-void Eclipse::GroupedInputMappings::GroupedInputs::AddInputBindingEntries(int *index0, int *index1)
+void Eclipse::GroupedInputMappings::GroupedInputs::AddInputBindingEntries(const unsigned int *index0,
+                                                                          const unsigned int *index1)
 {
     Mapping m;
     m.inputIndex = *index0;
@@ -844,25 +827,23 @@ void Eclipse::GroupedInputMappings::AddMapping(const ECBase::ECString &name, Inp
 {
     InputWord key;
     key.value = 0;
-    unsigned int first =
-        InputMapper::Get()->AddEntry(&key, state, const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
+    unsigned int first = InputMapper::Get()->AddEntry(&key, state, &text, &flag);
     InputWord second;
     second.value = 0;
-    second.value =
-        InputMapper::Get()->AddEntry(&second, state, const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
+    second.value = InputMapper::Get()->AddEntry(&second, state, &text, &flag);
     GetAction(name)->AddMapperEntries(&first, &second.value);
 }
 
 // FUNCTION: 0x00894C40
-void Eclipse::GroupedInputMappings::AddInputMapping(const ECBase::ECString &name, const unsigned int &input)
+void Eclipse::GroupedInputMappings::AddInputMapping(const ECBase::ECString &name, const int &input)
 {
-    int a = 0;
-    int b;
-    const int *inPtr = reinterpret_cast<const int *>(&input);
-    a = Input::Get()->AppendBinding(reinterpret_cast<const InputWord *>(&a), inPtr);
-    b = 0;
-    b = Input::Get()->AppendBinding(reinterpret_cast<const InputWord *>(&b), inPtr);
-    GetAction(name)->AddInputBindingEntries(&a, &b);
+    InputWord first;
+    first.value = 0;
+    first.value = Input::Get()->AppendBinding(&first, &input);
+    InputWord second;
+    second.value = 0;
+    second.value = Input::Get()->AppendBinding(&second, &input);
+    GetAction(name)->AddInputBindingEntries(&first.value, &second.value);
 }
 
 // FUNCTION: 0x00894CC0

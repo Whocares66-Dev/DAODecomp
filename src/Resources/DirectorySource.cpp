@@ -15,6 +15,7 @@
 #include "ECResMan/TypeList.h"
 #include "dao_vc8_intrin.h"
 #include "ECResMan.h"
+#include "ECResMan/ResourceSource.h"
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
@@ -54,8 +55,6 @@ static inline bool FolderEndsWith(ECBase::ECString &folder, const ECBase::ECStri
 }
 
 } // namespace ECResMan
-
-#include "ECResMan/ResourceSource.h"
 
 // FUNCTION: 0x004CEB90
 void Resource::SetName(ECBase::ECString *n)
@@ -100,7 +99,7 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
 namespace ECResMan
 {
 // FUNCTION: 0x004CED00
-bool DirectorySource::ListNames(NameList *out, ECBase::ECString *type, unsigned char loaded, bool named)
+bool DirectorySource::ListNames(NameList *out, const ECBase::ECString &type, unsigned char loaded, bool named)
 {
     bool ok = true;
     if (named == ok && field0xC0 == ok)
@@ -110,8 +109,7 @@ bool DirectorySource::ListNames(NameList *out, ECBase::ECString *type, unsigned 
         unsigned int i = 0;
         for (; ok == true && i < count;)
         {
-            ECBase::ECString *child = &children[i];
-            ok &= Manager()->ListNames(out, child, type, loaded, &g_emptyString);
+            ok &= Manager()->ListNames(out, children[i], type, loaded, g_emptyString);
             ++i;
         }
     }

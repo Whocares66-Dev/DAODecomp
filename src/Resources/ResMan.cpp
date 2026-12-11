@@ -44,11 +44,28 @@ typedef ECResMan::RimMap::Base RimTable;
 
 typedef ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ECResMan::ResourceSource *> *>::Base SourceQueueTable;
 
+typedef ECResMan::ResourceSource IndexedSource;
+
+typedef Core::ListQueue<IndexedSource *> IndexedSourceList;
+
+typedef ECBase::ECHashMap<ECBase::ECString, IndexedSourceList *> SourceTypeMap;
+
+template __declspec(noinline) void std::list<IndexedSource *>::push_back(IndexedSource *const &);
+
+template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
+
+template inline const RimTable::value_type &RimTable::const_iterator::operator*() const;
+
 template <>
 __forceinline ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::ECHashMap(ECResMan::RimEntry fallback)
     : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(fallback)
 {
 }
+
+template ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ECResMan::ResourceSource *> *>::~ECHashMap();
+template ECBase::ECHashMap<ECBase::ECString, unsigned int>::~ECHashMap();
+template ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~ECHashMap();
+template ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::~ECHashMap();
 
 // From src/Resources/0x004C5390_ECResMan_ResMan_Lock.cpp
 // FUNCTION: 0x004C5390
@@ -126,12 +143,12 @@ bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool st
 }
 
 // FUNCTION: 0x004C56B0
-bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase::ECString *type, unsigned char loaded,
-                                 ECBase::ECString *filter)
+bool ECResMan::ResMan::ListNames(NameList *names, const ECBase::ECString &name, const ECBase::ECString &type,
+                                 unsigned char loaded, const ECBase::ECString &filter)
 {
-    bool matchName = name->size() != 0;
+    bool matchName = name.size() != 0;
     bool result = true;
-    bool hasFilter = filter->size() != 0;
+    bool hasFilter = filter.size() != 0;
     ECBase::ECList<ResourceSource *>::Cursor cursor;
     if (Lock(0) == result)
     {
@@ -140,9 +157,9 @@ bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase
         {
             if (!source->closed)
             {
-                if (!matchName || source->name == *name)
+                if (!matchName || source->name == name)
                 {
-                    if (!hasFilter || (int)source->name.find(*filter, 0) < 0)
+                    if (!hasFilter || (int)source->name.find(filter, 0) < 0)
                     {
                         result = source->ListNames(names, type, loaded, matchName);
                     }
@@ -690,14 +707,6 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
     return result;
 }
 
-typedef ECResMan::ResourceSource IndexedSource;
-
-typedef Core::ListQueue<IndexedSource *> IndexedSourceList;
-
-typedef ECBase::ECHashMap<ECBase::ECString, IndexedSourceList *> SourceTypeMap;
-
-template __declspec(noinline) void std::list<IndexedSource *>::push_back(IndexedSource *const &);
-
 template <>
 inline __declspec(noinline) ECBase::ECList<IndexedSource *>::Cursor ECBase::ECList<IndexedSource *>::Insert(
     IndexedSource *const &value, const Cursor &position)
@@ -885,10 +894,6 @@ bool ECResMan::ResMan::ReleaseSource(const ECBase::ECString &name)
     }
     return released;
 }
-
-template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
-
-template inline const RimTable::value_type &RimTable::const_iterator::operator*() const;
 
 // FUNCTION: 0x004C8190
 bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, ReadRequest *b)
@@ -1087,8 +1092,3 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
 __declspec(noinline) void ECResMan::ResMan::NotifyResourceChanged(const ECBase::ECString *)
 {
 }
-
-template ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ECResMan::ResourceSource *> *>::~ECHashMap();
-template ECBase::ECHashMap<ECBase::ECString, unsigned int>::~ECHashMap();
-template ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~ECHashMap();
-template ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::~ECHashMap();

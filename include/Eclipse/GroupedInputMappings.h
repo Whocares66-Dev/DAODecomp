@@ -54,7 +54,7 @@ class GroupedInputMappings : public SmartData::SmartObject
         virtual ~GroupedInputs(); // slot 4, 0x008940B0
         GroupedInputs(const ECBase::ECString &p, LocString *text, bool valid,
                       bool hidden);                            // 0x00894140
-        void AddInputBindingEntries(int *index0, int *index1); // 0x008944E0
+        void AddInputBindingEntries(const unsigned int *index0, const unsigned int *index1); // 0x008944E0
         void AddMapperEntries(const unsigned int *first,
                               const unsigned int *second); // 0x00894490
         InputWord *GetKeyWord(InputWord *out, int slot);   // 0x00893810
@@ -91,7 +91,7 @@ class GroupedInputMappings : public SmartData::SmartObject
     void AddAction(const ECBase::ECString &key, const LocString &desc, bool valid,
                    bool hidden); // 0x00894530
     void AddInputMapping(const ECBase::ECString &name,
-                         const unsigned int &input); // 0x00894C40
+                         const int &input); // 0x00894C40
     void AddMapping(const ECBase::ECString &name, InputWord *state, const ECBase::ECString &text,
                     const bool &flag); // 0x00894BB0
     void AddMapperEntry(const InputWord &key, const InputWord &state, const ECBase::ECString &text,

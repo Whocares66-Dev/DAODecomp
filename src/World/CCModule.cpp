@@ -3,13 +3,9 @@
 
 #include "SmartData/Attribute.h"
 
-
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "MapLocation.h"
-
-// External COMDAT owned by AIMaster.cpp.
-template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
 
 #include "CCModule.h"
 #include "CSAreaList.h"
@@ -90,6 +86,9 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 #include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TexManager/TextureManager.h"
+
+// External COMDAT owned by AIMaster.cpp.
+template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
 
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
 template <> WStringMap<int> ECBase::ECDynArray<WStringMap<int> >::s_default(0);
@@ -791,11 +790,11 @@ bool CCModule::ReadFromSave()
 // FUNCTION: 0x005FFD50
 void CCModule::UnregisterEventListener(unsigned int listener, int eventId)
 {
-    EventListener *pvVar1 = FindEventListener(eventId);
-    if (pvVar1 != 0)
+    EventListener *entry = FindEventListener(eventId);
+    if (entry != 0)
     {
-        eventId = listener;
-        pvVar1->objects.RemoveValue(eventId);
+        unsigned int id = listener;
+        entry->objects.RemoveValue(id);
     }
 }
 
@@ -975,7 +974,8 @@ void CCModule::RegisterEventListener(unsigned int listener, int eventType)
         eventListeners.push_back(entry);
     }
 done:
-    entry->objects.push_back(listener);
+    unsigned int id = listener;
+    entry->objects.push_back(id);
 }
 
 static __forceinline void ReadListener(CCModule *self, EventListener *listener, unsigned &element)
@@ -1218,7 +1218,6 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
 
 namespace Gff4
 {
-
 
 } // namespace Gff4
 

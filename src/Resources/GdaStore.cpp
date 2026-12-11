@@ -9,6 +9,9 @@
 #include "ECResMan/ResMan.h"
 #include "G2DA.h"
 #include "M2DA.h"
+#include "ECBase/ECHashParams.h"
+#include "TwoDimArrayCache.h"
+#include "ECBase/ECListFront.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -17,6 +20,12 @@ typedef Map<unsigned int, C2DASource *> TableMap;
 typedef Map<unsigned int, M2DA *>::Tree IndexedTableTree;
 
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
+
+typedef TwoDimArrayCache::Entry *EntryPtr;
+
+template __declspec(noinline) std::pair<std::list<EntryPtr>::iterator, bool>::pair();
+template __declspec(noinline) void std::list<EntryPtr>::push_back(const EntryPtr &value);
+template __declspec(noinline) std::list<EntryPtr>::size_type std::list<EntryPtr>::size() const;
 
 // VC8 inlined one level of _Erase inside GdaStore::DeleteIndexedTables while keeping _Tree::erase(first, last)
 // at 201B (calling _Erase out of line).
@@ -40,25 +49,6 @@ struct IndexedTableTreeAccess : IndexedTableTree
     }
 };
 
-#include "ECBase/ECHashParams.h"
-#include "TwoDimArrayCache.h"
-#include "dao_vc8_intrin.h"
-
-typedef TwoDimArrayCache::Entry *EntryPtr;
-
-typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<int>,
-                                           std::allocator<std::pair<const int, EntryPtr> >, false> >
-    EntryHash;
-
-// The exe calls these list and hash members out of line.
-
-namespace std
-{
-template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
-
-template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
-
-} // namespace std
 // FUNCTION: 0x004DF4F0
 bool GdaStore::GetRowId(int row, int *value)
 {
@@ -195,14 +185,6 @@ C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
     return 0;
 }
 
-static inline bool CallListNames(ECResMan::NameList *names, const ECBase::ECString &name, const ECBase::ECString &type,
-                                 unsigned char loaded, const ECBase::ECString &filter)
-{
-    return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&name),
-                                          const_cast<ECBase::ECString *>(&type), loaded,
-                                          const_cast<ECBase::ECString *>(&filter));
-}
-
 // FUNCTION: 0x004E0690
 void GdaStore::BuildTable(int slot, ECBase::ECString &worksheetName, ECResMan::NameList &fileList)
 {
@@ -247,7 +229,7 @@ void GdaStore::Load()
     Sleep(100);
     DeleteIndexedTables();
     ECResMan::NameList names((ECBase::ECString()));
-    CallListNames(&names, L"", L"GDA", 0, g_emptyString);
+    ECResMan::Manager()->ListNames(&names, L"", L"GDA", 0, g_emptyString);
     if (names.size() != 0)
     {
         M2DA *table = new M2DA(L"M2DA_");
@@ -286,7 +268,7 @@ int GdaStore::LoadEnvironmentTables()
 {
     Sleep(100);
     ECResMan::NameList names((ECBase::ECString()));
-    CallListNames(&names, L"", L"GDA", 0, L"ENV:");
+    ECResMan::Manager()->ListNames(&names, L"", L"GDA", 0, L"ENV:");
     names.sort();
     ECResMan::NameList::Cursor position;
     names.GetFirst(&position);
@@ -319,12 +301,6 @@ void TwoDimArrayCache::Entry::Reset()
     referenceCount = 0;
 }
 
-template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 // From src/Resources/0x004E1140_TwoDimArrayCache_GetEntry.cpp
 // FUNCTION: 0x004E1140
 TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
@@ -335,7 +311,7 @@ TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
         return e;
     }
     Entry *entry;
-    if (CallListSize(&entryList) >= entryLimit && entryList.front()->GetReferenceCount() <= 0)
+    if (entryList.size() >= entryLimit && entryList.front()->GetReferenceCount() <= 0)
     {
         entry = entryList.PopFront();
         entryMap.erase(entry->key);
@@ -348,7 +324,7 @@ TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
     entry->key = key;
     entry->Load();
     entryList.push_back(entry);
-    entryMap.insert(EntryHash::value_type(key, entry));
+    entryMap.insert(ECBase::ECHashMap<int, EntryPtr>::value_type(key, entry));
     return entry;
 }
 
@@ -368,17 +344,11 @@ void TwoDimArrayCache::ReleaseReference(int key)
     Entry *e = *entryMap.Find(key);
     if (e != 0 && e->referenceCount > 0 && --e->referenceCount == 0)
     {
-        if (CallListSize(&entryList) > entryLimit)
+        if (entryList.size() > entryLimit)
         {
             entryList.ListRemoveValue(&e);
             entryMap.erase(e->key);
             e->Destroy(1);
         }
     }
-}
-
-template <> TwoDimArrayCache::Entry *&ECBase::ECList<TwoDimArrayCache::Entry *>::front()
-{
-    Cursor cursor;
-    return *GetFirst(&cursor);
 }

@@ -8,15 +8,10 @@
 #include "MessageRegistry.h"
 #include "RawInputMessage.h"
 #include "InputModes.h"
-#include "dao_vc8_intrin.h"
 InputMapper *g_inputMapper;
 
 // Out-of-line instances used by the executable.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
-
-template void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
-
-template Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
@@ -24,11 +19,6 @@ namespace Messages
 {
 Message *__cdecl FromBindingText(const ECBase::ECString &text);
 
-}
-
-static inline const unsigned int *KeyWordPtr(const InputMapper::KeyWord &kw)
-{
-    return &kw.word;
 }
 
 // From src/Input/0x0087B630_InputMapper_Entry_Entry.cpp
@@ -45,15 +35,14 @@ int InputMapper::IsKeyValidForEntry(unsigned index, InputWord *key)
     Entry &entry = texts[index];
     if (key->value != 0)
     {
-        unsigned state = entry.key.state;
+        InputWord state = entry.key.state;
         KeyWord empty;
-        if (!(empty != KeyWordPtr(MergeEvent(&key->value, &state))))
+        if (!(empty != MergeEvent(key, state)))
             return 0;
     }
     return 1;
 }
 
-// Defined here, away from its callers in InputMapper.cpp, which only declare it.
 // FUNCTION: 0x0087C840
 template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int count)
 {
@@ -115,7 +104,8 @@ InputMapper *InputMapper::Get()
 }
 
 // FUNCTION: 0x0087D480
-unsigned int InputMapper::AddEntry(InputWord *word, InputWord *state, ECBase::ECString *text, bool *flag)
+unsigned int InputMapper::AddEntry(const InputWord *word, const InputWord *state, const ECBase::ECString *text,
+                                   const bool *flag)
 {
     InputWord index;
     BindingMap::Tree *mappings = &byKeyWithModifiers.entries;
@@ -132,32 +122,24 @@ unsigned int InputMapper::AddEntry(InputWord *word, InputWord *state, ECBase::EC
     return count;
 }
 
-static inline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<InputMapper::Entry> &entries,
-                                                   const unsigned &index)
-{
-    return *entries.GetOrDefault(index);
-}
-
 // FUNCTION: 0x0087D5A0
 void InputMapper::SetMappingValue(unsigned index, const InputWord *inputWord)
 {
     const InputWord &key = *inputWord;
-    Entry &entry = FindMappingEntry(texts, index);
+    Entry &entry = *texts.GetOrDefault(index);
     BindingMap::Tree *mappings = &byKeyWithModifiers.entries;
     // MergeEvent receives a copy of the entry state by address.
-    KeyWord word = MergeEvent(&key.value, &static_cast<const unsigned &>(static_cast<int>(entry.key.state)));
+    KeyWord word = MergeEvent(&key, InputWord(entry.key.state));
     if (entry.ignoreModifiers)
     {
         InputWord stripped;
-        word = MergeEvent(&key.StripModifiers(&stripped)->value,
-                          &static_cast<const unsigned &>(static_cast<int>(entry.key.state)));
+        word = MergeEvent(key.StripModifiers(&stripped), InputWord(entry.key.state));
         mappings = &byKeyWithoutModifiers.entries;
     }
-    if (word != &entry.key.word)
+    if (word != entry.key)
     {
         (*mappings)[entry.key].ListRemoveValue(&index);
-        entry.key.word = word.word;
-        entry.key.state = word.state;
+        entry.key = word;
         (*mappings)[entry.key].push_back(index);
     }
 }
@@ -189,7 +171,7 @@ void InputMapper::Dispatch()
         static RawInputMessage s_rawInputMessage;
         for (unsigned int i = 0; i < events.size(); ++i)
         {
-            s_rawInputMessage.inputWord = events[i].GetKeyWord().word;
+            s_rawInputMessage.inputWord = events[i].GetKeyWord().word.value;
             Messages::Send(&s_rawInputMessage, receiver);
         }
     }
