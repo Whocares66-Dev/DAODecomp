@@ -435,28 +435,12 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     }
 }
 
+// FUNCTION: 0x00552260 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement
 template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::BakeWorldPlacement()
 {
-    float inv;
-    Math::Vector4f c;
-    Math::Vector4f p;
-    float zero = 0.0f;
-    p.x = zero;
-    p.y = zero;
-    p.z = zero;
-    p.w = 1.0f;
+    Math::Point4f p;
     GetWorldTranslation(&p.x);
-    if (p.w != 0.0f)
-    {
-        inv = 1.0f / p.w;
-    }
-    else
-    {
-        inv = 1.0f;
-    }
-    c.x = inv * p.x;
-    c.y = p.y * inv;
-    c.z = inv * p.z;
+    Math::Vector4f c = FromHomogeneous(p);
     previousWorldPosition.v = c.v;
     worldPosition.v = c.v;
     int count = children.InlineSize();
@@ -582,11 +566,6 @@ static __forceinline Math::Vector4f &AsColorVec4(Math::PointUA4f &c)
     return reinterpret_cast<Math::Vector4f &>(c);
 }
 
-static __forceinline const Math::PointUA4f &AsAgeColorMul(const float *m)
-{
-    return *reinterpret_cast<const Math::PointUA4f *>(m);
-}
-
 const float g_particleSubstepSeconds = 0.0666f;
 
 const double g_particleSubstepDivisor = 0.0666f;
@@ -677,15 +656,6 @@ static __forceinline void SetActorRadius(PhysicsSpriteParticle &particle, float 
     particle.SetActorRadius(radius);
 }
 
-static __forceinline void SetTangentVertex(ParticleVertexTangent &vertex, const Vector3 &pos, const Math::Vector4f &uv,
-                                           unsigned int packed, const Vector3f &tangent, const Vector3f &binormal,
-                                           const Vector3f &normal)
-{
-    vertex.SetParticleVertexTangent(
-        pos, reinterpret_cast<const Math::Float4 &>(uv), packed, reinterpret_cast<const Vector3 &>(tangent),
-        reinterpret_cast<const Vector3 &>(binormal), reinterpret_cast<const Vector3 &>(normal));
-}
-
 static __forceinline void AssignColor(Math::PointUA4f &dst, const Math::Float4 &src)
 {
     dst = reinterpret_cast<const Math::PointUA4f &>(src);
@@ -693,10 +663,10 @@ static __forceinline void AssignColor(Math::PointUA4f &dst, const Math::Float4 &
 
 } // namespace
 
-// FUNCTION: 0x00550860
+// FUNCTION: 0x00550860 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex
+// FUNCTION: 0x00551450 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex
 // One quad per particle, facing along its two axes, in the standard vertex format.
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex()
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuadsStandardVertex()
 {
     unsigned int count = GetParticleCount();
     if (count > 0)
@@ -725,13 +695,13 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             drawBatch->SetVertexCount((quads * 2) * 2);
             float viewScale = owner->GetScale();
             ECBase::ECDynArray<AgeMapKey> *ageMap = &emitterBlueprint->ageMap;
-            Math::PointUA4f colourMul = AsAgeColorMul(params.ageMapColorMultiplier);
+            Math::PointUA4f colourMul = params.ageMapColorMultiplier;
             float mulX = params.ageMapScaleXMultiplier;
             float mulY = params.ageMapScaleYMultiplier;
             float alpha = distanceFade * opacity;
             for (unsigned int i = 0; i < quads; ++i, vertices += 4)
             {
-                SpriteParticle &particle = particles[i];
+                T &particle = particles[i];
                 float touched = TouchedWorld(particle);
                 float size = particle.scale;
                 float percent = PercentLifeElapsed(particle);
@@ -782,9 +752,9 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 
 // The same quads with a tangent frame per vertex.
 
-// FUNCTION: 0x00550D80
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex()
+// FUNCTION: 0x00550D80 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex
+// FUNCTION: 0x00551990 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuadsTangentVertex()
 {
     unsigned int count = GetParticleCount();
     if (count > 0)
@@ -820,13 +790,12 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             {
                 do
                 {
-                    SpriteParticle &particle = particles[i];
+                    T &particle = particles[i];
                     float size = particle.scale;
                     float percent = PercentLifeElapsed(particle);
                     emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
-                                                     AsAgeColorMul(params.ageMapColorMultiplier),
-                                                     params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier,
-                                                     size);
+                                                     params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
+                                                     params.ageMapScaleYMultiplier, size);
                     colour.w = colour.w * alpha;
                     AsColorVec4(colour).Saturate();
                     AssignColor(colour, AsColorVec4(colour).Scaled(255.0f));
@@ -843,30 +812,19 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                     particle.GetAxisA(tangent);
                     particle.GetAxisB(binormal);
                     particle.GetNormal(normal);
-                    struct __declspec(align(16)) CornerVec : Vector3
-                    {
-                        float w;
-                        __forceinline CornerVec(__m128 m)
-                        {
-                            _mm_store_ps(&x, m);
-                        }
-                        __forceinline void Set(__m128 m)
-                        {
-                            _mm_store_ps(&x, m);
-                        }
-                    };
-                    CornerVec corner(F32vec4(lower.simd) - F32vec4(right.simd));
-                    SetTangentVertex(vertices[0], corner, Math::Vector4f(0.0f, 0.0f, flipVec.z, 1.0f), packed, tangent,
-                                     binormal, normal);
-                    corner.Set(F32vec4(lower.simd) + F32vec4(right.simd));
-                    SetTangentVertex(vertices[1], corner, Math::Vector4f(0.0f, 1.0f, flipVec.z, 1.0f), packed, tangent,
-                                     binormal, normal);
-                    corner.Set(F32vec4(upper.simd) + F32vec4(right.simd));
-                    SetTangentVertex(vertices[2], corner, Math::Vector4f(1.0f, 1.0f, flipVec.z, 1.0f), packed, tangent,
-                                     binormal, normal);
-                    corner.Set(F32vec4(upper.simd) - F32vec4(right.simd));
-                    SetTangentVertex(vertices[3], corner, Math::Vector4f(1.0f, 0.0f, flipVec.z, 1.0f), packed, tangent,
-                                     binormal, normal);
+                    Math::Vector4f corner;
+                    _mm_store_ps(&corner.x, F32vec4(lower.simd) - F32vec4(right.simd));
+                    vertices[0].SetParticleVertexTangent(corner, Math::Vector4f(0.0f, 0.0f, flipVec.z, 1.0f), packed,
+                                                         tangent, binormal, normal);
+                    _mm_store_ps(&corner.x, F32vec4(lower.simd) + F32vec4(right.simd));
+                    vertices[1].SetParticleVertexTangent(corner, Math::Vector4f(0.0f, 1.0f, flipVec.z, 1.0f), packed,
+                                                         tangent, binormal, normal);
+                    _mm_store_ps(&corner.x, F32vec4(upper.simd) + F32vec4(right.simd));
+                    vertices[2].SetParticleVertexTangent(corner, Math::Vector4f(1.0f, 1.0f, flipVec.z, 1.0f), packed,
+                                                         tangent, binormal, normal);
+                    _mm_store_ps(&corner.x, F32vec4(upper.simd) - F32vec4(right.simd));
+                    vertices[3].SetParticleVertexTangent(corner, Math::Vector4f(1.0f, 0.0f, flipVec.z, 1.0f), packed,
+                                                         tangent, binormal, normal);
                     float larger = scaleX > scaleY ? scaleX : scaleY;
                     margin = margin > larger ? margin : larger;
                     highest.v = _mm_max_ps(highest.v, position.simd);
@@ -891,199 +849,6 @@ template <>
 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSprite()
 {
     ReleaseDrawBatch();
-}
-
-// FUNCTION: 0x00551450
-// One quad per particle, facing along its two axes, in the standard vertex format.
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex()
-{
-    unsigned int count = GetParticleCount();
-    if (count > 0)
-    {
-        unsigned int quads = count;
-        Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
-        unsigned int base = 0;
-        float scaleX, scaleY;
-        Math::Vector4f lowest;
-        Math::Vector4f highest;
-        highest.x = boundsMin.x;
-        highest.y = boundsMin.y;
-        highest.z = boundsMin.z;
-        lowest.x = boundsMax.x;
-        lowest.y = boundsMax.y;
-        lowest.z = boundsMax.z;
-        float margin = 0.05f;
-        ParticleVertexStandard *vertices =
-            static_cast<ParticleVertexStandard *>(g_particleStandardVertexPool->Allocate(&quads, &base));
-        if (vertices)
-        {
-            drawBatch->SetStartIndex(0);
-            drawBatch->SetFirstVertex(base);
-            drawBatch->SetMinVertexIndex(0);
-            drawBatch->SetElementCount(quads * 6);
-            drawBatch->SetVertexCount((quads * 2) * 2);
-            float viewScale = owner->GetScale();
-            ECBase::ECDynArray<AgeMapKey> *ageMap = &emitterBlueprint->ageMap;
-            Math::PointUA4f colourMul = AsAgeColorMul(params.ageMapColorMultiplier);
-            float mulX = params.ageMapScaleXMultiplier;
-            float mulY = params.ageMapScaleYMultiplier;
-            float alpha = distanceFade * opacity;
-            for (unsigned int i = 0; i < quads; ++i, vertices += 4)
-            {
-                PhysicsSpriteParticle &particle = particles[i];
-                float touched = TouchedWorld(particle);
-                float size = particle.scale;
-                float percent = PercentLifeElapsed(particle);
-                emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, ageMap, percent, colourMul, mulX, mulY,
-                                                 size);
-                colour.w = colour.w * alpha;
-                AsColorVec4(colour).Saturate();
-                unsigned int packed = PackParticleColor(colour);
-                scaleX = scaleX * viewScale;
-                scaleY = scaleY * viewScale;
-                Vector3f right = AsVector3fRef(particle.axisA) * (scaleX * viewScale);
-                Vector3f up = AsVector3fRef(particle.axisB) * (viewScale * scaleY);
-                Vector3f position(particle.position);
-                Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
-                Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
-                float flip = particle.flipbookPosition;
-                Math::Float4 uv;
-                uv.x = 0.0f;
-                uv.y = 0.0f;
-                uv.z = flip;
-                uv.w = touched;
-                Vector3f corner(F32vec4(lower.simd) - F32vec4(right.simd));
-                SetStandardVertex(&vertices[0], corner, uv, packed);
-                uv.y = 1.0f;
-                corner.simd = F32vec4(lower.simd) + F32vec4(right.simd);
-                SetStandardVertex(&vertices[1], corner, uv, packed);
-                uv.x = 1.0f;
-                corner.simd = F32vec4(upper.simd) + F32vec4(right.simd);
-                SetStandardVertex(&vertices[2], corner, uv, packed);
-                uv.y = 0.0f;
-                corner.simd = F32vec4(upper.simd) - F32vec4(right.simd);
-                SetStandardVertex(&vertices[3], corner, uv, packed);
-                float larger = scaleX > scaleY ? scaleX : scaleY;
-                margin = margin > larger ? margin : larger;
-                highest.v = _mm_max_ps(highest.v, position.simd);
-                lowest.v = _mm_min_ps(lowest.v, position.simd);
-                SetActorRadius(particle, larger);
-            }
-            drawBatchFilled = true;
-        }
-        Math::Vector4f marginVector(margin, margin, margin);
-        collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
-        Math::AABB *box = &collision;
-        box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
-        boundsComputed = true;
-    }
-}
-
-// The same quads with a tangent frame per vertex.
-
-// FUNCTION: 0x00551990
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex()
-{
-    unsigned int count = GetParticleCount();
-    if (count > 0)
-    {
-        unsigned int quads = count;
-        Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
-        Vector3f tangent(0.0f, 0.0f, 0.0f);
-        Vector3f binormal(0.0f, 0.0f, 0.0f);
-        Vector3f normal(0.0f, 0.0f, 0.0f);
-        unsigned int base = 0;
-        float scaleX, scaleY;
-        Math::Vector4f lowest;
-        Math::Vector4f highest;
-        highest.x = boundsMin.x;
-        highest.y = boundsMin.y;
-        highest.z = boundsMin.z;
-        lowest.x = boundsMax.x;
-        lowest.y = boundsMax.y;
-        lowest.z = boundsMax.z;
-        float margin = 0.05f;
-        ParticleVertexTangent *vertices =
-            static_cast<ParticleVertexTangent *>(g_particleTangentVertexPool->Allocate(&quads, &base));
-        if (vertices)
-        {
-            drawBatch->SetStartIndex(0);
-            drawBatch->SetFirstVertex(base);
-            drawBatch->SetMinVertexIndex(0);
-            drawBatch->SetElementCount(quads * 6);
-            drawBatch->SetVertexCount((quads * 2) * 2);
-            float alpha = distanceFade * opacity;
-            unsigned int i = 0;
-            if (quads > 0)
-            {
-                do
-                {
-                    PhysicsSpriteParticle &particle = particles[i];
-                    float size = particle.scale;
-                    float percent = PercentLifeElapsed(particle);
-                    emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
-                                                     AsAgeColorMul(params.ageMapColorMultiplier),
-                                                     params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier,
-                                                     size);
-                    colour.w = colour.w * alpha;
-                    AsColorVec4(colour).Saturate();
-                    AssignColor(colour, AsColorVec4(colour).Scaled(255.0f));
-                    unsigned int packed = PackScaledColor(colour);
-                    Vector3f right = AsVector3fRef(particle.axisA) * scaleX;
-                    const Vector3f &axisB = AsVector3fRef(particle.axisB);
-                    float sy = scaleY;
-                    Vector3f up(sy * axisB.x, sy * axisB.y, sy * axisB.z);
-                    Vector3f position(particle.position);
-                    Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
-                    Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
-                    Math::Vector4f flipVec;
-                    flipVec.z = particle.flipbookPosition;
-                    particle.GetAxisA(tangent);
-                    particle.GetAxisB(binormal);
-                    particle.GetNormal(normal);
-                    struct __declspec(align(16)) CornerVec : Vector3
-                    {
-                        float w;
-                        __forceinline CornerVec(__m128 m)
-                        {
-                            _mm_store_ps(&x, m);
-                        }
-                        __forceinline void Set(__m128 m)
-                        {
-                            _mm_store_ps(&x, m);
-                        }
-                    };
-                    CornerVec corner(F32vec4(lower.simd) - F32vec4(right.simd));
-                    SetTangentVertex(vertices[0], corner, Math::Vector4f(0.0f, 0.0f, flipVec.z, 1.0f), packed, tangent,
-                                     binormal, normal);
-                    corner.Set(F32vec4(lower.simd) + F32vec4(right.simd));
-                    SetTangentVertex(vertices[1], corner, Math::Vector4f(0.0f, 1.0f, flipVec.z, 1.0f), packed, tangent,
-                                     binormal, normal);
-                    corner.Set(F32vec4(upper.simd) + F32vec4(right.simd));
-                    SetTangentVertex(vertices[2], corner, Math::Vector4f(1.0f, 1.0f, flipVec.z, 1.0f), packed, tangent,
-                                     binormal, normal);
-                    corner.Set(F32vec4(upper.simd) - F32vec4(right.simd));
-                    SetTangentVertex(vertices[3], corner, Math::Vector4f(1.0f, 0.0f, flipVec.z, 1.0f), packed, tangent,
-                                     binormal, normal);
-                    float larger = scaleX > scaleY ? scaleX : scaleY;
-                    margin = margin > larger ? margin : larger;
-                    highest.v = _mm_max_ps(highest.v, position.simd);
-                    lowest.v = _mm_min_ps(lowest.v, position.simd);
-                    SetActorRadius(particle, larger);
-                    ++i;
-                    vertices += 4;
-                } while (i < quads);
-            }
-            drawBatchFilled = true;
-        }
-        Math::Vector4f marginVector(margin, margin, margin);
-        collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
-        Math::AABB *box = &collision;
-        box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
-        boundsComputed = true;
-    }
 }
 
 namespace GraphicsStructures
@@ -1277,22 +1042,6 @@ void GraphicsStructures::ObjectNodeEmitterSprite<T>::RegisterPhysics(Physics::IP
         m->name = text;
         physicsWorld->CreateMaterial(m);
     }
-}
-
-// FUNCTION: 0x00552260
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement()
-{
-    Math::Point4f p;
-    GetWorldTranslation(&p.x);
-    Math::Vector4f c = FromHomogeneous(p);
-    previousWorldPosition.v = c.v;
-    worldPosition.v = c.v;
-    int count = children.InlineSize();
-    for (int i = 0; i < count; ++i)
-    {
-        children[i]->BakeWorldPlacement();
-    }
-    baked = true;
 }
 
 // FUNCTION: 0x00552340

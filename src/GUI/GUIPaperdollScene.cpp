@@ -3010,7 +3010,6 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
     }
 }
 
-// NONMATCHING: 4 bytes differ; two independent stack loads at +0x5c5/+0x5c9 ([esp+0x38] and [esp+0x2c]) swap order (declaration-count tie)
 // FUNCTION: 0x007C0480
 void ForScript_PreloadCharGen()
 {

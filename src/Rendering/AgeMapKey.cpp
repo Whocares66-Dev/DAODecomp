@@ -39,19 +39,10 @@
 #include <math.h>
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Math/Math.h"
-class NxShape;
 #include "GraphicsStructures/EmitterParameters.h"
 #include "Quaternion.h"
 #include "dao_vc8_intrin.h"
 #include "GraphicsStructures/Array.h"
-namespace GraphicsStructures
-{
-// Called out of line here; the bodies live in the units that emit them.
-template <> Array<Vector3>::~Array() throw();
-template <> void Array<Vector3f>::SetCapacity(unsigned int n);
-template <> void Array<Vector3f>::SetSize(unsigned int n);
-template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
-} // namespace GraphicsStructures
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/SpawnVolume.h"
@@ -76,6 +67,15 @@ template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
 #include "GraphicsStructures/SpawnVolumeSphere.h"
 #include "GraphicsStructures/SpawnVolumeCylinder.h"
 #include "GraphicsStructures/SpawnVolumeBox.h"
+
+namespace GraphicsStructures
+{
+// Called out of line here; the bodies live in the units that emit them.
+template <> Array<Vector3>::~Array() throw();
+template <> void Array<Vector3f>::SetCapacity(unsigned int n);
+template <> void Array<Vector3f>::SetSize(unsigned int n);
+template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
+} // namespace GraphicsStructures
 
 // FUNCTION: 0x00ACF710 `dynamic initializer for 'GraphicsStructures::ObjectNodeEmitter::s_infinity''
 float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
@@ -193,18 +193,9 @@ Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, con
 
 // FUNCTION: 0x0053E280
 GraphicsStructures::EmitterParameters::EmitterParameters()
+    : spawnSpreadX(0.0f), spawnSpreadY(0.0f), movementSpreadX(0.0f), movementSpreadY(0.0f), v50(0.0f, 0.0f, 0.0f),
+      ageMapColorMultiplier(0.0f, 0.0f, 0.0f, 0.0f)
 {
-    spawnSpreadX = 0.0f;
-    spawnSpreadY = 0.0f;
-    movementSpreadX = 0.0f;
-    movementSpreadY = 0.0f;
-    v50.x = 0.0f;
-    v50.y = 0.0f;
-    v50.z = 0.0f;
-    ageMapColorMultiplier[0] = 0.0f;
-    ageMapColorMultiplier[1] = 0.0f;
-    ageMapColorMultiplier[2] = 0.0f;
-    ageMapColorMultiplier[3] = 0.0f;
     worldAxisAcceleration.x = 0.0f;
     worldAxisAcceleration.y = 0.0f;
     worldAxisAcceleration.z = 0.0f;
@@ -217,7 +208,7 @@ GraphicsStructures::EmitterParameters::EmitterParameters()
     vD0.x = 0.0f;
     vD0.y = 0.0f;
     vD0.z = 0.0f;
-    memset((void *)this, 0, 0xe0);
+    memset(this, 0, sizeof(*this));
     targetRadius = -1.0f;
 }
 
@@ -568,8 +559,7 @@ void GraphicsStructures::ObjectNodeEmitter::GetUserParamName(ECBase::ECString *o
 // FUNCTION: 0x0053EEB0
 void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
 {
-    unsigned char *dst = (unsigned char *)&this->params;
-    memset(dst, 0, 0xe0);
+    memset(&params, 0, sizeof(params));
     ObjectNodeEmitterBlueprint *bp = this->emitterBlueprint;
     memcpy(&this->params.flags0, &bp->flags130, 3);
     this->params.spawnAccumulator = 0.0f;
@@ -581,8 +571,8 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.initialSpeedRange = bp->initialSpeedRange;
     this->params.acceleration = bp->acceleration;
     this->params.gravityMultiplier = bp->gravityMultiplier;
-    __m128 *p3C0 = &this->params.worldAxisAcceleration.v;
-    *p3C0 = bp->worldAxisAcceleration.simd;
+    __m128 &worldAxisAcceleration = params.worldAxisAcceleration.v;
+    worldAxisAcceleration = bp->worldAxisAcceleration.simd;
     bp = this->emitterBlueprint;
     this->params.initialRotationSpeed = bp->initialRotationSpeed;
     this->params.initialRotationSpeedRange = bp->initialRotationSpeedRange;
@@ -597,17 +587,12 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.alignmentMode = bp->alignmentMode;
     this->params.targetAttraction = bp->targetAttraction;
     this->params.targetRadius = bp->targetRadius;
-    int *p39C = (int *)&this->params.ageMapColorMultiplier[0];
-    const int *c1E4 = (const int *)&bp->ageMapColorMultiplier;
-    p39C[0] = c1E4[0];
-    p39C[1] = c1E4[1];
-    p39C[2] = c1E4[2];
-    p39C[3] = c1E4[3];
+    params.ageMapColorMultiplier = emitterBlueprint->ageMapColorMultiplier;
     bp = this->emitterBlueprint;
     this->params.ageMapScaleXMultiplier = bp->ageMapScaleXMultiplier;
     this->params.ageMapScaleYMultiplier = bp->ageMapScaleYMultiplier;
-    __m128 *p3F0 = &this->params.vC0.v;
-    *p3F0 = bp->defaultTangent.simd;
+    __m128 &defaultTangent = params.vC0.v;
+    defaultTangent = bp->defaultTangent.simd;
     bp = this->emitterBlueprint;
     this->params.vD0.v = bp->defaultNormal.simd;
 }

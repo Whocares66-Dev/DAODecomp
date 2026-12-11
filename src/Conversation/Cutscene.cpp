@@ -9,7 +9,7 @@
 #include "CameraRig.h"
 #include "ECMemory/ECMemory.h"
 #include "FreeFunctions.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include "Graphics.h"
 #include "Renderer/LightManagerDefault.h"
 #include "CProjectileManager.h"

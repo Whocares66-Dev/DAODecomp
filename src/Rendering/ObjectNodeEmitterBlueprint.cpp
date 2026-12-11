@@ -282,12 +282,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.alignmentMode = alignmentMode;
     node->params.targetAttraction = targetAttraction;
     node->params.targetRadius = targetRadius;
-    int *colour = (int *)&node->params.ageMapColorMultiplier[0];
-    const int *c1E4 = (const int *)&ageMapColorMultiplier;
-    colour[0] = c1E4[0];
-    colour[1] = c1E4[1];
-    colour[2] = c1E4[2];
-    colour[3] = c1E4[3];
+    node->params.ageMapColorMultiplier = ageMapColorMultiplier;
     node->params.ageMapScaleXMultiplier = ageMapScaleXMultiplier;
     node->params.ageMapScaleYMultiplier = ageMapScaleYMultiplier;
     node->params.vC0.v = defaultTangent.simd;
@@ -377,12 +372,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.alignmentMode = alignmentMode;
     node->params.targetAttraction = targetAttraction;
     node->params.targetRadius = targetRadius;
-    int *colour = reinterpret_cast<int *>(&node->params.ageMapColorMultiplier[0]);
-    const int *c1E4 = (const int *)&ageMapColorMultiplier;
-    colour[0] = c1E4[0];
-    colour[1] = c1E4[1];
-    colour[2] = c1E4[2];
-    colour[3] = c1E4[3];
+    node->params.ageMapColorMultiplier = ageMapColorMultiplier;
     node->params.ageMapScaleXMultiplier = ageMapScaleXMultiplier;
     node->params.ageMapScaleYMultiplier = ageMapScaleYMultiplier;
     node->params.restitution = f2A4;

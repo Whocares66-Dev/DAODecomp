@@ -334,11 +334,6 @@ static __forceinline void AssignLinkedColor(Math::Float4 &dst, const Math::Float
     memcpy(&dst, &src, sizeof(dst));
 }
 
-static __forceinline const Math::PointUA4f &AsPointUA4f(const float *p)
-{
-    return *reinterpret_cast<const Math::PointUA4f *>(p);
-}
-
 static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
 {
     return (reinterpret_cast<const Vector3f &>(axis).ScaledDirection(scale)).simd;
@@ -399,10 +394,10 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 Vector3f currentPosition(0.0f, 0.0f, 0.0f);
                 T *first = &particles[ringHead];
                 float scaleX, scaleY;
-                emitterBlueprint->EvaluateAgeMap(
-                    AsColorPoint(colour), &scaleX, &scaleY, &emitterBlueprint->ageMap, first->GetPercentLifeElapsed(),
-                    AsPointUA4f(params.ageMapColorMultiplier), params.ageMapScaleXMultiplier,
-                    params.ageMapScaleYMultiplier, first->scale);
+                emitterBlueprint->EvaluateAgeMap(AsColorPoint(colour), &scaleX, &scaleY, &emitterBlueprint->ageMap,
+                                                 first->GetPercentLifeElapsed(), params.ageMapColorMultiplier,
+                                                 params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier,
+                                                 first->scale);
                 Vector3f previousPosition;
                 previousPosition.simd = first->position;
                 Vector3f up;
@@ -454,7 +449,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                             currentPosition.simd = next->position;
                             emitterBlueprint->EvaluateAgeMap(
                                 AsColorPoint(colour), &scaleX, &scaleY, &emitterBlueprint->ageMap,
-                                next->GetPercentLifeElapsed(), AsPointUA4f(params.ageMapColorMultiplier),
+                                next->GetPercentLifeElapsed(), params.ageMapColorMultiplier,
                                 params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, next->scale);
                             AssignLinkedColor(colour, AsColorVec4(colour).Scaled(255.0f));
                             packed = PackLinkedColor(colour);

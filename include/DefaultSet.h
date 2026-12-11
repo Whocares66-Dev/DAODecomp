@@ -27,9 +27,9 @@ template <class T, class Pr = std::less<T> > class DefaultSet
     // are defined in their users' files (PhysicsScene's emits the destructor
     // 0x00827A30): CCCreature::FindPerceptionNewcomers 0x006B8540 calls
     // Contains with its body hidden (the id's address escapes), and a visible
-    // destructor or operator= in CCCreature.cpp or CCParty.cpp instantiates the
-    // tree's erase(first, last) with those units' out-of-line clear() (0x00600440
-    // then differs by 86 bytes in both units; measured again 2026-12-08).
+    // destructor or operator= can change which erase(first, last) the linker
+    // selects. At 0x00600440 clear is inlined, even though CCParty::UpdateSurvival
+    // calls the out-of-line copy at 0x006318E0.
     explicit DefaultSet(T defaultValue);
     ~DefaultSet();
     DefaultSet &operator=(const DefaultSet &other);

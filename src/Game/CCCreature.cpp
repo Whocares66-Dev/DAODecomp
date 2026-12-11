@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include <new>
+#include "Diagnostics.h"
 #include "InventoryFlagsGuard.h"
 #include <cstddef>
 #include <cstring>
@@ -363,26 +364,6 @@ unsigned char __cdecl IsModelLevelAtMost2(CCObject *object); // 0x007C4990 (no h
 
 }
 
-// Visual effects release their optional tint when the placement request ends.
-
-namespace
-{
-struct CreatureScopedVisualEffectParams
-{
-    VisualEffectParams value;
-    __forceinline CreatureScopedVisualEffectParams()
-    {
-        value.tint = 0;
-        value.scale = 1.0f;
-    }
-    __forceinline ~CreatureScopedVisualEffectParams()
-    {
-        value.ReleaseTint();
-    }
-};
-
-} // namespace
-
 static __forceinline float TiltAbs(float v)
 {
     return fabsf(v);
@@ -428,8 +409,6 @@ namespace std
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
-
-bool IsLogSuppressed();
 
 namespace std
 {
@@ -4610,10 +4589,10 @@ bool CCCreature::OnAnimEventWeaponBlocked(AnimEvent *event)
 {
     if (Lod::IsModelLevelAtMost2(this) != 0)
     {
-        CreatureScopedVisualEffectParams buf;
-        buf.value.row = 8;
-        buf.value.owner = CGameObject_data.Get();
-        VfxManager::Get()->Place(&buf.value, -1, 0, 0, 0, 0);
+        VisualEffectParams buf;
+        buf.row = 8;
+        buf.owner = CGameObject_data.Get();
+        VfxManager::Get()->Place(&buf, -1, 0, 0, 0, 0);
     }
     return true;
 }
@@ -4624,10 +4603,10 @@ bool CCCreature::OnAnimEventDecapitateVFX(AnimEvent *event)
 {
     if (CanBleed())
     {
-        CreatureScopedVisualEffectParams p;
-        p.value.row = 0x402;
-        p.value.owner = CGameObject_data.Get();
-        int r = VfxManager::Get()->Place(&p.value, -1, 0, 0, 0, 0);
+        VisualEffectParams p;
+        p.row = 0x402;
+        p.owner = CGameObject_data.Get();
+        int r = VfxManager::Get()->Place(&p, -1, 0, 0, 0, 0);
         return r != -1;
     }
     return true;
@@ -4723,10 +4702,10 @@ void CCCreature::SetSelectionVfx(int param_1, bool param_2)
         }
         if (param_1 != 0)
         {
-            CreatureScopedVisualEffectParams args;
-            args.value.row = param_1;
-            args.value.owner = CGameObject_data.Get();
-            selectionVfxHandle = VfxManager::Get()->Place(&args.value, -1, 0, 0, 0, 0);
+            VisualEffectParams args;
+            args.row = param_1;
+            args.owner = CGameObject_data.Get();
+            selectionVfxHandle = VfxManager::Get()->Place(&args, -1, 0, 0, 0, 0);
         }
         selectionVfxRow = param_1;
     }

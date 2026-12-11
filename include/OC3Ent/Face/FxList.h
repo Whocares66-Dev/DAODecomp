@@ -59,7 +59,7 @@ template <class T> class FxList
 
     __forceinline void AllocHead()
     {
-        FxListNode<T> *n = (FxListNode<T> *)FxAlloc(sizeof(FxListNode<T>));
+        FxListNode<T> *n = static_cast<FxListNode<T> *>(FxAlloc(sizeof(FxListNode<T>)));
         head = n;
         if (n)
         {
@@ -72,33 +72,13 @@ template <class T> class FxList
     __forceinline Iterator Begin()
     {
         if (!head)
-        {
-            FxListNode<T> *n = (FxListNode<T> *)FxAlloc(sizeof(FxListNode<T>));
-            head = n;
-            if (n)
-            {
-                n->next = 0;
-                n->prev = 0;
-            }
-            head->next = head;
-            head->prev = head;
-        }
+            AllocHead();
         return Iterator(head->next);
     }
     __forceinline Iterator End()
     {
         if (!head)
-        {
-            FxListNode<T> *n = (FxListNode<T> *)FxAlloc(sizeof(FxListNode<T>));
-            head = n;
-            if (n)
-            {
-                n->next = 0;
-                n->prev = 0;
-            }
-            head->next = head;
-            head->prev = head;
-        }
+            AllocHead();
         return Iterator(head);
     }
 
@@ -129,7 +109,16 @@ template <class T> class FxList
         }
     }
 
-    Iterator Find(const T &element); // FxList<FxActor*> 0x00A0A2A0
+    Iterator Find(const T &value) // FxList<FxActor*> 0x00A0A2A0
+    {
+        Iterator it = Begin();
+        Iterator end = End();
+        for (; it != end; ++it)
+            if (*it == value)
+                return it;
+        return it;
+    }
+
     void PushBack(const T &element); // FxList<FxActor*> 0x00A0A320
     void RemoveAll(const T &value);  // FxList<FxRefString*> 0x00A08C30
     void Destroy();                  // FxList<FxActor*> 0x00A0A870

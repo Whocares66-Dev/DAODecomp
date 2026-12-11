@@ -39,8 +39,6 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "Resources.h"
 #include "CClientExoApp.h"
-#include "CClientOptions.h"
-namespace Graphics { class TextureInternal; }
 
 template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
 

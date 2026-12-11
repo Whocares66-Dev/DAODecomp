@@ -33,7 +33,7 @@
 #include <utility>
 #include "LocString.h"
 #include "ECBase/ECDynArrayOps.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"

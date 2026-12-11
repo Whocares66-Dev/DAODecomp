@@ -47,7 +47,7 @@
 #include "Graphics/IAnimatable.h"
 #include "dao_vc8_intrin.h"
 #include "SmartData/Attribute.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 

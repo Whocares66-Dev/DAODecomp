@@ -34,7 +34,7 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "ECLog.h"
 #include "EngineServices.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include "Renderer/Renderer.h"
 #include "MapWithDescriptor.h"
 #include <shlobj.h>

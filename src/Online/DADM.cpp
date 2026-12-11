@@ -6,7 +6,7 @@
 #include "Math/MathPi.h"
 #include <limits>
 #include "ECResMan.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include "AddInsManager.h"
 #include "DADM/PacketBuffer.h"
 #include "ECResMan/ResMan.h"

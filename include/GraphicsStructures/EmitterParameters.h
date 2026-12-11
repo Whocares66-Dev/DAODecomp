@@ -7,6 +7,7 @@
 // `unkNN` floats; named members are the export tags GetExportValueId
 // 0x0055D770 maps to the dword GetExportValue returns ("Life", "Birthrate" ...); the three 16-byte vectors at +0x90,
 // +0xC0 and +0xD0 are copied whole.
+#include "Math/PointUA4f.h"
 #include "Math/Vector4f.h"
 namespace GraphicsStructures
 {
@@ -41,7 +42,7 @@ class EmitterParameters
     float targetAttraction;               // +0x60
     float targetRadius;                   // +0x64
     float spawnAccumulator;               // +0x68 time/distance not yet spent on births (ObjectNodeEmitter update)
-    float ageMapColorMultiplier[4];       // +0x6C AgeMapColorMultiplier (export tag 28)
+    Math::PointUA4f ageMapColorMultiplier; // +0x6C AgeMapColorMultiplier (export tag 28)
     float ageMapScaleXMultiplier;         // +0x7C
     float ageMapScaleYMultiplier;         // +0x80
     float unk84;                          // +0x84

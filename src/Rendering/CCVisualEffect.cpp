@@ -13,17 +13,17 @@
 #include "CRules.h"
 #include "SoundEventInstance.h"
 #include "VisualEffectCache.h"
-#include "GUI/GUIPaperdoll.h"
-
-extern CRules *g_rules;
-
-VisualEffectCache g_visualEffectCache;
+#include "Diagnostics.h"
 
 #include "VisualEffectParams.h"
 #include "AnimBase.h"
 #include "FixedArray.h"
 #include "Graphics/IBaseObject.h"
 #include "ECBase/ECDynArray.h"
+
+extern CRules *g_rules;
+
+VisualEffectCache g_visualEffectCache;
 
 ECBase::ECString g_emptyWString;
 
@@ -62,7 +62,7 @@ inline Graphics::IBaseObject *CurrentModel(AnimBase *anim)
 } // namespace
 
 // FUNCTION: 0x007E9840
-void VisualEffectParams::ReleaseTint()
+VisualEffectParams::~VisualEffectParams()
 {
     if (tint)
     {

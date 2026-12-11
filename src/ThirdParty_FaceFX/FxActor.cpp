@@ -138,82 +138,16 @@ template <> void FxArray<FxAnimGroup>::Clear()
     capacity = 0;
 }
 
-// FUNCTION: 0x00A0A2A0
-template <> FxList<FxActor *>::Iterator FxList<FxActor *>::Find(FxActor *const &value)
+// FUNCTION: 0x00A0A2A0 OC3Ent::Face::FxList<OC3Ent::Face::FxActor *>::Find
+// FUNCTION: 0x00A0A320 OC3Ent::Face::FxList<OC3Ent::Face::FxActor *>::PushBack
+template <class T> void FxList<T>::PushBack(const T &value)
 {
-    Iterator it = Begin();
-    Iterator end = End();
-    for (; it != end; ++it)
-        if (*it == value)
-            return it;
-    return it;
-}
-
-// Folded with FxList<FxActor *>::Find at 0x00A0A2A0.
-template <> FxList<FxRefString *>::Iterator FxList<FxRefString *>::Find(FxRefString *const &value)
-{
-    Iterator it = Begin();
-    Iterator end = End();
-    for (; it != end; ++it)
-        if (*it == value)
-            return it;
-    return it;
-}
-
-// FUNCTION: 0x00A0A320
-template <> void FxList<FxActor *>::PushBack(FxActor *const &value)
-{
-    if (!head)
-    {
-        FxListNode<FxActor *> *n = static_cast<FxListNode<FxActor *> *>(FxAlloc(sizeof(*n)));
-        head = n;
-        if (n)
-        {
-            n->next = 0;
-            n->prev = 0;
-        }
-        head->next = head;
-        head->prev = head;
-    }
-    FxListNode<FxActor *> *sentinel = head;
-    FxListNode<FxActor *> *node = static_cast<FxListNode<FxActor *> *>(FxAlloc(sizeof(*node)));
-    FxActor *item = (FxActor *const volatile &)value;
-    FxListNode<FxActor *> *prev = sentinel->prev;
+    FxListNode<T> *sentinel = End().node;
+    FxListNode<T> *node = static_cast<FxListNode<T> *>(FxAlloc(sizeof(*node)));
+    FxListNode<T> entry = {value, sentinel, sentinel->prev};
     if (node)
     {
-        node->element = item;
-        node->next = sentinel;
-        node->prev = prev;
-    }
-    node->prev->next = node;
-    node->next->prev = node;
-    ++count;
-}
-
-// Folded with FxList<FxActor *>::PushBack at 0x00A0A320.
-template <> void FxList<FxActorInstance *>::PushBack(FxActorInstance *const &value)
-{
-    if (!head)
-    {
-        FxListNode<FxActorInstance *> *n = static_cast<FxListNode<FxActorInstance *> *>(FxAlloc(sizeof(*n)));
-        head = n;
-        if (n)
-        {
-            n->next = 0;
-            n->prev = 0;
-        }
-        head->next = head;
-        head->prev = head;
-    }
-    FxListNode<FxActorInstance *> *sentinel = head;
-    FxListNode<FxActorInstance *> *node = static_cast<FxListNode<FxActorInstance *> *>(FxAlloc(sizeof(*node)));
-    FxActorInstance *item = (FxActorInstance *const &)value;
-    FxListNode<FxActorInstance *> *prev = sentinel->prev;
-    if (node)
-    {
-        node->element = item;
-        node->next = sentinel;
-        node->prev = prev;
+        *node = entry;
     }
     node->prev->next = node;
     node->next->prev = node;

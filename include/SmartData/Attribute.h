@@ -1126,9 +1126,16 @@ Attribute<ECBase::ECString, L, S, N> *Attribute<ECBase::ECString, L, S, N>::Set(
     return this;
 }
 
-// Explicit specialization declarations for builtin-type custom policies defined in src/Data/.
+// GetText at 0x004A1D90 calls Get out of line. VC8 needs its body visible in every
+// unit that emits the short attribute vtable to generate the same register allocation.
 template <>
-__declspec(noinline) short Attribute<short, NoMemberLookup, InternalStorage, ObserverNotification>::Get() const throw();
+inline __declspec(noinline) short Attribute<short, NoMemberLookup, InternalStorage, ObserverNotification>::Get() const
+    throw()
+{
+    return value;
+}
+
+// Explicit specialization declarations for builtin-type custom policies defined in src/Data/.
 template <> int *Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetTypeTag();
 template <> ECBase::ECString Attribute<int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();

@@ -161,10 +161,9 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                 }
                 else
                     percent = (float)p;
-                emitterBlueprint->EvaluateAgeMap(
-                    colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
-                    *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
-                    params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, particle.scale);
+                emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
+                                                 params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
+                                                 params.ageMapScaleYMultiplier, particle.scale);
                 colour.w = colour.w * opacity;
                 if (emitterBlueprint->GetUseVariationTint())
                 {
@@ -221,10 +220,9 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                 }
                 else
                     percent = (float)p;
-                emitterBlueprint->EvaluateAgeMap(
-                    colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
-                    *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
-                    params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, particle.scale);
+                emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
+                                                 params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
+                                                 params.ageMapScaleYMultiplier, particle.scale);
                 colour.w = colour.w * opacity;
                 if (emitterBlueprint->GetUseVariationTint())
                 {

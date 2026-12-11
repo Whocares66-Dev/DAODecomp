@@ -20,7 +20,9 @@
 #include "OnlineFeatures.h"
 #include "AnimBase.h"
 #include "Game/ScriptConstants.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Gff4/RootedFile.h"
+#undef GetObject
+#include "AIMaster.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace
@@ -46,25 +48,6 @@ extern const float kEffectsManagerMaxVisualParam = 80.0f;               // 0x00B
 
 extern CClientOptions *g_ClientOptions;
 
-namespace
-{
-struct ScopedEffectVisualParams : VisualEffectParams
-{
-    ScopedEffectVisualParams()
-    {
-        scale = 1.0f;
-        row = 0;
-        owner = -1;
-        tint = 0;
-    }
-    ~ScopedEffectVisualParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
-
 class DeathRemoveMatchers : public EffectMatcherVector
 {
   public:
@@ -78,12 +61,8 @@ class DeathRemoveMatchers : public EffectMatcherVector
     }
 };
 
-#include "Gff4/RootedFile.h"
-#undef GetObject
-
 extern CRules *g_rules;
 
-#include "AIMaster.h"
 namespace Gff4 { class BlockRef; }
 namespace Math { class Vector4f; }
 #undef DAO_ANIMBASE_CLASS_DECLARED
@@ -577,7 +556,7 @@ void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effe
     if (effect->engineParams.GetInteger(2) > 0 && effect->invalid == 0 &&
         EffectsHolder::ShouldStartEffectVisual(effect, holder))
     {
-        ScopedEffectVisualParams lp;
+        VisualEffectParams lp(0, -1);
         int out;
         holder->GetVisualParams(effect, &lp, &out);
         int h = effect->vfxHandle;

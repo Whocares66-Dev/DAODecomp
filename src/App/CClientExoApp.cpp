@@ -80,7 +80,7 @@
 #include "World.h"
 #include <time.h>
 #include "GraphicsDriver.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 class MapLocation;
 class CCObject;
 

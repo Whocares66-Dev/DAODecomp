@@ -65,4 +65,7 @@
 # 2026-12-11, gpt/astra-6-3. Both daocheck and the GOG measuring link match these functions.
 # Retired their NONMATCHING rows. The declaration-count sensitivity above still applies.
 # 0x00557590 0x00588A60 0x005339E0 0x005D1290 0x006B19B0 0x007ED830 0x00815FB0 0x00845D80 0x0087D690
-# Still differ: 0x004678F0 (6 bytes), 0x007C0480 (4 bytes), 0x00A289C0 (6 bytes).
+# 0x007C0480 ForScript_PreloadCharGen also matches (1595 bytes) after separating diagnostics from GUIPaperdoll.h.
+# 0x00845D80 TextureManager::Load swapped two loads after the shared header cleanup. Removing its unused
+# CClientOptions.h include restored all 1751 bytes.
+# Still differ: 0x004678F0 (6 bytes), 0x00A289C0 (6 bytes).

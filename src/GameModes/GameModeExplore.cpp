@@ -57,7 +57,6 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMes
 #include "EffectsHolder.h"
 #include "FloatyLayer.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GUIPaperdoll.h"
 #include "GUI/PrintToConsoleMessage.h"
 #include "Input.h"
 #include "InputModes.h"
@@ -2887,7 +2886,7 @@ void GameModeExplore::UpdateAim()
             CCCreature *controlled = g_clientExoApp->GetControlledCreature();
             if (area && controlled)
             {
-                ScopedVisualEffectParams params;
+                VisualEffectParams params;
                 params.row = effect;
                 params.owner = controlled->areaId;
                 params.scale = scale;

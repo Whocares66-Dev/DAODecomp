@@ -66,7 +66,7 @@ static inline unsigned int EffectKey(const VisualEffectParams &params)
 LoadVFXTask::LoadVFXTask(CCVisualEffect *handle, const VisualEffectParams *params, float scale) : Multithreading::Task(5)
 {
     data.handle = handle;
-    static_cast<VisualEffectParams &>(data.params) = *params;
+    data.params = *params;
     data.s = scale;
 }
 
@@ -860,26 +860,12 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
                         GraphicsStructures::CrustHookMap *crust = model->GetCrustMap();
                         if (crust != 0 && crust->followedObject == fromObject)
                         {
-                            struct ScopedParams
-                            {
-                                VisualEffectParams value;
-                                __forceinline ScopedParams()
-                                {
-                                    value.row = 0;
-                                    value.owner = -1;
-                                    value.scale = 1.0f;
-                                    value.tint = 0;
-                                }
-                                __forceinline ~ScopedParams()
-                                {
-                                    value.ReleaseTint();
-                                }
-                            } params;
+                            VisualEffectParams params(0, -1);
                             CCVisualEffect *effect = *effects.At(index);
-                            params.value.row = effect->row;
-                            params.value.owner = newOwner;
+                            params.row = effect->row;
+                            params.owner = newOwner;
                             Graphics::IBaseObject *target = toObject;
-                            VfxManager::Get()->Place(&params.value, -1, 2, 0, 0, target);
+                            VfxManager::Get()->Place(&params, -1, 2, 0, 0, target);
                         }
                     }
                 }

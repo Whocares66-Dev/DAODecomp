@@ -84,7 +84,7 @@
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
 #include "ECResMan.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include "Multithreading/Thread.h"
 #include "ECResMan/ResMan.h"
 #include "GraphicsStructures/Font.h"

@@ -164,7 +164,7 @@ void *GraphicsStructures::ObjectNodeEmitter::GetExportValue(int tag, unsigned ch
     case 23:
         return &this->params.targetRadius;
     case 0x1c:
-        return &this->params.ageMapColorMultiplier[0];
+        return &params.ageMapColorMultiplier;
     case 0x1d:
         return &this->params.ageMapScaleXMultiplier;
     case 0x1e:

@@ -25,7 +25,7 @@
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "Clock.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include <cstring>
 
 template <class T> static inline size_t InlineVectorSize(const std::vector<T> *v)

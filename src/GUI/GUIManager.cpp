@@ -8,7 +8,6 @@
 #include "C2DASource.h"
 #include "SoundManager.h"
 #include "NoWinClassMacros.h"
-#include "GUI/GUIPaperdoll.h"
 #include "GUI/PrintToConsoleMessage.h"
 namespace ECBase { class ECString; }
 

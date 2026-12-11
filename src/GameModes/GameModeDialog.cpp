@@ -145,7 +145,7 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "ECMemory/ECMemory.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #pragma intrinsic(_ReadBarrier)
 
 namespace ECMemory

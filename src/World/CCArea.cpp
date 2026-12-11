@@ -3,6 +3,7 @@
 
 #define NOMINMAX
 #include "NoWinClassMacros.h"
+#include "Diagnostics.h"
 #include "InventoryFlagsGuard.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -252,8 +253,6 @@ typedef PoolHash::_Myvec PoolHashBuckets;
 template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
 
 template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
-
-void ProfileLoadTag(int);
 
 namespace ECBase
 {
@@ -940,7 +939,7 @@ int CCArea::ApplyEffectsAfterLoad()
 // FUNCTION: 0x0067AB40
 int CCArea::CreateVisualForEffect(CGameEffect *effect)
 {
-    ScopedVisualEffectParams p;
+    VisualEffectParams p(0, -1);
     CGameEffect *obj = effect;
     GetVisualParams(obj, &p, (int *)&effect);
     int h = obj->vfxHandle;
@@ -4251,19 +4250,6 @@ __forceinline PooledVfx &PooledVfxEntry(std::vector<PooledVfx> &pool, unsigned i
     return ECBase::ECDynArray<PooledVfx>::s_default;
 }
 
-struct ScopedPooledVfxParams : VisualEffectParams
-{
-    __forceinline ScopedPooledVfxParams()
-    {
-        scale = 1.0f;
-        tint = 0;
-    }
-    __forceinline ~ScopedPooledVfxParams()
-    {
-        ReleaseTint();
-    }
-};
-
 } // namespace
 // FUNCTION: 0x00685E50
 unsigned int CCArea::PlacePooledVfx(unsigned int owner, const Math::Vector4f *position,
@@ -4289,7 +4275,7 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, const Math::Vector4f *po
         }
     }
 
-    ScopedPooledVfxParams params;
+    VisualEffectParams params;
     params.row = 30000;
     params.owner = CGameObject_data.Get();
     unsigned handle = VfxManager::Get()->Place(&params, -1, 2, pos, dir, 0);

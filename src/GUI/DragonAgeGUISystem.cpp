@@ -100,7 +100,6 @@ Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
 #include "GUI/GUICrafting.h"
 #include "GUI/GUIInventory.h"
 #include "GUI/GUIJournal.h"
-#include "GUI/GUIPaperdoll.h"
 #include "GUI/GUIPopupLayer.h"
 #include "GUI/HighlightInfo.h"
 #include "GUI/DragData.h"

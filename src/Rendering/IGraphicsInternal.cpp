@@ -47,7 +47,7 @@
 #include "Graphics/TextureInternal.h"
 #include "dao_vc8_intrin.h"
 #include "GUI/GUISystem.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include "GraphicsStructures.h"
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "Renderer/EclipseUmbraCommander.h"

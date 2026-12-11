@@ -9,7 +9,7 @@
 #include "DateTimeLocalization.h"
 #include "DirtySDK/LockerApi.h"
 #include "FeslCore.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include "MapLocation.h"
 #include "Math/Matrix4x4f.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"

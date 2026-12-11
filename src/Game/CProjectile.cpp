@@ -31,24 +31,6 @@ extern const unsigned int kProjectileDynamicMask = 0x20002; // 0x00B23A60
 
 template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
 
-namespace
-{
-class ProjectileVisualParams : public VisualEffectParams
-{
-  public:
-    __forceinline ProjectileVisualParams()
-    {
-        scale = 1.0f;
-        tint = 0;
-    }
-    __forceinline ~ProjectileVisualParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
-
 struct __declspec(align(16)) Vector4Scratch
 {
     Math::Vector4f value;
@@ -531,7 +513,7 @@ void CProjectile::AttachToHoldNode()
 LAB_skip:
     if (attachedVfxRow != 0)
     {
-        ProjectileVisualParams s;
+        VisualEffectParams s;
         s.row = attachedVfxRow;
         s.owner = CGameObject_data.Get();
         attachedVfxHandle = VfxManager::Get()->Place(&s, -1, 0, 0, 0, 0);

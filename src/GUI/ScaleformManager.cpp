@@ -1,4 +1,5 @@
 #include "PCH/GUIPCH.h"
+#include "Diagnostics.h"
 #include "GUI/ScaleformManager.h"
 #include "GUI/ScaleformMemoryAllocator.h"
 #include "GUI/ScaleformDebugMemoryAllocator.h"
@@ -72,8 +73,6 @@ void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size);
 
 } // namespace ECMemory
 extern GUI::ScaleformManager *g_scaleformManager;
-
-void __cdecl ProfileLoadTag(int) throw();
 
 #pragma intrinsic(_ReadWriteBarrier)
 

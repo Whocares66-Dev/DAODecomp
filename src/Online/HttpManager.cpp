@@ -2,7 +2,7 @@
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include <limits>
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 
 // File-scope math constants in .rdata (0x00AEBA1C..0x00AEBA27) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.

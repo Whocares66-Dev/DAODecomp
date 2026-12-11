@@ -5,7 +5,7 @@
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include <limits>
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 
 // File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -1556,12 +1556,6 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
 }
 
 // FUNCTION: 0x004A1CA0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
-
-// Declared in include/SmartData/Attribute.h (required out-of-line definition).
-template <> short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
-{
-    return value;
-}
 
 // FUNCTION: 0x004A1D20 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 

@@ -121,9 +121,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     void ForScript_SetFollowerLocked(unsigned int id,
                                      unsigned char value);          // 0x00632950
     void ForScript_SetFollowerSubState(unsigned int id, int value); // 0x00632880
-    int ForScript_ShowDeathScreen(bool show); // 0x0062EBA0: a jmp to slot 21 of the +0x1D0 sub-object, its
-                                              // argument passed through (SHOWDEATHSCREEN 0x00660D8C pushes
-                                              // (a == 1))
+    void ForScript_ShowDeathScreen(bool show);                      // 0x0062EBA0
     void ForScript_StoreFollowerInventory(CCCreature *follower,
                                           CCPlaceable *target); // 0x00638EB0
     void ForScript_StorePartyInventory(CCPlaceable *target);    // 0x00638D10

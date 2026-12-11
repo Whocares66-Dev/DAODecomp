@@ -8,12 +8,8 @@
 #include "CCCreature.h"
 #include "VfxManager.h"
 
-Vector3 g_partyPickerMouseOverTint;
-
 #include "CCVisualEffect.h"
 #include "SmartData/Attribute.h"
-
-template <> void std::vector<unsigned int>::resize(size_type);
 #include "VisualEffectParams.h"
 #include "SubmitPartyChangesMessage.h"
 #include "ECBase/ECString.h"
@@ -65,7 +61,6 @@ template <> void std::vector<unsigned int>::resize(size_type);
 #include "CCObject.h"
 #include "PartyPickerEntryLess.h"
 #include "GUI/GUIManager.h"
-#include "GUI/GUIPaperdoll.h"
 #include <stdlib.h>
 #include <emmintrin.h>
 #include "dao_vc8_intrin.h"
@@ -76,28 +71,13 @@ template <> void std::vector<unsigned int>::resize(size_type);
 #include "ModuleResourceManager.h"
 #include "ECBase/ECDynArrayOps.h"
 
-namespace
-{
-// the effect arguments PlaceEffect builds on the stack (row left unset; FreeBuffer_0xC frees the tint)
-class StagePlaceArgs : public VisualEffectParams
-{
-  public:
-    StagePlaceArgs()
-    {
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~StagePlaceArgs()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
-
 #include "Messages/DataStream.h"
+
 namespace Physics { class IPhysicsScene; }
+
+Vector3 g_partyPickerMouseOverTint;
+
+template <> void std::vector<unsigned int>::resize(size_type);
 
 Messages::ClassInfo GameModePartyPicker::s_classInfo = {-1, 0};
 
@@ -419,7 +399,7 @@ void GameModePartyPicker::StageEntry::PlaceEffect()
     {
         if (vfx != 0)
         {
-            StagePlaceArgs a;
+            VisualEffectParams a(0, -1);
             a.row = vfx;
             a.owner = clone->CGameObject_data.Get();
             vfxHandle = VfxManager::Get()->Place(&a, -1, 1, 0, 0, 0);

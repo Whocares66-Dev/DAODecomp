@@ -35,7 +35,7 @@
 #include "GameModeDialog.h"
 #include "LocString.h"
 #include "Math/Vector3.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 
 extern CClientOptions *g_ClientOptions;
 

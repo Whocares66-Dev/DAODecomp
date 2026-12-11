@@ -20,7 +20,7 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "SoundSettings.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 namespace EclipsePrivate
 {

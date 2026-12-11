@@ -80,7 +80,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Diagnostics.h"
 #include "ExitToStartMenuMessage.h"
 #include "CCObject.h"
 #include "CDataArrays.h"

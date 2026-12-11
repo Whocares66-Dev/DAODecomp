@@ -3,8 +3,11 @@
 #include "VfxManager.h"
 struct VFXData
 {
+    VFXData() : params(0, -1)
+    {
+    }
     CCVisualEffect *handle;
-    ScopedVisualEffectParams params;
+    VisualEffectParams params;
     float s;
 };
 class LoadVFXTask : public Multithreading::Task

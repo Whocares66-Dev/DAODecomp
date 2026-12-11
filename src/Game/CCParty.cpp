@@ -7,20 +7,6 @@
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
 #include "SaveSchema.h"
-
-class CCCreature;
-
-namespace ECBase
-{
-// External COMDAT owned by GUIPaperdollScene.cpp.
-} // namespace ECBase
-
-// External std::vector / Attribute / ECDynArray COMDATs owned by GUIScreenshots.cpp,
-// PartyTacticEntry.cpp, GroupHostility.cpp, AbilityGUIInfo.cpp, ClientAIMaster.cpp,
-// GUIPaperdollScene.cpp, and AIMaster.cpp.
-typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> CCPartyBoolAttr;
-template <> std::vector<CCPartyBoolAttr> &std::vector<CCPartyBoolAttr>::operator=(const std::vector<CCPartyBoolAttr> &);
-
 #include "CCParty.h"
 #include "CreatureAbilities.h"
 #include "CodexEntry.h"
@@ -89,8 +75,6 @@ template <> std::vector<CCPartyBoolAttr> &std::vector<CCPartyBoolAttr>::operator
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GameModeController.h"
-class CCObject;
-namespace Messages { class Observable; }
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
@@ -459,14 +443,9 @@ void CCParty::ForceReplan()
 }
 
 // FUNCTION: 0x0062EBA0
-int CCParty::ForScript_ShowDeathScreen(bool show)
+void CCParty::ForScript_ShowDeathScreen(bool show)
 {
-    typedef SmartData::Attribute<bool> DeathState;
-    typedef DeathState *(__thiscall * SetDeathState)(DeathState *, bool);
-    // Read the Set slot before adjusting this to the attribute subobject.
-    SetDeathState *methods = *reinterpret_cast<SetDeathState **>(&capturedOnDeath);
-    SetDeathState set = methods[21];
-    return reinterpret_cast<int>(set(&capturedOnDeath, show));
+    capturedOnDeath.Set(show);
 }
 
 // FUNCTION: 0x0062EBC0
@@ -536,7 +515,8 @@ LocString TlkString::ReadFromStruct(Gff4::Block *reader, unsigned int offset)
     LocString result;
     const char *data = reader->data;
     const unsigned int pos = offset;
-    unsigned int id = *reinterpret_cast<const unsigned int *>(data + pos);
+    unsigned int id;
+    memcpy(&id, data + pos, sizeof(id));
     result.stringId = id;
     const Gff4::Block *constReader = reader;
     const Gff4::Block *child = 0;
@@ -1800,7 +1780,10 @@ void CCParty::UpdateSurvival()
     {
         survival.survivalRangeScaled = 0.0f;
         survival.survivalTotal = -1;
+        // GOG calls clear at 0x006318E0 here, but inlines it in erase(first, last).
+#pragma inline_depth(0)
         survival.survivalSet.set.clear();
+#pragma inline_depth()
         survival.survivalFlags.low5 = 0;
         if (!survival.survivalFlags.hasTrack)
         {
@@ -3937,9 +3920,6 @@ void CCParty::OnNotify(void *message)
 {
     OnSelectionChanged();
 }
-
-template __declspec(noinline) void std::_Tree<
-    std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
 
 // FUNCTION: 0x00639F90
 bool CCParty::HandleMessage(const SelectCharacterMessage &message)

@@ -4,6 +4,7 @@
 // 0x004EAC33 and 0x0073B0A0): COMDATs are emitted with the first object that uses them.
 
 #include <new>
+#include "Diagnostics.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include <cstddef>
@@ -109,8 +110,6 @@
 inline LocString::~LocString()
 {
 }
-
-bool IsLogSuppressed();
 
 bool g_splashScreenActive = true;
 
@@ -278,8 +277,6 @@ void InstallScaleformAllocators();
 void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
-
-void ProfileLoadTag(int);
 
 using ECBase::ECString;
 

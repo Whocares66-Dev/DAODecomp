@@ -615,8 +615,6 @@ void FUN_00A09B50()
     }
 }
 
-template <> __declspec(noalias) FxList<FxRefString *>::Iterator FxList<FxRefString *>::Find(FxRefString *const &);
-
 // Releases each distinct string once, clears duplicate references, and frees
 // the name table.
 // FUNCTION: 0x00A09BB0

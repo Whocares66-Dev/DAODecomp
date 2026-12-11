@@ -9,7 +9,6 @@
 #include "Core/ListQueue.h"
 #include "IGUISystem.h"
 #include "AI.h"
-#include "GUI/GUIPaperdoll.h"
 #include "Math/Math.h"
 #include "SaveSchema.h"
 class ItemRepository;

@@ -56,7 +56,6 @@
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 #include "Animation/AnimationManager.h"
-#include "GUI/GUIPaperdoll.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 

@@ -2,6 +2,7 @@
 // 0x0064DC30 and 0x00653650), functions in exe order.
 
 #include "PCH/ScriptingPCH.h"
+#include "Diagnostics.h"
 #include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
@@ -1423,8 +1424,6 @@ unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 extern LodManager g_lodManager;
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
-
-bool IsLogSuppressed();
 
 void *operator new(unsigned int size);
 

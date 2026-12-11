@@ -3880,17 +3880,3 @@ unsigned int GUI::GUIPaperdoll::GetEyeShapeCount()
 }
 
 float GUI::GUIPaperdoll::s_cameraBlendExtraSeconds;
-
-// The exe shares these with other identical folded functions (0x005C5E80, 0x005BDCF0).
-bool IsLogSuppressed()
-{
-    return false;
-}
-
-void ProfileLoadTag(int)
-{
-}
-
-void OnlineDebugOutput(int, const char *)
-{
-}

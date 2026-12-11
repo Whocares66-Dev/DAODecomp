@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Diagnostics.h"
 
 #include <new>
 #include "MapWithDescriptor.h"
@@ -32,7 +33,6 @@
 #include "GUI/GUIWorldMap.h"
 #include "GameModeGUI.h"
 #include "GUI/GUIBookback.h"
-#include "GUI/GUIPaperdoll.h"
 #include "GameModeController.h"
 #include "GameModeCutsceneData.h"
 #include "IGUISystem.h"
