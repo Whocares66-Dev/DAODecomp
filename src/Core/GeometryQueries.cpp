@@ -8,6 +8,7 @@
 #include <math.h>
 #include <string.h>
 #include "Geometry.h"
+#include <xmmintrin.h>
 #include "Math/Vector3.h"
 
 static inline Math::Vector4f LineSum(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -35,23 +36,9 @@ static inline float LineLengthSquared(const Math::Vector4f &v)
     return SquareLineComponent(v.y) + SquareLineComponent(v.x) + SquareLineComponent(v.z);
 }
 
-#include <xmmintrin.h>
-#include "dao_vc8_intrin.h"
-
-static inline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
-{
-    return a.y * b.y + b.x * a.x + offsetZ * b.z;
-}
-
 static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
 {
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
-}
-
-// A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
-static inline Vector3f Sum(const Vector3f &a, const Vector3f &b)
-{
-    return Vector3f(_mm_add_ps(a.simd, b.simd));
 }
 
 static inline float Square(float v)
@@ -75,8 +62,13 @@ static inline float Range(float &t, const double &hi, const double &lo)
 
 namespace Geometry
 {
-
+// Folded with Vector3::Equals at 0x004D4EB0. This caller tests eax at
+// 0x004EED76. Both comparisons read only the three spatial components.
+int SamePoint(const Math::Vector4f *a, const Math::Vector4f *b)
+{
+    return a->x == b->x && a->y == b->y && a->z == b->z;
 }
+} // namespace Geometry
 
 // FUNCTION: 0x004EE610
 Math::Vector4f Geometry::ProjectOnLine(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *p)
@@ -286,15 +278,11 @@ int Geometry::SegmentIntersectsPolygon(const Vector3f *verts, int count, const M
 }
 
 // From src/Core/0x004EED50_Geometry_NearestPointOnSegment.cpp
-// NONMATCHING: 1 bytes differ; canonical bool Vector3::Equals emits test al, al instead of test eax, eax (callee returns 0/1 in full eax)
 // FUNCTION: 0x004EED50
-Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math::Vector4f *a_, const Math::Vector4f *b_,
-                                                const Math::Vector4f *p_)
+Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math::Vector4f *a, const Math::Vector4f *b,
+                                                const Math::Vector4f *p)
 {
-    const Vector3f *a = reinterpret_cast<const Vector3f *>(a_);
-    const Vector3f *b = reinterpret_cast<const Vector3f *>(b_);
-    const Vector3f *p = reinterpret_cast<const Vector3f *>(p_);
-    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(a), reinterpret_cast<const Vector3 *>(b)))
+    if (SamePoint(a, b))
     {
         out->x = a->x;
         out->y = a->y;
@@ -303,17 +291,15 @@ Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math:
     }
 
     static Vector3f s_segmentDir(0.0f, 0.0f, 0.0f);
-    __m128 bSimd = b->simd;
-    __m128 aSimd = a->simd;
-    s_segmentDir.simd = _mm_sub_ps(bSimd, aSimd);
+    s_segmentDir.simd = _mm_sub_ps(b->v, a->v);
 
     float d = LengthSquared(s_segmentDir);
     if (d != 0.0f)
     {
-        const Vector3f offset = *p - *a;
-        d = Dot3(offset, s_segmentDir, offset.z) / d;
+        const Math::Vector4f offset = LineDifference(*p, *a);
+        d = Dot3(offset, s_segmentDir.simd, offset.z) / d;
     }
     float t = Range(d, 1.0, 0.0);
-    out->v = Sum(*a, Vector3f(t * s_segmentDir.x, t * s_segmentDir.y, t * s_segmentDir.z)).simd;
+    out->v = LineSum(*a, Math::Vector4f(t * s_segmentDir.x, t * s_segmentDir.y, t * s_segmentDir.z)).v;
     return out;
 }

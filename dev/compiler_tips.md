@@ -813,10 +813,13 @@ Gff4::Block::ShiftData 0x004DC930 (was NONMATCHING, 314 bytes), measured with ab
   the chain reached by `goto`/flags gives the blocks in line (13 bytes shorter).
 
 Also measured this round, not committed:
-- Geometry::NearestPointOnSegment 0x004EED50 tests `eax` after its call to 0x004D4EB0 where every other caller of
-  Vector3::Equals tests `al`: it called an `int` function with the same body, which the linker folded. Defined in the
-  unit (`int SamePoint(const Vector3f *, const Vector3f *)`, not static) the caller matches; it needs the fold recorded
-  in the address library before daocheck accepts the second name.
+- Geometry::NearestPointOnSegment (0x004EED50) tests eax after the call to 0x004D4EB0.
+  Of the other twelve calls, eleven test al and one negates al. VC8 generates the same
+  60 bytes without relocations for bool Vector3::Equals and the int comparison of the
+  three coordinates of two Math::Vector4f points. The linker folds them. Using the
+  latter (inferred name Geometry::SamePoint, address library fold 4985) matches all
+  376 bytes of the caller. Subtracting b->v and a->v directly keeps the two movaps
+  loads in GOG order. Two named __m128 temporaries reverse them.
 - Geometry::InCone2D 0x004EB3B0 loads two of its three pointer arguments only where they are first used. A scalar
   parameter (pointer, reference, `__restrict`, address taken by an inlined helper) is loaded at entry; a member of a
   class passed by value is loaded at first use. `Math::Vector4f` by value does not compile on x86 (C2719).
