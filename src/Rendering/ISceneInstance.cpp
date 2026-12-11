@@ -20,6 +20,34 @@
 #include "SpeedTree.h"
 #include "EC/ChunkManager.h"
 #include "Renderer/ClearColor.h"
+#include "GameModeLoadingState.h"
+#include "EC/ModelPlacementArray.h"
+#include "EC/ModelPlacement.h"
+#include "Math/CollisionOutputParameter.h"
+#include <new>
+#include "dao_vc8_intrin.h"
+#include "Graphics/MaterialStateEntry.h"
+#include <windows.h>
+#include <vector>
+#include "Math/Float4.h"
+#include "Renderer/RenderContext.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Graphics.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IRenderableNode.h"
+#include "Renderer/LightState.h"
+#include "Graphics/MaterialParam.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/ShadowMaps/Partition.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Multithreading/SynchSafePointerListBase.h"
+#include "GraphicsStructures/Morph.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
@@ -70,35 +98,10 @@ namespace Graphics
 unsigned char s_skyHoldCapture;
 bool g_fogOverrideEnabled;
 
-
 } // namespace Graphics
 
 extern Math::Vector4f g_treeColorLevelTint;
 
-#include "GameModeLoadingState.h"
-#include "EC/ModelPlacementArray.h"
-#include "EC/ModelPlacement.h"
-#include "Math/CollisionOutputParameter.h"
-#include <new>
-#include "dao_vc8_intrin.h"
-#include "Graphics/MaterialStateEntry.h"
-#include <windows.h>
-#include <vector>
-#include "Math/Float4.h"
-#include "Renderer/RenderContext.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Graphics.h"
-#include "Graphics/IAnimatable.h"
-#include "Graphics/IRenderable.h"
-#include "Graphics/IRenderableNode.h"
-#include "Renderer/LightState.h"
-#include "Graphics/MaterialParam.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "Renderer/FBRenderTargetResource.h"
-#include "Renderer/ShadowMaps/Partition.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "GraphicsStructures/Object.h"
-#include "ECBase/ECDynArray.h"
 namespace Renderer { class FrameBufferResource; }
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -144,9 +147,7 @@ namespace Renderer
 namespace ShadowMaps
 {
 
-
 } // namespace ShadowMaps
-
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -318,10 +319,6 @@ enum SamplerStateValueId
     TEXFILT_GAUSSIANQUAD = 10,
 };
 
-#include "Multithreading/ScopedLock.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
-#include "Multithreading/SynchSafePointerListBase.h"
-#include "GraphicsStructures/Morph.h"
 class IRoomLayout;
 namespace EC { class ChunkManager; }
 

@@ -15,6 +15,12 @@
 #include "Math/Sphere.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics.h"
+#include "Renderer/IGenericMeshFrustumCuller.h"
+#include "Math/AABB.h"
+#include "Math/Matrix4x4f.h"
+#include "VC8VectorAccess.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Renderer/ICuller.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -28,20 +34,12 @@ inline float Dot(const float *a, const float *b)
     return a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
 }
 
-#include "Renderer/IGenericMeshFrustumCuller.h"
-#include "Math/AABB.h"
-#include "Math/Matrix4x4f.h"
-#include "VC8VectorAccess.h"
-#include "GraphicsStructures/ObjectNodeCloth.h"
-
 void __cdecl _invalid_parameter_noinfo();
 
 inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.z * b.z + (a.x * b.x + a.y * b.y);
 }
-
-#include "Renderer/ICuller.h"
 
 // ~ICuller 0x00A23F90 is inline: its out-of-line copy is emitted by
 // IGenericMeshFrustumCuller.cpp.

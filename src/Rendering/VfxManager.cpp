@@ -15,6 +15,7 @@
 #include "AnimModelLods.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/CrustHookMap.h"
+#include "LoadVFXTask.h"
 
 // The event array inlines its destructor down to the stock vector's out-of-line
 // _Tidy.
@@ -53,7 +54,6 @@ static inline int EffectPhase(const CCVisualEffect *effect)
 template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(size_type n);
 
 #pragma intrinsic(_ReadWriteBarrier)
-#include "LoadVFXTask.h"
 namespace Graphics { class IBaseObject; }
 class CCObject;
 

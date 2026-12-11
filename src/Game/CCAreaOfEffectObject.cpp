@@ -19,6 +19,11 @@
 #include "Pathfinding/World.h"
 #include "ObjectTimer.h"
 #include "Geometry.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "SaveSchema.h"
 
 // Object-ID lists use the pointer-element push_back (0x006F1340), also seen in
 // CCTrigger::SetLocation. Packed grid cells use the unsigned overload (0x0049D170).
@@ -55,11 +60,6 @@ static inline void *AsAbilityArg(const unsigned int &abilityId)
     return reinterpret_cast<void *>(abilityId);
 }
 
-#include "Gff4/BlockRef.h"
-#include "Gff4/FieldIds.h"
-#include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "SaveSchema.h"
 class CResGFF;
 
 static inline Math::Vector4f Difference(const __m128 &a, const __m128 &b)

@@ -31,7 +31,6 @@ using GUI::GUIPaperdoll;
 
 typedef GUI::GUIPaperdoll::CommandCreateCreature CommandCreateCreature;
 
-// Asks Math/VectorUA4f.h and GUI/HeadPreset.h for the constructors that leave a vector unwritten.
 #include "AnimBaseWield.h"
 #include "CameraRig.h"
 #include "CCModule.h"
@@ -80,6 +79,28 @@ typedef GUI::GUIPaperdoll::CommandCreateCreature CommandCreateCreature;
 #include "Messages/DataStream.h"
 #include <windows.h>
 
+// GUIPaperdollScene tuning constants in .rdata (0x00B217DC..0x00B217EC, then _EPSILON at 0x00B217F0). External
+// linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kPaperdollGravity = -9.8f;                 // 0x00B217DC
+extern const float kPaperdollMinCameraPitch = -60.0f;         // 0x00B217E0
+extern const float kPaperdollMaxCameraPitch = 10.0f;          // 0x00B217E4
+const float GUI::GUIPaperdoll::s_initialCameraPitch = -10.0f; // 0x00B217E8
+extern const float kPaperdollCameraBlendSeconds = 4.0f;       // 0x00B217EC
+
+// 0x00B24D7C is in the GUIPaperdoll object's .rdata; defined here, the compiler does not fold it into
+// GUIPaperdoll::BuildMorphRecipe, which loads it from memory.
+const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.001f;
+
+#include "ECResMan/ReadRequest.h"
+#include "LockerUploadRequest.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "CCItem.h"
+#include "CreatureProperty.h"
+#include "ItemIteratorHandle.h"
+#include <tinyxml.h>
+#include "SmartData/IndexedPointerArrayTraits.h"
 __forceinline GraphicsStructures::Object *PaperdollModel(CCObject *c)
 {
     return static_cast<GraphicsStructures::Object *>(c->CCObject::GetCurrentModel());
@@ -99,18 +120,6 @@ extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_paperCreatureTag;
-
-// GUIPaperdollScene tuning constants in .rdata (0x00B217DC..0x00B217EC, then _EPSILON at 0x00B217F0). External
-// linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kPaperdollGravity = -9.8f;           // 0x00B217DC
-extern const float kPaperdollMinCameraPitch = -60.0f;   // 0x00B217E0
-extern const float kPaperdollMaxCameraPitch = 10.0f;    // 0x00B217E4
-const float GUI::GUIPaperdoll::s_initialCameraPitch = -10.0f; // 0x00B217E8
-extern const float kPaperdollCameraBlendSeconds = 4.0f; // 0x00B217EC
-
-// 0x00B24D7C is in the GUIPaperdoll object's .rdata; defined here, the compiler does not fold it into
-// GUIPaperdoll::BuildMorphRecipe, which loads it from memory.
-const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.001f;
 
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s_pendingHeadMorph(0);
 
@@ -318,14 +327,8 @@ static inline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> &charac
     characters.push_back(character);
 }
 
-#include "ECResMan/ReadRequest.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
-
 extern CClientOptions *g_ClientOptions;
 
-#include "GraphicsStructures/ObjectNodeEmitter.h"
 static inline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
 {
     return static_cast<GraphicsStructures::Object *>(
@@ -333,12 +336,6 @@ static inline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect
 }
 
 template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigned int);
-
-#include "CCItem.h"
-#include "CreatureProperty.h"
-#include "ItemIteratorHandle.h"
-#include <tinyxml.h>
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
@@ -2213,7 +2210,6 @@ static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
 }
 
 // The exe shares these with other identical folded functions (0x005C5E80, 0x005BDCF0).
-
 
 // FUNCTION: 0x007BB080
 void GUI::GUIPaperdoll::ShutdownInstance()

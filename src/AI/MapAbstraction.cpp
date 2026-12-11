@@ -4,6 +4,20 @@
 #include "PCH/AIPCH.h"
 #include "Pathfinding/MapAbstraction.h"
 #include <deque>
+#include "Pathfinding/AbstractSearch.h"
+#include <string.h>
+#include "ECBase/ECDynArray.h"
+#include "Pathfinding/MapAbstractionBuilder.h"
+#include "Pathfinding/Pathfinder.h"
+#include <math.h>
+#include <algorithm>
+#include "Pathfinding/AreaGridMap.h"
+#include "Gff4/ListReader.h"
+#include "Math/Vector3f.h"
+#include "Pathfinding/Grid.h"
+#include "Pathfinding/MapAbstractionSearchEnvironment.h"
+#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
+#include "Pathfinding/MapSearchEnvironment.h"
 
 namespace Pathfinding
 {
@@ -47,21 +61,6 @@ __forceinline short addBlock(int block, int delta)
 {
     return (short)(block + delta);
 }
-
-#include "Pathfinding/AbstractSearch.h"
-#include <string.h>
-#include "ECBase/ECDynArray.h"
-#include "Pathfinding/MapAbstractionBuilder.h"
-#include "Pathfinding/Pathfinder.h"
-#include <math.h>
-#include <algorithm>
-#include "Pathfinding/AreaGridMap.h"
-#include "Gff4/ListReader.h"
-#include "Math/Vector3f.h"
-#include "Pathfinding/Grid.h"
-#include "Pathfinding/MapAbstractionSearchEnvironment.h"
-#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
-#include "Pathfinding/MapSearchEnvironment.h"
 
 // From src/AI/0x00A49C70_Pathfinding_MapAbstraction_BlockOfCell.cpp
 // FUNCTION: 0x00A49C70

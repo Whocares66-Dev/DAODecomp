@@ -32,6 +32,9 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "CharGen.h"
 #include "Renderer/SubmissionQueueProgram.h"
+#include "XMLParser2/ExpatApi.h"
+#include "XMLParser2/IXMLParser.h"
+#include "String/String.h"
 
 template <>
 PortraitProperties *SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup>::Get() const throw();
@@ -120,9 +123,6 @@ extern unsigned s_rimCount;
 
 ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag);
 
-#include "XMLParser2/ExpatApi.h"
-#include "XMLParser2/IXMLParser.h"
-
 namespace XMLParser2
 {
 
@@ -147,8 +147,6 @@ __forceinline void EnsureOne(std::vector<ECBase::ECString> &entries)
 }
 
 } // namespace
-
-#include "String/String.h"
 
 static __forceinline int CompareElementName(const ECBase::PoolString &a, const ECBase::PoolString &b)
 {

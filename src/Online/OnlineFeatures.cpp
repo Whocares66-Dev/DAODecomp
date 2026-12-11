@@ -17,23 +17,10 @@
 
 // File-scope math constants in .rdata (0x00AE8810..0x00AE881B) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kOnlineFeaturesZero = 0.0f;         // 0x00AE8818
+extern const float kOnlineFeaturesZero = 0.0f; // 0x00AE8818
 
 #include "ATL/statreg.h"
-
-float DAT_00c2398c = std::numeric_limits<float>::infinity();
-
-double DAT_00c23990 = std::numeric_limits<double>::infinity();
-
-namespace ECResMan
-{
-class ErfSource;
-
-} // namespace ECResMan
 #include "OnlineFeatures.h"
-
-OnlineFeatures g_onlineFeatures;
-
 #include "OfferManager.h"
 #include "ContentManager.h"
 #include "LockerManager.h"
@@ -78,7 +65,6 @@ OnlineFeatures g_onlineFeatures;
 #include "ECLog.h"
 #include "LocString.h"
 #include "PopupData.h"
-
 #include "ReConnectMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
@@ -95,6 +81,54 @@ OnlineFeatures g_onlineFeatures;
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
 #include "IniFile.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/TextList.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/FeslStatService.h"
+#include "Fesl/RankingService.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/FeslUnknown_00440040.h"
+#include "ATL/CAtlException.h"
+#include "ATL/CW2AEX.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/SessionSettings.h"
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/FeslUnknown_0041E270.h"
+#include "Fesl/AchievementService.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/AchievementManager.h"
+#include "Fesl/TxnService.h"
+#include "Fesl/LegacyCommand.h"
+#include "PRCGUIShared.h"
+#include "SmartData/TokenManager.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "MessageRegistryRows.h"
+#include "Online/EntitlementInfo.h"
+#include "StringTable.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
+#include "Map.h"
+#include "Gff4/Field.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/TemplateView.h"
+#include "ECFileAccess/ImageTextInfo.h"
+#include <sstream>
+#include "ListWithDefault.h"
+
+float DAT_00c2398c = std::numeric_limits<float>::infinity();
+
+double DAT_00c23990 = std::numeric_limits<double>::infinity();
+
+namespace ECResMan
+{
+class ErfSource;
+
+} // namespace ECResMan
+
+OnlineFeatures g_onlineFeatures;
 
 // The section owns a list whose fallback is passed to its constructor by value.
 template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
@@ -128,31 +162,6 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 } // namespace ECFileAccess
 extern const int DAT_00AF0454;
 
-#include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/TextList.h"
-#include "Fesl/CountryTable.h"
-#include "Fesl/FeslStatService.h"
-#include "Fesl/RankingService.h"
-#include "Fesl/AccountService.h"
-#include "Fesl/FeslUnknown_00440040.h"
-#include "ATL/CAtlException.h"
-#include "ATL/CW2AEX.h"
-#include "Fesl/ServiceRegistrar.h"
-#include "Fesl/SessionSettings.h"
-#include "Fesl/UserManagerImpl.h"
-#include "Fesl/FeslUnknown_0041E270.h"
-#include "Fesl/AchievementService.h"
-#include "Fesl/FrameworkParametersImpl.h"
-#include "Fesl/AchievementManager.h"
-#include "Fesl/TxnService.h"
-#include "Fesl/LegacyCommand.h"
-#include "PRCGUIShared.h"
-#include "SmartData/TokenManager.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "Fesl/DebugImpl.h"
-#include "Fesl/TitleParametersImpl.h"
-#include "ECBase/ECDynArrayOps.h"
-
 void FUN_00427E20();
 
 void FUN_0042EBD0();
@@ -177,12 +186,7 @@ template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray(
 
 OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
 
-#include "MessageRegistryRows.h"
-
 extern MessageRegistry *g_messageRegistry;
-
-#include "Online/EntitlementInfo.h"
-#include "StringTable.h"
 
 Messages::ClassInfo ReConnectMessage::s_classInfo = {-1, 0};
 
@@ -208,10 +212,6 @@ int __cdecl atexit(void(__cdecl *func)(void));
 void __stdcall _CxxThrowException(void *pExceptionObject, void *pThrowInfo);
 
 extern char DAT_00B96CD4;
-
-#include "Gff4/Block.h"
-#include "Gff4/File.h"
-#include "Map.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -255,10 +255,6 @@ void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 } // namespace Gff4
-
-#include "Gff4/Field.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/TemplateView.h"
 
 namespace Gff4
 {
@@ -311,9 +307,6 @@ namespace DateTimeLocalization
 void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
 
 } // namespace DateTimeLocalization
-#include "ECFileAccess/ImageTextInfo.h"
-
-#include <sstream>
 
 extern const unsigned int DAT_00AF0458;
 
@@ -322,7 +315,6 @@ static inline Fesl::AchievementManager *GetProfileAchievementManager()
     return static_cast<Fesl::AchievementManager *>(FUN_0041E250()->GetManager0());
 }
 
-#include "ListWithDefault.h"
 namespace Fesl { class TextListInterface; }
 
 // Inline destructors emitted out of line for the constructors' unwinding.
@@ -422,7 +414,6 @@ enum TelemetryEvent
 };
 
 // Fesl service interfaces used through virtual slots in OnlineFeatures.
-
 
 static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
                                                                unsigned int i);
@@ -2733,7 +2724,6 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
 
 namespace
 {
-
 
 struct GameRecordHalf
 {

@@ -28,12 +28,16 @@ Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
 #include "SmartData/MemberIterator.h"
 #include "DateTimeLocalization.h"
 #include "MessageRegistry.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GuiExternal.h"
+#include "Endian.h"
+
 // <windows.h> names these as macros; the class methods keep their own names
 #undef SendMessage
 #undef PostMessage
 
 extern CRules *g_rules;
-
 
 // 0x0051C580, a free function (no header declares it yet): the cell at (row,
 // column) as text
@@ -77,13 +81,7 @@ static inline void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::it
     strings.erase(first, last);
 }
 
-#include "Eclipse/GroupedInputMappings.h"
-#include "GUI/DragonAgeGUISystem.h"
-
 extern CClientOptions *g_ClientOptions;
-
-#include "GuiExternal.h"
-#include "Endian.h"
 
 extern AddInsManager g_addInsManager;
 

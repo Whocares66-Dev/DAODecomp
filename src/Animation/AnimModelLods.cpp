@@ -9,6 +9,9 @@
 #include "LodManager.h"
 #include "Graphics/ISceneInstance.h"
 #include "VfxManager.h"
+#include "ECResMan/DeleteSourceTask.h"
+#include "ModelDeleteTask.h"
+#include "Animation/KeyedEntryList.h"
 
 inline bool IsFlag1(const AnimModelLod *lod)
 {
@@ -39,10 +42,6 @@ static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelM
     }
     models.clear();
 }
-
-#include "ECResMan/DeleteSourceTask.h"
-#include "ModelDeleteTask.h"
-#include "Animation/KeyedEntryList.h"
 
 namespace Multithreading
 {

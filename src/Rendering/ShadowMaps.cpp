@@ -16,6 +16,18 @@
 #include "Umbra/ReferenceCount.h"
 #include "ECMemory/Pools.h"
 #include "SpeedTree.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/FBIAssignFloat32.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Renderer/FBIBindTarget.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "Renderer/FrameBufferStage.h"
+#include "Math/Plane.h"
+#include "Renderer/IPartitionUmbraCommander.h"
+#include "WideStringStream.h"
+#include "Renderer/IUmbraRenderer.h"
+#include "Renderer/FBIRunSemantic.h"
 
 namespace Renderer
 {
@@ -39,18 +51,6 @@ static inline void CopyBounds(Math::AABB &dest, Math::AABB *world)
     dest.center.v = world->center.v;
 }
 
-#include "Renderer/LightManagerDefault.h"
-#include "Renderer/FBIAssignFloat32.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Graphics/GraphicsCapabilitiesDriver.h"
-#include "Renderer/FBIBindTarget.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "Renderer/FrameBufferStage.h"
-#include "Math/Plane.h"
-#include "Renderer/IPartitionUmbraCommander.h"
-#include "WideStringStream.h"
-#include "Renderer/IUmbraRenderer.h"
-#include "Renderer/FBIRunSemantic.h"
 namespace Umbra
 {
 class Cell;

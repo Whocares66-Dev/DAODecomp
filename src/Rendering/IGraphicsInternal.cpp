@@ -53,6 +53,35 @@
 #include "Renderer/EclipseUmbraCommander.h"
 #include "SpeedTree.h"
 #include "TexManager.h"
+#include "Graphics/GraphicsDriver.h"
+#include "IGUISystem.h"
+#include "GRenderer.h"
+#include "Graphics/MaterialStateEntry.h"
+#include <windows.h>
+#include "ECBase/ECString.h"
+#include <vector>
+#include "Math/Matrix4x4f.h"
+#include "Math/Float4.h"
+#include "Renderer/RenderContext.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Graphics.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IRenderableNode.h"
+#include "Renderer/LightState.h"
+#include "Graphics/MaterialParam.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/ShadowMaps/Partition.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
+#include "DefaultSet.h"
+#include "GuiMovieEntry.h"
+#include <algorithm>
+#include <map>
+#include <string>
+#include "Resources.h"
 
 // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
@@ -136,9 +165,6 @@ static inline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera
     return camera->GetScene();
 }
 
-#include "Graphics/GraphicsDriver.h"
-#include "IGUISystem.h"
-#include "GRenderer.h"
 #ifdef Yield
 #undef Yield
 #endif
@@ -152,27 +178,6 @@ void __cdecl Sleep(unsigned int ms);
 #undef Yield
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-#include "Graphics/MaterialStateEntry.h"
-#include <windows.h>
-#include "ECBase/ECString.h"
-#include <vector>
-#include "Math/Matrix4x4f.h"
-#include "Math/Float4.h"
-#include "Renderer/RenderContext.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Graphics.h"
-#include "Graphics/IAnimatable.h"
-#include "Graphics/IRenderable.h"
-#include "Graphics/IRenderableNode.h"
-#include "Renderer/LightState.h"
-#include "Graphics/MaterialParam.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "Renderer/FBRenderTargetResource.h"
-#include "Renderer/ShadowMaps/Partition.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "GraphicsStructures/Object.h"
-#include "ECBase/ECDynArray.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
@@ -382,9 +387,6 @@ enum SamplerStateValueId
     TEXFILT_GAUSSIANQUAD = 10,
 };
 
-#include "DefaultSet.h"
-#include "GuiMovieEntry.h"
-
 namespace Eclipse
 {
 // DefaultSet<GuiMovieEntry>::Find's matcher for std::find_if (0x00528890, by value with its reference): the entry
@@ -402,10 +404,6 @@ struct SameMovie
 
 // Written below, where the exe has them (Begin's body after DisplayMovies)
 template <> const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it);
-#include <algorithm>
-#include <map>
-#include <string>
-#include "Resources.h"
 
 // The set keeps the movies ordered by layer (the tree compares +0x04).
 inline bool operator<(const GuiMovieEntry &left, const GuiMovieEntry &right)

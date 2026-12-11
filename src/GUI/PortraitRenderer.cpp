@@ -13,6 +13,7 @@
 #include "GraphicsStructures/SceneCamera.h"
 #include "SaveGame.h"
 #include "TexManager/TextureManager.h"
+#include "Graphics/IRenderableNode.h"
 
 extern CRules *g_rules;
 
@@ -64,9 +65,6 @@ struct ClearColorValue : Renderer::ClearColor
 };
 
 } // namespace
-
-
-#include "Graphics/IRenderableNode.h"
 
 extern CClientOptions *g_ClientOptions;
 

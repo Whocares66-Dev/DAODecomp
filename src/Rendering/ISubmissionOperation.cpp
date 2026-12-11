@@ -20,6 +20,13 @@
 #include "SpeedTree/DrawFadedInstances.h"
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/SSShadowsEnabled.h"
+#include "Renderer/SubmissionStage.h"
+#include "Renderer/RenderContext.h"
+#include "Renderer/IAffinityDirective.h"
+#include "Graphics/MaterialTechnique.h"
+#include "SmartData/Attribute.h"
+#include "Renderer/SSFBEffectsEnabled.h"
 
 class EffectName : public ECBase::ECString
 {
@@ -37,8 +44,6 @@ class RenderContext;
 
 } // namespace Renderer
 
-#include "Renderer/SSShadowsEnabled.h"
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -48,11 +53,6 @@ namespace ShadowMaps
 
 } // namespace Renderer
 
-#include "Renderer/SubmissionStage.h"
-#include "Renderer/RenderContext.h"
-#include "Renderer/IAffinityDirective.h"
-#include "Graphics/MaterialTechnique.h"
-#include "SmartData/Attribute.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 // Externally defined specializations (owned by CCObject.cpp / IGraphicsInternal.cpp).
@@ -87,8 +87,6 @@ static inline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *p
 {
     data = CheckedData(*passes);
 }
-
-#include "Renderer/SSFBEffectsEnabled.h"
 
 extern bool g_frameEffectsEnabled;
 

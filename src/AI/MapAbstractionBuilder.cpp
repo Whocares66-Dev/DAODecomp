@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstraction.h"
+#include "Pathfinding/AbstractSearch.h"
+#include <vector>
 
 using namespace Pathfinding;
 
@@ -33,9 +35,6 @@ static inline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
 typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 
 template __declspec(noinline) void std::vector<int>::resize(unsigned);
-
-#include "Pathfinding/AbstractSearch.h"
-#include <vector>
 
 // FUNCTION: 0x00474F20 ECBase::ECDynArray<unsigned char>::GetCount
 

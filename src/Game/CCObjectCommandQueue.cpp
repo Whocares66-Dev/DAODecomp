@@ -23,6 +23,11 @@
 #include "Game/ScriptConstants.h"
 #include "Math/Vector4f.h"
 #include "ObjectTimer.h"
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "CCCombatData.h"
+#include "CCCreatureStats.h"
+#include "CScriptEvent.h"
 
 static inline int MaxInt(int a, int b)
 {
@@ -47,14 +52,7 @@ template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const
 
 } // namespace std
 
-
 template __declspec(noinline) void std::vector<SubAction *>::resize(size_type n);
-
-#include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArrayOps.h"
-#include "CCCombatData.h"
-#include "CCCreatureStats.h"
-#include "CScriptEvent.h"
 
 // The command queue's push_front (0x0073CCD0) and push_back (0x00698C30) are
 // out of line in the exe.

@@ -14,6 +14,7 @@
 #include "SoundManager.h"
 #include "VfxManager.h"
 #include "Math/Math.h"
+#include "World.h"
 
 extern const float DAT_00B23A50;
 
@@ -185,7 +186,6 @@ Vector3f CProjectile::s_gravity(0.0f, 0.0f, kProjectileGravityZ); // 0x00C11840
 
 ProjectileCache g_projectileCache;
 
-#include "World.h"
 namespace Graphics { class IAnimatableNode; }
 
 extern ProjectileCache g_projectileCache;

@@ -5,7 +5,6 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/ObjectIDMemberLookup.h"
 
-
 #include "Notifications.h"
 #include "Alert.h"
 #include "Ability.h"
@@ -15,11 +14,11 @@
 #include "GuiAbilityRecords.h"
 #include "Journal.h"
 #include "LocString.h"
-
-extern CRules *g_rules;
-
 #include <AlertPool.h>
 #include "Multithreading/ScopedLock.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
+
+extern CRules *g_rules;
 
 template __declspec(noinline) void std::vector<Alert *>::resize(size_type n);
 
@@ -46,15 +45,12 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::Destro
     this->resize(0, 0);
 }
 
-
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString *address)
 {
     return *address;
 }
-
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 // From src/GUI/0x00627D50_Alert_SetQuest.cpp
 // FUNCTION: 0x00627D50

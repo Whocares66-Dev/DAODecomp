@@ -12,6 +12,10 @@
 #include "GraphicsStructures/ExportValue.h"
 #include "MovementAnimController.h"
 #include "Renderer/SubmissionQueueProgram.h"
+#include "MapWithDescriptor.h"
+#include "Animation/AnimationTreeBuilder.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointerList.h"
 
 namespace Animation
 {
@@ -46,11 +50,6 @@ static __forceinline unsigned GetListCount(Gff4::ListReader *reader)
     unsigned *p = *(unsigned *volatile *)&reader->first;
     return p ? *p : 0;
 }
-
-#include "MapWithDescriptor.h"
-#include "Animation/AnimationTreeBuilder.h"
-#include "Multithreading/ScopedLock.h"
-#include "Multithreading/SynchSafePointerList.h"
 
 namespace XMLParser2
 {

@@ -51,6 +51,10 @@
 #include "GUI/InvokeCallbackMessage.h"
 #include "Gff4/FieldIds.h"
 #include "Messages/DataStream.h"
+#include "SaveSchema.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "ListItemLocation.h"
 
 Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
@@ -128,11 +132,6 @@ inline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
         vec.insert(it, value);
     }
 }
-
-#include "SaveSchema.h"
-#include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "ListItemLocation.h"
 
 #undef RegisterClass
 

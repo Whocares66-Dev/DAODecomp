@@ -10,14 +10,8 @@
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
 #include <NxPhysics.h>
 #include <NxController.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include <new>
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/RigidBodyPrototype.h"
@@ -46,6 +40,22 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
 #include "Physics/D6JointPrototype.h"
+#include "Math/Vector4f.h"
+#include "Math/Float4.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include "Physics/PhysicsControllerHitReport.h"
+#include "EC/WDObject.h"
+#include "ECBase/ECString.h"
+#include "EC/GameObjectProxy.h"
+#include "Physics/NxConversions.h"
+
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 class CCObject;
 class NxQuat;
 
@@ -122,7 +132,6 @@ int __cdecl ToNxJointProjectionMode(int *mode);
 
 int __cdecl ToNxD6JointMotion(int *motion);
 
-
 int __cdecl ToNxPlatform(int *platform);
 
 NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
@@ -145,13 +154,6 @@ NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
 
 } // namespace Physics
 
-
-#include "Math/Vector4f.h"
-#include "Math/Float4.h"
-#include <xmmintrin.h>
-#include <math.h>
-#include "Physics/PhysicsControllerHitReport.h"
-
 // Clears x, y, z and leaves w as it was.
 static inline void ZeroXYZ(Vector3f &v)
 {
@@ -173,7 +175,6 @@ struct MyHitOut
 namespace Physics
 {
 
-
 void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
 
 } // namespace Physics
@@ -182,11 +183,6 @@ static inline const Vector3f &AsMyVec(const NxVec3 &v)
 {
     return *(const Vector3f *)&v;
 }
-
-#include "EC/WDObject.h"
-#include "ECBase/ECString.h"
-#include "EC/GameObjectProxy.h"
-#include "Physics/NxConversions.h"
 
 // FUNCTION: 0x00837640
 int __cdecl Physics::ToNxJointProjectionMode(int *mode)

@@ -9,23 +9,10 @@
 #include <CClientExoApp.h>
 #include "World.h"
 #include <vector>
-
-// Out of line in the exe (one folded body each).
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
-
 #include <TargetIterator.h>
 #include <ECBase/ECDynArray.h>
 #include <algorithm>
 #include "ECBase/ECDynArrayOps.h"
-
-// Out of line in the exe (one folded body each).
-template __declspec(noinline) bool std::vector<CCObject *>::empty() const;
-
-static inline int Size(ECBase::ECDynArray<CCObject *> &a)
-{
-    return a.RawFirst() == 0 ? 0 : (a.RawLast() - a.RawFirst());
-}
-
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "ScriptCommand.h"
@@ -45,6 +32,17 @@ static inline int Size(ECBase::ECDynArray<CCObject *> &a)
 #include "Physics/IPhysicsScene.h"
 #include <math.h>
 #include <new>
+
+// Out of line in the exe (one folded body each).
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+
+// Out of line in the exe (one folded body each).
+template __declspec(noinline) bool std::vector<CCObject *>::empty() const;
+
+static inline int Size(ECBase::ECDynArray<CCObject *> &a)
+{
+    return a.RawFirst() == 0 ? 0 : (a.RawLast() - a.RawFirst());
+}
 
 namespace ECBase
 {

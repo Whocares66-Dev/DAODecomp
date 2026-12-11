@@ -86,6 +86,52 @@
 #include "ECResMan.h"
 #include "GUI/GUIPaperdoll.h"
 #include "Multithreading/Thread.h"
+#include "ECResMan/ResMan.h"
+#include "GraphicsStructures/Font.h"
+#include "Multithreading/ScopedLock.h"
+#include "Resources.h"
+#include "Console/TemplateConsoleFunc.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "ClientAIMaster.h"
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "CScriptEvent.h"
+#include "ScriptCommand.h"
+#include "VMCommandHandler.h"
+#include "EC/WorldTimer.h"
+#include "Clock.h"
+#include "CTlkTable.h"
+#include "CItem.h"
+#include "CommandParameterBlock.h"
+#include "CooldownEntry.h"
+#include "CooldownManager.h"
+#include "CreatureAbilities.h"
+#include "GUI/GUILoading.h"
+#include "QuickslotEntry.h"
+#include "SetFullScreenGUIMessage.h"
+#include "SlotItemLocation.h"
+#include "WorldMap.h"
+#include "dao_vc8_intrin.h"
+#include "ECResMan/ResourceSource.h"
+#include "ECResMan/RIMSource.h"
+#include "ECResMan/DirectorySource.h"
+#include "ECResMan/ErfSource.h"
+#include "ECResMan/DeleteSourceTask.h"
+#include "ECResMan/RIMLoadTask.h"
+#include "Multithreading/ThreadManager.h"
+#include "Resource.h"
+#include "ECResMan/NameList.h"
+#include <stddef.h>
+#include <list>
+#include "ObjectTimer.h"
+#include "CAIEvent.h"
+#include "VfxManager.h"
+#include "CVirtualMachineCommands.h"
+#include "CVirtualMachineCmdImplementer.h"
+#include "CResGFF.h"
+#include <CNetLayer.h>
+#include <string.h>
+#include "LocString.h"
 
 extern "C" unsigned long __stdcall GetTickCount();
 
@@ -325,7 +371,6 @@ extern const unsigned char DAT_00B59400;
 
 extern const float g_lineOfSightEyeHeight;
 
-
 static __forceinline CreatureProperty *const *PropPtrAt(CreatureProperties &props, unsigned int id)
 {
     static CreatureProperty *const nullProp = 0;
@@ -348,14 +393,7 @@ static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, un
     return 0.0f;
 }
 
-
 #pragma inline_depth(0)
-#include "ECResMan/ResMan.h"
-#include "GraphicsStructures/Font.h"
-#include "Multithreading/ScopedLock.h"
-#include "Resources.h"
-#include "Console/TemplateConsoleFunc.h"
-#include "ECBase/ECDynArrayOps.h"
 
 // The console name map erases its tree nodes out of line.
 typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
@@ -379,16 +417,6 @@ namespace ECResMan
 
 }
 
-#include "ClientAIMaster.h"
-#include "EngineServices.h"
-#include "ECLog.h"
-#include "CScriptEvent.h"
-#include "ScriptCommand.h"
-#include "VMCommandHandler.h"
-#include "EC/WorldTimer.h"
-#include "Clock.h"
-#include "CTlkTable.h"
-
 extern CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
@@ -401,18 +429,6 @@ static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *ou
 
 extern CVirtualMachine *g_VirtualMachine;
 
-#include "CItem.h"
-#include "CommandParameterBlock.h"
-#include "CooldownEntry.h"
-#include "CooldownManager.h"
-#include "CreatureAbilities.h"
-#include "GUI/GUILoading.h"
-#include "QuickslotEntry.h"
-#include "SetFullScreenGUIMessage.h"
-#include "SlotItemLocation.h"
-#include "WorldMap.h"
-#include "dao_vc8_intrin.h"
-
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
@@ -423,43 +439,22 @@ extern ECBase::ECString g_emptyString;
 template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
     unsigned int);
 
-#include "ECResMan/ResourceSource.h"
-#include "ECResMan/RIMSource.h"
-#include "ECResMan/DirectorySource.h"
-#include "ECResMan/ErfSource.h"
-#include "ECResMan/DeleteSourceTask.h"
-#include "ECResMan/RIMLoadTask.h"
-#include "Multithreading/ThreadManager.h"
-#include "Resource.h"
-
 #undef Yield
 #undef FindResource
 
 namespace Multithreading
 {
 
-
 } // namespace Multithreading
 
 extern unsigned int g_streamingThreadId;
-
 
 typedef Map<unsigned int, void *>::Tree MakerMap;
 
 typedef std::_Tree<std::_Tmap_traits<unsigned int, void *, MakerMap::key_compare, MakerMap::allocator_type, false> >
     MakerTree;
 
-#include "ECResMan/NameList.h"
-
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-#include <stddef.h>
-
-#include <list>
-#include "ObjectTimer.h"
-#include "CAIEvent.h"
-#include "VfxManager.h"
 
 // The exe calls these list members out of line.
 template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair(); // 0x005389F0
@@ -468,17 +463,9 @@ template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair
 
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
-#include "CVirtualMachineCommands.h"
-#include "CVirtualMachineCmdImplementer.h"
-#include "CResGFF.h"
-#include <CNetLayer.h>
-#include <string.h>
-
 void operator delete(void *p) throw();
 
 class CNetLayer;
-
-#include "LocString.h"
 
 // From
 // src/Scripting/0x006D2790_CClientVirtualMachineCommands_ExecuteCommand.cpp

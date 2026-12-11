@@ -12,6 +12,16 @@
 #include "ECBase/ECString.h"
 #include <stddef.h>
 #include "Math/Math.h"
+#include <new>
+#include "CreatureProperties.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/Template.h"
+#include "dao_vc8_intrin.h"
+#include "CRules.h"
+#include "Gff4/Field.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/FieldIds.h"
+#include "ECBase/ECDynArrayOps.h"
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
@@ -27,11 +37,6 @@ static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString 
 {
     return upper.operator!=(const_cast<ECBase::ECString *>(&type));
 }
-
-#include <new>
-#include "CreatureProperties.h"
-#include "Gff4/BlockRef.h"
-#include "Gff4/Template.h"
 
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
@@ -54,13 +59,6 @@ namespace Math
 {
 
 }
-
-#include "dao_vc8_intrin.h"
-#include "CRules.h"
-#include "Gff4/Field.h"
-#include "Gff4/RootedFile.h"
-#include "Gff4/FieldIds.h"
-#include "ECBase/ECDynArrayOps.h"
 
 namespace ECBase
 {

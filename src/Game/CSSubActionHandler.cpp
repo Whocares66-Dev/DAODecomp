@@ -48,6 +48,9 @@
 #include "CCAreaPathing.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "AnimModelLods.h"
+#include "CSCommandHandler.h"
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](
@@ -214,11 +217,7 @@ namespace Angle
 
 }
 
-#include "AnimModelLods.h"
-
 class CCParty;
-
-#include "CSCommandHandler.h"
 
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
 float CSSubActionHandler::s_flyMaxDistance = 30.0f;

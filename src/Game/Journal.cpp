@@ -29,10 +29,6 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/ObjectIDMemberLookup.h"
 #include "TlkString.h"
-
-// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
-template <> ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray &);
-
 #include "CRules.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
@@ -40,9 +36,6 @@ template <> ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECS
 #include "NoWinClassMacros.h"
 #include "SetActiveQuestMessage.h"
 #include "Messages/DataStream.h"
-
-Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
-
 #include "Journal.h"
 #include <string.h>
 #include "LocString.h"
@@ -71,7 +64,6 @@ Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
 #include "Gff4/RootedFile.h"
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
-typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> JournalMessageFactoryMap;
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -80,6 +72,45 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> JournalMes
 #include "MarkAllCodexAsReadMessage.h"
 #include "MarkCodexAsReadMessage.h"
 #include "Gff4/BlockRef.h"
+#include "TintBlock.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
+#include "Quaternion.h"
+#include <xmmintrin.h>
+#include "Messages/Observer.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/NamedMemberLookup.h"
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/SmartObject.h"
+#include "CBWCBlowFish/Block.h"
+#include "Data/StructAccessor.h"
+#include "ECMemory/Pools.h"
+#include "dao_vc8_intrin.h"
+#include <stdlib.h>
+#include <wchar.h>
+#include "Animation/KeyTrack.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <math.h>
+#include "Graphics/IRenderableNode.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "SaveGame.h"
+#include "Resources.h"
+#include <sstream>
+#include "TutorialControl.h"
+#include "Store.h"
+#include "IGUISystem.h"
+#include "GUI/GUILoading.h"
+
+// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
+template <> ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray &);
+
+Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
+
+typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> JournalMessageFactoryMap;
 
 // Defined out of line in src/Data/Attribute.cpp (0x006EB390, 152 bytes).
 
@@ -113,22 +144,8 @@ static inline unsigned ObjectIdOf(CCObject *object)
     return object->CGameObject_data.Get();
 }
 
-#include "TintBlock.h"
-#include "Gff4/Block.h"
-#include "Gff4/File.h"
-#include "Quaternion.h"
-#include <xmmintrin.h>
-
-#include "Messages/Observer.h"
 #undef GetClassInfo
 #undef RegisterClass
-#include "Messages/MessageObserver.h"
-#include "Messages/MessageReceiver.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
 
 extern unsigned short g_plotGroupLastId;
 
@@ -152,13 +169,6 @@ class PlotMemberName
         get().~ECString();
     }
 };
-
-#include "CBWCBlowFish/Block.h"
-#include "Data/StructAccessor.h"
-#include "ECMemory/Pools.h"
-#include "dao_vc8_intrin.h"
-#include <stdlib.h>
-#include <wchar.h>
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -203,17 +213,7 @@ unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 } // namespace Gff4
 
-#include "Animation/KeyTrack.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <math.h>
-#include "Graphics/IRenderableNode.h"
-
 extern float g_lookDistanceLimitsSquared[4];
-
-#include "ECBase/ECDynArrayOps.h"
-#include "SaveGame.h"
-#include "Resources.h"
 
 using ECBase::ECDynArray;
 
@@ -229,16 +229,10 @@ static inline void RegisterConversationLines(SmartData::SmartObject *object, con
     object->SetMemberName(&name, key);
 }
 
-#include <sstream>
-
 namespace Convert
 {
 
 } // namespace Convert
-#include "TutorialControl.h"
-#include "Store.h"
-#include "IGUISystem.h"
-#include "GUI/GUILoading.h"
 
 unsigned short g_plotGroupLastId = 65535;
 

@@ -4,15 +4,6 @@
 #include "PCH/AIPCH.h"
 #define DAO_GFF4_GETSTRINGBYID_NOALIAS
 #include "ECBase/ECDynArray.h"
-
-template <> inline ECBase::ECDynArray<int>::~ECDynArray()
-{
-}
-
-// ListItems 0x007AF6C0's item array destructs through the vector's out-of-line
-// _Tidy (folded with the pointer vectors').
-class CCItem;
-
 #include "PartyTactics.h"
 #include "PartyTacticEntry.h"
 #include "CCParty.h"
@@ -27,9 +18,6 @@ class CCItem;
 #include "CRules.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
-
-Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
-
 #include "DirtyPresetMessage.h"
 #include "RefreshTacticsDataMessage.h"
 #include "ValidateActionMessage.h"
@@ -40,6 +28,8 @@ Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/DataStream.h"
 #include <vector>
+
+Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PresetIds;
 
@@ -70,7 +60,6 @@ static inline PartyTacticEntry **ElementAt(ECBase::ECDynArray<PartyTacticEntry *
 }
 
 template __declspec(noinline) void std::vector<TacticArray>::resize(unsigned int);
-
 
 template <> inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned int count)
 {

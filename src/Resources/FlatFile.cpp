@@ -10,6 +10,14 @@
 #include <wchar.h>
 #include "Gff4/TypeWord.h"
 #include "Math/Matrix4x4f.h"
+#include <algorithm>
+#include <new>
+#include <string.h>
+#include <vector>
+#include <utility>
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/TemplateView.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -43,9 +51,6 @@ namespace Gff4
 
 } // namespace Gff4
 void __cdecl _invalid_parameter_noinfo();
-#include <algorithm>
-#include <new>
-#include <string.h>
 
 namespace Gff4
 {
@@ -58,12 +63,6 @@ static inline void InitializeField(Field &field, unsigned int id, unsigned int t
 }
 
 } // namespace Gff4
-
-#include <vector>
-#include <utility>
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/TemplateView.h"
 
 namespace Gff4
 {

@@ -11,13 +11,14 @@
 #include "ECBase/ECString.h"
 #include <stddef.h>
 #include "Math/Math.h"
-
-extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
-
 #include <new>
 #include "CreatureProperties.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Template.h"
+#include <string>
+#include <vector>
+
+extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
@@ -35,9 +36,6 @@ inline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
-
-#include <string>
-#include <vector>
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

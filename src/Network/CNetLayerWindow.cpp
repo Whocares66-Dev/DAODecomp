@@ -9,6 +9,7 @@
 #include "ZStream.h"
 #include <list>
 #include <string.h>
+#include "CNetLayerIdQueue.h"
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk 0x0041E870, not dllimport
 
@@ -48,7 +49,6 @@ template <> inline __declspec(noinline) void std::list<unsigned short>::push_bac
 {
     _Insert(end(), val);
 }
-#include "CNetLayerIdQueue.h"
 
 // FUNCTION: 0x00A417C0
 void CNetLayerWindow::ResetCompressionStreams()

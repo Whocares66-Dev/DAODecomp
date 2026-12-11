@@ -7,20 +7,10 @@
 #include <limits>
 #include "ECResMan.h"
 #include "GUI/GUIPaperdoll.h"
-
-// File-scope math constants in .rdata (0x00AECCC0..0x00AECCCB).
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kDadmZero = 0.0f;         // 0x00AECCC8
-
 #include "AddInsManager.h"
 #include "DADM/PacketBuffer.h"
 #include "ECResMan/ResMan.h"
 #include "Gff4/FlatFile.h"
-
-extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
-
 #include "DADM.h"
 #include "OnlineFeatures.h"
 #include "StartDADMServiceTask.h"
@@ -37,14 +27,19 @@ void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 #include "ECLog.h"
 #include "GameModeController.h"
 #include <shlobj.h>
-
-
-// Out-of-line COMDATs defined by other units (0x004AC7F0 in ContentManager.cpp,
-// 0x004A68B0 in GuiMovie.cpp, and ModuleInfo* DeleteAll in CClientExoApp.cpp / AddInsManager.cpp).
-
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include <tinyxml.h>
+#include "PRCGUIShared.h"
+
+// File-scope math constants in .rdata (0x00AECCC0..0x00AECCCB).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kDadmZero = 0.0f; // 0x00AECCC8
+
+extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
+
+void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
+
 namespace ECResMan
 {
 
@@ -65,8 +60,6 @@ inline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
 }
 
 extern CClientExoApp *g_clientExoApp;
-
-#include "PRCGUIShared.h"
 
 extern ECBase::ECString g_emptyString;
 

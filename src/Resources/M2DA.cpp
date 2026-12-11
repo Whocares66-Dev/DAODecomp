@@ -5,10 +5,16 @@
 #include "ECBase/ECList.h"
 #include "C2DASource.h"
 #include "M2DA.h"
+#include "Gff4/StructReader.h"
+#include <string.h>
+#include "ECBase/ECDynArray.h"
+#include "Gff4/Field.h"
+#include "Gff4/TemplateView.h"
+#include "ECBase/ECString.h"
+#include "Gff4/ImageView.h"
+#include "G2DA.h"
 
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
-
-#include "Gff4/StructReader.h"
 
 namespace ECBase
 {
@@ -23,14 +29,6 @@ template <class T> inline void ECDynArrayResize(std::vector<T> &v, unsigned int 
 }
 
 } // namespace ECBase
-
-#include <string.h>
-#include "ECBase/ECDynArray.h"
-#include "Gff4/Field.h"
-#include "Gff4/TemplateView.h"
-#include "ECBase/ECString.h"
-#include "Gff4/ImageView.h"
-#include "G2DA.h"
 
 // From src/Resources/0x004EBB60_M2DA_ClearCounts.cpp
 // FUNCTION: 0x004EBB60

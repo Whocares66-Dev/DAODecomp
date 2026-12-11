@@ -81,7 +81,11 @@
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
 #include "GUI/GUIPaperdoll.h"
-
+#include "ExitToStartMenuMessage.h"
+#include "CCObject.h"
+#include "CDataArrays.h"
+#include "World.h"
+#include "GameModeRequest.h"
 
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
@@ -96,12 +100,6 @@ typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
 
 extern const unsigned short DAT_00AF02C0;
-
-#include "ExitToStartMenuMessage.h"
-#include "CCObject.h"
-#include "CDataArrays.h"
-#include "World.h"
-#include "GameModeRequest.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

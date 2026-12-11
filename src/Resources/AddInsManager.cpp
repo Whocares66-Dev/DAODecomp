@@ -10,7 +10,6 @@
 #include "GdaStore.h"
 #include "ModuleResourceManager.h"
 
-
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "ContentManager.h"
@@ -35,6 +34,13 @@
 #include "LocString.h"
 #include "ECBase/ECDynArrayOps.h"
 #include "GUI/GUIPaperdoll.h"
+#include "Gff4/Field.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
+#include "AddInRecordPriorityLess.h"
 
 typedef SaveGame::AddInNames AddInPair;
 
@@ -80,13 +86,6 @@ static __forceinline void ReportInvalidPrereq()
     ECBase::ECString::Format(&message, L"AddIns.xml : Invalid attribute data found in PrereqItem");
 }
 
-#include "Gff4/Field.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/BlockRef.h"
-#include "Gff4/Block.h"
-#include "Gff4/File.h"
-
 static inline AddInRecord &PickAddIn(AddInsManager &list, unsigned index)
 {
     if (list.RawFirst() != 0 && index < list.InlineSize())
@@ -95,8 +94,6 @@ static inline AddInRecord &PickAddIn(AddInsManager &list, unsigned index)
     }
     return ECBase::ECDynArray<AddInRecord>::s_default;
 }
-
-#include "AddInRecordPriorityLess.h"
 
 using ECBase::ECString;
 

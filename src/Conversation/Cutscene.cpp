@@ -11,22 +11,8 @@
 #include "FreeFunctions.h"
 #include "GUI/GUIPaperdoll.h"
 #include "Graphics.h"
-
-static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
-{
-    float u = 1.0 - s;
-    float w0 = u * u * u;
-    float w1 = 3.0 * u * u * s;
-    float w2 = 3.0 * u * s * s;
-    float w3 = s * s * s;
-    return w1 * points[1][coordinate] + w0 * points[0][coordinate] + w2 * points[2][coordinate] +
-           w3 * points[3][coordinate];
-}
-
 #include "Renderer/LightManagerDefault.h"
 #include "CProjectileManager.h"
-#pragma intrinsic(_WriteBarrier)
-#pragma intrinsic(fabs)
 #include "EC/ChunkManager.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/GenericListEntry.h"
@@ -44,14 +30,12 @@ static __forceinline float CubicCoordinate(const float points[4][2], unsigned in
 #include "Renderer/FrameBufferEffects.h"
 #include "GameModeController.h"
 #include "GameModeMovie.h"
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const unsigned int DAT_00AF046C;
-
 #include "EC/Cutscene/Actor/ActionAnimateFace.h"
+
+// Bezier::SolveParameter epsilon in .rdata (0x00B23124; 0x00B23128 is _EPSILON).
+// External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
+extern const float kBezierSolveEpsilon = 1e-05f; // 0x00B23124
+
 #include "EC/Cutscene/Actor/ActionAutoAdjustHeight.h"
 #include "EC/Cutscene/Actor/ActionCameraFOV.h"
 #include "EC/Cutscene/Actor/ActionChangeVisibility.h"
@@ -85,6 +69,32 @@ extern const unsigned int DAT_00AF046C;
 #include "Physics/IPhysicsScene.h"
 #include "Pathfinding/World.h"
 #include "Location.h"
+#include "EclipsePrivate/CContent_FMOD.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "FacialAnimation/FacialAnimationManager.h"
+#include "GameModeCutscene.h"
+#include "GameModeDialog.h"
+#include "Graphics/IMoviePlayer.h"
+#include "AnimBaseWield.h"
+#include "Clip.h"
+#include "GraphicsStructures/CrustHookMap.h"
+#include "GraphicsStructures/ObjectNodeCrust.h"
+#include "Renderer/FBEclipseResource.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBVector4fResource.h"
+#include "Elem16.h"
+#include "CCModule.h"
+
+#pragma intrinsic(_WriteBarrier)
+#pragma intrinsic(fabs)
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern const unsigned int DAT_00AF046C;
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CClientExoApp *g_clientExoApp;
@@ -175,13 +185,7 @@ static __forceinline bool IsPartyLeader(CCObject *object)
 
 } // namespace
 
-// Bezier::SolveParameter epsilon in .rdata (0x00B23124; 0x00B23128 is _EPSILON).
-// External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
-extern const float kBezierSolveEpsilon = 1e-05f; // 0x00B23124
-
 template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
-
-#include "EclipsePrivate/CContent_FMOD.h"
 
 void operator delete(void *p);
 
@@ -211,12 +215,6 @@ void operator delete[](void *p);
 
 void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__thiscall *dtor)(void *));
 
-#include "ECLog.h"
-#include "EngineServices.h"
-#include "FacialAnimation/FacialAnimationManager.h"
-#include "GameModeCutscene.h"
-#include "GameModeDialog.h"
-
 static __forceinline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
 {
     if (controller->GetGameMode() == 5)
@@ -225,9 +223,6 @@ static __forceinline void ClearCutsceneSubtitle(GameModeController *controller, 
         cutscene->ClearSubtitle(*line.GetText());
     }
 }
-
-// Use the caller-provided return slot for Actor::GetPosition.
-#include "Graphics/IMoviePlayer.h"
 
 // The sound calls take a pointer to a string the caller built.
 static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &value)
@@ -334,9 +329,6 @@ static __forceinline StructReader StructById(const StructReader &source, unsigne
 
 bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
 
-#include "AnimBaseWield.h"
-#include "Clip.h"
-
 template __declspec(noinline) void NoiseVector::resize(size_type);
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
@@ -348,9 +340,6 @@ __forceinline void *operator new(unsigned int, Gff4::StructReader *p)
 {
     return p;
 }
-
-#include "GraphicsStructures/CrustHookMap.h"
-#include "GraphicsStructures/ObjectNodeCrust.h"
 
 class CCParty;
 
@@ -422,9 +411,6 @@ __forceinline double TimeValue(const volatile float &x)
 
 void __cdecl _invalid_parameter_noinfo();
 
-#include "Renderer/FBEclipseResource.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Renderer/FBVector4fResource.h"
 #undef FindResource
 #pragma intrinsic(_ReadBarrier)
 
@@ -433,8 +419,6 @@ typedef EC::Cutscene::Actor::ActionFrameBufferEffect FrameAction;
 typedef FrameAction::Key Key;
 
 typedef FrameAction::ParameterValue ParameterValue;
-
-#include "Elem16.h"
 
 template __declspec(noinline) void CurveVector::resize(size_type);
 
@@ -514,8 +498,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 }
 
 } // namespace ECBase
-
-#include "CCModule.h"
 
 namespace EC
 {

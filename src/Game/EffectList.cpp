@@ -8,6 +8,11 @@
 #include "CResGFF.h"
 #include "EffectMatcherVector.h"
 #include "Gff4/BlockRef.h"
+#include "EffectsHolder.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"
+#include "EffectsManager.h"
+#include <stddef.h>
 
 inline const ECBase::ECDynArray<CGameEffect *> &EffectList::GetEffects()
 {
@@ -18,13 +23,6 @@ static inline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *list)
 {
     return list->effects;
 }
-
-#include "EffectsHolder.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Template.h"
-#include "EffectsManager.h"
-#include <stddef.h>
-
 
 static inline EffectMatcher DefaultEffectMatcher()
 {

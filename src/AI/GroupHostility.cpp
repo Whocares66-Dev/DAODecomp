@@ -4,9 +4,6 @@
 #include "PCH/GamePCH.h"
 #include "Gff4/BlockRef.h"
 #include "HostilityRow.h"
-
-void operator delete(void *p) throw();
-
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Template.h"
 #include <new>
@@ -16,6 +13,12 @@ void operator delete(void *p) throw();
 #include "CClientExoApp.h"
 #include "CResGFF.h"
 #include "Gff4/RootedFile.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "ECBase/ECString.h"
+#include "CCObject.h"
+
+void operator delete(void *p) throw();
 
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
@@ -35,11 +38,6 @@ inline void *operator new(size_t, void *storage, InPlace) throw()
 }
 
 template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type count);
-
-#include "CCArea.h"
-#include "CCModule.h"
-#include "ECBase/ECString.h"
-#include "CCObject.h"
 
 typedef void(__thiscall *VF)(void *);
 

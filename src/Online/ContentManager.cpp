@@ -5,13 +5,6 @@
 #include <limits>
 #include "MessageRegistry.h"
 #include "ECResMan.h"
-
-// File-scope constants in .rdata (0x00AED66C..0x00AED67F).
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kContentManagerZero = 0.0f;         // 0x00AED674
-extern const float kContentManagerStep = 0.01f;        // 0x00AED678
-extern const float kContentManagerHalf = 0.5f;         // 0x00AED67C
-
 #include "EclipseGame.h"
 #include "ContentManager.h"
 #include "OnlineFeatures.h"
@@ -34,9 +27,40 @@ extern const float kContentManagerHalf = 0.5f;         // 0x00AED67C
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "SmartData/TokenManager.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "DADM.h"
+#include "DateTimeLocalization.h"
+#include "LocString.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/AttributeFormatters.h"
+#include "GUI/GUIContentManager.h"
+#include "GUI/DialogBoxClosedMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#include "SmartData/IAttribute.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECHashParams.h"
+#include "PRCContent.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/NamedMemberLookup.h"
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/SmartObject.h"
+#include <stddef.h>
+#include <time.h>
+#include <sstream>
+#include "AbilityInstance.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
+
+// File-scope constants in .rdata (0x00AED66C..0x00AED67F).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kContentManagerZero = 0.0f;  // 0x00AED674
+extern const float kContentManagerStep = 0.01f; // 0x00AED678
+extern const float kContentManagerHalf = 0.5f;  // 0x00AED67C
 
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
-
 
 // Defined out of line in src/Core/ECDynArray.cpp (0x004AA9A0).
 template <> const AddInItem *ECBase::ECDynArray<AddInItem>::At(unsigned int) const;
@@ -76,32 +100,6 @@ namespace Online
 void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 
 } // namespace Online
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECDynArrayOps.h"
-#include "DADM.h"
-#include "DateTimeLocalization.h"
-#include "LocString.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/AttributeFormatters.h"
-#include "GUI/GUIContentManager.h"
-#include "GUI/DialogBoxClosedMessage.h"
-#include "Messages/Private/MessageHandler.h"
-#include "SmartData/IAttribute.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/MessageReceiver.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "PRCContent.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
-#include <stddef.h>
-#include <time.h>
-#include <sstream>
-#include "AbilityInstance.h"
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 extern CClientExoApp *g_clientExoApp;
 

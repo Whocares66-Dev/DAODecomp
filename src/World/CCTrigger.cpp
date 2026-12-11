@@ -5,7 +5,6 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 
-
 #include "CCTriggerAreaTransition.h"
 #include "CCTriggerAudioMusicVolume.h"
 #include "CCTriggerAudioVolume.h"
@@ -53,10 +52,11 @@
 #include "AnimBase.h"
 #include <string.h>
 #include "SaveSchema.h"
+#include "PCH/AudioPCH.h"
+#include <list>
 
 namespace SaveSchema
 {
-
 
 } // namespace SaveSchema
 
@@ -81,8 +81,6 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
 
 #pragma intrinsic(_WriteBarrier)
 
-#include "PCH/AudioPCH.h"
-
 static inline float LengthXYZ(const Math::Vector4f &v)
 {
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
@@ -94,8 +92,6 @@ static inline float LengthXYZ(__m128 v)
     t.v = v;
     return sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
 }
-
-#include <list>
 
 template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 

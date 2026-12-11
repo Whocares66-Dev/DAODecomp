@@ -29,9 +29,6 @@
 #define LOCSTRING_DTOR
 #define LOCSTRING_ASSIGN
 #include "LocString.h"
-inline LocString::~LocString()
-{
-}
 #include "Messages/IObservable.h"
 #include "Messages/Observable.h"
 #include "gfx/GThreads.h"
@@ -42,9 +39,6 @@ inline LocString::~LocString()
 #include "GUI/NullGUISystem.h"
 #include "UpdateSplashScreenTask.h"
 #include "Eclipse/InitializeTask.h"
-inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
-{
-}
 #include "Eclipse/UpdateTask.h"
 #include "Eclipse/ShutdownTask.h"
 #include "ECLog.h"
@@ -81,9 +75,6 @@ inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
 #include "SoundManager.h"
 #include "Messages/MessageReceiver.h"
 #include "GUI/GUIScene.h"
-
-bool IsLogSuppressed();
-
 #include "WorldDatabase.h"
 #include "Resources.h"
 #include "CTlkTable.h"
@@ -93,6 +84,33 @@ bool IsLogSuppressed();
 #include <math.h>
 #include "ECResMan.h"
 #include "MessageRegistry.h"
+#include <direct.h>
+#include <shlobj.h>
+#include <wctype.h>
+#include <windows.h>
+#include <string.h>
+#include "Multithreading/Mutex.h"
+#include "ECResMan/ResourceSource.h"
+#include <stddef.h>
+#include "Graphics/ISceneInstance.h"
+#include "Eclipse/IPlatform.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Messages/MessageObserver.h"
+#include "SmartData/SmartObject.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/MapMemberIteratorImpl.h"
+#include <wchar.h>
+#include "ECResMan/DirectorySource.h"
+#include "ECResMan/ErfSource.h"
+#include "ECResMan/RIMSource.h"
+#include "Renderer/ClearColor.h"
+#include <sstream>
+
+inline LocString::~LocString()
+{
+}
+
+bool IsLogSuppressed();
 
 bool g_splashScreenActive = true;
 
@@ -109,9 +127,6 @@ int Resources::s_coreRimTags[4] = {5, 5, 2, 12};
 
 unsigned Resources::s_coreRimCount = 4;
 
-#include <direct.h>
-#include <shlobj.h>
-#include <wctype.h>
 #undef CreateDirectory
 
 EclipseGame *g_eclipseGame;
@@ -264,20 +279,9 @@ void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
 
-#include <windows.h>
-#include <string.h>
-#include "Multithreading/Mutex.h"
-#include "ECResMan/ResourceSource.h"
-
 void ProfileLoadTag(int);
 
-#include <stddef.h>
-
 using ECBase::ECString;
-
-#include "Graphics/ISceneInstance.h"
-#include "Eclipse/IPlatform.h"
-#include "Graphics/GraphicsDriver.h"
 
 void operator delete(void *p) throw();
 
@@ -303,9 +307,6 @@ ECBase::ECString LookupText(int id)
     return tmp;
 }
 
-#include "Messages/MessageObserver.h"
-#include "SmartData/SmartObject.h"
-
 extern bool g_splashScreenActive;
 
 extern EclipseGame *g_eclipseGame;
@@ -326,9 +327,6 @@ extern OnlineFeatures g_onlineFeatures;
 
 extern CClientOptions *g_ClientOptions;
 
-#include "SmartData/Attribute.h"
-#include "SmartData/MapMemberIteratorImpl.h"
-
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
 
 typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;
@@ -341,7 +339,6 @@ extern NullAttribute g_nullAttribute;
 
 } // namespace SmartData
 
-#include <wchar.h>
 #undef RemoveDirectory
 #undef DeleteFile
 #undef CopyFile
@@ -365,17 +362,10 @@ bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *
 
 } // namespace ECFileAccess
 
-
-#include "ECResMan/DirectorySource.h"
-#include "ECResMan/ErfSource.h"
-#include "ECResMan/RIMSource.h"
-#include "Renderer/ClearColor.h"
-#include <sstream>
 class Rect;
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
-
 
 static inline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
 {
@@ -806,7 +796,6 @@ void EclipseGame::DispatchInput()
 {
     InputMapper::Get()->Dispatch();
 }
-
 
 // FUNCTION: 0x004025C0
 void EclipseGame::FrameStep()

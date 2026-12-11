@@ -195,6 +195,14 @@ Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/GUIWorldMap.h"
 #include "PopupData.h"
+#include "GameModeExplore.h"
+#include "dao_vc8_intrin.h"
+#include "Messages/PostedMessage.h"
+#include <windows.h>
+#include "SmartData/Attribute.h"
+#include "Ability.h"
+#include "CCObject.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 Messages::ClassInfo GUI::DragonAgeGUISystem::s_classInfo = {-1, 0};
 
@@ -239,9 +247,6 @@ template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 
 // From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
 
-#include "GameModeExplore.h"
-#include "dao_vc8_intrin.h"
-
 template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 
 // Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
@@ -260,7 +265,6 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *sy
                                                           float y);
 
 } // namespace GUI
-#include "Messages/PostedMessage.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
@@ -275,12 +279,6 @@ template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> M
 // From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
 
 Messages::ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo = {-1, 0};
-
-#include <windows.h>
-#include "SmartData/Attribute.h"
-#include "Ability.h"
-#include "CCObject.h"
-#include "SmartData/IndexedPointerArrayTraits.h"
 
 class CCParty;
 
@@ -4109,7 +4107,6 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLo
 
 namespace Messages
 {
-
 
 } // namespace Messages
 // FUNCTION: 0x00613B40

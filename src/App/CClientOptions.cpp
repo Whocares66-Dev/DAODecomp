@@ -7,13 +7,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#pragma intrinsic(_ReadWriteBarrier)
 #include "CClientOptions.h"
-
-// External Attribute COMDATs owned by ClientAIMaster.cpp / GroupHostility.cpp / PartyTacticEntry.cpp /
-// CClientExoApp.cpp / GameModePregame.cpp / GUIScreenshots.cpp.
-
-
 #include "SetClientOptionMessage.h"
 #include "SmartData/MemberIterator.h"
 #include "Input.h"
@@ -42,6 +36,12 @@
 #include "EngineServices.h"
 #include "GUI/GUIPaperdoll.h"
 #include "Renderer/Renderer.h"
+#include "MapWithDescriptor.h"
+#include <shlobj.h>
+#include "SmartData/AttributeFormatters.h"
+#include "String/String.h"
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 Messages::ClassInfo CClientOptions::s_classInfo = {-1, 0};
 
@@ -77,8 +77,6 @@ static inline SmartData::IAttribute *TabAttribute(SmartData::SmartObject *tab)
     return reinterpret_cast<SmartData::IAttribute *>(reinterpret_cast<char *>(tab) + 0x1c);
 }
 
-#include "MapWithDescriptor.h"
-#include <shlobj.h>
 #undef CreateDirectory
 
 namespace ECFileAccess
@@ -89,9 +87,6 @@ bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
 void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
-
-#include "SmartData/AttributeFormatters.h"
-#include "String/String.h"
 
 #ifdef CreateDirectory
 #undef CreateDirectory

@@ -5,13 +5,9 @@
 #include "CSCommandHandler.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"
-#undef GetObject // windows.h (through CResGFF.h's Resources.h) maps it to
-                 // GetObjectA; the member is CDataArrays::GetObject
+#undef GetObject // Keep the Windows macro from renaming CDataArrays::GetObject.
 #include "Gff4/RootedFile.h"
 #include "FormPackage.h"
-
-extern CRules *g_rules;
-
 #include "CCPlaceable.h"
 #include "CCArea.h"
 #include "CCCombatData.h"
@@ -30,6 +26,9 @@ extern CRules *g_rules;
 #include "Game/ScriptConstants.h"
 #include "CAppearance.h"
 #include <DeathblowParams.h>
+#include "CSSubActionHandler.h"
+
+extern CRules *g_rules;
 
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &position);
 
@@ -65,7 +64,6 @@ static inline void SetAimLoopDuration(CCCombatData *d, int duration)
     d->aimLoopDuration = duration;
 }
 
-#include "CSSubActionHandler.h"
 #undef TypeWord
 
 template <> inline __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair() : first(), second()

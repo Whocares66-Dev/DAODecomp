@@ -18,11 +18,6 @@
 #include "Physics/PhysicsManager.h"
 #include "Gff4/FlatFile.h"
 #include "Math/Math.h"
-
-// External COMDAT owned by GUIPaperdollScene.cpp.
-typedef std::list<std::pair<const unsigned int, unsigned int> > FlatFileRefList;
-template <> void FlatFileRefList::_Insert(FlatFileRefList::iterator, const FlatFileRefList::value_type &);
-
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
 #include "ECBase/ECDynArrayOps.h"
@@ -39,6 +34,18 @@ template <> void FlatFileRefList::_Insert(FlatFileRefList::iterator, const FlatF
 #include "Math/Vector3f.h"
 #include "WideStringStream.h"
 #include "ECBase/ECString.h"
+#include <wchar.h>
+#include "Gff4/Field.h"
+#include "Gff4/TypeWord.h"
+#include <algorithm>
+#include "GraphicsStructures/MeshChunkXMLBuilder.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "Gff4/FlatListRef.h"
+
+// External COMDAT owned by GUIPaperdollScene.cpp.
+typedef std::list<std::pair<const unsigned int, unsigned int> > FlatFileRefList;
+template <> void FlatFileRefList::_Insert(FlatFileRefList::iterator, const FlatFileRefList::value_type &);
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 ECBase::ECString g_emptyString;
@@ -203,15 +210,6 @@ static __forceinline void WriteJointLimit(Gff4::FlatRef *ref, unsigned int id, c
 {
     ref->SetVector4Field(ref->GetTemplateView().FindFieldById(id), limit);
 }
-
-#include <wchar.h>
-#include "Gff4/Field.h"
-#include "Gff4/TypeWord.h"
-#include <algorithm>
-
-#include "GraphicsStructures/MeshChunkXMLBuilder.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
-#include "Gff4/FlatListRef.h"
 
 // Inline in the original: the unwind map calls the out-of-line copies, the
 // normal path destroys the locals with no call.

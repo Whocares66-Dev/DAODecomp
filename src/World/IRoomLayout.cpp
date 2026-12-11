@@ -17,16 +17,6 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
-
-float *IRoomLayout::GetLayoutBoundsCenter(float *out)
-{
-    float *__restrict dst = out;
-    dst[0] = layoutBoundsCenter.x;
-    dst[1] = layoutBoundsCenter.y;
-    dst[2] = layoutBoundsCenter.z;
-    return dst;
-}
-
 #include "IntLimits.h"
 #include "CRoom.h"
 #include "EC/ModelPlacementArray.h"
@@ -51,14 +41,12 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 #include "Math/Vector4f.h"
 #include "Resources.h"
 #include "ECBase/ECDynArrayOps.h"
-
 #include <stdlib.h>
 #include <windows.h>
 #include <new>
 #include "ECMemory/ECMemory.h"
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
-
 #include "World.h"
 #include "CCArea.h"
 #include "CCModule.h"
@@ -66,6 +54,15 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 #include "Eclipse/IGraphicsInternal.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Physics/IPhysicsScene.h"
+
+float *IRoomLayout::GetLayoutBoundsCenter(float *out)
+{
+    float *__restrict dst = out;
+    dst[0] = layoutBoundsCenter.x;
+    dst[1] = layoutBoundsCenter.y;
+    dst[2] = layoutBoundsCenter.z;
+    return dst;
+}
 
 // FUNCTION: 0x00423E70
 void *IRoomLayout::GetName()

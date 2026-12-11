@@ -6,6 +6,76 @@
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
+#include "GraphicsStructures/Morph.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "ECMemory/ECMemory.h"
+#include "Gff4/Field.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Graphics/MaterialObject.h"
+#include "WideStringStream.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialParameterNames.h"
+#include "TexManager/TextureManager.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "Gff4/FlatFile.h"
+#include "Gff4/FlatRef.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Gff4/FlatListRef.h"
+#include "Gff4/FieldIds.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+#include "Math/Point4f.h"
+#include <wchar.h>
+#include "Gff4/TypeWord.h"
+#include <algorithm>
+#include <new>
+#include <string.h>
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "GUI/HeadPreset.h"
+#include <vector>
+#include "Renderer/FrameBufferEffect.h"
+#include "Graphics/TemplateShaderParamRef.h"
+#include "Math/Vector4f.h"
+#include "Animation/KeyTrack.h"
+#include "XMLParser2/IXMLParser.h"
+#include "XMLParser2/XMLBuilderBase.h"
+#include "XMLParser2/ExpatApi.h"
+#include "Graphics/MaterialBuilderXML2.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialBuilderTemp.h"
+#include "Graphics/MaterialTemp.h"
+#include "Graphics/MaterialSemanticTemp.h"
+#include "Graphics/MaterialLogicTemp.h"
+#include "Graphics/MaterialLogicTestTemp.h"
+#include "Graphics/MaterialTechniqueTemp.h"
+#include "Graphics/MaterialPassTemp.h"
+#include "Graphics/MaterialParamTemp.h"
+#include "Graphics/MaterialInternalParamTemp.h"
+#include "Graphics/MaterialEffectParamTemp.h"
+#include "Graphics/MaterialRequiredStreamTemp.h"
+#include "Graphics/MaterialEffectStageTemp.h"
+#include "Graphics/MaterialParamSetTemp.h"
+#include "Graphics/MaterialParamSetRef.h"
+#include "Graphics/MaterialUnknownTemp.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialEffectPass.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
+#include "Graphics/MaterialArtVector4f.h"
+#include "Graphics/MaterialArtFloat.h"
+#include "Graphics/MaterialArtMatrix4x4f.h"
+#include "Graphics/MaterialArtEffectTexture.h"
+#include "Graphics/MaterialParam.h"
+#include "Graphics/MaterialParamRef.h"
+#include "Graphics/MaterialParamVector4Array.h"
+#include "Graphics/MaterialTextureParamRef.h"
+#include "Graphics/TemplateShaderParam.h"
+#include "Graphics/MaterialLogicBlock.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointerList.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECStringHashParams.h"
 
 typedef ECBase::ECDynArray<Math::VectorUA4f> VectorParameterArray;
 
@@ -30,17 +100,6 @@ template __forceinline ECBase::ECDynArray<VectorParameterArray *>::~ECDynArray()
 
 template __forceinline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray();
 
-#include "GraphicsStructures/Morph.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "ECMemory/ECMemory.h"
-#include "Gff4/Field.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Graphics/MaterialObject.h"
-#include "WideStringStream.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialParameterNames.h"
-#include "TexManager/TextureManager.h"
-
 typedef GraphicsStructures::Morph::TargetMap::Base MorphTargetTable;
 
 // The hash reset expands the VC8 bucket assignment into erase and insert.
@@ -56,16 +115,6 @@ __forceinline void MorphTargetTable::_Myvec::assign(MorphTargetTable::_Myvec::si
 }
 
 template __forceinline void MorphTargetTable::_Mybase::clear();
-
-// The GFF4 templates call the vector cleanup directly.
-
-#include "GraphicsStructures/VertexElement.h"
-#include "Gff4/FlatFile.h"
-#include "Gff4/FlatRef.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Gff4/FlatListRef.h"
-#include "Gff4/FieldIds.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
 
 typedef Multithreading::SynchSafePointer<Graphics::Texture> StoredTextureHandle;
 
@@ -225,17 +274,9 @@ static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s
     return s;
 }
 
-#include "Math/Point4f.h"
-
 void __cdecl _invalid_parameter_noinfo();
 
 void _invalid_parameter_noinfo();
-
-#include <wchar.h>
-#include "Gff4/TypeWord.h"
-#include <algorithm>
-#include <new>
-#include <string.h>
 
 namespace Gff4
 {
@@ -251,10 +292,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 }
 
 } // namespace Gff4
-
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include "GUI/HeadPreset.h"
-#include <vector>
 
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
 
@@ -298,55 +335,6 @@ static __forceinline typename M::Base::mapped_type *FindParameter(M &parameters,
     }
     return &parameters.defaultValue;
 }
-
-// The material builder's source file (0x00508D50..0x0050D8F0):
-// MaterialBuilderXML2 and its element builders (the Temp classes), in the exe's
-// order. Their functions are interleaved in the exe, so they were one
-// translation unit.
-#include "Renderer/FrameBufferEffect.h"
-#include "Graphics/TemplateShaderParamRef.h"
-#include "Math/Vector4f.h"
-#include "Animation/KeyTrack.h"
-#include "XMLParser2/IXMLParser.h"
-#include "XMLParser2/XMLBuilderBase.h"
-#include "XMLParser2/ExpatApi.h"
-#include "Graphics/MaterialBuilderXML2.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialBuilderTemp.h"
-#include "Graphics/MaterialTemp.h"
-#include "Graphics/MaterialSemanticTemp.h"
-#include "Graphics/MaterialLogicTemp.h"
-#include "Graphics/MaterialLogicTestTemp.h"
-#include "Graphics/MaterialTechniqueTemp.h"
-#include "Graphics/MaterialPassTemp.h"
-#include "Graphics/MaterialParamTemp.h"
-#include "Graphics/MaterialInternalParamTemp.h"
-#include "Graphics/MaterialEffectParamTemp.h"
-#include "Graphics/MaterialRequiredStreamTemp.h"
-#include "Graphics/MaterialEffectStageTemp.h"
-#include "Graphics/MaterialParamSetTemp.h"
-#include "Graphics/MaterialParamSetRef.h"
-#include "Graphics/MaterialUnknownTemp.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialEffectPass.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
-#include "Graphics/MaterialArtVector4f.h"
-#include "Graphics/MaterialArtFloat.h"
-#include "Graphics/MaterialArtMatrix4x4f.h"
-#include "Graphics/MaterialArtEffectTexture.h"
-#include "Graphics/MaterialParam.h"
-#include "Graphics/MaterialParamRef.h"
-#include "Graphics/MaterialParamVector4Array.h"
-#include "Graphics/MaterialTextureParamRef.h"
-#include "Graphics/TemplateShaderParam.h"
-#include "Graphics/MaterialLogicBlock.h"
-#include "ECBase/ECDynArrayOps.h"
-#include "Multithreading/ScopedLock.h"
-#include "Multithreading/SynchSafePointerList.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECStringHashParams.h"
 
 namespace Math
 {

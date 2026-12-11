@@ -12,7 +12,7 @@
 
 // File-scope math constants in .rdata (0x00AEBE68..0x00AEBE73) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kLockerManagerZero = 0.0f;         // 0x00AEBE70
+extern const float kLockerManagerZero = 0.0f; // 0x00AEBE70
 
 #include "ATL/statreg.h"
 #include "LockerUploadRequest.h"
@@ -36,19 +36,28 @@ extern const float kLockerManagerZero = 0.0f;         // 0x00AEBE70
 #include "CClientOptions.h"
 #include "Gff4/FlatFile.h"
 #include "ECFileAccess/FileAccess.h"
-
-
 #include <string.h>
 #include "IGUISystem.h"
 #include "ECFileAccess/JPGFileAccess.h"
 #include "ECFileAccess/ImageTextInfo.h"
 #include "Multithreading/ScopedLock.h"
 #include "LocString.h"
+#include <stddef.h>
+#include <windows.h>
+#include "ECBase/ECDynArray.h"
+#include "ATL/CW2AEX.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/FeslUnknown_0041E270.h"
+#include "TransactorImpl.h"
+#include "Fesl/DomainPartition.h"
+#include <stdlib.h>
+#include <string>
 
 namespace DirtySDK
 {
 struct LockerApiRef;
-
 
 } // namespace DirtySDK
 extern LockerManager *g_lockerManager;
@@ -89,29 +98,11 @@ static inline bool NotEqualString(ECBase::ECString &lhs, const ECBase::ECString 
     return lhs != (ECBase::ECString *)&rhs;
 }
 
-#include <stddef.h>
-
-#include <windows.h>
-#include "ECBase/ECDynArray.h"
-
 extern const unsigned char DAT_00AF0460;
-
-#include "ATL/CW2AEX.h"
-#include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/AccountService.h"
-#include "Fesl/UserManagerImpl.h"
-#include "Fesl/FeslUnknown_0041E270.h"
-#include "TransactorImpl.h"
-#include "Fesl/DomainPartition.h"
-#include <stdlib.h>
-#include <string>
 
 // Natural COMDAT instantiated by LockerManager::Connect (true GOG winner is OnlineFeatures.cpp at 0x00479760;
 // kept annotated here until tools/daodb.py allows CW2AEX vs DAOAddressLibrary typo CA2WEX at 0x00479760).
 // FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
-
-
-
 
 // FUNCTION: 0x004911E0
 LockerUploadRequest::LockerUploadRequest(const LockerUploadRequest &other)
@@ -1347,16 +1338,12 @@ class PopupStorage
     }
 };
 
-
-
-
 namespace DirtySDK
 {
 struct LockerFile;
 
 LockerApiRef *FUN_00A1D750(const char *name, void(__cdecl *callback)(LockerApiRef *, int, LockerFile *, void *),
                            void *userdata);
-
 
 } // namespace DirtySDK
 // FUNCTION: 0x00496F90

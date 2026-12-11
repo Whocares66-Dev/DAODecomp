@@ -5,15 +5,6 @@
 #include "IRoomLayout.h"
 #include "ECBase/ECString.h"
 #include "CCAreaPathing.h"
-
-class CCCreature;
-
-template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
-    __pragma(inline_depth()) return n;
-}
-
 #include <math.h>
 #include <new>
 #include <xmmintrin.h>
@@ -36,6 +27,14 @@ template <class T> static inline typename std::vector<T>::size_type CallVectorSi
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "CWalkHitInfo.h"
+
+class CCCreature;
+
+template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
+    __pragma(inline_depth()) return n;
+}
 
 void __cdecl _invalid_parameter_noinfo();
 // CCAreaPathing constants in .rdata (0x00B1B7B4..0x00B1B7BF; 0x00B1B7B0 1e-6f is already in non-COMDAT .rdata).

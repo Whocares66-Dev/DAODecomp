@@ -24,12 +24,7 @@
 #include <math.h>
 #pragma intrinsic(sqrt)
 
-static inline float StoreCost(float *out, float value)
-{
-    *out = value;
-    return value;
-}
-
+// These five constants precede Math::EPSILON (0x00B03B94) in GOG.
 static const float s_updateRate = 3.0f;
 static const float s_bandHysteresis = 0.5f;
 static const float s_humanRadius = 0.7f;
@@ -38,6 +33,12 @@ static const float s_defaultShowDistance = 60.0f;
 
 #include "Math/MathEpsilon.h"
 #include "Math/Vector3f.h"
+
+static inline float StoreCost(float *out, float value)
+{
+    *out = value;
+    return value;
+}
 
 const int g_modelLodOrder[4][4] = {
     {0, 1, 2, 3},

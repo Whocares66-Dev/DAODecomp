@@ -9,6 +9,16 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Math/Math.h"
 #include "Math_FloatsToHalfFloats.h"
+#include "Gff4/FlatListRef.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "Online/NameValueMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include <dao_x87.h>
+#include <math.h>
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Resources.h"
+#include "GraphicsStructures/MeshBuilderXML2.h"
+#include "WideStringStream.h"
 
 static inline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
 {
@@ -19,11 +29,6 @@ static inline void SetByteById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigne
 {
     r.SetByteField(r.GetTemplateView(&tv)->FindFieldById(id), &val);
 }
-
-#include "Gff4/FlatListRef.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
-#include "Online/NameValueMap.h"
-#include "ECBase/ECStringHashParams.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
@@ -139,13 +144,6 @@ namespace
 
 }
 
-#include <dao_x87.h>
-#include <math.h>
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "Resources.h"
-
-#include "GraphicsStructures/MeshBuilderXML2.h"
-
 int g_meshVertexDeclaratorTemplate = 0;
 
 int g_meshChunkBoundsTemplate = 0;
@@ -153,8 +151,6 @@ int g_meshChunkBoundsTemplate = 0;
 int g_meshChunkTemplate = 0;
 
 static int s_additionalStreamTemplate = 0;
-
-#include "WideStringStream.h"
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
 // External COMDATs owned by EclipseGame_Main.cpp, WideStringStream.cpp, ScaleformAtlasReader.cpp,

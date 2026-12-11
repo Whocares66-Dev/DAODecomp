@@ -13,6 +13,7 @@
 #include "EclipseGame.h"
 #include "Destroyer/DestroyerHelper.h"
 #include "CooldownEntry.h"
+#include "DeletingMap.h"
 
 using ECBase::ECString;
 
@@ -51,7 +52,6 @@ static inline const wchar_t &characterOrTerminator(const ECString &text, ECStrin
 
 int GetAbilityType(unsigned int abilityId, int flag);
 
-#include "DeletingMap.h"
 class CCCreature;
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);

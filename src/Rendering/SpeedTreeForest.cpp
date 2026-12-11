@@ -23,66 +23,9 @@ extern const float kSpeedTreeLodHalfFactor = 0.5f; // 0x00AF6E44
 #include "Physics/BoxShapePrototype.h"
 #include "CSpeedWind.h"
 #include "Eclipse/IGraphicsInternal.h"
-
-extern float g_treeLodDistances;
-
-extern float g_treeLodDistance1;
-
-extern float g_treeLodDistance2;
-
-extern float g_treeLodDistance3;
-
-namespace Math
-{
-float __cdecl FastSqrt(float x);
-
-__forceinline Vector4f operator-(const Vector4f &a, const Vector4f &b)
-{
-    Vector4f r;
-    r.v = _mm_sub_ps(a.v, b.v);
-    return r;
-}
-
-__forceinline Vector4f operator+(const Vector4f &a, const Vector4f &b)
-{
-    Vector4f r;
-    r.v = _mm_add_ps(a.v, b.v);
-    return r;
-}
-
-__forceinline Vector4f operator*(const Vector4f &a, double s)
-{
-    Vector4f r;
-    r.x = a.x * s;
-    r.y = a.y * s;
-    r.z = a.z * s;
-    return r;
-}
-
-__forceinline Vector4f operator*(const Vector4f &a, float s)
-{
-    Vector4f r;
-    r.x = s * a.x;
-    r.y = s * a.y;
-    r.z = s * a.z;
-    return r;
-}
-
-} // namespace Math
-extern "C"
-{
-    __int64 __cdecl _time64(__int64 *timer);
-
-    void __cdecl srand(unsigned int seed);
-
-    int __cdecl rand();
-}
 #include "VC8StringOperations.h"
 #include <vector>
 #include "Graphics/MaterialTextureDeclaration.h"
-
-// The executable calls this VC8 vector member out of line.
-
 #include "CClientExoApp.h"
 #include "CSpeedTreeRT.h"
 #include "ECSpeedTreeAllocator.h"
@@ -147,6 +90,67 @@ extern "C"
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
+#include "Angle.h"
+#include "dao_x87.h"
+#include "Math/SineFade.h"
+#include "Physics/ISimulatable.h"
+#include "CInstancePhysicsNode.h"
+#include <fmod.hpp>
+#include "ECMemory/Pools.h"
+
+extern float g_treeLodDistances;
+
+extern float g_treeLodDistance1;
+
+extern float g_treeLodDistance2;
+
+extern float g_treeLodDistance3;
+
+namespace Math
+{
+float __cdecl FastSqrt(float x);
+
+__forceinline Vector4f operator-(const Vector4f &a, const Vector4f &b)
+{
+    Vector4f r;
+    r.v = _mm_sub_ps(a.v, b.v);
+    return r;
+}
+
+__forceinline Vector4f operator+(const Vector4f &a, const Vector4f &b)
+{
+    Vector4f r;
+    r.v = _mm_add_ps(a.v, b.v);
+    return r;
+}
+
+__forceinline Vector4f operator*(const Vector4f &a, double s)
+{
+    Vector4f r;
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
+
+__forceinline Vector4f operator*(const Vector4f &a, float s)
+{
+    Vector4f r;
+    r.x = s * a.x;
+    r.y = s * a.y;
+    r.z = s * a.z;
+    return r;
+}
+
+} // namespace Math
+extern "C"
+{
+    __int64 __cdecl _time64(__int64 *timer);
+
+    void __cdecl srand(unsigned int seed);
+
+    int __cdecl rand();
+}
 
 extern ECSpeedTreeAllocator g_speedTreeAllocator; // 0x00BF7460
 
@@ -267,10 +271,6 @@ extern unsigned char g_depthPassColorWrite;
 
 extern bool g_shadowPartitionActive;
 
-#include "Angle.h"
-#include "dao_x87.h"
-#include "Math/SineFade.h"
-
 // From src/Core/0x004CB490_Math_ReciprocalNR.cpp
 
 namespace Math
@@ -296,15 +296,10 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 
 float g_debugSpeedTreeWorldTime;
 
-#include "Physics/ISimulatable.h"
-
 void operator delete(void *) throw();
 
 using namespace SpeedTree;
 
-#include "CInstancePhysicsNode.h"
-#include <fmod.hpp>
-#include "ECMemory/Pools.h"
 namespace Graphics
 {
 class IWindProxy;

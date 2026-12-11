@@ -14,25 +14,6 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-
-extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
-
-typedef GraphicsStructures::Morph::NodeMap::Base MorphNodeMap;
-
-extern ECBase::ECString g_morphNameAttribute;
-
-extern ECBase::ECString g_morphBuilderMorExtension;
-
-namespace GraphicsStructures
-{
-// These two inlined calls preserve VC8's string-temporary layout and push_back
-// argument order in both name-list loops.
-
-}
-
-// Kept first. MorphNodeXMLBuilder::ReadNode (0x00588A60) passes VertexElement's constructor to the array-new helper,
-// and VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64. With nothing
-// before this line it is always 32, whatever the other headers declare.
 #include "GraphicsStructures/VertexElement.h"
 #include "Graphics/MaterialObject.h"
 #include "Math/Vector4f.h"
@@ -53,6 +34,37 @@ namespace GraphicsStructures
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <limits>
+#include <string.h>
+#include "Math/PointUA4f.h"
+#include "Endian.h"
+#include "Gff4/Template.h"
+#include "Gff4/FlatFile.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Block.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/File.h"
+#include "Gff4/RootedFile.h"
+#include "StringTable.h"
+#include "Gff4/FieldIds.h"
+#include "LocString.h"
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <xmmintrin.h>
+
+extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+typedef GraphicsStructures::Morph::NodeMap::Base MorphNodeMap;
+
+extern ECBase::ECString g_morphNameAttribute;
+
+extern ECBase::ECString g_morphBuilderMorExtension;
+
+namespace GraphicsStructures
+{
+// These two inlined calls preserve VC8's string-temporary layout and push_back
+// argument order in both name-list loops.
+
+}
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
@@ -87,23 +99,6 @@ namespace GraphicsStructures
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 }
-
-#include <string.h>
-#include "Math/PointUA4f.h"
-#include "Endian.h"
-#include "Gff4/Template.h"
-#include "Gff4/FlatFile.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Block.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/File.h"
-#include "Gff4/RootedFile.h"
-#include "StringTable.h"
-#include "Gff4/FieldIds.h"
-#include "LocString.h"
-#include "Gff4/ValueRef.h"
-#include <string>
-#include <xmmintrin.h>
 
 typedef std::wstring WideString;
 

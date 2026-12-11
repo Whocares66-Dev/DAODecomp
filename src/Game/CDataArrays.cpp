@@ -20,6 +20,15 @@
 #ifdef GetObject
 #undef GetObject
 #endif
+#include "TintBlock.h"
+#include "Gff4/Block.h"
+#include "Gff4/Field.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
+#include "LocString.h"
+#include <string.h>
+#include <xmmintrin.h>
 
 using ECBase::ECDynArray;
 
@@ -51,16 +60,6 @@ template <class T> __forceinline T &ArrayElement(ECDynArray<T> *array, unsigned 
 }
 
 } // namespace
-
-#include "TintBlock.h"
-#include "Gff4/Block.h"
-#include "Gff4/Field.h"
-#include "Gff4/File.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/TypeWord.h"
-#include "LocString.h"
-#include <string.h>
-#include <xmmintrin.h>
 
 // FUNCTION: 0x00A59E10
 CDataArrays::CDataArrays()

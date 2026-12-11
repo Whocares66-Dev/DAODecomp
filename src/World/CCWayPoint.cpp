@@ -11,16 +11,6 @@
 #include "CRules.h"
 #include "MapNoteList.h"
 #include "Gff4/BlockRef.h"
-
-extern CRules *g_rules;
-
-extern ECBase::ECString g_emptyString;
-
-static inline void SetString(Gff4::BlockRef &block, unsigned int id, const ECBase::ECString &value)
-{
-    block.SetStringById(id, const_cast<ECBase::ECString *>(&value));
-}
-
 #include "SmartData/TokenManager.h"
 #include "SaveSchema.h"
 #include "CCCreatureStats.h"
@@ -34,6 +24,15 @@ static inline void SetString(Gff4::BlockRef &block, unsigned int id, const ECBas
 #include "ListItemLocation.h"
 #include "PartyTactics.h"
 #include "SaveGame.h"
+
+extern CRules *g_rules;
+
+extern ECBase::ECString g_emptyString;
+
+static inline void SetString(Gff4::BlockRef &block, unsigned int id, const ECBase::ECString &value)
+{
+    block.SetStringById(id, const_cast<ECBase::ECString *>(&value));
+}
 
 // FUNCTION: 0x007C3950
 void CCWayPoint::SetMapNoteText(ECBase::ECString arg)

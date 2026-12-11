@@ -51,6 +51,9 @@
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include "SpeedTree.h"
+#include "EC/RoomBounds.h"
+#include <new>
+#include "EC/RoomBoundsMap.h"
 
 template <> Map<int, int>::Tree::iterator Map<int, int>::Tree::find(const int &);
 
@@ -65,10 +68,6 @@ inline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned int i)
 }
 
 extern ECBase::ECString g_emptyString;
-
-#include "EC/RoomBounds.h"
-#include <new>
-#include "EC/RoomBoundsMap.h"
 
 // FUNCTION: 0x005CF920
 ECBase::ECString *EC::ChunkManager::GetTreeController(int index)
