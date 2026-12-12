@@ -6,11 +6,11 @@ namespace ECPrivate
 // Header of a pool block: the payload follows it and a Footer closes the block.
 struct Block
 {
-    // The 8 bytes closing a block: its size and tag
+    // The footer distinguishes the full block size from the number of payload bytes requested.
     struct Footer
     {
-        unsigned int size; // +0x0
-        unsigned int tag;  // +0x4
+        unsigned int size;          // +0x0
+        unsigned int requestedSize; // +0x4
     };
 
     unsigned int size;   // +0x0: total block size, including header and footer
@@ -32,13 +32,26 @@ struct Block
         flags = static_cast<unsigned char>(value);
     }
 
+    void Mark()
+    {
+        SetFlags(flags | Marked);
+    }
+    void ClearMark()
+    {
+        SetFlags(flags & ~Marked);
+    }
+
     static Block *FromPayload(void *payload)
     {
         return static_cast<Block *>(payload) - 1;
     }
-    void *Payload()
+    char *Payload()
     {
-        return this + 1;
+        return Bytes() + sizeof(*this);
+    }
+    static unsigned int RoundSize(unsigned int bytes)
+    {
+        return (bytes + 3) & ~3u;
     }
     static __int64 AlignmentMask(unsigned int shift)
     {
@@ -53,7 +66,7 @@ struct Block
     }
     void *AlignedPayload(unsigned int shift)
     {
-        void *payload = Payload();
+        char *payload = Payload();
         return AlignAddress(payload, AlignmentMask(shift));
     }
     void *AlignedPayload()
@@ -66,6 +79,13 @@ struct Block
     {
         const uintptr_t address = reinterpret_cast<uintptr_t>(this);
         return (mask - address - (sizeof(Block) - 1)) & mask;
+    }
+
+    unsigned int AvailableSize()
+    {
+        const void *aligned = AlignedPayload();
+        const Footer *end = EndFooter();
+        return OffsetTo(end) - OffsetTo(aligned);
     }
 
     // Byte addressing inside the arena
@@ -89,7 +109,7 @@ struct Block
     {
         return Plus(size)->PrecedingFooter();
     }
-    unsigned int OffsetTo(const void *p)
+    ptrdiff_t OffsetTo(const void *p)
     {
         return static_cast<const char *>(p) - Bytes();
     }

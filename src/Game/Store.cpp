@@ -63,37 +63,6 @@ Messages::ClassInfo Store::s_classInfo = {-1, 0};
 // Out-of-line VC8 template code the exe calls.
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-namespace
-{
-// The public handle exposes only the destructor slot; traversal goes through
-// the implementation interface.
-inline bool IteratorValid(const ItemIteratorHandle &it)
-{
-    ItemIteratorImpl *handle = it.handle;
-    return handle && handle->IsValidBool();
-}
-
-inline unsigned int ReadDword(Gff4::BlockRef *block, unsigned int id, unsigned int value)
-{
-    return block->GetRawDword(id, value);
-}
-
-__forceinline void Append(ECBase::ECDynArray<unsigned int> &vec, const unsigned int &value)
-{
-    if (vec.InlineSize() < vec.capacity())
-    {
-        unsigned int *last = vec.RawLast();
-        *last = value;
-        vec.RawLastRef() = last + 1;
-    }
-    else
-    {
-        vec.insert(vec.end(), value);
-    }
-}
-
-} // namespace
-
 // From src/Messaging/0x007EAF60_BuyItemMessage_Create.cpp
 // FUNCTION: 0x007EAF60
 Messages::Message *BuyItemMessage::Create()
@@ -290,7 +259,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
         InventoryFlagsGuard guard(2);
         void *defaultValue = 0;
         ResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef,
-                                                    *reinterpret_cast<const ECBase::ECString *>(&defaultValue)));
+                                                   *reinterpret_cast<const ECBase::ECString *>(&defaultValue)));
         result = LoadTemplate(&templateRef, true, 0);
         if (result != 0)
             result = LoadFromStruct(blockRef);
@@ -431,32 +400,25 @@ int Store::ReadFields(CResGFF *gff, unsigned int *structRef, unsigned int flags)
 }
 
 // FUNCTION: 0x007EC0B0
-int Store::LoadFromStruct(Gff4::BlockRef *saveStruct)
+int Store::LoadFromStruct(Gff4::BlockRef *block)
 {
-    register Gff4::BlockRef *block = saveStruct;
     if (block->block != 0)
     {
         CCObject::LoadFromStruct(block);
-        markDown.Set(ReadDword(block, Gff4::FieldId::SavegameStoreMarkDown, markDown.Get()));
-        markUp.Set(ReadDword(block, Gff4::FieldId::SavegameStoreMarkUp, markUp.Get()));
-        money = ReadDword(block, Gff4::FieldId::SavegameStoreGold, money);
-        maxBuyPrice = ReadDword(block, Gff4::FieldId::SavegameStoreMaxBuyPrice, maxBuyPrice);
+        const int down = block->GetRawDword(Gff4::FieldId::SavegameStoreMarkDown, markDown.Get());
+        markDown.Set(down);
+        const int up = block->GetRawDword(Gff4::FieldId::SavegameStoreMarkUp, markUp.Get());
+        markUp.Set(up);
+        money = block->GetRawDword(Gff4::FieldId::SavegameStoreGold, money);
+        maxBuyPrice = block->GetRawDword(Gff4::FieldId::SavegameStoreMaxBuyPrice, maxBuyPrice);
 
         Gff4::BlockRef notBuy;
         block->GetStructFieldRef(&notBuy, Gff4::FieldId::SavegameStoreWillNotBuy);
         if (notBuy.block != 0)
         {
-            register unsigned int i = 0;
-            unsigned int n = notBuy.GetListCount();
-            if (n > 0)
+            for (unsigned int i = 0; i < notBuy.GetListCount(); ++i)
             {
-                do
-                {
-                    unsigned int v = notBuy.GetListElementDword(i);
-                    willNotBuy.push_back(v);
-                    i = i + 1;
-                    n = notBuy.GetListCount();
-                } while (i < n);
+                willNotBuy.push_back(notBuy.GetListElementDword(i));
             }
         }
 
@@ -464,17 +426,9 @@ int Store::LoadFromStruct(Gff4::BlockRef *saveStruct)
         block->GetStructFieldRef(&onlyBuy, Gff4::FieldId::SavegameStoreWillOnlyBuy);
         if (onlyBuy.block != 0)
         {
-            unsigned int i = 0;
-            unsigned int n = onlyBuy.GetListCount();
-            if (n > 0)
+            for (unsigned int i = 0; i < onlyBuy.GetListCount(); ++i)
             {
-                do
-                {
-                    unsigned int v = onlyBuy.GetListElementDword(i);
-                    Append(willOnlyBuy, v);
-                    i = i + 1;
-                    n = onlyBuy.GetListCount();
-                } while (i < n);
+                willOnlyBuy.push_back(onlyBuy.GetListElementDword(i));
             }
         }
 
@@ -571,7 +525,7 @@ bool Store::HandleMessage(const ::SellItemMessage &message)
     ItemIteratorHandle it(location);
     for (;; IteratorNext(it))
     {
-        if (!IteratorValid(it))
+        if (!it.IsValid())
             return true;
         CCItem *current = IteratorCurrent(it);
         if (current->stackingGroupId.Get() == group)
@@ -591,7 +545,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
 {
     ECBase::ECDynArray<CCItem *> bought(0), sold(0);
     int total;
-    for (ItemIteratorHandle it(inventory.Get()); IteratorValid(it); IteratorNext(it))
+    for (ItemIteratorHandle it(inventory.Get()); it.IsValid(); IteratorNext(it))
     {
         if (IteratorCurrent(it)->storeFlag.Get() == 2)
         {
@@ -601,7 +555,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
         IteratorCurrent(it)->storeFlag.Set(0);
     }
     ItemLocation *container = g_clientExoApp->GetParty()->inventory;
-    for (ItemIteratorHandle it(container); IteratorValid(it); IteratorNext(it))
+    for (ItemIteratorHandle it(container); it.IsValid(); IteratorNext(it))
     {
         if (IteratorCurrent(it)->storeFlag.Get() == 1)
         {
@@ -731,7 +685,7 @@ bool Store::HandleMessage(const ::BuyItemMessage &message)
         ItemIteratorHandle it(inventory.Get());
         for (;; IteratorNext(it))
         {
-            if (!IteratorValid(it))
+            if (!it.IsValid())
                 break;
             CCItem *c = IteratorCurrent(it);
             if (c->stackingGroupId.Get() == group)
@@ -819,9 +773,9 @@ Store::Store()
 
     Store::RegisterClass();
 
-    MessageFactoryRegistry::Get()->RegisterText<BuyItemMessage>(L"BuyItemMessage");
-    MessageFactoryRegistry::Get()->RegisterText<SellItemMessage>(L"SellItemMessage");
-    MessageFactoryRegistry::Get()->RegisterText<CloseStoreMessage>(L"CloseStoreMessage");
+    RegisterMessageText<BuyItemMessage>(L"BuyItemMessage");
+    RegisterMessageText<SellItemMessage>(L"SellItemMessage");
+    RegisterMessageText<CloseStoreMessage>(L"CloseStoreMessage");
 }
 
 // Slots of Store's tables that the exe fills with shared trivial bodies.

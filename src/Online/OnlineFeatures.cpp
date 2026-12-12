@@ -134,12 +134,7 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 void FUN_00427E20();
 void FUN_0042EBD0();
 
-template <> inline OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n)
-{
-    if (this->RawFirst() && n < this->InlineSize())
-        return &CheckedAt(n);
-    return &s_default;
-}
+template OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int);
 
 // The section owns a list whose fallback is passed to its constructor by value.
 template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
@@ -159,36 +154,11 @@ enum FieldTypeCode
 {
     kFieldTypeUint8 = 0,
     kFieldTypeUint32 = 4,
+    kFieldTypeInt32 = 5,
     kFieldTypeString = 14
 };
 
 } // namespace
-
-namespace Gff4
-{
-ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset);
-
-struct SaveprofileTemplateArg
-{
-    Template *builder;
-};
-
-struct SaveprofileFileArg
-{
-    RootedFile *file;
-};
-
-int __fastcall DefineSaveprofileProfileStruct(OnlineFeatures *context, SaveprofileFileArg arg);
-
-int __fastcall DefineSaveprofileAchievementStruct(OnlineFeatures *context, SaveprofileFileArg arg);
-
-int __fastcall DefineSaveprofileAddinStruct(OnlineFeatures *context, SaveprofileFileArg arg);
-
-int __fastcall DefineSaveprofileAddinTokenStruct(OnlineFeatures *context, SaveprofileFileArg arg);
-
-int __fastcall DefineSaveprofileOfferStruct(OnlineFeatures *context, SaveprofileFileArg arg);
-
-} // namespace Gff4
 
 static inline Fesl::AchievementManager *GetProfileAchievementManager()
 {
@@ -272,6 +242,7 @@ enum TelemetryCategory
 
 enum TelemetryEvent
 {
+    TelemetryEventAchievement = 'ACHI',
     TelemetryEventGameVersion = 'GVER',
     TelemetryEventCpuSpeed = 'HCPU',
     TelemetryEventDirectXVersion = 'HDXV',
@@ -282,11 +253,6 @@ enum TelemetryEvent
     TelemetryEventLogout = 'LOGO',
     TelemetryEventLogin = 'LOGI',
 };
-
-// Fesl service interfaces used through virtual slots in OnlineFeatures.
-
-static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
-                                                               unsigned int i);
 
 } // namespace
 // FUNCTION: 0x00474290
@@ -336,12 +302,6 @@ void ReConnectMessage::InitType()
 {
     StaticClassInfo();
 }
-
-// The getter (0x00478290, one folded body) is out of line; defined after Update,
-// so Update calls it with the standard convention but knows it only reads.
-
-// Out of line in the exe for these elements (0x005B74E0, 0x00478240,
-// 0x004782A0).
 
 // FUNCTION: 0x00474500
 // Inline linkage keeps VC8 from propagating the callee's register usage into
@@ -497,8 +457,7 @@ void OnlineFeatures::OnAuthNotReady()
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x8fc, 0x2e,
-                       L"No auth ready.");
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x8fc, 0x2e, L"No auth ready.");
         }
     }
 }
@@ -648,7 +607,7 @@ ECBase::ECString OnlineFeatures::GetOnlineToken()
 }
 
 // FUNCTION: 0x00474DD0
-void OnlineFeatures::ApplyAddInChanges(int unused)
+void OnlineFeatures::ApplyAddInChanges(Gff4::BlockRef *)
 {
     EclipseGame *game = GetEclipseGame();
     AddInsManager *mgr = game->GetAddInManager();
@@ -687,17 +646,19 @@ Messages::Message *__cdecl ReConnectMessage::Create()
 
 // FUNCTION: 0x00475360 std::_Allocate<OnlineFeatures::Achievement>
 
+namespace Gff4
+{
 // FUNCTION: 0x004753C0
-ECBase::ECString __cdecl Gff4::ReadChildString(Gff4::Block *block, unsigned int offset)
+ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset)
 {
     const Gff4::Block *local = 0;
-    const Gff4::Block *b = block;
-    if (b->FindChild(offset, &local))
+    if (block->FindChild(offset, &local))
     {
         return StringTable::GetStringAtOffset(const_cast<Gff4::Block *>(local), 0);
     }
     return ECBase::ECString();
 }
+} // namespace Gff4
 
 // FUNCTION: 0x00475410
 OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const OnlineFeatures::Achievement &src)
@@ -1373,19 +1334,14 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, const unsigned char &value)
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
-            return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) != 0)
-            return;
-        block->WriteByte(GetFieldOffset(field) + blockOffset, &value);
+        const unsigned int type = field->typeWord;
+        const bool isList = ((type >> 31) & 1) != 0;
+        const bool isReference = ((type >> 29) & 1) != 0;
+        const bool isStruct = ((type >> 30) & 1) != 0;
+        if (!isList && !isReference && !isStruct && (type & 0xffff) == kFieldTypeUint8)
+        {
+            block->WriteByte(GetFieldOffset(field) + blockOffset, &value);
+        }
     }
 }
 
@@ -1397,11 +1353,11 @@ inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, const int &value)
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        unsigned int w = field->typeWord;
-        bool neg = ((w >> 0x1f) & 1) != 0;
-        bool b29 = ((w >> 0x1d) & 1) != 0;
-        bool b30 = ((w >> 0x1e) & 1) != 0;
-        if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
+        const unsigned int type = field->typeWord;
+        const bool isList = ((type >> 31) & 1) != 0;
+        const bool isReference = ((type >> 29) & 1) != 0;
+        const bool isStruct = ((type >> 30) & 1) != 0;
+        if (!isList && !isReference && !isStruct && (type & 0xffff) == kFieldTypeInt32)
         {
             block->WriteUint32(GetFieldOffset(field) + blockOffset, reinterpret_cast<const unsigned int *>(&value));
         }
@@ -1416,17 +1372,11 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, const unsigned int &
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        unsigned int flags = field->typeWord;
-        unsigned char a = (unsigned char)(flags >> 31) & 1;
-        if (a)
-            return;
-        unsigned char b = (unsigned char)(flags >> 29) & 1;
-        if (b)
-            return;
-        unsigned char c = (unsigned char)(flags >> 30) & 1;
-        if (c)
-            return;
-        if ((flags & 0xffff) == 4)
+        const unsigned int type = field->typeWord;
+        const bool isList = ((type >> 31) & 1) != 0;
+        const bool isReference = ((type >> 29) & 1) != 0;
+        const bool isStruct = ((type >> 30) & 1) != 0;
+        if (!isList && !isReference && !isStruct && (type & 0xffff) == kFieldTypeUint32)
         {
             block->WriteUint32(GetFieldOffset(field) + blockOffset, &value);
         }
@@ -1441,23 +1391,6 @@ ECBase::ECString Gff4::Block::ReadStringChecked(unsigned int offset, TypeWord ty
         return ReadChildString(this, offset);
     }
     return ECBase::ECString();
-}
-
-static __forceinline void ReportLoginError(int error, OnlineFeatures *self)
-{
-    if (g_clientExoApp != 0)
-    {
-        IGUISystem *gs = g_clientExoApp->guiSystem;
-        if (gs != 0)
-        {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
-            if (login != 0)
-            {
-                login->ShowErrorResult(error, 0, 0);
-            }
-        }
-    }
-    ECBase::ECString text = self->GetFeslErrorText(error, 0, 0);
 }
 
 // FUNCTION: 0x004785A0 Messages::Private::MemberFunctionMessageHandler<OnlineFeatures,ReConnectMessage>::Handle
@@ -1591,7 +1524,19 @@ void OnlineFeatures::OnTermsOfServiceError(int code)
 // FUNCTION: 0x00478DF0
 void OnlineFeatures::OnLoginError(int code)
 {
-    ReportLoginError(code, this);
+    if (g_clientExoApp != 0)
+    {
+        IGUISystem *gs = g_clientExoApp->guiSystem;
+        if (gs != 0)
+        {
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
+            if (login != 0)
+            {
+                login->ShowErrorResult(code, 0, 0);
+            }
+        }
+    }
+    ECBase::ECString text = GetFeslErrorText(code, 0, 0);
 }
 
 // FUNCTION: 0x00478E60
@@ -1638,8 +1583,7 @@ void OnlineFeatures::LogError(int code, int count, const Fesl::FieldError *error
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e,
-                       L"Plasma: %s", text.c_str());
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e, L"Plasma: %s", text.c_str());
         }
     }
 }
@@ -1658,11 +1602,10 @@ void OnlineFeatures::HandleContentInstallerComplete(ECBase::ECString *uid, int e
         bool bVar1 = IsLogSuppressed();
         if (!bVar1)
         {
-            void *eng = EngineServices::Get();
+            EngineServices *eng = EngineServices::Get();
             if (eng != 0)
             {
-                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e,
-                           msg.c_str());
+                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e, msg.c_str());
             }
         }
     }
@@ -1851,18 +1794,6 @@ unsigned char Gff4::Block::ReadByteChecked(unsigned int offset, TypeWord typeWor
 
 // FUNCTION: 0x00479D10 std::fill<OnlineFeatures::Achievement*,OnlineFeatures::Achievement>
 
-namespace
-{
-static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
-                                                               unsigned int i)
-{
-    if (!arr.RawFirst() || !(i < arr.InlineSize()))
-        return &ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
-    OnlineFeatures::Achievement **p = &arr.RawFirstRef();
-    return &(*p)[i];
-}
-
-} // namespace
 // FUNCTION: 0x00479D40 std::_Uninit_fill_n<OnlineRec84*,unsigned int,OnlineRec84>
 
 // FUNCTION: 0x00479D80 std::_Uninit_copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
@@ -1904,15 +1835,15 @@ void OnlineFeatures::ResetAchievements()
     int zero = 0;
     for (unsigned int n = 0; n < vec6EF0.InlineSize(); ++n)
     {
-        Achievement *e = AchievementAtInline(vec6EF0, n);
+        Achievement *e = vec6EF0.GetOrDefault(n);
         e->isNew = (unsigned char)zero;
-        e = AchievementAtInline(vec6EF0, n);
+        e = vec6EF0.GetOrDefault(n);
         e->isOnline = (unsigned char)zero;
-        e = AchievementAtInline(vec6EF0, n);
+        e = vec6EF0.GetOrDefault(n);
         e->isUnlocked = (unsigned char)zero;
-        e = AchievementAtInline(vec6EF0, n);
+        e = vec6EF0.GetOrDefault(n);
         e->currentCount = zero;
-        e = AchievementAtInline(vec6EF0, n);
+        e = vec6EF0.GetOrDefault(n);
         e->strD4.Assign(L"");
     }
 }
@@ -1962,8 +1893,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
     connectAttempts = 0;
     if (!IsLogSuppressed() && EngineServices::Get())
     {
-        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x920, 0x2e,
-                   L"Connection failed.");
+        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x920, 0x2e, L"Connection failed.");
     }
 }
 
@@ -2307,33 +2237,13 @@ bool OnlineFeatures::RemoveCurrentAccountProfile()
 
 namespace
 {
-class ProfileFieldText
-{
-  public:
-    ProfileFieldText(const wchar_t *value)
-    {
-        get().ECString::ECString(value);
-    }
-    ~ProfileFieldText() throw()
-    {
-        get().~ECString();
-    }
-    ECBase::ECString &get()
-    {
-        return *reinterpret_cast<ECBase::ECString *>(storage);
-    }
-
-  private:
-    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
-};
-
 class WriteStringField
 {
   public:
-    ProfileFieldText text;
+    ECBase::ECString text;
     __forceinline WriteStringField(Gff4::BlockRef &block, unsigned int id) : text(L"")
     {
-        block.SetStringById(id, &text.get());
+        block.SetStringById(id, &text);
     }
     ~WriteStringField() throw()
     {
@@ -2377,9 +2287,7 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
                 if (rec.block)
                 {
                     rec.SetStringById(Gff4::FieldId::SaveprofileContentName, &(*mgr)[i].w1c);
-                    {
-                        WriteEmptyFields fields(rec);
-                    }
+                    (void)WriteEmptyFields(rec);
                     unsigned char a = static_cast<unsigned char>((*mgr)[i].enabled);
                     rec.SetUInt8(Gff4::FieldId::SaveprofileContentEnabled, a);
                     a = (*mgr)[i].b174;
@@ -2408,8 +2316,7 @@ void OnlineFeatures::SaveProfileOfferList(Gff4::BlockRef *root)
         list.GetStructListElement(&entry, index);
         if (entry.block)
         {
-            entry.SetStringById(Gff4::FieldId::SaveprofileContentName,
-                                &offers->At(index)->w38);
+            entry.SetStringById(Gff4::FieldId::SaveprofileContentName, &offers->At(index)->w38);
             unsigned char seen = offers->At(index)->hasBeenSeen;
             entry.SetUInt8(Gff4::FieldId::SaveprofileContentShown, seen);
         }
@@ -2542,16 +2449,6 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
 namespace
 {
 
-static inline void CopyNarrowText(char *dst, const char *src)
-{
-    char c;
-    do
-    {
-        c = *src++;
-        *dst++ = c;
-    } while (c);
-}
-
 struct AchievementLess
 {
     bool operator()(OnlineFeatures::Achievement *a, OnlineFeatures::Achievement *b) const
@@ -2680,7 +2577,7 @@ unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &na
             {
                 ECBase::ECString text;
                 ECBase::ECString::Format(&text, L"%d", vec6EF0[i].id);
-                SendOnlineTelemetry('GAME', 'ACHI', &text, 0);
+                SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventAchievement, &text, 0);
             }
             return sent;
         }
@@ -2708,7 +2605,7 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
             {
                 ECBase::ECString text;
                 ECBase::ECString::Format(&text, L"%d", vec6EF0.At(index)->id);
-                SendOnlineTelemetry('GAME', 'ACHI', &text, 0);
+                SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventAchievement, &text, 0);
             }
             return sent;
         }
@@ -2749,8 +2646,7 @@ void OnlineFeatures::MergeOnlineAchievements()
                     }
                     Fesl::FeslDateTime *date = award->GetDate();
                     if (date && date->year > 1970)
-                        DateTimeLocalization::FormatDate(date->ToTime64(),
-                                                         &vec6EF0.At(i)->strD4);
+                        DateTimeLocalization::FormatDate(date->ToTime64(), &vec6EF0.At(i)->strD4);
                 }
             }
         }
@@ -2802,7 +2698,7 @@ void OnlineFeatures::SyncAchievementsFromAwards()
         {
             for (unsigned i = 0; i < vec6EF0.InlineSize(); ++i)
             {
-                Fesl::AchievementGroup *x = store->PrimarySlot28(AchievementAtInline(vec6EF0, i)->str1C.ToNarrow().c_str());
+                Fesl::AchievementGroup *x = store->PrimarySlot28(vec6EF0.GetOrDefault(i)->str1C.ToNarrow().c_str());
                 if (x)
                 {
                     Fesl::AchievementGrantList *y = x->vf0C();
@@ -2815,8 +2711,7 @@ void OnlineFeatures::SyncAchievementsFromAwards()
                             vec6EF0.At(i)->isUnlocked = v;
                             Fesl::FeslDateTime *r = z->GetDate();
                             if (r && r->year > 0x7b2)
-                                DateTimeLocalization::FormatDate(r->ToTime64(),
-                                                                 &vec6EF0.At(i)->strD4);
+                                DateTimeLocalization::FormatDate(r->ToTime64(), &vec6EF0.At(i)->strD4);
                         }
                     }
                 }
@@ -2960,11 +2855,9 @@ bool OnlineFeatures::ForScript_IncrementAchievementCountByID(unsigned int index,
         {
             unsigned char locked = arr->At(index)->isUnlocked;
             arr->At(index)->currentCount += inc;
-            if (static_cast<int>(arr->At(index)->currentCount) >=
-                arr->At(index)->requiredCount)
+            if (static_cast<int>(arr->At(index)->currentCount) >= arr->At(index)->requiredCount)
             {
-                arr->At(index)->currentCount =
-                    arr->At(index)->requiredCount;
+                arr->At(index)->currentCount = arr->At(index)->requiredCount;
                 if (!locked)
                 {
                     UnlockAchievementByIndex(index);
@@ -3178,7 +3071,10 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             text = text.Left(0xff);
         }
         update.owner =
-            Fesl::StatOwner(static_cast<Fesl::UserInfo *>(static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())->GetUnk88(), 1);
+            Fesl::StatOwner(static_cast<Fesl::UserInfo *>(
+                                static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
+                                ->GetUnk88(),
+                            1);
         update.count = 1;
         ATL::CW2AEX<128> narrowName(name.c_str());
         ATL::CW2AEX<128> narrowText(text.c_str());
@@ -3390,15 +3286,14 @@ void OnlineFeatures::OnLoginFailed(int code, int count, const Fesl::FieldError *
 }
 
 // FUNCTION: 0x00481030
-unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, int a2)
+unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, const ECBase::ECString *)
 {
     if (file->handle != INVALID_HANDLE_VALUE)
     {
         Gff4::RootedFile *old = file6F10;
         if (old != 0)
         {
-            old->~RootedFile();
-            ::operator delete(old);
+            delete old;
             file6F10 = 0;
         }
         unsigned int size = file->Size();
@@ -3416,8 +3311,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, in
                 Gff4::RootedFile *old = file6F10;
                 if (old)
                 {
-                    old->~RootedFile();
-                    ::operator delete(old);
+                    delete old;
                     file6F10 = 0;
                 }
                 return 0;
@@ -3427,8 +3321,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, in
                 Gff4::RootedFile *old = file6F10;
                 if (old)
                 {
-                    old->~RootedFile();
-                    ::operator delete(old);
+                    delete old;
                     file6F10 = 0;
                 }
                 return 0;
@@ -3462,7 +3355,7 @@ bool OnlineFeatures::LoadProfile()
     path = ECFileAccess::Aliases::Get()->Path(path);
     {
         ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
-        if (!LoadProfileFile(&file, (int)&path))
+        if (!LoadProfileFile(&file, &path))
         {
             if (!IsLogSuppressed() && EngineServices::Get())
             {
@@ -3565,7 +3458,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                     strB = *name;
                     found = 1;
                 }
-                ApplyAddInChanges((int)&entry);
+                ApplyAddInChanges(&entry);
             }
         }
         if (found == 1)
@@ -3590,8 +3483,9 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
                             static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
                             ->GetUnk88();
         owner.type = 1;
-        CopyNarrowText(buf, name.ToNarrow().c_str());
-        static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())->GetStats(p6D0C, &owner, &keys, 1, flags, 0);
+        strcpy(buf, name.ToNarrow().c_str());
+        static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
+            ->GetStats(p6D0C, &owner, &keys, 1, flags, 0);
         if (p6D0C->HasError() != 1 && p6D0C->GetStatus() == FeslSuccess)
         {
             static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
@@ -3969,8 +3863,7 @@ void OnlineFeatures::OnConnectionLost(int code)
     }
     if (!IsLogSuppressed() && EngineServices::Get() != 0)
     {
-        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x96c, 0x2e,
-                   L"Online connection lost.");
+        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x96c, 0x2e, L"Online connection lost.");
     }
 }
 
@@ -4008,8 +3901,7 @@ void OnlineFeatures::OnConnectionClosed()
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x99e, 0x2e,
-                       L"Online connection closed.");
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x99e, 0x2e, L"Online connection closed.");
         }
     }
 }
@@ -4104,8 +3996,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                      count, 400);
             msg.ToNarrow();
             if (!IsLogSuppressed() && EngineServices::Get())
-                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x13de, 0,
-                           msg.c_str());
+                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x13de, 0, msg.c_str());
             count = 400;
         }
         int id = -1, maxid = 0;
@@ -4127,8 +4018,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                          id, 400);
                 msg.ToNarrow();
                 if (!IsLogSuppressed() && EngineServices::Get())
-                    ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x13f4, 0x2e,
-                               msg.c_str());
+                    ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x13f4, 0x2e, msg.c_str());
             }
         }
         ECBase::ECDynArray<Achievement *> &list = vec6F00;
@@ -4202,8 +4092,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                         items.At(id)->tableFlag = 1;
                     else
                         items.At(id)->tableFlag = 0;
-                    if (!offlineAchievementsInitialized ||
-                        items.At(id)->requiredCount == -1)
+                    if (!offlineAchievementsInitialized || items.At(id)->requiredCount == -1)
                     {
                         items.At(id)->isUnlocked = 0;
                         items.At(id)->requiredCount = h;
@@ -4224,26 +4113,8 @@ void OnlineFeatures::InitializeOfflineAchievements()
     offlineAchievementsInitialized = 1;
 }
 
-namespace Gff4
-{
-void __fastcall DefineSaveprofileAddinStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                   SaveprofileFileArg file);
-void __fastcall DefineSaveprofileAddinTokenStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                        SaveprofileFileArg file);
-void __fastcall DefineSaveprofileOfferStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                   SaveprofileFileArg file);
-int __fastcall DefineSaveprofileProfileStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                    SaveprofileFileArg file);
-void __fastcall DefineSaveprofileAchievementStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                         SaveprofileFileArg file);
-} // namespace Gff4
-
 // FUNCTION: 0x00489200 ECBase::ECHashMap<ECBase::ECString,ECBase::ECString>::ECHashMap
 
-namespace
-{
-
-} // namespace
 // FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
 
 // FUNCTION: 0x004893B0
@@ -4272,11 +4143,6 @@ Online::HttpRequest::HttpRequest(unsigned type, bool withDefaults)
         AddDefaultParameters();
 }
 
-namespace Gff4
-{
-unsigned int GetPrimitiveSize(unsigned int type);
-
-} // namespace Gff4
 // FUNCTION: 0x004896D0
 void OnlineFeatures::Update()
 {
@@ -4816,8 +4682,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x8ec, 0x2e,
-                       L"Login successful.");
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x8ec, 0x2e, L"Login successful.");
         }
     }
 }
@@ -5089,10 +4954,9 @@ bool OnlineFeatures::SelectProfileForAccount()
 // FUNCTION: 0x00489E20
 bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
 {
-    Gff4::SaveprofileFileArg argument = {file};
-    unsigned int profile = Gff4::DefineSaveprofileProfileStruct(this, argument);
-    unsigned int addin = Gff4::DefineSaveprofileAddinStruct(this, argument);
-    unsigned int offer = Gff4::DefineSaveprofileOfferStruct(this, argument);
+    unsigned int profile = DefineSaveprofileProfileStruct(file);
+    unsigned int addin = DefineSaveprofileAddinStruct(file);
+    unsigned int offer = DefineSaveprofileOfferStruct(file);
     Gff4::Template t(0);
     AddField(t, Gff4::FieldId::SaveprofileLastUsedProfile, 0xe);
     AddField(t, Gff4::FieldId::SaveprofileBuildNumber, 5);
@@ -5105,16 +4969,15 @@ bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
 }
 
 // FUNCTION: 0x00489AE0
-int __fastcall Gff4::DefineSaveprofileProfileStruct(OnlineFeatures *context, SaveprofileFileArg arg)
+int OnlineFeatures::DefineSaveprofileProfileStruct(Gff4::RootedFile *file)
 {
-    unsigned int token = DefineSaveprofileAddinTokenStruct(context, arg);
-    unsigned int achievement = DefineSaveprofileAchievementStruct(context, arg);
-    Template t(0x464f5250);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileProfileStructFields(context, builderArg, arg);
+    unsigned int token = DefineSaveprofileAddinTokenStruct(file);
+    unsigned int achievement = DefineSaveprofileAchievementStruct(file);
+    Gff4::Template t(0x464f5250);
+    DefineSaveprofileProfileStructFields(&t, file);
     AddField(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
     AddField(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
-    return arg.file->AddTemplate(&t);
+    return file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x00489BC0
@@ -5145,7 +5008,7 @@ void OnlineFeatures::ProcessHttpResponses()
         {
             do
             {
-                OnlineRec24 *response = responses->At(idx);
+                OnlineRec24 *response = responses->GetOrDefault(idx);
                 if (response->id == HttpRequestServerStatus)
                 {
                     if (response->status == HTTP_STATUS_OK)
@@ -5170,7 +5033,7 @@ void OnlineFeatures::ProcessHttpResponses()
                                     pop.first.SetStringId(0x71df0);
                                     pop.showInputBox = false;
                                     pop.locs28[0].SetStringId(0x4f76b);
-                                    ((&pop.slots[0]))->Assign(L"GUI.DialogBoxClosed");
+                                    pop.slots[0].Assign(L"GUI.DialogBoxClosed");
                                     gui->ShowPopup(&pop);
                                 }
                             }
@@ -5207,99 +5070,82 @@ void OnlineFeatures::ProcessHttpResponses()
     }
 }
 
-namespace Gff4
-{
-// Retain the original nontrivial value-copy calling convention.
-
 // FUNCTION: 0x00488F80
-int __fastcall DefineSaveprofileAddinStruct(OnlineFeatures *context, SaveprofileFileArg arg)
+int OnlineFeatures::DefineSaveprofileAddinStruct(Gff4::RootedFile *file)
 {
-    Template t(0x4e494441);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAddinStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
+    Gff4::Template t(0x4e494441);
+    DefineSaveprofileAddinStructFields(&t, file);
+    return file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x00489020
-int __fastcall DefineSaveprofileAddinTokenStruct(OnlineFeatures *context, SaveprofileFileArg arg)
+int OnlineFeatures::DefineSaveprofileAddinTokenStruct(Gff4::RootedFile *file)
 {
-    Template t(0x54444441);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAddinTokenStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
+    Gff4::Template t(0x54444441);
+    DefineSaveprofileAddinTokenStructFields(&t, file);
+    return file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x004890C0
-int __fastcall DefineSaveprofileOfferStruct(OnlineFeatures *context, SaveprofileFileArg arg)
+int OnlineFeatures::DefineSaveprofileOfferStruct(Gff4::RootedFile *file)
 {
-    Template t(0x5246464f);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileOfferStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
+    Gff4::Template t(0x5246464f);
+    DefineSaveprofileOfferStructFields(&t, file);
+    return file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x00489160
-int __fastcall DefineSaveprofileAchievementStruct(OnlineFeatures *context, SaveprofileFileArg arg)
+int OnlineFeatures::DefineSaveprofileAchievementStruct(Gff4::RootedFile *file)
 {
-    Template t(0x56484341);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAchievementStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
+    Gff4::Template t(0x56484341);
+    DefineSaveprofileAchievementStructFields(&t, file);
+    return file->AddTemplate(&t);
 }
 
-} // namespace Gff4
-namespace Gff4
-{
 // FUNCTION: 0x00487570
-void __fastcall DefineSaveprofileAddinStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                   SaveprofileFileArg file)
+void OnlineFeatures::DefineSaveprofileAddinStructFields(Gff4::Template *builder, Gff4::RootedFile *file)
 {
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentUser, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentEnabled, Gff4::FieldType(kFieldTypeUint8));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
+    builder->AddField(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
+    builder->AddField(Gff4::FieldId::SaveprofileContentToken, Gff4::FieldType(kFieldTypeString));
+    builder->AddField(Gff4::FieldId::SaveprofileContentUser, Gff4::FieldType(kFieldTypeString));
+    builder->AddField(Gff4::FieldId::SaveprofileContentEnabled, Gff4::FieldType(kFieldTypeUint8));
+    builder->AddField(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
 }
 
 // FUNCTION: 0x004875F0
-void __fastcall DefineSaveprofileAddinTokenStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                        SaveprofileFileArg file)
+void OnlineFeatures::DefineSaveprofileAddinTokenStructFields(Gff4::Template *builder, Gff4::RootedFile *file)
 {
     Gff4::FieldType a(kFieldTypeString);
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, a);
+    builder->AddField(Gff4::FieldId::SaveprofileContentName, a);
     Gff4::FieldType b(kFieldTypeString);
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, b);
+    builder->AddField(Gff4::FieldId::SaveprofileContentToken, b);
 }
 
 // FUNCTION: 0x00487630
-void __fastcall DefineSaveprofileOfferStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                   SaveprofileFileArg file)
+void OnlineFeatures::DefineSaveprofileOfferStructFields(Gff4::Template *builder, Gff4::RootedFile *file)
 {
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, FieldType(kFieldTypeUint8));
+    builder->AddField(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
+    builder->AddField(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
 }
 
 // FUNCTION: 0x00487670
-int __fastcall DefineSaveprofileProfileStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                    SaveprofileFileArg file)
+int OnlineFeatures::DefineSaveprofileProfileStructFields(Gff4::Template *builder, Gff4::RootedFile *file)
 {
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileLocalAchievementData, Gff4::FieldType(0x80000000));
-    return file.file->AddTemplate(builder.builder);
+    builder->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
+    builder->AddField(Gff4::FieldId::SaveprofileLocalAchievementData, Gff4::FieldType(0x80000000));
+    return file->AddTemplate(builder);
 }
 
 // FUNCTION: 0x004876B0
-void __fastcall DefineSaveprofileAchievementStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
-                                                         SaveprofileFileArg file)
+void OnlineFeatures::DefineSaveprofileAchievementStructFields(Gff4::Template *builder, Gff4::RootedFile *file)
 {
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementID, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementNew, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementOnline, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementCount, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
+    builder->AddField(Gff4::FieldId::SaveprofileAchievementID, Gff4::FieldType(kFieldTypeUint32));
+    builder->AddField(Gff4::FieldId::SaveprofileAchievementNew, Gff4::FieldType(kFieldTypeUint32));
+    builder->AddField(Gff4::FieldId::SaveprofileAchievementOnline, Gff4::FieldType(kFieldTypeUint32));
+    builder->AddField(Gff4::FieldId::SaveprofileAchievementCount, Gff4::FieldType(kFieldTypeUint32));
+    builder->AddField(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
 }
 
-} // namespace Gff4
 // FUNCTION: 0x00487730
 void __cdecl OnlineFeatures::OnGameRecordCallback(void *packet, void *owner)
 {

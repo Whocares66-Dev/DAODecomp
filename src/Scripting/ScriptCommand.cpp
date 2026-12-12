@@ -25,7 +25,7 @@
 #include "Command.h"
 #include "CResGFF.h"
 #include "CGameEffect.h"
-#include <CNetLayer.h>
+#include "CNetLayer.h"
 #include <string.h>
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
@@ -227,7 +227,6 @@
 #include "Pathfinding/AreaGridMap.h"
 #include "ClientScriptCommand.h"
 #include "CastRecord.h"
-#include <LocString.h>
 #include "MovementController.h"
 #include "LockerUploadRequest.h"
 #include "GraphicsStructures/Array.h"
@@ -1167,8 +1166,6 @@ extern "C" void _ReadWriteBarrier(void);
 
 void ForScript_PreloadCharGen();
 
-extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
-
 extern CRules *g_rules;
 
 extern const bool DAT_00AF1111;
@@ -1326,8 +1323,6 @@ static __forceinline float ReadManaOrStaminaTotal(CreatureProperties &properties
     return 0.0f;
 }
 
-extern ECBase::ECString g_emptyString;
-
 namespace ECResMan
 {
 bool IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot);
@@ -1345,11 +1340,6 @@ static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
     return app->guiSystem;
 }
 
-// Save schema templates destroy the field array inline and call the vector
-// cleanup out of line.
-
-extern const double DAT_00ADE210;
-
 // StackPopEngineStructure writes a pointer through an untyped VM output slot.
 template <class T> static __forceinline void **StructureOut(T **out)
 {
@@ -1366,25 +1356,11 @@ static __forceinline const Vector3 *AsConstVector3(const Math::Vector4f *v)
     return reinterpret_cast<const Vector3 *>(v);
 }
 
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const unsigned char DAT_00B59407;
-
-extern unsigned char g_objectGlowEnabled;
-
 namespace Lod
 {
 unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
-
-extern LodManager g_lodManager;
-
-extern const unsigned char DAT_00B593FA;
-
-extern const unsigned char DAT_00B59402;
-
-extern const unsigned int DAT_00AF0468;
 
 Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
 
@@ -1400,10 +1376,6 @@ __forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned in
     return false;
 }
 
-extern const unsigned int DAT_00AF046C;
-
-void __cdecl Free(void *p);
-
 namespace
 {
 enum FieldTypeCode
@@ -1415,20 +1387,8 @@ enum FieldTypeCode
 
 } // namespace
 
-// The array has no destructor work beyond the vector's out-of-line cleanup.
-
-template <>
-inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
-    const throw()
-{
-    return this->value;
-}
-
-extern const unsigned int g_quickbarFieldIds[5];
-
-int GetAbilityType(unsigned int ability, int hint);
-
-static CreatureProperty *const s_nullProp = 0;
+template __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
+    const throw();
 
 // FUNCTION: 0x0064DBA0
 void Journal::SetStoryPlot(ECBase::ECString w0)
@@ -3327,11 +3287,8 @@ void CCModule::SetSharedChar2DAName(ECBase::ECString name)
 
 // The executor calls this checked float lookup at 0x00671E0D and 0x00671E82.
 // Its out-of-range result is the float array default at 0x00C34AA4.
-// FUNCTION: 0x00652550
-template <> inline __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const
-{
-    return index >= count ? &FixedArray<float>::s_default : static_cast<float *>(data) + index;
-}
+// FUNCTION: 0x00652550 FixedArray<float>::At
+template __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const;
 
 // From src/GUI/0x00652570_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
 // FUNCTION: 0x00652570
@@ -4684,9 +4641,6 @@ struct AngleObjectVectors
     Math::Vector4f pa;
     Math::Vector4f pb;
     Math::Vector4f dir;
-    __forceinline AngleObjectVectors()
-    {
-    }
 };
 
 // From src/Scripting/0x00655910_ScriptCommand_GETANGLEBETWEENOBJECTS.cpp
@@ -7346,9 +7300,6 @@ struct SafeLocationLocals
 {
     Math::Vector4f out;
     Math::Vector4f pos;
-    __forceinline SafeLocationLocals()
-    {
-    }
 };
 
 // From src/Scripting/0x0065AF40_ScriptCommand_ISLOCATIONSAFE.cpp
@@ -14680,7 +14631,7 @@ int ScriptCommand::SETQUICKSLOT(int, int argc)
     if (creature != 0)
     {
         ResRef r;
-        GetQuickslotStats(creature)->SetQuickslot(slot, ability, tag, *&r);
+        GetQuickslotStats(creature)->SetQuickslot(slot, ability, tag, r);
     }
     return 0;
 }
@@ -15815,9 +15766,9 @@ int ScriptCommand::SETWORLDMAPLOCATIONSTATUS(int argc, int argCount)
 // FUNCTION: 0x0066DD20 ECBase::ECDynArray<CreatureTreeEntry>::DataOrNull
 
 // FUNCTION: 0x0066DD60
-bool CCCreatureStats::HasActiveModalAbility(unsigned int ability)
+bool CCCreatureStats::HasActiveModalAbility(int ability)
 {
-    return activeModalAbilities.VectorContains(reinterpret_cast<const int &>(ability));
+    return activeModalAbilities.VectorContains(ability);
 }
 
 // From src/Scripting/0x0066DD80_ScriptCommand_ISMODALABILITYACTIVE.cpp
@@ -16671,16 +16622,6 @@ int ScriptCommand::CommandSheatheOrUnsheatheWeapons(int param_1, int argc)
     return 0;
 }
 
-struct CmdHolder
-{
-    Command *value;
-};
-
-static __forceinline CmdHolder EmptyCmdHolder()
-{
-    return CmdHolder();
-}
-
 // From src/Scripting/0x0066FC20_ScriptCommand_COMMANDPLAYANIMATION.cpp
 // FUNCTION: 0x0066FC20
 int ScriptCommand::COMMANDPLAYANIMATION(int, int argc)
@@ -16689,9 +16630,7 @@ int ScriptCommand::COMMANDPLAYANIMATION(int, int argc)
     int animation = 0;
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *handler = master->commandHandler;
-    Command *holder;
-    CmdHolder command = EmptyCmdHolder();
-    holder = command.value;
+    Command *command = 0;
     if (g_pVirtualMachine->StackPopInteger(&animation) == 0)
         return Scripting::VMError::StackUnderflow;
     int animationOption = 0;
@@ -16715,8 +16654,7 @@ int ScriptCommand::COMMANDPLAYANIMATION(int, int argc)
     }
     if (handler != 0)
     {
-        command.value = handler->NewCommand();
-        holder = command.value;
+        command = handler->NewCommand();
         CDataArrays *data = new CDataArrays();
         int flag = 0;
         if (useDefault == 0)
@@ -16725,12 +16663,12 @@ int ScriptCommand::COMMANDPLAYANIMATION(int, int argc)
         data->SetInteger(2, animationOption);
         data->SetInteger(7, flag);
         data->SetFlag(4, animationFlag);
-        command.value->SetType(0x0e);
-        command.value->data = data;
+        command->SetType(0x0e);
+        command->data = data;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, command.value) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, command) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommand(&holder);
+    ReleaseCommand(&command);
     return 0;
 }
 
@@ -16740,26 +16678,24 @@ int ScriptCommand::COMMANDWAIT(int, int)
 {
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *handler = master->commandHandler;
-    CmdHolder current = EmptyCmdHolder();
-    Command *saved = current.value;
+    Command *current = 0;
     float f;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return Scripting::VMError::StackUnderflow;
     if (handler != 0)
     {
-        current.value = handler->NewCommand();
-        saved = current.value;
+        current = handler->NewCommand();
         CDataArrays *data = new CDataArrays();
         if (f <= 0.0f)
             f = 0.0f;
         int ms = (int)(f * 1000.0);
         data->SetInteger(0, ms);
-        current.value->SetType(13);
-        current.value->data = data;
+        current->SetType(13);
+        current->data = data;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, current.value) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, current) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommand(&saved);
+    ReleaseCommand(&current);
     return 0;
 }
 
@@ -16773,24 +16709,20 @@ int ScriptCommand::COMMANDJUMPTOOBJECT(int, int)
         pool = master->commandHandler;
     }
     int obj;
-    CmdHolder current = EmptyCmdHolder();
-    Command *rel[1];
-    ScriptCommand *self = this;
-    rel[0] = current.value;
+    Command *current = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
     if (pool != 0)
     {
-        current.value = pool->NewCommand();
-        rel[0] = current.value;
+        current = pool->NewCommand();
         CDataArrays *arr = new CDataArrays();
         arr->SetObject(0, obj);
-        current.value->SetType(9);
-        current.value->data = arr;
+        current->SetType(9);
+        current->data = arr;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, current.value) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, current) == 0)
         return Scripting::VMError::StackOverflow;
-    self->ReleaseCommand(rel);
+    ReleaseCommand(&current);
     return 0;
 }
 
@@ -16945,12 +16877,6 @@ void AIMaster::AppendCommaText(const ECBase::ECString &text)
     {
         scriptNames = (scriptNames + text) + L',';
     }
-}
-
-namespace World_Update
-{
-extern const int s_phaseBudgetsMicroseconds[5];
-
 }
 
 static __forceinline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)

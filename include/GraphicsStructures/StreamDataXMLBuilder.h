@@ -6,11 +6,20 @@
 #include "GraphicsStructures/XMLBuilder.h"
 
 #include "Online/NameValueMap.h"
-namespace Graphics { class GraphicsDriver; }
-namespace ECBase { class ECString; }
+namespace Graphics
+{
+class GraphicsDriver;
+}
+namespace ECBase
+{
+class ECString;
+}
 
 namespace GraphicsStructures
 {
+int __cdecl ParseVertexElement(const wchar_t *text, int declType, void *out);
+int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out);
+
 class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLParser3000::XMLNodeBuilder
 {
   public:
@@ -42,12 +51,12 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual void SetPrimitiveType(int primitiveType); // new slot 19, matched, 0x00587260
     virtual int GetPrimitiveType();                   /* new slot 20, not yet matched */
     virtual char *TakeVertexData();                   // new slot 21, matched, 0x00587360
-    virtual char *GetVertexData();                    // new slot 22, matched, 0x004ECF70 (folded with G2DA::GetColumnCount)
-    virtual int GetDataSize();                        /* new slot 23, not yet matched */
-    virtual void AddDataSize(int bytes);              // new slot 24, matched, 0x00587370
-    virtual int GetUsage();                           /* new slot 25, not yet matched */
-    virtual void SetLooping();                        // new slot 26, matched, 0x00587270
-    virtual bool IsLooping();                         // new slot 27, matched, 0x00587380
+    virtual char *GetVertexData();       // new slot 22, matched, 0x004ECF70 (folded with G2DA::GetColumnCount)
+    virtual int GetDataSize();           /* new slot 23, not yet matched */
+    virtual void AddDataSize(int bytes); // new slot 24, matched, 0x00587370
+    virtual int GetUsage();              /* new slot 25, not yet matched */
+    virtual void SetLooping();           // new slot 26, matched, 0x00587270
+    virtual bool IsLooping();            // new slot 27, matched, 0x00587380
     virtual void SetFrequency(int value)
     {
         frequency = value;
@@ -73,29 +82,29 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     bool isIndexData; // +0x18 Semantic="Indices" (SetIsIndexData)
     bool hasSemantic; // +0x19 any other Semantic (SetHasSemantic)
     char unk1A, unk1B;
-    int usage;          // +0x1C ParseUsage(Semantic); SetUsage/GetUsage
-    int dataType;       // +0x20 ParseDataType(Type); SetDataType/GetDataType
-    int elementCount;   // +0x24 ElementCount; SetElementCount/GetElementCount
-    int stride;         // +0x28 vertex element size (Finish); SetStride/GetStride
-    char *vertexData;   // +0x2C the parsed buffer; TakeVertexData
-    int indexCount;     // +0x30 IndexCount; SetIndexCount/GetIndexCount
-    int indexType;      // +0x34 ParseIndexFormat(IndexType); SetIndexType/GetIndexType
-    int primitiveType;  // +0x38 ParsePrimitiveType(PrimitiveType)
-    int dataSize;       // +0x3C bytes parsed so far (AddDataSize)
-    wchar_t *text;      // +0x40 the element's character data (MeshBuilderXML2 appends)
-    int textLength;     // +0x44 characters in text
-    int textCapacity;   // +0x48 characters allocated for text
-    Graphics::GraphicsDriver * graphicsDevice; // +0x4C
-    bool isLooping;     // +0x50 Looping
-    char unk51;         // +0x51
-    char unk52;         // +0x52
-    char unk53;         // +0x53
-    int frequency;      // +0x54 Frequency
-    bool isInstanced;   // +0x58 Instance
-    char isEmpty;       // +0x59 Finish: no elements and no indices
-    char unk5A;         // +0x5A
-    char unk5B;         // +0x5B
-    int vertexCount;    // +0x5C the chunk's largest vertex element count; an index stream below 0x10000 goes 16-bit
-    char keepFormat;    // +0x60 nonzero: ChooseCompactFormat keeps the format
+    int usage;                                // +0x1C ParseUsage(Semantic); SetUsage/GetUsage
+    int dataType;                             // +0x20 ParseDataType(Type); SetDataType/GetDataType
+    int elementCount;                         // +0x24 ElementCount; SetElementCount/GetElementCount
+    int stride;                               // +0x28 vertex element size (Finish); SetStride/GetStride
+    char *vertexData;                         // +0x2C the parsed buffer; TakeVertexData
+    int indexCount;                           // +0x30 IndexCount; SetIndexCount/GetIndexCount
+    int indexType;                            // +0x34 ParseIndexFormat(IndexType); SetIndexType/GetIndexType
+    int primitiveType;                        // +0x38 ParsePrimitiveType(PrimitiveType)
+    int dataSize;                             // +0x3C bytes parsed so far (AddDataSize)
+    wchar_t *text;                            // +0x40 the element's character data (MeshBuilderXML2 appends)
+    int textLength;                           // +0x44 characters in text
+    int textCapacity;                         // +0x48 characters allocated for text
+    Graphics::GraphicsDriver *graphicsDevice; // +0x4C
+    bool isLooping;                           // +0x50 Looping
+    char unk51;                               // +0x51
+    char unk52;                               // +0x52
+    char unk53;                               // +0x53
+    int frequency;                            // +0x54 Frequency
+    bool isInstanced;                         // +0x58 Instance
+    char isEmpty;                             // +0x59 Finish: no elements and no indices
+    char unk5A;                               // +0x5A
+    char unk5B;                               // +0x5B
+    int vertexCount; // +0x5C the chunk's largest vertex element count; an index stream below 0x10000 goes 16-bit
+    char keepFormat; // +0x60 nonzero: ChooseCompactFormat keeps the format
 };
 } // namespace GraphicsStructures

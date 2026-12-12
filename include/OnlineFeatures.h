@@ -39,6 +39,7 @@ namespace Gff4
 {
 class BlockRef;
 class RootedFile;
+class Template;
 } // namespace Gff4
 
 // One queued game record in OnlineFeatures::vec6CE8 (0x84 bytes).
@@ -185,7 +186,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     ECBase::ECDynArray<Achievement *> *GetAchievementList(); // 0x00474C10
     bool CanShowOnlineScreen(int scene);                    // 0x00474C20
     ECBase::ECString GetOnlineToken();                      // 0x00474CE0
-    void ApplyAddInChanges(int unused);                     // 0x00474DD0
+    void ApplyAddInChanges(Gff4::BlockRef *entry);          // 0x00474DD0
     void SaveTermsOfService(char *text);                    // 0x00475A60
     ECBase::ECString GetFeslErrorText(int code, int count, const Fesl::FieldError *errors); // 0x00475BF0
     void FormatFeslResultError(Fesl::TxnPacket *result, int unused);             // 0x00477EB0
@@ -244,7 +245,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     bool ForScript_GetOnlineStatistic(ECBase::ECString name,
                                       int flags); // 0x00480980
     unsigned char LoadProfileFile(ECFileAccess::FileAccess *file,
-                                  int a2);                       // 0x00481030
+                                  const ECBase::ECString *path); // 0x00481030
     bool LoadProfile();                                          // 0x00481D30
     void Shutdown();                                             // 0x00486350
     void QueueGameRecord(void *first, void *second, int *value); // 0x00486640
@@ -258,6 +259,16 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void OnOfferBanned(void *offer);                       // 0x00455850 (Stub::NoOp_4)
     void RefreshEntitlements();                            // 0x005BDCF0 (folded no-op)
     void Update();                                         // 0x004896D0
+    void DefineSaveprofileAddinStructFields(Gff4::Template *builder, Gff4::RootedFile *file);       // 0x00487570
+    void DefineSaveprofileAddinTokenStructFields(Gff4::Template *builder, Gff4::RootedFile *file);  // 0x004875F0
+    void DefineSaveprofileOfferStructFields(Gff4::Template *builder, Gff4::RootedFile *file);       // 0x00487630
+    int DefineSaveprofileProfileStructFields(Gff4::Template *builder, Gff4::RootedFile *file);      // 0x00487670
+    void DefineSaveprofileAchievementStructFields(Gff4::Template *builder, Gff4::RootedFile *file); // 0x004876B0
+    int DefineSaveprofileAddinStruct(Gff4::RootedFile *file);                                       // 0x00488F80
+    int DefineSaveprofileAddinTokenStruct(Gff4::RootedFile *file);                                  // 0x00489020
+    int DefineSaveprofileOfferStruct(Gff4::RootedFile *file);                                       // 0x004890C0
+    int DefineSaveprofileAchievementStruct(Gff4::RootedFile *file);                                 // 0x00489160
+    int DefineSaveprofileProfileStruct(Gff4::RootedFile *file);                                     // 0x00489AE0
     bool DefineProfileFields(Gff4::RootedFile *file);      // 0x00489E20
     bool LoadOrCreateProfile();                            // 0x0048A030
     bool SelectProfileForAccount();                        // 0x0048A770

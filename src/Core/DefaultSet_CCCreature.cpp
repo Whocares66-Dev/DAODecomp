@@ -22,9 +22,7 @@ template DefaultSet<unsigned long>::DefaultSet(unsigned long);
 
 template DefaultSet<unsigned long>::~DefaultSet();
 
-// FUNCTION: 0x006B10B0 DefaultSet<int>::operator=
-template DefaultSet<int> &DefaultSet<int>::operator=(const DefaultSet<int> &);
-
+// FUNCTION: 0x006B10B0 DefaultSet<unsigned long>::operator=
 template DefaultSet<unsigned long> &DefaultSet<unsigned long>::operator=(const DefaultSet<unsigned long> &);
 
 template bool DefaultSet<unsigned long>::Contains(const unsigned long *);

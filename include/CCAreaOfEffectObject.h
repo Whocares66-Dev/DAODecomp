@@ -58,7 +58,7 @@ class CCAreaOfEffectObject : public CCObject
     unsigned char unk480[3];
     char shape;                   // +0x483
     void *stateBuffer2;           // +0x484
-    void *scene;                  // +0x488
+    Graphics::ISceneInstance *scene; // +0x488 (SetLocation copies CCArea::scene)
     unsigned short *stateAnimIds; // +0x48C
     StateAnimator *stateAnimator; // +0x490
     int stateAnimatorReady;       // +0x494

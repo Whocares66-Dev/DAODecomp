@@ -1158,14 +1158,20 @@ void CCPlaceable::ApplyWalkPatch(unsigned short param_1, int param_2)
     }
 }
 
+// RotateVector operates on xyz. Both patch routines use aligned vectors for the subsequent translation.
+static inline Math::Vector4f *RotatePatchPoint(Math::Vector4f &rotated, const Quaternion &rotation,
+                                               const Math::Vector4f &point)
+{
+    return Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(&point));
+}
+
 // FUNCTION: 0x0074DC40
 bool CCPlaceable::Covers(float *point)
 {
-    unsigned int count = static_cast<volatile unsigned int &>(walkPatches.count);
+    const unsigned int count = walkPatches.Size();
     if (state < count)
     {
-        Pathfinding::AreaGridEntry *const *slot = &static_cast<Pathfinding::AreaGridEntry **>(walkPatches.data)[state];
-        Pathfinding::AreaGridEntry *entry = *slot;
+        Pathfinding::AreaGridEntry *entry = walkPatches[state];
         if (entry)
         {
             Pathfinding::Grid *grid = entry->grid;
@@ -1184,30 +1190,29 @@ bool CCPlaceable::Covers(float *point)
                 const float half = grid->cellSize * 0.5f;
                 pts.At(0)->x -= half;
                 pts.At(0)->y -= half;
-                pts.At(1)->x += half;
+                float &x1 = pts.At(1)->x;
+                x1 += half;
                 pts.At(1)->y -= half;
                 float &x2 = pts.At(2)->x;
-                x2 = half + x2;
-                float &y = pts.At(2)->y;
-                y = y + half;
+                x2 += half;
+                float &y2 = pts.At(2)->y;
+                y2 += half;
                 pts.At(3)->x -= half;
                 float &y3 = pts.At(3)->y;
-                y3 = y3 + half;
+                y3 += half;
                 Quaternion rotation =
                     Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&orientation));
                 Math::Vector4f rotated;
-                Math::Vector4f *corner =
-                    Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(pts.At(0)));
+                Math::Vector4f *corner = RotatePatchPoint(rotated, rotation, *pts.At(0));
                 tmp.v = _mm_add_ps(corner->v, position.v);
                 pts.At(0)->v = tmp.v;
-                tmp.v = _mm_add_ps(
-                    Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(pts.At(1)))->v,
-                    position.v);
+                corner = RotatePatchPoint(rotated, rotation, *pts.At(1));
+                tmp.v = _mm_add_ps(corner->v, position.v);
                 pts.At(1)->v = tmp.v;
-                corner = Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(pts.At(2)));
+                corner = RotatePatchPoint(rotated, rotation, *pts.At(2));
                 tmp.v = _mm_add_ps(corner->v, position.v);
                 pts.At(2)->v = tmp.v;
-                corner = Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(pts.At(3)));
+                corner = RotatePatchPoint(rotated, rotation, *pts.At(3));
                 tmp.v = _mm_add_ps(corner->v, position.v);
                 pts.At(3)->v = tmp.v;
                 return Geometry::PointInPolygon2D(point, &pts);
@@ -1229,9 +1234,6 @@ static inline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *r
 struct PatchOtherCorners
 {
     Vector4f lowerRight, upperLeft;
-    PatchOtherCorners()
-    {
-    }
 };
 
 // FUNCTION: 0x0074DFB0
@@ -1279,16 +1281,11 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     center.DivideInPlace(2.0f);
     center.v = _mm_add_ps(center.v, lowerLeft.v);
 
-    Vector4f *rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&center));
-    center.v = TranslatePatchCenter(pos, rotated);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&lowerLeft));
-    lowerLeft.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.upperLeft));
-    otherCorners.upperLeft.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&upperRight));
-    upperRight.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.lowerRight));
-    otherCorners.lowerRight.v = _mm_add_ps(rotated->v, pos.v);
+    center.v = TranslatePatchCenter(pos, RotatePatchPoint(temp, q, center));
+    lowerLeft.v = _mm_add_ps(RotatePatchPoint(temp, q, lowerLeft)->v, pos.v);
+    otherCorners.upperLeft.v = _mm_add_ps(RotatePatchPoint(temp, q, otherCorners.upperLeft)->v, pos.v);
+    upperRight.v = _mm_add_ps(RotatePatchPoint(temp, q, upperRight)->v, pos.v);
+    otherCorners.lowerRight.v = _mm_add_ps(RotatePatchPoint(temp, q, otherCorners.lowerRight)->v, pos.v);
 
     bool hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &lowerLeft.x, &otherCorners.upperLeft.x, &out->x);
     if (!hit)
@@ -2019,6 +2016,17 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
     return false;
 }
 
+// These fields are saved with SetInt32. GetRawDword takes the member itself as the default (0x0074FF59).
+static inline void LoadOptionalInt(CCPlaceable &object, Gff4::BlockRef *save, Gff4::FieldId::Enum field,
+                                   int CCPlaceable::*member)
+{
+    if (save->HasField(field))
+    {
+        int &value = object.*member;
+        value = save->GetRawDword(field, reinterpret_cast<const unsigned int &>(value));
+    }
+}
+
 // FUNCTION: 0x0074FE30
 int CCPlaceable::LoadFromStruct(Gff4::BlockRef *save)
 {
@@ -2035,15 +2043,9 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *save)
             unsigned int id = lootableObjectId;
             lootableObjectId = save->GetRawDword(Gff4::FieldId::SavegameLootableObjectID, id);
         }
-        if (save->HasField(Gff4::FieldId::SavegameObjectRank))
-            treasureRank = save->GetRawDword(Gff4::FieldId::SavegameObjectRank,
-                                             reinterpret_cast<const unsigned int &>(treasureRank));
-        if (save->HasField(Gff4::FieldId::SavegameObjectPickLock))
-            pickLock = save->GetRawDword(Gff4::FieldId::SavegameObjectPickLock,
-                                         reinterpret_cast<const unsigned int &>(pickLock));
-        if (save->HasField(Gff4::FieldId::SavegameObjectTreasureGroup))
-            treasureCategory = save->GetRawDword(Gff4::FieldId::SavegameObjectTreasureGroup,
-                                                 reinterpret_cast<const unsigned int &>(treasureCategory));
+        LoadOptionalInt(*this, save, Gff4::FieldId::SavegameObjectRank, &CCPlaceable::treasureRank);
+        LoadOptionalInt(*this, save, Gff4::FieldId::SavegameObjectPickLock, &CCPlaceable::pickLock);
+        LoadOptionalInt(*this, save, Gff4::FieldId::SavegameObjectTreasureGroup, &CCPlaceable::treasureCategory);
         if (save->HasField(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType))
             bodyBagAppearanceType =
                 save->GetUInt16(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, bodyBagAppearanceType);
@@ -2057,12 +2059,8 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *save)
             trapDetected =
                 save->GetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, static_cast<unsigned char>(trapDetected));
         }
-        if (save->HasField(Gff4::FieldId::SavegameObjectDCDetectCheck))
-            trapDetection = save->GetRawDword(Gff4::FieldId::SavegameObjectDCDetectCheck,
-                                              reinterpret_cast<const unsigned int &>(trapDetection));
-        if (save->HasField(Gff4::FieldId::SavegameObjectDCDisarmCheck))
-            trapDisarm = save->GetRawDword(Gff4::FieldId::SavegameObjectDCDisarmCheck,
-                                           reinterpret_cast<const unsigned int &>(trapDisarm));
+        LoadOptionalInt(*this, save, Gff4::FieldId::SavegameObjectDCDetectCheck, &CCPlaceable::trapDetection);
+        LoadOptionalInt(*this, save, Gff4::FieldId::SavegameObjectDCDisarmCheck, &CCPlaceable::trapDisarm);
         bool keep = interactive;
         (*inventory.GetValueAddress())->LoadItemList(save, Gff4::FieldId::SavegameItems);
         interactive = keep;

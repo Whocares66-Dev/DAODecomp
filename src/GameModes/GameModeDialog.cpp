@@ -826,7 +826,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
             lineHasCut = true;
             lineCutscene->SetStageByTag(ECBase::ECString(conversation->GetLineStageName(line)));
             lineCutscene->Start();
-            lineCutscene->GetStageBounds(&boundsMin.x, &boundsMax.x);
+            lineCutscene->GetStageBounds(&boundsMin, &boundsMax);
             if (lineCutscene->playUntilVoCompletes && conversation->IsLineNoVOIngame(line))
                 lineTimer = s_noVoiceLineSeconds;
             else

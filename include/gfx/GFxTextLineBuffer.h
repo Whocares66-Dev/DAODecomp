@@ -15,6 +15,7 @@
 #include "GFxDrawingContext.h"
 #include "GFxGlyphParam.h"
 #include "Text/GFxTextHighlight.h"
+#include <stddef.h>
 
 struct GFxBatchPackage;
 class GFxFontCacheManagerImpl;
@@ -496,20 +497,20 @@ class GFxTextLineBuffer
         void UpdateDesc();
 
       public:
-        GlyphIterator(void *glyphsArg, UInt glyphsCountArg, GFxFormatDataEntry *fmtDataArg)
+        GlyphIterator(GlyphEntry *glyphsArg, UInt glyphsCountArg, GFxFormatDataEntry *fmtDataArg)
             : Color(0), OrigColor(0), UnderlineColor(0), UnderlineStyle(GFxTextHighlightInfo::Underline_None), Delta(0)
         {
-            pGlyphs = reinterpret_cast<GlyphEntry *>(glyphsArg);
+            pGlyphs = glyphsArg;
             pEndGlyphs = pGlyphs + glyphsCountArg;
             pNextFormatData = fmtDataArg;
             UpdateDesc();
         }
-        GlyphIterator(void *glyphsArg, UInt glyphsCountArg, GFxFormatDataEntry *fmtDataArg,
+        GlyphIterator(GlyphEntry *glyphsArg, UInt glyphsCountArg, GFxFormatDataEntry *fmtDataArg,
                       const GFxTextHighlighter &highlighterArg, UPInt lineStartPosArg)
             : Color(0), OrigColor(0), UnderlineColor(0), UnderlineStyle(GFxTextHighlightInfo::Underline_None), Delta(0)
         {
             HighlighterIter = highlighterArg.GetPosIterator(lineStartPosArg);
-            pGlyphs = reinterpret_cast<GlyphEntry *>(glyphsArg);
+            pGlyphs = glyphsArg;
             pEndGlyphs = pGlyphs + glyphsCountArg;
             pNextFormatData = fmtDataArg;
             UpdateDesc();
@@ -619,8 +620,8 @@ class GFxTextLineBuffer
         {
         }
         GlyphInserter(GlyphEntry *glyphsArg, UInt glyphsCountArg, GFxFormatDataEntry *fmtDataArg)
-            : pGlyphs(reinterpret_cast<GlyphEntry *>(glyphsArg)), pNextFormatData(fmtDataArg), GlyphIndex(0),
-              GlyphsCount(glyphsCountArg), FormatDataIndex(0)
+            : pGlyphs(glyphsArg), pNextFormatData(fmtDataArg), GlyphIndex(0), GlyphsCount(glyphsCountArg),
+              FormatDataIndex(0)
         {
         }
         GlyphInserter(const GlyphInserter &giArg)
@@ -720,6 +721,7 @@ class GFxTextLineBuffer
         UInt16 ParagraphModId;
         UInt16 BaseLineOffset;
         SInt16 Leading;
+        mutable UByte GlyphData[1]; // Start of the variable-length glyph and format data.
 
         void Init()
         {
@@ -731,16 +733,6 @@ class GFxTextLineBuffer
             Width = Height = 0;
             TextLength = 0;
         }
-        static UInt GetLineStructSize()
-        {
-            struct _a
-            {
-                UInt32 b;
-                UInt16 a;
-            };
-            return sizeof(LineData32) - (sizeof(_a) - (sizeof(UInt32) + sizeof(UInt16)));
-        }
-
         UInt GetTextPos() const
         {
             return TextPos;
@@ -757,11 +749,6 @@ class GFxTextLineBuffer
         void SetNumGlyphs(UInt tpArg)
         {
             GlyphsCount = tpArg;
-        }
-
-        GlyphEntry *GetGlyphs() const
-        {
-            return reinterpret_cast<GlyphEntry *>(((UByte *)this) + GetLineStructSize());
         }
 
         void SetTextLength(UInt lenArg)
@@ -871,6 +858,7 @@ class GFxTextLineBuffer
         UInt16 BaseLineOffset;
         UInt8 GlyphsCount;
         SInt8 Leading;
+        mutable UByte GlyphData[1]; // Start of the variable-length glyph and format data.
         enum
         {
             Mask_TextPos = 0xFFFFFFu,
@@ -889,16 +877,6 @@ class GFxTextLineBuffer
             OffsetX = OffsetY = 0;
             Width = Height = 0;
         }
-        static UInt GetLineStructSize()
-        {
-            struct _a
-            {
-                UInt32 b;
-                UInt16 a;
-            };
-            return sizeof(LineData8) - (sizeof(_a) - (sizeof(UInt32) + sizeof(UInt16)));
-        }
-
         UInt GetTextPos() const
         {
             UInt vVar = (TextPosAndLength >> Shift_TextPos) & Mask_TextPos;
@@ -919,11 +897,6 @@ class GFxTextLineBuffer
         {
             GASSERT(tpArg < 256);
             GlyphsCount = (UInt8)tpArg;
-        }
-
-        GlyphEntry *GetGlyphs() const
-        {
-            return reinterpret_cast<GlyphEntry *>(((UByte *)this) + GetLineStructSize());
         }
 
         void SetTextLength(UInt lenArg)
@@ -1080,8 +1053,8 @@ class GFxTextLineBuffer
         }
         static UInt GetLineStructSize(LineType lineTypeArg)
         {
-            return sizeof(UInt32) + (lineTypeArg == Line8) ? LineData8::GetLineStructSize()
-                                                           : LineData32::GetLineStructSize();
+            return sizeof(UInt32) +
+                   ((lineTypeArg == Line8) ? offsetof(LineData8, GlyphData) : offsetof(LineData32, GlyphData));
         }
         void Release();
 
@@ -1145,7 +1118,8 @@ class GFxTextLineBuffer
 
         GlyphEntry *GetGlyphs() const
         {
-            return (IsData8()) ? Data8.GetGlyphs() : Data32.GetGlyphs();
+            void *data = IsData8() ? Data8.GlyphData : Data32.GlyphData;
+            return static_cast<GlyphEntry *>(data);
         }
         GFxFormatDataEntry *GetFormatData() const;
 

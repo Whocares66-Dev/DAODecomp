@@ -1,5 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
+#include "AreaEntry.h"
 #include "Math/Vector4f.h"
 // CCArea: a loaded area (level). The one definition of the class.
 //
@@ -196,15 +197,16 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void DestroyContents();                    // 0x00684760
     void DestroyMobileObject(unsigned int id); // 0x0067FB20
     void DestroyOwnedObjects();                // 0x0067F5F0
-    bool FanSearch(const Math::Vector4f *start, const Vector3 *direction, float maxDistance, MovementPath *path,
-                   Math::Vector4f *result);                           // 0x0073DF70
+    bool FanSearch(const Math::Vector4f *start, const Math::Vector4f *direction, float maxDistance, MovementPath *path,
+                   Math::Vector4f *result);                 // 0x0073DF70
     EventListener *FindEventListener(unsigned int eventId); // 0x0067C010
     // the index in objectIds (sorted by x) to insert an object at x; 0 to append
     // (AddToObjectLists 0x006824AB: the out pointer and the float pushed, ecx =
     // this)
     int FindObjectIndexByX(unsigned int *outIndex, float x);  // 0x0067CD00
     CCObject *GetCCObjectById(unsigned int objectId);         // 0x0067AE90
-    void *FindNearestNamedEntry(ECBase::ECString *name, float *position); // 0x0067CDD0
+    typedef AreaEntry StageEntry;
+    StageEntry *FindNearestNamedEntry(const ECBase::ECString &name, const Math::Vector4f &position); // 0x0067CDD0
     int GetAreasOfEffectAffecting(
         const Math::Vector4f &position,
         ECBase::ECDynArray<unsigned int> &outIds); // 0x0073EFE0: outIds is the this of ECDynArray<unsigned
@@ -274,8 +276,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     unsigned int ObjectPassesSearchFilter(CCObject *candidate, unsigned int type_mask, ECBase::ECString *tag, int group,
                                           CCObject *source, int hostility, int living,
                                           int perceived); // 0x0067FEC0
-    void ObjectsNearCreature(CGameObject *creature, float radius, bool filter,
-                             std::vector<CGameObject *> *out);             // 0x0073F0E0
+    void ObjectsNearCreature(CCCreature *creature, float radius, bool filter,
+                             ECBase::ECDynArray<CCCreature *> *out);       // 0x0073F0E0
     void RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved); // 0x0067F1C0
     bool RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB,
                                CWalkHitInfo *info); // 0x006851D0
@@ -351,51 +353,21 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                            unsigned int targetRoomId); // 0x00686A70
     int WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, float height,
                     CWalkHitInfo *collision); // 0x00685790
-    struct StageEntry
+    // The area constructor allocates 12 bytes at +0x19C. ReadAreaFields (0x00682A70)
+    // reads two signed INT fields followed by the DWORD version.
+    struct IdInfo
     {
-        struct Float3
-        {
-            float x, y, z;
-            Float3()
-            {
-            }
-            Float3(const Float3 &o) : x(o.x), y(o.y), z(o.z)
-            {
-            }
-            Float3 &operator=(const Float3 &o)
-            {
-                x = o.x;
-                y = o.y;
-                z = o.z;
-                return *this;
-            }
-            Float3 &operator=(const Vector3 &o)
-            {
-                x = o.x;
-                y = o.y;
-                z = o.z;
-                return *this;
-            }
-            operator const Vector3 &() const
-            {
-                return *reinterpret_cast<const Vector3 *>(this);
-            }
-            operator Vector3 &()
-            {
-                return *reinterpret_cast<Vector3 *>(this);
-            }
-        };
-        Float3 position;
-        Float3 direction;
-        ECBase::ECString tag;
-        ECBase::ECString resource;
+        int id;               // +0x00
+        int creator;          // +0x04
+        unsigned int version; // +0x08
     };
+
     // data members at their proven offsets
     Core::ListQueue<unsigned int> reverbStack;                  // +0x12C
     ECBase::ECString comments;                                  // +0x13C
     LocString areaName;                                         // +0x158
     ECBase::ECString tag;                                       // +0x180
-    void *idInfo;                                               // +0x19C
+    IdInfo *idInfo;                                             // +0x19C
     ECBase::ECString layoutName;                                // +0x1A0 (CCArea::LoadLayout 0x0067F290)
     Container12 expansions;                                     // +0x1BC
     ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds; // +0x1C0 (structs.csv):
@@ -422,7 +394,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     ECBase::ECDynArray<CCPlaceable *> waitingPlaceables;      // +0x240
     ECBase::ECDynArray<CCCreature *> waitingCreatures;     // +0x250
     ScriptVariableTable variableTable;                        // +0x260
-    unsigned char isCurrent;                                  // +0x334 (SetCurrent 0x006880E0 compares the new
+    bool isCurrent;                                           // +0x334 (SetCurrent 0x006880E0 compares the new
                                                               // value with it and stores it, a byte)
     ECBase::ECDynArray<unsigned int> trapIds;                 // +0x338
     ECBase::ECDynArray<unsigned int> reverbTriggerIds;        // +0x348

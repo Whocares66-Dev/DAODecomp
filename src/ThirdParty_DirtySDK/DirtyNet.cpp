@@ -1,4 +1,6 @@
 // TOOLCHAIN: rtm
+#define WIN32_LEAN_AND_MEAN
+#include <winsock2.h>
 #include "DirtySDK/Socket.h"
 
 namespace DirtySDK
@@ -55,22 +57,22 @@ static __forceinline void formatLastOctet(char *&p, int n)
 }
 
 // FUNCTION: 0x0044A110
-int SocketParseDottedQuad(unsigned char *record, const char *text)
+int SocketParseDottedQuad(sockaddr *record, const char *text)
 {
     for (int i = 0; i < 4;)
     {
-        record[4 + i] = 0;
+        record->sa_data[2 + i] = 0;
         while (*text >= '0' && *text <= '9')
         {
-            record[4 + i] = record[4 + i] * 10 + (*text & 0xf);
+            record->sa_data[2 + i] = record->sa_data[2 + i] * 10 + (*text & 0xf);
             text++;
         }
         if (i < 3 && *text != '.')
         {
-            record[5] = 0;
-            record[4] = 0;
-            record[7] = 0;
-            record[6] = 0;
+            record->sa_data[3] = 0;
+            record->sa_data[2] = 0;
+            record->sa_data[5] = 0;
+            record->sa_data[4] = 0;
             return -1;
         }
         if (i < 3)

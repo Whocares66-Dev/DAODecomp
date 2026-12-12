@@ -44,11 +44,7 @@ void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
 
 // FUNCTION: 0x00910220 GFxLoadProcess::Tell
 
-// FUNCTION: 0x00910240
-void GFxResourceHandle::Assign(const GFxResourceHandle &other)
-{
-    *this = other;
-}
+// FUNCTION: 0x00910240 GFxResourcePtr<GFxImageResource>::SetFromHandle
 
 // Both executable tags share this inline virtual dispatcher.
 // FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState

@@ -10,6 +10,8 @@
 
 #include "GraphicsStructures/SpeedTreeForest.h"
 
+#include "SpeedTree.h"
+
 #include "CClientExoApp.h"
 #include "CInstancePhysicsNode.h"
 #include "CSpeedTreeRT.h"
@@ -66,7 +68,6 @@
 #include "Renderer/SOSMResetInvisibles.h"
 #include "Renderer/VertexStreamList.h"
 #include "Resources.h"
-#include "SpeedTree.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "SpeedTree/FartherFromPoint.h"
 #include "String/String.h"
@@ -200,16 +201,7 @@ template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigne
 // FUNCTION: 0x004E2500 std::operator<<
 // FUNCTION: 0x004E2710 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::basic_stringstream
 
-// FUNCTION: 0x0052BE40
-CSpeedTreeAllocator *CSpeedTreeAllocator::DeletingDestructor(unsigned char flags)
-{
-    this->CSpeedTreeAllocator::~CSpeedTreeAllocator();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
-}
+// FUNCTION: 0x0052BE40 CSpeedTreeAllocator::`scalar deleting destructor'
 
 // FUNCTION: 0x0052BE60
 void __cdecl SpeedTree::PackVec3ToHalf4(unsigned short *dst, const float *src, int count)
@@ -629,19 +621,19 @@ __forceinline int SetVertexElement(VertexElement &element, int off, int format, 
 {
     element.type = format;
     element.usage = semantic;
-    element.method = 0;
+    element.method = D3DDECLMETHOD_DEFAULT;
     element.offset = off;
     element.stream = 0;
     element.usageIndex = index;
     switch (format)
     {
-    case 1:
+    case D3DDECLTYPE_FLOAT2:
         return 8;
-    case 3:
+    case D3DDECLTYPE_FLOAT4:
         return 16;
-    case 4:
+    case D3DDECLTYPE_D3DCOLOR:
         return 4;
-    case 16:
+    case D3DDECLTYPE_FLOAT16_4:
         return 8;
     default:
         return 0;
@@ -650,7 +642,7 @@ __forceinline int SetVertexElement(VertexElement &element, int off, int format, 
 
 __forceinline int SetTextureVertexElement(VertexElement &element, int off, int format, int semantic, const int &index)
 {
-    element.method = 0;
+    element.method = D3DDECLMETHOD_DEFAULT;
     element.stream = 0;
     element.type = format;
     element.usageIndex = index;
@@ -684,8 +676,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
             {
                 do
                 {
-                    const LeafMesh *mesh =
-                        leaves->cards[static_cast<const unsigned char *const volatile &>(leaves->cardIndices)[i]].mesh;
+                    const LeafMesh *mesh = leaves->cards[leaves->cardIndices[i]].mesh;
                     if (mesh != 0 && 2 < mesh->indexCount)
                     {
                         int meshBytes = 0;
@@ -728,12 +719,11 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                                 texAndAngle[2] = (float)(i % (int)numAngles);
                                 texAndAngle[3] = static_cast<const float *const volatile &>(leaves->windWeights)[i];
                                 Math::FloatsToHalfFloats(vertex + 24, texAndAngle, 4);
-                                const int leafIndex = i;
                                 float wind[4];
-                                wind[0] = (float)leaves->windMatrices1[leafIndex];
+                                wind[0] = (float)leaves->windMatrices1[i];
                                 wind[1] = leaves->windWeights1[i];
-                                wind[2] = (float)static_cast<const unsigned char *const volatile &>(
-                                    leaves->windMatrices2)[leafIndex];
+                                wind[2] =
+                                    (float)static_cast<const unsigned char *const volatile &>(leaves->windMatrices2)[i];
                                 wind[3] = leaves->windWeights2[i];
                                 Math::FloatsToHalfFloats(vertex + 28, wind, 4);
                                 meshBytes = meshBytes + leafMeshGeometry.vertexSize;
@@ -1228,9 +1218,9 @@ void SpeedTree::SetLightDirection(const float *direction)
     Math::Vector4f out;
     in.v = Vector3::Normalized(&out, &in)->v;
     LightDirection.Set(in.x, in.y, in.z, 1.0f);
-    float az = (float)atan2((double)LightDirection.y, (double)LightDirection.x);
+    float az = atan2f(LightDirection.y, LightDirection.x);
     LightAzimuth = az * 57.29582595825195;
-    float el = (float)asin((double)LightDirection.z);
+    float el = asinf(LightDirection.z);
     LightElevation = -el * 57.29582595825195;
 }
 
@@ -1670,10 +1660,9 @@ GraphicsStructures::SpeedTreeWorld::WindProxy::WindProxy(GraphicsStructures::Spe
 {
     this->world = world;
     wind = 0;
-    float *p = position;
-    this->position[0] = p[0];
-    this->position[1] = p[1];
-    this->position[2] = p[2];
+    this->position[0] = position[0];
+    this->position[1] = position[1];
+    this->position[2] = position[2];
     fraction = (float)rand() / 32767.0;
 }
 
@@ -3308,14 +3297,14 @@ void SpeedTreeModel::BuildGeometry(int kind)
         count = 0;
         if (sdk->positions)
         {
-            size = SetVertexElement(elements[count], offset, 16, 0);
+            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_POSITION);
             ++count;
             offset += size;
             geom->vertexSize += size;
         }
         if (GetBranchLightingMethod() == 1)
         {
-            size = SetVertexElement(elements[count], offset, 4, 10);
+            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_COLOR);
             ++count;
             offset += size;
             geom->vertexSize += size;
@@ -3324,21 +3313,21 @@ void SpeedTreeModel::BuildGeometry(int kind)
         {
             if (sdk->normals)
             {
-                size = SetVertexElement(elements[count], offset, 16, 3);
+                size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_NORMAL);
                 ++count;
                 offset += size;
                 geom->vertexSize += size;
             }
             if (sdk->binormals)
             {
-                size = SetVertexElement(elements[count], offset, 16, 7);
+                size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_BINORMAL);
                 ++count;
                 offset += size;
                 geom->vertexSize += size;
             }
             if (sdk->tangents)
             {
-                size = SetVertexElement(elements[count], offset, 16, 6);
+                size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_TANGENT);
                 ++count;
                 offset += size;
                 geom->vertexSize += size;
@@ -3346,7 +3335,7 @@ void SpeedTreeModel::BuildGeometry(int kind)
         }
         if (GetBranchWindMethod() == 0)
         {
-            size = SetVertexElement(elements[count], offset, 3, 5);
+            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT4, D3DDECLUSAGE_TEXCOORD);
             ++count;
             offset += size;
             geom->vertexSize += size;
@@ -3354,7 +3343,7 @@ void SpeedTreeModel::BuildGeometry(int kind)
         }
         if (sdk->texCoords[0])
         {
-            size = SetVertexElement(elements[count], offset, 1, 5, texCoord);
+            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
             kind = 0;
             geom->elementKinds.Insert(texCoord, kind);
             ++texCoord;
@@ -3364,7 +3353,8 @@ void SpeedTreeModel::BuildGeometry(int kind)
         }
         if (sdk->texCoords[2])
         {
-            size = SetTextureVertexElement(elements[count], offset, 1, 5, texCoord);
+            size =
+                SetTextureVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
             kind = 2;
             geom->elementKinds.Insert(texCoord, kind);
             ++texCoord;
@@ -3374,7 +3364,8 @@ void SpeedTreeModel::BuildGeometry(int kind)
         }
         if (sdk->texCoords[1])
         {
-            size = SetTextureVertexElement(elements[count], offset, 1, 5, texCoord);
+            size =
+                SetTextureVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
             kind = 1;
             geom->elementKinds.Insert(texCoord, kind);
             ++texCoord;
@@ -3383,7 +3374,7 @@ void SpeedTreeModel::BuildGeometry(int kind)
             offset += size;
         }
         elem = elements + count;
-        size = SetVertexElement(*elem, offset, 1, 5, texCoord);
+        size = SetVertexElement(*elem, offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
         kind = 7;
         geom->elementKinds.Insert(texCoord, kind);
         geom->vertexSize += size;
@@ -3463,9 +3454,9 @@ static __forceinline void WriteWindAttribute(char *dest, const SpeedTreeModel::K
     for (unsigned int i = 0; i < geom.vertexCount; ++i)
     {
         float *v = reinterpret_cast<float *>(dest + (ElementAt(geom, e).offset + geom.vertexSize * i));
-        v[0] = static_cast<float>(sdk.windMatrixIndices[0][i]);
+        v[0] = sdk.windMatrixIndices[0][i];
         v[1] = sdk.windWeights[0][i];
-        v[2] = static_cast<float>(sdk.windMatrixIndices[1][i]);
+        v[2] = sdk.windMatrixIndices[1][i];
         v[3] = sdk.windWeights[1][i];
     }
 }
@@ -3479,22 +3470,11 @@ static __forceinline void CopyAttribute(char *dest, const SpeedTreeModel::KindGe
     }
 }
 
-static __forceinline bool IsMapped(Map<int, int> &kinds, int index)
-{
-    return static_cast<unsigned char>(kinds.Contains(index)) != 0;
-}
-
 // Unmapped texture-coordinate elements carry the two wind matrix indices and their weights.
 // FUNCTION: 0x00533F70
-void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeometry::IndexedGeometry *geometry,
-                                   KindGeometry *vertexLayout)
+void SpeedTreeModel::WriteVertices(char *dest, const CSpeedTreeRT::SGeometry::IndexedGeometry *sdk, KindGeometry *geom)
 {
-    char *dest = destBuffer;
-    const CSpeedTreeRT::SGeometry::IndexedGeometry *sdk = geometry;
-    KindGeometry *geom = vertexLayout;
-    const CSpeedTreeRT::SGeometry::IndexedGeometry &indexed = *sdk;
     const KindGeometry &layout = *geom;
-    char *vertexBytes = dest;
     if (geom->vertexCount == 0)
     {
         return;
@@ -3547,7 +3527,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
             break;
         }
         case D3DDECLUSAGE_TEXCOORD: {
-            if (!IsMapped(geom->elementKinds, ElementAt(*geom, e).usageIndex))
+            if (!geom->elementKinds.Contains(ElementAt(*geom, e).usageIndex))
             {
                 WriteWindAttribute(dest, *geom, *sdk, e);
                 continue;
@@ -3593,33 +3573,33 @@ void SpeedTreeForest::BuildBillboards(bool all)
         return;
     }
     billboardVertexDeclaration = new VertexElement[6];
-    billboardVertexDeclaration[0].type = 3;
-    billboardVertexDeclaration[0].usage = 0;
-    billboardVertexDeclaration[0].method = 0;
+    billboardVertexDeclaration[0].type = D3DDECLTYPE_FLOAT4;
+    billboardVertexDeclaration[0].usage = D3DDECLUSAGE_POSITION;
+    billboardVertexDeclaration[0].method = D3DDECLMETHOD_DEFAULT;
     billboardVertexDeclaration[0].offset = 0;
     billboardVertexDeclaration[0].stream = 0;
     billboardVertexDeclaration[0].usageIndex = 0;
-    billboardVertexDeclaration[1].type = 3;
-    billboardVertexDeclaration[1].usage = 5;
-    billboardVertexDeclaration[1].method = 0;
+    billboardVertexDeclaration[1].type = D3DDECLTYPE_FLOAT4;
+    billboardVertexDeclaration[1].usage = D3DDECLUSAGE_TEXCOORD;
+    billboardVertexDeclaration[1].method = D3DDECLMETHOD_DEFAULT;
     billboardVertexDeclaration[1].offset = 16;
     billboardVertexDeclaration[1].stream = 0;
     billboardVertexDeclaration[1].usageIndex = 0;
-    billboardVertexDeclaration[2].type = 3;
-    billboardVertexDeclaration[2].usage = 5;
-    billboardVertexDeclaration[2].method = 0;
+    billboardVertexDeclaration[2].type = D3DDECLTYPE_FLOAT4;
+    billboardVertexDeclaration[2].usage = D3DDECLUSAGE_TEXCOORD;
+    billboardVertexDeclaration[2].method = D3DDECLMETHOD_DEFAULT;
     billboardVertexDeclaration[2].offset = 32;
     billboardVertexDeclaration[2].stream = 0;
     billboardVertexDeclaration[2].usageIndex = 1;
-    billboardVertexDeclaration[3].type = 3;
-    billboardVertexDeclaration[3].usage = 5;
-    billboardVertexDeclaration[3].method = 0;
+    billboardVertexDeclaration[3].type = D3DDECLTYPE_FLOAT4;
+    billboardVertexDeclaration[3].usage = D3DDECLUSAGE_TEXCOORD;
+    billboardVertexDeclaration[3].method = D3DDECLMETHOD_DEFAULT;
     billboardVertexDeclaration[3].offset = 48;
     billboardVertexDeclaration[3].stream = 0;
     billboardVertexDeclaration[3].usageIndex = 2;
-    billboardVertexDeclaration[4].type = 3;
-    billboardVertexDeclaration[4].usage = 5;
-    billboardVertexDeclaration[4].method = 0;
+    billboardVertexDeclaration[4].type = D3DDECLTYPE_FLOAT4;
+    billboardVertexDeclaration[4].usage = D3DDECLUSAGE_TEXCOORD;
+    billboardVertexDeclaration[4].method = D3DDECLMETHOD_DEFAULT;
     billboardVertexDeclaration[4].offset = 64;
     billboardVertexDeclaration[4].stream = 0;
     billboardVertexDeclaration[4].usageIndex = 3;

@@ -41,7 +41,7 @@ SocketLookupRec *__cdecl SocketLookup(const char *name,
 int __cdecl SocketGetLocalAddress(sockaddr *out, int outLength, sockaddr *dest,
                                   int destLength); // 0x00449DD0
 int __cdecl SocketDestroy(int flags);              // 0x00449FB0
-int __cdecl SocketParseDottedQuad(unsigned char *record,
+int __cdecl SocketParseDottedQuad(sockaddr *record,
                                   const char *text); // 0x0044A110
 char *__cdecl SocketFormatDottedQuad(const unsigned char *addr, char *buffer,
                                      int length);         // 0x0044A180

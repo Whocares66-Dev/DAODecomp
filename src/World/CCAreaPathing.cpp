@@ -28,8 +28,6 @@
 #include "Math/Vector3f.h"
 #include "CWalkHitInfo.h"
 
-class CCCreature;
-
 template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
@@ -346,8 +344,8 @@ static inline void RotateAboutUnitZ(Math::Vector4f &out, const Vector3f &v, floa
 }
 
 // FUNCTION: 0x0073DF70
-bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, float maxDistance, MovementPath *path,
-                       Math::Vector4f *result)
+bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direction, float maxDistance,
+                       MovementPath *path, Math::Vector4f *result)
 {
     if (!path)
     {
@@ -639,27 +637,19 @@ static inline Math::Vector4f FromXYZ(float x, float y, float z)
     t.z = z;
     return t;
 }
-static inline float InitScale(int &level, int value)
+static inline const Math::Vector4f &NormalizeDirection(Math::Vector4f &out, const Math::Vector4f &delta)
 {
-    level = value;
-    return 1.0f;
+    return *Vector3::Normalized(&out, &delta);
 }
-static inline const ::Vector3 *AsVector3(const Math::Vector4f &v)
+
+static inline void SetMoverClass(Pathfinding::World *world, bool ghost)
 {
-    return (const ::Vector3 *)&v;
+    world->pathfinder.flag0C0 = ghost;
 }
-struct MoverAccess
+static inline void SetMoverSize(Pathfinding::World *world, float size)
 {
-    Pathfinding::World *w;
-    inline void SetMoverClass(bool v)
-    {
-        w->pathfinder.flag0C0 = v;
-    }
-    inline void SetMoverSize(float v)
-    {
-        w->pathfinder.moverSize = v;
-    }
-};
+    world->pathfinder.moverSize = size;
+}
 float g_requestPathStepScale = 1.0f;
 
 // FUNCTION: 0x0073EA80
@@ -671,12 +661,12 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
     MovementPath *path = creature->Movement();
     if (!path)
         return 8;
-    unsigned char found = (unsigned char &)path->found;
+    unsigned char found = path->found;
     if (found == 1)
         return found;
-    MoverAccess world = {g_clientExoApp->pathfindingWorld};
-    world.SetMoverClass(creature->ghost != 0);
-    world.SetMoverSize(creature->PersonalSpace());
+    Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
+    SetMoverClass(world, creature->ghost != 0);
+    SetMoverSize(world, creature->PersonalSpace());
     Pathfinding::Vector4f start(0.0f, 0.0f, 0.0f), goal(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f);
     if ((char)path->HasPathSearch())
     {
@@ -701,7 +691,7 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
             start = *overrideStart;
         goal = *target;
         Math::Vector4f unit;
-        direction = *(Math::Vector4f *)::Vector3::Normalized((::Vector3 *)&unit, AsVector3(Subtract(goal, start)));
+        direction = NormalizeDirection(unit, Subtract(goal, start));
         int currentArea = CGameObject_data.Get();
         if (!path->IsFree(target, currentArea, 0, 0))
         {
@@ -711,7 +701,7 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
         currentArea = CGameObject_data.Get();
         if (!path->IsFree(&start, currentArea, 0, 0))
         {
-            if (FanSearch(&start, (::Vector3 *)&direction, 5.0f, path, &start))
+            if (FanSearch(&start, &direction, 5.0f, path, &start))
                 path->startsAwayFromMover = true;
             else if (NearestFree(&start, &direction, 5.0f, path, 0, &start))
                 creature->SetPosition(&start, false);
@@ -736,8 +726,8 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
     }
     else
     {
-        int level;
-        float scale = InitScale(level, creature->aiLevel);
+        int level = creature->aiLevel;
+        float scale = 1.0f;
         if (level > 3)
         {
             double factor = (float)(level - 3) + 1.0;
@@ -801,11 +791,11 @@ int CCArea::GetAreasOfEffectAffecting(const Math::Vector4f &position, ECBase::EC
 }
 
 // FUNCTION: 0x0073F0E0
-void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filter, std::vector<CGameObject *> *out)
+void CCArea::ObjectsNearCreature(CCCreature *creature, float radius, bool filter, ECBase::ECDynArray<CCCreature *> *out)
 {
-    Math::Sphere sphere(static_cast<CCObject *>(creature)->position, radius);
+    Math::Sphere sphere(creature->position, radius);
 
-    IRoomLayout *room = RoomAt(&static_cast<CCObject *>(creature)->position);
+    IRoomLayout *room = RoomAt(&creature->position);
     if (room != 0)
     {
         std::vector<CreatureTreeEntry> *q = SpatialQuerySphere(&room->masks, &sphere);
@@ -813,9 +803,8 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
         CreatureTreeEntry *base = q->empty() ? 0 : &q->front();
         for (unsigned int i = 0; i < count; ++i)
         {
-            CCObject *obj = base[i].creature;
+            CCCreature *obj = base[i].creature;
             ScriptVariableKey key;
-            CGameObject *value = obj;
             key.table = 0;
             key.mode = 4;
             int v = obj->scriptVariables.ForScript_GetLocalInt(&key);
@@ -825,7 +814,7 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
                 unsigned int b = creature->CGameObject_data.Get();
                 if (a != b)
                 {
-                    out->push_back(value);
+                    out->push_back(obj);
                 }
             }
         }
@@ -870,7 +859,7 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
     difference.y = -dir.x;
     float lateralX = dir.y * radius;
     Math::Vector4f side(lateralX, difference.y * radius, 0.0f * radius);
-    ObjectsNearCreature(creature, (float)(creature->PersonalSpace() + 1.0), filter, (std::vector<CGameObject *> *)out);
+    ObjectsNearCreature(creature, (float)(creature->PersonalSpace() + 1.0), filter, out);
     Math::Vector4f end = Add(*pos, Math::Vector4f(dir.x * radius, lateralX, dir.z * radius));
     float otherRadius;
     unsigned i = 0;

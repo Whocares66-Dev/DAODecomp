@@ -42,14 +42,6 @@ template <> ECBase::ECDynArray<unsigned int>::~ECDynArray() throw();
 template <>
 GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get() const;
 
-namespace Physics
-{
-void __stdcall CopyJointLimitSoftDesc(float *dest, float *src);
-
-void __stdcall CopyJointSpringDesc(float *dest, float *src);
-
-} // namespace Physics
-
 // From
 // src/Physics/0x005AED20_GraphicsStructures_PHYToBlueprintBuilder_GetXml.cpp
 // FUNCTION: 0x005AED20
@@ -903,26 +895,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingAxis(const Math
         static_cast<Physics::SphericalJointPrototype *>(joint)->swingAxis.v = axis.v;
 }
 
-namespace Physics
-{
-__declspec(noinline) void __fastcall CopyJointLimitSoftDesc(void *, const void *, float *d, const float *s)
-{
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
-}
-
-__declspec(noinline) void __fastcall CopyJointSpringDesc(void *, const void *, float *d, const float *s)
-{
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-}
-} // namespace Physics
-
 // FUNCTION: 0x005AFE40
-void __stdcall Physics::CopyJointLimitSoftDesc(float *dest, float *src)
+void GraphicsStructures::PHYToBlueprintBuilder::CopyJointLimitSoftDesc(float *dest, const float *src)
 {
     dest[0] = src[0];
     dest[1] = src[1];
@@ -931,7 +905,7 @@ void __stdcall Physics::CopyJointLimitSoftDesc(float *dest, float *src)
 }
 
 // FUNCTION: 0x005AFE70
-void __stdcall Physics::CopyJointSpringDesc(float *dest, float *src)
+void GraphicsStructures::PHYToBlueprintBuilder::CopyJointSpringDesc(float *dest, const float *src)
 {
     dest[0] = src[0];
     dest[1] = src[1];
@@ -941,18 +915,12 @@ void __stdcall Physics::CopyJointSpringDesc(float *dest, float *src)
 // From
 // src/Physics/0x005AFE90_GraphicsStructures_PHYToBlueprintBuilder_SetD6LinearLimit.cpp
 
-namespace Physics
-{
-void __fastcall CopyJointLimitSoftDesc(void *, const void *, float *d, const float *s);
-
-}
-
 // FUNCTION: 0x005AFE90
 void GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit(const Math::Vector4f &desc)
 {
     if (joint)
     {
-        Physics::CopyJointLimitSoftDesc(this, &desc, &static_cast<Physics::D6JointPrototype *>(joint)->linearLimit.value, &desc.x);
+        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->linearLimit.value, &desc.x);
     }
 }
 
@@ -963,8 +931,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingLimits(float *a, float
 {
     if (joint)
     {
-        Physics::CopyJointLimitSoftDesc(this, this, &static_cast<Physics::D6JointPrototype *>(joint)->swing1Limit.value, a);
-        Physics::CopyJointLimitSoftDesc(this, this, &static_cast<Physics::D6JointPrototype *>(joint)->swing2Limit.value, b);
+        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->swing1Limit.value, a);
+        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->swing2Limit.value, b);
     }
 }
 
@@ -975,15 +943,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistLimits(float *a, float
 {
     if (joint)
     {
-        Physics::CopyJointLimitSoftDesc(this, this, &static_cast<Physics::D6JointPrototype *>(joint)->twistLow.value, a);
-        Physics::CopyJointLimitSoftDesc(this, this, &static_cast<Physics::D6JointPrototype *>(joint)->twistHigh.value, b);
+        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->twistLow.value, a);
+        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->twistHigh.value, b);
     }
-}
-
-namespace Physics
-{
-void __fastcall CopyJointSpringDesc(void *, const void *, float *d, const float *s);
-
 }
 
 // FUNCTION: 0x005AFF30
@@ -991,7 +953,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceSpring(const Math::Ve
 {
     if (joint)
     {
-        Physics::CopyJointSpringDesc(this, &desc, &static_cast<Physics::DistanceJointPrototype *>(joint)->spring.x, &desc.x);
+        CopyJointSpringDesc(&static_cast<Physics::DistanceJointPrototype *>(joint)->spring.x, &desc.x);
     }
 }
 
@@ -1002,8 +964,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteLimits(float *a, floa
 {
     if (joint)
     {
-        Physics::CopyJointSpringDesc(this, this, &static_cast<Physics::RevoluteJointPrototype *>(joint)->lowLimit.value, a);
-        Physics::CopyJointSpringDesc(this, this, &static_cast<Physics::RevoluteJointPrototype *>(joint)->highLimit.value, b);
+        CopyJointSpringDesc(&static_cast<Physics::RevoluteJointPrototype *>(joint)->lowLimit.value, a);
+        CopyJointSpringDesc(&static_cast<Physics::RevoluteJointPrototype *>(joint)->highLimit.value, b);
     }
 }
 
@@ -1012,7 +974,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteSpring(const Math::Ve
 {
     if (joint)
     {
-        Physics::CopyJointSpringDesc(this, &desc, &static_cast<Physics::RevoluteJointPrototype *>(joint)->spring.x, &desc.x);
+        CopyJointSpringDesc(&static_cast<Physics::RevoluteJointPrototype *>(joint)->spring.x, &desc.x);
     }
 }
 
@@ -1023,9 +985,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistLimits(float *a
 {
     if (joint != 0)
     {
-        Physics::CopyJointSpringDesc(this, this, &static_cast<Physics::SphericalJointPrototype *>(joint)->twist.low.value, a);
-        a = &static_cast<Physics::SphericalJointPrototype *>(joint)->twist.high.value;
-        Physics::CopyJointSpringDesc(this, this, a, b);
+        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->twist.low.value, a);
+        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->twist.high.value, b);
     }
 }
 
@@ -1034,7 +995,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingLimit(const Mat
 {
     if (joint)
     {
-        Physics::CopyJointSpringDesc(this, &desc, &static_cast<Physics::SphericalJointPrototype *>(joint)->swingLimit.value, &desc.x);
+        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->swingLimit.value, &desc.x);
     }
 }
 
@@ -1043,7 +1004,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistSpring(const Ma
 {
     if (joint)
     {
-        Physics::CopyJointSpringDesc(this, &desc, &static_cast<Physics::SphericalJointPrototype *>(joint)->springs.twist.spring, &desc.x);
+        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->springs.twist.spring, &desc.x);
     }
 }
 
@@ -1052,7 +1013,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingSpring(const Ma
 {
     if (joint)
     {
-        Physics::CopyJointSpringDesc(this, &desc, &static_cast<Physics::SphericalJointPrototype *>(joint)->springs.swing.spring, &desc.x);
+        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->springs.swing.spring, &desc.x);
     }
 }
 
@@ -1061,7 +1022,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring(const Ma
 {
     if (joint)
     {
-        Physics::CopyJointSpringDesc(this, &desc, &static_cast<Physics::SphericalJointPrototype *>(joint)->springs.joint.spring, &desc.x);
+        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->springs.joint.spring, &desc.x);
     }
 }
 

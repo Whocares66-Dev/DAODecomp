@@ -1,33 +1,17 @@
 #pragma once
 #include "gfx/GFxVertex.h"
+#include "gfx/GRenderer.h"
 
 class GFxVertexInterface_XY16iCF32 : public GFxVertexInterface
 {
   public:
-    struct Vertex
-    {
-        SInt16 x;
-        SInt16 y;
-        UInt32 Color;
-        UInt32 Factor;
-    };
+    typedef GRenderer::VertexXY16iCF32 Vertex;
 
-    virtual void InitVertex(GFxVertexType *vertexArg, Float xArg, Float yArg,
-                            UInt32 colorArg); // 0x009E3350
-    virtual void SetXY(GFxVertexType *vertexArg, Float xArg, Float yArg)
-    {
-        Vertex *pVar = reinterpret_cast<Vertex *>(vertexArg);
-        pVar->x = (SInt16)xArg;
-        pVar->y = (SInt16)yArg;
-    }
-    virtual void GetXY(GFxVertexType *vertexArg, Float *pxArg, Float *pyArg); // 0x009E3290
-    virtual void SetColor(GFxVertexType *vertexArg, UInt32 colorArg);         // 0x009E3380
-    virtual UInt32 GetColor(GFxVertexType *vertexArg)
-    {
-        Vertex *pVar = reinterpret_cast<Vertex *>(vertexArg);
-        return pVar->Color;
-    }
-    virtual void SetFactor(GFxVertexType *vertexArg,
-                           UInt32 factorArg);           // 0x009E3390
-    virtual UInt32 GetFactor(GFxVertexType *vertexArg); // 0x009E33A0
+    virtual void InitVertex(GFxVertexType *vertex, Float x, Float y, UInt32 color); // 0x009E3350
+    virtual void SetXY(GFxVertexType *vertex, Float x, Float y);
+    virtual void GetXY(GFxVertexType *vertex, Float *px, Float *py); // 0x009E3290
+    virtual void SetColor(GFxVertexType *vertex, UInt32 color);      // 0x009E3380
+    virtual UInt32 GetColor(GFxVertexType *vertex);
+    virtual void SetFactor(GFxVertexType *vertex, UInt32 factor); // 0x009E3390
+    virtual UInt32 GetFactor(GFxVertexType *vertex);              // 0x009E33A0
 };

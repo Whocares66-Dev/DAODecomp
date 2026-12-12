@@ -24,6 +24,7 @@
 #include "CClientOptions.h"
 #include "CGameObjectArray.h"
 #include "CScriptEvent.h"
+#include "ScriptVariableKey.h"
 #include "AIMaster.h"
 #include "TutorialControl.h"
 #include "PlayerSteering.h"
@@ -184,15 +185,6 @@ inline ECBase::ECHashMap<unsigned int, FollowerInfo>::ECHashMap(FollowerInfo val
 }
 
 extern const unsigned char DAT_00B59405;
-
-template <class T> static __forceinline unsigned int BarrierCountFrom(const ECBase::ECDynArray<T> &a, T *begin)
-{
-    if (!begin)
-    {
-        return 0;
-    }
-    return (unsigned int)(a.RawLast() - begin);
-}
 
 static inline bool IteratorValidByte(const ItemIteratorHandle &it)
 {
@@ -786,12 +778,12 @@ void CCParty::AddItemAbilityToMembers(CCItem *item)
                 for (;; ++i)
                 {
                     unsigned int *first = pool.RawFirst();
-                    if (i >= BarrierCountFrom(pool, pool.RawFirst()))
+                    if (i >= pool.InlineSize())
                     {
                         break;
                     }
                     unsigned int *entry;
-                    if (!first || i >= BarrierCountFrom(*poolMembers.GetValueAddress(), first))
+                    if (!first || i >= poolMembers.GetValueAddress()->InlineSize())
                     {
                         entry = &ECBase::ECDynArray<unsigned int>::s_default;
                     }
@@ -1139,8 +1131,7 @@ float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
 // vftable stores, as in the exe) is emitted here.
 // From src/GUI/0x00630B80_PartyPickerEntry_PartyPickerEntry.cpp
 // FUNCTION: 0x00630B80
-PartyPickerEntry::PartyPickerEntry()
-    : id(0), tag(ECBase::ECString()), wantState(0), name(LocString()), creature((CCCreature *)0)
+PartyPickerEntry::PartyPickerEntry() : id(0), tag(ECBase::ECString()), wantState(0), name(LocString()), creature(0)
 {
     AddNamedMember(L"ObjectID", &id);
     AddNamedMember(L"Tag", &tag);
@@ -1434,12 +1425,7 @@ inline ECBase::ECString *SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
 template <>
 inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::CreateMemberIterator()
 {
-    void *mem = ::operator new(12);
-    if (mem != 0)
-    {
-        return new (mem) ObjectIDArrayIteratorImpl(&this->value);
-    }
-    return 0;
+    return new ObjectIDArrayIteratorImpl(&this->value);
 }
 
 // FUNCTION: 0x00631A60
@@ -1583,10 +1569,9 @@ void CCParty::UpdatePortraitsForArea()
         ScriptVariableTable *sb = &area->variableTable;
         if (sb != 0)
         {
-            int key[2];
-            key[0] = 0;
-            key[1] = 5;
-            inCamp.Set(sb->ForScript_GetLocalInt((const ScriptVariableKey *)key) != 0);
+            ScriptVariableKey key;
+            key.mode = 5;
+            inCamp.Set(sb->ForScript_GetLocalInt(&key) != 0);
         }
     }
     if (inCamp.Get())
@@ -1693,7 +1678,7 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
     ECBase::ECDynArray<PartyPickerEntry *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
-    ((&s_name))->IntToWide(index);
+    s_name.IntToWide(index);
     return &s_name;
 }
 
@@ -3463,7 +3448,7 @@ void CCParty::BuildPartyPickerList()
                         e->id.Set(0xffffffff);
                         e->tag.Set(tag);
                         e->wantState.Set(0);
-                        e->creature.Set((CCCreature *)0);
+                        e->creature.Set(0);
                         ECBase::ECDynArray<PartyPickerEntry *> *list3 = this->partyPickerList.GetValueAddress();
                         list3->push_back(slot);
                     }

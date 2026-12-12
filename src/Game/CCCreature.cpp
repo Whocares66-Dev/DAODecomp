@@ -8213,8 +8213,7 @@ void CCCreature::UpdateControllerExtents()
                             changed = true;
                         }
                     }
-                    float *p = pc->GetDebugPosition(&tmp.x);
-                    a.v = *(__m128 *)p;
+                    a.v = pc->GetDebugPosition(&tmp)->v;
                     b.v = a.v;
                     a.z += height * 0.5;
                     b.z -= height * 0.5;
@@ -8297,7 +8296,7 @@ bool CCCreature::ControllerOverlaps(void *position)
                 else
                 {
                     Math::Vector4f t;
-                    a.v = *(__m128 *)ctrl->GetDebugPosition(&t.x);
+                    a.v = ctrl->GetDebugPosition(&t)->v;
                 }
 
                 double half = height * 0.5;
@@ -8541,7 +8540,7 @@ void CCCreature::SyncPositionFromController()
     if (physicsController != 0 && manualPlacement == 0)
     {
         Math::Vector4f p;
-        physicsController->GetDebugPosition(&p.x);
+        physicsController->GetDebugPosition(&p);
         p.z = p.z - controllerCenterY;
         if (controllerHeight != -1.0f)
         {
@@ -9414,7 +9413,7 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
     Math::Vector4f targetPosition;
     if (physicsController != 0 && !manualPlacement && !snappingToGround)
     {
-        physicsController->GetDebugPosition(&controllerPosition.x);
+        physicsController->GetDebugPosition(&controllerPosition);
         controllerPosition.z = controllerPosition.z - controllerCenterY;
         float distanceSquared = Math::Vector4f::DistanceSquared(&position, &controllerPosition);
         if (static_cast<double>(distanceSquared) > static_cast<double>(0.05f) || static_cast<unsigned char>(flag) != 0)
@@ -9761,7 +9760,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
             }
             work.diff.z = DAT_00B0F274;
             work.flags = 0x2011134;
-            physicsController->GetDebugPosition(&work.tmpO.x);
+            physicsController->GetDebugPosition(&work.tmpO);
             physicsController->Move(&work.diff.x, 0x2011134, DAT_00B0F278, (unsigned char *)&work.collisionFlags, 1.0f,
                                     &work.flags);
             if (physicsController->IsCollidingUp())

@@ -19,12 +19,6 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 
-// One entry of CCModule's tag index (0x88 bytes; the library's
-// CCModule::TagIndexEntry): SetNamedSlot 0x00602650 builds one on its stack
-// (the tag's first 0x40 characters copied with their terminator into
-// name[0x42], its second argument at +0x84) and inserts it; FindTagIndex
-// 0x005FF370 binary-searches the names with wcscmp; RemoveAt 0x005FFEF0 steps
-// 0x88.
 struct ModuleIdInfo
 {
     char id[32];
@@ -32,11 +26,17 @@ struct ModuleIdInfo
     unsigned version;
 };
 
+// One entry of CCModule's tag index (0x88 bytes; the library's
+// CCModule::TagIndexEntry): SetNamedSlot 0x00602650 builds one on its stack
+// (the tag's first 0x40 characters copied with their terminator into
+// name[0x42], its second argument at +0x84) and inserts it; FindTagIndex
+// 0x005FF370 binary-searches the names with wcscmp; RemoveAt 0x005FFEF0 steps
+// 0x88.
 class TagIndexEntry
 {
   public:
-    wchar_t name[0x42]; // +0x0
-    int objectId;       // +0x84
+    wchar_t name[0x42];    // +0x0
+    unsigned int objectId; // +0x84
 };
 class ArmyControl;
 class Journal;
@@ -84,7 +84,7 @@ class CCModule : public CGameObject, public CResIFO
                                std::vector<unsigned int> *out);     // 0x00601860
     ECBase::ECString GetPartyPicker();                              // 0x0062EE20
     int GetWaypointIdByTag(ECBase::ECString *tag);                              // 0x005FF890
-    int IsEventEnabled(unsigned int eventType);                     // 0x005FFE90: int (xor eax,eax; sete al)
+    int IsEventEnabled(int eventType);                              // 0x005FFE90: int (xor eax,eax; sete al)
     int LoadAreas();                                                // 0x005FE230
     int LoadModuleIFO();                                            // 0x00601E40
     void LoadCampaignCif();                                         // 0x00604E30

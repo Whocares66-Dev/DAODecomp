@@ -397,3 +397,18 @@ Output per window: the window, its exact flag (one position), margin (smallest d
 and first after with their EA addresses and the nearest annotated functions' files (`one_file_across`: a file that
 holds both sides), the EA anchors between the sides, whether tu_map or a forced cut has a cut inside. `--ea-at ADDR`
 prints an address's GOG/EA neighbourhood with the distance at each breakpoint.
+
+### Helpers at the start of a neighbouring object
+
+The ranges in the generated file headers can include neutral functions from the next object. Check the first callers
+before moving these functions. Two examples can be inspected with
+`python tools/tu_bounds.py --ea --ea-at 0x0068CAE0 0x004B1C80`.
+
+- Keep `Conversation::GetResRef` (0x0068CAE0) and `Quaternion::Normalize` (0x0068CB00) in
+  `GameModeDialog.cpp`. The last `CCArea::Clone` adjuster returns at 0x0068CAD1, followed by INT3 fill. No direct
+  call from the area code targets either helper. Seven of the getter's ten direct calls are in the dialog code,
+  starting at 0x0068DA1B. The first direct call to `Normalize` is also there, at 0x0068D576. The EA build emits
+  `Normalize` elsewhere, so the choice of translation unit for this inline body is specific to the GOG build.
+- Keep `OnlineFeatures::GetSku` (0x004B1C80) with `HttpRequest.cpp`. Its only two direct calls, at 0x004B20A8 and
+  0x004B20FE, are in `Online::HttpRequest::AddDefaultParameters`. In EA the getter at 0x0088C750 immediately precedes
+  `BuildHeaders` at 0x0088C780, followed by `BuildQueryString` and `AddDefaultParameters` in the same order as GOG.

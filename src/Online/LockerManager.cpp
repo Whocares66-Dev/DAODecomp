@@ -1065,7 +1065,7 @@ void LockerManager::FinishUpload(LockerTransfer *locker, int result)
             {
                 if (path.size() != 0 && kind >= 5 && kind <= 7)
                 {
-                    ECFileAccess::JPGFileAccess jpg(&path, DAT_00AF0448, DAT_00AF0458, 2);
+                    ECFileAccess::JPGFileAccess jpg(path, DAT_00AF0448, DAT_00AF0458, 2);
                     if (jpg.handle != (void *)-1)
                     {
                         ECFileAccess::ImageTextInfo info(jpg.imageText);

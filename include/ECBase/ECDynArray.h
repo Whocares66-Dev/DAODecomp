@@ -205,29 +205,17 @@ template <class T> class ECDynArray : public std::vector<T>
     // IndexOf, else the count (null start tested first) and push_back; returns
     // the element's index
     int FindOrAppend(const T &value);
-    static void __cdecl Reset(int first, void *vec); // the first argument is unused (0x004ACAC0: vec
-                                                     // is read at +0x28 past its own frame)
     // 0x0071D410 (one folded body; the library calls it std::vector<unsigned
     // int>::append): __thiscall, ret 4, the other array by address; appends its
     // elements (ItemLocation::MoveItemList adds a move's displaced items to its
     // own).
-    void append(const ECDynArray *other)
-    {
-        size_t extra = 0;
-        size_t current = this->size();
-        extra = other->size();
-        this->reserve(current + extra);
-        this->insert(this->end(), other->begin(), other->end());
-    }
+    void append(const ECDynArray *other);
     // 0x00541AA0 (<GraphicsStructures::EmitterAttachmentShape>,
     // ObjectNodeEmitter::BindToPhysicsShapes 0x005420F0):
     // __thiscall, ret 4: the vector's resize(count, T()) with a value-initialized
     // pad element
     void ResizeZeroFilled(unsigned int count);
-    template <class Pred> void Sort(const Pred &pred)
-    {
-        std::sort(this->begin(), this->end(), pred);
-    }
+    template <class Pred> void Sort(const Pred &pred);
     // 0x00568570
     // (<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>,
     // ObjectBlueprint::Instantiate 0x00568590): __thiscall, ret 4: operator=
@@ -654,10 +642,18 @@ template <class T> void ECDynArray<T>::SwapRemoveAt(unsigned int index)
     }
 }
 
-template <class T> void __cdecl ECDynArray<T>::Reset(int first, void *vec)
+template <class T> inline void ECDynArray<T>::append(const ECDynArray *other)
 {
-    (void)first;
-    *static_cast<ECDynArray<T> *>(vec) = ECDynArray<T>(0);
+    size_t extra = 0;
+    size_t current = this->size();
+    extra = other->size();
+    this->reserve(current + extra);
+    this->insert(this->end(), other->begin(), other->end());
+}
+
+template <class T> template <class Pred> inline void ECDynArray<T>::Sort(const Pred &pred)
+{
+    std::sort(this->begin(), this->end(), pred);
 }
 
 template <class T> unsigned int ECDynArray<T>::GetCount()

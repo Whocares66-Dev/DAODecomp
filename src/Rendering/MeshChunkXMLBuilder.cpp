@@ -136,9 +136,10 @@ namespace GraphicsStructures
 {
 
 // FUNCTION: 0x0057F4C0
-int __cdecl ParseFloatList(const wchar_t *text, float *out, int stride)
+int __cdecl ParseFloatList(const wchar_t *text, void *out, int stride)
 {
-    float *cur = out;
+    char *const first = static_cast<char *>(out);
+    char *cur = first;
     int count;
     wchar_t buf[128];
     const wchar_t *walk = text;
@@ -167,9 +168,10 @@ int __cdecl ParseFloatList(const wchar_t *text, float *out, int stride)
             memcpy(buf, src, n * sizeof(wchar_t));
             buf[n] = 0;
             double d = _wtof(buf);
-            *cur = static_cast<float>(d);
+            float value = static_cast<float>(d);
+            memcpy(cur, &value, sizeof(value));
             ++count;
-            ++cur;
+            cur += sizeof(value);
             inNum = false;
         }
         c = *++walk;
@@ -178,9 +180,9 @@ int __cdecl ParseFloatList(const wchar_t *text, float *out, int stride)
     if (rem > 0)
     {
         wprintf(L"Incorrect num of floats in input buffer!");
-        cur -= rem;
+        cur -= rem * sizeof(float);
     }
-    return reinterpret_cast<const char *>(cur) - reinterpret_cast<const char *>(out);
+    return cur - first;
 }
 
 } // namespace GraphicsStructures
@@ -234,35 +236,41 @@ bool GraphicsStructures::MeshChunkXMLBuilder::LogOptimization()
 
 namespace GraphicsStructures
 {
+// The index stream holds packed 16-bit or 32-bit values in a byte buffer.
+template <class Index> static inline Index ReadIndex(const char *indices, unsigned int i)
+{
+    Index value;
+    memcpy(&value, indices + sizeof(Index) * i, sizeof(value));
+    return value;
+}
+
 template <class Index>
-static inline void FindIndexRange(const Index *indices, unsigned int count, unsigned int &minIndex,
+static inline void FindIndexRange(const char *indices, unsigned int count, unsigned int &minIndex,
                                   unsigned int &maxIndex)
 {
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (indices[i] < minIndex)
+        if (ReadIndex<Index>(indices, i) < minIndex)
         {
-            minIndex = indices[i];
+            minIndex = ReadIndex<Index>(indices, i);
         }
-        if (indices[i] > maxIndex)
+        if (ReadIndex<Index>(indices, i) > maxIndex)
         {
-            maxIndex = indices[i];
+            maxIndex = ReadIndex<Index>(indices, i);
         }
     }
 }
 
 // FUNCTION: 0x0057F6A0
-static void FindIndexRange32(const unsigned int *indices, unsigned int count, unsigned int &minIndex,
-                             unsigned int &maxIndex)
+static void FindIndexRange32(const char *indices, unsigned int count, unsigned int &minIndex, unsigned int &maxIndex)
 {
-    FindIndexRange(indices, count, minIndex, maxIndex);
+    FindIndexRange<unsigned int>(indices, count, minIndex, maxIndex);
 }
 
 // FUNCTION: 0x0057F6D0
-static void FindIndexRange16(const unsigned short *indices, unsigned int count, unsigned int &minIndex,
-                             unsigned int &maxIndex)
+static void FindIndexRange16(const char *indices, unsigned int count, unsigned int &minIndex, unsigned int &maxIndex)
 {
-    FindIndexRange(indices, count, minIndex, maxIndex);
+    FindIndexRange<unsigned short>(indices, count, minIndex, maxIndex);
 }
 
 } // namespace GraphicsStructures
@@ -819,19 +827,18 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t *name)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00580FB0
-int __cdecl ParseVertexElement(const wchar_t *text, int declType, unsigned char *out)
+int __cdecl ParseVertexElement(const wchar_t *text, int declType, void *out)
 {
-    float *floatOut = reinterpret_cast<float *>(out);
     switch (declType)
     {
     case D3DDECLTYPE_FLOAT1:
-        return ParseFloatList(text, floatOut, 1);
+        return ParseFloatList(text, out, 1);
     case D3DDECLTYPE_FLOAT2:
-        return ParseFloatList(text, floatOut, 2);
+        return ParseFloatList(text, out, 2);
     case D3DDECLTYPE_FLOAT3:
-        return ParseFloatList(text, floatOut, 3);
+        return ParseFloatList(text, out, 3);
     case D3DDECLTYPE_FLOAT4:
-        return ParseFloatList(text, floatOut, 4);
+        return ParseFloatList(text, out, 4);
     case D3DDECLTYPE_D3DCOLOR:
         return ParseVertexD3DColor(text, out);
     case D3DDECLTYPE_UBYTE4:
@@ -1328,11 +1335,11 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     unsigned int maxIdx = 0;
     if (streams.indexFormat == 1)
     {
-        FindIndexRange32(reinterpret_cast<const unsigned int *>(buf5c), indexCount, minIdx, maxIdx);
+        FindIndexRange32(buf5c, indexCount, minIdx, maxIdx);
     }
     else
     {
-        FindIndexRange16(reinterpret_cast<const unsigned short *>(buf5c), indexCount, minIdx, maxIdx);
+        FindIndexRange16(buf5c, indexCount, minIdx, maxIdx);
     }
     meshChunk->minVertexIndex = minIdx;
     meshChunk->vertexCount = maxIdx - minIdx + 1;

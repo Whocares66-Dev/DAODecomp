@@ -58,7 +58,7 @@ class CCCreatureStats : public SmartData::SmartObject
     int ForScript_CanUseConditionedAbility(unsigned int ability, int maxValue,
                                            int *out);            // 0x0071C310
     void ForScript_CharGen_ClearAbilityList(unsigned int param); // 0x0071F160
-    void ForScript_Engine_SetModalAbilityGUI(unsigned int id, int status,
+    void ForScript_Engine_SetModalAbilityGUI(int id, int status,
                                              bool quiet); // 0x0071DA90
     int ForScript_GetBackgroundDefaultsIndex();           // 0x0071BE90
     static __forceinline int ForScript_GetBackgroundDefaultsIndex(CCCreatureStats *stats)
@@ -89,7 +89,7 @@ class CCCreatureStats : public SmartData::SmartObject
     bool HasAbility(unsigned int ability, int abilityType);  // 0x0071BEC0
     bool HasAbilitySource(int ability, ECBase::ECString *a2, int a3);    // 0x0071C0A0
     unsigned char HasActiveBlendTreeAbility();               // 0x0071A530
-    bool HasActiveModalAbility(unsigned int ability);        // 0x0066DD60
+    bool HasActiveModalAbility(int ability);                 // 0x0066DD60
     bool IsAbilityAvailable(unsigned int ability);           // 0x0071BEF0
     unsigned int IsModeOn(int ability);                      // 0x0071A1A0
     unsigned char IsQuickbarLocked();                        // 0x0071A1D0
@@ -126,7 +126,7 @@ class CCCreatureStats : public SmartData::SmartObject
     void SetCurrent(unsigned int id, float value, int flag);  // 0x0071B320
     void SetModifier(unsigned int id, float value, int flag); // 0x0071B280
     void SetQuickbarLocked(unsigned char locked);             // 0x00719AC0
-    void SetQuickslot(unsigned int slot, int ability, ECBase::ECString tag,
+    void SetQuickslot(int slot, int ability, ECBase::ECString tag,
                       CResRef templ);              // 0x0071F230
     void SetQuickslotBar(int bar);                 // 0x00719AE0
     void SetRacialType(int race);                  // 0x00719EB0

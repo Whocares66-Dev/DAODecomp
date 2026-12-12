@@ -203,10 +203,10 @@ static __forceinline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const
 static __forceinline void WriteModelChildEntry(const std::pair<Gff4::FlatFile *, unsigned> &entry, Gff4::FlatRef child)
 {
     unsigned offset = static_cast<unsigned char *>(child.GetDataPtr()) - entry.first->data.Begin();
-    reinterpret_cast<unsigned *>(entry.second + entry.first->data.Begin())[1] = offset;
+    memcpy(entry.first->data.Begin() + entry.second + sizeof(unsigned), &offset, sizeof(offset));
     // The first word identifies a struct reference and its template.
     unsigned tag = child.index | 0x40000000;
-    reinterpret_cast<unsigned *>(entry.second + entry.first->data.Begin())[0] = tag;
+    memcpy(entry.first->data.Begin() + entry.second, &tag, sizeof(tag));
 }
 
 // FUNCTION: 0x00596940
@@ -537,11 +537,10 @@ void Gff4::FlatRef::SetFloat16Field(Field *field, float *matrix)
     if (field)
     {
         __m128 *p = static_cast<__m128 *>(GetFieldPtr(field));
-        const __m128 *m = reinterpret_cast<const __m128 *>(matrix);
-        p[0] = m[0];
-        p[1] = m[1];
-        p[2] = m[2];
-        p[3] = m[3];
+        p[0] = _mm_load_ps(matrix);
+        p[1] = _mm_load_ps(matrix + 4);
+        p[2] = _mm_load_ps(matrix + 8);
+        p[3] = _mm_load_ps(matrix + 12);
     }
 }
 
@@ -898,24 +897,9 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
 }
 
 // FUNCTION: 0x00599C40 ECBase::ECDynArray<ECBase::ECString>::Begin
-template __declspec(noinline) ECBase::ECString *ECBase::ECDynArray<ECBase::ECString>::Begin();
 
-typedef WStringMap<Gff4::FlatRef> FlatRefMap;
-
-typedef FlatRefMap::Map::_Mybase FlatRefTree;
-
-namespace
-{
-struct FlatRefMapKeyAccess : FlatRefTree
-{
-    using FlatRefTree::_Key;
-};
-
-} // namespace
 // The checked lower_bound iterator is built inline from the tree's node search.
-// FUNCTION: 0x00599C90 std::_Tree::_Lbound
-
-template <> Gff4::FlatRef &FlatRefMap::operator[](const ECBase::ECString &key);
+// FUNCTION: 0x00599C90 std::_Tree<std::_Tmap_traits<ECBase::ECString,Gff4::FlatRef,std::less<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,Gff4::FlatRef> >,0> >::_Lbound
 
 // FUNCTION: 0x00599DB0 ECBase::ECDynArray<enum GraphicsStructures::XMLNodeType>::Back
 // FUNCTION: 0x00599E80
@@ -1403,15 +1387,12 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
 }
 
 // FUNCTION: 0x0059D180
-template <> Gff4::FlatRef &FlatRefMap::operator[](const ECBase::ECString &key)
+template <> Gff4::FlatRef &WStringMap<Gff4::FlatRef>::operator[](const ECBase::ECString &key)
 {
     Map::iterator where = map.lower_bound(key);
-    if (where == map.end() || map.key_comp()(key, FlatRefMapKeyAccess::_Key(where._Mynode())))
-    {
-        Gff4::FlatRef value;
-        value.file = 0;
-        where = map.insert(where, Map::value_type(key, value));
-    }
+    // VC8 map::operator[] compares the stored node key before dereferencing the checked iterator.
+    if (where == map.end() || map.key_comp()(key, where._Mynode()->_Myval.first))
+        where = map.insert(where, Map::value_type(key, GraphicsStructures::NullRef()));
     return where->second;
 }
 
@@ -2372,7 +2353,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
                 stream->SetLooping();
             stream->SetFrequency((*it)->frequency);
         }
-        stream->XMLNodeBuilder_data.buffer = const_cast<wchar_t *>((*it)->name50.c_str());
+        stream->XMLNodeBuilder_data.buffer = &(*it)->name50[0];
         stream->XMLNodeBuilder_data.length = (*it)->name50.size();
         stream->Finish();
         stream->XMLNodeBuilder_data.buffer = 0;

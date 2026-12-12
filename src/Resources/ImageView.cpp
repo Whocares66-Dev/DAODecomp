@@ -80,7 +80,8 @@ Gff4::Field *Gff4::TemplateView::GetFieldByIndex(int index)
 {
     if (!record || !fields)
         return 0;
-    if (static_cast<unsigned>(index) < static_cast<unsigned>(GetFieldCount()))
+    const unsigned int count = GetFieldCount();
+    if (index < count)
         return fields + index;
     return 0;
 }
@@ -151,7 +152,7 @@ Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
     }
     res.image = image;
     res.imageSize = imageSize;
-    res.typeIndex = static_cast<unsigned short>(field->typeWord);
+    res.typeIndex = field->typeWord & 0xffff;
     res.dataPtr = dataPtr + field->offset;
     if (!ImageView::ContainsAddress(res.image, res.imageSize, res.dataPtr))
     {
@@ -216,11 +217,10 @@ Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
     }
     else
     {
-        volatile StructReader *empty = out;
-        empty->typeIndex = 0;
-        empty->dataPtr = 0;
-        empty->imageSize = 0;
-        empty->image = 0;
+        out->image = 0;
+        out->imageSize = 0;
+        out->typeIndex = 0;
+        out->dataPtr = 0;
     }
     return out;
 }
@@ -253,7 +253,6 @@ Gff4::TemplateView *Gff4::StructReader::GetTemplateView(TemplateView *out)
 // FUNCTION: 0x004D5500
 bool Gff4::StructReader::HasField(unsigned int fieldId)
 {
-    Gff4::TemplateView buf;
-    Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
-    return field != 0;
+    TemplateView buf;
+    return GetTemplateView(&buf)->FindFieldById(fieldId) != 0;
 }

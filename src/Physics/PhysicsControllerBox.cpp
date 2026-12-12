@@ -32,41 +32,29 @@ class IActorHandle;
 
 }
 
-namespace Graphics { class IMemoryFootprint; }
-
-namespace Physics
+namespace Graphics
 {
-int __cdecl ToNxControllerAction(int *action);
-
-void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
-
-unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
-} // namespace Physics
+class IMemoryFootprint;
+}
 
 // FUNCTION: 0x00837C00
 NxControllerAction Physics::PhysicsControllerHitReport::onShapeHit(const NxControllerShapeHit &hit)
 {
-    int action;
-    __declspec(align(16)) int out[20];
     if (handler == 0)
-    {
         return NX_ACTION_NONE;
-    }
-    FromNxControllerShapeHit(out, &hit);
-    action = handler->onShapeHit(out);
-    return (NxControllerAction)ToNxControllerAction(&action);
+    ControllerShapeHit converted = FromNxControllerShapeHit(&hit);
+    int action = handler->onShapeHit(&converted);
+    return ToNxControllerAction(&action);
 }
 
 // FUNCTION: 0x00837C60
-NxControllerAction Physics::PhysicsControllerHitReport::onControllerHit(const NxControllersHit &param_1)
+NxControllerAction Physics::PhysicsControllerHitReport::onControllerHit(const NxControllersHit &hit)
 {
     if (handler == 0)
-    {
         return NX_ACTION_NONE;
-    }
-    unsigned long long hit = FromNxControllersHit(&param_1);
-    int action = handler->onControllerHit(&hit);
-    return (NxControllerAction)ToNxControllerAction(&action);
+    ControllersHit converted = FromNxControllersHit(&hit);
+    int action = handler->onControllerHit(&converted);
+    return ToNxControllerAction(&action);
 }
 
 // FUNCTION: 0x00837CC0
@@ -371,7 +359,7 @@ bool Physics::PhysicsControllerCapsule::SetPosition(const float *pos)
 // From
 // src/Physics/0x00838380_Physics_PhysicsControllerCapsule_GetDebugPosition.cpp
 // FUNCTION: 0x00838380
-float *Physics::PhysicsControllerCapsule::GetDebugPosition(float *dst)
+Math::Vector4f *Physics::PhysicsControllerCapsule::GetDebugPosition(Math::Vector4f *dst)
 {
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
@@ -381,7 +369,7 @@ float *Physics::PhysicsControllerCapsule::GetDebugPosition(float *dst)
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
     s->mutex.Unlock();
-    Physics::ToNxVec3FromDoubles(dst, &buf.x);
+    Physics::ToNxVec3FromDoubles(dst, buf);
     return dst;
 }
 
@@ -698,7 +686,7 @@ bool Physics::PhysicsControllerBox::SetPosition(const float *pos)
     return result;
 }
 
-float *Physics::PhysicsControllerBox::GetDebugPosition(float *dst)
+Math::Vector4f *Physics::PhysicsControllerBox::GetDebugPosition(Math::Vector4f *dst)
 {
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
@@ -708,7 +696,7 @@ float *Physics::PhysicsControllerBox::GetDebugPosition(float *dst)
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
     s->mutex.Unlock();
-    Physics::ToNxVec3FromDoubles(dst, &buf.x);
+    Physics::ToNxVec3FromDoubles(dst, buf);
     return dst;
 }
 

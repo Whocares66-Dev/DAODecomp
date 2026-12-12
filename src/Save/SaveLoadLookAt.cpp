@@ -42,12 +42,6 @@ static __forceinline float ClampLookAtAngle(float value, float maximum, float mi
     return (value > minimum ? value : minimum) < maximum ? (value > minimum ? value : minimum) : maximum;
 }
 
-static inline SEffectsHolder *GetEffectsHolder(CCCreature *creature)
-{
-    __assume(creature != 0);
-    return creature;
-}
-
 // From src/Animation/0x006C9E40_LookAt_AimInfo_AimInfo.cpp
 // FUNCTION: 0x006C9E40
 inline LookAt::AimInfo::~AimInfo()
@@ -194,39 +188,6 @@ void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Qu
     }
 }
 
-namespace
-{
-struct RotationInputs
-{
-    __declspec(align(16)) Quaternion rotation;
-    __declspec(align(16)) Vector3 direction;
-    RotationInputs()
-    {
-    }
-    ~RotationInputs()
-    {
-    }
-};
-
-struct __declspec(align(16)) LookAtEyesWorkspace
-{
-    Quaternion rot;
-    Math::Vector4f target;
-    Quaternion offset;
-    LookAtEyesWorkspace()
-    {
-    }
-    ~LookAtEyesWorkspace()
-    {
-    }
-};
-} // namespace
-
-inline void *operator new(unsigned int, Quaternion *p)
-{
-    return p;
-}
-
 // FUNCTION: 0x006CA250
 void LookAt::RecomputeTargetRotation()
 {
@@ -234,17 +195,16 @@ void LookAt::RecomputeTargetRotation()
     {
         if (hasTarget != 0)
         {
-            RotationInputs inputs;
-            Quaternion &rotation = inputs.rotation;
-            Vector3 &dir = inputs.direction;
-            // The normalized direction outlives the delta. FromYawPitchRoll reuses the delta slot.
-            _mm_store_ps(&rotation.x, _mm_sub_ps(targetPosition.v, eyePosition.v));
-            Vector3::Normalized(&dir, reinterpret_cast<const Vector3 *>(&rotation));
-            new (&rotation)
-                Quaternion(Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f));
+            Math::Vector4f dir;
+            {
+                const Math::Vector4f delta(_mm_sub_ps(targetPosition.v, eyePosition.v));
+                Vector3::Normalized(&dir, &delta);
+            }
             {
                 Quaternion product;
                 Quaternion conjugate;
+                Quaternion rotation =
+                    Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f);
                 targetRotation = *Quaternion::Multiply(&product, *eyeOrientation.Conjugate(&conjugate), rotation);
             }
             targetRotation.Normalize();
@@ -287,22 +247,21 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Mat
     bool eyeHook = false;
     if (aimInfo != 0)
     {
-        hook = static_cast<Graphics::IBaseObject *>(object)->FindCrustHookNode(aimInfo->targetHook);
+        hook = object->FindCrustHookNode(aimInfo->targetHook);
     }
     if (hook == 0)
     {
-        Graphics::IBaseObject *baseObject = object;
-        hook = baseObject->FindCrustHookNode(5);
+        hook = object->FindCrustHookNode(5);
         if (hook != 0)
         {
             eyeHook = true;
         }
         else
         {
-            hook = baseObject->FindCrustHookNode(6);
+            hook = object->FindCrustHookNode(6);
             if (hook == 0)
             {
-                hook = baseObject->FindCrustHookNode(1);
+                hook = object->FindCrustHookNode(1);
             }
         }
     }
@@ -311,14 +270,14 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Mat
         return false;
     }
 
-    Quaternion orientation = static_cast<Graphics::IRenderable *>(object)->GetOrientation();
+    Quaternion orientation = object->GetOrientation();
     if (outRot != 0)
     {
         *outRot = orientation;
     }
     if (outPos != 0)
     {
-        Quaternion position(0.0f, 0.0f, 0.0f, 1.0f);
+        Math::Vector4f position(0.0f, 0.0f, 0.0f, 1.0f);
         hook->GetWorldTranslation(&position.x);
         outPos->x = position.x;
         outPos->y = position.y;
@@ -360,9 +319,9 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Mat
 
 // FUNCTION: 0x006CA690
 LookAt::LookAt(CCCreature *creature)
-    : owner(creature), model(0), eyesController(GetPartConfig(0), GetEffectsHolder(creature)->GetAnimation()),
-      headController(GetPartConfig(1), GetEffectsHolder(creature)->GetAnimation()),
-      bodyController(GetPartConfig(2), GetEffectsHolder(creature)->GetAnimation()), eyePosition(0.0f, 0.0f, 0.0f),
+    : owner(creature), model(0), eyesController(GetPartConfig(0), creature->GetAnimation()),
+      headController(GetPartConfig(1), creature->GetAnimation()),
+      bodyController(GetPartConfig(2), creature->GetAnimation()), eyePosition(0.0f, 0.0f, 0.0f),
       eyeOrientation(0.0f, 0.0f, 0.0f, 1.0f), eyeRotation(0.0f, 0.0f, 0.0f, 1.0f),
       eyeOffsetRotation(0.0f, 0.0f, 0.0f, 1.0f), targetPosition(0.0f, 0.0f, 0.0f),
       neutralOffset(0.0f, 0.0f, 0.0f, 1.0f), targetRotation(0.0f, 0.0f, 0.0f, 1.0f)
@@ -507,10 +466,8 @@ void LookAt::GetObjectEyePlacement(CCObject *object, Math::Vector4f *outPos, Qua
 // FUNCTION: 0x006CACD0
 unsigned int LookAt::FillAttackTargetSlot(AimInfo *aimInfo)
 {
-    Math::Vector4f *position;
-    const CProjectile *projectile;
     targetSlots[0] = owner->combatData->attackTargetId;
-    projectile = g_clientExoApp->GetProjectileById(owner->GetProjectileQueue()->front());
+    const CProjectile *projectile = g_clientExoApp->GetProjectileById(owner->GetProjectileQueue()->front());
     if (projectile != 0)
     {
         if (projectile->targetId != 0xffffffffu)
@@ -520,7 +477,7 @@ unsigned int LookAt::FillAttackTargetSlot(AimInfo *aimInfo)
             targetSlots[0] = projectile->targetId;
             return hook;
         }
-        position = new Math::Vector4f;
+        Math::Vector4f *position = new Math::Vector4f;
         if (position != 0)
         {
             position->x = projectile->destination.x;
@@ -554,38 +511,30 @@ void LookAt::Update(float dt)
     }
 
     Math::Vector4f pos;
-    LookAtEyesWorkspace eyes;
-    Quaternion &rot = eyes.rot;
-    Math::Vector4f &target = eyes.target;
-    Quaternion &offset = eyes.offset;
-    bool found;
-    found = false;
-    target.x = 0.0f;
-    target.y = 0.0f;
-    target.z = 0.0f;
+    struct EyePlacement
+    {
+        Quaternion rotation;
+        Math::Vector4f target;
+        Quaternion offset;
+    } eyes;
+    bool found = false;
+    SetXYZ(eyes.target, 0.0f, 0.0f, 0.0f);
     if (state == 1)
     {
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        rot.w = 1.0f;
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = 0.0f;
-        offset.w = 1.0f;
-        Quaternion *off = keepEyeOffsetRotation ? 0 : &offset;
-        GetObjectEyePlacement(owner, &pos, &rot, off, 0);
-        SetEyePlacement(&pos, &rot, off);
+        SetXYZ(pos, 0.0f, 0.0f, 0.0f);
+        eyes.rotation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+        eyes.offset = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+        Quaternion *off = keepEyeOffsetRotation ? 0 : &eyes.offset;
+        GetObjectEyePlacement(owner, &pos, &eyes.rotation, off, 0);
+        SetEyePlacement(&pos, &eyes.rotation, off);
 
         Math::Vector4f forward;
         __declspec(align(16)) Vector3 tmp;
         {
             AxisVector3 axis = {0, 1, 0};
             Vector3 *direction = Quaternion::RotateVector(
-                &tmp, Quaternion::Multiply(reinterpret_cast<Quaternion *>(&forward), rot, offset), (Vector3 *)&axis);
+                &tmp, Quaternion::Multiply(reinterpret_cast<Quaternion *>(&forward), eyes.rotation, eyes.offset),
+                (const Vector3 *)&axis);
             forward.v = _mm_load_ps(&direction->x);
         }
 
@@ -637,12 +586,11 @@ void LookAt::Update(float dt)
                 CCObject *object = g_clientExoApp->GetObjectById(targetSlots[slot]);
                 if (object && (!object->GetCreature() || !object->GetCreature()->stealthMode))
                 {
-                    GetObjectEyePlacement(object, &target, 0, 0, &aim);
-                    if (Math::Vector4f::DistanceSquared(&pos, &target) < g_lookDistanceLimitsSquared[slot])
+                    GetObjectEyePlacement(object, &eyes.target, 0, 0, &aim);
+                    if (Math::Vector4f::DistanceSquared(&pos, &eyes.target) < g_lookDistanceLimitsSquared[slot])
                     {
-                        Math::Vector4f diff;
-                        diff.v = _mm_sub_ps(target.v, pos.v);
-                        Vector3::Normalized(&tmp, (Vector3 *)&diff);
+                        const Math::Vector4f diff(_mm_sub_ps(eyes.target.v, pos.v));
+                        Vector3::Normalized(&tmp, (const Vector3 *)&diff);
                         if (Vector3::Dot3(&forward.x, &tmp.x) > 0.0f)
                         {
                             found = true;
@@ -671,7 +619,7 @@ void LookAt::Update(float dt)
         double scaled = RandomUnitFloat() * range;
         SetTurnSpeedMultiplier((float)(CRules::GetGlobalFloat(5, 0x3fc13de1, 0) + scaled));
     }
-    SetTargetPosition(found, &target);
+    SetTargetPosition(found, &eyes.target);
     Apply(dt, false);
 }
 

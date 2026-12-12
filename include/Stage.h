@@ -34,8 +34,8 @@ class Stage : public Gff4::ImageView
     }
     void FindCameraByTag(Gff4::StructReader *out, const wchar_t *tag); // 0x007D1BF0
     void FindPlaceByTag(Gff4::StructReader *out, const wchar_t *tag);  // 0x007D19A0
-    bool GetBounds(float *stagePosition, const Quaternion *stageOrientation, float *outMin,
-                   float *outMax);                      // 0x007D2170
+    bool GetBounds(const Math::Vector4f *stagePosition, const Quaternion *stageOrientation, Vector3f *outMin,
+                   Vector3f *outMax);                   // 0x007D2170
     Gff4::StructReader GetCameraAt(unsigned int index); // 0x007D1B50
     unsigned int GetCameraCount();                      // 0x007D1AF0
     bool GetCameraPose(size_t tagAddress, Vector3f &position, Quaternion &orientation, float &fov,

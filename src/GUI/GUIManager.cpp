@@ -1,21 +1,19 @@
-#include "Math/MathEpsilon.h"
-#include "Math/MathPi.h"
-#include <limits>
 #include "GUI/GUIManager.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "CRules.h"
-#include "GdaStore.h"
 #include "C2DASource.h"
+#include "CRules.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "GUI/PrintToConsoleMessage.h"
+#include "GdaStore.h"
 #include "SoundManager.h"
 #include "NoWinClassMacros.h"
-#include "GUI/PrintToConsoleMessage.h"
-namespace ECBase { class ECString; }
+#include <limits>
 
 Messages::ClassInfo GUI::GUIManager::s_classInfo = {-1, 0};
 
 GUI::GUIManager *GUI::GUIManager::s_instance;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
+extern CRules *g_rules;
 
 static inline GUI::ScreenRect ViewportRect(Eclipse::IGraphicsInternal *graphics)
 {
@@ -27,61 +25,44 @@ static inline GUI::ScreenRect ViewportRect(Eclipse::IGraphicsInternal *graphics)
     return rect;
 }
 
-extern CRules *g_rules;
-
-namespace GUI
-{
- // 0x00526430
-}
-
-// From src/GUI/0x005229C0_GUI_GUIManager_GUIManager.cpp
 // FUNCTION: 0x005229C0
 GUI::GUIManager::GUIManager()
 {
 }
 
-// From src/GUI/0x005229F0_GUI_GUIManager_GUIManager.cpp
 // FUNCTION: 0x005229F0
-GUI::GUIManager::GUIManager(const GUIManager &other)
+GUI::GUIManager::GUIManager(const GUIManager &)
 {
 }
 
-// From src/GUI/0x00522A20_GUI_GUIManager_GUIManager.cpp
 // FUNCTION: 0x00522A20
 GUI::GUIManager::~GUIManager()
 {
 }
 
-// Keep this out of line and let VC8 defer its code generation. RegisterClass
-// saves this across the call.
-// FUNCTION: 0x00522A70
-inline __declspec(noinline) Messages::ClassInfo *GUI::GUIManager::StaticClassInfo(){
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
+// FUNCTION: 0x00522A70 GUI::GUIManager::StaticClassInfo
+inline DAO_IMPLEMENT_CLASS_INFO(GUI::GUIManager, SmartData::SmartObject::StaticClassInfo());
 
-// From src/GUI/0x00522AD0_GUI_GUIManager_GetClassInfo.cpp
 // FUNCTION: 0x00522AD0
 Messages::ClassInfo *GUI::GUIManager::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
-// From src/GUI/0x00522AE0_GUI_GUIManager_Clone.cpp
 // FUNCTION: 0x00522AE0
 SmartData::SmartObject *GUI::GUIManager::Clone()
 {
     return new GUI::GUIManager(*this);
 }
 
-// From src/GUI/0x00522B70_GUI_GUIManager_Initialize.cpp
 // FUNCTION: 0x00522B70
 bool GUI::GUIManager::Initialize()
 {
     GUI::RegisterMessageFactories();
-    this->RegisterClass();
+    RegisterClass();
     return true;
 }
 
-// From src/GUI/0x00522B90_GUI_GUIManager_DestroyInstance.cpp
 // FUNCTION: 0x00522B90
 bool GUI::GUIManager::DestroyInstance()
 {
@@ -93,21 +74,18 @@ bool GUI::GUIManager::DestroyInstance()
     return true;
 }
 
-// From src/GUI/0x00522BB0_GUI_GUIManager_GetScreenRect.cpp
 // FUNCTION: 0x00522BB0
 GUI::ScreenRect GUI::GUIManager::GetScreenRect()
 {
     return ViewportRect(g_graphics);
 }
 
-// From src/GUI/0x00522BF0_GUI_GUIManager_PlaySound.cpp
 // FUNCTION: 0x00522BF0
 void GUI::GUIManager::PlaySound(const ECBase::ECString *eventName)
 {
-    SoundManager::Get()->PlayOneShot((eventName), 0, 0, 0);
+    SoundManager::Get()->PlayOneShot(eventName, 0, false, 0);
 }
 
-// From src/GUI/0x00522C10_GUI_GUIManager_RegisterClass.cpp
 // FUNCTION: 0x00522C10
 void GUI::GUIManager::RegisterClass()
 {
@@ -118,49 +96,46 @@ void GUI::GUIManager::RegisterClass()
     }
 }
 
-// From src/GUI/0x00522C30_GUI_GUIManager_PlayGUISound.cpp
+static inline C2DASource *GetGUISoundTable(int row)
+{
+    if (row < 0 || !g_rules)
+        return 0;
+    GdaStore *store = g_rules->gdaStore;
+    return store ? store->FindTable(0x98) : 0;
+}
+
+static __forceinline void ReadGUISound(C2DASource *table, int row, const ECBase::ECString &column,
+                                       ECBase::ECString &sound)
+{
+    // ECString::Trim (0x004C3310) reads the input and returns a substring. It is declared non-const.
+    ECBase::ECString &name = const_cast<ECBase::ECString &>(column);
+    table->GetStringByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
+    if (sound.size() == 0)
+        table->GetStringByRowId(0, name.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
+}
+
 // FUNCTION: 0x00522C30
 void GUI::GUIManager::PlayGUISound(int row, const ECBase::ECString &column)
 {
-    if (row < 0 || !g_rules)
-        return;
-    GdaStore *store = g_rules->gdaStore;
-    if (!store)
-        return;
-    C2DASource *table = store->FindTable(0x98);
+    C2DASource *table = GetGUISoundTable(row);
     if (!table)
         return;
     ECBase::ECString sound;
-    ECBase::ECString &name = const_cast<ECBase::ECString &>(column);
-    table->GetStringByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
-    if (!sound.size())
-        table->GetStringByRowId(0, name.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
-    if (sound.size())
+    ReadGUISound(table, row, column, sound);
+    if (sound.size() != 0)
         SoundManager::Get()->PlayOneShot(&sound, 0, false, 0);
 }
 
-// From src/GUI/0x00522DC0_GUI_GUIManager_StopGUISound.cpp
 // FUNCTION: 0x00522DC0
 void GUI::GUIManager::StopGUISound(int row, const ECBase::ECString &column)
 {
-    if (row < 0 || !g_rules)
-        return;
-    GdaStore *store = g_rules->gdaStore;
-    if (!store)
-        return;
-    C2DASource *table = store->FindTable(0x98);
+    C2DASource *table = GetGUISoundTable(row);
     if (!table)
         return;
-    ECBase::ECString a;
-    ECBase::ECString &name = const_cast<ECBase::ECString &>(column);
-    table->GetStringByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &a);
-    if (a.size() == 0)
-    {
-        table->GetStringByRowId(0, name.Trim(L" \t").ToLowerAscii().Crc32(), &a);
-        if (a.size() == 0)
-            return;
-    }
-    SoundManager::Get()->StopByPath(&a);
+    ECBase::ECString sound;
+    ReadGUISound(table, row, column, sound);
+    if (sound.size() != 0)
+        SoundManager::Get()->StopByPath(&sound);
 }
 
 float DAT_00c315f4 = std::numeric_limits<float>::infinity();

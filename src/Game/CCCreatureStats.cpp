@@ -35,9 +35,6 @@
 #undef GetClassName
 #endif
 
-// The array has no destructor work beyond the vector's out-of-line cleanup.
-
-
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, int>::Base::iterator ECBase::ECHashMap<
@@ -45,20 +42,11 @@ template __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, int>::Base::it
 
 extern CRules *g_rules;
 
-extern const unsigned int g_quickbarFieldIds[5];
-
-int GetAbilityType(unsigned int ability, int hint);
-
 static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int crc = Crc32Wide(name.c_str(), name.size());
     table.AddMember(crc, attr);
     table.SetMemberName(&name, crc);
-}
-
-static inline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
-{
-    return &props[index];
 }
 
 static inline float LookupPropBase(CreatureProperties &props, unsigned int index)
@@ -86,22 +74,9 @@ static inline void StorePropBase(CreatureProperties &props, unsigned int index, 
     props.dirty = true;
 }
 
-static __forceinline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<int, QuickslotEntry *>::Iterator &cursor)
-{
-    if (bar.entries.empty())
-    {
-        cursor.valid = false;
-    }
-    else
-    {
-        cursor.it = const_cast<Map<int, QuickslotEntry *>::Tree &>(bar.entries).begin();
-        cursor.valid = true;
-    }
-}
-
 static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
 {
-    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
+    if (id < 1000 && id < props.InlineSize() && props[id])
     {
         return (*props.GetProperty(id))->GetCurrent();
     }
@@ -111,7 +86,7 @@ static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned 
         return (*props.heroicProperties.At(id - 1000))->GetCurrent();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
-             *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
+             CreatureProperties::s_partyProperties[id - 2000])
     {
         return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetCurrent();
     }
@@ -120,9 +95,9 @@ static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned 
 
 static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned int id)
 {
-    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
+    if (id < 1000 && id < props.InlineSize() && props[id])
     {
-        return (*PropPtr(props, id))->GetCurrent();
+        return props[id]->GetCurrent();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
              *props.heroicProperties.At(id - 1000))
@@ -130,7 +105,7 @@ static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned i
         return (*props.heroicProperties.At(id - 1000))->GetCurrent();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
-             *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
+             CreatureProperties::s_partyProperties[id - 2000])
     {
         return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetCurrent();
     }
@@ -139,7 +114,7 @@ static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned i
 
 static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned int id)
 {
-    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
+    if (id < 1000 && id < props.InlineSize() && props[id])
     {
         return (*props.GetProperty(id))->GetModifier();
     }
@@ -149,7 +124,7 @@ static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned
         return (*props.heroicProperties.At(id - 1000))->GetModifier();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
-             *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
+             CreatureProperties::s_partyProperties[id - 2000])
     {
         return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetModifier();
     }
@@ -158,12 +133,12 @@ static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned
 
 static inline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
 {
-    return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*props.GetProperty(i))->GetCurrent();
+    return !(i < props.InlineSize()) || !props[i] ? 0.0f : (*props.GetProperty(i))->GetCurrent();
 }
 
 static inline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
 {
-    return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*PropPtr(props, i))->GetCurrent();
+    return !(i < props.InlineSize()) || !props[i] ? 0.0f : props[i]->GetCurrent();
 }
 
 static inline C2DASource *FindAbilityTable(GdaStore *s)
@@ -171,84 +146,17 @@ static inline C2DASource *FindAbilityTable(GdaStore *s)
     return s->FindTable(1);
 }
 
-static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
-{
-    unsigned int last = e->entries.size() - 1;
-    _ReadWriteBarrier();
-    if ((unsigned int)stats->quickbarCursor >= last)
-    {
-        stats->PublishQuickslotReasons();
-        stats->quickbarCursor = 0;
-    }
-    else
-    {
-        stats->quickbarCursor = stats->quickbarCursor + 1;
-    }
-}
-
 extern AppearanceCache g_appearanceCache;
-
-extern const int DAT_00B5940C;
 
 template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
     unsigned int);
-
 
 typedef std::list<CooldownEntry *>::iterator EntryIterator;
 
 typedef ECBase::ECList<CooldownEntry *>::Cursor ListCursor;
 
-
-// The executable calls these out of line, but VC8 needs their bodies visible to
-// track cursor and value aliases.
-template <>
-inline __declspec(noinline) std::pair<std::list<CooldownEntry *>::iterator, bool>::pair() : first(), second()
-{
-}
-
-template <>
-inline __declspec(noinline) EntryIterator std::find(EntryIterator first, EntryIterator last,
-                                                    CooldownEntry *const &value)
-{
-    _ASSIGN_FROM_BASE(first, std::_Find(_CHECKED_BASE(first), _CHECKED_BASE(last), value));
-    return first;
-}
-
-template <> inline __declspec(noinline) bool ECBase::ECList<CooldownEntry *>::Contains(void *value)
-{
-    if (this->empty())
-    {
-        return false;
-    }
-    return std::find(this->begin(), this->end(), *static_cast<CooldownEntry *const *>(value)) != this->end();
-}
-
-template <> inline __declspec(noinline) CooldownEntry **ECBase::ECList<CooldownEntry *>::GetFirst(Cursor *cursor)
-{
-    if (this->empty())
-    {
-        cursor->second = false;
-        return &this->defaultValue;
-    }
-    cursor->first = this->begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
-
-template <> inline __declspec(noinline) ListCursor ECBase::ECList<CooldownEntry *>::erase(Cursor *position)
-{
-    Cursor result;
-    if (position->second)
-    {
-        position->second = false;
-        result.first = std::list<CooldownEntry *>::erase(position->first);
-        if (result.first != this->end())
-        {
-            result.second = true;
-        }
-    }
-    return result;
-}
+template __declspec(noinline) std::pair<EntryIterator, bool>::pair();
+template __declspec(noinline) EntryIterator std::find(EntryIterator, EntryIterator, CooldownEntry *const &);
 
 static inline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &list, ListCursor &pos)
 {
@@ -265,15 +173,7 @@ static inline void AssignCursor(ListCursor &dst, const ListCursor &src)
     dst.second = src.second;
 }
 
-template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::SwapRemoveAt(unsigned int index)
-{
-    if (RawFirst() && index < InlineSize())
-    {
-        unsigned int &last = *(end() - 1);
-        *(begin() + index) = last;
-        resize(InlineSize() - 1, 0);
-    }
-}
+template __declspec(noinline) void ECBase::ECDynArray<unsigned int>::SwapRemoveAt(unsigned int index);
 
 // FUNCTION: 0x00538ED0 ECBase::ECList<CooldownEntry *>::Contains
 
@@ -1540,6 +1440,7 @@ void CCCreatureStats::EnsureCreatureAbilities()
     }
 }
 
+#pragma inline_depth()
 // FUNCTION: 0x0071CE60
 float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, ECBase::ECString * b)
 {
@@ -1553,98 +1454,87 @@ float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, ECBase::EC
 int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, const ECBase::ECString *name)
 {
     if (ability == 0)
+        return 0;
+    int type = GetAbilityType(ability, 0);
+    ECBase::ECString s;
+    if (type == 4)
     {
-        goto fail1;
-    }
-    {
-        int type = GetAbilityType(ability, 0);
-        ECBase::ECString s;
-        if (type == 4)
+        if (name != 0)
         {
-            if (name != 0)
-            {
-                s = *name;
-            }
-            if (!HasAbilitySource(ability, &s, -1))
-            {
-                if (out != 0)
-                {
-                    *out = 0x3ba76;
-                }
-                goto fail1;
-            }
-            else if (creatureAbilities != 0 && !creatureAbilities->CanUseItem(ability, creature, &s))
-            {
-                if (out != 0)
-                {
-                    *out = 0;
-                }
-                goto fail2;
-            }
+            s = *name;
         }
-        if (activeModalAbilities.VectorContains(ability))
+        if (!HasAbilitySource(ability, &s, -1))
+        {
+            if (out != 0)
+            {
+                *out = 0x3ba76;
+            }
+            return 0;
+        }
+        else if (creatureAbilities != 0 && !creatureAbilities->CanUseItem(ability, creature, &s))
+        {
+            if (out != 0)
+            {
+                *out = 0;
+            }
+            return 0;
+        }
+    }
+    if (activeModalAbilities.VectorContains(ability))
+    {
+        return 1;
+    }
+    unsigned int flags = (4u << type) | 0x80u;
+    if ((flags & creature->GetEffectsFlags()) != 0)
+    {
+        if (out != 0)
+        {
+            *out = 0x36a90;
+        }
+        return 0;
+    }
+    float cost = 0.0f;
+    g_rules->GetFloat(1, ability, 0xf03d763e, &cost);
+    float modifier = InlineGetModifier(properties, 41);
+    float factor = (float)((double)modifier * 0.009999999776482582 + 1.0);
+    cost = factor * cost;
+    float current = InlineGetCurrent(properties, 8);
+    if (current < cost)
+    {
+        if (!activeModalAbilities.VectorContains(0x29cc))
+        {
+            if (out != 0)
+            {
+                *out = ClassHasMana() ? 0x5bdcb : 0x5bdcc;
+            }
+            return 0;
+        }
+    }
+    int r = ForScript_CanUseConditionedAbility(ability, 0x7fffffff, out);
+    if (!r)
+        return 0;
+    if (ForScript_GetRemainingCooldown(ability, &s) > 0.0f)
+        return 0;
+    {
+        Command *cmd = creature->GetCurrentCommand();
+        if (cmd == 0 || cmd->type != 0x19 || cmd->data == 0)
         {
             return 1;
         }
-        unsigned int flags = (4u << type) | 0x80u;
-        if ((flags & creature->GetEffectsFlags()) != 0)
+        if (cmd->data->GetInteger(0) != static_cast<int>(ability))
         {
-            if (out != 0)
-            {
-                *out = 0x36a90;
-            }
-            return 0;
+            return 1;
         }
-        float cost = 0.0f;
-        g_rules->GetFloat(1, ability, 0xf03d763e, &cost);
-        float modifier = InlineGetModifier(properties, 41);
-        float factor = (float)((double)modifier * 0.009999999776482582 + 1.0);
-        cost = factor * cost;
-        float current = InlineGetCurrent(properties, 8);
-        if (current < cost)
+        unsigned int conj = creature->ForScript_IsConjuring();
+        if (conj != 0x25 && conj != 7)
         {
-            if (!activeModalAbilities.VectorContains(0x29cc))
-            {
-                if (out != 0)
-                {
-                    *out = ClassHasMana() ? 0x5bdcb : 0x5bdcc;
-                }
-                return 0;
-            }
+            return 1;
         }
-        int r = ForScript_CanUseConditionedAbility(ability, 0x7fffffff, out);
-        if (!r)
-            return 0;
-        if (ForScript_GetRemainingCooldown(ability, &s) > 0.0f)
-            return 0;
+        if (out != 0)
         {
-            Command *cmd = creature->GetCurrentCommand();
-            if (cmd == 0 || cmd->type != 0x19 || cmd->data == 0)
-            {
-                goto ret1;
-            }
-            if (cmd->data->GetInteger(0) != (int)ability)
-            {
-                goto ret1;
-            }
-            unsigned int conj = creature->ForScript_IsConjuring();
-            if (conj != 0x25 && conj != 7)
-            {
-                goto ret1;
-            }
-            if (out != 0)
-            {
-                *out = 0x60a03;
-            }
+            *out = 0x60a03;
         }
-        return 0;
-    ret1:
-        return 1;
     }
-fail1:
-    _ReadWriteBarrier();
-    return 0;
-fail2:
     return 0;
 }
 
@@ -1653,11 +1543,17 @@ void CCCreatureStats::RefreshQuickslotUsable(unsigned char all)
 {
     Map<int, QuickslotEntry *> &bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
     Map<int, QuickslotEntry *>::Iterator cursor;
-    MapFirst(bar, cursor);
-    unsigned int index = 0;
+    if (bar.entries.empty())
+        cursor.valid = false;
+    else
+    {
+        cursor.it = bar.entries.begin();
+        cursor.valid = true;
+    }
+    int index = 0;
     while (cursor.valid)
     {
-        if (all || index++ == (unsigned int)quickbarCursor)
+        if (all || index++ == quickbarCursor)
         {
             QuickslotEntry *entry = bar.Value(cursor);
             if (entry)
@@ -1677,7 +1573,13 @@ void CCCreatureStats::PublishQuickslotReasons()
 {
     Map<int, QuickslotEntry *> &bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
     Map<int, QuickslotEntry *>::Iterator cursor;
-    MapFirst(bar, cursor);
+    if (bar.entries.empty())
+        cursor.valid = false;
+    else
+    {
+        cursor.it = bar.entries.begin();
+        cursor.valid = true;
+    }
     while (cursor.valid)
     {
         QuickslotEntry *entry = bar.Value(cursor);
@@ -1688,7 +1590,7 @@ void CCCreatureStats::PublishQuickslotReasons()
         }
         bar.Next(cursor);
     }
-    MapFirst(bar, cursor);
+    bar.Begin(cursor);
     while (cursor.valid)
     {
         QuickslotEntry *entry = bar.Value(cursor);
@@ -1711,17 +1613,17 @@ void CCCreatureStats::UpdateQuickbarUsable()
     }
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     g_clientExoApp->GetParty();
-    int controlled;
+    unsigned int controlled;
     if (g_clientExoApp == 0)
     {
-        controlled = -1;
+        controlled = 0xffffffff;
     }
     else
     {
         controlled = g_clientExoApp->GetControlledCreatureId();
     }
     CCCreature *c = creature;
-    if ((unsigned int)controlled != c->CGameObject_data.Get())
+    if (controlled != c->CGameObject_data.Get())
     {
         if (gui == 0)
         {
@@ -1734,9 +1636,19 @@ void CCCreatureStats::UpdateQuickbarUsable()
         }
     }
     RefreshQuickslotUsable(0);
-    Map<int, QuickslotEntry *> *e = &creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
+    Map<int, QuickslotEntry *> &bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
     _ReadWriteBarrier();
-    AdvanceQuickbarCursor(this, e);
+    unsigned int last = bar.entries.size() - 1;
+    _ReadWriteBarrier();
+    if (static_cast<unsigned int>(quickbarCursor) >= last)
+    {
+        PublishQuickslotReasons();
+        quickbarCursor = 0;
+    }
+    else
+    {
+        ++quickbarCursor;
+    }
 }
 
 // FUNCTION: 0x0071D580 ECBase::ECDynArray<unsigned int>::SwapRemoveAt
@@ -1765,6 +1677,8 @@ void CooldownManager::SetCooldown(int ability, ECBase::ECString *tag, float dura
     }
 }
 
+template __declspec(noinline) void std::list<CooldownEntry *>::push_back(CooldownEntry *const &);
+
 // FUNCTION: 0x0071D6D0
 CooldownEntry *CooldownManager::FindOrCreate(int ability, ECBase::ECString *tag)
 {
@@ -1787,7 +1701,6 @@ CooldownEntry *CooldownManager::FindOrCreate(int ability, ECBase::ECString *tag)
     return entry;
 }
 
-#pragma inline_depth(1)
 // FUNCTION: 0x0071D7B0
 CCCreatureStats::~CCCreatureStats()
 {
@@ -1803,7 +1716,6 @@ CCCreatureStats::~CCCreatureStats()
     }
 }
 
-#pragma inline_depth()
 // FUNCTION: 0x0071D920
 bool CCCreatureStats::GetAbilityList(AbilityList *out, unsigned int type, int onlyCooling)
 {
@@ -1837,7 +1749,7 @@ bool CCCreatureStats::GetAbilityList(AbilityList *out, unsigned int type, int on
 }
 
 // FUNCTION: 0x0071DA90
-void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int status, bool quiet)
+void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(int id, int status, bool quiet)
 {
     if (creature == 0)
     {
@@ -1846,7 +1758,7 @@ void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int s
     int x1;
     int x2;
     char allow;
-    int value = (int)0x80000000;
+    int value = INT_MIN;
     ECBase::ECString text;
     g_rules->GetString(1, id, 0x70f463fa, &text);
     x1 = 1;
@@ -1869,9 +1781,9 @@ void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int s
     }
     if (status == 0)
     {
-        if (activeModalAbilities.VectorContains(*(int *)&id) == 1)
+        if (activeModalAbilities.VectorContains(id) == 1)
         {
-            activeModalAbilities.RemoveValue(*(int *)&id);
+            activeModalAbilities.RemoveValue(id);
             value = 0;
             if (text.size() != 0 && allow == 1)
             {
@@ -1886,9 +1798,9 @@ void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int s
     }
     else
     {
-        if (!activeModalAbilities.VectorContains(*(int *)&id))
+        if (!activeModalAbilities.VectorContains(id))
         {
-            activeModalAbilities.push_back(*(int *)&id);
+            activeModalAbilities.push_back(id);
             value = 1;
             if (text.size() != 0 && allow == 1)
             {
@@ -2477,7 +2389,7 @@ void CCCreatureStats::LoadTemplateAbilityLists(CResGFF *gff, unsigned int *struc
 }
 
 // FUNCTION: 0x0071F230
-void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECString tag, CResRef templ)
+void CCCreatureStats::SetQuickslot(int slot, int ability, ECBase::ECString tag, CResRef templ)
 {
     if (!creatureAbilities)
         return;
@@ -2500,7 +2412,7 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
         g_rules->GetInt(1, ability, 0xacefc4c2, &type);
         if (type == 3)
             return;
-        if (slot == 0xffffffff)
+        if (slot == -1)
         {
             if (creatureAbilities->HasQuickslotFor(ability, &tag))
                 return;
@@ -2513,7 +2425,7 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
                 slot = creatureAbilities->NextFreeQuickslot(0);
             }
         }
-        if (slot <= 0x31)
+        if (slot >= 0 && slot <= 0x31)
         {
             if (!tag.empty() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
             {
@@ -2522,7 +2434,7 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
             }
 
             Map<int, QuickslotEntry *> &bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
-            QuickslotEntry *entry = bar.FindValue(reinterpret_cast<const int &>(slot));
+            QuickslotEntry *entry = bar.FindValue(slot);
             unsigned int oldAbility = 0;
             ECBase::ECString oldTag;
             if (entry)
@@ -2533,7 +2445,7 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
             else
             {
                 entry = new QuickslotEntry;
-                bar.Insert(reinterpret_cast<const int &>(slot), entry);
+                bar.Insert(slot, entry);
             }
             entry->abilityId = ability;
             entry->name = tag;

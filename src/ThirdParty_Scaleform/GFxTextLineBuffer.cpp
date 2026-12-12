@@ -75,13 +75,18 @@ GFxTextLineBuffer::Line *GFxTextLineBuffer::TextLineAllocator::AllocLine(UInt si
     return line;
 }
 
+static inline UPInt AlignFormatData(UPInt position)
+{
+    const UPInt mask = sizeof(GFxTextLineBuffer::GFxFormatDataEntry) - 1;
+    return (position + mask) & ~mask;
+}
+
 // FUNCTION: 0x009AF320
 GFxTextLineBuffer::GFxFormatDataEntry *GFxTextLineBuffer::Line::GetFormatData() const
 {
     // Format entries follow the packed glyph array on a four-byte boundary.
     const UPInt glyphEnd = reinterpret_cast<UPInt>(GetGlyphs() + GetNumGlyphs());
-    const UPInt mask = sizeof(GFxFormatDataEntry) - 1;
-    return reinterpret_cast<GFxFormatDataEntry *>((glyphEnd + mask) & ~mask);
+    return reinterpret_cast<GFxFormatDataEntry *>(AlignFormatData(glyphEnd));
 }
 
 // FUNCTION: 0x009AF350
@@ -99,13 +104,10 @@ bool GFxTextLineBuffer::Line::HasNewLine() const
 // FUNCTION: 0x009AF390
 UInt GFxTextLineBuffer::CalcLineSize(UInt glyphCount, UInt formatCount, LineType lineType)
 {
-    UInt size = (lineType == Line8) ? LineData8::GetLineStructSize() : LineData32::GetLineStructSize();
-    size += sizeof(UInt32);
+    UInt size = Line::GetLineStructSize(lineType);
     size += sizeof(GlyphEntry) * glyphCount;
 
-    const UInt mask = sizeof(GFxFormatDataEntry) - 1;
-    size = (size + mask) & ~mask;
-    return size + sizeof(GFxFormatDataEntry) * formatCount;
+    return AlignFormatData(size) + sizeof(GFxFormatDataEntry) * formatCount;
 }
 
 // FUNCTION: 0x009AF3C0

@@ -1349,24 +1349,15 @@ void MovementAnimController::EndTransition()
 bool MovementAnimController::OnAnimEvent(AnimEvent *event)
 {
 
-    union {
-        MovementAnimId key;
-        double weight;
-        long frame;
-    } scratch;
-    union {
-        AnimEvent *event;
-        const wchar_t *text;
-    } source;
-    source.event = event;
+    const wchar_t *text;
     bool handled = true;
-    switch (source.event->type)
+    switch (event->type)
     {
     case 11:
     case 13: {
         bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
-        if (found && *name == (source.text = source.event->name))
+        if (found && *name == (text = event->name))
         {
             data.locked = false;
             EndTransition();
@@ -1376,41 +1367,42 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     case 23: {
         bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
-        if (found && *name == (source.text = source.event->name))
+        if (found && *name == (text = event->name))
             data.locked = true;
         break;
     }
     case 24: {
         bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
-        if (found && *name == (source.text = source.event->name))
+        if (found && *name == (text = event->name))
             data.locked = false;
         break;
     }
     case 25: {
+        double weight;
         MovementAnimId id;
-        const wchar_t *eventName = source.event->name;
-        scratch.key = id = static_cast<MovementAnimId>(GdaTables::GetAnimId(eventName));
-        if (s_runAnimIds.VectorContains(scratch.key))
+        const wchar_t *eventName = event->name;
+        id = static_cast<MovementAnimId>(GdaTables::GetAnimId(eventName));
+        if (s_runAnimIds.VectorContains(id))
         {
             if (data.mode != 2)
                 break;
-            scratch.weight = data.animBase->GetWeight(&s_paramRun, 0);
-            if (scratch.weight < data.animBase->GetWeight(&s_paramWalk, 0))
+            weight = data.animBase->GetWeight(&s_paramRun, 0);
+            if (weight < data.animBase->GetWeight(&s_paramWalk, 0))
             {
                 _ReadBarrier();
                 break;
             }
         }
-        else if (s_walkAnimIds.VectorContains(scratch.key))
+        else if (s_walkAnimIds.VectorContains(id))
         {
             if (data.mode != 2)
                 break;
-            scratch.weight = data.animBase->GetWeight(&s_paramWalk, 0);
-            if (scratch.weight < data.animBase->GetWeight(&s_paramRun, 0))
+            weight = data.animBase->GetWeight(&s_paramWalk, 0);
+            if (weight < data.animBase->GetWeight(&s_paramRun, 0))
                 break;
-            scratch.weight = data.animBase->GetWeight(&s_paramWalkForward, 0);
-            if (scratch.weight < data.animBase->GetWeight(&s_paramWalkBackward, 0))
+            weight = data.animBase->GetWeight(&s_paramWalkForward, 0);
+            if (weight < data.animBase->GetWeight(&s_paramWalkBackward, 0))
             {
                 _WriteBarrier();
                 break;
@@ -1420,21 +1412,21 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
         {
             if (data.mode != 2)
                 break;
-            scratch.weight = data.animBase->GetWeight(&s_paramWalk, 0);
-            if (scratch.weight < data.animBase->GetWeight(&s_paramRun, 0))
+            weight = data.animBase->GetWeight(&s_paramWalk, 0);
+            if (weight < data.animBase->GetWeight(&s_paramRun, 0))
                 break;
-            scratch.weight = data.animBase->GetWeight(&s_paramWalkBackward, 0);
-            if (scratch.weight < data.animBase->GetWeight(&s_paramWalkForward, 0))
+            weight = data.animBase->GetWeight(&s_paramWalkBackward, 0);
+            if (weight < data.animBase->GetWeight(&s_paramWalkForward, 0))
                 break;
         }
-        ECBase::ECString nextName(source.text = source.event->value);
+        ECBase::ECString nextName(text = event->value);
         data.nextStopClip = GdaTables::GetAnimId(nextName);
         break;
     }
     case 26: {
-        ECBase::ECString value(source.text = source.event->value);
-        scratch.frame = value.WideToLongSigned();
-        data.leafStartOffset = static_cast<float>(scratch.frame / 30.0);
+        ECBase::ECString value(text = event->value);
+        long frame = value.WideToLongSigned();
+        data.leafStartOffset = static_cast<float>(frame / 30.0);
         break;
     }
     default:

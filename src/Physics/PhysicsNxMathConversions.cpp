@@ -15,6 +15,7 @@
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
 #include "EC/WDObject.h"
@@ -71,13 +72,11 @@ NxExtendedVec3 *__cdecl Physics::ToNxExtendedVec3(NxExtendedVec3 *out, const flo
 }
 
 // FUNCTION: 0x00837A80
-float *__cdecl Physics::ToNxVec3FromDoubles(float *out, const double *src)
+Math::Vector4f *__cdecl Physics::ToNxVec3FromDoubles(Math::Vector4f *__restrict out, const NxExtendedVec3 &src)
 {
-    float *__restrict d = out;
-    const double *__restrict s = src;
-    d[0] = (float)s[0];
-    d[1] = (float)s[1];
-    d[2] = (float)s[2];
+    out->x = static_cast<float>(src.x);
+    out->y = static_cast<float>(src.y);
+    out->z = static_cast<float>(src.z);
     return out;
 }
 

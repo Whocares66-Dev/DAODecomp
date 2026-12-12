@@ -1030,7 +1030,7 @@ GFxTextIMEStyle *GASTextFieldObject::GetIMECompositionStringStyles()
     return NULL;
 }
 
-// FUNCTION: 0x009223C0 GFxTextHighlightInfo::operator=
+// FUNCTION: 0x009223C0 GFxTextHighlightInfo::GFxTextHighlightInfo(const GFxTextHighlightInfo &)
 
 // FUNCTION: 0x009223E0
 GFxTextHighlightInfo GASTextFieldProto::ParseStyle(const GASFnCall &fn, UInt paramIndex,

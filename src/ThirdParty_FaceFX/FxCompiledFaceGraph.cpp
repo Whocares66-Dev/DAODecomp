@@ -403,14 +403,7 @@ FxArchive &FUN_00A1A880(FxArchive &archive, FxCompiledFaceGraphLink &link)
     return archive;
 }
 
-// FUNCTION: 0x00A1A8F0
-void FxCompiledFaceGraphLink::Clear()
-{
-    FxFree(params.data, params.capacity * sizeof(float));
-    params.data = 0;
-    params.count = 0;
-    params.capacity = 0;
-}
+// FUNCTION: 0x00A1A8F0 OC3Ent::Face::FxCompiledFaceGraphLink::~FxCompiledFaceGraphLink
 
 // FUNCTION: 0x00A1A920 OC3Ent::Face::FxHashTable<OC3Ent::Face::FxCompiledHashEntry, unsigned int, OC3Ent::Face::FxCompiledHashBucket>::Find
 template bool FxCompiledFaceGraphHash::Find(const char *, unsigned int &);
@@ -480,6 +473,7 @@ FxArrayStorage<FxCompiledFaceGraphLink>::~FxArrayStorage()
     capacity = 0;
 }
 
+// FUNCTION: 0x00A1B250 OC3Ent::Face::FxArray<OC3Ent::Face::FxCompiledFaceGraphLink>::~FxArray
 template <> FxArray<FxCompiledFaceGraphLink>::~FxArray()
 {
 }
@@ -627,16 +621,6 @@ FxArray<FxCompiledFaceGraphLink>::FxArray(const FxArray &other) : FxArrayStorage
         new (destination) FxCompiledFaceGraphLink(*source);
         ++count;
     }
-}
-
-// FUNCTION: 0x00A1B250
-template <> void FxArray<FxCompiledFaceGraphLink>::Clear()
-{
-    FUN_00A1AB80(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
 }
 
 // FUNCTION: 0x00A1B290

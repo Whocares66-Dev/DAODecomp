@@ -175,7 +175,7 @@ unsigned int ECPrivate::Pool::GetFooterTag(Block *block)
     Block::Footer *footer = GetFooter(block);
     if (footer != 0)
     {
-        return footer->tag;
+        return footer->requestedSize;
     }
     return 0;
 }
@@ -258,11 +258,11 @@ bool ECPrivate::Pool::TryMerge(Block *a, Block *b)
 }
 
 // FUNCTION: 0x004B9A50
-void ECPrivate::Pool::SetFooter(Block *block, unsigned int size, unsigned int tag)
+void ECPrivate::Pool::SetFooter(Block *block, unsigned int size, unsigned int requestedSize)
 {
     Block::Footer *footer = GetFooter(block);
     footer->size = size;
-    footer->tag = tag;
+    footer->requestedSize = requestedSize;
 }
 
 // FUNCTION: 0x004B9A70
@@ -371,7 +371,7 @@ bool ECPrivate::Pool::ExtractPrintableText(Block *block, wchar_t *out, int maxCh
 {
     int remain = GetFooterTag(block);
     int room = maxChars - 1;
-    const char *src = static_cast<const char *>(block->Payload());
+    const char *src = block->Payload();
     wchar_t *dst = out;
     const char *start = src;
     bool first = true;
@@ -501,7 +501,7 @@ void ECPrivate::Pool::GrowBlock(Block *block, int delta)
     {
         const Block::Footer *footer = GetFooter(block);
         block->size += delta;
-        SetFooter(block, block->size, footer->tag);
+        SetFooter(block, block->size, footer->requestedSize);
     }
 }
 
@@ -722,7 +722,7 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
         {
             if (block->flags)
             {
-                block->SetFlags(block->flags | Block::Marked);
+                block->Mark();
             }
         }
         break;
@@ -731,7 +731,7 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
         {
             if (block->flags & Block::Marked)
             {
-                block->SetFlags(block->flags & ~Block::Marked);
+                block->ClearMark();
             }
         }
         break;
@@ -749,13 +749,13 @@ ECPrivate::Block *ECPrivate::Pool::AlignBlock(Block *block, unsigned int shift)
 {
     Block::Footer *footer = GetFooter(block);
     Block *dst = Block::FromPayload(block->AlignedPayload(shift));
-    __int64 delta = static_cast<int>(block->OffsetTo(dst));
+    __int64 delta = block->OffsetTo(dst);
     if (delta != 0)
     {
         Block *prev = GetPreviousBlock(block);
         memmove(dst, block, sizeof(Block));
         dst->size -= delta;
-        SetFooter(dst, dst->size, footer->tag);
+        SetFooter(dst, dst->size, footer->requestedSize);
         if (prev != 0)
         {
             GrowBlock(prev, delta);
@@ -788,7 +788,7 @@ void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
     {
         alignShift = this->alignShift;
     }
-    unsigned int rounded = (size + 3) & ~3u;
+    const unsigned int rounded = Block::RoundSize(size);
     Block *block = FindFreeBlock(rounded, alignShift);
     if (block != 0)
     {
@@ -810,7 +810,7 @@ void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
         block->flags = Block::InUse;
         Block *aligned = AlignBlock(block, alignShift);
         Block::Footer *footer = GetFooter(aligned);
-        footer->tag = size;
+        footer->requestedSize = size;
         return aligned->AlignedPayload(alignShift);
     }
     return 0;
@@ -818,24 +818,6 @@ void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
 
 namespace
 {
-// The footer after the payload.
-enum
-{
-    kBlockFooterSize = sizeof(ECPrivate::Block::Footer)
-};
-
-inline void *AlignedDataAddress(ECPrivate::Block *block)
-{
-    return block->AlignedPayload();
-}
-
-inline unsigned int AvailableSize(ECPrivate::Block *block)
-{
-    void *aligned = AlignedDataAddress(block);
-    ECPrivate::Block::Footer *end = block->EndFooter();
-    return block->OffsetTo(end) - block->OffsetTo(aligned);
-}
-
 __forceinline void GrowInPlacePool(ECPrivate::Pool *pool, ECPrivate::Block *block, unsigned int needed,
                                    unsigned int alignedSize)
 {
@@ -848,13 +830,13 @@ __forceinline void GrowInPlacePool(ECPrivate::Pool *pool, ECPrivate::Block *bloc
 
         if (size > needed)
         {
-            unsigned int available = AvailableSize(block);
+            unsigned int available = block->AvailableSize();
             unsigned int minSize = pool->granule;
             if (available >= minSize + alignedSize)
             {
-                void *aligned = AlignedDataAddress(block);
+                void *aligned = block->AlignedPayload();
                 unsigned int overhead = block->OffsetTo(aligned);
-                unsigned int splitSize = overhead + alignedSize + kBlockFooterSize;
+                unsigned int splitSize = overhead + alignedSize + sizeof(ECPrivate::Block::Footer);
                 if (minSize > splitSize)
                 {
                     splitSize = minSize;
@@ -873,7 +855,7 @@ __forceinline void GrowInPlacePool(ECPrivate::Pool *pool, ECPrivate::Block *bloc
 // FUNCTION: 0x004BA9D0
 void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
 {
-    unsigned int alignedSize = (newSize + 3) & ~3u;
+    const unsigned int alignedSize = Block::RoundSize(newSize);
     if (!ptr || alignedSize <= 0)
     {
         return 0;
@@ -883,7 +865,7 @@ void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
     lock.Lock(-1);
     Block *block = Block::FromPayload(ptr);
     unsigned int blockSize = block->size;
-    unsigned int available = AvailableSize(block);
+    unsigned int available = block->AvailableSize();
 
     if (alignedSize > available)
     {
@@ -909,7 +891,7 @@ void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
         if (!remaining)
         {
             GrowInPlacePool(this, block, needed, alignedSize);
-            GetFooter(block)->tag = newSize;
+            GetFooter(block)->requestedSize = newSize;
             return ptr;
         }
         else
@@ -921,7 +903,7 @@ void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
             {
                 return 0;
             }
-            memcpy(result, ptr, block->size - (sizeof(Block) + kBlockFooterSize));
+            memcpy(result, ptr, block->size - (sizeof(Block) + sizeof(Block::Footer)));
             Free(ptr);
             return result;
         }
@@ -930,7 +912,7 @@ void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
     {
         void *aligned = AlignedBlockSize(block, block->shift);
         unsigned int overhead = block->OffsetTo(aligned);
-        unsigned int size = overhead + alignedSize + kBlockFooterSize;
+        unsigned int size = overhead + alignedSize + sizeof(Block::Footer);
         if (size >= granule && blockSize - size > granule)
         {
             Block *split = SplitBlock(block, size);
@@ -942,10 +924,10 @@ void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
             }
             AddFreeBlock(split);
         }
-        GetFooter(block)->tag = newSize;
+        GetFooter(block)->requestedSize = newSize;
         return ptr;
     }
-    GetFooter(block)->tag = newSize;
+    GetFooter(block)->requestedSize = newSize;
     return ptr;
 }
 

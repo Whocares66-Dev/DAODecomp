@@ -46,94 +46,140 @@ UInt32 GFxVertexInterface::GetFactor(GFxVertexType *vertexArg)
     return 0;
 }
 
-// FUNCTION: 0x009E3230
-void GFxVertexInterface_XY16i::InitVertex(GFxVertexType *vertexArg, Float xArg, Float yArg, UInt32 colorArg)
+// Each format descriptor pairs a vertex layout with the interface that reads it.
+template <class Vertex> static inline Vertex &VertexData(GFxVertexType *vertex)
 {
-    GUNUSED(colorArg);
-    Vertex *pVar = (Vertex *)vertexArg;
-    pVar->x = (SInt16)xArg;
-    pVar->y = (SInt16)yArg;
+    return *reinterpret_cast<Vertex *>(vertex);
+}
+
+// FUNCTION: 0x009E3230
+void GFxVertexInterface_XY16i::InitVertex(GFxVertexType *vertex, Float x, Float y, UInt32 color)
+{
+    GUNUSED(color);
+    Vertex &v = VertexData<Vertex>(vertex);
+    v.x = SInt16(x);
+    v.y = SInt16(y);
 }
 
 // FUNCTION: 0x009E3260
-void GFxVertexInterface_XY16i::SetXY(GFxVertexType *vertexArg, Float xArg, Float yArg)
+void GFxVertexInterface_XY16i::SetXY(GFxVertexType *vertex, Float x, Float y)
 {
-    Vertex *pVar = (Vertex *)vertexArg;
-    pVar->x = (SInt16)xArg;
-    pVar->y = (SInt16)yArg;
+    Vertex &v = VertexData<Vertex>(vertex);
+    v.x = SInt16(x);
+    v.y = SInt16(y);
+}
+
+void GFxVertexInterface_XY16i::GetXY(GFxVertexType *vertex, Float *px, Float *py)
+{
+    const Vertex &v = VertexData<Vertex>(vertex);
+    *px = v.x;
+    *py = v.y;
 }
 
 // FUNCTION: 0x009E3290
-void GFxVertexInterface_XY16iCF32::GetXY(GFxVertexType *vertexArg, Float *pxArg, Float *pyArg)
+void GFxVertexInterface_XY16iCF32::GetXY(GFxVertexType *vertex, Float *px, Float *py)
 {
-    Vertex *pVar = (Vertex *)vertexArg;
-    *pxArg = (Float)pVar->x;
-    *pyArg = (Float)pVar->y;
+    const Vertex &v = VertexData<Vertex>(vertex);
+    *px = v.x;
+    *py = v.y;
 }
 
 // FUNCTION: 0x009E32C0
-void GFxVertexInterface_XY32f::InitVertex(GFxVertexType *vertexArg, Float xArg, Float yArg, UInt32 colorArg)
+void GFxVertexInterface_XY32f::InitVertex(GFxVertexType *vertex, Float x, Float y, UInt32 color)
 {
-    GUNUSED(colorArg);
-    Vertex *pVar = (Vertex *)vertexArg;
-    pVar->x = xArg;
-    pVar->y = yArg;
+    GUNUSED(color);
+    Vertex &v = VertexData<Vertex>(vertex);
+    v.x = x;
+    v.y = y;
 }
 
 // FUNCTION: 0x009E32E0
-void GFxVertexInterface_XY32f::SetXY(GFxVertexType *vertexArg, Float xArg, Float yArg)
+void GFxVertexInterface_XY32f::SetXY(GFxVertexType *vertex, Float x, Float y)
 {
-    Vertex *pVar = (Vertex *)vertexArg;
-    pVar->x = xArg;
-    pVar->y = yArg;
+    Vertex &v = VertexData<Vertex>(vertex);
+    v.x = x;
+    v.y = y;
 }
 
 // FUNCTION: 0x009E3300
-void GFxVertexInterface_XY32f::GetXY(GFxVertexType *vertexArg, Float *pxArg, Float *pyArg)
+void GFxVertexInterface_XY32f::GetXY(GFxVertexType *vertex, Float *px, Float *py)
 {
-    Vertex *pVar = (Vertex *)vertexArg;
-    *pxArg = pVar->x;
-    *pyArg = pVar->y;
+    const Vertex &v = VertexData<Vertex>(vertex);
+    *px = v.x;
+    *py = v.y;
 }
 
 // FUNCTION: 0x009E3320
-void GFxVertexInterface_XY16iC32::InitVertex(GFxVertexType *vertexArg, Float xArg, Float yArg, UInt32 colorArg)
+void GFxVertexInterface_XY16iC32::InitVertex(GFxVertexType *vertex, Float x, Float y, UInt32 color)
 {
-    Vertex *pVar = (Vertex *)vertexArg;
-    pVar->x = (SInt16)xArg;
-    pVar->y = (SInt16)yArg;
-    pVar->Color = colorArg;
+    Vertex &v = VertexData<Vertex>(vertex);
+    v.x = SInt16(x);
+    v.y = SInt16(y);
+    v.Color = color;
+}
+
+void GFxVertexInterface_XY16iC32::SetXY(GFxVertexType *vertex, Float x, Float y)
+{
+    Vertex &v = VertexData<Vertex>(vertex);
+    v.x = SInt16(x);
+    v.y = SInt16(y);
+}
+
+void GFxVertexInterface_XY16iC32::GetXY(GFxVertexType *vertex, Float *px, Float *py)
+{
+    const Vertex &v = VertexData<Vertex>(vertex);
+    *px = v.x;
+    *py = v.y;
+}
+
+void GFxVertexInterface_XY16iC32::SetColor(GFxVertexType *vertex, UInt32 color)
+{
+    VertexData<Vertex>(vertex).Color = color;
+}
+
+UInt32 GFxVertexInterface_XY16iC32::GetColor(GFxVertexType *vertex)
+{
+    return VertexData<Vertex>(vertex).Color;
 }
 
 // FUNCTION: 0x009E3350
-void GFxVertexInterface_XY16iCF32::InitVertex(GFxVertexType *vertexArg, Float xArg, Float yArg, UInt32 colorArg)
+void GFxVertexInterface_XY16iCF32::InitVertex(GFxVertexType *vertex, Float x, Float y, UInt32 color)
 {
-    Vertex *pVar = (Vertex *)vertexArg;
-    pVar->x = (SInt16)xArg;
-    pVar->y = (SInt16)yArg;
-    pVar->Color = colorArg;
-    pVar->Factor = 0;
+    Vertex &v = VertexData<Vertex>(vertex);
+    v.x = SInt16(x);
+    v.y = SInt16(y);
+    v.Color = color;
+    v.Factors = 0;
+}
+
+void GFxVertexInterface_XY16iCF32::SetXY(GFxVertexType *vertex, Float x, Float y)
+{
+    Vertex &v = VertexData<Vertex>(vertex);
+    v.x = SInt16(x);
+    v.y = SInt16(y);
 }
 
 // FUNCTION: 0x009E3380
-void GFxVertexInterface_XY16iCF32::SetColor(GFxVertexType *vertexArg, UInt32 colorArg)
+void GFxVertexInterface_XY16iCF32::SetColor(GFxVertexType *vertex, UInt32 color)
 {
-    Vertex *pVar = (Vertex *)vertexArg;
-    pVar->Color = colorArg;
+    VertexData<Vertex>(vertex).Color = color;
+}
+
+UInt32 GFxVertexInterface_XY16iCF32::GetColor(GFxVertexType *vertex)
+{
+    return VertexData<Vertex>(vertex).Color;
 }
 
 // FUNCTION: 0x009E3390
-void GFxVertexInterface_XY16iCF32::SetFactor(GFxVertexType *vertexArg, UInt32 factorArg)
+void GFxVertexInterface_XY16iCF32::SetFactor(GFxVertexType *vertex, UInt32 factor)
 {
-    Vertex *pVar = (Vertex *)vertexArg;
-    pVar->Factor = factorArg;
+    VertexData<Vertex>(vertex).Factors = factor;
 }
 
 // FUNCTION: 0x009E33A0
-UInt32 GFxVertexInterface_XY16iCF32::GetFactor(GFxVertexType *vertexArg)
+UInt32 GFxVertexInterface_XY16iCF32::GetFactor(GFxVertexType *vertex)
 {
-    Vertex *pVar = (Vertex *)vertexArg;
-    return pVar->Factor;
+    return VertexData<Vertex>(vertex).Factors;
 }
 
 GFxVertexArray::GFxVertexArray(const GFxVertexArray &srcArg)
@@ -186,7 +232,7 @@ void GFxVertexArray::Resize(UInt vertexCountArg)
         return;
     }
 
-    UByte *newDataVar = (UByte *)GALLOC(vertexCountArg * pVertexDesc->VertexSize);
+    UByte *newDataVar = static_cast<UByte *>(GALLOC(vertexCountArg * pVertexDesc->VertexSize));
     if (!newDataVar)
         return;
 
@@ -220,15 +266,16 @@ void GFxVertexArray::Reserve(UInt reserveVertexCountArg, bool shrinkReserveArg)
             return;
     }
 
-    UByte *newDataVar =
-        reserveVertexCountArg ? (UByte *)GALLOC(reserveVertexCountArg * pVertexDesc->VertexSize) : (UByte *)0;
+    if (!reserveVertexCountArg)
+        return;
+
+    UByte *newDataVar = static_cast<UByte *>(GALLOC(reserveVertexCountArg * pVertexDesc->VertexSize));
     if (!newDataVar)
         return;
 
     if (pData)
     {
-        if (newDataVar)
-            memcpy(newDataVar, pData, Size * pVertexDesc->VertexSize);
+        memcpy(newDataVar, pData, Size * pVertexDesc->VertexSize);
         GFREE(pData);
     }
 

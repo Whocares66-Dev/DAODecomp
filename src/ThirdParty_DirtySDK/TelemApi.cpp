@@ -10,7 +10,7 @@
 namespace DirtySDK
 {
 // FUNCTION: 0x00444F90
-static void TelemApiCallCallback(TelemApiRef *ref, int index)
+static inline void TelemApiCallCallback(TelemApiRef *ref, int index)
 {
     if (ref->callbacks[index].func)
         ref->callbacks[index].func(ref, ref->callbacks[index].userData);
@@ -64,8 +64,7 @@ void TelemApiCheckCountryList(TelemApiRef *api)
     char country[3];
     const char *locale = api->locale;
     const char *entry = api->countryList;
-    const unsigned length = strlen(locale);
-    if (!length)
+    if (strlen(locale) == 0)
     {
         api->countryListed = 0;
         return;
@@ -83,36 +82,31 @@ void TelemApiCheckCountryList(TelemApiRef *api)
 }
 
 // FUNCTION: 0x00445140
-int __fastcall TelemApiIsEnabled(TelemApiRef *param)
+inline int __fastcall TelemApiIsEnabled(TelemApiRef *ref)
 {
-    if ((param->flags & TelemApiRef::Halted) != 0 || param->countryListed == 1 || param->unblock == 1)
-        return 0;
-    return 1;
+    return (ref->flags & TelemApiRef::Halted) == 0 && ref->countryListed != 1 && ref->unblock != 1;
 }
 
 // FUNCTION: 0x00445170
 TelemApiRef *TelemApiCreate(int ringSize, int overwrite)
 {
-    const int bufferSize = 1024;
     int memGroup = DirtyMemGroupQuery();
     if (ringSize == 0)
         ringSize = 64;
-    unsigned size = ringSize * sizeof(TelemRecord) + sizeof(TelemApiRef) + 2 * bufferSize;
+    const unsigned size = sizeof(TelemApiRef) + ringSize * sizeof(TelemRecord);
     TelemApiRef *t = static_cast<TelemApiRef *>(FESL::Alloc(size, 'telm', memGroup));
     if (t)
     {
         memset(t, 0, size);
-        char *p = reinterpret_cast<char *>(t + 1);
-        t->formatBuf = p;
-        p += bufferSize;
-        t->sendBuf = p;
-        p += bufferSize;
-        t->records = reinterpret_cast<TelemRecord *>(p);
+        TelemApiRef::TextBuffer *buffer = t->textBuffers;
+        t->formatBuf = *buffer++;
+        t->sendBuf = *buffer++;
+        t->records = reinterpret_cast<TelemRecord *>(buffer);
         t->capacity = ringSize;
         t->overwrite = overwrite;
         t->memGroup = memGroup;
-        t->formatBufSize = bufferSize;
-        t->sendBufSize = bufferSize;
+        t->formatBufSize = sizeof(TelemApiRef::TextBuffer);
+        t->sendBufSize = sizeof(TelemApiRef::TextBuffer);
         t->flags = TelemApiRef::Empty | TelemApiRef::Halted;
         t->flushInterval = 15000;
         t->threshold = t->capacity * 75u / 100;
@@ -171,9 +165,9 @@ int TelemApiStatus(TelemApiRef *s, int selector, char *out, int size)
     case 'evtt':
         return s->tail;
     case 'full':
-        return (s->flags >> 1) & 1;
+        return (s->flags & TelemApiRef::Full) != 0;
     case 'halt':
-        return (s->flags >> 2) & 1;
+        return (s->flags & TelemApiRef::Halted) != 0;
     case 'locl':
         if (out && s->locale[0])
         {
@@ -213,7 +207,7 @@ int TelemApiControl(TelemApiRef *api, int selector, int value, const char *text)
     switch (selector)
     {
     case 'auth':
-        api->anonymous = static_cast<char>(value);
+        api->anonymous = value;
         break;
     case 'cdbl':
         if (text)
@@ -229,7 +223,7 @@ int TelemApiControl(TelemApiRef *api, int selector, int value, const char *text)
             api->flags |= TelemApiRef::Halted;
         break;
     case 'logc': {
-        char region = static_cast<char>(value);
+        char region = value;
         if (!value)
             api->region = 0;
         else if (region == '+' || region == '-' || region == '~' || region == '=' || IS_ALNUM(region))
@@ -269,9 +263,7 @@ TelemRecord *TelemApiRingPop(TelemApiRef *ring, TelemRecord *out)
     if (ring->tail == ring->head)
     {
         ring->flags |= TelemApiRef::Empty;
-        TelemCallback *cb = &ring->callbacks[1];
-        if (cb->func)
-            cb->func(ring, cb->userData);
+        TelemApiCallCallback(ring, TelemApiRef::OnEmpty);
     }
     else
     {
@@ -316,9 +308,7 @@ int TelemApiRingPush(TelemApiRef *ref, const TelemRecord *event)
     if ((ref->tail + 1) % ref->capacity == ref->head)
     {
         ref->flags |= TelemApiRef::Full;
-        TelemCallback *cb = &ref->callbacks[0];
-        if (cb->func)
-            cb->func(ref, cb->userData);
+        TelemApiCallCallback(ref, TelemApiRef::OnFull);
     }
     return 0;
 }
@@ -408,9 +398,9 @@ void __cdecl TelemApiUpdate(TelemApiRef *ref)
     if (ref->drainPending != 0 && TelemApiEventCount(ref) == 0 && ProtoAriesStatus(ref->proto, 'obuf', 0, 0) == 0)
     {
         ref->drainPending = 0;
-        TelemApiCallCallback(ref, 2);
+        TelemApiCallCallback(ref, TelemApiRef::OnDrained);
     }
-    if ((ref->flags & TelemApiRef::Halted) == 0 && ref->countryListed != 1 && ref->unblock != 1)
+    if (TelemApiIsEnabled(ref))
     {
         unsigned int now = NetTick();
         if (TelemApiEventCount(ref) >= ref->threshold || now - ref->lastFlush > ref->flushInterval)
@@ -462,7 +452,7 @@ void __cdecl TelemApiEvent(TelemApiRef *ref, int module, int group, const char *
 #undef IS_ALNUM
 
 // FUNCTION: 0x00445C70
-__forceinline void TelemApiStop(TelemApiRef *ref)
+inline void TelemApiStop(TelemApiRef *ref)
 {
     ref->lastFlush = 0;
     TelemApiUpdate(ref);

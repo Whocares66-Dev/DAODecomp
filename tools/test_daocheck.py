@@ -10,14 +10,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import daocheck as dc
 
 
-# Each archived source failed the old checker with score 4 and zero byte differences.
+# These functions failed the old checker with score 4 and zero byte differences.
 RECOVERED = {
-    "0x004A8C30": 546,
     "0x0086F030": 1008,
     "0x008E410B": 197,
     "0x008EF39A": 41,
@@ -52,6 +51,98 @@ GASString (GASStringContext::*ContextMaker())(const char *) const
     return &GASStringContext::CreateString;
 }
 """
+
+
+class ComparisonExtentTests(unittest.TestCase):
+    def test_vc8_loop_padding(self):
+        pe = dc.Pe(dc.daodb.EXE)
+        for addr, first, whole in (
+            (0x0041C940, 45, 272),  # ends exactly at the following function
+            (0x0057D940, 648, 2717),  # four gaps
+            (0x00583F80, 937, 1875),
+            (0x006048B0, 938, 1397),
+        ):
+            with self.subTest(address=hex(addr)):
+                self.assertEqual(dc.comparison_extent(pe, addr), (first, whole))
+
+    def test_short_jump_over_loop_padding(self):
+        pe = dc.Pe(dc.daodb.EXE)
+        addr = 0x004D5230
+        # EB 03 skips LEA ECX,[ECX] to 0x004D5260, also reached by JLE at 0x004D529A.
+        self.assertEqual(dc.comparison_extent(pe, addr), (43, 128))
+        facts = {**dc.daodb.facts(addr), "branches": []}
+        with patch.object(dc.daodb, "facts", return_value=facts):
+            self.assertEqual(dc.comparison_extent(pe, addr), (43, 43))
+
+        real = pe.read
+        for gap in (b"\xeb\x02\x8d\x49\0", b"\xeb\x03\x8d\x49\x01"):
+            def read(va, size):
+                return gap if (va, size) == (0x004D525B, 5) else real(va, size)
+
+            with self.subTest(gap=gap), patch.object(pe, "read", side_effect=read):
+                self.assertEqual(dc.comparison_extent(pe, addr), (43, 43))
+
+    def test_switch_table_after_aligned_blocks(self):
+        pe = dc.Pe(dc.daodb.EXE)
+        # At 0x00505BF7 a NOP and a switch table follow the final Ghidra block.
+        addr = 0x00505150
+        self.assertEqual(dc.comparison_extent(pe, addr), (904, 2748))
+        # Keep the first-range fallback without proof of the entire table.
+        real = pe.read
+        for site, value in (
+            (0x00505BF7, b"\x40"),  # non-padding before the table
+            (0x0050587B, b"\x03"),  # shortened bound leaves data before INT3 fill
+            (0x0050587D, b"\x01"),  # default branch into an instruction
+            (0x00505BF8, struct.pack("<I", 0x005054D8)),  # case in the loop padding
+        ):
+            def read(va, size):
+                data = real(va, size)
+                if va <= site and site + len(value) <= va + size:
+                    offset = site - va
+                    return data[:offset] + value + data[offset + len(value):]
+                return data
+
+            with self.subTest(site=hex(site)), patch.object(pe, "read", side_effect=read):
+                self.assertEqual(dc.comparison_extent(pe, addr), (904, 904))
+
+        # Two dispatches can describe a shared or larger table.
+        first = dc.daodb.extent(0x006B6290)
+        self.assertEqual(dc.comparison_extent(pe, 0x006B6290), (first, first))
+
+    def test_unproven_gaps_and_boundaries(self):
+        addr = 0x1000
+        gaps = b"\x8d\x49\0"
+        image = (b"\x90" * 13 + gaps) * 2 + b"\xc3" + b"\xcc" * 15
+        ranges = [(addr, 0x100D), (0x1010, 0x101D), (0x1020, 0x1021)]
+        table = {addr: {"kind": "function"}, 0x1030: {"kind": "function"}}
+
+        def extent(data=image, blocks=ranges, symbols=table):
+            pe = Mock()
+            pe.read.side_effect = lambda va, n: data[va - addr : va - addr + n]
+            facts = {"ranges": [(hex(lo), hex(hi - 1)) for lo, hi in blocks]}
+            with (
+                patch.object(dc.daodb, "table", return_value=symbols),
+                patch.object(dc.daodb, "facts", return_value=facts),
+            ):
+                return dc.comparison_extent(pe, addr)
+
+        self.assertEqual(extent(), (13, 33))
+        for offset, byte in ((15, 1), (29, 0xEB), (31, 1), (33, 0x90), (47, 0)):
+            with self.subTest(offset=offset):
+                altered = bytearray(image)
+                altered[offset] = byte
+                self.assertEqual(extent(bytes(altered)), (13, 13))
+        for blocks in (
+            [ranges[0], (0x1011, 0x101D), ranges[2]],
+            [ranges[0], (0x1010, 0x1010), ranges[2]],
+            [ranges[0], ranges[2], ranges[1]],
+            [ranges[1], ranges[0], ranges[2]],
+        ):
+            with self.subTest(blocks=blocks):
+                self.assertEqual(extent(blocks=blocks), (13, 13))
+        self.assertEqual(extent(symbols={}), (13, 13))
+        self.assertEqual(extent(symbols={0x1030: {"kind": "data"}}), (13, 13))
+        self.assertEqual(extent(symbols={**table, 0x1010: {"kind": "function"}}), (13, 13))
 
 
 class CheckerTests(unittest.TestCase):
@@ -94,10 +185,28 @@ class CheckerTests(unittest.TestCase):
                     (result["match"], result["score"], result["original_size"]),
                     (True, 0, size),
                 )
-                if address == "0x004A8C30":
-                    self.assertEqual(
-                        result["learned"]["?Get@EclipseGame@@SAPAV1@XZ"], "0x00401f30"
-                    )
+
+    def test_store_offer_calls(self):
+        # The archived attempt predates the ECString and ECDynArray bindings.
+        # The consolidated caller uses both the direct call and its jump thunk.
+        work = self.work / "store_offer"
+        rc, results = self.check(dc.daodb.REPO / "src" / "Online" / "DADM.cpp", work)
+        self.assertEqual(rc, 0)
+        (offer,) = [r for r in results if int(r["address"], 16) == 0x004A8C30]
+        self.assertEqual((offer["match"], offer["score"], offer["original_size"]), (True, 0, 546))
+        direct = "?Get@EclipseGame@@SAPAV1@XZ"
+        thunk = "?GetEclipseGame@@YAPAVEclipseGame@@XZ"
+        self.assertEqual(offer["learned"][direct], "0x00401f30")
+        self.assertEqual(offer["learned"][thunk], "0x00402ca0")
+        # A fully matching unit shares its learned map across all results.
+        # Check the two direct calls and one thunk in this function itself.
+        targets = dc.reloc_targets(
+            dc.Coff(work / "unit.obj"), self.pe, offer["symbol"], 0x004A8C30
+        )
+        self.assertCountEqual(
+            [(sym, va) for sym, va in targets if va in (0x00401F30, 0x00402CA0)],
+            [(direct, 0x00401F30), (thunk, 0x00402CA0), (direct, 0x00401F30)],
+        )
 
     def test_near_misses(self):
         for suffix in NEAR_MISSES:
@@ -108,11 +217,36 @@ class CheckerTests(unittest.TestCase):
                 self.assertGreater(result["byte_diffs"], 0)
 
     def test_src_sample(self):
-        for src in random.Random(20261122).sample(dc.daodb.src_files(), 300):
+        # Compile fragments through the unity owner that supplies their declarations.
+        sources = {
+            dc.daodb.unity_owner(src) or src
+            for src in dc.daodb.src_files()
+            if dc.ANNOT.search(src.read_text(encoding="utf-8"))
+        }
+        registry, problems = dc.nonmatching.registry()
+        self.assertFalse(problems)
+        sample = set(random.Random(20261122).sample(sorted(sources), 300))
+        sample.update(dc.daodb.REPO / row["file"] for row in registry.values())
+        for src in sorted(sample):
             with self.subTest(source=src.name):
                 rc, results = self.check(src)
-                self.assertEqual(rc, 0, results)
-                self.assertTrue(all(r["match"] for r in results), results)
+                self.assertEqual(rc, 0, [r["address"] for r in results if not r["match"]])
+                expected = dc.ANNOT.findall("\n".join(dc.daodb.unity_expand(src)[0]))
+                self.assertCountEqual(
+                    [int(r["address"], 16) for r in results],
+                    [int(a, 16) for a, _ in expected],
+                )
+                for r in results:
+                    row = registry.get(int(r["address"], 16))
+                    if row is None:
+                        self.assertTrue(r["match"], r)
+                        continue
+                    self.assertEqual(row["file"], src.relative_to(dc.daodb.REPO).as_posix())
+                    self.assertTrue(r.get("nonmatching"), r)
+                    self.assertEqual(r["byte_diffs"], int(row["diff_bytes"]))
+                    self.assertFalse(r["errors"], r)
+                    if row["size_exact"] == "yes":
+                        self.assertEqual(r["size"], r["original_size"])
 
     def test_corrupt_or_incomplete_tail(self):
         # Change only bytes outside the first range. Exercise the production CLI,

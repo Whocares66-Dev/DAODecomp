@@ -19,7 +19,7 @@ void __cdecl CryptArc4Apply(CryptArc4 *state, unsigned char *data,
 void __cdecl CryptSha1Init(CryptSha1 *ctx); // 0x004505A0
 void __cdecl CryptSha1Update(CryptSha1 *ctx, const void *data,
                              unsigned int length); // 0x004505E0
-void __cdecl CryptSha1Final(CryptSha1 *ctx, unsigned char *out,
+void __cdecl CryptSha1Final(CryptSha1 *ctx, void *out,
                             int length);  // 0x00450690
 void __cdecl CryptMD5Init(CryptMD5 *ctx); // 0x00450E40
 void __cdecl CryptMD5Update(CryptMD5 *ctx, const void *data,

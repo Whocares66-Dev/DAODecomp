@@ -845,11 +845,9 @@ void ContentManager::ClearDirtyFlags()
 
 // FUNCTION: 0x004ACA40 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x004ACAC0 ECBase::ECDynArray<ECBase::ECString>::Reset
-template void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int, void *);
+// FUNCTION: 0x004ACAC0 SmartData::ArrayFromText<ECBase::ECDynArray<ECBase::ECString> >
 
-// FUNCTION: 0x004ACB30 ECBase::ECDynArray<int>::Reset
-template void __cdecl ECBase::ECDynArray<int>::Reset(int, void *);
+// FUNCTION: 0x004ACB30 SmartData::ArrayFromText<ECBase::ECDynArray<int> >
 
 static inline OfferManager *PurchaseOfferManager(OnlineFeatures *features)
 {

@@ -38,7 +38,6 @@ template <> inline FxArray<FxName>::FxArray(unsigned int reserved)
     count = 0;
 }
 
-
 extern FxClass *g_fxObjectClass;
 
 FxClass *g_fxPhonemeMapClass;
@@ -90,8 +89,8 @@ template <> FxArchive &FxArray<FxPhonemeMap::Record>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        unsigned version = 0;
-        arc.operator<<(reinterpret_cast<unsigned short &>(version));
+        unsigned short version = 0;
+        arc << version;
     }
     unsigned int length = count;
     arc.operator<<(length);
@@ -129,8 +128,8 @@ template <> FxArchive &FxArray<FxName>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        unsigned version = 0;
-        arc.operator<<(reinterpret_cast<unsigned short &>(version));
+        unsigned short version = 0;
+        arc << version;
     }
     unsigned int length = count;
     arc.operator<<(length);

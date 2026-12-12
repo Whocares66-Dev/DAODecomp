@@ -12,6 +12,7 @@ namespace Graphics
 {
 class Material;
 class MaterialBuilderTemp;
+class MaterialParamSetTemp;
 
 // Builds a Material from its XML: StartElement pushes a builder element
 // (MaterialTemp, MaterialSemanticTemp, ...) for each tag, EndElement builds it
@@ -28,14 +29,14 @@ class MaterialBuilderXML2 : public XMLParser2::IBuilder
     virtual void CharacterData(const wchar_t *text,
                                int count);                           // slot 3: the folded empty 0x00738C90
     virtual Multithreading::SynchSafePointer<Material> TakeResult(); // slot 4
-    void *FindParamSet(const wchar_t *name);
+    MaterialParamSetTemp *FindParamSet(const wchar_t *name);
 
-    Multithreading::SynchSafePointer<Material> material; // +0x04
-    bool built;                                          // +0x0C
-    ECBase::ECDynArray<MaterialBuilderTemp *> stack;     // +0x10, the open elements
-    bool reuseMaterial;                                  // +0x20, build into `material` instead of a new one
-    void *parser;                                        // +0x24
-    bool inMeta;                                         // +0x28
-    ECBase::ECDynArray<MaterialBuilderTemp *> paramSets; // +0x2C
+    Multithreading::SynchSafePointer<Material> material;  // +0x04
+    bool built;                                           // +0x0C
+    ECBase::ECDynArray<MaterialBuilderTemp *> stack;      // +0x10, the open elements
+    bool reuseMaterial;                                   // +0x20, build into `material` instead of a new one
+    void *parser;                                         // +0x24
+    bool inMeta;                                          // +0x28
+    ECBase::ECDynArray<MaterialParamSetTemp *> paramSets; // +0x2C
 };
 } // namespace Graphics

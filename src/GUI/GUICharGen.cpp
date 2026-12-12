@@ -1514,29 +1514,7 @@ GUI::GUICharGen::GUICharGen(const GUICharGen &other)
 
 typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
 
-namespace GUI
-{
-namespace AddAppearanceSlider
-{
-// 0x00C36BB8 is ECBase::ECDynArray<GUIPaperdoll::SliderEntry>::s_default (a COMDAT static
-// template member, so GUICharGen.obj has Pn=0 and emits 0 zero slots in .CRT$XCU); selectany
-// preserves its COMDAT linkage while keeping the DAOAddressLibrary name s_defaultSliderEntry.
-__declspec(selectany) GUIPaperdoll::SliderEntry s_defaultSliderEntry;
-
-} // namespace AddAppearanceSlider
-
-} // namespace GUI
-
 typedef ECBase::ECDynArray<GUI::AppearanceSlider<float> *> AppearanceSliders;
-
-// ECBase::ECDynArray::GetOrDefault with the slider list's default element under the name the address library gives
-// it (0x00C36BB8; GetOrDefault itself references ECDynArray<SliderEntry>::s_default, the same address).
-static inline AppearanceSliderEntry *SliderEntryAt(ECBase::ECDynArray<AppearanceSliderEntry> *defs, unsigned i)
-{
-    if (defs->RawFirst() != 0 && i < defs->size())
-        return &defs->ElementAt(i);
-    return &GUI::AddAppearanceSlider::s_defaultSliderEntry;
-}
 
 static inline void BindSliderAccessors(GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper,
                                        AppearanceSliderEntry::Setter setter,
@@ -1554,9 +1532,9 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, ECBase::ECDyn
     AppearanceSliderEntry *selected = 0;
     for (unsigned i = 0; i < defs->size(); ++i)
     {
-        if (SliderEntryAt(defs, i)->id == sliderId)
+        if (defs->GetOrDefault(i)->id == sliderId)
         {
-            selected = SliderEntryAt(defs, i);
+            selected = defs->GetOrDefault(i);
             break;
         }
     }

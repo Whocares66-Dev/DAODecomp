@@ -60,6 +60,49 @@ void __cdecl ProcessFBEffectRequests();
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 } // namespace Renderer
 
+namespace
+{
+// Each builder records one bit. A parameter can be nested in either a pass or a parameter set.
+enum ElementKind
+{
+    MaterialElement = 0x0001,
+    SemanticElement = 0x0002,
+    LogicElement = 0x0004,
+    TechniqueElement = 0x0008,
+    PassElement = 0x0010,
+    ArtParameterElement = 0x0020,
+    InternalParameterElement = 0x0040,
+    RequiredStreamElement = 0x0080,
+    UnknownElement = 0x0100,
+    LogicTestElement = 0x0200,
+    EffectStageElement = 0x0400,
+    EffectParameterElement = 0x0800,
+    ParameterSetElement = 0x1000,
+    ParameterSetRefElement = 0x2000
+};
+} // namespace
+
+// The pass shares one name-to-pointer map between the art and internal parameter arrays.
+// The destination array determines the type of the entry being replaced.
+typedef Map<unsigned int, void *> ParameterMap;
+
+template <class T>
+static inline T *RemoveParameter(ECBase::ECDynArray<T *> &parameters, const ParameterMap::Tree::mapped_type &value)
+{
+    T *previous = static_cast<T *>(value);
+    parameters.RemoveAtSwap(parameters.IndexOf(previous));
+    return previous;
+}
+
+// Constructors set a single kind bit. Only downcast after the virtual kind check succeeds.
+template <class T> static inline bool TryGetElement(Graphics::MaterialBuilderTemp *node, ElementKind kind, T *&result)
+{
+    if ((node->GetKind() & kind) == 0)
+        return false;
+    result = static_cast<T *>(node);
+    return true;
+}
+
 // FUNCTION: 0x00508C10
 Graphics::MaterialArtEffectTexture::MaterialArtEffectTexture()
 {
@@ -73,7 +116,7 @@ Graphics::MaterialArtEffectTexture::~MaterialArtEffectTexture()
 // FUNCTION: 0x00508CF0
 void Graphics::MaterialArtEffectTexture::GetMemoryFootprint(int *bytes, int *extra)
 {
-    *bytes = 0x6c;
+    *bytes = sizeof(*this);
 }
 
 // FUNCTION: 0x00508D00
@@ -89,81 +132,60 @@ void Graphics::MaterialArtEffectTexture::SetEffectSource(const ECBase::ECString 
 // FUNCTION: 0x00508D60
 void Graphics::MaterialTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    if (attributes[0] == 0)
-        return;
-    do
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
             SetName(ECBase::ECString(attributes[i + 1]));
         }
-        i += 2;
-    } while (attributes[i] != 0);
+    }
 }
 
 // FUNCTION: 0x00508E20
 void Graphics::MaterialSemanticTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    const wchar_t **base = attributes;
-    if (base[i] != 0)
+    for (int i = 0; attributes[i]; i += 2)
     {
-        do
+        const wchar_t **p = &attributes[i];
+        if (_wcsicmp(*p, L"Name") == 0 || _wcsicmp(*p, L"ID") == 0)
         {
-            const wchar_t **p = &base[i];
-            if (_wcsicmp(*p, L"Name") == 0 || _wcsicmp(*p, L"ID") == 0)
-            {
-                SetName(ECBase::ECString(p[1]));
-            }
-            else if (_wcsicmp(*p, L"RenderClass") == 0)
-            {
-                SetRenderClass(p[1]);
-            }
-            i += 2;
-        } while (base[i] != 0);
+            SetName(ECBase::ECString(p[1]));
+        }
+        else if (_wcsicmp(*p, L"RenderClass") == 0)
+        {
+            SetRenderClass(p[1]);
+        }
     }
 }
 
 // FUNCTION: 0x00508F10
 void Graphics::MaterialLogicTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    if (attributes[0] == 0)
-        return;
-    do
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"Note") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
             SetName(ECBase::ECString(attributes[i + 1]));
         }
-        i += 2;
-    } while (attributes[i] != 0);
+    }
 }
 
 // FUNCTION: 0x00508FD0
 void Graphics::MaterialTechniqueTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    if (attributes[0] == 0)
-        return;
-    do
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
             SetName(ECBase::ECString(attributes[i + 1]));
         }
-        i += 2;
-    } while (attributes[i] != 0);
+    }
 }
 
 // FUNCTION: 0x00509090
 void Graphics::MaterialPassTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    if (attributes[0] == 0)
-        return;
-    do
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
@@ -185,42 +207,35 @@ void Graphics::MaterialPassTemp::ReadAttributes(const wchar_t **attributes)
         {
             effect = attributes[i + 1];
         }
-        i += 2;
-    } while (attributes[i] != 0);
+    }
 }
 
 // FUNCTION: 0x00509230
 void Graphics::MaterialRequiredStreamTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    while (attributes[i] != 0)
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
             SetName(ECBase::ECString(attributes[i + 1]));
         }
-        i += 2;
     }
 }
 
 // FUNCTION: 0x005092F0
 void Graphics::MaterialEffectStageTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    if (attributes[0] == 0)
-        return;
-    do
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"id") == 0)
             name.Assign(attributes[i + 1]);
-        i += 2;
-    } while (attributes[i] != 0);
+    }
 }
 
 // FUNCTION: 0x00509340
 void Graphics::MaterialParamTemp::SetStage(const ECBase::ECString &value)
 {
-    stage = static_cast<unsigned short>(value.WideToLongSigned());
+    stage = value.WideToLongSigned();
 }
 
 // FUNCTION: 0x00509360
@@ -392,7 +407,7 @@ void Graphics::MaterialSemanticTemp::SetRenderClass(const wchar_t *value)
 }
 
 // FUNCTION: 0x00509770
-Graphics::MaterialInternalParamTemp::MaterialInternalParamTemp() : MaterialBuilderTemp(0x40)
+Graphics::MaterialInternalParamTemp::MaterialInternalParamTemp() : MaterialBuilderTemp(InternalParameterElement)
 {
     stage = 0xffff;
     param = 0;
@@ -648,7 +663,7 @@ void Graphics::MaterialInternalParamTemp::SetUsage(const ECBase::ECString &value
 // FUNCTION: 0x00509DA0
 void Graphics::MaterialInternalParamTemp::SetStage(const ECBase::ECString &value)
 {
-    stage = static_cast<unsigned short>(value.WideToLongSigned());
+    stage = value.WideToLongSigned();
 }
 
 // FUNCTION: 0x00509DC0
@@ -658,7 +673,7 @@ void Graphics::MaterialInternalParamTemp::SetSamplerName(const ECBase::ECString 
 }
 
 // FUNCTION: 0x00509DD0
-Graphics::MaterialEffectParamTemp::MaterialEffectParamTemp() : MaterialBuilderTemp(0x800)
+Graphics::MaterialEffectParamTemp::MaterialEffectParamTemp() : MaterialBuilderTemp(EffectParameterElement)
 {
     stage = 0xffff;
     param = 0;
@@ -686,7 +701,7 @@ void Graphics::MaterialEffectParamTemp::SetResourceID(const ECBase::ECString &va
 // FUNCTION: 0x00509F80
 void Graphics::MaterialEffectParamTemp::SetStage(const ECBase::ECString &value)
 {
-    stage = static_cast<unsigned short>(value.WideToLongSigned());
+    stage = value.WideToLongSigned();
 }
 
 // FUNCTION: 0x00509FA0
@@ -725,6 +740,7 @@ void Graphics::MaterialEffectParamTemp::Build()
             param = 0;
             return;
         case 3: {
+            // The float case passes the resource itself (0x0050A0C5). The vector case passes its value.
             TemplateShaderParamRef<float> *sp = TemplateShaderParamRef<float>::Create(&name);
             param = sp;
             sp->vf2C(reinterpret_cast<float *>(res));
@@ -733,7 +749,8 @@ void Graphics::MaterialEffectParamTemp::Build()
         case 4: {
             TemplateShaderParamRef<Math::Vector4f> *sp = TemplateShaderParamRef<Math::Vector4f>::Create(&name);
             param = sp;
-            sp->vf2C(reinterpret_cast<Math::Vector4f *>(&static_cast<Renderer::FBVector4fResource *>(res)->value));
+            Renderer::FBVector4fResource *vector = static_cast<Renderer::FBVector4fResource *>(res);
+            sp->vf2C(reinterpret_cast<Math::Vector4f *>(&vector->value));
             break;
         }
         }
@@ -747,19 +764,17 @@ void Graphics::MaterialEffectParamTemp::Build()
 // FUNCTION: 0x0050A140
 void Graphics::MaterialParamSetTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    while (attributes[i] != 0)
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"Name") == 0)
         {
             name.Assign(attributes[i + 1]);
         }
-        i += 2;
     }
 }
 
 // FUNCTION: 0x0050A190
-Graphics::MaterialParamSetRef::MaterialParamSetRef() : MaterialBuilderTemp(0x2000)
+Graphics::MaterialParamSetRef::MaterialParamSetRef() : MaterialBuilderTemp(ParameterSetRefElement)
 {
 }
 
@@ -786,13 +801,13 @@ void Graphics::MaterialParamSetRef::ReadAttributes(const wchar_t **attributes)
 }
 
 // FUNCTION: 0x0050A2A0
-Graphics::MaterialLogicTestTemp::MaterialLogicTestTemp() : Graphics::MaterialBuilderTemp(0x200)
+Graphics::MaterialLogicTestTemp::MaterialLogicTestTemp() : Graphics::MaterialBuilderTemp(LogicTestElement)
 {
     testFlags = 0;
 }
 
 // FUNCTION: 0x0050A2E0
-Graphics::MaterialEffectStageTemp::MaterialEffectStageTemp() : MaterialBuilderTemp(0x400)
+Graphics::MaterialEffectStageTemp::MaterialEffectStageTemp() : MaterialBuilderTemp(EffectStageElement)
 {
 }
 
@@ -802,7 +817,7 @@ Graphics::MaterialEffectStageTemp::~MaterialEffectStageTemp()
 }
 
 // FUNCTION: 0x0050A3C0
-Graphics::MaterialRequiredStreamTemp::MaterialRequiredStreamTemp() : MaterialBuilderTemp(0x80)
+Graphics::MaterialRequiredStreamTemp::MaterialRequiredStreamTemp() : MaterialBuilderTemp(RequiredStreamElement)
 {
 }
 
@@ -862,10 +877,7 @@ void Graphics::MaterialInternalParamTemp::SetType(const ECBase::ECString &value)
 // FUNCTION: 0x0050A4A0
 void Graphics::MaterialParamTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    if (attributes[0] == 0)
-        return;
-    do
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
@@ -903,17 +915,13 @@ void Graphics::MaterialParamTemp::ReadAttributes(const wchar_t **attributes)
         {
             SetSize(ECBase::ECString(attributes[i + 1]));
         }
-        i += 2;
-    } while (attributes[i] != 0);
+    }
 }
 
 // FUNCTION: 0x0050A720
 void Graphics::MaterialInternalParamTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    if (attributes[0] == 0)
-        return;
-    do
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
@@ -935,15 +943,13 @@ void Graphics::MaterialInternalParamTemp::ReadAttributes(const wchar_t **attribu
         {
             SetUsage(ECBase::ECString(attributes[i + 1]));
         }
-        i += 2;
-    } while (attributes[i] != 0);
+    }
 }
 
 // FUNCTION: 0x0050A8C0
 void Graphics::MaterialEffectParamTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    while (attributes[i] != 0)
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
@@ -969,12 +975,11 @@ void Graphics::MaterialEffectParamTemp::ReadAttributes(const wchar_t **attribute
         {
             SetResourceID(ECBase::ECString(attributes[i + 1]));
         }
-        i += 2;
     }
 }
 
 // FUNCTION: 0x0050AA90
-Graphics::MaterialParamTemp::MaterialParamTemp() : MaterialBuilderTemp(0x20)
+Graphics::MaterialParamTemp::MaterialParamTemp() : MaterialBuilderTemp(ArtParameterElement)
 {
     stage = 0xffff;
     size = 1;
@@ -996,12 +1001,12 @@ Graphics::MaterialArtParameter *Graphics::MaterialParamTemp::GetParam()
 }
 
 // FUNCTION: 0x0050AC70
-Graphics::MaterialUnknownTemp::MaterialUnknownTemp() : MaterialBuilderTemp(0x100)
+Graphics::MaterialUnknownTemp::MaterialUnknownTemp() : MaterialBuilderTemp(UnknownElement)
 {
 }
 
 // FUNCTION: 0x0050AC90
-Graphics::MaterialSemanticTemp::MaterialSemanticTemp() : MaterialBuilderTemp(2)
+Graphics::MaterialSemanticTemp::MaterialSemanticTemp() : MaterialBuilderTemp(SemanticElement)
 {
     semantic = 0;
     logic = 0;
@@ -1101,10 +1106,7 @@ void Graphics::MaterialPassTemp::BuildEffectPass()
 // FUNCTION: 0x0050B1E0
 void Graphics::MaterialLogicTestTemp::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    if (attributes[0] == 0)
-        return;
-    do
+    for (int i = 0; attributes[i]; i += 2)
     {
         if (_wcsicmp(attributes[i], L"ShaderModel") == 0)
         {
@@ -1114,8 +1116,7 @@ void Graphics::MaterialLogicTestTemp::ReadAttributes(const wchar_t **attributes)
         {
             SetDetail(ECBase::ECString(attributes[i + 1]));
         }
-        i += 2;
-    } while (attributes[i] != 0);
+    }
 }
 
 // FUNCTION: 0x0050B2C0
@@ -1193,11 +1194,11 @@ void Graphics::MaterialInternalParamTemp::Build()
 // FUNCTION: 0x0050B4D0 Map<unsigned int,void *>::ValueOrDefault
 
 // FUNCTION: 0x0050B510
-void *Graphics::MaterialBuilderXML2::FindParamSet(const wchar_t *name)
+Graphics::MaterialParamSetTemp *Graphics::MaterialBuilderXML2::FindParamSet(const wchar_t *name)
 {
-    for (ECBase::ECDynArray<MaterialBuilderTemp *>::iterator it = paramSets.begin(); it != paramSets.end(); ++it)
+    for (ECBase::ECDynArray<MaterialParamSetTemp *>::iterator it = paramSets.begin(); it != paramSets.end(); ++it)
     {
-        if (_wcsicmp(static_cast<MaterialParamSetTemp *>(*it)->name.c_str(), name) == 0)
+        if (_wcsicmp((*it)->name.c_str(), name) == 0)
             return *it;
     }
     return 0;
@@ -1262,64 +1263,59 @@ void Graphics::MaterialPassTemp::AddRequiredStream(const ECBase::ECString &strea
 // FUNCTION: 0x0050BD20
 void Graphics::MaterialPassTemp::AddParam(Graphics::MaterialArtParameter *parameter, bool fromSet)
 {
-    if (parameter != 0)
+    if (!parameter)
+        return;
+
+    if (fromSet)
     {
-        if (fromSet)
+        unsigned int id = parameter->nameId;
+        paramsById.TryFind(id);
+        paramsById.entries.insert(ParameterMap::Tree::value_type(parameter->nameId, parameter));
+    }
+    else
+    {
+        unsigned int id = parameter->nameId;
+        ParameterMap::Iterator found = paramsById.TryFind(id);
+        if (found.valid)
         {
-            unsigned int id = parameter->nameId;
-            paramsById.TryFind(id);
-            paramsById.entries.insert(std::pair<const unsigned int, void *>(parameter->nameId, parameter));
-        }
-        else
-        {
-            unsigned int id = parameter->nameId;
-            Map<unsigned int, void *>::Iterator found = paramsById.TryFind(id);
-            if (found.valid)
+            MaterialArtParameter *previous = RemoveParameter(params, paramsById.ValueOrDefault(found));
+            paramsById.entries.erase(found.it);
+            if (previous != 0)
             {
-                Graphics::MaterialArtParameter *obj =
-                    static_cast<MaterialArtParameter *>(paramsById.ValueOrDefault(found));
-                unsigned index = params.IndexOf(obj);
-                params.RemoveAtSwap(index);
-                paramsById.entries.erase(found.it);
-                if (obj != 0)
-                {
-                    delete obj;
-                }
+                delete previous;
             }
         }
-        params.push_back(parameter);
     }
+    params.push_back(parameter);
 }
 
 // FUNCTION: 0x0050BE00
 void Graphics::MaterialPassTemp::AddInternalParam(MaterialParam *parameter, bool fromSet)
 {
-    if (parameter != 0)
+    if (!parameter)
+        return;
+
+    if (fromSet)
     {
-        if (fromSet)
+        unsigned int id = parameter->nameId;
+        paramsById.TryFind(id);
+        paramsById.entries.insert(ParameterMap::Tree::value_type(parameter->nameId, parameter));
+    }
+    else
+    {
+        unsigned int id = parameter->nameId;
+        ParameterMap::Iterator found = paramsById.TryFind(id);
+        if (found.valid)
         {
-            unsigned int id = parameter->nameId;
-            paramsById.TryFind(id);
-            paramsById.entries.insert(std::pair<const unsigned int, void *>(parameter->nameId, parameter));
-        }
-        else
-        {
-            unsigned int id = parameter->nameId;
-            Map<unsigned int, void *>::Iterator found = paramsById.TryFind(id);
-            if (found.valid)
+            MaterialParam *previous = RemoveParameter(internalParams, paramsById.ValueOrDefault(found));
+            paramsById.entries.erase(found.it);
+            if (previous != 0)
             {
-                MaterialParam *value = static_cast<MaterialParam *>(paramsById.ValueOrDefault(found));
-                unsigned int idx = internalParams.IndexOf(value);
-                internalParams.RemoveAtSwap(idx);
-                paramsById.entries.erase(found.it);
-                if (value != 0)
-                {
-                    delete value;
-                }
+                delete previous;
             }
         }
-        internalParams.push_back(parameter);
     }
+    internalParams.push_back(parameter);
 }
 
 // FUNCTION: 0x0050BEE0
@@ -1348,7 +1344,7 @@ void Graphics::MaterialParamSetTemp::CreateParams(ECBase::ECDynArray<MaterialArt
 }
 
 // FUNCTION: 0x0050C070
-Graphics::MaterialLogicTemp::MaterialLogicTemp() : Graphics::MaterialBuilderTemp(4)
+Graphics::MaterialLogicTemp::MaterialLogicTemp() : Graphics::MaterialBuilderTemp(LogicElement)
 {
     testFlags = 0;
     block = 0;
@@ -1356,7 +1352,7 @@ Graphics::MaterialLogicTemp::MaterialLogicTemp() : Graphics::MaterialBuilderTemp
 }
 
 // FUNCTION: 0x0050C100
-Graphics::MaterialTechniqueTemp::MaterialTechniqueTemp() : MaterialBuilderTemp(8), passes(0)
+Graphics::MaterialTechniqueTemp::MaterialTechniqueTemp() : MaterialBuilderTemp(TechniqueElement), passes(0)
 {
     technique = 0;
 }
@@ -1390,7 +1386,7 @@ inline void Graphics::MaterialTemp::SetName(const ECBase::ECString &n)
 }
 
 // FUNCTION: 0x0050C290
-Graphics::MaterialParamSetTemp::MaterialParamSetTemp() : MaterialBuilderTemp(0x1000)
+Graphics::MaterialParamSetTemp::MaterialParamSetTemp() : MaterialBuilderTemp(ParameterSetElement)
 {
 }
 
@@ -1427,7 +1423,7 @@ void Graphics::MaterialParamSetTemp::AddInternalParam(MaterialInternalParamTemp 
 
 // FUNCTION: 0x0050C3F0
 Graphics::MaterialPassTemp::MaterialPassTemp()
-    : MaterialBuilderTemp(0x10), params(0), internalParams(0), requiredStreams(0), effectStages(0)
+    : MaterialBuilderTemp(PassElement), params(0), internalParams(0), requiredStreams(0), effectStages(0)
 {
     pass = 0;
 }
@@ -1472,183 +1468,189 @@ void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
         return;
     }
     MaterialBuilderTemp *child = stack[stack.size() - 1];
-    if (child->GetKind() & 1)
+    MaterialTemp *materialNode;
+    if (TryGetElement(child, MaterialElement, materialNode))
     {
-        child->Build();
+        materialNode->Build();
         if (!reuseMaterial)
         {
-            material = static_cast<MaterialTemp *>(child)->GetMaterial();
+            material = materialNode->GetMaterial();
         }
         delete child;
         built = true;
         goto finish;
     }
-    if (child->GetKind() & 2)
+    MaterialSemanticTemp *semantic;
+    if (TryGetElement(child, SemanticElement, semantic))
     {
-        child->Build();
-        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 1)
-            static_cast<MaterialTemp *>(parent)->AddSemantic(static_cast<MaterialSemanticTemp *>(child));
+        semantic->Build();
+        MaterialTemp *materialParent;
+        if (TryGetElement(*stack.At(stack.size() - 2), MaterialElement, materialParent))
+            materialParent->AddSemantic(semantic);
         else
             goto discard;
         goto finish;
     }
-    if (child->GetKind() & 4)
+    MaterialLogicTemp *logic;
+    if (TryGetElement(child, LogicElement, logic))
     {
-        child->Build();
+        logic->Build();
         MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 2)
-            static_cast<MaterialSemanticTemp *>(parent)->SetLogic(static_cast<MaterialLogicTemp *>(child));
-        else if (parent->GetKind() & 4)
-            static_cast<MaterialLogicTemp *>(parent)->AddPass(static_cast<MaterialLogicTemp *>(child));
+        MaterialLogicTemp *logicParent;
+        MaterialSemanticTemp *semanticParent;
+        if (TryGetElement(parent, SemanticElement, semanticParent))
+            semanticParent->SetLogic(logic);
+        else if (TryGetElement(parent, LogicElement, logicParent))
+            logicParent->AddPass(logic);
         else
             goto discard;
         goto finish;
     }
-    if (child->GetKind() & 0x200)
+    MaterialLogicTestTemp *logicTest;
+    if (TryGetElement(child, LogicTestElement, logicTest))
     {
-        child->Build();
-        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 4)
-            static_cast<MaterialLogicTemp *>(parent)->AddTestFlags(
-                static_cast<MaterialLogicTestTemp *>(child)->GetTestFlags());
+        logicTest->Build();
+        MaterialLogicTemp *logicParent;
+        if (TryGetElement(*stack.At(stack.size() - 2), LogicElement, logicParent))
+            logicParent->AddTestFlags(logicTest->GetTestFlags());
         delete child;
         goto finish;
     }
-    if (child->GetKind() & 8)
+    MaterialTechniqueTemp *technique;
+    if (TryGetElement(child, TechniqueElement, technique))
     {
-        child->Build();
-        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 4)
-            static_cast<MaterialLogicTemp *>(parent)->SetTechnique(static_cast<MaterialTechniqueTemp *>(child));
+        technique->Build();
+        MaterialLogicTemp *logicParent;
+        if (TryGetElement(*stack.At(stack.size() - 2), LogicElement, logicParent))
+            logicParent->SetTechnique(technique);
         else
             delete child;
         goto finish;
     }
-    if (child->GetKind() & 16)
+    MaterialPassTemp *pass;
+    if (TryGetElement(child, PassElement, pass))
     {
-        child->Build();
-        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 8)
-            static_cast<MaterialTechniqueTemp *>(parent)->AddPass(static_cast<MaterialPassTemp *>(child));
+        pass->Build();
+        MaterialTechniqueTemp *techniqueParent;
+        if (TryGetElement(*stack.At(stack.size() - 2), TechniqueElement, techniqueParent))
+            techniqueParent->AddPass(pass);
         else
             delete child;
         goto finish;
     }
-    if (child->GetKind() & 32)
+    MaterialParamTemp *artParam;
+    if (TryGetElement(child, ArtParameterElement, artParam))
     {
-        child->Build();
-        MaterialParamTemp *artParam = static_cast<MaterialParamTemp *>(child);
+        artParam->Build();
         MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 16)
+        MaterialParamSetTemp *parameterSetParent;
+        MaterialPassTemp *passParent;
+        if (TryGetElement(parent, PassElement, passParent))
         {
             if (artParam->GetParam())
             {
-                static_cast<MaterialPassTemp *>(parent)->AddParam(artParam->GetParam(), false);
+                passParent->AddParam(artParam->GetParam(), false);
                 delete child;
             }
             else
                 goto discard;
         }
-        else if (parent->GetKind() & 0x1000)
-            static_cast<MaterialParamSetTemp *>(parent)->AddParam(artParam);
+        else if (TryGetElement(parent, ParameterSetElement, parameterSetParent))
+            parameterSetParent->AddParam(artParam);
         else
             goto discard;
         goto finish;
     }
-    if (child->GetKind() & 64)
+    MaterialInternalParamTemp *internalParam;
+    if (TryGetElement(child, InternalParameterElement, internalParam))
     {
-        child->Build();
-        MaterialInternalParamTemp *internalParam = static_cast<MaterialInternalParamTemp *>(child);
+        internalParam->Build();
         MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 16)
+        MaterialParamSetTemp *parameterSetParent;
+        MaterialPassTemp *passParent;
+        if (TryGetElement(parent, PassElement, passParent))
         {
             if (internalParam->GetParam())
             {
-                static_cast<MaterialPassTemp *>(parent)->AddInternalParam(internalParam->GetParam(), false);
+                passParent->AddInternalParam(internalParam->GetParam(), false);
                 delete child;
             }
             else
                 goto discard;
         }
-        else if (parent->GetKind() & 0x1000)
-            static_cast<MaterialParamSetTemp *>(parent)->AddInternalParam(internalParam);
+        else if (TryGetElement(parent, ParameterSetElement, parameterSetParent))
+            parameterSetParent->AddInternalParam(internalParam);
         else
             goto discard;
         goto finish;
     }
-    if (child->GetKind() & 0x800)
+    MaterialEffectParamTemp *effect;
+    if (TryGetElement(child, EffectParameterElement, effect))
     {
-        child->Build();
-        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 16)
+        effect->Build();
+        MaterialPassTemp *passParent;
+        if (TryGetElement(*stack.At(stack.size() - 2), PassElement, passParent))
         {
-            MaterialEffectParamTemp *effect = static_cast<MaterialEffectParamTemp *>(child);
-            MaterialPassTemp *pass = static_cast<MaterialPassTemp *>(parent);
             MaterialParam *param = effect->GetParam();
             MaterialArtParameter *art = effect->art;
             if (param)
-                pass->AddInternalParam(param, false);
+                passParent->AddInternalParam(param, false);
             if (art)
-                pass->AddParam(art, false);
+                passParent->AddParam(art, false);
             delete child;
         }
         goto finish;
     }
-    if (child->GetKind() & 0x80)
+    MaterialRequiredStreamTemp *stream;
+    if (TryGetElement(child, RequiredStreamElement, stream))
     {
-        child->Build();
-        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 16)
-            static_cast<MaterialPassTemp *>(parent)->AddRequiredStream(
-                *static_cast<MaterialRequiredStreamTemp *>(child)->GetName());
+        stream->Build();
+        MaterialPassTemp *passParent;
+        if (TryGetElement(*stack.At(stack.size() - 2), PassElement, passParent))
+            passParent->AddRequiredStream(*stream->GetName());
         delete child;
         goto finish;
     }
-    if (child->GetKind() & 0x400)
+    MaterialEffectStageTemp *stage;
+    if (TryGetElement(child, EffectStageElement, stage))
     {
-        child->Build();
-        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 16)
-            static_cast<MaterialPassTemp *>(parent)->AddEffectStage(
-                static_cast<MaterialEffectStageTemp *>(child)->name);
+        stage->Build();
+        MaterialPassTemp *passParent;
+        if (TryGetElement(*stack.At(stack.size() - 2), PassElement, passParent))
+            passParent->AddEffectStage(stage->name);
         delete child;
         goto finish;
     }
-    if (child->GetKind() & 0x1000)
+    if (child->GetKind() & ParameterSetElement)
     {
         child->Build();
         MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 1)
-        {
-            MaterialBuilderTemp *entry = child;
-            paramSets.push_back(entry);
-        }
+        if (parent->GetKind() & MaterialElement)
+            paramSets.push_back(static_cast<MaterialParamSetTemp *>(child));
         goto finish;
     }
-    if (child->GetKind() & 0x2000)
+    MaterialParamSetRef *setRef;
+    if (TryGetElement(child, ParameterSetRefElement, setRef))
     {
-        child->Build();
-        MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
-        if (parent->GetKind() & 16)
+        setRef->Build();
+        MaterialPassTemp *passParent;
+        if (TryGetElement(*stack.At(stack.size() - 2), PassElement, passParent))
         {
-            MaterialParamSetTemp *set = static_cast<MaterialParamSetTemp *>(
-                FindParamSet(static_cast<MaterialParamSetRef *>(child)->name.c_str()));
+            MaterialParamSetTemp *set = FindParamSet(setRef->name.c_str());
             if (set)
             {
-                MaterialPassTemp *pass = static_cast<MaterialPassTemp *>(parent);
                 ECBase::ECDynArray<MaterialParam *> internalValues(0);
                 set->CreateInternalParams(&internalValues);
                 const ECBase::ECDynArray<MaterialParam *> &internal = internalValues;
                 for (ECBase::ECDynArray<MaterialParam *>::const_iterator it = internal.begin(); it != internal.end();
                      ++it)
-                    pass->AddInternalParam(*it, true);
+                    passParent->AddInternalParam(*it, true);
                 ECBase::ECDynArray<MaterialArtParameter *> artValues(0);
                 set->CreateParams(&artValues);
                 const ECBase::ECDynArray<MaterialArtParameter *> &params = artValues;
                 for (ECBase::ECDynArray<MaterialArtParameter *>::const_iterator it = params.begin(); it != params.end();
                      ++it)
-                    pass->AddParam(*it, true);
+                    passParent->AddParam(*it, true);
             }
         }
         delete child;
@@ -1684,7 +1686,7 @@ inline Multithreading::SynchSafePointer<Graphics::Material> Graphics::MaterialBu
 
 // FUNCTION: 0x0050CFC0
 Graphics::MaterialTemp::MaterialTemp(Multithreading::SynchSafePointer<Material> material)
-    : MaterialBuilderTemp(1), semantics(0), name(), handle(0)
+    : MaterialBuilderTemp(MaterialElement), semantics(0), name(), handle(0)
 {
     handle = material;
 }
@@ -1717,7 +1719,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             return;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 1)
+        if ((*stack.At(stack.size() - 1))->GetKind() & MaterialElement)
             stack.Add(new MaterialSemanticTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1727,7 +1729,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
         if (!stack.size())
             return;
         MaterialBuilderTemp *parent = *stack.At(stack.size() - 1);
-        if ((parent->GetKind() & 2) || (parent->GetKind() & 4))
+        if ((parent->GetKind() & SemanticElement) || (parent->GetKind() & LogicElement))
             stack.Add(new MaterialLogicTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1736,7 +1738,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             return;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 4)
+        if ((*stack.At(stack.size() - 1))->GetKind() & LogicElement)
             stack.Add(new MaterialLogicTestTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1745,7 +1747,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             return;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 4)
+        if ((*stack.At(stack.size() - 1))->GetKind() & LogicElement)
             stack.Add(new MaterialTechniqueTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1754,7 +1756,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             return;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 8)
+        if ((*stack.At(stack.size() - 1))->GetKind() & TechniqueElement)
             stack.Add(new MaterialPassTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1763,7 +1765,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             return;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 0x1010)
+        if ((*stack.At(stack.size() - 1))->GetKind() & (PassElement | ParameterSetElement))
             stack.Add(new MaterialParamTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1772,7 +1774,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             return;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 0x1010)
+        if ((*stack.At(stack.size() - 1))->GetKind() & (PassElement | ParameterSetElement))
             stack.Add(new MaterialInternalParamTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1781,7 +1783,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             return;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 0x10)
+        if ((*stack.At(stack.size() - 1))->GetKind() & PassElement)
             stack.Add(new MaterialEffectParamTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1790,7 +1792,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             return;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 0x10)
+        if ((*stack.At(stack.size() - 1))->GetKind() & PassElement)
             stack.Add(new MaterialRequiredStreamTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1799,7 +1801,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             goto read;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 0x10)
+        if ((*stack.At(stack.size() - 1))->GetKind() & PassElement)
             stack.Add(new MaterialEffectStageTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1808,7 +1810,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             goto read;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 1)
+        if ((*stack.At(stack.size() - 1))->GetKind() & MaterialElement)
             stack.Add(new MaterialParamSetTemp);
         else
             stack.Add(new MaterialUnknownTemp);
@@ -1817,7 +1819,7 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     {
         if (!stack.size())
             goto read;
-        if ((*stack.At(stack.size() - 1))->GetKind() & 0x10)
+        if ((*stack.At(stack.size() - 1))->GetKind() & PassElement)
             stack.Add(new MaterialParamSetRef);
         else
             stack.Add(new MaterialUnknownTemp);

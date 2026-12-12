@@ -12,7 +12,6 @@
 #include "ECBase/ECStringHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "CCArea.h"
-#include "AreaEntry.h"
 #include "ObjectTimer.h"
 #include "SoundManager.h"
 #include "OnMinimapScaleChangedMessage.h"
@@ -275,14 +274,12 @@ typedef ResourceMap::_Mybase ResourceTree;
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
-typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
+typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
-template <> inline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other)
+template <> inline ECBase::ECDynArray<MinimapLink>::ECDynArray(const ECDynArray &other)
 {
-    std::vector<MiniMapPair>::operator=(other);
+    std::vector<MinimapLink>::operator=(other);
 }
-
-void __cdecl _invalid_parameter_noinfo();
 
 extern const bool DAT_00B59409;
 
@@ -456,9 +453,9 @@ template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArra
     SortRange(InlineCheckedBegin(v), InlineCheckedEnd(v), pred);
 }
 
-Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
-
 #pragma intrinsic(_ReadWriteBarrier)
+
+Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
 
 Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
 
@@ -501,14 +498,7 @@ void __cdecl AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *regis
 
 } // namespace SaveSchema
 
-namespace SaveSchema
-{
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *arg);
-
-} // namespace SaveSchema
 extern const unsigned char DAT_00B593FE;
-
-void __cdecl operator delete(void *) throw();
 
 static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::Vector4f &fwd)
 {
@@ -526,16 +516,6 @@ template __declspec(noinline) void PoolStringMap::Base::_Mylist::clear();
 
 template __declspec(noinline) void PoolStringMap::Base::_Myvec::_Assign_n(
     PoolStringMap::Base::_Myvec::size_type, const PoolStringMap::Base::_Myvec_value_type &);
-
-void operator delete(void *p) throw();
-
-void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
-typedef ECBase::ECDynArray<unsigned int> RoomIds;
-
-typedef Map<RoomDoorKey, RoomIds> DoorMap;
-
-typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
 template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
@@ -562,11 +542,6 @@ typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, Select
                                                         &ConversationData::HandleMessage>
     SelectResponseHandler;
 
-__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
-{
-    return storage;
-}
-
 template <class T> bool WStringMap<T>::Contains(const ECBase::ECString &key)
 {
     return map.find(key) != map.end();
@@ -586,15 +561,9 @@ void CCArea::ApplyReverbPreset(float fadeTime)
     SoundManager::Get()->SetReverbPreset(reverbPreset, 0.0f, fadeTime);
 }
 
-// FUNCTION: 0x0067A0B0
-AreaEntry::AreaEntry()
-{
-}
+// FUNCTION: 0x0067A0B0 AreaEntry::AreaEntry
 
-// FUNCTION: 0x0067A110
-AreaEntry::~AreaEntry()
-{
-}
+// FUNCTION: 0x0067A110 AreaEntry::~AreaEntry
 
 // FUNCTION: 0x0067A170
 bool CCArea::ImportanceFilterMatches(int importance, int areaMinImportance, int mode)
@@ -847,24 +816,15 @@ Messages::Message *OnMinimapScaleChangedMessage::Create()
     return new OnMinimapScaleChangedMessage();
 }
 
-// From
-// src/Physics/0x0067AA60_Physics_IPhysicsTriggerReport_scalardeletingdestructor.cpp
-// FUNCTION: 0x0067AA60
-Physics::IPhysicsTriggerReport *Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags)
-{
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
-}
+// FUNCTION: 0x0067A9E0 std::_Copy_backward_opt<AreaEntry *,AreaEntry *,std::forward_iterator_tag>
+
+// FUNCTION: 0x0067AA60 Physics::IPhysicsTriggerReport::`scalar deleting destructor'
 
 // FUNCTION: 0x0067AA80
 int CCArea::ApplyEffectsAfterLoad()
 {
     ECBase::ECString name(ResRef(ref68).ToCString());
-    static_cast<SEffectsHolder *>(this)->ApplyAllEffects(0);
+    ApplyAllEffects(0);
     vf64();
     return 1;
 }
@@ -935,7 +895,7 @@ fallback: {
                 Store *store = new Store();
                 if (store != 0)
                 {
-                    if (store->LoadFromAreaStruct(static_cast<CResGFF *>(area), &handle, &elem) == 0)
+                    if (store->LoadFromAreaStruct(area, &handle, &elem) == 0)
                         delete store;
                     else
                         store->SetLocation(area, &store->position, 0);
@@ -1418,6 +1378,9 @@ void OnMinimapScaleChangedMessage::Read(Messages::DataStream *stream)
     stream->ReadFloat(&scale);
 }
 
+// FUNCTION: 0x0067BCA0 std::_Copy_opt<AreaEntry *,AreaEntry *,std::forward_iterator_tag>
+// FUNCTION: 0x0067BD10 std::_Fill<AreaEntry *,AreaEntry>
+
 // FUNCTION: 0x0067BFB0
 void CCArea::RunEventScript(CScriptEvent *event, ECBase::ECString *script)
 {
@@ -1866,25 +1829,25 @@ int CCArea::FindObjectIndexByX(unsigned int *outIndex, float x)
 }
 
 // FUNCTION: 0x0067CDD0
-void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
+CCArea::StageEntry *CCArea::FindNearestNamedEntry(const ECBase::ECString &name, const Math::Vector4f &position)
 {
     float bestDist = FLT_MAX;
     int bestIdx = -1;
     unsigned i = 0;
-    ECBase::ECString *nm = name;
-    float *pos = position;
+    const ECBase::ECString *nm = &name;
+    const float *pos = &position.x;
     float sq = 0.0f;
-    unsigned off = 0;
     for (;;)
     {
         if (!(i < stages.InlineSize()))
             break;
         StageEntry *src = stages.GetOrDefault(i);
         ECBase::ECString *s = &src->tag;
-        if (*s == *nm)
+        const bool matches = *s == *nm;
+        if (matches)
         {
             Math::Vector4f v;
-            v.CopyXYZ(src);
+            v.CopyXYZ(&src->position);
             Math::Vector4f d;
             _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&v.x), _mm_load_ps(pos)));
             float zero = 0.0f;
@@ -1897,7 +1860,6 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
             }
         }
         i++;
-        off += 0x50;
     }
     if ((unsigned)bestIdx < stages.InlineSize())
     {
@@ -2121,7 +2083,7 @@ fallback: {
                     CCSoundObject *obj = new CCSoundObject(oid);
                     if (obj != 0)
                     {
-                        if (obj->LoadFromAreaStruct(static_cast<CResGFF *>(area), &handle))
+                        if (obj->LoadFromAreaStruct(area, &handle))
                             obj->AddToArea(area);
                         else
                             delete obj;
@@ -2234,7 +2196,7 @@ int CCArea::ReadWaypointList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                 CCWayPoint *p = new CCWayPoint(id);
                 if (p != 0)
                 {
-                    if (p->Load(static_cast<CResGFF *>(this), &elem, &entry) == 0)
+                    if (p->Load(this, &elem, &entry) == 0)
                     {
                         delete p;
                     }
@@ -2319,7 +2281,7 @@ int CCArea::ReadAreaEffectList(unsigned int *areStruct, Gff4::BlockRef *saveStru
                 CCAreaOfEffectObject *p = new CCAreaOfEffectObject(0xffffffff);
                 if (p != 0)
                 {
-                    if (p->ReadFields(static_cast<CResGFF *>(this), &elem, &entry) == 0)
+                    if (p->ReadFields(this, &elem, &entry) == 0)
                     {
                         delete p;
                     }
@@ -2699,7 +2661,7 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
                                               int group, CCObject *source, int hostility, int living, int perceived)
 {
     unsigned int result = 0;
-    if (candidate && ((unsigned char)static_cast<SEffectsHolder *>(candidate)->IsActive() || tag->size()) &&
+    if (candidate && ((unsigned char)candidate->IsActive() || tag->size()) &&
         (type_mask & (1u << (candidate->objectType - 1))))
     {
         result = 1;
@@ -2955,9 +2917,9 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     int success;
     unsigned element;
     CResGFF::ListRef list;
-    static_cast<int *>(idInfo)[0] = ReadFieldINT(are_gff, "ID", &success, 0);
-    static_cast<int *>(idInfo)[1] = ReadFieldINT(are_gff, "Creator_ID", &success, 0);
-    static_cast<int *>(idInfo)[2] = ReadFieldDWORD(are_gff, "Version", &success, 0);
+    idInfo->id = ReadFieldINT(are_gff, "ID", &success, 0);
+    idInfo->creator = ReadFieldINT(are_gff, "Creator_ID", &success, 0);
+    idInfo->version = ReadFieldDWORD(are_gff, "Version", &success, 0);
     comments = ReadFieldCExoString(are_gff, "Comments", &success, L"");
 
     if (GetList(&list, are_gff, "Expansion_List") == 1)
@@ -3255,7 +3217,7 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                         ProfileLoadTag(9);
                         if (creature != 0)
                         {
-                            if (creature->Load(static_cast<CResGFF *>(this), &structHandle, &empty, 1) == 0)
+                            if (creature->Load(this, &structHandle, &empty, 1) == 0)
                             {
                                 delete creature;
                             }
@@ -3282,7 +3244,7 @@ static __forceinline void WriteObjectList(Gff4::BlockRef &field, ECBase::ECDynAr
         for (unsigned i = 0; i < objects.InlineSize(); ++i)
         {
             Gff4::BlockRef item;
-            current = *static_cast<Gff4::BlockRef *>(field.GetStructListElement(&item, i));
+            current = *field.GetStructListElement(&item, i);
             if (current.block)
                 objects[i]->SaveToStruct(&current);
         }
@@ -3456,10 +3418,9 @@ void CCArea::DestroyContents()
         } while (empty == 0);
     }
 
-    void *areaInfo = idInfo;
-    if (areaInfo)
+    if (idInfo)
     {
-        ::operator delete(areaInfo);
+        delete idInfo;
         idInfo = 0;
     }
 
@@ -4579,8 +4540,6 @@ void CCArea::CreatePoolCreatures()
     }
 }
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 __forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m128 *__restrict offset)
 {
     *out = _mm_add_ps(*position, *offset);
@@ -5040,7 +4999,6 @@ static __forceinline void ReadMinimapVector(Gff4::StructReader &sr, Math::Vector
     sr.ReadFloatVector3(out, sr.GetTemplateView().FindFieldById(id), &def.x);
 }
 
-
 static __forceinline unsigned char *MapBytes(ECBase::ECDynArray<unsigned char> &arr)
 {
     unsigned int len = arr.size();
@@ -5080,7 +5038,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
       partyRooms(0), staticObjectIds(0), creatures(0), objectIds(0), stages(0), pooledVfx(0),
       doorsBetweenRooms(ECBase::ECDynArray<unsigned int>(0))
 {
-    idInfo = ::operator new(12);
+    idInfo = new IdInfo;
     flags = 0;
     gridHeight = 0;
     gridWidth = 0;
@@ -5172,7 +5130,7 @@ inline ObjectTimer *CCArea::GetObjectTimer()
 // FUNCTION: 0x006898F0
 inline SEffectsHolder *CCArea::AsEffectsHolder()
 {
-    return static_cast<SEffectsHolder *>(this);
+    return this;
 }
 
 // Compiler-generated copy constructor (emitted via CCArea's copy constructor).
@@ -5225,7 +5183,7 @@ template <> inline ECBase::ECDynArray<ScriptVariable>::ECDynArray(const ECBase::
     std::vector<ScriptVariable>::operator=(other);
 }
 
-// FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
+// FUNCTION: 0x0068A480 ECBase::ECDynArray<AreaEntry>::ECDynArray
 template <>
 inline ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(const ECBase::ECDynArray<CCArea::StageEntry> &other)
 {
@@ -5259,7 +5217,7 @@ template PoolStringMap::ECHashMap(const PoolStringMap &);
 static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return manager->GetObject(manager->tokens.GetMemberId(&name)) == static_cast<SmartData::SmartObject *>(self);
+    return manager->GetObject(manager->tokens.GetMemberId(&name)) == self;
 }
 
 // FUNCTION: 0x0068A7E0
@@ -5688,7 +5646,7 @@ int CCArea::AddObject(unsigned int id, int flag)
             }
         }
     }
-    CRoom *r = (CRoom *)RoomAt(&obj->AsObject()->position);
+    CRoom *r = static_cast<CRoom *>(RoomAt(&obj->AsObject()->position));
     if (r != 0)
     {
         obj->AsObject()->SetRoom(r);

@@ -1,239 +1,64 @@
 // The original translation unit of the object 0x00837640..0x00837A00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// Physics' free functions: the PhysX conversions and the actor / shape
-// user-record accessors, in ascending exe address order.
 #include "PCH/PhysicsPCH.h"
-#ifndef WIN32
-#define WIN32
-#endif
-
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#include <NxPhysics.h>
-#include <NxController.h>
-#include <new>
-#include "Physics/BoxShapePrototype.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Physics/CapsuleShapePrototype.h"
-#include "Physics/ActorUserRecord.h"
-#include "Physics/ShapeUserRecord.h"
-#include "Physics/PhysicsActor.h"
-#include "Physics/ISimulatable.h"
-#include "Physics/Contact.h"
-#include "GraphicsStructures/Object.h"
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include "Math/Matrix4x4f.h"
-#include "Math/VectorUA4f.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECHashMap.h"
-#include "Physics/MaterialPrototype.h"
-#include "SmartData/Attribute.h"
-#include "GeodesicSphere.h"
-#include "Physics/PhysicsCloth.h"
-#include "Physics/MeshFootprint.h"
-#include "Console/Console.h"
-#include "Physics/PhysicsScene.h"
-#include "Physics/PhysicsNxActorVariableSet.h"
-#include "Physics/ShapePrototype.h"
-#include "Physics/JointPrototype.h"
-#include "Physics/D6JointPrototype.h"
-#include "Math/Vector4f.h"
-#include "Math/Float4.h"
-#include <xmmintrin.h>
-#include <math.h>
 #include "Physics/PhysicsControllerHitReport.h"
-#include "EC/WDObject.h"
-#include "ECBase/ECString.h"
-#include "EC/GameObjectProxy.h"
+#include "Math/Vector4f.h"
+#include "Physics/D6JointPrototype.h"
+#include "Physics/MeshFootprint.h"
 #include "Physics/NxConversions.h"
 
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
-#pragma pop_macro("max")
-#pragma pop_macro("min")
-class CCObject;
-class NxQuat;
-
-// The records are built in place without an unwind entry (no matching placement
-// delete): the exe's setters call the constructor on operator new's result with
-// no exception frame.
-inline void *__cdecl operator new(size_t, Physics::ActorUserRecord *where) throw()
-{
-    return where;
-}
-
-inline void *__cdecl operator new(size_t, Physics::ShapeUserRecord *where) throw()
-{
-    return where;
-}
-
 namespace Physics
 {
-class PhysicsObject;
-
-GeodesicSphere *GetGeodesicSphere();
-
-void __stdcall CopyJointLimitSoftDesc(float *dest, float *src);
-
-void __stdcall CopyJointSpringDesc(float *dest, float *src);
-
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Math::VectorUA4f *rotation);
-
-RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &orientation);
-
-CCObject *__cdecl GetControllerUser(NxActor *actor);
-
-IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
-
-int __cdecl GetActorSoundMaterial(NxActor *actor);
-
-int __cdecl GetActorRoomId(NxActor *actor);
-
-void __cdecl SetActorObjectId(NxActor *actor, int objectId);
-
-void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
-
-void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
-
-void __cdecl SetActorRoomId(NxActor *actor, int roomId);
-
-float __cdecl GetShapeVolume(NxShape *shape);
-
-unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
-
-IPhysicsActor *__cdecl GetShapeOwner(NxShape *shape);
-
-void __cdecl SetShapeVolume(NxShape *shape, float volume);
-
-void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
-
-void __cdecl SetShapeOwner(NxShape *shape, IPhysicsActor *owner);
-
-void __cdecl DestroyActorUserRecord(NxActor *actor);
-
-void __cdecl DestroyShapeUserRecord(NxShape *shape);
-
-unsigned int __cdecl GetActorObjectId(NxActor *actor);
-
-// the table in ecx (a thiscall caller's this), edx unused, the key on the stack
-void __fastcall EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned int, MaterialPrototype *> *table,
-                                             const unsigned int *unused, const unsigned int &key);
-
-// the shape slot in ecx (a thiscall caller's this), the margin on the stack
-NxShapeDesc *__fastcall MakeTriggerBoxShapeDesc(NxShape *const &shape, float margin);
-
-int __cdecl ToNxJointProjectionMode(int *mode);
-
-int __cdecl ToNxD6JointMotion(int *motion);
-
-int __cdecl ToNxPlatform(int *platform);
-
-NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
-
-int __cdecl ToNxControllerAction(int *action);
-
-unsigned int __cdecl FromNxTriggerFlags(NxTriggerFlag *flags);
-
-unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
-
-NxJointLimitDesc __cdecl ToNxJointLimitDesc(const float *in);
-
-NxJointDriveDesc __cdecl ToNxJointDriveDesc(const D6JointPrototype::Drive *in);
-
-NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const D6JointPrototype::SoftLimit *in);
-
-NxMotorDesc __cdecl ToNxMotorDesc(const JointMotor *in);
-
-NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
-
-} // namespace Physics
-
-// Clears x, y, z and leaves w as it was.
-static inline void ZeroXYZ(Vector3f &v)
-{
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-}
-
-struct MyHitOut
-{
-    unsigned int id;
-    int pad4[3];
-    Vector3f worldPos;
-    Vector3f worldNormal;
-    Vector3f dir;
-    float length;
-};
-
-namespace Physics
-{
-
-void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
-
-} // namespace Physics
-
-static inline const Vector3f &AsMyVec(const NxVec3 &v)
-{
-    return *(const Vector3f *)&v;
-}
-
 // FUNCTION: 0x00837640
-int __cdecl Physics::ToNxJointProjectionMode(int *mode)
+int __cdecl ToNxJointProjectionMode(int *mode)
 {
     int v = *mode;
-    if (v == 0)
+    if (v == NX_JPM_NONE)
         return v;
-    if (v == 1)
+    if (v == NX_JPM_POINT_MINDIST)
         return v;
-    return ((v != 2) - 1) & 2;
+    return v == NX_JPM_LINEAR_MINDIST ? NX_JPM_LINEAR_MINDIST : NX_JPM_NONE;
 }
 
 // FUNCTION: 0x00837670
-int __cdecl Physics::ToNxD6JointMotion(int *motion)
+int __cdecl ToNxD6JointMotion(int *motion)
 {
     if (*motion == 0)
-        return 0;
+        return NX_D6JOINT_MOTION_LOCKED;
     if (*motion == 1)
-        return 1;
+        return NX_D6JOINT_MOTION_LIMITED;
     if (*motion == 2)
-        return 2;
-    return 2;
+        return NX_D6JOINT_MOTION_FREE;
+    return NX_D6JOINT_MOTION_FREE;
 }
 
 // FUNCTION: 0x00837690
-int Physics::ToNxEnum(int *p)
+int ToNxEnum(int *p)
 {
     return *p;
 }
 
 // FUNCTION: 0x008376A0
-int __cdecl Physics::ToNxPlatform(int *platform)
+int __cdecl ToNxPlatform(int *platform)
 {
     switch (*platform)
     {
     case 1:
-        return 0;
+        return NX_X;
     case 2:
-        return 1;
+        return NX_Y;
     case 3:
-        return 2;
+        return NX_Z;
     default:
-        return 0xff;
+        return NX_NOT_HEIGHTFIELD;
     }
 }
 
 // FUNCTION: 0x008376D0
-NxHeightFieldAxis __cdecl Physics::ToNxControllerUpAxis(int *axis)
+NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis)
 {
-    int v = *axis;
-    switch (v)
+    switch (*axis)
     {
     case 0:
         return NX_Z;
@@ -247,31 +72,33 @@ NxHeightFieldAxis __cdecl Physics::ToNxControllerUpAxis(int *axis)
 }
 
 // FUNCTION: 0x00837700
-int __cdecl Physics::ToNxControllerAction(int *action)
+NxControllerAction __cdecl ToNxControllerAction(int *action)
 {
     switch (*action)
     {
     case 0:
-        return 0;
+        return NX_ACTION_NONE;
     case 1:
-        return 1;
+        return NX_ACTION_PUSH;
     }
-    return 0;
+    return NX_ACTION_NONE;
 }
 
 // FUNCTION: 0x00837720
-unsigned int __cdecl Physics::FromNxTriggerFlags(NxTriggerFlag *flags)
+unsigned int __cdecl FromNxTriggerFlags(NxTriggerFlag *flags)
 {
-    unsigned int r = 0;
-    unsigned int f = *flags;
-    if (f & 1)
-        r = 1;
-    if (f & 4)
-        r |= 2;
-    if (f & 2)
-        r |= 4;
-    return r;
+    unsigned int result = 0;
+    const unsigned int value = *flags;
+    if (value & NX_TRIGGER_ON_ENTER)
+        result = 1;
+    if (value & NX_TRIGGER_ON_STAY)
+        result |= 2;
+    if (value & NX_TRIGGER_ON_LEAVE)
+        result |= 4;
+    return result;
 }
+
+} // namespace Physics
 
 // NxEffectorDesc's inline virtuals and NxSpringAndDamperEffectorDesc's vftable sit here, between
 // FromNxTriggerFlags and Vector4f::Copy, though their only users in the exe are NxuStream2's (the
@@ -286,45 +113,26 @@ bool Emit_NxSpringAndDamperEffectorDesc()
     return desc.isValid();
 }
 
-// From src/Core/0x008377B0_Math_Vector4f_Copy.cpp
 // FUNCTION: 0x008377B0
 Math::Vector4f *Math::Vector4f::Copy(Math::Vector4f *__restrict dst, const Math::Vector4f *__restrict src)
 {
-    unsigned int *d = (unsigned int *)dst;
-    const unsigned int *s = (const unsigned int *)src;
-    unsigned int a = s[0];
-    unsigned int b = s[1];
-    d[0] = a;
-    d[1] = b;
-    unsigned int c = s[2];
-    unsigned int w = s[3];
-    d[2] = c;
-    d[3] = w;
+    memcpy(dst, src, sizeof *dst);
     return dst;
 }
 
-// FUNCTION: 0x008377D0
-// The two controllers' user ids (the first word of each controller's user
-// data), low word first.
-unsigned long long __cdecl Physics::FromNxControllersHit(const NxControllersHit *hit)
+namespace Physics
 {
-    int *a = (int *)hit->controller->getUserData();
-    int *b = (int *)hit->other->getUserData();
-    union {
-        unsigned long long v;
-        struct
-        {
-            int lo;
-            int hi;
-        } s;
-    } u;
-    u.s.lo = *a;
-    u.s.hi = *b;
-    return u.v;
+// FUNCTION: 0x008377D0
+ControllersHit __cdecl FromNxControllersHit(const NxControllersHit *hit)
+{
+    const unsigned int *first = static_cast<const unsigned int *>(hit->controller->getUserData());
+    const unsigned int *second = static_cast<const unsigned int *>(hit->other->getUserData());
+    ControllersHit result = {*first, *second};
+    return result;
 }
 
 // FUNCTION: 0x00837820
-NxJointLimitDesc __cdecl Physics::ToNxJointLimitDesc(const float *in)
+NxJointLimitDesc __cdecl ToNxJointLimitDesc(const float *in)
 {
     NxJointLimitDesc out;
     out.hardness = in[2];
@@ -334,7 +142,7 @@ NxJointLimitDesc __cdecl Physics::ToNxJointLimitDesc(const float *in)
 }
 
 // FUNCTION: 0x00837840
-NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const D6JointPrototype::Drive *in)
+NxJointDriveDesc __cdecl ToNxJointDriveDesc(const D6JointPrototype::Drive *in)
 {
     NxJointDriveDesc out;
     out.spring = in->spring;
@@ -345,7 +153,7 @@ NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const D6JointPrototype::Dri
 }
 
 // FUNCTION: 0x00837860
-NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const D6JointPrototype::SoftLimit *in)
+NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const D6JointPrototype::SoftLimit *in)
 {
     NxJointLimitSoftDesc out;
     out.value = in->value;
@@ -356,8 +164,8 @@ NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const D6JointProtot
 }
 
 // FUNCTION: 0x00837880
-// The engine's joint motor (Physics::JointMotor) as an NxMotorDesc.
-NxMotorDesc __cdecl Physics::ToNxMotorDesc(const JointMotor *in)
+// The engine's joint motor (JointMotor) as an NxMotorDesc.
+NxMotorDesc __cdecl ToNxMotorDesc(const JointMotor *in)
 {
     NxMotorDesc out;
     out.maxForce = in->maxForce;
@@ -367,7 +175,7 @@ NxMotorDesc __cdecl Physics::ToNxMotorDesc(const JointMotor *in)
 }
 
 // FUNCTION: 0x008378A0
-NxMeshData __cdecl Physics::CopyNamedDesc(const MeshFootprint *s)
+NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *s)
 {
     NxMeshData dst;
     dst.verticesPosBegin = s->verticesPosBegin;
@@ -387,7 +195,7 @@ NxMeshData __cdecl Physics::CopyNamedDesc(const MeshFootprint *s)
     dst.flags = s->flags;
     if (s->name != 0)
     {
-        char *buf = (char *)::operator new(strlen(s->name) + 1);
+        char *buf = new char[strlen(s->name) + 1];
         dst.name = buf;
         if (buf != 0)
             strcpy(buf, s->name);
@@ -400,20 +208,18 @@ NxMeshData __cdecl Physics::CopyNamedDesc(const MeshFootprint *s)
 }
 
 // FUNCTION: 0x00837970
-void *__cdecl Physics::FromNxControllerShapeHit(void *outRaw, const NxControllerShapeHit *hit)
+ControllerShapeHit __cdecl FromNxControllerShapeHit(const NxControllerShapeHit *hit)
 {
-    MyHitOut *out = static_cast<MyHitOut *>(outRaw);
-    unsigned int *__restrict puVar5 = (unsigned int *)hit->controller->getUserData();
-    ZeroXYZ(out->worldPos);
-    ZeroXYZ(out->worldNormal);
-    ZeroXYZ(out->dir);
-    out->id = *puVar5;
+    const unsigned int *__restrict id = static_cast<const unsigned int *>(hit->controller->getUserData());
+    ControllerShapeHit out;
+    out.id = *id;
     {
-        __declspec(align(16)) float tmp[4];
-        out->worldPos = *(const Vector3f *)ToNxVec3FromDoubles(tmp, &hit->worldPos.x);
+        Math::Vector4f pos;
+        out.worldPos.simd = ToNxVec3FromDoubles(&pos, hit->worldPos)->v;
     }
-    out->worldNormal = AsMyVec(ToNxVec3(&hit->worldNormal.x));
-    out->dir = AsMyVec(ToNxVec3(&hit->dir.x));
-    out->length = hit->length;
+    out.worldNormal = ToNxVec3(hit->worldNormal);
+    out.dir = ToNxVec3(hit->dir);
+    out.length = hit->length;
     return out;
 }
+} // namespace Physics

@@ -106,7 +106,7 @@ typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
 // Actor::~Actor calls std::vector<ClipRecord>::~vector (0x007D55B0), while
 // ECDynArray<ClipRecord>::Clear expands it. Limit the inline depth only here.
 #pragma inline_depth(0)
-template <> __forceinline ECBase::ECDynArray<ClipRecord>::~ECDynArray()
+template <> inline ECBase::ECDynArray<ClipRecord>::~ECDynArray()
 {
 }
 
@@ -121,38 +121,36 @@ template __declspec(noinline) void CurveVector::resize(size_type);
 
 namespace
 {
-static __forceinline float GetClipLength(const ECBase::ECString &clip)
+static inline float GetClipLength(const ECBase::ECString &clip)
 {
     return Animation::AnimationManager::Get()->GetAnimationLength(clip);
 }
 
-static __forceinline float RoundFloat(volatile float x)
+static inline float RoundFloat(volatile float x)
 {
     return x;
 }
 
-static __forceinline float MaxHeight(float a, float b)
+static inline float MaxHeight(float a, float b)
 {
     if (b > a)
         return b;
     return a;
 }
 
-static __forceinline void RaycastDown(Physics::IPhysicsScene *scene,
-                                      ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
-                                      const Math::Vector4f *from, const Math::Vector4f &dir, unsigned int mask,
-                                      int zero)
+static inline void RaycastDown(Physics::IPhysicsScene *scene, ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
+                               const Math::Vector4f *from, const Math::Vector4f &dir, unsigned int mask, int zero)
 {
     scene->RaycastAllRay(hits, &from->x, &dir.x, mask, zero);
 }
 
-static __forceinline unsigned char GetFlagByte(const Math::CollisionOutputParameter *hit)
+static inline unsigned char GetFlagByte(const Math::CollisionOutputParameter *hit)
 {
     unsigned int mask = static_cast<unsigned int>(hit->collisionMask);
     return static_cast<unsigned char>(mask >> 24);
 }
 
-static __forceinline const unsigned int &CrustAt(const ECBase::ECDynArray<unsigned int> &values, unsigned int i)
+static inline const unsigned int &CrustAt(const ECBase::ECDynArray<unsigned int> &values, unsigned int i)
 {
     unsigned int *p = values.RawFirst();
     if (p)
@@ -166,21 +164,20 @@ static __forceinline const unsigned int &CrustAt(const ECBase::ECDynArray<unsign
     return reinterpret_cast<const unsigned int &>(ECBase::ECDynArray<int>::s_default);
 }
 
-static __forceinline int GetActorIdOf(const EC::Cutscene::Actor *a)
+static inline int GetActorIdOf(const EC::Cutscene::Actor *a)
 {
     return a->actorId;
 }
 
-static __forceinline bool IsPartyLeader(CCObject *object)
+static inline unsigned PartyLeaderId()
 {
     CCParty *party = g_clientExoApp->GetParty();
-    unsigned leader = party->leader.Get();
-    return leader == object->CGameObject_data.Get();
+    return party->leader.Get();
 }
 
 } // namespace
 
-static __forceinline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
+static inline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
 {
     if (controller->GetGameMode() == 5)
     {
@@ -190,75 +187,63 @@ static __forceinline void ClearCutsceneSubtitle(GameModeController *controller, 
 }
 
 // The sound calls take a pointer to a string the caller built.
-static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &value)
+static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
 {
     return const_cast<ECBase::ECString *>(&value);
 }
 
-static __forceinline unsigned char ReadByteById(Gff4::StructReader *r, unsigned id, unsigned char value)
+static inline unsigned char ReadByteById(Gff4::StructReader *r, unsigned id, unsigned char value)
 {
     Gff4::TemplateView buf;
     Gff4::Field *f = r->GetTemplateView(&buf)->FindFieldById(id);
     return r->ReadByte(f, &value);
 }
 
-static __forceinline unsigned int ReadDwordById(Gff4::StructReader *r, unsigned id, unsigned value)
+static inline unsigned int ReadDwordById(Gff4::StructReader *r, unsigned id, unsigned value)
 {
     Gff4::TemplateView buf;
     Gff4::Field *f = r->GetTemplateView(&buf)->FindFieldById(id);
     return r->ReadDword(f, &value);
 }
 
-static __forceinline float ReadFloatById(Gff4::StructReader *r, unsigned id, float value)
+static inline float ReadFloatById(Gff4::StructReader *r, unsigned id, float value)
 {
     Gff4::TemplateView buf;
     Gff4::Field *f = r->GetTemplateView(&buf)->FindFieldById(id);
     return r->ReadFloat(f, &value);
 }
 
-static __forceinline void AddOffset(Math::Vector4f *dst, __m128 deltaVal)
+static inline void AddOffset(Math::Vector4f *dst, __m128 deltaVal)
 {
     dst->v = _mm_add_ps(deltaVal, dst->v);
 }
 
-static __forceinline void Sample(Math::Vector4f &delta, float *const &yaw, float *const &pitch, float *const &roll,
-                                 int idx)
+static inline void Sample(Math::Vector4f &delta, float *const &yaw, float *const &pitch, float *const &roll, int idx)
 {
     delta.x = yaw[idx];
     delta.y = pitch[idx];
     delta.z = roll[idx];
 }
 
-static __forceinline void Sample(Math::Vector4f &v, EC::Cutscene::Curve *&x, EC::Cutscene::Curve *&y,
-                                 EC::Cutscene::Curve *&z, float time)
-{
-    float a = x->ValueAt(time);
-    float b = y->ValueAt(time);
-    float c = z->ValueAt(time);
-    v.x = a;
-    v.y = b;
-    v.z = c;
-}
-
 extern ECBase::ECString g_emptyWString;
 
 namespace Gff4
 {
-static __forceinline unsigned char ByteById(StructReader &reader, unsigned id, unsigned char &value)
+static inline unsigned char ByteById(StructReader &reader, unsigned id, unsigned char &value)
 {
     TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
     return reader.ReadByte(field, &value);
 }
 
-static __forceinline float FloatById(StructReader &reader, unsigned id, float value)
+static inline float FloatById(StructReader &reader, unsigned id, float value)
 {
     TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
     return reader.ReadFloat(field, &value);
 }
 
-static __forceinline StructReader StructById(StructReader &reader, unsigned id)
+static inline StructReader StructById(StructReader &reader, unsigned id)
 {
     TemplateView view;
     return reader.GetStructField(reader.GetTemplateView(&view)->FindFieldById(id));
@@ -268,15 +253,15 @@ static __forceinline StructReader StructById(StructReader &reader, unsigned id)
 
 bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
 
-static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
+static inline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
     int offset;
     memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
     return offset;
 }
 
-static __forceinline void ReadStageList(Gff4::ListReader &list, Gff4::StructReader &reader, Gff4::TemplateView &view,
-                                        unsigned id)
+static inline void ReadStageList(Gff4::ListReader &list, Gff4::StructReader &reader, Gff4::TemplateView &view,
+                                 unsigned id)
 {
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
     int offset;
@@ -309,7 +294,7 @@ char __cdecl ReadAreaTagAndLodPosition(ECBase::ECString *resourceName, ECBase::E
 
 } // namespace EC
 
-__forceinline double TimeValue(const volatile float &x)
+inline double TimeValue(const volatile float &x)
 {
     double t = x;
     return t;
@@ -322,27 +307,25 @@ typedef FrameAction::Key Key;
 
 typedef FrameAction::ParameterValue ParameterValue;
 
-
-static __forceinline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipRecord &record)
+static inline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipRecord &record)
 {
     if (clips.IndexOf(record) == -1)
         clips.push_back(record);
 }
 
-static __forceinline void ReplaceExtension(ECBase::ECString &name, const ECBase::ECString &from,
-                                           const ECBase::ECString &to)
+static inline void ReplaceExtension(ECBase::ECString &name, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     name.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-static __forceinline ECBase::ECString &StringAt(WStringArray &array, unsigned i)
+static inline ECBase::ECString &StringAt(WStringArray &array, unsigned i)
 {
     if (i >= array.count)
         return g_emptyWString;
     return array.items[i];
 }
 
-static __forceinline void Assign(Gff4::StructReader &item, const Gff4::StructReader &element, double &time)
+static inline void Assign(Gff4::StructReader &item, const Gff4::StructReader &element, double &time)
 {
     item.image = element.image;
     time = 0.0;
@@ -351,33 +334,32 @@ static __forceinline void Assign(Gff4::StructReader &item, const Gff4::StructRea
     item.dataPtr = element.dataPtr;
 }
 
-static __forceinline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader, unsigned id, const wchar_t *&fallback,
-                                                      Gff4::TemplateView &view)
+static inline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader, unsigned id, const wchar_t *&fallback,
+                                               Gff4::TemplateView &view)
 {
     fallback = L"";
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadStringPtr(field, &fallback);
 }
 
-static __forceinline Math::Vector4f operator+(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f operator+(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f r;
     r.v = _mm_add_ps(a.v, b.v);
     return r;
 }
 
-static __forceinline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f r;
     r.v = _mm_sub_ps(a.v, b.v);
     return r;
 }
 
-static __forceinline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v, int flag)
+static inline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v, int flag)
 {
     a->SetStagePlace(&v, flag);
 }
-
 
 extern const unsigned int DAT_00AF0468;
 
@@ -387,29 +369,29 @@ using ECBase::ECString;
 
 using Gff4::StructReader;
 
-static __forceinline Gff4::Field *FieldById(StructReader *reader, unsigned id)
+static inline Gff4::Field *FieldById(StructReader *reader, unsigned id)
 {
     return reader->GetTemplateView().FindFieldById(id);
 }
 
-static __forceinline const wchar_t *ReadText(StructReader *reader, unsigned id, const wchar_t *fallback)
+static inline const wchar_t *ReadText(StructReader *reader, unsigned id, const wchar_t *fallback)
 {
     return reader->ReadStringPtr(FieldById(reader, id), &fallback);
 }
 
-static __forceinline bool ReadFlag(StructReader *reader, unsigned id, unsigned char value, unsigned char &fallback)
+static inline bool ReadFlag(StructReader *reader, unsigned id, unsigned char value, unsigned char &fallback)
 {
     fallback = value;
     return reader->ReadByte(FieldById(reader, id), &fallback) != 0;
 }
 
-static __forceinline float ReadReal(StructReader *reader, unsigned id, const float &value)
+static inline float ReadReal(StructReader *reader, unsigned id, const float &value)
 {
     float fallback = value;
     return reader->ReadFloat(FieldById(reader, id), &fallback);
 }
 
-static __forceinline unsigned PreloadCount(const char *data, unsigned offset)
+static inline unsigned PreloadCount(const char *data, unsigned offset)
 {
     if (data && offset != ~0u)
     {
@@ -422,7 +404,7 @@ static __forceinline unsigned PreloadCount(const char *data, unsigned offset)
 
 // VC8 keeps the image in eax for the curve list when its data base has a name.
 // The actor list at the preceding call computes the address in one expression.
-template <bool SplitAdd> static __forceinline Gff4::ListReader ReadList(StructReader *reader, unsigned id)
+template <bool SplitAdd> static inline Gff4::ListReader ReadList(StructReader *reader, unsigned id)
 {
     Gff4::Field *field = FieldById(reader, id);
     if (field)
@@ -446,7 +428,7 @@ template <bool SplitAdd> static __forceinline Gff4::ListReader ReadList(StructRe
     return Gff4::ListReader(0, 0, 0, ~0u);
 }
 
-static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned id)
+static inline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned id)
 {
     Gff4::ListPtr result;
     Gff4::Field *field = FieldById(reader, id);
@@ -469,8 +451,6 @@ static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned
     result.imageSize = 0;
     return result;
 }
-
-
 
 typedef EC::Cutscene::Actor::FollowerAniHackEntry FollowerEntry;
 
@@ -716,8 +696,8 @@ void EC::Cutscene::Actor::ActionSound::SetPaused(bool paused)
 // FUNCTION: 0x007CD310
 bool EC::Cutscene::Actor::ActionHeadtracking::WantsSubsteps()
 {
-    CutscenePlayer *pCVar1 = actor->player;
-    return !pCVar1->seekMode || pCVar1->periodicRealignment;
+    CutscenePlayer *player = actor->player;
+    return !player->seekMode || player->periodicRealignment;
 }
 
 // From
@@ -769,7 +749,6 @@ void EC::Cutscene::Actor::ActionSetFog::Reset()
     Graphics::SetFogOverride(0);
 }
 
-
 // FUNCTION: 0x007CD400
 void SoundEmitter::SetFromRotation(const Quaternion *quat)
 {
@@ -809,7 +788,6 @@ double __cdecl GetDoubleAtOffset(char *base, int offset)
 {
     return *(double *)(base + offset);
 }
-
 
 // FUNCTION: 0x007CD930 std::_Find<EC::Cutscene::Actor::ClipRecord *,EC::Cutscene::Actor::ClipRecord>
 
@@ -901,7 +879,7 @@ void EC::Cutscene::Actor::SetOrientation(const Quaternion &quaternion, bool stor
     {
         if (model != 0)
         {
-            ((Graphics::IBaseObject *volatile &)model)->SetOrientation(&quaternion);
+            static_cast<Graphics::IBaseObject *volatile &>(model)->SetOrientation(&quaternion);
         }
         else
         {
@@ -974,15 +952,11 @@ void EC::Cutscene::Actor::AddAnimation(ECBase::ECString *treeName, ECBase::ECStr
         {
             if (model != 0)
             {
-                char cVar1;
-                ECBase::ECString local_2c(*treeName);
-                {
-                    cVar1 = local_2c.EndsWithNoCase(L".anb", 4);
-                }
-                if (cVar1 != 0)
-                    local_2c.resize(local_2c.size() - 4);
+                ECBase::ECString treeBaseName(*treeName);
+                if (treeBaseName.EndsWithNoCase(L".anb", 4))
+                    treeBaseName.resize(treeBaseName.size() - 4);
                 Graphics::IAnimatable *node = model->AsAnimatable();
-                node->PlayAnimationNode(&local_2c, clipName, 0.0f, time);
+                node->PlayAnimationNode(&treeBaseName, clipName, 0.0f, time);
             }
             else
             {
@@ -1112,26 +1086,26 @@ void EC::Cutscene::Actor::PlayOrUpdateAnimation(bool *playing, ECBase::ECString 
 // FUNCTION: 0x007CE3A0
 FacialAnimation::FacialAnimationPlayer *EC::Cutscene::Actor::GetFacialAnimationPlayer()
 {
-    Graphics::IBaseObject *piVar3;
+    Graphics::IBaseObject *currentModel;
     if (mappedCreatureId != 0xffffffff)
     {
         if (g_clientExoApp == 0)
         {
             return 0;
         }
-        CCCreature *pvVar1 = GetMappedCreature();
-        if (pvVar1 == 0)
+        CCCreature *mapped = GetMappedCreature();
+        if (mapped == 0)
         {
             return 0;
         }
-        AnimBase *iVar2 = pvVar1->GetAnimation();
-        piVar3 = iVar2->modelLods->currentModel;
+        AnimBase *animation = mapped->GetAnimation();
+        currentModel = animation->modelLods->currentModel;
     }
     else
     {
         if (model != 0)
         {
-            piVar3 = model;
+            currentModel = model;
         }
         else
         {
@@ -1139,12 +1113,12 @@ FacialAnimation::FacialAnimationPlayer *EC::Cutscene::Actor::GetFacialAnimationP
             {
                 return 0;
             }
-            piVar3 = assembledEntity->modelLods->currentModel;
+            currentModel = assembledEntity->modelLods->currentModel;
         }
     }
-    if (piVar3 != 0)
+    if (currentModel != 0)
     {
-        FacialAnimation::IFaceAnimatable *face = piVar3->AsFaceAnimatable();
+        FacialAnimation::IFaceAnimatable *face = currentModel->AsFaceAnimatable();
         if (face != 0)
         {
             return face->GetFacialAnimationPlayer();
@@ -1201,18 +1175,18 @@ void EC::Cutscene::Actor::UpdatePoseTransition()
     if (!followerRuleApplied)
     {
         transitionLength = 0.0f;
-        int iVar1 = previousPose;
-        if (iVar1 == -1)
+        int previousPoseId = previousPose;
+        if (previousPoseId == -1)
         {
             transitionDelay = 0.0f;
         }
-        if (pose == iVar1 || iVar1 == -1)
+        if (pose == previousPoseId || previousPoseId == -1)
         {
             transitionDelay = 0.0f;
         }
         else
         {
-            ECBase::ECString::Format(&previousPoseClip, L"pose_%d", iVar1);
+            ECBase::ECString::Format(&previousPoseClip, L"pose_%d", previousPoseId);
             ECBase::ECString::Format(&transitionClip, L"transition_%d_%d", previousPose, pose);
             if (p != 0)
             {
@@ -1482,7 +1456,7 @@ double Gff4::StructReader::ReadDouble(Gff4::Field *field, double *default_)
         Gff4::ImageView view;
         Gff4::FileHeader *header = GetQword_0x0(&view)->data;
         char *base = header->Data();
-        return GetDoubleAtOffset(base, field->offset + (int)dataPtr - (int)base);
+        return GetDoubleAtOffset(base, field->offset + (dataPtr - base));
     }
     return *default_;
 }
@@ -1622,20 +1596,19 @@ AnimBase *EC::Cutscene::Actor::GetEntity()
     return result;
 }
 
-namespace
-{
-static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::Actor *self, unsigned char storeBase)
+// FUNCTION: 0x007CF450
+void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *arg, unsigned char storeBase)
 {
     Math::Vector4f v;
     Math::Vector4f *__restrict pos = arg;
-    float local_54 = 0.0f;
+    float emitterHeight = 0.0f;
     CClientExoApp *app = g_clientExoApp;
-    CutscenePlayer *pl = self->player;
+    CutscenePlayer *pl = player;
     CCArea *area = pl ? pl->area : 0;
-    bool bVar6 = pl->lightOcclusion;
-    bool bVar8 = false;
+    bool lightOcclusion = pl->lightOcclusion;
+    bool cellChanged = false;
     int cell = -1;
-    if (bVar6 && app && area)
+    if (lightOcclusion && app && area)
     {
         Location loc;
         loc.orientation.x = 0.0;
@@ -1646,70 +1619,62 @@ static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::A
         loc.position.v = pos->v;
         if (w && w->GetCellData(static_cast<void *>(&loc), 0, &cell))
         {
-            bVar8 = cell != self->lightSubsetCell;
+            cellChanged = cell != lightSubsetCell;
         }
     }
-    if (self->mappedCreatureId != 0xffffffff)
+    if (mappedCreatureId != 0xffffffff)
     {
         if (app)
         {
-            CCCreature *c = self->GetMappedCreature();
+            CCCreature *c = GetMappedCreature();
             if (c)
             {
                 AnimBase *anim = c->GetAnimation();
                 anim->SetPosition(pos);
-                if (bVar6)
+                if (lightOcclusion)
                 {
                     c->SetLightSubsetIndex(cell);
                 }
                 CAppearance *ap = c->appearance;
-                local_54 = 0.9f;
+                emitterHeight = 0.9f;
                 if (ap)
                 {
-                    local_54 = ap->height * 0.5;
+                    emitterHeight = ap->height * 0.5;
                 }
             }
         }
     }
     else
     {
-        if (self->model != 0)
+        if (model != 0)
         {
-            self->model->SetPlaceXYZ(&pos->x);
-            if (bVar6 && bVar8)
+            model->SetPlaceXYZ(&pos->x);
+            if (lightOcclusion && cellChanged)
             {
-                self->model->vfunction12(cell);
-                self->lightSubsetCell = cell;
+                model->vfunction12(cell);
+                lightSubsetCell = cell;
             }
         }
-        else if (self->assembledEntity != 0)
+        else if (assembledEntity != 0)
         {
-            self->assembledEntity->SetPosition(pos);
-            if (bVar6 && bVar8 && self->assembledEntity->SetFlaggedMeshValue(cell))
-                self->lightSubsetCell = cell;
+            assembledEntity->SetPosition(pos);
+            if (lightOcclusion && cellChanged && assembledEntity->SetFlaggedMeshValue(cell))
+                lightSubsetCell = cell;
         }
     }
     v.x = pos->x;
     v.y = pos->y;
-    v.z = pos->z + local_54;
-    if (Vector3::NotEquals((const Vector3 *)&self->soundEmitter.position, (const Vector3 *)&v))
+    v.z = pos->z + emitterHeight;
+    if (Vector3::NotEquals((const Vector3 *)&soundEmitter.position, (const Vector3 *)&v))
     {
-        self->soundEmitter.position.v = v.v;
-        self->soundEmitter.dirty = 1;
+        soundEmitter.position.v = v.v;
+        soundEmitter.dirty = 1;
     }
     if (storeBase != 0)
     {
-        self->basePosition.v = pos->v;
+        basePosition.v = pos->v;
     }
-    self->position.v = pos->v;
-}
-
-} // namespace
-
-// FUNCTION: 0x007CF450
-void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *arg, unsigned char storeBase)
-{
-    SetModelPlaceImpl(arg, this, storeBase);
+    position.v = pos->v;
 }
 
 // FUNCTION: 0x007CF640
@@ -1718,9 +1683,8 @@ Math::Vector4f *EC::Cutscene::Actor::GetStageLocalPosition(Math::Vector4f *out)
     const Math::Vector4f *st = &player->stagePosition;
     Quaternion inv;
     const Math::Vector4f &position = static_cast<const Math::Vector4f &>(GetPosition());
-    const Math::Vector4f *pos = &position;
     Math::Vector4f diff;
-    _mm_store_ps(&diff.x, _mm_sub_ps(pos->v, _mm_load_ps(&st->x)));
+    _mm_store_ps(&diff.x, _mm_sub_ps(position.v, _mm_load_ps(&st->x)));
     Quaternion::RotateVector((Vector3 *)out, player->stageOrientation.Conjugate(&inv), (const Vector3 *)&diff);
     return out;
 }
@@ -1735,10 +1699,10 @@ void EC::Cutscene::Actor::SetStageLocalOrientation(const Quaternion &orientation
 // FUNCTION: 0x007CF6F0
 Quaternion EC::Cutscene::Actor::GetStageLocalOrientation()
 {
-    Quaternion local_20;
+    Quaternion worldOrientation;
     Quaternion out;
     Quaternion inv;
-    Quaternion::Multiply(&out, *player->stageOrientation.Conjugate(&inv), *GetOrientation(&local_20));
+    Quaternion::Multiply(&out, *player->stageOrientation.Conjugate(&inv), *GetOrientation(&worldOrientation));
     return out;
 }
 
@@ -1809,7 +1773,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
             {
                 if (voiceEvent)
                 {
-                    voiceEvent->Set3DPosition((&static_cast<const Math::Vector4f &>(actor->GetPosition())));
+                    voiceEvent->Set3DPosition(&actor->GetPosition());
                     voiceEvent->SetOrientationFromQuat(actor->GetOrientation(&Quaternion()));
                     if (!voiceEvent->IsPlaying(true) && voiceEvent->Start(0, false))
                         isSpeaking = true;
@@ -2070,11 +2034,11 @@ void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
     if (appliesGad != 0 && blendsGad == 0 && extendsGadAtEnd == 0)
     {
         {
-            Math::Vector4f local30;
-            Math::Vector4f local40;
-            Math::Vector4f *local = actor->GetStageLocalPosition(&local30);
-            local40.v = _mm_sub_ps(local->v, gad.v);
-            actor->SetStagePlace(&local40, 0);
+            Math::Vector4f stagePosition;
+            Math::Vector4f adjustedPosition;
+            Math::Vector4f *local = actor->GetStageLocalPosition(&stagePosition);
+            adjustedPosition.v = _mm_sub_ps(local->v, gad.v);
+            actor->SetStagePlace(&adjustedPosition, 0);
         }
         {
             Quaternion inv;
@@ -2124,7 +2088,7 @@ void EC::Cutscene::Actor::UpdateRoom()
         return;
     }
     CCArea *area = player->area;
-    IRoomLayout *r = area->RoomAt((&static_cast<const Math::Vector4f &>(GetPosition())));
+    IRoomLayout *r = area->RoomAt(&GetPosition());
     if (entity != 0)
     {
         entity->ForwardModel37(r);
@@ -2196,15 +2160,13 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
     {
         return;
     }
-    bool bVar1 = false;
-    bool local4c = false;
+    bool realignNow = false;
     if (realignForced || (time >= nextRealignTime && player->periodicRealignment))
     {
-        bVar1 = true;
-        local4c = true;
+        realignNow = true;
         nextRealignTime = (float)(nextRealignTime + 1.0);
     }
-    if (movedThisStep && !bVar1)
+    if (movedThisStep && !realignNow)
     {
         realignWanted = false;
     }
@@ -2223,7 +2185,7 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
     offset.x = 0.0f;
     offset.y = 0.0f;
     offset.z = 0.0f;
-    GetModelPlacement(&pos, &rot, third, local4c);
+    GetModelPlacement(&pos, &rot, third, realignNow);
     if (third != 0)
     {
         if (!realignSkipsToleranceTest && !realigned)
@@ -2676,13 +2638,13 @@ char Stage::GetPlacePose(ECBase::ECString *tag, float *position, float *orientat
     return 0;
 }
 
-static __forceinline float CameraFloat(Gff4::StructReader &camera, unsigned id, float fallback)
+static inline float CameraFloat(Gff4::StructReader &camera, unsigned id, float fallback)
 {
     Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
     return camera.ReadFloat(field, &fallback);
 }
 
-static __forceinline unsigned char CameraByte(Gff4::StructReader &camera, unsigned id, unsigned char &fallback)
+static inline unsigned char CameraByte(Gff4::StructReader &camera, unsigned id, unsigned char &fallback)
 {
     Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
     return camera.ReadByte(field, &fallback);
@@ -2747,7 +2709,7 @@ bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position,
 
 // Initialize the position components without changing the homogeneous
 // component.
-__forceinline float InitializePosition(Math::Vector4f &position)
+inline float InitializePosition(Math::Vector4f &position)
 {
     position.x = 0;
     position.y = 0;
@@ -2755,7 +2717,7 @@ __forceinline float InitializePosition(Math::Vector4f &position)
     return 0;
 }
 
-static __forceinline void ClearActions(Gff4::ListPtr &actions)
+static inline void ClearActions(Gff4::ListPtr &actions)
 {
     actions.list = 0;
     actions.image = 0;
@@ -2763,29 +2725,37 @@ static __forceinline void ClearActions(Gff4::ListPtr &actions)
 }
 
 // FUNCTION: 0x007D2CA0
-bool CutscenePlayer::GetStageBounds(float *outMin, float *outMax)
+bool CutscenePlayer::GetStageBounds(Vector3f *outMin, Vector3f *outMax)
 {
     if (stage.IsValid())
     {
-        return stage.GetBounds(&stagePosition.x, &stageOrientation, outMin, outMax);
+        return stage.GetBounds(&stagePosition, &stageOrientation, outMin, outMax);
     }
     return false;
 }
 
+static inline void ReadStagePosition(Gff4::StructReader *reader, Math::Vector4f &position,
+                                     const Math::Vector4f &fallback)
+{
+    Gff4::TemplateView view;
+    reader->ReadFloatVector3(&position, reader->GetTemplateView(&view)->FindFieldById(4), &fallback.x);
+}
+
 // FUNCTION: 0x007D2170
-bool Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, float *outMin, float *outMax)
+bool Stage::GetBounds(const Math::Vector4f *stagePosition, const Quaternion *stageOrientation, Vector3f *outMin,
+                      Vector3f *outMax)
 {
     unsigned placeCount = GetPlaceCount();
     unsigned cameraCount = GetCameraCount();
     if (placeCount + cameraCount < 1)
         return 0;
 
-    outMin[0] = 65505.0f;
-    outMin[1] = 65505.0f;
-    outMin[2] = 65505.0f;
-    outMax[0] = -65505.0f;
-    outMax[1] = -65505.0f;
-    outMax[2] = -65505.0f;
+    outMin->x = 65505.0f;
+    outMin->y = 65505.0f;
+    outMin->z = 65505.0f;
+    outMax->x = -65505.0f;
+    outMax->y = -65505.0f;
+    outMax->z = -65505.0f;
 
     unsigned i = 0;
     if (placeCount > 0)
@@ -2794,14 +2764,12 @@ bool Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
         {
             Math::Vector4f def(0.0f, 0.0f, 0.0f);
             Math::Vector4f vec;
-            Gff4::StructReader *sr = &GetPlaceAt(i);
-            Gff4::TemplateView tv;
             Math::Vector4f rot;
-            sr->ReadFloatVector3(&vec, sr->GetTemplateView(&tv)->FindFieldById(4), &def.x);
+            ReadStagePosition(&GetPlaceAt(i), vec, def);
             Math::Vector4f *r = Quaternion::RotateVector(&rot, stageOrientation, (const Vector3 *)&vec);
-            __m128 v = _mm_add_ps(_mm_load_ps(&r->x), *(__m128 *)stagePosition);
-            *(__m128 *)outMin = _mm_min_ps(*(__m128 *)outMin, v);
-            *(__m128 *)outMax = _mm_max_ps(*(__m128 *)outMax, v);
+            __m128 v = _mm_add_ps(_mm_load_ps(&r->x), stagePosition->v);
+            outMin->simd = _mm_min_ps(outMin->simd, v);
+            outMax->simd = _mm_max_ps(outMax->simd, v);
             ++i;
         } while (i < placeCount);
     }
@@ -2813,24 +2781,22 @@ bool Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
         {
             Math::Vector4f def(0.0f, 0.0f, 0.0f);
             Math::Vector4f vec;
-            Gff4::StructReader *sr = &GetCameraAt(i);
-            Gff4::TemplateView tv;
             Math::Vector4f rot;
-            sr->ReadFloatVector3(&vec, sr->GetTemplateView(&tv)->FindFieldById(4), &def.x);
+            ReadStagePosition(&GetCameraAt(i), vec, def);
             Math::Vector4f *r = Quaternion::RotateVector(&rot, stageOrientation, (const Vector3 *)&vec);
-            __m128 v = _mm_add_ps(*(__m128 *)stagePosition, r->v);
-            *(__m128 *)outMin = _mm_min_ps(*(__m128 *)outMin, v);
-            *(__m128 *)outMax = _mm_max_ps(*(__m128 *)outMax, v);
+            __m128 v = _mm_add_ps(stagePosition->v, r->v);
+            outMin->simd = _mm_min_ps(outMin->simd, v);
+            outMax->simd = _mm_max_ps(outMax->simd, v);
             ++i;
         } while (i < cameraCount);
     }
 
-    outMin[0] = outMin[0] - 1.0f;
-    outMin[1] = outMin[1] - 1.0f;
-    outMin[2] = outMin[2] - 1.0f;
-    outMax[0] = outMax[0] + 1.0f;
-    outMax[1] = outMax[1] + 1.0f;
-    outMax[2] = outMax[2] + 1.0f;
+    outMin->x = outMin->x - 1.0f;
+    outMin->y = outMin->y - 1.0f;
+    outMin->z = outMin->z - 1.0f;
+    outMax->x = outMax->x + 1.0f;
+    outMax->y = outMax->y + 1.0f;
+    outMax->z = outMax->z + 1.0f;
     return 1;
 }
 
@@ -3087,8 +3053,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         }
         else
         {
-            CCArea::StageEntry *entry = static_cast<CCArea::StageEntry *>(
-                area->FindNearestNamedEntry((ECBase::ECString *)&tag, &creature->position.x));
+            CCArea::StageEntry *entry = area->FindNearestNamedEntry(tag, creature->position);
             if (entry->resource.size() == 0)
                 return false;
 
@@ -3150,9 +3115,17 @@ float *CutscenePlayer::SampleLodPosition(float *out, float time)
         out[2] = stagePosition.z;
         return out;
     }
-    __declspec(align(16)) Math::Vector4f pos;
-    Sample(pos, lodCurves[0], lodCurves[1], lodCurves[2], time);
-    __declspec(align(16)) Math::Vector4f buf;
+    Math::Vector4f pos;
+    EC::Cutscene::Curve *&z = lodCurves[2];
+    EC::Cutscene::Curve *&y = lodCurves[1];
+    EC::Cutscene::Curve *&x = lodCurves[0];
+    float a = x->ValueAt(time);
+    float b = y->ValueAt(time);
+    float c = z->ValueAt(time);
+    pos.x = a;
+    pos.y = b;
+    pos.z = c;
+    Math::Vector4f buf;
     Math::Vector4f *r = Quaternion::RotateVector(&buf, &lodOriginOri, (Vector3 *)&pos);
     pos.v = _mm_add_ps(lodOriginPos.v, r->v);
     r = Quaternion::RotateVector(&buf, &stageOrientation, (Vector3 *)&pos);
@@ -3386,13 +3359,13 @@ void Actor::ActionLinkToActor::Reset()
 // FUNCTION: 0x007D3600
 void *EC::Cutscene::Actor::GetStagePlacePosition(void *out, ECBase::ECString *placeTag)
 {
-    float *position = (float *)out;
+    Vector3 *position = static_cast<Vector3 *>(out);
     __declspec(align(16)) Quaternion orientation;
     CutscenePlayer *p = player;
-    position[0] = 0.0f;
-    position[1] = 0.0f;
-    position[2] = 0.0f;
-    p->stage.GetPlacePose(placeTag, position, &orientation.x);
+    position->x = 0.0f;
+    position->y = 0.0f;
+    position->z = 0.0f;
+    p->stage.GetPlacePose(placeTag, &position->x, &orientation.x);
     return out;
 }
 
@@ -3435,8 +3408,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::RotateGadDelta(void *vec)
     if (a->player->henchmanActor == a)
     {
         Math::Vector4f rotated;
-        Vector3 *r = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated),
-                                              &static_cast<const Quaternion &>(a->GetStageLocalOrientation()),
+        Vector3 *r = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &a->GetStageLocalOrientation(),
                                               static_cast<const Vector3 *>(vec));
         _mm_store_ps(static_cast<float *>(vec), _mm_load_ps(&r->x));
     }
@@ -3491,7 +3463,6 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
     Graphics::IAnimatable *b = 0;
     GraphicsStructures::ObjectNode *c = 0;
     Graphics::IBaseObject *th = target->GetModelHandle();
-    target = (Actor *)th;
     if (th != 0 && th->AsAnimatable() != 0)
     {
         b = th->AsAnimatable();
@@ -3509,8 +3480,8 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             Math::Vector4f pos;
             {
                 Actor *a = actor;
-                __declspec(align(16)) Math::Vector4f d;
-                __declspec(align(16)) Math::Vector4f stagePos;
+                Math::Vector4f d;
+                Math::Vector4f stagePos;
                 __m128 p0 = _mm_load_ps(&a->GetStageLocalPosition(&stagePos)->x);
                 __m128 p1 = _mm_load_ps(&a->originPos.x);
                 _mm_store_ps(&d.x, _mm_sub_ps(p0, p1));
@@ -3523,8 +3494,8 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             }
             Quaternion::Multiply(&rotations.ori, *actor->originOri.Conjugate(&conj),
                                  rotations.rot.Quaternion::Quaternion(actor->GetStageLocalOrientation()));
-            self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(), (const Math::VectorUA4f *)&pos,
-                                     &rotations.ori);
+            self->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(b), c, c->GetName(),
+                                     (const Math::VectorUA4f *)&pos, &rotations.ori);
             if (actor->player->state == 5)
             {
                 b->UpdateAnimationNow();
@@ -3560,8 +3531,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         }
         else
         {
-            self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
-                                            0, 0);
+            self->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(b), c, c->GetName(), 0, 0);
         }
         if (tLocal >= stop - start)
             self->DetachFromNode(c);
@@ -3965,7 +3935,7 @@ EC::Cutscene::Actor::FollowerAniHackEntry::FollowerAniHackEntry(const FollowerAn
 {
 }
 
-static __forceinline void ScaleConversationTurn(float factor, const Math::Vector4f &turn, Math::Vector4f &offset)
+static inline void ScaleConversationTurn(float factor, const Math::Vector4f &turn, Math::Vector4f &offset)
 {
     offset.x = factor * turn.x;
     offset.y = factor * turn.y;
@@ -4011,7 +3981,7 @@ char CutscenePlayer::AreResourcesLoaded()
 
 // The tag's character at i, or its terminator when the tag is shorter (the same clamp as
 // ECString::_Ptr_at_clamped 0x00403E00).
-static __forceinline const wchar_t &TagCharAt(const ECBase::ECString &tag, unsigned int i)
+static inline const wchar_t &TagCharAt(const ECBase::ECString &tag, unsigned int i)
 {
     return i <= tag.size() ? tag[i] : tag[tag.size()];
 }
@@ -4169,7 +4139,7 @@ void EC::Cutscene::Actor::ApplyExtendedGads()
             pos.x = cur->position[0];
             pos.y = cur->position[1];
             pos.z = cur->position[2];
-            AddBlendGad(cur->weight, &pos.x, (float *)&cur->orientation);
+            AddBlendGad(cur->weight, &pos.x, &cur->orientation.x);
         }
     }
 }
@@ -4206,10 +4176,9 @@ void CutscenePlayer::Step(float dt, bool playAll)
         float fov = cameraActor->fov;
         {
             Quaternion orient;
-            SetView(&static_cast<const Math::Vector4f &>(cameraActor->GetPosition()),
-                    cameraActor->GetOrientation(&orient), fov);
+            SetView(&cameraActor->GetPosition(), cameraActor->GetOrientation(&orient), fov);
         }
-        SoundManager::Get()->SetListenerPosition(&static_cast<const Math::Vector4f &>(cameraActor->GetPosition()), 0);
+        SoundManager::Get()->SetListenerPosition(&cameraActor->GetPosition(), 0);
         {
             Quaternion orient;
             SoundManager::Get()->SetListenerOrientationFromQuat(cameraActor->GetOrientation(&orient));
@@ -4257,7 +4226,7 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     animationWeightSum = 0.0f;
     hasClipTravelTransform = 0;
     Math::Vector4f zero;
-    *(volatile float *)&zero.x = 0.0f;
+    static_cast<volatile float &>(zero.x) = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
     clipTravelPosition.v = zero.v;
@@ -4266,8 +4235,8 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     int curCat = -1;
     clipTravelOrientation.y = unit.y;
     clipTravelOrientation.z = unit.z;
-    *(volatile float *)&clipTravelOrientation.w = unit.w;
-    int tgt = *(volatile int *)&crustTarget;
+    static_cast<volatile float &>(clipTravelOrientation.w) = unit.w;
+    int tgt = static_cast<volatile int &>(crustTarget);
     realignWanted = false;
     realignSkipsToleranceTest = false;
     realignForced = false;
@@ -4786,14 +4755,14 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::~ActionFrameBufferEffect()
     }
 }
 
-static __forceinline const wchar_t *ReadName(Gff4::StructReader &reader, unsigned id)
+static inline const wchar_t *ReadName(Gff4::StructReader &reader, unsigned id)
 {
     const wchar_t *fallback = 0;
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadStringPtr(field, &fallback);
 }
 
-static __forceinline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
+static inline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(0x1592);
     if (field)
@@ -5193,17 +5162,17 @@ EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor(Gff4::StructReader *gf
     }
     {
         unsigned int defaultValue = 0;
-    field = reader->GetTemplateView(&buf)->FindFieldById(0x15ff);
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x15ff);
         field4C = reader->ReadDword(field, &defaultValue);
     }
     {
         unsigned char defaultValue = 0;
-    field = reader->GetTemplateView(&buf)->FindFieldById(0x1604);
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x1604);
         flag49 = reader->ReadByte(field, &defaultValue) != 0;
     }
     {
         unsigned char defaultValue = 0;
-    field = reader->GetTemplateView(&buf)->FindFieldById(0x1605);
+        field = reader->GetTemplateView(&buf)->FindFieldById(0x1605);
         flag48 = reader->ReadByte(field, &defaultValue) != 0;
     }
 }
@@ -5219,9 +5188,9 @@ EC::Cutscene::Actor::ActionChangeVisibility::ActionChangeVisibility(Gff4::Struct
     unsigned int dflt = 0;
     {
         unsigned char defaultValue = 0;
-    Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x1630);
+        Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x1630);
         unsigned char v = reader->ReadByte(field, &defaultValue);
-    this->visible = v != 0;
+        this->visible = v != 0;
     }
 }
 
@@ -5670,11 +5639,11 @@ EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(Gff4::StructReader *reader
         const wchar_t *str = reader->ReadStringPtr(field, &fallback);
         path.Assign(str);
     }
-    if (static_cast<int>(path.find((wchar_t)0x2e, 0)) < 0)
+    if (static_cast<int>(path.find(L'.', 0)) < 0)
     {
         path = path + L".bik";
     }
-    if (static_cast<int>(path.find((wchar_t)0x3a, 0)) < 0)
+    if (static_cast<int>(path.find(L':', 0)) < 0)
     {
         ECResMan::Manager()->ResolveFilePath(&path);
     }
@@ -5907,7 +5876,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtHeight(ECBase::ECString
         avg = total / (float)count;
     }
     __m128 current = position.v;
-    __declspec(align(16)) Math::Vector4f delta;
+    Math::Vector4f delta;
     delta.x = 0.0f;
     delta.y = 0.0f;
     delta.z = avg;
@@ -5920,8 +5889,7 @@ struct LookAtPitchWork
 {
     Quaternion temp;
     __declspec(align(16)) Vector3 targetPlace;
-    float targetPlaceW;
-    Quaternion pitch;
+    __declspec(align(16)) Quaternion pitch;
     __declspec(align(16)) Vector3 sourcePlace;
     LookAtPitchWork()
     {
@@ -6163,16 +6131,55 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
 // FUNCTION: 0x007E0D20
 void *CutscenePlayer::AddActor(void *gff4Struct)
 {
-    EC::Cutscene::Actor *actor = 0;
-    actor = new EC::Cutscene::Actor(static_cast<Gff4::StructReader *>(gff4Struct), this);
+    EC::Cutscene::Actor *actor = new EC::Cutscene::Actor(static_cast<Gff4::StructReader *>(gff4Struct), this);
     if (actor->actorId != -1)
     {
         actors.push_back(actor);
         return actor;
     }
-    gff4Struct = actor;
     delete actor;
     return 0;
+}
+
+static inline const wchar_t *ReadActorString(Gff4::StructReader *r, unsigned id)
+{
+    Gff4::TemplateView view;
+    const wchar_t *fallback = L"";
+    Gff4::Field *field = r->GetTemplateView(&view)->FindFieldById(id);
+    return r->ReadStringPtr(field, &fallback);
+}
+
+static inline void ReadActorPosition(Gff4::StructReader *r, unsigned posId, Math::Vector4f &position)
+{
+    Math::Vector4f out;
+    Gff4::TemplateView view;
+    Math::Vector4f zero(0.0f, 0.0f, 0.0f);
+    r->ReadFloatVector3(&out, r->GetTemplateView(&view)->FindFieldById(posId), &zero.x);
+    position.v = out.v;
+}
+
+static inline void ReadActorOrientation(Gff4::StructReader *r, unsigned oriId, Quaternion &orientation)
+{
+    Math::Vector4f out;
+    Math::Vector4f identity(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f *__restrict q = r->ReadFloatVector4ById(&out, oriId, &identity);
+    orientation.x = q->x;
+    orientation.y = q->y;
+    orientation.z = q->z;
+    orientation.w = q->w;
+}
+
+static inline void ReadActionEntry(const Gff4::ListPtr &list, const Gff4::GenericListEntry &entry,
+                                   Gff4::StructReader &reader)
+{
+    Gff4::GenericRef ref;
+    unsigned int offset;
+    memcpy(&offset, &entry.offset, sizeof(offset));
+    ref.image = list.image;
+    ref.imageSize = list.imageSize;
+    ref.a = offset;
+    ref.typeIndex = entry.type;
+    ref.GetStructReader(&reader);
 }
 
 // FUNCTION: 0x007DFC60
@@ -6189,120 +6196,41 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
       bindRecord(0), crustActorIds(0), crustApplied(false), modelScale(1.0f), lightSubsetCell(-2), actions(0),
       clipRecords(0), blendList(0), extendedList(0)
 {
-    struct ReaderLocals
-    {
-        union {
-            float qdef[4];
-            Gff4::TemplateView view2;
-            Gff4::ListPtr list;
-        };
-        union {
-            float def[3];
-            Gff4::GenericRef ref;
-        };
-        union {
-            Gff4::TemplateView view;
-            __declspec(align(16)) float out[4];
-        };
-    } locals;
-    Gff4::StructReader &action = *reinterpret_cast<Gff4::StructReader *>(&locals.view);
-    // The vector result shares the view's slot; a union cannot hold Math::Vector4f (user constructors).
-    Math::Vector4f *out = (Math::Vector4f *)locals.out;
-    {
-        union {
-            const wchar_t *s;
-            unsigned d;
-            float f;
-            unsigned i;
-        };
-        unsigned char b;
-        s = L"";
-        Gff4::Field *field;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(2);
-        name.Assign(r->ReadStringPtr(field, &s));
-        d = (unsigned)-1;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1451);
-        actorId = r->ReadDword(field, &d);
-        b = 0;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1467);
-        master = r->ReadByte(field, &b) != 0;
-        s = L"";
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1452);
-        modelResRef.Assign(r->ReadStringPtr(field, &s));
-        s = L"";
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1458);
-        creatureResRef.Assign(r->ReadStringPtr(field, &s));
-        s = L"";
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1460);
-        mappingTag.Assign(r->ReadStringPtr(field, &s));
-        b = 0;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1464);
-        mappingRequired = r->ReadByte(field, &b) != 0;
-        locals.def[0] = 0.0f;
-        locals.def[1] = 0.0f;
-        locals.def[2] = 0.0f;
-        r->ReadFloatVector3(out, r->GetTemplateView(&locals.view2)->FindFieldById(0x145e), locals.def);
-        originPos.v = out->v;
-        locals.qdef[0] = 0.0f;
-        locals.qdef[1] = 0.0f;
-        locals.qdef[2] = 0.0f;
-        locals.qdef[3] = 1.0f;
-        Math::Vector4f *__restrict q = r->ReadFloatVector4ById(out, 0x145f, static_cast<void *>(locals.qdef));
-        originOri.x = q->x;
-        originOri.y = q->y;
-        originOri.z = q->z;
-        originOri.w = q->w;
-        locals.def[0] = 0.0f;
-        locals.def[1] = 0.0f;
-        locals.def[2] = 0.0f;
-        r->ReadFloatVector3(out, r->GetTemplateView(&locals.view2)->FindFieldById(0x1465), locals.def);
-        finalPos.v = out->v;
-        locals.qdef[0] = 0.0f;
-        locals.qdef[1] = 0.0f;
-        locals.qdef[2] = 0.0f;
-        locals.qdef[3] = 1.0f;
-        q = r->ReadFloatVector4ById(out, 0x1466, static_cast<void *>(locals.qdef));
-        finalOri.x = q->x;
-        finalOri.y = q->y;
-        finalOri.z = q->z;
-        finalOri.w = q->w;
-        d = (unsigned)-1;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1459);
-        cameraTarget = r->ReadDword(field, &d);
-        b = 255;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1461);
-        inventoryMask = r->ReadByte(field, &b);
-        d = (unsigned)-1;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x145b);
-        pose = r->ReadDword(field, &d);
-        f = 1.0f;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x145c);
-        poseSpeed = r->ReadFloat(field, &f);
-        b = 1;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x145d);
-        poseHumanoid = r->ReadByte(field, &b) != 0;
-        f = 0.0f;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1462);
-        transitionDelay = r->ReadFloat(field, &f);
-        d = (unsigned)-1;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1463);
-        previousPose = r->ReadDword(field, &d);
-        usesPose = pose != -1;
-        ECBase::ECString::Format(&poseClip, L"pose_%d", pose);
-        d = (unsigned)-1;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1469);
-        ambientAnimPattern = r->ReadDword(field, &d);
-        d = (unsigned)-1;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1608);
-        crustTarget = r->ReadDword(field, &d);
-        d = 0;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x1468);
-        lod = r->ReadDword(field, &d);
-        f = 1.0f;
-        field = r->GetTemplateView(&locals.view)->FindFieldById(0x146a);
-        modelScale = r->ReadFloat(field, &f);
+    unsigned char byteDefault;
+    name.Assign(ReadActorString(r, 2));
+    actorId = ReadDwordById(r, 0x1451, (unsigned)-1);
+    byteDefault = 0;
+    master = Gff4::ByteById(*r, 0x1467, byteDefault) != 0;
+    modelResRef.Assign(ReadActorString(r, 0x1452));
+    creatureResRef.Assign(ReadActorString(r, 0x1458));
+    mappingTag.Assign(ReadActorString(r, 0x1460));
+    byteDefault = 0;
+    mappingRequired = Gff4::ByteById(*r, 0x1464, byteDefault) != 0;
 
-        r->GetListPtrById(&locals.list, 0x1456);
+    ReadActorPosition(r, 0x145e, originPos);
+    ReadActorOrientation(r, 0x145f, originOri);
+    ReadActorPosition(r, 0x1465, finalPos);
+    ReadActorOrientation(r, 0x1466, finalOri);
+    cameraTarget = ReadDwordById(r, 0x1459, (unsigned)-1);
+    byteDefault = 255;
+    inventoryMask = Gff4::ByteById(*r, 0x1461, byteDefault);
+    pose = ReadDwordById(r, 0x145b, (unsigned)-1);
+    poseSpeed = ReadFloatById(r, 0x145c, 1.0f);
+    byteDefault = 1;
+    poseHumanoid = Gff4::ByteById(*r, 0x145d, byteDefault) != 0;
+    transitionDelay = ReadFloatById(r, 0x1462, 0.0f);
+    previousPose = ReadDwordById(r, 0x1463, (unsigned)-1);
+    usesPose = pose != -1;
+    ECBase::ECString::Format(&poseClip, L"pose_%d", pose);
+    ambientAnimPattern = ReadDwordById(r, 0x1469, (unsigned)-1);
+    crustTarget = ReadDwordById(r, 0x1608, (unsigned)-1);
+    lod = ReadDwordById(r, 0x1468, 0);
+    modelScale = ReadFloatById(r, 0x146a, 1.0f);
+
+    {
+        Gff4::ListPtr list;
+        Gff4::StructReader action;
+        r->GetListPtrById(&list, 0x1456);
         lookAt = 0;
         hasHeadtrackingAction = false;
         headtrackingCacheValid = false;
@@ -6312,16 +6240,11 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         realignForced = false;
         movedThisStep = false;
         nextRealignTime = 0.0f;
-        i = 0;
-        const Gff4::GenericListEntry *__restrict entry = (const Gff4::GenericListEntry *)(locals.list.list + 1);
-        for (; i < (locals.list.list ? *locals.list.list : 0); ++i, ++entry)
+        unsigned i = 0;
+        const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1);
+        for (; i < list.Count(); ++i, ++entry)
         {
-            unsigned offset = *(volatile const int *)&entry->offset;
-            locals.ref.image = locals.list.image;
-            locals.ref.imageSize = locals.list.imageSize;
-            locals.ref.a = offset;
-            locals.ref.typeIndex = entry->type;
-            locals.ref.GetStructReader(&action);
+            ReadActionEntry(list, *entry, action);
             if (action.dataPtr)
                 AddAction(&action);
         }
@@ -6374,7 +6297,7 @@ template ActorTreeMap::~ECHashMap();
 
 // FUNCTION: 0x007DECB0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::~_Hash
 
-static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)
+static inline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)
 {
     dest.x = src.x;
     dest.y = src.y;
@@ -6389,7 +6312,7 @@ extern unsigned char g_areaChunkQueueEmpty;
 
 // the area's chunk manager, read through an inline accessor (Update reloads the
 // area for the second store)
-static __forceinline EC::ChunkManager *AreaChunkManager(CCArea *area)
+static inline EC::ChunkManager *AreaChunkManager(CCArea *area)
 {
     return area->chunkManager_658;
 }
@@ -6432,7 +6355,7 @@ void CutscenePlayer::ApplyHenchmanActions()
                 EC::Cutscene::Actor::Action *local = a->actions[k];
                 if (local->type == 0x1c &&
                     static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local)->targetActorId ==
-                                               static_cast<int>(0xee6b2800))
+                        static_cast<int>(0xee6b2800))
                 {
                     if (a == henchmanActor)
                     {
@@ -6551,22 +6474,22 @@ EC::Cutscene::Actor::~Actor()
     }
     if (mappedCreatureId != 0xffffffff && g_clientExoApp != 0)
     {
-        CCCreature *piVar4 = GetMappedCreature();
-        if (piVar4 != 0)
+        CCCreature *mapped = GetMappedCreature();
+        if (mapped != 0)
         {
             if (modelNotOwned == false)
             {
-                piVar4->ResetVisualState();
-                delete piVar4;
-                piVar4 = 0;
+                mapped->ResetVisualState();
+                delete mapped;
+                mapped = 0;
             }
             else
             {
-                piVar4->GetAnimation()->RemoveTree(&player->blendtree, 5);
+                mapped->GetAnimation()->RemoveTree(&player->blendtree, 5);
             }
             if (appearanceType == 1000)
             {
-                AnimBase *animation = piVar4->GetAnimation();
+                AnimBase *animation = mapped->GetAnimation();
                 animation->weightRequests.SetRequest(1, 1, 0.0f, -1.0f);
             }
         }
@@ -6809,13 +6732,13 @@ CutscenePlayer::~CutscenePlayer()
 
 template FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
 
-static __forceinline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
+static inline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
 {
     return i <= s.size() ? s.c_str()[i] : s.c_str()[s.size()];
 }
 
-static __forceinline void AppendFollowerAnimation(FollowerMap &entries, const ECBase::ECString &key,
-                                                  const ECBase::ECString &name, bool wildcard)
+static inline void AppendFollowerAnimation(FollowerMap &entries, const ECBase::ECString &key,
+                                           const ECBase::ECString &name, bool wildcard)
 {
     if (wildcard)
     {
@@ -6829,7 +6752,7 @@ static __forceinline void AppendFollowerAnimation(FollowerMap &entries, const EC
     }
 }
 
-static __forceinline void CopyFollowerLookup(FollowerMap::FindResult &dst, const FollowerMap::FindResult &src)
+static inline void CopyFollowerLookup(FollowerMap::FindResult &dst, const FollowerMap::FindResult &src)
 {
     dst.it = src.it;
     dst.found = src.found;
@@ -6951,7 +6874,7 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
     Load(&reader, true);
 }
 
-__forceinline void ZeroPosition(Math::Vector4f &v)
+inline void ZeroPosition(Math::Vector4f &v)
 {
     v.x = 0;
     v.y = 0;
@@ -7000,8 +6923,7 @@ template ActorDependencyList &ActorDependencyMap::Tree::operator[](EC::Cutscene:
 
 template ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
 
-static __forceinline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies,
-                                                            ActorDependencyMap::Iterator it)
+static inline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies, ActorDependencyMap::Iterator it)
 {
     return it.valid ? it.it->second : dependencies.defaultValue;
 }
@@ -7081,19 +7003,19 @@ bool CutscenePlayer::BindObjectToActor(int actorId, CCObject *object, bool putBa
         if (obj)
         {
             obj->notHeldByCutscene = 0;
-            CCCreature *iVar4 = obj->GetCreature();
+            CCCreature *creature = obj->GetCreature();
             CCPlaceable *placeable = obj->AsPlaceable();
-            if (iVar4 == 0 && placeable == 0)
+            if (creature == 0 && placeable == 0)
                 goto null_object;
             actor->bindRecord = new BindRecord();
             if (actor->bindRecord != 0)
             {
-                if (iVar4 != 0)
+                if (creature != 0)
                 {
-                    actor->SetMappedObject(iVar4->CGameObject_data.Get());
+                    actor->SetMappedObject(creature->CGameObject_data.Get());
                     if (henchmanTag.size() != 0 && henchmanActor == 0)
                     {
-                        if (iVar4->tagText == henchmanTag)
+                        if (creature->tagText == henchmanTag)
                         {
                             henchmanActor = actor;
                             ApplyHenchmanActions();
@@ -7248,7 +7170,8 @@ bool EC::Cutscene::Actor::Bind()
                 if (object)
                 {
                     bool putBack;
-                    if (!player->conversation || (player->stageAtCurrentLocation && IsPartyLeader(object)))
+                    if (!player->conversation ||
+                        (player->stageAtCurrentLocation && PartyLeaderId() == object->CGameObject_data.Get()))
                         putBack = true;
                     else
                         putBack = false;
@@ -7291,7 +7214,7 @@ bool EC::Cutscene::Actor::Bind()
                     unsigned char slot = 3;
                     do
                     {
-                        EquipWeaponModel(slot, app, (AnimBaseWield *)assembledEntity, ~0u);
+                        EquipWeaponModel(slot, app, static_cast<AnimBaseWield *>(assembledEntity), ~0u);
                         ++slot;
                     } while (slot < 5);
                     unsigned type = appearance.appearanceType;

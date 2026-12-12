@@ -11,5 +11,5 @@ class SubActionProgress
 
     int subActionType;                    // +0x0
     SmartData::Attribute<float> progress; // +0x4
-    unsigned char interrupted;            // +0x14
+    bool interrupted;                     // +0x14
 };

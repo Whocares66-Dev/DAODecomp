@@ -421,7 +421,7 @@ void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Gra
     switch (format)
     {
     case 3: {
-        ECFileAccess::PNGFileAccess png(static_cast<const ECBase::ECString &>(path), DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::PNGFileAccess png(path, DAT_00AF0448, DAT_00AF0458, 2);
         if (png.handle != INVALID_HANDLE_VALUE)
         {
             png.WriteDescriptionAndEndChunks();
@@ -429,8 +429,7 @@ void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Gra
         break;
     }
     case 4: {
-        ECFileAccess::JPGFileAccess jpg(const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(path)),
-                                        DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::JPGFileAccess jpg(path, DAT_00AF0448, DAT_00AF0458, 2);
         if (jpg.handle != INVALID_HANDLE_VALUE)
         {
             jpg.WriteExifIfAny(info);

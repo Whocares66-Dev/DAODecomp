@@ -379,15 +379,7 @@ void DestroyMasterBoneEntries(FxMasterBoneListEntry *first, FxMasterBoneListEntr
     }
 }
 
-// FUNCTION: 0x00A194B0
-template <> void FxArray<FxMasterBoneListEntry>::Clear()
-{
-    DestroyMasterBoneEntries(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
+// FUNCTION: 0x00A194B0 OC3Ent::Face::FxArray<OC3Ent::Face::FxMasterBoneListEntry>::~FxArray
 
 // FUNCTION: 0x00A194F0
 template <> void FxArray<FxMasterBoneListEntry>::Reserve(unsigned int n)

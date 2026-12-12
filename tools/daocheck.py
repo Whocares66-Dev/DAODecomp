@@ -873,7 +873,7 @@ def reloc_agreement(coff, pe, sym, address, expected):
     return score
 
 
-def trailing_switch_end(pe, addr, end, branches):
+def trailing_switch_end(pe, addr, end, branches, ranges=None):
     """Recognize a bounds-checked MSVC jump through the table immediately after the body."""
     table = (end + 3) & ~3
     switches = [b for b in branches if b["kind"] == "switch"]
@@ -899,6 +899,16 @@ def trailing_switch_end(pe, addr, end, branches):
     pos = positions.get(site, 0)
     if pos < 2 or instructions[pos - 1][2] != "ja":
         return None
+    if ranges is not None:
+        # Decoding the contiguous image also decodes alignment bytes. Neither
+        # the default jump nor a table entry may use those bytes as a case.
+        positions = {
+            va: index
+            for va, index in positions.items()
+            if any(lo <= va < hi for lo, hi in ranges)
+        }
+        if site not in positions or int(instructions[pos - 1][3], 0) not in positions:
+            return None
     guard = instructions[pos - 2]
     if guard[2] == "mov" and "[" in guard[3].split(",")[0] and pos >= 3:
         guard = instructions[
@@ -918,6 +928,59 @@ def trailing_switch_end(pe, addr, end, branches):
     if all(target in positions for (target,) in struct.iter_unpack("<I", entries)):
         return table + len(entries)
     return None
+
+
+def aligned_range_end(pe, addr, ranges, branches=()):
+    """Join blocks separated by VC8 loop padding only up to a known function boundary."""
+    if len(ranges) < 2 or ranges[0][0] != addr or ranges[0][1] <= addr:
+        return None
+    # VC8 emits a NOP, MOV EDI,EDI or identity LEA, optionally preceded by
+    # a seven-byte LEA ESP,[ESP].
+    short = (b"\x90", b"\x8b\xff", b"\x8d\x49\0", b"\x8d\x64\x24\0", b"\x8d\x9b\0\0\0\0")
+    wide = b"\x8d\xa4\x24\0\0\0\0"
+    end = ranges[0][1]
+    try:
+        for lo, hi in ranges[1:]:
+            gap = lo - end
+            if not 0 < gap < 16 or lo % 16 or hi <= lo:
+                return None
+            pad = pe.read(end, gap)
+            # VC8 also jumps over its NOPs before a loop. Require the short
+            # jump to skip exactly the padding and a back edge to this header.
+            if gap > 2 and pad[:2] == bytes((0xEB, gap - 2)):
+                if not any(
+                    b["kind"] == "conditional"
+                    and lo <= int(b["address"], 16) < hi
+                    and b["ins"].lower().endswith(" 0x%08x" % lo)
+                    for b in branches
+                ):
+                    return None
+                pad = pad[2:]
+            if pad != wide and pad.removeprefix(wide) not in short:
+                return None
+            end = hi
+
+        # A switch table can follow the last block. Check the dispatch, all
+        # targets and the padding before the table, then bound the entire span.
+        table_end = trailing_switch_end(pe, addr, end, branches, ranges)
+        if table_end is not None:
+            gap = (-end) & 3
+            if gap and pe.read(end, gap) not in short:
+                return None
+            end = table_end
+
+        # Require only INT3 fill up to the next aligned, independently named function.
+        boundary = (end + 15) & ~15
+        table = daodb.table()
+        if table.get(boundary, {}).get("kind") != "function":
+            return None
+        if any(pos in table for pos in range(addr + 1, boundary)):
+            return None
+        if boundary > end and pe.read(end, boundary - end) != b"\xcc" * (boundary - end):
+            return None
+    except ValueError:
+        return None
+    return end
 
 
 def comparison_extent(pe, addr):
@@ -944,7 +1007,8 @@ def comparison_extent(pe, addr):
             if pe.read(end, 2) == (b"\x83\xc4" if gap == 3 else b"\x81\xc4"):
                 return size, hi - addr
     if len(ranges) != 1:
-        return size, size
+        aligned_end = aligned_range_end(pe, addr, ranges, facts.get("branches", []))
+        return size, aligned_end - addr if aligned_end is not None else size
     table_end = trailing_switch_end(pe, addr, end, facts.get("branches", []))
     if table_end is not None:
         return size, table_end - addr

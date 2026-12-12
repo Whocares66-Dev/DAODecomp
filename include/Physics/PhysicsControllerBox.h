@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector4f.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Physics/IPhysicsController.h"
 #include <Multithreading/Mutex.h>
@@ -33,7 +34,7 @@ class PhysicsControllerBox : public Physics::IPhysicsControllerBox
     virtual void SetCollision(bool enabled); // new slot 5, matched, 0x00837D00
     virtual bool GetCollision(int a0);                // new slot 6, matched, 0x00837D20
     virtual bool SetPosition(const float *pos);       // new slot 7, matched, 0x00838310
-    virtual float *GetDebugPosition(float *dst);      // new slot 8, matched, 0x00838380
+    virtual Math::Vector4f *GetDebugPosition(Math::Vector4f *dst); // new slot 8, matched, 0x00838380
     virtual void SetStepOffset(float offset);         // new slot 9, matched, 0x00837DD0
     virtual void SetCollisionEnabled(bool enabled);    // new slot 10, matched, 0x00838410
     virtual void SetInteraction(int value);           // new slot 11, matched, 0x00838460

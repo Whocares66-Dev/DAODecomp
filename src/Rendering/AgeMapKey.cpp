@@ -287,19 +287,19 @@ void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *n
 void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
                                                      bool invertNormals, bool normalsAsDirection)
 {
-    unsigned state = g_randomState * 0x343fd + 0x269ec3;
+    unsigned state = g_randomState;
     float radialDistance = this->radius;
-    float signedFraction = (float)((double)(float)(int)(state >> 16 & 0x7fff) * 6.103701889514923e-05 - 1.0);
+    float signedFraction = (Rand15Spawn(state) * 6.103701889514923e-05 - 1.0);
     float axialDistance = signedFraction * this->height * 0.5;
     if (within)
     {
-        state = state * 0x343fd + 0x269ec3;
-        float fraction = (float)((double)(int)(state >> 16 & 0x7fff) * 3.0518509447574615e-05);
+        float fraction = (Rand15Spawn(state) * 3.0518509447574615e-05);
         radialDistance *= fraction;
     }
-    g_randomState = state * 0x343fd + 0x269ec3;
-    float angleFraction = (float)(int)(g_randomState >> 16 & 0x7fff) * 3.0518509447574615e-05;
-    float angle = (float)((angleFraction + angleFraction) * 3.1415927410125732);
+    const int angleSample = Rand15Spawn(state);
+    g_randomState = state;
+    float angleFraction = static_cast<float>(angleSample) * 3.0518509447574615e-05;
+    float angle = ((angleFraction + angleFraction) * 3.1415927410125732);
     const Vector3f &unitZ = Vector3f::UnitZ();
     const Vector3 &cylinderAxis = this->axis;
     Math::Vector4f tangent;

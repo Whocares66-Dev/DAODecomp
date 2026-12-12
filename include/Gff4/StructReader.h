@@ -38,8 +38,8 @@ unsigned char ReadByte(void *base, int fieldOffset);
 void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
 float *CopyFloatVector3(float *__restrict dst, const void *base, int offset);
 void *__cdecl ReadFloatVector4At(void *out, void *data, int offset);
-void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset);
-void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset);
+Math::Matrix4x4f *__cdecl ReadMatrix4At(Math::Matrix4x4f *out, const char *base, int offset);
+void *__cdecl ReadVector4At(void *out, const char *base, int offset);
 
 class StructReader
 {

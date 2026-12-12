@@ -79,7 +79,7 @@ void *ECPrivate::StringPool::Allocate(unsigned int size, unsigned int, unsigned 
     }
     RemoveFreeBlock(block);
     block->flags = Block::InUse;
-    GetFooter(block)->tag = size;
+    GetFooter(block)->requestedSize = size;
     return block->AlignedPayload(alignShift);
 }
 
@@ -102,14 +102,14 @@ void *ECPrivate::StringPool::Reallocate(void *ptr, unsigned int newSize)
             dst = Allocate(newSize, tagB, tagA, align);
             if (dst != 0)
             {
-                memcpy(dst, ptr, footer->tag);
+                memcpy(dst, ptr, footer->requestedSize);
                 Free(ptr);
             }
         }
         else
         {
             dst = ptr;
-            footer->tag = newSize;
+            footer->requestedSize = newSize;
         }
         return dst;
     }
@@ -219,14 +219,14 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         {
             if (block->flags & ECPrivate::Block::Marked)
             {
-                block->SetFlags(block->flags & ~Block::Marked);
+                block->ClearMark();
             }
         }
         for (block = GetNextBlock(0); block; block = GetNextBlock(block))
         {
             if (block->flags && !(block->flags & ECPrivate::Block::Marked))
             {
-                block->SetFlags(block->flags | Block::Marked);
+                block->Mark();
                 int count = 1;
                 wchar_t *contents = BlockContents(block);
                 unsigned int stringLength = wcslen(contents);

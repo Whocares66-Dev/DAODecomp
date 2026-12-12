@@ -27,7 +27,6 @@ struct FxCompiledFaceGraphLink
     FxCompiledFaceGraphLink() : nodeIndex(~0u), linkFnType(-1), params(0)
     {
     }
-    void Clear(); // 0x00A1A8F0
 
     unsigned int nodeIndex; // +0x00
     int linkFnType;         // +0x04

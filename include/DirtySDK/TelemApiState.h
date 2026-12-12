@@ -28,6 +28,16 @@ struct TelemApiRef
         Halted = 4
     };
 
+    enum CallbackIndex
+    {
+        OnFull,
+        OnEmpty,
+        OnDrained,
+        CallbackCount
+    };
+
+    typedef char TextBuffer[1024];
+
     ProtoAriesRef *proto; // +0x000
     int memGroup;
     char authText[128];
@@ -52,7 +62,9 @@ struct TelemApiRef
     char anonymous;
     unsigned numFilters;        // +0x4CC
     TelemFilter filters[32];    // +0x4D0
-    TelemCallback callbacks[3]; // +0x650
+
+    TelemCallback callbacks[CallbackCount]; // +0x650
+
     int overwrite;              // +0x668
     unsigned capacity;          // +0x66C
     unsigned head;              // +0x670
@@ -61,5 +73,6 @@ struct TelemApiRef
     unsigned threshold;         // +0x67C
     int flushInterval;          // +0x680
     TelemRecord *records;       // +0x684
+    TextBuffer textBuffers[2];  // +0x688, +0xA88. The event ring starts at +0xE88.
 };
 } // namespace DirtySDK

@@ -23,7 +23,6 @@ struct FxFaceGraphNodeGroup
 
     FxClass *nodeType;                   // +0x00
     FxArray<FxFaceGraphNode *> nodes;    // +0x04
-    void Clear();                        // 0x00A15730
     bool AddNode(FxFaceGraphNode *node); // 0x00A15760
 };
 

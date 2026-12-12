@@ -3,27 +3,28 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "GraphicsStructures/RemoteMaterial.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "GraphicsStructures/CrustHookMap.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
 #include "Physics/PhysicsObject.h"
-#include "Multithreading/ScopedLock.h"
-#include "Multithreading/SynchSafePointerList.h"
-#include "Gff4/FlatFile.h"
 #include "Core/ListQueue.h"
 #include "TwoDimArrayCache.h"
 
-extern "C" void _ReadWriteBarrier();
+typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
+typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 
-#pragma intrinsic(_ReadWriteBarrier)
-
-// the exe calls the list's push_back out of line (0x0054B3E0)
+// GOG calls the list's push_back out of line (0x0054B3E0).
 template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBlueprint *>::push_back(
     GraphicsStructures::ObjectNodeBlueprint *const &value);
+
+// Object.cpp instantiates this overload at 0x0054C920.
+extern template void std::vector<GraphicsStructures::ExportValue>::resize(size_type);
 
 ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24
 ECBase::ECString g_neckNodeName(L"Neck");           // 0x00C31C40
@@ -47,129 +48,97 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *GraphicsStructures::
 {
     if (index < meshes.Count())
         return &meshes[index];
-    const unsigned count = meshes.Count();
-    if (count != 0)
-    {
-        if (!(0U < count))
-            _invalid_parameter_noinfo();
-        return meshes.RawFirst();
-    }
-    return &ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> >::s_default;
+    // An empty ECDynArray returns its default element at index zero.
+    return &meshes[0];
 }
 
 // FUNCTION: 0x00565F70
 void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *other)
 {
-    __assume(this != 0);
-    int *bytes = total;
-    *bytes = 0;
+    *total = 0;
     *other = 0;
-    *bytes += GetListByteSize() + sizeof(ObjectBlueprint);
-    *bytes += name.size() * sizeof(wchar_t);
-    for (unsigned i = 0;; ++i)
-    {
-        ECBase::ECString *const &first = meshNames.RawFirstRef();
-        const ECBase::ECString *start = first;
-        unsigned count = start ? meshNames.RawLast() - start : 0;
-        if (i >= count)
-            break;
-        *bytes += meshNames[i].size() * sizeof(wchar_t);
-    }
-    *bytes += faceFxActorName.size() * sizeof(wchar_t);
+    *total += GetListByteSize() + sizeof(ObjectBlueprint);
+    *total += name.size() * sizeof(wchar_t);
+    for (unsigned i = 0; i < meshNames.size(); ++i)
+        *total += meshNames[i].size() * sizeof(wchar_t);
+    *total += faceFxActorName.size() * sizeof(wchar_t);
     int rootBytes, rootOther;
     rootNodeBlueprint->GetMemoryFootprint(&rootBytes, &rootOther);
-    *bytes += rootBytes;
+    *total += rootBytes;
     *other += rootOther;
 }
 
 // FUNCTION: 0x00566410
 bool GraphicsStructures::ObjectBlueprint::ExpandObjectBounds(Object *object, char **placement)
 {
-    if (meshes.size() > 0)
+    // GOG checks and fetches the first mesh twice before updating the tree.
+    if (!meshes.empty())
     {
-        if (meshes[0].target)
-            (void)meshes[0];
-        if (meshes[0].target)
-            (void)meshes[0];
+        if (meshes[0].IsValid())
+            meshes[0].Get();
+        if (meshes[0].IsValid())
+            meshes[0].Get();
     }
-    ObjectNode *objectRoot = object->rootNode;
-    Graphics::GraphicsDriver *reader = driver;
-    ObjectNodeBlueprint *root = rootNodeBlueprint;
-    bool result = root->UpdateNodeTree(objectRoot, placement, object, this, reader);
+    const bool result = rootNodeBlueprint->UpdateNodeTree(object->rootNode, placement, object, this, driver);
 
-    float f1 = boxMin.w != 0.0f ? 1.0f / boxMin.w : 1.0f;
-    Math::Vector4f v;
-    v.x = boxMin.x * f1;
-    v.y = boxMin.y * f1;
-    v.z = boxMin.z * f1;
-    __m128 *lo = &object->boundsMin.v;
-    _mm_store_ps((float *)lo, _mm_min_ps(*lo, v.v));
+    const float minScale = boxMin.w != 0.0f ? 1.0f / boxMin.w : 1.0f;
+    const Math::Vector4f minimum(boxMin.x * minScale, boxMin.y * minScale, boxMin.z * minScale);
+    object->boundsMin.v = _mm_min_ps(object->boundsMin.v, minimum.v);
 
-    float f2 = boxMax.w != 0.0f ? 1.0f / boxMax.w : 1.0f;
-    Math::Vector4f u;
-    u.x = boxMax.x * f2;
-    u.y = boxMax.y * f2;
-    u.z = boxMax.z * f2;
-    __m128 *hi = &object->boundsMax.v;
-    *hi = _mm_max_ps(*hi, u.v);
+    const float maxScale = boxMax.w != 0.0f ? 1.0f / boxMax.w : 1.0f;
+    const Math::Vector4f maximum(boxMax.x * maxScale, boxMax.y * maxScale, boxMax.z * maxScale);
+    object->boundsMax.v = _mm_max_ps(object->boundsMax.v, maximum.v);
     return result;
-}
-
-static inline GraphicsStructures::ExportValue &GetExportValueAt(GraphicsStructures::Object *object, unsigned int idx)
-{
-    if (idx < object->exportValues.InlineSize())
-        return object->exportValues.RawFirst()[idx];
-    return ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
 }
 
 // FUNCTION: 0x005665B0
 void GraphicsStructures::ObjectBlueprint::BuildExportValues(Object *object)
 {
-    unsigned int count = exports.size();
+    const unsigned int count = exports.size();
     bool unused = false;
     for (unsigned int i = 0; i < count; ++i)
     {
-        ModelExport &exp = exports[i];
-        unsigned int exportCount = object->exportValues.size();
-        if (exp.valueIndex < exportCount)
+        ModelExport &entry = exports[i];
+        if (entry.valueIndex < object->exportValues.size())
         {
-            ExportValue *val = &GetExportValueAt(object, exp.valueIndex);
-            switch (exp.controllerType)
+            ExportValue &value = object->exportValues[entry.valueIndex];
+            switch (entry.controllerType)
             {
             case 0: {
-                Vector3f *p = static_cast<Vector3f *>(object->GetRemoteMaterialField(exp.variableType, &unused));
-                if (p != 0)
+                Vector3f *source = static_cast<Vector3f *>(object->GetRemoteMaterialField(entry.variableType, &unused));
+                if (source != 0)
                 {
-                    val->Init(p, exp.name.c_str());
-                    val->valueType = 1;
+                    value.Init(source, entry.name.c_str());
+                    value.valueType = 1;
                 }
                 break;
             }
             case 2: {
-                Quaternion *p = static_cast<Quaternion *>(object->GetRemoteMaterialField(exp.variableType, &unused));
-                if (p != 0)
+                Quaternion *source =
+                    static_cast<Quaternion *>(object->GetRemoteMaterialField(entry.variableType, &unused));
+                if (source != 0)
                 {
-                    val->Init(p, exp.name.c_str());
-                    val->valueType = 2;
+                    value.Init(source, entry.name.c_str());
+                    value.valueType = 2;
                 }
                 break;
             }
             case 3: {
-                float *p = static_cast<float *>(object->GetRemoteMaterialField(exp.variableType, &unused));
-                if (p != 0)
+                float *source = static_cast<float *>(object->GetRemoteMaterialField(entry.variableType, &unused));
+                if (source != 0)
                 {
-                    val->Init(p, exp.name.c_str());
-                    val->valueType = 0;
+                    value.Init(source, entry.name.c_str());
+                    value.valueType = 0;
                 }
                 break;
             }
             case 9: {
-                Math::PointUA4f *p =
-                    static_cast<Math::PointUA4f *>(object->GetRemoteMaterialField(exp.variableType, &unused));
-                if (p != 0)
+                Math::PointUA4f *source =
+                    static_cast<Math::PointUA4f *>(object->GetRemoteMaterialField(entry.variableType, &unused));
+                if (source != 0)
                 {
-                    val->Init(p, exp.name.c_str());
-                    val->valueType = 3;
+                    value.Init(source, entry.name.c_str());
+                    value.valueType = 3;
                 }
                 break;
             }
@@ -186,7 +155,7 @@ template <class T> T ListQueue<T>::PopFront()
     if (!this->empty())
     {
         T value = this->std::list<T>::front();
-        this->erase(this->begin());
+        this->pop_front();
         return value;
     }
     return this->defaultValue;
@@ -229,8 +198,7 @@ namespace GraphicsStructures
 {
 struct ExportCopySourceLess
 {
-    bool operator()(const GraphicsStructures::Object::ExportCopy &lhs,
-                    const GraphicsStructures::Object::ExportCopy &rhs) const
+    bool operator()(const Object::ExportCopy &lhs, const Object::ExportCopy &rhs) const
     {
         return lhs.source < rhs.source;
     }
@@ -245,26 +213,28 @@ static inline Math::Vector4f NormalizedW(const Math::Vector4f &value)
     return copy;
 }
 
-template __declspec(noinline) void std::vector<GraphicsStructures::ExportValue>::resize(unsigned count);
+static __forceinline void SetDefaultObjectName(GraphicsStructures::ObjectBlueprint &blueprint, ECBase::ECString &name)
+{
+    if (name.empty())
+    {
+        ++blueprint.instanceCount;
+        name = blueprint.name;
+        const unsigned int dot = name.find_first_of(L".", 0);
+        if (dot != ECBase::ECString::npos)
+            name = name.CheckedSubstring(0, dot);
+        if (blueprint.instanceCount > 1)
+            name = name + static_cast<long>(blueprint.instanceCount);
+    }
+}
 
 // FUNCTION: 0x00567F80
-GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCrust(const ECBase::ECString &objectName,
-                                                                                    Object *crustTarget, unsigned a,
-                                                                                    unsigned b, unsigned c)
+GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCrust(
+    const ECBase::ECString &requestedName, Object *crustTarget, unsigned a, unsigned b, unsigned c)
 {
-    ECBase::ECString copy(objectName);
-    if (copy.size() == 0)
-    {
-        ++instanceCount;
-        copy = name;
-        unsigned index = copy.find_first_of(L".", 0);
-        if (index != ECBase::ECString::npos)
-            copy = copy.CheckedSubstring(0, index);
-        if (instanceCount > 1)
-            copy = copy + static_cast<long>(instanceCount);
-    }
-    Object *object = new Object(copy, a, b, c, false);
-    object->blueprint = Multithreading::SynchSafePointer<ObjectBlueprint>(this);
+    ECBase::ECString objectName(requestedName);
+    SetDefaultObjectName(*this, objectName);
+    Object *object = new Object(objectName, a, b, c, false);
+    object->blueprint = BlueprintPointer(this);
     object->isCrustEffect = true;
     if (hasRemoteMaterial)
     {
@@ -286,51 +256,31 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCr
     return object;
 }
 
-// From src/Rendering/0x00568270_GraphicsStructures_Object_ReleaseContents.cpp
 // FUNCTION: 0x00568270
-void GraphicsStructures::Object::ReleaseContents(Object *o)
+void GraphicsStructures::Object::ReleaseContents(Object *object)
 {
-    if (o != 0)
+    if (object && ((object->GetFlags() & 2) == 0 || object->rootNode))
     {
-        Graphics::IBaseObject *b = o; // the IBaseObject sub-object (+8)
-        unsigned int flags = b->GetFlags();
-        if ((flags & 2) == 0 || o->rootNode != 0)
+        object->blueprint = 0;
+        object->ClearAnimationArrays();
+        object->renderableNodes.Clear(false);
+        object->lightNodes.Clear(false);
+        object->renderableNodes.Clear(false);
+        object->emitters.Clear(false);
+        if (object->crustMap)
         {
-            o->blueprint = 0;
-            o->ClearAnimationArrays();
-            o->renderableNodes.Clear(false);
-            o->lightNodes.Clear(false);
-            o->renderableNodes.Clear(false);
-            o->emitters.Clear(false);
-            CrustHookMap *m = o->crustMap;
-            if (m != 0)
-            {
-                m->Tidy();
-                ::operator delete(m);
-                o->crustMap = 0;
-            }
-            if (o->physicsObject != 0)
-            {
-                delete o->physicsObject;
-            }
-            o->physicsObject = 0;
-            o->rootNode->~ObjectNode();
-            if (o->rootNode != 0)
-            {
-                delete o->rootNode;
-            }
-            o->rootNode = 0;
-            o->SetFlagBits(2);
+            delete object->crustMap;
+            object->crustMap = 0;
         }
+        delete object->physicsObject;
+        object->physicsObject = 0;
+        // GOG invokes the root destructor, then reloads the pointer and deletes it.
+        object->rootNode->~ObjectNode();
+        delete object->rootNode;
+        object->rootNode = 0;
+        object->SetFlagBits(2);
     }
 }
-
-typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
-
-typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
-
-template __declspec(noinline) void std::_Sort(GraphicsStructures::ExportValue *, GraphicsStructures::ExportValue *, int,
-                                              std::less<GraphicsStructures::ExportValue>);
 
 // FUNCTION: 0x005683F0 std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::clear
 // FUNCTION: 0x00568430 std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::operator=
@@ -344,17 +294,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(con
     Object *object;
     {
         ECBase::ECString objectName(requestedName);
-        if (objectName.empty())
-        {
-            ++instanceCount;
-            objectName = name;
-            unsigned int dot = objectName.find_first_of(L".", 0);
-            if (dot != ECBase::ECString::npos)
-                objectName = objectName.CheckedSubstring(0, dot);
-            if (instanceCount > 1)
-                objectName = objectName + static_cast<long>(instanceCount);
-        }
-
+        SetDefaultObjectName(*this, objectName);
         object = new Object(objectName, a, b, c, false);
     }
     object->boundsMin.v = NormalizedW(boxMin).v;
@@ -369,14 +309,14 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(con
 
     unsigned int bytes = rootNodeBlueprint->GetTreeSize(0);
     for (unsigned int i = 0; i < parts.size(); ++i)
-        bytes += const_cast<BlueprintParts &>(parts)[i].Get()->rootNodeBlueprint->GetFilteredTreeSize();
+        bytes += parts[i].Get()->rootNodeBlueprint->GetFilteredTreeSize();
 
     char *cursor = static_cast<char *>(::operator new(bytes));
     object->exportValues.resize(exportValueCount);
     unsigned int nodeIndex = 0;
     object->rootNode = rootNodeBlueprint->Instantiate(&cursor, &nodeIndex, object, 0, this, driver);
     for (unsigned int j = 0; j < parts.size(); ++j)
-        const_cast<BlueprintParts &>(parts)[j].Get()->ExpandObjectBounds(object, &cursor);
+        parts[j].Get()->ExpandObjectBounds(object, &cursor);
     object->parts.Assign(parts);
 
     if (faceFxActor && !object->GetFacialAnimationPlayer())

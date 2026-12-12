@@ -303,8 +303,7 @@ bool GuiMovie::HasTokenObserver(ECBase::ECString *label)
     return observersByLabel.HasKey(*label);
 }
 
-// FUNCTION: 0x005198D0 ECBase::ECDynArray<unsigned long>::Clear
-template void ECBase::ECDynArray<unsigned long>::Clear(bool);
+// FUNCTION: 0x005198D0 ECBase::ECDynArray<unsigned int>::Clear
 
 // FUNCTION: 0x00519A20 std::vector<GFxValue>::resize
 

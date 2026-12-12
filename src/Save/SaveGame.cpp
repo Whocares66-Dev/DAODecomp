@@ -58,14 +58,12 @@ static inline void SetText(BlockRef &item, unsigned field, const ECString &value
 
 static inline void SetInt(BlockRef &item, unsigned field, int value)
 {
-    int v = value;
-    item.SetInt32(field, v);
+    item.SetInt32(field, value);
 }
 
 static inline void SetUInt(BlockRef &item, unsigned field, unsigned value)
 {
-    unsigned v = value;
-    item.SetUInt32(field, v);
+    item.SetUInt32(field, value);
 }
 
 static inline BlockRef AppendEntry(BlockRef &list)
@@ -151,7 +149,6 @@ unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
 } // namespace Gff4
 
-extern const double DAT_00ADE210;
 extern const unsigned int DAT_00AF0440;
 extern const unsigned int DAT_00AF0444;
 extern const int DAT_00AF0454;
@@ -160,25 +157,8 @@ extern const unsigned int DAT_00AF0458;
 // FUNCTION: 0x00899700
 void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
 {
-    fileType = static_cast<unsigned int>(type);
-    fileVersion = static_cast<unsigned int>(version);
-}
-
-// GFF4 primitive field type codes (low 16 bits of a type word).
-
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeString = 14
-};
-
-} // namespace
-
-namespace Data
-{
-float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
-
+    fileType = type;
+    fileVersion = version;
 }
 
 // FUNCTION: 0x00642BA0
@@ -249,8 +229,8 @@ Gff4::BlockRef *Gff4::GenericBlockRef::ResolveStruct(Gff4::BlockRef *out)
 // FUNCTION: 0x00642D90
 void Gff4::Handle::AllocateReferenced()
 {
-    void *p = block->file->NewBlockFwd(typeWord, 0, 0);
-    block->SetChild(blockOffset, p);
+    Gff4::Block *child = block->file->NewBlockFwd(typeWord, 0, 0);
+    block->SetChild(blockOffset, child);
 }
 
 // FUNCTION: 0x00642DC0
@@ -279,24 +259,19 @@ int *Gff4::Handle::GetTypeWord(int *out)
 // FUNCTION: 0x00642E50
 SaveGame::~SaveGame()
 {
-    Gff4::RootedFile *f = saveFile;
-    if (f != 0)
+    if (saveFile)
     {
-        f->Gff4::RootedFile::~RootedFile();
-        ::operator delete(f);
+        delete saveFile;
         saveFile = 0;
     }
-    Gff4::RootedFile *m = metaFile;
-    if (m != 0)
+    if (metaFile)
     {
-        m->Gff4::RootedFile::~RootedFile();
-        ::operator delete(m);
+        delete metaFile;
         metaFile = 0;
     }
-    unsigned char *b = fileBuffer;
-    if (b != 0)
+    if (fileBuffer)
     {
-        ::operator delete(b);
+        delete[] fileBuffer;
         fileBuffer = 0;
     }
 }
@@ -738,11 +713,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
             Gff4::BlockRef root;
             Gff4::BlockRef resolved;
             Gff4::BlockRef result;
-
-            __forceinline AreaReferences(Gff4::RootedFile *file) : root(file->GetRootRef())
-            {
-            }
-        } refs(saveFile);
+        } refs = {BlockRef(), BlockRef(), BlockRef(), saveFile->GetRootRef()};
 
         if (!refs.root.block)
             goto missing;
@@ -844,7 +815,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
 missing:
     out.block = 0;
     out.blockOffset = 0;
-    memset(&out.offset, 0, 4);
+    memset(&out.offset, 0, sizeof(out.offset));
     return out;
 }
 
@@ -887,10 +858,9 @@ void SaveGame::ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b
 // FUNCTION: 0x00643D00
 ECBase::ECString __cdecl SaveGame::CharacterSavesFolder(const ECBase::ECString *characterFolder)
 {
-    const ECBase::ECString *folder = characterFolder;
     ECBase::ECString result;
     ECBase::ECString::Format(&result, L"%ls%ls\\Saves", ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
-                             folder->c_str());
+                             characterFolder->c_str());
     return result;
 }
 
@@ -1206,48 +1176,46 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
     Gff4::StructReader root;
 
     Gff4::TemplateView tv;
-    int minVer = -1;
+    int buildNumber = -1;
     bool result;
 
     image.GetRootStructReader(&root);
     if (root.dataPtr == 0)
         goto fail;
     {
-        Gff4::Field *fld = root.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameVersion);
-        Gff4::StructReader section = root.GetStructField(fld);
+        Gff4::Field *versionField = root.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameVersion);
+        Gff4::StructReader section = root.GetStructField(versionField);
         if (section.dataPtr == 0)
             goto fail;
         {
-            int r2;
+            int saveVersion;
             {
-                unsigned int defaultValue = minVer;
-                Gff4::Field *f1 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
-                minVer = section.ReadDword(f1, &defaultValue);
+                unsigned int defaultValue = buildNumber;
+                Gff4::Field *buildField =
+                    section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
+                buildNumber = section.ReadDword(buildField, &defaultValue);
             }
             {
                 unsigned int defaultValue = 0xffffffff;
-                Gff4::Field *f2 =
+                Gff4::Field *internalVersionField =
                     section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameSaveVersionInternal);
-                r2 = section.ReadDword(f2, &defaultValue);
+                saveVersion = section.ReadDword(internalVersionField, &defaultValue);
             }
             {
                 unsigned char defaultValue = 0;
-                Gff4::Field *f3 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
-                section.ReadByte(f3, &defaultValue);
+                Gff4::Field *cheatField = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
+                section.ReadByte(cheatField, &defaultValue);
             }
-            if (r2 == -1)
+            if (saveVersion == -1)
                 goto fail;
-            goto success;
-        fail:
-            result = false;
-            goto tail;
-        success:
-            result = r2 >= 0;
+            result = saveVersion >= 0;
             goto tail;
         }
     }
+fail:
+    result = false;
 tail:
-    if (!s_acceptOldBuilds && minVer < 0x1ff7)
+    if (!s_acceptOldBuilds && buildNumber < 0x1ff7)
     {
         return false;
     }
@@ -1281,13 +1249,13 @@ bool SaveGame::Read(ECBase::ECString *path)
         if (file.handle != INVALID_HANDLE_VALUE)
         {
             size = file.Size();
-            buffer = static_cast<unsigned char *>(::operator new(size));
+            buffer = new unsigned char[size];
             ok = file.Read(buffer, 1, size) == size;
             if (!ok)
             {
                 if (buffer)
                 {
-                    ::operator delete(buffer);
+                    delete[] buffer;
                     buffer = 0;
                 }
                 size = 0;
@@ -1297,7 +1265,7 @@ bool SaveGame::Read(ECBase::ECString *path)
     if (!ok || !(ok = HasPcV40Header(buffer, size)) || !(ok = IsSupportedVersion(buffer, size)))
     {
         if (buffer)
-            ::operator delete(buffer);
+            delete[] buffer;
         return ok;
     }
     if (saveFile)
@@ -1307,7 +1275,7 @@ bool SaveGame::Read(ECBase::ECString *path)
     }
     if (fileBuffer)
     {
-        ::operator delete(fileBuffer);
+        delete[] fileBuffer;
         fileBuffer = 0;
     }
     fileBuffer = buffer;
@@ -1859,11 +1827,9 @@ unsigned int SaveGame::BuildAddInTemplate(Gff4::RootedFile *file)
 // FUNCTION: 0x00648050
 void SaveGame::CreateMetaFile()
 {
-    Gff4::RootedFile *old = metaFile;
-    if (old != 0)
+    if (metaFile)
     {
-        old->~RootedFile();
-        ::operator delete(old);
+        delete metaFile;
         metaFile = 0;
     }
     metaFile = new Gff4::RootedFile();
@@ -2000,11 +1966,9 @@ bool SaveGame::PrepareTemplates()
         {
             if (BuildRootTemplate(saveFile) == 0)
             {
-                Gff4::RootedFile *f = saveFile;
-                if (f != 0)
+                if (saveFile)
                 {
-                    f->Gff4::RootedFile::~RootedFile();
-                    ::operator delete(f);
+                    delete saveFile;
                     saveFile = 0;
                 }
                 ok = false;
@@ -2064,7 +2028,7 @@ bool SaveGame::ParseData()
             {
                 if (fileBuffer != 0)
                 {
-                    delete fileBuffer;
+                    delete[] fileBuffer;
                     fileBuffer = 0;
                 }
                 fileSize = 0;

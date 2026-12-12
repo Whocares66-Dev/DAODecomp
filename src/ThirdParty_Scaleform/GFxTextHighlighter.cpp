@@ -3,19 +3,14 @@
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GContainers.h"
 
-template __declspec(noinline) void GTL::garray_base<GFxTextHighlightDesc, GTL::garray<GFxTextHighlightDesc> >::insert(
-    UPInt, const GFxTextHighlightDesc &);
-
 // Orders highlighters by id for the sorted insertion in CreateNewHighlighter/CreateHighlighter.
 struct GFxTextHighlighterIdComparator
 {
-    int Compare(const GFxTextHighlightDesc &p1, UInt id) const
+    int Compare(const GFxTextHighlightDesc &highlight, UInt id) const
     {
-        return (int)p1.Id - (int)id;
+        return static_cast<int>(highlight.Id - id);
     }
 };
-
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 
 // FUNCTION: 0x009DBE60
 bool GFxTextHighlighterPosIterator::IsFinished() const
@@ -24,9 +19,6 @@ bool GFxTextHighlighterPosIterator::IsFinished() const
 }
 
 // FUNCTION: 0x009DBE70 std::find_insertion_index_in_sorted_primitive_array
-template SPInt GTL::find_insertion_index_in_sorted_primitive_array<GFxTextHighlighterIdComparator,
-                                                                   GTL::garray<GFxTextHighlightDesc>, UInt>(
-    const GTL::garray<GFxTextHighlightDesc> &, UPInt, const UInt &, const GFxTextHighlighterIdComparator &);
 
 // FUNCTION: 0x009DBEF0
 GFxTextHighlightDesc *GFxTextHighlighter::GetHighlighterPtr(UInt id)
@@ -102,9 +94,6 @@ bool GFxTextHighlighterRangeIterator::IsFinished() const
 }
 
 // FUNCTION: 0x009DC040 std::find_insertion_index_in_sorted_array
-template SPInt GTL::find_insertion_index_in_sorted_array<GFxTextHighlighterIdComparator,
-                                                         GTL::garray<GFxTextHighlightDesc>, UInt>(
-    const GTL::garray<GFxTextHighlightDesc> &, const UInt &, const GFxTextHighlighterIdComparator &);
 
 // FUNCTION: 0x009DC060
 void GFxTextHighlightInfo::Append(const GFxTextHighlightInfo &other)
@@ -247,16 +236,14 @@ GFxTextHighlighterPosIterator GFxTextHighlighter::GetPosIterator(UPInt startPos,
     return GFxTextHighlighterPosIterator(this, startPos, len);
 }
 
-// From src/ThirdParty_Scaleform/0x009DC4C0_FUN_009DC4C0.cpp
 // FUNCTION: 0x009DC4C0
 GFxTextHighlighterRangeIterator GFxTextHighlighter::GetRangeIterator(UPInt startPos, UInt flags) const
 {
     return GFxTextHighlighterRangeIterator(this, startPos, flags);
 }
 
-// From src/ThirdParty_Scaleform/0x009DC4E0_FUN_009DC4E0.cpp
 // FUNCTION: 0x009DC4E0 std::garray_base<GFxTextHighlightDesc,std::garray<GFxTextHighlightDesc> >::insert
-template void GTL::garray_base<GFxTextHighlightDesc, GTL::garray<GFxTextHighlightDesc> >::insert(
+template __declspec(noinline) void GTL::garray_base<GFxTextHighlightDesc, GTL::garray<GFxTextHighlightDesc> >::insert(
     UPInt, const GFxTextHighlightDesc &);
 
 // FUNCTION: 0x009DC580
@@ -271,7 +258,7 @@ GFxTextHighlightDesc *GFxTextHighlighter::CreateNewHighlighter(GFxTextHighlightD
 
     highlight->Id = id;
     const GFxTextHighlighterIdComparator cmp;
-    const UPInt index = (UPInt)GTL::find_insertion_index_in_sorted_array(Highlighters, highlight->Id, cmp);
+    const UPInt index = GTL::find_insertion_index_in_sorted_array(Highlighters, highlight->Id, cmp);
     Highlighters.insert(index, *highlight);
     return &Highlighters[index];
 }
@@ -283,7 +270,7 @@ GFxTextHighlightDesc *GFxTextHighlighter::CreateHighlighter(const GFxTextHighlig
     if (!GetHighlighterPtr(highlight.Id))
     {
         const GFxTextHighlighterIdComparator cmp;
-        const UPInt index = (UPInt)GTL::find_insertion_index_in_sorted_array(Highlighters, highlight.Id, cmp);
+        const UPInt index = GTL::find_insertion_index_in_sorted_array(Highlighters, highlight.Id, cmp);
         Highlighters.insert(index, highlight);
         return &Highlighters[index];
     }

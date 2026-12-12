@@ -2490,22 +2490,6 @@ GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg, UInt exclude
 
 // FUNCTION: 0x00935940 std::ghash_set<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_althashf,std::ghashset_entry<std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >,std::ghash_node<GASFunctionObject *,int,std::gfixed_size_hash<GASFunctionObject *> >::node_hashf> >::set_raw_capacity
 
-void GASLocalFrame::ReleaseFramesForLocalFuncs()
-{
-    for (GASStringHash<GASValue>::iterator iterVar = Variables.begin(); iterVar != Variables.end(); ++iterVar)
-    {
-
-        GASValue &valueVar = iterVar->second;
-        if (valueVar.IsFunction())
-        {
-
-            if (LocallyDeclaredFuncs.get(valueVar.V.FunctionValue.GetObjectPtr()) != 0)
-                valueVar.V.FunctionValue.SetInternal(true);
-        }
-    }
-    SuperThis = 0;
-}
-
 // FUNCTION: 0x00935A90 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::set_raw_capacity
 
 // FUNCTION: 0x00935BE0 std::ghash_set<RecursionDescr>::find_index_core<void const *>
@@ -2633,9 +2617,7 @@ GASUnknown_00934B50 GASEnvironment::PopTryBlock()
 
 // FUNCTION: 0x00936220 GASPagedStack<GPtr<GASFunctionObject> >::PopPage
 
-// FUNCTION: 0x009362A0 std::garray_base<unsigned int,std::garray<unsigned int> >::garray_base
-template GTL::garray_base<unsigned int, GTL::garray<unsigned int> >::garray_base(
-    const GTL::garray_base<unsigned int, GTL::garray<unsigned int> > &);
+// FUNCTION: 0x009362A0 std::garray_base<GASObjectInterface *,std::garray<GASObjectInterface *> >::garray_base(const std::garray_base<GASObjectInterface *,std::garray<GASObjectInterface *> > &)
 
 // FUNCTION: 0x009362F0 std::garray_base<GASObjectInterface *,std::garray<GASObjectInterface *> >::clear
 
@@ -3136,19 +3118,18 @@ void GASEnvironment::RecursionGuardEnd(RecursionType typeArg, const void *trArg)
 }
 
 // FUNCTION: 0x00938D10
-void __fastcall FUN_00938D10(GASLocalFrame *self)
+void GASLocalFrame::ReleaseFramesForLocalFuncs()
 {
-    for (GASStringHash<GASValue>::iterator iterVar = self->Variables.begin(); iterVar != self->Variables.end();
-         ++iterVar)
+    for (GASStringHash<GASValue>::iterator iterVar = Variables.begin(); iterVar != Variables.end(); ++iterVar)
     {
         GASValue &valueVar = iterVar->second;
         if (valueVar.IsFunction())
         {
-            if (self->LocallyDeclaredFuncs.get(valueVar.V.FunctionValue.GetObjectPtr()) != 0)
+            if (LocallyDeclaredFuncs.get(valueVar.V.FunctionValue.GetObjectPtr()) != 0)
                 valueVar.V.FunctionValue.SetInternal(true);
         }
     }
-    self->SuperThis = 0;
+    SuperThis = 0;
 }
 
 // FUNCTION: 0x00938E40 GASStringHash<GASValue>::find_CaseCheck

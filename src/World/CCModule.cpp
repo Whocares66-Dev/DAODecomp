@@ -310,18 +310,6 @@ void Gff4::BlockRef::SetVector3(unsigned int label, Math::Vector4f *value)
 
 namespace Gff4
 {
-unsigned short ReadUInt16At(unsigned char *base, int offset);
-
-}
-
-namespace GraphicsStructures
-{
-void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
-
-}
-
-namespace Gff4
-{
 // FUNCTION: 0x005FE6A0
 inline __declspec(noinline) float *CopyVector3(float *out, Block *file, unsigned int offset)
 {
@@ -575,7 +563,7 @@ void CCModule::ReadRimTreesFromCifs(Gff4::StructReader *reader)
 {
     bool notSame = true;
     ModuleResourceManager *mrm = g_clientExoApp->moduleResourceManager;
-    void *root = mrm->rootTree;
+    RIMTree *root = mrm->rootTree;
     if (root != 0)
     {
         ECBase::ECString text = campaignStruct.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
@@ -791,9 +779,9 @@ void CCModule::UnregisterEventListener(unsigned int listener, int eventId)
 
 // From src/World/0x005FFE90_CCModule_IsEventEnabled.cpp
 // FUNCTION: 0x005FFE90
-int CCModule::IsEventEnabled(unsigned int eventType)
+int CCModule::IsEventEnabled(int eventType)
 {
-    return disabledEvents.count(*(int *)&eventType) == 0;
+    return disabledEvents.count(eventType) == 0;
 }
 
 // FUNCTION: 0x005FFEF0 ECBase::ECDynArray<TagIndexEntry>::RemoveAt
@@ -814,7 +802,7 @@ int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
 
     for (; index < tagIndex.size(); ++index)
     {
-        if (tagIndex[index].objectId == (int)objectId)
+        if (tagIndex[index].objectId == objectId)
             break;
     }
     if (index < tagIndex.size())
@@ -919,8 +907,7 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::v
         CCObject *obj = g_clientExoApp->GetObjectById(e->objectId);
         if (obj && obj->GetArea() == area)
         {
-            TagIndexEntry *e2 = &tagIndex[i];
-            out->push_back(*(const unsigned int *)&e2->objectId);
+            out->push_back(tagIndex[i].objectId);
         }
         ++i;
     }

@@ -62,8 +62,6 @@ class GFxResourceHandle
             pResource->Release();
     }
 
-    void Assign(const GFxResourceHandle &other); // 0x00910240
-
     GFxResourceHandle &operator=(const GFxResourceHandle &srcArg)
     {
         if ((srcArg.HType == RH_Pointer) && srcArg.pResource)

@@ -4675,7 +4675,7 @@ GFxMovieRoot::GFxMovieRoot()
 
 // FUNCTION: 0x0095AFE0 GFxMovieRoot::GetMouseCursorCount
 
-// FUNCTION: 0x0095AFF0 GFxASCharacter::GetTabIndex
+// FUNCTION: 0x0095AFF0 GFxMovieRoot::GetViewScaleMode
 
 // FUNCTION: 0x0095B000 GFxMovieRoot::SetVerboseAction
 

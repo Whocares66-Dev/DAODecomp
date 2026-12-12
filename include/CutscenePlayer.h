@@ -108,7 +108,7 @@ class CutscenePlayer
     // CCArea::FindNearestNamedEntry; GameModeLoading's area steps (0x006C8EF0)
     // pass EclipseGame's stage ECString.
     bool SetStageByTag(const ECBase::ECString &tag);  // 0x007D2AA0
-    bool GetStageBounds(float *outMin, float *outMax);  // 0x007D2CA0
+    bool GetStageBounds(Vector3f *outMin, Vector3f *outMax); // 0x007D2CA0
     float *SampleLodPosition(float *out, float time); // 0x007D2CF0
     // 0x007E3390, ret 0xC: binds the object to the actor of that tag
     // (ScriptCommand::LOADCUTSCENE 0x0066D230 passes an ECString copy of each

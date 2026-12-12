@@ -48,11 +48,7 @@ void ConstructAtFxAnimGroup(FxAnimGroup *object)
     new (object) FxAnimGroup;
 }
 
-// FUNCTION: 0x00A0A110
-void __fastcall DestroyFxAnimGroup(FxAnimGroup *group)
-{
-    group->FxAnimGroup::~FxAnimGroup();
-}
+// FUNCTION: 0x00A0A110 OC3Ent::Face::FxAnimGroupNode::~FxAnimGroupNode
 
 // FUNCTION: 0x00A0A120
 template <> void FxArray<FxAnimGroup>::Remove(unsigned int index)
@@ -125,8 +121,7 @@ template <class T> void FxList<T>::PushBack(const T &value)
 // FUNCTION: 0x00A0A5A0 OC3Ent::Face::FxList<OC3Ent::Face::FxActor *>::RemoveAll
 template void FxList<FxActor *>::RemoveAll();
 
-// FUNCTION: 0x00A0A870 OC3Ent::Face::FxList<OC3Ent::Face::FxActor *>::~FxList
-template FxList<FxActor *>::~FxList();
+// FUNCTION: 0x00A0A870 OC3Ent::Face::FxList<OC3Ent::Face::FxActorInstance *>::~FxList
 
 template <class T, class Node> static inline void RemoveNode(FxList<T> &list, Node *node)
 {
@@ -429,11 +424,7 @@ void FxActor::Serialize(FxArchive &arc)
         phonemeMap.Serialize(arc);
 }
 
-// FUNCTION: 0x00A0AEF0
-void __fastcall DestroyAnimGroupList(FxAnimGroupList *list)
-{
-    list->~FxAnimGroupList();
-}
+// FUNCTION: 0x00A0AEF0 OC3Ent::Face::FxList<OC3Ent::Face::FxAnimGroup>::~FxList
 
 // FUNCTION: 0x00A0AF20
 FxActor::FxActor() : unk8(0), unk9(0)

@@ -14,12 +14,6 @@
 
 typedef Online::NameValueMap StreamAttrMap;
 
-namespace GraphicsStructures
-{
-int __cdecl ParseVertexElement(const wchar_t *text, int declType, unsigned char *out);
-int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out);
-} // namespace GraphicsStructures
-
 namespace D3DDriver
 {
 unsigned int __cdecl VertexElementSizeOf(int type);
@@ -56,15 +50,6 @@ static inline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &
 {
     return !m.empty() && StreamAttrFound(m, k);
 }
-
-namespace GraphicsStructures
-{
-inline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
-{
-    builder->builderKind = 4;
-    return *builder;
-}
-} // namespace GraphicsStructures
 
 // From
 // src/Rendering/0x00586B20_GraphicsStructures_StreamDataXMLBuilder_EndElement.cpp
@@ -263,7 +248,7 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
     {
         if (HasSemantic())
         {
-            stride = (int)D3DDriver::VertexElementSizeOf(GetDataType());
+            stride = D3DDriver::VertexElementSizeOf(GetDataType());
             SetStride(stride);
             count = GetElementCount();
             SetVertexData(new char[count * stride]);
@@ -278,7 +263,7 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
     if (HasSemantic())
     {
         char *base = GetDataSize() + GetVertexData();
-        int n = ParseVertexElement(text, GetDataType(), reinterpret_cast<unsigned char *>(base));
+        int n = ParseVertexElement(text, GetDataType(), base);
         AddDataSize(n);
     }
     else
@@ -610,7 +595,6 @@ void GraphicsStructures::StreamDataXMLBuilder::ReadAttributes(const wchar_t **at
 // src/Rendering/0x00587630_GraphicsStructures_StreamDataXMLBuilder_StreamDataXMLBuilder.cpp
 // FUNCTION: 0x00587630
 GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(Online::NameValueMap *attributeMap)
-    : XMLBuilder(InitializeXMLBuilder(this))
 {
     StreamAttrMap &attrs = *attributeMap;
     isIndexData = 0;

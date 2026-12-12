@@ -30,38 +30,46 @@ int __cdecl NvAPI_NoImplementationStub(...)
     return g_nvapiState.noImplementationStatus;
 }
 
-// NONMATCHING: 121 bytes differ; exact size (154 B), the exe routine is hand-written assembly (pushad/popad around the body, esi/ebp for the module and the query function, no stack frame)
+// NONMATCHING: 114 bytes differ; exact size (154 B), the exe routine is hand-written assembly (pushad/popad around the body, esi/ebp for the module and the query function, no stack frame)
 // FUNCTION: 0x00A1E70A
 int __cdecl NvAPI_Initialize()
 {
     if (g_nvapiState.initialized)
         return 0;
     HMODULE module = LoadLibraryA("nvapi.dll");
+    int initStatus = -1;
     g_nvapiState.status = -2;
     if (module)
     {
         typedef void *(__cdecl * QueryInterface)(unsigned int id);
         QueryInterface query = (QueryInterface)GetProcAddress(module, "nvapi_QueryInterface");
+
         if (query)
         {
             NvapiStubFn initialize = (NvapiStubFn)query(0x150E828);
             if (initialize && initialize() >= 0)
+                initStatus = 0;
+        }
+
+        g_nvapiState.status = initStatus;
+        if (initStatus == 0)
+        {
+            g_nvapiState.noImplementationStatus = -3;
+            NvapiSlot *slot = g_nvapiSlots;
+            while (unsigned int id = slot->id)
             {
-                g_nvapiState.status = 0;
-                g_nvapiState.noImplementationStatus = -3;
-                for (NvapiSlot *slot = g_nvapiSlots; slot->id; ++slot)
-                {
-                    NvapiStubFn function = (NvapiStubFn)query(slot->id);
-                    if (function)
-                        slot->function = function;
-                }
-                g_nvapiState.initialized = 1;
-                return g_nvapiState.status;
+                NvapiStubFn function = (NvapiStubFn)query(id);
+                if (function)
+                    slot->function = function;
+                ++slot;
             }
         }
-        g_nvapiState.status = -1;
     }
-    return g_nvapiState.status;
+
+    const int status = g_nvapiState.status;
+    if (status == 0)
+        g_nvapiState.initialized = 1;
+    return status;
 }
 
 // All 213 6-byte indirect jump stubs (`jmp dword ptr [g_nvapiSlots[n].function]`) in nvapi.lib's single .text section.

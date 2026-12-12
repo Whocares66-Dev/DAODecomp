@@ -133,7 +133,7 @@ void CryptSha1Update(CryptSha1 *ctx, const void *input, unsigned int length)
 }
 
 // FUNCTION: 0x00450690
-void CryptSha1Final(CryptSha1 *ctx, unsigned char *out, int length)
+void CryptSha1Final(CryptSha1 *ctx, void *out, int length)
 {
     ctx->count += ctx->partial;
     unsigned char pad = 0x80;
@@ -163,6 +163,6 @@ void CryptSha1Final(CryptSha1 *ctx, unsigned char *out, int length)
     ((unsigned char *)ctx->buffer)[62] = (unsigned char)(ctx->count >> 5);
     ((unsigned char *)ctx->buffer)[63] = (unsigned char)(ctx->count << 3);
     CryptSha1ProcessBlock(ctx, ((unsigned char *)ctx->buffer));
-    CryptSha1ToBytes(ctx, out, (unsigned int)length);
+    CryptSha1ToBytes(ctx, static_cast<unsigned char *>(out), length);
 }
 } // namespace DirtySDK

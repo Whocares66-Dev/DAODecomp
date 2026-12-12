@@ -43,7 +43,7 @@ void D3DDriver::D3DSaveSurfaceTask::Initialize(const wchar_t *fileName, int imag
 bool D3DDriver::D3DSwapChain::Present()
 {
     HRESULT hr = this->d3dSwapChain->Present(0, 0, 0, 0, 0);
-    if (hr == (HRESULT)0x88760868)
+    if (hr == D3DERR_DEVICELOST)
         return false;
     return true;
 }
@@ -176,19 +176,11 @@ D3DDriver::D3DSaveSurfaceTask::~D3DSaveSurfaceTask()
 {
 }
 
-template <>
-inline const wchar_t *std::basic_string<wchar_t, std::char_traits<wchar_t>,
-                                        ECMemory::StringAllocator<wchar_t> >::c_str() const
-{
-    return (_BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf);
-}
-
 // FUNCTION: 0x00879580
 int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
 {
-    ECBase::ECString *name;
     D3DXIMAGE_FILEFORMAT fmt;
-    switch (this->imageFormat)
+    switch (imageFormat)
     {
     default:
         fmt = D3DXIFF_BMP;
@@ -209,21 +201,18 @@ int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
         fmt = D3DXIFF_JPG;
         break;
     }
-    IDirect3DSurface9 *surfaceArg = this->surface;
-    if (surfaceArg)
+    if (surface)
     {
-        name = &this->fileName;
-        D3DXSaveSurfaceToFileW(name->c_str(), fmt, surfaceArg, 0, 0);
+        D3DXSaveSurfaceToFileW(fileName.c_str(), fmt, surface, 0, 0);
     }
     else
     {
-        name = &this->fileName;
-        D3DXSaveTextureToFileW(name->c_str(), fmt, this->texture, 0);
+        D3DXSaveTextureToFileW(fileName.c_str(), fmt, texture, 0);
     }
-    switch (this->imageFormat)
+    switch (imageFormat)
     {
     case 3: {
-        ECFileAccess::PNGFileAccess png(*name, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::PNGFileAccess png(fileName, DAT_00AF0448, DAT_00AF0458, 2);
         if (png.handle != INVALID_HANDLE_VALUE)
         {
             png.WriteDescriptionAndEndChunks();
@@ -231,16 +220,16 @@ int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
         break;
     }
     case 4: {
-        ECFileAccess::JPGFileAccess jpg(name, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::JPGFileAccess jpg(fileName, DAT_00AF0448, DAT_00AF0458, 2);
         if (jpg.handle != INVALID_HANDLE_VALUE)
         {
-            jpg.WriteExifIfAny(this->imageTextInfo);
-            jpg.PostScreenshotToOnlineFeatures(this->imageTextInfo);
+            jpg.WriteExifIfAny(imageTextInfo);
+            jpg.PostScreenshotToOnlineFeatures(imageTextInfo);
         }
         break;
     }
     }
-    this->ReleaseAndDelete();
+    ReleaseAndDelete();
     return 3;
 }
 
@@ -446,9 +435,7 @@ void D3DDriver::D3DSwapChain::SaveToFile(const wchar_t *path, int format, int mo
             break;
         }
         case 4: {
-            ECFileAccess::JPGFileAccess file(
-                const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(path)), DAT_00AF0448,
-                DAT_00AF0458, 2);
+            ECFileAccess::JPGFileAccess file(path, DAT_00AF0448, DAT_00AF0458, 2);
             if (file.handle != INVALID_HANDLE_VALUE)
             {
                 file.WriteExifIfAny(info);
@@ -465,7 +452,6 @@ void D3DDriver::D3DSwapChain::SaveToFile(const wchar_t *path, int format, int mo
 // FUNCTION: 0x00879D70
 void D3DDriver::D3DSaveSurfaceTask::ReleaseAndDelete()
 {
-    ECFileAccess::ImageTextInfo *info;
     if (surface != 0)
     {
         surface->Release();
@@ -474,11 +460,9 @@ void D3DDriver::D3DSaveSurfaceTask::ReleaseAndDelete()
     {
         texture->Release();
     }
-    info = imageTextInfo;
-    if (info != 0)
+    if (imageTextInfo != 0)
     {
-        info->~ImageTextInfo();
-        ::operator delete(info);
+        delete imageTextInfo;
         imageTextInfo = 0;
     }
     delete this;
