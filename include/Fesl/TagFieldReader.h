@@ -25,8 +25,8 @@ class TagFieldReader : public Serializable
     }
 
     virtual ~TagFieldReader();      // scalar deleting 0x004224B0
-    virtual int vf04(void *output); // 0x0041CF20
-    virtual int vf08(void *input);  // 0x0041D080
+    virtual int Serialize(TagArchive *archive);   // 0x0041CF20
+    virtual int Deserialize(TagArchive *archive); // 0x0041D080
     virtual bool vf0C() const;
     virtual unsigned GetCount() const;
     virtual unsigned vf14() const;

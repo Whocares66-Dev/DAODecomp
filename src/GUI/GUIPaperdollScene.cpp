@@ -5,6 +5,13 @@
 #include "GUIPaperdollScene.h"
 #include <tinyxml.h>
 #include <windows.h>
+
+#include "GUI/CharGenMorphConfig.h"
+#include "GUI/ComposeMorphTask.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
+
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "CameraRig.h"
@@ -13,17 +20,10 @@
 #include "CCModule.h"
 #include "CCWayPoint.h"
 #include "CharGen.h"
-#include "CharGenAssignAbilityMessage.h"
-#include "CharGenAssignAttributeMessage.h"
-#include "CharGenSelectBackgroundMessage.h"
-#include "CharGenSelectClassMessage.h"
-#include "CharGenSelectGenderMessage.h"
-#include "CharGenSelectRaceMessage.h"
 #include "CreatureProperty.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "EclipseGame.h"
 #include "ECResMan/ReadRequest.h"
-#include "EquipmentChangedMessage.h"
 #include "GameModeController.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/FlatListRef.h"
@@ -33,14 +33,8 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/SceneCamera.h"
-#include "GUI/CharGenMorphConfig.h"
-#include "GUI/ComposeMorphTask.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GUICharGen.h"
-#include "GUI/GUIPaperdoll.h"
 #include "GuiMovie.h"
 #include "ItemIteratorHandle.h"
-#include "LoadSeededCharactersMessage.h"
 #include "LockerUploadRequest.h"
 #include "LodManager.h"
 #include "MessageRegistry.h"
@@ -53,20 +47,29 @@
 #include "PortraitRenderer.h"
 #include "PortraitProperties.h"
 #include "Renderer/Renderer.h"
-#include "RotatePaperdollCameraMessage.h"
-#include "RotatePaperdollLeftMessage.h"
-#include "RotatePaperdollRightMessage.h"
 #include "SaveGame.h"
 #include "ScriptVariableKey.h"
-#include "SetCameraPresetMessage.h"
 #include "SharedCharacterStage.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 #include "SmartData/TokenManager.h"
 #include "TexManager/TextureManager.h"
-#include "UpdatePaperDollFromSeededCharacterMessage.h"
-#include "UpdatePortraitMessage.h"
 #include "VfxManager.h"
 #include "WideStringStream.h"
+
+#include "CharGenAssignAbilityMessage.h"
+#include "CharGenAssignAttributeMessage.h"
+#include "CharGenSelectBackgroundMessage.h"
+#include "CharGenSelectClassMessage.h"
+#include "CharGenSelectGenderMessage.h"
+#include "CharGenSelectRaceMessage.h"
+#include "EquipmentChangedMessage.h"
+#include "LoadSeededCharactersMessage.h"
+#include "RotatePaperdollCameraMessage.h"
+#include "RotatePaperdollLeftMessage.h"
+#include "RotatePaperdollRightMessage.h"
+#include "SetCameraPresetMessage.h"
+#include "UpdatePaperDollFromSeededCharacterMessage.h"
+#include "UpdatePortraitMessage.h"
 
 extern LodManager g_lodManager;
 
@@ -97,8 +100,6 @@ inline void SetPlaceXYZVal(GraphicsStructures::Object *m, const Math::Vector4f &
 }
 
 extern CRules *g_rules;
-
-extern Eclipse::IGraphicsInternal *g_graphics;
 
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s_pendingHeadMorph(0);
 

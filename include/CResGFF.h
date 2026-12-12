@@ -21,20 +21,30 @@ class CResGFF
     {
         unsigned int type, labelIndex, dataOrOffset;
     };
+    union Label {
+        char c[16];
+        int w[4];
+    };
+    // GFF3 stores each table's byte offset and element count as a pair.
+    template <class T> struct Section
+    {
+        int offset, count;
+
+        T *Data(Resources &resource) const
+        {
+            int start = offset;
+            return reinterpret_cast<T *>(static_cast<char *>(resource.Data()) + start);
+        }
+    };
     struct Header
     {
         int fileType, version;
-        int structOffset, structCount;
-        int fieldOffset, fieldCount;
-        int labelOffset, labelCount;
-        int fieldDataOffset, fieldDataCount;
-        int fieldIndicesOffset, fieldIndicesCount;
-        int listIndicesOffset, listIndicesCount;
-    };
-    union Label
-    {
-        char c[16];
-        int w[4];
+        Section<StructEntry> structs;
+        Section<FieldEntry> fields;
+        Section<Label> labels;
+        Section<char> fieldData;
+        Section<char> fieldIndices;
+        Section<char> listIndices;
     };
     // a list field: the struct it lives in and its label (GetList/AddList fill these 0x14 bytes). The list
     // parameters stay void *: some callers keep the buffer as a plain char[20], which VC8 lays out differently

@@ -5,6 +5,10 @@ namespace ECBase
 {
 class ECString;
 }
+namespace Math
+{
+class Vector4f;
+}
 namespace GdaTables
 {
 // The name ECString of s_animNameById (0x00C32710, anim id -> ECString);
@@ -22,8 +26,8 @@ int GetAnimReplacement(int animId);                           // 0x005CA6E0
 unsigned char GetAnimDisableLookAt(unsigned int animId);      // 0x005CA660
 bool __cdecl GetSyncPlacement(int table, int row, float *percentage, float *angleAttack, float *angleTarget,
                               float *distance); // 0x005CA7B0
-bool ComputeSyncPlacement(int table, int row, float *partnerPos, float *partnerOrient, float *outPos,
-                          float *outFacing); // 0x005CA860
+bool ComputeSyncPlacement(int table, int row, const Math::Vector4f *partnerPos, const Math::Vector4f *partnerOrient,
+                          Math::Vector4f *outPos, Math::Vector4f *outFacing); // 0x005CA860
 int __cdecl GetDeathAnimation(unsigned int row, bool unsync,
                               bool castColumn); // 0x005CA740
 unsigned char HasAnimName(int animId);          // 0x005CAAF0

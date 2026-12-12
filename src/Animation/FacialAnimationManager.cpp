@@ -37,6 +37,9 @@ template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_
 template __declspec(noinline) void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);
 
+template __declspec(noinline) std::pair<FacialAnimationBlueprintMap::iterator, bool> FacialAnimationBlueprintMap::
+    _Mybase::insert(const FacialAnimationBlueprintMap::value_type &);
+
 // From
 // src/Animation/0x0084C600_FacialAnimation_FacialAnimationManager_Allocate.cpp
 // FUNCTION: 0x0084C600
@@ -424,9 +427,6 @@ FacialAnimation::FacialAnimationManager::FacialAnimationManager()
       ignoreVoicePosition(0)
 {
 }
-
-template __declspec(noinline) std::pair<FacialAnimationBlueprintMap::iterator, bool> FacialAnimationBlueprintMap::
-    _Mybase::insert(const FacialAnimationBlueprintMap::value_type &);
 
 static inline bool EqualByte(unsigned char a, unsigned char b)
 {

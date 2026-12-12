@@ -1645,7 +1645,7 @@ address	name	former_file
 0x00601640	std::vector<CCModule::TagIndexEntry>::resize	src/ThirdParty_STL/0x00601640_std_vector_resize.cpp
 0x00601690	std::vector<CCModule::TagIndexEntry>::push_back	src/ThirdParty_STL/0x00601690_std_vector_push_back.cpp
 0x00601740	std::vector<Gff4::StructReader>::push_back	src/ThirdParty_STL/0x00601740_std_vector_push_back.cpp
-0x006017D0	std::map<int,std::wstring>::map	src/ThirdParty_STL/0x006017D0_std_map_map.cpp
+0x006017D0	std::_Tree<std::map<ECBase::ECString,int>>::_Tree(const std::_Tree&)	src/ThirdParty_STL/0x006017D0_std_map_map.cpp
 0x00601A70	std::set<int>::~set	src/ThirdParty_STL/0x00601A70_std_map_map.cpp
 0x00601C20	std::_Copy_opt<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x00601C20_std__Copy_opt.cpp
 0x00601C90	std::_Copy_backward_opt<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x00601C90_std__Copy_backward_opt.cpp
@@ -1833,7 +1833,6 @@ address	name	former_file
 0x00682850	std::map<unsigned long long,std::vector<unsigned int>>::erase	src/ThirdParty_STL/0x00682850_std_map_erase.cpp
 0x00686100	std::map<std::wstring,float>::_Tidy	src/ThirdParty_STL/0x00686100_std_map__Tidy.cpp
 0x00686140	std::map<unsigned long long,std::vector<unsigned int>>::_Buynode	src/ThirdParty_STL/0x00686140_std_map__Buynode.cpp
-0x00686FE0	std::map<?,std::map<?,?>*>::clear	src/ThirdParty_STL/0x00686FE0_std_map_clear.cpp
 0x006870A0	std::map<?,?>::_Insert	src/ThirdParty_STL/0x006870A0_std_map__Insert.cpp
 0x006880A0	std::map<unsigned long long,std::vector<unsigned int>>::_Tidy	src/ThirdParty_STL/0x006880A0_std_map__Tidy.cpp
 0x00688A70	std::map<unsigned long long,std::vector<unsigned int>>::insert	src/ThirdParty_STL/0x00688A70_std_map_insert.cpp

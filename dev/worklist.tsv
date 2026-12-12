@@ -3295,7 +3295,7 @@ address	name	where	decompiled
 0x004D4D40	Vector3::operator<<	cpp	yes
 0x004D4DD0	Math::VectorUA4f::VectorUA4f	cpp	yes
 0x004D4E10	Math::VectorUA4f::DivideByW	cpp	yes
-0x004D4E50	Math::Float4::Zero	cpp	yes
+0x004D4E50	Math::VectorUA4f::Zero	cpp	yes
 0x004D4EF0	Vector3::NotEquals	cpp	yes
 0x004D4F10	Vector3::Zero	cpp	yes
 0x004D4F40	Math::Sphere::Sphere	cpp	yes
@@ -3380,7 +3380,7 @@ address	name	where	decompiled
 0x004D7F20	MessageRegistry::AssignClassId	cpp	yes
 0x004D7F40	MessageRegistry::GetRow	cpp	yes
 0x004D7F80	MessageRegistry::Row::GetSlot	cpp	yes
-0x004D7FB0	Messages::PostedMessage::PostedMessage(const Messages::PostedMessage&)	cpp	yes
+0x004D7FB0	std::_Construct<Messages::PostedMessage,Messages::PostedMessage>	cpp	yes
 0x004D8230	MessageRegistry::HasHandler	cpp	yes
 0x004D82A0	MessageRegistry::Find	cpp	yes
 0x004D8330	MessageRegistry::Dispatch	cpp	yes

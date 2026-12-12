@@ -30,7 +30,6 @@
 #include <windows.h>
 #include <vector>
 #include <string.h>
-#include "Math/Float4.h"
 #include "Renderer/RenderContext.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "Graphics.h"
@@ -51,7 +50,7 @@
 #include "Animation/AnimationTree.h"
 
 // The executable calls resize, push_back (0x0054B3E0) and clear out of line.
-extern template void std::vector<Math::Float4>::resize(size_type); // 0x0046C420
+extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
 
 template __declspec(noinline) void std::list<GraphicsStructures::Object *>::push_back(
     GraphicsStructures::Object *const &value);
@@ -699,21 +698,21 @@ void Graphics::ISceneInstance::UpdateSky()
         }
         atmosphere->Recompute(owner, 0.0f, airRefractiveIndex, 2.545e+25f, 0.0035f);
     }
-    Math::Float4 *fog = fogParameters.Begin();
-    Math::Float4 *sky = skyParameters.Begin();
-    Math::Float4 *cloud = cloudParameters.Begin();
-    ((Math::VectorUA4f *)&sky[0])->Math::VectorUA4f::VectorUA4f(atmosphere->v90);
-    ((Math::VectorUA4f *)&sky[1])->Math::VectorUA4f::VectorUA4f(atmosphere->va0);
-    ((Math::VectorUA4f *)&sky[2])->Math::VectorUA4f::VectorUA4f(atmosphere->vb0);
-    ((Math::VectorUA4f *)&sky[3])->Math::VectorUA4f::VectorUA4f(atmosphere->vc0);
-    ((Math::VectorUA4f *)&sky[4])->Math::VectorUA4f::VectorUA4f(atmosphere->v110);
+    Math::VectorUA4f *fog = fogParameters.Begin();
+    Math::VectorUA4f *sky = skyParameters.Begin();
+    Math::VectorUA4f *cloud = cloudParameters.Begin();
+    sky[0].Math::VectorUA4f::VectorUA4f(atmosphere->v90);
+    sky[1].Math::VectorUA4f::VectorUA4f(atmosphere->va0);
+    sky[2].Math::VectorUA4f::VectorUA4f(atmosphere->vb0);
+    sky[3].Math::VectorUA4f::VectorUA4f(atmosphere->vc0);
+    sky[4].Math::VectorUA4f::VectorUA4f(atmosphere->v110);
     memcpy(&sky[5], &atmosphere->v120, 4 * sizeof(__m128)); // the sky matrix, rows v120..v150
-    ((Math::VectorUA4f *)&cloud[0])->Math::VectorUA4f::VectorUA4f(atmosphere->vd0);
-    ((Math::VectorUA4f *)&cloud[1])->Math::VectorUA4f::VectorUA4f(atmosphere->ve0);
-    ((Math::VectorUA4f *)&cloud[2])->Math::VectorUA4f::VectorUA4f(atmosphere->v160);
+    cloud[0].Math::VectorUA4f::VectorUA4f(atmosphere->vd0);
+    cloud[1].Math::VectorUA4f::VectorUA4f(atmosphere->ve0);
+    cloud[2].Math::VectorUA4f::VectorUA4f(atmosphere->v160);
     waterFogParameters.Set(atmosphere->v110);
-    ((Math::VectorUA4f *)&fog[0])->Math::VectorUA4f::VectorUA4f(atmosphere->vf0);
-    ((Math::VectorUA4f *)&fog[1])->Math::VectorUA4f::VectorUA4f(atmosphere->v100);
+    fog[0].Math::VectorUA4f::VectorUA4f(atmosphere->vf0);
+    fog[1].Math::VectorUA4f::VectorUA4f(atmosphere->v100);
 }
 
 // FUNCTION: 0x005395B0
@@ -785,21 +784,21 @@ void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInte
 void Graphics::ISceneInstance::GetSkyParameters(void **outData, unsigned int *outBytes)
 {
     *outData = skyParameters.Begin();
-    *outBytes = skyParameters.size() * sizeof(Math::Vector4f);
+    *outBytes = skyParameters.size() * sizeof(Math::VectorUA4f);
 }
 
 // FUNCTION: 0x00539810
 void Graphics::ISceneInstance::GetFogParameters(void **outData, unsigned int *outBytes)
 {
     *outData = fogParameters.Begin();
-    *outBytes = fogParameters.size() * sizeof(Math::Vector4f);
+    *outBytes = fogParameters.size() * sizeof(Math::VectorUA4f);
 }
 
 // FUNCTION: 0x00539880
 void Graphics::ISceneInstance::GetCloudParameters(void **outData, unsigned int *outBytes)
 {
     *outData = cloudParameters.Begin();
-    *outBytes = cloudParameters.size() * sizeof(Math::Vector4f);
+    *outBytes = cloudParameters.size() * sizeof(Math::VectorUA4f);
 }
 
 // FUNCTION: 0x00539920

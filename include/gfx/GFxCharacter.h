@@ -1108,7 +1108,7 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         return GASObjectInterface::ToASCharacter();
     }
 
-    GFxASCharacter *CloneDisplayObject(const GASString &newname, SInt depth, const GASObjectInterface *psource);
+    GFxASCharacter *CloneDisplayObject(const GASString &newname, SInt depth, GASObjectInterface *psource);
 
     void RemoveDisplayObject();
 

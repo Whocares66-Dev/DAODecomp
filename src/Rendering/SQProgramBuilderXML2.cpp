@@ -175,7 +175,7 @@ void Renderer::SQProgramBuilderXML2::SelectStage(wchar_t *name)
     {
         if (name != 0)
         {
-            SubmissionStage *found = static_cast<SubmissionStage *>(group->FindClass(name));
+            SubmissionStage *found = group->FindClass(name);
             if (found == 0)
             {
                 SubmissionStage *added = group->AddClass();

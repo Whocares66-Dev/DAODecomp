@@ -92,8 +92,7 @@ int GdaTables::GetAnimReplacement(int animId)
 {
     int local;
     bool ok = g_rules->GetInt(0, animId, 0xc47761f2, &local);
-    unsigned char b = (unsigned char)ok;
-    return (b == 1 ? local : 0);
+    return (ok == true ? local : 0);
 }
 
 // From src/Resources/0x005CA710_GdaTables_GetAnimState.cpp
@@ -102,8 +101,7 @@ int GdaTables::GetAnimState(int animId)
 {
     int local;
     bool ok = g_rules->GetInt(0, animId, 0xe991bd51, &local);
-    unsigned char b = (unsigned char)ok;
-    if (b == 1)
+    if (ok == true)
     {
         return local;
     }
@@ -170,10 +168,10 @@ bool __cdecl GdaTables::GetSyncPlacement(int table, int row, float *percentage, 
 
 // From src/Resources/0x005CA860_GdaTables_ComputeSyncPlacement.cpp
 // FUNCTION: 0x005CA860
-bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float *partnerPos, float *partnerOrient, float *outPos,
-                                             float *outFacing)
+bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, const Math::Vector4f *partnerPos,
+                                             const Math::Vector4f *partnerOrient, Math::Vector4f *outPos,
+                                             Math::Vector4f *outFacing)
 {
-    float *facing = outFacing;
     float distance, angleTarget, angleAttack;
 
     bool ok;
@@ -183,19 +181,20 @@ bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float *partnerP
     }
     if (ok)
     {
-        __declspec(align(16)) float off[4];
-        __declspec(align(16)) float rv[4];
+        Math::Vector4f off;
+        Math::Vector4f rv;
 
         __declspec(align(16)) Quaternion q = Quaternion::FromYawPitchRoll(-angleTarget, 0.0f, 0.0f);
-        Quaternion::RotateVector((Vector3 *)rv, &q, (Vector3 *)partnerOrient);
-        off[0] = distance * rv[0];
-        off[1] = rv[1] * distance;
-        off[2] = rv[2] * distance;
-        *(__m128 *)outPos = _mm_add_ps(*(__m128 *)partnerPos, *(__m128 *)off);
-        __declspec(align(16)) float res[4];
-        *(__m128 *)facing = *(__m128 *)Quaternion::RotateVector(
-            (Vector3 *)res, &(Quaternion::FromYawPitchRoll((float)(180.0 - angleAttack), 0.0f, 0.0f)),
-            (Vector3 *)partnerOrient);
+        Quaternion::RotateVector(&rv, &q, partnerOrient);
+        off.x = distance * rv.x;
+        off.y = rv.y * distance;
+        off.z = rv.z * distance;
+        outPos->v = _mm_add_ps(partnerPos->v, off.v);
+        Math::Vector4f res;
+        outFacing->v =
+            Quaternion::RotateVector(
+                &res, &Quaternion::FromYawPitchRoll(static_cast<float>(180.0 - angleAttack), 0.0f, 0.0f), partnerOrient)
+                ->v;
     }
     return ok;
 }

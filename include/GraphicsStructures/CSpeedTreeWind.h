@@ -25,15 +25,6 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
             return v[i];
         }
     };
-    struct __declspec(align(16)) ClothDirection : Math::Vector4f
-    {
-        __forceinline ClothDirection &operator=(const ClothDirection &src)
-        {
-            v = src.v;
-            return *this;
-        }
-    };
-    struct Vector3;
 
     // The constructor 0x00A55E30 (plain ret, eax = this) zeroes ten floats at
     // +0..+0x27 and copies the shared zero vector (a function-local static with its
@@ -47,7 +38,7 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
       public:
         float values[10];
         char padB8[8];
-        ClothDirection direction;
+        Math::Vector4f direction;
         ClothParameters(); // 0x00A55E30
     };
 
@@ -65,8 +56,8 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     void SetLeafRustling(float, float, float, float);
     void GetGustDurationMinMax(float *, float *);
     float GetGustFrequency();
-    void SetStrengthAndDirection(float, void *, bool);
-    void GetStrengthAndDirection(float *, void *);
+    void SetStrengthAndDirection(float, const Math::Vector4f *, bool);
+    void GetStrengthAndDirection(float *, Math::Vector4f *);
     void SetNumWindMatricesAndLeafAngles(int, int);
     static GraphicsStructures::CSpeedTreeWind *Create(int);
     bool LoadWnd(ECBase::ECString *);
@@ -78,16 +69,10 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     int windMatrixCount, leafAngleCount;
     float strength;
     char pad38[8];
-    struct Direction
-    {
-        float x, y, z, w;
-        Direction() : x(0), y(0), z(0)
-        {
-        }
-    } direction;
+    Math::Vector4f direction;
     OscillationParameters branchOscillationX, branchOscillationY, leafRocking, leafRustling;
     ClothParameters clothParameters;
-    FixedArray<unsigned> windInstances;
+    FixedArray<WindInstance *> windInstances; // +0xD0 data, +0xD4 count
     char padD8[8];
 };
 } // namespace GraphicsStructures

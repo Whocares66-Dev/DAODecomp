@@ -85,7 +85,7 @@ Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
 
 // VC8 uses these bodies when assigning registers and stack slots in ReadMeshChunk.
 // FUNCTION: 0x0057E6E0
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field *field, float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field *field, const float *defaultValue)
 {
     if (field != 0)
     {
@@ -113,7 +113,8 @@ Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPoint
 }
 
 // FUNCTION: 0x0057E790
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id,
+                                                         const float *defaultValue)
 {
     Gff4::TemplateView buf;
     ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);

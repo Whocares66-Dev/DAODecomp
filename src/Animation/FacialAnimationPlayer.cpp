@@ -341,7 +341,7 @@ static inline void ToEngineScale(Math::Vector4f &out, const FxVec3 &in)
 // FUNCTION: 0x0084F1A0 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Insert_n
 // FUNCTION: 0x0084F470 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::resize
 
-// NONMATCHING: 418 bytes differ; x87 operand order/st(i) slots in the quaternion math
+// NONMATCHING: 416 bytes differ; x87 operand order/st(i) slots in the quaternion math
 // FUNCTION: 0x0084F550
 void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight, bool resetPose, bool saveFadeStart)
 {
@@ -356,7 +356,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 const unsigned int size = weights->size();
                 if (size < vectorCount)
                 {
-                    weights->Resize(vectorCount, Math::VectorUA4f(Math::Float4::Zero()));
+                    weights->Resize(vectorCount, Math::VectorUA4f::Zero());
                     weights = poseStore->SetVector4ArrayParameter(&poseStoreKey, weights);
                 }
                 if (resetPose)

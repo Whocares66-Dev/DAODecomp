@@ -701,10 +701,9 @@ ECBase::ECDynArray<Math::VectorUA4f> *GraphicsStructures::ObjectNode::GetOrCreat
 
     if (!materialInstance->GetVector4ArrayParameter(&name))
     {
-        ECBase::ECDynArray<Math::Float4> values(0);
-        values.push_back(*Math::Float4::Zero());
-        materialInstance->SetVector4ArrayParameter(
-            &name, reinterpret_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(&values), false);
+        ECBase::ECDynArray<Math::VectorUA4f> values(0);
+        values.push_back(Math::VectorUA4f::Zero());
+        materialInstance->SetVector4ArrayParameter(&name, &values, false);
     }
     return materialInstance->GetVector4ArrayParameter(&name);
 }

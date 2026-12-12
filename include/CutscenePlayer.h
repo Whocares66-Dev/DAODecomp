@@ -142,7 +142,7 @@ class CutscenePlayer
     void UpdateLodPositions(float time); // 0x007D3A10
     void CollectStepTimes(float prevTime,
                           std::vector<float> &outTimes);        // 0x007DA0F0
-    void *AddActor(void *gff4Struct);                           // 0x007E0D20
+    EC::Cutscene::Actor *AddActor(Gff4::StructReader *gff4Struct); // 0x007E0D20
     void SortActors();                                          // 0x007E2D70
     void SetView(const Math::Vector4f *position, const Quaternion *orientation, float fov); // 0x007CD050
     void Step(float dt, bool playAll);                          // 0x007DD4C0

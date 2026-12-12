@@ -20,7 +20,7 @@ class CVirtualMachineCmdImplementer
     virtual void InitializeCommands() = 0;
     virtual int ExecuteCommand(int commandId, int parameterCount) = 0;
     virtual void ReportMessage(ECBase::ECString *text) = 0;
-    virtual void ReportError(void *scriptName, int error) = 0;
+    virtual void ReportError(ECBase::ECString *scriptName, int error) = 0;
     virtual void *CreateGameDefinedStructure(int type) = 0;
     virtual void DestroyGameDefinedStructure(int type, void *obj) = 0;
     virtual int CompareGameDefinedStructure(int type, void *a, void *b) = 0;
@@ -52,7 +52,7 @@ class CVirtualMachineCmdImplementer
                                 ECBase::ECString **outValue) = 0;
     virtual int ConnectDebugger() = 0;
     virtual void DisconnectDebugger() = 0;
-    virtual void SendToDebugger(void *buffer, int length) = 0;
+    virtual void SendToDebugger(char *buffer, int length) = 0;
     virtual int ReceiveFromDebugger(char **buffer, int *length) = 0;
     virtual void vf64() = 0;
     // 0x0066E3A0 (ret 4): releases *command through the client app's command pool

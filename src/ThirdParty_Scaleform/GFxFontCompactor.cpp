@@ -3,7 +3,10 @@
 #include "gfx/GMath2D.h"
 #include <math.h>
 
-template __declspec(noinline) void GPodBVector<UByte, 12>::push_back(const UByte &);
+// GFxFontResource.cpp instantiates ReadRawEdge with the edge length table.
+extern template UInt GFxPathDataDecoder<GFxFontCompactor::ContainerType>::ReadRawEdge(UInt, UByte *) const;
+
+template __declspec(noinline) void GFxFontCompactor::ContainerType::push_back(const UByte &);
 
 static inline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY, int x, int y)
 {
@@ -97,23 +100,21 @@ static inline UInt GFx_SkipSInt15(UInt x)
 // FUNCTION: 0x009D75A0
 UInt GFxFontCompactor::navigateToEndGlyph(UInt pos) const
 {
-    union {
-        SInt bound;
-        UInt contourCount;
-    } field;
+    SInt bound;
+    UInt contourCount;
     UInt value;
     UByte rawEdge[12];
-    pos += Decoder.ReadSInt15(pos, &field.bound);
-    pos += Decoder.ReadSInt15(pos, &field.bound);
-    pos += Decoder.ReadSInt15(pos, &field.bound);
-    pos += Decoder.ReadSInt15(pos, &field.bound);
-    pos += Decoder.ReadUInt15(pos, &field.contourCount);
-    if (field.contourCount)
+    pos += Decoder.ReadSInt15(pos, &bound);
+    pos += Decoder.ReadSInt15(pos, &bound);
+    pos += Decoder.ReadSInt15(pos, &bound);
+    pos += Decoder.ReadSInt15(pos, &bound);
+    pos += Decoder.ReadUInt15(pos, &contourCount);
+    if (contourCount)
     {
         const UByte *const *pages = Decoder.Data->GetBlocks();
         do
         {
-            --field.contourCount;
+            --contourCount;
             pos += GFx_SkipSInt15(pages[pos >> ContainerType::BlockShift][pos & ContainerType::BlockMask]);
             pos += GFx_SkipSInt15(pages[pos >> ContainerType::BlockShift][pos & ContainerType::BlockMask]);
             pos += Decoder.ReadUInt30(pos, &value);
@@ -123,7 +124,7 @@ UInt GFxFontCompactor::navigateToEndGlyph(UInt pos) const
                 while (value--)
                     pos += Decoder.ReadRawEdge(pos, rawEdge);
             }
-        } while (field.contourCount);
+        } while (contourCount);
     }
     return pos;
 }
@@ -186,14 +187,6 @@ void GFxFontCompactor::SetAdvance(UInt glyphIndex, SInt16 advance)
 // FUNCTION: 0x009D79A0 GPodBVector<unsigned char,12>::allocateBlock
 
 // FUNCTION: 0x009D7A10 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::UpdateUInt32Fixlen
-template <class ContainerType> void GFxPathDataEncoder<ContainerType>::UpdateUInt32Fixlen(UInt pos, UInt32 v)
-{
-    (*Data)[pos] = UByte(v);
-    (*Data)[pos + 1] = UByte(v >> 8);
-    (*Data)[pos + 2] = UByte(v >> 16);
-    (*Data)[pos + 3] = UByte(v >> 24);
-}
-
 // FUNCTION: 0x009D7AA0 GAlg::QuickSort<GPodBVector<GFxFontCompactor::KerningPairType,6>,bool (__cdecl*)(GFxFontCompactor::KerningPairType const &,GFxFontCompactor::KerningPairType const &)>
 // The contour and glyph key hashes have the same layout; the linker keeps
 // one add for both.
@@ -283,245 +276,26 @@ GFxFontCompactor::~GFxFontCompactor() throw()
 
 // FUNCTION: 0x009D8820 GPodBVector<unsigned char,12>::add
 
-// FUNCTION: 0x009D8860
-template <class ContainerType> void GFxPathDataEncoder<ContainerType>::WriteUInt16fixlen(UInt value)
-{
-    Data->add(static_cast<UByte>(value));
-    Data->add(static_cast<UByte>(value >> 8));
-}
+// FUNCTION: 0x009D8860 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteUInt16fixlen
 
-// FUNCTION: 0x009D88D0
-template <class ContainerType> void GFxPathDataEncoder<ContainerType>::WriteUInt32fixlen(UInt32 value)
-{
-    Data->add(static_cast<UByte>(value));
-    Data->add(static_cast<UByte>(value >> 8));
-    Data->add(static_cast<UByte>(value >> 16));
-    Data->add(static_cast<UByte>(value >> 24));
-}
+// FUNCTION: 0x009D88D0 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteUInt32fixlen
 
-// FUNCTION: 0x009D89B0
-template <class ContainerType> void GFxPathDataEncoder<ContainerType>::WriteSInt16fixlen(SInt value)
-{
-    Data->add(static_cast<UByte>(value));
-    Data->add(static_cast<UByte>(value >> 8));
-}
+// FUNCTION: 0x009D89B0 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteSInt16fixlen
 
 // Writes an unsigned value of up to 15 bits in one or two bytes.
-// FUNCTION: 0x009D8A20
-template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteUInt15(UInt value)
-{
-    if (value <= 0x7f)
-    {
-        Data->add(static_cast<UByte>(value << 1));
-        return 1;
-    }
-    Data->add(static_cast<UByte>((value << 1) | 1));
-    Data->add(static_cast<UByte>(value >> 7));
-    return 2;
-}
+// FUNCTION: 0x009D8A20 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteUInt15
 
-// FUNCTION: 0x009D8AD0
-template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteUInt30(UInt value)
-{
-    if (value <= 0x3f)
-    {
-        Data->add(static_cast<UByte>(value << 2));
-        return 1;
-    }
-    if (value <= 0x3fff)
-    {
-        Data->add(static_cast<UByte>((value << 2) | 1));
-        Data->add(static_cast<UByte>(value >> 6));
-        return 2;
-    }
-    if (value <= 0x3fffff)
-    {
-        Data->push_back(static_cast<UByte>((value << 2) | 2));
-        Data->push_back(static_cast<UByte>(value >> 6));
-        Data->push_back(static_cast<UByte>(value >> 14));
-        return 3;
-    }
-    Data->push_back(static_cast<UByte>((value << 2) | 3));
-    Data->push_back(static_cast<UByte>(value >> 6));
-    Data->push_back(static_cast<UByte>(value >> 14));
-    Data->push_back(static_cast<UByte>(value >> 22));
-    return 4;
-}
+// FUNCTION: 0x009D8AD0 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteUInt30
 
-// FUNCTION: 0x009D8C50
-template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteSInt30(SInt value)
-{
-    if (static_cast<UInt>(value) + 64 <= 127)
-    {
-        Data->add(static_cast<UByte>(static_cast<UInt>(value) << 1));
-        return 1;
-    }
-    Data->add(static_cast<UByte>((static_cast<UInt>(value) << 1) | 1));
-    Data->add(static_cast<UByte>(value >> 7));
-    return 2;
-}
+// FUNCTION: 0x009D8C50 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteSInt30
 
-// FUNCTION: 0x009D8D00
-template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteHLine(SInt value)
-{
-    if (static_cast<UInt>(value) + 0x800 <= 0xfff)
-    {
-        Data->add(static_cast<UByte>((static_cast<UInt>(value) << 4) | 0));
-        Data->add(static_cast<UByte>(value >> 4));
-        return 2;
-    }
-    Data->add(static_cast<UByte>((static_cast<UInt>(value) << 4) | 1));
-    Data->add(static_cast<UByte>(value >> 4));
-    Data->add(static_cast<UByte>(value >> 12));
-    return 3;
-}
+// FUNCTION: 0x009D8D00 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteHLine
 
-// FUNCTION: 0x009D8E20
-template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteVLine(SInt value)
-{
-    if (static_cast<UInt>(value) + 0x800 <= 0xfff)
-    {
-        Data->add(static_cast<UByte>((static_cast<UInt>(value) << 4) | 2));
-        Data->add(static_cast<UByte>(value >> 4));
-        return 2;
-    }
-    Data->add(static_cast<UByte>((static_cast<UInt>(value) << 4) | 3));
-    Data->add(static_cast<UByte>(value >> 4));
-    Data->add(static_cast<UByte>(value >> 12));
-    return 3;
-}
+// FUNCTION: 0x009D8E20 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteVLine
 
-// FUNCTION: 0x009D8F50
-template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteLine(SInt x, SInt y)
-{
-    if (static_cast<UInt>(x) + 32 <= 63 && static_cast<UInt>(y) + 32 <= 63)
-    {
-        Data->push_back(static_cast<UByte>((static_cast<UInt>(x) << 4) | 4));
-        Data->push_back(static_cast<UByte>(((x >> 4) & 3) | (static_cast<UInt>(y) << 2)));
-        return 2;
-    }
-    if (static_cast<UInt>(x) + 512 <= 1023 && static_cast<UInt>(y) + 512 <= 1023)
-    {
-        Data->push_back(static_cast<UByte>((static_cast<UInt>(x) << 4) | 5));
-        Data->push_back(static_cast<UByte>(((x >> 4) & 63) | (static_cast<UInt>(y) << 6)));
-        Data->push_back(static_cast<UByte>(y >> 2));
-        return 3;
-    }
-    if (static_cast<UInt>(x) + 8192 <= 16383 && static_cast<UInt>(y) + 8192 <= 16383)
-    {
-        Data->push_back(static_cast<UByte>((static_cast<UInt>(x) << 4) | 6));
-        Data->push_back(static_cast<UByte>(x >> 4));
-        Data->push_back(static_cast<UByte>(((x >> 12) & 3) | (static_cast<UInt>(y) << 2)));
-        Data->push_back(static_cast<UByte>(y >> 6));
-        return 4;
-    }
-    Data->add(static_cast<UByte>((static_cast<UInt>(x) << 4) | 7));
-    Data->add(static_cast<UByte>(x >> 4));
-    Data->add(static_cast<UByte>(((x >> 12) & 63) | (static_cast<UInt>(y) << 6)));
-    Data->add(static_cast<UByte>(y >> 2));
-    Data->add(static_cast<UByte>(y >> 10));
-    return 5;
-}
+// FUNCTION: 0x009D8F50 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteLine
 
-// FUNCTION: 0x009D91E0
-template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteQuad(SInt cx, SInt cy, SInt ax, SInt ay)
-{
-    SInt minV = cx, maxV = cx;
-    if (cy < minV)
-        minV = cy;
-    if (cy > maxV)
-        maxV = cy;
-    if (ax < minV)
-        minV = ax;
-    if (ax > maxV)
-        maxV = ax;
-    if (ay < minV)
-        minV = ay;
-    if (ay > maxV)
-        maxV = ay;
-
-    if (minV >= -16 && maxV <= 15)
-    {
-        Data->add(UByte(8 | (cx << 4)));
-        Data->add(UByte(((((cx >> 4) & 1) | (cy << 1)) & 63) | (ax << 6)));
-        Data->add(UByte(((ax >> 2) & 7) | (ay << 3)));
-        return 3;
-    }
-    if (minV >= -64 && maxV <= 63)
-    {
-        Data->add(UByte(9 | (cx << 4)));
-        Data->add(UByte(((cx >> 4) & 7) | (cy << 3)));
-        Data->add(UByte(((cy >> 5) & 3) | (ax << 2)));
-        Data->add(UByte(((ax >> 6) & 1) | (ay << 1)));
-        return 4;
-    }
-    if (minV >= -256 && maxV <= 255)
-    {
-        Data->add(UByte(10 | (cx << 4)));
-        Data->add(UByte(((cx >> 4) & 31) | (cy << 5)));
-        Data->add(UByte(((cy >> 3) & 63) | (ax << 6)));
-        Data->add(UByte(((ax >> 2) & 127) | (ay << 7)));
-        Data->add(UByte(ay >> 1));
-        return 5;
-    }
-    if (minV >= -1024 && maxV <= 1023)
-    {
-        Data->add(UByte(11 | (cx << 4)));
-        Data->add(UByte(((cx >> 4) & 127) | (cy << 7)));
-        Data->add(UByte(cy >> 1));
-        Data->add(UByte(((cy >> 9) & 3) | (ax << 2)));
-        Data->add(UByte(((ax >> 6) & 31) | (ay << 5)));
-        Data->add(UByte(ay >> 3));
-        return 6;
-    }
-    if (minV >= -4096 && maxV <= 4095)
-    {
-        Data->add(UByte(12 | (cx << 4)));
-        Data->add(UByte(cx >> 4));
-        Data->add(UByte(((cx >> 12) & 1) | (cy << 1)));
-        Data->add(UByte(((cy >> 7) & 63) | (ax << 6)));
-        Data->add(UByte(ax >> 2));
-        Data->add(UByte(((ax >> 10) & 7) | (ay << 3)));
-        Data->add(UByte(ay >> 5));
-        return 7;
-    }
-    if (minV >= -16384 && maxV <= 16383)
-    {
-        Data->add(UByte(13 | (cx << 4)));
-        Data->add(UByte(cx >> 4));
-        Data->add(UByte(((cx >> 12) & 7) | (cy << 3)));
-        Data->add(UByte(cy >> 5));
-        Data->add(UByte(((cy >> 13) & 3) | (ax << 2)));
-        Data->add(UByte(ax >> 6));
-        Data->add(UByte(((ax >> 14) & 1) | (ay << 1)));
-        Data->add(UByte(ay >> 7));
-        return 8;
-    }
-    if (minV >= -65536 && maxV <= 65535)
-    {
-        Data->add(UByte(14 | (cx << 4)));
-        Data->add(UByte(cx >> 4));
-        Data->add(UByte(((cx >> 12) & 31) | (cy << 5)));
-        Data->add(UByte(cy >> 3));
-        Data->add(UByte(((cy >> 11) & 63) | (ax << 6)));
-        Data->add(UByte(ax >> 2));
-        Data->add(UByte(((ax >> 10) & 127) | (ay << 7)));
-        Data->add(UByte(ay >> 1));
-        Data->add(UByte(ay >> 9));
-        return 9;
-    }
-    Data->add(UByte(15 | (cx << 4)));
-    Data->add(UByte(cx >> 4));
-    Data->add(UByte(((cx >> 12) & 127) | (cy << 7)));
-    Data->add(UByte(cy >> 1));
-    Data->add(UByte(cy >> 9));
-    Data->add(UByte(((cy >> 17) & 3) | (ax << 2)));
-    Data->add(UByte(ax >> 6));
-    Data->add(UByte(((ax >> 14) & 31) | (ay << 5)));
-    Data->add(UByte(ay >> 3));
-    Data->add(UByte(ay >> 11));
-    return 10;
-}
+// FUNCTION: 0x009D91E0 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::WriteQuad
 
 // Normalizes the most recently added glyph contour in GFxFontCompactor.
 // FUNCTION: 0x009D9AC0

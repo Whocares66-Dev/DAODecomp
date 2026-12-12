@@ -26,8 +26,8 @@ class EndpointAddress : public Serializable
         port = other.port;
         return *this;
     }
-    virtual int vf04(void *output); // 0x0041CD10
-    virtual int vf08(void *input);  // 0x0041CD40
+    virtual int Serialize(TagArchive *archive);   // 0x0041CD10
+    virtual int Deserialize(TagArchive *archive); // 0x0041CD40
 
     unsigned address;
     unsigned short port;

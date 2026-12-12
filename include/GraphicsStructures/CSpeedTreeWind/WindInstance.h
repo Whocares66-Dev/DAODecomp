@@ -38,14 +38,10 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     struct Oscillation
     {
         float phase;
-        FixedArray<unsigned> angles;
+        FixedArray<float> angles;
         inline ~Oscillation();
         Oscillation() : phase(0.0f), angles(0)
         {
-        }
-        FixedArray<float> &Values()
-        {
-            return *(FixedArray<float> *)&angles;
         }
         void Fill(OscillationParameters *, float, float);
     };
@@ -54,11 +50,11 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     virtual float GetStrength();
     virtual void GetSmoothedOscillationValues(float *);
     virtual unsigned int GetWindMatrixCount(); // 0x00866CA0
-    virtual void *GetWindMatrix(unsigned);
+    virtual Math::Matrix4x4fUA *GetWindMatrix(unsigned);
     virtual unsigned int GetLeafAngleMatrixCount(); // 0x0086E100
-    virtual void *GetLeafAngleMatrix(unsigned);
+    virtual Math::Matrix4x4fUA *GetLeafAngleMatrix(unsigned);
     virtual bool GetRustleAngles(FixedArray<float> *);
-    virtual bool GetRockAngles(void *);
+    virtual bool GetRockAngles(FixedArray<float> *);
     virtual float GetElapsedTime();
     virtual void *GetOwnerParameters();
     void SetMatrixAndLeafAngleCounts(int, int);

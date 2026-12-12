@@ -15,7 +15,7 @@ class EC::Cutscene::Actor::ActionLinkToActor : public EC::Cutscene::Actor::Actio
     virtual ~ActionLinkToActor();
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
-    virtual void CollectDependencies(void *actorList);
+    virtual void CollectDependencies(Core::ListQueue<Actor *> &actorList);
     void Unlink();
 
   private:

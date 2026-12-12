@@ -107,12 +107,9 @@ namespace EC
 {
 class ChunkManager;
 }
-// The team map of an object type: Map<int,?> (GetTeam 0x0066E3D0 passes
-// GetTeamMapForType's result to Map<int,?>::FindValue 0x005D0AB0); each value
-// is a team's vector of objects (Core::MapEraseDeleteVector<int,?> 0x00680DE0
-// deletes it). The members are an ECDynArray<void*> (RemoveObjectFromTeam
-// 0x00687A8F calls ECDynArray<void*>::RemoveValue 0x004E9640 on one).
-typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
+// Each team stores object IDs. ScriptCommand::GETTEAM (0x0066E570) passes
+// GetTeam's result to ScriptArray's object-array constructor.
+typedef Map<int, ECBase::ECDynArray<unsigned int> *> TeamMap;
 
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject
 {
@@ -226,7 +223,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     IRoomLayout *GetRoomByIndex(int index);   // 0x0067B3F0
     unsigned int GetRoomCount();              // 0x0067B4B0
     int GetRoomIdAt(const Math::Vector4f *point);             // 0x0067B3D0
-    void *GetTeam(int teamId, int teamType);  // 0x0066E3D0
+    ECBase::ECDynArray<unsigned int> *GetTeam(int teamId, int teamType); // 0x0066E3D0
     // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 9
     // 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070, slot 17 0x00695360)
     unsigned char GetObjectType(); // 0x006898D0

@@ -9,7 +9,7 @@ namespace Cutscene
 class Actor::ActionPlayMovie : public Actor::Action
 {
   public:
-    ActionPlayMovie(Gff4::StructReader *reader, void *actor);
+    ActionPlayMovie(Gff4::StructReader *reader, Actor *actor);
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
     virtual void Stop();

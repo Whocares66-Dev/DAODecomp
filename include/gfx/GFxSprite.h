@@ -305,7 +305,7 @@ class GFxSprite : public GFxASCharacter
     {
         return &ASEnvironment;
     }
-    GASObject *CreateASObject(); // 0x0096CFA0: the movie clip object, built on first use
+    GASMovieClipObject *CreateASObject(); // 0x0096CFA0: the movie clip object, built on first use
     GASObject *GetASObject();    // slots 53 and 54 hold the one body (0x0096D010)
     GASObject *GetASObject() const;
     GINLINE GASMovieClipObject *GetMovieClipObject()
@@ -407,10 +407,9 @@ class GFxSprite : public GFxASCharacter
     };
 
     GFxCharacter *AddDisplayObject(const GFxCharPosInfo &pos, const GASString &name,
-                                   const GTL::garray<GFxSwfEvent *> &eventHandlers,
-                                   const GASObjectInterface *pinitSource, bool replaceIfDepthIsOccupied,
-                                   UInt createFrame = GFC_MAX_UINT, bool placeObject = false,
-                                   GFxCharacterCreateInfo *pcharCreateOverride = 0,
+                                   const GTL::garray<GFxSwfEvent *> &eventHandlers, GASObjectInterface *pinitSource,
+                                   bool replaceIfDepthIsOccupied, UInt createFrame = GFC_MAX_UINT,
+                                   bool placeObject = false, GFxCharacterCreateInfo *pcharCreateOverride = 0,
                                    GFxASCharacter *origChar = 0); // 0x0096D730
 
     void MoveDisplayObject(const GFxCharPosInfo &pos);
@@ -431,7 +430,7 @@ class GFxSprite : public GFxASCharacter
 
     GFxResourceId GetIdAtDepth(int depth);
 
-    void ExecuteImportedInitActions(GFxMovieDef *psourceMovie);
+    void ExecuteImportedInitActions(GFxMovieDefImpl *psourceMovie);
 
     void AddActionBuffer(GASActionBuffer *a, GFxActionPriority::Priority prio = GFxActionPriority::AP_Frame);
 

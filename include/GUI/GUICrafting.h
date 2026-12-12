@@ -1,7 +1,5 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GUI::GUICrafting. Drafted by tools/gen_headers.py from the matched files;
-// offsets checked below.
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/InternalStorage.h"
@@ -9,22 +7,15 @@
 #include "SmartData/ObserverNotification.h"
 #include "GUI/GUIScene.h"
 #include "ECBase/ECDynArray.h"
-#include <stddef.h>
 #include "GUI/Recipe.h"
-namespace Messages
-{
-class ClassInfo;
-}
-namespace GUI
-{
-class Recipe;
-}
+
 class CountIngredientsMessage;
 class CraftItemMessage;
 
 namespace GUI
 {
-class GUICrafting : public GUI::GUIScene
+// Allocated size 0xEC (0x00727C34).
+class GUICrafting : public GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
@@ -53,7 +44,7 @@ class GUICrafting : public GUI::GUIScene
 
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        GUICrafting_data; // +0xC0
+        skill; // +0xC0
     // the recipes OnShow 0x007276E0 builds from the crafting table (push_back),
     // DestroyAll in Close 0x00727BF0 and ~GUICrafting 0x00727470; named "Recipes"
     // by the constructor 0x00727E20
@@ -61,10 +52,6 @@ class GUICrafting : public GUI::GUIScene
                          SmartData::InternalStorage, SmartData::ObserverNotification>
         recipes; // +0xD0
 
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
-    // sources use the library-named HandleMessage_<Message> members.
-  public:
     bool HandleMessage(const ::CountIngredientsMessage &message);
     bool HandleMessage(const ::CraftItemMessage &message);
 };

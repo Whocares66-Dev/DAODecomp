@@ -7,7 +7,6 @@
 #include "Math/VectorUA4f.h"
 #include <xutility>
 #include "Math/Vector3.h"
-#include "Math/Float4.h"
 #include "Quaternion.h"
 #include "Graphics/SceneContainers.h"
 #include "Core/ListQueue.h"
@@ -113,7 +112,7 @@ class ISceneInstance
     int pad4[3];
     unsigned char drawEnabled, drawOnce;
     char pad12[2];
-    ECBase::ECDynArray<Math::Float4> fogParameters;
+    ECBase::ECDynArray<Math::VectorUA4f> fogParameters;
     // The 0x10-byte block GetWaterFogParameters hands out; UpdateSky sets its first two floats from the z and w of
     // the atmosphere's +0x110 vector.
     struct WaterFogParameters
@@ -128,7 +127,7 @@ class ISceneInstance
         }
     };
     WaterFogParameters waterFogParameters; // +0x24
-    ECBase::ECDynArray<Math::Float4> skyParameters, cloudParameters;
+    ECBase::ECDynArray<Math::VectorUA4f> skyParameters, cloudParameters;
     ECBase::ECDynArray<ISceneSubManager *> field54;
     EC::ChunkManager *layout;
     IRoomLayout *focusObject;

@@ -2412,7 +2412,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::ShowCraftingGUIMessage &mess
     if (crafting != 0)
     {
         unsigned int skillId = message.craftingSkillId;
-        crafting->GUICrafting_data.Set(skillId);
+        crafting->skill.Set(skillId);
         if (!crafting->shown)
         {
             HandleMessage(SetFullScreenGUIMessage(L"Crafting"));
@@ -4448,6 +4448,37 @@ MapWithDescriptor DAT_00c338f0((LocString()));
 // FUNCTION: 0x00AD0500 `dynamic initializer for 'DAT_00c338b8''
 
 // FUNCTION: 0x00AD0530 `dynamic initializer for 'DAT_00c338f0''
+
+// FUNCTION: 0x00AD64E0 `GUI::InvokeCallbackMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD64F0 `GUI::ShowInventoryGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6500 `GUI::HideInventoryGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6510 `GUI::ShowJournalGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6520 `GUI::HideJournalGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6530 `GUI::ShowConversationGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6540 `GUI::HideConversationGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6550 `GUI::ShowCharGenGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6560 `GUI::HideCharGenGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6570 `GUI::ShowContainerGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6580 `GUI::HideContainerGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6590 `GUI::UpdateFloatyLayerStageSizeMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD65A0 `GUI::GoToQuestMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD65B0 `GUI::GoToCodexMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD65C0 `GUI::GoToJournalPRCTabMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD65D0 `GUI::GoToItemMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD65E0 `GUI::GoToLevelUpMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD65F0 `GUI::GoToGuiWithFollowerMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6610 `GUI::GoToForumsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6620 `GUI::GoToOnlineProfileMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6630 `GUI::GoToForgotPasswordMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6640 `GUI::ShowDialogBoxMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6650 `GUI::ShowItemSplitDialogMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6660 `GUI::TestSoundSetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6670 `GUI::StartDraggingMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6680 `GUI::StopDraggingMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6760 `GUI::ForceInventoryRefreshMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD67A0 `GUI::DragonAgeGUISystem::UpdateSharedMapCreatures'::`2'::`dynamic atexit destructor for 's_creatureFlags''
+// FUNCTION: 0x00AD67B0 `GUI::DragonAgeGUISystem::UpdateSharedMapCreatures'::`2'::`dynamic atexit destructor for 's_creatureIds''
+// FUNCTION: 0x00AD67C0 `GUI::DragonAgeGUISystem::UpdateSharedMapCreatures'::`2'::`dynamic atexit destructor for 's_creaturePositions''
 
 // FUNCTION: 0x00AD67D0 `dynamic atexit destructor for 'DAT_00c33848''
 

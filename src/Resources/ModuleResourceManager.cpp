@@ -23,8 +23,6 @@
 #include "SoundManager.h"
 #include "GUI/ScaleformManager.h"
 
-class RIMTree;
-
 extern ECBase::ECString g_emptyString;
 
 extern CRules *g_rules;

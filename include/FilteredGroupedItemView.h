@@ -44,7 +44,6 @@ class FilteredGroupedItemView : public SmartData::SmartObject
         Entry();                                 // 0x007F84A0: item 0xFFFFFFFF, groupSize 0, ability 0
         Entry(unsigned int item, int groupSize); // 0x007F8800, ret 8
         Entry(const Entry &other);               // 0x007F8640, ret 4
-        Entry &operator=(const Entry &other);    // 0x007F89E0, ret 4, returns this
         // (implicit) virtual ~Entry();  // override slot 4, scalar deleting
         // destructor 0x007F8620; ~Entry 0x007F8540
 

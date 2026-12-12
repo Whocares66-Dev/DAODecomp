@@ -52,13 +52,14 @@ class FxQuat
 
     __forceinline FxQuat &operator*=(const FxQuat &other)
     {
+        const FxQuat rhs = other;
         const float oldW = w;
         const float oldX = x;
         const float oldY = y;
-        w = oldW * other.w - oldX * other.x - oldY * other.y - z * other.z;
-        x = oldW * other.x + oldX * other.w + oldY * other.z - z * other.y;
-        y = oldW * other.y - oldX * other.z + oldY * other.w + z * other.x;
-        z = oldW * other.z + oldX * other.y - oldY * other.x + z * other.w;
+        w = oldW * rhs.w - oldX * rhs.x - oldY * rhs.y - z * rhs.z;
+        x = oldW * rhs.x + oldX * rhs.w + oldY * rhs.z - z * rhs.y;
+        y = oldW * rhs.y - oldX * rhs.z + oldY * rhs.w + z * rhs.x;
+        z = oldW * rhs.z + oldX * rhs.y - oldY * rhs.x + z * rhs.w;
         return *this;
     }
 

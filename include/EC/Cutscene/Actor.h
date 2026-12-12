@@ -10,6 +10,7 @@
 #include <vector>
 #include <xmmintrin.h>
 
+#include "Core/ListQueue.h"
 #include "Gff4/StructReader.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -153,7 +154,7 @@ class __declspec(align(16)) Actor
     void ApplyFollowerAniHack();                // 0x007E33C0
     bool Bind();                                // 0x007E36B0
     void ClearUnmaskedSlots(CAppearance *appearance);  // 0x007CD1C0
-    void CollectDependencies(void *list);       // 0x007D7180
+    void CollectDependencies(Core::ListQueue<Actor *> &list); // 0x007D7180
     void CollectStepTimes(float prev, float time,
                           std::vector<float> &outTimes);                // 0x007D8B00
     Action *CreateAction(Gff4::StructReader *reader);                   // 0x007DDAA0

@@ -16,38 +16,6 @@
 #include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GFxString.h"
 
-static const unsigned char g_gfxEdgeTypeBits[16] = {1, 2, 1, 2, 1, 2, 3, 4, 2, 3, 4, 5, 6, 7, 8, 9};
-
-template <class ContainerType> inline UInt GFxPathDataDecoder<ContainerType>::ReadSInt15(UInt offset, SInt *out) const
-{
-    SInt low = SByte((*Data)[offset]);
-    if (!(low & 1))
-    {
-        *out = low >> 1;
-        return 1;
-    }
-    *out = (SByte((*Data)[offset + 1]) << 7) | ((low >> 1) & 0x7f);
-    return 2;
-}
-
-template <class ContainerType> inline UInt GFxPathDataDecoder<ContainerType>::ReadUInt15(UInt pos, UInt *value) const
-{
-    UInt first = (*Data)[pos];
-    if (!(first & 1))
-    {
-        *value = first >> 1;
-        return 1;
-    }
-    *value = ((*Data)[pos + 1] << 7) | (first >> 1);
-    return 2;
-}
-
-template <class ContainerType> inline Float GFxCompactedFont<ContainerType>::GetAdvance(UInt glyphIndex) const
-{
-    UInt pos = GlyphTableOffset + glyphIndex * 8 + 2;
-    return Float(UInt(Decoder.ReadSInt16fixlen(pos)));
-}
-
 // Shared ICF stub folded to 0x0042F950.
 // FUNCTION: 0x0042F950
 UInt GFxFontDataCompactedSwf::GetGlyphShapeCount() const
@@ -87,26 +55,6 @@ static inline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize)
 
 // FUNCTION: 0x0095DEE0 GFxPathDataDecoder<GPodBVector<unsigned char,12> >::ReadUInt30
 // FUNCTION: 0x0095E000 GFxCompactedFont<GPodBVector<unsigned char,12> >::GlyphReader::NextContour
-template <class ContainerType> void GFxCompactedFont<ContainerType>::GlyphReader::NextContour()
-{
-    if (contours)
-    {
-        pos += PathDecoder.ReadSInt15(pos, &x);
-        pos += PathDecoder.ReadSInt15(pos, &y);
-        pos += PathDecoder.ReadUInt30(pos, &edges);
-        edgePos = pos;
-        inlineEdges = true;
-        if (edges & 1)
-        {
-            UInt offset = edges >> 1;
-            edgePos = offset;
-            edgePos += PathDecoder.ReadUInt30(offset, &edges);
-            inlineEdges = false;
-        }
-        edges >>= 1;
-    }
-}
-
 // FUNCTION: 0x0095E070 GFxPathDataDecoder<GPodVector<unsigned char> >::ReadUInt30
 
 // FUNCTION: 0x0095E110 GFxCompactedFont<GPodVector<unsigned char> >::GlyphReader::NextContour
@@ -114,18 +62,6 @@ template <class ContainerType> void GFxCompactedFont<ContainerType>::GlyphReader
 // FUNCTION: 0x0095E1D0 GFxPathDataDecoder<GPodBVector<unsigned char,12> >::ReadUInt15
 
 // FUNCTION: 0x0095E230 GFxPathDataDecoder<GPodBVector<unsigned char,12> >::ReadRawEdge
-template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadRawEdge(UInt pos, UByte *out) const
-{
-    UByte *begin = out;
-    *begin++ = (*Data)[pos];
-    UInt count = g_gfxEdgeTypeBits[begin[-1] & 15];
-    ++pos;
-    ++out;
-    for (UInt i = 0; i < count; ++i)
-        *out++ = (*Data)[pos++];
-    return count + 1;
-}
-
 // FUNCTION: 0x0095E2B0 GFxPathDataDecoder<GPodVector<unsigned char> >::ReadRawEdge
 
 // FUNCTION: 0x0095E300 std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::operator=
@@ -454,29 +390,6 @@ GFxResourceKey GFxFontResource::CreateFontResourceKey(const char *nameArg, UInt 
 
 // Binary search of the glyph table (8-byte records sorted by character code).
 // FUNCTION: 0x0095EC40 GFxCompactedFont<GPodBVector<unsigned char,12> >::GetGlyphIndex
-template <class ContainerType> SInt GFxCompactedFont<ContainerType>::GetGlyphIndex(UInt16 code) const
-{
-    SInt high = NumGlyphs - 1;
-    SInt low = 0;
-    if (high >= 0)
-    {
-        UInt table = GlyphTableOffset;
-        do
-        {
-            SInt mid = (high + low) / 2;
-            UInt pos = table + mid * 8;
-            UInt value = ((*Decoder.Data)[pos + 1] << 8) | (*Decoder.Data)[pos];
-            if (code == value)
-                return mid;
-            if (code < value)
-                high = mid - 1;
-            else
-                low = mid + 1;
-        } while (low <= high);
-    }
-    return -1;
-}
-
 // FUNCTION: 0x0095ECE0 GFxCompactedFont<GPodBVector<unsigned char,12> >::GetAdvance
 
 // FUNCTION: 0x0095ED40 GFxCompactedFont<GPodBVector<unsigned char,12> >::GetKerningAdjustment
@@ -486,177 +399,14 @@ template <class ContainerType> SInt GFxCompactedFont<ContainerType>::GetGlyphInd
 // Binary search of the sorted 6-byte kerning records (char1, char2, adjustment)
 // of a compacted font.
 // FUNCTION: 0x0095EEF0 GFxCompactedFont<GPodVector<unsigned char> >::GetKerningAdjustment
-template <class ContainerType>
-Float GFxCompactedFont<ContainerType>::GetKerningAdjustment(UInt lastCode, UInt thisCode) const
-{
-    int end = int(NumKerningPairs) - 1;
-    int beg = 0;
-    while (beg <= end)
-    {
-        int mid = (end + beg) / 2;
-        UInt pos = KerningTablePos + mid * (2 + 2 + 2);
-        UInt char1 = Decoder.ReadUInt16fixlen(pos);
-        UInt char2 = Decoder.ReadUInt16fixlen(pos + 2);
-        if (char1 == lastCode && char2 == thisCode)
-        {
-            return Float(Decoder.ReadSInt16fixlen(pos + 4));
-        }
-        else
-        {
-            bool pairLess = (lastCode != char1) ? (lastCode < char1) : (thisCode < char2);
-            if (pairLess)
-                end = mid - 1;
-            else
-                beg = mid + 1;
-        }
-    }
-    return 0;
-}
-
 // FUNCTION: 0x0095EFC0 GAlg::QuickSort<std::garray<GFxCharRange>,GFxCharRangeLess>
 
 // FUNCTION: 0x0095F1A0 GFxCompactedFont<GPodBVector<unsigned char,12> >::GlyphReader::ReadBounds
-template <class ContainerType> void GFxCompactedFont<ContainerType>::GlyphReader::ReadBounds(UInt start)
-{
-    SInt value;
-    pos = start;
-    pos += PathDecoder.ReadSInt15(pos, &value);
-    x1 = SInt16(value);
-    pos += PathDecoder.ReadSInt15(pos, &value);
-    y1 = SInt16(value);
-    pos += PathDecoder.ReadSInt15(pos, &value);
-    x2 = SInt16(value);
-    pos += PathDecoder.ReadSInt15(pos, &value);
-    y2 = SInt16(value);
-}
-
 // FUNCTION: 0x0095F220 GFxCompactedFont<GPodVector<unsigned char> >::GlyphReader::ReadBounds
 
 // FUNCTION: 0x0095F310 GFxCompactedFont<GPodVector<unsigned char> >::GlyphReader::GetBounds
-template <class ContainerType> void GFxCompactedFont<ContainerType>::GlyphReader::GetBounds(GRectF *bounds) const
-{
-    Float values[4];
-    values[0] = Float(x1);
-    values[1] = Float(y1);
-    values[2] = Float(x2);
-    values[3] = Float(y2);
-    bounds->Left = values[0];
-    bounds->Top = values[1];
-    bounds->Right = values[2];
-    bounds->Bottom = values[3];
-}
-
 // FUNCTION: 0x0095F370 GFxCompactedFont<GPodVector<unsigned char> >::GlyphReader::ReadGlyph
-template <class ContainerType> inline void GFxCompactedFont<ContainerType>::GlyphReader::ReadGlyph(UInt start)
-{
-    ReadBounds(start);
-    pos += PathDecoder.ReadUInt15(pos, &contours);
-    NextContour();
-}
-
 // FUNCTION: 0x0095F3D0 GFxPathDataDecoder<GPodBVector<unsigned char,12> >::ReadEdge
-template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadEdge(UInt pos, SInt *out) const
-{
-    UByte bytes[10];
-    UInt length = ReadRawEdge(pos, bytes);
-    switch (bytes[0] & 15)
-    {
-    case 0:
-        out[0] = 0;
-        out[1] = (SByte(bytes[1]) << 4) | (bytes[0] >> 4);
-        break;
-    case 1:
-        out[0] = 0;
-        out[1] = ((SByte(bytes[2]) << 8) | bytes[1]) << 4 | (bytes[0] >> 4);
-        break;
-    case 2:
-        out[0] = 1;
-        out[1] = (SByte(bytes[1]) << 4) | (bytes[0] >> 4);
-        break;
-    case 3:
-        out[0] = 1;
-        out[1] = ((SByte(bytes[2]) << 8) | bytes[1]) << 4 | (bytes[0] >> 4);
-        break;
-    case 4:
-        out[0] = 2;
-        out[1] = (SByte(bytes[1] << 6) | (bytes[0] >> 2)) >> 2;
-        out[2] = SByte(bytes[1]) >> 2;
-        break;
-    case 5:
-        out[0] = 2;
-        out[1] = (SByte(bytes[1] << 2) << 2) | (bytes[0] >> 4);
-        out[2] = (bytes[1] >> 6) | (SByte(bytes[2]) << 2);
-        break;
-    case 6:
-        out[0] = 2;
-        out[1] = ((SByte(bytes[2] << 6) << 2) | bytes[1]) << 4 | (bytes[0] >> 4);
-        out[2] = (bytes[2] >> 2) | (SByte(bytes[3]) << 6);
-        break;
-    case 7:
-        out[1] = ((SByte(bytes[2] << 2) << 6) | bytes[1]) << 4 | (bytes[0] >> 4);
-        out[0] = 2;
-        out[2] = (((SByte(bytes[4]) << 8) | bytes[3]) << 2) | (bytes[2] >> 6);
-        break;
-    case 8:
-        out[1] = (SByte(bytes[1] << 7) | (bytes[0] >> 1)) >> 3;
-        out[2] = SByte(bytes[1] << 2) >> 3;
-        out[0] = 3;
-        out[3] = ((bytes[1] >> 3) | SByte(bytes[2] << 5)) >> 3;
-        out[4] = SByte(bytes[2]) >> 3;
-        break;
-    case 9:
-        out[1] = (SByte(bytes[1] << 5) | (bytes[0] >> 3)) >> 1;
-        out[2] = ((bytes[1] >> 2) | SByte(bytes[2] << 6)) >> 1;
-        out[0] = 3;
-        out[3] = ((bytes[2] >> 1) | SByte(bytes[3] << 7)) >> 1;
-        out[4] = SByte(bytes[3]) >> 1;
-        break;
-    case 10:
-        out[0] = 3;
-        out[1] = (SByte(bytes[1] << 3) << 1) | (bytes[0] >> 4);
-        out[2] = (SByte(bytes[2] << 2) << 1) | (bytes[1] >> 5);
-        out[3] = (SByte(bytes[3] << 1) << 1) | (bytes[2] >> 6);
-        out[4] = (bytes[3] >> 7) | (SByte(bytes[4]) << 1);
-        break;
-    case 11:
-        out[0] = 3;
-        out[1] = (SByte(bytes[1] << 1) << 3) | (bytes[0] >> 4);
-        out[2] = ((SByte(bytes[3] << 6) << 2) | bytes[2]) << 1 | (bytes[1] >> 7);
-        out[3] = (SByte(bytes[4] << 3) << 3) | (bytes[3] >> 2);
-        out[4] = (bytes[4] >> 5) | (SByte(bytes[5]) << 3);
-        break;
-    case 12:
-        out[0] = 3;
-        out[1] = ((SByte(bytes[2] << 7) << 1) | bytes[1]) << 4 | (bytes[0] >> 4);
-        out[2] = (SByte(bytes[3] << 2) << 5) | (bytes[2] >> 1);
-        out[3] = ((SByte(bytes[5] << 5) << 3) | bytes[4]) << 2 | (bytes[3] >> 6);
-        out[4] = (bytes[5] >> 3) | (SByte(bytes[6]) << 5);
-        break;
-    case 13:
-        out[0] = 3;
-        out[1] = ((SByte(bytes[2] << 5) << 3) | bytes[1]) << 4 | (bytes[0] >> 4);
-        out[2] = ((SByte(bytes[4] << 6) << 2) | bytes[3]) << 5 | (bytes[2] >> 3);
-        out[3] = ((SByte(bytes[6] << 7) << 1) | bytes[5]) << 6 | (bytes[4] >> 2);
-        out[4] = (bytes[6] >> 1) | (SByte(bytes[7]) << 7);
-        break;
-    case 14:
-        out[0] = 3;
-        out[1] = ((SByte(bytes[2] << 3) << 5) | bytes[1]) << 4 | (bytes[0] >> 4);
-        out[2] = ((SByte(bytes[4] << 2) << 6) | bytes[3]) << 3 | (bytes[2] >> 5);
-        out[3] = ((SByte(bytes[6] << 1) << 7) | bytes[5]) << 2 | (bytes[4] >> 6);
-        out[4] = (((SByte(bytes[8]) << 8) | bytes[7]) << 1) | (bytes[6] >> 7);
-        break;
-    case 15:
-        out[0] = 3;
-        out[1] = ((SByte(bytes[2] << 1) << 7) | bytes[1]) << 4 | (bytes[0] >> 4);
-        out[2] = ((((SByte(bytes[5] << 6) << 2) | bytes[4]) << 8) | bytes[3]) << 1 | (bytes[2] >> 7);
-        out[3] = ((SByte(bytes[7] << 3) << 5) | bytes[6]) << 6 | (bytes[5] >> 2);
-        out[4] = (((SByte(bytes[9]) << 8) | bytes[8]) << 3) | (bytes[7] >> 5);
-        break;
-    }
-    return length;
-}
-
 // FUNCTION: 0x0095F9A0 GFxPathDataDecoder<GPodVector<unsigned char> >::ReadEdge
 
 // FUNCTION: 0x0095FF70 GFxTextureGlyph::operator=
@@ -791,118 +541,6 @@ GFxFontResource *GFxFontResource::CreateFontResource(const char *nameArg, UInt f
 // FUNCTION: 0x00960650 std::garray<GFxFontData::AdvanceEntry>::resize_impl
 
 // FUNCTION: 0x009606C0 GFxCompactedFont<GPodBVector<unsigned char,12> >::GetGlyphWidth
-template <class ContainerType> Float GFxCompactedFont<ContainerType>::GetGlyphWidth(UInt glyphIndex) const
-{
-    WidthBounds bounds = ReadWidthBounds(glyphIndex);
-    return Float(bounds.right - bounds.left);
-}
-
-template <class ContainerType> Float GFxCompactedFont<ContainerType>::GetGlyphHeight(UInt glyphIndex) const
-{
-    GlyphReader reader(Decoder.Data);
-    reader.ReadBounds(Decoder.ReadUInt32fixlen(GlyphTableOffset + glyphIndex * 8 + 4));
-    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
-        reader.y1 = reader.y2 = 0;
-    return Float(SInt(reader.y2) - SInt(reader.y1));
-}
-
-template <class ContainerType>
-void GFxCompactedFont<ContainerType>::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
-{
-    GlyphReader reader(Decoder.Data);
-    UInt pos = GlyphTableOffset + glyphIndex * 8;
-    UInt start = Decoder.ReadUInt32fixlen(pos + 4);
-    reader.ReadBounds(start);
-    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
-    {
-        // An empty glyph: its bounds are the advance (the 16-bit word at +2 of the glyph's table entry).
-        UInt low = pos + 2;
-        UInt high = low + 1;
-        reader.x1 = reader.y1 = reader.y2 = 0;
-        reader.x2 = ((*Decoder.Data)[high] << 8) | (*Decoder.Data)[low];
-    }
-    reader.GetBounds(prect);
-}
-
-template <class ContainerType>
-void GFxCompactedFont<ContainerType>::AcquirePath(UInt glyphIndex, GlyphReader *reader) const
-{
-    reader->ReadGlyph(Decoder.ReadUInt32fixlen(GlyphTableOffset + glyphIndex * 8 + 4));
-}
-
-template <class ContainerType> void GFxCompactedFont<ContainerType>::GlyphReader::ReadEdge(SInt *edge)
-{
-    edgePos += PathDecoder.ReadEdge(edgePos, edge);
-    switch (edge[0])
-    {
-    case 0:
-        x += edge[1];
-        edge[0] = 2;
-        edge[1] = x;
-        edge[2] = y;
-        break;
-    case 1:
-        y += edge[1];
-        edge[0] = 2;
-        edge[1] = x;
-        edge[2] = y;
-        break;
-    case 2:
-        x += edge[1];
-        y += edge[2];
-        edge[1] = x;
-        edge[2] = y;
-        break;
-    case 3:
-        x += edge[1];
-        y += edge[2];
-        edge[1] = x;
-        edge[2] = y;
-        x += edge[3];
-        y += edge[4];
-        edge[3] = x;
-        edge[4] = y;
-        break;
-    }
-    if (edges)
-        --edges;
-    if (!edges && inlineEdges)
-        pos = edgePos;
-}
-
-template <class ContainerType> UInt GFxCompactedFont<ContainerType>::AcquireFont(UInt startPos)
-{
-    if (Decoder.Data->size() < startPos + 15)
-        return 0;
-
-    UInt nameLen = 0;
-    while ((*Decoder.Data)[startPos + nameLen])
-        ++nameLen;
-    Name.allocate(nameLen + 1);
-    for (UInt i = 0; i < Name.size(); ++i)
-        Name[i] = (*Decoder.Data)[startPos + i];
-
-    UInt pos = startPos + Name.size();
-    Flags = Decoder.ReadUInt16fixlen(pos);
-    pos += 2;
-    NominalSize = Decoder.ReadUInt16fixlen(pos);
-    pos += 2;
-    Ascent = Float(Decoder.ReadSInt16fixlen(pos));
-    pos += 2;
-    Descent = Float(Decoder.ReadSInt16fixlen(pos));
-    pos += 2;
-    Leading = Float(Decoder.ReadSInt16fixlen(pos));
-    pos += 2;
-    NumGlyphs = Decoder.ReadUInt32fixlen(pos);
-    pos += 4;
-    pos += Decoder.ReadUInt32fixlen(pos) + 4;
-    GlyphTableOffset = pos;
-    pos += NumGlyphs * 8;
-    pos += Decoder.ReadUInt30(pos, &NumKerningPairs);
-    KerningTablePos = pos;
-    return pos + NumKerningPairs * 6 - startPos;
-}
-
 template <class FontT> static GRectF *ScaleGlyphBounds(const FontT *font, UInt glyphIndex, GRectF *prect)
 {
     if (glyphIndex != GFC_MAX_UINT && glyphIndex < font->CompactedFont.GetNumGlyphs())

@@ -1,16 +1,16 @@
-// The original translation unit of the object 0x005B3E30..0x005B4F70 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// XML stream parsing and vertex declarations (0x005B3AF0..0x005B4D80).
 
 #include "PCH/GraphicsPCH.h"
-#include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
 #include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
 #include "XML_Document_Node.h"
 #include "WideStringStream.h"
 #include "ECBase/ECString.h"
+#include "Math/Vector3.h"
+#include <d3d9.h>
 #include <istream>
+#include <utility>
 #include <vector>
 
 extern ECBase::ECString g_emptyString;
@@ -21,96 +21,87 @@ std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value)
 // FUNCTION: 0x005B3AF0
 int __cdecl GraphicsStructures::ParseVertexSemantic(ECBase::ECString *semanticName)
 {
-    ECBase::ECString *s = semanticName;
-    if (s->EqualsNoCase(L"POSITION"))
-        return 0;
-    if (s->EqualsNoCase(L"BLENDWEIGHT"))
-        return 1;
-    if (s->EqualsNoCase(L"BLENDINDICES"))
-        return 2;
-    if (s->EqualsNoCase(L"NORMAL"))
-        return 3;
-    if (s->EqualsNoCase(L"PSIZE"))
-        return 4;
-    if (s->EqualsNoCase(L"TEXCOORD"))
-        return 5;
-    if (s->EqualsNoCase(L"TANGENT"))
-        return 6;
-    if (s->EqualsNoCase(L"BINORMAL"))
-        return 7;
-    if (s->EqualsNoCase(L"TESSFACTOR"))
-        return 8;
-    if (s->EqualsNoCase(L"POSITIONT"))
-        return 9;
-    if (s->EqualsNoCase(L"COLOR"))
-        return 10;
-    if (s->EqualsNoCase(L"FOG"))
-        return 11;
-    if (s->EqualsNoCase(L"DEPTH"))
-        return 12;
-    char cVar1 = s->EqualsNoCase(L"SAMPLE");
-    return cVar1 != 0 ? 13 : -1;
+    if (semanticName->EqualsNoCase(L"POSITION"))
+        return D3DDECLUSAGE_POSITION;
+    if (semanticName->EqualsNoCase(L"BLENDWEIGHT"))
+        return D3DDECLUSAGE_BLENDWEIGHT;
+    if (semanticName->EqualsNoCase(L"BLENDINDICES"))
+        return D3DDECLUSAGE_BLENDINDICES;
+    if (semanticName->EqualsNoCase(L"NORMAL"))
+        return D3DDECLUSAGE_NORMAL;
+    if (semanticName->EqualsNoCase(L"PSIZE"))
+        return D3DDECLUSAGE_PSIZE;
+    if (semanticName->EqualsNoCase(L"TEXCOORD"))
+        return D3DDECLUSAGE_TEXCOORD;
+    if (semanticName->EqualsNoCase(L"TANGENT"))
+        return D3DDECLUSAGE_TANGENT;
+    if (semanticName->EqualsNoCase(L"BINORMAL"))
+        return D3DDECLUSAGE_BINORMAL;
+    if (semanticName->EqualsNoCase(L"TESSFACTOR"))
+        return D3DDECLUSAGE_TESSFACTOR;
+    if (semanticName->EqualsNoCase(L"POSITIONT"))
+        return D3DDECLUSAGE_POSITIONT;
+    if (semanticName->EqualsNoCase(L"COLOR"))
+        return D3DDECLUSAGE_COLOR;
+    if (semanticName->EqualsNoCase(L"FOG"))
+        return D3DDECLUSAGE_FOG;
+    if (semanticName->EqualsNoCase(L"DEPTH"))
+        return D3DDECLUSAGE_DEPTH;
+    return semanticName->EqualsNoCase(L"SAMPLE") ? D3DDECLUSAGE_SAMPLE : -1;
 }
 
 // FUNCTION: 0x005B3C40
 int __cdecl GraphicsStructures::ParseVertexElementType(ECBase::ECString *typeName)
 {
-    ECBase::ECString *s = typeName;
-    if (s->EqualsNoCase(L"FLOAT1"))
-        return 0;
-    if (s->EqualsNoCase(L"FLOAT2"))
-        return 1;
-    if (s->EqualsNoCase(L"FLOAT3"))
-        return 2;
-    if (s->EqualsNoCase(L"FLOAT4"))
-        return 3;
-    if (s->EqualsNoCase(L"COLOR"))
-        return 4;
-    if (s->EqualsNoCase(L"UBYTE4"))
-        return 5;
-    if (s->EqualsNoCase(L"SHORT2"))
-        return 6;
-    if (s->EqualsNoCase(L"SHORT4"))
-        return 7;
-    if (s->EqualsNoCase(L"UBYTE4N"))
-        return 8;
-    if (s->EqualsNoCase(L"SHORT2N"))
-        return 9;
-    if (s->EqualsNoCase(L"SHORT4N"))
-        return 10;
-    if (s->EqualsNoCase(L"USHORT2N"))
-        return 0xb;
-    if (s->EqualsNoCase(L"USHORT4N"))
-        return 0xc;
-    if (s->EqualsNoCase(L"UDEC3"))
-        return 0xd;
-    if (s->EqualsNoCase(L"DEC3N"))
-        return 0xe;
-    if (s->EqualsNoCase(L"FLOAT16_2"))
-        return 0xf;
-    if (s->EqualsNoCase(L"FLOAT16_4"))
-        return 0x10;
+    if (typeName->EqualsNoCase(L"FLOAT1"))
+        return D3DDECLTYPE_FLOAT1;
+    if (typeName->EqualsNoCase(L"FLOAT2"))
+        return D3DDECLTYPE_FLOAT2;
+    if (typeName->EqualsNoCase(L"FLOAT3"))
+        return D3DDECLTYPE_FLOAT3;
+    if (typeName->EqualsNoCase(L"FLOAT4"))
+        return D3DDECLTYPE_FLOAT4;
+    if (typeName->EqualsNoCase(L"COLOR"))
+        return D3DDECLTYPE_D3DCOLOR;
+    if (typeName->EqualsNoCase(L"UBYTE4"))
+        return D3DDECLTYPE_UBYTE4;
+    if (typeName->EqualsNoCase(L"SHORT2"))
+        return D3DDECLTYPE_SHORT2;
+    if (typeName->EqualsNoCase(L"SHORT4"))
+        return D3DDECLTYPE_SHORT4;
+    if (typeName->EqualsNoCase(L"UBYTE4N"))
+        return D3DDECLTYPE_UBYTE4N;
+    if (typeName->EqualsNoCase(L"SHORT2N"))
+        return D3DDECLTYPE_SHORT2N;
+    if (typeName->EqualsNoCase(L"SHORT4N"))
+        return D3DDECLTYPE_SHORT4N;
+    if (typeName->EqualsNoCase(L"USHORT2N"))
+        return D3DDECLTYPE_USHORT2N;
+    if (typeName->EqualsNoCase(L"USHORT4N"))
+        return D3DDECLTYPE_USHORT4N;
+    if (typeName->EqualsNoCase(L"UDEC3"))
+        return D3DDECLTYPE_UDEC3;
+    if (typeName->EqualsNoCase(L"DEC3N"))
+        return D3DDECLTYPE_DEC3N;
+    if (typeName->EqualsNoCase(L"FLOAT16_2"))
+        return D3DDECLTYPE_FLOAT16_2;
+    if (typeName->EqualsNoCase(L"FLOAT16_4"))
+        return D3DDECLTYPE_FLOAT16_4;
     return -1;
 }
 
 // FUNCTION: 0x005B3DD0
 int GraphicsStructures::ParsePrimitiveType(ECBase::ECString *primitiveType)
 {
-    ECBase::ECString *s = primitiveType;
-    char r = s->EqualsNoCase(L"TRIANGLES");
-    return (r != 0) - 1;
+    return primitiveType->EqualsNoCase(L"TRIANGLES") ? 0 : -1;
 }
 
 // FUNCTION: 0x005B3DF0
 int GraphicsStructures::ParseIndexType(ECBase::ECString *indexType)
 {
-    ECBase::ECString *s = indexType;
-    if (s->EqualsNoCase(L"Index32") != 0)
-    {
+    if (indexType->EqualsNoCase(L"Index32"))
         return 1;
-    }
-    char r = s->EqualsNoCase(L"Index16");
-    return (r != 0) - 1;
+    return indexType->EqualsNoCase(L"Index16") ? 0 : -1;
 }
 
 // From src/Rendering/0x005B3E30_GraphicsStructures_ReadByteFromStream.cpp
@@ -137,66 +128,36 @@ GraphicsStructures::StreamData::StreamData()
 }
 
 // FUNCTION: 0x005B4060
-void GraphicsStructures::XMLToGff4Converter::ReadVector3FromStream(WideStringStream *streamPtr, float *out)
+void GraphicsStructures::XMLToGff4Converter::ReadVector3FromStream(WideStringStream *stream, float *out)
 {
-    WideStringStream *stream = streamPtr;
-    int i = 0;
-    float *v = out;
-    do
-    {
-        if (stream->AtEnd())
-            break;
-        stream->stream >> *v;
-        i = i + 1;
-        v = v + 1;
-    } while (i < 3);
+    for (int i = 0; i < 3 && !stream->AtEnd(); ++i)
+        stream->stream >> out[i];
     out[3] = 0.0f;
 }
 
 // FUNCTION: 0x005B40A0
-void GraphicsStructures::XMLToGff4Converter::ReadVector4FromStream(WideStringStream *input, float *out)
+void GraphicsStructures::XMLToGff4Converter::ReadVector4FromStream(WideStringStream *stream, float *out)
 {
-    WideStringStream *stream = input;
-    float *p = out;
-    int i = 0;
-    do
-    {
-        if (stream->AtEnd())
-        {
-            return;
-        }
-        stream->stream >> *p;
-        i = i + 1;
-        p = p + 1;
-    } while (i < 4);
+    for (int i = 0; i < 4 && !stream->AtEnd(); ++i)
+        stream->stream >> out[i];
 }
 
 // FUNCTION: 0x005B40E0
 void GraphicsStructures::XMLToGff4Converter::ReadMatrix4FromStream(WideStringStream *stream, float *out)
 {
-    float *p = out;
-    int i = 0;
-    do
-    {
-        if (stream->AtEnd())
-        {
-            return;
-        }
-        stream->stream >> *p;
-        ++i;
-        ++p;
-    } while (i < 0x10);
+    for (int i = 0; i < 16 && !stream->AtEnd(); ++i)
+        stream->stream >> out[i];
 }
 
 // FUNCTION: 0x005B4120
 void GraphicsStructures::XMLToGff4Converter::ReadIntAndVector3FromStream(void *streamPtr, void *out)
 {
-    std::wistream *stream = static_cast<std::wistream *>(streamPtr);
-    float *f = (float *)out;
-    *stream >> *(unsigned int *)out;
-    *stream >> f[1];
-    *stream >> f[2];
-    *stream >> f[3];
+    WideStringStream *stream = static_cast<WideStringStream *>(streamPtr);
+    std::pair<unsigned int, Vector3> *drive = static_cast<std::pair<unsigned int, Vector3> *>(out);
+    stream->stream >> drive->first;
+    stream->stream >> drive->second.x;
+    stream->stream >> drive->second.y;
+    stream->stream >> drive->second.z;
 }
 
 // FUNCTION: 0x005B4160
@@ -224,9 +185,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringS
 }
 
 // FUNCTION: 0x005B42A0
-void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, std::vector<unsigned short> *listPtr)
+void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream,
+                                                                      std::vector<unsigned short> *v)
 {
-    std::vector<unsigned short> *v = listPtr;
     unsigned short value;
     while (!stream->AtEnd())
     {
@@ -266,7 +227,8 @@ void GraphicsStructures::XMLToGff4Converter::ParseMatrix4Text(const ECBase::ECSt
 }
 
 // FUNCTION: 0x005B4540
-void GraphicsStructures::XMLToGff4Converter::ParseIntListText(const ECBase::ECString &text, std::vector<unsigned int> *intVector)
+void GraphicsStructures::XMLToGff4Converter::ParseIntListText(const ECBase::ECString &text,
+                                                              std::vector<unsigned int> *intVector)
 {
     WideStringStream ss;
     ss.ResetWideStringStream(text);
@@ -282,7 +244,8 @@ void GraphicsStructures::XMLToGff4Converter::ParseFloatText(const ECBase::ECStri
 }
 
 // FUNCTION: 0x005B4680
-void GraphicsStructures::XMLToGff4Converter::ParseFloatListText(const ECBase::ECString &text, std::vector<float> *floatVector)
+void GraphicsStructures::XMLToGff4Converter::ParseFloatListText(const ECBase::ECString &text,
+                                                                std::vector<float> *floatVector)
 {
     WideStringStream ss;
     ss.ResetWideStringStream(text);
@@ -300,17 +263,9 @@ void GraphicsStructures::XMLToGff4Converter::ParseIntAndVector3Text(const ECBase
 // FUNCTION: 0x005B47C0
 void GraphicsStructures::XMLToGff4Converter::ReadFloatsFromStream(void *streamPtr, int count, float *out)
 {
-    std::wistream *stream = static_cast<std::wistream *>(streamPtr);
-    int n = count;
-    if (n > 0)
-    {
-        float *p = out;
-        do
-        {
-            *stream >> *p;
-            p += 1;
-        } while (--n != 0);
-    }
+    WideStringStream *stream = static_cast<WideStringStream *>(streamPtr);
+    for (int i = 0; i < count; ++i)
+        stream->stream >> out[i];
 }
 
 // FUNCTION: 0x005B47F0
@@ -320,9 +275,6 @@ void GraphicsStructures::XMLToGff4Converter::ParseFloatsText(const ECBase::ECStr
     ss.ResetWideStringStream(text);
     ReadFloatsFromStream(&ss, count, out);
 }
-
-extern ECBase::ECString g_emptyString;
-
 
 // FUNCTION: 0x005B48A0
 GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLStreamData(XML_Document_Node *xmlNode)
@@ -370,14 +322,18 @@ GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLS
             data->frequency = attributeValue.WideToLongSigned();
         WideStringStream stream;
         stream.ResetWideStringStream(xmlNode->GetText());
-        if ((unsigned)data->elementType <= 3)
+        switch (data->elementType)
         {
+        case D3DDECLTYPE_FLOAT1:
+        case D3DDECLTYPE_FLOAT2:
+        case D3DDECLTYPE_FLOAT3:
+        case D3DDECLTYPE_FLOAT4:
             ReadFloatListFromStream(&stream, &data->points);
-        }
-        else
-        {
+            break;
+        default:
             delete data;
             data = 0;
+            break;
         }
     }
     data->name50 = xmlNode->GetText();
@@ -385,7 +341,8 @@ GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLS
 }
 
 // FUNCTION: 0x005B4D80
-bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *,
+bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *,
+                                                                                  XMLParser3000::XMLNodeBuilder *,
                                                                                   bool *handled)
 {
     *handled = false;

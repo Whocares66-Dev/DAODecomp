@@ -287,6 +287,228 @@ template <class ContainerType> class GFxCompactedFont : public GRefCountBase<GFx
     Float Leading;                             // +0x40
 };
 
+template <class ContainerType> inline Float GFxCompactedFont<ContainerType>::GetAdvance(UInt glyphIndex) const
+{
+    UInt pos = GlyphTableOffset + glyphIndex * 8 + 2;
+    return Float(UInt(Decoder.ReadSInt16fixlen(pos)));
+}
+
+template <class ContainerType> void GFxCompactedFont<ContainerType>::GlyphReader::NextContour()
+{
+    if (contours)
+    {
+        pos += PathDecoder.ReadSInt15(pos, &x);
+        pos += PathDecoder.ReadSInt15(pos, &y);
+        pos += PathDecoder.ReadUInt30(pos, &edges);
+        edgePos = pos;
+        inlineEdges = true;
+        if (edges & 1)
+        {
+            UInt offset = edges >> 1;
+            edgePos = offset;
+            edgePos += PathDecoder.ReadUInt30(offset, &edges);
+            inlineEdges = false;
+        }
+        edges >>= 1;
+    }
+}
+
+template <class ContainerType> SInt GFxCompactedFont<ContainerType>::GetGlyphIndex(UInt16 code) const
+{
+    SInt high = NumGlyphs - 1;
+    SInt low = 0;
+    if (high >= 0)
+    {
+        UInt table = GlyphTableOffset;
+        do
+        {
+            SInt mid = (high + low) / 2;
+            UInt pos = table + mid * 8;
+            UInt value = ((*Decoder.Data)[pos + 1] << 8) | (*Decoder.Data)[pos];
+            if (code == value)
+                return mid;
+            if (code < value)
+                high = mid - 1;
+            else
+                low = mid + 1;
+        } while (low <= high);
+    }
+    return -1;
+}
+
+template <class ContainerType>
+Float GFxCompactedFont<ContainerType>::GetKerningAdjustment(UInt lastCode, UInt thisCode) const
+{
+    int end = int(NumKerningPairs) - 1;
+    int beg = 0;
+    while (beg <= end)
+    {
+        int mid = (end + beg) / 2;
+        UInt pos = KerningTablePos + mid * (2 + 2 + 2);
+        UInt char1 = Decoder.ReadUInt16fixlen(pos);
+        UInt char2 = Decoder.ReadUInt16fixlen(pos + 2);
+        if (char1 == lastCode && char2 == thisCode)
+        {
+            return Float(Decoder.ReadSInt16fixlen(pos + 4));
+        }
+        else
+        {
+            bool pairLess = (lastCode != char1) ? (lastCode < char1) : (thisCode < char2);
+            if (pairLess)
+                end = mid - 1;
+            else
+                beg = mid + 1;
+        }
+    }
+    return 0;
+}
+
+template <class ContainerType> void GFxCompactedFont<ContainerType>::GlyphReader::ReadBounds(UInt start)
+{
+    SInt value;
+    pos = start;
+    pos += PathDecoder.ReadSInt15(pos, &value);
+    x1 = SInt16(value);
+    pos += PathDecoder.ReadSInt15(pos, &value);
+    y1 = SInt16(value);
+    pos += PathDecoder.ReadSInt15(pos, &value);
+    x2 = SInt16(value);
+    pos += PathDecoder.ReadSInt15(pos, &value);
+    y2 = SInt16(value);
+}
+
+template <class ContainerType> void GFxCompactedFont<ContainerType>::GlyphReader::GetBounds(GRectF *bounds) const
+{
+    Float values[4];
+    values[0] = Float(x1);
+    values[1] = Float(y1);
+    values[2] = Float(x2);
+    values[3] = Float(y2);
+    bounds->Left = values[0];
+    bounds->Top = values[1];
+    bounds->Right = values[2];
+    bounds->Bottom = values[3];
+}
+
+template <class ContainerType> inline void GFxCompactedFont<ContainerType>::GlyphReader::ReadGlyph(UInt start)
+{
+    ReadBounds(start);
+    pos += PathDecoder.ReadUInt15(pos, &contours);
+    NextContour();
+}
+
+template <class ContainerType> Float GFxCompactedFont<ContainerType>::GetGlyphWidth(UInt glyphIndex) const
+{
+    WidthBounds bounds = ReadWidthBounds(glyphIndex);
+    return Float(bounds.right - bounds.left);
+}
+
+template <class ContainerType> Float GFxCompactedFont<ContainerType>::GetGlyphHeight(UInt glyphIndex) const
+{
+    GlyphReader reader(Decoder.Data);
+    reader.ReadBounds(Decoder.ReadUInt32fixlen(GlyphTableOffset + glyphIndex * 8 + 4));
+    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
+        reader.y1 = reader.y2 = 0;
+    return Float(SInt(reader.y2) - SInt(reader.y1));
+}
+
+template <class ContainerType>
+void GFxCompactedFont<ContainerType>::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
+{
+    GlyphReader reader(Decoder.Data);
+    UInt pos = GlyphTableOffset + glyphIndex * 8;
+    UInt start = Decoder.ReadUInt32fixlen(pos + 4);
+    reader.ReadBounds(start);
+    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
+    {
+        // An empty glyph: its bounds are the advance (the 16-bit word at +2 of the glyph's table entry).
+        UInt low = pos + 2;
+        UInt high = low + 1;
+        reader.x1 = reader.y1 = reader.y2 = 0;
+        reader.x2 = ((*Decoder.Data)[high] << 8) | (*Decoder.Data)[low];
+    }
+    reader.GetBounds(prect);
+}
+
+template <class ContainerType>
+void GFxCompactedFont<ContainerType>::AcquirePath(UInt glyphIndex, GlyphReader *reader) const
+{
+    reader->ReadGlyph(Decoder.ReadUInt32fixlen(GlyphTableOffset + glyphIndex * 8 + 4));
+}
+
+template <class ContainerType> void GFxCompactedFont<ContainerType>::GlyphReader::ReadEdge(SInt *edge)
+{
+    edgePos += PathDecoder.ReadEdge(edgePos, edge);
+    switch (edge[0])
+    {
+    case 0:
+        x += edge[1];
+        edge[0] = 2;
+        edge[1] = x;
+        edge[2] = y;
+        break;
+    case 1:
+        y += edge[1];
+        edge[0] = 2;
+        edge[1] = x;
+        edge[2] = y;
+        break;
+    case 2:
+        x += edge[1];
+        y += edge[2];
+        edge[1] = x;
+        edge[2] = y;
+        break;
+    case 3:
+        x += edge[1];
+        y += edge[2];
+        edge[1] = x;
+        edge[2] = y;
+        x += edge[3];
+        y += edge[4];
+        edge[3] = x;
+        edge[4] = y;
+        break;
+    }
+    if (edges)
+        --edges;
+    if (!edges && inlineEdges)
+        pos = edgePos;
+}
+
+template <class ContainerType> UInt GFxCompactedFont<ContainerType>::AcquireFont(UInt startPos)
+{
+    if (Decoder.Data->size() < startPos + 15)
+        return 0;
+
+    UInt nameLen = 0;
+    while ((*Decoder.Data)[startPos + nameLen])
+        ++nameLen;
+    Name.allocate(nameLen + 1);
+    for (UInt i = 0; i < Name.size(); ++i)
+        Name[i] = (*Decoder.Data)[startPos + i];
+
+    UInt pos = startPos + Name.size();
+    Flags = Decoder.ReadUInt16fixlen(pos);
+    pos += 2;
+    NominalSize = Decoder.ReadUInt16fixlen(pos);
+    pos += 2;
+    Ascent = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    Descent = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    Leading = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    NumGlyphs = Decoder.ReadUInt32fixlen(pos);
+    pos += 4;
+    pos += Decoder.ReadUInt32fixlen(pos) + 4;
+    GlyphTableOffset = pos;
+    pos += NumGlyphs * 8;
+    pos += Decoder.ReadUInt30(pos, &NumKerningPairs);
+    KerningTablePos = pos;
+    return pos + NumKerningPairs * 6 - startPos;
+}
+
 // GFxFont over a DefineFont2/3 tag compacted at load time. 0x80 bytes,
 // vftable 0x00B4CDE4 (17 slots), constructor 0x00960ED0, destructor 0x00960060.
 class GFxFontDataCompactedSwf : public GFxFont

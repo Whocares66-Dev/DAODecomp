@@ -30138,15 +30138,9 @@ FilteredGroupedItemView	0x74	12	std::map<int, int>	unk74	1	1	src/GUI/0x007FB4B0_
 FilteredGroupedItemView	0x74	4	FilteredGroupedItemViewSub	unk74	1	1	src/GUI/0x007FBBD0_FilteredGroupedItemView_SetFilterByKey.cpp	own
 FilteredGroupedItemView	0x80	4	unsigned int	unk80	1	0	src/GUI/0x007FB4B0_FilteredGroupedItemView_FilteredGroupedItemView.cpp	own
 FilteredGroupedItemView	0x84	4	unsigned int	unk84	1	0	src/GUI/0x007FB4B0_FilteredGroupedItemView_FilteredGroupedItemView.cpp	own
-FilteredGroupedItemView::Entry	0x58	16	SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr58	3	3	src/GUI/0x007F84A0_FilteredGroupedItemView_Entry_Entry.cpp	own
-FilteredGroupedItemView::Entry	0x58	16	SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	unk58	1	0	src/GUI/0x007F8540_FilteredGroupedItemView_Entry_Entry.cpp	own
-FilteredGroupedItemView::Entry	0x5C	16	SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr58	1	0	src/GUI/0x007F89E0_FilteredGroupedItemView_Entry_operator.cpp	used
-FilteredGroupedItemView::Entry	0x68	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr68	3	3	src/GUI/0x007F84A0_FilteredGroupedItemView_Entry_Entry.cpp	own
-FilteredGroupedItemView::Entry	0x68	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	unk68	1	0	src/GUI/0x007F8540_FilteredGroupedItemView_Entry_Entry.cpp	own
-FilteredGroupedItemView::Entry	0x6C	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr68	1	0	src/GUI/0x007F89E0_FilteredGroupedItemView_Entry_operator.cpp	used
-FilteredGroupedItemView::Entry	0x78	16	SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr78	3	3	src/GUI/0x007F84A0_FilteredGroupedItemView_Entry_Entry.cpp	own
-FilteredGroupedItemView::Entry	0x78	16	SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	unk78	1	0	src/GUI/0x007F8540_FilteredGroupedItemView_Entry_Entry.cpp	own
-FilteredGroupedItemView::Entry	0x7C	16	SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr78	1	0	src/GUI/0x007F89E0_FilteredGroupedItemView_Entry_operator.cpp	used
+FilteredGroupedItemView::Entry	0x58	16	SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	item	5	3	src/GUI/FilteredGroupedItemView.cpp	own
+FilteredGroupedItemView::Entry	0x68	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	groupSize	5	3	src/GUI/FilteredGroupedItemView.cpp	own
+FilteredGroupedItemView::Entry	0x78	16	SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	abilityInstance	5	3	src/GUI/FilteredGroupedItemView.cpp	own
 FilteredGroupedItemView::EntryOrder::Entry	0x58	1	SmartData::Attribute	attr58	1	1	src/GUI/0x007F8410_FilteredGroupedItemView_EntryOrder_operator.cpp	used
 FilteredGroupedItemView::EntryOrder::Entry	0x5A8	1	SmartData::Attribute	attr5a8	1	1	src/GUI/0x007F8410_FilteredGroupedItemView_EntryOrder_operator.cpp	used
 FilteredGroupedItemView::EntryOrder::Entry	0x5BC	4	int	unk5bc	1	1	src/GUI/0x007F8410_FilteredGroupedItemView_EntryOrder_operator.cpp	used
@@ -35513,14 +35507,8 @@ GUI::GUIContentManager::ClassNode	0x0	4	int	unk0	1	0	src/GUI/0x00723540_GUI_GUIC
 GUI::GUIContentManager::ClassNode	0x4	4	void*	parent	1	1	src/GUI/0x00723540_GUI_GUIContentManager_GetClassInfo.cpp	used
 GUI::GUIConversation::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x007337F0_GUI_GUIConversation_GetClassInfo.cpp	used
 GUI::GUIConversation::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x007337F0_GUI_GUIConversation_GetClassInfo.cpp	used
-GUI::GUICrafting	0xC0	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUICrafting_data	2	2	src/GUI/0x00727640_GUI_GUICrafting_GUICrafting_constGUICrafting.cpp	own
-GUI::GUICrafting	0xC0	16	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	attr0C0	1	0	src/GUI/0x00727470_GUI_GUICrafting_GUICrafting.cpp	own
-GUI::GUICrafting	0xD0	16	SmartData::Attribute<void*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	field_0xD0	2	2	src/GUI/0x00727640_GUI_GUICrafting_GUICrafting_constGUICrafting.cpp	own
-GUI::GUICrafting	0xD0	4	Stub	stub0D0	2	2	src/GUI/0x007276E0_GUI_GUICrafting_OnShow.cpp	own
-GUI::GUICrafting	0xD0	28	SmartData::Attribute<ECBase::ECDynArray<Recipe*>, SmartData::IndexedPointerMemberLookup>	attr0D0	1	1	src/GUI/0x007262D0_GUI_GUICrafting_HandleMessage_CountIngredientsMessage.cpp	own
-GUI::GUICrafting	0xD0	16	SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	attr0D0	1	1	src/GUI/0x00727470_GUI_GUICrafting_GUICrafting.cpp	own
-GUI::GUICrafting::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x00727540_GUI_GUICrafting_GetClassInfo.cpp	used
-GUI::GUICrafting::ClassNode	0x4	4	void*	parent	2	2	src/GUI/0x00727540_GUI_GUICrafting_GetClassInfo.cpp	used
+GUI::GUICrafting	0xC0	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	skill	1	1	src/GUI/GUICrafting.cpp	own
+GUI::GUICrafting	0xD0	28	SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	recipes	1	1	src/GUI/GUICrafting.cpp	own
 GUI::GUICredits	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attrString	2	1	src/GUI/0x0071F6C0_GUI_GUICredits_GUICredits.cpp	own
 GUI::GUICredits	0xC0	1	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data0c0	1	1	src/GUI/0x0071F800_GUI_GUICredits_GUICredits_constGUICredits.cpp	own
 GUI::GUICredits	0xE8	1	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data0e8	1	1	src/GUI/0x0071F800_GUI_GUICredits_GUICredits_constGUICredits.cpp	own
@@ -36411,19 +36399,12 @@ GUI::IncomingMessage	0x0	4	?	vf	1	0	src/GUI/0x007098C0_GUI_GUIPopupLayer_HandleM
 GUI::IncomingMessage	0x4	4	int	unk4	1	1	src/GUI/0x007098C0_GUI_GUIPopupLayer_HandleMessage_ScriptDialogResultMessage.cpp	used
 GUI::IncomingMessage	0x8	4	int	unk8	1	1	src/GUI/0x007098C0_GUI_GUIPopupLayer_HandleMessage_ScriptDialogResultMessage.cpp	used
 GUI::IncomingMessage	0xC	4	void*	unkC	1	1	src/GUI/0x007098C0_GUI_GUIPopupLayer_HandleMessage_ScriptDialogResultMessage.cpp	used
-GUI::Ingredient	0x58	28	std::wstring	name58	2	1	src/GUI/0x00725E70_GUI_Ingredient_Ingredient.cpp	own
-GUI::Ingredient	0x58	28	ECBase::ECString	tag	1	1	src/GUI/0x007262D0_GUI_GUICrafting_HandleMessage_CountIngredientsMessage.cpp	used
-GUI::Ingredient	0x74	40	?	attr74	1	1	src/GUI/0x00725E70_GUI_Ingredient_Ingredient.cpp	own
-GUI::Ingredient	0x74	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr74	1	0	src/GUI/0x00726200_GUI_Ingredient_Ingredient.cpp	own
-GUI::Ingredient	0x9C	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attr74,	attr9C	1	1	src/GUI/0x00725E70_GUI_Ingredient_Ingredient.cpp	own
-GUI::Ingredient	0x9C	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr9C	1	0	src/GUI/0x00726200_GUI_Ingredient_Ingredient.cpp	own
-GUI::Ingredient	0xC4	16	?	attrC4	1	1	src/GUI/0x00725E70_GUI_Ingredient_Ingredient.cpp	own
-GUI::Ingredient	0xC4	16	SmartData::Attribute<int>	attrC4	1	1	src/GUI/0x007262D0_GUI_GUICrafting_HandleMessage_CountIngredientsMessage.cpp	used
-GUI::Ingredient	0xC4	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attrC4	1	0	src/GUI/0x00726200_GUI_Ingredient_Ingredient.cpp	own
-GUI::Ingredient	0xD4	16	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrC4,	attrD4	1	1	src/GUI/0x00725E70_GUI_Ingredient_Ingredient.cpp	own
-GUI::Ingredient	0xD4	16	SmartData::Attribute<int>	attrD4	1	1	src/GUI/0x007262D0_GUI_GUICrafting_HandleMessage_CountIngredientsMessage.cpp	used
-GUI::Ingredient	0xD4	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attrD4	1	0	src/GUI/0x00726200_GUI_Ingredient_Ingredient.cpp	own
-GUI::Ingredient	0xE4	28	std::wstring	nameE4	2	1	src/GUI/0x00725E70_GUI_Ingredient_Ingredient.cpp	own
+GUI::Ingredient	0x58	28	ECBase::ECString	tag	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Ingredient	0x74	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	displayName	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Ingredient	0x9C	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	icon	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Ingredient	0xC4	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	need	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Ingredient	0xD4	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	have	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Ingredient	0xE4	28	ECBase::ECString	nameE4	1	1	src/GUI/GUICrafting.cpp	own
 GUI::Inner	0x5C	4	float	turn	1	1	src/GUI/0x007FE920_GUI_GUIPaperdoll_GetPortraitTurnLeftRight.cpp	used
 GUI::InvokeCallbackMessage	0x0	88	char[0x58]	body	1	0	src/GameModes/0x0068D050_GameModeDialog_HandleMessage_SelectResponseMessage.cpp	used
 GUI::ItemSceneBase	0x74	1	Stub	handle	1	1	src/GUI/0x0060B960_GUI_DragonAgeGUISystem_HandleMessage_ShowItemSplitDialogMessage.cpp	used
@@ -36444,31 +36425,17 @@ GUI::PaperdollData	0x40	16	std::vector<HeadPreset::MaterialVectorParam>	params	1
 GUI::PaperdollData	0x40	12	std::vector<HeadPreset::MaterialVector>	vectors	1	1	src/GUI/0x00802AB0_GUI_GUIPaperdoll_SetMorphMaterialVector.cpp	used
 GUI::PaperdollData	0x50	16	std::vector<HeadPreset::Texture>	tex	1	1	src/GUI/0x007FF680_GUI_GUIPaperdoll_FindMorphTexture.cpp	used
 GUI::PaperdollData	0x50	12	std::vector<HeadPreset::Texture>	tex	1	1	src/GUI/0x00802870_GUI_GUIPaperdoll_SetMorphTexture.cpp	used
-GUI::Recipe	0x58	16	Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification>	a58	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x58	1	?	a58	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x68	16	?	a68	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x68	1	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a68	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x78	16	Attribute<unsigned,NoMemberLookup,InternalStorage,ObserverNotification> a68,	a78	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x78	1	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a78	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x88	40	Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification>	a88	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x88	1	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a88	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0xB0	28	SmartData::Attribute<ECBase::ECDynArray<Ingredient*>, SmartData::IndexedPointerMemberLookup>	list	1	1	src/GUI/0x007262D0_GUI_GUICrafting_HandleMessage_CountIngredientsMessage.cpp	used
-GUI::Recipe	0xB0	28	Attribute<ECBase::ECDynArray<Ingredient*>,IndexedPointerMemberLookup,InternalStorage,ObserverNotification>	list	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0xB0	1	SmartData::Attribute<ECBase::ECDynArray<Ingredient*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	list	1	1	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0xB0	1	IngredientList	list	1	1	src/GUI/0x007273C0_GUI_Recipe_AddIngredient.cpp	own
-GUI::Recipe	0xCC	40	?	aCC	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0xCC	1	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	aCC	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0xF4	40	?	aF4	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0xF4	1	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	aF4	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x11C	40	?	a11C	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x11C	1	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a11C	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x144	40	Attribute<ECBase::ECString,NoMemberLookup,InternalStorage,ObserverNotification> aCC,aF4,a11C,	a144	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x144	1	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a144	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x16C	16	Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification>	a16C	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x16C	1	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a16C	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x17C	16	SmartData::Attribute<bool>	a17C	1	1	src/GUI/0x007262D0_GUI_GUICrafting_HandleMessage_CountIngredientsMessage.cpp	used
-GUI::Recipe	0x17C	16	Attribute<bool,NoMemberLookup,InternalStorage,ObserverNotification>	a17C	1	1	src/GUI/0x00726BE0_GUI_Recipe_Recipe.cpp	own
-GUI::Recipe	0x17C	4	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a17C	1	0	src/GUI/0x00727290_GUI_Recipe_Recipe.cpp	own
+GUI::Recipe	0x58	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	recipeId	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0x68	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	recipeType	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0x78	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	recipeSkill	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0x88	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	recipeName	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0xB0	28	SmartData::Attribute<ECBase::ECDynArray<Ingredient *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	ingredients	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0xCC	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	productResRef	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0xF4	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	productName	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0x11C	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	productIcon	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0x144	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	productDescription	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0x16C	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	productAbilityId	1	1	src/GUI/GUICrafting.cpp	own
+GUI::Recipe	0x17C	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	haveAllIngredients	1	1	src/GUI/GUICrafting.cpp	own
 GUI::ScaleformManager	0x0	4	?	unk0	1	0	src/GUI/0x00523920_GUI_GUISystem_HandleMessage_Message.cpp	used
 GUI::ScaleformManager	0x8	12	?	loader	3	2	src/GUI/0x005146E0_GUI_ScaleformManager_GetMovieDef.cpp	own
 GUI::ScaleformManager	0x8	16	GFxLoader	loader	1	1	src/GUI/0x00517C50_GUI_ScaleformManager_ScaleformManager_constGUI_ScaleformManager.cpp	own

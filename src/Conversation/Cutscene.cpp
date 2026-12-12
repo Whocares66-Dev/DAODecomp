@@ -187,9 +187,9 @@ static inline void ClearCutsceneSubtitle(GameModeController *controller, LocStri
 }
 
 // The sound calls take a pointer to a string the caller built.
-static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
+static inline const ECBase::ECString *StringArgument(const ECBase::ECString &value)
 {
-    return const_cast<ECBase::ECString *>(&value);
+    return &value;
 }
 
 static inline unsigned char ReadByteById(Gff4::StructReader *r, unsigned id, unsigned char value)
@@ -1617,7 +1617,7 @@ void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *arg, unsigned char store
         loc.areaId = (int)area->CGameObject_data.Get();
         Pathfinding::World *w = app->pathfindingWorld;
         loc.position.v = pos->v;
-        if (w && w->GetCellData(static_cast<void *>(&loc), 0, &cell))
+        if (w && w->GetCellData(loc, 0, &cell))
         {
             cellChanged = cell != lightSubsetCell;
         }
@@ -1682,9 +1682,8 @@ Math::Vector4f *EC::Cutscene::Actor::GetStageLocalPosition(Math::Vector4f *out)
 {
     const Math::Vector4f *st = &player->stagePosition;
     Quaternion inv;
-    const Math::Vector4f &position = static_cast<const Math::Vector4f &>(GetPosition());
     Math::Vector4f diff;
-    _mm_store_ps(&diff.x, _mm_sub_ps(position.v, _mm_load_ps(&st->x)));
+    diff.v = _mm_sub_ps(GetPosition().v, st->v);
     Quaternion::RotateVector(out, player->stageOrientation.Conjugate(&inv), &diff);
     return out;
 }
@@ -3888,14 +3887,14 @@ CutscenePlayer::BindRecord &CutscenePlayer::BindRecord::operator=(const BindReco
 
 // From src/Conversation/0x007D7180_EC_Cutscene_Actor_CollectDependencies.cpp
 // FUNCTION: 0x007D7180
-void EC::Cutscene::Actor::CollectDependencies(void *list)
+void EC::Cutscene::Actor::CollectDependencies(Core::ListQueue<Actor *> &list)
 {
     if (cameraTarget != -1)
     {
         Actor *a = player->FindActorById(cameraTarget);
         if (a != 0)
         {
-            static_cast<Core::ListQueue<Actor *> *>(list)->push_back(a);
+            list.push_back(a);
         }
     }
     for (unsigned int i = 0; i < actions.size(); ++i)
@@ -3909,12 +3908,12 @@ namespace EC
 namespace Cutscene
 {
 // FUNCTION: 0x007D7210
-void Actor::ActionLinkToActor::CollectDependencies(void *actorList)
+void Actor::ActionLinkToActor::CollectDependencies(Core::ListQueue<Actor *> &actorList)
 {
     Actor *found = actor->player->FindActorById(actorId);
     if (found != 0)
     {
-        static_cast<Core::ListQueue<Actor *> *>(actorList)->push_back(found);
+        actorList.push_back(found);
     }
 }
 
@@ -4907,8 +4906,8 @@ EC::Cutscene::Actor::ActionSound::ActionSound(Gff4::StructReader *reader, EC::Cu
 // From
 // src/Conversation/0x007DA820_EC_Cutscene_Actor_ActionHeadtracking_ActionHeadtracking.cpp
 // FUNCTION: 0x007DA820
-EC::Cutscene::Actor::ActionHeadtracking::ActionHeadtracking(Gff4::StructReader *reader, void *actor)
-    : EC::Cutscene::Actor::Action(reader, static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionHeadtracking::ActionHeadtracking(Gff4::StructReader *reader, Actor *actor)
+    : EC::Cutscene::Actor::Action(reader, actor)
 {
     Gff4::TemplateView buf;
     Gff4::Field *field;
@@ -5362,8 +5361,8 @@ bool EC::Cutscene::Actor::ActionSpeakLine::vf18()
 }
 
 // FUNCTION: 0x007DC450
-EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(Gff4::StructReader *reader, void *actor)
-    : EC::Cutscene::Actor::Action(reader, static_cast<EC::Cutscene::Actor *>(actor))
+EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(Gff4::StructReader *reader, Actor *actor)
+    : EC::Cutscene::Actor::Action(reader, actor)
 {
     position.x = 0.0f;
     position.y = 0.0f;
@@ -5491,8 +5490,8 @@ float EC::Cutscene::Actor::Action::GetGroundDelta(ECBase::ECString *placePositio
 }
 
 // FUNCTION: 0x007DC940
-EC::Cutscene::Actor::ActionMakeActiveCamera::ActionMakeActiveCamera(Gff4::StructReader *gffStruct, void *actor)
-    : Action(gffStruct, static_cast<Actor *>(actor))
+EC::Cutscene::Actor::ActionMakeActiveCamera::ActionMakeActiveCamera(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor)
 {
     Gff4::TemplateView buf;
     Gff4::StructReader *reader = gffStruct;
@@ -5628,8 +5627,8 @@ EC::Cutscene::Actor::ActionDrawWeapon::ActionDrawWeapon(Gff4::StructReader *gffS
 // From
 // src/Conversation/0x007DCF20_EC_Cutscene_Actor_ActionPlayMovie_ActionPlayMovie.cpp
 // FUNCTION: 0x007DCF20
-EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(Gff4::StructReader *reader, void *actorArg)
-    : Action(reader, static_cast<Actor *>(actorArg))
+EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(Gff4::StructReader *reader, Actor *actorArg)
+    : Action(reader, actorArg)
 {
     {
         const wchar_t *fallback = L"";
@@ -6101,8 +6100,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         lodOriginPos.v = position.v;
         // A 4-aligned slot (Math::Vector4f would be 16-aligned and move the frame).
         Quaternion ori;
-        Math::Vector4f *__restrict q =
-            reader->ReadFloatVector4ById(&ori, 0x1397, const_cast<Quaternion *>(Quaternion::UnitW()));
+        Math::Vector4f *__restrict q = reader->ReadFloatVector4ById(&ori, 0x1397, Quaternion::UnitW());
         lodOriginOri.x = q->x;
         lodOriginOri.y = q->y;
         lodOriginOri.z = q->z;
@@ -6123,9 +6121,9 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
 }
 
 // FUNCTION: 0x007E0D20
-void *CutscenePlayer::AddActor(void *gff4Struct)
+EC::Cutscene::Actor *CutscenePlayer::AddActor(Gff4::StructReader *gff4Struct)
 {
-    EC::Cutscene::Actor *actor = new EC::Cutscene::Actor(static_cast<Gff4::StructReader *>(gff4Struct), this);
+    EC::Cutscene::Actor *actor = new EC::Cutscene::Actor(gff4Struct, this);
     if (actor->actorId != -1)
     {
         actors.push_back(actor);
@@ -6533,7 +6531,7 @@ void EC::Cutscene::Actor::Action::SetPaused(bool)
 {
 }
 
-void EC::Cutscene::Actor::Action::CollectDependencies(void *)
+void EC::Cutscene::Actor::Action::CollectDependencies(Core::ListQueue<Actor *> &)
 {
 }
 
@@ -6924,7 +6922,7 @@ void CutscenePlayer::SortActors()
     for (i = 0; i < actors.size(); ++i)
     {
         EC::Cutscene::Actor *actor = actors[i];
-        actor->CollectDependencies(&dependencies.entries[actor]);
+        actor->CollectDependencies(dependencies.entries[actor]);
     }
 
     output = 0;

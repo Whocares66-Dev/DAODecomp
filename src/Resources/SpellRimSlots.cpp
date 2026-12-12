@@ -228,8 +228,7 @@ void KeyedEntryList::Replace(unsigned key, Graphics::IBaseObject *object, unsign
 {
     Entry *first;
     Entry *last;
-    unsigned original = (unsigned)object;
-    if (original != 0)
+    if (object != 0)
     {
         Entry entry;
         entry.key = key;
@@ -243,7 +242,7 @@ void KeyedEntryList::Replace(unsigned key, Graphics::IBaseObject *object, unsign
             if (value->key == key)
             {
                 Graphics::IBaseObject *old = value->obj;
-                if ((unsigned)old != original && old != 0)
+                if (old != object && old != 0)
                 {
                     delete old;
                 }

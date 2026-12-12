@@ -1,8 +1,6 @@
 #pragma once
-// Drafted by tools/gen_headers.py for
-// GraphicsStructures::EmitterSplatParameters: verify and fix; every line is
-// from what matched files prove. sizeof 0x64 (structs.csv / matched files), 0
-// virtual slots own, 0 overrides.
+// The GFF reader loads the sample counts as DWORDs (0x005902D0). SpawnSplat
+// converts each count minus one to floating point as unsigned (0x005406E7, 0x0054070E).
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/AgeMapKey.h"
@@ -21,8 +19,8 @@ class EmitterSplatParameters
     char pad01[3];
     float width;                        // +0x4
     float height;                       // +0x8
-    int gridColumns;                    // +0xC
-    int gridRows;                       // +0x10
+    unsigned int gridColumns;           // +0xC
+    unsigned int gridRows;              // +0x10
     float rotationRange;                // +0x14
     float lifetime;                     // +0x18
     EmitterFlipbook flip;               // +0x1C

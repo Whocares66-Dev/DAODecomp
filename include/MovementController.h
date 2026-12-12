@@ -41,7 +41,6 @@ class MovementController
     Math::Vector4f *DirectionToTarget(Math::Vector4f *out, MoveUpdateFrame *input); // 0x00A63770
     void SetState(int state);                                  // 0x00A63800
     void SetDesiredFacing(float *dir);                         // 0x00A638B0
-    void SetDesiredFacing(const Vector3 &dir);                 // 0x00A638B0
     void SetMoving(bool moving);                               // 0x00A639C0
     void CreateAnimController(MoveUpdateFrame *update, AnimBase *anim,
                               unsigned char gender);  // 0x00A639F0

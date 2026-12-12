@@ -74,7 +74,7 @@ bool __cdecl Renderer::LightList::LightBefore(const GraphicsStructures::ObjectNo
 }
 
 // FUNCTION: 0x00461F10
-void Renderer::LightList::SetLimits(int count, bool (*score)(const void *, const void *))
+void Renderer::LightList::SetLimits(int count, Comparator score)
 {
     capacity = count;
     comparator = score;
@@ -87,8 +87,6 @@ int Renderer::LightList::AdvanceGroupFades(LightGroup &group, bool atOnce)
 }
 
 unsigned char g_textureManagerCreated;
-
-Renderer::LightSlot *g_defaultLightSlot;
 
 // FUNCTION: 0x00461F40
 void Renderer::LightManagerDefault::MarkChanged()
@@ -137,12 +135,8 @@ float *__cdecl Math::Vector4f::ScaledXYZ(float *out, const float *v, float s)
     out[1] = v[1];
     out[2] = v[2];
     out[3] = v[3];
-    __declspec(align(16)) float t[4];
-    t[0] = s;
-    t[1] = s;
-    t[2] = s;
-    t[3] = 1.0f;
-    _mm_store_ps(out, _mm_mul_ps(_mm_load_ps(out), _mm_load_ps(t)));
+    Math::Vector4f t(s, s, s, 1.0f);
+    _mm_store_ps(out, _mm_mul_ps(_mm_load_ps(out), t.v));
     return out;
 }
 
@@ -166,12 +160,12 @@ float *__cdecl Math::Vector4f::NormalizedXYZ(float *out, const float *v)
     out[1] = local.y;
     out[2] = local.z;
     out[3] = local.w;
-    __m128 a = *reinterpret_cast<const __m128 *>(out);
+    Math::Vector4f result(_mm_load_ps(out));
     local.x = inv;
     local.y = inv;
     local.z = inv;
     local.w = 1.0f;
-    _mm_store_ps(out, _mm_mul_ps(a, local.v));
+    _mm_store_ps(out, _mm_mul_ps(result.v, local.v));
     return out;
 }
 
@@ -193,11 +187,11 @@ Math::VectorUA4f::VectorUA4f(const Math::Vector4f &o)
 }
 
 // FUNCTION: 0x004621D0
-bool __cdecl Renderer::LightList::ScoreGreater(const void *a, const void *b)
+bool __cdecl Renderer::LightList::ScoreGreater(LightPointer *a, LightPointer *b)
 {
-    const ObjectNodeLightReference *first = static_cast<LightPointer *>(const_cast<void *>(a))->Get();
+    const ObjectNodeLightReference *first = a->Get();
     double score = first->node->score;
-    const ObjectNodeLightReference *second = static_cast<LightPointer *>(const_cast<void *>(b))->Get();
+    const ObjectNodeLightReference *second = b->Get();
     if (score > second->node->score)
         return true;
     return false;
@@ -249,12 +243,7 @@ FixedArray<int> *Renderer::LightManagerDefault::LightSubsetOf(Graphics::IRendera
 // FUNCTION: 0x00462320
 Renderer::LightSlot *Renderer::LightGroup::SlotAt(unsigned int index)
 {
-    LightSlot **slot;
-    if (index < slots.InlineSize())
-        slot = &slots.CheckedAt(index);
-    else
-        slot = &g_defaultLightSlot;
-    return *slot;
+    return slots[index];
 }
 
 // FUNCTION: 0x00462360
@@ -445,7 +434,7 @@ void General::SafePointerList<Renderer::ObjectNodeLightReference>::RemoveReferen
         {
             if (*it == ref)
             {
-                list.RemoveAt(static_cast<unsigned>(it - begin));
+                list.RemoveAt(it - begin);
                 break;
             }
             ++it;
@@ -621,7 +610,7 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
                 // (memory compares on `slots`, as in the exe).
                 if (group->size() > i)
                 {
-                    LightSlot *p = g_defaultLightSlot; // HACK(0x00463E40): dead block, see above
+                    LightSlot *p = group->slots.s_default; // HACK(0x00463E40): dead block, see above
                     int a = p[0].fadeState;            // HACK(0x00463E40): dead block
                     int b = p[1].fadeState;            // HACK(0x00463E40): dead block
                     int c = p[2].fadeState;            // HACK(0x00463E40): dead block
@@ -636,7 +625,7 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
                     p[4].fadeState = a;                // HACK(0x00463E40): dead block
                     break;                             // HACK(0x00463E40): dead block
                 }
-                sref = &g_defaultLightSlot;
+                sref = &group->slots.s_default;
             }
             LightSlot *slot = *sref;
             ObjectNodeLightReference *candidateRef = lights[n].Get();
@@ -672,7 +661,7 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
             // range tests keep group's priority above candidateRef's.
             if (group->size() > i)
             {
-                LightSlot *p = g_defaultLightSlot;      // HACK(0x00463E40): dead block
+                LightSlot *p = group->slots.s_default;  // HACK(0x00463E40): dead block
                 int a = p[0].fadeState;                 // HACK(0x00463E40): dead block
                 int b = p[1].fadeState;                 // HACK(0x00463E40): dead block
                 if (b == (int)mask)                     // HACK(0x00463E40): dead block
@@ -681,8 +670,8 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
                     p[3].fadeState = a;                 // HACK(0x00463E40): dead block
                 p[0].fadeState = b;                     // HACK(0x00463E40): dead block
                 p[1].fadeState = a;                     // HACK(0x00463E40): dead block
-                if (g_defaultLightSlot->fadeState != 3) // HACK(0x00463E40): dead block
-                    g_defaultLightSlot->fadeState = 3;  // HACK(0x00463E40): dead block
+                if (group->slots.s_default->fadeState != 3) // HACK(0x00463E40): dead block
+                    group->slots.s_default->fadeState = 3;  // HACK(0x00463E40): dead block
                 if (group->size() > i)                  // HACK(0x00463E40): dead block
                     _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
                 if (group->size() > i)                  // HACK(0x00463E40): dead block
@@ -690,7 +679,7 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
                 if (group->size() > i)                  // HACK(0x00463E40): dead block
                     _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
             }
-            ref = &g_defaultLightSlot;
+            ref = &group->slots.s_default;
         }
         LightSlot *slot = *ref;
         if (!slot->chosen && slot->fadeState != 3)

@@ -527,19 +527,7 @@ void Gff4::SwapImageEndian(void *image, unsigned int size)
     Endian::SwapUInt32(&header->dataOffset);
 }
 
-// FUNCTION: 0x00A2BA50
-template <> void ECBase::ECDynArray<unsigned char>::Clear(bool release)
-{
-    if (release)
-    {
-        clear();
-        std::vector<unsigned char>().swap(*this);
-    }
-    else if (InlineSize() != 0)
-    {
-        resize(0);
-    }
-}
+// FUNCTION: 0x00A2BA50 ECBase::ECDynArray<unsigned char>::Clear
 
 // FUNCTION: 0x00A2BB00
 Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)

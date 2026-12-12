@@ -1820,14 +1820,14 @@ bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *su
 }
 
 // FUNCTION: 0x007A51F0
-int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target, bool flag)
+int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, Math::Vector4f *dir, int target, bool flag)
 {
-    float lenSq = dir[1] * dir[1] + dir[0] * dir[0] + dir[2] * dir[2];
+    float lenSq = dir->y * dir->y + dir->x * dir->x + dir->z * dir->z;
     if (!(lenSq < Math::EPSILON))
     {
         Math::Vector4f in;
-        in.x = dir[0];
-        in.y = dir[1];
+        in.x = dir->x;
+        in.y = dir->y;
         in.z = 0.0f;
 
         {
@@ -1854,7 +1854,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
         {
             CCCreature *obj = owner->GetCreature();
             MovementController *mc = &obj->movementController;
-            mc->SetDesiredFacing(dir);
+            mc->SetDesiredFacing(&dir->x);
             mc->SetMoveTarget(target, flag);
             if (mc->visible == 0)
             {
@@ -2434,16 +2434,16 @@ int CSSubActionHandler::TurnToObject(SubAction *subAction, CCObject *owner)
                 if (!creature->HasRangedWeapon())
                 {
                     Math::Vector4f *r = target->GetStrikePoint(&tmp, &creature->position);
-                    s = _mm_load_ps(&r->x);
+                    s = r->v;
                     flag = true;
                 }
                 else
                 {
                     s = tmp.v;
                 }
-                _mm_store_ps(&tmp.x, _mm_sub_ps(s, _mm_load_ps(&creature->position.x)));
+                tmp.v = _mm_sub_ps(s, creature->position.v);
                 Vector3::Normalized(&dir, &tmp);
-                return TurnToward(creature, arr, &dir.x, id, flag);
+                return TurnToward(creature, arr, &dir, id, flag);
             }
         }
     }
@@ -2470,7 +2470,7 @@ int CSSubActionHandler::TurnToPoint(SubAction *subAction, CCObject *owner)
                 d.v = _mm_sub_ps(d.v, p);
                 Math::Vector4f out;
                 Vector3::Normalized(&out, &d);
-                return TurnToward(c, arrays, &out.x, -1, 1);
+                return TurnToward(c, arrays, &out, -1, 1);
             }
         }
     }
@@ -2492,7 +2492,7 @@ int CSSubActionHandler::Turn(SubAction *subAction, CCObject *owner)
                 local.x = src->x;
                 local.y = src->y;
                 local.z = src->z;
-                return TurnToward(owner, arr, &local.x, -1, 1);
+                return TurnToward(owner, arr, &local, -1, 1);
             }
         }
     }

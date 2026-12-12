@@ -3805,12 +3805,12 @@ void OnlineFeatures::Shutdown()
 }
 
 // FUNCTION: 0x00486640
-void OnlineFeatures::QueueGameRecord(void *first, void *second, int *value)
+void OnlineFeatures::QueueGameRecord(const char *sessionId, const char *gameId, const int &state)
 {
     OnlineRec84 rec;
-    rec.first.Set(static_cast<const char *>(first));
-    rec.second.Set(static_cast<const char *>(second));
-    rec.value = *value;
+    rec.sessionId.Set(sessionId);
+    rec.gameId.Set(gameId);
+    rec.state = state;
     vec6CE8.push_back(rec);
 }
 
@@ -5142,12 +5142,15 @@ void __cdecl OnlineFeatures::OnGameRecordCallback(void *packet, void *owner)
         {
             Fesl::GameRecord obj;
             obj.Read(response);
-            unsigned int sessionId[sizeof(obj.sessionId) / sizeof(unsigned int)];
-            unsigned int gameId[sizeof(obj.gameId) / sizeof(unsigned int)];
-            memcpy(sessionId, obj.sessionId, sizeof(sessionId));
-            memcpy(gameId, obj.gameId, sizeof(gameId));
-            int value = obj.state;
-            self->QueueGameRecord(sessionId, gameId, &value);
+            struct
+            {
+                char gameId[sizeof(obj.gameId)];
+                char sessionId[sizeof(obj.sessionId)];
+            } ids;
+            memcpy(ids.sessionId, obj.sessionId, sizeof(ids.sessionId));
+            memcpy(ids.gameId, obj.gameId, sizeof(ids.gameId));
+            int state = obj.state;
+            self->QueueGameRecord(ids.sessionId, ids.gameId, state);
         }
     }
 }

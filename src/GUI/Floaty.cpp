@@ -19,6 +19,7 @@
 #include "CCCreature.h"
 #include "SubActionProgress.h"
 #include "Game/ScriptConstants.h"
+#include <cstring>
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -97,7 +98,7 @@ Floaty::~Floaty() throw()
 
 // From src/GUI/0x00764580_Floaty_Init.cpp
 // FUNCTION: 0x00764580
-void Floaty::Init(bool announce, void *obj, unsigned int id)
+void Floaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     secondsRemaining = -1.0f;
     targetObject = obj;
@@ -107,7 +108,7 @@ void Floaty::Init(bool announce, void *obj, unsigned int id)
     stagePositionChanged = false;
     useFixedWorldPosition = false;
     lastStackOffset = 0;
-    ClearStagePositionAndDistance();
+    std::memset(&stagePositionAndDistance, 0, sizeof(stagePositionAndDistance));
 }
 
 // A no-op in the base: the linker folded it with Graphics::GraphicsDriver::GetClearColor (0x0041D430).
@@ -269,20 +270,20 @@ void Floaty::Update(float dt)
     }
     else
     {
-        CCObject *obj = static_cast<CCObject *>(targetObject);
+        CCObject *obj = targetObject;
         pos.v = obj->position.v;
         pos.z = float(obj->GetHeight(false) + 0.10000000149011612 + pos.z);
     }
     Vector3 stage;
     stage.x = 0.0f;
     stage.y = 0.0f;
-    bool onScreen = false;
+    char onScreen = 0;
     bool unobstructed = false;
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     Graphics::ICamera *camera = scene->GetCamera();
     if (camera != 0)
     {
-        FloatyLayer::Get()->WorldToStage(&pos.x, &stage.x, &stage.y, &onScreen);
+        FloatyLayer::Get()->WorldToStage(pos, &stage.x, &stage.y, &onScreen);
         if (onScreen)
         {
             if (IsKind(1) || IsKind(2))
@@ -291,7 +292,7 @@ void Floaty::Update(float dt)
             }
             else
             {
-                CRoom *room = static_cast<CCObject *>(targetObject)->room;
+                CRoom *room = targetObject->room;
                 if (room == 0 || room->seenState == 1)
                 {
                     Math::Vector4f cameraPosition(0.0f, 0.0f, 0.0f);
@@ -343,7 +344,7 @@ visible:
 
 // From src/GUI/0x00764A40_StatsFloaty_Init.cpp
 // FUNCTION: 0x00764A40
-void StatsFloaty::Init(bool announce, void *obj, unsigned int id)
+void StatsFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     memset(&lastStats, 0, sizeof(lastStats));
@@ -355,7 +356,7 @@ void StatsFloaty::Init(bool announce, void *obj, unsigned int id)
 
 // From src/GUI/0x00764A80_MessageFloaty_Init.cpp
 // FUNCTION: 0x00764A80
-void MessageFloaty::Init(bool announce, void *obj, unsigned int id)
+void MessageFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     secondsRemaining = 4.0f;
@@ -367,7 +368,7 @@ void MessageFloaty::Init(bool announce, void *obj, unsigned int id)
 
 // From src/GUI/0x00764AB0_IconFloaty_Init.cpp
 // FUNCTION: 0x00764AB0
-void IconFloaty::Init(bool announce, void *obj, unsigned int id)
+void IconFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     if (announce)
@@ -378,7 +379,7 @@ void IconFloaty::Init(bool announce, void *obj, unsigned int id)
 
 // From src/GUI/0x00764AE0_ActionBarFloaty_Init.cpp
 // FUNCTION: 0x00764AE0
-void ActionBarFloaty::Init(bool announce, void *obj, unsigned int id)
+void ActionBarFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     lastProgress = -1.0f;
@@ -391,7 +392,7 @@ void ActionBarFloaty::Init(bool announce, void *obj, unsigned int id)
 
 static inline CCCreature *GetTargetCreature(const Floaty &floaty)
 {
-    return static_cast<CCObject *>(floaty.targetObject)->GetCreature();
+    return floaty.targetObject->GetCreature();
 }
 
 // From src/GUI/0x00764B20_ActionBarFloaty_Update.cpp
@@ -422,7 +423,7 @@ void ActionBarFloaty::Update(float dt)
 
 // From src/GUI/0x00764C30_OffscreenIndicatorFloaty_Init.cpp
 // FUNCTION: 0x00764C30
-void OffscreenIndicatorFloaty::Init(bool announce, void *obj, unsigned int id)
+void OffscreenIndicatorFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     lastScreenX = 0;
@@ -434,7 +435,7 @@ void OffscreenIndicatorFloaty::Init(bool announce, void *obj, unsigned int id)
 }
 
 // FUNCTION: 0x00764C60
-void DebugWorldSpaceTextFloaty::Init(bool show, void *target, unsigned int extra)
+void DebugWorldSpaceTextFloaty::Init(bool show, CCObject *target, unsigned int extra)
 {
     Floaty::Init(show, target, extra);
     if (show)
@@ -448,11 +449,11 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
 {
     float x = 0.0f;
     float y = 0.0f;
-    bool onScreen = false;
+    char onScreen = 0;
     Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
     if (camera != 0)
     {
-        FloatyLayer::Get()->WorldToStage(&worldPosition.x, &x, &y, &onScreen);
+        FloatyLayer::Get()->WorldToStage(worldPosition, &x, &y, &onScreen);
         if (onScreen)
             Show();
         else
@@ -526,7 +527,7 @@ static inline float PropCurrent(CCCreatureStats *st, unsigned int id)
 void StatsFloaty::Update(float dt)
 {
     Floaty::Update(dt);
-    ECBase::ECString name(*static_cast<CCObject *>(targetObject)->nameAttribute.GetValueAddress()->GetText());
+    ECBase::ECString name(*targetObject->nameAttribute.GetValueAddress()->GetText());
     StatsSnapshot s = {1, 0, 0, 0};
     CCCreature *c = GetTargetCreature(*this);
     if (c)
@@ -544,7 +545,7 @@ void StatsFloaty::Update(float dt)
         s.rank = c->rank.Get();
     }
     if (name.empty())
-        name = *static_cast<CCObject *>(targetObject)->tagAttribute.Get();
+        name = *targetObject->tagAttribute.Get();
     bool changed = !(s == lastStats);
     if (changed)
     {
@@ -580,10 +581,10 @@ void MessageFloaty::SetMessage(const ECBase::ECString *text, int style, unsigned
         else
         {
             secondsRemaining = 1.25f;
-            if (CCObject *object = static_cast<CCObject *>(targetObject))
+            if (targetObject != 0)
             {
-                fixedWorldPosition = Vector3f(object->position.v);
-                double t = static_cast<CCObject *>(targetObject)->GetHeight(false) + 0.10000000149011612;
+                fixedWorldPosition = Vector3f(targetObject->position.v);
+                double t = targetObject->GetHeight(false) + 0.10000000149011612;
                 useFixedWorldPosition = true;
                 fixedWorldPosition.z = float(t + fixedWorldPosition.z);
             }

@@ -16,7 +16,7 @@
 using namespace Animation;
 
 // The exe calls vector<const wchar_t*>::resize(count) out of line (0x005AE960).
-template __declspec(noinline) void std::vector<const wchar_t *>::resize(unsigned int);
+extern template void std::vector<const wchar_t *>::resize(unsigned int);
 
 __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4::ListReader *out, Gff4::Field *field)
 {

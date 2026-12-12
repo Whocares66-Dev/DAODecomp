@@ -562,6 +562,15 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     return result;
 }
 
+static inline unsigned int PackColorComponents(float a, float r, float g, float b)
+{
+    int ia = DAO_FloatToInt(a);
+    int ir = DAO_FloatToInt(r);
+    int ig = DAO_FloatToInt(g);
+    int ib = DAO_FloatToInt(b);
+    return ((((ir & 0xff) | (ia << 8)) << 8 | (ig & 0xff)) << 8) | (ib & 0xff);
+}
+
 // The fourth float in the primitive vertex stream carries the packed ARGB bits.
 static inline float PackedColor(const unsigned int &color)
 {
@@ -832,15 +841,6 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     result.Get()->driver = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
     return result;
-}
-
-static inline unsigned int PackColorComponents(float a, float r, float g, float b)
-{
-    int ia = DAO_FloatToInt(a);
-    int ir = DAO_FloatToInt(r);
-    int ig = DAO_FloatToInt(g);
-    int ib = DAO_FloatToInt(b);
-    return ((((ir & 0xff) | (ia << 8)) << 8 | (ig & 0xff)) << 8) | (ib & 0xff);
 }
 
 // FUNCTION: 0x00558A20

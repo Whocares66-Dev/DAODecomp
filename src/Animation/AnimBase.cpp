@@ -25,18 +25,18 @@
 #include "Math/Matrix4x4fArray.h"
 #include "AnimTbi.h"
 #include "AnimBase/TreeClipCache.h"
-namespace Graphics { class IBaseObject; }
-namespace FMOD { class Event; }
 
 extern ECBase::ECString g_emptyString;
 
-// Externally defined container specializations (reduces redundant COMDATs and fixes COFF wave order).
-template <>
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
-template <> int ECBase::ECDynArray<ECBase::ECString>::IndexOf(const ECBase::ECString &);
-template <> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+extern template int ECBase::ECDynArray<ECBase::ECString>::IndexOf(const ECBase::ECString &);
+extern template bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
+extern template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
+extern template ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
+
+template __declspec(noinline) void Map<int, AnimClip *>::Tree::_Mybase::_Erase(Map<int, AnimClip *>::Tree::_Nodeptr);
+template __declspec(noinline) void Map<int, AnimBase::ClipEventsEntry *>::Tree::_Mybase::_Erase(
+    Map<int, AnimBase::ClipEventsEntry *>::Tree::_Nodeptr);
 
 static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, const ECBase::ECString *name)
 {
@@ -1101,12 +1101,7 @@ int AnimBase::FindTreeIndex(const ECBase::ECString &name)
     return treeNames.IndexOf(s);
 }
 
-template __declspec(noinline) void Map<int, AnimClip *>::Tree::_Mybase::_Erase(Map<int, AnimClip *>::Tree::_Nodeptr);
-
 // FUNCTION: 0x00A5E250 Map<int, AnimClip *>::DeleteValues
-
-template __declspec(noinline) void Map<int, AnimBase::ClipEventsEntry *>::Tree::_Mybase::_Erase(
-    Map<int, AnimBase::ClipEventsEntry *>::Tree::_Nodeptr);
 
 // FUNCTION: 0x00A5E2F0 Map<int, AnimBase::ClipEventsEntry *>::DeleteValues
 

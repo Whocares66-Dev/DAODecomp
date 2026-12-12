@@ -696,13 +696,13 @@ void CCParty::SendInventoryFullTelemetry(const ItemMove *move)
 int CCParty::GetPartyPoolCount()
 {
     ECBase::ECDynArray<unsigned int> *p = this->poolMembers.GetValueAddress();
-    return (int)p->InlineSize();
+    return p->InlineSize();
 }
 
 // FUNCTION: 0x0062F9D0
 int CCParty::GetActiveCount()
 {
-    return (int)this->activePartyIds.InlineSize();
+    return activePartyIds.InlineSize();
 }
 
 // FUNCTION: 0x0062F9F0
@@ -864,7 +864,7 @@ void CCParty::UpdateMemberGuiStats()
                             ev->creator = moduleId;
                             int total = inv->money.Get()->total.Get();
                             ev->SetInteger(0, total);
-                            ai->AddEventDeltaTime(0, 0, (int)moduleId, (int)moduleId, 10, ev);
+                            ai->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
                         }
                         sentMoneyUpdate = true;
                     }
@@ -956,22 +956,22 @@ void CCParty::SetHero(CCCreature *creature)
         firstName = *loc->GetText();
         unsigned int token = creature->CGameObject_data.Get();
         hero.Set(token);
-        unsigned int bgIndex = 0;
+        int bgIndex = 0;
         CCCreatureStats *stats = creature->stats.Get();
         if (stats != 0)
         {
-            bgIndex = (unsigned int)CCCreatureStats::ForScript_GetBackgroundDefaultsIndex(stats);
+            bgIndex = stats->ForScript_GetBackgroundDefaultsIndex();
         }
         int stringId = 0;
         {
             ECBase::ECString name("background_defaults");
             GdaStore *store = g_rules->gdaStore;
             C2DASource *table = store->FindTableByName(&name);
-            found = table->GetIntByRowId((int)bgIndex, 0x1873d3e9, &stringId);
+            found = table->GetIntByRowId(bgIndex, 0x1873d3e9, &stringId);
         }
         if (found)
         {
-            LocString ls((unsigned int)stringId);
+            LocString ls(stringId);
             lastName = *ls.GetText();
         }
     }
@@ -1170,9 +1170,7 @@ static inline SmartData::Attribute<int> &ApprovalId(PartyMemberApproval *m)
 // FUNCTION: 0x006311A0
 void CCParty::ModifyFollowerApproval(int id, int delta)
 {
-    SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup> *ap =
-        &approval;
-    ECBase::ECDynArray<PartyMemberApproval *> *arr = ap->GetValueAddress();
+    ECBase::ECDynArray<PartyMemberApproval *> *arr = approval.GetValueAddress();
     const unsigned count = arr->size();
     for (unsigned i = 0; i < count; i++)
     {
@@ -1183,16 +1181,14 @@ void CCParty::ModifyFollowerApproval(int id, int delta)
             break;
         }
     }
-    ap->NotifyObservers();
+    approval.NotifyObservers();
 }
 
 // From src/Game/0x00631290_CCParty_ForScript_SetFollowerApprovalDescription.cpp
 // FUNCTION: 0x00631290
 void CCParty::ForScript_SetFollowerApprovalDescription(int id, const LocString &src)
 {
-    typedef ECBase::ECDynArray<PartyMemberApproval *> Arr;
-    SmartData::Attribute<Arr, SmartData::IndexedPointerMemberLookup> *self = &approval;
-    Arr *arr = self->GetValueAddress();
+    ECBase::ECDynArray<PartyMemberApproval *> *arr = approval.GetValueAddress();
     const unsigned count = arr->size();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -1202,7 +1198,7 @@ void CCParty::ForScript_SetFollowerApprovalDescription(int id, const LocString &
             break;
         }
     }
-    self->NotifyObservers();
+    approval.NotifyObservers();
 }
 
 // FUNCTION: 0x006313A0
@@ -1222,7 +1218,7 @@ void CCParty::OnItemAdded(CCItem *item)
         }
     }
 
-    if (((unsigned char)g_inventoryFlags & 2) == 0)
+    if ((g_inventoryFlags & 2) == 0)
     {
         unsigned int id;
         if (g_clientExoApp == 0)
@@ -1238,13 +1234,13 @@ void CCParty::OnItemAdded(CCItem *item)
         {
             creature->RaiseInventoryAddedEvent(item);
         }
-        if (((unsigned char)g_inventoryFlags & 4) == 0)
+        if ((g_inventoryFlags & 4) == 0)
         {
             this->notifications.AddItemsReceived();
         }
     }
 
-    if (((unsigned char)g_inventoryFlags & 0x40) == 0)
+    if ((g_inventoryFlags & 0x40) == 0)
     {
         it->newlyAcquired.Set(true);
     }
@@ -1328,7 +1324,7 @@ int CCParty::IsInPartyPool(unsigned int value)
 void CCParty::UpdateInactivePortraits()
 {
     int count = GetPartyPoolCount();
-    unsigned int i = 0;
+    int i = 0;
     if (count > 0)
     {
         ECBase::ECDynArray<unsigned int> *rep = poolMembers.GetValueAddress();
@@ -1345,8 +1341,8 @@ void CCParty::UpdateInactivePortraits()
                     c->UpdatePortrait();
                 }
             }
-            i = i + 1;
-        } while ((int)i < count);
+            ++i;
+        } while (i < count);
     }
 }
 
@@ -1354,7 +1350,7 @@ void CCParty::UpdateInactivePortraits()
 void CCParty::ReleaseInactivePortraits()
 {
     int count = GetPartyPoolCount();
-    unsigned int i = 0;
+    int i = 0;
     if (count > 0)
     {
         ECBase::ECDynArray<unsigned int> *rep = poolMembers.GetValueAddress();
@@ -1371,8 +1367,8 @@ void CCParty::ReleaseInactivePortraits()
                     c->ReleasePortrait();
                 }
             }
-            i = i + 1;
-        } while ((int)i < count);
+            ++i;
+        } while (i < count);
     }
 }
 
@@ -1699,13 +1695,12 @@ bool CCParty::GetFollowerWouldBeLocation(unsigned int followerId, unsigned int l
 // FUNCTION: 0x006326C0
 void CCParty::CatchUpMembers()
 {
-    unsigned int uVar6 = 0;
     if (this->holdPositions.Get() == 0)
     {
-        uVar6 = 0;
-        while (uVar6 < activePartyIds.InlineSize())
+        unsigned int i = 0;
+        while (i < activePartyIds.InlineSize())
         {
-            unsigned int id = activePartyIds[uVar6];
+            unsigned int id = activePartyIds[i];
             unsigned int ctrl;
             if (g_clientExoApp == 0)
             {
@@ -1721,20 +1716,17 @@ void CCParty::CatchUpMembers()
                 if (c != 0)
                 {
                     CRoom *room = c->room;
-                    int iVar7;
+                    unsigned int controlledId;
                     if (g_clientExoApp == 0)
                     {
-                        iVar7 = -1;
+                        controlledId = 0xffffffff;
                     }
                     else
                     {
-                        iVar7 = g_clientExoApp->GetControlledCreatureId();
+                        controlledId = g_clientExoApp->GetControlledCreatureId();
                     }
-                    unsigned char local2d;
-                    unsigned char *out = &local2d;
-                    const Math::Vector4f *position = &c->position;
-                    iVar7 = c->IsStillPerceived((unsigned int)iVar7, 0, 1, c->GetArea(), room, position, out);
-                    if (iVar7 == 0)
+                    unsigned char perception;
+                    if (!c->IsStillPerceived(controlledId, 0, true, c->GetArea(), room, &c->position, &perception))
                     {
                         Math::Vector4f pos(0.0f, 0.0f, 0.0f);
                         unsigned int ctrl2;
@@ -1753,7 +1745,7 @@ void CCParty::CatchUpMembers()
                     }
                 }
             }
-            uVar6 = uVar6 + 1;
+            ++i;
         }
     }
 }
@@ -2792,7 +2784,7 @@ bool CCParty::HandleMessage(const ToggleFullPartySelectMessage &message)
 bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
 {
     CCModule *mod = g_clientExoApp->GetModule();
-    unsigned int a3 = mod->CGameObject_data.Get();
+    unsigned int moduleId = mod->CGameObject_data.Get();
     ECBase::ECDynArray<PartyPickerEntry *> *list = this->partyPickerList.GetValueAddress();
     unsigned int count = list->InlineSize();
     unsigned int i = 0;
@@ -2815,30 +2807,30 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
                 if (state == 2)
                 {
                     ev = new CScriptEvent();
-                    ev->creator = a3;
+                    ev->creator = moduleId;
                     ev->SetObject(0, id);
                     ev->type = 0x42;
                     am = g_clientExoApp->aiMaster;
-                    am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, ev);
+                    am->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
                 }
             }
             else if (want == 2 && state == 1)
             {
                 ev = new CScriptEvent();
-                ev->creator = a3;
+                ev->creator = moduleId;
                 ev->SetObject(0, id);
                 ev->type = 0x43;
                 am = g_clientExoApp->aiMaster;
-                am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, ev);
+                am->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
             }
         }
     }
     this->ClearPartyPickerList();
     ev = new CScriptEvent();
-    ev->creator = a3;
+    ev->creator = moduleId;
     ev->type = 0x47;
     am = g_clientExoApp->aiMaster;
-    am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, ev);
+    am->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
     return true;
 }
 
@@ -3047,7 +3039,7 @@ int CCParty::Remove(unsigned int id, int force)
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)
     {
-        creature->playerId = (int)0xffffffff;
+        creature->playerId = -1;
         if (ids->InlineSize() != 0)
         {
             CClientExoApp *app = g_clientExoApp;
@@ -3507,7 +3499,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
     if (target != 0)
     {
         ItemLocation *container = *self->inventory->backpack.GetValueAddress();
-        ItemLocation *local88 = *target->inventory.GetValueAddress();
+        ItemLocation *destination = *target->inventory.GetValueAddress();
         {
             ItemIteratorHandle it(container);
             while (IteratorValid(it))
@@ -3524,7 +3516,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
             }
         }
         InventoryFlagsGuard guard(0x100);
-        ItemLocation::MoveAllItems(container, local88);
+        ItemLocation::MoveAllItems(container, destination);
         inventory->backpack.NotifyObservers();
         target->inventory.NotifyObservers();
         target->SetObjectInteractive(1);
@@ -3537,7 +3529,7 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
     if (follower != 0 && target != 0)
     {
         ItemLocation *container = *follower->equipment.GetValueAddress();
-        ItemLocation *local88 = *target->inventory.GetValueAddress();
+        ItemLocation *destination = *target->inventory.GetValueAddress();
         {
             ItemIteratorHandle it(container);
             while (it.IsValid())
@@ -3556,7 +3548,7 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
             }
         }
         InventoryFlagsGuard guard(0x100);
-        ItemLocation::MoveAllItems(container, local88);
+        ItemLocation::MoveAllItems(container, destination);
         follower->equipment.NotifyObservers();
         target->inventory.NotifyObservers();
         target->SetObjectInteractive(1);
@@ -3568,8 +3560,7 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
 {
     if (storage != 0)
     {
-        SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup> *srcAttr = &storage->inventory;
-        ItemLocation *src = *srcAttr->GetValueAddress();
+        ItemLocation *src = *storage->inventory.GetValueAddress();
         Backpack *dst = *inventory->backpack.GetValueAddress();
         ECBase::ECDynArray<CCItem *> items(0);
         {
@@ -3594,7 +3585,7 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
         {
             ItemLocation::MoveItemFindingPlace(items[i], dst);
         }
-        srcAttr->NotifyObservers();
+        storage->inventory.NotifyObservers();
         inventory->backpack.NotifyObservers();
     }
 }
@@ -3604,10 +3595,8 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
 {
     if (follower && storage)
     {
-        SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup> *source = &storage->inventory;
-        ItemLocation *container = *source->GetValueAddress();
-        SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *target = &follower->equipment;
-        ItemLocation *destination = *target->GetValueAddress();
+        ItemLocation *container = *storage->inventory.GetValueAddress();
+        ItemLocation *destination = *follower->equipment.GetValueAddress();
         ECBase::ECDynArray<CCItem *> list(0);
         RestoreFlagsGuard guard(this, follower, container, list);
         for (unsigned int u = 0; u < list.size(); ++u)
@@ -3620,8 +3609,8 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
             position.set = item->weaponSet;
             ItemLocation::MoveItemTo(current, destination, &position);
         }
-        source->NotifyObservers();
-        target->NotifyObservers();
+        storage->inventory.NotifyObservers();
+        follower->equipment.NotifyObservers();
     }
 }
 
@@ -3869,16 +3858,10 @@ CCParty::CCParty(int playerId, unsigned int objectId)
     AddNamedMember(L"SelectedCount", &selectedCount);
     AddNamedMember(L"InCamp", &inCamp);
 
-    SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> *membersAttr = &members;
-    membersAttr->GetValueAddress()->resize(4);
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >, SmartData::IndexedMemberLookup>
-        *memberSelectedAttr = &memberSelected;
-    memberSelectedAttr->GetValueAddress()->Resize(4);
-    SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> *summonsAttr = &summons;
-    summonsAttr->GetValueAddress()->resize(4);
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >, SmartData::IndexedMemberLookup>
-        *summonSelectedAttr = &summonSelected;
-    summonSelectedAttr->GetValueAddress()->Resize(4);
+    members.GetValueAddress()->resize(4);
+    memberSelected.GetValueAddress()->Resize(4);
+    summons.GetValueAddress()->resize(4);
+    summonSelected.GetValueAddress()->Resize(4);
 
     AddNamedMember(L"Backpack", &inventory->backpack);
     AddNamedMember(L"BackpackSize", &inventory->backpack.Get()->itemCount);

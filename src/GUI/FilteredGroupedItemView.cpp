@@ -110,21 +110,7 @@ int FilteredGroupedItemView::GetEntryCount()
     return entries.InlineSize();
 }
 
-static inline void CallBaseNoOp(void *self, void *arg)
-{
-    static_cast<Messages::Observer *>(self)->Messages::Observer::OnNotifierDestroyed(arg);
-}
-
-// FUNCTION: 0x007F89E0
-FilteredGroupedItemView::Entry &FilteredGroupedItemView::Entry::operator=(const Entry &other)
-{
-    // The base assignment folds to a no-op (0x00455850) in the executable.
-    CallBaseNoOp(this, const_cast<Entry *>(&other));
-    item = other.item;
-    groupSize = other.groupSize;
-    abilityInstance = other.abilityInstance;
-    return *this;
-}
+// FUNCTION: 0x007F89E0 FilteredGroupedItemView::Entry::operator=
 
 // FUNCTION: 0x007F8DD0
 bool FilteredGroupedItemView::EntryNameLess::operator()(const Entry &a, const Entry &b)

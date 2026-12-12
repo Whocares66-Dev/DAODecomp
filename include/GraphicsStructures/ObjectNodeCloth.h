@@ -73,6 +73,10 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     // 0x00564920 (not declared: secondary table)
     struct VertexRange
     {
+        VertexRange() : first(0), second(0)
+        {
+        }
+
         unsigned int first;
         unsigned int second;
         bool operator<(const VertexRange &other) const

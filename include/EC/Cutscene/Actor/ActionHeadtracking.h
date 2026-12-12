@@ -10,7 +10,7 @@ namespace Cutscene
 class Actor::ActionHeadtracking : public Actor::Action
 {
   public:
-    ActionHeadtracking(Gff4::StructReader *reader, void *actor);
+    ActionHeadtracking(Gff4::StructReader *reader, Actor *actor);
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
     virtual bool WantsSubsteps();

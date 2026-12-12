@@ -53,3 +53,9 @@ SmartData::SmartObject::SmartObject(const SmartObject &)
     : Attribute(ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >())
 {
 }
+
+// Assigning a FilteredGroupedItemView::Entry (0x007F89E0) preserves the destination
+// object and its registered members. The call at 0x007F89E9 folds to ret 4 (0x00455850).
+void SmartData::SmartObject::operator=(const SmartObject &)
+{
+}

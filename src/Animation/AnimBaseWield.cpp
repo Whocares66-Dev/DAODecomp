@@ -3,8 +3,6 @@
 #define NOMINMAX
 #endif
 
-// The executable calls the vector's resize and cleanup out of line.
-
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "Math/Matrix4x4fArray.h"
@@ -12,16 +10,11 @@
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
 #include "Math/Math.h"
-class TintBlock;
 
 extern CRules *g_rules;
 
-namespace Math
-{
-}
-
 // the node lists' resize(n) is out of line
-template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
+extern template void std::vector<Graphics::IRenderableNode *>::resize(size_type);
 
 // The parameter name is the caller's temporary, built before the material is
 // reached (no /GS buffer cookie).

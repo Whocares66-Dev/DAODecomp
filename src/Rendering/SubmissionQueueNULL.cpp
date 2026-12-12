@@ -14,8 +14,6 @@
 #include "Renderer/SubmissionQueue.h"
 #include "Renderer/SubmissionQueueProgram.h"
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 // From src/Rendering/0x00469530_Renderer_SubmissionQueueNULL_Render.cpp
 // FUNCTION: 0x00469530
 void Renderer::SubmissionQueueNULL::Render(RenderContext *drawContext)
@@ -42,17 +40,7 @@ void Renderer::SubmissionQueueNULL::Render(RenderContext *drawContext)
             if (f8 != -1)
             {
                 Graphics::MaterialSemantic *material;
-                union {
-                    unsigned __int64 value;
-                    struct
-                    {
-                        unsigned lo, hi;
-                    };
-                } cats;
-                cats.value = obj->GetCategories();
-                cats.lo &= f18;
-                cats.hi &= f1C;
-                if (cats.value != 0)
+                if ((obj->GetCategories() & lowLodMask) != 0)
                 {
                     material = obj->FindMaterialById(f10);
                 }
@@ -122,9 +110,7 @@ void Renderer::SubmissionQueueNULL::Remove(ECBase::ECDynArray<Graphics::IRendera
 // FUNCTION: 0x004697D0
 Renderer::SubmissionQueueNULL::SubmissionQueueNULL() : SubmissionQueue(0), f8(-1), fC(-1), f10(-1), items(0)
 {
-    unsigned __int64 r = Graphics::ParseMaterialCategory(L"LowLOD");
-    f18 = (int)r;
-    f1C = (int)(r >> 32);
+    lowLodMask = Graphics::ParseMaterialCategory(L"LowLOD");
 }
 
 // From src/Rendering/0x00469850_Renderer_SubmissionQueueNULL_Submit.cpp

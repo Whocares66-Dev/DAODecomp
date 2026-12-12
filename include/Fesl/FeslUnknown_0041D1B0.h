@@ -1,12 +1,11 @@
 #pragma once
-// Provisional abstract base class in FESL (no RTTI; vftable 0x00AE5558, 3
-// slots: slot 0 = scalar deleting destructor 0x00436EF0, slots 1-2 =
-// _purecall). Lowest known method: non-deleting destructor 0x0041D1B0.
-// Inherited by multiple FESL classes (e.g. vftables 0x00AE1A28, 0x00AE56FC,
-// TitleParametersImpl::unk1C4).
+// Base of EndpointAddress (0x00AE19D0) and TagFieldReader (0x00AE1A28).
+// Its three-slot vftable at 0x00AE5558 folds with the unrelated AwardResultMap base.
 
 namespace Fesl
 {
+
+class TagArchive;
 
 class Serializable
 {
@@ -18,8 +17,8 @@ class Serializable
     {
     } // slot 0, 0x00436EF0 (scalar deleting; body
       // 0x0041D1B0)
-    virtual int vf04(void *output) = 0; // slot 1, _purecall
-    virtual int vf08(void *input) = 0;  // slot 2, _purecall
+    virtual int Serialize(TagArchive *archive) = 0;   // slot 1, _purecall
+    virtual int Deserialize(TagArchive *archive) = 0; // slot 2, _purecall
 };
 
 } // namespace Fesl

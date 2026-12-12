@@ -548,7 +548,7 @@ void GFxSprite::SpriteSwapDepths(const GASFnCall &fnArg)
     const GASValue &argVar = fnArg.Arg(0);
     int depth2Var = 0;
     GFxASCharacter *targetVar = 0;
-    GFxSprite *spriteVar = (charVar->IsSprite()) ? static_cast<GFxSprite *>(charVar) : 0;
+    GFxASCharacter *spriteVar = charVar->IsSprite() ? charVar : 0;
 
     if (argVar.IsNumber())
     {
@@ -791,12 +791,11 @@ void GFxSprite::IncrementFrameAndCheckForLoop()
 }
 
 // FUNCTION: 0x00965E70
-void GFxSprite::ExecuteImportedInitActions(GFxMovieDef *sourceMovieArg)
+void GFxSprite::ExecuteImportedInitActions(GFxMovieDefImpl *sourceMovieArg)
 {
     GASSERT(sourceMovieArg);
 
-    GFxMovieDefImpl *defImplVar = static_cast<GFxMovieDefImpl *>(sourceMovieArg);
-    GFxMovieDataDef *dataDefVar = defImplVar->GetDataDef();
+    GFxMovieDataDef *dataDefVar = sourceMovieArg->GetDataDef();
 
     for (UPInt fVar = 0, fcVar = dataDefVar->GetInitActionListSize(); fVar < fcVar; ++fVar)
     {
@@ -808,7 +807,7 @@ void GFxSprite::ExecuteImportedInitActions(GFxMovieDef *sourceMovieArg)
                 GASExecuteTag *eVar = actionsListVar.GetTag(iVar);
 
                 if (eVar->IsInitImportActionsTag())
-                    static_cast<GFxInitImportActions *>(eVar)->ExecuteInContext(this, defImplVar);
+                    static_cast<GFxInitImportActions *>(eVar)->ExecuteInContext(this, sourceMovieArg);
                 else
                     eVar->ExecuteWithPriority(this, GFxMovieRoot::AP_Highest);
             }
@@ -907,7 +906,7 @@ void GFx_InitObjectMembers(const GASFnCall &fnArg);
 // FUNCTION: 0x0096D730
 GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &posArg, const GASString &nameArg,
                                           const GTL::garray<GFxSwfEvent *> &eventHandlersArg,
-                                          const GASObjectInterface *initSourceArg, bool replaceIfDepthIsOccupiedArg,
+                                          GASObjectInterface *initSourceArg, bool replaceIfDepthIsOccupiedArg,
                                           UInt createFrameArg, bool placeObjectArg,
                                           GFxCharacterCreateInfo *charCreateOverrideArg, GFxASCharacter *origCharArg)
 {
@@ -1057,7 +1056,7 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &posArg, const GA
                 {
                     paramsVar.resize(0);
                     GASValue vVar;
-                    vVar.SetAsObjectInterface(const_cast<GASObjectInterface *>(initSourceArg));
+                    vVar.SetAsObjectInterface(initSourceArg);
                     paramsVar.push_back(vVar);
                     GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
                     if (peVar)
@@ -1084,7 +1083,7 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &posArg, const GA
                 {
                     GASValueArray paramsVar;
                     GASValue vVar;
-                    vVar.SetAsObjectInterface(const_cast<GASObjectInterface *>(initSourceArg));
+                    vVar.SetAsObjectInterface(initSourceArg);
                     paramsVar.push_back(vVar);
                     GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
                     if (peVar)
@@ -3869,13 +3868,13 @@ GFxSprite::~GFxSprite()
 // FUNCTION: 0x0096D640
 void GFxSprite::SetHasButtonHandlers(bool has)
 {
-    GASMovieClipObject *movieClip = static_cast<GASMovieClipObject *>(CreateASObject());
+    GASMovieClipObject *movieClip = CreateASObject();
     if (movieClip)
         movieClip->SetHasButtonHandlers(has);
 }
 
 // FUNCTION: 0x0096CFA0
-GASObject *GFxSprite::CreateASObject()
+GASMovieClipObject *GFxSprite::CreateASObject()
 {
     if (!ASMovieClipObj)
         ASMovieClipObj = *new GASMovieClipObject(GetGC(), this);

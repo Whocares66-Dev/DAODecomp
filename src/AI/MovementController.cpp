@@ -364,7 +364,7 @@ Math::Vector4f *MovementController::DirectionToTarget(Math::Vector4f *out, MoveU
         v = t.v;
     }
     t.v = _mm_sub_ps(v, input->position.v);
-    Vector3::Normalized((Vector3 *)out, (const Vector3 *)&t);
+    Vector3::Normalized(out, &t);
     return out;
 }
 
@@ -528,8 +528,7 @@ void MovementController::TurnTowardMovement(MoveUpdateFrame *param_1)
                 t = d;
             yaw = (float)t;
         }
-        Quaternion::RotateVector((Vector3 *)&rotatedDirection, &Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f),
-                                 (Vector3 *)v);
+        Quaternion::RotateVector(&rotatedDirection, &Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f), v);
         v->v = Vector3::Normalized(*(const Vector3f *)&rotatedDirection).simd;
     }
 }

@@ -927,7 +927,7 @@ void CClientVirtualMachineCommands::DestroyGameDefinedStructure(int, void *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CClientVirtualMachineCommands::ReportError(void *, int)
+void CClientVirtualMachineCommands::ReportError(ECBase::ECString *, int)
 {
 }
 
@@ -954,7 +954,7 @@ void CClientVirtualMachineCommands::vf64()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CClientVirtualMachineCommands::SendToDebugger(void *, int)
+void CClientVirtualMachineCommands::SendToDebugger(char *, int)
 {
 }
 

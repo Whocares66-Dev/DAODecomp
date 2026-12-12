@@ -144,20 +144,25 @@ ECBase::ECString *CraftItemMessage::GetName()
 
 // FUNCTION: 0x00725E70
 GUI::Ingredient::Ingredient(const ECBase::ECString &name, int count)
-    : name58(name), attr74((const ECBase::ECString &)ECBase::ECString()),
-      attr9C((const ECBase::ECString &)ECBase::ECString()), attrC4(count), attrD4(0), nameE4()
+    : tag(name), displayName(ECBase::ECString()), icon(ECBase::ECString()), need(count), have(0), nameE4()
 {
-    AddNamedMember(L"Name", &attr74);
-    AddNamedMember(L"Icon", &attr9C);
-    AddNamedMember(L"Need", &attrC4);
-    AddNamedMember(L"Have", &attrD4);
+    AddNamedMember(L"Name", &displayName);
+    AddNamedMember(L"Icon", &icon);
+    AddNamedMember(L"Need", &need);
+    AddNamedMember(L"Have", &have);
 
     int abilityId;
     ECBase::ECString description;
-    ItemTemplate::ReadDisplay(name, attr74.GetValueAddress(), attr9C.GetValueAddress(), &description, &abilityId);
+    ItemTemplate::ReadDisplay(name, displayName.GetValueAddress(), icon.GetValueAddress(), &description, &abilityId);
 }
 
+// FUNCTION: 0x007261D0 [thunk]:GUI::Ingredient::`vector deleting destructor'
+// FUNCTION: 0x007261E0 [thunk]:GUI::Ingredient::`vector deleting destructor'
+// FUNCTION: 0x007261F0 [thunk]:GUI::Ingredient::`vector deleting destructor'
+
 // FUNCTION: 0x00726200 GUI::Ingredient::~Ingredient
+
+// FUNCTION: 0x007262B0 GUI::Ingredient::`scalar deleting destructor'
 
 // FUNCTION: 0x007262D0
 bool GUI::GUICrafting::HandleMessage(const ::CountIngredientsMessage &message)
@@ -169,13 +174,13 @@ bool GUI::GUICrafting::HandleMessage(const ::CountIngredientsMessage &message)
     for (unsigned i = 0; i < recipes.GetValueAddress()->InlineSize(); ++i)
     {
         Recipe *recipe = (*recipes.GetValueAddress())[i];
-        recipe->a17C.Set(true);
-        for (unsigned j = 0; j < recipe->list.GetValueAddress()->InlineSize(); ++j)
+        recipe->haveAllIngredients.Set(true);
+        for (unsigned j = 0; j < recipe->ingredients.GetValueAddress()->InlineSize(); ++j)
         {
-            Ingredient *ingredient = (*recipe->list.GetValueAddress())[j];
-            ingredient->attrD4.Set(inventory->CountByTag(ingredient->name58));
-            if (ingredient->attrD4.Get() < ingredient->attrC4.Get())
-                recipe->a17C.Set(false);
+            Ingredient *ingredient = (*recipe->ingredients.GetValueAddress())[j];
+            ingredient->have.Set(inventory->CountByTag(ingredient->tag));
+            if (ingredient->have.Get() < ingredient->need.Get())
+                recipe->haveAllIngredients.Set(false);
         }
     }
     return true;
@@ -259,43 +264,55 @@ int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::G
 
 // FUNCTION: 0x00726BE0
 GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name, const ECBase::ECString *product)
-    : a58(id), a68(type), a78(skill), a88(*name), list(ECBase::ECDynArray<Ingredient *>(0)), aCC(*product),
-      aF4(ECBase::ECString()), a11C(ECBase::ECString()), a144(ECBase::ECString()), a16C(0), a17C(false)
+    : recipeId(id), recipeType(type), recipeSkill(skill), recipeName(*name),
+      ingredients(ECBase::ECDynArray<Ingredient *>(0)), productResRef(*product), productName(ECBase::ECString()),
+      productIcon(ECBase::ECString()), productDescription(ECBase::ECString()), productAbilityId(0),
+      haveAllIngredients(false)
 {
-    AddNamedMember(L"ID", &a58);
-    AddNamedMember(L"Type", &a68);
-    AddNamedMember(L"Skill", &a78);
-    AddNamedMember(L"Name", &a88);
-    AddNamedMember(L"Ingredients", &list);
-    AddNamedMember(L"ProductResRef", &aCC);
-    AddNamedMember(L"ProductName", &aF4);
-    AddNamedMember(L"ProductIcon", &a11C);
-    AddNamedMember(L"ProductDescription", &a144);
-    AddNamedMember(L"ProductAbilityID", &a16C);
-    AddNamedMember(L"HaveAllIngredients", &a17C);
+    AddNamedMember(L"ID", &recipeId);
+    AddNamedMember(L"Type", &recipeType);
+    AddNamedMember(L"Skill", &recipeSkill);
+    AddNamedMember(L"Name", &recipeName);
+    AddNamedMember(L"Ingredients", &ingredients);
+    AddNamedMember(L"ProductResRef", &productResRef);
+    AddNamedMember(L"ProductName", &productName);
+    AddNamedMember(L"ProductIcon", &productIcon);
+    AddNamedMember(L"ProductDescription", &productDescription);
+    AddNamedMember(L"ProductAbilityID", &productAbilityId);
+    AddNamedMember(L"HaveAllIngredients", &haveAllIngredients);
 
-    ItemTemplate::ReadDisplay(*product, aF4.GetValueAddress(), a11C.GetValueAddress(), a144.GetValueAddress(),
-                              a16C.GetValueAddress());
+    ItemTemplate::ReadDisplay(*product, productName.GetValueAddress(), productIcon.GetValueAddress(),
+                              productDescription.GetValueAddress(), productAbilityId.GetValueAddress());
 }
+
+// FUNCTION: 0x00727260 [thunk]:GUI::Recipe::`vector deleting destructor'
+// FUNCTION: 0x00727270 [thunk]:GUI::Recipe::`vector deleting destructor'
+// FUNCTION: 0x00727280 [thunk]:GUI::Recipe::`vector deleting destructor'
 
 // FUNCTION: 0x00727290
 GUI::Recipe::~Recipe()
 {
-    list.GetValueAddress()->DestroyAll(false);
+    ingredients.GetValueAddress()->DestroyAll(false);
 }
 
 // FUNCTION: 0x007273C0
 void GUI::Recipe::AddIngredient(const ECBase::ECString *name, int count)
 {
     Ingredient *ingredient = new Ingredient(*name, count);
-    list.GetValueAddress()->push_back(ingredient);
+    ingredients.GetValueAddress()->push_back(ingredient);
 }
+
+// FUNCTION: 0x00727450 GUI::Recipe::`scalar deleting destructor'
 
 // FUNCTION: 0x00727470
 GUI::GUICrafting::~GUICrafting()
 {
     recipes.GetValueAddress()->DestroyAll(0);
 }
+
+// FUNCTION: 0x00727510 [thunk]:GUI::GUICrafting::`vector deleting destructor'
+// FUNCTION: 0x00727520 [thunk]:GUI::GUICrafting::`vector deleting destructor'
+// FUNCTION: 0x00727530 [thunk]:GUI::GUICrafting::`vector deleting destructor'
 
 // FUNCTION: 0x00727540 GUI::GUICrafting::GetClassInfo
 
@@ -304,8 +321,7 @@ GUI::GUICrafting::~GUICrafting()
 // FUNCTION: 0x007275C0 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00727640
-GUI::GUICrafting::GUICrafting(const GUICrafting &src)
-    : GUIScene(src), GUICrafting_data(src.GUICrafting_data), recipes(src.recipes)
+GUI::GUICrafting::GUICrafting(const GUICrafting &src) : GUIScene(src), skill(src.skill), recipes(src.recipes)
 {
 }
 
@@ -374,8 +390,8 @@ void GUI::GUICrafting::OnShow()
                                 r->AddIngredient(&ingredient3, count3);
                             if (count4 > 0)
                                 r->AddIngredient(&ingredient4, count4);
-                            ECBase::ECDynArray<Recipe *> *list = self->recipes.GetValueAddress();
-                            list->push_back(r);
+                            ECBase::ECDynArray<Recipe *> *recipeList = self->recipes.GetValueAddress();
+                            recipeList->push_back(r);
                         }
                     }
                     ++i;
@@ -400,16 +416,18 @@ SmartData::SmartObject *GUI::GUICrafting::Clone()
     return new GUICrafting(*this);
 }
 
+// FUNCTION: 0x00727C80 GUI::GUICrafting::`scalar deleting destructor'
+
 // FUNCTION: 0x00727CA0 MessageFactoryRegistry::RegisterText<CountIngredientsMessage>
 
 // FUNCTION: 0x00727D60 MessageFactoryRegistry::RegisterText<CraftItemMessage>
 
 // FUNCTION: 0x00727E20
 GUI::GUICrafting::GUICrafting()
-    : GUIScene(L"Crafting", L"Crafting", 3, 8, 0), GUICrafting_data(0u), recipes(ECBase::ECDynArray<Recipe *>(0))
+    : GUIScene(L"Crafting", L"Crafting", 3, 8, 0), skill(0u), recipes(ECBase::ECDynArray<Recipe *>(0))
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUICrafting", this);
-    AddNamedMember(L"Skill", &GUICrafting_data);
+    AddNamedMember(L"Skill", &skill);
     AddNamedMember(L"Recipes", &recipes);
     MessageFactoryRegistry::Get()->RegisterText<CountIngredientsMessage>(L"CountIngredientsMessage");
     MessageFactoryRegistry::Get()->RegisterText<CraftItemMessage>(L"CraftItemMessage");

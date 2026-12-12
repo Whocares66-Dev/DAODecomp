@@ -3354,7 +3354,7 @@ CVirtualMachineCommands::~CVirtualMachineCommands() throw()
 }
 
 // FUNCTION: 0x00652890
-void CVirtualMachineCommands::ReportError(void *scriptName, int error)
+void CVirtualMachineCommands::ReportError(ECBase::ECString *scriptName, int error)
 {
     ECBase::ECString unused;
     ECBase::ECString name;
@@ -3722,9 +3722,9 @@ void CVirtualMachineCommands::DisconnectDebugger()
 
 // From src/Scripting/0x006535C0_CVirtualMachineCommands_SendToDebugger.cpp
 // FUNCTION: 0x006535C0
-void CVirtualMachineCommands::SendToDebugger(void *buffer, int length)
+void CVirtualMachineCommands::SendToDebugger(char *buffer, int length)
 {
-    g_clientExoApp->netLayer->SendTcpSocket(0, static_cast<char *>(buffer), length);
+    g_clientExoApp->netLayer->SendTcpSocket(0, buffer, length);
 }
 
 // From src/Scripting/0x006535F0_CVirtualMachineCommands_ReceiveFromDebugger.cpp
@@ -15897,7 +15897,7 @@ void CVirtualMachineCmdImplementer::ReleaseCommand(Command **command)
 }
 
 // FUNCTION: 0x0066E3D0
-void *CCArea::GetTeam(int teamId, int teamType)
+ECBase::ECDynArray<unsigned int> *CCArea::GetTeam(int teamId, int teamType)
 {
     return GetTeamMapForType(teamType)->FindValue(teamId);
 }
@@ -15971,8 +15971,7 @@ int ScriptCommand::GETTEAM(int, int argc)
             CCArea *area = m->CurrentArea();
             if (area)
             {
-                ScriptArray::ObjectArray *members =
-                    static_cast<ScriptArray::ObjectArray *>(area->GetTeam(team, teamType));
+                ScriptArray::ObjectArray *members = area->GetTeam(team, teamType);
                 if (members)
                     param = new ScriptArray(members);
             }

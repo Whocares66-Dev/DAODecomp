@@ -13,6 +13,11 @@
 #pragma intrinsic(_ReadBarrier)
 using namespace Animation;
 
+extern template void std::vector<Animation::ClipContribution>::resize(unsigned);
+extern template void std::vector<Animation::BlendNode>::resize(unsigned);
+template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
+template __declspec(noinline) void std::vector<unsigned>::push_back(const unsigned &);
+
 template <>
 Animation::ClipContribution ECBase::ECDynArray<Animation::ClipContribution>::s_default = Animation::ClipContribution();
 
@@ -600,14 +605,6 @@ void ModelAnimationTree::DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLine
         dc->InsertAt(nodes, 0);
     }
 }
-
-template __declspec(noinline) void std::vector<Animation::ClipContribution>::resize(unsigned);
-
-template __declspec(noinline) void std::vector<Animation::BlendNode>::resize(unsigned);
-
-template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
-
-template __declspec(noinline) void std::vector<unsigned>::push_back(const unsigned &);
 
 namespace Animation
 {

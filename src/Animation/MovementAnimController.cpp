@@ -6,8 +6,7 @@
 #include "Math/Matrix4x4fArray.h"
 
 // out of line in the exe (0x004C3F90)
-template <>
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, float blend,
                                             const ECBase::ECString &name, const ECBase::ECString &treeName)

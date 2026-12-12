@@ -1847,7 +1847,7 @@ void CCPlaceable::AddToScene(Graphics::ISceneInstance *scene)
             cell.orientation.z = 0.0f;
             cell.areaId = area->CGameObject_data.Get();
             cell.position.v = position.v;
-            world->GetCellData(static_cast<void *>(&cell), 0, &lightSubset);
+            world->GetCellData(cell, 0, &lightSubset);
         }
         anim->SetFlaggedMeshValue(lightSubset);
     }

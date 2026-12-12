@@ -36,7 +36,6 @@ class LightState
     int unk208;
     int pad20c;
     static float s_fadeRate;
-    static Math::Matrix4x4f *s_defaultIrradiancePtr;
     LightState();
     ~LightState();
     void Reset(int value);

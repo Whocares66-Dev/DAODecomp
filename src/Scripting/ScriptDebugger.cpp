@@ -33,10 +33,10 @@ void ScriptDebugger::EndSession()
         ::operator delete(receiveBuffer);
         receiveBuffer = 0;
     }
-    if (buf10 != 0)
+    if (sendBuffer != 0)
     {
-        ::operator delete(buf10);
-        buf10 = 0;
+        ::operator delete(sendBuffer);
+        sendBuffer = 0;
     }
     owner->implementer->DisconnectDebugger();
 }
@@ -359,7 +359,7 @@ ScriptDebugger::ScriptDebugger()
 {
     receiveBuffer = 0;
     receiveLength = 0;
-    buf10 = 0;
+    sendBuffer = 0;
     sendLength = 0;
     sourceFileCount = 0;
     sourceFileNames = 0;
@@ -757,7 +757,7 @@ ECBase::ECString ScriptDebugger::FormatFrame(int file, int offset, int slot)
     return result;
 }
 
-static inline void WriteInteger(unsigned char *const &buffer, int field, int number)
+static inline void WriteInteger(char *const &buffer, int field, int number)
 {
     buffer[field + 1] = static_cast<unsigned>(number) >> 24;
     buffer[field + 2] = number >> 16;
@@ -781,10 +781,10 @@ void ScriptDebugger::SendCallStack()
     base -= localsSize >> 2;
     CVirtualMachine *vm2 = owner;
     index = PreviousFrame(vm2->returnDepth);
-    buf10[0] = 'G';
-    buf10[1] = '2';
-    buf10[2] = 'C';
-    buf10[3] = 'e';
+    sendBuffer[0] = 'G';
+    sendBuffer[1] = '2';
+    sendBuffer[2] = 'C';
+    sendBuffer[3] = 'e';
     sendLength = 4;
     if (index >= 1)
     {
@@ -792,19 +792,19 @@ void ScriptDebugger::SendCallStack()
         {
             int count = (int)frame.size();
             ++seq;
-            buf10[0] = 'G';
-            buf10[1] = '2';
-            buf10[2] = 'L';
-            buf10[3] = 'i';
-            WriteInteger(buf10, 3, seq);
-            buf10[8] = 's';
-            WriteInteger(buf10, 8, count);
-            memcpy(buf10 + 13, frame.ToNarrow().c_str(), count);
-            buf10[count + 13] = 'e';
+            sendBuffer[0] = 'G';
+            sendBuffer[1] = '2';
+            sendBuffer[2] = 'L';
+            sendBuffer[3] = 'i';
+            WriteInteger(sendBuffer, 3, seq);
+            sendBuffer[8] = 's';
+            WriteInteger(sendBuffer, 8, count);
+            memcpy(sendBuffer + 13, frame.ToNarrow().c_str(), count);
+            sendBuffer[count + 13] = 'e';
             CVirtualMachine *sendOwner = owner;
             sendLength = count + 14;
             CVirtualMachineCmdImplementer *transport = sendOwner->implementer;
-            transport->SendToDebugger(buf10, count + 14);
+            transport->SendToDebugger(sendBuffer, count + 14);
             CVirtualMachine *nextOwner = owner;
             int nextPC = nextOwner->returnAddresses[index];
             int nextFn = FindFunction(nextPC);
@@ -839,45 +839,45 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
     if (index != -1 && lastVariableValues[index] != valueText)
         changed = 1;
 
-    buf10[0] = 'G';
-    buf10[1] = '3';
-    buf10[2] = 'L';
+    sendBuffer[0] = 'G';
+    sendBuffer[1] = '3';
+    sendBuffer[2] = 'L';
     int idLength = (int)id->size();
-    buf10[3] = 's';
-    WriteInteger(buf10, 3, idLength);
-    memcpy(buf10 + 8, id->ToNarrow().c_str(), idLength);
+    sendBuffer[3] = 's';
+    WriteInteger(sendBuffer, 3, idLength);
+    memcpy(sendBuffer + 8, id->ToNarrow().c_str(), idLength);
 
     int pos = idLength + 8;
-    buf10[pos] = 'i';
-    WriteInteger(buf10, pos, state);
+    sendBuffer[pos] = 'i';
+    WriteInteger(sendBuffer, pos, state);
     pos += 5;
 
     ECBase::PoolCharString text = valueText->ToNarrow();
     int length = (int)text.size();
-    buf10[pos] = 's';
-    buf10[pos + 1] = static_cast<unsigned>(length) >> 24;
-    buf10[pos + 2] = length >> 16;
-    buf10[pos + 3] = length >> 8;
-    buf10[pos + 4] = length;
-    memcpy(buf10 + pos + 5, text.c_str(), length);
+    sendBuffer[pos] = 's';
+    sendBuffer[pos + 1] = static_cast<unsigned>(length) >> 24;
+    sendBuffer[pos + 2] = length >> 16;
+    sendBuffer[pos + 3] = length >> 8;
+    sendBuffer[pos + 4] = length;
+    memcpy(sendBuffer + pos + 5, text.c_str(), length);
     pos += length + 5;
 
-    buf10[pos] = 'i';
-    WriteInteger(buf10, pos, changed);
+    sendBuffer[pos] = 'i';
+    WriteInteger(sendBuffer, pos, changed);
     pos += 5;
     if (length >= 0xFFA - pos)
         length = 0xFFA - pos;
-    buf10[pos] = 's';
-    buf10[pos + 1] = static_cast<unsigned>(length) >> 24;
-    buf10[pos + 2] = length >> 16;
-    buf10[pos + 3] = length >> 8;
-    buf10[pos + 4] = length;
-    memcpy(buf10 + pos + 5, text.c_str(), length);
+    sendBuffer[pos] = 's';
+    sendBuffer[pos + 1] = static_cast<unsigned>(length) >> 24;
+    sendBuffer[pos + 2] = length >> 16;
+    sendBuffer[pos + 3] = length >> 8;
+    sendBuffer[pos + 4] = length;
+    memcpy(sendBuffer + pos + 5, text.c_str(), length);
     pos += length + 5;
-    buf10[pos] = 'e';
+    sendBuffer[pos] = 'e';
     CVirtualMachine *vm = owner;
     sendLength = ++pos;
-    vm->implementer->SendToDebugger(buf10, pos);
+    vm->implementer->SendToDebugger(sendBuffer, pos);
 
     int slotIndex;
     if (index == -1)
@@ -1008,13 +1008,13 @@ void ScriptDebugger::SendFrameVariables(int frame)
 {
     for (int i = 0; i < variableCapacity; ++i)
         seenInFrame[i] = 0;
-    buf10[0] = 'G';
-    buf10[1] = '3';
-    buf10[2] = 'C';
-    buf10[3] = 'e';
+    sendBuffer[0] = 'G';
+    sendBuffer[1] = '3';
+    sendBuffer[2] = 'C';
+    sendBuffer[3] = 'e';
     CVirtualMachine *vm = owner;
     sendLength = 4;
-    vm->implementer->SendToDebugger(buf10, 4);
+    vm->implementer->SendToDebugger(sendBuffer, 4);
 
     int framePC;
     int count;
@@ -1118,16 +1118,16 @@ void ScriptDebugger::SendStringLists()
         int count = (int)list.size();
         if (count > 0)
         {
-            buf10[0] = 'G';
-            buf10[1] = '1';
-            buf10[2] = 'K';
-            buf10[3] = 's';
-            WriteInteger(buf10, 3, count);
-            memcpy(buf10 + 8, list.ToNarrow().c_str(), count);
-            buf10[count + 8] = 'e';
+            sendBuffer[0] = 'G';
+            sendBuffer[1] = '1';
+            sendBuffer[2] = 'K';
+            sendBuffer[3] = 's';
+            WriteInteger(sendBuffer, 3, count);
+            memcpy(sendBuffer + 8, list.ToNarrow().c_str(), count);
+            sendBuffer[count + 8] = 'e';
             CVirtualMachine *vm = owner;
             sendLength = count + 9;
-            vm->implementer->SendToDebugger(buf10, sendLength);
+            vm->implementer->SendToDebugger(sendBuffer, sendLength);
         }
     }
     ECBase::ECString name;
@@ -1139,53 +1139,53 @@ void ScriptDebugger::SendStringLists()
             name = commands->GetGameDefinedStructureDisplayName(i);
         }
         int count = (int)name.size();
-        buf10[0] = 'G';
+        sendBuffer[0] = 'G';
         if (i == 0)
         {
-            buf10[1] = '2';
-            buf10[2] = 'T';
+            sendBuffer[1] = '2';
+            sendBuffer[2] = 'T';
         }
         else if (i == 1)
         {
-            buf10[1] = '3';
-            buf10[2] = 'T';
+            sendBuffer[1] = '3';
+            sendBuffer[2] = 'T';
         }
         else if (i == 2)
         {
-            buf10[1] = '3';
-            buf10[2] = 'O';
+            sendBuffer[1] = '3';
+            sendBuffer[2] = 'O';
         }
         else if (i == 3)
         {
-            buf10[1] = '3';
-            buf10[2] = 'V';
+            sendBuffer[1] = '3';
+            sendBuffer[2] = 'V';
         }
         else if (i == 4)
         {
-            buf10[1] = '4';
-            buf10[2] = 'E';
+            sendBuffer[1] = '4';
+            sendBuffer[2] = 'E';
         }
         else if (i == 5)
         {
-            buf10[1] = '4';
-            buf10[2] = 'O';
+            sendBuffer[1] = '4';
+            sendBuffer[2] = 'O';
         }
         else if (i == 6)
         {
-            buf10[1] = '4';
-            buf10[2] = 'I';
+            sendBuffer[1] = '4';
+            sendBuffer[2] = 'I';
         }
         else
         {
-            buf10[1] = '4';
-            buf10[2] = 'G';
+            sendBuffer[1] = '4';
+            sendBuffer[2] = 'G';
         }
-        buf10[3] = 's';
-        WriteInteger(buf10, 3, count);
-        memcpy(buf10 + 8, name.ToNarrow().c_str(), count);
-        buf10[count + 8] = 'e';
+        sendBuffer[3] = 's';
+        WriteInteger(sendBuffer, 3, count);
+        memcpy(sendBuffer + 8, name.ToNarrow().c_str(), count);
+        sendBuffer[count + 8] = 'e';
         sendLength = count + 9;
-        owner->implementer->SendToDebugger(buf10, count + 9);
+        owner->implementer->SendToDebugger(sendBuffer, count + 9);
     }
 }
 
@@ -1199,20 +1199,20 @@ void ScriptDebugger::SendSource(ECBase::ECString name, int currentLine)
     if (name != &text)
     {
         int n = 4;
-        buf10[0] = 'G';
-        buf10[1] = '1';
-        buf10[2] = 'C';
-        buf10[3] = 'e';
+        sendBuffer[0] = 'G';
+        sendBuffer[1] = '1';
+        sendBuffer[2] = 'C';
+        sendBuffer[3] = 'e';
         CVirtualMachine *vm = owner;
         sendLength = n;
-        vm->implementer->SendToDebugger(buf10, n);
-        buf10[0] = 'G';
-        buf10[1] = '1';
-        buf10[2] = 'N';
-        buf10[3] = 'e';
+        vm->implementer->SendToDebugger(sendBuffer, n);
+        sendBuffer[0] = 'G';
+        sendBuffer[1] = '1';
+        sendBuffer[2] = 'N';
+        sendBuffer[3] = 'e';
         vm = owner;
         sendLength = n;
-        vm->implementer->SendToDebugger(buf10, n);
+        vm->implementer->SendToDebugger(sendBuffer, n);
 
         char *sourceText;
         int lineNumber;
@@ -1237,48 +1237,48 @@ void ScriptDebugger::SendSource(ECBase::ECString name, int currentLine)
                 {
                     len = 0xff0;
                 }
-                buf10[0] = 'G';
+                sendBuffer[0] = 'G';
                 int line = lineNumber + 1;
-                buf10[1] = '1';
-                buf10[2] = 'L';
-                buf10[3] = 'i';
-                WriteInteger(buf10, 3, line);
+                sendBuffer[1] = '1';
+                sendBuffer[2] = 'L';
+                sendBuffer[3] = 'i';
+                WriteInteger(sendBuffer, 3, line);
                 lineNumber = line;
-                buf10[8] = 's';
-                buf10[9] = len >> 24;
-                buf10[10] = len >> 16;
-                buf10[11] = len >> 8;
-                buf10[12] = len;
+                sendBuffer[8] = 's';
+                sendBuffer[9] = len >> 24;
+                sendBuffer[10] = len >> 16;
+                sendBuffer[11] = len >> 8;
+                sendBuffer[12] = len;
                 const char *from = sourceText + pos;
-                memcpy(buf10 + 0xd, from, len);
-                buf10[0xd + len] = 'e';
+                memcpy(sendBuffer + 0xd, from, len);
+                sendBuffer[0xd + len] = 'e';
                 vm = owner;
                 len = len + 0xe;
                 sendLength = len;
-                vm->implementer->SendToDebugger(buf10, len);
+                vm->implementer->SendToDebugger(sendBuffer, len);
                 FindLineEnd(sourceText, total, pos, &nextPos, 1);
                 pos = nextPos;
             } while (pos < total);
         }
         res.UnloadResource();
         text = name;
-        buf10[0] = 'G';
-        buf10[1] = '1';
-        buf10[2] = 'U';
-        buf10[3] = 'e';
+        sendBuffer[0] = 'G';
+        sendBuffer[1] = '1';
+        sendBuffer[2] = 'U';
+        sendBuffer[3] = 'e';
         vm = owner;
         sendLength = n;
-        vm->implementer->SendToDebugger(buf10, n);
+        vm->implementer->SendToDebugger(sendBuffer, n);
     }
-    buf10[0] = 'G';
-    buf10[1] = '1';
-    buf10[2] = 'D';
-    buf10[3] = 'i';
-    WriteInteger(buf10, 3, currentLine);
-    buf10[8] = 'e';
+    sendBuffer[0] = 'G';
+    sendBuffer[1] = '1';
+    sendBuffer[2] = 'D';
+    sendBuffer[3] = 'i';
+    WriteInteger(sendBuffer, 3, currentLine);
+    sendBuffer[8] = 'e';
     CVirtualMachine *last = owner;
     sendLength = 9;
-    last->implementer->SendToDebugger(buf10, 9);
+    last->implementer->SendToDebugger(sendBuffer, 9);
 }
 
 // FUNCTION: 0x00A40210
@@ -1381,18 +1381,18 @@ int ScriptDebugger::ProcessCommand(int *pos)
                 int size = (int)s.size();
                 if (size > 0)
                 {
-                    buf10[0] = 'G';
-                    buf10[1] = '3';
-                    buf10[2] = 'S';
-                    buf10[3] = 's';
-                    buf10[4] = static_cast<unsigned>(size) >> 24;
-                    buf10[5] = size >> 16;
-                    buf10[6] = size >> 8;
-                    buf10[7] = size;
-                    memcpy(buf10 + 8, s.ToNarrow().c_str(), size);
-                    buf10[size + 8] = 'e';
+                    sendBuffer[0] = 'G';
+                    sendBuffer[1] = '3';
+                    sendBuffer[2] = 'S';
+                    sendBuffer[3] = 's';
+                    sendBuffer[4] = static_cast<unsigned>(size) >> 24;
+                    sendBuffer[5] = size >> 16;
+                    sendBuffer[6] = size >> 8;
+                    sendBuffer[7] = size;
+                    memcpy(sendBuffer + 8, s.ToNarrow().c_str(), size);
+                    sendBuffer[size + 8] = 'e';
                     this->sendLength = size + 9;
-                    owner->implementer->SendToDebugger(buf10, sendLength);
+                    owner->implementer->SendToDebugger(sendBuffer, sendLength);
                 }
                 goto done;
             }

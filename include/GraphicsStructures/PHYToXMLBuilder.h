@@ -8,9 +8,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/PHYBuilder.h"
-struct IXMLDOMDocument;
-struct IXMLDOMNode;
-struct IXMLDOMElement;
 
 namespace GraphicsStructures
 {
@@ -192,18 +189,18 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
                                        GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring
                                      */
     virtual void SetSphericalFlags(unsigned flags); // override slot 77, matched, 0x005AE8B0
-    __declspec(noalias) __declspec(noinline) bool CreateElement(IXMLDOMDocument *document, void *parent, const wchar_t *name,
-                                                                void **outElement);
-    __declspec(noinline) bool SetAttribute(void *element, const wchar_t *name, const wchar_t *value);
-    __declspec(noinline) const wchar_t *FormatVec3(const float *v);
-    __declspec(noinline) const wchar_t *FormatVec4(const float *v);
-    __declspec(noinline) void PushNode(void *element);
-    __declspec(noinline) int PopNode();
+    bool CreateElement(IXMLDOMDocument *document, IXMLDOMNode *parent, const wchar_t *name,
+                       IXMLDOMElement **outElement);
+    bool SetAttribute(IXMLDOMElement *element, const wchar_t *name, const wchar_t *value);
+    const wchar_t *FormatVec3(const float *p);
+    const wchar_t *FormatVec4(const float *p);
+    void PushNode(IXMLDOMElement *element);
+    int PopNode();
     PHYToXMLBuilder();
-    IXMLDOMDocument *obj4;             // +0x4
-    ECBase::ECDynArray<void *> nodes8; // +0x8
+    IXMLDOMDocument *xmlDocument;               // +0x4
+    ECBase::ECDynArray<IXMLDOMElement *> nodes; // +0x8
     int shapeType;                     // +0x18
     int jointType;                     // +0x1C
-    ECBase::ECString str20;            // +0x20
+    ECBase::ECString buffer;           // +0x20
 };
 } // namespace GraphicsStructures

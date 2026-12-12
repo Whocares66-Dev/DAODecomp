@@ -120,8 +120,8 @@ class StructReader
     unsigned char ReadByteById(unsigned int fieldId, unsigned char *defaultValue);
     StructReader *ReadStructById(StructReader *out, unsigned int id);
     StructReader ReadStructById(unsigned int id);
-    __declspec(noalias) Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, float *defaultValue);
-    Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, void *defaultValue);
+    __declspec(noalias) Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, const float *defaultValue);
+    Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, const void *defaultValue);
     // MakeListReader writes the start of the image data and the list's byte offset.
     struct ListPointer
     {
@@ -142,9 +142,9 @@ class StructReader
     };
     __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
     __declspec(noalias) ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
-    Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue); // 0x0057E790
+    Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, const float *defaultValue); // 0x0057E790
     __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id,
-                                                             void *defaultValue);                         // 0x00589D70
+                                                             const void *defaultValue);                   // 0x00589D70
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue); // 0x00587F20
     __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
                                                              const float *defaultValue); // 0x00588290

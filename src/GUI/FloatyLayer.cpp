@@ -295,15 +295,15 @@ float FloatyLayer::CalcNearScale(float distance)
 }
 
 // FUNCTION: 0x0063C0A0
-void FloatyLayer::WorldToStage(const float *worldPos, float *x, float *y, bool *onScreen)
+void FloatyLayer::WorldToStage(const Math::Vector4f &worldPos, float *x, float *y, char *onScreen)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     Graphics::ICamera *camera = scene->GetCamera();
     if (camera != 0)
     {
         {
-            Math::Vector4f position(worldPos[0], worldPos[1], worldPos[2], 1.0f);
-            camera->ProjectToScreen(position, x, y, reinterpret_cast<char *>(onScreen));
+            Math::Vector4f position(worldPos.x, worldPos.y, worldPos.z, 1.0f);
+            camera->ProjectToScreen(position, x, y, onScreen);
         }
         if (stageWidth > 0 && stageHeight > 0)
         {
@@ -385,9 +385,8 @@ unsigned int FloatyLayer::CountFloatiesOfKind(CCObject *objectId, int type)
 
 // From src/GUI/0x0063CDE0_GUI_GUIFloatyLayer_ReleaseFloaty.cpp
 // FUNCTION: 0x0063CDE0
-void FloatyLayer::ReleaseFloaty(void *floatyRef)
+void FloatyLayer::ReleaseFloaty(Floaty **slot)
 {
-    Floaty **slot = static_cast<Floaty **>(floatyRef);
     Floaty *f = *slot;
     if (f != 0)
     {
@@ -582,7 +581,7 @@ void FloatyLayer::Update()
             Floaty *f = floaties.Value(it);
             if (f->IsKind(2))
             {
-                CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
+                CGameObject *obj = f->targetObject;
                 messageCounts.entries[obj->CGameObject_data.Get()]++;
             }
         }
@@ -603,7 +602,7 @@ void FloatyLayer::Update()
                 {
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
+                        CGameObject *obj = f->targetObject;
                         messageCounts.entries[obj->CGameObject_data.Get()]--;
                     }
                     RemoveFloaty(id);
@@ -613,7 +612,7 @@ void FloatyLayer::Update()
                     long offset = 0;
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
+                        CGameObject *obj = f->targetObject;
                         offset = messageCounts.entries[obj->CGameObject_data.Get()];
                     }
                     if (f->stagePositionChanged || offset != f->lastStackOffset)
@@ -632,7 +631,7 @@ void FloatyLayer::Update()
                     f->lastStackOffset = offset;
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
+                        CGameObject *obj = f->targetObject;
                         messageCounts.entries[obj->CGameObject_data.Get()]--;
                     }
                 }

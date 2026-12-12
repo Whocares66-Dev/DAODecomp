@@ -51,41 +51,6 @@ class SubmissionQueueProgram : public SubmissionQueue
 
 namespace Renderer
 {
-class SubmissionGroupList
-{
-  public:
-    int pad0;
-    SubmissionGroup **first;
-    SubmissionGroup **last;
-};
-} // namespace Renderer
-
-namespace Renderer
-{
-struct SubmissionQueueRange
-{
-    int pad;
-    void **first;
-    void **last;
-    unsigned size() const
-    {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-};
-} // namespace Renderer
-
-namespace Renderer
-{
-class SubmissionQueueGroup
-{
-  public:
-    int pad0[4];
-    std::vector<int> items;
-};
-} // namespace Renderer
-
-namespace Renderer
-{
 class IAffinityDirective;
 IAffinityDirective *CreateAffinityDirective(int a, void *b);
 }

@@ -5,9 +5,7 @@
 #include "Renderer/ADAttributeAffinity.h"
 #include "Graphics/IRenderableNode.h"
 #include "Renderer/SubmissionGroup.h"
-#include "IRoomLayout.h"
-
-int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
+#include <wchar.h>
 
 // From src/Rendering/0x0046E9F0_Renderer_ADAttributeAffinity_Matches.cpp
 // FUNCTION: 0x0046E9F0
@@ -30,14 +28,14 @@ int Renderer::IAffinityDirective::GetKind()
 // FUNCTION: 0x0046EA00
 bool Renderer::SubmissionGroup::RemoveObject(Graphics::IRenderableNode *obj)
 {
-    void **begin;
-    void **end;
+    SubmissionStage **begin;
+    SubmissionStage **end;
     GetRange(&begin, &end);
-    void **it = begin;
-    void **last = end;
+    SubmissionStage **it = begin;
+    SubmissionStage **last = end;
     while (it != last)
     {
-        SubmissionStage *s = static_cast<SubmissionStage *>(*it);
+        SubmissionStage *s = *it;
         s->RemoveNode(obj);
         ++it;
     }
@@ -50,7 +48,7 @@ void Renderer::SubmissionGroup::ClearObjects()
     unsigned count = this->size();
     SubmissionStage **base;
     if (!this->empty())
-        base = (SubmissionStage **)&*this->begin();
+        base = &*this->begin();
     else
         base = 0;
     for (unsigned i = 0; i < count; ++i)
@@ -67,7 +65,7 @@ void Renderer::SubmissionGroup::Render(RenderContext *ctx)
     unsigned count = this->size();
     SubmissionStage **begin;
     if (!this->empty())
-        begin = (SubmissionStage **)&*this->begin();
+        begin = &*this->begin();
     else
         begin = 0;
     for (unsigned i = 0; i < count; ++i)
@@ -75,14 +73,14 @@ void Renderer::SubmissionGroup::Render(RenderContext *ctx)
 }
 
 // FUNCTION: 0x0046EB10
-void *Renderer::SubmissionGroup::FindClass(const wchar_t *name)
+Renderer::SubmissionStage *Renderer::SubmissionGroup::FindClass(const wchar_t *name)
 {
     unsigned count = this->size();
-    void **__restrict base = this->Begin();
+    SubmissionStage **__restrict base = this->Begin();
     for (unsigned i = 0; i < count; ++i)
     {
-        IRoomLayout *layout = (IRoomLayout *)base[i];
-        if (_wcsicmp(name, ((std::wstring *)layout->IRoomLayout::GetName())->c_str()) == 0)
+        SubmissionStage *stage = base[i];
+        if (_wcsicmp(name, stage->GetName()->c_str()) == 0)
             return base[i];
     }
     return 0;
@@ -94,7 +92,7 @@ bool Renderer::SubmissionGroup::HasIncludes()
     unsigned count = this->size();
     SubmissionStage **begin;
     if (!this->empty())
-        begin = (SubmissionStage **)&*this->begin();
+        begin = &*this->begin();
     else
         begin = 0;
     for (unsigned i = 0; i < count; ++i)
@@ -111,7 +109,7 @@ void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
     unsigned int count = this->size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        SubmissionStage *s = (SubmissionStage *)static_cast<std::vector<void *> &>(*this)[i];
+        SubmissionStage *s = ElementAt(i);
         if (s != 0)
         {
             s->~SubmissionStage();
@@ -121,7 +119,7 @@ void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
     if (freeStorage)
     {
         this->clear();
-        std::vector<void *>().swap(*this);
+        std::vector<SubmissionStage *>().swap(*this);
     }
     else
     {
@@ -178,7 +176,7 @@ bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
 {
     IAffinityDirective **begin;
     IAffinityDirective **end;
-    ((ECBase::ECDynArray<IAffinityDirective *> *)&exclusions)->GetRange(&begin, &end);
+    exclusions.GetRange(&begin, &end);
     Graphics::IRenderableNode *item = node;
     for (IAffinityDirective **it = begin; it != end; ++it)
     {
@@ -187,12 +185,12 @@ bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
             return false;
         }
     }
-    void **stageBegin;
-    void **stageEnd;
+    SubmissionStage **stageBegin;
+    SubmissionStage **stageEnd;
     GetRange(&stageBegin, &stageEnd);
     for (; stageBegin != stageEnd; ++stageBegin)
     {
-        SubmissionStage *stage = static_cast<SubmissionStage *>(*stageBegin);
+        SubmissionStage *stage = *stageBegin;
         if (stage->AcceptsNode(item))
         {
             item->items.push_back(stage);
@@ -219,4 +217,9 @@ void Renderer::SubmissionGroup::AddExclusion(IAffinityDirective *directive)
         }
         exclusions.push_back(directive);
     }
+}
+
+ECBase::ECString *Renderer::SubmissionStage::GetName()
+{
+    return &name50;
 }

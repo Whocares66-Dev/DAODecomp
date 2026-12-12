@@ -23,6 +23,7 @@ class SubmissionStage
 {
   public:
     SubmissionStage();                                          // 0x00472280
+    ECBase::ECString *GetName();
     ~SubmissionStage();                                         // 0x00472410
     bool AcceptsNode(Graphics::IRenderableNode *item);                               // 0x00470920
     void AddAffinityDirective(IAffinityDirective *directive);    // 0x004723D0

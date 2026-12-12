@@ -4,7 +4,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include "Math/Float4.h"
+#include "Math/VectorUA4f.h"
 #include "Graphics/VectorParameterArray.h"
 #include "GraphicsStructures/Morph.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -1171,7 +1171,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
             }
             ParameterArray *array = values.Find(param.name)->Find(param.value);
             if (array->InlineSize() <= static_cast<unsigned>(param.component) / 4)
-                array->Resize(param.component / 4 + 1, Math::Float4::Zero());
+                array->Resize(param.component / 4 + 1, Math::VectorUA4f::Zero());
             Math::VectorUA4f &vector = (*array)[param.component / 4];
             switch (param.component % 4)
             {
@@ -1209,7 +1209,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
         }
         ParameterArray *array = FindParameter(*FindParameter(values, param.material), param.parameter);
         if (array->InlineSize() <= static_cast<unsigned>(param.component))
-            array->Resize(param.component + 1, Math::Float4::Zero());
+            array->Resize(param.component + 1, Math::VectorUA4f::Zero());
         (*array)[param.component] = param.vector;
     }
 

@@ -346,12 +346,6 @@ static const signed char s_base64DecodeTable[80] = {
     5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, -1, -1, -1, -1, -1, -1,
     26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51};
 
-namespace Fesl
-{
-// Decodes trailing padded base64 block (1 or 2 bytes) into out.
-
-}
-
 extern Fesl::LegacyCommand DAT_00BF17C8;
 
 extern Fesl::LegacyCommand DAT_00BF172C;
@@ -793,18 +787,16 @@ AchievementRecordReader::AchievementRecordReader(TxnPacket *owner) : owner(owner
 // The lookup options' two tag-selector slots: write and read the address (32 bits) and the port (16 bits) through
 // the archive, then report its stream's error.
 // FUNCTION: 0x0041CD10
-int Fesl::EndpointAddress::vf04(void *output)
+int Fesl::EndpointAddress::Serialize(TagArchive *archive)
 {
-    TagArchive *archive = static_cast<TagArchive *>(output);
     archive->WriteUInt32(address);
     archive->WriteUInt16(port);
     return archive->stream->error;
 }
 
 // FUNCTION: 0x0041CD40
-int Fesl::EndpointAddress::vf08(void *input)
+int Fesl::EndpointAddress::Deserialize(TagArchive *archive)
 {
-    TagArchive *archive = static_cast<TagArchive *>(input);
     archive->ReadUInt32(&address);
     archive->ReadUInt16(&port);
     return archive->stream->error;
@@ -904,12 +896,10 @@ void eastl::allocator::deallocate(void *p, size_t)
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x0041CF20_FUN_0041CF20.cpp
 // Writes the entry count, then each key and value.
 // FUNCTION: 0x0041CF20
-int Fesl::TagFieldReader::vf04(void *output)
+int Fesl::TagFieldReader::Serialize(TagArchive *archive)
 {
-    TagArchive *archive = static_cast<TagArchive *>(output);
     archive->WriteUInt16(GetCount());
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -936,11 +926,10 @@ int Fesl::TagFieldReader::vf04(void *output)
 }
 
 // FUNCTION: 0x0041D080
-int Fesl::TagFieldReader::vf08(void *input)
+int Fesl::TagFieldReader::Deserialize(TagArchive *archive)
 {
-    TagArchive *in = static_cast<TagArchive *>(input);
     unsigned short count = 0;
-    in->ReadUInt16(&count);
+    archive->ReadUInt16(&count);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     AllocatorImpl *allocator = DAT_00C1D9E0;
@@ -951,8 +940,8 @@ int Fesl::TagFieldReader::vf08(void *input)
     char *value = static_cast<char *>(allocator->vf07_Allocate(vf1C(), 2));
     for (unsigned short i = 0; i < count; ++i)
     {
-        in->ReadString(key, FUN_0041D1C0());
-        in->ReadString(value, vf1C());
+        archive->ReadString(key, FUN_0041D1C0());
+        archive->ReadString(value, vf1C());
         FUN_0041D1D0(key, value);
     }
     if (!DAT_00C1D9E0)
@@ -961,7 +950,7 @@ int Fesl::TagFieldReader::vf08(void *input)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     DAT_00C1D9E0->vf08_Free(value, 2);
-    return in->stream->error;
+    return archive->stream->error;
 }
 
 // Emit the shared inline destructor for independent byte verification.
@@ -3181,7 +3170,7 @@ static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val
 namespace Fesl
 {
 // FUNCTION: 0x004202F0
-bool TxnPacket::GetBinaryField(const char *key, void *out, int size)
+bool TxnPacket::GetBinaryField(const char *key, char *out, int size)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -3194,7 +3183,7 @@ bool TxnPacket::GetBinaryField(const char *key, void *out, int size)
     }
     if (GetString(key, buf, n))
     {
-        DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, static_cast<char *>(out));
+        DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, out);
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
         DAT_00C1D9E0->vf08_Free(buf, 2);
@@ -3206,6 +3195,7 @@ bool TxnPacket::GetBinaryField(const char *key, void *out, int size)
     return false;
 }
 
+// Decode just the final block so a later append can replace its padding.
 // FUNCTION: 0x00420400
 static int Base64Decode(int len, const char *str, char *out)
 {
@@ -9034,9 +9024,7 @@ void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int
     fields->SetNumber("PID", pid);
     for (int i = 0; i < count; ++i)
     {
-        char name[64];
-        name[0] = 0;
-        memset(name + 1, 0, 63);
+        char name[64] = {0};
         sprintf(name, "P-%s", pairs[i].name);
         fields->SetString(name, pairs[i].value);
     }
@@ -11029,8 +11017,20 @@ void Fesl::TelemetryManagerImpl::vf10()
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }
 
+static inline void SetGameType(Fesl::TxnPacket *fields, int type)
+{
+    switch (type)
+    {
+    case 0:
+        fields->SetString("TYPE", "G");
+        break;
+    case 1:
+        fields->SetString("TYPE", "P");
+        break;
+    }
+}
+
 // Initializes a Fesl request with game and player filters.
-// From src/ThirdParty_Fesl/0x0042D4B0_FUN_0042D4B0.cpp
 // FUNCTION: 0x0042D4B0
 void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bool fav, bool full, bool priv,
                                         bool closed, unsigned minsize, TagFieldReader *attrs, const char *player,
@@ -11041,15 +11041,7 @@ void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bo
     p->SetMessageType(0x474c5354);
     p->SetUnk28(3);
     p->SetNumber("LID", lid);
-    switch (type)
-    {
-    case 0:
-        p->SetString("TYPE", "G");
-        break;
-    case 1:
-        p->SetString("TYPE", "P");
-        break;
-    }
+    SetGameType(p, type);
     p->SetNumber("FILTER-FAV-ONLY", fav != 0);
     p->SetNumber("FILTER-NOT-FULL", full != 0);
     p->SetNumber("FILTER-NOT-PRIVATE", priv != 0);
@@ -11073,15 +11065,7 @@ void Fesl::TheaterService::FUN_0042D600(TxnPacket *object, const char *user, int
     object->SetMessageType(0x47444154);
     object->SetUnk28(3);
     object->SetString("USER", user);
-    switch (type)
-    {
-    case 0:
-        object->SetString("TYPE", "G");
-        break;
-    case 1:
-        object->SetString("TYPE", "P");
-        break;
-    }
+    SetGameType(object, type);
 }
 
 // FUNCTION: 0x0042D670
@@ -11093,19 +11077,16 @@ void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
     msg->SetUnk28(3);
     sprintf(buf, "%I64d", uid);
     msg->SetString("UID", buf);
-    switch (type)
-    {
-    case 0:
-        msg->SetString("TYPE", "G");
-        break;
-    case 1:
-        msg->SetString("TYPE", "P");
-        break;
-    }
+    SetGameType(msg, type);
+}
+
+static inline void FormatInternalAddress(char *buffer, unsigned address)
+{
+    sprintf(buffer, "%hu.%hu.%hu.%hu", address >> 24, static_cast<unsigned char>(address >> 16),
+            static_cast<unsigned char>(address >> 8), static_cast<unsigned char>(address));
 }
 
 // Builds game session fields in a FESL object.
-// From src/ThirdParty_Fesl/0x0042D700_FUN_0042D700.cpp
 // FUNCTION: 0x0042D700
 void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, unsigned port)
 {
@@ -11128,15 +11109,7 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
         break;
     }
     out->SetString("HTTYPE", p->httype == 0 ? "A" : "D");
-    switch (p->type)
-    {
-    case 0:
-        out->SetString("TYPE", "G");
-        break;
-    case 1:
-        out->SetString("TYPE", "P");
-        break;
-    }
+    SetGameType(out, p->type);
     out->SetNumber("QLEN", p->qlen);
     out->SetNumber("DISABLE-AUTO-DEQUEUE", p->disable != 0);
     out->SetNumber("HXFR", p->hxfr != 0);
@@ -11144,8 +11117,7 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
     char buf[64];
     if (ip)
     {
-        sprintf(buf, "%hu.%hu.%hu.%hu", ip >> 24, (unsigned char)(ip >> 16), (unsigned char)(ip >> 8),
-                (unsigned char)ip);
+        FormatInternalAddress(buf, ip);
         out->SetNumber("INT-PORT", p->intPort);
         out->SetString("INT-IP", buf);
     }
@@ -11203,7 +11175,6 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
         out->SetString("RT", p->rt);
 }
 
-// From src/ThirdParty_Fesl/0x0042DB70_FUN_0042DB70.cpp
 // Builds a Fesl request with connection and group information.
 // FUNCTION: 0x0042DB70
 void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned intPort, TagFieldReader *attrs,
@@ -11220,8 +11191,7 @@ void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned 
     unsigned addr = DirtySDK::NetConnStatus('addr', 0, 0, 0);
     if (addr)
     {
-        sprintf(buf, "%hu.%hu.%hu.%hu", addr >> 24, (unsigned char)(addr >> 16), (unsigned char)(addr >> 8),
-                (unsigned char)addr);
+        FormatInternalAddress(buf, addr);
         obj->SetNumber("R-INT-PORT", intPort);
         obj->SetString("R-INT-IP", buf);
     }
@@ -11246,7 +11216,6 @@ void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned 
         obj->SetString("PTYPE", "O");
 }
 
-// From src/ThirdParty_Fesl/0x0042DD20_FUN_0042DD20.cpp
 // FUNCTION: 0x0042DD20
 void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, unsigned port, unsigned intPort, int type,
                                         TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
@@ -11255,18 +11224,9 @@ void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, uns
     FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
     fields->SetString("USER", user);
     fields->SetString("R-USER", user);
-    switch (type)
-    {
-    case 0:
-        fields->SetString("TYPE", "G");
-        break;
-    case 1:
-        fields->SetString("TYPE", "P");
-        break;
-    }
+    SetGameType(fields, type);
 }
 
-// From src/ThirdParty_Fesl/0x0042DDC0_FUN_0042DDC0.cpp
 // Adds UID, R-UID and TYPE fields after forwarding the other arguments.
 // FUNCTION: 0x0042DDC0
 void Fesl::TheaterService::FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsigned port, unsigned intPort, int type,
@@ -11279,18 +11239,9 @@ void Fesl::TheaterService::FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsig
     fields->SetString("UID", buf);
     sprintf(buf, "%I64d", userId);
     fields->SetString("R-UID", buf);
-    switch (type)
-    {
-    case 0:
-        fields->SetString("TYPE", "G");
-        break;
-    case 1:
-        fields->SetString("TYPE", "P");
-        break;
-    }
+    SetGameType(fields, type);
 }
 
-// From src/ThirdParty_Fesl/0x0042DE80_FUN_0042DE80.cpp
 // FUNCTION: 0x0042DE80
 void Fesl::TheaterService::FUN_0042DE80(TxnPacket *fields, int, unsigned port, unsigned intPort, int type,
                                         TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
@@ -11298,15 +11249,7 @@ void Fesl::TheaterService::FUN_0042DE80(TxnPacket *fields, int, unsigned port, u
 {
     FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
     fields->SetStatus(-112);
-    switch (type)
-    {
-    case 0:
-        fields->SetString("TYPE", "G");
-        break;
-    case 1:
-        fields->SetString("TYPE", "P");
-        break;
-    }
+    SetGameType(fields, type);
 }
 
 // FUNCTION: 0x0042DF00
@@ -11315,15 +11258,7 @@ void Fesl::TheaterService::FUN_0042DF00(TxnPacket *object, int type)
     object->Clear();
     object->SetMessageType(0x5247414d);
     object->SetUnk28(3);
-    switch (type)
-    {
-    case 0:
-        object->SetString("TYPE", "G");
-        break;
-    case 1:
-        object->SetString("TYPE", "P");
-        break;
-    }
+    SetGameType(object, type);
 }
 
 // FUNCTION: 0x0042DF60
@@ -11369,11 +11304,10 @@ void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int
     object->SetNumber("LID", lid);
     object->SetNumber("GID", gid);
     object->SetNumber("PORT", port);
-    unsigned addr = DirtySDK::NetConnStatus(0x61646472, 0, 0, 0);
+    unsigned addr = DirtySDK::NetConnStatus('addr', 0, 0, 0);
     if (addr != 0)
     {
-        sprintf(buf, "%hu.%hu.%hu.%hu", addr >> 24, static_cast<unsigned char>(addr >> 16),
-                static_cast<unsigned char>(addr >> 8), static_cast<unsigned char>(addr));
+        FormatInternalAddress(buf, addr);
         object->SetNumber("INT-PORT", intPort);
         object->SetString("INT-IP", buf);
     }

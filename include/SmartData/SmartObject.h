@@ -18,6 +18,7 @@ class SmartObject : public Messages::MessageObserver,
     SmartObject();
     SmartObject(const SmartObject &other); // 0x005C5D60, out of line: Clone
                                            // 0x004A9C80 calls it with *this
+    void operator=(const SmartObject &other);
     virtual Messages::ClassInfo *GetClassInfo();
     virtual SmartObject *Clone();
     virtual void RegisterClass()

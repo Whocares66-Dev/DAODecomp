@@ -219,8 +219,7 @@
 #include "MapWithDescriptor.h"
 #include "Gff4/ReadFloatVector3.h"
 
-// The ECDynArray destructors tail-call these vector destructors in the GOG executable.
-template __declspec(noinline) std::vector<void *>::~vector();
+// The ID array destructor tail-calls this vector destructor in GOG.
 template __declspec(noinline) std::vector<unsigned int>::~vector();
 
 template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
@@ -229,7 +228,6 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
     __pragma(inline_depth(255)) return n;
 }
 
-template __declspec(noinline) bool std::vector<void *>::empty() const;
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 // The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
@@ -2823,7 +2821,7 @@ int CCArea::IsEventTypeEnabled(int eventType)
 // FUNCTION: 0x00680CF0 std::_Sort<IKDNode **,int,CompareByY>
 
 // FUNCTION: 0x00680DE0
-template <> void Map<int, ECBase::ECDynArray<void *> *>::MapEraseDeleteVector(const int &key)
+template <> void TeamMap::MapEraseDeleteVector(const int &key)
 {
     Tree::iterator found;
     found = entries.find(key);
@@ -4596,7 +4594,7 @@ std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask *unused, Mat
     return &queryResult;
 }
 
-// FUNCTION: 0x00686FE0 Map<int, Map<int, ECBase::ECDynArray<void *> *> *>::DeleteValues
+// FUNCTION: 0x00686FE0 Map<int, Map<int, ECBase::ECDynArray<unsigned int> *> *>::DeleteValues
 
 // FUNCTION: 0x006870A0 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Insert
 
@@ -4716,14 +4714,14 @@ void CCArea::AddObjectToTeam(CGameObject *object, int team)
     {
         int type = object->objectType;
         TeamMap *map = GetTeamMapForType(type);
-        ECBase::ECDynArray<void *> *list = map->FindValue(team);
+        AreaIdList *list = map->FindValue(team);
         if (list == 0)
         {
-            list = new ECBase::ECDynArray<void *>(0);
-            map->entries.insert(std::pair<const int, ECBase::ECDynArray<void *> *>(team, list));
+            list = new AreaIdList(0);
+            map->entries.insert(std::pair<const int, AreaIdList *>(team, list));
         }
-        team = object->CGameObject_data.Get();
-        list->push_back((void *)team);
+        unsigned int id = object->CGameObject_data.Get();
+        list->push_back(id);
     }
 }
 
@@ -4734,10 +4732,10 @@ void CCArea::RemoveObjectFromTeam(CGameObject *object, int team)
     {
         int type = object->objectType;
         TeamMap *map = GetTeamMapForType(type);
-        ECBase::ECDynArray<void *> *members = map->FindValue(team);
+        AreaIdList *members = map->FindValue(team);
         if (members != 0)
         {
-            void *id = (void *)object->CGameObject_data.Get();
+            unsigned int id = object->CGameObject_data.Get();
             members->RemoveValue(id);
             if (members->empty())
             {

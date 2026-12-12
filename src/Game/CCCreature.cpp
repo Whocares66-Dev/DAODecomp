@@ -221,7 +221,7 @@ static __forceinline void UpdateSurfaceRow(CClientExoApp *app, CCArea *area, Mat
     location.areaId = area->CGameObject_data.Get();
     location.position.v = local.v;
     unsigned char cell = 0;
-    if (world->GetCellData(static_cast<void *>(&location), &cell, 0))
+    if (world->GetCellData(location, &cell, 0))
     {
         surfaceRow = cell;
     }
@@ -3800,7 +3800,8 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, ECBa
                     ResRef slotRes = gff->ReadFieldCResRef(&elem, "TemplateResRef", &success, ResRef(""));
                     if (success != 0)
                     {
-                        if (item.CCItem::LoadTemplate(&slotRes, false, 0) && slot != 0xff)
+                        if (item.CCItem::LoadTemplate(&slotRes, false, 0) &&
+                            slot != ScriptConst::INVENTORY_SLOT_INVALID)
                         {
                             appearance->SetSlotBaseItem(slot, item.baseItemRow);
                             (appearance)->SetSlotVariation(slot, item.variation);
@@ -3961,7 +3962,7 @@ void CCCreature::UpdateLightSubsetIndex()
         loc.orientation.z = 0.0f;
         loc.areaId = area->CGameObject_data.Get();
         loc.position.v = position.v;
-        g_clientExoApp->pathfindingWorld->GetCellData(static_cast<void *>(&loc), 0, &subset);
+        g_clientExoApp->pathfindingWorld->GetCellData(loc, 0, &subset);
         SetLightSubsetIndex(subset);
     }
 }
@@ -4023,7 +4024,7 @@ void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
     if (name1.size() == 0)
     {
         Equipment *eq = equipment.Get();
-        CCItem *it = eq->slots.ItemIn(0);
+        CCItem *it = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
         if (it != 0)
         {
             ECBase::ECString tmp;
@@ -4038,7 +4039,7 @@ void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
     if (name2.size() == 0)
     {
         Equipment *eq = equipment.Get();
-        CCItem *it = eq->slots.ItemIn(0);
+        CCItem *it = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
         if (it != 0)
         {
             ECBase::ECString tmp;
@@ -4179,7 +4180,7 @@ void CCCreature::DestroyMadeAmmo(int weaponSet)
 {
     if (g_inventoryFlags & 0x200)
         return;
-    ItemLocationKey key(0, 0, ItemLocationKeySlotSet(2, weaponSet));
+    ItemLocationKey key(0, 0, ItemLocationKeySlotSet(ScriptConst::INVENTORY_SLOT_RANGEDAMMO, weaponSet));
     CCItem *item = equipment.Get()->GetItemAt(key);
     if (item != 0 && item->defaultAmmo.Get() != 0)
     {
@@ -4286,12 +4287,12 @@ void CCCreature::RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact)
     if (impact->result == 0 || impact->result == 3)
         return;
     Equipment *eq = equipment.Get();
-    CCItem *pc = eq->slots.ItemIn(0xd);
+    CCItem *pc = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_BITE);
     if (pc == 0)
     {
-        bool right = SwingIsMainHand(swing);
+        bool mainHand = SwingIsMainHand(swing);
         eq = equipment.Get();
-        pc = eq->slots.ItemIn(!right);
+        pc = eq->slots.ItemIn(mainHand ? ScriptConst::INVENTORY_SLOT_MAIN : ScriptConst::INVENTORY_SLOT_OFFHAND);
     }
     if (pc != 0)
         pc->QueueOnHitEvents(impact, CGameObject_data.Get());
@@ -4299,9 +4300,9 @@ void CCCreature::RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact)
     if (other != 0)
     {
         Equipment *oq = other->equipment.Get();
-        CCItem *pc2 = oq->slots.ItemIn(4);
-        if (pc2 != 0)
-            pc2->QueueOnHitEvents(impact, impact->targetId);
+        CCItem *chest = oq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_CHEST);
+        if (chest != 0)
+            chest->QueueOnHitEvents(impact, impact->targetId);
     }
 }
 
@@ -4409,19 +4410,9 @@ void CCCreature::HandleEquipAnimationEvent(unsigned int eventId)
 // FUNCTION: 0x006A6640
 void CCCreature::RefreshWieldedWeapons(int slot)
 {
-    bool bVar1;
-    unsigned char cVar2;
-
-    cVar2 = combatData->WeaponsDrawn();
-    if (slot == 0 || slot == 1)
-    {
-        bVar1 = true;
-    }
-    else
-    {
-        bVar1 = false;
-    }
-    if (cVar2 != 0 && !bVar1)
+    unsigned char weaponsDrawn = combatData->WeaponsDrawn();
+    bool handSlot = slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND;
+    if (weaponsDrawn != 0 && !handSlot)
     {
         HandleEquipAnimationEvent(3);
         HandleEquipAnimationEvent(4);
@@ -4449,7 +4440,7 @@ void __cdecl ApplyGhostVfxToItem(CCItem *item)
 void CCCreature::ConsumeAmmunition()
 {
     Equipment *eq = equipment.Get();
-    CCItem *loc = eq->slots.ItemIn(2);
+    CCItem *loc = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_RANGEDAMMO);
     if (loc != 0)
     {
         if (!loc->defaultAmmo.Get())
@@ -4465,10 +4456,10 @@ void CCCreature::ConsumeAmmunition()
                     delete move.item;
                 }
                 eq = equipment.Get();
-                if (eq->slots.ItemIn(2) == 0)
+                if (eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_RANGEDAMMO) == 0)
                 {
                     eq = equipment.Get();
-                    CCItem *w = eq->slots.ItemIn(0);
+                    CCItem *w = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
                     if (w != 0)
                     {
                         int ammo = 0;
@@ -4596,54 +4587,54 @@ void CCCreature::SetBodyOverlayWeightSlot0(float blend)
 {
     if (animBase == 0)
         return;
-    unsigned short ty = appearance->appearanceType;
-    bool c = (ty == 3);
-    bool bVar3 = c && (GetGender() == ScriptConst::GENDER_FEMALE);
-    bool bVar1 = movementController.combatSpeed;
-    if (!bVar3)
+    unsigned short appearanceType = appearance->appearanceType;
+    bool isType3 = appearanceType == 3;
+    bool femaleType3 = isType3 && GetGender() == ScriptConst::GENDER_FEMALE;
+    bool combatSpeed = movementController.combatSpeed;
+    if (!femaleType3)
     {
-        Equipment *pEVar5 = equipment.Get();
-        CCItem *iVar6 = pEVar5->slots.ItemIn(4);
-        bool bOk = true;
-        if (iVar6 != 0)
+        Equipment *equipped = equipment.Get();
+        CCItem *chest = equipped->slots.ItemIn(ScriptConst::INVENTORY_SLOT_CHEST);
+        bool useDefaultWeight = true;
+        if (chest != 0)
         {
-            ECBase::ECString local_2c;
-            unsigned short u = iVar6->baseItemRow;
-            g_rules->GetString(6, u, 0x543cc507, &local_2c);
-            if (local_2c.size() != 0 && !bVar1)
+            ECBase::ECString overlay;
+            unsigned short baseItem = chest->baseItemRow;
+            g_rules->GetString(6, baseItem, 0x543cc507, &overlay);
+            if (overlay.size() != 0 && !combatSpeed)
             {
                 animBase->SetWeightRequest(0, 1, CRules::GetGlobalFloat(0x13, 0x3fc13de1, 0.1f), blend);
-                bOk = false;
+                useDefaultWeight = false;
             }
         }
-        if (!bOk)
+        if (!useDefaultWeight)
             return;
         animBase->weightRequests.SetRequest(0, 1, 0.0f, blend);
     }
     else
     {
-        Equipment *pEVar5 = equipment.Get();
-        CCItem *iVar6 = pEVar5->slots.ItemIn(4);
-        float local_30 = 0.0f;
-        if (!bVar1 && iVar6 != 0)
+        Equipment *equipped = equipment.Get();
+        CCItem *chest = equipped->slots.ItemIn(ScriptConst::INVENTORY_SLOT_CHEST);
+        float weight = 0.0f;
+        if (!combatSpeed && chest != 0)
         {
-            int uVar2 = iVar6->baseItemRow;
-            if (uVar2 >= 9)
+            int baseItem = chest->baseItemRow;
+            if (baseItem >= 9)
             {
-                if (uVar2 > 11)
+                if (baseItem > 11)
                 {
-                    if (uVar2 == 12)
-                        local_30 = 0.2f;
+                    if (baseItem == 12)
+                        weight = 0.2f;
                     else
-                        local_30 = 0.1f;
+                        weight = 0.1f;
                 }
                 else
-                    local_30 = 0.15f;
+                    weight = 0.15f;
             }
             else
-                local_30 = 0.1f;
+                weight = 0.1f;
         }
-        animBase->weightRequests.SetRequest(0, 1, local_30, blend);
+        animBase->weightRequests.SetRequest(0, 1, weight, blend);
     }
 }
 
@@ -7784,7 +7775,7 @@ void CCCreature::RaiseAbilityImpact(AnimationEvent *event)
 bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reason)
 {
     unsigned char result;
-    if (slot != 0xff)
+    if (slot != ScriptConst::INVENTORY_SLOT_INVALID)
     {
         if (((1u << slot) & item->GetEquippableSlots()) != 0)
         {
@@ -7797,7 +7788,7 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
             if (item->IsTwoHanded())
             {
                 eq = equipment.Get();
-                s = eq->slots.ItemIn(1);
+                s = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_OFFHAND);
                 if (s != 0 && s->irremovable.Get())
                     fail = true;
             }
@@ -9773,8 +9764,8 @@ void CCCreature::OnAnimEventProjectileLoad()
     } state;
     __m128 pos;
     Equipment *eq;
-    CCItem *slot0;
-    CCItem *__restrict slot2;
+    CCItem *mainHand;
+    CCItem *__restrict ammunition;
     CProjectile *__restrict proj;
     AttackRecord *ar;
     AttackRecord *mh;
@@ -9803,9 +9794,9 @@ void CCCreature::OnAnimEventProjectileLoad()
     if (flags.type == ScriptConst::COMMAND_TYPE_ATTACK)
     {
         eq = equipment.Get();
-        slot0 = eq->slots.ItemIn(0);
-        if (slot0 != 0)
-            g_rules->GetFloat(6, slot0->baseItemRow, 0xfa66b18d, &state.range);
+        mainHand = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
+        if (mainHand != 0)
+            g_rules->GetFloat(6, mainHand->baseItemRow, 0xfa66b18d, &state.range);
     }
     else
     {
@@ -9823,18 +9814,18 @@ void CCCreature::OnAnimEventProjectileLoad()
     }
     flags.usesAmmunition = 1;
     eq = equipment.Get();
-    slot2 = eq->slots.ItemIn(2);
-    if (slot2 != 0)
+    ammunition = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_RANGEDAMMO);
+    if (ammunition != 0)
     {
-        g_rules->GetInt(6, slot2->baseItemRow, 0x15032bb, &state.projectileRow);
+        g_rules->GetInt(6, ammunition->baseItemRow, 0x15032bb, &state.projectileRow);
         eq = equipment.Get();
-        slot0 = eq->slots.ItemIn(0);
-        if (slot0 != 0)
+        mainHand = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
+        if (mainHand != 0)
         {
             state.value.key.obj = 0;
             state.value.key.id = 0xe;
-            found =
-                slot0->scriptVariables.ForScript_GetLocalInt(reinterpret_cast<ScriptVariableKey *>(&state.value.key));
+            found = mainHand->scriptVariables.ForScript_GetLocalInt(
+                reinterpret_cast<ScriptVariableKey *>(&state.value.key));
             if (found != 0)
                 state.projectileRow = found;
         }
@@ -9842,8 +9833,8 @@ void CCCreature::OnAnimEventProjectileLoad()
         state.value.key.obj = 0;
         state.value.key.id = 0xa;
         state.attachedVfxRow =
-            slot2->scriptVariables.ForScript_GetLocalInt(reinterpret_cast<ScriptVariableKey *>(&state.value.key));
-        state.value.baseItem = slot2->baseItemRow;
+            ammunition->scriptVariables.ForScript_GetLocalInt(reinterpret_cast<ScriptVariableKey *>(&state.value.key));
+        state.value.baseItem = ammunition->baseItemRow;
     }
 loadProjectile:
     if (state.projectileRow != 0)
@@ -9895,7 +9886,7 @@ loadProjectile:
             mh2->effectId = -1;
             mh2->result = 0;
             eq = equipment.Get();
-            state.commandData.item = eq->slots.ItemIn(2);
+            state.commandData.item = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_RANGEDAMMO);
             if (state.commandData.item != 0)
                 state.commandData.item->BuildOnHitEvents(&proj->onHitEvents, ar, CGameObject_data.Get());
         }
@@ -10055,7 +10046,7 @@ ItemMove CCCreature::Unequip(CCItem *item)
 {
     InventoryFlagsGuard guard(0x42);
 
-    unsigned int slot = 0xFF;
+    unsigned int slot = ScriptConst::INVENTORY_SLOT_INVALID;
     int weaponSet = -1;
     if (item->location)
     {
@@ -10078,7 +10069,7 @@ ItemMove CCCreature::Unequip(CCItem *item)
         {
             if (item->GetBaseItemType() == 7)
             {
-                ItemLocationKey primary(0, 0, ItemLocationKeySlotSet(0, weaponSet));
+                ItemLocationKey primary(0, 0, ItemLocationKeySlotSet(ScriptConst::INVENTORY_SLOT_MAIN, weaponSet));
                 CCItem *launcher = equipment.Get()->GetItemAt(primary);
                 if (launcher)
                 {
@@ -10665,7 +10656,7 @@ void CCCreature::RefreshWeaponStyleTrees()
 void CCCreature::AddWeaponAnimationTrees(int kind)
 {
     Equipment *equip = equipment.Get();
-    CCItem *item = equip->slots.ItemIn(0);
+    CCItem *item = equip->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
     if (item != 0)
     {
         ECBase::ECString tree;
@@ -10796,9 +10787,7 @@ void CCCreature::RefreshEffectList()
 {
     ECBase::ECDynArray<CGameEffect *> abilityEffects(0);
     GetAbilityEffects(&abilityEffects);
-    SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>, SmartData::IndexedPointerMemberLookup> *attr =
-        &effectList;
-    ECBase::ECDynArray<EffectGUIInfo *> *list = attr->GetValueAddress();
+    ECBase::ECDynArray<EffectGUIInfo *> *list = effectList.GetValueAddress();
     list->DestroyAll(0);
     ECBase::ECDynArray<unsigned int> seen(0);
     seen.ReserveIfAboveSize(abilityEffects.size());
@@ -10814,28 +10803,26 @@ void CCCreature::RefreshEffectList()
             list->push_back(e);
         }
     }
-    attr->NotifyObservers();
+    effectList.NotifyObservers();
 }
 
 // FUNCTION: 0x006B9620
 void CCCreature::MoveLootToBag(CCPlaceable *bag)
 {
-    SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *equipmentAttribute = &equipment;
     unsigned int weaponSet = 0;
-    unsigned int count = (unsigned int)equipmentAttribute->Get()->GetSetCount();
+    unsigned int count = equipment.Get()->GetSetCount();
     if (count > 0)
     {
         do
         {
             DestroyMadeAmmo(weaponSet);
-            weaponSet = weaponSet + 1;
-            count = (unsigned int)equipmentAttribute->Get()->GetSetCount();
+            ++weaponSet;
+            count = equipment.Get()->GetSetCount();
         } while (weaponSet < count);
     }
 
-    SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup> *inventoryAttribute = &inventory;
     {
-        ItemIteratorHandle it1(inventoryAttribute->Get());
+        ItemIteratorHandle it1(inventory.Get());
         while (IteratorValid(it1))
         {
             if (IteratorCurrent(it1) && IteratorCurrent(it1)->droppable)
@@ -10862,13 +10849,13 @@ void CCCreature::MoveLootToBag(CCPlaceable *bag)
     }
 
     ECBase::ECDynArray<CCItem *> vec(0);
-    int total = inventoryAttribute->Get()->money.Get()->total.Get();
+    int total = inventory.Get()->money.Get()->total.Get();
     if (total > 0)
     {
         if (CCItem::CreateItemsFromTemplate(ResRef(L"gen_im_copper.uti"), g_emptyString, total, &vec))
         {
             bag->MoveItemListIn(&vec);
-            inventoryAttribute->Get()->money.Get()->Subtract(total);
+            inventory.Get()->money.Get()->Subtract(total);
         }
     }
 }
@@ -11640,9 +11627,9 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
     if (item->GetBaseItemType() == 7 && !item->defaultAmmo.Get())
     {
         DestroyMadeAmmo(weaponSet);
-        ItemLocationKey primaryKey(0, 0, ItemLocationKeySlotSet(0, weaponSet));
+        ItemLocationKey primaryKey(0, 0, ItemLocationKeySlotSet(ScriptConst::INVENTORY_SLOT_MAIN, weaponSet));
         CCItem *primary = equipment.Get()->GetItemAt(primaryKey);
-        ItemLocationKey secondaryKey(0, 0, ItemLocationKeySlotSet(1, weaponSet));
+        ItemLocationKey secondaryKey(0, 0, ItemLocationKeySlotSet(ScriptConst::INVENTORY_SLOT_OFFHAND, weaponSet));
         CCItem *secondary = equipment.Get()->GetItemAt(secondaryKey);
         if (primary != 0)
         {
@@ -11682,7 +11669,7 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
         }
         if (localItem->GetBaseItemType() == 3 || localItem->GetBaseItemType() == 2 || localItem->GetBaseItemType() == 5)
         {
-            ItemLocationKey ammoKey(0, 0, ItemLocationKeySlotSet(2, weaponSet));
+            ItemLocationKey ammoKey(0, 0, ItemLocationKeySlotSet(ScriptConst::INVENTORY_SLOT_RANGEDAMMO, weaponSet));
             CCItem *ammo = equipment.Get()->GetItemAt(ammoKey);
             if (ammo != 0 && !ammo->defaultAmmo.Get())
             {
@@ -13329,14 +13316,14 @@ void CCCreature::OnItemEquipped(CCItem *item, int slot)
     if (item->IsTwoHanded())
     {
         Equipment *eq = equipment.Get();
-        CCItem *other = eq->slots.ItemIn(1);
+        CCItem *other = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_OFFHAND);
         if (other)
             Unequip(other);
     }
     if (slot == ScriptConst::INVENTORY_SLOT_OFFHAND)
     {
         Equipment *eq = equipment.Get();
-        CCItem *other = eq->slots.ItemIn(0);
+        CCItem *other = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
         if (other && other->IsTwoHanded())
             Unequip(other);
     }

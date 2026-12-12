@@ -154,10 +154,9 @@ static __forceinline bool GetLocationCellData(Pathfinding::AreaGridEntry *entry,
 
 // From src/AI/0x00A46870_Pathfinding_World_GetCellData.cpp
 // FUNCTION: 0x00A46870
-bool Pathfinding::World::GetCellData(void *location, unsigned char *soundOut, int *lightSubsetOut)
+bool Pathfinding::World::GetCellData(const ::Location &location, unsigned char *soundOut, int *lightSubsetOut)
 {
-    const Location *cell = static_cast<const Location *>(location);
-    return GetLocationCellData(areaGrids->Find(cell->areaId), *cell, soundOut, lightSubsetOut);
+    return GetLocationCellData(areaGrids->Find(location.areaId), location, soundOut, lightSubsetOut);
 }
 
 // Typed noalias overload used by CCCreature::OnPositionChanged (folded in the exe with 0x00A46870).

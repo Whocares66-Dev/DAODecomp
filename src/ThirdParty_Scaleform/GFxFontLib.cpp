@@ -87,7 +87,7 @@ bool GFxFontLib::FindFont(FontResult *presult, const char *name, UInt fontFlags,
     return false;
 }
 
-// FUNCTION: 0x0090D8C0 std::garray_base::push_back
+// FUNCTION: 0x0090D8C0 std::garray_base<GPtr<GFxMovieDataDef>,std::garray<GPtr<GFxMovieDataDef> > >::push_back
 
 // FUNCTION: 0x0090D910
 void GFxFontLib::AddFontsFrom(GFxMovieDef *movie, bool pinFonts)

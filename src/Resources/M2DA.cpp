@@ -39,7 +39,7 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Gff4::StructReader> 
     v.resize(n, EmptyRow());
 }
 
-template <class T> inline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
+inline void ECDynArrayResize(std::vector<Gff4::StructReader> &v, unsigned int n, const Gff4::StructReader *)
 {
     ECDynArrayResizeDefault(v, n);
 }
@@ -187,6 +187,8 @@ bool M2DA::GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char *out
     }
     return false;
 }
+
+// FUNCTION: 0x004EBEC0 ECBase::ECDynArray<Gff4::StructReader>::At
 
 // FUNCTION: 0x004EBF00
 ECBase::ECString Gff4::StructReader::ReadWString(Field *field, const ECBase::ECString &defaultText)
@@ -360,6 +362,9 @@ bool M2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
     *out = -1;
     return false;
 }
+
+// FUNCTION: 0x004EC630 ECBase::ECDynArray<Gff4::StructReader>::ECDynArray(unsigned int)
+// FUNCTION: 0x004EC6B0 ECBase::ECDynArray<Gff4::StructReader>::Clear
 
 // FUNCTION: 0x004EC7A0
 M2DA::M2DA(const wchar_t *name) : rowReaders(0), ownedParts(0)

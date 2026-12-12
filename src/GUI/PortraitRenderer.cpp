@@ -26,6 +26,8 @@ ECBase::ECString g_TagPlayer(L"player");
 
 bool SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
 
+static const float s_unsetCameraValue = 65505.0f;
+
 static inline const CAppearance &GetAppearance(const CCCreature *c)
 {
     return *c->appearance;
@@ -519,7 +521,6 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
     }
     if (placeCamera == 1)
     {
-        static const float s_unsetCameraValue = 65505.0f;
         if (*GetTag(sourceCreature) == g_TagPaperdoll || *GetTag(sourceCreature) == g_TagPlayer)
         {
             CCCreature *cameraCreature = sourceCreature;

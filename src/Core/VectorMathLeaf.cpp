@@ -14,11 +14,6 @@ Math::VectorUA4f::VectorUA4f(float x_, float y_, float z_, float w_) : x(x_), y(
 {
 }
 
-// folded in the exe with Math::VectorUA4f::VectorUA4f (0x004D4DD0)
-Math::Float4::Float4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_)
-{
-}
-
 // FUNCTION: 0x004D4DF0
 void Math::VectorUA4f::Set(float x, float y, float z, float w)
 {
@@ -43,10 +38,10 @@ Math::VectorUA4f *Math::VectorUA4f::DivideByW()
 }
 
 // FUNCTION: 0x004D4E50
-const Math::Float4 *__cdecl Math::Float4::Zero()
+const Math::VectorUA4f &__cdecl Math::VectorUA4f::Zero()
 {
-    static Float4 s_vector(0.0f, 0.0f, 0.0f, 0.0f);
-    return &s_vector;
+    static VectorUA4f s_vector(0.0f, 0.0f, 0.0f, 0.0f);
+    return s_vector;
 }
 
 Math::Float4::Float4(const Float4 &other)

@@ -17,7 +17,7 @@ class Actor::Action
     virtual void Reset();
     virtual void Stop();
     virtual void SetPaused(bool paused);
-    virtual void CollectDependencies(void *actorList);
+    virtual void CollectDependencies(Core::ListQueue<Actor *> &actorList);
     virtual bool vf18(); // 0x005C5E80
     virtual bool WantsSubsteps();
     virtual void OnBind();

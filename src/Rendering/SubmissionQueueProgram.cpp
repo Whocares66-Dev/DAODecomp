@@ -17,24 +17,6 @@
 #include "Renderer/ADMultiPassAffinity.h"
 #include "Graphics/IRenderableNode.h"
 #include "Renderer/SubmissionGroup.h"
-#include "IRoomLayout.h"
-namespace Graphics
-{
-class IRenderableNode;
-}
-
-void __cdecl _invalid_parameter_noinfo();
-
-// These dependencies are private to the group's implementation. Publishing
-// them conflicts with the queue program's matched string and array
-// declarations.
-
-inline int Renderer::SubmissionGroup::SizeOf() const
-{
-    return _Myfirst == 0 ? 0 : ((char *)_Mylast - (char *)_Myfirst) >> 2;
-}
-
-int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
 // From src/Rendering/0x0046C720_Renderer_SubmissionQueueProgram_BumpVersion.cpp
 // FUNCTION: 0x0046C720
@@ -124,13 +106,10 @@ void Renderer::SubmissionQueueProgram::Remove(ECBase::ECDynArray<Graphics::IRend
 template void ECBase::ECDynArray<Renderer::SubmissionGroup *>::DeleteAll(bool);
 
 // FUNCTION: 0x0046CA90
-Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<void *>(0), exclusions(0)
+Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<SubmissionStage *>(0), exclusions(0)
 {
     unk3c = true;
 }
-
-#pragma inline_depth(0)
-#pragma inline_depth(255)
 
 // From src/Rendering/0x0046CB00_Renderer_SubmissionQueueProgram_Classify.cpp
 // FUNCTION: 0x0046CB00
@@ -161,8 +140,9 @@ void Renderer::SubmissionQueueProgram::Submit(Graphics::IRenderableNode *obj)
     o->GetClasses(&count, &data);
     for (unsigned int i = 0; i < count; ++i)
     {
-        SubmissionQueueGroup *g = (SubmissionQueueGroup *)data[i];
-        g->items.push_back((int)obj);
+        SubmissionStage *stage = static_cast<SubmissionStage *>(data[i]);
+        Graphics::IRenderableNode *node = obj;
+        stage->items10.push_back(node);
     }
     groupCount++;
 }

@@ -22,12 +22,7 @@ namespace Renderer
 {
 class LightSlot;
 class ObjectNodeLightReference;
-} // namespace Renderer
-extern Renderer::LightSlot *g_defaultLightSlot; // the slot pointer operator[] returns
-                                                // for an index past the end
 
-namespace Renderer
-{
 class LightGroup
 {
   public:
@@ -50,11 +45,7 @@ class LightGroup
     }
     __forceinline LightSlot *&operator[](unsigned i)
     {
-        if (size() > i)
-        {
-            return slots.ElementAt(i);
-        }
-        return g_defaultLightSlot;
+        return slots[i];
     }
 
     ECBase::ECDynArray<LightSlot *> slots; // +0x00

@@ -51,7 +51,7 @@ class TxnPacket
     void AppendData(const void *source, unsigned size);        // 0x0041FCF0
     bool GetString(const char *key, char *out, int size);      // 0x0041FDE0
     void Clear();                                              // 0x0041FE20
-    bool GetBinaryField(const char *key, void *out, int size); // 0x004202F0
+    bool GetBinaryField(const char *key, char *out, int size); // 0x004202F0
 
     int Reserve(unsigned size, const char *key);            // 0x004244D0
     char *FormatDebugString(char *output, unsigned size);   // 0x00424530

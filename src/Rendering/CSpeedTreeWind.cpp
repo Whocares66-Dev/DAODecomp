@@ -18,6 +18,7 @@
 #include "Math/Vector3f.h"
 #include <dao_x87.h>
 #include <math.h>
+#include <new>
 #include <xmmintrin.h>
 
 // SpeedTree wind constants in .rdata (0x00B59354..0x00B59358; flanked by PI at 0x00B59350 and EPSILON at 0x00B5935C).
@@ -26,10 +27,9 @@ extern const float kSpeedTreeUnitScale = 1.0f;               // 0x00B59358
 
 namespace Gff4
 {
-// The view slot is also passed as a Vector4f's storage, so it is taken untyped.
-static inline float ReadFloatId(StructReader &reader, unsigned id, float *value, void *view)
+static inline float ReadFloatId(StructReader &reader, unsigned id, float *value, TemplateView *view)
 {
-    Field *field = reader.GetTemplateView(static_cast<TemplateView *>(view))->FindFieldById(id);
+    Field *field = reader.GetTemplateView(view)->FindFieldById(id);
     return reader.ReadFloat(field, value);
 }
 
@@ -317,14 +317,14 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(Oscilla
     float amp = p[0] + t * (p[1] - p[0]);
     float x = p[2] + t * (p[3] - p[2]);
     phase = x * dt + phase;
-    unsigned n = Values().count;
+    unsigned n = angles.count;
     float fn = (float)n;
     float freq = (float)(6.283180236816406 / fn);
     for (unsigned i = 0; i < n; ++i)
     {
         float arg = (float)i * freq + phase;
         float s = sin(arg);
-        Values()[i] = s * amp;
+        angles[i] = s * amp;
     }
 }
 
@@ -336,7 +336,7 @@ inline GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::~Oscillati
 // From
 // src/Rendering/0x00A56380_GraphicsStructures_CSpeedTreeWind_WindInstance_GetWindMatrix.cpp
 // FUNCTION: 0x00A56380
-void *GraphicsStructures::CSpeedTreeWind::WindInstance::GetWindMatrix(unsigned int index)
+Math::Matrix4x4fUA *GraphicsStructures::CSpeedTreeWind::WindInstance::GetWindMatrix(unsigned int index)
 {
     Math::Matrix4x4fUA *result = 0;
     if (index < windMatrices.count)
@@ -349,16 +349,12 @@ void *GraphicsStructures::CSpeedTreeWind::WindInstance::GetWindMatrix(unsigned i
 // From
 // src/Rendering/0x00A563A0_GraphicsStructures_CSpeedTreeWind_WindInstance_GetLeafAngleMatrix.cpp
 // FUNCTION: 0x00A563A0
-void *GraphicsStructures::CSpeedTreeWind::WindInstance::GetLeafAngleMatrix(unsigned int index)
+Math::Matrix4x4fUA *GraphicsStructures::CSpeedTreeWind::WindInstance::GetLeafAngleMatrix(unsigned int index)
 {
     Math::Matrix4x4fUA *result = 0;
     if (index < windMatrices.count)
     {
-        if (index >= leafAngleMatrices.count)
-        {
-            return &ECBase::ECDynArray<Math::Matrix4x4fUA>::s_default;
-        }
-        result = leafAngleMatrices.data + index;
+        result = &leafAngleMatrices.At(index);
     }
     return result;
 }
@@ -368,14 +364,13 @@ void *GraphicsStructures::CSpeedTreeWind::WindInstance::GetLeafAngleMatrix(unsig
 // FUNCTION: 0x00A563D0
 bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(FixedArray<float> *out)
 {
-    FixedArray<float> *o = out;
-    unsigned int count = o->count;
+    unsigned int count = out->count;
     bool result = false;
     if (count == leafRustle.angles.count)
     {
-        float *src = &leafRustle.Values()[0];
-        float *dst = &(*o)[0];
-        memcpy(dst, src, count * 4);
+        float *src = leafRustle.angles.At(0);
+        float *dst = out->At(0);
+        memcpy(dst, src, count * sizeof(*dst));
         result = true;
     }
     return result;
@@ -384,16 +379,15 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(FixedArra
 // From
 // src/Rendering/0x00A56410_GraphicsStructures_CSpeedTreeWind_WindInstance_GetRockAngles.cpp
 // FUNCTION: 0x00A56410
-bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(void *out)
+bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(FixedArray<float> *out)
 {
-    FixedArray<float> *o = static_cast<FixedArray<float> *>(out);
-    unsigned int n = o->count;
+    unsigned int n = out->count;
     bool result = false;
     if (n == leafRock.angles.count)
     {
-        float *src = &leafRock.Values()[0];
-        float *dst = &(*o)[0];
-        memcpy(dst, src, n * 4);
+        float *src = leafRock.angles.At(0);
+        float *dst = out->At(0);
+        memcpy(dst, src, n * sizeof(*dst));
         result = true;
     }
     return result;
@@ -402,7 +396,8 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(void *out)
 // From
 // src/Rendering/0x00A56450_GraphicsStructures_CSpeedTreeWind_SetStrengthAndDirection.cpp
 // FUNCTION: 0x00A56450
-void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength, void *direction, bool all)
+void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength, const Math::Vector4f *direction,
+                                                                 bool all)
 {
     if (strength > 1.0f)
     {
@@ -413,18 +408,13 @@ void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength,
         strength = 0.0f;
     }
     this->strength = strength;
-    __declspec(align(16)) struct
-    {
-        float x, y, z, w;
-    } n;
-    ::Vector3::Normalized((::Vector3 *)&n, static_cast<const ::Vector3 *>(direction));
-    _mm_store_ps(&this->direction.x, *(__m128 *)&n);
+    Math::Vector4f n;
+    ::Vector3::Normalized(&n, direction);
+    _mm_store_ps(&this->direction.x, n.v);
     unsigned int count = windInstances.count;
     for (unsigned int i = 0; i < count; ++i)
     {
-        WindInstance **pp = i >= windInstances.count ? &ECBase::ECDynArray<WindInstance *>::s_default
-                                                     : &static_cast<WindInstance **>(windInstances.data)[i];
-        WindInstance *w = *pp;
+        WindInstance *w = windInstances[i];
         if (w)
         {
             w->v44.x = strength;
@@ -447,18 +437,16 @@ void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength,
 // FUNCTION: 0x00A566C0
 Graphics::IWindInstance *GraphicsStructures::CSpeedTreeWind::GetWindInstance(unsigned int index)
 {
-    WindInstance **slot = (index >= windInstances.count) ? &ECBase::ECDynArray<WindInstance *>::s_default
-                                                         : &static_cast<WindInstance **>(windInstances.data)[index];
-    return *slot;
+    return windInstances[index];
 }
 
 // From
 // src/Rendering/0x00A566F0_GraphicsStructures_CSpeedTreeWind_GetStrengthAndDirection.cpp
 // FUNCTION: 0x00A566F0
-void GraphicsStructures::CSpeedTreeWind::GetStrengthAndDirection(float *outStrength, void *outDirection)
+void GraphicsStructures::CSpeedTreeWind::GetStrengthAndDirection(float *outStrength, Math::Vector4f *outDirection)
 {
     *outStrength = strength;
-    *(__m128 *)outDirection = *(__m128 *)&direction;
+    outDirection->v = direction.v;
 }
 
 // From src/Core/0x00A56710_Math_Matrix4x4fArray_Matrix4x4fArray.cpp
@@ -588,13 +576,13 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::SetMatrixAndLeafAngleCoun
     windMatrices.Resize(numWindMatrices);
     branchOscillationX.angles.Free();
     branchOscillationY.angles.Free();
-    branchOscillationX.Values().Resize(numWindMatrices);
-    branchOscillationY.Values().Resize(numWindMatrices);
+    branchOscillationX.angles.Resize(numWindMatrices);
+    branchOscillationY.angles.Resize(numWindMatrices);
     leafRock.angles.Free();
     leafRustle.angles.Free();
     leafAngleMatrices.Clear();
-    leafRock.Values().Resize(numLeafAngles);
-    leafRustle.Values().Resize(numLeafAngles);
+    leafRock.angles.Resize(numLeafAngles);
+    leafRustle.angles.Resize(numLeafAngles);
     leafAngleMatrices.Resize(numLeafAngles);
 }
 
@@ -651,9 +639,9 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
         unsigned count = windMatrices.count;
         for (unsigned i = 0; i < count; ++i)
         {
-            float &bend = branchOscillationY.Values()[i];
+            float &bend = branchOscillationY.angles[i];
             windMatrices.At(i).RotateAxis(bend + bendAngle, x, y, 0.0f);
-            temp.RotateAxis(branchOscillationX.Values()[i], -y, x, 0.0f);
+            temp.RotateAxis(branchOscillationX.angles[i], -y, x, 0.0f);
             windMatrices.At(i) = windMatrices.At(i).Multiply3x3(temp);
         }
     }
@@ -683,8 +671,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
             m.Floats()[15] = 1;
             m.RotateZ(z);
             m.RotateY(y);
-            m.RotateZ(leafRustle.Values()[i]);
-            m.RotateX(leafRock.Values()[i]);
+            m.RotateZ(leafRustle.angles[i]);
+            m.RotateX(leafRock.angles[i]);
         }
     }
     phase += pow(v44.value, 1.0f) * s_phaseRate * dt;
@@ -701,16 +689,7 @@ GraphicsStructures::CSpeedTreeWind::~CSpeedTreeWind()
     {
         do
         {
-            WindInstance **pp;
-            if (i >= windInstances.count)
-            {
-                pp = &ECBase::ECDynArray<WindInstance *>::s_default;
-            }
-            else
-            {
-                pp = static_cast<WindInstance **>(windInstances.data) + i;
-            }
-            WindInstance *inst = *pp;
+            WindInstance *inst = windInstances[i];
             if (inst != 0)
             {
                 delete inst;
@@ -745,18 +724,10 @@ void GraphicsStructures::CSpeedTreeWind::SetNumWindMatricesAndLeafAngles(int mat
     {
         do
         {
-            WindInstance **p;
-            if (i >= windInstances.count)
+            WindInstance *p = windInstances[i];
+            if (p != 0)
             {
-                p = (&ECBase::ECDynArray<WindInstance *>::s_default);
-            }
-            else
-            {
-                p = static_cast<WindInstance **>(windInstances.data) + i;
-            }
-            if (*p != 0)
-            {
-                (*p)->SetMatrixAndLeafAngleCounts(windMatrixCount, leafAngleCount);
+                p->SetMatrixAndLeafAngleCounts(windMatrixCount, leafAngleCount);
             }
             ++i;
         } while (i < count);
@@ -773,9 +744,7 @@ void GraphicsStructures::CSpeedTreeWind::Advance(float time, float *cameraDirect
     {
         do
         {
-            WindInstance **slot = (i >= windInstances.count) ? &ECBase::ECDynArray<WindInstance *>::s_default
-                                                             : static_cast<WindInstance **>(windInstances.data) + i;
-            WindInstance *w = *slot;
+            WindInstance *w = windInstances[i];
             if (w != 0)
             {
                 w->Advance(time, cameraDirection, a, b);
@@ -824,24 +793,18 @@ GraphicsStructures::CSpeedTreeWind::WindInstance::~WindInstance()
 GraphicsStructures::CSpeedTreeWind::CSpeedTreeWind(int count)
     : maxBendAngle(35.0f), response(0.4f), limit(0.01f), gustStrengthMin(0.0f), gustStrengthMax(1.0f),
       gustDurationMin(0.0f), gustDurationMax(1.0f), gustFrequency(10.0f), bendExponent(1.0f), leafExponent(1.0f),
-      strength(1.0f), windInstances(0)
+      strength(1.0f), direction(0.0f, 0.0f, 0.0f), windInstances(0)
 {
     unsigned int i = 0;
     SetNumWindMatricesAndLeafAngles(1, 1);
     windInstances.Resize(count);
-    FixedArray<unsigned int> *arr = &windInstances;
     if ((unsigned int)count > 0)
     {
         do
         {
             WindInstance *p = new WindInstance(this);
-            WindInstance **slot;
-            if (i >= arr->count)
-                slot = &ECBase::ECDynArray<WindInstance *>::s_default;
-            else
-                slot = (WindInstance **)arr->data + i;
-            i = i + 1;
-            *slot = p;
+            windInstances[i] = p;
+            ++i;
         } while (i < (unsigned int)count);
     }
 }
@@ -881,22 +844,26 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
             image.GetRootStructReader(&reader);
             struct
             {
-                ClothDirection v;
+                Math::Vector4f v;
+                // Each 16-byte slot holds either a field view or a vector. The two
+                // views are live together when reading paired cloth parameters.
                 Math::Vector4f d;
                 Gff4::TemplateView view;
             } vectors;
-            ClothDirection &v = vectors.v;
+            Math::Vector4f &v = vectors.v;
             Math::Vector4f &d = vectors.d;
-            ::Vector3 &temp = *(::Vector3 *)&vectors.view;
             Gff4::TemplateView *view = &vectors.view;
 
             input.settings.def = 0.0f;
-            input.settings.def = Gff4::ReadFloatId(reader, 0x55f3, &input.settings.def, &vectors.d);
+            input.settings.def =
+                Gff4::ReadFloatId(reader, 0x55f3, &input.settings.def, new (&vectors.d) Gff4::TemplateView);
+            new (&vectors.d) Math::Vector4f;
             d.x = 0.0f;
             d.y = 0.0f;
             d.z = 0.0f;
             reader.ReadFloatVector3(&v, reader.GetTemplateView(view)->FindFieldById(0x55f4), &d.x);
-            v.v = *(__m128 *)::Vector3::Normalized(&temp, (const ::Vector3 *)&v);
+            v.v = ::Vector3::Normalized(new (static_cast<void *>(view)) Math::Vector4f, &v)->v;
+            new (static_cast<void *>(view)) Gff4::TemplateView;
             SetStrengthAndDirection(input.settings.def, &v, true);
             input.settings.def = 0.0f;
             input.settings.a = Gff4::ReadFloatId(reader, 0x55fa, &input.settings.def, view);
@@ -956,7 +923,8 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;
             input.settings.c = Gff4::ReadFloatId(reader, 0x5610, &input.settings.c, view);
-            clothParameters.values[0] = Gff4::ReadFloatId(reader, 0x560f, &input.settings.d, &vectors.d);
+            Gff4::TemplateView *clothView = new (&vectors.d) Gff4::TemplateView;
+            clothParameters.values[0] = Gff4::ReadFloatId(reader, 0x560f, &input.settings.d, clothView);
             clothParameters.values[1] = input.settings.c;
             input.settings.c = 0.0f;
             (volatile float &)input.settings.c = Gff4::ReadFloatId(reader, 0x5611, &input.settings.c, view);
@@ -964,19 +932,20 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;
             input.settings.a = Gff4::ReadFloatId(reader, 0x5613, &input.settings.c, view);
-            input.settings.c = Gff4::ReadFloatId(reader, 0x5612, &input.settings.d, &vectors.d);
+            input.settings.c = Gff4::ReadFloatId(reader, 0x5612, &input.settings.d, clothView);
             clothParameters.values[3] = input.settings.c;
             clothParameters.values[4] = input.settings.a;
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;
             input.settings.a = Gff4::ReadFloatId(reader, 0x5615, &input.settings.c, view);
-            input.settings.c = Gff4::ReadFloatId(reader, 0x5614, &input.settings.d, &vectors.d);
+            input.settings.c = Gff4::ReadFloatId(reader, 0x5614, &input.settings.d, clothView);
             clothParameters.values[5] = input.settings.c;
             clothParameters.values[6] = input.settings.a;
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;
             input.settings.a = Gff4::ReadFloatId(reader, 0x5617, &input.settings.c, view);
-            input.settings.c = Gff4::ReadFloatId(reader, 0x5616, &input.settings.d, &vectors.d);
+            input.settings.c = Gff4::ReadFloatId(reader, 0x5616, &input.settings.d, clothView);
+            new (&vectors.d) Math::Vector4f;
             clothParameters.values[7] = input.settings.c;
             clothParameters.values[8] = input.settings.a;
             input.settings.c = 0.0f;
@@ -984,9 +953,10 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
             d.y = 0.0f;
             d.z = 0.0f;
             reader.ReadFloatVector3(&v, reader.GetTemplateView(view)->FindFieldById(0x5619), &d.x);
-            input.settings.c = Gff4::ReadFloatId(reader, 0x5618, &input.settings.c, &vectors.d);
+            input.settings.c =
+                Gff4::ReadFloatId(reader, 0x5618, &input.settings.c, new (&vectors.d) Gff4::TemplateView);
             clothParameters.values[9] = input.settings.c;
-            clothParameters.direction = v;
+            _mm_store_ps(&clothParameters.direction.x, v.v);
             return true;
         }
     }

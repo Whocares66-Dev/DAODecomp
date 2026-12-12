@@ -32,6 +32,7 @@ class VectorUA4f
     }
     VectorUA4f *SetFromVector3W(const float *xyz, float w); // 0x004D4E90
     VectorUA4f *DivideByW();                                // 0x004D4E10
+    static const VectorUA4f &__cdecl Zero();                // 0x004D4E50
     float x;
     float y; // +0x4
     float z; // +0x8

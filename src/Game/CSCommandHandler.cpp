@@ -757,8 +757,7 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
         if (pl != 0)
         {
             int row = data->GetInteger(0);
-            placed =
-                GdaTables::ComputeSyncPlacement(0x7b, row, &pl->position.x, &pl->orientation.x, &position.x, &facing.x);
+            placed = GdaTables::ComputeSyncPlacement(0x7b, row, &pl->position, &pl->orientation, &position, &facing);
         }
         if (placed)
         {

@@ -470,7 +470,7 @@ void CAppearance::ClearSlots()
 // FUNCTION: 0x00748280
 TintBlock::TintBlock()
 {
-    Colour(0) = Colour(1).Math::VectorUA4f::VectorUA4f(Math::Float4::Zero());
+    Colour(0) = Colour(1) = Math::VectorUA4f::Zero();
     Colour(2) = Colour(5) = Colour(4) = Colour(3) = Math::VectorUA4f(1.f, 1.f, 1.f, 1.f);
     Colour(6) = Colour(9) = Colour(8) = Colour(7) = Math::VectorUA4f(1.f, 1.f, 1.f, 1.f);
 }

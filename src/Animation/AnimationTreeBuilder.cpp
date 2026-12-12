@@ -9,7 +9,7 @@
 template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::Node>::resize(
     unsigned int, Animation::AnimationTreeBuilder::Node);
 
-template __declspec(noinline) void std::vector<unsigned int>::resize(unsigned int);
+extern template void std::vector<unsigned int>::resize(unsigned int);
 
 namespace Animation
 {

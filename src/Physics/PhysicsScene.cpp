@@ -74,9 +74,24 @@ template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSe
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
 
-template <> ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count);
+// The record arrays use the one-argument vector::resize (0x00826B30 and 0x00826BC0).
+// FUNCTION: 0x00827B70
+template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
 
-template <> ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count);
+// FUNCTION: 0x00827BE0
+template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
 
 extern CClientOptions *g_ClientOptions;
 
@@ -165,23 +180,6 @@ static inline void AssignVec3(Math::Vector4f &dst, const NxVec3 &src)
     dst.z = src.z;
 }
 
-static inline Physics::ActorUserRecord *ActorRecordsData(ECBase::ECDynArray<Physics::ActorUserRecord> &arr)
-{
-    if (arr.RawFirst() && arr.Count())
-    {
-        if (!(0 < arr.Count()))
-            _invalid_parameter_noinfo();
-        return arr.RawFirst();
-    }
-    return &ECBase::ECDynArray<Physics::ActorUserRecord>::s_default;
-}
-
-static inline Physics::ShapeUserRecord *ShapeRecordsData(ECBase::ECDynArray<Physics::ShapeUserRecord> &arr)
-{
-    unsigned int n = arr.Count();
-    return 0U < n ? arr.RawFirst() : &ECBase::ECDynArray<Physics::ShapeUserRecord>::s_default;
-}
-
 static inline void SubtractVec(__m128 &d, const __m128 &o, const __m128 &e)
 {
     d = _mm_sub_ps(e, o);
@@ -198,27 +196,12 @@ template __declspec(noinline) std::pair<std::multiset<Physics::PhysicsActor *>::
 template __declspec(noinline) unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(
     const ECBase::ECString &key);
 
-// 0x00823A00 (89 bytes): DAOAddressLibrary names this std::vector<NxGroupsMask>::back;
-// its body is ECDynArray<NxGroupsMask>::Back (returns s_default when empty).
-template <> inline __declspec(noinline) NxGroupsMask &std::vector<NxGroupsMask>::back()
-{
-    return this->size() ? *(this->end() - 1) : ECBase::ECDynArray<NxGroupsMask>::s_default;
-}
+// FUNCTION: 0x00823A00 ECBase::ECDynArray<NxGroupsMask>::Back
+template __declspec(noinline) NxGroupsMask &ECBase::ECDynArray<NxGroupsMask>::Back();
+// FUNCTION: 0x00823A60 ECBase::ECDynArray<Physics::FilterOps>::Back
+template __declspec(noinline) Physics::FilterOps &ECBase::ECDynArray<Physics::FilterOps>::Back();
 
-// 0x00823A60 (105 bytes): DAOAddressLibrary names this std::vector<?>::back;
-// its body is ECDynArray<FilterOps>::Back (returns s_default when empty).
-template <> inline __declspec(noinline) Physics::FilterOps &std::vector<Physics::FilterOps>::back()
-{
-    return this->size() ? *(this->end() - 1) : ECBase::ECDynArray<Physics::FilterOps>::s_default;
-}
-
-template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
-
-template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
+template __declspec(noinline) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
 
 // Folded with Stub::ReturnZero_4 (0x009BD510).
 template <> unsigned int Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::GetObjectId(unsigned int)
@@ -929,7 +912,7 @@ void Physics::PhysicsScene::PopFilterOps()
     if (!filterOps.empty())
     {
         filterOps.pop_back();
-        FilterOps &mode = filterOps.back();
+        FilterOps &mode = filterOps.Back();
         NxFilterOp e1 = (NxFilterOp)ToNxEnum(&mode.op0);
         NxFilterOp e2 = (NxFilterOp)ToNxEnum(&mode.op1);
         NxFilterOp e3 = (NxFilterOp)ToNxEnum(&mode.op2);
@@ -1071,24 +1054,6 @@ static inline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector
 }
 
 // FUNCTION: 0x00827A30 DefaultSet<Physics::PhysicsActor *>::~DefaultSet
-
-// FUNCTION: 0x00827B70
-template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count);
-    }
-}
-
-// FUNCTION: 0x00827BE0
-template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count);
-    }
-}
 
 namespace Physics
 {
@@ -1550,38 +1515,10 @@ Physics::UserDataEncoder::UserDataEncoder(int count, PhysicsScene *scene)
     encodedProperties.ReserveIfAboveSize(count * 2);
 }
 
-static inline Physics::ActorUserRecord &AtActor(ECBase::ECDynArray<Physics::ActorUserRecord> &arr, unsigned int index)
+static __forceinline void AppendEncoded(Physics::UserDataEncoder *self, char *buffer, const ECBase::ECString &text)
 {
-    return index < arr.size() ? arr.ElementAt(index) : ECBase::ECDynArray<Physics::ActorUserRecord>::s_default;
-}
-
-static inline Physics::ShapeUserRecord &AtShape(ECBase::ECDynArray<Physics::ShapeUserRecord> &arr, unsigned int index)
-{
-    return index < arr.size() ? arr.ElementAt(index) : ECBase::ECDynArray<Physics::ShapeUserRecord>::s_default;
-}
-
-static __forceinline void AppendValue(ECBase::ECDynArray<const char *> &buffers, const char *value,
-                                      const char *const &entry)
-{
-    // The in-place append uses the buffer value already held by the caller.
-    if (buffers.size() < buffers.capacity())
-    {
-        const char **last = buffers.RawLast();
-        *last = value;
-        buffers.RawLastRef() = last + 1;
-    }
-    else
-    {
-        buffers.insert(buffers.end(), entry);
-    }
-}
-
-static __forceinline void AppendEncoded(Physics::UserDataEncoder *self, const char *const &entry,
-                                        const ECBase::ECString &text)
-{
-    char *buffer = const_cast<char *>(entry);
     strcpy(buffer, text.ToNarrow().c_str());
-    AppendValue(self->encodedProperties, buffer, entry);
+    self->encodedProperties.push_back(buffer);
 }
 
 #pragma strict_gs_check(on)
@@ -1598,8 +1535,8 @@ const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
     {
         if (actorRecords.size() <= actorRecordCount)
             actorRecords.Resize(actorRecords.size() + 32);
-        AtActor(actorRecords, actorRecordCount) = *static_cast<ActorUserRecord *>(actor->userData);
-        AtActor(actorRecords, actorRecordCount).ResetObjectAndOwner();
+        actorRecords[actorRecordCount] = *static_cast<ActorUserRecord *>(actor->userData);
+        actorRecords[actorRecordCount].ResetObjectAndOwner();
         ECBase::ECString::Format(&part, L"%d", actorRecordCount);
         text.append(part);
         ++actorRecordCount;
@@ -1617,15 +1554,15 @@ const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
         {
             if (shapeRecords.size() <= shapeRecordCount)
                 shapeRecords.Resize(shapeRecords.size() + 32);
-            AtShape(shapeRecords, shapeRecordCount) = *static_cast<ShapeUserRecord *>(shapeList[i]->userData);
-            AtShape(shapeRecords, shapeRecordCount).ResetOwner();
+            shapeRecords[shapeRecordCount] = *static_cast<ShapeUserRecord *>(shapeList[i]->userData);
+            shapeRecords[shapeRecordCount].ResetOwner();
             ECBase::ECString::Format(&part, L",%d", shapeRecordCount);
             text.append(part);
             ++shapeRecordCount;
         }
     }
     char *result = new char[text.size() + 1];
-    AppendEncoded(this, static_cast<const char *>(result), text);
+    AppendEncoded(this, result, text);
     return result;
 }
 
@@ -1830,11 +1767,11 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
             dest += dataSize;
             memcpy(dest, &actors, sizeof(actors));
             dest += sizeof(actors);
-            memcpy(dest, ActorRecordsData(encoder.actorRecords), actorBytes);
+            memcpy(dest, encoder.actorRecords.GetOrDefault(0), actorBytes);
             dest += actorBytes;
             memcpy(dest, &shapes, sizeof(shapes));
             dest += sizeof(shapes);
-            memcpy(dest, ShapeRecordsData(encoder.shapeRecords), shapeBytes);
+            memcpy(dest, encoder.shapeRecords.GetOrDefault(0), shapeBytes);
             NXU::releaseCollectionMemory(data);
             NXU::releasePersistentMemory();
         }
@@ -2104,20 +2041,20 @@ void Physics::PhysicsScene::PopFilter()
     PhysicsManager::Get()->Lock(true);
     nxScene->lockQueries();
     nxScene->setFilterBool(filterValues.back());
-    nxScene->setFilterConstant0(filterMasks0.back());
-    nxScene->setFilterConstant1(filterMasks1.back());
+    nxScene->setFilterConstant0(filterMasks0.Back());
+    nxScene->setFilterConstant1(filterMasks1.Back());
     bool want = filterValues.back();
     bool cur = nxScene->getFilterBool();
     if (cur != want)
     {
         nxScene->setFilterBool(want);
     }
-    copy = filterMasks0.back();
+    copy = filterMasks0.Back();
     if (!GroupsMaskEquals(copy, nxScene->getFilterConstant0()))
     {
         nxScene->setFilterConstant0(copy);
     }
-    copy = filterMasks1.back();
+    copy = filterMasks1.Back();
     if (!GroupsMaskEquals(copy, nxScene->getFilterConstant1()))
     {
         nxScene->setFilterConstant1(copy);

@@ -62,7 +62,7 @@ void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
 } // namespace Gff4
 
 // FUNCTION: 0x00589D00
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field *field, void *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field *field, const void *defaultValue)
 {
     if (field != 0)
     {
@@ -82,7 +82,7 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field 
 }
 
 // FUNCTION: 0x00589D70
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, const void *defaultValue)
 {
     Gff4::TemplateView buf;
     Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
@@ -271,7 +271,7 @@ inline float ReadFloatById(Gff4::StructReader &r, unsigned int id, float def)
 static __forceinline const Math::Vector4f &ReadJointLimit(Gff4::StructReader &reader, Math::Vector4f &out, unsigned id,
                                                           const Math::Vector4f *fallback)
 {
-    return *reader.ReadFloatVector4ById(&out, id, const_cast<float *>(&fallback->x));
+    return *reader.ReadFloatVector4ById(&out, id, &fallback->x);
 }
 
 static float s_unlimited = std::numeric_limits<float>::infinity();

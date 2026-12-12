@@ -44,9 +44,9 @@ class Template;
 // One queued game record in OnlineFeatures::vec6CE8 (0x84 bytes).
 struct OnlineRec84
 {
-    FeslText first;  // +0x00
-    FeslText second; // +0x40
-    int value;       // +0x80
+    FeslText sessionId; // +0x00
+    FeslText gameId;    // +0x40
+    int state;          // +0x80
 };
 
 // One entry in OnlineFeatures::definitions (0x44 bytes; 400 * 0x44 = 0x6A40).
@@ -243,7 +243,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
                                   const ECBase::ECString *path); // 0x00481030
     bool LoadProfile();                                          // 0x00481D30
     void Shutdown();                                             // 0x00486350
-    void QueueGameRecord(void *first, void *second, int *value); // 0x00486640
+    void QueueGameRecord(const char *sessionId, const char *gameId, const int &state); // 0x00486640
     void InitializeOfflineAchievements();                        // 0x00486B80
     static void __cdecl OnGameRecordCallback(void *response,
                                              void *owner); // 0x00487730

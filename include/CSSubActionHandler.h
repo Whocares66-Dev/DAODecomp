@@ -154,7 +154,7 @@ class CSSubActionHandler : public CSubActionController
                                     AnimationPlacement *out); // 0x007A6DA0 (__cdecl)
     static void __cdecl ComputeClipPlacement(CCObject *actor, DeathblowParams *clipRequest,
                                              AnimationPlacement *outPlacement); // 0x007A5A30
-    int TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target,
+    int TurnToward(CCObject *owner, CDataArrays *arrays, Math::Vector4f *dir, int target,
                    bool flag); // 0x007A51F0
 
     static float s_flyMaxDistance;

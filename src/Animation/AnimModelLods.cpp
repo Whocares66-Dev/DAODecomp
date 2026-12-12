@@ -23,8 +23,7 @@ inline bool IsFlag2(const AnimModelLod *lod)
     return ((lod->flags >> 2) & 1) != 0;
 }
 
-template __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<wchar_t>,
-                                                     ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 extern ECBase::ECString g_emptyString;
 extern Eclipse::IGraphicsInternal *g_graphics;

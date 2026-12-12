@@ -1325,8 +1325,7 @@ GFxASCharacter::StandardMember GFxASCharacter::GetStandardMemberConstant(const G
 
 // From src/ThirdParty_Scaleform/0x0097ED80_FUN_0097ED80.cpp
 // FUNCTION: 0x0097ED80
-GFxASCharacter *GFxASCharacter::CloneDisplayObject(const GASString &newname, SInt depth,
-                                                   const GASObjectInterface *psource)
+GFxASCharacter *GFxASCharacter::CloneDisplayObject(const GASString &newname, SInt depth, GASObjectInterface *psource)
 {
     GFxSprite *parent = GetParent()->ToSprite();
     if (parent && (UInt)depth <= 0x7EFFFFFD)

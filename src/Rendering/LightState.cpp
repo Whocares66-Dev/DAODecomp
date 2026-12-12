@@ -28,8 +28,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_defaultBlackCubemapName;
 
-Math::Matrix4x4f *Renderer::LightState::s_defaultIrradiancePtr;
-
 unsigned int g_materialApplyGeneration;
 
 unsigned char g_gameRenderingEnabled;
@@ -77,19 +75,13 @@ struct LightSlotLess
     }
 };
 
-} // namespace Renderer
-
-extern Renderer::LightSlot *g_defaultLightSlot;
-
-namespace Renderer
-{
 // FUNCTION: 0x0046A430
 void LightSlot::SetFadeState(int state)
 {
     if ((fadeState == 3 && state == 1) || (fadeState == 1 && state == 3))
     {
         fadeState = state;
-        fadeSeconds = (double)s_fadeOutSeconds - fadeSeconds;
+        fadeSeconds = s_fadeOutSeconds - fadeSeconds;
         return;
     }
     fadeState = state;
@@ -112,7 +104,7 @@ float LightSlot::Weight()
         {
             r = 1.0;
         }
-        return (float)r;
+        return r;
     }
     case 2:
         return 1.0f;
@@ -122,7 +114,7 @@ float LightSlot::Weight()
         {
             v = 1.0;
         }
-        return (float)(1.0 - v);
+        return 1.0 - v;
     }
     }
     return 0.0f;
@@ -229,13 +221,7 @@ LightSlot::~LightSlot()
 // FUNCTION: 0x0046AD40
 void Renderer::LightGroup::RemoveSlot(unsigned int index)
 {
-    LightSlot *slot;
-    LightSlot **entry;
-    if (index < slots.InlineSize())
-        entry = &slots.ElementAt(index);
-    else
-        entry = &g_defaultLightSlot;
-    slot = *entry;
+    LightSlot *slot = slots[index];
     delete slot;
     slots.RemoveAt(index);
 }
@@ -250,15 +236,10 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
     int i = (int)size() - 1;
     while (i >= 0)
     {
-        LightSlot **p;
-        if ((unsigned int)i < size())
-            p = &(*this)[i];
-        else
-            p = &g_defaultLightSlot;
-        LightSlot *slot = *p;
+        LightSlot *slot = slots[i];
         if (slot->light.target == 0)
         {
-            RemoveSlot((unsigned int)i);
+            RemoveSlot(i);
         }
         else
         {
@@ -277,7 +258,7 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
                     }
                     else if (st == 3)
                     {
-                        RemoveSlot((unsigned int)i);
+                        RemoveSlot(i);
                         removed = removed + 1;
                     }
                 }
@@ -531,7 +512,7 @@ Renderer::LightState::LightState()
     flag1f1 = 0;
     filledGeneration = -1;
     int r = rand() / 0x7fff;
-    unk204 = (float)r * (double)s_jitterScale;
+    unk204 = r * s_jitterScale;
     Math::Matrix4x4f *p = &irradianceRed;
     blocks.push_back(p);
     p = &irradianceGreen;
@@ -622,27 +603,9 @@ void Renderer::LightState::ProvideLightProbeIrradiance(void *node, void **outDat
     {
         Fill(ambient);
     }
-    unsigned int count;
-    Math::Matrix4x4f **p;
-    if (blocks.RawFirst() == 0 || (count = blocks.RawLast() - blocks.RawFirst()) == 0)
-    {
-        p = &s_defaultIrradiancePtr;
-    }
-    else
-    {
-        if (!(count > 0))
-        {
-            _invalid_parameter_noinfo();
-        }
-        p = blocks.RawFirst();
-    }
-    CopyIrradianceBlock(s_irradiance, (*p)->row);
-
-    p = &(blocks.size() > 1 ? blocks.RawFirst()[1] : s_defaultIrradiancePtr);
-    CopyIrradianceBlock(s_irradiance + 4, (*p)->row);
-
-    p = &(blocks.size() > 2 ? blocks.RawFirst()[2] : s_defaultIrradiancePtr);
-    CopyIrradianceBlock(s_irradiance + 8, (*p)->row);
+    CopyIrradianceBlock(s_irradiance, blocks[0]->row);
+    CopyIrradianceBlock(s_irradiance + 4, blocks[1]->row);
+    CopyIrradianceBlock(s_irradiance + 8, blocks[2]->row);
 
     *outData = s_irradiance;
     *outSize = 0xc0;

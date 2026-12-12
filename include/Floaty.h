@@ -16,7 +16,7 @@ class Floaty
   public:
     Floaty();
     virtual ~Floaty() throw();
-    virtual void Init(bool announce, void *obj, unsigned int id);
+    virtual void Init(bool announce, CCObject *obj, unsigned int id);
     virtual bool IsKind(int kind) = 0;
     virtual bool HasStyle(int style);
     virtual void Update(float dt);
@@ -27,7 +27,7 @@ class Floaty
     void QueueDestroy();
     void Show();
     void Hide();
-    void *targetObject;
+    CCObject *targetObject;
     unsigned int floatyId;
     bool visible;
     float secondsRemaining;
@@ -35,13 +35,4 @@ class Floaty
     int lastStackOffset, poolKind, unk2C;
     Vector3f fixedWorldPosition; // +0x30
     Vector3 stagePositionAndDistance;
-    // the exe zeroes the three words with integer stores (a float zero would go
-    // through fldz)
-    __forceinline void ClearStagePositionAndDistance()
-    {
-        int *w = reinterpret_cast<int *>(&stagePositionAndDistance);
-        w[0] = 0;
-        w[1] = 0;
-        w[2] = 0;
-    }
 };
