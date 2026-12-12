@@ -43,6 +43,14 @@
 #include "Container12.h"
 #include "ScriptVariableTable.h"
 #include "Resources.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "Map.h"
+#include "RoomDoorMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include <vector>
+#include "CResRef.h"
+#include "ResRef.h"
 
 namespace Gff4
 {
@@ -94,26 +102,16 @@ namespace Graphics
 class ISceneInstance;
 class Texture;
 } // namespace Graphics
-#include "Multithreading/SynchSafePointer.h"
 namespace EC
 {
 class ChunkManager;
 }
-#include "Map.h"
-#include "RoomDoorMap.h"
-#include "ECBase/ECStringHashParams.h"
-#include "ECBase/ECHashMap.h"
-#include <vector>
 // The team map of an object type: Map<int,?> (GetTeam 0x0066E3D0 passes
 // GetTeamMapForType's result to Map<int,?>::FindValue 0x005D0AB0); each value
 // is a team's vector of objects (Core::MapEraseDeleteVector<int,?> 0x00680DE0
 // deletes it). The members are an ECDynArray<void*> (RemoveObjectFromTeam
 // 0x00687A8F calls ECDynArray<void*>::RemoveValue 0x004E9640 on one).
 typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
-class OnMinimapScaleChangedMessage;
-#include "CResRef.h"
-#include "ResRef.h"
-class CResRef;
 
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject
 {

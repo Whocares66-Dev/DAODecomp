@@ -11,13 +11,6 @@
 #include "Math/MathEpsilon.h"
 #include "ECBase/ECStringHashParams.h"
 #include "ECBase/ECHashMap.h"
-
-// Declare these before the headers that instantiate the vectors. Otherwise
-// VC8 expands the two 5-byte ECDynArray destructors to 42 bytes each.
-template <> std::vector<void *>::~vector() throw();
-
-template <> std::vector<unsigned int>::~vector() throw();
-
 #include "CCArea.h"
 #include "AreaEntry.h"
 #include "ObjectTimer.h"
@@ -230,6 +223,10 @@ template <> std::vector<unsigned int>::~vector() throw();
 #include "MapWithDescriptor.h"
 #include "Gff4/ReadFloatVector3.h"
 
+// The ECDynArray destructors tail-call these vector destructors in the GOG executable.
+template __declspec(noinline) std::vector<void *>::~vector();
+template __declspec(noinline) std::vector<unsigned int>::~vector();
+
 template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
@@ -239,20 +236,10 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
 template __declspec(noinline) bool std::vector<void *>::empty() const;
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
-
 // The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
 typedef ECBase::ECHashMap<ECBase::ECString, AreaIdList *> PoolStringMap;
-
-typedef PoolStringMap::Base::_Mybase PoolHash;
-
-typedef PoolHash::_Mylist PoolHashList;
-
-typedef PoolHash::_Myvec PoolHashBuckets;
-
-template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
 
 template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
 
@@ -272,11 +259,6 @@ template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
 
 template <> GroundHit *ECBase::ECDynArray<GroundHit>::At(unsigned int index);
 
-template __declspec(noinline) CCArea::CreaturePoolMap::Base::iterator CCArea::CreaturePoolMap::Base::_Mybase::
-    lower_bound(const ECBase::ECString &key);
-
-template __declspec(noinline) void std::vector<CreatureTreeEntry>::push_back(const CreatureTreeEntry &value);
-
 template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
 
 template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector();
@@ -285,16 +267,10 @@ template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
 {
 }
 
-template __declspec(noinline) void std::vector<CCArea::StageEntry>::push_back(const CCArea::StageEntry &);
-
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray<PooledVfx> &other)
+template <> inline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray<PooledVfx> &other)
 {
     std::vector<PooledVfx>::operator=(other);
 }
-
-template __declspec(noinline) std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(
-    const std::vector<CCArea::StageEntry> &);
 
 extern int g_graphicsDetailLevel;
 
@@ -308,7 +284,7 @@ template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBuffe
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
 
-template <> inline __declspec(noinline) ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other)
+template <> inline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other)
 {
     std::vector<MiniMapPair>::operator=(other);
 }
@@ -600,17 +576,9 @@ typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
 template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
-template void ECBase::ECDynArray<unsigned char>::ReserveIfAboveSize(unsigned int);
-
-// Out-of-line in src/Core/Map.cpp (0x006889D0); explicit instantiation here keeps
-// CCArea::CCArea calling it out of line with the exact Map EH table.
-template __declspec(noinline) RoomDoorMap::Map(AreaIdList);
-
 typedef WStringMap<float> PresetWeights;
 
 template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
-
-template __declspec(noinline) float &PresetWeights::Map::operator[](const ECBase::ECString &);
 
 template __declspec(noinline) void Map<int, TeamMap *>::Tree::_Mybase::_Erase(Map<int, TeamMap *>::Tree::_Nodeptr);
 
@@ -5310,22 +5278,17 @@ inline void CCArea::RegisterClass()
 
 // The script bucket array takes this constructor by address.
 // FUNCTION: 0x0068A3C0 ECBase::ECDynArray<ScriptVariable>::ECDynArray
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<ScriptVariable>::ECDynArray(
-    const ECBase::ECDynArray<ScriptVariable> &other)
+template <> inline ECBase::ECDynArray<ScriptVariable>::ECDynArray(const ECBase::ECDynArray<ScriptVariable> &other)
 {
     std::vector<ScriptVariable>::operator=(other);
 }
 
 // FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
 template <>
-inline __declspec(noinline) ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(
-    const ECBase::ECDynArray<CCArea::StageEntry> &other)
+inline ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(const ECBase::ECDynArray<CCArea::StageEntry> &other)
 {
     std::vector<CCArea::StageEntry>::operator=(other);
 }
-
-typedef ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> PoolStringMap;
 
 // FUNCTION: 0x0068A4E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
 // FUNCTION: 0x0068A540 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<unsigned int> *> >::_Hash
@@ -5797,7 +5760,7 @@ int CCArea::AddObject(unsigned int id, int flag)
 
 // FUNCTION: 0x0068C120 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::Map
 template <>
-__declspec(noinline) RoomDoorMap::Map(const RoomDoorMap &source)
+RoomDoorMap::Map(const RoomDoorMap &source)
     : entries(source.entries), key(source.key), defaultValue(source.defaultValue)
 {
 }

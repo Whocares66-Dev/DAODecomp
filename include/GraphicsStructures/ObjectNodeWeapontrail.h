@@ -1,8 +1,4 @@
 #pragma once
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
 // ObjectNodeWeapontrail is 0x1E0 bytes, with IRenderableNode at +0x180.
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"
