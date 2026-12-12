@@ -51,7 +51,7 @@ class GUISystem : public IGUISystem
     virtual void UncacheScene(int id);                                  // slot 21
     virtual void DisplayStatusMessage(ECBase::ECString *text, unsigned int colour); // slot 23
     virtual GUI::GUIScene *Scene(int key);                              // slot 24
-    virtual void SetCursor(ECBase::ECString *name);                     // slot 68
+    virtual void SetCursor(const ECBase::ECString &name);               // slot 68
     virtual void SetDefaultCursorName(const ECBase::ECString &name);    // slot 69
     virtual bool MouseOverInterface();                                  // slot 71
     virtual GraphicsStructures::SelectionBox *GetSelectionBox();                                      // slot 72

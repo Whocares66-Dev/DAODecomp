@@ -55,6 +55,7 @@ class CSpeedWind;
 namespace ECBase { template <class T> class ECDynArray; }
 namespace GraphicsStructures
 {
+struct BillboardVertex;
 class SpeedTreeModel;
 class SpeedTreeInstance : public Physics::ISimulatable
 {
@@ -83,7 +84,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
                             GraphicsStructures::Object::GetPhysicsDescriptionNames
                           */
     void SetLod(float lod);
-    void WriteBillboardLod(void *vertices);
+    void WriteBillboardLod(BillboardVertex *quad);
     void GetKindLod(int kind, int *level, float *alpha, int slot);
     bool IsActive();
     bool IsVisible();
@@ -100,7 +101,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
     void SetPosition(float *position);
     void SetOrientation(Quaternion *quaternion);
     void SetScale(float scale);
-    void BuildBillboardData(void *out, unsigned short id);
+    void BuildBillboardData(BillboardVertex *out, unsigned short id);
     SpeedTreeInstance(SpeedTreeModel *model, int id);
     static unsigned int s_windCounter;
     CSpeedWind *ownedBuffer; // +0x4

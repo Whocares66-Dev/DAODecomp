@@ -599,11 +599,6 @@ void CCObject::RefreshGroundCache()
 }
 
 // These Vector3 routines read or write xyz in place, leaving the fourth lane unchanged.
-static inline const Vector3 *AsVector3(const Math::Vector4f *v)
-{
-    return reinterpret_cast<const Vector3 *>(v);
-}
-
 static inline Vector3 *AsVector3(Math::Vector4f *v)
 {
     return reinterpret_cast<Vector3 *>(v);
@@ -613,7 +608,7 @@ static inline Vector3 *AsVector3(Math::Vector4f *v)
 // FUNCTION: 0x00695540
 void CCObject::SetPosition(const Math::Vector4f *pos, bool force)
 {
-    if (!force && !Vector3::NotEquals(AsVector3(pos), AsVector3(&position)))
+    if (!force && !Vector3::NotEquals(pos, &position))
         return;
     Math::Vector4f old(position.x, position.y, position.z);
     _mm_store_ps(&position.x, pos->v);
@@ -628,7 +623,7 @@ void CCObject::OnOrientationChanged()
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
-        anim->SetFacingFromDirection(AsVector3(&orientation), objectType == DAT_00B59407);
+        anim->SetFacingFromDirection(&orientation, objectType == DAT_00B59407);
     }
     worldOrientationY.Set(Vector3::ToAngle(orientation));
 }
@@ -2260,16 +2255,7 @@ void CCObject::RemoveAttachedObject(unsigned int objectId)
         ids->RemoveValue(objectId);
 }
 
-// From src/Game/0x00698420_CommandPool_ReleaseQueue.cpp
-// FUNCTION: 0x00698420
-void CommandPool::ReleaseQueue(Core::ListQueue<Command *> *queue)
-{
-    while (queue->size() != 0)
-    {
-        Command *item = queue->PopFront();
-        Release(&item);
-    }
-}
+// FUNCTION: 0x00698420 ChunkPool<Command>::ReleaseQueue
 
 // From src/Game/0x00698460_CCObject_ListPopFront.cpp
 // FUNCTION: 0x00698460
@@ -2990,7 +2976,7 @@ CCObject::~CCObject()
         {
             CSCommandHandler *handler = ai->commandHandler;
             ChunkPool<Command> *pool = &handler->pool;
-            static_cast<CommandPool *>(pool)->ReleaseQueue(&commandQueue);
+            pool->ReleaseQueue(&commandQueue);
             if (previousCommand != 0)
             {
                 pool->Release(&previousCommand);

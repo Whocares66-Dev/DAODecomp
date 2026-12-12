@@ -1,11 +1,6 @@
 #include "PCH/AnimationPCH.h"
 #include "AnimBase.h"
 
-// the exe calls resize(n) out of line (0x007F4CC0)
-template __declspec(noinline) void std::vector<AnimWeightRequests::Request>::resize(size_type);
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 // From src/Animation/0x007F4A50_AnimWeightRequests_Apply.cpp
 // FUNCTION: 0x007F4A50
 void AnimWeightRequests::Apply(float blendTime)
@@ -48,6 +43,7 @@ AnimWeightRequests::~AnimWeightRequests()
 // FUNCTION: 0x007F4C50 ECBase::ECDynArray<AnimWeightRequests::Request>::ECDynArray
 
 // FUNCTION: 0x007F4CC0 std::vector<AnimWeightRequests::Request>::resize(unsigned int)
+template __declspec(noinline) void std::vector<AnimWeightRequests::Request>::resize(size_type);
 
 // From src/Animation/0x007F4CE0_AnimWeightRequests_AnimWeightRequests.cpp
 // FUNCTION: 0x007F4CE0

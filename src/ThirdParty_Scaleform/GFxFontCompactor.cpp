@@ -3,10 +3,6 @@
 #include "gfx/GMath2D.h"
 #include <math.h>
 
-// Instantiated by GFxFontResource.cpp.
-extern template __declspec(noalias) UInt GFxPathDataDecoder<GFxFontCompactor::ContainerType>::ReadUInt30(UInt pos,
-                                                                                                         UInt *v) const;
-
 template __declspec(noinline) void GPodBVector<UByte, 12>::push_back(const UByte &);
 
 static inline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY, int x, int y)

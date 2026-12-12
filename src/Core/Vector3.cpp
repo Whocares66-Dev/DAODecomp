@@ -5,6 +5,9 @@
 #include <dao_x87.h>
 #include <xmmintrin.h>
 
+// FUNCTION: 0x00451990 Vector3::Magnitude
+template float Vector3::Magnitude(const Math::Vector4f &);
+
 // The scale of a three-float vector into a destination; the three overloads are one function in the exe (one
 // out-of-line body, 0x008D8B00, the library's own copy), here each declaration's own body.
 void *Vector3::Scale3(void *out, const float *v, float s)

@@ -10,24 +10,21 @@ void GraphicsStructures::ObjectNodeBoneBlueprint::GetMemoryFootprint(int *a, int
 {
     int baseFirst;
     int baseSecond;
-    int *pa = a;
-    int *pb = b;
-    *pa = 0;
-    *pb = 0;
-    *pa += 0x200;
+    *a = 0;
+    *b = 0;
+    *a += sizeof(ObjectNodeBone);
     ObjectNodeBlueprint::GetMemoryFootprint(&baseFirst, &baseSecond);
-    *pa += baseFirst;
-    *pb += baseSecond;
+    *a += baseFirst;
+    *b += baseSecond;
 }
 
 // From
 // src/Rendering/0x005B0920_GraphicsStructures_ObjectNodeBone_ObjectNodeBone.cpp
 // FUNCTION: 0x005B0920
-void *GraphicsStructures::ObjectNodeBone::ConstructAt(void *where, void *owner, void *blueprint)
+GraphicsStructures::ObjectNodeBone *GraphicsStructures::ObjectNodeBone::ConstructAt(void *where, Object *owner,
+                                                                                    ObjectNodeBlueprint *blueprint)
 {
-    GraphicsStructures::ObjectNodeBone *p =
-        new (where) GraphicsStructures::ObjectNodeBone((Object *)owner, (ObjectNodeBlueprint *)blueprint);
-    return p;
+    return new (where) ObjectNodeBone(owner, blueprint);
 }
 
 // FUNCTION: 0x005B09A0
@@ -35,22 +32,20 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeBoneBlueprint::Ins
     char **arenaCursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
     Graphics::GraphicsDriver *readerWord)
 {
-    Object *own = owner;
-    char **cursor = arenaCursor;
-
-    ObjectNode *node = static_cast<ObjectNode *>(ObjectNodeBone::ConstructAt(*cursor, own, this));
-    *cursor += sizeof(ObjectNodeBone);
-    InitNode(own, context, node, readerWord);
+    ObjectNode *node = ObjectNodeBone::ConstructAt(*arenaCursor, owner, this);
+    *arenaCursor += sizeof(ObjectNodeBone);
+    InitNode(owner, context, node, readerWord);
     node->instantiated = 1;
     if (boneIndex >= 0)
-        own->RegisterBoneNode(boneIndex, node);
+        owner->RegisterBoneNode(boneIndex, node);
     else
-        own->RegisterBoneNode(-1, node);
+        owner->RegisterBoneNode(-1, node);
 
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        ObjectNode *child = children[i]->Instantiate(cursor, context, own, crustTarget, objectBlueprint, readerWord);
+        ObjectNode *child =
+            children[i]->Instantiate(arenaCursor, context, owner, crustTarget, objectBlueprint, readerWord);
         if (child)
             node->AddChild(child);
     }

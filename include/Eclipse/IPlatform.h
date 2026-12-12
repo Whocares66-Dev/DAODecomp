@@ -26,7 +26,7 @@ class IPlatform
     virtual void UnclipCursor();
     virtual void HoldCursor();
     virtual void ReleaseCursor();
-    virtual void SetCursorByName(const ECBase::ECString *name);
+    virtual void SetCursorByName(const ECBase::ECString &name);
     virtual bool GetCursorEdge(int *out);
     virtual void SetCursorClientPosition(tagPOINT point);
     virtual void ApplyPendingDisplayMode();

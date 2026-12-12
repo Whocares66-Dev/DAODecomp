@@ -7,7 +7,7 @@ namespace Pathfinding
 class MapAbstractionSearchEnvironment : public SearchEnvironment
 {
   public:
-    MapAbstractionSearchEnvironment(void *abstraction, void *grid);
+    MapAbstractionSearchEnvironment(MapAbstraction *abstraction, Grid *grid);
     // throw(): callers store no EH state before calling it (Setup 0x00A4D8E0)
     virtual inline ~MapAbstractionSearchEnvironment() throw();
     virtual void GetSuccessors(unsigned int node, std::vector<unsigned int> *out);

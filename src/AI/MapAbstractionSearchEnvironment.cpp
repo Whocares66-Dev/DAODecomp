@@ -2,33 +2,12 @@
 
 #include "PCH/AIPCH.h"
 #include <limits>
+#include <math.h>
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/World.h"
 #include "Pathfinding/PathEnd.h"
 #include "Location.h"
 #include "Geometry.h"
-struct Vector3;
-
-template <class T> struct AllocationGuard
-{
-    T *ptr;
-    inline AllocationGuard(T *p) : ptr(p)
-    {
-    }
-    inline ~AllocationGuard() throw()
-    {
-        if (ptr)
-            ::operator delete(ptr);
-    }
-    inline void release()
-    {
-        ptr = 0;
-    }
-};
-
-double __cdecl ceil(double x);
-
-extern "C" int _ftol2_sse();
 
 // FUNCTION: 0x00AD48A0 `dynamic initializer for 'Pathfinding::Grid::s_infinityClear''
 float Pathfinding::Grid::s_infinityClear = std::numeric_limits<float>::infinity();
@@ -44,9 +23,9 @@ Pathfinding::World::World()
 namespace Pathfinding
 {
 // FUNCTION: 0x00A46630
-bool World::AddAreaGrid(unsigned int areaId, unsigned int arg2, Gff4::StructReader reader, unsigned int arg7)
+bool World::AddAreaGrid(unsigned int areaId, unsigned int gridFlags, Gff4::StructReader reader, const wchar_t *name)
 {
-    return areaGrids->AddAreaGrid(areaId, arg2, reader, (void *)arg7);
+    return areaGrids->AddAreaGrid(areaId, gridFlags, reader, name);
 }
 
 } // namespace Pathfinding
@@ -55,7 +34,7 @@ bool World::AddAreaGrid(unsigned int areaId, unsigned int arg2, Gff4::StructRead
 // FUNCTION: 0x00A46670
 bool Pathfinding::World::RemoveAreaGrid(int a0)
 {
-    return p->RemoveAreaGrid(a0);
+    return areaGrids->RemoveAreaGrid(a0);
 }
 
 // From src/AI/0x00A46680_Pathfinding_World_World.cpp
@@ -110,11 +89,9 @@ bool Pathfinding::World::CanWalkStraightInArea(int areaId, float *from, float *t
 int Pathfinding::World::StepPath(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr,
                                  float timeLimit)
 {
-    Path **pp = pathPtr;
     int result = 8;
-    Pathfinder *pf = &pathfinder;
     pathfinder.BeginStep(timer, timeLimit);
-    pathfinder.moverSize = (*pp)->waypointExtra->moverRadius;
+    pathfinder.moverSize = (*pathPtr)->waypointExtra->moverRadius;
     AreaGridEntry *e = areaGrids->Find(start.areaId);
     if (e != 0)
     {
@@ -122,7 +99,7 @@ int Pathfinding::World::StepPath(const PathEnd &start, const PathEnd &goal, unsi
         Grid *g = e->grid;
         if (g != 0 && 0 < g->columns && 0 < g->rows)
         {
-            result = pf->Step(start.position, goal.position, pp);
+            result = pathfinder.Step(start.position, goal.position, pathPtr);
         }
     }
     return result;
@@ -151,18 +128,16 @@ float World::GetClearance(int *areaId)
 
 } // namespace Pathfinding
 
-// From src/AI/0x00A46870_Pathfinding_World_GetCellData.cpp
-// FUNCTION: 0x00A46870
-bool Pathfinding::World::GetCellData(void *location, unsigned char *soundOut, int *lightSubsetOut)
+static __forceinline bool GetLocationCellData(Pathfinding::AreaGridEntry *entry, const Location &location,
+                                              unsigned char *soundOut, int *lightSubsetOut)
 {
-    AreaGridEntry *entry = areaGrids->Find(((::Location *)location)->areaId);
     if (entry != 0)
     {
-        Grid *grid = entry->grid;
+        Pathfinding::Grid *grid = entry->grid;
         if (grid != 0 && grid->columns > 0 && grid->rows > 0)
         {
-            int row = grid->RowOfPoint((float *)location);
-            int column = grid->ColumnOfPoint((float *)location);
+            int row = grid->RowOfPoint(&location.position.x);
+            int column = grid->ColumnOfPoint(&location.position.x);
             if (soundOut != 0)
             {
                 *soundOut = grid->CellSoundData(row, column);
@@ -177,29 +152,18 @@ bool Pathfinding::World::GetCellData(void *location, unsigned char *soundOut, in
     return false;
 }
 
+// From src/AI/0x00A46870_Pathfinding_World_GetCellData.cpp
+// FUNCTION: 0x00A46870
+bool Pathfinding::World::GetCellData(void *location, unsigned char *soundOut, int *lightSubsetOut)
+{
+    const Location *cell = static_cast<const Location *>(location);
+    return GetLocationCellData(areaGrids->Find(cell->areaId), *cell, soundOut, lightSubsetOut);
+}
+
 // Typed noalias overload used by CCCreature::OnPositionChanged (folded in the exe with 0x00A46870).
 bool Pathfinding::World::GetCellData(::Location *location, unsigned char *soundOut, int *lightSubsetOut)
 {
-    AreaGridEntry *entry = areaGrids->Find(location->areaId);
-    if (entry != 0)
-    {
-        Grid *grid = entry->grid;
-        if (grid != 0 && grid->columns > 0 && grid->rows > 0)
-        {
-            int row = grid->RowOfPoint((float *)location);
-            int column = grid->ColumnOfPoint((float *)location);
-            if (soundOut != 0)
-            {
-                *soundOut = grid->CellSoundData(row, column);
-            }
-            if (lightSubsetOut != 0)
-            {
-                *lightSubsetOut = grid->GetLightSubset(row, column);
-            }
-            return true;
-        }
-    }
-    return false;
+    return GetLocationCellData(areaGrids->Find(location->areaId), *location, soundOut, lightSubsetOut);
 }
 
 // From src/AI/0x00A468F0_Pathfinding_World_GetStampRecordSize.cpp
@@ -247,7 +211,7 @@ void Pathfinding::World::StampCreature(bool lift, float *position, float radius,
 {
     float radiusPadding = soft ? 0.5f : 1.0f;
     float *pos = position;
-    unsigned char *bits = (unsigned char *)record;
+    unsigned char *bits = static_cast<unsigned char *>(record);
     AreaGridEntry *slot = areaGrids->Find(((::Location *)pos)->areaId);
     if (slot == 0)
     {
@@ -357,7 +321,6 @@ void Pathfinding::World::StampCreature(bool lift, float *position, float radius,
 void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f *position, void *facing, Pathfinding::Grid *extra,
                                     int mode)
 {
-    float *pv = &position->x;
     AreaGridEntry *slot = areaGrids->Find((int)areaId);
     if (slot == 0)
     {
@@ -383,13 +346,13 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f 
                 do
                 {
                     float tmp[4];
-                    __declspec(align(16)) float sum[4];
+                    Math::Vector4f sum;
                     float *pos = extra->CellPosition(tmp, inner, outer, false, 0);
 
-                    Quaternion::RotateVector((Vector3 *)sum, &dir, (const Vector3 *)pos);
-                    *(__m128 *)sum = _mm_add_ps(*(__m128 *)pv, *(__m128 *)sum);
-                    int row = g->RowOfPoint(sum);
-                    int column = g->ColumnOfPoint(sum);
+                    Quaternion::RotateVector(&sum, &dir, (const Vector3 *)pos);
+                    sum.v = _mm_add_ps(position->v, sum.v);
+                    int row = g->RowOfPoint(&sum.x);
+                    int column = g->ColumnOfPoint(&sum.x);
                     switch (mode)
                     {
                     case 0:
@@ -422,7 +385,6 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f 
 void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, Pathfinding::Grid *patch,
                                              int mode)
 {
-    float *pv = &position->x;
     AreaGridEntry *found = areaGrids->Find(areaId);
     if (found == 0)
         return;
@@ -441,25 +403,24 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
     q.w = 1;
     q = Quaternion::FromTo(Vector3::UnitY(), static_cast<Vector3 *>(orientation));
 
-    Grid *patchGrid = patch;
     int j = 0;
     int i = 0;
-    if (patchGrid->columns > 0)
+    if (patch->columns > 0)
     {
         do
         {
             j = 0;
-            if (patchGrid->rows > 0)
+            if (patch->rows > 0)
             {
                 do
                 {
                     float cell[4];
-                    __declspec(align(16)) float rot[4];
-                    float *pc = patchGrid->CellPosition(cell, j, i, false, 0);
-                    Quaternion::RotateVector((Vector3 *)rot, &q, (const Vector3 *)pc);
-                    *(__m128 *)rot = _mm_add_ps(*(__m128 *)pv, *(__m128 *)rot);
-                    int row = grid->RowOfPoint(rot);
-                    int column = grid->ColumnOfPoint(rot);
+                    Math::Vector4f rot;
+                    float *pc = patch->CellPosition(cell, j, i, false, 0);
+                    Quaternion::RotateVector(&rot, &q, (const Vector3 *)pc);
+                    rot.v = _mm_add_ps(position->v, rot.v);
+                    int row = grid->RowOfPoint(&rot.x);
+                    int column = grid->ColumnOfPoint(&rot.x);
                     switch (mode)
                     {
                     case 0:
@@ -470,10 +431,10 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
                         break;
                     }
                     ++j;
-                } while (j < patchGrid->rows);
+                } while (j < patch->rows);
             }
             ++i;
-        } while (i < patchGrid->columns);
+        } while (i < patch->columns);
     }
 }
 
@@ -526,7 +487,7 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
                     Math::Vector4f delta;
                     Math::Vector4f tmp;
 
-                    cell.v = *(__m128 *)grid->CellPosition(&tmp.x, row, col, false, 0);
+                    cell.v = _mm_load_ps(grid->CellPosition(&tmp.x, row, col, false, 0));
                     if ((char)Geometry::PointWithinRadius2D(&cell, spill, radius))
                     {
                         return false;
@@ -596,7 +557,7 @@ bool Pathfinding::World::TriangleClear(int areaId, Math::Vector4f *p0, Math::Vec
                 {
                     Math::Vector4f buf;
                     float *r = grid->CellPosition(&buf.x, rowIndex, column, false, 0);
-                    pt.v = *(__m128 *)r;
+                    pt.v = _mm_load_ps(r);
                     if (Geometry::PointInTriangle(&pt, p0, p1, p2))
                         return false;
                 }

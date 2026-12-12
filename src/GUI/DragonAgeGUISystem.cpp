@@ -241,13 +241,6 @@ extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetVal
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 extern template void std::vector<unsigned int>::resize(size_type);
 
-// Preserve the calls made by the executable's VC8 hash_map subscript.
-template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
-    const unsigned int &);
-
-template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
-    const MessageFactoryEntries::value_type &);
-
 Messages::ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::HideInventoryGUIMessage::s_classInfo = {-1, 0};
@@ -885,7 +878,7 @@ bool GUI::DragonAgeGUISystem::ShowPopup(PopupData *popupData)
             if (layer != 0)
             {
                 layer->SetPopupData(popupData);
-                layer->a130.Set(1);
+                layer->filter.Set(1);
             }
         }
     }

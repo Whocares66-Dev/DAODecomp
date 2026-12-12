@@ -72,7 +72,7 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     ECBase::PoolCharString entryPoint;
     ECBase::PoolCharString shaderProfile;
     bool usesShaderSource;
-    void *bytecodeCopy;
+    DWORD *bytecodeCopy;
     ECBase::ECDynArray<ShaderConstant> constants;
 };
 } // namespace D3DDriver

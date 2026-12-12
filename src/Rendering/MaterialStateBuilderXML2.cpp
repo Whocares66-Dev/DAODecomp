@@ -6,10 +6,10 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialShader.h"
 #include "Graphics/MaterialState.h"
-#include "IniFile.h"
 #include "String/String.h"
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/XMLBuilderBase.h"
+#include <limits>
 #include <wchar.h>
 
 // ECString.cpp provides the out-of-line PoolString assignment and constructor.
@@ -128,12 +128,12 @@ void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
         if (EqualsPoolStr(&element, ECBase::PoolString(L"SamplerState")))
         {
             synch.Get()->AddSamplerState(unkB0, s5c, s78, s94);
-            unkB0 = FUN_004E13D0();
+            // GOG calls the inferred unsigned max at 0x0050E632 to clear the stage, then empty() at 0x0050E652.
+#pragma inline_depth(0)
+            unkB0 = (std::numeric_limits<unsigned int>::max)();
             s94.Assign(L"");
         }
         lists.pop_back();
-        // EndElement calls empty() at 0x0050E652. VC8 inlines the same test in pop_back.
-#pragma inline_depth(0)
         if (lists.empty() == true)
 #pragma inline_depth()
         {

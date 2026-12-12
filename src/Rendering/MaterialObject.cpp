@@ -571,7 +571,7 @@ static ECBase::ECString s_missingMaterialTag(L"Missing");
 // FUNCTION: 0x00ACF1B0 `dynamic initializer for 's_missingMaterialTag''
 // FUNCTION: 0x00AD5AB0 `dynamic atexit destructor for 's_missingMaterialTag''
 
-template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
+extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
 
 // folded in the exe with 0x0042F940
 Graphics::MaterialSemantic *Graphics::MaterialObject::GetSemantic()

@@ -44,9 +44,6 @@ void HttpManager::CreateSession()
     }
 }
 
-template <> void ECBase::ECDynArray<Online::HttpRecord>::RemoveAt(unsigned int index);
-// Defined out of line in OnlineFeatures.cpp (0x00485340).
-
 // This element type's element-or-default access: out of line in the exe, with
 // HttpManager's code (HttpManager.h declares the specialization).
 // FUNCTION: 0x0048F780

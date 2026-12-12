@@ -2956,10 +2956,6 @@ address	name	former_file
 0x00A2E540	std::vector<unsigned char>::vector	src/ThirdParty_STL/0x00A2E540_std_vector_vector.cpp
 0x00A2E5A0	std::vector<unsigned char>::resize	src/ThirdParty_STL/0x00A2E5A0_std_vector_resize.cpp
 0x00A37EB0	std::vector<?>::at	src/ThirdParty_STL/0x00A37EB0_std_vector_at.cpp
-0x00A3A540	std::map<?,?>::_Insert	src/ThirdParty_STL/0x00A3A540_std_map__Insert.cpp
-0x00A3A980	std::map<?,?>::insert	src/ThirdParty_STL/0x00A3A980_std_map_insert.cpp
-0x00A3AA40	std::map<?,?>::insert	src/ThirdParty_STL/0x00A3AA40_std_map_insert.cpp
-0x00A3AC90	std::map<unsigned int,std::pair<unsigned int,unsigned int>>::operator[]	src/ThirdParty_STL/0x00A3AC90_std_map_operator.cpp
 0x00A3C070	std::_Pow_int<float>	src/ThirdParty_STL/0x00A3C070_std__Pow_int.cpp
 0x00A3CCF0	std::vector<unsigned int>::vector	src/ThirdParty_STL/0x00A3CCF0_std_vector_vector.cpp
 0x00A41EF0	std::list<unsigned short>::_Buynode	src/ThirdParty_STL/0x00A41EF0_std_list__Buynode.cpp

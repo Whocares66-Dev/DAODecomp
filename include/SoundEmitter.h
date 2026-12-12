@@ -28,7 +28,7 @@ class SoundEmitter
     // through the member's address, so the later `dirty` store's `this` load stays below it)
     __forceinline void SetPosition(Math::Vector4f &p)
     {
-        if (Vector3::NotEquals((Vector3 *)&position, (Vector3 *)&p))
+        if (Vector3::NotEquals(&position, &p))
         {
             _mm_store_ps(&position.x, p.v);
             dirty = 1;

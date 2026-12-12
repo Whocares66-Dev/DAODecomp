@@ -12,7 +12,6 @@
 #include "ECFileAccess/DirectoryEntry.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECResMan/ResMan.h"
-#include "ECResMan/TypeList.h"
 #include "dao_vc8_intrin.h"
 #include "ECResMan.h"
 #include "ECResMan/ResourceSource.h"
@@ -204,11 +203,13 @@ inline int DirectorySource::GetSortRank()
     return includeSubfolders != 0;
 }
 
+// FUNCTION: 0x004CF1C0 std::vector<ECBase::ECString const>::_Insert_n
+
 // FUNCTION: 0x004CF500 ECResMan::DirectorySource::`scalar deleting destructor'
 
-// FUNCTION: 0x004CF520 std::vector<ECResMan::ResourceType>::insert
+// FUNCTION: 0x004CF520 std::vector<ECBase::ECString const>::insert
 
-// FUNCTION: 0x004CF5E0 std::vector<ECResMan::ResourceType>::push_back
+// FUNCTION: 0x004CF5E0 std::vector<ECBase::ECString const>::push_back
 
 // FUNCTION: 0x004CF690
 bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
@@ -431,19 +432,7 @@ bool DirectorySource::Empty(bool skipDiscovery, bool sweepAll)
 
 // FUNCTION: 0x004D0030 ECBase::ECHashMap<ECBase::ECString*,Resource*>::Insert
 
-// FUNCTION: 0x004D0060
-unsigned int ECResMan::TypeList::AddUnique(ECBase::ECString *type)
-{
-    ResourceType *resourceType = static_cast<ResourceType *>(type);
-    const int index = IndexOf(*resourceType);
-    if (index != -1)
-    {
-        return index;
-    }
-    unsigned int count = InlineSize();
-    push_back(*resourceType);
-    return count;
-}
+// FUNCTION: 0x004D0060 ECBase::ECDynArray<ECBase::ECString const>::FindOrAppend
 
 namespace ECResMan
 {
@@ -499,7 +488,7 @@ bool DirectorySource::Add(ECBase::ECString *resName, unsigned int size)
                 newRes->source = this;
                 map.Insert(&newRes->name, newRes);
                 result = true;
-                list.AddUnique(&resName->Right(3).ToLowerAscii());
+                list.FindOrAppend(resName->Right(3).ToLowerAscii());
             }
         }
     }

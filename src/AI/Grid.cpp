@@ -421,11 +421,6 @@ Pathfinding::MapAbstraction::~MapAbstraction() throw()
 {
 }
 
-// From
-// src/AI/0x00A4A8E0_Pathfinding_MapAbstraction_OverrideSuperEntrancePlace.cpp
-#define SuperBlockCells() (blockSize + blockSize)
-#undef SuperBlockCells
-
 // From src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp
 // FUNCTION: 0x00A497C0
 void Pathfinding::Grid::SetAbstraction(MapAbstraction *mapAbstraction)
@@ -486,15 +481,6 @@ inline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
     return (unsigned char)((unsigned)h.collisionMask >> bit) & 1;
 }
 
-struct __declspec(align(16)) AlignedPoint
-{
-    Math::Vector4f point;
-    inline explicit AlignedPoint(Vector3 &source)
-    {
-        point.CopyXYZ(&source.x);
-    }
-};
-
 // FUNCTION: 0x00A49890
 bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *scene, unsigned char *flags)
 {
@@ -524,14 +510,11 @@ bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *s
                 xyz.x = point.x;
                 xyz.y = point.y;
                 xyz.z = point.z;
-                AlignedPoint hitp(xyz);
-                Math::Vector4f aligned;
-                aligned.x = hitp.point.x;
-                aligned.y = hitp.point.y;
-                aligned.z = hitp.point.z;
+                Math::Vector4f hitp;
+                hitp.CopyXYZ(&xyz.x);
+                Math::Vector4f aligned(hitp.x, hitp.y, hitp.z);
                 found = true;
-                Math::Vector4f candidate;
-                candidate.v = aligned.v;
+                Math::Vector4f candidate(aligned.v);
                 if (candidate.z > highest)
                 {
                     _mm_store_ps(position, candidate.v);

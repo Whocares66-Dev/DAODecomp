@@ -97,7 +97,7 @@ void GFxURLBuilder::DefaultBuildURL(GFxString *ppath, const LocationInfo &loc)
 
 // Retain the directory, including its final separator.
 // FUNCTION: 0x0090C600
-bool FUN_0090C600(GFxString *path)
+bool GFxURLBuilder::ExtractFilePath(GFxString *path)
 {
     SPInt i;
     for (i = SPInt(path->GetLength()) - 1; i >= 0; --i)

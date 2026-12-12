@@ -671,7 +671,7 @@ void MovementAnimController::EnterStop()
             {
                 Math::Vector4f gob(0.0f, 0.0f, 0.0f);
                 node->GetGobTranslation(0, &gob);
-                float mag = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(node->endTranslation));
+                float mag = Vector3::Magnitude(node->endTranslation);
                 double r = data.remainingDistance / mag;
                 if (r < 0.25)
                 {
@@ -720,13 +720,13 @@ void MovementAnimController::EnterStart()
     unsigned int clip;
     if (s_startStopEnabled && !data.strafing)
     {
-        if ((unsigned char)(((volatile unsigned &)data.moveFlags >> 1) & 1))
+        if (IsBackward())
         {
             clip = 0x56;
         }
         else
         {
-            if (!(data.moveFlags & 1))
+            if (!TestFlag(data.moveFlags, 0))
                 goto end;
             clip = SelectDirectionalStart(this, local_c, DAT_00B59A6C, DAT_00B59A70);
         }

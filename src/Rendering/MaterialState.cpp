@@ -692,6 +692,8 @@ bool Graphics::MaterialState::SetMaterialObject(Multithreading::SynchSafePointer
     return true;
 }
 
+// FUNCTION: 0x004FB420 std::vector<Graphics::MaterialStateEntry>::resize(unsigned int)
+
 // FUNCTION: 0x004FB520
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<Graphics::MaterialSamplerState>::ECDynArray(unsigned int count)

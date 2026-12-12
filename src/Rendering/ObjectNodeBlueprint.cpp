@@ -5,7 +5,6 @@
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/Object.h"
 #include "Math/VectorUA4f.h"
-#include <new>
 #include "GUI/HeadPreset.h"
 #include "Graphics/Batch.h"
 #include "GraphicsStructures/Morph.h"
@@ -22,24 +21,18 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
-#include <vector>
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/Event.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Multithreading/Mutex.h"
 #include "GraphicsStructures/ConstructCrustObjectTask.h"
-#include "ECMemory/Pools.h"
+#include "dao_vc8_intrin.h"
+#include <new>
+#include <vector>
 
-typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
-
-typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
-
-typedef GraphicsStructures::Morph::TargetMap TargetMap;
-
-void __cdecl PushPoolId(unsigned int id);
-
-void __cdecl PopPoolId(unsigned int id) throw();
+template __declspec(noinline) void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
+template __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::Reserve(unsigned int);
 
 // FUNCTION: 0x00571520
 void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
@@ -263,15 +256,9 @@ const Quaternion &GraphicsStructures::ObjectNodeBlueprint::GetRestRotation() con
     return rotation;
 }
 
-// FUNCTION: 0x00571DA0
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::Reserve(unsigned int n)
-{
-    if (n > this->size())
-    {
-        this->reserve(n);
-    }
-}
+// FUNCTION: 0x00571DA0 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::Reserve
+
+// FUNCTION: 0x00571DF0 std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int)
 
 // FUNCTION: 0x00571E20
 void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, void *source, void *destination,
@@ -289,12 +276,6 @@ void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, vo
     copy.source = source;
     copy.destination = destination;
 }
-
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
-template __declspec(noinline) void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
 
 // FUNCTION: 0x00571ED0
 GraphicsStructures::ObjectNodeBlueprint::ObjectNodeBlueprint()

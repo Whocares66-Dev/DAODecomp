@@ -30,73 +30,28 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/Renderer.h"
 #include "Renderer/EclipseUmbraCommander.h"
-namespace Graphics { class MaterialSemantic; }
+#include <stdlib.h>
+#include <wchar.h>
 
 #undef FindResource
-
-int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
-extern "C" double __cdecl _wtof(const wchar_t *s);
-int __cdecl swscanf(const wchar_t *buffer, const wchar_t *format, ...);
-wchar_t *__cdecl wcsncpy(wchar_t *dst, const wchar_t *src, size_t count);
-wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
-int __cdecl _wtoi(const wchar_t *string);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern float g_sceneFocalPlane;
 extern int g_graphicsDetailLevel;
 extern ECBase::ECString g_emptyString;
 extern Graphics::RenderTarget *g_mainRenderTarget;
-extern void _invalid_parameter_noinfo();
 static wchar_t s_buffer[128];
 static unsigned s_anonymousCount;
 Renderer::FBRenderTargetResource *g_pendingFBBind;
-
 
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 typedef ResourceMap::_Mybase ResourceTree;
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
-// Externally defined specializations (owned by GUIMap.cpp / ScreenFade.cpp).
-template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get() const;
-template <> void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveAt(unsigned int);
-template <> ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
 
-template <>
-inline Renderer::FrameBufferStage *&ECBase::ECDynArray<Renderer::FrameBufferStage *>::operator[](unsigned int n)
-{
-    if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
-    {
-        if (!(n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))))
-            _invalid_parameter_noinfo();
-        return this->_Myfirst[n];
-    }
-    return s_default;
-}
-
-template <>
-inline Renderer::FrameBufferInstruction *&ECBase::ECDynArray<Renderer::FrameBufferInstruction *>::operator[](
-    unsigned int n)
-{
-    if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
-    {
-        if (!(n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))))
-            _invalid_parameter_noinfo();
-        return this->_Myfirst[n];
-    }
-    return s_default;
-}
-
-template <>
-inline Renderer::FrameBufferFilter *&ECBase::ECDynArray<Renderer::FrameBufferFilter *>::operator[](unsigned int n)
-{
-    if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
-    {
-        if (!(n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))))
-            _invalid_parameter_noinfo();
-        return this->_Myfirst[n];
-    }
-    return s_default;
-}
+extern template Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get() const;
+extern template void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveAt(unsigned int);
+extern template ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
 
 namespace Renderer
 {
@@ -443,12 +398,6 @@ void Renderer::FBICopyTargetToTarget::Refresh()
         viewport = 0;
     }
 }
-
-// From src/Rendering/0x0045E410_Renderer_FBIBindTarget_Execute.cpp
-#define Slot1 GetW
-#define Slot2 GetH
-#undef Slot1
-#undef Slot2
 
 // From src/Rendering/0x0045D850_Renderer_FBIRunSemantic_FBIRunSemantic.cpp
 // FUNCTION: 0x0045D850

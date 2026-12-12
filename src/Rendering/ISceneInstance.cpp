@@ -51,7 +51,7 @@
 #include "GraphicsStructures/Morph.h"
 
 // The executable calls resize, push_back (0x0054B3E0) and clear out of line.
-template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type count);
+extern template void std::vector<Math::Float4>::resize(size_type); // 0x0046C420
 
 template __declspec(noinline) void std::list<GraphicsStructures::Object *>::push_back(
     GraphicsStructures::Object *const &value);

@@ -598,28 +598,24 @@ bool Graphics::MaterialEffectPass::AddStage(const ECBase::ECString &name)
 // FUNCTION: 0x00504F10
 void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialParam *> *parameters, bool vertex)
 {
-    // HACK(0x00504F10): 12-byte holder for index + 1; reproduces the 8 unreferenced frame bytes at [esp+0x2c..0x33].
-    struct
+    // HACK(0x00504F10): the cursor layout is inferred. The stage reference keeps the vertex test in memory.
+    struct ParameterCursor
     {
         unsigned next;
-        unsigned reserved[2];
-    } cursor;
-    unsigned rangeStart;
-    unsigned rangeSlot;
-    unsigned rangeEndRegister;
-    bool rangeFloatFlag;
-    unsigned parameterCount;
-    bool &deadVertex = vertex; // HACK(0x00504F10): dead reference; keeps vertex out of a register piece in the fill
-                               // block (rangeEnd piece priority) so the range end gets esi.
-    rangeEndRegister = ~0u;
-    rangeStart = 0;
-    rangeSlot = 0;
-    rangeFloatFlag = false;
+        ECBase::ECDynArray<MaterialParam *> &parameters;
+        const bool &vertex;
+    } cursor = {0, *parameters, vertex};
+
+    unsigned rangeEndRegister = ~0u;
+    unsigned rangeStart = 0;
+    unsigned rangeSlot = 0;
+    bool rangeFloatFlag = false;
     volatile unsigned &vSlot = rangeSlot; // HACK(0x00504F10): range slot read from its stack slot in the fill block.
-    parameterCount = parameters->InlineSize();
-    for (unsigned index = 0; parameterCount > index; index = cursor.next)
+    const unsigned parameterCount = cursor.parameters.InlineSize();
+
+    for (unsigned index = cursor.next; index < parameterCount; index = cursor.next)
     {
-        MaterialParam *parameter = (*parameters)[index];
+        MaterialParam *parameter = cursor.parameters[index];
         bool floatFlag = false;
         const volatile bool &savedFloat =
             floatFlag; // HACK(0x00504F10): per-arm reload of the float flag (exe: mov dl,[esp+0x10] in the arms).
@@ -650,7 +646,7 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
         cursor.next = index + 1;
         bool lastParameter = cursor.next == parameterCount;
         bool skip2;
-        if (!skip && !(vertex ? parameter->vertexShaderHandle == 0 : parameter->pixelShaderHandle == 0))
+        if (!skip && !(cursor.vertex ? parameter->vertexShaderHandle == 0 : parameter->pixelShaderHandle == 0))
             skip2 = false;
         else if (skip) // HACK(0x00504F10): two identical skip2 = true blocks (merged after colouring) raise skip2's
                        // priority so it gets ecx first.
@@ -661,7 +657,7 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
         unsigned start;
         unsigned count;
         unsigned offset;
-        if (vertex)
+        if (cursor.vertex)
         {
             start = parameter->vertexRegister;
             count = parameter->vertexRegisterCount;
@@ -706,7 +702,7 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
             range.slotOffset = vSlot;
             range.count = rangeEndRegister - rangeStart;
             range.floatFlag = rangeFloatFlag;
-            if (vertex)
+            if (cursor.vertex)
             {
                 fieldF4.push_back(range);
             }
@@ -729,7 +725,7 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
                 finalRange.startRegister = start;
                 finalRange.count = count;
                 finalRange.floatFlag = floatFlag;
-                if (vertex)
+                if (cursor.vertex)
                     fieldF4.push_back(finalRange);
                 else
                     field104.push_back(finalRange);

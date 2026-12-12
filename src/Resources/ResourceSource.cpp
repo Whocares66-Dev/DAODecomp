@@ -138,12 +138,9 @@ Resource *ECResMan::ResourceSource::Find(ECBase::ECString *name)
     return result;
 }
 
-template __forceinline ECBase::ECDynArray<ECResMan::ResourceType>::ECDynArray(unsigned int);
+// FUNCTION: 0x004E68C0 std::vector<ECBase::ECString const>::resize
 
-// FUNCTION: 0x004E69F0
-ECResMan::TypeList::TypeList(unsigned int count) : ECDynArray<ResourceType>(count)
-{
-}
+// FUNCTION: 0x004E69F0 ECBase::ECDynArray<ECBase::ECString const>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x004E6A60
 void ECResMan::NameList::Splice(NameList *other)

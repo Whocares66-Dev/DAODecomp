@@ -19,6 +19,8 @@ struct IXMLDOMNode;
 
 int swprintf(wchar_t *buffer, const wchar_t *format, ...);
 
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
 template <> void std::vector<void *>::resize(unsigned int);
 template <> void std::vector<void *>::push_back(void *const &);
 template <> void std::vector<void *>::_Tidy() throw();

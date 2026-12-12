@@ -9,15 +9,10 @@
 #include "CRoom.h"
 #include "Math/Float4.h"
 #include "Math/Matrix4x4f.h"
+#include "Math/Math.h"
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
-#include "Math/Math.h"
-class IRoomLayout;
-
-namespace Math
-{
-} // namespace Math
 
 static inline double AbsSum2(float a, float b)
 {

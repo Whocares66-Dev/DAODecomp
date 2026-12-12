@@ -157,10 +157,6 @@ static inline Math::Vector4f Sub(const Math::Vector4f &a, const Math::Vector4f &
     d.v = _mm_sub_ps(a.v, b.v);
     return d;
 }
-static inline float Magnitude(const Math::Vector4f &v)
-{
-    return Vector3::Magnitude(*(const Vector3 *)&v);
-}
 
 // The named intermediates below are load-bearing: VC8 orders the x87 reloads
 // after the first sqrt (x0, y0, x1, y1 at +0x1AE) by the function's
@@ -229,8 +225,8 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
             float px = c->position.x, py = c->position.y;
             Math::Vector4f p(px, py, 0.0f);
             Math::Vector4f toCreature = Sub(start, p);
-            float distance = Magnitude(toCreature);
-            float length = Magnitude(segment);
+            float distance = Vector3::Magnitude(toCreature);
+            float length = Vector3::Magnitude(segment);
             if (distance <= (float)(length + radius))
             {
                 if (dx == 0.0f)
@@ -238,7 +234,7 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                     if (p.y <= miny)
                     {
                         Math::Vector4f endpoint(minx, miny, 0.0f);
-                        if (Magnitude(Sub(endpoint, p)) <= radius &&
+                        if (Vector3::Magnitude(Sub(endpoint, p)) <= radius &&
                             !CreatureContactTest(path, &p.x, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
                                                  blocker))
                             return false;
@@ -246,7 +242,7 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                     else if (p.y >= maxy)
                     {
                         Math::Vector4f endpoint(maxx, maxy, 0.0f);
-                        if (Magnitude(Sub(endpoint, p)) <= radius &&
+                        if (Vector3::Magnitude(Sub(endpoint, p)) <= radius &&
                             !CreatureContactTest(path, &p.x, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
                                                  blocker))
                             return false;

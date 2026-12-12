@@ -45,37 +45,37 @@ static inline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString
 }
 
 // These setters share their executable bodies with other classes.
-__declspec(noinline) void CAppearance::SetBodyTintMask(int value)
+void CAppearance::SetBodyTintMask(int value)
 {
     bodyTintMask = value;
 }
 
-__declspec(noinline) void CAppearance::SetTattooTint(int value)
+void CAppearance::SetTattooTint(int value)
 {
     tattooTint = value;
 }
 
-__declspec(noinline) void CAppearance::SetHairColor(unsigned int value)
+void CAppearance::SetHairColor(unsigned int value)
 {
     hairColor = value;
 }
 
-__declspec(noinline) void CAppearance::SetBodyTint(int value)
+void CAppearance::SetBodyTint(int value)
 {
     bodyTint = value;
 }
 
-__declspec(noinline) void CAppearance::SetTattoo(unsigned char value)
+void CAppearance::SetTattoo(unsigned char value)
 {
     tattoo = value;
 }
 
-__declspec(noinline) void CAppearance::SetEyesColor(unsigned int value)
+void CAppearance::SetEyesColor(unsigned int value)
 {
     eyesColor = value;
 }
 
-__declspec(noinline) void CAppearance::SetSkinTint(int value)
+void CAppearance::SetSkinTint(int value)
 {
     skinTint = value;
 }
@@ -92,28 +92,14 @@ template <class T> static inline T Snapshot(const T &field)
     return value;
 }
 
-namespace ECBase
-{
-static inline bool operator!=(ECString &a, const ECString &b)
-{
-    return a != &b;
-}
-
-} // namespace ECBase
-
 extern const unsigned int DAT_00AF046C;
-
-template <> inline ECBase::PoolCharString::~basic_string()
-{
-    _Tidy(true);
-}
 
 using ECBase::ECString;
 
 using Gff4::BlockRef;
 
 // FUNCTION: 0x00424090
-__declspec(noinline) void CAppearance::SetUnk54(unsigned int value)
+void CAppearance::SetUnk54(unsigned int value)
 {
     dw54 = value;
 }
@@ -434,8 +420,7 @@ void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
 {
     if (part < 7)
     {
-        ECBase::ECString &(ECBase::ECString::*assign)(const ECBase::ECString &) = &ECBase::ECString::operator=;
-        (out->*assign)(s_equipmentPartNames[part]);
+        *out = s_equipmentPartNames[part];
         return;
     }
     out->Assign(L"");
@@ -835,48 +820,48 @@ int CAppearance::ReadFields(CResGFF *a, unsigned int *b, unsigned int flags)
 void CAppearance::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
     Gff4::BlockRef *blk = saveStruct;
-    if (blk->HasField(0x3fc1))
+    if (blk->HasField(Gff4::FieldId::SavegameAppearanceType))
     {
-        blk->SetUInt16(0x3fc1, GetAppearanceType());
+        blk->SetUInt16(Gff4::FieldId::SavegameAppearanceType, GetAppearanceType());
     }
-    if (blk->HasField(0x3fc7))
+    if (blk->HasField(Gff4::FieldId::SavegameAppearanceOriginalType))
     {
-        blk->SetUInt16(0x3fc7, GetOriginalAppearanceType());
+        blk->SetUInt16(Gff4::FieldId::SavegameAppearanceOriginalType, GetOriginalAppearanceType());
     }
-    if (blk->HasField(0x3fc2))
+    if (blk->HasField(Gff4::FieldId::SavegameAppearanceGender))
     {
-        blk->SetUInt8(0x3fc2, GetGender());
+        blk->SetUInt8(Gff4::FieldId::SavegameAppearanceGender, GetGender());
     }
-    if (blk->HasField(0x3fc4))
+    if (blk->HasField(Gff4::FieldId::SavegameAppearanceGore))
     {
-        blk->SetFloat(0x3fc4, ForScript_GetCreatureGoreLevel());
+        blk->SetFloat(Gff4::FieldId::SavegameAppearanceGore, ForScript_GetCreatureGoreLevel());
     }
-    if (blk->HasField(0x3fc5))
+    if (blk->HasField(Gff4::FieldId::SavegameAppearanceDecapitated))
     {
-        blk->SetUInt8(0x3fc5, decapitated);
+        blk->SetUInt8(Gff4::FieldId::SavegameAppearanceDecapitated, decapitated);
     }
-    if (blk->HasField(0x3fc6))
+    if (blk->HasField(Gff4::FieldId::SavegameAppearanceItemHeraldryVariation))
     {
-        Gff4::BlockRef local_c;
-        blk->GetStructFieldRef(&local_c, 0x3fc6);
-        if (local_c.block != 0)
+        Gff4::BlockRef heraldry;
+        blk->GetStructFieldRef(&heraldry, Gff4::FieldId::SavegameAppearanceItemHeraldryVariation);
+        if (heraldry.block != 0)
         {
-            local_c.ResizeList(7);
+            heraldry.ResizeList(7);
             unsigned char slot = 0;
             unsigned int index = 0;
             do
             {
-                local_c.SetListUInt8(index, GetSlotHeraldry(slot));
+                heraldry.SetListUInt8(index, GetSlotHeraldry(slot));
                 slot = slot + 1;
                 index = index + 1;
             } while (slot < 7);
         }
     }
-    if (blk->HasField(0x3fc8))
+    if (blk->HasField(Gff4::FieldId::SavegameAppearanceMorphName))
     {
-        if (headMorphName.operator!=(L"Head_Morph"))
+        if (headMorphName != L"Head_Morph")
         {
-            blk->SetStringById(0x3fc8, &headMorphName);
+            blk->SetStringById(Gff4::FieldId::SavegameAppearanceMorphName, &headMorphName);
         }
     }
 }
@@ -1342,50 +1327,50 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph> *CAppearance::GetHea
 int CAppearance::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
     Gff4::BlockRef *block = saveStruct;
-    if (block->HasField(0x3fc1))
+    if (block->HasField(Gff4::FieldId::SavegameAppearanceType))
     {
         unsigned short fallback = static_cast<unsigned short>(appearanceType);
-        SizeFromAprBase(block->GetUInt16(0x3fc1, fallback));
+        SizeFromAprBase(block->GetUInt16(Gff4::FieldId::SavegameAppearanceType, fallback));
         const unsigned int appearanceRow = dw54;
         int original = 0;
         g_rules->GetInt(5, appearanceRow, 0x52bea01, &original);
         SetOriginalType(original ? original : GetAppearanceType());
     }
-    if (block->HasField(0x3fc7))
+    if (block->HasField(Gff4::FieldId::SavegameAppearanceOriginalType))
     {
         unsigned short fallback = static_cast<unsigned short>(appearanceType);
-        unsigned short original = block->GetUInt16(0x3fc7, fallback);
+        unsigned short original = block->GetUInt16(Gff4::FieldId::SavegameAppearanceOriginalType, fallback);
         if (original)
             SetOriginalType(original);
     }
-    if (block->HasField(0x3fc2))
+    if (block->HasField(Gff4::FieldId::SavegameAppearanceGender))
     {
         unsigned char fallback = gender;
-        SetGender(block->GetUInt8(0x3fc2, fallback));
+        SetGender(block->GetUInt8(Gff4::FieldId::SavegameAppearanceGender, fallback));
     }
-    if (block->HasField(0x3fc4))
+    if (block->HasField(Gff4::FieldId::SavegameAppearanceGore))
     {
-        SetGore(block->GetFloat(0x3fc4, ForScript_GetCreatureGoreLevel()));
+        SetGore(block->GetFloat(Gff4::FieldId::SavegameAppearanceGore, ForScript_GetCreatureGoreLevel()));
     }
-    if (block->HasField(0x3fc5))
+    if (block->HasField(Gff4::FieldId::SavegameAppearanceDecapitated))
     {
         unsigned char fallback = decapitated;
-        decapitated = block->GetUInt8(0x3fc5, fallback) != 0;
+        decapitated = block->GetUInt8(Gff4::FieldId::SavegameAppearanceDecapitated, fallback) != 0;
     }
-    if (block->HasField(0x3fc6))
+    if (block->HasField(Gff4::FieldId::SavegameAppearanceItemHeraldryVariation))
     {
         memset(slotHeraldry, 0xff, sizeof(slotHeraldry));
         Gff4::BlockRef list;
-        block->GetStructFieldRef(&list, 0x3fc6);
+        block->GetStructFieldRef(&list, Gff4::FieldId::SavegameAppearanceItemHeraldryVariation);
         if (list.block)
         {
             for (unsigned char slot = 0; slot < 7; ++slot)
                 SetSlotHeraldry(slot, list.GetListElementByte(slot));
         }
     }
-    if (block->HasField(0x3fc8))
+    if (block->HasField(Gff4::FieldId::SavegameAppearanceMorphName))
     {
-        ECBase::ECString name = block->GetStringById(0x3fc8, L"");
+        ECBase::ECString name = block->GetStringById(Gff4::FieldId::SavegameAppearanceMorphName, L"");
         if (!name.empty())
         {
             Multithreading::SynchSafePointer<GraphicsStructures::Morph> cleared(0);
@@ -1408,7 +1393,7 @@ ECBase::ECString CAppearance::PartModelName(unsigned char part, int head, bool u
     if (head == 1)
     {
         typedef Multithreading::SynchSafePointer<GraphicsStructures::Morph> MorphHandle;
-        MorphHandle morph(*static_cast<const MorphHandle *>(GetHeadMorph(useDefault)));
+        MorphHandle morph(*GetHeadMorph(useDefault));
         if (morph.target)
         {
             ECBase::ECDynArray<ECBase::ECString> *names = MorphPartNames(morph.Get());

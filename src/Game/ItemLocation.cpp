@@ -262,11 +262,11 @@ ItemMove ItemLocation::Remove(CCItem *item, int requestedCount)
     {
         out->key = FindItemLocationOrInvalid(item);
         volatile int limitStorage = item->stackSize.Get();
-        int &limit = const_cast<int &>(limitStorage);
         if (item->infiniteStock.Get())
         {
             limitStorage = 0x7fffffff;
         }
+        int limit = limitStorage;
         int count = requestedCount;
         if (count == -1 || count > limit)
         {

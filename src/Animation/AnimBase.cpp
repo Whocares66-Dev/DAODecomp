@@ -315,7 +315,7 @@ Graphics::ISceneInstance *AnimBase::GetSceneInstance()
 
 // From src/Animation/0x00A5CBE0_AnimBase_SetFacingFromDirection.cpp
 // FUNCTION: 0x00A5CBE0
-bool AnimBase::SetFacingFromDirection(Vector3 *direction, bool useElevation)
+bool AnimBase::SetFacingFromDirection(const Math::Vector4f *direction, bool useElevation)
 {
     Graphics::IBaseObject *cur = modelLods->currentModel;
     if (cur != 0)

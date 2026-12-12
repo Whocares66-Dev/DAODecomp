@@ -5,6 +5,7 @@
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
 #include "GUI/DialogBoxClosedMessage.h"
+#include "Game/ScriptConstants.h"
 #include "IGUISystem.h"
 #include "MessageRegistry.h"
 #include "Messages/DataStream.h"
@@ -20,39 +21,32 @@ Messages::ClassInfo ScriptDialogResultMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUIPopupLayer::s_classInfo = {-1, 0};
 
-template <class T, template <class> class Lookup>
-static inline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,
-                                     typename SmartData::AttributeArg<T>::Type value)
-{
-    attribute.Set(value);
-}
-
 // FUNCTION: 0x00708C70
 void GUI::GUIPopupLayer::ResetPopup()
 {
-    SetPopupAttribute(a0c0, L"");
-    SetPopupAttribute(a0e8, 0);
-    SetPopupAttribute(a0f8, 0);
-    SetPopupAttribute(a108, L"");
-    SetPopupAttribute(a140, 0);
-    SetPopupAttribute(a150, L"");
-    SetPopupAttribute(a178, L"");
-    SetPopupAttribute(a1a0, L"");
-    SetPopupAttribute(a1c8, L"");
-    SetPopupAttribute(a1f0, 0);
-    SetPopupAttribute(a200, 0);
-    SetPopupAttribute(a210, L"");
-    SetPopupAttribute(a238, L"");
-    SetPopupAttribute(a260, L"");
-    SetPopupAttribute(a288, L"");
-    SetPopupAttribute(a2b0, L"");
-    SetPopupAttribute(a2d8, L"");
-    SetPopupAttribute(a300, L"");
-    SetPopupAttribute(a328, L"");
-    SetPopupAttribute(a350, 0);
-    SetPopupAttribute(a360, 0);
-    SetPopupAttribute(a370, static_cast<unsigned int>(-1));
-    SetPopupAttribute(a130, 0);
+    dialogBoxText.Set(L"");
+    numButtons.Set(0);
+    inputBox.Set(0);
+    inputText.Set(L"");
+    checkbox.Set(0);
+    checkboxText.Set(L"");
+    checkboxControlledAttribute.Set(L"");
+    pickerList.Set(L"");
+    pickerDescriptions.Set(L"");
+    pickerDefault.Set(0);
+    pickerResult.Set(0);
+    label0.Set(L"");
+    callback0.Set(L"");
+    label1.Set(L"");
+    callback1.Set(L"");
+    label2.Set(L"");
+    callback2.Set(L"");
+    label3.Set(L"");
+    callback3.Set(L"");
+    itemSplitAmount.Set(0);
+    itemSplitMax.Set(0);
+    itemStack.Set(0xffffffff);
+    filter.Set(0);
 }
 
 // FUNCTION: 0x00709080
@@ -82,9 +76,9 @@ void ScriptDialogResultMessage::InitType()
 // FUNCTION: 0x007091D0
 void ScriptDialogResultMessage::Read(Messages::DataStream *stream)
 {
-    stream->ReadInt32(&this->ScriptDialogResultMessage_data.dialogId);
-    stream->ReadInt32(&this->ScriptDialogResultMessage_data.resultCode);
-    stream->ReadInt32(&this->ScriptDialogResultMessage_data.targetObjectId);
+    stream->ReadInt32(&dialogId);
+    stream->ReadInt32(&resultCode);
+    stream->ReadInt32(&targetObjectId);
 }
 
 // FUNCTION: 0x00709210
@@ -99,8 +93,7 @@ void GUI::GUIPopupLayer::SetPopupData(PopupData *popupData)
 {
     ResetPopup();
     int count = 0;
-    PopupData *data = popupData;
-    LocString *label = data->locs28;
+    LocString *label = popupData->locs28;
     do
     {
         const ECBase::ECString *text = label->GetText();
@@ -110,18 +103,18 @@ void GUI::GUIPopupLayer::SetPopupData(PopupData *popupData)
         ++label;
     } while (count < 4);
 
-    SetPopupAttribute(a0e8, count);
-    (&a0c0)->Set(*data->first.GetText());
-    (&a210)->Set(*data->locs28[0].GetText());
-    (&a260)->Set(*data->locs28[1].GetText());
-    (&a2b0)->Set(*data->locs28[2].GetText());
-    (&a300)->Set(*data->locs28[3].GetText());
-    SetPopupAttribute(a238, data->slots[0]);
-    SetPopupAttribute(a288, data->slots[1]);
-    SetPopupAttribute(a2d8, data->slots[2]);
-    SetPopupAttribute(a328, data->slots[3]);
-    SetPopupAttribute(a0f8, data->showInputBox);
-    (&a108)->Set(*data->tail13c.GetText());
+    numButtons.Set(count);
+    dialogBoxText.Set(*popupData->first.GetText());
+    label0.Set(*popupData->locs28[0].GetText());
+    label1.Set(*popupData->locs28[1].GetText());
+    label2.Set(*popupData->locs28[2].GetText());
+    label3.Set(*popupData->locs28[3].GetText());
+    callback0.Set(popupData->slots[0]);
+    callback1.Set(popupData->slots[1]);
+    callback2.Set(popupData->slots[2]);
+    callback3.Set(popupData->slots[3]);
+    inputBox.Set(popupData->showInputBox);
+    inputText.Set(*popupData->tail13c.GetText());
 }
 
 // FUNCTION: 0x00709400
@@ -139,10 +132,14 @@ inline Messages::ClassInfo *GUI::GUIPopupLayer::GetClassInfo()
 
 // FUNCTION: 0x00709670
 GUI::GUIPopupLayer::GUIPopupLayer(const GUIPopupLayer &other)
-    : GUIScene(other), a0c0(other.a0c0), a0e8(other.a0e8), a0f8(other.a0f8), a108(other.a108), a130(other.a130),
-      a140(other.a140), a150(other.a150), a178(other.a178), a1a0(other.a1a0), a1c8(other.a1c8), a1f0(other.a1f0),
-      a200(other.a200), a210(other.a210), a238(other.a238), a260(other.a260), a288(other.a288), a2b0(other.a2b0),
-      a2d8(other.a2d8), a300(other.a300), a328(other.a328), a350(other.a350), a360(other.a360), a370(other.a370)
+    : GUIScene(other), dialogBoxText(other.dialogBoxText), numButtons(other.numButtons), inputBox(other.inputBox),
+      inputText(other.inputText), filter(other.filter), checkbox(other.checkbox), checkboxText(other.checkboxText),
+      checkboxControlledAttribute(other.checkboxControlledAttribute), pickerList(other.pickerList),
+      pickerDescriptions(other.pickerDescriptions), pickerDefault(other.pickerDefault),
+      pickerResult(other.pickerResult), label0(other.label0), callback0(other.callback0), label1(other.label1),
+      callback1(other.callback1), label2(other.label2), callback2(other.callback2), label3(other.label3),
+      callback3(other.callback3), itemSplitAmount(other.itemSplitAmount), itemSplitMax(other.itemSplitMax),
+      itemStack(other.itemStack)
 {
 }
 
@@ -157,11 +154,11 @@ bool GUI::GUIPopupLayer::HandleMessage(const ScriptDialogResultMessage &message)
         ObjectId creatureId = g_clientExoApp->GetControlledCreatureId();
         CScriptEvent *event = new CScriptEvent();
         event->creator = creatureId;
-        event->SetObject(0, message.ScriptDialogResultMessage_data.targetObjectId);
-        event->type = 0x4c;
-        event->SetInteger(0, message.ScriptDialogResultMessage_data.dialogId);
-        event->SetInteger(1, message.ScriptDialogResultMessage_data.resultCode);
-        event->SetString(0, a108.GetValueAddress());
+        event->SetObject(0, message.targetObjectId);
+        event->type = ScriptConst::EVENT_TYPE_POPUP_RESULT;
+        event->SetInteger(0, message.dialogId);
+        event->SetInteger(1, message.resultCode);
+        event->SetString(0, inputText.GetValueAddress());
         g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, event);
 
         IGUISystem *guiSystem = g_clientExoApp->guiSystem;
@@ -203,51 +200,36 @@ inline void GUI::GUIPopupLayer::RegisterClass()
     }
 }
 
-static inline void RegisterPopupToken(const ECBase::ECString &name, GUI::GUIPopupLayer *layer)
-{
-    SmartData::TokenManager::Get()->RegisterToken(name, layer);
-}
-
-static inline void RegisterPopupResultMessage(const ECBase::ECString &name)
-{
-    MessageFactoryRegistry::Get()->RegisterText<ScriptDialogResultMessage>(name);
-}
-
-// Both scalar constructors let VC8 reuse the argument's temporary stack slot.
-template <>
-__declspec(noalias) SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(
-    const unsigned int &initialValue) throw();
-
 // FUNCTION: 0x00709B70 MessageFactoryRegistry::RegisterText<ScriptDialogResultMessage>
 
 // FUNCTION: 0x00709C30
 GUI::GUIPopupLayer::GUIPopupLayer()
-    : GUIScene(L"PopupLayer", L"PopupLayer", 7, 0, 0x20), a0e8(0), a0f8(0), a130(0), a140(0), a1f0(0), a200(0), a350(0),
-      a360(0), a370(static_cast<unsigned int>(-1))
+    : GUIScene(L"PopupLayer", L"PopupLayer", 7, 0, 0x20), numButtons(0), inputBox(0), filter(0), checkbox(0),
+      pickerDefault(0), pickerResult(0), itemSplitAmount(0), itemSplitMax(0), itemStack(0xffffffff)
 {
-    RegisterPopupToken(L"GUIPopupLayer", this);
-    AddNamedMember(L"DialogBoxText", &a0c0);
-    AddNamedMember(L"NumButtons", &a0e8);
-    AddNamedMember(L"InputBox", &a0f8);
-    AddNamedMember(L"InputText", &a108);
-    AddNamedMember(L"Filter", &a130);
-    AddNamedMember(L"Checkbox", &a140);
-    AddNamedMember(L"CheckboxText", &a150);
-    AddNamedMember(L"CheckboxControlledAttribute", &a178);
-    AddNamedMember(L"PickerList", &a1a0);
-    AddNamedMember(L"PickerDescriptions", &a1c8);
-    AddNamedMember(L"PickerDefault", &a1f0);
-    AddNamedMember(L"PickerResult", &a200);
-    AddNamedMember(L"Label0", &a210);
-    AddNamedMember(L"Callback0", &a238);
-    AddNamedMember(L"Label1", &a260);
-    AddNamedMember(L"Callback1", &a288);
-    AddNamedMember(L"Label2", &a2b0);
-    AddNamedMember(L"Callback2", &a2d8);
-    AddNamedMember(L"Label3", &a300);
-    AddNamedMember(L"Callback3", &a328);
-    AddNamedMember(L"ItemSplitAmount", &a350);
-    AddNamedMember(L"ItemSplitMax", &a360);
-    AddNamedMember(L"ItemStack", &a370);
-    RegisterPopupResultMessage(L"ScriptDialogResultMessage");
+    SmartData::TokenManager::Get()->RegisterToken(L"GUIPopupLayer", this);
+    AddNamedMember(L"DialogBoxText", &dialogBoxText);
+    AddNamedMember(L"NumButtons", &numButtons);
+    AddNamedMember(L"InputBox", &inputBox);
+    AddNamedMember(L"InputText", &inputText);
+    AddNamedMember(L"Filter", &filter);
+    AddNamedMember(L"Checkbox", &checkbox);
+    AddNamedMember(L"CheckboxText", &checkboxText);
+    AddNamedMember(L"CheckboxControlledAttribute", &checkboxControlledAttribute);
+    AddNamedMember(L"PickerList", &pickerList);
+    AddNamedMember(L"PickerDescriptions", &pickerDescriptions);
+    AddNamedMember(L"PickerDefault", &pickerDefault);
+    AddNamedMember(L"PickerResult", &pickerResult);
+    AddNamedMember(L"Label0", &label0);
+    AddNamedMember(L"Callback0", &callback0);
+    AddNamedMember(L"Label1", &label1);
+    AddNamedMember(L"Callback1", &callback1);
+    AddNamedMember(L"Label2", &label2);
+    AddNamedMember(L"Callback2", &callback2);
+    AddNamedMember(L"Label3", &label3);
+    AddNamedMember(L"Callback3", &callback3);
+    AddNamedMember(L"ItemSplitAmount", &itemSplitAmount);
+    AddNamedMember(L"ItemSplitMax", &itemSplitMax);
+    AddNamedMember(L"ItemStack", &itemStack);
+    MessageFactoryRegistry::Get()->RegisterText<ScriptDialogResultMessage>(L"ScriptDialogResultMessage");
 }

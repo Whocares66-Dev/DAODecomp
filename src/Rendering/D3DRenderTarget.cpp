@@ -184,15 +184,15 @@ void D3DDriver::D3DRenderTarget::OnDeviceLost(IDirect3DDevice9 *device)
 // FUNCTION: 0x00876B50
 void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
 {
-    unsigned w = static_cast<D3DTexture2D *>(texture)->GetWidth();
-    unsigned h = static_cast<D3DTexture2D *>(texture)->GetHeight();
+    unsigned w = texture->GetWidth();
+    unsigned h = texture->GetHeight();
     if (widthScale > 0.0f)
     {
-        w = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->pp.BackBufferWidth) * widthScale);
+        w = static_cast<unsigned>(driver->parameterCopy->pp.BackBufferWidth * widthScale);
     }
     if (heightScale > 0.0f)
     {
-        h = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->pp.BackBufferHeight) * heightScale);
+        h = static_cast<unsigned>(driver->parameterCopy->pp.BackBufferHeight * heightScale);
     }
     if (depthMode == 1)
     {

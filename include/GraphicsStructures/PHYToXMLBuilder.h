@@ -12,8 +12,6 @@ struct IXMLDOMDocument;
 struct IXMLDOMNode;
 struct IXMLDOMElement;
 
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
 namespace GraphicsStructures
 {
 class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder

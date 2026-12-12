@@ -126,7 +126,7 @@ class SoundManager
     bool SetCategoryPaused(const ECBase::ECString &categoryName,
                            bool paused);                                       // 0x005B7540 (callers pass literals)
     void UnregisterInstance(SoundEventInstance *instance);                     // 0x005B7AC0
-    unsigned char UnloadProject(ECBase::ECString *name, unsigned char force);  // 0x005B8630
+    unsigned char UnloadProject(const ECBase::ECString *name, unsigned char force); // 0x005B8630
     void StopAllEmitters();                                                    // 0x005BA090
     unsigned char LoadProject(const ECBase::ECString *name, unsigned char precache); // 0x005BA220
     bool SyncProjects();                                                       // 0x005BB040

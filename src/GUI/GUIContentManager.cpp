@@ -33,12 +33,6 @@ Messages::ClassInfo AddInStatusMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUIPRCDialogResultMessage::s_classInfo = {-1, 0};
 
-template <>
-ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification>::GetValueAddress();
-
-#pragma warning(disable : 4716)
-
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void AddInEnableMessage::Read(Messages::DataStream *stream)
 {

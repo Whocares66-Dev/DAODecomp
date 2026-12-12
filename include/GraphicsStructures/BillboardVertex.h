@@ -1,5 +1,5 @@
 #pragma once
-#include "Math/Float4.h"
+#include "Math/VectorUA4f.h"
 
 namespace GraphicsStructures
 {
@@ -7,6 +7,6 @@ namespace GraphicsStructures
 // five FLOAT4 attributes at offsets 0, 16, 32, 48 and 64.
 struct BillboardVertex
 {
-    Math::Float4 attributes[5];
+    Math::VectorUA4f attributes[5];
 };
 } // namespace GraphicsStructures

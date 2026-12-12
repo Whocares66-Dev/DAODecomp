@@ -29,7 +29,7 @@ void D3DDriver::D3DVertexShader::OnDeviceReset(IDirect3DDevice9 *device)
     {
         lost = 0;
         this->device = device;
-        device->CreateVertexShader(static_cast<const DWORD *>(bytecodeCopy), &shader);
+        device->CreateVertexShader(bytecodeCopy, &shader);
     }
 }
 
@@ -84,13 +84,13 @@ void D3DDriver::D3DVertexShader::SetBoolConstant(ShaderParameter *param, const v
 // FUNCTION: 0x008741F0
 void D3DDriver::D3DVertexShader::SetParameterScalar(ShaderParameter *parameter, const float *value)
 {
-    SetFloatConstant(parameter, value, 4u);
+    SetFloatConstant(parameter, value, sizeof(*value));
 }
 
 // FUNCTION: 0x00874210
 void D3DDriver::D3DVertexShader::SetParameterBool(ShaderParameter *parameter, bool value)
 {
-    SetBoolConstant(parameter, &value, 1);
+    SetBoolConstant(parameter, &value, sizeof(value));
 }
 
 // FUNCTION: 0x00874230
@@ -116,13 +116,13 @@ void D3DDriver::D3DVertexShader::SetParameterData(ShaderParameter *param, const 
 // FUNCTION: 0x00874290
 void D3DDriver::D3DVertexShader::SetParameterVector(ShaderParameter *parameter, const float *b)
 {
-    SetFloatConstant(parameter, b, 0x10u);
+    SetFloatConstant(parameter, b, 4 * sizeof(*b));
 }
 
 // FUNCTION: 0x008742B0
 void D3DDriver::D3DVertexShader::SetParameterMatrix(ShaderParameter *parameter, const float *b)
 {
-    SetFloatConstant(parameter, b, 0x40u);
+    SetFloatConstant(parameter, b, 16 * sizeof(*b));
 }
 
 // FUNCTION: 0x008742D0
@@ -192,7 +192,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const DWORD *bytecode, IDirect3DDevi
     table->Release();
     unsigned int size;
     shader->GetFunction(0, &size);
-    void *dst = ::operator new(size);
+    DWORD *dst = static_cast<DWORD *>(::operator new(size));
     memcpy(dst, bytecode, size);
     bytecodeCopy = dst;
 }
@@ -218,7 +218,7 @@ void D3DDriver::D3DVertexShader::OnDeviceLost(IDirect3DDevice9 *)
 // folded in the exe with D3DVertexShader::SetParameterVector (0x00874290)
 void D3DDriver::D3DVertexShader::SetParameterVector2(ShaderParameter *parameter, const float *b)
 {
-    SetFloatConstant(parameter, b, 0x10u);
+    SetFloatConstant(parameter, b, 4 * sizeof(*b));
 }
 
 // folded in the exe with D3DPixelShader::GetParameterByName (0x008740A0)

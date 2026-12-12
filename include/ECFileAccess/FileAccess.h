@@ -21,13 +21,14 @@ class FileAccess
     unsigned int Size();
     int Truncate();
     DWORD Read(void *buf, unsigned int size, unsigned int count);
-    unsigned int Write(void *buffer, unsigned int elementSize, unsigned int count);
+    unsigned int Write(const void *buffer, unsigned int elementSize, unsigned int count);
     bool WriteUtf16Bom();
     bool Flush();
     bool BeginDirectoryWatch(unsigned int bufferSize);
     void *PollDirectoryChanges(unsigned int *sizeInOut);
     void EndDirectoryWatch();
-    FileAccess(ECBase::ECString &path, unsigned int access, unsigned int disposition, int accessHint); // 0x004C9170
+    FileAccess(const ECBase::ECString &path, unsigned int access, unsigned int disposition,
+               int accessHint); // 0x004C9170
     unsigned int WriteWString(const ECBase::ECString &s,
                               unsigned int count); // 0x004C9300
     HANDLE handle;                                 // +0x04

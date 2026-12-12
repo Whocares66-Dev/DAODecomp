@@ -2103,7 +2103,7 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, unsigned int *ref)
                 for (unsigned int i = 0; i < n; ++i)
                 {
                     Gff4::StructReader el = lr.GetStructElement(i);
-                    walkPatches[i] = new Pathfinding::AreaGridEntry(el, false, const_cast<wchar_t *>(filename.c_str()));
+                    walkPatches[i] = new Pathfinding::AreaGridEntry(el, false, filename.c_str());
                 }
             }
         }

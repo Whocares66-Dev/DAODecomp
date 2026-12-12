@@ -35,7 +35,7 @@ class PlatformWin32 : public IPlatform
     virtual void UnclipCursor();                                     // 0x004139A0
     virtual void HoldCursor();                                       // 0x00414630
     virtual void ReleaseCursor();                                    // 0x00414700
-    virtual void SetCursorByName(const ECBase::ECString *name);      // 0x00415490
+    virtual void SetCursorByName(const ECBase::ECString &name);      // 0x00415490
     virtual bool GetCursorEdge(int *out);                            // 0x004139C0
     virtual void SetCursorClientPosition(POINT point);               // 0x00414750
     virtual void ApplyPendingDisplayMode();                          // 0x00413CB0

@@ -714,8 +714,8 @@ void GameModeDialog::Update(float dt)
             CCObject *obj = g_clientExoApp->GetObjectById(speakerId);
             if (obj != 0 && cameraRig != 0 && depthOfFieldEffect != 0)
             {
-                const float distance = Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(
-                    &(PositionXYZ(cameraRig->finalPosition) - PositionXYZ(obj->position))));
+                const float distance =
+                    Vector3::Magnitude(PositionXYZ(cameraRig->finalPosition) - PositionXYZ(obj->position));
                 Renderer::FrameBufferResource *resource = FindEffectResource(depthOfFieldEffect, L"focus");
                 if (resource)
                     dynamic_cast<Renderer::FBFloat32Resource *>(resource)->SetValue(distance);

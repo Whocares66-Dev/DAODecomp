@@ -85,6 +85,7 @@ __declspec(selectany) GraphicsStructures::TriangleIndices16
 // FUNCTION: 0x0053DCF0 std::vector<GraphicsStructures::TriangleIndices16>::size
 // FUNCTION: 0x0053DD10 GraphicsStructures::Array<GraphicsStructures::Splat>::operator[]
 // FUNCTION: 0x0053DD20 GraphicsStructures::Array<Vector3>::operator[]
+// FUNCTION: 0x0053DD30 Math::Vector4f::UnitZW
 
 namespace Physics
 {
@@ -1048,10 +1049,11 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     rowAxis.simd = _mm_mul_ps(rowAxis.simd, rowScale.simd);
     unsigned index = 0;
     unsigned y = 0;
-    // HACK(0x005405E0): both arms are the same and are merged after register allocation, which also deletes the
-    // test on cosine, so this emits only the loop guard. The test is one extra reference to cosine at stack-packing
-    // time (cosine 5 > sine 4), which puts cosine at esp+0x48 and sine at esp+0x50 as in the original.
-    if (reinterpret_cast<int &>(cosine)) // HACK(0x005405E0): phantom test, removed with the merged arms
+    // HACK(0x005405E0): VC8 merges the two guards after allocating stack slots. The extra cosine read
+    // places cosine at esp+0x48 and sine at esp+0x50. A floating-point comparison survives optimization.
+    unsigned cosineBits; // HACK(0x005405E0): inspect the representation without aliasing the float
+    memcpy(&cosineBits, &cosine, sizeof(cosineBits)); // HACK(0x005405E0)
+    if (cosineBits)                                   // HACK(0x005405E0): phantom test, removed with the merged arms
     {
         if (y >= blueprint->splat.gridRows)
             goto gridDone;

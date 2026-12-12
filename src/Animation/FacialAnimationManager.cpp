@@ -364,8 +364,6 @@ FacialAnimation::FacialAnimationPlayer *FacialAnimation::FacialAnimationManager:
 
 // FUNCTION: 0x0084D460 ECBase::ECHashMap<ECBase::ECString,unsigned int>::Insert
 
-// From
-// src/Animation/0x0084D4F0_FacialAnimation_FacialAnimationBlueprint_FacialAnimationBlueprint.cpp
 // FUNCTION: 0x0084D4F0
 FacialAnimation::FacialAnimationBlueprint::FacialAnimationBlueprint(OC3Ent::Face::FxActor *param)
     : actor(param), boneIndices(0)
@@ -380,10 +378,8 @@ FacialAnimation::FacialAnimationBlueprint::FacialAnimationBlueprint(OC3Ent::Face
     }
 }
 
-// From
-// src/Animation/0x0084D660_FacialAnimation_FacialAnimationBlueprint_GetMemoryFootprint.cpp
 // FUNCTION: 0x0084D660
-inline void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *bytes, int *other)
+void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *bytes, int *other)
 {
     *bytes += sizeof(*this);
     ECBase::ECHashMap<ECBase::ECString, unsigned int>::Cursor pos = boneIndices.First();
@@ -395,10 +391,8 @@ inline void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *b
     }
 }
 
-// From
-// src/Animation/0x0084D6D0_FacialAnimation_FacialAnimationBlueprint_GetBoneIndex.cpp
 // FUNCTION: 0x0084D6D0
-inline int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(ECBase::ECString *name)
+int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(ECBase::ECString *name)
 {
     ECBase::ECHashMap<ECBase::ECString, unsigned int>::Cursor r = boneIndices.FindCursor(*name);
     if (!r.second)
@@ -408,8 +402,6 @@ inline int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(ECBase::ECStr
     return static_cast<int>(r.first->second);
 }
 
-// From
-// src/Animation/0x0084D720_FacialAnimation_FacialAnimationBlueprint_FacialAnimationBlueprint.cpp
 // FUNCTION: 0x0084D720
 FacialAnimation::FacialAnimationBlueprint::~FacialAnimationBlueprint()
 {

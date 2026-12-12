@@ -69,12 +69,6 @@ struct ClearColorValue : Renderer::ClearColor
 
 extern CClientOptions *g_ClientOptions;
 
-namespace GraphicsStructures
-{
-Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString *name);
-
-}
-
 template void std::vector<ECBase::ECString>::resize(size_type count);
 
 template void std::vector<TintBlock>::push_back(const TintBlock &value);

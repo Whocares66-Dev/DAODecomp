@@ -38,12 +38,6 @@
 #include <time.h>
 #include <tinyxml.h>
 
-#ifdef CreateFile
-#undef CreateFile
-#endif
-#ifdef CreateMetaFile
-#undef CreateMetaFile
-#endif
 #ifdef CopyFile
 #undef CopyFile
 #endif
@@ -117,7 +111,7 @@ extern unsigned int g_scriptVarTemplateSVO1;
 extern unsigned int g_scriptVarTemplateSVR1;
 
 // the cursor of ECList::front is built by a call (0x005389F0)
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+extern template std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace Gff4
 {

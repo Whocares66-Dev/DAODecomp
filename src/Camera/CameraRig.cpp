@@ -29,6 +29,12 @@ const float CameraRig::s_defaultLimits[4] = {3.1241369247436523f, 0.017453279346
 
 // FUNCTION: 0x00616C40 ECBase::ECDynArray<CameraRigBehaviour *>::At
 
+// FUNCTION: 0x0069F650
+bool CameraRig::IsTrailCountdownRunning()
+{
+    return trailCountdown >= 0.0f;
+}
+
 // From src/Camera/0x006C21C0_CameraRig_GetYawDegrees.cpp
 // FUNCTION: 0x006C21C0
 float CameraRig::GetYawDegrees()

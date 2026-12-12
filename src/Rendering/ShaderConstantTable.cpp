@@ -153,6 +153,8 @@ void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, EC
     std::sort(out->begin(), out->end(), work.predicate);
 }
 
+// FUNCTION: 0x0087B420 std::vector<D3DDriver::ShaderParameter>::resize(unsigned int)
+
 // From src/Rendering/0x0087B450_D3DDriver_ShaderConstantTable_ReadParameters.cpp
 // FUNCTION: 0x0087B450
 bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)

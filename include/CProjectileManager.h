@@ -18,6 +18,12 @@ class CProjectileManager
     virtual ~CProjectileManager();                  // slot 2: 0x00679A90
     virtual void Update(float dt);                  // slot 3: 0x00679D20
 
+    // ReleaseLookAtAndProjectiles calls this folded wrapper for virtual slot 0.
+    __declspec(noinline) void ReleaseProjectile(unsigned int id) // 0x006796E0
+    {
+        RemoveProjectile(id);
+    }
+
     // DestroyContents calls this folded wrapper for virtual slot 1.
     __declspec(noinline) void ClearProjectiles() // 0x00442940
     {

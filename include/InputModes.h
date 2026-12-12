@@ -22,9 +22,9 @@ class InputModes
     void Pop(const ECBase::ECString &name);
     void DefineGroup(const ECBase::ECString &name);
     InputModeGroup &Group(const ECBase::ECString &name);
-    void Activate(int *slot, const ECBase::ECString &name);
+    void Activate(const int *slot, const ECBase::ECString &name);
     void Push(const ECBase::ECString *name);
-    void Deactivate(int *slot, const ECBase::ECString &name);
+    void Deactivate(const int *slot, const ECBase::ECString &name);
 
     GroupByName groupByName;  // +0x00
     InputModeGroup *slots[3]; // +0xB0
@@ -60,5 +60,5 @@ __forceinline void PopInputMode(const ECBase::ECString &name)
 // ActivateInputMode on the caller's own slot variable (no local copy).
 __forceinline void ActivateInputModeSlot(const int &slot, const ECBase::ECString &name)
 {
-    InputModes::Get()->Activate(const_cast<int *>(&slot), name);
+    InputModes::Get()->Activate(&slot, name);
 }

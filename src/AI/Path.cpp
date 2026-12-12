@@ -65,7 +65,7 @@ Pathfinding::PathFollower::~PathFollower()
 
 // FUNCTION: 0x00A47810 std::vector<Pathfinding::Waypoint>::erase
 // FUNCTION: 0x00A47870 std::vector<Pathfinding::Waypoint>::_Ufill
-// FUNCTION: 0x00A478B0 std::vector<Pathfinding::Waypoint>::_Ucopy<Pathfinding::Waypoint *>
+// FUNCTION: 0x00A478B0 std::vector<Pathfinding::Waypoint>::_Umove<Pathfinding::Waypoint *>
 // FUNCTION: 0x00A478E0 ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveAt
 // FUNCTION: 0x00A479A0 ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveRange
 

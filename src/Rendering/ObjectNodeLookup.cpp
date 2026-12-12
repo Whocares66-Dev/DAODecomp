@@ -10,8 +10,8 @@
 #include "Physics/PhysicsCloth.h"
 #include "GraphicsStructures/Dependency.h"
 
-template __declspec(noinline) GraphicsStructures::Dependency *&ECBase::ECDynArray<
-    GraphicsStructures::Dependency *>::operator[](unsigned int);
+extern template GraphicsStructures::Dependency *&ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator[](
+    unsigned int);
 
 static inline GraphicsStructures::Dependency *&GetDependency(ECBase::ECDynArray<GraphicsStructures::Dependency *> &deps,
                                                              unsigned int index)

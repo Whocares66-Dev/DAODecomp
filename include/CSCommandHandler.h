@@ -1,7 +1,8 @@
 #pragma once
 
 #include "CCommandController.h"
-#include "CommandPool.h"
+#include "ChunkPool.h"
+#include "Command.h"
 #include "ECBase/ECDynArray.h"
 #include <windows.h>
 #undef GetObject // CDataArrays::GetObject, not wingdi.h's GetObjectA

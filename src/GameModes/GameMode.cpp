@@ -43,11 +43,6 @@ class CameraRig;
 
 extern CClientExoApp *g_clientExoApp;
 
-static __forceinline void SetCursorText(IGUISystem *gui, const ECBase::ECString &text)
-{
-    gui->SetCursor(const_cast<ECBase::ECString *>(&text));
-}
-
 static __forceinline int GetLastAxisX(const GameMode *mode)
 {
     return mode->lastAxis.x;
@@ -66,11 +61,6 @@ unsigned int GameMode::s_timeInModes[13];
 static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
     return game->platform;
-}
-
-static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
-{
-    GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
 }
 
 // FUNCTION: 0x00694210
@@ -221,7 +211,7 @@ void GameMode::UpdateInputContext()
 // FUNCTION: 0x00694800
 void GameMode::UpdateCursorShape(float dt)
 {
-    SetCursorText(g_clientExoApp->guiSystem, L"");
+    g_clientExoApp->guiSystem->SetCursor(L"");
 }
 
 // FUNCTION: 0x00694880
@@ -234,7 +224,7 @@ void GameMode::UpdateIdleCursor(float dt)
     if (changed)
     {
         idleTime = 0.0f;
-        SetPlatformCursor(L"standard");
+        GetPlatform(EclipseGame::Get())->SetCursorByName(L"standard");
     }
     else
     {
@@ -242,7 +232,7 @@ void GameMode::UpdateIdleCursor(float dt)
         idleTime = dt;
         if (dt > 3.0f)
         {
-            SetPlatformCursor(L"hidden_cursor");
+            GetPlatform(EclipseGame::Get())->SetCursorByName(L"hidden_cursor");
         }
     }
     static_cast<AxisPair &>(lastAxis) = p;

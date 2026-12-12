@@ -259,7 +259,7 @@ class IGUISystem : public SmartData::SmartObject
     {
     }
 #pragma warning(pop) // slot 67
-    virtual void SetCursor(ECBase::ECString *name)
+    virtual void SetCursor(const ECBase::ECString &name)
     {
     } // slot 68
     virtual void SetDefaultCursorName(const ECBase::ECString &name)

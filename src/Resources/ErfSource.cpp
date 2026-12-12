@@ -8,7 +8,6 @@
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "ECResMan/ResMan.h"
-#include "ECResMan/TypeList.h"
 
 extern const unsigned int DAT_00AF0444;
 
@@ -444,7 +443,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                         if (entries != 0)
                             entries[written++] = resources[i].name;
                         manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
-                        list.AddUnique(&name.Right(3).ToLowerAscii());
+                        list.FindOrAppend(name.Right(3).ToLowerAscii());
                     }
                 }
             }
@@ -475,7 +474,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                         if (entries != 0)
                             entries[written++] = resources[i].name;
                         manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
-                        list.AddUnique(&name.Right(3).ToLowerAscii());
+                        list.FindOrAppend(name.Right(3).ToLowerAscii());
                     }
                 }
             }
@@ -545,7 +544,7 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
                     (*vec)[index].source = this;
                     map.Insert(&(*vec)[index].name, &(*vec)[index]);
                     flag = true;
-                    list.AddUnique(&lowered.Right(3).ToLowerAscii());
+                    list.FindOrAppend(lowered.Right(3).ToLowerAscii());
                 }
                 else
                 {

@@ -11,6 +11,7 @@
 #include "CCPlaceable.h"
 #include "CCArea.h"
 #include "CCCombatData.h"
+#include "CProjectileManager.h"
 #include "CScriptEvent.h"
 #include "CurrentActionQueue.h"
 #include "AIMaster.h"
@@ -31,14 +32,22 @@
 
 // ScriptCommand.cpp owns ChunkPool<Command>::Grow (0x006744E0).
 extern template bool ChunkPool<Command>::Grow(unsigned int);
+extern template Command *ChunkPool<Command>::AcquireAndInit();
 // CCObjectCommandQueue.cpp owns the subaction pool allocation.
 extern template SubAction *ChunkPool<SubAction>::AcquireAndInit();
+
+template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
+template __declspec(noinline) std::list<SubAction *>::size_type std::list<SubAction *>::size() const;
+template __declspec(noinline) std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 
 extern CRules *g_rules;
 
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &position);
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
+
+extern CClientOptions *g_ClientOptions;
+extern CClientExoApp *g_clientExoApp;
 
 static inline CDataArrays *CommandData(Command *c)
 {
@@ -50,11 +59,6 @@ static inline CurrentActionQueue *GetCurrentActionQueue(CCObject *o)
     return o->currentActionQueue;
 }
 
-static inline void ClearCurrentActionQueue(CurrentActionQueue *q)
-{
-    q->command = 0;
-}
-
 static inline void SetAttackDuration(CCCombatData *d, int duration)
 {
     d->attackDuration = duration;
@@ -64,15 +68,6 @@ static inline void SetAimLoopDuration(CCCombatData *d, int duration)
 {
     d->aimLoopDuration = duration;
 }
-
-#undef TypeWord
-
-template <> inline __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair() : first(), second()
-{
-}
-
-extern CClientOptions *g_ClientOptions;
-extern CClientExoApp *g_clientExoApp;
 
 // From src/Game/0x00741F10_Command_Command.cpp
 // FUNCTION: 0x00741F10
@@ -1339,12 +1334,6 @@ int SubAction::Read(Gff4::BlockRef *gffStruct)
     return true;
 }
 
-template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 // FUNCTION: 0x00745110
 void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
 {
@@ -1371,7 +1360,7 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
     target->GetStructListField(&list, 0x415a);
     if (list.block != 0)
     {
-        unsigned int count = CallListSize(&subActions);
+        unsigned int count = subActions.size();
         list.ResizeList(count);
         if (!subActions.empty())
         {
@@ -1676,13 +1665,13 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
     lookAt->shotLoaded = 0;
     Core::ListQueue<unsigned int> *queue = creature->GetProjectileQueue();
     unsigned int i = 0;
-    unsigned int n = CallListSize(queue);
+    unsigned int n = queue->size();
     while (i < n)
     {
         unsigned int id = queue->PopFront();
-        ((SmartData::IAttribute *)g_clientExoApp->projectileManager)->CallVirtualSlot0(id);
+        g_clientExoApp->projectileManager->ReleaseProjectile(id);
         i = i + 1;
-        n = CallListSize(queue);
+        n = queue->size();
     }
 }
 
@@ -1930,7 +1919,7 @@ int __cdecl CurrentActionQueue::BuildSaveTemplate(Gff4::RootedFile *builder)
     Gff4::Template tmpl(0x31514143);
     AddField(tmpl, 0x4150, Command::BuildSaveTemplate(builder) | 0x60000000);
     AddField(tmpl, 0x415a, SubAction::BuildSaveTemplate(builder) | 0xc0000000);
-    return static_cast<Gff4::RootedFile *>(builder)->AddTemplate(&tmpl);
+    return builder->AddTemplate(&tmpl);
 }
 
 // FUNCTION: 0x00746840
@@ -1943,7 +1932,7 @@ CSCommandHandler::CSCommandHandler() : pool(0x20), movingCommandTypes(0), combat
 // FUNCTION: 0x007468C0
 Command *CSCommandHandler::NewCommand()
 {
-    Command *cmd = static_cast<CommandPool *>(&pool)->AllocateCommand();
+    Command *cmd = pool.AcquireAndInit();
     unsigned short seq = nextSequence;
     unsigned short use;
     if (seq > 0)
@@ -1972,7 +1961,7 @@ int CSCommandHandler::EndShared(Command *command, CCObject *object)
     object->DebugTraceByTag(0x20, object->tagText, ss.str());
 
     GetCurrentActionQueue(object)->ReleaseSubActions();
-    ClearCurrentActionQueue(GetCurrentActionQueue(object));
+    GetCurrentActionQueue(object)->command = 0;
     object->SetPreviousCommand(command);
     if (command->signalComplete != 0)
     {
@@ -2007,7 +1996,7 @@ int CSCommandHandler::EndShared(Command *command, CCObject *object)
         record->targetId = -1;
         record->effectId = -1;
         creature->GetCastRecord()->Reset();
-        AnimBase *anim = static_cast<SEffectsHolder *>(creature)->GetAnimation();
+        AnimBase *anim = creature->GetAnimation();
         if (anim != 0)
         {
             anim->rootMotion.hasTargetPosition = 0;
@@ -2063,7 +2052,7 @@ int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
                     m.fn = &EffectMatcherVector::VfxIs;
                     m.flag = false;
                     vec.push_back(m);
-                    static_cast<SEffectsHolder *>(object)->RemoveMatchingEffects(&vec, false);
+                    object->RemoveMatchingEffects(&vec, false);
                 }
             }
             CastRecord *rec = creature->GetCastRecord();
@@ -2290,7 +2279,7 @@ int CSCommandHandler::ExecuteEffectEnd(Command *command, CCObject *object)
             CGameEffect *effect = object->effectList->GetTopAnimationEffect();
             if (effect != 0 && effect->effectType == 8)
             {
-                static_cast<SEffectsHolder *>(object)->SetAnimationPaused(0);
+                object->SetAnimationPaused(0);
             }
         }
     }

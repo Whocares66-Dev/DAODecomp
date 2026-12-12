@@ -50,18 +50,13 @@ static inline double CurrentTime(EclipseGame *game)
 
 static inline void UnloadBank(const ECBase::ECString &bank)
 {
-    SoundManager::Get()->UnloadProject(const_cast<ECBase::ECString *>(&bank), 0);
+    SoundManager::Get()->UnloadProject(&bank, 0);
 }
 
 // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
 // different callers.
 
 extern const unsigned int DAT_00AF0468;
-
-static inline float MagnitudeXYZ(const __m128 &delta)
-{
-    return Vector3::Magnitude(reinterpret_cast<const Vector3 &>(delta));
-}
 
 // From src/Conversation/0x006FE200_AmbientDialogEntry_AmbientDialogEntry.cpp
 // FUNCTION: 0x006FE200
@@ -382,7 +377,7 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
     if (!speaker || speaker->GetArea() != controlled->GetArea())
         return true;
 
-    if (MagnitudeXYZ(_mm_sub_ps(controlled->position.v, speaker->position.v)) <= s_triggerRange)
+    if (Vector3::Magnitude(Math::Vector4f(_mm_sub_ps(controlled->position.v, speaker->position.v))) <= s_triggerRange)
     {
         entry->speaker = speakerId;
         entry->listener = listenerId;

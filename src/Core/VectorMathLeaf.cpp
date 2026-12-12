@@ -4,6 +4,7 @@
 #include "PCH/CorePCH.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include <string.h>
@@ -77,6 +78,7 @@ template <class V> bool Vector3::Equals(const V *a, const V *b)
 }
 
 template bool Vector3::Equals(const Vector3 *, const Vector3 *);
+template bool Vector3::Equals(const Vector3f *, const Vector3f *);
 template bool Vector3::Equals(const Math::Vector4f *, const Math::Vector4f *);
 
 // FUNCTION: 0x004D4EF0

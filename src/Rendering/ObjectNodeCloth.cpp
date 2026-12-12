@@ -5,6 +5,7 @@
 #define WIN32
 #endif
 #include <NxPhysics.h>
+#include <d3d9.h>
 #include "Quaternion.h"
 #include "dao_vc8_intrin.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -49,14 +50,8 @@
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
 #include "ECMemory/ECMemory.h"
-namespace Math { class Matrix4x4f; }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-namespace ECMemory
-{
-
-}
 
 namespace D3DDriver
 {
@@ -79,6 +74,7 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<RangePair>::ECDynArra
     }
 }
 
+// FUNCTION: 0x00564E90 std::vector<GraphicsStructures::ObjectNodeCloth::VertexRange>::resize(unsigned int)
 template <> inline __declspec(noinline) void std::vector<RangePair>::resize(size_type n)
 {
     RangePair value;
@@ -683,48 +679,37 @@ void GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(VertexElement *ele
         *outOffset = -1;
     }
 
-    int *elem = (int *)elements;
-    RangeVec *vec = ranges;
     bool found = false;
-
-    if (*elem != -1)
+    for (VertexElement *element = elements; element->stream != -1; ++element)
     {
-        elem += 3;
-        do
+        if (element->usage == D3DDECLUSAGE_NORMAL)
         {
-            int usage = elem[0];
-            if (usage == 3)
+            if (!found)
             {
-                if (!found)
-                {
-                    if (outOffset != 0)
-                    {
-                        *outOffset = elem[-2];
-                    }
-                    found = true;
-                }
+                if (outOffset)
+                    *outOffset = element->offset;
+                found = true;
             }
-            else if (usage == 5 && elem[-3] == 0)
-            {
-                RangePair pr;
-                pr.second = D3DDriver::VertexElementSizeOf(elem[-1]);
-                pr.first = elem[-2];
-                vec->push_back(pr);
-            }
-            elem += 6;
-        } while (elem[-3] != -1);
+        }
+        else if (element->usage == D3DDECLUSAGE_TEXCOORD && element->stream == 0)
+        {
+            RangePair range;
+            range.second = D3DDriver::VertexElementSizeOf(element->type);
+            range.first = element->offset;
+            ranges->push_back(range);
+        }
     }
 
-    if (vec->size() > 0)
+    if (ranges->size() > 0)
     {
-        std::sort(vec->begin(), vec->end(), std::less<RangePair>());
-        int count = (int)vec->size();
+        std::sort(ranges->begin(), ranges->end(), std::less<RangePair>());
+        int count = static_cast<int>(ranges->size());
         for (int i = 0; i < count - 1; ++i)
         {
-            if ((*vec)[i + 1].first == (*vec)[i].first + (*vec)[i].second)
+            if ((*ranges)[i + 1].first == (*ranges)[i].first + (*ranges)[i].second)
             {
-                (*vec)[i].second += (*vec)[i + 1].second;
-                vec->VectorEraseAt(i + 1);
+                (*ranges)[i].second += (*ranges)[i + 1].second;
+                ranges->VectorEraseAt(i + 1);
             }
         }
     }

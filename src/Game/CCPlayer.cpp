@@ -22,7 +22,6 @@
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/FieldIds.h"
-class CCObject;
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -153,7 +152,7 @@ void CCPlayer::WriteToSave()
 void CCPlayer::SetControlled(CCObject *creature)
 {
     CCObject *cur = GetControlledCreature();
-    if (creature == 0 || creature == (void *)cur)
+    if (creature == 0 || creature == cur)
     {
         return;
     }
@@ -226,8 +225,7 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCr
                     cr->wsA = tmp;
                     cr->RestoreState();
                     ECBase::ECString result;
-                    void *data = const_cast<wchar_t *>(tmp.c_str());
-                    ECBase::ECString::Format(&result, L"(%u)%ls", cr->CGameObject_data.Get(), data);
+                    ECBase::ECString::Format(&result, L"(%u)%ls", cr->CGameObject_data.Get(), tmp.c_str());
                     return 0;
                 }
             }
@@ -245,7 +243,8 @@ CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, bool 
     if (record->block != 0)
     {
         void *const defaultValue = 0;
-        tmpl.CopyLowered(CResRef(record->GetStringById(3, *reinterpret_cast<const ECBase::ECString *>(&defaultValue))));
+        tmpl.CopyLowered(CResRef(record->GetStringById(Gff4::FieldId::TemplateResRef,
+                                                       *reinterpret_cast<const ECBase::ECString *>(&defaultValue))));
     }
     hero = new CCCreature(arg, 1, 1);
     hero->playerId = playerId;

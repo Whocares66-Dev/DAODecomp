@@ -34,13 +34,6 @@ class CombatAnimTable
     unsigned int PickRandomRow(int key);              // 0x00A3A4A0
     unsigned int PickRandomAnimation(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues,
                                      ECBase::ECDynArray<int> *thirdValues); // 0x00A3A510
-    // avoids the attacker's last row: reads CombatAnimPicker::lastPickByAttacker
-    // (+0x50)
-    unsigned int PickNonRepeating(int key,
-                                  unsigned int attackerId); // 0x00A3AFE0
-    unsigned int PickAnimation(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues, ECBase::ECDynArray<int> *thirdValues,
-                               unsigned int attackerId); // 0x00A3B0D0
-
     Map<int, ECBase::ECDynArray<int> *> rowsByKey; // +0x00
     ECBase::ECDynArray<int> firstWidths;           // +0x14
     ECBase::ECDynArray<int> thirdWidths;           // +0x24

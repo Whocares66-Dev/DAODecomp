@@ -117,10 +117,9 @@ void PlayerSteering::LimitTurnRate(Math::Vector4f *direction, float dt)
         return;
     }
     float dot = v->y * direction->y + v->x * direction->x + direction->z * v->z;
-    double dd = dot;
     float ang = s_snapAngleDegrees * 0.017453279346227646;
     float cosv = (float)cos((double)ang);
-    if (!((float)dd > cosv))
+    if (!(dot > cosv))
     {
         return;
     }
@@ -147,7 +146,7 @@ void PlayerSteering::LimitTurnRate(Math::Vector4f *direction, float dt)
 
 // From src/Input/0x00763A00_PlayerSteering_ReadInput.cpp
 // FUNCTION: 0x00763A00
-void PlayerSteering::ReadInput(float *out, unsigned char *unused)
+void PlayerSteering::ReadInput(Math::Vector4f *out, unsigned char *unused)
 {
     CCCreature *c = g_clientExoApp->GetControlledCreature();
     if (c != 0)
@@ -163,37 +162,37 @@ void PlayerSteering::ReadInput(float *out, unsigned char *unused)
     }
     unsigned char walk = creature->GetParty()->runWalk;
 
-    bool bVar3 = KeyDown(2) || KeyDown(6);
-    bool bVar4 = KeyDown(3);
-    bool bVar5 = KeyDown(5) || (KeyDown(0x1b) && KeyDown(0xe));
-    bool bVar6 = KeyDown(4) || (KeyDown(0x1a) && KeyDown(0xe));
+    bool positiveY = KeyDown(2) || KeyDown(6);
+    bool negativeY = KeyDown(3);
+    bool positiveX = KeyDown(5) || (KeyDown(0x1b) && KeyDown(0xe));
+    bool negativeX = KeyDown(4) || (KeyDown(0x1a) && KeyDown(0xe));
 
-    float local_10 = bVar3 ? (walk ? 1.0f : 0.5f) : 0.0f;
-    float local_c = bVar4 ? (walk ? 1.0f : 0.5f) : 0.0f;
-    float local_4 = bVar6 ? (walk ? 1.0f : 0.5f) : 0.0f;
-    float fVar2 = bVar5 ? (walk ? 1.0f : 0.5f) : 0.0f;
-    out[1] = local_10 - local_c;
-    out[0] = fVar2 - local_4;
+    float positiveYAmount = positiveY ? (walk ? 1.0f : 0.5f) : 0.0f;
+    float negativeYAmount = negativeY ? (walk ? 1.0f : 0.5f) : 0.0f;
+    float negativeXAmount = negativeX ? (walk ? 1.0f : 0.5f) : 0.0f;
+    float positiveXAmount = positiveX ? (walk ? 1.0f : 0.5f) : 0.0f;
+    out->y = positiveYAmount - negativeYAmount;
+    out->x = positiveXAmount - negativeXAmount;
 }
 
 // From src/Input/0x00763C10_PlayerSteering_ReadAnalogAxes.cpp
 // FUNCTION: 0x00763C10
-float *PlayerSteering::ReadAnalogAxes(float *out)
+Math::Vector4f *PlayerSteering::ReadAnalogAxes(Math::Vector4f *out)
 {
     Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    out[0] = v.x;
-    out[1] = v.y;
-    out[2] = v.z;
+    out->x = v.x;
+    out->y = v.y;
+    out->z = v.z;
     int key = 0x39;
     if (!Input::Get()->IsDown(&key))
     {
         key = 0;
-        out[0] = Input::Get()->FloatValue(&key);
+        out->x = Input::Get()->FloatValue(&key);
         key = 1;
-        out[1] = Input::Get()->FloatValue(&key);
+        out->y = Input::Get()->FloatValue(&key);
     }
     return out;
 }
@@ -216,19 +215,18 @@ void PlayerSteering::UpdateDirection(float dt)
 {
     static unsigned char s_skipRamp;
     CameraRig *cam = g_clientExoApp->GetCamera();
-    Math::Vector4f tmp;
     Math::Vector4f vec;
     vec.x = 0.0f;
     vec.y = 0.0f;
     vec.z = 0.0f;
     {
         unsigned char flag;
-        ReadInput(&vec.x, &flag);
+        ReadInput(&vec, &flag);
     }
     if (vec.x == 0.0f && vec.y == 0.0f && vec.z == 0.0f)
     {
-        float *p = ReadAnalogAxes(&tmp.x);
-        vec.v = *(__m128 *)p;
+        Math::Vector4f axes;
+        vec.v = ReadAnalogAxes(&axes)->v;
         if ((vec.x != 0.0f || vec.y != 0.0f || vec.z != 0.0f) && s_skipRamp == 0 && !(cam->trailCountdown >= 0.0f) &&
             cam->trailing == 0)
         {
@@ -244,11 +242,11 @@ void PlayerSteering::UpdateDirection(float dt)
     mag = sqrtf(mag);
     if (mag > Math::EPSILON)
     {
-        Math::Vector4f *n = Vector3::Normalized(&tmp, &vec);
-        vec.v = n->v;
+        Math::Vector4f normalized;
+        vec.v = Vector3::Normalized(&normalized, &vec)->v;
     }
     LimitTurnRate(&vec, dt);
-    changed |= (reverse != 0) | Vector3::NotEquals((const Vector3 *)&vec, (const Vector3 *)&direction);
+    changed |= (reverse != 0) | Vector3::NotEquals(&vec, &direction);
     changed |= (mag != magnitude);
     _mm_store_ps(&direction.x, vec.v);
     magnitude = mag;
@@ -278,12 +276,12 @@ void PlayerSteering::UpdateDirection(float dt)
         {
             return;
         }
-        Vector3 *pos = (Vector3 *)&tmp;
-        pos->x = creature->orientation.x;
-        pos->y = creature->orientation.y;
-        pos->z = creature->orientation.z;
+        Math::Vector4f facing;
+        facing.x = creature->orientation.x;
+        facing.y = creature->orientation.y;
+        facing.z = creature->orientation.z;
         float yaw = camera->GetYawDegrees();
-        float w = Angle::Wrap((float)((double)yaw - Vector3::ToAngle(*pos)), -180.0f, 180.0f);
+        float w = Angle::Wrap((float)((double)yaw - Vector3::ToAngle(facing)), -180.0f, 180.0f);
         float a = (float)fabs((double)w);
         if (!(a > 90.0f))
         {

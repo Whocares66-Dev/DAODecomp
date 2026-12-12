@@ -113,82 +113,73 @@ float Pathfinding::MapSuperAbstractionSearchEnvironment::Cost(unsigned a, unsign
 
 // From src/AI/0x00A457E0_Pathfinding_MapAbstractionSearchEnvironment_Cost.cpp
 // FUNCTION: 0x00A457E0
-float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int param_2, unsigned int param_3,
-                                                         unsigned int param_4)
+float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int from, unsigned int to, unsigned int goal)
 {
-    float local_10;
-    int local_14;
-    int local_4;
-    int local_8;
-    abstraction->EntranceCell(param_2 >> 16, param_2 & 0xffff, &local_8, &local_4);
-    int block = param_3 >> 16;
-    abstraction->EntranceCell(block, param_3 & 0xffff, (int *)&param_2, &local_14);
+    float cost;
+    int row;
+    int column;
+    int fromRow;
+    int fromColumn;
+    abstraction->EntranceCell(from >> 16, from & 0xffff, &fromColumn, &fromRow);
+    int block = to >> 16;
+    abstraction->EntranceCell(block, to & 0xffff, &column, &row);
 
-    int a = local_8 > (int)param_2 ? local_8 - (int)param_2 : (int)param_2 - local_8;
-    int b = local_4 > local_14 ? local_4 - local_14 : local_14 - local_4;
-    if (a > b)
+    int dx = fromColumn > column ? fromColumn - column : column - fromColumn;
+    int dy = fromRow > row ? fromRow - row : row - fromRow;
+    if (dx > dy)
     {
-        a = a - b;
-        local_10 = (float)b * 1.4142135381698608 + (float)a;
+        dx = dx - dy;
+        cost = (float)dy * 1.4142135381698608 + (float)dx;
     }
     else
     {
-        b = b - a;
-        local_10 = (float)a * 1.4142135381698608 + (float)b;
+        dy = dy - dx;
+        cost = (float)dx * 1.4142135381698608 + (float)dy;
     }
 
-    if (param_3 == param_4 || local_10 == 0.0f)
-        return local_10;
+    if (to == goal || cost == 0.0f)
+        return cost;
+    unsigned char cellKind = grid->CellKind(row, column);
+    int cnt = abstraction->EntranceCount(block);
+    if (cnt != 1)
     {
+        cost = cost + 1.0;
+    }
+    if (grid->CellCounter(row, column) != 0)
+    {
+        cost += abstraction->blockSize * 2;
+    }
+    if (grid != 0)
+    {
+        unsigned char kind = grid->CellKind(row, column);
+        bool penalty = false;
+        if (kind >= 8 || cellKind == 6)
         {
-            unsigned char uVar1 = grid->CellKind(local_14, param_2);
-            int cnt = abstraction->EntranceCount(block);
-            if (cnt != 1)
+            penalty = true;
+        }
+        else
+        {
+            int ring = grid->CellRingCounter(row, column);
+            if (ring != 0)
             {
-                local_10 = local_10 + 1.0;
+                penalty = true;
             }
-            if (grid->CellCounter(local_14, param_2) != 0)
+            else if (wide != ring)
             {
-                param_3 = abstraction->blockSize * 2;
-                local_10 = (float)(int)param_3 + local_10;
-            }
-            if (grid != 0)
-            {
-                unsigned char kind = grid->CellKind(local_14, param_2);
-                bool penalty = false;
-                if (kind >= 8 || uVar1 == 6)
-                {
+                bool ok = grid->CanStepOnto(row + 1, column) && grid->CanStepOnto(row - 1, column) &&
+                          grid->CanStepOnto(row, column + 1) && grid->CanStepOnto(row, column - 1) &&
+                          grid->CanStepOnto(row + 1, column + 1) && grid->CanStepOnto(row + 1, column - 1) &&
+                          grid->CanStepOnto(row - 1, column + 1) && grid->CanStepOnto(row - 1, column - 1);
+                if (!ok)
                     penalty = true;
-                }
-                else
-                {
-                    int ring = grid->CellRingCounter(local_14, param_2);
-                    if (ring != 0)
-                    {
-                        penalty = true;
-                    }
-                    else if ((unsigned char)wide != ring)
-                    {
-                        bool ok =
-                            grid->CanStepOnto(local_14 + 1, param_2) && grid->CanStepOnto(local_14 - 1, param_2) &&
-                            grid->CanStepOnto(local_14, param_2 + 1) && grid->CanStepOnto(local_14, param_2 - 1) &&
-                            grid->CanStepOnto(local_14 + 1, param_2 + 1) &&
-                            grid->CanStepOnto(local_14 + 1, param_2 - 1) &&
-                            grid->CanStepOnto(local_14 - 1, param_2 + 1) &&
-                            grid->CanStepOnto(local_14 - 1, param_2 - 1);
-                        if (!ok)
-                            penalty = true;
-                    }
-                }
-                if (penalty)
-                {
-                    *(volatile unsigned int *)&param_3 = abstraction->blockSize * 2;
-                    local_10 = (float)(int)param_3 + local_10;
-                }
             }
         }
+        if (penalty)
+        {
+            cost += abstraction->blockSize * 2;
+        }
     }
-    return local_10;
+    return cost;
 }
 
 // From
@@ -283,19 +274,18 @@ void Pathfinding::MapSuperAbstractionSearchEnvironment::GetSuccessors(unsigned i
 {
     std::vector<SuperPair> nbrs;
     abstraction->SuperNeighbours(node >> 16, node & 0xffff, &nbrs);
-    std::vector<unsigned int> *out = outNodes;
     for (unsigned int i = 0; i < nbrs.size(); i++)
     {
         const SuperPair &v = nbrs[i];
         unsigned int l = nbrs[i].lo;
         node = ((unsigned int)v.hi << 16) | l;
-        out->push_back(node);
+        outNodes->push_back(node);
     }
 }
 
 // FUNCTION: 0x00A45E40
-Pathfinding::MapAbstractionSearchEnvironment::MapAbstractionSearchEnvironment(void *abstraction, void *grid)
-    : abstraction(static_cast<MapAbstraction *>(abstraction)), grid(static_cast<Grid *>(grid))
+Pathfinding::MapAbstractionSearchEnvironment::MapAbstractionSearchEnvironment(MapAbstraction *abstraction, Grid *grid)
+    : abstraction(abstraction), grid(grid)
 {
 }
 
@@ -316,7 +306,6 @@ Pathfinding::MapAbstractionSearchEnvironment::~MapAbstractionSearchEnvironment()
 // FUNCTION: 0x00A45F20
 void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int node, std::vector<unsigned int> *outNodes)
 {
-    std::vector<unsigned int> *out = outNodes;
     std::vector<std::pair<unsigned short, unsigned short> > cand;
     MapAbstraction *abstraction = this->abstraction;
     abstraction->Neighbours(node >> 16, node & 0xffff, &cand);
@@ -329,13 +318,13 @@ void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int no
             if (routeMask[pb] & (1u << pe))
             {
                 node = (cand[i].first << 16) | cand[i].second;
-                out->push_back(node);
+                outNodes->push_back(node);
             }
         }
         else
         {
             node = (cand[i].first << 16) | cand[i].second;
-            out->push_back(node);
+            outNodes->push_back(node);
         }
     }
 }
@@ -356,7 +345,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
     {
         east = true;
         node = ((col + 1) << 16) | row;
-        out->push_back(node);
+        outNodes->push_back(node);
         if (grid->CellKind(toRow, toCol) == 7)
             eastDoor = true;
     }
@@ -366,7 +355,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
     {
         west = true;
         node = ((col - 1) << 16) | row;
-        out->push_back(node);
+        outNodes->push_back(node);
         if (grid->CellKind(toRow, toCol) == 7)
             westDoor = true;
     }
@@ -376,7 +365,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
     {
         node = (col << 16) | (row + 1);
         south = true;
-        out->push_back(node);
+        outNodes->push_back(node);
         if (grid->CellKind(toRow, toCol) == 7)
             southDoor = true;
     }
@@ -385,7 +374,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
     if (grid->CanStep(row, col, toRow, toCol) && (!wide || !grid->CellRingCounter(toRow, toCol)))
     {
         node = (col << 16) | (row - 1);
-        out->push_back(node);
+        outNodes->push_back(node);
         if (grid->CellKind(row - 1, col) == 7)
             northDoor = true;
         toRow = row - 1;
@@ -394,7 +383,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
             (!wide || !grid->CellRingCounter(toRow, toCol)))
         {
             node = ((col - 1) << 16) | (row - 1);
-            out->push_back(node);
+            outNodes->push_back(node);
         }
         toRow = row - 1;
         toCol = col + 1;
@@ -402,7 +391,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
             (!wide || !grid->CellRingCounter(toRow, toCol)))
         {
             node = ((col + 1) << 16) | (row - 1);
-            out->push_back(node);
+            outNodes->push_back(node);
         }
     }
     if (south)
@@ -413,7 +402,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
             (!wide || !grid->CellRingCounter(toRow, toCol)))
         {
             node = ((col - 1) << 16) | (row + 1);
-            out->push_back(node);
+            outNodes->push_back(node);
         }
         toRow = row + 1;
         toCol = col + 1;
@@ -421,7 +410,7 @@ void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector
             (!wide || !grid->CellRingCounter(toRow, toCol)))
         {
             node = ((col + 1) << 16) | (row + 1);
-            out->push_back(node);
+            outNodes->push_back(node);
         }
     }
 }

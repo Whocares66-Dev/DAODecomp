@@ -17,7 +17,6 @@ class PNGFileAccess : public FileAccess
     void ReadDescriptionChunk();                  // 0x00A39720
     bool FindTextChunk(const ECBase::ECString &keyword,
                        unsigned int *outOffset);              // 0x00A39A80
-    bool ReadTextChunk(void *keyword, ECBase::ECString *out); // 0x00A39E20
     bool ReadTextChunk(const ECBase::ECString &keyword,
                        ECBase::ECString *out); // 0x00A39E20
     void WriteTextChunk(const ECBase::ECString &keyword,

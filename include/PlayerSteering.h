@@ -25,8 +25,8 @@ class PlayerSteering
     void StopMoving();
     void Reset();
     void LimitTurnRate(Math::Vector4f *direction, float dt);
-    void ReadInput(float *out, unsigned char *unused);
-    float *ReadAnalogAxes(float *out);
+    void ReadInput(Math::Vector4f *out, unsigned char *unused);
+    Math::Vector4f *ReadAnalogAxes(Math::Vector4f *out);
     void StopIfNoInput();
     void UpdateDirection(float dt);
     bool MoveToPoint(Math::Vector4f *position, int unused);

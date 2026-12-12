@@ -231,7 +231,7 @@ int ScriptDebugger::FindNextVariableInScope(int file, int offset, int minStackOf
 int ScriptDebugger::FindFunctionVariable(int file, int n)
 {
     int result = functionParameterCounts[file] - n;
-    if (functionReturnTypes[file] != (const wchar_t *)L"v")
+    if (functionReturnTypes[file] != L"v")
     {
         result = result + 1;
     }

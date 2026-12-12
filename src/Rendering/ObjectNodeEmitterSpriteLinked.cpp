@@ -13,11 +13,13 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "Math/Sphere.h"
 #include "Math/Vector3f.h"
+#include "Quaternion.h"
 #include "Math/PointUA4f.h"
 #include "Math/Float4.h"
 #include "Graphics/Batch.h"
 #include "dao_x87.h"
 #include <fvec.h>
+#include <d3d9.h>
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
@@ -152,22 +154,20 @@ void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *positio
     {
         SpriteParticle *p = &particles[cur];
         unsigned int seed = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-        int a = (seed >> 16) & 0x7fff;
+        const double signedScale = 2.0f / 32767.0f;
+        const int spinSample = (seed >> 16) & 0x7fff;
         p->inverseLife = 1.0f / params.life;
         p->age = 0.0f;
         seed = seed * 0x343fd + 0x269ec3;
         ParticleRandomSeedRibbon = seed;
-        p->rotationSpeed =
-            (float)(a * 6.103701889514923e-05 - 1.0) * params.initialRotationSpeedRange + params.initialRotationSpeed;
-        p->scale =
-            (float)((float)(int)((seed >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) * params.scaleRange + 1.0f;
+        const float spinFactor = static_cast<float>(spinSample * signedScale - 1.0);
+        p->rotationSpeed = spinFactor * params.initialRotationSpeedRange + params.initialRotationSpeed;
+        const int scaleSample = (seed >> 16) & 0x7fff;
+        const float scaleFactor = static_cast<float>(static_cast<float>(scaleSample) * signedScale - 1.0);
+        p->scale = scaleFactor * params.scaleRange + 1.0f;
         Birth(&p->position, position, direction, false);
-        float local_10[4];
-        local_10[0] = 0.0f;
-        local_10[1] = 0.0f;
-        local_10[2] = 0.0f;
-        local_10[3] = 1.0f;
-        worldMatrix.ToQuaternion(local_10, owner->GetScale());
+        Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
+        worldMatrix.ToQuaternion(&rotation.x, owner->GetScale());
         if (emitterBlueprint->flags130 & 1)
         {
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
@@ -289,19 +289,20 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *
     {
         PhysicsSpriteParticle *__restrict p = &particles[idx];
         ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle> *__restrict self = this;
-        unsigned int s1 = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-        int r1 = (int)((s1 >> 16) & 0x7fff);
+        unsigned seed = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
+        const double signedScale = 2.0f / 32767.0f;
+        const int spinSample = (seed >> 16) & 0x7fff;
         p->inverseLife = 1.0f / params.life;
         p->age = 0.0f;
-        p->rotationSpeed = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * self->params.initialRotationSpeedRange +
-                           self->params.initialRotationSpeed;
-        ParticleRandomSeedRibbon = s1 * 0x343fd + 0x269ec3;
-        p->scale = (float)((float)(int)((ParticleRandomSeedRibbon >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) *
-                       self->params.scaleRange +
-                   1.0;
+        const float spinFactor = static_cast<float>(spinSample * signedScale - 1.0);
+        p->rotationSpeed = spinFactor * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
+        ParticleRandomSeedRibbon = seed * 0x343fd + 0x269ec3;
+        const int scaleSample = (ParticleRandomSeedRibbon >> 16) & 0x7fff;
+        const float scaleFactor = static_cast<float>(static_cast<float>(scaleSample) * signedScale - 1.0);
+        p->scale = scaleFactor * self->params.scaleRange + 1.0f;
         Birth(&p->position, position, direction, false);
-        Quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
-        worldMatrix.ToQuaternion(&q.x, owner->GetScale());
+        Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
+        worldMatrix.ToQuaternion(&rotation.x, owner->GetScale());
         if ((emitterBlueprint->flags130 & 1) != 0)
         {
             p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
@@ -316,12 +317,13 @@ static __forceinline unsigned PackLinkedColor(const Math::PointUA4f &color)
     unsigned red = DAO_FloatToInt(color.x);
     unsigned green = DAO_FloatToInt(color.y);
     unsigned blue = DAO_FloatToInt(color.z);
-    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+    return D3DCOLOR_ARGB(alpha, red, green, blue);
 }
 
 static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
 {
-    return (reinterpret_cast<const Vector3f &>(axis).ScaledDirection(scale)).simd;
+    const float *components = axis.m128_f32;
+    return Vector3f(components[0] * scale, components[1] * scale, components[2] * scale).simd;
 }
 
 // The inline members the ribbon calls out of line (it is their only caller): this unit emits their copies.
@@ -362,7 +364,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 unsigned int rows = emitterBlueprint->flip.flag2;
                 double advance = owner->GetFrameDelta() * rate;
                 unsigned int totalFrames = rows * columns;
-                flipStep = (float)(advance / (double)totalFrames);
+                flipStep = static_cast<float>(advance / totalFrames);
             }
             Math::Sphere sphere;
             unsigned int base = 0;
@@ -396,16 +398,16 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 unsigned int current = ringHead;
                 if (current != ringTail)
                 {
-                    float segments = (float)divisor;
+                    float segments = static_cast<float>(divisor);
                     do
                     {
                         float startV;
                         if (cycle > 0)
-                            startV = (float)segment / segments;
+                            startV = static_cast<float>(segment) / segments;
                         else
                             startV = previousV;
                         unsigned int nextSegment = segment + 1;
-                        previousV = (float)nextSegment / segments;
+                        previousV = static_cast<float>(nextSegment) / segments;
                         T *particle = &particles[current];
                         Math::Vector4f flipVec;
                         flipVec.z = flipPhase;
@@ -532,7 +534,9 @@ ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLin
         if (obj->flip.flag3 != 0)
         {
             ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-            v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
+            const double unitScale = 1.0f / 32767.0f;
+            const int frameSample = (ParticleRandomSeedRibbon >> 16) & 0x7fff;
+            v = static_cast<float>(frameSample * unitScale);
         }
         else
         {
@@ -562,7 +566,9 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
         if (obj->flip.flag3 != 0)
         {
             ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-            v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
+            const double unitScale = 1.0f / 32767.0f;
+            const int frameSample = (ParticleRandomSeedRibbon >> 16) & 0x7fff;
+            v = static_cast<float>(frameSample * unitScale);
         }
         else
         {

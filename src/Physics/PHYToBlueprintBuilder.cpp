@@ -32,7 +32,7 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
 
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 

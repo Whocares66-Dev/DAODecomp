@@ -33,20 +33,20 @@ void GUI::GUIBookback::OnShow()
     if (!shown)
     {
         GUIScene::OnShow();
-        attr0C0.Set(false);
+        showContents.Set(false);
     }
 }
 
 // FUNCTION: 0x00716A00
 void GUI::GUIBookback::SetShowBlack(bool show)
 {
-    attr0D0.Set(show);
+    showBlack.Set(show);
 }
 
 // FUNCTION: 0x00716A20
 void GUI::GUIBookback::SetShowContents(bool show)
 {
-    attr0C0.Set(show);
+    showContents.Set(show);
 }
 
 // FUNCTION: 0x00716A40
@@ -205,7 +205,7 @@ void GUI::GUIBookback::Close()
 {
     GUIScene::Close();
     g_clientExoApp->screenFade->SetBlurState(2);
-    attr0C0.Set(false);
+    showContents.Set(false);
 }
 
 // FUNCTION: 0x007170C0
@@ -240,6 +240,12 @@ GUI::GUIBookback::~GUIBookback()
 {
 }
 
+// FUNCTION: 0x007171E0 [thunk]:GUI::GUIBookback::`vector deleting destructor'
+
+// FUNCTION: 0x007171F0 [thunk]:GUI::GUIBookback::`vector deleting destructor'
+
+// FUNCTION: 0x00717200 [thunk]:GUI::GUIBookback::`vector deleting destructor'
+
 // FUNCTION: 0x00717210
 Messages::ClassInfo *GUI::GUIBookback::GetClassInfo()
 {
@@ -248,14 +254,8 @@ Messages::ClassInfo *GUI::GUIBookback::GetClassInfo()
 
 // FUNCTION: 0x00717240
 GUI::GUIBookback::GUIBookback(const GUIBookback &other)
-    : GUI::GUIScene(other), attr0C0(other.attr0C0), attr0D0(other.attr0D0)
+    : GUI::GUIScene(other), showContents(other.showContents), showBlack(other.showBlack)
 {
-}
-
-// FUNCTION: 0x007174A0
-SmartData::SmartObject *GUI::GUIBookback::Clone()
-{
-    return new GUIBookback(*this);
 }
 
 // FUNCTION: 0x007172A0 MessageRegistry::RegisterHandler<GUI::GUIBookback,ShowBookContentsMessage,{GUI::GUIBookback::HandleMessage,0}>
@@ -265,6 +265,14 @@ SmartData::SmartObject *GUI::GUIBookback::Clone()
 // FUNCTION: 0x007173A0 MessageRegistry::RegisterHandler<GUI::GUIBookback,HideBookFrontMessage,{GUI::GUIBookback::HandleMessage,0}>
 
 // FUNCTION: 0x00717420 MessageRegistry::RegisterHandler<GUI::GUIBookback,HideBookBackMessage,{GUI::GUIBookback::HandleMessage,0}>
+
+// FUNCTION: 0x007174A0
+SmartData::SmartObject *GUI::GUIBookback::Clone()
+{
+    return new GUIBookback(*this);
+}
+
+// FUNCTION: 0x00717510 GUI::GUIBookback::`scalar deleting destructor'
 
 // FUNCTION: 0x00717530
 void GUI::GUIBookback::RegisterMessageHandlers()
@@ -298,11 +306,11 @@ void GUI::GUIBookback::RegisterClass()
 // FUNCTION: 0x007177F0 MessageFactoryRegistry::RegisterText<HideBookBackMessage>
 
 // FUNCTION: 0x007178B0
-GUI::GUIBookback::GUIBookback() : GUIScene(L"BookBack", L"BookBack", 2, 0, 0), attr0C0(false), attr0D0(false)
+GUI::GUIBookback::GUIBookback() : GUIScene(L"BookBack", L"BookBack", 2, 0, 0), showContents(false), showBlack(false)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIBookback", this);
-    AddNamedMember(L"ShowContents", &attr0C0);
-    AddNamedMember(L"ShowBlack", &attr0D0);
+    AddNamedMember(L"ShowContents", &showContents);
+    AddNamedMember(L"ShowBlack", &showBlack);
     MessageFactoryRegistry::Get()->RegisterText<ShowBookContentsMessage>(L"ShowBookContentsMessage");
     MessageFactoryRegistry::Get()->RegisterText<ShowBookFrontMessage>(L"ShowBookFrontMessage");
     MessageFactoryRegistry::Get()->RegisterText<HideBookFrontMessage>(L"HideBookFrontMessage");

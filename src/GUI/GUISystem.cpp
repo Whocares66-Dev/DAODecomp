@@ -71,17 +71,17 @@ bool GUI::GUISystem::HandleMessage(const ::Messages::Message &message)
 // FUNCTION: 0x00523940
 bool GUI::GUISystem::HandleMessage(const ::GUI::SetCursorMessage &message)
 {
-    SetCursor(const_cast<ECBase::ECString *>(&message.text));
+    SetCursor(message.text);
     return true;
 }
 
 // FUNCTION: 0x00523960
-void GUI::GUISystem::SetCursor(ECBase::ECString *name)
+void GUI::GUISystem::SetCursor(const ECBase::ECString &name)
 {
-    if (*name == L"")
+    if (name == L"")
     {
         EclipseGame *game = EclipseGame::Get();
-        game->platform->SetCursorByName(&defaultCursorName);
+        game->platform->SetCursorByName(defaultCursorName);
         return;
     }
     EclipseGame *game = EclipseGame::Get();

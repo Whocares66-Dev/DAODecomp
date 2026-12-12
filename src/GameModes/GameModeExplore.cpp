@@ -211,11 +211,6 @@ static inline bool IsObjectUsableNow(CCObject *obj)
     return obj->IsUsableNow();
 }
 
-static inline void SetGuiCursor(IGUISystem *gui, const ECBase::ECString &name)
-{
-    gui->SetCursor(const_cast<ECBase::ECString *>(&name));
-}
-
 static __forceinline void DisplayGuiStatus(IGUISystem *gui, ECBase::ECString message, unsigned int colour)
 {
     gui->DisplayStatusMessage(&message, colour);
@@ -1004,7 +999,7 @@ void GameModeExplore::ClearCursorLookTarget()
     {
         cursorLookTarget = -1;
         {
-            SetGuiCursor(g_clientExoApp->guiSystem, L"standard");
+            g_clientExoApp->guiSystem->SetCursor(L"standard");
         }
         CCCreature *c = GetControlledCreature();
         if (c != 0)
@@ -2310,11 +2305,11 @@ void GameModeExplore::UpdateCursorShape(float dt)
     {
         if (g_clientExoApp->GetGameModeController()->cameraController->IsPanDragging())
         {
-            SetGuiCursor(g_clientExoApp->guiSystem, L"panning");
+            g_clientExoApp->guiSystem->SetCursor(L"panning");
         }
         else
         {
-            SetGuiCursor(g_clientExoApp->guiSystem, L"panning1");
+            g_clientExoApp->guiSystem->SetCursor(L"panning1");
         }
         return;
     }
@@ -2324,18 +2319,18 @@ void GameModeExplore::UpdateCursorShape(float dt)
         ClearCursorLookTarget();
         if (g_abilityTargeting.attr.Get())
         {
-            SetGuiCursor(g_clientExoApp->guiSystem, L"standard_targeting");
+            g_clientExoApp->guiSystem->SetCursor(L"standard_targeting");
         }
         else
         {
-            SetGuiCursor(g_clientExoApp->guiSystem, L"");
+            g_clientExoApp->guiSystem->SetCursor(L"");
         }
         return;
     }
     World::RaycastHit *record = cursorHit;
     if (IsActionHeld(0x4b))
     {
-        SetGuiCursor(g_clientExoApp->guiSystem, L"standard_pressed");
+        g_clientExoApp->guiSystem->SetCursor(L"standard_pressed");
         return;
     }
     if (g_abilityTargeting.attr.Get())
@@ -2347,21 +2342,21 @@ void GameModeExplore::UpdateCursorShape(float dt)
             case 0:
                 if (IsActionHeld(0x4a))
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_pressed");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_creature_pressed");
                 }
                 else
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_creature");
                 }
                 break;
             case 1:
                 if (IsActionHeld(0x4a))
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_circle_pressed");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_circle_pressed");
                 }
                 else
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_circle");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_circle");
                 }
                 break;
             case 2:
@@ -2369,22 +2364,22 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 {
                     if (IsActionHeld(0x4a))
                     {
-                        SetGuiCursor(g_clientExoApp->guiSystem, L"target_cone_pressed");
+                        g_clientExoApp->guiSystem->SetCursor(L"target_cone_pressed");
                     }
                     else
                     {
-                        SetGuiCursor(g_clientExoApp->guiSystem, L"target_cone");
+                        g_clientExoApp->guiSystem->SetCursor(L"target_cone");
                     }
                 }
                 else
                 {
                     if (IsActionHeld(0x4a))
                     {
-                        SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_pressed");
+                        g_clientExoApp->guiSystem->SetCursor(L"target_creature_pressed");
                     }
                     else
                     {
-                        SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature");
+                        g_clientExoApp->guiSystem->SetCursor(L"target_creature");
                     }
                 }
                 break;
@@ -2397,21 +2392,21 @@ void GameModeExplore::UpdateCursorShape(float dt)
             case 0:
                 if (IsActionHeld(0x4a))
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_creatureLock_pressed");
                 }
                 else
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_creatureLock");
                 }
                 break;
             case 1:
                 if (IsActionHeld(0x4a))
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_creatureLock_pressed");
                 }
                 else
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_creatureLock");
                 }
                 break;
             case 2:
@@ -2419,22 +2414,22 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 {
                     if (IsActionHeld(0x4a))
                     {
-                        SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
+                        g_clientExoApp->guiSystem->SetCursor(L"target_creatureLock_pressed");
                     }
                     else
                     {
-                        SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock");
+                        g_clientExoApp->guiSystem->SetCursor(L"target_creatureLock");
                     }
                 }
                 else
                 {
                     if (IsActionHeld(0x4a))
                     {
-                        SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
+                        g_clientExoApp->guiSystem->SetCursor(L"target_creatureLock_pressed");
                     }
                     else
                     {
-                        SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock");
+                        g_clientExoApp->guiSystem->SetCursor(L"target_creatureLock");
                     }
                 }
                 break;
@@ -2447,31 +2442,31 @@ void GameModeExplore::UpdateCursorShape(float dt)
             case 0:
                 if (IsActionHeld(0x4a))
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_invalid_pressed");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_creature_invalid_pressed");
                 }
                 else
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_invalid");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_creature_invalid");
                 }
                 break;
             case 1:
                 if (IsActionHeld(0x4a))
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_circle_invalid_pressed");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_circle_invalid_pressed");
                 }
                 else
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_circle_invalid");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_circle_invalid");
                 }
                 break;
             case 2:
                 if (IsActionHeld(0x4a))
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_cone_invalid_pressed");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_cone_invalid_pressed");
                 }
                 else
                 {
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_cone_invalid");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_cone_invalid");
                 }
                 break;
             }
@@ -2513,7 +2508,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
         }
         ECBase::ECString text;
         GetObjectCursorName(object, &text);
-        g_clientExoApp->guiSystem->SetCursor(&text);
+        g_clientExoApp->guiSystem->SetCursor(text);
     }
     else
     {
@@ -2522,11 +2517,11 @@ void GameModeExplore::UpdateCursorShape(float dt)
             ClearCursorLookTarget();
             if (s_movePressed)
             {
-                SetGuiCursor(g_clientExoApp->guiSystem, L"standard_pressed");
+                g_clientExoApp->guiSystem->SetCursor(L"standard_pressed");
             }
             else
             {
-                SetGuiCursor(g_clientExoApp->guiSystem, L"standard");
+                g_clientExoApp->guiSystem->SetCursor(L"standard");
             }
         }
         else
@@ -2537,19 +2532,19 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 switch (g_abilityTargeting.shape)
                 {
                 case 0:
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_invalid");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_creature_invalid");
                     break;
                 case 1:
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_circle_invalid");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_circle_invalid");
                     break;
                 case 2:
-                    SetGuiCursor(g_clientExoApp->guiSystem, L"target_cone_invalid");
+                    g_clientExoApp->guiSystem->SetCursor(L"target_cone_invalid");
                     break;
                 }
             }
             else
             {
-                SetGuiCursor(g_clientExoApp->guiSystem, L"invalid_move");
+                g_clientExoApp->guiSystem->SetCursor(L"invalid_move");
             }
         }
     }
@@ -2872,7 +2867,7 @@ void GameModeExplore::EndTargeting()
 {
     g_abilityTargeting.ResetAbilityTargeting();
     UpdateAim();
-    SetGuiCursor(g_clientExoApp->guiSystem, L"standard");
+    g_clientExoApp->guiSystem->SetCursor(L"standard");
 }
 
 // FUNCTION: 0x00711480

@@ -4,6 +4,11 @@
 #include <ECBase/ECDynArray.h>
 #include <new>
 
+namespace Core
+{
+template <class T> class ListQueue;
+}
+
 struct ChunkRecord8
 {
     unsigned int a;
@@ -17,6 +22,7 @@ template <class T> class ChunkPool
     ~ChunkPool();
     bool Grow(unsigned int count);
     __declspec(noalias) void Release(T **value);
+    void ReleaseQueue(Core::ListQueue<T *> *queue);
     void ReleaseAll();
     T *Acquire();
     T *AcquireAndInit();
@@ -125,6 +131,15 @@ template <class T> void ChunkPool<T>::Release(T **value)
     records[idx] = records[usedCount];
     records[usedCount] = *value;
     *value = 0;
+}
+
+template <class T> void ChunkPool<T>::ReleaseQueue(Core::ListQueue<T *> *queue)
+{
+    while (queue->size() != 0)
+    {
+        T *item = queue->PopFront();
+        Release(&item);
+    }
 }
 
 template <class T> void ChunkPool<T>::ReleaseAll()

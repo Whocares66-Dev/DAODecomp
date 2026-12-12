@@ -1765,7 +1765,7 @@ address	name	where	decompiled
 0x004518E0	Renderer::ShadowMaps::BlurPartition	cpp	yes
 0x00451910	Renderer::ShadowMaps::BindBackbuffer	cpp	yes
 0x00451930	Renderer::ShadowMaps::ReleaseCommander	cpp	yes
-0x00451960	Vector3::UnitX	cpp	yes
+0x00451960	Vector3f::UnitX	cpp	yes
 0x00451990	Vector3::Magnitude	cpp	yes
 0x004519D0	Math::Vector4f::Distance	cpp	yes
 0x00451A30	Vector3::Normalized	cpp	yes
@@ -3188,7 +3188,7 @@ address	name	where	decompiled
 0x004CFD90	ECResMan::DirectorySource::Reindex	cpp	yes
 0x004CFDD0	ECResMan::DirectorySource::Empty	cpp	yes
 0x004D0030	ECBase::ECHashMap<ECBase::ECString*,Resource*>::Insert	cpp	yes
-0x004D0060	ECResMan::TypeList::AddUnique	cpp	yes
+0x004D0060	ECBase::ECDynArray<const ECBase::ECString>::FindOrAppend	cpp	yes
 0x004D00C0	ECResMan::DirectorySource::CreateLoose	cpp	yes
 0x004D0150	ECResMan::DirectorySource::CreateTree	cpp	yes
 0x004D01E0	ECResMan::DirectorySource::Add	cpp	yes

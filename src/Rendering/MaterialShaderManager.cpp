@@ -18,14 +18,6 @@ typedef ECBase::ECDynArray<PixelShaderPointer> PixelShaderArray;
 
 extern const unsigned int DAT_00AF046C;
 
-template <> inline __declspec(noinline) void ECBase::ECDynArray<VertexShaderPointer>::RemoveAt(unsigned int index)
-{
-    if (index < size())
-    {
-        erase(begin() + index, begin() + index + 1);
-    }
-}
-
 bool g_forceSimplePixelShader;
 
 ECBase::ECString Graphics::MaterialShaderManager::s_vertexShaderExtension(L".fxo");
@@ -109,14 +101,7 @@ static inline const Resources &ResourceReference(const Resources &resource)
     return resource;
 }
 
-// FUNCTION: 0x004FD940
-template <> inline __declspec(noinline) void ECBase::ECDynArray<PixelShaderPointer>::RemoveAt(unsigned int index)
-{
-    if (index < size())
-    {
-        erase(begin() + index, begin() + index + 1);
-    }
-}
+// FUNCTION: 0x004FD940 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> >::RemoveAt
 
 // FUNCTION: 0x004FDA20
 void Graphics::MaterialShaderManager::PurgeReleased()
@@ -250,7 +235,7 @@ void Graphics::MaterialShaderManager::ReloadPixelShaders()
         PixelShaderPointer &shader = pixelShaders[i];
         if (shader.IsValid())
         {
-            __declspec(align(8)) PixelShaderPointer reloaded = LoadPixelShader(*shader.Get()->GetName(), &shader);
+            LoadPixelShader(*shader.Get()->GetName(), &shader);
         }
     }
 }
@@ -264,7 +249,7 @@ void Graphics::MaterialShaderManager::ReloadVertexShaders()
         VertexShaderPointer &shader = vertexShaders[i];
         if (shader.IsValid())
         {
-            __declspec(align(8)) VertexShaderPointer reloaded = LoadVertexShader(*shader.Get()->GetName(), &shader);
+            LoadVertexShader(*shader.Get()->GetName(), &shader);
         }
     }
 }

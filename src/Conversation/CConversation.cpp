@@ -51,12 +51,12 @@ extern const unsigned int DAT_00AF046C;
 
 // The engine takes mutable pointers to temporary strings. Keep each implicit
 // conversion alive for the entire call.
-static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &value)
+static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
 {
     return const_cast<ECBase::ECString *>(&value);
 }
 
-static __forceinline GameModeDialog *GetDialogMode(GameModeController *controller)
+static inline GameModeDialog *GetDialogMode(GameModeController *controller)
 {
     return static_cast<GameModeDialog *>(controller->modes[ScriptConst::GM_DIALOG]);
 }
@@ -67,7 +67,7 @@ static inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned 
         v.push_back(value);
 }
 
-static __forceinline unsigned char ReadLineAmbient(ConversationFile *dlg, int line)
+static inline unsigned char ReadLineAmbient(ConversationFile *dlg, int line)
 {
     unsigned char defaultValue = 0;
     Gff4::StructReader out1;
@@ -76,13 +76,13 @@ static __forceinline unsigned char ReadLineAmbient(ConversationFile *dlg, int li
     return reader->ReadByte(field, &defaultValue);
 }
 
-static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
+static inline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
 {
     Gff4::GenericRef ref = {value->image, value->imageSize, value->a, static_cast<unsigned short>(value->typeIndex)};
     ref.GetStructReader(&reader);
 }
 
-static __forceinline void FormatLineId(unsigned int id, ECBase::ECString &name)
+static inline void FormatLineId(unsigned int id, ECBase::ECString &name)
 {
     ECBase::ECString::Format(&name, L"StringID_%d.___", id);
 }
@@ -655,13 +655,13 @@ unsigned int ConversationFile::GetLineActiveCount(unsigned int line)
     return 0;
 }
 
-static __forceinline const wchar_t *ReadActiveKey(Gff4::StructReader &entry, const wchar_t **defaultValue)
+static inline const wchar_t *ReadActiveKey(Gff4::StructReader &entry, const wchar_t **defaultValue)
 {
     Gff4::Field *field = FindField(entry, Gff4::FieldId::ConversationKeyTag);
     return entry.ReadStringPtr(field, defaultValue);
 }
 
-static __forceinline unsigned int ReadActiveValue(Gff4::StructReader &entry, unsigned int *defaultValue)
+static inline unsigned int ReadActiveValue(Gff4::StructReader &entry, unsigned int *defaultValue)
 {
     Gff4::Field *field = FindField(entry, Gff4::FieldId::ConversationValueTag);
     return entry.ReadDword(field, defaultValue);
@@ -1126,8 +1126,7 @@ Conversation::~Conversation()
 // The list starts with a count followed by pairs of type and data offset words.
 static const unsigned int kLineEntryWords = sizeof(Gff4::GenericListEntry) / sizeof(unsigned int);
 
-static __forceinline Gff4::GenericRef MakeLineRef(Gff4::FileHeader *image, unsigned size, unsigned offset,
-                                                  unsigned type)
+static inline Gff4::GenericRef MakeLineRef(Gff4::FileHeader *image, unsigned size, unsigned offset, unsigned type)
 {
     Gff4::GenericRef ref;
     ref.imageSize = size;
@@ -1402,7 +1401,7 @@ void Conversation::AddParticipant(unsigned int objectId)
     }
 }
 
-static __forceinline const unsigned int *Children(ConversationFile &image, unsigned int line)
+static inline const unsigned int *Children(ConversationFile &image, unsigned int line)
 {
     Gff4::StructReader parent;
     Gff4::StructReader *reader = image.GetLine(&parent, line);
@@ -1412,7 +1411,7 @@ static __forceinline const unsigned int *Children(ConversationFile &image, unsig
     return Gff4::StructReader::ListPointer::EntriesAt<unsigned int>(data, list.offset);
 }
 
-static __forceinline unsigned int LineValue(ConversationFile &image, unsigned int line, unsigned int id)
+static inline unsigned int LineValue(ConversationFile &image, unsigned int line, unsigned int id)
 {
     Gff4::StructReader reader;
     Gff4::GenericRef value;
@@ -1898,7 +1897,7 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject *object)
             }
         }
         anim->SetPosition(&object->position);
-        anim->SetFacingFromDirection(reinterpret_cast<Vector3 *>(&object->orientation), true);
+        anim->SetFacingFromDirection(&object->orientation, true);
     }
     if (creature != 0)
     {

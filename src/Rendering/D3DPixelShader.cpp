@@ -120,18 +120,18 @@ void D3DDriver::D3DPixelShader::OnDeviceReset(IDirect3DDevice9 *device)
     {
         this->device = device;
         lost = false;
-        device->CreatePixelShader(static_cast<const DWORD *>(bytecodeCopy), &d3dResource);
+        device->CreatePixelShader(bytecodeCopy, &d3dResource);
     }
 }
 
 // FUNCTION: 0x00871430
-int D3DDriver::D3DPixelShader::GetParameterRegister(const D3DPixelShader *param)
+int D3DDriver::D3DPixelShader::GetParameterRegister(const ShaderParameter *param)
 {
     if (param == 0)
     {
         return -1;
     }
-    return (int)param->device;
+    return param->registerIndex;
 }
 
 // FUNCTION: 0x00871450
@@ -150,7 +150,8 @@ void D3DDriver::D3DPixelShader::SetBoolConstant(ShaderParameter *param, const vo
 {
     if (param != 0 && param->kind == 3)
     {
-        stateCache->device->SetPixelShaderConstantB(param->registerIndex, static_cast<const BOOL *>(data), size >> 2);
+        stateCache->device->SetPixelShaderConstantB(param->registerIndex, static_cast<const BOOL *>(data),
+                                                    size / sizeof(BOOL));
     }
 }
 
@@ -164,7 +165,7 @@ ECBase::ECDynArray<D3DDriver::ShaderConstant> *D3DDriver::D3DPixelShader::GetCon
 // FUNCTION: 0x008714F0
 void D3DDriver::D3DPixelShader::SetParameterBool(ShaderParameter *parameter, bool value)
 {
-    SetBoolConstant(parameter, &value, 1u);
+    SetBoolConstant(parameter, &value, sizeof(value));
 }
 
 // FUNCTION: 0x00871510 std::_Copy_opt<D3DDriver::ShaderMember *,D3DDriver::ShaderMember *>
@@ -228,7 +229,7 @@ void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, const voi
 // FUNCTION: 0x00871880
 void D3DDriver::D3DPixelShader::SetParameterScalar(ShaderParameter *parameter, const float *b)
 {
-    this->SetFloatConstant(parameter, b, 4u);
+    SetFloatConstant(parameter, b, sizeof(*b));
 }
 
 // FUNCTION: 0x008718A0
@@ -254,13 +255,13 @@ void D3DDriver::D3DPixelShader::SetParameterData(ShaderParameter *param, const v
 // FUNCTION: 0x00871900
 void D3DDriver::D3DPixelShader::SetParameterVector(ShaderParameter *parameter, const float *data)
 {
-    SetFloatConstant(parameter, data, 0x10u);
+    SetFloatConstant(parameter, data, 4 * sizeof(*data));
 }
 
 // FUNCTION: 0x00871920
 void D3DDriver::D3DPixelShader::SetParameterMatrix(ShaderParameter *parameter, const float *param2)
 {
-    SetFloatConstant(parameter, param2, 0x40u);
+    SetFloatConstant(parameter, param2, 16 * sizeof(*param2));
 }
 
 // FUNCTION: 0x00871940 std::vector<D3DDriver::ShaderMember>::erase
@@ -350,7 +351,7 @@ D3DDriver::D3DPixelShader::~D3DPixelShader()
     }
     if (bytecodeCopy != 0)
     {
-        operator delete(bytecodeCopy);
+        ::operator delete(bytecodeCopy);
         bytecodeCopy = 0;
     }
 }
@@ -418,7 +419,7 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9
 
     d3dResource->GetFunction(0, &size);
 
-    void *copy = ::operator new(size);
+    DWORD *copy = static_cast<DWORD *>(::operator new(size));
     memcpy(copy, bytecode, size);
     bytecodeCopy = copy;
 }
@@ -444,7 +445,7 @@ int Graphics::PixelShader::vf04()
 // folded in the exe with D3DPixelShader::SetParameterVector (0x00871900)
 void D3DDriver::D3DPixelShader::SetParameterVector2(ShaderParameter *parameter, const float *data)
 {
-    SetFloatConstant(parameter, data, 0x10u);
+    SetFloatConstant(parameter, data, 4 * sizeof(*data));
 }
 
 // FUNCTION: 0x008740A0

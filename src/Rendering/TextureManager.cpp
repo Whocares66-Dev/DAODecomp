@@ -37,8 +37,6 @@
 #include "Resources.h"
 #include "CClientExoApp.h"
 
-template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
-
 extern unsigned int g_streamingThreadId;
 
 namespace TexManager

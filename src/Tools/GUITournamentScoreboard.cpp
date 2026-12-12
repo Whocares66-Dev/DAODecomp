@@ -44,9 +44,9 @@ GUI::TournamentScoreboardEntry::TournamentScoreboardEntry() : name(ECBase::ECStr
 // FUNCTION: 0x0072BA80 SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
 
 // FUNCTION: 0x0072BAA0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *> >::GetValue
-// FUNCTION: 0x0072BB00 std::vector<?>::operator=
+// FUNCTION: 0x0072BB00 std::vector<GUI::TournamentScoreboardEntry *>::operator=
 
-// FUNCTION: 0x0072BC30 ECBase::ECDynArray<?>::operator=
+// FUNCTION: 0x0072BC30 ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>::operator=
 
 template <>
 inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *> >::InternalStorage(

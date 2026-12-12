@@ -37,7 +37,6 @@ class ECString : public PoolString
     using BaseString::append;
     using BaseString::find;
     using BaseString::replace;
-    using BaseString::rfind;
 
     // Out-of-line append overloads proven in the exe:
     // 0x004C36A0 = append(right, 0, npos); 0x004C36C0 maps null to s_emptyChars,
@@ -51,9 +50,7 @@ class ECString : public PoolString
     size_type find(wchar_t ch, size_type offset) const;            // 0x004C1000
     BaseString &replace(size_type offset, size_type count,
                         const ECString &value); // 0x004C2F70
-    unsigned rfind(const wchar_t *text);        // 0x004C1030
-    // Non-const so it is preferred over inherited rfind(wchar_t, size_type =
-    // npos) const on non-const strings.
+    unsigned rfind(const wchar_t *text) const;  // 0x004C1030
     unsigned rfind(wchar_t ch); // 0x004C1070
     // The two-argument find_*_of: ECString's own, out of line in its object right after rfind (callers keep the
     // string's address escaped across them; the stock in-class members would inline).

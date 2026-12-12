@@ -95,8 +95,8 @@ class Journal : public SmartData::SmartObject
     static unsigned int DefineSaveStruct(Gff4::RootedFile *file);
     void SetActivePlot(const ECBase::ECString &plotResRef); // 0x006F4080
     void AddCodexEntry(int groupId, const ECBase::ECString &entryName,
-                       const TlkString &text); // 0x006F4150
-    void UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, const TlkString *text, bool updated, bool notify,
+                       const LocString &text); // 0x006F4150
+    void UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, const LocString *text, bool updated, bool notify,
                           bool uber);             // 0x006F42D0
     void AddPlotGiver(unsigned int objectId);     // 0x006F4640
     void RemovePlotGiver(unsigned int objectId);  // 0x006F4680

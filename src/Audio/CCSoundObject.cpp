@@ -398,7 +398,7 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
                 return;
             }
             d.v = _mm_sub_ps(listener.v, lastListenerPosition.simd);
-            dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(d));
+            dist = Vector3::Magnitude(d);
             float four = 4.0f;
             if (positionUpdateTimer >= (double)s_placedRearmSeconds || dist > four)
             {

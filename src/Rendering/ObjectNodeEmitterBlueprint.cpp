@@ -13,6 +13,8 @@
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "GraphicsStructures/TriangleIndices16.h"
 
+extern template void std::vector<ECBase::ECDynArray<unsigned int> >::resize(size_type); // 0x0053B720
+
 // FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
 template <>
 __declspec(selectany) GraphicsStructures::TriangleIndices16
@@ -475,18 +477,6 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
     bindMatrix = *Math::Matrix4x4f::GetIdentity();
     bindInverseMatrix = *Math::Matrix4x4f::GetIdentity();
     memset(&flags130, 0, 3);
-}
-
-template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
-{
-    int index = IndexOf(value);
-    if (index != -1)
-    {
-        return index;
-    }
-    int result = this->RawFirst() == 0 ? 0 : (this->RawLast() - this->RawFirst());
-    this->push_back(value);
-    return result;
 }
 
 namespace GraphicsStructures

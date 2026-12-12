@@ -5,7 +5,7 @@
 #include <vector>
 #include <stddef.h>
 #include "GraphicsStructures/ClothAttachment.h"
-template <> ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray(unsigned int);
+
 namespace Physics
 {
 class MemoryStream;

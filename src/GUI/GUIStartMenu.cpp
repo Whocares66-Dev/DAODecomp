@@ -7,10 +7,7 @@
 namespace GUI
 {
 Messages::ClassInfo GUIStartMenu::s_classInfo = {-1, 0};
-} // namespace GUI
 
-namespace GUI
-{
 // FUNCTION: 0x0072E6C0
 void GUIStartMenu::Close()
 {
@@ -29,9 +26,20 @@ GUIStartMenu::~GUIStartMenu()
 
 // FUNCTION: 0x0072E780 [thunk]:GUI::GUIStartMenu::`vector deleting destructor'
 
-// FUNCTION: 0x0072E790 GUI::GUIStartMenu::GetClassInfo
+// FUNCTION: 0x0072E790
+Messages::ClassInfo *GUIStartMenu::GetClassInfo()
+{
+    return StaticClassInfo();
+}
 
-// FUNCTION: 0x0072E7C0 GUI::GUIStartMenu::RegisterClass
+// FUNCTION: 0x0072E7C0
+void GUIStartMenu::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1 && GUIScene::StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+    }
+}
 
 // FUNCTION: 0x0072E800
 GUIStartMenu::GUIStartMenu(const GUIStartMenu &other) : GUIScene(other), data(other.data)

@@ -37,7 +37,9 @@ template <class T> unsigned int TemplateShaderParam<T>::GetValueSize()
     return sizeof(T);
 }
 
-template <class T> bool TemplateShaderParam<T>::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block, GraphicsDriver *driver)
+template <class T>
+bool TemplateShaderParam<T>::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block,
+                                   GraphicsDriver *driver)
 {
     return true;
 }
@@ -47,7 +49,7 @@ template <class T> bool TemplateShaderParam<T>::Apply(VertexShader *vs, PixelSha
 namespace
 {
 inline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
-                             const unsigned short &count, const void *data, unsigned int bytes)
+                      const unsigned short &count, const void *data, unsigned int bytes)
 {
     memcpy(Graphics::MaterialPass::s_parameterPoolBlock + block->parameterOffset + (offset << 4), data,
            bytes < static_cast<unsigned int>(count << 4) ? bytes : static_cast<unsigned int>(count << 4));
@@ -61,12 +63,9 @@ MaterialParam::~MaterialParam()
 {
 }
 
-} // namespace Graphics
-
-namespace Graphics
-{
 // FUNCTION: 0x0050F7E0
-bool MaterialTextureParam::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block, GraphicsDriver *driver)
+bool MaterialTextureParam::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block,
+                                 GraphicsDriver *driver)
 {
     if (texture != 0)
     {
@@ -98,7 +97,7 @@ void Graphics::MaterialParam::GetMemoryFootprint(int *own, int *children)
 {
     *own = 0;
     *children = 0;
-    *own = *own + 0x24;
+    *own += sizeof(*this);
 }
 
 // FUNCTION: 0x0050F870
@@ -109,7 +108,7 @@ void MaterialTextureParam::GetMemoryFootprint(int *own, int *children)
     *own = 0;
     *children = 0;
     MaterialParam::GetMemoryFootprint(&baseOwn, &baseChildren);
-    *own += baseOwn + static_cast<int>(sizeof(MaterialTextureParam));
+    *own += baseOwn + sizeof(*this);
     *children += baseChildren;
 }
 
@@ -118,29 +117,28 @@ void MaterialTextureParam::GetMemoryFootprint(int *own, int *children)
 // FUNCTION: 0x0050F8B0
 void Graphics::MaterialTextureParamRef::GetMemoryFootprint(int *own, int *children)
 {
-    int baseFirst;
-    int baseSecond;
-    int *o = own;
-    int *c = children;
-    *o = 0;
-    *c = 0;
-    MaterialParam::GetMemoryFootprint(&baseFirst, &baseSecond);
-    *o += 0x4c + baseFirst;
-    *c += baseSecond;
+    int baseSize;
+    int baseChildren;
+    *own = 0;
+    *children = 0;
+    MaterialParam::GetMemoryFootprint(&baseSize, &baseChildren);
+    *own += baseSize + sizeof(*this);
+    *children += baseChildren;
 }
 
 // FUNCTION: 0x0050F8F0
 void MaterialTextureParam::SetValue(const void *data, unsigned int bytes, MaterialParameterBlock *pass)
 {
     typedef Multithreading::SynchSafePointer<Texture> TexturePointer;
-    texture = static_cast<TexturePointer *>(const_cast<void *>(data))->Get();
+    texture = static_cast<const TexturePointer *>(data)->Get();
 }
 
 } // namespace Graphics
 
 // From src/Rendering/0x0050F910_Graphics_MaterialParamRef_Apply.cpp
 // FUNCTION: 0x0050F910
-bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block, GraphicsDriver *driver)
+bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block,
+                                       GraphicsDriver *driver)
 {
     if (this->data != 0)
     {
@@ -149,7 +147,8 @@ bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, Materi
         default:
             if (this->vertexShaderHandle != 0)
             {
-                driver->SetShaderParameterData(vs, this->vertexShaderHandle, const_cast<void *>(this->data), this->size);
+                driver->SetShaderParameterData(vs, this->vertexShaderHandle, const_cast<void *>(this->data),
+                                               this->size);
             }
             if (this->pixelShaderHandle != 0)
             {
@@ -189,18 +188,18 @@ namespace Graphics
 // FUNCTION: 0x0050FA20
 Graphics::MaterialParam::MaterialParam(int kind)
 {
-    unsigned short ff = 0xffff;
-    nameId = (short)ff;
-    s10 = ff;
-    vertexRegister = ff;
+    const unsigned short invalidRegister = 0xffff;
+    nameId = ~0u;
+    s10 = invalidRegister;
+    vertexRegister = invalidRegister;
     vertexShaderHandle = 0;
     pixelShaderHandle = 0;
     vertexRegisterCount = 0;
     pixelRegisterCount = 0;
     flag1C = 0;
     flag = 0;
-    s16 = ff;
-    pixelRegister = ff;
+    s16 = invalidRegister;
+    pixelRegister = invalidRegister;
     usage = kind;
 }
 
@@ -249,28 +248,25 @@ void *Graphics::MaterialTextureParamRef::GetValueReference()
 
 namespace Graphics
 {
-// FUNCTION: 0x0050FA80
-template <> TemplateShaderParam<float>::TemplateShaderParam(const ECBase::ECString *name, int usage) : MaterialParam(usage)
+// FUNCTION: 0x0050FA80 Graphics::TemplateShaderParam<float>::TemplateShaderParam
+template <class T>
+TemplateShaderParam<T>::TemplateShaderParam(const ECBase::ECString *name, int usage) : MaterialParam(usage)
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
     SetName(name);
 }
 
-// From
-// src/Rendering/0x0050FAF0_Graphics_TemplateShaderParam_GetMemoryFootprint.cpp
-// FUNCTION: 0x0050FAF0
-template <> void Graphics::TemplateShaderParam<float>::GetMemoryFootprint(int *own, int *children)
+// FUNCTION: 0x0050FAF0 Graphics::TemplateShaderParam<float>::GetMemoryFootprint
+template <class T> void TemplateShaderParam<T>::GetMemoryFootprint(int *own, int *children)
 {
-    int baseFirst;
-    int baseSecond;
-    int *pOwn = own;
-    int *pChildren = children;
+    int baseSize;
+    int baseChildren;
     *own = 0;
     *children = 0;
-    ((Graphics::MaterialParam *)this)->Graphics::MaterialParam::GetMemoryFootprint(&baseFirst, &baseSecond);
-    *pOwn += baseFirst + 0x30;
-    *pChildren += baseSecond;
+    MaterialParam::GetMemoryFootprint(&baseSize, &baseChildren);
+    *own += baseSize + sizeof(*this);
+    *children += baseChildren;
 }
 
 } // namespace Graphics
@@ -290,8 +286,8 @@ void Graphics::MaterialParameterBlock::WriteParameter(MaterialParam *parameter, 
 
 namespace Graphics
 {
-// FUNCTION: 0x0050FBB0
-template <> TemplateShaderParam<float>::~TemplateShaderParam()
+// FUNCTION: 0x0050FBB0 Graphics::TemplateShaderParam<float>::~TemplateShaderParam
+template <class T> TemplateShaderParam<T>::~TemplateShaderParam()
 {
 }
 
@@ -302,33 +298,11 @@ template <> TemplateShaderParam<float>::~TemplateShaderParam()
 // FUNCTION: 0x0050FBC0
 void Graphics::MaterialParameterBlock::WriteFloatParameter(MaterialParam *param, const void *src)
 {
-    WriteParameter(param, src, 4);
+    WriteParameter(param, src, sizeof(float));
 }
 
-namespace Graphics
-{
-// FUNCTION: 0x0050FBE0
-template <>
-TemplateShaderParam<Math::Matrix4x4f>::TemplateShaderParam(const ECBase::ECString *name, int usage) : MaterialParam(usage)
-{
-    unkAfterValue0 = 0;
-    unkAfterValue4 = 0;
-    SetName(name);
-}
-
-// FUNCTION: 0x0050FC50
-template <> void TemplateShaderParam<Math::Matrix4x4f>::GetMemoryFootprint(int *own, int *children)
-{
-    int baseSize;
-    int baseChildren;
-    *own = 0;
-    *children = 0;
-    MaterialParam::GetMemoryFootprint(&baseSize, &baseChildren);
-    *own += baseSize + 0x80;
-    *children += baseChildren;
-}
-
-} // namespace Graphics
+// FUNCTION: 0x0050FBE0 Graphics::TemplateShaderParam<Math::Matrix4x4f>::TemplateShaderParam
+// FUNCTION: 0x0050FC50 Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetMemoryFootprint
 
 // FUNCTION: 0x0050FC90
 ECBase::ECDynArray<Graphics::MaterialPass *> *Graphics::MaterialTechnique::GetPasses()
@@ -338,31 +312,23 @@ ECBase::ECDynArray<Graphics::MaterialPass *> *Graphics::MaterialTechnique::GetPa
 
 namespace Graphics
 {
-// From src/Rendering/0x0050FCA0_Graphics_TemplateShaderParam_GetValueSize.cpp
-// FUNCTION: 0x0050FCA0
-template <> unsigned int Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize()
-{
-    return sizeof(Math::Matrix4x4f);
-}
+// FUNCTION: 0x0050FCA0 Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize
 
 // FUNCTION: 0x0050FCB0
-template <> void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
+template <>
+void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
 {
-    MaterialParameterBlock *parameters = static_cast<MaterialParameterBlock *>(block);
     if (flag1C != 0)
     {
         Math::Matrix4x4f transposed;
         const_cast<Math::Matrix4x4f *>(static_cast<const Math::Matrix4x4f *>(data))->Transpose(&transposed);
-        parameters->WriteParameter(this, &transposed, sizeof(transposed));
+        block->WriteParameter(this, &transposed, sizeof(transposed));
         return;
     }
-    parameters->WriteParameter(this, const_cast<void *>(data), sizeof(Math::Matrix4x4f));
+    block->WriteParameter(this, data, sizeof(Math::Matrix4x4f));
 }
 
-// FUNCTION: 0x0050FD00
-template <> TemplateShaderParam<Math::Matrix4x4f>::~TemplateShaderParam()
-{
-}
+// FUNCTION: 0x0050FD00 Graphics::TemplateShaderParam<Math::Matrix4x4f>::~TemplateShaderParam
 
 // FUNCTION: 0x0050FD10
 template <>
@@ -374,51 +340,11 @@ TemplateShaderParam<Math::Vector4f>::TemplateShaderParam(const ECBase::ECString 
     SetName(name);
 }
 
-// From
-// src/Rendering/0x0050FD90_Graphics_TemplateShaderParam_GetMemoryFootprint.cpp
-// FUNCTION: 0x0050FD90
-template <> void Graphics::TemplateShaderParam<Math::Vector4f>::GetMemoryFootprint(int *own, int *children)
-{
-    int baseFirst;
-    int baseSecond;
-    int *pOwn = own;
-    int *pChildren = children;
-    *own = 0;
-    *children = 0;
-    ((Graphics::MaterialParam *)this)->Graphics::MaterialParam::GetMemoryFootprint(&baseFirst, &baseSecond);
-    *pOwn += baseFirst + 0x50;
-    *pChildren += baseSecond;
-}
-
-// FUNCTION: 0x0050FDD0
-template <> TemplateShaderParam<Math::Vector4f>::~TemplateShaderParam()
-{
-}
-
-// FUNCTION: 0x0050FDE0
-template <> TemplateShaderParam<Math::Color4f>::TemplateShaderParam(const ECBase::ECString *name, int usage) : MaterialParam(usage)
-{
-    unkAfterValue0 = 0;
-    unkAfterValue4 = 0;
-    SetName(name);
-}
-
-// FUNCTION: 0x0050FE60
-template <> void TemplateShaderParam<Math::Color4f>::GetMemoryFootprint(int *own, int *children)
-{
-    int baseSize;
-    int baseChildren;
-    *own = 0;
-    *children = 0;
-    MaterialParam::GetMemoryFootprint(&baseSize, &baseChildren);
-    *own += baseSize + sizeof(*this);
-    *children += baseChildren;
-}
-
-// FUNCTION: 0x0050FEA0
-template <> TemplateShaderParam<Math::Color4f>::~TemplateShaderParam()
-{
-}
+// FUNCTION: 0x0050FD90 Graphics::TemplateShaderParam<Math::Vector4f>::GetMemoryFootprint
+// FUNCTION: 0x0050FDD0 Graphics::TemplateShaderParam<Math::Vector4f>::~TemplateShaderParam
+// FUNCTION: 0x0050FDE0 Graphics::TemplateShaderParam<Math::Color4f>::TemplateShaderParam
+// FUNCTION: 0x0050FE60 Graphics::TemplateShaderParam<Math::Color4f>::GetMemoryFootprint
+// FUNCTION: 0x0050FEA0 Graphics::TemplateShaderParam<Math::Color4f>::~TemplateShaderParam
 
 } // namespace Graphics
 
@@ -427,7 +353,7 @@ template <> TemplateShaderParam<Math::Color4f>::~TemplateShaderParam()
 // FUNCTION: 0x0050FEB0
 void Graphics::MaterialParameterBlock::WriteVector4Parameter(MaterialParam *param, const void *data)
 {
-    WriteParameter(param, data, 0x10);
+    WriteParameter(param, data, sizeof(Math::Vector4f));
 }
 
 namespace Graphics
@@ -439,13 +365,15 @@ template <> void TemplateShaderParam<float>::SetValue(const void *data, unsigned
 }
 
 // FUNCTION: 0x0050FF70
-template <> void TemplateShaderParam<Math::Vector4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
+template <>
+void TemplateShaderParam<Math::Vector4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
 {
     block->WriteVector4Parameter(this, data);
 }
 
 // folded in the exe with Graphics::TemplateShaderParam<Math::Vector4f>::SetValue (0x0050FF70)
-template <> void TemplateShaderParam<Math::Color4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
+template <>
+void TemplateShaderParam<Math::Color4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
 {
     block->WriteVector4Parameter(this, data);
 }
@@ -468,18 +396,6 @@ template <> int TemplateShaderParam<Math::Matrix4x4f>::GetType()
     return 5;
 }
 
-// folded in the exe with 0x00A11390
-template <> void *TemplateShaderParam<float>::GetValueAddress()
-{
-    return &value;
-}
-
-// folded in the exe with 0x00A11390
-template <> void *TemplateShaderParam<Math::Color4f>::GetValueAddress()
-{
-    return &value;
-}
-
 } // namespace Graphics
 
 // From src/Rendering/0x0050FF90_Graphics_MaterialParamRef_MaterialParamRef.cpp
@@ -499,17 +415,7 @@ void Graphics::MaterialParamRef::SetValue(const void *data, unsigned size, Mater
     this->size = size;
 }
 
-namespace Graphics
-{
-// From src/Rendering/0x00510020_Graphics_TemplateShaderParam_Apply.cpp
-// FUNCTION: 0x00510020
-template <> bool Graphics::TemplateShaderParam<float>::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block,
-                                                                    GraphicsDriver *driver)
-{
-    return true;
-}
-
-} // namespace Graphics
+// FUNCTION: 0x00510020 Graphics::TemplateShaderParam<float>::Apply
 
 // From
 // src/Rendering/0x00510030_Graphics_MaterialParamVector4Array_MaterialParamVector4Array.cpp
@@ -522,24 +428,24 @@ Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const ECBase::ECS
 // From
 // src/Rendering/0x00510090_Graphics_MaterialParamVector4ArrayRef_SetValue.cpp
 // FUNCTION: 0x00510090
-void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size, MaterialParameterBlock *block)
+void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size,
+                                                      MaterialParameterBlock *block)
 {
     block->WriteParameter(this, data, size);
 }
 
 namespace Graphics
 {
-// FUNCTION: 0x005100B0
-template <> MaterialParam *TemplateShaderParam<float>::Create(const ECBase::ECString *name)
+// FUNCTION: 0x005100B0 Graphics::TemplateShaderParam<float>::Create
+template <class T> MaterialParam *TemplateShaderParam<T>::Create(const ECBase::ECString *name)
 {
-    return new TemplateShaderParam<float>(name, 0);
+    return new TemplateShaderParam<T>(name, 0);
 }
 
-// FUNCTION: 0x00510120
-template <> MaterialParam *TemplateShaderParam<Math::Vector4f>::Create(const ECBase::ECString *name)
-{
-    return new TemplateShaderParam<Math::Vector4f>(name, 0);
-}
+template MaterialParam *TemplateShaderParam<float>::Create(const ECBase::ECString *);
+
+// FUNCTION: 0x00510120 Graphics::TemplateShaderParam<Math::Vector4f>::Create
+template MaterialParam *TemplateShaderParam<Math::Vector4f>::Create(const ECBase::ECString *);
 
 } // namespace Graphics
 
@@ -569,7 +475,8 @@ int Graphics::MaterialParamVector4Array::GetType()
 }
 
 // folded in the exe with Graphics::TemplateShaderParam<float>::Apply (0x00510020)
-bool Graphics::MaterialParamVector4Array::Apply(VertexShader *, PixelShader *, MaterialParameterBlock *block, GraphicsDriver *)
+bool Graphics::MaterialParamVector4Array::Apply(VertexShader *, PixelShader *, MaterialParameterBlock *block,
+                                                GraphicsDriver *)
 {
     return true;
 }
@@ -582,20 +489,15 @@ void Graphics::MaterialParamVector4Array::SetValue(const void *data, unsigned in
 
 namespace Graphics
 {
-// FUNCTION: 0x00510270
-template <> MaterialParam *TemplateShaderParam<Math::Color4f>::Create(const ECBase::ECString *name)
-{
-    return new TemplateShaderParam<Math::Color4f>(name, 0);
-}
+// FUNCTION: 0x00510270 Graphics::TemplateShaderParam<Math::Color4f>::Create
+template MaterialParam *TemplateShaderParam<Math::Color4f>::Create(const ECBase::ECString *);
 
-// FUNCTION: 0x005102E0
-template <> MaterialParam *TemplateShaderParam<Math::Matrix4x4f>::Create(const ECBase::ECString *name)
-{
-    return new TemplateShaderParam<Math::Matrix4x4f>(name, 0);
-}
+// FUNCTION: 0x005102E0 Graphics::TemplateShaderParam<Math::Matrix4x4f>::Create
+template MaterialParam *TemplateShaderParam<Math::Matrix4x4f>::Create(const ECBase::ECString *);
 
 // the exe folds this trivial body with bytes b001c21000cc (0x00510020)
-bool Graphics::MaterialParamVector4ArrayRef::Apply(VertexShader *, PixelShader *, MaterialParameterBlock *block, GraphicsDriver *)
+bool Graphics::MaterialParamVector4ArrayRef::Apply(VertexShader *, PixelShader *, MaterialParameterBlock *block,
+                                                   GraphicsDriver *)
 {
     return 1;
 }
@@ -624,51 +526,31 @@ template <class T> void TemplateShaderParamRef<T>::vf2C(T *value)
     ref = value;
 }
 
-// FUNCTION: 0x005103C0
-template <> void TemplateShaderParamRef<float>::GetMemoryFootprint(int *own, int *children)
+// FUNCTION: 0x005103C0 Graphics::TemplateShaderParamRef<float>::GetMemoryFootprint
+template <class T> void TemplateShaderParamRef<T>::GetMemoryFootprint(int *own, int *children)
 {
     int baseSize;
     int baseChildren;
     *own = 0;
     *children = 0;
     MaterialParam::GetMemoryFootprint(&baseSize, &baseChildren);
-    *own += baseSize + 0x34;
+    *own += baseSize + sizeof(*this);
     *children += baseChildren;
 }
 
-// FUNCTION: 0x00510400
-template <> void TemplateShaderParamRef<Math::Vector4f>::vf2C(Math::Vector4f *value)
+// FUNCTION: 0x00510400 Graphics::TemplateShaderParamRef<Math::Vector4f>::vf2C
+// FUNCTION: 0x00510410 Graphics::TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint
+// FUNCTION: 0x005104B0 Graphics::TemplateShaderParamRef<float>::Create
+template <class T> TemplateShaderParamRef<T> *TemplateShaderParamRef<T>::Create(const ECBase::ECString *name)
 {
-    ref = value;
+    return new TemplateShaderParamRef<T>(name);
 }
 
-// FUNCTION: 0x00510410
-template <> void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int *own, int *children)
-{
-    int baseSize;
-    int baseChildren;
-    *own = 0;
-    *children = 0;
-    MaterialParam::GetMemoryFootprint(&baseSize, &baseChildren);
-    *own += baseSize + 0x60;
-    *children += baseChildren;
-}
+template TemplateShaderParamRef<float> *TemplateShaderParamRef<float>::Create(const ECBase::ECString *);
 
-} // namespace Graphics
-
-namespace Graphics
-{
-// FUNCTION: 0x005104B0
-template <> TemplateShaderParamRef<float> *TemplateShaderParamRef<float>::Create(const ECBase::ECString *name)
-{
-    return new TemplateShaderParamRef<float>(name);
-}
-
-// FUNCTION: 0x00510530
-template <> TemplateShaderParamRef<Math::Vector4f> *TemplateShaderParamRef<Math::Vector4f>::Create(const ECBase::ECString *name)
-{
-    return new TemplateShaderParamRef<Math::Vector4f>(name);
-}
+// FUNCTION: 0x00510530 Graphics::TemplateShaderParamRef<Math::Vector4f>::Create
+template TemplateShaderParamRef<Math::Vector4f> *TemplateShaderParamRef<Math::Vector4f>::Create(
+    const ECBase::ECString *);
 
 // FUNCTION: 0x005105B0
 inline unsigned short MaterialTextureParam::GetSamplerIndex()

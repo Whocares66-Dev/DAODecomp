@@ -35393,15 +35393,8 @@ GUI::GUIAchievementUnlocked	0x148	4	Resources	iconRes	6	4	src/GUI/0x00707460_GUI
 GUI::GUIAchievementUnlocked	0x14C	4	bool	loaded	4	3	src/GUI/0x00707460_GUI_GUIAchievementUnlocked_Close.cpp	own
 GUI::GUIArmyControl::ClassNode	0x0	4	int	unk0	1	0	src/GUI/0x0072B2E0_GUI_GUIArmyControl_GetClassInfo.cpp	used
 GUI::GUIArmyControl::ClassNode	0x4	4	void*	parent	1	1	src/GUI/0x0072B2E0_GUI_GUIArmyControl_GetClassInfo.cpp	used
-GUI::GUIBookback	0xC0	20	SmartData::Attribute<bool>	attr0C0	4	3	src/GUI/0x007169D0_GUI_GUIBookback_OnShow.cpp	own
-GUI::GUIBookback	0xC0	16	SmartData::Attribute<bool>	attr0C0	2	2	src/GUI/0x00717240_GUI_GUIBookback_GUIBookback_constGUIBookback.cpp	own
-GUI::GUIBookback	0xC0	16	?	attr0C0	1	0	src/GUI/0x00717150_GUI_GUIBookback_GUIBookback.cpp	own
-GUI::GUIBookback	0xD0	16	SmartData::Attribute<bool>	attr0D0	2	2	src/GUI/0x00717240_GUI_GUIBookback_GUIBookback_constGUIBookback.cpp	own
-GUI::GUIBookback	0xD0	4	SmartData::AttributeBool	attr0D0	1	1	src/GUI/0x00716A00_GUI_GUIBookback_SetShowBlack.cpp	own
-GUI::GUIBookback	0xD0	16	?	attr0D0	1	0	src/GUI/0x00717150_GUI_GUIBookback_GUIBookback.cpp	own
-GUI::GUIBookback	0xD4	20	SmartData::Attribute<bool>	attr0D0	3	0	src/GUI/0x00716A20_GUI_GUIBookback_SetShowContents.cpp	own
-GUI::GUIBookbackClassInfo	0x0	4	int	id	1	1	src/GUI/0x00717560_GUI_GUIBookback_RegisterClass.cpp	used
-GUI::GUIBookbackClassInfo	0x4	4	void*	parent	1	1	src/GUI/0x00717560_GUI_GUIBookback_RegisterClass.cpp	used
+GUI::GUIBookback	0xC0	16	SmartData::Attribute<bool>	showContents	1	1	src/GUI/GUIBookback.cpp	own
+GUI::GUIBookback	0xD0	16	SmartData::Attribute<bool>	showBlack	1	1	src/GUI/GUIBookback.cpp	own
 GUI::GUIChampionshipScoreboard	0xC0	28	?	GUIChampionshipScoreboard_data	1	1	src/GUI/0x0072C890_GUI_GUIChampionshipScoreboard_GUIChampionshipScoreboard.cpp	own
 GUI::GUIChampionshipScoreboard	0xC0	4	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIChampionshipScoreboard_data	1	1	src/GUI/0x0072CC30_GUI_GUIChampionshipScoreboard_GUIChampionshipScoreboard.cpp	own
 GUI::GUIChampionshipScoreboard	0xC0	4	SmartData::Attribute<ECBase::ECDynArray<ChampionshipScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIChampionshipScoreboard_data	1	1	src/GUI/0x0072CCB0_GUI_GUIChampionshipScoreboard_GUIChampionshipScoreboard.cpp	own
@@ -35764,8 +35757,6 @@ GUI::GUIMain	0xC0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLo
 GUI::GUIMain	0xC0	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIMain_data	1	0	src/GUI/0x00733270_GUI_GUIMain_Clone.cpp	own
 GUI::GUIMain::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x00733200_GUI_GUIMain_GetClassInfo.cpp	used
 GUI::GUIMain::ClassNode	0x4	4	void*	parent	2	2	src/GUI/0x00733200_GUI_GUIMain_GetClassInfo.cpp	used
-GUI::GUIMainMenu::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072E0E0_GUI_GUIMainMenu_GetClassInfo.cpp	used
-GUI::GUIMainMenu::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x0072E0E0_GUI_GUIMainMenu_GetClassInfo.cpp	used
 GUI::GUIMap	0xC0	1	bool	maskActive	4	3	src/GUI/0x0072F040_GUI_GUIMap_StampBrush.cpp	own
 GUI::GUIMap	0xC0	4	bool	maskActive	2	2	src/GUI/0x0072F4F0_GUI_GUIMap_GUIMap_constGUIMap.cpp	own
 GUI::GUIMap	0xC4	4	float	brushScale	4	4	src/GUI/0x0072F030_GUI_GUIMap_SetBrushScale.cpp	own
@@ -36275,9 +36266,7 @@ GUI::GUISkills::ClassNode	0x4	4	void*	parent	3	1	src/GUI/0x0072FB10_GUI_GUISkill
 GUI::GUISpellsTalents	0x74	4	Source74	s74	1	1	src/GUI/0x0072FF10_GUI_GUISpellsTalents_OnShow.cpp	own
 GUI::GUISpellsTalents::ClassNode	0x0	4	int	unk0	3	1	src/GUI/0x0072FE30_GUI_GUISpellsTalents_GUISpellsTalents.cpp	used
 GUI::GUISpellsTalents::ClassNode	0x4	4	void*	parent	3	0	src/GUI/0x0072FE30_GUI_GUISpellsTalents_GUISpellsTalents.cpp	used
-GUI::GUIStartMenu	0xC0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data	4	2	src/GUI/0x0072E6E0_GUI_GUIStartMenu_GUIStartMenu.cpp	own
-GUI::GUIStartMenu::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072E790_GUI_GUIStartMenu_GetClassInfo.cpp	used
-GUI::GUIStartMenu::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x0072E790_GUI_GUIStartMenu_GetClassInfo.cpp	used
+GUI::GUIStartMenu	0xC0	40	SmartData::Attribute<ECBase::ECString>	data	1	1	src/GUI/GUIStartMenu.cpp	own
 GUI::GUIStore	0xC0	4	SmartData::Attribute	attr	3	3	src/GUI/0x00729980_GUI_GUIStore_HandleMessage_PartyBackpackChangedMessage.cpp	own
 GUI::GUIStore	0xC0	16	SmartData::Attribute	attr	2	2	src/GUI/0x007296B0_GUI_GUIStore_OnShow.cpp	own
 GUI::GUIStore	0xC0	16	SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr	2	1	src/GUI/0x00729570_GUI_GUIStore_GUIStore.cpp	own

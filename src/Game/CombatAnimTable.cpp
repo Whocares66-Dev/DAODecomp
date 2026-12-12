@@ -27,15 +27,14 @@ static inline RowList *const &LookupRows(RowMap &rows, const int &key)
 // FUNCTION: 0x00A3A260
 int CombatAnimTable::GetColumnBitWidth(unsigned int columnId, C2DASource *gdaTable)
 {
-    unsigned int bits = 0;
+    int bits = 0;
     for (int row = 0; row < gdaTable->vf14(); ++row)
     {
         int value;
         if (gdaTable->GetIntByRowId(row, columnId, &value))
             bits |= value;
     }
-    int signedBits = (int)bits;
-    return (int)(log((double)signedBits) / log(2.0)) + 1;
+    return static_cast<int>(log(static_cast<double>(bits)) / log(2.0)) + 1;
 }
 
 // FUNCTION: 0x00A3A2E0
@@ -52,6 +51,7 @@ unsigned int CombatAnimTable::PackKey(unsigned int first, unsigned int second, u
     return first << (secondBits + thirdBits) | second << thirdBits | third;
 }
 
+// FUNCTION: 0x00A3A370 std::advance<std::_Vector_const_iterator<int>,int>
 // FUNCTION: 0x00A3A3B0
 unsigned int CombatAnimTable::PackBitList(ECBase::ECDynArray<int> *values, ECBase::ECDynArray<int> *widths,
                                           int totalBits)
@@ -80,12 +80,12 @@ unsigned int CombatAnimTable::PackKeyFromLists(ECBase::ECDynArray<int> *firstVal
 unsigned int CombatAnimTable::PickRandomRow(int key)
 {
     ECBase::ECDynArray<int> *list = rowsByKey.FindValue(key);
-    int count;
-    if (list == 0 || list->RawFirst() == 0 || (unsigned int)(count = list->RawLast() - list->RawFirst()) < 1)
+    unsigned int count;
+    if (list == 0 || (count = list->size()) < 1)
         return 0;
     unsigned int index = 0;
-    if ((unsigned int)count > 1)
-        index = (unsigned int)rand() % (unsigned int)count;
+    if (count > 1)
+        index = static_cast<unsigned int>(rand()) % count;
     return (*list)[index];
 }
 
@@ -96,8 +96,13 @@ unsigned int CombatAnimTable::PickRandomAnimation(ECBase::ECDynArray<int> *first
     return PickRandomRow(PackKeyFromLists(firstValues, secondValues, thirdValues));
 }
 
+// FUNCTION: 0x00A3A540 std::_Tree<std::_Tmap_traits<unsigned int,std::pair<unsigned int,unsigned int> > >::_Insert
+// FUNCTION: 0x00A3A740 std::vector<int>::_Insert<std::_Vector_const_iterator<int> >
+// FUNCTION: 0x00A3A980 std::_Tree<std::_Tmap_traits<unsigned int,std::pair<unsigned int,unsigned int> > >::insert
+// FUNCTION: 0x00A3AA40 std::_Tree<std::_Tmap_traits<unsigned int,std::pair<unsigned int,unsigned int> > >::insert
 // FUNCTION: 0x00A3AC00 ECBase::ECDynArray<int>::append
 
+// FUNCTION: 0x00A3AC90 std::map<unsigned int,std::pair<unsigned int,unsigned int> >::operator[]
 // FUNCTION: 0x00A3AD20
 void CombatAnimTable::SplitKey(unsigned int key, ECBase::ECDynArray<int> *widths, int totalBits,
                                ECBase::ECDynArray<int> *outValues)
@@ -140,21 +145,19 @@ bool CombatAnimTable::ReadRowColumns(unsigned int row, ECBase::ECDynArray<int> *
 }
 
 // FUNCTION: 0x00A3AFE0
-unsigned int CombatAnimTable::PickNonRepeating(int key, unsigned int attackerId)
+unsigned int CombatAnimPicker::PickNonRepeating(int key, unsigned int attackerId)
 {
     ECBase::ECDynArray<int> *list = rowsByKey.FindValue(key);
     if (list == 0 || list->Count() < 1)
         return 0;
-    Map<unsigned int, std::pair<unsigned int, unsigned int> > *picks =
-        &static_cast<CombatAnimPicker *>(this)->lastPickByAttacker;
-    std::pair<unsigned int, unsigned int> prev = picks->GetOrDefault(attackerId);
+    std::pair<unsigned int, unsigned int> prev = lastPickByAttacker.GetOrDefault(attackerId);
     unsigned int prevIndex = prev.first;
     unsigned int prevKey = prev.second;
     unsigned int index = 0;
     unsigned int count = list->Count();
     if (count > 1)
     {
-        if (prevKey == (unsigned int)key)
+        if (prevKey == static_cast<unsigned int>(key))
         {
             unsigned int step = 1;
             if (count > 2)
@@ -164,9 +167,9 @@ unsigned int CombatAnimTable::PickNonRepeating(int key, unsigned int attackerId)
         else
         {
             index = rand() % count;
-            prevKey = (unsigned int)key;
+            prevKey = static_cast<unsigned int>(key);
         }
-        std::pair<unsigned int, unsigned int> &p = picks->entries[attackerId];
+        std::pair<unsigned int, unsigned int> &p = lastPickByAttacker.entries[attackerId];
         p.first = index;
         p.second = prevKey;
     }
@@ -174,8 +177,9 @@ unsigned int CombatAnimTable::PickNonRepeating(int key, unsigned int attackerId)
 }
 
 // FUNCTION: 0x00A3B0D0
-unsigned int CombatAnimTable::PickAnimation(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues, ECBase::ECDynArray<int> *thirdValues,
-                                            unsigned int attackerId)
+unsigned int CombatAnimPicker::PickAnimation(ECBase::ECDynArray<int> *firstValues,
+                                             ECBase::ECDynArray<int> *secondValues,
+                                             ECBase::ECDynArray<int> *thirdValues, unsigned int attackerId)
 {
     return PickNonRepeating(PackKeyFromLists(firstValues, secondValues, thirdValues), attackerId);
 }
@@ -201,13 +205,9 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
     if (!table)
         return;
 
-    ECBase::ECDynArray<int> *firstIds = firstColumns;
-    ECBase::ECDynArray<int> *secondIds = secondColumns;
-    ECBase::ECDynArray<int> *thirdIds = thirdColumns;
-
-    ComputeColumnWidths(firstIds, &firstWidths, &firstBits, table);
-    ComputeColumnWidths(secondIds, &secondWidths, &secondBits, table);
-    ComputeColumnWidths(thirdIds, &thirdWidths, &thirdBits, table);
+    ComputeColumnWidths(firstColumns, &firstWidths, &firstBits, table);
+    ComputeColumnWidths(secondColumns, &secondWidths, &secondBits, table);
+    ComputeColumnWidths(thirdColumns, &thirdWidths, &thirdBits, table);
 
     unsigned int requiredSecond, requiredThird;
     // Group source rows by the requirements encoded in their columns.
@@ -220,21 +220,20 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
             {
                 {
                     RowList firstValues(0), secondValues(0), thirdValues(0);
-                    bool rowReadable = ReadRowColumns(row, firstIds, &firstValues, table);
-                    rowReadable &= ReadRowColumns(row, secondIds, &secondValues, table);
-                    rowReadable &= ReadRowColumns(row, thirdIds, &thirdValues, table);
+                    bool rowReadable = ReadRowColumns(row, firstColumns, &firstValues, table);
+                    rowReadable &= ReadRowColumns(row, secondColumns, &secondValues, table);
+                    rowReadable &= ReadRowColumns(row, thirdColumns, &thirdValues, table);
                     if (rowReadable)
                     {
                         unsigned int firstMask = PackBitList(&firstValues, &firstWidths, firstBits);
                         unsigned int secondMask = PackBitList(&secondValues, &secondWidths, secondBits);
                         unsigned int thirdMask = PackBitList(&thirdValues, &thirdWidths, thirdBits);
-                        int packedKey = (int)PackKey(firstMask, secondMask, thirdMask);
-                        int lookupKey = packedKey;
-                        if (!rowsByRequirement.FindValue(lookupKey))
+                        int packedKey = static_cast<int>(PackKey(firstMask, secondMask, thirdMask));
+                        if (!rowsByRequirement.FindValue(packedKey))
                         {
                             rowsByRequirement.entries.insert(std::pair<int, RowList *>(packedKey, new RowList(0)));
                         }
-                        RowList *rows = rowsByRequirement.FindValue(lookupKey);
+                        RowList *rows = rowsByRequirement.FindValue(packedKey);
                         rows->push_back(row);
                     }
                 }

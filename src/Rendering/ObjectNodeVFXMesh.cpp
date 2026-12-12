@@ -299,7 +299,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     Math::AABB box;
     Math::Point4f result;
     GetBounds(&sphere, &box);
-    const Math::Matrix4x4f &matrix = *static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    const Math::Matrix4x4f &matrix = *GetWorldMatrix();
     Math::Vector4f input(sphere.center.x, sphere.center.y, sphere.center.z, 1.0f);
     Math::Vector4f output;
     Math::Vector4f *p = Math::Matrix4x4f::MultiplyVector4(&output, matrix, input);
@@ -320,7 +320,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     {
         Math::Matrix4x4f m;
         Math::Matrix4x4f transposed;
-        m = *static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+        m = *GetWorldMatrix();
         Math::Matrix4x4f values = *m.Transpose(&transposed);
         obj->setObjectToCellMatrix(values.m);
     }
@@ -547,7 +547,7 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     Math::Vector4f out;
 
     GetBounds(&sphere, &box);
-    const Math::Matrix4x4f &m = *static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    const Math::Matrix4x4f &m = *GetWorldMatrix();
     Math::Vector4f *p = Math::Matrix4x4f::MultiplyVector4(
         &out, m, Math::Vector4f(sphere.center.x, sphere.center.y, sphere.center.z, 1.0f));
     res.Math::Vector4f::operator=(*p);

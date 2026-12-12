@@ -6,23 +6,7 @@
 #include "GraphicsStructures/ObjectNodeSnaptoPointBlueprint.h"
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
 #include "GraphicsStructures/ObjectNodeSnaptoPoint.h"
-#include "GraphicsStructures/ObjectNodeBlueprint.h"
-#include "GraphicsStructures/Object.h"
-#include "Math/VectorUA4f.h"
 #include <new>
-#include "GUI/HeadPreset.h"
-#include "Graphics/Batch.h"
-#include "GraphicsStructures/Morph.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
-#include "Math/Matrix4x4f.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Quaternion.h"
-#include "GraphicsStructures/ModelExport.h"
-
-template <> inline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
-{
-}
 
 // FUNCTION: 0x005B0560
 int GraphicsStructures::ObjectNodeUsePoint::GetKind()
@@ -33,7 +17,7 @@ int GraphicsStructures::ObjectNodeUsePoint::GetKind()
 // FUNCTION: 0x005B0580
 unsigned GraphicsStructures::ObjectNodeUsePointBlueprint::GetNodeSize()
 {
-    return 384;
+    return sizeof(ObjectNodeUsePoint);
 }
 
 // FUNCTION: 0x005B0590
@@ -53,23 +37,19 @@ void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int *a,
 // From
 // src/Rendering/0x005B05D0_GraphicsStructures_ObjectNodeUsePoint_ObjectNodeUsePoint.cpp
 // FUNCTION: 0x005B05D0
-void *GraphicsStructures::ObjectNodeUsePoint::Create(void *where, void *owner, void *blueprint)
+GraphicsStructures::ObjectNodeUsePoint *GraphicsStructures::ObjectNodeUsePoint::Create(void *where, Object *owner,
+                                                                                       ObjectNodeBlueprint *blueprint)
 {
-    void *result = 0;
-    void *p = where;
-    result = new (where) GraphicsStructures::ObjectNodeUsePoint(owner, blueprint);
-    return result;
+    return new (where) ObjectNodeUsePoint(owner, blueprint);
 }
 
 // From
 // src/Rendering/0x005B0650_GraphicsStructures_ObjectNodeSnaptoPoint_ObjectNodeSnaptoPoint.cpp
 // FUNCTION: 0x005B0650
-void *GraphicsStructures::ObjectNodeSnaptoPoint::Create(void *where, void *owner, void *blueprint)
+GraphicsStructures::ObjectNodeSnaptoPoint *GraphicsStructures::ObjectNodeSnaptoPoint::Create(
+    void *where, Object *owner, ObjectNodeBlueprint *blueprint)
 {
-    void *result = 0;
-    void *p = where;
-    result = new (where) GraphicsStructures::ObjectNodeSnaptoPoint(owner, blueprint);
-    return result;
+    return new (where) ObjectNodeSnaptoPoint(owner, blueprint);
 }
 
 // FUNCTION: 0x005B0720
@@ -78,8 +58,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint:
                                                                                              Object *b,
                                                                                              ObjectBlueprint *c, Graphics::GraphicsDriver *d)
 {
-    ObjectNode *node = static_cast<ObjectNode *>(ObjectNodeUsePoint::Create(*arenaCursor, owner, this));
-    *arenaCursor += 0x180;
+    ObjectNode *node = ObjectNodeUsePoint::Create(*arenaCursor, owner, this);
+    *arenaCursor += sizeof(ObjectNodeUsePoint);
     InitNode(owner, a, node, d);
     node->instantiated = 1;
     unsigned count = children.size();
@@ -104,7 +84,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint:
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeSnaptoPointBlueprint::Instantiate(
     char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
 {
-    ObjectNode *node = static_cast<ObjectNode *>(ObjectNodeSnaptoPoint::Create(*cursor, owner, this));
+    ObjectNode *node = ObjectNodeSnaptoPoint::Create(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeSnaptoPoint);
     InitNode(owner, auxiliary, node, readerWord);
     node->instantiated = true;
@@ -127,28 +107,22 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeSnaptoPointBluepri
 }
 
 // Overrides with the same code as a sibling class's (the linker folded each pair).
-namespace GraphicsStructures
-{
-using namespace Graphics;
 void GraphicsStructures::ObjectNodeSnaptoPoint::GetMemoryFootprint(int *size, int *shared)
 {
     int baseFirst;
     int baseSecond;
-    int *puVar1 = size;
-    int *puVar2 = shared;
-    *puVar1 = 0;
-    *puVar2 = 0;
-    *puVar1 += 0x180;
+    *size = 0;
+    *shared = 0;
+    *size += sizeof(ObjectNodeSnaptoPoint);
     ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
-    *puVar1 += baseFirst;
-    *puVar2 += baseSecond;
+    *size += baseFirst;
+    *shared += baseSecond;
 }
 
-} // namespace GraphicsStructures
 // the exe folds this trivial body with bytes b880010000c3 (0x005B0580)
 unsigned int GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetNodeSize()
 {
-    return 384;
+    return sizeof(ObjectNodeSnaptoPoint);
 }
 
 // folded in the exe with GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint (0x005B0590)

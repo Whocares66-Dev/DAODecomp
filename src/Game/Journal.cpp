@@ -1360,7 +1360,7 @@ void Journal::AddPlayerConversationLine(unsigned int line_strref)
 }
 
 // FUNCTION: 0x006F2810
-CodexEntry::CodexEntry(const ECBase::ECString &rr, const TlkString &nm)
+CodexEntry::CodexEntry(const ECBase::ECString &rr, const LocString &nm)
     : resRef(rr), name(nm), index(0), locked(true), updated(false),
       descriptions(ECBase::ECDynArray<SmartData::Attribute<TlkString> >(0))
 {
@@ -1380,7 +1380,7 @@ CodexEntry::CodexEntry(const ECBase::ECString &rr, const TlkString &nm)
 // FUNCTION: 0x006F2C30 CodexEntry::`scalar deleting destructor'
 
 // FUNCTION: 0x006F2C50
-void CodexEntry::SetDescription(unsigned int index, const TlkString &text, bool markUpdated)
+void CodexEntry::SetDescription(unsigned int index, const LocString &text, bool markUpdated)
 {
     ECBase::ECDynArray<SmartData::Attribute<TlkString> > *array = descriptions.GetValueAddress();
     if (array->InlineSize() <= index)
@@ -1572,7 +1572,7 @@ static __forceinline void AppendCodexEntry(
 }
 
 // FUNCTION: 0x006F4150
-void Journal::AddCodexEntry(int groupId, const ECBase::ECString &entryName, const TlkString &text)
+void Journal::AddCodexEntry(int groupId, const ECBase::ECString &entryName, const LocString &text)
 {
     ECBase::ECDynArray<CodexGroup *> *groups = codexGroups.GetValueAddress();
     for (unsigned int i = 0; i < groups->size(); ++i)
@@ -1591,11 +1591,11 @@ void Journal::AddCodexEntry(int groupId, const ECBase::ECString &entryName, cons
 }
 
 // FUNCTION: 0x006F42D0
-void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, const TlkString *text, bool updated,
+void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, const LocString *text, bool updated,
                                bool notify, bool uber)
 {
     ECBase::ECString *entryResRef = resref;
-    const TlkString *description = text;
+    const LocString *description = text;
     ECBase::ECDynArray<CodexGroup *> *list = codexGroups.GetValueAddress();
     for (unsigned int i = 0; i < list->size(); i++)
     {

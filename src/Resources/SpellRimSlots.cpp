@@ -164,18 +164,7 @@ static inline const ECBase::ECString &RimKey(const WStringMap<int> &m, const WSt
     return i.valid ? i.it->first : m.name;
 }
 
-template <> void ECBase::ECDynArray<KeyedEntryList::Entry>::Clear(bool release)
-{
-    if (release)
-    {
-        clear();
-        std::vector<KeyedEntryList::Entry>().swap(*this);
-    }
-    else if (InlineSize() != 0)
-    {
-        resize(0);
-    }
-}
+// FUNCTION: 0x00706B10 ECBase::ECDynArray<KeyedEntryList::Entry>::Clear
 
 namespace SpellRimSlots
 {
@@ -199,7 +188,7 @@ void __cdecl ReleaseAll()
     {
         if (g_rimRefCounts.Value(it) > 0)
         {
-            ECResMan::Manager()->ReleaseRim(*((&RimKey(g_rimRefCounts, it))));
+            ECResMan::Manager()->ReleaseRim(RimKey(g_rimRefCounts, it));
         }
         g_rimRefCounts.Next(it);
     }

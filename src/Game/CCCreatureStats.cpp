@@ -141,9 +141,6 @@ static inline C2DASource *FindAbilityTable(GdaStore *s)
 
 extern AppearanceCache g_appearanceCache;
 
-template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
-    unsigned int);
-
 typedef std::list<CooldownEntry *>::iterator EntryIterator;
 
 typedef ECBase::ECList<CooldownEntry *>::Cursor ListCursor;

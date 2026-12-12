@@ -9,14 +9,6 @@
 
 const wchar_t *g_iniUnassigned = L"(UNASSIGNED)"; // 0x00BF4890
 
-// The folded body behind several -1 returns (originating from std::basic_streambuf<char>::underflow in this TU);
-// MaterialStateBuilderXML2::EndElement also calls it for the cleared sampler id.
-// FUNCTION: 0x004E13D0
-int __cdecl FUN_004E13D0()
-{
-    return -1;
-}
-
 // FUNCTION: 0x004E1BF0
 bool IniFile::ReadIniString(ECBase::ECString &out, const ECBase::ECString &file, const ECBase::ECString &section,
                             const ECBase::ECString &key)

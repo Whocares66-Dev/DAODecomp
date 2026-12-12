@@ -355,8 +355,7 @@ bool ECFileAccess::JPGFileAccess::ReadExif()
 // FUNCTION: 0x004E3700
 ECFileAccess::JPGFileAccess::JPGFileAccess(const ECBase::ECString &path, unsigned int access, unsigned int disposition,
                                            int accessHint)
-    : FileAccess(const_cast<ECBase::ECString &>(path), access, disposition, accessHint), isDragonAgeImage(0),
-      imageText(ECBase::ECString())
+    : FileAccess(path, access, disposition, accessHint), isDragonAgeImage(0), imageText(ECBase::ECString())
 {
     name = path;
     ReadExif();

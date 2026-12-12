@@ -48,22 +48,14 @@ int InputModeGroup::BarsInput(const int *key)
 // FUNCTION: 0x0088EDE0
 bool InputModes::AllowsInput(const int *input)
 {
-    volatile bool found = false;
+    bool found = false;
     unsigned i = 0;
     InputModeGroup **slot = slots;
     for (; i < 3; ++i, ++slot)
     {
-        if ((*slot))
+        if (*slot)
         {
-            if (!(const bool &)found)
-            {
-                bool result = (*slot)->AllowsInput(input);
-                found = false;
-                if (result)
-                    found = true;
-            }
-            else
-                found = true;
+            found = found || (*slot)->AllowsInput(input);
             if ((unsigned char)(*slot)->BarsInput(input))
                 return false;
         }
@@ -72,15 +64,7 @@ bool InputModes::AllowsInput(const int *input)
     WStringMap<InputModeGroup *>::Iterator iter;
     for (map.Begin(iter); iter.valid; map.Next(iter))
     {
-        if (!(const bool &)found)
-        {
-            bool result = map.Value(iter)->AllowsInput(input);
-            found = false;
-            if (result)
-                found = true;
-        }
-        else
-            found = true;
+        found = found || map.Value(iter)->AllowsInput(input);
         if ((unsigned char)map.Value(iter)->BarsInput(input))
             return false;
     }
@@ -119,22 +103,14 @@ int InputModeGroup::BarsText(const ECBase::ECString &text)
 // FUNCTION: 0x0088F430
 bool InputModes::AllowsText(const ECBase::ECString &text)
 {
-    volatile bool found = false;
+    bool found = false;
     unsigned i = 0;
     InputModeGroup **slot = slots;
     for (; i < 3; ++i, ++slot)
     {
-        if ((*slot))
+        if (*slot)
         {
-            if (!(const bool &)found)
-            {
-                unsigned char result = (unsigned char)(*slot)->AllowsText(text);
-                found = false;
-                if (result)
-                    found = true;
-            }
-            else
-                found = true;
+            found = found || (unsigned char)(*slot)->AllowsText(text);
             if ((unsigned char)(*slot)->BarsText(text))
                 return false;
         }
@@ -143,15 +119,7 @@ bool InputModes::AllowsText(const ECBase::ECString &text)
     WStringMap<InputModeGroup *>::Iterator iter;
     for (map.Begin(iter); iter.valid; map.Next(iter))
     {
-        if (!(const bool &)found)
-        {
-            unsigned char result = (unsigned char)map.Value(iter)->AllowsText(text);
-            found = false;
-            if (result)
-                found = true;
-        }
-        else
-            found = true;
+        found = found || (unsigned char)map.Value(iter)->AllowsText(text);
         if ((unsigned char)map.Value(iter)->BarsText(text))
             return false;
     }
@@ -307,7 +275,7 @@ InputModeGroup &InputModes::Group(const ECBase::ECString &name)
 
 // From src/Input/0x00890CA0_InputModes_Activate.cpp
 // FUNCTION: 0x00890CA0
-void InputModes::Activate(int *slot, const ECBase::ECString &name)
+void InputModes::Activate(const int *slot, const ECBase::ECString &name)
 {
     GroupByName::Map::iterator groupsEnd = groupByName.map.end();
     if (groupByName.map.find(name) != groupsEnd)
@@ -344,7 +312,7 @@ void InputModes::Push(const ECBase::ECString *name)
 
 // From src/Input/0x00890DB0_InputModes_Deactivate.cpp
 // FUNCTION: 0x00890DB0
-void InputModes::Deactivate(int *slot, const ECBase::ECString &name)
+void InputModes::Deactivate(const int *slot, const ECBase::ECString &name)
 {
     GroupByName::Map::iterator end = groupByName.map.end();
     if (groupByName.map.find(name) != end)

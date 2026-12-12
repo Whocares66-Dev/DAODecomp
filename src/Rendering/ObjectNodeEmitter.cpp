@@ -1,5 +1,5 @@
-// The original object for 0x0053DAB0..0x0053DD70 is uncertain. AgeMapKey.cpp contains the emitter code
-// starting at 0x0053DEF0.
+// The original object for 0x0053DAB0..0x0053DD70 is uncertain. AgeMapKey.cpp also emits the inline
+// members at 0x0053DCF0..0x0053DD30.
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -129,10 +129,6 @@ void GraphicsStructures::ObjectNodeEmitter::FadeIn()
         distanceFadeDirection = 1.0f;
     }
 }
-
-// The header's inline UnitZW, emitted here out of line.
-// FUNCTION: 0x0053DD30 Math::Vector4f::UnitZW
-extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitZW)() = &Math::Vector4f::UnitZW;
 
 // FUNCTION: 0x0053DD70
 void Math::PointUA4f::Saturate()

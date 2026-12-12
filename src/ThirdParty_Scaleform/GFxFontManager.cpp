@@ -443,12 +443,11 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
                 // gets ESI for the search part) and are merged into one call afterwards. The `||` gives each
                 // copy two predecessors, so the copies are merged whole instead of hoisted, which keeps the
                 // exe's argument order.
-                if ((plookupFontName == (const char *)lookupFlags) ||
-                    ((UPInt)psearchInfo == (UPInt)lookupFlags)) // HACK(0x0099F520): phantom compare
+                if (plookupFontName == pfontName || lookupFlags == matchFontFlags) // HACK(0x0099F520): phantom compare
                     Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags,
                           " not found.");
-                else if (((UPInt)g_gfxFontStyleNone == (UPInt)lookupFlags) ||
-                         ((UPInt)g_gfxFontStyleBold == (UPInt)lookupFlags)) // HACK(0x0099F520): phantom compare
+                else if (lookupFlags == 0 ||
+                         lookupFlags == GFxFont::FF_CodePage_Ansi) // HACK(0x0099F520): phantom compare
                     Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags,
                           " not found."); // HACK(0x0099F520): identical copy
                 else                      // HACK(0x0099F520): identical copy

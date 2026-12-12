@@ -146,7 +146,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
             {
                 Math::Vector4f d;
                 d.v = SubtractPosition(targetPosition.v, position.v);
-                float mag = Vector3::Magnitude(*(Vector3 *)&d);
+                float mag = Vector3::Magnitude(d);
                 if (mag > Math::EPSILON)
                 {
                     Math::Vector4f temp;
@@ -227,7 +227,7 @@ void RootMotion::Rebase(Math::Vector4f *a, Math::Vector4f *b)
         clip->GetGobTranslation(clipTimeMs, &v);
         s = translationScale;
         Math::Vector4f buf;
-        Math::Vector4f *r = Quaternion::RotateVector(&buf, &baseOrientation, reinterpret_cast<const Vector3 *>(&v));
+        Math::Vector4f *r = Quaternion::RotateVector(&buf, &baseOrientation, &v);
         Math::Vector4f d;
         d.x = r->x * s;
         d.y = r->y * s;

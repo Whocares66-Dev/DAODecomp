@@ -375,7 +375,7 @@ static __forceinline unsigned PackParticleColor(const Math::PointUA4f &color)
     unsigned red = DAO_FloatToInt(color.x * 255.0);
     unsigned green = DAO_FloatToInt(color.y * 255.0);
     unsigned blue = DAO_FloatToInt(color.z * 255.0);
-    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+    return D3DCOLOR_ARGB(alpha, red, green, blue);
 }
 
 static __forceinline unsigned PackScaledColor(const Math::PointUA4f &color)
@@ -384,7 +384,7 @@ static __forceinline unsigned PackScaledColor(const Math::PointUA4f &color)
     unsigned red = DAO_FloatToInt(color.x);
     unsigned green = DAO_FloatToInt(color.y);
     unsigned blue = DAO_FloatToInt(color.z);
-    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+    return D3DCOLOR_ARGB(alpha, red, green, blue);
 }
 
 static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Vector3f &p, const Math::Float4 &uv,
@@ -405,28 +405,29 @@ static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Vec
     v->colour = color;
 }
 
-static __forceinline float Age(const SpriteParticle &particle)
-{
-    return particle.age;
-}
-
 // A particle's age as a fraction of its life: 0 for one that never dies, 1 for a dead one.
 static __forceinline float PercentLifeElapsed(const SpriteParticle &particle)
 {
-    float zero = 0.0f;
+    const float zero = 0.0f;
     float r;
-    double p;
     if (particle.inverseLife == -1.0f)
         r = zero;
-    else if (particle.age < zero)
-        goto dead;
-    else if ((p = Age(particle) * particle.inverseLife) >= 1.0f)
-    {
-    dead:
-        r = 1.0f;
-    }
     else
-        r = p;
+    {
+        float elapsed;
+        double fraction;
+        if (particle.age < zero)
+            goto dead;
+        elapsed = particle.age;
+        fraction = elapsed * particle.inverseLife;
+        if (fraction >= 1.0f)
+        {
+        dead:
+            r = 1.0f;
+        }
+        else
+            r = static_cast<float>(fraction);
+    }
     return r;
 }
 

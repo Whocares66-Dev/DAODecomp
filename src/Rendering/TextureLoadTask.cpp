@@ -18,10 +18,6 @@
 #include "SmartData/Attribute.h"
 #include <new>
 
-namespace Multithreading
-{
-}
-
 template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
     ECBase::ECString, TexManager::TextureLoadTask *,
     ECBase::ECHashParams<ECBase::ECString> >::operator[](const ECBase::ECString &);

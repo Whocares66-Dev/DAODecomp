@@ -1,12 +1,19 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class ShowCraftingGUIMessage : public Messages::GameMessage
 {
   public:
     ShowCraftingGUIMessage() : Messages::GameMessage()
     {
         craftingSkillId = 0;
+    }
+
+    explicit ShowCraftingGUIMessage(int skillId) : Messages::GameMessage(), craftingSkillId(skillId)
+    {
     }
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

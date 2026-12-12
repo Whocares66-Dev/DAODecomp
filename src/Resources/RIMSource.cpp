@@ -21,10 +21,6 @@ extern const unsigned char DAT_00AF0460;
 
 extern ECBase::ECString g_ddsExtension;
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Multithreading { class Task; }
-
 // FUNCTION: 0x004CC0A0
 unsigned int ECResMan::RIMSource::LoadDirectory()
 {
@@ -114,7 +110,7 @@ bool ECResMan::RIMSource::Inflate()
     bool ok = true;
     if (size == 0)
     {
-        ptrE8 = ptrEC;
+        blockData = static_cast<unsigned char *>(packedData);
     }
     else
     {
@@ -131,9 +127,9 @@ bool ECResMan::RIMSource::Inflate()
         }
         if (dest != 0)
         {
-            if (Compression::ZlibUncompress(ptrEC, packedSize, dest, destLength))
+            if (Compression::ZlibUncompress(packedData, packedSize, dest, destLength))
             {
-                ptrE8 = dest;
+                blockData = static_cast<unsigned char *>(dest);
             }
             else
             {
@@ -145,9 +141,9 @@ bool ECResMan::RIMSource::Inflate()
         {
             ok = false;
         }
-        ::operator delete(ptrEC);
+        ::operator delete(packedData);
     }
-    ptrEC = 0;
+    packedData = 0;
     return ok;
 }
 
@@ -321,15 +317,15 @@ void ResourceArray::Fill(Entry *first, Entry *last, Entry *src)
 // FUNCTION: 0x004CC9A0
 ECResMan::RIMSource::~RIMSource()
 {
-    if (ptrE8 != 0)
+    if (blockData != 0)
     {
-        ::operator delete(ptrE8);
-        ptrE8 = 0;
+        ::operator delete(blockData);
+        blockData = 0;
     }
-    if (ptrEC != 0)
+    if (packedData != 0)
     {
-        ::operator delete(ptrEC);
-        ptrEC = 0;
+        ::operator delete(packedData);
+        packedData = 0;
     }
     if (wstrArr != 0)
     {
@@ -510,8 +506,8 @@ ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned 
     word118 = -1;
     ResourceSource::priority = prio;
     flag6a = flg;
-    ptrE8 = 0;
-    ptrEC = 0;
+    blockData = 0;
+    packedData = 0;
     wstrArr = 0;
     continuationTask = 0;
     continuationStatus = 0;
@@ -566,7 +562,7 @@ bool ECResMan::RIMSource::ReadBlock()
     if (unpackedSize > 0)
     {
         ProfileLoadTag(3);
-        ptrEC = ::operator new(packedSize);
+        packedData = ::operator new(packedSize);
         ProfileLoadTag(3);
     }
     else
@@ -576,12 +572,12 @@ bool ECResMan::RIMSource::ReadBlock()
             if (word114 != -1)
             {
                 PoolIdPush(word114);
-                ptrEC = ::operator new(packedSize);
+                packedData = ::operator new(packedSize);
                 PoolIdPop(word114);
             }
             else
             {
-                ptrEC = ::operator new(packedSize);
+                packedData = ::operator new(packedSize);
             }
         }
         else
@@ -589,22 +585,22 @@ bool ECResMan::RIMSource::ReadBlock()
             if (word118 != -1)
             {
                 PoolIdPush(word118);
-                ptrEC = ::operator new(packedSize);
+                packedData = ::operator new(packedSize);
                 PoolIdPop(word118);
             }
             else
             {
-                ptrEC = ::operator new(packedSize);
+                packedData = ::operator new(packedSize);
             }
         }
     }
-    if (ptrEC != 0)
+    if (packedData != 0)
     {
-        unsigned int r = file->Read(ptrEC, packedSize, 1);
+        unsigned int r = file->Read(packedData, packedSize, 1);
         if (r != packedSize)
         {
-            ::operator delete(ptrEC);
-            ptrEC = 0;
+            ::operator delete(packedData);
+            packedData = 0;
             ok = false;
         }
     }
@@ -643,7 +639,7 @@ void ECResMan::RIMSource::LoadTextures()
                             static_cast<TexManager::TextureManager::TexturePtr *>(resource->GetBuffer());
                         if (texture)
                         {
-                            char *data = static_cast<char *>(ptrE8) - blockOffset + resource->offset;
+                            const unsigned char *data = blockData + (resource->offset - blockOffset);
                             TexManager::PreloadTexture(texture, data, resource->length);
                         }
                     }
@@ -651,8 +647,8 @@ void ECResMan::RIMSource::LoadTextures()
                 map.Advance(&it);
             }
         }
-        ::operator delete(ptrE8);
-        ptrE8 = 0;
+        ::operator delete(blockData);
+        blockData = 0;
     }
     Unlock();
 }
@@ -675,7 +671,7 @@ bool ECResMan::RIMSource::AttachBlock()
             Resource *block = blocks[key];
             if (block != 0)
             {
-                block->AttachMemory(static_cast<unsigned char *>(ptrE8) - blockOffset + block->offset, block->length);
+                block->AttachMemory(blockData + (block->offset - blockOffset), block->length);
             }
             else
             {
@@ -754,8 +750,8 @@ int ECResMan::RIMSource::Execute(float dt)
         cleanupBuffer:
             if (word10C & 0x10)
             {
-                ::operator delete(ptrE8);
-                ptrE8 = 0;
+                ::operator delete(blockData);
+                blockData = 0;
             }
         cleanupRest:
             delete[] wstrArr;

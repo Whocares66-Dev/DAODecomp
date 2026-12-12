@@ -25,7 +25,7 @@ class World
     static World *s_instance;
     static World *CreateInstance();
     static void DestroyInstance();
-    bool AddAreaGrid(unsigned int areaId, unsigned int arg2, Gff4::StructReader reader, unsigned int arg7);
+    bool AddAreaGrid(unsigned int areaId, unsigned int gridFlags, Gff4::StructReader reader, const wchar_t *name);
     bool RemoveAreaGrid(int a0);
     bool CanWalkStraight(void *location, void *goal, int flagA, int flagB);
     bool CanWalkStraightInArea(int areaId, float *from, float *to, int flagA, int flagB);
@@ -44,10 +44,7 @@ class World
     bool TriangleClear(int areaId, Math::Vector4f *p0, Math::Vector4f *p1, Math::Vector4f *p2);
     float GetCellHeight(int areaId, const float *position);
     int Step(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr, float timeLimit);
-    union {
-        AreaGridMap *areaGrids;
-        AreaGridMap *p;
-    }; // +0x0
+    AreaGridMap *areaGrids; // +0x0
     Pathfinder pathfinder; // +0x4
     EC::ITimer *timer;     // +0xE0
 };

@@ -674,11 +674,6 @@ void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam, bool isP
 
 extern const unsigned short DAT_00AF02C0;
 
-static inline void SetNamedCursor(Eclipse::PlatformWin32 *window, const ECBase::ECString &name)
-{
-    window->SetCursorByName(&name);
-}
-
 // FUNCTION: 0x00414970
 int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -795,7 +790,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             SetCursor(self->currentCursor);
             self->cursorInside = true;
             DeviceStates::Get()->GetRawInputDevice()->cursorInside = true;
-            SetNamedCursor(self, L"standard");
+            self->SetCursorByName(L"standard");
             TRACKMOUSEEVENT event;
             ZeroMemory(&event, sizeof(event));
             event.cbSize = sizeof(event);
@@ -901,11 +896,11 @@ LRESULT CALLBACK Eclipse::PlatformWin32::WindowProc(HWND hwnd, UINT msg, WPARAM 
 }
 
 // FUNCTION: 0x00415490
-void Eclipse::PlatformWin32::SetCursorByName(const ECBase::ECString *name)
+void Eclipse::PlatformWin32::SetCursorByName(const ECBase::ECString &name)
 {
     if (cursorInside && !cursorHeld)
     {
-        ECBase::ECString local_2c = name->ToLowerAscii();
+        ECBase::ECString local_2c = name.ToLowerAscii();
         char hasCur;
         hasCur = local_2c.Right(4) != L".cur";
         if (hasCur)

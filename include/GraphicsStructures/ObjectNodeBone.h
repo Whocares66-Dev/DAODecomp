@@ -23,8 +23,7 @@ class ObjectNodeBone : public ObjectNode
     }
     // The out-of-line constructor 0x005B0920 takes `this` on the stack with its
     // arguments and permits null (a custom convention; caller pops 12 bytes).
-    static void *ConstructAt(void *where, void *owner,
-                             void *blueprint); // 0x005B0920
+    static ObjectNodeBone *ConstructAt(void *where, Object *owner, ObjectNodeBlueprint *blueprint); // 0x005B0920
     Math::Matrix4x4f bindInverse;              // +0x180
     Math::Matrix4x4f skinMatrix;               // +0x1C0 (the model-space matrix times bindInverse)
 };

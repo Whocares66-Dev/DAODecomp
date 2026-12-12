@@ -91,8 +91,7 @@ template __declspec(noinline) void std::vector<GraphicsStructures::AgeMapKey>::r
 // out of line in the exe (0x0058E290)
 template __declspec(noinline) void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
 template __declspec(noinline) void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
-// The out-of-line PoolString::resize is provided by AnimModelLods.cpp (0x004C3F90).
-extern template void ECBase::PoolString::resize(unsigned);
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 extern const unsigned int DAT_00AF046C;
 
@@ -510,13 +509,6 @@ void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x0058E2D0 ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray
-template <> ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        ECDynArrayResizeDefault(*this, count);
-    }
-}
 
 // FUNCTION: 0x0058E340 std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int)
 // FUNCTION: 0x0058E370 std::vector<GraphicsStructures::ModelExport>::resize(unsigned int)

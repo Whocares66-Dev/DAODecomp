@@ -2282,11 +2282,11 @@ int CCArea::ReadWaypointList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
                                            Gff4::Field *field, const ECBase::ECString &name)
 {
-    unsigned int nameId = (unsigned int)name.c_str();
+    const wchar_t *gridName = name.c_str();
     unsigned int a = self->CGameObject_data.Get();
     unsigned int b = self->CGameObject_data.Get();
     const Gff4::StructReader *s = &reader.GetStructField(field);
-    return world->AddAreaGrid(b, a, *s, nameId);
+    return world->AddAreaGrid(b, a, *s, gridName);
 }
 
 // FUNCTION: 0x0067E0D0
@@ -3614,14 +3614,6 @@ void CCArea::DestroyContents()
         SoundManager *soundManager = SoundManager::Get();
         soundManager->music->SetIntensity(0.0f, 0.0f);
     }
-}
-
-template <> inline __declspec(noinline) void ECBase::ECDynArray<float>::InsertAt(const float &value, unsigned int index)
-{
-    if (index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
 }
 
 inline __declspec(noinline) float __cdecl Vector3::Dot3(const float *a, const float *b)

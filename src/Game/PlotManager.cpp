@@ -182,7 +182,7 @@ LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const
     {
         FileHeader *obj = GetQword_0x0(&local)->data;
         char *base = obj->Data();
-        int offset = descriptor->offset + (int)dataPtr - (int)base;
+        int offset = dataPtr + descriptor->offset - base;
         return LocalisedString::ReadGFF4(base, offset);
     }
     return defaultValue;
@@ -196,6 +196,13 @@ LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const Loc
     return ReadLocalisedString(f, defaultValue);
 }
 
+static inline unsigned int PlotListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
+{
+    unsigned int offset;
+    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
+    return offset;
+}
+
 // FUNCTION: 0x0075C1B0
 Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
 {
@@ -205,7 +212,7 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     Gff4::Field *fd = root.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotPlots);
     Gff4::ListReader list;
     unsigned int off;
-    if (fd == 0 || (off = *(unsigned int *)(root.dataPtr + fd->offset)) == 0xffffffff)
+    if (fd == 0 || (off = PlotListOffset(root, *fd)) == 0xffffffff)
     {
         list.listAddress = 0;
         list.image = 0;
@@ -632,9 +639,8 @@ static inline unsigned int PlotCount(Plots &plots)
     Gff4::Field *field = root.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotPlots);
     if (!field)
         return 0;
-    int offset;
-    memcpy(&offset, root.dataPtr + field->offset, sizeof(offset));
-    if (offset == -1)
+    unsigned int offset = PlotListOffset(root, *field);
+    if (offset == 0xffffffff)
         return 0;
     const Gff4::FileHeader *image = root.image;
     const int dataBase = image->dataOffset;
@@ -690,7 +696,7 @@ bool PlotManager::LoadPlotResources()
                 ECBase::ECString entryName(
                     ReadPlotString(image.GetPlotStruct(index), Gff4::FieldId::TemplateResRef, 0));
                 LocString text = image.GetPlotName(index);
-                journal->AddCodexEntry(type, entryName, static_cast<const TlkString &>(text));
+                journal->AddCodexEntry(type, entryName, text);
             }
             if (IsPlotGroupType(type) && journal)
             {
@@ -790,8 +796,7 @@ void PlotManager::Load(Gff4::BlockRef *save)
                         {
                             LocString text = p.GetFlagJournalText(entry.plotIndex, flag);
                             bool isNew = unread.Contains(name);
-                            journal->UpdateCodexEntry(&name, flag, &static_cast<const TlkString &>(text), isNew, false,
-                                                      false);
+                            journal->UpdateCodexEntry(&name, flag, &text, isNew, false, false);
                         }
                     }
                 }
@@ -1131,7 +1136,7 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
             {
                 bool notify = !IsTutorialType(type);
                 bool uber = priority == 1 || priority == 0;
-                journal->UpdateCodexEntry(&resref, flag, &static_cast<const TlkString &>(text), true, notify, uber);
+                journal->UpdateCodexEntry(&resref, flag, &text, true, notify, uber);
             }
             if (IsTutorialType(type))
             {

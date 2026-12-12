@@ -147,6 +147,10 @@ unsigned int __cdecl GraphicsStructures::GetVertexStride(VertexElement *elements
 
 // FUNCTION: 0x0053B060 ECBase::ECDynArray<unsigned int>::ECDynArray<unsigned int>
 
+// FUNCTION: 0x0053B5C0 std::vector<ECBase::ECDynArray<unsigned int> >::resize(unsigned int,ECBase::ECDynArray<unsigned int>)
+// FUNCTION: 0x0053B6B0 ECBase::ECDynArray<ECBase::ECDynArray<unsigned int> >::ECDynArray
+// FUNCTION: 0x0053B720 std::vector<ECBase::ECDynArray<unsigned int> >::resize(unsigned int)
+
 // FUNCTION: 0x0053B750
 GraphicsStructures::VertexElement *__cdecl GraphicsStructures::GroupVertexElementsByStream(VertexElement *elements,
                                                                                            unsigned int count)

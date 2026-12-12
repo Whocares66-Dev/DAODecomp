@@ -1077,7 +1077,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         instance->GetPosition(&a);
         if (instance->headRelative & 1)
         {
-            dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(a));
+            dist = Vector3::Magnitude(a);
         }
         else
         {
@@ -1090,7 +1090,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
             {
                 Math::Vector4f diff;
                 diff.v = _mm_sub_ps(a.v, listenerV);
-                dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(diff));
+                dist = Vector3::Magnitude(diff);
             }
         }
 
@@ -1116,7 +1116,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         __m128 left = b.v;
         _ReadWriteBarrier();
         c.v = _mm_sub_ps(left, right);
-        if (Vector3::Magnitude(reinterpret_cast<const Vector3 &>(c)) > 0.05f)
+        if (Vector3::Magnitude(c) > 0.05f)
         {
             if (rand() % 100 > s_testPercent)
                 return;
@@ -1327,10 +1327,9 @@ static void __fastcall ClearAndDeleteSoundProjectsInner(WStringMap<EclipsePrivat
 // FUNCTION: 0x005B81E0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::RemoveAt
 
 // FUNCTION: 0x005B82A0
-unsigned char SoundProjectMap::UnloadProject(ECBase::ECString *name, unsigned char force)
+unsigned char SoundProjectMap::UnloadProject(const ECBase::ECString *name, unsigned char force)
 {
-    ECBase::ECString *n = name;
-    WStringMap<EclipsePrivate::CContentBank *>::FindResult r = map.Find(*n);
+    WStringMap<EclipsePrivate::CContentBank *>::FindResult r = map.Find(*name);
     if (r.found)
     {
         EclipsePrivate::CContentBank *p = r.it->second;
@@ -1355,7 +1354,7 @@ static void __fastcall ClearAndDeleteSoundProjects(WStringMap<EclipsePrivate::CC
 }
 
 // FUNCTION: 0x005B8630
-unsigned char SoundManager::UnloadProject(ECBase::ECString *name, unsigned char force)
+unsigned char SoundManager::UnloadProject(const ECBase::ECString *name, unsigned char force)
 {
     unsigned char r = 0;
     if (projects != 0)

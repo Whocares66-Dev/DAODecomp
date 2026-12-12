@@ -255,23 +255,21 @@ template <class ContainerType> class GFxCompactedFont : public GRefCountBase<GFx
     {
         SInt16 left, right;
     };
-    __forceinline WidthBounds ReadWidthBounds(UInt glyphIndex) const
+    GINLINE WidthBounds ReadWidthBounds(UInt glyphIndex) const
     {
         WidthBounds bounds;
         GlyphReader reader(Decoder.Data);
         UInt pos = GlyphTableOffset + glyphIndex * 8;
-        UInt start = Decoder.ReadUInt32fixlen(pos + 4);
-        reader.ReadBounds(start);
-        bounds.left = reader.x1;
-        bounds.right = reader.x2;
-        if (bounds.left >= bounds.right || reader.y1 >= reader.y2)
+        reader.ReadBounds(Decoder.ReadUInt32fixlen(pos + 4));
+        if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
         {
-            UInt low = pos + 2;
-            UInt high = low + 1;
             bounds.left = 0;
-            UInt16 width = UInt16((*Decoder.Data)[high] << 8);
-            width |= (*Decoder.Data)[low];
-            bounds.right = SInt16(width);
+            bounds.right = SInt16(Decoder.ReadSInt16fixlen(pos + 2));
+        }
+        else
+        {
+            bounds.left = reader.x1;
+            bounds.right = reader.x2;
         }
         return bounds;
     }

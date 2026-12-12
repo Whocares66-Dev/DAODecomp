@@ -12,10 +12,7 @@ extern GUI::ScaleformManager *g_scaleformManager;
 namespace GUI
 {
 Messages::ClassInfo GUIWorldMap::s_classInfo = {-1, 0};
-} // namespace GUI
 
-namespace GUI
-{
 // FUNCTION: 0x0072ECE0
 GUIWorldMap::GUIWorldMap() : GUIScene(L"WorldMap", L"WorldMap", 3, 8, 0x10)
 {

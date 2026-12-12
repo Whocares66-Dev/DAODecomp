@@ -99,7 +99,7 @@ unsigned int ECFileAccess::PNGFileAccess::ComputeCrc(unsigned char *data, unsign
 // FUNCTION: 0x00A39650
 void ECFileAccess::PNGFileAccess::WriteDescriptionAndEndChunks()
 {
-    if (handle != (void *)-1 && descriptionWritten == 0)
+    if (handle != INVALID_HANDLE_VALUE && descriptionWritten == 0)
     {
         unsigned char buf[12];
         buf[0] = 0;
@@ -116,7 +116,7 @@ void ECFileAccess::PNGFileAccess::WriteDescriptionAndEndChunks()
         buf[11] = 0x82;
         unsigned int distance = Tell();
         Seek(DAT_00AF0462, -12, -1);
-        Write(const_cast<unsigned char *>(s_pngScreenshotTagChunk), 0x36, 1);
+        Write(s_pngScreenshotTagChunk, sizeof(s_pngScreenshotTagChunk), 1);
         Write(buf, 0xc, 1);
         descriptionWritten = 1;
         Seek(DAT_00AF0460, (long)distance, 0);
@@ -128,7 +128,7 @@ void ECFileAccess::PNGFileAccess::ReadDescriptionChunk()
 {
     unsigned char buf[8];
     descriptionWritten = 0;
-    if (handle == (void *)-1)
+    if (handle == INVALID_HANDLE_VALUE)
         return;
     unsigned int pos = Tell();
     Seek(DAT_00AF0460, 0, 0);
@@ -156,8 +156,9 @@ void ECFileAccess::PNGFileAccess::ReadDescriptionChunk()
 }
 
 // FUNCTION: 0x00A39A00
-ECFileAccess::PNGFileAccess::PNGFileAccess(const ECBase::ECString &a1, unsigned int a2, unsigned int a3, int a4)
-    : FileAccess(const_cast<ECBase::ECString &>(a1), a2, a3, a4)
+ECFileAccess::PNGFileAccess::PNGFileAccess(const ECBase::ECString &path, unsigned int access, unsigned int disposition,
+                                           int accessHint)
+    : FileAccess(path, access, disposition, accessHint)
 {
     BuildCrcTable();
     ReadDescriptionChunk();
@@ -206,7 +207,7 @@ bool ECFileAccess::PNGFileAccess::ReadTextChunk(const ECBase::ECString &keyword,
 {
     bool result = false;
     unsigned int savedPos = Tell();
-    if (handle != (void *)-1 && descriptionWritten != 0)
+    if (handle != INVALID_HANDLE_VALUE && descriptionWritten != 0)
     {
         unsigned int offset = 0;
         if (FindTextChunk(keyword, &offset) == true)
@@ -240,7 +241,7 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
     Seek(DAT_00AF0460, 0, 0);
     int valueLen = (int)value.GetLength();
     int keyLen = (int)key.GetLength();
-    if (handle != (void *)-1 && descriptionWritten == 1)
+    if (handle != INVALID_HANDLE_VALUE && descriptionWritten == 1)
     {
         unsigned int readOffset;
         unsigned int writeSize;

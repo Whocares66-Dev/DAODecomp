@@ -62,38 +62,7 @@ extern const float kContentManagerHalf = 0.5f;  // 0x00AED67C
 
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
-// Defined out of line in src/Core/ECDynArray.cpp (0x004AA9A0).
-template <> const AddInItem *ECBase::ECDynArray<AddInItem>::At(unsigned int) const;
-
 extern ECBase::ECString g_emptyString;
-
-template <class T> static inline T *ElemAt(ECBase::ECDynArray<T> *a, unsigned int i, T *dflt)
-{
-    if (i < a->InlineSize())
-        return &a->CheckedAt(i);
-    return dflt;
-}
-
-template <class T> static inline T **DynAtOrDefault(ECBase::ECDynArray<T *> &arr, unsigned int i)
-{
-    return &arr[i];
-}
-
-static __forceinline ECBase::ECString *getSub(AddInItem *it, unsigned j)
-{
-    ECBase::ECDynArray<PRCItem> &entries = it->v1c0;
-    return &entries[j].name;
-}
-
-static __forceinline AddInItem *getOffer(ECBase::ECDynArray<AddInItem> *arr, unsigned i)
-{
-    return &(*arr)[i];
-}
-
-static inline AddInRecord *getRecord(ECBase::ECDynArray<AddInRecord> *mgr, unsigned i)
-{
-    return &(*mgr)[i];
-}
 
 namespace Online
 {
@@ -136,11 +105,6 @@ static inline bool HasRegionalOffer(DADM *dadm, const ECString &region, const EC
     OfferManager::OfferStringArg regionArg = {&region};
     OfferManager::OfferStringArg contentArg = {&content};
     return OfferManager::HasOffer(dadm, regionArg, contentArg);
-}
-
-template <> inline unsigned ECBase::ECDynArray<AddInRecord>::GetCount()
-{
-    return size();
 }
 
 // FUNCTION: 0x004A9510
@@ -625,11 +589,7 @@ void ContentManager::RefreshPurchaseState()
 {
     purchaseAlreadyOwn.Set(false);
     ECBase::ECDynArray<PRCDownloadingContent *> *downloads = downloadingContentList.GetValueAddress();
-    int dlCount;
-    if (downloads->RawFirst() == 0)
-        dlCount = 0;
-    else
-        dlCount = (downloads->RawLast() - downloads->RawFirst());
+    int dlCount = downloads->InlineSize();
     if (EclipseGame::Get() == 0)
         return;
     OfferManager *om = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
@@ -650,19 +610,16 @@ void ContentManager::RefreshPurchaseState()
                 ECBase::ECString *target = purchaseOfferId.GetValueAddress();
                 do
                 {
-                    if ((addins->At(i))->w38 == *target)
+                    if (addins->At(i)->w38 == *target)
                     {
                         bool all = true;
                         unsigned int j = 0;
-                        while (j < ElemAt(addins, i, &ECBase::ECDynArray<AddInItem>::s_default)->v1c0.InlineSize())
+                        while (j < (*addins)[i].v1c0.InlineSize())
                         {
                             bool found = false;
                             for (int k = 0; k < osz; k++)
                             {
-                                Offer *o = ElemAt(offers, k, &ECBase::ECDynArray<Offer>::s_default);
-                                AddInItem *a2 = ElemAt(addins, i, &ECBase::ECDynArray<AddInItem>::s_default);
-                                PRCItem *s = ElemAt(&a2->v1c0, j, &ECBase::ECDynArray<PRCItem>::s_default);
-                                if (s->name == o->contentId)
+                                if ((*addins)[i].v1c0[j].name == (*offers)[k].contentId)
                                 {
                                     found = true;
                                     break;
@@ -682,15 +639,8 @@ void ContentManager::RefreshPurchaseState()
 refresh_downloads:
     for (int d = 0; d < dlCount; d++)
     {
-        PRCDownloadingContent **p1 = ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default);
-        if ((char)(*p1)->offerInfoLoaded == 0)
-        {
-            PRCDownloadingContent **p2 = ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default);
-            FillDownloadingContentFromOffer(
-                (*ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default))
-                    ->a0e0.GetValueAddress(),
-                *p2);
-        }
+        if (!(*downloads)[d]->offerInfoLoaded)
+            FillDownloadingContentFromOffer((*downloads)[d]->a0e0.GetValueAddress(), (*downloads)[d]);
     }
     MarkProgressDirty();
 }
@@ -769,28 +719,28 @@ template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArr
 void ContentManager::ClearDirtyFlags()
 {
     ECBase::ECDynArray<PRCOffer *> v1(*offersList.GetValueAddress());
-    int count = (int)v1.size();
+    int count = v1.size();
     for (int i = 0; i < count; ++i)
     {
-        PRCContent *o = *DynAtOrDefault<PRCOffer>(v1, i);
+        PRCContent *o = v1[i];
         o->a68.Set(0);
     }
     offersList.NotifyObservers();
 
     ECBase::ECDynArray<PRCDownloadingContent *> v2(*downloadingContentList.GetValueAddress());
-    count = (int)v2.size();
+    count = v2.size();
     for (int i = 0; i < count; ++i)
     {
-        PRCContent *o = *DynAtOrDefault<PRCDownloadingContent>(v2, i);
+        PRCContent *o = v2[i];
         o->a68.Set(0);
     }
     downloadingContentList.NotifyObservers();
 
     ECBase::ECDynArray<PRCInstalledContent *> v3(*installedContentList.GetValueAddress());
-    count = (int)v3.size();
+    count = v3.size();
     for (int i = 0; i < count; ++i)
     {
-        PRCContent *o = *DynAtOrDefault<PRCInstalledContent>(v3, i);
+        PRCContent *o = v3[i];
         o->a68.Set(0);
     }
     installedContentList.NotifyObservers();
@@ -1382,14 +1332,13 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
             ECBase::ECDynArray<AddInItem> *arr = f->offerMgr->GetAddInItems();
             if (arr != 0)
             {
-                int count = (int)arr->InlineSize();
+                int count = arr->InlineSize();
                 unsigned search = 0;
                 if (0 < count)
                 {
                     while (true)
                     {
-                        AddInItem *item = getOffer(arr, search);
-                        if (item->w38 == offerId)
+                        if ((*arr)[search].w38 == offerId)
                             break;
                         if ((int)++search >= count)
                             return;
@@ -1400,22 +1349,20 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
                     {
                         AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
                         AddInItem *a = arr->At(i);
-                        int n = (int)a->v1c0.InlineSize();
+                        int n = a->v1c0.InlineSize();
                         j = 0;
                         if (0 < n)
                         {
                             do
                             {
-                                AddInItem *selected = getOffer(arr, i);
-                                int found = FindDownloadingContent(getSub(selected, j));
+                                int found = FindDownloadingContent(&(*arr)[i].v1c0[j].name);
                                 bool has = false;
                                 unsigned k = 0;
                                 if (k < mgr->GetCount())
                                 {
                                     do
                                     {
-                                        selected = getOffer(arr, i);
-                                        if (getRecord(mgr, k)->w1c == *getSub(selected, j))
+                                        if ((*mgr)[k].w1c == (*arr)[i].v1c0[j].name)
                                         {
                                             has = true;
                                             break;
@@ -1425,8 +1372,7 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
                                 }
                                 if (found == -1 && !has)
                                 {
-                                    selected = getOffer(arr, i);
-                                    UpdateDownloadProgress(getSub(selected, j), 3, 0, -1, false, true);
+                                    UpdateDownloadProgress(&(*arr)[i].v1c0[j].name, 3, 0, -1, false, true);
                                 }
                                 j++;
                             } while ((int)j < n);

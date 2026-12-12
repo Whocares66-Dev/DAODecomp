@@ -580,10 +580,10 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                         __m128 point = nearest->v;
                         segmentOffset.v = _mm_sub_ps(saved.v, point);
 
-                        if (Vector3::Magnitude(AsVector3(segmentOffset)) <= radius)
+                        if (Vector3::Magnitude(segmentOffset) <= radius)
                         {
                             fromOffset.v = _mm_sub_ps(saved.v, from->v);
-                            if (Vector3::Magnitude(AsVector3(fromOffset)) > radius && !scan.present)
+                            if (Vector3::Magnitude(fromOffset) > radius && !scan.present)
                             {
                                 scan.present = 1;
                                 scan.effectId = CGameObject_data.Get();
@@ -593,12 +593,12 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                             }
                         }
                         currentOffset.v = _mm_sub_ps(creature->position.v, from->v);
-                        inside = Vector3::Magnitude(AsVector3(currentOffset)) <= radius;
+                        inside = Vector3::Magnitude(currentOffset) <= radius;
                     }
                     else
                     {
                         stationaryOffset.v = _mm_sub_ps(creature->position.v, destination.v);
-                        if (Vector3::Magnitude(AsVector3(stationaryOffset)) <= radius)
+                        if (Vector3::Magnitude(stationaryOffset) <= radius)
                             inside = true;
                     }
                 }

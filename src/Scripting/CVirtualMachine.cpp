@@ -24,27 +24,29 @@
 #include "Clock.h"
 #include "Diagnostics.h"
 #include <cstring>
+#include <vector>
+
+template __declspec(noinline) void std::vector<char>::resize(size_type count);
 
 extern const unsigned int DAT_00AF046C;
 extern const unsigned int DAT_00AF0468;
 
 template <class T> __forceinline void GrowArrayForElement(std::vector<T> &array, unsigned int element)
 {
-    __pragma(inline_depth(0)) size_t n = array.size();
-    __pragma(inline_depth(255)) if (element >= n)
-    {
-        __pragma(inline_depth(0)) array.resize(element + 1);
-        __pragma(inline_depth(255))
-    }
+#pragma inline_depth(0)
+    const size_t size = array.size();
+    if (element >= size)
+        array.resize(element + 1);
+#pragma inline_depth()
 }
 
 __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArray *array, int elementType,
-                                         const CVirtualMachineStack::Cell *savedValues, CVirtualMachine *vm, int valueIndex,
-                                         unsigned int element)
+                                         const CVirtualMachineStack::Cell *savedValues, CVirtualMachine *vm,
+                                         int valueIndex, unsigned int element)
 {
     switch (elementType)
     {
-    case 3: {
+    case Scripting::ScriptType::Int: {
         ScriptArray::IntArray *elements = array->GetIntVector();
         if (elements != 0)
         {
@@ -53,7 +55,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         }
         break;
     }
-    case 4: {
+    case Scripting::ScriptType::Float: {
         ScriptArray::FloatArray *elements = array->GetFloatVector();
         if (elements != 0)
         {
@@ -62,7 +64,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         }
         break;
     }
-    case 6: {
+    case Scripting::ScriptType::Object: {
         ScriptArray::ObjectArray *elements = array->GetObjectVector();
         if (elements != 0)
         {
@@ -71,7 +73,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         }
         break;
     }
-    case 5: {
+    case Scripting::ScriptType::String: {
         ScriptArray::StringArray *elements = array->GetStringVector();
         if (elements != 0)
         {
@@ -86,7 +88,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         }
         break;
     }
-    case 0x60: {
+    case Scripting::ScriptType::Resource: {
         ScriptArray::ResourceArray *elements = array->GetResourceVector();
         if (elements != 0)
         {
@@ -101,22 +103,22 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         }
         break;
     }
-    case 0x10:
-    case 0x11:
-    case 0x12:
-    case 0x13:
-    case 0x14:
-    case 0x15:
-    case 0x16:
-    case 0x17:
-    case 0x18:
-    case 0x19: {
+    case Scripting::ScriptType::EngineStructure + 0:
+    case Scripting::ScriptType::EngineStructure + 1:
+    case Scripting::ScriptType::EngineStructure + 2:
+    case Scripting::ScriptType::EngineStructure + 3:
+    case Scripting::ScriptType::EngineStructure + 4:
+    case Scripting::ScriptType::EngineStructure + 5:
+    case Scripting::ScriptType::EngineStructure + 6:
+    case Scripting::ScriptType::EngineStructure + 7:
+    case Scripting::ScriptType::EngineStructure + 8:
+    case Scripting::ScriptType::EngineStructure + 9: {
         ScriptArray::StructureArray *elements = array->GetStructureVector();
         if (elements != 0)
         {
             CVirtualMachineCmdImplementer *implementer = vm->implementer;
             void *copiedValue = implementer->CopyGameDefinedStructure(
-                elementType - 0x10, savedValues[valueIndex].p);
+                elementType - Scripting::ScriptType::EngineStructure, savedValues[valueIndex].p);
             GrowArrayForElement(*elements, element);
             *elements->At(element) = copiedValue;
         }
@@ -450,23 +452,23 @@ void CVirtualMachineStack::PushCell(int tag)
     if (this->sp == this->capacity)
     {
         this->capacity += 0x100;
-        Cell *dst = new Cell[this->capacity];
-        int *dst2 = new int[this->capacity];
+        Cell *newValues = new Cell[this->capacity];
+        int *newTags = new int[this->capacity];
         if (this->sp != 0)
         {
-            memcpy(dst, this->values, this->sp * 4);
-            memcpy(dst2, this->tags, this->sp * 4);
+            memcpy(newValues, this->values, this->sp * sizeof(*newValues));
+            memcpy(newTags, this->tags, this->sp * sizeof(*newTags));
         }
         if (this->tags != 0)
         {
-            ::operator delete(this->tags);
+            delete[] this->tags;
         }
         if (this->values != 0)
         {
-            ::operator delete(this->values);
+            delete[] this->values;
         }
-        this->values = dst;
-        this->tags = dst2;
+        this->values = newValues;
+        this->tags = newTags;
     }
     if (this->sp >= 0)
     {
@@ -1001,12 +1003,12 @@ void CVirtualMachineStack::Clear()
     this->capacity = 0;
     if (this->tags != 0)
     {
-        ::operator delete(this->tags);
+        delete[] this->tags;
         this->tags = 0;
     }
     if (this->values != 0)
     {
-        ::operator delete(this->values);
+        delete[] this->values;
         this->values = 0;
     }
 }
@@ -1275,25 +1277,25 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
             {
                 switch (destType)
                 {
-                case 3: {
+                case Scripting::ScriptType::Int: {
                     ScriptArray::IntArray *v = arr->GetIntVector();
                     if (v && elementIndex < v->size())
                         values[destinationCell].i = *v->At(elementIndex);
                     break;
                 }
-                case 4: {
+                case Scripting::ScriptType::Float: {
                     ScriptArray::FloatArray *v = arr->GetFloatVector();
                     if (v && elementIndex < v->size())
                         values[destinationCell].f = *v->At(elementIndex);
                     break;
                 }
-                case 6: {
+                case Scripting::ScriptType::Object: {
                     ScriptArray::ObjectArray *v = arr->GetObjectVector();
                     if (v && elementIndex < v->size())
                         values[destinationCell].u = *v->At(elementIndex);
                     break;
                 }
-                case 5: {
+                case Scripting::ScriptType::String: {
                     ScriptArray::StringArray *v = arr->GetStringVector();
                     if (v && elementIndex < v->size())
                     {
@@ -1303,7 +1305,7 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                     values[destinationCell].str = new ECBase::ECString("");
                     return 1;
                 }
-                case 0x60: {
+                case Scripting::ScriptType::Resource: {
                     ScriptArray::ResourceArray *v = arr->GetResourceVector();
                     if (v && elementIndex < v->size())
                     {
@@ -1313,16 +1315,16 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                     values[destinationCell].str = new ECBase::ECString("");
                     break;
                 }
-                case 0x10:
-                case 0x11:
-                case 0x12:
-                case 0x13:
-                case 0x14:
-                case 0x15:
-                case 0x16:
-                case 0x17:
-                case 0x18:
-                case 0x19: {
+                case Scripting::ScriptType::EngineStructure + 0:
+                case Scripting::ScriptType::EngineStructure + 1:
+                case Scripting::ScriptType::EngineStructure + 2:
+                case Scripting::ScriptType::EngineStructure + 3:
+                case Scripting::ScriptType::EngineStructure + 4:
+                case Scripting::ScriptType::EngineStructure + 5:
+                case Scripting::ScriptType::EngineStructure + 6:
+                case Scripting::ScriptType::EngineStructure + 7:
+                case Scripting::ScriptType::EngineStructure + 8:
+                case Scripting::ScriptType::EngineStructure + 9: {
                     ScriptArray::StructureArray *const &v = arr->GetStructureVector();
                     if (v)
                     {
@@ -1330,7 +1332,8 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                         if (elementIndex < v->size())
                         {
                             CVirtualMachineCmdImplementer *impl = owner->implementer;
-                            val = impl->CopyGameDefinedStructure(destType - 0x10, *v->At(elementIndex));
+                            val = impl->CopyGameDefinedStructure(destType - Scripting::ScriptType::EngineStructure,
+                                                                 *v->At(elementIndex));
                         }
                         values[destinationCell].p = val;
                     }
@@ -1504,8 +1507,7 @@ CVirtualMachine::~CVirtualMachine()
     ScriptCache *c = scriptCache;
     if (c != 0)
     {
-        c->~ScriptCache();
-        ::operator delete(c);
+        delete c;
         scriptCache = 0;
     }
 }
@@ -1514,11 +1516,7 @@ CVirtualMachine::~CVirtualMachine()
 // FUNCTION: 0x00A30190
 void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
 {
-    if (script != 0)
-    {
-        script->~CVirtualMachineScript();
-        ::operator delete(script);
-    }
+    delete script;
 }
 
 #define ReadBE32(p, o)                                                                                                 \
@@ -1530,32 +1528,21 @@ void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
         (static_cast<char>((p)[(o) + 3]) & 0xff))
 #define ReadBE16(p, o) static_cast<short>(((p)[o] << 8) ^ (p)[(o) + 1])
 
-template <> inline __declspec(noinline) void std::vector<char>::resize(size_type count)
-{
-    resize(count, value_type());
-}
-
-static inline const ResumeRecord &DebugResumeState(const ResumeRecord *state)
-{
-    return *state;
-}
-
 static inline bool SingleStepping(const ResumeRecord *state)
 {
-    const ResumeRecord &step = DebugResumeState(state);
+    const ResumeRecord &step = *state;
     return step.flag == 1 || step.mode == 1;
 }
 
 static inline bool StopBeforeInstruction(int curPc, ResumeRecord *extra, int startLine, int startDepth,
-                                                const CVirtualMachine &vm)
+                                         const CVirtualMachine &vm)
 {
     if (curPc == -1)
         return true;
     if (extra && SingleStepping(extra))
     {
-        int line = DebugResumeState(extra).dbg->FindLine(curPc, 1);
-        if (line != -1 && startLine != line &&
-            (DebugResumeState(extra).flag == 1 || (DebugResumeState(extra).mode == 1 && startDepth >= vm.returnDepth)))
+        int line = extra->dbg->FindLine(curPc, 1);
+        if (line != -1 && startLine != line && (extra->flag == 1 || (extra->mode == 1 && startDepth >= vm.returnDepth)))
             return true;
     }
     return false;
@@ -1566,9 +1553,9 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
 {
     int startLine = 0;
     int startDepth = 0;
-    if (extra && DebugResumeState(extra).dbg && SingleStepping(extra))
+    if (extra && extra->dbg && SingleStepping(extra))
     {
-        startLine = DebugResumeState(extra).dbg->FindLine(*pc, 0);
+        startLine = extra->dbg->FindLine(*pc, 0);
         startDepth = returnDepth;
     }
 
@@ -2779,7 +2766,6 @@ int CVirtualMachine::RunLoadedScript(int param, char keep)
     return chunk;
 }
 
-
 // From src/Scripting/0x00A31E70_CVirtualMachine_RunScript.cpp
 // FUNCTION: 0x00A31E70
 int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int eventType)
@@ -2926,12 +2912,10 @@ int CVirtualMachine::RunScriptSituation(CVirtualMachineScript *savedScript, int 
         int r = RunLoadedScript(script->startAddress, 1);
         scripts[nestingLevel].Clear();
         nestingLevel = nestingLevel - 1;
-        script->~CVirtualMachineScript();
-        ::operator delete(script);
+        delete script;
         return r == 0;
     }
-    script->~CVirtualMachineScript();
-    ::operator delete(script);
+    delete script;
     return 0;
 }
 

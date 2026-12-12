@@ -64,7 +64,7 @@ template <class ContainerType> class GFxPathDataDecoder
     UInt ReadUInt15(UInt pos, UInt *value) const;   // 0x0095E1D0 (paged)
     UInt ReadRawEdge(UInt pos, UByte *bytes) const; // 0x0095E230 (paged)
     UInt ReadEdge(UInt pos, SInt *edge) const;      // 0x0095F3D0 (paged)
-    UInt ReadUInt30(UInt pos, UInt *v) const;
+    UInt ReadUInt30(UInt pos, UInt *v) const;       // 0x0095DEE0 (paged)
 
     UInt ReadUInt16fixlen(UInt pos) const
     {
@@ -84,6 +84,26 @@ template <class ContainerType> GFxPathDataEncoder<ContainerType>::GFxPathDataEnc
 template <class ContainerType>
 GFxPathDataDecoder<ContainerType>::GFxPathDataDecoder(const ContainerType &data) : Data(&data)
 {
+}
+
+template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadUInt30(UInt pos, UInt *v) const
+{
+    UInt t = (*Data)[pos];
+    switch (t & 3)
+    {
+    case 0:
+        *v = t >> 2;
+        return 1;
+    case 1:
+        *v = (t >> 2) | (UInt((*Data)[pos + 1]) << 6);
+        return 2;
+    case 2:
+        *v = (t >> 2) | (UInt((*Data)[pos + 1]) << 6) | (UInt((*Data)[pos + 2]) << 14);
+        return 3;
+    default:
+        *v = (t >> 2) | (UInt((*Data)[pos + 1]) << 6) | (UInt((*Data)[pos + 2]) << 14) | (UInt((*Data)[pos + 3]) << 22);
+        return 4;
+    }
 }
 
 #endif

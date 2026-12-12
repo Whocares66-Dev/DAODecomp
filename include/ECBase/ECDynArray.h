@@ -174,9 +174,8 @@ template <class T> class ECDynArray : public std::vector<T>
     // (resize(0)). Out of line; callers only call it.
     void DestroyAll(char freeStorage);
     void Remove(const T &value);
-    void InsertAt(const T &value,
-                  unsigned int index); // 0x006CE860 (void*): insert before index,
-                                       // or push_back past the end
+    // 0x006CE860 (folded for pointer and integer elements): insert before the index or append past the end.
+    void InsertAt(const T &value, unsigned int index);
     // 0x005D2480 (one folded body for 4-byte elements): *first = &front, *last =
     // &back + 1, or both 0 when empty. Defined below, so every caller's unit sees
     // the body, as the original's template header gave it: EndFrame 0x00528BB0
@@ -201,7 +200,7 @@ template <class T> class ECDynArray : public std::vector<T>
     // 0x0062B140 has the same body with an 8-byte stride): __thiscall, ret 4, the
     // value passed by address; the index of the first equal element, or -1.
     int IndexOf(const T &value);
-    // 0x0076B540 (<unsigned int>): __thiscall, ret 4, the value by address:
+    // 0x0076B540 (<unsigned int> and <CCWayPoint *>): __thiscall, ret 4, the value by address:
     // IndexOf, else the count (null start tested first) and push_back; returns
     // the element's index
     int FindOrAppend(const T &value);
@@ -705,8 +704,4 @@ template <class T> void ECDynArray<T>::DeleteAll(bool release)
 
 // XMLToGff4Parsing.cpp (0x005B3F60).
 template <> ECDynArray<unsigned short>::ECDynArray(unsigned int count);
-
-// Defined out of line in src/Core/ECDynArray.cpp (0x0076B540); keeps callers from
-// emitting an aux copy whose push_back target (0x006F1340) differs from 0x0049D170.
-template <> int ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value);
 } // namespace ECBase

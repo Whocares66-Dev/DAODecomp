@@ -1,10 +1,6 @@
 #include "GUI/GUIConversation.h"
 #include "GUI/GUISystem.h"
 
-template <>
-ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification>::GetValueAddress();
-
 Messages::ClassInfo GUI::GUIConversation::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x007336E0

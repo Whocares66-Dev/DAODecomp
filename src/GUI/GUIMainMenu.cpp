@@ -4,15 +4,11 @@
 #include "CCModule.h"
 #include "GUI/GUISystem.h"
 #include "TutorialControl.h"
-#include "SmartData/TokenManager.h"
 
 namespace GUI
 {
 Messages::ClassInfo GUIMainMenu::s_classInfo = {-1, 0};
-} // namespace GUI
 
-namespace GUI
-{
 // FUNCTION: 0x0072DFD0
 GUIMainMenu::GUIMainMenu() : GUIScene(L"MainMenu", L"MainMenu", 5, 0, 0x20)
 {

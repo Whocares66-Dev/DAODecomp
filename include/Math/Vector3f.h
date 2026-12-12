@@ -131,8 +131,8 @@ inline Vector3f Vector3::Normalized(const Vector3f &v)
     return Vector3f(v.x * inverseLength, v.y * inverseLength, v.z * inverseLength);
 }
 
-// Out of line at 0x00451990 (ShadowMaps' object in this build, among PhysicsScene's in the EA build).
-inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
+// The GOG out-of-line body reads just xyz, even when passed a homogeneous vector.
+template <class V> float Vector3::Magnitude(const V &v)
 {
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }

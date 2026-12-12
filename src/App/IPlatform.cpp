@@ -182,7 +182,7 @@ ECBase::ECString Eclipse::IPlatform::GetExecutableVersion()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Eclipse::IPlatform::SetCursorByName(const ECBase::ECString *)
+void Eclipse::IPlatform::SetCursorByName(const ECBase::ECString &)
 {
 }
 

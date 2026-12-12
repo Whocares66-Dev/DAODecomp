@@ -8,8 +8,8 @@ class Grid;
 class AreaGridEntry
 {
   public:
-    AreaGridEntry(Gff4::StructReader reader, bool loadAbstraction, void *extra);
-    void Load(Gff4::StructReader root, bool loadAbstraction, void *extra); // 0x00A48900
+    AreaGridEntry(Gff4::StructReader reader, bool loadAbstraction, const wchar_t *name);
+    void Load(Gff4::StructReader root, bool loadAbstraction, const wchar_t *name); // 0x00A48900
     ~AreaGridEntry();
     Grid *grid;    // +0x00
     int areaId;    // +0x04
@@ -24,7 +24,7 @@ class AreaGridMap : public Map<int, AreaGridEntry *>
     void Clear();
     AreaGridEntry *Find(int key);
     bool RemoveAreaGrid(int key);
-    bool AddAreaGrid(int areaId, unsigned int gridFlags, Gff4::StructReader reader, void *extra);
+    bool AddAreaGrid(int areaId, unsigned int gridFlags, Gff4::StructReader reader, const wchar_t *name);
     void EraseAreaGrid(int *key);
 };
 } // namespace Pathfinding

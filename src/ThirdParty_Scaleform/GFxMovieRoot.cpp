@@ -1043,7 +1043,7 @@ bool GFxMovieRoot::GetLevel0Path(GFxString *path) const
 
     const GFxMovieDef *def = pLevel0Def;
     *path = def->GetFileURL();
-    if (!FUN_0090C600(path))
+    if (!GFxURLBuilder::ExtractFilePath(path))
     {
         path->Clear();
         return false;

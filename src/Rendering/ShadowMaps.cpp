@@ -39,6 +39,10 @@ float g_shadowRangeOverrideSq = -1.0f;
 
 extern ECBase::ECString g_emptyString;
 
+extern bool g_shadowPartitionActive;
+
+extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
+
 namespace Renderer
 {
 void BindMainRenderTarget(unsigned char flag);
@@ -109,18 +113,6 @@ unsigned int s_flags;
 
 ShaderBuffer s_shaderBuffer;
 
-} // namespace ShadowMaps
-
-} // namespace Renderer
-
-extern bool g_shadowPartitionActive;
-
-extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
 // FUNCTION: 0x00ACE4D0 Renderer::ShadowMaps::`dynamic initializer for 's_lightViewMatrix''
 Math::Matrix4x4f s_lightViewMatrix(Math::Matrix4x4f::GetIdentity()->m);
 
@@ -189,10 +181,10 @@ void SetEnabled(unsigned char enabled)
 {
     if (enabled != 0)
     {
-        s_flags = s_flags | 2;
+        s_flags |= 2;
         return;
     }
-    s_flags = s_flags & 0xfffffffd;
+    s_flags &= ~2u;
 }
 
 // FUNCTION: 0x00451820
@@ -286,15 +278,12 @@ void ReleaseCommander()
 
 // FUNCTION: 0x00451960 Vector3f::UnitX
 
-// FUNCTION: 0x00451990 Vector3::Magnitude
-// All callers are in other units. Keep this copy of the header inline in the GOG unit.
-extern __declspec(selectany) float (*const g_vector3MagnitudeEntry)(const Vector3 &) = &Vector3::Magnitude;
-
 // FUNCTION: 0x004519D0
 float __cdecl Math::Vector4f::Distance(const Vector4f &a, const Vector4f &b)
 {
-    __m128 d = _mm_sub_ps(a.v, b.v);
-    float s = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + d.m128_f32[2] * d.m128_f32[2];
+    Vector4f d;
+    d.v = _mm_sub_ps(a.v, b.v);
+    float s = d.y * d.y + d.x * d.x + d.z * d.z;
     return sqrtf(s);
 }
 
@@ -380,7 +369,7 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, floa
 
     float aspect = camera->GetAspectRatio();
     float halfFov = camera->GetFieldOfView() * 0.5f;
-    float halfTan = (float)tan((double)halfFov);
+    float halfTan = static_cast<float>(tan(static_cast<double>(halfFov)));
     float nearHeight, nearWidth, farHeight, farWidth;
     nearHeight = halfTan * sliceStart;
     nearWidth = aspect * nearHeight;
@@ -453,16 +442,16 @@ void Renderer::ShadowMaps::Partition::AddSphere(const Math::Vector4f &center, fl
     casterBounds.min.y = max(min(casterBounds.min.y, v), sliceBounds.min.y);
     casterBounds.max.y = min(max(casterBounds.max.y, (float)(center.y + radius)), sliceBounds.max.y);
     v = radius + center.z;
-    casterBounds.min.z = min(max(casterBounds.min.z, v), (float)(depthReach + sliceBounds.min.z));
+    casterBounds.min.z = min(max(casterBounds.min.z, v), static_cast<float>(depthReach + sliceBounds.min.z));
     v = center.z - radius;
     casterBounds.max.z = max(min(casterBounds.max.z, v), sliceBounds.max.z);
-    Math::AABB *bounds = &casterBounds;
-    bounds->min.x = min(bounds->min.x, bounds->max.x - 1.0f);
-    bounds->max.x = max(bounds->max.x, bounds->min.x + 1.0f);
-    bounds->min.y = min(bounds->min.y, bounds->max.y - 1.0f);
-    bounds->max.y = max(bounds->max.y, bounds->min.y + 1.0f);
-    bounds->min.z = min(bounds->min.z, bounds->min.z + 1.0f);
-    bounds->max.z = max(bounds->max.z, bounds->max.z - 1.0f);
+    Math::AABB &bounds = casterBounds;
+    bounds.min.x = min(bounds.min.x, bounds.max.x - 1.0f);
+    bounds.max.x = max(bounds.max.x, bounds.min.x + 1.0f);
+    bounds.min.y = min(bounds.min.y, bounds.max.y - 1.0f);
+    bounds.max.y = max(bounds.max.y, bounds.min.y + 1.0f);
+    bounds.min.z = min(bounds.min.z, bounds.min.z + 1.0f);
+    bounds.max.z = max(bounds.max.z, bounds.max.z - 1.0f);
     ++casterCount;
 }
 
@@ -531,10 +520,10 @@ void SetLightDirection(const Math::Float4 &direction)
     Math::Vector4f *n = Vector3::Normalized(&out, &in);
     float limit = s_lightAngleLimit;
     s_lightDirection.v = n->v;
-    float angle = (float)acos((double)s_lightDirection.z);
+    float angle = static_cast<float>(acos(static_cast<double>(s_lightDirection.z)));
     if (angle > limit)
     {
-        s_lightDirection.z = -(float)cos((double)limit);
+        s_lightDirection.z = -static_cast<float>(cos(static_cast<double>(limit)));
         n = Vector3::Normalized(&out, &s_lightDirection);
         s_lightDirection.v = n->v;
     }
@@ -597,7 +586,7 @@ void StopPartition()
     if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1)
     {
         RestoreTarget(s_partitions + s_currentPartitionIndex);
-        s_flags = s_flags & 0xfffffff7;
+        s_flags &= ~8u;
         Partition *nearPartition = s_partitions + s_nearPartitionIndex;
         s_currentPartitionIndex = -1;
         memcpy(&s_shaderBuffer.nearTextureMatrix, &nearPartition->textureMatrix,
@@ -673,7 +662,7 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
         Math::Matrix4x4f::Row up;
         union {
             __m128 center;
-            unsigned int frustumStorage[sizeof(Umbra::Frustum) / sizeof(unsigned int)];
+            unsigned char frustumStorage[sizeof(Umbra::Frustum)];
         };
         Umbra::Matrix4x4 m;
         Math::Vector4f nrm;
@@ -805,7 +794,7 @@ void StartPartition(unsigned int index)
         unsigned int last = s_activePartitionCount - 1;
         s_currentPartitionIndex = first < last ? first : last;
         s_partitions[s_currentPartitionIndex].FitProjection(&s_unusedArgument);
-        s_flags = s_flags | 8;
+        s_flags |= 8;
         g_shadowPartitionActive = true;
     }
 }
@@ -931,7 +920,7 @@ void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
     if (s_flags & 0x10)
     {
         SetEnabled(1);
-        s_flags = s_flags & 0xffffffef;
+        s_flags &= ~16u;
     }
     if (camera == 0 || !(s_flags & 1))
     {
@@ -942,10 +931,10 @@ void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
     }
     else if (s_flags & 2)
     {
-        s_flags = s_flags | 4;
+        s_flags |= 4;
         if (s_frameStamp < 50000)
         {
-            s_frameStamp = s_frameStamp + 1;
+            ++s_frameStamp;
         }
         else
         {
@@ -989,7 +978,7 @@ void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
     if (s_flags & 4)
     {
         ResetMatrices();
-        s_flags = s_flags & 0xfffffffb;
+        s_flags &= ~4u;
     }
 }
 
@@ -1012,7 +1001,7 @@ void Shutdown()
         delete[] s_partitionDescriptions;
         s_partitionDescriptions = 0;
         ReleaseCommander();
-        s_flags = s_flags & 0xfffffffe;
+        s_flags &= ~1u;
         s_partitionCount = 0;
         s_activePartitionCount = 0;
     }
@@ -1444,7 +1433,7 @@ void Create()
             s_mapSize = 0x200;
             break;
         case 0:
-            s_flags = s_flags | 1;
+            s_flags |= 1;
             s_partitionCount = 0;
             s_activePartitionCount = 0;
             return;
@@ -1471,7 +1460,7 @@ void Create()
         s_nearPartitionIndex = 0;
         s_farPartitionIndex = 1;
         IPartitionUmbraCommander::EnsureInstance();
-        s_flags = s_flags | 5;
+        s_flags |= 5;
         AddClearedResource(s_partitions[0].shadowTarget);
         AddClearedResource(s_partitions[1].shadowTarget);
     }

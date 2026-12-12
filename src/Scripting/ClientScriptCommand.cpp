@@ -49,7 +49,6 @@
 #include "AIMaster.h"
 #include "CSCommandHandler.h"
 #include "Command.h"
-#include "CommandPool.h"
 #include "CGameEffect.h"
 #include "CDataArrays.h"
 #include "CGameObjectArray.h"
@@ -401,6 +400,9 @@ extern CVirtualMachine *g_VirtualMachine;
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
+// ScriptCommand.cpp owns the command pool allocation (0x00674A90).
+extern template Command *ChunkPool<Command>::AcquireAndInit();
 
 // From
 // src/Scripting/0x006D2790_CClientVirtualMachineCommands_ExecuteCommand.cpp
@@ -1153,7 +1155,7 @@ int ClientScriptCommand::GETDISTANCEBETWEENOBJECTS(int id, int nArgs)
     {
         Math::Vector4f diff;
         diff.v = _mm_sub_ps(o1->position.v, o2->position.v);
-        dist = Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&diff));
+        dist = Vector3::Magnitude(diff);
     }
     return g_VirtualMachine->StackPushFloat(dist) ? 0 : VMError::StackOverflow;
 }
@@ -4356,7 +4358,7 @@ void *CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType,
             CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
             if (h != 0)
             {
-                Command *c = static_cast<CommandPool *>(&h->pool)->AllocateCommand();
+                Command *c = h->pool.AcquireAndInit();
                 c->CopyFrom(static_cast<const Command *>(source));
                 return c;
             }

@@ -199,46 +199,27 @@ bool RIMTreeManager::IsLoading(RIMTree *tree)
     return found ? true : false;
 }
 
-// From src/Resources/0x00A58E30_RIMTree_FindNode.cpp
-// FUNCTION: 0x00A58D90
-template <> void WStringMap<RIMTree *>::ClearAndDeleteValues()
-{
-    for (Map::iterator it = map.begin(); it != map.end(); ++it)
-    {
-        delete it->second;
-    }
-    map.clear();
-}
+// FUNCTION: 0x00A58D90 WStringMap<RIMTree *>::ClearAndDeleteValues
+template void WStringMap<RIMTree *>::ClearAndDeleteValues();
 
+// From src/Resources/0x00A58E30_RIMTree_FindNode.cpp
 // FUNCTION: 0x00A58E30
 RIMTree *RIMTree::FindNode(ECBase::ECString *key)
 {
-    RIMTree *self = this;
     if (name.EqualsNoCase(*key) == true && HasNoChildren() == true)
         return this;
-    WStringMap<RIMTree *> &childMap = children;
-    RIMTree *c = childMap.GetOrDefault(*key);
+    RIMTree *c = children.GetOrDefault(*key);
     if (c != 0 && c->HasNoChildren() == true)
         return c;
     WStringMap<RIMTree *>::Iterator scan;
-    if (childMap.map.size() != 0)
+    children.Begin(scan);
+    while (scan.valid)
     {
-        scan.it = childMap.map.begin();
-        scan.valid = true;
-        while (scan.valid)
-        {
-            RIMTree **value = scan.valid ? const_cast<RIMTree **>(&scan.it->second) : &self->children.defaultValue;
-            RIMTree *child = *value;
-            ECBase::ECString *k = key;
-            RIMTree *r = child->FindNode(k);
-            if (r)
-                return r;
-            if (!scan.valid)
-                return 0;
-            ++scan.it;
-            if (scan.it == childMap.map.end())
-                break;
-        }
+        RIMTree *child = children.Value(scan);
+        RIMTree *r = child->FindNode(key);
+        if (r)
+            return r;
+        children.Next(scan);
     }
     return 0;
 }
@@ -252,13 +233,13 @@ RIMTree *RIMTreeManager::FindNode(ECBase::ECString *name)
     RIMTree *found = rootTree->FindNode(name);
     if (!found)
     {
-        ECBase::ECDynArray<RIMTree *> *children = &childTrees;
+        const ECBase::ECDynArray<RIMTree *> *children = &childTrees;
         if (!children->empty())
         {
             unsigned count = children->size();
             for (unsigned i = 0; i < count && !found; ++i)
             {
-                found = (*static_cast<const ECBase::ECDynArray<RIMTree *> *>(children))[i]->FindNode(name);
+                found = (*children)[i]->FindNode(name);
             }
         }
     }
@@ -269,22 +250,11 @@ RIMTree *RIMTreeManager::FindNode(ECBase::ECString *name)
 void RIMTree::AppendChildren(ECBase::ECDynArray<RIMTree *> *outVector)
 {
     WStringMap<RIMTree *>::Iterator scan;
-    WStringMap<RIMTree *> &childMap = children;
-    if (childMap.map.size() != 0)
+    children.Begin(scan);
+    while (scan.valid)
     {
-        scan.it = childMap.map.begin();
-        scan.valid = true;
-        while (scan.valid)
-        {
-            unsigned char valid = scan.valid;
-            RIMTree **value = valid ? const_cast<RIMTree **>(&scan.it->second) : &children.defaultValue;
-            outVector->push_back(*value);
-            if (!valid)
-                break;
-            ++scan.it;
-            if (scan.it == children.map.end())
-                break;
-        }
+        outVector->push_back(children.Value(scan));
+        children.Next(scan);
     }
 }
 
@@ -451,25 +421,8 @@ static inline void ReadRimChild(WStringMap<RIMTree *> &map, RIMTree *child, RIMT
         delete child;
 }
 
-// FUNCTION: 0x00A59860
-template <> void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release)
-{
-    const size_t count = this->InlineSize();
-    for (size_t i = 0; i < count; ++i)
-    {
-        RIMTree *member = this->CheckedAt(i);
-        delete member;
-    }
-    if (release)
-    {
-        this->clear();
-        std::vector<RIMTree *>().swap(*this);
-    }
-    else
-    {
-        this->resize(0, 0);
-    }
-}
+// FUNCTION: 0x00A59860 ECBase::ECDynArray<RIMTree *>::DeleteAll
+template void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release);
 
 // FUNCTION: 0x00A59980
 void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, const ECBase::ECString *folder)

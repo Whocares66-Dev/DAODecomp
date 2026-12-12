@@ -8,8 +8,12 @@
 #define NOMINMAX
 #endif
 
-#include "GraphicsStructures/SpeedTreeForest.h"
 #include "SpeedTree.h"
+#include "CSpeedTreeRT.h"
+#include "CSpeedWind.h"
+#include "ECSpeedTreeAllocator.h"
+
+#include "GraphicsStructures/SpeedTreeForest.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "GraphicsStructures/SpeedTreeModel.h"
@@ -17,14 +21,11 @@
 
 #include "CClientExoApp.h"
 #include "CInstancePhysicsNode.h"
-#include "CSpeedTreeRT.h"
-#include "CSpeedWind.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include "ECSpeedTreeAllocator.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
 #include "Graphics/Batch.h"
@@ -194,8 +195,10 @@ using namespace SpeedTree;
 // VC8 calls these vector members out of line.
 template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
 template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
-template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigned int count);
+extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
 
+// LoadWinds instantiates the narrow streambuf. Its vftable at 0x00AF100C has underflow at +0x10.
+// FUNCTION: 0x004E13D0 std::basic_streambuf<char,std::char_traits<char>>::underflow
 // FUNCTION: 0x004E1D40 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::~basic_stringstream
 // FUNCTION: 0x004E2500 std::operator<<
 // FUNCTION: 0x004E2710 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::basic_stringstream
@@ -785,16 +788,12 @@ void SpeedTreeModel::UpdateAlphaMultiplier()
         static unsigned __int64 s_transparentCategory = Graphics::ParseMaterialCategory(L"transparent");
         if (alphaMultiplier < 1.0f)
         {
-            ((SmartData::Attribute<Graphics::MaterialSemantic *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                   SmartData::ObserverNotification> *)branchMaterial)
-                ->Get()
-                ->AddCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
+            branchMaterial->GetSemantic()->AddCategories((unsigned int)s_transparentCategory,
+                                                         (unsigned int)(s_transparentCategory >> 32));
             return;
         }
-        ((SmartData::Attribute<Graphics::MaterialSemantic *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                               SmartData::ObserverNotification> *)branchMaterial)
-            ->Get()
-            ->RemoveCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
+        branchMaterial->GetSemantic()->RemoveCategories((unsigned int)s_transparentCategory,
+                                                        (unsigned int)(s_transparentCategory >> 32));
     }
 }
 
@@ -851,13 +850,12 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
 }
 
 // FUNCTION: 0x0052CE50
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
+__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(BillboardVertex *quad)
 {
-    float *v = static_cast<float *>(vertices);
-    v[0x1C / 4] = billboardFade;
-    v[0x6C / 4] = billboardFade;
-    v[0xBC / 4] = billboardFade;
-    v[0x10C / 4] = billboardFade;
+    quad[0].attributes[1].w = billboardFade;
+    quad[1].attributes[1].w = billboardFade;
+    quad[2].attributes[1].w = billboardFade;
+    quad[3].attributes[1].w = billboardFade;
 }
 
 // FUNCTION: 0x0052CE80
@@ -2014,7 +2012,7 @@ void SpeedTreeModel::CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::Vertex
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00530A20
-void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(SpeedTreeInstance *instancePtr, Math::VectorUA4f *outPtr)
+void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(SpeedTreeInstance *instancePtr, BillboardVertex *outPtr)
 {
     SpeedTreeModel *model = this;
     SpeedTreeInstance *instance = instancePtr;
@@ -2039,7 +2037,7 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(SpeedTreeInstance
     unsigned int i = 0;
     do
     {
-        Math::VectorUA4f *out = outPtr;
+        Math::VectorUA4f *out = outPtr->attributes;
         // The vertical billboard block starts at 0xC8 in the SDK geometry.
         const CSpeedTreeRT::SGeometry &billboard = model->billboardGeometry.sdkGeometry;
         float corner = static_cast<float>(i);
@@ -2061,7 +2059,7 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(SpeedTreeInstance
         out[4].z = tint.z;
         out[4].w = tint.w;
         ++i;
-        outPtr = out + 5;
+        ++outPtr;
     } while (i < 4);
 }
 
@@ -2533,10 +2531,10 @@ void GraphicsStructures::SpeedTreeInstance::SetScale(float s)
 }
 
 // FUNCTION: 0x005318E0
-void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(void *out, unsigned short id)
+void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(BillboardVertex *out, unsigned short id)
 {
     billboardId = id;
-    model->FillBillboardInstance(this, static_cast<Math::VectorUA4f *>(out));
+    model->FillBillboardInstance(this, out);
 }
 
 // FUNCTION: 0x00531900 std::fill<float *,float>
@@ -2933,7 +2931,8 @@ __declspec(noinline) void SpeedTreeForest::DrawBillboards(Renderer::RenderContex
             {
                 unsigned short *out =
                     static_cast<unsigned short *>(dev->LockBuffer(this->billboardIndexStream, 0, count * 12, 1));
-                char *ib = static_cast<char *>(dev->LockBuffer(this->billboardVertexStream, 0, 0, 1));
+                BillboardVertex *vertices =
+                    static_cast<BillboardVertex *>(dev->LockBuffer(this->billboardVertexStream, 0, 0, 1));
                 for (unsigned int k = 0; k < GetModelGroupCount(); ++k)
                 {
                     ModelGroup *g = GetModelGroupAt(k);
@@ -2953,7 +2952,7 @@ __declspec(noinline) void SpeedTreeForest::DrawBillboards(Renderer::RenderContex
                             *out++ = v;
                             *out++ = v + 2;
                             *out++ = v + 3;
-                            (*begin)->WriteBillboardLod(ib + static_cast<unsigned>(v) * 0x50);
+                            (*begin)->WriteBillboardLod(vertices + v);
                             ++begin;
                         }
                     }

@@ -365,7 +365,7 @@ void GUI::GUIScreenshots::RefreshData()
             if (png.handle != INVALID_HANDLE_VALUE && png.descriptionWritten == 1)
             {
                 ECBase::ECString desc;
-                png.ReadTextChunk(static_cast<const ECBase::ECString &>(L"Description"), &desc);
+                png.ReadTextChunk(L"Description", &desc);
 
                 PushToList<StrAttr>(listA, entry.name);
                 listA.NotifyObservers();

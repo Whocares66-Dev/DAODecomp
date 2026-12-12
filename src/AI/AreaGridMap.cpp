@@ -123,7 +123,7 @@ Pathfinding::MapAbstractionBuilder::~MapAbstractionBuilder()
 }
 
 // FUNCTION: 0x00A48900
-void Pathfinding::AreaGridEntry::Load(Gff4::StructReader root, bool loadAbstraction, void *extra)
+void Pathfinding::AreaGridEntry::Load(Gff4::StructReader root, bool loadAbstraction, const wchar_t *name)
 {
     static const float s_minCellSize = 0.01f;
     Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridArea);
@@ -231,18 +231,19 @@ void Pathfinding::AreaGridEntry::Load(Gff4::StructReader root, bool loadAbstract
 }
 
 // FUNCTION: 0x00A48D90
-Pathfinding::AreaGridEntry::AreaGridEntry(Gff4::StructReader reader, bool loadAbstraction, void *extra)
+Pathfinding::AreaGridEntry::AreaGridEntry(Gff4::StructReader reader, bool loadAbstraction, const wchar_t *name)
 {
     grid = new Grid();
-    Load(reader, loadAbstraction, extra);
+    Load(reader, loadAbstraction, name);
 }
 
 // FUNCTION: 0x00A48E30
-bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int gridFlags, Gff4::StructReader reader, void *extra)
+bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int gridFlags, Gff4::StructReader reader,
+                                           const wchar_t *name)
 {
     if (Find(areaId) == 0)
     {
-        AreaGridEntry *node = new AreaGridEntry(reader, true, extra);
+        AreaGridEntry *node = new AreaGridEntry(reader, true, name);
         node->areaId = areaId;
         node->gridFlags = gridFlags;
         entries.insert(Tree::value_type(areaId, node));

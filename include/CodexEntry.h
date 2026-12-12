@@ -28,8 +28,8 @@ class CodexEntry : public SmartData::SmartObject
     // 0x006F2B60 (not declared: secondary table) rr and nm go straight to
     // Attribute<ECString>::Attribute 0x00403280 and
     // Attribute<TlkString>::Attribute 0x005DDCD0
-    CodexEntry(const ECBase::ECString &rr, const TlkString &nm); // 0x006F2810
-    void SetDescription(unsigned int index, const TlkString &text,
+    CodexEntry(const ECBase::ECString &rr, const LocString &nm); // 0x006F2810
+    void SetDescription(unsigned int index, const LocString &text,
                         bool markUpdated); // 0x006F2C50
 
     SmartData::Attribute<ECBase::ECString> resRef; // +0x58

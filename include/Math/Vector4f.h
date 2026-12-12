@@ -67,7 +67,7 @@ class Vector4f
     inline Vector4f &operator=(const Vector4f &other)
     { // out of line: 0x00461FA0 (COMDAT)
         if (this != &other)
-            memcpy((void *)this, (const void *)&other, sizeof(*this));
+            memcpy(this, &other, sizeof(*this));
         return *this;
     }
 
@@ -95,7 +95,6 @@ class Vector4f
     }
     static float *__cdecl ScaledXYZ(float *out, const float *v,
                                     float s);                        // 0x00462010
-    static Vector4f __cdecl ScaledXYZ(const Vector4f &v, float s);   // 0x00462010
     static float *__cdecl NormalizedXYZ(float *out, const float *v); // 0x00462060
     static Vector4f *__cdecl Cross(Vector4f *out, const Vector4f *a,
                                    const Vector4f *b); // 0x004CB510

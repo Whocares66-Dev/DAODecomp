@@ -28,13 +28,10 @@
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "GraphicsStructures/Morph.h"
 #include "Renderer/EclipseUmbraCommander.h"
+#include "dao_vc8_intrin.h"
+#include <wchar.h>
 
 #undef FindResource
-
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
-
-int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern ECBase::ECString g_emptyString;
@@ -121,12 +118,6 @@ template <class T> static inline void AddUnique(ECBase::ECDynArray<T> *entries, 
 {
     if (entries->IndexOf(value) == -1)
         entries->push_back(value);
-}
-
-static inline void RegisterTokenObject(const ECBase::ECString &name, void *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RegisterToken(name, static_cast<SmartData::SmartObject *>(object));
 }
 
 // FUNCTION: 0x004557D0
@@ -1474,7 +1465,7 @@ void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, E
 
         CreateFullScreenQuad();
 
-        RegisterTokenObject(L"FrameBuffer", &::Renderer::s_smartObject);
+        SmartData::TokenManager::Get()->RegisterToken(L"FrameBuffer", &s_smartObject);
 
         LoadFBEffectFileByName(initialEffects);
         g_defaultColorCurveTexture =

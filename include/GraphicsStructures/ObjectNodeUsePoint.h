@@ -5,12 +5,11 @@ namespace GraphicsStructures
 class ObjectNodeUsePoint : public ObjectNode
 {
   public:
-    ObjectNodeUsePoint(void *owner, void *blueprint)
-        : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint))
+    ObjectNodeUsePoint(Object *owner, ObjectNodeBlueprint *blueprint) : ObjectNode(owner, blueprint)
     {
     }
     virtual int GetKind();
     virtual void GetMemoryFootprint(int *size, int *shared);
-    static void *Create(void *where, void *owner, void *blueprint);
+    static ObjectNodeUsePoint *Create(void *where, Object *owner, ObjectNodeBlueprint *blueprint);
 };
 } // namespace GraphicsStructures

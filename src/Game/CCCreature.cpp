@@ -74,11 +74,9 @@
 #include "FormPackage.h"
 #include "AnimationEvent.h"
 #include "ShowAbilityHeaderMessage.h"
-#include "MinimizedAbilityHeaderList.h"
 #include "Physics/IPhysicsScene.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "ECResMan/TypeList.h"
 #include "PlayerSteering.h"
 #include "CProjectile.h"
 #include "CProjectileManager.h"
@@ -276,11 +274,6 @@ unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature); // 0x007C4A
 static __forceinline const ResRef *TemplateResourceAddress(const ResRef &resource)
 {
     return &resource;
-}
-
-namespace GraphicsStructures
-{
-Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString *name);
 }
 
 template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
@@ -1181,7 +1174,7 @@ void CCCreature::SetAnimationPaused(unsigned char paused)
 // FUNCTION: 0x0069F5E0
 void SoundEmitter::SetPosition(const Math::Vector4f *pos)
 {
-    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&position), reinterpret_cast<const Vector3 *>(pos)))
+    if (Vector3::NotEquals(&position, pos))
     {
         position.v = pos->v;
         dirty = 1;
@@ -3765,6 +3758,10 @@ unsigned short Gff4::Block::ReadUInt16(Gff4::Block *block, int offset)
     return *(unsigned short *)((unsigned char *)block->data + offset);
 }
 
+// FUNCTION: 0x006A4DC0 std::_Find<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x006A4E00 std::_Uninit_copy<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
 // FUNCTION: 0x006A4EA0
 Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, const Math::Vector4f *from)
 {
@@ -5869,6 +5866,8 @@ PortraitProperties::PortraitProperties() : portraitTint(0.0f)
     expressionTime = 0.0f;
 }
 
+// FUNCTION: 0x006AA360 std::_Uninit_fill_n<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,unsigned int,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
 // FUNCTION: 0x006AA440
 bool CCCreature::PlaceInPartyFormation(CCCreature *controlled, Math::Vector4f *position)
 {
@@ -7201,6 +7200,12 @@ unsigned short Gff4::BlockRef::GetUInt16(int fieldId, const unsigned short &defa
     return defaultValue;
 }
 
+// FUNCTION: 0x006AD7D0 std::_Remove_copy<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::_Vector_iterator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x006AD870 std::_Copy_opt<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::forward_iterator_tag>
+
+// FUNCTION: 0x006AD8B0 std::_Copy_backward_opt<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::forward_iterator_tag>
+
 // FUNCTION: 0x006AD8F0
 void CCCreature::UpdateMovementSoundState(float dt)
 {
@@ -7552,14 +7557,13 @@ bool CCItem::HasReservation(unsigned int creatureId)
     return reservations.VectorContains(creatureId);
 }
 
-// FUNCTION: 0x006AE450
-int MinimizedAbilityHeaderList::IndexOf(AbilityHeader *entry)
-{
-    std::vector<AbilityHeader>::iterator it = std::find(begin(), end(), *entry);
-    if (it == end())
-        return -1;
-    return it - begin();
-}
+// FUNCTION: 0x006AE410 std::vector<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::_Ufill
+
+// FUNCTION: 0x006AE450 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::IndexOf
+
+// FUNCTION: 0x006AE4E0 std::vector<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::_Umove<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *>
+
+// FUNCTION: 0x006AE510 std::_Fill<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 
 // FUNCTION: 0x006AE550
 void CCCreature::RefreshCommandDisplayStrings()
@@ -7617,7 +7621,7 @@ void CCCreature::UpdatePartyAreaSlot()
     }
     if (pooledVfxHandle != -1)
     {
-        if (Vector3::NotEquals((const Vector3 *)&areaSlotPosition, (const Vector3 *)&pos))
+        if (Vector3::NotEquals(&areaSlotPosition, &pos))
         {
             ReleaseAreaSlot();
             ReserveAreaSlot(&pos, Math::Vector4f(0.0f, 0.0f, 0.0f));
@@ -7797,7 +7801,11 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo
 
 // FUNCTION: 0x006AF230 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::~ECDynArray
 
+// FUNCTION: 0x006AF310 std::remove<std::_Vector_iterator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
 // FUNCTION: 0x006AF390 ChunkPool<ChunkRecord8>::ReleaseAll
+
+// FUNCTION: 0x006AF3E0 stdext::unchecked_copy<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *>
 
 // FUNCTION: 0x006AF430
 void CCCreature::RaiseAbilityImpact(AnimationEvent *event)
@@ -7913,6 +7921,10 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
 
 // FUNCTION: 0x006AF790 ChunkPool<ChunkRecord8>::~ChunkPool
 
+// FUNCTION: 0x006AF840 std::vector<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::erase
+
+// FUNCTION: 0x006AF9C0 stdext::_Unchecked_move_backward<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *>
+
 // FUNCTION: 0x006AFA40
 bool CCCreature::RaiseProjectileLaunched(AnimationEvent *eventRecord)
 {
@@ -7988,16 +8000,14 @@ void CCCreature::SendPerceptionAppear(CCCreature *other, unsigned char p2, unsig
     }
 }
 
-// FUNCTION: 0x006AFF00
-void MinimizedAbilityHeaderList::Remove(const AbilityHeader &value)
-{
-    erase(std::remove(begin(), end(), value), end());
-}
+// FUNCTION: 0x006AFF00 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Remove
 
 // FUNCTION: 0x006AFFE0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006B0060 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetMemberName
 // FUNCTION: 0x006B00E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006B0100 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006B0130 std::_Mismatch<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const *,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const *,std::forward_iterator_tag>
 
 // FUNCTION: 0x006B0170
 template <>
@@ -8023,11 +8033,15 @@ template <> bool ArrayMemberIteratorImpl<ECBase::ECDynArray<Attribute<short, NoM
 }
 } // namespace SmartData
 
+// FUNCTION: 0x006B01D0 std::_Equal<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const *,std::_Vector_const_iterator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > > >
+
 // FUNCTION: 0x006B0240 std::operator==<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
 // FUNCTION: 0x006B02D0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
 
 // FUNCTION: 0x006B02F0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
+
+// FUNCTION: 0x006B03A0 std::vector<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::_Insert_n
 
 // FUNCTION: 0x006B0980
 bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage &m)
@@ -8035,16 +8049,12 @@ bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage &m)
     if (m.abilityType == 3)
     {
         SmartData::Attribute<short> attr(m.abilityHeaderId);
-        static_cast<MinimizedAbilityHeaderList *>(
-            static_cast<std::vector<AbilityHeader> *>(minimizedSkillHeaders.GetValueAddress()))
-            ->Remove(attr);
+        minimizedSkillHeaders.GetValueAddress()->Remove(attr);
     }
     else
     {
         SmartData::Attribute<short> attr(m.abilityHeaderId);
-        static_cast<MinimizedAbilityHeaderList *>(
-            static_cast<std::vector<AbilityHeader> *>(minimizedTalentHeaders.GetValueAddress()))
-            ->Remove(attr);
+        minimizedTalentHeaders.GetValueAddress()->Remove(attr);
     }
     return true;
 }
@@ -8052,6 +8062,8 @@ bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage &m)
 // FUNCTION: 0x006B0A80 ECBase::ECDynArray<TintBlock>::~ECDynArray
 
 // The sound set's destructor, out of line (the library's CCCreatureMember9A4, the member at +0x9A4).
+// FUNCTION: 0x006B0CD0 std::vector<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::insert
+
 // FUNCTION: 0x006B0F10 ECBase::ECHashMap<ECBase::ECString,Resources>::~ECHashMap
 template <> ECBase::ECHashMap<ECBase::ECString, Resources>::~ECHashMap()
 {
@@ -8078,6 +8090,8 @@ template __declspec(noinline) stdext::_Hash<
 // FUNCTION: 0x006B1090 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
 
 // FUNCTION: 0x006B1120 DefaultSet<unsigned long>::Insert
+
+// FUNCTION: 0x006B1140 std::vector<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::push_back
 
 // FUNCTION: 0x006B11D0
 void CCCreature::UpdateControllerExtents()
@@ -8506,7 +8520,7 @@ void CCCreature::SyncPositionFromController()
             SnapToGround(false);
             return;
         }
-        if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&p), reinterpret_cast<const Vector3 *>(&position)))
+        if (Vector3::NotEquals(&p, &position))
         {
             SetPosition(&p, false);
         }
@@ -10120,16 +10134,14 @@ bool CCCreature::HandleMessage(const HideAbilityHeaderMessage &m)
     {
         SmartData::Attribute<short> attr(m.abilityHeaderId);
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedSkillHeaders.GetValueAddress();
-        if (static_cast<MinimizedAbilityHeaderList *>(static_cast<std::vector<AbilityHeader> *>(list))
-                ->IndexOf(&attr) == -1)
+        if (list->IndexOf(attr) == -1)
             list->push_back(attr);
     }
     else
     {
         SmartData::Attribute<short> attr(m.abilityHeaderId);
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedTalentHeaders.GetValueAddress();
-        if (static_cast<MinimizedAbilityHeaderList *>(static_cast<std::vector<AbilityHeader> *>(list))
-                ->IndexOf(&attr) == -1)
+        if (list->IndexOf(attr) == -1)
             list->push_back(attr);
     }
     return true;
@@ -11359,7 +11371,7 @@ void CCCreature::UpdateMovement(float dt)
 void CCCreature::MoveTo(float dt, Math::Vector4f *requested, const Math::Vector4f *rootPosition)
 {
     Math::Vector4f current(position.x, position.y, position.z);
-    if (!Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&current), reinterpret_cast<const Vector3 *>(requested)))
+    if (!Vector3::NotEquals(&current, requested))
         return;
 
     MovementController &controller = movementController;
@@ -11369,8 +11381,7 @@ void CCCreature::MoveTo(float dt, Math::Vector4f *requested, const Math::Vector4
         Math::Vector4f currentDelta;
         direction.v = _mm_sub_ps(rootPosition->v, requested->v);
         currentDelta.v = _mm_sub_ps(rootPosition->v, current.v);
-        float advance = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(direction)) -
-                        Vector3::Magnitude(reinterpret_cast<const Vector3 &>(currentDelta));
+        float advance = Vector3::Magnitude(direction) - Vector3::Magnitude(currentDelta);
 
         if (advance > 0.0f)
         {
@@ -12110,7 +12121,7 @@ bool CCCreature::BuildModel(CAppearance *input, char update, unsigned char rebui
         if (!preserve)
         {
             anim->SetPosition(&position);
-            anim->SetFacingFromDirection((Vector3 *)&orientation, false);
+            anim->SetFacingFromDirection(&orientation, false);
             UpdateRoom();
             SetModelFlag0x80(1);
             pos.v = position.v;
@@ -12960,7 +12971,7 @@ void CCCreature::OnModelLoaded(int mode)
         if (anim != 0)
         {
             anim->SetPosition(&position);
-            anim->SetFacingFromDirection((Vector3 *)&orientation, false);
+            anim->SetFacingFromDirection(&orientation, false);
             if (pendingAppearance != 0)
             {
                 CAppearance::SetupHeadParts(pendingAppearance, anim);

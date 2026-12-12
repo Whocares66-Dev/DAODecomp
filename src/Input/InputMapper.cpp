@@ -5,10 +5,10 @@
 #include "InputMapper.h"
 #include "Input/DeviceStates.h"
 #include "InputModes.h"
+#include "RawInputMessage.h"
 #include "MapWithDescriptor.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "RawInputMessage.h"
 
 InputMapper *g_inputMapper;
 

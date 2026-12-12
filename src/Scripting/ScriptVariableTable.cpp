@@ -527,20 +527,7 @@ CScriptLocation *ScriptVariableTable::ForScript_GetLocalLocation(const ScriptVar
     ScriptVariable *entry = FindVariable(key, 5);
     if (entry != 0)
     {
-        CScriptLocation *result = static_cast<CScriptLocation *>(::operator new(sizeof(CScriptLocation)));
-        if (result != 0)
-        {
-            const CScriptLocation *source = static_cast<const CScriptLocation *>(entry->value);
-            result->position.x = source->position.x;
-            result->position.y = source->position.y;
-            result->position.z = source->position.z;
-            result->orientation.x = source->orientation.x;
-            result->orientation.y = source->orientation.y;
-            result->orientation.z = source->orientation.z;
-            result->area = source->area;
-            return result;
-        }
-        return 0;
+        return new CScriptLocation(*static_cast<const CScriptLocation *>(entry->value));
     }
     return new CScriptLocation;
 }
@@ -757,22 +744,7 @@ void ScriptVariableTable::ForScript_SetLocalLocation(const ScriptVariableKey *ke
         CScriptLocation *cur = static_cast<CScriptLocation *>(var->value);
         if (cur == 0)
         {
-            CScriptLocation *result = static_cast<CScriptLocation *>(::operator new(sizeof(CScriptLocation)));
-            if (result != 0)
-            {
-                result->position.x = value->position.x;
-                result->position.y = value->position.y;
-                result->position.z = value->position.z;
-                result->orientation.x = value->orientation.x;
-                result->orientation.y = value->orientation.y;
-                result->orientation.z = value->orientation.z;
-                result->area = value->area;
-            }
-            else
-            {
-                result = 0;
-            }
-            var->value = result;
+            var->value = new CScriptLocation(*value);
         }
         else
         {

@@ -683,18 +683,7 @@ template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int &
     set.insert(value);
 }
 
-// FUNCTION: 0x006CE860
-template <> void ECBase::ECDynArray<void *>::InsertAt(void *const &value, unsigned int index)
-{
-    if (index < InlineSize())
-    {
-        this->insert(this->begin() + index, value);
-    }
-    else
-    {
-        this->push_back(value);
-    }
-}
+// FUNCTION: 0x006CE860 ECBase::ECDynArray<HeroInfo *>::InsertAt
 
 // FUNCTION: 0x006CE8E0 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 

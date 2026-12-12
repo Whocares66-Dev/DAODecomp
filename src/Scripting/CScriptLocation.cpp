@@ -9,9 +9,9 @@ int CScriptLocation::Equals(const CScriptLocation *other) const
 {
     if (area == other->area)
     {
-        if (Vector3::Equals((const Vector3 *)&orientation, (const Vector3 *)&other->orientation))
+        if (Vector3::Equals(&orientation, &other->orientation))
         {
-            if (Vector3::Equals((const Vector3 *)&position, (const Vector3 *)&other->position))
+            if (Vector3::Equals(&position, &other->position))
             {
                 return 1;
             }
@@ -20,8 +20,7 @@ int CScriptLocation::Equals(const CScriptLocation *other) const
     return 0;
 }
 
-// Exe quirk: only initializes area to OBJECT_INVALID (-1); position and
-// orientation are intentionally left uninitialized.
+// Vector3f zeroes the xyz components of position and orientation. The area starts at OBJECT_INVALID (-1).
 // FUNCTION: 0x007ABD00
 CScriptLocation::CScriptLocation()
 {
@@ -45,7 +44,8 @@ unsigned int CScriptLocation::ReadFromGff(CResGFF *res, unsigned int *structId)
     this->position.y = res->ReadFieldFLOAT(structId, "PositionY", &success, 0.0f);
     ok &= success;
     this->position.z = res->ReadFieldFLOAT(structId, "PositionZ", &success, 0.0f);
-    return (volatile unsigned int &)success & ok;
+    success &= ok;
+    return success;
 }
 
 // FUNCTION: 0x007ABE10

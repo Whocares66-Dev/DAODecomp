@@ -1,18 +1,11 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// Drafted by tools/gen_headers.py for GUI::GUIMainMenu: verify and fix; every
-// line is from what matched files prove. sizeof 0xC0 (structs.csv / matched
-// files), 0 virtual slots own, 5 overrides.
 #include "GUI/GUIScene.h"
-#include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
 
 namespace GUI
 {
-class GUIMainMenu : public GUI::GUIScene
+// Clone (0x0072E1D0) allocates 0xC0 bytes and copies the GUIScene base.
+class GUIMainMenu : public GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
@@ -21,11 +14,8 @@ class GUIMainMenu : public GUI::GUIScene
     virtual void RegisterClass();                // override slot 2, 0x0072E190
     virtual ~GUIMainMenu();                      // 0x0072E090 (slot 4 deleting destructor: 0x0072E110)
     virtual void OnShow();                       // override slot 5, 0x0072E130
-    // virtual ~GUIMainMenu();  // override slot 2 of the table at +8, 0x0072E0D0
-    // (not declared: secondary table) virtual ~GUIMainMenu();  // override slot 1
-    // of the table at +28, 0x0072E0B0 (not declared: secondary table) virtual
-    // ~GUIMainMenu();  // override slot 0 of the table at +32, 0x0072E0C0 (not
-    // declared: secondary table)
+    // The secondary tables reach the deleting destructor through adjustors at
+    // 0x0072E0D0 (+0x08), 0x0072E0B0 (+0x1C) and 0x0072E0C0 (+0x20).
     GUIMainMenu(); // 0x0072DFD0
 };
 } // namespace GUI

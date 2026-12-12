@@ -59,7 +59,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     virtual int GetParameterRegisterByName(const ECBase::PoolCharString &);
     virtual void GetMemoryFootprint(Graphics::MemoryFootprintTally *);
     virtual ECBase::ECDynArray<ShaderConstant> *GetConstants();
-    virtual int GetParameterRegister(const D3DPixelShader *);
+    virtual int GetParameterRegister(const ShaderParameter *);
     virtual IDirect3DPixelShader9 *GetD3DPixelShader(); // slot 14, 0x0096BDF0
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(IDirect3DDevice9 *device);
@@ -74,7 +74,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     ShaderConstantTable parameters;
     ECBase::PoolCharString str3c, entryPoint, shaderProfile;
     bool compiledFromSource;
-    void *bytecodeCopy;
+    DWORD *bytecodeCopy;
     ECBase::ECDynArray<ShaderConstant> constants;
 };
 } // namespace D3DDriver

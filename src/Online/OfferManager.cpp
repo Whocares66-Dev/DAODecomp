@@ -115,8 +115,7 @@ bool AddInItem::CheckGameVersion()
     unsigned j = s.find(L'.', i);
     s = s.Left(j);
     double a = w8c.WideToFloat();
-    int ok = a <= s.WideToFloat();
-    isGameVersionCompatible = isGameVersionCompatible & ok;
+    isGameVersionCompatible &= a <= s.WideToFloat();
     return isGameVersionCompatible;
 }
 
@@ -224,7 +223,7 @@ template const Offer *ECBase::ECDynArray<Offer>::At(unsigned int) const;
 template <> inline Offer *ECBase::ECDynArray<Offer>::At(unsigned int index)
 {
     if (index < size())
-        return &(index < InlineSize() ? CheckedAt(index) : s_default);
+        return &(*this)[index];
     return &s_default;
 }
 
@@ -277,8 +276,6 @@ static inline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsign
 }
 
 wchar_t *AddInItem::s_trimChars = L"\t\n ";
-
-// Out of line in ECString.cpp; declaring avoids an 8-pass std::basic_string::resize chain.
 
 // FUNCTION: 0x004988B0
 void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECString *s)
@@ -868,19 +865,8 @@ AddInItem::AddInItem(const AddInItem &other)
 {
 }
 
-// FUNCTION: 0x0049DA50
-template <> void ECBase::ECDynArray<Offer>::Clear(bool release)
-{
-    if (release)
-    {
-        this->clear();
-        std::vector<Offer>().swap(*this);
-    }
-    else if (this->InlineSize() != 0)
-    {
-        this->resize(0);
-    }
-}
+// FUNCTION: 0x0049DA50 ECBase::ECDynArray<Offer>::Clear
+template void ECBase::ECDynArray<Offer>::Clear(bool);
 
 namespace SmartData
 {
@@ -1595,33 +1581,15 @@ void OfferManager::ClearAddInItems()
     ClearContentLists();
     while (addIns0.GetCount() > 0)
     {
-        if (addIns0.RawFirst() != 0)
-        {
-            unsigned int n = (unsigned int)(addIns0.RawLast() - addIns0.RawFirst());
-            if (n != 0 && !(n > 0u))
-            {
-                _invalid_parameter_noinfo();
-            }
-        }
+        addIns0[0]; // 0x004A2850 checks the first element before erasing it.
         addIns0.RemoveAt(0);
     }
 }
 
 // FUNCTION: 0x004A28B0 std::vector<AddInItem>::push_back
 
-// FUNCTION: 0x004A29E0
-template <> void ECBase::ECDynArray<AddInItem>::Clear(bool release)
-{
-    if (release)
-    {
-        this->clear();
-        std::vector<AddInItem>().swap(*this);
-    }
-    else if (this->InlineSize() != 0)
-    {
-        this->resize(0);
-    }
-}
+// FUNCTION: 0x004A29E0 ECBase::ECDynArray<AddInItem>::Clear
+template void ECBase::ECDynArray<AddInItem>::Clear(bool);
 
 // FUNCTION: 0x004A2AE0
 OfferManager::~OfferManager()

@@ -3100,7 +3100,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                     if (t->MeleeRingSpot(id, &spot, 0.0f, true, 0))
                     {
                         const Math::Vector4f delta = c->position - spot;
-                        if (Vector3::Magnitude(reinterpret_cast<const Vector3 &>(delta)) > 0.25f)
+                        if (Vector3::Magnitude(delta) > 0.25f)
                         {
                             Math::Vector4f strike;
                             Math::Vector4f *p = t->GetStrikePoint(&strike, &c->position);

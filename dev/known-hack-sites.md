@@ -14,8 +14,10 @@ per-unit (or per-region) inlining setting.
 Functions that stay out of line (exe evidence: a `call` to the member where default inlining would expand it):
 - CVirtualMachine.cpp GrowArrayForElement (size() and resize() of ECDynArray<int/float/unsigned/void*/ECString*>),
   called from WriteTypedArrayElement; WriteTypedArrayElement 0x00A2EC20 breaks without the helper shape.
-- InputBinding.cpp `std::list<unsigned int>::push_back` and `std::pair<iterator,bool>::pair` explicit noinline
-  instantiations (0x0089xxxx COMDATs the exe calls).
+- InputMapper.cpp emits the `noinline` instantiations of `std::list<unsigned int>::push_back` and
+  `std::pair<std::list<unsigned int>::iterator, bool>::pair`. InputBinding.cpp declares them with
+  `extern template`. The calls at 0x00892265 and 0x008922FC go to 0x00698C30. The cursor constructor
+  call at 0x0089237E goes to 0x005389F0.
 - InputBinding.cpp InputBinding::FirstKey / SecondKey (0x008910E0 / 0x008910F0): defined in the same unit as their
   callers; without noinline `Input::AxisPair` 0x00892670 inlines them and is 276 bytes against 278.
 - Console.cpp `std::vector<ECString>::empty()` noinline instantiation (Update calls it out of line).
@@ -28,18 +30,15 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
   at +0xE2), which only an inlined call with arguments produces.
 - Console.cpp TrimCommand, `Console::ExpandNestedCommands` 0x00841660 (1207 bytes). The two uses written out in place
   give 1191 bytes.
-- GroupedInputMappings.cpp RegisterNamedMember (by-value ECString argument), `GroupedInputs::GroupedInputs`
-  0x00894140 (835 bytes). Writing the five blocks in place gives 865 bytes and adds a /GS cookie.
+- `GroupedInputs::GroupedInputs` (0x00894140, 835 bytes) in GroupedInputMappings.cpp passes temporary
+  strings to `RegisterNamedMember` in SmartData/Attribute.h by `const ECBase::ECString &`. Writing the
+  five blocks in place gives 865 bytes and adds a /GS cookie.
 - Pool.cpp / StringPool.cpp GetBlockFlags / SetBlockFlags: hand-inlined `block->flags |= 2` changes
   `Pool::DebugReport` 0x004BA270 (cases 6/7: the exe loads the flags into a register and stores it back after
   `or`, 3 bytes longer than `or byte ptr`) and `StringPool::DebugReport` 0x004BB100. They are plain `inline` now.
 
 ## Volatile and barrier sites
 
-- InputModes.cpp InputModes::AllowsInput 0x0088EDE0: `volatile bool found`. A plain `bool found = false; if (!found)
-  found = group->AllowsInput(...)` gives 346 bytes against 367. The exe stores `found = 0`, tests the callee result
-  and stores `found = 1` through a stack slot (`mov byte ptr [esp+0x13],0 ... je ... mov byte ptr [esp+0x13],1`),
-  i.e. `found = false; if (r) found = true;` on a variable that lives in memory.
 - PlayerSteering.cpp PlayerSteering::Update 0x00764150: `_ReadWriteBarrier()` after the ApplySteering path.
   Without it the three identical tails (`mov byte ptr [esi+0x25],0; pop esi; ret 4`) are merged and every jump target
   moves by 0x11. The exe keeps three separate tails (+0x62, +0x73 and the shared fall-through target).

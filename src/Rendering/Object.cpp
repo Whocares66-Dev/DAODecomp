@@ -4261,7 +4261,11 @@ void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase
 
 // FUNCTION: 0x0054C9E0 ECBase::ECDynArray<Animation::BlendNode>::ECDynArray<Animation::BlendNode>
 
+// FUNCTION: 0x0054CA70 std::vector<Animation::BlendNode>::resize(unsigned int)
+
 // FUNCTION: 0x0054CAB0 ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray<Animation::ClipContribution>
+
+// FUNCTION: 0x0054CB20 std::vector<Animation::ClipContribution>::resize(unsigned int)
 
 // FUNCTION: 0x0054CB50 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear
 

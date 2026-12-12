@@ -213,8 +213,7 @@ bool AnimClip::GetRootTranslation(int timeMs, const Math::Vector4f *base, const 
         Math::Vector4f translation(0.0f, 0.0f, 0.0f);
         result = GetGobTranslation(timeMs, &translation);
         Math::Vector4f rotated;
-        const Math::Vector4f *r =
-            Quaternion::RotateVector(&rotated, q, reinterpret_cast<const Vector3 *>(&translation));
+        const Math::Vector4f *r = Quaternion::RotateVector(&rotated, q, &translation);
         Math::Vector4f scaled = ScaleKeyVector(*r, scale);
         out->v = _mm_add_ps(base->v, scaled.v);
     }

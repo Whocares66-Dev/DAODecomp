@@ -19,7 +19,6 @@
 #include "Messages/MessageReceiver.h"
 #include "PlotManager.h"
 #include "SmartData/TokenManager.h"
-class LocString;
 
 Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 
@@ -32,8 +31,10 @@ static inline void MarkAsSeen(CClientOptions *opt, int mode)
     opt->attr1C8.Set(marked);
 }
 
-static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
-                                      const ECBase::ECString &argument);
+static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function, const ECBase::ECString &argument)
+{
+    gui->InvokeOnScene(0x1e, const_cast<ECBase::ECString *>(&function), const_cast<ECBase::ECString *>(&argument));
+}
 
 // FUNCTION: 0x00692DF0
 void Messages::MessageReceiver::CallInitMessageReceiver()
@@ -181,12 +182,6 @@ void TutorialControl::SendEvent(int type, int arg)
             }
         }
     }
-}
-
-static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
-                                      const ECBase::ECString &argument)
-{
-    gui->InvokeOnScene(0x1e, const_cast<ECBase::ECString *>(&function), const_cast<ECBase::ECString *>(&argument));
 }
 
 // FUNCTION: 0x00693390

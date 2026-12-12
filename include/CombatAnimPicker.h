@@ -14,5 +14,11 @@ class CombatAnimPicker : public CombatAnimTable
   public:
     CombatAnimPicker();
     ~CombatAnimPicker();
+    unsigned int PickNonRepeating(int key,
+                                  unsigned int attackerId); // 0x00A3AFE0
+    unsigned int PickAnimation(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues,
+                               ECBase::ECDynArray<int> *thirdValues,
+                               unsigned int attackerId); // 0x00A3B0D0
+
     Map<unsigned int, std::pair<unsigned int, unsigned int> > lastPickByAttacker; // +0x50
 };

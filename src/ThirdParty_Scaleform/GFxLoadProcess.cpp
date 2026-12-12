@@ -73,7 +73,7 @@ GFxImageCreator *GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) cons
 void GFxLoadStates::SetRelativePathForDataDef(GFxMovieDataDef *pdef)
 {
     RelativePath = pdef->GetFileURL();
-    if (!FUN_0090C600(&RelativePath))
+    if (!GFxURLBuilder::ExtractFilePath(&RelativePath))
         RelativePath.Clear();
 }
 

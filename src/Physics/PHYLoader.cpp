@@ -23,6 +23,8 @@
 
 #pragma intrinsic(_WriteBarrier, _ReadWriteBarrier)
 
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
 extern ECBase::ECString g_mmhExtension;
 extern const unsigned int DAT_00AF046C;
 
