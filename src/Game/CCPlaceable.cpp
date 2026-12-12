@@ -827,7 +827,7 @@ void CCPlaceable::UpdateTurn(float dt)
     if (turning != 0)
     {
         float target = targetFacing;
-        float currentFacing = Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&orientation));
+        float currentFacing = Vector3::ToAngle(orientation);
         float difference = target - currentFacing;
         float signedDelta = Angle::Wrap(difference, -180.0f, 180.0f);
         float newFacing = target;

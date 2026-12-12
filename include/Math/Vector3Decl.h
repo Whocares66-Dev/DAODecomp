@@ -61,13 +61,13 @@ struct Vector3
                        const Vector3 *b); // 0x004D4EB0 (bool: NotEquals 0x004D4EF0 tests al)
     static Vector3 *NormalizedOrXAxis(Vector3 *out,
                                       const Vector3 *in); // 0x004EDE50
-    static float ToAngle(const Vector3 &v);               // 0x004EE570
-    static float Elevation(const Vector3 *v);             // 0x004EE5A0
+    template <class V> static float ToAngle(const V &v);  // 0x004EE570
+    template <class V> static float Elevation(const V *v); // 0x004EE5A0
     // The same on the x, y, z of a 16-aligned Math::Vector4f in place
     // (CCCreature::UpdateMovement 0x006BB98A/0x006BBACF/0x006BBADD pass &frame.direction).
     static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v); // 0x00451A30
-    static Vector3 *__cdecl ProjectOnto(Vector3 *__restrict out, const Vector3 *a,
-                                        const Vector3 *b); // 0x0076EA20
+    static Math::Vector4f *__cdecl ProjectOnto(Math::Vector4f *__restrict out, const Math::Vector4f *a,
+                                               const Math::Vector4f *b); // 0x0076EA20
     __forceinline float Dot(const Vector3 &o) const
     {
         return x * o.x + y * o.y + z * o.z;
@@ -78,7 +78,7 @@ struct Vector3
     static float Magnitude(const Vector3 &v); // 0x00451990
     static Vector3 *Cross(Vector3 *out, const Vector3 *a,
                           const Vector3 *b); // 0x00451AF0 (plain ret; returns out in eax)
-    void *FromHomogeneous(void *v);          // 0x004CB4D0
+    Vector3 *FromHomogeneous(const Math::Vector4f *v);                                          // 0x004CB4D0
     static Math::Vector4f *DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s); // 0x004D47E0
     static void *Scale3(void *out, const float *v, float s);                                    // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps

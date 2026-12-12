@@ -1211,17 +1211,19 @@ float Quaternion::Roll(Quaternion q)
     }
 }
 
-// From src/Core/0x004EE570_Vector3_ToAngle.cpp
 // FUNCTION: 0x004EE570
-float Vector3::ToAngle(const Vector3 &v)
+template <class V> float Vector3::ToAngle(const V &v)
 {
     float a = atan2(-v.x, v.y);
     return (float)(a * 57.29582595825195);
 }
 
-// From src/Core/0x004EE5A0_Vector3_Elevation.cpp
+template float Vector3::ToAngle(const Vector3 &);
+template float Vector3::ToAngle(const Math::Vector4f &);
+template float Vector3::ToAngle(const Vector3f &);
+
 // FUNCTION: 0x004EE5A0
-float __cdecl Vector3::Elevation(const Vector3 *v)
+template <class V> float __cdecl Vector3::Elevation(const V *v)
 {
     float x = v->x;
     float y = v->y;
@@ -1233,3 +1235,6 @@ float __cdecl Vector3::Elevation(const Vector3 *v)
     float a = (float)atan2(z, (double)r);
     return (float)(a * 57.29582595825195);
 }
+
+template float Vector3::Elevation(const Vector3 *);
+template float Vector3::Elevation(const Math::Vector4f *);

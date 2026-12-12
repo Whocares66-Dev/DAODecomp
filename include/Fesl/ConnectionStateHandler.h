@@ -4,6 +4,7 @@
 
 namespace Fesl
 {
+class AccountInfo;
 class NameRequest;
 class TxnPacket;
 
@@ -48,7 +49,7 @@ class ConnectionStateHandler : public StateHandler
     virtual void vf30()
     {
     }
-    virtual void vf34(int, int)
+    virtual void vf34(const AccountInfo *, int)
     {
     }
     // Login: by nuid and password, or by the login info (0x00432590 / 0x004325C0).

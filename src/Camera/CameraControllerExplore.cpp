@@ -21,15 +21,9 @@
 #include "EC/ChunkManager.h"
 #include "GroupHostility.h"
 #include "World.h"
-#include <Math/Plane.h>
+#include "Math/Plane.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-struct __declspec(align(16)) AlignedVector
-{
-    Vector3 xyz;
-    float w;
-};
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -49,29 +43,9 @@ float CameraControllerExplore::s_closeViewMinPitchDegrees = 30.0f;
 
 extern CClientOptions *g_ClientOptions;
 
-extern "C" DWORD __stdcall GetTickCount();
-
-// Stock VC8 insert/push_back with size() expanded inline so marking size() noinline
-// below does not poison these COMDATs (insert 137B == 0x006F1160, push_back 105B == 0x006F1340).
-template <>
-inline __declspec(noinline) std::vector<ActivePartyMember *>::iterator std::vector<ActivePartyMember *>::insert(
-    iterator _Where, ActivePartyMember *const &_Val)
-{
-    size_type _Off = (_Myfirst == 0 ? (size_type)0 : (size_type)(_Mylast - _Myfirst)) == 0 ? 0 : _Where - begin();
-    _Insert_n(_Where, (size_type)1, _Val);
-    return (begin() + _Off);
-}
-
-template <> inline __declspec(noinline) void std::vector<ActivePartyMember *>::push_back(ActivePartyMember *const &_Val)
-{
-    if ((_Myfirst == 0 ? (size_type)0 : (size_type)(_Mylast - _Myfirst)) < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-
 // FUNCTION: 0x0076EA20
-Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
+Math::Vector4f *__cdecl Vector3::ProjectOnto(Math::Vector4f *__restrict out, const Math::Vector4f *a,
+                                             const Math::Vector4f *b)
 {
     float dot = a->x * b->x + a->y * b->y + a->z * b->z;
     float len = b->x * b->x + b->y * b->y + b->z * b->z;
@@ -868,7 +842,7 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
 }
 
 // FUNCTION: 0x00770230
-bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Math::Vector4f *offset)
+bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, const Math::Vector4f *offset)
 {
     static float s_inViewMargin = 0.5f;
     CameraControllerExplore *self = this;
@@ -896,7 +870,7 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
     float len = sqrtf(lengthSquared);
     if (len > Math::EPSILON)
     {
-        dir.v = ((Math::Vector4f *)Vector3::Normalized((Vector3 *)&p, (Vector3 *)&diff))->v;
+        dir.v = Vector3::Normalized(&p, &diff)->v;
     }
     float m = obj->PersonalSpace() + s_inViewMargin;
     t.x = dir.x * m;
@@ -954,18 +928,7 @@ static inline void AddToVector4f(Math::Vector4f *dst, const __m128 &delta)
 static inline bool PanOffsetFits(CameraControllerExplore *controller, CCObject *target,
                                  CameraControllerExplore::PartyMembers *party, const Math::Vector4f &offset)
 {
-    return controller->PartyInView(target, party, const_cast<Math::Vector4f *>(&offset)) &&
-           controller->PanClearsLevel(&offset);
-}
-
-template <class T> static inline const Vector3 *AsPlanePoint(const T *p)
-{
-    return reinterpret_cast<const Vector3 *>(p);
-}
-
-static inline Vector3 *AsPlanePointMut(Math::Vector4f *p)
-{
-    return reinterpret_cast<Vector3 *>(p);
+    return controller->PartyInView(target, party, &offset) && controller->PanClearsLevel(&offset);
 }
 
 // FUNCTION: 0x007703F0
@@ -1018,11 +981,9 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
             camera->UnprojectScreenPoint(panDragAnchor.x, panDragAnchor.y, &anchorNear, &anchorFar);
             Math::Vector4f mouseHit(0.0f, 0.0f, 0.0f);
             Math::Vector4f anchorHit(0.0f, 0.0f, 0.0f);
-            Math::Plane ground(AsPlanePoint(&focus), AsPlanePoint(&Vector3f::UnitZ()));
-            ground.IntersectSegment(AsPlanePoint(&mouseNear), AsPlanePoint(&mouseFar), AsPlanePointMut(&mouseHit),
-                                    false);
-            ground.IntersectSegment(AsPlanePoint(&anchorNear), AsPlanePoint(&anchorFar), AsPlanePointMut(&anchorHit),
-                                    false);
+            Math::Plane ground(&focus, &Vector3f::UnitZ());
+            ground.IntersectSegment(&mouseNear, &mouseFar, &mouseHit, false);
+            ground.IntersectSegment(&anchorNear, &anchorFar, &anchorHit, false);
             drag.v = _mm_sub_ps(anchorHit.v, mouseHit.v);
         }
     }
@@ -1195,14 +1156,14 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
         EclipseGame::Get()->GetClientRect(&rect);
         int marginX = 0;
         Math::Vector4f p;
-        Vector3::ProjectOnto((Vector3 *)&p, (const Vector3 *)&delta, (const Vector3 *)&flatRight);
+        Vector3::ProjectOnto(&p, &delta, &flatRight);
         float len = sqrtf((p.x * p.x + p.y * p.y) + p.z * p.z);
         if (len > 0.0f)
         {
             marginX = (int)((float)rect.w * s_keepInViewMarginFraction);
         }
         int marginY = 0;
-        Vector3::ProjectOnto((Vector3 *)&p, (const Vector3 *)&delta, (const Vector3 *)&flatForward);
+        Vector3::ProjectOnto(&p, &delta, &flatForward);
         len = sqrtf((p.x * p.x + p.y * p.y) + p.z * p.z);
         if (len > 0.0f)
         {
@@ -1309,7 +1270,7 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
             PullToParty(dt, inView, party);
             if (inView)
             {
-                rig->orientation.GetYAxis(reinterpret_cast<Vector3 *>(&local));
+                rig->orientation.GetYAxis(&local);
                 flatForward.v = local.v;
                 flatForward.z = 0.0f;
                 Math::Vector4f *n = Vector3::Normalized(&local, &flatForward);
@@ -1350,7 +1311,7 @@ static inline unsigned int GetTargetId(const CameraControllerBase &controller)
 
 static inline void GetCameraYAxis(CameraRig &camera, AxisVector3 &axis)
 {
-    camera.orientation.GetYAxis(reinterpret_cast<Vector3 *>(&axis));
+    camera.orientation.GetYAxis(&axis);
 }
 
 // FUNCTION: 0x00771250
@@ -1385,15 +1346,15 @@ void CameraControllerExplore::UpdateFocus(float dt)
     AxisVector3 cameraAxis;
     GetCameraYAxis(*rig, cameraAxis);
     {
-        AlignedVector crossInput;
+        Math::Vector4f crossInput;
         const Vector3f &unitZ = Vector3f::UnitZ();
         const AxisVector3 &axis = cameraAxis;
         Vector3 cross(unitZ.y * axis.z - unitZ.z * axis.y, axis.x * unitZ.z - unitZ.x * axis.z,
                       unitZ.x * axis.y - unitZ.y * axis.x);
-        crossInput.xyz.x = cross.x;
-        crossInput.xyz.y = cross.y;
-        crossInput.xyz.z = cross.z;
-        Vector3::Normalized(reinterpret_cast<Vector3 *>(&offset), &crossInput.xyz);
+        crossInput.x = cross.x;
+        crossInput.y = cross.y;
+        crossInput.z = cross.z;
+        Vector3::Normalized(&offset, &crossInput);
     }
     Vector3f flat;
     flat.x = offset.x;
@@ -1430,7 +1391,7 @@ void CameraControllerExplore::Update(float dt)
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void CameraControllerBase::vf28(int, int)
+void CameraControllerBase::vf28(ObjectId, const Math::Vector4f *)
 {
 }
 

@@ -240,9 +240,7 @@ bool AnimClip::GetRootRotation(int timeMs, const Quaternion *base, float scale, 
             Quaternion product;
             Math::Vector4f axis;
             // GetYAxis writes xyz. The caller copies the whole aligned vector.
-            const Vector3 *direction =
-                Quaternion::Multiply(&product, q, *base)->GetYAxis(reinterpret_cast<Vector3 *>(&axis));
-            out->v = reinterpret_cast<const Math::Vector4f *>(direction)->v;
+            out->v = Quaternion::Multiply(&product, q, *base)->GetYAxis(&axis)->v;
         }
     }
     return result;

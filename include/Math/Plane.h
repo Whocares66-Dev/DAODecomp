@@ -20,11 +20,11 @@ class Plane
     {
     }
     Plane();                                            // 0x004D4250
-    Plane(const ::Vector3 *point, const ::Vector3 *normal); // 0x004D4270
-    float SignedDistance(const ::Vector3 *p) const;       // 0x004D42D0
-    bool IntersectSegment(const ::Vector3 *start, const ::Vector3 *end, ::Vector3 *out,
+    Plane(const Vector4f *point, const ::Vector3f *normal); // 0x004D4270
+    float SignedDistance(const Vector4f *p) const;          // 0x004D42D0
+    bool IntersectSegment(const Vector4f *start, const Vector4f *end, Vector4f *out,
                           bool clamp) const; // 0x004D4300
-    void SetFromPointNormal(const ::Vector3 *point,
+    void SetFromPointNormal(const ::Vector3f *point,
                             const ::Vector3 *src); // 0x004D4450
     void SetFromNormalDistance(const void *normal, float d,
                                bool normalise); // 0x004D44A0

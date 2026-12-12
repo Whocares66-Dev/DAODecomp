@@ -911,8 +911,7 @@ static inline bool HasCreatureTag(ECBase::ECString &tag, const wchar_t *name)
 static inline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4f &to,
                                         Math::Vector4f &difference, Vector3 &xyz)
 {
-    return Vector3::Magnitude(
-        *static_cast<Vector3 *>(xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to))));
+    return Vector3::Magnitude(*xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to)));
 }
 
 static inline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis,

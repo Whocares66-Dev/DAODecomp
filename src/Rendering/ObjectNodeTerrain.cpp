@@ -380,11 +380,6 @@ unsigned char Graphics::IRenderableNode::SetVectorParameter(ECBase::ECString *, 
     return 0;
 }
 
-// folded in the exe with Stub::ClearDword_0x0 (0x00451780)
-__declspec(noinline) Graphics::IRenderableNode::Head::Head() throw() : partitionMask(0)
-{
-}
-
 // FUNCTION: 0x005B22A0
 void GraphicsStructures::ObjectNodeTerrainBlueprint::GetMemoryFootprint(int *size, int *extra)
 {

@@ -113,6 +113,7 @@ class Vector4f
     static Vector4f *__cdecl Copy(Vector4f *dst,
                                   const Vector4f *src); // 0x008377B0
 
+    Vector4f *FromHomogeneous(const Vector4f *point); // 0x004CB4D0, writes xyz only
     Vector4f *NormalizedW(const float *source); // 0x00452EF0
     Vector4f *NormalizeW();                     // 0x004D4650
     void DivideInPlace(float s);                // 0x004D4210

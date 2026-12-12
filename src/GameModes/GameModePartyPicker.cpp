@@ -821,8 +821,7 @@ void GameModePartyPicker::SetStageCamera()
     direction.v = DifferenceOfPackedPoints(target.doubles, origin.doubles);
     direction.v = Vector3::Normalized(&height, &direction)->v;
 
-    Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(Vector3 *)&direction),
-                                                Vector3::Elevation((Vector3 *)&direction), 0.0f);
+    Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(direction), Vector3::Elevation(&direction), 0.0f);
     cameraRig->SetOrientation(&q, 0.0f, false);
 }
 

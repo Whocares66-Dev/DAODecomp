@@ -49,7 +49,7 @@ void PlayerSteering::ApplySteering()
             changed = 1;
         }
     }
-    float local = Angle::Wrap(Vector3::ToAngle(*(const Vector3 *)&direction) + cameraYaw, 0.0f, 360.0f);
+    float local = Angle::Wrap(Vector3::ToAngle(direction) + cameraYaw, 0.0f, 360.0f);
     if (local != heading)
     {
         heading = local;
@@ -97,7 +97,7 @@ void PlayerSteering::Reset()
 
 // From src/Input/0x00763850_PlayerSteering_LimitTurnRate.cpp
 // FUNCTION: 0x00763850
-void PlayerSteering::LimitTurnRate(float *direction, float dt)
+void PlayerSteering::LimitTurnRate(Math::Vector4f *direction, float dt)
 {
     static float s_maxTurnDegreesPerSecond = 360.0f;
     static float s_snapAngleDegrees = 100.0f;
@@ -105,7 +105,7 @@ void PlayerSteering::LimitTurnRate(float *direction, float dt)
     {
         return;
     }
-    float d2 = direction[1] * direction[1] + direction[0] * direction[0] + direction[2] * direction[2];
+    float d2 = direction->y * direction->y + direction->x * direction->x + direction->z * direction->z;
     if (!(d2 > 0.0f))
     {
         return;
@@ -116,7 +116,7 @@ void PlayerSteering::LimitTurnRate(float *direction, float dt)
     {
         return;
     }
-    float dot = v->y * direction[1] + v->x * direction[0] + direction[2] * v->z;
+    float dot = v->y * direction->y + v->x * direction->x + direction->z * v->z;
     double dd = dot;
     float ang = s_snapAngleDegrees * 0.017453279346227646;
     float cosv = (float)cos((double)ang);
@@ -128,8 +128,8 @@ void PlayerSteering::LimitTurnRate(float *direction, float dt)
     {
         return;
     }
-    float a1 = Vector3::ToAngle(*(const Vector3 *)v);
-    float a2 = Vector3::ToAngle(*(const Vector3 *)direction);
+    float a1 = Vector3::ToAngle(*v);
+    float a2 = Vector3::ToAngle(*direction);
     float w = Angle::Wrap(a2 - a1, -180.0f, 180.0f);
     float angle;
     if (w > 0.0f)
@@ -142,7 +142,7 @@ void PlayerSteering::LimitTurnRate(float *direction, float dt)
     }
     Math::Vector4f tmp;
     float *result = Vector3::FromAngle(&tmp.x, angle);
-    *(__m128 *)direction = *(__m128 *)result;
+    direction->v = *(__m128 *)result;
 }
 
 // From src/Input/0x00763A00_PlayerSteering_ReadInput.cpp
@@ -244,10 +244,10 @@ void PlayerSteering::UpdateDirection(float dt)
     mag = sqrtf(mag);
     if (mag > Math::EPSILON)
     {
-        Math::Vector4f *n = (Math::Vector4f *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&vec);
+        Math::Vector4f *n = Vector3::Normalized(&tmp, &vec);
         vec.v = n->v;
     }
-    LimitTurnRate(&vec.x, dt);
+    LimitTurnRate(&vec, dt);
     changed |= (reverse != 0) | Vector3::NotEquals((const Vector3 *)&vec, (const Vector3 *)&direction);
     changed |= (mag != magnitude);
     _mm_store_ps(&direction.x, vec.v);

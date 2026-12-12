@@ -2901,15 +2901,7 @@ bool Physics::PhysicsScene::OverlapBox(ECBase::ECDynArray<Math::CollisionOutputP
     PhysicsEntityReport<NxShape *> report(filterArg);
     const Math::Vector4f &p0 = AsVec4(p0Ptr);
     const Math::Vector4f &p1 = AsVec4(p1Ptr);
-    struct __declspec(align(16)) DirVec : ::Vector3
-    {
-        float w;
-        __forceinline DirVec(__m128 m)
-        {
-            _mm_store_ps(&x, m);
-        }
-    };
-    DirVec dir(_mm_sub_ps(p1.v, p0.v));
+    Math::Vector4f dir(_mm_sub_ps(p1.v, p0.v));
     Math::Vector4f extents;
     extents.x = width;
     float length = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
@@ -3039,9 +3031,7 @@ bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputPar
     xyz[1] = start.y;
     xyz[2] = start.z;
     xyz[2] += extents.z;
-    Quaternion orientation =
-        Quaternion::FromYawPitchRoll(::Vector3::ToAngle(reinterpret_cast<const ::Vector3 &>(dir)),
-                                     ::Vector3::Elevation(reinterpret_cast<const ::Vector3 *>(&dir)), 0.0f);
+    Quaternion orientation = Quaternion::FromYawPitchRoll(::Vector3::ToAngle(dir), ::Vector3::Elevation(&dir), 0.0f);
     NxMat33 rotation;
     {
         NxQuat q;

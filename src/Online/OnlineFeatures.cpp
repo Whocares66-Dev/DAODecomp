@@ -39,6 +39,7 @@
 #include "Fesl/FeslDate.h"
 #include "Fesl/AccountInfo.h"
 #include "Fesl/NameRequest.h"
+#include "Fesl/SessionNames.h"
 #include "Fesl/FieldError.h"
 #include "Fesl/IntrusiveList.h"
 #include "Fesl/GameRecord.h"
@@ -555,7 +556,7 @@ void OnlineFeatures::OnStoreAvailable()
 }
 
 // FUNCTION: 0x004749B0
-void OnlineFeatures::OnAccountCreated(int a)
+void OnlineFeatures::OnAccountCreated(Fesl::AccountInfo *account)
 {
     if (g_clientExoApp != 0)
     {
@@ -574,9 +575,9 @@ void OnlineFeatures::OnAccountCreated(int a)
 }
 
 // FUNCTION: 0x004749F0
-void OnlineFeatures::OnPersonaNameSuggested(void *a, void *b)
+void OnlineFeatures::OnPersonaNameSuggested(Fesl::TextList *suggestions, Fesl::NameRequest *source)
 {
-    Fesl::NameRequest request(static_cast<Fesl::TextListInterface *>(a)->GetAt(0), true, 0, 0);
+    Fesl::NameRequest request(suggestions->GetAt(0), true, 0, 0);
     FUN_0041E260()->vf21(&request);
 }
 
@@ -4673,7 +4674,7 @@ void OnlineFeatures::Logout()
 
 // FUNCTION: 0x0048BD00
 bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year,
-                                   ECBase::ECString c, ECBase::ECString d, bool flag1, int flag2)
+                                   ECBase::ECString c, ECBase::ECString d, bool flag1, bool flag2)
 {
     if (!isConnected)
     {
@@ -4695,8 +4696,8 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
     strA = a;
     accountName.Set(strA);
 
-    Fesl::AccountInfo fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "",
-                             (char)flag1, (char)flag2);
+    Fesl::AccountInfo fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "", flag1,
+                             flag2);
     fields.SetLanguage(d.ToNarrow().c_str());
 
     IGUISystem *gui;
@@ -4705,17 +4706,17 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
     SelectProfileForAccount();
     if (FUN_0041E260())
     {
-        FUN_0041E260()->vf13(reinterpret_cast<int>(&fields), true);
+        FUN_0041E260()->vf13(&fields, true);
     }
     return false;
 }
 
 // FUNCTION: 0x0048C040
-void OnlineFeatures::OnLoginSuccess(void *name)
+void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
 {
-    if (name != 0)
+    if (names)
     {
-        ECBase::ECString accountName(static_cast<const char *>(name));
+        ECBase::ECString accountName(names->text);
         SetCurrentAccountName(accountName);
     }
     SaveLogin();
@@ -5747,7 +5748,7 @@ void OnlineFeatures::vf34(int)
 {
 }
 
-void OnlineFeatures::vf4C(int)
+void OnlineFeatures::vf4C(Fesl::AccountInfo *)
 {
 }
 

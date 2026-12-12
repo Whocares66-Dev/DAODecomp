@@ -100,7 +100,7 @@ namespace GraphicsStructures
 
 namespace GraphicsStructures
 {
-void SetPrimitiveColor(const void *);
+void SetPrimitiveColor(const ::Math::VectorUA4f *);
 } // namespace GraphicsStructures
 
 namespace GraphicsStructures

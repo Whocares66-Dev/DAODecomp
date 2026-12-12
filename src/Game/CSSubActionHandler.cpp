@@ -715,7 +715,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         facing.x = v->x;
         facing.y = v->y;
         facing.z = v->z;
-        float angle = Vector3::ToAngle(*(Vector3 *)&facing);
+        float angle = Vector3::ToAngle(facing);
         _mm_store_ps(&work.x, _mm_sub_ps(_mm_load_ps(&creature->position.x), _mm_load_ps(&goal.x)));
         float zero = 0;
         float distance = (float)sqrt((work.x * work.x + work.y * work.y) + zero * zero);
@@ -1881,8 +1881,8 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
             Math::Vector4f tmp;
             in.v = Vector3::Normalized(&tmp, &in)->v;
         }
-        double ang = Vector3::ToAngle(*(const Vector3 *)&in);
-        float w = Angle::Wrap((float)(ang - Vector3::ToAngle(*(const Vector3 *)&owner->orientation)), -180.0f, 180.0f);
+        double ang = Vector3::ToAngle(in);
+        float w = Angle::Wrap((float)(ang - Vector3::ToAngle(owner->orientation)), -180.0f, 180.0f);
         float deg = fabsf(w);
         if (arrays->GetFlag(0) == 0)
         {
@@ -1927,7 +1927,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
         }
         else
         {
-            owner->SetFacingAngle(Vector3::ToAngle(*(const Vector3 *)&in));
+            owner->SetFacingAngle(Vector3::ToAngle(in));
             if (deg <= DAT_00B596AC)
                 return 1;
         }
@@ -1937,11 +1937,6 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
         return 1;
     }
     return 0;
-}
-
-static inline float VecToAngle(const Vector3f &v)
-{
-    return Vector3::ToAngle(reinterpret_cast<const Vector3 &>(v));
 }
 
 // A min macro: the step's clamp below calls PersonalSpace() once per use.
@@ -2115,7 +2110,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
         out->rootMotionDurationFraction = duration;
     }
     outPos.simd = self->position.v;
-    out->targetYaw = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(self->orientation));
+    out->targetYaw = Vector3::ToAngle(self->orientation);
 
     CCObject *partner = g_clientExoApp->GetObjectById(clip->partnerId);
     if (partner != 0)
@@ -2149,11 +2144,11 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
                 Vector3f scaled(rotated.x * distance, rotated.y * distance, rotated.z * distance);
                 outPos = Vector3f(_mm_add_ps(pos.simd, scaled.simd));
                 out->hasTargetPosition = true;
-                out->targetYaw = VecToAngle(-facing) + turn;
+                out->targetYaw = Vector3::ToAngle(-facing) + turn;
             }
             else
             {
-                out->targetYaw = VecToAngle(Vector3f(_mm_sub_ps(pos.simd, outPos.simd)));
+                out->targetYaw = Vector3::ToAngle(Vector3f(_mm_sub_ps(pos.simd, outPos.simd)));
             }
             out->hasTargetYaw = true;
             if (clip->distanceOffset < -Math::EPSILON)
@@ -2176,7 +2171,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
     {
         if (clip->distanceOffset < -Math::EPSILON)
         {
-            out->targetYaw = VecToAngle(outPos - Vector3f(clip->reserved20.v));
+            out->targetYaw = Vector3::ToAngle(outPos - Vector3f(clip->reserved20.v));
             Vector3f dir = Vector3f(clip->reserved20.v) - outPos;
             float d = clip->distanceOffset;
             outPos = Vector3f(clip->reserved20.v) + Vector3::Normalized(dir).ScaledDirection(d);
@@ -2184,7 +2179,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
         }
         else
         {
-            out->targetYaw = VecToAngle(Vector3f(clip->reserved20.v) - outPos);
+            out->targetYaw = Vector3::ToAngle(Vector3f(clip->reserved20.v) - outPos);
         }
         out->hasTargetYaw = true;
     }
@@ -3122,7 +3117,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
             if (!c->InStrikingReach(t))
                 return -1;
             Math::Vector4f n = NormalizeSwingVec4(*(&t->position) - *(&c->position));
-            if (fabs(Vector3::Elevation((const Vector3 *)&n)) > 60.0)
+            if (fabs(Vector3::Elevation(&n)) > 60.0)
                 return -1;
             if (!Combat::LineOfSight(c, t, targetId, 0))
                 return -1;

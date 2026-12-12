@@ -4,8 +4,8 @@
 #include "Core/ListQueue.h"
 #include "ECBase/ECString.h"
 #include "Math/Vector3f.h"
-typedef unsigned int ObjectId;
 #include <stddef.h>
+typedef unsigned int ObjectId;
 class CCObject;
 class CameraRig;
 class CCCreature;
@@ -28,7 +28,7 @@ class CameraControllerBase
     virtual void Update(float dt);                       // new slot 7, 0x007EEB70
     virtual void SnapToTarget();                         // new slot 8, 0x005BDCF0
     virtual void ResetBehind();                          // new slot 9, 0x007EE9A0
-    virtual void vf28(int a, int b);                     // new slot 10, 0x00738C90
+    virtual void vf28(ObjectId actor, const Math::Vector4f *position); // new slot 10, 0x00738C90
     virtual ECBase::ECString GetModeName() = 0;          // new slot 11, 0x008E17D6
     virtual Vector3f GetFocus() const = 0;               // new slot 12, 0x008E17D6
     virtual Math::Vector4f *GetPivotOffset(Math::Vector4f *out);        // new slot 13, 0x007EDC40

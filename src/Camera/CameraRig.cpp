@@ -823,7 +823,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
     if (distanceSquared > Math::EPSILON)
     {
         Vector3::Normalized(&offset, &delta);
-        orientation.GetYAxis((Vector3 *)&delta);
+        orientation.GetYAxis(&delta);
         volatile float dot =
             (volatile float &)delta.y * offset.y + offset.x * delta.x + (volatile float &)delta.z * offset.z;
         if (dot < 0.0f)

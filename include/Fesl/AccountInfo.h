@@ -20,7 +20,7 @@ class AccountInfo
     AccountInfo(); // 0x00431350
     // 0x004313C0 (ret 0x20): null texts and date are skipped.
     AccountInfo(const char *newName, const char *newPassword, const FeslDate *newBirthDate, const char *newText128,
-                const char *newCountry, const char *newTextA0, char newFlag33C, char newFlag33D);
+                const char *newCountry, const char *newTextA0, bool newFlag33C, bool newFlag33D);
     ~AccountInfo();                                   // 0x004314E0
     AccountInfo &operator=(const AccountInfo &other); // 0x004314F0
     void SetLanguage(const char *text);               // 0x004316E0: strncpy into +0x124
@@ -39,7 +39,7 @@ class AccountInfo
     char text2B6[0x40];  // +0x2B6
     char text2F6[0x40];  // +0x2F6
     int accountVersion;  // +0x338: 1 after construction
-    char flag33C;        // +0x33C
-    char flag33D;        // +0x33D
+    bool flag33C;        // +0x33C
+    bool flag33D;        // +0x33D
 };
 } // namespace Fesl

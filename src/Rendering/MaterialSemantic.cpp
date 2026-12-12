@@ -52,7 +52,6 @@ namespace Renderer
 namespace ShadowMaps
 {
 
-extern char s_shaderBuffer[0x90];
 
 } // namespace ShadowMaps
 

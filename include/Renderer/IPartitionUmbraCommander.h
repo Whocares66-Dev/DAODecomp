@@ -33,23 +33,14 @@ class IPartitionUmbraCommander : public Umbra::Commander
     {
     } // slot 0, 0x00451CD0
     virtual void command(unsigned int command); // new slot 1, matched, 0x004552A0
-    struct PartitionMaskStorage
+    __forceinline IPartitionUmbraCommander() : Umbra::Commander(), partition(0)
     {
-        unsigned value;
-        __declspec(noinline) PartitionMaskStorage() throw() : value(0)
-        {
-        }
-    };
-    __forceinline IPartitionUmbraCommander() : Umbra::Commander()
-    {
-        partition = 0;
-        reinterpret_cast<PartitionMaskStorage *>(&partitionMask)->PartitionMaskStorage::PartitionMaskStorage();
     }
     static void EnsureInstance();
     void MarkObjectInPartition(Graphics::IBaseObject *object);
     void MarkNodeInPartition(Graphics::IRenderableNode *node, Graphics::IBaseObject *bounds);
     ShadowMaps::Partition *partition; // +0x08
-    unsigned partitionMask;           // +0x0C
-    unsigned frameStamp;              // +0x10
+    // GetFrameStamp resets this pair and IRenderableNode::data at 0x004518C0.
+    Graphics::IRenderableNode::Head mark; // +0x0C, partition mask and frame stamp
 };
 } // namespace Renderer

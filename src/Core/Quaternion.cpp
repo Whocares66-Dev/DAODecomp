@@ -76,23 +76,26 @@ float __cdecl Math::ReciprocalNR(float x)
     return r;
 }
 
-// FUNCTION: 0x004CB4D0
-void *Vector3::FromHomogeneous(void *v)
+// This divide writes xyz only. In the aligned form (e.g. 0x006A30F4)
+// the caller consumes the result with a single movaps.
+template <class V> static inline V *FromHomogeneousXYZ(V *out, const Math::Vector4f *v)
 {
-    float *p = (float *)v;
-    float inv;
-    if (p[3] != 0.0f)
-    {
-        inv = 1.0f / p[3];
-    }
-    else
-    {
-        inv = 1.0f;
-    }
-    x = inv * p[0];
-    y = p[1] * inv;
-    z = inv * p[2];
-    return this;
+    float inv = v->w != 0.0f ? 1.0f / v->w : 1.0f;
+    out->x = inv * v->x;
+    out->y = v->y * inv;
+    out->z = inv * v->z;
+    return out;
+}
+
+// FUNCTION: 0x004CB4D0
+Vector3 *Vector3::FromHomogeneous(const Math::Vector4f *v)
+{
+    return FromHomogeneousXYZ(this, v);
+}
+
+Math::Vector4f *Math::Vector4f::FromHomogeneous(const Math::Vector4f *v)
+{
+    return FromHomogeneousXYZ(this, v);
 }
 
 // FUNCTION: 0x004CB510
@@ -102,8 +105,8 @@ Math::Vector4f *__cdecl Math::Vector4f::Cross(Vector4f *out, const Vector4f *a, 
     Math::Vector4f lb(*b);
     la.NormalizeW();
     lb.NormalizeW();
-    Math::Vector4f t = FromHomogeneous(lb);
-    Math::Vector4f u = FromHomogeneous(la);
+    Math::Vector4f t = Math::FromHomogeneous(lb);
+    Math::Vector4f u = Math::FromHomogeneous(la);
     float *o = &out->x;
     o[0] = t.z * u.y - t.y * u.z;
     o[1] = t.x * u.z - t.z * u.x;
@@ -309,13 +312,17 @@ Vector3 *Quaternion::GetXAxis(Vector3 *out)
 }
 
 // FUNCTION: 0x004CBD30
-Vector3 *Quaternion::GetYAxis(Vector3 *out) const
+template <class V> V *Quaternion::GetYAxis(V *out) const
 {
     out->x = (x * y - w * z) * 2.0;
     out->y = 1.0 - (x * x + z * z) * 2.0;
     out->z = (z * y + x * w) * 2.0;
     return out;
 }
+
+template Vector3 *Quaternion::GetYAxis(Vector3 *) const;
+template Math::Vector4f *Quaternion::GetYAxis(Math::Vector4f *) const;
+template AxisVector3 *Quaternion::GetYAxis(AxisVector3 *) const;
 
 // FUNCTION: 0x004CBD80
 Vector3 *Quaternion::GetZAxis(Vector3 *out)
@@ -341,7 +348,7 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
     volatile float dot = -dir->z;
     float ang = (float)acos((double)dot);
     q->FromAxisAngle(&zdown.x, ang);
-    Vector3 *ny = Vector3::Normalized((Vector3 *)&zdown, q->GetYAxis((Vector3 *)&cross));
+    Math::Vector4f *ny = Vector3::Normalized(&zdown, q->GetYAxis(&cross));
     __declspec(align(16)) Math::Vector4f yaxis;
     yaxis.x = ny->x;
     yaxis.y = ny->y;

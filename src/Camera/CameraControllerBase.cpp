@@ -406,8 +406,7 @@ void CameraControllerBase::TurnBehind(unsigned int id)
     CCCreature *creature = FindCreature(id);
     if (creature != 0)
     {
-        const Vector3 &orientation = reinterpret_cast<const Vector3 &>(creature->orientation);
-        float yaw = Angle::Wrap((float)(Vector3::ToAngle(orientation) + 270.0), 0.0f, 360.0f);
+        float yaw = Angle::Wrap((float)(Vector3::ToAngle(creature->orientation) + 270.0), 0.0f, 360.0f);
         rig->SetYaw((float)(yaw * 0.017453279346227646));
     }
 }

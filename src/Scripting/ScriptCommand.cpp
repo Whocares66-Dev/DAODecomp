@@ -2129,7 +2129,7 @@ int ScriptCommand::VECTORTOANGLE(int, int)
         return Scripting::VMError::StackUnderflow;
     Math::Vector4f *p = Vector3::Normalized(&n, &v);
     v.v = p->v;
-    float angle = Vector3::ToAngle(*AsConstVector3(&v));
+    float angle = Vector3::ToAngle(v);
     if (g_pVirtualMachine->StackPushFloat(angle) != 0)
         return 0;
     return Scripting::VMError::StackOverflow;
@@ -4416,7 +4416,7 @@ void __cdecl SetFacing(CCObject *object, Math::Vector4f *facing)
         creature->movementController.SetDesiredFacing(&facing->x);
         return;
     }
-    object->SetFacingAngle(Vector3::ToAngle(*AsConstVector3(facing)));
+    object->SetFacingAngle(Vector3::ToAngle(*facing));
 }
 
 // From src/Scripting/0x006551D0_ScriptCommand_SETFACING.cpp
@@ -7553,7 +7553,7 @@ int ScriptCommand::GETFACINGFROMLOCATION(int, int)
     Math::Vector4f n;
     Vector3::Normalized(&n, &tmp);
     n.y = n.y * -1.0;
-    float angle = Vector3::ToAngle(*AsConstVector3(&n));
+    float angle = Vector3::ToAngle(n);
     if (g_pVirtualMachine->StackPushFloat(angle) == 0)
         return VMError::StackOverflow;
     if (obj != 0)

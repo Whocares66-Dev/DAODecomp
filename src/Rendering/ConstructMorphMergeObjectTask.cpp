@@ -572,7 +572,6 @@ namespace ShadowMaps
 {
 extern Partition *s_partitions;
 
-extern int s_partitionCount;
 
 extern FrameBufferEffect *s_effect;
 

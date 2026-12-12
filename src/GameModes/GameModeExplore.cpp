@@ -158,6 +158,7 @@ Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
 #pragma intrinsic(_ReadWriteBarrier)
 
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 extern CClientOptions *g_ClientOptions;
@@ -708,7 +709,7 @@ void GameModeExplore::CastCursorRay()
     Graphics::ICamera *p = s->GetCamera();
     if (p != 0)
     {
-        __declspec(align(16)) float dirBuf[4];
+        Math::Vector4f direction;
         Math::Vector4f from;
         from.x = 0;
         from.y = 0;
@@ -718,11 +719,10 @@ void GameModeExplore::CastCursorRay()
         to.y = 0;
         to.z = 0;
         p->UnprojectScreenPoint(pos.x, pos.y, &from, &to);
-        *(__m128 *)dirBuf = _mm_sub_ps(to.v, from.v);
-        __declspec(align(16)) float normBuf[4];
-        *(__m128 *)dirBuf =
-            *(__m128 *)Vector3::Normalized(reinterpret_cast<Vector3 *>(normBuf), reinterpret_cast<Vector3 *>(dirBuf));
-        int n = world->Raycast(hits, 0x20, &from, reinterpret_cast<Math::Vector4f *>(dirBuf), 0x2607, true, 0);
+        direction.v = _mm_sub_ps(to.v, from.v);
+        Math::Vector4f normalized;
+        direction.v = Vector3::Normalized(&normalized, &direction)->v;
+        int n = world->Raycast(hits, 0x20, &from, &direction, 0x2607, true, 0);
         hitCount = n;
         qsort(hits, n, 0x30, World::CompareHitsByCameraDistance);
     }
@@ -1685,19 +1685,13 @@ void GameModeExplore::UpdateHoverObject()
     SetHoverObject(-1);
 }
 
-template <class T> static typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 // FUNCTION: 0x0070D2B0
 void GameModeExplore::RefreshObjectGlow()
 {
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        for (unsigned int i = 0; i < CallVectorSize(&area->objectIds); ++i)
+        for (unsigned int i = 0; i < area->objectIds.size(); ++i)
         {
             CCObject *obj = g_clientExoApp->GetObjectById(area->objectIds[i]);
             if (obj != 0 && obj->CanGlow())
@@ -1749,7 +1743,7 @@ void GameModeExplore::ClearAllGlow()
         CCArea *area = obj->Area();
         if (area != 0)
         {
-            for (unsigned int i = 0; i < CallVectorSize(&area->objectIds); ++i)
+            for (unsigned int i = 0; i < area->objectIds.size(); ++i)
             {
                 CCObject *other = g_clientExoApp->GetObjectById(*ClearGlowAt(&area->objectIds, i));
                 if (other != 0)
@@ -1779,7 +1773,7 @@ void GameModeExplore::TeleportPlayerToCursor()
     CCArea *area = obj->Area();
     if (!area)
         return;
-    ((EffectsHolder *)(SEffectsHolder *)obj)->RemoveSyncEffects();
+    obj->RemoveSyncEffects();
     obj->syncAlign.SetRate(0.0f);
     obj->syncAlign.StopPartnerRate();
     obj->ReplayEffectAnimation(1);
@@ -3535,7 +3529,7 @@ bool GameModeExplore::PerformActionOnTarget(CCObject *objectPtr, int action, int
         if (camera)
         {
             CCCreature *actor = selected[0];
-            camera->vf28(ObjectIdOf(actor), reinterpret_cast<int>(&target->position));
+            camera->vf28(ObjectIdOf(actor), &target->position);
             return true;
         }
         break;
@@ -3576,7 +3570,7 @@ bool GameModeExplore::PerformActionOnTarget(CCObject *objectPtr, int action, int
             if (camera)
             {
                 CCCreature *actor = selected[0];
-                camera->vf28(ObjectIdOf(actor), reinterpret_cast<int>(&useTarget->position));
+                camera->vf28(ObjectIdOf(actor), &useTarget->position);
                 return true;
             }
         }

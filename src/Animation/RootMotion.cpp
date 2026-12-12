@@ -218,8 +218,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
             if (hasTargetYaw)
             {
                 Math::Vector4f extra;
-                Vector3 *r = (&baseOrientation)->GetYAxis((Vector3 *)&extra);
-                outOrient->v = *(__m128 *)r;
+                outOrient->v = baseOrientation.GetYAxis(&extra)->v;
                 result = true;
             }
         }

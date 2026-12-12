@@ -168,9 +168,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
             return false;
         }
         Math::Vector4f homogeneous;
-        eff->CCObject::SetPosition(static_cast<Math::Vector4f *>(
-                                       reinterpret_cast<Vector3 *>(&homogeneous)->FromHomogeneous(&model->GetPlace())),
-                                   false);
+        eff->CCObject::SetPosition(homogeneous.FromHomogeneous(&model->GetPlace()), false);
         unsigned int key = eff->row;
         VisualEffectCache::VisualEffectEntry *entry =
             static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(key));

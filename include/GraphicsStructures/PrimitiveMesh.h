@@ -7,7 +7,8 @@ class ObjectBlueprint;
 
 // Builds an object blueprint from vertex positions and packed color words.
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, const float *positions,
-                                                                                  float *values, int vertexCount,
+                                                                                  const unsigned int *colors,
+                                                                                  int vertexCount,
                                                                                   unsigned short *indices,
                                                                                   int indexCount); // 0x00557590
 

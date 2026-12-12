@@ -28,8 +28,8 @@ class Matrix4x4f
     }
     static Matrix4x4f *__cdecl Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b);
     static Matrix4x4f *__cdecl GetIdentity();
-    static void __cdecl OrthographicOffCenter(float *out, float left, float right, float bottom, float top, float zNear,
-                                              float zFar);
+    static void __cdecl OrthographicOffCenter(Matrix4x4f *out, float left, float right, float bottom, float top,
+                                              float zNear, float zFar);
     void Inverse(float *out,
                  float *in); // 0x004662D0: __thiscall ret 8, this unused
                              // (UpdateUmbraCamera loads ecx before the call)

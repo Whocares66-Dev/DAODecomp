@@ -336,8 +336,8 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *pos, Quaternion *inpu
         difference.x = -work.x;
         difference.y = -work.y;
         difference.z = -work.z;
-        goalRot = *new (reinterpret_cast<Quaternion *>(&partnerPos)) Quaternion(
-            Quaternion::FromYawPitchRoll(Vector3::ToAngle(reinterpret_cast<const Vector3 &>(difference)), 0.0f, 0.0f));
+        goalRot = *new (reinterpret_cast<Quaternion *>(&partnerPos))
+                      Quaternion(Quaternion::FromYawPitchRoll(Vector3::ToAngle(difference), 0.0f, 0.0f));
     }
     else
     {

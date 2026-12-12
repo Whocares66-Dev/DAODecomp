@@ -29,7 +29,7 @@ class ConnectionState11 : public ConnectionStateHandler
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {
     }
-    virtual void vf34(int account, int flag); // 0x00436400: FUN_00436020
+    virtual void vf34(const AccountInfo *account, int flag); // 0x00436400: FUN_00436020
     virtual void vf4C();                      // 0x00432C10
     virtual void vf50(); // 0x00432B80: clears the pending text, or enters the error state, or state 7
 

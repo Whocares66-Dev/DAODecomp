@@ -80,7 +80,7 @@ class CameraControllerExplore : public CameraControllerBase
     unsigned char ObjectScreenPosition(CCObject *object,
                                        const Math::Vector4f *offset); // 0x0076EBE0: IsObjectOnScreen's result
     bool PartyInView(CCObject *obj, PartyMembers *party,
-                     Math::Vector4f *offset);                     // 0x00770230
+                     const Math::Vector4f *offset);               // 0x00770230
     void PullToParty(float dt, bool inView, PartyMembers *party); // 0x0076FDD0
     void KeepInView(CCCreature *leader, PartyMembers *party);       // 0x00770BB0
 

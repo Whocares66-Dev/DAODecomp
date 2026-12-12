@@ -4,10 +4,8 @@
 #include "PCH/CorePCH.h"
 #include "Math/MathEpsilon.h"
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Math/Vector4f.h"
-#include "Math/Vector3Decl.h"
+#include "Math/Vector3f.h"
 #include "Math/Float4.h"
 #include <xmmintrin.h>
 #include <math.h>
@@ -15,7 +13,7 @@
 
 using Math::Plane;
 
-static __forceinline float Dot(const Math::Vector4f &a, const Vector3 &b)
+template <class T> static __forceinline float Dot(const Math::Vector4f &a, const T &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
@@ -24,13 +22,10 @@ static __forceinline float Dot(const Math::Vector4f &a, const Vector3 &b)
 // FUNCTION: 0x004D4210
 void Math::Vector4f::DivideInPlace(float s)
 {
-    __m128 v = _mm_load_ps(&x);
+    __m128 value = v;
     float r = 1.0f / s;
-    float t[3];
-    t[0] = r;
-    t[1] = r;
-    t[2] = r;
-    _mm_store_ps(&x, _mm_mul_ps(v, _mm_load_ps(t)));
+    Math::Vector4f scale(r, r, r);
+    v = _mm_mul_ps(value, scale.v);
 }
 
 // From src/Core/0x004D4250_Math_Plane_Plane.cpp
@@ -42,17 +37,15 @@ Math::Plane::Plane() : normal(0.0f, 0.0f, 1.0f)
 
 // From src/Core/0x004D4270_Math_Plane_PlaneFromPointNormal.cpp
 // FUNCTION: 0x004D4270
-Plane::Plane(const Vector3 *point, const Vector3 *normal) : normal(0.0f, 0.0f, 0.0f)
+Plane::Plane(const Math::Vector4f *point, const Vector3f *normal) : normal(0.0f, 0.0f, 0.0f)
 {
-    __declspec(align(16)) Vector3 buf;
-    Vector3 *r = Vector3::Normalized(&buf, normal);
-    this->normal.v = *(__m128 *)r;
-    this->normal.w = Dot(this->normal, *point);
+    this->normal.v = Vector3::Normalized(*normal).simd;
+    this->normal.w = Dot(*point, this->normal);
 }
 
 // From src/Core/0x004D42D0_Math_Plane_SignedDistance.cpp
 // FUNCTION: 0x004D42D0
-float Plane::SignedDistance(const Vector3 *p) const
+float Plane::SignedDistance(const Math::Vector4f *p) const
 {
     float dot = normal.x * p->x + normal.y * p->y + normal.z * p->z;
     return dot - normal.w;
@@ -60,12 +53,13 @@ float Plane::SignedDistance(const Vector3 *p) const
 
 // From src/Core/0x004D4300_Math_Plane_IntersectSegment.cpp
 // FUNCTION: 0x004D4300
-bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *out, bool clamp) const
+bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *end, Math::Vector4f *out,
+                             bool clamp) const
 {
-    const Vector3 *startCopy = (const Vector3 *volatile &)start;
+    const Math::Vector4f *startCopy = (const Math::Vector4f *volatile &)start;
     static unsigned int s_guard;
     __declspec(align(16)) static float s_segmentDir[4];
-    const Vector3 *endCopy;
+    const Math::Vector4f *endCopy;
     if (!(s_guard & 1))
     {
         endCopy = end;
@@ -76,11 +70,11 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
     }
     else
     {
-        endCopy = (const Vector3 *volatile &)end;
+        endCopy = (const Math::Vector4f *volatile &)end;
     }
-    __m128 finish = *(const __m128 *)endCopy;
+    __m128 finish = endCopy->v;
     _ReadWriteBarrier();
-    __m128 origin = *(const __m128 *)startCopy;
+    __m128 origin = startCopy->v;
     *(__m128 *)s_segmentDir = _mm_sub_ps(finish, origin);
 
     end = startCopy;
@@ -115,7 +109,7 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
         offset.x = s_segmentDir[0] * t;
         offset.y = s_segmentDir[1] * t;
         offset.z = s_segmentDir[2] * t;
-        *(__m128 *)out = _mm_add_ps(*(const __m128 *)end, offset.v);
+        out->v = _mm_add_ps(end->v, offset.v);
         return result;
     }
     return false;
@@ -123,7 +117,7 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
 
 // From src/Core/0x004D4450_Math_Plane_SetFromPointNormal.cpp
 // FUNCTION: 0x004D4450
-void Plane::SetFromPointNormal(const Vector3 *point, const Vector3 *src)
+void Plane::SetFromPointNormal(const Vector3f *point, const Vector3 *src)
 {
     __declspec(align(16)) Vector3 buf;
     Vector3 *r = Vector3::Normalized(&buf, src);

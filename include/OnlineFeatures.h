@@ -112,7 +112,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
 
     // Fesl::ConnectionListener overrides (primary vftable +0x0)
     virtual void vf00(int a, int b);
-    virtual void OnLoginSuccess(void *name); // 0x0048C040
+    virtual void OnLoginSuccess(Fesl::SessionNames *names); // 0x0048C040
     virtual void vf08();
     virtual void OnAuthNotReady();              // 0x004748B0
     virtual void OnConnectionClosed();          // 0x00486830
@@ -129,12 +129,12 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void OnStoreAvailable();                       // 0x004749A0
     virtual void OnCountryListReceived(Fesl::CountryTable *countryList); // 0x0047E560
     virtual void OnTermsOfServiceReceived(char *text);     // 0x00486930
-    virtual void OnAccountCreated(int a);                  // 0x004749B0
-    virtual void vf4C(int account);
+    virtual void OnAccountCreated(Fesl::AccountInfo *account); // 0x004749B0
+    virtual void vf4C(Fesl::AccountInfo *account);
     virtual void vf50();
     virtual void vf54(int value);
     virtual void OnPersonaListReceived(Fesl::TextList *personaList); // 0x0047E780
-    virtual void OnPersonaNameSuggested(void *a, void *b); // 0x004749F0
+    virtual void OnPersonaNameSuggested(Fesl::TextList *suggestions, Fesl::NameRequest *source); // 0x004749F0
     virtual void vf60(int a, int b, int c);
     virtual void vf64(int a, int b, int c, int d);
     virtual ~OnlineFeatures(); // 0x0048CE60
@@ -265,7 +265,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void Login();                                          // 0x0048B940
     void Logout();                                         // 0x0048BB70
     bool CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year, ECBase::ECString c,
-                       ECBase::ECString d, bool flag1, int flag2);     // 0x0048BD00
+                       ECBase::ECString d, bool flag1, bool flag2);    // 0x0048BD00
     void LogoutByPlayer();                                             // 0x0048C590
     void CancelLogin();                                                // 0x0048C9B0
     static void __fastcall RequestWalletBalance(ContentManager *self); // 0x004A9510

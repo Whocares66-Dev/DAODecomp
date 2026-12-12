@@ -51,10 +51,10 @@ class Conversation
     static void BuildVoiceOverName(int lineStrref, const ECBase::ECString &bankName, ECBase::ECString *outEventPath,
                                    ECBase::ECString *outLineName); // 0x007F2B70
     Conversation();                                                // 0x007F1850
-    Participant *FindParticipant(int participantId);                      // 0x007EF400
-    int FirstAvailable(unsigned int count, unsigned int *lines);   // 0x007F1100
+    Participant *FindParticipant(unsigned int participantId);      // 0x007EF400
+    int FirstAvailable(unsigned int count, const unsigned int *lines); // 0x007F1100
     int FirstAvailableReply(unsigned int count,
-                            unsigned int *lines);            // 0x007F11F0
+                            const unsigned int *lines);      // 0x007F11F0
     int FirstAvailableStart();                               // 0x007F14D0
     int GetAnimation(unsigned int line);                     // 0x007F0050
     int GetLineCount();                                          // 0x007F0010
@@ -99,7 +99,7 @@ class Conversation
     static void __cdecl SendAmbientContinue(CCCreature *creature); // 0x007F26F0
     bool Start();                                                  // 0x007F2210
     bool WasLineSeenInGame(int line);                              // 0x007F0C80
-    bool WasLineUsedThisConversation(int line);                    // 0x007F05B0
+    bool WasLineUsedThisConversation(unsigned int line);           // 0x007F05B0
     ~Conversation();                                               // 0x007F0F50
 
     ECBase::ECString name;                        // +0x0: 0x007F1879

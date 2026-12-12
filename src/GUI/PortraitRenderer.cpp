@@ -175,8 +175,8 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
                                                       reinterpret_cast<Vector3 *>(&position))
                                  ->x);
         }
-        Quaternion q = Quaternion::FromYawPitchRoll(
-            Vector3::ToAngle(AlignedVector3(-position.x, -position.y, -position.z)), -pitch, 0.0f);
+        Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(Vector3f(-position.x, -position.y, -position.z)),
+                                                    -pitch, 0.0f);
         {
             AlignedVector3 axis, unit;
             position = Scaled(*Vector3::Normalized(&unit, q.GetXAxis(&axis)), horizontalOffset) + position;

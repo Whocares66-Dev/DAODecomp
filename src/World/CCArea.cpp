@@ -346,25 +346,6 @@ static __forceinline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCAr
     to.valid = from.valid;
 }
 
-__forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                                     unsigned i)
-{
-    return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i
-                                               : &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
-}
-
-struct Frame
-{
-    ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
-    Math::Vector4f vv;
-    __forceinline Frame() : hits(0)
-    {
-    }
-    __forceinline ~Frame()
-    {
-    }
-};
-
 static __forceinline ECBase::ECDynArray<unsigned int> *NewPool()
 {
     return new ECBase::ECDynArray<unsigned int>(0);
@@ -377,17 +358,6 @@ template <class T> __forceinline void RegisterAreaAttribute(CCArea *area, const 
     area->AddMember(key, attr);
     area->SetMemberName(&name, key);
 }
-
-__declspec(align(16)) struct LosVec4
-{
-    float x, y, z, w;
-    __forceinline LosVec4 operator-(const LosVec4 &o) const
-    {
-        LosVec4 r;
-        *(__m128 *)&r.x = _mm_sub_ps(*(__m128 *)&x, *(__m128 *)&o.x);
-        return r;
-    }
-};
 
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
                                            Gff4::Field *field, const ECBase::ECString &name);
@@ -765,7 +735,7 @@ bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage &msg)
 bool RoomMask::Intersects(unsigned __int64 *other)
 {
     int i = 0;
-    unsigned __int64 *m = (unsigned __int64 *)&vis;
+    unsigned __int64 *m = &vis[0];
     do
     {
         if (other[i] & *m)
@@ -910,10 +880,10 @@ int CCArea::ApplyEffectsAfterLoad()
 int CCArea::CreateVisualForEffect(CGameEffect *effect)
 {
     VisualEffectParams p(0, -1);
-    CGameEffect *obj = effect;
-    GetVisualParams(obj, &p, (int *)&effect);
-    int h = obj->vfxHandle;
-    return CreateVisual(&p, h, (int)effect, obj->GetVector(0), obj->GetVector(1));
+    int visual;
+    GetVisualParams(effect, &p, &visual);
+    int h = effect->vfxHandle;
+    return CreateVisual(&p, h, visual, effect->GetVector(0), effect->GetVector(1));
 }
 
 // FUNCTION: 0x0067AC00
@@ -1200,7 +1170,7 @@ bool CCArea::IsChunkedLayout()
 }
 
 // FUNCTION: 0x0067B4F0
-void CCArea::RemoveCreature(KDCreatureNode *node, CCCreature *creature)
+void CCArea::RemoveCreature(IKDNode *node, CCCreature *creature)
 {
     CreatureTreeEntry entry;
     if (node->vf04())
@@ -1209,17 +1179,19 @@ void CCArea::RemoveCreature(KDCreatureNode *node, CCCreature *creature)
         do
         {
             float split;
-            ((KDCreatureBranch *)node)->GetSplit((int *)&creature, &split);
+            KDCreatureBranch *branch = static_cast<KDCreatureBranch *>(node);
+            branch->GetSplit((int *)&creature, &split);
             if (split >= (creature == 0 ? (double)c->position.x : (double)c->position.y))
-                node = (KDCreatureNode *)((KDCreatureBranch *)node)->left;
+                node = branch->left;
             else
-                node = (KDCreatureNode *)((KDCreatureBranch *)node)->right;
+                node = branch->right;
         } while (node->vf04());
         creature = c;
     }
-    node->GetEntry(&entry);
+    KDCreatureNode *leaf = static_cast<KDCreatureNode *>(node);
+    leaf->GetEntry(&entry);
     if (entry.creature == creature)
-        node->creature = 0;
+        leaf->creature = 0;
 }
 
 // From src/World/0x0067B580_KDCreatureList_PartitionAt.cpp
@@ -1653,24 +1625,21 @@ bool CCArea::IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to
 // FUNCTION: 0x0067C610
 bool CCArea::LineOfSightRaised(float *from, float *to, int mask, float fromRaise, float toRaise, unsigned int flags)
 {
-    LosVec4 out;
-    volatile LosVec4 b;
-    volatile LosVec4 a;
+    Math::Vector4f out, b, a;
     out.x = 0.0f;
     out.y = 0.0f;
     out.z = 0.0f;
     a.x = from[0];
     a.y = from[1];
     a.z = from[2];
-    a.z += fromRaise;
+    static_cast<volatile float &>(a.z) += fromRaise;
     b.x = to[0];
     b.y = to[1];
     b.z = to[2];
-    b.z += toRaise;
+    static_cast<volatile float &>(b.z) += toRaise;
     bool hit;
-    *reinterpret_cast<unsigned char *>(&hit) =
-        LineOfSight((const Math::Vector4f *)&a, (const Math::Vector4f *)&b, (Math::Vector4f *)&out, mask, flags);
-    out = out - *(LosVec4 *)to;
+    *reinterpret_cast<unsigned char *>(&hit) = LineOfSight(&a, &b, &out, mask, flags);
+    out.v = _mm_sub_ps(_mm_load_ps(&out.x), *reinterpret_cast<const __m128 *>(to));
     float d = out.x * out.x + out.y * out.y + out.z * out.z;
     float dist = (float)sqrt((double)d);
     bool r = hit | ((double)dist < 0.10000000149011612);
@@ -1734,7 +1703,7 @@ bool Combat::LineOfSight(CCObject *source, CCObject *target, unsigned int ignore
 }
 
 // FUNCTION: 0x0067C950
-float CCArea::GetGridClearance(int unused)
+float CCArea::GetGridClearance(const Math::Vector4f *position)
 {
     int areaId;
     areaId = CGameObject_data.Get();
@@ -1989,7 +1958,7 @@ void CCArea::RemoveFromCreatureTree(CCCreature *creature)
 {
     if (creatureTree != 0)
     {
-        RemoveCreature(static_cast<KDCreatureNode *>(creatureTree), creature);
+        RemoveCreature(creatureTree, creature);
     }
 }
 
@@ -2379,14 +2348,8 @@ void CCArea::SelectFrameBufferEffects(IRoomLayout *source)
     if (source != 0)
     {
         Renderer::FrameBufferEffects *p = source->frameBufferEffects;
-        if (p->effects.RawFirst() != 0)
-        {
-            long count = (char *)p->effects.RawLast() - (char *)p->effects.RawFirst();
-            if ((unsigned)(count >> 2) > 0)
-            {
-                effects = p;
-            }
-        }
+        if (p->effects.InlineSize() != 0)
+            effects = p;
     }
     if (effects != 0 && effects != g_currentFrameBufferEffects)
     {
@@ -2419,11 +2382,11 @@ RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
 {
     if (node->vf04() == 1)
     {
-        *out = ((KDCreatureBranch *)node)->roomMask;
+        *out = static_cast<KDCreatureBranch *>(node)->roomMask;
         return out;
     }
     CreatureTreeEntry entryBuf;
-    ((KDCreatureNode *)node)->GetEntry(&entryBuf);
+    static_cast<KDCreatureNode *>(node)->GetEntry(&entryBuf);
     CCObject *entry = entryBuf.creature;
     RoomMask tmp;
     memset(&tmp, 0, 32);
@@ -2758,12 +2721,11 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
         {
             if (hostility && source)
             {
-                result = (unsigned int)g_clientExoApp->groupHostility;
-                if (!candidate->GetCreature() || !source->GetCreature() || !result)
+                GroupHostility *groups = g_clientExoApp->groupHostility;
+                if (!candidate->GetCreature() || !source->GetCreature() || !groups)
                     result = 0;
                 else
-                    result =
-                        ((GroupHostility *)result)->IsCreatureHostile(candidate->GetCreature(), source->GetCreature());
+                    result = groups->IsCreatureHostile(candidate->GetCreature(), source->GetCreature());
             }
             if (result && living)
                 result = candidate->ForScript_IsDead() == 0;
@@ -3718,7 +3680,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math:
 }
 
 // FUNCTION: 0x00685100
-void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::vector<void *> *outDoors)
+void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::vector<CCPlaceable *> *outDoors)
 {
     unsigned int lo;
     unsigned int hi;
@@ -3742,7 +3704,7 @@ void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::v
     ECBase::ECDynArray<unsigned int> *doors = doorsBetweenRooms.ValuePtr(found);
     for (unsigned int idx = 0; idx < doors->size(); ++idx)
     {
-        void *door = g_clientExoApp->GetPlaceableById((*doors)[idx]);
+        CCPlaceable *door = g_clientExoApp->GetPlaceableById((*doors)[idx]);
         if (door != 0)
         {
             outDoors->push_back(door);
@@ -3760,39 +3722,26 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
     Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
     if (ps == 0)
         return true;
-    Frame frame;
-    ECBase::ECDynArray<Math::CollisionOutputParameter> &hits = frame.hits;
-    ps->RaycastAllSegment(&hits, (const float *)a, (const float *)b, 0x24, 0, false);
+    ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
+    ps->RaycastAllSegment(&hits, a->m128_f32, b->m128_f32, 0x24, 0, false);
     if (hits.Count() != 0)
     {
-        unsigned count = hits.Count();
-        unsigned idx = count - 1;
-        Math::CollisionOutputParameter *p = GetHit(hits, 0);
+        unsigned idx = hits.Count() - 1;
+        Math::CollisionOutputParameter *p = &hits[0];
         Math::CollisionOutputParameter::Point3 tmp;
-        Math::Vector4f &vv = frame.vv;
-        Math::Vector4f *v = &vv;
+        Math::Vector4f point;
         tmp.x = p->pointX;
         tmp.y = p->pointY;
         tmp.z = p->pointZ;
-        v->CopyXYZ(&tmp);
-        *outA = vv.v;
+        point.CopyXYZ(&tmp);
+        *outA = point.v;
 
-        p = hits.RawFirst();
-        if (p)
-        {
-            unsigned n = hits.RawLast() - p;
-            if (idx < n)
-                p += idx;
-            else
-                p = &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
-        }
-        else
-            p = &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
+        p = &hits[idx];
         tmp.x = p->pointX;
         tmp.y = p->pointY;
         tmp.z = p->pointZ;
-        v->CopyXYZ(&tmp);
-        *outB = vv.v;
+        point.CopyXYZ(&tmp);
+        *outB = point.v;
 
         if (info != 0)
         {
@@ -3800,15 +3749,15 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             tmp.x = e->pointX;
             tmp.y = e->pointY;
             tmp.z = e->pointZ;
-            v->CopyXYZ(&tmp);
-            info->point.Set(v->x, v->y, v->z);
+            point.CopyXYZ(&tmp);
+            info->point.Set(point.x, point.y, point.z);
             info->writtenFields |= 1;
             e = hits.At(0);
             tmp.x = e->normalX;
             tmp.y = e->normalY;
             tmp.z = e->normalZ;
-            v->CopyXYZ(&tmp);
-            info->normal.Set(v->x, v->y, v->z);
+            point.CopyXYZ(&tmp);
+            info->normal.Set(point.x, point.y, point.z);
             info->writtenFields |= 2;
             info->collisionMask = hits.At(0)->collisionMask;
             info->writtenFields |= 4;
@@ -3962,8 +3911,8 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
     retry:
         if (done)
             break;
-        double startZ = *(&pos.z);
-        double raise = *(volatile float *)&height;
+        double startZ = pos.z;
+        double raise = static_cast<volatile float &>(height);
         pos.z = startZ + raise;
         target.z = raise + raise + target.z;
         target.z = GroundHeight(&target, &found, 0);
@@ -3972,7 +3921,7 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
             target.z = end.z;
         }
         target.z = target.z + height;
-        clearance = GetGridClearance((int)&pos);
+        clearance = GetGridClearance(&pos);
         if (pos.z < target.z && target.z - pos.z > clearance)
         {
             target.z = clearance + pos.z;
@@ -4104,12 +4053,12 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
     };
     if (node->vf04() == 0)
     {
-        ((KDCreatureNode *)node)->GetEntry(&e);
+        static_cast<KDCreatureNode *>(node)->GetEntry(&e);
         CCCreature *obj = e.creature;
         if (obj != 0)
         {
             CRoom *room = obj->room;
-            if (!(e.flags & 1) && (e.flags & 4) && room != 0 && roomMask->Intersects((unsigned __int64 *)&room->masks))
+            if (!(e.flags & 1) && (e.flags & 4) && room != 0 && roomMask->Intersects(&room->masks.own[0]))
             {
                 float d = Math::Vector4f::DistanceSquared(&obj->position, center);
                 queryLeavesTested++;
@@ -4124,7 +4073,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
         }
         return 0;
     }
-    KDCreatureBranch *br = (KDCreatureBranch *)node;
+    KDCreatureBranch *br = static_cast<KDCreatureBranch *>(node);
     RoomMask *const mask = roomMask;
     if (br->roomMask.IntersectsRoomMask(mask))
     {
@@ -4168,12 +4117,12 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
 }
 
 // FUNCTION: 0x00685D20
-KDCreatureBranch *CCArea::BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b, int flag)
+IKDNode *CCArea::BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b, int flag)
 {
     KDCreatureList *list = !flag ? b : a;
     if (list->count == 1)
     {
-        return (KDCreatureBranch *)list->head;
+        return list->head;
     }
     if (list->count > 1)
     {
@@ -4464,7 +4413,7 @@ bool CCArea::WalkRoomsForSight(IRoomLayout *room, IRoomLayout *origin, unsigned 
         {
             ECBase::ECDynArray<CCPlaceable *> doors(0);
             unsigned roomId = room->roomId;
-            GetDoorsBetweenRooms(roomId, doorRoom, reinterpret_cast<std::vector<void *> *>(&doors));
+            GetDoorsBetweenRooms(roomId, doorRoom, &doors);
             bool empty = doors.empty();
             bool open = false;
             for (unsigned int j = 0; j < doors.InlineSize(); ++j)
@@ -4898,7 +4847,7 @@ void CCArea::SetCurrent(bool current)
         mapPixelsY = minimapHeight.Get() * (float)height;
         return;
     }
-    minimapTexture = (Graphics::Texture *)0;
+    minimapTexture = 0;
 }
 
 // FUNCTION: 0x006882C0
@@ -5313,8 +5262,6 @@ template PoolStringMap::ECHashMap(const PoolStringMap &);
 
 // The underlying std::_Tree copy is out of line at 0x0068A750.
 // FUNCTION: 0x0068A750 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Tree
-
-class CCCreature;
 
 static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECString &name)
 {

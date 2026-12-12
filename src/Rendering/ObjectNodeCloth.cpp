@@ -401,7 +401,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     node->GetWorldTranslation(&position.x);
     ClothWind *clothWind = &wind;
     // The camera offset's slot holds the homogeneous divide's result (a scoped Vector3 lands in a slot of its own).
-    windPosition = static_cast<Vector3 *>(reinterpret_cast<Vector3 *>(&cameraOffset)->FromHomogeneous(&position.x));
+    windPosition = reinterpret_cast<Vector3 *>(&cameraOffset)->FromHomogeneous(&position);
     clothWind->Update(windDeltaTime, windPosition);
     clothWind->GetWindVector(&windVector.x);
     if (windSpace == 1)

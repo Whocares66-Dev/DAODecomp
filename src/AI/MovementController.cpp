@@ -510,8 +510,8 @@ void MovementController::TurnTowardMovement(MovementUpdate *param_1)
         return;
     }
     Math::Vector4f *v = &param_1->direction;
-    float a = Vector3::ToAngle(*(const Vector3 *)v);
-    float b = Vector3::ToAngle(*(const Vector3 *)&desiredDirection);
+    float a = Vector3::ToAngle(*v);
+    float b = Vector3::ToAngle(desiredDirection);
     float d = Angle::Wrap(b - a, -180.0f, 180.0f);
     float absoluteDelta = fabsf(d);
     float magnitude = absoluteDelta;

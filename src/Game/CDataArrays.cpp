@@ -2,64 +2,41 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "Gff4/FieldIds.h"
-#include "Math/Vector3f.h"
-#include "Quaternion.h"
 #include "CDataArrays.h"
-#include "Gff4/BlockRef.h"
-#include "Math/Vector4f.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
 #include "CResGFF.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Gff4/Block.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/File.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
 #include "GraphicsStructures/Array.h"
 #include "Math/PointUA4f.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
+#include "Quaternion.h"
+#include <string.h>
+#include <vector>
+
 #ifdef GetObject
 #undef GetObject
 #endif
-#include "TintBlock.h"
-#include "Gff4/Block.h"
-#include "Gff4/Field.h"
-#include "Gff4/File.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/TypeWord.h"
-#include "LocString.h"
-#include <string.h>
-#include <xmmintrin.h>
 
 using ECBase::ECDynArray;
-
 using ECBase::ECString;
-
-// Externally defined container members (keeps callers in pass 1).
 
 // The exe calls these template members out of line.
 template __declspec(noinline) void std::vector<int>::resize(size_type count);
-
 template __declspec(noinline) void std::vector<float>::resize(size_type count);
-
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type count);
-
 template __declspec(noinline) void std::vector<ECString>::resize(size_type count);
-
-namespace
-{
-template <class T> __forceinline unsigned int ArraySize(ECDynArray<T> *array)
-{
-    if (array->RawFirst() == 0)
-        return 0;
-    return array->RawLast() - array->RawFirst();
-}
-
-template <class T> __forceinline T &ArrayElement(ECDynArray<T> *array, unsigned int index)
-{
-    return (*array)[index];
-}
-
-} // namespace
 
 // FUNCTION: 0x00A59E10
 CDataArrays::CDataArrays()
@@ -76,8 +53,7 @@ CDataArrays::CDataArrays()
 // FUNCTION: 0x00A59E30
 int CDataArrays::NotEquals(const CDataArrays *other)
 {
-    int result = Equals(other);
-    return !result;
+    return !Equals(other);
 }
 
 namespace GraphicsStructures
@@ -91,7 +67,8 @@ template <> Array<Vector3f> &Array<Vector3f>::operator=(const Array &other)
     {
         delete[] data;
     }
-    memcpy((void *)(data = new Vector3f[other.capacity]), other.data, size * sizeof(*data));
+    data = new Vector3f[other.capacity];
+    memcpy(data, other.data, size * sizeof(*data));
     return *this;
 }
 
@@ -105,18 +82,9 @@ Math::Vector4f *CDataArrays::GetVector(unsigned int index)
     return reinterpret_cast<Math::Vector4f *>(const_cast<Vector3f *>(&Vector3f::Zero()));
 }
 
-// FUNCTION: 0x00A59F60
-template <> GraphicsStructures::Array<Vector3f>::Array(const Array &other)
-{
-    data = 0;
-    *this = other;
-}
+// FUNCTION: 0x00A59F60 GraphicsStructures::Array<Vector3f>::Array
 
-// FUNCTION: 0x00A59F80
-template <> GraphicsStructures::Array<Math::PointUA4f>::~Array()
-{
-    delete[] data;
-}
+// FUNCTION: 0x00A59F80 GraphicsStructures::Array<Math::PointUA4f>::~Array
 
 // From src/Rendering/0x00A59FB0_GraphicsStructures_Array_SetCapacity.cpp
 // FUNCTION: 0x00A59FB0
@@ -127,12 +95,12 @@ template <> void GraphicsStructures::Array<Math::PointUA4f>::SetCapacity(unsigne
     data = new Math::PointUA4f[n];
     for (unsigned int i = 0; i < size; ++i)
     {
-        float *d = &data[i].x;
-        float *s = &old[i].x;
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
+        Math::PointUA4f &dest = data[i];
+        const Math::PointUA4f &source = old[i];
+        dest.x = source.x;
+        dest.y = source.y;
+        dest.z = source.z;
+        dest.w = source.w;
     }
     if (old != 0)
     {
@@ -147,8 +115,8 @@ inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::Pus
 {
     if (size == capacity)
     {
-        double grown = capacity != 0 ? (double)(float)capacity * 1.4140000343322754 : 16.0;
-        SetCapacity((unsigned int)grown);
+        double grown = capacity != 0 ? static_cast<float>(capacity) * 1.414f : 16.0;
+        SetCapacity(static_cast<unsigned int>(grown));
     }
     Math::PointUA4f *dest = data + size;
     ++size;
@@ -170,7 +138,7 @@ GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::Poin
         delete[] data;
     }
     data = new Math::PointUA4f[other.capacity];
-    memcpy((void *)data, other.data, size << 4);
+    memcpy(data, other.data, size * sizeof(*data));
     return *this;
 }
 
@@ -210,9 +178,9 @@ int CDataArrays::GetObject(unsigned int index)
 ECString *CDataArrays::GetString(unsigned int index)
 {
     ECDynArray<ECString> *array = strings;
-    if (array && array->RawFirstRef() != 0)
+    if (array)
     {
-        unsigned int count = static_cast<unsigned int>(array->RawLastRef() - array->RawFirstRef());
+        unsigned int count = array->Count();
         if (index < count)
             return array->At(index);
     }
@@ -229,12 +197,12 @@ int CDataArrays::Equals(const CDataArrays *other)
         return false;
     if (other->flags && flags)
     {
-        if (ArraySize(other->flags) == ArraySize(flags))
+        if (other->flags->InlineSize() == flags->InlineSize())
         {
             unsigned int i = 0;
-            while (i < ArraySize(flags))
+            while (i < flags->InlineSize())
             {
-                if (ArrayElement(other->flags, i) != ArrayElement(flags, i))
+                if ((*other->flags)[i] != (*flags)[i])
                     return false;
                 ++i;
             }
@@ -244,12 +212,12 @@ int CDataArrays::Equals(const CDataArrays *other)
         return false;
     if (other->floats && floats)
     {
-        if (ArraySize(other->floats) == ArraySize(floats))
+        if (other->floats->InlineSize() == floats->InlineSize())
         {
             unsigned int i = 0;
-            while (i < ArraySize(floats))
+            while (i < floats->InlineSize())
             {
-                if (ArrayElement(other->floats, i) != ArrayElement(floats, i))
+                if ((*other->floats)[i] != (*floats)[i])
                     return false;
                 ++i;
             }
@@ -259,12 +227,12 @@ int CDataArrays::Equals(const CDataArrays *other)
         return false;
     if (other->integers && integers)
     {
-        if (ArraySize(other->integers) == ArraySize(integers))
+        if (other->integers->InlineSize() == integers->InlineSize())
         {
             unsigned int i = 0;
-            while (i < ArraySize(integers))
+            while (i < integers->InlineSize())
             {
-                if (ArrayElement(other->integers, i) != ArrayElement(integers, i))
+                if ((*other->integers)[i] != (*integers)[i])
                     return false;
                 ++i;
             }
@@ -274,12 +242,12 @@ int CDataArrays::Equals(const CDataArrays *other)
         return false;
     if (other->objects && objects)
     {
-        if (ArraySize(other->objects) == ArraySize(objects))
+        if (other->objects->InlineSize() == objects->InlineSize())
         {
             unsigned int i = 0;
-            while (i < ArraySize(objects))
+            while (i < objects->InlineSize())
             {
-                if (ArrayElement(other->objects, i) != ArrayElement(objects, i))
+                if ((*other->objects)[i] != (*objects)[i])
                     return false;
                 ++i;
             }
@@ -294,7 +262,7 @@ int CDataArrays::Equals(const CDataArrays *other)
         unsigned int theirSize = theirStrings->size();
         if (theirSize == ourSize)
         {
-            for (unsigned int i = 0; i < ArraySize(strings); ++i)
+            for (unsigned int i = 0; i < strings->InlineSize(); ++i)
             {
                 // ECString::operator!=(ECString *) (0x004C0E50) takes its RHS by pointer.
                 if (*other->strings->At(i) != strings->At(i))
@@ -326,34 +294,15 @@ int CDataArrays::Equals(const CDataArrays *other)
     return true;
 }
 
-// FUNCTION: 0x00A5A840
-template <> GraphicsStructures::Array<Math::PointUA4f>::Array(const Array &other)
-{
-    data = 0;
-    *this = other;
-}
+// FUNCTION: 0x00A5A840 GraphicsStructures::Array<Math::PointUA4f>::Array(const GraphicsStructures::Array<Math::PointUA4f> &)
 
-namespace GraphicsStructures
-{
-// FUNCTION: 0x00A5A860
-template <> Array<Math::PointUA4f>::Array(unsigned int n)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (n != 0)
-    {
-        SetCapacity(n);
-    }
-}
-
-} // namespace GraphicsStructures
+// FUNCTION: 0x00A5A860 GraphicsStructures::Array<Math::PointUA4f>::Array(unsigned int)
 
 // From src/Resources/0x00A5A890_Gff4_BlockRef_SetListElementFloat.cpp
 // FUNCTION: 0x00A5A890
 void Gff4::BlockRef::SetListElementFloat(unsigned int index, const float &value)
 {
-    Gff4::Block *child = 0;
+    Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
@@ -371,8 +320,8 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, u
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field)
     {
-        unsigned char neg = (unsigned char)((field->typeWord >> 31) & 1);
-        if (neg)
+        unsigned char listFlag = static_cast<unsigned char>((field->typeWord >> 31) & 1);
+        if (listFlag)
         {
             unsigned int tw = field->typeWord & 0x7fffffff;
             unsigned int pos = GetFieldOffset(field) + blockOffset;
@@ -392,11 +341,10 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, u
 // FUNCTION: 0x00A5A960
 void Gff4::BlockRef::SetListElementVector4(unsigned int index, const float *vec4)
 {
-    Gff4::Block *child = 0;
+    Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
-        Gff4::TypeWord tw(offset);
-        unsigned int size = block->file->GetTypeSizeFwd(tw);
+        unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
         child->WriteVector4At(size * index + 4, vec4);
     }
 }
@@ -417,10 +365,8 @@ void CDataArrays::SetVector(unsigned int index, Math::Vector4f *value)
 }
 
 // FUNCTION: 0x00A5AA60
-void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::BlockRef *blockArg)
+void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef *block)
 {
-    CResGFF *res = resArg;
-    Gff4::BlockRef *block = blockArg;
     // Keep serialization working storage together to preserve its stack layout.
     struct
     {
@@ -433,86 +379,79 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::Block
     unsigned int element;
     if (block->block)
     {
-        block->GetStructFieldRef(&temporary.integers, 0x4101);
-        ECBase::ECDynArray<int> *pa = integers;
+        block->GetStructFieldRef(&temporary.integers, Gff4::FieldId::SavegameDataarrayInt);
+        ECDynArray<int> *integerValues = integers;
         if (temporary.integers.block)
         {
-            unsigned n = pa && pa->RawFirst() ? (unsigned)(pa->RawLast() - pa->RawFirst()) : 0;
+            unsigned n = integerValues ? integerValues->Count() : 0;
             temporary.integers.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                int *v = &(*pa)[i];
-                temporary.integers.SetListElementDword(i, v);
+                temporary.integers.SetListElementDword(i, &(*integerValues)[i]);
             }
         }
-        block->GetStructFieldRef(&temporary.floats, 0x4102);
-        ECBase::ECDynArray<float> *pb = floats;
+        block->GetStructFieldRef(&temporary.floats, Gff4::FieldId::SavegameDataarrayFloat);
+        ECDynArray<float> *floatValues = floats;
         if (temporary.floats.block)
         {
-            unsigned n = pb && pb->RawFirst() ? (unsigned)(pb->RawLast() - pb->RawFirst()) : 0;
+            unsigned n = floatValues ? floatValues->Count() : 0;
             temporary.floats.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                temporary.floats.SetListElementFloat(i, (*pb)[i]);
+                temporary.floats.SetListElementFloat(i, (*floatValues)[i]);
             }
         }
-        block->GetStructFieldRef(&temporary.flags, 0x4103);
-        ECBase::ECDynArray<int> *pc = flags;
+        block->GetStructFieldRef(&temporary.flags, Gff4::FieldId::SavegameDataarrayBool);
+        ECDynArray<int> *flagValues = flags;
         if (temporary.flags.block)
         {
-            unsigned n = pc && pc->RawFirst() ? (unsigned)(pc->RawLast() - pc->RawFirst()) : 0;
+            unsigned n = flagValues ? flagValues->Count() : 0;
             temporary.flags.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                int *v = &(*pc)[i];
-                temporary.byteValue = (unsigned char)*v;
+                temporary.byteValue = static_cast<unsigned char>((*flagValues)[i]);
                 temporary.flags.SetListUInt8(i, temporary.byteValue);
             }
         }
-        block->GetStructFieldRef(&temporary.objects, 0x4104);
-        ECBase::ECDynArray<unsigned> *pd = objects;
+        block->GetStructFieldRef(&temporary.objects, Gff4::FieldId::SavegameDataarrayOID);
+        ECDynArray<unsigned> *objectIds = objects;
         if (temporary.objects.block)
         {
-            unsigned n = pd && pd->RawFirst() ? (unsigned)(pd->RawLast() - pd->RawFirst()) : 0;
+            unsigned n = objectIds ? objectIds->Count() : 0;
             temporary.objects.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                unsigned *v = &(*pd)[i];
+                unsigned *v = &(*objectIds)[i];
                 temporary.objects.SetListElementDword(i, (int *)v);
             }
         }
-        block->GetStructFieldRef(&temporary.quaternions, 0x4107);
-        GraphicsStructures::Array<Math::PointUA4f> *pe = quaternions;
+        block->GetStructFieldRef(&temporary.quaternions, Gff4::FieldId::SavegameDataarrayQuaternion);
+        GraphicsStructures::Array<Math::PointUA4f> *quaternionValues = quaternions;
         if (temporary.quaternions.block)
         {
-            unsigned n = pe ? pe->size : 0;
+            unsigned n = quaternionValues ? quaternionValues->size : 0;
             temporary.quaternions.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
-                temporary.quaternions.SetListElementVector4(i, &(*pe)[i].x);
+                temporary.quaternions.SetListElementVector4(i, &(*quaternionValues)[i].x);
         }
-        block->GetStructFieldRef(&temporary.vectors, 0x4106);
-        GraphicsStructures::Array<Vector3f> *pf = vectors;
+        block->GetStructFieldRef(&temporary.vectors, Gff4::FieldId::SavegameDataarrayVector);
+        GraphicsStructures::Array<Vector3f> *vectorValues = vectors;
         if (temporary.vectors.block)
         {
-            unsigned n = pf ? pf->size : 0;
+            unsigned n = vectorValues ? vectorValues->size : 0;
             temporary.vectors.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
-                temporary.vectors.SetListElementVector3(i, &(*pf)[i].x);
+                temporary.vectors.SetListElementVector3(i, &(*vectorValues)[i].x);
         }
-        block->GetStructFieldRef(&temporary.strings, 0x4105);
-        unsigned n;
-        ECBase::ECDynArray<ECBase::ECString> *pg = strings;
+        block->GetStructFieldRef(&temporary.strings, Gff4::FieldId::SavegameDataarrayString);
+        ECDynArray<ECString> *stringValues = strings;
         if (temporary.strings.block)
         {
-            if (pg)
-                n = pg->Count();
-            else
-                n = 0;
+            unsigned n = stringValues ? stringValues->Count() : 0;
             temporary.strings.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                ECBase::ECString *v = &(*pg)[i];
-                temporary.strings.SetListElementString(i, v);
+                temporary.strings.SetListElementString(i, &(*stringValues)[i]);
             }
         }
     }
@@ -520,21 +459,21 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::Block
     {
         res->AddStructField(&temporary.field, parent, "DataArray", 0);
         {
-            ECBase::ECDynArray<int> *p = flags;
-            if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
+            ECDynArray<int> *p = flags;
+            if (p->RawFirst() && p->Count() > 0)
             {
                 res->AddList(&list, &temporary.field, "BoolList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, 0x3434);
                     int *v = &(*p)[i];
-                    res->WriteFieldBYTE(&element, (unsigned char)*v, "Value");
+                    res->WriteFieldBYTE(&element, static_cast<unsigned char>(*v), "Value");
                 }
             }
         }
         {
-            ECBase::ECDynArray<float> *p = floats;
-            if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
+            ECDynArray<float> *p = floats;
+            if (p->RawFirst() && p->Count() > 0)
             {
                 res->AddList(&list, &temporary.field, "FloatList");
                 for (unsigned i = 0; i < p->size(); ++i)
@@ -546,8 +485,8 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::Block
             }
         }
         {
-            ECBase::ECDynArray<int> *p = integers;
-            if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
+            ECDynArray<int> *p = integers;
+            if (p->RawFirst() && p->Count() > 0)
             {
                 res->AddList(&list, &temporary.field, "IntList");
                 for (unsigned i = 0; i < p->size(); ++i)
@@ -559,8 +498,8 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::Block
             }
         }
         {
-            ECBase::ECDynArray<unsigned> *p = objects;
-            if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
+            ECDynArray<unsigned> *p = objects;
+            if (p->RawFirst() && p->Count() > 0)
             {
                 res->AddList(&list, &temporary.field, "ObjectList");
                 for (unsigned i = 0; i < p->size(); ++i)
@@ -587,14 +526,14 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::Block
             }
         }
         {
-            ECBase::ECDynArray<ECBase::ECString> *p = strings;
-            if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
+            ECDynArray<ECString> *p = strings;
+            if (p->RawFirst() && p->Count() > 0)
             {
                 res->AddList(&list, &temporary.field, "StringList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, 0x3434);
-                    ECBase::ECString *v = &(*p)[i];
+                    ECString *v = &(*p)[i];
                     res->WriteFieldCExoString(&element, *v, "Value");
                 }
             }
@@ -620,7 +559,7 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int *parent, Gff4::Block
 // FUNCTION: 0x00A5B2D0
 float Gff4::BlockRef::GetListElementFloat(unsigned int index)
 {
-    Gff4::Block *child = 0;
+    Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
@@ -629,9 +568,9 @@ float Gff4::BlockRef::GetListElementFloat(unsigned int index)
     return 0.0f;
 }
 
-static inline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
+static inline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block *const &block)
 {
-    return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
+    return block->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
 }
 
 // FUNCTION: 0x00A5B330
@@ -640,7 +579,7 @@ Quaternion Gff4::BlockRef::GetListElementQuaternion(unsigned int index)
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
-        unsigned int size = GetElementSize(offset, &block);
+        unsigned int size = GetElementSize(offset, block);
         index = size * index + 4;
         return child->ReadQuaternionChecked(index, TypeWord(offset));
     }
@@ -698,26 +637,26 @@ CDataArrays::CDataArrays(const CDataArrays &other)
     vectors = 0;
     quaternions = 0;
     if (other.integers != 0)
-        integers = new ECBase::ECDynArray<int>(*other.integers);
+        integers = new ECDynArray<int>(*other.integers);
     if (other.floats != 0)
     {
         delete floats;
-        floats = new ECBase::ECDynArray<float>(*other.floats);
+        floats = new ECDynArray<float>(*other.floats);
     }
     if (other.flags != 0)
     {
         delete flags;
-        flags = new ECBase::ECDynArray<int>(*other.flags);
+        flags = new ECDynArray<int>(*other.flags);
     }
     if (other.objects != 0)
     {
         delete objects;
-        objects = new ECBase::ECDynArray<unsigned int>(*other.objects);
+        objects = new ECDynArray<unsigned int>(*other.objects);
     }
     if (other.strings != 0)
     {
         delete strings;
-        strings = new ECBase::ECDynArray<ECBase::ECString>(*other.strings);
+        strings = new ECDynArray<ECString>(*other.strings);
     }
     if (other.vectors != 0)
     {
@@ -796,16 +735,6 @@ void CDataArrays::SetString(unsigned int index, const ECString *value)
     }
 }
 
-static inline void AppendInteger(ECBase::ECDynArray<int> &array, const int &value)
-{
-    array.push_back(value);
-}
-
-static inline void AppendFloat(ECBase::ECDynArray<float> &array, const float &value)
-{
-    array.push_back(value);
-}
-
 template <class T> static inline void ClearGraphicsArray(GraphicsStructures::Array<T> &array)
 {
     array.size = 0;
@@ -826,44 +755,44 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
         if (intList.block && intList.GetListCount() > 0)
         {
             if (!integers)
-                integers = new ECBase::ECDynArray<int>(0);
+                integers = new ECDynArray<int>(0);
             integers->Clear(false);
             unsigned int count = intList.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
-                AppendInteger(*integers, intList.GetListElementDword(i));
+                integers->Add(intList.GetListElementDword(i));
         }
 
         block->GetStructFieldRef(&floatList, Gff4::FieldId::SavegameDataarrayFloat);
         if (floatList.block && floatList.GetListCount() > 0)
         {
             if (!floats)
-                floats = new ECBase::ECDynArray<float>(0);
+                floats = new ECDynArray<float>(0);
             floats->Clear(false);
             unsigned int count = floatList.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
-                AppendFloat(*floats, floatList.GetListElementFloat(i));
+                floats->Add(floatList.GetListElementFloat(i));
         }
 
         block->GetStructFieldRef(&flagList, Gff4::FieldId::SavegameDataarrayBool);
         if (flagList.block && flagList.GetListCount() > 0)
         {
             if (!flags)
-                flags = new ECBase::ECDynArray<int>(0);
+                flags = new ECDynArray<int>(0);
             flags->Clear(false);
             unsigned int count = flagList.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
-                flags->push_back(flagList.GetListElementByte(i));
+                flags->Add(flagList.GetListElementByte(i));
         }
 
         block->GetStructFieldRef(&objectList, Gff4::FieldId::SavegameDataarrayOID);
         if (objectList.block && objectList.GetListCount() > 0)
         {
             if (!objects)
-                objects = new ECBase::ECDynArray<unsigned int>(0);
+                objects = new ECDynArray<unsigned int>(0);
             objects->Clear(false);
             unsigned int count = objectList.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
-                objects->push_back(objectList.GetListElementDword(i));
+                objects->Add(objectList.GetListElementDword(i));
         }
 
         block->GetStructFieldRef(&quatList, Gff4::FieldId::SavegameDataarrayQuaternion);
@@ -896,7 +825,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
         if (stringList.block && stringList.GetListCount() > 0)
         {
             if (!strings)
-                strings = new ECBase::ECDynArray<ECBase::ECString>(0);
+                strings = new ECDynArray<ECString>(0);
             strings->Clear(false);
             unsigned int count = stringList.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
@@ -910,42 +839,42 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
 
         if (res->GetList(&list, &dataStruct, "BoolList") == 1)
         {
-            ECBase::ECDynArray<int> *arr = flags;
+            ECDynArray<int> *arr = flags;
             for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
             {
                 res->GetListElement(&item, &list, i);
-                arr->push_back(res->ReadFieldBYTE(&item, "Value", &fieldRead, 0));
+                arr->Add(res->ReadFieldBYTE(&item, "Value", &fieldRead, 0));
             }
         }
 
         if (res->GetList(&list, &dataStruct, "FloatList") == 1)
         {
-            ECBase::ECDynArray<float> *arr = floats;
+            ECDynArray<float> *arr = floats;
             for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
             {
                 res->GetListElement(&item, &list, i);
-                arr->push_back(res->ReadFieldFLOAT(&item, "Value", &fieldRead, 0));
+                arr->Add(res->ReadFieldFLOAT(&item, "Value", &fieldRead, 0));
             }
         }
 
         // The legacy integer reader also looks up "FloatList" in the executable.
         if (res->GetList(&list, &dataStruct, "FloatList") == 1)
         {
-            ECBase::ECDynArray<int> *arr = integers;
+            ECDynArray<int> *arr = integers;
             for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
             {
                 res->GetListElement(&item, &list, i);
-                arr->push_back(res->ReadFieldINT(&item, "Value", &fieldRead, 0));
+                arr->Add(res->ReadFieldINT(&item, "Value", &fieldRead, 0));
             }
         }
 
         if (res->GetList(&list, &dataStruct, "ObjectList") == 1)
         {
-            ECBase::ECDynArray<unsigned int> *arr = objects;
+            ECDynArray<unsigned int> *arr = objects;
             for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
             {
                 res->GetListElement(&item, &list, i);
-                arr->push_back(res->ReadFieldDWORD(&item, "Value", &fieldRead, 0));
+                arr->Add(res->ReadFieldDWORD(&item, "Value", &fieldRead, 0));
             }
         }
 
@@ -965,7 +894,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
 
         if (res->GetList(&list, &dataStruct, "StringList") == 1)
         {
-            ECBase::ECDynArray<ECBase::ECString> *arr = strings;
+            ECDynArray<ECString> *arr = strings;
             for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
             {
                 res->GetListElement(&item, &list, i);
@@ -992,12 +921,12 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
 unsigned int CDataArrays::DefineSaveStruct(Gff4::RootedFile *templateSet)
 {
     Gff4::Template schema(0x31415444);
-    AddField(schema, 0x4101, 0x80000005);
-    AddField(schema, 0x4102, 0x80000008);
-    AddField(schema, 0x4103, 0x80000000);
-    AddField(schema, 0x4104, 0x80000004);
-    AddField(schema, 0x4105, 0x8000000e);
-    AddField(schema, 0x4106, 0x8000000a);
-    AddField(schema, 0x4107, 0x8000000d);
-    return static_cast<Gff4::RootedFile *>(templateSet)->AddTemplate(&schema);
+    AddField(schema, Gff4::FieldId::SavegameDataarrayInt, 0x80000005);
+    AddField(schema, Gff4::FieldId::SavegameDataarrayFloat, 0x80000008);
+    AddField(schema, Gff4::FieldId::SavegameDataarrayBool, 0x80000000);
+    AddField(schema, Gff4::FieldId::SavegameDataarrayOID, 0x80000004);
+    AddField(schema, Gff4::FieldId::SavegameDataarrayString, 0x8000000e);
+    AddField(schema, Gff4::FieldId::SavegameDataarrayVector, 0x8000000a);
+    AddField(schema, Gff4::FieldId::SavegameDataarrayQuaternion, 0x8000000d);
+    return templateSet->AddTemplate(&schema);
 }

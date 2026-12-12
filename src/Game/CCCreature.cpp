@@ -39,7 +39,6 @@
 #include "CRules.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
-#include "CodexEntry.h"
 #include "CClientOptions.h"
 #include "NoWinClassMacros.h"
 #define NOMINMAX
@@ -95,7 +94,6 @@
 #include "CCArea.h"
 #include "CExoGFF.h"
 #include "GameModeDialog.h"
-#include "CutscenePlayer.h"
 #include "MovementPath.h"
 #include "GroupHostility.h"
 #include "ObjectTimer.h"
@@ -104,7 +102,6 @@
 #include "CScriptEvent.h"
 #include "AppearanceCache.h"
 #include "Location.h"
-#include "MovementAnimController.h"
 #include "AnimBaseWield.h"
 #include "CCCombatData.h"
 #include "ItemMove.h"
@@ -127,7 +124,6 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "AcquireAllItemsMessage.h"
 #include "GUI/InvokeCallbackMessage.h"
-#include "LoadVFXTask.h"
 #include "CWalkHitInfo.h"
 #include "MessageRegistry.h"
 #include "AcquireItemMessage.h"
@@ -150,7 +146,6 @@
 #include "MoveUpdateFrame.h"
 #include "Graphics/MaterialObject.h"
 #include "LodManager.h"
-#include "NameRegistry.h"
 #include "TutorialControl.h"
 #include "Game/ScriptConstants.h"
 #include "LookAt.h"
@@ -164,45 +159,14 @@
 #include "SoundEventInstance.h"
 #include "Journal.h"
 #include "GraphicsStructures/Morph.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Gff4/Template.h"
 #include "MapWithDescriptor.h"
-#include "AnimationRequest.h"
-#include "CVirtualMachine.h"
 #include "LocString.h"
-#include "Animation/AnimationManager.h"
-#include "CGameObjectArray.h"
-#include "EventListener.h"
-#include "AnimationPlacement.h"
-#include "SpellRimSlots.h"
 #include "Input.h"
-#include "CameraControllerExplore.h"
-#include "Math/Plane.h"
 #include "World.h"
-#include "GameModeLoadingState.h"
-#include "RepairItemMessage.h"
-#include "AttachRuneToItemMessage.h"
-#include "DetachRuneFromItemMessage.h"
 #include "Messages/DataStream.h"
-#include "EC/ChunkManager.h"
-#include "CScriptLocation.h"
-#include "CooldownEntry.h"
-#include "CooldownManager.h"
-#include "GUI/GUILoading.h"
-#include "QuickslotEntry.h"
-#include "SetFullScreenGUIMessage.h"
-#include "WorldMap.h"
-#include "ClientScriptCommand.h"
-#include "AnimBaseVFX.h"
 #include "Animation/KeyedEntryList.h"
-#include "AnimBaseHead.h"
-#include "AnimBaseParts.h"
-#include "FacialAnimation/FacialAnimationPlayer.h"
-#include "FacialAnimation/FacialAnimationManager.h"
 #include "Animation/AnimationTree.h"
-#include "AnimTbi.h"
-#include "AnimBase/TreeClipCache.h"
-#include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include <cmath>
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
@@ -210,7 +174,6 @@
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
 #include "CCCreature/LockedQueue.h"
-#include "GUI/DragData.h"
 
 // Kept here (measured 2026-12-08): with the header's primary Get (non-inline template member, with or without its
 // __assume) CCCreature::OnGroupChanged 0x006B8250 is 21 bytes off (the two Get() temporaries passed to push_back
@@ -3019,7 +2982,7 @@ void CCCreature::UpdateMeleeRingCentre(int ringIndex)
     {
         Math::Vector4f v(0.0f, 0.0f, 0.0f, 1.0f);
         crust->GetWorldTranslation(&v.x);
-        base = *(__m128 *)((Vector3 *)&tmp)->FromHomogeneous(&v);
+        base = tmp.FromHomogeneous(&v)->v;
     }
     else
     {
@@ -3140,8 +3103,8 @@ void CCCreature::ApplyRootMotion(float dt)
             stepPosition.z = motionPosition.z;
             stepPosition.w = 1.0f;
             alignment->StepToGoal(dt, &modelPosition, &modelRotation, &stepPosition,
-                                  &angles.Quaternion::Quaternion(Quaternion::FromYawPitchRoll(
-                                      Vector3::ToAngle(*(Vector3 *)&motionOrientation), 0.0f, 0.0f)),
+                                  &angles.Quaternion::Quaternion(
+                                      Quaternion::FromYawPitchRoll(Vector3::ToAngle(motionOrientation), 0.0f, 0.0f)),
                                   -1.0f, &goalPos, &goalRot);
             float *fp = Vector3::FromAngle(&angles.x, Quaternion::Yaw(&goalRot));
             direction.v = *(__m128 *)fp;
@@ -3181,7 +3144,7 @@ void CCCreature::ApplyRootMotion(float dt)
         stepPosition.w = 1.0f;
         reachedGoal = alignment->StepToGoal(dt, &modelPosition, &modelRotation, &stepPosition,
                                             &angles.Quaternion::Quaternion(Quaternion::FromYawPitchRoll(
-                                                Vector3::ToAngle(*(Vector3 *)&motionOrientation), 0.0f, 0.0f)),
+                                                Vector3::ToAngle(motionOrientation), 0.0f, 0.0f)),
                                             -1.0f, &adjustedPosition, &adjustedRotation);
     }
     if (updateModel)
@@ -4936,7 +4899,7 @@ void CCCreature::UpdateTerrainTilt()
     offset.y = 0.0f;
     const Math::Vector4f &direction = orientation;
     offset.z = GetHeight(false);
-    float angle = DegreesToRadians(Vector3::ToAngle(reinterpret_cast<const Vector3 &>(direction)));
+    float angle = DegreesToRadians(Vector3::ToAngle(direction));
     Quaternion yaw;
     yaw.FromAxisAngle(&Vector3f::UnitZ().x, angle);
     if (tilt.mode == 0)
@@ -7000,7 +6963,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
                     high.z = world->GetCellHeight(heightArea, &high.x);
                     secondCorner.v = _mm_sub_ps(high.v, centre.v);
                     low.v = Vector3::Normalized(&geometry.normalized, &secondCorner)->v;
-                    if (fabsf(Vector3::Elevation(reinterpret_cast<const Vector3 *>(&low))) > 60.0)
+                    if (fabsf(Vector3::Elevation(&low)) > 60.0)
                         RingElement(places, i)->nearOnly = true;
                 }
             }
@@ -7447,7 +7410,7 @@ void CCCreature::ApplySavedPortraitSettings()
 // FUNCTION: 0x006ADCF0
 void CCCreature::SteerDrive(float heading, float a, float b, bool flag)
 {
-    float d = Angle::Wrap(Vector3::ToAngle(*(Vector3 *)&orientation), 0.0f, 360.0f) - heading;
+    float d = Angle::Wrap(Vector3::ToAngle(orientation), 0.0f, 360.0f) - heading;
     if (fabsf(d) > 90.0f)
     {
         g_clientExoApp->GetParty()->FlipFormationSide();
@@ -11485,8 +11448,8 @@ void CCCreature::UpdateMovement(float dt)
                         facing.z = orientation.z;
                         float yaw = Vector3::ToAngle(facing);
                         float pitch = Vector3::Elevation(&facing);
-                        float targetYaw = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(u.direction));
-                        float targetPitch = Vector3::Elevation(reinterpret_cast<const Vector3 *>(&u.direction));
+                        float targetYaw = Vector3::ToAngle(u.direction);
+                        float targetPitch = Vector3::Elevation(&u.direction);
                         Quaternion rotation = Quaternion::FromYawPitchRoll(targetYaw - yaw, targetPitch - pitch, 0.0f);
                         root->AddRotation(&rotation);
                     }

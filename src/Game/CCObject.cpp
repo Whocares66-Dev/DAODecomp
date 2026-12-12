@@ -651,7 +651,7 @@ void CCObject::OnOrientationChanged()
     {
         anim->SetFacingFromDirection(AsVector3(&orientation), objectType == DAT_00B59407);
     }
-    worldOrientationY.Set(Vector3::ToAngle(*AsVector3(&orientation)));
+    worldOrientationY.Set(Vector3::ToAngle(orientation));
 }
 
 // From src/Game/0x00695620_CCObject_DebugTraceByTag.cpp
@@ -1217,8 +1217,7 @@ __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, c
     Math::Vector4f second(0.0f, 0.0f, 0.0f);
     second.v = _mm_sub_ps(last.simd, corner.simd);
     first.v = _mm_sub_ps(next.simd, corner.simd);
-    plane.SetFromPointNormal(reinterpret_cast<const Vector3 *>(&corner),
-                             Vector3::Cross(AsVector3(&normal), AsVector3(&first), AsVector3(&second)));
+    plane.SetFromPointNormal(&corner, Vector3::Cross(AsVector3(&normal), AsVector3(&first), AsVector3(&second)));
 }
 
 } // namespace
@@ -1266,14 +1265,12 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
 
     float nearestDistance = FLT_MAX;
     Math::Vector4f nearestPoint(0.0f, 0.0f, 0.0f);
-    const Vector3 *rayStart = AsVector3(&center);
     for (int i = 0; i < 4; ++i)
     {
         Math::Vector4f intersection(0.0f, 0.0f, 0.0f);
         Math::Vector4f end;
         Math::Plane &plane = planes[i];
-        if (plane.IntersectSegment(rayStart, static_cast<const Vector3 *>(AsVector3(&end)->FromHomogeneous(&world)),
-                                   AsVector3(&intersection), true))
+        if (plane.IntersectSegment(&center, end.FromHomogeneous(&world), &intersection, true))
         {
             float distance = Math::Vector4f::DistanceSquared(&center, &intersection);
             if (distance < nearestDistance)
@@ -2029,7 +2026,7 @@ void CCObject::OnPositionChanged(const Math::Vector4f *newPosition, int flag)
 
 static __forceinline const Math::Vector4f *ReadYAxis(const Quaternion &rotation, Math::Vector4f *axis)
 {
-    return reinterpret_cast<const Math::Vector4f *>(rotation.GetYAxis(AsVector3(axis)));
+    return rotation.GetYAxis(axis);
 }
 
 // From src/Game/0x00697B50_CCObject_LoadPlacementFromStruct.cpp
@@ -2161,7 +2158,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         }
         else
         {
-            const Vector3 *orient = AsVector3(&orientation);
+            const Math::Vector4f *orient = &orientation;
             value = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*orient), Vector3::Elevation(orient), 0.0f);
         }
         out->SetQuaternion(Gff4::FieldId::Orientation, &value.x);

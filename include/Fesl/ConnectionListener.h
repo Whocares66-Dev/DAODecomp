@@ -9,11 +9,14 @@ namespace Fesl
 {
 class CountryTable;
 class TextList;
+class AccountInfo;
+class NameRequest;
+struct SessionNames;
 class ConnectionListener
 {
   public:
     virtual void vf00(int a, int b) = 0;              // new slot 0, 0x008E17D6
-    virtual void OnLoginSuccess(void *name) = 0;      // new slot 1, 0x008E17D6
+    virtual void OnLoginSuccess(SessionNames *names) = 0; // new slot 1, 0x008E17D6
     virtual void vf08() = 0;                          // new slot 2, 0x008E17D6
     virtual void OnAuthNotReady() = 0;                // new slot 3, 0x008E17D6
     virtual void OnConnectionClosed() = 0;            // new slot 4, 0x008E17D6
@@ -30,13 +33,12 @@ class ConnectionListener
     virtual void OnStoreAvailable() = 0;                       // new slot 15, 0x008E17D6
     virtual void OnCountryListReceived(CountryTable *countryList) = 0; // new slot 16, 0x008E17D6
     virtual void OnTermsOfServiceReceived(char *text) = 0;     // new slot 17, 0x008E17D6
-    virtual void OnAccountCreated(int a) = 0;                  // new slot 18, 0x008E17D6
-    virtual void vf4C(int account) = 0;                        // new slot 19, 0x008E17D6
+    virtual void OnAccountCreated(AccountInfo *account) = 0;   // new slot 18, 0x008E17D6
+    virtual void vf4C(AccountInfo *account) = 0;               // new slot 19, 0x008E17D6
     virtual void vf50() = 0;                                   // new slot 20, 0x008E17D6
     virtual void vf54(int value) = 0;                          // new slot 21, 0x008E17D6
     virtual void OnPersonaListReceived(TextList *personaList) = 0; // new slot 22, 0x008E17D6
-    virtual void OnPersonaNameSuggested(void *a,
-                                        void *b) = 0;  // new slot 23, 0x008E17D6
+    virtual void OnPersonaNameSuggested(TextList *suggestions, NameRequest *request) = 0; // new slot 23, 0x008E17D6
     virtual void vf60(int a, int b, int c) = 0;        // new slot 24, 0x008E17D6
     virtual void vf64(int a, int b, int c, int d) = 0; // new slot 25, 0x008E17D6
     // Inline (~OnlineFeatures 0x0048CE60 stores the vftable itself); out-of-line copy 0x00474050

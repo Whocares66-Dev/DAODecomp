@@ -4,9 +4,8 @@
 #include "Pathfinding/AreaGridMap.h"
 #include "Math/Vector3f.h"
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
-#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
-
 #include "Pathfinding/MapSearchEnvironment.h"
+#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
 
 extern template void std::vector<unsigned int>::resize(size_type, unsigned int);
 extern template void std::vector<unsigned int>::push_back(const unsigned int &);
@@ -14,24 +13,9 @@ extern template void std::vector<unsigned int>::push_back(const unsigned int &);
 namespace
 {
 
-__forceinline Pathfinding::Grid *GridFor(const Pathfinding::AreaGridEntry *entry)
+__forceinline float Length(__m128 direction)
 {
-    return entry->grid;
-}
-
-// The march uses this storage for its direction, then for the ring traversal.
-union __declspec(align(16)) StraightWalkScratch {
-    struct Direction
-    {
-        float x, y, z, w;
-    } direction;
-    int ring[8];
-};
-
-__forceinline float Length(StraightWalkScratch::Direction direction)
-{
-    Math::Vector4f point;
-    point.v = *reinterpret_cast<__m128 *>(&direction);
+    Math::Vector4f point(direction);
     return sqrtf(point.x * point.x + point.y * point.y + point.z * point.z);
 }
 
@@ -42,39 +26,26 @@ __forceinline void CopyCoordinates(Math::Vector4f &out, const float *point)
     out.z = point[2];
 }
 
-struct __declspec(align(16)) AlignedWaypoint
+__forceinline const float *Coordinates(const Math::Vector4f &point)
+{
+    return &point.x;
+}
+
+__forceinline Math::Vector4f AlignedWaypoint(Vector3 &source)
 {
     Math::Vector4f point;
-    __forceinline explicit AlignedWaypoint(Vector3 &source)
-    {
-        point.CopyXYZ(&source.x);
-    }
-    __forceinline const float *Coordinates() const
-    {
-        return &point.x;
-    }
-};
-
-__forceinline __m128 Lanes(const AlignedWaypoint &waypoint)
-{
-    return *reinterpret_cast<const __m128 *>(waypoint.Coordinates());
+    point.CopyXYZ(&source.x);
+    return point;
 }
 
-// The three subtractions of IsGentleTurn 0x00A4C140 differ only in how each side is read; the order of the
-// operand loads in the original needs these three forms.
-__forceinline __m128 Difference(const AlignedWaypoint &left, const AlignedWaypoint &right)
+__forceinline __m128 DifferenceFromLanes(const Math::Vector4f &left, const Math::Vector4f &right)
 {
-    return _mm_sub_ps(_mm_load_ps(left.Coordinates()), _mm_load_ps(right.Coordinates()));
+    return _mm_sub_ps(left.v, _mm_load_ps(&right.x));
 }
 
-__forceinline __m128 DifferenceFromLanes(const AlignedWaypoint &left, const AlignedWaypoint &right)
+__forceinline __m128 Difference(const Math::Vector4f &left, const Math::Vector4f &right)
 {
-    return _mm_sub_ps(Lanes(left), _mm_load_ps(right.Coordinates()));
-}
-
-__forceinline __m128 DifferenceOfLanes(const AlignedWaypoint &left, const AlignedWaypoint &right)
-{
-    return _mm_sub_ps(Lanes(left), Lanes(right));
+    return _mm_sub_ps(left.v, right.v);
 }
 
 __forceinline void AssignXYZ(Vector3 &out, const Vector3f &v)
@@ -82,38 +53,6 @@ __forceinline void AssignXYZ(Vector3 &out, const Vector3f &v)
     out.x = v.x;
     out.y = v.y;
     out.z = v.z;
-}
-
-__forceinline int RangeCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &points)
-{
-    int first = (int)points.RawFirst();
-    if (first == 0)
-    {
-        return 0;
-    }
-    return ((int)points.RawLast() - first) / 12;
-}
-
-__forceinline int WaypointCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &waypoints)
-{
-    int first = (int)waypoints.RawFirst();
-    int count;
-    if (first == 0)
-    {
-        count = 0;
-    }
-    else
-    {
-        count = ((int)waypoints.RawLast() - first) / 12;
-    }
-    return count;
-}
-
-__forceinline int RecountWaypoints(const ECBase::ECDynArray<Pathfinding::Waypoint> &points)
-{
-    if (points.RawFirst() == 0)
-        return 0;
-    return ((int)points.RawLast() - (int)points.RawFirst()) / 12;
 }
 
 } // namespace
@@ -139,10 +78,9 @@ bool Pathfinding::Pathfinder::IsObtuseTurn(int x1, int y1, int x2, int y2, int x
 // FUNCTION: 0x00A4BB00
 int Pathfinding::Pathfinder::IsObtuseTurn(float *a, float *b, float *c)
 {
-    float *pc = c;
     float d = (a[1] - b[1]) * (a[1] - b[1]) + (a[0] - b[0]) * (a[0] - b[0]);
-    float s = (pc[1] - b[1]) * (pc[1] - b[1]) + (pc[0] - b[0]) * (pc[0] - b[0]);
-    float r = (a[0] - pc[0]) * (a[0] - pc[0]) + (a[1] - pc[1]) * (a[1] - pc[1]);
+    float s = (c[1] - b[1]) * (c[1] - b[1]) + (c[0] - b[0]) * (c[0] - b[0]);
+    float r = (a[0] - c[0]) * (a[0] - c[0]) + (a[1] - c[1]) * (a[1] - c[1]);
     if (s + d < r)
     {
         return 1;
@@ -153,36 +91,36 @@ int Pathfinding::Pathfinder::IsObtuseTurn(float *a, float *b, float *c)
 // FUNCTION: 0x00A4BB80
 bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to, char flagA, char ignoreCounter)
 {
-    __declspec(align(16)) Math::Vector4f cur;
-    __declspec(align(16)) Math::Vector4f fromV;
-    __declspec(align(16)) Math::Vector4f toV;
+    Math::Vector4f cur;
+    Math::Vector4f fromV;
+    Math::Vector4f toV;
     CopyCoordinates(fromV, from);
     cur.v = fromV.v;
     CopyCoordinates(toV, to);
 
-    StraightWalkScratch temporary;
-    StraightWalkScratch::Direction &delta = temporary.direction;
-    _mm_store_ps(&delta.x, _mm_sub_ps(toV.v, cur.v));
-    float len = Length(delta);
+    // The march and the final ring scan share the same aligned storage.
+    union __declspec(align(16)) {
+        float direction[4];
+        int ring[8];
+    } temporary;
+    Math::Vector4f *delta = ::new (temporary.direction) Math::Vector4f(_mm_sub_ps(toV.v, cur.v));
+    float len = Length(delta->v);
     if (areaGrid == 0)
     {
         return false;
     }
-    Grid *g = GridFor(areaGrid);
-    bool smallEnough = true;
-    if (!(moverSize > g->cellSize))
-        smallEnough = false;
+    Grid *g = areaGrid->grid;
+    bool tooWide = moverSize > g->cellSize;
     float cell = g->cellSize;
     float half = cell * 0.5;
-    __declspec(align(16)) Math::Vector4f n;
-    n.v = _mm_load_ps(&delta.x);
+    Math::Vector4f stride;
+    stride.v = delta->v;
     float step = half / len;
-    n.z = 0.0f;
-    Vector3 *dir = Vector3::Normalized(reinterpret_cast<Vector3 *>(&delta), reinterpret_cast<const Vector3 *>(&n));
-    Math::Vector4f &sv = n;
-    sv.x = half * dir->x;
-    sv.y = dir->y * half;
-    sv.z = half * dir->z;
+    stride.z = 0.0f;
+    Math::Vector4f *dir = Vector3::Normalized(delta, &stride);
+    stride.x = half * dir->x;
+    stride.y = dir->y * half;
+    stride.z = half * dir->z;
 
     int row = g->RowOfPoint(&cur.x);
     int col = g->ColumnOfPoint(&cur.x);
@@ -232,7 +170,7 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
                 else
                 {
                 blocked:
-                    if (smallEnough)
+                    if (tooWide)
                         return false;
                     if (a == 0 && b == 0)
                         return false;
@@ -247,7 +185,7 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
 
         prevRow = row;
         prevCol = col;
-        cur.v = _mm_add_ps(sv.v, cur.v);
+        cur.v = _mm_add_ps(stride.v, cur.v);
         row = g->RowOfPoint(&cur.x);
         col = g->ColumnOfPoint(&cur.x);
         acc = acc + step;
@@ -300,8 +238,8 @@ float Pathfinding::Pathfinder::Distance2D(Vector3 *a, Vector3 *b)
         return dx;
     double s = dy;
     s *= s;
-    s += (double)dx * dx;
-    return sqrt((float)s);
+    s += static_cast<double>(dx) * dx;
+    return sqrt(static_cast<float>(s));
 }
 
 // FUNCTION: 0x00A4C020
@@ -317,13 +255,7 @@ int Pathfinding::Pathfinder::IsFartherThan2D(Vector3 *a, Vector3 *b, float r)
 // FUNCTION: 0x00A4C090
 float Pathfinding::Pathfinder::OctileDistance2D(Vector3 *a, Vector3 *b)
 {
-    static unsigned s_guard;
-    static float s_sqrt2;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard |= 1;
-        s_sqrt2 = sqrt(2.0f);
-    }
+    static float s_sqrt2 = sqrt(2.0f);
     float dx = fabs(a->x - b->x);
     float dy = fabs(a->y - b->y);
     if (dx > dy)
@@ -340,7 +272,7 @@ int Pathfinding::Pathfinder::IsGentleTurn(int x1, int y1, int x2, int y2, int x3
 
     AssignXYZ(start,
               Vector3::Normalized(Vector3f(DifferenceFromLanes(AlignedWaypoint(start), AlignedWaypoint(center)))));
-    AssignXYZ(end, Vector3::Normalized(Vector3f(DifferenceOfLanes(AlignedWaypoint(end), AlignedWaypoint(center)))));
+    AssignXYZ(end, Vector3::Normalized(Vector3f(Difference(AlignedWaypoint(end), AlignedWaypoint(center)))));
     Vector3f turn(Difference(AlignedWaypoint(start), AlignedWaypoint(end)));
     float lengthSquared = turn.x * turn.x + turn.y * turn.y + turn.z * turn.z;
     if (lengthSquared < 1.0f)
@@ -357,11 +289,11 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
     {
         return 0;
     }
-    Math::Vector4f local_30;
-    Math::Vector4f local_20;
-    local_30.CopyXYZ(p->GetWaypoint(last));
-    local_20.CopyXYZ(p->GetWaypoint(first));
-    bool canWalk = this->CanWalkStraight(&local_20.x, &local_30.x, 0, 0);
+    Math::Vector4f lastPoint;
+    Math::Vector4f firstPoint;
+    lastPoint.CopyXYZ(p->GetWaypoint(last));
+    firstPoint.CopyXYZ(p->GetWaypoint(first));
+    bool canWalk = this->CanWalkStraight(&firstPoint.x, &lastPoint.x, 0, 0);
     if (canWalk)
     {
         if (n - 1 > 0)
@@ -381,15 +313,15 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
             Vector3 *w0 = p->GetWaypoint(first);
             if (cnt > 0)
             {
-                float denom = (float)(cnt + 1);
+                float denom = cnt + 1;
                 int i = 1;
                 int c = cnt;
                 do
                 {
-                    local_30.x = w1->x - ((float)i * (w1->x - w0->x)) / denom;
-                    local_30.y = w1->y - ((w1->y - w0->y) * (float)i) / denom;
-                    local_30.z = w1->z - ((w1->z - w0->z) * (float)i) / denom;
-                    p->InsertWaypoint(&local_30.x, first + 1);
+                    lastPoint.x = w1->x - (i * (w1->x - w0->x)) / denom;
+                    lastPoint.y = w1->y - ((w1->y - w0->y) * i) / denom;
+                    lastPoint.z = w1->z - ((w1->z - w0->z) * i) / denom;
+                    p->InsertWaypoint(&lastPoint.x, first + 1);
                     i = i + 1;
                     c = c - 1;
                 } while (c != 0);
@@ -415,9 +347,9 @@ bool Pathfinding::Pathfinder::IsSmoothingDone(Path *pathSearch, Path **pathSearc
         Path *path = *pathSearchHolder;
         if (path->farGoal == 0)
         {
-            if (pathSearch->smoothedThroughIndex >= (int)path->waypoints.size() - 1)
+            if (pathSearch->smoothedThroughIndex >= static_cast<int>(path->waypoints.size()) - 1)
             {
-                if (pathSearch->cornersCutThroughIndex >= (int)path->waypoints.size() - 1)
+                if (pathSearch->cornersCutThroughIndex >= static_cast<int>(path->waypoints.size()) - 1)
                 {
                     return true;
                 }
@@ -438,17 +370,7 @@ bool Pathfinding::Pathfinder::NeedsSmoothing(Path *self, Path **data)
     {
         return true;
     }
-    const ECBase::ECDynArray<Pathfinding::Waypoint> *points = &(*data)->waypoints;
-    int first = (int)points->RawFirst();
-    int n;
-    if (first == 0)
-    {
-        n = 0;
-    }
-    else
-    {
-        n = ((int)points->RawLast() - first) / 12;
-    }
+    int n = (*data)->waypoints.InlineSize();
     if (n - self->smoothingStartIndex >= 2)
     {
         return true;
@@ -461,17 +383,7 @@ int Pathfinding::Pathfinder::CanCornerPass(Path *self, Path **data)
 {
     if (self->smoothedThroughIndex - self->smoothingStartIndex <= 2)
     {
-        const ECBase::ECDynArray<Pathfinding::Waypoint> *points = &(*data)->waypoints;
-        int first = (int)points->RawFirst();
-        int n;
-        if (first == 0)
-        {
-            n = 0;
-        }
-        else
-        {
-            n = ((int)points->RawLast() - first) / 12;
-        }
+        int n = (*data)->waypoints.InlineSize();
         if (self->smoothedThroughIndex < n - 1)
         {
             return 0;
@@ -499,7 +411,7 @@ void Pathfinding::Pathfinder::AppendCellPath(Path *state, Path *path, std::vecto
     {
         return;
     }
-    Grid *grid = GridFor(areaGrid);
+    Grid *grid = areaGrid->grid;
     int count = cells.size();
     unsigned int start = 0;
     if (firstLeg)
@@ -510,7 +422,7 @@ void Pathfinding::Pathfinder::AppendCellPath(Path *state, Path *path, std::vecto
     {
         unsigned int column = cells[count - i - 1] >> 16;
         Math::Vector4f position;
-        int row = (unsigned short)cells[count - i - 1];
+        int row = static_cast<unsigned short>(cells[count - i - 1]);
         float *result = grid->CellPosition(&position.x, row, column, false, 0);
         Waypoint waypoint;
         waypoint.x = result[0];
@@ -552,16 +464,7 @@ int Pathfinding::Pathfinder::Smooth(Path *path, int first, int last)
 void Pathfinding::Pathfinder::ComputeTailLength(Path *state, Pathfinding::Path *path)
 {
     int i = state->smoothedThroughIndex;
-    int first = (int)path->waypoints.RawFirst();
-    int count;
-    if (first == 0)
-    {
-        count = 0;
-    }
-    else
-    {
-        count = ((int)path->waypoints.RawLast() - first) / 12;
-    }
+    int count = path->waypoints.InlineSize();
     int last = count - 1;
     float total = 0.0f;
     i = i + 1;
@@ -576,7 +479,7 @@ void Pathfinding::Pathfinder::ComputeTailLength(Path *state, Pathfinding::Path *
 // FUNCTION: 0x00A4C930
 void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, float size, int *outAdded, int *outChanged)
 {
-    int count = (int)path->waypoints.InlineSize();
+    int count = path->waypoints.InlineSize();
     if (i0 < 0 || i1 < 0 || i2 < 0 || i0 >= count || i1 >= count || i2 >= count)
     {
         return;
@@ -658,7 +561,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
         skipC = 1;
     }
 
-    if (!CanWalkStraight(AlignedWaypoint(a).Coordinates(), AlignedWaypoint(c).Coordinates(), 0, 0))
+    if (!CanWalkStraight(Coordinates(AlignedWaypoint(a)), Coordinates(AlignedWaypoint(c)), 0, 0))
     {
         if (!static_cast<char>(IsObtuseTurn(&a.x, &b.x, &c.x)))
         {
@@ -668,7 +571,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
             {
                 if (d != 0.0f)
                 {
-                    d = (float)((d - 0.5) / d);
+                    d = (d - 0.5) / d;
                 }
                 p1.x = a.x + (b.x - a.x) * d;
                 p1.y = a.y + (b.y - a.y) * d;
@@ -677,7 +580,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
                 {
                     if (d != 0.0f)
                     {
-                        d = (float)((d - 0.5) / d);
+                        d = (d - 0.5) / d;
                     }
                     b.x = b.x + (c.x - b.x) * d;
                     b.y = b.y + (c.y - b.y) * d;
@@ -722,12 +625,12 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
 int Pathfinding::Pathfinder::SmoothWindow(Path *s, Path **holder)
 {
     Pathfinding::Path *path = *holder;
-    int n = (int)path->waypoints.size();
+    int n = static_cast<int>(path->waypoints.size());
     int first = s->smoothedThroughIndex;
     int last = first + 10;
     if (last >= n - 1)
     {
-        last = (int)path->waypoints.size() - 1;
+        last = static_cast<int>(path->waypoints.size()) - 1;
     }
     int removed = Smooth(path, first, last);
     s->tailLength = -1.0f;
@@ -743,19 +646,19 @@ bool Pathfinding::Pathfinder::TailCollapsible(Path *s, Path **holder)
     if (s->routeSearchDone)
     {
         Path *p = *holder;
-        if (s->smoothedThroughIndex < WaypointCount(p->waypoints) - 1)
+        if (s->smoothedThroughIndex < static_cast<int>(p->waypoints.InlineSize()) - 1)
         {
-            s->collapseEndIndex = WaypointCount(p->waypoints) - 1;
+            s->collapseEndIndex = static_cast<int>(p->waypoints.InlineSize()) - 1;
             return true;
         }
     }
     ComputeTailLength(s, *holder);
     float d = OctileDistance2D((*holder)->GetWaypoint(s->smoothedThroughIndex),
-                               (*holder)->GetWaypoint(WaypointCount((*holder)->waypoints) - 1));
+                               (*holder)->GetWaypoint(static_cast<int>((*holder)->waypoints.InlineSize()) - 1));
     float t = s->tailLength;
     if (!(t + 0.25 < d) && d >= t - 0.25)
     {
-        s->collapseEndIndex = WaypointCount((*holder)->waypoints) - 1;
+        s->collapseEndIndex = static_cast<int>((*holder)->waypoints.InlineSize()) - 1;
         return false;
     }
     return true;
@@ -765,11 +668,11 @@ bool Pathfinding::Pathfinder::TailCollapsible(Path *s, Path **holder)
 int Pathfinding::Pathfinder::CutCornersInWindow(Path *state, Path *path, float size, unsigned char *outMore)
 {
     int total = 0;
-    int count = RecountWaypoints(path->waypoints);
+    int count = path->waypoints.InlineSize();
     int endIdx = state->smoothedThroughIndex;
     if (count < endIdx)
     {
-        endIdx = RecountWaypoints(path->waypoints);
+        endIdx = path->waypoints.InlineSize();
     }
     if (endIdx - state->smoothingStartIndex - 1 > 10)
     {
@@ -795,13 +698,14 @@ int Pathfinding::Pathfinder::CutCornersInWindow(Path *state, Path *path, float s
 // FUNCTION: 0x00A4D110
 int Pathfinding::Pathfinder::CornerPass(Path *s, Path **holder)
 {
-    int before = RangeCount((*holder)->waypoints);
+    int before = static_cast<int>((*holder)->waypoints.InlineSize());
     static const float s_cutCornerSize = 1.5f;
-    int more = CutCornersInWindow(s, *holder, s_cutCornerSize, (unsigned char *)&more);
+    unsigned char more;
+    int changes = CutCornersInWindow(s, *holder, s_cutCornerSize, &more);
     s->cornerPassCount = s->cornerPassCount + 1;
-    s->smoothedThroughIndex = s->smoothedThroughIndex + (RangeCount((*holder)->waypoints) - before);
-    s->collapseEndIndex = s->collapseEndIndex + (RangeCount((*holder)->waypoints) - before);
-    if (more == 0 || 10 < s->cornerPassCount)
+    s->smoothedThroughIndex = s->smoothedThroughIndex + (static_cast<int>((*holder)->waypoints.InlineSize()) - before);
+    s->collapseEndIndex = s->collapseEndIndex + (static_cast<int>((*holder)->waypoints.InlineSize()) - before);
+    if (changes == 0 || 10 < s->cornerPassCount)
     {
         s->cornersCutThroughIndex = s->cornersCutThroughIndex + 5;
         int v = s->cornersCutThroughIndex;
@@ -937,7 +841,7 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
         Math::Vector4f positionBuffer;
         float *position = grid->CellPosition(&positionBuffer.x, firstRow, firstCol, false, 0);
         Math::Vector4f *barred = path->GetBarredPosition();
-        barred->v = *reinterpret_cast<const __m128 *>(position);
+        barred->v = reinterpret_cast<Math::Vector4f *>(position)->v;
         return 6;
     }
     state->legStartCell = cellPath[cut];
@@ -976,8 +880,10 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
 // FUNCTION: 0x00A4D8E0
 int Pathfinding::Pathfinder::Setup(void *start, void *goal, Path *path)
 {
-    float *startPoint = static_cast<float *>(start);
-    float *goalPoint = static_cast<float *>(goal);
+    const Math::Vector4f &startPosition = *static_cast<const Math::Vector4f *>(start);
+    const Math::Vector4f &goalPosition = *static_cast<const Math::Vector4f *>(goal);
+    const float *startPoint = &startPosition.x;
+    const float *goalPoint = &goalPosition.x;
     if (!areaGrid)
         return 5;
     Grid *grid = areaGrid->grid;
@@ -1009,8 +915,8 @@ int Pathfinding::Pathfinder::Setup(void *start, void *goal, Path *path)
         path->abstractRouteIndex = 0;
         path->abstractRoute.resize(0, 0);
         path->hasValidSearch = true;
-        path->startPosition = *static_cast<Math::Vector4f *>(start);
-        path->goalPosition = *static_cast<Math::Vector4f *>(goal);
+        path->startPosition = startPosition;
+        path->goalPosition = goalPosition;
         return 7;
     }
     if (map->HasSecondLevel() && path->superRoute.size() == 0 && startSuperEntrance != 255 &&
@@ -1030,7 +936,7 @@ int Pathfinding::Pathfinder::Setup(void *start, void *goal, Path *path)
         env.SetRouteMask(&path->superRoute);
     if (path->superRoute.size() > 25)
     {
-        int mid = (int)path->superRoute.size() / 2;
+        int mid = static_cast<int>(path->superRoute.size()) / 2;
         unsigned int *node = &path->superRoute[mid];
         unsigned int *superBlock = &path->superRoute[mid];
         map->FindChildEntrance(*superBlock >> 16, *node & 0xffff, &goalBlock, &goalRegion);
@@ -1053,8 +959,8 @@ int Pathfinding::Pathfinder::Setup(void *start, void *goal, Path *path)
     }
     path->abstractRouteIndex = 0;
     path->hasValidSearch = true;
-    path->startPosition = *static_cast<Math::Vector4f *>(start);
-    path->goalPosition = *static_cast<Math::Vector4f *>(goal);
+    path->startPosition = startPosition;
+    path->goalPosition = goalPosition;
     return 4;
 }
 
@@ -1069,8 +975,8 @@ int Pathfinding::Pathfinder::ReplanLongRoute(float *goalPoint, Path *pathSearch)
         int col = grid->ColumnOfPoint(goalPoint);
         int row = grid->RowOfPoint(goalPoint);
         int block = abstraction->BlockOfCell(col, row);
-        unsigned int region = abstraction->RegionOfCell(col, row);
-        if (region == (unsigned int)-1)
+        int region = abstraction->RegionOfCell(col, row);
+        if (region == -1)
             return 8;
 
         std::vector<unsigned int> &route = pathSearch->abstractRoute;
@@ -1087,7 +993,7 @@ int Pathfinding::Pathfinder::ReplanLongRoute(float *goalPoint, Path *pathSearch)
         }
         env.SetRouteMask(&mask);
 
-        if (block != -1 && region != (unsigned int)-1)
+        if (block != -1 && region != -1)
         {
             std::vector<unsigned int> result;
             abstraction->OverrideEntrancePlace(block, region, col, row);
@@ -1111,14 +1017,12 @@ Pathfinding::Pathfinder::~Pathfinder()
 }
 
 // FUNCTION: 0x00A4E1B0
-int Pathfinding::Pathfinder::Step(float *startPosition, float *goalPosition, Path **holder)
+int Pathfinding::Pathfinder::Step(float *start, float *goal, Path **holder)
 {
-    float *start = startPosition;
-    float *goal = goalPosition;
     Path *search = *holder;
-    int flag;
-    volatile int &smoothingAllowed = flag;
-    smoothingAllowed = ((*holder)->farGoal == 0);
+    int smoothingAllowed;
+    volatile int &flag = smoothingAllowed;
+    flag = (*holder)->farGoal == 0;
     ++search->stepCount;
 
     int nextIndex = (*holder)->nextIndex;
@@ -1160,12 +1064,12 @@ int Pathfinding::Pathfinder::Step(float *startPosition, float *goalPosition, Pat
 
     if (!NeedsSmoothing(search, holder))
         return RunLeg(search, *holder);
-    if (!static_cast<unsigned char>(CanCornerPass(search, holder)) && (const int &)smoothingAllowed != 0)
+    if (!static_cast<unsigned char>(CanCornerPass(search, holder)) && smoothingAllowed)
         return SmoothWindow(search, holder);
 
     if (count % 2 != 0 || search->routeSearchDone)
     {
-        if ((const unsigned int &)smoothingAllowed != 0u)
+        if ((const unsigned int &)flag != 0u)
         {
             if (!static_cast<unsigned char>(ShouldCollapseTail(search, holder)))
                 return CornerPass(search, holder);

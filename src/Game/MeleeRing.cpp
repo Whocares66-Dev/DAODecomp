@@ -219,7 +219,7 @@ bool MeleeRing::PointFits(Math::Vector4f *point, int areaId, float radius)
     Math::Vector4f dir;
     diff.v = _mm_sub_ps(point->v, centre.v);
     Vector3::Normalized(&dir, &diff);
-    float e = (float)fabs((double)Vector3::Elevation((const Vector3 *)&dir));
+    float e = (float)fabs((double)Vector3::Elevation(&dir));
     if (e <= 60.0)
     {
         if (world->CircleClear(areaId, point, radius, true, false))

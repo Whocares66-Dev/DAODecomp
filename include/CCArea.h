@@ -118,7 +118,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // bases at offsets: CGameObject +0x0, CResARE +0x18, SEffectsHolder +0xCC,
     // SmartData::SmartObject +0xD4
   public:
-    void RemoveCreature(KDCreatureNode *node, CCCreature *creature); // 0x0067B4F0
+    void RemoveCreature(IKDNode *node, CCCreature *creature);        // 0x0067B4F0
     void RemoveFromCreatureTree(CCCreature *creature);               // 0x0067D0F0
     void WriteToSave();                                        // 0x00683C80
     void RestoreStateOnObjects();                              // 0x0067C0D0
@@ -154,8 +154,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void ApplyAreaDataGrade(Resources *param_1);                // 0x0067AFD0
     int ApplyEffectsAfterLoad();                           // 0x0067AA80
     void ApplyReverbPreset(float fadeTime);                // 0x0067A080
-    static KDCreatureBranch *BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b,
-                                                   int flag);     // 0x00685D20
+    static IKDNode *BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b,
+                                          int flag);                        // 0x00685D20
     static int __cdecl BuildSaveTemplate(Gff4::RootedFile *definition_arg); // 0x00686490
     CCArea(CResRef resref, int unused, unsigned id);              // 0x00688CB0
     virtual ~CCArea();                                            // 0x0068A7E0
@@ -210,10 +210,10 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
         ECBase::ECDynArray<unsigned int> &outIds); // 0x0073EFE0: outIds is the this of ECDynArray<unsigned
                                                    // int>::VectorContains 0x008663A0 (0x0073F033)
     void GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB,
-                              std::vector<void *> *outDoors); // 0x00685100
+                              std::vector<CCPlaceable *> *outDoors); // 0x00685100
     int GetFirstObjectId(unsigned int *outId);                // 0x0067CC00
     float GetGridCellSize();                                  // 0x0073DE50
-    float GetGridClearance(int unused);                       // 0x0067C950
+    float GetGridClearance(const Math::Vector4f *position);   // 0x0067C950
     float GetGridHeightAt(const Math::Vector4f *position);                    // 0x0073DE20
     float GetGroundHeight(const float *position);             // 0x0073D520
     float GroundHeight(const Math::Vector4f *position, bool *found,

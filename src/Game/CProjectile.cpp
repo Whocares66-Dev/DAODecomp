@@ -584,7 +584,7 @@ void CProjectile::QueueAbilityCastImpact(CGameObject *receiver, ECBase::ECDynArr
     ev->SetInteger(0, piVar1->ability);
     ev->SetInteger(1, piVar1->result);
     ev->SetVector(0, &position);
-    ev->SetVector(1, (Math::Vector4f *)GetModelRotation(&rotation)->GetYAxis((Vector3 *)&yAxis));
+    ev->SetVector(1, GetModelRotation(&rotation)->GetYAxis(&yAxis));
     if (hitObjects == 0)
     {
         ev->SetObject(2, piVar1->targetId);
@@ -781,8 +781,7 @@ void CProjectile::StickInTarget(CCObject *hitObject)
         inverse.z = -inverse.z;
 
         Math::Vector4f direction;
-        ((Vector3 *)&direction)
-            ->FromHomogeneous(Math::Vector4f::SubHomogeneous(&Vector4Scratch().value, &spawnPos, &impactPos));
+        direction.FromHomogeneous(Math::Vector4f::SubHomogeneous(&Vector4Scratch().value, &spawnPos, &impactPos));
         int type = GetAttackRecord()->result;
         if (type == 5 || type == 3)
         {
@@ -854,13 +853,13 @@ Quaternion CProjectile::GetLaunchRotation()
     float angle;
     if (!entry->simulation)
     {
-        angle = Vector3::Elevation((const Vector3 *)&s.dir);
+        angle = Vector3::Elevation(&s.dir);
     }
     else
     {
         angle = ComputeLaunchAngle();
     }
-    return Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(const Vector3 *)&s.dir), angle, 0.0f);
+    return Quaternion::FromYawPitchRoll(Vector3::ToAngle(s.dir), angle, 0.0f);
 }
 
 // From src/Game/0x007E7FC0_CProjectile_SetWeaponTrailsActive.cpp
@@ -899,7 +898,7 @@ void CProjectile::Launch()
         Math::Vector4f place = model->GetPlace();
         Quaternion rotation = model->GetOrientation();
         model->DetachFromNode(holdNode);
-        SetPosition(static_cast<Math::Vector4f *>(((Vector3 *)&Math::Vector4f())->FromHomogeneous(&place)), false);
+        SetPosition(Math::Vector4f().FromHomogeneous(&place), false);
         SetModelRotation(&rotation);
     }
     else
@@ -921,7 +920,8 @@ void CProjectile::Launch()
     SetWeaponTrailsActive(true);
     Play(0x1f5, 1.0f, -1.0f, 1);
     float speed = initialSpeed;
-    Vector3 *d = GetModelRotation(&Quaternion())->GetYAxis((Vector3 *)&Math::Vector4f());
+    Math::Vector4f axis;
+    Math::Vector4f *d = GetModelRotation(&Quaternion())->GetYAxis(&axis);
     velocity.v = Math::Vector4f(speed * d->x, d->y * speed, speed * d->z).v;
     ECBase::ECString sound;
     if (g_rules->GetString(4, projectileRow, 0xe9d96d07, &sound) && sound.size() != 0)
@@ -1045,7 +1045,7 @@ void CProjectile::RaiseAttackImpact(CGameObject *object, ECBase::ECDynArray<unsi
     ev->SetVector(0, &position);
     __declspec(align(16)) Math::Vector4f yAxis;
     __declspec(align(16)) Quaternion rot;
-    ev->SetVector(1, (Math::Vector4f *)GetModelRotation(&rot)->GetYAxis((Vector3 *)&yAxis));
+    ev->SetVector(1, GetModelRotation(&rot)->GetYAxis(&yAxis));
     if (hitIds == 0)
     {
         ev->SetObject(1, rec->targetId);

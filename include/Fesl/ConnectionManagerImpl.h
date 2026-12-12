@@ -34,7 +34,7 @@ class ConnectionManagerImpl : public ConnectionManager
     virtual void vf10();                        // 0x00432660: the active handler's vf50
     virtual void vf11();                        // 0x00432680: the active handler's vf54
     virtual void vf12();                        // 0x004324B0: the active handler's vf24
-    virtual void vf13(int a, int b);            // 0x004324D0: the active handler's vf34
+    virtual void vf13(const AccountInfo *account, int flag); // 0x004324D0: the active handler's vf34
     virtual void vf14();                        // 0x004324F0: the active handler's vf10
     virtual void vf15(const char *value);       // 0x00432510: the active handler's vf3C
     virtual void vf16(const char *countryCode); // 0x00432530: the active handler's vf28

@@ -22,9 +22,8 @@ Math::Vector4f PartyFollow::FormationRow::SlotOffsetLocation(const Math::Vector4
         Math::Vector4f tmp(offset[0], offset[1], offset[2]);
         n = Vector3::Normalized((Vector3 *)&nrm, reinterpret_cast<const Vector3 *>(&tmp));
     }
-    Quaternion::RotateVector(
-        (Vector3 *)&rot,
-        &Quaternion::FromYawPitchRoll(Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&leaderDir)), 0.0f, 0.0f), n);
+    Quaternion::RotateVector((Vector3 *)&rot, &Quaternion::FromYawPitchRoll(Vector3::ToAngle(leaderDir), 0.0f, 0.0f),
+                             n);
     {
         Math::Vector4f buf;
         buf.x = offset[0];

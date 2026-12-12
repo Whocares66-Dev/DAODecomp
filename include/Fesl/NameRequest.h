@@ -26,7 +26,7 @@ class NameRequest
     ~NameRequest(); // 0x004323B0: FUN_00431710(0, 0)
 
     // Frees the current strings, then copies up to four of the given ones.
-    void SetStrings(const char **source, int count); // 0x00431710
+    void SetStrings(const char *const *source, int count); // 0x00431710
 
     // The inlined copy in 0x00435730 and 0x00433760.
     void CopyFrom(const NameRequest *source);

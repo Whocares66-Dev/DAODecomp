@@ -12,6 +12,7 @@
 #include "ECBase/ECString.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "AIMaster.h"
 #include "ConversationData.h"
@@ -23,10 +24,8 @@
 #include <stddef.h>
 class GameModeData;
 class CameraRig;
-class Buf;
 class Conversation;
 class CutscenePlayer;
-class UIntVec;
 namespace Messages
 {
 class ClassInfo;
@@ -82,7 +81,7 @@ class GameModeDialog : public GameMode
     void ResetConversationState();                                                    // 0x0068F420
     void SetNPCLine(const ECBase::ECString &text, bool hasVO);                        // 0x0068CED0
     void ShowLine(unsigned int speakerId, int lineId);                                // 0x0068E250
-    void ShowResponses(std::vector<unsigned int> *replies,
+    void ShowResponses(ECBase::ECDynArray<unsigned int> *replies,
                        bool continueWaits);                                   // 0x00690B70
     void PlaceDialogueCamera();                                               // 0x0068D4B0
     bool TakeReply(int index);                                                // 0x0068D8F0
@@ -111,7 +110,7 @@ class GameModeDialog : public GameMode
     bool forced;                                          // +0x20D
     char unk20E;                                          // +0x20E
     char unk20F;                                          // +0x20F
-    Math::Vector4f cameraPosition210;                     // +0x210
+    Vector3f cameraPosition210;                           // +0x210
     Quaternion cameraOrientation220;                      // +0x220
     float f230;                                           // +0x230
     char f234;                                            // +0x234
@@ -138,8 +137,8 @@ class GameModeDialog : public GameMode
     char unk2CA;     // +0x2CA
     char unk2CB;     // +0x2CB
     Renderer::FrameBufferEffect *depthOfFieldEffect;                    // +0x2CC
-    Math::Vector4f boundsMin;                                           // +0x2D0 structs.csv
-    Math::Vector4f boundsMax;                                           // +0x2E0 structs.csv
+    Vector3f boundsMin;                                                 // +0x2D0 structs.csv
+    Vector3f boundsMax;                                                 // +0x2E0 structs.csv
     ECBase::ECDynArray<unsigned int> keptCreatures;                     // +0x2F0
     Multithreading::SynchSafePointer<Animation::AnimationTree> syncPtr; // +0x300
     bool leaving;                                                       // +0x308

@@ -909,11 +909,7 @@ Math::Vector4f EC::Cutscene::Actor::GetPosition()
     if (model != 0)
     {
         Math::Vector4f v;
-        float *r = static_cast<float *>(
-            ((Vector3 *)&v)
-                ->FromHomogeneous(
-                    &const_cast<Math::Vector4f *>(&static_cast<const Math::Vector4f &>(model->GetPlace()))->x));
-        _mm_store_ps(&out.x, _mm_load_ps(r));
+        out.v = v.FromHomogeneous(&model->GetPlace())->v;
         return out;
     }
     if (assembledEntity != 0)
@@ -1979,7 +1975,7 @@ void EC::Cutscene::Actor::ActionSetGore::Reset()
 // FUNCTION: 0x007CFD60
 void EC::Cutscene::Actor::ActionOrientationFollowsCurve::Update(float dt, float tLocal)
 {
-    float angle = Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&this->actor->travelSlope));
+    float angle = Vector3::ToAngle(this->actor->travelSlope);
     this->actor->SetStageLocalOrientation(Quaternion::FromYawPitchRoll(angle, 0.0f, 0.0f), 1);
 }
 
@@ -3147,7 +3143,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         up.x = 0.0f;
         up.y = 0.0f;
         up.z = 1.0f;
-        facing.angle = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(dir));
+        facing.angle = Vector3::ToAngle(dir);
         facing.angle = facing.angle * 0.017453279346227646;
         Quaternion *orientation = placement.q.FromAxisAngle(&up.x, facing.angle);
         SetStage(&placement.pos, orientation);
@@ -3586,14 +3582,11 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 c->UpdateAndGetWorldTranslation(&p.x);
                 c->UpdateAndGetWorldRotation(&q.x);
                 {
-                    Quaternion tmp3;
-                    actor->SetModelPlace(
-                        (Math::Vector4f *)((Vector3 *)&tmp3)
-                                             ->FromHomogeneous(&Math::Vector4f::AddHomogeneous(
-                                                      (Math::Vector4f *)&conj, &p,
-                                                      (Math::Vector4f *)Quaternion::RotateVector4(
-                                                          (Math::Float4 *)&rotations.rot, &q, (Math::Float4 *)&pos))
-                                                      ->x),
+                    Math::Vector4f tmp3;
+                    actor->SetModelPlace(tmp3.FromHomogeneous(Math::Vector4f::AddHomogeneous(
+                                             (Math::Vector4f *)&conj, &p,
+                                             (Math::Vector4f *)Quaternion::RotateVector4((Math::Float4 *)&rotations.rot,
+                                                                                         &q, (Math::Float4 *)&pos))),
                                          1);
                 }
                 {
@@ -4431,8 +4424,8 @@ void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCatego
                 }
 
                 _mm_store_ps(&direction.x, _mm_load_ps(&Vector3::Normalized(&normalized, &direction)->x));
-                float yaw = Vector3::ToAngle(*(Vector3 *)&direction);
-                float pitch = Vector3::Elevation((Vector3 *)&direction);
+                float yaw = Vector3::ToAngle(direction);
+                float pitch = Vector3::Elevation(&direction);
                 float roll = Quaternion::Roll(GetStageLocalOrientation());
                 Quaternion result = Quaternion::FromYawPitchRoll(yaw, pitch, roll);
                 SetStageLocalOrientation(result, false);
@@ -5538,8 +5531,7 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
                 if (gotTarget)
                 {
                     Math::Vector4f axis(0.0f, 0.0f, 1.0f);
-                    const float angle = static_cast<float>(
-                        Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&direction)) * 0.017453279346227646);
+                    const float angle = static_cast<float>(Vector3::ToAngle(direction) * 0.017453279346227646);
                     Quaternion *facing = rotation.FromAxisAngle(&axis.x, angle);
                     orientation.Math::VectorUA4f::VectorUA4f(*reinterpret_cast<const Math::Vector4f *>(facing));
                 }
@@ -6021,8 +6013,8 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
 
         float dz = position.z - sourceWorld.z;
         {
-            __declspec(align(16)) Vector3 toTarget;
-            _mm_store_ps(&toTarget.x, _mm_sub_ps(targetWorld, _mm_load_ps(&position.x)));
+            Math::Vector4f toTarget;
+            toTarget.v = _mm_sub_ps(targetWorld, _mm_load_ps(&position.x));
             // flag44 = isDefaultStageCamera, flag45 = isHenchmanStageCamera; in the original exe both
             // branches of each `if` compute the same expression.
             float ratio;
@@ -6036,8 +6028,8 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
                 dz = diff + sourceGround;
             else
                 dz = diff + sourceGround;
-            Vector3::ProjectOnto(reinterpret_cast<Vector3 *>(&sourceWorld), &toTarget,
-                                 orientation.GetYAxis(reinterpret_cast<Vector3 *>(&work.temp)));
+            Vector3::ProjectOnto(&sourceWorld, &toTarget,
+                                 orientation.GetYAxis(reinterpret_cast<Math::Vector4f *>(&work.temp)));
         }
         double delta = static_cast<float>(targetHeight - 1.75 + targetGround) - static_cast<double>(dz);
         float zero = 0;
@@ -6811,8 +6803,7 @@ CutscenePlayer::~CutscenePlayer()
                         Math::Vector4f yawFacing;
                         yawFacing.CopyXYZ(&record.facing);
                         placeable->CCObject::GetCurrentModel()->SetOrientation(&Quaternion::FromYawPitchRoll(
-                            Vector3::ToAngle(reinterpret_cast<const Vector3 &>(yawFacing)),
-                            Vector3::Elevation(reinterpret_cast<const Vector3 *>(&pitchFacing)), 0.0f));
+                            Vector3::ToAngle(yawFacing), Vector3::Elevation(&pitchFacing), 0.0f));
                         placeable->CCObject::GetCurrentModel()->AsAnimatable()->RemoveAllAnimationTrees();
                         for (std::vector<ECBase::ECString>::iterator it = record.animationTreeNames.begin();
                              it != record.animationTreeNames.end(); ++it)

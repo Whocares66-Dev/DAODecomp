@@ -2,59 +2,33 @@
 // The movie root object of GFx 2.2.61 (exe 0x0094D0E0..0x0095BA50), functions in exe order: GFxMovieRoot with the
 // load queue and its tasks, the mouse and input-event state, the place/remove-object and background-color tags, and
 // the header-inline COMDATs the object emits first.
+#include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxTimers.h"
-#include "gfx/GFxCharacter.h"
-#include "GFxLoader.h"
-#include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxIMEManager.h"
-#include "gfx/GFxLoadVars.h"
 #include "gfx/GFxSelection.h"
-#include "gfx/Text/GFxTextCore.h"
 #include "gfx/GASStyleSheetProto.h"
 #include "gfx/GFxStage.h"
 #include "gfx/GFile.h"
+#include "gfx/GFxEditTextCharacter.h"
+#include "gfx/GTimer.h"
+#include "gfx/GFxMouse.h"
+#include "GFxFontManagerStates.h"
+#include "gfx/GFxFunction.h"
+#include "gfx/GFxRenderConfig.h"
+#include "gfx/GFxLoadProcess.h"
+#include "GFxLoadXMLTask.h"
+#include "GFxLoadCSSTask.h"
+#include "gfx/GFxTagLoaders.h"
+#include "GFxURLBuilder.h"
+#include "gfx/GFxInputEventsQueue.h"
+#include "gfx/GFxStream.h"
 #include <math.h>
 #include <stdlib.h>
 #include <float.h>
-#include "gfx/GFxEditTextCharacter.h"
-#include "gfx/GArray.h"
-#include "gfx/GMemory.h"
-#include "gfx/GStd.h"
-#include "gfx/GTimer.h"
-#include "gfx/GFxMouse.h"
 #include <limits.h>
-#include "gfx/GTLTypes.h"
-#include "gfx/GFxASString.h"
-#include "gfx/GRefCount.h"
-#include "gfx/GFxAction.h"
-#include "GFxFontManagerStates.h"
-#include "gfx/GFxFunction.h"
-#include "gfx/GFxObjectProto.h"
-#include "gfx/GFxConstShapeWithStyles.h"
-#include "gfx/GCompoundShape.h"
-#include "gfx/GFxMesh.h"
-#include "gfx/GFxRenderConfig.h"
-#include "gfx/GFxShapeWithStyles.h"
-#include "gfx/GFxLoadProcess.h"
-#include "gfx/GFxMovieDef.h"
-#include "gfx/GFxMovieClipLoader.h"
-#include "gfx/GFxLoaderImpl.h"
-#include "GFxLoadXMLTask.h"
-#include "GFxLoadCSSTask.h"
-#include "gfx/GFxIMEImm32Dll.h"
-#include "gfx/GFxTagLoaders.h"
-#include "stddef.h"
-#include "gfx/GFxFontManager.h"
-#include "GFxURLBuilder.h"
-#include "gfx/GFxInputEventsQueue.h"
-#include "gfx/GFxButton.h"
-#include "gfx/GFxStream.h"
-#include "gfx/GFxShapeCharacterDef.h"
-
-void __cdecl FUN_0094D0E0(void *);
 
 // FUNCTION: 0x0094D2A0 GFxASCharacter::SetNoAdvanceLocalFlag
 
@@ -74,7 +48,6 @@ GFxLoadQueueEntryMT::GFxLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry, GFxMovi
 }
 
 // Resolves a target path through the level-0 movie's AS environment.
-// From src/ThirdParty_Scaleform/0x0094D400_FUN_0094D400.cpp
 // FUNCTION: 0x0094D400
 GFxASCharacter *GFxMovieRoot::FindTarget(const GASString &path) const
 {
@@ -94,6 +67,7 @@ SInt GFxMovieRoot::ParseLevelName(const char *s, const char **end, bool sensitiv
         *end = s;
         return value;
     }
+
     if (*s == '_')
     {
         if (sensitive)
@@ -215,7 +189,6 @@ void GFxMovieRoot::SetViewAlignment(AlignType alignment)
 }
 
 // Finds the character at pathToObject and makes it call callback(userPtr) when it is displayed.
-// From src/ThirdParty_Scaleform/0x0094D680_FUN_0094D680.cpp
 // FUNCTION: 0x0094D680
 bool GFxMovieRoot::AttachDisplayCallback(const char *pathToObject, void (*callback)(void *userPtr), void *userPtr)
 {
@@ -320,7 +293,6 @@ bool GFxMovieRoot::GetDirtyFlag(bool clear)
     return dirty;
 }
 
-// From src/ThirdParty_Scaleform/0x0094D950_FUN_0094D950.cpp
 // FUNCTION: 0x0094D950
 void GFxPlaceObject2::ExecuteWithPos(const GFxCharPosInfo &pos, GFxSprite *m, UInt createFrame)
 {
@@ -445,7 +417,6 @@ struct GFxState1B : public GFxState
     virtual void Init(GASGlobalContext *pglobalContext, GASStringContext *psc);
 };
 
-// From src/ThirdParty_Scaleform/0x0094DEB0_FUN_0094DEB0.cpp
 // FUNCTION: 0x0094DEB0
 void GFxInputEventsQueue::PushCharacter(UInt character)
 {
@@ -472,22 +443,20 @@ GFxInputEventsQueue::Entry *GFxInputEventsQueue::Pop()
     {
         UInt i = 0;
         UInt mask = 1;
-        const char *pos = reinterpret_cast<const char *>(&PendingMousePos) + offsetof(GPointF, y);
         do
         {
             if (PendingMouseMask & mask)
             {
                 Entry *entry = Append();
-                entry->Type = 0;
+                entry->Type = Entry::MouseEvent;
                 entry->Mouse.Index = UInt8(i);
-                entry->Mouse.X = *reinterpret_cast<const Float *>(pos - offsetof(GPointF, y));
-                entry->Mouse.Y = *reinterpret_cast<const Float *>(pos);
+                entry->Mouse.X = PendingMousePos[i].x;
+                entry->Mouse.Y = PendingMousePos[i].y;
                 entry->Mouse.Buttons = 0;
-                entry->Mouse.Flags = 0x40;
+                entry->Mouse.Flags = Entry::MouseMove;
                 PendingMouseMask &= ~mask;
             }
             ++i;
-            pos += sizeof(GPointF);
             mask <<= 1;
         } while (i < 4);
         if (Count == 0)
@@ -533,15 +502,14 @@ GFxLoadVarsTask::GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path
 {
 }
 
+// FUNCTION: 0x0094DFB0 GFxLoadVarsTask::~GFxLoadVarsTask
+
 struct GFxSharedStateBagView
 {
     char pad0[0x10];
     GFxSharedState bag;
 };
 
-// FUNCTION: 0x0094DFB0 GFxLoadVarsTask::~GFxLoadVarsTask
-
-// From src/ThirdParty_Scaleform/0x0094E020_FUN_0094E020.cpp
 // FUNCTION: 0x0094E020
 void GFxMovieRoot::InitExtensions()
 {
@@ -605,7 +573,6 @@ GFxMovieDefImpl *GFxMovieRoot::CreateImageMovieDef(GFxImageResource *pimageResou
 }
 
 // Processes an XML load queue entry and dispatches the loaded data to its AS object.
-// From src/ThirdParty_Scaleform/0x0094E2A0_FUN_0094E2A0.cpp
 // FUNCTION: 0x0094E2A0
 void GFxMovieRoot::ProcessLoadXML(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
 {
@@ -614,16 +581,15 @@ void GFxMovieRoot::ProcessLoadXML(GFxLoadQueueEntry *pentry, GFxLoadStates *pls,
         GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadXML, pentry->URL, level0Path);
         GFxString fileName;
         pls->BuildURL(&fileName, loc);
-        static_cast<GFxASCSSFileLoader *>(pentry->XMLHolder.Loader.GetPtr())
+        static_cast<GFxXMLFileLoader *>(pentry->XMLHolder.Loader.GetPtr())
             ->Load(fileName.ToCStr(), pls->GetFileOpener());
         GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-        static_cast<GFxASCSSFileLoader *>(pentry->XMLHolder.Loader.GetPtr())
-            ->Init(penv, pentry->XMLHolder.ASObj.ToObject(penv));
+        static_cast<GFxXMLFileLoader *>(pentry->XMLHolder.Loader.GetPtr())
+            ->InitASXml(penv, pentry->XMLHolder.ASObj.ToObject(penv));
     }
 }
 
 // Processes a CSS load queue entry and dispatches the loaded data to its AS object.
-// From src/ThirdParty_Scaleform/0x0094E3B0_FUN_0094E3B0.cpp
 // FUNCTION: 0x0094E3B0
 void GFxMovieRoot::ProcessLoadCSS(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
 {
@@ -692,13 +658,13 @@ void GFxMovieRoot::ActionEntry::Execute(GFxMovieRoot *proot) const
 GFxASCharacter *GFxMovieRoot::GetTopMostEntity(const GPointF &point, bool testAll, const GFxASCharacter *ignore)
 {
     GFxASCharacter *result = 0;
-    for (int i = (int)TopmostLevelCharacters.size() - 1; i >= 0; --i)
+    for (int i = int(TopmostLevelCharacters.size()) - 1; i >= 0; --i)
     {
         result = TopmostLevelCharacters[i]->GetTopMostMouseEntity(point, testAll, ignore);
         if (result)
             return result;
     }
-    for (int i = (int)MovieLevels.size(); i > 0; --i)
+    for (int i = int(MovieLevels.size()); i > 0; --i)
     {
         GFxCharacter *character = MovieLevels[i - 1].pSprite;
         result = character->GetTopMostMouseEntity(point, testAll, ignore);
@@ -800,7 +766,6 @@ void GFxMovieRoot::OnMovieFocus(bool set)
 }
 
 // Resolves Selection.modalClip to its GFxSprite if still alive.
-// From src/ThirdParty_Scaleform/0x0094EB00_FUN_0094EB00.cpp
 // FUNCTION: 0x0094EB00
 GFxSprite *GFxMovieRoot::GetModalClip()
 {
@@ -874,7 +839,6 @@ void GFxMovieRoot::DisplayTopmostLevelCharacters(GFxDisplayContext &context) con
 }
 
 // Reads or records an elapsed timer value.
-// From src/ThirdParty_Scaleform/0x0094EB80_FUN_0094EB80.cpp
 // FUNCTION: 0x0094EB80
 UInt64 GFxMovieRoot::GetASTimerMs() const
 {
@@ -978,7 +942,6 @@ void GFxSetBackgroundColor::Execute(GFxSprite *m)
 }
 
 // Reads a LoadVars file (UTF-8 or UTF-16 with a byte order mark) into pdata.
-// From src/ThirdParty_Scaleform/0x0094EFC0_FUN_0094EFC0.cpp
 // FUNCTION: 0x0094EFC0
 bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
 {
@@ -986,32 +949,30 @@ bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
     if (!*pfileLen)
         return false;
     GFxString str;
-    UInt16 *pbuf = (UInt16 *)GMemory::Alloc(*pfileLen);
-    pfile->Read((UByte *)pbuf, *pfileLen);
+    wchar_t *pbuf = static_cast<wchar_t *>(GMemory::Alloc(*pfileLen));
+    pfile->Read(reinterpret_cast<UByte *>(pbuf), *pfileLen);
     SInt length = *pfileLen;
     UInt16 bom = *pbuf;
     if (bom == 0xFEFF)
     {
-        UInt16 *p = pbuf + 1;
+        wchar_t *p = pbuf + 1;
         SInt n = length / 2 - 1;
         for (SInt i = 0; i < n; ++i)
-        {
-            p[i] = p[i];
-        }
-        str.AppendString(reinterpret_cast<const wchar_t *>(p), n);
+            p[i] = GByteUtil::LEToSystem(UInt16(p[i]));
+        str.AppendString(p, n);
     }
     else if (bom == 0xFFFE)
     {
-        UInt16 *p = pbuf + 1;
+        wchar_t *p = pbuf + 1;
         SInt n = length / 2 - 1;
         for (SInt i = 0; i < n; ++i)
-            p[i] = (p[i] << 8) | (p[i] >> 8);
-        str.AppendString(reinterpret_cast<const wchar_t *>(p), n);
+            p[i] = GByteUtil::BEToSystem(UInt16(p[i]));
+        str.AppendString(p, n);
     }
     else
     {
-        char *p = (char *)pbuf;
-        if (length > 2 && (UByte)p[0] == 0xEF && (UByte)p[1] == 0xBB && (UByte)p[2] == 0xBF)
+        const char *p = reinterpret_cast<const char *>(pbuf);
+        if (length > 2 && UByte(p[0]) == 0xEF && UByte(p[1]) == 0xBB && UByte(p[2]) == 0xBF)
             str.AppendString(p + 3, length - 3);
         else
             str.AppendString(p, length);
@@ -1074,7 +1035,7 @@ GFxLoadQueueEntry::GFxLoadQueueEntry(SInt levelArg, const GFxString &urlArg, Loa
     {
         typeFlagVar = urlArg ? LTF_None : LTF_UnloadFlag;
     }
-    PConstruct((LoadType)(typeFlagVar | LTF_LevelFlag), NULL, levelArg, urlArg, methodArg, queitOpenArg);
+    PConstruct(LoadType(typeFlagVar | LTF_LevelFlag), NULL, levelArg, urlArg, methodArg, queitOpenArg);
 }
 
 // FUNCTION: 0x0094F510
@@ -1227,7 +1188,6 @@ void GFxMovieRoot::DragState::InitCenterDelta(bool lockCenter)
 }
 
 // Updates viewport bounds, scale and transform.
-// From src/ThirdParty_Scaleform/0x0094FB80_FUN_0094FB80.cpp
 // FUNCTION: 0x0094FB80
 void GFxMovieRoot::UpdateViewport()
 {
@@ -1237,11 +1197,11 @@ void GFxMovieRoot::UpdateViewport()
     {
         GRectF viewport;
         int ix = Viewport.Left;
-        viewport.Left = PixelsToTwips<float>((float)ix);
+        viewport.Left = PixelsToTwips<float>(float(ix));
         int iy = Viewport.Top;
-        viewport.Top = PixelsToTwips<float>((float)iy);
-        viewport.Right = PixelsToTwips<float>((float)(Viewport.Width + ix));
-        viewport.Bottom = PixelsToTwips<float>((float)(Viewport.Height + iy));
+        viewport.Top = PixelsToTwips<float>(float(iy));
+        viewport.Right = PixelsToTwips<float>(float(Viewport.Width + ix));
+        viewport.Bottom = PixelsToTwips<float>(float(Viewport.Height + iy));
         float width = viewport.Width(), height = viewport.Height();
         GFxMovieDataDef::LoadTaskData *rect = pLevel0Def->GetDataDef()->pData;
         GRectF movie;
@@ -1259,15 +1219,15 @@ void GFxMovieRoot::UpdateViewport()
             switch (ViewAlignment)
             {
             case Align_Center:
-                VisibleFrameRect.Left = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5));
-                VisibleFrameRect.Top = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5));
+                VisibleFrameRect.Left = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5))));
+                VisibleFrameRect.Top = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5))));
                 break;
             case Align_TopLeft:
                 VisibleFrameRect.Left = 0.0f;
                 VisibleFrameRect.Top = 0.0f;
                 break;
             case Align_TopCenter:
-                VisibleFrameRect.Left = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5));
+                VisibleFrameRect.Left = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5))));
                 VisibleFrameRect.Top = 0.0f;
                 break;
             case Align_TopRight:
@@ -1279,7 +1239,7 @@ void GFxMovieRoot::UpdateViewport()
                 VisibleFrameRect.Top = rh - scaledh;
                 break;
             case Align_BottomCenter:
-                VisibleFrameRect.Left = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5));
+                VisibleFrameRect.Left = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5))));
                 VisibleFrameRect.Top = rh - scaledh;
                 break;
             case Align_BottomRight:
@@ -1288,11 +1248,11 @@ void GFxMovieRoot::UpdateViewport()
                 break;
             case Align_CenterLeft:
                 VisibleFrameRect.Left = 0.0f;
-                VisibleFrameRect.Top = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5));
+                VisibleFrameRect.Top = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5))));
                 break;
             case Align_CenterRight:
                 VisibleFrameRect.Left = rw - scaledw;
-                VisibleFrameRect.Top = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5));
+                VisibleFrameRect.Top = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5))));
                 break;
             }
             VisibleFrameRect.Right = scaledw + VisibleFrameRect.Left;
@@ -1312,10 +1272,10 @@ void GFxMovieRoot::UpdateViewport()
                 float nh = rw * height / aw;
                 VisibleFrameRect.Left = 0.0f;
                 VisibleFrameRect.Top = rh * 0.5 - nh * 0.5;
-                VisibleFrameRect.Right = (volatile float &)VisibleFrameRect.Left + rw;
-                VisibleFrameRect.Bottom = nh + (volatile float &)VisibleFrameRect.Top;
+                VisibleFrameRect.Right = static_cast<volatile float &>(VisibleFrameRect.Left) + rw;
+                VisibleFrameRect.Bottom = nh + static_cast<volatile float &>(VisibleFrameRect.Top);
                 ViewOffsetX = 0.0f;
-                ViewOffsetY = TwipsToPixels<float>((volatile float &)VisibleFrameRect.Top);
+                ViewOffsetY = TwipsToPixels<float>(static_cast<volatile float &>(VisibleFrameRect.Top));
                 ViewScaleX = width != 0.0f ? rw / width : 0.0f;
                 ViewScaleY = ViewScaleX / Viewport.AspectRatio;
             }
@@ -1324,9 +1284,9 @@ void GFxMovieRoot::UpdateViewport()
                 float nw = aw * rh / height;
                 VisibleFrameRect.Left = rw * 0.5 - nw * 0.5;
                 VisibleFrameRect.Top = 0.0f;
-                VisibleFrameRect.Right = (volatile float &)VisibleFrameRect.Left + nw;
-                VisibleFrameRect.Bottom = rh + (volatile float &)VisibleFrameRect.Top;
-                ViewOffsetX = TwipsToPixels<float>((volatile float &)VisibleFrameRect.Left);
+                VisibleFrameRect.Right = static_cast<volatile float &>(VisibleFrameRect.Left) + nw;
+                VisibleFrameRect.Bottom = rh + static_cast<volatile float &>(VisibleFrameRect.Top);
+                ViewOffsetX = TwipsToPixels<float>(static_cast<volatile float &>(VisibleFrameRect.Left));
                 ViewOffsetY = 0.0f;
                 ViewScaleY = height != 0.0f ? rh / height : 0.0f;
                 ViewScaleX = ViewScaleY * Viewport.AspectRatio;
@@ -1336,20 +1296,18 @@ void GFxMovieRoot::UpdateViewport()
         case SM_ExactFit:
             VisibleFrameRect.Top = 0.0f;
             VisibleFrameRect.Left = 0.0f;
-            VisibleFrameRect.Right = (volatile float &)VisibleFrameRect.Left + rw;
-            VisibleFrameRect.Bottom = (volatile float &)VisibleFrameRect.Top + rh;
+            VisibleFrameRect.Right = static_cast<volatile float &>(VisibleFrameRect.Left) + rw;
+            VisibleFrameRect.Bottom = static_cast<volatile float &>(VisibleFrameRect.Top) + rh;
             ViewOffsetY = 0.0f;
             ViewOffsetX = 0.0f;
-            ViewScaleX =
-                width != 0.0f
-                    ? (float)((volatile float &)VisibleFrameRect.Right - (volatile float &)VisibleFrameRect.Left) /
-                          width
-                    : 0.0f;
-            ViewScaleY =
-                height != 0.0f
-                    ? (float)((volatile float &)VisibleFrameRect.Bottom - (volatile float &)VisibleFrameRect.Top) /
-                          height
-                    : 0.0f;
+            ViewScaleX = width != 0.0f ? (float)(static_cast<volatile float &>(VisibleFrameRect.Right) -
+                                                 static_cast<volatile float &>(VisibleFrameRect.Left)) /
+                                             width
+                                       : 0.0f;
+            ViewScaleY = height != 0.0f ? (float)(static_cast<volatile float &>(VisibleFrameRect.Bottom) -
+                                                  static_cast<volatile float &>(VisibleFrameRect.Top)) /
+                                              height
+                                        : 0.0f;
             break;
         }
         float isx = 1.0f / ViewScaleX, isy = 1.0f / ViewScaleY;
@@ -1370,7 +1328,7 @@ void GFxMovieRoot::UpdateViewport()
     ViewportMatrix.M_[1][0] *= ys;
     for (int col = 1; col < 3; ++col)
         ViewportMatrix.M_[1][col] *= ys;
-    ViewportMatrix.AppendTranslation((float)Viewport.Left, (float)Viewport.Top);
+    ViewportMatrix.AppendTranslation(float(Viewport.Left), float(Viewport.Top));
     if (old.Left != VisibleFrameRect.Left || old.Right != VisibleFrameRect.Right || old.Top != VisibleFrameRect.Top ||
         old.Bottom != VisibleFrameRect.Bottom || oldtx != ViewOffsetX || oldty != ViewOffsetY || oldsx != ViewScaleX ||
         oldsy != ViewScaleY || oldinv != PixelScale)
@@ -1461,7 +1419,7 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
         return 3;
     case GFxEvent::IMEEvent: {
         const GFxIMEEvent &ime = static_cast<const GFxIMEEvent &>(event);
-        GFxIMEManager *pime = (GFxIMEManager *)GetStateAddRef(GFxState::State_IMEManager);
+        GFxIMEManager *pime = static_cast<GFxIMEManager *>(GetStateAddRef(GFxState::State_IMEManager));
         if (pime)
         {
             UInt handled = pime->HandleIMEEvent(this, ime);
@@ -1674,30 +1632,30 @@ void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context)
 #undef CLAMP_COORD
 
         GRenderer::VertexXY16i verts[12];
-        verts[0].x = (SInt16)corners[0].x;
-        verts[0].y = (SInt16)corners[0].y;
-        verts[1].x = (SInt16)corners[1].x;
-        verts[1].y = (SInt16)corners[1].y;
-        verts[2].x = (SInt16)corners[0].x;
-        verts[2].y = (SInt16)corners[0].y + 40;
-        verts[3].x = (SInt16)corners[1].x;
-        verts[3].y = (SInt16)corners[1].y + 40;
-        verts[4].x = (SInt16)corners[0].x + 40;
-        verts[4].y = (SInt16)corners[0].y + 40;
-        verts[5].x = (SInt16)corners[3].x;
-        verts[5].y = (SInt16)corners[3].y - 40;
-        verts[6].x = (SInt16)corners[3].x + 40;
-        verts[6].y = (SInt16)corners[3].y - 40;
-        verts[7].x = (SInt16)corners[1].x - 40;
-        verts[7].y = (SInt16)corners[1].y + 40;
-        verts[8].x = (SInt16)corners[2].x - 40;
-        verts[8].y = (SInt16)corners[2].y - 40;
-        verts[9].x = (SInt16)corners[2].x;
-        verts[9].y = (SInt16)corners[2].y - 40;
-        verts[10].x = (SInt16)corners[3].x;
-        verts[10].y = (SInt16)corners[3].y;
-        verts[11].x = (SInt16)corners[2].x;
-        verts[11].y = (SInt16)corners[2].y;
+        verts[0].x = SInt16(corners[0].x);
+        verts[0].y = SInt16(corners[0].y);
+        verts[1].x = SInt16(corners[1].x);
+        verts[1].y = SInt16(corners[1].y);
+        verts[2].x = SInt16(corners[0].x);
+        verts[2].y = SInt16(corners[0].y) + 40;
+        verts[3].x = SInt16(corners[1].x);
+        verts[3].y = SInt16(corners[1].y) + 40;
+        verts[4].x = SInt16(corners[0].x) + 40;
+        verts[4].y = SInt16(corners[0].y) + 40;
+        verts[5].x = SInt16(corners[3].x);
+        verts[5].y = SInt16(corners[3].y) - 40;
+        verts[6].x = SInt16(corners[3].x) + 40;
+        verts[6].y = SInt16(corners[3].y) - 40;
+        verts[7].x = SInt16(corners[1].x) - 40;
+        verts[7].y = SInt16(corners[1].y) + 40;
+        verts[8].x = SInt16(corners[2].x) - 40;
+        verts[8].y = SInt16(corners[2].y) - 40;
+        verts[9].x = SInt16(corners[2].x);
+        verts[9].y = SInt16(corners[2].y) - 40;
+        verts[10].x = SInt16(corners[3].x);
+        verts[10].y = SInt16(corners[3].y);
+        verts[11].x = SInt16(corners[2].x);
+        verts[11].y = SInt16(corners[2].y);
 
         renderer->SetVertexData(verts, 12, GRenderer::Vertex_XY16i);
         renderer->FillStyleColor(GColor(255, 255, 0, 255));
@@ -1766,15 +1724,13 @@ GFxMouseState::GFxMouseState()
     CurButtonsState = 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009516A0_FUN_009516A0.cpp
 // FUNCTION: 0x009516A0
 void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
 {
     unk2C_4 = 1;
     UInt old = CurButtonsState;
-    unsigned char &flagsByte = *reinterpret_cast<unsigned char *>(&CursorType + 1);
-    unsigned char flags = *static_cast<unsigned char *>(&flagsByte);
     PrevButtonsState = old;
+    const GPointF &pos = LastPosition;
     UInt16 mask = event->Mouse.Buttons;
     if (mask)
     {
@@ -1783,21 +1739,16 @@ void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
         else
             CurButtonsState = old | mask;
     }
-    if ((int)event->Mouse.X == (int)LastPosition.x && (int)event->Mouse.Y == (int)LastPosition.y)
-        flags &= ~8;
+    if (int(event->Mouse.X) == int(pos.x) && int(event->Mouse.Y) == int(pos.y))
+        unk2C_3 = 0;
     else
-        flags |= 8;
-    flagsByte = flags;
+        unk2C_3 = 1;
     LastPosition = GPointF(event->Mouse.X, event->Mouse.Y);
 }
 
 // FUNCTION: 0x00951750 std::garray<GFxMovieRoot::LevelInfo>::resize_impl
-template void GTL::garray<GFxMovieRoot::LevelInfo>::resize_impl(size_t);
 
 // FUNCTION: 0x00951820 std::ghashset_entry<GFxMovieRoot::StickyVarNode>::clear
-template void GTL::ghashset_entry<
-    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>,
-    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::clear();
 
 // FUNCTION: 0x00951840 std::garray<GPtr<GFxASCharacter> >::resize_impl
 
@@ -1807,12 +1758,11 @@ template void GTL::ghashset_entry<
 // FUNCTION: 0x00951CA0 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxAutoTabSortFunctor>
 static GFxTabIndexSortFunctor TabIndexOrder;
 
-// From src/ThirdParty_Scaleform/0x00952020_FUN_00952020.cpp
 // FUNCTION: 0x00952020 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::find_index_core<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
 
 // FUNCTION: 0x00952090 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
 
-// FUNCTION: 0x009520E0 std::ghash_set::find_index_core
+// FUNCTION: 0x009520E0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >::find_index_core<GASString>
 
 // Shared ICF stub (0x004ECF70).
 GFxMovieDefImpl *GFxMoviePreloadTask::GetMoiveDefImpl()
@@ -1883,7 +1833,7 @@ void GFxMovieRoot::FillTabableArray()
         pmodal->FillTabableArray(unkAB8, &tabIndexed);
     else
     {
-        for (int i = (int)MovieLevels.size(); i > 0; --i)
+        for (int i = int(MovieLevels.size()); i > 0; --i)
             MovieLevels[i - 1].pSprite->FillTabableArray(unkAB8, &tabIndexed);
     }
     if (tabIndexed)
@@ -1910,7 +1860,7 @@ void GFxMovieRoot::InitFocusKeyInfo(ProcessFocusKeyInfo *pfocusInfo)
         {
             if (unkAB8[i] == pfocusInfo->CurFocused)
             {
-                pfocusInfo->CurFocusIdx = (int)i;
+                pfocusInfo->CurFocusIdx = int(i);
                 break;
             }
         }
@@ -1934,7 +1884,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
     }
 
     InitFocusKeyInfo(info);
-    int count = (int)unkAB8.size();
+    int count = int(unkAB8.size());
     if (key == GFxKey::Tab)
     {
         if (modifiers.IsShiftPressed())
@@ -2167,7 +2117,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
 void GFxMovieRoot::FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo)
 {
     if (pfocusInfo && pfocusInfo->Initialized && unkAB5 && pfocusInfo->CurFocusIdx >= 0 &&
-        pfocusInfo->CurFocusIdx < (int)unkAB8.size())
+        pfocusInfo->CurFocusIdx < int(unkAB8.size()))
     {
         GFxASCharacter *pnewFocus = unkAB8[pfocusInfo->CurFocusIdx];
         unkAD0 = pfocusInfo->PreviousKey;
@@ -2251,15 +2201,12 @@ void GFxPlaceObject2::InitializeToAdd(const GFxCharPosInfo &posInfo)
 }
 
 // FUNCTION: 0x009536D0 std::ghash_set<GFxMovieRoot::StickyVarNode>::clear
-template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::clear();
 
-// From src/ThirdParty_Scaleform/0x00953720_FUN_00953720.cpp
-// FUNCTION: 0x00953720 std::ghash_set::remove_alt
-template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::remove_alt<GASString>(const GASString &);
+// FUNCTION: 0x00953720 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor> >::remove_alt<GASString>
 
 // FUNCTION: 0x009537F0 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf>
 
-// FUNCTION: 0x00953840 std::ghashset_entry::ghashset_entry
+// FUNCTION: 0x00953840 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >::ghashset_entry
 
 // FUNCTION: 0x00953890 std::ghash_set<GFxMovieRoot::StickyVarNode>::set_raw_capacity
 
@@ -2270,6 +2217,9 @@ GFxMovieDef *GFxMovieRoot::GetMovieDef() const
 
 // FUNCTION: 0x009539F0 GFxMovieRoot::ReturnValueHolder::ResizeStringArray
 
+// A destination already typed with the convert bit asks for that type; otherwise
+// the ActionScript value's own type decides. Strings live in pRetValHolder until
+// the next call resets it.
 // FUNCTION: 0x00954910
 void GFxMovieRoot::ASValue2GFxValue(GASEnvironment *penv, const GASValue &value, GFxValue *pdestVal) const
 {
@@ -2322,7 +2272,8 @@ void GFxMovieRoot::ASValue2GFxValue(GASEnvironment *penv, const GASValue &value,
     }
     case GFxValue::VT_StringW: {
         GASString text = value.ToString(penv);
-        wchar_t *pbuffer = (wchar_t *)pRetValHolder->PreAllocateBuffer((text.GetLength() + 1) * sizeof(wchar_t));
+        wchar_t *pbuffer =
+            reinterpret_cast<wchar_t *>(pRetValHolder->PreAllocateBuffer((text.GetLength() + 1) * sizeof(wchar_t)));
         GUTF8Util::DecodeString(pbuffer, text.ToCStr());
         pdestVal->SetStringW(pbuffer);
         break;
@@ -2366,50 +2317,50 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
         GASObject *pobj = val.ToObject(penv);
         if (pobj && pobj->GetObjectType() == GASObjectInterface::Object_Array)
         {
-            GASArrayObject *parr = (GASArrayObject *)pobj;
+            GASArrayObject *parr = static_cast<GASArrayObject *>(pobj);
             pRetValHolder->ResetPos();
             pRetValHolder->ResizeStringArray(0);
-            UInt sz = (UInt)parr->GetSize();
+            UInt sz = UInt(parr->GetSize());
             switch (type)
             {
             case SA_Int: {
-                int *pvals = (int *)pdata;
+                int *pvals = static_cast<int *>(pdata);
                 for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
                 {
                     GASValue *pval = parr->GetElementPtr(index + i);
                     if (pval)
-                        pvals[i] = (int)pval->ToNumber(penv);
+                        pvals[i] = int(pval->ToNumber(penv));
                     else
                         pvals[i] = 0;
                 }
             }
             break;
             case SA_Float: {
-                Float *pvals = (Float *)pdata;
+                Float *pvals = static_cast<Float *>(pdata);
                 for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
                 {
                     GASValue *pval = parr->GetElementPtr(index + i);
                     if (pval)
-                        pvals[i] = (Float)pval->ToNumber(penv);
+                        pvals[i] = Float(pval->ToNumber(penv));
                     else
                         pvals[i] = 0.0f;
                 }
             }
             break;
             case SA_Double: {
-                Double *pvals = (Double *)pdata;
+                Double *pvals = static_cast<Double *>(pdata);
                 for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
                 {
                     GASValue *pval = parr->GetElementPtr(index + i);
                     if (pval)
-                        pvals[i] = (Double)pval->ToNumber(penv);
+                        pvals[i] = Double(pval->ToNumber(penv));
                     else
                         pvals[i] = 0.0;
                 }
             }
             break;
             case SA_Value: {
-                GFxValue *pvals = (GFxValue *)pdata;
+                GFxValue *pvals = static_cast<GFxValue *>(pdata);
                 for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
                 {
                     GASValue *pval = parr->GetElementPtr(index + i);
@@ -2422,7 +2373,7 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
             }
             break;
             case SA_String: {
-                const char **pvals = (const char **)pdata;
+                const char **pvals = static_cast<const char **>(pdata);
                 UInt n = GTL::gmin(sz, count);
                 pRetValHolder->ResizeStringArray(n);
                 for (UInt i = 0; i < n; ++i)
@@ -2440,7 +2391,7 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
             }
             break;
             case SA_StringW: {
-                const wchar_t **pvals = (const wchar_t **)pdata;
+                const wchar_t **pvals = static_cast<const wchar_t **>(pdata);
                 UInt bufSize = 0;
                 UInt n = GTL::gmin(sz, count);
                 pRetValHolder->ResizeStringArray(n);
@@ -2454,7 +2405,8 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
                         bufSize += str.GetLength() + 1;
                     }
                 }
-                wchar_t *pbuf = (wchar_t *)pRetValHolder->PreAllocateBuffer(bufSize * sizeof(wchar_t));
+                wchar_t *pbuf =
+                    reinterpret_cast<wchar_t *>(pRetValHolder->PreAllocateBuffer(bufSize * sizeof(wchar_t)));
                 for (UInt i = 0; i < n; ++i)
                 {
                     const char *pstr = pRetValHolder->StringArray[i].ToCStr();
@@ -2462,7 +2414,7 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
                     UInt32 ch;
                     while ((ch = GUTF8Util::DecodeNextChar(&pstr)) != 0)
                     {
-                        *pbuf++ = (wchar_t)ch;
+                        *pbuf++ = wchar_t(ch);
                     }
                     *pbuf++ = 0;
                     pvals[i] = pdst;
@@ -2647,7 +2599,6 @@ void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry)
 }
 
 // Resolves a target path and creates and attaches a variable load queue entry.
-// From src/ThirdParty_Scaleform/0x009542A0_FUN_009542A0.cpp
 // FUNCTION: 0x009542A0
 void GFxMovieRoot::AddVarLoadQueueEntry(const char *ptarget, const char *purl, GFxLoadQueueEntry::LoadMethod method)
 {
@@ -2735,11 +2686,7 @@ void GFxMovieRoot::AddCssLoadQueueEntry(GASObject *pcssobj, GFxASCSSFileLoader *
         AddLoadQueueEntry(pentry);
 }
 
-// A destination already typed with the convert bit asks for that type; otherwise
-// the ActionScript value's own type decides. Strings live in pRetValHolder until
-// the next call resets it.
 // FUNCTION: 0x00955100 std::garray_base<GFxMovieRoot::LevelInfo>::remove
-template void GTL::garray_base<GFxMovieRoot::LevelInfo, GTL::garray<GFxMovieRoot::LevelInfo> >::remove(size_t);
 
 #pragma inline_depth(0)
 bool IsCharacterKeyboardFocused(const GFxMovieRoot &root, const GFxASCharacter *character)
@@ -2748,7 +2695,6 @@ bool IsCharacterKeyboardFocused(const GFxMovieRoot &root, const GFxASCharacter *
 }
 
 #pragma inline_depth()
-// From src/ThirdParty_Scaleform/0x00955160_FUN_00955160.cpp
 // FUNCTION: 0x00955160 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor> >
 
 // FUNCTION: 0x009552A0 GFxLoadQueueEntryMT::`scalar deleting destructor'
@@ -2792,8 +2738,8 @@ bool GFxMovieRoot::SetLevelMovie(SInt level, GFxSprite *psprite)
         if (!ViewportSet)
         {
             GFxMovieDefImpl *pdef = psprite->GetResourceMovieDef();
-            SetViewport(GViewport((SInt)pdef->GetWidth(), (SInt)pdef->GetHeight(), 0, 0, (SInt)pdef->GetWidth(),
-                                  (SInt)pdef->GetHeight()));
+            SetViewport(GViewport(SInt(pdef->GetWidth()), SInt(pdef->GetHeight()), 0, 0, SInt(pdef->GetWidth()),
+                                  SInt(pdef->GetHeight())));
         }
     }
     MouseSupportEnabled = true;
@@ -2801,7 +2747,6 @@ bool GFxMovieRoot::SetLevelMovie(SInt level, GFxSprite *psprite)
 }
 
 // Creates and registers a movie load queue entry from a character or parsed level name.
-// From src/ThirdParty_Scaleform/0x00955550_FUN_00955550.cpp
 // FUNCTION: 0x00955550
 void GFxMovieRoot::AddLoadQueueEntry(const char *ptarget, const char *purl, GASEnvironment *penv,
                                      GFxLoadQueueEntry::LoadMethod method, GASMovieClipLoader *pmovieClipLoader)
@@ -2829,7 +2774,7 @@ void GFxMovieRoot::AddLoadQueueEntry(const char *ptarget, const char *purl, GASE
         pentry = new GFxLoadQueueEntry(level, purl, method);
     if (pentry)
     {
-        pentry->MovieClipLoaderHolder.SetAsObject(reinterpret_cast<GASObject *>(pmovieClipLoader));
+        pentry->MovieClipLoaderHolder.SetAsObject(pmovieClipLoader);
         AddMovieLoadQueueEntry(pentry);
     }
 }
@@ -2935,12 +2880,15 @@ void GFxMovieRoot::AddTopmostLevelCharacter(GFxCharacter *pch)
     TopmostLevelCharacters.push_back(pch);
 }
 
-// From src/ThirdParty_Scaleform/0x00955B90_FUN_00955B90.cpp
+typedef GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor> InvokeAliasNode;
+
 // FUNCTION: 0x00955B90 std::ghash<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::get
+template GFxMovieRoot::InvokeAliasInfo *GTL::ghash<
+    GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor, InvokeAliasNode,
+    GTL::ghashset_entry<InvokeAliasNode, InvokeAliasNode::node_hashf> >::get(const GASString &);
 
 // FUNCTION: 0x00955BD0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::clear
 
-// From src/ThirdParty_Scaleform/0x00955C70_FUN_00955C70.cpp
 // FUNCTION: 0x00955C70 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
 
 // FUNCTION: 0x00955E30
@@ -2970,7 +2918,7 @@ void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const
             }
         }
         if (ptarget->GetObjectType() == GASObjectInterface::Object_LoadVars)
-            ((GASLoadVarsObject *)ptarget.GetPtr())->SetLoadedBytes(GASNumber(fileLen));
+            reinterpret_cast<GASLoadVarsObject *>(ptarget.GetPtr())->SetLoadedBytes(GASNumber(fileLen));
         GASLoadVarsProto::LoadVariables(pLevel0Movie->GetASEnvironment(), ptarget, data);
     }
 }
@@ -3055,11 +3003,7 @@ GFxPlaceObject2::~GFxPlaceObject2()
         GFREE(Name);
 }
 
-// From src/ThirdParty_Scaleform/0x00956380_FUN_00956380.cpp
-// FUNCTION: 0x00956380 std::ghash_set::set
-template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::set<
-    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &);
+// FUNCTION: 0x00956380 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor> >::set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
 
 // FUNCTION: 0x009563F0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::set_raw_capacity
 
@@ -3082,23 +3026,22 @@ bool GFxLoadQueueEntryMT_LoadVars::LoadFinished()
 void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
 {
     GFxString data;
-    GFxLoadQueueEntry *original = (GFxLoadQueueEntry *&)pentry;
     SInt fileLen = 0;
-    if (original->URL.GetLength())
+    if (pentry->URL.GetLength())
     {
         UInt locStorage[sizeof(GFxURLBuilder::LocationInfo) / sizeof(UInt)];
         GFxURLBuilder::LocationInfo *ploc =
-            ::new (locStorage) GFxURLBuilder::LocationInfo(GFxURLBuilder::File_LoadVars, original->URL, level0Path);
+            ::new (locStorage) GFxURLBuilder::LocationInfo(GFxURLBuilder::File_LoadVars, pentry->URL, level0Path);
         {
             GFxString fileName;
             pls->BuildURL(&fileName, *ploc);
             GPtr<GFile> pfile = *pls->OpenFile(fileName.ToCStr());
             if (pfile)
             {
-                if (original->LoadVarsHolder.GetType() == GASValue::OBJECT)
+                if (pentry->LoadVarsHolder.GetType() == GASValue::OBJECT)
                 {
                     if (!GFx_ReadLoadVariables(pfile, &data, &fileLen))
-                        original->LoadVarsHolder.DropRefs();
+                        pentry->LoadVarsHolder.DropRefs();
                 }
                 else
                     GFx_ReadLoadVariables(pfile, &data, &fileLen);
@@ -3106,7 +3049,7 @@ void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls
         }
         ploc->~LocationInfo();
     }
-    LoadVars(original, pls, data, fileLen);
+    LoadVars(pentry, pls, data, fileLen);
 }
 
 #pragma inline_depth()
@@ -3281,7 +3224,6 @@ void GFxMovieRoot::SetViewport(const GViewport &view)
 }
 
 // Updates the mouse cursor through the movie's script or platform fallback.
-// From src/ThirdParty_Scaleform/0x00956C00_FUN_00956C00.cpp
 // FUNCTION: 0x00956C00
 void GFxMovieRoot::ChangeMouseCursorType(UInt mouseIndex, UInt newCursorType)
 {
@@ -3335,7 +3277,7 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const GFxValue *ar
     GFxDoublePrecisionGuard precision;
     GASValue value;
     GASEnvironment *env = pLevel0Movie->GetASEnvironment();
-    for (int i = (int)count - 1; i >= 0; --i)
+    for (int i = int(count) - 1; i >= 0; --i)
     {
         const GFxValue &arg = args[i];
         switch (arg.GetType())
@@ -3436,7 +3378,6 @@ GFxMovieRoot::InvokeAliasInfo *GFxMovieRoot::ResolveInvokeAlias(const char *pstr
     return pInvokeAliases->get(penv->CreateString(pstr));
 }
 
-// From src/ThirdParty_Scaleform/0x009572D0_GFxSwfEvent_Read.cpp
 // FUNCTION: 0x009572D0
 void GFxSwfEvent::Read(GFxStream *in, UInt32 flags)
 {
@@ -3473,7 +3414,6 @@ void GFxSwfEvent::Read(GFxStream *in, UInt32 flags)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009574A0_GFxSwfEvent_AttachTo.cpp
 // FUNCTION: 0x009574A0
 void GFxSwfEvent::AttachTo(GFxASCharacter *ch) const
 {
@@ -3493,7 +3433,6 @@ void GFxSwfEvent::AttachTo(GFxASCharacter *ch) const
 // FUNCTION: 0x00957D40 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >
 
 // Removes one or all entries and stops their associated objects.
-// From src/ThirdParty_Scaleform/0x00957E90_FUN_00957E90.cpp
 // FUNCTION: 0x00957E90
 bool GFxMovieRoot::ReleaseLevelMovie(SInt level)
 {
@@ -3623,7 +3562,6 @@ void GFxMovieRoot::AddStickyVariable(const GASString &fullPath, const GASValue &
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00958480_FUN_00958480.cpp
 // FUNCTION: 0x00958480
 void GFxMovieRoot::ResolveStickyVariables(GFxASCharacter *pcharacter)
 {
@@ -3670,7 +3608,6 @@ void GFxMovieRoot::ResolveStickyVariables(GFxASCharacter *pcharacter)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009585D0_FUN_009585D0.cpp
 // FUNCTION: 0x009585D0
 void GFxPlaceObject2::Read(GFxLoadProcess *p, GFxTagType tagType)
 {
@@ -3733,7 +3670,7 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
         }
         hasRatio = placeFlags & 16;
         if (hasRatio)
-            Pos.Ratio = (Float)(pin->ReadU16() / 65535.0);
+            Pos.Ratio = Float(pin->ReadU16() / 65535.0);
         hasName = placeFlags & 32;
         if (hasName)
             Name = pin->ReadString();
@@ -3806,7 +3743,7 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
                 pin->LogParse("  blend mode = %d\n", blendMode);
             if (blendMode < 1 || blendMode > 14)
                 blendMode = 1;
-            Pos.BlendMode = (GRenderer::BlendType)blendMode;
+            Pos.BlendMode = GRenderer::BlendType(blendMode);
         }
         if (placeFlags2 & 4)
             pin->ReadU8();
@@ -3847,7 +3784,7 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
     }
 }
 
-// FUNCTION: 0x00958600 std::ghash_set::add
+// FUNCTION: 0x00958600 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >::add<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_ref>
 
 // FUNCTION: 0x00958780
 bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
@@ -3866,7 +3803,8 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
         return true;
 
     GASEnvironment *penv = prootMovie->GetASEnvironment();
-    GASMovieClipLoader *pmovieClipLoader = (GASMovieClipLoader *)pQueueEntry->MovieClipLoaderHolder.ToObject(penv);
+    GASMovieClipLoader *pmovieClipLoader =
+        static_cast<GASMovieClipLoader *>(pQueueEntry->MovieClipLoaderHolder.ToObject(penv));
     bool checkExtensions = penv->CheckExtensions();
 
     GFxMovieDefImpl *pmovieDef = pPreloadTask->GetMoiveDefImpl();
@@ -3880,8 +3818,8 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
 
             GFxCharacterCreateInfo ccinfo = pparent->GetResourceMovieDef()->GetCharacterCreateInfo(
                 GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip));
-            GPtr<GFxASCharacter> pnewChar =
-                *(GFxASCharacter *)ccinfo.pCharDef->CreateCharacterInstance(pparent, NewCharId, ccinfo.pBindDefImpl);
+            GPtr<GFxASCharacter> pnewChar = *static_cast<GFxASCharacter *>(
+                ccinfo.pCharDef->CreateCharacterInstance(pparent, NewCharId, ccinfo.pBindDefImpl));
             pnewChar->SetCreateFrame(pOldChar->GetCreateFrame());
             pnewChar->SetDepth(pOldChar->GetDepth());
             if (!pOldChar->HasInstanceBasedName())
@@ -3956,8 +3894,8 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
     if (checkExtensions && !FirstFrameLoaded &&
         (pmovieDef->pBindData->GetBindStateFlags() & GFxMovieDefImpl::BSF_Frame1Loaded))
     {
-        GFxSprite *ptarget =
-            (pQueueEntry->Level == -1) ? (GFxSprite *)pOldChar.GetPtr() : pMovieRoot->GetLevelMovie(pQueueEntry->Level);
+        GFxSprite *ptarget = (pQueueEntry->Level == -1) ? static_cast<GFxSprite *>(pOldChar.GetPtr())
+                                                        : pMovieRoot->GetLevelMovie(pQueueEntry->Level);
         if (ptarget)
         {
             ptarget->SetPlayState(GFxMovie::Playing);
@@ -3978,7 +3916,7 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
             GFxSprite *ptarget;
             if (pQueueEntry->Level == -1)
             {
-                ptarget = (GFxSprite *)pOldChar.GetPtr();
+                ptarget = static_cast<GFxSprite *>(pOldChar.GetPtr());
                 pMovieRoot->ResolveStickyVariables(ptarget);
             }
             else
@@ -4253,18 +4191,18 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                                                       GFxState::State_Translator};
 
     pSharedState->GetStatesAddRef(pstates, stateQuery, 9);
-    pUserEventHandler = *(GFxUserEventHandler *)pstates[0];
-    pFSCommandHandler = *(GFxFSCommandHandler *)pstates[1];
-    pExtIntfHandler = *(GFxExternalInterface *)pstates[2];
-    pac = *(GFxActionControl *)pstates[3];
-    pCachedLog = *(GFxLog *)pstates[4];
+    pUserEventHandler = *static_cast<GFxUserEventHandler *>(pstates[0]);
+    pFSCommandHandler = *static_cast<GFxFSCommandHandler *>(pstates[1]);
+    pExtIntfHandler = *static_cast<GFxExternalInterface *>(pstates[2]);
+    pac = *static_cast<GFxActionControl *>(pstates[3]);
+    pCachedLog = *static_cast<GFxLog *>(pstates[4]);
 
     UByte fontChanges;
     {
-        GPtr<GFxFontLib> pfontLib = *(GFxFontLib *)pstates[5];
-        GPtr<GFxFontMap> pfontMap = *(GFxFontMap *)pstates[6];
-        GPtr<GFxFontProvider> pfontProvider = *(GFxFontProvider *)pstates[7];
-        GPtr<GFxTranslator> ptranslator = *(GFxTranslator *)pstates[8];
+        GPtr<GFxFontLib> pfontLib = *static_cast<GFxFontLib *>(pstates[5]);
+        GPtr<GFxFontMap> pfontMap = *static_cast<GFxFontMap *>(pstates[6]);
+        GPtr<GFxFontProvider> pfontProvider = *static_cast<GFxFontProvider *>(pstates[7]);
+        GPtr<GFxTranslator> ptranslator = *static_cast<GFxTranslator *>(pstates[8]);
         fontChanges =
             GFxFontManager::UpdateFontStates(pFontManagerStates, pfontLib, pfontMap, pfontProvider, ptranslator);
     }
@@ -4303,7 +4241,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
 
     if (fontChanges)
     {
-        for (UInt movieIndex = 0; movieIndex < (UInt)MovieLevels.size(); movieIndex++)
+        for (UInt movieIndex = 0; movieIndex < UInt(MovieLevels.size()); movieIndex++)
             MovieLevels[movieIndex].pSprite->SetStateChangeFlags(fontChanges);
     }
 
@@ -4316,7 +4254,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
     if (LevelClipsChanged && pLevel0Movie->GetLoadingFrame() > 0)
     {
         LevelClipsChanged = false;
-        for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+        for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
             MovieLevels[movieIndex - 1].pSprite->ExecuteFrame0Events();
 
         DoActions();
@@ -4391,10 +4329,10 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                         eventIdCode = GFxEventId::Event_KeyUp;
                         event = GFxEvent::KeyUp;
                     }
-                    GFxEventId eventId((UByte)eventIdCode, pev->Key.KeyCode, pev->Key.AsciiCode, pev->Key.CharCode);
+                    GFxEventId eventId(UByte(eventIdCode), pev->Key.KeyCode, pev->Key.AsciiCode, pev->Key.CharCode);
                     eventId.SpecialKeysState = GFxSpecialKeysState(pev->Key.Flags);
 
-                    for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+                    for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
                         MovieLevels[movieIndex - 1].pSprite->PropagateKeyEvent(eventId, &keyMask);
 
                     pKeyboardState->NotifyListeners(stringContext, pev->Key.KeyCode, pev->Key.AsciiCode,
@@ -4439,14 +4377,14 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                 if (pev->Mouse.Buttons != 0 && (static_cast<UInt8>(pev->Mouse.Buttons) & 1))
                     buttonEvent = pev->Mouse.IsButtonDown() ? GFxEventId::Event_MouseDown : GFxEventId::Event_MouseUp;
 
-                for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+                for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
                 {
                     GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
                     if (buttonEvent != 0)
-                        pmovie->PropagateMouseEvent(GFxEventId(buttonEvent, 0, 0, 0, (UInt8)mouseIndex));
+                        pmovie->PropagateMouseEvent(GFxEventId(buttonEvent, 0, 0, 0, UInt8(mouseIndex)));
                     if (MouseState[mouseIndex].unk2C_3)
                         pmovie->PropagateMouseEvent(
-                            GFxEventId(GFxEventId::Event_MouseMove, 0, 0, 0, (UInt8)mouseIndex));
+                            GFxEventId(GFxEventId::Event_MouseMove, 0, 0, 0, UInt8(mouseIndex)));
                 }
 
                 if (MouseState[mouseIndex].unk2C_3 && !DisableFocusAutoRelease.IsTrue())
@@ -4543,11 +4481,11 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
             if (frameCatchUp)
                 TimeRemainder -= FrameTime;
             else
-                TimeRemainder = (Float)fmod(TimeRemainder, FrameTime);
+                TimeRemainder = Float(fmod(TimeRemainder, FrameTime));
 
             Float framePos = (TimeRemainder >= FrameTime) ? 0.0f : (TimeRemainder / FrameTime);
 
-            for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+            for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
             {
                 GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
                 pmovie->AdvanceFrame(1, framePos);
@@ -4564,13 +4502,13 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
     {
         Float framePos = TimeRemainder / FrameTime;
 
-        for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+        for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
         {
             GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
             pmovie->AdvanceFrame(0, framePos);
         }
 
-        TimeRemainder = (Float)fmod(TimeRemainder, FrameTime);
+        TimeRemainder = Float(fmod(TimeRemainder, FrameTime));
 
         DoActions();
         ProcessLoadQueue();
@@ -4634,7 +4572,7 @@ bool GFxMovieRoot::SetVariableArray(SetArrayType type, const char *name, UInt in
     {
         array = *new GASArrayObject(pLevel0Movie->GetASEnvironment());
     }
-    if (index + count > (UInt)array->GetSize())
+    if (index + count > UInt(array->GetSize()))
         array->Resize(index + count);
 
     switch (type)
@@ -4695,7 +4633,7 @@ bool GFxMovieRoot::SetVariableArraySize(const char *name, UInt size, SetVarType 
         if (object && object->GetObjectType() == GASObjectInterface::Object_Array)
         {
             array = static_cast<GASArrayObject *>(object);
-            if (size != (UInt)array->GetSize())
+            if (size != UInt(array->GetSize()))
                 array->Resize(size);
             return true;
         }
@@ -4798,13 +4736,6 @@ typedef GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor
 
 // FUNCTION: 0x0095B1C0 GFxMovieRoot::SetBackgroundAlpha
 
-typedef GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor> InvokeAliasNode;
-
-template GFxMovieRoot::InvokeAliasInfo *GTL::ghash<
-    GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor, InvokeAliasNode,
-    GTL::ghashset_entry<InvokeAliasNode, InvokeAliasNode::node_hashf> >::get(const GASString &);
-
-// From src/ThirdParty_Scaleform/0x0095B470_FUN_0095B470.cpp
 // FUNCTION: 0x0095B470
 GFxMovieRoot::~GFxMovieRoot()
 {

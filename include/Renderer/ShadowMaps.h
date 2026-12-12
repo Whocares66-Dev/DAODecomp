@@ -1,5 +1,10 @@
 #pragma once
+#include "Graphics/IRenderableNode.h"
 namespace Umbra { class Cell; }
+namespace Math
+{
+struct Float4;
+}
 
 namespace ECBase
 {
@@ -7,7 +12,6 @@ template <class T> class ECDynArray;
 }
 namespace Graphics
 {
-class IRenderableNode;
 class ISceneInstance;
 } // namespace Graphics
 
@@ -21,7 +25,7 @@ class Partition;
 struct PartitionDescription
 {
     float range;
-    int mapSize;
+    unsigned int mapSize;
     int format;
 };
 
@@ -31,13 +35,13 @@ Partition *GetNearPartition();                     // 0x00451830
 Partition *GetFarPartition();                      // 0x00451850
 Partition *GetCurrentPartition();                 // 0x00451870
 unsigned int GetPartitionMask(int index);      // 0x004518A0
-void GetFrameStamp(unsigned int *out);                 // 0x004518C0
+void GetFrameStamp(Graphics::IRenderableNode::Head *out); // 0x004518C0
 void BlurPartition(int index);                 // 0x004518E0
 void BindBackbuffer();                         // 0x00451910
 void ReleaseCommander();                       // 0x00451930
 void ResetPartitions();                        // 0x00452910
 void SetCamera(ICameraInternal *camera);       // 0x00452960
-void SetLightDirection(float *direction);      // 0x00452A90
+void SetLightDirection(const Math::Float4 &direction); // 0x00452A90
 void ResetMatrices();                          // 0x00452CB0
 void StopPartition();                          // 0x00452D40
 void ResolveCasterVisibility(Partition *partition); // 0x00452E90

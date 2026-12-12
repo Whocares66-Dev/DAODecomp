@@ -4,6 +4,7 @@ namespace Fesl
 {
 class ConnectionListener;
 class FeslDateTime;
+class AccountInfo;
 class NameRequest;
 class SessionSettings;
 
@@ -29,7 +30,7 @@ class ConnectionManager
     virtual void vf10() = 0;
     virtual void vf11() = 0;
     virtual void vf12() = 0;
-    virtual void vf13(int a, int b) = 0;
+    virtual void vf13(const AccountInfo *account, int flag) = 0;
     virtual void vf14() = 0;
     virtual void vf15(const char *value) = 0;
     virtual void vf16(const char *countryCode) = 0;

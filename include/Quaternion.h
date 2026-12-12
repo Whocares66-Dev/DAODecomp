@@ -42,7 +42,7 @@ class Quaternion : public Math::VectorUA4f
     Quaternion *FromAxisAngle(const float *axis, float angle);
     Quaternion *Conjugate(Quaternion *__restrict out);
     Vector3 *GetXAxis(Vector3 *out);
-    Vector3 *GetYAxis(Vector3 *out) const;
+    template <class V> V *GetYAxis(V *out) const; // 0x004CBD30, writes xyz only
     Vector3 *GetZAxis(Vector3 *out);
     static Quaternion *__cdecl FromDirectionZUp(Quaternion *out, const Math::Vector4f *dir);
     Quaternion()

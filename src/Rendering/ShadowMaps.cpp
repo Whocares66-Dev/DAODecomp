@@ -11,6 +11,7 @@
 #include "Umbra/Camera.h"
 #include "Umbra/Matrix4x4.h"
 #include "Renderer/ShadowMaps.h"
+#include "Renderer/ShadowMaps/ShaderBuffer.h"
 #include "Umbra/ReferenceCount.h"
 #include "ECMemory/Pools.h"
 #include "SpeedTree.h"
@@ -26,6 +27,9 @@
 #include "WideStringStream.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/FBIRunSemantic.h"
+
+// EclipseUmbraCommander emits this same node-array specialization.
+extern template void ECBase::ECDynArray<Graphics::IRenderableNode *>::Clear(bool);
 
 Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
 
@@ -83,15 +87,6 @@ __declspec(align(16)) float s_speedTreeLightDirection[4] = {0.0f, 0.0f, -1.0f, 1
 
 Math::Vector4f s_lightDirection(0.0f, 0.0f, -1.0f, 0.0f);
 
-// The 0x90 bytes the shadow shaders read (Graphics::ProvideBufferParameter usage 0x19): the near and far partitions'
-// texture matrices (the far one's last element holds the near slice's depth span) and the near partition's end plane.
-struct ShaderBuffer
-{
-    float nearTextureMatrix[16];  // +0x00
-    float farTextureMatrix[16];   // +0x40
-    unsigned int nearEndPlane[4]; // +0x80: the plane's x, y, z words and its distance
-};
-
 unsigned int s_frameStamp;
 
 FBRenderTargetResource *s_temporaryTarget;
@@ -104,9 +99,9 @@ Partition *s_partitions;
 
 FrameBufferEffect *s_effect;
 
-int s_activePartitionCount;
+unsigned int s_activePartitionCount;
 
-int s_partitionCount;
+unsigned int s_partitionCount;
 
 unsigned int s_partitionMask;
 
@@ -136,6 +131,11 @@ Math::Matrix4x4f s_lightViewMatrix(Math::Matrix4x4f::GetIdentity()->m);
 static inline ECBase::ECString *EffectName(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
+}
+
+// folded in the exe with Stub::ClearDword_0x0 (0x00451780)
+__declspec(noinline) Graphics::IRenderableNode::Head::Head() : partitionMask(0)
+{
 }
 
 // FUNCTION: 0x00451790
@@ -197,7 +197,7 @@ void SetEnabled(unsigned char enabled)
 // FUNCTION: 0x00451820
 bool IsEnabled()
 {
-    unsigned char enabled = (unsigned char)((s_flags >> 1) & 1);
+    unsigned char enabled = (s_flags >> 1) & 1;
     return enabled;
 }
 
@@ -242,10 +242,10 @@ unsigned int GetPartitionMask(int index)
 }
 
 // FUNCTION: 0x004518C0
-void GetFrameStamp(unsigned int *out)
+void GetFrameStamp(Graphics::IRenderableNode::Head *out)
 {
-    *out = 0;
-    out[1] = s_frameStamp;
+    out->partitionMask = 0;
+    out->frameStamp = s_frameStamp;
 }
 
 // FUNCTION: 0x004518E0
@@ -426,7 +426,7 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
     Math::Matrix4x4f m;
     projectionView = *Math::Matrix4x4f::Multiply(&m, &projection, &s_lightViewMatrix);
 
-    float f = static_cast<float>(static_cast<unsigned int>(shadowTarget->width));
+    float f = static_cast<unsigned int>(shadowTarget->width);
     float a = (float)(0.5 / f + 0.5);
     float d[16] = {0.5f, 0.0f, 0.0f, a, 0.0f, -0.5f, 0.0f, a, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
@@ -435,17 +435,17 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
 }
 
 // FUNCTION: 0x004524D0
-void __cdecl Math::Matrix4x4f::OrthographicOffCenter(float *out, float left, float right, float bottom, float top,
+void __cdecl Math::Matrix4x4f::OrthographicOffCenter(Matrix4x4f *out, float left, float right, float bottom, float top,
                                                      float zNear, float zFar)
 {
-    *reinterpret_cast<Matrix4x4f *>(out) = *GetIdentity();
-    out[0] = (float)(2.0 / (right - left));
-    out[5] = (float)(2.0 / (bottom - top));
-    out[10] = (float)(1.0 / (zFar - zNear));
-    out[3] = (-((left + right) / (right - left)));
-    out[7] = (-((top + bottom) / (bottom - top)));
-    out[11] = (-zNear / (zFar - zNear));
-    out[15] = 1.0f;
+    *out = *GetIdentity();
+    out->m00 = (float)(2.0 / (right - left));
+    out->m11 = (float)(2.0 / (bottom - top));
+    out->m22 = (float)(1.0 / (zFar - zNear));
+    out->m03 = (-((left + right) / (right - left)));
+    out->m13 = (-((top + bottom) / (bottom - top)));
+    out->m23 = (-zNear / (zFar - zNear));
+    out->m33 = 1.0f;
 }
 
 #define PARTITION_MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -454,21 +454,21 @@ void __cdecl Math::Matrix4x4f::OrthographicOffCenter(float *out, float left, flo
 #define PARTITION_MAX_FLOAT(a, b) ((float)PARTITION_MAX(a, b))
 
 // FUNCTION: 0x00452570
-void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
+void Renderer::ShadowMaps::Partition::AddSphere(const Math::Vector4f &center, float radius)
 {
     float v;
-    v = center[0] - radius;
+    v = center.x - radius;
     casterBounds.min.x = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.x, v), sliceBounds.min.x);
-    v = center[0] + radius;
+    v = center.x + radius;
     casterBounds.max.x = PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.x, v), sliceBounds.max.x);
-    v = center[1] - radius;
+    v = center.y - radius;
     casterBounds.min.y = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.y, v), sliceBounds.min.y);
     casterBounds.max.y =
-        PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.y, (float)(center[1] + radius)), sliceBounds.max.y);
-    v = (double)radius + center[2];
+        PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.y, (float)(center.y + radius)), sliceBounds.max.y);
+    v = (double)radius + center.z;
     casterBounds.min.z =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.min.z, v), (float)(depthReach + sliceBounds.min.z));
-    v = center[2] - radius;
+    v = center.z - radius;
     casterBounds.max.z = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.max.z, v), sliceBounds.max.z);
     Math::AABB *bounds = &casterBounds;
     bounds->min.x = PARTITION_MIN(bounds->min.x, bounds->max.x - 1.0f);
@@ -490,13 +490,13 @@ void ResetPartitions()
     if (s_partitions != 0)
     {
         unsigned int i = 0;
-        if (i < static_cast<unsigned>(s_partitionCount))
+        if (i < s_partitionCount)
         {
             do
             {
                 s_partitions[i].Reset();
                 ++i;
-            } while (i < static_cast<unsigned>(s_partitionCount));
+            } while (i < s_partitionCount);
         }
     }
 }
@@ -508,10 +508,7 @@ void SetCamera(ICameraInternal *camera)
     static float s_cameraTurnThresholdCos = 0.95f;
     static __m128 s_previousCameraPosition;
     static __m128 s_previousCameraForward;
-    Math::Vector4f pos;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
+    Math::Vector4f pos(0.0f, 0.0f, 0.0f);
     s_camera = camera;
     s_camera->GetPosition(&pos.x);
 
@@ -539,12 +536,12 @@ void SetCamera(ICameraInternal *camera)
 }
 
 // FUNCTION: 0x00452A90
-void SetLightDirection(float *direction)
+void SetLightDirection(const Math::Float4 &direction)
 {
     Math::Vector4f out, in;
-    in.x = direction[0];
-    in.y = direction[1];
-    in.z = direction[2];
+    in.x = direction.x;
+    in.y = direction.y;
+    in.z = direction.z;
     Math::Vector4f *n = Vector3::Normalized(&out, &in);
     float limit = s_lightAngleLimit;
     s_lightDirection.v = n->v;
@@ -596,15 +593,11 @@ void SetLightDirection(float *direction)
 void ResetMatrices()
 {
     Math::Matrix4x4f temp;
-    const Math::Matrix4x4f *identity = Math::Matrix4x4f::GetIdentity();
-    temp.row[0] = identity->row[0];
-    temp.row[1] = identity->row[1];
-    temp.row[2] = identity->row[2];
+    temp = *Math::Matrix4x4f::GetIdentity();
     float zero = 0.0f;
     temp.m22 = zero;
-    temp.row[3] = identity->row[3];
-    memcpy(s_shaderBuffer.nearTextureMatrix, &temp, sizeof(temp));
-    memcpy(s_shaderBuffer.farTextureMatrix, &temp, sizeof(temp));
+    memcpy(&s_shaderBuffer.nearTextureMatrix, &temp, sizeof(temp));
+    memcpy(&s_shaderBuffer.farTextureMatrix, &temp, sizeof(temp));
     if (g_shadowRangeOverrideSq > zero)
     {
         s_farReachSquared = g_shadowRangeOverrideSq;
@@ -621,17 +614,12 @@ void StopPartition()
         s_flags = s_flags & 0xfffffff7;
         Partition *nearPartition = s_partitions + s_nearPartitionIndex;
         s_currentPartitionIndex = -1;
-        memcpy(s_shaderBuffer.nearTextureMatrix, &nearPartition->textureMatrix,
+        memcpy(&s_shaderBuffer.nearTextureMatrix, &nearPartition->textureMatrix,
                sizeof(s_shaderBuffer.nearTextureMatrix));
-        memcpy(&s_shaderBuffer.nearEndPlane[0], &nearPartition->endPlane.normal.x, sizeof(unsigned int));
-        memcpy(&s_shaderBuffer.nearEndPlane[1], &nearPartition->endPlane.normal.y, sizeof(unsigned int));
-        memcpy(&s_shaderBuffer.nearEndPlane[2], &nearPartition->endPlane.normal.z, sizeof(unsigned int));
-        unsigned int distance;
-        memcpy(&distance, &nearPartition->endPlane.normal.w, sizeof(distance));
+        memcpy(&s_shaderBuffer.nearEndPlane, &nearPartition->endPlane.normal, sizeof(s_shaderBuffer.nearEndPlane));
         Math::Matrix4x4f *farMatrix = &s_partitions[s_farPartitionIndex].textureMatrix;
-        s_shaderBuffer.nearEndPlane[3] = distance;
-        memcpy(s_shaderBuffer.farTextureMatrix, farMatrix, sizeof(*farMatrix));
-        s_shaderBuffer.farTextureMatrix[15] = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
+        memcpy(&s_shaderBuffer.farTextureMatrix, farMatrix, sizeof(*farMatrix));
+        s_shaderBuffer.farTextureMatrix.m33 = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
         g_shadowPartitionActive = false;
     }
 }
@@ -663,9 +651,9 @@ void ResolveCasterVisibility(Partition *partition)
             Umbra::Camera *camera = partition->umbraCamera;
             if (camera)
             {
-                GetFrameStamp(&g_pIPartitionUmbraCommander->partitionMask);
+                GetFrameStamp(&g_pIPartitionUmbraCommander->mark);
                 g_pIPartitionUmbraCommander->partition = partition;
-                g_pIPartitionUmbraCommander->partitionMask = partition->partitionMask;
+                g_pIPartitionUmbraCommander->mark.partitionMask = partition->partitionMask;
                 camera->resolveVisibility(g_pIPartitionUmbraCommander, 1, 0.0f);
             }
         }
@@ -830,7 +818,7 @@ void Renderer::ShadowMaps::Partition::FitProjection(float *params)
         float e = casterBounds.max.z;
         float f = RoundDown(a);
         float g = RoundDown(casterBounds.min.x);
-        Math::Matrix4x4f::OrthographicOffCenter(projection.m, g, c, b, f, d, e);
+        Math::Matrix4x4f::OrthographicOffCenter(&projection, g, c, b, f, d, e);
     }
     else
     {
@@ -851,8 +839,8 @@ void StartPartition(unsigned int index)
     if ((s_flags & 3) != 0 && s_currentPartitionIndex == -1)
     {
         unsigned int first = (0u < index) ? index : 0u;
-        unsigned int last = static_cast<unsigned>(s_activePartitionCount - 1);
-        s_currentPartitionIndex = static_cast<int>(first < last ? first : last);
+        unsigned int last = s_activePartitionCount - 1;
+        s_currentPartitionIndex = first < last ? first : last;
         s_partitions[s_currentPartitionIndex].FitProjection(&s_unusedArgument);
         s_flags = s_flags | 8;
         g_shadowPartitionActive = true;
@@ -1024,10 +1012,10 @@ void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
             __declspec(align(16)) Math::VectorUA4f speedTreeDirection(-direction.x, -direction.y, -direction.z, 1.0f);
             SpeedTree::SetLightDirection(&speedTreeDirection.x);
         }
-        SetLightDirection(&direction.x);
+        SetLightDirection(direction);
         UpdateSplits(camera);
         ResetMatrices();
-        for (unsigned int i = 0; i < static_cast<unsigned>(s_activePartitionCount); ++i)
+        for (unsigned int i = 0; i < s_activePartitionCount; ++i)
         {
             FBIAssignFloat32 *horizontal = s_partitions[i].horizontalBlurWidth;
             FBIAssignFloat32 *vertical = s_partitions[i].verticalBlurWidth;
@@ -1169,16 +1157,12 @@ void Renderer::ShadowMaps::CreateBlurFilters()
                     s_partitions[i].verticalBlurWidth = new FBIAssignFloat32(v, L"fBlurWidth", s_initialBlurWidth);
                     h->SetTextureParameter(EffectName(L"Decal0"), &s_partitions[i].shadowTarget->textureHandle);
                     h->AddInstruction(s_partitions[i].horizontalBlurWidth);
-                    h->AddInstruction(new FBIAssignFloat32(
-                        h, L"fWindowWidth",
-                        static_cast<float>(static_cast<unsigned int>(s_partitionDescriptions[i].mapSize))));
+                    h->AddInstruction(new FBIAssignFloat32(h, L"fWindowWidth", s_partitionDescriptions[i].mapSize));
                     h->AddInstruction(new FBIBindTarget(s_temporaryTarget, 0, 0));
                     h->AddInstruction(new FBIRunSemantic(h, h->FindSemantic(L"HBlurShadow"), s_temporaryTarget));
                     v->SetTextureParameter(EffectName(L"Decal0"), &s_temporaryTarget->textureHandle);
                     v->AddInstruction(s_partitions[i].verticalBlurWidth);
-                    v->AddInstruction(new FBIAssignFloat32(
-                        v, L"fWindowHeight",
-                        static_cast<float>(static_cast<unsigned int>(s_partitionDescriptions[i].mapSize))));
+                    v->AddInstruction(new FBIAssignFloat32(v, L"fWindowHeight", s_partitionDescriptions[i].mapSize));
                     v->AddInstruction(new FBIBindTarget(s_partitions[i].shadowTarget, 0, 0));
                     v->AddInstruction(
                         new FBIRunSemantic(v, v->FindSemantic(L"VBlurShadow"), s_partitions[i].shadowTarget));
@@ -1194,67 +1178,67 @@ void Renderer::ShadowMaps::CreateBlurFilters()
 // FUNCTION: 0x00454BD0
 void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseObject *object)
 {
-        float radius;
-        Math::Vector4f center(0.0f, 0.0f, 0.0f);
+    float radius;
+    Math::Vector4f center(0.0f, 0.0f, 0.0f);
 
-        GraphicsStructures::Object *renderable = static_cast<GraphicsStructures::Object *>(object);
+    GraphicsStructures::Object *renderable = static_cast<GraphicsStructures::Object *>(object);
 
-        if (renderable->GetWorldBoundingSphere(&center, &radius))
+    if (renderable->GetWorldBoundingSphere(&center, &radius))
+    {
+        bool any = false;
+        ECBase::ECDynArray<Graphics::IRenderableNode *> *core = renderable->GetRenderableNodes();
+        Graphics::IRenderableNode **begin;
+        Graphics::IRenderableNode **end;
+        core->GetRange(&begin, &end);
+        Graphics::IRenderableNode **it = begin;
+        if (it < end)
         {
-            bool any = false;
-            ECBase::ECDynArray<Graphics::IRenderableNode *> *core = renderable->GetRenderableNodes();
-            Graphics::IRenderableNode **begin;
-            Graphics::IRenderableNode **end;
-            core->GetRange(&begin, &end);
-            Graphics::IRenderableNode **it = begin;
-            if (it < end)
+            do
             {
-                do
+                Graphics::IRenderableNode *current = *it;
+                Graphics::IRenderableNode::Head *data = &current->data;
+                if (!current->slot08() || ((*it)->flags & 0x400) != 0)
                 {
-                    Graphics::IRenderableNode *current = *it;
-                    Graphics::IRenderableNode::Head *mark = &current->data;
-                    if (!current->slot08() || ((*it)->flags & 0x400) != 0)
+                    ShadowMaps::GetFrameStamp(data);
+                }
+                else
+                {
+                    any = true;
+                    if (data->frameStamp != mark.frameStamp)
                     {
-                        ShadowMaps::GetFrameStamp(&mark->partitionMask);
+                        data->partitionMask = mark.partitionMask;
+                        data->frameStamp = mark.frameStamp;
                     }
                     else
                     {
-                        any = true;
-                        if (mark->frameStamp != frameStamp)
-                        {
-                            mark->partitionMask = partitionMask;
-                            mark->frameStamp = frameStamp;
-                        }
-                        else
-                        {
-                            mark->partitionMask |= partitionMask;
-                        }
-                        unsigned objectFlags = object->GetFlags();
-                        if ((objectFlags & 0x20) != 0)
-                        {
-                            Graphics::IRenderableNode *node = *it;
-                            node->SetRenderFlag(0x10000u, false);
-                        }
-                        else
-                        {
-                            Graphics::IRenderableNode *node = *it;
-                            node->SetRenderFlag(0x10000, true);
-                            Graphics::IRenderableNode *caster = *it;
-                            partition->invisibleCasters.push_back(caster);
-                        }
-                        (*it)->stamp = -1;
+                        data->partitionMask |= mark.partitionMask;
                     }
-                    ++it;
-                } while (it < end);
-            }
-            if (any)
-            {
-                Math::Vector4f in(center.x, center.y, center.z, 1.0f);
-                Math::Vector4f outv;
-                float *transformed = Math::Matrix4x4f::MultiplyVector4(&outv.x, ShadowMaps::s_lightViewMatrix.m, &in.x);
-                center.NormalizedW(transformed);
-                partition->AddSphere(&center.x, radius);
-            }
+                    unsigned objectFlags = object->GetFlags();
+                    if ((objectFlags & 0x20) != 0)
+                    {
+                        Graphics::IRenderableNode *node = *it;
+                        node->SetRenderFlag(0x10000u, false);
+                    }
+                    else
+                    {
+                        Graphics::IRenderableNode *node = *it;
+                        node->SetRenderFlag(0x10000, true);
+                        Graphics::IRenderableNode *caster = *it;
+                        partition->invisibleCasters.push_back(caster);
+                    }
+                    (*it)->stamp = -1;
+                }
+                ++it;
+            } while (it < end);
+        }
+        if (any)
+        {
+            Math::Vector4f in(center.x, center.y, center.z, 1.0f);
+            Math::Vector4f outv;
+            float *transformed = Math::Matrix4x4f::MultiplyVector4(&outv.x, ShadowMaps::s_lightViewMatrix.m, &in.x);
+            center.NormalizedW(transformed);
+            partition->AddSphere(center, radius);
+        }
     }
 }
 
@@ -1275,14 +1259,14 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
         {
             if (n->slot08())
             {
-                if (data->frameStamp != this->frameStamp)
+                if (data->frameStamp != mark.frameStamp)
                 {
-                    data->partitionMask = this->partitionMask;
-                    data->frameStamp = this->frameStamp;
+                    data->partitionMask = mark.partitionMask;
+                    data->frameStamp = mark.frameStamp;
                 }
                 else
                 {
-                    data->partitionMask |= this->partitionMask;
+                    data->partitionMask |= mark.partitionMask;
                 }
                 vs.x = 0.0f;
                 vs.y = 0.0f;
@@ -1292,7 +1276,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                 v.z = sphere.center.z;
                 v.w = 1.0f;
                 vs.NormalizedW(Math::Matrix4x4f::MultiplyVector4(&out.x, ShadowMaps::s_lightViewMatrix.m, &v.x));
-                partition->AddSphere(&vs.x, sphere.radius);
+                partition->AddSphere(vs, sphere.radius);
                 unsigned int b = bounds->GetFlags();
                 unsigned int flags = n->flags;
                 if (b & 0x20)
@@ -1319,17 +1303,17 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
             }
             else
             {
-                ShadowMaps::GetFrameStamp(&data->partitionMask);
+                ShadowMaps::GetFrameStamp(data);
             }
         }
         else
         {
-            ShadowMaps::GetFrameStamp(&data->partitionMask);
+            ShadowMaps::GetFrameStamp(data);
         }
     }
     else
     {
-        ShadowMaps::GetFrameStamp(&data->partitionMask);
+        ShadowMaps::GetFrameStamp(data);
     }
 }
 
@@ -1369,7 +1353,7 @@ void CreateTargets()
         s_effect = FrameBufferEffect::Create(L"ShadowMap effect");
         FrameBufferStage *stage = new FrameBufferStage(L"Binding filters", 11);
         s_effect->AddStage(stage);
-        for (unsigned int i = 0; i < static_cast<unsigned>(s_partitionCount); ++i)
+        for (unsigned int i = 0; i < s_partitionCount; ++i)
         {
             ECBase::ECString::Format(&name, L"ShadowTexture%d", i);
             const wchar_t *textureName = name.c_str();
@@ -1423,7 +1407,7 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
             GraphicsStructures::Object *o = static_cast<GraphicsStructures::Object *>(up->node->GetOwnerRenderable());
             if (o != 0)
             {
-                Graphics::IBaseObject *bounds = static_cast<Graphics::IBaseObject *>(o);
+                Graphics::IBaseObject *bounds = o;
                 unsigned flags = bounds->GetFlags();
                 if ((flags & 0x10000) != 0)
                 {
@@ -1467,14 +1451,14 @@ void SetPartitions(PartitionDescription *descs, unsigned int count)
     s_activePartitionCount = count;
     s_partitionDescriptions = new PartitionDescription[count];
     unsigned int i = 0;
-    if (0 < static_cast<unsigned>(s_partitionCount))
+    if (0 < s_partitionCount)
     {
         do
         {
             s_partitionDescriptions[i] = descs[i];
             s_partitions[i].SetUmbraCameraParameters(&s_unusedArgument, &s_partitionDescriptions[i]);
             ++i;
-        } while (i < static_cast<unsigned>(s_partitionCount));
+        } while (i < s_partitionCount);
     }
     CreateTargets();
 }
@@ -1513,7 +1497,7 @@ void Create()
             format = 9;
             nearFormat = 9;
         }
-        int mapSize = s_mapSize;
+        unsigned int mapSize = s_mapSize;
         s_mapFormat = nearFormat;
         s_mapFormatCopy = format;
         PartitionDescription descs[2] = {{10.0f, mapSize, nearFormat}, {sqrtf(s_farReachSquared), mapSize, format}};
