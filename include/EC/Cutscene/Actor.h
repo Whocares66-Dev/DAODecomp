@@ -139,7 +139,7 @@ class __declspec(align(16)) Actor
     Actor(Gff4::StructReader *reader, CutscenePlayer *player); // 0x007DFC60
     ~Actor();                                                  // 0x007E04E0
 
-    void *AddAction(Gff4::StructReader *reader); // 0x007DEAC0
+    Action *AddAction(Gff4::StructReader *reader); // 0x007DEAC0
     void AddAnimation(ECBase::ECString *treeName, ECBase::ECString *clipName,
                       float time);         // 0x007CDF30
     void AddAnimationTree(const ECBase::ECString *animName); // 0x007DD8D0

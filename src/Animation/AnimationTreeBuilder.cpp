@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
+#include "Gff4/FieldIds.h"
 #include "Animation/AnimationTreeBuilder.h"
 #include "Gff4/FlatRef.h"
 #include "dao_vc8_intrin.h"
@@ -209,17 +210,17 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
     Gff4::Template node(0);
     node.structSize = 0x1c;
     node.templateId = 0x65646f6e;
-    node.AddField(0xfb8, Gff4::FieldType(14), 0);
-    node.AddField(0xfb9, Gff4::FieldType(14), 4);
-    node.AddField(0xfbb, Gff4::FieldType(4), 8);
-    node.AddField(0xfba, Gff4::FieldType(8), 12);
-    node.AddField(0xfbc, Gff4::FieldType(4), 16);
-    node.AddField(0xfbd, Gff4::FieldType(4), 20);
-    node.AddField(0xfbe, Gff4::FieldType(5), 24);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeName, Gff4::FieldType(14), 0);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeFile, Gff4::FieldType(14), 4);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeFlags, Gff4::FieldType(4), 8);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeWeight, Gff4::FieldType(8), 12);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeFirstChild, Gff4::FieldType(4), 16);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeNumChildren, Gff4::FieldType(4), 20);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeParent, Gff4::FieldType(5), 24);
     unsigned int type = flatFile->AddSortedTemplate(&node);
     Gff4::Template tree(0x65657274);
-    tree.AddField(0xfb6, Gff4::FieldType(14));
-    AddField(tree, 0xfb5, type | 0xc0000000u);
+    tree.AddField(Gff4::FieldId::AnimationTreeName, Gff4::FieldType(14));
+    AddField(tree, Gff4::FieldId::AnimationTree, type | 0xc0000000u);
     flatFile->SetRootTemplate(&tree);
     Gff4::FlatRef root;
     flatFile->GetRootRef(&root);
@@ -229,16 +230,18 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
     {
         Node &n = nodesA[i];
         Gff4::FlatRef ref = GetStructListElement(array, i);
-        SetStringField(ref, 0xfb8, n.name);
-        SetStringField(ref, 0xfb9, n.text);
-        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbb), &n.playbackFlags);
-        ref.SetFloatField(ref.GetTemplateView().FindFieldById(0xfba), &n.startWeight);
-        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbc), &n.firstChildIndex);
-        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbd), &n.childCount);
-        ref.SetDwordField(ref.GetTemplateView().FindFieldById(0xfbe), &n.parentIndex);
+        SetStringField(ref, Gff4::FieldId::AnimationTreeNodeName, n.name);
+        SetStringField(ref, Gff4::FieldId::AnimationTreeNodeFile, n.text);
+        ref.SetDwordField(ref.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationTreeNodeFlags), &n.playbackFlags);
+        ref.SetFloatField(ref.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationTreeNodeWeight), &n.startWeight);
+        ref.SetDwordField(ref.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationTreeNodeFirstChild),
+                          &n.firstChildIndex);
+        ref.SetDwordField(ref.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationTreeNodeNumChildren),
+                          &n.childCount);
+        ref.SetDwordField(ref.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationTreeNodeParent), &n.parentIndex);
     }
-    root.SetOffsetField(root.GetTemplateView().FindFieldById(0xfb5), arrayOffset);
-    SetStringField(root, 0xfb6, text);
+    root.SetOffsetField(root.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationTree), arrayOffset);
+    SetStringField(root, Gff4::FieldId::AnimationTreeName, text);
     return true;
 }
 

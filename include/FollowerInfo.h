@@ -1,8 +1,5 @@
 #pragma once
-// FollowerInfo: promoted from the generated draft; offsets and size asserted
-// below. sizeof 0xC (structs.csv / matched files), 0 virtual slots own, 0
-// overrides.
-#include <stddef.h>
+// FollowerInfo is 0xC bytes, including two trailing alignment bytes.
 
 class FollowerInfo
 {
@@ -16,5 +13,4 @@ class FollowerInfo
     int substate;            // +0x4 structs.csv
     bool locked;             // +0x8 structs.csv
     bool followPartyLeader;  // +0x9 structs.csv
-    unsigned short pad_000A; // +0xA to the end, nothing proves a field
 };

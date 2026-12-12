@@ -923,8 +923,6 @@ unsigned char SpeedTreeForest::GetWorldBoundingSphere(Math::Sphere *sphere)
     return true;
 }
 
-unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
-
 } // namespace GraphicsStructures
 
 static __forceinline float Rsqrt(float x)

@@ -15,8 +15,8 @@ class Plots : public Gff4::ImageView
                                        int flagId); // 0x0075C250
     const wchar_t *GetFlagAreaLocationTag(unsigned int plotIndex,
                                  int flagId); // 0x0075C6C0
-    int GetFlagAssistAdvancesPlot(unsigned int plot, int flag,
-                                  unsigned int index);   // 0x0075CA20
+    bool GetFlagAssistAdvancesPlot(unsigned int plot, int flag,
+                                   unsigned int index);  // 0x0075CA20
     int GetFlagAssistCount(unsigned int plot, int flag); // 0x0075C920
     Gff4::StructReader GetFlagAssistStruct(unsigned int plotIndex, int flagId,
                                            unsigned int index); // 0x0075C330

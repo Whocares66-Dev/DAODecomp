@@ -99,9 +99,8 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     // 0x005B2450.
     virtual void GetWorldPosition(float *out);
     virtual bool slot1E();
-    const Math::Sphere *GetBoundingSphere() const;          // 0x00563780
-    virtual Math::Sphere *GetBoundingSphere();                      // 0x00563780 (IRenderableNode slot at
-                                                            // +0x70, secondary table at +384)
+    Math::Sphere *GetClothBounds();            // 0x00563780
+    virtual Math::Sphere *GetBoundingSphere(); // 0x00564970 (IRenderableNode +0x70, this adjusted by 0x180)
     ObjectNodeCloth(Object *owner, ObjectNodeBlueprint *blueprint);          // 0x00564EB0
     void ReleaseMeshData(Physics::MeshFootprint *meshData); // 0x00563630
     void ReleaseRenderBuffers();                            // 0x005636D0

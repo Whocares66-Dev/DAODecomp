@@ -21,11 +21,10 @@ class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
         void Save(Gff4::BlockRef *writer, unsigned int group); // 0x004D5A20
         void Load(Gff4::BlockRef *saveStruct);                           // 0x004D5CD0
         static int DefineSaveStruct(Gff4::RootedFile *r);      // 0x004D64C0
-        int first;                                             // +0x0
+        unsigned int first;                                    // +0x0
         unsigned int last;                                     // +0x4
         unsigned int lastGiven;                                // +0x8
-        unsigned char wrapped;                                 // +0xC
-        char pad_000D[0x3];
+        bool wrapped;                                          // +0xC
     };
 
     WorldDatabase();                        // 0x004D65A0
@@ -42,11 +41,11 @@ class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
     void CreateIdPools();                                 // 0x004D59A0
     void WriteToSave(Gff4::BlockRef *saveRef);            // 0x004D5AD0
     void ReadFromSave(Gff4::BlockRef *saveRef);           // 0x004D5D00
-    int TakeNextId(int poolIndex);                        // 0x004D5DC0
+    unsigned int TakeNextId(int poolIndex);               // 0x004D5DC0
     bool TakeId(unsigned int id, int group);              // 0x004D5E60
     EC::WDObject *FindObject(unsigned int id, bool take); // 0x004D5EB0
     bool GetObjectIds(std::vector<unsigned int> &outIds); // 0x004D5F00
-    int AddObjectWithId(EC::WDObject *proxy, int askedId);        // 0x004D6610
+    unsigned int AddObjectWithId(EC::WDObject *proxy, unsigned int askedId); // 0x004D6610
     void DeleteAllObjects();                              // 0x004D66A0
     void Reset(bool recreatePools);                       // 0x004D6700
     unsigned int AddObject(unsigned int id, CGameObject *obj); // 0x004D6760
@@ -55,7 +54,5 @@ class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
     void ReleaseObject(EC::WDObject *object, int unused); // 0x004D68A0
     void ReleaseObjectPtr(EC::WDObject **slot);           // 0x004D68B0
 
-    IdPool *idPoolGroup0; // +0x30
-    IdPool *idPoolGroup1; // +0x34
-    IdPool *idPoolGroup2; // +0x38
+    IdPool *idPools[3]; // +0x30
 };

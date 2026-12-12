@@ -19,36 +19,7 @@ extern CClientOptions *g_ClientOptions;
 
 #pragma intrinsic(memcmp)
 
-static inline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, ECFileAccess::ImageTextInfo::Iterator &iter)
-{
-    if (info->map.size() != 0)
-    {
-        iter.it = info->map.begin();
-        iter.valid = true;
-        return true;
-    }
-    return false;
-}
-
-static inline const ECBase::ECString &GetKey(const ECFileAccess::ImageTextInfo *info,
-                                             const ECFileAccess::ImageTextInfo::Iterator &iter)
-{
-    return iter.valid ? iter.it->first : info->name;
-}
-
-static inline void NextInfo(const ECFileAccess::ImageTextInfo *info, ECFileAccess::ImageTextInfo::Iterator &iter)
-{
-    if (iter.valid)
-    {
-        ++iter.it;
-        if (iter.it == info->map.end())
-            iter.valid = false;
-    }
-}
-
 extern const unsigned char DAT_00AF0460;
-extern const unsigned int DAT_00AF0440;
-extern const int DAT_00AF0454;
 
 ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTemplate = {
     {0xFF, 0xD8},
@@ -112,16 +83,12 @@ void ECFileAccess::JPGFileAccess::SerializeScreenshotInfo(const ImageTextInfo *i
 {
     ImageTextInfo::Iterator iter;
     *out = "";
-    if (BeginInfo(info, iter))
+    for (info->Begin(iter); iter.valid; info->Next(iter))
     {
-        while (iter.valid)
+        const ECBase::ECString &value = info->Value(iter);
+        if (value.length() != 0)
         {
-            const ECBase::ECString &value = info->Value(iter);
-            if (value.length() != 0)
-            {
-                out->append(((GetKey(info, iter) + L"^") + value) + L"~");
-            }
-            NextInfo(info, iter);
+            out->append(((info->Key(iter) + L"^") + value) + L"~");
         }
     }
 }
@@ -191,13 +158,6 @@ template ImageTextTree::iterator ImageTextTree::find(const key_type &key);
 // FUNCTION: 0x004E2FD0 WStringMap<ECBase::ECString>::Find
 template ImageTextMap::FindResult ImageTextMap::Find(const ECBase::ECString &key);
 
-static inline ImageTextMap::FindResult CopyImageTextLookup(const ImageTextMap::FindResult &other, bool &found)
-{
-    const ImageTextMap::FindResult::ImageTextLookupIterator position = other.it;
-    found = other.found;
-    return ImageTextMap::FindResult(position, found);
-}
-
 static __forceinline void UploadScreenshot(const ECBase::ECString &name, int kind)
 {
     LockerUploadRequest request;
@@ -217,9 +177,9 @@ void ECFileAccess::JPGFileAccess::PostScreenshotToOnlineFeatures(ImageTextInfo *
     if (!g_ClientOptions || !info || !g_ClientOptions->autoUploadScreenshot.Get() || !GetEclipseGame())
         return;
 
-    bool found;
-    ImageTextMap::FindResult result = CopyImageTextLookup(info->Find(L"Type"), found);
-    if (!found)
+    ImageTextMap::FindResult result;
+    result = info->Find(L"Type");
+    if (!result.found)
         return;
 
     ECBase::ECString &type = info->GetFoundValue(result);

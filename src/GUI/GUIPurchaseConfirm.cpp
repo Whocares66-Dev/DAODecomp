@@ -216,3 +216,6 @@ GUI::GUIPurchaseConfirm::GUIPurchaseConfirm() : GUIScene(L"PurchaseConfirm", L"P
     MessageFactoryRegistry::Get()->RegisterText<ConfirmPurchaseMessage>(L"ConfirmPurchaseMessage");
     MessageFactoryRegistry::Get()->RegisterText<CancelPurchaseMessage>(L"CancelPurchaseMessage");
 }
+
+// FUNCTION: 0x00AD7760 `ConfirmPurchaseMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7770 `CancelPurchaseMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

@@ -97,6 +97,7 @@
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
 #include "Gff4/Field.h"
+#include "Gff4/StructReader.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/TemplateView.h"
 #include "ECFileAccess/ImageTextInfo.h"
@@ -193,7 +194,7 @@ ECBase::ECString __cdecl StringTable::GetStringAtOffset(const Gff4::Block *block
 {
     const wchar_t *s;
     if (offset != -1)
-        s = reinterpret_cast<const wchar_t *>(block->data + sizeof(unsigned int) + offset);
+        s = Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(block->data, offset);
     else
         s = L"";
     return ECBase::ECString(s);
@@ -5644,7 +5645,7 @@ OnlineRec84 ECBase::ECDynArray<OnlineRec84>::s_default;
 
 // FUNCTION: 0x00ACE880 `dynamic initializer for 'ECBase::ECDynArray<AddInRecord>::s_default''
 
-// FUNCTION: 0x00AD5520 `dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5520 `ReConnectMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 
 // FUNCTION: 0x00AD5530 `dynamic atexit destructor for 'ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default''
 

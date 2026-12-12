@@ -167,3 +167,5 @@ GUIItemExamine::GUIItemExamine()
     MessageFactoryRegistry::Get()->RegisterText<ShowItemExamineMessage>(L"ShowItemExamineMessage");
 }
 } // namespace GUI
+
+// FUNCTION: 0x00AD76C0 `ShowItemExamineMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

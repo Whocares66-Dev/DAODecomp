@@ -14,11 +14,6 @@
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-namespace GraphicsStructures
-{
-unsigned int GetVertexStride(VertexElement *elements);
-}
-
 template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::push_back(
     const Renderer::VertexStreamEntry &);
 

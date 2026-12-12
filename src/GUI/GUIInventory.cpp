@@ -694,3 +694,10 @@ GUI::GUIInventory::GUIInventory()
     MessageFactoryRegistry::Get()->RegisterText<SetBackpackSortMessage>(L"SetBackpackSortMessage");
     heroSelected = 0;
 }
+
+// FUNCTION: 0x00AD7850 `PartyPlotItemsChangedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7860 `ContainerChangedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7870 `SetItemListFilterMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7880 `SetBackpackSortMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7890 `SelectedGUICharacterChangedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD78A0 `ClearNewlyAcquiredFlagMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

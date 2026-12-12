@@ -355,10 +355,9 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *co
     {
         GraphicsStructures::ObjectNodeCloth *cloth =
             static_cast<GraphicsStructures::ObjectNodeCloth *>(renderableInterface);
-        const Math::Sphere *bounds =
-            static_cast<const GraphicsStructures::ObjectNodeCloth *>(cloth)->GetBoundingSphere();
+        Math::Sphere *bounds = cloth->GetClothBounds();
         float radius = bounds->radius;
-        if (!TestSphere(const_cast<float *>(&bounds->center.x), radius))
+        if (!TestSphere(&bounds->center.x, radius))
         {
             cloth->simulateGate = 0;
             return false;

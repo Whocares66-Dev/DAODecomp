@@ -80,11 +80,11 @@ template <class T> struct FxArrayBase
 class FxString
 {
   public:
-    FxArrayBase<char> buf;
+    mutable FxArrayBase<char> buf;
     __forceinline FxString() : buf(FxArrayBase<char>::EmptyString())
     {
     }
-    __forceinline const char *c_str()
+    __forceinline const char *c_str() const
     {
         if (!buf.data)
         {
@@ -99,7 +99,7 @@ class FxString
         buf.data[buf.length] = 0;
         return buf.data;
     }
-    __forceinline const char *GetData()
+    __forceinline const char *GetData() const
     {
         return c_str();
     }

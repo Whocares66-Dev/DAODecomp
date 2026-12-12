@@ -80,6 +80,16 @@ enum ElementKind
     ParameterSetElement = 0x1000,
     ParameterSetRefElement = 0x2000
 };
+
+enum MaterialTestFlag
+{
+    ShaderModel3 = 0x01,
+    ShaderModel2 = 0x02,
+    HighDetail = 0x04,
+    MediumDetail = 0x08,
+    LowDetail = 0x10,
+    DetailMask = HighDetail | MediumDetail | LowDetail
+};
 } // namespace
 
 // The pass shares one name-to-pointer map between the art and internal parameter arrays.
@@ -146,14 +156,13 @@ void Graphics::MaterialSemanticTemp::ReadAttributes(const wchar_t **attributes)
 {
     for (int i = 0; attributes[i]; i += 2)
     {
-        const wchar_t **p = &attributes[i];
-        if (_wcsicmp(*p, L"Name") == 0 || _wcsicmp(*p, L"ID") == 0)
+        if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
-            SetName(ECBase::ECString(p[1]));
+            SetName(ECBase::ECString(attributes[i + 1]));
         }
-        else if (_wcsicmp(*p, L"RenderClass") == 0)
+        else if (_wcsicmp(attributes[i], L"RenderClass") == 0)
         {
-            SetRenderClass(p[1]);
+            SetRenderClass(attributes[i + 1]);
         }
     }
 }
@@ -328,19 +337,17 @@ void Graphics::MaterialLogicTemp::AddTestFlags(unsigned int flags)
 // FUNCTION: 0x005095A0
 void Graphics::MaterialLogicTestTemp::SetShaderModel(const ECBase::ECString &value)
 {
-    int r = value.WideToLong();
-    if (r == 3)
+    int model = value.WideToLong();
+    if (model == 3)
     {
-        testFlags = testFlags | 1;
-        return;
+        testFlags |= ShaderModel3;
     }
-    if (r == 2)
+    else if (model == 2)
     {
-        testFlags = testFlags | 2;
-        unsigned int v = testFlags;
-        if (v & 0x1c)
+        testFlags |= ShaderModel2;
+        if (testFlags & DetailMask)
         {
-            testFlags = v & 0xffffffe3;
+            testFlags &= ~DetailMask;
         }
     }
 }
@@ -428,236 +435,101 @@ Graphics::MaterialInternalParamTemp::~MaterialInternalParamTemp()
 void Graphics::MaterialInternalParamTemp::SetUsage(const ECBase::ECString &value)
 {
     if (value.EqualsNoCase(L"Projection"))
-    {
         usage = 0x21;
-        return;
-    }
-    if (value.EqualsNoCase(L"ProjectionTrans"))
-    {
+    else if (value.EqualsNoCase(L"ProjectionTrans"))
         usage = 0x22;
-        return;
-    }
-    if (value.EqualsNoCase(L"View"))
-    {
+    else if (value.EqualsNoCase(L"View"))
         usage = 0x23;
-        return;
-    }
-    if (value.EqualsNoCase(L"ViewTrans"))
-    {
+    else if (value.EqualsNoCase(L"ViewTrans"))
         usage = 0x24;
-        return;
-    }
-    if (value.EqualsNoCase(L"ViewInv"))
-    {
+    else if (value.EqualsNoCase(L"ViewInv"))
         usage = 0x25;
-        return;
-    }
-    if (value.EqualsNoCase(L"ViewInvTrans"))
-    {
+    else if (value.EqualsNoCase(L"ViewInvTrans"))
         usage = 0x26;
-        return;
-    }
-    if (value.EqualsNoCase(L"Object"))
-    {
+    else if (value.EqualsNoCase(L"Object"))
         usage = 0x1;
-        return;
-    }
-    if (value.EqualsNoCase(L"ObjectTrans"))
-    {
+    else if (value.EqualsNoCase(L"ObjectTrans"))
         usage = 0x2;
-        return;
-    }
-    if (value.EqualsNoCase(L"Part"))
-    {
+    else if (value.EqualsNoCase(L"Part"))
         usage = 0x3;
-        return;
-    }
-    if (value.EqualsNoCase(L"PartTrans"))
-    {
+    else if (value.EqualsNoCase(L"PartTrans"))
         usage = 0x4;
-        return;
-    }
-    if (value.EqualsNoCase(L"PartInv"))
-    {
+    else if (value.EqualsNoCase(L"PartInv"))
         usage = 0x5;
-        return;
-    }
-    if (value.EqualsNoCase(L"PartInvTrans"))
-    {
+    else if (value.EqualsNoCase(L"PartInvTrans"))
         usage = 0x6;
-        return;
-    }
-    if (value.EqualsNoCase(L"ModelViewProjection"))
-    {
+    else if (value.EqualsNoCase(L"ModelViewProjection"))
         usage = 0x7;
-        return;
-    }
-    if (value.EqualsNoCase(L"ModelViewProjectionTrans"))
-    {
+    else if (value.EqualsNoCase(L"ModelViewProjectionTrans"))
         usage = 0x8;
-        return;
-    }
-    if (value.EqualsNoCase(L"ModelView"))
-    {
+    else if (value.EqualsNoCase(L"ModelView"))
         usage = 0x9;
-        return;
-    }
-    if (value.EqualsNoCase(L"ModelViewTrans"))
-    {
+    else if (value.EqualsNoCase(L"ModelViewTrans"))
         usage = 0xa;
-        return;
-    }
-    if (value.EqualsNoCase(L"ModelViewInv"))
-    {
+    else if (value.EqualsNoCase(L"ModelViewInv"))
         usage = 0xb;
-        return;
-    }
-    if (value.EqualsNoCase(L"ModelViewInvTrans"))
-    {
+    else if (value.EqualsNoCase(L"ModelViewInvTrans"))
         usage = 0xc;
-        return;
-    }
-    if (value.EqualsNoCase(L"ViewProjection"))
-    {
+    else if (value.EqualsNoCase(L"ViewProjection"))
         usage = 0x27;
-        return;
-    }
-    if (value.EqualsNoCase(L"Billboard"))
-    {
+    else if (value.EqualsNoCase(L"Billboard"))
         usage = 0xd;
-        return;
-    }
-    if (value.EqualsNoCase(L"BillboardTrans"))
-    {
+    else if (value.EqualsNoCase(L"BillboardTrans"))
         usage = 0xe;
-        return;
-    }
-    if (value.EqualsNoCase(L"ApplicationTime"))
-    {
+    else if (value.EqualsNoCase(L"ApplicationTime"))
         usage = 0x29;
-        return;
-    }
-    if (value.EqualsNoCase(L"BonePalette"))
-    {
+    else if (value.EqualsNoCase(L"BonePalette"))
         usage = 0x12;
-        return;
-    }
-    if (value.EqualsNoCase(L"FocalPlane"))
-    {
+    else if (value.EqualsNoCase(L"FocalPlane"))
         usage = 0x2a;
-        return;
-    }
-    if (value.EqualsNoCase(L"FrameTime"))
-    {
+    else if (value.EqualsNoCase(L"FrameTime"))
         usage = 0x2b;
-        return;
-    }
-    if (value.EqualsNoCase(L"ExternalColor"))
-    {
+    else if (value.EqualsNoCase(L"ExternalColor"))
         usage = 0x10;
-        return;
-    }
-    if (value.EqualsNoCase(L"FlipbookCoord"))
-    {
+    else if (value.EqualsNoCase(L"FlipbookCoord"))
         usage = 0xf;
-        return;
-    }
-    if (value.EqualsNoCase(L"HeadBonePositionAndIndex"))
-    {
+    else if (value.EqualsNoCase(L"HeadBonePositionAndIndex"))
         usage = 0x1e;
-        return;
-    }
-    if (value.EqualsNoCase(L"SkyParameters"))
-    {
+    else if (value.EqualsNoCase(L"SkyParameters"))
         usage = 0x2c;
-        return;
-    }
-    if (value.EqualsNoCase(L"CloudParameters"))
-    {
+    else if (value.EqualsNoCase(L"CloudParameters"))
         usage = 0x2d;
-        return;
-    }
-    if (value.EqualsNoCase(L"FogParameters"))
-    {
+    else if (value.EqualsNoCase(L"FogParameters"))
         usage = 0x2e;
-        return;
-    }
-    if (value.EqualsNoCase(L"WaterFogParameters"))
-    {
+    else if (value.EqualsNoCase(L"WaterFogParameters"))
         usage = 0x2f;
-        return;
-    }
-    if (value.EqualsNoCase(L"LightsArray"))
-    {
+    else if (value.EqualsNoCase(L"LightsArray"))
         usage = 0x11;
-        return;
-    }
-    if (value.EqualsNoCase(L"IrradianceParams"))
-    {
+    else if (value.EqualsNoCase(L"IrradianceParams"))
         usage = 0x1b;
-        return;
-    }
-    if (value.EqualsNoCase(L"SpeedTreeWindMatrices"))
-    {
+    else if (value.EqualsNoCase(L"SpeedTreeWindMatrices"))
         usage = 0x1c;
-        return;
-    }
-    if (value.EqualsNoCase(L"SpeedTreeWindLeafAngles"))
-    {
+    else if (value.EqualsNoCase(L"SpeedTreeWindLeafAngles"))
         usage = 0x1d;
-        return;
-    }
-    if (value.EqualsNoCase(L"ShaderControlBooleans"))
-    {
+    else if (value.EqualsNoCase(L"ShaderControlBooleans"))
         usage = 0x15;
-        return;
-    }
-    if (value.EqualsNoCase(L"EnvironmentMap"))
-    {
+    else if (value.EqualsNoCase(L"EnvironmentMap"))
         usage = 0x1a;
-        return;
-    }
-    if (value.EqualsNoCase(L"ShadowPartitionMatrix"))
-    {
+    else if (value.EqualsNoCase(L"ShadowPartitionMatrix"))
         usage = 0x16;
-        return;
-    }
-    if (value.EqualsNoCase(L"ShadowTexture_Primary"))
-    {
+    else if (value.EqualsNoCase(L"ShadowTexture_Primary"))
         usage = 0x17;
-        return;
-    }
-    if (value.EqualsNoCase(L"ShadowTexture_Secondary"))
-    {
+    else if (value.EqualsNoCase(L"ShadowTexture_Secondary"))
         usage = 0x18;
-        return;
-    }
-    if (value.EqualsNoCase(L"ShadowData"))
-    {
+    else if (value.EqualsNoCase(L"ShadowData"))
         usage = 0x19;
-        return;
-    }
-    if (value.EqualsNoCase(L"CameraPosition"))
-    {
+    else if (value.EqualsNoCase(L"CameraPosition"))
         usage = 0x28;
-        return;
-    }
-    if (value.EqualsNoCase(L"FBViewportRatios"))
-    {
+    else if (value.EqualsNoCase(L"FBViewportRatios"))
         usage = 0x30;
-        return;
-    }
-    if (value.EqualsNoCase(L"SceneDepthTexture"))
-    {
+    else if (value.EqualsNoCase(L"SceneDepthTexture"))
         usage = 0x31;
-        return;
-    }
-    if (value.EqualsNoCase(L"ColorCurveTexture"))
-    {
+    else if (value.EqualsNoCase(L"ColorCurveTexture"))
         usage = 0x32;
-        return;
-    }
-    usage = value.EqualsNoCase(L"RemoteMaterialParams") ? 0x1f : 0;
+    else if (value.EqualsNoCase(L"RemoteMaterialParams"))
+        usage = 0x1f;
+    else
+        usage = 0;
 }
 
 // FUNCTION: 0x00509DA0
@@ -743,14 +615,14 @@ void Graphics::MaterialEffectParamTemp::Build()
             // The float case passes the resource itself (0x0050A0C5). The vector case passes its value.
             TemplateShaderParamRef<float> *sp = TemplateShaderParamRef<float>::Create(&name);
             param = sp;
-            sp->vf2C(reinterpret_cast<float *>(res));
+            sp->SetValueReference(res);
             break;
         }
         case 4: {
             TemplateShaderParamRef<Math::Vector4f> *sp = TemplateShaderParamRef<Math::Vector4f>::Create(&name);
             param = sp;
             Renderer::FBVector4fResource *vector = static_cast<Renderer::FBVector4fResource *>(res);
-            sp->vf2C(reinterpret_cast<Math::Vector4f *>(&vector->value));
+            sp->SetValueReference(&vector->value);
             break;
         }
         }
@@ -786,17 +658,10 @@ Graphics::MaterialParamSetRef::~MaterialParamSetRef()
 // FUNCTION: 0x0050A250
 void Graphics::MaterialParamSetRef::ReadAttributes(const wchar_t **attributes)
 {
-    int i = 0;
-    if (attributes[0] != 0)
+    for (int i = 0; attributes[i]; i += 2)
     {
-        do
-        {
-            if (_wcsicmp(attributes[i], L"Ref") == 0)
-            {
-                name.Assign(attributes[i + 1]);
-            }
-            i += 2;
-        } while (attributes[i] != 0);
+        if (_wcsicmp(attributes[i], L"Ref") == 0)
+            name.Assign(attributes[i + 1]);
     }
 }
 
@@ -1017,23 +882,15 @@ Graphics::MaterialSemanticTemp::MaterialSemanticTemp() : MaterialBuilderTemp(Sem
 // FUNCTION: 0x0050ADA0
 void Graphics::MaterialLogicTestTemp::SetDetail(const ECBase::ECString &value)
 {
-    const wchar_t *string1 = value.c_str();
-    if ((testFlags & 2) == 0)
+    const wchar_t *detail = value.c_str();
+    if ((testFlags & ShaderModel2) == 0)
     {
-        if (_wcsicmp(string1, L"HIGH") == 0)
-        {
-            testFlags = testFlags | 4;
-            return;
-        }
-        if (_wcsicmp(string1, L"MEDIUM") == 0)
-        {
-            testFlags = testFlags | 8;
-            return;
-        }
-        if (_wcsicmp(string1, L"LOW") == 0)
-        {
-            testFlags = testFlags | 0x10;
-        }
+        if (_wcsicmp(detail, L"HIGH") == 0)
+            testFlags |= HighDetail;
+        else if (_wcsicmp(detail, L"MEDIUM") == 0)
+            testFlags |= MediumDetail;
+        else if (_wcsicmp(detail, L"LOW") == 0)
+            testFlags |= LowDetail;
     }
 }
 

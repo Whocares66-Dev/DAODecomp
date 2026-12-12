@@ -80,7 +80,6 @@ class ModelAnimationTree;
 class AnimationTask;
 struct BlendNode;
 struct ClipContribution;
-struct TrackCursor;
 class ProceduralController;
 } // namespace Animation
 
@@ -122,7 +121,7 @@ class Object : public Graphics::IAnimatable,
     virtual bool AddAnimationTree(Multithreading::SynchSafePointer<Animation::AnimationTree>
                                       animationTree);   // slot  6, 0x0054D230 (by value, ret 8:
                                                         // tests its target, Get, CreateInstance)
-    virtual bool RemoveAnimationTree(const void *name); // slot  7, 0x0054D320
+    virtual bool RemoveAnimationTree(const ECBase::ECString *treeName); // slot  7, 0x0054D320
     virtual bool PlayAnimationNode(ECBase::ECString *treeName, ECBase::ECString *nodeName, float speed,
                                    float startTime); // slot  8, 0x005486C0
     virtual bool StopAnimationNode(const ECBase::ECString *treeName,
@@ -405,7 +404,7 @@ class Object : public Graphics::IAnimatable,
     void CreateNodePhysicsActors();                           // 0x0054D730
     Physics::PhysicsObject *DetachPhysicsObject();            // 0x00542770
     void EnsureTransformsUpdated();                           // 0x00542700
-    int FindAnimationTreeIndex(ECBase::ECString *treeName);   // 0x00548650
+    int FindAnimationTreeIndex(const ECBase::ECString *treeName); // 0x00548650
     ExportValue *FindExportValueByTarget(const void *target); // 0x00547C10
     double GetFrameDelta();                                   // 0x005502D0
     void *GetRemoteMaterialField(int channel, bool *unused);  // 0x00542A50
@@ -430,10 +429,11 @@ class Object : public Graphics::IAnimatable,
     void ClearDependents();                                     // 0x0054DCC0 (non-virtual cleanup called by ~Object)
     void ReleaseNodePhysicsActor(Physics::PhysicsActor *actor); // 0x00547880
     void ReleaseTrackRow(unsigned slot);                        // 0x00546E20
-    void AcquireTrackRow(Animation::ModelAnimationTree *tree,
-                         void *entry);             // 0x0054D380 (ret 8; tree slot 26 BindClip(entry,
-                                                   // &exportValues, the entry's rows in clipKeyCursors); stores the row
-                                                   // index in the ModelAnimationTree::Entry's clipId +0x2C)
+    void AcquireTrackRow(
+        Animation::ModelAnimationTree *tree,
+        Animation::ModelAnimationTree::Entry *entry); // 0x0054D380 (ret 8; tree slot 26 BindClip(entry,
+                                                      // &exportValues, the entry's rows in clipKeyCursors); stores the
+                                                      // row index in the ModelAnimationTree::Entry's clipId +0x2C)
     void RemoveDependency(Dependency *dependency); // 0x0054A280
     void ResetClipKeyCursors(Animation::ModelAnimationTree::Entry *clipEntry);        // 0x00549580
     void SetClothSimulationInTree(bool enable, GraphicsStructures::ObjectNode *node); // 0x005429E0

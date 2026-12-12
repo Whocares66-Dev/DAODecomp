@@ -49,7 +49,7 @@ class IAnimatable
     virtual bool AddAnimationTree(Multithreading::SynchSafePointer<Animation::AnimationTree>
                                       animationTree) = 0;   // slot  6, 0x0054D230 (by value, ret 8: tests its
                                                             // target, Get, CreateInstance)
-    virtual bool RemoveAnimationTree(const void *name) = 0; // slot  7, 0x0054D320
+    virtual bool RemoveAnimationTree(const ECBase::ECString *treeName) = 0; // slot  7, 0x0054D320
     virtual bool PlayAnimationNode(ECBase::ECString *treeName, ECBase::ECString *nodeName, float speed,
                                    float startTime) = 0; // slot  8, 0x005486C0
     virtual bool StopAnimationNode(const ECBase::ECString *treeName,

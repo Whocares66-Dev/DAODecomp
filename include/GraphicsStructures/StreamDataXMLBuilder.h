@@ -35,7 +35,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual bool HasSemantic();          // new slot 6, matched, 0x00587350
     virtual void SetDataType(int value); /* new slot 7, not yet matched */
     virtual int GetDataType();           /* new slot 8, not yet matched */
-    virtual bool IsSignaled();           // new slot 9
+    virtual bool IsIndexData();          // new slot 9
     virtual void SetVertexData(char *p)
     {
         vertexData = p;
@@ -64,8 +64,8 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual int GetFrequency();                   // new slot 29, matched, 0x00587390
     virtual void SetInstanced();                  // new slot 30, matched, 0x00587280
     virtual bool IsInstanced();                   // new slot 31, matched, 0x005873A0
-    virtual void SetDword_0x5C(int value);        // new slot 32, matched, 0x005873B0
-    virtual int GetVertexCount();                 /* new slot 33, not yet matched */
+    virtual void SetVertexCount(int value);       // new slot 32, matched, 0x005873B0
+    virtual int GetVertexCount();                 // slot 33, folded getter at 0x00874E40
     virtual void EndElement(const wchar_t *name); // override slot 5 of the table
                                                   // at +8, matched, 0x00586B20
     int ParseDataType(const wchar_t *name);

@@ -261,8 +261,10 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, MovementPath *mover, int limitToStartRadii,
                                    int testPushAside, unsigned int *outBlockerId,
                                    int testWalkTarget);                                            // 0x0073D780
-    unsigned char LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId, int flags); // 0x0067C3F0
-    bool LineOfSightRaised(float *from, float *to, int mask, float fromRaise, float toRaise,
+    bool LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId,
+                     int flags); // 0x0067C3F0
+    bool LineOfSightRaised(const Math::Vector4f *from, const Math::Vector4f *to, int ignoreId, float fromRaise,
+                           float toRaise,
                            unsigned int flags);            // 0x0067C610
     int Load();                                            // 0x0068B1B0
     bool LoadLayout(unsigned int *are_gff);                        // 0x0067F290

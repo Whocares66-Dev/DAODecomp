@@ -912,3 +912,14 @@ double DAT_00c2b568 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x00ACEBB0 `dynamic initializer for 'DAT_00c2b570''
 
 // FUNCTION: 0x00ACEBC0 `dynamic initializer for 'DAT_00c2b568''
+
+// FUNCTION: 0x00AD56E0 `GUI::DialogBoxClosedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD56F0 `RefreshBalanceAndEntitlementsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5700 `OpenTechnicalHelpMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5710 `BuyDownloadMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5720 `InstallContentMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5730 `DisplayInformationDialogMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5740 `RetryDownloadOrInstallMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5750 `SetOfferSeenMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5760 `SetAddInSeenMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD5770 `UpdateGameMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

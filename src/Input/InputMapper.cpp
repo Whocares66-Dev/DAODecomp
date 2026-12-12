@@ -12,10 +12,10 @@
 
 InputMapper *g_inputMapper;
 
-// Out-of-line instances used by the executable.
+// GOG calls list::push_back at 0x00698C30 and the input cursor constructor at 0x005389F0.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+extern template __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
 // From src/Input/0x0087B630_InputMapper_Entry_Entry.cpp
 // FUNCTION: 0x0087B630

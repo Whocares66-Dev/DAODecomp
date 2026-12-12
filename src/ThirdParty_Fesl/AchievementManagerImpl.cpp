@@ -66,11 +66,9 @@ typedef Fesl::GroupMap GroupMap;
 
 template <> GroupMap::iterator GroupMap::insert(const_iterator, const value_type &);
 
-typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant>::Map ErrorMap;
-
-typedef ErrorMap::base_type ErrorMapBase;
-
-typedef ErrorMapBase::base_type ErrorTree;
+template __declspec(noinline) void TransactorImpl::SendToMember<Fesl::AchievementAward>(
+    Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
+    unsigned);
 
 typedef eastl::vector<eastl::string> StringVector;
 
@@ -185,10 +183,6 @@ extern const char *DAT_00BF1088;
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant> AwardResults;
 
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementAward> IndexedAwardResults;
-
-typedef IndexedAwardResults::Map IndexedAwardErrorMap;
-
-typedef IndexedAwardErrorMap::base_type::base_type IndexedAwardErrorTree;
 
 namespace Fesl
 {
@@ -1106,8 +1100,6 @@ namespace Fesl
 // Inserts a node into the tree, taking storage from its free list when
 // available.
 // FUNCTION: 0x00439520 eastl::rbtree<Fesl::AchievementGrant *,eastl::pair<Fesl::AchievementGrant * const,int>,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::AchievementGrant * const,int> >,1,1>::DoInsertValueImpl
-template ErrorTree::iterator ErrorTree::DoInsertValueImpl(ErrorTree::node_type *pNodeParent,
-                                                          const ErrorTree::value_type &value, bool bForceToLeft);
 
 // FUNCTION: 0x004395A0
 bool __cdecl Fesl::FUN_004395A0(AchievementGrant a, AchievementGrant b)
@@ -1258,13 +1250,6 @@ Fesl::AchievementGrant &Fesl::AchievementGrant::operator=(const AchievementGrant
     return *this;
 }
 
-template __declspec(noinline) void TransactorImpl::QueueMemberError<Fesl::AchievementAward>(
-    int, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *);
-
-template __declspec(noinline) void TransactorImpl::SendToMember<Fesl::AchievementAward>(
-    Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
-    unsigned);
-
 // FUNCTION: 0x00439EF0
 Fesl::AchievementAward &Fesl::AchievementAward::operator=(const AchievementAward &other)
 {
@@ -1281,8 +1266,6 @@ Fesl::AchievementAward &Fesl::AchievementAward::operator=(const AchievementAward
 }
 
 // FUNCTION: 0x00439F80 eastl::rbtree<Fesl::AchievementGrant *,eastl::pair<Fesl::AchievementGrant * const,int>,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::AchievementGrant * const,int> >,1,1>::DoInsertValue
-template eastl::pair<ErrorTree::iterator, bool> ErrorTree::DoInsertValue(const ErrorTree::value_type &value,
-                                                                         eastl::true_type);
 
 namespace Fesl
 {
@@ -2943,11 +2926,6 @@ Fesl::AchievementGroupList *Fesl::AchievementManagerImpl::PrimarySlot24()
     RebuildGroupList();
     return &groupList;
 }
-
-// Folded fixed_map<AchievementAward*, int, 50> helpers (0x00439420, 0x00438600).
-template IndexedAwardErrorMap::fixed_map();
-
-template void IndexedAwardErrorTree::DoNukeSubtree(IndexedAwardErrorTree::node_type *);
 
 // FUNCTION: 0x0043FD30
 Fesl::AchievementGroup *Fesl::AchievementManagerImpl::PrimarySlot28(const char *s)

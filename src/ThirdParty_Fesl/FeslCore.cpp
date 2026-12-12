@@ -906,16 +906,16 @@ int Fesl::TagFieldReader::Serialize(TagArchive *archive)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     AllocatorImpl *allocator = DAT_00C1D9E0;
-    char *key = static_cast<char *>(allocator->vf07_Allocate(FUN_0041D1C0(), 2));
+    char *key = static_cast<char *>(allocator->vf07_Allocate(GetKeyBufferSize(), 2));
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     allocator = DAT_00C1D9E0;
-    char *value = static_cast<char *>(allocator->vf07_Allocate(vf1C(), 2));
+    char *value = static_cast<char *>(allocator->vf07_Allocate(GetValueBufferSize(), 2));
     const char *it = GetPrefix();
-    while (ReadNextField(&it, key, FUN_0041D1C0()))
+    while (ReadNextField(&it, key, GetKeyBufferSize()))
     {
         archive->WriteString(key);
-        GetStringField(key, value, vf1C());
+        GetStringField(key, value, GetValueBufferSize());
         archive->WriteString(value);
     }
     if (!DAT_00C1D9E0)
@@ -935,16 +935,16 @@ int Fesl::TagFieldReader::Deserialize(TagArchive *archive)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     AllocatorImpl *allocator = DAT_00C1D9E0;
-    char *key = static_cast<char *>(allocator->vf07_Allocate(FUN_0041D1C0(), 2));
+    char *key = static_cast<char *>(allocator->vf07_Allocate(GetKeyBufferSize(), 2));
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     allocator = DAT_00C1D9E0;
-    char *value = static_cast<char *>(allocator->vf07_Allocate(vf1C(), 2));
+    char *value = static_cast<char *>(allocator->vf07_Allocate(GetValueBufferSize(), 2));
     for (unsigned short i = 0; i < count; ++i)
     {
-        archive->ReadString(key, FUN_0041D1C0());
-        archive->ReadString(value, vf1C());
-        FUN_0041D1D0(key, value);
+        archive->ReadString(key, GetKeyBufferSize());
+        archive->ReadString(value, GetValueBufferSize());
+        SetStringField(key, value);
     }
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -958,13 +958,13 @@ int Fesl::TagFieldReader::Deserialize(TagArchive *archive)
 // FUNCTION: 0x0041D1B0 Fesl::TagFieldReader::~TagFieldReader
 
 // FUNCTION: 0x0041D1C0
-unsigned TagFieldReader::FUN_0041D1C0() const
+unsigned TagFieldReader::GetKeyBufferSize() const
 {
     return 128;
 }
 
 // FUNCTION: 0x0041D1D0
-int TagFieldReader::FUN_0041D1D0(const char *, const char *)
+int TagFieldReader::SetStringField(const char *, const char *)
 {
     return -901;
 }
@@ -1071,7 +1071,7 @@ unsigned TagFieldReader::vf14() const
     return count;
 }
 
-unsigned TagFieldReader::vf1C() const
+unsigned TagFieldReader::GetValueBufferSize() const
 {
     return 0x80;
 }
@@ -4480,33 +4480,24 @@ inline Fesl::AriesTransport::AriesTransport()
 namespace Fesl
 {
 // FUNCTION: 0x00422500
-bool TagFieldReader::FUN_00422500(const char *key, char *out, int size, bool raw)
+bool TagFieldReader::ReadStringField(const char *key, char *out, int size, bool raw)
 {
     char buffer[128];
     if (!raw)
-        _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
-    const char *value = owner->Find(raw ? key : buffer);
-    if (value)
-    {
-        DirtySDK::TagFieldGetString(value, out, size, "");
-        return true;
-    }
-    *out = 0;
-    return false;
+        _snprintf(buffer, sizeof(buffer), "%s%s%s", prefix, key, suffix);
+    return owner->GetString(raw ? key : buffer, out, size);
 }
 
 // FUNCTION: 0x004225A0
-bool TagFieldReader::FUN_004225A0(const char *key, char fallback, char raw)
+bool TagFieldReader::ReadBoolField(const char *key, char fallback, bool raw)
 {
     char buffer[128];
     if (!raw)
-        _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
-    const char &first = raw ? *key : *buffer;
+        _snprintf(buffer, sizeof(buffer), "%s%s%s", prefix, key, suffix);
+    const char *name = raw ? key : buffer;
     TxnPacket *fields = owner;
     int defaultValue = fallback != 0;
-    const char *value = fields->Find(&first);
-    int result = value ? DirtySDK::TagFieldGetNumber(value, defaultValue) : defaultValue;
-    return result != 0;
+    return ReadNumber(fields, name, defaultValue) != 0;
 }
 
 } // namespace Fesl
@@ -7418,19 +7409,19 @@ bool UserInfoListReader::ReadAt(unsigned index, UserInfoRecord *out)
 }
 
 // FUNCTION: 0x00425DA0
-void TagFieldReader::GetStringField(const char *key, char *out, int size)
+bool TagFieldReader::GetStringField(const char *key, char *out, int size)
 {
-    FUN_00422500(key, out, size, false);
+    return ReadStringField(key, out, size, false);
 }
 
 // FUNCTION: 0x00425DC0
-void TagFieldReader::FUN_00425DC0(const char *key, char fallback)
+bool TagFieldReader::GetBoolField(const char *key, char fallback)
 {
-    FUN_004225A0(key, fallback, 0);
+    return ReadBoolField(key, fallback, false);
 }
 
 // FUNCTION: 0x00425DE0
-int TagFieldReader::FUN_00425DE0(const char *key, int fallback)
+int TagFieldReader::GetIntField(const char *key, int fallback)
 {
     char buffer[128];
     _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
@@ -7438,7 +7429,7 @@ int TagFieldReader::FUN_00425DE0(const char *key, int fallback)
 }
 
 // FUNCTION: 0x00425E50
-float TagFieldReader::FUN_00425E50(const char *key, float fallback)
+float TagFieldReader::GetFloatField(const char *key, float fallback)
 {
     char buffer[128];
     _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
@@ -10268,7 +10259,7 @@ Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub)
 namespace Fesl
 {
 // FUNCTION: 0x0042B920
-__int64 TagFieldReader::vf38(const char *key, __int64 fallback)
+__int64 TagFieldReader::GetInt64Field(const char *key, __int64 fallback)
 {
     char fullKey[128];
     _snprintf(fullKey, 0x80, "%s%s%s", prefix, key, suffix);
@@ -12021,22 +12012,6 @@ ServiceHubImpl::ServiceHubImpl()
 
 // FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'
 
-typedef ServiceHubImpl::Registrations RegistrationMap;
-
-typedef RegistrationMap::iterator RegistrationIterator;
-
-template inline RegistrationIterator::rbtree_iterator(const node_type *pNode);
-
-template inline RegistrationIterator::rbtree_iterator(const iterator &x);
-
-template inline RegistrationIterator &RegistrationIterator::operator++();
-
-template inline RegistrationIterator::pointer RegistrationIterator::operator->() const;
-
-typedef RegistrationMap::base_type::base_type RegistrationTree;
-
-template __forceinline RegistrationIterator RegistrationTree::find(const int &);
-
 // From src/ThirdParty_Fesl/0x00430000_FUN_00430000.cpp
 // FUNCTION: 0x00430000
 void ServiceHubImpl::InitializeTransport()
@@ -12381,6 +12356,9 @@ ServiceHubImpl *FUN_00430B10()
     }
     return DAT_00C1D9E4;
 }
+
+typedef ServiceHubImpl::Registrations::base_type::base_type RegistrationTree;
+template __forceinline RegistrationTree::iterator RegistrationTree::find(const int &);
 
 // Collect the matching keys before erasing their registrations from the tree.
 // FUNCTION: 0x00430B70

@@ -273,10 +273,10 @@ void ModelAnimationTree::GetNodeNames(ECBase::ECDynArray<const wchar_t *> *outVe
 }
 
 // FUNCTION: 0x00813D50
-bool ModelAnimationTree::BindClip(void *clipHandle, ECBase::ECDynArray<GraphicsStructures::ExportValue> *nodes,
-                                  void *out)
+bool ModelAnimationTree::BindClip(Entry *entry, ECBase::ECDynArray<GraphicsStructures::ExportValue> *nodes,
+                                  TrackCursor *out)
 {
-    static_cast<Entry *>(clipHandle)->Get()->BindTracks(*nodes, static_cast<TrackCursor *>(out));
+    entry->Get()->BindTracks(*nodes, out);
     return true;
 }
 
@@ -393,7 +393,7 @@ int ModelAnimationTree::CountClips()
 }
 
 // FUNCTION: 0x00814080
-void *ModelAnimationTree::GetEntry(const wchar_t *name)
+ModelAnimationTree::Entry *ModelAnimationTree::GetEntry(const wchar_t *name)
 {
     int idx = FindNode(name);
     if (idx != -1)

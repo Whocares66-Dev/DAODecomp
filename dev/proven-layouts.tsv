@@ -35595,47 +35595,19 @@ GUI::GUIItemUpgrade	0xDC	28	ObjectIDArrayAttribute	attrDC	1	1	src/GUI/0x00730280
 GUI::GUIItemUpgrade	0xDC	4	UpgradeData	data_dc	1	1	src/GUI/0x00730440_GUI_GUIItemUpgrade_Close.cpp	own
 GUI::GUIItemUpgrade	0xDC	28	SmartData::Attribute<ECBase::ECDynArray<unsigned>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrC0,	attrDC	1	1	src/GUI/0x00730490_GUI_GUIItemUpgrade_GUIItemUpgrade.cpp	own
 GUI::GUIItemUpgrade	0xDC	28	?	attrDC	1	0	src/GUI/0x007301A0_GUI_GUIItemUpgrade_GUIItemUpgrade.cpp	own
-GUI::GUIJournal	0xC0	4	PRCSub	m_c0	5	4	src/GUI/0x00707CB0_GUI_GUIJournal_Close.cpp	own
-GUI::GUIJournal	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a0c0	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0xC0	4	Stub	s0c0	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0xC0	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	ac0	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0xE8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a0e8	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0xE8	4	Stub	s0e8	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0xE8	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	ae8	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x110	4	PRCSub	m_110	5	3	src/GUI/0x00707CB0_GUI_GUIJournal_Close.cpp	own
-GUI::GUIJournal	0x110	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a110	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x110	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a110	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x120	4	PRCSub	m_120	5	4	src/GUI/0x00707CB0_GUI_GUIJournal_Close.cpp	own
-GUI::GUIJournal	0x120	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a120	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x120	4	Stub	s120	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0x120	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a120	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x148	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a148	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x148	4	Stub	s148	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0x148	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a148	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x170	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a170	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x170	4	Stub	s170	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0x170	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a170	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x198	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a198	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x198	4	Stub	s198	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0x198	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a198	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x1C0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1c0	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x1C0	4	Stub	s1c0	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0x1C0	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1c0	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x1E8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1e8	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x1E8	4	Stub	s1e8	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0x1E8	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1e8	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x210	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a210	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x210	4	Stub	s210	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0x210	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a210	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x238	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a238	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x238	4	Stub	s238	1	1	src/GUI/0x00708280_GUI_GUIJournal_OnShow.cpp	own
-GUI::GUIJournal	0x238	12	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a238	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x248	4	PRCSub	m_248	5	3	src/GUI/0x00707CB0_GUI_GUIJournal_Close.cpp	own
-GUI::GUIJournal	0x248	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a248	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x248	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a248	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUIJournal	0x258	4	PRCSub	m_258	5	4	src/GUI/0x00707CB0_GUI_GUIJournal_Close.cpp	own
-GUI::GUIJournal	0x258	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a258	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
-GUI::GUIJournal	0x258	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a258	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
+GUI::GUIJournal	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationQuest	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0xE8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationQuestGroup	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x110	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationQuestIsCompleted	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x120	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationCodex	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x148	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationCodexGroup	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x170	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	lastSelectedQuest	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x198	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	lastSelectedQuestGroup	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x1C0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	lastSelectedCompletedQuest	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x1E8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	lastSelectedCompletedQuestGroup	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x210	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	lastSelectedCodex	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x238	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	lastSelectedCodexGroup	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x248	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationOpenPRCTab	2	2	src/GUI/GUIJournal.cpp	own
+GUI::GUIJournal	0x258	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationContentID	2	2	src/GUI/GUIJournal.cpp	own
 GUI::GUILoading	0xC0	52	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	loadingText	1	1	src/GUI/GUILoading.cpp	own
 GUI::GUILogin	0xC0	16	AttrString	s0c0	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
 GUI::GUILogin	0xC0	4	SmartData::Attribute<LoginCompat::std::wstring*>	s0c0	1	1	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	own
@@ -36015,9 +35987,7 @@ GUI::GUIPaperdoll::GUIPaperdoll	0x30C	4	int	unk30C	1	0	src/GUI/0x007BCAA0_GUI_GU
 GUI::GUIPaperdoll::GUIPaperdoll	0x310	8	Multithreading::SynchSafePointer<int>	sync310	1	0	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
 ?$pair@VECString@ECBase@@I@std@@	0x0	28	ECBase::ECString	first	4	2	src/GUI/GUIPaperdoll.cpp	used
 ?$pair@VECString@ECBase@@I@std@@	0x1C	4	unsigned int	second	4	3	src/GUI/GUIPaperdoll.cpp	used
-GUI::GUIPartyPicker	0xC0	4	?	paused	1	1	src/GUI/0x0072B550_GUI_GUIPartyPicker_Close.cpp	own
-GUI::GUIPartyPicker	0xC0	4	?	unkC0	1	1	src/GUI/0x0072B5B0_GUI_GUIPartyPicker_OnShow.cpp	own
-GUI::GUIPartyPicker	0xC0	4	unsigned char	unkC0	1	0	src/GUI/0x0072B600_GUI_GUIPartyPicker_Clone.cpp	own
+GUI::GUIPartyPicker	0xC0	1	bool	wasPaused	3	3	src/Tools/GUIPartyPicker.cpp	own
 GUI::GUIPartyPicker::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072B500_GUI_GUIPartyPicker_GetClassInfo.cpp	used
 GUI::GUIPartyPicker::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x0072B500_GUI_GUIPartyPicker_GetClassInfo.cpp	used
 GUI::GUIPopupLayer	0xC0	4	Widget	w0c0	2	2	src/GUI/0x00708C70_GUI_GUIPopupLayer_ResetPopup.cpp	own
@@ -36246,10 +36216,7 @@ GUI::GUITooltips	0x188	16	?	unk188	2	1	src/GUI/0x007252B0_GUI_GUITooltips_GUIToo
 GUI::GUITooltips	0x198	16	?	unk198	2	1	src/GUI/0x007252B0_GUI_GUITooltips_GUITooltips.cpp	own
 GUI::GUITooltips	0x1A8	16	?	unk1A8	2	1	src/GUI/0x007252B0_GUI_GUITooltips_GUITooltips.cpp	own
 GUI::GUITooltips	0x1B8	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> unk168, unk178, unk188, unk198, unk1A8,	unk1B8	2	1	src/GUI/0x007252B0_GUI_GUITooltips_GUITooltips.cpp	own
-GUI::GUITournamentScoreboard	0xC0	28	?	GUITournamentScoreboard_data	1	1	src/GUI/0x0072BCD0_GUI_GUITournamentScoreboard_GUITournamentScoreboard.cpp	own
-GUI::GUITournamentScoreboard	0xC0	4	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUITournamentScoreboard_data	1	1	src/GUI/0x0072C070_GUI_GUITournamentScoreboard_GUITournamentScoreboard_constGUI_GUITournamentScoreb.cpp	own
-GUI::GUITournamentScoreboard	0xC0	4	?	GUITournamentScoreboard_data	1	1	src/GUI/0x0072C0F0_GUI_GUITournamentScoreboard_GUITournamentScoreboard.cpp	own
-GUI::GUITournamentScoreboard	0xC0	4	SmartData::Attribute<ECBase::ECDynArray<TournamentScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUITournamentScoreboard_data	1	0	src/GUI/0x0072C180_GUI_GUITournamentScoreboard_Clone.cpp	own
+GUI::GUITournamentScoreboard	0xC0	28	SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	entries	4	3	src/Tools/GUITournamentScoreboard.cpp	own
 GUI::GUIWorldMap	0xBC	1	bool	active	1	1	src/GameModes/0x006C8EF0_GameModeLoading_AreaLoadSteps.cpp	used
 GUI::GUIWorldMap::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072EEF0_GUI_GUIWorldMap_GetClassInfo.cpp	used
 GUI::GUIWorldMap::ClassNode	0x4	4	void*	parent	2	2	src/GUI/0x0072EEF0_GUI_GUIWorldMap_GetClassInfo.cpp	used
@@ -36451,9 +36418,9 @@ GUI::StubBaseB	0x0	4	?	unkB	12	0	src/GUI/0x00523CF0_GUI_GUISystem_RegisterHandle
 GUI::StubObserver	0x4	4	int	unkObs	2	0	src/GUI/0x0060D6A0_GUI_DragonAgeGUISystem_RegisterHandler_GoToItemMessage.cpp	base-of-matched
 GUI::SubA	0x4	4	int	a	5	0	src/GUI/0x00728690_GUI_GUILoading_GUILoading_constGUILoading.cpp	base-of-matched
 GUI::SubB	0x4	16	int[4]	b	5	0	src/GUI/0x00728690_GUI_GUILoading_GUILoading_constGUILoading.cpp	base-of-matched
-GUI::TournamentScoreboardEntry	0x58	40	?	field58	1	1	src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp	own
-GUI::TournamentScoreboardEntry	0x80	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	field80	1	1	src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp	own
-GUI::TournamentScoreboardEntry	0x90	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	field90	1	1	src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp	own
+GUI::TournamentScoreboardEntry	0x58	40	SmartData::Attribute<ECBase::ECString>	name	1	1	src/Tools/GUITournamentScoreboard.cpp	own
+GUI::TournamentScoreboardEntry	0x80	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	defeated	1	1	src/Tools/GUITournamentScoreboard.cpp	own
+GUI::TournamentScoreboardEntry	0x90	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	isPlayer	1	1	src/Tools/GUITournamentScoreboard.cpp	own
 GUI::WStr	0x0	4	int	unk0	1	0	src/GUI/0x0060C990_GUI_DragonAgeGUISystem_CallFunctionOnMovie.cpp	used
 GUI::WStr	0x4	4	int	buf	1	0	src/GUI/0x0060C990_GUI_DragonAgeGUISystem_CallFunctionOnMovie.cpp	used
 GUI::WStr	0x18	4	unsigned int	cap	1	0	src/GUI/0x0060C990_GUI_DragonAgeGUISystem_CallFunctionOnMovie.cpp	used
@@ -39414,7 +39381,7 @@ GraphicsStructures::ObjectNodeCloth	0x3F0	4	void*	vertexDeclaration	2	2	src/Rend
 GraphicsStructures::ObjectNodeCloth	0x3F0	4	VertexElement*	vertexDeclaration	1	1	src/Rendering/0x00563E20_GraphicsStructures_ObjectNodeCloth_BuildVertexDeclaration.cpp	own
 GraphicsStructures::ObjectNodeCloth	0x440	4	unsigned int	vertexStride	1	1	src/Rendering/0x00563D60_GraphicsStructures_ObjectNodeCloth_CreateRenderBuffers.cpp	own
 GraphicsStructures::ObjectNodeCloth	0x445	1	bool	unk445	1	1	src/Rendering/0x00563630_GraphicsStructures_ObjectNodeCloth_ReleaseMeshData.cpp	own
-GraphicsStructures::ObjectNodeCloth	0x450	4	int	unk450	1	1	src/Rendering/0x00563780_GraphicsStructures_ObjectNodeCloth_GetBoundingSphere.cpp	own
+GraphicsStructures::ObjectNodeCloth	0x450	48	Math::Sphere	clothBounds	1	1	src/Rendering/ObjectNodeCloth.cpp	own
 GraphicsStructures::ObjectNodeCloth	0x480	4	void*	workingVertices	1	1	src/Rendering/0x00563630_GraphicsStructures_ObjectNodeCloth_ReleaseMeshData.cpp	own
 GraphicsStructures::ObjectNodeCloth	0x488	4	void*	vertexBuffer	3	3	src/Rendering/0x005636D0_GraphicsStructures_ObjectNodeCloth_ReleaseRenderBuffers.cpp	own
 GraphicsStructures::ObjectNodeCloth	0x488	4	ResourceVisitable*	vertexBuffer	1	1	src/Rendering/0x00563F80_GraphicsStructures_ObjectNodeCloth_CollectResourceFootprint.cpp	own
@@ -41977,10 +41944,10 @@ IconString	0x1C	0	?	gsBuffer	1	1	src/Game/0x007532E0_ItemTemplate_ReadDisplay.cp
 Id	0x0	8	?	value	1	1	src/ThirdParty_Fesl/0x004397C0_FUN_004397C0.cpp	used
 Id	0x0	4	unsigned	value	1	0	src/ThirdParty_Scaleform/0x00910850_FUN_00910850.cpp	used
 Id	0x8	8	?	flag	1	1	src/ThirdParty_Fesl/0x004397C0_FUN_004397C0.cpp	used
-IdPool	0x0	4	?	first	1	1	src/World/IdPool.cpp	own
-IdPool	0x4	4	?	last	1	1	src/World/IdPool.cpp	own
-IdPool	0x8	4	?	lastGiven	1	1	src/World/IdPool.cpp	own
-IdPool	0xC	1	?	wrapped	1	1	src/World/IdPool.cpp	own
+IdPool	0x0	4	unsigned int	first	1	1	src/World/WorldDatabase.cpp	own
+IdPool	0x4	4	unsigned int	last	1	1	src/World/WorldDatabase.cpp	own
+IdPool	0x8	4	unsigned int	lastGiven	1	1	src/World/WorldDatabase.cpp	own
+IdPool	0xC	1	bool	wrapped	1	1	src/World/WorldDatabase.cpp	own
 IdVec	0x0	4	int	unk0	1	0	src/Game/0x00639DB0_CCParty_Deselect.cpp	used
 IdVec	0x4	4	unsigned int*	first	1	1	src/Game/0x00639DB0_CCParty_Deselect.cpp	used
 IdVec	0x8	4	unsigned int*	last	1	1	src/Game/0x00639DB0_CCParty_Deselect.cpp	used
@@ -62135,6 +62102,7 @@ World::RaycastHit	0x1C	4	int	unk1C	1	1	src/GameModes/0x0070B4F0_World_RaycastHit
 World::RaycastHit	0x20	4	int	unk20	1	1	src/GameModes/0x0070B4F0_World_RaycastHit_operator.cpp	used
 World::RaycastHit	0x24	4	int	unk24	1	1	src/GameModes/0x0070B4F0_World_RaycastHit_operator.cpp	used
 World::RaycastHit	0x28	4	int	unk28	1	1	src/GameModes/0x0070B4F0_World_RaycastHit_operator.cpp	used
+WorldDatabase	0x30	12	WorldDatabase::IdPool*[3]	idPools	1	1	src/World/WorldDatabase.cpp	own
 WorldMapClosedMessage	0x4	4	?	value	2	0	src/Messaging/0x00701D30_MessageFactoryRegistry_RegisterText.cpp	used
 WorldMapClosedMessage	0x4	4	?	value	1	0	src/Messaging/WorldMapClosedMessage.cpp	own
 WorldObject	0x120	4	float	posX	1	1	src/World/0x007C4D20_IsObjectOnScreen.cpp	used

@@ -1070,3 +1070,5 @@ HWND__ *Eclipse::PlatformWin32::vf10()
 }
 
 // FUNCTION: 0x004601F0 WStringMap<HICON__ *>::Insert
+
+// FUNCTION: 0x00AD5270 `CommitOptionsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

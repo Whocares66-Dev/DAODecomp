@@ -14,4 +14,7 @@ class VertexElement
     unsigned int usageIndex;
     unsigned int method;
 };
+
+unsigned int __cdecl GetVertexStride(VertexElement *elements);                                   // 0x0053AFF0
+VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *elements, unsigned int count); // 0x0053B750
 } // namespace GraphicsStructures

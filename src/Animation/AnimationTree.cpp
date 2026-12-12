@@ -2,6 +2,7 @@
 // AnimationTree::CreateInstance precedes ModelAnimationTree::GetWeightByName.
 
 #include "PCH/AnimationPCH.h"
+#include "Gff4/FieldIds.h"
 #include "Animation/ModelAnimationTree.h"
 #include "Animation/ModelAnimation.h"
 #include "GraphicsStructures/Object.h"
@@ -291,10 +292,10 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
     }
 
     const wchar_t *defaultName = 0;
-    treeName = gff->ReadStringPtr(FindField(*gff, 0xfb6), &defaultName);
+    treeName = gff->ReadStringPtr(FindField(*gff, Gff4::FieldId::AnimationTreeName), &defaultName);
 
     Gff4::ListReader list;
-    gff->ReadList(&list, FindField(*gff, 0xfb5));
+    gff->ReadList(&list, FindField(*gff, Gff4::FieldId::AnimationTree));
     const char *data = static_cast<const char *>(list.base);
     nodes = Gff4::StructReader::ListPointer::EntriesAt<Node>(data, 0);
     nodeCount = Gff4::ListCount(list);

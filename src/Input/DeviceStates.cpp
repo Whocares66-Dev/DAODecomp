@@ -30,9 +30,7 @@ template <> ECBase::ECList<ECInput::Event>::ECList(ECInput::Event fallback) : de
 }
 
 // The list base is destroyed out of line at 0x0087DBAE.
-template <> ECBase::ECList<ECInput::Event>::~ECList()
-{
-}
+template __declspec(noinline) ECBase::ECList<ECInput::Event>::~ECList();
 
 // FUNCTION: 0x0087DB00
 Input::DeviceStates::~DeviceStates()

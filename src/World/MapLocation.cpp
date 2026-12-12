@@ -55,7 +55,17 @@ MapLocationConnection::~MapLocationConnection()
 {
 }
 
+// FUNCTION: 0x007F68D0 std::_Allocate<MapLocationConnection>
+
+// FUNCTION: 0x007F6930 MapLocationConnection::`scalar deleting destructor'
+
 // FUNCTION: 0x007F6950 ECBase::ECDynArray<MapLocationConnection>::operator[]
+
+// FUNCTION: 0x007F6990 std::_Copy_opt<MapLocationConnection*,MapLocationConnection*>
+
+// FUNCTION: 0x007F69E0 std::_Uninit_copy<MapLocationConnection*,MapLocationConnection*,std::allocator<MapLocationConnection>>
+
+// FUNCTION: 0x007F6A20 std::_Copy_backward_opt<MapLocationConnection*,MapLocationConnection*>
 
 // FUNCTION: 0x007F6A80
 void MapLocation::RegisterObject(int ownerMapId)
@@ -65,6 +75,10 @@ void MapLocation::RegisterObject(int ownerMapId)
     g_clientExoApp->GetModule()->SetNamedSlot(tag.GetValueAddress(), CGameObject_data.Get());
     this->ownerMapId = ownerMapId;
 }
+
+// FUNCTION: 0x007F6AF0 std::fill<MapLocationConnection*,MapLocationConnection>
+
+// FUNCTION: 0x007F6B30 std::_Uninit_fill_n<MapLocationConnection*,unsigned int,MapLocationConnection>
 
 // FUNCTION: 0x007F6B60
 void MapLocation::SaveToStruct(Gff4::BlockRef *block)
@@ -95,6 +109,8 @@ bool MapLocation::GetConnection(unsigned int index, MapLocationConnection *out)
     }
     return result;
 }
+
+// FUNCTION: 0x007F6CB0 stdext::_Unchecked_move_backward<MapLocationConnection *,MapLocationConnection *>
 
 // FUNCTION: 0x007F6CE0
 void MapLocation::LoadFromResource(Gff4::StructReader *reader)
@@ -174,6 +190,18 @@ void MapLocation::LoadFromSave(Gff4::BlockRef *block)
     }
 }
 
+// FUNCTION: 0x007F7260 std::vector<MapLocationConnection>::_Destroy
+
+// FUNCTION: 0x007F7290 std::vector<MapLocationConnection>::_Tidy
+
+// FUNCTION: 0x007F72E0 std::vector<MapLocationConnection>::_Ufill
+
+// FUNCTION: 0x007F7320 std::vector<MapLocationConnection>::erase
+
+// FUNCTION: 0x007F73A0 std::vector<MapLocationConnection>::_Umove<MapLocationConnection*>
+
+// FUNCTION: 0x007F73D0 ECBase::ECDynArray<MapLocationConnection>::~ECDynArray
+
 // FUNCTION: 0x007F73E0
 MapLocation::~MapLocation()
 {
@@ -182,6 +210,22 @@ MapLocation::~MapLocation()
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     objects->RemoveObject(CGameObject_data.Get());
 }
+
+// FUNCTION: 0x007F7570 [thunk]:MapLocation::`vector deleting destructor'
+// FUNCTION: 0x007F7580 [thunk]:MapLocation::`vector deleting destructor'
+// FUNCTION: 0x007F7590 [thunk]:MapLocation::`vector deleting destructor'
+// FUNCTION: 0x007F75A0 [thunk]:MapLocation::`vector deleting destructor'
+// FUNCTION: 0x007F75B0 MapLocation::`scalar deleting destructor'
+
+// FUNCTION: 0x007F75D0 std::vector<MapLocationConnection>::_Insert_n
+
+// FUNCTION: 0x007F7870 std::vector<MapLocationConnection>::resize
+
+// FUNCTION: 0x007F7950 std::vector<MapLocationConnection>::insert
+
+// FUNCTION: 0x007F79E0 std::vector<MapLocationConnection>::push_back
+
+// FUNCTION: 0x007F7A70 ECBase::ECDynArray<MapLocationConnection>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x007F7AE0
 MapLocation::MapLocation(unsigned int owner)

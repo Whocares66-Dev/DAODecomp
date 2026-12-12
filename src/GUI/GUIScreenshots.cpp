@@ -415,3 +415,7 @@ GUI::GUIScreenshots::GUIScreenshots()
     MessageFactoryRegistry::Get()->RegisterText<SelectNoneAllScreenshotsMessage>(L"SelectNoneAllScreenshotsMessage");
     flag14C = true;
 }
+
+// FUNCTION: 0x00AD76D0 `DeleteScreenshotsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD76E0 `UploadScreenshotsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD76F0 `SelectNoneAllScreenshotsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

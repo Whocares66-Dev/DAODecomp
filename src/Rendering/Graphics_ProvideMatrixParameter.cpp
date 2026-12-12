@@ -24,11 +24,9 @@
 #include "GraphicsStructures/RemoteMaterial.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
 #include "Math/VectorUA4f.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/Material.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ShadowMaps.h"
 #include "SpeedTree.h"
@@ -500,10 +498,4 @@ bool __cdecl Graphics::ProvideShaderParameter(Graphics::MaterialParam *param, Re
         }
     }
     return false;
-}
-
-// FUNCTION: 0x004F9390
-Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObject::GetMaterialHandle()
-{
-    return &handle;
 }

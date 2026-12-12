@@ -72,9 +72,6 @@ extern template __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECS
 
 extern template __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor);
 
-template __declspec(noinline) MapObject **SmartData::Attribute<MapObject *,
-                                                               SmartData::PointerMemberLookup>::GetValueAddress();
-
 Messages::ClassInfo WorldMapClosedMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo WorldMapPreTransitionMessage::s_classInfo = {-1, 0};
@@ -345,11 +342,6 @@ ECBase::ECString *WorldMapSwapMapsMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void WorldMapSwapMapsMessage::Read(Messages::DataStream *)
-{
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void WorldMapSwapMapsMessage::vf28(int)
 {
 }
@@ -370,10 +362,14 @@ void WorldMapSwapMapsMessage::vf20(int, int, int, int)
 }
 
 // FUNCTION: 0x007004F0 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x00700520 [thunk]:SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x00700530 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x00700590 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId
 // FUNCTION: 0x007005B0 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
 // FUNCTION: 0x007005D0 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner
+
+// FUNCTION: 0x007005F0 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // From src/World/0x00700610_WorldMap_HandleMessage_WorldMapClosedMessage.cpp
 // FUNCTION: 0x00700610
@@ -780,6 +776,10 @@ WorldMap::~WorldMap()
 }
 
 // From src/World/0x007017C0_WorldMap_GetClassInfo.cpp
+// FUNCTION: 0x00701790 [thunk]:WorldMap::`vector deleting destructor'
+// FUNCTION: 0x007017A0 [thunk]:WorldMap::`vector deleting destructor'
+// FUNCTION: 0x007017B0 [thunk]:WorldMap::`vector deleting destructor'
+
 // FUNCTION: 0x007017C0
 inline Messages::ClassInfo *WorldMap::GetClassInfo()
 {
@@ -849,6 +849,8 @@ unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder)
 }
 
 } // namespace Gff4
+
+// FUNCTION: 0x00701D10 WorldMap::`scalar deleting destructor'
 
 // Emitted by WorldMap::WorldMap (0x00701F70).
 // FUNCTION: 0x00701D30 MessageFactoryRegistry::RegisterText<WorldMapClosedMessage>

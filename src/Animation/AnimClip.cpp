@@ -1,6 +1,7 @@
 // Animation clip sampling and GOB tracks, 0x00A38B50..0x00A39560.
 
 #include "PCH/AnimationPCH.h"
+#include "Gff4/FieldIds.h"
 #include "AnimClip.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
@@ -135,7 +136,8 @@ int AnimClip::GetLengthMs()
     float defaultLength = 0.0f;
     Gff4::StructReader storage;
     Gff4::StructReader *root = GetRootStructReader(&storage);
-    return static_cast<int>(root->ReadFloat(FindField(*root, 0xfa9), &defaultLength) * 1000.0);
+    return static_cast<int>(root->ReadFloat(FindField(*root, Gff4::FieldId::AnimationAnimLength), &defaultLength) *
+                            1000.0);
 }
 
 // FUNCTION: 0x00A38F20
@@ -144,7 +146,7 @@ bool AnimClip::HasGobAnim()
     unsigned char defaultValue = 0;
     Gff4::StructReader storage;
     Gff4::StructReader *root = GetRootStructReader(&storage);
-    return root->ReadByte(FindField(*root, 0xfa8), &defaultValue) != 0;
+    return root->ReadByte(FindField(*root, Gff4::FieldId::AnimationHasGobAnim), &defaultValue) != 0;
 }
 
 // FUNCTION: 0x00A38F70
@@ -154,17 +156,18 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
     {
         Gff4::StructReader storage;
         Gff4::StructReader *root = GetRootStructReader(&storage);
-        root->ReadList(&tracks, FindField(*root, 0xfa5));
+        root->ReadList(&tracks, FindField(*root, Gff4::FieldId::AnimationNodeList));
     }
     for (unsigned int i = 0; i < Gff4::ListCount(tracks); ++i)
     {
         Gff4::StructReader track = tracks.GetStructElement(i);
         const wchar_t *defaultName = 0;
-        if (wcscmp(track.ReadStringPtr(FindField(track, 0xfa0), &defaultName), L"gob_gobrotation") != 0)
+        if (wcscmp(track.ReadStringPtr(FindField(track, Gff4::FieldId::AnimationNodeName), &defaultName),
+                   L"gob_gobrotation") != 0)
             continue;
 
         ListPointer list;
-        track.MakeListReader(&list, FindField(track, 0xfa4));
+        track.MakeListReader(&list, FindField(track, Gff4::FieldId::AnimationNodeData));
         if (!list.data || list.offset == ~0u || *ListPointer::HeaderAt(list.data, list.offset) == 0)
             return false;
         const ListPointer keys = list;
@@ -182,17 +185,18 @@ bool AnimClip::GetGobTranslation(int timeMs, Math::Vector4f *out)
     {
         Gff4::StructReader storage;
         Gff4::StructReader *root = GetRootStructReader(&storage);
-        root->ReadList(&tracks, FindField(*root, 0xfa5));
+        root->ReadList(&tracks, FindField(*root, Gff4::FieldId::AnimationNodeList));
     }
     for (unsigned int i = 0; i < Gff4::ListCount(tracks); ++i)
     {
         Gff4::StructReader track = tracks.GetStructElement(i);
         const wchar_t *defaultName = 0;
-        if (wcscmp(track.ReadStringPtr(FindField(track, 0xfa0), &defaultName), L"gob_gobtranslation") != 0)
+        if (wcscmp(track.ReadStringPtr(FindField(track, Gff4::FieldId::AnimationNodeName), &defaultName),
+                   L"gob_gobtranslation") != 0)
             continue;
 
         ListPointer list;
-        track.MakeListReader(&list, FindField(track, 0xfa4));
+        track.MakeListReader(&list, FindField(track, Gff4::FieldId::AnimationNodeData));
         if (!list.data || list.offset == ~0u || *ListPointer::HeaderAt(list.data, list.offset) == 0)
             return false;
         const ListPointer keys = list;

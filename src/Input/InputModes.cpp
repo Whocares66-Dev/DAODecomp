@@ -9,21 +9,18 @@
 
 InputModes *g_inputModes;
 
-// From src/Input/0x0088E690_InputModeGroup_SetAllowAllText.cpp
 // FUNCTION: 0x0088E690
 void InputModeGroup::SetAllowAllText(bool value)
 {
     allowAllText = value;
 }
 
-// From src/Input/0x0088EC00_InputModeGroup_AllowsInput.cpp
 // FUNCTION: 0x0088EC00
 bool InputModeGroup::AllowsInput(const int *key)
 {
     return p1.entries.find(*key) != p1.entries.end();
 }
 
-// From src/Input/0x0088EC40_InputModeGroup_BarsInput.cpp
 // FUNCTION: 0x0088EC40
 int InputModeGroup::BarsInput(const int *key)
 {
@@ -44,7 +41,6 @@ int InputModeGroup::BarsInput(const int *key)
 // InputModes::GroupAt).
 // FUNCTION: 0x0088ECA0 std::_Tree<std::_Tmap_traits<ECBase::ECString,InputModeGroup>>::find
 
-// From src/Input/0x0088EDE0_InputModes_AllowsInput.cpp
 // FUNCTION: 0x0088EDE0
 bool InputModes::AllowsInput(const int *input)
 {
@@ -71,7 +67,6 @@ bool InputModes::AllowsInput(const int *input)
     return found;
 }
 
-// From src/Input/0x0088F1D0_InputModeGroup_AllowsText.cpp
 // FUNCTION: 0x0088F1D0
 int InputModeGroup::AllowsText(const ECBase::ECString &text)
 {
@@ -85,7 +80,6 @@ int InputModeGroup::AllowsText(const ECBase::ECString &text)
     return true;
 }
 
-// From src/Input/0x0088F220_InputModeGroup_BarsText.cpp
 // FUNCTION: 0x0088F220
 int InputModeGroup::BarsText(const ECBase::ECString &text)
 {
@@ -99,7 +93,6 @@ int InputModeGroup::BarsText(const ECBase::ECString &text)
     return 1;
 }
 
-// From src/Input/0x0088F430_InputModes_AllowsText.cpp
 // FUNCTION: 0x0088F430
 bool InputModes::AllowsText(const ECBase::ECString &text)
 {
@@ -126,16 +119,8 @@ bool InputModes::AllowsText(const ECBase::ECString &text)
     return found;
 }
 
-// The map's value (key and flag) is the caller's temporary (no /GS buffer
-// cookie, as the original): built inside the one full expression. From
-// src/Input/0x0088F5A0_InputModeGroup_TextSet_Insert.cpp
-// FUNCTION: 0x0088F5A0
-template <> bool WStringMap<unsigned char>::Insert(const ECBase::ECString &key, const unsigned char &value)
-{
-    return map.insert(Map::value_type(key, value)).second;
-}
+// FUNCTION: 0x0088F5A0 WStringMap<unsigned char>::Insert
 
-// From src/Input/0x0088F750_InputModeGroup_AllowInput.cpp
 // FUNCTION: 0x0088F750
 void InputModeGroup::AllowInput(const int &input)
 {
@@ -146,7 +131,6 @@ void InputModeGroup::AllowInput(const int &input)
     }
 }
 
-// From src/Input/0x0088F7B0_InputModeGroup_BarInput.cpp
 // FUNCTION: 0x0088F7B0
 void InputModeGroup::BarInput(const int &input)
 {
@@ -157,7 +141,6 @@ void InputModeGroup::BarInput(const int &input)
     }
 }
 
-// From src/Input/0x0088F810_InputModeGroup_Allow.cpp
 // FUNCTION: 0x0088F810
 void InputModeGroup::Allow(const ECBase::ECString &text)
 {
@@ -168,7 +151,6 @@ void InputModeGroup::Allow(const ECBase::ECString &text)
     }
 }
 
-// From src/Input/0x0088F860_InputModeGroup_Bar.cpp
 // FUNCTION: 0x0088F860
 void InputModeGroup::Bar(const ECBase::ECString &text)
 {
@@ -179,7 +161,6 @@ void InputModeGroup::Bar(const ECBase::ECString &text)
     }
 }
 
-// From src/Input/0x0088F8B0_InputModes_Pop.cpp
 // FUNCTION: 0x0088F8B0
 void InputModes::Pop(const ECBase::ECString &name)
 {
@@ -192,22 +173,15 @@ void InputModes::Pop(const ECBase::ECString &name)
     }
 }
 
-// From
-// src/Input/0x0088F930_InputModeGroup_TextSet_TextSet_constInputModeGroup_TextSet.cpp
 // FUNCTION: 0x0088F930
-template <> WStringMap<unsigned char>::WStringMap(const WStringMap &other) : map(other.map), name(other.name)
+template <>
+WStringMap<unsigned char>::WStringMap(const WStringMap &other)
+    : map(other.map), name(other.name), defaultValue(other.defaultValue)
 {
-    defaultValue = other.defaultValue;
 }
 
-// From src/Input/0x0088F9A0_InputModeGroup_TextSet_TextSet.cpp
-// FUNCTION: 0x0088F9A0
-template <> WStringMap<unsigned char>::WStringMap(unsigned char defaultValue)
-{
-    this->defaultValue = defaultValue;
-}
+// FUNCTION: 0x0088F9A0 WStringMap<unsigned char>::WStringMap(unsigned char)
 
-// From src/Input/0x0088FA20_InputModeGroup_operator.cpp
 // FUNCTION: 0x0088FA20
 InputModeGroup &InputModeGroup::operator=(const InputModeGroup &other)
 {
@@ -221,8 +195,6 @@ InputModeGroup &InputModeGroup::operator=(const InputModeGroup &other)
     return *this;
 }
 
-// From
-// src/Input/0x0088FB30_InputModeGroup_InputModeGroup_constInputModeGroup.cpp
 // FUNCTION: 0x0088FB30
 InputModeGroup::InputModeGroup(const InputModeGroup &other)
     : barUnlistedText(other.barUnlistedText), barUnlistedInputs(other.barUnlistedInputs), p1(other.p1), p2(other.p2),
@@ -230,31 +202,21 @@ InputModeGroup::InputModeGroup(const InputModeGroup &other)
 {
 }
 
-// From src/Input/0x0088FBF0_InputModeGroup_InputModeGroup.cpp
 // FUNCTION: 0x0088FBF0
 InputModeGroup::InputModeGroup()
     : barUnlistedText(0), barUnlistedInputs(0), p1(), p2(), allowAllText(0), allowedText(false), barredText(false)
 {
 }
 
-// From src/Input/0x0088FCB0_InputModeGroup_InputModeGroup.cpp
 // FUNCTION: 0x0088FCB0
 InputModeGroup::~InputModeGroup()
 {
 }
 
-// WStringMap<InputModeGroup>::Insert (the library's
-// std::map<std::wstring,InputModeGroup>::insert): InputModes' DefineGroup
-// 0x00890AE0 calls it with the name and a new group.
-// FUNCTION: 0x00890930
-template <> bool WStringMap<InputModeGroup>::Insert(const ECBase::ECString &key, const InputModeGroup &value)
-{
-    return map.insert(Map::value_type(key, value)).second;
-}
+// FUNCTION: 0x00890930 WStringMap<InputModeGroup>::Insert
 
 // FUNCTION: 0x008909D0 std::map<ECBase::ECString,InputModeGroup>::operator[]
 
-// From src/Input/0x00890AE0_InputModes_DefineGroup.cpp
 // FUNCTION: 0x00890AE0
 void InputModes::DefineGroup(const ECBase::ECString &name)
 {
@@ -264,7 +226,6 @@ void InputModes::DefineGroup(const ECBase::ECString &name)
     }
 }
 
-// From src/Input/0x00890C60_InputModes_Group.cpp
 // FUNCTION: 0x00890C60
 InputModeGroup &InputModes::Group(const ECBase::ECString &name)
 {
@@ -273,7 +234,6 @@ InputModeGroup &InputModes::Group(const ECBase::ECString &name)
     return groupByName.map[name];
 }
 
-// From src/Input/0x00890CA0_InputModes_Activate.cpp
 // FUNCTION: 0x00890CA0
 void InputModes::Activate(const int *slot, const ECBase::ECString &name)
 {
@@ -292,7 +252,6 @@ void InputModes::Activate(const int *slot, const ECBase::ECString &name)
     }
 }
 
-// From src/Input/0x00890D40_InputModes_Push.cpp
 // FUNCTION: 0x00890D40
 void InputModes::Push(const ECBase::ECString *name)
 {
@@ -310,7 +269,6 @@ void InputModes::Push(const ECBase::ECString *name)
     }
 }
 
-// From src/Input/0x00890DB0_InputModes_Deactivate.cpp
 // FUNCTION: 0x00890DB0
 void InputModes::Deactivate(const int *slot, const ECBase::ECString &name)
 {
@@ -325,22 +283,10 @@ void InputModes::Deactivate(const int *slot, const ECBase::ECString &name)
     }
 }
 
-// InputModes' groups by name are WStringMap<InputModeGroup> (the library's
-// InputModes::GroupByName).
-// FUNCTION: 0x00890E50
-template <> WStringMap<InputModeGroup>::WStringMap(InputModeGroup defaultValue)
-{
-    this->defaultValue = defaultValue;
-}
+// FUNCTION: 0x00890E50 WStringMap<InputModeGroup>::WStringMap
 
-// InputModes' groups by name are WStringMap<InputModeGroup> (the library's
-// InputModes::GroupByName).
-// FUNCTION: 0x00890F00
-template <> WStringMap<InputModeGroup>::~WStringMap()
-{
-}
+// FUNCTION: 0x00890F00 WStringMap<InputModeGroup>::~WStringMap
 
-// From src/Input/0x00890F90_InputModes_InputModes.cpp
 // FUNCTION: 0x00890F90
 InputModes::InputModes() : groupByName(InputModeGroup()), map(0)
 {
@@ -349,7 +295,6 @@ InputModes::InputModes() : groupByName(InputModeGroup()), map(0)
     slots[2] = 0;
 }
 
-// From src/Input/0x00891010_InputModes_Get.cpp
 // FUNCTION: 0x00891010
 InputModes *InputModes::Get()
 {

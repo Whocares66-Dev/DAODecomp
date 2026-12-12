@@ -316,3 +316,8 @@ GUI::GUIBookback::GUIBookback() : GUIScene(L"BookBack", L"BookBack", 2, 0, 0), s
     MessageFactoryRegistry::Get()->RegisterText<HideBookFrontMessage>(L"HideBookFrontMessage");
     MessageFactoryRegistry::Get()->RegisterText<HideBookBackMessage>(L"HideBookBackMessage");
 }
+
+// FUNCTION: 0x00AD75D0 `ShowBookContentsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD75E0 `ShowBookFrontMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD75F0 `HideBookFrontMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7600 `HideBookBackMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

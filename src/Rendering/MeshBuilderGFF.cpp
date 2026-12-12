@@ -163,7 +163,10 @@ bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader
         Math::Vector4f v = ReadVector(bounds, Gff4::FieldId::MeshBoundsBoxMax);
         box.max.v = AsPoint(v).v;
     }
-    sphere.SetCenterRadius(ReadVector(bounds, Gff4::FieldId::MeshBoundsSphere).v.m128_f32);
+    {
+        Math::Vector4f v = ReadVector(bounds, Gff4::FieldId::MeshBoundsSphere);
+        sphere.SetCenterRadius(&v);
+    }
     chunk->SetBounds(&sphere, &box);
     int instances = ReadUInt(reader, Gff4::FieldId::MeshChunkInstancesCount);
     if (instances > 0)

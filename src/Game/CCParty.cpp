@@ -1800,7 +1800,7 @@ int CCParty::ForScript_GetFollowerSubState(unsigned int id)
 }
 
 // FUNCTION: 0x00632950
-void CCParty::ForScript_SetFollowerLocked(unsigned int id, unsigned char value)
+void CCParty::ForScript_SetFollowerLocked(unsigned int id, bool value)
 {
     ECBase::ECHashMap<unsigned int, FollowerInfo> *m = &followerStates;
     if (!m->empty())
@@ -1809,16 +1809,15 @@ void CCParty::ForScript_SetFollowerLocked(unsigned int id, unsigned char value)
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->find(id);
         if (it != endIt)
         {
-            // The setter copies the flag byte without normalizing it to 0 or 1.
-            memcpy(&m->Find(id)->locked, &value, sizeof(value));
+            m->Find(id)->locked = value;
         }
     }
 }
 
 // FUNCTION: 0x006329B0
-unsigned char CCParty::ForScript_IsFollowerLocked(unsigned int id)
+bool CCParty::ForScript_IsFollowerLocked(unsigned int id)
 {
-    unsigned char result = 0;
+    bool result = false;
     ECBase::ECHashMap<unsigned int, FollowerInfo> *m = &followerStates;
     if (!m->empty())
     {
@@ -1848,10 +1847,10 @@ void CCParty::ForScript_SetFollowPartyLeader(unsigned int id, bool value)
 }
 
 // FUNCTION: 0x00632A80
-unsigned char CCParty::ForScript_GetFollowPartyLeader(unsigned int key)
+bool CCParty::ForScript_GetFollowPartyLeader(unsigned int key)
 {
     ECBase::ECHashMap<unsigned int, FollowerInfo> *m = &followerStates;
-    unsigned char result = 1;
+    bool result = true;
     if (!m->empty())
     {
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator e = m->end();

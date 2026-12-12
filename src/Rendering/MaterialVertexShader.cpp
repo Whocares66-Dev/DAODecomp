@@ -4,7 +4,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "Graphics/GraphicsDriver.h"
-#include "Graphics/MaterialPixelShader.h"
 #include "D3DDriver/D3DVertexShader.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
@@ -43,14 +42,12 @@ void Graphics::MaterialVertexShader::ApplyParameters(void *arg)
     }
 }
 
-// From
-// src/Rendering/0x004FD110_Graphics_MaterialPixelShader_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FD110
-void Graphics::MaterialPixelShader::GetMemoryFootprint(int *total, int *video)
+void Graphics::MaterialVertexShader::GetMemoryFootprint(int *total, int *video)
 {
     *total = 0;
     *video = 0;
-    *total += GetListByteSize() + sizeof(MaterialPixelShader);
+    *total += GetListByteSize() + sizeof(MaterialVertexShader);
     unsigned int t = *total + name.size() * 2;
     *total = t;
     *total = byteSize + t;
@@ -83,18 +80,6 @@ bool Graphics::MaterialVertexShader::IsValid()
     if (deviceShader == 0 || !deviceShader->IsValid())
         valid = false;
     return valid;
-}
-
-// folded in the exe with Graphics::MaterialPixelShader::GetMemoryFootprint (0x004FD110)
-void Graphics::MaterialVertexShader::GetMemoryFootprint(int *total, int *video)
-{
-    *total = 0;
-    *video = 0;
-    *total += GetListByteSize() + sizeof(MaterialVertexShader);
-    unsigned int t = *total + name.size() * 2;
-    *total = t;
-    *total = byteSize + t;
-    *video += byteSize;
 }
 
 // FUNCTION: 0x004FD2C0 Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::SynchSafePointerList

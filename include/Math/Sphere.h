@@ -18,7 +18,7 @@ __declspec(align(16)) class Sphere
     // GrowBoundsByInstance 0x00532120 (NONMATCHING, 3 bytes longer) does not need more knowledge of this
     // constructor: it needs the body of Vector3::Normalized, called between its two reads of the local sphere.
     Sphere();
-    void SetCenterRadius(const void *centerRadius);
+    void SetCenterRadius(const Vector4f *centerRadius);
     __declspec(noalias) void Set(const __m128 *c, const float *r);
     __declspec(noalias) Sphere &operator=(const Sphere &other);
     // 0x00559FF0: out of line in ScriptCommand::GETCLUSTERCENTER, inline in its other callers.

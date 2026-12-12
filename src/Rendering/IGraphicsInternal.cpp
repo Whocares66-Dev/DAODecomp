@@ -119,11 +119,6 @@ void InitUmbra(bool toolset);
 
 } // namespace Renderer
 
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(VertexElement *elements);
-} // namespace GraphicsStructures
-
 static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                const ECBase::ECString &name)
 {

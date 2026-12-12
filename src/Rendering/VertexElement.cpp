@@ -13,14 +13,6 @@ typedef ECBase::ECDynArray<unsigned int> StreamIndices;
 
 template __declspec(noinline) void std::vector<StreamIndices>::resize(size_type);
 
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(VertexElement *);
-
-VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *, unsigned int);
-
-} // namespace GraphicsStructures
-
 // FUNCTION: 0x0053AF00
 GraphicsStructures::VertexElement::VertexElement()
 {

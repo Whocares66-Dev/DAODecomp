@@ -469,11 +469,6 @@ void FloatyLayer::RemoveFloatiesOfOwner(CCObject *owner)
     }
 }
 
-// The original leaves EAX unspecified when the class is already registered.
-#pragma warning(push)
-#pragma warning(disable : 4715 4716)
-#pragma warning(pop)
-
 // FUNCTION: 0x0063DE60 GUI::FloatyPool<StatsFloaty>::FloatyPool
 // FUNCTION: 0x0063DEF0 GUI::FloatyPool<StatsFloaty>::AcquireAndConstruct
 // FUNCTION: 0x0063DF50 GUI::FloatyPool<MessageFloaty>::FloatyPool
@@ -820,7 +815,7 @@ int FloatyLayer::AddMessageFloaty(CCObject *object, const ECBase::ECString *text
 }
 
 // FUNCTION: 0x0063FB80
-void FloatyLayer::SignalDamage(CCObject *owner)
+void FloatyLayer::SignalDamage(CCCreature *owner)
 {
     Map<unsigned int, Floaty *>::Iterator i;
     unsigned int id;
@@ -844,7 +839,7 @@ found:
 }
 
 // FUNCTION: 0x0063FCF0
-void FloatyLayer::ShowFloatyIcon(CCObject *owner, void *icon)
+void FloatyLayer::ShowFloatyIcon(CCObject *owner, const ECBase::ECString *icon)
 {
     Map<unsigned int, Floaty *>::Iterator i;
     for (floaties.Begin(i); i.valid; floaties.Next(i))
@@ -857,13 +852,13 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, void *icon)
             break;
         }
     }
-    if (!static_cast<const ECBase::ECString *>(icon)->empty())
+    if (!icon->empty())
     {
         unsigned int id = AddFloaty(owner, 3);
         i.it = floaties.entries.find(id);
         Floaty *const &floaty = i.it != floaties.entries.end() ? i.it->second : floaties.defaultValue;
         if (floaty != 0)
-            floaty->SetIcon(static_cast<const ECBase::ECString *>(icon));
+            floaty->SetIcon(icon);
     }
 }
 

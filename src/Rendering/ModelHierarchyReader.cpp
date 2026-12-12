@@ -86,6 +86,11 @@ static inline unsigned int ReadUInt32At(const char *base, unsigned int offset)
 } // namespace GraphicsStructures
 using namespace GraphicsStructures;
 
+// The two-argument overloads are owned by AgeMapKey.cpp and ObjectBlueprint.cpp.
+extern template void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int, GraphicsStructures::AgeMapKey);
+extern template void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int,
+                                                                          GraphicsStructures::ModelExport);
+
 // out of line in the exe (0x0058E340)
 template __declspec(noinline) void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
 // out of line in the exe (0x0058E290)

@@ -98,6 +98,12 @@ inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap:
     return result;
 }
 
+// FUNCTION: 0x004F9390
+Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObject::GetMaterialHandle()
+{
+    return &handle;
+}
+
 // FUNCTION: 0x004FE8F0 Graphics::MaterialObject::GetName
 
 // From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp

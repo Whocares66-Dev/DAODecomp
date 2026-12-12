@@ -86,8 +86,8 @@ class Block
     float ReadFloatAt(unsigned int offset, TypeWord typeWord); // 0x00630AE0
     unsigned long long ReadUInt64Checked(unsigned int offset,
                                          TypeWord typeWord); // 0x00643980
-    static float *__cdecl ReadQuaternion(float *out, Gff4::Block *file,
-                                        int offset);                          // 0x006969D0
+    static Quaternion *__cdecl ReadQuaternion(Quaternion *out, Gff4::Block *file,
+                                              int offset);                    // 0x006969D0
     Quaternion ReadQuaternionChecked(unsigned int offset, TypeWord typeWord); // 0x00697AA0
     unsigned short ReadUInt16Checked(unsigned int offset,
                                      TypeWord typeWord); // 0x006EB700

@@ -722,3 +722,11 @@ void GUICharGenBase::Close()
     GUIScene::Close();
 }
 } // namespace GUI
+
+// FUNCTION: 0x00AD88B0 `LoadSeededCharactersMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD88C0 `UpdatePaperDollFromSeededCharacterMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD88D0 `CharGenStartMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD88E0 `CharGenEndMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD88F0 `CharGenAssignAttributeMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8900 `CharGenAssignAbilityMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8910 `ResetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

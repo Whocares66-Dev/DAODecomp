@@ -213,13 +213,14 @@ bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(const ECBase::E
     return false;
 }
 
+// FUNCTION: 0x00564970
 Math::Sphere *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere()
 {
-    return const_cast<Math::Sphere *>(static_cast<const ObjectNodeCloth *>(this)->GetBoundingSphere());
+    return GetClothBounds();
 }
 
 // FUNCTION: 0x00563780
-const Math::Sphere *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere() const
+Math::Sphere *GraphicsStructures::ObjectNodeCloth::GetClothBounds()
 {
     return &clothBounds;
 }
@@ -677,12 +678,6 @@ void GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(VertexElement *ele
             }
         }
     }
-}
-
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(VertexElement *elements);
-
 }
 
 static inline GraphicsStructures::VertexElement *GetVertexElements(const GraphicsStructures::MeshChunk &mesh)

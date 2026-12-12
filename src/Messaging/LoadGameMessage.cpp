@@ -169,3 +169,5 @@ static Console::TemplateFunctionRegistrar s_registerRefreshModuleResources(Conso
 
 // FUNCTION: 0x00AD0670 `dynamic initializer for 's_registerAddRecipe''
 static Console::TemplateFunctionRegistrar s_registerAddRecipe(Console::AddRecipe, L"AddRecipe");
+
+// FUNCTION: 0x00AD6860 `LoadGameMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

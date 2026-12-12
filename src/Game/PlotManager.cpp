@@ -30,7 +30,7 @@ extern "C" void _ReadWriteBarrier();
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 
-typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotMap;
+typedef ECBase::ECHashMap<ECBase::ECString, PlotManager::PlotEntry> PlotMap;
 
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
@@ -122,16 +122,15 @@ LocString __cdecl ReadGFF4(const void *base, int offset)
     }
     return result;
 }
+} // namespace LocalisedString
+
+// FUNCTION: 0x0075BDE0 std::_Construct<std::pair<ECBase::ECString const,PlotManager::PlotEntry>,std::pair<ECBase::ECString const,PlotManager::PlotEntry> >
 
 // FUNCTION: 0x0075BE70
-LocString __cdecl ReadGFF4(const char *base, int offset)
+LocString __cdecl LocalisedString::ReadGFF4(const char *base, int offset)
 {
     return LocalisedString::ReadGFF4(static_cast<const void *>(base), offset);
 }
-
-} // namespace LocalisedString
-
-// FUNCTION: 0x0075BDE0 std::_Construct<std::pair<ECBase::ECString const,PlotEntry>,std::pair<ECBase::ECString const,PlotEntry> >
 
 // FUNCTION: 0x0075BEA0
 bool PlotManager::RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
@@ -175,7 +174,7 @@ bool PlotManager::RunPlotScript(int eventType, const ECBase::ECString &script, c
     return r;
 }
 
-// FUNCTION: 0x0075C010 std::list<std::pair<ECBase::ECString const,PlotEntry> >::_Buynode
+// FUNCTION: 0x0075C010 std::list<std::pair<ECBase::ECString const,PlotManager::PlotEntry> >::_Buynode
 
 // FUNCTION: 0x0075C030
 LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const LocString &defaultValue)
@@ -191,7 +190,7 @@ LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const
     return defaultValue;
 }
 
-// FUNCTION: 0x0075C0C0 std::list<std::pair<ECBase::ECString const,PlotEntry> >::_Buynode
+// FUNCTION: 0x0075C0C0 std::list<std::pair<ECBase::ECString const,PlotManager::PlotEntry> >::_Buynode
 
 // FUNCTION: 0x0075C160
 LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const LocString &defaultValue)
@@ -447,7 +446,7 @@ ECBase::ECString Plots::GetFlagAssistTag(unsigned int plot, int flag, unsigned i
 }
 
 // FUNCTION: 0x0075CA20
-int Plots::GetFlagAssistAdvancesPlot(unsigned int plot, int flag, unsigned int index)
+bool Plots::GetFlagAssistAdvancesPlot(unsigned int plot, int flag, unsigned int index)
 {
     unsigned char defaultValue = 0;
     return ReadStructByte(GetFlagAssistStruct(plot, flag, index), Gff4::FieldId::PlotAssistAdvancesPlot,
@@ -521,9 +520,9 @@ static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
     dest.offset = offset;
 }
 
-// FUNCTION: 0x0075CCD0 std::list<std::pair<ECBase::ECString const,PlotEntry> >::_Incsize
+// FUNCTION: 0x0075CCD0 std::list<std::pair<ECBase::ECString const,PlotManager::PlotEntry> >::_Incsize
 
-// FUNCTION: 0x0075CD70 ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap
+// FUNCTION: 0x0075CD70 ECBase::ECHashMap<ECBase::ECString, PlotManager::PlotEntry>::~ECHashMap
 
 // FUNCTION: 0x0075CE00
 void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
@@ -575,8 +574,8 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
     }
 }
 
-// FUNCTION: 0x0075D0D0 stdext::_Hash<ECBase::ECString,PlotEntry>::_Hash
-// FUNCTION: 0x0075D150 stdext::_Hash<ECBase::ECString,PlotEntry>::insert
+// FUNCTION: 0x0075D0D0 stdext::_Hash<ECBase::ECString,PlotManager::PlotEntry>::_Hash
+// FUNCTION: 0x0075D150 stdext::_Hash<ECBase::ECString,PlotManager::PlotEntry>::insert
 
 // FUNCTION: 0x0075D700 ECBase::ECDynArray<Resources>::Clear
 
@@ -595,11 +594,11 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
     return registry->AddTemplate(&t2);
 }
 
-// FUNCTION: 0x0075D950 stdext::hash_map<ECBase::ECString,PlotEntry>::operator[]
+// FUNCTION: 0x0075D950 stdext::hash_map<ECBase::ECString,PlotManager::PlotEntry>::operator[]
 
 // FUNCTION: 0x0075DA30
 template <>
-ECBase::ECHashMap<ECBase::ECString, PlotEntry>::ECHashMap(PlotEntry value)
+ECBase::ECHashMap<ECBase::ECString, PlotManager::PlotEntry>::ECHashMap(PlotManager::PlotEntry value)
     : Base(Base::key_compare(), Base::allocator_type()), defaultKey()
 {
     defaultValue = value;
@@ -703,7 +702,7 @@ bool PlotManager::LoadPlotResources()
 }
 
 // PlotEntry: resourceIndex, plotIndex, flags[4] = the four 32-bit flag words.
-static __forceinline void ReadPlotFlags(PlotEntry &entry, Gff4::BlockRef &item)
+static __forceinline void ReadPlotFlags(PlotManager::PlotEntry &entry, Gff4::BlockRef &item)
 {
     entry.flags[0] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags1, 0);
     entry.flags[1] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags2, 0);
@@ -793,7 +792,7 @@ void PlotManager::Load(Gff4::BlockRef *save)
 }
 
 // FUNCTION: 0x0075E850
-PlotEntry *PlotManager::FindPlot(const ECBase::ECString *key)
+PlotManager::PlotEntry *PlotManager::FindPlot(const ECBase::ECString *key)
 {
     if (plots.HasKey(*key))
         return &plots[*key];
@@ -1029,7 +1028,7 @@ void PlotManager::SetPlotFlag(const ECBase::ECString &guid, int flag, bool value
             for (int i = 0; i < count; ++i)
             {
                 ECBase::ECString tag = plots.GetFlagAssistTag(entry->plotIndex, flag, i);
-                if (static_cast<unsigned char>(plots.GetFlagAssistAdvancesPlot(entry->plotIndex, flag, i)))
+                if (plots.GetFlagAssistAdvancesPlot(entry->plotIndex, flag, i))
                 {
                     ECBase::ECString g(plots.GetPlotGuid(entry->plotIndex));
                     journal->AddPlotDestination(&tag, &g, true);

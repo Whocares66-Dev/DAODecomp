@@ -102,11 +102,11 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     void FlipFormationSide();                                       // 0x0062EB50
     void SetApprovalEnabled(unsigned int id, bool enabled);         // 0x00635960
     int ForScript_AddNonPartyFollower(unsigned int id);             // 0x006342E0
-    unsigned char ForScript_GetFollowPartyLeader(unsigned int key); // 0x00632A80
+    bool ForScript_GetFollowPartyLeader(unsigned int key);          // 0x00632A80
     int ForScript_GetFollowerApproval(unsigned int key);            // 0x006341C0
     int ForScript_GetFollowerState(unsigned int id);                // 0x00632810
     int ForScript_GetFollowerSubState(unsigned int id);             // 0x006328E0
-    unsigned char ForScript_IsFollowerLocked(unsigned int id);      // 0x006329B0
+    bool ForScript_IsFollowerLocked(unsigned int id);               // 0x006329B0
     int ForScript_RemoveNonPartyFollower(unsigned int id);          // 0x00631E00
     void ForScript_RestoreFollowerInventory(CCCreature *follower,
                                             CCPlaceable *storage); // 0x00639290
@@ -119,8 +119,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
                                // the LocString from the id at the call (LocString(unsigned)
                                // 0x004D1C70, then lea of the temporary, no /GS cookie: an
                                // argument converted to a reference parameter)
-    void ForScript_SetFollowerLocked(unsigned int id,
-                                     unsigned char value);          // 0x00632950
+    void ForScript_SetFollowerLocked(unsigned int id, bool value);  // 0x00632950
     void ForScript_SetFollowerSubState(unsigned int id, int value); // 0x00632880
     void ForScript_ShowDeathScreen(bool show);                      // 0x0062EBA0
     void ForScript_StoreFollowerInventory(CCCreature *follower,

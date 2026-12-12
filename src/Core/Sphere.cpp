@@ -11,13 +11,12 @@ Math::Sphere::Sphere() : center(0.0f, 0.0f, 0.0f)
 }
 
 // FUNCTION: 0x004D4F80
-void Math::Sphere::SetCenterRadius(const void *centerRadius)
+void Math::Sphere::SetCenterRadius(const Vector4f *centerRadius)
 {
-    const float *p = static_cast<const float *>(centerRadius);
-    center.x = p[0];
-    center.y = p[1];
-    center.z = p[2];
-    radius = p[3];
+    center.x = centerRadius->x;
+    center.y = centerRadius->y;
+    center.z = centerRadius->z;
+    radius = centerRadius->w;
 }
 
 // FUNCTION: 0x004D4FA0

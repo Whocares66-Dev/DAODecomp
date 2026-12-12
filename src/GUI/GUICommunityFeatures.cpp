@@ -1578,3 +1578,16 @@ void GUI::GUICommunityFeatures::RegisterClass()
         GUICommunityFeatures::RegisterMessageHandlers();
     }
 }
+
+// FUNCTION: 0x00AD69A0 `RetrieveAchievementListMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD69B0 `RetrieveAchievementInfoMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD69C0 `ClearAchievementStatusMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD69D0 `RetrieveScreenshotListMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD69E0 `SelectScreenshotMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD69F0 `UploadSelectedScreenshotsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6A00 `DeleteSelectedScreenshotsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6A10 `UnselectAllScreenshotsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6A20 `ScreenshotInfoChangedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6A30 `GUICanDeleteSSMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6A40 `FilterScreenshotListMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6A50 `LoadScreenshotInfoMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

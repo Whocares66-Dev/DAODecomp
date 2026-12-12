@@ -221,3 +221,5 @@ GUILevelUp::GUILevelUp() : GUICharGenBase(L"LevelUp", 8)
 }
 
 } // namespace GUI
+
+// FUNCTION: 0x00AD78B0 `CharGenSelectLevelupClassMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

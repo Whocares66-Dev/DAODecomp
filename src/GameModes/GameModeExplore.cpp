@@ -3983,3 +3983,9 @@ MapWithDescriptor DAT_00c35eec((LocString()));
 // FUNCTION: 0x00AD1BE0 `dynamic initializer for 'DAT_00c35f24''
 // FUNCTION: 0x00AD75C0 `dynamic atexit destructor for 'DAT_00c35f24''
 MapWithDescriptor DAT_00c35f24((LocString()));
+
+// FUNCTION: 0x00AD7480 `SelectPartyMemberIndexMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7490 `PerformPrimaryActionOnTargetUnderCursorMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD74A0 `SetQuickslotMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD74B0 `EnableObjectGlowMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD74C0 `DisableObjectGlowMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

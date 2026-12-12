@@ -4,9 +4,6 @@
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECDynArray.h"
-#include "FloatyLayer.h"
-#include "dao_vc8_intrin.h"
-#include <vector>
 
 Messages::ClassInfo GUI::GUIFloatyLayer::s_classInfo = {-1, 0};
 
@@ -21,7 +18,6 @@ Messages::ClassInfo *GUI::GUIFloatyLayer::GetClassInfo()
     return StaticClassInfo();
 }
 
-// The original leaves EAX unspecified when the class is already registered.
 // FUNCTION: 0x00725140
 void GUI::GUIFloatyLayer::RegisterClass()
 {

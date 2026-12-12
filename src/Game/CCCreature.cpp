@@ -3819,14 +3819,10 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, ECBa
     return false;
 }
 
-static __forceinline unsigned AppearanceType(CAppearance *appearance)
-{
-    return appearance->appearanceType;
-}
-
 static __forceinline AppearanceCache::AppearanceEntry *AppearanceRow(CAppearance *appearance)
 {
-    return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(AppearanceType(appearance)));
+    unsigned int type = appearance->appearanceType;
+    return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(type));
 }
 
 // FUNCTION: 0x006A51C0
@@ -4804,9 +4800,9 @@ void CCCreature::UpdateTerrainTilt()
     int gameMode = g_clientExoApp->GetGameMode();
     if (gameMode == 5 || gameMode == 4 || !placementDirty)
         return;
+    unsigned int type = appearance->appearanceType;
     AppearanceCache::AppearanceEntry::TerrainTilt tilt =
-        static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(AppearanceType(appearance)))
-            ->terrainTilt;
+        static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(type))->terrainTilt;
     if (GdaTables::GetAnimState(GetPlayingAnimation()) == 1)
     {
         if (!(tilt.pitchLimit > s_terrainTiltMinLimitDegrees))
@@ -11943,7 +11939,7 @@ void CCCreature::AIUpdate(float arg)
 void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model)
 {
     typedef Multithreading::SynchSafePointer<Morph> MorphRef;
-    MorphRef morph(*static_cast<MorphRef *>(appearance->GetHeadMorph(true)));
+    MorphRef morph(*appearance->GetHeadMorph(true));
     ECBase::ECDynArray<ECString> &names = morph.Get()->tintFileNames;
     TintBlock blocks[12];
     for (unsigned i = 0; i < 12; ++i)
@@ -11989,8 +11985,8 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
     ApplyTattooTintParameters(model, &part, &blocks[6]);
     appearance->HeadPartName(&part, 1);
     model->AddModelByName(&part, &blocks[2]);
-    appearance->tintBlock.operator=(blocks[2]);
-    appearance->field0x128 = true;
+    appearance->eyeTint = blocks[2];
+    appearance->hasEyeTint = true;
     appearance->HeadPartName(&part, 2);
     model->AddModelByName(&part, &blocks[3]);
     ApplyFacialHairColor(appearance, model, &part, &blocks[11]);
@@ -12785,8 +12781,7 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
             sink->SetTintMask(&mesh, &mask);
             sink->AddModelByName(&mesh, &body);
         }
-        Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(
-            *static_cast<Multithreading::SynchSafePointer<GraphicsStructures::Morph> *>(a->GetHeadMorph(true)));
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(*a->GetHeadMorph(true));
         if (!morph.target)
         {
             ECBase::ECString part = a->PartModelName(255, 0, true);
@@ -12801,8 +12796,8 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
             }
             a->HeadPartName(&part, 1);
             sink->AddModelByName(&part, &eye);
-            a->tintBlock.operator=(eye);
-            a->field0x128 = 1;
+            a->eyeTint = eye;
+            a->hasEyeTint = true;
             a->HeadPartName(&part, 2);
             sink->AddModelByName(&part, &hair);
             a->HeadPartName(&part, 3);
@@ -12824,8 +12819,7 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
         a->ApplySkinTintToParts(body, &parts);
         sink->ApplyMaterialOverrides(parts);
         sink->SetHeraldryMap(0, L"");
-        Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(
-            *static_cast<Multithreading::SynchSafePointer<GraphicsStructures::Morph> *>(a->GetHeadMorph(true)));
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(*a->GetHeadMorph(true));
         if (!morph.target)
         {
             ECBase::ECString part;
@@ -12833,8 +12827,8 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
             sink->AddModelByName(&part, &body);
             a->HeadPartName(&part, 1);
             sink->AddModelByName(&part, &eye);
-            a->tintBlock.operator=(eye);
-            a->field0x128 = 1;
+            a->eyeTint = eye;
+            a->hasEyeTint = true;
             a->HeadPartName(&part, 2);
             sink->AddModelByName(&part, &hair);
             a->HeadPartName(&part, 3);
@@ -12895,14 +12889,14 @@ void CCCreature::OnModelLoaded(int mode)
     }
     else if (mode == 1)
     {
-        if (GetModelLodLevel() < 2 && appearance != 0 && appearance->field0x128 != 0)
+        if (GetModelLodLevel() < 2 && appearance != 0 && appearance->hasEyeTint)
         {
             ECBase::ECString headPart;
             appearance->HeadPartName(&headPart, 1);
             AnimBase *anim2 = GetAnimation();
             if (anim2 != 0)
             {
-                anim2->AddModelByName(&headPart, &appearance->tintBlock);
+                anim2->AddModelByName(&headPart, &appearance->eyeTint);
             }
         }
         syncAlign.RefreshWithPartner();
@@ -13071,7 +13065,7 @@ bool CCCreature::OnAnimationEvent(AnimationEvent *event, bool skip)
 // FUNCTION: 0x006C0DE0
 bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, unsigned id)
 {
-    appearance->field0x128 = 0;
+    appearance->hasEyeTint = false;
     if (g_clientExoApp && g_clientExoApp->saveGame && g_clientExoApp->GetCreatureById(id) &&
         g_clientExoApp->GetCreatureById(id)->charType == 1 &&
         !appearance->GetHeadMorph(true)->target)

@@ -7,11 +7,11 @@
 #include "InclineController.h"
 #include "LeanController.h"
 #include "Math/Vector3.h"
-#include <xmmintrin.h>
+#include "Math/Vector4f.h"
 
 struct MovementInput
 {
-    __m128 vecs[5];
+    Math::Vector4f position, movementDirection, desiredFacing, facing, groundNormal;
     float remainingDistance, speed, targetSpeed;
     int state; // +0x5C, zeroed by MovementController::PushAnimInput
 };

@@ -1528,3 +1528,6 @@ MapWithDescriptor DAT_00c3752c((LocString()));
 // FUNCTION: 0x00AD29B0 `dynamic initializer for 'DAT_00c37564''
 // FUNCTION: 0x00AD7D30 `dynamic atexit destructor for 'DAT_00c37564''
 MapWithDescriptor DAT_00c37564((LocString()));
+
+// FUNCTION: 0x00AD7CC0 `ExitPartyPickerMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7CD0 `UnselectPartyMemberMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

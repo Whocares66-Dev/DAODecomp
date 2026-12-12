@@ -31,6 +31,11 @@ template <class T> __forceinline void CopyFxStringBuffer(FxArrayBase<T> &destina
         destination.data[destination.length] = 0;
 }
 
+template <class T> __forceinline FxArrayBase<T>::FxArrayBase(const FxArrayBase &src, CopyContents)
+{
+    CopyFxStringBuffer(*this, src);
+}
+
 template <class T> inline __declspec(noinline) FxArrayBase<T>::FxArrayBase(const FxArrayBase &src)
 {
     CopyFxStringBuffer(*this, src);

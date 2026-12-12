@@ -1551,8 +1551,8 @@ static __forceinline void CopyHitNormal(Math::Vector4f &out, const Math::Collisi
 }
 
 // FUNCTION: 0x0067C3F0
-unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out,
-                                  int ignoreId, int flags)
+bool CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId,
+                         int flags)
 {
     int result = 0;
     if (scene != 0)
@@ -1590,7 +1590,7 @@ unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector
             }
         }
     }
-    return result == 0;
+    return result == 0 ? true : false;
 }
 
 // FUNCTION: 0x0067C530
@@ -1612,23 +1612,23 @@ bool CCArea::IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to
 }
 
 // FUNCTION: 0x0067C610
-bool CCArea::LineOfSightRaised(float *from, float *to, int mask, float fromRaise, float toRaise, unsigned int flags)
+bool CCArea::LineOfSightRaised(const Math::Vector4f *from, const Math::Vector4f *to, int ignoreId, float fromRaise,
+                               float toRaise, unsigned int flags)
 {
     Math::Vector4f out, b, a;
     out.x = 0.0f;
     out.y = 0.0f;
     out.z = 0.0f;
-    a.x = from[0];
-    a.y = from[1];
-    a.z = from[2];
+    a.x = from->x;
+    a.y = from->y;
+    a.z = from->z;
     static_cast<volatile float &>(a.z) += fromRaise;
-    b.x = to[0];
-    b.y = to[1];
-    b.z = to[2];
+    b.x = to->x;
+    b.y = to->y;
+    b.z = to->z;
     static_cast<volatile float &>(b.z) += toRaise;
-    bool hit;
-    *reinterpret_cast<unsigned char *>(&hit) = LineOfSight(&a, &b, &out, mask, flags);
-    out.v = _mm_sub_ps(_mm_load_ps(&out.x), *reinterpret_cast<const __m128 *>(to));
+    bool hit = LineOfSight(&a, &b, &out, ignoreId, flags);
+    out.v = _mm_sub_ps(_mm_load_ps(&out.x), to->v);
     float d = out.x * out.x + out.y * out.y + out.z * out.z;
     float dist = (float)sqrt((double)d);
     bool r = hit | ((double)dist < 0.10000000149011612);
@@ -1636,12 +1636,12 @@ bool CCArea::LineOfSightRaised(float *from, float *to, int mask, float fromRaise
 }
 
 // FUNCTION: 0x0067C700
-bool __cdecl Combat::LineOfSightToPoint(CCObject *obj, float *point, unsigned int ignoreId)
+bool __cdecl Combat::LineOfSightToPoint(CCObject *obj, const Math::Vector4f *point, unsigned int ignoreId)
 {
     CCArea *area = obj->GetArea();
     if (area != 0)
     {
-        return area->LineOfSightRaised(&obj->position.x, point, ignoreId, 1.8f, 1.8f, 0x24);
+        return area->LineOfSightRaised(&obj->position, point, ignoreId, 1.8f, 1.8f, 0x24);
     }
     return false;
 }
@@ -1678,14 +1678,14 @@ bool Combat::LineOfSight(CCObject *source, CCObject *target, unsigned int ignore
 
         if (target->GetCreature())
         {
-            return area->LineOfSightRaised(&p.x, &target->position.x, ignoreId, source->GetHeight(1),
-                                           target->GetHeight(1), 0x24);
+            return area->LineOfSightRaised(&p, &target->position, ignoreId, source->GetHeight(1), target->GetHeight(1),
+                                           0x24);
         }
         CCPlaceable *placeable = target->AsPlaceable();
         unsigned int flags = 4;
         if (placeable && placeable->HasLosMask())
             flags = 0x24;
-        return area->LineOfSightRaised(&p.x, &target->GetStrikePoint(&dir, &p)->x, ignoreId, source->GetHeight(1), 0.0f,
+        return area->LineOfSightRaised(&p, target->GetStrikePoint(&dir, &p), ignoreId, source->GetHeight(1), 0.0f,
                                        flags);
     }
     return false;

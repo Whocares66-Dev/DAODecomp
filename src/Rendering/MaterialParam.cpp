@@ -20,10 +20,8 @@
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DVertexShader.h"
 #include <string.h>
-#include "Graphics/MaterialTechnique.h"
 #include "Graphics/MaterialParamVector4Array.h"
 #include "Graphics/MaterialParamVector4ArrayRef.h"
-#include "Renderer/MoviePlayerInternal.h"
 
 namespace Graphics
 {
@@ -299,12 +297,7 @@ void Graphics::MaterialParameterBlock::WriteFloatParameter(MaterialParam *param,
 
 // FUNCTION: 0x0050FBE0 Graphics::TemplateShaderParam<Math::Matrix4x4f>::TemplateShaderParam
 // FUNCTION: 0x0050FC50 Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetMemoryFootprint
-
-// FUNCTION: 0x0050FC90
-ECBase::ECDynArray<Graphics::MaterialPass *> *Graphics::MaterialTechnique::GetPasses()
-{
-    return &passes;
-}
+// FUNCTION: 0x0050FC90 Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueAddress
 
 namespace Graphics
 {
@@ -510,7 +503,7 @@ template <class T> void *TemplateShaderParamRef<T>::GetValueReference()
 }
 
 // the float instance folds with Stub::SetDword_0x30 (0x00747B90), the Vector4f one at 0x00510400
-template <class T> void TemplateShaderParamRef<T>::vf2C(T *value)
+template <class T> void TemplateShaderParamRef<T>::SetValueReference(void *value)
 {
     ref = value;
 }
@@ -527,8 +520,10 @@ template <class T> void TemplateShaderParamRef<T>::GetMemoryFootprint(int *own, 
     *children += baseChildren;
 }
 
-// FUNCTION: 0x00510400 Graphics::TemplateShaderParamRef<Math::Vector4f>::vf2C
+// FUNCTION: 0x00510400 Graphics::TemplateShaderParamRef<Math::Vector4f>::SetValueReference
 // FUNCTION: 0x00510410 Graphics::TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint
+// FUNCTION: 0x00510450 Graphics::TemplateShaderParamRef<float>::`scalar deleting destructor'
+// FUNCTION: 0x00510480 Graphics::TemplateShaderParamRef<Math::Vector4f>::`scalar deleting destructor'
 // FUNCTION: 0x005104B0 Graphics::TemplateShaderParamRef<float>::Create
 template <class T> TemplateShaderParamRef<T> *TemplateShaderParamRef<T>::Create(const ECBase::ECString *name)
 {
@@ -594,9 +589,3 @@ ECBase::PoolCharString Graphics::MaterialParam::GetSamplerName() const
     return ECBase::PoolCharString("");
 }
 } // namespace Graphics
-
-// folded in the exe with Graphics::TemplateShaderParamRef<Math::Vector4f>::vf2C (0x00510400)
-void Renderer::MoviePlayerInternal::SetVolume(int volume)
-{
-    this->volume = volume;
-}

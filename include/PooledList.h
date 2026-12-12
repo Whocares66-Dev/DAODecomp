@@ -1,20 +1,34 @@
 #pragma once
 
-#include "dao_vc8_intrin.h"
-#include <xutility>
+template <class T> class ChunkPool;
 
-#include "PooledListNodePool.h"
+struct PooledListNode
+{
+    PooledListNode *prev; // +0x0
+    PooledListNode *next; // +0x4
+    void *value;          // +0x8
+
+    PooledListNode()
+    {
+        value = 0;
+        next = 0;
+        prev = 0;
+    }
+    ~PooledListNode()
+    {
+        value = 0;
+    }
+};
 
 class PooledList
 {
   public:
-    // A list node (PooledListNodePool's 0xC-byte element)
     typedef PooledListNode Node;
     void Clear();
     void *GetNodeValue(Node *node);
     void *StepForward(Node **iterator);
     void *StepBack(Node **iterator);
-    static PooledListNodePool s_nodePool;
+    static ChunkPool<Node> s_nodePool;
     void *RemoveNode(Node *node);
     void *PopFront();
     void PushFront(void *value);
@@ -27,16 +41,7 @@ class PooledList
         head = 0;
         count = 0;
     }
-    union {
-        Node *head;
-        Node *unk0;
-    };
-    union {
-        Node *tail;
-        Node *unk4;
-    };
-    union {
-        volatile int count; // every access in the exe is a memory operation, never cached or moved
-        int unk8;
-    };
+    Node *head;         // +0x0
+    Node *tail;         // +0x4
+    volatile int count; // +0x8, each update uses the stored count
 };

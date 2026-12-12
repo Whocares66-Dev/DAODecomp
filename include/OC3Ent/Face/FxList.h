@@ -124,5 +124,30 @@ template <class T> class FxList
     void Remove(Iterator pos);       // FxList<FxActor*> 0x00A0A8A0
 };
 
+template <class T> void FxList<T>::RemoveAll(const T &value)
+{
+    if (head)
+    {
+        FxListNode<T> *cur = head->next;
+        while (cur != head)
+        {
+            if (cur->element == value)
+            {
+                FxListNode<T> *node = cur;
+                cur = cur->next;
+                node->prev->next = node->next;
+                node->next->prev = node->prev;
+                node->~FxListNode<T>();
+                FxFree(node, sizeof(*node));
+                --count;
+            }
+            else
+            {
+                cur = cur->next;
+            }
+        }
+    }
+}
+
 } // namespace Face
 } // namespace OC3Ent

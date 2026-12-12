@@ -254,18 +254,17 @@ void MovementController::PushAnimInput(MoveUpdateFrame *update)
     {
         return;
     }
-    __declspec(align(16)) int inputStorage[sizeof(MovementInput) / sizeof(int)];
-    MovementInput &in = *(MovementInput *)inputStorage;
+    MovementInput in;
     float scale = speed * slopeFactor;
-    in.vecs[0] = update->position.v;
-    in.vecs[1] = movementDirection.v;
-    in.vecs[2] = desiredFacing.v;
-    in.vecs[3] = facing.v;
+    in.position.v = update->position.v;
+    in.movementDirection.v = movementDirection.v;
+    in.desiredFacing.v = desiredFacing.v;
+    in.facing.v = facing.v;
     in.speed = scale;
     in.targetSpeed = targetSpeed;
     in.remainingDistance = distanceLeft;
     in.state = 0;
-    in.vecs[4] = groundNormal.v;
+    in.groundNormal.v = groundNormal.v;
     animationController->SetInput(&in);
     bool moveTarget = hasMoveTarget;
     MovementAnimController *controller = animationController;

@@ -432,3 +432,6 @@ GUI::GUICrafting::GUICrafting()
     MessageFactoryRegistry::Get()->RegisterText<CountIngredientsMessage>(L"CountIngredientsMessage");
     MessageFactoryRegistry::Get()->RegisterText<CraftItemMessage>(L"CraftItemMessage");
 }
+
+// FUNCTION: 0x00AD7780 `CountIngredientsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7790 `CraftItemMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

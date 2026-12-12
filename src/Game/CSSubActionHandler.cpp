@@ -403,7 +403,7 @@ int CSSubActionHandler::AimWait(SubAction *subAction, CCObject *owner)
         pt.x = p->x;
         pt.y = p->y;
         pt.z = p->z;
-        if (!Combat::LineOfSightToPoint(obj, &pt.x, 0xffffffff))
+        if (!Combat::LineOfSightToPoint(obj, &pt, 0xffffffff))
             return -1;
         _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&pt.x), _mm_load_ps(&obj->position.x)));
         result.v = Vector3::Normalized(&out, &delta)->v;
@@ -1700,7 +1700,7 @@ void CSSubActionHandler::QueueAimFireIfSeen(CCCreature *creature, CCObject *targ
     }
     else
     {
-        los = Combat::LineOfSightToPoint(creature, &aim->x, 0xffffffff);
+        los = Combat::LineOfSightToPoint(creature, aim, 0xffffffff);
     }
     if (!los)
     {
@@ -3466,7 +3466,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
                 sight = Combat::LineOfSight(creature, object, objectId, 0);
             }
             else
-                sight = Combat::LineOfSightToPoint(creature, &data->GetVector(0)->x, -1);
+                sight = Combat::LineOfSightToPoint(creature, data->GetVector(0), -1);
             if (!sight)
             {
                 if ((band -= 1.0) > CCObject::PersonalSpaces(creature, object))
@@ -3577,7 +3577,7 @@ int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)
         int los = 1;
         if (arrays->GetFlag(7) != 0)
         {
-            los = Combat::LineOfSightToPoint(creature, &g.x, 0xffffffff);
+            los = Combat::LineOfSightToPoint(creature, &g, 0xffffffff);
         }
 
         unsigned char inRange =

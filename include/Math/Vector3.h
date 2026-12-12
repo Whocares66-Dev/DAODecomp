@@ -104,7 +104,7 @@ struct Vector3
     static float *Lerp(float *out, float *a, float *b, float t); // 0x005B0DB0
     static float Length2D(float *v);                             // 0x00679FB0
     bool IsZeroXYZ() const;                                      // 0x0062EA50
-    bool NotEquals3(void *other);                                // 0x00764500
+    bool NotEquals3(const Vector3 *other) const;                 // 0x00764500
 
     // Inline helpers some callers use to order their stores (no out-of-line copy
     // in the exe):

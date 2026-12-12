@@ -3193,7 +3193,7 @@ Animation::ModelAnimationTree *GraphicsStructures::Object::FindAnimationTree(con
 // From
 // src/Rendering/0x00548650_GraphicsStructures_Object_FindAnimationTreeIndex.cpp
 // FUNCTION: 0x00548650
-int GraphicsStructures::Object::FindAnimationTreeIndex(ECBase::ECString *treeName)
+int GraphicsStructures::Object::FindAnimationTreeIndex(const ECBase::ECString *treeName)
 {
     Animation::ModelAnimationTree **end;
     Animation::ModelAnimationTree **begin;
@@ -4366,9 +4366,9 @@ bool GraphicsStructures::Object::AddAnimationTree(
 // From
 // src/Rendering/0x0054D320_GraphicsStructures_Object_RemoveAnimationTree.cpp
 // FUNCTION: 0x0054D320
-bool GraphicsStructures::Object::RemoveAnimationTree(const void *name)
+bool GraphicsStructures::Object::RemoveAnimationTree(const ECBase::ECString *treeName)
 {
-    int index = FindAnimationTreeIndex(static_cast<ECBase::ECString *>(const_cast<void *>(name)));
+    int index = FindAnimationTreeIndex(treeName);
     if (index < 0)
     {
         return false;
@@ -4384,7 +4384,8 @@ bool GraphicsStructures::Object::RemoveAnimationTree(const void *name)
 
 // From src/Rendering/0x0054D380_GraphicsStructures_Object_AcquireTrackRow.cpp
 // FUNCTION: 0x0054D380
-void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *tree, void *entry)
+void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *tree,
+                                                 Animation::ModelAnimationTree::Entry *entry)
 {
     unsigned int count = exportValues.InlineSize();
     if (count != 0)
@@ -4401,7 +4402,7 @@ void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *
                                  // library's ECDynArray<int>::s_default 0x00C2A8D4)
         idx *= count;
         tree->BindClip(entry, &exportValues, &clipKeyCursors[idx]);
-        static_cast<Animation::ModelAnimationTree::Entry *>(entry)->clipId = (unsigned short)idx;
+        entry->clipId = static_cast<unsigned short>(idx);
     }
 }
 

@@ -2,30 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
-#include "Resources.h"
-#include "EclipseGame.h"
-#include "CClientExoApp.h"
-#include "ECResMan/ResourceSource.h"
-#include <stddef.h>
 #include "WorldDatabase.h"
+#include "CClientExoApp.h"
 #include "EC/GameObjectProxy.h"
-#include "Map.h"
-#include <string>
-#include "IAreaLayout.h"
-#include "EC/ChunkManager.h"
-#include "EC/CExteriorChunk.h"
-#include "FixedArray.h"
-#include "CCArea.h"
-class Resource;
-class CGameObject;
-
-extern WorldDatabase *g_worldDatabase;
-
-typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<unsigned int>,
-                             std::allocator<std::pair<const unsigned int, EC::WDObject *> >, false>
-    WorldObjectHashTraits;
-
-typedef stdext::_Hash<WorldObjectHashTraits> WorldObjectHash;
+#include "ECResMan/ResourceSource.h"
+#include "Resources.h"
 
 template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &value);
 
@@ -110,20 +91,19 @@ void *Resources::Data()
     }
     ECBase::ECString name;
     int state = resource->UpdateLoadState();
-    ECBase::ECString *str = &name;
     switch (state)
     {
     case 0:
-        str->Assign(L"Not Loaded");
+        name.Assign(L"Not Loaded");
         break;
     case 1:
-        str->Assign(L"Loading");
+        name.Assign(L"Loading");
         break;
     case 2:
-        str->Assign(L"Loaded");
+        name.Assign(L"Loaded");
         break;
     case 3:
-        str->Assign(L"Error On Load");
+        name.Assign(L"Error On Load");
         break;
     }
     return result;
@@ -221,7 +201,7 @@ WorldDatabase::IdPool::IdPool(unsigned int first, unsigned int last) throw()
     this->first = first;
     this->last = last;
     this->lastGiven = first - 1;
-    this->wrapped = 0;
+    wrapped = false;
 }
 
 // FUNCTION: 0x004D5950
@@ -254,9 +234,9 @@ bool Resources::WaitLoaded(Resources *self)
 // FUNCTION: 0x004D59A0
 void WorldDatabase::CreateIdPools()
 {
-    this->idPoolGroup0 = new IdPool(1, 0x3fffffff);
-    this->idPoolGroup1 = new IdPool(0x40000000, 0x7fffffff);
-    this->idPoolGroup2 = new IdPool(0x80000000, 0xfffffffe);
+    idPools[0] = new IdPool(1, 0x3fffffff);
+    idPools[1] = new IdPool(0x40000000, 0x7fffffff);
+    idPools[2] = new IdPool(0x80000000, 0xfffffffe);
 }
 
 // From src/World/0x004D5A20_WorldDatabase_IdPool_Save.cpp
@@ -297,20 +277,20 @@ Resources Resources::FindFast(const ECBase::ECString &name)
 void WorldDatabase::WriteToSave(Gff4::BlockRef *saveRef)
 {
     Gff4::BlockRef list;
-    Gff4::BlockRef local_24;
-    Gff4::BlockRef local_c;
+    Gff4::BlockRef element;
+    Gff4::BlockRef temp;
     if (saveRef->block != 0)
     {
         saveRef->GetStructListField(&list, 0x4074);
         if (list.block != 0)
         {
             list.ResizeList(3);
-            list.GetStructListElement(&local_24, 0);
-            idPoolGroup1->Save(&local_24, 1);
-            local_24 = *list.GetStructListElement(&local_c, 1);
-            idPoolGroup0->Save(&local_24, 0);
-            local_24 = *list.GetStructListElement(&local_c, 2);
-            idPoolGroup2->Save(&local_24, 2);
+            list.GetStructListElement(&element, 0);
+            idPools[1]->Save(&element, 1);
+            element = *list.GetStructListElement(&temp, 1);
+            idPools[0]->Save(&element, 0);
+            element = *list.GetStructListElement(&temp, 2);
+            idPools[2]->Save(&element, 2);
         }
     }
 }
@@ -360,22 +340,21 @@ void WorldDatabase::ReadFromSave(Gff4::BlockRef *saveRef)
                 do
                 {
                     Gff4::BlockRef buf;
-                    Gff4::BlockRef *__restrict p = list.GetStructListElement(&buf, index);
-                    Gff4::BlockRef e = *p;
-                    unsigned int type = e.GetRawDword(0x4075, tmp);
+                    Gff4::BlockRef element = *list.GetStructListElement(&buf, index);
+                    unsigned int type = element.GetRawDword(0x4075, tmp);
                     if (type == 1)
                     {
-                        idPoolGroup1->Load(&e);
+                        idPools[1]->Load(&element);
                     }
                     else if (type == 0)
                     {
-                        idPoolGroup0->Load(&e);
+                        idPools[0]->Load(&element);
                     }
                     else if (type == 2)
                     {
-                        idPoolGroup2->Load(&e);
+                        idPools[2]->Load(&element);
                     }
-                    index = index + 1;
+                    ++index;
                 } while (index < count);
             }
         }
@@ -384,19 +363,19 @@ void WorldDatabase::ReadFromSave(Gff4::BlockRef *saveRef)
 
 // From src/World/0x004D5DC0_WorldDatabase_TakeNextId.cpp
 // FUNCTION: 0x004D5DC0
-int WorldDatabase::TakeNextId(int poolIndex)
+unsigned int WorldDatabase::TakeNextId(int poolIndex)
 {
-    int result = -1;
-    IdPool *pool = (&idPoolGroup0)[poolIndex];
+    unsigned int result = 0xffffffff;
+    IdPool *pool = idPools[poolIndex];
     if (pool != 0)
     {
-        pool->lastGiven = pool->lastGiven + 1;
+        ++pool->lastGiven;
         if (pool->lastGiven >= pool->last)
         {
-            pool->wrapped = 1;
+            pool->wrapped = true;
             pool->lastGiven = pool->first - 1;
         }
-        if (pool->wrapped == 0)
+        if (!pool->wrapped)
         {
             result = pool->lastGiven;
         }
@@ -406,14 +385,14 @@ int WorldDatabase::TakeNextId(int poolIndex)
             unsigned int key = start;
             while (*Find(key) != 0)
             {
-                key = key + 1;
+                ++key;
                 if (key >= 0xffffffff)
                 {
                     key = pool->first - 1;
                 }
                 if (key == start)
                 {
-                    return -1;
+                    return 0xffffffff;
                 }
                 pool->lastGiven = key;
             }
@@ -428,10 +407,10 @@ int WorldDatabase::TakeNextId(int poolIndex)
 bool WorldDatabase::TakeId(unsigned int id, int group)
 {
     bool result = false;
-    IdPool *pool = (&idPoolGroup0)[group];
+    IdPool *pool = idPools[group];
     if (pool != 0)
     {
-        if (id > pool->lastGiven && pool->wrapped == result)
+        if (id > pool->lastGiven && !pool->wrapped)
         {
             pool->lastGiven = id;
             result = true;
@@ -529,20 +508,20 @@ WorldDatabase::WorldDatabase()
 
 // From src/World/0x004D6610_WorldDatabase_AddObjectWithId.cpp
 // FUNCTION: 0x004D6610
-int WorldDatabase::AddObjectWithId(EC::WDObject *proxy, int askedId)
+unsigned int WorldDatabase::AddObjectWithId(EC::WDObject *proxy, unsigned int askedId)
 {
-    int result = -1;
+    unsigned int result = 0xffffffff;
     if (proxy != 0)
     {
         int poolIndex = 0;
-        int id;
-        if (askedId != -1)
+        unsigned int id;
+        if (askedId != 0xffffffff)
         {
             id = askedId;
             poolIndex = 1;
-            if ((unsigned int)askedId < idPoolGroup0->first || (unsigned int)askedId > idPoolGroup0->last)
+            if (askedId < idPools[0]->first || askedId > idPools[0]->last)
             {
-                if ((unsigned int)askedId >= idPoolGroup2->first && (unsigned int)askedId <= idPoolGroup2->last)
+                if (askedId >= idPools[2]->first && askedId <= idPools[2]->last)
                 {
                     poolIndex = 2;
                 }
@@ -561,7 +540,7 @@ int WorldDatabase::AddObjectWithId(EC::WDObject *proxy, int askedId)
             id = TakeNextId(0);
         }
         proxy->SetId(id);
-        insert(std::make_pair((unsigned int)id, proxy));
+        insert(std::make_pair(id, proxy));
         result = id;
     }
     return result;
@@ -590,20 +569,20 @@ void WorldDatabase::DeleteAllObjects()
 void WorldDatabase::Reset(bool recreatePools)
 {
     DeleteAllObjects();
-    if (idPoolGroup0 != 0)
+    if (idPools[0] != 0)
     {
-        ::operator delete(idPoolGroup0);
-        idPoolGroup0 = 0;
+        delete idPools[0];
+        idPools[0] = 0;
     }
-    if (idPoolGroup1 != 0)
+    if (idPools[1] != 0)
     {
-        ::operator delete(idPoolGroup1);
-        idPoolGroup1 = 0;
+        delete idPools[1];
+        idPools[1] = 0;
     }
-    if (idPoolGroup2 != 0)
+    if (idPools[2] != 0)
     {
-        ::operator delete(idPoolGroup2);
-        idPoolGroup2 = 0;
+        delete idPools[2];
+        idPools[2] = 0;
     }
     if (recreatePools)
     {

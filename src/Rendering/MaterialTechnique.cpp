@@ -28,7 +28,12 @@ std::wstring *Graphics::MaterialTechnique::GetName()
     return &name;
 }
 
-// From src/Rendering/0x00506E40_Graphics_MaterialTechnique_ValidatePasses.cpp
+// Folded with TemplateShaderParam<Math::Matrix4x4f>::GetValueAddress at 0x0050FC90.
+ECBase::ECDynArray<Graphics::MaterialPass *> *Graphics::MaterialTechnique::GetPasses()
+{
+    return &passes;
+}
+
 // FUNCTION: 0x00506E40
 bool Graphics::MaterialTechnique::ValidatePasses()
 {

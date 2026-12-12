@@ -40,6 +40,18 @@ __forceinline bool validateMaterial(Graphics::Material *m)
 int Graphics::Material::s_nextSerial;
 bool g_materialGlobalFlag;
 
+// Folded with MaterialSemantic::GetId at 0x004F6A90.
+int Graphics::Material::GetSerial()
+{
+    return serial;
+}
+
+// folded in the exe with Stub::AssignWString_0x1C (0x0057F630)
+void Graphics::Material::SetName(const ECBase::ECString &newName)
+{
+    name = newName;
+}
+
 // FUNCTION: 0x00503110
 bool Graphics::Material::SetDefaultSemantic(MaterialSemantic *semantic)
 {

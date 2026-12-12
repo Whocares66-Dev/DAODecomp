@@ -267,3 +267,5 @@ GUI::GUIFadeToBlackLoading::GUIFadeToBlackLoading() : GUIScene(L"FadeToBlackLoad
     SmartData::TokenManager::Get()->RegisterToken(L"GUIFadeToBlackLoading", this);
     MessageFactoryRegistry::Get()->RegisterText<FadeCompleteMessage>(L"FadeCompleteMessage");
 }
+
+// FUNCTION: 0x00AD77C0 `FadeCompleteMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

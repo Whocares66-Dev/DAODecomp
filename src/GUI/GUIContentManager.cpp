@@ -571,3 +571,10 @@ GUI::GUIContentManager::GUIContentManager() : GUIScene(L"PRCContentManager", L"P
     MessageFactoryRegistry::Get()->RegisterText<GoToRedeemCodeMessage>(L"GoToRedeemCodeMessage");
     MessageFactoryRegistry::Get()->RegisterText<GUIPRCDialogResultMessage>(L"GUIPRCDialogResultMessage");
 }
+
+// FUNCTION: 0x00AD7700 `GoToRedeemCodeMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7710 `AddInEnableMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7720 `AddInDisableMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7730 `AddInDetailsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7740 `AddInStatusMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7750 `GUIPRCDialogResultMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

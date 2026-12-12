@@ -24,12 +24,6 @@ static __forceinline bool SelectSemanticNamed(Graphics::MaterialObjectInstance *
     return m->SelectSemantic(&name);
 }
 
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(VertexElement *elements);
-
-}
-
 // FUNCTION: 0x0053BA00
 void Physics::DebugLineBatch::FillVertexElements(GraphicsStructures::VertexElement *out)
 {

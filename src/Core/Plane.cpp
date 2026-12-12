@@ -6,7 +6,6 @@
 
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
-#include "Math/Float4.h"
 #include <xmmintrin.h>
 #include <math.h>
 #include "Math/Plane.h"
@@ -56,35 +55,35 @@ float Plane::SignedDistance(const Math::Vector4f *p) const
 bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *end, Math::Vector4f *out,
                              bool clamp) const
 {
-    const Math::Vector4f *startCopy = (const Math::Vector4f *volatile &)start;
+    const Math::Vector4f *startCopy = static_cast<const Math::Vector4f *volatile &>(start);
     static unsigned int s_guard;
-    __declspec(align(16)) static float s_segmentDir[4];
+    static __m128 s_segmentDir;
     const Math::Vector4f *endCopy;
     if (!(s_guard & 1))
     {
         endCopy = end;
         s_guard |= 1;
-        s_segmentDir[0] = 0.0;
-        s_segmentDir[1] = 0.0;
-        s_segmentDir[2] = 0.0;
+        s_segmentDir.m128_f32[0] = 0.0;
+        s_segmentDir.m128_f32[1] = 0.0;
+        s_segmentDir.m128_f32[2] = 0.0;
     }
     else
     {
-        endCopy = (const Math::Vector4f *volatile &)end;
+        endCopy = static_cast<const Math::Vector4f *volatile &>(end);
     }
     __m128 finish = endCopy->v;
     _ReadWriteBarrier();
     __m128 origin = startCopy->v;
-    *(__m128 *)s_segmentDir = _mm_sub_ps(finish, origin);
+    s_segmentDir = _mm_sub_ps(finish, origin);
 
-    end = startCopy;
-    double y = (double)normal.y * s_segmentDir[1];
-    double x = (volatile float &)s_segmentDir[0];
-    float denominator = (float)(x * normal.x + y + normal.z * s_segmentDir[2]);
+    const float *dir = s_segmentDir.m128_f32;
+    double y = static_cast<double>(normal.y) * dir[1];
+    double x = static_cast<const volatile float &>(dir[0]);
+    float denominator = static_cast<float>(x * normal.x + y + normal.z * dir[2]);
 
     if (denominator != 0.0f)
     {
-        float t = -SignedDistance(end) / denominator;
+        float t = -SignedDistance(startCopy) / denominator;
         bool result;
         if (clamp)
         {
@@ -106,10 +105,10 @@ bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *
         }
 
         Math::Vector4f offset;
-        offset.x = s_segmentDir[0] * t;
-        offset.y = s_segmentDir[1] * t;
-        offset.z = s_segmentDir[2] * t;
-        out->v = _mm_add_ps(end->v, offset.v);
+        offset.x = dir[0] * t;
+        offset.y = dir[1] * t;
+        offset.z = dir[2] * t;
+        out->v = _mm_add_ps(startCopy->v, offset.v);
         return result;
     }
     return false;
@@ -129,7 +128,7 @@ void Plane::SetFromPointNormal(const Vector3f *point, const Vector3 *src)
 // FUNCTION: 0x004D44A0
 void Math::Plane::SetFromNormalDistance(const void *normal, float d, bool normalise)
 {
-    const float *src = (const float *)normal;
+    const float *src = static_cast<const float *>(normal);
     Math::Vector4f n4;
     n4.x = src[0];
     n4.y = src[1];

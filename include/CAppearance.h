@@ -147,44 +147,35 @@ class CAppearance
     unsigned int bodyTintMask;                       // +0x10
     unsigned int originalBodyTintMask;               // +0x14
     unsigned char tattoo;                            // +0x18
-    unsigned char tattooPad[3];                      // +0x19
-    unsigned int skinTint;                           // +0x1C
+    int skinTint;                                    // +0x1C
     unsigned int bodyTint;                           // +0x20
     unsigned int originalBodyTint;                   // +0x24
     unsigned int tattooTint;                         // +0x28
     unsigned int hairColor;                          // +0x2C
     unsigned int eyesColor;                          // +0x30
-    unsigned int never_set_34[3];                    // +0x34: not touched by the constructor or any
-                                                     // matched function
     Vector3f f40;                                    // +0x40 (the constructor zeroes x, y, z; the copy
                                                      // constructor 0x007F41D0 copies x, y, z)
     unsigned char gender;                            // +0x50
-    unsigned char genderPad[3];                      // +0x51
     unsigned int dw54;                               // +0x54
     unsigned short appearanceType;                   // +0x58
     unsigned short originalAppearanceType;           // +0x5A
     bool loaded;                                     // +0x5C
     bool decapitated;                                // +0x5D
     bool helmetFullFace;                             // +0x5E
-    unsigned char helmetPad;                         // +0x5F
     float radius;                                    // +0x60
     float height;                                    // +0x64
     float sizeExtent;                                // +0x68
-    TintBlock tintBlock;                             // +0x6C
-    unsigned char field0x128;                        // +0x128
-    unsigned char field0x129;                        // +0x129
+    TintBlock eyeTint;                               // +0x6C
+    bool hasEyeTint;                                 // +0x128
     unsigned short slotBaseItem[7];                  // +0x12A
     unsigned char slotVariation[7];                  // +0x138
     unsigned char slotHeraldry[7];                   // +0x13F
-    unsigned char slotHeraldryPad[2];                // +0x146
     unsigned int slotMaterialType[7];                // +0x148
     unsigned int slotTintOverride[7];                // +0x164
     float gore[7];                                   // +0x180
     unsigned short headPartId[6];                    // +0x19C
     unsigned char headPartVariation[6];              // +0x1A8
-    unsigned char headPartVariationPad[2];           // +0x1AE
     float headPartGore[6];                           // +0x1B0
     ECBase::ECString headMorphName;                  // +0x1C8
     Multithreading::SynchSafePointer<GraphicsStructures::Morph> morphRef; // +0x1E4
-    unsigned int p3;                                 // +0x1EC
 };

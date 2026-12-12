@@ -43,8 +43,7 @@ namespace GraphicsStructures
 {
 using namespace Graphics;
 
-extern unsigned short s_frameStamp;                            // 0x00BF8510
-unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
+extern unsigned short s_frameStamp; // 0x00BF8510
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00559D60

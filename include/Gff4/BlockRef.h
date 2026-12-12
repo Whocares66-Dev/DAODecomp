@@ -16,7 +16,11 @@
 // 5 Int32, 6 UInt64, 8 Float): callers pass a variable's address, or that of a
 // converted temporary the compiler places in a dead stack slot.
 #include "Gff4/TypeWord.h"
-namespace Math { class Vector4f; }
+namespace Math
+{
+class Vector4f;
+class PointUA4f;
+} // namespace Math
 
 struct Vector3f;
 class Quaternion;
@@ -123,7 +127,7 @@ class BlockRef
     void SetUInt64(unsigned int fieldId, const unsigned long long &value);               // 0x00643390
     void SetFloat(unsigned int fieldId, const float &value);                             // 0x0062F610
     void SetVector3(unsigned int label, Math::Vector4f *value);                                              // 0x005FE630
-    void SetQuaternion(unsigned int label, float *value);                                           // 0x006968E0
+    void SetQuaternion(unsigned int label, const Quaternion *value);                        // 0x006968E0
     __declspec(noalias) void SetStringById(unsigned int id, const ECBase::ECString *value); // 0x004799E0
     void SetWideString(int fieldId, const wchar_t **text);                                    // 0x006432A0
     void SetTlkString(unsigned int fieldId, LocString *value);                                          // 0x00630810
@@ -182,7 +186,7 @@ class BlockRef
                                const Vector3f *vec3);                               // 0x00799C30
     Vector3f *GetListElementVector3(Vector3f *out, unsigned int index);             // 0x0079A770
     void SetListElementVector4(unsigned int index,
-                               const float *vec4);            // 0x00A5A960
+                               const Math::PointUA4f *vec4); // 0x00A5A960
     Quaternion GetListElementQuaternion(unsigned int index); // 0x00A5B330
     void SetListElementString(int index, const ECBase::ECString *str); // 0x0069BE50
     ECBase::ECString GetListElementString(int index);        // 0x0069BDE0

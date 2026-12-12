@@ -23,17 +23,13 @@ class ListReader
     GenericRef GetGenericRef(unsigned int index); // 0x004D5120
     TemplateView *GetElementTemplateView(TemplateView *out);
     StructReader GetStructElement(unsigned int index);
-    int IsValid();
     union {
         unsigned int listAddress;
         unsigned int *first;
         int *elements;
         void *base;
     };
-    union {
-        FileHeader *image; // the GFF image, as StructReader::image
-        int fieldBase;
-    };
+    FileHeader *image; // the GFF image, as StructReader::image
     unsigned int imageSize;
     unsigned int elementType;
 };

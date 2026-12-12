@@ -22,8 +22,5 @@ class GUIConversation : public GUI::GUIScene
     // table) virtual ~GUIConversation();  // override slot 0 of the table at +32,
     // 0x007337E0 (not declared: secondary table)
     GUIConversation(); // 0x007336E0
-    GUIConversation(const GUIConversation &other) : GUIScene(other)
-    {
-    }
 };
 } // namespace GUI

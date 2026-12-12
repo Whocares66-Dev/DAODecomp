@@ -133,12 +133,6 @@ static __forceinline void SetCookSource(Physics::MeshShapePrototype &shape, std:
     shape.indexSizeBytes = sizeof(unsigned);
 }
 
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
-
-} // namespace GraphicsStructures
-
 // The XML drive tuple stores the drive type followed by spring, damping, and force limit.
 typedef std::pair<unsigned int, Vector3> JointDrive;
 

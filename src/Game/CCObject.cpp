@@ -59,6 +59,7 @@
 #include "MapWithDescriptor.h"
 #include "Math/MathEpsilon.h"
 #include "Math/Plane.h"
+#include "Math/VectorUA4f.h"
 #include "ObjectTimer.h"
 #include "ResRef.h"
 #include "SaveSchema.h"
@@ -567,11 +568,11 @@ void CastRecord::Reset()
 // FUNCTION: 0x00695470
 void Gff4::Block::WriteVector4At(unsigned int offset, const float *q)
 {
-    float *p = reinterpret_cast<float *>(data + offset);
-    p[0] = q[0];
-    p[1] = q[1];
-    p[2] = q[2];
-    p[3] = q[3];
+    Math::VectorUA4f *p = new (data + offset) Math::VectorUA4f;
+    p->x = q[0];
+    p->y = q[1];
+    p->z = q[2];
+    p->w = q[3];
 }
 
 // FUNCTION: 0x006954A0
@@ -1352,7 +1353,7 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Ext
 
 // From src/Resources/0x006968E0_Gff4_BlockRef_SetQuaternion.cpp
 // FUNCTION: 0x006968E0
-void Gff4::BlockRef::SetQuaternion(unsigned int label, float *value)
+void Gff4::BlockRef::SetQuaternion(unsigned int label, const Quaternion *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1370,16 +1371,16 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, float *value)
             return;
         if (type.lo != 0xd)
             return;
-        block->WriteVector4At(GetFieldOffset(field) + blockOffset, value);
+        block->WriteVector4At(GetFieldOffset(field) + blockOffset, &value->x);
     }
 }
 
 // FUNCTION: 0x00696950 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x006969D0
-float *__cdecl Gff4::Block::ReadQuaternion(float *out, Gff4::Block *file, int offset)
+Quaternion *__cdecl Gff4::Block::ReadQuaternion(Quaternion *out, Gff4::Block *file, int offset)
 {
-    ReadFloatVector4At(out, file, offset);
+    ReadFloatVector4At(&out->x, file, offset);
     return out;
 }
 
@@ -1936,7 +1937,7 @@ Quaternion Gff4::Block::ReadQuaternionChecked(unsigned int offset, TypeWord type
     Quaternion result;
     if (offset + 0x10 <= size)
     {
-        ReadQuaternion(&result.x, this, offset);
+        ReadQuaternion(&result, this, offset);
     }
     else
     {
@@ -2098,7 +2099,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
             const Math::Vector4f *orient = &orientation;
             value = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*orient), Vector3::Elevation(orient), 0.0f);
         }
-        out->SetQuaternion(Gff4::FieldId::Orientation, &value.x);
+        out->SetQuaternion(Gff4::FieldId::Orientation, &value);
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectLoopingAnimation) && GetAnimation())
     {

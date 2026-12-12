@@ -77,10 +77,9 @@ ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 // FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get
 
 // FUNCTION: 0x00764500
-bool Vector3::NotEquals3(void *other)
+bool Vector3::NotEquals3(const Vector3 *other) const
 {
-    Vector3 *o = static_cast<Vector3 *>(other);
-    const int equal = x == o->x && y == o->y && z == o->z;
+    const int equal = x == other->x && y == other->y && z == other->z;
     return !static_cast<unsigned char>(equal);
 }
 
@@ -208,10 +207,10 @@ DebugWorldSpaceTextFloaty::~DebugWorldSpaceTextFloaty()
 
 // From src/GUI/0x00764760_OffscreenIndicatorFloaty_OnSignalDamage.cpp
 // FUNCTION: 0x00764760
-void OffscreenIndicatorFloaty::OnSignalDamage(void *creature)
+void OffscreenIndicatorFloaty::OnSignalDamage(CCCreature *creature)
 {
     static float s_damageHighlightSeconds = 2.0f;
-    if (static_cast<CCCreature *>(creature)->isHostile.Get())
+    if (creature->isHostile.Get())
     {
         this->secondsRemaining = s_damageHighlightSeconds;
     }
@@ -390,17 +389,12 @@ void ActionBarFloaty::Init(bool announce, CCObject *obj, unsigned int id)
     }
 }
 
-static inline CCCreature *GetTargetCreature(const Floaty &floaty)
-{
-    return floaty.targetObject->GetCreature();
-}
-
 // From src/GUI/0x00764B20_ActionBarFloaty_Update.cpp
 // FUNCTION: 0x00764B20
 void ActionBarFloaty::Update(float dt)
 {
     Floaty::Update(dt);
-    CCCreature *creature = GetTargetCreature(*this);
+    CCCreature *creature = targetObject->GetCreature();
     if (!creature)
         return;
     GuiMovie *movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
@@ -529,7 +523,7 @@ void StatsFloaty::Update(float dt)
     Floaty::Update(dt);
     ECBase::ECString name(*targetObject->nameAttribute.GetValueAddress()->GetText());
     StatsSnapshot s = {1, 0, 0, 0};
-    CCCreature *c = GetTargetCreature(*this);
+    CCCreature *c = targetObject->GetCreature();
     if (c)
     {
         s.currentHealth = int(PropCurrent(c->stats.Get(), ScriptConst::PROPERTY_DEPLETABLE_HEALTH));
@@ -623,7 +617,7 @@ void OffscreenIndicatorFloaty::Update(float dt)
             return;
         }
     }
-    CCCreature *creature = GetTargetCreature(*this);
+    CCCreature *creature = targetObject->GetCreature();
     if (!creature)
     {
         return;
@@ -680,6 +674,6 @@ void Floaty::SetIcon(const ECBase::ECString *)
 {
 }
 
-void Floaty::OnSignalDamage(void *)
+void Floaty::OnSignalDamage(CCCreature *)
 {
 }

@@ -1,26 +1,18 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GUI::TournamentScoreboardEntry: verify
-// and fix; every line is from what matched files prove. sizeof 0xA0
-// (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+#include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
-#include <stddef.h>
 
 namespace GUI
 {
 class TournamentScoreboardEntry : public SmartData::SmartObject
 {
   public:
-    // Slot 4 (0x0072C560) calls the implicit destructor at 0x0072C4E0.
-    // virtual ~TournamentScoreboardEntry();  // override slot 2 of the table at
-    // +8, 0x0072C4D0 (not declared: secondary table) virtual
-    // ~TournamentScoreboardEntry();  // override slot 1 of the table at +28,
-    // 0x0072C4B0 (not declared: secondary table) virtual
-    // ~TournamentScoreboardEntry();  // override slot 0 of the table at +32,
-    // 0x0072C4C0 (not declared: secondary table)
+    // VC8 folds the implicit destructor with ChampionshipScoreboardEntry
+    // at 0x0072C4E0. The deleting destructor in slot 4 is 0x0072C560.
     TournamentScoreboardEntry(); // 0x0072B750
 
     SmartData::Attribute<ECBase::ECString> name; // +0x58

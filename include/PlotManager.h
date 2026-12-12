@@ -5,7 +5,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "LocString.h"
-#include "PlotEntry.h"
 #include "Resources.h"
 namespace Gff4 { class RootedFile; }
 
@@ -17,6 +16,14 @@ class BlockRef;
 class PlotManager
 {
   public:
+    class PlotEntry
+    {
+      public:
+        unsigned int resourceIndex; // +0x0: resource index into PlotManager::resources (-1 if unknown)
+        unsigned int plotIndex;     // +0x4: plot index within that PLO resource (-1 if unknown)
+        unsigned int flags[4];      // +0x8: plot flag words 0..3 (flags 0..127)
+    };
+
     PlotManager();                                                 // 0x0075DAC0
     ~PlotManager();                                                // 0x0075E9F0
     static unsigned int __cdecl BuildSaveTemplate(Gff4::RootedFile *registry); // 0x0075D7F0

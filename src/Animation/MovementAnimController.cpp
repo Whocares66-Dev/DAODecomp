@@ -817,8 +817,11 @@ void MovementAnimController::SetInput(const MovementInput *in)
     data.previousSpeed = data.speed;
     data.previousTargetSpeed = data.targetSpeed;
     data.previousRemainingDistance = data.remainingDistance;
-    for (int i = 0; i < 5; ++i)
-        *(__m128 *)&data.input[i] = in->vecs[i];
+    _mm_store_ps(&data.input[0].x, in->position.v);
+    _mm_store_ps(&data.input[1].x, in->movementDirection.v);
+    _mm_store_ps(&data.input[2].x, in->desiredFacing.v);
+    _mm_store_ps(&data.input[3].x, in->facing.v);
+    _mm_store_ps(&data.input[4].x, in->groundNormal.v);
     data.speed = in->speed;
     data.targetSpeed = in->targetSpeed;
     data.remainingDistance = in->remainingDistance;

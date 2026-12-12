@@ -34,8 +34,6 @@
 #include "Renderer/VertexStreamList.h"
 #include "TexManager/TextureManager.h"
 #include <new>
-namespace Math { class Sphere; }
-
 
 int g_terrainMaskTextureCounter;
 
@@ -471,12 +469,6 @@ GraphicsStructures::ObjectNodeTerrain::ObjectNodeTerrain(Object *owner, ObjectNo
     maskWidth = 0;
     maskHeight = 0;
     flag240 = 0;
-}
-
-namespace GraphicsStructures
-{
-unsigned int GetVertexStride(VertexElement *declaration);
-
 }
 
 static __forceinline Graphics::Batch *CreateTerrainBatch(

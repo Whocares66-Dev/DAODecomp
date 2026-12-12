@@ -8,7 +8,6 @@ class WorldMapSwapMapsMessage : public Messages::GameMessage
     WorldMapSwapMapsMessage()
     {
     }
-    virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

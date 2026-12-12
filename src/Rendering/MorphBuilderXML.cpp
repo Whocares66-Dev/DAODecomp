@@ -43,11 +43,6 @@ inline void StoreVector(Math::Vector4f &out, const float &x, const float &y, con
 // FontBuilderXML2.cpp owns the out-of-line get(wchar_t &) at 0x004D29A0.
 extern template std::wistream &std::wistream::get(wchar_t &ch);
 
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(VertexElement *elements);
-} // namespace GraphicsStructures
-
 // The end iterator names the VC8 list that owns the attribute nodes.
 // Its sentinel links to the first entry when the map is nonempty.
 typedef Online::NameValueMap::_Mylist AttributeList;
@@ -123,13 +118,9 @@ void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndElement(con
 }
 
 // FUNCTION: 0x00587D30
-int Gff4::ListReader::IsValid()
+bool Gff4::StructReader::ListPointer::IsValid() const
 {
-    if (listAddress != 0 && fieldBase != -1)
-    {
-        return 1;
-    }
-    return 0;
+    return data != 0 && offset != ~0u;
 }
 
 // FUNCTION: 0x00587D50

@@ -39,8 +39,8 @@ class FloatyLayer
     void RemoveFloaty(unsigned int floatyId);                   // 0x0063DD00: the id by value (it passes
                                                                 // its argument's own address to the
                                                                 // map's find and erase as the key)
-    void ShowFloatyIcon(CCObject *owner, void *icon);           // 0x0063FCF0
-    void SignalDamage(CCObject *owner);                         // 0x0063FB80
+    void ShowFloatyIcon(CCObject *owner, const ECBase::ECString *icon); // 0x0063FCF0
+    void SignalDamage(CCCreature *owner);                               // 0x0063FB80
     void WorldToStage(const Math::Vector4f &worldPos, float *x, float *y,
                       char *onScreen); // 0x0063C0A0
     void Update();                     // 0x0063E5B0

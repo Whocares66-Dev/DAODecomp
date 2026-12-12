@@ -2544,3 +2544,5 @@ SmartData::SmartObject *Journal::Clone()
 {
     return new Journal(*this);
 }
+
+// FUNCTION: 0x00AD7300 `SetActiveQuestMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

@@ -75,35 +75,8 @@ void FxArchive::SerializeBytes(void *buffer, unsigned int count)
     SerializeBuffer(*this, buffer, count);
 }
 
-// FUNCTION: 0x00A08C30
-template <> void FxList<FxRefString *>::RemoveAll(FxRefString *const &value)
-{
-    if (head)
-    {
-        FxListNode<FxRefString *> *cur = head->next;
-        while (cur != head)
-        {
-            if (cur->element == value)
-            {
-                FxListNode<FxRefString *> *node = cur;
-                cur = cur->next;
-                node->prev->next = node->next;
-                node->next->prev = node->prev;
-                FxFree(node, sizeof(*node));
-                --count;
-            }
-            else
-            {
-                cur = cur->next;
-            }
-        }
-    }
-}
-
-template <> inline FxArrayBase<char>::FxArrayBase(const FxArrayBase &src, CopyContents)
-{
-    CopyFxStringBuffer(*this, src);
-}
+// FUNCTION: 0x00A08C30 OC3Ent::Face::FxList<OC3Ent::Face::FxRefString *>::RemoveAll
+template void FxList<FxRefString *>::RemoveAll(FxRefString *const &);
 
 // FUNCTION: 0x00A08C90 OC3Ent::Face::FxArrayBase<char>::FxArrayBase
 template FxArrayBase<char>::FxArrayBase(const FxArrayBase &);
@@ -121,17 +94,6 @@ FxString &FxString::operator=(const FxString &source)
     return *this;
 }
 
-static __forceinline const char *TerminatedString(FxString &s)
-{
-    if (!s.buf.data)
-    {
-        FxArrayBase<char> temp(16);
-        s.buf.Swap(temp);
-    }
-    s.buf.data[s.buf.length] = 0;
-    return s.buf.data;
-}
-
 } // namespace Face
 } // namespace OC3Ent
 
@@ -141,8 +103,8 @@ bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
     unsigned int count = a.buf.length;
     if (count == b.buf.length)
     {
-        const char *rhs = TerminatedString(b);
-        return std::char_traits<char>::compare(TerminatedString(a), rhs, count) == 0;
+        const char *rhs = b.c_str();
+        return std::char_traits<char>::compare(a.c_str(), rhs, count) == 0;
     }
     return false;
 }
@@ -158,7 +120,7 @@ bool operator==(const FxString &lhs, const char *text)
     if (text && lhs.buf.length == strlen(text))
     {
         unsigned int count = lhs.buf.length;
-        return std::char_traits<char>::compare(const_cast<FxString &>(lhs).c_str(), text, count) == 0;
+        return std::char_traits<char>::compare(lhs.c_str(), text, count) == 0;
     }
     return false;
 }
@@ -227,7 +189,7 @@ const char *FxName::GetCString()
 {
     if (!entry)
         entry = NullName.entry;
-    return TerminatedString((*entry)->string);
+    return (*entry)->string.c_str();
 }
 
 static __forceinline unsigned int NameBucket(const char *text)
@@ -390,7 +352,7 @@ static __forceinline void ReleaseName(FxRefString **&entry)
     FxRefString *key = value;
     if (value && value->referenceCount == 1)
     {
-        g_fxNameHashTable.Remove(TerminatedString(value->string));
+        g_fxNameHashTable.Remove(value->string.c_str());
         g_fxNameList->RemoveAll(key);
         entry = 0;
     }
@@ -425,7 +387,7 @@ FxArchive &__cdecl operator<<(FxArchive &arc, FxName &n)
         {
             FxString text;
             text.Serialize(&arc);
-            n.SetName(TerminatedString(text));
+            n.SetName(text.c_str());
         }
         else
         {

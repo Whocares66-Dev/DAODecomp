@@ -24,8 +24,8 @@ template <class T> class TemplateShaderParamRef : public TemplateShaderParam<T>
     } // Inlined into the deleting destructors at 0x00510450 and 0x00510480.
     virtual void GetMemoryFootprint(int *bytes, int *other); // 0x005103C0 (float)
     virtual void *GetValueReference();                       // slot 7
-    virtual void vf2C(T *value);                             // slot 11: stores the reference
+    virtual void SetValueReference(void *value);             // slot 11: stores the reference
 
-    T *ref;
+    void *ref;
 };
 } // namespace Graphics

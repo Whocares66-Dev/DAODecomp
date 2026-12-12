@@ -85,8 +85,6 @@ inline unsigned int FlatListRef::GetCount()
 
 namespace GraphicsStructures
 {
-VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *elements, unsigned int count);
-
 inline unsigned int AllocStructList(Gff4::FlatFile *file, unsigned int templateIndex, unsigned int count)
 {
     return file->AllocStructArray(templateIndex, count, 0);
@@ -820,8 +818,8 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t *name)
         builder->graphicsDevice = device;
         if (builder->HasSemantic() == true)
             field40 = field40 > builder->GetElementCount() ? field40 : builder->GetElementCount();
-        if (builder->IsSignaled() == true)
-            builder->SetDword_0x5C(field40);
+        if (builder->IsIndexData() == true)
+            builder->SetVertexCount(field40);
         builder->Finish();
         if (builder->isEmpty == 0)
         {
@@ -889,7 +887,7 @@ int GraphicsStructures::StreamDataXMLBuilder::GetPrimitiveType()
 }
 
 // folded in the exe with GEvent::IsSignaled (0x00507270)
-bool GraphicsStructures::StreamDataXMLBuilder::IsSignaled()
+bool GraphicsStructures::StreamDataXMLBuilder::IsIndexData()
 {
     return isIndexData;
 }
@@ -1198,7 +1196,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
             ++elemIdx;
             continue;
         }
-        if ((*it)->IsSignaled() == true)
+        if ((*it)->IsIndexData() == true)
         {
             hasIndices = true;
             indexCount = (*it)->GetIndexCount();

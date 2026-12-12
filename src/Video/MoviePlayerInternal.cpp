@@ -1,12 +1,6 @@
 // The original translation unit of the object 0x00468250..0x00469470 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x00468250..0x00469470 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
-// The original translation unit of the object 0x00468250..0x00469470 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/GraphicsPCH.h"
 #include "BinkVideo.h"
 #include "Multithreading/ScopedLock.h"
@@ -362,6 +356,12 @@ Renderer::MoviePlayerInternal::MoviePlayerInternal(Graphics::GraphicsDriver *ren
 inline void Renderer::MoviePlayerInternal::SetSoundEnabled(bool enabled)
 {
     hasVolume = enabled;
+}
+
+// folded in the exe with Graphics::TemplateShaderParamRef<Math::Vector4f>::SetValueReference (0x00510400)
+void Renderer::MoviePlayerInternal::SetVolume(int volume)
+{
+    this->volume = volume;
 }
 
 // FUNCTION: 0x00468E20

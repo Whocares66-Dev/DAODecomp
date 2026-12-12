@@ -5,7 +5,6 @@
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Graphics/Material.h"
 #include "Graphics/MaterialLogicBlock.h"
 #include "Graphics/MaterialTechnique.h"
 #include <string.h>
@@ -113,15 +112,9 @@ Graphics::MaterialTechnique *Graphics::MaterialSemantic::GetTechnique()
 }
 
 // FUNCTION: 0x004F6A90
-int Graphics::Material::GetSerial()
+int Graphics::MaterialSemantic::GetId()
 {
-    return serial;
-}
-
-// folded in the exe with Stub::AssignWString_0x1C (0x0057F630)
-void Graphics::Material::SetName(const ECBase::ECString &newName)
-{
-    name = newName;
+    return id;
 }
 
 // From src/Rendering/0x004F6AA0_Graphics_MaterialSemantic_SetTechniqueTree.cpp
@@ -279,12 +272,6 @@ void Graphics::MaterialSemantic::SetName(const ECBase::ECString &n)
 {
     name = n;
     id = NameToId(name);
-}
-
-// folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
-int Graphics::MaterialSemantic::GetId()
-{
-    return id;
 }
 
 // folded in the exe with Stub::GetAddress_0x4 (0x006EF100)

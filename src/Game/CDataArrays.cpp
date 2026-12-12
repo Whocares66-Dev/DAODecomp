@@ -328,13 +328,13 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, u
 
 // From src/Resources/0x00A5A960_Gff4_BlockRef_SetListElementVector4.cpp
 // FUNCTION: 0x00A5A960
-void Gff4::BlockRef::SetListElementVector4(unsigned int index, const float *vec4)
+void Gff4::BlockRef::SetListElementVector4(unsigned int index, const Math::PointUA4f *vec4)
 {
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = GetElementSize(*this);
-        child->WriteVector4At(size * index + 4, vec4);
+        child->WriteVector4At(size * index + 4, &vec4->x);
     }
 }
 
@@ -420,7 +420,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
             unsigned n = quaternionValues ? quaternionValues->size : 0;
             temporary.quaternions.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
-                temporary.quaternions.SetListElementVector4(i, &(*quaternionValues)[i].x);
+                temporary.quaternions.SetListElementVector4(i, &(*quaternionValues)[i]);
         }
         block->GetStructFieldRef(&temporary.vectors, Gff4::FieldId::SavegameDataarrayVector);
         GraphicsStructures::Array<Vector3f> *vectorValues = vectors;

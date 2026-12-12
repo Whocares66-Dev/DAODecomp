@@ -445,7 +445,7 @@ SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned 
 }
 
 // FUNCTION: 0x00845820
-SSP TexManager::TextureManager::LoadTGA(const void *data, TexturePtr *existing, int flags)
+SSP TexManager::TextureManager::LoadTGA(const void *data, const TexturePtr *existing, int flags)
 {
     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *driver = manager->GetCurrentDriver();
@@ -463,7 +463,7 @@ SSP TexManager::TextureManager::LoadTGA(const void *data, TexturePtr *existing, 
 }
 
 // FUNCTION: 0x00845910
-SSP TexManager::TextureManager::LoadWithD3DX(const void *data, unsigned int size, TexturePtr *existing, int flags)
+SSP TexManager::TextureManager::LoadWithD3DX(const void *data, unsigned int size, const TexturePtr *existing, int flags)
 {
     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *driver = manager->GetCurrentDriver();
@@ -736,7 +736,7 @@ SSP TexManager::TextureManager::CreateTexture(const ECBase::ECString &name, int 
 }
 
 // FUNCTION: 0x008465E0
-void TexManager::TextureManager::AssignDefaultTexture(TexturePtr &texture)
+void TexManager::TextureManager::AssignDefaultTexture(const TexturePtr &texture)
 {
     if (defaultTexture.target == 0)
     {
@@ -842,7 +842,8 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
 // FUNCTION: 0x00846B90
 TexManager::TextureManager::TexturePtr TexManager::TextureManager::LoadTextureResource(const ECBase::ECString &name,
                                                                                        Resources *resource,
-                                                                                       TexturePtr *existing, int flag)
+                                                                                       const TexturePtr *existing,
+                                                                                       int flag)
 {
     TexturePtr result(0);
     ECBase::ECString path;
@@ -924,7 +925,7 @@ void TexManager::TextureManager::ReloadTextures(bool all)
     }
     for (; entry.valid; textures.Next(entry))
     {
-        TexturePtr &texture = const_cast<TexturePtr &>(textures.Value(entry));
+        const TexturePtr &texture = textures.Value(entry);
         if (texture.target &&
             (!all || (texture.Get()->GetNativeTexture() && !texture.Get()->GetNativeTexture()->HasDeviceTexture())))
         {

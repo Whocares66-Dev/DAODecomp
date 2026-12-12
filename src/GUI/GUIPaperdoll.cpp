@@ -3575,3 +3575,6 @@ unsigned int GUI::GUIPaperdoll::GetEyeShapeCount()
 }
 
 float GUI::GUIPaperdoll::s_cameraBlendExtraSeconds;
+
+// FUNCTION: 0x00AD35F0 `dynamic initializer for 'ECBase::ECDynArray<std::pair<ECBase::ECString,unsigned int>>::s_default''
+// FUNCTION: 0x00AD8920 `dynamic atexit destructor for 'ECBase::ECDynArray<std::pair<ECBase::ECString,unsigned int>>::s_default''

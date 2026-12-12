@@ -233,3 +233,5 @@ GUI::GUIPopupLayer::GUIPopupLayer()
     AddNamedMember(L"ItemStack", &itemStack);
     MessageFactoryRegistry::Get()->RegisterText<ScriptDialogResultMessage>(L"ScriptDialogResultMessage");
 }
+
+// FUNCTION: 0x00AD7470 `ScriptDialogResultMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

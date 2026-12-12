@@ -9190,7 +9190,7 @@ int ScriptCommand::GETFOLLOWPARTYLEADER(int, int)
     CCPlayer *player = g_clientExoApp->player;
     if (player != 0 && player->party != 0)
     {
-        result = player->party->ForScript_GetFollowPartyLeader(obj) & 0xff;
+        result = player->party->ForScript_GetFollowPartyLeader(obj);
     }
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -19396,6 +19396,11 @@ MapWithDescriptor DAT_00c34a58((LocString()));
 // FUNCTION: 0x00AD0D20 `dynamic initializer for 'DAT_00c349e8''
 // FUNCTION: 0x00AD0D50 `dynamic initializer for 'DAT_00c34a20''
 // FUNCTION: 0x00AD0D80 `dynamic initializer for 'DAT_00c34a58''
+// FUNCTION: 0x00AD6D90 `AutoLevelUpMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6DA0 `OpenStoreMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6DB0 `ShowPartyPickerMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6DC0 `DisplayFloatyMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6DD0 `TakeScreenshotMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD6E20 `dynamic atexit destructor for 'DAT_00c349b0''
 // FUNCTION: 0x00AD6E30 `dynamic atexit destructor for 'DAT_00c349e8''
 // FUNCTION: 0x00AD6E40 `dynamic atexit destructor for 'DAT_00c34a20''

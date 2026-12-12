@@ -56,6 +56,18 @@ void Graphics::MaterialPixelShader::ApplyParameters(void *visitor)
     }
 }
 
+// Folded with MaterialVertexShader::GetMemoryFootprint at 0x004FD110.
+void Graphics::MaterialPixelShader::GetMemoryFootprint(int *total, int *video)
+{
+    *total = 0;
+    *video = 0;
+    *total += GetListByteSize() + sizeof(MaterialPixelShader);
+    unsigned int t = *total + name.size() * 2;
+    *total = t;
+    *total = byteSize + t;
+    *video += byteSize;
+}
+
 namespace Graphics
 {
 // FUNCTION: 0x004FCCE0

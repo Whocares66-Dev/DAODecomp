@@ -410,7 +410,7 @@ CAppearance::CAppearance(const CAppearance &src)
       tattooTint(src.tattooTint), hairColor(src.hairColor), eyesColor(src.eyesColor), f40(src.f40), gender(src.gender),
       dw54(src.dw54), appearanceType(src.appearanceType), originalAppearanceType(src.originalAppearanceType),
       loaded(src.loaded), decapitated(src.decapitated), helmetFullFace(src.helmetFullFace), radius(src.radius),
-      height(src.height), sizeExtent(src.sizeExtent), tintBlock(src.tintBlock), field0x128(src.field0x128),
+      height(src.height), sizeExtent(src.sizeExtent), eyeTint(src.eyeTint), hasEyeTint(src.hasEyeTint),
       headMorphName((CopyPartState(*this, src), src.headMorphName)), morphRef(src.morphRef)
 {
 }

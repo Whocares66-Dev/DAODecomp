@@ -308,9 +308,6 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
     return node;
 }
 
-VertexElement *GroupVertexElementsByStream(VertexElement *, unsigned);
-unsigned GetVertexStride(VertexElement *);
-
 // FUNCTION: 0x0057D430
 void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics::RenderStream *indexBuffer,
                                                  Graphics::RenderStream *vertexBuffer)

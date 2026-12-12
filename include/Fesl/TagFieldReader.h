@@ -24,24 +24,24 @@ class TagFieldReader : public Serializable
         count = 0;
     }
 
-    virtual ~TagFieldReader();      // scalar deleting 0x004224B0
+    virtual ~TagFieldReader();                    // scalar deleting 0x004224B0
     virtual int Serialize(TagArchive *archive);   // 0x0041CF20
     virtual int Deserialize(TagArchive *archive); // 0x0041D080
     virtual bool vf0C() const;
     virtual unsigned GetCount() const;
     virtual unsigned vf14() const;
-    virtual unsigned FUN_0041D1C0() const; // 0x0041D1C0
-    virtual unsigned vf1C() const;
-    virtual void GetStringField(const char *key, char *out,
-                                int size);                        // 0x00425DA0
-    virtual int FUN_0041D1D0(const char *key, const char *value); // 0x0041D1D0
-    virtual void FUN_00425DC0(const char *key, char fallback);    // 0x00425DC0
+    virtual unsigned GetKeyBufferSize() const; // 0x0041D1C0
+    virtual unsigned GetValueBufferSize() const;
+    virtual bool GetStringField(const char *key, char *out,
+                                int size);                          // 0x00425DA0
+    virtual int SetStringField(const char *key, const char *value); // 0x0041D1D0
+    virtual bool GetBoolField(const char *key, char fallback);      // 0x00425DC0
     virtual int vf2C(const char *key, char value);
-    virtual int FUN_00425DE0(const char *key, int fallback); // 0x00425DE0
+    virtual int GetIntField(const char *key, int fallback); // 0x00425DE0
     virtual int vf34(const char *key, int value);
-    virtual __int64 vf38(const char *key, __int64 fallback);     // 0x0042B920
+    virtual __int64 GetInt64Field(const char *key, __int64 fallback); // 0x0042B920
     virtual int FUN_0041D1E0(int first, int second, int third);  // 0x0041D1E0
-    virtual float FUN_00425E50(const char *key, float fallback); // 0x00425E50
+    virtual float GetFloatField(const char *key, float fallback); // 0x00425E50
     virtual int vf44(int first, int second, int third);
     virtual const char *GetPrefix() const; // 0x0041D2B0
     virtual bool ReadNextField(const char **input, char *output,
@@ -53,9 +53,9 @@ class TagFieldReader : public Serializable
 
     void Init(TxnPacket *fields, const char *prefix,
               const char *suffix); // 0x0041D200
-    bool FUN_00422500(const char *key, char *out, int size,
-                      bool raw);                                 // 0x00422500
-    bool FUN_004225A0(const char *key, char fallback, char raw); // 0x004225A0
+    bool ReadStringField(const char *key, char *out, int size,
+                         bool raw);                               // 0x00422500
+    bool ReadBoolField(const char *key, char fallback, bool raw); // 0x004225A0
 
     // The scalar deleting destructor (0x004224B0) frees through the FESL allocator.
     static __forceinline void operator delete(void *memory)
@@ -69,10 +69,10 @@ class TagFieldReader : public Serializable
     }
 
   private:
-    unsigned count;
-    char suffix[32];
-    char prefix[32];
-    TxnPacket *owner;
+    unsigned count;   // +0x04
+    char suffix[32];  // +0x08
+    char prefix[32];  // +0x28
+    TxnPacket *owner; // +0x48
 };
 
 } // namespace Fesl

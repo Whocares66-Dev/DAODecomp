@@ -1,16 +1,9 @@
-// The original translation unit of the object 0x00A37E40..0x00A38550 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/CorePCH.h"
 #include "PooledList.h"
-#include "GUI/FloatyPool.h"
-#include "PooledListNodePool.h"
-#include "ECBase/ECDynArray.h"
-#include "Gff4/FlatFile.h"
+#include "ChunkPool.h"
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
+template __declspec(noinline) void std::vector<PooledListNode *>::resize(size_type);
 
-// From src/Core/0x00A37E40_PooledList_GetNodeValue.cpp
 // FUNCTION: 0x00A37E40
 void *PooledList::GetNodeValue(Node *node)
 {
@@ -21,7 +14,6 @@ void *PooledList::GetNodeValue(Node *node)
     return node->value;
 }
 
-// From src/Core/0x00A37E60_PooledList_StepForward.cpp
 // FUNCTION: 0x00A37E60
 void *PooledList::StepForward(Node **iterator)
 {
@@ -40,7 +32,6 @@ void *PooledList::StepForward(Node **iterator)
     return next->value;
 }
 
-// From src/Core/0x00A37E80_PooledList_StepBack.cpp
 // FUNCTION: 0x00A37E80
 void *PooledList::StepBack(Node **iterator)
 {
@@ -58,43 +49,11 @@ void *PooledList::StepBack(Node **iterator)
 }
 
 // FUNCTION: 0x00A37EB0 ECBase::ECDynArray<PooledListNode *>::At
-template PooledListNode **ECBase::ECDynArray<PooledListNode *>::At(unsigned int);
 
-// From src/Core/0x00A37EE0_PooledListNodePool_FreeNode.cpp
-// FUNCTION: 0x00A37EE0
-void PooledListNodePool::FreeNode(PooledListNode **node)
-{
-    Multithreading::ScopedLock sl(&lock, false);
-    sl.Lock(-1);
-    unsigned int idx = freeList.IndexOf(*node);
-    if (idx == 0xffffffff)
-        return;
-    if (idx >= unk20)
-        return;
-    PooledListNode *n = *node;
-    n->value = 0;
-    --unk20;
-    freeList[idx] = freeList[unk20];
-    freeList[unk20] = *node;
-    *node = 0;
-}
+// FUNCTION: 0x00A37EE0 ChunkPool<PooledListNode>::Release
 
-// FUNCTION: 0x00A38000
-void PooledListNodePool::FreeAll()
-{
-    unsigned int i = 0;
-    if (unk20 > 0)
-    {
-        do
-        {
-            FreeNode(&freeList[i]);
-            ++i;
-        } while (i < unk20);
-    }
-    unk20 = 0;
-}
+// FUNCTION: 0x00A38000 ChunkPool<PooledListNode>::ReleaseAll
 
-// From src/Core/0x00A38050_PooledList_Clear.cpp
 // FUNCTION: 0x00A38050
 void PooledList::Clear()
 {
@@ -103,11 +62,10 @@ void PooledList::Clear()
     {
         Node *node = p;
         p = node->next;
-        s_nodePool.FreeNode(&node);
+        s_nodePool.Release(&node);
     }
 }
 
-// From src/Core/0x00A38080_PooledList_RemoveNode.cpp
 // FUNCTION: 0x00A38080
 void *PooledList::RemoveNode(Node *node)
 {
@@ -135,12 +93,11 @@ void *PooledList::RemoveNode(Node *node)
     {
         head = node->next;
     }
-    s_nodePool.FreeNode(&removed);
+    s_nodePool.Release(&removed);
     count = count - 1;
     return result;
 }
 
-// From src/Core/0x00A380E0_PooledList_PopFront.cpp
 // FUNCTION: 0x00A380E0
 void *PooledList::PopFront()
 {
@@ -161,112 +118,25 @@ void *PooledList::PopFront()
     {
         next->prev = 0;
     }
-    s_nodePool.FreeNode(&freed);
+    s_nodePool.Release(&freed);
     count = count - 1;
     return value;
 }
 
-// From src/Core/0x00A38130_PooledListNodePool_PooledListNodePool.cpp
-// FUNCTION: 0x00A38130
-PooledListNodePool::~PooledListNodePool()
-{
-    FreeAll();
-    for (unsigned int i = 0; i < nodes.size(); ++i)
-    {
-        ::operator delete(nodes[i]);
-    }
-}
+// FUNCTION: 0x00A38130 ChunkPool<PooledListNode>::~ChunkPool
 
-// From src/Core/0x00A381E0_PooledListNodePool_Grow.cpp
-// FUNCTION: 0x00A381E0
-bool PooledListNodePool::Grow(unsigned int nodeCount)
-{
-    unsigned int count = nodeCount;
-    if (count <= 1)
-    {
-        count = 1;
-    }
-    PooledListNode *block = (PooledListNode *)::operator new(count * sizeof(PooledListNode));
-    if (block == 0)
-    {
-        return false;
-    }
-    nodes.push_back((block));
-    unsigned int used = freeList.size();
-    freeList.resize(used + count);
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        freeList[used + i] = block + i;
-    }
-    return true;
-}
+// FUNCTION: 0x00A381E0 ChunkPool<PooledListNode>::Grow
 
-// From src/Core/0x00A38290_PooledListNodePool_AllocateSlot.cpp
-// FUNCTION: 0x00A38290
-PooledListNode *PooledListNodePool::AllocateSlot()
-{
-    PooledListNode *result = 0;
-    Multithreading::ScopedLock sl(&lock, false);
-    if (sl.Lock(-1))
-    {
-        unsigned int count = freeList.size();
-        unsigned int idx = unk20;
-        if (idx < count)
-        {
-            unk20 = idx + 1;
-            result = freeList[idx];
-        }
-        else
-        {
-            if (count <= 1)
-            {
-                count = 1;
-            }
-            if (Grow(count))
-            {
-                idx = unk20;
-                unk20 = idx + 1;
-                result = *freeList.At(idx);
-            }
-        }
-        sl.Unlock();
-    }
-    return result;
-}
+// FUNCTION: 0x00A38290 ChunkPool<PooledListNode>::Acquire
 
-// From src/Core/0x00A38380_PooledListNodePool_PooledListNodePool.cpp
-// FUNCTION: 0x00A38380
-PooledListNodePool::PooledListNodePool(unsigned int initialNodes) : nodes(0), freeList(0), unk20(0), lock(false, 0)
-{
-    if (initialNodes > 0)
-    {
-        Grow(initialNodes);
-    }
-}
+// FUNCTION: 0x00A38380 ChunkPool<PooledListNode>::ChunkPool
 
-// From src/Core/0x00A38410_PooledListNodePool_AllocateNode.cpp
-// FUNCTION: 0x00A38410
-PooledListNode *PooledListNodePool::AllocateNode()
-{
-    PooledListNode *p = AllocateSlot();
-    if (p != 0)
-    {
-        p->value = 0;
-        p->next = 0;
-        p->prev = 0;
-    }
-    return p;
-}
+// FUNCTION: 0x00A38410 ChunkPool<PooledListNode>::AcquireAndInit
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-template __declspec(noinline) void std::vector<PooledListNode *>::resize(size_type);
-
-// From src/Core/0x00A38430_PooledList_PushFront.cpp
 // FUNCTION: 0x00A38430
 void PooledList::PushFront(void *value)
 {
-    Node *node = s_nodePool.AllocateNode();
+    Node *node = s_nodePool.AcquireAndInit();
     node->next = head;
     node->prev = 0;
     if (head != 0)
@@ -282,27 +152,25 @@ void PooledList::PushFront(void *value)
     count++;
 }
 
-// From src/Core/0x00A38470_PooledList_PushBack.cpp
 // FUNCTION: 0x00A38470
 void PooledList::PushBack(void *value)
 {
-    Node *n = s_nodePool.AllocateNode();
-    n->prev = unk4;
+    Node *n = s_nodePool.AcquireAndInit();
+    n->prev = tail;
     n->next = 0;
-    if (unk4 != 0)
+    if (tail != 0)
     {
-        unk4->next = n;
+        tail->next = n;
     }
-    unk4 = n;
+    tail = n;
     n->value = value;
-    if (unk0 == 0)
+    if (head == 0)
     {
-        unk0 = n;
+        head = n;
     }
     count++;
 }
 
-// From src/Core/0x00A384B0_PooledList_InsertAfter.cpp
 // FUNCTION: 0x00A384B0
 PooledList::Node *PooledList::InsertAfter(void *value, Node *afterNode)
 {
@@ -310,7 +178,7 @@ PooledList::Node *PooledList::InsertAfter(void *value, Node *afterNode)
     {
         return 0;
     }
-    Node *node = s_nodePool.AllocateNode();
+    Node *node = s_nodePool.AcquireAndInit();
     node->next = afterNode->next;
     if (afterNode->next != 0)
     {
@@ -331,7 +199,6 @@ PooledList::Node *PooledList::InsertAfter(void *value, Node *afterNode)
     return node;
 }
 
-// From src/Core/0x00A38500_PooledList_InsertBefore.cpp
 // FUNCTION: 0x00A38500
 PooledList::Node *PooledList::InsertBefore(void *value, Node *beforeNode)
 {
@@ -339,7 +206,7 @@ PooledList::Node *PooledList::InsertBefore(void *value, Node *beforeNode)
     {
         return 0;
     }
-    Node *node = PooledList::s_nodePool.AllocateNode();
+    Node *node = PooledList::s_nodePool.AcquireAndInit();
     node->next = beforeNode;
     node->prev = beforeNode->prev;
     if (beforeNode->prev != 0)
@@ -360,4 +227,6 @@ PooledList::Node *PooledList::InsertBefore(void *value, Node *beforeNode)
     return node;
 }
 
-PooledListNodePool PooledList::s_nodePool(32);
+// FUNCTION: 0x00AD4860 `dynamic initializer for 'PooledList::s_nodePool''
+// FUNCTION: 0x00AD9370 `dynamic atexit destructor for 'PooledList::s_nodePool''
+ChunkPool<PooledListNode> PooledList::s_nodePool(32);

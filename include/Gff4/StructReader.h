@@ -128,6 +128,7 @@ class StructReader
         char *data;
         unsigned int offset;
 
+        bool IsValid() const;                                  // 0x00587D30
         ECBase::ECString GetElement(unsigned int index) const; // 0x0058C970
 
         // The list is a count word followed by its entries

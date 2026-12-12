@@ -7,9 +7,9 @@
 #include "LoadModuleResourcesTask.h"
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Mutex.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
-#include "Gff4/ListReader.h"
 #include "RIMTreeManager.h"
 #include "CClientExoApp.h"
 #include "ECResMan/ResMan.h"
@@ -35,13 +35,9 @@ extern CTlkTable *g_tlkTable;
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline unsigned ImageListCount(Gff4::ListReader &l)
+static inline unsigned ImageListCount(const Gff4::StructReader::ListPointer &list)
 {
-    if (l.base != 0 && l.fieldBase != -1)
-    {
-        return *(unsigned *)((char *)l.base + l.fieldBase);
-    }
-    return 0;
+    return list.data && list.offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset) : 0;
 }
 
 static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
@@ -355,16 +351,13 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                 Gff4::ImageView view(res.Data(), size);
                 if (view.IsValid())
                 {
-                    union {
-                        Gff4::StructReader::ListPointer pointer;
-                        unsigned int words[2];
-                    } listStorage;
-                    Gff4::ListReader &list = *reinterpret_cast<Gff4::ListReader *>(&listStorage);
+                    Gff4::StructReader::ListPointer list;
                     {
                         Gff4::StructReader root;
-                        view.GetRootStructReader(&root)->GetListReaderById(&listStorage.pointer, 0x42E4);
+                        view.GetRootStructReader(&root)->GetListReaderById(&list,
+                                                                           Gff4::FieldId::CampaignCIFPackagesList);
                     }
-                    if ((unsigned char)list.IsValid())
+                    if (list.IsValid())
                     {
                         int quality = 2;
                         if (g_ClientOptions != 0)
@@ -374,11 +367,11 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                         ECBase::ECString texturesFolder;
                         ECBase::ECString patchTexturesFolder;
                         BuildTextureFolders(quality, texturesFolder, patchTexturesFolder);
-                        unsigned int listBase = listStorage.words[0];
-                        int fb = (int)listStorage.words[1];
+                        const Gff4::StructReader::ListPointer packages = list;
                         for (unsigned i = 0; i < ImageListCount(list); i++)
                         {
-                            ECBase::ECString pkg(Gff4::ReadStringPtrAt(list.base, fb + 4 + i * 4));
+                            ECBase::ECString pkg(
+                                Gff4::ReadStringPtrAt(list.data, packages.offset + (i + 1) * sizeof(unsigned int)));
                             packageNames.push_back(pkg);
                             ECResMan::Manager()->AddSource(&g_clientExoApp->BuildPackageFolder(pkg, L"CAMP_DATA"), true,
                                                            70006 + i * 100, 0, 0, 0, 0);

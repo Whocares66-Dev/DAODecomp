@@ -23,6 +23,7 @@ namespace Animation
 
 class AnimationTree;
 class ModelAnimation;
+struct TrackCursor;
 // the node vector Object::BuildClipLists 0x0054D4B0 passes to both
 // CollectActiveClips and AppendCachedRoot is Object::blendNodes
 typedef BlendNode BlendTreeNode;
@@ -65,7 +66,7 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual ~ModelAnimationTree();                           // slot 0
     virtual void GetMemoryFootprint(int *bytes, int *other); // slot 1, 0x00814160
     virtual Multithreading::SynchSafePointer<AnimationTree> GetTreeHandle(); // slot 2, 0x00814FD0
-    virtual void *GetEntry(const wchar_t *name);                      // slot 3, 0x00814080
+    virtual Entry *GetEntry(const wchar_t *name);                            // slot 3, 0x00814080
     virtual bool SetWeight(const wchar_t *node, float target,
                            float blend); // slot 4, 0x00813740
     virtual bool SetWeightEased(const wchar_t *name, float target,
@@ -93,8 +94,8 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual bool GetClipNames(ECBase::ECDynArray<const wchar_t *> *out);                     // slot 23, 0x00813D10
     virtual unsigned char GetNodesWithClips(ECBase::ECDynArray<const wchar_t *> *outVector); // slot 24, 0x00813CF0
     virtual void GetNodeNames(ECBase::ECDynArray<const wchar_t *> *outVector);               // slot 25, 0x00813D30
-    virtual bool BindClip(void *clipHandle, ECBase::ECDynArray<GraphicsStructures::ExportValue> *nodes,
-                          void *out);          // slot 26, 0x00813D50
+    virtual bool BindClip(Entry *entry, ECBase::ECDynArray<GraphicsStructures::ExportValue> *nodes,
+                          TrackCursor *out);   // slot 26, 0x00813D50
     virtual void ClearClipIds();               // slot 27, 0x008140E0
     virtual int FindNode(const wchar_t *nameKey); // slot 28, 0x00813720
     virtual float GetWeight(int index);        // slot 29, 0x00813950

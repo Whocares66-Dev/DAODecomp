@@ -1944,24 +1944,14 @@ const wchar_t *Clip::EventKey::GetString()
 // FUNCTION: 0x007D02C0
 float EC::Cutscene::Curve::GetVertexTime(unsigned int index)
 {
-    float value = 0.0f;
-    int buf1[4];
-    Gff4::TemplateView buf2;
-    Gff4::StructReader *reader = vertices.GetStructElement(buf1, index);
-    Gff4::Field *field = reader->GetTemplateView(&buf2)->FindFieldById(0x14fa);
-    return reader->ReadFloat(field, &value);
+    return Gff4::FloatById(vertices.GetStructElement(index), 0x14fa, 0.0f);
 }
 
 // From src/Conversation/0x007D0310_EC_Cutscene_Curve_GetVertexValue.cpp
 // FUNCTION: 0x007D0310
 float EC::Cutscene::Curve::GetVertexValue(unsigned int index)
 {
-    float value = 0.0f;
-    int buf1[4];
-    Gff4::TemplateView buf2;
-    Gff4::StructReader *reader = vertices.GetStructElement(buf1, index);
-    Gff4::Field *field = reader->GetTemplateView(&buf2)->FindFieldById(0x14fb);
-    return reader->ReadFloat(field, &value);
+    return Gff4::FloatById(vertices.GetStructElement(index), 0x14fb, 0.0f);
 }
 
 // FUNCTION: 0x007D0360
@@ -2832,15 +2822,6 @@ EC::Cutscene::Curve::Curve(Gff4::StructReader *gff4Struct)
 // FUNCTION: 0x007D2440
 float EC::Cutscene::Curve::ValueAt(float time)
 {
-    unsigned char kind;
-    Gff4::StructReader transition[3];
-    Gff4::StructReader secondControl;
-    Gff4::StructReader firstControl;
-    float points[4][2];
-    union {
-        double lo;
-        float value;
-    } scalar;
     if (hasValueOverride != 0)
     {
         return overrideValue;
@@ -2850,12 +2831,12 @@ float EC::Cutscene::Curve::ValueAt(float time)
         return baseValue;
     }
     {
-        if ((scalar.lo = (double)time) <= GetVertexTime(0))
+        if (time <= GetVertexTime(0))
         {
             return GetVertexValue(0);
         }
         int count = (vertices.elements != 0) ? *vertices.elements : 0;
-        if ((scalar.lo = (double)time) >= GetVertexTime(count - 1))
+        if (time >= GetVertexTime(count - 1))
         {
             int last = (vertices.elements != 0) ? *vertices.elements : 0;
             return GetVertexValue(last - 1);
@@ -2864,11 +2845,11 @@ float EC::Cutscene::Curve::ValueAt(float time)
         int i = 1;
         if (GetVertexCount() > 1)
         {
-            scalar.lo = (double)time - 0.0001;
+            const double lowerBound = time - 0.0001;
             do
             {
                 float vt = GetVertexTime(i);
-                if (scalar.lo < vt && vt < (double)time + 0.0001)
+                if (lowerBound < vt && vt < time + 0.0001)
                 {
                     return GetVertexValue(i);
                 }
@@ -2880,41 +2861,51 @@ float EC::Cutscene::Curve::ValueAt(float time)
                 ++i;
             } while (i < GetVertexCount());
         }
-        kind = 0;
-        Gff4::StructReader *s = transitions.GetStructElement(&transition[2], index);
-        Gff4::Field *field = s->GetTemplateView((Gff4::TemplateView *)&secondControl)->FindFieldById(0x1504);
-        unsigned char kind2 = s->ReadByte(field, &kind);
-        switch (kind2)
+        unsigned char defaultKind = 0;
+        Gff4::StructReader transition;
+        Gff4::StructReader *s = transitions.GetStructElement(&transition, index);
+        unsigned char kind;
+        {
+            Gff4::TemplateView view;
+            Gff4::Field *field = s->GetTemplateView(&view)->FindFieldById(0x1504);
+            kind = s->ReadByte(field, &defaultKind);
+        }
+        switch (kind)
         {
         case 0: {
-            firstControl.StructReader::StructReader(
-                transitions.GetStructElement(&transition[1], index)->ReadStructById(0x1505));
-            secondControl.StructReader::StructReader(
-                transitions.GetStructElement(&transition[0], index)->ReadStructById(0x1506));
+            Gff4::StructReader firstControl = transitions.GetStructElement(index).ReadStructById(0x1505);
+            Gff4::StructReader secondControl = transitions.GetStructElement(index).ReadStructById(0x1506);
+            float points[4][2];
             points[0][0] = GetVertexTime(index);
             points[0][1] = GetVertexValue(index);
-            scalar.value = 0.0f;
-            points[1][0] = firstControl.ReadFloatById(0x14fa, &scalar.value);
-            scalar.value = 0.0f;
-            points[1][1] = firstControl.ReadFloatById(0x14fb, &scalar.value);
-            scalar.value = 0.0f;
-            points[2][0] = secondControl.ReadFloatById(0x14fa, &scalar.value);
-            scalar.value = 0.0f;
-            points[2][1] = secondControl.ReadFloatById(0x14fb, &scalar.value);
+            {
+                float fallback = 0.0f;
+                points[1][0] = firstControl.ReadFloatById(0x14fa, &fallback);
+            }
+            {
+                float fallback = 0.0f;
+                points[1][1] = firstControl.ReadFloatById(0x14fb, &fallback);
+            }
+            {
+                float fallback = 0.0f;
+                points[2][0] = secondControl.ReadFloatById(0x14fa, &fallback);
+            }
+            {
+                float fallback = 0.0f;
+                points[2][1] = secondControl.ReadFloatById(0x14fb, &fallback);
+            }
             points[3][0] = GetVertexTime(index + 1);
             points[3][1] = GetVertexValue(index + 1);
             return Bezier::ValueAt(points, time);
         }
         case 1: {
-            float t0v = GetVertexTime(index);
+            float t0 = GetVertexTime(index);
             float v0 = GetVertexValue(index);
-            scalar.value = GetVertexTime(index + 1);
+            float t1 = GetVertexTime(index + 1);
             float v1 = GetVertexValue(index + 1);
-            double delta = (double)v1 - v0;
-            volatile float &fraction = scalar.value;
-            fraction = (time - t0v) / (scalar.value - t0v);
-            scalar.value = (float)(v0 + fraction * delta);
-            return scalar.value;
+            double delta = static_cast<double>(v1) - v0;
+            float fraction = (time - t0) / (t1 - t0);
+            return static_cast<float>(v0 + fraction * delta);
         }
         case 2: {
             return GetVertexValue(index);
@@ -2936,17 +2927,12 @@ float EC::Cutscene::Curve::SlopeAt(float t)
         {
             t = GetVertexTime(0);
         }
-        else
+        else if (t >= GetVertexTime(((vertices.elements != 0) ? *vertices.elements : 0) - 1))
         {
-            if (!(t >= GetVertexTime(((vertices.elements != 0) ? *vertices.elements : 0) - 1)))
-            {
-                goto afterStore;
-            }
             t = GetVertexTime(((vertices.elements != 0) ? *vertices.elements : 0) - 1);
         }
-    afterStore:
         unsigned int index = 0;
-        unsigned int i = 1;
+        int i = 1;
         if (GetVertexCount() > 1)
         {
             do
@@ -2958,7 +2944,7 @@ float EC::Cutscene::Curve::SlopeAt(float t)
                     break;
                 }
                 i++;
-            } while ((int)i < GetVertexCount());
+            } while (i < GetVertexCount());
         }
         unsigned int next = index + 1;
         double d = GetVertexTime(next);
@@ -2966,9 +2952,9 @@ float EC::Cutscene::Curve::SlopeAt(float t)
         if (seg <= Math::EPSILON)
             return 0.0f;
         {
-            int kindBuffer[4];
+            Gff4::StructReader transition;
             unsigned char kindDefault = 0;
-            unsigned char k = Gff4::ByteById(*transitions.GetStructElement(kindBuffer, index), 0x1504, kindDefault);
+            unsigned char k = Gff4::ByteById(*transitions.GetStructElement(&transition, index), 0x1504, kindDefault);
             switch (k)
             {
             case 0: {
@@ -3636,7 +3622,7 @@ void EC::Cutscene::Actor::DetachCrust(int hostActorId, int crustActorId)
             b->ClearFlagBits(1);
             crust->crustApplied = 0;
             crust->crustTarget = -1;
-            (&host->crustActorIds)->RemoveValue((unsigned int)crustActorId);
+            host->crustActorIds.RemoveValue(crustActorId);
         }
     }
 }
@@ -3719,7 +3705,7 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal
             static_cast<Renderer::FBFloat32Resource *>(timeResource)->SetValue(tLocal);
             break;
         case 5:
-            static_cast<Renderer::FBFloat32Resource *>(timeResource)->rangeMin = tLocal;
+            static_cast<Renderer::FBEclipseResource *>(timeResource)->value = tLocal;
             break;
         }
     }
@@ -4521,8 +4507,8 @@ void EC::Cutscene::Actor::Action::LoadCurves(Gff4::StructReader *gffStruct)
     Gff4::ListReader list;
     Gff4::TemplateView view;
     reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(0x14b7));
-    curves.resize(list.first ? *list.first : 0);
-    for (unsigned int i = 0; i < (list.first ? *list.first : 0); ++i)
+    curves.resize(Gff4::ListCount(list));
+    for (unsigned int i = 0; i < Gff4::ListCount(list); ++i)
     {
         CurveAt(i) = new Curve(&list.GetStructElement(i));
     }
@@ -5215,48 +5201,52 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
     {
         ParameterSet params((ParameterValue()));
         Gff4::ListReader list = ReadParameters(*reader);
-        for (unsigned i = 0; i < (list.first ? *list.first : 0); ++i)
+        for (unsigned i = 0; i < Gff4::ListCount(list); ++i)
         {
             struct
             {
                 Gff4::TemplateView channel, scalarCurve, value, vectorCurve, name;
             } views;
             Gff4::StructReader item = list.GetStructElement(i);
-            union {
-                const wchar_t *name;
-                float value;
-            } input;
-            input.name = 0;
-            Gff4::Field *field = item.GetTemplateView(&views.name)->FindFieldById(0x1593);
-            ECBase::ECString resourceName(item.ReadStringPtr(field, &input.name));
-            input.value = 0.0f;
-            field = item.GetTemplateView(&views.value)->FindFieldById(0x1594);
-            input.value = item.ReadFloat(field, &input.value);
+            const wchar_t *text;
+            {
+                const wchar_t *fallback = 0;
+                Gff4::Field *field = item.GetTemplateView(&views.name)->FindFieldById(0x1593);
+                text = item.ReadStringPtr(field, &fallback);
+            }
+            ECBase::ECString resourceName(text);
+            float value;
+            {
+                float fallback = 0.0f;
+                Gff4::Field *field = item.GetTemplateView(&views.value)->FindFieldById(0x1594);
+                value = item.ReadFloat(field, &fallback);
+            }
             Renderer::FrameBufferResource *resource = effect->FindResource(&resourceName);
             if (!resource)
                 continue;
+            Gff4::Field *field;
             unsigned char zero;
             switch (resource->kind)
             {
             case 4: {
                 zero = 0;
                 field = item.GetTemplateView(&views.channel)->FindFieldById(0x1596);
-                unsigned char channel = item.ReadByte(field, &zero);
-                if (channel <= 3)
+                signed char channel = item.ReadByte(field, &zero);
+                if (channel >= 0 && channel <= 3)
                 {
                     ParameterValue *__restrict p = &params.parameters[resourceName];
                     p->target = dynamic_cast<Renderer::FBVector4fResource *>(resource);
-                    p->v[static_cast<signed char>(channel)] = input.value;
+                    p->v[channel] = value;
                     zero = 0;
                     field = item.GetTemplateView(&views.vectorCurve)->FindFieldById(0x1595);
-                    p->curve[static_cast<signed char>(channel)] = item.ReadByte(field, &zero);
+                    p->curve[channel] = item.ReadByte(field, &zero);
                 }
                 break;
             }
             case 3: {
                 Key p;
                 p.res = dynamic_cast<Renderer::FBFloat32Resource *>(resource);
-                p.def = input.value;
+                p.def = value;
                 zero = 0;
                 field = item.GetTemplateView(&views.scalarCurve)->FindFieldById(0x1595);
                 p.curve = item.ReadByte(field, &zero);
@@ -6084,7 +6074,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
     }
     {
         Gff4::ListReader curves = ReadList<true>(reader, 0x1393);
-        lodCurves.resize(curves.first ? *curves.first : 0);
+        lodCurves.resize(Gff4::ListCount(curves));
         for (unsigned i = 0; i < (curves.first ? *curves.first : 0); ++i)
             lodCurves[i] = new EC::Cutscene::Curve(&curves.GetStructElement(i));
     }
@@ -6239,7 +6229,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
 }
 
 // FUNCTION: 0x007DEAC0
-void *EC::Cutscene::Actor::AddAction(Gff4::StructReader *reader)
+EC::Cutscene::Actor::Action *EC::Cutscene::Actor::AddAction(Gff4::StructReader *reader)
 {
     Action *action = CreateAction(reader);
     if (action != 0)
@@ -6732,12 +6722,6 @@ static inline void AppendFollowerAnimation(FollowerMap &entries, const ECBase::E
     }
 }
 
-static inline void CopyFollowerLookup(FollowerMap::FindResult &dst, const FollowerMap::FindResult &src)
-{
-    dst.it = src.it;
-    dst.found = src.found;
-}
-
 // FUNCTION: 0x007E2210
 bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEntry)
 {
@@ -6801,7 +6785,7 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEnt
     if (creature)
     {
         FollowerMap::FindResult entry;
-        CopyFollowerLookup(entry, s_followerAniHackEntries.Find(creature->tagText.ToLowerAscii()));
+        entry = s_followerAniHackEntries.Find(creature->tagText.ToLowerAscii());
         if (entry.found)
         {
             *outEntry = &entry.it->second;

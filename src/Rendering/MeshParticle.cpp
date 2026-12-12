@@ -214,15 +214,6 @@ static inline Math::Vector4f CrossSpreadAxis(const Math::Vector4f &velocity, con
     return Math::Vector4f(cross.v);
 }
 
-// RotateAboutAxis writes XYZ into the aligned output and returns that buffer.
-static inline const __m128 &RotateVelocity(Math::Vector4f &out, const Math::Vector4f &velocity,
-                                           const Math::Vector4f &axis, const float &angle)
-{
-    Vector3 *xyz = reinterpret_cast<Vector3 *>(&out);
-    const Vector3 *rotated = Vector3::RotateAboutAxis(xyz, AsVector3(velocity.v), AsVector3(axis.v), angle);
-    return *reinterpret_cast<const __m128 *>(rotated);
-}
-
 // FUNCTION: 0x005ACB00
 void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParameters *parameters,
                                                            const EmitterUpdateContext *__restrict emitter, float dt)
@@ -249,14 +240,14 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
             unsigned int next = NextParticleSeed(seed);
             MeshParticleRandomSeed = next;
             float angle = SignedSpread(next) * parameters->movementSpreadX;
-            speed.v = RotateVelocity(rotated, speed, firstAxis, angle);
+            speed.v = Vector3::RotateAboutAxis(&rotated, &speed, &firstAxis, angle)->v;
         }
         if (parameters->movementSpreadY != 0.0f)
         {
             unsigned int next = NextParticleSeed(MeshParticleRandomSeed);
             MeshParticleRandomSeed = next;
             float angle = SignedSpread(next) * parameters->movementSpreadY;
-            speed.v = RotateVelocity(rotated, speed, secondAxis, angle);
+            speed.v = Vector3::RotateAboutAxis(&rotated, &speed, &secondAxis, angle)->v;
         }
     }
 }

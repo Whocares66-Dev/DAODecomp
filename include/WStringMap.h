@@ -65,6 +65,12 @@ template <class T> class WStringMap
             : it(position), found(succeeded)
         {
         }
+        FindResult &operator=(const FindResult &other)
+        {
+            it = other.it;
+            found = other.found;
+            return *this;
+        }
     };
     void EraseSharedTreeClipCache(FindResult *result); // 0x00A61FC0 for the animation tree cache
     // Erase (0x005B8160 for SoundManager's max-playback groups, ret 4): when the
@@ -96,7 +102,7 @@ template <class T> class WStringMap
         typename Map::const_iterator it;
         bool valid;
     };
-    __forceinline void Begin(Iterator &i)
+    __forceinline void Begin(Iterator &i) const
     {
         if (map.size() != 0)
         {
@@ -108,11 +114,15 @@ template <class T> class WStringMap
             i.valid = false;
         }
     }
+    __forceinline const ECBase::ECString &Key(const Iterator &i) const
+    {
+        return i.valid ? i.it->first : name;
+    }
     __forceinline const T &Value(const Iterator &i) const
     {
         return i.valid ? i.it->second : defaultValue;
     }
-    __forceinline void Next(Iterator &i)
+    __forceinline void Next(Iterator &i) const
     {
         if (i.valid)
         {
@@ -127,43 +137,6 @@ template <class T> class WStringMap
 
   protected:
     WStringMap();
-};
-
-// The image-text lookup copies the node before the checked iterator's owner.
-template <> struct WStringMap<ECBase::ECString>::FindResult
-{
-    typedef WStringMap<ECBase::ECString>::Map::iterator MapIterator;
-
-    class ImageTextLookupIterator : public MapIterator
-    {
-      public:
-        __forceinline ImageTextLookupIterator()
-        {
-        }
-
-        __forceinline ImageTextLookupIterator(const MapIterator &other) : MapIterator(other)
-        {
-        }
-
-        __forceinline ImageTextLookupIterator(const ImageTextLookupIterator &other)
-        {
-            this->_Ptr = other._Mynode();
-            std::_Iterator_base_secure::operator=(other);
-        }
-
-        using MapIterator::operator=;
-    };
-
-    ImageTextLookupIterator it;
-    bool found;
-
-    __forceinline FindResult()
-    {
-    }
-
-    __forceinline FindResult(const ImageTextLookupIterator &position, bool succeeded) : it(position), found(succeeded)
-    {
-    }
 };
 
 // The unsigned-keyed form (formerly UIntMap here) is the engine Map<unsigned

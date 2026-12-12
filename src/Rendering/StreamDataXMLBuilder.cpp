@@ -507,10 +507,8 @@ bool GraphicsStructures::StreamDataXMLBuilder::IsInstanced()
     return isInstanced;
 }
 
-// From
-// src/Rendering/0x005873B0_GraphicsStructures_StreamDataXMLBuilder_SetDword_0x5C.cpp
 // FUNCTION: 0x005873B0
-void GraphicsStructures::StreamDataXMLBuilder::SetDword_0x5C(int value)
+void GraphicsStructures::StreamDataXMLBuilder::SetVertexCount(int value)
 {
     vertexCount = value;
 }

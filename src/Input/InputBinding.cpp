@@ -11,7 +11,7 @@
 
 extern Input *g_input;
 
-// InputMapper.cpp emits the out-of-line list and cursor operations.
+// The list and cursor operations are shared with InputMapper.
 extern template void std::list<unsigned int>::push_back(const unsigned int &);
 
 extern template __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();

@@ -85,11 +85,6 @@ static __forceinline void WriteMorphXmlFloat(WideStringStream *s, float v)
     s->stream << v;
 }
 
-namespace GraphicsStructures
-{
-unsigned int GetVertexStride(VertexElement *);
-} // namespace GraphicsStructures
-
 static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const float &v)
 {
     WriteMorphXmlFloat(s, v);
