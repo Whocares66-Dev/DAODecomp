@@ -26,7 +26,6 @@ template <class T> class Array
     unsigned int capacity; // +0x8
 };
 
-// 0x005728B0 for 16-byte elements, folded with the mutable overload.
 template <class T> const T &Array<T>::operator[](unsigned int index) const
 {
     return data[index];
@@ -111,6 +110,7 @@ template <class T> void Array<T>::PushBack(const T &value)
     *slot = value;
 }
 
+// Vector3f, Math::Point4f and Math::PointUA4f share the same 16-byte stride at 0x005728B0.
 template <class T> T &Array<T>::operator[](unsigned int index)
 {
     return data[index];
@@ -137,10 +137,7 @@ class Splat;
 class SpriteParticle;
 class PhysicsSpriteParticle;
 class MeshParticle;
-} // namespace GraphicsStructures
 
-namespace GraphicsStructures
-{
 // The element types whose members are one out-of-line body each in the exe, defined in their own units
 // (Rendering/Array.cpp, ConstructMorphMergeObjectTask.cpp, ObjectNodeEmitterSprite.cpp).
 template <> void Array<Vector3>::SetCapacity(unsigned int n);
@@ -150,10 +147,6 @@ template <> void Array<Splat>::SetSize(unsigned int n);
 template <> Array<Vector3f>::Array(unsigned int n);
 template <> void Array<Vector3f>::SetSize(unsigned int n);
 template <> void Array<Math::Point4f>::SetCapacity(unsigned int n);
-template <> Array<Math::Point4f>::Array(unsigned int n);
-template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n);
 template <> void Array<SpriteParticle>::SetCapacity(unsigned int n);
-template <> void Array<SpriteParticle>::SetSize(unsigned int n);
 template <> void Array<PhysicsSpriteParticle>::SetCapacity(unsigned int n);
-template <> void Array<PhysicsSpriteParticle>::SetSize(unsigned int n);
 } // namespace GraphicsStructures

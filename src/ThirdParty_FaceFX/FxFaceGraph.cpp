@@ -3,6 +3,7 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include "OC3Ent/Face/FxLinkFn.h"
 #include <new>
@@ -35,8 +36,6 @@ template <class T> FxArray<T>::FxArray(const FxArray &source)
         AppendCopy(*this, source.data[count]);
 }
 
-template FxArray<FxFaceGraphNode *>::FxArray(const FxArray &);
-
 extern FxClass *g_fxObjectClass;
 
 FxClass *g_fxFaceGraphClass;
@@ -49,6 +48,7 @@ int FxFaceGraph::FindNodeTypeIndex(FxClass *key)
 
 // FUNCTION: 0x00A156C0 OC3Ent::Face::FxArray<unsigned int>::FxArray
 template FxArray<unsigned int>::FxArray(const FxArray &);
+template FxArray<FxFaceGraphNode *>::FxArray(const FxArray &);
 
 // FUNCTION: 0x00A15730 OC3Ent::Face::FxFaceGraphNodeGroup::~FxFaceGraphNodeGroup
 
@@ -132,13 +132,8 @@ template <> inline FxArray<FxFaceGraphNodeGroup>::~FxArray()
 // FUNCTION: 0x00A159B0
 template <> FxArchive &FxArray<FxFaceGraphNode *>::Serialize(FxArchive &archive)
 {
-    if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
-    {
-        unsigned short version = 0;
-        archive << version;
-    }
-    unsigned length = count;
-    archive << length;
+    unsigned int length;
+    SerializeArrayLength(archive, count, length);
     if (archive.IsSaving())
     {
         for (unsigned i = 0; i < length; ++i)

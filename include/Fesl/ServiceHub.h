@@ -6,6 +6,11 @@ namespace Fesl
 {
 
 class AccountService;
+class AchievementManager;
+class RankingService;
+class TelemetryManagerImpl;
+class TxnService;
+class UserManager;
 class TitleParametersImpl;
 struct DomainPartition;
 
@@ -22,10 +27,10 @@ class ServiceHub
     virtual AccountService *GetService0() = 0;
     virtual void *GetService8() = 0;
     virtual void *GetService5() = 0;
-    virtual void *GetService10() = 0;
+    virtual TxnService *GetService10() = 0;
     virtual void *GetService11() = 0;
     virtual void *GetService4() = 0;
-    virtual void *GetService16() = 0;
+    virtual RankingService *GetService16() = 0;
     virtual void *GetService17() = 0;
     virtual void *GetService9() = 0;
     virtual void *GetService18() = 0;
@@ -33,10 +38,10 @@ class ServiceHub
     virtual void *GetManager3() = 0;
     virtual void *GetManager4() = 0;
     virtual void *GetManager6() = 0;
-    virtual void *GetManager0() = 0;
-    virtual void *GetManager7() = 0;
+    virtual AchievementManager *GetManager0() = 0;
+    virtual TelemetryManagerImpl *GetManager7() = 0;
     virtual void *GetManager1() = 0;
-    virtual void *GetManager5() = 0;
+    virtual UserManager *GetManager5() = 0;
     virtual void *GetManager8() = 0;
     virtual void *GetManager2() = 0;
     virtual DomainPartition *vf54() = 0;

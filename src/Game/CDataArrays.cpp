@@ -82,7 +82,7 @@ Math::Vector4f *CDataArrays::GetVector(unsigned int index)
     return reinterpret_cast<Math::Vector4f *>(const_cast<Vector3f *>(&Vector3f::Zero()));
 }
 
-// FUNCTION: 0x00A59F60 GraphicsStructures::Array<Vector3f>::Array
+// FUNCTION: 0x00A59F60 GraphicsStructures::Array<Vector3f>::Array(const GraphicsStructures::Array<Vector3f> &)
 
 // FUNCTION: 0x00A59F80 GraphicsStructures::Array<Math::PointUA4f>::~Array
 
@@ -275,8 +275,7 @@ int CDataArrays::Equals(const CDataArrays *other)
     {
         for (unsigned int i = 0; i < vectors->size; ++i)
         {
-            if (Vector3::NotEquals(reinterpret_cast<Vector3 *>(&(*other->vectors)[i]),
-                                   reinterpret_cast<Vector3 *>(&(*vectors)[i])))
+            if (Vector3::NotEquals(&(*other->vectors)[i], &(*vectors)[i]))
                 return false;
         }
     }

@@ -59,7 +59,7 @@ void GameModeDead::Enter()
         ECBase::ECString::Format(&text, L"%hs/%.2f/%.2f/%.2f",
                                  g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), (double)x,
                                  (double)y, (double)z);
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43505444, &text, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43505444, text, 0);
     }
     GameMode::Enter();
     cameraRig->SetCollisionMode(0, true);

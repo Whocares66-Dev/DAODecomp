@@ -90,7 +90,7 @@ static inline AbilityInstance *ResolveAbilityInstance(const SmartData::TokenPath
 }
 
 // FUNCTION: 0x00713F00
-void GuiExternal::IgnoreItemRequirements(GuiMovie *movie, const GFxValue *args, int flag)
+void GuiExternal::IgnoreItemRequirements(GuiMovie *movie, const GFxValue *args, unsigned int flag)
 {
     if (flag == 1)
     {
@@ -108,7 +108,7 @@ void GuiExternal::IgnoreItemRequirements(GuiMovie *movie, const GFxValue *args, 
 }
 
 // FUNCTION: 0x00713FE0
-void GuiExternal::CanLevelUpFromCharacterSheet(GuiMovie *movie, const GFxValue *args, int mode)
+void GuiExternal::CanLevelUpFromCharacterSheet(GuiMovie *movie, const GFxValue *args, unsigned int mode)
 {
     if (mode == 1)
     {
@@ -148,7 +148,7 @@ LocString CCItem::GetDescription()
 }
 
 // FUNCTION: 0x007141F0
-void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args)
+void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args, unsigned int)
 {
     CCItem *item = g_clientExoApp->GetItemById((unsigned int)args->GetNumber());
     if (item)
@@ -177,7 +177,7 @@ void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args)
 }
 
 // FUNCTION: 0x00714570
-void GuiExternal::GetAbilityAttributes(GuiMovie *movie, const GFxValue *args)
+void GuiExternal::GetAbilityAttributes(GuiMovie *movie, const GFxValue *args, unsigned int)
 {
     AbilityInstance *instance = ResolveAbilityInstance(SmartData::TokenPath(args->GetString(), '.'));
     if (instance != 0)
@@ -196,7 +196,7 @@ void GuiExternal::GetAbilityAttributes(GuiMovie *movie, const GFxValue *args)
 }
 
 // FUNCTION: 0x00714770
-void GuiFSCommand::ListTacticItems(GuiMovie *param_1, char *param_2)
+void GuiFSCommand::ListTacticItems(GuiMovie *param_1, const char *param_2)
 {
     ECBase::ECDynArray<int> items(0);
     int target = atoi(param_2);
@@ -206,7 +206,7 @@ void GuiFSCommand::ListTacticItems(GuiMovie *param_1, char *param_2)
 }
 
 // FUNCTION: 0x00714860
-void GuiFSCommand::ListTacticTargets(GuiMovie *param_1, char *param_2)
+void GuiFSCommand::ListTacticTargets(GuiMovie *param_1, const char *param_2)
 {
     ECBase::ECDynArray<unsigned int> ids(0);
     ECBase::ECDynArray<unsigned int> objects(0);
@@ -219,7 +219,7 @@ void GuiFSCommand::ListTacticTargets(GuiMovie *param_1, char *param_2)
 }
 
 // FUNCTION: 0x00714A00
-void GuiFSCommand::ListTacticBaseConditions(GuiMovie *param_1, char *param_2)
+void GuiFSCommand::ListTacticBaseConditions(GuiMovie *param_1, const char *param_2)
 {
     ECBase::ECDynArray<unsigned int> items(0);
     int n = atoi(param_2);
@@ -245,7 +245,7 @@ void GuiFSCommand::ListTacticConditions(GuiMovie *movie, const char *text)
 }
 
 // FUNCTION: 0x00714D30
-void GuiFSCommand::ListTacticModalAbilities(GuiMovie *param_1, char *param_2)
+void GuiFSCommand::ListTacticModalAbilities(GuiMovie *param_1, const char *param_2)
 {
     ECBase::ECDynArray<unsigned int> items(0);
     int n = atoi(param_2);
@@ -544,28 +544,25 @@ void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
 // FUNCTION: 0x00716540
 void GuiCommands::RegisterDragonAgeCommands(GuiCommands *commandTable)
 {
-    commandTable->RegisterFSCommand(L"ListTacticTargets", (FSCommandFn)GuiFSCommand::ListTacticTargets);
-    commandTable->RegisterFSCommand(L"ListTacticBaseConditions", (FSCommandFn)GuiFSCommand::ListTacticBaseConditions);
-    commandTable->RegisterFSCommand(L"ListTacticConditions", (FSCommandFn)GuiFSCommand::ListTacticConditions);
-    commandTable->RegisterFSCommand(L"ListTacticActions", (FSCommandFn)GuiFSCommand::ListTacticActions);
-    commandTable->RegisterFSCommand(L"ListTacticAbilities", (FSCommandFn)GuiFSCommand::ListTacticAbilities);
-    commandTable->RegisterFSCommand(L"ListTacticModalAbilities", (FSCommandFn)GuiFSCommand::ListTacticModalAbilities);
-    commandTable->RegisterFSCommand(L"ListTacticItems", (FSCommandFn)GuiFSCommand::ListTacticItems);
-    commandTable->RegisterFSCommand(L"CreatureCanUseItem", (FSCommandFn)GuiFSCommand::CreatureCanUseItem);
-    commandTable->RegisterFSCommand(L"GetItemStat", (FSCommandFn)GuiFSCommand::GetItemStat);
-    commandTable->RegisterFSCommand(L"GetItemRequirements", (FSCommandFn)GuiFSCommand::GetItemRequirements);
-    commandTable->RegisterFSCommand(L"HasAbility", (FSCommandFn)GuiFSCommand::HasAbility);
-    commandTable->RegisterFSCommand(L"FirstPrereqOf", (FSCommandFn)GuiFSCommand::FirstPrereqOf);
-    commandTable->RegisterFSCommand(L"GetObjectNameByID", (FSCommandFn)GuiFSCommand::GetObjectNameByID);
-    commandTable->RegisterFSCommand(L"IsModalAbilityActive", (FSCommandFn)GuiFSCommand::IsModalAbilityActive);
-    commandTable->RegisterFSCommand(L"HasAchievement", (FSCommandFn)GuiFSCommand::HasAchievement);
-    commandTable->RegisterFSCommand(L"HasAbilityPreRequisites", (FSCommandFn)GuiFSCommand::HasAbilityPreRequisites);
-    commandTable->RegisterExternalInterface(L"IgnoreItemRequirements",
-                                            (ExternalInterfaceFn)GuiExternal::IgnoreItemRequirements);
-    commandTable->RegisterExternalInterface(L"CanLevelUpFromCharacterSheet",
-                                            (ExternalInterfaceFn)GuiExternal::CanLevelUpFromCharacterSheet);
-    commandTable->RegisterExternalInterface(L"GetItemAttributes", (ExternalInterfaceFn)GuiExternal::GetItemAttributes);
-    commandTable->RegisterExternalInterface(L"GetAbilityAttributes",
-                                            (ExternalInterfaceFn)GuiExternal::GetAbilityAttributes);
-    commandTable->RegisterExternalInterface(L"GetGender", (ExternalInterfaceFn)GuiExternal::GetGender);
+    commandTable->RegisterFSCommand(L"ListTacticTargets", GuiFSCommand::ListTacticTargets);
+    commandTable->RegisterFSCommand(L"ListTacticBaseConditions", GuiFSCommand::ListTacticBaseConditions);
+    commandTable->RegisterFSCommand(L"ListTacticConditions", GuiFSCommand::ListTacticConditions);
+    commandTable->RegisterFSCommand(L"ListTacticActions", GuiFSCommand::ListTacticActions);
+    commandTable->RegisterFSCommand(L"ListTacticAbilities", GuiFSCommand::ListTacticAbilities);
+    commandTable->RegisterFSCommand(L"ListTacticModalAbilities", GuiFSCommand::ListTacticModalAbilities);
+    commandTable->RegisterFSCommand(L"ListTacticItems", GuiFSCommand::ListTacticItems);
+    commandTable->RegisterFSCommand(L"CreatureCanUseItem", GuiFSCommand::CreatureCanUseItem);
+    commandTable->RegisterFSCommand(L"GetItemStat", GuiFSCommand::GetItemStat);
+    commandTable->RegisterFSCommand(L"GetItemRequirements", GuiFSCommand::GetItemRequirements);
+    commandTable->RegisterFSCommand(L"HasAbility", GuiFSCommand::HasAbility);
+    commandTable->RegisterFSCommand(L"FirstPrereqOf", GuiFSCommand::FirstPrereqOf);
+    commandTable->RegisterFSCommand(L"GetObjectNameByID", GuiFSCommand::GetObjectNameByID);
+    commandTable->RegisterFSCommand(L"IsModalAbilityActive", GuiFSCommand::IsModalAbilityActive);
+    commandTable->RegisterFSCommand(L"HasAchievement", GuiFSCommand::HasAchievement);
+    commandTable->RegisterFSCommand(L"HasAbilityPreRequisites", GuiFSCommand::HasAbilityPreRequisites);
+    commandTable->RegisterExternalInterface(L"IgnoreItemRequirements", GuiExternal::IgnoreItemRequirements);
+    commandTable->RegisterExternalInterface(L"CanLevelUpFromCharacterSheet", GuiExternal::CanLevelUpFromCharacterSheet);
+    commandTable->RegisterExternalInterface(L"GetItemAttributes", GuiExternal::GetItemAttributes);
+    commandTable->RegisterExternalInterface(L"GetAbilityAttributes", GuiExternal::GetAbilityAttributes);
+    commandTable->RegisterExternalInterface(L"GetGender", GuiExternal::GetGender);
 }

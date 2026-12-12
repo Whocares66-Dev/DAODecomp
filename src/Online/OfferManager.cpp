@@ -81,11 +81,6 @@ static inline wchar_t *ClampedCharAt(ECBase::ECString *s, unsigned int i)
 }
 
 // From src/Online/0x00497360_Offer_Offer.cpp
-static inline ECBase::ECString *TelemetryText(const ECBase::ECString &text)
-{
-    return const_cast<ECBase::ECString *>(&text);
-}
-
 // FUNCTION: 0x00497360
 Offer::Offer()
 {
@@ -644,8 +639,7 @@ void OfferManager::Update()
                 offerAlertPending = 0;
                 if (EclipseGame::Get() != 0)
                 {
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504e4f54,
-                                                                                 TelemetryText("offer"), 0);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504e4f54, "offer", 0);
                 }
             }
         }
@@ -674,7 +668,7 @@ void OfferManager::SendAddInTelemetry()
             changed |= missing;
             if (missing && EclipseGame::Get())
             {
-                ECBase::ECString *name = &UncheckedGet(addIns0, i).w38;
+                const ECBase::ECString &name = UncheckedGet(addIns0, i).w38;
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
             }
             ++i;
@@ -1383,7 +1377,7 @@ bool OfferManager::RequestPurchase(ECBase::ECDynArray<int> ids)
         if (EclipseGame::Get())
         {
             ECBase::ECString id(static_cast<long>(ids[i]), 0);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x504F5043, &id, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x504F5043, id, 0);
         }
         if (i != 0)
             products.append(1, L',');

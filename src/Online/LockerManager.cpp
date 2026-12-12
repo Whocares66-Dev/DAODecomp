@@ -1364,7 +1364,7 @@ bool LockerManager::Connect()
         return false;
     }
     if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->GetManager5() != 0 &&
-          static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser() != 0 && FUN_0041E250()->vf54() != 0))
+          FUN_0041E250()->GetManager5()->GetCurrentUser() != 0 && FUN_0041E250()->vf54() != 0))
     {
         GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gs != 0)
@@ -1379,8 +1379,7 @@ bool LockerManager::Connect()
         }
         return false;
     }
-    const char *name = static_cast<Fesl::UserInfo *>(
-        static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())->GetUnk04();
+    const char *name = FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUnk04();
     FUN_0041E250()->vf54()->Format(buf);
     strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(transfer.name24, name, 0x40);

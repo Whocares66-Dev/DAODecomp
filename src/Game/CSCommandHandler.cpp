@@ -36,9 +36,10 @@ extern template Command *ChunkPool<Command>::AcquireAndInit();
 // CCObjectCommandQueue.cpp owns the subaction pool allocation.
 extern template SubAction *ChunkPool<SubAction>::AcquireAndInit();
 
-template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
+extern template std::pair<std::list<SubAction *>::iterator, bool>::pair();
+template __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &);
 template __declspec(noinline) std::list<SubAction *>::size_type std::list<SubAction *>::size() const;
-template __declspec(noinline) std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
+extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 
 extern CRules *g_rules;
 
@@ -2201,11 +2202,6 @@ int CSCommandHandler::MoveToObjectStart(Command *command, CCObject *object)
         }
     }
     return 1;
-}
-
-template <> inline __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &_Val)
-{
-    _Insert(end(), _Val);
 }
 
 // FUNCTION: 0x00747100

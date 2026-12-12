@@ -13,8 +13,6 @@
 
 Messages::ClassInfo GUI::GUIGeneralScoreboard::s_classInfo = {-1, 0};
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
 // From src/GUI/0x0072CDD0_GUI_GeneralScoreboardEntry_GeneralScoreboardEntry.cpp
 // FUNCTION: 0x0072CDD0
 GUI::GeneralScoreboardEntry::GeneralScoreboardEntry()
@@ -39,13 +37,6 @@ GUI::GeneralScoreboardEntry::GeneralScoreboardEntry()
 // FUNCTION: 0x0072D330 SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x0072D360 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> >::GetValue
-
-template <>
-inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> >::InternalStorage(
-    const ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> &initialValue)
-    : value(initialValue)
-{
-}
 
 // FUNCTION: 0x0072D3C0 SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
@@ -108,10 +99,4 @@ SmartData::SmartObject *GUI::GUIGeneralScoreboard::Clone()
 void GUI::GUIGeneralScoreboard::OnShow()
 {
     GUIScene::OnShow();
-}
-
-template <>
-bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
 }

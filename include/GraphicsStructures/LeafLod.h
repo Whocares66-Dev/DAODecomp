@@ -52,4 +52,27 @@ struct LeafLod
     const unsigned char *windMatrices2;
     const LeafCard *cards;
 };
+
+// The D3DDECLTYPE_FLOAT16_4 layouts built by SpeedTreeModel::BuildLeafVertexElements.
+struct LeafCardVertex
+{
+    unsigned short position[4];
+    unsigned short normal[4];
+    unsigned short texture[4];
+    unsigned short dimensions[4];
+    unsigned short angles[4];
+    unsigned short wind[4];
+};
+
+struct LeafMeshVertex
+{
+    unsigned short position[4];
+    unsigned short normal[4];
+    unsigned short tangentFrameX[4];
+    unsigned short tangentFrameY[4];
+    unsigned short tangentFrameZ[4];
+    unsigned short center[4];
+    unsigned short texAndAngle[4];
+    unsigned short wind[4];
+};
 } // namespace GraphicsStructures

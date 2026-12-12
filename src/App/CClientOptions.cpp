@@ -381,7 +381,7 @@ void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *nam
         {
             ECBase::ECString message;
             ECBase::ECString::Format(&message, L"%u/%s", id, current.c_str());
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'HOPN', &message, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'HOPN', message, 0);
         }
     }
 }

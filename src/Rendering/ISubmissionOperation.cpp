@@ -14,6 +14,7 @@
 #include "Renderer/SOFBEffectEventTrigger.h"
 #include "Renderer/SOFBEffectStage.h"
 #include "Renderer/SODistanceSort.h"
+#include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/ISceneInstance.h"
@@ -27,14 +28,6 @@
 #include "Graphics/MaterialTechnique.h"
 #include "SmartData/Attribute.h"
 #include "Renderer/SSFBEffectsEnabled.h"
-
-class EffectName : public ECBase::ECString
-{
-  public:
-    inline EffectName(const wchar_t *s) : ECBase::ECString(s)
-    {
-    }
-};
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -61,8 +54,7 @@ static inline Graphics::MaterialTechnique *GetTechnique(Graphics::MaterialObject
     return material->semantic->GetTechnique();
 }
 
-static inline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *passes,
-                                        Graphics::MaterialPass **&data)
+static inline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *passes, Graphics::MaterialPass **&data)
 {
     data = CheckedData(*passes);
 }
@@ -798,17 +790,17 @@ Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t *effect, wchar_t *stage) : IS
     enabled = false;
     FrameBufferEffects fbe(1);
     wchar_t *s = effect;
-    bool found = s && stage && fbe.LoadAndAdd(&EffectName(s), true) >= 1;
+    bool found = s && stage && fbe.LoadAndAdd(s, true) >= 1;
     if (found)
     {
-        FrameBufferEffect *g = fbe.Find(&EffectName(s));
+        FrameBufferEffect *g = fbe.Find(s);
         if (g)
         {
             FrameBufferEffect *remove = g;
             fbe.effects.RemoveValue(remove);
             eventGroup = g;
             g->BroadcastEvent(0);
-            FrameBufferStage *p = eventGroup->FindStage(EffectName(stage));
+            FrameBufferStage *p = eventGroup->FindStage(stage);
             if (p)
             {
                 eventGroup10 = p;

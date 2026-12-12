@@ -1,6 +1,5 @@
 #include "PCH/ResourcesPCH.h"
 #include "CTlkTable.h"
-#include "dao_vc8_intrin.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/Field.h"
@@ -15,6 +14,7 @@
 #include "RimLoadedMessage.h"
 #include "RimUnloadedMessage.h"
 #include "CClientOptions.h"
+#include <string.h>
 
 Messages::ClassInfo CTlkTable::s_classInfo = {-1, 0};
 
@@ -32,13 +32,6 @@ inline Messages::ClassInfo *CTlkTable::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(Messages::MessageObserver::StaticClassInfo())
 }
-
-template <>
-void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTable::TlkEntry &value, unsigned int index);
-
-template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::RemoveAt(unsigned int index);
-
-typedef std::vector<CTlkTable::TlkEntry> TlkEntries;
 
 // FUNCTION: 0x004E4230
 Messages::ClassInfo *RimLoadedMessage::GetType() const
@@ -129,8 +122,8 @@ const wchar_t *TlkFile::FindString(unsigned int key)
     }
     if (listField != 0)
     {
-        int fieldOffset = listField->offset;
-        int listOffset = *reinterpret_cast<const int *>(root.dataPtr + fieldOffset);
+        int listOffset;
+        memcpy(&listOffset, root.dataPtr + listField->offset, sizeof(listOffset));
         if (listOffset != -1)
         {
             unsigned int elementType = static_cast<unsigned short>(listField->typeWord);
@@ -169,21 +162,14 @@ const wchar_t *TlkFile::FindString(unsigned int key)
     return 0;
 }
 
-// FUNCTION: 0x004E4950
-template <>
-std::vector<CTlkTable::TlkEntry>::pointer std::vector<CTlkTable::TlkEntry>::_Ufill(pointer _Ptr, size_type _Count,
-                                                                                   const CTlkTable::TlkEntry &_Val)
-{
-    _STDEXT unchecked_uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
-    return (_Ptr + _Count);
-}
+// FUNCTION: 0x004E4950 std::vector<CTlkTable::TlkEntry>::_Ufill
 
 // FUNCTION: 0x004E4990
 bool CTlkTable::GetString(unsigned int strref, ECBase::ECString *out, int unused)
 {
     for (unsigned int i = 0; i < entries.size(); ++i)
     {
-        const TlkEntry &e = static_cast<const ECBase::ECDynArray<TlkEntry> &>(entries)[i];
+        const TlkEntry &e = entries[i];
         const wchar_t *pw = e.file->FindString(strref);
         if (pw)
         {
@@ -198,19 +184,14 @@ bool CTlkTable::GetString(unsigned int strref, ECBase::ECString *out, int unused
 // FUNCTION: 0x004E4A50 std::vector<CTlkTable::TlkEntry>::_Tidy
 // FUNCTION: 0x004E4AA0 std::vector<CTlkTable::TlkEntry>::erase
 
-// FUNCTION: 0x004E4B10
-template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::RemoveAt(unsigned int index)
-{
-    if (this->_Myfirst != 0 && index < this->size())
-        this->erase(this->begin() + index, this->begin() + index + 1);
-}
+// FUNCTION: 0x004E4B10 ECBase::ECDynArray<CTlkTable::TlkEntry>::RemoveAt
 
 // FUNCTION: 0x004E4BD0
 bool CTlkTable::UnloadFile(const ECBase::ECString &name)
 {
     for (unsigned index = 0; index < entries.size(); ++index)
     {
-        TlkFile *file = static_cast<const ECBase::ECDynArray<TlkEntry> &>(entries)[index].file;
+        TlkFile *file = entries[index].file;
         if (file && file->fileName == name)
         {
             delete file;
@@ -221,16 +202,12 @@ bool CTlkTable::UnloadFile(const ECBase::ECString &name)
     return true;
 }
 
-template <> ECBase::ECDynArray<CTlkTable::TlkEntry>::~ECDynArray()
-{
-}
-
 // FUNCTION: 0x004E4CA0
 CTlkTable::~CTlkTable()
 {
     for (unsigned i = 0; i < entries.size(); ++i)
     {
-        TlkFile *p = static_cast<const ECBase::ECDynArray<TlkEntry> &>(entries)[i].file;
+        TlkFile *p = entries[i].file;
         if (p != 0)
         {
             delete p;
@@ -247,11 +224,7 @@ inline Messages::ClassInfo *CTlkTable::GetClassInfo()
 // Entry through the secondary Observer base adjusts this by eight bytes.
 // FUNCTION: 0x004E4DD0 [thunk]:CTlkTable::`vector deleting destructor'
 
-// FUNCTION: 0x004E4E10
-template <> void std::vector<CTlkTable::TlkEntry>::clear()
-{
-    erase(begin(), end());
-}
+// FUNCTION: 0x004E4E10 std::vector<CTlkTable::TlkEntry>::clear
 
 // FUNCTION: 0x004E4E50
 bool CTlkTable::HandleMessage(const RimUnloadedMessage &msg)
@@ -263,95 +236,18 @@ bool CTlkTable::HandleMessage(const RimUnloadedMessage &msg)
 
 // FUNCTION: 0x004E5210 CTlkTable::`scalar deleting destructor'
 
-// FUNCTION: 0x004E5230
-template <>
-std::vector<CTlkTable::TlkEntry>::iterator std::vector<CTlkTable::TlkEntry>::insert(iterator _Where,
-                                                                                    const CTlkTable::TlkEntry &_Val)
-{
-    size_type _Off = size() == 0 ? 0 : _Where - begin();
-    _Insert_n(_Where, (size_type)1, _Val);
-    return (begin() + _Off);
-}
+// FUNCTION: 0x004E5230 std::vector<CTlkTable::TlkEntry>::insert
 
-// FUNCTION: 0x004E52E0
-template <> void std::vector<CTlkTable::TlkEntry>::resize(size_type _Newsize, CTlkTable::TlkEntry _Val)
-{
-    if (size() < _Newsize)
-        _Insert_n(end(), _Newsize - size(), _Val);
-    else if (_Newsize < size())
-        erase(begin() + _Newsize, end());
-}
-// FUNCTION: 0x004E5400
-template <>
-std::vector<CTlkTable::TlkEntry> &std::vector<CTlkTable::TlkEntry>::operator=(
-    const std::vector<CTlkTable::TlkEntry> &_Right)
-{
-    if (this != &_Right)
-    {
-        if (_Right.size() == 0)
-            clear();
-        else if (_Right.size() <= size())
-        {
-            pointer _Ptr = _STDEXT unchecked_copy(_Right._Myfirst, _Right._Mylast, _Myfirst);
-            _Destroy(_Ptr, _Mylast);
-            _Mylast = _Myfirst + _Right.size();
-        }
-        else if (_Right.size() <= capacity())
-        {
-            pointer _Ptr = _Right._Myfirst + size();
-            _STDEXT unchecked_copy(_Right._Myfirst, _Ptr, _Myfirst);
-            _Mylast = _Ucopy(_Ptr, _Right._Mylast, _Mylast);
-        }
-        else
-        {
-            if (_Myfirst != 0)
-            {
-                _Destroy(_Myfirst, _Mylast);
-                this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-            }
-            if (_Buy(_Right.size()))
-                _Mylast = _Ucopy(_Right._Myfirst, _Right._Mylast, _Myfirst);
-        }
-    }
-    return (*this);
-}
+// FUNCTION: 0x004E52E0 std::vector<CTlkTable::TlkEntry>::resize
+// FUNCTION: 0x004E5400 std::vector<CTlkTable::TlkEntry>::operator=
 
-// FUNCTION: 0x004E5570
-template <> void std::vector<CTlkTable::TlkEntry>::push_back(const CTlkTable::TlkEntry &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
+// FUNCTION: 0x004E5570 std::vector<CTlkTable::TlkEntry>::push_back
 
-template <> inline std::vector<CTlkTable::TlkEntry>::vector() : _Mybase(), _Myfirst(0), _Mylast(0), _Myend(0)
-{
-}
+// FUNCTION: 0x004E5610 ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(const ECBase::ECDynArray<CTlkTable::TlkEntry> &)
 
-// FUNCTION: 0x004E5610
-template <> ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(const ECDynArray &other)
-{
-    static_cast<std::vector<CTlkTable::TlkEntry> &>(*this).operator=(other);
-}
+// FUNCTION: 0x004E5670 ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(unsigned int)
 
-// FUNCTION: 0x004E5670
-template <> ECBase::ECDynArray<CTlkTable::TlkEntry>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count, CTlkTable::TlkEntry());
-    }
-}
-
-// FUNCTION: 0x004E56E0
-template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTable::TlkEntry &value, unsigned int index)
-{
-    if (this->_Myfirst != 0 && index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
-}
+// FUNCTION: 0x004E56E0 ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt
 
 // FUNCTION: 0x004E5770
 bool CTlkTable::HandleMessage(const RimLoadedMessage &msg)
@@ -419,7 +315,7 @@ void CTlkTable::SetGender(bool female)
 {
     for (unsigned int index = 0; index < entries.size(); ++index)
     {
-        TlkEntry local = static_cast<const ECBase::ECDynArray<TlkEntry> &>(entries)[index];
+        TlkEntry local = entries[index];
         ECBase::ECString *text = &local.file->fileName;
         ECBase::ECString name(*text);
         if (local.female)

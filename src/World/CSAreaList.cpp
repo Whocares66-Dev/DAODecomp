@@ -150,27 +150,21 @@ CCArea *CSAreaList::GetAreaByIndex(int index)
 
 // From src/World/0x006FA910_CSAreaList_FindArea.cpp
 // FUNCTION: 0x006FA910
-CCArea * CSAreaList::FindArea(ECBase::ECString *param)
+CCArea *CSAreaList::FindArea(ECBase::ECString *param)
 {
     CClientExoApp *app = g_clientExoApp;
     ECBase::ECString name;
-    unsigned i = 0;
-    ECBase::ECString key = ((ECBase::ECString &)param->ToIdentifier()).ToUpperAscii();
-    for (; i < entries.size();)
+    const ECBase::ECString key = param->ToIdentifier().ToUpperAscii();
+    for (unsigned i = 0; i < entries.size(); ++i)
     {
-        Entry *e;
-        // the array's first word read through the reference accessor (the value
-        // accessor RawFirst allocates the registers differently)
-        e = &entries[i];CCArea *area = app->GetAreaById(e->id);
+        CCArea *area = app->GetAreaById(entries[i].id);
         if (area)
         {
-            CCArea *found = area;
-            ECBase::ECString *source = &found->tag;
-            ((ECBase::ECString &)name).operator=(*source);
-            if (((ECBase::ECString &)name.ToUpperAscii()) == (const ECBase::ECString &)key)
+            const ECBase::ECString &tag = area->tag;
+            name = tag;
+            if (name.ToUpperAscii() == key)
                 return area;
         }
-        ++i;
     }
     return 0;
 }
@@ -387,8 +381,7 @@ int CSAreaList::CollectPRCScripts()
         for (int i = 0; i < count; ++i)
         {
             if (parts.M2DA::GetStringByIndices(i, col1, &module) &&
-                (module.EqualsNoCase(L"any") == true ||
-                 module.EqualsNoCase(area) == true) &&
+                (module.EqualsNoCase(L"any") == true || module.EqualsNoCase(area) == true) &&
                 parts.M2DA::GetStringByIndices(i, col2, &script) == true)
             {
                 if (script.EqualsNoCase(L"mem000_additem") &&

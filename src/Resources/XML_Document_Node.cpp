@@ -1,13 +1,13 @@
 #include "PCH/ResourcesPCH.h"
-#include "Online/NameValueMap.h"
-#include <new>
 #include "XML_Document_Node.h"
-#include <stddef.h>
-namespace XMLParser3000 { class XMLNodeBuilder; }
+#include "ECBase/ECString.h"
+#include "Online/NameValueMap.h"
 
-void _invalid_parameter_noinfo();
-
-void __cdecl _invalid_parameter_noinfo();
+// FUNCTION: 0x005B4DF0 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::size
+// FUNCTION: 0x005B4E20 std::pair<ECBase::ECString,ECBase::ECString>::pair
+// FUNCTION: 0x005B4E80 std::_Copy_backward_opt<std::pair<ECBase::ECString,ECBase::ECString> *,std::pair<ECBase::ECString,ECBase::ECString> *,std::forward_iterator_tag>
+// FUNCTION: 0x005B4EC0 std::_Fill<std::pair<ECBase::ECString,ECBase::ECString> *,std::pair<ECBase::ECString,ECBase::ECString> >
+// FUNCTION: 0x005B4F00 std::_Copy_backward_opt<std::pair<ECBase::ECString,ECBase::ECString> *,std::pair<ECBase::ECString,ECBase::ECString> *>
 
 // From src/Resources/0x005B4F70_XML_Document_Node_AppendText.cpp
 // The original appends the separator through an inline helper taking const
@@ -31,6 +31,11 @@ void XML_Document_Node::AppendText(void *src, int len)
     }
 }
 
+// FUNCTION: 0x005B5060 std::_Uninit_copy<std::pair<ECBase::ECString,ECBase::ECString> *,std::pair<ECBase::ECString,ECBase::ECString> *,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >
+// FUNCTION: 0x005B5110 stdext::_Unchecked_move_backward<std::pair<ECBase::ECString,ECBase::ECString> *,std::pair<ECBase::ECString,ECBase::ECString> *>
+// FUNCTION: 0x005B5140 std::_Uninit_fill_n<std::pair<ECBase::ECString,ECBase::ECString> *,unsigned int,std::pair<ECBase::ECString,ECBase::ECString>,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >
+// FUNCTION: 0x005B5200 std::_Destroy_range<std::pair<ECBase::ECString,ECBase::ECString>,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >
+
 // From src/Resources/0x005B5270_XML_Document_Node_GetAttribute.cpp
 // FUNCTION: 0x005B5270
 ECBase::ECString &XML_Document_Node::GetAttribute(const ECBase::ECString &name, ECBase::ECString &defaultValue)
@@ -38,7 +43,7 @@ ECBase::ECString &XML_Document_Node::GetAttribute(const ECBase::ECString &name, 
     for (std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::iterator it = attributes.begin();
          it != attributes.end(); ++it)
     {
-        if ((it->first) == name)
+        if (it->first == name)
             return it->second;
     }
     return defaultValue;
@@ -50,14 +55,16 @@ bool XML_Document_Node::HasDescendant(const ECBase::ECString *name)
 {
     for (std::vector<XML_Document_Node *>::iterator it = children.begin(); it != children.end(); ++it)
     {
-        bool eq = (*it)->GetName().EqualsNoCase(*name);
-        if (eq)
+        if ((*it)->GetName().EqualsNoCase(*name))
             return true;
         if ((*it)->HasDescendant(name))
             return true;
     }
     return false;
 }
+
+// FUNCTION: 0x005B53D0 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::_Ufill
+// FUNCTION: 0x005B5410 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::_Destroy
 
 // From src/Resources/0x005B5430_XML_Document_Node_XML_Document_Node.cpp
 // FUNCTION: 0x005B5430
@@ -67,19 +74,24 @@ XML_Document_Node::~XML_Document_Node()
         delete *it;
 }
 
+// FUNCTION: 0x005B5550 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::_Buy
+// FUNCTION: 0x005B55B0 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::_Insert_n
+// FUNCTION: 0x005B5900 XML_Document_Node::`scalar deleting destructor'
+// FUNCTION: 0x005B5920 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::insert
+
 // From src/Resources/0x005B59E0_XML_Document_Node_XML_Document_Node.cpp
 // FUNCTION: 0x005B59E0
 XML_Document_Node::XML_Document_Node()
 {
 }
 
+// FUNCTION: 0x005B5A60 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::push_back
+
 // From src/Resources/0x005B5B10_XML_Document_Node_AddAttribute.cpp
 // FUNCTION: 0x005B5B10
 void XML_Document_Node::AddAttribute(const ECBase::ECString *name, const ECBase::ECString *value)
 {
-    ((std::vector<std::pair<ECBase::ECString, ECBase::ECString> > &)attributes)
-        .push_back(std::pair<ECBase::ECString, ECBase::ECString>(*name,
-                                                                 *value));
+    attributes.push_back(std::pair<ECBase::ECString, ECBase::ECString>(*name, *value));
 }
 
 // From src/Resources/0x005B5B80_XML_Document_Node_ReadAttributes.cpp
@@ -99,14 +111,10 @@ void XML_Document_Node::ReadAttributes(Online::NameValueMap *attributeList)
 void *XML_Document_Node::StartChildElement(const wchar_t *name, Online::NameValueMap *attributeList)
 {
     XML_Document_Node *child = new XML_Document_Node();
-    {
-        child->XML_Document_Node_data = name;
-    }
-    name = (const wchar_t *)child;
-    if (child != 0)
-    {
-        children.push_back((XML_Document_Node *&)name);
-    }
+    child->XML_Document_Node_data = name;
+    XML_Document_Node *const entry = child;
+    if (child)
+        children.push_back(entry);
     child->ReadAttributes(attributeList);
     return child;
 }

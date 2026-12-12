@@ -39,6 +39,7 @@
 #include "SaveLoadProxy.h"
 #include "ResumeGameMessage.h"
 #include "ScreenFade.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/TokenStringObserver.h"
 #include "GameModeLoadingState.h"
@@ -700,14 +701,14 @@ void CClientExoApp::SendShutdownTelemetry()
                 ECBase::ECString a;
                 int count = static_cast<int>(static_cast<GUI::GUITactics *>(src)->showCount);
                 ECBase::ECString::Format(&a, L"%d", count);
-                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43544143, &a, 0);
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43544143, a, 0);
             }
         }
         ECBase::ECString b;
         ECBase::ECString::Format(&b, L"%u", pausedTotal);
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43504155, &b, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43504155, b, 0);
         ECBase::ECString c("");
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x53485444, &c, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x53485444, c, 0);
     }
 }
 
@@ -1853,31 +1854,15 @@ RIMTreeManager::~RIMTreeManager()
 
 // FUNCTION: 0x005D83A0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x005D8420
-template <>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::GetMemberName(
-    ECBase::ECDynArray<ModuleInfo *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x005D8420 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::GetMemberName
 
 // FUNCTION: 0x005D84A0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x005D84C0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x005D84F0
-template <>
-SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::GetValue()
-{
-    ModuleInfo **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return static_cast<SmartData::IAttribute *>(*p);
-    return 0;
-}
+// FUNCTION: 0x005D84F0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::GetValue
 
-// FUNCTION: 0x005D8530 SmartData::Attribute<ECBase::ECDynArray<?*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
+// FUNCTION: 0x005D8530 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
 static inline void LogInitializeStep(int line, const wchar_t *message)
 {
@@ -2248,7 +2233,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
     SetGameMode(9, 1, data);
     if (addInWarningAccepted && EclipseGame::Get() != 0)
     {
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414946, &name, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414946, name, 0);
     }
     addInWarningAccepted = false;
     field_0x299 = false;
@@ -2827,15 +2812,6 @@ void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
     }
     ReturnToStartMenu(0);
 }
-
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-
-} // namespace SmartData
 
 static inline void SetPlatformWindowTitle(Eclipse::IPlatform *platform, const wchar_t *title)
 {

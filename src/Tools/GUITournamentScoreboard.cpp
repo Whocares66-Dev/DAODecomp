@@ -48,13 +48,6 @@ GUI::TournamentScoreboardEntry::TournamentScoreboardEntry() : name(ECBase::ECStr
 
 // FUNCTION: 0x0072BC30 ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>::operator=
 
-template <>
-inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *> >::InternalStorage(
-    const ECBase::ECDynArray<GUI::TournamentScoreboardEntry *> &initialValue)
-    : value(initialValue)
-{
-}
-
 // FUNCTION: 0x0072BC50 SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0072BCD0
@@ -110,10 +103,4 @@ GUI::GUITournamentScoreboard::~GUITournamentScoreboard()
 SmartData::SmartObject *GUI::GUITournamentScoreboard::Clone()
 {
     return new GUITournamentScoreboard(*this);
-}
-
-template <>
-bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
 }

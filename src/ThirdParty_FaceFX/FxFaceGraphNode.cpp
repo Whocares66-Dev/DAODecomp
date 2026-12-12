@@ -1,4 +1,5 @@
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include <new>
@@ -182,61 +183,17 @@ template <> void FxArray<FxFaceGraphNodeUserProperty>::PushBack(const FxFaceGrap
 // FUNCTION: 0x00A143A0
 template <> FxArchive &FxArray<FxFaceGraphNodeLink>::Serialize(FxArchive &arc)
 {
-    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
-    {
-        unsigned short version = 0;
-        arc << version;
-    }
-    unsigned int length = count;
-    arc << length;
-    if (arc.IsSaving())
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            SerializeArrayElement(data + i, arc);
-    }
-    else
-    {
-        FxArray pending(length);
-        for (unsigned int i = 0; i < length; ++i)
-        {
-            FxFaceGraphNodeLink *item = pending.data + i;
-            ConstructGraphNodeLink(item);
-            item->Serialize(arc);
-        }
-        pending.count = length;
-        Swap(pending);
-    }
-    return arc;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, ConstructGraphNodeLink);
 }
 
 // FUNCTION: 0x00A14500
 template <> FxArchive &FxArray<FxFaceGraphNodeUserProperty>::Serialize(FxArchive &arc)
 {
-    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
-    {
-        unsigned short version = 0;
-        arc << version;
-    }
-    unsigned int length = count;
-    arc << length;
-    if (arc.IsSaving())
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            SerializeArrayElement(data + i, arc);
-    }
-    else
-    {
-        FxArray pending(length);
-        for (unsigned int i = 0; i < length; ++i)
-        {
-            FxFaceGraphNodeUserProperty *item = pending.data + i;
-            ConstructDefaultUserProperty(item);
-            item->Serialize(arc);
-        }
-        pending.count = length;
-        Swap(pending);
-    }
-    return arc;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, ConstructDefaultUserProperty);
 }
 
 // FUNCTION: 0x00A14670 OC3Ent::Face::FxArray<OC3Ent::Face::FxFaceGraphNodeUserProperty>::~FxArray

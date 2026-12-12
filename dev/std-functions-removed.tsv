@@ -1,5 +1,4 @@
 address	name	former_file
-0x00501850	std::map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::_Insert	src/Core/0x00501850_Map__Insert.cpp
 0x005695D0	std::pair<std::wstring,GraphicsStructures::Morph::NodeInfo>::pair	src/Rendering/0x005695D0_GraphicsStructures_Morph_NodeInfo_NodeInfo.cpp
 0x004C25D0	std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t>>::insert	src/Scripting/0x004C25D0_ScriptBackend_ForScript_InsertString.cpp
 0x00401150	std::copy<Elem12*,Elem12*>	src/ThirdParty_STL/0x00401150_std_copy.cpp
@@ -921,11 +920,7 @@ address	name	former_file
 0x00500A50	std::vector<Math::Matrix4x4f>::push_back	src/ThirdParty_STL/0x00500A50_std_vector_push_back.cpp
 0x00500AE0	std::map<unsigned int,?>::~map	src/ThirdParty_STL/0x00500AE0_std_map_map.cpp
 0x00500B20	std::map<unsigned int,Math::VectorUA4f>::operator[]	src/ThirdParty_STL/0x00500B20_std_map_operator.cpp
-0x00501160	std::map<unsigned int,Math::VectorUA4f>::operator=	src/ThirdParty_STL/0x00501160_std_map_operator.cpp
-0x005011B0	std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Erase	src/ThirdParty_STL/0x005011B0_std__Tree__Erase.cpp
-0x005011F0	std::map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::erase	src/ThirdParty_STL/0x005011F0_std_map_erase.cpp
 0x00501D80	std::map<unsigned int,Multithreading::SynchSafePointer>::_Copy	src/ThirdParty_STL/0x00501D80_std_map__Copy.cpp
-0x00501E40	std::map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::insert	src/ThirdParty_STL/0x00501E40_std_map_insert.cpp
 0x00501FE0	std::map<unsigned int,Multithreading::SynchSafePointer>::_Copy	src/ThirdParty_STL/0x00501FE0_std_map__Copy.cpp
 0x005027B0	std::map<unsigned int,?>::operator=	src/ThirdParty_STL/0x005027B0_std_map_operator.cpp
 0x00503AF0	std::_Push_heap<?*,?>	src/ThirdParty_STL/0x00503AF0_std__Push_heap.cpp
@@ -944,9 +939,6 @@ address	name	former_file
 0x00506680	std::_Construct<std::pair<std::wstring const,unsigned int>,std::pair<std::wstring const,unsigned int>>	src/ThirdParty_STL/0x00506680_std__Construct.cpp
 0x00507730	std::vector<std::wstring>::back	src/ThirdParty_STL/0x00507730_std_vector_back.cpp
 0x005077A0	std::vector<std::wstring>::pop_back	src/ThirdParty_STL/0x005077A0_std_vector_pop_back.cpp
-0x00507CE0	std::vector<Math::Vector4f>::insert	src/ThirdParty_STL/0x00507CE0_std_vector_insert.cpp
-0x00507D70	std::vector<Math::Vector4f>::push_back	src/ThirdParty_STL/0x00507D70_std_vector_push_back.cpp
-0x00507F00	std::vector<Math::Vector4f>::Clear	src/ThirdParty_STL/0x00507F00_std_vector_Clear.cpp
 0x0050B600	std::map<?,?>::erase	src/ThirdParty_STL/0x0050B600_std_map_erase.cpp
 0x0050B9A0	std::_Tree<?>::erase	src/ThirdParty_STL/0x0050B9A0_std__Tree_erase.cpp
 0x0050D980	std::allocator<std::wstring>::destroy	src/ThirdParty_STL/0x0050D980_std_allocator_destroy.cpp
@@ -1655,7 +1647,6 @@ address	name	former_file
 0x00601740	std::vector<Gff4::StructReader>::push_back	src/ThirdParty_STL/0x00601740_std_vector_push_back.cpp
 0x006017D0	std::map<int,std::wstring>::map	src/ThirdParty_STL/0x006017D0_std_map_map.cpp
 0x00601A70	std::set<int>::~set	src/ThirdParty_STL/0x00601A70_std_map_map.cpp
-0x00601BA0	std::vector<Gff4::StructReader>::vector	src/ThirdParty_STL/0x00601BA0_std_vector_vector.cpp
 0x00601C20	std::_Copy_opt<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x00601C20_std__Copy_opt.cpp
 0x00601C90	std::_Copy_backward_opt<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x00601C90_std__Copy_backward_opt.cpp
 0x00602E30	std::fill<CCModule::AreaListEntry*,CCModule::AreaListEntry>	src/ThirdParty_STL/0x00602E30_std_fill.cpp
@@ -3658,7 +3649,6 @@ address	name	former_file
 0x00738AD0	stdext::_Unchecked_move_backward<GUICharGen::SliderEntry *,GUICharGen::SliderEntry *>	src/ThirdParty_STL/0x00738AD0_stdext__Unchecked_move_backward.cpp
 0x00749CD0	stdext::_Hash::clear	src/ThirdParty_STL/0x00749CD0_stdext__Hash_clear.cpp
 0x00749F20	stdext::_Hash<?>::_Hash	src/ThirdParty_STL/0x00749F20_stdext__Hash__Hash.cpp
-0x0075CD70	stdext::hash_map<std::wstring,?>::~hash_map	src/ThirdParty_STL/0x0075CD70_stdext_hash_map_hash_map.cpp
 0x0075D0D0	stdext::hash_map<std::wstring,PlotManager::PlotEntry>::hash_map	src/ThirdParty_STL/0x0075D0D0_stdext_hash_map_hash_map.cpp
 0x0075D150	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0075D150_FUN_0075D150.cpp
 0x00767C80	stdext::_Unchecked_move_backward<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry *>	src/ThirdParty_STL/0x00767C80_stdext__Unchecked_move_backward.cpp

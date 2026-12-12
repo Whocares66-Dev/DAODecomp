@@ -579,13 +579,13 @@ bool Store::HandleMessage(const CloseStoreMessage &)
             ECBase::ECString text;
             unsigned short baseItem = bought[i]->GetBaseItem();
             ECBase::ECString::Format(&text, L"%d/%d", bought[i]->stackSize.Get(), baseItem);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'IMCH', &text, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'IMCH', text, 0);
         }
         if (total > 0)
         {
             ECBase::ECString text;
             ECBase::ECString::Format(&text, L"%d", total);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'IMON', &text, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'IMON', text, 0);
         }
     }
     for (unsigned i = 0; i < bought.size(); ++i)

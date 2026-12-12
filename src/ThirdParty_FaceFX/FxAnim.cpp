@@ -6,6 +6,7 @@
 #include "OC3Ent/Face/FxAnimGroup.h"
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 
 namespace OC3Ent
 {
@@ -158,40 +159,9 @@ template <> FxArray<FxAnimCurve>::FxArray(const FxArray &other) : FxArrayStorage
 // FUNCTION: 0x00A0CA90
 template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
 {
-    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
-    {
-        unsigned short version = 0;
-        arc << version;
-    }
-    unsigned int length = count;
-    arc << length;
-    bool saving = arc.IsSaving();
-    if (saving)
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            SerializeArrayElement(data + i, arc);
-    }
-    if (!saving)
-    {
-        FxArray pending(length);
-        if (length > 0)
-        {
-            FxAnimCurve *item = pending.data;
-            unsigned int i = 0;
-            do
-            {
-                ConstructAtFxAnimCurve(item);
-                item->Serialize(arc);
-                ++i;
-                ++item;
-            } while (i < length);
-        }
-        pending.count = length;
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
-    }
-    return arc;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, ConstructAtFxAnimCurve);
 }
 
 // FUNCTION: 0x00A0CBF0
@@ -244,43 +214,23 @@ template <> FxArray<FxAnimBoneWeight>::FxArray(const FxArray &other) : FxArraySt
     }
 }
 
-static inline void SerializeBoneWeight(FxArchive &archive, FxAnim::NamedValue &bone)
+template <> inline void SerializeArrayElement(FxAnim::NamedValue *item, FxArchive &arc)
 {
-    archive.SerializeClassVersion("FxAnimBoneWeight", 1, 0);
-    archive << bone.name << bone.value;
+    arc.SerializeClassVersion("FxAnimBoneWeight", 1, 0);
+    arc << item->name << item->value;
+}
+
+static inline void ConstructAtFxAnimBoneWeight(FxAnim::NamedValue *item)
+{
+    ConstructAtFxName(&item->name);
 }
 
 // FUNCTION: 0x00A0CE00
-template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &archive)
+template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &arc)
 {
-    if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
-    {
-        unsigned short version = 0;
-        archive << version;
-    }
-    unsigned int length = count;
-    archive << length;
-    bool saving = archive.IsSaving();
-    if (saving)
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            SerializeBoneWeight(archive, data[i]);
-    }
-    if (!saving)
-    {
-        FxArray pending(length);
-        for (unsigned int i = 0; i < length; ++i)
-        {
-            FxAnim::NamedValue *current = pending.data + i;
-            ConstructAtFxName(&current->name);
-            SerializeBoneWeight(archive, *current);
-        }
-        pending.count = length;
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
-    }
-    return archive;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, ConstructAtFxAnimBoneWeight);
 }
 
 // FUNCTION: 0x00A0CFA0
@@ -505,40 +455,9 @@ FxAnimGroup &FxAnimGroup::operator=(const FxAnimGroup &other)
 // FUNCTION: 0x00A0D9B0
 template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
 {
-    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
-    {
-        unsigned short version = 0;
-        arc << version;
-    }
-    unsigned int length = count;
-    arc << length;
-    bool saving = arc.IsSaving();
-    if (saving)
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            SerializeArrayElement(data + i, arc);
-    }
-    if (!saving)
-    {
-        FxArray pending(length);
-        if (length > 0)
-        {
-            FxAnim *item = pending.data;
-            unsigned int i = 0;
-            do
-            {
-                ConstructAtFxAnim(item);
-                item->Serialize(arc);
-                ++i;
-                ++item;
-            } while (i < length);
-        }
-        pending.count = length;
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
-    }
-    return arc;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, ConstructAtFxAnim);
 }
 
 // FUNCTION: 0x00A0DB10

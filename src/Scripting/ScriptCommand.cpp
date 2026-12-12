@@ -1526,47 +1526,49 @@ int ScriptCommand::PRINTINTEGER(int, int)
 int ScriptCommand::PRINTFLOAT(int, int)
 {
     float f;
-    int args[3];
+    int precision;
+    int width;
+    int showLabel;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&args[1]) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&width) == 0)
         return VMError::StackUnderflow;
-    if (args[1] < 0x12)
+    if (width < 0x12)
     {
-        if (args[1] < 0)
-            args[1] = 0;
+        if (width < 0)
+            width = 0;
     }
     else
     {
-        args[1] = 0x12;
+        width = 0x12;
     }
-    if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&precision) == 0)
         return VMError::StackUnderflow;
-    if (args[0] < 9)
+    if (precision < 9)
     {
-        if (args[0] < 0)
-            args[0] = 0;
+        if (precision < 0)
+            precision = 0;
     }
     else
     {
-        args[0] = 9;
+        precision = 9;
     }
-    if (g_pVirtualMachine->StackPopInteger(&args[2]) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&showLabel) == 0)
         return VMError::StackUnderflow;
     ECBase::ECString s;
-    if (args[2] == 0)
+    if (showLabel == 0)
     {
-        if (args[1] >= 10)
-            ECBase::ECString::Format(&s, L"<PL> %%%2d.%02df\n", args[1], args[0]);
+        if (width >= 10)
+            ECBase::ECString::Format(&s, L"<PL> %%%2d.%02df\n", width, precision);
         else
-            ECBase::ECString::Format(&s, L"<PL> %%%1d.%02df\n", args[1], args[0]);
+            ECBase::ECString::Format(&s, L"<PL> %%%1d.%02df\n", width, precision);
     }
     else
     {
-        if (args[1] >= 10)
-            ECBase::ECString::Format(&s, L"<PL> PRINTFLOAT: %%%2d.%02df\n", args[1], args[0]);
+        if (width >= 10)
+            ECBase::ECString::Format(&s, L"<PL> PRINTFLOAT: %%%2d.%02df\n", width, precision);
         else
-            ECBase::ECString::Format(&s, L"<PL> PRINTFLOAT: %%%1d.%02df\n", args[1], args[0]);
+            ECBase::ECString::Format(&s, L"<PL> PRINTFLOAT: %%%1d.%02df\n", width, precision);
     }
     return 0;
 }
@@ -2245,15 +2247,15 @@ int ScriptCommand::VECTORTOSTRING(int, int)
 // FUNCTION: 0x0064FAD0
 int ScriptCommand::STRINGTOVECTOR(int, int)
 {
-    __declspec(align(16)) float v[4];
+    Math::Vector4f v;
     ECBase::ECString s;
-    v[0] = 0.0f;
-    v[1] = 0.0f;
-    v[2] = 0.0f;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return VMError::StackUnderflow;
-    ECBase::ECString::Format(&s, L"%f %f %f", &v[0], &v[1], &v[2]);
-    if (g_pVirtualMachine->StackPushVector(v) == 0)
+    ECBase::ECString::Format(&s, L"%f %f %f", &v.x, &v.y, &v.z);
+    if (g_pVirtualMachine->StackPushVector(&v.x) == 0)
         return VMError::StackOverflow;
     return 0;
 }
@@ -3003,7 +3005,7 @@ int ScriptCommand::FB_SETEFFECTRESOURCE(int, int)
         return VMError::StackUnderflow;
     if (g_currentFrameBufferEffects != 0)
     {
-        Renderer::FrameBufferEffect *e = g_currentFrameBufferEffects->Find(&name);
+        Renderer::FrameBufferEffect *e = g_currentFrameBufferEffects->Find(name);
         if (e == 0)
             return 0;
         {
@@ -3027,7 +3029,7 @@ int ScriptCommand::FB_SETEFFECTENABLED(int, int)
         return VMError::StackUnderflow;
     if (g_currentFrameBufferEffects != 0)
     {
-        Renderer::FrameBufferEffect *fx = g_currentFrameBufferEffects->Find(&name);
+        Renderer::FrameBufferEffect *fx = g_currentFrameBufferEffects->Find(name);
         if (fx != 0)
             fx->SetEnabled(enabled != 0);
     }
@@ -3214,7 +3216,7 @@ int ScriptCommand::SENDTELEMTRY(int, int)
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return Scripting::VMError::StackUnderflow;
     if (EclipseGame::Get() != 0)
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, &s, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, s, 0);
     return 0;
 }
 
@@ -3320,8 +3322,8 @@ void AutoLevelUpMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x00652730
 void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
 {
-    hint->CopyTo(GUILoading_data.GetValueAddress());
-    GUILoading_data.NotifyObservers();
+    hint->CopyTo(loadingText.GetValueAddress());
+    loadingText.NotifyObservers();
 }
 
 // From src/Messaging/0x00652780_OpenStoreMessage_Clone.cpp
@@ -3522,7 +3524,7 @@ void *CVirtualMachineCommands::CreateGameDefinedStructure(int type)
     }
     if (type == 2)
     {
-        void *result = 0;
+        Command *result = 0;
         CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
         if (handler != 0)
         {
@@ -3727,7 +3729,7 @@ void CVirtualMachineCommands::SendToDebugger(void *buffer, int length)
 
 // From src/Scripting/0x006535F0_CVirtualMachineCommands_ReceiveFromDebugger.cpp
 // FUNCTION: 0x006535F0
-int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, int *length)
+int CVirtualMachineCommands::ReceiveFromDebugger(char **buffer, int *length)
 {
     int local = 0;
     CNetLayer *net = g_clientExoApp->netLayer;
@@ -3735,11 +3737,10 @@ int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, int *length)
     if (result != 0 && result != 1)
     {
         *length = 4;
-        char **reply = static_cast<char **>(buffer);
-        (*reply)[0] = 0x44;
-        (*reply)[1] = 0x30;
-        (*reply)[2] = 0x58;
-        (*reply)[3] = 0x65;
+        (*buffer)[0] = 0x44;
+        (*buffer)[1] = 0x30;
+        (*buffer)[2] = 0x58;
+        (*buffer)[3] = 0x65;
         result = 1;
     }
     return result;
@@ -4308,7 +4309,7 @@ int ScriptCommand::GETFACING(int, int argc)
     CCObject *p = g_clientExoApp->GetObjectById(obj);
     if (p != 0)
     {
-        __declspec(align(16)) Vector3 v;
+        Math::Vector4f v;
         v.x = p->orientation.x;
         v.y = p->orientation.y;
         v.z = p->orientation.z;
@@ -8632,31 +8633,32 @@ int ScriptCommand::LOADITEMSFROMTEMPLATE(int, int)
 // FUNCTION: 0x0065D9A0
 int ScriptCommand::BEGINCONVERSATION(int, int argc)
 {
-    int objs[2];
-    objs[1] = -1;
-    objs[0] = -1;
+    int targetId;
+    int speakerId;
+    speakerId = -1;
+    targetId = -1;
     int value = 0;
     ECBase::ECString resource;
     if (argc > 0)
     {
-        if (g_pVirtualMachine->StackPopObject(&objs[0]) == 0)
+        if (g_pVirtualMachine->StackPopObject(&targetId) == 0)
             return Scripting::VMError::StackUnderflow;
-        if (g_pVirtualMachine->StackPopObject(&objs[1]) == 0)
+        if (g_pVirtualMachine->StackPopObject(&speakerId) == 0)
             return Scripting::VMError::StackUnderflow;
         if (g_pVirtualMachine->StackPopResource(&resource) == 0)
             return Scripting::VMError::StackUnderflow;
     }
     ECBase::ECString name(resource);
     name = name.Left(name.find(0x2e, 0));
-    if (objs[0] == objs[1])
-        objs[0] = g_clientExoApp->GetControlledCreatureId();
-    CCObject *obj = g_clientExoApp->GetObjectById(objs[1]);
+    if (targetId == speakerId)
+        targetId = g_clientExoApp->GetControlledCreatureId();
+    CCObject *obj = g_clientExoApp->GetObjectById(speakerId);
     if (obj != 0)
     {
         if (obj->IsActive())
         {
             if (obj->ForScript_IsDead() == 0)
-                value = obj->BeginConversation(objs[0], &name);
+                value = obj->BeginConversation(targetId, &name);
         }
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
@@ -9092,7 +9094,7 @@ int ScriptCommand::SETFOLLOWERSTATE(int, int)
                     if (table->GetStringByRowId(i, 0x88578372, &name) && creature->tagText == name)
                     {
                         ECBase::ECString part = name.CheckedSubstring(8u, ~0u);
-                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, event, &part, 0);
+                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, event, part, 0);
                         break;
                     }
                 }
@@ -9277,18 +9279,20 @@ int ScriptCommand::SETPLACEABLESTATE(int, int)
 int ScriptCommand::SETPLACEABLEACTIONRESULT(int, int)
 {
     int obj;
-    int args[3];
+    int variation;
+    int updateState;
+    int action;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&args[2]) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&action) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&args[1]) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&updateState) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&variation) == 0)
         return Scripting::VMError::StackUnderflow;
     CCPlaceable *p = g_clientExoApp->GetPlaceableById(obj);
     if (p != 0)
-        p->ForScript_SetPlaceableActionResult(args[2], args[1] != 0, args[0] != 0);
+        p->ForScript_SetPlaceableActionResult(action, updateState != 0, variation != 0);
     return 0;
 }
 
@@ -11158,36 +11162,40 @@ int ScriptCommand::BEGINTRAININGSTEP(int, int argc)
 // FUNCTION: 0x00663810
 int ScriptCommand::SHOWPOPUP(int, int argc)
 {
-    int args[5];
-    if (g_pVirtualMachine->StackPopInteger(&args[4]) == 0)
+    int rowId;
+    int inputTextId;
+    int showInputBox;
+    int objectId;
+    int messageId;
+    if (g_pVirtualMachine->StackPopInteger(&messageId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&rowId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopObject(&args[3]) == 0)
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return Scripting::VMError::StackUnderflow;
-    args[2] = 0;
-    if (argc >= 4 && g_pVirtualMachine->StackPopInteger(&args[2]) == 0)
+    showInputBox = 0;
+    if (argc >= 4 && g_pVirtualMachine->StackPopInteger(&showInputBox) == 0)
         return Scripting::VMError::StackUnderflow;
-    args[1] = 0;
-    if (argc >= 5 && g_pVirtualMachine->StackPopInteger(&args[1]) == 0)
+    inputTextId = 0;
+    if (argc >= 5 && g_pVirtualMachine->StackPopInteger(&inputTextId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (args[0] != 0)
+    if (rowId != 0)
     {
         C2DASource *table = g_rules->gdaStore->FindTable(0xcf);
         if (table != 0)
         {
             PopupData popup;
-            popup.first.SetStringId(args[4]);
-            popup.showInputBox = args[2] != 0;
-            popup.tail13c.SetStringId(args[1]);
+            popup.first.SetStringId(messageId);
+            popup.showInputBox = showInputBox != 0;
+            popup.tail13c.SetStringId(inputTextId);
             int out = 0;
-            bool ok = table->GetIntByRowId(args[0], 0x335f4422, &out);
+            bool ok = table->GetIntByRowId(rowId, 0x335f4422, &out);
             popup.locs28[0].SetStringId(out);
-            ok = ok & table->GetIntByRowId(args[0], 0x187217e1, &out);
+            ok = ok & table->GetIntByRowId(rowId, 0x187217e1, &out);
             popup.locs28[1].SetStringId(out);
-            ok = ok & table->GetIntByRowId(args[0], 0x16926a0, &out);
+            ok = ok & table->GetIntByRowId(rowId, 0x16926a0, &out);
             popup.locs28[2].SetStringId(out);
-            ok = ok & table->GetIntByRowId(args[0], 0x4e28b067, &out);
+            ok = ok & table->GetIntByRowId(rowId, 0x4e28b067, &out);
             popup.locs28[3].SetStringId(out);
             if (ok)
             {
@@ -11196,7 +11204,7 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
                 ECBase::ECString *p = popup.slots;
                 do
                 {
-                    ECBase::ECString::Format(&s, L"GUIPopupLayer.ScriptDialogResult %d %d %d", args[0], i + 1, args[3]);
+                    ECBase::ECString::Format(&s, L"GUIPopupLayer.ScriptDialogResult %d %d %d", rowId, i + 1, objectId);
                     *p = s;
                     p = p + 1;
                     ++i;
@@ -13201,20 +13209,21 @@ int ScriptCommand::PRINTTOLOG(int, int)
 int ScriptCommand::LOGTRACE(int, int)
 {
     ECBase::ECString msg;
-    int args[2];
-    args[1] = 0;
-    args[0] = -1;
+    int objectId;
+    int unused;
+    unused = 0;
+    objectId = -1;
 
-    if (g_pVirtualMachine->StackPopInteger(&args[1]) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&unused) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&msg) == 0)
         return Scripting::VMError::StackUnderflow;
 
-    if (g_pVirtualMachine->StackPopObject(&args[0]) == 0)
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return Scripting::VMError::StackUnderflow;
     ECBase::ECString a;
     ECBase::ECString b;
-    CGameObject *go = g_clientExoApp->GetGameObjectById(args[0]);
+    CGameObject *go = g_clientExoApp->GetGameObjectById(objectId);
     if (go)
         go->AsObject();
     if (!IsLogSuppressed())
@@ -14030,7 +14039,7 @@ int ScriptCommand::SHOWSTARTMENU(int, int argc)
                     if (GetMoneyAttribute(c).Get() != 0)
                     {
                         ECBase::ECString::Format(&s, L"%d", GetMoneyTotal(GetMoneyAttribute(c).Get()));
-                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x474d4e59, &s, 0);
+                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x474d4e59, s, 0);
                     }
                 }
             }
@@ -14042,7 +14051,7 @@ int ScriptCommand::SHOWSTARTMENU(int, int argc)
                 {
                     double f = o->attr.Get();
                     ECBase::ECString::Format(&s, L"%.2f", f);
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x51534143, &s, 0);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x51534143, s, 0);
                 }
             }
         }
@@ -14415,7 +14424,7 @@ int ScriptCommand::STARTCHARGEN(int, int)
                     if (obj == g_clientExoApp->GetParty()->GetHero())
                     {
                         ECBase::ECString value("1");
-                        GetEclipseGame()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &value, 0);
+                        GetEclipseGame()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, value, 0);
                         SaveGame *saveGame = g_clientExoApp->saveGame;
                         if (saveGame != 0)
                             saveGame->RecordStorySoFarLevelUp();

@@ -223,13 +223,13 @@ bool ECFileAccess::PNGFileAccess::ReadTextChunk(const ECBase::ECString &keyword,
             size = (size << 8) + hdr[1];
             size = (size << 8) + hdr[2];
             size = (size << 8) + hdr[3];
-            char *buf = (char *)::operator new(size + 1);
+            char *buf = static_cast<char *>(::operator new(size + 1));
             Read(buf, size, 1);
             buf[size] = 0;
             unsigned int keywordLength = keyword.size();
             {
                 ECBase::ECString tmp(buf + keywordLength + 1);
-                out->operator=(tmp);
+                *out = tmp;
             }
             result = true;
         }

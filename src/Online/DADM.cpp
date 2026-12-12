@@ -1437,7 +1437,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
             if (kind == 5)
             {
                 if (EclipseGame::Get())
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50434943, s2, 0);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50434943, *s2, 0);
                 ApplyInstalledContent(true, IsOfferKnown(message->name4, message->name20, message->name3c));
             }
             else if (kind == 6)
@@ -1467,7 +1467,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
             else if (kind == 4)
             {
                 if (EclipseGame::Get())
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50434443, s2, 0);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50434443, *s2, 0);
             }
             else if (kind == 12)
             {

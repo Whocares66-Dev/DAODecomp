@@ -298,7 +298,7 @@ template <>
 void MaterialInstance::ParameterValueProvider<
     Math::VectorUA4f, MaterialInstance::ParameterAccessByValue<Math::VectorUA4f> >::Set(const Math::VectorUA4f *value)
 {
-    access.value.Math::VectorUA4f::VectorUA4f(static_cast<const void *>(value));
+    access.value = *value;
 }
 
 // FUNCTION: 0x004F2950 Graphics::MaterialObjectInstance::ParameterValueProvider<float, Graphics::MaterialObjectInstance::ParameterAccessByValue<float> >::Set
@@ -915,9 +915,7 @@ void Graphics::MaterialObjectInstance::SetVector4ArrayParameter(const ECBase::EC
             dst->resize(defSize);
             for (unsigned int i = valSize; i < defSize; ++i)
             {
-                Math::VectorUA4f &srcElem = (*def)[i];
-                Math::VectorUA4f &dstElem = (*dst)[i];
-                (&dstElem)->Math::VectorUA4f::VectorUA4f((const void *)&srcElem);
+                (*dst)[i] = (*def)[i];
             }
         }
     }
@@ -964,34 +962,6 @@ template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectIns
     _Mybase::_Erase(Map<unsigned int, Graphics::MaterialObjectInstance::Vector4ArrayProvider *>::Tree::_Nodeptr);
 template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::Tree::
     _Mybase::_Erase(Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::Tree::_Nodeptr);
-
-template <> void Map<unsigned int, Graphics::MaterialObjectInstance::FloatProvider *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
-
-template <> void Map<unsigned int, Graphics::MaterialObjectInstance::Vector4Provider *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
-
-template <> void Map<unsigned int, Graphics::MaterialObjectInstance::Vector4ArrayProvider *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
-
-template <> void Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
 
 // From
 // src/Rendering/0x004F4A60_Graphics_MaterialObjectInstance_ClearParameters.cpp

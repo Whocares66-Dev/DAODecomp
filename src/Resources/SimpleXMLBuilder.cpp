@@ -3,7 +3,8 @@
 #include "XMLParser2/SimpleXMLBuilderHelper.h"
 #include "ECFileAccess/FileAccess.h"
 #include "XMLParser2/SimpleXMLBuilder.h"
-#include "Renderer/SubmissionQueueProgram.h"
+#include <new>
+#include <vector>
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
@@ -11,11 +12,6 @@ template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 extern const unsigned int DAT_00AF046C;
 extern const unsigned int DAT_00AF0458;
 extern const unsigned int DAT_00AF0444;
-
-namespace XMLParser2
-{
- // 0x00851640
-} // namespace XMLParser2
 
 // FUNCTION: 0x00852030
 XMLParser2::SimpleXMLBuilderHelper::~SimpleXMLBuilderHelper()
@@ -42,13 +38,14 @@ bool XMLParser2::SimpleXMLBuilder::Parse()
 }
 
 // FUNCTION: 0x00852080
-XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(ECBase::ECString *name, bool fromResources) : xmlFileBuffer(0)
+XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(ECBase::ECString *name, bool fromResources)
+    : xmlFileBuffer(0)
 {
     xmlParser = 0;
     if (fromResources == true)
     {
         xmlResource = Resources::Find(*name, DAT_00AF046C);
-        if (xmlResource.ptr != 0)
+        if (xmlResource.resource != 0)
         {
             xmlParser = XMLParser2::CreateXMLParser(xmlResource.Data(), xmlResource.Size());
         }
@@ -56,7 +53,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(ECBase::ECString *nam
     else
     {
         ECFileAccess::FileAccess f(*name, DAT_00AF0444, DAT_00AF0458, 2);
-        if (f.handle != (void *)-1)
+        if (f.handle != INVALID_HANDLE_VALUE)
         {
             unsigned int sz = f.Size();
             xmlFileBuffer = ::operator new(sz);
@@ -69,8 +66,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(ECBase::ECString *nam
     }
 }
 
-// Defined in other translation units (e.g., src/Resources/DirectorySource.cpp).
-template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
+extern template ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
 // FUNCTION: 0x008521D0
 XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()
@@ -95,8 +91,7 @@ void XMLParser2::SimpleXMLBuilder::EndElement(const wchar_t *name)
 
 // FUNCTION: 0x008522E0
 XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(ECBase::ECString *arg1, bool arg2, void *arg3)
-    : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase(xmlParser), text(*arg1),
-      stack(0)
+    : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase(xmlParser), text(*arg1), stack(0)
 {
 }
 

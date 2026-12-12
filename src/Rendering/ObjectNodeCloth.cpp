@@ -89,8 +89,6 @@ static inline bool HasParentData(const Physics::PhysicsCloth *cloth)
     return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
 }
 
-bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
 // FUNCTION: 0x00563500
 void GraphicsStructures::ObjectNodeCloth::ClearPhysicsActor()
 {
@@ -292,16 +290,10 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(Math::Matrix4x4f 
     }
 }
 
-static inline const float *ScaleComponents(const Math::Vector4f &scale)
-{
-    return &scale.x;
-}
-
 // FUNCTION: 0x00563950
 void GraphicsStructures::ObjectNodeCloth::Update()
 {
     float scale;
-    Vector3 *windPosition;
     NxCloth *cloth;
     Math::Vector4f cameraOffset;
     Math::Vector4f windVector;
@@ -340,8 +332,9 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     ObjectNode *node = this;
     node->UpdateUmbraObjectBounds(&umbraBlock->object);
     scale = clothBounds.radius;
+    const Math::Vector4f scaleVector(scale, scale, scale);
     Math::Matrix4x4f::FromQuaternionTranslationScale(&windWorldMatrix, &Quaternion::UnitW()->x, &clothBounds.center.x,
-                                                     ScaleComponents(Math::Vector4f(scale, scale, scale)));
+                                                     &scaleVector.x);
 
     if (!simulationEnabled)
     {
@@ -396,16 +389,13 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     position.w = 1.0f;
     node->GetWorldTranslation(&position.x);
     ClothWind *clothWind = &wind;
-    // The camera offset's slot holds the homogeneous divide's result (a scoped Vector3 lands in a slot of its own).
-    windPosition = reinterpret_cast<Vector3 *>(&cameraOffset)->FromHomogeneous(&position);
-    clothWind->Update(windDeltaTime, windPosition);
+    clothWind->Update(windDeltaTime, cameraOffset.FromHomogeneous(&position));
     clothWind->GetWindVector(&windVector.x);
     if (windSpace == 1)
     {
         Quaternion orientation = owner->GetOrientation();
         Math::Vector4f rotatedWind;
-        windVector.v =
-            Quaternion::RotateVector(&rotatedWind, &orientation, reinterpret_cast<const Vector3 *>(&windVector))->v;
+        windVector.v = Quaternion::RotateVector(&rotatedWind, &orientation, &windVector)->v;
     }
     physicsCloth->physicsObject->scene->SetClothParameter(cloth, windVector.x, 0xc);
     physicsCloth->physicsObject->scene->SetClothParameter(cloth, windVector.y, 0xd);
@@ -520,15 +510,7 @@ bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData()
     return true;
 }
 
-static inline void *GetVertexShadowForUpload(Graphics::VertexRenderStream *stream, unsigned int size)
-{
-    stream->t.a = size;
-    stream->t.b = 0;
-    stream->t.c = 1;
-    return stream->GetShadowCopy();
-}
-
-static inline void *GetIndexShadowForUpload(Graphics::IndexRenderStream *stream, unsigned int size)
+static inline void *GetShadowForUpload(Graphics::RenderStream *stream, unsigned int size)
 {
     _ReadWriteBarrier();
     stream->t.a = size;
@@ -547,16 +529,14 @@ void GraphicsStructures::ObjectNodeCloth::UploadSimulationResults()
         Graphics::GraphicsDriver *driver = manager->GetCurrentDriver();
 
         unsigned int vertexBytes = *physicsCloth->footprint->numVerticesPtr * vertexStride;
-        Graphics::VertexRenderStream *stream = vertexBuffer;
-        _ReadWriteBarrier();
-        void *dst = GetVertexShadowForUpload(stream, vertexBytes);
+        void *dst = GetShadowForUpload(vertexBuffer, vertexBytes);
         memcpy(dst, physicsCloth->footprint->verticesPosBegin, *physicsCloth->footprint->numVerticesPtr * vertexStride);
         dst = driver->LockBuffer(vertexBuffer, 0, 0, 1);
         memcpy(dst, physicsCloth->footprint->verticesPosBegin, *physicsCloth->footprint->numVerticesPtr * vertexStride);
         driver->UnlockBuffer(vertexBuffer);
 
         unsigned int indexBytes = *physicsCloth->footprint->numIndicesPtr * 4;
-        dst = GetIndexShadowForUpload(indexBuffer, indexBytes);
+        dst = GetShadowForUpload(indexBuffer, indexBytes);
         memcpy(dst, physicsCloth->footprint->indicesBegin, *physicsCloth->footprint->numIndicesPtr * 4);
         dst = driver->LockBuffer(indexBuffer, 0, 0, 1);
         memcpy(dst, physicsCloth->footprint->indicesBegin, *physicsCloth->footprint->numIndicesPtr * 4);

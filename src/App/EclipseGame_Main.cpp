@@ -561,7 +561,7 @@ void EclipseGame::Shutdown()
 // FUNCTION: 0x00403220
 bool EclipseGame::InitializeOnlineFeatures()
 {
-    return GetOnlineFeatures()->Initialize(const_cast<char *>(OnlineFeatures::GetLocaleLanguageCode()));
+    return GetOnlineFeatures()->Initialize(OnlineFeatures::GetLocaleLanguageCode());
 }
 
 // FUNCTION: 0x00401F30

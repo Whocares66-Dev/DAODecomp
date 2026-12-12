@@ -587,7 +587,7 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
                         {
                             ECBase::ECString s;
                             ECBase::ECString::Format(&s, L"%d", static_cast<int>(out.size()));
-                            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43494e4a, &s, 0);
+                            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43494e4a, s, 0);
                         }
                     }
                 }

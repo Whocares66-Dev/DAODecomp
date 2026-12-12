@@ -78,8 +78,8 @@
 #include "IGUISystem.h"
 #include "GUI/GUILoading.h"
 
-// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
-template <> ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray &);
+extern template ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECString>::operator=(
+    const ECDynArray &);
 
 Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
 
@@ -1631,7 +1631,7 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                             {
                                 ECBase::ECString sub = copy.CheckedSubstring(0x12, 0xffffffff);
                                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43445343,
-                                                                                             &sub, 0);
+                                                                                             sub, 0);
                             }
                         }
                         if (uber)
@@ -2512,8 +2512,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
     GUI::GUILoading *loading = static_cast<GUI::GUILoading *>(g_clientExoApp->guiSystem->Scene(0xe));
     if (loading != 0)
     {
-        storyText.CopyTo(loading->GUILoading_data.GetValueAddress());
-        loading->GUILoading_data.NotifyObservers();
+        storyText.CopyTo(loading->loadingText.GetValueAddress());
+        loading->loadingText.NotifyObservers();
     }
 }
 

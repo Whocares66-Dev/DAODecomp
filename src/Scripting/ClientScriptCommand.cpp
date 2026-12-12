@@ -425,7 +425,7 @@ Resource *ECResMan::ResMan::ReturnZero_16(void *name, void *list, int flag, int 
     return 0;
 }
 
-int CClientVirtualMachineCommands::ReceiveFromDebugger(void *, int *)
+int CClientVirtualMachineCommands::ReceiveFromDebugger(char **, int *)
 {
     return 0;
 }

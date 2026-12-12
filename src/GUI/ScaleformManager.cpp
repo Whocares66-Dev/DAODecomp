@@ -168,18 +168,19 @@ int GUI::ScaleformManager::MapKeyCode(int key)
 
 // From src/GUI/0x00510980_GUI_ScaleformManager_DispatchFSCommand.cpp
 // FUNCTION: 0x00510980
-void GUI::ScaleformManager::DispatchFSCommand(GFxMovieView *source, char *name, int arg)
+void GUI::ScaleformManager::DispatchFSCommand(GFxMovieView *source, const char *name, const char *arg)
 {
-    void *id = source->GetUserData();
-    commands.DispatchFSCommand(id, name, arg);
+    GuiMovie *movie = static_cast<GuiMovie *>(source->GetUserData());
+    commands.DispatchFSCommand(movie, name, arg);
 }
 
 // From src/GUI/0x005109B0_GUI_ScaleformManager_DispatchExternalInterface.cpp
 // FUNCTION: 0x005109B0
-void GUI::ScaleformManager::DispatchExternalInterface(GFxMovieView *obj, char *name, int a3, int a4)
+void GUI::ScaleformManager::DispatchExternalInterface(GFxMovieView *obj, const char *name, const GFxValue *args,
+                                                      unsigned int count)
 {
-    int v = reinterpret_cast<int>(obj->GetUserData());
-    commands.DispatchExternalInterface(v, name, a3, a4);
+    GuiMovie *movie = static_cast<GuiMovie *>(obj->GetUserData());
+    commands.DispatchExternalInterface(movie, name, args, count);
 }
 
 // FUNCTION: 0x005109E0 GPtr<GFxMovieView>::~GPtr
@@ -304,7 +305,7 @@ void EclipseGFxFSCommandHandler::Callback(GFxMovieView *pmovie, const char *pcom
 {
     if (pmovie != 0 && g_scaleformManager != 0)
     {
-        g_scaleformManager->DispatchFSCommand(pmovie, (char *)pcommand, (int)parg);
+        g_scaleformManager->DispatchFSCommand(pmovie, pcommand, parg);
     }
 }
 
@@ -314,7 +315,7 @@ void EclipseGFxExternalInterface::Callback(GFxMovieView *movieView, const char *
 {
     if (movieView != 0 && g_scaleformManager != 0)
     {
-        g_scaleformManager->DispatchExternalInterface(movieView, (char *)methodName, (int)args, (int)argCount);
+        g_scaleformManager->DispatchExternalInterface(movieView, methodName, args, argCount);
     }
 }
 

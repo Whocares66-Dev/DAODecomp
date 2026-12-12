@@ -2126,8 +2126,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
     if (clip->distanceOffset > Math::EPSILON)
     {
         Math::Vector4f r;
-        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r),
-                                 &Quaternion::FromYawPitchRoll(out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
+        Quaternion::RotateVector(&r, &Quaternion::FromYawPitchRoll(out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
         float d = clip->distanceOffset;
         outPos = outPos - Vector3f(r.x * d, r.y * d, d * r.z);
         out->hasTargetPosition = true;
@@ -3109,8 +3108,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                             Math::Vector4f strike;
                             Math::Vector4f *p = t->GetStrikePoint(&strike, &c->position);
                             const Math::Vector4f direction = NormalizeSwingVec4(*p - spot);
-                            if (Vector3::AngleBetween(reinterpret_cast<const Vector3 *>(&c->orientation),
-                                                      reinterpret_cast<const Vector3 *>(&direction)) < 30.0)
+                            if (Vector3::AngleBetween(&c->orientation, &direction) < 30.0)
                                 cc->StartRootMotionLunge(&spot.v);
                         }
                     }
@@ -4232,7 +4230,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                                     &telemetry, L"%ls/%hs/%.2f/%.2f/%.2f", creature->tagText.c_str(),
                                     g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), x, y, z);
                                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4348524b,
-                                                                                             &telemetry, 0);
+                                                                                             telemetry, 0);
                             }
                         }
                         if (creature->GetDecayBehaviour() != 2)

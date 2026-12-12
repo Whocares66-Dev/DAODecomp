@@ -107,7 +107,7 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString *name)
     if (a.size() > 3)
     {
         ECBase::ECString sub = a.CheckedSubstring(a.size() - 4, ~0u);
-        if (!((&sub))->EqualsNoCase(L".mao"))
+        if (!sub.EqualsNoCase(L".mao"))
         {
             a = a + L".mao";
             b = a;
@@ -140,7 +140,7 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString *name)
     }
     if (!obj.target)
         return obj;
-    if (*(ECBase::ECString *)&obj.Get()->GetName() != (&name2))
+    if (obj.Get()->GetName() != &name2)
         obj.Get()->SetName(name2);
     return obj;
 }

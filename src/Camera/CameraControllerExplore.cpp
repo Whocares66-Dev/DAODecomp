@@ -134,14 +134,14 @@ void CameraControllerExplore::SendCameraTelemetry()
             float zoom = usageZoomSum / (float)usageCloseSeconds;
             ECBase::ECString text;
             ECBase::ECString::Format(&text, L"%0.4f", (double)zoom);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47434D44, &text, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47434D44, text, 0);
         }
         if (usageSeconds > 0)
         {
             float pct = ((float)usageTacticalSeconds / (float)usageSeconds) * 100.0;
             ECBase::ECString text;
             ECBase::ECString::Format(&text, L"%1.1f", (double)pct);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47435450, &text, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47435450, text, 0);
         }
     }
     usageCloseSeconds = 0;

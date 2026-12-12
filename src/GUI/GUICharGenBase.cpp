@@ -57,7 +57,7 @@ void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 static __forceinline void SendTelemetry()
 {
     ECBase::ECString zero("0");
-    GetEclipseGame()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &zero, 0);
+    GetEclipseGame()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, zero, 0);
 }
 
 Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};

@@ -1,6 +1,7 @@
 #include "dao_vc8_intrin.h"
 #include <new>
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxName.h"
 #include "OC3Ent/Face/FxPhonemeMap.h"
@@ -20,22 +21,12 @@ static inline void SerializeRecord(FxArchive &arc, FxPhonemeMap::Record &entry)
 
 template <> inline FxArray<FxPhonemeMap::Record>::FxArray(unsigned int reserved)
 {
-    if (reserved == 0)
-        data = 0;
-    else
-        data = static_cast<FxPhonemeMap::Record *>(FxAlloc(reserved * sizeof(*data)));
-    capacity = reserved;
-    count = 0;
+    Initialize(reserved);
 }
 
 template <> inline FxArray<FxName>::FxArray(unsigned int reserved)
 {
-    if (reserved == 0)
-        data = 0;
-    else
-        data = static_cast<FxName *>(FxAlloc(reserved * sizeof(*data)));
-    capacity = reserved;
-    count = 0;
+    Initialize(reserved);
 }
 
 extern FxClass *g_fxObjectClass;
@@ -87,20 +78,14 @@ template <> FxArray<FxName>::~FxArray()
 // FUNCTION: 0x00A17400
 template <> FxArchive &FxArray<FxPhonemeMap::Record>::Serialize(FxArchive &arc)
 {
-    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
-    {
-        unsigned short version = 0;
-        arc << version;
-    }
-    unsigned int length = count;
-    arc.operator<<(length);
-    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
-    if (saving)
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    if (arc.IsSaving())
     {
         for (unsigned int i = 0; i < length; ++i)
             SerializeRecord(arc, data[i]);
     }
-    if (!saving)
+    else
     {
         FxArray temporary(length);
         if (length > 0)
@@ -116,50 +101,22 @@ template <> FxArchive &FxArray<FxPhonemeMap::Record>::Serialize(FxArchive &arc)
             } while (i < length);
         }
         temporary.count = length;
-        FxSwap(data, temporary.data);
-        FxSwap(capacity, temporary.capacity);
-        FxSwap(count, temporary.count);
+        Swap(temporary);
     }
     return arc;
+}
+
+template <> inline void SerializeArrayElement(FxName *item, FxArchive &arc)
+{
+    arc << *item;
 }
 
 // FUNCTION: 0x00A175C0
 template <> FxArchive &FxArray<FxName>::Serialize(FxArchive &arc)
 {
-    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
-    {
-        unsigned short version = 0;
-        arc << version;
-    }
-    unsigned int length = count;
-    arc.operator<<(length);
-    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
-    if (saving)
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            arc << data[i];
-    }
-    if (!saving)
-    {
-        FxArray temporary(length);
-        if (length > 0)
-        {
-            FxName *current = temporary.data;
-            unsigned int i = 0;
-            do
-            {
-                ConstructAtFxName(current);
-                arc << *current;
-                ++i;
-                ++current;
-            } while (i < length);
-        }
-        temporary.count = length;
-        FxSwap(data, temporary.data);
-        FxSwap(capacity, temporary.capacity);
-        FxSwap(count, temporary.count);
-    }
-    return arc;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, ConstructAtFxName);
 }
 
 // FUNCTION: 0x00A17730

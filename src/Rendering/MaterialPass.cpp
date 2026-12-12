@@ -1041,9 +1041,9 @@ void __cdecl Graphics::MaterialPass::ResetParameterPool()
 bool Graphics::MaterialEffectPass::LoadFrameBufferEffect(const ECBase::ECString &effectName)
 {
     Renderer::FrameBufferEffects local(1);
-    if (local.LoadAndAdd(const_cast<ECBase::ECString *>(&effectName), true) >= 1)
+    if (local.LoadAndAdd(effectName, true) >= 1)
     {
-        Renderer::FrameBufferEffect *found = local.Find(const_cast<ECBase::ECString *>(&effectName));
+        Renderer::FrameBufferEffect *found = local.Find(effectName);
         if (found != 0)
         {
             Renderer::FrameBufferEffect *value = found;

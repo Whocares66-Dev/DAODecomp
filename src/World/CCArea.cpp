@@ -297,12 +297,6 @@ static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *
     return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
 }
 
-static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBufferEffects *effects,
-                                                             ECBase::ECString name)
-{
-    return effects->Find(&name);
-}
-
 template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int id, unsigned int def)
 {
     return b->GetRawDword(id, def);
@@ -954,7 +948,7 @@ void CCArea::ApplyAreaDataGrade(Resources *param_1)
     Renderer::FrameBufferEffect *effect = 0;
     if (frameEffects != 0)
     {
-        effect = FindEffect(frameEffects, L"da_hsvmatrix");
+        effect = frameEffects->Find(L"da_hsvmatrix");
     }
     id = areaId;
     ECBase::ECString text;
@@ -4602,13 +4596,7 @@ std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask *unused, Mat
     return &queryResult;
 }
 
-// FUNCTION: 0x00686FE0
-template <> void Map<int, TeamMap *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
+// FUNCTION: 0x00686FE0 Map<int, Map<int, ECBase::ECDynArray<void *> *> *>::DeleteValues
 
 // FUNCTION: 0x006870A0 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Insert
 

@@ -658,6 +658,14 @@ Eclipse::GroupedInputMappings::GroupedInputs::~GroupedInputs()
     RemoveNamedMember(attr, L"RemappingSecondary");
 }
 
+// FUNCTION: 0x00894080 [thunk]:Eclipse::GroupedInputMappings::GroupedInputs::`vector deleting destructor'
+
+// FUNCTION: 0x00894090 [thunk]:Eclipse::GroupedInputMappings::GroupedInputs::`vector deleting destructor'
+
+// FUNCTION: 0x008940A0 [thunk]:Eclipse::GroupedInputMappings::GroupedInputs::`vector deleting destructor'
+
+// FUNCTION: 0x008940B0 Eclipse::GroupedInputMappings::GroupedInputs::`scalar deleting destructor'
+
 // FUNCTION: 0x008940D0 ECBase::ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray
 
 // FUNCTION: 0x00894140
@@ -776,6 +784,10 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const DisableKeyRemappingMessa
     return true;
 }
 
+// FUNCTION: 0x008948F0 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,EnableKeyRemappingMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
+
+// FUNCTION: 0x00894970 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,DisableKeyRemappingMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
+
 // From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
 // FUNCTION: 0x008949F0
 Eclipse::GroupedInputMappings::~GroupedInputMappings()
@@ -793,6 +805,12 @@ inline Messages::ClassInfo *Eclipse::GroupedInputMappings::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x00894B80 [thunk]:Eclipse::GroupedInputMappings::`vector deleting destructor'
+
+// FUNCTION: 0x00894B90 [thunk]:Eclipse::GroupedInputMappings::`vector deleting destructor'
+
+// FUNCTION: 0x00894BA0 [thunk]:Eclipse::GroupedInputMappings::`vector deleting destructor'
 
 // FUNCTION: 0x00894BB0
 void Eclipse::GroupedInputMappings::AddMapping(const ECBase::ECString &name, InputWord *state,
@@ -877,6 +895,10 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const RawInputMessage &message
     return true;
 }
 
+// FUNCTION: 0x00895090 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,RawInputMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
+
+// FUNCTION: 0x00895110 Eclipse::GroupedInputMappings::`scalar deleting destructor'
+
 // FUNCTION: 0x00895130
 SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
                      SmartData::NamedMemberLookup>::Attribute(const Attribute &other)
@@ -891,12 +913,6 @@ Eclipse::GroupedInputMappings::GroupedInputMappings(const GroupedInputMappings &
       actions(other.actions)
 {
 }
-
-// FUNCTION: 0x008948F0 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,EnableKeyRemappingMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
-
-// FUNCTION: 0x00894970 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,DisableKeyRemappingMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
-
-// FUNCTION: 0x00895090 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,RawInputMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
 
 // FUNCTION: 0x00895270
 void Eclipse::GroupedInputMappings::RegisterMessageHandlers()
@@ -1007,8 +1023,7 @@ void Eclipse::GroupedInputMappings::SaveToConfig(const ECBase::ECString &fileNam
     }
     if (EclipseGame::Get() != 0 && wrote)
     {
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x474b4d43, &ECBase::ECString(L"1"),
-                                                                     0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x474b4d43, ECBase::ECString(L"1"), 0);
     }
 }
 

@@ -4,6 +4,7 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include "OC3Ent/Face/FxCombinerNode.h"
@@ -366,9 +367,7 @@ template <> void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
             new (destination) FxFaceGraphNodeUserProperty(*source);
             ++pending.count;
         }
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
+        Swap(pending);
     }
 }
 
@@ -491,9 +490,7 @@ template <> void FxArray<FxCompiledFaceGraphLink>::Reserve(unsigned int length)
             new (destination) FxCompiledFaceGraphLink(*source);
             ++replacement.count;
         }
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
+        Swap(replacement);
     }
 }
 
@@ -517,9 +514,7 @@ template <> void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFace
         }
         FUN_00A1AA50(replacement.data + replacement.count, &value);
         ++replacement.count;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
+        Swap(replacement);
     }
     else
     {
@@ -531,15 +526,9 @@ template <> void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFace
 // FUNCTION: 0x00A1AE20
 template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &archive)
 {
-    if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
-    {
-        unsigned short version = 0;
-        archive << version;
-    }
-    unsigned int length = count;
-    archive << length;
-    bool saving = archive.IsSaving();
-    if (saving)
+    unsigned int length;
+    SerializeArrayLength(archive, count, length);
+    if (archive.IsSaving())
     {
         for (unsigned i = 0; i < length; ++i)
             FUN_00A1A880(archive, data[i]);
@@ -553,9 +542,7 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &ar
             FUN_00A1A880(archive, pending.data[i]);
         }
         pending.count = length;
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
+        Swap(pending);
     }
     return archive;
 }
@@ -735,12 +722,7 @@ void FUN_00A1B9C0(FxCompiledFaceGraphNode *storage)
 
 template <> FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int length)
 {
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxCompiledFaceGraphNode *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
+    Initialize(length);
 }
 
 // FUNCTION: 0x00A1BA10
@@ -773,9 +755,7 @@ template <> void FxArray<FxCompiledFaceGraphNode>::Reserve(unsigned n)
             new (destination) FxCompiledFaceGraphNode(*source);
             ++temp.count;
         }
-        FxSwap(data, temp.data);
-        FxSwap(capacity, temp.capacity);
-        FxSwap(count, temp.count);
+        Swap(temp);
     }
 }
 
@@ -795,9 +775,7 @@ template <> void FxArray<FxCompiledFaceGraphNode>::PushBack(const FxCompiledFace
         }
         FUN_00A1B970(temp.data + temp.count, value);
         ++temp.count;
-        FxSwap(data, temp.data);
-        FxSwap(capacity, temp.capacity);
-        FxSwap(count, temp.count);
+        Swap(temp);
     }
     else
     {
@@ -806,42 +784,17 @@ template <> void FxArray<FxCompiledFaceGraphNode>::PushBack(const FxCompiledFace
     }
 }
 
-// FUNCTION: 0x00A1BCA0
-template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar)
+template <> inline void SerializeArrayElement(FxCompiledFaceGraphNode *item, FxArchive &arc)
 {
-    if (ar.GetArchiveVersion() < 1700 && ar.IsLoading())
-    {
-        unsigned short version = 0;
-        ar << version;
-    }
-    unsigned length = count;
-    ar << length;
-    if (ar.IsSaving())
-    {
-        for (unsigned i = 0; i < length; ++i)
-            FUN_00A1B870(ar, data[i]);
-    }
-    else
-    {
-        FxArray tmp(length);
-        if (length > 0)
-        {
-            FxCompiledFaceGraphNode *key = tmp.data;
-            unsigned i = 0;
-            do
-            {
-                FUN_00A1B9C0(key);
-                FUN_00A1B870(ar, *key);
-                ++i;
-                ++key;
-            } while (i < length);
-        }
-        tmp.count = length;
-        FxSwap(data, tmp.data);
-        FxSwap(capacity, tmp.capacity);
-        FxSwap(count, tmp.count);
-    }
-    return ar;
+    FUN_00A1B870(arc, *item);
+}
+
+// FUNCTION: 0x00A1BCA0
+template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &arc)
+{
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, FUN_00A1B9C0);
 }
 
 // FUNCTION: 0x00A1BE00

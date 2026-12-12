@@ -220,11 +220,6 @@ enum AIEventKind
 
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
-inline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
-{
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
-}
-
 Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
@@ -2457,7 +2452,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToStoreMessage &messa
     ECBase::ECString text(*LocString(0x5b995).GetText());
     if (EclipseGame::Get())
     {
-        SendOnlineTelemetryLiteral(0x47414d45, 0x50535452, L"", 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50535452, L"", 0);
     }
     ECBase::ECString token(L"");
     if (EclipseGame::Get())
@@ -2497,7 +2492,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToOnlineProfileMessag
         {
             state.Assign(L"2");
         }
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f5052, &state, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f5052, state, 0);
     }
     return true;
 }

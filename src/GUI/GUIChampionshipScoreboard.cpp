@@ -45,13 +45,6 @@ GUI::ChampionshipScoreboardEntry::ChampionshipScoreboardEntry()
 
 // FUNCTION: 0x0072C6D0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::GetValue
 
-template <>
-inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::InternalStorage(
-    const ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> &initialValue)
-    : value(initialValue)
-{
-}
-
 // FUNCTION: 0x0072C7E0 ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>::ReserveIfAboveSize
 
 // FUNCTION: 0x0072C810 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -93,10 +86,4 @@ GUI::GUIChampionshipScoreboard::~GUIChampionshipScoreboard()
 SmartData::SmartObject *GUI::GUIChampionshipScoreboard::Clone()
 {
     return new GUIChampionshipScoreboard(*this);
-}
-
-template <>
-bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
 }

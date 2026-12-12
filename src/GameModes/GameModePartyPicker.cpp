@@ -571,7 +571,7 @@ void GameModePartyPicker::ApplyPartyChanges()
                     int approval = party->ForScript_GetFollowerApproval(creature->CGameObject_data.Get());
                     const wchar_t *name = creature->tagText.c_str();
                     ECBase::ECString::Format(&text, L"%s/%d", name, approval);
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FRAT', &text, 0);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FRAT', text, 0);
                 }
             }
 
@@ -595,7 +595,7 @@ void GameModePartyPicker::ApplyPartyChanges()
                         if (creature && creature->CGameObject_data.Get() != party->GetHero())
                         {
                             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'GFLW',
-                                                                                         &creature->tagText, 0);
+                                                                                         creature->tagText, 0);
                         }
                     }
                 }

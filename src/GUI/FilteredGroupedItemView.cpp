@@ -147,13 +147,7 @@ bool FilteredGroupedItemView::EntryNameLess::operator()(const Entry &a, const En
 
 // FUNCTION: 0x007F8EA0 std::vector<FilteredGroupedItemView::Entry>::_Tidy
 
-// FUNCTION: 0x007F93A0
-template <> void Map<unsigned int, ItemFilter *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
+// FUNCTION: 0x007F93A0 Map<unsigned int, ItemFilter *>::DeleteValues
 
 // FUNCTION: 0x007F9430 std::vector<FilteredGroupedItemView::Entry>::~vector
 

@@ -12,6 +12,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 #include "UsePlotActionMessage.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 Messages::ClassInfo ArmyControl::s_classInfo = {-1, 0};
 
@@ -336,15 +337,7 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
 // FUNCTION: 0x006FD350 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006FD3D0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ArmyInfo *> >::GetMemberName
 
-// FUNCTION: 0x006FD450
-template <>
-SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue()
-{
-    ArmyInfo *p = (*view)[index];
-    if (p != 0)
-        return static_cast<SmartData::IAttribute *>(p);
-    return 0;
-}
+// FUNCTION: 0x006FD450 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue
 
 // FUNCTION: 0x006FD490 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
@@ -523,9 +516,4 @@ unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile *builder)
     AddField(local, 0x41ca, 2);
     AddField(local, 0x41cb, v | 0xc0000000);
     return builder->AddTemplate(&local);
-}
-
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
 }

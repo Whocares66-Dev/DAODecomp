@@ -100,7 +100,7 @@ UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
 {
     entries.Init(10, false, false);
     callbacks.Init(5, false, false);
-    unk30 = 0;
+    currentUser = 0;
     unk34[0] = 0;
     unkB8 = 0;
 }
@@ -270,7 +270,7 @@ UserManagerImpl::~UserManagerImpl()
     callbackPool->Clear();
     UserRecordList *__restrict entryPool = &entries;
     entryPool->Clear();
-    unk30 = 0;
+    currentUser = 0;
 }
 
 // Searches the list for an object and updates its tree and registration.
@@ -385,7 +385,7 @@ found:
         }
     }
     if (!value->highKey)
-        unk30 = entry;
+        currentUser = &entry->user;
     if (inserted)
     {
         UserRecordEntry *notified = entry;

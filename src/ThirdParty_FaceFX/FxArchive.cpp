@@ -15,13 +15,6 @@ namespace Face
 {
 FxArray<FxArchive *> *g_fxArchiveRegistry;
 
-template <> inline FxArray<FxArchive *>::FxArray(unsigned int length)
-{
-    data = AllocateArrayStorage<FxArchive *>(length);
-    capacity = length;
-    count = 0;
-}
-
 template <> inline FxArray<FxArchive *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));

@@ -91,8 +91,8 @@ struct Vector3
     static Vector3f __cdecl ToSpherical(const Math::Vector4f *v);                             // 0x004D4A40
     static float __cdecl AngleBetweenUnit(void *a, void *b);                                  // 0x004D4B80
     static float AngleBetweenUnitDegrees(void *a, void *b);                                   // 0x004D4BF0
-    static float __cdecl AngleBetweenRadians(const Vector3 *a, const Vector3 *b);             // 0x004D4C20
-    static float AngleBetween(const Vector3 *a, const Vector3 *b); // 0x004D4C90
+    template <class V> static float __cdecl AngleBetweenRadians(const V *a, const V *b);      // 0x004D4C20
+    template <class V> static float AngleBetween(const V *a, const V *b);                     // 0x004D4C90
     static float SignedAngleBetweenRadians(void *a, void *b);      // 0x004D4CC0
     static float SignedAngleBetween(void *a, void *b);             // 0x004D4D10
     template <class V> static bool NotEquals(const V *a, const V *b); // 0x004D4EF0

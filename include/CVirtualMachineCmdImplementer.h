@@ -53,7 +53,7 @@ class CVirtualMachineCmdImplementer
     virtual int ConnectDebugger() = 0;
     virtual void DisconnectDebugger() = 0;
     virtual void SendToDebugger(void *buffer, int length) = 0;
-    virtual int ReceiveFromDebugger(void *buffer, int *length) = 0;
+    virtual int ReceiveFromDebugger(char **buffer, int *length) = 0;
     virtual void vf64() = 0;
     // 0x0066E3A0 (ret 4): releases *command through the client app's command pool
     // (g_clientExoApp->aiMaster->commandHandler); never reads this, though every

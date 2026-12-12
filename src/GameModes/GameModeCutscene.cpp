@@ -116,7 +116,7 @@ bool GameModeCutscene::HandleMessage(const SkipCutsceneMessage &m)
             ECBase::ECString text;
             float v = player->accumulator;
             ECBase::ECString::Format(&text, L"%f", (double)v);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d54494d, &text, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d54494d, text, 0);
             skipTelemetrySent = true;
         }
         bool found = player->SeekToNextSkipMarker();

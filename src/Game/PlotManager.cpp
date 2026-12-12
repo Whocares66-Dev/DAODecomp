@@ -232,32 +232,23 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
 
 static inline void ReadStructList(Gff4::StructReader &reader, Gff4::ListReader *list, unsigned int fieldId)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
-    reader.ReadList(list, field);
+    reader.ReadList(list, FindField(reader, fieldId));
 }
 
-static inline const wchar_t *ReadStructString(Gff4::StructReader &reader, unsigned int fieldId,
-                                              const wchar_t **defaultValue)
+static inline unsigned int ReadPlotDword(Gff4::StructReader &reader, unsigned int id, unsigned int fallback)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
-    return reader.ReadStringPtr(field, defaultValue);
+    return reader.ReadDword(FindField(reader, id), &fallback);
 }
 
-static inline unsigned int ReadStructDword(Gff4::StructReader &reader, unsigned int fieldId, unsigned int *defaultValue)
+static inline const wchar_t *ReadPlotString(Gff4::StructReader &reader, unsigned int id, const wchar_t *fallback)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
-    return reader.ReadDword(field, defaultValue);
+    return reader.ReadStringPtr(FindField(reader, id), &fallback);
 }
 
 static inline unsigned char ReadStructByte(Gff4::StructReader &reader, unsigned int fieldId,
                                            unsigned char *defaultValue)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
-    return reader.ReadByte(field, defaultValue);
+    return reader.ReadByte(FindField(reader, fieldId), defaultValue);
 }
 
 // FUNCTION: 0x0075C250
@@ -301,15 +292,13 @@ Gff4::StructReader Plots::GetFlagAssistStruct(unsigned int plotIndex, int flagId
 // FUNCTION: 0x0075C390
 inline const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
 {
-    const wchar_t *defaultValue = 0;
-    return ReadStructString(GetPlotStruct(plotIndex), Gff4::FieldId::PlotGuid, &defaultValue);
+    return ReadPlotString(GetPlotStruct(plotIndex), Gff4::FieldId::PlotGuid, 0);
 }
 
 // FUNCTION: 0x0075C3E0
 inline const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex)
 {
-    const wchar_t *defaultValue = 0;
-    return ReadStructString(GetPlotStruct(plotIndex), Gff4::FieldId::TemplateResRef, &defaultValue);
+    return ReadPlotString(GetPlotStruct(plotIndex), Gff4::FieldId::TemplateResRef, 0);
 }
 
 // FUNCTION: 0x0075C430
@@ -321,22 +310,19 @@ LocString Plots::GetPlotName(unsigned int plotIndex)
 // FUNCTION: 0x0075C4C0
 const wchar_t *Plots::GetPlotScript(unsigned int plotIndex)
 {
-    const wchar_t *defaultValue = 0;
-    return ReadStructString(GetPlotStruct(plotIndex), Gff4::FieldId::PlotScript, &defaultValue);
+    return ReadPlotString(GetPlotStruct(plotIndex), Gff4::FieldId::PlotScript, 0);
 }
 
 // FUNCTION: 0x0075C510
 inline unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
 {
-    unsigned int defaultValue = 0;
-    return ReadStructDword(GetPlotStruct(plotIndex), Gff4::FieldId::PlotEntryType, &defaultValue);
+    return ReadPlotDword(GetPlotStruct(plotIndex), Gff4::FieldId::PlotEntryType, 0);
 }
 
 // FUNCTION: 0x0075C560
 int Plots::GetPlotPriority(unsigned int plotIndex)
 {
-    unsigned int defaultValue = 0;
-    return ReadStructDword(GetPlotStruct(plotIndex), Gff4::FieldId::PlotPriority, &defaultValue);
+    return ReadPlotDword(GetPlotStruct(plotIndex), Gff4::FieldId::PlotPriority, 0);
 }
 
 // FUNCTION: 0x0075C5B0
@@ -484,16 +470,6 @@ int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
     return result;
 }
 
-static inline unsigned int ReadPlotDword(Gff4::StructReader &reader, unsigned int id, unsigned int fallback)
-{
-    return ReadStructDword(reader, id, &fallback);
-}
-
-static inline const wchar_t *ReadPlotString(Gff4::StructReader &reader, unsigned int id, const wchar_t *fallback)
-{
-    return ReadStructString(reader, id, &fallback);
-}
-
 static inline bool PlotsHasFlag(Plots &plots, unsigned int plotIndex, int flagId)
 {
     bool result = false;
@@ -539,9 +515,6 @@ static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
     dest.blockOffset = blockOffset;
     dest.offset = offset;
 }
-
-// FUNCTION: 0x0075CD70 ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap
-template ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap();
 
 // FUNCTION: 0x0075CE00
 void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
@@ -829,6 +802,7 @@ PlotEntry *PlotManager::FindPlot(const ECBase::ECString *key)
     return 0;
 }
 
+// FUNCTION: 0x0075CD70 ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap
 // FUNCTION: 0x0075E9F0
 PlotManager::~PlotManager()
 {

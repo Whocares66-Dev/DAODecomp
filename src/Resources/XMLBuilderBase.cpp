@@ -34,7 +34,6 @@ XMLParser2::XMLBuilderBase::XMLBuilderBase(IXMLParser *source)
     parser = 0;
 }
 
-#pragma inline_depth(0)
 // FUNCTION: 0x00852530
 void XMLParser2::XMLBuilderBase::CharacterData(const wchar_t *text, int count)
 {
@@ -43,7 +42,6 @@ void XMLParser2::XMLBuilderBase::CharacterData(const wchar_t *text, int count)
     CharacterData(stream);
 }
 
-#pragma inline_depth(255)
 // FUNCTION: 0x008525E0
 void XMLParser2::XMLBuilderBase::StartElement(const wchar_t *name, const wchar_t **attrs)
 {

@@ -124,9 +124,9 @@ namespace Console
 const wchar_t *__cdecl AddRecipe(const wchar_t *args)
 {
     static ECBase::ECString s_result;
-    ((ECBase::ECString &)s_result).Assign(L"AddRecipe [recipe ID]");
+    s_result.Assign(L"AddRecipe [recipe ID]");
     ECBase::ECString line(args);
-    int recipe = ((&line))->WideToLongSigned();
+    int recipe = line.WideToLongSigned();
     if (line != (const wchar_t *)0)
     {
         CCParty *party = g_clientExoApp->GetParty();

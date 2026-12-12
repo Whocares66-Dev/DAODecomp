@@ -1,19 +1,13 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GUI::GUIFadeToBlackLoading. Drafted by tools/gen_headers.py from the matched
-// files; offsets checked below. sizeof 0xC4 (structs.csv / matched files), 0
-// virtual slots own, 6 overrides.
 #include "GUI/GUIScene.h"
-#include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
+
 class FadeCompleteMessage;
 
 namespace GUI
 {
-class GUIFadeToBlackLoading : public GUI::GUIScene
+// DragonAgeGUISystem allocates 0xC4 bytes at 0x0061563F.
+class GUIFadeToBlackLoading : public GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
@@ -30,12 +24,7 @@ class GUIFadeToBlackLoading : public GUI::GUIScene
     }
 
     bool fadeComplete;  // +0xC0
-    char pad_00C1[0x3]; // +0xC1 to the end, nothing proves a field
 
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
-    // sources use the library-named HandleMessage_<Message> members.
-  public:
     bool HandleMessage(const ::FadeCompleteMessage &message);
 };
 } // namespace GUI

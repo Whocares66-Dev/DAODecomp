@@ -120,16 +120,6 @@ void Inventory::SaveEmpty(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x0073F860 [thunk]:SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
-namespace SmartData
-{
-template <class A> ECBase::ECString *IndexedPointerMemberLookup<A *>::GetMemberName(A *, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-} // namespace SmartData
-
 // FUNCTION: 0x0073F870 SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName
 
 // FUNCTION: 0x0073F8F0 SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid

@@ -990,7 +990,7 @@ unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(Math::Vec
             separation.v = _mm_sub_ps(candidateVertex->simd, _mm_add_ps(_mm_load_ps(&startCopy.x), projectedOffset.v));
             float distance =
                 sqrtf((separation.x * separation.x + separation.y * separation.y) + separation.z * separation.z);
-            if (distance < 0.5f)
+            if (distance < s_triggerSegmentTolerance)
             {
                 *outVertexIndex = static_cast<int>(index);
                 return 1;

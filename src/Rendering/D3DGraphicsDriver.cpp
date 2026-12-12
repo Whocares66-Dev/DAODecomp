@@ -50,6 +50,12 @@
 #include <string.h>
 #include <windows.h>
 
+typedef GraphicsStructures::Array<Math::Point4f> AttributeArray;
+
+// ConstructMorphMergeObjectTask.cpp emits both members for the mesh attribute arrays.
+extern template GraphicsStructures::Array<Math::Point4f>::Array(unsigned int);
+extern template void GraphicsStructures::Array<AttributeArray>::SetCapacity(unsigned int);
+
 extern CClientOptions *g_ClientOptions;
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -1604,8 +1610,6 @@ void D3DDriver::D3DGraphicsDriver::QueryTextureFilterSupport()
         unsupportedFilterFlags2 |= b20;
     }
 }
-
-typedef GraphicsStructures::Array<Math::Point4f> AttributeArray;
 
 static inline bool ReadVertexElement(const D3DVERTEXELEMENT9 *decl, unsigned int i, D3DVERTEXELEMENT9 &element)
 {

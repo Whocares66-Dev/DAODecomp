@@ -129,22 +129,22 @@ void GameMode::SendTimeInModesTelemetry()
 {
     ECBase::ECString s;
     ECBase::ECString::Format(&s, L"Explore_%u", s_timeInModes[0] / 1000);
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, s, 0);
 
     ECBase::ECString::Format(&s, L"Combat_%u", s_timeInModes[1] / 1000);
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, s, 0);
 
     ECBase::ECString::Format(&s, L"Dialog_%u", s_timeInModes[4] / 1000);
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, s, 0);
 
     ECBase::ECString::Format(&s, L"Cutscene_%u", s_timeInModes[5] / 1000);
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, s, 0);
 
     ECBase::ECString::Format(&s, L"Chargen_%u", s_timeInModes[11] / 1000);
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, s, 0);
 
     ECBase::ECString::Format(&s, L"PartyPick_%u", s_timeInModes[12] / 1000);
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, &s, 0);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x5449444c, s, 0);
 
     GameMode::ResetTimeInModes();
 }

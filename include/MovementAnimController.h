@@ -6,6 +6,7 @@
 #include "ECBase/ECString.h"
 #include "InclineController.h"
 #include "LeanController.h"
+#include "Math/Vector3.h"
 #include <xmmintrin.h>
 
 struct MovementInput
@@ -21,10 +22,9 @@ class MovementAnimController
     virtual ~MovementAnimController();
     struct Data
     {
-        struct InputVector
+        struct InputVector : public Vector3
         {
-            float x, y;
-            float z, w;
+            float w;
             // Only Data's constructor calls it. Stand-in: with plain x and y stores VC8 schedules
             // MovementAnimController's vftable store after the first loads (0x00A69EC0, 7..12 bytes).
             void Set(float x_, float y_, float z_)

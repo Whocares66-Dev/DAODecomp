@@ -18,7 +18,17 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     ~ListQueue() throw(); // out of line, folded with the list's own destructor
                           // (e.g. 0x005744E0)
     T PopFront();         // 0x00616E50 (ECString)
-    T PopBack();          // 0x004729A0
+    // 0x004729A0 for the XML builders' state queues.
+    T PopBack()
+    {
+        if (!this->empty())
+        {
+            T value = this->back();
+            this->pop_back();
+            return value;
+        }
+        return this->defaultValue;
+    }
     // 0x00745230 (<unsigned int>): removes every element equal to *value; ret 4
     // (CProjectileManager::RemoveProjectile 0x00679B90,
     // TwoDimArrayCache::ReleaseReference 0x004E1210)

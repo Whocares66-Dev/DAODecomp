@@ -7,6 +7,7 @@
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
 #include "Input.h"
+#include "Math/MathEpsilon.h"
 #include "Rect.h"
 #include "TutorialControl.h"
 
@@ -193,7 +194,7 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         }
     }
 
-    if (*yaw != 0.0f || *zoom != 0.0f || !(dt > 0.000001f))
+    if (*yaw != 0.0f || *zoom != 0.0f || !(dt > Math::EPSILON))
     {
         *yaw = *yaw * *yaw * *yaw;
         *zoom = *zoom * *zoom * *zoom;
@@ -498,9 +499,9 @@ void CameraControllerBase::UpdateTargetHeight(float dt)
     ReadCreatureHeight(targetId, height);
 
     float distance = fabsf(height - targetHeight);
-    float ease = s_targetHeightEaseSeconds > 1e-06f ? s_targetHeightEaseSeconds : 1e-06f;
+    float ease = s_targetHeightEaseSeconds > Math::EPSILON ? s_targetHeightEaseSeconds : Math::EPSILON;
     float speed = distance / ease;
-    if (distance < 1e-06f)
+    if (distance < Math::EPSILON)
     {
         targetHeight = height;
         return;

@@ -86,10 +86,6 @@ extern const float kPaperdollMaxCameraPitch = 10.0f;          // 0x00B217E4
 const float GUI::GUIPaperdoll::s_initialCameraPitch = -10.0f; // 0x00B217E8
 extern const float kPaperdollCameraBlendSeconds = 4.0f;       // 0x00B217EC
 
-// 0x00B24D7C is in the GUIPaperdoll object's .rdata; defined here, the compiler does not fold it into
-// GUIPaperdoll::BuildMorphRecipe, which loads it from memory.
-const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.001f;
-
 __forceinline GraphicsStructures::Object *PaperdollModel(CCObject *c)
 {
     return static_cast<GraphicsStructures::Object *>(c->CCObject::GetCurrentModel());

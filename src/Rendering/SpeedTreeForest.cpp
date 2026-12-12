@@ -170,15 +170,6 @@ extern ECBase::ECString g_emptyString;
 unsigned int GraphicsStructures::SpeedTreeInstance::s_windCounter;
 int GraphicsStructures::SpeedTreeModel::s_instanceCount;
 
-namespace
-{
-template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
-{
-    return a.size() ? &*a.begin() : 0;
-}
-
-} // namespace
-
 Math::Vector4f g_speedTreeCameraPosition;
 
 unsigned char g_captureMovie;
@@ -567,47 +558,46 @@ void SpeedTreeModel::FillLeafCardVertices(char *dest, const LeafLod *leaves)
                     unsigned int vertexIndex = 0;
                     do
                     {
-                        unsigned short *vertex =
-                            reinterpret_cast<unsigned short *>(dest + cardBytes + lodBytes + outputOffset);
+                        LeafCardVertex *vertex = new (dest + cardBytes + lodBytes + outputOffset) LeafCardVertex;
                         int cornerIndex = cornerOrder[vertexIndex];
                         float position[4];
                         position[0] = leaf.centerCoords[i * 3];
                         position[1] = leaf.centerCoords[i * 3 + 1];
                         position[2] = leaf.centerCoords[i * 3 + 2];
                         position[3] = 1.0f;
-                        Math::FloatsToHalfFloats(vertex, position, 4);
+                        Math::FloatsToHalfFloats(vertex->position, position, 4);
                         const float *nrm = &leaf.cornerCoords[(cornerIndex + i * 4) * 3];
                         float normal[4];
                         normal[0] = nrm[0];
                         normal[1] = nrm[1];
                         normal[2] = nrm[2];
                         normal[3] = 1.0f;
-                        Math::FloatsToHalfFloats(vertex + 4, normal, 4);
+                        Math::FloatsToHalfFloats(vertex->normal, normal, 4);
                         const float *uv = &card->texCoords[cornerIndex * 2];
                         float texture[4];
                         texture[0] = uv[0];
                         texture[1] = uv[1];
                         texture[2] = (float)cornerIndex;
                         texture[3] = 1.0f;
-                        Math::FloatsToHalfFloats(vertex + 8, texture, 4);
+                        Math::FloatsToHalfFloats(vertex->texture, texture, 4);
                         float dimensions[4];
                         dimensions[0] = card->width;
                         dimensions[1] = card->height;
                         dimensions[2] = card->pivotX - 0.5;
                         dimensions[3] = card->pivotY - 0.5;
-                        Math::FloatsToHalfFloats(vertex + 12, dimensions, 4);
+                        Math::FloatsToHalfFloats(vertex->dimensions, dimensions, 4);
                         float angles[4];
                         angles[0] = card->angleX * 0.01745328f;
                         angles[1] = card->angleY * 0.01745328f;
                         angles[2] = (float)(i % numWindAngles);
                         angles[3] = leaf.windWeights[i];
-                        Math::FloatsToHalfFloats(vertex + 16, angles, 4);
+                        Math::FloatsToHalfFloats(vertex->angles, angles, 4);
                         float wind[4];
                         wind[0] = (float)leaf.windMatrices1[i];
                         wind[1] = leaf.windWeights1[i];
                         wind[2] = (float)leaf.windMatrices2[i];
                         wind[3] = leaf.windWeights2[i];
-                        Math::FloatsToHalfFloats(vertex + 20, wind, 4);
+                        Math::FloatsToHalfFloats(vertex->wind, wind, 4);
                         cardBytes += leafCardGeometry.vertexSize;
                         ++vertexIndex;
                     } while (vertexIndex < 6);
@@ -688,16 +678,15 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                         {
                             do
                             {
-                                unsigned short *vertex =
-                                    reinterpret_cast<unsigned short *>(dest + meshBytes + leafOffset + lodOffset);
-                                SpeedTree::PackVec3ToHalf4(vertex, mesh->positions[j], 1);
-                                SpeedTree::PackVec3ToHalf4(vertex + 4, mesh->normals[j], 1);
+                                LeafMeshVertex *vertex = new (dest + meshBytes + leafOffset + lodOffset) LeafMeshVertex;
+                                SpeedTree::PackVec3ToHalf4(vertex->position, mesh->positions[j], 1);
+                                SpeedTree::PackVec3ToHalf4(vertex->normal, mesh->normals[j], 1);
                                 float tangentFrameX[4];
                                 tangentFrameX[0] = leaves->tangents[i * 12];
                                 tangentFrameX[1] = leaves->binormals[i * 12];
                                 tangentFrameX[2] = leaves->cornerCoords[i * 12];
                                 tangentFrameX[3] = 1.0f;
-                                Math::FloatsToHalfFloats(vertex + 8, tangentFrameX, 4);
+                                Math::FloatsToHalfFloats(vertex->tangentFrameX, tangentFrameX, 4);
                                 float tangentFrameY[4];
                                 tangentFrameY[0] =
                                     static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 1];
@@ -705,7 +694,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                                 tangentFrameY[2] =
                                     static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 1];
                                 tangentFrameY[3] = 1.0f;
-                                Math::FloatsToHalfFloats(vertex + 12, tangentFrameY, 4);
+                                Math::FloatsToHalfFloats(vertex->tangentFrameY, tangentFrameY, 4);
                                 float tangentFrameZ[4];
                                 tangentFrameZ[0] =
                                     static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 2];
@@ -713,21 +702,21 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                                 tangentFrameZ[2] =
                                     static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 2];
                                 tangentFrameZ[3] = 1.0f;
-                                Math::FloatsToHalfFloats(vertex + 16, tangentFrameZ, 4);
-                                SpeedTree::PackVec3ToHalf4(vertex + 20, leaves->centerCoords + i * 3, 1);
+                                Math::FloatsToHalfFloats(vertex->tangentFrameZ, tangentFrameZ, 4);
+                                SpeedTree::PackVec3ToHalf4(vertex->center, leaves->centerCoords + i * 3, 1);
                                 float texAndAngle[4];
                                 texAndAngle[0] = mesh->texCoords[j][0];
                                 texAndAngle[1] = mesh->texCoords[j][1];
                                 texAndAngle[2] = (float)(i % (int)numAngles);
                                 texAndAngle[3] = static_cast<const float *const volatile &>(leaves->windWeights)[i];
-                                Math::FloatsToHalfFloats(vertex + 24, texAndAngle, 4);
+                                Math::FloatsToHalfFloats(vertex->texAndAngle, texAndAngle, 4);
                                 float wind[4];
                                 wind[0] = (float)leaves->windMatrices1[i];
                                 wind[1] = leaves->windWeights1[i];
                                 wind[2] =
                                     (float)static_cast<const unsigned char *const volatile &>(leaves->windMatrices2)[i];
                                 wind[3] = leaves->windWeights2[i];
-                                Math::FloatsToHalfFloats(vertex + 28, wind, 4);
+                                Math::FloatsToHalfFloats(vertex->wind, wind, 4);
                                 meshBytes = meshBytes + leafMeshGeometry.vertexSize;
                                 j = j + 1;
                                 indexVertexOffset = leafOffset;
@@ -976,7 +965,7 @@ Graphics::IWindInstance *SpeedTreeWorld::GetWindByFraction(void *position, float
 // FUNCTION: 0x0052D0E0
 void SpeedTreeWorld::WindProxy::UpdateWind()
 {
-    wind = world->GetWindByFraction(&position[0], fraction);
+    wind = world->GetWindByFraction(&position, fraction);
 }
 
 } // namespace GraphicsStructures
@@ -991,8 +980,9 @@ template __declspec(noinline) Graphics::Batch **FixedArray<Graphics::Batch *>::A
 // FUNCTION: 0x0052D150 Physics::ISimulatableNode::~ISimulatableNode
 
 // FUNCTION: 0x0052D160
-Physics::ShapePrototype::ShapePrototype(int kind, const Vec4f &position, const Quaternion &rotation)
-    : kind(kind), v30(position), v40(rotation), v60(0.0f, 0.0f, 0.0f, 1.0f), b70(true), b71(false)
+Physics::ShapePrototype::ShapePrototype(int kind, const Math::Vector4f &position, const Quaternion &rotation)
+    : kind(kind), v30(position), v40(rotation), v50(0.0f, 0.0f, 0.0f, 1.0f), v60(0.0f, 0.0f, 0.0f, 1.0f), b70(true),
+      b71(false)
 {
     volume = 0.0f;
     collisionMask = ~0u;
@@ -1009,7 +999,8 @@ Physics::ShapePrototype::~ShapePrototype()
 
 // FUNCTION: 0x0052D2E0
 Physics::BoxShapePrototype::BoxShapePrototype(const Vector3f &src)
-    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f)), dimensions(src)
+    : Physics::ShapePrototype(2, Math::Vector4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f)),
+      dimensions(src)
 {
 }
 
@@ -1017,7 +1008,7 @@ Physics::BoxShapePrototype::BoxShapePrototype(const Vector3f &src)
 
 // FUNCTION: 0x0052D380
 Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
-    : ShapePrototype(3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
+    : ShapePrototype(3, Math::Vector4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
                      *Quaternion().FromAxisAngle(Vector3f(1.0f, 0.0f, 0.0f).simd.m128_f32, s_capsuleAxisRotation))
 {
     this->radius = radius;
@@ -1028,7 +1019,7 @@ Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height
 
 // FUNCTION: 0x0052D430
 Physics::SphereShapePrototype::SphereShapePrototype(float r)
-    : Physics::ShapePrototype(1, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f))
+    : Physics::ShapePrototype(1, Math::Vector4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f))
 {
     this->radius = r;
 }
@@ -1653,19 +1644,20 @@ GraphicsStructures::SpeedTreeWorld::WindProxy::WindProxy(GraphicsStructures::Spe
 {
     this->world = world;
     wind = 0;
-    this->position[0] = position[0];
-    this->position[1] = position[1];
-    this->position[2] = position[2];
+    this->position.x = position[0];
+    this->position.y = position[1];
+    this->position.z = position[2];
     fraction = (float)rand() / 32767.0;
 }
 
 // FUNCTION: 0x0052E680
 void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
 {
-    if (Vector3::NotEquals(static_cast<const Vector3 *>(pos), reinterpret_cast<const Vector3 *>(position)))
+    const Math::Vector4f *p = static_cast<const Math::Vector4f *>(pos);
+    if (Vector3::NotEquals(p, &position))
     {
         wind = world->GetWindByFraction(pos, fraction);
-        _mm_store_ps(position, *static_cast<const __m128 *>(pos));
+        position.v = p->v;
     }
 }
 
@@ -2299,7 +2291,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
         if (n != 0)
         {
             Physics::RigidBodyPrototype proto;
-            Math::Float4 p;
+            Math::Vector4f p;
             float dim[3];
             CSpeedTreeRT::ECollisionObjectType type;
             Vector3f dims;
@@ -2341,10 +2333,9 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                     p.y = py;
                     p.z = pz;
                     p.w = 1.0f;
-                    shape->SetPose(reinterpret_cast<const Vec4f &>(p),
-                                   *SpeedTree::QuaternionFromAngles(&q, (float)(rot[0] * 0.017453279346227646),
-                                                                    (float)(rot[1] * 0.017453279346227646),
-                                                                    (float)(rot[2] * 0.017453279346227646)));
+                    shape->SetPose(p, *SpeedTree::QuaternionFromAngles(&q, (float)(rot[0] * 0.017453279346227646),
+                                                                       (float)(rot[1] * 0.017453279346227646),
+                                                                       (float)(rot[2] * 0.017453279346227646)));
                     shape->collisionMask = 0x1001020;
                     proto.AddShape(shape);
                     shape = 0;
@@ -2873,7 +2864,7 @@ void SpeedTreeForest::RemakeBounds()
 // FUNCTION: 0x005329C0
 void GraphicsStructures::SpeedTreeWorld::SetWind(void *wind)
 {
-    unk4 = wind;
+    windWorld = static_cast<Graphics::IWindInstanceContainer *>(wind);
     UpdateWindProxies();
 }
 
@@ -3011,7 +3002,7 @@ void SpeedTreeForest::DrawModels(Renderer::RenderContext *context)
     {
         unsigned int i;
         unsigned int count = modelGroups.size();
-        ModelGroup **p = GetData(modelGroups);
+        ModelGroup **p = modelGroups.Begin();
         for (i = 0; i < count; ++i)
         {
             if (p[i]->anyVisible)
@@ -3449,11 +3440,11 @@ static __forceinline void WriteWindAttribute(char *dest, const SpeedTreeModel::K
 {
     for (unsigned int i = 0; i < geom.vertexCount; ++i)
     {
-        float *v = reinterpret_cast<float *>(dest + (ElementAt(geom, e).offset + geom.vertexSize * i));
-        v[0] = sdk.windMatrixIndices[0][i];
-        v[1] = sdk.windWeights[0][i];
-        v[2] = sdk.windMatrixIndices[1][i];
-        v[3] = sdk.windWeights[1][i];
+        Math::Float4 *v = new (dest + ElementAt(geom, e).offset + geom.vertexSize * i) Math::Float4;
+        v->x = sdk.windMatrixIndices[0][i];
+        v->y = sdk.windWeights[0][i];
+        v->z = sdk.windMatrixIndices[1][i];
+        v->w = sdk.windWeights[1][i];
     }
 }
 
@@ -4082,7 +4073,8 @@ SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroup(SpeedTreeModel *mode
 void SpeedTreeForest::UpdateGroupLods(ModelGroup *batch)
 {
     unsigned int count = batch->instances.size();
-    SpeedTreeInstance **data = GetData(batch->instances);
+    ECBase::ECDynArray<SpeedTreeInstance *> &instances = batch->instances;
+    SpeedTreeInstance **data = instances.size() ? &*instances.begin() : 0;
     ECBase::ECDynArray<SpeedTreeInstance *> &billboards = batch->thirdList;
     billboards.Clear(false);
     ECBase::ECDynArray<SpeedTreeInstance *> &models = batch->pendingInstances;
@@ -4150,7 +4142,8 @@ bool SpeedTreeForest::Cull(Renderer::ICuller *culler)
     {
         ModelGroup *group = groups[i];
         unsigned inner = group->instances.size();
-        SpeedTreeInstance **items = GetData(group->instances);
+        ECBase::ECDynArray<SpeedTreeInstance *> &instances = group->instances;
+        SpeedTreeInstance **items = instances.size() ? &*instances.begin() : 0;
         groups[i]->anyVisible = 0;
         for (unsigned j = 0; j < inner; ++j)
         {
@@ -4226,7 +4219,7 @@ void SpeedTreeForest::UpdateVisibility()
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005364A0
-GraphicsStructures::SpeedTreeWorld::SpeedTreeWorld() : unk4(0), unk8(0.0f), windProxies(0)
+GraphicsStructures::SpeedTreeWorld::SpeedTreeWorld() : windWorld(0), unk8(0.0f), windProxies(0)
 {
 }
 
@@ -4319,7 +4312,7 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(const WindSettings *windSet
     do
     {
         CSpeedWind *wind = &winds[i];
-        wind->Load(const_cast<char *>(ss.str().c_str()), len);
+        wind->Load(&ss.str()[0], len);
         windMatrices[i].resize(0x1c);
         rustleAngles[i].resize(0x14);
         rockAngles[i].resize(0x14);
@@ -4334,7 +4327,7 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(const WindSettings *windSet
         ++i;
     } while (i != 5);
     {
-        extraWind.Load(const_cast<char *>(ss.str().c_str()), len);
+        extraWind.Load(&ss.str()[0], len);
     }
     extraWind.SetGusting(0.5f, 0.8f, 0.8f, 0.3f, 0.6f);
     extraWind.SetWindStrengthAndDirection(0.8f, 1.0f, 0.0f, 0.0f);

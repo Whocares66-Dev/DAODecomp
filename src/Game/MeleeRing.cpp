@@ -20,7 +20,7 @@
 #include "PtrVector.h"
 #include <vector>
 
-template <> void std::list<unsigned int>::push_back(const unsigned int &);
+extern template void std::list<unsigned int>::push_back(const unsigned int &);
 
 template __declspec(noinline) void std::vector<MeleeRing *>::resize(size_type); // 0x0063D330
 

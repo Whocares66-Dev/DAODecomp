@@ -218,12 +218,8 @@ class OnlineFeatures : public Fesl::ConnectionListener,
                      ECBase::ECString *name);                   // 0x0047C410
     unsigned int MapTelemetryCategory(unsigned int code) const; // 0x00474710
     void RequestTermsOfService();                               // 0x0047D3B0
-    void SendOnlineTelemetry(int a, int b, ECBase::ECString *s,
-                             int d); // 0x0047D4D0
-    __forceinline void SendOnlineTelemetry(int a, int b, const ECBase::ECString &s, int d)
-    {
-        SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
-    }
+    void SendOnlineTelemetry(int a, int b, const ECBase::ECString &s,
+                             int d);                                     // 0x0047D4D0
     unsigned char UnlockAchievementByName(ECBase::ECString &name);       // 0x0047D7C0
     unsigned char UnlockAchievementByIndex(unsigned int index);          // 0x0047DAC0
     void MergeOnlineAchievements();                                      // 0x0047DC60
@@ -271,7 +267,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     bool DefineProfileFields(Gff4::RootedFile *file);      // 0x00489E20
     bool LoadOrCreateProfile();                            // 0x0048A030
     bool SelectProfileForAccount();                        // 0x0048A770
-    bool Initialize(char *arg);                            // 0x0048AA40
+    bool Initialize(const char *locale);                   // 0x0048AA40
     void Login();                                          // 0x0048B940
     void Logout();                                         // 0x0048BB70
     bool CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year, ECBase::ECString c,

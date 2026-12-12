@@ -688,7 +688,7 @@ void CCParty::SendInventoryFullTelemetry(const ItemMove *move)
     ECBase::ECString str;
     CCArea *o = c->GetArea();
     ECBase::ECString::Format(&str, L"%s/%.2f/%.2f", o->tag.c_str(), (double)c->position.x, (double)c->position.y);
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x49425447, &str, 0);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x49425447, str, 0);
     this->inventoryFullTelemetrySent = true;
 }
 

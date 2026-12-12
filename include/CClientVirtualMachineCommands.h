@@ -40,7 +40,7 @@ class __single_inheritance CClientVirtualMachineCommands : public CVirtualMachin
     virtual int ConnectDebugger();
     virtual void DisconnectDebugger();
     virtual void SendToDebugger(void *buffer, int length);
-    virtual int ReceiveFromDebugger(void *buffer, int *length);
+    virtual int ReceiveFromDebugger(char **buffer, int *length);
     virtual void vf64();
     void LogScriptOutput(ECBase::ECString *message, int logChannel);
     static int __stdcall PopCreaturePropertyValue(float *out);

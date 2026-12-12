@@ -7,16 +7,10 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-// The VC8 SDK and compiler intrinsic headers disagree on these signatures.
 #include "GraphicsStructures/SelectionBox.h"
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include "Renderer/EclipseUmbraCommander.h"
-
-namespace Renderer
-{
-class RenderContext;
-}
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -27,20 +21,6 @@ unsigned int GetVertexStride(VertexElement *elements);
 
 template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::push_back(
     const Renderer::VertexStreamEntry &);
-
-// Integer backing storage retains the original function's non-GS stack frame.
-struct LiteralWString
-{
-    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
-    inline LiteralWString(const wchar_t *s)
-    {
-        ((ECBase::ECString *)storage)->ECBase::ECString::ECString(s);
-    }
-    inline ~LiteralWString()
-    {
-        ((ECBase::ECString *)storage)->ECBase::ECString::~ECString();
-    }
-};
 
 // From
 // src/Rendering/0x00554D80_GraphicsStructures_SelectionBox_ReleaseGraphics.cpp
@@ -86,7 +66,7 @@ void GraphicsStructures::SelectionBox::SetCorners(int *topLeft, int *bottomRight
     double a0 = (double)x0 + (double)x0;
     float fVar1 = (float)(a0 / (float)(unsigned)g_graphics->vf40() - 1.0);
     Eclipse::IGraphicsInternal *dev0 = g_graphics;
-    int y0 = *(topLeft + 1);
+    int y0 = topLeft[1];
     float fVar2 = (float)-(((double)y0 + (double)y0) / (float)(unsigned)dev0->GetFrequency() - 1.0);
     int x1 = bottomRight[0];
     double a2 = (double)x1 + (double)x1;
@@ -123,10 +103,7 @@ bool SelectionBox::CreateGraphics()
     if (this->drawBatch == 0)
     {
         Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-        {
-            LiteralWString name(L"ScreenSpace");
-            this->materialInstance = mgr->CreateInstance((ECBase::ECString *)name.storage);
-        }
+        this->materialInstance = CreateNamedMaterialInstance(mgr, L"ScreenSpace");
         if (this->materialInstance != 0)
         {
             VertexElement *ptr = new VertexElement[3];
@@ -149,7 +126,7 @@ bool SelectionBox::CreateGraphics()
                 Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
                 if (dev != 0)
                 {
-                    this->vertexBuffer = dev->CreateVertexStream(this->vertices, 100, 3, 1, false, false);
+                    this->vertexBuffer = dev->CreateVertexStream(this->vertices, sizeof(vertices), 3, 1, false, false);
                     if (this->vertexBuffer != 0)
                     {
                         volatile Renderer::VertexStreamEntry eStorage;

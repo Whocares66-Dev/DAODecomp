@@ -42,6 +42,8 @@
 #include "Gff4/File.h"
 #include "AddInRecordPriorityLess.h"
 
+extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
+
 typedef SaveGame::AddInNames AddInPair;
 
 static inline int AreAllClassified(unsigned pending, unsigned failed)
@@ -1266,8 +1268,6 @@ bool AddInsManager::ApplyChanges()
     return true;
 }
 
-template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
-
 // FUNCTION: 0x005F5B10
 int AddInsManager::ClassifyAddInFiles(ECBase::ECDynArray<ECBase::ECString> *out1,
                                       ECBase::ECDynArray<ECBase::ECString> *out2,
@@ -1345,7 +1345,7 @@ void AddInsManager::EnableAddIn(const ECBase::ECString &name, unsigned char recu
     {
         ECBase::ECString detail = name.Left(13);
         detail.append(L"/1");
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414354, &detail, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414354, detail, 0);
     }
 }
 
@@ -1386,7 +1386,7 @@ void AddInsManager::Disable(const ECBase::ECString &name, unsigned char recurse,
     {
         ECBase::ECString detail = name.Left(13);
         detail.append(L"/0");
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414354, &detail, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414354, detail, 0);
     }
 }
 

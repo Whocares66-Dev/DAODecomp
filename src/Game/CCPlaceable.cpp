@@ -157,6 +157,7 @@
 #include "ECFileAccess/Aliases.h"
 #include "ItemTemplate.h"
 #include "MapWithDescriptor.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
@@ -892,15 +893,7 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
 
 // FUNCTION: 0x0074D3B0 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x0074D3F0
-template <>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *,
-                                                                                         unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x0074D3F0 SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName
 
 // FUNCTION: 0x0074D470
 template <> void FixedArray<Pathfinding::AreaGridEntry *>::DeleteElements()
@@ -915,26 +908,7 @@ template <> void FixedArray<Pathfinding::AreaGridEntry *>::DeleteElements()
 // FUNCTION: 0x0074D4B0 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x0074D510 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
-// FUNCTION: 0x0074D530
-template <>
-inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification>::CreateMemberIterator()
-{
-    ItemRepository *owner = value;
-    if (owner != 0)
-    {
-        typedef PointerArrayMemberIteratorImpl<ItemRepository> Iterator;
-        Iterator *it = static_cast<Iterator *>(::operator new(sizeof(Iterator)));
-        if (it)
-        {
-            new (it) Iterator;
-            it->view = owner;
-            it->index = 0;
-            return it;
-        }
-    }
-    return 0;
-}
+// FUNCTION: 0x0074D530 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x0074D580
 Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, const Math::Vector4f *unused)
@@ -2822,15 +2796,3 @@ MapWithDescriptor DAT_00c36f28((LocString()));
 // FUNCTION: 0x00AD22C0 `dynamic initializer for 'DAT_00c36f60''
 // FUNCTION: 0x00AD7A70 `dynamic atexit destructor for 'DAT_00c36f60''
 MapWithDescriptor DAT_00c36f60((LocString()));
-
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<ItemRepository>::IsValid()
-{
-    return index >= 0 && index < view->CountItems();
-}
-template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
-{
-    return view->GetItemAttributeByIndex(index);
-}
-} // namespace SmartData

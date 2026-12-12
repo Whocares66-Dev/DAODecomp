@@ -160,7 +160,7 @@ enum FieldTypeCode
 
 static inline Fesl::AchievementManager *GetProfileAchievementManager()
 {
-    return static_cast<Fesl::AchievementManager *>(FUN_0041E250()->GetManager0());
+    return FUN_0041E250()->GetManager0();
 }
 
 // Inline destructors emitted out of line for the constructors' unwinding.
@@ -412,7 +412,7 @@ unsigned char OnlineFeatures::SendOnlineRecords(const char **names, int count)
             if (storeAvailable == 0)
             {
                 ServiceHubImpl *t = FUN_0041E250();
-                Fesl::AchievementManager *r = static_cast<Fesl::AchievementManager *>(t->GetManager0());
+                Fesl::AchievementManager *r = t->GetManager0();
                 if (r != 0)
                 {
                     r->PrimarySlot54(0, names, count);
@@ -422,20 +422,20 @@ unsigned char OnlineFeatures::SendOnlineRecords(const char **names, int count)
             else
             {
                 ServiceHubImpl *t = FUN_0041E250();
-                Fesl::UserManager *r = static_cast<Fesl::UserManager *>(t->GetManager5());
+                Fesl::UserManager *r = t->GetManager5();
                 if (r != 0)
                 {
-                    Fesl::UserInfo *s = static_cast<Fesl::UserInfo *>(r->GetCurrentUser());
+                    Fesl::UserInfo *s = r->GetCurrentUser();
                     if (s != 0)
                     {
                         Fesl::AchievementService::Owner local[1];
                         ServiceHubImpl *t2 = FUN_0041E250();
-                        Fesl::UserManager *r2 = static_cast<Fesl::UserManager *>(t2->GetManager5());
-                        Fesl::UserInfo *s2 = static_cast<Fesl::UserInfo *>(r2->GetCurrentUser());
+                        Fesl::UserManager *r2 = t2->GetManager5();
+                        Fesl::UserInfo *s2 = r2->GetCurrentUser();
                         local[0].id = s2->GetUnk88();
                         local[0].type = 1;
                         ServiceHubImpl *t3 = FUN_0041E250();
-                        Fesl::AchievementManager *r3 = static_cast<Fesl::AchievementManager *>(t3->GetManager0());
+                        Fesl::AchievementManager *r3 = t3->GetManager0();
                         r3->PrimarySlot54(local, names, count);
                         return 1;
                     }
@@ -1718,7 +1718,7 @@ void OnlineFeatures::ApplyOnlineOptions()
         dadm.optionsChanged = 1;
     }
     ServiceHubImpl *o = FUN_0041E250();
-    Fesl::TelemetryManagerImpl *in = static_cast<Fesl::TelemetryManagerImpl *>(o->GetManager7());
+    Fesl::TelemetryManagerImpl *in = o->GetManager7();
     in->SetEnabled(opts->attr260.Get());
     SaveLogin();
     BeginReconnect();
@@ -2513,7 +2513,7 @@ static __forceinline void CopyNarrow(char (&buffer)[32], const ECBase::PoolCharS
 }
 
 // FUNCTION: 0x0047D4D0
-void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECString *text, int part)
+void OnlineFeatures::SendOnlineTelemetry(int category, int event, const ECBase::ECString &text, int part)
 {
     if (GetEclipseGame() && GetEclipseGame()->IsConsoleEnabled())
         return;
@@ -2526,7 +2526,7 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECStri
         return;
 
     ECBase::ECString remaining;
-    ECBase::ECString value(*text);
+    ECBase::ECString value(text);
     const unsigned prefixLength = 2 + (partNumber > 9);
     if (value.size() >= 16)
     {
@@ -2545,14 +2545,14 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECStri
     char payload[17];
     memset(payload, 0, sizeof(payload));
     strcpy(payload, value.ToNarrow().c_str());
-    Fesl::TelemetryManagerImpl *manager = static_cast<Fesl::TelemetryManagerImpl *>(FUN_0041E250()->GetManager7());
+    Fesl::TelemetryManagerImpl *manager = FUN_0041E250()->GetManager7();
     manager->SubmitEvent(category, event, payload);
     if (remaining.size())
     {
         if (partNumber > 1)
-            SendOnlineTelemetry(category, event, &remaining, partNumber);
+            SendOnlineTelemetry(category, event, remaining, partNumber);
         else
-            SendOnlineTelemetry(MapTelemetryCategory(category), event, &remaining, partNumber);
+            SendOnlineTelemetry(MapTelemetryCategory(category), event, remaining, partNumber);
     }
 }
 
@@ -2581,7 +2581,7 @@ unsigned char OnlineFeatures::UnlockAchievementByName(ECBase::ECString &name)
             {
                 ECBase::ECString text;
                 ECBase::ECString::Format(&text, L"%d", vec6EF0[i].id);
-                SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventAchievement, &text, 0);
+                SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventAchievement, text, 0);
             }
             return sent;
         }
@@ -2609,7 +2609,7 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
             {
                 ECBase::ECString text;
                 ECBase::ECString::Format(&text, L"%d", vec6EF0.At(index)->id);
-                SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventAchievement, &text, 0);
+                SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventAchievement, text, 0);
             }
             return sent;
         }
@@ -3074,11 +3074,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             msg.ToNarrow();
             text = text.Left(0xff);
         }
-        update.owner =
-            Fesl::StatOwner(static_cast<Fesl::UserInfo *>(
-                                static_cast<Fesl::UserManager *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
-                                ->GetUnk88(),
-                            1);
+        update.owner = Fesl::StatOwner(FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUnk88(), 1);
         update.count = 1;
         ATL::CW2AEX<128> narrowName(name.c_str());
         ATL::CW2AEX<128> narrowText(text.c_str());
@@ -3096,12 +3092,11 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             stat.text = 0;
         }
         update.stats = &stat;
-        static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())->UpdateStats(p6D0C, &update, 1);
+        FUN_0041E250()->GetService16()->UpdateStats(p6D0C, &update, 1);
         if (p6D0C->HasError() != 1 && p6D0C->GetStatus() == FeslSuccess)
         {
-            static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
-                ->vf00()
-                ->SendRequest(p6D0C, this, &OnlineFeatures::FormatFeslResultError, 0, 10000);
+            FUN_0041E250()->GetService16()->vf00()->SendRequest(p6D0C, this, &OnlineFeatures::FormatFeslResultError, 0,
+                                                                10000);
             return true;
         }
         GetFeslErrorText(p6D0C->GetStatus(), 0, 0);
@@ -3155,7 +3150,7 @@ void OnlineFeatures::SendHardwareTelemetry()
     ECBase::ECString version(static_cast<long>(EngineServices::GetBuildVersion()->GetBuildNumber()), 0);
     {
         PROCESS_MEMORY_COUNTERS counters;
-        SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventGameVersion, &version, 0);
+        SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventGameVersion, version, 0);
         struct
         {
             DWORD type;
@@ -3178,7 +3173,7 @@ void OnlineFeatures::SendHardwareTelemetry()
                     memcpy(&mhz, bytes, sizeof(mhz));
                     ECBase::ECString text;
                     ECBase::ECString::Format(&text, L"%u", mhz);
-                    SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventCpuSpeed, &text, 0);
+                    SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventCpuSpeed, text, 0);
                 }
             }
             size = 256;
@@ -3191,7 +3186,7 @@ void OnlineFeatures::SendHardwareTelemetry()
                 if (result == ERROR_SUCCESS && size - 1 <= 255)
                 {
                     ECBase::ECString text(data);
-                    SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventDirectXVersion, &text, 0);
+                    SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventDirectXVersion, text, 0);
                 }
             }
         }
@@ -3199,7 +3194,7 @@ void OnlineFeatures::SendHardwareTelemetry()
         if (gpu > 0)
         {
             ECBase::ECString text(gpu, 0);
-            SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventGpu, &text, 0);
+            SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventGpu, text, 0);
         }
         CClientOptions *options = g_ClientOptions;
         if (options)
@@ -3208,16 +3203,16 @@ void OnlineFeatures::SendHardwareTelemetry()
             int height = options->resolutionHeight.Get();
             ECBase::ECString text;
             ECBase::ECString::Format(&text, L"%ix%i", width, height);
-            SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventResolution, &text, 0);
+            SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventResolution, text, 0);
         }
         GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters));
         double total = static_cast<double>(counters.WorkingSetSize) + static_cast<double>(counters.PagefileUsage);
         ECBase::ECString memory(total, 0);
         memory = memory.Left(memory.find(L'.', 0));
-        SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventProcessMemory, &memory, 0);
+        SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventProcessMemory, memory, 0);
         ECBase::ECString sound;
         if (SoundManager::Get()->GetSpeakerModeName(&sound))
-            SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventSpeakerMode, &sound, 0);
+            SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventSpeakerMode, sound, 0);
     }
 }
 
@@ -3484,18 +3479,14 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         memset(buf + 1, 0, 127);
         const char *keys = buf;
         Fesl::StatOwner owner;
-        owner.persona = static_cast<Fesl::UserInfo *>(
-                            static_cast<Fesl::UserManager *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
-                            ->GetUnk88();
+        owner.persona = FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUnk88();
         owner.type = 1;
         strcpy(buf, name.ToNarrow().c_str());
-        static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
-            ->GetStats(p6D0C, &owner, &keys, 1, flags, 0);
+        FUN_0041E250()->GetService16()->GetStats(p6D0C, &owner, &keys, 1, flags, 0);
         if (p6D0C->HasError() != 1 && p6D0C->GetStatus() == FeslSuccess)
         {
-            static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
-                ->vf00()
-                ->SendRequest(p6D0C, this, &OnlineFeatures::OnStatisticReceived, 0, 10000);
+            FUN_0041E250()->GetService16()->vf00()->SendRequest(p6D0C, this, &OnlineFeatures::OnStatisticReceived, 0,
+                                                                10000);
             return true;
         }
         GetFeslErrorText(p6D0C->GetStatus(), 0, 0);
@@ -4229,7 +4220,7 @@ using ECBase::ECString;
 
 static inline Fesl::TxnService *SummaryService()
 {
-    return static_cast<Fesl::TxnService *>(FUN_0041E250()->GetService10());
+    return FUN_0041E250()->GetService10();
 }
 
 static inline TransactorImpl *SummaryTransactor()
@@ -4259,7 +4250,7 @@ inline IniFile::IniFile() : sections(ListDefault())
 // FUNCTION: 0x0048A9D0 IniFile::~IniFile
 
 // FUNCTION: 0x0048AA40
-bool OnlineFeatures::Initialize(char *locale)
+bool OnlineFeatures::Initialize(const char *locale)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"OnlineFeatures", this);
     RegisterClass();
@@ -4364,7 +4355,7 @@ bool OnlineFeatures::Initialize(char *locale)
     bool result = false;
     if (!FUN_004310B0(title))
     {
-        static_cast<Fesl::TelemetryManagerImpl *>(FUN_0041E250()->GetManager7())->SetEnabled(1);
+        FUN_0041E250()->GetManager7()->SetEnabled(1);
         if (achievementsEnabled)
         {
             GetProfileAchievementManager()->AddListener(this);
@@ -4469,7 +4460,7 @@ void OnlineFeatures::Logout()
     {
         LoadOrCreateProfile();
         ECBase::ECString name("");
-        SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventLogout, &name, 0);
+        SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventLogout, name, 0);
         FUN_0042EBD0();
         if (httpManager != 0)
         {

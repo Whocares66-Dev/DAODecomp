@@ -9,13 +9,9 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/FontBuilderXML2.h"
-#include <new>
-#include "VC8StringOperations.h"
+#include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
 #include "Gff4/FlatFile.h"
-#include "Renderer/SubmissionQueueProgram.h"
-#undef DrawText
-#include "Graphics/IFont.h"
 
 extern const unsigned int DAT_00AF046C;
 
@@ -78,32 +74,16 @@ void GraphicsStructures::Font::SetLeftOffset(int offset)
 // FUNCTION: 0x0053C450
 GraphicsStructures::Font::~Font()
 {
-    int zero = 0;
     Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
     drv->DestroyFontGlyphBatch(glyphBatch);
     Graphics::MaterialObjectInstance *mat = material;
-    glyphBatch = (FontGlyphBatch *)zero;
-    if (mat != (Graphics::MaterialObjectInstance *)zero)
+    glyphBatch = 0;
+    if (mat != 0)
     {
         delete mat;
     }
-    material = (Graphics::MaterialObjectInstance *)zero;
+    material = 0;
 }
-
-// Retain the original protected stack buffer while using the verified builder.
-struct FontBuilderStorage
-{
-    int storage[sizeof(GraphicsStructures::FontBuilderXML2) / sizeof(int)];
-    FontBuilderStorage(XMLParser2::IXMLParser *parser, void *sink)
-    {
-        ((GraphicsStructures::FontBuilderXML2 *)storage)
-            ->GraphicsStructures::FontBuilderXML2::FontBuilderXML2(parser, sink);
-    }
-    ~FontBuilderStorage()
-    {
-        ((GraphicsStructures::FontBuilderXML2 *)storage)->GraphicsStructures::FontBuilderXML2::~FontBuilderXML2();
-    }
-};
 
 // From src/Rendering/0x0053C4D0_GraphicsStructures_Font_Flush.cpp
 // FUNCTION: 0x0053C4D0
@@ -129,7 +109,7 @@ void GraphicsStructures::Font::LoadDefinition()
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
-        FontBuilderStorage builder(parser, this);
+        FontBuilderXML2 builder(parser, this);
         parser->Parse();
         XMLParser2::DestroyXMLParser(parser);
     }
@@ -137,9 +117,9 @@ void GraphicsStructures::Font::LoadDefinition()
 
 // the device's slot 0xE4 takes the batch's name by pointer; the original passes
 // the temporary built from the text
-static __forceinline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(Graphics::GraphicsDriver *owner,
-                                                                          const ECBase::ECString &name, const int &a,
-                                                                          const int &b)
+static inline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(Graphics::GraphicsDriver *owner,
+                                                                   const ECBase::ECString &name, const int &a,
+                                                                   const int &b)
 {
     return owner->CreateFontGlyphBatch(&name, a, b, 0);
 }

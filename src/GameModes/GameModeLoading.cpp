@@ -726,7 +726,7 @@ void GameModeLoading::SendLoadFrameRateTelemetry()
     {
         ECBase::ECString telemetry;
         ECBase::ECString::Format(&telemetry, L"%f", (double)rate);
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x48464d52, &telemetry, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x48464d52, telemetry, 0);
     }
 }
 
@@ -1344,13 +1344,6 @@ void GameModeLoading::PlaceParty()
     g_clientExoApp->RefreshAreaCreatureLightSubsets(area);
 }
 
-struct LoadingTreeName : ECBase::ECString
-{
-    inline LoadingTreeName(const wchar_t *text) : ECBase::ECString(text)
-    {
-    }
-};
-
 inline CSAreaList *GetModuleAreaList(CCModule *m)
 {
     return m->areaList;
@@ -1416,11 +1409,11 @@ void GameModeLoading::UpdateGameLoad()
         if (EclipseGame::Get())
         {
             ECBase::ECString name(ModuleName(state));
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'MMOD', &name, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'MMOD', name, 0);
             if (loadKind == LoadNewGame)
             {
                 name.Assign(L"");
-                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'MPTR', &name, 0);
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'MPTR', name, 0);
             }
         }
         {
@@ -1657,7 +1650,7 @@ void GameModeLoading::UpdateGameLoad()
         ModuleResourceManager *m = g_clientExoApp->moduleResourceManager;
         if (m->rootTree)
         {
-            m->SetCurrentTree(&arrivalPoint.areaTag);
+            m->SetCurrentTree(arrivalPoint.areaTag);
             s->SetGameLoadStep(GameLoadUpdateResourceTree);
         }
         else
@@ -1846,7 +1839,7 @@ void GameModeLoading::UpdateLightLoading()
                         }
                         ECBase::ECString b;
                         ECBase::ECString::Format(&b, L"%s/%d", area->tag.c_str(), sum);
-                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x494e4c54, &b, 0);
+                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x494e4c54, b, 0);
                     }
                 }
                 PlaceParty();
@@ -1929,7 +1922,7 @@ void GameModeLoading::UpdateAreaListSwap()
         {
             ECBase::ECString text;
             ECBase::ECString::Format(&text, L"%f", fps);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'HFMR', &text, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'HFMR', text, 0);
         }
         if (EclipseGame::Get())
         {
@@ -1950,7 +1943,7 @@ void GameModeLoading::UpdateAreaListSwap()
                 }
                 ECBase::ECString text(area->tag);
                 text = text.Left(text.find(L'_', 0) + 1) + (long)count;
-                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'INLT', &text, 0);
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'INLT', text, 0);
             }
         }
         CameraControllerExplore *camera = g_clientExoApp->gameModeController->cameraController;
@@ -2021,7 +2014,7 @@ void GameModeLoading::UpdateAreaListSwap()
         ModuleResourceManager *m = g_clientExoApp->moduleResourceManager;
         if (m->rootTree)
         {
-            m->SetCurrentTree(&LoadingTreeName(arrivalPoint.areaTag.c_str()));
+            m->SetCurrentTree(arrivalPoint.areaTag.c_str());
             loadingState->SetListSwapStep(ListSwapUpdateResourceTree);
         }
         else
@@ -2267,9 +2260,9 @@ void GameModeLoading::AreaLoadSteps()
             ECBase::ECString name(r.ToCString());
             ECBase::ECString left = name.Left(15);
             ECBase::ECString right = name.CheckedSubstring(15u, ~0u);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d415241, &left, 0);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d415241, left, 0);
             if (right.size())
-                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d415242, &right, 0);
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d415242, right, 0);
         }
         GetEclipseGame()->frameCount = 0;
         loadStartTick = GetTickCount();

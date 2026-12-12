@@ -249,7 +249,7 @@ float Vector3::AngleBetweenUnitDegrees(void *a, void *b)
 }
 
 // FUNCTION: 0x004D4C20
-float __cdecl Vector3::AngleBetweenRadians(const Vector3 *a, const Vector3 *b)
+template <class V> float __cdecl Vector3::AngleBetweenRadians(const V *a, const V *b)
 {
     __declspec(align(16)) Vector3 va(a->x, a->y, 0.0f);
     __declspec(align(16)) Vector3 vb(b->x, b->y, 0.0f);
@@ -259,12 +259,18 @@ float __cdecl Vector3::AngleBetweenRadians(const Vector3 *a, const Vector3 *b)
     return AngleBetweenUnit(Normalized(&vb, &va), unitB);
 }
 
+template float __cdecl Vector3::AngleBetweenRadians(const Vector3 *, const Vector3 *);
+template float __cdecl Vector3::AngleBetweenRadians(const Math::Vector4f *, const Math::Vector4f *);
+
 // FUNCTION: 0x004D4C90
-float Vector3::AngleBetween(const Vector3 *a, const Vector3 *b)
+template <class V> float Vector3::AngleBetween(const V *a, const V *b)
 {
     float r = AngleBetweenRadians(a, b);
     return static_cast<float>(r * 57.29582595825195);
 }
+
+template float Vector3::AngleBetween(const Vector3 *, const Vector3 *);
+template float Vector3::AngleBetween(const Math::Vector4f *, const Math::Vector4f *);
 
 // FUNCTION: 0x004D4CC0
 float Vector3::SignedAngleBetweenRadians(void *a, void *b)

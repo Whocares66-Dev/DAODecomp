@@ -10,12 +10,24 @@
 namespace Multithreading
 {
 
+// The +4 family calls the const AddHolder (0x004F45B0) and Remove (0x00538C90).
+// MaterialShaderPointer.h specializes these operations for the two shader types.
+template <class T> static inline void RegisterHolder(T *object, SynchSafePointer<T> *holder, bool weak)
+{
+    static_cast<const T *>(object)->AddHolder(holder, weak);
+}
+
+template <class T> static inline void UnregisterHolder(T *object, SynchSafePointer<T> *holder, bool weak)
+{
+    object->Remove(holder, weak);
+}
+
 template <class T> SynchSafePointer<T>::SynchSafePointer(T *object)
 {
     target = object;
     weak = false;
     if (target != 0)
-        target->AddHolder(this, false);
+        RegisterHolder(target, this, false);
 }
 
 template <class T> void SynchSafePointer<T>::CopyFrom(const SynchSafePointer &other)
@@ -25,7 +37,7 @@ template <class T> void SynchSafePointer<T>::CopyFrom(const SynchSafePointer &ot
         target = other.target;
         weak = other.weak;
         if (target != 0)
-            target->AddHolder(this, weak);
+            RegisterHolder(target, this, weak);
     }
 }
 
@@ -33,7 +45,7 @@ template <class T> void SynchSafePointer<T>::Release()
 {
     T *t = target;
     if (t != 0)
-        t->RemoveHolder(this, weak);
+        UnregisterHolder(t, this, weak);
     target = 0;
 }
 
@@ -41,7 +53,7 @@ template <class T> SynchSafePointer<T>::~SynchSafePointer()
 {
     T *t = target;
     if (t != 0)
-        t->RemoveHolder(this, weak);
+        UnregisterHolder(t, this, weak);
     target = 0;
 }
 
@@ -60,11 +72,11 @@ template <class T> SynchSafePointer<T> &SynchSafePointer<T>::operator=(T *object
     if (target != object)
     {
         if (target != 0)
-            target->RemoveHolder(this, weak);
+            UnregisterHolder(target, this, weak);
         target = object;
         weak = false;
         if (object != 0)
-            object->AddHolder(this, false);
+            RegisterHolder(object, this, false);
     }
     return *this;
 }

@@ -88,6 +88,7 @@ template <class V> bool Vector3::NotEquals(const V *a, const V *b)
 }
 
 template bool Vector3::NotEquals(const Vector3 *, const Vector3 *);
+template bool Vector3::NotEquals(const Vector3f *, const Vector3f *);
 template bool Vector3::NotEquals(const Math::Vector4f *, const Math::Vector4f *);
 
 // FUNCTION: 0x004D4F10

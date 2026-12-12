@@ -3,9 +3,8 @@
 
 #include "PCH/ResourcesPCH.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
-#include "ECMemory/ECMemory.h"
-
-extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
+#include <new>
+#include <string.h>
 
 // From src/Resources/0x00852730_XMLParser3000_XMLNodeBuilder_XMLNodeBuilder.cpp
 // FUNCTION: 0x00852730
@@ -20,30 +19,33 @@ XMLParser3000::XMLNodeBuilder::XMLNodeBuilder()
 // FUNCTION: 0x00852750
 void XMLParser3000::XMLNodeBuilder::AppendText(void *text, int count)
 {
-    int len = XMLNodeBuilder_data.length + count;
-    if ((unsigned int)XMLNodeBuilder_data.capacity < (unsigned int)(len + 1))
+    const unsigned characters = count;
+    const unsigned len = XMLNodeBuilder_data.length + characters;
+    const unsigned capacity = XMLNodeBuilder_data.capacity;
+    if (capacity < len + 1)
     {
-        int cap = len * 2;
+        const unsigned cap = len * 2;
         wchar_t *dst = new wchar_t[cap];
         XMLNodeBuilder_data.capacity = cap;
         if (XMLNodeBuilder_data.buffer != 0)
         {
-            memcpy(dst, XMLNodeBuilder_data.buffer, XMLNodeBuilder_data.length * 2);
+            memcpy(dst, XMLNodeBuilder_data.buffer, XMLNodeBuilder_data.length * sizeof(wchar_t));
             ::operator delete(XMLNodeBuilder_data.buffer);
         }
         XMLNodeBuilder_data.buffer = dst;
     }
-    memcpy(XMLNodeBuilder_data.buffer + XMLNodeBuilder_data.length, text, count * 2);
-    XMLNodeBuilder_data.length += count;
+    memcpy(XMLNodeBuilder_data.buffer + XMLNodeBuilder_data.length, text, characters * sizeof(wchar_t));
+    XMLNodeBuilder_data.length += characters;
     XMLNodeBuilder_data.buffer[XMLNodeBuilder_data.length] = 0;
 }
 
 // From
 // src/Resources/0x008527E0_XMLParser3000_XMLNodeBuilder_EndChildElement.cpp
 // FUNCTION: 0x008527E0
-bool XMLParser3000::XMLNodeBuilder::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child, bool *handled)
+bool XMLParser3000::XMLNodeBuilder::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child,
+                                                    bool *handled)
 {
-    *handled = 1;
+    *handled = true;
     return false;
 }
 

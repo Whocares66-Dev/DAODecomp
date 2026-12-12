@@ -74,7 +74,7 @@ void ModuleResourceManager::BuildTextureFolders(int quality, ECBase::ECString &t
 }
 
 // FUNCTION: 0x005FBAB0
-bool ModuleResourceManager::SetCurrentTree(ECBase::ECString *name)
+bool ModuleResourceManager::SetCurrentTree(const ECBase::ECString &name)
 {
     RIMTree *node = FindNode(name);
     if (node != 0)
@@ -364,8 +364,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                     Gff4::ListReader &list = *reinterpret_cast<Gff4::ListReader *>(&listStorage);
                     {
                         Gff4::StructReader root;
-                        view.GetRootStructReader(&root)
-                            ->GetListReaderById(&listStorage.pointer, 0x42E4);
+                        view.GetRootStructReader(&root)->GetListReaderById(&listStorage.pointer, 0x42E4);
                     }
                     if ((unsigned char)list.IsValid())
                     {

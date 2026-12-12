@@ -17,8 +17,11 @@
 unsigned int __cdecl Crc32(const unsigned char *data,
                            unsigned int len); // 0x004CA960
 
-typedef void(__cdecl *FSCommandFn)(void *, int);
-typedef void(__cdecl *ExternalInterfaceFn)(int, int, int);
+class GuiMovie;
+class GFxValue;
+
+typedef void(__cdecl *FSCommandFn)(GuiMovie *, const char *);
+typedef void(__cdecl *ExternalInterfaceFn)(GuiMovie *, const GFxValue *, unsigned int);
 
 class GuiCommands
 {
@@ -26,8 +29,8 @@ class GuiCommands
     GuiCommands();                                                    // 0x00521AF0: the engine's commands
     ~GuiCommands();                                                   // 0x00520700
     static void RegisterDragonAgeCommands(GuiCommands *commandTable); // 0x00716540: the game's commands
-    void DispatchFSCommand(void *id, char *name, int arg);
-    void DispatchExternalInterface(int value, char *name, int a3, int a4);
+    void DispatchFSCommand(GuiMovie *movie, const char *name, const char *arg);
+    void DispatchExternalInterface(GuiMovie *movie, const char *name, const GFxValue *args, unsigned int count);
     void RegisterFSCommand(const ECBase::ECString &name, FSCommandFn handler);
     void RegisterExternalInterface(const ECBase::ECString &name, ExternalInterfaceFn handler);
 

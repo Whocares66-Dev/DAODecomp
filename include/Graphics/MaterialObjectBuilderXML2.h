@@ -6,7 +6,10 @@
 #include "XMLParser2/IBuilder.h"
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
-namespace Graphics { class GraphicsDriver; }
+namespace Graphics
+{
+class GraphicsDriver;
+}
 
 namespace Graphics
 {
@@ -20,29 +23,26 @@ class MaterialObjectBuilderXML2 : public XMLParser2::IBuilder
                               const wchar_t **attrs); // 0x00507E00
     virtual void EndElement(const wchar_t *name);     // 0x005077F0
     virtual void CharacterData(const wchar_t *, int);
-    virtual MaterialObject *TakeMaterialObject();                  // 0x00507700
-    virtual void ReadAttributes(const wchar_t **);                 // 0x00508220
+    virtual MaterialObject *TakeMaterialObject();                                      // 0x00507700
+    virtual void ReadAttributes(const wchar_t **);                                     // 0x00508220
     MaterialObjectBuilderXML2(void *parser, Graphics::MaterialObject *materialObject); // 0x00507FE0
     MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
                               Graphics::GraphicsDriver *device); // 0x00508110
 
     MaterialObject *materialObject;           // +04
     ECBase::ECDynArray<ECBase::ECString> v08; // +08
-    union {
-        bool hasObject;
-        unsigned char f18;
-    }; // +18
+    bool hasObject;                           // +18
     unsigned char pad19[3];
     Graphics::GraphicsDriver *device1c; // +1C
     unsigned char f20, f21, f22, f23, f24, f25, f26, f27, f28;
     unsigned char pad29[3];
-    ECBase::ECString s2c, s48, s64;        // +2C, +48, +64
-    float matrix[16];                      // +80
+    ECBase::ECString s2c, s48, s64;            // +2C, +48, +64
+    float matrix[16];                          // +80
     ECBase::ECDynArray<Math::VectorUA4f> v0c0; // +C0
-    float vec[4];                          // +D0
-    float value;                           // +E0
-    int fE4;                               // +E4
-    void *parserHandle;                    // +E8
-    unsigned char fEC;                     // +EC
+    Math::VectorUA4f vec;                      // +D0
+    float value;                               // +E0
+    int fE4;                                   // +E4
+    void *parserHandle;                        // +E8
+    unsigned char fEC;                         // +EC
 };
 } // namespace Graphics

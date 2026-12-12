@@ -1303,10 +1303,9 @@ int CNetLayer::ConnectTcpSocket(int socketIndex, ECBase::ECString *host, int por
 }
 
 // FUNCTION: 0x00A34760
-int CNetLayer::ReceiveTcpSocket(int *socketIndex, void *buffer, int *length)
+int CNetLayer::ReceiveTcpSocket(int *socketIndex, char **buffer, int *length)
 {
-    return internal->ReceiveTcpSocket(socketIndex, static_cast<char **>(buffer),
-                                      length);
+    return internal->ReceiveTcpSocket(socketIndex, buffer, length);
 }
 
 // FUNCTION: 0x00A34770

@@ -1040,7 +1040,7 @@ void GameModeDialog::AbortConversation()
         ECBase::ECString::Format(&result, L"%ls_S%u_W%u",
                                  conversation->GetResRef().Left(conversation->GetResRef().find(L'.', 0)).c_str(),
                                  skippedCount, watchedCount);
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x44534b50, &result, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x44534b50, result, 0);
     }
     ResetConversationState();
     if (lineCutscene)

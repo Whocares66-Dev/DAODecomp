@@ -48,7 +48,7 @@
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/SynchSafePointerListBase.h"
-#include "GraphicsStructures/Morph.h"
+#include "Animation/AnimationTree.h"
 
 // The executable calls resize, push_back (0x0054B3E0) and clear out of line.
 extern template void std::vector<Math::Float4>::resize(size_type); // 0x0046C420
@@ -70,8 +70,6 @@ static inline void SetState(unsigned char v)
 {
     Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
 }
-
-extern const float g_preethamAirRefractiveIndex = 1.0003f;
 
 __m128 g_fogOverrideColor;
 
@@ -562,10 +560,10 @@ void Graphics::ISceneInstance::UpdateObjects()
 
 // FUNCTION: 0x00538ED0 ECBase::ECList<GraphicsStructures::Object *>::Contains
 
-// FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release
-template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release()
+// FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<Animation::AnimationTree>::~SynchSafePointer
+template <> Multithreading::SynchSafePointer<Animation::AnimationTree>::~SynchSafePointer()
 {
-    GraphicsStructures::Morph *t = target;
+    Animation::AnimationTree *t = target;
     if (t != 0)
     {
         t->Remove(this, weak);
@@ -576,6 +574,7 @@ template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Re
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()
 {
+    const float airRefractiveIndex = 1.0003f;
     static unsigned char s_skyHold;
     static float s_savedSunIntensity = 7.0f;
     static float s_savedTurbidity = 1.0f;
@@ -605,7 +604,7 @@ void Graphics::ISceneInstance::UpdateSky()
     {
         AtmosphereSky *sky = &owner->liveAtmosphere;
         Renderer::ICameraInternal *camera = Renderer::ResolveCamera(GetCamera());
-        sky->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+        sky->Recompute(owner, camera->GetFloat13C(), airRefractiveIndex, 2.545e+25f, 0.0035f);
         *atmosphere = *sky;
     }
     else
@@ -619,7 +618,7 @@ void Graphics::ISceneInstance::UpdateSky()
         atmosphere->m14 = g_fogOverrideZenith;
         atmosphere->fogColor.Set(g_fogOverrideColor.m128_f32);
         atmosphere->dirty = 1;
-        atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+        atmosphere->Recompute(owner, 0.0f, airRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -698,7 +697,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->m7c = s_savedDiscAngle;
             atmosphere->dirty = 1;
         }
-        atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+        atmosphere->Recompute(owner, 0.0f, airRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     Math::Float4 *fog = fogParameters.Begin();
     Math::Float4 *sky = skyParameters.Begin();

@@ -7,6 +7,9 @@ template <class T> struct Destroyer::DestroyerHelper : public Destroyer::Destroy
     DestroyerHelper(T *value) : instance(value)
     {
     }
-    virtual void Destroy();
+    virtual void Destroy()
+    {
+        delete instance;
+    }
     T *instance;
 };

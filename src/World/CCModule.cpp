@@ -88,9 +88,6 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TexManager/TextureManager.h"
 
-// External COMDAT owned by AIMaster.cpp.
-template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
-
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
 template <> WStringMap<int> ECBase::ECDynArray<WStringMap<int> >::s_default(0);
 
@@ -710,22 +707,21 @@ bool CCModule::ReadFromSave()
                 saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, defaultArea));
             ECBase::ECString defaultTag(arrival.areaTag);
             arrival.areaTag = saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryArea, defaultTag);
-            unsigned int tmp;
-            Math::Vector4f v;
-            v.x = 0.0f;
-            v.y = 0.0f;
-            v.z = 0.0f;
-            arrival.position =
-                *saveStruct.ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryPosition, v);
-            v.x = 1.0f;
-            v.y = 0.0f;
-            v.z = 0.0f;
-            arrival.facing =
-                *saveStruct.ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryOrientation, v);
+            unsigned int defaultWord;
+            {
+                Math::Vector4f loaded;
+                arrival.position = *saveStruct.ReadVector3ById(&loaded, Gff4::FieldId::CampaignCIFEntryPosition,
+                                                               Math::Vector4f(0.0f, 0.0f, 0.0f));
+            }
+            {
+                Math::Vector4f loaded;
+                arrival.facing = *saveStruct.ReadVector3ById(&loaded, Gff4::FieldId::CampaignCIFEntryOrientation,
+                                                             Math::Vector4f(1.0f, 0.0f, 0.0f));
+            }
             if (!saveStruct.IsFieldUnset(Gff4::FieldId::SavegameCreatureTimeBeforeDecay))
             {
-                tmp = g_timeBeforeDecay;
-                g_timeBeforeDecay = saveStruct.GetRawDword(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, tmp);
+                defaultWord = g_timeBeforeDecay;
+                g_timeBeforeDecay = saveStruct.GetRawDword(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, defaultWord);
             }
             else
             {
@@ -743,9 +739,11 @@ bool CCModule::ReadFromSave()
             Gff4::BlockRef armyStruct = saveStruct.GetStructField(Gff4::FieldId::SavegamePlotActions);
             if (armyStruct.block != 0 && armyControl != 0)
                 armyControl->ReadFromSave(&armyStruct);
-            tmp = 0;
-            ECBase::ECString savedName = saveStruct.GetStringById(Gff4::FieldId::SavegameCampaignResource,
-                                                                  *reinterpret_cast<const ECBase::ECString *>(&tmp));
+            // GOG 0x005FFB49 initializes only one word. A missing field makes GetStringById
+            // copy a full ECString from that slot, reading past the word.
+            defaultWord = 0;
+            ECBase::ECString savedName = saveStruct.GetStringById(
+                Gff4::FieldId::SavegameCampaignResource, *reinterpret_cast<const ECBase::ECString *>(&defaultWord));
             if (savedName != &g_emptyString)
                 result = true;
             CAmbientDialogManager::Get()->ReadFromSave(&saveStruct);
@@ -1276,7 +1274,7 @@ CCModule::~CCModule()
 {
     ECBase::ECString msg;
     ECBase::ECString::Format(&msg, L"%u", GetTickCount() - loadTickCount);
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x54525354, &msg, 0);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x54525354, msg, 0);
     if (overrideArea)
     {
         delete overrideArea;
@@ -1327,7 +1325,7 @@ CCModule::~CCModule()
     }
     name = "";
     if (idInfo)
-        ::operator delete(idInfo);
+        delete idInfo;
     ReleaseResources();
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     objects->RemoveObject(CGameObject_data.Get());
@@ -1400,11 +1398,6 @@ CCModule::CCModule(ECBase::ECString n)
     journal = new Journal;
     armyControl = new ArmyControl;
     tutorialControl = new TutorialControl;
-}
-
-static __forceinline Gff4::StructReader ReadCampaignStruct(Gff4::StructReader &reader, unsigned int id)
-{
-    return reader.GetStructField(FindField(reader, id));
 }
 
 static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
@@ -1493,7 +1486,7 @@ void CCModule::ReadCifAreaLists()
             clientScript.ToString(&name);
             clientScriptNames.push_back(name);
         }
-        Gff4::StructReader area = ReadCampaignStruct(root, Gff4::FieldId::RimTreeRootNode);
+        Gff4::StructReader area = root.GetStructField(FindField(root, Gff4::FieldId::RimTreeRootNode));
         cifAreaLists.push_back(ReadAreaList(area));
         unsigned int listIndex = cifAreaLists.size() - 1;
         unsigned int count = ListCount(cifAreaLists[listIndex]);
@@ -1551,13 +1544,6 @@ static __forceinline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader
     return out;
 }
 
-static __forceinline Gff4::ListReader ReadCampaignListField(Gff4::StructReader &reader, unsigned int id)
-{
-    Gff4::ListReader out;
-    reader.ReadList(&out, FindField(reader, id));
-    return out;
-}
-
 static __forceinline unsigned int CampaignListCount(const Gff4::ListReader &list)
 {
     if (list.first)
@@ -1590,12 +1576,19 @@ void CCModule::LoadCampaignCif()
     clientEventName.ToString(&clientEventScriptName);
     if (idInfo)
     {
-        ::operator delete(idInfo);
+        delete idInfo;
         idInfo = 0;
     }
 
-    campaignStruct = ReadCampaignStruct(root, Gff4::FieldId::RimTreeRootNode);
-    areaListReader = ReadCampaignListField(campaignStruct, Gff4::FieldId::RimTreeChildList);
+    {
+        Gff4::StructReader area = root.GetStructField(FindField(root, Gff4::FieldId::RimTreeRootNode));
+        campaignStruct = area;
+    }
+    {
+        Gff4::ListReader children;
+        campaignStruct.ReadList(&children, FindField(campaignStruct, Gff4::FieldId::RimTreeChildList));
+        areaListReader = children;
+    }
     unsigned int count = CampaignListCount(areaListReader);
     for (unsigned int i = 0; i < count; ++i)
     {

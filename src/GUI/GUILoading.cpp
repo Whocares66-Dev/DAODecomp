@@ -9,8 +9,6 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
-#include <string.h>
-
 #include "GUI/GUICustomLoading.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUILoading.h"
@@ -28,19 +26,10 @@ GUI::GUILightLoading::GUILightLoading() : GUIScene(L"LightLoading", L"load_light
 {
 }
 
-// From src/GUI/0x00728170_GUI_GUILightLoading_GUILightLoading.cpp
-
 // FUNCTION: 0x00728170
 GUI::GUILightLoading::~GUILightLoading()
 {
 }
-
-// From src/GUI/0x00728530_GUI_GUILightLoading_RegisterClass.cpp
-// The executable leaves the return value unspecified when the class is already
-// registered.
-#pragma warning(push)
-#pragma warning(disable : 4715 4716)
-#pragma warning(pop)
 
 // FUNCTION: 0x00728190
 GUI::GUIFadeToBlackLoading::~GUIFadeToBlackLoading()
@@ -54,15 +43,6 @@ bool GUI::GUIFadeToBlackLoading::HandleMessage(const FadeCompleteMessage &)
     return true;
 }
 
-namespace Messages
-{
-namespace Private
-{
-
-} // namespace Private
-
-} // namespace Messages
-
 // FUNCTION: 0x007281C0
 void GUI::GUIFadeToBlackLoading::OnShow()
 {
@@ -74,8 +54,15 @@ void GUI::GUIFadeToBlackLoading::OnShow()
 void GUI::GUICustomLoading::Close()
 {
     GUIScene::Close();
-    GUICustomLoading_data.Set(L"");
+    loadingImage.Set(L"");
 }
+
+// FUNCTION: 0x00728250 [thunk]:GUI::GUILightLoading::`vector deleting destructor'
+// FUNCTION: 0x00728260 [thunk]:GUI::GUIFadeToBlackLoading::`vector deleting destructor'
+// FUNCTION: 0x00728270 [thunk]:GUI::GUILightLoading::`vector deleting destructor'
+// FUNCTION: 0x00728280 [thunk]:GUI::GUIFadeToBlackLoading::`vector deleting destructor'
+// FUNCTION: 0x00728290 [thunk]:GUI::GUILightLoading::`vector deleting destructor'
+// FUNCTION: 0x007282A0 [thunk]:GUI::GUIFadeToBlackLoading::`vector deleting destructor'
 
 // From src/Messaging/0x007282B0_FadeCompleteMessage_GetType.cpp
 // FUNCTION: 0x007282B0
@@ -109,11 +96,15 @@ Messages::ClassInfo *GUI::GUILightLoading::GetClassInfo()
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x007283F0 GUI::GUILightLoading::`scalar deleting destructor'
+
 // FUNCTION: 0x00728410
 Messages::ClassInfo *GUI::GUIFadeToBlackLoading::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x00728440 GUI::GUIFadeToBlackLoading::`scalar deleting destructor'
 
 // From src/Messaging/0x00728460_FadeCompleteMessage_Create.cpp
 // FUNCTION: 0x00728460
@@ -146,13 +137,17 @@ GUI::GUILoading::~GUILoading()
 {
 }
 
+// FUNCTION: 0x007285F0 [thunk]:GUI::GUILoading::`vector deleting destructor'
+// FUNCTION: 0x00728600 [thunk]:GUI::GUILoading::`vector deleting destructor'
+// FUNCTION: 0x00728610 [thunk]:GUI::GUILoading::`vector deleting destructor'
+
 // From src/GUI/0x00728620_GUI_GUILoading_GetClassInfo.cpp
 // FUNCTION: 0x00728620 GUI::GUILoading::GetClassInfo
 
 // FUNCTION: 0x00728650 GUI::GUILoading::RegisterClass
 
 // FUNCTION: 0x00728690
-GUI::GUILoading::GUILoading(const GUILoading &other) : GUIScene(other), GUILoading_data(other.GUILoading_data)
+GUI::GUILoading::GUILoading(const GUILoading &other) : GUIScene(other), loadingText(other.loadingText)
 {
 }
 
@@ -181,11 +176,19 @@ GUI::GUICustomLoading::~GUICustomLoading()
 {
 }
 
+// FUNCTION: 0x00728790 [thunk]:GUI::GUICustomLoading::`vector deleting destructor'
+// FUNCTION: 0x007287A0 [thunk]:GUI::GUICustomLoading::`vector deleting destructor'
+// FUNCTION: 0x007287B0 [thunk]:GUI::GUICustomLoading::`vector deleting destructor'
+
+// FUNCTION: 0x007287C0 MessageRegistry::RegisterHandler<GUI::GUIFadeToBlackLoading,FadeCompleteMessage,{GUI::GUIFadeToBlackLoading::HandleMessage,0}>
+
 // FUNCTION: 0x00728850
 SmartData::SmartObject *GUI::GUILoading::Clone()
 {
     return new GUILoading(*this);
 }
+
+// FUNCTION: 0x007288C0 GUI::GUILoading::`scalar deleting destructor'
 
 // FUNCTION: 0x007288E0
 SmartData::SmartObject *GUI::GUILightLoading::Clone()
@@ -202,10 +205,10 @@ SmartData::SmartObject *GUI::GUIFadeToBlackLoading::Clone()
 }
 
 // FUNCTION: 0x007289F0
-GUI::GUILoading::GUILoading() : GUIScene(L"Loading", L"load_town", 8, 5, 0x10), GUILoading_data(LocString())
+GUI::GUILoading::GUILoading() : GUIScene(L"Loading", L"load_town", 8, 5, 0x10), loadingText(LocString())
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUILoading", this);
-    RegisterNamedMember(this, L"LoadingText", &GUILoading_data);
+    RegisterNamedMember(this, L"LoadingText", &loadingText);
 }
 
 Messages::ClassInfo GUI::GUILoading::s_classInfo = {-1, 0};
@@ -220,18 +223,18 @@ void GUI::GUILoading::OnShow()
 void GUI::GUILoading::Close()
 {
     GUIScene::Close();
-    GUILoading_data.Set(LocString());
+    loadingText.Set(LocString());
 }
 
 // FUNCTION: 0x00728BC0
 GUI::GUICustomLoading::GUICustomLoading()
-    : GUIScene(L"CustomLoading", L"load_custom", 8, 1, 0x10), GUICustomLoading_data(ECBase::ECString())
+    : GUIScene(L"CustomLoading", L"load_custom", 8, 1, 0x10), loadingImage(ECBase::ECString())
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUICustomLoading", this);
-    RegisterNamedMember(this, L"LoadingImage", &GUICustomLoading_data);
+    RegisterNamedMember(this, L"LoadingImage", &loadingImage);
 }
 
-// FUNCTION: 0x007287C0 MessageRegistry::RegisterHandler<GUI::GUIFadeToBlackLoading,FadeCompleteMessage,{GUI::GUIFadeToBlackLoading::HandleMessage,0}>
+// FUNCTION: 0x00728D90 GUI::GUICustomLoading::`scalar deleting destructor'
 
 // FUNCTION: 0x00728DB0
 void GUI::GUIFadeToBlackLoading::RegisterMessageHandlers()

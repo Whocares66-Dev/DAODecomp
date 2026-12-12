@@ -295,15 +295,15 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
         }
     }
     {
-        Map<unsigned, Math::Float4> &m = material->vector4Defaults;
-        Map<unsigned, Math::Float4>::Iterator it;
+        Map<unsigned, Math::VectorUA4f> &m = material->vector4Defaults;
+        Map<unsigned, Math::VectorUA4f>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
             ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveVector4Parameter(name);
             else
-                instance->SetParameter(*name, *reinterpret_cast<const Math::VectorUA4f *>(&m.Value(it)), false);
+                instance->SetParameter(*name, m.Value(it), false);
         }
     }
     {
@@ -506,7 +506,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
         if (material)
         {
             const Map<unsigned int, VectorParameterArray> &arrays = material->vector4ArrayDefaults;
-            const Map<unsigned int, Math::Float4> &vectors = material->vector4Defaults;
+            const Map<unsigned int, Math::VectorUA4f> &vectors = material->vector4Defaults;
             const Map<unsigned int, float> &floats = material->floatDefaults;
             const TextureParameterMap &textures = material->textureDefaults;
             if (arrays.entries.size() || vectors.entries.size() || floats.entries.size() || textures.entries.size())
@@ -566,7 +566,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                                 WriteMorphXmlFloat(stream, elemW.w);
                                 WriteMorphXmlText(stream, " ");
                                 ++i;
-                                byteOffset += sizeof(Math::Float4);
+                                byteOffset += sizeof(Math::VectorUA4f);
                                 __pragma(inline_depth(0)) count = value.size();
                                 __pragma(inline_depth(255))
                             } while (i < count);
@@ -575,12 +575,12 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                     }
                 }
                 {
-                    Map<unsigned int, Math::Float4>::Iterator it;
+                    Map<unsigned int, Math::VectorUA4f>::Iterator it;
                     for (vectors.Begin(it); it.valid; vectors.Next(it))
                     {
                         const ECBase::ECString &key =
                             *(Graphics::MaterialParameterNames::Get()->GetName(vectors.Key(it)));
-                        const Math::Float4 &value = vectors.Value(it);
+                        const Math::VectorUA4f &value = vectors.Value(it);
                         WriteMorphXmlText(WriteMorphXmlText(stream, "\t<vector4f Name=\"")->ResetWideStringStream(key),
                                           "\" value=\"");
                         WriteMorphXmlFloat(stream, value.x);
@@ -770,7 +770,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     if (!material)
         return;
     const Map<unsigned, float> &floats = material->floatDefaults;
-    const Map<unsigned, Math::Float4> &vectors = material->vector4Defaults;
+    const Map<unsigned, Math::VectorUA4f> &vectors = material->vector4Defaults;
     const Map<unsigned, VectorParameterArray> &arrays = material->vector4ArrayDefaults;
     const TextureParameterMap &textures = material->textureDefaults;
     if (!floats.entries.size() && !arrays.entries.size() && !vectors.entries.size() && !textures.entries.size())
@@ -800,12 +800,12 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         }
     }
     {
-        Map<unsigned, Math::Float4>::Iterator it;
+        Map<unsigned, Math::VectorUA4f>::Iterator it;
         vectors.Begin(it);
         while (it.valid)
         {
             ECBase::ECString parameterName(*names->GetName(vectors.Key(it)));
-            Math::VectorUA4f *value = static_cast<Math::VectorUA4f *>(material->FindVector4Parameter(&parameterName));
+            Math::VectorUA4f *value = material->FindVector4Parameter(&parameterName);
             if (value)
             {
                 // A single vector uses the same list format as an array parameter.
@@ -1210,8 +1210,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
         ParameterArray *array = FindParameter(*FindParameter(values, param.material), param.parameter);
         if (array->InlineSize() <= static_cast<unsigned>(param.component))
             array->Resize(param.component + 1, Math::Float4::Zero());
-        Math::VectorUA4f &vector = (*array)[param.component];
-        vector.Math::VectorUA4f::VectorUA4f(&param.vector);
+        (*array)[param.component] = param.vector;
     }
 
     NodeParameters::Cursor nodeCursor = values.First();

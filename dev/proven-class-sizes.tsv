@@ -10122,7 +10122,6 @@ EffectMatcher	12	119	1(3) 76(2) 88(2) 72(2) 44(1) 40(1)
 EffectMatcherDesc	12	100	
 EffectMatcherEntry	12	2	
 EffectMatcherVector	16	126	1(5) 28(1)
-EffectName	28	1	
 EffectObj	1104	1	
 EffectObject	88	1	44(1)
 EffectPredicates::EffectMatcher	1	4	
@@ -10310,7 +10309,6 @@ ExportValue	48	13	20(4)
 ExportValueArgument	48	1	
 Extension	28	1	
 ExternalDeviceCaps	40	15	24(2)
-ExternalObject	4	1	
 ExternalValue	16	3	
 EyeModel	12	1	
 EyeTarget	4	1	
@@ -10371,7 +10369,6 @@ FMOD_EVENTSYSTEM	4	1
 FMOD_EVENTSYSTEM_VTABLE	104	1	
 FMOD_REVERB_PROPERTIES	124	3	
 FMOD_VECTOR	12	2	
-FSCommandSource	4	1	
 FSCommandValue	16	4	
 FSReturnValue	16	3	
 FSValue	16	9	28(1)
@@ -11257,7 +11254,6 @@ FollowerInfo	12	6	4(1) 8(1)
 FollowerPair	16	1	
 Font	32	5	12(5) 2072(2) 4(2)
 FontBucket	12	1	
-FontBuilderStorage	2096	1	
 FontBuilderWString	28	1	
 FontBuilderXML2	2096	2	
 FontBytes	12	3	
@@ -11628,7 +11624,7 @@ GFxActionLogger	16	1
 GFxActionPriority	1	4	
 GFxAllocOwner	1	2	
 GFxAllocated	1	1	
-GFxArg	12	1	124(1)
+GFxArg	124	1	""
 GFxArrayData	12	94	4(9)
 GFxArrayData::Element	16	1	
 GFxAux	12	1	
@@ -12063,7 +12059,7 @@ GUI::GUICrafting::ClassNode	8	2
 GUI::GUICrafting::GetClassInfo	1	1	
 GUI::GUICredits	276	4	1(3) 192(2)
 GUI::GUICursorLeftButtonDblClickMessage	1	1	
-GUI::GUICustomLoading	196	3	
+GUI::GUICustomLoading	232	1	""
 GUI::GUICutscene	1	2	196(1) 40(1) 192(1)
 GUI::GUICutscene::ClassNode	8	2	
 GUI::GUIDeath	196	3	1(2) 244(2)
@@ -12071,9 +12067,7 @@ GUI::GUIDeath::ClassNode	8	2
 GUI::GUIDebugOptions	1	3	380(3) 4(2) 132(1) 392(1)
 GUI::GUIDebugOptions::ClassNode	8	1	
 GUI::GUIDebugOptions::GetClassInfo	1	2	
-GUI::GUIFadeToBlackLoading	196	4	1(3) 36(1) 24(1)
-GUI::GUIFadeToBlackLoading::ClassNode	8	3	
-GUI::GUIFadeToBlackLoading::GetClassInfo	1	2	
+GUI::GUIFadeToBlackLoading	196	4	""
 GUI::GUIFloatyLayer	1	29	20(4) 80(2) 32(2) 8(1) 188(1) 192(1)
 GUI::GUIFloatyLayer::ClassNode	8	2	
 GUI::GUIGeneralScoreboard	220	3	1(3) 196(3)
@@ -12087,11 +12081,9 @@ GUI::GUIItemUpgrade	248	3	224(1)
 GUI::GUIJournal	640	6	1(4) 604(3) 4(1)
 GUI::GUIJournal::GetClassInfo	1	1	
 GUI::GUILevelUp	1	6	36(2) 196(2) 4(1)
-GUI::GUILightLoading	192	2	1(2) 40(1)
-GUI::GUILightLoading::ClassNode	8	2	
+GUI::GUILightLoading	192	2	""
 GUI::GUIListHolder	4	1	
-GUI::GUILoading	1	3	196(2) 244(1) 232(1)
-GUI::GUILoading::ClassNode	8	2	
+GUI::GUILoading	244	1	""
 GUI::GUILogin	1	21	780(9) 272(6) 684(3) 712(3) 4(3) 280(3) 740(2) 636(2) 8(2) 777(2) 276(1) 652(1) 500(1) 316(1) 356(1) 532(1) 778(1) 720(1) 752(1)
 GUI::GUILogin::GetClassInfo	1	12	
 GUI::GUIMain	196	2	1(2) 208(1)
@@ -12120,9 +12112,7 @@ GUI::GUIPartyPicker	196	3	40(2) 1(2)
 GUI::GUIPartyPicker::ClassNode	8	2	
 GUI::GUIPopupLayer	896	5	1(2) 308(1) 884(1) 812(1) 265(1) 4(1)
 GUI::GUIPopupLayer::GetClassInfo	1	1	
-GUI::GUIPurchaseConfirm	1	3	192(3) 68(2) 36(1) 4(1) 8(1)
-GUI::GUIPurchaseConfirm::ClassNode	8	2	
-GUI::GUIPurchaseConfirm::GetClassInfo	1	3	
+GUI::GUIPurchaseConfirm	192	3	""
 GUI::GUISaveLoad	192	1	36(1) 4(1)
 GUI::GUIScene	1	166	192(115) 4(18) 40(16) 36(11) 28(9) 52(9) 188(6) 88(5) 196(4) 184(3) 116(2) 272(2) 8(2) 32(2) 68(2) 208(2) 152(2) 120(1) 592(1) 117(1) 736(1) 189(1) 156(1) 24(1) 12(1) 180(1) 132(1)
 GUI::GUIScreen	276	1	
@@ -12135,8 +12125,7 @@ GUI::GUISkills::ClassNode	8	3
 GUI::GUISpellsTalents	40	3	120(1) 192(1) 184(1)
 GUI::GUISpellsTalents::ClassNode	8	3	
 GUI::GUIStartMenu	232	1	""
-GUI::GUIStore	376	4	1(4) 196(2) 212(2) 316(1) 24(1)
-GUI::GUIStore::ClassNode	8	7	
+GUI::GUIStore	376	4	""
 GUI::GUISystem	1	42	4(13) 292(13) 28(7) 308(3) 32(3) 264(2) 8(2) 312(2) 260(1) 108(1) 92(1) 100(1) 224(1) 296(1) 364(1)
 GUI::GUISystem::ClassInfo	8	2	
 GUI::GUISystem::GetClassInfo	1	1	
@@ -14387,7 +14376,6 @@ KeyData	40	2	20(2)
 KeyFlag	32	1	
 KeyHead	8	45	
 KeyInner	4	1	
-KeyInput	12	1	
 KeyInterface	4	15	
 KeyListener	20	2	
 KeyNode	20	1	
@@ -14489,7 +14477,6 @@ ListenerArray	8	5
 ListenerData	84	2	
 ListenerFrame	48	1	
 LiteralString	28	1	
-LiteralWString	28	1	
 LoadData	48	1	
 LoadExternalSaveMessage	32	4	1(1)
 LoadExternalSaveStorage	32	1	
@@ -15988,9 +15975,9 @@ Physics::ShapeDesc	104	1
 Physics::ShapeHolder	8	1	
 Physics::ShapeInner	9	1	
 Physics::ShapeProto	216	1	
-Physics::ShapePrototype	4	1	
+Physics::ShapePrototype	224	1	""
 Physics::ShapeUserRecord	12	4	4(1)
-Physics::SphereShapePrototype	4	1	
+Physics::SphereShapePrototype	240	1	""
 Physics::SphericalJointPrototype	272	2	256(1) 260(1) 1(1) 4(1)
 Physics::StaticPhysicsStorage::ActorUserRecord	16	1	
 Physics::TiXmlNode	4	1	
@@ -17821,7 +17808,6 @@ TeamMap	20	1
 TechniqueMaterialPass	4	3	
 TechniquePassArray	16	7	
 TechniquePassState	12	7	
-TelemetryInfo	44	1	
 TelemetryLocals	96	1	
 TelemetryText	28	2	
 TeleportPlayerHandler	16	1	

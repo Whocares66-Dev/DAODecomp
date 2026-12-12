@@ -15,8 +15,6 @@ namespace OC3Ent
 namespace Face
 {
 
-template <> __declspec(noalias) void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &);
-
 FxList<FxRefString *> *g_fxNameList;
 FxUnknown_00A09060 g_fxNameHashTable;
 

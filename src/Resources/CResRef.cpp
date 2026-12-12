@@ -1,9 +1,8 @@
 #include "PCH/ResourcesPCH.h"
 #include "CResRef.h"
+#include <ctype.h>
 #include <string.h>
 #include <wchar.h>
-
-int __cdecl tolower(int c);
 
 // From src/Resources/0x00A29F60_CResRef_IsNotEmpty.cpp
 // FUNCTION: 0x00A29F60
@@ -35,8 +34,8 @@ int CResRef::IsNotEqualNoCase(char *name)
     unsigned int i = 0;
     do
     {
-        int a = tolower((int)name[i]);
-        int b = tolower((int)(unsigned char)this->name[i]);
+        int a = tolower(name[i]);
+        int b = tolower(static_cast<unsigned char>(this->name[i]));
         if (a != b)
         {
             return 1;
@@ -61,15 +60,10 @@ int CResRef::Equals(const CResRef *other)
 // FUNCTION: 0x00A2A090
 CResRef CResRef::CopyLowered(const CResRef &src)
 {
-    char *p = name;
-    int off = src.name - name;
-    int n = 0x20;
-    do
+    for (unsigned i = 0; i < sizeof(name); ++i)
     {
-        *p = (char)tolower((unsigned char)p[off]);
-        ++p;
-        --n;
-    } while (n != 0);
+        name[i] = static_cast<char>(tolower(static_cast<unsigned char>(src.name[i])));
+    }
     return *this;
 }
 
@@ -87,8 +81,8 @@ CResRef CResRef::SetFromCString(const char *name)
             {
                 break;
             }
-            int c = tolower((int)name[i]);
-            this->name[i] = (char)c;
+            int c = tolower(name[i]);
+            this->name[i] = static_cast<char>(c);
             ++i;
         } while (i < 0x20);
     }
@@ -102,15 +96,15 @@ CResRef CResRef::SetFromWideCString(const wchar_t *name)
     memset(this->name, 0, 0x20);
     if (name != 0)
     {
-        int len = (int)wcslen(name);
+        size_t len = wcslen(name);
         unsigned i = 0;
         do
         {
-            if (i >= (unsigned)len)
+            if (i >= len)
             {
                 break;
             }
-            this->name[i] = (char)tolower((int)(char)name[i]);
+            this->name[i] = static_cast<char>(tolower(static_cast<char>(name[i])));
             i++;
         } while (i < 0x20);
     }
@@ -165,8 +159,8 @@ CResRef CResRef::SetFromWString(const ECBase::ECString &name)
             {
                 c = 0;
             }
-            int t = tolower((char)c);
-            this->name[i] = (char)t;
+            int t = tolower(static_cast<char>(c));
+            this->name[i] = static_cast<char>(t);
             ++i;
         }
     }

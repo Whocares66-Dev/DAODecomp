@@ -1,17 +1,12 @@
 #pragma once
 #include "NoWinClassMacros.h"
 // GUI::GUIStore, the store scene and its two item views.
-// Size 0x178, with seven overrides of inherited virtual slots.
+// Clone (0x0072A250) allocates 0x178 bytes for GUIScene, two attributes and two notifiers.
 #include "SmartData/Attribute.h"
 #include "SmartData/TokenStringNotifier.h"
 #include "GUI/GUIScene.h"
-#include <stddef.h>
 #include "FilteredGroupedItemView.h"
-namespace Messages
-{
-class ClassInfo;
-}
-class FilteredGroupedItemView;
+
 class PartyBackpackChangedMessage;
 class SetBackpackSortMessage;
 class SetItemListFilterMessage;
@@ -19,7 +14,7 @@ class StoreChangedMessage;
 
 namespace GUI
 {
-class GUIStore : public GUI::GUIScene
+class GUIStore : public GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
@@ -44,10 +39,6 @@ class GUIStore : public GUI::GUIScene
     SmartData::TokenStringNotifier notif0; // +0xE0
     SmartData::TokenStringNotifier notif1; // +0x12C
 
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
-    // sources use the library-named HandleMessage_<Message> members.
-  public:
     bool HandleMessage(const ::PartyBackpackChangedMessage &message);
     bool HandleMessage(const ::SetBackpackSortMessage &message);
     bool HandleMessage(const ::SetItemListFilterMessage &message);

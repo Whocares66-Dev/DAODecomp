@@ -92,13 +92,14 @@ WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> > s_sharedTargets
     Multithreading::SynchSafePointer<Graphics::Texture>(0)); // 0x00ACE570, .bss 0x00C1EA80
 } // namespace Renderer
 
-Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);                     // 0x00ACE5A0, .bss 0x00C1EAB0
-Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);                     // 0x00ACE5C0, .bss 0x00C1EAC4
-ECBase::ECDynArray<Renderer::FBRenderTargetResource *> g_autoClearResources(0); // 0x00ACE5E0, .bss 0x00C1EAD8
-Multithreading::Mutex g_renderTargetMutex(1, 0);                                // 0x00ACE600, .bss 0x00C1EAE8
-ECBase::ECDynArray<ECBase::ECString> Renderer::s_loadedFBEffectFileNames(0);    // 0x00ACE620, .bss 0x00C1EB08
-Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_areaColorCurveTexture(0);    // 0x00ACE640, .bss 0x00C1EB18
-Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_defaultColorCurveTexture(0); // 0x00ACE660, .bss 0x00C1EB20
+Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);                               // 0x00ACE5A0, .bss 0x00C1EAB0
+Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);                               // 0x00ACE5C0, .bss 0x00C1EAC4
+ECBase::ECDynArray<Renderer::FBRenderTargetResource *> g_autoClearResources(0);           // 0x00ACE5E0, .bss 0x00C1EAD8
+Multithreading::Mutex g_renderTargetMutex(1, 0);                                          // 0x00ACE600, .bss 0x00C1EAE8
+ECBase::ECDynArray<ECBase::ECString> Renderer::s_loadedFBEffectFileNames(0);              // 0x00ACE620, .bss 0x00C1EB08
+Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_areaColorCurveTexture(0); // 0x00ACE640, .bss 0x00C1EB18
+Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_defaultColorCurveTexture(
+    0); // 0x00ACE660, .bss 0x00C1EB20
 
 // The reader's four words as the original's inline setter wrote them.
 inline void SetList(Gff4::ListReader &list, char *ptr, Gff4::FileHeader *image, unsigned size, unsigned type)
@@ -147,7 +148,8 @@ void Renderer::IFBGenericSurfaceResource::SetFormat(int format)
 }
 
 // FUNCTION: 0x004558F0
-int __cdecl Renderer::LoadFrameBufferEffects(const ECBase::ECString &fileName, ECBase::ECDynArray<FrameBufferEffect *> *effectsOut)
+int __cdecl Renderer::LoadFrameBufferEffects(const ECBase::ECString &fileName,
+                                             ECBase::ECDynArray<FrameBufferEffect *> *effectsOut)
 {
     int result = FrameBufferEffect::LoadEffectFile(fileName, *effectsOut);
     ProcessFBEffectRequests();
@@ -700,7 +702,7 @@ void ::Renderer::FrameBufferEffects::SendEvent(int event)
 }
 
 // FUNCTION: 0x00456CA0
-::Renderer::FrameBufferEffect * ::Renderer::FrameBufferEffects::Find(ECBase::ECString *name)
+::Renderer::FrameBufferEffect * ::Renderer::FrameBufferEffects::Find(const ECBase::ECString &name)
 {
     unsigned count = Size();
     FrameBufferEffect **arr = Data();
@@ -710,7 +712,7 @@ void ::Renderer::FrameBufferEffects::SendEvent(int event)
         do
         {
             ECBase::ECString *s = &arr[i]->name;
-            if (s->EqualsNoCase(*name))
+            if (s->EqualsNoCase(name))
                 return arr[i];
             i = i + 1;
         } while (i < count);
@@ -756,7 +758,7 @@ namespace Renderer
 // FUNCTION: 0x00456E60
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name)
 {
-    return g_loadedFrameBufferEffects.Find(name);
+    return g_loadedFrameBufferEffects.Find(*name);
 }
 } // namespace Renderer
 
@@ -822,7 +824,7 @@ void ::Renderer::FrameBufferEffects::BlendValuesFrom(FrameBufferEffects *other, 
     for (unsigned i = 0; i < count; ++i)
     {
         FrameBufferEffect *e = f[i];
-        FrameBufferEffect *found = o->Find(&e->name);
+        FrameBufferEffect *found = o->Find(e->name);
         if (found != 0)
         {
             f[i]->BlendFrom(found, t);
@@ -878,10 +880,10 @@ void ::Renderer::FrameBufferEffects::Sort()
 }
 
 // FUNCTION: 0x00457330
-unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(ECBase::ECString *name, bool enabled)
+unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(const ECBase::ECString &name, bool enabled)
 {
     ECBase::ECDynArray< ::Renderer::FrameBufferEffect *> local(0);
-    unsigned int count = LoadFrameBufferEffects(*name, &local);
+    unsigned int count = LoadFrameBufferEffects(name, &local);
     if (count != 0)
     {
         bool en = enabled;
@@ -1224,8 +1226,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
 void __cdecl Renderer::LoadFBEffectFileByName(ECBase::ECString *fileName)
 {
     bool isDefault = fileName->operator==(g_emptyString);
-    ECBase::ECString copy(isDefault ? (const ECBase::ECString &)ECBase::ECString(L"da_init")
-                                    : *fileName);
+    ECBase::ECString copy(isDefault ? (const ECBase::ECString &)ECBase::ECString(L"da_init") : *fileName);
     QueueFBEffectRequest(0, copy, copy);
     ProcessFBEffectRequests();
 }
@@ -1439,20 +1440,16 @@ void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, E
         s_driver = device;
         g_renderTargetMutex.Lock(-1);
         s_boundTargets.Resize(5);
-        Graphics::RenderTarget **slot = s_boundTargets.count <= 0 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                                                  : s_boundTargets.Data();
+        Graphics::RenderTarget **slot =
+            s_boundTargets.count <= 0 ? &FixedArray<Graphics::RenderTarget *>::s_default : s_boundTargets.Data();
         *slot = 0;
-        slot = s_boundTargets.count <= 1 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                         : s_boundTargets.Data() + 1;
+        slot = s_boundTargets.count <= 1 ? &FixedArray<Graphics::RenderTarget *>::s_default : s_boundTargets.Data() + 1;
         *slot = 0;
-        slot = s_boundTargets.count <= 2 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                         : s_boundTargets.Data() + 2;
+        slot = s_boundTargets.count <= 2 ? &FixedArray<Graphics::RenderTarget *>::s_default : s_boundTargets.Data() + 2;
         *slot = 0;
-        slot = s_boundTargets.count <= 3 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                         : s_boundTargets.Data() + 3;
+        slot = s_boundTargets.count <= 3 ? &FixedArray<Graphics::RenderTarget *>::s_default : s_boundTargets.Data() + 3;
         *slot = 0;
-        slot = s_boundTargets.count <= 4 ? &FixedArray<Graphics::RenderTarget *>::s_default
-                                         : s_boundTargets.Data() + 4;
+        slot = s_boundTargets.count <= 4 ? &FixedArray<Graphics::RenderTarget *>::s_default : s_boundTargets.Data() + 4;
         *slot = 0;
         g_renderTargetMutex.Unlock();
 

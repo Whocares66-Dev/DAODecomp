@@ -88,7 +88,7 @@ class INetLayer
     virtual int GetPlayerEndpointId(int playerIndex, int *outEndpointId) = 0;
     virtual unsigned int HasQueuedOutgoing() = 0;
     virtual int ConnectTcpSocket(int socketIndex, ECBase::ECString *host, int port) = 0;
-    virtual int ReceiveTcpSocket(int *socketIndex, void *buffer, int *length) = 0;
+    virtual int ReceiveTcpSocket(int *socketIndex, char **buffer, int *length) = 0;
     virtual int SendTcpSocket(int socketIndex, char *data, int length) = 0;
     virtual int CloseTcpSocket(int socketIndex) = 0;
     virtual int FormatSessionEntryString(int index, ECBase::ECString *buffer) = 0;

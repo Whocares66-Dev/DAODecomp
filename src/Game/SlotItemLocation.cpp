@@ -33,13 +33,6 @@ static inline const unsigned int &CurrentSlot(const SlotSearch &current, const S
     return current.valid ? current.it->first : owner->slots.key;
 }
 
-template <> void Map<unsigned int, CCItem *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
-
 // From src/Game/0x007F4DA0_SlotItemIteratorImpl_SlotItemIteratorImpl.cpp
 // FUNCTION: 0x007F4DA0
 SlotItemIteratorImpl::SlotItemIteratorImpl(ItemMap *map) : MapItemIteratorImpl(map)

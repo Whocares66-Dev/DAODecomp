@@ -1,4 +1,5 @@
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxBonePoseNode.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
@@ -100,34 +101,25 @@ template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &val
 
 template <> inline FxArray<FxMasterBoneListEntry>::FxArray(unsigned int length)
 {
-    data = AllocateArrayStorage<FxMasterBoneListEntry>(length);
-    capacity = length;
-    count = 0;
+    Initialize(length);
 }
 
 // Serializes each pose's index and bone, replacing the array when loading.
 // FUNCTION: 0x00A18AD0
 template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
 {
-    FxArchive *ar = &archive;
-    if (ar->GetArchiveVersion() < 1700 && ar->IsLoading())
-    {
-        unsigned short version = 0;
-        archive << version;
-    }
-
-    unsigned length = count;
-    ar->operator<<(length);
-    if (ar->IsSaving())
+    unsigned int length;
+    SerializeArrayLength(archive, count, length);
+    if (archive.IsSaving())
     {
         for (unsigned index = 0; index < length; ++index)
         {
             FxMasterBonePose *pose = data + index;
             FxBone *bone = &pose->bone;
-            FxArchive &stream = ar->operator<<(pose->index);
+            FxArchive &stream = archive << pose->index;
             bone->Serialize(stream);
         }
-        return *ar;
+        return archive;
     }
 
     {
@@ -136,7 +128,7 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
         {
             FxMasterBonePose *pose = replacement.data + i;
             FUN_00A186E0(pose);
-            FxArchive &stream = ar->operator<<(pose->index);
+            FxArchive &stream = archive << pose->index;
             pose->bone.Serialize(stream);
         }
         replacement.count = length;
@@ -144,7 +136,7 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
         FxSwap(capacity, replacement.capacity);
         FxSwap(count, replacement.count);
     }
-    return *ar;
+    return archive;
 }
 
 // Copies an array of bone poses.
@@ -427,43 +419,17 @@ template <> void FxArray<FxMasterBoneListEntry>::PushBack(const FxMasterBoneList
     }
 }
 
-template <class T> static inline T ReplaceArrayValue(T &destination, T value)
+template <> inline void SerializeArrayElement(FxMasterBoneListEntry *item, FxArchive &arc)
 {
-    T previous = destination;
-    destination = value;
-    return previous;
+    FUN_00A192E0(arc, *item);
 }
 
 // FUNCTION: 0x00A19710
-template <> FxArchive &FxArray<FxMasterBoneListEntry>::Serialize(FxArchive &archive)
+template <> FxArchive &FxArray<FxMasterBoneListEntry>::Serialize(FxArchive &arc)
 {
-    if (archive.GetArchiveVersion() < 0x6a4 && archive.IsLoading())
-    {
-        unsigned short version = 0;
-        archive << version;
-    }
-    unsigned int length = count;
-    archive.operator<<(length);
-    bool saving = archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
-    if (saving)
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            FUN_00A192E0(archive, data[i]);
-    }
-    if (!saving)
-    {
-        unsigned int allocated = length;
-        FxArray replacement(allocated);
-        for (unsigned int i = 0; i < length; ++i)
-        {
-            FUN_00A193F0(replacement.data + i);
-            FUN_00A192E0(archive, replacement.data[i]);
-        }
-        replacement.data = ReplaceArrayValue(data, replacement.data);
-        replacement.capacity = ReplaceArrayValue(capacity, allocated);
-        replacement.count = ReplaceArrayValue(count, length);
-    }
-    return archive;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, FUN_00A193F0);
 }
 
 // FUNCTION: 0x00A19870

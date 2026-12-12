@@ -1,4 +1,6 @@
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArrayBaseCopy.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include <new>
@@ -22,25 +24,6 @@ extern FxClass *g_fxNamedObjectClass;
 FxObject *FUN_00A13C70();
 
 FxClass *g_fxFaceGraphNodeUserPropertyClass;
-
-template <> inline FxArrayBase<FxString>::FxArrayBase(unsigned n)
-{
-    if (n == 0)
-        data = 0;
-    else
-        data = static_cast<FxString *>(FxAlloc(n * sizeof(FxString)));
-    size = n;
-    length = 0;
-}
-
-template <> inline FxArrayBase<FxString>::~FxArrayBase()
-{
-    FxArray<FxString>::DestroyRange(data, data + length);
-    FxFree(data, size * sizeof(FxString));
-    data = 0;
-    length = 0;
-    size = 0;
-}
 
 // FUNCTION: 0x00A132F0
 void FxFaceGraphNodeUserProperty::SetIntegerProperty(unsigned int value)
@@ -69,19 +52,8 @@ void FxFaceGraphNodeUserProperty::SetStringProperty(const FxString &value)
     if (propertyType == 3)
     {
         FxString *destination = strings.data;
-        // Transfer the copied buffer to the property before releasing its old
-        // buffer.
-        unsigned int storage[sizeof(FxArrayBase<char>) / sizeof(unsigned int)];
-        FxArrayBase<char> *replacement = reinterpret_cast<FxArrayBase<char> *>(storage);
-        replacement->FxArrayBase<char>::FxArrayBase(value.buf);
-        char *oldData = static_cast<char *volatile &>(destination->buf.data);
-        char *data = static_cast<char *volatile &>(replacement->data);
-        unsigned int capacity = static_cast<unsigned &>(replacement->size);
-        destination->buf.data = data;
-        unsigned int oldCapacity = destination->buf.size;
-        destination->buf.size = capacity;
-        destination->buf.length = static_cast<unsigned &>(replacement->length);
-        FxFree(oldData, oldCapacity);
+        FxArrayBase<char> replacement(value.buf);
+        destination->buf.Swap(replacement);
     }
 }
 
@@ -100,36 +72,20 @@ template <> FxArray<FxString>::FxArray(const FxArray &other) : FxArrayStorage<Fx
     }
 }
 
-static inline void SwapFxStringPtr(FxString *&a, FxString *&b)
-{
-    FxString *tmp = a;
-    a = b;
-    b = tmp;
-}
-
-static inline void SwapPropUint(unsigned int &a, unsigned int &b)
-{
-    unsigned int tmp = a;
-    a = b;
-    b = tmp;
-}
-
 // FUNCTION: 0x00A134E0
 template <> void FxArray<FxString>::Reserve(unsigned n)
 {
     if (n > capacity)
     {
-        FxArrayBase<FxString> temp(n);
-        while (temp.length < count)
+        FxArrayStorage<FxString> temp(n);
+        while (temp.count < count)
         {
-            const FxString &source = data[temp.length];
-            FxString *destination = temp.data + temp.length;
+            const FxString &source = data[temp.count];
+            FxString *destination = temp.data + temp.count;
             new (destination) FxString(source);
-            ++temp.length;
+            ++temp.count;
         }
-        SwapFxStringPtr(data, temp.data);
-        SwapPropUint(capacity, temp.size);
-        SwapPropUint(count, temp.length);
+        Swap(temp);
     }
 }
 
@@ -149,9 +105,7 @@ template <> void FxArray<FxString>::PushBack(const FxString &value)
         }
         ::ConstructAtFxString(replacement.data + replacement.count, value);
         ++replacement.count;
-        SwapFxStringPtr(data, replacement.data);
-        SwapPropUint(capacity, replacement.capacity);
-        SwapPropUint(count, replacement.count);
+        Swap(replacement);
     }
     else
     {
@@ -163,46 +117,33 @@ template <> void FxArray<FxString>::PushBack(const FxString &value)
 // FUNCTION: 0x00A137D0
 template <> FxArchive &FxArray<FxString>::Serialize(FxArchive &archive)
 {
-    FxArchive *ar = &archive;
-    if (ar->GetArchiveVersion() < 0x6a4 && ar->IsLoading())
-    {
-        unsigned short version = 0;
-        ar->operator<<(version);
-    }
-
-    unsigned int length = count;
-    ar->operator<<(length);
-    bool saving = ar->mode == 4 || ar->mode == 2 || ar->mode == 3;
-    if (saving)
+    unsigned int length;
+    SerializeArrayLength(archive, count, length);
+    if (archive.IsSaving())
     {
         for (unsigned int i = 0; i < length; ++i)
-            data[i].Serialize(ar);
+            data[i].Serialize(&archive);
     }
-    if (!saving)
+    else
     {
         FxArray replacement(length);
         for (unsigned int i = 0; i < length; ++i)
         {
             FxString *item = replacement.data + i;
             new (item) FxString;
-            item->Serialize(ar);
+            item->Serialize(&archive);
         }
         replacement.count = length;
-        SwapFxStringPtr(data, replacement.data);
-        SwapPropUint(capacity, replacement.capacity);
-        SwapPropUint(count, replacement.count);
+        Swap(replacement);
     }
-    return *ar;
+    return archive;
 }
 
 // FUNCTION: 0x00A13940
 template <> void FxArray<FxString>::Clear()
 {
     FxArray<FxString>::DestroyRange(data, data + count);
-    FxFree(data, capacity * sizeof(FxString));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    ReleaseStorage();
 }
 
 // FUNCTION: 0x00A13980
@@ -221,17 +162,8 @@ FxFaceGraphNodeUserProperty::~FxFaceGraphNodeUserProperty()
 template <> FxArray<FxString> &FxArray<FxString>::operator=(const FxArray &source)
 {
     FxArray local(source);
-    FxSwap(data, local.data);
-    FxSwap(capacity, local.capacity);
-    FxSwap(count, local.count);
+    Swap(local);
     return *this;
-}
-
-template <> inline FxArray<FxString>::FxArray(DefaultConstruct)
-{
-    data = 0;
-    capacity = 0;
-    count = 0;
 }
 
 // FUNCTION: 0x00A13B00
@@ -243,8 +175,6 @@ FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(int type)
         strings.Reserve(1);
         FxString value;
         strings.PushBack(value);
-        // PushBack copies its argument, leaving this empty string unchanged.
-        __assume(!value.buf.data && !value.buf.size);
     }
 }
 

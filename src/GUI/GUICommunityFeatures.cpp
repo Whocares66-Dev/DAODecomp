@@ -960,7 +960,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsM
                 if (EclipseGame::Get())
                 {
                     ECBase::ECString tag = req.fileName.Left(15);
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PSCR', &tag, 0);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PSCR', tag, 0);
                     EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req);
                 }
             }

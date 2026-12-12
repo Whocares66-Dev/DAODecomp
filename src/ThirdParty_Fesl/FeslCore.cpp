@@ -2184,39 +2184,41 @@ void AchievementManagerParametersImpl::Dump() const
     }
 }
 
-// FUNCTION: 0x0041ED50
-void ClubManagerParametersImpl::SetClubAttributes(const char **strings, unsigned count)
+__forceinline void ClubManagerParametersImpl::AttributeList::Assign(const char **strings, unsigned size)
 {
-    unsigned i = 0;
-    if (clubAttributes && count != clubAttributeCount)
+    typedef char AttributeName[64];
+    if (storage && size != count)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(clubAttributes, 0);
-        clubAttributes = 0;
+        DAT_00C1D9E0->vf08_Free(storage, 0);
+        storage = 0;
     }
-    if (strings && count > 0)
+    if (strings && size > 0)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        clubAttributes = static_cast<char **>(DAT_00C1D9E0->vf07_Allocate(count * (sizeof(char *) + 64), 0));
-        if (count > 0)
+        storage = DAT_00C1D9E0->vf07_Allocate(size * (sizeof(char *) + sizeof(AttributeName)), 0);
+        for (unsigned i = 0; i < size; ++i)
         {
-            for (i = 0; i < count; ++i)
-            {
-                clubAttributes[i] = reinterpret_cast<char *>(clubAttributes + count) + i * 64;
-                const char *src = strings[i];
-                char *dst = clubAttributes[i];
-                if (!src)
-                    *dst = 0;
-                else
-                    strncpy(dst, src, 0x40);
-            }
+            Names()[i] = static_cast<char *>(storage) + size * sizeof(char *) + i * sizeof(AttributeName);
+            const char *src = strings[i];
+            char *dst = Names()[i];
+            if (!src)
+                *dst = 0;
+            else
+                strncpy(dst, src, sizeof(AttributeName));
         }
     }
     else
-        clubAttributes = 0;
-    clubAttributeCount = count;
+        storage = 0;
+    count = size;
+}
+
+// FUNCTION: 0x0041ED50
+void ClubManagerParametersImpl::SetClubAttributes(const char **strings, unsigned count)
+{
+    clubAttributes.Assign(strings, count);
 }
 
 int ClubManagerParametersImpl::GetMaxMyClubCount() const
@@ -2230,41 +2232,9 @@ void ClubManagerParametersImpl::SetMaxMyClubCount(int count)
 }
 
 // FUNCTION: 0x0041EE30
-void ClubManagerParametersImpl::SetClubMemberAttributes(const char **src, unsigned count)
+void ClubManagerParametersImpl::SetClubMemberAttributes(const char **strings, unsigned count)
 {
-    unsigned i = 0;
-    if (clubMemberAttributes && count != clubMemberAttributeCount)
-    {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(clubMemberAttributes, 0);
-        clubMemberAttributes = 0;
-    }
-    if (src && count > 0)
-    {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        clubMemberAttributes = static_cast<char **>(DAT_00C1D9E0->vf07_Allocate(count * (sizeof(char *) + 64), 0));
-        if (i < count)
-        {
-            unsigned offset = count * sizeof(char *);
-            while (i < count)
-            {
-                clubMemberAttributes[i] = reinterpret_cast<char *>(clubMemberAttributes) + offset;
-                const char *s = src[i];
-                char *d = clubMemberAttributes[i];
-                if (!s)
-                    *d = 0;
-                else
-                    strncpy(d, s, 64);
-                ++i;
-                offset += 64;
-            }
-        }
-    }
-    else
-        clubMemberAttributes = 0;
-    clubMemberAttributeCount = count;
+    clubMemberAttributes.Assign(strings, count);
 }
 
 // FUNCTION: 0x0041EF10
@@ -2273,37 +2243,37 @@ void ClubManagerParametersImpl::Dump() const
     Debug *log = DAT_00C1D9E8;
     log->Write("  ClubManagerParameters:\n");
     log->Printf(0, "\tmaxMyClubCount %d\n", maxMyClubCount);
-    log->Printf(0, "\tclubAttributeCount: %d\n", clubAttributeCount);
-    for (unsigned int i = 0; i < clubAttributeCount; i++)
-        log->Printf(0, "\t\t%d) clubAttribute Name: \"%s\"\n", i, clubAttributes[i]);
-    log->Printf(0, "\tclubMemberAttributeCount: %d\n", clubMemberAttributeCount);
-    for (unsigned int i = 0; i < clubMemberAttributeCount; i++)
-        log->Printf(0, "\t\t%d) clubMemberAttribute Name: \"%s\"\n", i, clubMemberAttributes[i]);
+    log->Printf(0, "\tclubAttributeCount: %d\n", clubAttributes.count);
+    for (unsigned int i = 0; i < clubAttributes.count; i++)
+        log->Printf(0, "\t\t%d) clubAttribute Name: \"%s\"\n", i, clubAttributes.Names()[i]);
+    log->Printf(0, "\tclubMemberAttributeCount: %d\n", clubMemberAttributes.count);
+    for (unsigned int i = 0; i < clubMemberAttributes.count; i++)
+        log->Printf(0, "\t\t%d) clubMemberAttribute Name: \"%s\"\n", i, clubMemberAttributes.Names()[i]);
 }
 
 // FUNCTION: 0x0041EFD0
 ClubManagerParametersImpl::~ClubManagerParametersImpl() throw()
 {
-    if (clubAttributes)
+    if (clubAttributes.storage)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(clubAttributes, 0);
-        clubAttributes = 0;
+        DAT_00C1D9E0->vf08_Free(clubAttributes.storage, 0);
+        clubAttributes.storage = 0;
     }
-    if (clubMemberAttributes)
+    if (clubMemberAttributes.storage)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(clubMemberAttributes, 0);
-        clubMemberAttributes = 0;
+        DAT_00C1D9E0->vf08_Free(clubMemberAttributes.storage, 0);
+        clubMemberAttributes.storage = 0;
     }
 }
 
 // FUNCTION: 0x0041F050
 unsigned ClubManagerParametersImpl::GetClubMemberAttributeCount() const
 {
-    return clubMemberAttributeCount;
+    return clubMemberAttributes.count;
 }
 
 } // namespace Fesl
@@ -5359,39 +5329,39 @@ GlobalCriticalSection::GlobalCriticalSection() : CriticalSection(&g_plasmaGlobal
 }
 
 // FUNCTION: 0x00423D40
-void TitleInfoImpl::SetClientVersion(const char *text)
+void TitleInfoImpl::SetClientVersion(const char *value)
 {
     char *dst = clientVersion;
-    if (!text)
-    {
-        *dst = 0;
-        return;
-    }
-    strncpy(dst, text, 0x10);
-}
-
-// FUNCTION: 0x00423D60
-void TitleInfoImpl::SetSKU(const char *s)
-{
-    char *dst = sku;
-    if (s == 0)
+    if (!value)
     {
         *dst = '\0';
         return;
     }
-    strncpy(dst, s, 0x20);
+    strncpy(dst, value, sizeof(clientVersion));
+}
+
+// FUNCTION: 0x00423D60
+void TitleInfoImpl::SetSKU(const char *value)
+{
+    char *dst = sku;
+    if (!value)
+    {
+        *dst = '\0';
+        return;
+    }
+    strncpy(dst, value, sizeof(sku));
 }
 
 // FUNCTION: 0x00423D80
 void TitleInfoImpl::SetPS3TitleId(const char *value)
 {
-    char *destination = ps3TitleId;
-    if (value == 0)
+    char *dst = ps3TitleId;
+    if (!value)
     {
-        *destination = 0;
+        *dst = '\0';
         return;
     }
-    strncpy(destination, value, 0x10);
+    strncpy(dst, value, sizeof(ps3TitleId));
 }
 
 } // namespace Fesl
@@ -5405,39 +5375,39 @@ const char *Fesl::TitleInfoImpl::GetPS3CommunicationId() const
 namespace Fesl
 {
 // FUNCTION: 0x00423DB0
-void TitleInfoImpl::SetPS3CommunicationId(const char *s)
+void TitleInfoImpl::SetPS3CommunicationId(const char *value)
 {
     char *dst = ps3CommunicationId;
-    if (s == 0)
+    if (!value)
     {
         *dst = '\0';
         return;
     }
-    strncpy(dst, s, 0x0a);
+    strncpy(dst, value, sizeof(ps3CommunicationId));
 }
 
 // FUNCTION: 0x00423DD0
-void TitleInfoImpl::SetPS3SPID(const char *s)
+void TitleInfoImpl::SetPS3SPID(const char *value)
 {
     char *dst = ps3Spid;
-    if (s == 0)
+    if (!value)
     {
         *dst = '\0';
         return;
     }
-    strncpy(dst, s, 8);
+    strncpy(dst, value, sizeof(ps3Spid));
 }
 
 // FUNCTION: 0x00423E00
-void TitleInfoImpl::SetUnk38(const char *s)
+void TitleInfoImpl::SetUnk38(const char *value)
 {
     char *dst = unk38;
-    if (s == 0)
+    if (!value)
     {
         *dst = '\0';
         return;
     }
-    strncpy(dst, s, 0x20);
+    strncpy(dst, value, sizeof(unk38));
 }
 
 // FUNCTION: 0x00423E20
@@ -5456,12 +5426,12 @@ bool TitleInfoImpl::GetXb360MultiSessionsCheck() const
 void ServerInfoImpl::SetClientString(const char *value)
 {
     char *dst = clientString;
-    if (value == 0)
+    if (!value)
     {
         *dst = '\0';
         return;
     }
-    strncpy(dst, value, 0x20);
+    strncpy(dst, value, sizeof(clientString));
 }
 
 // FUNCTION: 0x00423E40
@@ -5471,15 +5441,15 @@ int ServerInfoImpl::GetEnvironment() const
 }
 
 // FUNCTION: 0x00423E50
-void ServerInfoImpl::SetUnk30(const char *s)
+void ServerInfoImpl::SetClientType(const char *value)
 {
     char *dst = clientType;
-    if (s == 0)
+    if (!value)
     {
         *dst = '\0';
         return;
     }
-    strncpy(dst, s, 0x20);
+    strncpy(dst, value, sizeof(clientType));
 }
 
 } // namespace Fesl
@@ -11490,10 +11460,10 @@ void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const
     flagsB |= 8;
 
     ClubManagerParametersImpl &club = clubManagerParameters;
-    club.clubAttributeCount = 0;
-    club.clubAttributes = 0;
-    club.clubMemberAttributeCount = 0;
-    club.clubMemberAttributes = 0;
+    club.clubAttributes.count = 0;
+    club.clubAttributes.storage = 0;
+    club.clubMemberAttributes.count = 0;
+    club.clubMemberAttributes.storage = 0;
     club.maxMyClubCount = 1;
     gameManagerParameters.Reset();
 }
@@ -11672,7 +11642,7 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
         memCheckDone = false;
         TitleInfoImpl *title = DAT_00C1DA08->GetTitleInfo();
         const char *clientString = DAT_00C1DA08->GetServerInfo()->GetClientString();
-        const char *clientType = DAT_00C1DA08->GetServerInfo()->GetUnk30();
+        const char *clientType = DAT_00C1DA08->GetServerInfo()->GetClientType();
         const char *locale = DAT_00C1DA20->GetSessionSettings()->locale;
         const char *platform = ClientPlatform(hub);
         Hello(&request, clientString, title->GetSKU(), locale, title->GetClientVersion(), "4.3.7.1.1", platform,
@@ -11988,9 +11958,9 @@ void *ServiceHubImpl::GetManager4()
 }
 
 // FUNCTION: 0x0042FA00
-void *ServiceHubImpl::GetManager5()
+Fesl::UserManager *ServiceHubImpl::GetManager5()
 {
-    return managers[5];
+    return static_cast<Fesl::UserManager *>(managers[5]);
 }
 
 // FUNCTION: 0x0042FA10
@@ -12617,9 +12587,9 @@ Fesl::SystemService *ServiceHubImpl::GetService6()
 }
 
 // FUNCTION: 0x00844F90
-void *ServiceHubImpl::GetService16()
+Fesl::RankingService *ServiceHubImpl::GetService16()
 {
-    return services[16];
+    return static_cast<Fesl::RankingService *>(services[16]);
 }
 
 // FUNCTION: 0x00844FA0
@@ -12635,9 +12605,9 @@ void *ServiceHubImpl::GetService8()
 }
 
 // FUNCTION: 0x0086E100
-void *ServiceHubImpl::GetService10()
+Fesl::TxnService *ServiceHubImpl::GetService10()
 {
-    return services[10];
+    return static_cast<Fesl::TxnService *>(services[10]);
 }
 
 namespace Fesl
@@ -12651,9 +12621,9 @@ int TxnPacket::GetStatus() const
 } // namespace Fesl
 
 // Folded service/manager getters on ServiceHubImpl (vftable 0x00AE4968).
-void *ServiceHubImpl::GetService1()
+Fesl::AchievementService *ServiceHubImpl::GetService1()
 {
-    return services[1];
+    return static_cast<Fesl::AchievementService *>(services[1]);
 }
 
 void *ServiceHubImpl::GetService3()
@@ -12691,9 +12661,9 @@ void *ServiceHubImpl::GetService18()
     return services[15];
 }
 
-void *ServiceHubImpl::GetManager0()
+Fesl::AchievementManager *ServiceHubImpl::GetManager0()
 {
-    return managers[0];
+    return static_cast<Fesl::AchievementManager *>(managers[0]);
 }
 
 void *ServiceHubImpl::GetManager2()
@@ -12701,7 +12671,7 @@ void *ServiceHubImpl::GetManager2()
     return managers[2];
 }
 
-void *ServiceHubImpl::GetManager7()
+Fesl::TelemetryManagerImpl *ServiceHubImpl::GetManager7()
 {
-    return managers[7];
+    return static_cast<Fesl::TelemetryManagerImpl *>(managers[7]);
 }

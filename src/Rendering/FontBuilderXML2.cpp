@@ -8,8 +8,8 @@
 #include "XMLParser2/ExpatApi.h"
 #include "GraphicsStructures/Font.h"
 #include "WideStringStream.h"
-#include <vector>
-#include <string>
+#include <string.h>
+#include <wchar.h>
 
 template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &);
 
@@ -41,10 +41,10 @@ void GraphicsStructures::FontBuilderXML2::CharacterData(const wchar_t *text, int
 {
     if (insideMeta == 1)
         return;
-    int n = characterCount + count;
-    if ((unsigned)characterCapacity <= (unsigned)(n + 1))
+    const unsigned n = characterCount + count;
+    if (characterCapacity <= n + 1)
     {
-        unsigned int sz = (unsigned)(n * 2 + 2);
+        unsigned int sz = n * 2 + 2;
         if (sz < 0x1000)
             sz = 0x1000;
         wchar_t *dst = new wchar_t[sz];
@@ -52,12 +52,12 @@ void GraphicsStructures::FontBuilderXML2::CharacterData(const wchar_t *text, int
         characterCapacity = sz;
         if (src != 0)
         {
-            memcpy(dst, src, characterCount * 2);
+            memcpy(dst, src, characterCount * sizeof(wchar_t));
             ::operator delete(characterBuffer);
         }
         characterBuffer = dst;
     }
-    memcpy(characterBuffer + characterCount, text, count * 2);
+    memcpy(characterBuffer + characterCount, text, count * sizeof(wchar_t));
     characterCount += count;
     characterBuffer[characterCount] = 0;
 }
@@ -97,9 +97,9 @@ GraphicsStructures::FontBuilderXML2::FontBuilderXML2(XMLParser2::IXMLParser *xml
     parser = xmlParser->GetExpatParser();
     XML_ParserReset(parser, 0);
     XML_SetUserData(parser, this);
-    XML_SetElementHandler(parser, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,
-                          (void *)XMLParser2::XMLBuilderBase::EndElementCallback);
-    XML_SetCharacterDataHandler(parser, (void *)XMLParser2::XMLBuilderBase::CharacterDataCallback);
+    XML_SetElementHandler(parser, XMLParser2::XMLBuilderBase::StartElementCallback,
+                          XMLParser2::XMLBuilderBase::EndElementCallback);
+    XML_SetCharacterDataHandler(parser, XMLParser2::XMLBuilderBase::CharacterDataCallback);
 }
 
 // From
@@ -107,16 +107,15 @@ GraphicsStructures::FontBuilderXML2::FontBuilderXML2(XMLParser2::IXMLParser *xml
 // FUNCTION: 0x0055D520
 void GraphicsStructures::FontBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
-    const wchar_t *wname = name;
-    if (_wcsicmp(wname, L"Meta") == 0)
+    if (_wcsicmp(name, L"Meta") == 0)
     {
         insideMeta = true;
     }
     else
     {
-        ECBase::ECString tmp(wname);
+        ECBase::ECString tmp(name);
         items.push_back(tmp);
-        _wcsicmp(wname, L"Font");
+        _wcsicmp(name, L"Font");
         ReadAttributes(attrs);
     }
 }
@@ -131,8 +130,8 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
         insideMeta = false;
         return;
     }
-    ECBase::ECString *top = &items.Back();
-    if (top->EqualsNoCase(L"Font") == 1)
+    const ECBase::ECString &element = items.Back();
+    if (element.EqualsNoCase(L"Font") == 1)
     {
         wchar_t ch;
         WideStringStream input;
@@ -140,20 +139,20 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
         wchar_t *text = characterBuffer;
         ss.clear();
         ss << text;
-        float *start = &glyphRects[0][0];
+        float *start = glyphRects;
         float *value = start;
         for (;;)
         {
             while (!input.AtEnd())
             {
-                if (iswdigit(input.Peek()) != 0 || (short)input.Peek() == 0x2e)
+                if (iswdigit(input.Peek()) != 0 || input.Peek() == L'.')
                     break;
                 ss.get(ch);
             }
             if (input.AtEnd() == 1)
                 break;
             ss >> *value;
-            value = value + 1;
+            ++value;
         }
         font->SetGlyphRects(start);
     }

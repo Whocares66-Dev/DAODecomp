@@ -9,17 +9,45 @@
 
 namespace Multithreading
 {
+template <>
+inline void RegisterHolder(Graphics::MaterialVertexShader *object,
+                           SynchSafePointer<Graphics::MaterialVertexShader> *holder, bool weak)
+{
+    object->AddHolder(holder, weak);
+}
+
+template <>
+inline void UnregisterHolder(Graphics::MaterialVertexShader *object,
+                             SynchSafePointer<Graphics::MaterialVertexShader> *holder, bool weak)
+{
+    object->RemoveHolder(holder, weak);
+}
+
+template <>
+inline void RegisterHolder(Graphics::MaterialPixelShader *object,
+                           SynchSafePointer<Graphics::MaterialPixelShader> *holder, bool weak)
+{
+    object->AddHolder(holder, weak);
+}
+
+template <>
+inline void UnregisterHolder(Graphics::MaterialPixelShader *object,
+                             SynchSafePointer<Graphics::MaterialPixelShader> *holder, bool weak)
+{
+    object->RemoveHolder(holder, weak);
+}
+
 template <class T>
 static inline SynchSafePointer<T> &AssignShader(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
 {
     if (holder->target != other.target)
     {
         if (holder->target != 0)
-            holder->target->RemoveHolder(holder, holder->weak);
+            UnregisterHolder(holder->target, holder, holder->weak);
         holder->target = other.target;
         holder->weak = other.weak;
         if (holder->target != 0)
-            holder->target->AddHolder(holder, holder->weak);
+            RegisterHolder(holder->target, holder, holder->weak);
     }
     return *holder;
 }

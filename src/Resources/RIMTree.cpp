@@ -204,11 +204,11 @@ template void WStringMap<RIMTree *>::ClearAndDeleteValues();
 
 // From src/Resources/0x00A58E30_RIMTree_FindNode.cpp
 // FUNCTION: 0x00A58E30
-RIMTree *RIMTree::FindNode(ECBase::ECString *key)
+RIMTree *RIMTree::FindNode(const ECBase::ECString &key)
 {
-    if (name.EqualsNoCase(*key) == true && HasNoChildren() == true)
+    if (name.EqualsNoCase(key) == true && HasNoChildren() == true)
         return this;
-    RIMTree *c = children.GetOrDefault(*key);
+    RIMTree *c = children.GetOrDefault(key);
     if (c != 0 && c->HasNoChildren() == true)
         return c;
     WStringMap<RIMTree *>::Iterator scan;
@@ -228,7 +228,7 @@ RIMTree *RIMTree::FindNode(ECBase::ECString *key)
 // std::vector<void*>::empty).
 // From src/Resources/0x00A58F30_RIMTreeManager_FindNode.cpp
 // FUNCTION: 0x00A58F30
-RIMTree *RIMTreeManager::FindNode(ECBase::ECString *name)
+RIMTree *RIMTreeManager::FindNode(const ECBase::ECString &name)
 {
     RIMTree *found = rootTree->FindNode(name);
     if (!found)

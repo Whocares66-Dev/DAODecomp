@@ -44,15 +44,6 @@ static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelM
     models.clear();
 }
 
-template <> inline __declspec(noinline) void ModelCollection::Erase(Iterator &position)
-{
-    if (position.valid)
-    {
-        entries.erase(position.it);
-        position.valid = false;
-    }
-}
-
 // FUNCTION: 0x00A67920
 void AnimModelLods::DeleteAllLodSlots()
 {

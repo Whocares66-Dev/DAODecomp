@@ -685,28 +685,10 @@ template <> void Array<SpriteParticle>::SetCapacity(unsigned int n)
         delete[] old;
     }
 }
+} // namespace GraphicsStructures
 
 // FUNCTION: 0x00552150 GraphicsStructures::Array<GraphicsStructures::PhysicsSpriteParticle>::Array
-
-// FUNCTION: 0x00552180
-template <> void Array<PhysicsSpriteParticle>::SetSize(unsigned int n)
-{
-    if (n == 0)
-    {
-        if (data != 0)
-        {
-            delete[] data;
-            data = 0;
-            capacity = 0;
-        }
-    }
-    else if (n > capacity)
-    {
-        SetCapacity(n);
-    }
-    size = n;
-}
-} // namespace GraphicsStructures
+// FUNCTION: 0x00552180 GraphicsStructures::Array<GraphicsStructures::PhysicsSpriteParticle>::SetSize
 
 // FUNCTION: 0x005521E0
 template <>
@@ -971,29 +953,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<T>::SpawnParticle(float *positi
     }
 }
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x005527B0 GraphicsStructures::Array<GraphicsStructures::SpriteParticle>::Array
-
-// FUNCTION: 0x005527E0
-template <> void Array<SpriteParticle>::SetSize(unsigned int n)
-{
-    if (n == 0)
-    {
-        if (data != 0)
-        {
-            delete[] data;
-            data = 0;
-            capacity = 0;
-        }
-    }
-    else if (n > capacity)
-    {
-        SetCapacity(n);
-    }
-    size = n;
-}
-} // namespace GraphicsStructures
+// FUNCTION: 0x005527E0 GraphicsStructures::Array<GraphicsStructures::SpriteParticle>::SetSize
 
 // FUNCTION: 0x00552840 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::ObjectNodeEmitterSprite
 

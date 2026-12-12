@@ -19,7 +19,6 @@ class PlotManager
   public:
     PlotManager();                                                 // 0x0075DAC0
     ~PlotManager();                                                // 0x0075E9F0
-    void *InitMapWithDefault(PlotEntry args);                      // 0x0075DA30 (the map's constructor body)
     static unsigned int __cdecl BuildSaveTemplate(Gff4::RootedFile *registry); // 0x0075D7F0
     void Clear();                                                  // 0x0075DB30
     LocString GetFlagJournalText(ECBase::ECString *plotGuid, int flagId);      // 0x0075F520

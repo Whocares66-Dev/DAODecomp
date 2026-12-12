@@ -2,6 +2,7 @@
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "dao_vc8_intrin.h"
 #include <string.h>
@@ -13,12 +14,7 @@ namespace Face
 
 template <> FxArray<FxAnimGroup>::FxArray(unsigned int length)
 {
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxAnimGroup *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
+    Initialize(length);
 }
 
 // The index of the named anim group: 0 the default group, 1..numGroups the
@@ -149,39 +145,9 @@ inline void FxAnimGroupList::Remove(Iterator pos)
 // FUNCTION: 0x00A0A390
 template <> FxArchive &FxArray<FxAnimGroup>::Serialize(FxArchive &arc)
 {
-    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
-    {
-        unsigned short version = 0;
-        arc << version;
-    }
-    unsigned int length = Length();
-    arc << length;
-    if (arc.IsSaving())
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            SerializeArrayElement(data + i, arc);
-    }
-    else
-    {
-        FxArray pending(length);
-        if (length > 0)
-        {
-            FxAnimGroup *item = pending.data;
-            unsigned int i = 0;
-            do
-            {
-                ConstructAtFxAnimGroup(item);
-                item->Serialize(arc);
-                ++i;
-                ++item;
-            } while (i < length);
-        }
-        pending.count = length;
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
-    }
-    return arc;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, ConstructAtFxAnimGroup);
 }
 
 // FUNCTION: 0x00A0A5F0 OC3Ent::Face::FxArray<OC3Ent::Face::FxAnimGroup>::~FxArray

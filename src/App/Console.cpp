@@ -17,13 +17,6 @@
 template __declspec(noinline) void Map<int, Console::ConsoleString *>::Tree::_Mybase::_Erase(
     Map<int, Console::ConsoleString *>::Tree::_Nodeptr);
 
-template <> void Map<int, Console::ConsoleString *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
-
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -473,16 +466,7 @@ void Console::Console::DrawStrings()
     font->Flush(renderContext);
 }
 
-// FUNCTION: 0x00841FD0
-template <> void WStringMap<Console::ConsoleFunc *>::ClearAndDeleteValues()
-{
-    Map &entries = map;
-    for (Map::iterator it = entries.begin(); it != entries.end(); ++it)
-    {
-        delete it->second;
-    }
-    entries.clear();
-}
+// FUNCTION: 0x00841FD0 WStringMap<Console::ConsoleFunc *>::ClearAndDeleteValues
 
 // FUNCTION: 0x00842460
 const ECBase::ECString &Console::Console::RunCommandWithoutArguments(const ECBase::ECString &line, bool quiet)

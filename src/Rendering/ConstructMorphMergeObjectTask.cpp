@@ -325,25 +325,11 @@ Graphics::Batch *GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDevice
 
 // FUNCTION: 0x005730C0 MeshLightmapRecord::MeshLightmapRecord()
 
-// FUNCTION: 0x00573200 GraphicsStructures::Array<Math::Point4f>::Array
+// FUNCTION: 0x00573200 GraphicsStructures::Array<Math::Point4f>::Array(const GraphicsStructures::Array<Math::Point4f> &)
 
-namespace GraphicsStructures
-{
-// FUNCTION: 0x00573220
-template <> Array<Math::Point4f>::Array(unsigned int n)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (n != 0)
-    {
-        SetCapacity(n);
-    }
-}
+// FUNCTION: 0x00573220 GraphicsStructures::Array<Math::Point4f>::Array(unsigned int)
 
 // FUNCTION: 0x00573250 GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> >::~Array
-
-} // namespace GraphicsStructures
 
 namespace GraphicsStructures
 {
@@ -396,27 +382,9 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
     return CreateCrustObjectDirect(name, name2, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
 }
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x00573590 stdext::unchecked_copy<MeshLightmapRecord *,MeshLightmapRecord *>
 
-// FUNCTION: 0x005735F0
-template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n)
-{
-    Array<Math::Point4f> *old = data;
-    capacity = n;
-    data = new Array<Math::Point4f>[n];
-    for (unsigned int i = 0; i < size; ++i)
-    {
-        data[i] = old[i];
-    }
-    if (old != 0)
-    {
-        delete[] old;
-    }
-}
-
-} // namespace GraphicsStructures
+// FUNCTION: 0x005735F0 GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> >::SetCapacity
 
 // FUNCTION: 0x00573740 std::_Uninit_copy<MeshLightmapRecord *,MeshLightmapRecord *,std::allocator<MeshLightmapRecord> >
 

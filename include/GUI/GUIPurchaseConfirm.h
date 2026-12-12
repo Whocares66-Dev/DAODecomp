@@ -1,20 +1,14 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GUI::GUIPurchaseConfirm. Drafted by tools/gen_headers.py from the matched
-// files; offsets checked below. sizeof 0x1 (structs.csv / matched files), 0
-// virtual slots own, 6 overrides.
 #include "GUI/GUIScene.h"
-#include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
+
 class CancelPurchaseMessage;
 class ConfirmPurchaseMessage;
 
 namespace GUI
 {
-class GUIPurchaseConfirm : public GUI::GUIScene
+// Clone (0x00724BF0) allocates 0xC0 bytes for the inherited GUIScene.
+class GUIPurchaseConfirm : public GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
@@ -26,10 +20,6 @@ class GUIPurchaseConfirm : public GUI::GUIScene
     virtual void OnShow();                       // override slot 5, 0x007249D0
     GUIPurchaseConfirm();                        // 0x00724E60
 
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
-    // sources use the library-named HandleMessage_<Message> members.
-  public:
     bool HandleMessage(const ::CancelPurchaseMessage &message);
     bool HandleMessage(const ::ConfirmPurchaseMessage &message);
 };

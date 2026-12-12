@@ -297,13 +297,7 @@ bool GuiMovie::HasTokenObserverWithID(unsigned int id)
     return observersById.entries.find(id) != observersById.entries.end();
 }
 
-// FUNCTION: 0x00519230
-template <> void Map<unsigned int, GUI::ScaleformTokenObserver *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
+// FUNCTION: 0x00519230 Map<unsigned int, GUI::ScaleformTokenObserver *>::DeleteValues
 
 // FUNCTION: 0x005192C0 std::vector<GFxValue>::erase
 

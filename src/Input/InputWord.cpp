@@ -339,13 +339,7 @@ copy:
     return out;
 }
 
-// FUNCTION: 0x00880FF0
-template <> inline LocString &Map<int, LocString>::GetOrDefault(const int &key)
-{
-    Tree::iterator found;
-    found = entries.find(key);
-    return found != entries.end() ? found->second : defaultValue;
-}
+// FUNCTION: 0x00880FF0 Map<int, LocString>::GetOrDefault
 
 // FUNCTION: 0x00881090
 ECBase::ECString InputWord::ToDisplayText() const
@@ -419,11 +413,7 @@ bool InputNames::HasName(const ECBase::ECString &name)
     return byName.map.find(name) != byName.map.end();
 }
 
-// FUNCTION: 0x00881C70
-template <> bool Map<int, LocString>::Insert(const int &key, const LocString &value)
-{
-    return entries.insert(std::pair<const int, LocString>(key, value)).second;
-}
+// FUNCTION: 0x00881C70 Map<int, LocString>::Insert
 
 // FUNCTION: 0x00882010
 void InputNames::Register(const InputWord *word, const ECBase::ECString &name)
@@ -467,11 +457,7 @@ template <> InputNames::TextTable<InputWord>::TextTable(ECBase::ECString text) :
     this->text = text;
 }
 
-// FUNCTION: 0x00882200
-template <> WStringMap<InputNames::Word>::WStringMap(InputNames::Word defaultValue)
-{
-    this->defaultValue = defaultValue;
-}
+// FUNCTION: 0x00882200 WStringMap<InputNames::Word>::WStringMap
 
 // FUNCTION: 0x00882280
 InputNames::InputNames() : byWord(ECBase::ECString()), byName(Word())

@@ -1,22 +1,14 @@
 // The original translation unit of the object 0x00A36130..0x00A37E40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x00A36130..0x00A37E40 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/ResourcesPCH.h"
 #include "ResRef.h"
-#include "dao_vc8_intrin.h"
 #include "CResGFF.h"
 #include "ECBase/ECHashMap.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "Messages/PostedMessage.h"
 #include "EngineServices.h"
 #include "ECLog.h"
-
-void operator delete(void *p) throw();
-
-void *__cdecl memcpy(void *dst, const void *src, size_t count);
+#include <string.h>
 
 // Default GFF3 table grow-by / initial capacity constants in .rdata (0x00B58C74..0x00B58C88).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -26,21 +18,6 @@ extern const unsigned int kGffDefaultLabelGrowBy = 0x62;         // 0x00B58C7C (
 extern const unsigned int kGffDefaultFieldDataGrowBy = 0x72c;    // 0x00B58C80 (1836)
 extern const unsigned int kGffDefaultFieldIndicesGrowBy = 0xfd4; // 0x00B58C84 (4052)
 extern const unsigned int kGffDefaultListIndicesGrowBy = 0xfd4;  // 0x00B58C88 (4052)
-
-// One 12-byte record of the structs table or the fields table.
-struct CResGFFEntryUNUSED
-{
-    unsigned int type;
-    int a;
-    int b;
-};
-
-// Preserve the calls made by the executable's VC8 hash_map subscript.
-template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
-    const unsigned int &);
-
-template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
-    const MessageFactoryEntries::value_type &);
 
 // From src/Resources/0x00A36130_CResGFF_CResGFF.cpp
 // FUNCTION: 0x00A36130
@@ -136,7 +113,7 @@ char *CResGFF::GetListIndicesPtr(FieldEntry *fieldEntry, int *bytesLeft)
 // FUNCTION: 0x00A36280
 void CResGFF::GrowBuffers()
 {
-    Header *n = (Header *)::operator new(0x38);
+    Header *n = new Header;
     n->structOffset = 0;
     n->fieldOffset = 0;
     n->labelOffset = 0;
@@ -193,17 +170,17 @@ void CResGFF::GrowBuffers()
     {
         memcpy(dst01, labels, header->labelCount * 16);
     }
-    char *dst02 = (char *)::operator new(fieldDataCapacity);
+    char *dst02 = static_cast<char *>(::operator new(fieldDataCapacity));
     if (fieldData != 0)
     {
         memcpy(dst02, fieldData, header->fieldDataCount);
     }
-    char *dst03 = (char *)::operator new(fieldIndicesCapacity);
+    char *dst03 = static_cast<char *>(::operator new(fieldIndicesCapacity));
     if (fieldIndices != 0)
     {
         memcpy(dst03, fieldIndices, header->fieldIndicesCount);
     }
-    char *dst04 = (char *)::operator new(listIndicesCapacity);
+    char *dst04 = static_cast<char *>(::operator new(listIndicesCapacity));
     if (listIndices != 0)
     {
         memcpy(dst04, listIndices, header->listIndicesCount);
@@ -245,7 +222,7 @@ unsigned int CResGFF::AddStruct(unsigned int type)
         }
         header->structCount = count + 1;
         structs[count].type = type;
-        structs[count].fieldIndexOrOffset = (unsigned int)-1;
+        structs[count].fieldIndexOrOffset = UINT_MAX;
         structs[count].fieldCount = 0;
         return count;
     }
@@ -287,30 +264,29 @@ int CResGFF::AddLabel(const char *label)
 // FUNCTION: 0x00A36730
 char *CResGFF::AllocFieldData(int oldOffset, unsigned int oldSize, int newSize)
 {
-    Header *piVar1 = header;
-    if (piVar1 != 0 && fieldData != 0)
+    if (header != 0 && fieldData != 0)
     {
-        int iVar3 = piVar1->fieldDataCount;
-        if (iVar3 == (int)(oldSize + oldOffset))
+        int offset = header->fieldDataCount;
+        if (offset == (int)(oldSize + oldOffset))
         {
-            iVar3 = oldOffset;
+            offset = oldOffset;
         }
-        int endOff = iVar3 + newSize;
+        int endOff = offset + newSize;
         if ((unsigned)endOff >= (unsigned)fieldDataCapacity)
         {
-            fieldDataCapacity = fieldDataGrowBy + iVar3 + newSize;
+            fieldDataCapacity = fieldDataGrowBy + offset + newSize;
             fieldDataGrowBy = fieldDataGrowBy + fieldDataGrowBy;
-            char *dst = (char *)::operator new(fieldDataCapacity);
+            char *dst = static_cast<char *>(::operator new(fieldDataCapacity));
             memcpy(dst, fieldData, header->fieldDataCount);
             operator delete(fieldData);
             fieldData = dst;
         }
-        if (iVar3 != oldOffset)
+        if (offset != oldOffset)
         {
-            memcpy(fieldData + iVar3, fieldData + oldOffset, oldSize);
+            memcpy(fieldData + offset, fieldData + oldOffset, oldSize);
         }
         header->fieldDataCount = endOff;
-        return fieldData + iVar3;
+        return fieldData + offset;
     }
     return 0;
 }
@@ -319,32 +295,31 @@ char *CResGFF::AllocFieldData(int oldOffset, unsigned int oldSize, int newSize)
 // FUNCTION: 0x00A367E0
 char *CResGFF::AllocFieldIndices(int oldOffset, unsigned int oldSize, int newSize)
 {
-    Header *piVar2 = header;
-    if (piVar2 != 0 && fieldIndices != 0)
+    if (header != 0 && fieldIndices != 0)
     {
-        int iVar4 = piVar2->fieldIndicesCount;
-        if (iVar4 == (int)(oldSize + oldOffset))
+        int offset = header->fieldIndicesCount;
+        if (offset == (int)(oldSize + oldOffset))
         {
-            iVar4 = oldOffset;
+            offset = oldOffset;
         }
-        int endOff = iVar4 + newSize;
+        int endOff = offset + newSize;
         if ((unsigned int)endOff >= (unsigned int)fieldIndicesCapacity)
         {
-            fieldIndicesCapacity = fieldIndicesGrowBy + iVar4 + newSize;
+            fieldIndicesCapacity = fieldIndicesGrowBy + offset + newSize;
             fieldIndicesGrowBy = fieldIndicesGrowBy + fieldIndicesGrowBy;
-            char *dst = (char *)::operator new(fieldIndicesCapacity);
+            char *dst = static_cast<char *>(::operator new(fieldIndicesCapacity));
             memcpy(dst, fieldIndices, header->fieldIndicesCount);
             operator delete(fieldIndices);
             fieldIndices = dst;
         }
-        if (iVar4 != oldOffset)
+        if (offset != oldOffset)
         {
             char *base = fieldIndices;
-            memcpy(base + iVar4, base + oldOffset, oldSize);
+            memcpy(base + offset, base + oldOffset, oldSize);
             fieldIndicesWasted += oldSize;
         }
         header->fieldIndicesCount = endOff;
-        return fieldIndices + iVar4;
+        return fieldIndices + offset;
     }
     return 0;
 }
@@ -353,30 +328,29 @@ char *CResGFF::AllocFieldIndices(int oldOffset, unsigned int oldSize, int newSiz
 // FUNCTION: 0x00A368A0
 char *CResGFF::AllocListIndices(int oldOffset, unsigned int oldSize, int newSize)
 {
-    Header *piVar2 = header;
-    if (piVar2 != 0 && listIndices != 0)
+    if (header != 0 && listIndices != 0)
     {
-        int iVar4 = piVar2->listIndicesCount;
-        if (iVar4 == (int)(oldSize + oldOffset))
-            iVar4 = oldOffset;
-        int endOff = iVar4 + newSize;
+        int offset = header->listIndicesCount;
+        if (offset == (int)(oldSize + oldOffset))
+            offset = oldOffset;
+        int endOff = offset + newSize;
         if ((unsigned int)endOff >= (unsigned int)listIndicesCapacity)
         {
-            listIndicesCapacity = listIndicesGrowBy + iVar4 + newSize;
+            listIndicesCapacity = listIndicesGrowBy + offset + newSize;
             listIndicesGrowBy = listIndicesGrowBy + listIndicesGrowBy;
-            char *dst = (char *)::operator new(listIndicesCapacity);
+            char *dst = static_cast<char *>(::operator new(listIndicesCapacity));
             memcpy(dst, listIndices, header->listIndicesCount);
             operator delete(listIndices);
             listIndices = dst;
         }
-        if (iVar4 != oldOffset)
+        if (offset != oldOffset)
         {
             char *base = listIndices;
-            memcpy(base + iVar4, base + oldOffset, oldSize);
+            memcpy(base + offset, base + oldOffset, oldSize);
             listIndicesWasted += oldSize;
         }
         header->listIndicesCount = endOff;
-        return listIndices + iVar4;
+        return listIndices + offset;
     }
     return 0;
 }
@@ -403,6 +377,14 @@ unsigned int CResGFF::GetStructFieldCount(StructEntry *structEntry)
     return structEntry->fieldCount;
 }
 
+// Serialized GFF fields can start at any byte boundary.
+static inline unsigned int ReadUInt(const char *data)
+{
+    unsigned int value;
+    memcpy(&value, data, sizeof(value));
+    return value;
+}
+
 // From src/Resources/0x00A369A0_CResGFF_GetStructField.cpp
 // FUNCTION: 0x00A369A0
 CResGFF::FieldEntry *CResGFF::GetStructField(StructEntry *structRef, unsigned int index)
@@ -420,7 +402,7 @@ CResGFF::FieldEntry *CResGFF::GetStructField(StructEntry *structRef, unsigned in
                 char *tbl = fieldIndices;
                 if (tbl != 0 && off + 4 <= (unsigned int)header->fieldIndicesCount)
                 {
-                    unsigned int idx = *(unsigned int *)(tbl + off);
+                    unsigned int idx = ReadUInt(tbl + off);
                     if (header != 0 && idx < (unsigned int)header->fieldCount)
                     {
                         return base + idx;
@@ -470,7 +452,7 @@ CResGFF::FieldEntry *CResGFF::GetStructField(unsigned int *structHandle, unsigne
         Header *p = header;
         if ((entry->fieldIndexOrOffset + 4 + index * 4) <= (unsigned int)p->fieldIndicesCount)
         {
-            unsigned int v = *(unsigned int *)(fieldIndices + index * 4 + entry->fieldIndexOrOffset);
+            unsigned int v = ReadUInt(fieldIndices + index * 4 + entry->fieldIndexOrOffset);
             if (header != 0 && v < (unsigned int)header->fieldCount)
             {
                 return base + v;
@@ -529,52 +511,52 @@ CResGFF::FieldEntry *CResGFF::AddField(unsigned int *structHandle, const char *l
     {
         return 0;
     }
-    int count = header->fieldCount;
-    if ((unsigned int)count >= (unsigned int)fieldCapacity)
+    unsigned int count = header->fieldCount;
+    if (count >= static_cast<unsigned int>(fieldCapacity))
     {
         fieldCapacity = fieldGrowBy + count;
         fieldGrowBy *= 2;
         FieldEntry *dst = new FieldEntry[fieldCapacity];
-        memcpy(dst, fields, count * 12);
+        memcpy(dst, fields, count * sizeof(FieldEntry));
         operator delete(fields);
         fields = dst;
     }
     header->fieldCount = count + 1;
-    int ebx = entry->fieldCount;
-    if (ebx == 0)
+    unsigned int fieldCount = entry->fieldCount;
+    if (fieldCount == 0)
     {
         entry->fieldIndexOrOffset = count;
     }
     else
     {
         char *p;
-        if (ebx == 1)
+        if (fieldCount == 1)
         {
             p = AllocFieldIndices(-1, 0, 8);
             if (p == 0)
             {
                 return 0;
             }
-            *(int *)p = entry->fieldIndexOrOffset;
+            memcpy(p, &entry->fieldIndexOrOffset, sizeof(entry->fieldIndexOrOffset));
         }
         else
         {
             int oldOff = entry->fieldIndexOrOffset;
-            unsigned int oldSize = ebx * 4;
+            unsigned int oldSize = fieldCount * 4;
             p = AllocFieldIndices(oldOff, oldSize, oldSize + 4);
             if (p == 0)
             {
                 return 0;
             }
         }
-        ((int *)p)[ebx] = count;
-        entry->fieldIndexOrOffset = (int)p - (int)fieldIndices;
+        memcpy(p + fieldCount * sizeof(count), &count, sizeof(count));
+        entry->fieldIndexOrOffset = p - fieldIndices;
     }
-    entry->fieldCount = ebx + 1;
+    entry->fieldCount = fieldCount + 1;
     int lbl = AddLabel(label);
     fields[count].labelIndex = lbl;
     fields[count].type = type;
-    fields[count].dataOrOffset = (unsigned int)-1;
+    fields[count].dataOrOffset = UINT_MAX;
     return &fields[count];
 }
 
@@ -606,7 +588,7 @@ int CResGFF::GetList(void *outList, unsigned int *structHandle, const char *labe
         {
             int bytesLeft;
             void *p = GetListIndicesPtr(fieldEntry, &bytesLeft);
-            if (p != 0 && (unsigned int)bytesLeft >= 4)
+            if (p != 0 && bytesLeft >= sizeof(unsigned int))
             {
                 ListRef *out = static_cast<ListRef *>(outList);
                 out->structHandle = *structHandle;
@@ -618,27 +600,23 @@ int CResGFF::GetList(void *outList, unsigned int *structHandle, const char *labe
     return 0;
 }
 
-static inline unsigned int Count(CResGFF::ListRef *list, CResGFF *self, void **bytes)
-{
-    if (list)
-    {
-        CResGFF::FieldEntry *field =
-            self->GetStructField(&list->structHandle, self->FindFieldIndex(&list->structHandle, list->label));
-        if (field && field->type == 15)
-        {
-            unsigned int *p = (unsigned int *)self->GetListIndicesPtr(field, (int *)bytes);
-            if (p && (unsigned int)*bytes >= 4)
-                return *p;
-        }
-    }
-    return 0;
-}
-
 // From src/Resources/0x00A36D70_CResGFF_GetListCount.cpp
 // FUNCTION: 0x00A36D70
 unsigned int CResGFF::GetListCount(void *list)
 {
-    return Count(static_cast<ListRef *>(list), this, (&list));
+    ListRef *ref = static_cast<ListRef *>(list);
+    if (ref)
+    {
+        FieldEntry *field = GetStructField(&ref->structHandle, FindFieldIndex(&ref->structHandle, ref->label));
+        if (field && field->type == 15)
+        {
+            int bytesLeft;
+            const char *data = GetListIndicesPtr(field, &bytesLeft);
+            if (data && bytesLeft >= sizeof(unsigned int))
+                return ReadUInt(data);
+        }
+    }
+    return 0;
 }
 
 // From src/Resources/0x00A36DC0_CResGFF_GetListElement.cpp
@@ -646,7 +624,6 @@ unsigned int CResGFF::GetListCount(void *list)
 int CResGFF::GetListElement(unsigned int *outStruct, void *list, unsigned int index)
 {
     int bytesLeft;
-    unsigned int *puVar2;
     FieldEntry *fieldEntry;
     if (outStruct != 0 && list != 0)
     {
@@ -655,11 +632,12 @@ int CResGFF::GetListElement(unsigned int *outStruct, void *list, unsigned int in
         fieldEntry = GetStructField(&ref->structHandle, fieldIndex);
         if (fieldEntry != 0 && fieldEntry->type == 0xf)
         {
-            puVar2 = (unsigned int *)GetListIndicesPtr(fieldEntry, &bytesLeft);
-            if (puVar2 != 0 && (unsigned int)bytesLeft >= index * 4 + 8)
+            const char *indices = GetListIndicesPtr(fieldEntry, &bytesLeft);
+            if (indices != 0 && bytesLeft >= index * 4 + 8)
             {
-                unsigned int element = puVar2[index + 1];
-                if (index < puVar2[0] && element < (unsigned int)header->structCount)
+                unsigned int count = ReadUInt(indices);
+                unsigned int element = ReadUInt(indices + index * 4 + 4);
+                if (index < count && element < (unsigned int)header->structCount)
                 {
                     outStruct[0] = element;
                     return 1;
@@ -697,11 +675,11 @@ unsigned char CResGFF::ReadFieldBYTE(unsigned int *structHandle, const char *lab
         return defaultValue;
     }
     unsigned int index = FindFieldIndex(structHandle, label);
-    FieldEntry *piVar1 = GetStructField(structHandle, index);
-    if (piVar1 != 0 && piVar1->type == 0)
+    FieldEntry *field = GetStructField(structHandle, index);
+    if (field != 0 && field->type == 0)
     {
         *success = 1;
-        return (unsigned char)piVar1->dataOrOffset;
+        return (unsigned char)field->dataOrOffset;
     }
     *success = 0;
     return defaultValue;
@@ -722,7 +700,7 @@ unsigned short CResGFF::ReadFieldWORD(unsigned int *structHandle, const char *la
     if (field != 0 && field->type == 2)
     {
         *success = 1;
-        return *&field->dataOrOffset;
+        return field->dataOrOffset;
     }
     *success = 0;
     return defaultValue;
@@ -738,11 +716,11 @@ short CResGFF::ReadFieldSHORT(unsigned int *structRef, const char *label, int *s
         return defaultValue;
     }
     unsigned int index = FindFieldIndex(structRef, label);
-    FieldEntry *piVar1 = GetStructField(structRef, index);
-    if (piVar1 != 0 && piVar1->type == 3)
+    FieldEntry *field = GetStructField(structRef, index);
+    if (field != 0 && field->type == 3)
     {
         *success = 1;
-        return (short)piVar1->dataOrOffset;
+        return (short)field->dataOrOffset;
     }
     *success = 0;
     return defaultValue;
@@ -802,8 +780,12 @@ float CResGFF::ReadFieldFLOAT(unsigned int *structHandle, const char *label, int
     if (field != 0 && field->type == 8)
     {
         *success = 1;
-        int bits = field->dataOrOffset;
-        return *(float *)&bits;
+        union {
+            unsigned int bits;
+            float value;
+        } result;
+        result.bits = field->dataOrOffset;
+        return result.value;
     }
     *success = 0;
     return defaultValue;
@@ -825,21 +807,21 @@ ResRef CResGFF::ReadFieldCResRef(unsigned int *structRef, const char *label, int
             *success = 0;
             goto copy;
         }
-        unsigned int bytesLeft;
-        unsigned char *p = (unsigned char *)GetFieldDataPtr(fieldEntry, (int *)&bytesLeft);
-        if (p == 0 || bytesLeft < 1)
+        int bytesLeft;
+        const char *p = GetFieldDataPtr(fieldEntry, &bytesLeft);
+        if (p == 0 || bytesLeft < sizeof(unsigned char))
         {
             *success = 0;
             goto copy;
         }
-        unsigned char length = *p;
-        if (bytesLeft < (unsigned int)length + 1)
+        unsigned char length = static_cast<unsigned char>(*p);
+        if (bytesLeft < length + sizeof(length))
         {
             *success = 0;
             goto copy;
         }
         *success = 1;
-        return ResRef((const char *)(p + 1), length);
+        return ResRef(p + 1, length);
     }
 copy:
     return defaultValue;
@@ -850,24 +832,24 @@ copy:
 ECBase::ECString CResGFF::ReadFieldCExoString(unsigned int *structRef, const char *label, int *success,
                                               const ECBase::ECString &defaultValue)
 {
-    unsigned int *structHandle = *&structRef;
-    if (structHandle != 0 && label != 0)
+    if (structRef != 0 && label != 0)
     {
-        unsigned int idx = FindFieldIndex((unsigned int *)structHandle, (char *)label);
-        FieldEntry *fieldEntry = GetStructField((unsigned int *)structHandle, idx);
+        unsigned int idx = FindFieldIndex(structRef, label);
+        FieldEntry *fieldEntry = GetStructField(structRef, idx);
         if (fieldEntry != 0 && fieldEntry->type == 10)
         {
-            unsigned int *puVar2 = (unsigned int *)GetFieldDataPtr(fieldEntry, (int *)&structRef);
-            if (puVar2 != 0 && (unsigned int)structRef >= 4)
+            int bytesLeft;
+            const char *data = GetFieldDataPtr(fieldEntry, &bytesLeft);
+            if (data != 0 && bytesLeft >= sizeof(unsigned int))
             {
-                unsigned int len = *puVar2;
-                if ((unsigned int)structRef < len + 4)
+                unsigned int len = ReadUInt(data);
+                if (bytesLeft < len + 4)
                 {
                     *success = 0;
                     return defaultValue;
                 }
                 *success = 1;
-                return ECBase::ECString((char *)(puVar2 + 1), len);
+                return ECBase::ECString(data + sizeof(len), len);
             }
             *success = 0;
             return defaultValue;
@@ -896,28 +878,28 @@ LocString CResGFF::ReadFieldCExoLocString(unsigned int *structRef, const char *l
         *success = 0;
         return defaultValue;
     }
-    char *data = GetFieldDataPtr(field, (int *)&label);
-    if (!data || (unsigned)label < 4)
+    int bytesLeft;
+    const char *data = GetFieldDataPtr(field, &bytesLeft);
+    if (!data || bytesLeft < sizeof(unsigned int))
     {
         *success = 0;
         return defaultValue;
     }
-    unsigned size = *(unsigned *)data + 4;
-    if ((unsigned)label < size)
+    unsigned size = ReadUInt(data) + 4;
+    if (bytesLeft < size)
     {
         *success = 0;
         return defaultValue;
     }
-    char *p = data;
+    const char *p = data + 4;
+    local.stringId = ReadUInt(p);
     p += 4;
-    local.stringId = *(unsigned int *)p;
-    p += 4;
-    unsigned count = *(unsigned *)p;
+    unsigned count = ReadUInt(p);
     p += 4;
     if (count > 0)
     {
         p += 4;
-        unsigned n = *(unsigned *)p;
+        unsigned n = ReadUInt(p);
         local.SetText(ECBase::ECString(p + 4, n));
     }
     *success = 1;
@@ -941,14 +923,14 @@ void *CResGFF::ReadFieldVOID(unsigned int *structRef, void *buffer, unsigned int
         *success = 0;
         return defaultValue;
     }
-    unsigned int bytesLeft;
-    unsigned int *p = (unsigned int *)GetFieldDataPtr(fieldEntry, (int *)&bytesLeft);
-    if (p == 0 || bytesLeft < 4)
+    int bytesLeft;
+    const char *p = GetFieldDataPtr(fieldEntry, &bytesLeft);
+    if (p == 0 || bytesLeft < sizeof(unsigned int))
     {
         *success = 0;
         return defaultValue;
     }
-    unsigned int n = *p;
+    unsigned int n = ReadUInt(p);
     if (bytesLeft < n + 4)
     {
         *success = 0;
@@ -957,7 +939,7 @@ void *CResGFF::ReadFieldVOID(unsigned int *structRef, void *buffer, unsigned int
     *success = 1;
     if (n >= bufferSize)
         n = bufferSize;
-    memcpy(buffer, p + 1, n);
+    memcpy(buffer, p + sizeof(n), n);
     return buffer;
 }
 
@@ -971,17 +953,17 @@ int CResGFF::AddList(void *outListRef, unsigned int *structRef, const char *labe
             GrowBuffers();
         }
         FieldEntry *p = AddField(structRef, label, 0xf);
-        unsigned int *puVar2 = 0;
+        char *newList = 0;
         if (p != 0)
         {
-            puVar2 = (unsigned int *)AllocListIndices(p->dataOrOffset, 0, 4);
+            newList = AllocListIndices(p->dataOrOffset, 0, 4);
         }
-        if (puVar2 == 0)
+        if (newList == 0)
         {
             return 0;
         }
-        p->dataOrOffset = (int)puVar2 - (int)listIndices;
-        *puVar2 = 0;
+        p->dataOrOffset = newList - listIndices;
+        memset(newList, 0, sizeof(unsigned int));
         ListRef *ref = static_cast<ListRef *>(outListRef);
         ref->structHandle = *structRef;
         strncpy(ref->label, label, 0x10);
@@ -1008,32 +990,34 @@ int CResGFF::AddListElement(unsigned int *outStructIndex, void *listRef, unsigne
     {
         return 0;
     }
-    int *piVar4 = (int *)GetListIndicesPtr(fieldEntry, (int *)&listRef);
-    if (piVar4 == 0 || (unsigned int)listRef < 4)
+    int bytesLeft;
+    const char *oldList = GetListIndicesPtr(fieldEntry, &bytesLeft);
+    if (oldList == 0 || bytesLeft < sizeof(unsigned int))
     {
         return 0;
     }
-    int n = *piVar4;
-    unsigned int need = (unsigned int)(n * 4 + 4);
-    if ((unsigned int)listRef < need)
+    unsigned int n = ReadUInt(oldList);
+    unsigned int need = n * 4 + 4;
+    if (bytesLeft < need)
     {
         return 0;
     }
     int oldOff = fieldEntry->dataOrOffset;
-    int *newList = (int *)AllocListIndices(oldOff, need, n * 4 + 8);
+    char *newList = AllocListIndices(oldOff, need, n * 4 + 8);
     if (newList == 0)
     {
         return 0;
     }
-    fieldEntry->dataOrOffset = (int)newList - (int)listIndices;
+    fieldEntry->dataOrOffset = newList - listIndices;
     unsigned int r = AddStruct(structType);
     *outStructIndex = r;
     if (r == 0xffffffff)
     {
         return 0;
     }
-    *newList = n + 1;
-    newList[n + 1] = *outStructIndex;
+    unsigned int count = n + 1;
+    memcpy(newList, &count, sizeof(count));
+    memcpy(newList + (n + 1) * sizeof(*outStructIndex), outStructIndex, sizeof(*outStructIndex));
     return 1;
 }
 
@@ -1136,12 +1120,12 @@ int CResGFF::WriteFieldDWORD(unsigned int *structRef, unsigned int value, const 
         FieldEntry *p = 0;
         if (replaceExistingFields != 0)
         {
-            unsigned int index = FindFieldIndex(structRef, (char *)(label));
+            unsigned int index = FindFieldIndex(structRef, label);
             p = GetStructField(structRef, index);
         }
         if (p == 0)
         {
-            p = AddField(structRef, (char *)(label), 4);
+            p = AddField(structRef, label, 4);
         }
         if (p != 0)
         {
@@ -1201,11 +1185,11 @@ int CResGFF::WriteFieldFLOAT(unsigned int *structRef, float value, const char *l
         }
         if (p == 0)
         {
-            p = AddField(structRef, (char *)label, 8);
+            p = AddField(structRef, label, 8);
         }
         if (p != 0)
         {
-            p->dataOrOffset = *(int *)&value;
+            memcpy(&p->dataOrOffset, &value, sizeof(value));
             return 1;
         }
     }
@@ -1235,13 +1219,14 @@ int CResGFF::WriteFieldCExoString(unsigned int *structRef, const ECBase::ECStrin
         }
     }
     unsigned int count = value.size();
-    unsigned int *data = (unsigned int *)AllocFieldData(-1, 0, count + 4);
+    char *data = AllocFieldData(-1, 0, count + 4);
     if (data == 0)
     {
         return 0;
     }
-    f->dataOrOffset = (int)data - (int)fieldData;
-    *data++ = count;
+    f->dataOrOffset = data - fieldData;
+    memcpy(data, &count, sizeof(count));
+    data += sizeof(count);
     memcpy(data, value.ToNarrow().c_str(), count);
     return 1;
 }
@@ -1285,7 +1270,7 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const
     selfDemanded = zero;
     replaceExistingFields = zero;
     char *tag = fileTypeTag;
-    *(unsigned int *)tag = 0x20202020;
+    memset(tag, ' ', sizeof(fileTypeTag));
     strncpy(tag, fileType.ToNarrow().c_str(), 3);
     ref68.CopyLowered(*name);
     ECBase::ECString base(name->ToCString());
@@ -1298,7 +1283,7 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const
     resourceAC = Resources::Find(base, DAT_00AF046C);
     if (resourceAC.resource != 0)
     {
-        Header *p = (Header *)resourceAC.Data();
+        Header *p = static_cast<Header *>(resourceAC.Data());
         header = p;
         if (p->fileType != ((unsigned char)tag[0] | (unsigned char)fileTypeTag[1] << 8 |
                             (unsigned char)fileTypeTag[2] << 16 | (unsigned char)fileTypeTag[3] << 24))
@@ -1319,37 +1304,37 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const
         if (p->structCount != 0)
         {
             int offset = p->structOffset;
-            structs = (StructEntry *)((char *)resourceAC.Data() + offset);
+            structs = reinterpret_cast<StructEntry *>(static_cast<char *>(resourceAC.Data()) + offset);
         }
         p = header;
         if (p->fieldCount != 0)
         {
             int offset = p->fieldOffset;
-            fields = (FieldEntry *)((char *)resourceAC.Data() + offset);
+            fields = reinterpret_cast<FieldEntry *>(static_cast<char *>(resourceAC.Data()) + offset);
         }
         p = header;
         if (p->labelCount != 0)
         {
             int offset = p->labelOffset;
-            labels = (Label *)((char *)resourceAC.Data() + offset);
+            labels = reinterpret_cast<Label *>(static_cast<char *>(resourceAC.Data()) + offset);
         }
         p = header;
         if (p->fieldDataCount != 0)
         {
             int offset = p->fieldDataOffset;
-            fieldData = (char *)resourceAC.Data() + offset;
+            fieldData = static_cast<char *>(resourceAC.Data()) + offset;
         }
         p = header;
         if (p->fieldIndicesCount != 0)
         {
             int offset = p->fieldIndicesOffset;
-            fieldIndices = (char *)resourceAC.Data() + offset;
+            fieldIndices = static_cast<char *>(resourceAC.Data()) + offset;
         }
         p = header;
         if (p->listIndicesCount != 0)
         {
             int offset = p->listIndicesOffset;
-            listIndices = (char *)resourceAC.Data() + offset;
+            listIndices = static_cast<char *>(resourceAC.Data()) + offset;
         }
         dataInResource = 1;
         loaded = 1;

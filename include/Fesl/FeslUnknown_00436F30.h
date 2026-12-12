@@ -69,7 +69,7 @@ class AchievementGrant : public AchievementGrantBase
   private:
     static inline TransactionCanceller *Transactions()
     {
-        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+        AchievementService *service = DAT_00C1D9E4->GetService1();
         return service ? service->vf00() : 0;
     }
 };

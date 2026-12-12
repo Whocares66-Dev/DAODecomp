@@ -7,7 +7,6 @@
 #include "Graphics/Texture.h"
 #include "TexManager/TextureManager.h"
 #include "Math/Matrix4x4f.h"
-#include "Math/Float4.h"
 #include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
@@ -33,8 +32,8 @@
 
 int Graphics::MaterialObject::s_instanceCount;
 
-template __declspec(noinline) Map<unsigned int, Math::Float4> &Map<unsigned int, Math::Float4>::operator=(
-    const Map<unsigned int, Math::Float4> &);
+template __declspec(noinline) Map<unsigned int, Math::VectorUA4f> &Map<unsigned int, Math::VectorUA4f>::operator=(
+    const Map<unsigned int, Math::VectorUA4f> &);
 
 extern const unsigned int DAT_00AF046C;
 
@@ -173,7 +172,7 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
 }
 
 // FUNCTION: 0x004FF0E0 Map<unsigned int,Multithreading::SynchSafePointer<Graphics::Texture>>::Find
-// FUNCTION: 0x004FF140 Map<unsigned int,Math::Float4>::Find
+// FUNCTION: 0x004FF140 Map<unsigned int,Math::VectorUA4f>::Find
 
 // FUNCTION: 0x004FF220
 const Multithreading::SynchSafePointer<Graphics::Texture> &Graphics::MaterialObject::GetTextureParameter(
@@ -194,11 +193,11 @@ float *Graphics::MaterialObject::FindFloatParameter(const ECBase::ECString *name
 }
 
 // FUNCTION: 0x004FF2C0
-void *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
+Math::VectorUA4f *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    Map<unsigned int, Math::Float4>::Iterator found = vector4Defaults.Find(id);
+    Map<unsigned int, Math::VectorUA4f>::Iterator found = vector4Defaults.Find(id);
     return found.valid ? vector4Defaults.ValuePtr(found) : 0;
 }
 
@@ -336,7 +335,7 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, Mater
         break;
     }
     case 2: {
-        Map<unsigned int, Math::Float4>::Iterator pos = vector4Defaults.Find(key);
+        Map<unsigned int, Math::VectorUA4f>::Iterator pos = vector4Defaults.Find(key);
         if (pos.valid)
         {
             value = &vector4Defaults.ValueOrDefault(pos);
@@ -448,10 +447,14 @@ void Graphics::MaterialObject::SetMatrixParameter(const ECBase::ECString *name, 
     matrixDefaults.entries[id] = value;
 }
 
-// FUNCTION: 0x005010F0 Map<unsigned int,Math::Float4>::Map
-template <> __declspec(noinline) Map<unsigned int, Math::Float4>::Map(Math::Float4 value) : defaultValue(value)
+// FUNCTION: 0x005010F0 Map<unsigned int,Math::VectorUA4f>::Map
+template <> __declspec(noinline) Map<unsigned int, Math::VectorUA4f>::Map(Math::VectorUA4f value) : defaultValue(value)
 {
 }
+
+// FUNCTION: 0x00501160 Map<unsigned int,Math::VectorUA4f>::operator=
+// FUNCTION: 0x005011B0 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Erase
+// FUNCTION: 0x005011F0 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::erase
 
 // FUNCTION: 0x005014C0 Multithreading::SynchSafePointerList<Graphics::MaterialObject>::SynchSafePointerList
 
@@ -469,13 +472,14 @@ void Graphics::MaterialObject::SetVector4Parameter(const ECBase::ECString *name,
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
-    reinterpret_cast<Math::VectorUA4f &>(vector4Defaults.entries[id]).Math::VectorUA4f::VectorUA4f(&value);
+    vector4Defaults.entries[id] = value;
 }
 
 // FUNCTION: 0x00501610 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::erase
 // FUNCTION: 0x005016E0 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Buynode
 // FUNCTION: 0x00501790 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Copy
 
+// FUNCTION: 0x00501850 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Insert
 // From src/Rendering/0x00501A50_Graphics_MaterialObject_ClearParameters.cpp
 // FUNCTION: 0x00501A50
 void Graphics::MaterialObject::ClearParameters()
@@ -493,7 +497,7 @@ void Graphics::MaterialObject::ClearParameters()
         }
     }
     {
-        Map<unsigned int, Math::Float4>::Iterator it;
+        Map<unsigned int, Math::VectorUA4f>::Iterator it;
         vector4Defaults.Begin(it);
         if (it.valid)
         {
@@ -525,6 +529,7 @@ void Graphics::MaterialObject::ClearParameters()
 
 // FUNCTION: 0x00501CC0 std::map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f> >::~map
 // FUNCTION: 0x00501D00 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Copy
+// FUNCTION: 0x00501E40 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::insert
 // FUNCTION: 0x00501F00 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::Map
 // FUNCTION: 0x00501FA0 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::~Map
 // FUNCTION: 0x00502060 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::insert
@@ -533,7 +538,7 @@ void Graphics::MaterialObject::ClearParameters()
 // FUNCTION: 0x00502220
 Graphics::MaterialObject::MaterialObject(Graphics::GraphicsDriver *resource_context)
     : handle(0), field14(0), field18(-1), textureDefaults(0),
-      vector4ArrayDefaults(ECBase::ECDynArray<Math::VectorUA4f>(0)), vector4Defaults(Math::Float4()),
+      vector4ArrayDefaults(ECBase::ECDynArray<Math::VectorUA4f>(0)), vector4Defaults(Math::VectorUA4f()),
       declaredTextures(0)
 {
     materialId = resource_context;

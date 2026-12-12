@@ -32,7 +32,7 @@ class UserManager : public ManagerBase
     virtual UserInfo *FUN_00442770(const char *name) = 0;                                // slot 7
     virtual UserInfo *FUN_00442810(const unsigned *key) = 0;                             // slot 8
     virtual UserInfo *FUN_00442890(int value) = 0;                                       // slot 9
-    virtual void *GetCurrentUser() = 0;                                                  // slot 10
+    virtual UserInfo *GetCurrentUser() = 0;                                              // slot 10
     virtual char *FUN_004431F0() = 0;                                                    // slot 11
     virtual __int64 vf30() = 0;                                                          // slot 12
     virtual void vf34(__int64 *ids, unsigned count, const char **namespaces,

@@ -71,7 +71,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginShape()
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapePose(const Math::Vector4f *position, const Quaternion *rotation)
 {
     if (shape)
-        shape->SetPose(*reinterpret_cast<const Vec4f *>(position), *rotation);
+        shape->SetPose(*position, *rotation);
 }
 
 // From
@@ -467,7 +467,7 @@ Physics::PrismaticJointPrototype::PrismaticJointPrototype() : JointPrototype()
 // From src/Physics/0x005AF3D0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
 // FUNCTION: 0x005AF3D0
 Physics::BoxShapePrototype::BoxShapePrototype()
-    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f)),
+    : Physics::ShapePrototype(2, Math::Vector4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f)),
       dimensions(1.0f, 1.0f, 1.0f)
 {
 }
@@ -476,7 +476,7 @@ Physics::BoxShapePrototype::BoxShapePrototype()
 // src/Physics/0x005AF440_Physics_CapsuleShapePrototype_CapsuleShapePrototype.cpp
 // FUNCTION: 0x005AF440
 Physics::CapsuleShapePrototype::CapsuleShapePrototype()
-    : ShapePrototype(3, Vec4f(0.0f, 0.0f, 1.5f, 1.0f),
+    : ShapePrototype(3, Math::Vector4f(0.0f, 0.0f, 1.5f, 1.0f),
                      *Quaternion().FromAxisAngle(Vector3f(1.0f, 0.0f, 0.0f).simd.m128_f32, s_capsuleAxisRotation))
 {
     radius = 1.0f;
@@ -495,7 +495,8 @@ void Physics::CapsuleShapePrototype::GetMemoryFootprint(int *size, int *extra)
 // From
 // src/Physics/0x005AF4C0_Physics_SphereShapePrototype_SphereShapePrototype.cpp
 // FUNCTION: 0x005AF4C0
-Physics::SphereShapePrototype::SphereShapePrototype() : ShapePrototype(1, Vec4f(0, 0, 0, 1), Quaternion(0, 0, 0, 1))
+Physics::SphereShapePrototype::SphereShapePrototype()
+    : ShapePrototype(1, Math::Vector4f(0, 0, 0, 1), Quaternion(0, 0, 0, 1))
 {
     unkE0 = 1.0f;
 }
@@ -609,7 +610,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeRadius(float radius)
         case 3: {
             static_cast<Physics::CapsuleShapePrototype *>(shape)->radius = radius;
             Physics::CapsuleShapePrototype *capsule = static_cast<Physics::CapsuleShapePrototype *>(shape);
-            capsule->v30 = Vec4f(0.0f, 0.0f, capsule->height * 0.5f + radius, 1.0f);
+            capsule->v30 = Math::Vector4f(0.0f, 0.0f, capsule->height * 0.5f + radius, 1.0f);
             break;
         }
         }
@@ -625,7 +626,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeHeight(float height)
     {
         static_cast<Physics::CapsuleShapePrototype *>(shape)->height = height;
         Physics::CapsuleShapePrototype *capsule = static_cast<Physics::CapsuleShapePrototype *>(shape);
-        capsule->v30 = Vec4f(0.0f, 0.0f, height * 0.5f + capsule->radius, 1.0f);
+        capsule->v30 = Math::Vector4f(0.0f, 0.0f, height * 0.5f + capsule->radius, 1.0f);
     }
 }
 

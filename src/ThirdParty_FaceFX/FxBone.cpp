@@ -1,6 +1,7 @@
 #include "dao_vc8_intrin.h"
 #include <new>
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxMasterBoneListEntry.h"
@@ -87,48 +88,12 @@ template <> FxArray<FxBone>::~FxArray()
 {
 }
 
-static inline void SerializeBone(FxBone *element, FxArchive &arc)
-{
-    element->Serialize(arc);
-}
-
 // FUNCTION: 0x00A14C60
 template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
 {
-    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
-    {
-        unsigned short version = 0;
-        arc << version;
-    }
-    unsigned int length = count;
-    arc.operator<<(length);
-    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
-    if (saving)
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            SerializeBone(data + i, arc);
-    }
-    if (!saving)
-    {
-        FxArray pending(length);
-        if (length > 0)
-        {
-            FxBone *item = pending.data;
-            unsigned int i = 0;
-            do
-            {
-                ConstructAtFxBone(item);
-                item->Serialize(arc);
-                ++i;
-                ++item;
-            } while (i < length);
-        }
-        pending.count = length;
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
-    }
-    return arc;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, ConstructAtFxBone);
 }
 
 // Placed here so the only TU emitting FxBone::vftable and FxBone's scalar deleting

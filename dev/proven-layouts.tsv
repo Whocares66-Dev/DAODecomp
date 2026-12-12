@@ -375,8 +375,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 <unnamed-tag>	0x0	0	?	min	1	1	src/Rendering/MaterialArtFloat.cpp	used
 <unnamed-tag>	0x0	0	?	stage	1	1	src/Rendering/MaterialArtTexture.cpp	used
 <unnamed-tag>	0x0	2	?	unk10	1	1	src/Rendering/MaterialArtTexture.cpp	used
-<unnamed-tag>	0x0	0	?	f18	1	1	src/Rendering/MaterialObjectBuilderXML2.cpp	used
-<unnamed-tag>	0x0	1	?	hasObject	1	1	src/Rendering/MaterialObjectBuilderXML2.cpp	used
 <unnamed-tag>	0x0	0	?	erased	1	1	src/Rendering/MaterialPassTemp.cpp	used
 <unnamed-tag>	0x0	12	?	find	1	1	src/Rendering/MaterialPassTemp.cpp	used
 <unnamed-tag>	0x0	8	?	ptr	1	1	src/Rendering/MaterialStateBuilderXML2.cpp	used
@@ -30513,7 +30511,6 @@ Font	0x814	4	?	material	1	0	src/Rendering/0x0045AB20_Renderer_Renderer_Renderer_
 FontBucket	0x0	4	Entry*	next	1	1	src/ThirdParty_Scaleform/0x00975610_FUN_00975610.cpp	used
 FontBucket	0x4	4	unsigned next,	hash	1	0	src/ThirdParty_Scaleform/0x00975610_FUN_00975610.cpp	used
 FontBucket	0x8	4	GFxFontResource*	value	1	0	src/ThirdParty_Scaleform/0x00975610_FUN_00975610.cpp	used
-FontBuilderStorage	0x0	2096	wchar_t[14]	storage	1	1	src/Rendering/Font.cpp	used
 FontBuilderWString	0x0	28	?	buf	1	0	src/Rendering/Font.cpp	used
 FontBuilderXML2	0x4	4	?	unk4	1	1	src/Rendering/FontBuilderXML2.cpp	own
 FontBuilderXML2	0x4	4	?	unk4	1	0	src/Rendering/Font.cpp	used
@@ -32189,9 +32186,6 @@ GFxActionLogger	0x9	1	?	unk9	1	1	src/ThirdParty_Scaleform/0x00933F40_FUN_00933F4
 GFxActionLogger	0xA	1	?	unkA	1	1	src/ThirdParty_Scaleform/0x00933F40_FUN_00933F40.cpp	own-unnamed
 GFxActionLogger	0xB	1	?	unkB	1	0	src/ThirdParty_Scaleform/0x00933F40_FUN_00933F40.cpp	own-unnamed
 GFxActionLogger	0xC	4	?	unkC	1	1	src/ThirdParty_Scaleform/0x00933F40_FUN_00933F40.cpp	own-unnamed
-GFxArg	0x0	4	int	type	1	1	src/GUI/0x0051EC60_GuiExternal_GetValue.cpp	used
-GFxArg	0x4	4	int	unk4	1	0	src/GUI/0x0051EC60_GuiExternal_GetValue.cpp	used
-GFxArg	0x8	4	const wchar_t*	str	1	1	src/GUI/0x0051EC60_GuiExternal_GetValue.cpp	used
 GFxArg	0x78	4	?	unk78	1	1	src/ThirdParty_Scaleform/0x009709D0_FUN_009709D0.cpp	used
 GFxArrayData	0x0	4	?	data	66	27	src/ThirdParty_Scaleform/0x00920440_FUN_00920440.cpp	used
 GFxArrayData	0x0	4	?	data	8	8	src/ThirdParty_Scaleform/0x009229C0_FUN_009229C0.cpp	own-unnamed
@@ -35534,8 +35528,7 @@ GUI::GUICredits	0xE8	16	SmartData::Attribute<unsigned, SmartData::NoMemberLookup
 GUI::GUICredits	0xE8	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attrUInt	1	0	src/GUI/0x0071F6C0_GUI_GUICredits_GUICredits.cpp	own
 GUI::GUICredits	0xF8	28	std::wstring	credits	2	1	src/GUI/0x0071F6C0_GUI_GUICredits_GUICredits.cpp	own
 GUI::GUICredits	0xF8	28	std::wstring	name0f8	1	1	src/GUI/0x0071F800_GUI_GUICredits_GUICredits_constGUICredits.cpp	own
-GUI::GUICustomLoading	0xC0	4	?	loader0C0	1	1	src/GUI/0x007281D0_GUI_GUICustomLoading_Close.cpp	own
-GUI::GUICustomLoading	0xC0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUICustomLoading_data	2	1	src/GUI/0x00728710_GUI_GUICustomLoading_GUICustomLoading.cpp	own
+GUI::GUICustomLoading	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	loadingImage	1	1	src/GUI/GUILoading.cpp	own
 GUI::GUICutscene::ClassNode	0x0	4	int	id	1	1	src/GUI/0x00733620_GUI_GUICutscene_RegisterClass.cpp	used
 GUI::GUICutscene::ClassNode	0x0	4	int	unk0	1	0	src/GUI/0x007335D0_GUI_GUICutscene_GetClassInfo.cpp	used
 GUI::GUICutscene::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x007335D0_GUI_GUICutscene_GetClassInfo.cpp	used
@@ -35545,12 +35538,7 @@ GUI::GUIDeath	0xC0	52	?	GUIDeath_data	1	1	src/GUI/0x0072E4F0_GUI_GUIDeath_GUIDea
 GUI::GUIDeath	0xC0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data	1	0	src/GUI/0x0072E2C0_GUI_GUIDeath_GUIDeath.cpp	own
 GUI::GUIDeath::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072E370_GUI_GUIDeath_GetClassInfo.cpp	used
 GUI::GUIDeath::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x0072E370_GUI_GUIDeath_GetClassInfo.cpp	used
-GUI::GUIFadeToBlackLoading	0xC0	4	bool	unkC0	2	2	src/GUI/0x007281B0_GUI_GUIFadeToBlackLoading_HandleMessage_FadeCompleteMessage.cpp	own
-GUI::GUIFadeToBlackLoading	0xC0	4	?	unkC0	2	1	src/GUI/0x007281C0_GUI_GUIFadeToBlackLoading_OnShow.cpp	own
-GUI::GUIFadeToBlackLoading::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x00728410_GUI_GUIFadeToBlackLoading_GetClassInfo.cpp	used
-GUI::GUIFadeToBlackLoading::ClassNode	0x0	4	?	unk0	1	0	src/GUI/0x007287C0_GUI_GUIFadeToBlackLoading_RegisterHandler_FadeCompleteMessage.cpp	used
-GUI::GUIFadeToBlackLoading::ClassNode	0x4	4	void*	parent	2	2	src/GUI/0x00728410_GUI_GUIFadeToBlackLoading_GetClassInfo.cpp	used
-GUI::GUIFadeToBlackLoading::ClassNode	0x4	4	?	parent	1	1	src/GUI/0x007287C0_GUI_GUIFadeToBlackLoading_RegisterHandler_FadeCompleteMessage.cpp	used
+GUI::GUIFadeToBlackLoading	0xC0	1	bool	fadeComplete	2	1	src/GUI/GUILoading.cpp	own
 GUI::GUIFloatyLayer	0x0	20	?	tree	4	4	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	own
 GUI::GUIFloatyLayer	0x0	24	?	tree	1	0	src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp	own
 GUI::GUIFloatyLayer	0x4	4	?	unk4	1	1	src/GUI/0x0063DD00_GUI_GUIFloatyLayer_RemoveFloaty.cpp	own
@@ -35665,13 +35653,7 @@ GUI::GUIJournal	0x248	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, S
 GUI::GUIJournal	0x258	4	PRCSub	m_258	5	4	src/GUI/0x00707CB0_GUI_GUIJournal_Close.cpp	own
 GUI::GUIJournal	0x258	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a258	2	2	src/GUI/0x007080F0_GUI_GUIJournal_GUIJournal_constGUIJournal.cpp	own
 GUI::GUIJournal	0x258	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a258	1	0	src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp	own
-GUI::GUILightLoading::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x007283C0_GUI_GUILightLoading_GetClassInfo.cpp	used
-GUI::GUILightLoading::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x007283C0_GUI_GUILightLoading_GetClassInfo.cpp	used
-GUI::GUILoading	0xC0	4	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUILoading_data	1	1	src/GUI/0x00728690_GUI_GUILoading_GUILoading_constGUILoading.cpp	own
-GUI::GUILoading	0xC0	40	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUILoading_data	1	1	src/GUI/0x007289F0_GUI_GUILoading_GUILoading.cpp	own
-GUI::GUILoading	0xC0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data	1	0	src/GUI/0x00728570_GUI_GUILoading_GUILoading.cpp	own
-GUI::GUILoading::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x00728620_GUI_GUILoading_GetClassInfo.cpp	used
-GUI::GUILoading::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x00728620_GUI_GUILoading_GetClassInfo.cpp	used
+GUI::GUILoading	0xC0	52	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	loadingText	1	1	src/GUI/GUILoading.cpp	own
 GUI::GUILogin	0xC0	16	AttrString	s0c0	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
 GUI::GUILogin	0xC0	4	SmartData::Attribute<LoginCompat::std::wstring*>	s0c0	1	1	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	own
 GUI::GUILogin	0xD0	24	int[0x18 / 4]	p0	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
@@ -36105,8 +36087,6 @@ GUI::GUIPopupLayer	0x360	16	SmartData::Attribute<int, SmartData::NoMemberLookup,
 GUI::GUIPopupLayer	0x360	4	Widget	w360	1	1	src/GUI/0x00708C70_GUI_GUIPopupLayer_ResetPopup.cpp	own
 GUI::GUIPopupLayer	0x370	16	SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a370	3	2	src/GUI/0x00709400_GUI_GUIPopupLayer_GUIPopupLayer.cpp	own
 GUI::GUIPopupLayer	0x370	4	Widget	w370	1	1	src/GUI/0x00708C70_GUI_GUIPopupLayer_ResetPopup.cpp	own
-GUI::GUIPurchaseConfirm::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x00724980_GUI_GUIPurchaseConfirm_GetClassInfo.cpp	used
-GUI::GUIPurchaseConfirm::ClassNode	0x4	4	void*	parent	2	2	src/GUI/0x00724980_GUI_GUIPurchaseConfirm_GetClassInfo.cpp	used
 GUI::GUIScene	0x1C	4	GUIScreenshotSource	source1c	1	1	src/GUI/0x00625390_GUI_GUICommunityFeatures_OnShow.cpp	base-of-matched
 GUI::GUIScene	0x1C	4	GUI::ContentRefresher	refresher	1	1	src/GUI/0x00722AC0_GUI_GUIContentManager_OnShow.cpp	base-of-matched
 GUI::GUIScene	0x28	152	?	unk28	1	0	src/GUI/0x00728690_GUI_GUILoading_GUILoading_constGUILoading.cpp	base-of-matched
@@ -36285,22 +36265,10 @@ GUI::GUISpellsTalents	0x74	4	Source74	s74	1	1	src/GUI/0x0072FF10_GUI_GUISpellsTa
 GUI::GUISpellsTalents::ClassNode	0x0	4	int	unk0	3	1	src/GUI/0x0072FE30_GUI_GUISpellsTalents_GUISpellsTalents.cpp	used
 GUI::GUISpellsTalents::ClassNode	0x4	4	void*	parent	3	0	src/GUI/0x0072FE30_GUI_GUISpellsTalents_GUISpellsTalents.cpp	used
 GUI::GUIStartMenu	0xC0	40	SmartData::Attribute<ECBase::ECString>	data	1	1	src/GUI/GUIStartMenu.cpp	own
-GUI::GUIStore	0xC0	4	SmartData::Attribute	attr	3	3	src/GUI/0x00729980_GUI_GUIStore_HandleMessage_PartyBackpackChangedMessage.cpp	own
-GUI::GUIStore	0xC0	16	SmartData::Attribute	attr	2	2	src/GUI/0x007296B0_GUI_GUIStore_OnShow.cpp	own
-GUI::GUIStore	0xC0	16	SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr	2	1	src/GUI/0x00729570_GUI_GUIStore_GUIStore.cpp	own
-GUI::GUIStore	0xC4	4	SmartData::Attribute	attr	1	0	src/GUI/0x0072A250_GUI_GUIStore_Clone.cpp	own
-GUI::GUIStore	0xD0	16	SmartData::Attribute	attr2	2	2	src/GUI/0x007296B0_GUI_GUIStore_OnShow.cpp	own
-GUI::GUIStore	0xD0	16	SmartData::Attribute<FilteredGroupedItemView*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr2	2	1	src/GUI/0x00729570_GUI_GUIStore_GUIStore.cpp	own
-GUI::GUIStore	0xD0	4	SmartData::Attribute	attr	1	1	src/GUI/0x007299C0_GUI_GUIStore_HandleMessage_StoreChangedMessage.cpp	own
-GUI::GUIStore	0xD0	4	SmartData::Attribute	attr2	1	1	src/GUI/0x00729A00_GUI_GUIStore_HandleMessage_SetItemListFilterMessage.cpp	own
-GUI::GUIStore	0xE0	76	SmartData::TokenStringNotifier	notif0	2	1	src/GUI/0x00729570_GUI_GUIStore_GUIStore.cpp	own
-GUI::GUIStore	0xE0	16	SmartData::TokenStringObserver	obs0	1	1	src/GUI/0x007296B0_GUI_GUIStore_OnShow.cpp	own
-GUI::GUIStore	0xE0	76	SmartData::TokenStringNotifier	obs0	1	1	src/GUI/0x00729820_GUI_GUIStore_Close.cpp	own
-GUI::GUIStore	0x12C	76	SmartData::TokenStringNotifier	notif1	2	1	src/GUI/0x00729570_GUI_GUIStore_GUIStore.cpp	own
-GUI::GUIStore	0x12C	16	SmartData::TokenStringObserver	obs1	1	1	src/GUI/0x007296B0_GUI_GUIStore_OnShow.cpp	own
-GUI::GUIStore	0x12C	76	SmartData::TokenStringNotifier	obs1	1	1	src/GUI/0x00729820_GUI_GUIStore_Close.cpp	own
-GUI::GUIStore::ClassNode	0x0	4	int	unk0	7	1	src/GUI/0x00729650_GUI_GUIStore_GetClassInfo.cpp	used
-GUI::GUIStore::ClassNode	0x4	4	void*	parent	7	2	src/GUI/0x00729650_GUI_GUIStore_GetClassInfo.cpp	used
+GUI::GUIStore	0xC0	16	GUI::GUIStore::ItemViewAttribute	backpackView	2	2	src/GUI/GUIStore.cpp	own
+GUI::GUIStore	0xD0	16	GUI::GUIStore::ItemViewAttribute	storeView	2	2	src/GUI/GUIStore.cpp	own
+GUI::GUIStore	0xE0	76	SmartData::TokenStringNotifier	notif0	2	2	src/GUI/GUIStore.cpp	own
+GUI::GUIStore	0x12C	76	SmartData::TokenStringNotifier	notif1	2	2	src/GUI/GUIStore.cpp	own
 GUI::GUISystem	0x58	20	Core::Map<int, GUIScene*>	scenes	1	1	src/GUI/0x00523ED0_GUI_GUISystem_SceneIdByName.cpp	own
 GUI::GUISystem	0x58	4	Core::Map<int, int>	scenes	1	1	src/GUI/0x00523FD0_GUI_GUISystem_Scene.cpp	own
 GUI::GUISystem	0x58	12	std::map<int, GUIScene*>	scenes	1	1	src/GUI/0x005240D0_GUI_GUISystem_AddScene.cpp	own
@@ -43579,7 +43547,6 @@ KeyHead	0x0	4	int	index	2	0	src/Game/0x006BC7F0_CCCreature_Equip.cpp	used
 KeyHead	0x4	4	?	group	40	1	src/Game/0x00638D10_CCParty_ForScript_StorePartyInventory.cpp	used
 KeyHead	0x4	4	int	group	1	0	src/Game/0x007619E0_ItemLocation_Remove.cpp	used
 KeyInner	0x0	4	?	data	1	1	src/ThirdParty_Scaleform/0x0099C290_FUN_0099C290.cpp	used
-KeyInput	0x8	4	const char*	name	1	1	src/GUI/0x0051C760_GuiExternal_FilterKeyboardInput.cpp	used
 KeyListener	0x10	0	?	data	1	1	src/ThirdParty_Scaleform/KeyListener.cpp	own
 KeyListener	0x10	4	?	unk10	1	1	src/ThirdParty_Scaleform/KeyListener.cpp	own
 KeyListener	0x10	0	?	data	1	0	src/ThirdParty_Scaleform/0x00939F00_FUN_00939F00.cpp	used
@@ -44214,7 +44181,6 @@ ListenerFrame	0x0	16	Quat4	orient	1	1	src/App/0x005D6610_CClientExoApp_UpdateSou
 ListenerFrame	0x10	16	Vec4a	vel	1	1	src/App/0x005D6610_CClientExoApp_UpdateSoundListener.cpp	used
 ListenerFrame	0x20	16	Vec4a	pos	1	1	src/App/0x005D6610_CClientExoApp_UpdateSoundListener.cpp	used
 LiteralString	0x0	28	unsigned[sizeof(ECString) / sizeof(unsigned)]	data	1	0	src/App/0x00404B10_EclipseGame_ProcessCommandLineOption.cpp	used
-LiteralWString	0x0	28	unsigned[sizeof(std::wstring) / sizeof(unsigned)]	storage	1	1	src/Rendering/SelectionBox.cpp	used
 LoadData	0x2C	4	?	flag	1	1	src/ThirdParty_Scaleform/0x00910A50_FUN_00910A50.cpp	used
 LoadExternalSaveMessage	0x4	4	?	name	1	1	src/App/0x005D6060_CClientExoApp_SendLoadExternalSave.cpp	used
 LoadExternalSaveMessage	0x4	4	std::wstring	name	1	1	src/Messaging/0x00786960_MessageFactoryRegistry_RegisterText.cpp	used
@@ -45298,9 +45264,7 @@ MaterialObjectBuilderXML2	0x4	4	?	materialObject	1	1	src/Rendering/MaterialObjec
 MaterialObjectBuilderXML2	0x4	4	?	materialObject	1	0	src/Rendering/MaterialObjectManager.cpp	used
 MaterialObjectBuilderXML2	0x8	12	?	v08	1	1	src/Rendering/MaterialObjectBuilderXML2.cpp	own
 MaterialObjectBuilderXML2	0x8	12	?	v08	1	0	src/Rendering/MaterialObjectManager.cpp	used
-MaterialObjectBuilderXML2	0x18	0	?	f18	1	1	src/Rendering/MaterialObjectBuilderXML2.cpp	own
 MaterialObjectBuilderXML2	0x18	1	?	hasObject	1	1	src/Rendering/MaterialObjectBuilderXML2.cpp	own
-MaterialObjectBuilderXML2	0x18	0	?	f18	1	0	src/Rendering/MaterialObjectManager.cpp	used
 MaterialObjectBuilderXML2	0x18	1	?	hasObject	1	0	src/Rendering/MaterialObjectManager.cpp	used
 MaterialObjectBuilderXML2	0x1C	4	?	device1c	1	1	src/Rendering/MaterialObjectBuilderXML2.cpp	own
 MaterialObjectBuilderXML2	0x1C	4	?	device1c	1	0	src/Rendering/MaterialObjectManager.cpp	used
@@ -45728,6 +45692,13 @@ Math::Color4f	0x8	4	?	b	3	0	src/Rendering/0x0050FDE0_Graphics_TemplateShaderPara
 Math::Color4f	0xC	4	float r, g, b,	a	1	0	src/Rendering/0x0050FDE0_Graphics_TemplateShaderParam_TemplateShaderParam.cpp	used
 Math::Color4f	0xC	4	?	a	2	0	src/Rendering/0x0050FEA0_Graphics_TemplateShaderParam_TemplateShaderParam.cpp	used
 Math::Matrix4x4f	0x0	64	float[16]	m	1	0	src/Rendering/0x00543010_GraphicsStructures_Object_GetWorldBoundingBoxCorners.cpp	used
+Math::Matrix4x4f	0x0	64	__m128[4]	row	1	1	src/Core/Matrix4x4f.cpp	own
+Math::Matrix4x4f	0x0	64	float[16]	m	1	1	src/Core/Matrix4x4f.cpp	own
+Math::Matrix4x4f	0x0	64	float[16]	v	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	used
+Math::Matrix4x4f	0x0	16	Math::Matrix4x4f::Row	row0	1	1	src/Core/Matrix4x4f.cpp	own
+Math::Matrix4x4f	0x10	16	Math::Matrix4x4f::Row	row1	1	1	src/Core/Matrix4x4f.cpp	own
+Math::Matrix4x4f	0x20	16	Math::Matrix4x4f::Row	row2	1	1	src/Core/Matrix4x4f.cpp	own
+Math::Matrix4x4f	0x30	16	Math::Matrix4x4f::Row	row3	1	1	src/Core/Matrix4x4f.cpp	own
 Math::Quaternion	0x0	4	float	x	1	0	src/Rendering/0x0054F720_GraphicsStructures_Object_GetOrientation.cpp	used
 Math::Quaternion	0x4	4	float	y	1	0	src/Rendering/0x0054F720_GraphicsStructures_Object_GetOrientation.cpp	used
 Math::Quaternion	0x8	4	float	z	1	0	src/Rendering/0x0054F720_GraphicsStructures_Object_GetOrientation.cpp	used
@@ -45879,9 +45850,6 @@ Matrix4x4f	0x0	16	Math::Vector4f	v	2	2	src/Rendering/0x00549B80_GraphicsStructur
 Matrix4x4f	0x0	0	?	m00	91	1	src/Animation/0x00A676F0_AnimBaseWield_SetWeaponTrailsEnabled.cpp	used
 Matrix4x4f	0x0	4	?	row	91	1	src/Animation/0x00A676F0_AnimBaseWield_SetWeaponTrailsEnabled.cpp	used
 Matrix4x4f	0x0	16	?	r0	15	1	src/Core/CollisionObject.cpp	used
-Matrix4x4f	0x0	0	Matrix4x4f	m	1	1	src/Core/Matrix4x4f.cpp	own
-Matrix4x4f	0x0	0	?	row0	1	1	src/Core/Matrix4x4f.cpp	own
-Matrix4x4f	0x0	16	?	v	1	1	src/Core/Matrix4x4f.cpp	own
 Matrix4x4f	0x0	4	?	m00	2	1	src/Game/0x006A6FF0_CCCreature_UpdateCoarseSelectionActor.cpp	used
 Matrix4x4f	0x0	0	__m128	m	2	1	src/Rendering/0x00451DB0_Renderer_ShadowMaps_Partition_BuildFrustum.cpp	used
 Matrix4x4f	0x0	0	?	r0	4	1	src/Rendering/0x00451DB0_Renderer_ShadowMaps_Partition_BuildFrustum.cpp	used
@@ -45907,7 +45875,6 @@ Matrix4x4f	0xC	4	?	v3	1	1	src/Rendering/0x00452A90_Renderer_ShadowMaps_SetLightD
 Matrix4x4f	0x10	16	?	row1	43	7	src/Game/0x006A1BF0_CCCreature_EyesLocal.cpp	used
 Matrix4x4f	0x10	4	?	m10	93	1	src/Animation/0x00A676F0_AnimBaseWield_SetWeaponTrailsEnabled.cpp	used
 Matrix4x4f	0x10	16	?	r1	15	1	src/Core/CollisionObject.cpp	used
-Matrix4x4f	0x10	16	?	row1	1	1	src/Core/Matrix4x4f.cpp	own
 Matrix4x4f	0x10	0	?	r1	4	1	src/Rendering/0x00451DB0_Renderer_ShadowMaps_Partition_BuildFrustum.cpp	used
 Matrix4x4f	0x10	4	?	v4	1	1	src/Rendering/0x00452A90_Renderer_ShadowMaps_SetLightDirection.cpp	used
 Matrix4x4f	0x10	16	__m128	row1	1	0	src/Rendering/0x00453B40_Renderer_ShadowMaps_Partition_Partition.cpp	used
@@ -45920,7 +45887,6 @@ Matrix4x4f	0x1C	4	?	v7	1	1	src/Rendering/0x00452A90_Renderer_ShadowMaps_SetLight
 Matrix4x4f	0x20	16	?	row2	43	7	src/Game/0x006A1BF0_CCCreature_EyesLocal.cpp	used
 Matrix4x4f	0x20	4	?	m20	93	1	src/Animation/0x00A676F0_AnimBaseWield_SetWeaponTrailsEnabled.cpp	used
 Matrix4x4f	0x20	16	?	r2	15	1	src/Core/CollisionObject.cpp	used
-Matrix4x4f	0x20	16	?	row2	1	1	src/Core/Matrix4x4f.cpp	own
 Matrix4x4f	0x20	0	?	r2	4	1	src/Rendering/0x00451DB0_Renderer_ShadowMaps_Partition_BuildFrustum.cpp	used
 Matrix4x4f	0x20	4	?	v8	1	1	src/Rendering/0x00452A90_Renderer_ShadowMaps_SetLightDirection.cpp	used
 Matrix4x4f	0x20	16	__m128	row2	1	0	src/Rendering/0x00453B40_Renderer_ShadowMaps_Partition_Partition.cpp	used
@@ -45933,7 +45899,6 @@ Matrix4x4f	0x2C	4	?	v11	1	1	src/Rendering/0x00452A90_Renderer_ShadowMaps_SetLigh
 Matrix4x4f	0x30	16	?	row3	43	8	src/Game/0x006A1BF0_CCCreature_EyesLocal.cpp	used
 Matrix4x4f	0x30	4	?	m30	93	1	src/Animation/0x00A676F0_AnimBaseWield_SetWeaponTrailsEnabled.cpp	used
 Matrix4x4f	0x30	16	__m128 r0, r1, r2,	r3	2	1	src/Core/CollisionObject.cpp	used
-Matrix4x4f	0x30	16	?	row3	1	1	src/Core/Matrix4x4f.cpp	own
 Matrix4x4f	0x30	0	?	r3	4	1	src/Rendering/0x00451DB0_Renderer_ShadowMaps_Partition_BuildFrustum.cpp	used
 Matrix4x4f	0x30	4	?	v12	1	1	src/Rendering/0x00452A90_Renderer_ShadowMaps_SetLightDirection.cpp	used
 Matrix4x4f	0x30	16	?	r3	13	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
@@ -52272,6 +52237,20 @@ Physics::ShapeProto	0x71	1	unsigned char	flag71	1	1	src/Physics/0x0081AC50_Physi
 Physics::ShapeProto	0x74	28	std::wstring	key	1	1	src/Physics/0x0081AC50_Physics_PhysicsParticleActor_CreateShapeDesc.cpp	used
 Physics::ShapeProto	0xD0	4	unsigned	flagsD0	1	1	src/Physics/0x0081AC50_Physics_PhysicsParticleActor_CreateShapeDesc.cpp	used
 Physics::ShapeProto	0xD4	4	unsigned short	d4	1	1	src/Physics/0x0081AC50_Physics_PhysicsParticleActor_CreateShapeDesc.cpp	used
+Physics::ShapePrototype	0x4	4	int	kind	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x8	28	ECBase::ECString	name8	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x30	16	Math::Vector4f	v30	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x40	16	Quaternion	v40	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x50	16	Math::Vector4f	v50	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x60	16	Quaternion	v60	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x70	1	bool	b70	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x71	1	bool	b71	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x74	28	ECBase::ECString	name74	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0x90	64	Math::Matrix4x4f	m90	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0xD0	4	unsigned int	collisionMask	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0xD4	4	unsigned int	collisionGroup	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
+Physics::ShapePrototype	0xD8	4	float	volume	1	1	src/Rendering/SpeedTreeForest.cpp	own
+Physics::ShapePrototype	0xDC	1	bool	allowEmitterSpawn	1	1	src/Rendering/SpeedTreeForest.cpp	own
 Physics::ShapeUserRecord	0x0	4	int	unk0	1	1	src/Physics/0x0081C750_Physics_ShapeUserRecord_ShapeUserRecord.cpp	own
 Physics::ShapeUserRecord	0x0	4	void*	prototype	1	1	src/Physics/0x0081C880_Physics_SetShapeOwner.cpp	used
 Physics::ShapeUserRecord	0x0	4	?	unk0	1	1	src/Physics/0x0081C8D0_Physics_ShapeUserRecord_ResetOwner.cpp	own
@@ -52283,6 +52262,7 @@ Physics::ShapeUserRecord	0x8	4	bool	unk8	1	1	src/Physics/0x0081C750_Physics_Shap
 Physics::ShapeUserRecord	0x8	4	unsigned char	allow8	1	1	src/Physics/0x0081C830_Physics_SetShapeAllowEmitterSpawn.cpp	used
 Physics::ShapeUserRecord	0x8	4	int	unk8	1	0	src/Physics/0x0081C7D0_Physics_SetShapeVolume.cpp	used
 Physics::ShapeUserRecord	0x8	4	bool	unk8	1	0	src/Physics/0x0081C880_Physics_SetShapeOwner.cpp	used
+Physics::SphereShapePrototype	0xE0	4	float	radius	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
 Physics::SphericalJointPrototype	0xA0	16	Vec4Z	vecA0	1	1	src/Physics/0x00832B20_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	own
 Physics::SphericalJointPrototype	0xA0	16	__m128	unkA0	1	1	src/Physics/0x008334E0_Physics_SphericalJointPrototype_Clone.cpp	own
 Physics::SphericalJointPrototype	0xA0	12	V3Z	a0	1	0	src/Physics/0x00832A10_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	own
@@ -56946,57 +56926,42 @@ ShapeMatrix4x4f	0x30	16	?	r3	1	0	src/Rendering/SpeedTreeInstance.cpp	used
 ShapeObj	0x14	4	unsigned char	kind	1	1	src/Game/0x006A3DC0_CCCreature_InStrikingReach.cpp	used
 ShapePrototype	0x0	4	?	unk0	3	0	src/Physics/PHYToBlueprintBuilder.cpp	used
 ShapePrototype	0x4	4	?	unk4	26	1	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-ShapePrototype	0x4	4	?	unk4	1	0	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x4	4	?	unk4	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0x8	28	?	name8	23	5	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x8	28	?	name	3	2	src/Physics/PHYToBlueprintBuilder.cpp	used
-ShapePrototype	0x8	28	?	name8	1	0	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x8	28	?	name8	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0x30	16	?	v30	26	1	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-ShapePrototype	0x30	16	?	v30	1	1	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x30	16	?	v30	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
-ShapePrototype	0x40	16	?	v40	1	1	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x40	16	?	v40	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x40	16	?	v40	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
-ShapePrototype	0x50	16	?	v50	1	1	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x50	16	?	v50	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x50	16	?	v50	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
-ShapePrototype	0x60	16	?	v60	1	1	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x60	16	?	v60	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x60	16	?	v60	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0x70	1	?	flag	23	3	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-ShapePrototype	0x70	0	?	b70	1	1	src/Physics/ShapePrototype.cpp	own
-ShapePrototype	0x70	1	?	flag	1	1	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x70	0	?	b70	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x70	1	?	flag70	3	0	src/Physics/PHYToBlueprintBuilder.cpp	used
 ShapePrototype	0x70	0	?	b70	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0x70	1	?	flag	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0x71	3	?	b71	23	2	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-ShapePrototype	0x71	3	?	b71	1	1	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x71	1	?	flag71	3	0	src/Physics/PHYToBlueprintBuilder.cpp	used
 ShapePrototype	0x71	3	?	b71	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0x74	28	?	name74	23	2	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x74	28	?	materialName	3	0	src/Physics/PHYToBlueprintBuilder.cpp	used
-ShapePrototype	0x74	28	?	name74	1	0	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x74	28	?	name74	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
-ShapePrototype	0x90	64	?	m90	1	1	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0x90	64	?	m90	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 ShapePrototype	0x90	64	?	m90	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0xD0	4	?	collisionMask	3	1	src/Physics/PHYToBlueprintBuilder.cpp	used
 ShapePrototype	0xD0	4	?	unkD0	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-ShapePrototype	0xD0	4	?	unkD0	1	0	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0xD0	4	?	unkD0	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0xD4	4	?	collisionGroup	3	1	src/Physics/PHYToBlueprintBuilder.cpp	used
 ShapePrototype	0xD4	4	?	unkD4	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-ShapePrototype	0xD4	4	?	unkD4	1	0	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0xD4	4	?	unkD4	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0xD8	4	?	volume	3	1	src/Physics/PHYToBlueprintBuilder.cpp	used
 ShapePrototype	0xD8	4	?	unkD8	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-ShapePrototype	0xD8	4	?	unkD8	1	0	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0xD8	4	?	unkD8	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 ShapePrototype	0xDC	4	?	allowEmitterSpawn	3	1	src/Physics/PHYToBlueprintBuilder.cpp	used
 ShapePrototype	0xDC	4	?	unkDC	23	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-ShapePrototype	0xDC	4	?	unkDC	1	0	src/Physics/ShapePrototype.cpp	own
 ShapePrototype	0xDC	4	?	unkDC	1	0	src/Physics/SphereShapePrototype.cpp	base-of-matched
 Shared	0x0	0	?	p	2	2	src/ThirdParty_Scaleform/0x0090BE50_FUN_0090BE50.cpp	used
 Shared	0x0	4	?	ptr	2	1	src/ThirdParty_Scaleform/0x0090BE50_FUN_0090BE50.cpp	used
@@ -57947,15 +57912,11 @@ SphereBufferRef	0x4	4	unsigned	offset	1	1	src/Rendering/0x005568C0_GraphicsStruc
 SphereBufferRef	0x8	4	unsigned	unk	1	1	src/Rendering/0x005568C0_GraphicsStructures_CreateSphereDeviceMesh.cpp	used
 SphereBufferRef	0xC	4	unsigned	stride	1	1	src/Rendering/0x005568C0_GraphicsStructures_CreateSphereDeviceMesh.cpp	used
 SphereCount	0x0	4	?	value	1	1	src/Rendering/0x00555930_GraphicsStructures_BuildSphereMesh.cpp	used
-SphereShapePrototype	0xE0	0	?	radius	1	1	src/Physics/SphereShapePrototype.cpp	own
-SphereShapePrototype	0xE0	4	?	unkE0	1	1	src/Physics/SphereShapePrototype.cpp	own
 SphereShapePrototype	0xE0	0	?	radius	2	1	src/Rendering/PhysicsSpriteParticle.cpp	used
 SphereShapePrototype	0xE0	4	?	radius	13	0	src/Rendering/0x005502C0_GraphicsStructures_Array_operator.cpp	used
 SphereShapePrototype	0xE0	4	?	unkE0	2	0	src/Rendering/PhysicsSpriteParticle.cpp	used
-SphereShapePrototype	0xE4	8	?	unkE4	1	0	src/Physics/SphereShapePrototype.cpp	own
 SphereShapePrototype	0xE4	12	?	unkE4	13	0	src/Rendering/0x005502C0_GraphicsStructures_Array_operator.cpp	used
 SphereShapePrototype	0xE4	8	?	unkE4	2	0	src/Rendering/PhysicsSpriteParticle.cpp	used
-SphereShapePrototype	0xEC	4	?	unkEC	1	0	src/Physics/SphereShapePrototype.cpp	own
 SphereShapePrototype	0xEC	4	?	unkEC	2	0	src/Rendering/PhysicsSpriteParticle.cpp	used
 SphereStorage	0x0	48	int[sizeof(Math::AABB) / sizeof(int)]	words	1	1	src/Rendering/0x00549140_GraphicsStructures_Object_ComputeBoundsFromMeshNodes.cpp	used
 SphereVec4	0x0	4	?	x	1	1	src/Rendering/0x00555930_GraphicsStructures_BuildSphereMesh.cpp	used
@@ -59861,9 +59822,6 @@ Team	0x40	4	?	unk40	1	1	src/ThirdParty_Fesl/0x0042C580_FUN_0042C580.cpp	used
 Team	0x44	4	?	unk44	1	1	src/ThirdParty_Fesl/0x0042C580_FUN_0042C580.cpp	used
 Team	0x48	4	?	unk48	1	1	src/ThirdParty_Fesl/0x0042C580_FUN_0042C580.cpp	used
 TechniquePassState	0x0	12	?	data	7	1	src/Rendering/0x00470EB0_Renderer_SubmissionStage_SubmitBatched.cpp	used
-TelemetryInfo	0x8	4	const char*	a	1	1	src/GUI/0x0051C660_GuiExternal_SendTelemetryInfo.cpp	used
-TelemetryInfo	0x18	4	const char*	b	1	1	src/GUI/0x0051C660_GuiExternal_SendTelemetryInfo.cpp	used
-TelemetryInfo	0x28	4	const char*	c	1	1	src/GUI/0x0051C660_GuiExternal_SendTelemetryInfo.cpp	used
 TelemetryLocals	0x0	3	char[3]	gap	1	0	src/GameModes/0x0076E0F0_GameModeDead_Enter.cpp	used
 TelemetryLocals	0x3	65	?	copy	1	1	src/GameModes/0x0076E0F0_GameModeDead_Enter.cpp	used
 TelemetryLocals	0x44	28	?	text	1	1	src/GameModes/0x0076E0F0_GameModeDead_Enter.cpp	used

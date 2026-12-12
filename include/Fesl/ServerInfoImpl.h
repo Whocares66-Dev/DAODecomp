@@ -30,8 +30,8 @@ class ServerInfoImpl : public ServerInfo
     }
     virtual void SetEnvironment(int value);   // slot 4, 0x0041E910 (sets +0x114)
     virtual int GetEnvironment() const;       // slot 5, 0x00423E40 (returns +0x114)
-    virtual void SetUnk30(const char *value); // slot 6, 0x00423E50 (copies up to 0x20 into +0x30)
-    virtual const char *GetUnk30() const      // slot 7, 0x0050FC90 (returns +0x30)
+    virtual void SetClientType(const char *value); // slot 6, 0x00423E50 (copies up to 0x20 into +0x30)
+    virtual const char *GetClientType() const      // slot 7, 0x0050FC90 (returns +0x30)
     {
         return clientType;
     }

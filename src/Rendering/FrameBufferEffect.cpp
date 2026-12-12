@@ -1535,15 +1535,7 @@ void Renderer::FrameBufferStage::RunOwnEvent()
     Run(event);
 }
 
-// FUNCTION: 0x0045FD50
-template <> void WStringMap<Renderer::FrameBufferResource *>::ClearAndDeleteValues()
-{
-    for (Map::iterator it = map.begin(); it != map.end(); ++it)
-    {
-        delete it->second;
-    }
-    map.clear();
-}
+// FUNCTION: 0x0045FD50 WStringMap<Renderer::FrameBufferResource *>::ClearAndDeleteValues
 
 // FUNCTION: 0x0045FDE0 std::_Tree<std::_Tmap_traits<ECBase::ECString,Renderer::FrameBufferResource *> >::erase
 

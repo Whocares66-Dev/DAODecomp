@@ -1,9 +1,4 @@
 #include "GraphicsStructures.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "GraphicsStructures/Mesh.h"
@@ -11,6 +6,12 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
+
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialObjectManager.h"
 #include "Math/MathPi.h"
 #include "Physics/MemoryStream.h"
 #include "Physics/MeshShapePrototype.h"
@@ -18,9 +19,9 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
 #include "Renderer/VertexStreamList.h"
+#include <dao_x87.h>
 #include <stddef.h>
 #include <string.h>
-#include <dao_x87.h>
 
 extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 
@@ -991,7 +992,7 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
 namespace Physics
 {
 RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Math::VectorUA4f *rotation);
+                                                 const Quaternion *rotation);
 } // namespace Physics
 
 // Round each scaled coordinate to float before passing it to the physics

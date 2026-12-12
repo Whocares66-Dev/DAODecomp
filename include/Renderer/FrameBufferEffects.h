@@ -36,13 +36,13 @@ class FrameBufferEffects
     static void DrawFilterQuad(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic);
     static void __cdecl OnResize(int width, int height, int targetWidth, int targetHeight, unsigned char force);
     void SendEvent(int event);
-    FrameBufferEffect *Find(ECBase::ECString *name);
+    FrameBufferEffect *Find(const ECBase::ECString &name);
     static void ClearTargets();
     static void TriggerEvent(int event);
     void BlendValuesFrom(FrameBufferEffects *other, float t);
     static void RemoveAutoClearTarget(FBRenderTargetResource *target);
     void Sort();
-    unsigned LoadAndAdd(ECBase::ECString *name, bool enabled);
+    unsigned LoadAndAdd(const ECBase::ECString &name, bool enabled);
     void Add(FrameBufferEffect *effect, unsigned char sort);
     void DeleteAll();
     static void LoadFile(Resources *resource, FrameBufferEffects *manager);
@@ -86,7 +86,8 @@ extern FixedArray<Graphics::RenderTarget *> s_boundTargets;
 extern unsigned char g_effectPassFlag;
 void __cdecl SetEffectPassFlag();
 void __cdecl ClearEffectPassFlag();
-int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName, ECBase::ECDynArray<FrameBufferEffect *> *effectsOut);
+int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName,
+                                   ECBase::ECDynArray<FrameBufferEffect *> *effectsOut);
 FrameBufferEffect *LoadFBEffectFromGFF(Gff4::StructReader *gffStruct);
 class FBEffectRequest;
 extern ECBase::ECDynArray<FBEffectRequest *> *s_pendingFBEffectRequests;

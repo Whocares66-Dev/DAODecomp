@@ -1453,7 +1453,7 @@ bool GUI::GUICharGen::HandleMessage(const ::ImportHeroMessage &message)
     if (EclipseGame::Get())
     {
         ECBase::ECString name(*hero->nameAttribute.GetValueAddress()->GetText());
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PIMP', &name, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PIMP', name, 0);
     }
     if (g_clientExoApp->gameModeController->GetGameMode() == ScriptConst::GM_CHARGEN)
     {

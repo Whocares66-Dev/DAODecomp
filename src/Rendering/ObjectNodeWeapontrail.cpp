@@ -154,12 +154,7 @@ inline const Vector3 *NormalizeDirection(Vector4f &out, const Vector4f &v)
     return Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&v));
 }
 
-inline const Vector3 *TrailAxis()
-{
-    return reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ());
-}
-
-inline void ScaleTrailOffset(Vector4f &offset, const Vector4f &direction, float bend)
+inline void ScaleTrailOffset(Vector4f &offset, const Vector3f &direction, float bend)
 {
     const float &x = direction.x, &y = direction.y, &z = direction.z;
     offset.x = x * bend;
@@ -195,7 +190,7 @@ inline float LengthXYZ(const Vector4f &v)
     return Math::FastSqrt(v.y * v.y + v.x * v.x + v.z * v.z);
 }
 
-template <class V> inline __m128 ScaleXYZ(const V &direction, float s)
+inline __m128 ScaleXYZ(const Vector3f &direction, float s)
 {
     Vector4f scaled(s * direction.x, s * direction.y, s * direction.z);
     return scaled.v;
@@ -330,16 +325,16 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
                     separation.v = _mm_sub_ps(Interpolate(history[0].start, base, fraction), halfMovement.v);
                     float phase = static_cast<float>(LengthXYZ(separation) * reciprocal * 3.1415927410125732f * 0.5);
                     float bend = static_cast<float>((cosf(phase) * radius * 0.5) * (0.5 * (alignment * -1.0) + 0.5));
-                    Vector4f bendDirection;
+                    Vector3f bendDirection(Vector3f::Uninitialized);
                     Vector4f offset;
-                    ScaleTrailOffset(offset, *Quaternion::RotateVector(&bendDirection, &interpolated, TrailAxis()),
-                                     bend);
+                    ScaleTrailOffset(
+                        offset, *Quaternion::RotateVector(&bendDirection, &interpolated, &Vector3f::UnitZ()), bend);
                     Vector4f linearPoint;
                     const float *linearRoot = Vector3::Lerp(&linearPoint.x, &history[0].start.x, &base.x, fraction);
                     // Lerp returns the aligned linearPoint passed as its output.
                     root.v = AddPositions(&offset, reinterpret_cast<const Vector4f *>(linearRoot));
-                    Vector4f tipDirection;
-                    const Vector3 *axis = TrailAxis();
+                    Vector3f tipDirection(Vector3f::Uninitialized);
+                    const Vector3f *axis = &Vector3f::UnitZ();
                     float trailLength = length;
                     end.v = _mm_add_ps(
                         ScaleXYZ(*Quaternion::RotateVector(&tipDirection, &interpolated, axis), trailLength), root.v);

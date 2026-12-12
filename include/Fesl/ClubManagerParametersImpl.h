@@ -17,11 +17,11 @@ class ClubManagerParametersImpl : public ClubManagerParameters
                                    unsigned count); // 0x0041ED50
     virtual unsigned GetClubAttributeCount() const  // 0x007B51E0
     {
-        return clubAttributeCount;
+        return clubAttributes.count;
     }
     virtual const char *const *GetClubAttributes() const // 0x00A222A0
     {
-        return clubAttributes;
+        return clubAttributes.Names();
     }
     virtual void SetClubMemberAttributes(const char **attributes,
                                          unsigned count); // 0x0041EE30
@@ -29,7 +29,7 @@ class ClubManagerParametersImpl : public ClubManagerParameters
     // Slot 5 folds with SmartData::Attribute::Get at 0x0053CC40.
     virtual const char *const *GetClubMemberAttributes() const
     {
-        return clubMemberAttributes;
+        return clubMemberAttributes.Names();
     }
     virtual ~ClubManagerParametersImpl() throw(); // 0x0041EFD0, deleting entry
                                                   // 0x004240C0
@@ -39,10 +39,21 @@ class ClubManagerParametersImpl : public ClubManagerParameters
     void Dump() const; // 0x0041EF10
 
   private:
-    char **clubAttributes;
-    unsigned clubAttributeCount;
-    char **clubMemberAttributes;
-    unsigned clubMemberAttributeCount;
+    struct AttributeList
+    {
+        // One allocation contains a table of name pointers followed by the 64-byte strings.
+        void *storage;
+        unsigned count;
+
+        char **Names() const
+        {
+            return static_cast<char **>(storage);
+        }
+        void Assign(const char **strings, unsigned size);
+    };
+
+    AttributeList clubAttributes;       // +0x04
+    AttributeList clubMemberAttributes; // +0x0C
     int maxMyClubCount;
 };
 

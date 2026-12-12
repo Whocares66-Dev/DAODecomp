@@ -29,16 +29,6 @@ template <class T> inline FxArray<T>::FxArray(const unsigned int &length, Reserv
     count = 0;
 }
 
-template <> inline FxArray<FxLinkFn::Param>::FxArray(const unsigned int &reserve, ReserveStorage)
-{
-    if (reserve == 0)
-        data = 0;
-    else
-        data = static_cast<FxLinkFn::Param *>(FxAlloc(reserve * sizeof(*data)));
-    capacity = reserve;
-    count = 0;
-}
-
 template <class T> static inline void FxConstruct(T *where)
 {
     new (where) T(0u);
@@ -160,17 +150,15 @@ template <> void FxArray<FxAnim::NamedValue>::PushBack(const FxAnim::NamedValue 
     }
 }
 
-// FUNCTION: 0x00A10B20
-template <> void FxArray<unsigned int>::Reserve(unsigned length)
+// This unit instantiates the word-array reserve path for scalars and pointers.
+template <class T> void FxArray<T>::Reserve(unsigned length)
 {
     ReserveWordArray(*this, length);
 }
 
-// The link parameters' growth: the same word-array code, folded into 0x00A10B20.
-template <> void FxArray<float>::Reserve(unsigned length)
-{
-    ReserveWordArray(*this, length);
-}
+// FUNCTION: 0x00A10B20 OC3Ent::Face::FxArray<unsigned int>::Reserve
+template void FxArray<unsigned int>::Reserve(unsigned);
+template void FxArray<float>::Reserve(unsigned);
 
 // The 32-bit POD arrays share the archive's bulk transfer path.
 template <class T> FxArchive &FxArray<T>::Serialize(FxArchive &archive)
@@ -202,21 +190,10 @@ template FxArchive &FxArray<unsigned int>::Serialize(FxArchive &);
 // Folded with FxArray<unsigned int>::Serialize at 0x00A10B90.
 template FxArchive &FxArray<float>::Serialize(FxArchive &);
 
-// The executable folds these pointer-sized element instantiations with 0x00A10B20.
-template <> void FxArray<FxLinkFn *>::Reserve(unsigned length)
-{
-    ReserveWordArray(*this, length);
-}
-
-template <> void FxArray<FxClass *>::Reserve(unsigned length)
-{
-    ReserveWordArray(*this, length);
-}
-
-template <> void FxArray<FxObject *>::Reserve(unsigned length)
-{
-    ReserveWordArray(*this, length);
-}
+// Folded with FxArray<unsigned int>::Reserve at 0x00A10B20.
+template void FxArray<FxLinkFn *>::Reserve(unsigned);
+template void FxArray<FxClass *>::Reserve(unsigned);
+template void FxArray<FxObject *>::Reserve(unsigned);
 
 template <> __declspec(noalias) void FxArray<FxLinkFn *>::PushBack(FxLinkFn *const &value)
 {

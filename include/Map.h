@@ -84,7 +84,13 @@ template <class K, class V> class Map
     // frame is 4 bytes larger, or the id stays on the stack, when FindValue is
     // only declared).
     V &FindValue(const K &key);                        // 0x0051F4F0
-    void DeleteValues();                               // 0x00519230 (unsigned int keys, owned observer pointers)
+    // 0x00519230 for owned GUI observers.
+    void DeleteValues()
+    {
+        for (typename Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+            delete it->second;
+        entries.clear();
+    }
     void ClearMapOfOwnedVectors();                     // 0x005BDF30
     void MapEraseDeleteVector(const K &key);           // 0x00680DE0
     __declspec(noalias) V &GetOrDefault(const K &key); // 0x007B49D0

@@ -1,5 +1,6 @@
 #pragma once
 #include "Graphics/SceneContainers.h"
+#include "Math/Vector4f.h"
 #include "Graphics/IWindWorld.h"
 #include "Graphics/IWindProxy.h"
 #include "Graphics/IWindInstanceContainer.h"
@@ -20,10 +21,8 @@ class SpeedTreeWorld : public Graphics::IWindWorld
         void UpdateWind();
         SpeedTreeWorld *world;
         Graphics::IWindInstance *wind;
-        int unk0C;
-        float position[4];
-        float fraction;
-        int unk24[3];
+        Math::Vector4f position; // +0x10
+        float fraction;          // +0x20
     };
     SpeedTreeWorld();
     virtual ~SpeedTreeWorld();
@@ -33,10 +32,7 @@ class SpeedTreeWorld : public Graphics::IWindWorld
     virtual void DestroyWindProxy(void *);
     Graphics::IWindInstance *GetWindByFraction(void *, float);
     void UpdateWindProxies();
-    union {
-        Graphics::IWindInstanceContainer *windWorld;
-        void *unk4;
-    }; // +4: the wind set by SetWind (a CSpeedTreeWind)
+    Graphics::IWindInstanceContainer *windWorld; // +0x4
     float unk8;
     ECBase::ECDynArray<WindProxy *> windProxies;
 };

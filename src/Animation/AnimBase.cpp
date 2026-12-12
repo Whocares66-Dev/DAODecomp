@@ -1103,24 +1103,12 @@ int AnimBase::FindTreeIndex(const ECBase::ECString &name)
 
 template __declspec(noinline) void Map<int, AnimClip *>::Tree::_Mybase::_Erase(Map<int, AnimClip *>::Tree::_Nodeptr);
 
-// FUNCTION: 0x00A5E250
-template <> void Map<int, AnimClip *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
+// FUNCTION: 0x00A5E250 Map<int, AnimClip *>::DeleteValues
 
 template __declspec(noinline) void Map<int, AnimBase::ClipEventsEntry *>::Tree::_Mybase::_Erase(
     Map<int, AnimBase::ClipEventsEntry *>::Tree::_Nodeptr);
 
-// FUNCTION: 0x00A5E2F0
-template <> void Map<int, AnimBase::ClipEventsEntry *>::DeleteValues()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete it->second;
-    entries.clear();
-}
+// FUNCTION: 0x00A5E2F0 Map<int, AnimBase::ClipEventsEntry *>::DeleteValues
 
 // From src/Animation/0x00A5E390_AnimBase_GetNodeById.cpp
 // FUNCTION: 0x00A5E390

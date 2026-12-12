@@ -25,10 +25,6 @@ struct LodEntry
 typedef std::map<unsigned int, LodEntry> LodMap;
 typedef LodMap::_Mybase LodMapTree;
 
-// Out-of-line Map<unsigned int, LodEntry> constructor in DAOrigins.exe
-// (0x00618740).
-template <> Map<unsigned int, LodEntry>::Map(LodEntry value);
-
 class LodBand
 {
   public:

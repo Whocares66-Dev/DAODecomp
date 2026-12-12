@@ -519,16 +519,19 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
     }
     if (placeCamera == 1)
     {
+        static const float s_unsetCameraValue = 65505.0f;
         if (*GetTag(sourceCreature) == g_TagPaperdoll || *GetTag(sourceCreature) == g_TagPlayer)
         {
             CCCreature *cameraCreature = sourceCreature;
             PlaceCamera(cameraCreature->portraitProperties.Get()->f58, cameraCreature->portraitProperties.Get()->f5c,
                         cameraCreature->portraitProperties.Get()->f60, cameraCreature->portraitProperties.Get()->f68,
-                        (float)(cameraCreature->portraitProperties.Get()->f64 * -1.0), 65505.0f, 65505.0f, 65505.0f);
+                        (float)(cameraCreature->portraitProperties.Get()->f64 * -1.0), s_unsetCameraValue,
+                        s_unsetCameraValue, s_unsetCameraValue);
         }
         else
         {
-            PlaceCamera(65505.0f, 65505.0f, 65505.0f, 65505.0f, 65505.0f, 65505.0f, 65505.0f, 65505.0f);
+            PlaceCamera(s_unsetCameraValue, s_unsetCameraValue, s_unsetCameraValue, s_unsetCameraValue,
+                        s_unsetCameraValue, s_unsetCameraValue, s_unsetCameraValue, s_unsetCameraValue);
         }
     }
     scene->drawOnce = 1;

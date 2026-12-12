@@ -32,6 +32,7 @@
 #include "String/String.h"
 
 Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
+const float GUI::GUIPaperdoll::s_morphWeightThreshold = 0.001f;
 
 extern const unsigned int DAT_00AF046C;
 
@@ -2625,7 +2626,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
     {
         float shapeWeight;
         GetEyeShapeTargets(i, &eyeTarget, &eyeLashes, &shapeWeight);
-        if (GetMorphTargetWeight(eyeTarget) > 0.001f)
+        if (GetMorphTargetWeight(eyeTarget) > s_morphWeightThreshold)
         {
             eyeShape = (float)(i + 1);
             break;
@@ -2661,7 +2662,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
     {
         float shapeWeight;
         GetNoseShapeTarget(i, &noseName, &shapeWeight);
-        if (GetMorphTargetWeight(noseName) > 0.001f)
+        if (GetMorphTargetWeight(noseName) > s_morphWeightThreshold)
         {
             noseShape = (float)(i + 1);
             break;
@@ -2854,7 +2855,8 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
             morphRecipe->weights.At(index)->weight += weight;
         else
             morphRecipe->weights.At(index)->weight = weight;
-        if (morphRecipe->weights[index].weight > -0.001f && morphRecipe->weights.At(index)->weight < 0.001f)
+        if (morphRecipe->weights[index].weight > -0.001f &&
+            morphRecipe->weights.At(index)->weight < s_morphWeightThreshold)
             morphRecipe->weights.RemoveAt(index);
     }
 }
@@ -3111,8 +3113,8 @@ void GUI::GUIPaperdoll::BuildMorphRecipe(HeadPreset *recipe)
         do
         {
             const wchar_t *s = names[i];
-            float fVar6 = GetMorphTargetWeight(s);
-            if (s_morphWeightThreshold < fVar6 || fVar6 < -0.001f)
+            const float weight = GetMorphTargetWeight(s);
+            if (weight > s_morphWeightThreshold || weight < -0.001f)
             {
                 SetSliderTargetWeight(s, 0.0f, true, e4[i], false);
             }

@@ -82,9 +82,9 @@ class ScaleformManager : public Messages::MessageReceiver
     // 0x005240AE (GUISystem's manager); FindMovie keeps ecx (mov ebx,ecx at
     // 0x00511738).
     int MapKeyCode(int key);                                   // 0x00510930
-    void DispatchFSCommand(GFxMovieView *source, char *name, int arg); // 0x00510980
-    void DispatchExternalInterface(GFxMovieView *obj, char *name, int a3,
-                                   int a4);                 // 0x005109B0
+    void DispatchFSCommand(GFxMovieView *source, const char *name, const char *arg); // 0x00510980
+    void DispatchExternalInterface(GFxMovieView *obj, const char *name, const GFxValue *args,
+                                   unsigned int count);     // 0x005109B0
     void SetKeyboardFilter(const ECBase::ECString &filter); // 0x005110F0
     void ResizeView(GFxMovieView *view);                    // 0x005111B0
     ::GuiMovie *FindMovie(const ECBase::ECString &name);    // 0x00511730

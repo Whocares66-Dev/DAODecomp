@@ -54,11 +54,6 @@ static __forceinline ScriptVariable &GetScriptVariable(ECBase::ECDynArray<Script
     return ECBase::ECDynArray<ScriptVariable>::s_default;
 }
 
-__forceinline const ECBase::ECString &AsRef(const ECBase::ECString &s)
-{
-    return s;
-}
-
 __forceinline const ECBase::ECString &AsString(const wchar_t *const &pointer)
 {
     return *reinterpret_cast<const ECBase::ECString *>(&pointer);
@@ -939,7 +934,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int *structRef, in
                 break;
             }
             case 12: {
-                ECBase::ECString resource(AsRef(gff->ReadFieldCExoString(&element, "Value", &success, L"")));
+                CScriptEvent::ResourceName resource(gff->ReadFieldCExoString(&element, "Value", &success, L""));
                 ForScript_SetLocalResource(&key, &resource, create, flag);
                 break;
             }
@@ -1138,7 +1133,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
                         break;
                     }
                     case 12: {
-                        ECBase::ECString res(AsRef(value.ref.ReadString()));
+                        CScriptEvent::ResourceName res(value.ref.ReadString());
                         ForScript_SetLocalResource(&key, &res, create, flag);
                         break;
                     }
@@ -1205,7 +1200,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
                         break;
                     }
                     case 12: {
-                        ECBase::ECString res(AsRef(gref.GetWideString()));
+                        CScriptEvent::ResourceName res(gref.GetWideString());
                         ForScript_SetLocalResource(&key, &res, create, flag);
                         break;
                     }
@@ -1418,8 +1413,8 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
                 break;
             }
             case 12: {
-                ECBase::ECString resource(
-                    AsRef(element.GetStringById(Gff4::FieldId::ScriptVarTableValue, AsString(0))));
+                CScriptEvent::ResourceName resource(
+                    element.GetStringById(Gff4::FieldId::ScriptVarTableValue, AsString(0)));
                 ForScript_SetLocalResource(&key, &resource, create, flag);
                 break;
             }

@@ -19,6 +19,7 @@
 #include "Messages/MessageReceiver.h"
 #include "PlotManager.h"
 #include "SmartData/TokenManager.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 
@@ -263,28 +264,13 @@ bool TutorialControl::HandleMessage(const ConsumeTutorialMessage &message)
 
 // FUNCTION: 0x00693720 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x006937A0
-template <>
-inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Tutorial *> >::GetMemberName(
-    ECBase::ECDynArray<Tutorial *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x006937A0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Tutorial *> >::GetMemberName
 
 // FUNCTION: 0x00693820 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x00693840 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x00693870
-template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::GetValue()
-{
-    Tutorial **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return static_cast<SmartData::IAttribute *>(*p);
-    return 0;
-}
+// FUNCTION: 0x00693870 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::GetValue
 
 // FUNCTION: 0x006938D0 MessageRegistry::RegisterHandler<TutorialControl,ConsumeTutorialMessage,{TutorialControl::HandleMessage,0}>
 
@@ -380,11 +366,6 @@ inline void TutorialControl::RegisterClass()
 }
 
 // FUNCTION: 0x00693C90 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-template <> inline bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
 
 // FUNCTION: 0x00693D10
 TutorialControl::TutorialControl(const TutorialControl &other)

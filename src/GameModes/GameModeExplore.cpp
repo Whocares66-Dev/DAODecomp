@@ -3474,7 +3474,7 @@ bool GameModeExplore::PerformActionOnTarget(CCObject *objectPtr, int action, int
                     if (table->GetStringByRowIndex(i, 0x88578372, &value) && name == value)
                     {
                         ECBase::ECString companion = value.CheckedSubstring(8, -1);
-                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FCON', &companion, 0);
+                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FCON', companion, 0);
                         break;
                     }
                 }

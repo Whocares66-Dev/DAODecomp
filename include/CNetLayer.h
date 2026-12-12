@@ -102,7 +102,7 @@ class CNetLayer : public INetLayer
     virtual unsigned int HasQueuedOutgoing();            // 0x00A35740
     virtual int ConnectTcpSocket(int socketIndex, ECBase::ECString *host,
                                  int port); // 0x00A34750
-    virtual int ReceiveTcpSocket(int *socketIndex, void *buffer,
+    virtual int ReceiveTcpSocket(int *socketIndex, char **buffer,
                                  int *length); // 0x00A34760
     virtual int SendTcpSocket(int socketIndex, char *data,
                               int length);                         // 0x00A34770

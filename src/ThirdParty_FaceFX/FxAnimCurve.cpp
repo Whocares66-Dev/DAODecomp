@@ -1,6 +1,7 @@
 #include <new>
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "FxAnimCurveKeys.h"
 
@@ -130,34 +131,17 @@ template <> FxArray<FxAnimCurve::Key>::FxArray(const FxArray &other) : FxArraySt
     }
 }
 
+template <> inline void SerializeArrayElement(FxAnimCurve::Key *item, FxArchive &arc)
+{
+    FUN_00A1C620(arc, &item->time);
+}
+
 // FUNCTION: 0x00A16D70
 template <> FxArchive &FxArray<FxAnimCurve::Key>::Serialize(FxArchive &arc)
 {
-    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
-    {
-        unsigned short version = 0;
-        arc << version;
-    }
-    unsigned int length = count;
-    arc << length;
-    if (arc.IsSaving())
-    {
-        for (unsigned int i = 0; i < length; ++i)
-            FUN_00A1C620(arc, &data[i].time);
-    }
-    else
-    {
-        FxArray temporary(length);
-        for (unsigned int i = 0; i < length; ++i)
-        {
-            FxAnimCurve::Key *current = temporary.data + i;
-            FUN_00A16840(current);
-            FUN_00A1C620(arc, &current->time);
-        }
-        temporary.count = length;
-        Swap(temporary);
-    }
-    return arc;
+    unsigned int length;
+    SerializeArrayLength(arc, count, length);
+    return SerializeObjectArray(*this, arc, length, FUN_00A16840);
 }
 
 // FUNCTION: 0x00A16ED0

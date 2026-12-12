@@ -152,7 +152,7 @@ ECBase::ECString CCModule::ForScript_GetName()
 }
 
 // FUNCTION: 0x0051B3A0
-void GuiFSCommand::Warning(int unused, const char *text)
+void GuiFSCommand::Warning(GuiMovie *, const char *text)
 {
     ECBase::ECString local(text);
 }
@@ -178,7 +178,7 @@ void GuiFSCommand::RemoveTokenObserver(GuiMovie *movie, const char *name)
 }
 
 // FUNCTION: 0x0051B5E0
-void GuiFSCommand::SendMessage(int unused, const char *text)
+void GuiFSCommand::SendMessage(GuiMovie *, const char *text)
 {
     Messages::PostedMessage m = Messages::FromCallbackText(text);
     if (m.receiver && m.message)
@@ -186,26 +186,26 @@ void GuiFSCommand::SendMessage(int unused, const char *text)
 }
 
 // FUNCTION: 0x0051B680
-void GuiFSCommand::PostMessage(int unused, const char *text)
+void GuiFSCommand::PostMessage(GuiMovie *, const char *text)
 {
     Messages::PostedMessage m = Messages::FromCallbackText(text);
     MessageRegistry::Get()->Post(m);
 }
 
 // FUNCTION: 0x0051B720
-void GuiFSCommand::LoadMovie(int unused, const char *name)
+void GuiFSCommand::LoadMovie(GuiMovie *, const char *name)
 {
     g_scaleformManager->PreloadMovieDef(name);
 }
 
 // FUNCTION: 0x0051B790
-void GuiFSCommand::PlayMovie(int unused, const char *name)
+void GuiFSCommand::PlayMovie(GuiMovie *, const char *name)
 {
     Messages::Post(new PlayMovieMessage(name), g_scaleformManager);
 }
 
 // FUNCTION: 0x0051B840
-void GuiFSCommand::HideGuiScene(int unused, const char *name)
+void GuiFSCommand::HideGuiScene(GuiMovie *, const char *name)
 {
     ECBase::ECString label(name);
     g_clientExoApp->GetGUISystem()->CloseScreen(label);
@@ -216,11 +216,6 @@ void GuiFSCommand::HideGuiScene(int unused, const char *name)
 inline bool LoadModule_IsAddInEnabled(const ECBase::ECString &name)
 {
     return g_addInsManager.IsEnabled(&name);
-}
-
-inline void LoadModule_SendTelemetry(unsigned int a, unsigned int b, const ECBase::ECString &s, bool d)
-{
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
 }
 
 // FUNCTION: 0x0051B8D0
@@ -242,20 +237,20 @@ void GuiFSCommand::LoadModule(GuiMovie *movie, const char *text)
         else if (screenName.EqualsNoCase(L"ep1_NewGame"))
         {
         sendTelemetry:
-            LoadModule_SendTelemetry('GAME', 'MCOP', text, false);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'MCOP', text, false);
         }
     }
     g_clientExoApp->LoadModule(text, 0);
 }
 
 // FUNCTION: 0x0051BB50
-void GuiFSCommand::QuitGame()
+void GuiFSCommand::QuitGame(GuiMovie *, const char *)
 {
     GetEclipseGame()->Shutdown();
 }
 
 // FUNCTION: 0x0051BB60
-void GuiFSCommand::PlayGUISound(int unused, const char *text)
+void GuiFSCommand::PlayGUISound(GuiMovie *, const char *text)
 {
     ECBase::ECString full(text);
     unsigned pos = full.find(L' ', 0);
@@ -266,7 +261,7 @@ void GuiFSCommand::PlayGUISound(int unused, const char *text)
 }
 
 // FUNCTION: 0x0051BC50
-void GuiFSCommand::StopGUISound(int unused, const char *text)
+void GuiFSCommand::StopGUISound(GuiMovie *, const char *text)
 {
     ECBase::ECString str(text);
     unsigned pos = str.find(L' ', 0);
@@ -277,7 +272,7 @@ void GuiFSCommand::StopGUISound(int unused, const char *text)
 }
 
 // FUNCTION: 0x0051BD40
-void GuiFSCommand::SetValue(int unused, const char *text)
+void GuiFSCommand::SetValue(GuiMovie *, const char *text)
 {
     ECBase::ECString s(text);
     unsigned pos = s.find(L' ', 0);
@@ -306,28 +301,28 @@ void GuiFSCommand::SetTimeScale(GuiMovie *movie, const char *text)
 }
 
 // FUNCTION: 0x0051BF70
-void GuiFSCommand::CreateContext(int unused, const char *text)
+void GuiFSCommand::CreateContext(GuiMovie *, const char *text)
 {
     ECBase::ECString name(text);
     InputModes::Get()->DefineGroup(name);
 }
 
 // FUNCTION: 0x0051C000
-void GuiFSCommand::ActivateContext(int unused, const char *text)
+void GuiFSCommand::ActivateContext(GuiMovie *, const char *text)
 {
     ECBase::ECString name(text);
     InputModes::Get()->Push(&name);
 }
 
 // FUNCTION: 0x0051C090
-void GuiFSCommand::DeactivateContext(int unused, const char *name)
+void GuiFSCommand::DeactivateContext(GuiMovie *, const char *name)
 {
     ECBase::ECString local(name);
     InputModes::Get()->Pop(local);
 }
 
 // FUNCTION: 0x0051C120
-void GuiFSCommand::BlockGameStatesByDefault(int unused, const char *text)
+void GuiFSCommand::BlockGameStatesByDefault(GuiMovie *, const char *text)
 {
     ECBase::ECString local(text);
     // Group's argument is pushed before Get is called: the call's arguments come
@@ -336,7 +331,7 @@ void GuiFSCommand::BlockGameStatesByDefault(int unused, const char *text)
 }
 
 // FUNCTION: 0x0051C1B0
-void GuiFSCommand::EnableGameMessage(int unused, const char *text)
+void GuiFSCommand::EnableGameMessage(GuiMovie *, const char *text)
 {
     ECBase::ECString full(text);
     unsigned sp = full.find(L' ', 0);
@@ -346,7 +341,7 @@ void GuiFSCommand::EnableGameMessage(int unused, const char *text)
 }
 
 // FUNCTION: 0x0051C2A0
-void GuiFSCommand::BlockGameMessage(int unused, const char *text)
+void GuiFSCommand::BlockGameMessage(GuiMovie *, const char *text)
 {
     ECBase::ECString full(text);
     unsigned pos = full.find(L' ', 0);
@@ -356,7 +351,7 @@ void GuiFSCommand::BlockGameMessage(int unused, const char *text)
 }
 
 // FUNCTION: 0x0051C390
-void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char *text)
+void GuiFSCommand::BlockGameMessagesByDefault(GuiMovie *, const char *text)
 {
     ECBase::ECString local(text);
     InputModes::Get()->Group(local).barUnlistedText = true;
@@ -418,7 +413,7 @@ void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, i
 }
 
 // FUNCTION: 0x0051C660
-void GuiExternal::SendTelemetryInfo(int unused, const GFxValue *args, int mode)
+void GuiExternal::SendTelemetryInfo(GuiMovie *, const GFxValue *args, unsigned int mode)
 {
     if (mode == 3 && EclipseGame::Get() != 0)
     {
@@ -436,12 +431,12 @@ void GuiExternal::SendTelemetryInfo(int unused, const GFxValue *args, int mode)
         Endian::SwapUInt32(&y);
         const char *pc = args[2].GetString();
         ECBase::ECString s(pc);
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(x, y, &s, 0);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(x, y, s, 0);
     }
 }
 
 // FUNCTION: 0x0051C760
-void GuiExternal::FilterKeyboardInput(int unused, const GFxValue *args, int argc)
+void GuiExternal::FilterKeyboardInput(GuiMovie *, const GFxValue *args, unsigned int argc)
 {
     if (argc == 1)
     {
@@ -552,18 +547,18 @@ ECBase::ECString *PushGUIScreenMessage::GetName()
 }
 
 // FUNCTION: 0x0051CBF0
-void GuiFSCommand::StopMovie(const ECBase::ECString &fallback, const char *name)
+void GuiFSCommand::StopMovie(GuiMovie *movie, const char *name)
 {
     ECBase::ECString local(name);
     if (local.size() == 0)
     {
-        local = fallback;
+        local = movie->name;
     }
     Messages::Post(new StopMovieMessage(local), g_scaleformManager);
 }
 
 // FUNCTION: 0x0051CCC0
-void GuiFSCommand::AdvanceFrame(GuiMovie *movie)
+void GuiFSCommand::AdvanceFrame(GuiMovie *movie, const char *)
 {
     if (movie->manualFrameAdvanceCount < 2)
     {
@@ -574,7 +569,7 @@ void GuiFSCommand::AdvanceFrame(GuiMovie *movie)
 
 // From src/GUI/0x0051CD50_GuiExternal_AddTokenObserver.cpp
 // FUNCTION: 0x0051CD50
-void GuiExternal::AddTokenObserver(GuiMovie *movie, const GFxValue *args)
+void GuiExternal::AddTokenObserver(GuiMovie *movie, const GFxValue *args, unsigned int)
 {
     ECBase::ECString label(args[0].GetString());
     ECBase::ECString extra(args[1].GetString());
@@ -598,7 +593,7 @@ void GuiExternal::AddTokenObserverWithID(GuiMovie *movie, const GFxValue *args, 
 }
 
 // FUNCTION: 0x0051CFD0
-void GuiExternal::GetNumber(GuiMovie *movie, const GFxValue *args, int argc)
+void GuiExternal::GetNumber(GuiMovie *movie, const GFxValue *args, unsigned int argc)
 {
     if (argc == 1 && args->GetType() == GFxValue::VT_String)
     {
@@ -632,7 +627,7 @@ void GuiExternal::AbilityExists(GuiMovie *movie, const GFxValue *args, unsigned 
 }
 
 // FUNCTION: 0x0051D300
-void GuiFSCommand::PlaySound(int unused, const char *name)
+void GuiFSCommand::PlaySound(GuiMovie *, const char *name)
 {
     ECBase::ECString local(name);
     PlayEvent(local.c_str());
@@ -676,7 +671,7 @@ static inline bool GetSwapMouseButtons()
 }
 
 // FUNCTION: 0x0051D620
-ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
+ECBase::ECString __cdecl ExpandDesignerTag(ECBase::ECString &tag)
 {
     Eclipse::GroupedInputMappings *input = Eclipse::GroupedInputMappings::Get();
     if (!g_clientExoApp->GetParty())
@@ -734,7 +729,7 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
         kTag_DogName = 0x8473b14cu,
     };
 
-    switch (const_cast<ECBase::ECString &>(tag).Crc32())
+    switch (tag.Crc32())
     {
     case kTag_CameraLeft:
         return *input->GetKeyText(L"MoveCameraLeft");
@@ -855,7 +850,7 @@ void GuiFSCommand::GetTlkString(GuiMovie *movie, const char *text)
 }
 
 // FUNCTION: 0x0051EC60
-void GuiExternal::GetValue(GuiMovie *movie, const GFxValue *args, int mode)
+void GuiExternal::GetValue(GuiMovie *movie, const GFxValue *args, unsigned int mode)
 {
     if (mode == 1 && args->GetType() == GFxValue::VT_String)
     {
@@ -876,7 +871,7 @@ void GuiExternal::GetValue(GuiMovie *movie, const GFxValue *args, int mode)
 }
 
 // FUNCTION: 0x0051EE00
-void GuiExternal::GetString(GuiMovie *movie, const GFxValue *args, int mode)
+void GuiExternal::GetString(GuiMovie *movie, const GFxValue *args, unsigned int mode)
 {
     GetValue(movie, args, mode);
 }
@@ -892,7 +887,7 @@ static __forceinline bool TrySetModuleName(GuiMovie *movie)
 }
 
 // FUNCTION: 0x0051EE10
-void GuiExternal::GetCurrentModuleName(GuiMovie *movie)
+void GuiExternal::GetCurrentModuleName(GuiMovie *movie, const GFxValue *, unsigned int)
 {
     if (!TrySetModuleName(movie))
         SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
@@ -995,34 +990,34 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
 }
 
 // The command table's lookup, emitted for DispatchFSCommand (DispatchExternalInterface's copy folds into it).
-// FUNCTION: 0x0051F4F0 Map<unsigned int,void (__cdecl*)(void *,int)>::FindValue
+// FUNCTION: 0x0051F4F0 Map<unsigned int,void (__cdecl*)(GuiMovie *,char const *)>::FindValue
 
 // FUNCTION: 0x0051F550 ECBase::ECDynArray<ECBase::ECString>::IndexOf
 
 // From src/GUI/0x0051F5F0_GuiCommands_DispatchFSCommand.cpp
 // FUNCTION: 0x0051F5F0
-void GuiCommands::DispatchFSCommand(void *id, char *name, int arg)
+void GuiCommands::DispatchFSCommand(GuiMovie *movie, const char *name, const char *arg)
 {
     unsigned int key = Crc32((const unsigned char *)name, strlen(name));
     FSCommandFn *slot = &fsCommands.FindValue(key);
     if (*slot != 0)
-        (*slot)(id, arg);
+        (*slot)(movie, arg);
 }
 
 // From src/GUI/0x0051F640_GuiCommands_DispatchExternalInterface.cpp
 // FUNCTION: 0x0051F640
-void GuiCommands::DispatchExternalInterface(int value, char *name, int a3, int a4)
+void GuiCommands::DispatchExternalInterface(GuiMovie *movie, const char *name, const GFxValue *args, unsigned int count)
 {
     unsigned int key = Crc32((const unsigned char *)name, strlen(name));
     ExternalInterfaceFn *slot = &externalInterfaceCommands.FindValue(key);
     if (*slot != 0)
     {
-        (*slot)(value, a3, a4);
+        (*slot)(movie, args, count);
     }
 }
 
 // FUNCTION: 0x0051F6E0
-void GuiFSCommand::SetValueUnicode(int unused, const char *text)
+void GuiFSCommand::SetValueUnicode(GuiMovie *, const char *text)
 {
     ECBase::PoolCharString s(text);
     unsigned sp = s.find(' ', 0);
@@ -1042,7 +1037,7 @@ void GuiFSCommand::SetValueUnicode(int unused, const char *text)
 // FUNCTION: 0x0051F910 ECBase::ECDynArray<ECBase::ECString>::RemoveRange
 
 // FUNCTION: 0x0051FA40
-void GuiFSCommand::PopContext(int unused, const char *text)
+void GuiFSCommand::PopContext(GuiMovie *, const char *text)
 {
     ECBase::ECString name(text);
     int index;
@@ -1122,7 +1117,7 @@ void GuiFSCommand::ListMemberNames(GuiMovie *movie, const char *name)
 }
 
 // FUNCTION: 0x005205A0
-void GuiFSCommand::PushContext(int unused, const char *text)
+void GuiFSCommand::PushContext(GuiMovie *, const char *text)
 {
     ECBase::ECString name(text);
     {
@@ -1470,7 +1465,7 @@ Input::InputNameTable::~InputNameTable()
 }
 
 // FUNCTION: 0x00521840
-void GuiFSCommand::EnableGameState(int unused, const char *text)
+void GuiFSCommand::EnableGameState(GuiMovie *, const char *text)
 {
     ECBase::ECString name(text);
     unsigned idx = name.find(L' ', 0);
@@ -1481,14 +1476,14 @@ void GuiFSCommand::EnableGameState(int unused, const char *text)
 }
 
 // FUNCTION: 0x00521940
-void GuiFSCommand::BlockGameState(int unused, const char *text)
+void GuiFSCommand::BlockGameState(GuiMovie *, const char *text)
 {
-    ECBase::ECString local64(text);
-    unsigned pos = local64.find(L' ', 0);
-    ECBase::ECString local2c = local64.CheckedSubstring(0, pos);
-    ECBase::ECString local48 = local64.CheckedSubstring(pos + 1, 0xffffffff);
-    int input = Input::InputNameTable::Get()->GetId(local48);
-    InputModes::Get()->Group(local2c).BarInput(input);
+    ECBase::ECString name(text);
+    unsigned pos = name.find(L' ', 0);
+    ECBase::ECString group = name.CheckedSubstring(0, pos);
+    ECBase::ECString action = name.CheckedSubstring(pos + 1, 0xffffffff);
+    int input = Input::InputNameTable::Get()->GetId(action);
+    InputModes::Get()->Group(group).BarInput(input);
 }
 
 // FUNCTION: 0x00521A40
@@ -1520,69 +1515,69 @@ void PushGUIScreenMessage::vf28(int)
 // FUNCTION: 0x00521AF0
 GuiCommands::GuiCommands()
 {
-    RegisterFSCommand(L"Warning", (FSCommandFn)GuiFSCommand::Warning);
-    RegisterFSCommand(L"AddTokenObserver", (FSCommandFn)GuiFSCommand::AddTokenObserver);
-    RegisterFSCommand(L"RemoveTokenObserver", (FSCommandFn)GuiFSCommand::RemoveTokenObserver);
-    RegisterFSCommand(L"RemoveTokenObserverByID", (FSCommandFn)GuiFSCommand::RemoveTokenObserverByID);
-    RegisterFSCommand(L"SendMessage", (FSCommandFn)GuiFSCommand::SendMessage);
-    RegisterFSCommand(L"PostMessage", (FSCommandFn)GuiFSCommand::PostMessage);
-    RegisterFSCommand(L"LoadMovie", (FSCommandFn)GuiFSCommand::LoadMovie);
-    RegisterFSCommand(L"PlayMovie", (FSCommandFn)GuiFSCommand::PlayMovie);
-    RegisterFSCommand(L"StopMovie", (FSCommandFn)GuiFSCommand::StopMovie);
-    RegisterFSCommand(L"HideGuiScene", (FSCommandFn)GuiFSCommand::HideGuiScene);
-    RegisterFSCommand(L"LoadModule", (FSCommandFn)GuiFSCommand::LoadModule);
-    RegisterFSCommand(L"QuitGame", (FSCommandFn)GuiFSCommand::QuitGame);
-    RegisterFSCommand(L"PlaySound", (FSCommandFn)GuiFSCommand::PlaySound);
-    RegisterFSCommand(L"GetValue", (FSCommandFn)GuiFSCommand::GetValue);
-    RegisterFSCommand(L"SetValue", (FSCommandFn)GuiFSCommand::SetValue);
-    RegisterFSCommand(L"SetValueUnicode", (FSCommandFn)GuiFSCommand::SetValueUnicode);
-    RegisterFSCommand(L"GetNumMembers", (FSCommandFn)GuiFSCommand::GetNumMembers);
-    RegisterFSCommand(L"ListMemberNames", (FSCommandFn)GuiFSCommand::ListMemberNames);
-    RegisterFSCommand(L"SetTimeScale", (FSCommandFn)GuiFSCommand::SetTimeScale);
-    RegisterFSCommand(L"ReplaceDesignerTags", (FSCommandFn)GuiFSCommand::ReplaceDesignerTags);
-    RegisterFSCommand(L"Get2DAHash", (FSCommandFn)GuiFSCommand::Get2DAHash);
-    RegisterFSCommand(L"GetNum2DARows", (FSCommandFn)GuiFSCommand::GetNum2DARows);
-    RegisterFSCommand(L"Get2DAValue", (FSCommandFn)GuiFSCommand::Get2DAValue);
-    RegisterFSCommand(L"Get2DAValueByColumnName", (FSCommandFn)GuiFSCommand::Get2DAValueByColumnName);
-    RegisterFSCommand(L"Get2DAValueByIndex", (FSCommandFn)GuiFSCommand::Get2DAValueByIndex);
-    RegisterFSCommand(L"Get2DAValueByRowIndexColumnHash", (FSCommandFn)GuiFSCommand::Get2DAValueByRowIndexColumnHash);
-    RegisterFSCommand(L"Get2DAValueByRowIndexColumnName", (FSCommandFn)GuiFSCommand::Get2DAValueByRowIndexColumnName);
-    RegisterFSCommand(L"GetNumM2DARows", (FSCommandFn)GuiFSCommand::GetNum2DARows);
-    RegisterFSCommand(L"GetM2DAValue", (FSCommandFn)GuiFSCommand::GetM2DAValue);
-    RegisterFSCommand(L"GetM2DAValueByIndex", (FSCommandFn)GuiFSCommand::GetM2DAValueByIndex);
-    RegisterFSCommand(L"GetTlkString", (FSCommandFn)GuiFSCommand::GetTlkString);
-    RegisterFSCommand(L"PlayGUISound", (FSCommandFn)GuiFSCommand::PlayGUISound);
-    RegisterFSCommand(L"StopGUISound", (FSCommandFn)GuiFSCommand::StopGUISound);
-    RegisterFSCommand(L"AdvanceFrame", (FSCommandFn)GuiFSCommand::AdvanceFrame);
-    RegisterFSCommand(L"CreateContext", (FSCommandFn)GuiFSCommand::CreateContext);
-    RegisterFSCommand(L"PushContext", (FSCommandFn)GuiFSCommand::PushContext);
-    RegisterFSCommand(L"PopContext", (FSCommandFn)GuiFSCommand::PopContext);
-    RegisterFSCommand(L"ActivateContext", (FSCommandFn)GuiFSCommand::ActivateContext);
-    RegisterFSCommand(L"DeactivateContext", (FSCommandFn)GuiFSCommand::DeactivateContext);
-    RegisterFSCommand(L"EnableGameState", (FSCommandFn)GuiFSCommand::EnableGameState);
-    RegisterFSCommand(L"BlockGameState", (FSCommandFn)GuiFSCommand::BlockGameState);
-    RegisterFSCommand(L"BlockGameStatesByDefault", (FSCommandFn)GuiFSCommand::BlockGameStatesByDefault);
-    RegisterFSCommand(L"EnableGameMessage", (FSCommandFn)GuiFSCommand::EnableGameMessage);
-    RegisterFSCommand(L"BlockGameMessage", (FSCommandFn)GuiFSCommand::BlockGameMessage);
-    RegisterFSCommand(L"BlockGameMessagesByDefault", (FSCommandFn)GuiFSCommand::BlockGameMessagesByDefault);
-    RegisterFSCommand(L"GetGameStateValue_Bool", (FSCommandFn)GetGameStateValue_NoOp);
-    RegisterFSCommand(L"GetGameStateValue_Int", (FSCommandFn)GetGameStateValue_NoOp);
-    RegisterFSCommand(L"GetGameStateValue_Float", (FSCommandFn)GuiFSCommand::GetGameStateValue_Float);
-    RegisterFSCommand(L"GetGameStateValue_Point", (FSCommandFn)GetGameStateValue_NoOp);
-    RegisterFSCommand(L"FormatFloat", (FSCommandFn)GuiFSCommand::FormatFloat);
-    RegisterFSCommand(L"SetCursor", (FSCommandFn)GuiFSCommand::SetCursor);
-    RegisterExternalInterface(L"AddTokenObserver", (ExternalInterfaceFn)GuiExternal::AddTokenObserver);
-    RegisterExternalInterface(L"AddTokenObserverWithID", (ExternalInterfaceFn)GuiExternal::AddTokenObserverWithID);
-    RegisterExternalInterface(L"GetValue", (ExternalInterfaceFn)GuiExternal::GetValue);
-    RegisterExternalInterface(L"GetNumber", (ExternalInterfaceFn)GuiExternal::GetNumber);
-    RegisterExternalInterface(L"GetString", (ExternalInterfaceFn)GuiExternal::GetString);
-    RegisterExternalInterface(L"ReplaceDesignerTags", (ExternalInterfaceFn)GuiExternal::ReplaceDesignerTags);
-    RegisterExternalInterface(L"SendTelemetryInfo", (ExternalInterfaceFn)GuiExternal::SendTelemetryInfo);
-    RegisterExternalInterface(L"SendMessage", (ExternalInterfaceFn)GuiExternal::SendMessage);
-    RegisterExternalInterface(L"FilterKeyboardInput", (ExternalInterfaceFn)GuiExternal::FilterKeyboardInput);
-    RegisterExternalInterface(L"GetCurrentModuleName", (ExternalInterfaceFn)GuiExternal::GetCurrentModuleName);
-    RegisterExternalInterface(L"GetMainModuleName", (ExternalInterfaceFn)GuiExternal::GetMainModuleName);
-    RegisterExternalInterface(L"AbilityExists", (ExternalInterfaceFn)GuiExternal::AbilityExists);
+    RegisterFSCommand(L"Warning", GuiFSCommand::Warning);
+    RegisterFSCommand(L"AddTokenObserver", GuiFSCommand::AddTokenObserver);
+    RegisterFSCommand(L"RemoveTokenObserver", GuiFSCommand::RemoveTokenObserver);
+    RegisterFSCommand(L"RemoveTokenObserverByID", GuiFSCommand::RemoveTokenObserverByID);
+    RegisterFSCommand(L"SendMessage", GuiFSCommand::SendMessage);
+    RegisterFSCommand(L"PostMessage", GuiFSCommand::PostMessage);
+    RegisterFSCommand(L"LoadMovie", GuiFSCommand::LoadMovie);
+    RegisterFSCommand(L"PlayMovie", GuiFSCommand::PlayMovie);
+    RegisterFSCommand(L"StopMovie", GuiFSCommand::StopMovie);
+    RegisterFSCommand(L"HideGuiScene", GuiFSCommand::HideGuiScene);
+    RegisterFSCommand(L"LoadModule", GuiFSCommand::LoadModule);
+    RegisterFSCommand(L"QuitGame", GuiFSCommand::QuitGame);
+    RegisterFSCommand(L"PlaySound", GuiFSCommand::PlaySound);
+    RegisterFSCommand(L"GetValue", GuiFSCommand::GetValue);
+    RegisterFSCommand(L"SetValue", GuiFSCommand::SetValue);
+    RegisterFSCommand(L"SetValueUnicode", GuiFSCommand::SetValueUnicode);
+    RegisterFSCommand(L"GetNumMembers", GuiFSCommand::GetNumMembers);
+    RegisterFSCommand(L"ListMemberNames", GuiFSCommand::ListMemberNames);
+    RegisterFSCommand(L"SetTimeScale", GuiFSCommand::SetTimeScale);
+    RegisterFSCommand(L"ReplaceDesignerTags", GuiFSCommand::ReplaceDesignerTags);
+    RegisterFSCommand(L"Get2DAHash", GuiFSCommand::Get2DAHash);
+    RegisterFSCommand(L"GetNum2DARows", GuiFSCommand::GetNum2DARows);
+    RegisterFSCommand(L"Get2DAValue", GuiFSCommand::Get2DAValue);
+    RegisterFSCommand(L"Get2DAValueByColumnName", GuiFSCommand::Get2DAValueByColumnName);
+    RegisterFSCommand(L"Get2DAValueByIndex", GuiFSCommand::Get2DAValueByIndex);
+    RegisterFSCommand(L"Get2DAValueByRowIndexColumnHash", GuiFSCommand::Get2DAValueByRowIndexColumnHash);
+    RegisterFSCommand(L"Get2DAValueByRowIndexColumnName", GuiFSCommand::Get2DAValueByRowIndexColumnName);
+    RegisterFSCommand(L"GetNumM2DARows", GuiFSCommand::GetNum2DARows);
+    RegisterFSCommand(L"GetM2DAValue", GuiFSCommand::GetM2DAValue);
+    RegisterFSCommand(L"GetM2DAValueByIndex", GuiFSCommand::GetM2DAValueByIndex);
+    RegisterFSCommand(L"GetTlkString", GuiFSCommand::GetTlkString);
+    RegisterFSCommand(L"PlayGUISound", GuiFSCommand::PlayGUISound);
+    RegisterFSCommand(L"StopGUISound", GuiFSCommand::StopGUISound);
+    RegisterFSCommand(L"AdvanceFrame", GuiFSCommand::AdvanceFrame);
+    RegisterFSCommand(L"CreateContext", GuiFSCommand::CreateContext);
+    RegisterFSCommand(L"PushContext", GuiFSCommand::PushContext);
+    RegisterFSCommand(L"PopContext", GuiFSCommand::PopContext);
+    RegisterFSCommand(L"ActivateContext", GuiFSCommand::ActivateContext);
+    RegisterFSCommand(L"DeactivateContext", GuiFSCommand::DeactivateContext);
+    RegisterFSCommand(L"EnableGameState", GuiFSCommand::EnableGameState);
+    RegisterFSCommand(L"BlockGameState", GuiFSCommand::BlockGameState);
+    RegisterFSCommand(L"BlockGameStatesByDefault", GuiFSCommand::BlockGameStatesByDefault);
+    RegisterFSCommand(L"EnableGameMessage", GuiFSCommand::EnableGameMessage);
+    RegisterFSCommand(L"BlockGameMessage", GuiFSCommand::BlockGameMessage);
+    RegisterFSCommand(L"BlockGameMessagesByDefault", GuiFSCommand::BlockGameMessagesByDefault);
+    RegisterFSCommand(L"GetGameStateValue_Bool", GetGameStateValue_NoOp);
+    RegisterFSCommand(L"GetGameStateValue_Int", GetGameStateValue_NoOp);
+    RegisterFSCommand(L"GetGameStateValue_Float", GuiFSCommand::GetGameStateValue_Float);
+    RegisterFSCommand(L"GetGameStateValue_Point", GetGameStateValue_NoOp);
+    RegisterFSCommand(L"FormatFloat", GuiFSCommand::FormatFloat);
+    RegisterFSCommand(L"SetCursor", GuiFSCommand::SetCursor);
+    RegisterExternalInterface(L"AddTokenObserver", GuiExternal::AddTokenObserver);
+    RegisterExternalInterface(L"AddTokenObserverWithID", GuiExternal::AddTokenObserverWithID);
+    RegisterExternalInterface(L"GetValue", GuiExternal::GetValue);
+    RegisterExternalInterface(L"GetNumber", GuiExternal::GetNumber);
+    RegisterExternalInterface(L"GetString", GuiExternal::GetString);
+    RegisterExternalInterface(L"ReplaceDesignerTags", GuiExternal::ReplaceDesignerTags);
+    RegisterExternalInterface(L"SendTelemetryInfo", GuiExternal::SendTelemetryInfo);
+    RegisterExternalInterface(L"SendMessage", GuiExternal::SendMessage);
+    RegisterExternalInterface(L"FilterKeyboardInput", GuiExternal::FilterKeyboardInput);
+    RegisterExternalInterface(L"GetCurrentModuleName", GuiExternal::GetCurrentModuleName);
+    RegisterExternalInterface(L"GetMainModuleName", GuiExternal::GetMainModuleName);
+    RegisterExternalInterface(L"AbilityExists", GuiExternal::AbilityExists);
 }
 
 MapWithDescriptor DAT_00c314a4((LocString()));

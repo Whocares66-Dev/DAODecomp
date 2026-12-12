@@ -391,9 +391,9 @@ void __fastcall DADM::ShowDownloadFailedPopup(PRCGUIShared *)
     popup.first.SetStringId(0x61484);
     popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
-    ((ECBase::ECString &)popup.slots[0]).Assign(L"PRCGUIShared.OpenTechnicalHelp");
+    popup.slots[0].Assign(L"PRCGUIShared.OpenTechnicalHelp");
     popup.locs28[1].SetStringId(0x4f76c);
-    ((ECBase::ECString &)popup.slots[1]).Assign(L"GUI.DialogBoxClosed");
+    popup.slots[1].Assign(L"GUI.DialogBoxClosed");
     if (g_clientExoApp != 0)
     {
         GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
@@ -647,10 +647,8 @@ bool PRCGUIShared::HandleMessage(const RetryDownloadOrInstallMessage &message)
             int count = downloads->InlineSize();
             if (message.downloadIndex >= 0 && message.downloadIndex < count)
             {
-                int requestId = (*downloads->At(static_cast<unsigned int>(message.downloadIndex)))
-                                    ->a0d0.Get();
-                int status = (*downloads->At(static_cast<unsigned int>(message.downloadIndex)))
-                                 ->a108.Get();
+                int requestId = (*downloads->At(static_cast<unsigned int>(message.downloadIndex)))->a0d0.Get();
+                int status = (*downloads->At(static_cast<unsigned int>(message.downloadIndex)))->a108.Get();
                 if (requestId != -1)
                 {
                     OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();

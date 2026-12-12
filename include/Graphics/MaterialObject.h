@@ -9,7 +9,6 @@
 #include "Graphics/MaterialTextureDeclaration.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Multithreading/SynchSafePointerList.h"
-#include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
 #include "Math/Matrix4x4f.h"
 #include "ECBase/ECString.h"
@@ -31,7 +30,7 @@ template <> Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture
 // builds the array default with ECDynArray(0) and operator=, 0x005010F0
 // copy-constructs the 16-byte default (0x00933D70).
 template <> Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(ECBase::ECDynArray<Math::VectorUA4f>);
-template <> Map<unsigned int, Math::Float4>::Map(Math::Float4);
+template <> Map<unsigned int, Math::VectorUA4f>::Map(Math::VectorUA4f);
 template <>
 Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::
 operator=(const Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &);
@@ -70,7 +69,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     bool IsValid();                            // 0x004FE920 (the folded get byte 0x10: field10; the
                                                // library's comment names it)
     float *FindFloatParameter(const ECBase::ECString *name);     // 0x004FF250
-    void *FindVector4Parameter(const ECBase::ECString *name);    // 0x004FF2C0
+    Math::VectorUA4f *FindVector4Parameter(const ECBase::ECString *name); // 0x004FF2C0
     bool HasVector4Parameter(const ECBase::ECString *name);      // 0x004FF370
     bool HasVector4ArrayParameter(const ECBase::ECString *name); // 0x004FF3B0
     bool HasFloatParameter(const ECBase::ECString *name);        // 0x004FF3F0
@@ -105,7 +104,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     MaterialSemantic *semantic;                                                      // +0x74
     Map<unsigned int, Multithreading::SynchSafePointer<Texture> > textureDefaults; // +0x78
     Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > vector4ArrayDefaults; // +0x90
-    Map<unsigned int, Math::Float4> vector4Defaults;                               // +0xB0
+    Map<unsigned int, Math::VectorUA4f> vector4Defaults;                           // +0xB0
     Map<unsigned int, float> floatDefaults;                                        // +0xD0
     Map<unsigned int, unsigned int> soundTypeDefaults;                             // +0xE4
     Map<unsigned int, void *> matrixDefaults;                                      // +0xF8

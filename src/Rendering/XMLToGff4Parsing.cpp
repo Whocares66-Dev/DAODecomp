@@ -11,9 +11,7 @@
 #include "WideStringStream.h"
 #include "ECBase/ECString.h"
 #include <istream>
-#include <utility>
 #include <vector>
-namespace XMLParser3000 { class XMLNodeBuilder; }
 
 extern ECBase::ECString g_emptyString;
 
@@ -393,7 +391,3 @@ bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElemen
     *handled = false;
     return true;
 }
-
-// FUNCTION: 0x005B4DF0 std::vector<std::pair<std::basic_string<wchar_t>,std::basic_string<wchar_t>>>::size
-template std::vector<std::pair<std::wstring, std::wstring> >::size_type std::vector<
-    std::pair<std::wstring, std::wstring> >::size() const;

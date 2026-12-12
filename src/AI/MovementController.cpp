@@ -418,8 +418,7 @@ void MovementController::SetDesiredFacing(float *dir)
         v.z = 0.0f;
         desiredFacing.v = Vector3::Normalized(&n, &v)->v;
         float dot = DotPairFacing(&facing, &facing);
-        if (dot <= kMovementFacingEpsilon ||
-            Vector3::AngleBetween((const Vector3 *)&desiredFacing, (const Vector3 *)&facing) > (double)0.999999f)
+        if (dot <= kMovementFacingEpsilon || Vector3::AngleBetween(&desiredFacing, &facing) > (double)0.999999f)
         {
             if (state == 0 && (!visible || animationController->data.animBase->rootMotion.clip == 0))
             {
@@ -866,9 +865,8 @@ bool MovementController::Update(MoveUpdateFrame *p)
     }
     else if (st2 == 4)
     {
-        bool turning =
-            !((const Vector3 *)&desiredFacing)->IsZeroXYZ() &&
-            !(Vector3::AngleBetween((Vector3 *)&p->direction, (Vector3 *)&desiredFacing) < (double)0.999999f);
+        bool turning = !((const Vector3 *)&desiredFacing)->IsZeroXYZ() &&
+                       !(Vector3::AngleBetween(&p->direction, &desiredFacing) < (double)0.999999f);
         if (!turning)
         {
             if (!visible || animationController->data.animBase == 0 ||

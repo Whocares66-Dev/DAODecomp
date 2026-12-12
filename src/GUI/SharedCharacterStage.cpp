@@ -5,7 +5,10 @@
 #include "EC/ChunkManager.h"
 #include "IRoomLayout.h"
 #include "Math/Vector4f.h"
-namespace ECBase { class ECString; }
+namespace ECBase
+{
+class ECString;
+}
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -64,8 +67,7 @@ SharedCharacterStage::~SharedCharacterStage()
     RIMTreeManager *mrm = g_clientExoApp->moduleResourceManager;
     if (mrm->rootTree != 0)
     {
-        ECBase::ECString *key = resRefAttribute.GetValueAddress();
-        RIMTree *node = mrm->FindNode(key);
+        RIMTree *node = mrm->FindNode(*resRefAttribute.GetValueAddress());
         if (node != 0)
         {
             RIMTree *tree = node->parent;
@@ -90,15 +92,14 @@ void SharedCharacterStage::GatherWaypoints()
 }
 
 // FUNCTION: 0x007072E0
-SharedCharacterStage::SharedCharacterStage(ECBase::ECString *name)
-    : CCArea(*name + L".are", 1, -1)
+SharedCharacterStage::SharedCharacterStage(ECBase::ECString *name) : CCArea(*name + L".are", 1, -1)
 {
     sceneActive = 0;
     updateActive = 0;
     RIMTreeManager *mrm = g_clientExoApp->moduleResourceManager;
     if (mrm->rootTree != 0)
     {
-        RIMTree *node = mrm->FindNode(name);
+        RIMTree *node = mrm->FindNode(*name);
         if (node != 0)
         {
             if (!node->AreAllRimsLoaded())

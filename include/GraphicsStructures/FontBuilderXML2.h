@@ -25,10 +25,10 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
     Font *font;
     ECBase::ECDynArray<ECBase::ECString> items;
     bool resultReady;
-    float glyphRects[0x80][4]; // +0x1C, read from the Font element's text, handed to Font::SetGlyphRects
+    float glyphRects[0x80 * 4]; // +0x1C, read from the Font element's text, handed to Font::SetGlyphRects
     wchar_t *characterBuffer;
-    int characterCount;
-    int characterCapacity;
+    unsigned characterCount;
+    unsigned characterCapacity;
     bool insideMeta;
     void *parser;
 };

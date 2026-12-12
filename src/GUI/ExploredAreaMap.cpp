@@ -305,23 +305,6 @@ void ExploredAreaMap::UpdateMapNoteVisible(unsigned int objectId)
     }
 }
 
-// From src/GUI/0x0051C580_Gui_Get2DACellAsString.cpp
-// Candidate for 0x0051C580 Gui_Get2DACellAsString.
-
-// From src/GUI/0x0051F110_ReplaceDesignerTags.cpp
-// CRules embeds an abbreviated C2DASource declaration.
-extern "C" void _ReadWriteBarrier();
-
-extern CRules *g_rules;
-
-ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
-
-// Keep the character-search call out of line while inlining the public
-// accessors below.
-#pragma inline_depth(0)
-
-#pragma inline_depth(8)
-
 // From src/GUI/0x007C9C40_GetFullMapScene.cpp
 // Candidate for 0x007C9C40 GetFullMapScene. Check: python tools/daocheck.py
 // <this file>

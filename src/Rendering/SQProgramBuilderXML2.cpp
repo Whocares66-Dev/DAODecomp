@@ -253,17 +253,8 @@ void Renderer::SQProgramBuilderXML2::ReadProgramId(wchar_t **attrs)
     }
 }
 
-// FUNCTION: 0x004729A0
-template <> int Core::ListQueue<int>::PopBack()
-{
-    if (!this->empty())
-    {
-        int value = this->back();
-        this->pop_back();
-        return value;
-    }
-    return this->defaultValue;
-}
+// FUNCTION: 0x004729A0 Core::ListQueue<int>::PopBack
+template int Core::ListQueue<int>::PopBack();
 
 // From
 // src/Rendering/0x00472A00_Renderer_SQProgramBuilderXML2_SQProgramBuilderXML2.cpp

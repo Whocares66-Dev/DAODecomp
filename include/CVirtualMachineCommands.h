@@ -29,7 +29,7 @@ class __single_inheritance CVirtualMachineCommands : public CVirtualMachineCmdIm
     virtual int ConnectDebugger();
     virtual void DisconnectDebugger();
     virtual void SendToDebugger(void *buffer, int length);
-    virtual int ReceiveFromDebugger(void *buffer, int *length);
+    virtual int ReceiveFromDebugger(char **buffer, int *length);
     virtual void vf64();
     void Register(int index, CommandHandler handler, const char *name); // 0x0064DD40
     CommandHandler *commandTable;                                       // +0xC

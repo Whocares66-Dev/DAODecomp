@@ -282,11 +282,6 @@ MovementAnimController::MovementAnimController(AnimBase *param_1) : data(param_1
 // FUNCTION: 0x00A6A090 MovementAnimController::`scalar deleting destructor'
 
 // From src/Animation/0x00A6A0B0_MovementAnimController_ComputeMoveFlags.cpp
-static __forceinline const Vector3 &InputDirection(const MovementAnimController::Data::InputVector &input)
-{
-    return reinterpret_cast<const Vector3 &>(input);
-}
-
 // FUNCTION: 0x00A6A0B0
 unsigned int MovementAnimController::ComputeMoveFlags(int dt)
 {
@@ -294,8 +289,8 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
     static const float s_backwardSectorMinDegrees = 91.0f;
     static const float s_directBackwardMinDegrees = 179.0f;
     unsigned int flags = 0;
-    float dot = InputDirection(data.input[2]).Dot(InputDirection(data.input[3]));
-    const Vector3 &heading = InputDirection(data.input[3]);
+    float dot = data.input[2].Dot(data.input[3]);
+    const Vector3 &heading = data.input[3];
     if (dot < 1.0f)
     {
         flags = 4;
@@ -310,7 +305,7 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
     {
         if (data.strafing)
         {
-            const Vector3 &motion = InputDirection(data.input[1]);
+            const Vector3 &motion = data.input[1];
             float ang = Vector3::AngleBetween(&motion, &heading);
 
             if (ang < s_forwardSectorMaxDegrees)
@@ -344,8 +339,8 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
         }
         else
         {
-            const Vector3 &direction = InputDirection(data.input[2]);
-            float dot2 = direction.Dot(InputDirection(data.input[1]));
+            const Vector3 &direction = data.input[2];
+            float dot2 = direction.Dot(data.input[1]);
             if (dot2 > 0.0f)
             {
                 flags |= 1;
@@ -693,7 +688,7 @@ __forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, 
                                                   const float &s_straightStartMaxDegrees,
                                                   const float &s_halfTurnStartMinDegrees)
 {
-    float angle = Vector3::AngleBetween(&InputDirection(self->data.input[1]), &InputDirection(self->data.input[3]));
+    float angle = Vector3::AngleBetween<Vector3>(&self->data.input[1], &self->data.input[3]);
     bool odd = (self->data.moveFlags >> 2) & 1;
     bool running = self->IsRunSpeed(self->data.targetSpeed);
     if (s_straightStartMaxDegrees > angle)
@@ -752,7 +747,7 @@ end:
 // FUNCTION: 0x00A6AFF0
 void MovementAnimController::EnterTurnInPlace()
 {
-    float angle = Vector3::AngleBetween(&InputDirection(data.input[2]), &InputDirection(data.input[3]));
+    float angle = Vector3::AngleBetween<Vector3>(&data.input[2], &data.input[3]);
     if (angle > 30.0)
     {
         unsigned int id;

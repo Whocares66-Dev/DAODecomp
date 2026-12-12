@@ -15,8 +15,8 @@ class ServerInfo
     virtual int GetFeslPort() const = 0;
     virtual void SetEnvironment(int value) = 0;
     virtual int GetEnvironment() const = 0;
-    virtual void SetUnk30(const char *value) = 0;
-    virtual const char *GetUnk30() const = 0;
+    virtual void SetClientType(const char *value) = 0;
+    virtual const char *GetClientType() const = 0;
     virtual void SetFeslHostOverride(const char *host, int port) = 0;
     virtual const char *GetFeslHostOverride() const = 0;
     virtual int GetFeslPortOverride() const = 0;

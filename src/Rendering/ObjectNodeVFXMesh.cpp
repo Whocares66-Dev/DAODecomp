@@ -727,15 +727,6 @@ Graphics::MaterialObjectInstance *ObjectNodeMesh::GetMaterialInstance()
     return materialInstance;
 }
 
-static inline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsigned offset, unsigned stride, unsigned number,
-                                 void *buffer)
-{
-    entry.stream = buffer;
-    entry.number = number;
-    entry.byteOffset = offset;
-    entry.stride = stride;
-}
-
 static inline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *driver, ObjectNodeMeshBlueprint *mesh,
                                               ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count,
                                               unsigned primitive, unsigned base, unsigned start,
@@ -803,15 +794,15 @@ bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(Morph *morph, bool highLod, 
         switch (mode)
         {
         case 0:
-            info->ApplyMaterialParams(static_cast<Graphics::IRenderableNode *>(this)->GetMaterialInstance(), false);
+            info->ApplyMaterialParams(GetMaterialInstance(), false);
             if (info->vertexStream != 0 && !highLod)
                 meshBlueprint->ApplyMorphVertices(this, meshBlueprint->indexBuffer, meshBlueprint->vertexBuffer);
             break;
         case 1:
-            info->ApplyMaterialParams(static_cast<Graphics::IRenderableNode *>(this)->GetMaterialInstance(), false);
+            info->ApplyMaterialParams(GetMaterialInstance(), false);
             break;
         case 2:
-            info->ApplyMaterialParams(static_cast<Graphics::IRenderableNode *>(this)->GetMaterialInstance(), true);
+            info->ApplyMaterialParams(GetMaterialInstance(), true);
             if (info->vertexStream != 0 && !highLod)
                 meshBlueprint->ApplyMorphVertices(this, meshBlueprint->indexBuffer, meshBlueprint->vertexBuffer);
             break;
@@ -826,7 +817,6 @@ namespace GraphicsStructures
 bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexElement *vertexDeclaration)
 {
     ObjectNodeMeshBlueprint *mesh = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
-    ObjectNodeMeshBlueprint *batchMesh;
     if (!mesh || !owner || !mesh->boundingShape)
         return false;
     MeshChunk *chunk = mesh->boundingShape;
@@ -837,7 +827,10 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
         ptr1B8 = 0;
     }
     Renderer::VertexStreamEntry stream;
-    SetMeshStream(stream, chunk->vertexByteOffset, chunk->vertexSize, 0, mesh->vertexBuffer);
+    stream.stream = mesh->vertexBuffer;
+    stream.number = 0;
+    stream.stride = chunk->vertexSize;
+    stream.byteOffset = chunk->vertexByteOffset;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams;
     streams.push_back(stream);
     VertexElement *declaration = chunk->vertexElements;
@@ -850,16 +843,12 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
         stream.stride = stride;
         stream.byteOffset = 0;
         streams.push_back(stream);
-        VertexElement *merged = MergeVertexDeclarations(chunk->vertexElements, vertexDeclaration);
-        batchMesh = static_cast<ObjectNodeMeshBlueprint *volatile &>(mesh);
-        declaration = merged;
+        declaration = MergeVertexDeclarations(chunk->vertexElements, vertexDeclaration);
     }
-    else
-        batchMesh = mesh;
     if (drawBatch)
         Graphics::GetSubmitDriver()->DestroyBatch(drawBatch);
-    drawBatch = BuildMeshBatch(driver, batchMesh, streams, chunk->indexCount, chunk->primitiveType, chunk->baseVertex,
-                               chunk->startIndex, declaration, batchMesh->vertexCount);
+    drawBatch = BuildMeshBatch(driver, mesh, streams, chunk->indexCount, chunk->primitiveType, chunk->baseVertex,
+                               chunk->startIndex, declaration, mesh->vertexCount);
     instanceCount = count;
     if (umbraBlock)
         umbraBlock->object->set(7, true);

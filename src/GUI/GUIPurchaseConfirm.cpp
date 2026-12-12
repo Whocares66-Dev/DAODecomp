@@ -42,6 +42,10 @@ Messages::Message *CancelPurchaseMessage::Create()
     return new CancelPurchaseMessage();
 }
 
+// FUNCTION: 0x007246F0 [thunk]:GUI::GUIPurchaseConfirm::`vector deleting destructor'
+// FUNCTION: 0x00724700 [thunk]:GUI::GUIPurchaseConfirm::`vector deleting destructor'
+// FUNCTION: 0x00724710 [thunk]:GUI::GUIPurchaseConfirm::`vector deleting destructor'
+
 // FUNCTION: 0x00724720
 Messages::ClassInfo *ConfirmPurchaseMessage::GetType() const
 {
@@ -104,6 +108,8 @@ Messages::ClassInfo *GUI::GUIPurchaseConfirm::GetClassInfo()
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x007249B0 GUI::GUIPurchaseConfirm::`scalar deleting destructor'
+
 // FUNCTION: 0x007249D0
 void GUI::GUIPurchaseConfirm::OnShow()
 {
@@ -161,15 +167,15 @@ bool GUI::GUIPurchaseConfirm::HandleMessage(const ::CancelPurchaseMessage &)
     return true;
 }
 
+// FUNCTION: 0x00724AF0 MessageRegistry::RegisterHandler<GUI::GUIPurchaseConfirm,ConfirmPurchaseMessage,{GUI::GUIPurchaseConfirm::HandleMessage,0}>
+
+// FUNCTION: 0x00724B70 MessageRegistry::RegisterHandler<GUI::GUIPurchaseConfirm,CancelPurchaseMessage,{GUI::GUIPurchaseConfirm::HandleMessage,0}>
+
 // FUNCTION: 0x00724BF0
 SmartData::SmartObject *GUI::GUIPurchaseConfirm::Clone()
 {
     return new GUIPurchaseConfirm(*this);
 }
-
-// FUNCTION: 0x00724AF0 MessageRegistry::RegisterHandler<GUI::GUIPurchaseConfirm,ConfirmPurchaseMessage,{GUI::GUIPurchaseConfirm::HandleMessage,0}>
-
-// FUNCTION: 0x00724B70 MessageRegistry::RegisterHandler<GUI::GUIPurchaseConfirm,CancelPurchaseMessage,{GUI::GUIPurchaseConfirm::HandleMessage,0}>
 
 // FUNCTION: 0x00724C70
 void GUI::GUIPurchaseConfirm::RegisterMessageHandlers()

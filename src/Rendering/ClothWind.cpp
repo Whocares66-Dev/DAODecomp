@@ -209,7 +209,7 @@ extern unsigned int ClothWindRandomSeed;
 
 } // namespace GraphicsStructures
 // FUNCTION: 0x005865F0
-void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
+void GraphicsStructures::ClothWind::SampleWorldWind(Math::Vector4f *position)
 {
     if (worldWindSampler == 0)
     {
@@ -219,7 +219,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
         {
             return;
         }
-        worldWindSampler = factory->CreateWindProxy(static_cast<float *>(position));
+        worldWindSampler = factory->CreateWindProxy(&position->x);
     }
     worldWindSampler->SetPosition(position);
     Graphics::IWindInstance *state = worldWindSampler->GetWindInstance();
@@ -312,7 +312,7 @@ GraphicsStructures::ClothWind::ClothWind()
 }
 
 // FUNCTION: 0x00586850
-void GraphicsStructures::ClothWind::Update(float dt, const Vector3 *position)
+void GraphicsStructures::ClothWind::Update(float dt, Math::Vector4f *position)
 {
     gustTimer -= dt;
     if (useWorldWindDirection || scaleStrengthByWorldWind || useWorldWindParameters)
@@ -320,7 +320,7 @@ void GraphicsStructures::ClothWind::Update(float dt, const Vector3 *position)
         worldWindTimer -= dt;
         if (worldWindTimer < 0.0f)
         {
-            SampleWorldWind(const_cast<Vector3 *>(position));
+            SampleWorldWind(position);
             worldWindTimer = worldWindSamplePeriod;
         }
     }
