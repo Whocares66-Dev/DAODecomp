@@ -756,15 +756,15 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, const Math::Vector4f *rawPo
             if (entry && entry->grid)
             {
                 Pathfinding::Grid *grid = entry->grid;
-                int column = grid->ColumnOfPoint(&newPosition->x);
-                int row = grid->RowOfPoint(&newPosition->x);
+                int column = grid->ColumnOfPoint(*newPosition);
+                int row = grid->RowOfPoint(*newPosition);
                 int range = static_cast<int>(radius + 1.0) + 1;
                 for (int c = column - range; c <= column + range; ++c)
                 {
                     for (int r = row - range; r <= row + range; ++r)
                     {
                         Math::Vector4f point;
-                        if (ContainsPoint(grid->CellPosition(&point.x, r, c, false, 0)))
+                        if (ContainsPoint(&grid->CellPosition(&point, r, c, false, 0)->x))
                         {
                             grid->AddPlaceableCounter(r, c);
                             stampedGridCells.push_back((static_cast<unsigned int>(r) << 16) | c);

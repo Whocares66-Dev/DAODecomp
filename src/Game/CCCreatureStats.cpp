@@ -1029,10 +1029,11 @@ bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
     if (rec != 0)
     {
         int level = creature->GetLevel();
-        bool levelOk = level >= rec->m178.Get();
+        bool levelOk = level >= rec->prereqLevel.Get();
         bool bVar1 = rec->m168.Get() == 0 || HasAbility(rec->m168.Get(), 0);
         bool bVar2 =
-            rec->m188.Get() == 0 || (double)creature->GetAttributeBase(rec->m188.Get()) >= (double)rec->m198.Get();
+            rec->prereqAttributeId.Get() == 0 ||
+            (double)creature->GetAttributeBase(rec->prereqAttributeId.Get()) >= (double)rec->prereqAttributeValue.Get();
         bool bVar3 = true;
         if (GetAbilityType(ability, 0) == 1)
         {
@@ -1055,7 +1056,7 @@ bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
                     }
                     i = i + 1;
                 } while (i < 4);
-                bVar3 = rec->m1F8.Get() <= iVar7;
+                bVar3 = rec->rank.Get() <= iVar7;
             }
         }
         return levelOk && bVar1 && bVar2 && bVar3;

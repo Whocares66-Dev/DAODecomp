@@ -175,7 +175,7 @@ void *CNetLayerBufferPage::GetBuffer(unsigned char slot)
 {
     if (slot < 0x40)
     {
-        return (void *)((unsigned int)slot * DAT_00B58E08 + (unsigned int)buffers);
+        return buffers + slot * DAT_00B58E08;
     }
     return 0;
 }
@@ -492,10 +492,9 @@ unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, i
                 {
                     peakUsedCount = usedCount;
                 }
-                unsigned int key = *(unsigned int *)&id;
-                if (firstUsedId > (unsigned short)key)
+                if (firstUsedId > id)
                 {
-                    firstUsedId = (unsigned short)key;
+                    firstUsedId = id;
                 }
                 if (pages[pageIndex]->usedSlots == 0x40 && pageIndex == currentPage)
                 {

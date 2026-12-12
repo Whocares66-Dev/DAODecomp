@@ -38,10 +38,10 @@ void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::GetMemoryFootprint(int
 }
 
 // FUNCTION: 0x005B3380
-void *__cdecl GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ConstructNode(
-    void *memory, GraphicsStructures::Object *a, GraphicsStructures::ObjectNodeBlueprint *b)
+GraphicsStructures::ObjectNodeEmitterGroup *GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ConstructNode(
+    void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) ObjectNodeEmitterGroup(a, b);
+    return new (memory) ObjectNodeEmitterGroup(owner, blueprint);
 }
 
 // FUNCTION: 0x005B33E0 GraphicsStructures::ObjectNodeEmitterGroupBlueprint::`scalar deleting destructor'
@@ -69,7 +69,7 @@ void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(Object 
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterGroupBlueprint::Instantiate(
     char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
 {
-    ObjectNodeEmitterGroup *node = static_cast<ObjectNodeEmitterGroup *>(ConstructNode(*cursor, owner, this));
+    ObjectNodeEmitterGroup *node = ConstructNode(*cursor, owner, this);
     *cursor += GetNodeSize();
     node->groupBlueprint = this;
     InitNode(owner, a2, node, a6);

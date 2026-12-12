@@ -6,7 +6,7 @@
 // +0x948/+0x94C.
 #include "CNetLayerIdQueue.h"
 class CNetLayer;
-struct ZStream;
+class ZStream;
 class CNetLayerWindow
 {
   public:
@@ -98,5 +98,7 @@ class CNetLayerWindow
         unsigned char type : 2;
         unsigned char moreQueued : 1;
         unsigned char extendedLength : 1;
+        unsigned char fragmentCount[2]; // +0x8
+        unsigned char payloadLength[2]; // +0xA, low word when extendedLength is set
     };
 };

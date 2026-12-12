@@ -11,23 +11,13 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan.h"
 #include "Math/VectorUA4f.h"
-
-#undef Yield
-#undef FindResource
-
-namespace Multithreading
-{
-unsigned int GetCurrentThreadId();
-
-void Yield();
-
-} // namespace Multithreading
+#include "Resources.h"
 
 extern unsigned int g_streamingThreadId;
 
 template __declspec(noinline) std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
 
-template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
+template void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 typedef Core::ListQueue<ECResMan::ResourceSource *> SourceList;
 typedef ECBase::ECHashMap<ECBase::ECString, SourceList *> SourceTypeMap;
@@ -286,6 +276,12 @@ Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type,
     return resource;
 }
 
+Resource *ECResMan::ResMan::FindResourceInSource(const ECBase::ECString *name, const ECBase::ECString *sourceName,
+                                                 int type, int unused)
+{
+    return 0;
+}
+
 // From src/Resources/0x004C5E40_ECResMan_ResMan_HasResource.cpp
 // FUNCTION: 0x004C5E40
 bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
@@ -414,20 +410,6 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
 }
 
 // FUNCTION: 0x004C6410 ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::erase
-template <>
-__declspec(noalias) ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::Cursor ECBase::ECHashMap<
-    ECBase::ECString, ECResMan::RimEntry>::erase(Cursor *where)
-{
-    Cursor next;
-    if (where->second)
-    {
-        where->second = false;
-        next.first = this->erase(where->first);
-        if (next.first != end())
-            next.second = true;
-    }
-    return next;
-}
 
 // FUNCTION: 0x004C6490
 bool ECResMan::ResMan::SweepClosedSources(bool flag)
@@ -655,23 +637,6 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
         mutex->Unlock();
     }
     return result;
-}
-
-template <>
-inline __declspec(noinline) ECBase::ECList<ECResMan::ResourceSource *>::Cursor ECBase::ECList<
-    ECResMan::ResourceSource *>::Insert(ECResMan::ResourceSource *const &value, const Cursor &position)
-{
-    Cursor inserted;
-    if (position.second)
-        inserted.first = this->insert(position.first, value);
-    else
-    {
-        this->push_back(value);
-        inserted.first = this->end();
-        --inserted.first;
-    }
-    inserted.second = true;
-    return inserted;
 }
 
 // FUNCTION: 0x004C7C50

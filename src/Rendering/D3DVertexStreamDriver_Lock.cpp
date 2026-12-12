@@ -4,6 +4,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DStateCache.h"
+#include "D3DDriver/LockFlags.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
@@ -11,6 +12,7 @@
 #include "Console/ConsoleString.h"
 #include "ECBase/ECString.h"
 #include "Graphics/MemoryFootprintTally.h"
+#include "DefaultSetOps.h"
 #include <string.h>
 
 // FUNCTION: 0x0086FED0
@@ -27,7 +29,7 @@ void D3DDriver::D3DVertexStreamDriver::OnDeviceReset(IDirect3DDevice9 *device)
             vb->Lock(0, 0, &data, 0);
             memcpy(data, shadowCopy, bufferSize);
             vb->Unlock();
-            t.flag = false;
+            lockState.shadowCopyStale = false;
         }
         vertexBuffer = vb;
     }
@@ -61,7 +63,7 @@ void D3DDriver::D3DIndexStreamDriver::OnDeviceReset(IDirect3DDevice9 *target)
             ib->Lock(0, 0, &data, 0);
             memcpy(data, shadowCopy, length);
             ib->Unlock();
-            t.flag = false;
+            lockState.shadowCopyStale = false;
         }
         indexBuffer = ib;
     }
@@ -73,19 +75,11 @@ void *D3DDriver::D3DVertexStreamDriver::Lock(unsigned offset, unsigned size, uns
     if (locked == true)
         return 0;
     locked = true;
-    t.flag = true;
-    unsigned m = flags & 1;
-    m += m;
-    m = (m | (flags & 0xc)) * 16;
-    m |= flags & 0x10;
-    m *= 4;
-    m |= flags & 0x20;
-    m *= 8;
-    m |= flags & 2;
-    m *= 8;
+    lockState.shadowCopyStale = true;
+    DWORD mapped = ToLockFlags(flags);
     IDirect3DVertexBuffer9 *vb = vertexBuffer;
     void *data;
-    vb->Lock(offset, size, &data, m);
+    vb->Lock(offset, size, &data, mapped);
     return data;
 }
 
@@ -104,13 +98,9 @@ void D3DDriver::D3DVertexStreamDriver::Unlock()
 void *D3DDriver::D3DIndexStreamDriver::Lock(unsigned int offset, unsigned int size, unsigned int flags)
 {
     locked = true;
-    t.flag = true;
+    lockState.shadowCopyStale = true;
     IDirect3DIndexBuffer9 *buffer = indexBuffer;
-    unsigned int a = (flags & 1) * 2;
-    a = (a | (flags & 0xc)) * 16;
-    a = (a | (flags & 0x10)) * 4;
-    a = (a | (flags & 0x20)) * 8;
-    unsigned int mapped = (a | (flags & 2)) * 8;
+    DWORD mapped = ToLockFlags(flags);
     void *data;
     buffer->Lock(offset, size, &data, mapped);
     return data;
@@ -129,16 +119,16 @@ void D3DDriver::D3DIndexStreamDriver::Unlock()
 
 // FUNCTION: 0x00870150
 bool D3DDriver::D3DVertexStreamDriver::BindStream(D3DStateCache *cache, unsigned int stream, int offset, int stride,
-                                                  unsigned int flags, bool force)
+                                                  unsigned int instances, bool force)
 {
     int mode = frequencyMode;
     if (mode == 1 || (force && mode == 0))
     {
-        cache->SetStreamSourceFreq(stream, flags | 0x40000000, false);
+        cache->SetStreamSourceFreq(stream, instances | D3DSTREAMSOURCE_INDEXEDDATA, false);
     }
     else if (mode == 2)
     {
-        cache->SetStreamSourceFreq(stream, 0x80000001, false);
+        cache->SetStreamSourceFreq(stream, D3DSTREAMSOURCE_INSTANCEDATA | 1, false);
     }
     else if (mode == 0)
     {
@@ -201,25 +191,25 @@ ECBase::ECString *Console::ConsoleString::GetText()
 // FUNCTION: 0x00870320 [thunk]:D3DDriver::D3DVertexStreamDriver::`vector deleting destructor'
 // FUNCTION: 0x00870330
 D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *vb, unsigned int size,
-                                                        unsigned int usage, const void *init, int p5, bool p6, bool p7,
-                                                        D3DGraphicsDriver *drv)
-    : D3DVertexStream(size), D3DResetable(drv)
+                                                        unsigned int usage, const void *initial, int frequency,
+                                                        bool instanceData, bool indexedData, D3DGraphicsDriver *driver)
+    : D3DVertexStream(size), D3DResetable(driver)
 {
     locked = false;
     vertexBuffer = vb;
     this->usage = usage;
     frequencyMode = 0;
-    streamFrequency = p5;
-    if (p6 == true)
+    streamFrequency = frequency;
+    if (instanceData == true)
         frequencyMode = 2;
-    else if (p7 == true)
+    else if (indexedData == true)
         frequencyMode = 1;
     char *dst = static_cast<char *>(::operator new(size));
     shadowCopy = dst;
-    if (init != 0)
+    if (initial != 0)
     {
-        memcpy(dst, init, size);
-        t.flag = false;
+        memcpy(dst, initial, size);
+        lockState.shadowCopyStale = false;
     }
     else
     {
@@ -228,16 +218,12 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *
     pad3C = 0;
     pad40 = 0;
     pad44 = 0;
-    unk4 = 9;
+    streamFlags = 9;
 }
 
 // FUNCTION: 0x00870440 D3DDriver::D3DVertexStreamDriver::`scalar deleting destructor'
 // FUNCTION: 0x00870460 std::_Tree<std::_Tset_traits<unsigned int,std::less<unsigned int>,std::allocator<unsigned int>,1> >::find
-// FUNCTION: 0x008704D0
-template <> bool DefaultSet<unsigned int>::Contains(const unsigned int *key)
-{
-    return set.find(*key) != set.end();
-}
+// FUNCTION: 0x008704D0 DefaultSet<unsigned int>::Contains
 
 // FUNCTION: 0x00870510 std::_Tree<std::_Tset_traits<unsigned int,std::less<unsigned int>,std::allocator<unsigned int>,1> >::_Insert
 // FUNCTION: 0x00870710 std::_Tree<std::_Tset_traits<unsigned int,std::less<unsigned int>,std::allocator<unsigned int>,1> >::insert

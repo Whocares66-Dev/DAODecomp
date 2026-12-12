@@ -25,12 +25,12 @@ class Pathfinder
                            Path **pathSearchHolder);                   // 0x00A4BA70
     bool IsObtuseTurn(int x1, int y1, int x2, int y2, int x3, int y3); // 0x00A4BAA0
     int IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3);  // 0x00A4C140
-    int IsObtuseTurn(float *a, float *b, float *c);                    // 0x00A4BB00
-    bool CanWalkStraight(const float *from, const float *to, char flagA,
-                         char ignoreCounter);                        // 0x00A4BB80
-    float Distance2D(Vector3 *a, Vector3 *b);                            // 0x00A4BF00
-    int IsFartherThan2D(Vector3 *a, Vector3 *b, float r);                // 0x00A4C020
-    float OctileDistance2D(Vector3 *a, Vector3 *b);                      // 0x00A4C090
+    int IsObtuseTurn(const Vector3 *a, const Vector3 *b, const Vector3 *c); // 0x00A4BB00
+    bool CanWalkStraight(const Math::Vector4f &from, const Math::Vector4f &to, char flagA,
+                         char ignoreCounter);                         // 0x00A4BB80
+    float Distance2D(const Vector3 *a, const Vector3 *b);             // 0x00A4BF00
+    int IsFartherThan2D(const Vector3 *a, const Vector3 *b, float r); // 0x00A4C020
+    float OctileDistance2D(const Vector3 *a, const Vector3 *b);       // 0x00A4C090
     int Collapse(Path *path, int first, int last);                   // 0x00A4C2A0
     bool IsSmoothingDone(Path *pathSearch, Path **pathSearchHolder); // 0x00A4C4A0
     bool NeedsSmoothing(Path *state, Path **holder);                 // 0x00A4C520

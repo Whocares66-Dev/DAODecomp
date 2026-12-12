@@ -473,6 +473,8 @@ void Graphics::ISceneInstance::UpdatePhysics()
     }
 }
 
+// FUNCTION: 0x00538910 std::_Adjust_heap<Graphics::IRenderable * *,int,Graphics::IRenderable *,bool (__cdecl*)(Graphics::IRenderable *,Graphics::IRenderable *)>
+
 // From src/Rendering/0x005389B0_Graphics_SetFogOverride.cpp
 // FUNCTION: 0x005389B0
 void Graphics::SetFogOverride(const FogOverride *fog_or_null)
@@ -488,6 +490,8 @@ void Graphics::SetFogOverride(const FogOverride *fog_or_null)
     g_fogOverrideCap = fog_or_null->cap;
     g_fogOverrideZenith = fog_or_null->zenith;
 }
+
+// FUNCTION: 0x00538A40 std::_Make_heap<Graphics::IRenderable * *,int,Graphics::IRenderable *,bool (__cdecl*)(Graphics::IRenderable *,Graphics::IRenderable *)>
 
 // FUNCTION: 0x00538C00
 void Graphics::ISceneInstance::DetachAllObjects()
@@ -844,7 +848,8 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
     unsigned int count = pendingObjects.InlineSize();
     if (count != 0)
     {
-        std::sort(pendingObjects.begin()._Myptr, pendingObjects.end()._Myptr, CompareRenderablesByZDescending);
+        std::sort(std::_Checked_base(pendingObjects.begin()), std::_Checked_base(pendingObjects.end()),
+                  CompareRenderablesByZDescending);
 
         IRenderable *const *renderables = pendingObjects.GetData();
         for (unsigned int i = 0; i < count; ++i)

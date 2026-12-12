@@ -14,6 +14,7 @@ namespace Graphics { class Batch; }
 
 namespace Graphics
 {
+class MemoryFootprintTally;
 class MaterialParameterBlock;
 class MaterialArtParameter;
 class MaterialParam;
@@ -46,12 +47,13 @@ class MaterialPass : public IMemoryFootprint
     virtual void ApplyParameter(MaterialParam *binding, MaterialParameterBlock *block); // 0x00503D40
     virtual bool vf1C();
 
+    bool IsValid();                                                      // 0x00503970
     Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef(); // 0x00503950
     DeviceStatePair *FindStateBlockEntry(int state);                                // 0x00503B50
     void SetStateOverride(void *);                                       // 0x005060B0
     VertexStreamMask *GetVertexStreamMask();                             // 0x00503960
     bool HasVertexStream(int usage);                                     // 0x005039A0
-    void VisitShaders(void *visitor);                                    // 0x00503B70
+    void VisitShaders(MemoryFootprintTally *tally);                      // 0x00503B70
     VertexShader *GetVertexShaderHandle();                                // 0x00503BB0
     PixelShader *GetPixelShaderHandle();                                  // 0x00503BC0
     void ResolveParameters();                                            // 0x00505150
@@ -64,11 +66,10 @@ class MaterialPass : public IMemoryFootprint
     bool LoadVertexShader();                          // 0x00506110
     bool LoadPixelShader();                           // 0x00506200
 
-    // what the material builder calls (MaterialPassTemp::BuildPass 0x0050AF10,
-    // MaterialTechniqueTemp::Build 0x0050BC10)
+    // Called by MaterialPassTemp::BuildPass at 0x0050AF10.
     MaterialPass();                                                 // the builder allocates 0x114 bytes for it
-    void *SetVertexShaderName(const ECBase::ECString &name);            // 0x00503980
-    void *SetPixelShaderName(const ECBase::ECString &name);             // 0x00503990
+    void SetVertexShaderName(const ECBase::ECString &name);         // 0x00503980
+    void SetPixelShaderName(const ECBase::ECString &name);          // 0x00503990
     void LoadStateBlock(const ECBase::ECString &name);                  // 0x005062F0
     void SetRequiredStreams(ECBase::ECDynArray<ECBase::ECString> *streams);                         // 0x00503D80
     void AddParameter(MaterialArtParameter *parameter);             // 0x00504D80

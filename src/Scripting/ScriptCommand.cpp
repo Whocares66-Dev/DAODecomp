@@ -4452,8 +4452,8 @@ int ScriptCommand::SETPOSITION(int, int)
                 if (controlled != 0)
                 {
                     Math::Vector4f diff;
-                    _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&pos.x), _mm_load_ps(&controlled->position.x)));
-                    if (Vector3::LengthSquared2D(&diff.x) < 0.01f)
+                    diff.v = _mm_sub_ps(pos.v, controlled->position.v);
+                    if (Vector3::LengthSquared2D(&diff) < 0.01f)
                         c->PlaceInPartyFormation(controlled, &pos);
                 }
             }
@@ -9715,7 +9715,7 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
     {
         int t = ev->type;
         if (t == 0x21 || t == 0x22)
-            b = ev->GetIntegerAt(0);
+            b = ev->GetAttachedEffect(0);
     }
 done:
     int r = g_pVirtualMachine->StackPushEngineStructure(3, b);
@@ -9761,7 +9761,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
     }
     if (ev != 0 && (ev->type == 0x21 || ev->type == 0x22))
     {
-        CGameEffect *e = ev->GetIntegerAt(0);
+        CGameEffect *e = ev->GetAttachedEffect(0);
         if (e != 0)
             e->SetInvalidWord(flag == 0);
     }
@@ -17302,7 +17302,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                             if ((!filter || ((it.handle ? it.handle->Current() : 0))->baseItemRow == filter) &&
                                 (!tag.size() || ((it.handle ? it.handle->Current() : 0))->tagText == tag))
                             {
-                                unsigned int id = it.handle ? it.handle->CurrentId() : -1;
+                                unsigned int id = it.CurrentId();
                                 items.push_back(id);
                             }
                         }
@@ -17328,7 +17328,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                                 if ((!filter || ((it.handle ? it.handle->Current() : 0))->baseItemRow == filter) &&
                                     (!tag.size() || ((it.handle ? it.handle->Current() : 0))->tagText == tag))
                                 {
-                                    unsigned int id = it.handle ? it.handle->CurrentId() : -1;
+                                    unsigned int id = it.CurrentId();
                                     items.push_back(id);
                                 }
                             }
@@ -17348,7 +17348,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                                 if ((!filter || ((it.handle ? it.handle->Current() : 0))->baseItemRow == filter) &&
                                     (!tag.size() || ((it.handle ? it.handle->Current() : 0))->tagText == tag))
                                 {
-                                    unsigned int id = it.handle ? it.handle->CurrentId() : -1;
+                                    unsigned int id = it.CurrentId();
                                     items.push_back(id);
                                 }
                             }
@@ -17372,7 +17372,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     if ((it.handle ? it.handle->Current() : 0) &&
                         (!tag.size() || ((it.handle ? it.handle->Current() : 0))->tagText == tag))
                     {
-                        unsigned int id = it.handle ? it.handle->CurrentId() : -1;
+                        unsigned int id = it.CurrentId();
                         items.push_back(id);
                     }
                     if (it.handle)
@@ -17393,7 +17393,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     if ((it.handle ? it.handle->Current() : 0) &&
                         (!tag.size() || ((it.handle ? it.handle->Current() : 0))->tagText == tag))
                     {
-                        unsigned int id = it.handle ? it.handle->CurrentId() : -1;
+                        unsigned int id = it.CurrentId();
                         items.push_back(id);
                     }
                     if (it.handle)

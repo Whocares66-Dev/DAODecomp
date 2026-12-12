@@ -665,7 +665,7 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
                 staticPhysics.GetListReaderById(&ref.list, Gff4::FieldId::EnvStatPhysData);
                 unsigned int offset = ref.list.offset;
                 if (ref.list.data != 0 && offset != 0xffffffffu)
-                    data = ref.list.data + offset + sizeof(unsigned int);
+                    data = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(ref.list.data, offset);
                 this->LoadStaticPhysics(data, false);
             }
         }
@@ -1773,6 +1773,8 @@ inline Physics::PhysicsActor *Physics::PhysicsObject::FindActorBySimulatableNode
     ISimulatableNode *found = owner->FindSimulatableNodeByName(name);
     return found->GetPhysicsActor();
 }
+
+// FUNCTION: 0x0082B970 Physics::PhysicsObject::`scalar deleting destructor'
 
 // FUNCTION: 0x0082B990
 bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)

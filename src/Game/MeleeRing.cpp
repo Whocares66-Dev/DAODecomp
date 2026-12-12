@@ -195,7 +195,7 @@ bool MeleeRing::RunFree(int start, unsigned int span, unsigned int id, bool near
 bool MeleeRing::PointFits(Math::Vector4f *point, int areaId, float radius)
 {
     Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
-    point->z = world->GetCellHeight(areaId, &point->x);
+    point->z = world->GetCellHeight(areaId, *point);
     Math::Vector4f diff;
     Math::Vector4f dir;
     diff.v = _mm_sub_ps(point->v, centre.v);

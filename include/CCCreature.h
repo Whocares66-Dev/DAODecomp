@@ -328,7 +328,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void EnterCombat();                                           // 0x006ABA40
     unsigned char Equip(CCItem *item, int slot, int weaponSet);   // 0x006BC7F0
     bool EventStringHasPlayHit(AnimEvent *event);                      // 0x0069E720
-    Vector3 *EyesLocal(Vector3 *out);                             // 0x006A1BF0
+    Math::Vector4f *EyesLocal(Math::Vector4f *out);                    // 0x006A1BF0
     void FillCastRecordFromEffect(CDataArrays *effect);           // 0x006A3B90
     CCItem *FindAbilityItem(int abilityId, ECBase::ECString *tag,
                           bool allowAny);                      // 0x006A6400
@@ -356,9 +356,9 @@ class CCCreature : public CCObject, public ItemPossessor
                                                 // interaction.repeat as passed, no normalising)
     unsigned int ForScript_IsConjuring();       // 0x0073C7B0
     bool ForScript_IsHumanoid();                // 0x006A25A0
-    void ForScript_LoadItemsFromTemplate(void *resref,
-                                         bool param_2); // 0x006C1E30: LOADITEMSFROMTEMPLATE pushes setne cl
-                                                        // unextended (0x0065D964); the body tests the low byte
+    void ForScript_LoadItemsFromTemplate(const ECBase::ECString *resref,
+                                         bool destroyInventory); // 0x006C1E30: LOADITEMSFROMTEMPLATE pushes setne cl
+                                                                 // unextended (0x0065D964); the body tests the low byte
     void ForScript_RemoveItemProperty(CCItem *self,
                                       unsigned int propertyId);   // 0x006B3540
     void ForScript_SetClassRank(int classId, unsigned int rank);  // 0x006B6120

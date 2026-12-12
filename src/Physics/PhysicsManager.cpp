@@ -21,6 +21,7 @@
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include "Physics/MemoryStream.h"
+#include "Physics/MemoryWriteStream.h"
 #include "Physics/PhysicsAllocator.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsScene.h"
@@ -264,7 +265,7 @@ NxConvexMesh *Physics::PhysicsManager::CreateConvexMesh(MemoryStream *stream)
 // FUNCTION: 0x00818E20
 NxClothMesh *Physics::PhysicsManager::CreateClothMesh(MemoryStream *streamHolder)
 {
-    NxStream *s = streamHolder->buffer.p;
+    NxStream *s = streamHolder->buffer;
     return sdk->createClothMesh(*s);
 }
 
@@ -458,7 +459,7 @@ bool Physics::PhysicsManager::CookTriangleMesh(MeshShapePrototype *proto, Memory
     int axis = proto->heightFieldVerticalAxis;
     d.heightFieldVerticalAxis = Physics::ToNxHeightFieldAxis(&axis);
     d.heightFieldVerticalExtent = proto->heightFieldVerticalExtent;
-    NxStream *stream = owner->buffer.p;
+    NxStream *stream = owner->buffer;
     if (NxCookTriangleMesh(d, *stream))
         return true;
     return false;
@@ -475,7 +476,7 @@ bool Physics::PhysicsManager::CookConvexMesh(ConvexShapePrototype *proto, Memory
     d.points = proto->points;
     d.triangles = proto->triangles;
     d.flags = proto->convexFlags;
-    NxStream *stream = owner->buffer.p;
+    NxStream *stream = owner->buffer;
     if (NxCookConvexMesh(d, *stream))
         return true;
     return false;
@@ -497,7 +498,7 @@ bool Physics::PhysicsManager::CookClothMesh(ClothMeshPrototype *s, MemoryStream 
     d.vertexMasses = s->vertexMasses;
     d.vertexFlags = s->vertexFlags;
     d.weldingDistance = s->weldingDistance;
-    NxStream *stream = owner->buffer.p;
+    NxStream *stream = owner->buffer;
     if (NxCookClothMesh(d, *stream))
         return true;
     return false;

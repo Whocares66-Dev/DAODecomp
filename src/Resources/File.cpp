@@ -194,7 +194,7 @@ unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
 } // namespace Gff4
 
 // FUNCTION: 0x004D9450
-Gff4::Block::Block(File *file, TypeWord typeWord, char *data, unsigned int size, void *buffer)
+Gff4::Block::Block(File *file, TypeWord typeWord, char *data, unsigned int size, char *buffer)
 {
     this->file = file;
     this->typeWord = typeWord.value;
@@ -701,8 +701,8 @@ Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int cou
         }
     }
 
-    void *buffer = ECMemory::AllocateSwapped(poolId, total);
-    char *blockData = static_cast<char *>(buffer) + padded;
+    char *buffer = static_cast<char *>(ECMemory::AllocateSwapped(poolId, total));
+    char *blockData = buffer + padded;
     memset(buffer, 0xff, total);
 
     Block *block = new Block(this, typeWord, blockData, size, buffer);
@@ -1103,10 +1103,9 @@ void Gff4::Block::Clear()
 }
 
 // FUNCTION: 0x004DC530
-bool Gff4::Block::SetChild(unsigned int offset, void *value)
+bool Gff4::Block::SetChild(unsigned int offset, Block *child)
 {
     typedef Map<unsigned int, Block *> ChildMap;
-    Block *child = static_cast<Block *>(value);
     if (child && !children)
         children = new ChildMap(0);
 
@@ -1200,7 +1199,7 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
 {
     char *oldData = data;
     unsigned int oldSize = size;
-    char *oldBuffer = static_cast<char *>(buffer);
+    char *oldBuffer = buffer;
     if (oldSize != newSize || oldData - oldBuffer != prefix || reinterpret_cast<size_t>(oldBuffer) % alignment != 0)
     {
         int pool;
@@ -1376,8 +1375,8 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
                 ++pool;
             }
         }
-        void *buffer = ECMemory::AllocateSwapped(pool, total);
-        char *data = static_cast<char *>(buffer) + padded;
+        char *buffer = static_cast<char *>(ECMemory::AllocateSwapped(pool, total));
+        char *data = buffer + padded;
         memset(buffer, 0xff, total);
         Block *converted = new Block(this, target, data, size, buffer);
         if (isList)
@@ -1650,8 +1649,8 @@ bool Gff4::File::ReadBlockFromImage(const char *source, unsigned int limit, unsi
             {
                 poolId = 0;
             }
-            void *base = ECMemory::AllocateSwapped(poolId, total);
-            char *data = static_cast<char *>(base) + padding;
+            char *base = static_cast<char *>(ECMemory::AllocateSwapped(poolId, total));
+            char *data = base + padding;
             memset(base, 0xff, total);
             memcpy(data, image + pos, copySize);
             block = new Block(this, tw, data, copySize, base);

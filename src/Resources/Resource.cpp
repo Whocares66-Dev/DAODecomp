@@ -9,18 +9,9 @@
 #include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/RIMSource.h"
-#include "WStringMap.h"
+#include "Resources.h"
 #include <string.h>
-#undef Yield
 #include <wchar.h>
-
-namespace Multithreading
-{
-void Yield();
-
-unsigned int GetCurrentThreadId();
-
-} // namespace Multithreading
 
 extern unsigned int g_streamingThreadId;
 
@@ -42,7 +33,7 @@ Resource::Resource()
 // FUNCTION: 0x004BE8D0
 void Resource::AddReference()
 {
-    referenceCount += 1;
+    ++referenceCount;
 }
 
 // FUNCTION: 0x004BE8E0
@@ -69,8 +60,8 @@ void Resource::ReadOnFirstUse()
     if (source->Decrypt(bytes, fileSize))
     {
         ECBase::ECString ext = ECResMan::GetFileExtension(&name);
-        EC::PureResourceHelper *proc = FindProcessor(&ext);
-        if (proc == 0)
+        EC::PureResourceHelper *proc = FindProcessor(ext);
+        if (!proc)
         {
             state = 2;
         }
@@ -84,8 +75,7 @@ void Resource::ReadOnFirstUse()
                 {
                     if (!borrowed)
                     {
-                        void *old = bytes;
-                        ::operator delete(old);
+                        delete[] bytes;
                     }
                     bytes = static_cast<unsigned char *>(processedBytes);
                 }
@@ -144,13 +134,13 @@ Resource::~Resource()
     {
         if (bytes != 0)
         {
-            ::operator delete(bytes);
+            delete[] bytes;
             bytes = 0;
         }
     }
     else if (state == 2 && bytes != 0)
     {
-        EC::PureResourceHelper *proc = FindProcessor(&ECResMan::GetFileExtension(&name));
+        EC::PureResourceHelper *proc = FindProcessor(ECResMan::GetFileExtension(&name));
         if (proc != 0)
         {
             proc->FreeResource(bytes, length, this);
@@ -242,7 +232,7 @@ void Resource::StartLoad(int a, Multithreading::Task * b, bool wait)
         }
         else
         {
-            Resource *other = ECResMan::Manager()->ReturnZero_16(this, &src->name, a, 0);
+            Resource *other = ECResMan::Manager()->FindResourceInSource(&name, &src->name, a, 0);
             if (other != this && other != 0)
             {
                 int r = other->UpdateLoadState();
@@ -256,11 +246,10 @@ void Resource::StartLoad(int a, Multithreading::Task * b, bool wait)
                 r = other->UpdateLoadState();
                 if (r == 2)
                 {
-                    unsigned char *dst = static_cast<unsigned char *>(::operator new(other->length));
-                    bytes = dst;
-                    if (dst != 0)
+                    bytes = new unsigned char[other->length];
+                    if (bytes != 0)
                     {
-                        memcpy(dst, other->bytes, other->length);
+                        memcpy(bytes, other->bytes, other->length);
                         state = 2;
                         return;
                     }
@@ -290,7 +279,6 @@ bool Resource::FreeWhenUnused()
                     r = request;
                     r->mutex.Unlock();
                     request = 0;
-                    (void)st;
                 }
                 else
                 {
@@ -305,9 +293,8 @@ bool Resource::FreeWhenUnused()
             {
                 if (bytes != 0)
                 {
-                    EC::PureResourceHelper *p;
                     ECBase::ECString ext = ECResMan::GetFileExtension(&name);
-                    p = Resource::FindProcessor(&ext);
+                    EC::PureResourceHelper *p = FindProcessor(ext);
                     if (p != 0 && read)
                     {
                         p->FreeResource(bytes, length, this);
@@ -351,7 +338,7 @@ bool Resource::ReplaceBuffer(unsigned int length, unsigned int fileSize, unsigne
             this->fileSize = fileSize;
             this->length = length;
             markedForRemoval = 0;
-            ::operator delete(bytes);
+            delete[] bytes;
             bytes = newBytes;
             if (newBytes != 0)
             {
@@ -375,7 +362,7 @@ void Resource::DropReference()
 {
     if (referenceCount > 0)
     {
-        referenceCount = referenceCount - 1;
+        --referenceCount;
     }
     if (referenceCount == 0)
     {

@@ -135,7 +135,8 @@ ECResMan::NameList::~NameList()
 {
 }
 
-// 0x004DFE00 is std::list<ECBase::ECString>::push_front (52 bytes; DAOAddressLibrary mislabels it push_back).
+// FUNCTION: 0x004DFDB0 std::list<ECBase::ECString>::_Splice
+
 // FUNCTION: 0x004DFE00 std::list<ECBase::ECString>::push_front
 
 // FUNCTION: 0x004DFEC0
@@ -147,7 +148,7 @@ template <> inline __declspec(noinline) void std::list<ECBase::ECString>::merge(
         iterator _First2 = _Right.begin(), _Last2 = _Right.end();
         while (_First1 != _Last1 && _First2 != _Last2)
         {
-            if (static_cast<const ECBase::PoolString &>(*_First2) < static_cast<const ECBase::PoolString &>(*_First1))
+            if (std::less<ECBase::ECString>()(*_First2, *_First1))
             {
                 iterator _Mid2 = _First2;
                 _Splice(_First1, _Right, _First2, ++_Mid2, 1);
@@ -166,6 +167,8 @@ template <> inline __declspec(noinline) void std::list<ECBase::ECString>::merge(
 }
 
 // FUNCTION: 0x004E0050 stdext::_Hash<ECHashParams,int>::insert
+// FUNCTION: 0x004E04D0 stdext::_Hash<stdext::_Hmap_traits<int,TwoDimArrayCache::Entry*> >::erase(std::list<std::pair<int const, TwoDimArrayCache::Entry *>, std::allocator<std::pair<int const, TwoDimArrayCache::Entry *> > >::_Iterator<1>, std::list<std::pair<int const, TwoDimArrayCache::Entry *>, std::allocator<std::pair<int const, TwoDimArrayCache::Entry *> > >::_Iterator<1>)
+
 // FUNCTION: 0x004E0590
 C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
 {

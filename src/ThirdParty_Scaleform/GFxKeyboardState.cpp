@@ -147,9 +147,9 @@ void GFxKeyboardState::UpdateListeners(short code, UByte ascii, UInt32 wcharCode
 // FUNCTION: 0x009B3F90
 void GFxKeyboardState::CleanupListeners()
 {
-    for (SPInt i = (SPInt)Listeners.size() - 1; i >= 0; --i)
+    for (SPInt i = SPInt(Listeners.size()) - 1; i >= 0; --i)
     {
-        if (Listeners[i] == (IListener *)0)
+        if (Listeners[i] == 0)
             Listeners.remove(i);
     }
 }

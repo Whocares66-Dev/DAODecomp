@@ -82,7 +82,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCookedData(Physics::Memo
         switch (shapeType)
         {
         case 4:
-            static_cast<Physics::MeshShapePrototype *>(shape)->SetMesh((const void *)cookedStream);
+            static_cast<Physics::ConvexShapePrototype *>(shape)->SetMesh(cookedStream);
             return;
         case 5:
             static_cast<Physics::MeshShapePrototype *>(shape)->SetMesh(cookedStream);

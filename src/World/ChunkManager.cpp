@@ -473,7 +473,7 @@ void EC::ChunkManager::LoadTrees()
     {
         sunOk = static_cast<Renderer::LightManagerDefault *>(mgr)->GetSun(&sun[0], diffuseColor, figure, &sunFlag);
     }
-    __declspec(align(16)) Math::VectorUA4f light;
+    Math::VectorUA4f light;
     if (sunOk)
     {
         light.Set(-sun[0], -sun[1], -sun[2], 1.0f);
@@ -483,7 +483,7 @@ void EC::ChunkManager::LoadTrees()
         light.Set(0.5773502f, 0.5773502f, 0.5773502f, 0.0f);
     }
     SpeedTree::SetLightDirection(&light.x);
-    __declspec(align(16)) Math::VectorUA4f diffuse(diffuseColor[0], diffuseColor[1], diffuseColor[2], diffuseColor[3]);
+    Math::VectorUA4f diffuse(diffuseColor[0], diffuseColor[1], diffuseColor[2], diffuseColor[3]);
     SpeedTree::LightDiffuse.Math::VectorUA4f::VectorUA4f(&diffuse);
 }
 

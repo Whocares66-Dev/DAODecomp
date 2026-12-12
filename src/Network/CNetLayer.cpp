@@ -289,7 +289,7 @@ int CNetLayer::Initialize(CClientExoApp *owner)
 }
 
 // FUNCTION: 0x00A330A0
-int CNetLayer::ReceiveDatagram(int kind, int socket, int unused, int consume)
+int CNetLayer::ReceiveDatagram(int kind, unsigned int socket, int unused, int consume)
 {
     if (initialized == 1)
         return internal->ReceiveDatagram(kind, socket, unused, consume);
@@ -415,7 +415,7 @@ deliver:
 }
 
 // FUNCTION: 0x00A33370
-int CNetLayer::QueueFrame(int connection, int channel, void *frame, unsigned int length, int flags)
+int CNetLayer::QueueFrame(int connection, int channel, const void *frame, unsigned int length, int flags)
 {
     if (length == 0)
         return 0;
@@ -435,7 +435,7 @@ int CNetLayer::QueueFrame(int connection, int channel, void *frame, unsigned int
 }
 
 // FUNCTION: 0x00A33420
-int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, unsigned int flags)
+int CNetLayer::QueueOutgoingMessage(int target, const void *data, unsigned int size, unsigned int flags)
 {
     unsigned int i = 0;
     do
@@ -530,7 +530,7 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
                 }
                 if (chunk > 0)
                 {
-                    memcpy(frame + len, (unsigned char *)data + (size - remaining), chunk);
+                    memcpy(frame + len, static_cast<const unsigned char *>(data) + (size - remaining), chunk);
                 }
                 len += chunk;
                 remaining -= chunk;
@@ -765,8 +765,7 @@ int CNetLayer::vfunction50(unsigned int code)
 // FUNCTION: 0x00A33AB0
 int CNetLayer::KeepHostEndpointAlive()
 {
-    char buf[16];
-    unsigned int *local = (unsigned int *)buf;
+    char local[16];
     if (GetTickCount() - lastKeepAliveTick >= 3000)
     {
         if (joinInProgress == 0)
@@ -774,8 +773,8 @@ int CNetLayer::KeepHostEndpointAlive()
             if (sessionListingMode == 1)
             {
                 CNetLayerInternal *pi = internal;
-                local[0] = pi->listingHostIpv4Address;
-                FindOrAddEndpoint(DAT_00B58E00, &local[0], 0, pi->listingHostPort);
+                memcpy(local, &pi->listingHostIpv4Address, sizeof(pi->listingHostIpv4Address));
+                FindOrAddEndpoint(DAT_00B58E00, local, 0, pi->listingHostPort);
             }
             else
             {
@@ -880,25 +879,26 @@ int CNetLayer::GetEndpointAddress(int endpointId, int *outKind, unsigned int **o
 }
 
 // FUNCTION: 0x00A33E00
-int CNetLayer::FindOrAddEndpoint(int kind, void *address, int flags, unsigned int port)
+int CNetLayer::FindOrAddEndpoint(int kind, const void *address, void *unused, unsigned int port)
 {
-    int result = internal->FindOrAddEndpoint(kind, address, flags, port);
+    int result = internal->FindOrAddEndpoint(kind, address, unused, port);
     if ((unsigned int)result == DAT_00B58DF4)
     {
         PurgeStaleEndpoints();
-        result = internal->FindOrAddEndpoint(kind, address, flags, port);
+        result = internal->FindOrAddEndpoint(kind, address, unused, port);
     }
     return result;
 }
 
 // FUNCTION: 0x00A33E50
-int CNetLayer::ParseAddressString(char *text, int *outKind, unsigned int *outAddress, void *arg4, unsigned int *outPort)
+int CNetLayer::ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *arg4,
+                                  unsigned int *outPort)
 {
     return internal->ParseAddressString(text, outKind, outAddress, arg4, outPort);
 }
 
 // FUNCTION: 0x00A33E60
-void CNetLayer::QueueReceivedDatagram(void *data, unsigned int size)
+void CNetLayer::QueueReceivedDatagram(const void *data, unsigned int size)
 {
     internal->QueueReceivedDatagram(data, size, 0);
 }
@@ -1289,15 +1289,15 @@ int CNetLayer::VerifyFrameChecksum(void *packet, unsigned int length)
 }
 
 // FUNCTION: 0x00A34730
-int CNetLayer::SendToEndpoint(int endpointId, void *data, unsigned int length, int kind, int port)
+int CNetLayer::SendToEndpoint(int endpointId, const void *data, unsigned int length, int kind, int port)
 {
     if (endpointId != -1)
-        return internal->SendDatagram(endpointId, data, length, kind, (unsigned short)port);
+        return internal->SendDatagram(endpointId, data, length, kind, static_cast<unsigned short>(port));
     return 0;
 }
 
 // FUNCTION: 0x00A34750
-int CNetLayer::ConnectTcpSocket(int socketIndex, ECBase::ECString *host, int port)
+int CNetLayer::ConnectTcpSocket(int socketIndex, const ECBase::ECString *host, int port)
 {
     return internal->ConnectTcpSocket(socketIndex, host, port);
 }
@@ -1309,7 +1309,7 @@ int CNetLayer::ReceiveTcpSocket(int *socketIndex, char **buffer, int *length)
 }
 
 // FUNCTION: 0x00A34770
-int CNetLayer::SendTcpSocket(int socketIndex, char *data, int length)
+int CNetLayer::SendTcpSocket(int socketIndex, const char *data, int length)
 {
     return internal->SendTcpSocket(socketIndex, data, length);
 }
@@ -1436,7 +1436,7 @@ static inline bool AcceptsTargetMinusNine(const CNetLayerPlayerInfo *info)
 }
 
 // FUNCTION: 0x00A349D0
-int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int length, unsigned int flags)
+int CNetLayer::QueueFragmentedMessage(int target, const void *data, unsigned int length, unsigned int flags)
 {
     unsigned int fragments = 1;
     unsigned int countLength = length;
@@ -1480,7 +1480,7 @@ int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int lengt
         if (count > remaining)
             count = remaining;
         if (count > 0)
-            memcpy(fragmentFrame + header, static_cast<char *>(data) + (length - remaining), count);
+            memcpy(fragmentFrame + header, static_cast<const char *>(data) + (length - remaining), count);
         header += count;
         remaining -= count;
 
@@ -1517,11 +1517,10 @@ int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int lengt
 }
 
 // FUNCTION: 0x00A34BE0
-int CNetLayer::SendDatagram(int endpointId, void *data, unsigned int length, int kind, int port)
+int CNetLayer::SendDatagram(int endpointId, const void *data, unsigned int length, int kind, int port)
 {
     if (length <= DAT_00B58E08)
     {
-        length = length;
         return SendToEndpoint(endpointId, data, length, kind, port);
     }
     return 0;
@@ -1754,13 +1753,9 @@ int CNetLayer::StartSessionListing(int pageSize, int kind, int *hostAddress, uns
 // FUNCTION: 0x00A352D0
 int CNetLayer::RegisterListedHostEndpoints(int listKind)
 {
-    struct
-    {
-        int result;
-        ECBase::ECString *list;
-        unsigned count;
-    } state;
-    state.result = 0;
+    int result = 0;
+    ECBase::ECString *host;
+    unsigned int remaining;
     struct
     {
         unsigned outPort;
@@ -1770,7 +1765,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
 
     unsigned count;
     ECBase::ECString *list;
-    if ((char)listKind == 1)
+    if (static_cast<char>(listKind) == 1)
     {
         if (!(historyHostCount > 0))
             goto done;
@@ -1778,11 +1773,11 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
             ECBase::ECString temp("History");
             parsed.name = temp;
         }
-        state.result = 1;
+        result = 1;
         count = historyHostCount;
-        list = (historyHosts);
+        list = historyHosts;
     }
-    else if ((char)listKind == 2)
+    else if (static_cast<char>(listKind) == 2)
     {
         if (!(favoriteHostCount > 0))
             goto done;
@@ -1790,49 +1785,49 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
             ECBase::ECString temp("Favorite");
             parsed.name = temp;
         }
-        state.result = 1;
+        result = 1;
         count = favoriteHostCount;
-        list = (favoriteHosts);
+        list = favoriteHosts;
     }
     else
     {
-        if ((char)listKind != 3 || !(buddyHostCount > 0))
+        if (static_cast<char>(listKind) != 3 || !(buddyHostCount > 0))
             goto done;
         {
             ECBase::ECString temp("Buddy");
             parsed.name = temp;
         }
-        state.result = 1;
+        result = 1;
         count = buddyHostCount;
-        list = (buddyHosts);
+        list = buddyHosts;
     }
 
     if (joinInProgress == 0)
     {
         if (count > 0)
         {
-            state.list = list;
-            state.count = count;
-            while (state.count > 0)
+            host = list;
+            remaining = count;
+            while (remaining > 0)
             {
-                unsigned int *outAddress = (unsigned int *)::operator new(0x10);
+                unsigned int *outAddress = static_cast<unsigned int *>(::operator new(0x10));
                 void *unused = ::operator new(0x10);
-                bool failed = internal->ParseAddressString((char *)state.list->ToNarrow().c_str(), &parsed.outKind,
-                                                           outAddress, unused, &parsed.outPort) == 0;
+                bool failed = internal->ParseAddressString(host->ToNarrow().c_str(), &parsed.outKind, outAddress,
+                                                           unused, &parsed.outPort) == 0;
                 if (!failed)
                 {
-                    FindOrAddEndpoint(parsed.outKind, outAddress, (int)unused, parsed.outPort);
+                    FindOrAddEndpoint(parsed.outKind, outAddress, unused, parsed.outPort);
                     ::operator delete(outAddress);
                     ::operator delete(unused);
                 }
-                ++state.list;
-                --state.count;
+                ++host;
+                --remaining;
             }
         }
     }
 
 done:
-    return state.result;
+    return result;
 }
 
 // FUNCTION: 0x00A35520

@@ -48,31 +48,31 @@ void MemoryWriteStream::readBuffer(void *, NxU32) const
 // FUNCTION: 0x0083A2C0
 NxStream &MemoryWriteStream::storeByte(NxU8 value)
 {
-    return storeBuffer(&value, 1);
+    return storeBuffer(&value, sizeof(value));
 }
 
 // FUNCTION: 0x0083A2E0
 NxStream &MemoryWriteStream::storeWord(NxU16 value)
 {
-    return storeBuffer(&value, 2);
+    return storeBuffer(&value, sizeof(value));
 }
 
 // FUNCTION: 0x0083A300
 NxStream &MemoryWriteStream::storeDword(NxU32 value)
 {
-    return storeBuffer(&value, 4);
+    return storeBuffer(&value, sizeof(value));
 }
 
 // The linker folds this override into storeDword at 0x0083A300.
 NxStream &MemoryWriteStream::storeFloat(NxF32 value)
 {
-    return storeBuffer(&value, 4);
+    return storeBuffer(&value, sizeof(value));
 }
 
 // FUNCTION: 0x0083A320
 NxStream &MemoryWriteStream::storeDouble(NxF64 value)
 {
-    return storeBuffer(&value, 8);
+    return storeBuffer(&value, sizeof(value));
 }
 
 // FUNCTION: 0x0083A340
@@ -97,13 +97,13 @@ NxStream &MemoryWriteStream::storeBuffer(const void *source, NxU32 size)
         {
             newCapacity = needed + capacity;
         }
-        NxFoundationSDK *(NX_CALL_CONV * getFoundation)() = NxGetFoundationSDK;
         capacity = newCapacity;
-        NxU8 *newBuffer = static_cast<NxU8 *>(getFoundation()->getAllocator().malloc(capacity, NX_MEMORY_PERSISTENT));
+        NxU8 *newBuffer =
+            static_cast<NxU8 *>(NxGetFoundationSDK()->getAllocator().malloc(capacity, NX_MEMORY_PERSISTENT));
         if (buffer != 0)
         {
             memcpy(newBuffer, buffer, length);
-            getFoundation()->getAllocator().free(buffer);
+            NxGetFoundationSDK()->getAllocator().free(buffer);
             buffer = 0;
         }
         ++allocationCount;
@@ -122,6 +122,8 @@ MemoryWriteStream::MemoryWriteStream()
     length = 0;
     allocationCount = 0;
 }
+
+// FUNCTION: 0x0083A420 [thunk]:Physics::MemoryWriteStream::`vector deleting destructor'
 
 // FUNCTION: 0x0083A440
 MemoryWriteStream::~MemoryWriteStream()
@@ -153,5 +155,7 @@ void MemoryWriteStream::GetMemoryFootprint(int *size, int *extra)
     *size += sizeof(MemoryWriteStream);
     *size += capacity;
 }
+
+// FUNCTION: 0x0083A560 Physics::MemoryWriteStream::`scalar deleting destructor'
 
 } // namespace Physics

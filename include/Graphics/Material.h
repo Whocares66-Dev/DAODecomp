@@ -7,6 +7,7 @@
 
 namespace Graphics
 {
+class MemoryFootprintTally;
 class MaterialSemantic;
 
 // A material: its semantics, the default one and its name. 0x78 bytes
@@ -27,7 +28,7 @@ class Material : public Multithreading::SynchSafePointerList<Material>, public I
     virtual MaterialSemantic *GetDefaultSemantic();                 // slot 5, 0x0096BDF0
     virtual MaterialSemantic *FindSemanticByName(const ECBase::ECString *name);                   // slot 6, 0x00503140
     virtual bool IsValid();                                         // slot 7 (+0x1C)
-    virtual void VisitPassShaders(void *device);                    // slot 8, 0x005034C0
+    virtual void VisitPassShaders(MemoryFootprintTally *tally);     // slot 8, 0x005034C0
     virtual void AddSemantic(MaterialSemantic *semantic);           // slot 9, 0x00503520
     virtual void SetName(const ECBase::ECString &name);             // slot 10, 0x0057F630
     virtual bool SetDefaultSemantic(MaterialSemantic *semantic);    // slot 11, 0x00503110

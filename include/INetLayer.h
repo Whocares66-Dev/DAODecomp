@@ -59,7 +59,7 @@ class INetLayer
     virtual ECBase::ECString &SetSessionName(const ECBase::ECString &name) = 0;
     virtual int GetLocalPort() = 0;
     virtual int GetSessionEntryPort(unsigned int index) = 0;
-    virtual int FindOrAddEndpoint(int kind, void *address, int flags, unsigned int port) = 0;
+    virtual int FindOrAddEndpoint(int kind, const void *address, void *unused, unsigned int port) = 0;
     virtual CNetLayerSessionListEntry *GetSessionListEntry(unsigned int index) = 0;
     virtual int CancelJoin() = 0;
     virtual int GetJoinStatus() = 0;
@@ -70,13 +70,13 @@ class INetLayer
     virtual int IsHostAddressLocal() = 0;
     virtual void ProcessDatagrams(unsigned int flush) = 0;
     virtual int SendMessage(int targetId, unsigned char *data, unsigned int size, unsigned int flags) = 0;
-    virtual int SendDatagram(int endpointId, void *data, unsigned int length, int kind, int port) = 0;
+    virtual int SendDatagram(int endpointId, const void *data, unsigned int length, int kind, int port) = 0;
     virtual int Update(unsigned int mask) = 0;
     virtual int GetEndpointAddress(int endpointId, int *outKind, unsigned int **outAddress, int unused,
                                    unsigned int *outPort) = 0;
-    virtual void QueueReceivedDatagram(void *data, unsigned int size) = 0;
+    virtual void QueueReceivedDatagram(const void *data, unsigned int size) = 0;
     virtual unsigned int vfunction60() = 0;
-    virtual int ParseAddressString(char *text, int *outKind, unsigned int *outAddress, void *arg4,
+    virtual int ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *arg4,
                                    unsigned int *outPort) = 0;
     virtual ECBase::ECString *GetHostAddressPortString() = 0;
     virtual ECBase::ECString *GetLocalHostAddressString() = 0;
@@ -87,14 +87,14 @@ class INetLayer
     virtual unsigned short vfunction68() = 0;
     virtual int GetPlayerEndpointId(int playerIndex, int *outEndpointId) = 0;
     virtual unsigned int HasQueuedOutgoing() = 0;
-    virtual int ConnectTcpSocket(int socketIndex, ECBase::ECString *host, int port) = 0;
+    virtual int ConnectTcpSocket(int socketIndex, const ECBase::ECString *host, int port) = 0;
     virtual int ReceiveTcpSocket(int *socketIndex, char **buffer, int *length) = 0;
-    virtual int SendTcpSocket(int socketIndex, char *data, int length) = 0;
+    virtual int SendTcpSocket(int socketIndex, const char *data, int length) = 0;
     virtual int CloseTcpSocket(int socketIndex) = 0;
     virtual int FormatSessionEntryString(int index, ECBase::ECString *buffer) = 0;
     virtual CNetLayerSessionInfo *GetJoinedSessionInfo() = 0;
     virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port, int a4) = 0;
     virtual int CloseUdpSocketsIfInitialized(int kind) = 0;
-    virtual int ReceiveDatagram(int kind, int socket, int unused, int consume) = 0;
+    virtual int ReceiveDatagram(int kind, unsigned int socket, int unused, int consume) = 0;
     virtual void SetResolvedHost(hostent *hostent) = 0;
 };

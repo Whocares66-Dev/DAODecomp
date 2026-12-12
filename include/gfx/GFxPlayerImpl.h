@@ -11,6 +11,7 @@
 #include "GFxShape.h"
 #include "GFxMovieClipLoader.h"
 #include "GFxLoadVars.h"
+#include "GFxFileLoaders.h"
 
 #include "GContainers.h"
 
@@ -40,7 +41,6 @@ class GFxTextAllocator;
 class GFxLoader;
 
 class GASIntervalTimer;
-class GFxASCSSFileLoader;
 class GFxLoadXMLTask;
 class GFxLoadCSSTask;
 
@@ -89,13 +89,13 @@ class GFxLoadQueueEntry : public GNewOverrideBase
     GASValue LoadVarsHolder;
     // A script object and its file loader travel together: the XML and CSS tasks take them by value
     // (0x0094F800, 0x0094F900).
-    struct LoadHolder
+    template <class T> struct LoadHolder
     {
         GASValue ASObj;
-        GPtr<GRefCountBaseImpl> Loader; // a GFxXMLFileLoader or GFxASCSSFileLoader
+        GPtr<T> Loader;
     };
-    LoadHolder XMLHolder;
-    LoadHolder CSSHolder;
+    LoadHolder<GFxXMLFileLoader> XMLHolder;
+    LoadHolder<GFxASCSSFileLoader> CSSHolder;
     bool Canceled;
 
     ~GFxLoadQueueEntry(); // 0x0094F6F0

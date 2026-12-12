@@ -86,29 +86,18 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
     int status = st->status;
     if (status != 4)
     {
-        Resource *r;
         status = 5;
-        r = st->resource;
+        Resource *resource = st->resource;
         if (f == 0 && this->name.size() > 0)
         {
             f = new ECFileAccess::FileAccess(this->name, DAT_00AF0444, DAT_00AF0458, this->accessHint);
         }
-        if (f != 0)
+        if (f != 0 && f->handle != INVALID_HANDLE_VALUE && f->Seek(DAT_00AF0460, resource->offset, 0) != 0xffffffff)
         {
-            if (f->handle != INVALID_HANDLE_VALUE)
-            {
-                if (f->Seek(DAT_00AF0460, r->offset, 0) != 0xffffffff)
-                {
-                    unsigned int size = r->fileSize;
-                    unsigned char *buf = static_cast<unsigned char *>(::operator new(size));
-                    r->bytes = buf;
-                    if (buf != 0)
-                    {
-                        if (f->Read(buf, size, 1) == size)
-                            status = 3;
-                    }
-                }
-            }
+            unsigned int size = resource->fileSize;
+            resource->bytes = new unsigned char[size];
+            if (resource->bytes != 0 && f->Read(resource->bytes, size, 1) == size)
+                status = 3;
         }
     }
     if (f != 0 && this->file == 0)

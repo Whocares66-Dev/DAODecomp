@@ -180,11 +180,11 @@ void Graphics::Material::GetMemoryFootprint(int *systemBytes, int *otherBytes)
 }
 
 // FUNCTION: 0x005034C0
-void Graphics::Material::VisitPassShaders(void *device)
+void Graphics::Material::VisitPassShaders(MemoryFootprintTally *tally)
 {
     for (unsigned int i = 0; i < semantics.size(); ++i)
     {
-        semantics[i]->NotifyPasses(device);
+        semantics[i]->NotifyPasses(tally);
     }
 }
 

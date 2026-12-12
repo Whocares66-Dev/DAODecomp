@@ -29,7 +29,7 @@ Gff4::GenericRef Gff4::ListReader::GetGenericRef(unsigned int index)
     GenericRef ref;
     ref.image = image;
     ref.imageSize = imageSize;
-    ref.a = first[index + 1];
+    ref.a = StructReader::ListPointer::EntriesAt<unsigned int>(static_cast<char *>(base), 0)[index];
     ref.typeIndex = elementType;
     return ref;
 }
@@ -238,7 +238,7 @@ Gff4::StructReader Gff4::ListReader::GetStructElement(unsigned int index)
 {
     TemplateView buf;
     unsigned int stride = GetElementTemplateView(&buf)->GetStructSize();
-    char *entry = static_cast<char *>(base) + sizeof(unsigned int) + stride * index;
+    char *entry = StructReader::ListPointer::EntriesAt<char>(static_cast<char *>(base), 0) + stride * index;
     return StructReader(imageSize, elementType, image, entry);
 }
 

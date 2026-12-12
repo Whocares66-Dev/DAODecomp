@@ -2724,7 +2724,7 @@ void ConnectionState12::FUN_00435730(const NameRequest *source)
         new (allocated) NameRequest;
     record->CopyFrom(source);
     static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-        ->vf54(&request, const_cast<char *>(source->name));
+        ->vf54(&request, source->name);
     void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434880;
     AccountService *account = static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
@@ -3240,7 +3240,7 @@ void ConnectionState13::OnActivate(const void *value)
     char buffer[0x400];
     TxnPacket request(buffer, sizeof(buffer));
     static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-        ->vf60(&request, source->name, const_cast<const char **>(source->strings), source->stringCount, 4);
+        ->vf60(&request, source->name, source->strings, source->stringCount, 4);
     void (ConnectionState13::*method)(TxnPacket *, int) = &ConnectionState13::FUN_004365F0;
     AccountService *account = static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0();
     TransactorImpl *transactor = account->vf00();

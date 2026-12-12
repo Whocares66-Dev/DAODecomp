@@ -11,6 +11,8 @@ namespace D3DDriver
 class D3DStateCache;
 class D3DVertexStreamDriver;
 
+unsigned int GetPrimitiveCount(unsigned int count, D3DPRIMITIVETYPE primitiveType); // 0x008680E0
+
 // One vertex stream bound with its stream number, byte offset and stride
 // (the single-stream form of BindVertexStreams 0x00870B50 reads these four
 // words).
@@ -30,7 +32,7 @@ class D3DBatch : public Graphics::Batch
   public:
     // 0x00871050: Batch(typeTag, indexed), the four lists, then +0x64, +0x68,
     // +0x60 and +0x1C from the arguments
-    D3DBatch(int typeTag, unsigned primitiveCount, unsigned primitiveType, unsigned firstVertex,
+    D3DBatch(int typeTag, unsigned primitiveCount, D3DPRIMITIVETYPE primitiveType, unsigned firstVertex,
              D3DVertexDeclaration *declaration, bool indexed);
     virtual ~D3DBatch();                          // 0x00871010
     virtual void SetElementCount(unsigned count); // 0x00870850
@@ -45,10 +47,10 @@ class D3DBatch : public Graphics::Batch
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // slot 14, 0x00870AE0
     virtual void GetMemoryFootprint(int *bytes,
                                     int *other); // IMemoryFootprint slot 1, 0x00870A40
-    virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, const VertexStreamBinding *a4,
-                      Graphics::IndexRenderStream * a5); // slot 15, 0x00870D40
-    virtual unsigned vf40();        // slot 16, 0x0090AA50: mov eax,[ecx+0x68] (primitiveType);
-                                    // Draw/DrawRange pass it to DrawPrimitive
+    virtual void Draw(D3DStateCache *cache, unsigned instances, unsigned offset, const VertexStreamBinding *single,
+                      Graphics::IndexRenderStream *indexStreamOverride); // slot 15, 0x00870D40
+    virtual D3DPRIMITIVETYPE GetPrimitiveType(); // slot 16, 0x0090AA50: mov eax,[ecx+0x68] (primitiveType);
+                                                 // Draw/DrawRange pass it to DrawPrimitive
     virtual IDirect3DVertexBuffer9 *GetVertexStreamBuffer(unsigned index); // slot 17, 0x008709B0
     virtual unsigned GetVertexStreamStride(unsigned index);                // slot 18, 0x00870A00
 
@@ -70,6 +72,6 @@ class D3DBatch : public Graphics::Batch
     unsigned firstVertex;    // +0x60 (structs.csv: DrawPrimitive StartVertex 0x00870D72)
     unsigned primitiveCount; // +0x64 (structs.csv: DrawPrimitive PrimitiveCount
                              // 0x00870D6F)
-    unsigned primitiveType;  // +0x68 (structs.csv: constructor 0x008710E8)
+    D3DPRIMITIVETYPE primitiveType; // +0x68 (structs.csv: constructor 0x008710E8)
 };
 } // namespace D3DDriver

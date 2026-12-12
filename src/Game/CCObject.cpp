@@ -1196,7 +1196,8 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
     {
         Math::Vector4f pivot;
         const Math::Vector4f *offset = explore->GetPivotOffset(&pivot);
-        center.v = _mm_add_ps(offset->v, explore->GetFocus().simd);
+        Math::Vector4f focus;
+        center.v = _mm_add_ps(explore->GetFocus(&focus)->v, offset->v);
     }
 
     Math::Plane planes[4];

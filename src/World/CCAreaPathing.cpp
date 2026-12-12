@@ -279,7 +279,7 @@ float CCArea::GetGridHeightAt(const Math::Vector4f *position)
 {
     Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
     int areaId = CGameObject_data.Get();
-    return world->GetCellHeight(areaId, &position->x);
+    return world->GetCellHeight(areaId, *position);
 }
 
 // FUNCTION: 0x0073DE50

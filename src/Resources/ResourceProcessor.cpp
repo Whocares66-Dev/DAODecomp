@@ -2,10 +2,12 @@
 #include "Resource.h"
 #include "WStringMap.h"
 
+// FUNCTION: 0x004E6E50 std::_Tree<std::_Tmap_traits<ECBase::ECString, EC::PureResourceHelper *> >::const_iterator::_Dec
+
 // FUNCTION: 0x004E6F30
-EC::PureResourceHelper *Resource::FindProcessor(ECBase::ECString *extension)
+EC::PureResourceHelper *Resource::FindProcessor(const ECBase::ECString &extension)
 {
-    return s_processors.GetOrDefault(*extension);
+    return s_processors.GetOrDefault(extension);
 }
 
 // FUNCTION: 0x004E6F50 WStringMap<EC::PureResourceHelper *>::EraseAndDelete

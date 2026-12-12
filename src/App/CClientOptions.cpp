@@ -199,6 +199,10 @@ ECBase::ECString EclipseGame::GetLocaleOverride()
 
 // FUNCTION: 0x005DD870 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::GetAt
 
+// FUNCTION: 0x005DD8C0 std::_Push_heap<std::pair<int,int> *,int,std::pair<int,int>,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
+// FUNCTION: 0x005DD930 std::_Rotate<std::pair<int,int> *,int,std::pair<int,int> >
+// FUNCTION: 0x005DD9E0 std::_Push_heap<int *,int,int,std::less<int> >
+
 // FUNCTION: 0x005DDA30
 void CClientOptions::ApplyAudioOptions()
 {
@@ -266,6 +270,10 @@ template <> inline ECBase::ECString *SmartData::Attribute<TlkString, SmartData::
 // FUNCTION: 0x005DDEF0 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x005DDF60 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x005DE000 std::_Med3<std::pair<int,int> *,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
+// FUNCTION: 0x005DE080 std::_Adjust_heap<std::pair<int,int> *,int,std::pair<int,int>,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
+// FUNCTION: 0x005DE110 std::_Adjust_heap<int *,int,int,std::less<int> >
 
 // FUNCTION: 0x005DE180
 bool CClientOptions::HandleMessage(const ::SetClientOptionMessage &message)
@@ -337,6 +345,11 @@ void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
 }
 
 // FUNCTION: 0x005DE8A0 MessageRegistry::RegisterHandler<CClientOptions,SetClientOptionMessage,{CClientOptions::HandleMessage,0}>
+
+// FUNCTION: 0x005DE960 std::_Median<std::pair<int,int> *,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
+// FUNCTION: 0x005DEA00 std::_Make_heap<std::pair<int,int> *,int,std::pair<int,int>,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
+// FUNCTION: 0x005DEA50 std::_Median<int *,std::less<int> >
+// FUNCTION: 0x005DEB80 std::_Make_heap<int *,int,int,std::less<int> >
 
 // FUNCTION: 0x005DEC10
 void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *name, unsigned int id)
@@ -430,6 +443,11 @@ typedef SmartData::Attribute<int> IntAttribute;
 typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
 
 // The lookup body is visible to this caller in the original translation unit.
+// FUNCTION: 0x005DF2B0 std::_Unguarded_partition<std::pair<int,int> *,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
+// FUNCTION: 0x005DF4B0 std::_Insertion_sort<std::pair<int,int> *,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
+// FUNCTION: 0x005DF550 std::_Unguarded_partition<int *,std::less<int> >
+// FUNCTION: 0x005DF690 std::_Insertion_sort<int *,std::less<int> >
+
 // FUNCTION: 0x005DF7E0
 template <> inline int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
 {
@@ -477,6 +495,11 @@ static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartOb
     FindOptionPairInit(&this->tabs, tab, name, savedName, saved, current, groups)
 #define FIND(tab, name, savedName, saved, current) FindOptionPair(groups, tab, name, savedName, saved, current)
 #define FIND_AT(tab, name, savedName, saved, current) FindOptionPairAt(groups, tab, name, savedName, saved, current)
+
+// FUNCTION: 0x005DF880 std::_Sort_heap<std::pair<int,int> *,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
+// FUNCTION: 0x005DF8E0 std::_Sort_heap<int *,std::less<int> >
+// FUNCTION: 0x005DFBE0 std::_Sort<std::pair<int,int> *,int,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
+// FUNCTION: 0x005DFCD0 std::_Sort<int *,int,std::less<int> >
 
 // FUNCTION: 0x005DFDC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 

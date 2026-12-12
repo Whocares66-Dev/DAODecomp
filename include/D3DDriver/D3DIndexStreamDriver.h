@@ -23,10 +23,10 @@ class D3DIndexStream : public Graphics::IndexRenderStream
 {
   public:
     virtual ~D3DIndexStream() = 0;
-    D3DIndexStream(unsigned int len, unsigned int fmt)
+    D3DIndexStream(unsigned int len, D3DFORMAT fmt)
     {
         length = len;
-        format = (D3DFORMAT)fmt;
+        format = fmt;
     }
     virtual unsigned int GetSizeInBytes() // slot 4, folded Stub::GetDword_0x1C at 0x0086A210
     {
@@ -46,8 +46,8 @@ inline D3DIndexStream::~D3DIndexStream()
 class D3DIndexStreamDriver : public D3DIndexStream, private D3DResetable
 {
   public:
-    D3DIndexStreamDriver(IDirect3DIndexBuffer9 *, unsigned int, unsigned int, unsigned int, const void *,
-                         D3DGraphicsDriver *);
+    D3DIndexStreamDriver(IDirect3DIndexBuffer9 *buffer, unsigned int size, unsigned int usageFlags, D3DFORMAT fmt,
+                         const void *initial, D3DGraphicsDriver *driver);
     virtual ~D3DIndexStreamDriver();
     virtual void *Lock(unsigned int, unsigned int, unsigned int);
     virtual void Unlock();

@@ -3,9 +3,9 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "ScriptVariableKey.h"
+#include "CScriptEvent.h"
 
 class CScriptLocation;
-class CScriptEvent;
 class CGameEffect;
 class Command;
 class ScriptVariableNames;
@@ -67,7 +67,7 @@ class ScriptVariableTable
     Command *ForScript_GetLocalCommand(const ScriptVariableKey *key);                               // 0x00703170
     CGameEffect *ForScript_GetLocalEffect(const ScriptVariableKey *key);                            // 0x00703210
     CGameEffect *ForScript_GetLocalItemProperty(const ScriptVariableKey *key);                      // 0x007032C0
-    ECBase::ECString ForScript_GetLocalResource(const ScriptVariableKey *key);                      // 0x00703370
+    CScriptEvent::ResourceName ForScript_GetLocalResource(const ScriptVariableKey *key);            // 0x00703370
     void ForScript_SetLocalInt(const ScriptVariableKey *key, int value, int create, bool flag);     // 0x00703DB0
     void ForScript_SetLocalFloat(const ScriptVariableKey *key, float value, int create, bool flag); // 0x00703DF0
     void ForScript_SetLocalString(const ScriptVariableKey *key, ECBase::ECString *value, int create,

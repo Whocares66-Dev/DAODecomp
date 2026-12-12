@@ -92,13 +92,12 @@ void Gff4::Block::WriteByte(unsigned int offset, const unsigned char *value)
 }
 
 // FUNCTION: 0x0062A060
-wchar_t *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
+const wchar_t *__cdecl Gff4::Block::GetBlockData(const Block *block, unsigned int offset)
 {
-    const Block *block = static_cast<const Block *>(file);
     const Block *child = 0;
     if (block->FindChild(offset, &child))
     {
-        return (wchar_t *)(child->data + 4);
+        return reinterpret_cast<const wchar_t *>(child->data + sizeof(unsigned int));
     }
     return 0;
 }
@@ -146,7 +145,7 @@ template class Destroyer::DestroyerHelper<AbilityInstance>;
 // FUNCTION: 0x0062A150 ECBase::ECDynArray<QueuedAbility>::IsEmpty
 
 // FUNCTION: 0x0062A180
-wchar_t *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
+const wchar_t *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord) const
 {
     if (offset + 4 <= this->size)
     {
@@ -759,7 +758,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
         int showInCharGen;
         unsigned char guiFlag;
 
-        int prerequisiteLevel, nameStrRef, prerequisiteValue, descriptionStrRef, column07342EA2, tooltipStrRef;
+        int prerequisiteLevel, nameStrRef, prerequisiteValue, descriptionStrRef, conditionMode, tooltipStrRef;
         float cost;
         int conditions;
         float cooldown;
@@ -786,7 +785,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
     fields.showInCharGen = -1;
     fields.guiFlag = 0;
     fields.conditions = -1;
-    fields.column07342EA2 = -1;
+    fields.conditionMode = -1;
 
     ECBase::ECString label;
     {
@@ -804,7 +803,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
             g_rules->GetInt(1, id, 0x7cfe85d1, &fields.prerequisiteValue) &&
             g_rules->GetInt(1, id, 0xde32796d, &fields.guiType) &&
             g_rules->GetInt(1, id, 0xb1caee1d, &fields.conditions) &&
-            g_rules->GetInt(1, id, 0x07342ea2, &fields.column07342EA2) &&
+            g_rules->GetInt(1, id, 0x07342ea2, &fields.conditionMode) &&
             g_rules->GetFloat(1, id, 0x17f393ba, &fields.cooldown) &&
             g_rules->GetFloat(1, id, 0xf03d763e, &fields.cost) &&
             g_rules->GetFloat(1, id, 0x277e5e68, &fields.upkeepCost) &&
@@ -816,21 +815,21 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
             result = new Ability;
             Ability *ability = result;
             ability->abilityId.Set(id);
-            ability->m068.Set(fields.abilityType);
+            ability->abilityType.Set(fields.abilityType);
             ability->m168.Set(extra.prerequisiteAbility);
-            ability->m178.Set(fields.prerequisiteLevel);
-            ability->m188.Set(fields.prerequisiteAttribute);
-            ability->m198.Set(fields.prerequisiteValue);
+            ability->prereqLevel.Set(fields.prerequisiteLevel);
+            ability->prereqAttributeId.Set(fields.prerequisiteAttribute);
+            ability->prereqAttributeValue.Set(fields.prerequisiteValue);
             ability->type.Set(fields.guiType);
-            ability->m0F8.Set(fields.conditions);
-            ability->m108.Set(fields.column07342EA2);
-            ability->m118.Set(fields.cooldown);
-            ability->m128.Set(fields.cost);
-            ability->m138.Set(fields.upkeepCost);
-            ability->m088.Set(fields.showInCharGen);
+            ability->conditions.Set(fields.conditions);
+            ability->conditionMode.Set(fields.conditionMode);
+            ability->cooldown.Set(fields.cooldown);
+            ability->cost.Set(fields.cost);
+            ability->costUpkeep.Set(fields.upkeepCost);
+            ability->showInCharGen.Set(fields.showInCharGen);
             bool guiFlag;
             memcpy(&guiFlag, &fields.guiFlag, sizeof(guiFlag));
-            ability->m098.Set(guiFlag);
+            ability->requiresCombatTraining.Set(guiFlag);
             ability->m078.Set(fields.useType);
             switch ((unsigned)fields.useType - 1)
             {
@@ -842,10 +841,10 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
             default:
                 ability->m078.Set(1);
             }
-            ability->m0A8.Set(label);
-            ability->m1C8.Set(fields.nameStrRef);
-            ability->m1D8.Set(fields.descriptionStrRef);
-            ability->m1E8.Set(fields.tooltipStrRef);
+            ability->name.Set(label);
+            ability->nameStrRef.Set(fields.nameStrRef);
+            ability->descStrRef.Set(fields.descriptionStrRef);
+            ability->tooltipStrRef.Set(fields.tooltipStrRef);
             ability->m0D0.Set(icon);
             g_guiAbilityRecords.entries.insert(std::make_pair(id, ability));
         }
@@ -1100,7 +1099,7 @@ AbilityChains *AbilityChains::CreateNode(Ability *ability)
 
 static __forceinline bool CanWalkAbility(Ability *ability, CCCreatureStats *stats, C2DASource *table, unsigned int mask)
 {
-    if ((mask & ability->m088.Get()) == 0)
+    if ((mask & ability->showInCharGen.Get()) == 0)
     {
         return false;
     }
@@ -1171,7 +1170,7 @@ void AbilityChains::AddNodeRecursive(ECBase::ECList<Ability *> *list, int depth)
         }
         if (data != 0)
         {
-            data->m1F8.Set(depth);
+            data->rank.Set(depth);
             if (data->type.Get() != 12)
                 depth = depth + 1;
         }
@@ -1194,23 +1193,23 @@ void AbilityChains::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *o
     if (hasGui)
     {
         AbilityGUIInfo *record = gui;
-        gui->attr58.Set(data);
-        gui->attr68.Set(*out);
-        gui->attr78.Set(depth);
+        gui->abilityTemplate.Set(data);
+        gui->row.Set(*out);
+        gui->column.Set(depth);
         if (stats->HasAbility(data->abilityId.Get(), 0))
         {
-            gui->attr88.Set(1);
+            gui->displayState.Set(1);
         }
         else if (stats->IsAbilityAvailable(data->abilityId.Get()))
         {
-            gui->attr88.Set(2);
+            gui->displayState.Set(2);
         }
         else
         {
-            gui->attr88.Set(3);
+            gui->displayState.Set(3);
         }
         chain->GetValueAddress()->push_back(record);
-        gui->attr98.Set(stats->GetAbilityGuiInfo(data->abilityId.Get(), 0));
+        gui->abilityInstance.Set(stats->GetAbilityGuiInfo(data->abilityId.Get(), 0));
     }
 
     unsigned int count = children.InlineSize();
@@ -1267,7 +1266,7 @@ void AbilityChains::Build()
                     Ability *ability = GuiAbilityRecords::Find(a);
                     if (ability != 0)
                     {
-                        switch (ability->m068.Get())
+                        switch (ability->abilityType.Get())
                         {
                         case 1:
                             talents.push_back(ability);

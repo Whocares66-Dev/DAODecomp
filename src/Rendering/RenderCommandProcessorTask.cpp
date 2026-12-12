@@ -355,14 +355,14 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     }
     case CmdUnlockBuffer: {
         Graphics::RenderStream *buf = Read<Graphics::RenderStream *>(ring);
-        unsigned a1 = Read<unsigned>(ring);
-        unsigned a2 = Read<unsigned>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        char *src = buf->GetShadowCopy() + a1;
-        void *dst = buf->Lock(a1, a2, a3);
-        memcpy(dst, src, a2);
+        unsigned offset = Read<unsigned>(ring);
+        unsigned size = Read<unsigned>(ring);
+        unsigned flags = Read<unsigned>(ring);
+        char *src = buf->GetShadowCopy() + offset;
+        void *dst = buf->Lock(offset, size, flags);
+        memcpy(dst, src, size);
         buf->Unlock();
-        buf->t.flag = false;
+        buf->lockState.shadowCopyStale = false;
         break;
     }
     case CmdUploadTextureLevel: {

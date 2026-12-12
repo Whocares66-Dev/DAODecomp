@@ -19,12 +19,7 @@ __forceinline float Length(__m128 direction)
     return sqrtf(point.x * point.x + point.y * point.y + point.z * point.z);
 }
 
-__forceinline const float *Coordinates(const Math::Vector4f &point)
-{
-    return &point.x;
-}
-
-__forceinline Math::Vector4f AlignedWaypoint(Vector3 &source)
+__forceinline Math::Vector4f AlignedWaypoint(const Vector3 &source)
 {
     Math::Vector4f point;
     point.CopyXYZ(&source.x);
@@ -69,11 +64,11 @@ bool Pathfinding::Pathfinder::IsObtuseTurn(int x1, int y1, int x2, int y2, int x
 }
 
 // FUNCTION: 0x00A4BB00
-int Pathfinding::Pathfinder::IsObtuseTurn(float *a, float *b, float *c)
+int Pathfinding::Pathfinder::IsObtuseTurn(const Vector3 *a, const Vector3 *b, const Vector3 *c)
 {
-    float d = (a[1] - b[1]) * (a[1] - b[1]) + (a[0] - b[0]) * (a[0] - b[0]);
-    float s = (c[1] - b[1]) * (c[1] - b[1]) + (c[0] - b[0]) * (c[0] - b[0]);
-    float r = (a[0] - c[0]) * (a[0] - c[0]) + (a[1] - c[1]) * (a[1] - c[1]);
+    float d = (a->y - b->y) * (a->y - b->y) + (a->x - b->x) * (a->x - b->x);
+    float s = (c->y - b->y) * (c->y - b->y) + (c->x - b->x) * (c->x - b->x);
+    float r = (a->x - c->x) * (a->x - c->x) + (a->y - c->y) * (a->y - c->y);
     if (s + d < r)
     {
         return 1;
@@ -82,14 +77,15 @@ int Pathfinding::Pathfinder::IsObtuseTurn(float *a, float *b, float *c)
 }
 
 // FUNCTION: 0x00A4BB80
-bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to, char flagA, char ignoreCounter)
+bool Pathfinding::Pathfinder::CanWalkStraight(const Math::Vector4f &from, const Math::Vector4f &to, char flagA,
+                                              char ignoreCounter)
 {
     Math::Vector4f cur;
     Math::Vector4f fromV;
     Math::Vector4f toV;
-    SetXYZ(fromV, from[0], from[1], from[2]);
+    SetXYZ(fromV, from.x, from.y, from.z);
     cur.v = fromV.v;
-    SetXYZ(toV, to[0], to[1], to[2]);
+    SetXYZ(toV, to.x, to.y, to.z);
 
     Math::Vector4f direction(_mm_sub_ps(toV.v, cur.v));
     Math::Vector4f *dir = &direction;
@@ -111,8 +107,8 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
     stride.y = dir->y * half;
     stride.z = half * dir->z;
 
-    int row = g->RowOfPoint(&cur.x);
-    int col = g->ColumnOfPoint(&cur.x);
+    int row = g->RowOfPoint(cur);
+    int col = g->ColumnOfPoint(cur);
     float acc = 0.0f;
     int prevRow = row;
     int prevCol = col;
@@ -175,8 +171,8 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
         prevRow = row;
         prevCol = col;
         cur.v = _mm_add_ps(stride.v, cur.v);
-        row = g->RowOfPoint(&cur.x);
-        col = g->ColumnOfPoint(&cur.x);
+        row = g->RowOfPoint(cur);
+        col = g->ColumnOfPoint(cur);
         acc = acc + step;
     }
 
@@ -203,7 +199,7 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
 }
 
 // FUNCTION: 0x00A4BF00
-float Pathfinding::Pathfinder::Distance2D(Vector3 *a, Vector3 *b)
+float Pathfinding::Pathfinder::Distance2D(const Vector3 *a, const Vector3 *b)
 {
     static float s_sqrt2 = sqrt(2.0f);
     float d0 = a->x - b->x;
@@ -223,7 +219,7 @@ float Pathfinding::Pathfinder::Distance2D(Vector3 *a, Vector3 *b)
 }
 
 // FUNCTION: 0x00A4C020
-int Pathfinding::Pathfinder::IsFartherThan2D(Vector3 *a, Vector3 *b, float r)
+int Pathfinding::Pathfinder::IsFartherThan2D(const Vector3 *a, const Vector3 *b, float r)
 {
     float dx = fabsf(a->x - b->x);
     float dy = fabsf(a->y - b->y);
@@ -233,7 +229,7 @@ int Pathfinding::Pathfinder::IsFartherThan2D(Vector3 *a, Vector3 *b, float r)
 }
 
 // FUNCTION: 0x00A4C090
-float Pathfinding::Pathfinder::OctileDistance2D(Vector3 *a, Vector3 *b)
+float Pathfinding::Pathfinder::OctileDistance2D(const Vector3 *a, const Vector3 *b)
 {
     static float s_sqrt2 = sqrt(2.0f);
     float dx = fabs(a->x - b->x);
@@ -269,8 +265,8 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
     {
         return 0;
     }
-    bool canWalk = CanWalkStraight(Coordinates(AlignedWaypoint(*p->GetWaypoint(first))),
-                                   Coordinates(AlignedWaypoint(*p->GetWaypoint(last))), 0, 0);
+    bool canWalk =
+        CanWalkStraight(AlignedWaypoint(*p->GetWaypoint(first)), AlignedWaypoint(*p->GetWaypoint(last)), 0, 0);
     if (canWalk)
     {
         if (n - 1 > 0)
@@ -286,8 +282,8 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
         if (IsFartherThan2D(p->GetWaypoint(first), p->GetWaypoint(first + 1), twice) != 0)
         {
             int cnt = (int)(Distance2D(p->GetWaypoint(first), p->GetWaypoint(first + 1)) / this->smoothingSize);
-            Vector3 *w1 = p->GetWaypoint(first + 1);
-            Vector3 *w0 = p->GetWaypoint(first);
+            const Vector3 *w1 = p->GetWaypoint(first + 1);
+            const Vector3 *w0 = p->GetWaypoint(first);
             if (cnt > 0)
             {
                 float denom = cnt + 1;
@@ -401,11 +397,11 @@ void Pathfinding::Pathfinder::AppendCellPath(Path *state, Path *path, std::vecto
         unsigned int column = cells[count - i - 1] >> 16;
         Math::Vector4f position;
         int row = static_cast<unsigned short>(cells[count - i - 1]);
-        float *result = grid->CellPosition(&position.x, row, column, false, 0);
+        const Math::Vector4f *result = grid->CellPosition(&position, row, column, false, 0);
         Waypoint waypoint;
-        waypoint.x = result[0];
-        waypoint.y = result[1];
-        waypoint.z = result[2];
+        waypoint.x = result->x;
+        waypoint.y = result->y;
+        waypoint.z = result->z;
         path->AddWaypoint(waypoint);
         if (path->GetPointCount() > 1)
         {
@@ -468,7 +464,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
     *outAdded = 0;
 
     Waypoint na, nc, c, a, b;
-    Vector3 *p = path->GetWaypoint(i0);
+    const Vector3 *p = path->GetWaypoint(i0);
     a.x = p->x;
     a.y = p->y;
     a.z = p->z;
@@ -535,9 +531,9 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
         skipC = 1;
     }
 
-    if (!CanWalkStraight(Coordinates(AlignedWaypoint(a)), Coordinates(AlignedWaypoint(c)), 0, 0))
+    if (!CanWalkStraight(AlignedWaypoint(a), AlignedWaypoint(c), 0, 0))
     {
-        if (!static_cast<char>(IsObtuseTurn(&a.x, &b.x, &c.x)))
+        if (!static_cast<char>(IsObtuseTurn(&a, &b, &c)))
         {
             Waypoint p1 = b;
             float d = Distance2D(&a, &b);
@@ -718,17 +714,17 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
     int col, row;
     if (!count)
     {
-        col = grid->ColumnOfPoint(&state->startPosition.x);
-        row = grid->RowOfPoint(&state->startPosition.x);
-        endCol = grid->ColumnOfPoint(&state->goalPosition.x);
-        endRow = grid->RowOfPoint(&state->goalPosition.x);
+        col = grid->ColumnOfPoint(state->startPosition);
+        row = grid->RowOfPoint(state->startPosition);
+        endCol = grid->ColumnOfPoint(state->goalPosition);
+        endRow = grid->RowOfPoint(state->goalPosition);
     }
     else
     {
         if (state->abstractRouteIndex == 0)
         {
-            col = grid->ColumnOfPoint(&state->startPosition.x);
-            row = grid->RowOfPoint(&state->startPosition.x);
+            col = grid->ColumnOfPoint(state->startPosition);
+            row = grid->RowOfPoint(state->startPosition);
         }
         else
         {
@@ -758,8 +754,8 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
         else
         {
             state->abstractRouteIndex = last;
-            endCol = grid->ColumnOfPoint(&state->goalPosition.x);
-            endRow = grid->RowOfPoint(&state->goalPosition.x);
+            endCol = grid->ColumnOfPoint(state->goalPosition);
+            endRow = grid->RowOfPoint(state->goalPosition);
         }
     }
     if (col == -1 || row == -1 || endCol == -1 || endRow == -1)
@@ -813,9 +809,9 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
     {
         state->hasValidSearch = false;
         Math::Vector4f positionBuffer;
-        float *position = grid->CellPosition(&positionBuffer.x, firstRow, firstCol, false, 0);
+        const Math::Vector4f *position = grid->CellPosition(&positionBuffer, firstRow, firstCol, false, 0);
         Math::Vector4f *barred = path->GetBarredPosition();
-        barred->v = reinterpret_cast<Math::Vector4f *>(position)->v;
+        barred->v = position->v;
         return 6;
     }
     state->legStartCell = cellPath[cut];
@@ -854,8 +850,6 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
 // FUNCTION: 0x00A4D8E0
 int Pathfinding::Pathfinder::Setup(const Vector4f &startPosition, const Vector4f &goalPosition, Path *path)
 {
-    const float *startPoint = &startPosition.x;
-    const float *goalPoint = &goalPosition.x;
     if (!areaGrid)
         return 5;
     Grid *grid = areaGrid->grid;
@@ -866,12 +860,12 @@ int Pathfinding::Pathfinder::Setup(const Vector4f &startPosition, const Vector4f
         return 5;
     MapAbstractionSearchEnvironment env(map, grid);
     env.wide = path->wide;
-    int startColumn = grid->ColumnOfPoint(startPoint);
-    int startRow = grid->RowOfPoint(startPoint);
+    int startColumn = grid->ColumnOfPoint(startPosition);
+    int startRow = grid->RowOfPoint(startPosition);
     int startBlock = map->BlockOfCell(startColumn, startRow);
     int startRegion = map->RegionOfCell(startColumn, startRow);
-    int goalColumn = grid->ColumnOfPoint(goalPoint);
-    int goalRow = grid->RowOfPoint(goalPoint);
+    int goalColumn = grid->ColumnOfPoint(goalPosition);
+    int goalRow = grid->RowOfPoint(goalPosition);
     int goalBlock = map->BlockOfCell(goalColumn, goalRow);
     int goalRegion = map->RegionOfCell(goalColumn, goalRow);
     if (startRegion == -1 || goalRegion == -1)
@@ -944,8 +938,8 @@ int Pathfinding::Pathfinder::ReplanLongRoute(const Vector4f &goal, Path *pathSea
     if (areaGrid && (grid = areaGrid->grid) && (abstraction = grid->abstraction))
     {
         MapAbstractionSearchEnvironment env(abstraction, grid);
-        int col = grid->ColumnOfPoint(&goal.x);
-        int row = grid->RowOfPoint(&goal.x);
+        int col = grid->ColumnOfPoint(goal);
+        int row = grid->RowOfPoint(goal);
         int block = abstraction->BlockOfCell(col, row);
         int region = abstraction->RegionOfCell(col, row);
         if (region == -1)
@@ -1007,7 +1001,7 @@ int Pathfinding::Pathfinder::Step(const Vector4f &start, const Vector4f &goal, P
 
     if (!search->hasValidSearch)
     {
-        if (CanWalkStraight(&start.x, &goal.x, 0, 0))
+        if (CanWalkStraight(start, goal, 0, 0))
         {
             (*holder)->ClearWaypoints();
             Waypoint point;

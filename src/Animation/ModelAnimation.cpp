@@ -86,12 +86,6 @@ unsigned int Clip::EventKey::GetTarget()
 
 namespace
 {
-static __forceinline unsigned EventCount(const volatile Gff4::ListReader &list)
-{
-    const unsigned *count = list.first;
-    return count ? *count : 0;
-}
-
 struct EventOutSlot
 {
     void *ptr;
@@ -154,11 +148,11 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
     int index = initialIndex + direction;
     int lastIndex = initialIndex;
     double distance = direction > 0 ? currentTime - previousTime : previousTime - currentTime;
-    if (dt > 0.0 && eventList.first != 0 && EventCount(eventList) > 0.0f)
+    if (dt > 0.0 && eventList.first != 0 && Gff4::ListCount(eventList) > 0.0f)
     {
         double elapsed = 0.0;
         double lastTime = previousTime;
-        int count = EventCount(eventList);
+        int count = Gff4::ListCount(eventList);
         SampledEvent sample;
         sample.key.image = 0;
         sample.key.imageSize = 0;
@@ -263,18 +257,17 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
 int Animation::ModelAnimation::FindEventIndex(double t)
 {
     unsigned i = 0;
-    Gff4::ListReader *lr = &eventList;
     bool found = false;
     unsigned count = 0;
     int result = -1;
-    if (lr->first != 0)
+    if (eventList.first != 0)
     {
-        count = EventCount(*lr);
+        count = Gff4::ListCount(eventList);
     }
     for (; !found && t > 0.0 && i < count; ++i)
     {
         Gff4::StructReader rd;
-        rd = lr->GetStructElement(i);
+        rd = eventList.GetStructElement(i);
         double dv = ReadDoubleAt(&rd, 0, 0.0);
         if (t > dv)
         {

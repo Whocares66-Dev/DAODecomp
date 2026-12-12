@@ -324,14 +324,15 @@ bool GFxSWFProcessInfo::Initialize(GFile *pin, GFxLog *plog, GFxZlibSupportBase 
     UInt32 magic = header & 0xFFFFFF;
     Header.FileLength = len;
     Header.Version = ver;
-    if (magic != 0x535746 && magic != 0x535743 && magic != 0x584647 && magic != 0x584643)
+    if (magic != mmioFOURCC('F', 'W', 'S', 0) && magic != mmioFOURCC('C', 'W', 'S', 0) &&
+        magic != mmioFOURCC('G', 'F', 'X', 0) && magic != mmioFOURCC('C', 'F', 'X', 0))
     {
         if (plog)
             plog->LogError("Error: GFxLoader read failed - file does not start with a SWF header\n");
         return false;
     }
 
-    if ((header & 0xFF0000) == 0x580000)
+    if ((header & 0xFF0000) == ('X' << 16))
         Header.SWFFlags = GFxMovieInfo::SWF_Stripped;
     if (compressed)
         Header.SWFFlags |= GFxMovieInfo::SWF_Compressed;

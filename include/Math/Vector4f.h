@@ -76,7 +76,7 @@ class Vector4f
     static float __cdecl Dot4(const Vector4f &a, const Vector4f &b);      // 0x004D4950
     static float __cdecl DistanceSquared(const Vector4f *a,
                                          const Vector4f *b);                                    // 0x0045B080
-    static __declspec(noalias) float __cdecl DistanceSquaredXY(const float *a, const float *b); // 0x004EADF0
+    static __declspec(noalias) float __cdecl DistanceSquaredXY(const Vector4f *a, const Vector4f *b); // 0x004EADF0
     static float __cdecl Distance2D(const Vector4f *a,
                                     const Vector4f *b); // 0x0067A000
     // (0, 0, 0, 1), built once (its static 0x00C1EEF0 is 16-aligned, guard 0x00C1EF00). The out-of-line copy is

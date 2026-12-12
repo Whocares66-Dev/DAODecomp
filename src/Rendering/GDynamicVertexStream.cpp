@@ -1,10 +1,8 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/GDynamicVertexStream.h"
-#include "gfx/GRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
-#include "Math/Vector3.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DBatch.h"
@@ -459,34 +457,14 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
     }
 }
 
-// A bitmap descriptor packs two rectangles followed by the color. The cursor
-// advances from Coords.Top to Coords.Top in consecutive descriptors.
-static inline unsigned ReadBitmapColor(const float *top)
-{
-    unsigned color;
-    memcpy(&color, &top[7], sizeof(color));
-    return color;
-}
-
 // FUNCTION: 0x00A26EC0
-void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, int count)
+void Renderer::GDynamicVertexStream::DrawBitmaps(const GRenderer::BitmapDesc *bitmaps, int start, int count)
 {
     // Layout 1 in Initialize binds two FLOAT2 elements and one UBYTE4N color.
     struct BitmapVertex
     {
         float x, y, u, v;
-        volatile unsigned color;
-    };
-    enum
-    {
-        Left = -1,
-        Top = 0,
-        Right,
-        Bottom,
-        U1,
-        V1,
-        U2,
-        V2
+        GColor color;
     };
     int batchSize = 0;
     int written = 0;
@@ -504,82 +482,89 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, i
             written = 0;
             if (0 < batchSize)
             {
-                const GRenderer::BitmapDesc *bitmaps = static_cast<const GRenderer::BitmapDesc *>(bitmapDescs);
-                const float *top = &bitmaps[start + bitmapIndex].Coords.Top;
-                BitmapVertex *out = static_cast<BitmapVertex *>(verts);
-                do
+                for (int cursor = start + bitmapIndex; written < batchSize; ++cursor, written += 6)
                 {
                     if (bitmapIndex >= count)
                     {
                         break;
                     }
+                    const GRenderer::BitmapDesc &bitmap = bitmaps[cursor];
+                    BitmapVertex *out = static_cast<BitmapVertex *>(verts) + written;
                     BitmapVertex &topRight = out[1];
-                    Vector3 temp;
-                    temp.x = top[Top];
-                    unsigned color = ReadBitmapColor(top);
-                    temp.y = top[U1];
-                    temp.z = top[V1];
-                    out[0].x = top[Left];
-                    out[0].y = temp.x;
-                    out[0].u = temp.y;
-                    out[0].v = temp.z;
-                    out[0].color = color;
+                    {
+                        float y = bitmap.Coords.Top;
+                        GColor color = bitmap.Color;
+                        float u = bitmap.TextureCoords.Left;
+                        float v = bitmap.TextureCoords.Top;
+                        out[0].x = bitmap.Coords.Left;
+                        out[0].y = y;
+                        out[0].u = u;
+                        out[0].v = v;
+                        out[0].color = color;
+                    }
 
-                    temp.z = top[Top];
-                    color = ReadBitmapColor(top);
-                    temp.y = top[U2];
-                    temp.x = top[V1];
-                    float right = top[Right];
-                    topRight.x = right;
-                    topRight.y = temp.z;
-                    topRight.u = temp.y;
-                    topRight.v = temp.x;
-                    topRight.color = color;
+                    {
+                        float y = bitmap.Coords.Top;
+                        GColor color = bitmap.Color;
+                        float u = bitmap.TextureCoords.Right;
+                        float v = bitmap.TextureCoords.Top;
+                        float right = bitmap.Coords.Right;
+                        topRight.x = right;
+                        topRight.y = y;
+                        topRight.u = u;
+                        topRight.v = v;
+                        topRight.color = color;
+                    }
 
-                    temp.z = top[Bottom];
-                    color = ReadBitmapColor(top);
-                    temp.y = top[U1];
-                    temp.x = top[V2];
-                    out[2].x = top[Left];
-                    out[2].y = temp.z;
-                    out[2].u = temp.y;
-                    out[2].v = temp.x;
-                    out[2].color = color;
+                    {
+                        float y = bitmap.Coords.Bottom;
+                        GColor color = bitmap.Color;
+                        float u = bitmap.TextureCoords.Left;
+                        float v = bitmap.TextureCoords.Bottom;
+                        out[2].x = bitmap.Coords.Left;
+                        out[2].y = y;
+                        out[2].u = u;
+                        out[2].v = v;
+                        out[2].color = color;
+                    }
 
-                    temp.z = top[Bottom];
-                    color = ReadBitmapColor(top);
-                    temp.y = top[U1];
-                    temp.x = top[V2];
-                    out[3].x = top[Left];
-                    out[3].y = temp.z;
-                    out[3].u = temp.y;
-                    out[3].v = temp.x;
-                    out[3].color = color;
+                    {
+                        float y = bitmap.Coords.Bottom;
+                        GColor color = bitmap.Color;
+                        float u = bitmap.TextureCoords.Left;
+                        float v = bitmap.TextureCoords.Bottom;
+                        out[3].x = bitmap.Coords.Left;
+                        out[3].y = y;
+                        out[3].u = u;
+                        out[3].v = v;
+                        out[3].color = color;
+                    }
 
-                    temp.z = top[Top];
-                    color = ReadBitmapColor(top);
-                    temp.y = top[U2];
-                    temp.x = top[V1];
-                    out[4].x = top[Right];
-                    out[4].y = temp.z;
-                    out[4].u = temp.y;
-                    out[4].v = temp.x;
-                    out[4].color = color;
+                    {
+                        float y = bitmap.Coords.Top;
+                        GColor color = bitmap.Color;
+                        float u = bitmap.TextureCoords.Right;
+                        float v = bitmap.TextureCoords.Top;
+                        out[4].x = bitmap.Coords.Right;
+                        out[4].y = y;
+                        out[4].u = u;
+                        out[4].v = v;
+                        out[4].color = color;
+                    }
 
-                    color = ReadBitmapColor(top);
-                    temp.z = top[Bottom];
-                    written += 6;
-                    ++bitmapIndex;
-                    temp.y = top[U2];
-                    temp.x = top[V2];
-                    out[5].x = top[Right];
-                    out[5].y = temp.z;
-                    out[5].u = temp.y;
-                    out[5].v = temp.x;
-                    out[5].color = color;
-                    top += sizeof(GRenderer::BitmapDesc) / sizeof(float);
-                    out += 6;
-                } while (written < batchSize);
+                    {
+                        GColor color = bitmap.Color;
+                        float y = bitmap.Coords.Bottom;
+                        ++bitmapIndex;
+                        float u = bitmap.TextureCoords.Right;
+                        float v = bitmap.TextureCoords.Bottom;
+                        out[5].x = bitmap.Coords.Right;
+                        out[5].y = y;
+                        out[5].u = u;
+                        out[5].v = v;
+                        out[5].color = color;
+                    }
+                }
             }
             UnlockVertices();
             if (written != 0)

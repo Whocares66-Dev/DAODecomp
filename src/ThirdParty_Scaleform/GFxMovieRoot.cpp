@@ -565,11 +565,9 @@ void GFxMovieRoot::ProcessLoadXML(GFxLoadQueueEntry *pentry, GFxLoadStates *pls,
         GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadXML, pentry->URL, level0Path);
         GFxString fileName;
         pls->BuildURL(&fileName, loc);
-        static_cast<GFxXMLFileLoader *>(pentry->XMLHolder.Loader.GetPtr())
-            ->Load(fileName.ToCStr(), pls->GetFileOpener());
+        pentry->XMLHolder.Loader->Load(fileName.ToCStr(), pls->GetFileOpener());
         GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-        static_cast<GFxXMLFileLoader *>(pentry->XMLHolder.Loader.GetPtr())
-            ->InitASXml(penv, pentry->XMLHolder.ASObj.ToObject(penv));
+        pentry->XMLHolder.Loader->InitASXml(penv, pentry->XMLHolder.ASObj.ToObject(penv));
     }
 }
 
@@ -582,11 +580,9 @@ void GFxMovieRoot::ProcessLoadCSS(GFxLoadQueueEntry *pentry, GFxLoadStates *pls,
         GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadCSS, pentry->URL, level0Path);
         GFxString fileName;
         pls->BuildURL(&fileName, loc);
-        static_cast<GFxASCSSFileLoader *>(pentry->CSSHolder.Loader.GetPtr())
-            ->Load(fileName.ToCStr(), pls->GetFileOpener());
+        pentry->CSSHolder.Loader->Load(fileName.ToCStr(), pls->GetFileOpener());
         GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-        static_cast<GFxASCSSFileLoader *>(pentry->CSSHolder.Loader.GetPtr())
-            ->Init(penv, pentry->CSSHolder.ASObj.ToObject(penv));
+        pentry->CSSHolder.Loader->Init(penv, pentry->CSSHolder.ASObj.ToObject(penv));
     }
 }
 
@@ -976,16 +972,6 @@ GFxInputEventsQueue::GFxInputEventsQueue()
 
 // FUNCTION: 0x0094F180 GAlg::SwapElements<GPtr<GFxASCharacter> >
 
-// The two orders FillTabableArray sorts the tab stops in (a static instance of
-// each is passed to GAlg::QuickSort).
-struct GFxTabIndexSortFunctor
-{
-    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const
-    {
-        return p1->GetTabIndex() < p2->GetTabIndex();
-    }
-};
-
 // FUNCTION: 0x0094F1F0 GFxMovieRoot::InvokeAliasInfo::operator=
 
 // FUNCTION: 0x0094F260 GFxFontManagerStates::`scalar deleting destructor'
@@ -1091,7 +1077,7 @@ bool GFxLoadVarsTask::GetData(GFxString *data, SInt *fileLen, bool *succeeded) c
 
 // FUNCTION: 0x0094F800
 GFxLoadXMLTask::GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
-                               GFxLoadQueueEntry::LoadHolder xmlHolder)
+                               GFxLoadQueueEntry::LoadHolder<GFxXMLFileLoader> xmlHolder)
     : GFxTask(Id_MovieDataLoad), pLoadStates(pls), Level0Path(level0Path), Url(url), pXMLLoader(xmlHolder.Loader),
       Done(0)
 {
@@ -1111,15 +1097,14 @@ bool GFxLoadQueueEntryMT_LoadXML::LoadFinished()
         if (!pTask->IsDone())
             return false;
         GASEnvironment *penv = pMovieRoot->pLevel0Movie->GetASEnvironment();
-        static_cast<GFxXMLFileLoader *>(pQueueEntry->XMLHolder.Loader.GetPtr())
-            ->InitASXml(penv, pQueueEntry->XMLHolder.ASObj.ToObject(penv));
+        pQueueEntry->XMLHolder.Loader->InitASXml(penv, pQueueEntry->XMLHolder.ASObj.ToObject(penv));
     }
     return true;
 }
 
 // FUNCTION: 0x0094F900
 GFxLoadCSSTask::GFxLoadCSSTask(GFxLoadStates *pls, const GFxString &level0Path, const GFxString &url,
-                               GFxLoadQueueEntry::LoadHolder cssHolder)
+                               GFxLoadQueueEntry::LoadHolder<GFxASCSSFileLoader> cssHolder)
     : GFxTask(Id_MovieDataLoad), pLoadStates(pls), Level0Path(level0Path), Url(url), pCSSLoader(cssHolder.Loader),
       Done(0)
 {
@@ -1143,8 +1128,7 @@ bool GFxLoadQueueEntryMT_LoadCSS::LoadFinished()
         if (!pTask->IsDone())
             return false;
         GASEnvironment *penv = pMovieRoot->pLevel0Movie->GetASEnvironment();
-        static_cast<GFxASCSSFileLoader *>(pQueueEntry->CSSHolder.Loader.GetPtr())
-            ->Init(penv, pQueueEntry->CSSHolder.ASObj.ToObject(penv));
+        pQueueEntry->CSSHolder.Loader->Init(penv, pQueueEntry->CSSHolder.ASObj.ToObject(penv));
     }
     return true;
 }
@@ -1511,11 +1495,6 @@ bool GFxMovieRoot::GotoLabeledFrame(const char *label, SInt offset)
     return false;
 }
 
-struct GFxAutoTabSortFunctor
-{
-    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const;
-};
-
 // FUNCTION: 0x00950A90
 bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &alias, GASValue *presult, UInt numArgs)
 {
@@ -1536,6 +1515,21 @@ bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &a
     }
     return false;
 }
+
+// The two orders FillTabableArray sorts the tab stops in (a static instance of
+// each is passed to GAlg::QuickSort).
+struct GFxTabIndexSortFunctor
+{
+    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const
+    {
+        return p1->GetTabIndex() < p2->GetTabIndex();
+    }
+};
+
+struct GFxAutoTabSortFunctor
+{
+    bool operator()(const GFxASCharacter *p1, const GFxASCharacter *p2) const;
+};
 
 // Rows that are within 20 twips of each other are ordered left to right, others top to bottom.
 // FUNCTION: 0x00950B90
@@ -1604,27 +1598,28 @@ void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context)
         corners[2] = ClampFocusPoint(worldRect.BottomRight());
         corners[3] = ClampFocusPoint(worldRect.BottomLeft());
 
+        const SInt16 border = 40;
         GRenderer::VertexXY16i verts[12];
         verts[0].x = SInt16(corners[0].x);
         verts[0].y = SInt16(corners[0].y);
         verts[1].x = SInt16(corners[1].x);
         verts[1].y = SInt16(corners[1].y);
         verts[2].x = SInt16(corners[0].x);
-        verts[2].y = SInt16(corners[0].y) + 40;
+        verts[2].y = SInt16(corners[0].y) + border;
         verts[3].x = SInt16(corners[1].x);
-        verts[3].y = SInt16(corners[1].y) + 40;
-        verts[4].x = SInt16(corners[0].x) + 40;
-        verts[4].y = SInt16(corners[0].y) + 40;
+        verts[3].y = SInt16(corners[1].y) + border;
+        verts[4].x = SInt16(corners[0].x) + border;
+        verts[4].y = SInt16(corners[0].y) + border;
         verts[5].x = SInt16(corners[3].x);
-        verts[5].y = SInt16(corners[3].y) - 40;
-        verts[6].x = SInt16(corners[3].x) + 40;
-        verts[6].y = SInt16(corners[3].y) - 40;
-        verts[7].x = SInt16(corners[1].x) - 40;
-        verts[7].y = SInt16(corners[1].y) + 40;
-        verts[8].x = SInt16(corners[2].x) - 40;
-        verts[8].y = SInt16(corners[2].y) - 40;
+        verts[5].y = SInt16(corners[3].y) - border;
+        verts[6].x = SInt16(corners[3].x) + border;
+        verts[6].y = SInt16(corners[3].y) - border;
+        verts[7].x = SInt16(corners[1].x) - border;
+        verts[7].y = SInt16(corners[1].y) + border;
+        verts[8].x = SInt16(corners[2].x) - border;
+        verts[8].y = SInt16(corners[2].y) - border;
         verts[9].x = SInt16(corners[2].x);
-        verts[9].y = SInt16(corners[2].y) - 40;
+        verts[9].y = SInt16(corners[2].y) - border;
         verts[10].x = SInt16(corners[3].x);
         verts[10].y = SInt16(corners[3].y);
         verts[11].x = SInt16(corners[2].x);
@@ -1727,9 +1722,11 @@ void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
 
 // FUNCTION: 0x00951910 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::~ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
 
+static GFxTabIndexSortFunctor TabIndexOrder;
+static GFxAutoTabSortFunctor AutoTabOrder;
+
 // FUNCTION: 0x00951960 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxTabIndexSortFunctor>
 // FUNCTION: 0x00951CA0 GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >,GFxAutoTabSortFunctor>
-static GFxTabIndexSortFunctor TabIndexOrder;
 
 // FUNCTION: 0x00952020 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::find_index_core<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
 
@@ -1779,7 +1776,7 @@ void GFxLoadXMLTask::Execute()
     GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadXML, Url, Level0Path);
     GFxString fileName;
     pLoadStates->BuildURL(&fileName, loc);
-    static_cast<GFxXMLFileLoader *>(pXMLLoader.GetPtr())->Load(fileName.ToCStr(), pLoadStates->GetFileOpener());
+    pXMLLoader->Load(fileName.ToCStr(), pLoadStates->GetFileOpener());
     GAtomicOps<UInt32>::Exchange_Sync(&Done, 1);
 }
 
@@ -1789,11 +1786,9 @@ void GFxLoadCSSTask::Execute()
     GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadCSS, Url, Level0Path);
     GFxString fileName;
     pLoadStates->BuildURL(&fileName, loc);
-    static_cast<GFxASCSSFileLoader *>(pCSSLoader.GetPtr())->Load(fileName.ToCStr(), pLoadStates->GetFileOpener());
+    pCSSLoader->Load(fileName.ToCStr(), pLoadStates->GetFileOpener());
     GAtomicOps<UInt32>::Exchange_Sync(&Done, 1);
 }
-
-static GFxAutoTabSortFunctor AutoTabOrder;
 
 // FUNCTION: 0x00952740
 void GFxMovieRoot::FillTabableArray()
@@ -3607,11 +3602,27 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
     }
     else if (TagType == GFxTag_PlaceObject2 || TagType == GFxTag_PlaceObject3)
     {
-        UByte hasMatrix, hasCxform, hasRatio, hasName, hasClipDepth;
+        enum PlaceFlags
+        {
+            Place_MoveFlag = 0x01,
+            Place_HasCharacter = 0x02,
+            Place_HasMatrix = 0x04,
+            Place_HasCxform = 0x08,
+            Place_HasRatio = 0x10,
+            Place_HasName = 0x20,
+            Place_HasClipDepth = 0x40,
+            Place_HasActions = 0x80
+        };
+        enum PlaceFlags2
+        {
+            Place_HasFilters = 0x01,
+            Place_HasBlendMode = 0x02,
+            Place_CacheAsBitmap = 0x04
+        };
         UByte placeFlags = pin->ReadU8();
         UByte placeFlags2 = 0;
-        UByte hasChar = (placeFlags >> 1) & 1;
-        UByte flagMove = placeFlags & 1;
+        const UByte hasChar = (placeFlags & Place_HasCharacter) >> 1;
+        const UByte flagMove = placeFlags & Place_MoveFlag;
         if (TagType == GFxTag_PlaceObject3)
             placeFlags2 = pin->ReadU8();
 
@@ -3619,32 +3630,32 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
         if (hasChar)
             Pos.CharacterId = GFxResourceId(pin->ReadU16());
 
-        hasMatrix = placeFlags & 4;
+        const UByte hasMatrix = placeFlags & Place_HasMatrix;
         if (hasMatrix)
         {
             Pos.HasMatrix = true;
             pin->ReadMatrix(&Pos.Matrix_1);
         }
-        hasCxform = placeFlags & 8;
+        const UByte hasCxform = placeFlags & Place_HasCxform;
         if (hasCxform)
         {
             Pos.HasCxform = true;
             pin->ReadCxformRgba(&Pos.ColorTransform);
         }
-        hasRatio = placeFlags & 16;
+        const UByte hasRatio = placeFlags & Place_HasRatio;
         if (hasRatio)
             Pos.Ratio = Float(pin->ReadU16() / 65535.0);
-        hasName = placeFlags & 32;
+        const UByte hasName = placeFlags & Place_HasName;
         if (hasName)
             Name = pin->ReadString();
-        hasClipDepth = placeFlags & 64;
+        const UByte hasClipDepth = placeFlags & Place_HasClipDepth;
         if (hasClipDepth)
             Pos.ClipDepth = pin->ReadU16();
 
         if (verboseParse)
         {
             pin->LogParse("  depth = %d\n", Pos.Depth);
-            if (placeFlags & 2)
+            if (placeFlags & Place_HasCharacter)
                 pin->LogParse("  char id = %d\n", Pos.CharacterId.GetIdIndex());
             if (hasMatrix)
             {
@@ -3664,7 +3675,7 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
                 pin->LogParse("  ClipDepth = %d\n", Pos.ClipDepth);
         }
 
-        if (placeFlags2 & 1)
+        if (placeFlags2 & Place_HasFilters)
         {
             GFxFilterDesc filters[GFxFilterDesc::MaxFilters];
             UInt numFilters = GFx_LoadFilters(pin, filters);
@@ -3699,19 +3710,19 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
                 }
             }
         }
-        if (placeFlags2 & 2)
+        if (placeFlags2 & Place_HasBlendMode)
         {
             UByte blendMode = pin->ReadU8();
             if (verboseParse)
                 pin->LogParse("  blend mode = %d\n", blendMode);
-            if (blendMode < 1 || blendMode > 14)
-                blendMode = 1;
+            if (blendMode < GRenderer::Blend_Normal || blendMode > GRenderer::Blend_HardLight)
+                blendMode = GRenderer::Blend_Normal;
             Pos.BlendMode = GRenderer::BlendType(blendMode);
         }
-        if (placeFlags2 & 4)
+        if (placeFlags2 & Place_CacheAsBitmap)
             pin->ReadU8();
 
-        if (placeFlags & 128)
+        if (placeFlags & Place_HasActions)
         {
             pin->ReadU16();
             bool u32Flags = movieVersion >= 6 || TagType == GFxTag_PlaceObject3;

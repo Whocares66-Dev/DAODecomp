@@ -19,6 +19,10 @@ class ItemIteratorHandle
             return (unsigned char)handle->IsValid();
         return 0;
     }
+    int CurrentId() const
+    {
+        return handle ? handle->CurrentId() : -1;
+    }
     ItemLocationKey *CurrentLocation(ItemLocationKey *out) const;
     ItemLocationKey GetLocation();
 };

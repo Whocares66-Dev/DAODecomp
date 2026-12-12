@@ -20,6 +20,7 @@
 
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
+#include "GFxFileLoaders.h"
 #include "Text/GFxStyleSheet.h"
 
 class GASTextFormatObject;
@@ -76,24 +77,6 @@ class GASStyleSheetObject : public GASObject
 
   protected:
     GFxTextStyleManager CSS; // +0x30
-};
-
-class GFxFileOpener;
-
-// StyleSheet.load(): reads the file on the loading thread (Load), then parses it
-// into the style sheet on the movie's thread (Init).
-class GFxASCSSFileLoader : public GRefCountBase<GFxASCSSFileLoader>
-{
-  public:
-    GFxASCSSFileLoader()
-    {
-        SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-    }
-    virtual ~GFxASCSSFileLoader()
-    {
-    }
-    virtual void Load(const char *filename, GFxFileOpener *pfo) = 0;
-    virtual void Init(GASEnvironment *penv, GASObject *ptarget) = 0;
 };
 
 // The loader StyleSheet.load() creates (vftable: scalar deleting destructor

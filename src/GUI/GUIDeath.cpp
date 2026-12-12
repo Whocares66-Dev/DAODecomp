@@ -19,25 +19,23 @@ GUI::GUIDeath::~GUIDeath()
 
 Messages::ClassInfo GUI::GUIDeath::s_classInfo = {-1, 0};
 
-// From src/GUI/0x0072E370_GUI_GUIDeath_GetClassInfo.cpp
-// FUNCTION: 0x0072E370 GUI::GUIDeath::GetClassInfo
+// FUNCTION: 0x0072E340 [thunk]:GUI::GUIDeath::`vector deleting destructor'
+// FUNCTION: 0x0072E350 [thunk]:GUI::GUIDeath::`vector deleting destructor'
+// FUNCTION: 0x0072E360 [thunk]:GUI::GUIDeath::`vector deleting destructor'
 
-// From src/GUI/0x0072E3A0_GUI_GUIDeath_RegisterClass.cpp
-// The executable leaves the return value unspecified when the class is already
-// registered.
+// FUNCTION: 0x0072E370 GUI::GUIDeath::GetClassInfo
 
 // FUNCTION: 0x0072E3A0 GUI::GUIDeath::RegisterClass
 
-// FUNCTION: 0x0072E3E0
-GUI::GUIDeath::GUIDeath(const GUIDeath &other) : GUIScene(other), deathHint(other.deathHint)
-{
-}
+// FUNCTION: 0x0072E3E0 GUI::GUIDeath::GUIDeath
 
 // FUNCTION: 0x0072E460
 SmartData::SmartObject *GUI::GUIDeath::Clone()
 {
     return new GUIDeath(*this);
 }
+
+// FUNCTION: 0x0072E4D0 GUI::GUIDeath::`scalar deleting destructor'
 
 // FUNCTION: 0x0072E4F0
 GUI::GUIDeath::GUIDeath() : GUIScene(L"DeathScreen", L"DeathScreen", 5, 0, 0), deathHint(LocString())

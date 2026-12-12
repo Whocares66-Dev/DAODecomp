@@ -153,24 +153,7 @@ done:
     return result;
 }
 
-// FUNCTION: 0x00649DB0
-template <>
-ECBase::ECList<CAIEvent *>::Cursor ECBase::ECList<CAIEvent *>::Insert(CAIEvent *const &value, const Cursor &position)
-{
-    Cursor result;
-    if (position.second)
-    {
-        result.first = insert(position.first, value);
-    }
-    else
-    {
-        push_back(value);
-        result.first = end();
-        --result.first;
-    }
-    result.second = true;
-    return result;
-}
+// FUNCTION: 0x00649DB0 ECBase::ECList<CAIEvent *>::Insert
 
 // FUNCTION: 0x00649E40
 int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int kind, void *state)

@@ -41,6 +41,7 @@
 #include "Math/Float4.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
 #include "Physics/MemoryStream.h"
 #include "Quaternion.h"
 
@@ -76,11 +77,6 @@ static inline void ReadChild(const Gff4::ListPtr &list, unsigned index, Gff4::St
     ref.imageSize = list.imageSize;
     ref.a = offset;
     ref.GetStructReader(&reader);
-}
-
-static inline unsigned int ReadUInt32At(const char *base, unsigned int offset)
-{
-    return *Gff4::StructReader::ListPointer::HeaderAt(base, offset);
 }
 
 } // namespace GraphicsStructures
@@ -221,16 +217,15 @@ Math::Matrix4x4f *__cdecl ReadMatrix4At(Math::Matrix4x4f *out, const char *base,
 }
 
 // FUNCTION: 0x0058C680
-void *CopyVector4At(void *out, const char *base, int offset)
+Math::VectorUA4f *CopyVector4At(Math::VectorUA4f *out, const char *base, int offset)
 {
-    char *dst = static_cast<char *>(out);
     const char *data = base + offset;
-    memcpy(dst, data, 2 * sizeof(float));
+    memcpy(out, data, 2 * sizeof(float));
     unsigned int z, w;
-    memcpy(&z, data + offsetof(Math::Float4, z), sizeof(z));
-    memcpy(&w, data + offsetof(Math::Float4, w), sizeof(w));
-    memcpy(dst + offsetof(Math::Float4, w), &w, sizeof(w));
-    memcpy(dst + offsetof(Math::Float4, z), &z, sizeof(z));
+    memcpy(&z, data + offsetof(Math::VectorUA4f, z), sizeof(z));
+    memcpy(&w, data + offsetof(Math::VectorUA4f, w), sizeof(w));
+    memcpy(&out->w, &w, sizeof(w));
+    memcpy(&out->z, &z, sizeof(z));
     return out;
 }
 
@@ -304,7 +299,7 @@ namespace Gff4
 // FUNCTION: 0x0058CA50 std::_Uninit_fill_n<GraphicsStructures::TriangleIndices16 *,unsigned int,GraphicsStructures::TriangleIndices16,std::allocator<GraphicsStructures::TriangleIndices16> >
 
 // FUNCTION: 0x0058CA80
-void *__cdecl ReadVector4At(void *out, const char *base, int offset)
+Math::VectorUA4f *__cdecl ReadVector4At(Math::VectorUA4f *out, const char *base, int offset)
 {
     CopyVector4At(out, base, offset);
     return out;
@@ -378,7 +373,7 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
 // FUNCTION: 0x0058CDF0 stdext::_Unchecked_move_backward<GraphicsStructures::TriangleIndices16 *,GraphicsStructures::TriangleIndices16 *>
 
 // FUNCTION: 0x0058CE20
-void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValue)
+Math::VectorUA4f *Gff4::StructReader::ReadVector4(Math::VectorUA4f *out, Field *field, const float *defaultValue)
 {
     Gff4::ImageView local;
     if (field != 0)
@@ -388,7 +383,7 @@ void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValu
         ReadVector4At(out, base, field->offset + (dataPtr - base));
         return out;
     }
-    memcpy(out, defaultValue, sizeof(Math::Vector4f));
+    memcpy(out, defaultValue, sizeof(*out));
     return out;
 }
 
@@ -429,7 +424,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader 
 // FUNCTION: 0x0058D020 std::vector<GraphicsStructures::TriangleIndices16>::_Ufill
 
 // FUNCTION: 0x0058D060
-void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void *defaultValue)
+Math::VectorUA4f *Gff4::StructReader::ReadVector4ById(Math::VectorUA4f *out, unsigned int fieldId,
+                                                      const float *defaultValue)
 {
     Gff4::TemplateView buf;
     ReadVector4(out, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
@@ -442,13 +438,13 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     element->percentLifeElapsed = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeAgeMapElementPercentLifeElapsed, 0.0f);
     element->scaleX = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeAgeMapElementScaleX, 0.0f);
     element->scaleY = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeAgeMapElementScaleY, 0.0f);
-    Math::Float4 zero;
+    Math::VectorUA4f zero;
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
     zero.w = 0.0f;
-    Math::Float4 buf;
-    const void *color = reader->ReadVector4ById(&buf, Gff4::FieldId::MMHNodeAgeMapElementColor, &zero);
+    Math::VectorUA4f buf;
+    const Math::VectorUA4f *color = reader->ReadVector4ById(&buf, Gff4::FieldId::MMHNodeAgeMapElementColor, &zero.x);
     memcpy(&element->color, color, sizeof(buf));
     return true;
 }
@@ -671,12 +667,14 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
         reader->MakeListReader(&vertices, FindField(*reader, Gff4::FieldId::MeshIndexData));
         unsigned int size;
         if (indices.data && indices.offset != -1)
-            size = ReadUInt32At(indices.data, indices.offset);
+            size = *Gff4::StructReader::ListPointer::HeaderAt(indices.data, indices.offset);
         else
             size = 0;
         mesh->indexData = static_cast<char *>(::operator new(size));
         memcpy(mesh->indexData, Gff4::StructReader::ListPointer::EntriesAt<char>(indices.data, indices.offset), size);
-        size = vertices.data && vertices.offset != -1 ? ReadUInt32At(vertices.data, vertices.offset) : 0;
+        size = vertices.data && vertices.offset != -1
+                   ? *Gff4::StructReader::ListPointer::HeaderAt(vertices.data, vertices.offset)
+                   : 0;
         mesh->vertexData = static_cast<char *>(::operator new(size));
         memcpy(mesh->vertexData, Gff4::StructReader::ListPointer::EntriesAt<char>(vertices.data, vertices.offset),
                size);
@@ -842,7 +840,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
         mesh->tris.resize(triangleCount);
         {
             Gff4::TemplateView view;
-            reader->MakeListReader(&list, reader->GetTemplateView(&view)->FindFieldById(8));
+            reader->MakeListReader(&list, reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::Uint16List));
         }
         if (triangleCount > 0)
         {
@@ -866,12 +864,12 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
         mesh->verts.SetSize(count);
         {
             Gff4::TemplateView view;
-            reader->MakeListReader(&list, reader->GetTemplateView(&view)->FindFieldById(0x10));
+            reader->MakeListReader(&list, reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::Vector3fList));
         }
         for (unsigned int i = 0; i < count; i++)
         {
             Vector3 position;
-            Gff4::CopyFloatVector3(&position.x, list.data, list.offset + i * 0x10 + 4);
+            Gff4::CopyFloatVector3(&position.x, list.data, list.offset + i * sizeof(Vector3f) + sizeof(unsigned int));
             (*verts)[i].FromVector4Homogeneous(homogeneous.SetFromVector3W(&position.x, 0.0f));
         }
     }
@@ -914,7 +912,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
         reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
         list = output;
     }
-    unsigned count = list.list ? *list.list : 0;
+    unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
         const unsigned *entry = ChildWords(list, i);
@@ -1008,7 +1006,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
         reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
         list = output;
     }
-    unsigned count = list.list ? *list.list : 0;
+    unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
         const unsigned *entry = ChildWords(list, i);
@@ -1115,14 +1113,14 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
     splat.lifetime = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeEmitSplatParamsLife, 0.0f);
     splat.name = reader->ReadWStringById(Gff4::FieldId::MMHNodeEmitSplatParamsMaterialName, ECBase::ECString());
     {
-        Math::Float4 one;
+        Math::VectorUA4f one;
         one.x = 1.0f;
         one.y = 1.0f;
         one.z = 1.0f;
         one.w = 1.0f;
-        Math::Float4 out;
-        const void *color =
-            reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, &one);
+        Math::VectorUA4f out;
+        const Math::VectorUA4f *color =
+            reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, &one.x);
         memcpy(&splat.colourMultiplier, color, sizeof(out));
     }
     splat.flip.flag0 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType);
@@ -1261,7 +1259,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
         reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
         list = output;
     }
-    unsigned count = list.list ? *list.list : 0;
+    unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
         const unsigned *entry = ChildWords(list, i);
@@ -1356,7 +1354,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupB
         reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
         list = output;
     }
-    unsigned count = list.list ? *list.list : 0;
+    unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
         const unsigned *entry = ChildWords(list, i);
@@ -1740,14 +1738,15 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         Gff4::StructReader::ListPointer list;
         reader->MakeListReader(&list, FindField(*reader, Gff4::FieldId::MMHClothCookedDataStream));
         Physics::MemoryStream *stream = cloth->clothMeshStream;
-        stream->storeBuffer(
-            list.data + list.offset + 4,
-            list.data && list.offset != -1u ? *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset) : 0);
+        const char *base = list.data;
+        const unsigned offset = list.offset;
+        const unsigned count = list.Count();
+        stream->storeBuffer(Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(base, offset), count);
     }
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;
     reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
-    unsigned count = list.list ? *list.list : 0;
+    unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
         const unsigned *entry = ChildWords(list, i);
@@ -1974,14 +1973,14 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     bp->targetRadius = ReadSpawnFloat(structReader, Gff4::FieldId::MMHEmitterTargetRadius, 0.0f);
 
     {
-        Math::Vector4f def4;
+        Math::VectorUA4f def4;
         def4.x = 1.0f;
         def4.y = 1.0f;
         def4.z = 1.0f;
         def4.w = 1.0f;
-        Math::Float4 out4;
-        const void *color =
-            structReader->ReadVector4ById(&out4, Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier, &def4);
+        Math::VectorUA4f out4;
+        const Math::VectorUA4f *color =
+            structReader->ReadVector4ById(&out4, Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier, &def4.x);
         memcpy(&bp->ageMapColorMultiplier, color, sizeof(out4));
     }
 
@@ -2237,13 +2236,13 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         return 0;
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
     {
-        Math::Float4 def;
+        Math::VectorUA4f def;
         def.x = 0.0f;
         def.y = 0.0f;
         def.z = 0.0f;
         def.w = 0.0f;
-        Math::Float4 out;
-        const void *color = reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeAmbientLightColor, &def);
+        Math::VectorUA4f out;
+        const Math::VectorUA4f *color = reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeAmbientLightColor, &def.x);
         memcpy(&node->color, color, sizeof(out));
     }
     {
@@ -2343,14 +2342,14 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         return 0;
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
     {
-        Math::Float4 def;
+        Math::VectorUA4f def;
         def.x = 0.0f;
         def.y = 0.0f;
         def.z = 0.0f;
         def.w = 0.0f;
-        Math::Float4 out;
-        memcpy(&node->color.x, reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodePointLightColor, &def),
-               sizeof(Math::Float4));
+        Math::VectorUA4f out;
+        memcpy(&node->color.x, reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodePointLightColor, &def.x),
+               sizeof(Math::VectorUA4f));
     }
     {
         float def = 0.0f;
@@ -2421,7 +2420,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;
     reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
-    unsigned count = list.list ? *list.list : 0;
+    unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
         const unsigned *entry = ChildWords(list, i);
@@ -2532,13 +2531,14 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     node->defaultHidden = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshDefaultHidden);
     if (node->isVFXMesh)
     {
-        Math::Float4 fallback;
+        Math::VectorUA4f fallback;
         fallback.x = 1.0f;
         fallback.y = 1.0f;
         fallback.z = 1.0f;
         fallback.w = 1.0f;
-        Math::Float4 value;
-        const void *color = reader->ReadVector4ById(&value, Gff4::FieldId::MMHMeshMaterialColor, &fallback);
+        Math::VectorUA4f value;
+        const Math::VectorUA4f *color =
+            reader->ReadVector4ById(&value, Gff4::FieldId::MMHMeshMaterialColor, &fallback.x);
         memcpy(&node->vfxColor, color, sizeof(value));
     }
 
@@ -2547,9 +2547,10 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         reader->MakeListReader(&indices, reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHMeshBonesUsed));
         if (indices.data && indices.offset != ~0u)
         {
-            unsigned *words = Gff4::StructReader::ListPointer::HeaderAt(indices.data, indices.offset);
-            if (*words > 0)
-                node->boneIndices.Assign(words + 1, *words);
+            const unsigned count = *Gff4::StructReader::ListPointer::HeaderAt(indices.data, indices.offset);
+            if (count > 0)
+                node->boneIndices.Assign(
+                    Gff4::StructReader::ListPointer::EntriesAt<unsigned>(indices.data, indices.offset), count);
         }
     }
 
@@ -2685,7 +2686,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint
         reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
         list = output;
     }
-    unsigned count = list.list ? *list.list : 0;
+    unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
         const unsigned *entry = ChildWords(list, i);
@@ -2779,7 +2780,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTarget
         reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
         list = output;
     }
-    unsigned count = list.list ? *list.list : 0;
+    unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
         const unsigned *entry = ChildWords(list, i);
@@ -2874,7 +2875,7 @@ static inline void ReadChildList(Gff4::StructReader *reader, Gff4::TemplateView 
     if (field)
     {
         unsigned base = field->offset;
-        unsigned offset = ReadUInt32At(reader->dataPtr, base);
+        unsigned offset = *Gff4::StructReader::ListPointer::HeaderAt(reader->dataPtr, base);
         if (offset != ~0u)
         {
             Gff4::FileHeader *image = reader->image;

@@ -669,7 +669,6 @@ address	name	former_file
 0x004C6700	std::list<?>::_Incsize	src/ThirdParty_STL/0x004C6700_std_list__Incsize.cpp
 0x004C67A0	std::list<?>::_Incsize	src/ThirdParty_STL/0x004C67A0_std_list__Incsize.cpp
 0x004C68E0	std::list<std::wstring>::push_back	src/ThirdParty_STL/0x004C68E0_std_list_push_back.cpp
-0x004C8D40	std::_Construct<ECFileAccess::DirectoryEntry,ECFileAccess::DirectoryEntry>	src/ThirdParty_STL/0x004C8D40_std__Construct.cpp
 0x004C8EC0	std::list<ECFileAccess::DirectoryEntry>::_Buynode	src/ThirdParty_STL/0x004C8EC0_std_list__Buynode.cpp
 0x004C9390	std::list<?>::_Splice	src/ThirdParty_STL/0x004C9390_std_list__Splice.cpp
 0x004C93E0	std::list<?>::push_back	src/ThirdParty_STL/0x004C93E0_std_list_push_back.cpp

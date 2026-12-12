@@ -1,4 +1,4 @@
-// The original translation unit of CNetLayerInternal + ReceiveUDPTask + AddressTranslationTask + CNetLayerPlayerInfo
+// The original translation unit of CNetLayerInternal + ReceiveUDPTask + AddressTranslationTask
 // (0x00A40740..0x00A417B0).
 
 #include "PCH/CorePCH.h"
@@ -17,45 +17,12 @@
 #include "CNetLayer.h"
 #include "dao_x87.h"
 #include "INetLayer.h"
-#include "CNetLayerPlayerInfo.h"
 
 extern const unsigned short DAT_00B58EA8;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
-extern const int DAT_00B58DE0;
-
-extern const int DAT_00B58E00;
-
-extern const int DAT_00B58DE4;
-
-extern const int DAT_00B58DE8;
-
-extern const unsigned int DAT_00B58E08;
-
-extern const unsigned int DAT_00B58DF4;
-
-extern const int DAT_00B58E2C;
-
-extern ECBase::ECString g_emptyString;
-
-extern const unsigned char DAT_00B58DF0;
-
-extern const unsigned char DAT_00B58DF1;
-
-namespace Network
-{
-void FormatLastWinSockError();
-
-} // namespace Network
-
 extern int g_udpNetworkHandle;
-
-struct hostent;
-
-extern "C" __declspec(dllimport) hostent *__stdcall gethostbyname(const char *name);
-
-// All seven members call the engine pool string constructor/destructor.
 
 // From src/Network/0x00A40740_CNetLayerInternal_CNetLayerInternal.cpp
 // FUNCTION: 0x00A40740
@@ -69,9 +36,9 @@ CNetLayerInternal::CNetLayerInternal(CClientExoApp *owner) : endpointMutex(true,
     localAddressCount = 0;
 
     for (int i = 0; i < 8; ++i)
-        sockets[i] = -1;
+        sockets[i] = INVALID_SOCKET;
 
-    endpointKinds = new unsigned char[*(&endpointCapacity)];
+    endpointKinds = new unsigned char[endpointCapacity];
     endpointLastSeenTicks = new unsigned int[endpointCapacity];
     endpointPins = new unsigned int[endpointCapacity];
     endpointRecords = new sockaddr_in[endpointCapacity];
@@ -101,7 +68,7 @@ CNetLayerInternal::CNetLayerInternal(CClientExoApp *owner) : endpointMutex(true,
 // FUNCTION: 0x00A408E0
 int CNetLayerInternal::IsSocketOpen(int kind)
 {
-    if (kind != 1 || sockets[1] == -1)
+    if (kind != 1 || sockets[1] == INVALID_SOCKET)
         return 0;
     return 1;
 }
@@ -111,7 +78,7 @@ int CNetLayerInternal::IsSocketOpen(int kind)
 unsigned int CNetLayerInternal::GetBoundPort(int kind)
 {
     unsigned int result = 0xffffffff;
-    if (kind == 1 && sockets[1] != (int)0xffffffff)
+    if (kind == 1 && sockets[1] != INVALID_SOCKET)
     {
         result = udpPort;
     }
@@ -120,24 +87,24 @@ unsigned int CNetLayerInternal::GetBoundPort(int kind)
 
 // From src/Network/0x00A40920_CNetLayerInternal_SendDatagram.cpp
 // FUNCTION: 0x00A40920
-int CNetLayerInternal::SendDatagram(int endpointId, void *data, unsigned int size, int kind, unsigned short port)
+int CNetLayerInternal::SendDatagram(int endpointId, const void *data, unsigned int size, int kind, unsigned short port)
 {
-    sockaddr sa;
+    sockaddr_in sa;
     if (endpointId == -1 && kind == 1)
     {
-        sa.sa_family = 2;
-        *(unsigned short *)&sa.sa_data[0] = htons(port);
-        *(unsigned int *)&sa.sa_data[2] = htonl(0xffffffff);
-        int r = sendto(sockets[3], (const char *)data, size, 0, &sa, 16);
-        return r != -1;
+        sa.sin_family = AF_INET;
+        sa.sin_port = htons(port);
+        sa.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+        int r = sendto(sockets[3], static_cast<const char *>(data), size, 0, SocketAddress(sa), sizeof(sa));
+        return r != SOCKET_ERROR;
     }
     if ((unsigned int)endpointId < endpointCapacity && endpointKinds[endpointId] == 1)
     {
-        sa.sa_family = 2;
-        *(unsigned short *)&sa.sa_data[0] = htons(endpointRecords[endpointId].sin_port);
-        *(unsigned int *)&sa.sa_data[2] = endpointRecords[endpointId].sin_addr.s_addr;
-        int r = sendto(sockets[3], (const char *)data, size, 0, &sa, 16);
-        return r != -1;
+        sa.sin_family = AF_INET;
+        sa.sin_port = htons(endpointRecords[endpointId].sin_port);
+        sa.sin_addr = endpointRecords[endpointId].sin_addr;
+        int r = sendto(sockets[3], static_cast<const char *>(data), size, 0, SocketAddress(sa), sizeof(sa));
+        return r != SOCKET_ERROR;
     }
     return 0;
 }
@@ -189,23 +156,14 @@ int CNetLayerInternal::EndReadDatagrams()
 
 // From src/Network/0x00A40B40_CNetLayerInternal_ParseAddressString.cpp
 // FUNCTION: 0x00A40B40
-int CNetLayerInternal::ParseAddressString(char *text, int *outKind, unsigned int *outAddress, void *unused,
+int CNetLayerInternal::ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *unused,
                                           unsigned int *outPort)
 {
     unsigned long a, b, c, d;
     char buf[32];
-    char *cp;
     int n = sscanf(text, "%lu.%lu.%lu.%lu:%lu", &a, &b, &c, &d, (unsigned long *)outPort);
-    char *s = text;
-    char *dst = buf - (int)text;
-    char ch;
-    do
-    {
-        ch = *s;
-        dst[(int)s] = ch;
-        s = s + 1;
-    } while (ch != '\0');
-    cp = strtok(buf, ":");
+    strcpy(buf, text);
+    char *cp = strtok(buf, ":");
     if (n == 5)
     {
         *outKind = 1;
@@ -217,7 +175,7 @@ int CNetLayerInternal::ParseAddressString(char *text, int *outKind, unsigned int
 
 // From src/Network/0x00A40C00_CNetLayerInternal_FindOrAddEndpoint.cpp
 // FUNCTION: 0x00A40C00
-int CNetLayerInternal::FindOrAddEndpoint(int kind, void *address, int unused, unsigned int port)
+int CNetLayerInternal::FindOrAddEndpoint(int kind, const void *address, void *unused, unsigned int port)
 {
     const unsigned int noEndpoint = static_cast<unsigned int>(-3);
     unsigned int index;
@@ -347,7 +305,7 @@ int CNetLayerInternal::IsLocalAddress(int kind, void *address, int unused)
         }
         for (int i = 0; i < localAddressCount; ++i)
         {
-            if (memcmp(address, &localAddresses[i * 4], 4) == 0)
+            if (memcmp(address, &localAddresses[i].sin_addr, sizeof(localAddresses[i].sin_addr)) == 0)
                 return 1;
         }
     }
@@ -434,7 +392,7 @@ void CNetLayerInternal::PurgeIdleEndpoints(unsigned int idleSeconds)
 
 // From src/Network/0x00A411F0_ReceiveUDPTask_ReceiveUDPTask.cpp
 // FUNCTION: 0x00A411F0
-ReceiveUDPTask::ReceiveUDPTask(unsigned int udpSocket, CClientExoApp *owner) : Multithreading::Task(4)
+ReceiveUDPTask::ReceiveUDPTask(SOCKET udpSocket, CClientExoApp *owner) : Multithreading::Task(4)
 {
     receiveTimer = new EC::ITimer();
     this->udpSocket = udpSocket;
@@ -472,8 +430,8 @@ int ReceiveUDPTask::Execute(float timeBudget)
 
         do
         {
-            readfds.fd_count = 1;
-            readfds.fd_array[0] = udpSocket;
+            FD_ZERO(&readfds);
+            FD_SET(udpSocket, &readfds);
             ready = select(udpSocket + 1, &readfds, 0, 0, &tv);
             if (ready > 0)
             {
@@ -483,7 +441,7 @@ int ReceiveUDPTask::Execute(float timeBudget)
             tv.tv_usec -= DAO_FloatToInt((float)(receiveTimer->SinceUpdate() * 1000000.0));
         } while (ready > 0 && tv.tv_usec > 0);
 
-        if (ready != -1)
+        if (ready != SOCKET_ERROR)
         {
             result = 2;
         }
@@ -533,7 +491,7 @@ void CNetLayerInternal::ReleaseTables()
 
 // From src/Network/0x00A41480_CNetLayerInternal_QueueReceivedDatagram.cpp
 // FUNCTION: 0x00A41480
-void CNetLayerInternal::QueueReceivedDatagram(void *data, int size, unsigned int endpointId)
+void CNetLayerInternal::QueueReceivedDatagram(const void *data, int size, unsigned int endpointId)
 {
     bufferPool->Lock();
     TouchEndpoint(endpointId);
@@ -565,11 +523,11 @@ int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
 int AddressTranslationTask::Execute(float unused)
 {
     INetLayer *obj = holder18->netLayer;
-    hostent *phVar2 = gethostbyname(hostName.c_str());
+    hostent *host = gethostbyname(hostName.c_str());
     int result;
     if (obj != 0)
     {
-        obj->SetResolvedHost(phVar2);
+        obj->SetResolvedHost(host);
         result = 3;
     }
     else

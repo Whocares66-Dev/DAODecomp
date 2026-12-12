@@ -35,8 +35,8 @@ class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action
     unsigned char isOverrideOrAdditive;
     char pad69[3];
     float sampledTimeScale;
-    FixedArray<double> arr70;                      // +0x70 emitter times (freed inline by the destructor 0x007D95C0)
-    WStringArray arr78;                            // +0x78 emitter names
+    FixedArray<double> emitterTimes;               // +0x70 emitter times (freed inline by the destructor 0x007D95C0)
+    WStringArray emitterNames;                     // +0x78 emitter names
     unsigned char appliesGad;                      // +0x80
     unsigned char blendsGad;                       // +0x81
     unsigned char extendsGadAtEnd;                 // +0x82
@@ -48,8 +48,7 @@ class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action
     char pad_00B0[0x4];                 // +0xB0 unproven
     Gff4::StructReader::ListPointer gadPosition; // +0xB4
     Gff4::StructReader::ListPointer gadRotation; // +0xBC
-    char *clipTimeSampleData;                    // +0xC4
-    int clipTimeSampleListOffset;                // +0xC8
+    Gff4::StructReader::ListPointer clipTimeSamples; // +0xC4
 };
 } // namespace Cutscene
 } // namespace EC

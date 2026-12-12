@@ -134,6 +134,10 @@ GUI::GUIMap::~GUIMap()
     ReleaseMaskResources();
 }
 
+// FUNCTION: 0x0072F350 [thunk]:GUI::GUIMap::`vector deleting destructor'
+// FUNCTION: 0x0072F360 [thunk]:GUI::GUIMap::`vector deleting destructor'
+// FUNCTION: 0x0072F370 [thunk]:GUI::GUIMap::`vector deleting destructor'
+
 // FUNCTION: 0x0072F380
 Messages::ClassInfo *GUI::GUIMap::GetClassInfo()
 {
@@ -151,6 +155,8 @@ void GUI::GUIMap::RegisterClass()
         }
     }
 }
+
+// FUNCTION: 0x0072F3F0 GUI::GUIMap::`scalar deleting destructor'
 
 // FUNCTION: 0x0072F410
 void GUI::GUIMap::OnShow()
@@ -176,17 +182,7 @@ void GUI::GUIMap::OnShow()
     }
 }
 
-// FUNCTION: 0x0072F4F0
-GUI::GUIMap::GUIMap(const GUIMap &other)
-    : GUIScene(other), maskActive(other.maskActive), brushScale(other.brushScale), holder(other.holder)
-{
-    brushVertexStream = other.brushVertexStream;
-    brushBatch = other.brushBatch;
-    visibilityBrushMaterial = other.visibilityBrushMaterial;
-    fogBrushMaterial = other.fogBrushMaterial;
-    maskViewport = other.maskViewport;
-    brushRenderContext = other.brushRenderContext;
-}
+// FUNCTION: 0x0072F4F0 GUI::GUIMap::GUIMap
 
 struct MaskVertex
 {

@@ -51,8 +51,8 @@ class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
     virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, Graphics::GraphicsDriver *); // 0x0055F910
     virtual unsigned GetNodeSize();                                                                 // 0x0055FA90
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector);                                         // 0x0055F710
-    static void *__cdecl ConstructNode(void *memory, Object *owner,
-                                       ObjectNodeBlueprint *blueprint);              // 0x0055F2E0
+    static ObjectNodeLightProbe *ConstructNode(void *memory, Object *owner,
+                                               ObjectNodeBlueprint *blueprint); // 0x0055F2E0
     void ClearIrradiance();                                           // 0x0055F460
     bool LoadIrradianceFile(const ECBase::ECString &fileName);        // 0x0055FCB0
     void LoadEnvMap(const ECBase::ECString &name);                    // 0x0055FED0

@@ -53,23 +53,13 @@ template <class T> class ECList : public std::list<T>
         cursor->second = true;
         return &*cursor->first;
     }
-    // 0x0062ABC0 (ret 8): constructs a Cursor in the raw storage at out
-    // (std::pair's constructor, 0x005389F0), erases the position's element
-    // (std::list::erase), stores the following position in *out and clears the
-    // position's valid flag; returns out (valid when the new position is not
-    // end()).
     using std::list<T>::erase;
-    Cursor *erase(void *out, Cursor *position);
     Cursor erase(Cursor *position); // 0x0062ABC0
     T *GetNext_0xC(Cursor *cursor); // 0x0071C190
     bool Contains(void *value);     // 0x00538ED0
-    // 0x00649DB0 (<CAIEvent*>, ret 0xC): inserts value before a valid position,
-    // else appends; returns the new element's position (valid) through the hidden
-    // result.
+    // CAIEvent * and ECResMan::ResourceSource * share this body. Insert before
+    // a valid position or append, then return the new element's position.
     Cursor Insert(const T &value, const Cursor &position); // 0x00649DB0
-    // The same function, its hidden result written as a parameter (as erase above): ResMan::AddSource 0x004C7EA0
-    // passes its own scan cursor as the result.
-    Cursor *Insert(void *out, const T &value, const Cursor &position);
 
     T defaultValue; // the fallback element
 };
@@ -162,12 +152,21 @@ template <class T> __declspec(noinline) typename ECList<T>::Cursor ECList<T>::er
     return result;
 }
 
-template <class T> __declspec(noinline) typename ECList<T>::Cursor *ECList<T>::erase(void *out, Cursor *position)
+template <class T> typename ECList<T>::Cursor ECList<T>::Insert(const T &value, const Cursor &position)
 {
-    Cursor erased = erase(position);
-    Cursor *result = static_cast<Cursor *>(out);
-    *result = erased;
-    return result == position ? position : result;
+    Cursor result;
+    if (position.second)
+    {
+        result.first = this->insert(position.first, value);
+    }
+    else
+    {
+        this->push_back(value);
+        result.first = this->end();
+        --result.first;
+    }
+    result.second = true;
+    return result;
 }
 
 template <class T> __declspec(noinline) bool ECList<T>::Contains(void *value)

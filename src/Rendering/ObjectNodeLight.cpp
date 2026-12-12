@@ -28,7 +28,7 @@ static inline float RsqrtEstimate(float x)
 
 // ILight's light name: the node's own name (this is the ILight at +0x180).
 // FUNCTION: 0x0053C850
-void *GraphicsStructures::ObjectNodeLight::GetLightName()
+ECBase::ECString *GraphicsStructures::ObjectNodeLight::GetLightName()
 {
     return ObjectNode::GetName();
 }

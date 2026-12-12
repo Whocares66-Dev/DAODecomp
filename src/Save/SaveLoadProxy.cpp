@@ -505,11 +505,7 @@ HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
     AddNamedMember(L"Screenshot", &m1E4);
 }
 
-// FUNCTION: 0x006CD760
-template <> bool DefaultSet<int>::Contains(const int *key)
-{
-    return set.find(*key) != set.end();
-}
+// FUNCTION: 0x006CD760 DefaultSet<int>::Contains
 
 // An attribute's value reset in place; the pointer stays for the reads below.
 template <class A, class T> static __forceinline T *ResetValue(A &attribute, T value)

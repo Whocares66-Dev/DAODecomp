@@ -30,19 +30,17 @@ Math::Vector4f __cdecl Vector3::Scale3(const Vector3f &v, float s)
 }
 
 // FUNCTION: 0x004EADB0
-float Vector3::LengthSquared2D(float *vec)
+float Vector3::LengthSquared2D(const Math::Vector4f *vec)
 {
-    const Vector3f t(vec[0], vec[1], 0.0f);
+    const Vector3f t(vec->x, vec->y, 0.0f);
     return t.Dot(t);
 }
 
 // FUNCTION: 0x004EADF0
-float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)
+float __cdecl Math::Vector4f::DistanceSquaredXY(const Vector4f *a, const Vector4f *b)
 {
-    __m128 va = _mm_load_ps(a);
-    __m128 vb = _mm_load_ps(b);
     Vector4f d;
-    d.v = _mm_sub_ps(va, vb);
+    d.v = _mm_sub_ps(a->v, b->v);
     d.z = 0.0f;
     return d.x * d.x + d.y * d.y + d.z * d.z;
 }

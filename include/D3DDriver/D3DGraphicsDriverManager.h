@@ -26,7 +26,7 @@ class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
                                          // 0x00866C30
     virtual D3DGraphicsDriver *AcquireGraphicsDriver(HWND hwnd, unsigned int *width, unsigned int *height,
                                                      unsigned char samples, bool windowed, bool depth,
-                                                     unsigned char stencil, bool vsync, int p9,
+                                                     unsigned char stencil, bool useHAL, int p9,
                                                      int p10); // slot 1, 0x00865860
     virtual void ReleaseDriver();                              // slot 2, 0x00865410
     virtual bool Initialize();                                 // slot 3, 0x008653C0

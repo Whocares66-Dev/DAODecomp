@@ -72,7 +72,7 @@ class Resource
     void *GetBuffer();                                // 0x004BF060
     void SetName(ECBase::ECString *name);             // 0x004CEB90
     static WStringMap<EC::PureResourceHelper *> s_processors;
-    static EC::PureResourceHelper *FindProcessor(ECBase::ECString *extension); // 0x004E6F30 (cdecl)
+    static EC::PureResourceHelper *FindProcessor(const ECBase::ECString &extension); // 0x004E6F30 (cdecl)
     static void RegisterProcessor(const ECBase::ECString *extension,
                                   EC::PureResourceHelper *processor); // 0x004E6FC0 (cdecl)
 

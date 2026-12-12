@@ -42,8 +42,8 @@ inline D3DVertexStream::~D3DVertexStream()
 class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
 {
   public:
-    D3DVertexStreamDriver(IDirect3DVertexBuffer9 *, unsigned int, unsigned int, const void *, int, bool, bool,
-                          D3DGraphicsDriver *);
+    D3DVertexStreamDriver(IDirect3DVertexBuffer9 *vb, unsigned int size, unsigned int usage, const void *initial,
+                          int frequency, bool instanceData, bool indexedData, D3DGraphicsDriver *driver);
     virtual ~D3DVertexStreamDriver();
     virtual void *Lock(unsigned, unsigned, unsigned);
     virtual void Unlock();
@@ -53,7 +53,8 @@ class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
     virtual void GetMemoryFootprint(int *, int *);
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(IDirect3DDevice9 *device);
-    bool BindStream(D3DStateCache *, unsigned int, int, int, unsigned int, bool);
+    bool BindStream(D3DStateCache *cache, unsigned int stream, int offset, int stride, unsigned int instances,
+                    bool force);
     void ResetFrequency(D3DStateCache *, int);
     bool locked;
     IDirect3DVertexBuffer9 *vertexBuffer;

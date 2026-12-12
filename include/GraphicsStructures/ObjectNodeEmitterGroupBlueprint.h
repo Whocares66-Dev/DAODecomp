@@ -11,6 +11,8 @@
 
 namespace GraphicsStructures
 {
+class ObjectNodeEmitterGroup;
+
 class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint
 {
   public:
@@ -34,8 +36,8 @@ class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint
                                     Graphics::GraphicsDriver *readerWord);       // 0x005B34B0
     virtual unsigned GetNodeSize();                         // 0x005B3330
     virtual void AttachToObject(Object *a1, GraphicsStructures::ObjectNode *groupNode); // slot 6, 0x005B3400
-    static void *__cdecl ConstructNode(void *memory, GraphicsStructures::Object *a,
-                                       GraphicsStructures::ObjectNodeBlueprint *b); // 0x005B3380
+    static ObjectNodeEmitterGroup *ConstructNode(void *memory, Object *owner,
+                                                 ObjectNodeBlueprint *blueprint); // 0x005B3380
 
     ECBase::ECString name2; // +0x130
     char pad_014C[0x4];     // +0x14C to the end, nothing proves a field

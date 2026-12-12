@@ -25,17 +25,17 @@ class Grid
                  unsigned toColumn);                                 // 0x00A455C0
     int CanStepCoarse(int row1, int column1, int row2, int column2); // 0x00A49BF0
     bool CanStepOnto(unsigned row, unsigned column);                 // 0x00A455A0
-    float *CellCentreXY(float *out, int row, int column);            // 0x00A493B0
+    Math::Vector4f *CellCentreXY(Math::Vector4f *out, int row, int column); // 0x00A493B0
     int CellCounter(int row, int column);                            // 0x00A49160
     float CellHeight(int row, int column);                           // 0x00A492D0
     float CellHeightDifference(int row1, int column1, int row2,
                                int column2);     // 0x00A49320
     unsigned char CellKind(int row, int column); // 0x00A49070
-    float *CellPosition(float *out, int row, int column, bool useTrace,
-                        Graphics::ISceneInstance *scene);                // 0x00A49B70
+    Math::Vector4f *CellPosition(Math::Vector4f *out, int row, int column, bool useTrace,
+                                 Graphics::ISceneInstance *scene); // 0x00A49B70
     int CellRingCounter(int row, int col);            // 0x00A49240
     unsigned char CellSoundData(int row, int column); // 0x00A49290
-    int ColumnOfPoint(const float *point);                  // 0x00A49440
+    int ColumnOfPoint(const Math::Vector4f &point);   // 0x00A49440
     bool FindSubsetShift(unsigned int count, int rows, int columns,
                          int *outShift);     // 0x00A48FB0
     int GetLightSubset(int row, int column); // 0x00A49010
@@ -44,24 +44,21 @@ class Grid
     bool IsWalkableCell(int row, int column);         // 0x00A49C50
     void RemovePlaceableCounter(int row, int column); // 0x00A49110
     void RemoveRingCounter(int row, int column);      // 0x00A491F0
-    int RowOfPoint(const float *point);                     // 0x00A49410
+    int RowOfPoint(const Math::Vector4f &point);      // 0x00A49410
     void SetAbstraction(MapAbstraction *mapAbstraction);       // 0x00A497C0
     void SetArrays(unsigned char *cells, short *heights, unsigned char *soundData, unsigned char *lightSubsets8,
                    unsigned short *lightSubsets16,
                    unsigned int lightCount);                   // 0x00A49470
     void SetCellKind(int row, int column, unsigned char kind); // 0x00A49550
-    void SetNormal(Math::Vector4f *normal);                    // 0x00A48F70
+    void SetNormal(const Math::Vector4f *normal);              // 0x00A48F70
 
-    bool TraceGround(float *position, Graphics::ISceneInstance *scene, unsigned char * flags); // 0x00A49890
+    bool TraceGround(Math::Vector4f *position, Graphics::ISceneInstance *scene, unsigned char *flags); // 0x00A49890
 
     static const float s_defaultCellSize; // 0x00B59310
     static float s_infinityClear;         // 0x00C4C0C0, +infinity copied by the startup
                                           // initialiser 0x00AD48A0
 
-    float originX; // +0x0
-    float originY; // +0x4
-    float baseZ;   // +0x8
-    char pad_000C[0x4];
+    Math::Vector4f origin;          // +0x00
     Math::Vector4f normal;          // +0x10
     int columns;                    // +0x20
     int rows;                       // +0x24

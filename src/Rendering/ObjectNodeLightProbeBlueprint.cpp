@@ -61,7 +61,7 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::GetMemoryFootprint(int *
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBlueprint::Instantiate(
     char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *arg6)
 {
-    ObjectNodeAmbientLight *node = static_cast<ObjectNodeAmbientLight *>(ConstructNode(*cursor, owner, this));
+    ObjectNodeAmbientLight *node = ConstructNode(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeAmbientLight);
     memcpy(node->color.v, &color.x, sizeof(node->color.v));
     InitNode(owner, aux, node, arg6);
@@ -84,7 +84,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBluepr
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeLightProbeBlueprint::Instantiate(
     char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
 {
-    ObjectNodeLightProbe *node = static_cast<ObjectNodeLightProbe *>(ConstructNode(*cursor, owner, this));
+    ObjectNodeLightProbe *node = ConstructNode(*cursor, owner, this);
     *cursor = *cursor + sizeof(ObjectNodeLightProbe);
     InitNode(owner, context, node, readerWord);
     node->instantiated = 1;
@@ -120,7 +120,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodePointLightBlueprin
     Graphics::GraphicsDriver *readerWord)
 {
     Object *o = object;
-    ObjectNodePointLight *node = static_cast<ObjectNodePointLight *>(ConstructNode(*cursor, o, this));
+    ObjectNodePointLight *node = ConstructNode(*cursor, o, this);
     *cursor = *cursor + sizeof(ObjectNodePointLight);
     node->SetColor(&color.x);
     node->radius = radius;

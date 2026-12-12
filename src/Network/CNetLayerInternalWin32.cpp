@@ -7,19 +7,7 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/ThreadManager.h"
 #include "CNetLayerInternal.h"
-#include <stddef.h>
-#include "EC/ITimer.h"
 #include "Multithreading/Task.h"
-#include "EngineServices.h"
-#include "RandomGenerator.h"
-#include "CNetLayer.h"
-#include "dao_x87.h"
-#include "INetLayer.h"
-#include "CNetLayerPlayerInfo.h"
-
-extern const unsigned short DAT_00B58EA8;
-
-extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
 extern const int DAT_00B58DE0;
 
@@ -35,8 +23,6 @@ extern const unsigned int DAT_00B58DF4;
 
 extern const int DAT_00B58E2C;
 
-extern "C" void _ReadWriteBarrier();
-
 extern ECBase::ECString g_emptyString;
 
 extern const unsigned char DAT_00B58DF0;
@@ -46,16 +32,7 @@ extern const unsigned char DAT_00B58DF1;
 namespace Network
 {
 void FormatLastWinSockError();
-
-}
-
-extern int g_udpNetworkHandle;
-
-struct hostent;
-
-extern "C" __declspec(dllimport) hostent *__stdcall gethostbyname(const char *name);
-
-// All seven members call the engine pool string constructor/destructor.
+} // namespace Network
 
 // FUNCTION: 0x00A43760
 CNetLayerInternal::~CNetLayerInternal()
@@ -63,13 +40,12 @@ CNetLayerInternal::~CNetLayerInternal()
     unsigned int i = 0;
     if ((unsigned int)DAT_00B58DE0 > 0)
     {
-        int(__stdcall * closeFn)(SOCKET) = closesocket;
         do
         {
-            if (sockets[i] != 0xffffffff)
+            if (sockets[i] != INVALID_SOCKET)
             {
-                closeFn(sockets[i]);
-                sockets[i] = 0xffffffff;
+                closesocket(sockets[i]);
+                sockets[i] = INVALID_SOCKET;
             }
             ++i;
         } while (i < (unsigned int)DAT_00B58DE0);
@@ -87,15 +63,15 @@ int CNetLayerInternal::CloseUdpSockets(int kind)
 {
     if (kind == DAT_00B58E00)
     {
-        if (sockets[DAT_00B58DE4] != -1)
+        if (sockets[DAT_00B58DE4] != INVALID_SOCKET)
         {
             closesocket(sockets[DAT_00B58DE4]);
-            sockets[DAT_00B58DE4] = -1;
+            sockets[DAT_00B58DE4] = INVALID_SOCKET;
         }
-        if (sockets[DAT_00B58DE8] != -1)
+        if (sockets[DAT_00B58DE8] != INVALID_SOCKET)
         {
             closesocket(sockets[DAT_00B58DE8]);
-            sockets[DAT_00B58DE8] = -1;
+            sockets[DAT_00B58DE8] = INVALID_SOCKET;
         }
         return 1;
     }
@@ -107,9 +83,9 @@ int CNetLayerInternal::CloseUdpSockets(int kind)
 void CNetLayerInternal::StartWinSock()
 {
     WSADATA wsaData;
-    if (WSAStartup(2, &wsaData) == 0)
+    if (WSAStartup(MAKEWORD(2, 0), &wsaData) == 0)
     {
-        if ((char)wsaData.wVersion == 2 && (char)(wsaData.wVersion >> 8) == 0)
+        if (LOBYTE(wsaData.wVersion) == 2 && HIBYTE(wsaData.wVersion) == 0)
         {
             winsockStarted = 1;
             return;
@@ -121,29 +97,25 @@ void CNetLayerInternal::StartWinSock()
 
 // From src/Network/0x00A43900_CNetLayerInternal_ReceiveDatagram.cpp
 // FUNCTION: 0x00A43900
-int CNetLayerInternal::ReceiveDatagram(int kind, int socket, int unused, int consume)
+int CNetLayerInternal::ReceiveDatagram(int kind, SOCKET socket, int unused, int consume)
 {
-    unsigned int port;
-    int size;
-    unsigned int endpointId;
-    int local_3d8;
-    sockaddr local_3d4;
-    char local_3c4[960];
+    int senderLength;
+    sockaddr_in sender;
+    char data[960];
 
-    local_3d4.sa_family = 0;
-    *(unsigned short *)local_3d4.sa_data = 0;
+    sender.sin_family = 0;
+    sender.sin_port = 0;
     if (kind != DAT_00B58E00)
         return 0;
-    local_3d8 = 0x10;
-    size =
-        recvfrom(socket, local_3c4, DAT_00B58E08, ((consume != 0 ? -1 : 0) & 0xfffffffe) + 2, &local_3d4, &local_3d8);
-    if (size == -1 || kind != DAT_00B58E00)
+    senderLength = sizeof(sender);
+    int size = recvfrom(socket, data, DAT_00B58E08, consume ? 0 : MSG_PEEK, SocketAddress(sender), &senderLength);
+    if (size == SOCKET_ERROR || kind != DAT_00B58E00)
         return 0;
-    port = ntohs(*(unsigned short *)(local_3d4.sa_data));
-    endpointId = FindOrAddEndpoint(kind, local_3d4.sa_data + 2, 0, port);
+    unsigned int port = ntohs(sender.sin_port);
+    unsigned int endpointId = FindOrAddEndpoint(kind, &sender.sin_addr, 0, port);
     if (endpointId != DAT_00B58DF4)
     {
-        QueueReceivedDatagram(local_3c4, size, endpointId);
+        QueueReceivedDatagram(data, size, endpointId);
     }
     return 0;
 }
@@ -156,25 +128,18 @@ int CNetLayerInternal::FillLocalAddressList(int kind)
     if (kind == DAT_00B58E00)
     {
         localAddressCount = 0;
-        unsigned int addr = htonl(0x7f000001);
-        localAddressCount = localAddressCount + 1;
-        localAddresses[0] = addr;
+        u_long addr = htonl(INADDR_LOOPBACK);
+        ++localAddressCount;
+        localAddresses[0].sin_addr.s_addr = addr;
         int i = 1;
         gethostname(name, 0xff);
         hostent *h = gethostbyname(name);
-        if (h->h_addr_list[i] != 0)
+        for (; h->h_addr_list[i] != 0; ++i)
         {
-            unsigned int *out = &localAddresses[4];
-            while (h->h_addr_list[i] != 0)
-            {
-                *out = *(unsigned int *)h->h_addr_list[i];
-                localAddressCount = localAddressCount + 1;
-                i = i + 1;
-                out = out + 4;
-            }
+            memcpy(&localAddresses[i].sin_addr, h->h_addr_list[i], sizeof(localAddresses[i].sin_addr));
+            ++localAddressCount;
         }
         localAddressesFilled = 1;
-        return 1;
     }
     return 1;
 }
@@ -202,7 +167,7 @@ void CNetLayerInternal::GetResolvedAddress(unsigned int *outAddress)
     resolveMutex.Lock(-1);
     if (resolveFinished == 1 && resolveSucceeded == 1)
     {
-        *outAddress = resolvedAddress;
+        *outAddress = resolvedRecord.sin_addr.s_addr;
     }
     resolveMutex.Unlock();
 }
@@ -227,22 +192,21 @@ void CNetLayerInternal::EndResolveHost()
 int CNetLayerInternal::ReceiveTcpSocket(int *socketIndex, char **buffer, int *size)
 {
     fd_set sockets;
-    sockets.fd_count = 0;
+    FD_ZERO(&sockets);
     if (tcpStates[*socketIndex] == 1)
     {
-        sockets.fd_array[0] = tcpSockets[*socketIndex];
-        sockets.fd_count = 1;
+        FD_SET(tcpSockets[*socketIndex], &sockets);
     }
-    if (select(*socketIndex + 1, &sockets, 0, 0, 0) == -1)
+    if (select(*socketIndex + 1, &sockets, 0, 0, 0) == SOCKET_ERROR)
         return -1;
-    if (__WSAFDIsSet(tcpSockets[*socketIndex], &sockets) == 1)
+    if (FD_ISSET(tcpSockets[*socketIndex], &sockets) == 1)
     {
         int result = recv(tcpSockets[*socketIndex], *buffer, *size, 0);
         if (result == 0)
         {
             return -1;
         }
-        if (result == -1)
+        if (result == SOCKET_ERROR)
         {
             return -1;
         }
@@ -257,7 +221,7 @@ int CNetLayerInternal::ReceiveTcpSocket(int *socketIndex, char **buffer, int *si
 
 // From src/Network/0x00A43C80_CNetLayerInternal_SendTcpSocket.cpp
 // FUNCTION: 0x00A43C80
-int CNetLayerInternal::SendTcpSocket(unsigned int index, char *data, int size)
+int CNetLayerInternal::SendTcpSocket(unsigned int index, const char *data, int size)
 {
     if (tcpStates[index] != 0 && index <= 7)
     {
@@ -284,22 +248,21 @@ int CNetLayerInternal::CloseTcpSocket(unsigned int index)
 int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigned int port, int flag)
 {
     Multithreading::Task *waiter;
-    sockaddr_in local30;
-    sockaddr_in local20;
-    int pad[2];
+    sockaddr_in address;
+    sockaddr_in secondAddress;
 
     openUdpFlag = flag;
-    if (kind == DAT_00B58E00 && sockets[DAT_00B58DE4] == 0xffffffff && sockets[DAT_00B58DE8] == 0xffffffff)
+    if (kind == DAT_00B58E00 && sockets[DAT_00B58DE4] == INVALID_SOCKET && sockets[DAT_00B58DE8] == INVALID_SOCKET)
     {
-        sockets[DAT_00B58DE4] = socket(2, 2, 0);
+        sockets[DAT_00B58DE4] = socket(AF_INET, SOCK_DGRAM, 0);
         sockets[DAT_00B58DE8] = sockets[DAT_00B58DE4];
-        if (sockets[DAT_00B58DE4] != 0xffffffff && sockets[DAT_00B58DE8] != 0xffffffff)
+        if (sockets[DAT_00B58DE4] != INVALID_SOCKET && sockets[DAT_00B58DE8] != INVALID_SOCKET)
         {
-            memset(&local30, 0, sizeof(local30));
-            local30.sin_family = 2;
-            local30.sin_addr.s_addr = htonl(0);
-            local30.sin_port = htons((unsigned short)port);
-            if (bind(sockets[DAT_00B58DE4], (sockaddr *)&local30, 0x10) != -1)
+            memset(&address, 0, sizeof(address));
+            address.sin_family = AF_INET;
+            address.sin_addr.s_addr = htonl(INADDR_ANY);
+            address.sin_port = htons(static_cast<unsigned short>(port));
+            if (bind(sockets[DAT_00B58DE4], SocketAddress(address), sizeof(address)) != SOCKET_ERROR)
             {
                 waiter = new ReceiveUDPTask(sockets[DAT_00B58DE4], owner);
                 if (Multithreading::ThreadManager::Get()->QueueTask(waiter, 0))
@@ -311,32 +274,39 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
                     } storage;
                     if (port == 0)
                     {
-                        storage.len = 0x10;
-                        if (getsockname(sockets[DAT_00B58DE4], (sockaddr *)&local30, &storage.len) == -1)
-                            return CloseUdpSockets(kind), 0;
-                        port = ntohs(local30.sin_port);
-                    }
-                    {
-                        storage.optval = 1;
-                        if (setsockopt(sockets[DAT_00B58DE8], 0xffff, 0x20, (const char *)&storage.optval, 4) == -1)
-                            return CloseUdpSockets(kind), 0;
-                    }
-                    {
-                        if (secondPort == 0)
+                        storage.len = sizeof(sockaddr_in);
+                        if (getsockname(sockets[DAT_00B58DE4], SocketAddress(address), &storage.len) == SOCKET_ERROR)
                         {
-                            storage.len = 0x10;
-                            if (getsockname(sockets[DAT_00B58DE8], (sockaddr *)&local20, &storage.len) == -1)
-                                return CloseUdpSockets(kind), 0;
-                            secondPort = ntohs(local20.sin_port);
+                            CloseUdpSockets(kind);
+                            return 0;
                         }
-                        udpSecondPort = secondPort;
-                        udpPort = port;
-                        return 1;
+                        port = ntohs(address.sin_port);
                     }
+                    storage.optval = TRUE;
+                    if (setsockopt(sockets[DAT_00B58DE8], SOL_SOCKET, SO_BROADCAST,
+                                   reinterpret_cast<const char *>(&storage.optval),
+                                   sizeof(storage.optval)) == SOCKET_ERROR)
+                    {
+                        CloseUdpSockets(kind);
+                        return 0;
+                    }
+                    if (secondPort == 0)
+                    {
+                        storage.len = sizeof(sockaddr_in);
+                        if (getsockname(sockets[DAT_00B58DE8], SocketAddress(secondAddress), &storage.len) ==
+                            SOCKET_ERROR)
+                        {
+                            CloseUdpSockets(kind);
+                            return 0;
+                        }
+                        secondPort = ntohs(secondAddress.sin_port);
+                    }
+                    udpSecondPort = secondPort;
+                    udpPort = port;
+                    return 1;
                 }
             }
         }
-    fail:
         CloseUdpSockets(kind);
     }
     return 0;
@@ -363,13 +333,10 @@ ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
     s_text.Assign(L"");
     int started = 0;
     char buf[256];
-    struct
-    {
-        char pad[0x190];
-    } wsa;
+    WSADATA wsa;
     if (gethostname(buf, 0xff) != 0)
     {
-        if (WSAStartup(2, (WSADATA *)&wsa) != 0)
+        if (WSAStartup(MAKEWORD(2, 0), &wsa) != 0)
             return &s_text;
         started = 1;
         if (gethostname(buf, 0xff) != 0)
@@ -379,12 +346,11 @@ ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
         hostent *h = gethostbyname(buf);
         if (h != 0)
         {
-            char *text = inet_ntoa(*(struct in_addr *)h->h_addr_list[0]);
+            char *text = inet_ntoa(*reinterpret_cast<const in_addr *>(h->h_addr_list[0]));
             ECBase::ECString tmp(text);
             s_text = tmp;
         }
     }
-done:
     if (started)
         WSACleanup();
     return &s_text;
@@ -396,10 +362,10 @@ ECBase::ECString *CNetLayerInternal::GetLocalAddressString(int kind, unsigned in
 {
     if (kind == DAT_00B58E00 && localAddressesFilled != 0 && index < (unsigned int)localAddressCount)
     {
-        unsigned char b0 = ((unsigned char *)&localAddresses[index * 4])[0];
-        unsigned char b1 = ((unsigned char *)&localAddresses[index * 4])[1];
-        unsigned char b2 = ((unsigned char *)&localAddresses[index * 4])[2];
-        unsigned char b3 = ((unsigned char *)&localAddresses[index * 4])[3];
+        unsigned char b0 = localAddresses[index].sin_addr.S_un.S_un_b.s_b1;
+        unsigned char b1 = localAddresses[index].sin_addr.S_un.S_un_b.s_b2;
+        unsigned char b2 = localAddresses[index].sin_addr.S_un.S_un_b.s_b3;
+        unsigned char b3 = localAddresses[index].sin_addr.S_un.S_un_b.s_b4;
         static ECBase::ECString s_text;
         ECBase::ECString::Format(&s_text, L"%d.%d.%d.%d", b0, b1, b2, b3);
     }
@@ -416,28 +382,21 @@ void CNetLayerInternal::BeginResolveHost(const ECBase::ECString &host)
     resolveFinished = 0;
     resolveSucceeded = 0;
     ECBase::PoolCharString tmp = host.ToNarrow();
-    if (*tmp.c_str() < 'A')
-        goto lower;
-    if (*tmp.c_str() <= 'Z')
-        goto task;
-lower:
-    if (*tmp.c_str() < 'a' || *tmp.c_str() > 'z')
-        goto inet;
-task: {
-    Multithreading::Task *waiter = (Multithreading::Task *)new AddressTranslationTask(owner, tmp);
-    bool ok = Multithreading::ThreadManager::Get()->QueueTask(waiter, 0);
-    if (!ok)
-        resolving = 0;
-}
-    goto done;
-inet: {
-    unsigned int addr = inet_addr(tmp.c_str());
-    resolveSucceeded = 1;
-    resolveFinished = 1;
-    resolvedRecord = sockaddr_in();
-    resolvedRecord.sin_addr.s_addr = addr;
-}
-done:
+    if ((*tmp.c_str() >= 'A' && *tmp.c_str() <= 'Z') || (*tmp.c_str() >= 'a' && *tmp.c_str() <= 'z'))
+    {
+        Multithreading::Task *waiter = new AddressTranslationTask(owner, tmp);
+        bool ok = Multithreading::ThreadManager::Get()->QueueTask(waiter, 0);
+        if (!ok)
+            resolving = 0;
+    }
+    else
+    {
+        u_long addr = inet_addr(tmp.c_str());
+        resolveSucceeded = 1;
+        resolveFinished = 1;
+        resolvedRecord = sockaddr_in();
+        resolvedRecord.sin_addr.s_addr = addr;
+    }
     resolveMutex.Unlock();
 }
 
@@ -632,7 +591,7 @@ void __cdecl FormatLastWinSockError()
 
 // From src/Network/0x00A45320_CNetLayerInternal_ConnectTcpSocket.cpp
 // FUNCTION: 0x00A45320
-int CNetLayerInternal::ConnectTcpSocket(unsigned int index, ECBase::ECString *host, int port)
+int CNetLayerInternal::ConnectTcpSocket(unsigned int index, const ECBase::ECString *host, int port)
 {
     if (tcpStates[index] == 1 || index > 8)
     {
@@ -643,17 +602,17 @@ int CNetLayerInternal::ConnectTcpSocket(unsigned int index, ECBase::ECString *ho
     {
         return 0;
     }
-    SOCKET s = socket(2, 1, 6);
-    if (s == (SOCKET)-1)
+    SOCKET s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (s == INVALID_SOCKET)
     {
         return 0;
     }
-    sockaddr sa;
-    sa.sa_family = 2;
-    *(unsigned int *)&sa.sa_data[2] = *(unsigned int *)*he->h_addr_list;
-    *(unsigned short *)&sa.sa_data[0] = htons((u_short)port);
-    int c = connect(s, &sa, 16);
-    if (c == -1)
+    sockaddr_in sa;
+    sa.sin_family = AF_INET;
+    memcpy(&sa.sin_addr, *he->h_addr_list, sizeof(sa.sin_addr));
+    sa.sin_port = htons(static_cast<u_short>(port));
+    int c = connect(s, SocketAddress(sa), sizeof(sa));
+    if (c == SOCKET_ERROR)
     {
         return 0;
     }
@@ -671,8 +630,8 @@ void CNetLayerInternal::SetResolvedHost(hostent *hostent)
     if (hostent != 0)
     {
         resolveSucceeded = 1;
-        memset(resolvedWords, 0, sizeof(resolvedWords));
-        memcpy(&resolvedWords[1], *hostent->h_addr_list, hostent->h_length);
+        resolvedRecord = sockaddr_in();
+        memcpy(&resolvedRecord.sin_addr, *hostent->h_addr_list, hostent->h_length);
         resolveMutex.Unlock();
         return;
     }
@@ -681,7 +640,7 @@ void CNetLayerInternal::SetResolvedHost(hostent *hostent)
     resolveMutex.Unlock();
 }
 
-unsigned int CNetLayerInternal::GetUdpSocket()
+SOCKET CNetLayerInternal::GetUdpSocket()
 {
     return sockets[3];
 }

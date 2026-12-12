@@ -36,21 +36,20 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
         indexStream = static_cast<Graphics::IndexRenderStream *>(stream);
     } // override slot 13, 0x0089AF90
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // override slot 14, 0x00870F20
-    virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, const VertexStreamBinding *a4,
-                      Graphics::IndexRenderStream * a5); // override slot 15, 0x00870DE0 (a5: an index
-                                    // stream overriding +0x6C, or 0)
+    virtual void Draw(D3DStateCache *cache, unsigned instances, unsigned offset, const VertexStreamBinding *single,
+                      Graphics::IndexRenderStream *indexStreamOverride); // override slot 15, 0x00870DE0
     virtual void GetMemoryFootprint(int *bytes,
                                     int *other); // IMemoryFootprint slot 1 (table at +4), 0x00870F00
     // 0x00871170: D3DBatch(typeTag, primitiveCount, primitiveType, firstVertex,
     // declaration, true), then +0x70/+0x74/+0x78
-    D3DBatchIndex(int typeTag, unsigned primitiveCount, unsigned primitiveType, unsigned firstVertex,
+    D3DBatchIndex(int typeTag, unsigned primitiveCount, D3DPRIMITIVETYPE primitiveType, unsigned firstVertex,
                   unsigned vertexCount, unsigned startIndex, unsigned minVertexIndex,
                   D3DVertexDeclaration *declaration);
     void DrawRange(D3DStateCache *cache, int baseVertexIndex, int minVertexIndex, int numVertices, int startIndex,
                    int primCount, int instances, int offset, const VertexStreamBinding *single,
                    Graphics::IndexRenderStream *indexStreamOverride); // 0x00870E70
     void UnbindStreams(D3DStateCache *cache, const VertexStreamBinding *binding,
-                       int unused); // 0x00870C90
+                       Graphics::IndexRenderStream *unused); // 0x00870C90
 
     Graphics::IndexRenderStream *indexStream; // +0x6C structs.csv (its slot 5 CollectResourceFootprint,
                                               // slot 8 the index buffer)

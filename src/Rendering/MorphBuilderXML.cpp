@@ -473,7 +473,9 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
             size *= stride;
             Gff4::StructReader::ListPointer data;
             reader->GetListReaderById(&data, Gff4::FieldId::MeshStreamVertexData);
-            void *bytes = data.data + data.offset + sizeof(unsigned);
+            const char *base = data.data;
+            const unsigned offset = data.offset;
+            const void *bytes = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(base, offset);
             nodeInfo.vertexStream = owner->CreateVertexStream(bytes, size, 2, 1, false, false);
             flag64 = true;
         }

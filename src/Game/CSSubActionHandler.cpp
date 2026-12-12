@@ -37,13 +37,13 @@
 #include "Geometry.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "ItemMove.h"
-#include "Location.h"
 #include "Math/Vector3Normalized.h"
 #include "MoveUpdateFrame.h"
 #include "MovementController.h"
 #include "MovementPath.h"
 #include "ObjectTimer.h"
 #include "OnlineFeatures.h"
+#include "Pathfinding/PathEnd.h"
 #include "Pathfinding/World.h"
 #include "Quaternion.h"
 #include "SubActionProgress.h"
@@ -701,15 +701,15 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         if (!walkOverride)
         {
             CClientExoApp *app = g_clientExoApp;
-            Location from;
-            from.position.v = creature->position.v;
-            from.orientation.v = creature->orientation.v;
+            Pathfinding::PathEnd from;
+            from.position = creature->position;
+            from.direction = creature->orientation;
             from.areaId = creature->areaId;
-            Location to;
-            to.position.v = goal.v;
-            to.orientation.v = facing.v;
+            Pathfinding::PathEnd to;
+            to.position = goal;
+            to.direction = facing;
             to.areaId = creature->areaId;
-            if (!app->pathfindingWorld->CanWalkStraight(&from, &to, 1, 1))
+            if (!app->pathfindingWorld->CanWalkStraight(from, to, 1, 1))
                 return -4;
         }
         int anim = 0xfc;
@@ -1087,7 +1087,7 @@ int __cdecl CSSubActionHandler::HandleCreaturesInTheWay(CDataArrays *data, CCCre
         return 0;
     Math::Vector4f goal;
     {
-        float length = Vector3::Length2D(&direction->x);
+        float length = Vector3::Length2D(direction);
         Math::Vector4f unit;
         Vector3::Normalized(&unit, direction);
 
@@ -1344,7 +1344,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
             {
                 Math::Vector4f offset;
                 offset.v = _mm_sub_ps(position.v, controlled->position.v);
-                if (Vector3::LengthSquared2D(&offset.x) < 0.01f)
+                if (Vector3::LengthSquared2D(&offset) < 0.01f)
                 {
                     c->PlaceInPartyFormation(controlled, &position);
                 }
@@ -2930,11 +2930,6 @@ static inline CDataArrays *ActionData(SubAction *subAction)
     return subAction->data;
 }
 
-static inline void SetPendingItem(CCCreature *creature, CScriptEvent *event, int ability, int itemId)
-{
-    creature->SetItemObjectForAbility(event, ability, itemId, 2);
-}
-
 // FUNCTION: 0x007A83F0
 int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
 {
@@ -2964,7 +2959,7 @@ int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
     event->SetVector(0, &targetPosition);
     event->SetObject(0, ownerId);
     event->SetObject(1, targetId);
-    SetPendingItem(creature, event, ability, itemId);
+    creature->SetItemObjectForAbility(event, ability, itemId, 2);
     creature->RunEventScript(event);
 
     int result = creature->commandResult;
@@ -3284,16 +3279,6 @@ static inline const ObjectTimer &Timer(const CCCreature &creature)
     return *creature.objectTimer;
 }
 
-static inline void UpdateIfHidden(MovementController &controller, MoveUpdateFrame &frame, CCCreature *creature)
-{
-    if (!controller.visible)
-    {
-        controller.Update(&frame);
-        creature->SetPosition(&frame.position, false);
-        creature->SetOrientation(&frame.direction);
-    }
-}
-
 static inline int GetMoveTargetId(const MovementController &controller)
 {
     return controller.moveTargetId;
@@ -3423,7 +3408,12 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
         frame.position.v = creature->position.v;
         frame.direction.v = creature->orientation.v;
         frame.target = app->GetObjectById(GetMoveTargetId(creature->movementController));
-        UpdateIfHidden(creature->movementController, frame, creature);
+        if (!controller.visible)
+        {
+            controller.Update(&frame);
+            creature->SetPosition(&frame.position, false);
+            creature->SetOrientation(&frame.direction);
+        }
         v = data->GetVector(2);
         vectors.previous.x = v->x;
         vectors.previous.y = v->y;
@@ -3491,7 +3481,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
                 pos.x = creature->position.x;
                 pos.y = creature->position.y;
                 pos.z = creature->position.z;
-                if (Math::Vector4f::DistanceSquaredXY(&pos.x, &vectors.previous.x) < s_stalledMoveDistanceSquared)
+                if (Math::Vector4f::DistanceSquaredXY(&pos, &vectors.previous) < s_stalledMoveDistanceSquared)
                 {
                     if (standing == 1 && creature->aiLevel > 1)
                     {
@@ -3936,7 +3926,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
                     return -5;
                 Math::Vector4f delta;
                 delta.v = _mm_sub_ps(old->v, spot.v);
-                moved = Vector3::LengthSquared2D(&delta.x) > 0.01f;
+                moved = Vector3::LengthSquared2D(&delta) > 0.01f;
             }
             if (moved)
             {
@@ -3945,8 +3935,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
                 if (isCreature)
                 {
                     data->SetVector(3, data->GetVector(1));
-                    if (creature->Movement()->LookAheadApproach(&creature->position.x, &spot.x,
-                                                                s_pathShortcutBudgetSeconds))
+                    if (creature->Movement()->LookAheadApproach(creature->position, spot, s_pathShortcutBudgetSeconds))
                         data->SetFlag(3, 0);
                 }
                 else

@@ -11116,53 +11116,40 @@ ASSOCIATIONELEMENT_	0x4	4	?	hkClass	2292	0	src/AI/0x00649A40_ClientAIMaster_Clie
 ASSOCIATIONELEMENT_	0x8	4	?	pszClass	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 AStarSearch	0x0	16	?	heap	1	1	src/AI/AbstractSearch.cpp	base-of-matched
 AStarSearch	0x0	16	?	heap	2	0	src/AI/0x00A4E120_Pathfinding_Pathfinder_Pathfinder.cpp	used
-Ability	0x58	1	SmartData::Attribute<int>	abilityId	1	1	src/Game/0x0062A300_AbilityInstance_FindInList.cpp	used
-Ability	0x58	16	SmartData::Attribute<int>	id	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-Ability	0x58	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m058	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x68	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m068	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x68	16	SmartData::Attribute<unsigned int>	abilityType	1	1	src/GUI/0x00629DC0_Notifications_AddAbilityAlert.cpp	used
-Ability	0x68	32	int[8]	p1	1	0	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-Ability	0x78	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m078	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x88	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m088	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x88	16	SmartData::Attribute<int>	flags	1	0	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-Ability	0x98	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m098	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x98	288	int[0x48]	p2	1	0	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-Ability	0xA8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m0A8	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0xD0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m0D0	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0xF8	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m0F8	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x108	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m108	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x118	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m118	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x128	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m128	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x138	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m138	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x148	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m148	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x158	16	SmartData::Attribute<Ability*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m158	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x168	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m168	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x178	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m178	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x188	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m188	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x198	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m198	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x1A8	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m1A8	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x1B8	16	SmartData::Attribute<int>	type	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-Ability	0x1B8	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m1B8	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x1B8	16	SmartData::Attribute<int>	guiType	1	1	src/GUI/0x00629DC0_Notifications_AddAbilityAlert.cpp	used
-Ability	0x1C8	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m1C8	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x1D8	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m1D8	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x1E8	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m1E8	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
-Ability	0x1F8	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m1F8	2	1	src/Game/0x0075AA50_Ability_Ability.cpp	own
+Ability	0x58	16	SmartData::Attribute<unsigned int>	abilityId	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x68	16	SmartData::Attribute<unsigned int>	abilityType	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x78	16	SmartData::Attribute<unsigned int>	m078	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x88	16	SmartData::Attribute<unsigned int>	showInCharGen	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x98	16	SmartData::Attribute<bool>	requiresCombatTraining	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0xA8	40	SmartData::Attribute<ECBase::ECString>	name	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0xD0	40	SmartData::Attribute<ECBase::ECString>	m0D0	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0xF8	16	SmartData::Attribute<unsigned int>	conditions	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x108	16	SmartData::Attribute<unsigned int>	conditionMode	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x118	16	SmartData::Attribute<float>	cooldown	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x128	16	SmartData::Attribute<float>	cost	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x138	16	SmartData::Attribute<float>	costUpkeep	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x148	16	SmartData::Attribute<float>	costPerHit	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x158	16	SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>	prereqAbility	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x168	16	SmartData::Attribute<int>	m168	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x178	16	SmartData::Attribute<int>	prereqLevel	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x188	16	SmartData::Attribute<int>	prereqAttributeId	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x198	16	SmartData::Attribute<int>	prereqAttributeValue	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x1A8	16	SmartData::Attribute<int>	speed	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x1B8	16	SmartData::Attribute<int>	type	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x1C8	16	SmartData::Attribute<int>	nameStrRef	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x1D8	16	SmartData::Attribute<int>	descStrRef	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x1E8	16	SmartData::Attribute<int>	tooltipStrRef	1	1	src/GUI/AbilityGUIInfo.cpp	own
+Ability	0x1F8	16	SmartData::Attribute<int>	rank	1	1	src/GUI/AbilityGUIInfo.cpp	own
 AbilityChains	0x0	16	?	children	1	1	src/Game/0x0062DB40_AbilityChains_AddNodeRecursive.cpp	own
 AbilityChains	0x0	12	?	children	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	own
 AbilityChains	0xC	4	int	unkC	1	0	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	own
 AbilityChains	0x10	4	GuiAbilityRecord*	data	1	1	src/Game/0x0062DB40_AbilityChains_AddNodeRecursive.cpp	own
 AbilityChains	0x10	4	Ability*	data	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	own
-AbilityGUIInfo	0x58	16	SmartData::Attribute<Ability*, SmartData::PointerMemberLookup>	a58	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-AbilityGUIInfo	0x58	16	SmartData::Attribute<Ability*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr58	2	1	src/GUI/0x0075AC60_AbilityGUIInfo_AbilityGUIInfo.cpp	own
-AbilityGUIInfo	0x68	16	SmartData::Attribute<int>	a68	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-AbilityGUIInfo	0x68	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr68	2	1	src/GUI/0x0075AC60_AbilityGUIInfo_AbilityGUIInfo.cpp	own
-AbilityGUIInfo	0x78	16	SmartData::Attribute<int>	a78	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-AbilityGUIInfo	0x78	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr78	2	1	src/GUI/0x0075AC60_AbilityGUIInfo_AbilityGUIInfo.cpp	own
-AbilityGUIInfo	0x88	16	SmartData::Attribute<int>	a88	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-AbilityGUIInfo	0x88	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr88	2	1	src/GUI/0x0075AC60_AbilityGUIInfo_AbilityGUIInfo.cpp	own
-AbilityGUIInfo	0x98	16	SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup>	a98	1	1	src/Game/0x0062DCD0_AbilityChains_Walk.cpp	used
-AbilityGUIInfo	0x98	16	SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr98	2	1	src/GUI/0x0075AC60_AbilityGUIInfo_AbilityGUIInfo.cpp	own
+AbilityGUIInfo	0x58	16	SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>	abilityTemplate	1	1	src/GUI/AbilityGUIInfo.cpp	own
+AbilityGUIInfo	0x68	16	SmartData::Attribute<int>	row	1	1	src/GUI/AbilityGUIInfo.cpp	own
+AbilityGUIInfo	0x78	16	SmartData::Attribute<int>	column	1	1	src/GUI/AbilityGUIInfo.cpp	own
+AbilityGUIInfo	0x88	16	SmartData::Attribute<int>	displayState	1	1	src/GUI/AbilityGUIInfo.cpp	own
+AbilityGUIInfo	0x98	16	SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>	abilityInstance	1	1	src/GUI/AbilityGUIInfo.cpp	own
 AbilityHandlerStorage	0x0	4	int*	vptr	1	1	src/GameModes/0x007120C0_GameModeExplore_RegisterHandler_PerformAbilityOnSelectedTargetMessage.cpp	used
 AbilityHandlerStorage	0x8	8	?	target	1	1	src/GameModes/0x007120C0_GameModeExplore_RegisterHandler_PerformAbilityOnSelectedTargetMessage.cpp	used
 AbilityHandlerStorage::Target	0x0	4	void*	fn	1	1	src/GameModes/0x007120C0_GameModeExplore_RegisterHandler_PerformAbilityOnSelectedTargetMessage.cpp	used
@@ -11486,8 +11473,8 @@ ActionOwner	0x538	16	?	blendList	1	0	src/Conversation/0x007E36B0_EC_Cutscene_Act
 ActionOwner	0x548	16	?	extendedList	1	0	src/Conversation/0x007E36B0_EC_Cutscene_Actor_Bind.cpp	used
 ActionPlayAnimation	0x28	28	std::wstring	name28	1	1	src/Conversation/0x007D95C0_EC_Cutscene_Actor_ActionPlayAnimation_ActionPlayAnimation.cpp	own
 ActionPlayAnimation	0x44	28	std::wstring	name44	1	0	src/Conversation/0x007D95C0_EC_Cutscene_Actor_ActionPlayAnimation_ActionPlayAnimation.cpp	own
-ActionPlayAnimation	0x70	8	Core::PointerArray	arr70	1	0	src/Conversation/0x007D95C0_EC_Cutscene_Actor_ActionPlayAnimation_ActionPlayAnimation.cpp	own
-ActionPlayAnimation	0x78	8	WStringArray	arr78	1	0	src/Conversation/0x007D95C0_EC_Cutscene_Actor_ActionPlayAnimation_ActionPlayAnimation.cpp	own
+ActionPlayAnimation	0x70	8	FixedArray<double>	emitterTimes	1	0	src/Conversation/0x007D95C0_EC_Cutscene_Actor_ActionPlayAnimation_ActionPlayAnimation.cpp	own
+ActionPlayAnimation	0x78	8	WStringArray	emitterNames	1	0	src/Conversation/0x007D95C0_EC_Cutscene_Actor_ActionPlayAnimation_ActionPlayAnimation.cpp	own
 ActionPlayMovie	0x28	28	?	path	1	1	src/Conversation/ActionPlayMovie.cpp	own
 ActionPlayMovie	0x28	28	?	path	1	0	src/Conversation/0x007DDAA0_EC_Cutscene_Actor_CreateAction.cpp	used
 ActionPlayMovie	0x44	4	?	unk44	1	1	src/Conversation/ActionPlayMovie.cpp	own
@@ -23150,7 +23137,7 @@ DeleteSaveGameMessage	0x4	4	?	field4	2	0	src/Messaging/0x00786AE0_MessageFactory
 DeleteSaveGameMessage	0x4	4	?	field4	1	0	src/Messaging/DeleteSaveGameMessage.cpp	own
 DeleteSaveGameMessage	0x8	4	?	field8	2	0	src/Messaging/0x00786AE0_MessageFactoryRegistry_RegisterText.cpp	used
 DeleteSaveGameMessage	0x8	4	?	field8	1	0	src/Messaging/DeleteSaveGameMessage.cpp	own
-DeleteSourceTask	0x18	4	?	unk18	1	1	src/Resources/DeleteSourceTask.cpp	own
+DeleteSourceTask	0x18	4	ECResMan::ResourceSource *	source	1	1	src/Resources/ResMan.cpp	own
 DeletingMap	0x0	4	?	unk0	1	0	src/GUI/0x00524880_GUI_GUISystem_GUISystem.cpp	used
 DeletingMap	0x4	4	void*	head	1	0	src/GUI/0x00524880_GUI_GUISystem_GUISystem.cpp	used
 DeletingMap	0x8	4	unsigned	size	1	0	src/GUI/0x00524880_GUI_GUISystem_GUISystem.cpp	used
@@ -23645,10 +23632,9 @@ EC::Cutscene::Actor::ActionPlayAnimation	0xA0	4	float	unkA0	4	3	src/Conversation
 EC::Cutscene::Actor::ActionPlayAnimation	0xA4	4	float	unkA4	4	2	src/Conversation/0x007CD360_EC_Cutscene_Actor_ActionPlayAnimation_ResetAppliedGad.cpp	own
 EC::Cutscene::Actor::ActionPlayAnimation	0xA8	4	float	unkA8	4	2	src/Conversation/0x007CD360_EC_Cutscene_Actor_ActionPlayAnimation_ResetAppliedGad.cpp	own
 EC::Cutscene::Actor::ActionPlayAnimation	0xAC	4	float	unkAC	4	2	src/Conversation/0x007CD360_EC_Cutscene_Actor_ActionPlayAnimation_ResetAppliedGad.cpp	own
-EC::Cutscene::Actor::ActionPlayAnimation	0xB4	4	unsigned int	unkB4	1	1	src/Conversation/0x007D92E0_EC_Cutscene_Actor_ActionPlayAnimation_ApplyGadStep.cpp	own
-EC::Cutscene::Actor::ActionPlayAnimation	0xB8	4	unsigned int	unkB8	1	1	src/Conversation/0x007D92E0_EC_Cutscene_Actor_ActionPlayAnimation_ApplyGadStep.cpp	own
-EC::Cutscene::Actor::ActionPlayAnimation	0xBC	4	unsigned int	unkBC	1	1	src/Conversation/0x007D92E0_EC_Cutscene_Actor_ActionPlayAnimation_ApplyGadStep.cpp	own
-EC::Cutscene::Actor::ActionPlayAnimation	0xC0	16	unsigned int	unkC0	1	1	src/Conversation/0x007D92E0_EC_Cutscene_Actor_ActionPlayAnimation_ApplyGadStep.cpp	own
+EC::Cutscene::Actor::ActionPlayAnimation	0xB4	8	Gff4::StructReader::ListPointer	gadPosition	1	1	src/Conversation/Cutscene.cpp	own
+EC::Cutscene::Actor::ActionPlayAnimation	0xBC	8	Gff4::StructReader::ListPointer	gadRotation	1	1	src/Conversation/Cutscene.cpp	own
+EC::Cutscene::Actor::ActionPlayAnimation	0xC4	8	Gff4::StructReader::ListPointer	clipTimeSamples	1	1	src/Conversation/Cutscene.cpp	own
 EC::Cutscene::Actor::ActionSpeakLine	0x10	4	Actor*	actor	2	2	src/Conversation/0x007CE660_EC_Cutscene_Actor_ActionSpeakLine_Stop.cpp	own
 EC::Cutscene::Actor::ActionSpeakLine	0x10	4	?	actor	1	1	src/Conversation/0x007CF840_EC_Cutscene_Actor_ActionSpeakLine_Update.cpp	own
 EC::Cutscene::Actor::ActionSpeakLine	0x28	20	?	unk28	1	1	src/Conversation/0x007CF840_EC_Cutscene_Actor_ActionSpeakLine_Update.cpp	own
@@ -24072,10 +24058,18 @@ ECResMan::ResMan	0xE8	32	Multithreading::Mutex	rimMutex	1	1	src/Resources/ResMan
 ECResMan::ResMan	0x108	4	ECBase::ECDynArray<ECBase::ECString>*	sourcesOut	1	1	src/Resources/ResMan.cpp	own
 ECResMan::ResMan	0x10C	32	Multithreading::Mutex	mutex	1	1	src/Resources/ResMan.cpp	own
 ECResMan::ResMan	0x12C	16	ECBase::ECDynArray<ECResMan::ResMan::SourceListener>	sourceListeners	1	1	src/Resources/ResMan.cpp	own
-ECResMan::ResourceMap	0x28	4	?	unk28	1	0	src/Core/0x008170B0_ECBase_ECHashMap_Find.cpp	own
-ECResMan::ResourceMap	0x2C	4	int	unk2C	1	1	src/Core/0x008170B0_ECBase_ECHashMap_Find.cpp	own
-ECResMan::ResourceSource	0x0	4	unsigned	unk0	1	0	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	used
-ECResMan::ResourceSource	0x4	28	?	name	1	1	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	used
+ECResMan::ResourceMap	0x28	4	ECBase::ECString *	defaultKey	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceMap	0x2C	4	Resource *	defaultValue	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceSource	0x4	28	ECBase::ECString	name	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceSource	0x4	28	ECBase::ECString	name	72	21	src/World/WorldDatabase.cpp	used
+ECResMan::ResourceSource	0x20	48	ECResMan::ResourceMap	map	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceSource	0x50	16	ECResMan::TypeList	list	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceSource	0x60	4	unsigned int	priority	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceSource	0x64	4	int	refCount	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceSource	0x68	1	bool	closed	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceSource	0x69	1	bool	open	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceSource	0x6A	1	unsigned char	flag6a	1	1	src/Resources/ResourceSource.cpp	own
+ECResMan::ResourceSource	0x6C	32	Multithreading::Mutex	mutex	1	1	src/Resources/ResourceSource.cpp	own
 ECResMan::RimMap	0x0	40	Map	map0	1	1	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	own
 ECResMan::RimMap	0x28	28	std::wstring	name28	1	0	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	own
 ECResMan::RimMap	0x44	20	RimParams	params	1	1	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	own
@@ -32493,11 +32487,8 @@ GFxEditTextCharacter::State::Positions	0x28	4	?	b	1	1	src/ThirdParty_Scaleform/0
 GFxEditTextCharacterData	0x11C	4	int*	target	1	1	src/ThirdParty_Scaleform/0x0092B440_FUN_0092B440.cpp	used
 GFxEditTextCharacterData	0x11C	4	?	unk11C	1	1	src/ThirdParty_Scaleform/0x0092B470_FUN_0092B470.cpp	used
 GFxEditTextCharacterDef	0xC	4	int	unk0C	1	0	src/ThirdParty_Scaleform/0x009206C0_FUN_009206C0.cpp	own-unnamed
-GFxEditTextCharacterDef	0x10	4	int	lib	1	1	src/ThirdParty_Scaleform/0x009206C0_FUN_009206C0.cpp	own-unnamed
-GFxEditTextCharacterDef	0x10	4	?	unk10	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
-GFxEditTextCharacterDef	0x14	4	GFxResource*	pLib	1	1	src/ThirdParty_Scaleform/0x009206C0_FUN_009206C0.cpp	own-unnamed
-GFxEditTextCharacterDef	0x14	4	?	unk14	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
-GFxEditTextCharacterDef	0x18	4	int unk10, unk14,	unk18	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
+GFxEditTextCharacterDef	0x10	8	GFxResourcePtr<GFxFontResource>	pFont	1	1	src/ThirdParty_Scaleform/GFxTextField.cpp	own
+GFxEditTextCharacterDef	0x18	4	GFxResourceId	FontId	1	1	src/ThirdParty_Scaleform/GFxTextField.cpp	own
 GFxEditTextCharacterDef	0x1C	4	?	unk1C	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
 GFxEditTextCharacterDef	0x20	4	?	unk20	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
 GFxEditTextCharacterDef	0x24	4	?	unk24	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
@@ -32512,8 +32503,7 @@ GFxEditTextCharacterDef	0x38	4	?	unk38	1	1	src/ThirdParty_Scaleform/0x009249B0_F
 GFxEditTextCharacterDef	0x3C	4	?	unk3C	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
 GFxEditTextCharacterDef	0x40	4	?	unk40	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
 GFxEditTextCharacterDef	0x44	4	float unk38, unk3C, unk40,	unk44	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
-GFxEditTextCharacterDef	0x48	4	RefPtr	a	1	1	src/ThirdParty_Scaleform/0x009206C0_FUN_009206C0.cpp	own-unnamed
-GFxEditTextCharacterDef	0x48	4	int*	unk48	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
+GFxEditTextCharacterDef	0x48	4	GFxString	DefaultText	1	1	src/ThirdParty_Scaleform/GFxTextField.cpp	own
 GFxEditTextCharacterDef	0x4C	4	RefPtr	b	1	1	src/ThirdParty_Scaleform/0x009206C0_FUN_009206C0.cpp	own-unnamed
 GFxEditTextCharacterDef	0x4C	4	?	unk4C	1	1	src/ThirdParty_Scaleform/0x009249B0_FUN_009249B0.cpp	own-unnamed
 GFxEditTextCharacterDef	0x50	2	unsigned short	flags	1	1	src/ThirdParty_Scaleform/0x00920760_FUN_00920760.cpp	used
@@ -33806,9 +33796,9 @@ GFxResourceDataValue	0x4	4	GFxMovieDataDefFileKeyData*	key	1	0	src/ThirdParty_Sc
 GFxResourceFileInfo	0x10	4	?	unk10	1	0	src/ThirdParty_Scaleform/0x0091DA80_FUN_0091DA80.cpp	base-of-matched-unnamed
 GFxResourceFileInfo	0x14	4	int unk10,	unk14	1	0	src/ThirdParty_Scaleform/0x0091DA80_FUN_0091DA80.cpp	base-of-matched-unnamed
 GFxResourceFileInfo	0x18	4	RefData*	unk18	1	0	src/ThirdParty_Scaleform/0x0091DA80_FUN_0091DA80.cpp	base-of-matched-unnamed
-GFxResourceHandle	0x0	4	int	kind	1	1	src/ThirdParty_Scaleform/0x00910240_FUN_00910240.cpp	own-unnamed
-GFxResourceHandle	0x4	0	unsigned	index	1	1	src/ThirdParty_Scaleform/0x00910240_FUN_00910240.cpp	own-unnamed
-GFxResourceHandle	0x4	4	GFxResource*	resource	1	1	src/ThirdParty_Scaleform/0x00910240_FUN_00910240.cpp	own-unnamed
+GFxResourceHandle	0x0	4	GFxResourceHandle::HandleType	HType	2	2	src/ThirdParty_Scaleform/GFxTextField.cpp	used
+GFxResourceHandle	0x4	4	UInt	BindIndex	2	1	src/ThirdParty_Scaleform/GFxTextField.cpp	used
+GFxResourceHandle	0x4	4	GFxResource *	pResource	2	2	src/ThirdParty_Scaleform/GFxTextField.cpp	used
 GFxResourceKey	0x0	4	?	iface	9	3	src/GUI/0x0051A5D0_GuiMovie_BindRenderTargetImage.cpp	used
 GFxResourceKey	0x4	4	?	handle	9	9	src/GUI/0x0051A5D0_GuiMovie_BindRenderTargetImage.cpp	used
 GFxResourceLib	0x10	4	?	unk10	1	1	src/ThirdParty_Scaleform/GFxResourceLib.cpp	own
@@ -35401,9 +35391,7 @@ GUI::GUIArmyControl::ClassNode	0x0	4	int	unk0	1	0	src/GUI/0x0072B2E0_GUI_GUIArmy
 GUI::GUIArmyControl::ClassNode	0x4	4	void*	parent	1	1	src/GUI/0x0072B2E0_GUI_GUIArmyControl_GetClassInfo.cpp	used
 GUI::GUIBookback	0xC0	16	SmartData::Attribute<bool>	showContents	1	1	src/GUI/GUIBookback.cpp	own
 GUI::GUIBookback	0xD0	16	SmartData::Attribute<bool>	showBlack	1	1	src/GUI/GUIBookback.cpp	own
-GUI::GUIChampionshipScoreboard	0xC0	28	?	GUIChampionshipScoreboard_data	1	1	src/GUI/0x0072C890_GUI_GUIChampionshipScoreboard_GUIChampionshipScoreboard.cpp	own
-GUI::GUIChampionshipScoreboard	0xC0	4	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIChampionshipScoreboard_data	1	1	src/GUI/0x0072CC30_GUI_GUIChampionshipScoreboard_GUIChampionshipScoreboard.cpp	own
-GUI::GUIChampionshipScoreboard	0xC0	4	SmartData::Attribute<ECBase::ECDynArray<ChampionshipScoreboardEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIChampionshipScoreboard_data	1	1	src/GUI/0x0072CCB0_GUI_GUIChampionshipScoreboard_GUIChampionshipScoreboard.cpp	own
+GUI::GUIChampionshipScoreboard	0xC0	28	SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>, SmartData::IndexedPointerMemberLookup>	entries	1	1	src/GUI/GUIChampionshipScoreboard.cpp	own
 GUI::GUIChampionshipScoreboard::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072CB40_GUI_GUIChampionshipScoreboard_GetClassInfo.cpp	used
 GUI::GUIChampionshipScoreboard::ClassNode	0x4	4	void*	parent	2	2	src/GUI/0x0072CB40_GUI_GUIChampionshipScoreboard_GetClassInfo.cpp	used
 GUI::GUICharGen	0xBC	1	bool	shown	2	2	src/GameModes/0x00717FA0_GameModeGUI_Update.cpp	used
@@ -35437,11 +35425,8 @@ GUI::GUICharGenBase	0xC0	4	int	field0xC0	2	0	src/GUI/0x00733CB0_GUI_GUILevelUp_G
 GUI::GUICharGenBase::ClassNode	0x0	4	int	unk0	3	2	src/GUI/0x00733BF0_GUI_GUICharGenBase_RegisterClass.cpp	used
 GUI::GUICharGenBase::ClassNode	0x4	4	void*	parent	3	3	src/GUI/0x00733BF0_GUI_GUICharGenBase_RegisterClass.cpp	used
 GUI::GUICharacterRecord	0xBC	1	bool	shown	1	1	src/GameModes/0x00717FA0_GameModeGUI_Update.cpp	used
-GUI::GUICharacterRecord	0xC0	4	GUIPaperdoll*	paperdoll	4	4	src/GUI/0x0073BF60_GUI_GUICharacterRecord_UpdatePaperdoll.cpp	own
-GUI::GUICharacterRecord	0xC0	4	?	unkC0	1	1	src/GUI/0x0073BF30_GUI_GUICharacterRecord_Close.cpp	own
-GUI::GUICharacterRecord	0xC0	4	void*	unkC0	1	1	src/GUI/0x0073C180_GUI_GUICharacterRecord_GUICharacterRecord.cpp	own
-GUI::GUICharacterRecord	0xC4	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr	2	2	src/GUI/0x0073C180_GUI_GUICharacterRecord_GUICharacterRecord.cpp	own
-GUI::GUICharacterRecord	0xC4	12	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr	1	0	src/GUI/0x0073BFF0_GUI_GUICharacterRecord_GUICharacterRecord.cpp	own
+GUI::GUICharacterRecord	0xC0	4	GUI::GUIPaperdoll *	paperdoll	1	1	src/GUI/GUICharacterRecord.cpp	own
+GUI::GUICharacterRecord	0xC4	16	SmartData::Attribute<float>	attr	1	1	src/GUI/GUICharacterRecord.cpp	own
 GUI::GUICharacterRecord::ClassNode	0x0	4	int	unk0	1	1	src/GUI/0x0073C140_GUI_GUICharacterRecord_RegisterClass.cpp	used
 GUI::GUICharacterRecord::ClassNode	0x4	4	void*	parent	1	1	src/GUI/0x0073C140_GUI_GUICharacterRecord_RegisterClass.cpp	used
 GUI::GUICommunityFeatures	0x1C	4	GUIScreenshotSource	source1c	1	1	src/GUI/0x00620900_GUI_GUICommunityFeatures_HandleMessage_RetrieveScreenshotListMessage.cpp	own
@@ -35497,21 +35482,14 @@ GUI::GUIConversation::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x007337F0_GUI_GUICon
 GUI::GUIConversation::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x007337F0_GUI_GUIConversation_GetClassInfo.cpp	used
 GUI::GUICrafting	0xC0	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	skill	1	1	src/GUI/GUICrafting.cpp	own
 GUI::GUICrafting	0xD0	28	SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	recipes	1	1	src/GUI/GUICrafting.cpp	own
-GUI::GUICredits	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attrString	2	1	src/GUI/0x0071F6C0_GUI_GUICredits_GUICredits.cpp	own
-GUI::GUICredits	0xC0	1	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data0c0	1	1	src/GUI/0x0071F800_GUI_GUICredits_GUICredits_constGUICredits.cpp	own
-GUI::GUICredits	0xE8	1	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data0e8	1	1	src/GUI/0x0071F800_GUI_GUICredits_GUICredits_constGUICredits.cpp	own
-GUI::GUICredits	0xE8	16	SmartData::Attribute<unsigned, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attrUInt	1	1	src/GUI/0x0071F980_GUI_GUICredits_GUICredits.cpp	own
-GUI::GUICredits	0xE8	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attrUInt	1	0	src/GUI/0x0071F6C0_GUI_GUICredits_GUICredits.cpp	own
-GUI::GUICredits	0xF8	28	std::wstring	credits	2	1	src/GUI/0x0071F6C0_GUI_GUICredits_GUICredits.cpp	own
-GUI::GUICredits	0xF8	28	std::wstring	name0f8	1	1	src/GUI/0x0071F800_GUI_GUICredits_GUICredits_constGUICredits.cpp	own
+GUI::GUICredits	0xC0	40	SmartData::Attribute<ECBase::ECString>	creditsText	1	1	src/GUI/GUICredits.cpp	own
+GUI::GUICredits	0xE8	16	SmartData::Attribute<unsigned int>	creditsNewlines	1	1	src/GUI/GUICredits.cpp	own
+GUI::GUICredits	0xF8	28	ECBase::ECString	credits	1	1	src/GUI/GUICredits.cpp	own
 GUI::GUICustomLoading	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	loadingImage	1	1	src/GUI/GUILoading.cpp	own
 GUI::GUICutscene::ClassNode	0x0	4	int	id	1	1	src/GUI/0x00733620_GUI_GUICutscene_RegisterClass.cpp	used
 GUI::GUICutscene::ClassNode	0x0	4	int	unk0	1	0	src/GUI/0x007335D0_GUI_GUICutscene_GetClassInfo.cpp	used
 GUI::GUICutscene::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x007335D0_GUI_GUICutscene_GetClassInfo.cpp	used
-GUI::GUIDeath	0xC0	4	Helper	GUIDeath_data	1	1	src/GUI/0x0072E250_GUI_GUIDeath_Close.cpp	own
-GUI::GUIDeath	0xC0	4	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIDeath_data	1	1	src/GUI/0x0072E3E0_GUI_GUIDeath_GUIDeath_constGUIDeath.cpp	own
-GUI::GUIDeath	0xC0	52	?	GUIDeath_data	1	1	src/GUI/0x0072E4F0_GUI_GUIDeath_GUIDeath.cpp	own
-GUI::GUIDeath	0xC0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data	1	0	src/GUI/0x0072E2C0_GUI_GUIDeath_GUIDeath.cpp	own
+GUI::GUIDeath	0xC0	52	SmartData::Attribute<TlkString>	deathHint	1	1	src/GUI/GUIDeath.cpp	own
 GUI::GUIDeath::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072E370_GUI_GUIDeath_GetClassInfo.cpp	used
 GUI::GUIDeath::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x0072E370_GUI_GUIDeath_GetClassInfo.cpp	used
 GUI::GUIFadeToBlackLoading	0xC0	1	bool	fadeComplete	2	1	src/GUI/GUILoading.cpp	own
@@ -35527,10 +35505,7 @@ GUI::GUIFloatyLayer	0x30	16	std::vector<float>	v30	1	0	src/GUI/0x0063E400_GUI_GU
 GUI::GUIFloatyLayer	0x40	16	std::vector<unsigned int>	v40	1	0	src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp	own
 GUI::GUIFloatyLayer::ClassNode	0x0	4	int	unk0	2	0	src/GUI/0x00725110_GUI_GUIFloatyLayer_GetClassInfo.cpp	used
 GUI::GUIFloatyLayer::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x00725110_GUI_GUIFloatyLayer_GetClassInfo.cpp	used
-GUI::GUIGeneralScoreboard	0xC0	28	SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	GUIGeneralScoreboard_data	1	1	src/GUI/0x0072D440_GUI_GUIGeneralScoreboard_GUIGeneralScoreboard.cpp	own
-GUI::GUIGeneralScoreboard	0xC0	4	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIGeneralScoreboard_data	1	1	src/GUI/0x0072D730_GUI_GUIGeneralScoreboard_GUIGeneralScoreboard.cpp	own
-GUI::GUIGeneralScoreboard	0xC0	28	?	GUIGeneralScoreboard_data	1	1	src/GUI/0x0072D7B0_GUI_GUIGeneralScoreboard_GUIGeneralScoreboard.cpp	own
-GUI::GUIGeneralScoreboard	0xC0	4	?	GUIGeneralScoreboard_data	1	1	src/GUI/0x0072D840_GUI_GUIGeneralScoreboard_Close.cpp	own
+GUI::GUIGeneralScoreboard	0xC0	28	SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>, SmartData::IndexedPointerMemberLookup>	entries	1	1	src/GUI/GUIGeneralScoreboard.cpp	own
 GUI::GUIGeneralScoreboard::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072D640_GUI_GUIGeneralScoreboard_GetClassInfo.cpp	used
 GUI::GUIGeneralScoreboard::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x0072D640_GUI_GUIGeneralScoreboard_GetClassInfo.cpp	used
 GUI::GUIInventory	0xC0	4	GUIPaperdoll*	paperdoll	3	3	src/GUI/0x007310F0_GUI_GUIInventory_GUIInventory.cpp	own
@@ -35576,12 +35551,8 @@ GUI::GUIInventory::ClassNode	0x4	4	?	parent	2	1	src/GUI/0x00731EB0_GUI_GUIInvent
 GUI::GUIItemExamine	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	itemToken	2	1	src/GUI/GUIItemExamine.cpp	own
 GUI::GUIItemExamine	0xE8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	rightSide	2	1	src/GUI/GUIItemExamine.cpp	own
 GUI::GUIItemExamine	0xF8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	checkRequirements	2	1	src/GUI/GUIItemExamine.cpp	own
-GUI::GUIItemUpgrade	0xC0	28	?	attrC0	3	2	src/GUI/0x007301A0_GUI_GUIItemUpgrade_GUIItemUpgrade.cpp	own
-GUI::GUIItemUpgrade	0xC0	4	UpgradeData	GUIItemUpgrade_data	1	1	src/GUI/0x00730440_GUI_GUIItemUpgrade_Close.cpp	own
-GUI::GUIItemUpgrade	0xDC	28	ObjectIDArrayAttribute	attrDC	1	1	src/GUI/0x00730280_GUI_GUIItemUpgrade_OnShow.cpp	own
-GUI::GUIItemUpgrade	0xDC	4	UpgradeData	data_dc	1	1	src/GUI/0x00730440_GUI_GUIItemUpgrade_Close.cpp	own
-GUI::GUIItemUpgrade	0xDC	28	SmartData::Attribute<ECBase::ECDynArray<unsigned>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> attrC0,	attrDC	1	1	src/GUI/0x00730490_GUI_GUIItemUpgrade_GUIItemUpgrade.cpp	own
-GUI::GUIItemUpgrade	0xDC	28	?	attrDC	1	0	src/GUI/0x007301A0_GUI_GUIItemUpgrade_GUIItemUpgrade.cpp	own
+GUI::GUIItemUpgrade	0xC0	28	SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>	inactiveWeaponSetItems	1	1	src/GUI/GUIItemUpgrade.cpp	own
+GUI::GUIItemUpgrade	0xDC	28	SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>	inactiveWeaponSetOwners	1	1	src/GUI/GUIItemUpgrade.cpp	own
 GUI::GUIJournal	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationQuest	2	2	src/GUI/GUIJournal.cpp	own
 GUI::GUIJournal	0xE8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationQuestGroup	2	2	src/GUI/GUIJournal.cpp	own
 GUI::GUIJournal	0x110	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationQuestIsCompleted	2	2	src/GUI/GUIJournal.cpp	own
@@ -35699,28 +35670,15 @@ GUI::GUIMain	0xC0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLo
 GUI::GUIMain	0xC0	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIMain_data	1	0	src/GUI/0x00733270_GUI_GUIMain_Clone.cpp	own
 GUI::GUIMain::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x00733200_GUI_GUIMain_GetClassInfo.cpp	used
 GUI::GUIMain::ClassNode	0x4	4	void*	parent	2	2	src/GUI/0x00733200_GUI_GUIMain_GetClassInfo.cpp	used
-GUI::GUIMap	0xC0	1	bool	maskActive	4	3	src/GUI/0x0072F040_GUI_GUIMap_StampBrush.cpp	own
-GUI::GUIMap	0xC0	4	bool	maskActive	2	2	src/GUI/0x0072F4F0_GUI_GUIMap_GUIMap_constGUIMap.cpp	own
-GUI::GUIMap	0xC4	4	float	brushScale	4	4	src/GUI/0x0072F030_GUI_GUIMap_SetBrushScale.cpp	own
-GUI::GUIMap	0xC4	1	bool	maskActive	1	0	src/GUI/0x0072F9A0_GUI_GUIMap_Clone.cpp	own
-GUI::GUIMap	0xC8	4	Multithreading::SynchSafePointer	holder	3	2	src/GUI/0x0072F2D0_GUI_GUIMap_GUIMap.cpp	own
-GUI::GUIMap	0xC8	4	Stub::Holder	holder	1	1	src/GUI/0x0072F110_GUI_GUIMap_BeginMaskRender.cpp	own
-GUI::GUIMap	0xC8	1	Stub::Holder	holder	1	1	src/GUI/0x0072F1B0_GUI_GUIMap_EndMaskRender.cpp	own
-GUI::GUIMap	0xCC	4	int	unkCC	2	0	src/GUI/0x0072F4F0_GUI_GUIMap_GUIMap_constGUIMap.cpp	own
-GUI::GUIMap	0xCC	4	int	holder	1	0	src/GUI/0x0072F9A0_GUI_GUIMap_Clone.cpp	own
-GUI::GUIMap	0xD0	4	int	unkD0	2	2	src/GUI/0x0072F4F0_GUI_GUIMap_GUIMap_constGUIMap.cpp	own
-GUI::GUIMap	0xD0	4	void*	unkD0	1	1	src/GUI/0x0072F220_GUI_GUIMap_ReleaseMaskResources.cpp	own
-GUI::GUIMap	0xD4	4	int	unkD4	3	3	src/GUI/0x0072F040_GUI_GUIMap_StampBrush.cpp	own
-GUI::GUIMap	0xD4	4	void*	unkD4	1	1	src/GUI/0x0072F220_GUI_GUIMap_ReleaseMaskResources.cpp	own
-GUI::GUIMap	0xD8	4	void*	unkD8	2	2	src/GUI/0x0072F040_GUI_GUIMap_StampBrush.cpp	own
-GUI::GUIMap	0xD8	4	int	unkD8	2	2	src/GUI/0x0072F4F0_GUI_GUIMap_GUIMap_constGUIMap.cpp	own
-GUI::GUIMap	0xDC	4	int	unkDC	2	2	src/GUI/0x0072F4F0_GUI_GUIMap_GUIMap_constGUIMap.cpp	own
-GUI::GUIMap	0xDC	4	void*	unkDC	1	1	src/GUI/0x0072F220_GUI_GUIMap_ReleaseMaskResources.cpp	own
-GUI::GUIMap	0xE0	4	int	unkE0	2	2	src/GUI/0x0072F4F0_GUI_GUIMap_GUIMap_constGUIMap.cpp	own
-GUI::GUIMap	0xE0	4	int	unk0	1	1	src/GUI/0x0072F110_GUI_GUIMap_BeginMaskRender.cpp	own
-GUI::GUIMap	0xE0	4	void*	unkE0	1	1	src/GUI/0x0072F220_GUI_GUIMap_ReleaseMaskResources.cpp	own
-GUI::GUIMap	0xE4	4	int	unkE4	3	3	src/GUI/0x0072F040_GUI_GUIMap_StampBrush.cpp	own
-GUI::GUIMap	0xE4	4	void*	unkE4	1	1	src/GUI/0x0072F220_GUI_GUIMap_ReleaseMaskResources.cpp	own
+GUI::GUIMap	0xC0	1	bool	maskActive	1	1	src/GUI/GUIMap.cpp	own
+GUI::GUIMap	0xC4	4	float	brushScale	1	1	src/GUI/GUIMap.cpp	own
+GUI::GUIMap	0xC8	8	Multithreading::SynchSafePointer<Graphics::Texture>	holder	1	1	src/GUI/GUIMap.cpp	own
+GUI::GUIMap	0xD0	4	Graphics::RenderStream *	brushVertexStream	1	1	src/GUI/GUIMap.cpp	own
+GUI::GUIMap	0xD4	4	Graphics::Batch *	brushBatch	1	1	src/GUI/GUIMap.cpp	own
+GUI::GUIMap	0xD8	4	Graphics::MaterialObjectInstance *	visibilityBrushMaterial	1	1	src/GUI/GUIMap.cpp	own
+GUI::GUIMap	0xDC	4	Graphics::MaterialObjectInstance *	fogBrushMaterial	1	1	src/GUI/GUIMap.cpp	own
+GUI::GUIMap	0xE0	4	Graphics::IViewport *	maskViewport	1	1	src/GUI/GUIMap.cpp	own
+GUI::GUIMap	0xE4	4	Renderer::RenderContext *	brushRenderContext	1	1	src/GUI/GUIMap.cpp	own
 GUI::GUIMap::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072F380_GUI_GUIMap_GetClassInfo.cpp	used
 GUI::GUIMap::ClassNode	0x4	4	void*	parent	2	1	src/GUI/0x0072F380_GUI_GUIMap_GetClassInfo.cpp	used
 GUI::GUIOptions::ClassNode	0x0	4	int	unk0	2	1	src/GUI/0x0072EB90_GUI_GUIOptions_GetClassInfo.cpp	used
@@ -37598,8 +37556,12 @@ GeometryTemps	0x38	8	?	d	1	1	src/ThirdParty_Scaleform/0x009EFCA0_FUN_009EFCA0.cp
 GeometryTemps	0x40	156	?	unk40	1	1	src/ThirdParty_Scaleform/0x009EFCA0_FUN_009EFCA0.cpp	used
 Gff4::BlobRef	0x0	4	char *	base	1	1	src/Rendering/0x0058ECE0_GraphicsStructures_ReadClothMeshGroup.cpp	used
 Gff4::BlobRef	0x4	4	unsigned	offset	1	1	src/Rendering/0x0058ECE0_GraphicsStructures_ReadClothMeshGroup.cpp	used
-Gff4::Block	0x0	4	?	file	1	0	src/GameModes/0x005F03D0_AddInList_WriteToSave.cpp	used
-Gff4::Block	0x8	4	int*	data	1	1	src/Resources/0x0062ED60_TlkString_ReadFromStruct.cpp	used
+Gff4::Block	0x0	4	Gff4::File*	file	1	1	src/Resources/File.cpp	own
+Gff4::Block	0x4	4	unsigned int	typeWord	1	1	src/Resources/File.cpp	own
+Gff4::Block	0x8	4	char*	data	1	1	src/Resources/File.cpp	own
+Gff4::Block	0xC	4	unsigned int	size	1	1	src/Resources/File.cpp	own
+Gff4::Block	0x10	4	char*	buffer	1	1	src/Resources/File.cpp	own
+Gff4::Block	0x14	4	Map<unsigned int, Gff4::Block *>*	children	1	1	src/Resources/File.cpp	own
 Gff4::BlockRef	0x0	4	?	a	21	21	src/AI/0x007ADF40_PartyTactics_Save.cpp	used
 Gff4::BlockRef	0x0	4	?	block	9	9	src/Conversation/0x006FED90_CAmbientDialogManager_ReadFromSave.cpp	used
 Gff4::BlockRef	0x0	4	?	unk0	6	6	src/AI/0x007AD9B0_PartyTactics_WriteEntriesToSave.cpp	used
@@ -53094,22 +53056,19 @@ RcObj	0x8	4	?	vt	2	0	src/ThirdParty_Scaleform/0x0094FA20_FUN_0094FA20.cpp	used
 RcPtr	0x0	4	?	p	2	1	src/ThirdParty_Scaleform/0x0094FA20_FUN_0094FA20.cpp	used
 RcVt	0x0	4	?	f0	2	0	src/ThirdParty_Scaleform/0x0094FA20_FUN_0094FA20.cpp	used
 RcVt	0x4	4	?	f1	2	0	src/ThirdParty_Scaleform/0x0094FA20_FUN_0094FA20.cpp	used
-ReadRequest	0x0	4	?	resource	1	1	src/Resources/ReadRequest.cpp	own
+ReadRequest	0x0	4	Resource *	resource	1	1	src/Core/Task.cpp	own
 ReadRequest	0x4	4	?	state	1	1	src/GUI/CommandCreateMorph.cpp	used
-ReadRequest	0x4	4	?	unk4	1	1	src/Resources/ReadRequest.cpp	own
+ReadRequest	0x4	4	int	status	1	1	src/Core/Task.cpp	own
 ReadRequest	0x8	32	?	mutex	1	1	src/GUI/CommandCreateMorph.cpp	used
-ReadRequest	0x8	32	?	mutex	1	1	src/Resources/ReadRequest.cpp	own
-ReadRequestTask	0x4	4	?	unk4	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x8	4	?	state	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x18	0	?	file	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x18	4	?	unk18	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x1C	28	?	name	1	0	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x38	0	?	unk38	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x38	4	?	waiter	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x3C	0	?	poolId	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x3C	4	?	unk3C	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x40	4	?	unk40	1	1	src/Resources/ReadRequestTask.cpp	own
-ReadRequestTask	0x44	4	?	unk44	1	1	src/Resources/ReadRequestTask.cpp	own
+ReadRequest	0x8	32	Multithreading::Mutex	mutex	1	1	src/Core/Task.cpp	own
+ReadRequestTask	0x4	4	int	queuePriority	1	1	src/Resources/ReadRequestTask.cpp	own
+ReadRequestTask	0x8	4	ECResMan::ReadRequest *	statusTask	1	1	src/Resources/ReadRequestTask.cpp	own
+ReadRequestTask	0x18	4	ECFileAccess::FileAccess *	file	1	1	src/Resources/ReadRequestTask.cpp	own
+ReadRequestTask	0x1C	28	ECBase::ECString	name	1	1	src/Resources/ReadRequestTask.cpp	own
+ReadRequestTask	0x38	4	Multithreading::Task *	waiter	1	1	src/Resources/ReadRequestTask.cpp	own
+ReadRequestTask	0x3C	4	unsigned int	poolId	1	1	src/Resources/ReadRequestTask.cpp	own
+ReadRequestTask	0x40	4	unsigned int	unk40	1	1	src/Resources/ReadRequestTask.cpp	own
+ReadRequestTask	0x44	4	int	accessHint	1	1	src/Resources/ReadRequestTask.cpp	own
 ReadResult	0x0	4	?	value	1	1	src/ThirdParty_Scaleform/GASDoInitAction.cpp	used
 ReadText	0x0	28	char[sizeof(std::wstring)]	storage	2	0	src/GUI/0x007B4210_GUI_GUIPaperdoll_LoadHeadFromCharFile.cpp	used
 Reader	0x0	4	?	data	2	2	src/ThirdParty_Scaleform/0x00945840_FUN_00945840.cpp	own-unnamed
@@ -54043,10 +54002,10 @@ RenderObjectRange	0x4	4	void**	first	1	1	src/Rendering/SubmissionQueueNULL.cpp	u
 RenderObjectRange	0x8	4	void**	last	1	1	src/Rendering/SubmissionQueueNULL.cpp	used
 RenderOperationRange	0x0	16	?	values	1	0	src/Rendering/0x00528BB0_Eclipse_IGraphicsInternal_EndFrame.cpp	used
 RenderOwner	0x54	4	?	scaler	3	1	src/Rendering/0x00454510_Renderer_ShadowMaps_CreateBlurFilters.cpp	used
-RenderStream	0x8	4	?	unk4	2	2	src/Rendering/D3DIndexStreamDriver.cpp	base-of-matched
-RenderStream	0x8	4	?	unk4	1	0	src/Rendering/RenderStream.cpp	own
-RenderStream	0xC	16	?	t	2	2	src/Rendering/D3DIndexStreamDriver.cpp	base-of-matched
-RenderStream	0xC	16	?	t	1	0	src/Rendering/RenderStream.cpp	own
+RenderStream	0x8	4	int	streamFlags	2	2	src/Rendering/D3DIndexStreamDriver.cpp	base-of-matched
+RenderStream	0x8	4	int	streamFlags	1	0	src/Rendering/RenderStream.cpp	own
+RenderStream	0xC	16	Graphics::RenderStream::LockState	lockState	2	2	src/Rendering/D3DIndexStreamDriver.cpp	base-of-matched
+RenderStream	0xC	16	Graphics::RenderStream::LockState	lockState	1	0	src/Rendering/RenderStream.cpp	own
 RenderTarget	0x4	4	int	unk4	2	2	src/Rendering/0x0045A7E0_Renderer_Renderer_Renderer.cpp	used
 RenderTarget	0x4	4	?	unk4	14	1	src/Rendering/0x00455580_Renderer_ShadowMaps_Create.cpp	used
 RenderTarget	0x8	4	?	f8	25	2	src/App/0x0064C630_ScreenFade_CreateEffects.cpp	used
@@ -54609,6 +54568,7 @@ ResRef	0x21	32	char[0x20]	name	1	0	src/Game/0x00753800_CCItem_LoadFromListEntry.
 ResRefBlock32	0x0	32	int[8]	w	1	0	src/Resources/ResRef.cpp	used
 ResRefBuffer	0x0	65	?	data	6	1	src/Game/0x0069D790_CCPlayer_LoadCreatureFromTemplate.cpp	used
 ResizeValue	0x0	4	int	value	1	0	src/Core/0x007D7AC0_ECBase_ECDynArray_SwapRemoveAt.cpp	used
+Resource	0x0	28	ECBase::ECString	name	1	1	src/Resources/Resource.cpp	own
 Resource	0x0	28	?	name	64	15	src/Animation/0x0080F980_Animation_AnimationManager_GetTree.cpp	used
 Resource	0x0	28	std::wstring	name	6	4	src/Animation/0x00816770_Animation_ModelAnimation_ModelAnimation.cpp	used
 Resource	0x0	28	LocString	name	2	2	src/Game/0x0075ED50_PlotManager_GetPlotName.cpp	used
@@ -54625,15 +54585,27 @@ Resource	0x8	4	?	unk8	4	3	src/ThirdParty_Scaleform/0x00914E70_FUN_00914E70.cpp	u
 Resource	0x8	4	?	release	1	1	src/ThirdParty_Scaleform/0x009712E0_FUN_009712E0.cpp	used
 Resource	0xC	4	?	image	1	1	src/ThirdParty_Scaleform/0x009D0350_FUN_009D0350.cpp	used
 Resource	0x10	4	?	unk10	1	1	src/ThirdParty_Scaleform/0x00943160_FUN_00943160.cpp	own-unnamed
+Resource	0x1C	4	ECResMan::ResourceSource *	source	1	1	src/Resources/Resource.cpp	own
 Resource	0x1C	0	?	source	72	2	src/Animation/0x0080F980_Animation_AnimationManager_GetTree.cpp	used
 Resource	0x1C	4	?	wrapper	72	1	src/Animation/0x0080F980_Animation_AnimationManager_GetTree.cpp	used
 Resource	0x1C	4	?	unk1C	1	1	src/ThirdParty_Scaleform/0x0095B200_FUN_0095B200.cpp	used
+Resource	0x20	4	unsigned char *	bytes	1	1	src/Resources/Resource.cpp	own
+Resource	0x24	4	ECResMan::ReadRequest *	request	1	1	src/Resources/Resource.cpp	own
+Resource	0x28	4	unsigned int	offset	1	1	src/Resources/Resource.cpp	own
+Resource	0x2C	4	unsigned int	fileSize	1	1	src/Resources/Resource.cpp	own
+Resource	0x30	4	unsigned int	length	1	1	src/Resources/Resource.cpp	own
 Resource	0x30	4	?	size	60	18	src/Animation/0x0080F980_Animation_AnimationManager_GetTree.cpp	used
 Resource	0x30	4	unsigned int	size	3	2	src/Animation/0x00A39430_AnimClip_AnimClip.cpp	used
 Resource	0x30	4	unsigned int data,	size	1	1	src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp	used
 Resource	0x30	4	int	size	8	1	src/Game/0x0075ED50_PlotManager_GetPlotName.cpp	used
+Resource	0x34	4	int	state	1	1	src/Resources/Resource.cpp	own
+Resource	0x38	2	unsigned short	referenceCount	1	1	src/Resources/Resource.cpp	own
 Resource	0x38	2	unsigned short	referenceCount	1	0	src/Resources/ResourceSource.cpp	used
+Resource	0x3A	1	unsigned char	markedForRemoval	1	1	src/Resources/Resource.cpp	own
 Resource	0x3A	2	unsigned char	unk3A	1	1	src/Resources/ResourceSource.cpp	used
+Resource	0x3B	1	bool	hasReplacementBuffer	1	1	src/Resources/Resource.cpp	own
+Resource	0x3C	1	bool	borrowed	1	1	src/Resources/Resource.cpp	own
+Resource	0x3D	1	bool	read	1	1	src/Resources/Resource.cpp	own
 ResourceArray	0x0	4	?	entries	1	1	src/ThirdParty_Scaleform/0x0091BC80_FUN_0091BC80.cpp	used
 ResourceArray	0x0	4	?	data	1	1	src/ThirdParty_Scaleform/0x0091BFE0_FUN_0091BFE0.cpp	used
 ResourceArray	0x4	4	volatile unsigned	count	1	1	src/ThirdParty_Scaleform/0x0091BC80_FUN_0091BC80.cpp	used
@@ -54758,27 +54730,6 @@ ResourceSlot	0x24	4	?	unk24	1	0	src/ThirdParty_Scaleform/0x0090BE50_FUN_0090BE50
 ResourceSlot	0x24	4	?	unk24	1	0	src/ThirdParty_Scaleform/ResourceSlot.cpp	own
 ResourceSlot	0x28	4	?	event	1	1	src/ThirdParty_Scaleform/ResourceSlot.cpp	own
 ResourceSlot	0x28	4	?	event	1	0	src/ThirdParty_Scaleform/0x0090BE50_FUN_0090BE50.cpp	used
-ResourceSource	0x0	4	?	unk0	65	4	src/Animation/0x0080F980_Animation_AnimationManager_GetTree.cpp	used
-ResourceSource	0x0	4	?	type	1	1	src/ThirdParty_Scaleform/0x00922F10_FUN_00922F10.cpp	used
-ResourceSource	0x0	4	int	unk0	4	0	src/Animation/0x0084DBA0_FacialAnimation_FacialAnimationManager_LoadAnimSetFromResource.cpp	used
-ResourceSource	0x0	4	BoneNode*	unk0	1	0	src/Animation/FacialAnimationBlueprint.cpp	used
-ResourceSource	0x0	4	void*	unk0	1	0	src/Game/0x006B9B30_CCCreature_SoundSetData_SoundSetData.cpp	used
-ResourceSource	0x0	4	int	type	1	0	src/ThirdParty_Scaleform/0x009256D0_FUN_009256D0.cpp	used
-ResourceSource	0x4	28	?	name	63	14	src/Animation/0x0080F980_Animation_AnimationManager_GetTree.cpp	used
-ResourceSource	0x4	28	std::wstring	name	6	4	src/Animation/0x00816770_Animation_ModelAnimation_ModelAnimation.cpp	used
-ResourceSource	0x4	28	LocString	name	2	2	src/Game/0x0075ED50_PlotManager_GetPlotName.cpp	used
-ResourceSource	0x4	28	ResourceName	name	1	1	src/Resources/ResourceSource.cpp	own
-ResourceSource	0x4	4	?	resource	1	1	src/ThirdParty_Scaleform/0x00922F10_FUN_00922F10.cpp	used
-ResourceSource	0x4	4	GFxResource *	resource	1	1	src/ThirdParty_Scaleform/0x009256D0_FUN_009256D0.cpp	used
-ResourceSource	0x20	48	ResourceMap	map	1	1	src/Resources/ResourceSource.cpp	own
-ResourceSource	0x48	4	?	text	1	1	src/ThirdParty_Scaleform/0x00923C40_FUN_00923C40.cpp	used
-ResourceSource	0x50	16	std::vector<ECBase::ECString, ECMemory::StringAllocator<ECBase::ECString> >	list	1	1	src/Resources/ResourceSource.cpp	own
-ResourceSource	0x60	4	unsigned int	priority	1	1	src/Resources/ResourceSource.cpp	own
-ResourceSource	0x64	4	int	refCount	1	1	src/Resources/ResourceSource.cpp	own
-ResourceSource	0x68	1	bool	closed	1	1	src/Resources/ResourceSource.cpp	own
-ResourceSource	0x69	1	bool	open	1	1	src/Resources/ResourceSource.cpp	own
-ResourceSource	0x6A	2	unsigned char	flag6a	1	1	src/Resources/ResourceSource.cpp	own
-ResourceSource	0x6C	32	Multithreading::Mutex	mutex	1	1	src/Resources/ResourceSource.cpp	own
 ResourceStringTemporary	0x0	28	int[7]	storage	1	0	src/Resources/Resources.cpp	used
 ResourceTable	0x0	4	?	table	5	2	src/ThirdParty_Scaleform/0x0090BE50_FUN_0090BE50.cpp	used
 ResourceVTable	0x0	20	?	slots	1	0	src/ThirdParty_Scaleform/0x00955340_FUN_00955340.cpp	used
@@ -56500,16 +56451,8 @@ SelectionBox	0x74	4	?	vertexBuffer	1	1	src/Rendering/SelectionBox.cpp	own
 SelectionBox	0x74	4	?	vertexBuffer	3	0	src/GameModes/0x0070BDB0_GameModeExplore_BeginDragSelect.cpp	used
 SelectionBox	0x78	1	?	visible	3	1	src/GameModes/0x0070BDB0_GameModeExplore_BeginDragSelect.cpp	used
 SelectionBox	0x78	1	?	visible	1	1	src/Rendering/SelectionBox.cpp	own
-SelectionBoxVertex	0x0	4	?	x	3	1	src/GameModes/0x0070BDB0_GameModeExplore_BeginDragSelect.cpp	used
-SelectionBoxVertex	0x0	4	float	x	1	1	src/Rendering/SelectionBox.cpp	used
-SelectionBoxVertex	0x4	4	?	y	3	1	src/GameModes/0x0070BDB0_GameModeExplore_BeginDragSelect.cpp	used
-SelectionBoxVertex	0x4	4	float	y	1	1	src/Rendering/SelectionBox.cpp	used
-SelectionBoxVertex	0x8	4	?	z	3	0	src/GameModes/0x0070BDB0_GameModeExplore_BeginDragSelect.cpp	used
-SelectionBoxVertex	0x8	4	float	z	1	0	src/Rendering/SelectionBox.cpp	used
-SelectionBoxVertex	0xC	0	?	extra	4	0	src/GameModes/0x0070BDB0_GameModeExplore_BeginDragSelect.cpp	used
-SelectionBoxVertex	0xC	4	?	w	3	0	src/GameModes/0x0070BDB0_GameModeExplore_BeginDragSelect.cpp	used
-SelectionBoxVertex	0xC	4	float	w	1	0	src/Rendering/SelectionBox.cpp	used
-SelectionBoxVertex	0x10	4	?	colorBgra	4	1	src/GameModes/0x0070BDB0_GameModeExplore_BeginDragSelect.cpp	used
+SelectionBoxVertex	0x0	16	Math::VectorUA4f	position	1	1	src/Rendering/SelectionBox.cpp	used
+SelectionBoxVertex	0x10	4	unsigned char[4]	colorBgra	1	1	src/Rendering/SelectionBox.cpp	used
 Self	0x1C8	20	PagedArray	arr1	1	1	src/ThirdParty_Scaleform/0x009E8FC0_FUN_009E8FC0.cpp	used
 Self	0x1DC	20	PagedArray	arr2	1	1	src/ThirdParty_Scaleform/0x009E8FC0_FUN_009E8FC0.cpp	used
 SellItemMessage	0x4	4	unsigned int	creatureId	1	1	src/Game/Store.cpp	own
@@ -58753,12 +58696,9 @@ StreamIteratorBase	0x0	4	?	_Mycont	1	0	src/Rendering/0x00580D60_GraphicsStructur
 StreamList	0x0	4	?	unk0	2	1	src/Rendering/0x00580D60_GraphicsStructures_MeshBuilderXML2_EndElement.cpp	used
 StreamList	0x0	4	int	unk0	1	1	src/Rendering/MeshChunkXMLBuilder.cpp	used
 StreamList	0x4	16	?	ids	3	1	src/Rendering/0x00580D60_GraphicsStructures_MeshBuilderXML2_EndElement.cpp	used
-StreamSlot	0x0	0	?	a	2	2	src/Rendering/D3DPixelShader.cpp	used
-StreamSlot	0x0	4	?	vertexBuffer	2	1	src/Rendering/D3DPixelShader.cpp	used
-StreamSlot	0x4	0	?	b	2	2	src/Rendering/D3DPixelShader.cpp	used
-StreamSlot	0x4	4	?	offset	2	1	src/Rendering/D3DPixelShader.cpp	used
-StreamSlot	0x8	0	?	c	2	1	src/Rendering/D3DPixelShader.cpp	used
-StreamSlot	0x8	4	?	stride	2	1	src/Rendering/D3DPixelShader.cpp	used
+StreamSlot	0x0	4	IDirect3DVertexBuffer9*	vertexBuffer	1	1	src/Rendering/D3DStateCache.cpp	used
+StreamSlot	0x4	4	unsigned int	offset	1	1	src/Rendering/D3DStateCache.cpp	used
+StreamSlot	0x8	4	unsigned int	stride	1	1	src/Rendering/D3DStateCache.cpp	used
 StreamState	0x0	4	FileState*	file	1	1	src/ThirdParty_Scaleform/0x00916BE0_FUN_00916BE0.cpp	own-unnamed
 StreamState	0x0	4	GFile*	file	1	0	src/ThirdParty_Scaleform/0x00916CD0_FUN_00916CD0.cpp	own-unnamed
 StreamState	0x4	56	int[14]	stream	1	1	src/ThirdParty_Scaleform/0x00916BE0_FUN_00916BE0.cpp	own-unnamed

@@ -1096,10 +1096,7 @@ Graphics::MaterialLogicTemp::~MaterialLogicTemp()
 void Graphics::MaterialTechniqueTemp::Build()
 {
     technique = new MaterialTechnique();
-    // the technique's name setter is folded with
-    // MaterialPass::SetVertexShaderName (0x00503980); MaterialTechnique.h still
-    // declares the strings as std::wstring (the exe's are ECStrings, same layout)
-    reinterpret_cast<MaterialPass *>(technique)->SetVertexShaderName(name);
+    technique->SetName(name);
     unsigned int count = passes.size();
     for (unsigned int i = 0; i < count; ++i)
     {

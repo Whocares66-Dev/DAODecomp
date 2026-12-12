@@ -21,9 +21,9 @@ Pathfinding::Grid::Grid()
     Math::Vector4f tmp;
     *(volatile float *)&tmp.w = 0.0f;
     float zero = tmp.w;
-    originX = zero;
-    originY = zero;
-    baseZ = zero;
+    origin.x = zero;
+    origin.y = zero;
+    origin.z = zero;
     this->normal.x = zero;
     this->normal.y = zero;
     this->normal.z = zero;
@@ -44,7 +44,7 @@ Pathfinding::Grid::Grid()
 }
 
 // FUNCTION: 0x00A48F70
-void Pathfinding::Grid::SetNormal(Math::Vector4f *normal)
+void Pathfinding::Grid::SetNormal(const Math::Vector4f *normal)
 {
     this->normal.v = normal->v;
     Math::Vector4f tmp;
@@ -264,35 +264,35 @@ float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, i
 }
 
 // FUNCTION: 0x00A493B0
-float *Pathfinding::Grid::CellCentreXY(float *out, int row, int column)
+Math::Vector4f *Pathfinding::Grid::CellCentreXY(Math::Vector4f *out, int row, int column)
 {
     __declspec(align(16)) float tmp[3];
-    out[0] = originX;
-    out[1] = originY;
-    out[2] = baseZ;
+    out->x = origin.x;
+    out->y = origin.y;
+    out->z = origin.z;
     tmp[0] = 0.0f;
     if (row < rows && column < columns && row >= 0 && column >= 0)
     {
-        out[0] = (float)column * cellSize + cellPadding + out[0];
-        out[1] = (float)row * cellSize + cellPadding + out[1];
-        out[2] = 0.0f;
+        out->x = column * cellSize + cellPadding + out->x;
+        out->y = row * cellSize + cellPadding + out->y;
+        out->z = 0.0f;
     }
     return out;
 }
 
 // From src/AI/0x00A49410_Pathfinding_Grid_RowOfPoint.cpp
 // FUNCTION: 0x00A49410
-int Pathfinding::Grid::RowOfPoint(const float *point)
+int Pathfinding::Grid::RowOfPoint(const Math::Vector4f &point)
 {
-    int row = (int)(((point[1] - cellPadding) - originY) / cellSize + 0.5);
+    int row = (int)(((point.y - cellPadding) - origin.y) / cellSize + 0.5);
     return row < 0 ? 0 : row;
 }
 
 // From src/AI/0x00A49440_Pathfinding_Grid_ColumnOfPoint.cpp
 // FUNCTION: 0x00A49440
-int Pathfinding::Grid::ColumnOfPoint(const float *point)
+int Pathfinding::Grid::ColumnOfPoint(const Math::Vector4f &point)
 {
-    int col = (int)(((*point - cellPadding) - originX) / cellSize + 0.5);
+    int col = (int)(((point.x - cellPadding) - origin.x) / cellSize + 0.5);
     return col < 0 ? 0 : col;
 }
 
@@ -373,21 +373,21 @@ bool Pathfinding::Grid::HasOpenCellInBox(Math::Vector4f *boxMin, Math::Vector4f 
     hi.x = hi.x + margin;
     hi.y = hi.y + margin;
 
-    int row = RowOfPoint(&lo.x);
+    int row = RowOfPoint(lo);
     int maxRow = rows;
     int row0 = row < (maxRow - 1) ? row : (maxRow - 1);
     row0 = row0 < 0 ? 0 : (row < (maxRow - 1) ? row : (maxRow - 1));
     --maxRow;
-    int col = ColumnOfPoint(&lo.x);
+    int col = ColumnOfPoint(lo);
     int columnLimit = columns;
     // Preserve the column limit across the two upper-point lookups.
     int maxCol = columnLimit - 1;
     int col0 = col < (columnLimit - 1) ? col : (columnLimit - 1);
     col0 = col0 < 0 ? 0 : (col < (columnLimit - 1) ? col : (columnLimit - 1));
-    int rowHi = RowOfPoint(&hi.x);
+    int rowHi = RowOfPoint(hi);
     int row1 = rowHi < maxRow ? rowHi : maxRow;
     row1 = row1 < 0 ? 0 : (rowHi < maxRow ? rowHi : maxRow);
-    int colHi = ColumnOfPoint(&hi.x);
+    int colHi = ColumnOfPoint(hi);
     int columnCap = maxCol;
     int col1 = (colHi < columnCap ? colHi : columnCap) < 0 ? 0 : (colHi < columnCap ? colHi : columnCap);
 
@@ -482,7 +482,7 @@ inline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
 }
 
 // FUNCTION: 0x00A49890
-bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *scene, unsigned char *flags)
+bool Pathfinding::Grid::TraceGround(Math::Vector4f *position, Graphics::ISceneInstance *scene, unsigned char *flags)
 {
     bool found = false;
     if (scene || (scene = g_graphics->GetCurrentScene()) != 0)
@@ -490,11 +490,11 @@ bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *s
         Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
         if (physics)
         {
-            Math::Vector4f origin(position[0], position[1], static_cast<float>(position[2] + 1.0));
+            Math::Vector4f rayOrigin(position->x, position->y, static_cast<float>(position->z + 1.0));
             Math::Vector4f direction(-normal.x, -normal.y, -normal.z);
             float highest = -1000000.0f;
             ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
-            physics->RaycastAllRay(&hits, &origin.x, &direction.x, 0x2000024, 0);
+            physics->RaycastAllRay(&hits, &rayOrigin.x, &direction.x, 0x2000024, 0);
             for (unsigned int i = 0; i < hits.InlineSize(); ++i)
             {
                 if (!HitBit(hits[i], 25) && HitBit(hits[i], 24))
@@ -517,8 +517,8 @@ bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *s
                 Math::Vector4f candidate(aligned.v);
                 if (candidate.z > highest)
                 {
-                    _mm_store_ps(position, candidate.v);
-                    highest = position[2];
+                    position->v = candidate.v;
+                    highest = position->z;
                     if (flags)
                         *flags = static_cast<unsigned char>(material);
                 }
@@ -529,20 +529,21 @@ bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *s
 }
 
 // FUNCTION: 0x00A49B70
-float *Pathfinding::Grid::CellPosition(float *out, int row, int column, bool useTrace, Graphics::ISceneInstance *scene)
+Math::Vector4f *Pathfinding::Grid::CellPosition(Math::Vector4f *out, int row, int column, bool useTrace,
+                                                Graphics::ISceneInstance *scene)
 {
     // The original aligns the stack for the local vector.
     Math::Vector4f tmp;
-    out[0] = originX;
-    out[1] = originY;
-    out[2] = baseZ;
+    out->x = origin.x;
+    out->y = origin.y;
+    out->z = origin.z;
     if (row < rows && column < columns && row >= 0 && column >= 0)
     {
-        out[0] = column * cellSize + cellPadding + out[0];
-        out[1] = row * cellSize + cellPadding + out[1];
+        out->x = column * cellSize + cellPadding + out->x;
+        out->y = row * cellSize + cellPadding + out->y;
         if (!useTrace)
         {
-            out[2] = CellHeight(row, column);
+            out->z = CellHeight(row, column);
             return out;
         }
         TraceGround(out, scene, 0);

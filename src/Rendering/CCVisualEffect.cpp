@@ -36,15 +36,6 @@ inline VisualEffectCacheEntry *GetVisualEffectEntry(int row)
     return static_cast<VisualEffectCacheEntry *>(g_visualEffectCache.GetEntry(row));
 }
 
-inline ECBase::ECString &ArrayElement(WStringArray &array, unsigned index)
-{
-    if (index >= array.count)
-    {
-        return g_emptyWString;
-    }
-    return array.items[index];
-}
-
 } // namespace
 
 // FUNCTION: 0x007E9840
@@ -326,13 +317,13 @@ void VisualEffectCache::VisualEffectEntry::Load()
         }
         modelNames.Resize(3);
         sizes.Resize(3);
-        t->GetStringByRowId(key, 0xe2c28829, &ArrayElement(modelNames, 0));
+        t->GetStringByRowId(key, 0xe2c28829, &modelNames[0]);
         t->GetFloatByRowId(key, 0x514cc359, &sizes[0]);
         if (sizes[0] > 0.0f)
         {
-            t->GetStringByRowId(key, 0xc9efdbea, &ArrayElement(modelNames, 1));
+            t->GetStringByRowId(key, 0xc9efdbea, &modelNames[1]);
             t->GetFloatByRowId(key, 0x7a61909a, &sizes[1]);
-            t->GetStringByRowId(key, 0xd0f4eaab, &ArrayElement(modelNames, 2));
+            t->GetStringByRowId(key, 0xd0f4eaab, &modelNames[2]);
             t->GetFloatByRowId(key, 0x637aa1db, &sizes[2]);
         }
     }
@@ -484,12 +475,12 @@ bool CCVisualEffect::LoadFromRow(const VisualEffectParams &params, Graphics::IBa
     }
     WStringArray &names = GetVisualEffectEntry(row)->modelNames;
     FixedArray<float> &sizes = GetVisualEffectEntry(row)->sizes;
-    ECBase::ECString name(ArrayElement(names, 0));
+    ECBase::ECString name(names[0]);
     float baseSize = sizes[0];
     if (size > 0.0f && baseSize > 0.0f)
     {
         unsigned count = 0;
-        for (unsigned j = 0; j < names.count && !ArrayElement(names, j).empty(); ++j)
+        for (unsigned j = 0; j < names.count && !names[j].empty(); ++j)
             ++count;
         for (unsigned i = 1; i < count; ++i)
         {
@@ -503,19 +494,19 @@ bool CCVisualEffect::LoadFromRow(const VisualEffectParams &params, Graphics::IBa
                 float upperDistance = upper - size;
                 if (upperDistance >= lowerDistance)
                 {
-                    name = ArrayElement(names, i - 1);
+                    name = names[i - 1];
                     baseSize = sizes[i - 1];
                 }
                 else
                 {
-                    name = ArrayElement(names, i);
+                    name = names[i];
                     baseSize = sizes[i];
                 }
                 break;
             }
             if (i + 1 >= count)
             {
-                name = ArrayElement(names, i);
+                name = names[i];
                 baseSize = sizes[i];
             }
         }

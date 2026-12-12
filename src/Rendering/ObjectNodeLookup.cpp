@@ -52,7 +52,7 @@ bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *objec
                 Physics::PhysicsActor *actor = 0;
                 if (parent != 0)
                 {
-                    actor = static_cast<Physics::ISimulatableNode *>(parent)->GetPhysicsActor();
+                    actor = parent->GetPhysicsActor();
                 }
                 unsigned int ecount = object->emitters.InlineSize();
                 for (unsigned int j = 0; j < ecount; ++j)

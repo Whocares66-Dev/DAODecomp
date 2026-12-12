@@ -13,9 +13,8 @@ class MeshShapePrototype : public ShapePrototype
     virtual void GetMemoryFootprint(int *sizeOut, int *extraOut);
     virtual MeshShapePrototype *Clone();
     void SetMesh(MemoryStream *mesh);
-    void SetMesh(const void *mesh);
     MemoryStream *GetMesh();
-    int vertexCount, triangleCount, vertexStrideBytes, indexSizeBytes, meshFlags;
+    unsigned int vertexCount, triangleCount, vertexStrideBytes, indexSizeBytes, meshFlags;
     void *vertices;
     void *triangleIndices;
     MemoryStream *cookedMesh;

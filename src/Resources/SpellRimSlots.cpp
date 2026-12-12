@@ -1,7 +1,6 @@
 // The object 0x00706360..0x007070F0: the spell-form rim slots, the rim reference counts and KeyedEntryList, whose
 // functions interleave in the exe. One .CRT$XCU block holds the initializers of g_rimRefCounts (0x00AD18A0),
-// KeyedEntryList::s_entries (0x00AD18C0) and FormPackage::s_slots (0x00AD18E0), defined in that order at the end;
-// FormPackage's functions sit among the slot functions.
+// KeyedEntryList::s_entries (0x00AD18C0) and FormPackage::s_slots (0x00AD18E0), in that order.
 
 #include "PCH/GamePCH.h"
 #include "SpellRimSlots.h"
@@ -14,21 +13,13 @@
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
 #include "Graphics/IBaseObject.h"
-#include "CClientExoApp.h"
+#include "Multithreading/Thread.h"
 #include "RimRefCount.h"
 #include "CCObject.h"
 #include "FormPackage.h"
 #include <algorithm>
 
 #undef Yield
-
-namespace Multithreading
-{
-}
-
-namespace RimRefCount
-{
-}
 
 // FUNCTION: 0x00706360
 void __cdecl SpellRimSlots::Refresh()
@@ -41,7 +32,6 @@ void __cdecl SpellRimSlots::Refresh()
     } while (i < 9);
 }
 
-// From src/Resources/0x00706390_SpellRimSlots_WaitUntilLoaded.cpp
 // FUNCTION: 0x00706390
 void __cdecl SpellRimSlots::WaitUntilLoaded(ECBase::ECString *name)
 {
@@ -58,6 +48,8 @@ void __cdecl SpellRimSlots::WaitUntilLoaded(ECBase::ECString *name)
     }
 }
 
+// FUNCTION: 0x00706470 std::_Find<KeyedEntryList::Entry *,KeyedEntryList::Entry>
+
 // FUNCTION: 0x007064B0
 void __cdecl FormPackage::WaitLoadedForAbility(int ability)
 {
@@ -71,7 +63,6 @@ void __cdecl FormPackage::WaitLoadedForAbility(int ability)
     }
 }
 
-// From src/Resources/0x007064F0_SpellRimSlots_WaitForTemplateRim.cpp
 // FUNCTION: 0x007064F0
 void __cdecl SpellRimSlots::WaitForTemplateRim(const ECBase::ECString *name)
 {
@@ -89,6 +80,8 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(const ECBase::ECString *name)
     }
 }
 
+// FUNCTION: 0x00706540 std::_Remove_copy<KeyedEntryList::Entry *,std::_Vector_iterator<KeyedEntryList::Entry,std::allocator<KeyedEntryList::Entry> >,KeyedEntryList::Entry>
+
 // FUNCTION: 0x007065D0
 void KeyedEntryList::GetFirstAndLast(Entry **outFirst, Entry **outLast)
 {
@@ -101,6 +94,8 @@ void KeyedEntryList::GetFirstAndLast(Entry **outFirst, Entry **outLast)
     *outFirst = 0;
     *outLast = 0;
 }
+
+// FUNCTION: 0x00706680 std::remove<std::_Vector_iterator<KeyedEntryList::Entry,std::allocator<KeyedEntryList::Entry> >,KeyedEntryList::Entry>
 
 // FUNCTION: 0x00706700
 bool KeyedEntryList::ReleaseIfListed(Graphics::IBaseObject *object)
@@ -159,19 +154,14 @@ Graphics::IBaseObject *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
 // FUNCTION: 0x00AD7440 `dynamic atexit destructor for 'g_rimRefCounts''
 WStringMap<int> g_rimRefCounts(0);
 
-static inline const ECBase::ECString &RimKey(const WStringMap<int> &m, const WStringMap<int>::Iterator &i)
-{
-    return i.valid ? i.it->first : m.name;
-}
+// FUNCTION: 0x00706830 std::_Tree<std::_Tmap_traits<ECBase::ECString,int> >::insert
+
+// FUNCTION: 0x00706A30 std::map<ECBase::ECString,int>::operator[]
 
 // FUNCTION: 0x00706B10 ECBase::ECDynArray<KeyedEntryList::Entry>::Clear
 
-namespace SpellRimSlots
-{
-
-// From src/Resources/0x00706C00_SpellRimSlots_ReleaseAll.cpp
 // FUNCTION: 0x00706C00
-void __cdecl ReleaseAll()
+void __cdecl SpellRimSlots::ReleaseAll()
 {
     KeyedEntryList::Entry *first;
     KeyedEntryList::Entry *last;
@@ -188,14 +178,12 @@ void __cdecl ReleaseAll()
     {
         if (g_rimRefCounts.Value(it) > 0)
         {
-            ECResMan::Manager()->ReleaseRim(RimKey(g_rimRefCounts, it));
+            ECResMan::Manager()->ReleaseRim(g_rimRefCounts.Key(it));
         }
         g_rimRefCounts.Next(it);
     }
     g_rimRefCounts.map.clear();
 }
-
-} // namespace SpellRimSlots
 
 // FUNCTION: 0x00706D50
 void RimRefCount::Acquire(ECBase::ECString *name)
@@ -222,7 +210,6 @@ void RimRefCount::Release(ECBase::ECString *name)
     }
 }
 
-// From src/Animation/0x00706DE0_KeyedEntryList_Replace.cpp
 // FUNCTION: 0x00706DE0
 void KeyedEntryList::Replace(unsigned key, Graphics::IBaseObject *object, unsigned extra)
 {
@@ -281,7 +268,6 @@ void __cdecl FormPackage::ReleaseForAbility(int ability)
     }
 }
 
-// From src/Resources/0x00706EF0_SpellRimSlots_ReleaseById.cpp
 // FUNCTION: 0x00706EF0
 void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
 {
@@ -315,14 +301,12 @@ void __cdecl FormPackage::ReleaseForCreatureTemplate(CCObject *creature)
     }
 }
 
-// From src/Resources/0x00707000_SpellRimSlots_OnScriptEvent.cpp
 // FUNCTION: 0x00707000
 void __cdecl SpellRimSlots::OnScriptEvent(CScriptEvent *event)
 {
-    CScriptEvent *scriptEvent = event;
-    if (scriptEvent->type == 0x3f0)
+    if (event->type == 0x3f0)
     {
-        unsigned int id = scriptEvent->GetInteger(0);
+        unsigned int id = event->GetInteger(0);
         ReleaseById(id);
     }
 }
@@ -331,6 +315,8 @@ void __cdecl SpellRimSlots::OnScriptEvent(CScriptEvent *event)
 // FUNCTION: 0x00AD7430 `dynamic atexit destructor for 'KeyedEntryList::s_entries''
 KeyedEntryList KeyedEntryList::s_entries;
 
+// FUNCTION: 0x00AD18E0 FormPackage::`dynamic initializer for 's_slots''
+// FUNCTION: 0x00AD7410 FormPackage::`dynamic atexit destructor for 's_slots''
 FormSlot FormPackage::s_slots[9] = {
     {0x186F0, L"GolemForm.rim", L"", false},
     {0x186F1, L"MouseForm.rim", L"", false},

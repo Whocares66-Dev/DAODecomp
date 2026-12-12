@@ -19,16 +19,6 @@ extern const unsigned char DAT_00AF0460;
 
 template __declspec(noinline) bool std::vector<Resource>::empty() const;
 
-static inline unsigned int GetLength(const Resource *r)
-{
-    return r->length;
-}
-
-static inline unsigned int GetFileSize(const Resource *r)
-{
-    return r->fileSize;
-}
-
 static inline void SetLength(Resource *r, unsigned int n)
 {
     r->length = n;
@@ -481,15 +471,14 @@ bool ECResMan::ErfSource::LoadDirectory()
 }
 
 // FUNCTION: 0x004D1780
-bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
+bool ECResMan::ErfSource::Add(ECBase::ECString *inputName, unsigned int size)
 {
     bool result = false;
     if (Lock(false))
     {
         if (!closed)
         {
-            ECBase::ECString *inputName = param_1;
-            Resource *resource = Manager()->ReturnZero_16(inputName, &name, DAT_00AF0464, 0);
+            Resource *resource = Manager()->FindResourceInSource(inputName, &name, DAT_00AF0464, 0);
             if (resource != 0)
             {
                 result = true;
@@ -510,7 +499,9 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
                 }
                 else
                 {
-                    ReplaceBufferIfValid(found, GetLength(resource), GetFileSize(resource), 0);
+                    const unsigned int fileSize = resource->fileSize;
+                    const unsigned int length = resource->length;
+                    ReplaceBufferIfValid(found, length, fileSize, 0);
                     found->SetName(&lowered);
                     found->offset = UINT_MAX;
                     SetLength(found, resource->length);

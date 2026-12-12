@@ -1,6 +1,5 @@
 #include "PCH/GUIPCH.h"
 #include "DefaultSetOps.h"
-#include "Diagnostics.h"
 #include "ECMemory/Pools.h"
 #include "GUI/ScaleformManager.h"
 #include "GUI/ScaleformMemoryAllocator.h"
@@ -199,18 +198,7 @@ void GUI::ScaleformManager::DispatchExternalInterface(GFxMovieView *obj, const c
 
 // FUNCTION: 0x00510C30 std::pair<ECBase::ECString const, GPtr<GFxMovieView> >::pair(const std::pair<ECBase::ECString const, GPtr<GFxMovieView> > &)
 
-// FUNCTION: 0x00510CA0
-GUI::GUIManager *GUI::GUIManager::Get()
-{
-    if (s_instance == 0)
-    {
-        ProfileLoadTag(2);
-        GUIManager *p = new GUIManager();
-        s_instance = p;
-        ProfileLoadTag(2);
-    }
-    return s_instance;
-}
+// FUNCTION: 0x00510CA0 GUI::GUIManager::Get
 
 // FUNCTION: 0x00510E10 GFxState::GFxState
 

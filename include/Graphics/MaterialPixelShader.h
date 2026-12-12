@@ -5,6 +5,7 @@
 
 namespace Graphics
 {
+class MemoryFootprintTally;
 class PixelShader; // the driver's pixel shader object (GraphicsDriver
                    // slot 33 creates it, slot 36 destroys it)
 
@@ -21,7 +22,7 @@ class MaterialPixelShader : public MaterialShader, public Multithreading::SynchS
     virtual bool Bind();                                     // 0x004FCC80
     virtual bool IsValid();                                  // 0x004FCCA0
     virtual bool Create(Resources resource);                 // 0x004FCBE0
-    void ApplyParameters(void *visitor);                     // 0x004FCCC0
+    void ApplyParameters(MemoryFootprintTally *tally);       // 0x004FCCC0
     PixelShader *GetDeviceShader();                          // 0x00A53690 (out of line, folded getter of +0x34;
                                                              // BinkVideo::CreateDrawResources 0x004D7540)
     PixelShader *deviceShader;                               // +0x34

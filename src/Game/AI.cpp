@@ -14,7 +14,8 @@
 #include "CCArea.h"
 #include "MovementPath.h"
 #include "EC/ChunkManager.h"
-namespace Math { class Vector4f; }
+#include "Math/Vector4f.h"
+
 class CGameEffect;
 
 extern CClientOptions *g_ClientOptions;
@@ -85,8 +86,8 @@ float __cdecl GameModes::DistanceToFocus2D(Math::Vector4f *position)
             CameraControllerExplore *cam = gm->cameraController;
             if (cam != 0)
             {
-                result = Math::Vector4f::Distance2D(position,
-                                                    &reinterpret_cast<const Math::Vector4f &>(cam->GetFocus()));
+                Math::Vector4f focus;
+                result = Math::Vector4f::Distance2D(position, cam->GetFocus(&focus));
             }
         }
     }
@@ -145,12 +146,8 @@ bool __cdecl IsObjectNearCameraFocus(CCObject *obj)
         CCArea *area = g_clientExoApp->GetControlledCreatureArea();
         if (area != 0 && area->chunkManager_658 != 0)
         {
-            struct FocusPoint
-            {
-                float x, y, z, w;
-            } v;
-            *(__m128 *)&v = area->chunkManager_658->streamPoint.v;
-            float d = Math::Vector4f::DistanceSquaredXY((float *)&v, &obj->position.x);
+            const Math::Vector4f focus(area->chunkManager_658->streamPoint.v);
+            float d = Math::Vector4f::DistanceSquaredXY(&focus, &obj->position);
             result = d < 2500.0f;
         }
     }

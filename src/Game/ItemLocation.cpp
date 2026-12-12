@@ -25,11 +25,6 @@ static __forceinline bool IterValid(const ItemIteratorHandle &it)
     return it.handle && static_cast<unsigned char>(it.handle->IsValid());
 }
 
-static __forceinline int IterCurrentId(const ItemIteratorHandle &it)
-{
-    return it.handle ? it.handle->CurrentId() : -1;
-}
-
 // FUNCTION: 0x00761170
 ItemLocation::ItemLocation(unsigned int ownerId) : ownerId(ownerId)
 {
@@ -507,7 +502,7 @@ ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
                     CCItem *current = IteratorCurrent(it);
                     if (current)
                     {
-                        int id = IterCurrentId(it);
+                        int id = it.CurrentId();
                         if (id != item->CGameObject_data.Get() && static_cast<unsigned char>(item->CanStack(current)) &&
                             current->MergeStack(item))
                         {

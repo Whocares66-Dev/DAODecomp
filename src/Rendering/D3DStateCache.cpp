@@ -109,7 +109,7 @@ void D3DDriver::D3DStateCache::SetPixelShaderConstantI(unsigned int start_regist
 template __declspec(noinline) void std::vector<D3DDriver::D3DStateChange>::resize(size_type);
 
 // FUNCTION: 0x0086E920
-D3DDriver::D3DStateCache::D3DStateCache() : device(0), first(0), second(0), stateChanges(0)
+D3DDriver::D3DStateCache::D3DStateCache() : device(0), stateChanges(0)
 {
     counter719c = 0;
     stateChanges.ReserveIfAboveSize(0x400);
@@ -504,10 +504,11 @@ void D3DDriver::D3DStateCache::UnbindTextures()
 }
 
 // FUNCTION: 0x0086F440
-void D3DDriver::D3DStateCache::DrawPrimitive(int primitiveType, unsigned int startVertex, unsigned int primitiveCount)
+void D3DDriver::D3DStateCache::DrawPrimitive(D3DPRIMITIVETYPE primitiveType, unsigned int startVertex,
+                                             unsigned int primitiveCount)
 {
     Flush(0);
-    device->DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(primitiveType), startVertex, primitiveCount);
+    device->DrawPrimitive(primitiveType, startVertex, primitiveCount);
 }
 
 // FUNCTION: 0x0086F470

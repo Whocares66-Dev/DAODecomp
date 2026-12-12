@@ -17,46 +17,43 @@ AbilityGUIInfo::~AbilityGUIInfo()
 
 // FUNCTION: 0x0075AD40
 Ability::Ability()
-    : abilityId(0u), m068(0u), m078(0u), m088(0u), m098(false), m0A8(ECBase::ECString()), m0D0(ECBase::ECString()),
-      m0F8(0u), m108(0u), m118(0.0f), m128(0.0f), m138(0.0f), m148(0.0f), m158(0), m168(-1), m178(0),
-      m188(-1), m198(-1), m1A8(0), type(-1), m1C8(-1), m1D8(-1), m1E8(-1), m1F8(0)
+    : abilityId(0u), abilityType(0u), m078(0u), showInCharGen(0u), requiresCombatTraining(false),
+      name(ECBase::ECString()), m0D0(ECBase::ECString()), conditions(0u), conditionMode(0u), cooldown(0.0f), cost(0.0f),
+      costUpkeep(0.0f), costPerHit(0.0f), prereqAbility(0), m168(-1), prereqLevel(0), prereqAttributeId(-1),
+      prereqAttributeValue(-1), speed(0), type(-1), nameStrRef(-1), descStrRef(-1), tooltipStrRef(-1), rank(0)
 {
     AddNamedMember(L"ID", &abilityId);
-    AddNamedMember(L"AbilityType", &m068);
+    AddNamedMember(L"AbilityType", &abilityType);
     AddNamedMember(L"UseType", &m078);
-    AddNamedMember(L"ShowInChargen", &m088);
-    AddNamedMember(L"RequiresCombatTraining", &m098);
-    AddNamedMember(L"Name", &m0A8);
+    AddNamedMember(L"ShowInChargen", &showInCharGen);
+    AddNamedMember(L"RequiresCombatTraining", &requiresCombatTraining);
+    AddNamedMember(L"Name", &name);
     AddNamedMember(L"Icon", &m0D0);
-    AddNamedMember(L"Conditions", &m0F8);
-    AddNamedMember(L"ConditionMode", &m108);
-    AddNamedMember(L"Cooldown", &m118);
-    AddNamedMember(L"Cost", &m128);
-    AddNamedMember(L"CostUpkeep", &m138);
-    AddNamedMember(L"CostPerHit", &m148);
-    AddNamedMember(L"PrereqAbility", &m158);
+    AddNamedMember(L"Conditions", &conditions);
+    AddNamedMember(L"ConditionMode", &conditionMode);
+    AddNamedMember(L"Cooldown", &cooldown);
+    AddNamedMember(L"Cost", &cost);
+    AddNamedMember(L"CostUpkeep", &costUpkeep);
+    AddNamedMember(L"CostPerHit", &costPerHit);
+    AddNamedMember(L"PrereqAbility", &prereqAbility);
     AddNamedMember(L"PrereqAbilityID", &m168);
-    AddNamedMember(L"PrereqLevel", &m178);
-    AddNamedMember(L"PrereqAttributeID", &m188);
-    AddNamedMember(L"PrereqAttributeValue", &m198);
-    AddNamedMember(L"Speed", &m1A8);
+    AddNamedMember(L"PrereqLevel", &prereqLevel);
+    AddNamedMember(L"PrereqAttributeID", &prereqAttributeId);
+    AddNamedMember(L"PrereqAttributeValue", &prereqAttributeValue);
+    AddNamedMember(L"Speed", &speed);
     AddNamedMember(L"GUIType", &type);
-    AddNamedMember(L"NameStrRef", &m1C8);
-    if (false)
-    {
-        ECBase::ECString(L"unused");
-    }
-    AddNamedMember(L"DescStrRef", &m1D8);
-    AddNamedMember(L"TooltipStrRef", &m1E8);
-    AddNamedMember(L"Rank", &m1F8);
+    AddNamedMember(L"NameStrRef", &nameStrRef);
+    AddNamedMember(L"DescStrRef", &descStrRef);
+    AddNamedMember(L"TooltipStrRef", &tooltipStrRef);
+    AddNamedMember(L"Rank", &rank);
 }
 
 // FUNCTION: 0x0075B940
-AbilityGUIInfo::AbilityGUIInfo() : attr58(0), attr68(0), attr78(0), attr88(0), attr98(0)
+AbilityGUIInfo::AbilityGUIInfo() : abilityTemplate(0), row(0), column(0), displayState(0), abilityInstance(0)
 {
-    RegisterNamedMember(this, L"AbilityTemplate", &attr58);
-    RegisterNamedMember(this, L"Row", &attr68);
-    RegisterNamedMember(this, L"Column", &attr78);
-    RegisterNamedMember(this, L"DisplayState", &attr88);
-    RegisterNamedMember(this, L"AbilityInstance", &attr98);
+    AddNamedMember(L"AbilityTemplate", &abilityTemplate);
+    AddNamedMember(L"Row", &row);
+    AddNamedMember(L"Column", &column);
+    AddNamedMember(L"DisplayState", &displayState);
+    AddNamedMember(L"AbilityInstance", &abilityInstance);
 }

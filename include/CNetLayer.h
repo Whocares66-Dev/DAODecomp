@@ -68,8 +68,8 @@ class CNetLayer : public INetLayer
     virtual ECBase::ECString &SetSessionName(const ECBase::ECString &name); // 0x00A33EC0
     virtual int GetLocalPort();                                             // 0x00A33ED0
     virtual int GetSessionEntryPort(unsigned int index);                    // 0x00A33EE0
-    virtual int FindOrAddEndpoint(int kind, void *address, int flags,
-                                  unsigned int port);      // 0x00A33E00
+    virtual int FindOrAddEndpoint(int kind, const void *address, void *unused,
+                                  unsigned int port);                           // 0x00A33E00
     virtual CNetLayerSessionListEntry *GetSessionListEntry(unsigned int index); // 0x00A33F00
     virtual int CancelJoin();                              // 0x00A34080
     virtual int GetJoinStatus();                           // 0x00A340D0
@@ -81,15 +81,15 @@ class CNetLayer : public INetLayer
     virtual void ProcessDatagrams(unsigned int flush);     // 0x00A34810
     virtual int SendMessage(int targetId, unsigned char *data, unsigned int size,
                             unsigned int flags);                                                   // 0x00A34CC0
-    virtual int SendDatagram(int endpointId, void *data, unsigned int length, int kind, int port); // 0x00A34BE0
+    virtual int SendDatagram(int endpointId, const void *data, unsigned int length, int kind, int port); // 0x00A34BE0
     virtual int Update(unsigned int mask);                                                         // 0x00A34470
     virtual int GetEndpointAddress(int endpointId, int *outKind, unsigned int **outAddress, int unused,
                                    unsigned int *outPort); // 0x00A33DF0
-    virtual void QueueReceivedDatagram(void *data,
+    virtual void QueueReceivedDatagram(const void *data,
                                        unsigned int size); // 0x00A33E60
     virtual unsigned int vfunction60();                    // 0x00A35710
-    virtual int ParseAddressString(char *text, int *outKind, unsigned int *outAddress, void *arg4,
-                                   unsigned int *outPort); // 0x00A33E50
+    virtual int ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *arg4,
+                                   unsigned int *outPort);             // 0x00A33E50
     virtual ECBase::ECString *GetHostAddressPortString();              // 0x00A34FC0
     virtual ECBase::ECString *GetLocalHostAddressString();             // 0x00A345D0
     virtual unsigned int GetUdpSocket();                           // 0x00A345E0
@@ -100,11 +100,11 @@ class CNetLayer : public INetLayer
     virtual int GetPlayerEndpointId(int playerIndex,
                                     int *outEndpointId); // 0x00A337B0
     virtual unsigned int HasQueuedOutgoing();            // 0x00A35740
-    virtual int ConnectTcpSocket(int socketIndex, ECBase::ECString *host,
+    virtual int ConnectTcpSocket(int socketIndex, const ECBase::ECString *host,
                                  int port); // 0x00A34750
     virtual int ReceiveTcpSocket(int *socketIndex, char **buffer,
                                  int *length); // 0x00A34760
-    virtual int SendTcpSocket(int socketIndex, char *data,
+    virtual int SendTcpSocket(int socketIndex, const char *data,
                               int length);                         // 0x00A34770
     virtual int CloseTcpSocket(int socketIndex);                   // 0x00A34780
     virtual int FormatSessionEntryString(int index, ECBase::ECString *buffer); // 0x00A350B0
@@ -112,8 +112,8 @@ class CNetLayer : public INetLayer
     virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port,
                                             int a4);    // 0x00A34790
     virtual int CloseUdpSocketsIfInitialized(int kind); // 0x00A347B0
-    virtual int ReceiveDatagram(int kind, int socket, int unused,
-                                int consume);                // 0x00A330A0
+    virtual int ReceiveDatagram(int kind, unsigned int socket, int unused,
+                                int consume);                   // 0x00A330A0
     virtual void SetResolvedHost(hostent *hostent);             // 0x00A330C0
     CNetLayer();                                             // 0x00A35520
     int AllocateConnection(int idA, int idB, int *outIndex); // 0x00A337F0
@@ -125,13 +125,13 @@ class CNetLayer : public INetLayer
     int FindConnectionByEndpoint(int endpointId, int *outIndex); // 0x00A33730
     int PollJoin();                                              // 0x00A34100
     int PurgeStaleEndpoints();                                   // 0x00A336D0
-    int QueueFrame(int connection, int channel, void *frame, unsigned int length,
+    int QueueFrame(int connection, int channel, const void *frame, unsigned int length,
                    int flags); // 0x00A33370
-    int QueueFragmentedMessage(int target, void *data, unsigned int length,
+    int QueueFragmentedMessage(int target, const void *data, unsigned int length,
                                unsigned int flags); // 0x00A349D0
-    int QueueOutgoingMessage(int target, void *data, unsigned int size,
+    int QueueOutgoingMessage(int target, const void *data, unsigned int size,
                              unsigned int flags); // 0x00A33420
-    int SendToEndpoint(int endpointId, void *data, unsigned int length, int kind,
+    int SendToEndpoint(int endpointId, const void *data, unsigned int length, int kind,
                        int port);                               // 0x00A34730
     int VerifyFrameChecksum(void *packet, unsigned int length); // 0x00A346D0
     static CNetLayer *CreateInstance();                              // 0x00A35860

@@ -6,6 +6,11 @@ template <class T, class Pr> DefaultSet<T, Pr>::~DefaultSet()
     delete defaultValue;
 }
 
+template <class T, class Pr> bool DefaultSet<T, Pr>::Contains(const T *key)
+{
+    return set.find(*key) != set.end();
+}
+
 template <class T, class Pr> typename DefaultSet<T, Pr>::Iterator DefaultSet<T, Pr>::Find(const T &key)
 {
     Iterator result;

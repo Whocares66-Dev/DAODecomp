@@ -34,11 +34,11 @@ bool Graphics::MaterialVertexShader::Bind()
 // From
 // src/Rendering/0x004FD0F0_Graphics_MaterialVertexShader_ApplyParameters.cpp
 // FUNCTION: 0x004FD0F0
-void Graphics::MaterialVertexShader::ApplyParameters(void *arg)
+void Graphics::MaterialVertexShader::ApplyParameters(MemoryFootprintTally *tally)
 {
     if (deviceShader != 0)
     {
-        deviceShader->GetMemoryFootprint(static_cast<MemoryFootprintTally *>(arg));
+        deviceShader->GetMemoryFootprint(tally);
     }
 }
 

@@ -11,8 +11,9 @@
 #include "gfx/GFxFontLib.h"
 #include "gfx/GImageInfo.h"
 #include "GFxZlibSupport.h"
+#include "GFxJpegSupport.h"
+#include "GFxPNGSupport.h"
 #include "GFxLoader.h"
-
 
 GFxFontResourceCreator g_gfxFontResourceCreator; // the font resources' creator
 
@@ -44,13 +45,13 @@ GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedStateArg)
         GFxState::State_PreprocessParams, static_cast<GFxState::StateType>(0x1e)};
 
     sharedStateArg->GetStatesAddRef(statesVar, stateQuery, 8);
-    pFileOpener = *(GFxFileOpener *)statesVar[0];
-    pURLBulider = *(GFxURLBuilder *)statesVar[1];
-    pImageCreator = *(GFxImageCreator *)statesVar[2];
-    pImportVisitor = *(GFxImportVisitor *)statesVar[3];
-    pGradientParams = *(GFxGradientParams *)statesVar[4];
-    pFontPackParams = *(GFxFontPackParams *)statesVar[5];
-    pPreprocessParams = *(GFxPreprocessParams *)statesVar[6];
+    pFileOpener = *static_cast<GFxFileOpener *>(statesVar[0]);
+    pURLBulider = *static_cast<GFxURLBuilder *>(statesVar[1]);
+    pImageCreator = *static_cast<GFxImageCreator *>(statesVar[2]);
+    pImportVisitor = *static_cast<GFxImportVisitor *>(statesVar[3]);
+    pGradientParams = *static_cast<GFxGradientParams *>(statesVar[4]);
+    pFontPackParams = *static_cast<GFxFontPackParams *>(statesVar[5]);
+    pPreprocessParams = *static_cast<GFxPreprocessParams *>(statesVar[6]);
     pFontCompactorParams = *statesVar[7];
 }
 
@@ -137,7 +138,7 @@ GFxMovieDefBindStates::GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg)
 bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindData *pbindData,
                                                  GFxLoadStates *pls) const
 {
-    GFxImageFileInfo *prfi = (GFxImageFileInfo *)hdata;
+    GFxImageFileInfo *prfi = static_cast<GFxImageFileInfo *>(hdata);
     GASSERT(prfi);
 
     GPtr<GFxImageFileInfo> pimageFileInfo = *new GFxImageFileInfo(*prfi);
@@ -162,8 +163,8 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
         icreateInfo.pFileInfo = pimageFileInfo;
         icreateInfo.SetStates(pls->GetFileOpener(), pls->GetRenderConfig());
         icreateInfo.pLog = pls->GetLog();
-        icreateInfo.pJpegSupport = (GFxJpegSupport *)pls->pJpegSupport.GetPtr();
-        icreateInfo.pPngSupport = (GFxPNGSupport *)pls->pPngSupport.GetPtr();
+        icreateInfo.pJpegSupport = static_cast<GFxJpegSupport *>(pls->pJpegSupport.GetPtr());
+        icreateInfo.pPngSupport = static_cast<GFxPNGSupport *>(pls->pPngSupport.GetPtr());
         icreateInfo.ThreadedLoading = pls->IsThreadedLoading();
         icreateInfo.pExportName = prfi->ExportName.ToCStr();
 
@@ -189,7 +190,7 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
     }
     else
     {
-        if (!(pimageRes = *(GFxImageResource *)bh.WaitForResolve()))
+        if (!(pimageRes = *static_cast<GFxImageResource *>(bh.WaitForResolve())))
         {
             errorMessage = bh.GetResolveError();
         }
@@ -219,8 +220,8 @@ bool GFxImageResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindDa
 {
     GImage *pimage = static_cast<GImage *>(hdata);
     GFxImageCreateInfo icreateInfo(pimage, GFxResource::Use_None, pls->GetRenderConfig(), pls->GetLog());
-    icreateInfo.pJpegSupport = (GFxJpegSupport *)pls->pJpegSupport.GetPtr();
-    icreateInfo.pPngSupport = (GFxPNGSupport *)pls->pPngSupport.GetPtr();
+    icreateInfo.pJpegSupport = static_cast<GFxJpegSupport *>(pls->pJpegSupport.GetPtr());
+    icreateInfo.pPngSupport = static_cast<GFxPNGSupport *>(pls->pPngSupport.GetPtr());
     icreateInfo.ThreadedLoading = pls->IsThreadedLoading() || pls->pTaskManager.GetPtr() != 0;
 
     GFxImageCreator *pcreator = pls->GetBindStates()->pImageCreator;
@@ -253,7 +254,7 @@ GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage *pimage)
 // FUNCTION: 0x0091E620
 bool GFxFontResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindData *pbindData, GFxLoadStates *plp) const
 {
-    GFxFont *pfd = (GFxFont *)hdata;
+    GFxFont *pfd = static_cast<GFxFont *>(hdata);
     GASSERT(pfd);
     for (UPInt i = 0; i < plp->SubstituteFontMovieDefs.size(); i++)
     {
@@ -420,15 +421,14 @@ void GFxLoadProcess::AddImageResource(GFxResourceId rid, GImage *pimage)
         GPtr<GImageInfoBase> pimageInfo;
         GFxImageCreateInfo icreateInfo;
         icreateInfo.SetStates(0, pLoadStates->GetRenderConfig(), pLoadStates->GetLog(),
-                              (GFxJpegSupport *)pLoadStates->pJpegSupport.GetPtr(),
-                              (GFxPNGSupport *)pLoadStates->pPngSupport.GetPtr());
+                              static_cast<GFxJpegSupport *>(pLoadStates->pJpegSupport.GetPtr()),
+                              static_cast<GFxPNGSupport *>(pLoadStates->pPngSupport.GetPtr()));
         icreateInfo.ThreadedLoading = pLoadStates->IsThreadedLoading();
         if (pimage)
             icreateInfo.SetImage(pimage);
 
         if (pLoadStates->GetBindStates()->pImageCreator)
-            pimageInfo = *pLoadStates->GetBindStates()->pImageCreator->CreateImage(
-                icreateInfo);
+            pimageInfo = *pLoadStates->GetBindStates()->pImageCreator->CreateImage(icreateInfo);
 
         GPtr<GFxImageResource> pimageRes = *new GFxImageResource(pimageInfo.GetPtr());
         AddResource(rid, pimageRes);
@@ -509,8 +509,9 @@ GFxLoadStates::GFxLoadStates(GFxLoaderImpl *ploader, GFxSharedState *pstates, GF
     pTaskManager = pstates->GetTaskManager();
     pRenderConfig = pstates->GetRenderConfig();
     pJpegSupport = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef(GFxState::State_JpegSupport));
-    pZlibSupport = GPtr<GFxZlibSupport>(*(GFxZlibSupport *)pstates->GetStateAddRef(GFxState::State_ZlibSupport));
-    pPngSupport = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef((GFxState::StateType)0x1F));
+    pZlibSupport =
+        GPtr<GFxZlibSupport>(*static_cast<GFxZlibSupport *>(pstates->GetStateAddRef(GFxState::State_ZlibSupport)));
+    pPngSupport = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef(static_cast<GFxState::StateType>(0x1F)));
 }
 
 // FUNCTION: 0x0091F500

@@ -96,6 +96,12 @@ Graphics::VertexStreamMask *Graphics::MaterialPass::GetVertexStreamMask()
     return &vertexStreamMask;
 }
 
+// Folded with MaterialEffectPass::Validate at 0x00503970.
+bool Graphics::MaterialPass::IsValid()
+{
+    return valid;
+}
+
 // FUNCTION: 0x00503970
 bool Graphics::MaterialEffectPass::Validate()
 {
@@ -103,15 +109,15 @@ bool Graphics::MaterialEffectPass::Validate()
 }
 
 // FUNCTION: 0x00503980
-void *Graphics::MaterialPass::SetVertexShaderName(const ECBase::ECString &name)
+void Graphics::MaterialPass::SetVertexShaderName(const ECBase::ECString &name)
 {
-    return &(vertexShaderName = name);
+    vertexShaderName = name;
 }
 
 // FUNCTION: 0x00503990
-void *Graphics::MaterialPass::SetPixelShaderName(const ECBase::ECString &name)
+void Graphics::MaterialPass::SetPixelShaderName(const ECBase::ECString &name)
 {
-    return &(pixelShaderName = name);
+    pixelShaderName = name;
 }
 
 // FUNCTION: 0x005039A0
@@ -212,15 +218,15 @@ Graphics::DeviceStatePair *Graphics::MaterialPass::FindStateBlockEntry(int state
 }
 
 // FUNCTION: 0x00503B70
-void Graphics::MaterialPass::VisitShaders(void *visitor)
+void Graphics::MaterialPass::VisitShaders(MemoryFootprintTally *tally)
 {
     if (vertexShader.target != 0)
     {
-        vertexShader.Get()->ApplyParameters(visitor);
+        vertexShader.Get()->ApplyParameters(tally);
     }
     if (pixelShader.target != 0)
     {
-        pixelShader.Get()->ApplyParameters(visitor);
+        pixelShader.Get()->ApplyParameters(tally);
     }
 }
 

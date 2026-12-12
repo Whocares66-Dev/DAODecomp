@@ -32,20 +32,19 @@ class Block
 {
   public:
     Block(File *file, TypeWord typeWord, char *data, unsigned int size,
-          void *buffer);                                            // 0x004D9450
+          char *buffer);                                            // 0x004D9450
     void Clear();                                                   // 0x004DC430
     bool RemoveChild(unsigned int offset, Block **child);           // 0x004DC210
     bool FindChild(unsigned int offset, Block **child);             // 0x004D9DB0
     bool FindChild(unsigned int offset, const Block **child) const; // 0x004D9E10
-    // the child blocks by offset; unnamed upstream, names inferred from the
-    // bodies
+    // Child blocks are keyed by their byte offset.
     bool SetChild(unsigned int offset,
-                  void *child);            // 0x004DC530: replaces (Clear + delete) any child there, then
+                  Block *child);           // 0x004DC530: replaces (Clear + delete) any child there, then
                                            //   inserts it and writes the offset word (WriteUint32)
     bool RemoveChild(unsigned int offset); // 0x004DC680: clears, deletes and
                                            // erases the child there
-    bool ResizeData(unsigned int a, unsigned int b,
-                    unsigned int c); // 0x004DC750: reallocates the data (memset/memmove)
+    bool ResizeData(unsigned int newSize, unsigned int prefix,
+                    unsigned int alignment); // 0x004DC750: reallocates the data (memset/memmove)
     bool ShiftData(unsigned int pos,
                    int delta); // 0x004DC930: shifts data and child offsets
     inline __declspec(noinline) void WriteInt32(unsigned int offset, const int *value) // folded with WriteUint32
@@ -76,10 +75,8 @@ class Block
                                   TypeWord typeWord); // 0x00479AB0
     float *ReadVector3Checked(float *out, unsigned int offset,
                               TypeWord typeWord); // 0x005FEA20
-    static wchar_t *__cdecl GetBlockData(void *file,
-                                      unsigned int offset); // 0x0062A060
-    wchar_t *GetBlockDataChecked(unsigned int offset,
-                              TypeWord typeWord); // 0x0062A180
+    static const wchar_t *__cdecl GetBlockData(const Block *block, unsigned int offset); // 0x0062A060
+    const wchar_t *GetBlockDataChecked(unsigned int offset, TypeWord typeWord) const;    // 0x0062A180
     void SetLocalisedString(unsigned int fieldId,
                             LocString *localisedString);            // 0x006303C0
     void StoreFloat(int offset, const float *value);                // 0x0062F0C0
@@ -105,7 +102,7 @@ class Block
     unsigned int typeWord; // +0x04
     char *data;            // +0x08
     unsigned int size;     // +0x0C
-    void *buffer;          // +0x10
+    char *buffer;          // +0x10
     Map<unsigned int, Block *> *children; // +0x14
 };
 } // namespace Gff4

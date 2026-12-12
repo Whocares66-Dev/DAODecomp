@@ -135,10 +135,10 @@ void Graphics::MaterialSemantic::SelectTechnique()
 
 // From src/Rendering/0x004F6AD0_Graphics_MaterialSemantic_NotifyPasses.cpp
 // FUNCTION: 0x004F6AD0
-void Graphics::MaterialSemantic::NotifyPasses(void *arg)
+void Graphics::MaterialSemantic::NotifyPasses(MemoryFootprintTally *tally)
 {
     if (techniqueTree)
-        techniqueTree->VisitShaders(arg);
+        techniqueTree->VisitShaders(tally);
 }
 
 // From src/Rendering/0x004F6AE0_Graphics_MaterialSemantic_AddCategories.cpp

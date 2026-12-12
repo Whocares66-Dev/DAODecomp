@@ -3,23 +3,12 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "CD3DEnumeration.h"
+#include <limits.h>
+#include <algorithm>
 #include "D3DAdapterInfo.h"
 #include "D3DDeviceCombo.h"
 #include "D3DDeviceInfo.h"
 #include "ECBase/ECDynArray.h"
-
-namespace ECBase
-{
-template <> inline void ECDynArrayResize(std::vector<D3DFORMAT> &v, unsigned int n, const void *)
-{
-    v.resize(n, (D3DFORMAT)0);
-}
-
-template <> inline void ECDynArrayResize(std::vector<D3DMULTISAMPLE_TYPE> &v, unsigned int n, const void *)
-{
-    v.resize(n, (D3DMULTISAMPLE_TYPE)0);
-}
-} // namespace ECBase
 
 // out of line in the exe (one folded body per element size)
 template __declspec(noinline) bool std::vector<D3DDISPLAYMODE>::empty() const;
@@ -29,9 +18,6 @@ template __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() con
 template __declspec(noinline) bool std::vector<D3DDeviceCombo *>::empty() const;
 
 template __declspec(noinline) bool std::vector<D3DDeviceInfo *>::empty() const;
-
-// the local format list's destructor is inline here, its vector's _Tidy out of
-// line (0x0046C760, one folded body)
 
 // the display-mode order EnumerateAdapters sorts by: wider, then taller, then
 // the higher format, then the higher refresh rate first (DXUT's
@@ -60,6 +46,17 @@ struct DisplayModeLess
         return false;
     }
 };
+
+// FUNCTION: 0x0086BD40 std::_Push_heap<_D3DDISPLAYMODE *,int,_D3DDISPLAYMODE,DisplayModeLess>
+// FUNCTION: 0x0086BDF0 std::_Rotate<_D3DDISPLAYMODE *,int,_D3DDISPLAYMODE>
+// FUNCTION: 0x0086BF10 std::_Med3<_D3DDISPLAYMODE *,DisplayModeLess>
+// FUNCTION: 0x0086C040 std::_Adjust_heap<_D3DDISPLAYMODE *,int,_D3DDISPLAYMODE,DisplayModeLess>
+// FUNCTION: 0x0086C130 std::_Median<_D3DDISPLAYMODE *,DisplayModeLess>
+// FUNCTION: 0x0086C1E0 std::_Make_heap<_D3DDISPLAYMODE *,int,_D3DDISPLAYMODE,DisplayModeLess>
+// FUNCTION: 0x0086C2B0 std::_Unguarded_partition<_D3DDISPLAYMODE *,DisplayModeLess>
+// FUNCTION: 0x0086C700 std::_Insertion_sort<_D3DDISPLAYMODE *,DisplayModeLess>
+// FUNCTION: 0x0086C7C0 std::_Sort_heap<_D3DDISPLAYMODE *,DisplayModeLess>
+// FUNCTION: 0x0086C840 std::_Sort<_D3DDISPLAYMODE *,int,DisplayModeLess>
 
 // FUNCTION: 0x0086CCA0
 void CD3DEnumeration::ResetPossiblePresentIntervalList()
@@ -129,39 +126,39 @@ void CD3DEnumeration::ResetPossibleMultisampleTypeList()
 {
     possibleMultisampleTypes.Clear(false);
     D3DMULTISAMPLE_TYPE v;
-    v = (D3DMULTISAMPLE_TYPE)0;
+    v = D3DMULTISAMPLE_NONE;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)1;
+    v = D3DMULTISAMPLE_NONMASKABLE;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)2;
+    v = D3DMULTISAMPLE_2_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)3;
+    v = D3DMULTISAMPLE_3_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)4;
+    v = D3DMULTISAMPLE_4_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)5;
+    v = D3DMULTISAMPLE_5_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)6;
+    v = D3DMULTISAMPLE_6_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)7;
+    v = D3DMULTISAMPLE_7_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)8;
+    v = D3DMULTISAMPLE_8_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)9;
+    v = D3DMULTISAMPLE_9_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)10;
+    v = D3DMULTISAMPLE_10_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)11;
+    v = D3DMULTISAMPLE_11_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)12;
+    v = D3DMULTISAMPLE_12_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)13;
+    v = D3DMULTISAMPLE_13_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)14;
+    v = D3DMULTISAMPLE_14_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)15;
+    v = D3DMULTISAMPLE_15_SAMPLES;
     possibleMultisampleTypes.push_back(v);
-    v = (D3DMULTISAMPLE_TYPE)16;
+    v = D3DMULTISAMPLE_16_SAMPLES;
     possibleMultisampleTypes.push_back(v);
 }
 
@@ -248,10 +245,10 @@ CD3DEnumeration::CD3DEnumeration()
     requirePostPixelShaderBlending = true;
     minWidth = 800;
     minHeight = 600;
-    maxWidth = (UINT)-1;
-    maxHeight = (UINT)-1;
+    maxWidth = UINT_MAX;
+    maxHeight = UINT_MAX;
     refreshMin = 0;
-    refreshMax = (UINT)-1;
+    refreshMax = UINT_MAX;
     multisampleQualityMax = 0xffff;
     ResetPossibleDepthStencilFormats();
     ResetPossibleMultisampleTypeList();
@@ -331,11 +328,7 @@ D3DAdapterInfo::~D3DAdapterInfo()
 {
     displayModeList.Clear(false);
     ECBase::ECDynArray<D3DDeviceInfo *> *v = &deviceInfoList;
-    unsigned count;
-    if (v->RawFirst() == 0)
-        count = 0;
-    else
-        count = (unsigned)(v->RawLast() - v->RawFirst());
+    unsigned count = v->InlineSize();
     unsigned i = 0;
     if (count > 0)
     {
@@ -391,11 +384,7 @@ void CD3DEnumeration::ClearAdapterInfoList()
         do
         {
             D3DAdapterInfo *d = (*v)[i];
-            if (d != 0)
-            {
-                d->~D3DAdapterInfo();
-                ::operator delete(d);
-            }
+            delete d;
             ++i;
         } while (i < count);
     }

@@ -5,6 +5,7 @@
 
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DStateCache.h"
+#include "D3DDriver/LockFlags.h"
 #include "D3DDriver/D3DTexture2D.h"
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DTextureVolume.h"
@@ -21,13 +22,6 @@ inline D3DTextureMixIn::D3DTextureMixIn(D3DGraphicsDriver *d) : driver(d), state
 // FUNCTION: 0x008749C0
 inline D3DTextureMixIn::~D3DTextureMixIn()
 {
-}
-
-inline unsigned TextureLockFlags(unsigned flags)
-{
-    return ((flags & 1) ? D3DLOCK_DISCARD : 0) | ((flags & 2) ? D3DLOCK_READONLY : 0) |
-           ((flags & 4) ? D3DLOCK_DONOTWAIT : 0) | ((flags & 8) ? D3DLOCK_NO_DIRTY_UPDATE : 0) |
-           ((flags & 0x10) ? D3DLOCK_NOOVERWRITE : 0) | ((flags & 0x20) ? D3DLOCK_NOSYSLOCK : 0);
 }
 
 } // namespace D3DDriver
@@ -86,7 +80,7 @@ void D3DDriver::D3DTextureCubeMap::BindToStageIfValid(int stage)
 void D3DDriver::D3DTextureVolume::Lock(int level, void *box, void *lockedBox, unsigned int flags)
 {
     d3dTexture->LockBox(level, static_cast<D3DLOCKED_BOX *>(lockedBox), static_cast<const D3DBOX *>(box),
-                        TextureLockFlags(flags));
+                        ToLockFlags(flags));
 }
 
 // From src/Rendering/0x00874AF0_D3DDriver_D3DTextureVolume_Unlock.cpp
@@ -522,10 +516,10 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, const void *rect, Graphics::L
         }
         IDirect3DDevice9 *dev = D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetDevice();
         IDirect3DTexture9 *scratch = GetScratchTexture(w, h, format, dev);
-        scratch->LockRect(0, (D3DLOCKED_RECT *)out, 0, TextureLockFlags(mask));
+        scratch->LockRect(0, (D3DLOCKED_RECT *)out, 0, ToLockFlags(mask));
         return;
     }
-    deviceTexture->LockRect(level, (D3DLOCKED_RECT *)out, static_cast<const RECT *>(rect), TextureLockFlags(mask));
+    deviceTexture->LockRect(level, (D3DLOCKED_RECT *)out, static_cast<const RECT *>(rect), ToLockFlags(mask));
 }
 
 // From src/Rendering/0x00876350_D3DDriver_D3DTextureCubeMap_LockFace.cpp
@@ -542,11 +536,11 @@ void D3DDriver::D3DTextureCubeMap::LockFace(unsigned face, unsigned level, const
         }
         IDirect3DDevice9 *dev = D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetDevice();
         IDirect3DTexture9 *tex = GetScratchTexture(size, size, format, dev);
-        tex->LockRect(0, (D3DLOCKED_RECT *)locked, 0, TextureLockFlags(mask));
+        tex->LockRect(0, (D3DLOCKED_RECT *)locked, 0, ToLockFlags(mask));
         return;
     }
     deviceTexture->LockRect(static_cast<D3DCUBEMAP_FACES>(face), level, (D3DLOCKED_RECT *)locked, rect,
-                            TextureLockFlags(mask));
+                            ToLockFlags(mask));
 }
 
 // From src/Rendering/0x00876450_D3DDriver_D3DTexture2D_UnlockLevel.cpp

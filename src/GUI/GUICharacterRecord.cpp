@@ -13,9 +13,7 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 Messages::ClassInfo GUI::GUICharacterRecord::s_classInfo = {-1, 0};
 
-typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-    SelectedCharAttribute;
+typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup> SelectedCharAttribute;
 
 // FUNCTION: 0x0073BF30
 void GUI::GUICharacterRecord::Close()
@@ -39,33 +37,9 @@ void GUI::GUICharacterRecord::UpdatePaperdoll(float dt)
 }
 
 // FUNCTION: 0x0073BF80
-void GUI::GUICharacterRecord::ForScript_SetGameCompletionPercentage(float param_1)
+void GUI::GUICharacterRecord::ForScript_SetGameCompletionPercentage(float percentage)
 {
-    float v;
-    if (param_1 > 0.0f)
-    {
-        v = param_1;
-    }
-    else
-    {
-        v = 0.0f;
-    }
-    if (v < 100.0)
-    {
-        if (param_1 > 0.0f)
-        {
-            v = param_1;
-        }
-        else
-        {
-            v = 0.0f;
-        }
-    }
-    else
-    {
-        v = 100.0f;
-    }
-    attr.Set(v);
+    attr.Set(min(max(percentage, 0.0f), 100.0f));
 }
 
 // FUNCTION: 0x0073BFF0
@@ -81,22 +55,16 @@ GUI::GUICharacterRecord::~GUICharacterRecord()
 
 // FUNCTION: 0x0073C110 GUI::GUICharacterRecord::GetClassInfo
 
-// The executable leaves EAX unspecified when the class is already registered.
 // FUNCTION: 0x0073C140 GUI::GUICharacterRecord::RegisterClass
 
-// FUNCTION: 0x0073C180
-GUI::GUICharacterRecord::GUICharacterRecord(const GUICharacterRecord &other)
-    : GUIScene(other), paperdoll(other.paperdoll), attr(other.attr)
-{
-}
+// FUNCTION: 0x0073C180 GUI::GUICharacterRecord::GUICharacterRecord
 
 // FUNCTION: 0x0073C1D0
 void GUI::GUICharacterRecord::OnShow()
 {
-    CCCreature *creature;
     DragonAgeGUISystem *gui = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-    unsigned int id = (gui != 0 ? &gui->selectedChar : &SelectedCharAttribute(-1))->Get();
-    creature = g_clientExoApp->GetCreatureById(id);
+    unsigned int id = (gui ? gui->selectedChar : SelectedCharAttribute(-1)).Get();
+    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (g_clientExoApp != 0)
     {
         if (g_clientExoApp->GetModule() != 0)
@@ -141,5 +109,5 @@ GUI::GUICharacterRecord::GUICharacterRecord()
     : GUIScene(L"CharacterRecord", L"CharacterRecord", 3, 10, 0), paperdoll(0), attr(0.0f)
 {
     SmartData::TokenManager::Get()->RegisterToken("GUICharacterRecord", this);
-    RegisterNamedMember(this, "GameCompletionPercentage", &attr);
+    AddNamedMember("GameCompletionPercentage", &attr);
 }

@@ -21,7 +21,7 @@ template __declspec(noinline) bool std::vector<RIMTree *>::empty() const;
 template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int);
 
 // FUNCTION: 0x00A58300
-ECBase::ECDynArray<ECBase::ECString> *RIMTree::GetAddress_0x48()
+ECBase::ECDynArray<ECBase::ECString> *RIMTree::GetRimNames()
 {
     return &rimNames;
 }
@@ -200,7 +200,6 @@ bool RIMTreeManager::IsLoading(RIMTree *tree)
 }
 
 // FUNCTION: 0x00A58D90 WStringMap<RIMTree *>::ClearAndDeleteValues
-template void WStringMap<RIMTree *>::ClearAndDeleteValues();
 
 // From src/Resources/0x00A58E30_RIMTree_FindNode.cpp
 // FUNCTION: 0x00A58E30
@@ -290,7 +289,7 @@ bool RIMTreeManager::Update(float seconds)
         if (loadingTrees[i]->AreAllRimsLoaded())
         {
             loadedTrees.push_back(loadingTrees[i]);
-            ECBase::ECDynArray<ECBase::ECString> *names = loadingTrees[i]->GetAddress_0x48();
+            ECBase::ECDynArray<ECBase::ECString> *names = loadingTrees[i]->GetRimNames();
             for (unsigned j = 0; j < names->size(); ++j)
             {
                 if (ECResMan::Manager()->GetRimLoadState(RIMTree::MakeRimFileName((*names)[j])) != 2)
@@ -422,7 +421,6 @@ static inline void ReadRimChild(WStringMap<RIMTree *> &map, RIMTree *child, RIMT
 }
 
 // FUNCTION: 0x00A59860 ECBase::ECDynArray<RIMTree *>::DeleteAll
-template void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release);
 
 // FUNCTION: 0x00A59980
 void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, const ECBase::ECString *folder)

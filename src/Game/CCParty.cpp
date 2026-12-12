@@ -133,11 +133,6 @@ struct FocusMessageScope
     }
 };
 
-static inline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
-{
-    return it.handle ? it.handle->CurrentId() : 0xffffffff;
-}
-
 static inline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo> &m, const unsigned int &key)
 {
     if (!m.empty())
@@ -180,12 +175,12 @@ __forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *f
         ItemIteratorHandle it(container);
         while (IteratorValid(it))
         {
-            unsigned int currentId = IteratorCurrentId(it);
+            unsigned int currentId = it.CurrentId();
             std::map<unsigned int, PartyStoredItem> *m = &party->storedItems.entries;
             Found last = m->end();
             if (*::new (static_cast<void *>(foundSlot)) Found(m->find(currentId)) != last)
             {
-                currentId = IteratorCurrentId(it);
+                currentId = it.CurrentId();
                 PartyStoredItem *item = &(*m)[currentId];
                 unsigned int attr = follower->CGameObject_data.Get();
                 if (item->ownerId == attr)
@@ -3503,7 +3498,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
                 if (r != 0)
                 {
                     ItemLocationKey position = it.GetLocation();
-                    unsigned int key = IteratorCurrentId(it);
+                    unsigned int key = it.CurrentId();
                     PartyStoredItem &item = storedItems.entries[key];
                     AssignStored(item, MakeStoredPartyItem(CGameObject_data.Get()));
                 }
@@ -3533,7 +3528,7 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
                 if (r != 0)
                 {
                     ItemLocationKey position = it.GetLocation();
-                    unsigned int key = IteratorCurrentId(it);
+                    unsigned int key = it.CurrentId();
                     PartyStoredItem *__restrict item = &storedItems.entries[key];
                     item->ownerId = follower->CGameObject_data.Get();
                     item->slot = position.slot;
@@ -3562,10 +3557,10 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
             ItemIteratorHandle it(src);
             while (it.IsValid())
             {
-                unsigned int key = IteratorCurrentId(it);
+                unsigned int key = it.CurrentId();
                 if (storedItems.entries.find(key) != storedItems.entries.end())
                 {
-                    unsigned int key2 = IteratorCurrentId(it);
+                    unsigned int key2 = it.CurrentId();
                     if (storedItems.entries[key2].ownerId == CGameObject_data.Get())
                     {
                         CCItem *item = IteratorCurrent(it);
@@ -3798,6 +3793,8 @@ int CCParty::AddToPool(unsigned int id, int state)
     this->vf64();
     return 1;
 }
+
+// FUNCTION: 0x0063A1D0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,FollowerInfo> >::erase(const unsigned int &)
 
 // FUNCTION: 0x0063A240
 CCParty *CCParty::Clone()

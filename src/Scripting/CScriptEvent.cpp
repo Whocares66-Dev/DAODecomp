@@ -101,10 +101,8 @@ int CScriptEvent::ReadFromResGFF(CResGFF *res, unsigned int *structId)
 
 // FUNCTION: 0x0069BD60 ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault
 
-// Returns the attached CGameEffect * at index (not an integer); kept as
-// GetIntegerAt to match DAOAddressLibrary 0x0069bdb0 until renamed there.
 // FUNCTION: 0x0069BDB0
-CGameEffect *CScriptEvent::GetIntegerAt(unsigned int index)
+CGameEffect *CScriptEvent::GetAttachedEffect(unsigned int index)
 {
     ECBase::ECDynArray<void *> *values = attachedPointers;
     if (values && index < values->Count())

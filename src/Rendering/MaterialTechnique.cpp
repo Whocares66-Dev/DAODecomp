@@ -1,20 +1,8 @@
 // MaterialTechnique starts at 0x00506E30 with IsValid.
 
 #include "PCH/GraphicsPCH.h"
-#include <string>
-#include <vector>
 #include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialEffectPass.h"
 #include "Graphics/MaterialLogicBlock.h"
-#include <stddef.h>
-
-template __declspec(noinline) std::basic_string<wchar_t>::basic_string();
-
-template <> std::basic_string<wchar_t>::~basic_string();
-
-extern int g_graphicsDetailLevel;
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // FUNCTION: 0x00506E30
 bool Graphics::MaterialTechnique::IsValid()
@@ -23,9 +11,15 @@ bool Graphics::MaterialTechnique::IsValid()
 }
 
 // folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
-std::wstring *Graphics::MaterialTechnique::GetName()
+ECBase::ECString *Graphics::MaterialTechnique::GetName()
 {
     return &name;
+}
+
+// Folded with MaterialPass::SetVertexShaderName at 0x00503980.
+void Graphics::MaterialTechnique::SetName(const ECBase::ECString &name)
+{
+    this->name = name;
 }
 
 // Folded with TemplateShaderParam<Math::Matrix4x4f>::GetValueAddress at 0x0050FC90.
@@ -72,8 +66,7 @@ bool Graphics::MaterialTechnique::Validate()
     int count = passes.size();
     for (unsigned i = 0; i < (unsigned)count; ++i)
     {
-        MaterialEffectPass *pass = (MaterialEffectPass *)passes[i];
-        if (!pass->MaterialEffectPass::Validate())
+        if (!passes[i]->IsValid())
         {
             isValid = false;
             break;
@@ -87,28 +80,27 @@ bool Graphics::MaterialTechnique::Validate()
 // FUNCTION: 0x00506F80
 void Graphics::MaterialTechnique::GetMemoryFootprint(int *systemBytes, int *otherBytes)
 {
-    int tmpA, tmpB;
-    int *piVar2 = systemBytes;
-    *piVar2 = 0;
+    *systemBytes = 0;
     *otherBytes = 0;
-    *piVar2 = *piVar2 + 0x40;
-    *piVar2 = *piVar2 + name.size() * 2;
+    *systemBytes += sizeof(MaterialTechnique);
+    *systemBytes += name.size() * sizeof(wchar_t);
     int count = passes.size();
     for (int i = 0; i < count; ++i)
     {
-        passes[i]->GetMemoryFootprint(&tmpA, &tmpB);
-        *piVar2 = *piVar2 + tmpA;
-        *otherBytes = tmpB + *otherBytes;
+        int passBytes, passOther;
+        passes[i]->GetMemoryFootprint(&passBytes, &passOther);
+        *systemBytes += passBytes;
+        *otherBytes += passOther;
     }
 }
 
 // From src/Rendering/0x00507020_Graphics_MaterialTechnique_VisitShaders.cpp
 // FUNCTION: 0x00507020
-void Graphics::MaterialTechnique::VisitShaders(void *visitor)
+void Graphics::MaterialTechnique::VisitShaders(MemoryFootprintTally *tally)
 {
     for (unsigned int i = 0; i < passes.size(); ++i)
     {
-        passes[i]->VisitShaders(visitor);
+        passes[i]->VisitShaders(tally);
     }
 }
 

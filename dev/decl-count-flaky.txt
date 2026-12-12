@@ -76,5 +76,9 @@
 # restores both loads in 0x004678F0 AddNode (1777 bytes). Retired the NONMATCHING row.
 # IRoomLayout.h first after the PCH also keeps 0x00A289C0 Resize exact with TreeInstance assignment.
 # 2026-12-12. With the typed Gff4::StructReader constructor and ListPointer helpers,
-# include TreeInstance.h and TreeInstanceArray.h after WorldPCH.h in IRoomLayout.cpp. This restores
-# both loads at 0x00A28AC6 in TreeInstanceArray::Resize without changing any declarations.
+# include TreeInstanceArray.h then TreeInstance.h between WorldPCH.h and IRoomLayout.h in
+# IRoomLayout.cpp. After the graphics and GFF header changes the reverse order differs by
+# six bytes in 0x00A289C0 TreeInstanceArray::Resize. This order preserves all 618 COFF bodies.
+# Keep the concrete D3DIndexStreamDriver.h and D3DVertexStreamDriver.h includes in the
+# GraphicsStructures closure. With the revised D3DStateCache declarations, extracting the
+# index stream interface changes 0x00557590 by four bytes. Both includes preserve all 770 bodies.

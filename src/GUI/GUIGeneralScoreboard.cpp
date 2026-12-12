@@ -1,19 +1,11 @@
 #include "PCH/GUIPCH.h"
 #include "GUI/GUIGeneralScoreboard.h"
 #include "GUI/GeneralScoreboardEntry.h"
-#include "GUI/GUIScene.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/IndexedPointerMemberLookup.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/ObserverNotification.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 
 Messages::ClassInfo GUI::GUIGeneralScoreboard::s_classInfo = {-1, 0};
 
-// From src/GUI/0x0072CDD0_GUI_GeneralScoreboardEntry_GeneralScoreboardEntry.cpp
 // FUNCTION: 0x0072CDD0
 GUI::GeneralScoreboardEntry::GeneralScoreboardEntry()
     : attr58(ECBase::ECString()), attr80(0), attr90(0), attrA0(0), attrB0(false), attrC0(false)
@@ -26,7 +18,6 @@ GUI::GeneralScoreboardEntry::GeneralScoreboardEntry()
     AddNamedMember(L"Dead", &attrC0);
 }
 
-// From src/GUI/0x0072D140_GUI_GeneralScoreboardEntry_GeneralScoreboardEntry.cpp
 // FUNCTION: 0x0072D140 GUI::GeneralScoreboardEntry::~GeneralScoreboardEntry
 
 // FUNCTION: 0x0072D210 SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -43,11 +34,15 @@ GUI::GeneralScoreboardEntry::GeneralScoreboardEntry()
 // FUNCTION: 0x0072D440
 GUI::GUIGeneralScoreboard::GUIGeneralScoreboard()
     : GUIScene(L"GeneralScoreboard", L"GeneralScoreboard", 5, 0, 0),
-      GUIGeneralScoreboard_data(ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>(0))
+      entries(ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>(0))
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GeneralScoreboard", this);
-    AddNamedMember(L"Entries", &GUIGeneralScoreboard_data);
+    AddNamedMember(L"Entries", &entries);
 }
+
+// FUNCTION: 0x0072D610 [thunk]:GUI::GUIGeneralScoreboard::`vector deleting destructor'
+// FUNCTION: 0x0072D620 [thunk]:GUI::GUIGeneralScoreboard::`vector deleting destructor'
+// FUNCTION: 0x0072D630 [thunk]:GUI::GUIGeneralScoreboard::`vector deleting destructor'
 
 // FUNCTION: 0x0072D640 GUI::GUIGeneralScoreboard::GetClassInfo
 
@@ -55,23 +50,19 @@ GUI::GUIGeneralScoreboard::GUIGeneralScoreboard()
 
 // FUNCTION: 0x0072D6B0 SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x0072D730
-GUI::GUIGeneralScoreboard::GUIGeneralScoreboard(const GUIGeneralScoreboard &other)
-    : GUIScene(other), GUIGeneralScoreboard_data(other.GUIGeneralScoreboard_data)
-{
-}
+// FUNCTION: 0x0072D730 GUI::GUIGeneralScoreboard::GUIGeneralScoreboard
 
 // FUNCTION: 0x0072D7B0
 GUI::GUIGeneralScoreboard::~GUIGeneralScoreboard()
 {
-    GUIGeneralScoreboard_data.GetValueAddress()->DestroyAll(0);
+    entries.GetValueAddress()->DestroyAll(0);
 }
 
 // FUNCTION: 0x0072D840
 void GUI::GUIGeneralScoreboard::Close()
 {
     GUI::GUIScene::Close();
-    GUIGeneralScoreboard_data.GetValueAddress()->DestroyAll(0);
+    entries.GetValueAddress()->DestroyAll(0);
 }
 
 // FUNCTION: 0x0072D860
@@ -85,8 +76,8 @@ void GUI::GUIGeneralScoreboard::ForScript_AddGeneralScoreboardEntry(const ECBase
     entry->attrA0.Set(c);
     entry->attrB0.Set(d);
     entry->attrC0.Set(e);
-    GUIGeneralScoreboard_data.GetValueAddress()->push_back(entry);
-    GUIGeneralScoreboard_data.NotifyObservers();
+    entries.GetValueAddress()->push_back(entry);
+    entries.NotifyObservers();
 }
 
 // FUNCTION: 0x0072D970
@@ -100,3 +91,5 @@ void GUI::GUIGeneralScoreboard::OnShow()
 {
     GUIScene::OnShow();
 }
+
+// FUNCTION: 0x0072D9E0 GUI::GUIGeneralScoreboard::`scalar deleting destructor'

@@ -156,6 +156,8 @@ bool Conversation::RunAction(const wchar_t *script, int scriptParameter, const w
 
 // FUNCTION: 0x007EEF00 ECBase::ECDynArray<Conversation::Participant>::At
 
+// FUNCTION: 0x007EEF50 std::_Uninit_copy<Conversation::Participant*,Conversation::Participant*,std::allocator<Conversation::Participant>>
+
 // From src/Conversation/0x007EEF90_ConversationFile_EndPlotGuid.cpp
 // FUNCTION: 0x007EEF90
 const wchar_t *ConversationFile::EndPlotGuid()
@@ -210,16 +212,13 @@ bool Conversation::PlotConditionHolds(ECBase::ECString *plotGuid, int flag, bool
     return matches;
 }
 
+// FUNCTION: 0x007EF0F0 stdext::unchecked_copy<Conversation::Participant*,Conversation::Participant*>
+
 // From src/Conversation/0x007EF150_Conversation_HasConvHeader.cpp
 // FUNCTION: 0x007EF150
 int ConversationFile::HasConvHeader()
 {
-    Gff4::ImageView *image = this;
-    const Gff4::FileHeader *words = image->data;
-    if (words != 0 && image->size > 0x1c && words->magic == 0x20464647 && words->version == 0x302e3456 &&
-        words->fileType == 0x564e4f43 && words->fileVersion == 0x312e3056)
-        return 1;
-    return 0;
+    return IsValid() && data->fileType == 0x564e4f43 && data->fileVersion == 0x312e3056;
 }
 
 // From src/Conversation/0x007EF190_ConversationFile_EndPlotFlag.cpp
@@ -359,9 +358,7 @@ const unsigned int *ConversationFile::LineChildren(unsigned int line)
     Gff4::Field *field = FindField(*reader, Gff4::FieldId::ConversationLineChildrenList);
     Gff4::StructReader::ListPointer list;
     reader->MakeListReader(&list, field);
-    unsigned int offset = list.offset;
-    const char *data = list.data;
-    return Gff4::StructReader::ListPointer::EntriesAt<unsigned int>(data, offset);
+    return Gff4::StructReader::ListPointer::EntriesAt<unsigned int>(list.data, list.offset);
 }
 
 // From src/Conversation/0x007EF660_Conversation_IsLineAmbient.cpp
@@ -824,8 +821,7 @@ bool Conversation::RunLineConditionScript(int line)
     {
         return true;
     }
-    ECBase::ECString *sp = &script;
-    int ret = g_pVirtualMachine->RunScript(sp, ownerId, 1, -1);
+    int ret = g_pVirtualMachine->RunScript(&script, ownerId, 1, -1);
     if (ret == 1)
     {
         if (g_pVirtualMachine->GetReturnInteger(&retType, &retValue) != 0 && retType == Scripting::ScriptType::Int)
@@ -1289,7 +1285,6 @@ void Conversation::MarkLineUsedThisConversation(unsigned int line)
 }
 
 // FUNCTION: 0x007F16B0 std::vector<Conversation::Participant>::resize
-template __declspec(noinline) void std::vector<Conversation::Participant>::resize(unsigned int);
 
 // From src/Conversation/0x007F1700_Conversation_MarkLineSeenInGame.cpp
 // FUNCTION: 0x007F1700
@@ -1942,7 +1937,7 @@ void Conversation::BuildVoiceOverName(int lineStrref, const ECBase::ECString &ba
 // From
 // src/Conversation/0x007F2D50_Conversation_ReleaseObjectFromSceneByObjectId.cpp
 // FUNCTION: 0x007F2D50
-void Conversation::ReleaseObjectFromSceneByObjectId(int objectId)
+void Conversation::ReleaseObjectFromSceneByObjectId(unsigned int objectId)
 {
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)

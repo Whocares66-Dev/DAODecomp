@@ -5,6 +5,7 @@
 #include "ECFileAccess/FileAccess.h"
 #include "ECBase/ECString.h"
 #include "Clock.h"
+#include "EngineServices.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include <new>
 #include "ECBase/ECList.h"
@@ -12,7 +13,6 @@
 #undef RemoveDirectory
 #undef DeleteFile
 #undef CopyFile
-#include "EngineServices.h"
 
 extern EngineServices *g_services;
 
@@ -24,25 +24,12 @@ unsigned __int64 g_FileWriteBytes;
 
 unsigned __int64 g_FileWriteMicroseconds;
 
-using ECFileAccess::FileAccess;
-
-static inline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
-{
-    unsigned int length = path.size();
-    unsigned int index = length - 1;
-    if (index <= length)
-    {
-        return path.c_str()[index];
-    }
-    return path.c_str()[length];
-}
-
 // From src/Resources/0x004C89D0_ECFileAccess_FileAccess_Tell.cpp
 // FUNCTION: 0x004C89D0
 unsigned int ECFileAccess::FileAccess::Tell()
 {
     HANDLE h = handle;
-    unsigned int r = 0xffffffff;
+    unsigned int r = INVALID_SET_FILE_POINTER;
     if (h != INVALID_HANDLE_VALUE)
     {
         r = SetFilePointer(h, 0, 0, FILE_CURRENT);
@@ -55,13 +42,13 @@ unsigned int ECFileAccess::FileAccess::Tell()
 unsigned long ECFileAccess::FileAccess::Seek(unsigned char origin, long distance, long distanceHigh)
 {
     HANDLE hFile = handle;
-    DWORD result = 0xffffffff;
+    DWORD result = INVALID_SET_FILE_POINTER;
     if (hFile != INVALID_HANDLE_VALUE)
     {
-        LONG dist[2];
-        dist[0] = distance;
-        dist[1] = distanceHigh;
-        result = SetFilePointer(hFile, dist[0], &dist[1], origin);
+        LARGE_INTEGER dist;
+        dist.LowPart = distance;
+        dist.HighPart = distanceHigh;
+        result = SetFilePointer(hFile, dist.LowPart, &dist.HighPart, origin);
     }
     return result;
 }
@@ -71,7 +58,7 @@ unsigned long ECFileAccess::FileAccess::Seek(unsigned char origin, long distance
 unsigned int ECFileAccess::FileAccess::Size()
 {
     HANDLE hFile = handle;
-    unsigned int result = 0xffffffff;
+    unsigned int result = INVALID_FILE_SIZE;
     if (hFile != INVALID_HANDLE_VALUE)
     {
         result = GetFileSize(hFile, 0);
@@ -144,12 +131,12 @@ unsigned int ECFileAccess::FileAccess::Write(const void *buffer, unsigned int el
 // FUNCTION: 0x004C8B70
 bool ECFileAccess::FileAccess::WriteUtf16Bom()
 {
-    int bom = 0xfeff;
+    const wchar_t bom = L'\xfeff';
     if (handle != INVALID_HANDLE_VALUE)
     {
         if (Tell() == 0)
         {
-            if (Write(&bom, 2, 1) == 2)
+            if (Write(&bom, sizeof(bom), 1) == sizeof(bom))
             {
                 return true;
             }
@@ -160,7 +147,7 @@ bool ECFileAccess::FileAccess::WriteUtf16Bom()
 
 // From src/Resources/0x004C8BB0_ECFileAccess_FileAccess_Flush.cpp
 // FUNCTION: 0x004C8BB0
-bool FileAccess::Flush()
+bool ECFileAccess::FileAccess::Flush()
 {
     bool result = false;
     HANDLE hFile = handle;
@@ -207,7 +194,7 @@ void *ECFileAccess::FileAccess::PollDirectoryChanges(unsigned int *sizeInOut)
     int idx = index;
     void *result = 0;
     DWORD n = 0;
-    if (WaitForSingleObject(events[idx], 0) == 0)
+    if (WaitForSingleObject(events[idx], 0) == WAIT_OBJECT_0)
     {
         index = (index == 0);
         if (BeginDirectoryWatch(*sizeInOut))
@@ -230,7 +217,7 @@ void ECFileAccess::FileAccess::EndDirectoryWatch()
     if (events[index] != INVALID_HANDLE_VALUE)
     {
         DWORD transferred = 0;
-        if (WaitForSingleObject(events[index], 0) == 0)
+        if (WaitForSingleObject(events[index], 0) == WAIT_OBJECT_0)
         {
             GetOverlappedResult(handle, &ov[index], &transferred, 0);
         }
@@ -247,6 +234,8 @@ void ECFileAccess::FileAccess::EndDirectoryWatch()
         ++p;
     }
 }
+
+// FUNCTION: 0x004C8D40 std::_Construct<ECFileAccess::DirectoryEntry,ECFileAccess::DirectoryEntry>
 
 // From src/Resources/0x004C8DC0_ECFileAccess_FileAccess_FileAccess.cpp
 // FUNCTION: 0x004C8DC0
@@ -268,6 +257,8 @@ ECFileAccess::FileAccess::~FileAccess()
         ::operator delete(bufs[1]);
     }
 }
+
+// FUNCTION: 0x004C8E10 ECFileAccess::FileAccess::`scalar deleting destructor'
 
 // FUNCTION: 0x004C8E30
 bool ECFileAccess::DirectoryEntry::operator<(const DirectoryEntry &other) const
@@ -318,7 +309,7 @@ bool CopyFile(const ECBase::ECString &source, const ECBase::ECString &destinatio
 {
     const wchar_t *destinationPath = destination.c_str();
     const wchar_t *sourcePath = source.c_str();
-    int result = CopyFileW(sourcePath, destinationPath, failIfExists);
+    BOOL result = CopyFileW(sourcePath, destinationPath, failIfExists);
     if (result > 0)
     {
         return true;
@@ -403,8 +394,8 @@ ECFileAccess::FileAccess::FileAccess(const ECBase::ECString &path, unsigned int 
         const wchar_t *name = path.c_str();
         handle = CreateFileW(name, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, 0,
                              OPEN_EXISTING, FILE_FLAG_OVERLAPPED | FILE_FLAG_BACKUP_SEMANTICS, 0);
-        events[0] = CreateEventW(0, 1, 0, 0);
-        events[1] = CreateEventW(0, 1, 0, 0);
+        events[0] = CreateEventW(0, TRUE, FALSE, 0);
+        events[1] = CreateEventW(0, TRUE, FALSE, 0);
         if (events[0] != INVALID_HANDLE_VALUE && events[1] != INVALID_HANDLE_VALUE)
         {
             ov[0].hEvent = events[0];
@@ -443,13 +434,13 @@ unsigned int ECFileAccess::FileAccess::WriteWString(const ECBase::ECString &s, u
         }
         DWORD written = 0;
         const wchar_t *p = s.c_str();
-        WriteFile(handle, p, count * 2, &written, 0);
+        WriteFile(handle, p, count * sizeof(wchar_t), &written, 0);
         if (start != 0)
         {
             g_FileWriteMicroseconds += Clock::Microseconds() - start;
         }
         g_FileWriteBytes += written;
-        result = written >> 1;
+        result = written / sizeof(wchar_t);
     }
     return result;
 }
@@ -476,7 +467,11 @@ bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, EC
     bool done = false;
     ECBase::ECString search(path);
     DirectoryEntry entry;
-    if (LastPathCharacter(search) != L'\\')
+    const unsigned int length = search.size();
+    const unsigned int last = length - 1;
+    // For an empty path the unsigned index wraps, so use the terminator.
+    const wchar_t &suffix = last <= length ? search.c_str()[last] : search.c_str()[length];
+    if (suffix != L'\\')
     {
         search.append(1, L'\\');
     }
@@ -496,10 +491,10 @@ bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, EC
                 name.Assign(data.cFileName);
                 entry.name = name;
                 entry.fileSize = data.nFileSizeLow;
-                entry.lastWriteTime = (((unsigned __int64)data.ftLastWriteTime.dwHighDateTime << 32) |
-                                       data.ftLastWriteTime.dwLowDateTime) -
-                                      116444736000000000ULL;
-                entry.lastWriteTime /= 10000000;
+                // Convert 100-nanosecond FILETIME ticks since 1601 to Unix seconds.
+                ULONGLONG ticks = data.ftLastWriteTime.dwHighDateTime;
+                ticks = (ticks << 32) | data.ftLastWriteTime.dwLowDateTime;
+                entry.lastWriteTime = (ticks - 116444736000000000ULL) / 10000000;
                 files.push_back(entry);
             }
             if (!FindNextFileW(handle, &data))
@@ -531,7 +526,8 @@ bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *
 }
 
 // FUNCTION: 0x004C9B10
-bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d)
+bool __cdecl DeleteTree(const ECBase::ECString &path, bool deleteFiles, bool removeRoot, bool deleteChildFiles,
+                        bool removeSubdirectories)
 {
     ECBase::ECString unused;
     bool ok = true;
@@ -541,22 +537,23 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bo
     ECBase::ECString dir(path);
     if (dir.Right(1) != L"\\")
         dir.append(L"\\");
-    FindAllFiles(&dir, &list, 0);
+    FindAllFiles(&dir, &list, false);
     entry = *list.front(&it);
     while (it.second == true && ok == true)
     {
         if (entry.isDirectory == 1)
         {
-            if (c || d)
-                ok = DeleteTree(dir + entry.name, c, d, c, d);
+            if (deleteChildFiles || removeSubdirectories)
+                ok = DeleteTree(dir + entry.name, deleteChildFiles, removeSubdirectories, deleteChildFiles,
+                                removeSubdirectories);
         }
-        else if (a)
+        else if (deleteFiles)
         {
             ok = DeleteFile(dir + entry.name);
         }
         entry = *list.GetNext(&it);
     }
-    if (b && ok == true)
+    if (removeRoot && ok == true)
         ok = RemoveDirectory(&dir);
     return ok;
 }
@@ -564,17 +561,17 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bo
 
 // File access modes and open dispositions (0x00AF0440..0x00AF046C, immediately before ECFileAccess::FileAccess::vftable
 // at 0x00AF0474).
-extern const unsigned int DAT_00AF0440 = 0x40000000U;
-extern const unsigned int DAT_00AF0444 = 0x80000000U;
-extern const unsigned int DAT_00AF0448 = 0xC0000000U;
-extern const unsigned int DAT_00AF044C = 1U;
-extern const unsigned int DAT_00AF0450 = 1U;
-extern const int DAT_00AF0454 = 2;
-extern const unsigned int DAT_00AF0458 = 3U;
-extern const unsigned int DAT_00AF045C = 4U;
-extern const unsigned char DAT_00AF0460 = 0;
-extern const unsigned char DAT_00AF0461 = 1;
-extern const unsigned char DAT_00AF0462 = 2;
+extern const unsigned int DAT_00AF0440 = GENERIC_WRITE;
+extern const unsigned int DAT_00AF0444 = GENERIC_READ;
+extern const unsigned int DAT_00AF0448 = GENERIC_READ | GENERIC_WRITE;
+extern const unsigned int DAT_00AF044C = FILE_LIST_DIRECTORY;
+extern const unsigned int DAT_00AF0450 = CREATE_NEW;
+extern const int DAT_00AF0454 = CREATE_ALWAYS;
+extern const unsigned int DAT_00AF0458 = OPEN_EXISTING;
+extern const unsigned int DAT_00AF045C = OPEN_ALWAYS;
+extern const unsigned char DAT_00AF0460 = FILE_BEGIN;
+extern const unsigned char DAT_00AF0461 = FILE_CURRENT;
+extern const unsigned char DAT_00AF0462 = FILE_END;
 extern const int DAT_00AF0464 = 1;
 extern const unsigned int DAT_00AF0468 = 2U;
 extern const unsigned int DAT_00AF046C = 3U;

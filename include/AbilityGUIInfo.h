@@ -1,41 +1,20 @@
 #pragma once
 // sizeof 0xA8 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
 #include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
 #include "SmartData/PointerMemberLookup.h"
 #include "SmartData/SmartObject.h"
-#include <stddef.h>
 #include "Ability.h"
 #include "AbilityInstance.h"
-class Ability;
-class AbilityInstance;
 
 class AbilityGUIInfo : public SmartData::SmartObject
 {
   public:
-    virtual ~AbilityGUIInfo(); // override slot 4, 0x0075BBF0
-    // virtual ~AbilityGUIInfo();  // override slot 2 of the table at +8,
-    // 0x0075AD30 (not declared: secondary table) virtual ~AbilityGUIInfo();  //
-    // override slot 1 of the table at +28, 0x0075AD10 (not declared: secondary
-    // table) virtual ~AbilityGUIInfo();  // override slot 0 of the table at +32,
-    // 0x0075AD20 (not declared: secondary table)
-    AbilityGUIInfo(); // 0x0075B940
+    virtual ~AbilityGUIInfo(); // 0x0075AC60, deleting destructor 0x0075BBF0
+    AbilityGUIInfo();          // 0x0075B940
 
-    SmartData::Attribute<Ability *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr58; // +0x58
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr68; // +0x68
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr78; // +0x78
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr88; // +0x88
-    SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr98; // +0x98
+    SmartData::Attribute<Ability *, SmartData::PointerMemberLookup> abilityTemplate;         // +0x58
+    SmartData::Attribute<int> row;                                                           // +0x68
+    SmartData::Attribute<int> column;                                                        // +0x78
+    SmartData::Attribute<int> displayState;                                                  // +0x88
+    SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> abilityInstance; // +0x98
 };

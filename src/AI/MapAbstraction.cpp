@@ -4,6 +4,7 @@
 #include "PCH/AIPCH.h"
 #include "Pathfinding/MapAbstraction.h"
 #include "Pathfinding/AbstractSearch.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/ListReader.h"
 #include <deque>
 #include <string.h>
@@ -296,38 +297,36 @@ void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int
 
 // From src/AI/0x00A4A9F0_Pathfinding_MapAbstraction_Load.cpp
 // FUNCTION: 0x00A4A9F0
-Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReader *sr, Grid *param2)
+Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReader *sr, Grid *grid)
 {
-    unsigned int count;
+    unsigned int sectorSize;
     // One slot serves both reads: the ListPointer from MakeListReader occupies the first 8 bytes of the ListReader that
     // ReadList then fills (ListReader has a constructor, so the two cannot share a union).
     Gff4::ListReader list;
-    Gff4::StructReader::ListPointer &a = *(Gff4::StructReader::ListPointer *)&list;
-    Gff4::TemplateView bufA;
-    Gff4::TemplateView bufB;
-    sr->MakeListReader(&a, sr->GetTemplateView(&bufA)->FindFieldById(0xc18));
-    if (a.data)
+    Gff4::StructReader::ListPointer &memoryList = *(Gff4::StructReader::ListPointer *)&list;
+    sr->MakeListReader(&memoryList, FindField(*sr, Gff4::FieldId::AreaGridAbstractMemory));
+    if (memoryList.data)
     {
-        int off = a.offset;
-        if (off != -1)
+        const unsigned offset = memoryList.offset;
+        if (offset != ~0u)
         {
-            char *__restrict base = a.data;
-            sr->ReadList(&list, sr->GetTemplateView(&bufA)->FindFieldById(0xc17));
+            char *__restrict base = memoryList.data;
+            sr->ReadList(&list, FindField(*sr, Gff4::FieldId::AreaGridAbstractSectors));
             if (list.first != 0)
             {
-                unsigned int *res = list.first;
+                const char *sectors = static_cast<const char *>(list.base);
                 const char *listBytes = base;
-                const unsigned char *after = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(listBytes, off);
-                unsigned int value = *Gff4::StructReader::ListPointer::HeaderAt(listBytes, off);
-                list.listAddress = *res;
-                unsigned int *next = res + 1;
+                const unsigned char *memory =
+                    Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(listBytes, offset);
+                unsigned int memorySize = *Gff4::StructReader::ListPointer::HeaderAt(listBytes, offset);
+                list.listAddress = *list.first;
+                const Block *blocks = Gff4::StructReader::ListPointer::EntriesAt<Block>(sectors, 0);
                 {
-                    unsigned int dw = 0x10;
-                    Gff4::Field *field = sr->GetTemplateView(&bufB)->FindFieldById(0xc16);
-                    count = sr->ReadDword(field, &dw);
+                    unsigned int defaultSize = 0x10;
+                    Gff4::Field *field = FindField(*sr, Gff4::FieldId::AreaGridAbstractSectorSize);
+                    sectorSize = sr->ReadDword(field, &defaultSize);
                 }
-                return new MapAbstraction(param2, count, (const Block *)next, list.listAddress, after,
-                                          value);
+                return new MapAbstraction(grid, sectorSize, blocks, list.listAddress, memory, memorySize);
             }
         }
     }

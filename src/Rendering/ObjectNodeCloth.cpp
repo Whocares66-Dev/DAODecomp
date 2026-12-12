@@ -501,9 +501,9 @@ bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData()
 static inline void *GetShadowForUpload(Graphics::RenderStream *stream, unsigned int size)
 {
     _ReadWriteBarrier();
-    stream->t.a = size;
-    stream->t.b = 0;
-    stream->t.c = 1;
+    stream->lockState.size = size;
+    stream->lockState.offset = 0;
+    stream->lockState.flags = 1;
     return stream->GetShadowCopy();
 }
 

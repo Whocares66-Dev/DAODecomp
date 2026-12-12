@@ -51,8 +51,10 @@ class ResMan
     ResourceSource *MakeSource(ECBase::ECString *path, unsigned int kind, int priority, int d, int e); // 0x004C5BA0
     Resource *FindResource(const ECBase::ECString &name, int type, Multithreading::Task *arg3,
                            bool wait); // 0x004C5C80
-    Resource *ReturnZero_16(void *name, void *list, int flag,
-                            int zero);              // 0x006D27D0
+    // Inferred name and signature. Both callers pass zero for the unused final argument.
+    // The retail body returns null (folded at 0x006D27D0).
+    Resource *FindResourceInSource(const ECBase::ECString *name, const ECBase::ECString *sourceName, int type,
+                                   int unused);
     bool HasResource(const ECBase::ECString &name); // 0x004C5E40
     int GetRimLoadState(const ECBase::ECString &name); // 0x004C5FA0
     bool LoadRim(const ECBase::ECString &name, bool async, Multithreading::Task *continuationTask,

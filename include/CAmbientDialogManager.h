@@ -30,13 +30,13 @@ class CAmbientDialogManager
     CAmbientDialogManager();                             // 0x006FEF20
     static CAmbientDialogManager *Get();                 // 0x006FEFA0
     void EndEntry(unsigned int id, bool flag);           // 0x006FF020
-    bool Arm(AmbientDialogEntry *entry, int speakerId, int listenerId,
+    bool Arm(AmbientDialogEntry *entry, unsigned int speakerId, unsigned int listenerId,
              int line);                               // 0x006FF190
     void Update(float dt);                            // 0x006FF570
     void Clear(unsigned int id, bool all, bool flag); // 0x006FF8E0
     void StartAmbient(unsigned int ownerId, Conversation *conversation,
                       bool loadFlag); // 0x006FF9E0
-    bool RequestLine(unsigned int key, int speakerId, int listenerId,
+    bool RequestLine(unsigned int key, unsigned int speakerId, unsigned int listenerId,
                      int line); // 0x006FFAA0
 
     static CAmbientDialogManager *s_instance; // 0x00C35CF8

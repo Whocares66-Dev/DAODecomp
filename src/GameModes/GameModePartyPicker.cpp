@@ -240,6 +240,8 @@ Messages::ClassInfo *ClearPartyPickerMessage::GetType() const
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x00765690 std::_Rotate<GameModePartyPicker::StageEntry *,int,GameModePartyPicker::StageEntry>
+
 // FUNCTION: 0x007657C0
 inline bool PartyPickerEntryLess::operator()(GameModePartyPicker::StageEntry a, GameModePartyPicker::StageEntry b) const
 {
@@ -372,6 +374,9 @@ ECBase::ECString *UnselectPartyMemberMessage::GetName()
 // FUNCTION: 0x00765BF0 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::operator[]
 
 // FUNCTION: 0x00765C80 std::_Find<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x00765D10 std::_Med3<GameModePartyPicker::StageEntry *,PartyPickerEntryLess>
+// FUNCTION: 0x00765E40 std::_Push_heap<GameModePartyPicker::StageEntry *,int,GameModePartyPicker::StageEntry,PartyPickerEntryLess>
 
 // From src/GUI/0x00765F90_GameModePartyPicker_StageEntry_PlaceEffect.cpp
 // FUNCTION: 0x00765F90
@@ -509,6 +514,10 @@ CCCreature *GameModePartyPicker::CreateStageClone(CCCreature *sourceCreature)
 
     return creature;
 }
+
+// FUNCTION: 0x007667D0 std::_Median<GameModePartyPicker::StageEntry *,PartyPickerEntryLess>
+// FUNCTION: 0x00766890 std::_Adjust_heap<GameModePartyPicker::StageEntry *,int,GameModePartyPicker::StageEntry,PartyPickerEntryLess>
+// FUNCTION: 0x00766A10 std::_Pop_heap<GameModePartyPicker::StageEntry *,int,GameModePartyPicker::StageEntry,PartyPickerEntryLess>
 
 // FUNCTION: 0x00766AB0
 void GameModePartyPicker::SetOpeningPoses()
@@ -802,7 +811,21 @@ void GameModePartyPicker::SetStageCamera()
 
 // FUNCTION: 0x00767BF0 MessageRegistry::RegisterHandler<GameModePartyPicker,ClearPartyPickerMessage,{GameModePartyPicker::HandleMessage,0}>
 
+// FUNCTION: 0x00767D10 std::_Insertion_sort<CCWayPoint * *,StageMarkTagLess>
+// FUNCTION: 0x00767EE0 std::_Unguarded_partition<GameModePartyPicker::StageEntry *,PartyPickerEntryLess>
+// FUNCTION: 0x00768550 std::_Insertion_sort<GameModePartyPicker::StageEntry *,PartyPickerEntryLess>
+// FUNCTION: 0x00768770 std::_Make_heap<GameModePartyPicker::StageEntry *,int,GameModePartyPicker::StageEntry,PartyPickerEntryLess>
+// FUNCTION: 0x00768880 std::_Med3<CCWayPoint * *,StageMarkTagLess>
+// FUNCTION: 0x00768950 std::_Push_heap<CCWayPoint * *,int,CCWayPoint *,StageMarkTagLess>
+// FUNCTION: 0x00768A50 std::_Pop_heap_0<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry,PartyPickerEntryLess>
+
 // FUNCTION: 0x00768C10 MessageRegistry::RegisterHandler<GameModePartyPicker,SelectPartyMemberUnderCursorMessage,{GameModePartyPicker::HandleMessage,0}>
+
+// FUNCTION: 0x00768CA0 std::_Median<CCWayPoint * *,StageMarkTagLess>
+// FUNCTION: 0x00768D50 std::_Adjust_heap<CCWayPoint * *,int,CCWayPoint *,StageMarkTagLess>
+// FUNCTION: 0x00769060 std::_Unguarded_partition<CCWayPoint * *,StageMarkTagLess>
+// FUNCTION: 0x007696B0 std::_Make_heap<CCWayPoint * *,int,CCWayPoint *,StageMarkTagLess>
+// FUNCTION: 0x007696F0 std::_Sort_heap<GameModePartyPicker::StageEntry *,PartyPickerEntryLess>
 
 // FUNCTION: 0x00769750
 void GameModePartyPicker::RegisterMessageHandlers()
@@ -975,6 +998,9 @@ void GameModePartyPicker::ReadEntryRows()
 
 // FUNCTION: 0x00768B80 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::IndexOf
 
+// FUNCTION: 0x00769F60 std::_Sort<GameModePartyPicker::StageEntry *,int,PartyPickerEntryLess>
+// FUNCTION: 0x0076A0B0 std::_Sort_heap<CCWayPoint * *,StageMarkTagLess>
+
 // FUNCTION: 0x0076A100 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x0076A180 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>>::GetMemberName
@@ -1029,6 +1055,8 @@ inline void GameModePartyPicker::RegisterClass()
 // FUNCTION: 0x0076AB70 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray
 
 // FUNCTION: 0x0076ABD0 ECBase::ECDynArray::Sort
+// FUNCTION: 0x0076AD50 std::_Sort<CCWayPoint * *,int,StageMarkTagLess>
+
 // FUNCTION: 0x0076AE60
 ECBase::ECDynArray<CCWayPoint *> SharedCharacterStage::GetObjectList()
 {
@@ -1423,7 +1451,7 @@ void GameModePartyPicker::Update(float dt)
 }
 
 // Orders the stage marks by tag.
-struct Pred
+struct StageMarkTagLess
 {
     bool operator()(const CCWayPoint *a, const CCWayPoint *b) const
     {
@@ -1466,9 +1494,9 @@ void GameModePartyPicker::GatherStageMarks()
             }
         }
     }
-    v0e4.Sort(Pred());
-    v0f4.Sort(Pred());
-    v104.Sort(Pred());
+    v0e4.Sort(StageMarkTagLess());
+    v0f4.Sort(StageMarkTagLess());
+    v104.Sort(StageMarkTagLess());
 }
 
 // FUNCTION: 0x0076CF40

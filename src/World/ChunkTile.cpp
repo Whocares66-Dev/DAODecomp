@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x005CBC90..0x005CF910 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The two adjacent ranges in tools/tu_map.py span 0x005CBC20..0x005CF910.
+// The main functions appear in GOG address order.
 
 // Keep each header's private support declarations separate.
 #include "PCH/WorldPCH.h"
@@ -409,6 +409,8 @@ void Math::SineFade::Advance(float dt)
     }
 }
 
+// FUNCTION: 0x005CC560 std::_Construct<std::pair<RoomModelUse const, int>, std::pair<RoomModelUse const, int>>
+
 // From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
 // FUNCTION: 0x005CC5D0
 Graphics::IBaseObject *EC::ModelPlacement::CreateObject(ModelPlacement *self)
@@ -731,6 +733,8 @@ int EC::CExteriorChunk::GetState()
 
 namespace EC
 {
+// FUNCTION: 0x005CCF40 std::list<std::pair<RoomModelUse const, int>>::_Buynode
+
 // FUNCTION: 0x005CCFE0
 void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
 {
@@ -856,6 +860,9 @@ bool EC::CExteriorChunk::IsLoadPending()
     return false;
 }
 
+// FUNCTION: 0x005CD320 stdext::_Hash<stdext::_Hmap_traits<RoomModelUse, int, RoomModelUseCompare>>::lower_bound
+// FUNCTION: 0x005CD4F0 std::list<std::pair<ECBase::ECString const, Math::VectorUA4f>>::_Insert
+
 // From src/World/0x005CD610_EC_ModelPlacement_ModelPlacement.cpp
 // FUNCTION: 0x005CD610
 EC::ModelPlacement::~ModelPlacement()
@@ -883,6 +890,8 @@ ChunkTile::~ChunkTile()
     }
 }
 
+// FUNCTION: 0x005CD750 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, Math::VectorUA4f>>::_Copy
+
 // FUNCTION: 0x005CD920
 void ChunkTile::CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *out)
 {
@@ -907,23 +916,12 @@ void ChunkTile::CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *out)
 // FUNCTION: 0x005CD970
 void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager *parent)
 {
-    __declspec(align(16)) Gff4::TemplateView view;
     Math::Vector4f pos;
-    Math::Vector4f defA;
-    defA.x = 0.0f;
-    defA.y = 0.0f;
-    defA.z = 0.0f;
+    Math::Vector4f defA(0.0f, 0.0f, 0.0f);
+    reader->ReadFloatVector3(&pos, FindField(*reader, 4), &defA.x);
     {
-        Gff4::TemplateView first;
-        reader->ReadFloatVector3(&pos, reader->GetTemplateView(&first)->FindFieldById(4), &defA.x);
-    }
-    {
-        Math::Vector4f tmp;
         position.simd = pos.v;
-        tmp.x = 0.0f;
-        tmp.y = 0.0f;
-        tmp.z = 0.0f;
-        tmp.w = 1.0f;
+        Math::Vector4f tmp(0.0f, 0.0f, 0.0f, 1.0f);
         Math::Vector4f *q = reader->ReadFloatVector4ById(&pos, 5, &tmp);
         rotation.x = q->x;
         rotation.y = q->y;
@@ -935,17 +933,14 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             parent->GetRoomBoundsMax(&defA, roomId);
             SetBounds(&pos, &defA);
             tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
-            // The division result and the following field lookup share the aligned slot at esp + 0x50.
-            void *storage = &view;
-            Math::Vector4f *d = Vector3::DivideScalar(new (storage) Math::Vector4f, &tmp, 2.0f);
-            layoutBoundsCenter.simd = d->v;
-            new (storage) Gff4::TemplateView;
+            Math::Vector4f center;
+            layoutBoundsCenter.simd = Vector3::DivideScalar(&center, &tmp, 2.0f)->v;
         }
         unsigned char def = 1;
-        Gff4::Field *fld0 = reader->GetTemplateView(&view)->FindFieldById(0xbef);
+        Gff4::Field *fld0 = FindField(*reader, 0xbef);
         unsigned char flag = reader->ReadByte(fld0, &def);
         dynShadowEnabled = static_cast<signed char>(flag) > 0;
-        Gff4::Field *f = reader->GetTemplateView(&view)->FindFieldById(0xc23);
+        Gff4::Field *f = FindField(*reader, 0xc23);
         if (f != 0)
         {
             const Math::Vector4f *unitZW = Math::Vector4f::UnitZW();
@@ -953,17 +948,17 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             defA.y = -unitZW->y;
             defA.z = -unitZW->z;
             defA.w = unitZW->w;
-            reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&view)->FindFieldById(0xc23), &defA.x);
+            reader->ReadFloatVector4(&tmp, FindField(*reader, 0xc23), &defA.x);
             dynShadowDirection = tmp;
         }
         else
         {
-            reader->GetTemplateView(&view)->FindFieldById(0xbee);
+            FindField(*reader, 0xbee);
             const Vector3f *unitZ = &Vector3f::UnitZ();
             defA.x = -unitZ->x;
             defA.y = -unitZ->y;
             defA.z = -unitZ->z;
-            reader->ReadFloatVector3(&pos, reader->GetTemplateView(&view)->FindFieldById(0xbee), &defA.x);
+            reader->ReadFloatVector3(&pos, FindField(*reader, 0xbee), &defA.x);
             tmp.x = pos.x;
             tmp.y = pos.y;
             tmp.z = pos.z;
@@ -976,6 +971,9 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
         lightVisList.push_back(minusOne);
     }
 }
+
+// FUNCTION: 0x005CDC80 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, Math::VectorUA4f>>::_Hash
+// FUNCTION: 0x005CDCF0 stdext::_Hash<stdext::_Hmap_traits<RoomModelUse, int, RoomModelUseCompare>>::insert
 
 // From src/World/0x005CE1B0_EC_ModelPlacementArray_ModelPlacementArray.cpp
 // FUNCTION: 0x005CE1B0
@@ -1187,6 +1185,8 @@ done:
     sceneObjects.Clear(false);
 }
 
+// FUNCTION: 0x005CE7C0 stdext::hash_map<RoomModelUse, int, RoomModelUseCompare>::operator[]
+
 // From src/World/0x005CE8A0_EC_ModelPlacement_ModelPlacement.cpp
 // FUNCTION: 0x005CE8A0
 EC::ModelPlacement::ModelPlacement() : orientation(0.0f, 0.0f, 0.0f, 1.0f), scale(1.0f), overrides(Math::VectorUA4f())
@@ -1243,6 +1243,8 @@ static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &r
         list.elementType = type;
     }
 }
+
+// FUNCTION: 0x005CEA60 EC::CExteriorChunk::`scalar deleting destructor'
 
 // FUNCTION: 0x005CEA80
 void EC::CExteriorChunk::LoadRml(ChunkManager *parent)

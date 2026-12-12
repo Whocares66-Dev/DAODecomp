@@ -103,6 +103,11 @@
 #pragma intrinsic(_ReadBarrier)
 
 extern CRules *g_rules;
+extern LodManager g_lodManager;
+extern GUI::ScaleformManager *g_scaleformManager;
+
+// DeactivateHostiles constructs its ECList cursor out of line (0x005389F0).
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
 MapWithDescriptor DAT_00c34e18((LocString()));
 MapWithDescriptor DAT_00c34e50((LocString()));
@@ -123,8 +128,6 @@ static __forceinline void SendToGUISystem(GUI::InvokeCallbackMessage &message, I
 }
 
 Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
-
-extern LodManager g_lodManager;
 
 // FUNCTION: 0x0068CAE0
 ECBase::ECString Conversation::GetResRef()
@@ -221,8 +224,6 @@ bool GameModeDialog::TakesData()
 {
     return true;
 }
-
-extern GUI::ScaleformManager *g_scaleformManager;
 
 // FUNCTION: 0x0068CC60
 void GameModeDialog::InvokeConversationOnNPCLineFinished()
@@ -439,8 +440,8 @@ void GameModeDialog::PlaceDialogueCamera()
         q.Normalize();
         if (creature)
         {
-            Vector3 *(CCCreature::*eyesLocal)(Vector3 *) = &CCCreature::EyesLocal;
-            const Vector3 *localEye = (creature->*eyesLocal)(reinterpret_cast<Vector3 *>(&delta));
+            Math::Vector4f *(CCCreature::*eyesLocal)(Math::Vector4f *) = &CCCreature::EyesLocal;
+            const Math::Vector4f *localEye = (creature->*eyesLocal)(&delta);
             eye.v = Quaternion::RotateVector(&scratch, &q, localEye)->v;
         }
         else
@@ -1072,9 +1073,6 @@ void GameModeDialog::EndConversation(Conversation *conversation)
     }
     MarkFinished();
 }
-
-// DeactivateHostiles constructs its ECList cursor out of line (0x005389F0).
-template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
 // FUNCTION: 0x0068F6B0
 void GameModeDialog::DeactivateHostiles()

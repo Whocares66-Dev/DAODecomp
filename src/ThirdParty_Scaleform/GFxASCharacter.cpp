@@ -1016,7 +1016,7 @@ void GFxASCharacter::SetName(const GASString &name)
 // FUNCTION: 0x0097DF50
 const GASString &GFxASCharacter::GetName() const
 {
-    const GFxCharacterHandle *handle = const_cast<GFxASCharacter *>(this)->GetCharacterHandle();
+    const GFxCharacterHandle *handle = GetCharacterHandle();
     return handle ? handle->GetName() : GFxCharacter::GetName();
 }
 

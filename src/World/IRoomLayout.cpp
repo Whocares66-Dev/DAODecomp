@@ -1,6 +1,7 @@
 #include "PCH/WorldPCH.h"
-#include "TreeInstance.h"
+
 #include "TreeInstanceArray.h"
+#include "TreeInstance.h"
 
 #include "IRoomLayout.h"
 #include "IAreaLayout.h"
@@ -212,7 +213,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
             unsigned char flagDefault = 0;
             Quaternion rotationDefault(0, 0, 0, 1);
             float scaleDefault = 0.0f;
-            float tintDefault[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+            const Math::Vector4f tintDefault(1.0f, 1.0f, 1.0f, 1.0f);
             for (unsigned int i = 0; i < n; ++i)
             {
                 Gff4::TemplateView idTemplate;
@@ -245,7 +246,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 p->scale = elem.ReadFloat(scaleField, &scaleDefault);
 
                 Math::Vector4f tint;
-                elem.ReadFloatVector4(&tint, elem.GetTemplateView(&tintTemplate)->FindFieldById(0xd2f), tintDefault);
+                elem.ReadFloatVector4(&tint, elem.GetTemplateView(&tintTemplate)->FindFieldById(0xd2f), &tintDefault.x);
                 Math::Color4f color;
                 color.r = tint.x;
                 color.g = tint.y;
@@ -334,8 +335,8 @@ inline void IRoomLayout::SetSeen(int state, int immediate)
 
 // The element at p, checked against the array's end as the exe has it inline: 0
 // when the array is empty.
-static __forceinline Graphics::IBaseObject **SceneObjectOrNull(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
-                                                               Graphics::IBaseObject **p)
+static inline Graphics::IBaseObject **SceneObjectOrNull(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
+                                                        Graphics::IBaseObject **p)
 {
     if ((p == 0 ? 0 : (unsigned int)(objects.RawLast() - p)) != 0)
     {
@@ -363,7 +364,7 @@ Graphics::IBaseObject **IRoomLayout::GetSceneObjectsBegin()
 // FUNCTION: 0x00A29360 std::vector<MeshLightmapRecord>::push_back
 
 // The direction with x, y and z negated.
-static __forceinline Math::Vector4f NegatedXYZ(const Math::Vector4f *v)
+static inline Math::Vector4f NegatedXYZ(const Math::Vector4f *v)
 {
     return Math::Vector4f(-v->x, -v->y, -v->z, v->w);
 }
@@ -415,57 +416,51 @@ void IRoomLayout::NoOp()
 // FUNCTION: 0x00A29690
 void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
 {
-    unsigned int count;
-    struct
-    {
-        const wchar_t *name, *path;
-    } defaults;
     __declspec(align(16)) union {
         Gff4::TemplateView view;
         float storage[4];
     } tv;
     // The view and the vector share one slot; a union cannot hold Math::Vector4f (user constructors).
-    Math::Vector4f *vec = (Math::Vector4f *)tv.storage;
-    count = 0;
-    Gff4::Field *f1 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf5);
-    objectParams.objectId = reader->ReadDword(f1, &count);
-    count = 0;
-    Gff4::Field *f2 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
-    objectParams.name.Assign(reader->ReadStringPtr(f2, (const wchar_t **)&count));
-    count = 0;
-    Gff4::Field *f3 = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
-    objectParams.pool.Assign(reader->ReadStringPtr(f3, (const wchar_t **)&count));
+    Math::Vector4f *transform = (Math::Vector4f *)tv.storage;
+    {
+        unsigned int defaultId = 0;
+        Gff4::Field *idField = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf5);
+        objectParams.objectId = reader->ReadDword(idField, &defaultId);
+    }
+    {
+        const wchar_t *defaultName = 0;
+        Gff4::Field *nameField = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
+        objectParams.name.Assign(reader->ReadStringPtr(nameField, &defaultName));
+    }
+    {
+        const wchar_t *defaultPool = 0;
+        Gff4::Field *poolField = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
+        objectParams.pool.Assign(reader->ReadStringPtr(poolField, &defaultPool));
+    }
     objectParams.word.Assign(L"");
     objectParams.groupsMask = 0;
     objectParams.name2.Assign(L"");
     Gff4::ListReader list;
     reader->ReadList(&list, reader->GetTemplateView(&tv.view)->FindFieldById(0xcfe));
-    count = Gff4::ListCount(list);
+    unsigned int count = Gff4::ListCount(list);
     unsigned int i = 0;
     if (i < count)
     {
-        __declspec(align(16)) float dflt[4];
-        dflt[0] = 0.0f;
-        defaults.name = 0;
-        dflt[1] = 0.0f;
-        defaults.path = 0;
-        dflt[2] = 0.0f;
-        dflt[3] = 1.0f;
+        const Math::Vector4f defaultTransform(0.0f, 0.0f, 0.0f, 1.0f);
+        const wchar_t *stringDefaults[2] = {0, 0};
         do
         {
-            Gff4::StructReader elem = list.GetStructElement(i);
-            struct
-            {
-                Gff4::TemplateView a, c;
-            } views;
-            Gff4::TemplateView viewb;
-            Gff4::Field *fieldA = elem.GetTemplateView(&views.a)->FindFieldById(0xcfb);
-            ECBase::ECString nameA(elem.ReadStringPtr(fieldA, &defaults.name));
-            elem.ReadFloatVector4(vec, elem.GetTemplateView(&viewb)->FindFieldById(0xcfc), dflt);
-            Math::VectorUA4f v0(vec);
-            Gff4::Field *fieldB = elem.GetTemplateView(&views.c)->FindFieldById(0xca3);
-            __declspec(align(4)) ECBase::ECString nameB(elem.ReadStringPtr(fieldB, &defaults.path));
-            __declspec(align(8)) LightmapAtlas atlas(nameA, &v0, nameB);
+            Gff4::StructReader element = list.GetStructElement(i);
+            Gff4::TemplateView stringViews[2];
+            Gff4::TemplateView transformView;
+            Gff4::Field *textureField = element.GetTemplateView(&stringViews[0])->FindFieldById(0xcfb);
+            ECBase::ECString textureName(element.ReadStringPtr(textureField, &stringDefaults[0]));
+            element.ReadFloatVector4(transform, element.GetTemplateView(&transformView)->FindFieldById(0xcfc),
+                                     &defaultTransform.x);
+            Math::VectorUA4f offsetScale(transform);
+            Gff4::Field *meshField = element.GetTemplateView(&stringViews[1])->FindFieldById(0xca3);
+            ECBase::ECString meshName(element.ReadStringPtr(meshField, &stringDefaults[1]));
+            LightmapAtlas atlas(textureName, &offsetScale, meshName);
             objectParams.meshes.push_back(atlas);
         } while (++i < count);
     }
@@ -476,24 +471,16 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
 // FUNCTION: 0x00A29A80
 void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record)
 {
-    Math::Vector4f defaults;
-    const wchar_t *stringDefault;
-    Math::Vector4f position;
-
-    defaults.x = 0.0f;
-    defaults.y = 0.0f;
-    defaults.z = 0.0f;
-
     Gff4::Field *fld;
-    reader->ReadFloatVector3(&position, reader->GetTemplateView().FindFieldById(4), &defaults.x);
-    defaults.x = 0.0f;
-    defaults.y = 0.0f;
-    defaults.z = 0.0f;
-    defaults.w = 1.0f;
+    Math::Vector4f position;
+    {
+        const Math::Vector4f defaultPosition(0.0f, 0.0f, 0.0f);
+        reader->ReadFloatVector3(&position, reader->GetTemplateView().FindFieldById(4), &defaultPosition.x);
+    }
     record->position.simd = position.v;
-
+    const Math::Vector4f defaultRotation(0.0f, 0.0f, 0.0f, 1.0f);
     Math::VectorUA4f rotation;
-    const Math::Vector4f *q = reader->ReadFloatVector4ById(&rotation, 5, &defaults);
+    const Math::Vector4f *q = reader->ReadFloatVector4ById(&rotation, 5, &defaultRotation);
     Quaternion &orientation = record->orientation;
     orientation.x = q->x;
     orientation.y = q->y;
@@ -546,11 +533,8 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     unsigned int i = 0;
     if (i < count)
     {
-        defaults.x = 0.0f;
-        defaults.y = 0.0f;
-        defaults.z = 0.0f;
-        defaults.w = 1.0f;
-        stringDefault = 0;
+        const Math::Vector4f defaults(0.0f, 0.0f, 0.0f, 1.0f);
+        const wchar_t *stringDefault = 0;
         do
         {
             Gff4::StructReader elem = list.GetStructElement(i);

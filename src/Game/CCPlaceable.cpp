@@ -1151,14 +1151,14 @@ bool CCPlaceable::Covers(float *point)
             {
                 FixedArray<Math::Vector4f> pts(4);
                 Math::Vector4f tmp;
-                const float *cell = grid->CellPosition(&tmp.x, 0, 0, false, 0);
-                _mm_store_ps(&pts.At(0)->x, _mm_load_ps(cell));
-                cell = grid->CellPosition(&tmp.x, 0, LastColumn(*grid), false, 0);
-                _mm_store_ps(&pts.At(1)->x, _mm_load_ps(cell));
-                cell = grid->CellPosition(&tmp.x, LastRow(*grid), LastColumn(*grid), false, 0);
-                _mm_store_ps(&pts.At(2)->x, _mm_load_ps(cell));
-                cell = grid->CellPosition(&tmp.x, LastRow(*grid), 0, false, 0);
-                _mm_store_ps(&pts.At(3)->x, _mm_load_ps(cell));
+                const Math::Vector4f *cell = grid->CellPosition(&tmp, 0, 0, false, 0);
+                _mm_store_ps(&pts.At(0)->x, _mm_load_ps(&cell->x));
+                cell = grid->CellPosition(&tmp, 0, LastColumn(*grid), false, 0);
+                _mm_store_ps(&pts.At(1)->x, _mm_load_ps(&cell->x));
+                cell = grid->CellPosition(&tmp, LastRow(*grid), LastColumn(*grid), false, 0);
+                _mm_store_ps(&pts.At(2)->x, _mm_load_ps(&cell->x));
+                cell = grid->CellPosition(&tmp, LastRow(*grid), 0, false, 0);
+                _mm_store_ps(&pts.At(3)->x, _mm_load_ps(&cell->x));
                 const float half = grid->cellSize * 0.5f;
                 pts.At(0)->x -= half;
                 pts.At(0)->y -= half;
@@ -1236,16 +1236,16 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     Quaternion q = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&forward));
 
     // Extend the grid corner positions by half a unit to reach the patch boundary.
-    grid->CellPosition(&lowerLeft.x, 0, 0, false, 0);
+    grid->CellPosition(&lowerLeft, 0, 0, false, 0);
     lowerLeft.x -= 0.5;
     lowerLeft.y -= 0.5;
-    grid->CellPosition(&otherCorners.upperLeft.x, LastRow(*grid), 0, false, 0);
+    grid->CellPosition(&otherCorners.upperLeft, LastRow(*grid), 0, false, 0);
     otherCorners.upperLeft.x -= 0.5;
     otherCorners.upperLeft.y += 0.5;
-    grid->CellPosition(&upperRight.x, LastRow(*grid), LastColumn(*grid), false, 0);
+    grid->CellPosition(&upperRight, LastRow(*grid), LastColumn(*grid), false, 0);
     upperRight.x += 0.5;
     upperRight.y += 0.5;
-    grid->CellPosition(&otherCorners.lowerRight.x, 0, LastColumn(*grid), false, 0);
+    grid->CellPosition(&otherCorners.lowerRight, 0, LastColumn(*grid), false, 0);
     otherCorners.lowerRight.x += 0.5;
     otherCorners.lowerRight.y -= 0.5;
 

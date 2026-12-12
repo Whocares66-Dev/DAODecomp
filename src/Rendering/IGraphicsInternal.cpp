@@ -1361,12 +1361,9 @@ void Eclipse::IGraphicsInternal::RemoveOffscreenScene(Graphics::ISceneInstance *
     offscreenScenes.RemoveValue(scene);
 }
 
+// FUNCTION: 0x00528FC0 std::_Destroy_range<GuiMovieEntry,std::allocator<GuiMovieEntry> >
 // FUNCTION: 0x00529040 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::_Erase
 // FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
-
-template <> inline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
-{
-}
 
 // Erases the element the iterator points at; the result is the next element (valid unless it is the end).
 // FUNCTION: 0x005293D0
@@ -1568,6 +1565,8 @@ void Eclipse::IGraphicsInternal::FlushDeferredDeletes()
 {
     deferredDeletes.DeleteAll(0);
 }
+
+// FUNCTION: 0x00529C30 ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray
 
 // FUNCTION: 0x00529C70
 bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, unsigned height, bool fullscreen,
@@ -2033,8 +2032,6 @@ inline Eclipse::IGraphicsInternal::~IGraphicsInternal()
 {
     FlushDeferredDeletes();
 }
-
-template __declspec(noinline) std::vector<GuiMovieEntry>::~vector();
 
 // FUNCTION: 0x0052B300 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::insert
 

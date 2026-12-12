@@ -19,6 +19,7 @@
 #include "Physics/JointPrototype.h"
 #include "Physics/MaterialPrototype.h"
 #include "Physics/MeshShapePrototype.h"
+#include "Physics/ConvexShapePrototype.h"
 #include "Physics/NxConversions.h"
 #include "Physics/PhysicsAllocator.h"
 #include "Physics/PhysicsManager.h"
@@ -940,9 +941,9 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *
             CopyShapeName(*desc, proto->name8.ToNarrow());
     }
     desc->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
-    MeshShapePrototype *meshProto = static_cast<MeshShapePrototype *>(proto);
-    desc->meshFlags = meshProto->smoothSphereCollisions == 1 ? NX_MESH_SMOOTH_SPHERE_COLLISIONS : 0;
-    MemoryStream *data = meshProto->GetMesh();
+    ConvexShapePrototype *convexProto = static_cast<ConvexShapePrototype *>(proto);
+    desc->meshFlags = convexProto->smoothSphereCollisions == 1 ? NX_MESH_SMOOTH_SPHERE_COLLISIONS : 0;
+    MemoryStream *data = convexProto->GetMesh();
     NxConvexMesh *mesh = PhysicsManager::Get()->CreateConvexMesh(data);
     Math::Matrix4x4f pose;
     desc->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);

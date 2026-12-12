@@ -1871,19 +1871,6 @@ static __forceinline const ECBase::ECString *ParameterName(const ECBase::ECStrin
     return &name;
 }
 
-namespace
-{
-// Keep each lighting parameter name alive through the setter call. VC8 gives these
-// strings separate stack slots from the shared slot for implicit conversions.
-struct MaterialParameterName
-{
-    explicit MaterialParameterName(const wchar_t *name) : value(name)
-    {
-    }
-    ECBase::ECString value;
-};
-} // namespace
-
 // FUNCTION: 0x0052F9C0
 bool SpeedTreeModel::SetupMaterials()
 {
@@ -1942,25 +1929,22 @@ bool SpeedTreeModel::SetupMaterials()
     leafCardMaterial->SetVector4ArrayParameter(ParameterName(L"g_mIrradianceParams"), &irradianceParams, true);
     leafCardMaterial->SetParameter(L"g_vLeafAngleScalars", leafAngleScalars, true);
     leafCardMaterial->SetParameter(L"g_vColorMultiplier", colorMultiplier, true);
-    branchMaterial->SetParameter(MaterialParameterName(L"g_vMaterialAmbient").value, branchAmbient, true);
-    branchMaterial->SetParameter(MaterialParameterName(L"g_vMaterialDiffuse").value, branchDiffuse, true);
-    branchMaterial->SetParameter(MaterialParameterName(L"g_vDiffuseScale").value, branchDiffuseScale, true);
-    branchMaterial->SetFloatParameter(&MaterialParameterName(L"g_fLeafLightingAdjust").value, &leafLightingAdjust,
-                                      true);
-    frondMaterial->SetParameter(MaterialParameterName(L"g_vMaterialAmbient").value, frondAmbient, true);
-    frondMaterial->SetParameter(MaterialParameterName(L"g_vMaterialDiffuse").value, frondDiffuse, true);
-    frondMaterial->SetParameter(MaterialParameterName(L"g_vDiffuseScale").value, frondDiffuseScale, true);
-    frondMaterial->SetFloatParameter(&MaterialParameterName(L"g_fLeafLightingAdjust").value, &leafLightingAdjust, true);
-    leafMeshMaterial->SetParameter(MaterialParameterName(L"g_vMaterialAmbient").value, leafMeshAmbient, true);
-    leafMeshMaterial->SetParameter(MaterialParameterName(L"g_vMaterialDiffuse").value, leafMeshDiffuse, true);
-    leafMeshMaterial->SetParameter(MaterialParameterName(L"g_vDiffuseScale").value, leafMeshDiffuseScale, true);
-    leafMeshMaterial->SetFloatParameter(&MaterialParameterName(L"g_fLeafLightingAdjust").value, &leafLightingAdjust,
-                                        true);
-    leafCardMaterial->SetParameter(MaterialParameterName(L"g_vMaterialAmbient").value, leafCardAmbient, true);
-    leafCardMaterial->SetParameter(MaterialParameterName(L"g_vMaterialDiffuse").value, leafCardDiffuse, true);
-    leafCardMaterial->SetParameter(MaterialParameterName(L"g_vDiffuseScale").value, leafCardDiffuseScale, true);
-    leafCardMaterial->SetFloatParameter(&MaterialParameterName(L"g_fLeafLightingAdjust").value, &leafLightingAdjust,
-                                        true);
+    branchMaterial->SetParameter(L"g_vMaterialAmbient", branchAmbient, true);
+    branchMaterial->SetParameter(L"g_vMaterialDiffuse", branchDiffuse, true);
+    branchMaterial->SetParameter(L"g_vDiffuseScale", branchDiffuseScale, true);
+    branchMaterial->SetFloatParameter(ParameterName(L"g_fLeafLightingAdjust"), &leafLightingAdjust, true);
+    frondMaterial->SetParameter(L"g_vMaterialAmbient", frondAmbient, true);
+    frondMaterial->SetParameter(L"g_vMaterialDiffuse", frondDiffuse, true);
+    frondMaterial->SetParameter(L"g_vDiffuseScale", frondDiffuseScale, true);
+    frondMaterial->SetFloatParameter(ParameterName(L"g_fLeafLightingAdjust"), &leafLightingAdjust, true);
+    leafMeshMaterial->SetParameter(L"g_vMaterialAmbient", leafMeshAmbient, true);
+    leafMeshMaterial->SetParameter(L"g_vMaterialDiffuse", leafMeshDiffuse, true);
+    leafMeshMaterial->SetParameter(L"g_vDiffuseScale", leafMeshDiffuseScale, true);
+    leafMeshMaterial->SetFloatParameter(ParameterName(L"g_fLeafLightingAdjust"), &leafLightingAdjust, true);
+    leafCardMaterial->SetParameter(L"g_vMaterialAmbient", leafCardAmbient, true);
+    leafCardMaterial->SetParameter(L"g_vMaterialDiffuse", leafCardDiffuse, true);
+    leafCardMaterial->SetParameter(L"g_vDiffuseScale", leafCardDiffuseScale, true);
+    leafCardMaterial->SetFloatParameter(ParameterName(L"g_fLeafLightingAdjust"), &leafLightingAdjust, true);
     return true;
 }
 

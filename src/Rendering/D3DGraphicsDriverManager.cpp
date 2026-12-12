@@ -8,7 +8,6 @@
 #include "D3DDeviceInfo.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include <ddraw.h>
-#include <new>
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
@@ -163,17 +162,7 @@ bool D3DGraphicsDriverManager::Initialize()
     {
         return false;
     }
-    void *storage = ::operator new(sizeof(D3DGraphicsCapabilitiesDriverManager));
-    D3DGraphicsCapabilitiesDriverManager *p;
-    if (storage != 0)
-    {
-        p = new (storage) D3DGraphicsCapabilitiesDriverManager(direct3D9);
-    }
-    else
-    {
-        p = 0;
-    }
-    capabilitiesManager = p;
+    capabilitiesManager = new D3DGraphicsCapabilitiesDriverManager(direct3D9);
     initialized = true;
     return true;
 }
@@ -185,7 +174,8 @@ void D3DGraphicsDriverManager::ReleaseDriver()
 }
 
 // FUNCTION: 0x00865420
-bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(CreationParameters *p1, const CreationParameters *p2, int *p3)
+bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(CreationParameters *p1, const CreationParameters *p2,
+                                                              int *p3)
 {
     IDirect3D9 *d3d = direct3D9;
     memset(p1, 0, sizeof(CreationParameters));
@@ -223,7 +213,7 @@ bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(CreationParameters
     }
     if (p3[4] == 0)
     {
-        p1->behavior = 0x40;
+        p1->behavior = D3DCREATE_HARDWARE_VERTEXPROCESSING;
     }
     else
     {
@@ -233,8 +223,8 @@ bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(CreationParameters
     {
         if (p1->pp.Windowed != 0)
         {
-            p1->pp.BackBufferWidth = 0x280;
-            p1->pp.BackBufferHeight = 0x1e0;
+            p1->pp.BackBufferWidth = 640;
+            p1->pp.BackBufferHeight = 480;
         }
         else
         {
@@ -359,28 +349,28 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
                 CreateEx directDrawCreateEx = reinterpret_cast<CreateEx>(createEx);
                 if (SUCCEEDED(directDrawCreateEx(0, &ddRaw, IID_IDirectDraw7, 0)))
                 {
-                    ddRaw->SetCooperativeLevel(0, 8);
+                    ddRaw->SetCooperativeLevel(0, DDSCL_NORMAL);
                     total = 0;
 
                     unsigned int best = 0xffffffff;
                     DDSCAPS2 caps;
                     ZeroMemory(&caps, sizeof(caps));
-                    caps.dwCaps = 0x4200;
+                    caps.dwCaps = DDSCAPS_PRIMARYSURFACE | DDSCAPS_VIDEOMEMORY;
                     ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
-                    caps.dwCaps = 0x10007000;
+                    caps.dwCaps = DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY | DDSCAPS_3DDEVICE | DDSCAPS_TEXTURE;
                     ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
-                    caps.dwCaps = 0x10005000;
+                    caps.dwCaps = DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY | DDSCAPS_TEXTURE;
                     ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
-                    caps.dwCaps = 0x10004040;
+                    caps.dwCaps = DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY | DDSCAPS_OFFSCREENPLAIN;
                     ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
@@ -423,7 +413,7 @@ void D3DGraphicsDriverManager::DestroyDriver()
 // FUNCTION: 0x00865860
 D3DGraphicsDriver *D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, unsigned int *width, unsigned int *height,
                                                                    unsigned char samples, bool windowed, bool depth,
-                                                                   unsigned char stencil, bool vsync, int p9, int p10)
+                                                                   unsigned char stencil, bool useHAL, int p9, int p10)
 {
     if (driver)
     {
@@ -453,7 +443,7 @@ D3DGraphicsDriver *D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, un
     cp.pp.BackBufferWidth = *width;
     cp.adapter = 0;
     cp.pp.BackBufferHeight = *height;
-    cp.type = vsync ? D3DDEVTYPE_HAL : D3DDEVTYPE_REF;
+    cp.type = useHAL ? D3DDEVTYPE_HAL : D3DDEVTYPE_REF;
     cp.pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
     cp.pp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
     if (depth)
@@ -534,8 +524,8 @@ IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParam
     unsigned ms = g_multisampleLimit;
     if (!(g_multisampleLimit < g_multisampleRequest))
         ms = g_multisampleRequest;
-    p->pp.MultiSampleType = (D3DMULTISAMPLE_TYPE)ms;
-    if ((int)ms > 0)
+    p->pp.MultiSampleType = static_cast<D3DMULTISAMPLE_TYPE>(ms);
+    if (p->pp.MultiSampleType > D3DMULTISAMPLE_NONE)
         p->pp.Flags &= ~D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
     p->pp.PresentationInterval = g_useVSync ? D3DPRESENT_INTERVAL_DEFAULT : D3DPRESENT_INTERVAL_IMMEDIATE;
     IDirect3DDevice9 *result = 0;
@@ -606,9 +596,8 @@ IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParam
 }
 
 // FUNCTION: 0x00865F20
-bool D3DDriver::D3DGraphicsDriverManager::FindBestCreationParameters(CreationParameters *output, const CreationParameters *request,
-                                                                     int *options, HWND hwnd, D3DGraphicsDriver *device,
-                                                                     bool test)
+bool D3DGraphicsDriverManager::FindBestCreationParameters(CreationParameters *output, const CreationParameters *request,
+                                                          int *options, HWND hwnd, D3DGraphicsDriver *device, bool test)
 {
     CD3DEnumeration *en = GetEnumeration(false);
     CreationParameters defaults;
@@ -691,7 +680,8 @@ bool D3DGraphicsDriverManager::FindClosestDisplayResolution(D3DDeviceCombo *comb
             D3DDISPLAYMODE cur = *e;
             if (cur.Format == combo->AdapterFormat)
             {
-                int d = abs((int)cur.Width - (int)wanted.Width) + abs((int)cur.Height - (int)wanted.Height);
+                int d =
+                    abs(static_cast<int>(cur.Width - wanted.Width)) + abs(static_cast<int>(cur.Height - wanted.Height));
                 if (d < bestDist)
                 {
                     best = *e;
@@ -715,37 +705,36 @@ bool D3DGraphicsDriverManager::FindClosestDisplayResolution(D3DDeviceCombo *comb
 // FUNCTION: 0x008663A0 ECBase::ECDynArray<enum _D3DFORMAT>::VectorContains
 
 // FUNCTION: 0x00866410
-float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const CreationParameters *b, D3DDISPLAYMODE *c)
+float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const CreationParameters *b,
+                                                        D3DDISPLAYMODE *c)
 {
     float score = 0.0f;
     if (a->AdapterOrdinal == b->adapter)
     {
-        score = score + 1000.0;
+        score += 1000.0f;
     }
     if (a->DeviceType == b->type)
     {
-        score = score + 100.0;
+        score += 100.0f;
     }
-    if (a->DeviceType == 1)
+    if (a->DeviceType == D3DDEVTYPE_HAL)
     {
-        score = score + 0.10000000149011612;
+        score += 0.1f;
     }
-    int win = a->Windowed;
+    BOOL win = a->Windowed;
     if (win == b->pp.Windowed)
     {
-        score = score + 10.0;
+        score += 10.0f;
     }
     D3DFORMAT adapterFormat = a->AdapterFormat;
     if (adapterFormat == b->adapterFormat)
     {
-        score = score + 1.0;
+        score += 1.0f;
     }
     else
     {
-        double f =
-            0.8999999761581421 -
-            (float)abs(GetFormatColorBits(adapterFormat) - GetFormatColorBits(b->adapterFormat)) * 0.20000000298023224;
-        float r = f > 0.0 ? f : 0.0;
+        double f = 0.9f - abs(GetFormatColorBits(adapterFormat) - GetFormatColorBits(b->adapterFormat)) * 0.2f;
+        float r = f > 0.0f ? f : 0.0f;
         score = r + score;
     }
     if (win == 0)
@@ -763,16 +752,18 @@ float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const
         }
         if (ok)
         {
-            score = score + 0.10000000149011612;
+            score += 0.1f;
         }
     }
-    if (((b->behavior & 0x80) != 0 || (b->behavior & 0x40) != 0) && (a->deviceInfo->Caps.DevCaps & 0x10000) != 0)
+    if (((b->behavior & D3DCREATE_MIXED_VERTEXPROCESSING) != 0 ||
+         (b->behavior & D3DCREATE_HARDWARE_VERTEXPROCESSING) != 0) &&
+        (a->deviceInfo->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0)
     {
-        score = score + 1.0;
+        score += 1.0f;
     }
-    if ((a->deviceInfo->Caps.DevCaps & 0x10000) != 0)
+    if ((a->deviceInfo->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0)
     {
-        score = score + 0.10000000149011612;
+        score += 0.1f;
     }
     bool found = false;
     unsigned n = a->adapterInfo->displayModeList.size();
@@ -790,25 +781,23 @@ float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const
         } while (i < n);
         if (found)
         {
-            score = score + 1.0;
+            score += 1.0f;
         }
     }
     D3DFORMAT backBufferFormat = a->BackBufferFormat;
     if (backBufferFormat == b->pp.BackBufferFormat)
     {
-        score = score + 1.0;
+        score += 1.0f;
     }
     else
     {
-        double f = 0.8999999761581421 -
-                   (float)abs(GetFormatColorBits(backBufferFormat) - GetFormatColorBits(b->pp.BackBufferFormat)) *
-                       0.20000000298023224;
-        float r = f > 0.0 ? f : 0.0;
+        double f = 0.9f - abs(GetFormatColorBits(backBufferFormat) - GetFormatColorBits(b->pp.BackBufferFormat)) * 0.2f;
+        float r = f > 0.0f ? f : 0.0f;
         score = r + score;
     }
     if (backBufferFormat == a->AdapterFormat)
     {
-        score = score + 0.10000000149011612;
+        score += 0.1f;
     }
     n = a->multiSampleTypeList.size();
     i = 0;
@@ -817,10 +806,10 @@ float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const
         do
         {
             D3DMULTISAMPLE_TYPE t = a->multiSampleTypeList[i];
-            unsigned q = a->multiSampleQualityList[i];
-            if (t == b->pp.MultiSampleType && q >= (unsigned)b->pp.MultiSampleQuality)
+            UINT q = a->multiSampleQualityList[i];
+            if (t == b->pp.MultiSampleType && q >= b->pp.MultiSampleQuality)
             {
-                score = score + 1.0;
+                score += 1.0f;
                 break;
             }
             i++;
@@ -828,7 +817,7 @@ float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const
     }
     if (a->depthStencilFormatList.VectorContains(b->pp.AutoDepthStencilFormat))
     {
-        score = score + 1.0;
+        score += 1.0f;
     }
     found = false;
     n = a->adapterInfo->displayModeList.size();
@@ -846,21 +835,15 @@ float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const
         } while (i < n);
         if (found)
         {
-            score = score + 1.0;
+            score += 1.0f;
         }
     }
     return score;
 }
-
-} // namespace D3DDriver
-// From
-// src/Rendering/0x00867830_Graphics_ExternalDeviceCaps_ExternalDeviceCaps.cpp
-
-namespace D3DDriver
-{
 // From src/Rendering/0x008667D0_D3DDriver_D3DGraphicsDriverManager_ModeSatisfiesRequest.cpp
 // FUNCTION: 0x008667D0
-bool D3DGraphicsDriverManager::ModeSatisfiesRequest(D3DDeviceCombo *combo, const CreationParameters *request, int *options)
+bool D3DGraphicsDriverManager::ModeSatisfiesRequest(D3DDeviceCombo *combo, const CreationParameters *request,
+                                                    int *options)
 {
     if (options[0] == 1 && combo->AdapterOrdinal != request->adapter)
         return false;
@@ -870,7 +853,8 @@ bool D3DGraphicsDriverManager::ModeSatisfiesRequest(D3DDeviceCombo *combo, const
         return false;
     if (options[3] == 1 && combo->AdapterFormat != request->adapterFormat)
         return false;
-    if (options[4] == 1 && (request->behavior & 0x40) && !(combo->deviceInfo->Caps.DevCaps & 0x10000))
+    if (options[4] == 1 && (request->behavior & D3DCREATE_HARDWARE_VERTEXPROCESSING) &&
+        !(combo->deviceInfo->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT))
         return false;
     if (options[5] == 1 && request->pp.Windowed == 0)
     {
@@ -881,7 +865,8 @@ bool D3DGraphicsDriverManager::ModeSatisfiesRequest(D3DDeviceCombo *combo, const
             do
             {
                 D3DDISPLAYMODE m = combo->adapterInfo->displayModeList[i];
-                if (m.Format == combo->AdapterFormat && m.Width == request->pp.BackBufferWidth && m.Height == request->pp.BackBufferHeight)
+                if (m.Format == combo->AdapterFormat && m.Width == request->pp.BackBufferWidth &&
+                    m.Height == request->pp.BackBufferHeight)
                     goto sizeFound;
                 ++i;
             } while (i < count);
@@ -1003,8 +988,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
     else
     {
         flags = request->behavior;
-        int hardwareTransform =
-            combo->deviceInfo->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT;
+        int hardwareTransform = combo->deviceInfo->Caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT;
         if (!hardwareTransform && (flags & (D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MIXED_VERTEXPROCESSING)))
             flags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
         if (!(flags & (D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MIXED_VERTEXPROCESSING |

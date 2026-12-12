@@ -178,14 +178,6 @@ static inline Graphics::RenderStream *GetVertexBuffer(const GraphicsStructures::
     return mesh.deviceBuffer0;
 }
 
-static inline GraphicsStructures::ObjectNodeMesh *ConstructMeshNode(GraphicsStructures::ObjectNodeMeshBlueprint *self,
-                                                                    char **cursor, GraphicsStructures::Object *owner)
-{
-    GraphicsStructures::ObjectNodeMesh *node = GraphicsStructures::ObjectNodeMesh::Construct(*cursor, owner, self);
-    *cursor += sizeof(GraphicsStructures::ObjectNodeMesh);
-    return node;
-}
-
 // FUNCTION: 0x0057D010
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Instantiate(
     char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *blueprint,
@@ -195,13 +187,16 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
     ObjectNodeMesh *node;
     if (!isVFXMesh)
     {
-        node = ConstructMeshNode(this, cursor, owner);
+        ObjectNodeMesh *mesh = ObjectNodeMesh::Construct(*cursor, owner, this);
+        *cursor += sizeof(ObjectNodeMesh);
+        node = mesh;
     }
     else
     {
-        node = ObjectNodeVFXMesh::Construct(*cursor, owner, this);
+        ObjectNodeVFXMesh *vfxNode = ObjectNodeVFXMesh::Construct(*cursor, owner, this);
+        node = vfxNode;
         *cursor += sizeof(ObjectNodeVFXMesh);
-        memcpy(&static_cast<ObjectNodeVFXMesh *>(node)->vfxColor, &vfxColor, sizeof(vfxColor));
+        memcpy(&vfxNode->vfxColor, &vfxColor, sizeof(vfxColor));
     }
     node->byte1C8 = castRuntimeShadow;
 
@@ -701,9 +696,9 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
         memcpy(destination, blendedVertices, bytes);
         driver->UnlockBuffer(info->vertexStream);
         Graphics::VertexRenderStream *stream = info->vertexStream;
-        stream->t.b = 0;
-        stream->t.a = 0;
-        stream->t.c = 1;
+        stream->lockState.offset = 0;
+        stream->lockState.size = 0;
+        stream->lockState.flags = 1;
         void *copied = stream->GetShadowCopy();
         memcpy(copied, blendedVertices, bytes);
         info->hasVertexDeltas = hasWeightedDelta;

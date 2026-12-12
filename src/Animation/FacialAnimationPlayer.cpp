@@ -12,15 +12,6 @@
 #include "Graphics/VectorParameterArray.h"
 #include "Quaternion.h"
 
-namespace
-{
-template <class T> inline T ReadInput(const volatile T &input)
-{
-    return input;
-}
-
-} // namespace
-
 // FUNCTION: 0x0084E750
 bool FacialAnimation::FacialAnimationPlayer::SetAnimatable(IFaceAnimatable *animatable, bool bind)
 {
@@ -192,33 +183,23 @@ void FacialAnimation::FacialAnimationPlayer::GetMemoryFootprint(int *size, int *
 
 // FUNCTION: 0x0084EEF0
 bool FacialAnimation::FacialAnimationPlayer::PlayAnimation(const ECBase::ECString *inputName,
-                                                           const ECBase::ECString *inputGroup,
-                                                           SoundEventInstance *sound, int level, bool loop)
+                                                           const ECBase::ECString *group, SoundEventInstance *sound,
+                                                           int level, bool loop)
 {
     StopAnimation(false, true);
-
-    const ECBase::ECString *name = ReadInput(inputName);
-    if (!name->size())
+    if (inputName->empty() || group->empty())
         return false;
-
-    const ECBase::ECString *group = ReadInput(inputGroup);
-    if (group->size())
-    {
-        soundInstance = sound;
-        looping = ReadInput(loop);
-        fadingOut = false;
-        playLevel = ReadInput(level);
-        animationGroupName = *group;
-        animationName = *name;
-
-        if (actorInstance)
-        {
-            OC3Ent::Face::FxName faceAnimation(name->ToNarrow().c_str());
-            OC3Ent::Face::FxName faceGroup(group->ToNarrow().c_str());
-            return actorInstance->PlayAnim(faceGroup, faceAnimation, false);
-        }
-    }
-    return false;
+    soundInstance = sound;
+    looping = loop;
+    fadingOut = false;
+    playLevel = level;
+    animationGroupName = *group;
+    animationName = *inputName;
+    if (!actorInstance)
+        return false;
+    OC3Ent::Face::FxName faceAnimation(inputName->ToNarrow().c_str());
+    OC3Ent::Face::FxName faceGroup(group->ToNarrow().c_str());
+    return actorInstance->PlayAnim(faceGroup, faceAnimation, false);
 }
 
 using namespace OC3Ent::Face;

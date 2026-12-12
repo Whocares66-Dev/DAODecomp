@@ -25,10 +25,7 @@ class CScriptEvent : public CDataArrays
     int Equals(const CScriptEvent *other);                           // 0x0069BBA0
     int WriteToResGFF(CResGFF *resGff, unsigned int *structId);  // 0x0069BC60
     int ReadFromResGFF(CResGFF *resGff, unsigned int *structId); // 0x0069BCD0
-    // Returns attachedPointers->At(index) (an attached CGameEffect *, not an
-    // integer); named GetIntegerAt to match DAOAddressLibrary (0x0069bdb0)
-    // until renamed to GetAttachedEffect there.
-    CGameEffect *GetIntegerAt(unsigned int index);       // 0x0069BDB0
+    CGameEffect *GetAttachedEffect(unsigned int index);          // 0x0069BDB0
     void WriteToSave(Gff4::BlockRef *handle);                      // 0x0069BF70
     ECBase::ECString *GetResource(unsigned int index);               // 0x0069C0F0
     static unsigned int DefineSaveStruct(Gff4::RootedFile *context); // 0x0069CCA0

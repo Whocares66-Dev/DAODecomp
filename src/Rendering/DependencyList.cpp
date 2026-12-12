@@ -3,9 +3,11 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/DependencyList.h"
 #include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/ListReader.h"
+#include "Gff4/ReadList.h"
 #include "Gff4/StructReader.h"
 
 extern "C" void _ReadWriteBarrier();
@@ -18,28 +20,6 @@ typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
 
 template DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(
     const wchar_t *const &key);
-
-static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4::Field *field)
-{
-    if (field)
-    {
-        int offset = field->offset;
-        char *ptr = reader.dataPtr;
-        int off = *(int *)(ptr + offset);
-        if (off != -1)
-        {
-            unsigned int elem = static_cast<unsigned short>(field->typeWord);
-            return Gff4::ListReader(reader.image->Data() + off, reader.image, reader.imageSize, elem);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, -1);
-}
-
-static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, char *data, unsigned int offset)
-{
-    dst->data = data;
-    dst->offset = offset;
-}
 
 // FUNCTION: 0x005ABAF0
 template <> DependencyMap::Cursor DependencyMap::FindCursor(const wchar_t *const &key)
@@ -77,9 +57,9 @@ bool GraphicsStructures::DependencyList::Load(const ECBase::ECString &name)
         img = Gff4::ImageView(resource.Data(), size);
         Gff4::StructReader root;
         img.GetRootStructReader(&root);
-        Gff4::Field *f = root.GetTemplateView().FindFieldById(0x61a8);
-        Gff4::ListReader list = ReadList(root, f);
-        unsigned int count = list.first ? *list.first : 0;
+        Gff4::Field *listField = root.GetTemplateView().FindFieldById(Gff4::FieldId::DepFileList);
+        Gff4::ListReader list = Gff4::ReadListField(root, listField);
+        unsigned int count = Gff4::ListCount(list);
         _ReadWriteBarrier();
         if (count > 0)
         {
@@ -87,14 +67,15 @@ bool GraphicsStructures::DependencyList::Load(const ECBase::ECString &name)
             do
             {
                 Gff4::StructReader elem = list.GetStructElement(i);
-                Gff4::Field *f2 = elem.GetTemplateView().FindFieldById(0x61a9);
-                const wchar_t *key = elem.ReadStringPtr(f2, &defaultKey);
-                Gff4::Field *f3 = elem.GetTemplateView().FindFieldById(0x61aa);
+                Gff4::Field *keyField = elem.GetTemplateView().FindFieldById(Gff4::FieldId::DepResRef);
+                const wchar_t *key = elem.ReadStringPtr(keyField, &defaultKey);
+                Gff4::Field *dependenciesField = elem.GetTemplateView().FindFieldById(Gff4::FieldId::DepDependencyList);
                 Gff4::StructReader::ListPointer pair;
-                elem.MakeListReader(&pair, f3);
-                DependencyEntry *__restrict e = &dependencies[key];
-                i = i + 1;
-                SetDependencyEntry(e, pair.data, pair.offset);
+                elem.MakeListReader(&pair, dependenciesField);
+                DependencyEntry &entry = dependencies[key];
+                ++i;
+                entry.data = pair.data;
+                entry.offset = pair.offset;
             } while (i < count);
         }
         resources.push_back(resource);

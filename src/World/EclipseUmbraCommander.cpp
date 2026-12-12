@@ -14,6 +14,7 @@
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/Object.h"
 #include "Math/Vector4f.h"
+#include "Math/Matrix4x4f.h"
 #include "Renderer/IPartitionUmbraCommander.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/ICameraInternal.h"
@@ -41,6 +42,7 @@
 #include <math.h>
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "Math/Vector4fDistance.h"
 
 extern unsigned int g_multisampleRequest;
@@ -55,21 +57,10 @@ extern Renderer::RenderContext g_viewState;
 // FUNCTION: 0x00AD54E0 `dynamic atexit destructor for 'g_viewState''
 Renderer::RenderContext g_viewState;
 
-__declspec(align(16)) struct DistanceVec4
+inline Vector3f TranslationOf(const Math::Matrix4x4f &matrix)
 {
-    float x, y, z, w;
-    DistanceVec4()
-    {
-    }
-    DistanceVec4(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
-inline DistanceVec4 TranslationOf(float *t);
+    return Vector3f(matrix.m[3], matrix.m[7], matrix.m[11]);
+}
 
 namespace Renderer
 {
@@ -189,39 +180,23 @@ void __cdecl Renderer::ResolveUmbraDepthPassIds(bool flag)
     static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f10 = c;
 }
 
+// FUNCTION: 0x0045B2E0 std::_Med3<Graphics::IRenderableNode * *,Renderer::NodePositionDistanceLess>
+// FUNCTION: 0x0045B350 std::_Push_heap<Graphics::IRenderableNode * *,int,Graphics::IRenderableNode *,Renderer::NodePositionDistanceLess>
+
 // From src/Rendering/0x0045B3B0_Renderer_TransformDistanceLess_operator.cpp
 // FUNCTION: 0x0045B3B0
 bool Renderer::TransformDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b)
 {
-    DistanceVec4 self(x, y, z);
-    DistanceVec4 pa3 = TranslationOf(a->GetWorldMatrix()->m);
-    DistanceVec4 pa;
-    pa.x = pa3.x;
-    pa.y = pa3.y;
-    pa.z = pa3.z;
-    DistanceVec4 pb3 = TranslationOf(b->GetWorldMatrix()->m);
-    DistanceVec4 pb;
-    pb.x = pb3.x;
-    pb.y = pb3.y;
-    pb.z = pb3.z;
-    __m128 da = _mm_sub_ps(*(__m128 *)&pa, *(__m128 *)&self);
-    __m128 db = _mm_sub_ps(*(__m128 *)&pb, *(__m128 *)&self);
-    DistanceVec4 va;
-    DistanceVec4 vb;
-    *(__m128 *)&va = da;
-    *(__m128 *)&vb = db;
+    Math::Vector4f self(x, y, z);
+    const Vector3f pa3 = TranslationOf(*a->GetWorldMatrix());
+    Math::Vector4f pa(pa3.x, pa3.y, pa3.z);
+    const Vector3f pb3 = TranslationOf(*b->GetWorldMatrix());
+    Math::Vector4f pb(pb3.x, pb3.y, pb3.z);
+    Math::Vector4f va(_mm_sub_ps(pa.v, self.v));
+    Math::Vector4f vb(_mm_sub_ps(pb.v, self.v));
     float la = va.x * va.x + va.y * va.y + va.z * va.z;
     float lb = vb.x * vb.x + vb.y * vb.y + vb.z * vb.z;
     return la < lb;
-}
-
-inline DistanceVec4 TranslationOf(float *t)
-{
-    DistanceVec4 r;
-    r.x = t[3];
-    r.y = t[7];
-    r.z = t[11];
-    return r;
 }
 
 // FUNCTION: 0x0045B4D0
@@ -245,6 +220,17 @@ void Renderer::InitUmbra(bool toolset)
     }
     Console::Console::Get()->SetField_0x7C(&g_viewState);
 }
+
+// FUNCTION: 0x0045B610 std::_Median<Graphics::IRenderableNode * *,Renderer::NodePositionDistanceLess>
+// FUNCTION: 0x0045B720 std::_Med3<Graphics::IRenderableNode * *,Renderer::TransformDistanceLess>
+// FUNCTION: 0x0045B790 std::_Adjust_heap<Graphics::IRenderableNode * *,int,Graphics::IRenderableNode *,Renderer::NodePositionDistanceLess>
+// FUNCTION: 0x0045B820 std::_Push_heap<Graphics::IRenderableNode * *,int,Graphics::IRenderableNode *,Renderer::TransformDistanceLess>
+// FUNCTION: 0x0045B880 std::_Insertion_sort<Graphics::IRenderableNode * *,Renderer::TransformDistanceLess>
+// FUNCTION: 0x0045B930 std::_Unguarded_partition<Graphics::IRenderableNode * *,Renderer::NodePositionDistanceLess>
+// FUNCTION: 0x0045BB00 std::_Insertion_sort<Graphics::IRenderableNode * *,Renderer::NodePositionDistanceLess>
+// FUNCTION: 0x0045BBB0 std::_Median<Graphics::IRenderableNode * *,Renderer::TransformDistanceLess>
+// FUNCTION: 0x0045BCC0 std::_Make_heap<Graphics::IRenderableNode * *,int,Graphics::IRenderableNode *,Renderer::NodePositionDistanceLess>
+// FUNCTION: 0x0045BD20 std::_Adjust_heap<Graphics::IRenderableNode * *,int,Graphics::IRenderableNode *,Renderer::TransformDistanceLess>
 
 // FUNCTION: 0x0045BDB0
 void Renderer::EclipseUmbraCommander::DrawVisible()
@@ -298,6 +284,10 @@ void __cdecl SetDepthPassColorWrite(unsigned char enable);
 
 }
 
+// FUNCTION: 0x0045BF00 std::_Unguarded_partition<Graphics::IRenderableNode * *,Renderer::TransformDistanceLess>
+// FUNCTION: 0x0045C0D0 std::_Make_heap<Graphics::IRenderableNode * *,int,Graphics::IRenderableNode *,Renderer::TransformDistanceLess>
+// FUNCTION: 0x0045C130 std::_Sort_heap<Graphics::IRenderableNode * *,Renderer::NodePositionDistanceLess>
+
 // FUNCTION: 0x0045C190
 void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
 {
@@ -329,6 +319,10 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
 
 // FlushQueries' two sorts; the std::sort helpers they instantiate sit before this object's
 // constructor in the exe (0x0045B2E0..0x0045C650), emitted here as their only user.
+// FUNCTION: 0x0045C2C0 std::_Sort_heap<Graphics::IRenderableNode * *,Renderer::TransformDistanceLess>
+// FUNCTION: 0x0045C320 std::_Sort<Graphics::IRenderableNode * *,int,Renderer::NodePositionDistanceLess>
+// FUNCTION: 0x0045C480 std::_Sort<Graphics::IRenderableNode * *,int,Renderer::TransformDistanceLess>
+
 // FUNCTION: 0x0045C5E0 ECBase::ECDynArray<Graphics::IRenderableNode*>::Sort<Renderer::NodePositionDistanceLess>
 // FUNCTION: 0x0045C650 ECBase::ECDynArray<Graphics::IRenderableNode*>::Sort<Renderer::TransformDistanceLess>
 

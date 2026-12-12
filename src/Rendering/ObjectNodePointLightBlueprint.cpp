@@ -24,23 +24,22 @@ void GraphicsStructures::ObjectNodePointLightBlueprint::GetMemoryFootprint(int *
 }
 
 // FUNCTION: 0x0055F220
-void *__cdecl GraphicsStructures::ObjectNodePointLightBlueprint::ConstructNode(void *memory, Object *owner,
-                                                                               ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodePointLight *GraphicsStructures::ObjectNodePointLightBlueprint::ConstructNode(
+    void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
     return new (memory) ObjectNodePointLight(owner, blueprint);
 }
 
 // FUNCTION: 0x0055F280
-void *__cdecl GraphicsStructures::ObjectNodeAmbientLightBlueprint::ConstructNode(void *memory, Object *owner,
-                                                                                 ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeAmbientLight *GraphicsStructures::ObjectNodeAmbientLightBlueprint::ConstructNode(
+    void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
-    return new (memory)
-        ObjectNodeAmbientLight(owner, blueprint);
+    return new (memory) ObjectNodeAmbientLight(owner, blueprint);
 }
 
 // FUNCTION: 0x0055F2E0
-void *__cdecl GraphicsStructures::ObjectNodeLightProbeBlueprint::ConstructNode(void *memory, Object *owner,
-                                                                               ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeLightProbe *GraphicsStructures::ObjectNodeLightProbeBlueprint::ConstructNode(
+    void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
     return new (memory) ObjectNodeLightProbe(owner, blueprint);
 }

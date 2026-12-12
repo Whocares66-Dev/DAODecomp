@@ -123,11 +123,11 @@ GraphicsStructures::FontGlyphBatch *Graphics::GraphicsDriver::CreateFontGlyphBat
 void *Graphics::GraphicsDriver::LockBuffer(RenderStream *stream, unsigned int offset, unsigned int size,
                                            unsigned int flags)
 {
-    if ((flags & 2) != 0 && !stream->t.flag)
+    if ((flags & 2) != 0 && !stream->lockState.shadowCopyStale)
     {
-        stream->t.c = flags;
-        stream->t.a = size;
-        stream->t.b = offset;
+        stream->lockState.flags = flags;
+        stream->lockState.size = size;
+        stream->lockState.offset = offset;
         return stream->GetShadowCopy() + offset;
     }
     return stream->Lock(offset, size, flags);
@@ -136,11 +136,11 @@ void *Graphics::GraphicsDriver::LockBuffer(RenderStream *stream, unsigned int of
 // FUNCTION: 0x0053AA50
 void Graphics::GraphicsDriver::UnlockBuffer(RenderStream *stream)
 {
-    if ((stream->t.c & 2) != 0 && !stream->t.flag)
+    if ((stream->lockState.flags & 2) != 0 && !stream->lockState.shadowCopyStale)
     {
-        stream->t.c = 0;
-        stream->t.b = 0;
-        stream->t.a = 0;
+        stream->lockState.flags = 0;
+        stream->lockState.offset = 0;
+        stream->lockState.size = 0;
         return;
     }
     stream->Unlock();

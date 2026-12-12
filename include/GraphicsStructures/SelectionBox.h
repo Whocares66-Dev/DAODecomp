@@ -15,20 +15,10 @@ namespace GraphicsStructures
 {
 struct SelectionBoxVertex
 {
-    float x, y, z;
-    union {
-        struct
-        {
-            float w;
-            unsigned char colorBgra[4];
-        };
-        int extra[2];
-    };
+    Math::VectorUA4f position;  // +0x00
+    unsigned char colorBgra[4]; // +0x10
 };
-} // namespace GraphicsStructures
 
-namespace GraphicsStructures
-{
 class SelectionBox : public IGameRenderOperation
 {
   public:
@@ -36,9 +26,9 @@ class SelectionBox : public IGameRenderOperation
     virtual void Execute();  // override slot 1, matched, 0x00554DA0
     virtual void Restore();  /* override slot 2, not yet matched, named after
                                 MinimapRefreshOperation::Restore */
-    __declspec(noinline) void ReleaseGraphics();
+    void ReleaseGraphics();
     void SetCorners(int *topLeft, int *bottomRight);
-    __declspec(noinline) bool CreateGraphics();
+    bool CreateGraphics();
     SelectionBox(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
     SelectionBoxVertex vertices[5]; // +0x8
     Graphics::MaterialObjectInstance *materialInstance; // +0x6C

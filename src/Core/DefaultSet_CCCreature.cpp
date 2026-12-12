@@ -13,11 +13,6 @@ template <class T, class Pr> DefaultSet<T, Pr> &DefaultSet<T, Pr>::operator=(con
     return *this;
 }
 
-template <class T, class Pr> bool DefaultSet<T, Pr>::Contains(const T *key)
-{
-    return set.find(*key) != set.end();
-}
-
 template DefaultSet<unsigned long>::DefaultSet(unsigned long);
 
 template DefaultSet<unsigned long>::~DefaultSet();

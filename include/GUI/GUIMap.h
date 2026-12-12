@@ -5,7 +5,7 @@
 // GUI::GUIScene (0xC0).
 #include "GUI/GUIScene.h"
 #include "Multithreading/SynchSafePointer.h"
-#include <stddef.h>
+
 namespace Graphics
 {
 class Texture;
@@ -33,7 +33,6 @@ class GUIMap : public GUIScene
     virtual void Close();                        // override slot 6
 
     GUIMap();                         // 0x0072FA10
-    GUIMap(const GUIMap &other);      // 0x0072F4F0
     void SetBrushScale(float scale);  // 0x0072F030
     void StampBrush(float *brush);    // 0x0072F040
     void BeginMaskRender(bool clear); // 0x0072F110
@@ -41,8 +40,7 @@ class GUIMap : public GUIScene
     void ReleaseMaskResources();      // 0x0072F220
     void CreateMaskResources();       // 0x0072F5D0
 
-    bool maskActive; // +0xC0
-    char padC1[3];
+    bool maskActive;  // +0xC0
     float brushScale; // +0xC4
     // +0xC8 the 256x256 "mapmask" render target
     // (TextureManager::CreateRenderTarget in CreateMaskResources 0x0072F5D0)

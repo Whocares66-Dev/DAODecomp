@@ -20,6 +20,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
+#include "Gff4/ReadList.h"
 #include "Gff4/StructReader.h"
 #include "MapTrail.h"
 #include "SmartData/Attribute.h"
@@ -684,23 +685,6 @@ MapObject::MapObject(ECBase::ECString *arg)
     AddNamedMember(L"ResourceName", &resourceName);
 }
 
-static inline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Field *field)
-{
-    if (field)
-    {
-        const unsigned int fieldOffset = Gff4::GetFieldOffset(field);
-        unsigned int listOffset;
-        memcpy(&listOffset, root.dataPtr + fieldOffset, sizeof(listOffset));
-        if (listOffset != ~0u)
-        {
-            unsigned elementType = Gff4::FieldType(field->typeWord).lo;
-            char *list = root.image->Data() + listOffset;
-            return Gff4::ListReader(list, root.image, root.imageSize, elementType);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, ~0u);
-}
-
 // FUNCTION: 0x007C8E40
 void MapObject::LoadFromResource(Resources *resource)
 {
@@ -724,7 +708,7 @@ void MapObject::LoadFromResource(Resources *resource)
     if (!ECResMan::Manager()->HasResource(*resourceName.GetValueAddress()))
         resourceName.Set(base + "_en-us.dds");
 
-    Gff4::ListReader pins = ReadListField(root, FindField(root, Gff4::FieldId::MapPinList));
+    Gff4::ListReader pins = Gff4::ReadListField(root, FindField(root, Gff4::FieldId::MapPinList));
     for (unsigned i = 0; i < Gff4::ListCount(pins); ++i)
     {
         Gff4::StructReader element = pins.GetStructElement(i);
@@ -734,7 +718,7 @@ void MapObject::LoadFromResource(Resources *resource)
     }
     locations.NotifyObservers();
 
-    Gff4::ListReader paths = ReadListField(root, FindField(root, Gff4::FieldId::MapTrailList));
+    Gff4::ListReader paths = Gff4::ReadListField(root, FindField(root, Gff4::FieldId::MapTrailList));
     for (unsigned j = 0; j < Gff4::ListCount(paths); ++j)
     {
         Gff4::StructReader element = paths.GetStructElement(j);

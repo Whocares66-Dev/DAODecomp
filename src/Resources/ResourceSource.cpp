@@ -5,7 +5,6 @@
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/NameList.h"
 #include "ECResMan/ResMan.h"
-#include <stddef.h>
 #include <algorithm>
 
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
@@ -41,7 +40,7 @@ void ECResMan::ResourceSource::AddReference()
 {
     if (Lock(false))
     {
-        refCount++;
+        ++refCount;
         Unlock();
     }
 }
@@ -54,7 +53,7 @@ void ECResMan::ResourceSource::RemoveReference()
     {
         if (refCount > 0)
         {
-            refCount = refCount - 1;
+            --refCount;
         }
         Unlock();
     }
@@ -72,6 +71,8 @@ int ECResMan::ResourceSource::GetReferenceCount()
     }
     return count;
 }
+
+// FUNCTION: 0x004E6620 std::_Find<std::list<ECBase::ECString>::_Iterator<0>, ECBase::ECString>
 
 // From src/Resources/0x004E6660_ECResMan_ResourceSource_ComesBefore.cpp
 // NOTE: Inverted DAOAddressLibrary name — semantically "SortsAfter": true when
@@ -189,7 +190,7 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, const ECBase::ECString
 // From src/Resources/0x004E6C50_ECResMan_ResourceSource_ResourceSource.cpp
 // FUNCTION: 0x004E6C50
 ECResMan::ResourceSource::ResourceSource(const ECBase::ECString &n, int prio, unsigned char f)
-    : name(n), map(), list(0), priority(prio), refCount(1), closed(false), open(false), flag6a(f), mutex(true, 0)
+    : name(n), priority(prio), refCount(1), closed(false), open(false), flag6a(f), mutex(true, 0)
 {
     mutex.SetLockLevel(0xb);
 }

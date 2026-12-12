@@ -8,12 +8,8 @@
 #include "MusicController.h"
 #include "CClientOptions.h"
 #include "Resources.h"
-#include <string>
 
 Messages::ClassInfo GUI::GUICredits::s_classInfo = {-1, 0};
-
-#undef GetClassInfo
-#undef RegisterClass
 
 extern CClientOptions *g_ClientOptions;
 extern const unsigned int DAT_00AF046C;
@@ -32,7 +28,7 @@ void GUI::GUICredits::Close()
         SoundManager::Get()->music->EndCreditsMusic();
     }
     GUIScene::Close();
-    attrString.Set(L"");
+    creditsText.Set(L"");
 }
 
 // FUNCTION: 0x0071F6C0
@@ -40,15 +36,15 @@ GUI::GUICredits::~GUICredits()
 {
 }
 
+// FUNCTION: 0x0071F760 [thunk]:GUI::GUICredits::`vector deleting destructor'
+// FUNCTION: 0x0071F770 [thunk]:GUI::GUICredits::`vector deleting destructor'
+// FUNCTION: 0x0071F780 [thunk]:GUI::GUICredits::`vector deleting destructor'
+
 // FUNCTION: 0x0071F790 GUI::GUICredits::GetClassInfo
 
 // FUNCTION: 0x0071F7C0 GUI::GUICredits::RegisterClass
 
-// FUNCTION: 0x0071F800
-GUI::GUICredits::GUICredits(const GUICredits &other)
-    : GUIScene(other), attrString(other.attrString), data0e8(other.data0e8), credits(other.credits)
-{
-}
+// FUNCTION: 0x0071F800 GUI::GUICredits::GUICredits
 
 // FUNCTION: 0x0071F8B0
 unsigned GUI::GUICredits::CountNewlines(const ECBase::ECString *text)
@@ -77,12 +73,15 @@ SmartData::SmartObject *GUI::GUICredits::Clone()
     return new GUICredits(*this);
 }
 
+// FUNCTION: 0x0071F960 GUI::GUICredits::`scalar deleting destructor'
+
 // FUNCTION: 0x0071F980
-GUI::GUICredits::GUICredits() : GUIScene(L"Credits", L"Credits", 6, 0, 0x20), attrString(), data0e8(0), credits()
+GUI::GUICredits::GUICredits()
+    : GUIScene(L"Credits", L"Credits", 6, 0, 0x20), creditsText(), creditsNewlines(0), credits()
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUICredits", this);
-    AddNamedMember(L"CreditsText", &attrString);
-    AddNamedMember(L"CreditsNewlines", &data0e8);
+    AddNamedMember(L"CreditsText", &creditsText);
+    AddNamedMember(L"CreditsNewlines", &creditsNewlines);
 }
 
 // FUNCTION: 0x0071FBC0
@@ -107,8 +106,8 @@ void GUI::GUICredits::OnShow()
             line = ECBase::ECString(data, size);
         }
         unsigned n = CountNewlines(&line);
-        *data0e8.GetValueAddress() = n;
-        *attrString.GetValueAddress() = line;
+        *creditsNewlines.GetValueAddress() = n;
+        *creditsText.GetValueAddress() = line;
     }
     if (SoundManager::Get()->music != 0)
     {

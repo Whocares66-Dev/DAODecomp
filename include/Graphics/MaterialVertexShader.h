@@ -5,6 +5,7 @@
 
 namespace Graphics
 {
+class MemoryFootprintTally;
 class VertexShader; // the driver's vertex shader object (GraphicsDriver slot 35
                     // creates it, slot 36 destroys it)
 
@@ -20,7 +21,7 @@ class MaterialVertexShader : public MaterialShader, public Multithreading::Synch
     virtual bool Bind();                                     // 0x004FD0D0
     virtual bool IsValid();                                  // 0x004FCCA0 (one body with the pixel shader's)
     virtual bool Create(Resources resource);                 // 0x004FD030
-    void ApplyParameters(void *visitor);                     // 0x004FD0F0
+    void ApplyParameters(MemoryFootprintTally *tally);       // 0x004FD0F0
     VertexShader *GetDeviceShader();                         // 0x00A53690 (out of line, folded getter of +0x34)
     VertexShader *deviceShader;                              // +0x34
     unsigned int byteSize;                                   // +0x38

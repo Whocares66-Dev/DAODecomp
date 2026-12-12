@@ -26,7 +26,7 @@ class ILight
     } // 0x0053CAD0
     virtual void MarkPriority() = 0;
     virtual void GetPosition(float *out) = 0;
-    virtual void *GetLightName() = 0;
+    virtual ECBase::ECString *GetLightName() = 0;
     virtual int vf10() = 0; // the light kind
     virtual int Get() = 0;
 };
@@ -46,7 +46,7 @@ class ObjectNodeLight : public ObjectNode, public ILight
     virtual void RefreshBrightness();      // slot 34
     virtual void MarkPriority();           // 0x0053CC30
     virtual void GetPosition(float *out);
-    virtual void *GetLightName();
+    virtual ECBase::ECString *GetLightName();
     virtual int vf10();
     virtual int Get();               // 0x0053CC40
     bool PassesRoomTest(int roomId); // 0x0053D210

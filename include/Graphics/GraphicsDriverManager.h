@@ -21,7 +21,7 @@ class GraphicsDriverManager
     virtual ~GraphicsDriverManager();
     virtual GraphicsDriver *AcquireGraphicsDriver(HWND__ *hwnd, unsigned int *width, unsigned int *height,
                                                   unsigned char samples, bool windowed, bool depth,
-                                                  unsigned char stencil, bool vsync, int p9, int p10) = 0;
+                                                  unsigned char stencil, bool useHAL, int p9, int p10) = 0;
     virtual void ReleaseDriver() = 0;
     virtual bool Initialize() = 0;
     virtual void Shutdown();

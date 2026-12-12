@@ -26,11 +26,11 @@ void PathFollower::Reset()
 
 // From src/AI/0x00A47620_Pathfinding_Path_GetWaypoint.cpp
 // FUNCTION: 0x00A47620
-Vector3 *Pathfinding::Path::GetWaypoint(int index)
+const Vector3 *Pathfinding::Path::GetWaypoint(int index)
 {
     if (index >= 0 && index < static_cast<int>(waypoints.size()))
         return waypoints.At(index);
-    return const_cast<Vector3 *>(&Vector3::Zero());
+    return &Vector3::Zero();
 }
 
 // From src/AI/0x00A47660_Pathfinding_Path_SetWaypoint.cpp

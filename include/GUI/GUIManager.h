@@ -11,6 +11,7 @@
 // 0x00522A20). The constructor 0x005229F0 is the copy constructor: Clone passes
 // this (0x00522B1E).
 #include "SmartData/SmartObject.h"
+#include "Diagnostics.h"
 #include "ECBase/ECString.h"
 namespace GUI
 {
@@ -49,4 +50,16 @@ class GUIManager : public SmartData::SmartObject
     // two arguments.
     void StopGUISound(int row, const ECBase::ECString &column); // 0x00522DC0
 };
+
+inline GUIManager *GUIManager::Get()
+{
+    if (s_instance == 0)
+    {
+        ProfileLoadTag(2);
+        GUIManager *p = new GUIManager();
+        s_instance = p;
+        ProfileLoadTag(2);
+    }
+    return s_instance;
+}
 } // namespace GUI

@@ -85,7 +85,7 @@ class Conversation
                             bool expected);                        // 0x007EF090
     bool ReleaseAllParticipants(bool onlyMarked);                  // 0x007F0870
     static void __cdecl ReleaseObjectFromScene(CCObject *param_1); // 0x007F2800
-    static void ReleaseObjectFromSceneByObjectId(int objectId);    // 0x007F2D50
+    static void ReleaseObjectFromSceneByObjectId(unsigned int objectId); // 0x007F2D50
     bool ReleaseParticipant(unsigned int objectId);                // 0x007F0790
     void RemoveMarkedParticipants();                               // 0x007F12E0
     void RemoveParticipant(unsigned int creatureId);               // 0x007F1370

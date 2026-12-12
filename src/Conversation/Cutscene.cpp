@@ -91,12 +91,12 @@ extern const float kBezierSolveEpsilon = 1e-05f; // 0x00B23124
 #pragma intrinsic(fabs)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const unsigned int DAT_00AF046C;
-
 extern CClientExoApp *g_clientExoApp;
-
 extern CRules *g_rules;
+extern LodManager g_lodManager;
+extern const unsigned int DAT_00AF0468;
+extern const unsigned int DAT_00AF046C;
+extern float g_shadowRangeOverrideSq;
 
 bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, unsigned id);
 
@@ -112,13 +112,13 @@ template <> inline ECBase::ECDynArray<ClipRecord>::~ECDynArray()
 }
 
 #pragma inline_depth()
-template std::vector<ClipRecord>::~vector();
 
 template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
 
 typedef std::vector<float *> NoiseVector;
 template __declspec(noinline) void NoiseVector::resize(size_type);
 template __declspec(noinline) void CurveVector::resize(size_type);
+template __declspec(noinline) bool std::vector<float>::empty() const;
 
 namespace
 {
@@ -226,8 +226,6 @@ static inline void Sample(Math::Vector4f &delta, float *const &yaw, float *const
     delta.z = roll[idx];
 }
 
-extern ECBase::ECString g_emptyWString;
-
 namespace Gff4
 {
 static inline unsigned char ByteById(StructReader &reader, unsigned id, unsigned char &value)
@@ -301,13 +299,6 @@ inline double TimeValue(const volatile float &x)
     return t;
 }
 
-#undef FindResource
-typedef EC::Cutscene::Actor::ActionFrameBufferEffect FrameAction;
-
-typedef FrameAction::Key Key;
-
-typedef FrameAction::ParameterValue ParameterValue;
-
 static inline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipRecord &record)
 {
     if (clips.IndexOf(record) == -1)
@@ -317,22 +308,6 @@ static inline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipReco
 static inline void ReplaceExtension(ECBase::ECString &name, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     name.ReplaceAll(&from, &to);
-}
-
-static inline ECBase::ECString &StringAt(WStringArray &array, unsigned i)
-{
-    if (i >= array.count)
-        return g_emptyWString;
-    return array.items[i];
-}
-
-static inline void Assign(Gff4::StructReader &item, const Gff4::StructReader &element, double &time)
-{
-    item.image = element.image;
-    time = 0.0;
-    item.imageSize = element.imageSize;
-    item.typeIndex = element.typeIndex;
-    item.dataPtr = element.dataPtr;
 }
 
 static inline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader, unsigned id, const wchar_t *&fallback,
@@ -362,10 +337,6 @@ static inline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v, int fl
     a->SetStagePlace(&v, flag);
 }
 
-extern const unsigned int DAT_00AF0468;
-
-extern float g_shadowRangeOverrideSq;
-
 using ECBase::ECString;
 
 using Gff4::StructReader;
@@ -390,17 +361,6 @@ static inline float ReadReal(StructReader *reader, unsigned id, const float &val
 {
     float fallback = value;
     return reader->ReadFloat(FieldById(reader, id), &fallback);
-}
-
-static inline unsigned PreloadCount(const char *data, unsigned offset)
-{
-    if (data && offset != ~0u)
-    {
-        unsigned value;
-        memcpy(&value, data + offset, sizeof(value));
-        return value;
-    }
-    return 0;
 }
 
 // VC8 keeps the image in eax for the curve list when its data base has a name.
@@ -454,7 +414,6 @@ static inline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned id)
 }
 
 typedef EC::Cutscene::Actor::FollowerAniHackEntry FollowerEntry;
-
 typedef WStringMap<FollowerEntry> FollowerMap;
 
 template <> FollowerMap::WStringMap(FollowerEntry value);
@@ -462,11 +421,14 @@ template <> FollowerMap::~WStringMap();
 
 FollowerMap s_followerAniHackEntries((FollowerEntry()));
 
+typedef EC::Cutscene::Actor::ActionFrameBufferEffect::Key FrameBufferKey;
+typedef EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue FrameBufferParameter;
+
 // FUNCTION: 0x00AD3300 `dynamic initializer for 'ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::Key>::s_default''
-template <> Key ECBase::ECDynArray<Key>::s_default = Key();
+template <> FrameBufferKey ECBase::ECDynArray<FrameBufferKey>::s_default = FrameBufferKey();
 
 // FUNCTION: 0x00AD3320 `dynamic initializer for 'ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::s_default''
-template <> ParameterValue ECBase::ECDynArray<ParameterValue>::s_default = ParameterValue();
+template <> FrameBufferParameter ECBase::ECDynArray<FrameBufferParameter>::s_default = FrameBufferParameter();
 
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70
@@ -763,6 +725,8 @@ void SoundEmitter::SetFromRotation(const Quaternion *quat)
     }
 }
 
+// FUNCTION: 0x007CD730 std::vector<CutscenePlayer::BindRecord>::size
+
 // From src/Core/0x007CD750_WStringArray_WStringArray.cpp
 // FUNCTION: 0x007CD750
 WStringArray::WStringArray(unsigned int count)
@@ -790,7 +754,17 @@ double __cdecl GetDoubleAtOffset(char *base, int offset)
     return *(double *)(base + offset);
 }
 
+// FUNCTION: 0x007CD870 std::_Allocate<CutscenePlayer::BindRecord>
+
 // FUNCTION: 0x007CD930 std::_Find<EC::Cutscene::Actor::ClipRecord *,EC::Cutscene::Actor::ClipRecord>
+
+// FUNCTION: 0x007CD9A0 std::_Copy_opt<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*,std::forward_iterator_tag>
+
+// FUNCTION: 0x007CD9F0 std::_Copy_opt<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*,std::forward_iterator_tag>
+
+// FUNCTION: 0x007CDA70 std::_Copy_backward_opt<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*,std::forward_iterator_tag>
+
+// FUNCTION: 0x007CDAC0 std::_Copy_backward_opt<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*,std::forward_iterator_tag>
 
 // FUNCTION: 0x007CDC40
 void CutscenePlayer::SetStage(const Math::Vector4f *position, const Quaternion *orientation)
@@ -1513,6 +1487,16 @@ WStringArray::~WStringArray()
     Clear();
 }
 
+// FUNCTION: 0x007CEFC0 std::_Copy_opt<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*>
+
+// FUNCTION: 0x007CF020 std::_Fill<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord>
+
+// FUNCTION: 0x007CF070 std::_Fill<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord>
+
+// FUNCTION: 0x007CF130 std::_Copy_backward_opt<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*>
+
+// FUNCTION: 0x007CF190 std::_Copy_backward_opt<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*>
+
 // From src/Conversation/0x007CF2D0_EC_Cutscene_Curve_GetVertexCount.cpp
 // FUNCTION: 0x007CF2D0
 int EC::Cutscene::Curve::GetVertexCount()
@@ -1940,6 +1924,12 @@ const wchar_t *Clip::EventKey::GetString()
     Gff4::Field *field = GetTemplateView(&view)->GetFieldByIndex(3);
     return ReadStringPtr(field, &defaultValue);
 }
+
+// FUNCTION: 0x007CFFF0 stdext::unchecked_copy<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*>
+
+// FUNCTION: 0x007D00A0 std::_Uninit_copy<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*,std::allocator<EC::Cutscene::Actor::ClipRecord> >
+
+// FUNCTION: 0x007D0140 std::_Uninit_copy<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*,std::allocator<EC::Cutscene::Actor::BlendGadRecord> >
 
 // From src/Conversation/0x007D02C0_EC_Cutscene_Curve_GetVertexTime.cpp
 // FUNCTION: 0x007D02C0
@@ -2472,6 +2462,16 @@ void EC::Cutscene::Actor::ActionDrawWeapon::Reset()
     AttachSlot(3, 0x7083f7d4);
     AttachSlot(4, 0xa4c2c80b);
 }
+
+// FUNCTION: 0x007D12F0 stdext::_Unchecked_move_backward<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*>
+
+// FUNCTION: 0x007D1320 stdext::_Unchecked_move_backward<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*>
+
+// FUNCTION: 0x007D1350 std::_Destroy_range<EC::Cutscene::Actor::ClipRecord,std::allocator<EC::Cutscene::Actor::ClipRecord> >
+
+// FUNCTION: 0x007D13C0 std::_Uninit_fill_n<EC::Cutscene::Actor::BlendGadRecord*,unsigned int,EC::Cutscene::Actor::BlendGadRecord,std::allocator<EC::Cutscene::Actor::BlendGadRecord> >
+
+// FUNCTION: 0x007D1420 std::_Uninit_fill_n<EC::Cutscene::Actor::ClipRecord*,unsigned int,EC::Cutscene::Actor::ClipRecord,std::allocator<EC::Cutscene::Actor::ClipRecord> >
 
 // From src/Conversation/0x007D18A0_Stage_GetPlaceCount.cpp
 // FUNCTION: 0x007D18A0
@@ -3060,8 +3060,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         if (stageResource.resource != 0)
         {
             unsigned int sz = stageResource.Size();
-            stage.data = static_cast<Gff4::FileHeader *>(stageResource.Data());
-            stage.size = sz;
+            stage = Stage(stageResource.Data(), sz);
         }
         return true;
     }
@@ -3353,9 +3352,7 @@ Math::Vector4f *EC::Cutscene::Actor::GetStagePlacePosition(Math::Vector4f *out, 
     return out;
 }
 
-// From src/Conversation/0x007D3830_EC_Cutscene_VectorContains.cpp
 // FUNCTION: 0x007D3830 ECBase::ECDynArray<float>::VectorContains
-template bool ECBase::ECDynArray<float>::VectorContains(const float &);
 
 // FUNCTION: 0x007D38B0 ECBase::ECDynArray<float>::Back
 
@@ -3523,6 +3520,16 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
 
 } // namespace EC
 
+// FUNCTION: 0x007D40A0 std::vector<EC::Cutscene::Actor::ClipRecord>::_Destroy
+
+// FUNCTION: 0x007D40C0 std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Ufill
+
+// FUNCTION: 0x007D4150 std::vector<EC::Cutscene::Actor::ClipRecord>::_Ufill
+
+// FUNCTION: 0x007D41C0 std::vector<EC::Cutscene::Actor::ClipRecord>::_Umove<EC::Cutscene::Actor::ClipRecord*>
+
+// FUNCTION: 0x007D41F0 std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Umove<EC::Cutscene::Actor::BlendGadRecord*>
+
 // FUNCTION: 0x007D4220
 void EC::Cutscene::Actor::SetVisible(bool visible)
 {
@@ -3672,11 +3679,9 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal
     Actor *ac = actor;
     effect->SetEnabled(ac->master != 0 || ac->player->cameraActor == actor);
 
-    unsigned i = 0;
-    for (; i < keys.InlineSize(); i++)
+    for (unsigned i = 0; i < keys.size(); ++i)
     {
-        Key *valueKey = &keys[i];
-        float value = valueKey->def;
+        float value = keys[i].def;
         if (keys[i].curve != -1)
         {
             value = EvalCurve(keys[i].curve, tLocal);
@@ -3684,8 +3689,7 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal
         keys[i].res->SetValue(value);
     }
 
-    unsigned j = 0;
-    for (; j < parameters.InlineSize(); j++)
+    for (unsigned j = 0; j < parameters.size(); ++j)
     {
         ParameterValue p = parameters[j];
         for (int k = 0; k < 4; k++)
@@ -3729,7 +3733,25 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Reset()
     addedToScreenList = 0;
 }
 
+// FUNCTION: 0x007D4B80 std::vector<EC::Cutscene::Actor::ClipRecord>::erase
+
+// FUNCTION: 0x007D4BF0 std::vector<EC::Cutscene::Actor::BlendGadRecord>::erase
+
+// FUNCTION: 0x007D4C40 std::vector<EC::Cutscene::Actor::ClipRecord>::_Insert_n
+
+// FUNCTION: 0x007D5000 std::vector<EC::Cutscene::Actor::ClipRecord>::insert
+
+// FUNCTION: 0x007D55B0 std::vector<EC::Cutscene::Actor::ClipRecord>::~vector
+
 // FUNCTION: 0x007D55F0 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::RemoveAt
+
+// FUNCTION: 0x007D56B0 std::vector<EC::Cutscene::Actor::ClipRecord>::reserve
+
+// FUNCTION: 0x007D57F0 std::vector<EC::Cutscene::Actor::ClipRecord>::resize
+
+// FUNCTION: 0x007D5BD0 std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Insert_n
+
+// FUNCTION: 0x007D5EC0 std::vector<EC::Cutscene::Actor::ClipRecord>::push_back
 
 // FUNCTION: 0x007D6080
 void EC::Cutscene::Actor::RemoveAnimationsNotCovering(volatile float time)
@@ -3840,7 +3862,13 @@ void EC::Cutscene::Actor::UpdatePose(float t)
 
 // FUNCTION: 0x007D67E0 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ReserveIfAboveSize
 
+// FUNCTION: 0x007D6A10 std::vector<EC::Cutscene::Actor::BlendGadRecord>::resize
+
+// FUNCTION: 0x007D6AF0 std::vector<EC::Cutscene::Actor::BlendGadRecord>::insert
+
 // FUNCTION: 0x007D6E40 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray
+
+// FUNCTION: 0x007D6F50 std::vector<EC::Cutscene::Actor::BlendGadRecord>::push_back
 
 // FUNCTION: 0x007D7080 CutscenePlayer::BindRecord::BindRecord
 
@@ -3918,6 +3946,8 @@ static inline void ScaleConversationTurn(float factor, const Math::Vector4f &tur
     offset.z = factor * turn.z;
 }
 
+// FUNCTION: 0x007D7820 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::Clear
+
 // FUNCTION: 0x007D7940 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray
 
 // FUNCTION: 0x007D79C0 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear
@@ -3925,6 +3955,12 @@ static inline void ScaleConversationTurn(float factor, const Math::Vector4f &tur
 // FUNCTION: 0x007D7AC0 ECBase::ECDynArray<Resources>::SwapRemoveAt
 
 // FUNCTION: 0x007D7B80 Core::ListQueue<EC::Cutscene::Actor *>::ListQueue(const Core::ListQueue<EC::Cutscene::Actor *> &)
+
+// FUNCTION: 0x007D7BA0 std::_Copy_opt<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*>
+
+// FUNCTION: 0x007D7BF0 std::_Copy_backward_opt<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*>
+
+// FUNCTION: 0x007D7C40 std::_Uninit_copy<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*,std::allocator<CutscenePlayer::BindRecord> >
 
 // FUNCTION: 0x007D7CE0
 EC::Cutscene::Actor::FollowerAniHackEntry::FollowerAniHackEntry() : list0(0), list1(0)
@@ -4119,6 +4155,10 @@ void EC::Cutscene::Actor::ApplyExtendedGads()
         }
     }
 }
+
+// FUNCTION: 0x007DD460 std::vector<CutscenePlayer::BindRecord>::_Destroy
+
+// FUNCTION: 0x007DD490 stdext::_Unchecked_move_backward<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord*>
 
 // FUNCTION: 0x007DD4C0
 void CutscenePlayer::Step(float dt, bool playAll)
@@ -4620,8 +4660,8 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
         static const double s_frameSeconds = 0.03333299979567528;
         int frame = static_cast<int>(tLocal / s_frameSeconds);
         float fraction = static_cast<float>(tLocal - s_frameSeconds * frame);
-        clipTime = Gff4::ReadFloat(clipTimeSampleData, clipTimeSampleListOffset + 4 + frame * 4);
-        float next = Gff4::ReadFloat(clipTimeSampleData, clipTimeSampleListOffset + 8 + frame * 4);
+        clipTime = Gff4::ReadFloat(clipTimeSamples.data, clipTimeSamples.offset + 4 + frame * 4);
+        float next = Gff4::ReadFloat(clipTimeSamples.data, clipTimeSamples.offset + 8 + frame * 4);
         float sample = (1.0f - fraction) * clipTime + next * fraction;
         clipTime = sampledTimeScale * sample + clipTimeOffset;
     }
@@ -4657,11 +4697,11 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
     actor->DispatchMappedCreatureAnimationSounds();
     if (actor->model)
     {
-        for (unsigned int i = 0; i < arr70.count; ++i)
+        for (unsigned int i = 0; i < emitterTimes.count; ++i)
         {
-            if (clipTime == arr70[i] || (clipTime - arr70[i] < dt && clipTime > arr70[i]))
+            if (clipTime == emitterTimes[i] || (clipTime - emitterTimes[i] < dt && clipTime > emitterTimes[i]))
             {
-                ECBase::ECString emitter(i >= arr78.count ? g_emptyWString : arr78.items[i]);
+                ECBase::ECString emitter(emitterNames[i]);
                 if (!emitter.empty())
                     actor->model->TriggerEmitterBurst(emitter.c_str());
             }
@@ -4722,31 +4762,6 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::~ActionFrameBufferEffect()
     {
         delete effect;
     }
-}
-
-static inline const wchar_t *ReadName(Gff4::StructReader &reader, unsigned id)
-{
-    const wchar_t *fallback = 0;
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
-    return reader.ReadStringPtr(field, &fallback);
-}
-
-static inline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
-{
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(0x1592);
-    if (field)
-    {
-        int fieldOffset = field->offset;
-        unsigned offset;
-        memcpy(&offset, fieldOffset + reader.dataPtr, sizeof(offset));
-        if (offset != ~0u)
-        {
-            unsigned type = static_cast<unsigned short>(field->typeWord);
-            char *base = reader.image->Data();
-            return Gff4::ListReader(base + offset, reader.image, reader.imageSize, type);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, ~0u);
 }
 
 // From
@@ -4812,14 +4827,15 @@ EC::Cutscene::Actor::ActionAnimateFace::~ActionAnimateFace()
 }
 
 // FUNCTION: 0x007D99B0 WStringMap<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::WStringMap
-template WStringMap<ParameterValue>::WStringMap(ParameterValue);
-
 // FUNCTION: 0x007D9A80 WStringMap<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::~WStringMap
-template WStringMap<ParameterValue>::~WStringMap();
+
+// FUNCTION: 0x007D9B70 std::_Tree<std::_Tmap_traits<EC::Cutscene::Actor *,Core::ListQueue<EC::Cutscene::Actor *> > >::erase
 
 // FUNCTION: 0x007D9FF0 Core::ListQueue<EC::Cutscene::Actor *>::operator=
 
-template __declspec(noinline) bool std::vector<float>::empty() const;
+// FUNCTION: 0x007DA020 std::fill<CutscenePlayer::BindRecord*,CutscenePlayer::BindRecord>
+
+// FUNCTION: 0x007DA050 std::_Uninit_fill_n<CutscenePlayer::BindRecord*,unsigned int,CutscenePlayer::BindRecord,std::allocator<CutscenePlayer::BindRecord> >
 
 // FUNCTION: 0x007DA0F0
 void CutscenePlayer::CollectStepTimes(float prevTime, std::vector<float> &outTimes)
@@ -4985,7 +5001,7 @@ EC::Cutscene::Actor::ActionLightColor::ActionLightColor(Gff4::StructReader *gffS
 
 // FUNCTION: 0x007DAD20
 EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader *reader, Actor *owner)
-    : Action(reader, owner), isOverrideOrAdditive(0), sampledTimeScale(0.0f), arr70(0), arr78(0),
+    : Action(reader, owner), isOverrideOrAdditive(0), sampledTimeScale(0.0f), emitterTimes(0), emitterNames(0),
       extendedGadApplied(false), gad(0.0f, 0.0f, 0.0f)
 {
     Gff4::ImageView image;
@@ -5000,8 +5016,8 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
         gadPosition.offset = (unsigned int)-1;
         gadRotation.data = 0;
         gadRotation.offset = (unsigned int)-1;
-        clipTimeSampleData = 0;
-        clipTimeSampleListOffset = -1;
+        clipTimeSamples.data = 0;
+        clipTimeSamples.offset = ~0u;
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1518);
         name28.Assign(reader->ReadStringPtr(field, &s));
     }
@@ -5024,22 +5040,19 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1520);
         Gff4::StructReader::ListPointer listPtr;
         reader->MakeListReader(&listPtr, field);
-        gadPosition.data = listPtr.data;
-        gadPosition.offset = listPtr.offset;
+        gadPosition = listPtr;
     }
     {
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1521);
         Gff4::StructReader::ListPointer listPtr;
         reader->MakeListReader(&listPtr, field);
-        gadRotation.data = listPtr.data;
-        gadRotation.offset = listPtr.offset;
+        gadRotation = listPtr;
     }
     {
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x1524);
         Gff4::StructReader::ListPointer listPtr;
         reader->MakeListReader(&listPtr, field);
-        clipTimeSampleData = listPtr.data;
-        clipTimeSampleListOffset = static_cast<int>(listPtr.offset);
+        clipTimeSamples = listPtr;
     }
     {
         unsigned char b = 0;
@@ -5092,19 +5105,19 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
                 root.ReadListById(&list, 0xfb4);
                 if (list.first)
                 {
-                    arr70.Resize(*list.first);
-                    arr78.Resize(list.first ? *list.first : 0);
-                    for (unsigned i = 0; i < (list.first ? *list.first : 0); ++i)
+                    emitterTimes.Resize(*list.first);
+                    emitterNames.Resize(Gff4::ListCount(list));
+                    for (unsigned i = 0; i < Gff4::ListCount(list); ++i)
                     {
                         Gff4::StructReader item;
-                        double defaultTime;
-                        Assign(item, list.GetStructElement(i), defaultTime);
+                        item = list.GetStructElement(i);
+                        double defaultTime = 0.0;
                         Gff4::Field *time = item.GetTemplateView().GetFieldByIndex(0);
                         double value = item.ReadDouble(time, &defaultTime);
-                        arr70[i] = value;
+                        emitterTimes[i] = value;
                         const wchar_t *defaultName = 0;
                         Gff4::Field *emitter = item.GetTemplateView().GetFieldByIndex(3);
-                        StringAt(arr78, i) = ECBase::ECString(item.ReadStringPtr(emitter, &defaultName));
+                        emitterNames[i] = ECBase::ECString(item.ReadStringPtr(emitter, &defaultName));
                     }
                 }
             }
@@ -5166,18 +5179,34 @@ inline EC::Cutscene::Actor::ActionChangeVisibility::~ActionChangeVisibility()
     this->Reset();
 }
 
+static inline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
+{
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(0x1592);
+    if (field)
+    {
+        int fieldOffset = field->offset;
+        unsigned offset;
+        memcpy(&offset, fieldOffset + reader.dataPtr, sizeof(offset));
+        if (offset != ~0u)
+        {
+            unsigned type = static_cast<unsigned short>(field->typeWord);
+            char *base = reader.image->Data();
+            return Gff4::ListReader(base + offset, reader.image, reader.imageSize, type);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, ~0u);
+}
+
 // FUNCTION: 0x007DBB60
 EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::StructReader *reader, Actor *owner)
     : Action(reader, owner), effect(0), addedToScreenList(0), keys(0), parameters(0)
 {
-    ECBase::ECString name(ReadName(*reader, 0x1591));
+    ECBase::ECString name(ReadText(reader, 0x1591, 0));
     ECBase::ECDynArray<Renderer::FrameBufferEffect *> loaded(0);
     Renderer::LoadFrameBufferEffects(name, &loaded);
     for (unsigned i = 0; i < loaded.size(); ++i)
     {
-        Renderer::FrameBufferEffect *const *slot = loaded.RawFirst() + i;
-        _ReadBarrier();
-        Renderer::FrameBufferEffect *current = *slot;
+        Renderer::FrameBufferEffect *current = loaded[i];
         if (name == current->name)
         {
             effect = loaded[i];
@@ -5192,22 +5221,19 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
         Gff4::ListReader list = ReadParameters(*reader);
         for (unsigned i = 0; i < Gff4::ListCount(list); ++i)
         {
-            struct
-            {
-                Gff4::TemplateView channel, scalarCurve, value, vectorCurve, name;
-            } views;
+            Gff4::TemplateView channelView, scalarCurveView, valueView, vectorCurveView, nameView;
             Gff4::StructReader item = list.GetStructElement(i);
             const wchar_t *text;
             {
                 const wchar_t *fallback = 0;
-                Gff4::Field *field = item.GetTemplateView(&views.name)->FindFieldById(0x1593);
+                Gff4::Field *field = item.GetTemplateView(&nameView)->FindFieldById(0x1593);
                 text = item.ReadStringPtr(field, &fallback);
             }
             ECBase::ECString resourceName(text);
             float value;
             {
                 float fallback = 0.0f;
-                Gff4::Field *field = item.GetTemplateView(&views.value)->FindFieldById(0x1594);
+                Gff4::Field *field = item.GetTemplateView(&valueView)->FindFieldById(0x1594);
                 value = item.ReadFloat(field, &fallback);
             }
             Renderer::FrameBufferResource *resource = effect->FindResource(&resourceName);
@@ -5219,7 +5245,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
             {
             case 4: {
                 zero = 0;
-                field = item.GetTemplateView(&views.channel)->FindFieldById(0x1596);
+                field = item.GetTemplateView(&channelView)->FindFieldById(0x1596);
                 signed char channel = item.ReadByte(field, &zero);
                 if (channel >= 0 && channel <= 3)
                 {
@@ -5227,7 +5253,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
                     p->target = dynamic_cast<Renderer::FBVector4fResource *>(resource);
                     p->v[channel] = value;
                     zero = 0;
-                    field = item.GetTemplateView(&views.vectorCurve)->FindFieldById(0x1595);
+                    field = item.GetTemplateView(&vectorCurveView)->FindFieldById(0x1595);
                     p->curve[channel] = item.ReadByte(field, &zero);
                 }
                 break;
@@ -5237,7 +5263,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
                 p.res = dynamic_cast<Renderer::FBFloat32Resource *>(resource);
                 p.def = value;
                 zero = 0;
-                field = item.GetTemplateView(&views.scalarCurve)->FindFieldById(0x1595);
+                field = item.GetTemplateView(&scalarCurveView)->FindFieldById(0x1595);
                 p.curve = item.ReadByte(field, &zero);
                 keys.push_back(p);
                 break;
@@ -5917,16 +5943,14 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
     }
 }
 
-typedef ECBase::ECHashMap<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> > ActorTreeMap;
-
-// FUNCTION: 0x007DF4A0 ECBase::ECHashMap<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> >::ECHashMap
-template ActorTreeMap::ECHashMap(Multithreading::SynchSafePointer<Animation::AnimationTree>);
-
 // FUNCTION: 0x007DE460 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Hash
-typedef ActorTreeMap::Base::_Mybase ActorTreeHash;
-template __declspec(noinline) ActorTreeHash::_Hash(const key_compare &, const allocator_type &);
-
 // From src/Conversation/0x007DE970_EC_Cutscene_Actor_SetModel.cpp
+// FUNCTION: 0x007DE860 std::vector<CutscenePlayer::BindRecord>::_Tidy
+
+// FUNCTION: 0x007DE8B0 std::vector<CutscenePlayer::BindRecord>::_Ufill
+
+// FUNCTION: 0x007DE8F0 std::vector<CutscenePlayer::BindRecord>::erase
+
 // FUNCTION: 0x007DE970
 void EC::Cutscene::Actor::SetModel(Graphics::IBaseObject *newModel, bool borrowed)
 {
@@ -6027,7 +6051,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         unsigned i = 0;
         char *data = list.data;
         unsigned offset = list.offset + 4;
-        for (; i < PreloadCount(data, list.offset); ++i, offset += 4, data = list.data)
+        for (; i < list.Count(); ++i, offset += 4, data = list.data)
         {
             const wchar_t *filename = Gff4::ReadStringPtrAt(data, offset);
             Resources handle = Resources::FindNoWait(filename, DAT_00AF0468);
@@ -6046,7 +6070,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
     }
 
     Gff4::ListReader actorList = ReadList<false>(reader, 0x1450);
-    for (unsigned i = 0; i < (actorList.first ? *actorList.first : 0); ++i)
+    for (unsigned i = 0; i < Gff4::ListCount(actorList); ++i)
     {
         StructReader actor = actorList.GetStructElement(i);
         if (actor.dataPtr)
@@ -6055,7 +6079,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
     {
         Gff4::ListReader curves = ReadList<true>(reader, 0x1393);
         lodCurves.resize(Gff4::ListCount(curves));
-        for (unsigned i = 0; i < (curves.first ? *curves.first : 0); ++i)
+        for (unsigned i = 0; i < Gff4::ListCount(curves); ++i)
             lodCurves[i] = new EC::Cutscene::Curve(&curves.GetStructElement(i));
     }
     {
@@ -6084,6 +6108,10 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
     lightOcclusion = ReadFlag(reader, 0x139d, 0, flagDefault);
     state = 0;
 }
+
+// FUNCTION: 0x007E0B50 std::vector<CutscenePlayer::BindRecord>::resize
+
+// FUNCTION: 0x007E0C70 std::vector<CutscenePlayer::BindRecord>::insert
 
 // FUNCTION: 0x007E0D20
 EC::Cutscene::Actor *CutscenePlayer::AddActor(Gff4::StructReader *gff4Struct)
@@ -6138,6 +6166,8 @@ static inline void ReadActionEntry(const Gff4::ListPtr &list, const Gff4::Generi
     ref.typeIndex = entry.type;
     ref.GetStructReader(&reader);
 }
+
+// FUNCTION: 0x007DF970 std::vector<CutscenePlayer::BindRecord>::_Insert_n
 
 // FUNCTION: 0x007DFC60
 EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
@@ -6248,9 +6278,6 @@ void EC::Cutscene::Actor::ActionJumpToCamera::PlaceStageCamera()
     }
 }
 
-// FUNCTION: 0x007DF530 ECBase::ECHashMap<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> >::~ECHashMap
-template ActorTreeMap::~ECHashMap();
-
 // FUNCTION: 0x007DECB0 stdext::hash_map<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree>,ECBase::ECHashParams<ECBase::ECString> >::~hash_map
 
 static inline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)
@@ -6260,18 +6287,16 @@ static inline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const 
     dest.z = src.z;
 }
 
-template void std::vector<CutscenePlayer::BindRecord>::push_back(const CutscenePlayer::BindRecord &);
-
-extern LodManager g_lodManager;
-
-extern unsigned char g_areaChunkQueueEmpty;
-
 // the area's chunk manager, read through an inline accessor (Update reloads the
 // area for the second store)
 static inline EC::ChunkManager *AreaChunkManager(CCArea *area)
 {
     return area->chunkManager_658;
 }
+
+// FUNCTION: 0x007DF0E0 ECBase::ECDynArray<CutscenePlayer::BindRecord>::~ECDynArray
+
+// FUNCTION: 0x007DF0F0 std::vector<CutscenePlayer::BindRecord>::_Umove<CutscenePlayer::BindRecord*>
 
 // FUNCTION: 0x007DF120
 void CutscenePlayer::ApplyHenchmanActions()
@@ -6285,18 +6310,13 @@ void CutscenePlayer::ApplyHenchmanActions()
         }
         for (unsigned int i = 0; i < henchmanActions.Count(); ++i)
         {
-            struct
-            {
-                Gff4::FileHeader *header;
-                unsigned int offset;
-                unsigned int a, b;
-            } image = {henchmanActions.image, henchmanActions.imageSize, 0, 0};
+            Gff4::ImageView image(henchmanActions.image, henchmanActions.imageSize);
             _WriteBarrier();
             unsigned int value = henchmanActions.list[i * 2 + 2];
             Gff4::GenericRef ref;
-            ref.image = image.header;
+            ref.image = image.data;
             ref.typeIndex = static_cast<unsigned short>(henchmanActions.list[i * 2 + 1]);
-            ref.imageSize = image.offset;
+            ref.imageSize = image.size;
             ref.a = value;
             Gff4::StructReader reader;
             ref.GetStructReader(&reader);
@@ -6391,6 +6411,12 @@ void EC::Cutscene::Actor::ActionJumpToCamera::Update(float dt, float tLocal)
     actor->SetOrientation(orientation, true);
     actor->fov = fov;
 }
+
+// FUNCTION: 0x007DF4A0 ECBase::ECHashMap<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> >::ECHashMap
+
+// FUNCTION: 0x007DF530 ECBase::ECHashMap<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> >::~ECHashMap
+
+// FUNCTION: 0x007DF5D0 Map<EC::Cutscene::Actor *,Core::ListQueue<EC::Cutscene::Actor *> >::Map
 
 // FUNCTION: 0x007E04E0
 EC::Cutscene::Actor::~Actor()
@@ -6514,6 +6540,8 @@ void EC::Cutscene::Actor::Action::OnBind()
 {
 }
 
+// FUNCTION: 0x007E0890 std::map<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry>::operator[]
+
 // FUNCTION: 0x007E0DD0
 template <> inline FollowerMap::WStringMap(FollowerEntry value)
 {
@@ -6524,6 +6552,10 @@ template <> inline FollowerMap::WStringMap(FollowerEntry value)
 template <> inline FollowerMap::~WStringMap()
 {
 }
+
+// FUNCTION: 0x007E0F20 std::map<EC::Cutscene::Actor *,Core::ListQueue<EC::Cutscene::Actor *> >::operator[]
+
+// FUNCTION: 0x007E1000 std::vector<CutscenePlayer::BindRecord>::push_back
 
 // FUNCTION: 0x007E10A0
 CutscenePlayer::~CutscenePlayer()
@@ -6680,8 +6712,6 @@ CutscenePlayer::~CutscenePlayer()
     g_graphics->ClearCutsceneRunning();
 }
 
-template FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
-
 static inline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
 {
     return i <= s.size() ? s.c_str()[i] : s.c_str()[s.size()];
@@ -6775,6 +6805,8 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEnt
     return false;
 }
 
+// FUNCTION: 0x007E2660 ECBase::ECDynArray<CutscenePlayer::BindRecord>::ECDynArray
+
 // FUNCTION: 0x007E26E0
 CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
@@ -6856,16 +6888,6 @@ CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECS
 typedef Core::ListQueue<EC::Cutscene::Actor *> ActorDependencyList;
 
 typedef Map<EC::Cutscene::Actor *, ActorDependencyList> ActorDependencyMap;
-
-typedef ActorDependencyMap::Tree::_Mybase ActorDependencyTree;
-
-template ActorDependencyList &ActorDependencyList::operator=(const ActorDependencyList &);
-
-template ActorDependencyMap::Map(ActorDependencyList);
-
-template ActorDependencyList &ActorDependencyMap::Tree::operator[](EC::Cutscene::Actor *const &key);
-
-template ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
 
 static inline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies, ActorDependencyMap::Iterator it)
 {

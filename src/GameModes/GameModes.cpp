@@ -8,21 +8,6 @@
 
 extern CClientExoApp *g_clientExoApp;
 
-namespace
-{
-
-class EffectMatchers : public EffectMatcherVector
-{
-  public:
-    __forceinline EffectMatchers(EffectMatcher::Predicate test, int kind, bool inverted) : EffectMatcherVector(0)
-    {
-        EffectMatcher matcher(test, kind, inverted);
-        push_back(matcher);
-    }
-};
-
-} // namespace
-
 // FUNCTION: 0x007F2FF0
 void __cdecl GameModes::ClearType2EffectVisualsInArea()
 {
@@ -36,7 +21,8 @@ void __cdecl GameModes::ClearType2EffectVisualsInArea()
             CCObject *obj = g_clientExoApp->GetObjectById(ids[i]);
             if (obj != 0 && obj->ShouldShowInteractiveEffect())
             {
-                EffectMatchers vec(&EffectMatcherVector::TypeIs, 2, false);
+                EffectMatcher matcher;
+                EffectMatcherVector vec(matcher, &EffectMatcherVector::TypeIs, 2, false);
                 obj->StopEffectVisualsMatching(&vec);
             }
         }

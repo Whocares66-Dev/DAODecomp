@@ -51,7 +51,8 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void EndScene();                                        // 0x00868760
     virtual bool IsInScene();                                       // 0x008687A0
     virtual Graphics::VertexRenderStream *CreateVertexStream(const void *data, unsigned int size, unsigned int flags,
-                                                             int a4, bool a5, bool a6); // 0x008687B0
+                                                             int frequency, bool instanceData,
+                                                             bool indexedData); // 0x008687B0
     virtual Graphics::IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
                                                            unsigned int formatIndex); // 0x0086A3F0
     virtual void DestroyStream(Graphics::RenderStream *stream);                       // 0x008688C0
@@ -70,11 +71,16 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
                                                       GraphicsStructures::VertexElement *elements,
                                                       int a7); // 0x0086A950
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00869960 (folded DeleteObject)
-    virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
-                           Graphics::IndexRenderStream *p5);                                                                      // 0x008688E0
-    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6, Graphics::IndexRenderStream *p7); // 0x008689A0
-    virtual void DrawBatchIndexedRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7, int p8, const D3DDriver::VertexStreamBinding *p9,
-                                       Graphics::IndexRenderStream *p10);                                             // 0x008689E0
+    virtual void DrawBatch(Graphics::Batch *batch, int instances, int offset,
+                           const D3DDriver::VertexStreamBinding *single,
+                           Graphics::IndexRenderStream *indexStreamOverride); // 0x008688E0
+    virtual void DrawBatchRange(Graphics::Batch *batch, int startVertex, int primitiveCount, int instances, int offset,
+                                const D3DDriver::VertexStreamBinding *single,
+                                Graphics::IndexRenderStream *indexStreamOverride); // 0x008689A0
+    virtual void DrawBatchIndexedRange(Graphics::Batch *batch, int baseVertexIndex, int minVertexIndex, int numVertices,
+                                       int startIndex, int primitiveCount, int instances, int offset,
+                                       const D3DDriver::VertexStreamBinding *single,
+                                       Graphics::IndexRenderStream *indexStreamOverride);    // 0x008689E0
     virtual Graphics::RenderFX *CreateEffectFromMemory(const void *data, unsigned int size); // 0x00868B40
     virtual Graphics::PixelShader *CreatePixelShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                                const ECBase::ECString &c); // 0x00868AB0
@@ -171,11 +177,11 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     void UpdateAspectCorrection();        // 0x0086A500
 
     // tables in the exe's data (the render/sampler state and format conversions)
-    static const unsigned int s_poolToD3D[4];
+    static const D3DPOOL s_poolToD3D[4];
     static const D3DFORMAT s_formatToD3D[42];
     static const unsigned int s_formatElementSize[41];
     static const int s_samplerStateToD3D[12];
-    static const unsigned int s_primitiveTypeToD3D[6];
+    static const D3DPRIMITIVETYPE s_primitiveTypeToD3D[6];
 
     int renderStateValueTable[0x33];           // +0x04
     int samplerStateValueTable[11];            // +0xD0

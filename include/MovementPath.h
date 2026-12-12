@@ -36,7 +36,7 @@ class MovementPath
     void AddWaypoint(const Vector4f &point); // CCAreaPathing passes the Vector4f it gave SetStart
     void HoldAtWaypoint();
     void FinishDirectPath();
-    bool LookAheadApproach(float *start, float *target, float budget);
+    bool LookAheadApproach(const Math::Vector4f &start, const Math::Vector4f &target, float budget);
     bool IsLongPath(float limit);
     void Clear();
     int inTheWayState;              // +0x0

@@ -42,10 +42,7 @@ void GUIStartMenu::RegisterClass()
     }
 }
 
-// FUNCTION: 0x0072E800
-GUIStartMenu::GUIStartMenu(const GUIStartMenu &other) : GUIScene(other), data(other.data)
-{
-}
+// FUNCTION: 0x0072E800 GUI::GUIStartMenu::GUIStartMenu
 
 // FUNCTION: 0x0072E880
 SmartData::SmartObject *GUIStartMenu::Clone()

@@ -175,7 +175,7 @@ void Notifications::AddUberAbilityAlert(int objectId, unsigned int abilityType, 
         ECBase::ECString *portrait = creature->portrait.GetValueAddress();
         alert->portrait.Set(*portrait);
     }
-    unsigned int stringId = record->m1C8.Get();
+    unsigned int stringId = record->nameStrRef.Get();
     LocString name(stringId);
     ECBase::ECString *icon = record->m0D0.GetValueAddress();
     ECBase::ECString *text = name.GetText();
@@ -463,7 +463,7 @@ void Notifications::AddAbilityAlert(unsigned int objectID, unsigned int abilityI
     Alert *alert = GetOrCreateByType(7);
     if (!alert)
         return;
-    alert->integerArg.Set(record->m068.Get());
+    alert->integerArg.Set(record->abilityType.Get());
     alert->objectId.Set(objectID);
     alert->wasUber.Set(wasUber);
     alerts.NotifyObservers();

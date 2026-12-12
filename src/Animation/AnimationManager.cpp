@@ -12,6 +12,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
+#include "Gff4/ReadList.h"
 #include "Gff4/StructReader.h"
 #include "Multithreading/ScopedLock.h"
 #include "Resources.h"
@@ -94,23 +95,6 @@ void Animation::AnimationManager::ClearEvents(unsigned char which)
     }
 }
 
-static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsigned int fieldId)
-{
-    Gff4::Field *field = FindField(*sr, fieldId);
-    if (field != 0)
-    {
-        int offset;
-        memcpy(&offset, sr->dataPtr + field->offset, sizeof(offset));
-        if (offset != -1)
-        {
-            const unsigned int type = static_cast<unsigned short>(field->typeWord);
-            char *listData = sr->image->Data() + offset;
-            return Gff4::ListReader(listData, sr->image, sr->imageSize, type);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, 0xffffffff);
-}
-
 static inline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
 {
     Gff4::TemplateView view;
@@ -136,7 +120,7 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
             Gff4::StructReader element(0, 0, 0);
             Gff4::StructReader root;
             image.GetRootStructReader(&root);
-            list = ReadListById(&root, Gff4::FieldId::AnimationEventList);
+            list = Gff4::ReadListField(root, FindField(root, Gff4::FieldId::AnimationEventList));
             if (list.first != 0)
             {
                 for (unsigned int i = 0; i < Gff4::ListCount(list); ++i)

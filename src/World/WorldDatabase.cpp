@@ -465,21 +465,20 @@ bool WorldDatabase::AddObjectRefAlt(EC::WDObject *object, int unused)
 // FUNCTION: 0x004D5F00
 bool WorldDatabase::GetObjectIds(std::vector<unsigned int> &outIds)
 {
-    if (!empty())
+    for (Cursor cursor = First(); cursor.second; Next(cursor))
     {
-        Cursor cursor = First();
-        do
+        EC::WDObject *object = GetValue(cursor);
+        if (object)
         {
-            EC::WDObject *object = GetValue(cursor);
-            if (object != 0)
-            {
-                outIds.push_back(object->GetId());
-            }
-            Next(cursor);
-        } while (cursor.second);
+            outIds.push_back(object->GetId());
+        }
     }
     return true;
 }
+
+// FUNCTION: 0x004D5FD0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,EC::WDObject*> >::insert
+
+// FUNCTION: 0x004D6450 stdext::_Hash<stdext::_Hmap_traits<unsigned int,EC::WDObject*> >::clear
 
 // From src/World/0x004D64C0_WorldDatabase_IdPool_DefineSaveStruct.cpp
 // FUNCTION: 0x004D64C0
@@ -549,17 +548,9 @@ unsigned int WorldDatabase::AddObjectWithId(EC::WDObject *proxy, unsigned int as
 // FUNCTION: 0x004D66A0
 void WorldDatabase::DeleteAllObjects()
 {
-    const_iterator it;
-    it = begin();
-    for (;;)
+    for (const_iterator it = begin(); it != end(); ++it)
     {
-        const_iterator last = end();
-        if (it == last)
-        {
-            break;
-        }
         delete (*it).second;
-        ++it;
     }
     clear();
 }

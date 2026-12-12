@@ -880,39 +880,38 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
 void *Renderer::ThreadedGraphicsDriver::LockBuffer(Graphics::RenderStream *stream, unsigned int offset,
                                                    unsigned int size, unsigned int flags)
 {
-    stream->t.b = offset;
-    stream->t.c = flags;
+    stream->lockState.offset = offset;
+    stream->lockState.flags = flags;
+    // The read-only and writable paths both return the shadow buffer.
     char *r;
     switch (flags & 2)
     {
     case 0:
-        stream->t.a = size;
+        stream->lockState.size = size;
         r = stream->GetShadowCopy();
         break;
     default:
-        stream->t.a = size;
+        stream->lockState.size = size;
         r = stream->GetShadowCopy();
         break;
     }
     return r + offset;
 }
 
-// From
-// src/Rendering/0x00A22F80_Renderer_ThreadedGraphicsDriver_SetPixelShader.cpp
 // FUNCTION: 0x00A22EA0
 void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *stream)
 {
-    if ((stream->t.c & 2) != 0)
+    if ((stream->lockState.flags & 2) != 0)
     {
-        stream->t.c = 0;
-        stream->t.b = 0;
-        stream->t.a = 0;
+        stream->lockState.flags = 0;
+        stream->lockState.offset = 0;
+        stream->lockState.size = 0;
         return;
     }
-    int v = stream->t.a;
-    if (v == 0)
+    unsigned int size = stream->lockState.size;
+    if (size == 0)
     {
-        v = stream->GetSizeInBytes();
+        size = stream->GetSizeInBytes();
     }
     GraphicsCommandRing *r = commandRing;
     r->freeBytes = r->freeBytes - 0x14;
@@ -926,11 +925,11 @@ void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *st
     r = commandRing;
     r->PushPtr(stream);
     r = commandRing;
-    r->PushInt(stream->t.b);
+    r->PushInt(stream->lockState.offset);
     r = commandRing;
-    r->PushInt(v);
+    r->PushInt(size);
     r = commandRing;
-    r->PushInt(stream->t.c);
+    r->PushInt(stream->lockState.flags);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 

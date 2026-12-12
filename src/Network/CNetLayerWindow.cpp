@@ -15,13 +15,13 @@ extern "C" unsigned long __stdcall GetTickCount(); // called through the import 
 
 extern const int DAT_00B588F0;
 
-extern "C" int __cdecl deflateInit_(void *strm, int level, const char *version, int stream_size);
+extern "C" int __cdecl deflateInit_(ZStream *strm, int level, const char *version, int stream_size);
 
-extern "C" int __cdecl deflateReset(void *strm);
+extern "C" int __cdecl deflateReset(ZStream *strm);
 
-extern "C" int __cdecl inflateInit_(void *strm, const char *version, int stream_size);
+extern "C" int __cdecl inflateInit_(ZStream *strm, const char *version, int stream_size);
 
-extern "C" int __cdecl inflateReset(void *strm);
+extern "C" int __cdecl inflateReset(ZStream *strm);
 
 extern const int DAT_00B588B4;
 
@@ -41,24 +41,22 @@ template __declspec(noinline) __declspec(nothrow) ReceiveCursor::pair();
 // FUNCTION: 0x00A42A10 std::list<unsigned short>::push_back
 template __declspec(noinline) void std::list<unsigned short>::push_back(const unsigned short &);
 
-void __cdecl Free(void *p);
+extern "C" int __cdecl deflateEnd(ZStream *strm);
 
-extern "C" int __cdecl deflateEnd(void *strm);
-
-extern "C" int __cdecl inflateEnd(void *strm);
+extern "C" int __cdecl inflateEnd(ZStream *strm);
 
 // FUNCTION: 0x00A417C0
 void CNetLayerWindow::ResetCompressionStreams()
 {
     if (deflStream == 0)
     {
-        deflStream = (ZStream *)::operator new(0x38);
+        deflStream = new ZStream;
         deflStream->nextIn = 0;
         deflStream->zalloc = 0;
         deflStream->zfree = 0;
-        if (deflateInit_(deflStream, DAT_00B588F0, "1.2.3", 0x38) != 0)
+        if (deflateInit_(deflStream, DAT_00B588F0, "1.2.3", sizeof(ZStream)) != 0)
         {
-            ::operator delete(deflStream);
+            delete deflStream;
             deflStream = 0;
         }
     }
@@ -66,20 +64,20 @@ void CNetLayerWindow::ResetCompressionStreams()
     {
         if (deflateReset(deflStream) != 0)
         {
-            ::operator delete(deflStream);
+            delete deflStream;
             deflStream = 0;
         }
     }
 
     if (inflStream == 0)
     {
-        inflStream = (ZStream *)::operator new(0x38);
+        inflStream = new ZStream;
         inflStream->nextIn = 0;
         inflStream->zalloc = 0;
         inflStream->zfree = 0;
-        if (inflateInit_(inflStream, "1.2.3", 0x38) != 0)
+        if (inflateInit_(inflStream, "1.2.3", sizeof(ZStream)) != 0)
         {
-            ::operator delete(inflStream);
+            delete inflStream;
             inflStream = 0;
         }
     }
@@ -87,7 +85,7 @@ void CNetLayerWindow::ResetCompressionStreams()
     {
         if (inflateReset(inflStream) != 0)
         {
-            ::operator delete(inflStream);
+            delete inflStream;
             inflStream = 0;
         }
     }
@@ -345,7 +343,7 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
         header->acknowledgement[0] = static_cast<unsigned char>(dec >> 8);
         header->acknowledgement[1] = static_cast<unsigned char>(dec);
         layer->StampFrameChecksum(payload, size);
-        static_cast<FrameHeader *>(payload)->marker = 0x52;
+        static_cast<FrameHeader *>(payload)->marker = 'R';
         if (kind == DAT_00B58E20)
         {
             unk30 = 0;
@@ -475,13 +473,13 @@ void CNetLayerWindow::ReleaseAllFrames()
     if (deflStream != 0)
     {
         deflateEnd(deflStream);
-        ::operator delete(deflStream);
+        delete deflStream;
         deflStream = 0;
     }
     if (inflStream != 0)
     {
         inflateEnd(inflStream);
-        ::operator delete(inflStream);
+        delete inflStream;
         inflStream = 0;
     }
     Reset(layer);
@@ -508,6 +506,11 @@ void CNetLayerWindow::SendPendingFrames()
             SendQueuedFrame(id);
         }
     }
+}
+
+static inline unsigned short ReadSequence(const unsigned char (&bytes)[2])
+{
+    return static_cast<unsigned short>((bytes[0] << 8) + bytes[1]);
 }
 
 // FUNCTION: 0x00A42380
@@ -537,7 +540,7 @@ int CNetLayerWindow::Service(unsigned int code)
                 unsigned short nextId;
                 layer->bufferPool->GetData(id, &data, &sz, &aux, &nextId, true);
                 const FrameHeader *header = static_cast<const FrameHeader *>(data);
-                seq = static_cast<unsigned short>(header->sequence[0] * 0x100 + header->sequence[1]);
+                seq = ReadSequence(header->sequence);
             }
             ++i;
             ++pd;
@@ -551,7 +554,7 @@ int CNetLayerWindow::Service(unsigned int code)
             {
                 shrinkPending = 1;
             }
-            SendFrame(static_cast<unsigned char>(DAT_00B58E18), seq, static_cast<unsigned short>(chosenId));
+            SendFrame(static_cast<unsigned char>(DAT_00B58E18), seq, chosenId);
         }
     }
     if (CanSendNow(now) == 1)
@@ -617,8 +620,8 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
     if (data == 0)
         return 0;
 
-    const unsigned char *header = static_cast<const unsigned char *>(data);
-    count = (header[8] << 8) + header[9];
+    const FrameHeader *header = static_cast<const FrameHeader *>(data);
+    count = (header->fragmentCount[0] << 8) + header->fragmentCount[1];
     if (count != 1)
     {
         // Every fragment must already be queued.
@@ -646,11 +649,13 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
         for (unsigned int remaining = dataSize; remaining > 0; remaining -= length)
         {
             block = static_cast<char *>(data) + (dataSize - remaining);
+            const FrameHeader *part = static_cast<const FrameHeader *>(block);
             const unsigned char *bytes = static_cast<const unsigned char *>(block);
-            if (static_cast<const FrameHeader *>(block)->extendedLength)
-                length = (((bytes[12] * 256 + bytes[13]) * 256 + bytes[10]) * 256) + bytes[11];
+            if (part->extendedLength)
+                length =
+                    (((bytes[12] * 256 + bytes[13]) * 256 + part->payloadLength[0]) * 256) + part->payloadLength[1];
             else
-                length = (bytes[10] << 8) + bytes[11];
+                length = (part->payloadLength[0] << 8) + part->payloadLength[1];
             length += DAT_00B58E10;
             layer->DecodeAndDeliverFrame(connectionId, block, length);
         }
@@ -748,11 +753,6 @@ static inline CNetLayerBufferPool *GetBufferPool(CNetLayer *layer)
 static inline bool IsNextFrameReady(const CNetLayerWindow &window)
 {
     return window.e124[window.expectedRecvSeq % window.recvWindowSize] == 1;
-}
-
-static inline unsigned short ReadSequence(const unsigned char (&bytes)[2])
-{
-    return static_cast<unsigned short>((bytes[0] << 8) + bytes[1]);
 }
 
 // FUNCTION: 0x00A42B10

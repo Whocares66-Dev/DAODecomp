@@ -12,10 +12,7 @@
 // to the time resource (the matched definitions); the destructor 0x007D96D0
 // removes +0x28 from the screen effect list and deletes it.
 #include "EC/Cutscene/Actor/Action.h"
-#include <vector>
-#include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include <stddef.h>
 
 namespace Renderer
 {
@@ -46,13 +43,10 @@ class Actor::ActionFrameBufferEffect : public Actor::Action
         signed char curve;
     };
 
-    // One effect parameter's value, 0x18 bytes
-    // (ECDynArray<ParameterValue>::s_default 0x00C38ED4's size; the vector at
-    // +0x44 is walked with a 24-byte stride in Update 0x007D4500; ParameterSet's
-    // constructor 0x007D99B0 copies six dwords into its +0x28). Members from
-    // Update: the target object (a 4-float value is stored at target+0x2C), four
-    // floats, four signed curve indices (-1 = none; otherwise v[c] = EvalCurve(c,
-    // t)).
+    // WStringMap<ParameterValue> copies the 0x18-byte default to +0x28
+    // (0x007D99B0). Update walks the array with the same stride (0x007D4500).
+    // ECDynArray<ParameterValue>::s_default is at 0x00C38ED4.
+    // Update skips -1 and uses the curve index as the destination component.
     struct ParameterValue
     {
         Renderer::FBVector4fResource *target; // +0x00
@@ -60,13 +54,12 @@ class Actor::ActionFrameBufferEffect : public Actor::Action
         signed char curve[4];                 // +0x14
     };
 
-    Renderer::FrameBufferEffect *effect;           // +0x28: zeroed in the constructor; deleted by the destructor
+    Renderer::FrameBufferEffect *effect;           // +0x28: owned
     Renderer::FrameBufferResource *timeResource;   // +0x2C
     unsigned char addedToScreenList;               // +0x30: cleared in the constructor
     char pad31[3];                                 // +0x31
     ECBase::ECDynArray<Key> keys;                  // +0x34: constructor 0x006827E0
-    ECBase::ECDynArray<ParameterValue> parameters; // +0x44: ECDynArray<ParameterValue>(unsigned int) 0x007D77A0
-                                                   // (the library's name)
+    ECBase::ECDynArray<ParameterValue> parameters; // +0x44: constructor 0x007D77A0
 };
 } // namespace Cutscene
 } // namespace EC

@@ -1,4 +1,5 @@
 #pragma once
+#include "gfx/GRenderer.h"
 #include <stddef.h>
 
 namespace Graphics
@@ -19,7 +20,7 @@ class GDynamicVertexStream
 {
   public:
     void CopyIndexedTriangles(void *dest, int baseVertex, int stride, int firstIndex, int triangleCount); // 0x00A26810
-    void DrawBitmaps(void *bitmapDescs, int start, int count);                                            // 0x00A26EC0
+    void DrawBitmaps(const GRenderer::BitmapDesc *bitmaps, int start, int count);                         // 0x00A26EC0
     void DrawIndexedPrimitive();                                                                          // 0x00A26BE0
     void DrawLineStrip(int lineCount);                                                                    // 0x00A26620
     GDynamicVertexStream();                                                                               // 0x00A26520

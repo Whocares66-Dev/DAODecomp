@@ -16,8 +16,6 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/File.h"
-#include "Gff4/GenericRef.h"
-#include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/StructReader.h"
@@ -575,9 +573,9 @@ CGameEffect *ScriptVariableTable::ForScript_GetLocalItemProperty(const ScriptVar
 // From
 // src/Scripting/0x00703370_ScriptVariableTable_ForScript_GetLocalResource.cpp
 // FUNCTION: 0x00703370
-ECBase::ECString ScriptVariableTable::ForScript_GetLocalResource(const ScriptVariableKey *key)
+CScriptEvent::ResourceName ScriptVariableTable::ForScript_GetLocalResource(const ScriptVariableKey *key)
 {
-    ECBase::ECString result;
+    CScriptEvent::ResourceName result;
     ScriptVariable *v = FindVariable(key, 12);
     if (v)
     {
@@ -1072,10 +1070,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
     {
         Gff4::ListReader list;
         union {
-            struct
-            {
-                Gff4::ValueRef ref;
-            } value;
+            Gff4::ValueRef value;
             Gff4::TemplateView view;
         };
         r->ReadList(&list, r->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::ScriptVarTable));
@@ -1094,46 +1089,45 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
                 do
                 {
                     Gff4::StructReader element = list.GetStructElement(i);
-                    Gff4::StructReader &e = element;
-                    name = e.ReadWStringById(Gff4::FieldId::ScriptVarTableName, ECBase::ECString());
+                    name = element.ReadWStringById(Gff4::FieldId::ScriptVarTableName, ECBase::ECString());
                     Gff4::TemplateView tv2;
                     Gff4::TemplateView tv1;
                     unsigned int tw;
-                    Gff4::Field *f1 = e.GetTemplateView(&tv1)->FindFieldById(Gff4::FieldId::ScriptVarTableType);
-                    unsigned char kind = e.ReadByte(f1, &def);
-                    Gff4::Field *f = e.GetTemplateView(&tv2)->FindFieldById(Gff4::FieldId::ScriptVarTableValue);
-                    unsigned int ty = *e.GetFieldTypeWord(&tw, f);
-                    value.ref.offset = e.GetFieldRawDword(f);
-                    value.ref.image = e.image;
-                    value.ref.imageSize = e.imageSize;
-                    value.ref.type = ty;
+                    Gff4::Field *f1 = element.GetTemplateView(&tv1)->FindFieldById(Gff4::FieldId::ScriptVarTableType);
+                    unsigned char kind = element.ReadByte(f1, &def);
+                    Gff4::Field *f = element.GetTemplateView(&tv2)->FindFieldById(Gff4::FieldId::ScriptVarTableValue);
+                    unsigned int ty = *element.GetFieldTypeWord(&tw, f);
+                    value.offset = element.GetFieldRawDword(f);
+                    value.image = element.image;
+                    value.imageSize = element.imageSize;
+                    value.type = ty;
                     ScriptVariableKey key(GetDword_0xD0(), &name, 1);
                     switch (kind)
                     {
                     case 1: {
-                        unsigned int val = value.ref.ReadDword();
+                        unsigned int val = value.ReadDword();
                         ForScript_SetLocalInt(&key, val, create, flag);
                         break;
                     }
                     case 2: {
-                        float fv = value.ref.ReadFloat();
+                        float fv = value.ReadFloat();
                         ForScript_SetLocalFloat(&key, fv, create, flag);
                         break;
                     }
                     case 3:
-                        strVal = value.ref.ReadString();
+                        strVal = value.ReadString();
                         ForScript_SetLocalString(&key, &strVal, create, flag);
                         break;
                     case 4:
-                        ForScript_SetLocalObject(&key, ty == 4 ? value.ref.ReadDword() : -1, create, flag);
+                        ForScript_SetLocalObject(&key, ty == 4 ? value.ReadDword() : -1, create, flag);
                         break;
                     case 6: {
-                        unsigned int val = value.ref.ReadDword();
+                        unsigned int val = value.ReadDword();
                         ForScript_SetLocalPlayer(&key, val, create, flag);
                         break;
                     }
                     case 12: {
-                        CScriptEvent::ResourceName res(value.ref.ReadString());
+                        CScriptEvent::ResourceName res(value.ReadString());
                         ForScript_SetLocalResource(&key, &res, create, flag);
                         break;
                     }

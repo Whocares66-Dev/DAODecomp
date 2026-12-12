@@ -3758,7 +3758,6 @@ void FUN_00421060(const char *message)
 {
     OutputDebugStringA(message);
     __debugbreak();
-    __assume(0);
 }
 
 // Links the nodes of the (aligned) buffer into the free list; the last node ends it.
@@ -9687,7 +9686,7 @@ void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char 
 }
 
 // FUNCTION: 0x0042A710
-void Fesl::AccountService::vf54(TxnPacket *fields, char *name)
+void Fesl::AccountService::vf54(TxnPacket *fields, const char *name)
 {
     const char *value = g_acctCmdNuAddPersona.name;
     fields->Clear();
@@ -9697,7 +9696,7 @@ void Fesl::AccountService::vf54(TxnPacket *fields, char *name)
 }
 
 // FUNCTION: 0x0042A750
-void Fesl::AccountService::vf58(TxnPacket *fields, char *param2)
+void Fesl::AccountService::vf58(TxnPacket *fields, const char *param2)
 {
     const char *p = g_acctCmdNuDisablePersona.name;
     fields->Clear();
@@ -9748,7 +9747,7 @@ void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attribute
 }
 
 // FUNCTION: 0x0042A8D0
-void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char **keywords, int count,
+void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char *const *keywords, int count,
                                 int maxSuggestions)
 {
     char key[32];

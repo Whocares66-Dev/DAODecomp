@@ -10,12 +10,7 @@ struct DisplayModeEntry
     unsigned int height;
     unsigned int refreshRate;
 };
-} // namespace Graphics
 
-// The caps destructor calls this out-of-line vector specialization.
-
-namespace Graphics
-{
 class ExternalDeviceCaps : public IExternalDeviceCaps
 {
   public:

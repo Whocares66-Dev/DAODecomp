@@ -12,6 +12,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
+#include "Math/VectorUA4f.h"
 #include "FixedArray.h"
 #include "AtmosphereSky.h"
 #include <math.h>
@@ -49,6 +50,8 @@ IRoomLayout *IAreaLayout::GetLayoutChunk()
 {
     return 0;
 }
+
+// FUNCTION: 0x005CF9B0 std::_Copy_opt<Math::CollisionOutputParameter *, Math::CollisionOutputParameter *, std::forward_iterator_tag>
 
 // FUNCTION: 0x005CFA40
 void IAreaLayout::Clear()
@@ -102,6 +105,8 @@ void EC::ChunkManager::ResetAtmosphere()
     SetAtmosphere(&areaAtmosphere);
 }
 
+// FUNCTION: 0x005CFBE0 std::_Tree<std::_Tmap_traits<int, EC::RoomBounds>>::const_iterator::_Dec
+
 // RoomAt uses the same inlined lookup and default at 0x00BF9CB0.
 // FUNCTION: 0x005CFC70
 template <> Math::CollisionOutputParameter *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int index)
@@ -119,11 +124,16 @@ EC::RoomBounds::RoomBounds(const float *min, const float *max, const wchar_t *n)
 
 // FUNCTION: 0x005CFCF0 std::vector<Math::CollisionOutputParameter>::size
 
+// FUNCTION: 0x005CFD10 stdext::unchecked_copy<Math::CollisionOutputParameter *, Math::CollisionOutputParameter *>
+
 // FUNCTION: 0x005CFD60
 void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader *gff)
 {
     s2c = gff->ReadWStringById(0xbd3, ECBase::ECString());
 }
+
+// FUNCTION: 0x005CFDF0 std::_Tree<std::_Tmap_traits<int, EC::RoomBounds>>::find
+// FUNCTION: 0x005CFE60 std::_Tree_nod<std::_Tmap_traits<int, EC::RoomBounds>>::_Node::_Node
 
 // FUNCTION: 0x005CFED0
 void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
@@ -182,15 +192,12 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
         liveAtmosphere.m48 = ReadFloatField(reader, 0x57fe);
         if (reader.GetTemplateView().FindFieldById(0x57f7))
         {
-            Math::Vector4f a;
-            Math::Vector4f b;
-            a.x = 0;
-            a.y = 0;
-            a.z = 0;
-            reader.ReadFloatVector3(&b, reader.GetTemplateView().FindFieldById(0x57f7), &a.x);
-            liveAtmosphere.sunColor.r = b.x;
-            liveAtmosphere.sunColor.g = b.y;
-            liveAtmosphere.sunColor.b = b.z;
+            const Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
+            Math::Vector4f color;
+            reader.ReadFloatVector3(&color, reader.GetTemplateView().FindFieldById(0x57f7), &fallback.x);
+            liveAtmosphere.sunColor.r = color.x;
+            liveAtmosphere.sunColor.g = color.y;
+            liveAtmosphere.sunColor.b = color.z;
             needsFallbackColor = false;
         }
         if (reader.GetTemplateView().FindFieldById(0x5800))
@@ -199,15 +206,12 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
             liveAtmosphere.m4c = 1.0f;
         if (reader.GetTemplateView().FindFieldById(0x5801))
         {
-            Math::Vector4f a;
-            Math::Vector4f b;
-            a.x = 0;
-            a.y = 0;
-            a.z = 0;
-            reader.ReadFloatVector3(&b, reader.GetTemplateView().FindFieldById(0x5801), &a.x);
-            liveAtmosphere.fogColor.r = b.x;
-            liveAtmosphere.fogColor.g = b.y;
-            liveAtmosphere.fogColor.b = b.z;
+            const Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
+            Math::Vector4f color;
+            reader.ReadFloatVector3(&color, reader.GetTemplateView().FindFieldById(0x5801), &fallback.x);
+            liveAtmosphere.fogColor.r = color.x;
+            liveAtmosphere.fogColor.g = color.y;
+            liveAtmosphere.fogColor.b = color.z;
         }
         if (reader.GetTemplateView().FindFieldById(0x5802))
             liveAtmosphere.m0c = ReadFloatField(reader, 0x5802);
@@ -236,13 +240,9 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     }
     if (needsFallbackColor)
     {
-        Math::Vector4f color;
-        Math::Vector4f defaultColor;
-        defaultColor.x = 0;
-        defaultColor.y = 0;
-        defaultColor.z = 0;
-        defaultColor.w = 0;
-        gff->ReadVector4ById(&color, 0xc50, &defaultColor);
+        Math::VectorUA4f color;
+        Math::Vector4f defaultColor(0.0f, 0.0f, 0.0f, 0.0f);
+        gff->ReadVector4ById(&color, Gff4::FieldId::EnvAreaSunlightColor, &defaultColor.x);
         float luminance = fabs(color.x) * 0.299f + fabs(color.y) * 0.587f + fabs(color.z) * 0.114f;
         if (luminance > 0.1f)
         {
@@ -266,15 +266,12 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
         liveAtmosphere.m5c = ReadFloatField(reader, 0x585e);
         liveAtmosphere.m60 = ReadFloatField(reader, 0x585f);
         liveAtmosphere.m64 = ReadFloatField(reader, 0x5860);
-        Math::Vector4f a;
-        Math::Vector4f b;
-        a.x = 0;
-        a.y = 0;
-        a.z = 0;
-        reader.ReadFloatVector3(&b, reader.GetTemplateView().FindFieldById(0x5861), &a.x);
-        liveAtmosphere.cloudColor.r = b.x;
-        liveAtmosphere.cloudColor.g = b.y;
-        liveAtmosphere.cloudColor.b = b.z;
+        const Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
+        Math::Vector4f color;
+        reader.ReadFloatVector3(&color, reader.GetTemplateView().FindFieldById(0x5861), &fallback.x);
+        liveAtmosphere.cloudColor.r = color.x;
+        liveAtmosphere.cloudColor.g = color.y;
+        liveAtmosphere.cloudColor.b = color.z;
     }
     liveAtmosphere.dirty = 1;
     areaAtmosphere = liveAtmosphere;
@@ -348,6 +345,9 @@ EC::RoomBounds &EC::RoomBoundsMap::MapFindValue(const int &key)
     return found != end() ? found->second : defaultValue;
 }
 
+// FUNCTION: 0x005D0B70 std::_Tree<std::_Tmap_traits<int, EC::RoomBounds>>::_Buynode
+// FUNCTION: 0x005D0C10 std::vector<Math::CollisionOutputParameter>::erase
+
 // FUNCTION: 0x005D0C80
 Math::Vector4f *EC::ChunkManager::GetRoomBoundsMin(Math::Vector4f *outVec3, int roomId)
 {
@@ -376,6 +376,9 @@ int EC::ChunkManager::GetRoomIdOfCell(int key)
     return roomIdOfCell.FindValue(key);
 }
 
+// FUNCTION: 0x005D0E40 std::_Tree<std::_Tmap_traits<int, EC::RoomBounds>>::_Insert
+// FUNCTION: 0x005D1040 std::_Tree<std::_Tmap_traits<int, EC::RoomBounds>>::insert
+
 // FUNCTION: 0x005D1100
 bool EC::RoomBoundsMap::insert(const int &key, const RoomBounds &value)
 {
@@ -403,6 +406,8 @@ static inline float ReadFloatId(Gff4::StructReader &reader, unsigned int id)
     return reader.ReadFloatById(id, &value);
 }
 
+// FUNCTION: 0x005D11B0 std::vector<Math::CollisionOutputParameter>::resize(unsigned int, Math::CollisionOutputParameter)
+
 // FUNCTION: 0x005D1290
 bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 {
@@ -427,21 +432,24 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 
     s10 = reader.ReadWStringById(0xbd1, ECBase::ECString());
     {
-        float out[4];
-        sunlightColor = *static_cast<Math::PointUA4f *>(
-            reader.ReadVector4ById(out, 0xc50, &Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)));
+        Math::VectorUA4f out;
+        Math::PointUA4f fallback(0.0f, 0.0f, 0.0f, 0.0f);
+        const Math::VectorUA4f *color = reader.ReadVector4ById(&out, Gff4::FieldId::EnvAreaSunlightColor, &fallback.x);
+        memcpy(&sunlightColor, color, sizeof(sunlightColor));
     }
     {
         Math::Vector4f direction;
-        reader.ReadFloatVector3(&direction, reader.GetTemplateView().FindFieldById(0xc4e),
-                                Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
+        const Math::Vector4f defaultDirection(0.0f, 0.0f, 0.0f);
+        reader.ReadFloatVector3(&direction, reader.GetTemplateView().FindFieldById(0xc4e), &defaultDirection.x);
         sunlightDirection.v = direction.v;
     }
-    if (reader.GetTemplateView().FindFieldById(0xc4d))
+    if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaSunlightColorChar))
     {
-        float out[4];
-        sunlightCharacterColor = *static_cast<Math::PointUA4f *>(
-            reader.ReadVector4ById(out, 0xc4d, &Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)));
+        Math::VectorUA4f out;
+        Math::PointUA4f fallback(0.0f, 0.0f, 0.0f, 0.0f);
+        const Math::VectorUA4f *color =
+            reader.ReadVector4ById(&out, Gff4::FieldId::EnvAreaSunlightColorChar, &fallback.x);
+        memcpy(&sunlightCharacterColor, color, sizeof(sunlightCharacterColor));
     }
     else
         sunlightCharacterColor = sunlightColor;
@@ -532,10 +540,10 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
                 field = room.GetTemplateView().FindFieldById(0xbd9);
                 const wchar_t *label = room.ReadStringPtr(field, &labelDefault);
                 Math::Vector4f min, max;
-                room.ReadFloatVector3(&min, room.GetTemplateView().FindFieldById(0xc44),
-                                      Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
-                room.ReadFloatVector3(&max, room.GetTemplateView().FindFieldById(0xc45),
-                                      Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
+                const Math::Vector4f defaultMin(0.0f, 0.0f, 0.0f);
+                room.ReadFloatVector3(&min, room.GetTemplateView().FindFieldById(0xc44), &defaultMin.x);
+                const Math::Vector4f defaultMax(0.0f, 0.0f, 0.0f);
+                room.ReadFloatVector3(&max, room.GetTemplateView().FindFieldById(0xc45), &defaultMax.x);
                 roomIdOfCell.entries.insert(std::pair<const int, int>(i, id));
                 roomBounds.insert(key, EC::RoomBounds(min, max, label));
             }
@@ -544,15 +552,15 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 
     {
         Math::Vector4f value;
-        reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(0xc42),
-                                Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
+        const Math::Vector4f defaultValue(0.0f, 0.0f, 0.0f);
+        reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(0xc42), &defaultValue.x);
         v50.v = value.v;
     }
     Gff4::TemplateView view;
     {
         Math::Vector4f value;
-        reader.ReadFloatVector3(&value, reader.GetTemplateView(&view)->FindFieldById(0xc43),
-                                Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
+        const Math::Vector4f defaultValue(0.0f, 0.0f, 0.0f);
+        reader.ReadFloatVector3(&value, reader.GetTemplateView(&view)->FindFieldById(0xc43), &defaultValue.x);
         v60.v = value.v;
     }
     // VC8 reproduces the original 0x158-byte frame with this final address-taken local.
@@ -564,7 +572,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     return true;
 }
 
-// FUNCTION: 0x005D1D40 std::vector<Math::CollisionOutputParameter>::resize
+// FUNCTION: 0x005D1D40 std::vector<Math::CollisionOutputParameter>::resize(unsigned int)
 // FUNCTION: 0x005D1DA0
 template <> ECBase::ECDynArray<Math::CollisionOutputParameter>::ECDynArray(unsigned int count)
 {
@@ -583,14 +591,8 @@ IRoomLayout *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Ve
         {
             float tz = point->z;
             float ty = point->y;
-            Math::Vector4f origin;
-            origin.x = point->x;
-            origin.y = ty;
-            origin.z = tz + 2.0;
-            Math::Vector4f dir;
-            dir.x = 0.0f;
-            dir.y = 0.0f;
-            dir.z = -1.0f;
+            Math::Vector4f origin(point->x, ty, tz + 2.0);
+            Math::Vector4f dir(0.0f, 0.0f, -1.0f);
             ECBase::ECDynArray<Math::CollisionOutputParameter> results(0);
             ps->RaycastAllRay(&results, &origin.x, &dir.x, 0x20, 0);
             if (results.InlineSize() != 0)

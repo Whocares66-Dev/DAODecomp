@@ -5,15 +5,11 @@
 #include "D3DDriver/D3DBatch.h"
 #include "ECBase/ECDynArray.h"
 #include <d3d9.h>
+#include <limits.h>
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"
-
-namespace D3DDriver
-{
-unsigned GetPrimitiveCount(unsigned count, unsigned primitiveType);
-}
 
 // FUNCTION: 0x00870850
 void D3DDriver::D3DBatch::SetElementCount(unsigned count)
@@ -97,7 +93,7 @@ void D3DDriver::D3DBatch::BindVertexStreams(D3DStateCache *cache, unsigned int i
     if (binding != 0)
     {
         unsigned int streamOffset = offset;
-        if (streamOffset == (unsigned int)-1)
+        if (streamOffset == UINT_MAX)
             streamOffset = binding->offset;
         binding->stream->BindStream(cache, binding->number, streamOffset, binding->stride, instances, instances > 1);
         return;
@@ -106,7 +102,7 @@ void D3DDriver::D3DBatch::BindVertexStreams(D3DStateCache *cache, unsigned int i
     for (unsigned int i = 0; i < count; ++i)
     {
         const ECBase::ECDynArray<int> &offsets = streamOffsets;
-        int streamOffset = offset != (unsigned int)-1 ? offset : offsets[i];
+        int streamOffset = offset != UINT_MAX ? offset : offsets[i];
         const ECBase::ECDynArray<int> &strides = streamStrides;
         const ECBase::ECDynArray<int> &numbers = streamNumbers;
         const ECBase::ECDynArray<D3DVertexStreamDriver *> &streams = vertexStreams;
@@ -115,7 +111,8 @@ void D3DDriver::D3DBatch::BindVertexStreams(D3DStateCache *cache, unsigned int i
 }
 
 // FUNCTION: 0x00870C90
-void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache *cache, const VertexStreamBinding *binding, int unused)
+void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache *cache, const VertexStreamBinding *binding,
+                                             Graphics::IndexRenderStream *unused)
 {
     if (binding != 0)
     {
@@ -133,12 +130,12 @@ void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache *cache, const VertexS
 }
 
 // FUNCTION: 0x00870D40
-void D3DDriver::D3DBatch::Draw(D3DStateCache *cache, unsigned a2, unsigned a3, const VertexStreamBinding *a4,
-                               Graphics::IndexRenderStream *a5)
+void D3DDriver::D3DBatch::Draw(D3DStateCache *cache, unsigned instances, unsigned offset,
+                               const VertexStreamBinding *single, Graphics::IndexRenderStream *indexStreamOverride)
 {
-    BindVertexStreams(cache, a2, a3, a4, a5);
+    BindVertexStreams(cache, instances, offset, single, indexStreamOverride);
     vertexDeclaration->Bind(cache);
-    cache->DrawPrimitive(vf40(), firstVertex, primitiveCount);
+    cache->DrawPrimitive(GetPrimitiveType(), firstVertex, primitiveCount);
 }
 
 // FUNCTION: 0x00870D90
@@ -148,24 +145,22 @@ void D3DDriver::D3DBatch::DrawRange(D3DStateCache *cache, unsigned startVertex, 
 {
     BindVertexStreams(cache, instances, offset, single, unused);
     vertexDeclaration->Bind(cache);
-    cache->DrawPrimitive(vf40(), startVertex, primitiveCount);
+    cache->DrawPrimitive(GetPrimitiveType(), startVertex, primitiveCount);
 }
 
 // FUNCTION: 0x00870DE0
-void D3DDriver::D3DBatchIndex::Draw(D3DStateCache *cache, unsigned a2, unsigned a3, const VertexStreamBinding *a4,
-                                    Graphics::IndexRenderStream *a5)
+void D3DDriver::D3DBatchIndex::Draw(D3DStateCache *cache, unsigned instances, unsigned offset,
+                                    const VertexStreamBinding *single, Graphics::IndexRenderStream *indexStreamOverride)
 {
-    bool force = false;
-    Graphics::IndexRenderStream *stream = a5;
-    D3DBatch::BindVertexStreams(cache, a2, a3, a4, a5);
-    if (stream)
-        cache->SetIndices(stream->GetD3DIndexBuffer(), false);
+    D3DBatch::BindVertexStreams(cache, instances, offset, single, indexStreamOverride);
+    if (indexStreamOverride)
+        cache->SetIndices(indexStreamOverride->GetD3DIndexBuffer(), false);
     else
         cache->SetIndices(indexStream->GetD3DIndexBuffer(), false);
     vertexDeclaration->Bind(cache);
-    cache->DrawIndexedPrimitive(static_cast<D3DPRIMITIVETYPE>(vf40()), firstVertex, minVertexIndex, vertexCount,
-                                startIndex, primitiveCount);
-    UnbindStreams(cache, a4, (int)stream);
+    cache->DrawIndexedPrimitive(GetPrimitiveType(), firstVertex, minVertexIndex, vertexCount, startIndex,
+                                primitiveCount);
+    UnbindStreams(cache, single, indexStreamOverride);
 }
 
 // FUNCTION: 0x00870E70
@@ -180,9 +175,9 @@ void D3DDriver::D3DBatchIndex::DrawRange(D3DStateCache *cache, int baseVertexInd
     else
         cache->SetIndices(indexStream->GetD3DIndexBuffer(), false);
     vertexDeclaration->Bind(cache);
-    cache->DrawIndexedPrimitive(static_cast<D3DPRIMITIVETYPE>(vf40()), baseVertexIndex, minVertexIndex, numVertices,
-                                startIndex, primCount);
-    UnbindStreams(cache, single, (int)indexStreamOverride);
+    cache->DrawIndexedPrimitive(GetPrimitiveType(), baseVertexIndex, minVertexIndex, numVertices, startIndex,
+                                primCount);
+    UnbindStreams(cache, single, indexStreamOverride);
 }
 
 // FUNCTION: 0x00870F00
@@ -215,7 +210,7 @@ D3DDriver::D3DBatchIndex::~D3DBatchIndex()
 // FUNCTION: 0x00871010 D3DDriver::D3DBatch::`scalar deleting destructor'
 // FUNCTION: 0x00871030 D3DDriver::D3DBatchIndex::`scalar deleting destructor'
 // FUNCTION: 0x00871050
-D3DDriver::D3DBatch::D3DBatch(int typeTag, unsigned elementCount, unsigned primitive, unsigned startVertex,
+D3DDriver::D3DBatch::D3DBatch(int typeTag, unsigned elementCount, D3DPRIMITIVETYPE primitive, unsigned startVertex,
                               D3DVertexDeclaration *declaration, bool indexedBatch)
     : Graphics::Batch(typeTag, indexedBatch), vertexStreams(0), streamNumbers(0), streamOffsets(0), streamStrides(0)
 {
@@ -240,7 +235,7 @@ void D3DDriver::D3DBatch::AddVertexStream(void *stream, int number, int offset, 
 }
 
 // FUNCTION: 0x00871170
-D3DDriver::D3DBatchIndex::D3DBatchIndex(int typeTag, unsigned primitiveCount, unsigned primitiveType,
+D3DDriver::D3DBatchIndex::D3DBatchIndex(int typeTag, unsigned primitiveCount, D3DPRIMITIVETYPE primitiveType,
                                         unsigned firstVertex, unsigned vertexCount, unsigned startIndex,
                                         unsigned minVertexIndex, D3DVertexDeclaration *declaration)
     : D3DBatch(typeTag, primitiveCount, primitiveType, firstVertex, declaration, true)
@@ -309,7 +304,7 @@ int D3DDriver::D3DBatch::GetParam()
 }
 
 // folded in the exe with GJPEGInputImpl_jpeglib::GetHeight (0x0090AA50)
-unsigned D3DDriver::D3DBatch::vf40()
+D3DPRIMITIVETYPE D3DDriver::D3DBatch::GetPrimitiveType()
 {
     return primitiveType;
 }

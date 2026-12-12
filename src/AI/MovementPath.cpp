@@ -67,7 +67,7 @@ void MovementPath::ClearWaypoints()
 // FUNCTION: 0x00A62620
 Math::Vector4f *MovementPath::GetWaypoint(Math::Vector4f *out, int index)
 {
-    Vector3 *src = path->GetWaypoint(index);
+    const Vector3 *src = path->GetWaypoint(index);
     out->CopyXYZ(&src->x);
     return out;
 }
@@ -100,7 +100,7 @@ bool MovementPath::Direct(int a, int b)
     if (world != 0)
     {
         path->waypointExtra->moverRadius = parameters->radius;
-        result = world->CanWalkStraight(&start.position, &goal.position.x, a, b);
+        result = world->CanWalkStraight(start, goal, a, b);
     }
     return result;
 }
@@ -302,7 +302,7 @@ void MovementPath::HoldAtWaypoint()
     if (static_cast<int>(p->waypoints.InlineSize()) > 0)
     {
         int index = p->nextIndex;
-        Vector3 *src = p->GetWaypoint(index);
+        const Vector3 *src = p->GetWaypoint(index);
         Math::Vector4f local;
         local.CopyXYZ(&src->x);
         heldWaypoint.v = local.v;
@@ -330,7 +330,7 @@ void MovementPath::FinishDirectPath()
 
 // From src/AI/0x00A62C90_MovementPath_LookAheadApproach.cpp
 // FUNCTION: 0x00A62C90
-bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
+bool MovementPath::LookAheadApproach(const Math::Vector4f &start, const Math::Vector4f &target, float budget)
 {
     if (holdState != 2)
     {
@@ -346,7 +346,7 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
             {
                 Math::Vector4f wp;
                 GetWaypoint(&wp, i);
-                bool ok = world->CanWalkStraightInArea(this->start.areaId, &wp.x, target, 1, 1);
+                bool ok = world->CanWalkStraightInArea(this->start.areaId, wp, target, 1, 1);
                 if (!ok)
                 {
                     break;
@@ -363,10 +363,10 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
             {
                 if (stopIdx == index && world->CanWalkStraightInArea(this->start.areaId, start, target, 1, 1))
                 {
-                    path->SetWaypointAndTruncate(Pathfinding::Waypoint(target[0], target[1], target[2]), index);
+                    path->SetWaypointAndTruncate(Pathfinding::Waypoint(target.x, target.y, target.z), index);
                     return true;
                 }
-                path->SetWaypointAndTruncate(Pathfinding::Waypoint(target[0], target[1], target[2]), stopIdx + 1);
+                path->SetWaypointAndTruncate(Pathfinding::Waypoint(target.x, target.y, target.z), stopIdx + 1);
                 return true;
             }
         }

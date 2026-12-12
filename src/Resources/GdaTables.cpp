@@ -25,8 +25,6 @@ extern const double DAT_00c32708 = std::numeric_limits<double>::infinity();
 
 extern ECBase::ECString g_emptyString;
 
-typedef ECBase::ECHashMap<int, ECBase::ECString>::Base AnimNameMap;
-
 namespace GdaTables
 {
 // FUNCTION: 0x00AD0120 GdaTables::`dynamic initializer for 's_animNameById''
@@ -199,31 +197,13 @@ bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, const Math::Vec
     return ok;
 }
 
-// FUNCTION: 0x005CAA60
-template <> bool ECBase::ECHashMap<int, ECBase::ECString>::Contains(const int &id)
-{
-    return !empty() && find(id) != end();
-}
-
-static __forceinline int HasAnimNameKey(int key)
-{
-    AnimNameMap &names = GdaTables::s_animNameById;
-    if (!names.empty())
-    {
-        AnimNameMap::iterator end = names.end();
-        AnimNameMap::iterator found = names.find(key);
-        if (found != end)
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
+// FUNCTION: 0x005CAA60 ECBase::ECHashMap<int, ECBase::ECString>::Contains
 
 // FUNCTION: 0x005CAAF0
 unsigned char GdaTables::HasAnimName(int animId)
 {
-    return static_cast<unsigned char>(HasAnimNameKey(animId));
+    const int key = animId;
+    return s_animNameById.HasKey(key);
 }
 
 // FUNCTION: 0x005CADD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> >::_Hash
@@ -317,10 +297,6 @@ ECBase::ECString *GdaTables::GetAnimNameOrEmpty(unsigned int animId)
     bool local;
     return GetAnimName(animId, &local);
 }
-
-template ECBase::ECHashMap<int, ECBase::ECString>::ECHashMap(ECBase::ECString);
-
-template bool ECBase::ECHashMap<int, ECBase::ECString>::Insert(const int &, const ECBase::ECString &);
 
 // FUNCTION: 0x00AD0100 `dynamic initializer for 'DAT_00c32758''
 // FUNCTION: 0x00AD0110 `dynamic initializer for 'DAT_00c32708''

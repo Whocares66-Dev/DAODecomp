@@ -1324,6 +1324,8 @@ int ItemLocation::CountItemsIf(unsigned char (*predicate)(CCItem *))
 
 // FUNCTION: 0x0069FC90 PartLookAtController::~PartLookAtController
 
+// FUNCTION: 0x0069FCA0 PartLookAtController::`scalar deleting destructor'
+
 // FUNCTION: 0x0069FCC0
 void CreaturePoolRef::Ensure(const ECBase::ECString &name)
 {
@@ -2318,7 +2320,7 @@ void CCCreature::SetGlow(int param_1)
 }
 
 // FUNCTION: 0x006A1BF0
-Vector3 *CCCreature::EyesLocal(Vector3 *out)
+Math::Vector4f *CCCreature::EyesLocal(Math::Vector4f *out)
 {
     Math::Matrix4x4f m;
     Math::Matrix4x4f e;
@@ -6622,9 +6624,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
     }
     else if (templateReader != 0)
     {
-        templateRes
-            .CopyLowered(
-                templateReader->ReadFieldCResRef(arg2, "TemplateResRef", &success, ResRef("")));
+        templateRes.CopyLowered(templateReader->ReadFieldCResRef(arg2, "TemplateResRef", &success, ResRef("")));
         if (success == 1 && templateRes.IsNotEqualNoCase("") != 0)
         {
             result = LoadTemplate(&templateRes, false, 0);
@@ -6635,8 +6635,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
             }
         }
     }
-    ResRef dialogRes = templateReader->ReadFieldCResRef(arg2, "DialogResRef", &success, ResRef(""));
-    CResRef &dialog = dialogRes;
+    ResRef dialog = templateReader->ReadFieldCResRef(arg2, "DialogResRef", &success, ResRef(""));
     if (success != 0)
     {
         resRef.CopyLowered(dialog);
@@ -6877,7 +6876,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
                 {
                     high.v = meleeRings.At(index)->PlaceMiddle(&firstCorner, &RingElement(places, i)->lowCorner)->v;
                     int heightArea = areaId;
-                    high.z = world->GetCellHeight(heightArea, &high.x);
+                    high.z = world->GetCellHeight(heightArea, high);
                     secondCorner.v = _mm_sub_ps(high.v, centre.v);
                     Vector4f normalized;
                     low.v = Vector3::Normalized(&normalized, &secondCorner)->v;
@@ -7949,13 +7948,10 @@ bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage &m)
 
 // FUNCTION: 0x006B0A80 ECBase::ECDynArray<TintBlock>::~ECDynArray
 
-// The sound set's destructor, out of line (the library's CCCreatureMember9A4, the member at +0x9A4).
 // FUNCTION: 0x006B0CD0 std::vector<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::insert
 
+// The sound set's destructor, out of line (the library's CCCreatureMember9A4, the member at +0x9A4).
 // FUNCTION: 0x006B0F10 ECBase::ECHashMap<ECBase::ECString,Resources>::~ECHashMap
-template <> ECBase::ECHashMap<ECBase::ECString, Resources>::~ECHashMap()
-{
-}
 
 // Keep these VC8 calls out of line, as in the sound set's hash table constructor.
 typedef CCCreature::SoundSetMap SoundSetMap;
@@ -8557,16 +8553,12 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             Gff4::BlockRef list;
             block.GetStructListField(&list, Gff4::FieldId::SavegameCreatureClassRankList);
             ECBase::ECDynArray<ClassRank *> ranks(*classRanks.GetValueAddress());
-            unsigned count = 0;
-            if (ranks.RawFirst())
-                count = ranks.RawLast() - ranks.RawFirst();
+            unsigned count = ranks.InlineSize();
             list.ResizeList(count);
             for (unsigned i = 0; i < count; ++i)
             {
                 Gff4::BlockRef temp;
-                const Gff4::BlockRef *__restrict src =
-                    (list.GetStructListElement(&temp, i));
-                Gff4::BlockRef child = *src;
+                Gff4::BlockRef child = *list.GetStructListElement(&temp, i);
                 unsigned value = ranks[i]->classId.Get();
                 child.SetUInt32(Gff4::FieldId::SavegameCreatureClassID, value);
                 value = ranks[i]->rank.Get();
@@ -8626,9 +8618,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
         for (unsigned i = 0; i < count; ++i)
         {
             Gff4::BlockRef temp;
-            const Gff4::BlockRef *__restrict src =
-                (list.GetStructListElement(&temp, i));
-            Gff4::BlockRef element = *src;
+            Gff4::BlockRef element = *list.GetStructListElement(&temp, i);
             short value = headers[i].Get();
             element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, value);
         }
@@ -8643,9 +8633,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
         for (unsigned i = 0; i < count; ++i)
         {
             Gff4::BlockRef temp;
-            const Gff4::BlockRef *__restrict src =
-                (list.GetStructListElement(&temp, i));
-            Gff4::BlockRef element = *src;
+            Gff4::BlockRef element = *list.GetStructListElement(&temp, i);
             short value = headers[i].Get();
             element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, value);
         }
@@ -12309,9 +12297,8 @@ void CCCreature::Update()
 }
 
 // FUNCTION: 0x006BE980
-int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
+int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
 {
-    Gff4::BlockRef *block = saveStruct;
     if (block->block)
     {
         SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
@@ -12448,9 +12435,8 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                         savedValue = 0;
                         do
                         {
-                            const Gff4::BlockRef *__restrict element =
-                                (list.GetStructListElement(&Gff4::BlockRef(), i));
-                            Gff4::BlockRef data = *element;
+                            Gff4::BlockRef element;
+                            Gff4::BlockRef data = *list.GetStructListElement(&element, i);
                             unsigned classId = data.GetRawDword(Gff4::FieldId::SavegameCreatureClassID, defClass);
                             unsigned classRank = data.GetRawDword(Gff4::FieldId::SavegameCreatureClassRank, savedValue);
                             ForScript_SetClassRank(classId, classRank);
@@ -12544,9 +12530,8 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                     ECBase::ECDynArray<SmartData::Attribute<short> > *headers = minimizedSkillHeaders.GetValueAddress();
                     do
                     {
-                        const Gff4::BlockRef *__restrict element =
-                            (list.GetStructListElement(&Gff4::BlockRef(), i));
-                        Gff4::BlockRef data = *element;
+                        Gff4::BlockRef element;
+                        Gff4::BlockRef data = *list.GetStructListElement(&element, i);
                         short value = data.GetUInt16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, def);
                         {
                             SmartData::Attribute<short> header(value);
@@ -12572,9 +12557,8 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                         minimizedTalentHeaders.GetValueAddress();
                     do
                     {
-                        const Gff4::BlockRef *__restrict element =
-                            (list.GetStructListElement(&Gff4::BlockRef(), i));
-                        Gff4::BlockRef data = *element;
+                        Gff4::BlockRef element;
+                        Gff4::BlockRef data = *list.GetStructListElement(&element, i);
                         short value = data.GetUInt16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, def);
                         {
                             SmartData::Attribute<short> header(value);
@@ -12596,7 +12580,8 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
             def.x = roamCenter.x;
             def.y = roamCenter.y;
             def.z = roamCenter.z;
-            roamCenter.v = block->ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::SavegameCreatureRoamCenter, def)->v;
+            Math::Vector4f center;
+            roamCenter.v = block->ReadVector3ById(&center, Gff4::FieldId::SavegameCreatureRoamCenter, def)->v;
         }
         if (block->HasField(Gff4::FieldId::SavegameCreatureRoamRadius) &&
             !block->IsFieldUnset(Gff4::FieldId::SavegameCreatureRoamRadius))
@@ -12911,10 +12896,9 @@ void CCCreature::OnModelLoaded(int mode)
 }
 
 // FUNCTION: 0x006C06F0
-int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int flagsIn)
+int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int flags)
 {
     int success;
-    unsigned int flags = flagsIn;
     CCObject::ReadFields(gff, structHandle, flags);
     importance = gff->ReadFieldINT(structHandle, "Importance", &success, importance);
     appearance->ReadFields(gff, structHandle, flags);
@@ -12930,10 +12914,9 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     package = gff->ReadFieldINT(structHandle, "Package", &success, oldPackage);
     int oldPackageAI = packageAI;
     packageAI = gff->ReadFieldINT(structHandle, "PackageAI", &success, oldPackageAI);
-    SmartData::Attribute<int> *rankAttr = &rank;
-    int rankCur = rankAttr->Get();
+    int rankCur = rank.Get();
     int rankRead = gff->ReadFieldINT(structHandle, "Rank", &success, rankCur);
-    rankAttr->Set(rankRead);
+    rank.Set(rankRead);
     int oldTreasureCategory = treasureCategory;
     treasureCategory = gff->ReadFieldINT(structHandle, "TreasureCategory", &success, oldTreasureCategory);
     int oldCombatant = combatantType;
@@ -13224,21 +13207,8 @@ bool CCCreature::SetAppearance(CAppearance *requested, bool async, bool flag, bo
     if (!anim)
         return false;
 
-    bool changed;
-    if (force || appearance->GetAppearanceType() != requested->GetAppearanceType())
-        goto differentAppearance;
-    {
-        unsigned char currentGender = appearance->gender;
-        unsigned char requestedGender = requested->gender;
-        if (currentGender != requestedGender)
-            goto differentAppearance;
-    }
-    changed = false;
-    goto appearanceCompared;
-
-differentAppearance:
-    changed = true;
-appearanceCompared:
+    bool changed = force || appearance->GetAppearanceType() != requested->GetAppearanceType() ||
+                   appearance->GetGender() != requested->GetGender();
     bool rebuild = !flag;
     if (rebuild)
     {
@@ -13485,9 +13455,9 @@ int CCCreature::LoadAppearance(CAppearance *a, bool async, bool flag, bool force
 }
 
 // FUNCTION: 0x006C1E30
-void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool destroyInventory)
+void CCCreature::ForScript_LoadItemsFromTemplate(const ECBase::ECString *resref, bool destroyInventory)
 {
-    CExoGFF *gff = new CExoGFF(&ResRef(*static_cast<const ECBase::ECString *>(resref)), 0x7eb);
+    CExoGFF *gff = new CExoGFF(&ResRef(*resref), 0x7eb);
     int loaded = gff->loaded;
     if (loaded != 0)
     {

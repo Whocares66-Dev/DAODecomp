@@ -6,6 +6,7 @@ namespace Graphics { class GraphicsDriver; }
 
 namespace Graphics
 {
+class MemoryFootprintTally;
 class MaterialTechnique;
 
 // A node of a material semantic's technique tree, built by
@@ -22,7 +23,7 @@ class MaterialLogicBlock : public IMemoryFootprint
     bool IsValid();                                // folded with 0x00507270
     bool Validate();                               // 0x00507330
     MaterialTechnique *SelectTechnique(Graphics::GraphicsDriver *);    // 0x005073C0
-    void VisitShaders(void *);                     // 0x00507500
+    void VisitShaders(MemoryFootprintTally *tally);                    // 0x00507500
     MaterialLogicBlock();                          // 0x00507650
     void AddChild(MaterialLogicBlock *child);      // 0x005076C0 (the library's signature: void* child)
     // Build calls these two; each is one of the folded tiny bodies: SetName does

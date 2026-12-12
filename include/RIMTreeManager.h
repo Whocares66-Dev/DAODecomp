@@ -18,7 +18,7 @@ class RIMTree
   public:
     RIMTree(RIMTreeManager *manager);                                              // 0x00A59490
     ~RIMTree();                                                                    // 0x00A59520
-    ECBase::ECDynArray<ECBase::ECString> *GetAddress_0x48();                       // 0x00A58300
+    ECBase::ECDynArray<ECBase::ECString> *GetRimNames();                           // 0x00A58300
     static ECBase::ECString __cdecl MakeRimFileName(const ECBase::ECString &name); // 0x00A58510
     ECBase::ECString GetRimPath(const ECBase::ECString &name);                     // 0x00A58590
     bool AreAllRimsLoaded();                                                       // 0x00A587E0

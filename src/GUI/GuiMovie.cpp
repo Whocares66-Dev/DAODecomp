@@ -115,6 +115,8 @@ void GUI::PrintToLogWindowMessage::Read(Messages::DataStream *archive)
     archive->ReadBool(&flag);
 }
 
+// FUNCTION: 0x00518740 GUI::PrintToLogWindowMessage::`scalar deleting destructor'
+
 // FUNCTION: 0x00518760 GFxImageResource::GetWidth
 
 // FUNCTION: 0x00518780 GFxImageResource::GetHeight

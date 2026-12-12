@@ -48,11 +48,11 @@ bool Graphics::MaterialPixelShader::IsValid()
 // From
 // src/Rendering/0x004FCCC0_Graphics_MaterialPixelShader_ApplyParameters.cpp
 // FUNCTION: 0x004FCCC0
-void Graphics::MaterialPixelShader::ApplyParameters(void *visitor)
+void Graphics::MaterialPixelShader::ApplyParameters(MemoryFootprintTally *tally)
 {
     if (deviceShader != 0)
     {
-        deviceShader->GetMemoryFootprint(static_cast<MemoryFootprintTally *>(visitor));
+        deviceShader->GetMemoryFootprint(tally);
     }
 }
 

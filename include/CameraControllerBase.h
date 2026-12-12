@@ -3,7 +3,6 @@
 // every line is from what matched files prove.
 #include "Core/ListQueue.h"
 #include "ECBase/ECString.h"
-#include "Math/Vector3f.h"
 #include <stddef.h>
 typedef unsigned int ObjectId;
 class CCObject;
@@ -30,7 +29,7 @@ class CameraControllerBase
     virtual void ResetBehind();                          // new slot 9, 0x007EE9A0
     virtual void vf28(ObjectId actor, const Math::Vector4f *position); // new slot 10, 0x00738C90
     virtual ECBase::ECString GetModeName() = 0;          // new slot 11, 0x008E17D6
-    virtual Vector3f GetFocus() const = 0;               // new slot 12, 0x008E17D6
+    virtual Math::Vector4f *GetFocus(Math::Vector4f *__restrict out) const = 0; // new slot 12, 0x008E17D6
     virtual Math::Vector4f *GetPivotOffset(Math::Vector4f *out);        // new slot 13, 0x007EDC40
     virtual bool IsCameraAboveRoofCutoff();              // new slot 14, 0x005C5E80
     virtual bool vf3C();                                 // new slot 15, 0x005C5E80 (slot name unproven; exe

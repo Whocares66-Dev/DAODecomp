@@ -417,13 +417,7 @@ int CClientVirtualMachineCommands::ExecuteCommand(int commandId, int parameterCo
     return -0x282;
 }
 
-// The folded return-0 body (shared with the virtual stubs of CClientVirtualMachineCommands) that ErfSource::Add
-// and Resource::Load call on the manager.
-// FUNCTION: 0x006D27D0
-Resource *ECResMan::ResMan::ReturnZero_16(void *name, void *list, int flag, int zero)
-{
-    return 0;
-}
+// FUNCTION: 0x006D27D0 CClientVirtualMachineCommands::SaveGameDefinedStructure
 
 int CClientVirtualMachineCommands::ReceiveFromDebugger(char **, int *)
 {
@@ -3837,7 +3831,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                                 (!tag.size() ||
                                  (it.handle ? it.handle->Current() : 0)->tagText == tag))
                             {
-                                unsigned int id = it.handle ? it.handle->CurrentId() : -1;
+                                unsigned int id = it.CurrentId();
                                 items.push_back(id);
                             }
                         }
@@ -3859,7 +3853,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                                 (!tag.size() ||
                                  (it.handle ? it.handle->Current() : 0)->tagText == tag))
                             {
-                                unsigned int id = it.handle ? it.handle->CurrentId() : -1;
+                                unsigned int id = it.CurrentId();
                                 items.push_back(id);
                             }
                         }
@@ -3881,7 +3875,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                         break;
                     if (it.handle ? it.handle->Current() : 0)
                     {
-                        unsigned int id = it.handle ? it.handle->CurrentId() : -1;
+                        unsigned int id = it.CurrentId();
                         items.push_back(id);
                     }
                     if (it.handle)

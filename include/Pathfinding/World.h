@@ -27,8 +27,8 @@ class World
     static void DestroyInstance();
     bool AddAreaGrid(unsigned int areaId, unsigned int gridFlags, Gff4::StructReader reader, const wchar_t *name);
     bool RemoveAreaGrid(int a0);
-    bool CanWalkStraight(void *location, void *goal, int flagA, int flagB);
-    bool CanWalkStraightInArea(int areaId, float *from, float *to, int flagA, int flagB);
+    bool CanWalkStraight(const PathEnd &start, const PathEnd &goal, int flagA, int flagB);
+    bool CanWalkStraightInArea(int areaId, const Math::Vector4f &from, const Math::Vector4f &to, int flagA, int flagB);
     int StepPath(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr, float timeLimit);
     float GetClearance(int *areaId);
     bool GetCellData(const ::Location &location, unsigned char *soundOut, int *lightSubsetOut);
@@ -43,7 +43,7 @@ class World
     void StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, Grid *patch, int mode);
     bool CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA, unsigned char flagB);
     bool TriangleClear(int areaId, Math::Vector4f *p0, Math::Vector4f *p1, Math::Vector4f *p2);
-    float GetCellHeight(int areaId, const float *position);
+    float GetCellHeight(int areaId, const Math::Vector4f &position);
     int Step(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr, float timeLimit);
     AreaGridMap *areaGrids; // +0x0
     Pathfinder pathfinder; // +0x4

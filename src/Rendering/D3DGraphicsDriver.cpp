@@ -61,7 +61,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace D3DDriver
 {
-unsigned int GetPrimitiveCount(unsigned int count, unsigned int primitiveType);
 unsigned int GetVertexElementTypeSize(int type);
 unsigned int VertexElementSizeOf(int type);
 void ClearScratchTextureCache();
@@ -117,20 +116,20 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceLost(IDirect3DDevice9 *)
 // The base driver's destructor and LoadMeshFromXFile are inline in GraphicsDriver.h: the constructor's inlined base
 // setup references its vftable, which emits them here.
 // FUNCTION: 0x008680E0
-unsigned int D3DDriver::GetPrimitiveCount(unsigned int count, unsigned int primitiveType)
+unsigned int D3DDriver::GetPrimitiveCount(unsigned int count, D3DPRIMITIVETYPE primitiveType)
 {
     switch (primitiveType)
     {
-    case 4:
+    case D3DPT_TRIANGLELIST:
         return count / 3;
-    case 5:
-    case 6:
+    case D3DPT_TRIANGLESTRIP:
+    case D3DPT_TRIANGLEFAN:
         return count - 2;
-    case 2:
+    case D3DPT_LINELIST:
         return count >> 1;
-    case 3:
+    case D3DPT_LINESTRIP:
         return count - 1;
-    case 1:
+    case D3DPT_POINTLIST:
         return count;
     default:
         return 0;
@@ -375,8 +374,8 @@ bool D3DDriver::D3DGraphicsDriver::IsInScene()
 
 // FUNCTION: 0x008687B0
 Graphics::VertexRenderStream *D3DDriver::D3DGraphicsDriver::CreateVertexStream(const void *data, unsigned int size,
-                                                                               unsigned int flags, int a4, bool a5,
-                                                                               bool a6)
+                                                                               unsigned int flags, int frequency,
+                                                                               bool instanceData, bool indexedData)
 {
     unsigned int length = size;
     unsigned int usage = ToUsage(flags);
@@ -390,20 +389,22 @@ Graphics::VertexRenderStream *D3DDriver::D3DGraphicsDriver::CreateVertexStream(c
         memcpy(locked, data, length);
         buffer->Unlock();
     }
-    return new D3DVertexStreamDriver(buffer, length, usage, data, a4, a5, a6, this);
+    return new D3DVertexStreamDriver(buffer, length, usage, data, frequency, instanceData, indexedData, this);
 }
 
 // FUNCTION: 0x008688C0
 void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream)
 {
     if (stream->GetStreamFlags() & 2)
-        delete static_cast<D3DVertexStreamDriver *>(stream);
+        delete static_cast<D3DIndexStreamDriver *>(stream);
     else
         delete stream;
 }
 
 // FUNCTION: 0x008688E0
-void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, int p3, const D3DDriver::VertexStreamBinding *p4, Graphics::IndexRenderStream * p5)
+void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int instances, int offset,
+                                             const D3DDriver::VertexStreamBinding *single,
+                                             Graphics::IndexRenderStream *indexStreamOverride)
 {
     D3DBatch *batch = static_cast<D3DBatch *>(batch_);
     if (batch->GetFlags() & 0x10)
@@ -411,28 +412,37 @@ void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, in
         if (batch->indexed)
         {
             DrawBatchIndexedRange(batch, batch->GetParam(), batch->GetResourceContext(), batch->GetVertexCount(),
-                                  batch->GetStartIndex(), batch->GetPrimitiveCount(), p2, p3, p4, p5);
+                                  batch->GetStartIndex(), batch->GetPrimitiveCount(), instances, offset, single,
+                                  indexStreamOverride);
             return;
         }
-        DrawBatchRange(batch, batch->GetParam(), batch->GetPrimitiveCount(), p2, p3, p4, p5);
+        DrawBatchRange(batch, batch->GetParam(), batch->GetPrimitiveCount(), instances, offset, single,
+                       indexStreamOverride);
         return;
     }
-    batch->Draw(&stateCache, p2, p3, p4, p5);
+    batch->Draw(&stateCache, instances, offset, single, indexStreamOverride);
 }
 
 // FUNCTION: 0x008689A0
-void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6,
-                                                  Graphics::IndexRenderStream *p7)
+void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int startVertex, int primitiveCount,
+                                                  int instances, int offset,
+                                                  const D3DDriver::VertexStreamBinding *single,
+                                                  Graphics::IndexRenderStream *indexStreamOverride)
 {
-    static_cast<D3DBatch *>(batch)->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7);
+    static_cast<D3DBatch *>(batch)->DrawRange(&stateCache, startVertex, primitiveCount, instances, offset, single,
+                                              indexStreamOverride);
 }
 
 // FUNCTION: 0x008689E0
-void D3DDriver::D3DGraphicsDriver::DrawBatchIndexedRange(Graphics::Batch *batchBase, int p2, int p3, int p4, int p5, int p6, int p7, int p8,
-                                                         const D3DDriver::VertexStreamBinding *p9, Graphics::IndexRenderStream * p10)
+void D3DDriver::D3DGraphicsDriver::DrawBatchIndexedRange(Graphics::Batch *batchBase, int baseVertexIndex,
+                                                         int minVertexIndex, int numVertices, int startIndex,
+                                                         int primitiveCount, int instances, int offset,
+                                                         const D3DDriver::VertexStreamBinding *single,
+                                                         Graphics::IndexRenderStream *indexStreamOverride)
 {
     D3DBatchIndex *batch = static_cast<D3DBatchIndex *>(batchBase);
-    batch->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+    batch->DrawRange(&stateCache, baseVertexIndex, minVertexIndex, numVertices, startIndex, primitiveCount, instances,
+                     offset, single, indexStreamOverride);
 }
 
 // FUNCTION: 0x00868A20
@@ -560,8 +570,11 @@ void D3DDriver::D3DGraphicsDriver::SetShaderConstants(int startRegister, void *d
     device->SetPixelShaderConstantI(startRegister, static_cast<const int *>(data), count);
 }
 
-const unsigned int D3DDriver::D3DGraphicsDriver::s_primitiveTypeToD3D[6] = {4, 5, 6, 2, 3, 1};
-const unsigned int D3DDriver::D3DGraphicsDriver::s_poolToD3D[4] = {0, 1, 2, 3};
+const D3DPRIMITIVETYPE D3DDriver::D3DGraphicsDriver::s_primitiveTypeToD3D[6] = {
+    D3DPT_TRIANGLELIST, D3DPT_TRIANGLESTRIP, D3DPT_TRIANGLEFAN, D3DPT_LINELIST, D3DPT_LINESTRIP, D3DPT_POINTLIST};
+static const D3DFORMAT s_indexFormatToD3D[2] = {D3DFMT_INDEX16, D3DFMT_INDEX32};
+const D3DPOOL D3DDriver::D3DGraphicsDriver::s_poolToD3D[4] = {D3DPOOL_DEFAULT, D3DPOOL_MANAGED, D3DPOOL_SYSTEMMEM,
+                                                              D3DPOOL_SCRATCH};
 static const unsigned int s_renderStateToD3D[67] = {
     7,    8,    9,    0xE,  0xF,  0x13, 0x14, 0x16, 0x17, 0x18, 0x19, 0x1B, 0x1C, 0x22, 0x23, 0x24, 0x25,
     0x26, 0x30, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x88, 0x8C, 0x98, 0xA1, 0xA2, 0xA8, 0xAB,
@@ -634,7 +647,7 @@ Graphics::Texture2D *D3DDriver::D3DGraphicsDriver::CreateTexture2D(int width, in
     unsigned inputUsage = usage;
     unsigned flags = ToUsage(inputUsage);
     flags &= ~D3DUSAGE_DYNAMIC;
-    D3DPOOL d3dPool = static_cast<D3DPOOL>(s_poolToD3D[pool]);
+    D3DPOOL d3dPool = s_poolToD3D[pool];
     unsigned renderTarget = inputUsage & 8;
     if (renderTarget)
     {
@@ -723,7 +736,7 @@ Graphics::TextureCubeMap *D3DDriver::D3DGraphicsDriver::CreateTextureCubeMap(uns
 {
     unsigned usage = ToUsage(flags);
     D3DFORMAT format = s_formatToD3D[fmt];
-    D3DPOOL d3dPool = static_cast<D3DPOOL>(s_poolToD3D[pool]);
+    D3DPOOL d3dPool = s_poolToD3D[pool];
     if (flags & 8)
         d3dPool = D3DPOOL_DEFAULT;
     IDirect3DCubeTexture9 *tex;
@@ -1173,7 +1186,7 @@ Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateDefaultSwapChain(bool p
 // src/Rendering/0x0086A220_D3DDriver_D3DIndexStreamDriver_D3DIndexStreamDriver.cpp
 // FUNCTION: 0x0086A220
 D3DDriver::D3DIndexStreamDriver::D3DIndexStreamDriver(IDirect3DIndexBuffer9 *buffer, unsigned int size,
-                                                      unsigned int usageFlags, unsigned int fmt, const void *initial,
+                                                      unsigned int usageFlags, D3DFORMAT fmt, const void *initial,
                                                       D3DGraphicsDriver *driver)
     : D3DIndexStream(size, fmt), D3DResetable(driver)
 {
@@ -1185,13 +1198,13 @@ D3DDriver::D3DIndexStreamDriver::D3DIndexStreamDriver(IDirect3DIndexBuffer9 *buf
     if (initial != 0)
     {
         memcpy(dst, initial, size);
-        t.flag = false;
+        lockState.shadowCopyStale = false;
     }
     else
     {
         memset(dst, 0, size);
     }
-    unk4 = 10;
+    streamFlags = 10;
     shadow40 = 0;
     shadow44 = 0;
     shadow48 = 0;
@@ -1235,8 +1248,7 @@ void D3DDriver::D3DIndexStreamDriver::OnDeviceLost(IDirect3DDevice9 *)
 Graphics::IndexRenderStream *D3DDriver::D3DGraphicsDriver::CreateIndexStream(const void *initial, unsigned int size,
                                                                              unsigned int flags, unsigned int fmtIndex)
 {
-    static const unsigned int s_indexFormatToD3D[2] = {D3DFMT_INDEX16, D3DFMT_INDEX32};
-    D3DFORMAT fmt = static_cast<D3DFORMAT>(s_indexFormatToD3D[fmtIndex]);
+    D3DFORMAT fmt = s_indexFormatToD3D[fmtIndex];
     unsigned int usage = ToUsage(flags);
     IDirect3DIndexBuffer9 *ib;
     device->CreateIndexBuffer(size, usage, fmt, D3DPOOL_DEFAULT, &ib, 0);
@@ -1306,7 +1318,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(ECBase::ECDynArray<Re
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
     mask.SetColors(colors);
-    unsigned type = s_primitiveTypeToD3D[primitiveType];
+    D3DPRIMITIVETYPE type = s_primitiveTypeToD3D[primitiveType];
     unsigned primitiveCount = GetPrimitiveCount(vertexCount, type);
     D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
     batch = new D3DBatch(4, primitiveCount, type, firstVertex, declaration, false);
@@ -1333,7 +1345,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
     mask.SetColors(colors);
-    unsigned type = s_primitiveTypeToD3D[primitive];
+    D3DPRIMITIVETYPE type = s_primitiveTypeToD3D[primitive];
     unsigned primitiveCount = GetPrimitiveCount(count, type);
     D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
     D3DBatch *batch = new D3DBatch(0x16, primitiveCount, type, firstVertex, declaration, false);
@@ -1362,7 +1374,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
     mask.SetColors(colors);
-    unsigned type = s_primitiveTypeToD3D[primitiveType];
+    D3DPRIMITIVETYPE type = s_primitiveTypeToD3D[primitiveType];
     unsigned primitiveCount = GetPrimitiveCount(indexCount, type);
     D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
     int typeTag = alternateType ? 0x17 : 2;

@@ -96,13 +96,13 @@ struct Vector3
     static float SignedAngleBetweenRadians(void *a, void *b);      // 0x004D4CC0
     static float SignedAngleBetween(void *a, void *b);             // 0x004D4D10
     template <class V> static bool NotEquals(const V *a, const V *b); // 0x004D4EF0
-    static float LengthSquared2D(float *vec);                      // 0x004EADB0
+    static float LengthSquared2D(const Math::Vector4f *vec);          // 0x004EADB0
     static float *FromAngle(float *out,
                             float angle); // 0x004EAE30 (eax holds out at its ret)
     template <class Out, class V, class Axis>
     static Out *RotateAboutAxis(Out *__restrict out, const V *v, const Axis *axis, float angle); // 0x0053DFA0
     static float *Lerp(float *out, float *a, float *b, float t); // 0x005B0DB0
-    static float Length2D(float *v);                             // 0x00679FB0
+    static float Length2D(const Math::Vector4f *v);              // 0x00679FB0
     bool IsZeroXYZ() const;                                      // 0x0062EA50
     bool NotEquals3(const Vector3 *other) const;                 // 0x00764500
 

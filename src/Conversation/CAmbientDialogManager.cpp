@@ -1,6 +1,4 @@
-// The original translation unit of the object 0x006FE200..0x006FFB00 (cambientdialogmanager.cpp;
-// AmbientDialogEntry 0x006FE200..0x006FE2F0 are its Pass-1 methods preceding hash_map::lower_bound 0x006FE370
-// and CAmbientDialogManager::PlayLine 0x006FE4A0).
+// The original translation unit of the object 0x006FE200..0x006FFB00 (cambientdialogmanager.cpp).
 
 #include "PCH/GamePCH.h"
 #include "CAmbientDialogManager.h"
@@ -99,6 +97,10 @@ bool AmbientDialogEntry::IsReady()
     return true;
 }
 
+// FUNCTION: 0x006FE340 std::list<std::pair<unsigned int const,AmbientDialogEntry *> >::_Const_iterator<1>::operator++
+
+// FUNCTION: 0x006FE370 stdext::_Hash<stdext::_Hmap_traits<unsigned int,AmbientDialogEntry *> >::lower_bound
+
 // FUNCTION: 0x006FE4A0
 bool CAmbientDialogManager::PlayLine(AmbientDialogEntry *entry)
 {
@@ -160,17 +162,12 @@ bool CAmbientDialogManager::PlayLine(AmbientDialogEntry *entry)
                 entry->timer = 2.0f;
             }
         }
-        if (anim->HasVoice())
+        if (!anim->HasVoice() || g_ClientOptions->attr78.Get() > 1)
         {
-            if (g_ClientOptions->attr78.Get() <= 1)
-            {
-                goto skipFloaty;
-            }
+            FloatyLayer::Get()->RemoveFloaty(entry->floatyId);
+            entry->floatyId = FloatyLayer::Get()->AddMessageFloaty(speakerObject, line.GetText(), 3, 0xffffff, 0.0f);
         }
-        FloatyLayer::Get()->RemoveFloaty(entry->floatyId);
-        entry->floatyId = FloatyLayer::Get()->AddMessageFloaty(speakerObject, line.GetText(), 3, 0xffffff, 0.0f);
     }
-skipFloaty:
     int animId = entry->conversation->GetAnimation(entry->line);
     if (animId != -1)
     {
@@ -193,7 +190,7 @@ skipFloaty:
 // FUNCTION: 0x006FE8A0
 void CAmbientDialogManager::ResetEntryTimers()
 {
-    ECBase::ECHashMap<unsigned int, AmbientDialogEntry *>::Cursor c = entries.First();
+    EntryMap::Cursor c = entries.First();
     while (c.second)
     {
         AmbientDialogEntry *entry = entries.GetValue(c);
@@ -216,7 +213,7 @@ void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
 
     list.ResizeList(entries.size());
     unsigned int index = 0;
-    ECBase::ECHashMap<unsigned int, AmbientDialogEntry *>::Cursor it = entries.First();
+    EntryMap::Cursor it = entries.First();
     while (it.second)
     {
         AmbientDialogEntry *entry = entries.GetValue(it);
@@ -228,12 +225,14 @@ void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
             elem.SetUInt32(Gff4::FieldId::SavegameAmbientDialogSpeaker, entry->speaker);
             elem.SetStringById(Gff4::FieldId::SavegameAmbientDialogResRef, &entry->conversation->GetResRef());
             Conversation *conv = entry->conversation;
-            unsigned int line = (unsigned int)conv->currentLine;
+            unsigned int line = conv->currentLine;
             elem.SetUInt32(Gff4::FieldId::SavegameAmbientDialogLine, conv->GetLineLocString(line).stringId);
         }
         entries.Next(it);
     }
 }
+
+// FUNCTION: 0x006FEAB0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,AmbientDialogEntry *> >::_Copy
 
 // FUNCTION: 0x006FECA0
 int CAmbientDialogManager::DefineSaveStruct(Gff4::Template *saveTemplate, Gff4::RootedFile *file)
@@ -341,7 +340,7 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
 }
 
 // FUNCTION: 0x006FF190
-bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int listenerId, int line)
+bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, unsigned int speakerId, unsigned int listenerId, int line)
 {
     static const float s_triggerRange = 35.0f;
     if (g_clientExoApp->GetGameModeController()->GetGameMode() == ScriptConst::GM_DIALOG &&
@@ -353,14 +352,13 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
             return false;
     }
 
-    ECBase::ECHashMap<unsigned int, AmbientDialogEntry *>::Cursor cursor = entries.First();
+    EntryMap::Cursor cursor = entries.First();
     while (cursor.second)
     {
         AmbientDialogEntry *other = entries.GetValue(cursor);
         unsigned int id = entries.GetKey(cursor);
         entries.Next(cursor);
-        if (id != entry->owner && other &&
-            (speakerId == static_cast<int>(id) || other->conversation->HasParticipant(speakerId)))
+        if (id != entry->owner && other && (speakerId == id || other->conversation->HasParticipant(speakerId)))
         {
             if (entry->startTime > other->startTime)
                 EndEntry(id, true);
@@ -377,7 +375,8 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
     if (!speaker || speaker->GetArea() != controlled->GetArea())
         return true;
 
-    if (Vector3::Magnitude(Math::Vector4f(_mm_sub_ps(controlled->position.v, speaker->position.v))) <= s_triggerRange)
+    const Math::Vector4f separation(_mm_sub_ps(controlled->position.v, speaker->position.v));
+    if (Vector3::Magnitude(separation) <= s_triggerRange)
     {
         entry->speaker = speakerId;
         entry->listener = listenerId;
@@ -527,7 +526,7 @@ void CAmbientDialogManager::StartAmbient(unsigned int ownerId, Conversation *con
 }
 
 // FUNCTION: 0x006FFAA0
-bool CAmbientDialogManager::RequestLine(unsigned int key, int speakerId, int listenerId, int line)
+bool CAmbientDialogManager::RequestLine(unsigned int key, unsigned int speakerId, unsigned int listenerId, int line)
 {
     AmbientDialogEntry *entry = *entries.Find(key);
     if (entry == 0)

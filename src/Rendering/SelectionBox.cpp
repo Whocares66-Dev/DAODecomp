@@ -14,8 +14,8 @@
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::push_back(
-    const Renderer::VertexStreamEntry &);
+// FrameBufferEffects.cpp instantiates the stream-list append (0x0087EBD0).
+extern template void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
 
 // From
 // src/Rendering/0x00554D80_GraphicsStructures_SelectionBox_ReleaseGraphics.cpp
@@ -57,35 +57,29 @@ GraphicsStructures::SelectionBox::~SelectionBox()
 // FUNCTION: 0x00554E80
 void GraphicsStructures::SelectionBox::SetCorners(int *topLeft, int *bottomRight)
 {
-    int x0 = *topLeft;
-    double a0 = (double)x0 + (double)x0;
-    float fVar1 = (float)(a0 / (float)(unsigned)g_graphics->vf40() - 1.0);
+    int x0 = topLeft[0];
+    double twiceLeft = static_cast<double>(x0) + x0;
+    float left = (float)(twiceLeft / (float)(unsigned)g_graphics->vf40() - 1.0);
     Eclipse::IGraphicsInternal *dev0 = g_graphics;
     int y0 = topLeft[1];
-    float fVar2 = (float)-(((double)y0 + (double)y0) / (float)(unsigned)dev0->GetFrequency() - 1.0);
+    float top = (float)-((static_cast<double>(y0) + y0) / (float)(unsigned)dev0->GetFrequency() - 1.0);
     int x1 = bottomRight[0];
-    double a2 = (double)x1 + (double)x1;
-    float fVar3 = (float)(a2 / (float)(unsigned)g_graphics->vf40() - 1.0);
+    double twiceRight = static_cast<double>(x1) + x1;
+    float right = (float)(twiceRight / (float)(unsigned)g_graphics->vf40() - 1.0);
     Eclipse::IGraphicsInternal *dev1 = g_graphics;
     int y1 = bottomRight[1];
-    double a3 = (double)y1 + (double)y1;
-    float fVar4 = (float)-(a3 / (float)(unsigned)dev1->GetFrequency() - 1.0);
+    double twiceBottom = static_cast<double>(y1) + y1;
+    float bottom = (float)-(twiceBottom / (float)(unsigned)dev1->GetFrequency() - 1.0);
 
-    SelectionBoxVertex *src = this->vertices;
-    SelectionBoxVertex *dst = &this->vertices[4];
-    src[0].x = fVar1;
-    dst[-4].y = fVar2;
-    dst[-3].x = fVar3;
-    dst[-2].x = fVar3;
-    dst[-3].y = fVar2;
-    dst[-2].y = fVar4;
-    dst[-1].y = fVar4;
-    dst[-1].x = fVar1;
-    ((Math::VectorUA4f *)&dst->x)->Math::VectorUA4f::VectorUA4f(this->vertices);
-    dst->colorBgra[0] = src->colorBgra[0];
-    dst->colorBgra[1] = src->colorBgra[1];
-    dst->colorBgra[2] = src->colorBgra[2];
-    dst->colorBgra[3] = src->colorBgra[3];
+    vertices[0].position.x = left;
+    vertices[0].position.y = top;
+    vertices[1].position.x = right;
+    vertices[2].position.x = right;
+    vertices[1].position.y = top;
+    vertices[2].position.y = bottom;
+    vertices[3].position.y = bottom;
+    vertices[3].position.x = left;
+    vertices[4] = vertices[0];
 }
 
 // From
@@ -124,15 +118,14 @@ bool SelectionBox::CreateGraphics()
                     this->vertexBuffer = dev->CreateVertexStream(this->vertices, sizeof(vertices), 3, 1, false, false);
                     if (this->vertexBuffer != 0)
                     {
-                        volatile Renderer::VertexStreamEntry eStorage;
-                        Renderer::VertexStreamEntry &e = const_cast<Renderer::VertexStreamEntry &>(eStorage);
-                        e.number = 0;
-                        e.byteOffset = 0;
-                        eStorage.stride = GraphicsStructures::GetVertexStride(ptr);
-                        e.stream = this->vertexBuffer;
-                        ECBase::ECDynArray<Renderer::VertexStreamEntry> vec(0);
-                        vec.push_back(e);
-                        this->drawBatch = dev->CreateBatch(&vec, 5, 4, 0, ptr, 0);
+                        Renderer::VertexStreamEntry entry;
+                        entry.number = 0;
+                        entry.byteOffset = 0;
+                        entry.stride = GraphicsStructures::GetVertexStride(ptr);
+                        entry.stream = this->vertexBuffer;
+                        ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+                        streams.push_back(entry);
+                        this->drawBatch = dev->CreateBatch(&streams, 5, 4, 0, ptr, 0);
                         if (this->drawBatch == 0)
                         {
                             return false;
@@ -160,8 +153,7 @@ GraphicsStructures::SelectionBox::SelectionBox(unsigned char r, unsigned char g,
     g_graphics->AddEndFrameTask(this);
     for (int i = 0; i < 5; ++i)
     {
-        // constructed in place without a null test (the exe has none)
-        ((Math::VectorUA4f *)&vertices[i].x)->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(0.0f, 0.0f, 1.0f, 1.0f));
+        vertices[i].position = Math::VectorUA4f(0.0f, 0.0f, 1.0f, 1.0f);
         vertices[i].colorBgra[0] = b;
         vertices[i].colorBgra[1] = g;
         vertices[i].colorBgra[2] = r;

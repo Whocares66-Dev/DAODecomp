@@ -26,71 +26,13 @@
 #include "CClientExoApp.h"
 #include "Physics/NxConversions.h"
 
-extern "C" int __cdecl isdigit(int);
-
-namespace Physics
-{
-struct MeshFootprint;
-}
-
-extern CClientExoApp *g_clientExoApp;
-
-namespace Physics
-{
-__forceinline PhysicsActor *FinishCreateActor(PhysicsActor *actor, PhysicsObject *self, RigidBodyPrototype *prototype,
-                                              const ECBase::ECString *param2, bool flag)
-{
-    int type;
-    if (flag)
-    {
-        type = 5;
-    }
-    else
-    {
-        type = prototype->collisionGroup;
-        if (self->owner != 0)
-        {
-            if (g_clientExoApp != 0)
-            {
-                unsigned int id = self->owner->vf20();
-                if (g_clientExoApp->GetCreatureById(id) != 0)
-                    type = 3;
-                else if (g_clientExoApp->GetPlaceableById(id) != 0)
-                    type = 8;
-            }
-        }
-    }
-
-    ISimulatableNode *ppu;
-    if (self->owner != 0)
-        ppu = self->owner->FindSimulatableNodeByName(param2);
-    else
-        ppu = 0;
-
-    actor->Create(prototype, ppu, type, 0);
-    self->actors.push_back(actor);
-    return actor;
-}
-
-} // namespace Physics
-
-inline Physics::PhysicsCloth *Finalize(Physics::PhysicsCloth *c, GraphicsStructures::ClothDescription *desc,
-                                       ECBase::ECDynArray<Physics::PhysicsCloth *> *v)
-{
-    Physics::PhysicsCloth *result = c;
-    c->Create(desc->collisionGroup);
-    v->push_back(c);
-    return result;
-}
+#include <ctype.h>
 
 // From src/Physics/0x00838FF0_Physics_PhysicsObject_HasActorsOrCloths.cpp
 // FUNCTION: 0x00838FF0
 int Physics::PhysicsObject::HasActorsOrCloths()
 {
-    int n = actors.RawFirst() == 0 ? 0 : actors.RawLast() - actors.RawFirst();
-    if (n != 0 || (cloths.RawFirst() == 0 ? 0 : cloths.RawLast() - cloths.RawFirst()) != 0)
-        return 1;
-    return 0;
+    return actors.InlineSize() != 0 || cloths.InlineSize() != 0;
 }
 
 // From src/Physics/0x00839020_Physics_PhysicsObject_CreateJoints.cpp
@@ -123,13 +65,8 @@ int Physics::PhysicsObject::GetGroupsMask()
 // FUNCTION: 0x008390E0
 unsigned int Physics::PhysicsObject::GetCombinedGroupsMask()
 {
-    unsigned int mask;
-    unsigned int n;
-    if (actors.RawFirst() == 0)
-        n = 0;
-    else
-        n = (unsigned int)(actors.RawLast() - actors.RawFirst());
-    mask = 0;
+    unsigned int n = actors.InlineSize();
+    unsigned int mask = 0;
     for (unsigned int i = 0; i < n; ++i)
     {
         mask |= actors[i]->GetGroupsMask();
@@ -423,18 +360,16 @@ Physics::PhysicsObject::~PhysicsObject()
 Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPrototype *desc,
                                                            const ECBase::ECString &name, bool flag)
 {
-    PhysicsObject *self = this;
-    RigidBodyPrototype *prototype = desc;
     bool skip = false;
-    if (prototype->bodyType == 2 && self->scene->GetPromoteStaticToKinematic())
+    if (desc->bodyType == 2 && scene->GetPromoteStaticToKinematic())
     {
-        unsigned int n = prototype->shapes.size();
+        unsigned int n = desc->shapes.size();
         unsigned int i = 0;
         if (n > 0)
         {
             do
             {
-                ShapePrototype **p = &prototype->shapes[i];
+                ShapePrototype **p = &desc->shapes[i];
                 if ((*p)->kind == 6)
                 {
                     skip = true;
@@ -444,12 +379,41 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
             } while (i < n);
         }
         if (!skip)
-            prototype->bodyType = 1;
+            desc->bodyType = 1;
     }
 
-    PhysicsActor *const actor = new PhysicsActor(self, self->scene);
+    PhysicsActor *const actor = new PhysicsActor(this, scene);
 
-    return FinishCreateActor(actor, self, prototype, &name, flag);
+    int type;
+    if (flag)
+    {
+        type = 5;
+    }
+    else
+    {
+        type = desc->collisionGroup;
+        if (owner != 0)
+        {
+            if (g_clientExoApp != 0)
+            {
+                unsigned int id = owner->vf20();
+                if (g_clientExoApp->GetCreatureById(id) != 0)
+                    type = 3;
+                else if (g_clientExoApp->GetPlaceableById(id) != 0)
+                    type = 8;
+            }
+        }
+    }
+
+    ISimulatableNode *ppu;
+    if (owner != 0)
+        ppu = owner->FindSimulatableNodeByName(&name);
+    else
+        ppu = 0;
+
+    actor->Create(desc, ppu, type, 0);
+    actors.push_back(actor);
+    return actor;
 }
 
 // From src/Physics/0x00839F10_Physics_PhysicsObject_CreateCloth.cpp
@@ -460,7 +424,9 @@ Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(GraphicsStructures::C
 {
     ISimulatableNode *node = owner->FindSimulatableNodeByName(nodeName);
     PhysicsCloth *c = new PhysicsCloth(desc, meshData, this, node);
-    return Finalize(c, desc, &cloths);
+    c->Create(desc->collisionGroup);
+    cloths.push_back(c);
+    return c;
 }
 
 // From src/Physics/0x00839FC0_Physics_PhysicsObject_GetActorNames.cpp

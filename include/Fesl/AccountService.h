@@ -62,11 +62,11 @@ class AccountService : public TxnService, public HubService
                       const char *zipCode, const char *country, const char *language,
                       const char *tosVersion); // slot 20, 0x0042A550
     virtual void vf54(TxnPacket *fields,
-                      char *name); // slot 21, 0x0042A710
+                      const char *name); // slot 21, 0x0042A710
     virtual void vf58(TxnPacket *fields,
-                      char *param2);      // slot 22, 0x0042A750
+                      const char *param2); // slot 22, 0x0042A750
     virtual void vf5C(TxnPacket *fields); // slot 23, 0x0042A790
-    virtual void vf60(TxnPacket *fields, const char *name, const char **keywords, int count,
+    virtual void vf60(TxnPacket *fields, const char *name, const char *const *keywords, int count,
                       int maxSuggestions); // slot 24, 0x0042A8D0
     virtual void vf64(TxnPacket *fields);  // slot 25, 0x0042A380
     virtual void vf68(TxnPacket *fields, const char *unused, const char *tosVersion,

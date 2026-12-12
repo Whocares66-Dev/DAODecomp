@@ -54,8 +54,8 @@ class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x0055F7E0
     virtual unsigned GetNodeSize();                   // 0x0055F440
-    static void *__cdecl ConstructNode(void *memory, Object *owner,
-                                       ObjectNodeBlueprint *blueprint); // 0x0055F280
+    static ObjectNodeAmbientLight *ConstructNode(void *memory, Object *owner,
+                                                 ObjectNodeBlueprint *blueprint); // 0x0055F280
     Math::Vector4f color;                                // +0x130
     bool useVariationTint;                               // +0x140, GFF field 0x18C4
     char pad141[0x0F];

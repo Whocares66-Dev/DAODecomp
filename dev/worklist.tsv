@@ -3164,7 +3164,7 @@ address	name	where	decompiled
 0x004CCB00	ECResMan::RIMSource::Close	cpp	yes
 0x004CCBE0	ECResMan::RIMSource::FinishLoad	cpp	yes
 0x004CCDF0	ResourceArray::CopyToNew	cpp	yes
-0x004CD610	Core::InsertedValue<?>	cpp	yes
+0x004CD610	ECBase::ECHashMap<ECBase::ECString*,Resource*>::GetValue	cpp	yes
 0x004CE190	ECResMan::ErfSource::ErfSource	cpp	yes
 0x004CE270	ECResMan::RIMSource::RIMSource	cpp	yes
 0x004CE370	ECResMan::RIMSource::Create	cpp	yes
@@ -9434,7 +9434,7 @@ address	name	where	decompiled
 0x0069BBA0	CScriptEvent::Equals	cpp	yes
 0x0069BC60	CScriptEvent::WriteToResGFF	cpp	yes
 0x0069BCD0	CScriptEvent::ReadFromResGFF	cpp	yes
-0x0069BDB0	CScriptEvent::GetIntegerAt	cpp	yes
+0x0069BDB0	CScriptEvent::GetAttachedEffect	cpp	yes
 0x0069BDE0	Gff4::BlockRef::GetListElementString	cpp	yes
 0x0069BE50	Gff4::BlockRef::SetListElementString	cpp	yes
 0x0069BF70	CScriptEvent::WriteToSave	cpp	yes
@@ -21309,6 +21309,7 @@ address	name	where	decompiled
 0x00A28840	TreeInstanceArray::Clear	cpp	yes
 0x00A28880	IRoomLayout::GetSceneObject	cpp	yes
 0x00A288E0	World::ReadScatterObject	cpp	yes
+0x00A289B0	TreeInstanceArray::~TreeInstanceArray	cpp	yes
 0x00A289C0	TreeInstanceArray::Resize	cpp	yes
 0x00A28B30	IRoomLayout::GetSceneObjectCount	cpp	yes
 0x00A28D50	IRoomLayout::ReadTreeInstances	cpp	yes

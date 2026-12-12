@@ -705,13 +705,14 @@ void GameModeExplore::UpdateCamera(float dt)
         p = &s_cameraOrientationY;
         p->Set(Quaternion::Yaw(&rig->orientation));
         cam = g_clientExoApp->gameModeController->cameraController;
-        const Vector3f *f1 = &cam->GetFocus();
+        Math::Vector4f focus;
+        const Math::Vector4f *current = cam->GetFocus(&focus);
         p = &s_cameraPivotPositionX;
-        p->Set(f1->x);
+        p->Set(current->x);
         cam = g_clientExoApp->gameModeController->cameraController;
-        const Vector3f *f2 = &cam->GetFocus();
+        current = cam->GetFocus(&focus);
         p = &s_cameraPivotPositionY;
-        p->Set(f2->y);
+        p->Set(current->y);
     }
 }
 

@@ -5,6 +5,7 @@
 #include <string>
 namespace Graphics
 {
+class MemoryFootprintTally;
 class MaterialLogicBlock;
 class MaterialTechnique;
 
@@ -21,7 +22,7 @@ class MaterialSemantic : public IMemoryFootprint
     ECBase::ECString *GetName(); // 0x006EF100 (folded: lea eax,[ecx+4])
     void SetTechniqueTree(MaterialLogicBlock *tree);
     void SelectTechnique();
-    void NotifyPasses(void *);
+    void NotifyPasses(MemoryFootprintTally *tally);
     void AddCategories(unsigned int, unsigned int);
     void RemoveCategories(unsigned int, unsigned int);
     bool Validate();

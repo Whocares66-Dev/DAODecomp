@@ -28,18 +28,9 @@ struct D3DStateChange
 };
 struct StreamSlot
 {
-    union {
-        IDirect3DVertexBuffer9 *vertexBuffer;
-        int a;
-    };
-    union {
-        unsigned int offset;
-        int b;
-    };
-    union {
-        unsigned int stride;
-        int c;
-    };
+    IDirect3DVertexBuffer9 *vertexBuffer;
+    unsigned int offset;
+    unsigned int stride;
 };
 } // namespace D3DDriver
 
@@ -66,21 +57,17 @@ class D3DDeviceStateBlock
     IDirect3DIndexBuffer9 *indices;
     D3DDeviceStateBlock()
     {
-        Reset();
-    }
-    void Reset(); // 0x0086E490
-    __forceinline D3DDeviceStateBlock(int)
-    {
-        int *p = &slots[0].a;
+        StreamSlot *slot = slots;
         for (int i = 15; i >= 0; --i)
         {
-            p[0] = 0;
-            p[1] = 0;
-            p[2] = 0;
-            p += 3;
+            slot->vertexBuffer = 0;
+            slot->offset = 0;
+            slot->stride = 0;
+            ++slot;
         }
         Reset();
     }
+    void Reset(); // 0x0086E490
 };
 class D3DStateStamps
 {
@@ -124,7 +111,7 @@ class D3DStateCache
     void SetIndices(IDirect3DIndexBuffer9 *index_buffer, bool force);
     void Flush(int unused);
     void UnbindTextures();
-    void DrawPrimitive(int primitiveType, unsigned int startVertex, unsigned int primitiveCount);
+    void DrawPrimitive(D3DPRIMITIVETYPE primitiveType, unsigned int startVertex, unsigned int primitiveCount);
     void DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT baseVertexIndex, UINT minVertexIndex, UINT numVertices,
                               UINT startIndex, UINT primCount);
     void Reset(Graphics::GraphicsDriver *);

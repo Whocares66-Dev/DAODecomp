@@ -405,14 +405,9 @@ bool ECResMan::RIMSource::FinishLoad()
 
 // Keep these cursor operations out of line for the archive's texture scan.
 // FUNCTION: 0x004CD5E0 ECBase::ECHashMap<ECBase::ECString*,Resource*>::GetFirst
-template void ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetFirst(Cursor *cursor);
 
-// FUNCTION: 0x004CD610 ECBase::ECHashMap::GetValue
-template <>
-inline __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetValue(Cursor &cursor)
-{
-    return cursor.second ? cursor.first->second : defaultValue;
-}
+// FUNCTION: 0x004CD610 ECBase::ECHashMap<ECBase::ECString*, Resource*>::GetValue
+template __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetValue(Cursor &cursor);
 
 // FUNCTION: 0x004CD710 std::vector<Resource>::erase
 
@@ -478,6 +473,10 @@ ECResMan::ResourceSource *__stdcall ECResMan::RIMSource::Create(const ECBase::EC
 {
     return new RIMSource(path, priority, flag);
 }
+
+// FUNCTION: 0x004CE480 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString*,Resource*>>::erase(std::list<std::pair<ECBase::ECString * const, Resource *>, std::allocator<std::pair<ECBase::ECString * const, Resource *> > >::_Iterator<1>, std::list<std::pair<ECBase::ECString * const, Resource *>, std::allocator<std::pair<ECBase::ECString * const, Resource *> > >::_Iterator<1>)
+
+// FUNCTION: 0x004CE540 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString*,Resource*>>::erase(ECBase::ECString *const &)
 
 // FUNCTION: 0x004CE5B0
 bool ECResMan::RIMSource::ReadBlock()

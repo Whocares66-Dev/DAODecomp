@@ -12,6 +12,7 @@
 #include "CutscenePlayer.h"
 #include "GameModeController.h"
 #include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3f.h"
 #include "Math/VectorUA4f.h"
 #include "World.h"
 #include "dao_vc8_intrin.h"

@@ -142,13 +142,13 @@ void Graphics::MaterialLogicBlock::GetMemoryFootprint(int *systemBytes, int *oth
 
 // From src/Rendering/0x00507500_Graphics_MaterialLogicBlock_VisitShaders.cpp
 // FUNCTION: 0x00507500
-void Graphics::MaterialLogicBlock::VisitShaders(void *visitor)
+void Graphics::MaterialLogicBlock::VisitShaders(MemoryFootprintTally *tally)
 {
     if (technique14)
-        technique14->VisitShaders(visitor);
+        technique14->VisitShaders(tally);
     for (unsigned i = 0; i < children.size(); ++i)
     {
-        children[i]->VisitShaders(visitor);
+        children[i]->VisitShaders(tally);
     }
 }
 
