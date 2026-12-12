@@ -1214,7 +1214,7 @@ int ClientScriptCommand::PERFORMABILITY(int commandId, int argumentCount)
     GameModeController *gmc = g_clientExoApp->gameModeController;
     if (gmc != 0)
     {
-        if (gmc->GetGameMode() != 0)
+        if (gmc->GetGameMode() != ScriptConst::GM_EXPLORE)
         {
             g_clientExoApp->gameModeController->orders
                 ->UseAbility(id, creatureId, -1, targetId, &vec);

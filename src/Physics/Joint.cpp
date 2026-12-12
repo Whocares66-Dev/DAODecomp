@@ -14,15 +14,9 @@
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include "Physics/Joint.h"
+#include "Physics/PhysicsUserRecord.h"
 #include "WideStringStream.h"
 
-namespace Physics
-{
-class PhysicsActor;
-
-IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
-
-} // namespace Physics
 void *__cdecl operator new(unsigned int);
 
 // From src/Physics/0x0083A620_Physics_Joint_GetActors.cpp

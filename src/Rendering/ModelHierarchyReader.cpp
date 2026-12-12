@@ -655,23 +655,23 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
     mesh->primitiveType = ReadEntryDword(reader, Gff4::FieldId::MeshChunkPrimitiveType);
     mesh->indexFormat = ReadEntryDword(reader, Gff4::FieldId::MeshChunkIndexFormat);
     {
-        Gff4::StructReader::ListPointer indices;
-        reader->MakeListReader(&indices, FindField(*reader, Gff4::FieldId::MeshVertexData));
         Gff4::StructReader::ListPointer vertices;
-        reader->MakeListReader(&vertices, FindField(*reader, Gff4::FieldId::MeshIndexData));
+        reader->MakeListReader(&vertices, FindField(*reader, Gff4::FieldId::MeshVertexData));
+        Gff4::StructReader::ListPointer indices;
+        reader->MakeListReader(&indices, FindField(*reader, Gff4::FieldId::MeshIndexData));
         unsigned int size;
-        if (indices.data && indices.offset != -1)
-            size = *Gff4::StructReader::ListPointer::HeaderAt(indices.data, indices.offset);
+        if (vertices.data && vertices.offset != -1)
+            size = *Gff4::StructReader::ListPointer::HeaderAt(vertices.data, vertices.offset);
         else
             size = 0;
-        mesh->indexData = static_cast<char *>(::operator new(size));
-        memcpy(mesh->indexData, Gff4::StructReader::ListPointer::EntriesAt<char>(indices.data, indices.offset), size);
-        size = vertices.data && vertices.offset != -1
-                   ? *Gff4::StructReader::ListPointer::HeaderAt(vertices.data, vertices.offset)
-                   : 0;
-        mesh->vertexData = static_cast<char *>(::operator new(size));
+        mesh->vertexData = new char[size];
         memcpy(mesh->vertexData, Gff4::StructReader::ListPointer::EntriesAt<char>(vertices.data, vertices.offset),
                size);
+        size = indices.data && indices.offset != -1
+                   ? *Gff4::StructReader::ListPointer::HeaderAt(indices.data, indices.offset)
+                   : 0;
+        mesh->indexData = new char[size];
+        memcpy(mesh->indexData, Gff4::StructReader::ListPointer::EntriesAt<char>(indices.data, indices.offset), size);
     }
     Gff4::StructReader bounds = reader->GetStructField(FindField(*reader, Gff4::FieldId::MeshChunkBounds));
     Math::AABB box;

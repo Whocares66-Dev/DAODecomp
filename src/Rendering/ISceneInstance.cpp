@@ -267,7 +267,7 @@ void GameModeLoadingState::SetGameLoadStep(int step)
 }
 
 // FUNCTION: 0x00537F90
-bool Graphics::ISceneInstance::ObjectLacksFlag0x100(Graphics::IBaseObject *object, void *blueprint)
+bool Graphics::ISceneInstance::ObjectLacksFlag0x100(Graphics::IBaseObject *object, EC::ModelPlacement *)
 {
     unsigned char high = static_cast<unsigned char>(object->GetFlags() >> 8);
     unsigned char clear = static_cast<unsigned char>(~high & 1);
@@ -290,7 +290,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
                 {
                     GraphicsStructures::Object &object = static_cast<GraphicsStructures::Object &>(*objectInterface);
                     object.UpdateTransforms(0);
-                    physicsWorld->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(object));
+                    physicsWorld->vfunction5(physicsScene, &object);
                 }
             }
             break;
@@ -454,13 +454,13 @@ void Graphics::ISceneInstance::CopyLayoutVector4ToGlobal()
 // FUNCTION: 0x005387B0
 void Graphics::ISceneInstance::SetPlayerPosition(const Math::Vector4f *position)
 {
-    _mm_store_ps(&playerPosition.x, position->v);
+    playerPosition.simd = position->v;
 }
 
 // FUNCTION: 0x005387D0
 void Graphics::ISceneInstance::GetPlayerPosition(Math::Vector4f *outPosition)
 {
-    outPosition->v = _mm_load_ps(&playerPosition.x);
+    outPosition->v = playerPosition.simd;
 }
 
 // FUNCTION: 0x005387F0
@@ -547,8 +547,7 @@ void Graphics::ISceneInstance::FinishDraw()
     lightManager->vf08();
     emitterManager->vf08();
     Renderer::ClearAuxRenderTargets();
-    ECBase::ECDynArray<ISceneSubManager *> *array = (&field54);
-    for (ISceneSubManager **it = array->Begin(); it != array->End(); ++it)
+    for (ISceneSubManager **it = field54.Begin(); it != field54.End(); ++it)
     {
         (*it)->vf08();
     }
@@ -715,13 +714,13 @@ void Graphics::ISceneInstance::UpdateSky()
 }
 
 // FUNCTION: 0x005395B0
-void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool flag)
+void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *objectInterface, bool flag)
 {
-    if (param_1 == 0)
+    if (objectInterface == 0)
     {
         return;
     }
-    GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(param_1);
+    GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(objectInterface);
     GraphicsStructures::Object *local = obj;
     if (obj == 0)
     {
@@ -729,7 +728,7 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
     }
     if (objects.Contains(&local))
     {
-        Graphics::IBaseObject *iface = static_cast<Graphics::IBaseObject *>(obj);
+        Graphics::IBaseObject *iface = obj;
         if ((iface->GetFlags() & 0x40) == 0)
         {
             updateObjects.RemoveValue(local);
@@ -739,12 +738,12 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
         if (physicsWorld != 0 && physicsScene != 0 &&
             (physicsScene->IsStaticPhysicsLoaded() == 0 || (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))
         {
-            physicsWorld->vfunction6(physicsScene, static_cast<Physics::ISimulatable *>(obj));
+            physicsWorld->vfunction6(physicsScene, obj);
         }
         obj->SetScene(0);
         if (flag)
         {
-            delete param_1;
+            delete objectInterface;
         }
     }
 }
@@ -874,9 +873,9 @@ void __cdecl Graphics::ISceneInstance::Destroy(Graphics::ISceneInstance *scene)
 // FUNCTION: 0x00539FE0
 Graphics::ISceneInstance::ISceneInstance(bool deferring)
     : drawEnabled(1), drawOnce(0), fogParameters(0), skyParameters(0), cloudParameters(0), field54(0), layout(0),
-      focusObject(0), playerPosition(), speedTreeWorld(0), offscreenTarget(0), forceSeparateAlphaBlend(0), objects(0),
-      field_0xA0(0), updateObjects(0), camera(0), physicsWorld(0), physicsScene(0), simple(0), umbraScene(0),
-      animManager(0), lightManager(0), emitterManager(0), pendingObjects(0)
+      focusObject(0), playerPosition(Vector3f::Zero()), speedTreeWorld(0), offscreenTarget(0),
+      forceSeparateAlphaBlend(0), objects(0), field_0xA0(0), updateObjects(0), camera(0), physicsWorld(0),
+      physicsScene(0), simple(0), umbraScene(0), animManager(0), lightManager(0), emitterManager(0), pendingObjects(0)
 {
     fogParameters.resize(2);
     skyParameters.resize(9);
@@ -905,15 +904,15 @@ void Graphics::ISceneInstance::AddObject(IBaseObject *obj, bool flag)
         if (p != 0)
         {
             objects.push_back(p);
-            IBaseObject *orig = &static_cast<IBaseObject &>(*p);
+            IBaseObject *orig = p;
             OnObjectAdded(orig);
             p->SetScene(this);
             if (flag && physicsWorld != 0)
             {
                 if (!physicsScene->IsStaticPhysicsLoaded() || (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10))
                 {
-                    static_cast<IRenderable &>(*p).UpdateTransforms(0);
-                    physicsWorld->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(*p));
+                    p->UpdateTransforms(0);
+                    physicsWorld->vfunction5(physicsScene, p);
                 }
             }
             if ((orig->GetFlags() & 0x40) == 0)
@@ -928,11 +927,10 @@ void Graphics::ISceneInstance::OnObjectAdded(IBaseObject *objectInterface)
 {
     if (simple == 0)
     {
-        IBaseObject *obj = objectInterface;
-        umbraScene->AddObject(obj);
-        animManager->AddObject(obj);
-        lightManager->AddObject(obj);
-        emitterManager->AddObject(obj);
+        umbraScene->AddObject(objectInterface);
+        animManager->AddObject(objectInterface);
+        lightManager->AddObject(objectInterface);
+        emitterManager->AddObject(objectInterface);
         return;
     }
     pendingObjects.push_back(static_cast<GraphicsStructures::Object *>(objectInterface));
@@ -984,10 +982,9 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, IRoomLayout
     Quaternion rotation(parent->rotation);
     Math::Vector4f transformed;
     {
-        Math::Vector4f offset;
-        // RotateVector reads only xyz from the aligned Vector3f stored in the placement.
-        Math::Vector4f *rotated = Quaternion::RotateVector(&offset, &rotation, (const Vector3 *)&placement->position);
-        transformed.v = _mm_add_ps(rotated->v, position.simd);
+        Vector3f offset(Vector3f::Uninitialized);
+        Vector3f *rotated = Quaternion::RotateVector(&offset, &rotation, &placement->position);
+        transformed.v = _mm_add_ps(rotated->simd, position.simd);
     }
     Math::Vector4f destination(transformed.x, transformed.y, transformed.z, 1.0f);
     object->SetPlaceTeleport(&destination);

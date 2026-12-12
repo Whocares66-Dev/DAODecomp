@@ -108,6 +108,8 @@ inline GUI::IPaperdollLister::~IPaperdollLister()
 {
 }
 
+// FUNCTION: 0x00734370 GUI::IPaperdollLister::`scalar deleting destructor'
+
 // FUNCTION: 0x00734390
 bool GUI::GUICharGen::HandleMessage(const ::CharGenUploadInfoMessage &message)
 {
@@ -163,6 +165,8 @@ void CharGenUpdateBeardMessage::Read(Messages::DataStream *stream)
 {
     stream->ReadFloat(&beardValue);
 }
+
+// FUNCTION: 0x00734540 SmartData::CustomPolicyHelpers::MemberGetterFunctor<float,GUI::GUIPaperdoll>::`scalar deleting destructor'
 
 // FUNCTION: 0x00734560 GUI::GUIPaperdoll::SliderEntry::SliderEntry(const GUI::GUIPaperdoll::SliderEntry &)
 // FUNCTION: 0x007345D0 GUI::GUIPaperdoll::SliderEntry::operator=
@@ -744,7 +748,7 @@ void GUI::GUICharGen::OnShow()
     paperdoll110->lister2d0 = this;
     GUIScene::OnShow();
     paperdoll110->SetMode(1);
-    CCCreature *creature = g_clientExoApp->GetCreatureById(field0xC0);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0)
     {
         creature->ReleasePortrait();
@@ -778,7 +782,7 @@ void GUI::GUICharGen::Close()
         paperdoll110 = 0;
     }
     ClearTokenObject(L"CharGenCreature");
-    CCCreature *creature = g_clientExoApp->GetCreatureById(field0xC0);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0)
     {
         creature->UpdatePortrait();
@@ -788,7 +792,7 @@ void GUI::GUICharGen::Close()
 // FUNCTION: 0x007356F0
 void GUI::GUICharGen::RebuildPaperCreature(int arg)
 {
-    CCCreature *creature = g_clientExoApp->GetCreatureById(field0xC0);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     if (paperdoll110 != 0 && creature != 0)
     {
         if (!HasSavedPlayerMorph(paperdoll110))
@@ -834,6 +838,8 @@ void CharGenUpdateBeardMessage::vf20(int, int, int, int)
 
 // FUNCTION: 0x00735820 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+// FUNCTION: 0x00735850 [thunk]:SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x00735860 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007358C0 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
@@ -841,6 +847,8 @@ void CharGenUpdateBeardMessage::vf20(int, int, int, int)
 // FUNCTION: 0x007358E0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
 // FUNCTION: 0x00735900 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
+
+// FUNCTION: 0x00735980 [thunk]:SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
 // FUNCTION: 0x00735990 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::~Attribute
 
@@ -916,6 +924,10 @@ template <> int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData
     return 0;
 }
 
+// FUNCTION: 0x00735AF0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x00735B10 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
 // FUNCTION: 0x00735B30
 Messages::Message *CharGenResetCreatureMessage::Create()
 {
@@ -983,17 +995,11 @@ Messages::Message *CharGenSaveInfoMessage::Create()
     return new CharGenSaveInfoMessage();
 }
 
-// FUNCTION: 0x00736040
-template <> float SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Call()
-{
-    return (object->*function)();
-}
+// FUNCTION: 0x00736040 SmartData::CustomPolicyHelpers::MemberGetterFunctor<float,GUI::GUIPaperdoll>::Call
 
-// FUNCTION: 0x00736050
-template <> void SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Call(float value)
-{
-    (object->*function)(value);
-}
+// FUNCTION: 0x00736050 SmartData::CustomPolicyHelpers::MemberSetterFunctor<float,GUI::GUIPaperdoll>::Call
+
+// FUNCTION: 0x00736070 SmartData::CustomPolicyHelpers::MemberSetterFunctor<float,GUI::GUIPaperdoll>::`scalar deleting destructor'
 
 // FUNCTION: 0x00736140
 Messages::Message *CharGenResetCreatureMessage::Clone()
@@ -1287,17 +1293,17 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMe
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectNameMessage &message)
 {
     ObjectId creator = GetModuleObjectId();
-    ECBase::ECString *playerName = attrE8.GetValueAddress();
+    ECBase::ECString *playerName = tempCharName.GetValueAddress();
     if (playerName->empty())
     {
-        *attrE8.GetValueAddress() = "Hero";
-        attrE8.NotifyObservers();
+        *tempCharName.GetValueAddress() = "Hero";
+        tempCharName.NotifyObservers();
     }
     CScriptEvent *ev = new CScriptEvent();
     ev->creator = creator;
     ev->SetObject(0, message.creatureId);
     ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_NAME;
-    ev->SetString(0, attrE8.GetValueAddress());
+    ev->SetString(0, tempCharName.GetValueAddress());
     g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     CClientExoApp *app = g_clientExoApp;
     CCCreature *creature = g_clientExoApp->GetCreatureById(message.creatureId);
@@ -1311,17 +1317,17 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenUpdateBeardMessage &message)
     int index = beardSliderIndex;
     if (index >= 0)
     {
-        ECBase::ECDynArray<AppearanceSlider<float> *> *sliders = attr134.GetValueAddress();
+        ECBase::ECDynArray<AppearanceSlider<float> *> *sliders = appearanceSliders.GetValueAddress();
         float value = (*sliders)[index]->attr9c.Get();
         if (value > Math::EPSILON)
         {
-            ECBase::ECDynArray<AppearanceSliderGroup *> *groups = attr118.GetValueAddress();
+            ECBase::ECDynArray<AppearanceSliderGroup *> *groups = appearanceSliderGroups.GetValueAddress();
             SetSliderGroupEnabled((*groups)[5], false);
             SetSliderGroupEnabled((*groups)[6], false);
             return true;
         }
     }
-    ECBase::ECDynArray<AppearanceSliderGroup *> *groups = attr118.GetValueAddress();
+    ECBase::ECDynArray<AppearanceSliderGroup *> *groups = appearanceSliderGroups.GetValueAddress();
     SetSliderGroupEnabled((*groups)[5], true);
     SetSliderGroupEnabled((*groups)[6], true);
     return true;
@@ -1364,26 +1370,22 @@ GUI::AppearanceSlider<float>::AppearanceSlider(unsigned char group, const LocStr
     RegisterNamedMember(this, L"Integral", &attre0);
 }
 
+// FUNCTION: 0x007377F0 [thunk]:GUI::AppearanceSlider<float>::`vector deleting destructor'
+
+// FUNCTION: 0x00737800 [thunk]:GUI::AppearanceSlider<float>::`vector deleting destructor'
+
+// FUNCTION: 0x00737810 [thunk]:GUI::AppearanceSlider<float>::`vector deleting destructor'
+
 // FUNCTION: 0x00737820
 GUI::AppearanceSlider<float>::~AppearanceSlider()
 {
 }
 
-// FUNCTION: 0x007380A0
-template <>
-SmartData::CustomPolicyHelpers::GetterFunctor<float> *SmartData::CustomPolicyHelpers::MemberGetterFunctor<
-    float, GUI::GUIPaperdoll>::Create(GUI::GUIPaperdoll *object, float (GUI::GUIPaperdoll::*function)())
-{
-    return new MemberGetterFunctor(object, function);
-}
+// FUNCTION: 0x007378F0 GUI::AppearanceSlider<float>::`scalar deleting destructor'
 
-// FUNCTION: 0x007380D0
-template <>
-SmartData::CustomPolicyHelpers::SetterFunctor<float> *SmartData::CustomPolicyHelpers::MemberSetterFunctor<
-    float, GUI::GUIPaperdoll>::Create(GUI::GUIPaperdoll *object, void (GUI::GUIPaperdoll::*function)(float))
-{
-    return new MemberSetterFunctor(object, function);
-}
+// FUNCTION: 0x007380A0 SmartData::CustomPolicyHelpers::MemberGetterFunctor<float,GUI::GUIPaperdoll>::Create
+
+// FUNCTION: 0x007380D0 SmartData::CustomPolicyHelpers::MemberSetterFunctor<float,GUI::GUIPaperdoll>::Create
 
 // FUNCTION: 0x007381D0
 GUI::AppearanceSliderGroup::AppearanceSliderGroup(const LocString &name) : attr58(name), sub(true)
@@ -1392,10 +1394,18 @@ GUI::AppearanceSliderGroup::AppearanceSliderGroup(const LocString &name) : attr5
     RegisterNamedMember(this, L"Enabled", &sub);
 }
 
+// FUNCTION: 0x00738330 [thunk]:GUI::AppearanceSliderGroup::`vector deleting destructor'
+
+// FUNCTION: 0x00738340 [thunk]:GUI::AppearanceSliderGroup::`vector deleting destructor'
+
+// FUNCTION: 0x00738350 [thunk]:GUI::AppearanceSliderGroup::`vector deleting destructor'
+
 // FUNCTION: 0x00738360
 GUI::AppearanceSliderGroup::~AppearanceSliderGroup()
 {
 }
+
+// FUNCTION: 0x007383F0 GUI::AppearanceSliderGroup::`scalar deleting destructor'
 
 // FUNCTION: 0x00738410
 bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message)
@@ -1410,7 +1420,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message
     CClientExoApp *app = g_clientExoApp;
     unsigned int id = party->GetHero();
     CCCreature *hero = app->GetCreatureById(id);
-    field0xC0 = hero->CGameObject_data.Get();
+    creatureId = hero->CGameObject_data.Get();
     paperdoll110->Refresh(hero, true, true);
     SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", hero);
     return true;
@@ -1466,14 +1476,16 @@ bool GUI::GUICharGen::HandleMessage(const ::ImportHeroMessage &message)
 // FUNCTION: 0x00738860 GUI::GUICharGen::_purecall
 void GUI::GUICharGen::_purecall()
 {
-    for (unsigned i = 0; i < attr134.GetValueAddress()->size(); ++i)
+    for (unsigned i = 0; i < appearanceSliders.GetValueAddress()->size(); ++i)
     {
-        SmartData::IAttribute *value = &(*attr134.GetValueAddress())[i]->attr9c;
+        SmartData::IAttribute *value = &(*appearanceSliders.GetValueAddress())[i]->attr9c;
         value->NotifyObservers();
     }
 }
 
 // FUNCTION: 0x00738C10 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x00738C80 [thunk]:SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x00738CA0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSliderGroup *> >::GetMemberName
 // FUNCTION: 0x00738D20 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x00738D40 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
@@ -1483,6 +1495,8 @@ void GUI::GUICharGen::_purecall()
 // FUNCTION: 0x00738FA0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x00738FC0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x00738FF0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::GetValue
+// FUNCTION: 0x00739030 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
 // FUNCTION: 0x007395C0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x00739640 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
@@ -1498,8 +1512,16 @@ GUI::GUICharGen::~GUICharGen()
     {
         delete beardSliderObserver;
     }
-    attr134.GetValueAddress()->DestroyAll(0);
+    appearanceSliders.GetValueAddress()->DestroyAll(0);
 }
+
+// FUNCTION: 0x00739850 [thunk]:GUI::GUICharGen::`vector deleting destructor'
+
+// FUNCTION: 0x00739860 [thunk]:GUI::GUICharGen::`vector deleting destructor'
+
+// FUNCTION: 0x00739870 [thunk]:GUI::GUICharGen::`vector deleting destructor'
+
+// FUNCTION: 0x00739880 [thunk]:GUI::GUICharGen::`vector deleting destructor'
 
 // FUNCTION: 0x00739890 GUI::GUICharGen::GetClassInfo
 // FUNCTION: 0x007398D0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -1507,9 +1529,10 @@ GUI::GUICharGen::~GUICharGen()
 
 // FUNCTION: 0x007399D0
 GUI::GUICharGen::GUICharGen(const GUICharGen &other)
-    : GUICharGenBase(other), IPaperdollLister(), attrC8(other.attrC8), attrD8(other.attrD8), attrE8(other.attrE8),
-      paperdoll110(other.paperdoll110), beardSliderIndex(other.beardSliderIndex), attr118(other.attr118),
-      attr134(other.attr134), beardSliderObserver(other.beardSliderObserver)
+    : GUICharGenBase(other), IPaperdollLister(), importEnabled(other.importEnabled),
+      charCreatorRunning(other.charCreatorRunning), tempCharName(other.tempCharName), paperdoll110(other.paperdoll110),
+      beardSliderIndex(other.beardSliderIndex), appearanceSliderGroups(other.appearanceSliderGroups),
+      appearanceSliders(other.appearanceSliders), beardSliderObserver(other.beardSliderObserver)
 {
 }
 
@@ -1545,7 +1568,7 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, ECBase::ECDyn
             new AppearanceSlider<float>(group, selected->text, (paperdoll110->*selected->getter)(), selected->isInteger,
                                         selected->rangeMin, selected->rangeMax);
         BindSliderAccessors(slider, paperdoll110, selected->setter.fn, selected->getter);
-        AppearanceSliders *arr = attr134.GetValueAddress();
+        AppearanceSliders *arr = appearanceSliders.GetValueAddress();
         arr->push_back(slider);
         if (sliderId == 0x2a)
         {
@@ -1557,8 +1580,8 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, ECBase::ECDyn
 // FUNCTION: 0x00739D20
 bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &message)
 {
-    attr134.GetValueAddress()->DestroyAll(0);
-    ECBase::ECDynArray<AppearanceSliderGroup *> *groups = attr118.GetValueAddress();
+    appearanceSliders.GetValueAddress()->DestroyAll(0);
+    ECBase::ECDynArray<AppearanceSliderGroup *> *groups = appearanceSliderGroups.GetValueAddress();
     (*groups)[5]->sub.Set(true);
     (*groups)[6]->sub.Set(true);
 
@@ -1698,6 +1721,8 @@ SmartData::SmartObject *GUI::GUICharGen::Clone()
 {
     return new GUICharGen(*this);
 }
+
+// FUNCTION: 0x0073A680 GUI::GUICharGen::`scalar deleting destructor'
 
 // FUNCTION: 0x0073A6A0 MessageFactoryRegistry::RegisterText<CharGenResetCreatureMessage>
 
@@ -1856,26 +1881,26 @@ void GUI::GUICharGen::RegisterClass()
 
 // FUNCTION: 0x0073B460
 GUI::GUICharGen::GUICharGen()
-    : GUICharGenBase(L"CharGen", 0), attrC8(false), attrD8(false), attrE8(ECBase::ECString()), paperdoll110(0),
-      beardSliderIndex(-1), attr118(ECBase::ECDynArray<AppearanceSliderGroup *>(0)),
-      attr134(ECBase::ECDynArray<AppearanceSlider<float> *>(0)), beardSliderObserver(0)
+    : GUICharGenBase(L"CharGen", 0), importEnabled(false), charCreatorRunning(false), tempCharName(ECBase::ECString()),
+      paperdoll110(0), beardSliderIndex(-1), appearanceSliderGroups(ECBase::ECDynArray<AppearanceSliderGroup *>(0)),
+      appearanceSliders(ECBase::ECDynArray<AppearanceSlider<float> *>(0)), beardSliderObserver(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUICharGen", this);
-    AddNamedMember(L"ImportEnabled", &attrC8);
-    AddNamedMember(L"CharCreatorRunning", &attrD8);
-    AddNamedMember(L"AppearanceSliderGroups", &attr118);
-    AddNamedMember(L"AppearanceSliders", &attr134);
-    AddNamedMember(L"TempCharName", &attrE8);
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7a3)));
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7a4)));
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7b0)));
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7b8)));
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7c1)));
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7cb)));
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7d0)));
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7da)));
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7de)));
-    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7e6)));
+    AddNamedMember(L"ImportEnabled", &importEnabled);
+    AddNamedMember(L"CharCreatorRunning", &charCreatorRunning);
+    AddNamedMember(L"AppearanceSliderGroups", &appearanceSliderGroups);
+    AddNamedMember(L"AppearanceSliders", &appearanceSliders);
+    AddNamedMember(L"TempCharName", &tempCharName);
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7a3)));
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7a4)));
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7b0)));
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7b8)));
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7c1)));
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7cb)));
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7d0)));
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7da)));
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7de)));
+    appearanceSliderGroups.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7e6)));
 
     MessageFactoryRegistry::Get()->RegisterText<CharGenResetCreatureMessage>(L"CharGenResetCreatureMessage");
     MessageFactoryRegistry::Get()->RegisterText<CharGenSelectGenderMessage>(L"CharGenSelectGenderMessage");

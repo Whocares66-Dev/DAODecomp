@@ -1880,8 +1880,8 @@ address	name	where	decompiled
 0x0045B1E0	Renderer::ResolveUmbraDepthPassIds	cpp	yes
 0x0045B3B0	Renderer::TransformDistanceLess::operator()	cpp	yes
 0x0045B4D0	Renderer::InitUmbra	cpp	yes
-0x0045BDB0	Renderer::DrawVisible	cpp	yes
-0x0045BEE0	Renderer::DrawVisibleOnDirectDriver	cpp	yes
+0x0045BDB0	Renderer::EclipseUmbraCommander::DrawVisible	cpp	yes
+0x0045BEE0	Renderer::EclipseUmbraCommander::DrawVisibleOnDirectDriver	cpp	yes
 0x0045C190	Renderer::SetDepthPassColorWrite	cpp	yes
 0x0045C6C0	Renderer::EclipseUmbraCommander::EclipseUmbraCommander	cpp	yes
 0x0045C7C0	Renderer::EclipseUmbraCommander::FlushQueries	cpp	yes
@@ -2072,7 +2072,7 @@ address	name	where	decompiled
 0x00466EB0	Renderer::EclipseUmbraScene::CreateObbModel	cpp	yes
 0x00466F40	Renderer::EclipseUmbraScene::ApplyCutoffToNode	cpp	yes
 0x00467000	Renderer::EclipseUmbraScene::ClearObjectsVisibleFlag	cpp	yes
-0x00467050	Renderer::ResolveVisibilityAndDraw	cpp	yes
+0x00467050	Renderer::EclipseUmbraScene::ResolveVisibilityAndDraw	cpp	yes
 0x004670C0	Renderer::EclipseUmbraScene::SetCutoff	cpp	yes
 0x004671F0	Renderer::EclipseUmbraScene::SetMeshObjectsUmbraProperty0	cpp	yes
 0x004672D0	Renderer::EclipseUmbraScene::~EclipseUmbraScene	cpp	yes
@@ -2420,10 +2420,7 @@ address	name	where	decompiled
 0x00481D30	OnlineFeatures::LoadProfile	cpp	yes
 0x004844D0	AddInItem::~AddInItem	cpp	yes
 0x00484600	AddInRecord::~AddInRecord	cpp	yes
-0x00484A70	ECFileAccess::ImageTextInfo::ImageTextInfo(const ECFileAccess::ImageTextInfo&)	cpp	yes
 0x00484AE0	Online::HttpRequest::~HttpRequest	cpp	yes
-0x00484B40	ECFileAccess::ImageTextInfo::ImageTextInfo	cpp	yes
-0x00484BF0	ECFileAccess::ImageTextInfo::~ImageTextInfo	cpp	yes
 0x00485C80	FUN_00485C80	cpp	yes
 0x00485DE0	Online::DatedRecord::operator=	cpp	yes
 0x00485EF0	AddInItem::AddInItem	cpp	yes
@@ -3376,7 +3373,7 @@ address	name	where	decompiled
 0x004DB240	Gff4::BlockRef::IsFieldUnset	cpp	yes
 0x004DB2A0	Gff4::BlockRef::GetListCount	cpp	yes
 0x004DB2E0	Gff4::BlockRef::GetStructListElement	cpp	yes
-0x004DB360	Gff4::GenericBlockRef::ReadDword	cpp	yes
+0x004DB360	Gff4::GenericBlockRef::GetTypeWord	cpp	yes
 0x004DB5B0	Gff4::RootedFile::IsRootBlockValid	cpp	yes
 0x004DC150	Gff4::Template::AddField(int,int,int)	cpp	yes
 0x004DC430	Gff4::Block::Clear	cpp	yes
@@ -5395,8 +5392,8 @@ address	name	where	decompiled
 0x005603B0	GraphicsStructures::ObjectNodeEmitterBlueprint::CollectResourceFootprint	cpp	yes
 0x00560490	GraphicsStructures::SpawnVolumeMesh::GetTriangle	cpp	yes
 0x005604D0	GraphicsStructures::ObjectNodeEmitterBlueprint::GetMemoryFootprint	cpp	yes
-0x00560620	GraphicsStructures::PrepareAgeMap	cpp	yes
-0x005607C0	GraphicsStructures::EvaluateAgeMap	cpp	yes
+0x00560620	GraphicsStructures::ObjectNodeEmitterBlueprint::PrepareAgeMap	cpp	yes
+0x005607C0	GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap	cpp	yes
 0x005609E0	GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter	cpp	yes
 0x00560E10	GraphicsStructures::ObjectNodeEmitterBlueprint::CreatePhysicsEmitter	cpp	yes
 0x005613D0	GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate	cpp	yes
@@ -5914,11 +5911,11 @@ address	name	where	decompiled
 0x0059D380	GraphicsStructures::XMLToGff4Converter::PushNodeType	cpp	yes
 0x0059D440	Gff4::FlatFile::AppendUIntArray	cpp	yes
 0x0059D4A0	Gff4::FlatFile::AppendUShortArray	cpp	yes
-0x0059D500	Gff4::FlatFile::AppendVector4Array	cpp	yes
+0x0059D500	Gff4::FlatFile::AppendVector3Array	cpp	yes
 0x0059D560	GraphicsStructures::XMLToGff4Converter::StoreSpawnVolumeData	cpp	yes
 0x0059D8F0	GraphicsStructures::XMLToGff4Converter::ReadPHYMeshShape	cpp	yes
 0x0059DBB0	GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData	cpp	yes
-0x0059DCD0	GraphicsStructures::CreateStringList	cpp	yes
+0x0059DCD0	Gff4::FlatFile::CreateStringList	cpp	yes
 0x0059DD60	GraphicsStructures::XMLToGff4Converter::ReadXMLData	cpp	yes
 0x0059DE20	GraphicsStructures::XMLToGff4Converter::ReadXMLModelHierarchy	cpp	yes
 0x0059E5F0	GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh	cpp	yes
@@ -7399,6 +7396,7 @@ address	name	where	decompiled
 0x00616B80	LoadGameMessage::GetName	cpp	yes
 0x00616BF0	CCObject::SetNameText	cpp	yes
 0x00616C70	Console::AddRecipe	cpp	yes
+0x00616FC0	LodEntry::LodEntry	cpp	yes
 0x00616FF0	LodManager::SetBandEdge	cpp	yes
 0x00617020	LodManager::LevelOrderRow	cpp	yes
 0x006170B0	LodManager::UpdateOrigin	cpp	yes
@@ -7666,7 +7664,6 @@ address	name	where	decompiled
 0x00624850	GUI::GUICommunityFeatures::HandleMessage_FilterScreenshotListMessage	cpp	yes
 0x00624870	GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementInfoMessage	cpp	yes
 0x006248F0	GUI::GUICommunityFeatures::RegisterHandler_FilterScreenshotListMessage	cpp	yes
-0x00624CD0	ScreenshotFileList::ScreenshotFileList	cpp	yes
 0x00624E00	GUI::GUICommunityFeatures::~GUICommunityFeatures	cpp	yes
 0x00624FA0	GUI::GUICommunityFeatures::GetClassInfo	cpp	yes
 0x00625100	GUI::GUICommunityFeatures::GUICommunityFeatures(const GUICommunityFeatures&)	cpp	yes
@@ -7951,7 +7948,7 @@ address	name	where	decompiled
 0x00640060	GameModeController::GetGameMode	cpp	yes
 0x00640070	GameModeController::IsLoading	cpp	yes
 0x00640080	GameModeController::HandleMessage_GameMessage	cpp	yes
-0x006400C0	GameModeCharGen::HandleMessage_ExitToStartMenuMessage	cpp	yes
+0x006400C0	GameModeController::HandleMessage_ShutDownToStartMenuMessage	cpp	yes
 0x006400E0	GameModeController::HandleMessage_GUIMessage	cpp	yes
 0x00640100	GameModeController::HandleMessage_PauseMessage	cpp	yes
 0x00640120	GameModeController::HandleMessage_UnpauseMessage	cpp	yes
@@ -10436,7 +10433,6 @@ address	name	where	decompiled
 0x00700990	WorldMap::StartTravelling	cpp	yes
 0x00700A60	WorldMap::ForScript_WorldMapCompleteRandomEncounter	cpp	yes
 0x00700A90	WorldMap::RefreshPlayerPins	cpp	yes
-0x00700B10	WorldMap::RegisterHandler_WorldMapClosedMessage	cpp	yes
 0x00700B90	WorldMap::HandleMessage_WorldMapPreTransitionMessage	cpp	yes
 0x00700CA0	WorldMap::BeginTravelFromAreaTransition	cpp	yes
 0x00700D80	WorldMap::ForScript_SetWorldMapPrimary	cpp	yes
@@ -10447,10 +10443,8 @@ address	name	where	decompiled
 0x00700F50	WorldMap::FindLoadedMapByName	cpp	yes
 0x00700FE0	WorldMap::WriteToSave	cpp	yes
 0x00701120	WorldMap::ApplyLoadedMaps	cpp	yes
-0x007011C0	WorldMap::RegisterHandler_WorldMapPreTransitionMessage	cpp	yes
 0x00701240	WorldMap::HandleMessage_WorldMapSwapMapsMessage	cpp	yes
 0x00701250	WorldMap::ReadFromSave	cpp	yes
-0x007014A0	WorldMap::RegisterHandler_WorldMapSwapMapsMessage	cpp	yes
 0x00701520	WorldMap::RegisterMessageHandlers	cpp	yes
 0x00701550	WorldMap::MergeLoadedMaps	cpp	yes
 0x00701620	WorldMap::RegisterClass	cpp	yes
@@ -11149,7 +11143,6 @@ address	name	where	decompiled
 0x00726560	GUI::GUICrafting::RegisterHandler_CountIngredientsMessage	cpp	yes
 0x007265E0	GUI::GUICrafting::RegisterHandler_CraftItemMessage	cpp	yes
 0x00726660	GUI::GUICrafting::RegisterMessageHandlers	cpp	yes
-0x007268E0	SmartData::IndexedPointerMemberLookup::GetMemberId	cpp	yes
 0x00726B80	GUI::ResetDynArray	cpp	yes
 0x00726BE0	GUI::Recipe::Recipe	cpp	yes
 0x00727290	GUI::Recipe::~Recipe	cpp	yes
@@ -13750,7 +13743,7 @@ address	name	where	decompiled
 0x007B8D10	GUI::GUIPaperdoll::Teardown	cpp	yes
 0x007B8ED0	GUI::WriteHeroStatsXml	cpp	yes
 0x007BA7F0	GUI::GUIPaperdoll::ReadCharFile	cpp	yes
-0x007BAE90	Gff4::FlatFile::WriteUIntList	cpp	yes
+0x007BAE90	Gff4::FlatFile::WriteIntList	cpp	yes
 0x007BAF70	GUI::GUIPaperdoll::RegisterHandler_EquipmentChangedMessage	cpp	yes
 0x007BAFF0	GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAbilityMessage	cpp	yes
 0x007BB080	GUI::GUIPaperdoll::Shutdown	cpp	yes
@@ -14829,7 +14822,7 @@ address	name	where	decompiled
 0x008107F0	Animation::AnimationManager::Get	cpp	yes
 0x00810B50	Animation::AnimationManager::RegisterAnimation	cpp	yes
 0x00810C40	Animation::AnimationManager::RegisterTree	cpp	yes
-0x00810D30	Graphics::ISceneSubManager::OnObjectEvent	cpp	yes
+0x00810D30	Animation::AnimSceneManagerDefault::OnObjectEvent	cpp	yes
 0x00810D60	Animation::AnimSceneManagerDefault::BeginUpdate	cpp	yes
 0x00810DB0	Animation::AnimSceneManagerDefault::AddObject	cpp	yes
 0x00810E00	Animation::AnimSceneManagerDefault::RemoveObject	cpp	yes
@@ -15058,8 +15051,8 @@ address	name	where	decompiled
 0x0081C8E0	Physics::DestroyActorUserRecord	cpp	yes
 0x0081C940	Physics::DestroyShapeUserRecord	cpp	yes
 0x0081C970	Physics::GetActorObjectId	cpp	yes
-0x0081C9B0	Physics::MakeTriggerBoxShapeDesc	cpp	yes
-0x0081CC30	Physics::GetShapeName	cpp	yes
+0x0081C9B0	Physics::ShapeRef::MakeTriggerBoxShapeDesc	cpp	yes
+0x0081CC30	Physics::ShapeRef::GetShapeName	cpp	yes
 0x0081CCE0	Physics::MaterialPrototype::IsAnisotropic	cpp	yes
 0x0081CCF0	Physics::MaterialPrototype::MaterialPrototype	cpp	yes
 0x0081CD70	Physics::PhysicsActor::ReleaseOwner	cpp	yes
@@ -15091,7 +15084,6 @@ address	name	where	decompiled
 0x0081EA30	Physics::PhysicsActor::SetRoomId	cpp	yes
 0x0081EAA0	Physics::PhysicsActor::ReleaseNxActorAt	cpp	yes
 0x0081EBB0	Physics::PhysicsActor::FindShapeByName	cpp	yes
-0x0081ED00	Physics::PhysicsActor::LastShapeDesc	cpp	yes
 0x0081ED60	Physics::PhysicsActor::ReleaseNxActor	cpp	yes
 0x0081EFC0	Physics::PhysicsActor::PhysicsActor	cpp	yes
 0x0081F0D0	Physics::PhysicsActor::IsKinematic	cpp	yes
@@ -17304,7 +17296,6 @@ address	name	where	decompiled
 0x009348F0	GASEnvironment::LocalRegisterPtr	cpp	yes
 0x00934930	GASEnvironment::FindTarget	cpp	yes
 0x00934A90	FUN_00934A90	cpp	yes
-0x00934B50	FUN_00934B50	cpp	yes
 0x00934BF0	FUN_00934BF0	cpp	yes
 0x00934CD0	FUN_00934CD0	cpp	yes
 0x00934E10	FUN_00934E10	cpp	yes
@@ -17330,7 +17321,7 @@ address	name	where	decompiled
 0x00935CC0	FUN_00935CC0	cpp	yes
 0x00935D10	GASGlobalContext::FindClassName	cpp	yes
 0x00935F40	GASActionBuffer::ProcessDeclDict	cpp	yes
-0x00936110	FUN_00936110	cpp	yes
+0x00936110	GASEnvironment::UnwindTryBlocks	cpp	yes
 0x00936190	GASEnvironment::PopTryBlock	cpp	yes
 0x009361D0	FUN_009361D0	cpp	yes
 0x00936220	FUN_00936220	cpp	yes
@@ -17343,7 +17334,7 @@ address	name	where	decompiled
 0x009367C0	FUN_009367C0	cpp	yes
 0x00936910	FUN_00936910	cpp	yes
 0x00936A50	GASActionBufferData::Read	cpp	yes
-0x00936C90	FUN_00936C90	cpp	yes
+0x00936C90	GASEnvironment::PushTryBlock	cpp	yes
 0x00936D10	FUN_00936D10	cpp	yes
 0x00936D30	FUN_00936D30	cpp	yes
 0x00936D90	FUN_00936D90	cpp	yes
@@ -17455,7 +17446,7 @@ address	name	where	decompiled
 0x0093BC80	FUN_0093BC80	cpp	yes
 0x0093BD20	FUN_0093BD20	cpp	yes
 0x0093BD90	GASKeyAsObject::GetMember	cpp	yes
-0x0093BF20	FUN_0093BF20	cpp	yes
+0x0093BF20	GASGlobalContext::GASGlobalContext	cpp	yes
 0x0093CC30	GASEnvironment::SetLocal	cpp	yes
 0x0093CC80	GASEnvironment::PrimitiveToTempObject	cpp	yes
 0x0093CD50	GASEnvironment::GetVariableRaw	cpp	yes
@@ -17645,7 +17636,7 @@ address	name	where	decompiled
 0x0094D3D0	GFxLoadQueueEntryMT::GFxLoadQueueEntryMT	cpp	yes
 0x0094D400	FUN_0094D400	cpp	yes
 0x0094D430	FUN_0094D430	cpp	yes
-0x0094D510	FUN_0094D510	cpp	yes
+0x0094D510	GFxMovieRoot::AddLoadQueueEntry	cpp	yes
 0x0094D540	FUN_0094D540	cpp	yes
 0x0094D5E0	FUN_0094D5E0	cpp	yes
 0x0094D600	FUN_0094D600	cpp	yes
@@ -17683,7 +17674,7 @@ address	name	where	decompiled
 0x0094DF30	GFxLoadVarsTask::GFxLoadVarsTask	cpp	yes
 0x0094DFB0	FUN_0094DFB0	cpp	yes
 0x0094E020	FUN_0094E020	cpp	yes
-0x0094E080	FUN_0094E080	cpp	yes
+0x0094E080	GFxMovieRoot::GetLevelMovie	cpp	yes
 0x0094E0C0	GFxMovieRoot::CreateNewInstanceName	cpp	yes
 0x0094E140	GFxMovieRoot::CreateImageMovieDef	cpp	yes
 0x0094E2A0	GFxMovieRoot::ProcessLoadXML	cpp	yes
@@ -17783,10 +17774,10 @@ address	name	where	decompiled
 0x00953EF0	GFxLoadQueueEntryMT_LoadCSS::GFxLoadQueueEntryMT_LoadCSS	cpp	yes
 0x00954040	GFxLoadQueueEntryMT_LoadCSS::~GFxLoadQueueEntryMT_LoadCSS	cpp	yes
 0x00954080	GFxMovieRoot::AddLoadQueueEntryMT	cpp	yes
-0x009542A0	FUN_009542A0	cpp	yes
-0x00954470	FUN_00954470	cpp	yes
-0x00954610	FUN_00954610	cpp	yes
-0x00954760	FUN_00954760	cpp	yes
+0x009542A0	GFxMovieRoot::AddVarLoadQueueEntry	cpp	yes
+0x00954470	GFxMovieRoot::AddMovieLoadQueueEntry	cpp	yes
+0x00954610	GFxMovieRoot::AddVarLoadQueueEntry	cpp	yes
+0x00954760	GFxMovieRoot::AddVarLoadQueueEntry	cpp	yes
 0x00954820	GFxMovieRoot::AddCssLoadQueueEntry	cpp	yes
 0x00954910	FUN_00954910	cpp	yes
 0x00954AD0	GFxMovieRoot::GetVariable	cpp	yes
@@ -17798,9 +17789,9 @@ address	name	where	decompiled
 0x009552E0	FUN_009552E0	cpp	yes
 0x00955300	FUN_00955300	cpp	yes
 0x00955320	FUN_00955320	cpp	yes
-0x00955340	FUN_00955340	cpp	yes
-0x00955550	FUN_00955550	cpp	yes
-0x00955770	FUN_00955770	cpp	yes
+0x00955340	GFxMovieRoot::SetLevelMovie	cpp	yes
+0x00955550	GFxMovieRoot::AddLoadQueueEntry	cpp	yes
+0x00955770	GFxMovieRoot::AddLoadQueueEntry	cpp	yes
 0x009558B0	GFxMovieRoot::CreateEmptySprite	cpp	yes
 0x009559F0	FUN_009559F0	cpp	yes
 0x00955A40	GFxMovieRoot::ClearStickyVariables	cpp	yes
@@ -17808,7 +17799,7 @@ address	name	where	decompiled
 0x00955B90	FUN_00955B90	cpp	yes
 0x00955BD0	FUN_00955BD0	cpp	yes
 0x00955C70	FUN_00955C70	cpp	yes
-0x00955E30	FUN_00955E30	cpp	yes
+0x00955E30	GFxMovieRoot::LoadVars	cpp	yes
 0x00955F90	GFxMovieRoot::ActionQueueType::InsertEntry	cpp	yes
 0x00956050	FUN_00956050	cpp	yes
 0x009560D0	FUN_009560D0	cpp	yes
@@ -17820,7 +17811,7 @@ address	name	where	decompiled
 0x00956380	FUN_00956380	cpp	yes
 0x009563F0	FUN_009563F0	cpp	yes
 0x00956590	FUN_00956590	cpp	yes
-0x00956640	FUN_00956640	cpp	yes
+0x00956640	GFxMovieRoot::ProcessLoadVars	cpp	yes
 0x00956780	FUN_00956780	cpp	yes
 0x00956810	FUN_00956810	cpp	yes
 0x00956830	FUN_00956830	cpp	yes
@@ -17837,7 +17828,7 @@ address	name	where	decompiled
 0x009574A0	GFxSwfEvent::AttachTo	cpp	yes
 0x009575E0	GFxPlaceObject2::Read	cpp	yes
 0x00957D40	FUN_00957D40	cpp	yes
-0x00957E90	FUN_00957E90	cpp	yes
+0x00957E90	GFxMovieRoot::ReleaseLevelMovie	cpp	yes
 0x00957FD0	FUN_00957FD0	cpp	yes
 0x00958000	FUN_00958000	cpp	yes
 0x00958050	FUN_00958050	cpp	yes
@@ -17846,7 +17837,7 @@ address	name	where	decompiled
 0x009585D0	FUN_009585D0	cpp	yes
 0x00958600	FUN_00958600	cpp	yes
 0x00958780	GFxLoadQueueEntryMT_LoadMovie::LoadFinished	cpp	yes
-0x00958CE0	GFxMovieRoot::ProcessLoadQueueEntry	cpp	yes
+0x00958CE0	GFxMovieRoot::ProcessLoadMovieClip	cpp	yes
 0x00959390	GFxMovieRoot::ProcessLoadQueue	cpp	yes
 0x00959520	FUN_00959520	cpp	yes
 0x00959590	GFxMovieRoot::Advance	cpp	yes
@@ -18062,7 +18053,7 @@ address	name	where	decompiled
 0x00965B10	FUN_00965B10	cpp	yes
 0x00965B60	GASMovieClipObject::TrackMemberButtonHandler	cpp	yes
 0x00965BF0	GASMovieClipObject::DeleteMember	cpp	yes
-0x00965C20	FUN_00965C20	cpp	yes
+0x00965C20	GASMovieClipProto::GlobalCtor	cpp	yes
 0x00965C90	FUN_00965C90	cpp	yes
 0x00965D10	GFxSprite::GetFontManager	cpp	yes
 0x00965D30	GFxSprite::GetLoadingFrame	cpp	yes
@@ -18683,7 +18674,6 @@ address	name	where	decompiled
 0x00985E50	GFxStyledText::SetDefaultParagraphFormat	cpp	yes
 0x00985E80	FUN_00985E80	cpp	yes
 0x00985F10	FUN_00985F10	cpp	yes
-0x00985F50	FUN_00985F50	cpp	yes
 0x00985FE0	FUN_00985FE0	cpp	yes
 0x00986000	FUN_00986000	cpp	yes
 0x00986030	FUN_00986030	cpp	yes
@@ -19544,7 +19534,7 @@ address	name	where	decompiled
 0x009BC350	GASLoadVarsProto::load	cpp	yes
 0x009BC410	FUN_009BC410	cpp	yes
 0x009BC470	FUN_009BC470	cpp	yes
-0x009BC4E0	Graphics::ISceneSubManager::ISceneSubManager	cpp	yes
+0x009BC4E0	GASLoadVarsProto::ToString::MemberVisitor::MemberVisitor	cpp	yes
 0x009BC500	GASLoadVarsProto::ToString::MemberVisitor::Visit	cpp	yes
 0x009BC620	FUN_009BC620	cpp	yes
 0x009BC8C0	GASLoadVarsLoaderCtorFunction::GASLoadVarsLoaderCtorFunction	cpp	yes
@@ -19795,7 +19785,7 @@ address	name	where	decompiled
 0x009CBF60	FUN_009CBF60	cpp	yes
 0x009CBFE0	FUN_009CBFE0	cpp	yes
 0x009CC340	FUN_009CC340	cpp	yes
-0x009CC4C0	FUN_009CC4C0	cpp	yes
+0x009CC4C0	GASIntervalTimer::SetInterval	cpp	yes
 0x009CC770	FUN_009CC770	cpp	yes
 0x009CC7E0	GStrokePath::ClosePath	cpp	yes
 0x009CCA40	GStroker::calcArc	cpp	yes

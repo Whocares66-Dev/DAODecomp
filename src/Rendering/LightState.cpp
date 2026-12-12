@@ -510,7 +510,8 @@ Renderer::LightStateOwner::~LightStateOwner()
 
 // From src/Rendering/0x0046BAF0_Renderer_LightState_ProvideLightParams.cpp
 // FUNCTION: 0x0046BAF0
-void Renderer::LightState::ProvideLightParams(void *node, void **outData, unsigned int *outSize, float *ambient)
+void Renderer::LightState::ProvideLightParams(Graphics::IRenderableNode *node, void **outData, unsigned int *outSize,
+                                              float *ambient)
 {
     if (g_materialApplyGeneration != filledGeneration)
     {
@@ -557,8 +558,8 @@ void Renderer::LightState::SetSun(float *direction, float *colour)
 // From
 // src/Rendering/0x0046BC40_Renderer_LightState_ProvideLightProbeIrradiance.cpp
 // FUNCTION: 0x0046BC40
-void Renderer::LightState::ProvideLightProbeIrradiance(void *node, void **outData, unsigned int *outSize,
-                                                       float *ambient)
+void Renderer::LightState::ProvideLightProbeIrradiance(Graphics::IRenderableNode *node, void **outData,
+                                                       unsigned int *outSize, float *ambient)
 {
     static __m128 s_irradiance[12];
     if (g_materialApplyGeneration != filledGeneration)

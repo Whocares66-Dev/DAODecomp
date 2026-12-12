@@ -19,7 +19,7 @@
 #include "CClientExoApp.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "PopupData.h"
-#include "ECFileAccess/DirectoryEntry.h"
+#include "ECBase/ECListDirectoryEntry.h"
 
 typedef SmartData::Attribute<ECBase::ECString> StrAttr;
 typedef SmartData::Attribute<bool> BoolAttr;
@@ -46,9 +46,7 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 } // namespace ECFileAccess
 
 extern const unsigned int DAT_00AF0444;
-
 extern const unsigned int DAT_00AF0448;
-
 extern const unsigned int DAT_00AF0458;
 
 typedef ECBase::ECDynArray<StrAttr> StringArray;
@@ -79,49 +77,42 @@ void GUI::GUIScreenshots::OnShow()
     GUIScene::OnShow();
 }
 
-// From src/Messaging/0x00720820_DeleteScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00720820
 Messages::Message *DeleteScreenshotsMessage::Create()
 {
     return new DeleteScreenshotsMessage();
 }
 
-// From src/Messaging/0x00720880_UploadScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00720880
 Messages::Message *UploadScreenshotsMessage::Create()
 {
     return new UploadScreenshotsMessage();
 }
 
-// From src/Messaging/0x007208E0_SelectNoneAllScreenshotsMessage_Create.cpp
 // FUNCTION: 0x007208E0
 Messages::Message *SelectNoneAllScreenshotsMessage::Create()
 {
     return new SelectNoneAllScreenshotsMessage();
 }
 
-// From src/Messaging/0x00720940_DeleteScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00720940
 Messages::ClassInfo *DeleteScreenshotsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00720970_DeleteScreenshotsMessage_Clone.cpp
 // FUNCTION: 0x00720970
 Messages::Message *DeleteScreenshotsMessage::Clone()
 {
     return new DeleteScreenshotsMessage(*this);
 }
 
-// From src/Messaging/0x007209E0_DeleteScreenshotsMessage_InitType.cpp
 // FUNCTION: 0x007209E0
 void DeleteScreenshotsMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00720A00_DeleteScreenshotsMessage_GetName.cpp
 // FUNCTION: 0x00720A00
 ECBase::ECString *DeleteScreenshotsMessage::GetName()
 {
@@ -129,28 +120,24 @@ ECBase::ECString *DeleteScreenshotsMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00720A70_UploadScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00720A70
 Messages::ClassInfo *UploadScreenshotsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00720AA0_UploadScreenshotsMessage_Clone.cpp
 // FUNCTION: 0x00720AA0
 Messages::Message *UploadScreenshotsMessage::Clone()
 {
     return new UploadScreenshotsMessage(*this);
 }
 
-// From src/Messaging/0x00720B10_UploadScreenshotsMessage_InitType.cpp
 // FUNCTION: 0x00720B10
 void UploadScreenshotsMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00720B30_UploadScreenshotsMessage_GetName.cpp
 // FUNCTION: 0x00720B30
 ECBase::ECString *UploadScreenshotsMessage::GetName()
 {
@@ -158,28 +145,24 @@ ECBase::ECString *UploadScreenshotsMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00720BA0_SelectNoneAllScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00720BA0
 Messages::ClassInfo *SelectNoneAllScreenshotsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00720BD0_SelectNoneAllScreenshotsMessage_Clone.cpp
 // FUNCTION: 0x00720BD0
 Messages::Message *SelectNoneAllScreenshotsMessage::Clone()
 {
     return new SelectNoneAllScreenshotsMessage(*this);
 }
 
-// From src/Messaging/0x00720C40_SelectNoneAllScreenshotsMessage_InitType.cpp
 // FUNCTION: 0x00720C40
 void SelectNoneAllScreenshotsMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00720C60_SelectNoneAllScreenshotsMessage_GetName.cpp
 // FUNCTION: 0x00720C60
 ECBase::ECString *SelectNoneAllScreenshotsMessage::GetName()
 {
@@ -296,6 +279,12 @@ GUI::GUIScreenshots::~GUIScreenshots()
 {
 }
 
+// FUNCTION: 0x007216D0 [thunk]:GUI::GUIScreenshots::`vector deleting destructor'
+
+// FUNCTION: 0x007216E0 [thunk]:GUI::GUIScreenshots::`vector deleting destructor'
+
+// FUNCTION: 0x007216F0 [thunk]:GUI::GUIScreenshots::`vector deleting destructor'
+
 // FUNCTION: 0x00721700
 inline Messages::ClassInfo *GUI::GUIScreenshots::GetClassInfo()
 {
@@ -314,6 +303,8 @@ inline void GUI::GUIScreenshots::RegisterClass()
         GUIScreenshots::RegisterMessageHandlers();
     }
 }
+
+// FUNCTION: 0x00721810 GUI::GUIScreenshots::`scalar deleting destructor'
 
 // FUNCTION: 0x007218C0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 // FUNCTION: 0x00721940 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Clear
@@ -351,7 +342,7 @@ SmartData::SmartObject *GUI::GUIScreenshots::Clone()
 void GUI::GUIScreenshots::RefreshData()
 {
     ClearLists();
-    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    ECBase::ECList<ECFileAccess::DirectoryEntry> files;
     ECFileAccess::FindFiles(ECFileAccess::Aliases::Get()->Find(L"SCREENSHOTS"), L"*.png", files, true);
     ECBase::ECString dir = ECFileAccess::Aliases::Get()->Find(L"SCREENSHOTS");
 

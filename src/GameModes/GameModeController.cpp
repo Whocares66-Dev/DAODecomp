@@ -81,7 +81,6 @@
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
 #include "Diagnostics.h"
-#include "ExitToStartMenuMessage.h"
 #include "CCObject.h"
 #include "CDataArrays.h"
 #include "World.h"
@@ -200,24 +199,12 @@ bool GameModeController::HandleMessage(const ::Messages::GameMessage &messageRef
     return handled;
 }
 
+// Folded with the GameModeGUI and GameModeCharGen ExitToStartMenuMessage handlers.
 // FUNCTION: 0x006400C0
-bool GameModeCharGen::HandleMessage(const ::ExitToStartMenuMessage &)
-{
-    g_clientExoApp->ReturnToStartMenu(0);
-    return true;
-}
-
-// identical body: the linker folds it with GameModeCharGen's handler above (0x006400C0)
 bool GameModeController::HandleMessage(const ::ShutDownToStartMenuMessage &)
 {
     g_clientExoApp->ReturnToStartMenu(0);
     return true;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool GameModeCharGen::RunsWorld()
-{
-    return 0;
 }
 
 // From src/GameModes/0x006400E0_GameModeController_HandleMessage_GUIMessage.cpp
@@ -470,6 +457,12 @@ Messages::ClassInfo *GameModeController::GetClassInfo()
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x00640C30 [thunk]:GameModeController::`vector deleting destructor'
+
+// FUNCTION: 0x00640C40 [thunk]:GameModeController::`vector deleting destructor'
+
+// FUNCTION: 0x00640C50 [thunk]:GameModeController::`vector deleting destructor'
+
 // From src/GameModes/0x00640C60_GameModeController_TakeRequest.cpp
 // FUNCTION: 0x00640C60
 bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fromQueue)
@@ -532,6 +525,8 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
 fail:
     return false;
 }
+
+// FUNCTION: 0x00640E40 GameModeController::`scalar deleting destructor'
 
 // FUNCTION: 0x00640FF0 ECBase::ECDynArray<GameModeRequest>::ECDynArray
 // FUNCTION: 0x00641050

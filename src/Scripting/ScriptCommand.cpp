@@ -8582,7 +8582,7 @@ int ScriptCommand::BEGINSLIDESHOW(int, int)
     name = (&name)->Left(name.find(0x2e, 0));
     GameModeData *dlg = GameModeDialogData::Create(0xffffffff, 0xffffffff, &name, 1);
     if (dlg != 0)
-        g_clientExoApp->gameModeController->SetGameMode(4, 1, dlg);
+        g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_DIALOG, 1, dlg);
     return 0;
 }
 
@@ -8826,7 +8826,7 @@ int ScriptCommand::ENABLEWEAPONTRAIL(int, int)
 int ScriptCommand::GETGAMEMODE(int, int)
 {
     int mode = g_clientExoApp->gameModeController->GetGameMode();
-    if (mode == 6)
+    if (mode == ScriptConst::GM_FLYCAM)
         mode = g_clientExoApp->gameModeController->previousMode;
     int r = g_pVirtualMachine->StackPushInteger(mode);
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
@@ -9092,7 +9092,7 @@ int ScriptCommand::PLAYMOVIE(int, int)
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return Scripting::VMError::StackUnderflow;
     GameModeController *ctl = g_clientExoApp->gameModeController;
-    GameModeMovie *movie = static_cast<GameModeMovie *>(ctl->modes[10]);
+    GameModeMovie *movie = static_cast<GameModeMovie *>(ctl->modes[ScriptConst::GM_MOVIE]);
     movie->PlayMovie(&ECBase::ECString(name));
     return 0;
 }
@@ -9939,7 +9939,7 @@ int ScriptCommand::SHOWDEATHSCREEN(int, int)
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
         return Scripting::VMError::StackUnderflow;
     g_clientExoApp->GetParty()->ForScript_ShowDeathScreen(a == 1);
-    g_clientExoApp->gameModeController->SetGameMode(2, 0, 0);
+    g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_DEAD, 0, 0);
     return 0;
 }
 
@@ -9956,7 +9956,8 @@ int ScriptCommand::SETDEATHHINT(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
             return Scripting::VMError::StackUnderflow;
     }
-    GUI::GUIDeath *death = static_cast<GUI::GUIDeath *>(g_clientExoApp->guiSystem->Scene(0x13));
+    GUI::GUIDeath *death =
+        static_cast<GUI::GUIDeath *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_DEATH_SCREEN));
     if (death != 0)
     {
         GdaStore *store = g_rules->gdaStore;
@@ -9984,7 +9985,8 @@ int ScriptCommand::SETLOADHINT(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
             return Scripting::VMError::StackUnderflow;
     }
-    GUI::GUILoading *backend = static_cast<GUI::GUILoading *>(g_clientExoApp->guiSystem->Scene(0xe));
+    GUI::GUILoading *backend =
+        static_cast<GUI::GUILoading *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOADING));
     if (backend == 0)
         return 0;
     GdaStore *store = g_rules->gdaStore;
@@ -10608,7 +10610,8 @@ int ScriptCommand::PLAYSOUNDSET(int, int argc)
     CCCreature *creature = g_clientExoApp->GetCreatureById(objId);
     if (creature != 0)
     {
-        GUI::GUIInventory *h = static_cast<GUI::GUIInventory *>(g_clientExoApp->guiSystem->Scene(8));
+        GUI::GUIInventory *h =
+            static_cast<GUI::GUIInventory *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_INVENTORY));
         if (h != 0 && h->shown != 0)
         {
             GUI::GUIPaperdoll *in = h->paperdoll;
@@ -10891,7 +10894,8 @@ int ScriptCommand::ADDGENERALSCOREBOARDENTRY(int, int)
     IGUISystem *gs = g_clientExoApp->guiSystem;
     if (gs != 0)
     {
-        GUI::GUIGeneralScoreboard *sb = static_cast<GUI::GUIGeneralScoreboard *>(gs->Scene(0x18));
+        GUI::GUIGeneralScoreboard *sb =
+            static_cast<GUI::GUIGeneralScoreboard *>(gs->Scene(ScriptConst::GUI_GENERAL_SCOREBOARD));
         if (sb != 0)
             sb->ForScript_AddGeneralScoreboardEntry(name, v[3], v[1], v[0], v[2] != 0, v[4] != 0);
     }
@@ -10916,7 +10920,8 @@ int ScriptCommand::SETCHAMPIONSHIPSCOREBOARDENTRY(int, int)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUIChampionshipScoreboard *sb = static_cast<GUI::GUIChampionshipScoreboard *>(gui->Scene(0x19));
+        GUI::GUIChampionshipScoreboard *sb =
+            static_cast<GUI::GUIChampionshipScoreboard *>(gui->Scene(ScriptConst::GUI_CHAMPIONSHIP_SCOREBOARD));
         if (sb != 0)
         {
             sb->ForScript_SetChampionshipScoreboardEntry(id, s, a != 0, b != 0);
@@ -10943,7 +10948,8 @@ int ScriptCommand::SETTOURNAMENTSCOREBOARDENTRY(int, int)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUITournamentScoreboard *sb = static_cast<GUI::GUITournamentScoreboard *>(gui->Scene(0x1a));
+        GUI::GUITournamentScoreboard *sb =
+            static_cast<GUI::GUITournamentScoreboard *>(gui->Scene(ScriptConst::GUI_TOURNAMENT_SCOREBOARD));
         if (sb != 0)
         {
             sb->ForScript_SetTournamentScoreboardEntry(id, s, a != 0, b != 0);
@@ -11152,7 +11158,8 @@ int ScriptCommand::SETGAMECOMPLETIONPERCENTAGE(int, int)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUICharacterRecord *rec = static_cast<GUI::GUICharacterRecord *>(gui->Scene(0));
+        GUI::GUICharacterRecord *rec =
+            static_cast<GUI::GUICharacterRecord *>(gui->Scene(ScriptConst::GUI_CHARACTER_RECORD));
         if (rec != 0)
             rec->ForScript_SetGameCompletionPercentage(v);
     }
@@ -13880,7 +13887,8 @@ int ScriptCommand::SHOWSTARTMENU(int, int argc)
             IGUISystem *gs = g_clientExoApp->guiSystem;
             if (gs != 0)
             {
-                GUI::GUICharacterRecord *o = static_cast<GUI::GUICharacterRecord *>(gs->Scene(0));
+                GUI::GUICharacterRecord *o =
+                    static_cast<GUI::GUICharacterRecord *>(gs->Scene(ScriptConst::GUI_CHARACTER_RECORD));
                 if (o != 0)
                 {
                     double f = o->attr.Get();
@@ -14230,19 +14238,19 @@ int ScriptCommand::GETTACTICCOMMANDPARAM(int, int)
 // FUNCTION: 0x0066B0E0
 int ScriptCommand::STARTCHARGEN(int, int)
 {
-    int obj = -1;
+    int creatureId = -1;
     int mode = 0;
-    int show = 0;
-    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+    int enableImport = 0;
+    if (g_pVirtualMachine->StackPopObject(&creatureId) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&show) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&enableImport) == 0)
         return Scripting::VMError::StackUnderflow;
     if (mode != 0 || (GetEclipseGame()->f250 == 0 && !g_ClientOptions->debugOptions.skipCharGen.Get() &&
                       GetEclipseGame()->f251 == 0))
     {
-        CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
+        CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
         if (creature != 0)
         {
             CCCreatureStats *stats = creature->stats.Get();
@@ -14250,12 +14258,12 @@ int ScriptCommand::STARTCHARGEN(int, int)
             {
                 if (stats->GetAutoLevelUp() != 0)
                 {
-                    AutoLevelUpMessage msg(obj);
+                    AutoLevelUpMessage msg(creatureId);
                     {
                         ECBase::ECString name("GUILevelUp");
                         Messages::Send(&msg, SmartData::TokenManager::Get()->GetObjectByName(&name));
                     }
-                    if (obj == g_clientExoApp->GetParty()->GetHero())
+                    if (creatureId == g_clientExoApp->GetParty()->GetHero())
                     {
                         ECBase::ECString value("1");
                         GetEclipseGame()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, value, 0);
@@ -14275,20 +14283,21 @@ int ScriptCommand::STARTCHARGEN(int, int)
             {
                 GUI::GUICharGenBase *scene = 0;
                 if (mode == 0)
-                    scene = static_cast<GUI::GUICharGen *>(gui->Scene(1));
+                    scene = static_cast<GUI::GUICharGen *>(gui->Scene(ScriptConst::GUI_CHAR_GEN));
                 else if (mode == 1)
-                    scene = static_cast<GUI::GUILevelUp *>(gui->Scene(0x2e));
+                    scene = static_cast<GUI::GUILevelUp *>(gui->Scene(ScriptConst::GUI_LEVEL_UP));
                 if (scene != 0)
                 {
-                    scene->field0xC0 = obj;
+                    scene->creatureId = creatureId;
                     if (mode == 0)
-                        static_cast<GUI::GUICharGen *>(scene)->attrC8.Set(show != 0);
+                        static_cast<GUI::GUICharGen *>(scene)->importEnabled.Set(enableImport != 0);
                 }
             }
-            GameModeCharGen *charGen = static_cast<GameModeCharGen *>(g_clientExoApp->gameModeController->modes[11]);
+            GameModeCharGen *charGen =
+                static_cast<GameModeCharGen *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_CHARGEN]);
             if (charGen != 0)
                 charGen->levelUp = mode == 1;
-            g_clientExoApp->gameModeController->SetGameMode(0xb, 0, 0);
+            g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_CHARGEN, 0, 0);
         }
     }
     return 0;
@@ -15252,7 +15261,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                 GameModeCutsceneData *cd = GameModeCutsceneData::Create(&copy);
                 if (cd != 0)
                 {
-                    g_clientExoApp->gameModeController->SetGameMode(5, 1, cd);
+                    g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_CUTSCENE, 1, cd);
                     unsigned int n = arrays[0]->Size();
                     ScriptArray::StringArray *strs = arrays[0]->GetStringVector();
                     ScriptArray::ObjectArray *objs = arrays[1]->GetObjectVector();

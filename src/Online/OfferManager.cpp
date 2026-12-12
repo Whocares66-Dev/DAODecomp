@@ -305,12 +305,12 @@ Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBas
              const ECBase::ECString &p5, const ECBase::ECString &p6, const ECBase::ECString &p7,
              const ECBase::ECString &p8, const ECBase::ECString &p9, const ECBase::ECString &p10,
              const ECBase::ECString &p11, const ECBase::ECString &p12, const ECBase::ECString &p13,
-             const ECBase::ECString &p14, unsigned char p15, unsigned char p16, unsigned char p17)
+             const ECBase::ECString &p14, bool bioWare, bool emailUsed, unsigned char p17)
     : contentId(p1), version(p2), downloadUrl(p3), key(p5), image(p6), title(p7), rating(p8), publisher(p9),
       releaseDate(p10), description(p11), grantDate(p12), size(p13), gameVersion(p14)
 {
-    isBioWare = p15;
-    emailUsedForRequest = p16;
+    isBioWare = bioWare;
+    emailUsedForRequest = emailUsed;
     flag172 = p17;
     isOlderThanADay = 0;
     moduleId = p4->WideToLong();
@@ -1689,6 +1689,17 @@ ECBase::ECString DAT_00c2b0a8(L"paperdoll");
 // FUNCTION: 0x00ACE9C0 `dynamic initializer for 'DAT_00c2b08c''
 // FUNCTION: 0x00AD5610 `dynamic atexit destructor for 'DAT_00c2b08c''
 ECBase::ECString DAT_00c2b08c(L"player");
+
+// FUNCTION: 0x00ACEA00 `dynamic initializer for 'ECBase::ECDynArray<Offer>::s_default''
+// FUNCTION: 0x00ACEA20 `dynamic initializer for 'ECBase::ECDynArray<OfferTag>::s_default''
+// FUNCTION: 0x00ACEA60 `dynamic initializer for 'ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::s_default''
+// FUNCTION: 0x00ACEA90 `dynamic initializer for 'ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::s_default''
+// FUNCTION: 0x00ACEAC0 `dynamic initializer for 'ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::s_default''
+// FUNCTION: 0x00AD5620 `dynamic atexit destructor for 'ECBase::ECDynArray<OfferTag>::s_default''
+// FUNCTION: 0x00AD5630 `dynamic atexit destructor for 'ECBase::ECDynArray<Offer>::s_default''
+// FUNCTION: 0x00AD5650 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::s_default''
+// FUNCTION: 0x00AD5660 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::s_default''
+// FUNCTION: 0x00AD5670 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::s_default''
 
 // From src/Online/0x004A3CC0_OfferManager_SnapshotAddInItems.cpp
 // FUNCTION: 0x004A3CC0

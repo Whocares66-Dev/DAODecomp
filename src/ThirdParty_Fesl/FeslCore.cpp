@@ -580,11 +580,6 @@ extern Fesl::LegacyCommand DAT_00BF19E4;
 
 using Fesl::TxnPacket;
 
-typedef TransactorImpl::Transactions::base_type TransactionVector;
-
-typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
-    TransactionVectorBase;
-
 static inline void ClearPendingTransaction(Fesl::PendingTransaction *p)
 {
     p->state = 0;
@@ -747,8 +742,6 @@ namespace Fesl
 
 // FUNCTION: 0x0041CC30 Fesl::ManagerBase::`scalar deleting destructor'
 
-#pragma inline_depth()
-
 // FUNCTION: 0x0041CC50 Fesl::TitleParameters::`scalar deleting destructor'
 
 namespace Fesl
@@ -841,8 +834,7 @@ void FUN_0041CDE0(void *p, int)
     free(p);
 }
 
-// FUNCTION: 0x0041CDF0
-void *FESL::Alloc(unsigned size, int, int)
+static inline void *FeslAllocImpl(unsigned size)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -851,8 +843,7 @@ void *FESL::Alloc(unsigned size, int, int)
     return malloc(size);
 }
 
-// FUNCTION: 0x0041CE30
-void FESL::Free(void *p, unsigned int, ...)
+static inline void FeslFreeImpl(void *p)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -862,13 +853,16 @@ void FESL::Free(void *p, unsigned int, ...)
         free(p);
 }
 
-static inline void *FeslAllocImpl(unsigned size)
+// FUNCTION: 0x0041CDF0
+void *FESL::Alloc(unsigned size, int, int)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        return DAT_00C1D9E0->vf07_Allocate(size, 0);
-    return malloc(size);
+    return FeslAllocImpl(size);
+}
+
+// FUNCTION: 0x0041CE30
+void FESL::Free(void *p, unsigned int, ...)
+{
+    FeslFreeImpl(p);
 }
 
 // EASTL's allocator (EASTLAllocatorType, every FESL container's) under EASTL_USER_DEFINED_ALLOCATOR: FESL defines its
@@ -889,12 +883,7 @@ void *eastl::allocator::allocate(size_t n, int)
 // FUNCTION: 0x0041CEC0
 void eastl::allocator::deallocate(void *p, size_t)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        DAT_00C1D9E0->vf08_Free(p, 0);
-    else
-        free(p);
+    FeslFreeImpl(p);
 }
 
 // FUNCTION: 0x0041CF00 Fesl::FeslDate::`scalar deleting destructor'
@@ -1695,11 +1684,7 @@ void *eastl::allocator::allocate(size_t size, size_t alignment, size_t offset, i
 // FUNCTION: 0x0041E210
 void *FUN_0041E210(size_t size)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        return DAT_00C1D9E0->vf07_Allocate(size, 0);
-    return malloc(size);
+    return FeslAllocImpl(size);
 }
 
 // FUNCTION: 0x0041E250
@@ -4561,12 +4546,7 @@ void Fesl::FeslDateTime::SetToNow()
 
 void Fesl::DebugImpl::operator delete(void *p)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        DAT_00C1D9E0->vf08_Free(p, 0);
-    else
-        free(p);
+    FeslFreeImpl(p);
 }
 
 // FUNCTION: 0x00422BF0
@@ -7223,7 +7203,6 @@ void Fesl::HandlerMap::FUN_004259F0(unsigned size)
 }
 
 // FUNCTION: 0x00425AB0 eastl::basic_string<char,eastl::allocator>::append(const char *,const char *)
-template eastl::string &eastl::string::append(const char *begin, const char *finish);
 
 namespace Fesl
 {
@@ -8406,8 +8385,6 @@ Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub)
                                 : malloc(sizeof(Fesl::HostResolverImpl));
     return memory ? new (memory) Fesl::HostResolverImpl(hub) : 0;
 }
-
-template void TransactionVectorBase::DoFree(Fesl::PendingTransaction *, TransactionVectorBase::size_type);
 
 // FUNCTION: 0x00428460
 TransactorImpl *Fesl::AccountService::vf00()
@@ -10438,9 +10415,8 @@ void Fesl::StateMachine::EnterState(unsigned key, const void *arg)
         activeHandler = 0;
     }
     unsigned saved = key;
-    HandlerMap *map = &table;
-    HandlerMap::Iterator result = map->Find(saved);
-    ConnectionStateHandler *handler = result == map->end() ? 0 : static_cast<ConnectionStateHandler *>(result->second);
+    HandlerMap::Iterator result = table.Find(saved);
+    ConnectionStateHandler *handler = result == table.end() ? 0 : static_cast<ConnectionStateHandler *>(result->second);
     activeHandler = handler;
     if (handler)
         handler->OnActivate(arg);
@@ -11259,39 +11235,32 @@ void TransactorImpl::CancelByOwner(const void *owner)
     }
 }
 
-static inline const float &MaxFloat(const float &a, const float &b)
-{
-    return a < b ? b : a;
-}
-
 // FUNCTION: 0x0042E400
-void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsigned int count, unsigned int a,
-                                                          unsigned int b)
+eastl::pair<bool, uint32_t> eastl::prime_rehash_policy::GetRehashRequired(uint32_t count, uint32_t entries,
+                                                                          uint32_t added) const
 {
-    Result *__restrict out = result;
-    const unsigned int total = b + a;
-    if (total > threshold)
+    if (entries + added > mnNextResize)
     {
         if (count == 1)
             count = 0;
 
-        float needed = total / loadFactor;
+        float needed = (entries + added) / mfMaxLoadFactor;
 
-        if (needed > count)
+        if (needed > static_cast<float>(count))
         {
-            needed = MaxFloat(needed, count * growthFactor);
-            unsigned int selected =
-                *eastl::lower_bound(DAT_00AE12A0, DAT_00AE12A0 + 256, static_cast<unsigned int>(needed));
-            threshold = static_cast<unsigned int>(ceil(selected * loadFactor));
-            out->count = selected;
-            out->changed = true;
-            return;
+            needed = eastl::max_alt(needed, mfGrowthFactor * count);
+            const uint32_t selected =
+                *eastl::lower_bound(DAT_00AE12A0, DAT_00AE12A0 + 256, static_cast<uint32_t>(needed));
+            mnNextResize = static_cast<uint32_t>(ceil(selected * mfMaxLoadFactor));
+            return eastl::pair<bool, uint32_t>(true, selected);
         }
-
-        threshold = static_cast<unsigned int>(ceil(count * loadFactor));
+        else
+        {
+            mnNextResize = static_cast<uint32_t>(ceil(count * mfMaxLoadFactor));
+            return eastl::pair<bool, uint32_t>(false, 0u);
+        }
     }
-    out->count = 0;
-    out->changed = false;
+    return eastl::pair<bool, uint32_t>(false, 0u);
 }
 
 // FUNCTION: 0x0042E5A0 eastl::rbtree<int,eastl::pair<int const,ServiceHubImpl::Registration>,eastl::less<int>,eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<int const,ServiceHubImpl::Registration> >,1,1>::DoNukeSubtree
@@ -11306,27 +11275,25 @@ Fesl::HandlerMap::InsertResult Fesl::HandlerMap::Insert(const HandlerEntry &valu
     while (node)
     {
         if (key == node->mValue.first)
-            return InsertResult(node, slot, false);
+            return InsertResult(Iterator(node, slot), false);
         node = node->mpNext;
     }
-    GrowthPolicy::Result resize;
-    growth.CalculateBucketCount(&resize, bucketCount, count, 1);
+    const eastl::pair<bool, uint32_t> resize = growth.GetRehashRequired(bucketCount, count, 1);
     node = FUN_00425990(value);
-    if (resize.changed)
+    if (resize.first)
     {
-        bucket = key % resize.count;
-        FUN_004259F0(resize.count);
+        bucket = key % resize.second;
+        FUN_004259F0(resize.second);
     }
     node->mpNext = buckets[bucket];
     buckets[bucket] = node;
     ++count;
-    return InsertResult(node, &buckets[bucket], true);
+    return InsertResult(Iterator(node, &buckets[bucket]), true);
 }
 
 // FUNCTION: 0x0042E6E0 eastl::basic_string<char,eastl::fixed_vector_allocator<1,256,1,0,1,eastl::allocator> >::append(const char *,const char *)
 
 // FUNCTION: 0x0042E7F0 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::DoDestroyValues
-template void TransactionVector::DoDestroyValues(Fesl::PendingTransaction *, Fesl::PendingTransaction *);
 
 // FUNCTION: 0x0042E8D0
 void Fesl::AccountService::vf3C(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag,
@@ -11400,20 +11367,14 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
     }
 }
 
-static inline void RegisterSystemCommand(TransactorImpl *p, const Fesl::LegacyCommand *cmd,
-                                                void(__cdecl *cb)(void *, void *), void *ctx)
-{
-    p->RegisterCommandHandler(cmd, cb, ctx);
-}
-
 // FUNCTION: 0x0042EB10
 void Fesl::SystemService::RegisterHandlers()
 {
     TransactorImpl *p = vf00();
     p->stateNotifier->AddListener(this, 0);
-    RegisterSystemCommand(p, &g_fsysCmdPing, FUN_00427480, this);
-    RegisterSystemCommand(p, &g_fsysCmdGoodbye, FUN_00427490, this);
-    RegisterSystemCommand(p, &g_fsysCmdMemCheck, FUN_0042C2C0, this);
+    p->RegisterCommandHandler(&g_fsysCmdPing, FUN_00427480, this);
+    p->RegisterCommandHandler(&g_fsysCmdGoodbye, FUN_00427490, this);
+    p->RegisterCommandHandler(&g_fsysCmdMemCheck, FUN_0042C2C0, this);
 }
 
 // Scalar deleting destructor emitted for the callback dispatcher.
@@ -11481,7 +11442,7 @@ Fesl::StateMachine::StateMachine()
     table.bucketCount = 1;
     table.buckets = DAT_00BF149C;
     table.count = 0;
-    table.growth.threshold = 0;
+    table.growth.mnNextResize = 0;
     activeHandler = 0;
     unk28 = -1;
 }
@@ -11815,8 +11776,6 @@ Fesl::PendingTransaction *TransactorImpl::FUN_0042FC80()
 }
 
 // FUNCTION: 0x0042FD90 eastl::vector<int,eastl::fixed_vector_allocator<4,32,4,0,1,eastl::allocator> >::DoInsertValue
-
-#pragma pointers_to_members(full_generality, multiple_inheritance)
 
 // FUNCTION: 0x0042FE80
 ServiceHubImpl::ServiceHubImpl()
@@ -12180,9 +12139,6 @@ ServiceHubImpl *FUN_00430B10()
     }
     return DAT_00C1D9E4;
 }
-
-typedef ServiceHubImpl::Registrations::base_type::base_type RegistrationTree;
-template __forceinline RegistrationTree::iterator RegistrationTree::find(const int &);
 
 // Collect the matching keys before erasing their registrations from the tree.
 // FUNCTION: 0x00430B70

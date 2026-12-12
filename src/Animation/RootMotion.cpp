@@ -1,8 +1,6 @@
 #include "PCH/AnimationPCH.h"
 #include "RootMotion.h"
 
-extern const float DAT_00B59720;
-
 // Update 0x00A65ED0 loads position before targetPosition (two movaps): the
 // arguments are evaluated right to left into the by-value parameters, and
 // reading them through pointer locals keeps that order (read directly, or

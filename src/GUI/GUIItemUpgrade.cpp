@@ -12,6 +12,14 @@ GUI::GUIItemUpgrade::~GUIItemUpgrade()
 {
 }
 
+// FUNCTION: 0x00730230 [thunk]:GUI::GUIItemUpgrade::`vector deleting destructor'
+
+// FUNCTION: 0x00730240 [thunk]:GUI::GUIItemUpgrade::`vector deleting destructor'
+
+// FUNCTION: 0x00730250 [thunk]:GUI::GUIItemUpgrade::`vector deleting destructor'
+
+// FUNCTION: 0x00730260 GUI::GUIItemUpgrade::`scalar deleting destructor'
+
 // FUNCTION: 0x00730280
 void GUI::GUIItemUpgrade::OnShow()
 {

@@ -38,7 +38,6 @@
 #include "Renderer/RenderContext.h"
 #include "Renderer/Renderer.h"
 #include "Renderer/EclipseUmbraCommander.h"
-namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class ICamera; }
 
 

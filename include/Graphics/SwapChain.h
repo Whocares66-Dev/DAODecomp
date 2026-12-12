@@ -1,11 +1,7 @@
 #pragma once
 #include <windows.h>
 #include "Graphics/Rect.h"
-
-namespace ECFileAccess
-{
-class ImageTextInfo;
-}
+#include "ECFileAccess/ImageTextInfoFwd.h"
 
 namespace Graphics
 {

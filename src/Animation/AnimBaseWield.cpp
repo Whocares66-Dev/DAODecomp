@@ -529,7 +529,7 @@ AnimBaseWield::~AnimBaseWield()
 // FUNCTION: 0x00A672D0 AnimBaseWield::`scalar deleting destructor'
 
 // FUNCTION: 0x00A672F0
-bool AnimBaseWield::LoadWeapon(ECBase::ECString *name, unsigned char slot, int a, int b, int c)
+bool AnimBaseWield::LoadWeapon(const ECBase::ECString *name, unsigned char slot, int a, int b, int c)
 {
     bool loaded;
     unsigned char idx = (unsigned char)(slot - 3);

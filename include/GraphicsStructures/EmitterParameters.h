@@ -38,7 +38,7 @@ class EmitterParameters
     float movementSpreadX;                // +0x44
     float movementSpreadY;                // +0x48
     float invMovementSpreadUpdateDelay;   // +0x4C
-    Math::Vector4f v50;                   // +0x50
+    Math::Vector4f targetPosition;        // +0x50, target node world translation (0x00542440)
     float targetAttraction;               // +0x60
     float targetRadius;                   // +0x64
     float spawnAccumulator;               // +0x68 time/distance not yet spent on births (ObjectNodeEmitter update)
@@ -66,7 +66,7 @@ class EmitterParameters
     float dynamicFriction; // +0xB4
     float unkB8;           // +0xB8
     float unkBC;           // +0xBC
-    Math::Vector4f vC0;    // +0xC0
-    Math::Vector4f vD0;    // +0xD0
+    Math::Vector4f defaultTangent; // +0xC0, blueprint roll axis (0x0053EEB0)
+    Math::Vector4f defaultNormal;  // +0xD0, blueprint up axis (0x0053EEB0)
 };
 } // namespace GraphicsStructures

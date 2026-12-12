@@ -779,6 +779,8 @@ void MeleeRing::Clear()
     }
 }
 
+// FUNCTION: 0x007CBEB0 std::_Insertion_sort<std::pair<unsigned int,float>*,LodLess>
+
 // From src/Game/0x007CBF30_MeleeRing_MeleeRing.cpp
 // FUNCTION: 0x007CBF30
 MeleeRing::MeleeRing()
@@ -831,6 +833,8 @@ void MeleeRings::ReleaseClaim(unsigned int id)
         Slot(i)->ReleaseClaim(id);
     }
 }
+
+// FUNCTION: 0x007CC0B0 std::_Sort<std::pair<unsigned int,float>*,int,LodLess>
 
 // FUNCTION: 0x007CC1A0
 MeleeRing *MeleeRings::NearestUsableRing(const Math::Vector4f *param_1)

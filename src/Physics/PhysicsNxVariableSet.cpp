@@ -10,6 +10,7 @@
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/PhysicsNxClothVariableSet.h"
+#include "Physics/PhysicsUserRecord.h"
 
 // From src/Physics/0x00838700_Physics_PhysicsNxClothVariableSet_Apply.cpp
 // FUNCTION: 0x00838700
@@ -77,9 +78,6 @@ extern bool g_physicsReportErrors;
 
 namespace Physics
 {
-
-IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
-
 template <class T> bool PhysicsNxActorVariableSet<T>::IsActorVariableSet()
 {
     return true;

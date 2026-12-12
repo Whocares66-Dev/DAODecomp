@@ -15,8 +15,6 @@
 #include "ScriptDialogResultMessage.h"
 #include "SmartData/TokenManager.h"
 
-extern CClientExoApp *g_clientExoApp;
-
 Messages::ClassInfo ScriptDialogResultMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUIPopupLayer::s_classInfo = {-1, 0};
@@ -122,6 +120,12 @@ GUI::GUIPopupLayer::~GUIPopupLayer()
 {
 }
 
+// FUNCTION: 0x007095E0 [thunk]:GUI::GUIPopupLayer::`vector deleting destructor'
+
+// FUNCTION: 0x007095F0 [thunk]:GUI::GUIPopupLayer::`vector deleting destructor'
+
+// FUNCTION: 0x00709600 [thunk]:GUI::GUIPopupLayer::`vector deleting destructor'
+
 // FUNCTION: 0x00709610
 inline Messages::ClassInfo *GUI::GUIPopupLayer::GetClassInfo()
 {
@@ -172,13 +176,15 @@ bool GUI::GUIPopupLayer::HandleMessage(const ScriptDialogResultMessage &message)
     return result;
 }
 
+// FUNCTION: 0x00709A00 MessageRegistry::RegisterHandler<GUI::GUIPopupLayer,ScriptDialogResultMessage,{GUI::GUIPopupLayer::HandleMessage,0}>
+
 // FUNCTION: 0x00709A80
 SmartData::SmartObject *GUI::GUIPopupLayer::Clone()
 {
     return new GUIPopupLayer(*this);
 }
 
-// FUNCTION: 0x00709A00 MessageRegistry::RegisterHandler<GUI::GUIPopupLayer,ScriptDialogResultMessage,{GUI::GUIPopupLayer::HandleMessage,0}>
+// FUNCTION: 0x00709AF0 GUI::GUIPopupLayer::`scalar deleting destructor'
 
 // FUNCTION: 0x00709B10
 void GUI::GUIPopupLayer::RegisterMessageHandlers()

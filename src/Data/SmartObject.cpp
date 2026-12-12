@@ -19,6 +19,9 @@ SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, EC
 {
 }
 
+// FUNCTION: 0x005C5B00 [thunk]:SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+// FUNCTION: 0x005C5B10 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
 // From src/Data/0x005C5B30_SmartData_SmartObject_SmartObject.cpp
 // FUNCTION: 0x005C5B30
 SmartData::SmartObject::~SmartObject()
@@ -29,6 +32,11 @@ SmartData::SmartObject::~SmartObject()
         TokenManager::Get()->ClearObject(hash);
     }
 }
+
+// FUNCTION: 0x005C5BD0 [thunk]:SmartData::SmartObject::`vector deleting destructor'
+// FUNCTION: 0x005C5BE0 [thunk]:SmartData::SmartObject::`vector deleting destructor'
+// FUNCTION: 0x005C5BF0 [thunk]:SmartData::SmartObject::`vector deleting destructor'
+// FUNCTION: 0x005C5C00 SmartData::SmartObject::`scalar deleting destructor'
 
 // FUNCTION: 0x005C5C20
 SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,

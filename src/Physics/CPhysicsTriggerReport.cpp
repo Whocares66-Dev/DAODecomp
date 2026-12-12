@@ -6,16 +6,7 @@
 #include "CCPlaceable.h"
 #include "CCObject.h"
 #include "CClientExoApp.h"
-
-class NxActor;
-
-namespace Physics
-{
-unsigned int __cdecl GetActorObjectId(NxActor *actor);
-
-CCObject *__cdecl GetControllerUser(NxActor *actor);
-
-} // namespace Physics
+#include "Physics/PhysicsUserRecord.h"
 
 // From src/Physics/0x007E96B0_CPhysicsTriggerReport_OnTrigger.cpp
 // FUNCTION: 0x007E96B0

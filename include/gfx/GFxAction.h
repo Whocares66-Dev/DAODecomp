@@ -8,7 +8,7 @@
 #include "gfx/GFxObject.h"
 #include "gfx/GFxFunction.h"
 #include "gfx/GASLazyClassFactory.h"
-#include "gfx/GASUnknown_00934B50.h"
+#include "gfx/GASTryBlock.h"
 
 #if !defined(GFC_OS_SYMBIAN) && !defined(GFC_CC_RENESAS) && !defined(GFC_OS_PS2)
 #include <wchar.h>
@@ -414,7 +414,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     typedef GTL::ghash<const void *, RecursionDescr, GTL::gidentity_hash<const void *> > RecursionGuardHash;
 
     GTL::garray<RecursionGuardHash> RecursionGuards;
-    GTL::garray<GASUnknown_00934B50> unkB4;
+    GTL::garray<GASTryBlock> TryBlocks; // +0xB4
     GASValue Exception;
     int ExecDepth;
     char InFinally;
@@ -553,7 +553,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     bool GetMember(GASObjectInterface *pobj, const GASString &name, GASValue *pval); // 0x009382C0
     bool GetMember(GASObjectInterface *pobj, const GASValue &name, GASValue *pval);  // 0x00938450
     void UnwindTryBlocks(UInt pc, int *ptryBlocksCount);                             // 0x00936110
-    void PushTryBlock(const GASUnknown_00934B50 &block);                             // 0x00936C90
+    void PushTryBlock(const GASTryBlock &block);                                     // 0x00936C90
 
     bool GetVariable(const GASString &varname, GASValue *presult,
                      const GTL::garray<GASWithStackEntry> *pwithStack = NULL, GFxASCharacter **ppnewTarget = 0,
@@ -592,7 +592,7 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
 
     GASLocalFrame *GetTopLocalFrame(int off = 0) const; // 0x00933850
     GASLocalFrame *CreateNewLocalFrame();               // 0x00939360
-    GASUnknown_00934B50 PopTryBlock();                  // 0x00936190
+    GASTryBlock PopTryBlock();                          // 0x00936190
     int CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int *ptryBlocksCount, GASValue *retval,
                         const GTL::garray<GASWithStackEntry> &initialWithStack,
                         GASActionBuffer::ExecuteType execType); // 0x00942E40
@@ -856,9 +856,6 @@ static inline int snprintf(char *out, int n, const char *fmt, ...)
 }
 #endif
 
+void EmptyNativeConstructor(const GASFnCall &);
+
 #endif
-
-// Free functions defined in GFxAction.cpp, declared here once for all users.
-class GASFnCall;
-
-void EmptyNativeConstructor(const ::GASFnCall &);

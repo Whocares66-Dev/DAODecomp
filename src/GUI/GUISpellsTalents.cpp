@@ -19,11 +19,19 @@ GUI::GUISpellsTalents::~GUISpellsTalents()
 {
 }
 
+// FUNCTION: 0x0072FE50 [thunk]:GUI::GUISpellsTalents::`vector deleting destructor'
+
+// FUNCTION: 0x0072FE60 [thunk]:GUI::GUISpellsTalents::`vector deleting destructor'
+
+// FUNCTION: 0x0072FE70 [thunk]:GUI::GUISpellsTalents::`vector deleting destructor'
+
 // FUNCTION: 0x0072FE80
 Messages::ClassInfo *GUI::GUISpellsTalents::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x0072FEB0 GUI::GUISpellsTalents::`scalar deleting destructor'
 
 // FUNCTION: 0x0072FED0
 void GUI::GUISpellsTalents::RegisterClass()

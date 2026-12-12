@@ -6,7 +6,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/ISceneInstance.h"
-#include "Graphics/ISceneSubManager.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
@@ -57,17 +56,16 @@ template void ECBase::ECDynArray<Physics::Contact>::Clear(bool);
 // FUNCTION: 0x0046DCB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::RemoveValueUnordered
 
 // FUNCTION: 0x0046DD80
-Renderer::EmitterManager::EmitterManager(void *owner)
-    : Graphics::ISceneSubManager(2, owner), contacts(0), splatEmitters(0)
+Renderer::EmitterManager::EmitterManager(Graphics::ISceneInstance *scene)
+    : Graphics::ISceneSubManager(2, scene), contacts(0), splatEmitters(0)
 {
     lockSplatBuffers = true;
 }
 
 // FUNCTION: 0x0046DE10
-void Renderer::EmitterManager::AddObject(void *object)
+void Renderer::EmitterManager::AddObject(Graphics::IBaseObject *object)
 {
-    Graphics::IBaseObject *base = static_cast<Graphics::IBaseObject *>(object);
-    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(base);
+    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(object);
     for (GraphicsStructures::ObjectNodeEmitter **it = owner->emitters.Begin(); it != owner->emitters.End(); ++it)
     {
         (*it)->emitterManager = this;
@@ -78,10 +76,9 @@ void Renderer::EmitterManager::AddObject(void *object)
 }
 
 // FUNCTION: 0x0046DF50
-void Renderer::EmitterManager::RemoveObject(void *object)
+void Renderer::EmitterManager::RemoveObject(Graphics::IBaseObject *object)
 {
-    Graphics::IBaseObject *base = static_cast<Graphics::IBaseObject *>(object);
-    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(base);
+    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(object);
     for (GraphicsStructures::ObjectNodeEmitter **it = owner->emitters.Begin(); it != owner->emitters.End(); ++it)
     {
         (*it)->emitterManager = 0;
@@ -92,7 +89,7 @@ void Renderer::EmitterManager::RemoveObject(void *object)
 }
 
 // FUNCTION: 0x0046E040
-void Renderer::EmitterManager::BeginUpdate(Graphics::ISceneInstance *scene, void *unused)
+void Renderer::EmitterManager::BeginUpdate(Graphics::ISceneInstance *scene, ICameraInternal *)
 {
     if (s_updateEnabled)
     {
@@ -145,8 +142,8 @@ void Renderer::EmitterManager::BeginUpdate(Graphics::ISceneInstance *scene, void
 
 int Renderer::EmitterManager::s_updateEnabled = 1;
 
-// the exe folds this body with Graphics::ISceneSubManager::OnObjectEvent (0x00810D30)
-void Renderer::EmitterManager::OnObjectEvent(void *object, int kind)
+// All three overrides share the body at 0x00810D30.
+void Renderer::EmitterManager::OnObjectEvent(Graphics::IBaseObject *object, int kind)
 {
     switch (kind)
     {

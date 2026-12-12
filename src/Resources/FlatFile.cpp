@@ -94,7 +94,7 @@ inline char *DataAt(const Gff4::ImageView &image, unsigned int offset)
 } // namespace
 
 // FUNCTION: 0x00A2A3F0
-void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset)
+Gff4::FlatRef *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset)
 {
     this->file = file;
     this->index = index;
@@ -607,7 +607,7 @@ unsigned int Gff4::FlatFile::AllocStructArray(unsigned int templateIndex, int co
 }
 
 // FUNCTION: 0x00A2BE90
-int Gff4::FlatFile::AddDwordArray(unsigned int typeId, unsigned int count, void *data)
+int Gff4::FlatFile::AddDwordArray(unsigned int typeId, unsigned int count, const unsigned int *data)
 {
     if (count == 0)
     {

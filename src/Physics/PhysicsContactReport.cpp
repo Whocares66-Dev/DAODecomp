@@ -7,12 +7,7 @@
 #endif
 #include <NxPhysics.h>
 #include "Physics/NxConversions.h"
-
-namespace Physics
-{
-class PhysicsActor;
-IPhysicsActor *__cdecl GetActorOwner(NxActor *actor); // 0x0081C4C0
-} // namespace Physics
+#include "Physics/PhysicsUserRecord.h"
 
 // From
 // src/Physics/0x0083A0D0_Physics_PhysicsContactReport_PhysicsContactReport.cpp

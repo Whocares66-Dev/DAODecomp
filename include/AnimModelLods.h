@@ -14,8 +14,8 @@ class AnimModelLods
     AnimModelLods(AnimBase *owner);                                           // 0x00A68220
     ~AnimModelLods();                                                         // 0x00A68320
     bool ActivatePendingModel(int mode, int level);                           // 0x00A68910
-    void CollectModelFiles(ECBase::ECDynArray<ECBase::ECString> *modelNames); // 0x00A68400
-    void CollectModelFilesForLevel(ECBase::ECDynArray<ECBase::ECString> *modelNames, unsigned int level,
+    void CollectModelFiles(const ECBase::ECDynArray<ECBase::ECString> *modelNames); // 0x00A68400
+    void CollectModelFilesForLevel(const ECBase::ECDynArray<ECBase::ECString> *modelNames, unsigned int level,
                                    ECBase::ECDynArray<ECBase::ECString> *outFileNames,
                                    ECBase::ECDynArray<unsigned int> *outHashes); // 0x00A68100
     void DeleteAllLodSlots();                                                    // 0x00A67920
@@ -30,9 +30,9 @@ class AnimModelLods
     // 0x00A68C60: the second argument is a name, like LoadModel's
     // (AnimBase::LoadModels 0x00A5D012 pushes the address of its ECString local
     // filled by FormatModelKey)
-    bool LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name, int b, int c, int d,
-                    bool async, Graphics::IBaseObject *readyModel);
-    int ModelFileForLevel(ECBase::ECString *name, unsigned int level,
+    bool LoadModels(const ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name, int b, int c,
+                    int d, bool async, Graphics::IBaseObject *readyModel);
+    int ModelFileForLevel(const ECBase::ECString *name, unsigned int level,
                           ECBase::ECString *out);          // 0x00A67BE0
     void ReleaseCurrentLod();                              // 0x00A67960
     void ReleaseCurrentLodsInMask(unsigned int levelMask); // 0x00A67A20

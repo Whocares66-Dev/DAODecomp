@@ -564,10 +564,10 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(Mes
     desc.numVertices = meshChunk->vertexCount;
     VertexElement *elements = meshChunk->vertexElements;
     desc.pointStrideBytes = GetVertexStride(elements);
-    desc.points = meshChunk->indexData;
+    desc.points = meshChunk->vertexData;
     desc.numTriangles = static_cast<int>(meshChunk->indexCount) / 3;
     desc.triangleStrideBytes = meshChunk->indexFormat != 0 ? 4 : 2;
-    desc.triangles = meshChunk->vertexData;
+    desc.triangles = meshChunk->indexData;
     if (!vertexMasses->empty())
     {
         desc.vertexMassStrideBytes = 4;
@@ -1420,7 +1420,7 @@ int Gff4::FlatFile::AppendUIntArray(unsigned int count, unsigned int *data)
 }
 
 // FUNCTION: 0x0059D4A0
-int Gff4::FlatFile::AppendUShortArray(unsigned int count, const void *src)
+int Gff4::FlatFile::AppendUShortArray(unsigned int count, const unsigned short *src)
 {
     if (count == 0)
     {
@@ -1438,7 +1438,7 @@ static inline Gff4::Field *FindSpawnField(Gff4::FlatRef *ref, unsigned int id)
 }
 
 // FUNCTION: 0x0059D500
-int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
+int Gff4::FlatFile::AppendVector3Array(unsigned int count, const Vector3f *src)
 {
     if (count == 0)
     {
@@ -1451,7 +1451,7 @@ int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
 
 static inline unsigned int AppendSpawnVectors(Gff4::FlatFile *file, GraphicsStructures::Array<Vector3f> &vectors)
 {
-    return file->AppendVector4Array(vectors.size, &vectors[0]);
+    return file->AppendVector3Array(vectors.size, &vectors[0]);
 }
 
 // FUNCTION: 0x0059D560
@@ -2346,9 +2346,9 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     StoreDwordValue(*out, 0x1f44, meshChunk->indexFormat);
 
     Gff4::FlatFile *file = out->file;
-    unsigned int vertices = file->AppendByteArray(meshChunk->GetVertexDataSize(), meshChunk->indexData);
+    unsigned int vertices = file->AppendByteArray(meshChunk->GetVertexDataSize(), meshChunk->vertexData);
     file = out->file;
-    unsigned int indices = file->AppendByteArray(meshChunk->GetIndexDataSize(), meshChunk->vertexData);
+    unsigned int indices = file->AppendByteArray(meshChunk->GetIndexDataSize(), meshChunk->indexData);
     out->SetOffsetField(out->GetTemplateView().FindFieldById(0x1f56), vertices);
     out->SetOffsetField(out->GetTemplateView().FindFieldById(0x1f57), indices);
 
@@ -2508,7 +2508,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *nod
 
 static inline void SetJointType(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
 {
-    // Select the pointer overload. VC8 still emits a direct call and keeps the joint type in the input record.
+    // VC8 emits a direct call through this member pointer and keeps the joint type in the input record.
     void (Gff4::FlatRef::*setter)(Gff4::Field *, const unsigned int *) = &Gff4::FlatRef::SetDwordField;
     (out->*setter)(out->GetTemplateView().FindFieldById(id), v);
 }

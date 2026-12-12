@@ -19,7 +19,6 @@
 #pragma pop_macro("min")
 #include "Physics/PhysicsTriggerReport.h"
 #include "Physics/IPhysicsTriggerReport.h"
-#include "Physics/PhysicsControllerHitReport.h"
 #include "Physics/TriggerEventObj.h"
 #include "Physics/NxConversions.h"
 
@@ -58,18 +57,6 @@ Physics::PhysicsTriggerReport::PhysicsTriggerReport()
 void Physics::PhysicsTriggerReport::SetHandler(IPhysicsTriggerReport *h)
 {
     handler = h;
-}
-
-// folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
-void Physics::PhysicsControllerHitReport::SetUserObject(IControllerHitHandler *obj)
-{
-    handler = obj;
-}
-
-// folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
-Physics::IControllerHitHandler *Physics::PhysicsControllerHitReport::GetUserObject()
-{
-    return handler;
 }
 
 // FUNCTION: 0x00838DE0

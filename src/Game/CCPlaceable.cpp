@@ -165,8 +165,6 @@ extern CRules *g_rules;
 
 extern LodManager g_lodManager;
 
-extern const unsigned int DAT_00AF046C;
-
 extern const float DAT_00B0F268;
 
 extern const unsigned char DAT_00B59400;
@@ -2061,7 +2059,7 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, unsigned int *ref)
                 view.GetRootStructReader(&sr);
                 Gff4::ListReader lr;
                 sr.ReadListById(&lr, Gff4::FieldId::EnvAreaRoomList);
-                unsigned int n = lr.first ? *lr.first : 0;
+                unsigned int n = Gff4::ListCount(lr);
                 walkPatches.Resize(n);
                 for (unsigned int i = 0; i < n; ++i)
                 {

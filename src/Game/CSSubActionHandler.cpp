@@ -3974,12 +3974,12 @@ CSSubActionHandler::~CSSubActionHandler()
 {
     if (handlers != 0)
     {
-        operator delete(handlers);
+        delete[] handlers;
         handlers = 0;
     }
     if (commandSteps != 0)
     {
-        operator delete(commandSteps);
+        delete[] commandSteps;
         commandSteps = 0;
     }
     pool.ReleaseAll();
@@ -4292,10 +4292,10 @@ CSSubActionHandler::CSSubActionHandler() : pool(8), progressTypes(0), combatAnim
 // FUNCTION: 0x007AB8D0
 void CSSubActionHandler::Initialize()
 {
-    handlers = static_cast<ActionHandler *>(::operator new(54 * sizeof(ActionHandler)));
+    handlers = new ActionHandler[54];
     for (int i = 0; i < 54; ++i)
         handlers[i] = 0;
-    commandSteps = static_cast<ActionHandler *>(::operator new(43 * sizeof(ActionHandler)));
+    commandSteps = new ActionHandler[43];
     for (int i = 0; i < 43; ++i)
         commandSteps[i] = 0;
 

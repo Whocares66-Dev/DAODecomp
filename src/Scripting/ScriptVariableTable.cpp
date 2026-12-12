@@ -42,7 +42,7 @@ unsigned int g_scriptVarTemplateSVS1;
 unsigned int g_scriptVarTemplateSVO1;
 unsigned int g_scriptVarTemplateSVR1;
 
-static __forceinline ScriptVariable &GetScriptVariable(ECBase::ECDynArray<ScriptVariable> &arr, unsigned int i)
+static inline ScriptVariable &GetScriptVariable(ECBase::ECDynArray<ScriptVariable> &arr, unsigned int i)
 {
     if (i < arr.InlineSize())
     {
@@ -343,7 +343,7 @@ bool ScriptVariableKey::operator==(ScriptVariableKey *other)
 
 namespace Gff4
 {
-static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, const wchar_t *text)
+static inline Block *NewWideStringBlock(File *file, unsigned int count, const wchar_t *text)
 {
     return file->NewBlockFwd(14, count, text);
 }
@@ -882,7 +882,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int *structRef, in
             gff->GetListElement(&element, &list, index);
             name = gff->ReadFieldCExoString(&element, "Name", &success, L"");
             unsigned type = gff->ReadFieldBYTE(&element, "Type", &success, 0);
-            ScriptVariableKey key(GetDword_0xD0(), &name, 1);
+            ScriptVariableKey key(GetVariableNames(), &name, 1);
 
             switch (type)
             {
@@ -1069,7 +1069,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
     }
 }
 
-__declspec(noinline) ScriptVariableNames *ScriptVariableTable::GetDword_0xD0()
+ScriptVariableNames *ScriptVariableTable::GetVariableNames()
 {
     return variableNames;
 }
@@ -1113,7 +1113,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
                     value.image = element.image;
                     value.imageSize = element.imageSize;
                     value.type = ty;
-                    ScriptVariableKey key(GetDword_0xD0(), &name, 1);
+                    ScriptVariableKey key(GetVariableNames(), &name, 1);
                     switch (kind)
                     {
                     case 1: {
@@ -1182,7 +1182,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
                     unsigned char kind =
                         elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, reinterpret_cast<const unsigned char &>(def));
                     Gff4::GenericBlockRef gref = elem.GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
-                    ScriptVariableKey key(GetDword_0xD0(), &name, 1);
+                    ScriptVariableKey key(GetVariableNames(), &name, 1);
                     switch (kind)
                     {
                     case 1: {
@@ -1272,12 +1272,6 @@ void ScriptVariableTable::CopyFrom(ScriptVariableTable *source)
 
 typedef std::pair<unsigned int, unsigned int> IndexPair;
 
-static __forceinline unsigned int ReadLabel(Gff4::GenericBlockRef &ref)
-{
-    unsigned int word;
-    return (*ref.ReadDword(&word) &= ~0x40000000u);
-}
-
 // FUNCTION: 0x00705A70
 void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
 {
@@ -1317,7 +1311,8 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                     element.offset = source->offset;
                                 }
                                 const wchar_t *fallback;
-                                if (element.block && ReadLabel(generic) == GetSaveLabelForType(variable.type) &&
+                                if (element.block &&
+                                    generic.GetTypeWord().ClearStructFlag() == GetSaveLabelForType(variable.type) &&
                                     variable.id.NameEquals_wstring(&element.GetStringById(
                                         Gff4::FieldId::ScriptVarTableName, AsString(fallback = 0))))
                                 {
@@ -1343,7 +1338,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
             for (unsigned int i = 0; i < extra; ++i)
             {
                 __declspec(align(8)) IndexPair p = missing[i];
-                variable = GetScriptVariable(byType[p.first], p.second);
+                variable = byType[p.first][p.second];
                 Gff4::GenericBlockRef generic = list.GetGenericListElement(i + base);
                 generic.NewStructBlock(GetSaveLabelForType(variable.type));
                 {
@@ -1389,7 +1384,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
 
             name = element.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString(0));
             unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());
-            ScriptVariableKey key(GetDword_0xD0(), &name, 1);
+            ScriptVariableKey key(GetVariableNames(), &name, 1);
             switch (type)
             {
             case 1: {

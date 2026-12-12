@@ -4049,3 +4049,12 @@ MapWithDescriptor DAT_00c34384((LocString()));
 // FUNCTION: 0x00AD6BE0 `dynamic atexit destructor for 'DAT_00c34384''
 
 const float CCParty::s_replanSeconds = 0.5f;
+
+// FUNCTION: 0x00AD6B30 `FocusCameraOnObject::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6B40 `SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6B50 `SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6B60 `SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6B70 `SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6B80 `ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6B90 `HideAlertMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6BA0 `HideUberAlertMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

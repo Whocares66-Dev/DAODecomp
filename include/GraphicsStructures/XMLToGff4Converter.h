@@ -1,4 +1,5 @@
 #pragma once
+#include "GraphicsStructures/DeclUsage.h"
 // Verified/updated from exe witnesses (member_witness.py + DefineMMHTemplates
 // 0x005A7900). sizeof >= 0x33C (DefinePHYTemplates 0x005AA420 writes a dword at
 // +0x338), 0 virtual slots.
@@ -33,7 +34,7 @@ enum XMLNodeType
 };
 int __stdcall ParseNodeType(const ECBase::ECString &name);  // 0x00597530
 int __cdecl GetExportValueId(ECBase::ECString *name);       // 0x0055D770
-int __cdecl ParseVertexSemantic(const ECBase::ECString &name);    // 0x005B3AF0
+DeclUsage __cdecl ParseVertexSemantic(const ECBase::ECString &name); // 0x005B3AF0
 int __cdecl ParseVertexElementType(const ECBase::ECString &name); // 0x005B3C40
 int __cdecl ParsePrimitiveType(const ECBase::ECString &name);     // 0x005B3DD0
 int __cdecl ParseIndexType(const ECBase::ECString &name);         // 0x005B3DF0

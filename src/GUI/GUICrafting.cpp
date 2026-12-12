@@ -10,9 +10,6 @@
 #include "GUI/Ingredient.h"
 #include "CResRef.h"
 #include "ItemTemplate.h"
-// Ingredient declares no destructor: the compiler-generated one (no vftable
-// stores, as in the exe) is emitted here.
-
 #include "GUI/GUICrafting.h"
 #include "GUI/GUIScene.h"
 #include "GUI/Recipe.h"
@@ -51,24 +48,10 @@ Messages::ClassInfo CraftItemMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUICrafting::s_classInfo = {-1, 0};
 
-extern CClientExoApp *g_clientExoApp;
-
 extern CRules *g_rules;
-
-// out of line in the exe (folded bodies 0x00640330 and 0x005DE880); OnShow's
-// frame matches only with size's body in this unit
-template <> __declspec(noinline) inline bool std::vector<SmartData::Attribute<int> >::empty() const
-{
-    return (_Myfirst == 0 ? 0 : (size_type)(_Mylast - _Myfirst)) == 0;
-}
 
 template __declspec(noinline) std::vector<SmartData::Attribute<int> >::size_type std::vector<
     SmartData::Attribute<int> >::size() const;
-
-template __declspec(noinline) ECBase::ECDynArray<GUI::Recipe *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
-template __declspec(noinline) ECBase::ECDynArray<GUI::Ingredient *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 
 // From src/Messaging/0x00725B30_CountIngredientsMessage_Create.cpp
 // FUNCTION: 0x00725B30
@@ -239,12 +222,7 @@ void GUI::GUICrafting::RegisterMessageHandlers()
 
 // FUNCTION: 0x00726840 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x007268E0
-template <>
-int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(const ECBase::ECString *name)
-{
-    return name->WideToLongSigned();
-}
+// FUNCTION: 0x007268E0 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId
 
 // FUNCTION: 0x007268F0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberName
 
@@ -334,7 +312,7 @@ void GUI::GUICrafting::OnShow()
     {
         ECBase::ECDynArray<SmartData::Attribute<int> > *known = party->inventory->craftingRecipes.GetValueAddress();
         C2DASource *table;
-        if (!known->empty() && (table = g_rules->gdaStore->FindTable(0x90)) != 0)
+        if (!known->IsEmpty() && (table = g_rules->gdaStore->FindTable(0x90)) != 0)
         {
             unsigned int i = 0;
             if (known->size() > 0)

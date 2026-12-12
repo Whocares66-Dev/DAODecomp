@@ -37,6 +37,8 @@ extern template void std::vector<int>::resize(size_type count);
 extern template void std::vector<float>::resize(size_type count);
 extern template void std::vector<unsigned int>::resize(size_type count);
 extern template void std::vector<ECString>::resize(size_type count);
+extern template void ECDynArray<float>::Clear(bool);
+extern template void ECDynArray<ECString>::Clear(bool);
 
 // FUNCTION: 0x00A59E10
 CDataArrays::CDataArrays()

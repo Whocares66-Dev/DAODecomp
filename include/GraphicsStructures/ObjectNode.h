@@ -156,7 +156,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     Vector3f localTranslationSum;                       // +0x140
     Graphics::MaterialObjectInstance *materialInstance; // +0x150
     Object *owner;                                      // +0x154
-    int instanceCount;
+    unsigned int instanceCount;
     Physics::PhysicsActor *physicsActor; // +0x15C (the node's actor:
                                          // Object::CreateNodePhysicsActors attaches a PhysicsActor)
     char dirty;

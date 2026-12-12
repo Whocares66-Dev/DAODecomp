@@ -457,6 +457,7 @@ template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index)
 typedef WStringMap<float> PresetWeights;
 
 extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
+extern template void ECBase::ECDynArray<unsigned int>::Clear(bool);
 
 template __declspec(noinline) void Map<int, TeamMap *>::Tree::_Mybase::_Erase(Map<int, TeamMap *>::Tree::_Nodeptr);
 

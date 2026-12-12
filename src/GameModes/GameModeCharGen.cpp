@@ -68,6 +68,12 @@ bool GameModeCharGen::IsInterruptible()
     return finished == false;
 }
 
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameModeCharGen::RunsWorld()
+{
+    return 0;
+}
+
 // FUNCTION: 0x00719270
 GameModeCharGen::~GameModeCharGen()
 {
@@ -79,10 +85,17 @@ void GameModeCharGen::SetFinished()
     finished = true;
 }
 
+// Folded with GameModeController's ShutDownToStartMenuMessage handler (0x006400C0).
+bool GameModeCharGen::HandleMessage(const ::ExitToStartMenuMessage &)
+{
+    g_clientExoApp->ReturnToStartMenu(0);
+    return true;
+}
+
 // FUNCTION: 0x007192A0
 bool GameModeCharGen::HandleMessage(const CharGenGoBackMessage &message)
 {
-    GuiMovie *movie = g_scaleformManager->FindMovie(HandleMessage_CharGenGoBackMessage::s_charGenScreenName);
+    GuiMovie *movie = g_scaleformManager->FindMovie(s_charGenScreenName);
     if (movie != 0)
     {
         GFxValue result;
@@ -90,6 +103,12 @@ bool GameModeCharGen::HandleMessage(const CharGenGoBackMessage &message)
     }
     return true;
 }
+
+// FUNCTION: 0x007192E0 [thunk]:GameModeCharGen::`vector deleting destructor'
+
+// FUNCTION: 0x007192F0 [thunk]:GameModeCharGen::`vector deleting destructor'
+
+// FUNCTION: 0x00719300 [thunk]:GameModeCharGen::`vector deleting destructor'
 
 // FUNCTION: 0x00719310
 Messages::ClassInfo *GameModeCharGen::GetClassInfo()
@@ -104,6 +123,8 @@ GameModeCharGen::GameModeCharGen(const GameModeCharGen &other) : GameMode(other)
     wasPaused = other.wasPaused;
     finished = other.finished;
 }
+
+// FUNCTION: 0x007193A0 GameModeCharGen::`scalar deleting destructor'
 
 // FUNCTION: 0x007193C0
 void GameModeCharGen::Update(float dt)
@@ -133,11 +154,10 @@ void GameModeCharGen::Update(float dt)
 // FUNCTION: 0x00719450
 bool GameModeCharGen::HandleMessage(const FindAbilityChainsMessage &message)
 {
-    const FindAbilityChainsMessage *request = &message;
-    CCCreature *creature = g_clientExoApp->GetCreatureById(request->creatureId);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(message.creatureId);
     if (creature != 0)
     {
-        creature->GetStats()->FindAbilityChains(request->abilityKind, request->showInCharGenMask);
+        creature->GetStats()->FindAbilityChains(message.abilityKind, message.showInCharGenMask);
         return true;
     }
     return false;
@@ -248,6 +268,6 @@ void GameModeCharGen::RegisterClass()
     }
 }
 
-// FUNCTION: 0x00AD1FB0 `dynamic initializer for 'GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName''
-// FUNCTION: 0x00AD7670 `dynamic atexit destructor for 'GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName''
-ECBase::ECString GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName(L"CharGen");
+// FUNCTION: 0x00AD1FB0 `dynamic initializer for 'GameModeCharGen::s_charGenScreenName''
+// FUNCTION: 0x00AD7670 `dynamic atexit destructor for 'GameModeCharGen::s_charGenScreenName''
+ECBase::ECString GameModeCharGen::s_charGenScreenName(L"CharGen");

@@ -825,11 +825,11 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
             Ability *ability = result;
             ability->abilityId.Set(id);
             ability->abilityType.Set(fields.abilityType);
-            ability->m168.Set(extra.prerequisiteAbility);
+            ability->prereqAbilityId.Set(extra.prerequisiteAbility);
             ability->prereqLevel.Set(fields.prerequisiteLevel);
             ability->prereqAttributeId.Set(fields.prerequisiteAttribute);
             ability->prereqAttributeValue.Set(fields.prerequisiteValue);
-            ability->type.Set(fields.guiType);
+            ability->guiType.Set(fields.guiType);
             ability->conditions.Set(fields.conditions);
             ability->conditionMode.Set(fields.conditionMode);
             ability->cooldown.Set(fields.cooldown);
@@ -839,7 +839,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
             bool guiFlag;
             memcpy(&guiFlag, &fields.guiFlag, sizeof(guiFlag));
             ability->requiresCombatTraining.Set(guiFlag);
-            ability->m078.Set(fields.useType);
+            ability->useType.Set(fields.useType);
             switch ((unsigned)fields.useType - 1)
             {
             case 0:
@@ -848,13 +848,13 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
             case 3:
                 break;
             default:
-                ability->m078.Set(1);
+                ability->useType.Set(1);
             }
             ability->name.Set(label);
             ability->nameStrRef.Set(fields.nameStrRef);
             ability->descStrRef.Set(fields.descriptionStrRef);
             ability->tooltipStrRef.Set(fields.tooltipStrRef);
-            ability->m0D0.Set(icon);
+            ability->icon.Set(icon);
             g_guiAbilityRecords.entries.insert(std::make_pair(id, ability));
         }
     }
@@ -874,10 +874,10 @@ unsigned int GuiAbilityRecords::FindPrereqRoot(unsigned int abilityId, int maxSt
     {
         if (steps == 0)
             break;
-        if (ability->m168.Get() == 0)
+        if (ability->prereqAbilityId.Get() == 0)
             break;
         --steps;
-        abilityId = ability->m168.Get();
+        abilityId = ability->prereqAbilityId.Get();
         ability = Find(abilityId);
     }
     return abilityId;
@@ -1034,7 +1034,7 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
     }
 
     instance->abilityTemplate.Set(ability);
-    instance->itemIcon.Set(*ability->m0D0.GetValueAddress());
+    instance->itemIcon.Set(*ability->icon.GetValueAddress());
     if (item)
     {
         instance->sourceItem.Set(itemId);
@@ -1118,7 +1118,7 @@ void AbilityTreeNode::AddNodeRecursive(ECBase::ECList<Ability *> *list, int dept
         while (it.second)
         {
             Ability *ability = CurrentAbility(list, &it);
-            if (ability == 0 || ability->m168.Get() != parentId)
+            if (ability == 0 || ability->prereqAbilityId.Get() != parentId)
             {
                 list->GetNext_0xC(&it);
             }
@@ -1133,7 +1133,7 @@ void AbilityTreeNode::AddNodeRecursive(ECBase::ECList<Ability *> *list, int dept
         if (data != 0)
         {
             data->rank.Set(depth);
-            if (data->type.Get() != 12)
+            if (data->guiType.Get() != 12)
                 depth = depth + 1;
         }
         int count = children.InlineSize();
@@ -1148,7 +1148,7 @@ void AbilityTreeNode::AddNodeRecursive(ECBase::ECList<Ability *> *list, int dept
 void AbilityTreeNode::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *out, int depth, unsigned int mask)
 {
     static bool s_justClosed;
-    bool hasGui = data != 0 && data->type.Get() != 12;
+    bool hasGui = data != 0 && data->guiType.Get() != 12;
     AbilityGUIInfo *gui;
     if (hasGui)
         gui = new AbilityGUIInfo;
@@ -1184,14 +1184,14 @@ void AbilityTreeNode::Walk(CCCreatureStats *stats, AbilityChainList *chain, int 
         {
             continue;
         }
-        if (ability->type.Get() == 12 && !stats->HasAbility(ability->abilityId.Get(), 0))
+        if (ability->guiType.Get() == 12 && !stats->HasAbility(ability->abilityId.Get(), 0))
         {
             continue;
         }
         int value = 0;
         if (table != 0)
         {
-            if (table->GetIntByRowId(ability->type.Get(), 0xd97c90c5, &value) && (value & 1) &&
+            if (table->GetIntByRowId(ability->guiType.Get(), 0xd97c90c5, &value) && (value & 1) &&
                 !stats->creature->ForScript_IsHumanoid())
             {
                 continue;
@@ -1200,7 +1200,7 @@ void AbilityTreeNode::Walk(CCCreatureStats *stats, AbilityChainList *chain, int 
         int prerequisite = 0;
         if (table != 0)
         {
-            if (table->GetIntByRowId(ability->type.Get(), 0x9bedd4a7, &prerequisite) && prerequisite != 0 &&
+            if (table->GetIntByRowId(ability->guiType.Get(), 0x9bedd4a7, &prerequisite) && prerequisite != 0 &&
                 !stats->HasAbility(prerequisite, 0))
             {
                 continue;
@@ -1209,7 +1209,7 @@ void AbilityTreeNode::Walk(CCCreatureStats *stats, AbilityChainList *chain, int 
         unsigned char required = 0;
         if (table != 0)
         {
-            if (table->GetBoolByRowId(ability->type.Get(), 0x6ccfcddc, &required) && required != 0 &&
+            if (table->GetBoolByRowId(ability->guiType.Get(), 0x6ccfcddc, &required) && required != 0 &&
                 !stats->HasAbility(ability->abilityId.Get(), 0))
             {
                 continue;

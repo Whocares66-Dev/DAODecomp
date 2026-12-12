@@ -72,7 +72,7 @@ class ISceneInstance
     void ClearDrawFlag();
     void SetFocusObject(IRoomLayout *);
     void SetLayout(EC::ChunkManager *chunkManager); // 0x00537F80 (ChunkManager::Initialize 0x005C9721)
-    bool ObjectLacksFlag0x100(IBaseObject *, void *);
+    bool ObjectLacksFlag0x100(IBaseObject *, EC::ModelPlacement *);
     void SetObjectDetached(IBaseObject *, int);
     void SetCutoff(float, bool);
     void GetWaterFogParameters(void **, int *);
@@ -97,21 +97,8 @@ class ISceneInstance
     void RemoveLayoutObjects(IRoomLayout *);
     static ISceneInstance *Create(bool);
     void PlaceModelObject(IBaseObject *, IRoomLayout *, EC::ModelPlacement *);
-    struct PlayerPosition
-    {
-        float x, y, z, w;
-        PlayerPosition()
-        {
-            const Vector3f &zero = Vector3f::Zero();
-            x = zero.x;
-            y = zero.y;
-            z = zero.z;
-        }
-    };
     static unsigned __int64 s_backgroundCategories, s_terrainCategory;
-    int pad4[3];
     unsigned char drawEnabled, drawOnce;
-    char pad12[2];
     ECBase::ECDynArray<Math::VectorUA4f> fogParameters;
     // The 0x10-byte block GetWaterFogParameters hands out; UpdateSky sets its first two floats from the z and w of
     // the atmosphere's +0x110 vector.
@@ -131,28 +118,23 @@ class ISceneInstance
     ECBase::ECDynArray<ISceneSubManager *> field54;
     EC::ChunkManager *layout;
     IRoomLayout *focusObject;
-    int pad6c;
-    PlayerPosition playerPosition;
+    Vector3f playerPosition; // +0x70
     GraphicsStructures::SpeedTreeWorld *speedTreeWorld;
     Renderer::Renderer *offscreenTarget;
     AtmosphereSky *atmosphere;
     unsigned char forceSeparateAlphaBlend;
-    char pad8d[3];
     Core::ListQueue<GraphicsStructures::Object *> objects;
     ECBase::ECDynArray<unsigned> field_0xA0;
     ECBase::ECDynArray<GraphicsStructures::Object *> updateObjects;
     ICamera *camera;
     unsigned char ownsCamera;
-    char padc5[3];
     Physics::IPhysicsWorld *physicsWorld;
     Physics::IPhysicsScene *physicsScene;
     unsigned char simple;
-    char padd1[3];
     Renderer::EclipseUmbraScene *umbraScene;
     ISceneSubManager *animManager;
     ISceneSubManager *lightManager;
     ISceneSubManager *emitterManager;
     ECBase::ECDynArray<IRenderable *> pendingObjects;
-    int padf4[3];
 };
 } // namespace Graphics

@@ -250,7 +250,7 @@ Renderer::LightSlot *Renderer::LightGroup::SlotAt(unsigned int index)
 void Renderer::LightManagerDefault::PrepareFrame()
 {
     NextFrame();
-    Graphics::ISceneInstance *s = ISceneSubManager_data.scene;
+    Graphics::ISceneInstance *s = scene;
     IAreaLayout *lay = s->layout;
     layout = lay;
     if (lay != 0)
@@ -356,7 +356,7 @@ bool Renderer::LightManagerDefault::GetSun(float *outDirection, float *outLevelC
                                            unsigned char *outOccludable)
 {
     bool result = false;
-    IAreaLayout *layout = ISceneSubManager_data.scene->layout;
+    IAreaLayout *layout = scene->layout;
     if (layout != 0)
     {
         if (layout->layoutType == 1)
@@ -410,7 +410,7 @@ void Renderer::LightList::RefreshBrightness()
 }
 
 // FUNCTION: 0x00462800
-void Renderer::LightManagerDefault::BeginUpdate(Graphics::ISceneInstance *unused1, void *unused2)
+void Renderer::LightManagerDefault::BeginUpdate(Graphics::ISceneInstance *, ICameraInternal *)
 {
     GetSun(&sunDirection.x, &sunColorLevel.x, &sunColorFigures.x, &sunOccludable);
     levelDynamic.RefreshBrightness();
@@ -587,7 +587,7 @@ Renderer::LightManagerDefault::~LightManagerDefault()
 // FUNCTION: 0x00463E40
 void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, LightGroup *group, bool layoutChanged,
                                     bool requireOwnerFlag, int room, int otherRoom, unsigned mask,
-                                    FixedArray<int> *subsetStorage)
+                                    const FixedArray<int> *subset)
 {
     bool priorityReset = false;
     unsigned count = references.size();
@@ -599,7 +599,6 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
 
     LightPointer *lights = references.Begin();
 
-    const FixedArray<int> *subset = subsetStorage;
     for (unsigned n = 0; n < count; ++n)
     {
         GraphicsStructures::ObjectNodeLight *light = lights[n].Get()->node;
@@ -665,24 +664,18 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
                 sref = &group->slots.ElementAt(i);
             else
             {
-                // HACK(0x00463E40): repeated range test, deleted after register colouring (emits nothing). Its
-                // `break` keeps `slots` live in the block; the five temporaries fill the last free register, so
-                // the pressure marker gives the inner-loop `slots` piece one more reload and c2 drops it
-                // (memory compares on `slots`, as in the exe).
+                // HACK(0x00463E40): VC8 removes this repeated test after register allocation.
+                // The break keeps slots live. The temporary values make VC8 compare slots in memory,
+                // matching the original inner loop.
                 if (group->size() > i)
                 {
                     LightSlot *p = group->slots.s_default; // HACK(0x00463E40): dead block, see above
                     int a = p[0].fadeState;            // HACK(0x00463E40): dead block
                     int b = p[1].fadeState;            // HACK(0x00463E40): dead block
                     int c = p[2].fadeState;            // HACK(0x00463E40): dead block
-                    int d = p[3].fadeState;            // HACK(0x00463E40): dead block
-                    int e = p[4].fadeState;            // HACK(0x00463E40): dead block
                     if (b == (int)mask)                // HACK(0x00463E40): dead block
                         p[5].fadeState = a / b;        // HACK(0x00463E40): dead block
-                    p[0].fadeState = b;                // HACK(0x00463E40): dead block
                     p[1].fadeState = c;                // HACK(0x00463E40): dead block
-                    p[2].fadeState = d;                // HACK(0x00463E40): dead block
-                    p[3].fadeState = e;                // HACK(0x00463E40): dead block
                     p[4].fadeState = a;                // HACK(0x00463E40): dead block
                     break;                             // HACK(0x00463E40): dead block
                 }
@@ -716,10 +709,9 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
             ref = &group->slots.ElementAt(i);
         else
         {
-            // HACK(0x00463E40): repeated range test, deleted after register colouring (emits nothing). While CON(3)
-            // is coloured, `cmp b, mask` reaches the pressure limit and kills the Loop-4 `slots` piece (memory
-            // compares, no ebx in this loop); the `!= 3` test gives CON(3) its references; the three repeated
-            // range tests keep group's priority above candidateRef's.
+            // HACK(0x00463E40): VC8 removes this repeated test after register allocation.
+            // The comparisons keep slots in memory and the remaining range checks keep group
+            // ahead of candidateRef in register allocation.
             if (group->size() > i)
             {
                 LightSlot *p = group->slots.s_default;  // HACK(0x00463E40): dead block
@@ -730,12 +722,9 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
                 if (b == removedSlots)                  // HACK(0x00463E40): dead block
                     p[3].fadeState = a;                 // HACK(0x00463E40): dead block
                 p[0].fadeState = b;                     // HACK(0x00463E40): dead block
-                p[1].fadeState = a;                     // HACK(0x00463E40): dead block
                 if (group->slots.s_default->fadeState != 3) // HACK(0x00463E40): dead block
                     group->slots.s_default->fadeState = 3;  // HACK(0x00463E40): dead block
-                if (group->size() > i)                  // HACK(0x00463E40): dead block
-                    _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
-                if (group->size() > i)                  // HACK(0x00463E40): dead block
+                if (group->size() > i)                      // HACK(0x00463E40): dead block
                     _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
                 if (group->size() > i)                  // HACK(0x00463E40): dead block
                     _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
@@ -1001,7 +990,7 @@ static inline Math::Vector4f InitialShadowDirection()
 }
 
 // FUNCTION: 0x00464BE0
-Renderer::LightManagerDefault::LightManagerDefault(void *scene)
+Renderer::LightManagerDefault::LightManagerDefault(Graphics::ISceneInstance *scene)
     : Graphics::ISceneSubManager(1, scene), unk9C(0.0f, 0.0f, 0.0f, 1.0f), unkAC(0.0f, 0.0f, 0.0f, 1.0f), unkBC(0.0f),
       shadowDirection(InitialShadowDirection()), lightsStamp(1), layoutStamp(1), frameStamp(1), unkE0(0.0f, 0.0f, 0.0f),
       sunDirection(0.0f, 0.0f, 0.0f, 1.0f), sunColorLevel(0.0f, 0.0f, 0.0f, 0.0f),
@@ -1019,10 +1008,9 @@ Renderer::LightManagerDefault::LightManagerDefault(void *scene)
 }
 
 // FUNCTION: 0x00464E30
-void Renderer::LightManagerDefault::AddObject(void *object)
+void Renderer::LightManagerDefault::AddObject(Graphics::IBaseObject *object)
 {
-    Graphics::IBaseObject *baseObject = static_cast<Graphics::IBaseObject *>(object);
-    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(baseObject);
+    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(object);
     LightVector *lights = owner->slot45();
     unsigned count = lights->size();
     unsigned i = 0;
@@ -1072,10 +1060,9 @@ void Renderer::LightManagerDefault::AddObject(void *object)
 }
 
 // FUNCTION: 0x00465190
-void Renderer::LightManagerDefault::RemoveObject(void *object)
+void Renderer::LightManagerDefault::RemoveObject(Graphics::IBaseObject *object)
 {
-    Graphics::IBaseObject *baseObject = static_cast<Graphics::IBaseObject *>(object);
-    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(baseObject);
+    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(object);
     LightVector *lights = owner->slot45();
     unsigned count = lights->size();
     unsigned i = 0;
@@ -1147,8 +1134,8 @@ void Renderer::LightManagerDefault::ChooseLightsOf(Graphics::IRenderableNode *ob
     }
 }
 
-// the exe folds this body with Graphics::ISceneSubManager::OnObjectEvent (0x00810D30)
-void Renderer::LightManagerDefault::OnObjectEvent(void *object, int kind)
+// All three overrides share the body at 0x00810D30.
+void Renderer::LightManagerDefault::OnObjectEvent(Graphics::IBaseObject *object, int kind)
 {
     switch (kind)
     {

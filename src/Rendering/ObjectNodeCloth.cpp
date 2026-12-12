@@ -750,7 +750,7 @@ Physics::MeshFootprint *GraphicsStructures::ObjectNodeCloth::CreateMeshData()
     unsigned int srcStride = GetVertexStride(GetVertexElements(*restMesh));
 
     char *dst = workingVertices;
-    const char *src = restMesh->indexData;
+    const char *src = restMesh->vertexData;
     unsigned int copyCount = restMesh->vertexCount;
     for (unsigned int v = 0; v < copyCount; ++v)
     {

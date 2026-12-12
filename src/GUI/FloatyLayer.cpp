@@ -1,22 +1,26 @@
 #include "PCH/GUIPCH.h"
 #include "FloatyLayer.h"
 
-#include "ActionBarFloaty.h"
-#include "CCCreature.h"
-#include "CClientExoApp.h"
-#include "DebugWorldSpaceTextFloaty.h"
-#include "EC/WorldTimer.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "GUI/GUIManager.h"
-#include "GUI/ScaleformManager.h"
-#include "Graphics/ISceneInstance.h"
-#include "GuiMovie.h"
-#include "IconFloaty.h"
 #include "MapWithDescriptor.h"
-#include "Math/Math.h"
+
+#include "ActionBarFloaty.h"
+#include "DebugWorldSpaceTextFloaty.h"
+#include "IconFloaty.h"
 #include "MessageFloaty.h"
 #include "OffscreenIndicatorFloaty.h"
 #include "StatsFloaty.h"
+
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Math/Math.h"
+
+#include "GUI/GUIManager.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+
+#include "CCCreature.h"
+#include "CClientExoApp.h"
+#include "EC/WorldTimer.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 

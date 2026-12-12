@@ -249,6 +249,7 @@ template __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, 
 
 // Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
 template <> SmartData::Attribute<int> *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
+extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 
 template __declspec(noinline) void std::_Tree<
     std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
@@ -2014,7 +2015,7 @@ Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj
 }
 
 // FUNCTION: 0x006A1180
-bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBase::ECString> *nameList, int mask,
+bool AnimBase::LoadAppearanceModels(AnimBase *animBase, const ECBase::ECDynArray<ECBase::ECString> *nameList, int mask,
                                     bool async, CAppearance *appearance)
 {
     Graphics::IBaseObject *readyModel = 0;
@@ -2050,13 +2051,13 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
 }
 
 // FUNCTION: 0x006A1240
-bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, ECBase::ECString *a2, TintBlock *tint, unsigned char slot,
-                                    int a5, int a6)
+bool __cdecl LoadWeaponAndApplyTint(AnimBaseWield *animBase, const ECBase::ECString &name, TintBlock *tint,
+                                    unsigned char slot, int a5, int a6)
 {
     bool r = false;
     if (animBase != 0 && (animBase->flags & 2) != 0)
     {
-        r = animBase->LoadWeapon(a2, slot, a5, a5, a6);
+        r = animBase->LoadWeapon(&name, slot, a5, a5, a6);
         if (r == true)
         {
             animBase->ApplyWeaponTint(tint, slot);
@@ -4498,7 +4499,7 @@ bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield
     }
     TintBlock tint;
     app->LoadSlotTints(&tint, slot);
-    bool ok = LoadWeaponAndApplyTint(wield, &name, &tint, slot, ownerId, 1);
+    bool ok = LoadWeaponAndApplyTint(wield, name, &tint, slot, ownerId, 1);
     if (!ok)
     {
         return false;

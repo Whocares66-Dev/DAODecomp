@@ -39,14 +39,8 @@ Messages::Observable *AttributeTable::GetObservable()
     return this;
 }
 
-template <>
-ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetValueAddressForChange()
-{
-    return &this->value;
-}
-
+template ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
+    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
 
 template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress()
 {

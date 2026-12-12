@@ -92,10 +92,10 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         ECBase::ECString strB8;    // +0xB8
         ECBase::ECString strD4;    // +0xD4
         ECBase::ECString strF0;    // +0xF0
-        unsigned char isUnlocked;  // +0x10C
-        unsigned char isSecret;    // +0x10D
-        unsigned char isOnline;    // +0x10E
-        unsigned char isNew;       // +0x10F
+        bool isUnlocked;           // +0x10C
+        bool isSecret;             // +0x10D
+        bool isOnline;             // +0x10E
+        bool isNew;                // +0x10F
         int requiredCount;         // +0x110
         unsigned int currentCount; // +0x114
         unsigned char tableFlag;   // +0x118

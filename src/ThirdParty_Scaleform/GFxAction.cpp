@@ -1167,10 +1167,6 @@ void GASObjectInterface::Set__constructor__(GASStringContext *context, const GAS
                  GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete);
 }
 
-void FUN_009CC4C0(const GASFnCall &fn);
-
-void FUN_00965C20(const GASFnCall &);
-
 // FUNCTION: 0x00931810
 GASFunctionRef GASObjectInterface::Get_constructor(GASStringContext *context)
 {
@@ -2095,7 +2091,7 @@ GASValue *GASEnvironment::LocalRegisterPtr(UInt regArg)
 
 // FUNCTION: 0x00934A90 std::garray_cc<GASString>::resize_impl
 
-// FUNCTION: 0x00934B50 std::garray<GASUnknown_00934B50>::resize_impl
+// FUNCTION: 0x00934B50 std::garray<GASTryBlock>::resize_impl
 
 // FUNCTION: 0x00934BF0 std::garray<GASWithStackEntry>::resize_impl
 
@@ -2434,23 +2430,23 @@ void GASEnvironment::UnwindTryBlocks(UInt pc, int *ptryBlocksCount)
     int n = *ptryBlocksCount;
     if (n > 0)
     {
-        for (; unkB4.size() > 0 && n >= 0; --n)
+        for (; TryBlocks.size() > 0 && n >= 0; --n)
         {
-            const GASUnknown_00934B50 &tb = unkB4[unkB4.size() - 1];
+            const GASTryBlock &tb = TryBlocks[TryBlocks.size() - 1];
             if (pc >= (UInt)tb.StartPc && pc < tb.StartPc + TryData(tb.pActionData).GetTrySize())
                 return;
             --(*ptryBlocksCount);
-            unkB4.resize(unkB4.size() - 1);
+            TryBlocks.resize(TryBlocks.size() - 1);
         }
     }
 }
 
 // FUNCTION: 0x00936190
-GASUnknown_00934B50 GASEnvironment::PopTryBlock()
+GASTryBlock GASEnvironment::PopTryBlock()
 {
-    const UPInt size = unkB4.size();
-    GASUnknown_00934B50 block = unkB4[size - 1];
-    unkB4.resize(size - 1);
+    const UPInt size = TryBlocks.size();
+    GASTryBlock block = TryBlocks[size - 1];
+    TryBlocks.resize(size - 1);
     return block;
 }
 
@@ -2524,9 +2520,9 @@ void GASActionBufferData::Read(GFxStream *inArg)
 }
 
 // FUNCTION: 0x00936C90
-void GASEnvironment::PushTryBlock(const GASUnknown_00934B50 &block)
+void GASEnvironment::PushTryBlock(const GASTryBlock &block)
 {
-    unkB4.push_back(block);
+    TryBlocks.push_back(block);
 }
 
 // FUNCTION: 0x00936CD0 GASPagedStack<GASValue>::Pop
@@ -5988,7 +5984,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             case 0x8F: {
                 env->UnwindTryBlocks(pc, &tryBlocksCount);
                 ++tryBlocksCount;
-                GASUnknown_00934B50 tb;
+                GASTryBlock tb;
                 tb.pActionData = &Buffer[pc + 3];
                 tb.StartPc = NextPc;
                 tb.StackTop = env->Stack.TopIndex();
@@ -6362,7 +6358,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
         int i = tryBlocksCount;
         do
         {
-            GASUnknown_00934B50 tb = env->PopTryBlock();
+            GASTryBlock tb = env->PopTryBlock();
             UInt topIdx = (UInt)env->GetTopIndex();
             if (topIdx > (UInt)tb.StackTop)
                 env->Drop(topIdx - (UInt)tb.StackTop);
@@ -6426,7 +6422,7 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
         int n = *ptryBlocksCount;
         while (n > 0 && !caught)
         {
-            GASUnknown_00934B50 tb = PopTryBlock();
+            GASTryBlock tb = PopTryBlock();
             --(*ptryBlocksCount);
 
             UInt topIdx = (UInt)GetTopIndex();

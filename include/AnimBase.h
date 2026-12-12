@@ -136,7 +136,7 @@ class AnimBase
     bool IsVoicePlaying();                              // 0x00A5C9E0
     void KeepClipEventHandle(const ECBase::ECString &clipName,
                              FMOD::Event *handle); // 0x00A60260
-    static bool LoadAppearanceModels(AnimBase *animBase, NameList *nameList, int mask, bool async,
+    static bool LoadAppearanceModels(AnimBase *animBase, const NameList *nameList, int mask, bool async,
                                      CAppearance *appearance); // 0x006A1180
     static bool __cdecl LoadAppearanceTree(AnimBase *animBase, int row, int arg3, unsigned int columnHash,
                                            unsigned char gender, unsigned char gender2,
@@ -144,7 +144,8 @@ class AnimBase
     bool LoadModel(const ECBase::ECString *modelName, unsigned int name, int b, int c, Math::Vector4f *d,
                    const Quaternion *e,
                    int f); // 0x00A5CEB0
-    bool LoadModels(NameList *a, unsigned int b, int name, int c, Math::Vector4f *d, const Quaternion *e, bool async,
+    bool LoadModels(const NameList *a, unsigned int b, int name, int c, Math::Vector4f *d, const Quaternion *e,
+                    bool async,
                     Graphics::IBaseObject *g);      // 0x00A5CF90
     void LoadTransitionMap(ECBase::ECString *name); // 0x00A5D5A0
     void OnModelActivated(int param);               // 0x00A5D660

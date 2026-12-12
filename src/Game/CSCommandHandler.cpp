@@ -1644,12 +1644,12 @@ CSCommandHandler::~CSCommandHandler()
 {
     if (startHandlers != 0)
     {
-        operator delete(startHandlers);
+        delete[] startHandlers;
         startHandlers = 0;
     }
     if (endHandlers != 0)
     {
-        operator delete(endHandlers);
+        delete[] endHandlers;
         endHandlers = 0;
     }
     pool.ReleaseAll();
@@ -2338,8 +2338,8 @@ int CSCommandHandler::DeathblowEnd(Command *command, CCObject *object)
 // FUNCTION: 0x00747480
 void CSCommandHandler::Initialize()
 {
-    startHandlers = static_cast<CSEndHandler *>(::operator new(43 * sizeof(CSEndHandler)));
-    endHandlers = static_cast<CSEndHandler *>(::operator new(43 * sizeof(CSEndHandler)));
+    startHandlers = new CSEndHandler[43];
+    endHandlers = new CSEndHandler[43];
     int i = 0;
     do
     {

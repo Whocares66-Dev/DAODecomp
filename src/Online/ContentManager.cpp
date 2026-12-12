@@ -62,15 +62,11 @@ extern const float kContentManagerHalf = 0.5f;  // 0x00AED67C
 
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
-extern ECBase::ECString g_emptyString;
-
 namespace Online
 {
 void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 
 } // namespace Online
-
-extern CClientExoApp *g_clientExoApp;
 
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
@@ -171,17 +167,17 @@ template <> bool SmartData::operator==(const Attribute<ECBase::ECString> &a, con
 }
 
 // FUNCTION: 0x004A98E0
-PRCContent::PRCContent() : a58(0), a68(0), a78(false), a88(false), a98(false), aA8(ECBase::ECString())
+PRCContent::PRCContent()
 {
-    AddNamedMember(L"UniqueId", &a58);
-    AddNamedMember(L"DirtyFlags", &a68);
-    AddNamedMember(L"DetailsViewed", &a78);
-    AddNamedMember(L"BioWareContent", &a88);
-    AddNamedMember(L"MeetsRequirements", &a98);
-    AddNamedMember(L"GameVersion", &aA8);
-    a58.Set(s_nextId++);
-    a68.Set(3);
-    a78.Set(false);
+    AddNamedMember(L"UniqueId", &uniqueId);
+    AddNamedMember(L"DirtyFlags", &dirtyFlags);
+    AddNamedMember(L"DetailsViewed", &detailsViewed);
+    AddNamedMember(L"BioWareContent", &bioWareContent);
+    AddNamedMember(L"MeetsRequirements", &meetsRequirements);
+    AddNamedMember(L"GameVersion", &gameVersion);
+    uniqueId.Set(s_nextId++);
+    dirtyFlags.Set(3);
+    detailsViewed.Set(false);
 }
 
 static __forceinline void RegisterDownloadMember(PRCDownloadingContent *content, ECBase::ECString name,
@@ -317,8 +313,6 @@ void ContentManager::MarkProgressDirty()
     dirtyProgressCount.NotifyObservers();
 }
 
-#pragma warning(disable : 4716)
-
 // From src/Online/0x004AA980_ContentManager_MarkStatusDirty.cpp
 // FUNCTION: 0x004AA980
 void ContentManager::MarkStatusDirty()
@@ -411,17 +405,16 @@ int ContentManager::FindDownloadingContent(ECBase::ECString *contentId)
 {
     int result = -1;
     ECBase::ECDynArray<PRCDownloadingContent *> *arr = downloadingContentList.GetValueAddress();
-    int count = (arr->RawFirst() == 0) ? 0 : (arr->RawLast() - arr->RawFirst());
+    int count = arr->InlineSize();
     int i = 0;
     while (i < count)
     {
-        PRCDownloadingContent **piVar4 = &(*arr)[i];
-        if ((*piVar4)->a0e0.GetValueAddress()->operator==(*contentId))
+        if (*(*arr)[i]->a0e0.GetValueAddress() == *contentId)
         {
             result = i;
             break;
         }
-        i = i + 1;
+        ++i;
     }
     return result;
 }
@@ -461,18 +454,18 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString &c
                                 dc->a1a0.Set(item->w168);
                                 dc->a1c8.Set(item->wa8);
                                 dc->a1f0.Set(item->w1c);
-                                dc->a88.Set(item->isBioWare);
+                                dc->bioWareContent.Set(item->isBioWare);
                                 dc->a218.Set(item->w184);
-                                dc->aA8.Set(item->w8c);
-                                *dc->a68.GetValueAddress() |= 1;
-                                dc->a68.NotifyObservers();
+                                dc->gameVersion.Set(item->w8c);
+                                *dc->dirtyFlags.GetValueAddress() |= 1;
+                                dc->dirtyFlags.NotifyObservers();
                                 found = true;
                                 break;
                             }
                             j = j + 1;
                         } while (j < n);
                     }
-                    i = i + 1;
+                    ++i;
                 } while (i < count);
             }
         }
@@ -514,11 +507,11 @@ bool ContentManager::FillDownloadingContentFromOffer(ECBase::ECString *contentId
                         content->a1c8.Set(offer.releaseDate);
                         content->a1f0.Set(offer.description);
                         content->a218.Set(offer.size);
-                        content->a88.Set(*(bool *)&offer.isBioWare);
-                        content->aA8.Set(offer.gameVersion);
-                        *(&content->offerInfoLoaded) = 1;
-                        *content->a68.GetValueAddress() |= 1;
-                        content->a68.NotifyObservers();
+                        content->bioWareContent.Set(offer.isBioWare);
+                        content->gameVersion.Set(offer.gameVersion);
+                        content->offerInfoLoaded = 1;
+                        *content->dirtyFlags.GetValueAddress() |= 1;
+                        content->dirtyFlags.NotifyObservers();
                         Online::ParseReleaseDate(*content->a1c8.GetValueAddress());
                         result = true;
                     }
@@ -530,14 +523,6 @@ bool ContentManager::FillDownloadingContentFromOffer(ECBase::ECString *contentId
     return result;
 }
 
-static inline PRCDownloadingContent **DownloadingAtOrDefault(ECBase::ECDynArray<PRCDownloadingContent *> *arr,
-                                                                    unsigned int n)
-{
-    if (arr->RawFirst() != 0 && n < arr->size())
-        return &static_cast<std::vector<PRCDownloadingContent *> &>(*arr)[n];
-    return &ECBase::ECDynArray<PRCDownloadingContent *>::s_default;
-}
-
 // From src/Online/0x004AB290_ContentManager_IncrementDownloadFailCount.cpp
 // FUNCTION: 0x004AB290
 int ContentManager::IncrementDownloadFailCount(ECBase::ECString *contentId)
@@ -547,10 +532,10 @@ int ContentManager::IncrementDownloadFailCount(ECBase::ECString *contentId)
     int idx = FindDownloadingContent(contentId);
     if (idx != -1)
     {
-        int *counter = (*DownloadingAtOrDefault(arr, idx))->a240.GetValueAddress();
+        int *counter = (*arr->GetOrDefault(idx))->a240.GetValueAddress();
         *counter += 1;
-        (*DownloadingAtOrDefault(arr, idx))->a240.NotifyObservers();
-        result = (*DownloadingAtOrDefault(arr, idx))->a240.Get();
+        (*arr->GetOrDefault(idx))->a240.NotifyObservers();
+        result = (*arr->GetOrDefault(idx))->a240.Get();
     }
     downloadingContentList.NotifyObservers();
     return result;
@@ -565,10 +550,10 @@ int ContentManager::IncrementInstallFailCount(ECBase::ECString *contentId)
     int idx = FindDownloadingContent(contentId);
     if (idx != -1)
     {
-        int *counter = (*DownloadingAtOrDefault(arr, idx))->a250.GetValueAddress();
+        int *counter = (*arr->GetOrDefault(idx))->a250.GetValueAddress();
         *counter += 1;
-        (*DownloadingAtOrDefault(arr, idx))->a250.NotifyObservers();
-        result = (*DownloadingAtOrDefault(arr, idx))->a250.Get();
+        (*arr->GetOrDefault(idx))->a250.NotifyObservers();
+        result = (*arr->GetOrDefault(idx))->a250.Get();
     }
     downloadingContentList.NotifyObservers();
     return result;
@@ -723,7 +708,7 @@ void ContentManager::ClearDirtyFlags()
     for (int i = 0; i < count; ++i)
     {
         PRCContent *o = v1[i];
-        o->a68.Set(0);
+        o->dirtyFlags.Set(0);
     }
     offersList.NotifyObservers();
 
@@ -732,7 +717,7 @@ void ContentManager::ClearDirtyFlags()
     for (int i = 0; i < count; ++i)
     {
         PRCContent *o = v2[i];
-        o->a68.Set(0);
+        o->dirtyFlags.Set(0);
     }
     downloadingContentList.NotifyObservers();
 
@@ -741,7 +726,7 @@ void ContentManager::ClearDirtyFlags()
     for (int i = 0; i < count; ++i)
     {
         PRCContent *o = v3[i];
-        o->a68.Set(0);
+        o->dirtyFlags.Set(0);
     }
     installedContentList.NotifyObservers();
 }
@@ -808,15 +793,15 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     *a200.GetValueAddress() = record.wa8;
     *a228.GetValueAddress() = record.w54;
     *a250.GetValueAddress() = record.w70;
-    flag = a88.GetValueAddress();
+    flag = bioWareContent.GetValueAddress();
     *flag = record.b15c;
     hadAuthenticationFailures.Set(record.b160);
-    flag = a98.GetValueAddress();
+    flag = meetsRequirements.GetValueAddress();
     *flag = record.b177;
     requiresAuthorization.Set(record.b15e);
     authorized.Set(record.b15f);
-    aA8.Set(record.w118);
-    a78.Set(record.b174);
+    gameVersion.Set(record.w118);
+    detailsViewed.Set(record.b174);
     a2CC.Set(false);
     for (unsigned int i = 0; i < record.v294.size(); ++i)
     {
@@ -834,108 +819,106 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     a200.NotifyObservers();
     a228.NotifyObservers();
     a250.NotifyObservers();
-    a88.NotifyObservers();
+    bioWareContent.NotifyObservers();
     a278.NotifyObservers();
     a294.NotifyObservers();
     a2B0.NotifyObservers();
-    a98.NotifyObservers();
+    meetsRequirements.NotifyObservers();
 }
 
 // FUNCTION: 0x004AD8E0
 PRCOffer::PRCOffer(AddInItem *record)
-    : a0D0(ECBase::ECString()), a0F8(ECBase::ECString()), a120(ECBase::ECString()), a148(0), a158(ECBase::ECString()),
-      a180(ECBase::ECString()), a1A8(ECBase::ECString()), a1D0(ECBase::ECString()), a1F8(ECBase::ECString()),
-      a220(ECBase::ECString()), a248(0), a258(0), a268(ECBase::ECString()), a290(ECBase::ECDynArray<int>(0)),
-      a2AC(ECBase::ECDynArray<ECBase::ECString>(0)), a2C8(ECBase::ECDynArray<ECBase::ECString>(0)),
-      a2E4(ECBase::ECDynArray<int>(0)), a300(ECBase::ECDynArray<ECBase::ECString>(0)), a31C(false),
-      a32C(ECBase::ECString())
+    : prerequisites(ECBase::ECDynArray<int>(0)), prerequisiteMicroContentIds(ECBase::ECDynArray<ECBase::ECString>(0)),
+      prerequisiteTitles(ECBase::ECDynArray<ECBase::ECString>(0)), prcIds(ECBase::ECDynArray<int>(0)),
+      prcMicroContentIds(ECBase::ECDynArray<ECBase::ECString>(0))
 {
-    RegisterOfferMember(*this, L"ID", a0D0);
-    RegisterOfferMember(*this, L"Title", a0F8);
-    RegisterOfferMember(*this, L"ReleaseDate", a120);
-    RegisterOfferMember(*this, L"Languages", a148);
-    RegisterOfferMember(*this, L"Version", a158);
-    RegisterOfferMember(*this, L"Publisher", a180);
-    RegisterOfferMember(*this, L"Rating", a1A8);
-    RegisterOfferMember(*this, L"RatingDescription", a1D0);
-    RegisterOfferMember(*this, L"Description", a1F8);
-    RegisterOfferMember(*this, L"Image", a220);
-    RegisterOfferMember(*this, L"Price", a248);
-    RegisterOfferMember(*this, L"PresentationFlags", a258);
-    RegisterOfferMember(*this, L"Comments", a268);
-    RegisterOfferMember(*this, L"PreRequisites", a290);
-    RegisterOfferMember(*this, L"PreRequisiteMicroContentIDs", a2AC);
-    RegisterOfferMember(*this, L"PreRequisiteTitles", a2C8);
+    RegisterOfferMember(*this, L"ID", id);
+    RegisterOfferMember(*this, L"Title", title);
+    RegisterOfferMember(*this, L"ReleaseDate", releaseDate);
+    RegisterOfferMember(*this, L"Languages", languages);
+    RegisterOfferMember(*this, L"Version", version);
+    RegisterOfferMember(*this, L"Publisher", publisher);
+    RegisterOfferMember(*this, L"Rating", rating);
+    RegisterOfferMember(*this, L"RatingDescription", ratingDescription);
+    RegisterOfferMember(*this, L"Description", description);
+    RegisterOfferMember(*this, L"Image", image);
+    RegisterOfferMember(*this, L"Price", price);
+    RegisterOfferMember(*this, L"PresentationFlags", presentationFlags);
+    RegisterOfferMember(*this, L"Comments", comments);
+    RegisterOfferMember(*this, L"PreRequisites", prerequisites);
+    RegisterOfferMember(*this, L"PreRequisiteMicroContentIDs", prerequisiteMicroContentIds);
+    RegisterOfferMember(*this, L"PreRequisiteTitles", prerequisiteTitles);
     // Register the two parallel ID arrays in one full expression.
-    RegisterOfferMember(*this, L"PRCIDs", a2E4), RegisterOfferMember(*this, L"PRCMicroContentIDs", a300);
-    RegisterOfferMember(*this, L"FileSize", a32C);
+    RegisterOfferMember(*this, L"PRCIDs", prcIds),
+        RegisterOfferMember(*this, L"PRCMicroContentIDs", prcMicroContentIds);
+    RegisterOfferMember(*this, L"FileSize", fileSize);
 
-    *a0D0.GetValueAddress() = record->w38;
-    *a0F8.GetValueAddress() = record->w00;
-    *a120.GetValueAddress() = record->wa8;
+    *id.GetValueAddress() = record->w38;
+    *title.GetValueAddress() = record->w00;
+    *releaseDate.GetValueAddress() = record->wa8;
     {
-        unsigned int *p = a148.GetValueAddress();
+        unsigned int *p = languages.GetValueAddress();
         *p = record->itemFlags;
     }
-    *a158.GetValueAddress() = record->w70;
-    *a180.GetValueAddress() = record->w168;
-    *a1A8.GetValueAddress() = record->wc4;
-    *a1D0.GetValueAddress() = record->we0;
-    *a1F8.GetValueAddress() = record->w1c;
-    *a220.GetValueAddress() = record->w118;
+    *version.GetValueAddress() = record->w70;
+    *publisher.GetValueAddress() = record->w168;
+    *rating.GetValueAddress() = record->wc4;
+    *ratingDescription.GetValueAddress() = record->we0;
+    *description.GetValueAddress() = record->w1c;
+    *image.GetValueAddress() = record->w118;
     {
-        int *p = a248.GetValueAddress();
+        int *p = price.GetValueAddress();
         *p = record->price;
     }
     {
-        int *p = a258.GetValueAddress();
+        int *p = presentationFlags.GetValueAddress();
         *p = record->presentationFlags;
     }
     {
-        bool *p = a88.GetValueAddress();
+        bool *p = bioWareContent.GetValueAddress();
         *p = record->isBioWare;
     }
     {
-        bool *p = a98.GetValueAddress();
+        bool *p = meetsRequirements.GetValueAddress();
         *p = record->isGameVersionCompatible;
     }
-    aA8.Set(record->w8c);
-    a78.Set(record->hasBeenSeen);
-    *a32C.GetValueAddress() = record->w184;
+    gameVersion.Set(record->w8c);
+    detailsViewed.Set(record->hasBeenSeen);
+    *fileSize.GetValueAddress() = record->w184;
 
     for (unsigned int i = 0; i < record->v1c0.size(); ++i)
     {
-        a2E4.GetValueAddress()->push_back(record->v1c0[i].id);
-        a300.GetValueAddress()->push_back(record->v1c0[i].name);
+        prcIds.GetValueAddress()->push_back(record->v1c0[i].id);
+        prcMicroContentIds.GetValueAddress()->push_back(record->v1c0[i].name);
     }
 
     for (unsigned int i = 0; i < record->v1b0.size(); ++i)
     {
-        a290.GetValueAddress()->push_back(record->v1b0[i].productId);
-        a2AC.GetValueAddress()->push_back(record->v1b0[i].w00);
-        a2C8.GetValueAddress()->push_back(record->v1b0[i].w24);
+        prerequisites.GetValueAddress()->push_back(record->v1b0[i].productId);
+        prerequisiteMicroContentIds.GetValueAddress()->push_back(record->v1b0[i].w00);
+        prerequisiteTitles.GetValueAddress()->push_back(record->v1b0[i].w24);
     }
 
-    a0F8.NotifyObservers();
-    a0D0.NotifyObservers();
-    a120.NotifyObservers();
-    a148.NotifyObservers();
-    a158.NotifyObservers();
-    a180.NotifyObservers();
-    a1A8.NotifyObservers();
-    a1D0.NotifyObservers();
-    a1F8.NotifyObservers();
-    a220.NotifyObservers();
-    a248.NotifyObservers();
-    a258.NotifyObservers();
-    a88.NotifyObservers();
-    a290.NotifyObservers();
-    a2AC.NotifyObservers();
-    a2C8.NotifyObservers();
-    a2E4.NotifyObservers();
-    a300.NotifyObservers();
-    a98.NotifyObservers();
-    a32C.NotifyObservers();
+    title.NotifyObservers();
+    id.NotifyObservers();
+    releaseDate.NotifyObservers();
+    languages.NotifyObservers();
+    version.NotifyObservers();
+    publisher.NotifyObservers();
+    rating.NotifyObservers();
+    ratingDescription.NotifyObservers();
+    description.NotifyObservers();
+    image.NotifyObservers();
+    price.NotifyObservers();
+    presentationFlags.NotifyObservers();
+    bioWareContent.NotifyObservers();
+    prerequisites.NotifyObservers();
+    prerequisiteMicroContentIds.NotifyObservers();
+    prerequisiteTitles.NotifyObservers();
+    prcIds.NotifyObservers();
+    prcMicroContentIds.NotifyObservers();
+    meetsRequirements.NotifyObservers();
+    fileSize.NotifyObservers();
 }
 
 // From src/Online/0x004AE9B0_ContentManager_ContentManager.cpp
@@ -1086,7 +1069,7 @@ void ContentManager::UpdateOfferList()
                         bool alreadyInOffers = false;
                         for (unsigned int m = 0; m < offers->size(); ++m)
                         {
-                            if (*(*offers)[m]->a0D0.GetValueAddress() == item.w38)
+                            if (*(*offers)[m]->id.GetValueAddress() == item.w38)
                             {
                                 alreadyInOffers = true;
                                 break;
@@ -1110,7 +1093,7 @@ void ContentManager::UpdateOfferList()
                 {
                     for (unsigned int m = 0; m < offers->size(); ++m)
                     {
-                        if (*(*offers)[m]->a0D0.GetValueAddress() == (*items)[i].w38)
+                        if (*(*offers)[m]->id.GetValueAddress() == (*items)[i].w38)
                         {
                             offers->RemoveAt(m);
                             removed = true;
@@ -1125,9 +1108,9 @@ void ContentManager::UpdateOfferList()
                 bool found = false;
                 for (unsigned int j = 0; j < items->GetCount(); ++j)
                 {
-                    if (*(*offers)[i]->a0D0.GetValueAddress() == (*items)[j].w38)
+                    if (*(*offers)[i]->id.GetValueAddress() == (*items)[j].w38)
                     {
-                        (*offers)[i]->a78.Set(*(&(*items)[j].hasBeenSeen));
+                        (*offers)[i]->detailsViewed.Set((*items)[j].hasBeenSeen);
                         found = true;
                         break;
                     }
@@ -1192,7 +1175,7 @@ void ContentManager::UpdateInstalledContentList()
         {
             if (*(*list)[i]->microContentId.GetValueAddress() == (*records)[j].w1c)
             {
-                AttrBool *attr = &(*list)[i]->a78;
+                AttrBool *attr = &(*list)[i]->detailsViewed;
                 attr->Set((*records)[j].b174);
                 goto nextInstalled;
             }
@@ -1272,6 +1255,9 @@ ECBase::ECString DAT_00c2b314(L"paperdoll");
 // FUNCTION: 0x00AD5690 `dynamic atexit destructor for 'DAT_00c2b2f8''
 ECBase::ECString DAT_00c2b2f8(L"player");
 
+// FUNCTION: 0x00ACE9E0 `dynamic initializer for 'ECBase::ECDynArray<PRCItem>::s_default''
+// FUNCTION: 0x00AD5640 `dynamic atexit destructor for 'ECBase::ECDynArray<PRCItem>::s_default''
+
 // FUNCTION: 0x00ACEB70 `dynamic initializer for 'ECBase::ECDynArray<PrereqItem>::s_default''
 
 // FUNCTION: 0x00AD56D0 `dynamic atexit destructor for 'ECBase::ECDynArray<PrereqItem>::s_default''
@@ -1290,24 +1276,23 @@ int ContentManager::UpdateDownloadProgress(ECBase::ECString *contentId, int stat
                                            bool update, bool refresh)
 {
     ECBase::ECDynArray<PRCDownloadingContent *> *v = downloadingContentList.GetValueAddress();
-    ECBase::ECString *id = contentId;
-    int idx = FindDownloadingContent(id);
+    int idx = FindDownloadingContent(contentId);
     if (idx == -1)
     {
-        PRCDownloadingContent *item = new PRCDownloadingContent(id, status, percent, requestId);
+        PRCDownloadingContent *item = new PRCDownloadingContent(contentId, status, percent, requestId);
         v->push_back(item);
         idx = v->InlineSize() - 1;
-        FillDownloadingContentFromOffer(id, (*v)[idx]);
-        if (static_cast<char>((*v)[idx]->offerInfoLoaded) == 0)
-            CopyAddInItemToDownloadingContent(*id, (*v)[idx]);
+        FillDownloadingContentFromOffer(contentId, (*v)[idx]);
+        if ((*v)[idx]->offerInfoLoaded == 0)
+            CopyAddInItemToDownloadingContent(*contentId, (*v)[idx]);
     }
     if (update)
     {
         (*v)[idx]->a108.Set(status);
         (*v)[idx]->a118.Set(percent);
         (*v)[idx]->a0d0.Set(requestId);
-        *(*v)[idx]->a68.GetValueAddress() |= 2;
-        (*v)[idx]->a68.NotifyObservers();
+        *(*v)[idx]->dirtyFlags.GetValueAddress() |= 2;
+        (*v)[idx]->dirtyFlags.NotifyObservers();
         MarkProgressDirty();
     }
     downloadingContentList.NotifyObservers();
@@ -1389,8 +1374,7 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
 // FUNCTION: 0x004B0D80
 void ContentManager::AddDownloadingContentForSelectedOffer()
 {
-    ECBase::ECString *offerId = purchaseOfferId.GetValueAddress();
-    AddDownloadingContentForOffer(*offerId);
+    AddDownloadingContentForOffer(*purchaseOfferId.GetValueAddress());
 }
 
 // FUNCTION: 0x004B0F00 SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
@@ -1487,7 +1471,7 @@ int ContentManager::ValidatePurchase()
     bool selected = false;
     for (unsigned i = 0; i < offers.size(); ++i)
     {
-        if (offers[i]->a0D0 == purchaseOfferId)
+        if (offers[i]->id == purchaseOfferId)
         {
             selected = true;
             break;

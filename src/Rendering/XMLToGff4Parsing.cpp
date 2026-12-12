@@ -16,35 +16,35 @@
 extern ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x005B3AF0
-int __cdecl GraphicsStructures::ParseVertexSemantic(const ECBase::ECString &semanticName)
+GraphicsStructures::DeclUsage __cdecl GraphicsStructures::ParseVertexSemantic(const ECBase::ECString &semanticName)
 {
     if (semanticName.EqualsNoCase(L"POSITION"))
-        return D3DDECLUSAGE_POSITION;
+        return DECLUSAGE_POSITION;
     if (semanticName.EqualsNoCase(L"BLENDWEIGHT"))
-        return D3DDECLUSAGE_BLENDWEIGHT;
+        return DECLUSAGE_BLENDWEIGHT;
     if (semanticName.EqualsNoCase(L"BLENDINDICES"))
-        return D3DDECLUSAGE_BLENDINDICES;
+        return DECLUSAGE_BLENDINDICES;
     if (semanticName.EqualsNoCase(L"NORMAL"))
-        return D3DDECLUSAGE_NORMAL;
+        return DECLUSAGE_NORMAL;
     if (semanticName.EqualsNoCase(L"PSIZE"))
-        return D3DDECLUSAGE_PSIZE;
+        return DECLUSAGE_PSIZE;
     if (semanticName.EqualsNoCase(L"TEXCOORD"))
-        return D3DDECLUSAGE_TEXCOORD;
+        return DECLUSAGE_TEXCOORD;
     if (semanticName.EqualsNoCase(L"TANGENT"))
-        return D3DDECLUSAGE_TANGENT;
+        return DECLUSAGE_TANGENT;
     if (semanticName.EqualsNoCase(L"BINORMAL"))
-        return D3DDECLUSAGE_BINORMAL;
+        return DECLUSAGE_BINORMAL;
     if (semanticName.EqualsNoCase(L"TESSFACTOR"))
-        return D3DDECLUSAGE_TESSFACTOR;
+        return DECLUSAGE_TESSFACTOR;
     if (semanticName.EqualsNoCase(L"POSITIONT"))
-        return D3DDECLUSAGE_POSITIONT;
+        return DECLUSAGE_POSITIONT;
     if (semanticName.EqualsNoCase(L"COLOR"))
-        return D3DDECLUSAGE_COLOR;
+        return DECLUSAGE_COLOR;
     if (semanticName.EqualsNoCase(L"FOG"))
-        return D3DDECLUSAGE_FOG;
+        return DECLUSAGE_FOG;
     if (semanticName.EqualsNoCase(L"DEPTH"))
-        return D3DDECLUSAGE_DEPTH;
-    return semanticName.EqualsNoCase(L"SAMPLE") ? D3DDECLUSAGE_SAMPLE : -1;
+        return DECLUSAGE_DEPTH;
+    return semanticName.EqualsNoCase(L"SAMPLE") ? DECLUSAGE_SAMPLE : DECLUSAGE_INVALID;
 }
 
 // FUNCTION: 0x005B3C40
@@ -119,8 +119,8 @@ template <> ECBase::ECDynArray<unsigned short>::ECDynArray(unsigned int count)
 // From src/Rendering/0x005B3FC0_GraphicsStructures_StreamData_StreamData.cpp
 // FUNCTION: 0x005B3FC0
 GraphicsStructures::StreamData::StreamData()
-    : kind(0), semantic(-1), elementType(-1), indexType(-1), count(0), primitiveType(0), instance(0), looping(0),
-      frequency(1)
+    : kind(0), semantic(DECLUSAGE_INVALID), elementType(-1), indexType(-1), count(0), primitiveType(0), instance(0),
+      looping(0), frequency(1)
 {
 }
 

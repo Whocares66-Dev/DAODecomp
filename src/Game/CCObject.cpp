@@ -51,7 +51,6 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/Template.h"
 #include "Graphics/ISceneInstance.h"
-#include "Graphics/MaterialPassTemp.h"
 #include "Input.h"
 #include "Journal.h"
 #include "LocString.h"
@@ -2940,9 +2939,9 @@ bool CCObject::IsUsableNow()
 // FUNCTION: 0x0069A0C0 CCObject::GetObjectTimer
 
 // FUNCTION: 0x0069A0D0
-Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
+EffectList *CCObject::GetEffectList()
 {
-    return pass;
+    return effectList;
 }
 
 // FUNCTION: 0x0069A0E0 CCObject::MeleeRingSpot
@@ -3436,7 +3435,14 @@ void SaveSchema::AddObjectEventScriptField(Gff4::Template *builder, Gff4::Rooted
     builder->AddField(Gff4::FieldId::SavegameObjectEventScript, Gff4::FieldType(0xe));
 }
 
-EffectList *CCObject::GetEffectList()
+// Folded with ObjectNodeEmitterBlueprint::GetMeshParticleModel at 0x00560070.
+int CCObject::IsImmortal()
+{
+    return immortal;
+}
+
+// Folded with GetEffectList at 0x0069A0D0.
+EffectList *CCObject::vf04()
 {
     return effectList;
 }

@@ -213,7 +213,7 @@ void AnimModelLods::Queue(Graphics::IBaseObject *model)
 
 // From src/Animation/0x00A67BE0_AnimModelLods_ModelFileForLevel.cpp
 // FUNCTION: 0x00A67BE0
-int AnimModelLods::ModelFileForLevel(ECBase::ECString *name, unsigned int level, ECBase::ECString *out)
+int AnimModelLods::ModelFileForLevel(const ECBase::ECString *name, unsigned int level, ECBase::ECString *out)
 {
     int result = -1;
     ECBase::ECDynArray<ECBase::ECString> *list = 0;
@@ -372,7 +372,7 @@ void AnimModelLods::Reset()
 
 // From src/Animation/0x00A68100_AnimModelLods_CollectModelFilesForLevel.cpp
 // FUNCTION: 0x00A68100
-void AnimModelLods::CollectModelFilesForLevel(ECBase::ECDynArray<ECBase::ECString> *names, unsigned int level,
+void AnimModelLods::CollectModelFilesForLevel(const ECBase::ECDynArray<ECBase::ECString> *names, unsigned int level,
                                               ECBase::ECDynArray<ECBase::ECString> *files,
                                               ECBase::ECDynArray<unsigned int> *hashes)
 {
@@ -407,7 +407,7 @@ AnimModelLods::~AnimModelLods()
 
 // From src/Animation/0x00A68400_AnimModelLods_CollectModelFiles.cpp
 // FUNCTION: 0x00A68400
-void AnimModelLods::CollectModelFiles(ECBase::ECDynArray<ECBase::ECString> *modelNames)
+void AnimModelLods::CollectModelFiles(const ECBase::ECDynArray<ECBase::ECString> *modelNames)
 {
     for (unsigned int level = 0; level <= 3; ++level)
     {
@@ -471,7 +471,7 @@ bool AnimModelLods::LoadModel(const ECBase::ECString *modelName, const ECBase::E
     CollectModelFiles(&names);
     int level = GetOwnerLodLevel();
     ECBase::ECDynArray<ECBase::ECString> *range = &lodNames[level];
-    if (range->RawFirstRef() != 0 && (range->RawLastRef() - range->RawFirstRef()) != 0)
+    if (range->InlineSize() != 0)
     {
         ECBase::ECString *elem = range->At(0);
         if (elem->size() > 0)
@@ -495,15 +495,15 @@ bool AnimModelLods::LoadModel(const ECBase::ECString *modelName, const ECBase::E
 
 // From src/Animation/0x00A68C60_AnimModelLods_LoadModels.cpp
 // FUNCTION: 0x00A68C60
-bool AnimModelLods::LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name, int b,
-                               int c, int d, bool async, Graphics::IBaseObject *readyModel)
+bool AnimModelLods::LoadModels(const ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name,
+                               int b, int c, int d, bool async, Graphics::IBaseObject *readyModel)
 {
     bool result = false;
     ReleaseCurrentLod();
     CollectModelFiles(modelNames);
     int level = GetOwnerLodLevel();
     ECBase::ECDynArray<ECBase::ECString> *r = &lodNames[level];
-    if (r->RawFirstRef() != 0 && (r->RawLastRef() - r->RawFirstRef()) != 0)
+    if (r->InlineSize() != 0)
     {
         if (readyModel == 0)
         {

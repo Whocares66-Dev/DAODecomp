@@ -13,30 +13,6 @@ namespace GraphicsStructures
 {
 class MeshChunk;
 class StreamDataXMLBuilder;
-} // namespace GraphicsStructures
-struct StreamList
-{
-    unsigned int indexFormat;
-    std::vector<GraphicsStructures::StreamDataXMLBuilder *> ids;
-    StreamList() : indexFormat(1)
-    {
-    }
-};
-struct S3
-{
-    int a, b, c;
-};
-namespace GraphicsStructures
-{
-class StreamDataXMLBuilder;
-enum DeclType
-{
-    DECLTYPE_FORCE_DWORD = 0x7fffffff
-};
-enum DeclUsage
-{
-    DECLUSAGE_FORCE_DWORD = 0x7fffffff
-};
 class VertexElement;
 class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuilder
 {
@@ -53,17 +29,21 @@ class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuil
     bool LogOptimization();
     void WriteBounds(const Math::Vector4f &boxMin, const Math::Vector4f &boxMax, const Math::Vector4f &sphere);
     void WriteVertexDeclarators(const VertexElement *, unsigned int);
-    MeshChunkXMLBuilder(MeshChunk *meshChunk, Gff4::FlatRef flatRef, int index, int a, int b, int c); // 0x005800F0
+    MeshChunkXMLBuilder(MeshChunk *meshChunk, Gff4::FlatRef flatRef, int chunkIndex, int indexBytes,
+                        int vertexByteOffset, int startIndex); // 0x005800F0
     void WriteChunkHeader();
     MeshChunk *meshChunk;  // +18
     ECBase::ECString name; // +1C
-    StreamList streams;    // +38
+    unsigned int indexFormat;                    // +0x38
+    std::vector<StreamDataXMLBuilder *> streams; // +0x3C
     unsigned int indexCount, vertexCount;
-    int a5Field;
-    char *buf58;
-    char *buf5c;
+    int chunkIndex;   // +0x54
+    char *vertexData; // +0x58
+    char *indexData;  // +0x5C
     unsigned int primitiveType;
-    S3 s3;
+    int indexBytes;       // +0x64
+    int vertexByteOffset; // +0x68
+    int startIndex;       // +0x6C
     int optimizationMode;
     bool buildFailed;
     Gff4::FlatRef flatRef; // +78, includes the offset at +80

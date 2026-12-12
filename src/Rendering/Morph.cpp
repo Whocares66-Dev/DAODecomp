@@ -933,9 +933,9 @@ Morph::~Morph()
 // FUNCTION: 0x0056EDF0 ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<Math::VectorUA4f> >::ECHashMap
 
 // FUNCTION: 0x0056F010
-int Gff4::FlatFile::AddSortedTemplate(const Template *def)
+int Gff4::FlatFile::AddSortedTemplate(const Template &def)
 {
-    return AddUniqueTemplate(templates, MakeSortedStruct(*def));
+    return AddUniqueTemplate(templates, MakeSortedStruct(def));
 }
 
 // Defined inline in include/Gff4/FlatFile.h and emitted here.

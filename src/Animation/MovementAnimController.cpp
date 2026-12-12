@@ -27,19 +27,16 @@ inline bool TestFlag(unsigned flags, unsigned bit)
 
 extern CRules *g_rules;
 
-extern const float DAT_00B59A70;
-
-extern const float DAT_00B59A6C;
-
-// MovementAnimController tuning constants in .rdata (0x00B59A60..0x00B59A80; 0x00B59A6C/70 are in
-// AnimationConstants.cpp). External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+// MovementAnimController tuning constants in .rdata (0x00B59A60..0x00B59A80).
 extern const float kMoveAnimMinMotionWeight = 0.01f;    // 0x00B59A60 (StartLeafClips)
 extern const float kMoveAnimMaxBlend = 0.5f;            // 0x00B59A64
 extern const float kMoveAnimSpeedEpsilon = 1e-5f;       // 0x00B59A68
-extern const float kMoveAnimTurnMinDegrees = 30.0f;     // 0x00B59A74
-extern const float kMoveAnimNonCombatTurnRate = 120.0f; // 0x00B59A78 (EnterTurnInPlace)
-extern const float kMoveAnimCombatTurnRate = 240.0f;    // 0x00B59A7C (EnterTurnInPlace)
-extern const float kMoveAnimMinPlayRate = 0.25f;        // 0x00B59A80
+static const float s_straightStartMaxDegrees = 45.0f;   // 0x00B59A6C
+static const float s_halfTurnStartMinDegrees = 157.5f;  // 0x00B59A70
+static const float kMoveAnimTurnMinDegrees = 30.0f;     // 0x00B59A74
+static const float s_turnRateExplore = 120.0f;          // 0x00B59A78
+static const float s_turnRateCombat = 240.0f;           // 0x00B59A7C
+static const float kMoveAnimMinPlayRate = 0.25f;        // 0x00B59A80
 
 // The blend parameters and blend-node names (dynamic initialisers 0x00AD4DE0..0x00AD4FA0).
 ECBase::ECString MovementAnimController::s_paramMotion(L"Motion");
@@ -198,7 +195,7 @@ void MovementAnimController::SetRunLeanWeights(float leanValue, float blend)
 bool MovementAnimController::IsRunSpeed(float speed) const
 {
     bool r = false;
-    if (speed > data.speeds.gameSpeeds[1] - 0.000000999999997475242708)
+    if (speed > data.speeds.gameSpeeds[1] - static_cast<double>(Math::EPSILON))
         r = true;
     return r;
 }
@@ -240,7 +237,7 @@ void MovementAnimController::ZeroTreeWeights()
 void MovementAnimController::DeactivateWhenFaded()
 {
     float w = data.animBase->GetWeight(currentTreeName, 0);
-    if (w < 0.000000999999997475242708f)
+    if (w < Math::EPSILON)
     {
         ZeroTreeWeights();
         StopLeafClips();
@@ -667,9 +664,9 @@ void MovementAnimController::EnterStop()
                 node->GetGobTranslation(0, &gob);
                 float mag = Vector3::Magnitude(node->endTranslation);
                 double r = data.remainingDistance / mag;
-                if (r < 0.25)
+                if (r < kMoveAnimMinPlayRate)
                 {
-                    r = 0.25;
+                    r = kMoveAnimMinPlayRate;
                 }
                 rate = (float)r;
             }
@@ -683,34 +680,12 @@ void MovementAnimController::EnterStop()
     data.nextStopClip = 0;
 }
 
-__forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, float &yaw,
-                                                  const float &s_straightStartMaxDegrees,
-                                                  const float &s_halfTurnStartMinDegrees)
-{
-    float angle = Vector3::AngleBetween<Vector3>(&self->data.input[1], &self->data.input[3]);
-    bool odd = (self->data.moveFlags >> 2) & 1;
-    bool running = self->IsRunSpeed(self->data.targetSpeed);
-    if (s_straightStartMaxDegrees > angle)
-        return running ? 0x54 : 0x55;
-    if (s_halfTurnStartMinDegrees > angle)
-    {
-        yaw = angle / 90.0;
-        if (odd)
-            return (running ? 0x5c : 0x5e);
-        return (running ? 0x5b : 0x5d);
-    }
-    yaw = angle / 180.0;
-    if (odd)
-        return (running ? 0x58 : 0x5a);
-    return (running ? 0x57 : 0x59);
-}
-
 // From src/Animation/0x00A6AE30_MovementAnimController_EnterStart.cpp
 // FUNCTION: 0x00A6AE30
 void MovementAnimController::EnterStart()
 {
-    float local_c = 1.0f;
-    float local_8 = 1.0f;
+    float yawScale = 1.0f;
+    float translationScale = 1.0f;
     unsigned int clip;
     if (s_startStopEnabled && !data.strafing)
     {
@@ -722,7 +697,27 @@ void MovementAnimController::EnterStart()
         {
             if (!TestFlag(data.moveFlags, 0))
                 goto end;
-            clip = SelectDirectionalStart(this, local_c, DAT_00B59A6C, DAT_00B59A70);
+            float angle = Vector3::AngleBetween<Vector3>(&data.input[1], &data.input[3]);
+            bool odd = (data.moveFlags >> 2) & 1;
+            bool running = IsRunSpeed(data.targetSpeed);
+            if (angle < s_straightStartMaxDegrees)
+                clip = running ? 0x54 : 0x55;
+            else if (angle < s_halfTurnStartMinDegrees)
+            {
+                yawScale = angle / 90.0;
+                if (odd)
+                    clip = running ? 0x5c : 0x5e;
+                else
+                    clip = running ? 0x5b : 0x5d;
+            }
+            else
+            {
+                yawScale = angle / 180.0;
+                if (odd)
+                    clip = running ? 0x58 : 0x5a;
+                else
+                    clip = running ? 0x57 : 0x59;
+            }
         }
         AnimClip *node = data.animBase->GetNodeById(clip);
         if (node)
@@ -731,11 +726,11 @@ void MovementAnimController::EnterStart()
                 (node->endTranslation.y * node->endTranslation.y + node->endTranslation.x * node->endTranslation.x) +
                 node->endTranslation.z * node->endTranslation.z);
             if (data.remainingDistance > 0.0f && data.remainingDistance < length)
-                local_8 = data.remainingDistance / length;
+                translationScale = data.remainingDistance / length;
         }
         PlayTransition(clip, 1.0f);
-        data.animBase->rootMotion.SetYawScale(local_c);
-        data.animBase->rootMotion.translationScale = local_8;
+        data.animBase->rootMotion.SetYawScale(yawScale);
+        data.animBase->rootMotion.translationScale = translationScale;
         return;
     }
 end:
@@ -747,7 +742,7 @@ end:
 void MovementAnimController::EnterTurnInPlace()
 {
     float angle = Vector3::AngleBetween<Vector3>(&data.input[2], &data.input[3]);
-    if (angle > 30.0)
+    if (angle > kMoveAnimTurnMinDegrees)
     {
         unsigned int id;
         unsigned int flags = data.moveFlags;
@@ -769,7 +764,7 @@ void MovementAnimController::EnterTurnInPlace()
         {
             int len = clip->GetLengthMs();
             float maxRate = data.combat ? 3.0f : 1.3f;
-            float turnRate = data.combat ? 240.0f : 120.0f;
+            float turnRate = data.combat ? s_turnRateCombat : s_turnRateExplore;
             float rate = ((float)len * 0.001f * (turnRate / angle)) > maxRate
                              ? maxRate
                              : ((float)len * 0.001f * (turnRate / angle));
@@ -830,6 +825,8 @@ void MovementAnimController::SetInput(const MovementInput *in)
 ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
 
 ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
+
+// FUNCTION: 0x00A6B250 std::_Copy_opt<ECBase::ECString const*,ECBase::ECString*>
 
 // From src/Animation/0x00A6B2B0_MovementAnimController_LoadAppearance.cpp
 // FUNCTION: 0x00A6B2B0
@@ -1103,6 +1100,10 @@ void MovementAnimController::UpdateStrafeWeights(int dt)
     }
     data.blend = 4.0f;
 }
+
+// FUNCTION: 0x00A6BBE0 stdext::unchecked_copy<ECBase::ECString const*,ECBase::ECString*>
+
+// FUNCTION: 0x00A6BC10 stdext::unchecked_copy<enum MovementAnimController::MovementAnimId const*,enum MovementAnimController::MovementAnimId*>
 
 // From src/Animation/0x00A6BC40_MovementAnimController_SetMode.cpp
 // FUNCTION: 0x00A6BC40
@@ -1433,7 +1434,11 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     return handled;
 }
 
+// FUNCTION: 0x00A6C340 std::vector<ECBase::ECString>::_Insert<ECBase::ECString const*>
+
 // FUNCTION: 0x00A6C6C0 std::vector<enum MovementAnimController::MovementAnimId>::_Insert
+
+// FUNCTION: 0x00A6C950 std::vector<ECBase::ECString>::_Assign<ECBase::ECString const*>
 
 // FUNCTION: 0x00A6C9B0 std::vector<enum MovementAnimController::MovementAnimId>::_Assign
 

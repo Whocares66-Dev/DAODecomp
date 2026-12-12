@@ -28,6 +28,7 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
+#include "Physics/PhysicsUserRecord.h"
 #include "Quaternion.h"
 #include <math.h>
 #include <string.h>
@@ -40,21 +41,7 @@ float RandomUnitFloat();
 
 namespace Physics
 {
-NxShapeDesc *__fastcall MakeTriggerBoxShapeDesc(NxShape *const &shape, float margin);
 GeodesicSphere *GetGeodesicSphere();
-
-float __cdecl GetShapeVolume(NxShape *shape);
-unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
-IPhysicsActor *__cdecl GetShapeOwner(NxShape *shape);
-void __cdecl SetShapeVolume(NxShape *shape, float volume);
-void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
-void __cdecl SetShapeOwner(NxShape *shape, IPhysicsActor *owner);
-void __cdecl DestroyShapeUserRecord(NxShape *shape);
-
-void __cdecl SetActorRoomId(NxActor *actor, int roomId);
-void __cdecl SetActorObjectId(NxActor *actor, int id);
-void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
-void __cdecl DestroyActorUserRecord(NxActor *actor);
 
 unsigned int s_randomSeed; // 0x00C398A0
 
@@ -1032,7 +1019,7 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin)
         do
         {
             ShapeRef *slot = &shapes[i];
-            NxShapeDesc *desc = MakeTriggerBoxShapeDesc(slot->ptr, margin);
+            NxShapeDesc *desc = slot->MakeTriggerBoxShapeDesc(margin);
             if (desc)
             {
                 char *name = static_cast<char *>(::operator new(sizeof("Trigger")));

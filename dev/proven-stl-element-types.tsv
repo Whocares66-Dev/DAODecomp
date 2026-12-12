@@ -42,7 +42,7 @@ address	template	element	size	kind
 0x00A4F650	std::fill<std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>*,std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>>	Pathfinding::MapAbstractionBuilder::EdgeRecord	4	scalar int
 0x0046D580	std::vector<Physics::Contact>::_Ucopy	Physics::Contact	32	struct trivial
 0x00480F10	std::vector<Online::HttpRecord>::_Umove	Online::HttpRecord	64	class with two ECBase::ECString members
-0x00480F40	std::vector<OnlineRec24>::_Ucopy	OnlineRec24	8	struct trivial
+0x00480F40	std::vector<OnlineRec24>::_Umove	OnlineRec24	36	struct with two integers and one ECBase::ECString member
 0x00498AA0	std::fill<Offer*,Offer>	Offer	372	struct operator=
 0x004E8A10	std::vector<Elem14>::_Ucopy	Elem14	14	struct trivial
 0x00546890	std::_Fill<GraphicsStructures::ExportValue *,GraphicsStructures::ExportValue>	GraphicsStructures::ExportValue	48	struct trivial

@@ -7,7 +7,7 @@
 #include <vector>
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
+extern template bool std::vector<ECBase::ECString>::empty() const;
 
 extern const unsigned int DAT_00AF046C;
 extern const unsigned int DAT_00AF0458;

@@ -69,7 +69,7 @@ void DADM::PacketBuffer::Free()
 {
     if (data != 0)
     {
-        ::operator delete(data);
+        delete[] data;
     }
     data = 0;
 }
@@ -87,9 +87,9 @@ unsigned int DADM::PacketBuffer::ReadDword()
 
 // From src/Online/0x004A49F0_DADM_PacketBuffer_ReadByte.cpp
 // FUNCTION: 0x004A49F0
-unsigned char DADM::PacketBuffer::ReadByte()
+char DADM::PacketBuffer::ReadByte()
 {
-    unsigned char b = *this->cursor;
+    char b = *cursor;
     ++consumed;
     ++cursor;
     return b;
@@ -482,7 +482,7 @@ DADM::PacketBuffer::~PacketBuffer() throw()
 bool DADM::PacketBuffer::Allocate(unsigned int size)
 {
     Free();
-    char *dst = static_cast<char *>(::operator new(size));
+    char *dst = new char[size];
     data = dst;
     this->size = size;
     cursor = dst;
@@ -813,6 +813,8 @@ int DADM::CountMessagesOfKind(int kind, bool onlyUnknown)
 
 // FUNCTION: 0x004A62E0 ECBase::ECDynArray<DADM::ContentEntry *>::RemoveAt
 
+// FUNCTION: 0x004A6380 std::deque<DADM::PacketBuffer*>::front
+
 // From src/Online/0x004A63D0_DADM_RemoveContentEntry.cpp
 // FUNCTION: 0x004A63D0
 void DADM::RemoveContentEntry(int requestId, int kind)
@@ -855,17 +857,7 @@ void DADM::RemoveContentEntry(int requestId, int kind)
     }
 }
 
-// FUNCTION: 0x004A64F0
-template <> unsigned int ECBase::ECDeque<unsigned int>::PopFront()
-{
-    if (this->empty())
-    {
-        return s_default;
-    }
-    const unsigned int &value = this->front();
-    this->pop_front();
-    return value;
-}
+// FUNCTION: 0x004A64F0 ECBase::ECDeque<DADM::PacketBuffer*>::PopFront
 
 // FUNCTION: 0x004A6790
 template <> void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
@@ -975,11 +967,11 @@ bool DADM::QueueDownloadRequest(const ECBase::ECString &region, const ECBase::EC
     a->WriteWString(name);
     a->WriteByte(flag);
     PacketBuffer *b = new PacketBuffer();
-    const unsigned int packetAddress = (unsigned int)b;
+    PacketBuffer *const request = b;
     b->Allocate(size + 4);
     b->WriteDword(a->size);
     b->WriteBytes(a->data, a->size);
-    queue.push_back(packetAddress);
+    queue.push_back(request);
     return true;
 }
 
@@ -992,11 +984,10 @@ bool DADM::QueueCommand5(int value)
     a->WriteByte(5);
     a->WriteDword(value);
     PacketBuffer *b = new PacketBuffer();
-    const unsigned int packetAddress = (unsigned int)b;
     b->Allocate(9);
     b->WriteDword(a->size);
     b->WriteBytes(a->data, a->size);
-    queue.push_back(packetAddress);
+    queue.push_back(b);
     return true;
 }
 
@@ -1010,11 +1001,10 @@ bool DADM::QueueCommand8(int value, int unused, bool flag)
     a->WriteDword(value);
     a->WriteByte(flag);
     PacketBuffer *b = new PacketBuffer();
-    const unsigned int packetAddress = (unsigned int)b;
     b->Allocate(10);
     b->WriteDword(a->size);
     b->WriteBytes(a->data, a->size);
-    queue.push_back(packetAddress);
+    queue.push_back(b);
     return true;
 }
 
@@ -1027,11 +1017,10 @@ bool DADM::QueueCommand10(int value, int unused)
     a->WriteByte(0x0a);
     a->WriteDword(value);
     PacketBuffer *b = new PacketBuffer();
-    const unsigned int packetAddress = (unsigned int)b;
     b->Allocate(9);
     b->WriteDword(a->size);
     b->WriteBytes(a->data, a->size);
-    queue.push_back(packetAddress);
+    queue.push_back(b);
     return true;
 }
 
@@ -1559,11 +1548,10 @@ bool DADM::RequestFullStatus()
     first->Allocate(5);
     first->WriteByte(9);
     PacketBuffer *second = new PacketBuffer();
-    const unsigned int packetAddress = (unsigned int)second;
     second->Allocate(9);
     second->WriteDword(first->size);
     second->WriteBytes(first->data, first->size);
-    queue.push_back(packetAddress);
+    queue.push_back(second);
     return true;
 }
 
@@ -1665,7 +1653,7 @@ bool DADM::ProcessPacket()
     bool result = false;
     if (packet)
     {
-        switch (static_cast<signed char>(packet->ReadByte()))
+        switch (packet->ReadByte())
         {
         case 11:
             isConfigured = 1;
@@ -1729,7 +1717,7 @@ bool DADM::ProcessPacket()
         }
         case 6: {
             int id = packet->ReadDword();
-            int kind = static_cast<signed char>(packet->ReadByte());
+            int kind = packet->ReadByte();
             RemoveContentEntry(id, kind);
             result = true;
             break;
@@ -1739,7 +1727,7 @@ bool DADM::ProcessPacket()
             ECBase::ECString first = packet->ReadWString();
             ECBase::ECString second = packet->ReadWString();
             ECBase::ECString third = packet->ReadWString();
-            int kind = static_cast<signed char>(packet->ReadByte());
+            int kind = packet->ReadByte();
             ProcessStatusMessage(id, &first, &second, &third, kind);
             result = true;
             break;
@@ -1844,12 +1832,7 @@ void DADM::ProcessReceivedData()
         {
             ProcessPacket();
             packet->Free();
-            PacketBuffer *q = packet;
-            if (q != 0)
-            {
-                q->~PacketBuffer();
-                ::operator delete(q);
-            }
+            delete packet;
             packet = 0;
         }
         else
@@ -2056,7 +2039,7 @@ void DADM::Update()
                     StartQueuedInstalls();
                 if (state == 4 && isConfigured && queue.size() > 0 && offersXmlLoaded)
                 {
-                    PacketBuffer *p = (PacketBuffer *)queue.PopFront();
+                    PacketBuffer *p = queue.PopFront();
                     SendToControlSocket(p->data, p->size);
                     delete p;
                 }

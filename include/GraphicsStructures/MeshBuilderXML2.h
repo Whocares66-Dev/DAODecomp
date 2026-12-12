@@ -36,19 +36,19 @@ class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase
     void DefineMeshTemplates();                                  // 0x00582CD0, called at the end of the
                                                                  // constructor (0x00583291)
 
-    Multithreading::SynchSafePointer<Mesh> field8; // +0x08: constructor 0x00534A70 (0x00583233)
+    Multithreading::SynchSafePointer<Mesh> model;                      // +0x08: constructor 0x00534A70 (0x00583233)
     Graphics::GraphicsDriver *device;                                  // +0x10: the constructor's second argument (0x0058323C)
-    bool field14;                                  // +0x14: cleared at 0x00583248
+    bool hasResult;                                                    // +0x14: cleared at 0x00583248
     char pad15[7];                                 // +0x15
-    ECBase::ECDynArray<XMLBuilder *> field1C;      // +0x1C: ECDynArray constructor 0x0040D610 (0x0058324B), 0x10
+    ECBase::ECDynArray<XMLBuilder *> builders;     // +0x1C: ECDynArray constructor 0x0040D610 (0x0058324B), 0x10
                                                    // bytes to +0x2C
-    bool field2C;                                  // +0x2C: cleared at 0x00583262
+    bool inMeta;                                   // +0x2C: cleared at 0x00583262
     char pad2D[3];                                 // +0x2D
-    int field30;                                   // +0x30: zeroed (0x00583265)
-    int field34;                                   // +0x34: zeroed
-    int field38;                                   // +0x38: zeroed
-    int field3C;                                   // +0x3C: zeroed
-    int field40;                                   // +0x40: zeroed
+    int chunkIndex;                                // +0x30: zeroed (0x00583265)
+    int indexBytes;                                // +0x34: zeroed
+    int vertexByteOffset;                          // +0x38: zeroed
+    int startIndex;                                // +0x3C: zeroed
+    int maxVertexCount;                            // +0x40: zeroed
     Gff4::FlatFile mesh;                           // +0x44: constructor 0x00A2C3C0 with 'MESH', 'V0.1'
                                                    // (0x00583250, 0x00583255), ends at +0xF0
     ECBase::ECDynArray<unsigned int> chunkOffsets; // +0xF0: the file offset of each MESHGROUP struct;  constructor 0x00519A40 (0x00583285),

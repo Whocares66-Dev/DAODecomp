@@ -163,7 +163,7 @@ void Notifications::AddUberCodexAlert(ECBase::ECString *resref, ECBase::ECString
 void Notifications::AddUberAbilityAlert(int objectId, unsigned int abilityType, unsigned int abilityId)
 {
     Ability *record = GuiAbilityRecords::Find(abilityId);
-    if (!record || record->type.Get() == 12)
+    if (!record || record->guiType.Get() == 12)
         return;
     Alert *alert = new Alert();
     alert->type.Set(7);
@@ -177,7 +177,7 @@ void Notifications::AddUberAbilityAlert(int objectId, unsigned int abilityType, 
     }
     unsigned int stringId = record->nameStrRef.Get();
     LocString name(stringId);
-    ECBase::ECString *icon = record->m0D0.GetValueAddress();
+    ECBase::ECString *icon = record->icon.GetValueAddress();
     ECBase::ECString *text = name.GetText();
     alert->customText.Set(*text);
     alert->customIcon.Set(*icon);
@@ -458,7 +458,7 @@ void Notifications::AddCodexAlert(ECBase::ECString *entry, bool wasUber)
 void Notifications::AddAbilityAlert(unsigned int objectID, unsigned int abilityId, bool wasUber)
 {
     Ability *record = GuiAbilityRecords::Find(abilityId);
-    if (!record || record->type.Get() == 12)
+    if (!record || record->guiType.Get() == 12)
         return;
     Alert *alert = GetOrCreateByType(7);
     if (!alert)

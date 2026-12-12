@@ -21,7 +21,7 @@ class AnimBaseWield : public AnimBase
                             unsigned int weaponItem); // 0x00A66B70
     bool DetachWeapon(int slot);                      // 0x00A66E70
     void UnloadWeapons();                             // 0x00A66ED0
-    bool LoadWeapon(ECBase::ECString *name, unsigned char slot, int a, int b,
+    bool LoadWeapon(const ECBase::ECString *name, unsigned char slot, int a, int b,
                     int c); // 0x00A672F0
     bool ApplyWeaponTint(TintBlock *tint,
                          unsigned char slot); // 0x00A67510 (ret 8; the slot a byte: sub bl,3 on [esp+..],

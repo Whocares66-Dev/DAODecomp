@@ -40,30 +40,28 @@ Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 #endif
 
 extern const unsigned int DAT_00AF0448;
-
 extern const unsigned int DAT_00AF0458;
+extern CClientOptions *g_ClientOptions;
 
 namespace ECFileAccess
 {
 bool DeleteFile(const ECBase::ECString &path);
+bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
+                       ECBase::ECList<DirectoryEntry> &files, bool sort);
+} // namespace ECFileAccess
 
-}
+template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
+    ECFileAccess::DirectoryEntry>::size() const;
+
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+
+extern template ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
+    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
 
 // Folded constant-true filter predicate (Stub::ReturnTrue at 0x004137C0).
 bool __cdecl IsAnyShot(GUI::GUIScreenshotInfo *)
 {
     return true;
-}
-
-extern template class std::map<ECBase::ECString, ECBase::ECString>;
-
-template <>
-ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
-
-static inline const bool &AsBoolRef(const unsigned char &flag)
-{
-    return reinterpret_cast<const bool &>(flag);
 }
 
 static __forceinline void ShowUploadPopup(unsigned int id)
@@ -725,15 +723,11 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::DeleteSelectedScreenshotsM
     return true;
 }
 
-// The achievement list's out-of-line At (its default element 0x00C34068 is the one this file's achievement
-// lists use).
 // FUNCTION: 0x00621ED0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::operator+=
 
+// The achievement list uses s_default at 0x00C34068.
 // FUNCTION: 0x00621EF0 ECBase::ECDynArray<OnlineFeatures::Achievement*>::At
-template OnlineFeatures::Achievement **ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned int);
 
-// From
-// src/GUI/0x00622010_GUI_GUICommunityFeatures_HandleMessage_ClearAchievementStatusMessage.cpp
 // FUNCTION: 0x00621F20 SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 // FUNCTION: 0x00621F60 SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 // FUNCTION: 0x00621FC0 ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::At
@@ -841,10 +835,10 @@ void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achieve
     howToUnlock.Set(record->str9C);
     icon.Set(record->strF0);
     unlockedDate.Set(record->strD4);
-    isUnlocked.Set(AsBoolRef(record->isUnlocked));
-    isOnline.Set(AsBoolRef(record->isOnline));
-    isNew.Set(AsBoolRef(record->isNew));
-    isSecret.Set(AsBoolRef(record->isSecret));
+    isUnlocked.Set(record->isUnlocked);
+    isOnline.Set(record->isOnline);
+    isNew.Set(record->isNew);
+    isSecret.Set(record->isSecret);
 }
 
 // From
@@ -860,12 +854,18 @@ GUI::GUICommunityFeatures::tagFilterData::tagFilterData(ECBase::ECString name, S
 
 // From
 // src/GUI/0x006231C0_GUI_GUICommunityFeatures_tagFilterData_tagFilterData.cpp
+// FUNCTION: 0x00623190 [thunk]:GUI::GUICommunityFeatures::tagFilterData::`vector deleting destructor'
+
+// FUNCTION: 0x006231A0 [thunk]:GUI::GUICommunityFeatures::tagFilterData::`vector deleting destructor'
+
+// FUNCTION: 0x006231B0 [thunk]:GUI::GUICommunityFeatures::tagFilterData::`vector deleting destructor'
+
 // tagFilterData declares no destructor: the compiler-generated one (no vftable
 // stores, as in the exe) is emitted here.
 // FUNCTION: 0x006231C0 GUI::GUICommunityFeatures::tagFilterData::~tagFilterData
 
-// From
-// src/GUI/0x00623240_GUI_GUICommunityFeatures_HandleMessage_SelectScreenshotMessage.cpp
+// FUNCTION: 0x00623220 GUI::GUICommunityFeatures::tagFilterData::`scalar deleting destructor'
+
 // FUNCTION: 0x00623240
 bool GUI::GUICommunityFeatures::HandleMessage(const ::SelectScreenshotMessage &message)
 {
@@ -1146,7 +1146,12 @@ GUI::GUICommunityFeatures::~GUICommunityFeatures()
     attr154.GetValueAddress()->DestroyAll(false);
 }
 
-// From src/GUI/0x00624FA0_GUI_GUICommunityFeatures_GetClassInfo.cpp
+// FUNCTION: 0x00624F70 [thunk]:GUI::GUICommunityFeatures::`vector deleting destructor'
+
+// FUNCTION: 0x00624F80 [thunk]:GUI::GUICommunityFeatures::`vector deleting destructor'
+
+// FUNCTION: 0x00624F90 [thunk]:GUI::GUICommunityFeatures::`vector deleting destructor'
+
 // FUNCTION: 0x00624FA0
 inline Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
 {
@@ -1240,19 +1245,7 @@ SmartData::SmartObject *GUI::GUICommunityFeatures::Clone()
     return new GUICommunityFeatures(*this);
 }
 
-extern CClientOptions *g_ClientOptions;
-
-namespace ECFileAccess
-{
-bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
-                       ECBase::ECList<DirectoryEntry> &files, bool sort);
-
-}
-
-template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
-    ECFileAccess::DirectoryEntry>::size() const;
-
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+// FUNCTION: 0x00625810 GUI::GUICommunityFeatures::`scalar deleting destructor'
 
 // FUNCTION: 0x00625830
 void GUI::GUICommunityFeatures::RefreshData()

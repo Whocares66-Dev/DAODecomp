@@ -67,6 +67,10 @@ AnimModelLod::Entry::~Entry()
 {
 }
 
+// FUNCTION: 0x00A6CCE0 std::_Uninit_copy<Multithreading::SynchSafePointer<Graphics::MaterialObject>*,Multithreading::SynchSafePointer<Graphics::MaterialObject>*,std::allocator<Multithreading::SynchSafePointer<Graphics::MaterialObject> > >
+
+// FUNCTION: 0x00A6CD80 std::_Uninit_fill_n<Multithreading::SynchSafePointer<Graphics::MaterialObject>*,unsigned int,Multithreading::SynchSafePointer<Graphics::MaterialObject>,std::allocator<Multithreading::SynchSafePointer<Graphics::MaterialObject> > >
+
 // FUNCTION: 0x00A6CE20
 void AnimModelLod::DestroyEntries(bool eraseAll)
 {
@@ -103,6 +107,20 @@ AnimModelLod::~AnimModelLod()
     constructTask = 0;
     DestroyEntries(false);
 }
+
+// FUNCTION: 0x00A6D010 std::vector<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::_Ufill
+
+// FUNCTION: 0x00A6D050 std::vector<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::_Umove<Multithreading::SynchSafePointer<Graphics::MaterialObject>*>
+
+// FUNCTION: 0x00A6D080 std::vector<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::_Insert_n
+
+// FUNCTION: 0x00A6D320 std::vector<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::resize
+
+// FUNCTION: 0x00A6D410 std::vector<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::insert
+
+// FUNCTION: 0x00A6D4A0 std::vector<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::push_back
+
+// FUNCTION: 0x00A6D530 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::ECDynArray
 
 // FUNCTION: 0x00A6D5A0
 void AnimModelLod::Entry::RequestResources()
@@ -210,3 +228,9 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
 }
 
 void *AnimModelLod::s_defaultEntry;
+
+// FUNCTION: 0x00AD9660 `AnimModelLod::Entry::RequestResources'::`2'::`dynamic atexit destructor for 's_mmhExtension''
+// FUNCTION: 0x00AD9670 `AnimModelLod::Entry::RequestResources'::`2'::`dynamic atexit destructor for 's_mshExtension''
+// FUNCTION: 0x00AD9680 `AnimModelLod::Entry::RequestResources'::`2'::`dynamic atexit destructor for 's_maoExtension''
+// FUNCTION: 0x00AD9690 `AnimModelLod::Entry::RequestResources'::`2'::`dynamic atexit destructor for 's_extension''
+// FUNCTION: 0x00AD96A0 `AnimModelLod::Entry::RequestResources'::`2'::`dynamic atexit destructor for 's_fileName''

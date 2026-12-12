@@ -2,27 +2,36 @@
 #include "GUI/GUISkills.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "CClientExoApp.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
 #include "SmartData/TokenManager.h"
 
 namespace GUI
 {
 Messages::ClassInfo GUISkills::s_classInfo = {-1, 0};
-} // namespace GUI
 
-namespace GUI
+// Folded with GUITactics::Close at 0x0072DB00.
+void GUISkills::Close()
 {
+    GUIScene::Close();
+}
+
 // FUNCTION: 0x0072FB10
 GUISkills::~GUISkills()
 {
 }
+
+// FUNCTION: 0x0072FB30 [thunk]:GUI::GUISkills::`vector deleting destructor'
+
+// FUNCTION: 0x0072FB40 [thunk]:GUI::GUISkills::`vector deleting destructor'
+
+// FUNCTION: 0x0072FB50 [thunk]:GUI::GUISkills::`vector deleting destructor'
 
 // FUNCTION: 0x0072FB60
 Messages::ClassInfo *GUISkills::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x0072FB90 GUI::GUISkills::`scalar deleting destructor'
 
 // FUNCTION: 0x0072FBB0
 void GUISkills::OnShow()
@@ -36,13 +45,10 @@ void GUISkills::OnShow()
     GUIScene::OnShow();
 }
 
-// The executable leaves eax as is when registration is skipped.
-
 // FUNCTION: 0x0072FC50
 void GUISkills::RegisterClass()
 {
-    StaticClassInfo();
-    if (s_classInfo.id == -1)
+    if (StaticClassInfo()->id == -1)
     {
         if (GUIScene::StaticClassInfo()->id == -1)
         {
@@ -64,9 +70,3 @@ GUISkills::GUISkills() : GUIScene(L"Skills", L"skills", 3, 10, 4)
 }
 
 } // namespace GUI
-
-// the exe folds this body with GUI::GUITactics::Close (0x0072DB00)
-void GUI::GUISkills::Close()
-{
-    GUIScene::Close();
-}

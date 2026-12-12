@@ -33,7 +33,7 @@ unsigned int GraphicsStructures::MeshChunk::GetIndexDataSize()
 // From src/Rendering/0x0057E410_GraphicsStructures_MeshChunk_MeshChunk.cpp
 // FUNCTION: 0x0057E410
 GraphicsStructures::MeshChunk::MeshChunk()
-    : vertexElements(0), vertexSize(0), storedVertexCount(0), indexCount(0), indexData(0), vertexData(0), baseVertex(0),
+    : vertexElements(0), vertexSize(0), storedVertexCount(0), indexCount(0), vertexData(0), indexData(0), baseVertex(0),
       vertexByteOffset(0), minVertexIndex(0), vertexCount(0), startIndex(0), instanceCount(1)
 {
     hasBounds = false;
@@ -43,9 +43,9 @@ GraphicsStructures::MeshChunk::MeshChunk()
 // FUNCTION: 0x0057E4E0
 GraphicsStructures::MeshChunk::~MeshChunk()
 {
-    ::operator delete(vertexElements);
+    delete[] vertexElements;
+    delete[] vertexData;
     delete[] indexData;
-    ::operator delete(vertexData);
 }
 
 // From src/Rendering/0x0057E590_GraphicsStructures_MeshChunk_SetBounds.cpp

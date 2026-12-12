@@ -13,10 +13,6 @@
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
 
-template <>
-int SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>::Get() const;
-
 Messages::ClassInfo GUI::GUIPurchaseConfirm::s_classInfo = {-1, 0};
 
 Messages::ClassInfo ConfirmPurchaseMessage::s_classInfo = {-1, 0};

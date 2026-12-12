@@ -253,6 +253,8 @@ void HttpManager::UpdateUpload()
 
 // FUNCTION: 0x00490760 std::vector<Online::HttpRecord>::insert
 
+// FUNCTION: 0x004907F0 std::vector<OnlineRec24>::insert
+
 // From src/Online/0x004908A0_HttpManager_HttpManager.cpp
 // FUNCTION: 0x004908A0
 HttpManager::~HttpManager()
@@ -266,7 +268,11 @@ HttpManager::~HttpManager()
 
 // FUNCTION: 0x00490910 std::vector<Online::HttpRecord>::push_back
 
+// FUNCTION: 0x004909A0 std::vector<OnlineRec24>::push_back
+
 // FUNCTION: 0x00490A40 ECBase::ECDynArray<Online::HttpRecord>::ECDynArray(unsigned int)
+
+// FUNCTION: 0x00490AB0 ECBase::ECDynArray<OnlineRec24>::ECDynArray(unsigned int)
 
 // From src/Online/0x00490B20_HttpManager_HttpManager.cpp
 // FUNCTION: 0x00490B20

@@ -1,12 +1,12 @@
 #include "PCH/AnimationPCH.h"
 #include "Multithreading/ThreadManager.h"
 #include "Graphics/IAnimatable.h"
+#include "Graphics/IBaseObject.h"
 #include "Animation/AnimationTask.h"
 #include "Animation/AnimSceneManagerDefault.h"
-namespace Graphics { class ISceneInstance; }
 
 // FUNCTION: 0x00810D30
-void Animation::AnimSceneManagerDefault::OnObjectEvent(void *object, int kind)
+void Animation::AnimSceneManagerDefault::OnObjectEvent(Graphics::IBaseObject *object, int kind)
 {
     switch (kind)
     {
@@ -22,7 +22,7 @@ void Animation::AnimSceneManagerDefault::OnObjectEvent(void *object, int kind)
 // From
 // src/Animation/0x00810D60_Animation_AnimSceneManagerDefault_BeginUpdate.cpp
 // FUNCTION: 0x00810D60
-void Animation::AnimSceneManagerDefault::BeginUpdate(Graphics::ISceneInstance *unused1, void *unused2)
+void Animation::AnimSceneManagerDefault::BeginUpdate(Graphics::ISceneInstance *, Renderer::ICameraInternal *)
 {
     Multithreading::TaskGroup *g = &taskGroup;
     g->Begin();
@@ -47,13 +47,12 @@ void Animation::AnimSceneManagerDefault::WaitForUpdate()
 // From
 // src/Animation/0x00810DB0_Animation_AnimSceneManagerDefault_OnObjectAdded.cpp
 // FUNCTION: 0x00810DB0
-void Animation::AnimSceneManagerDefault::AddObject(void *object)
+void Animation::AnimSceneManagerDefault::AddObject(Graphics::IBaseObject *object)
 {
-    Graphics::IBaseObject *obj = static_cast<Graphics::IBaseObject *>(object);
-    Graphics::IAnimatable *anim = obj->AsAnimatable();
+    Graphics::IAnimatable *anim = object->AsAnimatable();
     if (anim != 0)
     {
-        unsigned int flags = obj->GetFlags();
+        unsigned int flags = object->GetFlags();
         if ((flags & 0x40) == 0)
         {
             Multithreading::Task *task = anim->GetAnimationTask();
@@ -65,10 +64,9 @@ void Animation::AnimSceneManagerDefault::AddObject(void *object)
 // From
 // src/Animation/0x00810E00_Animation_AnimSceneManagerDefault_OnObjectRemoved.cpp
 // FUNCTION: 0x00810E00
-void Animation::AnimSceneManagerDefault::RemoveObject(void *object)
+void Animation::AnimSceneManagerDefault::RemoveObject(Graphics::IBaseObject *object)
 {
-    Graphics::IBaseObject *obj = (Graphics::IBaseObject *)object;
-    Graphics::IAnimatable *id = obj->AsAnimatable();
+    Graphics::IAnimatable *id = object->AsAnimatable();
     if (id != 0)
     {
         Multithreading::Task *task = id->GetAnimationTask();

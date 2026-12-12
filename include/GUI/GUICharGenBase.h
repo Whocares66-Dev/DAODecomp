@@ -33,6 +33,6 @@ class GUICharGenBase : public GUI::GUIScene
     bool HandleMessage(const ::CharGenEndMessage &message);             // 0x007FCA90
     bool HandleMessage(const ::ResetMessage &message);                  // 0x007FC540
 
-    int field0xC0; // +0xC0
+    int creatureId; // +0xC0
 };
 } // namespace GUI

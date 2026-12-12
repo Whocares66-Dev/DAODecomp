@@ -30,12 +30,11 @@ class LightManagerDefault : public Graphics::ISceneSubManager
   public:
     virtual ~LightManagerDefault(); // slot 0, 0x004637B0
     virtual void PrepareFrame();    // override slot 1, matched, 0x00462360
-    virtual void BeginUpdate(Graphics::ISceneInstance *unused1,
-                             void *unused2); // override slot 3, matched, 0x00462800
-    virtual void AddObject(void *object);    // override slot 5, matched, 0x00464E30
-    virtual void RemoveObject(void *object); // override slot 7, matched, 0x00465190
-    virtual void OnObjectEvent(void *object,
-                               int kind); // override slot 8, matched, 0x00810D30
+    virtual void BeginUpdate(Graphics::ISceneInstance *scene,
+                             ICameraInternal *camera);                   // override slot 3, matched, 0x00462800
+    virtual void AddObject(Graphics::IBaseObject *object);               // override slot 5, matched, 0x00464E30
+    virtual void RemoveObject(Graphics::IBaseObject *object);            // override slot 7, matched, 0x00465190
+    virtual void OnObjectEvent(Graphics::IBaseObject *object, int kind); // override slot 8, matched, 0x00810D30
     void MarkChanged();
     void MarkLayoutChanged();
     void NextFrame();
@@ -49,7 +48,7 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     void ChooseForPoint(const Math::Vector4f *place, float radius, LightState *state, unsigned char mask);
     void ChooseForLevel(Graphics::IRenderableNode **pr, float *p2, float *p3, bool p4, bool p5);
     void ChooseForMoving(Graphics::IRenderableNode **, Math::Vector4f *, Math::Vector4f *, bool);
-    LightManagerDefault(void *scene);
+    LightManagerDefault(Graphics::ISceneInstance *scene);
     static int pointLights, pointLightsOther, lightsOfType2, lightsOfType3;
     void ChooseLightsOf(Graphics::IRenderableNode *obj);
     LightList levelDynamic;         // +0xC

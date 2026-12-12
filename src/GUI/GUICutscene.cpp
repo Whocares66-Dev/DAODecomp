@@ -15,11 +15,19 @@ GUICutscene::~GUICutscene()
 {
 }
 
+// FUNCTION: 0x007335A0 [thunk]:GUI::GUICutscene::`vector deleting destructor'
+
+// FUNCTION: 0x007335B0 [thunk]:GUI::GUICutscene::`vector deleting destructor'
+
+// FUNCTION: 0x007335C0 [thunk]:GUI::GUICutscene::`vector deleting destructor'
+
 // FUNCTION: 0x007335D0
 Messages::ClassInfo *GUICutscene::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x00733600 GUI::GUICutscene::`scalar deleting destructor'
 
 // FUNCTION: 0x00733620
 void GUICutscene::RegisterClass()

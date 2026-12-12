@@ -26,6 +26,8 @@ AnimationTreeBuilder::Node::Node(const Node &other) : name(other.name), text(oth
     parentIndex = other.parentIndex;
 }
 
+// FUNCTION: 0x00816A70 std::_Copy_opt<Animation::AnimationTreeBuilder::Node*,Animation::AnimationTreeBuilder::Node*,std::forward_iterator_tag>
+
 // FUNCTION: 0x00816AD0
 inline AnimationTreeBuilder::Node::Node()
 {
@@ -36,7 +38,17 @@ inline AnimationTreeBuilder::Node::Node()
     parentIndex = -1;
 }
 
+// FUNCTION: 0x00816B40 std::_Copy_backward_opt<Animation::AnimationTreeBuilder::Node*,Animation::AnimationTreeBuilder::Node*,std::forward_iterator_tag>
+
 // FUNCTION: 0x00816BA0 ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::At
+
+// FUNCTION: 0x00816BE0 std::_Fill<Animation::AnimationTreeBuilder::Node*,Animation::AnimationTreeBuilder::Node>
+
+// FUNCTION: 0x00816C40 std::_Copy_backward_opt<Animation::AnimationTreeBuilder::Node*,Animation::AnimationTreeBuilder::Node*>
+
+// FUNCTION: 0x00816CA0 stdext::unchecked_copy<Animation::AnimationTreeBuilder::Node*,Animation::AnimationTreeBuilder::Node*>
+
+// FUNCTION: 0x00816D00 std::_Uninit_copy<Animation::AnimationTreeBuilder::Node*,Animation::AnimationTreeBuilder::Node*,std::allocator<Animation::AnimationTreeBuilder::Node> >
 
 // FUNCTION: 0x00816DA0
 void AnimationTreeBuilder::LinkParents()
@@ -50,7 +62,17 @@ void AnimationTreeBuilder::LinkParents()
     }
 }
 
+// FUNCTION: 0x00816EA0 stdext::_Unchecked_move_backward<Animation::AnimationTreeBuilder::Node*,Animation::AnimationTreeBuilder::Node*>
+
+// FUNCTION: 0x00816ED0 std::_Uninit_fill_n<Animation::AnimationTreeBuilder::Node*,unsigned int,Animation::AnimationTreeBuilder::Node,std::allocator<Animation::AnimationTreeBuilder::Node> >
+
+// FUNCTION: 0x00816F70 std::_Destroy_range<Animation::AnimationTreeBuilder::Node,std::allocator<Animation::AnimationTreeBuilder::Node> >
+
 // FUNCTION: 0x00816FE0 ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::Back
+
+// FUNCTION: 0x00817050 std::vector<Animation::AnimationTreeBuilder::Node>::_Ufill
+
+// FUNCTION: 0x00817090 std::vector<Animation::AnimationTreeBuilder::Node>::_Destroy
 
 // FUNCTION: 0x008170B0 ECBase::ECHashMap<unsigned int,unsigned int,ECBase::ECHashParams<unsigned int> >::Find
 
@@ -88,10 +110,22 @@ void AnimationTreeBuilder::ParseAttributes(const wchar_t **attrs)
     }
 }
 
+// FUNCTION: 0x00817310 std::vector<Animation::AnimationTreeBuilder::Node>::erase
+
+// FUNCTION: 0x00817370 std::vector<Animation::AnimationTreeBuilder::Node>::_Umove<Animation::AnimationTreeBuilder::Node*>
+
+// FUNCTION: 0x008173A0 ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::~ECDynArray
+
+// FUNCTION: 0x008173E0 std::vector<Animation::AnimationTreeBuilder::Node>::_Insert_n
+
 // FUNCTION: 0x008176F0
 AnimationTreeBuilder::~AnimationTreeBuilder()
 {
 }
+
+// FUNCTION: 0x00817770 std::vector<Animation::AnimationTreeBuilder::Node>::resize
+
+// FUNCTION: 0x00817890 std::vector<Animation::AnimationTreeBuilder::Node>::insert
 
 // FUNCTION: 0x00817940 Animation::AnimationTreeBuilder::`scalar deleting destructor'
 
@@ -209,7 +243,7 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
     node.AddField(Gff4::FieldId::AnimationTreeNodeFirstChild, Gff4::FieldType(4), 16);
     node.AddField(Gff4::FieldId::AnimationTreeNodeNumChildren, Gff4::FieldType(4), 20);
     node.AddField(Gff4::FieldId::AnimationTreeNodeParent, Gff4::FieldType(5), 24);
-    unsigned int type = flatFile->AddSortedTemplate(&node);
+    unsigned int type = flatFile->AddSortedTemplate(node);
     Gff4::Template tree(0x65657274);
     tree.AddField(Gff4::FieldId::AnimationTreeName, Gff4::FieldType(14));
     AddField(tree, Gff4::FieldId::AnimationTree, type | 0xc0000000u);

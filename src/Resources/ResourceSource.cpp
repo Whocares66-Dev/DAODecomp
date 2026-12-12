@@ -8,7 +8,7 @@
 #include "ECResMan/ResMan.h"
 #include <algorithm>
 
-template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
+extern template void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 // FUNCTION: 0x004E6550
 bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,

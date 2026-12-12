@@ -79,6 +79,7 @@
 #include "Math/Vector3.h"
 #include <vector>
 #include "Gff4/ListReader.h"
+#include "Gff4/ReadList.h"
 #include "ECResMan.h"
 #include "ECResMan/ResMan.h"
 #include "RimLoadedMessage.h"
@@ -1382,19 +1383,12 @@ CCModule::CCModule(ECBase::ECString n)
     tutorialControl = new TutorialControl;
 }
 
-static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
-{
-    int offset;
-    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
-    return offset;
-}
-
 static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
 {
     Gff4::ListReader out;
     Gff4::Field *field = FindField(reader, Gff4::FieldId::RimTreeChildList);
-    int offset;
-    if (field && (offset = ListOffset(reader, *field)) != -1)
+    unsigned int offset;
+    if (field && (offset = Gff4::ReadListOffset(reader, field)) != ~0u)
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         Gff4::FileHeader *header = reader.image;
@@ -1406,7 +1400,7 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
         // HACK(0x006048B0): phantom compare with identical arms. It reaches register allocation (offset and type
         // become candidates, offset is coloured ecx and type edx, the reader's dataPtr load is left to edi so the
         // constant 0 is split and kept in edx here, as in the exe) and the arms are merged afterwards: no bytes.
-        if (static_cast<unsigned int>(offset) == type) // HACK(0x006048B0): phantom compare
+        if (offset == type) // HACK(0x006048B0): phantom compare
         {
             out.image = header;
             out.elementType = type;
@@ -1428,19 +1422,9 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
     return out;
 }
 
-static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
+static inline bool IsValidAreaRow(const Gff4::StructReader &reader)
 {
-    Gff4::Field *field = FindField(row, Gff4::FieldId::RimTreeChildList);
-    if (field)
-    {
-        int offset = ListOffset(row, *field);
-        if (offset != -1)
-        {
-            return Gff4::ListReader(row.image->Data() + offset, row.image, row.imageSize,
-                                    static_cast<unsigned short>(field->typeWord));
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, -1);
+    return reader.dataPtr != 0;
 }
 
 // NONMATCHING: 31 bytes differ; register choice and store order in the inlined ReadAreaList found arm (header/sum/size in esi/eax/edi, exe eax/esi/eax) and four scratch-register picks after it
@@ -1476,9 +1460,9 @@ void CCModule::ReadCifAreaLists()
         for (unsigned int j = 0; j < count; ++j)
         {
             Gff4::StructReader item = cifAreaLists[listIndex].GetStructElement(j);
-            if (item.dataPtr)
+            if (IsValidAreaRow(item))
             {
-                Gff4::ListReader names = CampaignAreaRows(item);
+                Gff4::ListReader names = Gff4::ReadListField(item, FindField(item, Gff4::FieldId::RimTreeChildList));
                 // HACK(0x006048B0): the loop test is written out so that its exit side can hold a dead block.
                 for (unsigned int k = 0;; ++k) // HACK(0x006048B0): loop test moved into the body, see below
                 {
@@ -1507,7 +1491,7 @@ void CCModule::ReadCifAreaLists()
                         break;
                     }
                     Gff4::StructReader entry = names.GetStructElement(k);
-                    if (entry.dataPtr)
+                    if (IsValidAreaRow(entry))
                         areaMapEntry.Insert(entry.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()),
                                             j);
                 }
@@ -1575,13 +1559,13 @@ void CCModule::LoadCampaignCif()
     for (unsigned int i = 0; i < count; ++i)
     {
         Gff4::StructReader row = areaListReader.GetStructElement(i);
-        if (row.dataPtr)
+        if (IsValidAreaRow(row))
         {
-            Gff4::ListReader list = CampaignAreaRows(row);
+            Gff4::ListReader list = Gff4::ReadListField(row, FindField(row, Gff4::FieldId::RimTreeChildList));
             for (unsigned int j = 0; j < CampaignListCount(list); ++j)
             {
                 Gff4::StructReader item = list.GetStructElement(j);
-                if (item.dataPtr)
+                if (IsValidAreaRow(item))
                     areaMap.Insert(item.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()), i);
             }
         }

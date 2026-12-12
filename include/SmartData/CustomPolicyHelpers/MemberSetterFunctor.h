@@ -18,5 +18,15 @@ template <class T, class C> class MemberSetterFunctor : public SetterFunctor<T>
     C *object;              // +0x4
     void (C::*function)(T); // +0x8
 };
+
+template <class T, class C> void MemberSetterFunctor<T, C>::Call(T value)
+{
+    (object->*function)(value);
+}
+
+template <class T, class C> SetterFunctor<T> *MemberSetterFunctor<T, C>::Create(C *object, void (C::*function)(T))
+{
+    return new MemberSetterFunctor(object, function);
+}
 } // namespace CustomPolicyHelpers
 } // namespace SmartData

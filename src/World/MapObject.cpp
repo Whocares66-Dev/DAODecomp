@@ -48,7 +48,11 @@ enum FieldTypeCode
 
 // FUNCTION: 0x007C5550 SmartData::Attribute<MapLocation *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+// FUNCTION: 0x007C5580 [thunk]:SmartData::Attribute<MapLocation*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x007C5590 SmartData::Attribute<MapLocation *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x007C5610 SmartData::Attribute<MapLocation*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x007C5630 std::_Uninit_copy<MapTrail*,MapTrail*,std::allocator<MapTrail>>
 
@@ -56,6 +60,12 @@ enum FieldTypeCode
 MapTravelPoint::~MapTravelPoint()
 {
 }
+
+// FUNCTION: 0x007C5760 [thunk]:MapTravelPoint::`vector deleting destructor'
+
+// FUNCTION: 0x007C5770 [thunk]:MapTravelPoint::`vector deleting destructor'
+
+// FUNCTION: 0x007C5780 [thunk]:MapTravelPoint::`vector deleting destructor'
 
 // FUNCTION: 0x007C5790
 void MapTravelPoint::WriteToSave(Gff4::BlockRef *writer)
@@ -131,6 +141,8 @@ MapTravelPoint::MapTravelPoint() : x(0.0f), y(0.0f)
     AddNamedMember(L"X", &x);
     AddNamedMember(L"Y", &y);
 }
+
+// FUNCTION: 0x007C5BF0 MapTravelPoint::`scalar deleting destructor'
 
 // FUNCTION: 0x007C5C10
 MapTravelPoint::MapTravelPoint(float fx, float fy) : x(fx), y(fy)
@@ -380,6 +392,8 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 
 // FUNCTION: 0x007C6940 SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x007C69B0 [thunk]:SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x007C69C0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName
 
 // FUNCTION: 0x007C6A40 SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
@@ -387,6 +401,8 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 // FUNCTION: 0x007C6A60 SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x007C6A90 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint *> >::GetValue
+
+// FUNCTION: 0x007C6AD0 SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x007C6AF0 std::vector<MapTrailPoint>::clear
 
@@ -396,6 +412,8 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 
 // FUNCTION: 0x007C6BB0 SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x007C6C20 [thunk]:SmartData::Attribute<ECBase::ECDynArray<MapLocation*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x007C6C30 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName
 
 // FUNCTION: 0x007C6CB0 SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
@@ -403,6 +421,8 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 // FUNCTION: 0x007C6CD0 SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x007C6D00 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation *> >::GetValue
+
+// FUNCTION: 0x007C6D40 SmartData::Attribute<ECBase::ECDynArray<MapLocation*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x007C6D60 ECBase::ECDynArray<MapTrail>::~ECDynArray
 
@@ -487,6 +507,14 @@ MapObject::~MapObject()
     travelPathBeforeRandomEncounter.GetValueAddress()->DestroyAll(0);
     travelPathAfterRandomEncounter.GetValueAddress()->DestroyAll(0);
 }
+
+// FUNCTION: 0x007C7680 [thunk]:MapObject::`vector deleting destructor'
+
+// FUNCTION: 0x007C7690 [thunk]:MapObject::`vector deleting destructor'
+
+// FUNCTION: 0x007C76A0 [thunk]:MapObject::`vector deleting destructor'
+
+// FUNCTION: 0x007C76B0 [thunk]:MapObject::`vector deleting destructor'
 
 // FUNCTION: 0x007C76C0
 bool MapObject::GetTrail(unsigned int index, MapTrail *outTrail)
@@ -706,6 +734,8 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
 }
 
 // FUNCTION: 0x007C8190 std::_Copy_backward_opt<MapTrail*,MapTrail*>
+
+// FUNCTION: 0x007C81F0 MapObject::`scalar deleting destructor'
 
 // FUNCTION: 0x007C8210 stdext::unchecked_copy<MapTrail*,MapTrail*>
 

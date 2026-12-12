@@ -1686,6 +1686,12 @@ read:
     stack.Back()->ReadAttributes(attrs);
 }
 
+// Folded with CCObject::GetEffectList at 0x0069A0D0.
+Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
+{
+    return pass;
+}
+
 // folded in the exe with Stub::GetAddress_0x5C (0x0054F890, annotated on Object::GetRenderableNodes)
 const ECBase::ECString *Graphics::MaterialPassTemp::GetState()
 {

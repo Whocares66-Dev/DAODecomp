@@ -71,6 +71,18 @@ bool EC::WDObject::IsIdLessThan(WDObject *other)
 // FUNCTION: 0x004EBB00 EC::WDObject::`scalar deleting destructor'
 // FUNCTION: 0x004EBB20 EC::GameObjectProxy::`scalar deleting destructor'
 
+// SetId shares this body with both PhysX report setters.
+// FUNCTION: 0x00837BF0
+void EC::WDObject::SetId(unsigned int id)
+{
+    objectId = id;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void EC::WDObject::vf00()
+{
+}
+
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
 EC::GameObjectProxy *EC::GameObjectProxy::AsGameObjectProxy()
 {

@@ -2600,8 +2600,6 @@ void GFxMovieRoot::AddVarLoadQueueEntry(const char *ptarget, const char *purl, G
     }
 }
 
-// Image URLs (img://, imgps://) and loads without a task manager go through the
-// synchronous queue; everything else is loaded on a task.
 // FUNCTION: 0x00954610
 void GFxMovieRoot::AddVarLoadQueueEntry(GFxASCharacter *ptarget, const char *purl, GFxLoadQueueEntry::LoadMethod method)
 {
@@ -2763,6 +2761,8 @@ void GFxMovieRoot::AddLoadQueueEntry(GFxASCharacter *ptarget, const char *purl, 
     }
 }
 
+// Empty URLs and image URLs always use the synchronous queue.
+// Other movie loads use a task when a task manager is available.
 // FUNCTION: 0x00954470
 void GFxMovieRoot::AddMovieLoadQueueEntry(GFxLoadQueueEntry *pentry)
 {

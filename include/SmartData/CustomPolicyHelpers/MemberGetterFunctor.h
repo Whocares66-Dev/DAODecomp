@@ -19,5 +19,15 @@ template <class T, class C> class MemberGetterFunctor : public GetterFunctor<T>
     C *object;          // +0x4
     T (C::*function)(); // +0x8
 };
+
+template <class T, class C> T MemberGetterFunctor<T, C>::Call()
+{
+    return (object->*function)();
+}
+
+template <class T, class C> GetterFunctor<T> *MemberGetterFunctor<T, C>::Create(C *object, T (C::*function)())
+{
+    return new MemberGetterFunctor(object, function);
+}
 } // namespace CustomPolicyHelpers
 } // namespace SmartData

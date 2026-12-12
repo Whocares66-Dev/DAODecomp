@@ -19,6 +19,9 @@ extern unsigned int g_streamingThreadId;
 
 extern Multithreading::ThreadManager *g_threadManager;
 
+// FUNCTION: 0x00ACE0C0 `dynamic initializer for 'ECBase::ECDynArray<Gff4::Template>::s_default''
+// FUNCTION: 0x00AD51B0 `dynamic atexit destructor for 'ECBase::ECDynArray<Gff4::Template>::s_default''
+
 // VC8 emits this factory after its constructor and the std::bad_alloc COMDATs.
 // FUNCTION: 0x004010C0
 Multithreading::ThreadManager *Multithreading::ThreadManager::Create()

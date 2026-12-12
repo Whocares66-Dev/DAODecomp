@@ -13,6 +13,14 @@ GUI::GUISaveLoad::~GUISaveLoad()
 {
 }
 
+// FUNCTION: 0x0072DF60 [thunk]:GUI::GUISaveLoad::`vector deleting destructor'
+
+// FUNCTION: 0x0072DF70 [thunk]:GUI::GUISaveLoad::`vector deleting destructor'
+
+// FUNCTION: 0x0072DF80 [thunk]:GUI::GUISaveLoad::`vector deleting destructor'
+
+// FUNCTION: 0x0072DF90 GUI::GUISaveLoad::`scalar deleting destructor'
+
 // FUNCTION: 0x0072DFB0
 void GUI::GUISaveLoad::Close()
 {

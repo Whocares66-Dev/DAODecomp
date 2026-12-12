@@ -28,6 +28,7 @@
 #include <string.h>
 #include <vector>
 #include "Physics/NxConversions.h"
+#include "Physics/PhysicsUserRecord.h"
 
 template __declspec(noinline) void std::vector<Physics::IPhysicsJoint *>::resize(size_type);
 
@@ -35,9 +36,6 @@ float RandomUnitFloat();
 
 namespace Physics
 {
-void __cdecl DestroyActorUserRecord(NxActor *actor);
-void __cdecl SetActorRoomId(NxActor *actor, int roomId);
-void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
 GeodesicSphere *GetGeodesicSphere();
 } // namespace Physics
 

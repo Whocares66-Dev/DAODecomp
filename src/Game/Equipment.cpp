@@ -16,34 +16,6 @@
 
 extern CRules *g_rules;
 
-namespace
-{
-// These two scoped layouts reproduce VC8's stack slots for the iterator
-// handles.
-struct IteratorWorkspace
-{
-    unsigned int pad0;
-    ItemIteratorHandle first;
-    IteratorWorkspace(ItemLocation *c) : first(c)
-    {
-    }
-};
-
-#pragma pack(push, 1)
-
-struct TargetIteratorWorkspace
-{
-    ItemIteratorHandle first;
-    unsigned char pad4;
-    TargetIteratorWorkspace(ItemLocation *c) : first(c)
-    {
-    }
-};
-
-#pragma pack(pop)
-
-} // namespace
-
 // FUNCTION: 0x007970D0
 bool Equipment::CanAdd(CCItem *item, const ItemLocationKey &location)
 {
@@ -270,37 +242,27 @@ void Equipment::SwitchToSet(unsigned int setIndex)
         {
             switching = true;
             InventoryFlagsGuard guard(0x202);
+            for (ItemIteratorHandle it(weaponSets.GetOrDefault(setIndex)); it.IsValid(); IteratorNext(it))
             {
-                IteratorWorkspace workspace(weaponSets.GetOrDefault(setIndex));
-                ItemIteratorHandle &it = workspace.first;
-                while (it.IsValid())
+                CCItem *equipped = ItemLocation::GetItemAt(it.GetLocation());
+                if (equipped != 0)
                 {
-                    CCItem *equipped = ItemLocation::GetItemAt(it.GetLocation());
-                    if (equipped != 0)
-                    {
-                        ItemLocation::RemoveItemFromItsLocation(equipped, -1);
-                        EquipmentSet *previousSet = weaponSets.GetOrDefault(activeWeaponSet.Get());
-                        ItemLocation::TryAddItem(equipped, previousSet, it.GetLocation());
-                    }
-                    IteratorNext(it);
+                    ItemLocation::RemoveItemFromItsLocation(equipped, -1);
+                    EquipmentSet *previousSet = weaponSets.GetOrDefault(activeWeaponSet.Get());
+                    ItemLocation::TryAddItem(equipped, previousSet, it.GetLocation());
                 }
             }
+            for (ItemIteratorHandle target(weaponSets.GetOrDefault(setIndex)); target.IsValid(); IteratorNext(target))
             {
-                TargetIteratorWorkspace destination(weaponSets.GetOrDefault(setIndex));
-                ItemIteratorHandle &target = destination.first;
-                while (target.IsValid())
+                CCItem *item = IteratorCurrent(target);
+                if (item != 0)
                 {
-                    CCItem *item = IteratorCurrent(target);
-                    if (item != 0)
+                    unsigned char ok = owner->Equip(item, target.GetLocation().slot, target.GetLocation().set);
+                    if (!ok)
                     {
-                        unsigned char ok = owner->Equip(item, target.GetLocation().slot, target.GetLocation().set);
-                        if (!ok)
-                        {
-                            InventoryFlagsGuard innerGuard(0x10);
-                            ItemLocation::MoveItemFindingPlace(item, *owner->inventory.GetValueAddress());
-                        }
+                        InventoryFlagsGuard innerGuard(0x10);
+                        ItemLocation::MoveItemFindingPlace(item, *owner->inventory.GetValueAddress());
                     }
-                    IteratorNext(target);
                 }
             }
             switching = false;

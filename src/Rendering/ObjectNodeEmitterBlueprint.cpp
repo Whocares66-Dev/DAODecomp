@@ -9,7 +9,6 @@
 #include "GraphicsStructures/SplatObject.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MemoryFootprintTally.h"
-#include "CCObject.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "GraphicsStructures/TriangleIndices16.h"
 
@@ -67,19 +66,8 @@ ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticNam
     return &wsB;
 }
 
+// Folded with CCObject::IsImmortal.
 // FUNCTION: 0x00560070
-int CCObject::IsImmortal()
-{
-    return immortal;
-}
-
-// Slots of CCObject's tables whose bodies the exe shares with other classes' trivial functions.
-EffectList *CCObject::vf04()
-{
-    return effectList;
-}
-
-// folded in the exe with Stub::GetDword_0x2C0 (0x00560070)
 Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitterBlueprint::GetMeshParticleModel()
 {
     return meshParticleModel;
@@ -285,8 +273,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.ageMapColorMultiplier = ageMapColorMultiplier;
     node->params.ageMapScaleXMultiplier = ageMapScaleXMultiplier;
     node->params.ageMapScaleYMultiplier = ageMapScaleYMultiplier;
-    node->params.vC0.v = defaultTangent.simd;
-    node->params.vD0.v = defaultNormal.simd;
+    node->params.defaultTangent.v = defaultTangent.simd;
+    node->params.defaultNormal.v = defaultNormal.simd;
     node->index = i2B8;
     if (f2B4 == 1)
     {

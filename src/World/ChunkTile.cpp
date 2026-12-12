@@ -46,7 +46,8 @@
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "EC/ModelPlacement.h"
-#include "Gff4/ListReader.h"
+#include "Gff4/ReadList.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/TemplateView.h"
 #include "SpeedTree.h"
 #include "Graphics/Batch.h"
@@ -917,11 +918,11 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
 {
     Math::Vector4f pos;
     Math::Vector4f defA(0.0f, 0.0f, 0.0f);
-    reader->ReadFloatVector3(&pos, FindField(*reader, 4), &defA.x);
+    reader->ReadFloatVector3(&pos, FindField(*reader, Gff4::FieldId::Position), &defA.x);
     {
         position.simd = pos.v;
         Math::Vector4f tmp(0.0f, 0.0f, 0.0f, 1.0f);
-        Math::Vector4f *q = reader->ReadFloatVector4ById(&pos, 5, &tmp);
+        Math::Vector4f *q = reader->ReadFloatVector4ById(&pos, Gff4::FieldId::Orientation, &tmp);
         rotation.x = q->x;
         rotation.y = q->y;
         rotation.z = q->z;
@@ -936,10 +937,10 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             layoutBoundsCenter.simd = Vector3::DivideScalar(&center, &tmp, 2.0f)->v;
         }
         unsigned char def = 1;
-        Gff4::Field *fld0 = FindField(*reader, 0xbef);
+        Gff4::Field *fld0 = FindField(*reader, Gff4::FieldId::EnvRoomDynShadowEnabled);
         unsigned char flag = reader->ReadByte(fld0, &def);
         dynShadowEnabled = static_cast<signed char>(flag) > 0;
-        Gff4::Field *f = FindField(*reader, 0xc23);
+        Gff4::Field *f = FindField(*reader, Gff4::FieldId::DynamicShadowVectorGame);
         if (f != 0)
         {
             const Math::Vector4f *unitZW = Math::Vector4f::UnitZW();
@@ -947,17 +948,17 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             defA.y = -unitZW->y;
             defA.z = -unitZW->z;
             defA.w = unitZW->w;
-            reader->ReadFloatVector4(&tmp, FindField(*reader, 0xc23), &defA.x);
+            reader->ReadFloatVector4(&tmp, FindField(*reader, Gff4::FieldId::DynamicShadowVectorGame), &defA.x);
             dynShadowDirection = tmp;
         }
         else
         {
-            FindField(*reader, 0xbee);
+            FindField(*reader, Gff4::FieldId::EnvRoomDynShadowDirection);
             const Vector3f *unitZ = &Vector3f::UnitZ();
             defA.x = -unitZ->x;
             defA.y = -unitZ->y;
             defA.z = -unitZ->z;
-            reader->ReadFloatVector3(&pos, FindField(*reader, 0xbee), &defA.x);
+            reader->ReadFloatVector3(&pos, FindField(*reader, Gff4::FieldId::EnvRoomDynShadowDirection), &defA.x);
             tmp.x = pos.x;
             tmp.y = pos.y;
             tmp.z = pos.z;
@@ -1207,40 +1208,18 @@ EC::ChunkTile::ChunkTile(EC::CExteriorChunk *owner)
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline int ReadScatterOffset(unsigned int offset, char *data)
+// Using ReadListField for LoadRml's scatter list changes VC8 register allocation.
+static __forceinline Gff4::ListReader ReadScatterList(Gff4::StructReader &root)
 {
-    int value;
-    memcpy(&value, data + offset, sizeof(value));
-    return value;
-}
-
-// LoadTileLevel uses the same based-pointer read for the model list offset.
-static __forceinline int ReadModelOffset(unsigned int offset, char *data)
-{
-    int __based(data) *value = reinterpret_cast<int __based(data) *>(offset);
-    return *value;
-}
-
-static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &root, unsigned int id,
-                                   int (*readOffset)(unsigned int, char *))
-{
-    Gff4::Field *field = root.GetTemplateView().FindFieldById(id);
-    int offset;
-    if (field == 0 || (offset = readOffset(field->offset, root.dataPtr)) == -1)
+    const Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvScatterInstanceList);
+    if (field)
     {
-        list.listAddress = 0;
-        list.image = 0;
-        list.imageSize = 0;
-        list.elementType = ~0u;
+        unsigned int offset;
+        memcpy(&offset, root.dataPtr + field->offset, sizeof(offset));
+        if (offset != ~0u)
+            return Gff4::ListReader(root.image->Data() + offset, root.image, root.imageSize, field->typeWord & 0xffff);
     }
-    else
-    {
-        unsigned int type = field->typeWord & 0xffff;
-        list.base = root.image->Data() + offset;
-        list.image = root.image;
-        list.imageSize = root.imageSize;
-        list.elementType = type;
-    }
+    return Gff4::ListReader(0, 0, 0, ~0u);
 }
 
 // FUNCTION: 0x005CEA60 EC::CExteriorChunk::`scalar deleting destructor'
@@ -1260,16 +1239,15 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
     img.GetRootStructReader(&root);
     ReadRmlHeader(&root, parent);
 
-    Gff4::ListReader scatter;
-    ReadList(scatter, root, 0xd25, ReadScatterOffset);
+    Gff4::ListReader scatter = ReadScatterList(root);
     Gff4::ListReader models;
-    ReadList(models, root, 0xbea, ReadModelOffset);
+    Gff4::ReadListField(models, root, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomModelList));
     unsigned int scatterCount = 0;
     if (scatter.first)
     {
         scatterCount = *scatter.first;
     }
-    unsigned int modelCount = models.first ? *models.first : 0;
+    unsigned int modelCount = Gff4::ListCount(models);
     unsigned int total = scatterCount + modelCount;
 
     unsigned i = 0;
@@ -1392,17 +1370,13 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkM
         ReadRmlHeader(&root, layout);
 
     Gff4::ListReader scatter;
-    ReadList(scatter, root, 0xd25, ReadModelOffset);
+    Gff4::ReadListField(scatter, root, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvScatterInstanceList));
     Gff4::ListReader models;
-    ReadList(models, root, 0xbea, ReadModelOffset);
+    Gff4::ReadListField(models, root, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomModelList));
     unsigned int scatterCount = 0;
     if (scatter.first)
         scatterCount = *scatter.first;
-    unsigned int modelCount;
-    if (models.first)
-        modelCount = *models.first;
-    else
-        modelCount = 0;
+    unsigned int modelCount = Gff4::ListCount(models);
     unsigned int total = scatterCount + modelCount;
     for (unsigned int i = 0; i < total; ++i)
     {
@@ -1425,9 +1399,10 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkM
             Gff4::StructReader item = models.GetStructElement(i);
             ReadModelPlacement(&item, &placement);
             Math::Vector4f position;
-            item.ReadFloatVector3(&position, item.GetTemplateView().FindFieldById(0xcf9), &center.x);
+            item.ReadFloatVector3(&position, item.GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelBoundsCenter),
+                                  &center.x);
             center.v = position.v;
-            radius = ReadFloatField(item, 0xcfa, 0.0f);
+            radius = ReadFloatField(item, Gff4::FieldId::EnvModelBoundsRadius, 0.0f);
         }
         else
         {

@@ -1,4 +1,5 @@
 #pragma once
+#include "GraphicsStructures/DeclUsage.h"
 #include <stdlib.h>
 #include <wchar.h>
 #include <xutility>
@@ -28,39 +29,39 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual void Finish();                                   // override slot 2, matched, 0x00586F20
     virtual void SetIsIndexData();                           // new slot 3, matched, 0x00587230
     virtual void SetHasSemantic();                           // new slot 4, matched, 0x00587240
-    virtual void SetUsage(int value)
+    virtual void SetUsage(DeclUsage value)
     {
         usage = value;
-    } /* new slot 5, not yet matched */
+    } // slot 5, folded at 0x0081CDD0
     virtual bool HasSemantic();          // new slot 6, matched, 0x00587350
-    virtual void SetDataType(int value); /* new slot 7, not yet matched */
-    virtual int GetDataType();           /* new slot 8, not yet matched */
-    virtual bool IsIndexData();          // new slot 9
+    virtual void SetDataType(int value); // slot 7, folded at 0x00747B70
+    virtual int GetDataType();           // slot 8, folded at 0x009601A0
+    virtual bool IsIndexData();          // slot 9, folded at 0x00507270
     virtual void SetVertexData(char *p)
     {
         vertexData = p;
-    } /* new slot 10, not yet matched */
-    virtual void SetElementCount(int value);          /* new slot 11, not yet matched */
+    } // slot 10, folded at 0x005552B0
+    virtual void SetElementCount(int value);          // slot 11, folded at 0x0057F620
     virtual int GetElementCount();                    // new slot 12, matched, 0x004F6A80
-    virtual void SetStride(int value);                /* new slot 13, not yet matched */
-    virtual int GetStride();                          /* new slot 14, not yet matched */
-    virtual int GetIndexCount();                      /* new slot 15, not yet matched */
-    virtual void SetIndexCount(int value);            /* new slot 16, not yet matched */
+    virtual void SetStride(int value);                // slot 13, folded at 0x0054F750
+    virtual int GetStride();                          // slot 14, folded at 0x0055CBD0
+    virtual int GetIndexCount();                      // slot 15, folded at 0x004431A0
+    virtual void SetIndexCount(int value);            // slot 16, folded at 0x00747B90
     virtual void SetIndexType(int indexType);         // new slot 17, matched, 0x00587250
-    virtual int GetIndexType();                       /* new slot 18, not yet matched */
+    virtual int GetIndexType();                       // slot 18, folded at 0x00A53690
     virtual void SetPrimitiveType(int primitiveType); // new slot 19, matched, 0x00587260
-    virtual int GetPrimitiveType();                   /* new slot 20, not yet matched */
+    virtual int GetPrimitiveType();                   // slot 20, folded at 0x00870300
     virtual char *TakeVertexData();                   // new slot 21, matched, 0x00587360
     virtual char *GetVertexData();       // new slot 22, matched, 0x004ECF70 (folded with G2DA::GetColumnCount)
-    virtual int GetDataSize();           /* new slot 23, not yet matched */
+    virtual int GetDataSize();           // slot 23, folded at 0x004F6A90
     virtual void AddDataSize(int bytes); // new slot 24, matched, 0x00587370
-    virtual int GetUsage();              /* new slot 25, not yet matched */
+    virtual DeclUsage GetUsage();        // slot 25, folded at 0x0086A210
     virtual void SetLooping();           // new slot 26, matched, 0x00587270
     virtual bool IsLooping();            // new slot 27, matched, 0x00587380
     virtual void SetFrequency(int value)
     {
         frequency = value;
-    } /* new slot 28, not yet matched */
+    } // slot 28, folded at 0x00424090
     virtual int GetFrequency();                   // new slot 29, matched, 0x00587390
     virtual void SetInstanced();                  // new slot 30, matched, 0x00587280
     virtual bool IsInstanced();                   // new slot 31, matched, 0x005873A0
@@ -69,7 +70,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual void EndElement(const wchar_t *name); // override slot 5 of the table
                                                   // at +8, matched, 0x00586B20
     int ParseDataType(const wchar_t *name);
-    int ParseUsage(const wchar_t *name);
+    DeclUsage ParseUsage(const wchar_t *name);
     void ChooseCompactFormat();
     int ParsePrimitiveType(const wchar_t *name);
     int ParseIndexFormat(const wchar_t *name);
@@ -82,7 +83,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     bool isIndexData; // +0x18 Semantic="Indices" (SetIsIndexData)
     bool hasSemantic; // +0x19 any other Semantic (SetHasSemantic)
     char unk1A, unk1B;
-    int usage;                                // +0x1C ParseUsage(Semantic); SetUsage/GetUsage
+    DeclUsage usage;                          // +0x1C ParseUsage(Semantic); SetUsage/GetUsage
     int dataType;                             // +0x20 ParseDataType(Type); SetDataType/GetDataType
     int elementCount;                         // +0x24 ElementCount; SetElementCount/GetElementCount
     int stride;                               // +0x28 vertex element size (Finish); SetStride/GetStride

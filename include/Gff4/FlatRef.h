@@ -48,7 +48,6 @@ class FlatRef
             *p = *value;
         }
     }
-    void SetDwordField(Field *, const unsigned int &);
     inline __declspec(noinline) void SetFloatField(Field *field, const float *value) // 0x005691C0
     {
         if (field)
@@ -61,7 +60,7 @@ class FlatRef
     TemplateView GetTemplateView();
     void SetOffsetField(Field *field, unsigned int value);
     void SetOffsetFieldById(int, unsigned int);
-    void *Set(FlatFile *, unsigned int, unsigned int);
+    FlatRef *Set(FlatFile *file, unsigned int index, unsigned int offset);
     void SetVector4FieldById(unsigned int, const float *);
     inline __declspec(noinline) void SetStringField(unsigned int fieldId, const ECBase::ECString *text)
     {

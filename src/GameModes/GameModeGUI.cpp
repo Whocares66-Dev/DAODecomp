@@ -358,6 +358,12 @@ GameModeGUI::~GameModeGUI()
     ClearTokenObject(L"SaveLoad");
 }
 
+// FUNCTION: 0x007186D0 [thunk]:GameModeGUI::`vector deleting destructor'
+
+// FUNCTION: 0x007186E0 [thunk]:GameModeGUI::`vector deleting destructor'
+
+// FUNCTION: 0x007186F0 [thunk]:GameModeGUI::`vector deleting destructor'
+
 // FUNCTION: 0x00718700
 inline Messages::ClassInfo *GameModeGUI::GetClassInfo()
 {
@@ -452,6 +458,8 @@ bool GameModeGUI::HandleMessage(const ::ExitToStartMenuMessage &)
 
 // FUNCTION: 0x00718D30 MessageRegistry::RegisterHandler<GameModeGUI,ShowPartyPickerMessage,{GameModeGUI::HandleMessage,0}>
 
+// FUNCTION: 0x00718E30 GameModeGUI::`scalar deleting destructor'
+
 // FUNCTION: 0x00718E50
 void GameModeGUI::RegisterMessageHandlers()
 {
@@ -508,3 +516,6 @@ MapWithDescriptor DAT_00c36338((LocString()));
 // FUNCTION: 0x00AD1EC0 `dynamic initializer for 'DAT_00c36370''
 // FUNCTION: 0x00AD7660 `dynamic atexit destructor for 'DAT_00c36370''
 MapWithDescriptor DAT_00c36370((LocString()));
+
+// FUNCTION: 0x00AD7610 `AreaTransitionMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7620 `FindAbilityChainsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

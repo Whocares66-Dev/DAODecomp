@@ -56,7 +56,7 @@ struct GenericBlockRef
     {
     }
 
-    unsigned int *ReadDword(unsigned int *out);   // 0x004DB360
+    TypeWord GetTypeWord();                       // 0x004DB360
     void NewStructBlock(unsigned int structType); // 0x004DD940
     BlockRef *ResolveStruct(BlockRef *out);       // 0x00642D10
 

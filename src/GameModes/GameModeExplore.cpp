@@ -155,6 +155,8 @@ Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
 #pragma intrinsic(_ReadWriteBarrier)
 
+// PickUnderCursor calls the shared array lookup at 0x005C1770.
+extern template unsigned int *ECBase::ECDynArray<unsigned int>::At(unsigned int);
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 

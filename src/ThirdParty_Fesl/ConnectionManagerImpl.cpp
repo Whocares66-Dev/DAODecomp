@@ -70,9 +70,7 @@
 #include "Fesl/ConnectionState3.h"
 #include "Fesl/ConnectionState13.h"
 #include "Fesl/ConnectionState12.h"
-#pragma inline_depth(0)
 #include "Fesl/FeslUnknown_004424B0.h"
-#pragma inline_depth()
 #include "Fesl/CountryListReader.h"
 #include "Fesl/NameListReader.h"
 #include "Fesl/PersonaListReader.h"
@@ -2149,30 +2147,10 @@ static void NotifyAuthFailed(Fesl::ConnectionStateMachine *owner, int code)
                                    static_cast<const Fesl::FieldError *>(0));
 }
 
-static void NotifyTermsOfServiceError(Fesl::ConnectionStateMachine *owner, int code)
-{
-    owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceError, code);
-}
-
-static void NotifyTermsOfServiceReceived(Fesl::ConnectionStateMachine *owner, char *text)
-{
-    owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceReceived, text);
-}
-
-static void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code)
-{
-    owner->GetListeners()->Notify3(&Fesl::ConnectionListener::OnLoginFailed, code, 0,
-                                   static_cast<const Fesl::FieldError *>(0));
-}
-
-static void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code, int count, const Fesl::FieldError *errors)
+static void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code, int count = 0,
+                              const Fesl::FieldError *errors = 0)
 {
     owner->GetListeners()->Notify3(&Fesl::ConnectionListener::OnLoginFailed, code, count, errors);
-}
-
-static void NotifyAccountNeedsParent(Fesl::ConnectionStateMachine *owner, Fesl::AccountInfo *account)
-{
-    owner->GetListeners()->Notify1(&Fesl::ConnectionListener::vf4C, account);
 }
 
 // FUNCTION: 0x00434480
@@ -2220,7 +2198,7 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
         char *terms = session->termsOfService;
         if (!terms)
             terms = "";
-        NotifyTermsOfServiceReceived(owner, terms);
+        owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceReceived, terms);
     }
     else
         switch (record.mode)
@@ -2238,7 +2216,7 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
             unsigned code = response->GetStatus();
             if (code == 0xa0 || code == 0xa3)
                 FUN_0041E7E0(0x41434354, 0x45525252, code);
-            NotifyTermsOfServiceError(owner, code);
+            owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceError, code);
         }
         break;
         }
@@ -2298,7 +2276,7 @@ int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
     {
         ConnectionStateMachine *owner = GetConnectionStateMachine();
         AccountInfo *account = owner->session->account;
-        NotifyAccountNeedsParent(owner, account);
+        owner->GetListeners()->Notify1(&Fesl::ConnectionListener::vf4C, account);
     }
     if (dispatch)
     {
@@ -2333,11 +2311,6 @@ void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
     owner->GetListeners()->Notify1(&ConnectionListener::OnPersonaListFailed, code);
 }
 
-static void NotifyLoginError(Fesl::ConnectionStateMachine *owner, int code)
-{
-    owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnLoginError, code);
-}
-
 // FUNCTION: 0x00434950
 void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
 {
@@ -2360,7 +2333,7 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
         ConnectionStateMachine *owner = GetConnectionStateMachine();
         if (error == 0xa0 || error == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, error);
-        NotifyLoginError(owner, error);
+        owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnLoginError, error);
     }
 }
 
@@ -2469,11 +2442,6 @@ void Fesl::ConnectionState15::vf0C()
     }
 }
 
-static void NotifyAccountCreated(Fesl::ConnectionStateMachine *owner, Fesl::AccountInfo *account)
-{
-    owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnAccountCreated, account);
-}
-
 extern const char *g_localeCodes[];
 
 namespace Fesl
@@ -2574,7 +2542,7 @@ Fesl::ConnectionStateMachine::ConnectionStateMachine(::ServiceHubImpl *hubArg, u
 Fesl::ConnectionStateMachine::~ConnectionStateMachine()
 {
     const HandlerMap &handlers = table;
-    for (HandlerMap::Iterator it = handlers.begin(); it != handlers.end(); ++it)
+    for (HandlerMap::ConstIterator it = handlers.begin(); it != handlers.end(); ++it)
     {
         if (it->second)
             delete it->second;
@@ -3095,7 +3063,7 @@ void Fesl::ConnectionState11::OnActivate(const void *value)
     {
         createFlags = 0;
     }
-    NotifyAccountCreated(owner, account);
+    owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnAccountCreated, account);
 }
 
 namespace Fesl
@@ -3164,8 +3132,7 @@ void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
         int result = input->GetStatus();
         if (result == 0xa0 || result == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, result);
-        machine->GetListeners()->Notify3(&ConnectionListener::OnLoginFailed, result, 0,
-                                         static_cast<const FieldError *>(0));
+        NotifyLoginFailed(machine, result);
     }
 }
 

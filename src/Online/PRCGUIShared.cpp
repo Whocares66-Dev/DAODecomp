@@ -681,8 +681,8 @@ bool PRCGUIShared::HandleMessage(const SetOfferSeenMessage &message)
             ECBase::ECDynArray<PRCOffer *> offers(*content->offersList.GetValueAddress());
             if (offers.InlineSize() > message.offerIndex)
             {
-                (*offers.At(message.offerIndex))->a78.Set(true);
-                name = *(*offers.At(message.offerIndex))->a0D0.GetValueAddress();
+                (*offers.At(message.offerIndex))->detailsViewed.Set(true);
+                name = *(*offers.At(message.offerIndex))->id.GetValueAddress();
             }
             content->offersList.NotifyObservers();
         }
@@ -721,11 +721,11 @@ bool PRCGUIShared::HandleMessage(const SetAddInSeenMessage &message)
             ECBase::ECDynArray<PRCInstalledContent *> entries(*installed.GetValueAddress());
             if (entries.InlineSize() > message.addInIndex)
             {
-                if (!(*entries.At(message.addInIndex))->a78.Get())
+                if (!(*entries.At(message.addInIndex))->detailsViewed.Get())
                 {
                     content->MarkStatusDirty();
                 }
-                (*entries.At(message.addInIndex))->a78.Set(true);
+                (*entries.At(message.addInIndex))->detailsViewed.Set(true);
                 name = *(*entries.At(message.addInIndex))->microContentId.GetValueAddress();
                 installed.NotifyObservers();
             }

@@ -228,7 +228,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     if (!(settings->flags1 & 0x40))
         return;
 
-    Vector3f direction(_mm_sub_ps(settings->v50.v, position));
+    Vector3f direction(_mm_sub_ps(settings->targetPosition.v, position));
     const Vector3f &offset = direction;
     double y = offset.y, x = offset.x, z = offset.z;
     float lengthSquared = static_cast<float>(x * x + y * y + z * z);

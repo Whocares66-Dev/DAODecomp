@@ -15,6 +15,18 @@
 #include <NxCapsuleController.h>
 #include "Physics/NxConversions.h"
 
+// folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
+void Physics::PhysicsControllerHitReport::SetUserObject(IControllerHitHandler *obj)
+{
+    handler = obj;
+}
+
+// folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
+Physics::IControllerHitHandler *Physics::PhysicsControllerHitReport::GetUserObject()
+{
+    return handler;
+}
+
 // FUNCTION: 0x00837C00
 NxControllerAction Physics::PhysicsControllerHitReport::onShapeHit(const NxControllerShapeHit &hit)
 {

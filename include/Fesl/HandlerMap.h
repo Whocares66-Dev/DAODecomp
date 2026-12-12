@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Fesl/AllocatorImpl.h"
-#include <EASTL/internal/hashtable.h>
+#include <EASTL/hash_map.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -10,59 +10,29 @@ namespace Fesl
 
 class StateHandler;
 
-typedef eastl::pair<const unsigned, StateHandler *> HandlerEntry;
-typedef eastl::hash_node<HandlerEntry, false> FeslHandlerNode;
+typedef eastl::hash_map<unsigned, StateHandler *> HandlerTable;
+typedef HandlerTable::value_type HandlerEntry;
+typedef HandlerTable::node_type FeslHandlerNode;
 
 // The dispatcher's table at +4 is passed to 0x0042A150 and 0x0042A1B0.
 struct HandlerMap
 {
-    typedef eastl::hashtable_iterator<HandlerEntry, true, false> Iterator;
+    typedef HandlerTable::iterator Iterator;
+    typedef HandlerTable::const_iterator ConstIterator;
+    typedef HandlerTable::insert_return_type InsertResult;
 
-    struct InsertResult
+    ConstIterator begin() const
     {
-        Iterator position;
-        bool inserted;
-
-        InsertResult()
-        {
-        }
-        InsertResult(FeslHandlerNode *node, FeslHandlerNode **slot, bool inserted)
-            : position(node, slot), inserted(inserted)
-        {
-        }
-    };
-
-    Iterator begin() const
-    {
-        Iterator it(buckets);
+        ConstIterator it(buckets);
         if (!it.mpNode)
             it.increment_bucket();
         return it;
     }
 
-    Iterator end() const
+    ConstIterator end() const
     {
-        return Iterator(buckets + bucketCount);
+        return ConstIterator(buckets + bucketCount);
     }
-
-    struct GrowthPolicy
-    {
-        GrowthPolicy() : loadFactor(1.0f), growthFactor(2.0f), threshold(0)
-        {
-        }
-        struct Result
-        {
-            bool changed;
-            unsigned count;
-        };
-
-        void CalculateBucketCount(Result *result, unsigned buckets, unsigned entries,
-                                  unsigned added); // 0x0042E400
-
-        float loadFactor;
-        float growthFactor;
-        unsigned threshold;
-    };
 
     __forceinline ~HandlerMap();
     void FUN_00421420(FeslHandlerNode **table, unsigned count); // 0x00421420
@@ -81,8 +51,8 @@ struct HandlerMap
     FeslHandlerNode **buckets;
     unsigned bucketCount;
     unsigned count;
-    GrowthPolicy growth;
-    char reserved1C[4];
+    HandlerTable::rehash_policy_type growth;
+    HandlerTable::allocator_type allocator;
 };
 
 } // namespace Fesl

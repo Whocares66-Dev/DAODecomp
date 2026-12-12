@@ -489,12 +489,20 @@ void ModelAnimationTree::UpdateWeights()
 
 // FUNCTION: 0x00814460 ECBase::ECDynArray<Animation::ClipContribution>::Back
 
+// FUNCTION: 0x008144D0 std::vector<Animation::ModelAnimationTree::Entry>::_Tidy
+
+// FUNCTION: 0x00814520 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::~ECDynArray
+
 // FUNCTION: 0x00814530
 ModelAnimationTree::~ModelAnimationTree()
 {
 }
 
+// FUNCTION: 0x008145A0 std::vector<Animation::BlendNode>::insert
+
 // FUNCTION: 0x00814650 Animation::ModelAnimationTree::`scalar deleting destructor'
+
+// FUNCTION: 0x00814670 std::vector<Animation::BlendNode>::push_back
 
 // FUNCTION: 0x00814710
 void ModelAnimationTree::DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLines)

@@ -2,11 +2,7 @@
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/Rect.h"
-
-namespace ECFileAccess
-{
-class ImageTextInfo;
-}
+#include "ECFileAccess/ImageTextInfoFwd.h"
 
 namespace Graphics
 {

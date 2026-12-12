@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00837A00..0x00837C00.
+// The original translation unit of the object 0x00837A00..0x00837BF0.
 
 #ifndef WIN32
 #define WIN32
@@ -15,7 +15,6 @@
 #include "Math/Vector4f.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
-#include "EC/WDObject.h"
 #include "Physics/NxConversions.h"
 #include "Quaternion.h"
 
@@ -91,15 +90,4 @@ Math::Matrix4x4f *__cdecl Physics::FromNxMat34(Math::Matrix4x4f *__restrict outM
     outMatrix->m13 = nxMat34->t.y;
     outMatrix->m23 = nxMat34->t.z;
     return outMatrix;
-}
-
-// FUNCTION: 0x00837BF0
-void EC::WDObject::SetId(unsigned int id)
-{
-    objectId = id;
-}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void EC::WDObject::vf00()
-{
 }

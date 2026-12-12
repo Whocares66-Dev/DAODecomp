@@ -8,11 +8,7 @@
 #include "ECBase/ECString.h"
 #include "Graphics/Rect.h"
 #include <stddef.h>
-
-namespace ECFileAccess
-{
-class ImageTextInfo;
-}
+#include "ECFileAccess/ImageTextInfoFwd.h"
 
 namespace Renderer
 {

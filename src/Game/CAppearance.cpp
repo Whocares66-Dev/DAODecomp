@@ -12,7 +12,6 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TintFile.h"
 #include "TwoDimArrayCache.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "AppearanceCache.h"
 #include "GraphicsStructures/ZeroVector4.h"
 #include "SaveGame.h"
@@ -56,6 +55,7 @@ void CAppearance::SetHairColor(unsigned int value)
     hairColor = value;
 }
 
+// FUNCTION: 0x00747B70
 void CAppearance::SetBodyTint(int value)
 {
     bodyTint = value;
@@ -67,6 +67,7 @@ void CAppearance::SetTattoo(unsigned char value)
     tattoo = value;
 }
 
+// FUNCTION: 0x00747B90
 void CAppearance::SetEyesColor(unsigned int value)
 {
     eyesColor = value;
@@ -104,18 +105,6 @@ void CAppearance::SetGender(unsigned char g)
         return;
     }
     gender = 1;
-}
-
-// FUNCTION: 0x00747B70
-void GraphicsStructures::StreamDataXMLBuilder::SetDataType(int value)
-{
-    dataType = value;
-}
-
-// FUNCTION: 0x00747B90
-void GraphicsStructures::StreamDataXMLBuilder::SetIndexCount(int value)
-{
-    indexCount = value;
 }
 
 // From src/Game/0x00747BA0_CAppearance_SetMorphName.cpp

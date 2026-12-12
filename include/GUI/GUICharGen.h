@@ -87,23 +87,23 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
 
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attrC8; // +0xC8
+        importEnabled; // +0xC8
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attrD8; // +0xD8
+        charCreatorRunning; // +0xD8
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attrE8;                 // +0xE8
+        tempCharName;           // +0xE8
     GUIPaperdoll *paperdoll110; // +0x110
     int beardSliderIndex;       // +0x114
     SmartData::Attribute<ECBase::ECDynArray<AppearanceSliderGroup *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr118; // +0x118
+        appearanceSliderGroups; // +0x118
     SmartData::Attribute<ECBase::ECDynArray<AppearanceSlider<float> *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr134;                                         // +0x134
+        appearanceSliders;                               // +0x134
     SmartData::TokenStringNotifier *beardSliderObserver; // +0x150
 };
 } // namespace GUI

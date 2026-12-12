@@ -9,6 +9,7 @@
 
 namespace Graphics
 {
+class IRenderableNode;
 class Texture;
 class MaterialObjectInstance;
 }
@@ -43,10 +44,11 @@ class LightState
     void EaseSun(float target, char snap);
     void SetDefaultProbeCube();
     void Fill(float *ambient);
-    void ProvideLightParams(void *node, void **outData, unsigned *outSize, float *ambient);
+    void ProvideLightParams(Graphics::IRenderableNode *node, void **outData, unsigned *outSize, float *ambient);
     void ProvideLightProbeCube(void **outData, unsigned *outSize, float *ambient);
     void SetSun(float *direction, float *colour);
-    void ProvideLightProbeIrradiance(void *node, void **outData, unsigned *outSize, float *ambient);
+    void ProvideLightProbeIrradiance(Graphics::IRenderableNode *node, void **outData, unsigned *outSize,
+                                     float *ambient);
     void SetShaderControlBooleans(Graphics::MaterialObjectInstance *, bool);
 };
 // The complete owner adds scheduling state after the reusable light state.

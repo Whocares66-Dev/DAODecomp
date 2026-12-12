@@ -126,7 +126,7 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
     if (properties->flags1 & 0x40)
     {
         Math::Vector4f forceStep;
-        forceStep.v = _mm_sub_ps(properties->v50.v, position.v);
+        forceStep.v = _mm_sub_ps(properties->targetPosition.v, position.v);
         float distance = VectorLength(forceStep);
         __m128 direction;
         if (DAT_00AFDD34 > distance)
@@ -171,7 +171,7 @@ void GraphicsStructures::MeshParticle::InitRoll(const EmitterUpdateContext *, co
                                                 float base, float range, const Quaternion *emitterRotation)
 {
     Math::Vector4f rotated;
-    const Math::Vector4f axis(RotateParticleVector(rotated, *emitterRotation, params->vC0));
+    const Math::Vector4f axis(RotateParticleVector(rotated, *emitterRotation, params->defaultTangent));
     MeshParticleRandomSeed = NextParticleSeed(MeshParticleRandomSeed);
     float t = SignedSpread(MeshParticleRandomSeed);
     spinAxis.v = axis.v;

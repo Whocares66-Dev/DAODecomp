@@ -2,7 +2,6 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/SynchSafePointerList.h"
-namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class GraphicsDriver; }
 namespace Graphics
 {

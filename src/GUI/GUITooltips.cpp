@@ -2,11 +2,16 @@
 #include "GUI/GUITooltips.h"
 #include "SmartData/TokenManager.h"
 
-
 // FUNCTION: 0x007252B0
 GUI::GUITooltips::~GUITooltips()
 {
 }
+
+// FUNCTION: 0x007253E0 [thunk]:GUI::GUITooltips::`vector deleting destructor'
+
+// FUNCTION: 0x007253F0 [thunk]:GUI::GUITooltips::`vector deleting destructor'
+
+// FUNCTION: 0x00725400 [thunk]:GUI::GUITooltips::`vector deleting destructor'
 
 // FUNCTION: 0x00725410
 GUI::GUITooltips::GUITooltips()
@@ -28,3 +33,5 @@ GUI::GUITooltips::GUITooltips()
     AddNamedMember(L"HostWidth", &hostWidth);
     AddNamedMember(L"HostHeight", &hostHeight);
 }
+
+// FUNCTION: 0x00725B10 GUI::GUITooltips::`scalar deleting destructor'

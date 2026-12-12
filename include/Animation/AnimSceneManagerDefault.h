@@ -2,20 +2,19 @@
 
 #include "Graphics/ISceneSubManager.h"
 #include "Multithreading/TaskGroup.h"
-namespace Graphics { class ISceneInstance; }
 
 namespace Animation
 {
 class AnimSceneManagerDefault : public Graphics::ISceneSubManager
 {
   public:
-    AnimSceneManagerDefault(void *param_1);
+    AnimSceneManagerDefault(Graphics::ISceneInstance *scene);
     virtual ~AnimSceneManagerDefault();
-    virtual void BeginUpdate(Graphics::ISceneInstance *, void *);
+    virtual void BeginUpdate(Graphics::ISceneInstance *scene, Renderer::ICameraInternal *camera);
     virtual void WaitForUpdate();
-    virtual void AddObject(void *);
-    virtual void RemoveObject(void *);
-    virtual void OnObjectEvent(void *, int);
+    virtual void AddObject(Graphics::IBaseObject *object);
+    virtual void RemoveObject(Graphics::IBaseObject *object);
+    virtual void OnObjectEvent(Graphics::IBaseObject *object, int);
 
   private:
     Multithreading::TaskGroup taskGroup;

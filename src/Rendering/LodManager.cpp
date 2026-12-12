@@ -72,6 +72,7 @@ LodManager::DistanceEntry::DistanceEntry(unsigned int id, float distance) : firs
 {
 }
 
+// FUNCTION: 0x00616FC0
 LodEntry::LodEntry() : id(~0u), count(0), weight(0.0f), cost(0.0f)
 {
 }
@@ -102,6 +103,8 @@ const int *LodManager::LevelOrderRow(int row)
     }
     return g_modelLodOrder[row];
 }
+
+// FUNCTION: 0x00617040 std::_Push_heap<LodManager::DistanceEntry*,int,LodManager::DistanceEntry,LodLess>
 
 // FUNCTION: 0x006170B0
 bool LodManager::UpdateOrigin()
@@ -176,6 +179,12 @@ float LodManager::BandDistance(CCObject *obj, bool flag)
     return result;
 }
 
+// FUNCTION: 0x00617270 std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::_Lrotate
+
+// FUNCTION: 0x006172C0 std::_Med3<LodManager::DistanceEntry*,LodLess>
+
+// FUNCTION: 0x00617340 std::_Adjust_heap<LodManager::DistanceEntry*,int,LodManager::DistanceEntry,LodLess>
+
 // FUNCTION: 0x006173C0
 int LodManager::BandOfObject(CCObject *obj, bool flag)
 {
@@ -200,7 +209,35 @@ int LodManager::BandOfObject(CCObject *obj, bool flag)
     return band;
 }
 
+// FUNCTION: 0x00617420 std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::_Buynode
+
+// FUNCTION: 0x00617480 std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::_Erase
+
+// FUNCTION: 0x006174C0 std::_Median<LodManager::DistanceEntry*,LodLess>
+
+// FUNCTION: 0x00617570 std::_Make_heap<LodManager::DistanceEntry*,int,LodManager::DistanceEntry,LodLess>
+
+// FUNCTION: 0x006175C0 std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::equal_range
+
+// FUNCTION: 0x00617620 std::_Distance2<std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::iterator,unsigned int>
+
+// FUNCTION: 0x00617660 std::_Unguarded_partition<LodManager::DistanceEntry*,LodLess>
+
+// FUNCTION: 0x00617A70 Map<unsigned int,LodEntry>::FindValue
+
+// FUNCTION: 0x00617AD0 std::_Sort_heap<LodManager::DistanceEntry*,LodLess>
+
 // FUNCTION: 0x00617B30 ECBase::ECDynArray<LodManager::DistanceEntry>::RemoveRange
+
+// FUNCTION: 0x00617C30 std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::_Insert
+
+// FUNCTION: 0x00617E30 std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::erase
+
+// FUNCTION: 0x006180F0 std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::insert
+
+// FUNCTION: 0x006181B0 std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::erase
+
+// FUNCTION: 0x00618280 std::_Tree<std::_Tmap_traits<unsigned int,LodEntry> >::erase
 
 // FUNCTION: 0x006182F0
 void LodBand::RemoveObject(unsigned int id, unsigned char notify)
@@ -360,10 +397,8 @@ void LodManager::ReleaseObject(unsigned int level, unsigned int id)
 }
 
 // FUNCTION: 0x00618740 Map<unsigned int,LodEntry>::Map
-template __declspec(noinline) Map<unsigned int, LodEntry>::Map(LodEntry value);
 
 // FUNCTION: 0x00618790 ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray
-template ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00618800 ECBase::ECDynArray<LodManager::DistanceEntry>::Clear
 

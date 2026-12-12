@@ -39,13 +39,6 @@ typedef SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberL
 
 typedef SmartData::Attribute<TokenRoots, SmartData::NamedMemberLookup> RootAttribute;
 
-namespace SmartData
-{
-class NullAttribute;
-
-extern NullAttribute g_nullAttribute;
-
-} // namespace SmartData
 extern ECBase::ECString g_emptyString;
 
 // From src/Data/0x005C5F70_SmartData_TokenManager_SetRoot.cpp
@@ -78,8 +71,7 @@ SmartData::TokenPath &SmartData::TokenPath::operator=(const TokenPath &other)
     text = other.text;
     for (int i = 0; i < 9; ++i)
     {
-        segs[i][0] = other.segs[i][0];
-        segs[i][1] = other.segs[i][1];
+        segs[i] = other.segs[i];
     }
     for (int i = 0; i < 9; ++i)
     {
@@ -100,13 +92,17 @@ SmartData::SmartObject *SmartData::TokenManager::GetObject(unsigned int key)
 
 // FUNCTION: 0x005C6280 SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTypeTag
 
+// FUNCTION: 0x005C6290 [thunk]:SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x005C62A0 SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x005C6300 SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // From src/Data/0x005C63F0_SmartData_TokenPath_GetSegment.cpp
 // FUNCTION: 0x005C63F0
-ECBase::ECString SmartData::TokenPath::GetSegment(unsigned index)
+ECBase::ECString SmartData::TokenPath::GetSegment(unsigned index) const
 {
-    return ECBase::ECString(text.c_str() + segs[index][0], (unsigned)segs[index][1]);
+    return ECBase::ECString(text.c_str() + segs[index].offset, segs[index].length);
 }
 
 static inline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
@@ -166,8 +162,7 @@ void SmartData::TokenManager::SetObject(unsigned int hash, SmartObject *object)
     }
     if (present)
     {
-        Attribute<SmartObject *, PointerMemberLookup> *root =
-            (Attribute<SmartObject *, PointerMemberLookup> *)*tokens.GetValueAddressForChange()->Find(hash);
+        ObjectAttribute *root = static_cast<ObjectAttribute *>(*tokens.GetValueAddressForChange()->Find(hash));
         root->Set(object);
         return;
     }
@@ -204,7 +199,7 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
         for (unsigned int i = 0; i < lookups.InlineSize(); ++i)
         {
             unsigned int key = path.hashes[0];
-            current = (IAttribute *)lookups[i]->CallVirtualSlot0(key);
+            current = static_cast<IAttribute *>(lookups[i]->CallVirtualSlot0(key));
             if (current && current != &g_nullAttribute)
                 break;
         }
@@ -220,12 +215,11 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
                 {
                     const unsigned int *keys = path.hashes;
                     unsigned int key = keys[i];
-                    current = (IAttribute *)current->CallVirtualSlot0(key);
+                    current = static_cast<IAttribute *>(current->CallVirtualSlot0(key));
                 }
                 else
                 {
-                    current = (IAttribute *)current->CallVirtualSlot0(
-                        current->GetMemberId(&const_cast<TokenPath &>(path).GetSegment(i)));
+                    current = current->FindMemberByName(path.GetSegment(i));
                 }
             }
         }

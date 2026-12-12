@@ -35,6 +35,8 @@
 #include "Gff4/TemplateView.h"
 #include "WStringMap.h"
 
+struct Vector3f;
+
 namespace Gff4
 {
 class FlatRef;
@@ -75,8 +77,7 @@ class FlatFile : public File
                              const void *data); // 0x00A2BD90
     unsigned int AllocStructArray(unsigned int templateIndex, int count,
                                   const void *data); // 0x00A2BE00
-    int AddDwordArray(unsigned int typeId, unsigned int count,
-                      void *data);                    // 0x00A2BE90
+    int AddDwordArray(unsigned int typeId, unsigned int count, const unsigned int *data); // 0x00A2BE90
     int AddCountedBlock(int count, const void *data); // 0x00A2BEF0
     void BuildImage(unsigned int platform, unsigned char **outData,
                     int *outSize);                                        // 0x00A2BF50
@@ -106,21 +107,18 @@ class FlatFile : public File
         result = r;
         return result;
     }
-    int AddSortedTemplate(const Template *def);                             // 0x0056F010
+    int AddSortedTemplate(const Template &def);                             // 0x0056F010
     inline __declspec(noinline) int AddAlignedTemplate(const Template *def) // 0x0056F0D0
     {
-        return AddSortedTemplate(&(const Template &)MakeAlignedStruct(*def));
+        return AddSortedTemplate(MakeAlignedStruct(*def));
     }
     unsigned int AppendByteArray(unsigned int count,
                                  const void *src);                             // 0x00580260
     int AppendUIntArray(unsigned int count, unsigned int *data);               // 0x0059D440
-    int AppendUShortArray(unsigned int count, const void *src);                // 0x0059D4A0
-    int AppendVector4Array(unsigned int count, const void *src);               // 0x0059D500
+    int AppendUShortArray(unsigned int count, const unsigned short *src);      // 0x0059D4A0
+    int AppendVector3Array(unsigned int count, const Vector3f *src);           // 0x0059D500
     int CreateStringList(unsigned int count, const ECBase::ECString *strings); // 0x0059DCD0
-    // The library's GraphicsStructures::CreateStringList: __thiscall on the file
-    // (ReadXMLModelHierarchy 0x0059DE20 loads ecx = FlatRef::file).
-    unsigned int CreateStringList(unsigned int count, void *strings); // 0x0059DCD0
-    unsigned int WriteUIntList(unsigned int count, void *data);       // 0x007BAE90
+    unsigned int WriteIntList(unsigned int count, const int *data);            // 0x007BAE90
     Template *GetTemplate(unsigned int index)
     {
         return templates.At(index);

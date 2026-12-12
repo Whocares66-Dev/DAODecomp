@@ -699,7 +699,7 @@ namespace GUI
 GUICharGenBase::GUICharGenBase(const ECBase::ECString &name, int behaviourMask)
     : GUIScene(name, name, 3, behaviourMask, 0)
 {
-    field0xC0 = -1;
+    creatureId = -1;
     RegisterMessageText<CharGenStartMessage>(L"CharGenStartMessage");
     RegisterMessageText<ResetMessage>(L"ResetMessage");
     RegisterMessageText<CharGenEndMessage>(L"CharGenEndMessage");

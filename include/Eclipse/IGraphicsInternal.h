@@ -12,12 +12,12 @@
 #include "DefaultSet.h"
 #include "GuiMovieEntry.h"
 #include <vector>
+#include "ECFileAccess/ImageTextInfoFwd.h"
 
 namespace Graphics
 {
 class Texture;
 }
-namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class IMoviePlayer; }
 namespace Renderer { class ShaderParameter; }
 namespace Renderer { struct ClearColor; }

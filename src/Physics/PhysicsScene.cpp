@@ -66,6 +66,7 @@
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include "Physics/NxConversions.h"
+#include "Physics/PhysicsUserRecord.h"
 #include "DefaultSetOps.h"
 
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34> *>::resize(size_type);
@@ -133,20 +134,6 @@ static inline Vector3f ScaleDirection(const float *value, float scale)
     out.z = value[2] * scale;
     return out;
 }
-
-IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
-
-int __cdecl GetActorSoundMaterial(NxActor *actor);
-
-int __cdecl GetActorRoomId(NxActor *actor);
-
-unsigned int __cdecl GetActorObjectId(NxActor *actor);
-
-void __cdecl DestroyActorUserRecord(NxActor *actor);
-
-void __cdecl DestroyShapeUserRecord(NxShape *shape);
-
-void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
 
 NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
 

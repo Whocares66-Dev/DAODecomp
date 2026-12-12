@@ -18,6 +18,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Physics/PhysicsActor.h"
+#include "Physics/PhysicsUserRecord.h"
 #include "Math/Vector3f.h"
 #include "GraphicsStructures/SplatObject.h"
 #include <string.h>
@@ -133,7 +134,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Render(Ren
                 if (emitterBlueprint->flip.flag0)
                     context->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
-                particle.GetOrientation(&orientation, &params.vD0);
+                particle.GetOrientation(&orientation, &params.defaultNormal);
                 model->SetOrientation(&orientation);
                 model->SetUniformScale(scaleX);
                 model->UpdateTransforms(0);
@@ -192,7 +193,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::RenderPasses(Renderer::Render
                 if (emitterBlueprint->flip.flag0)
                     context->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
-                particle.GetOrientation(&orientation, &params.vD0);
+                particle.GetOrientation(&orientation, &params.defaultNormal);
                 model->SetOrientation(&orientation);
                 model->SetUniformScale(scaleX);
                 model->UpdateTransforms(0);
@@ -268,11 +269,6 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::SpawnParticle(float *position
         ++unk564;
     }
 }
-
-namespace Physics
-{
-float __cdecl GetShapeVolume(NxShape *shape);
-} // namespace Physics
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern const double g_particleSubstepDivisor;

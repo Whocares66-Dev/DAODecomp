@@ -137,61 +137,61 @@ int GraphicsStructures::StreamDataXMLBuilder::ParseDataType(const wchar_t *name)
 // From
 // src/Rendering/0x00586D20_GraphicsStructures_StreamDataXMLBuilder_ParseUsage.cpp
 // FUNCTION: 0x00586D20
-int GraphicsStructures::StreamDataXMLBuilder::ParseUsage(const wchar_t *name)
+GraphicsStructures::DeclUsage GraphicsStructures::StreamDataXMLBuilder::ParseUsage(const wchar_t *name)
 {
     if (_wcsicmp(name, L"POSITION") == 0)
     {
-        return 0;
+        return DECLUSAGE_POSITION;
     }
     if (_wcsicmp(name, L"BLENDWEIGHT") == 0)
     {
-        return 1;
+        return DECLUSAGE_BLENDWEIGHT;
     }
     if (_wcsicmp(name, L"BLENDINDICES") == 0)
     {
-        return 2;
+        return DECLUSAGE_BLENDINDICES;
     }
     if (_wcsicmp(name, L"NORMAL") == 0)
     {
-        return 3;
+        return DECLUSAGE_NORMAL;
     }
     if (_wcsicmp(name, L"PSIZE") == 0)
     {
-        return 4;
+        return DECLUSAGE_PSIZE;
     }
     if (_wcsicmp(name, L"TEXCOORD") == 0)
     {
-        return 5;
+        return DECLUSAGE_TEXCOORD;
     }
     if (_wcsicmp(name, L"TANGENT") == 0)
     {
-        return 6;
+        return DECLUSAGE_TANGENT;
     }
     if (_wcsicmp(name, L"BINORMAL") == 0)
     {
-        return 7;
+        return DECLUSAGE_BINORMAL;
     }
     if (_wcsicmp(name, L"TESSFACTOR") == 0)
     {
-        return 8;
+        return DECLUSAGE_TESSFACTOR;
     }
     if (_wcsicmp(name, L"POSITIONT") == 0)
     {
-        return 9;
+        return DECLUSAGE_POSITIONT;
     }
     if (_wcsicmp(name, L"COLOR") == 0)
     {
-        return 10;
+        return DECLUSAGE_COLOR;
     }
     if (_wcsicmp(name, L"FOG") == 0)
     {
-        return 11;
+        return DECLUSAGE_FOG;
     }
     if (_wcsicmp(name, L"DEPTH") == 0)
     {
-        return 12;
+        return DECLUSAGE_DEPTH;
     }
-    return _wcsicmp(name, L"SAMPLE") == 0 ? 13 : -1;
+    return _wcsicmp(name, L"SAMPLE") == 0 ? DECLUSAGE_SAMPLE : DECLUSAGE_INVALID;
 }
 
 // From
@@ -205,7 +205,7 @@ void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
         {
             if (GetDataType() == 3)
             {
-                if (GetUsage() != 0 || s_fullPrecisionPositions == 0)
+                if (GetUsage() != DECLUSAGE_POSITION || s_fullPrecisionPositions == 0)
                 {
                     SetDataType(0x10);
                 }
@@ -437,7 +437,7 @@ void GraphicsStructures::StreamDataXMLBuilder::SetInstanced()
 // FUNCTION: 0x00587290
 GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder()
 {
-    usage = -1;
+    usage = DECLUSAGE_INVALID;
     indexType = -1;
     isIndexData = 0;
     hasSemantic = 0;
@@ -542,7 +542,7 @@ void GraphicsStructures::StreamDataXMLBuilder::ReadAttributes(const wchar_t **at
             }
             else
             {
-                int usage = ParseUsage(cur[1]);
+                DeclUsage usage = ParseUsage(cur[1]);
                 SetHasSemantic();
                 SetUsage(usage);
             }
@@ -597,7 +597,7 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(Online::NameValue
     StreamAttrMap &attrs = *attributeMap;
     isIndexData = 0;
     hasSemantic = 0;
-    usage = -1;
+    usage = DECLUSAGE_INVALID;
     elementCount = 0;
     vertexData = 0;
     indexCount = 0;
@@ -619,7 +619,7 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(Online::NameValue
     else if (StreamStringNotEqualWide(attrs[L"Semantic"], L""))
     {
         hasSemantic = 1;
-        int usage = ParseUsage(attrs[L"Semantic"].c_str());
+        DeclUsage usage = ParseUsage(attrs[L"Semantic"].c_str());
         this->usage = usage;
     }
     if (attrs[L"Type"] != "")
@@ -634,6 +634,17 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(Online::NameValue
     indexType = ParseIndexFormat(attrs[L"IndexType"].c_str());
     if (StreamAttrContains(attrs, L"Frequency") && !(frequency = attrs[L"Frequency"]).empty())
         this->frequency = frequency.WideToLongSigned();
+}
+
+// Folded with CAppearance::SetBodyTint and CAppearance::SetEyesColor.
+void GraphicsStructures::StreamDataXMLBuilder::SetDataType(int value)
+{
+    dataType = value;
+}
+
+void GraphicsStructures::StreamDataXMLBuilder::SetIndexCount(int value)
+{
+    indexCount = value;
 }
 
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
@@ -685,7 +696,7 @@ char *GraphicsStructures::StreamDataXMLBuilder::GetVertexData()
 }
 
 // folded in the exe with D3DDriver::D3DIndexStream::GetSizeInBytes (0x0086A210)
-inline int GraphicsStructures::StreamDataXMLBuilder::GetUsage()
+inline GraphicsStructures::DeclUsage GraphicsStructures::StreamDataXMLBuilder::GetUsage()
 {
     return usage;
 }

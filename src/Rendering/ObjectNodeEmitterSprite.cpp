@@ -32,6 +32,7 @@
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Physics/MaterialPrototype.h"
+#include "Physics/PhysicsUserRecord.h"
 #include <fvec.h>
 #include "GraphicsStructures/ParticleVertexStandard.h"
 #include "GraphicsStructures/ParticleVertexTangent.h"
@@ -46,11 +47,6 @@ namespace D3DDriver
 {
 unsigned int VertexElementSizeOf(int type); // 0x00869F20
 } // namespace D3DDriver
-
-namespace Physics
-{
-float __cdecl GetShapeVolume(NxShape *shape); // 0x0081C770
-} // namespace Physics
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;

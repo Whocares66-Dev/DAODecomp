@@ -607,7 +607,6 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
             continue;
         if (blueprint.Get()->meshes.InlineSize() != 0)
         {
-            _ReadWriteBarrier();
             if (!blueprint.Get()->GetMesh(0)->IsValid())
                 continue;
             if (!blueprint.Get()->GetMesh(0)->Get()->deviceBuffer0)
@@ -654,7 +653,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
                     float delta = morph[axis] - base[axis];
                     if (delta != 0.0f)
                         hasPositionDelta = true;
-                    delta = (*weights)[weightIndex].weight * delta;
+                    delta *= (*weights)[weightIndex].weight;
                     output[axis] += delta;
                 }
                 ++baseIndex;

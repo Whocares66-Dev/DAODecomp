@@ -15,6 +15,12 @@ GUIMain::~GUIMain()
 {
 }
 
+// FUNCTION: 0x007331D0 [thunk]:GUI::GUIMain::`vector deleting destructor'
+
+// FUNCTION: 0x007331E0 [thunk]:GUI::GUIMain::`vector deleting destructor'
+
+// FUNCTION: 0x007331F0 [thunk]:GUI::GUIMain::`vector deleting destructor'
+
 // FUNCTION: 0x00733200 GUI::GUIMain::GetClassInfo
 
 // FUNCTION: 0x00733230 GUI::GUIMain::RegisterClass
@@ -24,6 +30,8 @@ SmartData::SmartObject *GUIMain::Clone()
 {
     return new GUIMain(*this);
 }
+
+// FUNCTION: 0x00733300 GUI::GUIMain::`scalar deleting destructor'
 
 // FUNCTION: 0x00733320
 GUIMain::GUIMain() : GUIScene(L"Main", L"MainUI", 1, 0, 0), GUIMain_data(s_defaultMinimapDistance)

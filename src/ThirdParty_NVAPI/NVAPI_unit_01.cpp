@@ -30,26 +30,25 @@ int __cdecl NvAPI_NoImplementationStub(...)
     return g_nvapiState.noImplementationStatus;
 }
 
-// NONMATCHING: 114 bytes differ; exact size (154 B), the exe routine is hand-written assembly (pushad/popad around the body, esi/ebp for the module and the query function, no stack frame)
+// NONMATCHING: 103 bytes differ; exact size (154 B), the exe routine is hand-written assembly (pushad/popad around the body, esi/ebp for the module and the query function, no stack frame)
 // FUNCTION: 0x00A1E70A
 int __cdecl NvAPI_Initialize()
 {
     if (g_nvapiState.initialized)
         return 0;
     HMODULE module = LoadLibraryA("nvapi.dll");
-    int initStatus = -1;
+    int initStatus = 0;
     g_nvapiState.status = -2;
     if (module)
     {
         typedef NvapiStubFn(__cdecl * QueryInterface)(unsigned int id);
         QueryInterface query = reinterpret_cast<QueryInterface>(GetProcAddress(module, "nvapi_QueryInterface"));
 
+        NvapiStubFn initialize = 0;
         if (query)
-        {
-            NvapiStubFn initialize = query(0x150E828);
-            if (initialize && initialize() >= 0)
-                initStatus = 0;
-        }
+            initialize = query(0x150E828);
+        if (!initialize || initialize() < 0)
+            initStatus = -1;
 
         g_nvapiState.status = initStatus;
         if (initStatus == 0)

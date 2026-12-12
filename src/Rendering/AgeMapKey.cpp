@@ -33,6 +33,7 @@
 #include "Physics/PhysicsActor.h"
 #include "GraphicsStructures/SpriteParticle.h"
 #include "Physics/IPhysicsScene.h"
+#include "Physics/PhysicsUserRecord.h"
 #include "Graphics/ISceneInstance.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Math/Vector3.h"
@@ -85,14 +86,6 @@ __declspec(selectany) GraphicsStructures::TriangleIndices16
 // FUNCTION: 0x0053DD10 GraphicsStructures::Array<GraphicsStructures::Splat>::operator[]
 // FUNCTION: 0x0053DD20 GraphicsStructures::Array<Vector3>::operator[]
 // FUNCTION: 0x0053DD30 Math::Vector4f::UnitZW
-
-namespace Physics
-{
-unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
-
-float __cdecl GetShapeVolume(NxShape *shape);
-
-} // namespace Physics
 
 static unsigned int g_randomState;
 
@@ -180,8 +173,8 @@ template Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict, const Vector3 *,
 
 // FUNCTION: 0x0053E280
 GraphicsStructures::EmitterParameters::EmitterParameters()
-    : spawnSpreadX(0.0f), spawnSpreadY(0.0f), movementSpreadX(0.0f), movementSpreadY(0.0f), v50(0.0f, 0.0f, 0.0f),
-      ageMapColorMultiplier(0.0f, 0.0f, 0.0f, 0.0f)
+    : spawnSpreadX(0.0f), spawnSpreadY(0.0f), movementSpreadX(0.0f), movementSpreadY(0.0f),
+      targetPosition(0.0f, 0.0f, 0.0f), ageMapColorMultiplier(0.0f, 0.0f, 0.0f, 0.0f)
 {
     worldAxisAcceleration.x = 0.0f;
     worldAxisAcceleration.y = 0.0f;
@@ -189,12 +182,12 @@ GraphicsStructures::EmitterParameters::EmitterParameters()
     worldAccelerationX = 0.0f;
     worldAccelerationY = 0.0f;
     worldAccelerationZ = 0.0f;
-    vC0.x = 0.0f;
-    vC0.y = 0.0f;
-    vC0.z = 0.0f;
-    vD0.x = 0.0f;
-    vD0.y = 0.0f;
-    vD0.z = 0.0f;
+    defaultTangent.x = 0.0f;
+    defaultTangent.y = 0.0f;
+    defaultTangent.z = 0.0f;
+    defaultNormal.x = 0.0f;
+    defaultNormal.y = 0.0f;
+    defaultNormal.z = 0.0f;
     memset(this, 0, sizeof(*this));
     targetRadius = -1.0f;
 }
@@ -559,8 +552,7 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.initialSpeedRange = bp->initialSpeedRange;
     this->params.acceleration = bp->acceleration;
     this->params.gravityMultiplier = bp->gravityMultiplier;
-    __m128 &worldAxisAcceleration = params.worldAxisAcceleration.v;
-    worldAxisAcceleration = bp->worldAxisAcceleration.simd;
+    _mm_store_ps(&params.worldAxisAcceleration.x, bp->worldAxisAcceleration.simd);
     bp = this->emitterBlueprint;
     this->params.initialRotationSpeed = bp->initialRotationSpeed;
     this->params.initialRotationSpeedRange = bp->initialRotationSpeedRange;
@@ -579,10 +571,9 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     bp = this->emitterBlueprint;
     this->params.ageMapScaleXMultiplier = bp->ageMapScaleXMultiplier;
     this->params.ageMapScaleYMultiplier = bp->ageMapScaleYMultiplier;
-    __m128 &defaultTangent = params.vC0.v;
-    defaultTangent = bp->defaultTangent.simd;
+    _mm_store_ps(&params.defaultTangent.x, bp->defaultTangent.simd);
     bp = this->emitterBlueprint;
-    this->params.vD0.v = bp->defaultNormal.simd;
+    this->params.defaultNormal.v = bp->defaultNormal.simd;
 }
 
 // FUNCTION: 0x0053F070
@@ -762,7 +753,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     }
     if ((this->emitterBlueprint->flags131 & 0x80) != 0)
     {
-        scratch.v = _mm_sub_ps(this->params.v50.v, pos.v);
+        scratch.v = _mm_sub_ps(this->params.targetPosition.v, pos.v);
         Math::Vector4f transformed;
         vel.v = Vector3::Normalized(&transformed, &scratch)->v;
     }
@@ -1420,7 +1411,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         if (targetNode != 0)
         {
             ObjectNode *const &target = targetNode;
-            target->GetWorldTranslationXYZ(&params.v50.x);
+            target->GetWorldTranslationXYZ(&params.targetPosition.x);
         }
     }
     GetWorldTranslationXYZ(&worldPosition.x);

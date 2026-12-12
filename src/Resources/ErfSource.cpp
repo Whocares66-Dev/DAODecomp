@@ -234,12 +234,11 @@ bool ECResMan::ErfSource::SetKeyFromPassword(ECBase::ECString *password)
     return result;
 }
 
-// FUNCTION: 0x004D0A90 ECBase::ECDynArray<Resource>::operator[]
-template __declspec(noinline) Resource &ECBase::ECDynArray<Resource>::operator[](unsigned int i);
+// FUNCTION: 0x004D0A90 ECBase::ECDynArray<Resource>::At
 
-// FUNCTION: 0x004D0AD0 ECBase::ECHashMap::Previous
+// FUNCTION: 0x004D0AD0 ECBase::ECHashMap<ECBase::ECString*,Resource*>::Previous
 
-// FUNCTION: 0x004D0B30 ECBase::ECHashMap::erase
+// FUNCTION: 0x004D0B30 ECBase::ECHashMap<ECBase::ECString*,Resource*>::erase
 
 // FUNCTION: 0x004D0BB0
 ECResMan::ErfSource::~ErfSource()
@@ -257,7 +256,6 @@ ECResMan::ErfSource::~ErfSource()
 }
 
 // FUNCTION: 0x004D0C80 ECBase::ECDynArray<Resource>::Clear
-template void ECBase::ECDynArray<Resource>::Clear(bool release);
 
 // FUNCTION: 0x004D0D70
 bool ECResMan::ErfSource::Empty(bool a, bool b)
@@ -393,7 +391,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                     if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
                     {
                         if (entries != 0)
-                            entries[written++] = resources[i].name;
+                            entries[written++] = resources.At(i)->name;
                         manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
                         list.FindOrAppend(name.Right(3).ToLowerAscii());
                     }
@@ -424,7 +422,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                     if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
                     {
                         if (entries != 0)
-                            entries[written++] = resources[i].name;
+                            entries[written++] = resources.At(i)->name;
                         manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
                         list.FindOrAppend(name.Right(3).ToLowerAscii());
                     }
@@ -487,12 +485,12 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *inputName, unsigned int size)
                 {
                     unsigned int index = resources.InlineSize();
                     resources.resize(index + 1);
-                    resources[index].SetName(&lowered);
-                    resources[index].offset = UINT_MAX;
-                    SetLength(&resources[index], resource->length);
-                    SetFileSize(&resources[index], resource->fileSize);
-                    resources[index].source = this;
-                    map.Insert(&resources[index].name, &resources[index]);
+                    resources.At(index)->SetName(&lowered);
+                    resources.At(index)->offset = UINT_MAX;
+                    SetLength(resources.At(index), resource->length);
+                    SetFileSize(resources.At(index), resource->fileSize);
+                    resources.At(index)->source = this;
+                    map.Insert(&resources.At(index)->name, resources.At(index));
                     flag = true;
                     list.FindOrAppend(lowered.Right(3).ToLowerAscii());
                 }
@@ -564,3 +562,6 @@ ECResMan::ResourceSource *__stdcall ECResMan::ErfSource::Create(const ECBase::EC
 {
     return new ErfSource(name, priority, flags);
 }
+
+// FUNCTION: 0x00ACEC80 `dynamic initializer for 'ECBase::ECDynArray<Resource>::s_default''
+// FUNCTION: 0x00AD5800 `dynamic atexit destructor for 'ECBase::ECDynArray<Resource>::s_default''

@@ -1,0 +1,23 @@
+#pragma once
+
+namespace GraphicsStructures
+{
+enum DeclUsage
+{
+    DECLUSAGE_INVALID = -1,
+    DECLUSAGE_POSITION = 0,
+    DECLUSAGE_BLENDWEIGHT = 1,
+    DECLUSAGE_BLENDINDICES = 2,
+    DECLUSAGE_NORMAL = 3,
+    DECLUSAGE_PSIZE = 4,
+    DECLUSAGE_TEXCOORD = 5,
+    DECLUSAGE_TANGENT = 6,
+    DECLUSAGE_BINORMAL = 7,
+    DECLUSAGE_TESSFACTOR = 8,
+    DECLUSAGE_POSITIONT = 9,
+    DECLUSAGE_COLOR = 10,
+    DECLUSAGE_FOG = 11,
+    DECLUSAGE_DEPTH = 12,
+    DECLUSAGE_SAMPLE = 13
+};
+} // namespace GraphicsStructures

@@ -4,18 +4,13 @@
 #include "SmartData/IAttribute.h"
 #include "SmartData/NullAttribute.h"
 
-namespace SmartData
-{
-extern NullAttribute g_nullAttribute;
-} // namespace SmartData
-
 extern ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x005C7D60
 SmartData::MemberIterator::MemberIterator(IAttribute *owner)
 {
     this->owner = owner;
-    current = owner ? static_cast<MemberIteratorNode *>(owner->CreateMemberIterator()) : 0;
+    current = owner ? static_cast<MemberIteratorImpl *>(owner->CreateMemberIterator()) : 0;
 }
 
 // FUNCTION: 0x005C7D90
@@ -29,7 +24,7 @@ void SmartData::MemberIterator::MoveNext()
 {
     if (current != 0)
     {
-        current->Advance();
+        current->MoveNext();
     }
 }
 
@@ -37,7 +32,7 @@ void SmartData::MemberIterator::MoveNext()
 bool SmartData::MemberIterator::IsValid()
 {
     if (current != 0)
-        return current->Slot2();
+        return current->IsValid();
     return false;
 }
 
@@ -63,12 +58,14 @@ SmartData::IAttribute *SmartData::MemberIterator::GetValue()
     return &g_nullAttribute;
 }
 
+// FUNCTION: 0x005C7E30 SmartData::MemberIterator::`scalar deleting destructor'
+
 // FUNCTION: 0x005C7E50
 ECBase::ECString *SmartData::MemberIterator::GetName()
 {
     if (owner != 0)
     {
-        return static_cast<MemberIteratorNode *>(owner)->GetNameForKey(GetKey());
+        return owner->GetMemberName(GetKey());
     }
     return &g_emptyString;
 }

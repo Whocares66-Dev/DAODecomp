@@ -16,7 +16,7 @@
 #include "ECResMan.h"
 #include "ECResMan/ResourceSource.h"
 
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+extern template std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace ECFileAccess
 {

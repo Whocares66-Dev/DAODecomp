@@ -437,8 +437,8 @@ bool AnimBase::LoadModel(const ECBase::ECString *modelName, unsigned int name, i
 
 // From src/Animation/0x00A5CF90_AnimBase_LoadModels.cpp
 // FUNCTION: 0x00A5CF90
-bool AnimBase::LoadModels(ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c, Math::Vector4f *d,
-                          const Quaternion *e, bool async, Graphics::IBaseObject *g)
+bool AnimBase::LoadModels(const ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c,
+                          Math::Vector4f *d, const Quaternion *e, bool async, Graphics::IBaseObject *g)
 {
     ECBase::ECString key;
     FormatModelKey(b, &key);
@@ -863,6 +863,8 @@ void AnimBase::ForwardModel37(IRoomLayout *arg)
     CallModelSlot37(modelLods->currentModel, arg);
 }
 
+// FUNCTION: 0x00A5D890 std::_Tree<std::_Tmap_traits<int,AnimClip*> >::const_iterator::_Dec
+
 // FUNCTION: 0x00A5D920
 bool AnimBase::HasAnimationById(unsigned int id, const ECBase::ECString &treeName)
 {
@@ -1038,6 +1040,8 @@ bool AnimBase::RemoveAllTrees()
     ReleaseTransitionMap();
     return result;
 }
+
+// FUNCTION: 0x00A5DE10 std::_Tree<std::_Tmap_traits<ECBase::ECString,AnimBase::TreeClipCache*> >::_Buynode
 
 // FUNCTION: 0x00A5DEC0
 bool AnimBase::ApplyMaterialOverrides(ECBase::ECDynArray<TintBlock> &overrides)
@@ -1288,6 +1292,10 @@ bool AnimBase::IsAnimationLooping(unsigned int animId)
 }
 
 // FUNCTION: 0x00A5E9F0 WStringMap<AnimBase::TreeClipCache *>::Find
+
+// FUNCTION: 0x00A5EA50 std::_Tree<std::_Tmap_traits<int,AnimClip*> >::_Insert
+
+// FUNCTION: 0x00A5EC50 std::_Tree<std::_Tmap_traits<ECBase::ECString,AnimBase::TreeClipCache*> >::_Insert
 
 // From src/Animation/0x00A5EE50_AnimBase_GetNodeLengthByName.cpp
 // FUNCTION: 0x00A5EE50
@@ -1558,6 +1566,10 @@ void AnimBase::SetNextAnimationIfNotLooping(unsigned int animId)
     }
 }
 
+// FUNCTION: 0x00A5F4B0 std::_Tree<std::_Tmap_traits<int,AnimClip*> >::insert
+
+// FUNCTION: 0x00A5F570 std::_Tree<std::_Tmap_traits<ECBase::ECString,FMOD::Event*,std::less<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const,FMOD::Event*> >,1> >::insert
+
 // FUNCTION: 0x00A5F690 std::vector<Math::VectorUA4f>::reserve
 
 // From src/Animation/0x00A5F7A0_AnimBase_GetNodeLengthById.cpp
@@ -1796,6 +1808,8 @@ void AnimBase::ReapplyCurrentAnimation()
 }
 
 // FUNCTION: 0x00A5FEE0 WStringMap<AnimBase::TreeClipCache *>::Insert
+
+// FUNCTION: 0x00A5FF70 std::_Tree<std::_Tmap_traits<ECBase::ECString,AnimBase::TreeRecord*> >::erase
 
 // FUNCTION: 0x00A5FFE0 ECBase::ECDynArray<Math::VectorUA4f>::Reserve
 

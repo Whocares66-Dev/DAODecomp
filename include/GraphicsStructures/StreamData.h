@@ -1,4 +1,5 @@
 #pragma once
+#include "GraphicsStructures/DeclUsage.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 
@@ -8,7 +9,7 @@ class StreamData
 {
   public:
     int kind;
-    int semantic;
+    DeclUsage semantic;
     int elementType;
     int indexType;
     int count;

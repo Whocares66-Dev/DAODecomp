@@ -67,7 +67,7 @@ void GraphicsStructures::ObjectNodeMesh::SetLightmapOffsetAndScale(const Math::V
 // FUNCTION: 0x00559D80
 void GraphicsStructures::ObjectNodeMesh::Render(Renderer::RenderContext *context)
 {
-    if (static_cast<unsigned int>(instanceCount) > 0 && owner != 0)
+    if (instanceCount > 0 && owner != 0)
     {
         context->drawnObject = this;
         UpdateBonePalette();
@@ -79,7 +79,7 @@ void GraphicsStructures::ObjectNodeMesh::Render(Renderer::RenderContext *context
 void GraphicsStructures::ObjectNodeMesh::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass,
                                                       unsigned int index)
 {
-    if (static_cast<unsigned int>(instanceCount) > 0)
+    if (instanceCount > 0)
     {
         context->drawnObject = this;
         materialInstance->RenderPasses(GetDrawBatch(), context, instanceCount, pass, index);
@@ -620,7 +620,7 @@ bool ObjectNodeMesh::GetTextureDefaultName(ECBase::ECString *name, ECBase::ECStr
 // FUNCTION: 0x0055B180
 void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
 {
-    if (static_cast<unsigned int>(instanceCount) > 0)
+    if (instanceCount > 0)
     {
         const unsigned int stamp = s_frameStamp;
         if (word1B6 != static_cast<unsigned short>(stamp))
@@ -674,8 +674,7 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
         }
         else
         {
-            Math::Float4 *palette = bonePalette;
-            ::operator delete(palette);
+            delete[] bonePalette;
         }
         bonePalette = 0;
         bonePaletteRowCount = 0;
@@ -727,15 +726,6 @@ Graphics::MaterialObjectInstance *ObjectNodeMesh::GetMaterialInstance()
     return materialInstance;
 }
 
-static inline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *driver, ObjectNodeMeshBlueprint *mesh,
-                                              ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count,
-                                              unsigned primitive, unsigned base, unsigned start,
-                                              VertexElement *declaration, unsigned vertices)
-{
-    return driver->CreateIndexedBatch(mesh->indexBuffer, &streams, count, primitive, base, start, 0, declaration,
-                                      vertices, 1, false);
-}
-
 } // namespace GraphicsStructures
 
 extern const unsigned int DAT_00AF046C;
@@ -748,12 +738,12 @@ static inline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
     return driver->CreateBatch(&streams, vertices, primitiveType, startIndex, elements, 1);
 }
 
-static inline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver *driver,
-                                                 GraphicsStructures::ObjectNodeMeshBlueprint *bp,
-                                                 ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
-                                                 unsigned count, unsigned primitiveType, unsigned baseVertex,
-                                                 unsigned startIndex, GraphicsStructures::VertexElement *elements,
-                                                 unsigned vertices)
+static __forceinline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver *driver,
+                                                        GraphicsStructures::ObjectNodeMeshBlueprint *bp,
+                                                        ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
+                                                        unsigned count, unsigned primitiveType, unsigned baseVertex,
+                                                        unsigned startIndex,
+                                                        GraphicsStructures::VertexElement *elements, unsigned vertices)
 {
     return driver->CreateIndexedBatch(bp->indexBuffer, &streams, count, primitiveType, baseVertex, startIndex, 0,
                                       elements, vertices, 1, false);
@@ -847,8 +837,8 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
     }
     if (drawBatch)
         Graphics::GetSubmitDriver()->DestroyBatch(drawBatch);
-    drawBatch = BuildMeshBatch(driver, mesh, streams, chunk->indexCount, chunk->primitiveType, chunk->baseVertex,
-                               chunk->startIndex, declaration, mesh->vertexCount);
+    drawBatch = BuildIndexedBatch(driver, mesh, streams, chunk->indexCount, chunk->primitiveType, chunk->baseVertex,
+                                  chunk->startIndex, declaration, mesh->vertexCount);
     instanceCount = count;
     if (umbraBlock)
         umbraBlock->object->set(7, true);

@@ -168,14 +168,13 @@ ECBase::ECString __cdecl SaveGame::SlotPrefix(int kind)
 // FUNCTION: 0x00642D10
 Gff4::BlockRef *Gff4::GenericBlockRef::ResolveStruct(Gff4::BlockRef *out)
 {
-    unsigned int tmp;
     Gff4::Block *child = 0;
     if (block->FindChild(offset + 4, &child))
     {
-        bool isStruct = ((*ReadDword(&tmp) >> 30) & 1) != 0;
+        bool isStruct = ((GetTypeWord() >> 30) & 1) != 0;
         if (isStruct)
         {
-            unsigned int word = (*ReadDword(&tmp) &= ~0x40000000u);
+            unsigned int word = GetTypeWord().ClearStructFlag();
             out->blockOffset = 0;
             out->block = child;
             out->offset = word;

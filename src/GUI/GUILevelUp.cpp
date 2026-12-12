@@ -28,13 +28,9 @@ Messages::ClassInfo CharGenSelectLevelupClassMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
 
-template <>
-unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification>::Get() const throw();
-
 namespace GUI
 {
-// The implicit destructor (a jump to GUIScene's); the linker folds the other scene classes' copies into this one.
+// Unwind handlers for GUILevelUp and GUICharGen call this implicit base destructor.
 // FUNCTION: 0x00733930 GUI::GUICharGenBase::~GUICharGenBase
 
 // FUNCTION: 0x00733940
@@ -44,14 +40,18 @@ GUILevelUp::~GUILevelUp()
 
 } // namespace GUI
 
-// From src/Messaging/0x00733990_CharGenSelectLevelupClassMessage_GetType.cpp
+// FUNCTION: 0x00733960 [thunk]:GUI::GUILevelUp::`vector deleting destructor'
+
+// FUNCTION: 0x00733970 [thunk]:GUI::GUILevelUp::`vector deleting destructor'
+
+// FUNCTION: 0x00733980 [thunk]:GUI::GUILevelUp::`vector deleting destructor'
+
 // FUNCTION: 0x00733990
 Messages::ClassInfo *CharGenSelectLevelupClassMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007339D0_CharGenSelectLevelupClassMessage_InitType.cpp
 // FUNCTION: 0x007339D0
 void CharGenSelectLevelupClassMessage::InitType()
 {
@@ -61,7 +61,6 @@ void CharGenSelectLevelupClassMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00733A30_CharGenSelectLevelupClassMessage_GetName.cpp
 // FUNCTION: 0x00733A30
 ECBase::ECString *CharGenSelectLevelupClassMessage::GetName()
 {
@@ -79,15 +78,14 @@ Messages::ClassInfo *GUILevelUp::GetClassInfo()
 
 } // namespace GUI
 
-// From src/Messaging/0x00733B00_CharGenSelectLevelupClassMessage_Create.cpp
+// FUNCTION: 0x00733AE0 GUI::GUILevelUp::`scalar deleting destructor'
+
 // FUNCTION: 0x00733B00
 Messages::Message *CharGenSelectLevelupClassMessage::Create()
 {
-    CharGenSelectLevelupClassMessage *p = new CharGenSelectLevelupClassMessage();
-    return p;
+    return new CharGenSelectLevelupClassMessage();
 }
 
-// From src/Messaging/0x00733B80_CharGenSelectLevelupClassMessage_Clone.cpp
 // FUNCTION: 0x00733B80
 Messages::Message *CharGenSelectLevelupClassMessage::Clone()
 {
@@ -175,6 +173,10 @@ bool GUILevelUp::HandleMessage(const ::CharGenSelectLevelupClassMessage &message
     return true;
 }
 
+// FUNCTION: 0x00733E90 MessageRegistry::RegisterHandler<GUI::GUILevelUp,CharGenStartMessage,{GUI::GUILevelUp::HandleMessage,0}>
+
+// FUNCTION: 0x00733F40 MessageRegistry::RegisterHandler<GUI::GUILevelUp,CharGenSelectLevelupClassMessage,{GUI::GUILevelUp::HandleMessage,0}>
+
 // FUNCTION: 0x00733FF0
 SmartData::SmartObject *GUICharGenBase::Clone()
 {
@@ -186,10 +188,6 @@ SmartData::SmartObject *GUILevelUp::Clone()
 {
     return new GUILevelUp(*this);
 }
-
-// FUNCTION: 0x00733E90 MessageRegistry::RegisterHandler<GUI::GUILevelUp,CharGenStartMessage,{GUI::GUILevelUp::HandleMessage,0}>
-
-// FUNCTION: 0x00733F40 MessageRegistry::RegisterHandler<GUI::GUILevelUp,CharGenSelectLevelupClassMessage,{GUI::GUILevelUp::HandleMessage,0}>
 
 // FUNCTION: 0x007340F0
 void GUILevelUp::RegisterMessageHandlers()
@@ -203,8 +201,7 @@ void GUILevelUp::RegisterMessageHandlers()
 // FUNCTION: 0x00734110
 void GUILevelUp::RegisterClass()
 {
-    StaticClassInfo();
-    if (s_classInfo.id == -1)
+    if (StaticClassInfo()->id == -1)
     {
         GUICharGenBase::RegisterClass();
         GUILevelUp::RegisterMessageHandlers();

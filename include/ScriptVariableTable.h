@@ -103,7 +103,7 @@ class ScriptVariableTable
     void WriteToSave(Gff4::BlockRef *saveStruct);                   // 0x00705A70
     void ReadFromGff3(CResGFF *resGff, unsigned int *structRef, int create,
                       bool flag);                  // 0x00704240
-    ScriptVariableNames *GetDword_0xD0();          // the linker-folded `mov eax,[ecx+0xD0]` getter
+    ScriptVariableNames *GetVariableNames();       // 0x0042FA20, folded with ServiceHubImpl::GetManager6
     ECBase::ECDynArray<ScriptVariable> byType[13]; // +0x0
     ScriptVariableNames *variableNames;            // +0xD0
 };

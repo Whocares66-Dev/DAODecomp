@@ -17,6 +17,7 @@
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include <new>
+#include <string.h>
 #include "Eclipse/IGraphicsInternal.h"
 #include "Physics/ActorUserRecord.h"
 #include "Physics/ShapeUserRecord.h"
@@ -38,7 +39,7 @@
 #include "Console/Console.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsNxActorVariableSet.h"
-class CCObject;
+#include "Physics/PhysicsUserRecord.h"
 
 // The actor records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -47,49 +48,6 @@ inline void *__cdecl operator new(size_t, Physics::ActorUserRecord *where) throw
 {
     return where;
 }
-
-namespace Physics
-{
-class PhysicsObject;
-
-CCObject *__cdecl GetControllerUser(NxActor *actor);
-
-IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
-
-int __cdecl GetActorSoundMaterial(NxActor *actor);
-
-int __cdecl GetActorRoomId(NxActor *actor);
-
-void __cdecl SetActorObjectId(NxActor *actor, int objectId);
-
-void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
-
-void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
-
-void __cdecl SetActorRoomId(NxActor *actor, int roomId);
-
-float __cdecl GetShapeVolume(NxShape *shape);
-
-unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
-
-IPhysicsActor *__cdecl GetShapeOwner(NxShape *shape);
-
-void __cdecl SetShapeVolume(NxShape *shape, float volume);
-
-void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
-
-void __cdecl SetShapeOwner(NxShape *shape, IPhysicsActor *owner);
-
-void __cdecl DestroyActorUserRecord(NxActor *actor);
-
-void __cdecl DestroyShapeUserRecord(NxShape *shape);
-
-unsigned int __cdecl GetActorObjectId(NxActor *actor);
-
-// the shape slot in ecx (a thiscall caller's this), the margin on the stack
-NxShapeDesc *__fastcall MakeTriggerBoxShapeDesc(NxShape *const &shape, float margin);
-
-} // namespace Physics
 
 // From src/Physics/0x0081C470_Physics_ActorUserRecord_ActorUserRecord.cpp
 // FUNCTION: 0x0081C470
@@ -464,66 +422,45 @@ unsigned int __cdecl Physics::GetActorObjectId(NxActor *actor)
 // FUNCTION: 0x0081C9B0
 // A box shape's descriptor grown by the margin on each axis; 0 for any other
 // shape.
-NxShapeDesc *__fastcall Physics::MakeTriggerBoxShapeDesc(NxShape *const &shape, float margin)
+NxShapeDesc *Physics::ShapeRef::MakeTriggerBoxShapeDesc(float margin) const
 {
-    NxBoxShapeDesc *desc = 0;
     NxBoxShapeDesc *result = 0;
 
-    if (shape == 0)
+    if (ptr == 0)
         return result;
-    if (shape->isBox() != 0)
+    if (ptr->isBox() != 0)
     {
-        NxBoxShape *box = (NxBoxShape *)shape;
-        desc = new NxBoxShapeDesc;
+        NxBoxShape *box = static_cast<NxBoxShape *>(ptr);
+        NxBoxShapeDesc *desc = new NxBoxShapeDesc;
         desc->dimensions = box->getDimensions();
-        float x = desc->dimensions.x;
-        desc->dimensions.x = x + margin;
+        desc->dimensions.x += margin;
         result = desc;
-        float y = desc->dimensions.y;
-        desc->dimensions.y = y + margin;
+        desc->dimensions.y += margin;
         desc->dimensions.z += margin;
-        desc->localPose = shape->getLocalPose();
+        desc->localPose = ptr->getLocalPose();
         desc->shapeFlags = 0;
         for (unsigned int i = 0; i < 0x20; ++i)
         {
-            if (shape->getFlag((NxShapeFlag)(1u << i)) != 0)
+            if (ptr->getFlag(static_cast<NxShapeFlag>(1u << i)))
             {
                 desc->shapeFlags |= 1u << i;
             }
         }
-        desc->group = shape->getGroup();
-        desc->materialIndex = shape->getMaterial();
-        desc->ccdSkeleton = shape->getCCDSkeleton();
+        desc->group = ptr->getGroup();
+        desc->materialIndex = ptr->getMaterial();
+        desc->ccdSkeleton = ptr->getCCDSkeleton();
         desc->density = 0.0f;
         desc->mass = 0.0f;
-        desc->skinWidth = shape->getSkinWidth();
+        desc->skinWidth = ptr->getSkinWidth();
         desc->userData = 0;
         desc->name = 0;
-        if (shape->getName() != 0)
+        if (ptr->getName() != 0)
         {
-            const char *a = shape->getName();
-            const char *e = a + 1;
-            char c;
-            do
-            {
-                c = *a;
-                ++a;
-            } while (c != 0);
-            desc->name = (char *)::operator new((unsigned int)(a - e) + 1);
+            desc->name = static_cast<char *>(::operator new(strlen(ptr->getName()) + 1));
             if (desc->name != 0)
-            {
-                const char *src = shape->getName();
-                char *d = (char *)desc->name;
-                do
-                {
-                    c = *src;
-                    *d = c;
-                    ++src;
-                    ++d;
-                } while (c != 0);
-            }
+                strcpy(const_cast<char *>(desc->name), ptr->getName());
         }
-        desc->groupsMask = shape->getGroupsMask();
+        desc->groupsMask = ptr->getGroupsMask();
     }
     return result;
 }

@@ -66,7 +66,7 @@ template __declspec(noinline) bool std::vector<MapObject *>::empty() const;
 
 // the name list's cursor is built by a call (0x005389F0); none of the cursor
 // calls lets the cursor's address escape
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
+extern template __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
 extern template __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *cursor);
 
@@ -106,14 +106,12 @@ HideGUIScreenMessage::HideGUIScreenMessage(const ECBase::ECString &screenName) :
 {
 }
 
-// From src/Messaging/0x006FFB90_HideGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x006FFB90
 Messages::ClassInfo *HideGUIScreenMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x006FFBD0_HideGUIScreenMessage_InitType.cpp
 // FUNCTION: 0x006FFBD0
 void HideGUIScreenMessage::InitType()
 {
@@ -131,14 +129,12 @@ HideGUIScreenMessage::HideGUIScreenMessage(const HideGUIScreenMessage &other)
 {
 }
 
-// From src/Messaging/0x006FFCA0_WorldMapClosedMessage_GetType.cpp
 // FUNCTION: 0x006FFCA0
 Messages::ClassInfo *WorldMapClosedMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x006FFCE0_WorldMapClosedMessage_InitType.cpp
 // FUNCTION: 0x006FFCE0
 void WorldMapClosedMessage::InitType()
 {
@@ -148,14 +144,12 @@ void WorldMapClosedMessage::InitType()
     }
 }
 
-// From src/Messaging/0x006FFD40_WorldMapPreTransitionMessage_GetType.cpp
 // FUNCTION: 0x006FFD40
 Messages::ClassInfo *WorldMapPreTransitionMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x006FFD80_WorldMapPreTransitionMessage_InitType.cpp
 // FUNCTION: 0x006FFD80
 void WorldMapPreTransitionMessage::InitType()
 {
@@ -165,14 +159,12 @@ void WorldMapPreTransitionMessage::InitType()
     }
 }
 
-// From src/Messaging/0x006FFDE0_WorldMapSwapMapsMessage_GetType.cpp
 // FUNCTION: 0x006FFDE0
 Messages::ClassInfo *WorldMapSwapMapsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x006FFE20_WorldMapSwapMapsMessage_InitType.cpp
 // FUNCTION: 0x006FFE20
 void WorldMapSwapMapsMessage::InitType()
 {
@@ -182,14 +174,12 @@ void WorldMapSwapMapsMessage::InitType()
     }
 }
 
-// From src/Messaging/0x006FFE80_WorldMapPreTransitionMessage_Create.cpp
 // FUNCTION: 0x006FFE80
 Messages::Message *WorldMapPreTransitionMessage::Create()
 {
     return new WorldMapPreTransitionMessage();
 }
 
-// From src/World/0x006FFEE0_WorldMap_StaticClassInfo.cpp
 // FUNCTION: 0x006FFEE0
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass 0x00701620.
@@ -228,21 +218,18 @@ int WorldMap::GetGuiStatus()
     return guiStatus.Get();
 }
 
-// From src/World/0x00700160_WorldMap_GetTravelState.cpp
 // FUNCTION: 0x00700160
 int WorldMap::GetTravelState()
 {
     return guiTravelStatus.Get();
 }
 
-// From src/Messaging/0x00700170_HideGUIScreenMessage_Clone.cpp
 // FUNCTION: 0x00700170
 Messages::Message *HideGUIScreenMessage::Clone()
 {
     return new HideGUIScreenMessage(*this);
 }
 
-// From src/Messaging/0x007001E0_HideGUIScreenMessage_GetName.cpp
 // FUNCTION: 0x007001E0
 ECBase::ECString *HideGUIScreenMessage::GetName()
 {
@@ -250,14 +237,12 @@ ECBase::ECString *HideGUIScreenMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00700250_WorldMapClosedMessage_Clone.cpp
 // FUNCTION: 0x00700250
 Messages::Message *WorldMapClosedMessage::Clone()
 {
     return new WorldMapClosedMessage(*this);
 }
 
-// From src/Messaging/0x007002C0_WorldMapClosedMessage_GetName.cpp
 // FUNCTION: 0x007002C0
 ECBase::ECString *WorldMapClosedMessage::GetName()
 {
@@ -291,14 +276,12 @@ void WorldMapClosedMessage::Read(Messages::DataStream *stream)
     stream->ReadUInt32(&value);
 }
 
-// From src/Messaging/0x00700330_WorldMapPreTransitionMessage_Clone.cpp
 // FUNCTION: 0x00700330
 Messages::Message *WorldMapPreTransitionMessage::Clone()
 {
     return new WorldMapPreTransitionMessage(*this);
 }
 
-// From src/Messaging/0x007003A0_WorldMapPreTransitionMessage_GetName.cpp
 // FUNCTION: 0x007003A0
 ECBase::ECString *WorldMapPreTransitionMessage::GetName()
 {
@@ -326,14 +309,12 @@ void WorldMapPreTransitionMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00700410_WorldMapSwapMapsMessage_Clone.cpp
 // FUNCTION: 0x00700410
 Messages::Message *WorldMapSwapMapsMessage::Clone()
 {
     return new WorldMapSwapMapsMessage(*this);
 }
 
-// From src/Messaging/0x00700480_WorldMapSwapMapsMessage_GetName.cpp
 // FUNCTION: 0x00700480
 ECBase::ECString *WorldMapSwapMapsMessage::GetName()
 {
@@ -371,7 +352,6 @@ void WorldMapSwapMapsMessage::vf20(int, int, int, int)
 
 // FUNCTION: 0x007005F0 SmartData::Attribute<MapObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
-// From src/World/0x00700610_WorldMap_HandleMessage_WorldMapClosedMessage.cpp
 // FUNCTION: 0x00700610
 bool WorldMap::HandleMessage(const WorldMapClosedMessage &message)
 {
@@ -388,7 +368,6 @@ bool WorldMap::HandleMessage(const WorldMapClosedMessage &message)
     return true;
 }
 
-// From src/World/0x007006F0_WorldMap_RaiseBeginTravelEvent.cpp
 // FUNCTION: 0x007006F0
 void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
 {
@@ -412,7 +391,6 @@ void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
     g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, ev);
 }
 
-// From src/World/0x00700830_WorldMap_RaisePreTransitionEvent.cpp
 // FUNCTION: 0x00700830
 void WorldMap::RaisePreTransitionEvent()
 {
@@ -424,7 +402,6 @@ void WorldMap::RaisePreTransitionEvent()
     g_clientExoApp->aiMaster->DeliverNow(target, target, 10, ev);
 }
 
-// From src/World/0x007008D0_WorldMap_RaisePostTransitionEvent.cpp
 // FUNCTION: 0x007008D0
 void WorldMap::RaisePostTransitionEvent()
 {
@@ -439,7 +416,6 @@ void WorldMap::RaisePostTransitionEvent()
     g_clientExoApp->GetModule()->EventHandler(10, target, ev, day, milliseconds);
 }
 
-// From src/World/0x00700990_WorldMap_StartTravelling.cpp
 // FUNCTION: 0x00700990
 void WorldMap::StartTravelling(const ECBase::ECString &area, const ECBase::ECString &waypoint, MapLocation *startPin)
 {
@@ -475,7 +451,6 @@ void WorldMap::ForScript_WorldMapCompleteRandomEncounter()
     ForScript_OpenPrimaryWorldMap();
 }
 
-// From src/World/0x00700A90_WorldMap_RefreshPlayerPins.cpp
 // FUNCTION: 0x00700A90
 void WorldMap::RefreshPlayerPins()
 {
@@ -522,7 +497,6 @@ bool WorldMap::HandleMessage(const WorldMapPreTransitionMessage &message)
     return true;
 }
 
-// From src/World/0x00700CA0_WorldMap_BeginTravelFromAreaTransition.cpp
 // FUNCTION: 0x00700CA0
 void WorldMap::BeginTravelFromAreaTransition(const ECBase::ECString *fromAreaTag, unsigned int toPinIndex)
 {
@@ -549,7 +523,6 @@ void WorldMap::ForScript_SetWorldMapPrimary(unsigned int id)
     RefreshPlayerPins();
 }
 
-// From src/Scripting/0x00700DB0_WorldMap_ForScript_SetWorldMapSecondary.cpp
 // FUNCTION: 0x00700DB0
 void WorldMap::ForScript_SetWorldMapSecondary(int id)
 {
@@ -564,7 +537,6 @@ void WorldMap::ForScript_SetWorldMapSecondary(int id)
     RefreshPlayerPins();
 }
 
-// From src/World/0x00700E00_WorldMap_SwapMaps.cpp
 // FUNCTION: 0x00700E00
 void WorldMap::SwapMaps()
 {
@@ -580,7 +552,6 @@ void WorldMap::SwapMaps()
     }
 }
 
-// From src/World/0x00700E60_WorldMap_ResolveMapConnections.cpp
 // FUNCTION: 0x00700E60
 void WorldMap::ResolveMapConnections()
 {
@@ -590,7 +561,6 @@ void WorldMap::ResolveMapConnections()
     }
 }
 
-// From src/World/0x00700EB0_WorldMap_FindMapByName.cpp
 // FUNCTION: 0x00700EB0
 MapObject *WorldMap::FindMapByName(const ECBase::ECString &name)
 {
@@ -607,7 +577,6 @@ MapObject *WorldMap::FindMapByName(const ECBase::ECString &name)
     return result;
 }
 
-// From src/World/0x00700F50_WorldMap_FindLoadedMapByName.cpp
 // FUNCTION: 0x00700F50
 MapObject *WorldMap::FindLoadedMapByName(ECBase::ECString *name)
 {
@@ -624,7 +593,6 @@ MapObject *WorldMap::FindLoadedMapByName(ECBase::ECString *name)
     return result;
 }
 
-// From src/World/0x00700FE0_WorldMap_WriteToSave.cpp
 // FUNCTION: 0x00700FE0
 void WorldMap::WriteToSave(Gff4::BlockRef *saveStruct)
 {
@@ -659,7 +627,6 @@ void WorldMap::WriteToSave(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/World/0x00701120_WorldMap_ApplyLoadedMaps.cpp
 // FUNCTION: 0x00701120
 void WorldMap::ApplyLoadedMaps()
 {
@@ -673,7 +640,6 @@ void WorldMap::ApplyLoadedMaps()
         ForScript_SetWorldMapSecondary(secondaryMap.Get()->CGameObject_data.Get());
 }
 
-// From src/World/0x00701240_WorldMap_HandleMessage_WorldMapSwapMapsMessage.cpp
 // FUNCTION: 0x00701240
 bool WorldMap::HandleMessage(const WorldMapSwapMapsMessage &message)
 {
@@ -738,7 +704,6 @@ void WorldMap::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<WorldMap, WorldMapSwapMapsMessage, &WorldMap::HandleMessage>();
 }
 
-// From src/World/0x00701550_WorldMap_MergeLoadedMaps.cpp
 // FUNCTION: 0x00701550
 void WorldMap::MergeLoadedMaps()
 {
@@ -768,14 +733,12 @@ void WorldMap::RegisterClass()
     }
 }
 
-// From src/World/0x00701690_WorldMap_WorldMap.cpp
 // FUNCTION: 0x00701690
 WorldMap::~WorldMap()
 {
     maps.DeleteAllVirtual(0);
 }
 
-// From src/World/0x007017C0_WorldMap_GetClassInfo.cpp
 // FUNCTION: 0x00701790 [thunk]:WorldMap::`vector deleting destructor'
 // FUNCTION: 0x007017A0 [thunk]:WorldMap::`vector deleting destructor'
 // FUNCTION: 0x007017B0 [thunk]:WorldMap::`vector deleting destructor'
@@ -931,3 +894,8 @@ CGameEffect &CGameEffect::operator=(const CGameEffect &source)
     aoeObjectId = s->aoeObjectId;
     return *this;
 }
+
+// FUNCTION: 0x00AD73D0 `HideGUIScreenMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD73E0 `WorldMapClosedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD73F0 `WorldMapPreTransitionMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7400 `WorldMapSwapMapsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

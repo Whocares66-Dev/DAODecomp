@@ -9,11 +9,6 @@
 #include "SmartData/TokenStringNotifier.h"
 #include "MessageRegistry.h"
 
-namespace SmartData
-{
-extern NullAttribute g_nullAttribute;
-} // namespace SmartData
-
 unsigned char g_tokenStringObserverFlag = 1;
 
 // Removing a pointer element does not throw. VC8 keeps only the base's unwind
@@ -68,6 +63,9 @@ SmartData::TokenStringNotifier::~TokenStringNotifier()
 {
     delete notificationMessage;
 }
+
+// FUNCTION: 0x005C7820 SmartData::TokenStringObserver::`scalar deleting destructor'
+// FUNCTION: 0x005C7840 SmartData::TokenStringNotifier::`scalar deleting destructor'
 
 // FUNCTION: 0x005C7860 ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray
 

@@ -18,8 +18,8 @@ struct LodEntry
         float cost;
         unsigned costBits;
     };
-    __declspec(noinline) LodEntry();
-    __declspec(noinline) bool IsIdSet() const;
+    LodEntry();           // 0x00616FC0
+    bool IsIdSet() const; // 0x00616FE0
 };
 
 typedef std::map<unsigned int, LodEntry> LodMap;

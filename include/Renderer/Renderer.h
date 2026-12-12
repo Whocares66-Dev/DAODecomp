@@ -11,7 +11,6 @@
 #include "Renderer/ClearColor.h"
 #include "Renderer/ShaderParameterList.h"
 #include "Renderer/FrameBufferEffects.h"
-namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class MemoryFootprintTally; }
 namespace Graphics { class ICamera; }
 

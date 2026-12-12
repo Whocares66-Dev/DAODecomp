@@ -1876,11 +1876,11 @@ void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
 
 // From src/Resources/0x007BAE90_Gff4_FlatFile_WriteUIntList.cpp
 // FUNCTION: 0x007BAE90
-unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
+unsigned int Gff4::FlatFile::WriteIntList(unsigned int count, const int *data)
 {
     if (count == 0)
     {
-        return (unsigned int)-1;
+        return ~0u;
     }
     unsigned int r = AppendData(4, 4, data, true, count);
     refs.insert(RefMap::value_type(r, 0x80000005));
@@ -2597,7 +2597,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     WriteString(appearanceRef, Gff4::FieldId::CharName, name);
 
     if (vecF0.size())
-        SetOffset(appearanceRef, Gff4::FieldId::CharAbilities, file.WriteUIntList(vecF0.size(), &vecF0[0]));
+        SetOffset(appearanceRef, Gff4::FieldId::CharAbilities, file.WriteIntList(vecF0.size(), &vecF0[0]));
 
     std::map<unsigned, unsigned> &entries = tree.entries;
     if (tree.entries.size() > 0)

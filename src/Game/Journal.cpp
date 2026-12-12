@@ -223,12 +223,7 @@ Messages::Message *SetActiveQuestMessage::Create()
     return new SetActiveQuestMessage();
 }
 
-// FUNCTION: 0x006EB390
-template <>
-inline SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribute(const Attribute &other)
-    : InternalStorage<TlkString>(other.value)
-{
-}
+// FUNCTION: 0x006EB390 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute(const SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> &)
 
 // FUNCTION: 0x006EB450
 Messages::Message *SetActiveQuestMessage::Clone()
@@ -629,20 +624,7 @@ ConversationLine::ConversationLine(unsigned int line_strref)
     AddNamedMember(L"Player", &attr78);
 }
 
-// Memberwise assignment (0x006ED4B0); visible inline here so _Copy_opt (0x006ED520)
-// inlines it and unchecked_copy (0x006EF3C0) / vector::erase (0x006EFF60) /
-// vector::operator= (0x006F0FC0) match the exe.
 // FUNCTION: 0x006ED4B0 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::operator=
-template <>
-inline SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &SmartData::Attribute<
-    TlkString, SmartData::NoMemberLookup>::operator=(const Attribute &other)
-{
-    const TlkString *value = &other ? &other.value : 0;
-    value->CopyTo(&this->value);
-    const ObserverNotification *notification = &other ? &other : 0;
-    observers = notification->observers;
-    return *this;
-}
 
 // FUNCTION: 0x006ED620
 bool Journal::HandleMessage(const MarkAllCodexAsReadMessage &message)

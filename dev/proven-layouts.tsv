@@ -3644,17 +3644,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$ECDynArray@UOffer@@	0x8	4	T*	last	1	0	src/Core/0x00498490_ECBase_ECDynArray_At.cpp	used
 ?$ECDynArray@UOffer@ECBase@@	0x4	4	T*	unk4	1	0	src/Core/0x00498440_ECBase_ECDynArray_At.cpp	used
 ?$ECDynArray@UOffer@ECBase@@	0x8	4	T*	unk8	1	0	src/Core/0x00498440_ECBase_ECDynArray_At.cpp	used
-?$ECDynArray@UOnlineRec24@@	0x0	4	?	unk0	2	0	src/Core/0x004780F0_ECBase_ECDynArray_At.cpp	used
-?$ECDynArray@UOnlineRec24@@	0x4	4	T*	first	2	0	src/Core/0x004780F0_ECBase_ECDynArray_At.cpp	used
-?$ECDynArray@UOnlineRec24@@	0x8	4	T*	last	2	0	src/Core/0x004780F0_ECBase_ECDynArray_At.cpp	used
-?$ECDynArray@UOnlineRec24@@	0xC	4	int	unkC	1	0	src/Online/0x004A1EB0_OfferManager_ProcessResponses.cpp	used
-?$ECDynArray@UOnlineRec24@ECBase@@	0x0	4	?	unk0	1	0	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
-?$ECDynArray@UOnlineRec24@ECBase@@	0x4	4	T*	first	2	2	src/Core/0x00482290_ECBase_ECDynArray_RemoveAt.cpp	used
-?$ECDynArray@UOnlineRec24@ECBase@@	0x4	4	int	unk4	1	1	src/Core/0x00479910_ECBase_ECDynArray_GetCount.cpp	used
-?$ECDynArray@UOnlineRec24@ECBase@@	0x4	4	T*	begin	1	1	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
-?$ECDynArray@UOnlineRec24@ECBase@@	0x8	4	T*	last	2	2	src/Core/0x00482290_ECBase_ECDynArray_RemoveAt.cpp	used
-?$ECDynArray@UOnlineRec24@ECBase@@	0x8	4	int	unk8	1	1	src/Core/0x00479910_ECBase_ECDynArray_GetCount.cpp	used
-?$ECDynArray@UOnlineRec24@ECBase@@	0x8	4	T*	end	1	1	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
 ?$ECDynArray@UOnlineRec40A@ECBase@@	0x4	4	T*	first	1	0	src/Core/0x0048F780_ECBase_ECDynArray_operator.cpp	used
 ?$ECDynArray@UOnlineRec40A@ECBase@@	0x4	4	?	first	1	0	src/Online/HttpManager.cpp	used
 ?$ECDynArray@UOnlineRec40A@ECBase@@	0x8	4	T*	last	1	0	src/Core/0x0048F780_ECBase_ECDynArray_operator.cpp	used
@@ -10118,16 +10107,10 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$vector@UOfferTag@@V?$allocator@UOfferTag@@@std@@	0x4	4	?	_Myfirst	1	0	src/Core/0x0049BC70_ECBase_ECDynArray_RemoveAt.cpp	used
 ?$vector@UOfferTag@@V?$allocator@UOfferTag@@@std@@	0x8	4	?	_Mylast	1	0	src/Core/0x0049BC70_ECBase_ECDynArray_RemoveAt.cpp	used
 ?$vector@UOfferTag@@V?$allocator@UOfferTag@@@std@@	0xC	4	?	_Myend	1	0	src/Core/0x0049BC70_ECBase_ECDynArray_RemoveAt.cpp	used
-?$vector@UOnlineRec24@@	0x0	4	?	unk0	10	1	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
-?$vector@UOnlineRec24@@	0x0	4	allocator<T>	_Alval	1	0	src/Core/0x00485450_ECBase_ECDynArray_Clear.cpp	used
-?$vector@UOnlineRec24@@	0x4	4	?	first	10	1	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
-?$vector@UOnlineRec24@@	0x4	4	T*	_Myfirst	1	0	src/Core/0x00485450_ECBase_ECDynArray_Clear.cpp	used
-?$vector@UOnlineRec24@@	0x8	4	T*	_Mylast	1	0	src/Core/0x00485450_ECBase_ECDynArray_Clear.cpp	used
-?$vector@UOnlineRec24@@	0x8	4	?	last	10	0	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
-?$vector@UOnlineRec24@@	0xC	4	T*	end	1	1	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
-?$vector@UOnlineRec24@@	0xC	4	T*	_Myend	1	0	src/Core/0x00485450_ECBase_ECDynArray_Clear.cpp	used
-?$vector@UOnlineRec24@@	0xC	4	unsigned int*	end	1	0	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
-?$vector@UOnlineRec24@@	0xC	4	?	end	8	0	src/Online/0x004866D0_OnlineFeatures_OnConnectionLost.cpp	used
+?$vector@UOnlineRec24@@V?$allocator@UOnlineRec24@@@std@@	0x0	1	std::allocator<OnlineRec24>	_Alval	4	0	src/Online/OnlineFeatures.cpp	used
+?$vector@UOnlineRec24@@V?$allocator@UOnlineRec24@@@std@@	0x4	4	OnlineRec24*	_Myfirst	4	0	src/Online/OnlineFeatures.cpp	used
+?$vector@UOnlineRec24@@V?$allocator@UOnlineRec24@@@std@@	0x8	4	OnlineRec24*	_Mylast	4	0	src/Online/OnlineFeatures.cpp	used
+?$vector@UOnlineRec24@@V?$allocator@UOnlineRec24@@@std@@	0xC	4	OnlineRec24*	_Myend	4	0	src/Online/OnlineFeatures.cpp	used
 ?$vector@UOnlineRec40A@@	0x0	4	?	unk0	10	1	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
 ?$vector@UOnlineRec40A@@	0x4	4	?	first	10	1	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
 ?$vector@UOnlineRec40A@@	0x8	4	?	last	10	0	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
@@ -12292,8 +12275,7 @@ AnimNode	0x80	108	?	rootMotion	13	0	src/Game/0x0069E5B0_CCCreature_OnAttachPoint
 AnimRef	0x4	4	SceneNode*	node	1	1	src/Game/0x006A1A30_CCCreature_GetHeight.cpp	used
 AnimRef	0x4	4	Node*	node	1	1	src/Game/0x006A1EF0_CCCreature_HeadTransform.cpp	used
 AnimRef	0x18	4	AnimSub*	sub	1	1	src/Game/0x00695C90_CCObject_SetModelFlag0x80.cpp	used
-AnimSceneManagerDefault	0xC	52	?	taskGroup	1	1	src/Animation/AnimSceneManagerDefault.cpp	own
-AnimSceneManagerDefault	0xC	52	?	taskGroup	1	0	src/Rendering/ISceneSubManager.cpp	used
+AnimSceneManagerDefault	0xC	52	Multithreading::TaskGroup	taskGroup	1	1	src/Animation/AnimSceneManagerDefault.cpp	own
 AnimSetNameStorage	0x0	28	?	bytes	1	0	src/Animation/0x0084E070_FacialAnimation_FacialAnimationManager_LoadAnimSetFromHandle.cpp	used
 AnimSub	0x4	4	AnimObj*	obj	1	1	src/Game/0x00695C90_CCObject_SetModelFlag0x80.cpp	used
 AnimTbi	0x0	4	?	refCount	1	1	src/Animation/0x00A698A0_AnimTbi_Release.cpp	own
@@ -23890,10 +23872,6 @@ ECBase::Offer	0x0	28	?	unk0	1	0	src/Online/0x004A8C30_DADM_AddRequestsForStoreOf
 ECBase::Offer	0x1C	28	ECBase::ECString	unk1C	1	0	src/Online/0x004A8C30_DADM_AddRequestsForStoreOffers.cpp	used
 ECBase::Offer	0x38	28	ECString	unk38	1	1	src/Online/0x004A8C30_DADM_AddRequestsForStoreOffers.cpp	used
 ECBase::Offer	0x173	1	unsigned char	unk173	1	1	src/Online/0x004A8C30_DADM_AddRequestsForStoreOffers.cpp	used
-ECBase::OnlineRec24	0x0	4	int	id	2	2	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
-ECBase::OnlineRec24	0x4	4	int	status	2	1	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
-ECBase::OnlineRec24	0x8	28	String	payload	1	1	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
-ECBase::OnlineRec24	0x8	28	int[7]	payload	1	1	src/Online/0x004A8F70_DADM_HandleOfferResponses.cpp	used
 ECBase::Pair	0x0	4	void*	first	1	0	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	used
 ECBase::Pair	0x0	28	std::wstring	first	1	0	src/Animation/0x0084DBA0_FacialAnimation_FacialAnimationManager_LoadAnimSetFromResource.cpp	used
 ECBase::Pair	0x4	4	void*	second	1	0	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	used
@@ -24528,12 +24506,16 @@ EclipsePrivate::WaveBankList	0x10	4	int	unk10	1	0	src/Audio/0x005C0310_EclipsePr
 EclipsePrivate::WaveBankList	0x14	4	int	unk14	1	0	src/Audio/0x005C0310_EclipsePrivate_CContentRenderer_FMOD_GetWaveBankDebugText.cpp	used
 EclipseSource	0x28	1	?	ready	2	1	src/Rendering/0x00460590_Renderer_FBParseAssignment.cpp	used
 EclipseSource	0x30	4	?	value	2	1	src/Rendering/0x00460590_Renderer_FBParseAssignment.cpp	used
-EclipseUmbraCommander	0x8	4	?	owner	1	1	src/World/EclipseUmbraCommander.cpp	own
+EclipseUmbraCommander	0x8	4	Renderer::EclipseUmbraScene *	owner	1	1	src/World/EclipseUmbraCommander.cpp	own
 EclipseUmbraCommander	0xC	4	?	flag	1	1	src/World/EclipseUmbraCommander.cpp	own
-EclipseUmbraCommander	0x10	16	?	v1	1	1	src/World/EclipseUmbraCommander.cpp	own
-EclipseUmbraCommander	0x20	16	?	v2	1	1	src/World/EclipseUmbraCommander.cpp	own
-EclipseUmbraCommander	0x30	16	?	v3	1	1	src/World/EclipseUmbraCommander.cpp	own
-EclipseUmbraScene	0x28	4	?	camera	1	1	src/World/EclipseUmbraCommander.cpp	used
+EclipseUmbraCommander	0x10	16	ECBase::ECDynArray<Graphics::IRenderableNode *>	v1	1	1	src/World/EclipseUmbraCommander.cpp	own
+EclipseUmbraCommander	0x20	16	ECBase::ECDynArray<Graphics::IRenderableNode *>	v2	1	1	src/World/EclipseUmbraCommander.cpp	own
+EclipseUmbraCommander	0x30	16	ECBase::ECDynArray<Graphics::IRenderableNode *>	v3	1	1	src/World/EclipseUmbraCommander.cpp	own
+EclipseUmbraScene	0x10	4	Graphics::ISceneInstance *	scene	1	1	src/World/EclipseUmbraScene.cpp	own
+EclipseUmbraScene	0x14	4	Renderer::EclipseUmbraCommander *	umbraCommander	1	1	src/World/EclipseUmbraScene.cpp	own
+EclipseUmbraScene	0x24	4	Umbra::Camera *	camera	1	1	src/World/EclipseUmbraScene.cpp	own
+EclipseUmbraScene	0x28	4	Graphics::ICamera *	viewCamera	1	1	src/World/EclipseUmbraScene.cpp	own
+EclipseUmbraScene	0x28	4	Graphics::ICamera *	viewCamera	1	1	src/World/EclipseUmbraCommander.cpp	used
 EclipseUmbraServices	0x4	4	?	renderer	1	0	src/Tools/EclipseToolsetUmbraServices.cpp	base-of-matched
 EclipseUmbraServices	0x4	4	?	renderer	1	0	src/World/EclipseUmbraServices.cpp	own
 Edge	0x0	16	?	values	2	2	src/ThirdParty_Scaleform/0x00945CE0_FUN_00945CE0.cpp	used
@@ -41645,8 +41627,7 @@ ISceneInstance	0x64	4	?	layout	55	2	src/Animation/0x00A5C7F0_AnimBase_AddModelTo
 ISceneInstance	0x64	4	?	layout	1	1	src/Rendering/ISceneInstance.cpp	own
 ISceneInstance	0x68	4	?	focusObject	55	2	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
 ISceneInstance	0x68	4	?	focusObject	1	1	src/Rendering/ISceneInstance.cpp	own
-ISceneInstance	0x70	16	?	playerPosition	1	1	src/Rendering/ISceneInstance.cpp	own
-ISceneInstance	0x70	16	?	playerPosition	55	0	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
+ISceneInstance	0x70	16	Vector3f	playerPosition	1	1	src/Rendering/ISceneInstance.cpp	own
 ISceneInstance	0x80	4	?	speedTreeWorld	1	1	src/Rendering/ISceneInstance.cpp	own
 ISceneInstance	0x80	4	?	speedTreeWorld	55	0	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
 ISceneInstance	0x84	4	?	offscreenTarget	55	3	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
@@ -41673,20 +41654,15 @@ ISceneInstance	0xCC	4	?	physicsScene	1	1	src/Rendering/ISceneInstance.cpp	own
 ISceneInstance	0xCC	4	?	physicsScene	55	0	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
 ISceneInstance	0xD0	1	?	simple	1	1	src/Rendering/ISceneInstance.cpp	own
 ISceneInstance	0xD0	1	?	simple	55	0	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
-ISceneInstance	0xD4	4	?	umbraScene	55	1	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
-ISceneInstance	0xD4	4	?	umbraScene	1	1	src/Rendering/ISceneInstance.cpp	own
-ISceneInstance	0xD8	4	?	animManager	1	1	src/Rendering/ISceneInstance.cpp	own
-ISceneInstance	0xD8	4	?	animManager	55	0	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
-ISceneInstance	0xDC	4	?	lightManager	1	1	src/Rendering/ISceneInstance.cpp	own
-ISceneInstance	0xDC	4	?	lightManager	55	0	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
-ISceneInstance	0xE0	4	?	emitterManager	1	1	src/Rendering/ISceneInstance.cpp	own
-ISceneInstance	0xE0	4	?	emitterManager	55	0	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
+ISceneInstance	0xD4	4	Renderer::EclipseUmbraScene *	umbraScene	1	1	src/Rendering/ISceneInstance.cpp	own
+ISceneInstance	0xD8	4	Graphics::ISceneSubManager *	animManager	1	1	src/Rendering/ISceneInstance.cpp	own
+ISceneInstance	0xDC	4	Graphics::ISceneSubManager *	lightManager	1	1	src/Rendering/ISceneInstance.cpp	own
+ISceneInstance	0xE0	4	Graphics::ISceneSubManager *	emitterManager	1	1	src/Rendering/ISceneInstance.cpp	own
 ISceneInstance	0xE4	16	?	pendingObjects	1	1	src/Rendering/ISceneInstance.cpp	own
 ISceneInstance	0xE4	16	?	pendingObjects	55	0	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
-ISceneSubManager	0x4	8	?	ISceneSubManager_data	6	1	src/Animation/AnimSceneManagerDefault.cpp	base-of-matched
-ISceneSubManager	0x4	8	?	ISceneSubManager_data	1	1	src/Rendering/ISceneSubManager.cpp	own
-ISceneSubManager	0x4	8	?	ISceneSubManager_data	1	1	src/ThirdParty_Scaleform/0x009BC4E0_FUN_009BC4E0.cpp	own-unnamed
-ISceneSubManager	0x4	8	?	ISceneSubManager_data	49	0	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
+ISceneSubManager	0x4	4	int	kind	1	1	src/Rendering/ISceneSubManager.cpp	own
+ISceneSubManager	0x8	4	Graphics::ISceneInstance *	scene	1	1	src/Rendering/ISceneSubManager.cpp	own
+ISceneSubManager	0x8	4	Graphics::ISceneInstance *	scene	1	1	src/Rendering/LightManagerDefault.cpp	base-of-matched
 ISubHolder	0x4	4	ShadowSubObject	sub	1	1	src/Rendering/CShadowCasterCuller.cpp	used
 ISubmissionOperation	0x4	4	?	unk4	1	1	src/Rendering/ISubmissionOperation.cpp	own
 ISubmissionOperation	0x4	4	?	unk4	12	1	src/Rendering/SODistanceSort.cpp	base-of-matched
@@ -42898,7 +42874,6 @@ Iterator	0x1C	4	int	style	2	2	src/ThirdParty_Scaleform/0x009E7010_FUN_009E7010.c
 Iterator	0x1C	4	?	unk1C	1	1	src/ThirdParty_Scaleform/0x009E3900_FUN_009E3900.cpp	own-unnamed
 Iterator	0x20	4	bool	first	2	2	src/ThirdParty_Scaleform/0x009E7010_FUN_009E7010.cpp	used
 Iterator	0x20	4	?	unk20	1	1	src/ThirdParty_Scaleform/0x009E3900_FUN_009E3900.cpp	own-unnamed
-IteratorWorkspace	0x4	4	IteratorAccess	first	1	1	src/Game/0x007977D0_Equipment_SwitchToSet.cpp	used
 Iu32vec4	0x0	16	?	vec	1	0	src/Online/AddInItem.cpp	used
 Job	0x4	20	?	unk4	1	0	src/World/ChunkTile.cpp	used
 Job	0x18	4	?	child	1	1	src/World/ChunkTile.cpp	used
@@ -49521,14 +49496,9 @@ OnlineFeatures::AchievementInfo	0x11A	1	unsigned char	unk11A	1	0	src/Online/0x00
 OnlineFeatures::AchievementInfo	0x11B	1	unsigned char	unk11B	1	0	src/Online/0x00474A90_OnlineFeatures_AchievementInfo_AchievementInfo_constOnlineFeatures_AchievementIn.cpp	own
 OnlineFeatures::AchievementInfo	0x11C	4	int	unk11C	1	1	src/Online/0x00474A90_OnlineFeatures_AchievementInfo_AchievementInfo_constOnlineFeatures_AchievementIn.cpp	own
 OnlineFeatures::AchievementInfo	0x120	4	int	unk120	1	1	src/Online/0x00474A90_OnlineFeatures_AchievementInfo_AchievementInfo_constOnlineFeatures_AchievementIn.cpp	own
-OnlineRec24	0x0	4	?	a	9	1	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
-OnlineRec24	0x0	4	int	id	1	1	src/Online/0x004A1EB0_OfferManager_ProcessResponses.cpp	used
-OnlineRec24	0x0	4	int	a	1	0	src/Core/0x00485450_ECBase_ECDynArray_Clear.cpp	used
-OnlineRec24	0x4	4	?	b	9	2	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
-OnlineRec24	0x4	4	int	b	1	0	src/Core/0x00485450_ECBase_ECDynArray_Clear.cpp	used
-OnlineRec24	0x4	4	int	status	1	0	src/Online/0x004A1EB0_OfferManager_ProcessResponses.cpp	used
-OnlineRec24	0x8	28	std::wstring	text	1	0	src/Core/0x00485450_ECBase_ECDynArray_Clear.cpp	used
-OnlineRec24	0x8	28	int[7]	payload	1	0	src/Online/0x004A1EB0_OfferManager_ProcessResponses.cpp	used
+OnlineRec24	0x0	4	int	id	4	4	src/Online/HttpManager.cpp	used
+OnlineRec24	0x4	4	int	status	4	2	src/Online/HttpManager.cpp	used
+OnlineRec24	0x8	28	ECBase::ECString	payload	4	4	src/Online/HttpManager.cpp	used
 OnlineRec40A	0x0	64	?	data	10	1	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
 OnlineRec48	0x0	72	?	data	1	1	src/Core/0x00492B80_ECBase_ECDynArray_RemoveAt.cpp	used
 OnlineRec48	0x0	48	?	data	1	0	src/Online/0x00493850_LockerManager_FinishDownload.cpp	used
@@ -52025,15 +51995,6 @@ PlayMovieMessage	0x4	28	?	movieName	1	1	src/Messaging/PlayMovieMessage.cpp	own
 PlayMovieMessage	0x4	28	?	movieName	2	0	src/GUI/0x00515150_GUI_ScaleformManager_RegisterHandler_PlayMovieMessage.cpp	used
 PlaySoundSetEntryMessage	0x4	4	?	soundSetId	2	1	src/Game/0x006B7590_CCCreature_HandleMessage_PlaySoundSetEntryMessage.cpp	used
 PlaySoundSetEntryMessage	0x4	4	?	soundSetId	1	0	src/Messaging/PlaySoundSetEntryMessage.cpp	own
-PlayerPosition	0x0	4	?	x	55	12	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
-PlayerPosition	0x0	4	float	x	1	1	src/Rendering/0x00545330_GraphicsStructures_Object_SetUniformScale.cpp	used
-PlayerPosition	0x4	4	?	y	55	12	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
-PlayerPosition	0x4	4	float	y	1	1	src/Rendering/0x00545330_GraphicsStructures_Object_SetUniformScale.cpp	used
-PlayerPosition	0x8	4	?	z	55	14	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
-PlayerPosition	0x8	4	float	z	1	1	src/Rendering/0x00545330_GraphicsStructures_Object_SetUniformScale.cpp	used
-PlayerPosition	0xC	4	?	w	49	5	src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp	used
-PlayerPosition	0xC	4	float x, y, z,	w	6	3	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PlayerPosition	0xC	4	float	w	1	1	src/Rendering/0x00545330_GraphicsStructures_Object_SetUniformScale.cpp	used
 PlayerSteering	0x0	4	?	creature	5	3	src/Game/0x006368F0_CCParty_SetSelection.cpp	used
 PlayerSteering	0x0	4	?	creature	1	1	src/Input/PlayerSteering.cpp	own
 PlayerSteering	0x10	16	?	direction	1	1	src/Input/PlayerSteering.cpp	own
@@ -53857,15 +53818,10 @@ Renderer::DumpQuad	0x4	4	?	b	1	1	src/Rendering/FBIDumpRenderTarget.cpp	used
 Renderer::DumpQuad	0x8	4	?	c	1	1	src/Rendering/FBIDumpRenderTarget.cpp	used
 Renderer::DumpQuad	0xC	4	int a, b, c,	d	1	1	src/Rendering/FBIDumpRenderTarget.cpp	used
 Renderer::EclipseUmbraServices	0x4	4	?	renderer	1	0	src/Rendering/0x0045B4D0_Renderer_InitUmbra.cpp	used
-Renderer::EmitterManager	0xC	52	Multithreading::TaskGroup	taskGroup	3	1	src/Rendering/0x0046D450_Renderer_EmitterManager_WaitUpdate.cpp	own
-Renderer::EmitterManager	0x30	16	std::vector<unsigned int>	tasks	2	2	src/Rendering/0x0046DE10_Renderer_EmitterManager_AddObject.cpp	own
-Renderer::EmitterManager	0x40	16	std::vector<Physics::Contact>	contacts	1	1	src/Rendering/0x0046DD80_Renderer_EmitterManager_EmitterManager.cpp	own
-Renderer::EmitterManager	0x40	16	std::vector<void*>	contacts	1	0	src/Rendering/0x0046D680_Renderer_EmitterManager_EmitterManager.cpp	own
-Renderer::EmitterManager	0x50	16	std::vector<GraphicsStructures::ObjectNodeEmitter*>	splatEmitters	2	2	src/Rendering/0x0046DE10_Renderer_EmitterManager_AddObject.cpp	own
-Renderer::EmitterManager	0x50	16	std::vector<unsigned int>	splatEmitters	1	1	src/Rendering/0x0046DD80_Renderer_EmitterManager_EmitterManager.cpp	own
-Renderer::EmitterManager	0x50	16	std::vector<void*>	splatEmitters	1	0	src/Rendering/0x0046D680_Renderer_EmitterManager_EmitterManager.cpp	own
-Renderer::EmitterManager	0x54	12	vector<GraphicsStructures::ObjectNodeEmitter*>	splatEmitters	1	1	src/Rendering/0x0046D450_Renderer_EmitterManager_WaitUpdate.cpp	own
-Renderer::EmitterManager	0x60	4	bool	lockSplatBuffers	3	2	src/Rendering/0x0046D450_Renderer_EmitterManager_WaitUpdate.cpp	own
+Renderer::EmitterManager	0xC	52	Multithreading::TaskGroup	taskGroup	1	1	src/Rendering/EmitterManager.cpp	own
+Renderer::EmitterManager	0x40	16	ECBase::ECDynArray<Physics::Contact>	contacts	1	1	src/Rendering/EmitterManager.cpp	own
+Renderer::EmitterManager	0x50	16	ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>	splatEmitters	1	1	src/Rendering/EmitterManager.cpp	own
+Renderer::EmitterManager	0x60	1	bool	lockSplatBuffers	1	1	src/Rendering/EmitterManager.cpp	own
 Renderer::FBEffectBuilderXML2	0x4	4	void*	expat	4	1	src/Rendering/0x00469CC0_Renderer_FBEffectBuilderXML2_OnEndElement.cpp	own
 Renderer::FBEffectBuilderXML2	0x8	4	int	field8	3	3	src/Rendering/0x00469CC0_Renderer_FBEffectBuilderXML2_OnEndElement.cpp	own
 Renderer::FBEffectBuilderXML2	0x8	4	int	unk8	1	1	src/Rendering/0x0046A360_Renderer_FBEffectBuilderXML2_FBEffectBuilderXML2.cpp	own
@@ -55999,8 +55955,8 @@ ScaleformWrapper	0x1BC	4	?	owner	1	1	src/ThirdParty_Scaleform/0x00966BF0_FUN_009
 ScaleformWriter	0x8	12	?	buffer	1	1	src/ThirdParty_Scaleform/0x00936F20_FUN_00936F20.cpp	own-unnamed
 Scan	0x0	8	ScanIterator	it	1	1	src/Rendering/0x004F2D80_Graphics_MaterialObjectInstance_GetMemoryFootprint.cpp	used
 Scan	0x8	4	bool	ok	1	1	src/Rendering/0x004F2D80_Graphics_MaterialObjectInstance_GetMemoryFootprint.cpp	used
-SceneCamera	0x4	4	?	innerCamera	1	1	src/Rendering/SceneCamera.cpp	own
-SceneCamera	0x4	4	?	innerCamera	5	0	src/App/0x0040AE60_EclipseGame_CreateScene.cpp	used
+SceneCamera	0x4	4	Renderer::ICameraInternal *	innerCamera	1	1	src/Rendering/SceneCamera.cpp	own
+SceneCamera	0x4	4	Renderer::ICameraInternal *	innerCamera	2	2	src/Rendering/IGraphicsInternal.cpp	used
 SceneCamera	0x8	28	?	name	5	2	src/App/0x0040AE60_EclipseGame_CreateScene.cpp	used
 SceneCamera	0x8	28	?	name	1	1	src/Rendering/SceneCamera.cpp	own
 SceneCamera	0x24	4	?	sceneCamera	1	1	src/Rendering/SceneCamera.cpp	own
@@ -59296,7 +59252,6 @@ TargetActorAction	0x28	4	unsigned int	targetActorId	1	1	src/Conversation/0x007DF
 TargetIterator	0x4	4	?	unk4	1	1	src/Game/TargetIterator.cpp	own
 TargetIterator	0x4	4	?	unk4	6	0	src/GameModes/0x0070EE10_GameModeExplore_HandleMessage_SelectNextCreatureTargetMessage.cpp	used
 TargetIterator	0x4	4	?	unk4	1	0	src/World/AreaObjectsIterator.cpp	base-of-matched
-TargetIteratorWorkspace	0x0	4	IteratorAccess	first	1	1	src/Game/0x007977D0_Equipment_SwitchToSet.cpp	used
 TargetOps	0x0	4	?	Enter	1	1	src/ThirdParty_Scaleform/0x0097BD60_FUN_0097BD60.cpp	used
 TargetOps	0x4	4	?	Leave	1	1	src/ThirdParty_Scaleform/0x0097BD60_FUN_0097BD60.cpp	used
 TargetVTable	0x0	4	?	first	1	1	src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp	used

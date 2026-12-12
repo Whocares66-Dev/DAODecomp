@@ -655,6 +655,8 @@ Messages::Message *__cdecl ReConnectMessage::Create()
 
 // FUNCTION: 0x00475170 Online::EntitlementInfo::EntitlementInfo
 
+// FUNCTION: 0x004751E0 std::_Allocate<OnlineRec24>
+
 // FUNCTION: 0x004752A0 std::_Allocate<OnlineRec84>
 
 // FUNCTION: 0x00475300 std::_Allocate<Online::DatedRecord>
@@ -703,13 +705,17 @@ OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const Online
     return *this;
 }
 
+// FUNCTION: 0x00475530 std::_Copy_opt<OnlineRec24*,OnlineRec24*,std::forward_iterator_tag>
+
 // FUNCTION: 0x00475570 std::_Copy_opt<OnlineRec84*,OnlineRec84*,std::forward_iterator_tag>
 
 // FUNCTION: 0x004755C0 std::_Copy_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*,std::forward_iterator_tag>
 
+// FUNCTION: 0x00475600 std::_Copy_opt<Online::HttpRecord*,Online::HttpRecord*,std::forward_iterator_tag>
+
 // FUNCTION: 0x004756E0 std::_Copy_backward_opt<Online::HttpRecord*,Online::HttpRecord*>
 
-// FUNCTION: 0x00475730 std::_Copy_backward_opt<OnlineRec24*,OnlineRec24*>
+// FUNCTION: 0x00475730 std::_Copy_backward_opt<OnlineRec24*,OnlineRec24*,std::forward_iterator_tag>
 
 // FUNCTION: 0x00475780 std::_Copy_backward_opt<PrereqItem*,PrereqItem*>
 
@@ -1430,7 +1436,13 @@ unsigned int ReadUint32(const Block *block, unsigned int offset)
 
 // FUNCTION: 0x00478650 std::_Copy_opt<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
 
+// FUNCTION: 0x004786B0 std::_Fill<Online::HttpRecord*,Online::HttpRecord>
+
+// FUNCTION: 0x00478700 std::_Fill<OnlineRec24*,OnlineRec24>
+
 // FUNCTION: 0x004787D0 std::_Uninit_copy<OnlineRec84*,OnlineRec84*>
+
+// FUNCTION: 0x00478810 std::_Copy_backward_opt<OnlineRec24*,OnlineRec24*>
 
 // FUNCTION: 0x00478A40
 void Gff4::Block::SetString(unsigned int field, const ECBase::ECString *text)
@@ -1801,15 +1813,23 @@ unsigned char Gff4::Block::ReadByteChecked(unsigned int offset, TypeWord typeWor
 
 // FUNCTION: 0x00479AD0 MessageRegistry::RegisterHandler<OnlineFeatures,ReConnectMessage,{OnlineFeatures::HandleMessage,0}>
 
+// FUNCTION: 0x00479B30 stdext::unchecked_copy<OnlineRec24*,OnlineRec24*>
+
 // FUNCTION: 0x00479B90 stdext::unchecked_copy<OnlineRec84*,OnlineRec84*>
 
 // FUNCTION: 0x00479BC0 stdext::unchecked_copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
+
+// FUNCTION: 0x00479BF0 stdext::unchecked_copy<Online::HttpRecord*,Online::HttpRecord*>
 
 // FUNCTION: 0x00479D10 std::fill<OnlineFeatures::Achievement*,OnlineFeatures::Achievement>
 
 // FUNCTION: 0x00479D40 std::_Uninit_fill_n<OnlineRec84*,unsigned int,OnlineRec84>
 
 // FUNCTION: 0x00479D80 std::_Uninit_copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
+
+// FUNCTION: 0x00479E30 std::_Uninit_copy<Online::HttpRecord*,Online::HttpRecord*,std::allocator<Online::HttpRecord> >
+
+// FUNCTION: 0x00479ED0 std::_Uninit_copy<OnlineRec24*,OnlineRec24*,std::allocator<OnlineRec24> >
 
 // FUNCTION: 0x00479F80 std::list<IniSectionEntry>::_Buynode
 
@@ -2493,7 +2513,15 @@ unsigned char Gff4::BlockRef::GetListElementByte(int index)
     return 0;
 }
 
+// FUNCTION: 0x0047CA90 stdext::_Unchecked_move_backward<Online::HttpRecord*,Online::HttpRecord*>
+
+// FUNCTION: 0x0047CAE0 stdext::_Unchecked_move_backward<OnlineRec24*,OnlineRec24*>
+
 // FUNCTION: 0x0047CC10 std::_Destroy_range<Online::HttpRecord,std::allocator<Online::HttpRecord> >
+
+// FUNCTION: 0x0047CCF0 std::_Uninit_fill_n<Online::HttpRecord*,unsigned int,Online::HttpRecord,std::allocator<Online::HttpRecord> >
+
+// FUNCTION: 0x0047CD90 std::_Uninit_fill_n<OnlineRec24*,unsigned int,OnlineRec24,std::allocator<OnlineRec24> >
 
 // FUNCTION: 0x0047D3B0
 void OnlineFeatures::RequestTermsOfService()
@@ -2716,8 +2744,8 @@ void OnlineFeatures::SyncAchievementsFromAwards()
                         Fesl::AchievementGrant *z = y->Find(vec6EF0.At(i)->str00.ToNarrow().c_str());
                         if (z)
                         {
-                            unsigned char v = z->HasDate();
-                            vec6EF0.At(i)->isUnlocked = v;
+                            bool hasDate = z->HasDate();
+                            vec6EF0.At(i)->isUnlocked = hasDate;
                             Fesl::FeslDateTime *r = z->GetDate();
                             if (r && r->year > 0x7b2)
                                 DateTimeLocalization::FormatDate(r->ToTime64(), &vec6EF0.At(i)->strD4);
@@ -3499,13 +3527,19 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
     return false;
 }
 
+// FUNCTION: 0x00480C60 std::vector<OnlineRec24>::_Destroy
+
 // FUNCTION: 0x00480C90 std::vector<OnlineFeatures::Achievement>::_Destroy
 
 // FUNCTION: 0x00480CC0 std::vector<OnlineFeatures::Achievement>::_Tidy
 
+// FUNCTION: 0x00480D10 std::vector<Online::HttpRecord>::_Destroy
+
 // FUNCTION: 0x00480D50 std::vector<OnlineFeatures::Achievement>::erase
 
 // FUNCTION: 0x00480DD0 std::vector<Online::HttpRecord>::_Ufill
+
+// FUNCTION: 0x00480E10 std::vector<OnlineRec24>::_Ufill
 
 // FUNCTION: 0x00480E50 std::vector<PrereqItem>::_Ufill
 
@@ -3516,6 +3550,8 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
 // FUNCTION: 0x00480F10 std::vector<Online::HttpRecord>::_Umove
 
 // FUNCTION: 0x00480F40 std::vector<OnlineRec24>::_Umove
+
+// FUNCTION: 0x004818D0 std::vector<OnlineRec24>::erase
 
 // FUNCTION: 0x00481950 std::vector<Online::HttpRecord>::erase
 
@@ -3548,6 +3584,10 @@ template <> ECBase::ECList<IniSectionEntry>::~ECList()
 
 // FUNCTION: 0x00482580 std::vector<OnlineFeatures::Achievement>::_Buy
 
+// FUNCTION: 0x004825D0 std::vector<Online::HttpRecord>::_Insert_n
+
+// FUNCTION: 0x00482870 std::vector<OnlineRec24>::_Insert_n
+
 // FUNCTION: 0x00483920 std::pair<ECBase::ECString,ECBase::ECList<IniSectionEntry> >::pair()
 // The section owns a list whose fallback is passed to its constructor by value.
 template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
@@ -3557,6 +3597,8 @@ template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
 // FUNCTION: 0x00483980 std::pair<ECBase::ECString,ECBase::ECList<IniSectionEntry> >::~pair
 
 // FUNCTION: 0x00483C40 std::vector<Online::HttpRecord>::resize
+
+// FUNCTION: 0x00483D30 std::vector<OnlineRec24>::resize
 
 // FUNCTION: 0x004841D0 std::vector<OnlineRec84>::insert
 
@@ -3579,22 +3621,17 @@ AddInItem::~AddInItem()
 // FUNCTION: 0x004849C0 std::vector<OnlineRec84>::push_back
 
 // FUNCTION: 0x00484A70
-ECFileAccess::ImageTextInfo::ImageTextInfo(const ImageTextInfo &other) : WStringMap<ECBase::ECString>(other)
+template <>
+WStringMap<ECBase::ECString>::WStringMap(const WStringMap &other)
+    : map(other.map), name(other.name), defaultValue(other.defaultValue)
 {
 }
 
 // FUNCTION: 0x00484AE0 Online::HttpRequest::~HttpRequest
 
-// FUNCTION: 0x00484B40
-ECFileAccess::ImageTextInfo::ImageTextInfo(ECBase::ECString value)
-{
-    defaultValue = value;
-}
+// FUNCTION: 0x00484B40 WStringMap<ECBase::ECString>::WStringMap(ECBase::ECString)
 
-// FUNCTION: 0x00484BF0
-ECFileAccess::ImageTextInfo::~ImageTextInfo()
-{
-}
+// FUNCTION: 0x00484BF0 WStringMap<ECBase::ECString>::~WStringMap
 
 // FUNCTION: 0x00484C80 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECString,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECString> >,0> >::_Hash
 
@@ -5512,11 +5549,17 @@ OnlineFeatures::~OnlineFeatures()
 
 // FUNCTION: 0x0048D590 std::vector<OnlineRec84>::clear
 
+// FUNCTION: 0x0048DCA0 std::deque<DADM::PacketBuffer*>::push_front
+
 // FUNCTION: 0x0048DE90 ECBase::ECDynArray<OnlineRec84>::ECDynArray
 
 // FUNCTION: 0x0048DEF0 ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray
 
-// FUNCTION: 0x0048E6D0 std::deque<unsigned int>::deque
+// FUNCTION: 0x0048DF50 std::deque<DADM::PacketBuffer*>::_Insert<std::_Deque_const_iterator<DADM::PacketBuffer*> >
+
+// FUNCTION: 0x0048E670 std::deque<DADM::PacketBuffer*>::insert<std::_Deque_const_iterator<DADM::PacketBuffer*> >
+
+// FUNCTION: 0x0048E6D0 std::deque<DADM::PacketBuffer*>::deque
 
 // FUNCTION: 0x0048E7D0
 Online::TextTable::TextTable(const TextTable &other)

@@ -985,11 +985,9 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListElement(BlockRef *out, unsigned int
 }
 
 // FUNCTION: 0x004DB360
-unsigned int *Gff4::GenericBlockRef::ReadDword(unsigned int *out)
+Gff4::TypeWord Gff4::GenericBlockRef::GetTypeWord()
 {
-    unsigned int v = block->ReadUint32Checked(offset, TypeWord(kFieldTypeUint32));
-    *out = v;
-    return out;
+    return TypeWord(block->ReadUint32Checked(offset, TypeWord(kFieldTypeUint32)));
 }
 
 // FUNCTION: 0x004DB380 std::_Find<Gff4::Template *,Gff4::Template>
@@ -1817,6 +1815,7 @@ void Gff4::GenericBlockRef::NewStructBlock(unsigned int structType)
 // FUNCTION: 0x004DDA00 stdext::_Unchecked_move_backward<Gff4::Template *,Gff4::Template *>
 // FUNCTION: 0x004DDA50 std::_Sort<Gff4::Field *,int,Gff4::File::FieldLess>
 // FUNCTION: 0x004DDB90 std::_Uninit_fill_n<Gff4::Template *,unsigned int,Gff4::Template,std::allocator<Gff4::Template>>
+// FUNCTION: 0x004DDC20 ECBase::ECDynArray<Gff4::Template>::~ECDynArray
 // FUNCTION: 0x004DDC30 std::vector<Gff4::Template>::clear
 // FUNCTION: 0x004DDC70 Gff4::File::~File
 // FUNCTION: 0x004DDC80 std::vector<Gff4::Template>::operator=

@@ -6,10 +6,7 @@
 #include "BuyItemMessage.h"
 #include "CCCreature.h"
 #include "CCItem.h"
-#include "CClientExoApp.h"
-#include "CCModule.h"
 #include "CCObject.h"
-#include "CCParty.h"
 #include "CExoGFF.h"
 #include "CloseStoreMessage.h"
 #include "CResGFF.h"
@@ -47,6 +44,10 @@
 #include "SmartData/IAttribute.h"
 #include "SmartData/TokenManager.h"
 #include "Store.h"
+
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "CCParty.h"
 
 Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};

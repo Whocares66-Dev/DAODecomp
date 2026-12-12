@@ -68,13 +68,6 @@ extern const int DAT_00AF0454;
 
 extern const unsigned int DAT_00AF0458;
 
-static inline LockerUploadRequest &AtIndex(ECBase::ECDynArray<LockerUploadRequest> &arr, unsigned int n)
-{
-    if (arr.RawFirst() != 0 && n < arr.size())
-        return arr.ElementAt(n);
-    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
-}
-
 static inline void SetInfoEntry(ECFileAccess::ImageTextInfo &info, const ECBase::ECString &key, LocString &val)
 {
     ECBase::ECString &slot = info.map[key];
@@ -514,15 +507,6 @@ void LockerManager::FinishDownload(LockerTransfer *locker, int result)
     currentOperation = 0;
 }
 
-static inline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerUploadRequest> &requests)
-{
-    if (requests.InlineSize() != 0)
-    {
-        return requests.CheckedAt(0);
-    }
-    return ECBase::ECDynArray<LockerUploadRequest>::s_default;
-}
-
 // FUNCTION: 0x00493F20 std::vector<LockerUploadRequest>::push_back
 
 // FUNCTION: 0x004940A0
@@ -552,10 +536,10 @@ void LockerManager::ClearQueues()
         Multithreading::ScopedLock lock(&uploadQueueMutex, true);
         while (uploadQueue.InlineSize())
         {
-            if (FirstUpload(uploadQueue).buffer)
+            if (uploadQueue[0].buffer)
             {
-                ::operator delete(FirstUpload(uploadQueue).buffer);
-                FirstUpload(uploadQueue).buffer = 0;
+                ::operator delete(uploadQueue[0].buffer);
+                uploadQueue[0].buffer = 0;
             }
             uploadQueue.RemoveAt(0);
         }
@@ -659,7 +643,7 @@ bool LockerManager::StartUpload()
     currentOperation = 4;
     if (uploadBuffer != 0)
     {
-        ::operator delete(uploadBuffer);
+        delete[] uploadBuffer;
         uploadBuffer = 0;
     }
 
@@ -770,7 +754,7 @@ bool LockerManager::StartUpload()
             transfer.total = sz;
             entry.fileSize = sz;
             entry.localSize = sz + 100;
-            uploadBuffer = (char *)::operator new(transferFile->Size());
+            uploadBuffer = new char[transferFile->Size()];
             if (transferFile->Read(uploadBuffer, transferFile->Size(), 1) != transferFile->Size())
             {
                 if (req.silent == 0)
@@ -789,7 +773,7 @@ bool LockerManager::StartUpload()
                 }
                 if (uploadBuffer != 0)
                 {
-                    ::operator delete(uploadBuffer);
+                    delete[] uploadBuffer;
                     uploadBuffer = 0;
                 }
                 if (transferFile != 0)
@@ -828,7 +812,7 @@ bool LockerManager::StartUpload()
             }
             if (uploadBuffer != 0)
             {
-                ::operator delete(uploadBuffer);
+                delete[] uploadBuffer;
                 uploadBuffer = 0;
             }
             if (transferFile != 0)
@@ -974,7 +958,7 @@ void LockerManager::Disconnect()
     }
     if (uploadBuffer != 0)
     {
-        ::operator delete(uploadBuffer);
+        delete[] uploadBuffer;
         uploadBuffer = 0;
     }
 }
@@ -1019,7 +1003,7 @@ void LockerManager::FinishUpload(LockerTransfer *locker, int result)
 {
     if (uploadBuffer != 0)
     {
-        ::operator delete(uploadBuffer);
+        delete[] uploadBuffer;
         uploadBuffer = 0;
     }
 
@@ -1029,8 +1013,8 @@ void LockerManager::FinishUpload(LockerTransfer *locker, int result)
         Multithreading::ScopedLock lock(&uploadQueueMutex, true);
         if (uploadQueue.InlineSize() != 0)
         {
-            path = AtIndex(uploadQueue, 0).directory + AtIndex(uploadQueue, 0).fileName;
-            kind = AtIndex(uploadQueue, 0).category;
+            path = uploadQueue.GetOrDefault(0)->directory + uploadQueue.GetOrDefault(0)->fileName;
+            kind = uploadQueue.GetOrDefault(0)->category;
             uploadQueue.RemoveAt(0);
         }
     }
@@ -1339,18 +1323,14 @@ double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
 LockerManager::~LockerManager()
 {
     Disconnect();
-    Fesl::TxnPacket *p = download2924;
-    if (p != 0)
+    if (download2924 != 0)
     {
-        p->~TxnPacket();
-        ::operator delete(p);
+        delete download2924;
         download2924 = 0;
     }
-    p = download2928;
-    if (p != 0)
+    if (download2928 != 0)
     {
-        p->~TxnPacket();
-        ::operator delete(p);
+        delete download2928;
         download2928 = 0;
     }
 }

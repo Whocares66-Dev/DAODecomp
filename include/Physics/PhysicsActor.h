@@ -37,7 +37,8 @@ struct ShapeRef
     ShapeRef() : ptr(0)
     {
     }
-    ECBase::ECString &GetShapeName(ECBase::ECString *out); // 0x0081CC30
+    NxShapeDesc *MakeTriggerBoxShapeDesc(float margin) const; // 0x0081C9B0
+    ECBase::ECString &GetShapeName(ECBase::ECString *out);    // 0x0081CC30
     NxShape *Get() const
     {
         return ptr;

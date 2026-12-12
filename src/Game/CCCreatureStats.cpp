@@ -509,7 +509,7 @@ int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
                 for (unsigned int i = 0; i < list.size(); ++i)
                 {
                     Ability *record = GuiAbilityRecords::Find(list[i]);
-                    if (record && record->type.Get() == guiType)
+                    if (record && record->guiType.Get() == guiType)
                         ++count;
                 }
             }
@@ -527,7 +527,7 @@ int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
     for (unsigned int i = 0; i < list.size(); ++i)
     {
         Ability *record = GuiAbilityRecords::Find(list[i]);
-        if (record && record->type.Get() == guiType)
+        if (record && record->guiType.Get() == guiType)
             ++count;
     }
     return count;
@@ -1025,7 +1025,7 @@ bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
     {
         int level = creature->GetLevel();
         bool levelOk = level >= rec->prereqLevel.Get();
-        bool bVar1 = rec->m168.Get() == 0 || HasAbility(rec->m168.Get(), 0);
+        bool bVar1 = rec->prereqAbilityId.Get() == 0 || HasAbility(rec->prereqAbilityId.Get(), 0);
         bool bVar2 =
             rec->prereqAttributeId.Get() == 0 ||
             (double)creature->GetAttributeBase(rec->prereqAttributeId.Get()) >= (double)rec->prereqAttributeValue.Get();

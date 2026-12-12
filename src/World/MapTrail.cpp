@@ -101,3 +101,6 @@ void MapTrail::LoadFromResource(Gff4::StructReader *reader)
         points.push_back(point);
     }
 }
+
+// FUNCTION: 0x00AD3610 `dynamic initializer for 'ECBase::ECDynArray<MapTrailPoint>::s_default''
+// FUNCTION: 0x00AD8940 `dynamic atexit destructor for 'ECBase::ECDynArray<MapTrailPoint>::s_default''

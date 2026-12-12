@@ -132,10 +132,10 @@ void GuiExternal::GetAbilityAttributes(GuiMovie *movie, const GFxValue *args, un
         Ability *ability = instance->abilityTemplate.Get();
         GFxValue values[6];
         values[0].SetNumber(static_cast<double>(ability->abilityId.Get()));
-        values[1].SetNumber(static_cast<double>(ability->m078.Get()));
-        values[2].SetStringW(ability->m0D0.GetValueAddress()->c_str());
-        values[3].SetNumber(static_cast<double>(ability->type.Get()));
-        values[4].SetNumber(static_cast<double>(ability->m168.Get()));
+        values[1].SetNumber(static_cast<double>(ability->useType.Get()));
+        values[2].SetStringW(ability->icon.GetValueAddress()->c_str());
+        values[3].SetNumber(static_cast<double>(ability->guiType.Get()));
+        values[4].SetNumber(static_cast<double>(ability->prereqAbilityId.Get()));
         values[5].SetNumber(static_cast<double>(static_cast<int>(instance->error.Get())));
         movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedAbilityAttributes", 0, values, 6,
                                                 GFxMovie::SV_Sticky);

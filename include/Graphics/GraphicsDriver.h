@@ -3,6 +3,7 @@
 #include "Graphics/DisplaySettings.h"
 #include "Graphics/Rect.h"
 #include <xstring>
+#include "ECFileAccess/ImageTextInfoFwd.h"
 struct IDirect3DTexture9;
 struct IDirect3DDevice9;
 
@@ -32,10 +33,6 @@ namespace ECBase
 class ECString;
 template <class T> class ECDynArray;
 } // namespace ECBase
-namespace ECFileAccess
-{
-class ImageTextInfo;
-}
 namespace ECMemory
 {
 template <class T> class StringAllocator;

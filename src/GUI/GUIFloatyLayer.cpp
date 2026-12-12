@@ -12,6 +12,14 @@ GUI::GUIFloatyLayer::GUIFloatyLayer() : GUIScene(L"FloatyLayer", L"FloatyLayer",
 {
 }
 
+// FUNCTION: 0x007250A0 GUI::GUIFloatyLayer::`scalar deleting destructor'
+
+// FUNCTION: 0x007250E0 [thunk]:GUI::GUIFloatyLayer::`vector deleting destructor'
+
+// FUNCTION: 0x007250F0 [thunk]:GUI::GUIFloatyLayer::`vector deleting destructor'
+
+// FUNCTION: 0x00725100 [thunk]:GUI::GUIFloatyLayer::`vector deleting destructor'
+
 // FUNCTION: 0x00725110
 Messages::ClassInfo *GUI::GUIFloatyLayer::GetClassInfo()
 {

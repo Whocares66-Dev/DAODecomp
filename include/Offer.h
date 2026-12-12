@@ -16,7 +16,7 @@ class Offer
           const ECBase::ECString &p5, const ECBase::ECString &p6, const ECBase::ECString &p7,
           const ECBase::ECString &p8, const ECBase::ECString &p9, const ECBase::ECString &p10,
           const ECBase::ECString &p11, const ECBase::ECString &p12, const ECBase::ECString &p13,
-          const ECBase::ECString &p14, unsigned char p15, unsigned char p16, unsigned char p17); // 0x00498C10
+          const ECBase::ECString &p14, bool bioWare, bool emailUsed, unsigned char p17);         // 0x00498C10
     bool ParseDate(SYSTEMTIME *systemTime);                                                      // 0x00498130
     Offer &operator=(const Offer &other);                                                        // 0x00497DD0
     ~Offer();                                                                                    // 0x00497460
@@ -40,8 +40,8 @@ class Offer
     ECBase::ECString grantDate;        // +0x11C
     ECBase::ECString size;             // +0x138
     ECBase::ECString gameVersion;      // +0x154
-    unsigned char isBioWare;           // +0x170
-    unsigned char emailUsedForRequest; // +0x171
+    bool isBioWare;                    // +0x170
+    bool emailUsedForRequest;          // +0x171
     unsigned char flag172;             // +0x172
     unsigned char isOlderThanADay;     // +0x173
 };

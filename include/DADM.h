@@ -10,14 +10,13 @@
 // (0x10 bytes), ends at 0x1BC. Layout and widths come from the copy constructor
 // 0x0048E840, which copies every member in order (the string through the pool
 // string's copy constructor 0x004C2510, +0x4C..+0x14C as one `rep movsd` of
-// 0x40 dwords, +0x168 through std::deque<unsigned int>'s copy constructor
+// 0x40 dwords, +0x168 through the packet deque copy constructor
 // 0x0048E6D0, +0x18C/+0x19C/+0x1AC through ECDynArray<unsigned int>'s copy
 // constructor 0x0048DE30), and from the constructor 0x004A69B0 and destructor
 // 0x00481CF0.
 #include <string.h>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDeque.h"
-// The exe calls the queue's push_back and the engine's PopFront out of line.
 #include <windows.h> // SOCKET, sockaddr and the socket calls (winsock.h)
 #ifndef _WINSOCKAPI_
 #include <winsock.h>
@@ -43,7 +42,7 @@ class DADM
         }
         void Free();
         unsigned int ReadDword();
-        unsigned char ReadByte();
+        char ReadByte();
         void ReadWChars(wchar_t *dest, unsigned int count);
         void WriteDword(unsigned int value);
         void WriteByte(unsigned char value);
@@ -223,9 +222,7 @@ class DADM
     unsigned char addInWarningShown;           // +0x163
     unsigned char failureLimitReached;         // +0x164
     char pad_0165[3];                          // +0x165
-    ECBase::ECDeque<unsigned int> queue;       // +0x168: std::deque<unsigned int> copy constructor 0x0048E6D0 and
-                                               // destructor 0x0047C870; QueueCommand5 pushes a new PacketBuffer
-                                               // (operator new(0x10), 0x004A6D63) through push_back 0x0048DD20
+    ECBase::ECDeque<PacketBuffer *> queue;     // +0x168: pushed by QueueCommand5 and consumed by Update
     // The ports: the constructor reads DAUGameTCPPort / DAUGameUDPPort from
     // HKLM\SOFTWARE\BioWare\Dragon Age (0x004A6AE1 RegOpenKeyExA; 0x00AED194,
     // 0x00AED174), clamping them to at most 0xFFFF; the defaults are 0x1F40 and

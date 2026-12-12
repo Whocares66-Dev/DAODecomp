@@ -63,14 +63,17 @@ Attribute<TlkString, L, S, N>::Attribute(const LocString &val) : S<TlkString>(st
 }
 
 template <template <class> class L, template <class> class S, class N>
-Attribute<TlkString, L, S, N>::Attribute(const Attribute &other) : S<TlkString>(other)
+Attribute<TlkString, L, S, N>::Attribute(const Attribute &other) : S<TlkString>(other.value)
 {
 }
 
 template <template <class> class L, template <class> class S, class N>
-Attribute<TlkString, L, S, N> &Attribute<TlkString, L, S, N>::operator=(const Attribute &other)
+inline Attribute<TlkString, L, S, N> &Attribute<TlkString, L, S, N>::operator=(const Attribute &other)
 {
-    Set(other.Get());
+    const S<TlkString> *storage = &other;
+    storage->value.CopyTo(&this->value);
+    const N *notification = &other;
+    this->observers = notification->observers;
     return *this;
 }
 

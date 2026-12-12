@@ -9,6 +9,8 @@ SmartData::NullAttribute::~NullAttribute()
 {
 }
 
+// FUNCTION: 0x005C5E90 SmartData::NullAttribute::`scalar deleting destructor'
+
 // From src/Data/0x005C5EB0_SmartData_NullAttribute_GetText.cpp
 // FUNCTION: 0x005C5EB0
 ECBase::ECString SmartData::NullAttribute::GetText()

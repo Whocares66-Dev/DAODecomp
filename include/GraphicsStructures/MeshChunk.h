@@ -25,8 +25,8 @@ class MeshChunk : public Graphics::IMemoryFootprint
     ECBase::ECString name;         // +0x04
     VertexElement *vertexElements; // +0x20
     unsigned int vertexSize, storedVertexCount, indexCount, primitiveType, indexFormat;
-    char *indexData;  // +0x38, 16 or 32 bit indices
-    char *vertexData; // +0x3C
+    char *vertexData; // +0x38
+    char *indexData;  // +0x3C, 16 or 32 bit indices
     unsigned int baseVertex, vertexByteOffset, minVertexIndex, vertexCount, startIndex, instanceCount;
     int pad58[2];
     Math::Sphere boundingSphere; // +0x60

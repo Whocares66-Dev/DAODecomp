@@ -1561,6 +1561,8 @@ ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntr
 {
 }
 
+// FUNCTION: 0x00408320 ECBase::ECList<ECFileAccess::DirectoryEntry>::~ECList
+
 // FUNCTION: 0x00409EA0
 bool EclipseGame::FindLanguageEntry(const ECBase::ECString &path, const ECBase::ECString &label,
                                     ECBase::ECString &wanted, ECBase::ECDynArray<ECBase::ECString> &fallbacks,
