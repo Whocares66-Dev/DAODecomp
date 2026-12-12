@@ -39,7 +39,7 @@ void D3DDriver::D3DVertexShader::OnDeviceReset(IDirect3DDevice9 *device)
     {
         lost = 0;
         this->device = device;
-        device->CreateVertexShader((const unsigned long *)bytecodeCopy, &shader);
+        device->CreateVertexShader(static_cast<const DWORD *>(bytecodeCopy), &shader);
     }
 }
 
@@ -182,7 +182,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const 
         errors->Release();
     params.ReadParameters(table);
     table->Release();
-    dev->CreateVertexShader((const unsigned long *)compiledBytecode->GetBufferPointer(), &shader);
+    dev->CreateVertexShader(static_cast<const DWORD *>(compiledBytecode->GetBufferPointer()), &shader);
     bytecodeCopy = 0;
 }
 

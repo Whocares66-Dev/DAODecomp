@@ -32,11 +32,6 @@ class IActorHandle;
 
 }
 
-namespace Graphics
-{
-class IMemoryFootprint;
-}
-
 // FUNCTION: 0x00837C00
 NxControllerAction Physics::PhysicsControllerHitReport::onShapeHit(const NxControllerShapeHit &hit)
 {
@@ -111,7 +106,7 @@ Physics::PhysicsControllerCapsule::PhysicsControllerCapsule(PhysicsScene *s, NxC
 {
     collidingSides = 0;
     collidingUp = 0;
-    *static_cast<void **>(sh->getUserData()) = this;
+    static_cast<ControllerHitReportBlock *>(sh->getUserData())->controller = this;
 }
 
 // From
@@ -204,12 +199,12 @@ bool Physics::PhysicsControllerCapsule::SetHeight(float h)
 // From
 // src/Physics/0x00837FB0_Physics_PhysicsControllerCapsule_SetUserObject.cpp
 // FUNCTION: 0x00837FB0
-void Physics::PhysicsControllerCapsule::SetUserObject(Graphics::IMemoryFootprint *userObject)
+void Physics::PhysicsControllerCapsule::SetUserObject(IControllerHitHandler *userObject)
 {
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    static_cast<Holder *>(shape->getUserData())->sub.SetUserObject(userObject);
+    static_cast<ControllerHitReportBlock *>(shape->getUserData())->report.SetUserObject(userObject);
     PhysicsScene *sc = scene;
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
@@ -219,13 +214,13 @@ void Physics::PhysicsControllerCapsule::SetUserObject(Graphics::IMemoryFootprint
 // From
 // src/Physics/0x00838010_Physics_PhysicsControllerCapsule_GetUserObject.cpp
 // FUNCTION: 0x00838010
-Graphics::IMemoryFootprint *Physics::PhysicsControllerCapsule::GetUserObject()
+Physics::IControllerHitHandler *Physics::PhysicsControllerCapsule::GetUserObject()
 {
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    Holder *h = static_cast<Holder *>(shape->getUserData());
-    Graphics::IMemoryFootprint *result = h->sub.GetUserObject();
+    ControllerHitReportBlock *h = static_cast<ControllerHitReportBlock *>(shape->getUserData());
+    IControllerHitHandler *result = h->report.GetUserObject();
     PhysicsScene *s = scene;
     Physics::PhysicsManager *mgr2 = Physics::PhysicsManager::Get();
     mgr2->Unlock();
@@ -291,7 +286,7 @@ Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxCon
     : scene(scene), controller(controller), collidingDown(true), collidingSides(false), collidingUp(false),
       collisionEnabled(true)
 {
-    *static_cast<void **>(controller->getUserData()) = this;
+    static_cast<ControllerHitReportBlock *>(controller->getUserData())->controller = this;
 }
 
 // From
@@ -561,25 +556,25 @@ void Physics::PhysicsControllerBox::ReportSceneChanged()
     s->mutex.Unlock();
 }
 
-void Physics::PhysicsControllerBox::SetUserObject(Graphics::IMemoryFootprint *userObject)
+void Physics::PhysicsControllerBox::SetUserObject(IControllerHitHandler *userObject)
 {
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    static_cast<Holder *>(shape->getUserData())->sub.SetUserObject(userObject);
+    static_cast<ControllerHitReportBlock *>(shape->getUserData())->report.SetUserObject(userObject);
     PhysicsScene *sc = scene;
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
     sc->mutex.Unlock();
 }
 
-Graphics::IMemoryFootprint *Physics::PhysicsControllerBox::GetUserObject()
+Physics::IControllerHitHandler *Physics::PhysicsControllerBox::GetUserObject()
 {
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    Holder *h = static_cast<Holder *>(shape->getUserData());
-    Graphics::IMemoryFootprint *result = h->sub.GetUserObject();
+    ControllerHitReportBlock *h = static_cast<ControllerHitReportBlock *>(shape->getUserData());
+    IControllerHitHandler *result = h->report.GetUserObject();
     PhysicsScene *s = scene;
     Physics::PhysicsManager *mgr2 = Physics::PhysicsManager::Get();
     mgr2->Unlock();

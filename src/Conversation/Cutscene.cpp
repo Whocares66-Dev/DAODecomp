@@ -315,7 +315,7 @@ static inline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipReco
 
 static inline void ReplaceExtension(ECBase::ECString &name, const ECBase::ECString &from, const ECBase::ECString &to)
 {
-    name.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+    name.ReplaceAll(&from, &to);
 }
 
 static inline ECBase::ECString &StringAt(WStringArray &array, unsigned i)

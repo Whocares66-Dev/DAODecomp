@@ -155,8 +155,7 @@ void CCObject::SetOrientation(const Math::Vector4f *v)
 void CCObject::GetDebugString(ECBase::ECString *outName)
 {
     CGameObject::GetDebugString(outName);
-    ECBase::ECString &out = *outName;
-    out = out + L" Tag:" + tagText;
+    *outName = *outName + L" Tag:" + tagText;
 }
 
 // From src/Game/0x00694DB0_CCObject_CreateAnimBase.cpp
@@ -321,7 +320,7 @@ bool CCObject::ApplyFade(bool force)
     {
         float a = fadeScale * fadeValue;
         if (force || a != 1.0f || fadeScale != appliedFadeScale || (a == 1.0f && appliedFadeValue != 1.0f) ||
-            static_cast<unsigned char>(fadeFlag) != appliedFadeFlag)
+            fadeFlag != appliedFadeFlag)
         {
             result = ab->SetOpacity(a, fadeFlag);
             appliedFadeValue = fadeValue;
@@ -828,10 +827,10 @@ Graphics::IBaseObject *CCObject::GetCurrentModel()
 
 // From src/Game/0x006958F0_CCObject_PlayOnAnimBase.cpp
 // FUNCTION: 0x006958F0
-void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, const ECBase::ECString *name,
-                              const ECBase::ECString *treeName, bool rootMotion)
+void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, const ECBase::ECString &name,
+                              const ECBase::ECString &treeName, bool rootMotion)
 {
-    GetAnimation()->SetCurrentAnimation(anim, speed, blend, zero, name, treeName, rootMotion);
+    GetAnimation()->SetCurrentAnimation(anim, speed, blend, zero, &name, &treeName, rootMotion);
     if (rootMotion)
     {
         AnimBase *b = GetAnimation();
@@ -3151,7 +3150,7 @@ void CCObject::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVecto
 // FUNCTION: 0x0069A950
 void CCObject::SetVisible(bool show)
 {
-    if (visible == static_cast<unsigned char>(show))
+    if (visible == show)
     {
         return;
     }
@@ -3339,12 +3338,6 @@ void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
 }
 
 // From src/Game/0x0069B3D0_CCObject_Play.cpp
-static __forceinline void PlayNamed(CCObject *self, unsigned int anim, float speed, float blend,
-                                    const ECBase::ECString &name, const ECBase::ECString &treeName)
-{
-    self->PlayOnAnimBase(anim, speed, blend, 0.0f, &name, &treeName, true);
-}
-
 // FUNCTION: 0x0069B3D0
 void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
 {
@@ -3366,7 +3359,7 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
                     float jitter = (r % (90 * animId)) / 100.0 - 0.45f;
                     speed = jitter + speed;
                 }
-                PlayNamed(this, animId, speed, blend, L"", L"");
+                PlayOnAnimBase(animId, speed, blend, 0.0f, L"", L"", true);
                 animPlayFlag = 0;
             }
         }
@@ -3377,7 +3370,7 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
             int anim = GdaTables::GetAnimReplacement(static_cast<unsigned short>(animId));
             if (!HasAnimation(anim))
                 return;
-            PlayNamed(this, anim, speed, blend, L"", L"");
+            PlayOnAnimBase(anim, speed, blend, 0.0f, L"", L"", true);
             animPlayFlag = 0;
         }
         OnAnimationPlayed();

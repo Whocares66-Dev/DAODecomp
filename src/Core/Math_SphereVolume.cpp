@@ -2,23 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include <math.h>
-#include <ostream>
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <dao_x87.h>
-#include <xmmintrin.h>
-#include "Angle.h"
-#include "Quaternion.h"
-#include "Math/SineFade.h"
 #include "Math/Math.h"
-
-inline void *operator new(unsigned int, Math::Vector4f *storage)
-{
-    return storage;
-}
 
 // FUNCTION: 0x00A2C4F0
 float Math::SphereVolume(float radius)

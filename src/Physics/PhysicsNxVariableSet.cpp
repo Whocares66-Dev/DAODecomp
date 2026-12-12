@@ -3,9 +3,6 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#ifndef WIN32
-#define WIN32
-#endif
 #pragma include_alias("NxMat34.h", "../../foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include "ECBase/ECString.h"
@@ -125,7 +122,7 @@ template <class T> bool PhysicsNxActorVariableSet<T>::ShouldSkipApply()
         return false;
     }
     ECBase::ECString description;
-    PhysicsActor *owner = static_cast<PhysicsActor *>(GetActorOwner(nxActor));
+    IPhysicsActor *owner = GetActorOwner(nxActor);
     if (owner != 0)
     {
         if (owner->GetOwnerSimulatable() != 0)
@@ -143,7 +140,6 @@ template <class T> bool PhysicsNxActorVariableSet<T>::ShouldSkipApply()
 }
 
 // FUNCTION: 0x008388B0 Physics::PhysicsNxActorVariableSet<NxVec3>::ShouldSkipApply
-template bool PhysicsNxActorVariableSet<NxVec3>::ShouldSkipApply();
 
 template <class T> void PhysicsNxActorVariableSet<T>::MuteErrors()
 {
@@ -162,22 +158,16 @@ template <class T> void PhysicsNxActorVariableSet<T>::UnmuteErrors()
 }
 
 // FUNCTION: 0x008389A0 Physics::PhysicsNxActorVariableSet<NxVec3>::MuteErrors
-template void PhysicsNxActorVariableSet<NxVec3>::MuteErrors();
 
 // FUNCTION: 0x008389C0 Physics::PhysicsNxActorVariableSet<NxVec3>::UnmuteErrors
-template void PhysicsNxActorVariableSet<NxVec3>::UnmuteErrors();
 
 // FUNCTION: 0x008389E0 Physics::PhysicsNxActorVariableSet<NxQuat>::MuteErrors
-template void PhysicsNxActorVariableSet<NxQuat>::MuteErrors();
 
 // FUNCTION: 0x00838A00 Physics::PhysicsNxActorVariableSet<NxQuat>::UnmuteErrors
-template void PhysicsNxActorVariableSet<NxQuat>::UnmuteErrors();
 
 // FUNCTION: 0x00838A20 Physics::PhysicsNxActorVariableSet<NxMat34>::MuteErrors
-template void PhysicsNxActorVariableSet<NxMat34>::MuteErrors();
 
 // FUNCTION: 0x00838A40 Physics::PhysicsNxActorVariableSet<NxMat34>::UnmuteErrors
-template void PhysicsNxActorVariableSet<NxMat34>::UnmuteErrors();
 
 // FUNCTION: 0x00838A60
 template <> void PhysicsNxActorVariableSet<NxVec3>::Apply()

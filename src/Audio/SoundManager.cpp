@@ -977,7 +977,7 @@ unsigned int SoundManager::GetMaterialLabelHash(int tableId, int row)
     {
         name = ECBase::ECString("Unknown");
     }
-    return ((ECBase::ECString &)name.Trim(L" \t")).ToLowerAscii().Crc32();
+    return name.Trim(L" \t").ToLowerAscii().Crc32();
 }
 
 // FUNCTION: 0x005B7070
@@ -1052,11 +1052,8 @@ void MusicController::SetVolume(float volume)
 typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
 
 // SyncProjects uses the same array element and default at 0x00C324BC.
-// FUNCTION: 0x005B7170
-template <> ProjectPair *ECBase::ECDynArray<ProjectPair>::At(unsigned int index)
-{
-    return GetOrDefault(index);
-}
+// FUNCTION: 0x005B7170 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::At
+template ProjectPair *ECBase::ECDynArray<ProjectPair>::At(unsigned int index);
 
 // FUNCTION: 0x005B7220
 void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
@@ -1301,18 +1298,8 @@ void SoundManager::UnregisterInstance(SoundEventInstance *instance)
     }
 }
 
-// FUNCTION: 0x005B7BC0
-template <> void WStringMap<EclipsePrivate::CContentBank *>::ClearAndDeleteValues()
-{
-    Map &entries = map;
-    for (Map::iterator it = entries.begin(); it != entries.end(); ++it)
-    {
-        delete it->second;
-    }
-    entries.clear();
-}
+// FUNCTION: 0x005B7BC0 WStringMap<EclipsePrivate::CContentBank *>::ClearAndDeleteValues
 
-// From src/Audio/0x005B80B0_SoundManager_GetProjectGroupProperty.cpp
 // FUNCTION: 0x005B8060
 template <class T> T WStringMap<T>::FindValue(const ECBase::ECString &key)
 {
@@ -1346,9 +1333,8 @@ static void __fastcall ClearAndDeleteSoundProjectsInner(WStringMap<EclipsePrivat
     projects->ClearAndDeleteValues();
 }
 
-// From src/Audio/0x005B8630_SoundManager_UnloadProject.cpp
 // FUNCTION: 0x005B8130
-template <> void Map<int, ECBase::ECDynArray<int> *>::Erase(Iterator &i)
+template <class K, class V> void Map<K, V>::Erase(Iterator &i)
 {
     if (i.valid)
     {
@@ -1791,12 +1777,12 @@ MusicThemeWrapper::MusicThemeWrapper()
 
 static inline void StripSpaces(ECBase::ECString &value, const ECBase::ECString &from, const ECBase::ECString &to)
 {
-    value.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+    value.ReplaceAll(&from, &to);
 }
 
 static inline bool Different(ECBase::ECString &left, const ECBase::ECString &right)
 {
-    return left.operator!=(const_cast<ECBase::ECString *>(&right));
+    return left != &right;
 }
 
 static __forceinline void ParseDuckParameters(SoundEventInstance &instance, SoundDuck *ptr, ECBase::ECString &name,
@@ -2325,9 +2311,7 @@ void SoundEventInstance::PinProject(bool pin)
             int n = (int)path.find_first_of(L"/", 0);
             if (n >= 0)
             {
-                typedef ECBase::ECString &(ECBase::ECString::*CopyAssignment)(const ECBase::ECString &);
-                const CopyAssignment copy = &ECBase::ECString::operator=;
-                (projectName.*copy)(path.Left(n));
+                projectName = path.Left(n);
             }
             holdsProject = SoundManager::Get()->LoadProject(&projectName, false);
         }

@@ -78,18 +78,18 @@ unsigned char SoundOcclusionCache::Query(const Math::Vector4f *from, const Math:
             float factor = 0.0f;
             const Math::CollisionOutputParameter &hit = hits[i];
             const unsigned flags = hit.collisionMask;
-            if (static_cast<bool>((flags >> 2) & 1))
+            if (const bool isObject = hit.flag != 0)
             {
                 unsigned int id = hit.objectId;
                 CCObject *object = app->GetObjectById(id);
                 if (object && object->AsPlaceable())
                     factor = object->AsPlaceable()->occlusionFactor;
             }
-            else if (static_cast<bool>((flags >> 12) & 1))
+            else if (const bool useHitFactor = ((flags >> 12) & 1) != 0)
             {
                 factor = static_cast<float>(hit.f30 / 45.0);
             }
-            else if (static_cast<bool>((flags >> 5) & 1))
+            else if (const bool checkDistance = ((flags >> 5) & 1) != 0)
             {
                 Math::Vector4f position;
                 Vector3 point(hit.point.x, hit.point.y, hit.point.z);

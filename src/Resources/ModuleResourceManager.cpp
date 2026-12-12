@@ -48,7 +48,7 @@ static __forceinline unsigned ImageListCount(Gff4::ListReader &l)
 
 static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
-    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+    s.ReplaceAll(&from, &to);
 }
 
 // FUNCTION: 0x005FB800

@@ -39,14 +39,7 @@ int InputMapper::IsKeyValidForEntry(unsigned index, InputWord *key)
     return 1;
 }
 
-// FUNCTION: 0x0087C840
-template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count);
-    }
-}
+// FUNCTION: 0x0087C840 ECBase::ECDynArray<InputMapper::Entry>::ECDynArray
 
 static inline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
                                          const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)

@@ -129,17 +129,6 @@ namespace EclipsePrivate
 // FUNCTION: 0x00AD6290 EclipsePrivate::`dynamic atexit destructor for 'g_reverbChannelGroups''
 ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups(0);
 
-ReverbChannelGroup *g_nullReverbChannelGroup;
-
-static __forceinline ReverbChannelGroup *&ReverbGroupAt(unsigned index)
-{
-    if (index < g_reverbChannelGroups.InlineSize())
-    {
-        return g_reverbChannelGroups.CheckedAt(index);
-    }
-    return g_nullReverbChannelGroup;
-}
-
 static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, const float *volume, const float *pitch)
 {
     if (gain && cat->duckVolume > *gain)
@@ -154,7 +143,7 @@ static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, co
 
 inline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
 {
-    path.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+    path.ReplaceAll(&from, &to);
 }
 
 namespace EclipsePrivate
@@ -812,7 +801,7 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
         bypassReverb = 0;
         FMOD::EventGroup *group;
         char *name;
-        if (event->getParentGroup(&group) == 0 && group->getInfo(0, &name) == 0)
+        if (event->getParentGroup(&group) == FMOD_OK && group->getInfo(0, &name) == FMOD_OK)
         {
             ECBase::ECString s(name);
             if (s == L"gui" || s == L"music" || s == L"master")
@@ -944,7 +933,7 @@ bool EclipsePrivate::CContent_FMOD::Stop(bool immediate)
     {
         IsPlaying(true);
     }
-    if (event->stop(immediate) == 0)
+    if (event->stop(immediate) == FMOD_OK)
     {
         return true;
     }
@@ -1394,7 +1383,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventVolume(FMOD::Event *e
     if (event != 0)
     {
         float cur = 1.0f;
-        if (event->getVolume(&cur) == 0 && cur != volume)
+        if (event->getVolume(&cur) == FMOD_OK && cur != volume)
         {
             event->setVolume(volume);
         }
@@ -1426,7 +1415,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventPitch(FMOD::Event *ev
     if (event != 0)
     {
         float cur = 1.0f;
-        if (event->getPitch(&cur, FMOD_EVENT_PITCHUNITS_RAW) == 0 && cur != pitch)
+        if (event->getPitch(&cur, FMOD_EVENT_PITCHUNITS_RAW) == FMOD_OK && cur != pitch)
         {
             event->setPitch(pitch, FMOD_EVENT_PITCHUNITS_RAW);
         }
@@ -1451,7 +1440,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicStateParameter(FMOD::Event
     if (ev)
     {
         FMOD::EventParameter *p;
-        if ((ev)->getParameter("music_state", &p) == 0)
+        if (ev->getParameter("music_state", &p) == FMOD_OK)
         {
             p->setValue(value);
         }
@@ -1664,7 +1653,7 @@ bool EclipsePrivate::CContent_FMOD::SetPlaybackPositionMs(unsigned long long ms)
     if (HasEvent(false))
     {
         FMOD::ChannelGroup *group;
-        if (event->getChannelGroup(&group) == 0 && group != 0)
+        if (event->getChannelGroup(&group) == FMOD_OK && group != 0)
         {
             return SetChannelGroupPositionMs(group, (unsigned int)ms);
         }
@@ -1697,7 +1686,7 @@ bool EclipsePrivate::CContent_FMOD::GetInfo(float *audibility, int *numInstances
     {
         FMOD_EVENT_INFO info;
         memset(&info, 0, sizeof(info));
-        if (event->getInfo(0, 0, &info) == 0)
+        if (event->getInfo(0, 0, &info) == FMOD_OK)
         {
             *audibility = info.audibility;
             if (numInstances != 0)
@@ -2019,13 +2008,13 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out
     if (currentEvent != 0)
     {
         FMOD::EventParameter *p1;
-        if (currentEvent->getParameter("music_state", &p1) == 0)
+        if (currentEvent->getParameter("music_state", &p1) == FMOD_OK)
             (p1)->getValue(&musicState);
         if (IsMusicEventPlaying(currentEvent, false))
         {
             float vol = -1.0f;
             FMOD::EventParameter *p2;
-            if (currentEvent->getParameter("volume", &p2) == 0)
+            if (currentEvent->getParameter("volume", &p2) == FMOD_OK)
                 (p2)->getValue(&vol);
             ECBase::ECString::Format(&s, L" main fdin=%2.2f ", (double)vol);
             out->append(s);
@@ -2039,8 +2028,8 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out
     {
         float vol = -1.0f;
         FMOD::EventParameter *p3;
-        if (previousEvent->getParameter("volume", &p3) == 0)
-            (p3)->getValue(&vol);
+        if (previousEvent->getParameter("volume", &p3) == FMOD_OK)
+            p3->getValue(&vol);
         ECBase::ECString::Format(&s, L" combat fdin=%2.2f ", (double)vol);
         out->append(s);
         bool paused = true;
@@ -2057,7 +2046,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out
     if (currentEvent != 0)
     {
         FMOD::ChannelGroup *grp;
-        if (currentEvent->getChannelGroup(&grp) == 0)
+        if (currentEvent->getChannelGroup(&grp) == FMOD_OK)
             GetChannelGroupPositionMs(grp, &pos);
         FMOD_EVENT_STATE st;
         if (currentEvent->getState(&st) == FMOD_OK && (st & FMOD_EVENT_STATE_STARVING))
@@ -2082,9 +2071,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetReverbDebugText(ECBase::ECString 
     for (unsigned i = 1; i < g_reverbChannelGroups.InlineSize(); ++i)
     {
         ECBase::ECString sys;
-        ReverbChannelGroup **p =
-            i < g_reverbChannelGroups.InlineSize() ? &g_reverbChannelGroups.RawFirst()[i] : &g_nullReverbChannelGroup;
-        ECBase::ECString::Format(&sys, L"<%s>SYS, ", (*p)->GetName().c_str());
+        ECBase::ECString::Format(&sys, L"<%s>SYS, ", g_reverbChannelGroups[i]->GetName().c_str());
         out->append(sys);
     }
     return true;
@@ -2098,7 +2085,7 @@ bool __cdecl FindReverbChannelGroupIndex(const ECBase::ECString &name, unsigned 
     unsigned int i = 0;
     while (i < count)
     {
-        if (ReverbGroupAt(i)->GetName().operator==(name))
+        if (g_reverbChannelGroups[i]->GetName() == name)
         {
             *index = i;
             return true;
@@ -2117,10 +2104,9 @@ void EclipsePrivate::CContentRenderer_FMOD::Update(float dt)
         unsigned count = g_reverbChannelGroups.InlineSize();
         for (i = 0; i < count; ++i)
         {
-            if (ReverbGroupAt(i) != 0)
+            if (g_reverbChannelGroups[i] != 0)
             {
-                ReverbChannelGroup *&slot = ReverbGroupAt(i);
-                slot->ReverbChannelGroup_UpdateFade(dt);
+                g_reverbChannelGroups[i]->ReverbChannelGroup_UpdateFade(dt);
             }
         }
         FMOD::EventSystem *ev = g_fmodEventSystem;
@@ -2265,7 +2251,7 @@ bool EclipsePrivate::CContent_FMOD::GetLengthMs(unsigned long long *out, bool fl
     if (flag)
     {
         event->setPaused(true);
-        if (event->start() == 0)
+        if (event->start() == FMOD_OK)
         {
             g_fmodSystem->update();
             bool ok = GetChannelGroupSoundLengthMs(channelGroup, &lengthMs);
@@ -2400,21 +2386,20 @@ bool EclipsePrivate::CContentBank_FMOD::GetGroupProperty(ECBase::ECString *group
 bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBase::ECString &presetName,
                                                                       float fadeGate, float unused)
 {
-    ECBase::ECString *nameWString = const_cast<ECBase::ECString *>(&presetName);
     FMOD::EventSystem *fmod = g_fmodEventSystem;
     if (!fmod)
         return false;
     FMOD_REVERB_PROPERTIES p = FMOD_PRESET_OFF;
-    if (!nameWString->empty())
+    if (!presetName.empty())
     {
-        if (*nameWString == L"force_generic")
+        if (const_cast<ECBase::ECString &>(presetName) == L"force_generic")
         {
             FMOD_REVERB_PROPERTIES g = FMOD_PRESET_GENERIC;
             p = g;
         }
         else
         {
-            ECBase::PoolCharString tmp = nameWString->ToNarrow();
+            ECBase::PoolCharString tmp = presetName.ToNarrow();
             fmod->getReverbPreset(tmp.c_str(), &p, 0);
         }
     }
@@ -2425,7 +2410,7 @@ bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBa
         ECBase::PoolCharString dead;
         fmod->getReverbPreset(dead.c_str(), &p, 0);
     }
-    name = *nameWString;
+    name = presetName;
     int m = reverbInstance;
     if (m > 0)
     {
@@ -2684,7 +2669,7 @@ bool SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float 
     using namespace EclipsePrivate;
     if (index < (int)g_reverbChannelGroups.InlineSize() && index > 0)
     {
-        ReverbChannelGroup *group = ReverbGroupAt(index);
+        ReverbChannelGroup *group = g_reverbChannelGroups[index];
         if (group)
         {
             float fade = g_reverbDefaultFadeSeconds;
@@ -2728,7 +2713,7 @@ bool EclipsePrivate::CContent_FMOD::IsAmbientVO(ECBase::ECString *param)
         if (GetEventFromSystem(4))
         {
             FMOD::EventCategory *category;
-            if (event->getCategory(&category) == 0)
+            if (event->getCategory(&category) == FMOD_OK)
             {
                 if (category->getInfo(0, &name) == 0)
                 {
@@ -2841,23 +2826,23 @@ bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(const ECBase::ECString *na
     const ECBase::ECString &name = *nameWString;
     if (g_reverbChannelGroups.InlineSize() >= 2)
     {
-        ReverbChannelGroup *primary = ReverbGroupAt(1);
+        ReverbChannelGroup *primary = g_reverbChannelGroups[1];
         ECBase::ECString previous = primary->GetName();
         if (SetReverbChannelGroupPreset(1, name, unused, time))
         {
             unsigned channel = 2;
             for (int i = 1; i < 3; ++i, ++channel)
             {
-                ReverbChannelGroup *group = ReverbGroupAt(channel);
+                ReverbChannelGroup *group = g_reverbChannelGroups[channel];
                 ECBase::ECString current = group->GetName();
-                if (((ECBase::ECString &)current) == name)
+                if (current == name)
                 {
                     int j = 0;
                     ECBase::ECString *preset = names;
                     bool found = false;
                     for (; j < 3; ++j, ++preset)
                     {
-                        if (*preset == (const ECBase::ECString &)previous)
+                        if (*preset == previous)
                         {
                             found = true;
                             break;
@@ -2931,7 +2916,7 @@ EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
 // From
 // src/Audio/0x005C3A50_EclipsePrivate_CMusicThemeContent_FMOD_GetReturnToMainOnEnd.cpp
 // FUNCTION: 0x005C3A50
-inline bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
+bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
 {
     return returnToMainOnEnd;
 }
@@ -2939,7 +2924,7 @@ inline bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
 // From
 // src/Audio/0x005C3A60_EclipsePrivate_CMusicThemeContent_FMOD_GetCurrentTrackName.cpp
 // FUNCTION: 0x005C3A60
-inline bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECString *out)
+bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECString *out)
 {
     *out = currentTrack;
     return true;
@@ -3097,11 +3082,10 @@ EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBas
 {
     EclipsePrivate::ReverbChannelGroup *group = new EclipsePrivate::ReverbChannelGroup();
     {
-        EclipsePrivate::ReverbChannelGroup *entry = group;
-        ECBase::PoolCharString s = const_cast<ECBase::ECString &>(name).ToNarrow();
-        if (group->CreateGroupAndDSP(s.c_str(), index, parent, 0))
+        ECBase::PoolCharString s = name.ToNarrow();
+        if (group->CreateGroupAndDSP(s.c_str(), index, parent, false))
         {
-            EclipsePrivate::g_reverbChannelGroups.push_back(entry);
+            EclipsePrivate::g_reverbChannelGroups.push_back(group);
             return group;
         }
         delete group;
@@ -3114,11 +3098,9 @@ EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBas
 WStringMap<EclipsePrivate::CategoryData *> g_audioCategoryTable(0);
 
 // FUNCTION: 0x005C4260
-bool EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames(ECBase::ECString *projectName,
-                                                                 std::vector<ECBase::ECString> *out)
+bool EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames(ECBase::ECString *project,
+                                                                 std::vector<ECBase::ECString> *names)
 {
-    const ECBase::ECString *project = projectName;
-    std::vector<ECBase::ECString> *names = out;
     FMOD::EventSystem *es = g_fmodEventSystem;
     if (es == 0)
         return false;
@@ -3241,32 +3223,32 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGro
 
     if (group == 0)
         return false;
-    if ((group)->getNumChannels(&numChannels) != 0)
+    if (group->getNumChannels(&numChannels) != FMOD_OK)
         return false;
     for (i = 0; i < numChannels; ++i)
     {
-        if ((group)->getChannel(i, &channel) == 0 && channel != 0)
+        if (group->getChannel(i, &channel) == FMOD_OK && channel != 0)
         {
             FMOD_RESULT r = channel->getCurrentSound(&sound);
             numSyncPoints = 0;
             if (r != FMOD_OK)
                 return false;
-            if ((sound)->getNumSyncPoints(&numSyncPoints) != 0)
+            if (sound->getNumSyncPoints(&numSyncPoints) != FMOD_OK)
                 return false;
             for (i = 0; i < numSyncPoints; ++i)
             {
-                (sound)->getSyncPoint(i, &point);
-                (sound)->getSyncPointInfo(point, 0, 0, &value, FMOD_TIMEUNIT_MS);
+                sound->getSyncPoint(i, &point);
+                sound->getSyncPointInfo(point, 0, 0, &value, FMOD_TIMEUNIT_MS);
                 syncPointTimes.push_back(value);
             }
             return true;
         }
     }
-    if ((group)->getNumGroups(&numGroups) != 0)
+    if (group->getNumGroups(&numGroups) != FMOD_OK)
         return false;
     for (i = 0; i < numGroups; ++i)
     {
-        if ((group)->getGroup(i, &g) == 0 && g != 0)
+        if (group->getGroup(i, &g) == FMOD_OK && g != 0)
             return CollectSyncPoints(g);
     }
     return false;
@@ -3281,7 +3263,7 @@ EclipsePrivate::CMusicThemeContent_FMOD *EclipsePrivate::CContentRenderer_FMOD::
 // FUNCTION: 0x005C4980
 EclipsePrivate::CategoryData *EclipsePrivate::CContentRenderer_FMOD::AddCategory(FMOD::EventCategory *node)
 {
-    int status = 0;
+    FMOD_RESULT status = FMOD_OK;
     char *name;
     if (node && (status = node->getInfo(0, &name)) == FMOD_OK)
     {
@@ -3298,7 +3280,7 @@ EclipsePrivate::CategoryData *EclipsePrivate::CContentRenderer_FMOD::AddCategory
         int count = status;
         node->getNumCategories(&count);
         int i = 0;
-        if (count > status)
+        if (count > 0)
         {
             do
             {
@@ -3602,7 +3584,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::LoadAudioCategories()
     FMOD_RESULT result = g_fmodEventSystem->load("audio_categories.fev", 0, &categoryProject);
     if (categoryProject != 0 && result == FMOD_OK)
     {
-        int count = result;
+        int count = 0;
         if (g_fmodEventSystem->getNumCategories(&count) == FMOD_OK)
         {
             for (int i = 0; i < count; ++i)
@@ -3626,7 +3608,7 @@ void __cdecl ReleaseAudioCategoryTable()
     g_audioCategoryTable.Begin(cur);
     while (cur.valid)
     {
-        EclipsePrivate::CategoryData *category = (g_audioCategoryTable.Value(cur));
+        EclipsePrivate::CategoryData *category = g_audioCategoryTable.Value(cur);
         if (category->children != 0)
         {
             delete category->children;

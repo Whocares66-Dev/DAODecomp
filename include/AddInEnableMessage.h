@@ -1,7 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
-#include <new>
-namespace Messages { struct ClassInfo; }
+
 class AddInEnableMessage : public Messages::Message
 {
   public:

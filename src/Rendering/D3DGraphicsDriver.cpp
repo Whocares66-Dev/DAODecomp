@@ -1731,7 +1731,7 @@ bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *fil
 }
 
 // FUNCTION: 0x0086BA80
-D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int *params, bool windowed,
+D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(const CreationParameters *params, bool windowed,
                                                 D3DDriver::D3DGraphicsDriverManager *mgr, HWND hwnd)
     : maxAnisotropy(1), windowed(windowed), manager(mgr), hwnd(hwnd), resetFailed(false), windowStyle(0), resetables(),
       resetablesMutex(true, 0), unsupportedFilterFlags(0), unsupportedFilterFlags2(0), stateCache()
@@ -1743,7 +1743,7 @@ D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int *params, bool windo
     umbraRenderer = 0;
     resetables.Clear(false);
     parameterCopy = new CreationParameters;
-    memcpy(parameterCopy, params, sizeof(*parameterCopy));
+    *parameterCopy = *params;
     device = 0;
     RECT rc;
     GetClientRect(hwnd, &rc);
@@ -1756,8 +1756,8 @@ D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int *params, bool windo
     RECT bounds;
     bounds.left = 0;
     bounds.top = 0;
-    bounds.bottom = params[5];
-    bounds.right = params[4];
+    bounds.bottom = params->pp.BackBufferHeight;
+    bounds.right = params->pp.BackBufferWidth;
     fullscreenRect = bounds;
     capsDriver = new D3DGraphicsCapabilitiesDriver(this);
     ClearStateValueTables();

@@ -14,7 +14,6 @@
 #include "gfx/GFxFontCompactor.h"
 #include "gfx/GFxMovieDef.h"
 #include "gfx/GFxShapeNoStyles.h"
-#include "gfx/GFxPathDataStorage.h"
 #include "gfx/GFxString.h"
 
 static const unsigned char g_gfxEdgeTypeBits[16] = {1, 2, 1, 2, 1, 2, 3, 4, 2, 3, 4, 5, 6, 7, 8, 9};
@@ -825,8 +824,7 @@ __forceinline GFxCompactedFont<GPodVector<UByte> >::WidthBounds GFxCompactedFont
     if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
     {
         bounds.left = 0;
-        const UByte *advance = Decoder.Data->data() + pos + 2;
-        bounds.right = SInt16((advance[1] << 8) | advance[0]);
+        bounds.right = SInt16(Decoder.ReadSInt16fixlen(pos + 2));
     }
     else
     {

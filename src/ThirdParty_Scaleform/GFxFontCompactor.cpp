@@ -1,7 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxFontCompactor.h"
 #include "gfx/GMath2D.h"
-#include "gfx/GFxPathDataStorage.h"
 #include <math.h>
 
 // Instantiated by GFxFontResource.cpp.
@@ -84,7 +83,6 @@ void GFxFontCompactor::computeBounds(int *x1, int *y1, int *x2, int *y2) const
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009D7590_FUN_009D7590.cpp
 // FUNCTION: 0x009D7590
 void GFxFontCompactor::StartGlyph()
 {
@@ -178,7 +176,6 @@ UPInt GFxFontCompactor::computeContourHash(UInt pos) const
     return hash;
 }
 
-// From src/ThirdParty_Scaleform/0x009D78C0_FUN_009D78C0.cpp
 // FUNCTION: 0x009D78C0
 void GFxFontCompactor::SetAdvance(UInt glyphIndex, SInt16 advance)
 {
@@ -207,14 +204,11 @@ template <class ContainerType> void GFxPathDataEncoder<ContainerType>::UpdateUIn
 // FUNCTION: 0x009D7F40 std::ghash_set<GFxFontCompactor::ContourKeyType>::add
 
 // Inserts a two-byte value into a chained hash table.
-// From src/ThirdParty_Scaleform/0x009D8080_FUN_009D8080.cpp
 // FUNCTION: 0x009D8080 std::ghash_set<unsigned short>::add
 
 // Hash-table lookup: walks the chain of entries starting at slot idx.
-// From src/ThirdParty_Scaleform/0x009D8190_FUN_009D8190.cpp
 // FUNCTION: 0x009D8190 std::ghash_set<unsigned short>::find_index_core
 
-// From src/ThirdParty_Scaleform/0x009D81E0_FUN_009D81E0.cpp
 // FUNCTION: 0x009D81E0
 UPInt GFxFontCompactor::computeGlyphHash(UInt pos) const
 {
@@ -232,7 +226,6 @@ UPInt GFxFontCompactor::computeGlyphHash(UInt pos) const
 }
 
 // Compares two compacted glyph ranges in paged byte arrays.
-// From src/ThirdParty_Scaleform/0x009D8230_FUN_009D8230.cpp
 // FUNCTION: 0x009D8230
 bool GFxFontCompactor::glyphsEqual(UInt pos1, const GFxFontCompactor *p2, UInt pos2) const
 {
@@ -255,7 +248,6 @@ bool GFxFontCompactor::glyphsEqual(UInt pos1, const GFxFontCompactor *p2, UInt p
 }
 
 // Writes three 16-bit font metric values into paged storage at FontStartPos.
-// From src/ThirdParty_Scaleform/0x009D82D0_FUN_009D82D0.cpp
 // FUNCTION: 0x009D82D0
 void GFxFontCompactor::SetFontMetrics(int ascent, int descent, int leading)
 {
@@ -274,7 +266,6 @@ void GFxFontCompactor::SetFontMetrics(int ascent, int descent, int leading)
 }
 
 // Hashes two bytes in reverse order and inserts into the U16 hash table.
-// From src/ThirdParty_Scaleform/0x009D83A0_FUN_009D83A0.cpp
 // FUNCTION: 0x009D83A0 std::ghash_set<unsigned short>::add
 
 // FUNCTION: 0x009D83D0 std::ghash_set<unsigned short>::find_index<unsigned short>
@@ -709,7 +700,6 @@ void GFxFontCompactor::AddKerningPair(UInt char1, UInt char2, int adjustment)
 }
 
 // Serializes the glyph info table and sorted kerning table at the end of a compacted font.
-// From src/ThirdParty_Scaleform/0x009DA220_FUN_009DA220.cpp
 // FUNCTION: 0x009DA220
 void GFxFontCompactor::EndFont()
 {

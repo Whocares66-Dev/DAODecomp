@@ -19,13 +19,9 @@
 #pragma pop_macro("min")
 #include "Physics/PhysicsTriggerReport.h"
 #include "Physics/IPhysicsTriggerReport.h"
-#include "Physics/PhysicsControllerCapsule.h"
+#include "Physics/PhysicsControllerHitReport.h"
 #include "Physics/TriggerEventObj.h"
 #include "Physics/NxConversions.h"
-namespace Graphics
-{
-class IMemoryFootprint;
-}
 
 // From src/Physics/0x00838DE0_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838CC0 Physics::IPhysicsTrigger::~IPhysicsTrigger
@@ -65,15 +61,15 @@ void Physics::PhysicsTriggerReport::SetHandler(IPhysicsTriggerReport *h)
 }
 
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
-void Physics::ControllerUserSlot::SetUserObject(Graphics::IMemoryFootprint *obj)
+void Physics::PhysicsControllerHitReport::SetUserObject(IControllerHitHandler *obj)
 {
-    userObject = obj;
+    handler = obj;
 }
 
 // folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
-Graphics::IMemoryFootprint *Physics::ControllerUserSlot::GetUserObject()
+Physics::IControllerHitHandler *Physics::PhysicsControllerHitReport::GetUserObject()
 {
-    return userObject;
+    return handler;
 }
 
 // FUNCTION: 0x00838DE0

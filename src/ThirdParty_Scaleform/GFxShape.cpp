@@ -30,10 +30,6 @@
 #include "gfx/GFxRenderConfig.h"
 #include "GFxPreprocessParams.h"
 #include "gfx/GFxConstShapeWithStyles.h"
-#include "gfx/GFxAction.h"
-#include "gfx/GFxObject.h"
-#include "gfx/GFxValue.h"
-#include "gfx/GFunctions.h"
 #include "gfx/GFxShapeWithStyles.h"
 
 extern "C" void _ReadWriteBarrier();
@@ -48,8 +44,6 @@ bool GFxFillStyle::IsClippedImageFill() const
     return Type == GFxFill_ClippedSmoothImage || Type == GFxFill_ClippedImage;
 }
 
-static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381);
-
 #ifdef GFX_SHAPE_MEM_TRACKING
 UInt GFx_MT_SwfGeomMem = 0;
 UInt GFx_MT_PathsCount = 0;
@@ -61,7 +55,6 @@ UInt GFx_MT_ShapesCount = 0;
 
 // FUNCTION: 0x009444F0 GMath2D::CalcPointOnQuadCurve
 
-// Returns the default maximum stroke extent (100.0f) for shapes without styles.
 // FUNCTION: 0x00944580
 const GFxFillStyle *GFxShapeBase::vf10_00944580(UInt *count) const
 {
@@ -135,7 +128,7 @@ bool FUN_00944630(float x1, float y1, float x2, float y2, float x3, float y3, fl
 // FUNCTION: 0x00944840
 static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg)
 {
-    const UByte *dataVar = (const UByte *)bufArg;
+    const UByte *dataVar = static_cast<const UByte *>(bufArg);
     UInt32 hashVar = seedArg;
     while (sizeArg)
     {
@@ -146,8 +139,8 @@ static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 
 }
 
 // FUNCTION: 0x00944860
-GFxPathAllocator::GFxPathAllocator(UInt ageSizeArg)
-    : pFirstPage(0), pLastPage(0), FreeBytes(0), DefaultPageSize((UInt16)ageSizeArg)
+GFxPathAllocator::GFxPathAllocator(UInt pageSizeArg)
+    : pFirstPage(0), pLastPage(0), FreeBytes(0), DefaultPageSize((UInt16)pageSizeArg)
 {
 }
 
@@ -169,19 +162,13 @@ UByte *GFxPathAllocator::AllocMemoryBlock(UInt32 sizeForCurrentPageArg, UInt32 s
     UInt freeBytesVar = FreeBytes;
     if (pLastPage == NULL || FreeBytes < sizeForCurrentPageArg)
     {
-        UInt ageSizeVar = DefaultPageSize;
-        Page *newPageVar;
-        if (sizeVar > ageSizeVar)
-        {
-            ageSizeVar = sizeVar;
-        }
-        freeBytesVar = ageSizeVar;
-        newPageVar = (Page *)GALLOC(sizeof(Page) + ageSizeVar);
+        freeBytesVar = sizeVar > DefaultPageSize ? sizeVar : DefaultPageSize;
+        Page *newPageVar = static_cast<Page *>(GALLOC(sizeof(Page) + freeBytesVar));
 #ifdef GFC_BUILD_DEBUG
-        memset(newPageVar, 0xba, sizeof(Page) + ageSizeVar);
+        memset(newPageVar, 0xba, sizeof(Page) + freeBytesVar);
 #endif
         newPageVar->pNext = NULL;
-        newPageVar->PageSize = ageSizeVar;
+        newPageVar->PageSize = freeBytesVar;
         if (pLastPage)
         {
             pLastPage->pNext = newPageVar;
@@ -256,18 +243,7 @@ static UByte *GFx_WriteUInt(UByte *pArg, UInt valueArg, UInt szArg)
     return dpVar;
 }
 
-static inline UInt GFx_BitsToUInt(SInt valueArg)
-{
-
-    return (valueArg == 0) ? 0 : (((UInt)GTL::gabs(valueArg)) << 1);
-}
-
-template <size_t alignSize, typename T> inline static T GFx_AlignedPtr(T ptr)
-{
-    return (T)(size_t(ptr + alignSize - 1) & (~(alignSize - 1)));
-}
-
-template <typename T> inline static T GFx_AlignedPtr(T ptr, size_t alignSize)
+template <typename T> static inline T GFx_AlignedPtr(T ptr, size_t alignSize)
 {
     return (T)(size_t(ptr + alignSize - 1) & (~(alignSize - 1)));
 }
@@ -599,24 +575,6 @@ void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *px, Float *py)
         *px *= pPathIter->Sfactor;
         *py *= pPathIter->Sfactor;
     }
-}
-
-static inline Float MinF(Float a, Float b)
-{
-    return a < b ? a : b;
-}
-
-static inline Float MaxF(Float a, Float b)
-{
-    return a > b ? a : b;
-}
-
-static __forceinline void IncludePoint(GRectF *bounds, Float x, Float y)
-{
-    bounds->Left = MinF(bounds->Left, x);
-    bounds->Top = MinF(bounds->Top, y);
-    bounds->Right = MaxF(bounds->Right, x);
-    bounds->Bottom = MaxF(bounds->Bottom, y);
 }
 
 static inline Float Extremum(Float start, Float control, Float end)
@@ -984,26 +942,6 @@ GFxShapeBase::~GFxShapeBase()
     ResetCache();
 }
 
-static __forceinline void SelectFill(const GFxShapeBase *self, const GCompoundShape *cs, int &result)
-{
-    const GCompoundShape::SPath &path = cs->GetPath(0);
-    int b = path.GetRightStyle();
-    int a = path.GetLeftStyle();
-    if ((a < 0) != (b < 0) && path.GetLineStyle() < 0)
-    {
-        if (a < 0)
-            a = b;
-        UInt fillStylesNum = 0;
-        const GFxFillStyle *pfillStyles = self->vf10_00944580(&fillStylesNum);
-        if (a < (int)fillStylesNum && !pfillStyles[a].IsClippedImageFill())
-        {
-            result = -1;
-            return;
-        }
-        result = a;
-    }
-}
-
 // Splits at an interior Y extremum before testing the two crossings.
 // FUNCTION: 0x00945FE0
 bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, float x, float y)
@@ -1045,7 +983,22 @@ int GFxShapeBase::SelectSingleTexturedFill(const GCompoundShape *cs) const
 {
     int result = -1;
     if ((Flags2C & Flags_StylesSupport) && cs->GetNumPaths() == 1)
-        SelectFill(this, cs, result);
+    {
+        const GCompoundShape::SPath &path = cs->GetPath(0);
+        const int right = path.GetRightStyle();
+        int fill = path.GetLeftStyle();
+        if ((fill < 0) != (right < 0) && path.GetLineStyle() < 0)
+        {
+            if (fill < 0)
+                fill = right;
+            UInt fillStylesNum = 0;
+            const GFxFillStyle *pfillStyles = vf10_00944580(&fillStylesNum);
+            if (fill < (int)fillStylesNum && !pfillStyles[fill].IsClippedImageFill())
+                result = -1;
+            else
+                result = fill;
+        }
+    }
     return result;
 }
 
@@ -1097,11 +1050,6 @@ static inline UInt SignedCoordinateBits(SInt value)
     return value == 0 ? 0 : (UInt(GTL::gabs(value)) << 1);
 }
 
-static __forceinline UByte GFx_BitCountSInt(SInt x, SInt y)
-{
-    return GBitsUtil::BitCount32(SignedCoordinateBits(x) | SignedCoordinateBits(y));
-}
-
 // FUNCTION: 0x00946330
 void GFxPathPacker::Pack(GFxPathAllocator *allocatorArg, GFxPathData::PathsInfo *pathsInfoArg)
 {
@@ -1130,7 +1078,7 @@ void GFxPathPacker::Pack(GFxPathAllocator *allocatorArg, GFxPathData::PathsInfo 
         bufVar[2] = (UByte)Fill1;
         bufVar[3] = (UByte)Line;
 
-        SInt16 *buf16Var = (SInt16 *)(GFx_AlignedPtr<2>(bufVar + 4));
+        SInt16 *buf16Var = (SInt16 *)GFx_AlignedPtr(bufVar + 4, 2);
 
         *buf16Var++ = (SInt16)Ax;
         *buf16Var++ = (SInt16)Ay;
@@ -1216,7 +1164,7 @@ void GFxPathPacker::Pack(GFxPathAllocator *allocatorArg, GFxPathData::PathsInfo 
         UInt bufIndexVar = 3 * athSizeFactorVar;
         if (edgesSizeFactorVar == 2)
         {
-            SInt16 *buf16Var = (SInt16 *)(GFx_AlignedPtr(alignedBufVar + bufIndexVar, edgesSizeFactorVar));
+            SInt16 *buf16Var = (SInt16 *)GFx_AlignedPtr(alignedBufVar + bufIndexVar, edgesSizeFactorVar);
             if (EdgesIndex >= 16)
                 *buf16Var++ = (SInt16)EdgesIndex;
 
@@ -1246,7 +1194,7 @@ void GFxPathPacker::Pack(GFxPathAllocator *allocatorArg, GFxPathData::PathsInfo 
         }
         else
         {
-            SInt32 *buf32Var = (SInt32 *)(GFx_AlignedPtr(alignedBufVar + bufIndexVar, edgesSizeFactorVar));
+            SInt32 *buf32Var = (SInt32 *)GFx_AlignedPtr(alignedBufVar + bufIndexVar, edgesSizeFactorVar);
             if (EdgesIndex >= 16)
                 *buf32Var++ = (SInt32)EdgesIndex;
 
@@ -1297,7 +1245,8 @@ void GFxPathPacker::SetMoveTo(SInt xArg, SInt yArg, UInt numBitsArg)
     if (numBitsArg > EdgesNumBits)
         EdgesNumBits = (UByte)numBitsArg;
     else if (numBitsArg == 0)
-        EdgesNumBits = GTL::gmax(GFx_BitCountSInt(xArg, yArg), EdgesNumBits);
+        EdgesNumBits =
+            GTL::gmax(GBitsUtil::BitCount32(SignedCoordinateBits(xArg) | SignedCoordinateBits(yArg)), EdgesNumBits);
 }
 
 // FUNCTION: 0x009469F0
@@ -1349,7 +1298,7 @@ GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator &athI
     {
         EdgesCount = ((flagsVar & GFxPathConsts::Path8EdgesCountMask) >> GFxPathConsts::Path8EdgesCountShift) + 1;
         CurEdgesInfo = (flagsVar & GFxPathConsts::Path8EdgeTypesMask) >> GFxPathConsts::Path8EdgeTypesShift;
-        pVertices16 = (const SInt16 *)(GFx_AlignedPtr<2>(pPath + 4));
+        pVertices16 = (const SInt16 *)GFx_AlignedPtr(pPath + 4, 2);
         MoveX = *pVertices16++;
         MoveY = *pVertices16++;
     }
@@ -1394,8 +1343,7 @@ GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator &athI
 }
 
 // FUNCTION: 0x00946C10
-inline __declspec(noinline) void GFxPathData::PathsIterator::GetStyles(UInt *fill0Arg, UInt *fill1Arg,
-                                                                       UInt *lineArg) const
+void GFxPathData::PathsIterator::GetStyles(UInt *fill0Arg, UInt *fill1Arg, UInt *lineArg) const
 {
     UByte flagsVar = *CurPathsPtr;
     if (flagsVar & GFxPathConsts::PathTypeMask ||
@@ -1410,14 +1358,14 @@ inline __declspec(noinline) void GFxPathData::PathsIterator::GetStyles(UInt *fil
     {
         if ((flagsVar & GFxPathConsts::PathSizeMask) == (2 << GFxPathConsts::PathSizeShift))
         {
-            const UInt16 *tr16Var = (const UInt16 *)GFx_AlignedPtr<2>(CurPathsPtr + 1);
+            const UInt16 *tr16Var = (const UInt16 *)GFx_AlignedPtr(CurPathsPtr + 1, 2);
             *fill0Arg = *tr16Var++;
             *fill1Arg = *tr16Var++;
             *lineArg = *tr16Var;
         }
         else
         {
-            const UInt32 *tr32Var = (const UInt32 *)GFx_AlignedPtr<4>(CurPathsPtr + 1);
+            const UInt32 *tr32Var = (const UInt32 *)GFx_AlignedPtr(CurPathsPtr + 1, 4);
             *fill0Arg = *tr32Var++;
             *fill1Arg = *tr32Var++;
             *lineArg = *tr32Var;
@@ -1452,7 +1400,7 @@ void GFxPathData::PathsIterator::SkipComplex()
     {
         edgesCountVar = ((flagsVar & GFxPathConsts::Path8EdgesCountMask) >> GFxPathConsts::Path8EdgesCountShift) + 1;
         curEdgesInfoVar = (flagsVar & GFxPathConsts::Path8EdgeTypesMask) >> GFxPathConsts::Path8EdgeTypesShift;
-        vertices16Var = (const SInt16 *)(GFx_AlignedPtr<2>(CurPathsPtr + 4));
+        vertices16Var = (const SInt16 *)GFx_AlignedPtr(CurPathsPtr + 4, 2);
 
         vertices16Var += 2;
     }
@@ -1540,14 +1488,12 @@ void GFxPathData::PathsIterator::SkipComplex()
     }
 }
 
-// === COMDATs from GPodVectorAdaptiveBounds.cpp ===
 // FUNCTION: 0x00946E50 GPodVectorAdaptiveBounds<GFxMeshSet*>::operator[]
 
 // FUNCTION: 0x00946FD0 std::garray_base<GFxLineStyle,std::garray<GFxLineStyle> >::reserve
 
 // FUNCTION: 0x00947070 GPodBVector<GPointType,8>::allocateBlock
 
-// === COMDATs from GFxLogBaseShape.cpp ===
 // FUNCTION: 0x009470E0 GFxLogBase<GFxStream>::LogParseShape
 
 // FUNCTION: 0x00947120 GFxPathData::PathsIterator::Skip
@@ -1620,6 +1566,7 @@ static __forceinline unsigned ReadPathNibble(GFxStreamContext &stream, unsigned 
     return value;
 }
 
+// Initializes a shape path reader and advances to the first record.
 // FUNCTION: 0x00947220
 GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
 {
@@ -1712,7 +1659,6 @@ GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
     }
 }
 
-// Initializes a shape path reader and advances to the first record.
 // FUNCTION: 0x009475D0
 void GFxSwfPathData::PathsIterator::SkipComplex()
 {
@@ -1750,9 +1696,10 @@ UInt GFxSwfPathData::EdgesIterator::GetEdgesCount() const
     return edges.CalcEdgesCount();
 }
 
-// FUNCTION: 0x009476B0
-template <>
-GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>::GFxVirtualPathIterator(const GFxShapeBase *pdef) : PathIter(pdef)
+// FUNCTION: 0x009476B0 GFxVirtualPathIterator<GFxShapeNoStyles,GFxPathData>::GFxVirtualPathIterator
+
+template <class ShapeDef, class PathData>
+GFxVirtualPathIterator<ShapeDef, PathData>::GFxVirtualPathIterator(const GFxShapeBase *pdef) : PathIter(pdef)
 {
     if (PathIter.IsFinished())
     {
@@ -1765,8 +1712,9 @@ GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>::GFxVirtualPathIterator(co
     EdgeIter.GetMoveXY(&State.Setup.MoveX, &State.Setup.MoveY);
 }
 
-// FUNCTION: 0x00947750
-template <> bool GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>::GetNext(StateInfo *pinfo)
+// FUNCTION: 0x00947750 GFxVirtualPathIterator<GFxShapeNoStyles,GFxPathData>::GetNext
+
+template <class ShapeDef, class PathData> bool GFxVirtualPathIterator<ShapeDef, PathData>::GetNext(StateInfo *pinfo)
 {
     *pinfo = State;
     switch (State.State)
@@ -1780,7 +1728,7 @@ template <> bool GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>::GetNext(
         }
         else
         {
-            GFxPathData::EdgesIterator::Edge edge;
+            typename PathData::EdgesIterator::Edge edge;
             EdgeIter.GetEdge(&edge);
             State.Edge.Cx = edge.Cx;
             State.State = StateInfo::St_Edge;
@@ -1800,7 +1748,7 @@ template <> bool GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>::GetNext(
             PathIter.Skip();
         State.State = StateInfo::St_Setup;
         PathIter.GetStyles(&State.Setup.Fill0, &State.Setup.Fill1, &State.Setup.Line);
-        EdgeIter = GFxPathData::EdgesIterator(PathIter);
+        EdgeIter = typename PathData::EdgesIterator(PathIter);
         EdgeIter.GetMoveXY(&State.Setup.MoveX, &State.Setup.MoveY);
         break;
     }
@@ -1970,13 +1918,12 @@ UInt32 GFxConstShapeNoStyles::ComputeGeometryHash() const
     return hash;
 }
 
+// Returns the default maximum stroke extent (100.0f) for shapes without styles.
 // FUNCTION: 0x00948960
 Float GFxShapeBase::vf15_00948960() const
 {
     return 100.0f;
 }
-
-// Returns the address of the shape's PathsInfo block (+0x3C).
 
 // FUNCTION: 0x00948970
 void GFxShapeBase::vf01_00948970(GRectF *__restrict out) const
@@ -2224,60 +2171,9 @@ bool GFxConstShapeCharacterDef::vf14_00948D20(const GFxConstShapeCharacterDef *o
     return shape.IsEqualGeometryImpl(const_cast<GFxConstShapeCharacterDef *>(other)->vf15_00818630());
 }
 
-// FUNCTION: 0x00948D40
-template <>
-GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>::GFxVirtualPathIterator(const GFxShapeBase *pdef)
-    : PathIter(pdef)
-{
-    if (PathIter.IsFinished())
-    {
-        State.State = (StateInfo::StateType)4;
-        return;
-    }
-    State.State = StateInfo::St_Setup;
-    PathIter.GetStyles(&State.Setup.Fill0, &State.Setup.Fill1, &State.Setup.Line);
-    EdgeIter = PathIter.GetEdgesIterator();
-    EdgeIter.GetMoveXY(&State.Setup.MoveX, &State.Setup.MoveY);
-}
+// FUNCTION: 0x00948D40 GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData>::GFxVirtualPathIterator
 
-// FUNCTION: 0x00948DF0
-template <> bool GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>::GetNext(StateInfo *pinfo)
-{
-    *pinfo = State;
-    switch (State.State)
-    {
-    case StateInfo::St_Setup:
-    case StateInfo::St_Edge:
-        if (EdgeIter.IsFinished())
-            State.State = StateInfo::St_NewShape;
-        else
-        {
-            GFxSwfPathData::EdgesIterator::Edge edge;
-            EdgeIter.GetEdge(&edge);
-            State.Edge.Cx = edge.Cx;
-            State.State = StateInfo::St_Edge;
-            State.Edge.Cy = edge.Cy;
-            State.Edge.Curve = edge.Curve;
-            State.Edge.Ax = edge.Ax;
-            State.Edge.Ay = edge.Ay;
-        }
-        break;
-    case StateInfo::St_NewShape:
-        if (PathIter.IsFinished())
-        {
-            State.State = (StateInfo::StateType)4;
-            break;
-        }
-        if (PathIter.IsNewShape())
-            PathIter.Skip();
-        State.State = StateInfo::St_Setup;
-        PathIter.GetStyles(&State.Setup.Fill0, &State.Setup.Fill1, &State.Setup.Line);
-        EdgeIter = GFxSwfPathData::EdgesIterator(PathIter);
-        EdgeIter.GetMoveXY(&State.Setup.MoveX, &State.Setup.MoveY);
-        break;
-    }
-    return pinfo->State != 4;
-}
+// FUNCTION: 0x00948DF0 GFxVirtualPathIterator<GFxConstShapeNoStyles,GFxSwfPathData>::GetNext
 
 // FUNCTION: 0x00946A50
 GFxSwfPathData::EdgesIterator::EdgesIterator(GFxSwfPathData::PathsIterator &athIterArg) : pPathIter(&athIterArg)
@@ -2285,44 +2181,6 @@ GFxSwfPathData::EdgesIterator::EdgesIterator(GFxSwfPathData::PathsIterator &athI
     EdgeIndex = 0;
     if (!(pPathIter->Record & PathsIterator::Rec_EdgeMask) && !pPathIter->IsFinished())
         pPathIter->ReadNextEdge();
-}
-
-static __forceinline void BoundPath(GRectF *bounds, GFxSwfPathData::PathsIterator &path)
-{
-    GFxSwfPathData::EdgesIterator::Edge edge;
-    GFxSwfPathData::EdgesIterator reader(path);
-
-    Float x, y;
-    reader.GetMoveXY(&x, &y);
-    IncludePoint(bounds, x, y);
-    while (!reader.IsFinished())
-    {
-        reader.GetEdge(&edge, false);
-        if (edge.Curve)
-        {
-            Float t = Extremum(x, edge.Cx, edge.Ax);
-            if (t > 0.0f && t < 1.0f)
-            {
-                Float curveX = Lerp(x, edge.Cx, t);
-                Float curveY = Lerp(y, edge.Cy, t);
-                curveX = Lerp(curveX, Lerp(edge.Cx, edge.Ax, t), t);
-                curveY = Lerp(curveY, Lerp(edge.Cy, edge.Ay, t), t);
-                IncludePoint(bounds, curveX, curveY);
-            }
-            t = Extremum(y, edge.Cy, edge.Ay);
-            if (t > 0.0f && t < 1.0f)
-            {
-                Float curveX = Lerp(x, edge.Cx, t);
-                Float curveY = Lerp(y, edge.Cy, t);
-                curveX = Lerp(curveX, Lerp(edge.Cx, edge.Ax, t), t);
-                curveY = Lerp(curveY, Lerp(edge.Cy, edge.Ay, t), t);
-                IncludePoint(bounds, curveX, curveY);
-            }
-        }
-        IncludePoint(bounds, edge.Ax, edge.Ay);
-        x = edge.Ax;
-        y = edge.Ay;
-    }
 }
 
 // FUNCTION: 0x00948F80
@@ -2338,11 +2196,45 @@ void GFxConstShapeNoStyles::ComputeBoundImpl(GRectF *out) const
         if (path.IsNewShape())
             path.ReadNextEdge();
         else
-            BoundPath(out, path);
+        {
+            GFxSwfPathData::EdgesIterator::Edge edge;
+            GFxSwfPathData::EdgesIterator reader(path);
+
+            Float x, y;
+            reader.GetMoveXY(&x, &y);
+            out->ExpandToPoint(x, y);
+            while (!reader.IsFinished())
+            {
+                reader.GetEdge(&edge, false);
+                if (edge.Curve)
+                {
+                    Float t = Extremum(x, edge.Cx, edge.Ax);
+                    if (t > 0.0f && t < 1.0f)
+                    {
+                        Float curveX = Lerp(x, edge.Cx, t);
+                        Float curveY = Lerp(y, edge.Cy, t);
+                        curveX = Lerp(curveX, Lerp(edge.Cx, edge.Ax, t), t);
+                        curveY = Lerp(curveY, Lerp(edge.Cy, edge.Ay, t), t);
+                        out->ExpandToPoint(curveX, curveY);
+                    }
+                    t = Extremum(y, edge.Cy, edge.Ay);
+                    if (t > 0.0f && t < 1.0f)
+                    {
+                        Float curveX = Lerp(x, edge.Cx, t);
+                        Float curveY = Lerp(y, edge.Cy, t);
+                        curveX = Lerp(curveX, Lerp(edge.Cx, edge.Ax, t), t);
+                        curveY = Lerp(curveY, Lerp(edge.Cy, edge.Ay, t), t);
+                        out->ExpandToPoint(curveX, curveY);
+                    }
+                }
+                out->ExpandToPoint(edge.Ax, edge.Ay);
+                x = edge.Ax;
+                y = edge.Ay;
+            }
+        }
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009494E0_GFx_ReadFillStyles.cpp
 // FUNCTION: 0x009494E0
 static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
 {
@@ -3206,8 +3098,6 @@ void GFxConstShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float toleranc
     MakeCompoundShapeImpl(cs, tolerance);
 }
 
-// Virtual slot 3 thunk of GFxConstShapeNoStyles forwarding to
-// GFxConstShapeNoStyles::PointTestLocal (0x0094C540).
 // FUNCTION: 0x0094C350
 void GFxConstShapeNoStyles::Read(GFxLoadProcess *load, GFxTagType tag, UInt size, bool withStyle,
                                  GFxPathAllocator *allocator)
@@ -3220,6 +3110,7 @@ GFxShapeNoStyles::GFxShapeNoStyles(UInt pageSize) : PathAllocator(pageSize), Pat
 {
 }
 
+// Returns the address of the shape's PathsInfo block (+0x3C).
 // FUNCTION: 0x0094C3B0
 inline const UByte *GFxShapeNoStyles::vf16() const
 {
@@ -3364,8 +3255,6 @@ inline bool GFxConstShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool tes
     return PointTestLocal(pt, testShape, pinst);
 }
 
-// Virtual slot 3 thunk of GFxShapeNoStyles forwarding to
-// GFxShapeNoStyles::DefPointTestLocal (0x0094C720).
 // FUNCTION: 0x0094CA90
 inline bool GFxShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
@@ -3454,41 +3343,21 @@ void GFxConstShapeWithStyles::Read(GFxLoadProcess *p, GFxTagType tagType, UInt l
     GFxFillStyleArray fillStyles;
     GFxLineStyleArray lineStyles;
     GFxConstShapeNoStyles::Read(p, tagType, lenInBytes, withStyle, &fillStyles, &lineStyles, NULL);
-    UInt i = 0;
     if (fillStyles.size())
     {
         FillStylesNum = (UInt)fillStyles.size();
-        pFillStyles = (GFxFillStyle *)GALLOC(FillStylesNum * sizeof(GFxFillStyle));
-        if (i < FillStylesNum)
-        {
-            GFxFillStyle *dst = pFillStyles;
-            SPInt delta = (SPInt)&fillStyles[0] - (SPInt)pFillStyles;
-            do
-            {
-                if (dst)
-                    ::new (dst) GFxFillStyle(*(GFxFillStyle *)((SPInt)dst + delta));
-                ++i;
-                ++dst;
-            } while (i < FillStylesNum);
-        }
+        pFillStyles = static_cast<GFxFillStyle *>(GALLOC(FillStylesNum * sizeof(GFxFillStyle)));
+        GFxFillStyle *dst = pFillStyles;
+        for (UInt i = 0; i < FillStylesNum; ++i)
+            ::new (dst + i) GFxFillStyle(fillStyles[i]);
     }
-    i = 0;
     if (lineStyles.size())
     {
         LineStylesNum = (UInt)lineStyles.size();
-        pLineStyles = (GFxLineStyle *)GALLOC(LineStylesNum * sizeof(GFxLineStyle));
-        if (i < LineStylesNum)
-        {
-            GFxLineStyle *dst = pLineStyles;
-            SPInt delta = (SPInt)&lineStyles[0] - (SPInt)pLineStyles;
-            do
-            {
-                if (dst)
-                    ::new (dst) GFxLineStyle(*(GFxLineStyle *)((SPInt)dst + delta));
-                ++i;
-                ++dst;
-            } while (i < LineStylesNum);
-        }
+        pLineStyles = static_cast<GFxLineStyle *>(GALLOC(LineStylesNum * sizeof(GFxLineStyle)));
+        GFxLineStyle *dst = pLineStyles;
+        for (UInt i = 0; i < LineStylesNum; ++i)
+            ::new (dst + i) GFxLineStyle(lineStyles[i]);
     }
 }
 

@@ -87,14 +87,6 @@ bool InputModes::AllowsInput(const int *input)
     return found;
 }
 
-typedef std::_Tree<std::_Tmap_traits<ECBase::ECString, InputModeGroup, std::less<ECBase::ECString>,
-                                     std::allocator<std::pair<const ECBase::ECString, InputModeGroup> >, false> >
-    GroupTree;
-
-template GroupTree::iterator GroupTree::find(const ECBase::ECString &);
-
-template InputModeGroup &std::map<ECBase::ECString, InputModeGroup>::operator[](const ECBase::ECString &);
-
 // From src/Input/0x0088F1D0_InputModeGroup_AllowsText.cpp
 // FUNCTION: 0x0088F1D0
 int InputModeGroup::AllowsText(const ECBase::ECString &text)

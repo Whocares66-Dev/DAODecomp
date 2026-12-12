@@ -58,6 +58,7 @@
 #include "Renderer/FBFloat32Resource.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "OnlineFeatures.h"
+#include "PRCGUIShared.h"
 #include "EC/WorldTimer.h"
 #include "C2DASource.h"
 #include "CRules.h"
@@ -1273,7 +1274,7 @@ extern ECBase::ECString g_partyPickerName;
 static __forceinline void ReplaceEffectResourceSuffix(ECBase::ECString &resource, const ECBase::ECString &suffix,
                                                       const ECBase::ECString &replacement)
 {
-    resource.ReplaceFirst(const_cast<ECBase::ECString *>(&suffix), const_cast<ECBase::ECString *>(&replacement), 0);
+    resource.ReplaceFirst(&suffix, &replacement, 0);
 }
 
 static __forceinline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)

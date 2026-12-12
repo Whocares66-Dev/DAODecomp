@@ -11,8 +11,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan.h"
 #include "Math/VectorUA4f.h"
-namespace Multithreading { class Task; }
-class Resource;
 
 #undef Yield
 #undef FindResource
@@ -29,28 +27,15 @@ extern unsigned int g_streamingThreadId;
 
 template __declspec(noinline) std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
 
-typedef Map<unsigned int, void *>::Tree MakerMap;
-
-typedef std::_Tree<std::_Tmap_traits<unsigned int, void *, MakerMap::key_compare, MakerMap::allocator_type, false> >
-    MakerTree;
-
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-extern ECBase::ECString g_emptyString;
 
 typedef ECResMan::RimMap::Base RimTable;
 
-typedef ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ECResMan::ResourceSource *> *>::Base SourceQueueTable;
+typedef Core::ListQueue<ECResMan::ResourceSource *> SourceList;
 
-typedef ECResMan::ResourceSource IndexedSource;
+typedef ECBase::ECHashMap<ECBase::ECString, SourceList *> SourceTypeMap;
 
-typedef Core::ListQueue<IndexedSource *> IndexedSourceList;
-
-typedef ECBase::ECHashMap<ECBase::ECString, IndexedSourceList *> SourceTypeMap;
-
-template __declspec(noinline) void std::list<IndexedSource *>::push_back(IndexedSource *const &);
+template __declspec(noinline) void std::list<ECResMan::ResourceSource *>::push_back(ECResMan::ResourceSource *const &);
 
 template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
 
@@ -62,7 +47,7 @@ __forceinline ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::ECHashMap
 {
 }
 
-template ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ECResMan::ResourceSource *> *>::~ECHashMap();
+template SourceTypeMap::~ECHashMap();
 template ECBase::ECHashMap<ECBase::ECString, unsigned int>::~ECHashMap();
 template ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~ECHashMap();
 template ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::~ECHashMap();
@@ -159,7 +144,7 @@ bool ECResMan::ResMan::ListNames(NameList *names, const ECBase::ECString &name, 
             {
                 if (!matchName || source->name == name)
                 {
-                    if (!hasFilter || (int)source->name.find(filter, 0) < 0)
+                    if (!hasFilter || static_cast<int>(source->name.find(filter, 0)) < 0)
                     {
                         result = source->ListNames(names, type, loaded, matchName);
                     }
@@ -225,7 +210,7 @@ void ECResMan::ResMan::LoadRimTextures()
             {
                 if (!s->closed && s->GetSortRank() == 2)
                 {
-                    ((RIMSource *)s)->LoadTextures();
+                    static_cast<RIMSource *>(s)->LoadTextures();
                 }
                 s = *sourceList.GetNext_0xC(&it);
             }
@@ -263,10 +248,6 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
 
 // FUNCTION: 0x004C5BF0 ECBase::ECHashMap<ECBase::ECString,ECResMan::RimEntry,ECBase::ECHashParams<ECBase::ECString> >::FindCursor
 
-template <> inline ECBase::ECList<void *>::ECList(CopyFallback, void *const &value) : defaultValue(value)
-{
-}
-
 // FUNCTION: 0x004C5C60
 template <> Core::ListQueue<void *>::ListQueue(void *fallback) : ECBase::ECList<void *>(CopyFallback(), fallback)
 {
@@ -275,22 +256,19 @@ template <> Core::ListQueue<void *>::ListQueue(void *fallback) : ECBase::ECList<
 // FUNCTION: 0x004C5C80
 Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, Multithreading::Task *arg3, bool wait)
 {
-    Multithreading::Task *loadArg = arg3;
     ECBase::ECList<ResourceSource *>::Cursor cursor;
     Resource *resource = 0;
     ECBase::ECString lowered;
     name.ToLowerAscii(lowered);
     if (Lock(0))
     {
-        typedef Core::ListQueue<ResourceSource *> SourceList;
-        typedef ECBase::ECHashMap<ECBase::ECString, SourceList *> TypeMap;
-        TypeMap::Cursor found = typeMap.FindCursor(lowered.Right(3));
+        SourceTypeMap::Cursor found = typeMap.FindCursor(lowered.Right(3));
         if (found.second)
         {
             // Preserve VC8's load order for the checked iterator's owner.
             const std::_Container_base *container =
-                static_cast<const volatile TypeMap::Base::iterator &>(found.first)._Mycont;
-            TypeMap::Base::iterator entry = found.first;
+                static_cast<const volatile SourceTypeMap::Iterator &>(found.first)._Mycont;
+            SourceTypeMap::Iterator entry = found.first;
             entry._Mycont = container;
             SourceList *sources = (*entry).second;
             ResourceSource *source = *sources->GetFirst(&cursor);
@@ -319,7 +297,7 @@ Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type,
             if (resource->source->Lock(false))
             {
                 if (resource->UpdateLoadState() == 0)
-                    resource->StartLoad(type, loadArg, wait);
+                    resource->StartLoad(type, arg3, wait);
                 resource->source->Unlock();
             }
         }
@@ -338,11 +316,10 @@ bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
         name.ToLowerAscii(lower);
         if (Lock(0) == true)
         {
-            ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ResourceSource *> *>::Cursor f =
-                typeMap.FindCursor(lower.Right(3));
+            SourceTypeMap::Cursor f = typeMap.FindCursor(lower.Right(3));
             if (f.second)
             {
-                Core::ListQueue<ResourceSource *> *list = f.first->second;
+                SourceList *list = f.first->second;
                 ResourceSource *node = *list->GetFirst(&it);
                 while (it.second && !found)
                 {
@@ -389,8 +366,7 @@ int ECResMan::ResMan::GetRimSize(ECBase::ECString *name, bool zeroIfMissing)
 {
     int result = zeroIfMissing ? 0 : -1;
     ECBase::ECString lower;
-    ECBase::ECString *s = name;
-    s->ToLowerAscii(lower);
+    name->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
         ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor pair = rimMap.FindCursor(lower);
@@ -406,8 +382,7 @@ int ECResMan::ResMan::GetRimSize(ECBase::ECString *name, bool zeroIfMissing)
 void ECResMan::ResMan::SetRimState(ECBase::ECString *name, int state)
 {
     ECBase::ECString lower;
-    ECBase::ECString *s = name;
-    s->ToLowerAscii(lower);
+    name->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
         ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor pair = rimMap.FindCursor(lower);
@@ -428,8 +403,7 @@ bool ECResMan::ResMan::IsRimRegistered(ECBase::ECString *name)
 {
     bool found = false;
     ECBase::ECString lower;
-    ECBase::ECString *s = name;
-    s->ToLowerAscii(lower);
+    name->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
         ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor pair = rimMap.FindCursor(lower);
@@ -449,11 +423,7 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
         unsigned count = source->list.InlineSize();
         for (unsigned i = 0; i < count; ++i)
         {
-            const ECBase::ECString *name = i < source->list.InlineSize()
-                                               ? (source->list.RawFirst() + i)
-                                               : &ECBase::ECDynArray<ResourceType>::s_default;
-            ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ResourceSource *> *>::Cursor r =
-                typeMap.FindCursor(*name);
+            SourceTypeMap::Cursor r = typeMap.FindCursor(source->list[i]);
             if (r.second)
             {
                 r.first->second->ListRemoveValue(&source);
@@ -590,15 +560,15 @@ ECBase::ECDynArray<ECBase::ECString> *ECResMan::ResMan::RescanDirectorySources(
         {
             sourcesOut = new ECBase::ECDynArray<ECBase::ECString>(0);
             ECBase::ECList<ResourceSource *>::Cursor it;
-            DirectorySource *src = (DirectorySource *)*sourceList.GetFirst(&it);
+            ResourceSource *src = *sourceList.GetFirst(&it);
             while (it.second)
             {
                 if (src->open && !src->closed && (src->GetSortRank() == 0 || src->GetSortRank() == 1) &&
                     names->Contains(src->name) == 1)
                 {
-                    src->Rescan();
+                    static_cast<DirectorySource *>(src)->Rescan();
                 }
-                src = (DirectorySource *)*sourceList.GetNext_0xC(&it);
+                src = *sourceList.GetNext_0xC(&it);
             }
             result = sourcesOut;
             sourcesOut = 0;
@@ -687,7 +657,8 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
         {
             const RimEntry &existing = cur.first->second;
             // NOTE: ComesBefore (0x004E6660) is inverted and means "sorts after".
-            if ((unsigned char)source->ComesBefore(existing.source) != 0 || existing.state == 2 || existing.state == 1)
+            if (static_cast<unsigned char>(source->ComesBefore(existing.source)) != 0 || existing.state == 2 ||
+                existing.state == 1)
             {
                 replace = false;
             }
@@ -708,8 +679,8 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
 }
 
 template <>
-inline __declspec(noinline) ECBase::ECList<IndexedSource *>::Cursor ECBase::ECList<IndexedSource *>::Insert(
-    IndexedSource *const &value, const Cursor &position)
+inline __declspec(noinline) ECBase::ECList<ECResMan::ResourceSource *>::Cursor ECBase::ECList<
+    ECResMan::ResourceSource *>::Insert(ECResMan::ResourceSource *const &value, const Cursor &position)
 {
     Cursor inserted;
     if (position.second)
@@ -725,9 +696,8 @@ inline __declspec(noinline) ECBase::ECList<IndexedSource *>::Cursor ECBase::ECLi
 }
 
 // FUNCTION: 0x004C7C50
-void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
+void ECResMan::ResMan::IndexSourceByType(ResourceSource *source)
 {
-    ResourceSource *const source = incoming;
     if (!source || !source->open)
         return;
     unsigned int count = source->list.InlineSize();
@@ -736,10 +706,10 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
         SourceTypeMap::Cursor found = typeMap.FindCursor(source->list[i]);
         if (found.second)
         {
-            SourceTypeMap::Base::iterator entry = found.first;
-            IndexedSourceList *sources = entry->second;
-            IndexedSourceList::Cursor position;
-            IndexedSourceList::Cursor cursor;
+            SourceTypeMap::Iterator entry = found.first;
+            SourceList *sources = entry->second;
+            SourceList::Cursor position;
+            SourceList::Cursor cursor;
             ResourceSource **first = sources->GetFirst(&cursor);
             bool valid = cursor.second;
             ResourceSource *current = *first;
@@ -763,14 +733,14 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
                 current = *next;
             }
             if (position.second)
-                sources->Insert(incoming, position);
+                sources->Insert(source, position);
             else
-                sources->push_back(incoming);
+                sources->push_back(source);
         }
         else
         {
-            IndexedSourceList *sources = new IndexedSourceList(0);
-            sources->push_back(incoming);
+            SourceList *sources = new SourceList(0);
+            sources->push_back(source);
             typeMap[source->list[i]] = sources;
         }
     nextType:
@@ -837,7 +807,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                             goto done;
                         }
                         // ComesBefore (0x004E6660) means "sorts after": insert `source` before `cur`.
-                        if ((char)cur->ComesBefore(source))
+                        if (static_cast<char>(cur->ComesBefore(source)))
                         {
                             insertAt.first = pr.first;
                             insertAt.second = pr.second;
@@ -1036,8 +1006,9 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
             }
             if (source && source->open && state != 2 && source->GetReferenceCount() == 1)
             {
-                ((RIMSource *)source)->word114 = c;
-                ((RIMSource *)source)->word118 = d;
+                RIMSource *rim = static_cast<RIMSource *>(source);
+                rim->word114 = c;
+                rim->word118 = d;
                 if (async && g_streamingThreadId != -1 && Multithreading::GetCurrentThreadId() != g_streamingThreadId)
                 {
                     RIMLoadTask *task = new RIMLoadTask(source, a, b);

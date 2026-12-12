@@ -12,8 +12,6 @@
 
 using namespace Pathfinding;
 
-void __cdecl _invalid_parameter_noinfo();
-
 struct CellCoordinates
 {
     int row, column;
@@ -33,6 +31,7 @@ static inline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
 }
 
 typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
+typedef std::pair<unsigned short, unsigned short> EdgeRef;
 
 template __declspec(noinline) void std::vector<int>::resize(unsigned);
 
@@ -265,10 +264,9 @@ int MapAbstractionBuilder::LabelBlockRegions(int blockColumn, int blockRow)
 // FUNCTION: 0x00A4EBD0
 int MapAbstractionBuilder::ParentEntrance(void *offsets, std::vector<unsigned char> *bytes, unsigned int block, int k)
 {
-    std::vector<Block> *o = (std::vector<Block> *)offsets;
-    unsigned int idx = (unsigned int)(*o)[block].offset - k - 1;
-    std::vector<unsigned char> *b = bytes;
-    return (*b)[idx];
+    std::vector<Block> &table = *static_cast<std::vector<Block> *>(offsets);
+    unsigned int idx = table[block].offset - k - 1;
+    return (*bytes)[idx];
 }
 
 // FUNCTION: 0x00A4EC30
@@ -281,15 +279,14 @@ void MapAbstractionBuilder::WriteByte(unsigned int index, unsigned char value, s
 void MapAbstractionBuilder::SetParentEntrance(const std::vector<Block> &offsets, std::vector<unsigned char> *bytes,
                                               unsigned int block, int k, int unused, int value)
 {
-    MapAbstractionBuilder *self = this;
     unsigned int idx = offsets[block].offset - k - 1;
-    self->WriteByte(idx, value, bytes);
+    WriteByte(idx, value, bytes);
 }
 
 // FUNCTION: 0x00A4EFB0
 void MapAbstractionBuilder::EncodeFirstLevel(void *blockTable, std::vector<unsigned char> *bytes)
 {
-    std::vector<Block> *table = (std::vector<Block> *)blockTable;
+    std::vector<Block> *table = static_cast<std::vector<Block> *>(blockTable);
     std::vector<unsigned char> *data = bytes;
     table->erase(table->begin(), table->end());
     VectorStorage<unsigned char> &raw = Storage(*data);
@@ -355,12 +352,11 @@ int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction *abstraction, 
 
     (*set)[block] |= 1u << entrance;
     int count = 1;
-    typedef std::pair<unsigned short, unsigned short> Entrance;
-    std::vector<Entrance> neighbours;
+    std::vector<EdgeRef> neighbours;
     abstraction->Neighbours(block, entrance, &neighbours);
     for (unsigned int i = 0; i < neighbours.size(); ++i)
     {
-        const Entrance &next = neighbours[i];
+        const EdgeRef &next = neighbours[i];
         count += CountConnectedEntrances(abstraction, neighbours[i].first, next.second, set);
     }
     return count;
@@ -468,18 +464,14 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
             totalRow += row;
             ++entranceCount;
 
-            std::vector<unsigned> neighbours;
-            map->Neighbours(block, entrance,
-                            reinterpret_cast<std::vector<std::pair<unsigned short, unsigned short> > *>(&neighbours));
+            std::vector<EdgeRef> neighbours;
+            map->Neighbours(block, entrance, &neighbours);
             for (unsigned j = 0; j < neighbours.size(); ++j)
             {
-                if (ParentBlock((unsigned short)neighbours[j]) == superBlock)
+                if (ParentBlock(neighbours[j].first) == superBlock)
                     continue;
-                const unsigned &destEntrance = neighbours[j];
-                const unsigned &destBlock = neighbours[j];
-                const unsigned &dest = neighbours[j];
-                edgeCount += AddEdgeByte(bytes, start, edgeCount, superBlock, index, ParentBlock((unsigned short)dest),
-                                         ParentEntrance(offsets, bytes, (unsigned short)destBlock, destEntrance >> 16));
+                edgeCount += AddEdgeByte(bytes, start, edgeCount, superBlock, index, ParentBlock(neighbours[j].first),
+                                         ParentEntrance(offsets, bytes, neighbours[j].first, neighbours[j].second));
             }
         }
     }
@@ -666,47 +658,14 @@ void MapAbstractionBuilder::ConnectBlockToNeighbours(int col, int row)
         ConnectBlockCorner(blocksX * row + col, blocksX * (row + 1) + col + 1, 5);
 }
 
-// From src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp
-void __cdecl operator delete(void *) throw();
-
-namespace Pathfinding
-{
-typedef std::pair<unsigned short, unsigned short> EdgeRef;
-
-typedef std::vector<Block> EntryVec;
-
-} // namespace Pathfinding
-
 template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> &v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v.size();
     __pragma(inline_depth()) return n;
 }
 
-namespace Pathfinding
-{
-template <class T> inline unsigned int ArraySize(const std::vector<T> &v)
-{
-    return Storage(v).first == 0 ? 0 : (unsigned int)(Storage(v).last - Storage(v).first);
-}
-
-template <class T> inline T &ArrayAt(std::vector<T> &v, unsigned int i)
-{
-    if (!(i < ArraySize(v)))
-        _invalid_parameter_noinfo();
-    return Storage(v).first[i];
-}
-
-template <class T> inline void ArrayPop(std::vector<T> &v)
-{
-    if (ArraySize(v) != 0)
-        --Storage(v).last;
-}
-
-} // namespace Pathfinding
-
 // FUNCTION: 0x00A50FC0
-void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, EntryVec *table,
+void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, std::vector<Block> *table,
                                             std::vector<unsigned char> *bytes, std::vector<EdgeRef> *entrances)
 {
     std::vector<int> counts;
@@ -715,42 +674,41 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, EntryVe
     for (unsigned i = 0; i < (__pragma(inline_depth(0)) entrances->size()); ++i)
     {
         __pragma(inline_depth()) EdgeRef seed;
-        seed.first = ArrayAt(*entrances, i).first;
-        seed.second = ArrayAt(*entrances, i).second;
+        seed.first = (*entrances)[i].first;
+        seed.second = (*entrances)[i].second;
         pending.push_back(seed);
 
-        while (!(ArraySize(pending) == 0))
+        while (!pending.empty())
         {
             int parent = ParentEntrance(table, bytes, pending.back().first, pending.back().second);
-            unsigned block = ParentBlock(pending.back().first);
+            int block = ParentBlock(pending.back().first);
             if (parent != 255)
             {
-                ArrayPop(pending);
+                pending.pop_back();
                 continue;
             }
 
-            if ((int)block >= (Storage(counts).first == 0 ? 0 : Storage(counts).last - Storage(counts).first))
+            if (block >= static_cast<int>(counts.size()))
                 counts.resize(block + 1, 0);
             ++counts[block];
             component.push_back(pending.back());
-            ArrayPop(pending);
+            pending.pop_back();
 
-            while (!(ArraySize(component) == 0))
+            while (!component.empty())
             {
                 std::vector<EdgeRef> neighbours;
                 SetParentEntrance(*table, bytes, component.back().first, component.back().second, block,
                                   counts[block] - 1);
                 abstraction->Neighbours(component.back().first, component.back().second, &neighbours);
-                ArrayPop(component);
+                component.pop_back();
                 for (unsigned j = 0; j < CallVectorSize(neighbours); ++j)
                 {
-                    if (ParentEntrance(table, bytes, ArrayAt(neighbours, j).first, ArrayAt(neighbours, j).second) !=
-                        255)
+                    if (ParentEntrance(table, bytes, neighbours[j].first, neighbours[j].second) != 255)
                         continue;
-                    if ((unsigned)ParentBlock(ArrayAt(neighbours, j).first) == block)
-                        component.push_back(ArrayAt(neighbours, j));
+                    if (ParentBlock(neighbours[j].first) == block)
+                        component.push_back(neighbours[j]);
                     else
-                        pending.push_back(ArrayAt(neighbours, j));
+                        pending.push_back(neighbours[j]);
                 }
             }
         }

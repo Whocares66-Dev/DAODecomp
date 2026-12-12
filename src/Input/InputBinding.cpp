@@ -11,10 +11,10 @@
 
 extern Input *g_input;
 
-// The executable calls this instantiation out of line.
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
+// InputMapper.cpp emits the out-of-line list and cursor operations.
+extern template void std::list<unsigned int>::push_back(const unsigned int &);
 
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+extern template __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
 static inline unsigned int &CurrentBindingIndex(Input::BindingList *list,
                                                 const Input::BindingList::Cursor *__restrict cursor)
@@ -91,17 +91,8 @@ void Input::Bind(int *key, const InputWord *input)
 }
 
 // FUNCTION: 0x008918E0 ECBase::ECDynArray<InputBinding>::ECDynArray
-template ECBase::ECDynArray<InputBinding>::ECDynArray(unsigned int);
-
-typedef ECBase::ECHashMap<int, Input::BindingList>::Base InputBindingMap;
-
-typedef stdext::_Hmap_traits<int, Input::BindingList, InputBindingMap::key_compare, InputBindingMap::allocator_type,
-                             false>
-    InputBindingMapTraits;
 
 // FUNCTION: 0x008919E0 stdext::_Hash<ListQueue>::_Hash
-template stdext::_Hash<InputBindingMapTraits>::_Hash(const InputBindingMap::key_compare &,
-                                                     const InputBindingMap::allocator_type &);
 
 // FUNCTION: 0x00891B40
 template <>

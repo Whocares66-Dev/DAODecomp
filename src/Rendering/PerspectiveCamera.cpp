@@ -251,8 +251,8 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
 
     Vector3 &fwd = n;
     GetForward(&fwd.x);
-    __declspec(align(16)) Vector3 unusedN;
-    Vector3::Normalized(&unusedN, &fwd);
+    __declspec(align(16)) Vector3 farNormal;
+    Vector3::Normalized(&farNormal, &fwd);
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
@@ -270,12 +270,12 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
     off.y = normalY;
     const float normalZ = -fwd.z;
     off.z = normalZ;
-    unusedN.x = normalX;
-    unusedN.y = normalY;
-    unusedN.z = normalZ;
+    farNormal.x = normalX;
+    farNormal.y = normalY;
+    farNormal.z = normalZ;
     d = ((const volatile Math::Vector4f &)off).x * pos.x + ((const volatile Math::Vector4f &)off).y * pos.y +
         ((const volatile Math::Vector4f &)off).z * pos.z;
-    planes[5].SetFromNormalDistance(&unusedN, -d, true);
+    planes[5].SetFromNormalDistance(&farNormal, -d, true);
 }
 
 // FUNCTION: 0x00A262D0
@@ -296,21 +296,18 @@ void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vecto
     float farD = (farDistance != 0.0f) ? farDistance : 0.1f;
     float hf = (float)(fieldOfView * 0.5);
     float tn = (float)tan((double)hf);
-    float halfHeight;
-    (volatile float &)halfHeight = nearD * tn;
-    float nh = halfHeight;
-    float nw = nh * aspectRatio * aspect;
+    float halfHeight = nearD * tn;
+    float nw = halfHeight * aspectRatio * aspect;
 
     nearPoint->x = nw * fx;
-    nearPoint->y = nh * fy;
+    nearPoint->y = halfHeight * fy;
     nearPoint->z = -nearD;
     hf = (float)(fieldOfView * 0.5);
     float tf = (float)tan((double)hf);
-    (volatile float &)halfHeight = farD * tf;
-    float fh = halfHeight;
-    float fw = fh * aspectRatio * aspect;
+    halfHeight = farD * tf;
+    float fw = halfHeight * aspectRatio * aspect;
     farPoint->x = fw * fx;
-    farPoint->y = fh * fy;
+    farPoint->y = halfHeight * fy;
     farPoint->z = -farD;
 
     Math::Vector4f in;

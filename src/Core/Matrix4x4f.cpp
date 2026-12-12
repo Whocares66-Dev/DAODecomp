@@ -37,24 +37,27 @@ void SwapMatrix4x4fArray(void *data, int count)
         do
         {
             SwapMatrix4x4f(p);
-            p = p + 0x40;
+            p += sizeof(Math::Matrix4x4f);
             --count;
         } while (count != 0);
     }
 }
 } // namespace Gff4
 
+// The source at 0x00AF0DF8 is only 8-byte aligned. The float-array
+// assignment copies it without requiring an aligned matrix load.
+static inline Math::Matrix4x4f ZeroMatrix()
+{
+    Math::Matrix4x4f result;
+    result = g_zeroMatrix4x4;
+    return result;
+}
+
 // FUNCTION: 0x004D33C0
 Math::Matrix4x4f *Math::Matrix4x4f::GetZero(void)
 {
-    __declspec(align(16)) static float s_zero[16];
-    static int s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        *(Matrix4x4f *)s_zero = g_zeroMatrix4x4;
-    }
-    return reinterpret_cast<Matrix4x4f *>(&s_zero);
+    static Matrix4x4f s_zero = ZeroMatrix();
+    return &s_zero;
 }
 
 // FUNCTION: 0x004D33F0
@@ -194,12 +197,12 @@ Math::Matrix4x4f *Math::Matrix4x4f::InverseRigid(Matrix4x4f *out)
     Transpose(out);
     Matrix4x4f *m = out;
     Vector4f p;
-    p.v = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out->m));
-    out->m[3] = p.x + p.y + p.z + p.w;
-    p.v = _mm_mul_ps(t.v, _mm_load_ps(out->m + 4));
-    out->m[7] = p.x + p.y + p.z + p.w;
-    p.v = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out->m + 8));
-    out->m[11] = p.x + p.y + p.z + p.w;
+    p.v = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(&out->row0.x));
+    out->row0.w = p.x + p.y + p.z + p.w;
+    p.v = _mm_mul_ps(t.v, _mm_load_ps(&out->row1.x));
+    out->row1.w = p.x + p.y + p.z + p.w;
+    p.v = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(&out->row2.x));
+    out->row2.w = p.x + p.y + p.z + p.w;
     m->row3.x = 0.0f;
     m->row3.y = 0.0f;
     m->row3.z = 0.0f;

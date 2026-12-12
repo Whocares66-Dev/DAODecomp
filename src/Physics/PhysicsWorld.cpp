@@ -169,9 +169,6 @@ Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(bool flag)
     return scene;
 }
 
-// Folded with ECBase::ECDynArray<Physics::PhysicsActor *>::DeleteAll (0x0081EEB0).
-template void ECBase::ECDynArray<Physics::PhysicsScene *>::DeleteAll(bool);
-
 namespace
 {
 float DAT_00c39aec = std::numeric_limits<float>::infinity();

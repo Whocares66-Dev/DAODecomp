@@ -413,7 +413,6 @@ void GameModeDialog::PlaceDialogueCamera()
     // The camera snaps: no blend time, default easing, no look-at focus point.
     float seconds = 0.0f;
     int easeKind = 0;
-    __m128 *focus = 0;
     if (speakerId == -1 || !cameraRig)
         return;
     CCObject *obj = g_clientExoApp->GetObjectById(speakerId);
@@ -485,7 +484,7 @@ void GameModeDialog::PlaceDialogueCamera()
     static float s_nudgeScale = DialogueNudgeScale();
     look.x += planar.x * s_nudgeScale + planar.y * 0.034899496f;
     look.y += planar.y * s_nudgeScale - planar.x * 0.034899496f;
-    cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look.v, focus);
+    cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look.v, 0);
 }
 
 // FUNCTION: 0x0068D810

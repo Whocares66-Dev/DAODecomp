@@ -47,7 +47,8 @@ void Renderer::ICameraInternal::SetViewport(int x, int y, int width, int height)
 // FUNCTION: 0x00465600
 void Renderer::ICameraInternal::ApplyViewport()
 {
-    FrameBufferEffects::OnResize(viewport->GetLeft(), viewport->GetTop(), viewport->GetWidth(), viewport->GetHeight(), 0);
+    FrameBufferEffects::OnResize(viewport->GetLeft(), viewport->GetTop(), viewport->GetWidth(), viewport->GetHeight(),
+                                 0);
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     mgr->GetCurrentDriver()->ApplyViewport(viewport);
 }
@@ -190,12 +191,11 @@ void Renderer::ICameraInternal::SetPositionOrientation(float *position, float *r
 // FUNCTION: 0x00465960
 void Renderer::ICameraInternal::SetViewMatrix(float *matrix)
 {
-    __m128 *src = (__m128 *)matrix;
     Math::Matrix4x4f *v = &view;
-    v->row[0] = src[0];
-    v->row[1] = src[1];
-    v->row[2] = src[2];
-    v->row[3] = src[3];
+    v->row[0] = _mm_load_ps(matrix);
+    v->row[1] = _mm_load_ps(matrix + 4);
+    v->row[2] = _mm_load_ps(matrix + 8);
+    v->row[3] = _mm_load_ps(matrix + 12);
     Math::Matrix4x4f inv;
     __m128 *r = v->InverseRigid(&inv)->row;
     Math::Matrix4x4f *c = &cameraToWorld;

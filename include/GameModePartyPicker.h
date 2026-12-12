@@ -8,7 +8,7 @@
 #include "GameMode.h"
 #include "Quaternion.h"
 #include "Math/Vector3.h"
-#include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
 #include <stddef.h>
 #include <vector>
 namespace Graphics
@@ -100,7 +100,7 @@ class GameModePartyPicker : public GameMode
     bool showing;                           // +0xA0
     bool leaving;                           // +0xA1
     short chosenCount;                      // +0xA2 structs.csv
-    Vector3f savedCameraPosition;           // +0xB0 (Enter stores 16 bytes, the copy constructor copies xyz)
+    Math::Vector4f savedCameraPosition;     // +0xB0 (Enter stores 16 bytes, the copy constructor copies xyz)
     Quaternion savedCameraOrientation;      // +0xC0
     float savedCameraFov;                   // +0xD0
     float phaseTimer;                       // +0xD4

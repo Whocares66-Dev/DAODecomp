@@ -237,7 +237,7 @@ CResIFO::CResIFO(const ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
 }
 
 // FUNCTION: 0x005FE3E0
-void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, __m128 *source)
+void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, const __m128 *source)
 {
     *(__m128 *)(data + offset) = *source;
 }

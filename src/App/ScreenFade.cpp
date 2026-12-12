@@ -9,16 +9,6 @@
 #include "Math/VectorUA4f.h"
 #include "ECBase/ECDynArray.h"
 
-namespace Renderer
-{
-class FrameBufferEffect;
-}
-
-namespace Renderer
-{
-class FrameBufferResource;
-}
-
 #undef FindResource
 template __declspec(noinline) bool std::vector<Renderer::FrameBufferEffect *>::empty() const;
 
@@ -182,7 +172,7 @@ void ScreenFade::CreateEffects()
     if (colorFadeEffect == 0)
     {
         ECBase::ECDynArray<Renderer::FrameBufferEffect *> effects(0);
-        Renderer::LoadFrameBufferEffects(static_cast<const ECBase::ECString &>(L"da_colorfade"), &effects);
+        Renderer::LoadFrameBufferEffects(L"da_colorfade", &effects);
         if (!effects.empty())
         {
             colorFadeEffect = effects[0];
@@ -231,7 +221,7 @@ void ScreenFade::CreateEffects()
     if (blurEffect == 0)
     {
         ECBase::ECDynArray<Renderer::FrameBufferEffect *> blurEffects(0);
-        Renderer::LoadFrameBufferEffects(static_cast<const ECBase::ECString &>(L"da_blurdesaturate"), &blurEffects);
+        Renderer::LoadFrameBufferEffects(L"da_blurdesaturate", &blurEffects);
         if (!blurEffects.empty())
         {
             blurEffect = blurEffects[0];

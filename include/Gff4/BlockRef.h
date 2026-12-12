@@ -18,6 +18,7 @@
 #include "Gff4/TypeWord.h"
 namespace Math { class Vector4f; }
 
+struct Vector3f;
 class Quaternion;
 class LocString;
 namespace ECBase
@@ -175,7 +176,7 @@ class BlockRef
     void SetListElementFloat(unsigned int index, const float &value); // 0x00A5A890
     float GetListElementFloat(unsigned int index);               // 0x00A5B2D0
     void SetListElementVector3(unsigned int index,
-                               const float *vec3);               // 0x00799C30
+                               const Vector3f *vec3);                               // 0x00799C30
     Math::Vector4f *GetListElementVector3(Math::Vector4f *out, unsigned int index); // 0x0079A770
     void SetListElementVector4(unsigned int index,
                                const float *vec4);            // 0x00A5A960

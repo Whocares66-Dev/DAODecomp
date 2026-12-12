@@ -481,12 +481,9 @@ Math::Vector4f *CameraControllerExplore::GetPivotOffset(Math::Vector4f *out)
 // FUNCTION: 0x0076F6E0
 bool CameraControllerExplore::IsCameraAboveRoofCutoff()
 {
-    union {
-        __declspec(align(16)) float f[4];
-        __m128 v;
-    } diff;
+    Math::Vector4f diff;
     diff.v = _mm_sub_ps(rig->finalPosition.v, focus.v);
-    return diff.f[2] > roofCutoffHeight;
+    return diff.z > roofCutoffHeight;
 }
 
 // From src/Camera/0x0076F720_Camera_GetCurrentAreaChunkManager.cpp
@@ -1389,16 +1386,6 @@ void CameraControllerExplore::Update(float dt)
     UpdateCollisionMode();
     ReleaseBlockedTactical();
     UpdateUsageStats(dt);
-}
-
-// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void CameraControllerBase::vf28(ObjectId, const Math::Vector4f *)
-{
-}
-
-bool CameraControllerBase::vf40()
-{
-    return true;
 }
 
 float CameraControllerExplore::s_sidewaysFocusFactor;

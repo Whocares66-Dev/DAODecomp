@@ -18,22 +18,10 @@ Messages::ClassInfo GUI::GUICredits::s_classInfo = {-1, 0};
 extern CClientOptions *g_ClientOptions;
 extern const unsigned int DAT_00AF046C;
 
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::
-    Attribute(const SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                         SmartData::ObserverNotification> &);
-template <>
-SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::
-    Attribute(const SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                         SmartData::ObserverNotification> &);
+extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
+extern template SmartData::Attribute<ECBase::ECString>::Attribute(const SmartData::Attribute<ECBase::ECString> &);
+extern template SmartData::Attribute<unsigned int>::~Attribute();
+extern template SmartData::Attribute<unsigned int>::Attribute(const SmartData::Attribute<unsigned int> &);
 
 // FUNCTION: 0x0071F620
 void GUI::GUICredits::Close()

@@ -20,18 +20,6 @@ inline float InverseRoot(float value)
 
 } // namespace
 
-namespace Animation
-{
-extern const int g_rotationOrder[4][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {1, 2, 0, 3}, {1, 2, 3}};
-
-void __cdecl DecodeRotation32(unsigned int packed, float *out);
-
-void __cdecl DecodeRotation48(unsigned short *packed, float *out);
-
-void __cdecl DecodeRotation64(unsigned __int64 packed, float *out);
-
-} // namespace Animation
-
 // FUNCTION: 0x00810E30
 void GraphicsStructures::ExportValue::AccumulateWeightedFloat(float *accum, float *value, float *totalWeight,
                                                               float weight)
@@ -133,8 +121,8 @@ void GraphicsStructures::ExportValue::AccumulateWeightedRotation(Quaternion *acc
     Quaternion buf;
     float d = *totalWeight;
     _mm_store_ss(&buf.x, _mm_rcp_ss(_mm_load_ss(&d)));
-    buf.x = (float)((2.0 - d * buf.x) * buf.x);
-    float y = (float)(buf.x * (2.0 - buf.x * d));
+    buf.x = static_cast<float>((2.0 - d * buf.x) * buf.x);
+    float y = static_cast<float>(buf.x * (2.0 - buf.x * d));
     float t = weight * y;
     *accum = *Quaternion::Slerp(&buf, accum, quat, t);
 }
@@ -179,8 +167,13 @@ float Animation::KeyTrack::SampleFloatTrack(unsigned int time, unsigned short *c
     return (1.0f - blend) * key0 + key1 * blend;
 }
 
+namespace Animation
+{
+// The low bits identify the omitted quaternion component. Its reconstructed value is at index zero.
+extern const int g_rotationOrder[4][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {1, 2, 0, 3}, {1, 2, 3, 0}};
+
 // FUNCTION: 0x00811370
-void __cdecl Animation::DecodeRotation32(unsigned int packed, float *out)
+void __cdecl DecodeRotation32(unsigned int packed, Quaternion &out)
 {
     static unsigned int s_guard;
     static float s_max;
@@ -192,51 +185,49 @@ void __cdecl Animation::DecodeRotation32(unsigned int packed, float *out)
     if ((g & 1) == 0)
     {
         s_max = s_componentRange;
-        g = g | 1;
+        g |= 1;
         s_guard = g;
     }
     if ((g & 2) == 0)
     {
-        g = g | 2;
+        g |= 2;
         s_guard = g;
-        s_scale = (float)(2.0 / (sqrt(2.0) * s_max));
+        s_scale = static_cast<float>(2.0 / (sqrt(2.0) * s_max));
     }
     if ((g & 4) == 0)
     {
         s_guard = g | 4;
-        s_center = (float)(s_max * 0.5);
+        s_center = static_cast<float>(s_max * 0.5);
     }
 
-    unsigned int idx = packed & 3;
-    float l[4];
-    l[1] = s_scale * ((float)(packed >> 22) - s_center);
-    l[2] = ((float)((packed >> 12) & 0x3ff) - s_center) * s_scale;
-    l[3] = ((float)((packed >> 2) & 0x3ff) - s_center) * s_scale;
-    float v = 1.0f - (l[2] * l[2] + l[1] * l[1] + l[3] * l[3]);
-    l[0] = v <= 0.0f ? 0.0f : v * InverseRoot(v);
+    const unsigned index = packed & 3;
+    float component[4];
+    component[1] = s_scale * ((packed >> 22) - s_center);
+    component[2] = (((packed >> 12) & 0x3ff) - s_center) * s_scale;
+    component[3] = (((packed >> 2) & 0x3ff) - s_center) * s_scale;
+    float v = 1.0f - (component[2] * component[2] + component[1] * component[1] + component[3] * component[3]);
+    component[0] = v <= 0.0f ? 0.0f : v * InverseRoot(v);
 
-    out[0] = l[::Animation::g_rotationOrder[idx][0]];
-    out[1] = l[::Animation::g_rotationOrder[idx][1]];
-    out[2] = l[::Animation::g_rotationOrder[idx][2]];
-    out[3] = l[::Animation::g_rotationOrder[idx][3]];
+    out.x = component[g_rotationOrder[index][0]];
+    out.y = component[g_rotationOrder[index][1]];
+    out.z = component[g_rotationOrder[index][2]];
+    out.w = component[g_rotationOrder[index][3]];
 }
 
 // FUNCTION: 0x00811500
-void Animation::DecodeRotation48(unsigned short *packed, float *out)
+void DecodeRotation48(const unsigned short *packed, Quaternion &out)
 {
     static unsigned s_guard;
     static float s_scale;
     static float s_center;
     static const float s_componentCenter = 32767.5f;
 
-    unsigned short *src = packed;
-    float *dst = out;
     unsigned flags = s_guard;
     if ((flags & 1) == 0)
     {
         flags |= 1;
         s_guard = flags;
-        s_scale = (float)(2.0 / (sqrt(2.0) * 65535.0));
+        s_scale = static_cast<float>(2.0 / (sqrt(2.0) * 65535.0));
     }
     if ((flags & 2) == 0)
     {
@@ -245,26 +236,25 @@ void Animation::DecodeRotation48(unsigned short *packed, float *out)
         s_guard = flags;
     }
 
-    Math::Vector4f q;
-    int p1 = src[1];
-    int p0 = src[0];
-    int idx = ((p0 & 1) << 1) | (p1 & 1);
-    q.y = s_scale * ((float)(p0 & 0xfffe) - s_center);
-    q.z = ((float)(p1 & 0xfffe) - s_center) * s_scale;
-    q.w = src[2];
-    q.w = (q.w - s_center) * s_scale;
-    float x = 1.0f - ((q.y * q.y + q.z * q.z) + q.w * q.w);
-    q.x = x <= 0.0f ? 0.0f : x * InverseRoot(x);
+    float component[4];
+    const int p1 = packed[1];
+    const int p0 = packed[0];
+    const unsigned index = ((p0 & 1) << 1) | (p1 & 1);
+    component[1] = s_scale * ((p0 & 0xfffe) - s_center);
+    component[2] = ((p1 & 0xfffe) - s_center) * s_scale;
+    component[3] = packed[2];
+    component[3] = (component[3] - s_center) * s_scale;
+    float x = 1.0f - ((component[1] * component[1] + component[2] * component[2]) + component[3] * component[3]);
+    component[0] = x <= 0.0f ? 0.0f : x * InverseRoot(x);
 
-    float *c = &q.x;
-    dst[0] = c[g_rotationOrder[idx][0]];
-    dst[1] = c[g_rotationOrder[idx][1]];
-    dst[2] = c[g_rotationOrder[idx][2]];
-    dst[3] = c[g_rotationOrder[idx][3]];
+    out.x = component[g_rotationOrder[index][0]];
+    out.y = component[g_rotationOrder[index][1]];
+    out.z = component[g_rotationOrder[index][2]];
+    out.w = component[g_rotationOrder[index][3]];
 }
 
 // FUNCTION: 0x00811660
-void Animation::DecodeRotation64(unsigned __int64 q, float *out)
+void DecodeRotation64(unsigned __int64 packed, Quaternion &out)
 {
     static unsigned int s_guard;
     static float s_max20;
@@ -288,37 +278,38 @@ void Animation::DecodeRotation64(unsigned __int64 q, float *out)
     if (!(s_guard & 4))
     {
         s_guard |= 4;
-        s_scale20 = (float)(2.0 / (sqrt(2.0) * s_max20));
+        s_scale20 = static_cast<float>(2.0 / (sqrt(2.0) * s_max20));
     }
     if (!(s_guard & 8))
     {
         s_guard |= 8;
-        s_center20 = (float)(s_max20 * 0.5);
+        s_center20 = static_cast<float>(s_max20 * 0.5);
     }
     if (!(s_guard & 0x10))
     {
         s_guard |= 0x10;
-        s_scale21 = (float)(2.0 / (sqrt(2.0) * s_max21));
+        s_scale21 = static_cast<float>(2.0 / (sqrt(2.0) * s_max21));
     }
     if (!(s_guard & 0x20))
     {
         s_guard |= 0x20;
-        s_center21 = (float)(s_max21 * 0.5);
+        s_center21 = static_cast<float>(s_max21 * 0.5);
     }
 
-    unsigned index = (unsigned)(q & 3);
-    component[1] = (float)(s_scale21 * ((double)(q >> 43) - s_center21));
-    component[2] = (float)(((double)((q >> 22) & 0x1fffff) - s_center21) * s_scale21);
-    component[3] = (float)(((double)((q >> 2) & 0xfffff) - s_center20) * s_scale20);
+    const unsigned index = static_cast<unsigned>(packed & 3);
+    component[1] = static_cast<float>(s_scale21 * (static_cast<double>(packed >> 43) - s_center21));
+    component[2] = static_cast<float>((static_cast<double>((packed >> 22) & 0x1fffff) - s_center21) * s_scale21);
+    component[3] = static_cast<float>((static_cast<double>((packed >> 2) & 0xfffff) - s_center20) * s_scale20);
     float t = 1.0f - (component[1] * component[1] + component[2] * component[2] + component[3] * component[3]);
     component[0] = t <= 0.0f ? 0.0f : t * InverseRoot(t);
 
-    float *res = out;
-    res[0] = component[g_rotationOrder[index][0]];
-    res[1] = component[g_rotationOrder[index][1]];
-    res[2] = component[g_rotationOrder[index][2]];
-    res[3] = component[g_rotationOrder[index][3]];
+    out.x = component[g_rotationOrder[index][0]];
+    out.y = component[g_rotationOrder[index][1]];
+    out.z = component[g_rotationOrder[index][2]];
+    out.w = component[g_rotationOrder[index][3]];
 }
+
+} // namespace Animation
 
 // FUNCTION: 0x008118D0
 Quaternion Animation::KeyTrack::SampleRotation(unsigned short time, unsigned short *cache, const void *entry)
@@ -336,22 +327,22 @@ Quaternion Animation::KeyTrack::SampleRotation(unsigned short time, unsigned sho
     {
         unsigned __int64 first, second;
         FindKeyPair(&first, &second, &blend, time, cache);
-        DecodeRotation64(first, &key0.x);
-        DecodeRotation64(second, &key1.x);
+        DecodeRotation64(first, key0);
+        DecodeRotation64(second, key1);
     }
     else if (stride == 8)
     {
         unsigned short first[3], second[3];
         FindKeyPair(first, second, &blend, time, cache);
-        DecodeRotation48(first, &key0.x);
-        DecodeRotation48(second, &key1.x);
+        DecodeRotation48(first, key0);
+        DecodeRotation48(second, key1);
     }
     else if (stride == 6)
     {
         unsigned int first, second;
         FindKeyPair(&first, &second, &blend, time, cache);
-        DecodeRotation32(first, &key0.x);
-        DecodeRotation32(second, &key1.x);
+        DecodeRotation32(first, key0);
+        DecodeRotation32(second, key1);
     }
     else
     {

@@ -244,16 +244,17 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
     mn.x = neg;
     mn.y = neg;
     mn.z = neg;
-    mx.x = ((volatile Vector4f *)&mn)->x;
-    mx.y = ((volatile Vector4f *)&mn)->y;
-    mx.z = ((volatile Vector4f *)&mn)->z;
+    const volatile Vector4f &negative = mn;
+    mx.x = negative.x;
+    mx.y = negative.y;
+    mx.z = negative.z;
     mx.w = 1.0f;
     mx.NormalizeW();
     max.v = mx.v;
 
     for (unsigned int i = 0; i < count; ++i)
     {
-        const ::Vector3 *p = (const ::Vector3 *)((const char *)points + i * stride);
+        const ::Vector3 *p = reinterpret_cast<const ::Vector3 *>(static_cast<const char *>(points) + i * stride);
         float f;
         if (p->x < min.x)
             f = p->x;

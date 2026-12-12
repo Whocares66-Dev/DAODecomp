@@ -12,7 +12,6 @@
 #include "Online/DatedRecord.h"
 #include "DADM.h"
 #include "NoWinClassMacros.h"
-#include "PRCGUIShared.h"
 #include <stddef.h>
 namespace Fesl { class TxnPacket; }
 namespace Fesl { class SessionSettings; }

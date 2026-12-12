@@ -669,12 +669,6 @@ extern LegacyCommand g_rankCmdTransactionException;
 
 extern LegacyCommand *g_rankCommandTable[];
 
-} // namespace Fesl
-
-void *__stdcall FUN_004214A0(unsigned);
-
-namespace Fesl
-{
 extern LegacyCommand *g_achiCommandTable[];
 
 } // namespace Fesl
@@ -4092,20 +4086,16 @@ void Fesl::HandlerMap::FUN_00421420(FeslHandlerNode **table, unsigned count)
 }
 
 // FUNCTION: 0x004214A0
-void *__stdcall FUN_004214A0(unsigned n)
+Fesl::FeslHandlerNode **__stdcall FUN_004214A0(unsigned n)
 {
-    unsigned count = n * sizeof(Fesl::FeslHandlerNode *);
-    unsigned size = count + sizeof(Fesl::FeslHandlerNode *);
+    unsigned size = (n + 1) * sizeof(Fesl::FeslHandlerNode *);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    void *p;
-    if (DAT_00C1D9E0)
-        p = DAT_00C1D9E0->vf07_Allocate(size, 0);
-    else
-        p = malloc(size);
-    memset(p, 0, count);
-    static_cast<Fesl::FeslHandlerNode **>(p)[n] = reinterpret_cast<Fesl::FeslHandlerNode *>(-1);
-    return p;
+    Fesl::FeslHandlerNode **buckets =
+        static_cast<Fesl::FeslHandlerNode **>(DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(size, 0) : malloc(size));
+    memset(buckets, 0, n * sizeof(*buckets));
+    buckets[n] = reinterpret_cast<Fesl::FeslHandlerNode *>(-1);
+    return buckets;
 }
 
 // FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>::fixed_node_pool
@@ -6283,43 +6273,61 @@ bool Fesl::FeslTransactionTransport::vf10(Fesl::TxnPacket *fields, char *out, in
 // FUNCTION: 0x004252C0
 Fesl::TxnService *Fesl::FeslTransactionTransport::vf14(::ServiceHubImpl *hub, Fesl::TxnPacket *fields)
 {
+    void *service;
     switch (fields->GetMessageType())
     {
-    case 0x61636869:
-        return static_cast<Fesl::TxnService *>(hub->services[1]);
-    case 0x61636374:
-        return static_cast<Fesl::TxnService *>(hub->services[0]);
-    case 0x6173736f:
-        return static_cast<Fesl::TxnService *>(hub->services[2]);
-    case 0x626c6f62:
-        return static_cast<Fesl::TxnService *>(hub->services[3]);
-    case 0x63686e6b:
-        return static_cast<Fesl::TxnService *>(hub->services[4]);
-    case 0x636c7562:
-        return static_cast<Fesl::TxnService *>(hub->services[5]);
-    case 0x6664626b:
-        return static_cast<Fesl::TxnService *>(hub->services[8]);
-    case 0x66696c74:
-        return static_cast<Fesl::TxnService *>(hub->services[15]);
-    case 0x66706c61:
-        return static_cast<Fesl::TxnService *>(hub->services[9]);
-    case 0x66737973:
-        return static_cast<Fesl::TxnService *>(hub->services[6]);
-    case 0x6773756d:
-        return static_cast<Fesl::TxnService *>(hub->services[10]);
-    case 0x706e6f77:
-        return static_cast<Fesl::TxnService *>(hub->services[13]);
-    case 0x70726573:
-        return static_cast<Fesl::TxnService *>(hub->services[14]);
-    case 0x72616e6b:
-        return static_cast<Fesl::TxnService *>(hub->services[16]);
-    case 0x72656370:
-        return static_cast<Fesl::TxnService *>(hub->services[17]);
-    case 0x786d7367:
-        return static_cast<Fesl::TxnService *>(hub->services[7]);
+    case 'achi':
+        service = hub->services[1];
+        break;
+    case 'acct':
+        service = hub->services[0];
+        break;
+    case 'asso':
+        service = hub->services[2];
+        break;
+    case 'blob':
+        service = hub->services[3];
+        break;
+    case 'chnk':
+        service = hub->services[4];
+        break;
+    case 'club':
+        service = hub->services[5];
+        break;
+    case 'fdbk':
+        service = hub->services[8];
+        break;
+    case 'filt':
+        service = hub->services[15];
+        break;
+    case 'fpla':
+        service = hub->services[9];
+        break;
+    case 'fsys':
+        service = hub->services[6];
+        break;
+    case 'gsum':
+        service = hub->services[10];
+        break;
+    case 'pnow':
+        service = hub->services[13];
+        break;
+    case 'pres':
+        service = hub->services[14];
+        break;
+    case 'rank':
+        service = hub->services[16];
+        break;
+    case 'recp':
+        service = hub->services[17];
+        break;
+    case 'xmsg':
+        service = hub->services[7];
+        break;
     default:
         return 0;
     }
+    return static_cast<Fesl::TxnService *>(service);
 }
 
 // FUNCTION: 0x00425420
@@ -7400,9 +7408,8 @@ Fesl::FeslHandlerNode *Fesl::HandlerMap::FUN_00425990(const InsertValue &value)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    FeslHandlerNode *node =
-        DAT_00C1D9E0 ? static_cast<FeslHandlerNode *>(DAT_00C1D9E0->vf07_Allocate(sizeof(FeslHandlerNode), 0))
-                     : static_cast<FeslHandlerNode *>(malloc(sizeof(FeslHandlerNode)));
+    FeslHandlerNode *node = static_cast<FeslHandlerNode *>(
+        DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(FeslHandlerNode), 0) : malloc(sizeof(FeslHandlerNode)));
     if (node)
     {
         node->key = value.key;
@@ -7415,7 +7422,7 @@ Fesl::FeslHandlerNode *Fesl::HandlerMap::FUN_00425990(const InsertValue &value)
 // FUNCTION: 0x004259F0
 void Fesl::HandlerMap::FUN_004259F0(unsigned size)
 {
-    FeslHandlerNode **newBuckets = static_cast<FeslHandlerNode **>(FUN_004214A0(size));
+    FeslHandlerNode **newBuckets = FUN_004214A0(size);
     for (unsigned i = 0; i < bucketCount; ++i)
     {
         while (FeslHandlerNode *node = buckets[i])
@@ -9530,12 +9537,12 @@ void TransactorImpl::FUN_0042A010(unsigned now)
 {
     bool clean = true;
     unsigned earliest = 0;
-    unsigned count = transactions.mpEnd - transactions.mpBegin;
+    unsigned count = transactions.size();
     if (count)
     {
         for (unsigned i = 0; i != count; ++i)
         {
-            Fesl::PendingTransaction *entry = &transactions.mpBegin[i];
+            Fesl::PendingTransaction *entry = &transactions[i];
             if (entry->state)
             {
                 unsigned entryDeadline = entry->timeout;
@@ -11665,12 +11672,7 @@ template <> void TransactionVector::DoDestroyValues(Fesl::PendingTransaction *fi
 {
     for (; first < last; ++first)
     {
-        Fesl::TransactionPayload *b = first->block;
-        if (b)
-        {
-            b->~TransactionPayload();
-            Fesl::TransactionPayload::operator delete(b);
-        }
+        delete first->block;
         ClearPendingTransaction(first);
     }
 }
@@ -12142,11 +12144,10 @@ int TransactorImpl::FUN_0042FB90(Fesl::TxnPacket *obj, const char *arg)
 Fesl::PendingTransaction *TransactorImpl::FUN_0042FC80()
 {
     Fesl::PendingTransaction *result = 0;
-    TransactorImpl::Transactions *v = &transactions;
-    unsigned n = v->mpEnd - v->mpBegin;
+    unsigned n = transactions.size();
     for (unsigned i = 0; i < n; ++i)
     {
-        Fesl::PendingTransaction *p = &transactions.mpBegin[i];
+        Fesl::PendingTransaction *p = &transactions[i];
         if (!p->id)
         {
             ClearPendingTransaction(p);
@@ -12156,11 +12157,11 @@ Fesl::PendingTransaction *TransactorImpl::FUN_0042FC80()
     }
     if (!result)
     {
-        v->push_back();
-        result = transactions.mpEnd - 1;
+        transactions.push_back();
+        result = &transactions.back();
         const Fesl::FrameworkParameters *params = DAT_00C1DA08->GetFrameworkParameters();
         Fesl::Debug *log = DAT_00C1D9E8;
-        unsigned count = v->mpEnd - v->mpBegin;
+        unsigned count = transactions.size();
         log->Printf(0x100,
                     "Warning: You currently have %d simultaneous outbound transactions, "
                     "but TitleParameters::GetDefaultMaxSimultaneousTransactionCount() is "

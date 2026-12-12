@@ -26,7 +26,8 @@ class D3DUmbraRenderer;
 class D3DGraphicsDriver : public Graphics::GraphicsDriver
 {
   public:
-    D3DGraphicsDriver(unsigned int *params, bool windowed, D3DGraphicsDriverManager *mgr, HWND hwnd); // 0x0086BA80
+    D3DGraphicsDriver(const CreationParameters *params, bool windowed, D3DGraphicsDriverManager *mgr,
+                      HWND hwnd); // 0x0086BA80
     virtual ~D3DGraphicsDriver(); // 0x0086B540 (deleting)
 
     virtual bool ToggleFullscreen(); // 0x00869A90

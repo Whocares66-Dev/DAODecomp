@@ -15,7 +15,7 @@ using ECBase::ECString;
 
 static inline void ReplaceAll(ECString &text, const ECString &from, const ECString &to)
 {
-    text.ReplaceAll(const_cast<ECString *>(&from), const_cast<ECString *>(&to));
+    text.ReplaceAll(&from, &to);
 }
 
 // FUNCTION: 0x0061FBA0

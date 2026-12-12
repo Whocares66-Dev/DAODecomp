@@ -1,5 +1,6 @@
 #pragma once
 #include "Math/Vector3f.h"
+#include "Physics/IPhysicsController.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -17,10 +18,10 @@
 namespace Physics
 {
 // The shape result travels in the caller's 0x50-byte return slot at 0x00837C00.
-// The two controller ids are returned together in EDX:EAX at 0x008377D0.
+// The two controller pointers are returned together in EDX:EAX at 0x008377D0.
 struct ControllerShapeHit
 {
-    unsigned int id;
+    IPhysicsController *controller;
     Vector3f worldPos;
     Vector3f worldNormal;
     Vector3f dir;
@@ -29,21 +30,13 @@ struct ControllerShapeHit
 
 struct ControllersHit
 {
-    unsigned int id, otherId;
+    IPhysicsController *controller;
+    IPhysicsController *other;
 };
 
 ControllerShapeHit __cdecl FromNxControllerShapeHit(const NxControllerShapeHit *hit);
 ControllersHit __cdecl FromNxControllersHit(const NxControllersHit *hit);
 NxControllerAction __cdecl ToNxControllerAction(int *action);
-
-// The handler the hit report forwards to (one object; the report calls its slots 1 and 2).
-class IControllerHitHandler
-{
-  public:
-    virtual void vf00();
-    virtual int onShapeHit(ControllerShapeHit *hit);
-    virtual int onControllerHit(ControllersHit *hit);
-};
 
 class PhysicsControllerHitReport : public NxUserControllerHitReport
 {
@@ -51,6 +44,19 @@ class PhysicsControllerHitReport : public NxUserControllerHitReport
     PhysicsControllerHitReport(); // 0x00837D30
     virtual NxControllerAction onShapeHit(const NxControllerShapeHit &hit);
     virtual NxControllerAction onControllerHit(const NxControllersHit &hit);
-    IControllerHitHandler *handler;
+    void SetUserObject(IControllerHitHandler *obj); // folded with Stub::SetDword_0x4 (0x00837BF0)
+    IControllerHitHandler *GetUserObject();         // folded with Stub::GetDword_0x4 (0x00A222A0)
+    IControllerHitHandler *handler;                 // +0x4
+};
+
+// NxController::getUserData() points to the block allocated by PhysicsScene::CreateController.
+struct ControllerHitReportBlock
+{
+    IPhysicsController *controller;    // +0x0, set by the capsule or box constructor
+    PhysicsControllerHitReport report; // +0x4, the callback passed to PhysX
+
+    ControllerHitReportBlock() : controller(0)
+    {
+    }
 };
 } // namespace Physics

@@ -340,7 +340,7 @@ void CameraControllerBase::OnZoomChanged(float param_1)
 }
 
 // FUNCTION: 0x007EE750
-__declspec(noinline) float CameraControllerBase::GetZoomRange()
+float CameraControllerBase::GetZoomRange()
 {
     float a = (float)fabs((double)zoomLeast);
     return a + (float)fabs((double)zoomMost);
@@ -637,4 +637,15 @@ void CameraControllerBase::SnapToTarget()
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CameraControllerBase::vf18()
 {
+}
+
+// Shared empty implementation at 0x00738C90 (ret 8).
+void CameraControllerBase::vf28(ObjectId, const Math::Vector4f *)
+{
+}
+
+// The exe folds this with Stub::ReturnTrue (0x004137C0).
+bool CameraControllerBase::vf40()
+{
+    return true;
 }

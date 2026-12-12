@@ -2,7 +2,6 @@
 #include "gfx/GFxArray.h"
 #include "gfx/GFxNumber.h"
 #include "gfx/GFxLog.h"
-#include "gfx/GContainers.h"
 #include <stdlib.h>
 #include <ctype.h>
 
@@ -10,15 +9,6 @@
 GASRecursionGuard::GASRecursionGuard(const GASArrayObject *pThis) : ThisPtr(pThis)
 {
     ThisPtr->CallProlog();
-}
-
-extern const GASNameFunction g_gasArrayFunctionTable[];
-
-extern const GASNameNumber g_gasArraySortFlags[];
-
-static inline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
-{
-    return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
 }
 
 // FUNCTION: 0x009B5D80
@@ -119,7 +109,7 @@ void GASArrayObject::Reverse()
 void GASArrayProto::join(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *pThis = (GASArrayObject *)fn.ThisPtr;
+    GASArrayObject *pThis = static_cast<GASArrayObject *>(fn.ThisPtr);
     GASSERT(pThis);
 
     const char *retVal;
@@ -137,7 +127,7 @@ void GASArrayProto::join(const GASFnCall &fn)
 void GASArrayProto::reverse(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *pThis = (GASArrayObject *)fn.ThisPtr;
+    GASArrayObject *pThis = static_cast<GASArrayObject *>(fn.ThisPtr);
     GASSERT(pThis);
 
     pThis->Reverse();
@@ -302,7 +292,7 @@ void GASArrayObject::Resize(int newSize)
         Elements[i] = 0;
 }
 
-const GASNameFunction g_gasArrayFunctionTable[] = {
+extern const GASNameFunction g_gasArrayFunctionTable[] = {
     {"concat", &GASArrayProto::concat},     {"join", &GASArrayProto::join},
     {"pop", &GASArrayProto::pop},           {"push", &GASArrayProto::push},
     {"reverse", &GASArrayProto::reverse},   {"shift", &GASArrayProto::shift},
@@ -311,8 +301,13 @@ const GASNameFunction g_gasArrayFunctionTable[] = {
     {"toString", &GASArrayProto::toString}, {"unshift", &GASArrayProto::unshift},
     {"valueOf", &GASArrayProto::valueOf},   {0, 0}};
 
-const GASNameNumber g_gasArraySortFlags[] = {{"CASEINSENSITIVE", 1},    {"DESCENDING", 2}, {"NUMERIC", 16},
-                                             {"RETURNINDEXEDARRAY", 8}, {"UNIQUESORT", 4}, {0, 0}};
+extern const GASNameNumber g_gasArraySortFlags[] = {
+    {"CASEINSENSITIVE", GASArrayObject::SortFlags_CaseInsensitive},
+    {"DESCENDING", GASArrayObject::SortFlags_Descending},
+    {"NUMERIC", GASArrayObject::SortFlags_Numeric},
+    {"RETURNINDEXEDARRAY", GASArrayObject::SortFlags_ReturnIndexedArray},
+    {"UNIQUESORT", GASArrayObject::SortFlags_UniqueSort},
+    {0, 0}};
 
 // FUNCTION: 0x009B6870
 void GASArrayObject::ShallowCopyFrom(const GASArrayObject &ao)
@@ -484,7 +479,7 @@ void GASArrayObject::Concat(GASEnvironment *penv, const GASValue &val)
     GASObject *pObj = val.ToObject(penv);
     if (pObj && pObj->GetObjectType() == GASObjectInterface::Object_Array)
     {
-        GASArrayObject *pArray = (GASArrayObject *)pObj;
+        GASArrayObject *pArray = static_cast<GASArrayObject *>(pObj);
         if (pArray->Elements.size())
         {
             UInt oldSize = (UInt)Elements.size();
@@ -507,6 +502,11 @@ void GASArrayObject::PushBack(const GASValue &val)
 void GASArrayObject::PushBack()
 {
     Elements.push_back(0);
+}
+
+static inline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
+{
+    return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
 }
 
 // FUNCTION: 0x009B6FD0
@@ -822,7 +822,7 @@ void GASArrayProto::sort(const GASFnCall &fn)
 void GASArrayProto::sortOn(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *pThis = (GASArrayObject *)fn.ThisPtr;
+    GASArrayObject *pThis = static_cast<GASArrayObject *>(fn.ThisPtr);
     GASSERT(pThis);
 
     GTL::garray_cc<GASString> fieldNames(fn.Env->GetBuiltin(GASBuiltin_empty_));
@@ -882,10 +882,9 @@ void GASArrayProto::sortOn(const GASFnCall &fn)
         }
     }
 
-    GPtr<GASObject> pNewObj = fn.Env->OperatorNew(fn.Env->GetBuiltin(GASBuiltin_Array));
-    if (pNewObj)
+    GPtr<GASArrayObject> pNewArray = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
+    if (pNewArray)
     {
-        GASArrayObject *pNewArray = static_cast<GASArrayObject *>(pNewObj.GetPtr());
         pNewArray->ShallowCopyFrom(*pThis);
         GASArraySortOnFunctor sf(pNewArray, fieldNames, flagsArray, fn.Env, pThis->GetLogPtr());
         pNewArray->Sort(sf);

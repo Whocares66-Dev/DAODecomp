@@ -43,7 +43,7 @@ void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
 GeodesicSphere *GetGeodesicSphere();
 } // namespace Physics
 
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type _Newsize);
+template __declspec(noinline) void std::vector<Physics::IPhysicsJoint *>::resize(size_type _Newsize);
 
 // FUNCTION: 0x00819770
 void Physics::PhysicsParticleActor::SetKinematic(bool on)
@@ -466,7 +466,8 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
 }
 
 // FUNCTION: 0x0081AC40
-void Physics::PhysicsParticleActor::GetJointsWithActor(IPhysicsActor *otherActor, std::vector<unsigned int> &outVector)
+void Physics::PhysicsParticleActor::GetJointsWithActor(IPhysicsActor *otherActor,
+                                                       std::vector<IPhysicsJoint *> &outVector)
 {
     outVector.resize(0);
 }

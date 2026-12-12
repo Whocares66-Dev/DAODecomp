@@ -3,8 +3,6 @@
 #include "gfx/GFxShapeBase.h"
 #include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GFxFontCacheManager.h"
-#include "gfx/GAtomic.h"
-#include "gfx/GMemory.h"
 #include "gfx/GFxGlyphCache.h"
 #include "GFxFontCacheManager.h"
 #include "GRenderer/EventHandler.h"
@@ -235,11 +233,6 @@ void GFxFontCacheManagerImpl::SetFauxItalicAngle(Float aArg)
     ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
 }
 
-static inline UByte &HintedGlyphSizeByte(GFxShapeBase *shape)
-{
-    return (&shape->Flags2C)[1];
-}
-
 // FUNCTION: 0x00972EE0
 bool GFxFontCacheManagerImpl::isOuterContourCW(const GCompoundShape &shapeArg) const
 {
@@ -349,21 +342,9 @@ GFxBatchPackage *GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage *bp
 
 // FUNCTION: 0x00973DE0 GFxTextLineBuffer::GlyphIterator::GlyphIterator
 
-// === FROM GFxFontCacheManager.cpp ===
-
-// The game's GFxFontCacheManagerImpl is 0xA10 bytes, the SDK header's 0xA08:
-// the allocation is the game's size.
-static inline GFxFontCacheManagerImpl *NewImpl()
-{
-    void *memory = GMemory::Alloc(0xA10);
-    return memory ? ::new (memory) GFxFontCacheManagerImpl() : 0;
-}
-
 // FUNCTION: 0x00973E40 GFxTextLineBuffer::GlyphIterator::GlyphIterator
 
 // FUNCTION: 0x00973F10 GFxBatchPackageData::RemoveAll
-
-// === FROM RenEventHandler.cpp ===
 
 // FUNCTION: 0x00973FC0
 GFxFontCacheManagerImpl::GFxFontCacheManagerImpl()
@@ -428,7 +409,8 @@ void GFxFontCacheManagerImpl::DisplayBatchPackage(GFxBatchPackage *bpArg, GFxDis
 // FUNCTION: 0x009746B0
 GFxFontCacheManager::GFxFontCacheManager(bool enableDynamicCacheArg)
     : GFxState(GFxState::State_FontCacheManager), DynamicCacheEnabled(enableDynamicCacheArg), MaxRasterScale(1),
-      MaxVectorCacheSize(512), FauxItalicAngle(0.28f), FauxBoldRatio(0.045f), NumLockedFrames(1), pCache(NewImpl())
+      MaxVectorCacheSize(512), FauxItalicAngle(0.28f), FauxBoldRatio(0.045f), NumLockedFrames(1),
+      pCache(new GFxFontCacheManagerImpl())
 {
     SetTextureConfig(TextureConfig());
 }
@@ -803,7 +785,7 @@ GFxShapeNoStyles *GFxFontCacheManagerImpl::GetGlyphShape_NoLock(GFxFontResource 
 
     GRectF bboxVar;
 
-    if (HintedGlyphSizeByte(srcShapePtrVar))
+    if (srcShapePtrVar->HintedGlyphSize)
         srcShapePtrVar->ComputeBound(&bboxVar);
     else
         fontArg->GetGlyphBounds(indexArg, &bboxVar);
@@ -812,7 +794,7 @@ GFxShapeNoStyles *GFxFontCacheManagerImpl::GetGlyphShape_NoLock(GFxFontResource 
     shapeVar->pShape->Bound = bboxVar;
     shapeVar->pShape->SetValidBoundsFlag(true);
     shapeVar->pShape->Flags2C |= 8;
-    HintedGlyphSizeByte(shapeVar->pShape) = HintedGlyphSizeByte(srcShapePtrVar);
+    shapeVar->pShape->HintedGlyphSize = srcShapePtrVar->HintedGlyphSize;
 
     VectorGlyphShapeList.PushBack(shapeVar);
     VectorGlyphCache.add(VectorGlyphKey(fontArg, indexArg, sizeArg, flagsVar), shapeVar);

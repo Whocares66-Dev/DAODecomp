@@ -278,7 +278,7 @@ static inline const Physics::ShapeRef *CheckedFirstShape(const Physics::ShapeRef
     return &ECBase::ECDynArray<Physics::ShapeRef>::s_default;
 }
 
-// NONMATCHING: 70 bytes differ; stack slots, register allocation and instruction order in the particle and spawn loops
+// NONMATCHING: 68 bytes differ; stack slots, register allocation and instruction order in the particle and spawn loops
 // FUNCTION: 0x00583F80
 template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(bool presimulate, float presimulateTime)
 {
@@ -361,8 +361,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
             {
                 p->Update(&context, &params, dt);
                 p->UpdateSpinAndMovementSpread(&context, &params, dt);
-                const float framePosition = p->flipbookPosition;
-                p->flipbookPosition = framePosition + flipRate;
+                float &framePosition = p->flipbookPosition;
+                framePosition += flipRate;
             }
         }
         Vector3f movement(_mm_sub_ps(worldPosition.v, previousWorldPosition.v));

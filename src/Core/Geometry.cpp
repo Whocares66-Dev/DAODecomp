@@ -189,8 +189,7 @@ static inline void ScaleDirection(Math::Vector4f &result, const float *direction
 }
 
 // Which side of the edge start->end the point lies on (2D cross product).
-static inline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4f &start,
-                                       const Math::Vector4f &end)
+static inline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4f &start, const Math::Vector4f &end)
 {
     double first = end.y - start.y;
     first *= point.x - start.x;
@@ -253,7 +252,7 @@ bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4
     if (!code)
     {
         if (hitOut)
-            _mm_store_ps(&hitOut->x, _mm_load_ps(&from->x));
+            hitOut->v = from->v;
         result = true;
         return result;
     }
@@ -263,8 +262,8 @@ bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4
         return result;
     }
 
-    __declspec(align(16)) Math::Vector4f delta;
-    _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&to->x), _mm_load_ps(&from->x)));
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(to->v, from->v);
 
     float normalX = 0;
     float normalY = 0;

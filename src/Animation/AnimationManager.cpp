@@ -1,4 +1,4 @@
-// The GOG 1.05 code range [0x0080E280, 0x00810D30) starts with AnimationManager::Update.
+// The GOG 1.05 code range [0x0080E140, 0x00810D30) opens with the cache iterator and tree helpers.
 // RegisterTree precedes the shared OnObjectEvent implementation.
 
 #include "PCH/AnimationPCH.h"
@@ -23,6 +23,12 @@
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
 template __declspec(noinline) std::list<void *>::size_type std::list<void *>::size() const;
+
+// The AnimationTree and ModelAnimation caches share these helper bodies in GOG.
+// FUNCTION: 0x0080E140 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::const_iterator::operator==
+// FUNCTION: 0x0080E170 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Rrotate
+// FUNCTION: 0x0080E1D0 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Max
+// FUNCTION: 0x0080E1F0 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::const_iterator::_Dec
 
 // FUNCTION: 0x0080E280
 void Animation::AnimationManager::Update(double now)
@@ -223,6 +229,10 @@ static inline const char *ResolveClipList(Gff4::StructReader &reader, const Gff4
     return 0;
 }
 
+// FUNCTION: 0x0080E910 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::Find
+// FUNCTION: 0x0080E970 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Erase
+// FUNCTION: 0x0080EA00 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::erase
+
 // FUNCTION: 0x0080ECF0
 bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName,
                                                 ECBase::ECDynArray<ECBase::ECString> *nodeNames,
@@ -301,6 +311,8 @@ void Animation::AnimationManager::AddEvent(void *event, unsigned char targets)
         }
     }
 }
+
+// FUNCTION: 0x0080F090 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::erase
 
 // FUNCTION: 0x0080F160
 void Animation::AnimationManager::PurgeReleased()
@@ -589,7 +601,11 @@ unsigned char Animation::AnimationManager::IsOverride(const ECBase::ECString &cl
     return 0;
 }
 
+// FUNCTION: 0x00810080 std::map<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> >::~map
+
 // FUNCTION: 0x008100C0 WStringMap<Multithreading::SynchSafePointer<Animation::ModelAnimation> >::WStringMap
+
+// FUNCTION: 0x00810170 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Buynode
 
 // FUNCTION: 0x00810210
 Animation::AnimationManager::AnimationManager()
@@ -641,12 +657,18 @@ Animation::AnimationManager::~AnimationManager()
     FlushCache();
 }
 
+// FUNCTION: 0x00810420 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Insert
+// FUNCTION: 0x00810620 Animation::AnimationManager::`scalar deleting destructor'
+// FUNCTION: 0x00810640 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::insert
+
 // FUNCTION: 0x008107F0
 Animation::AnimationManager *Animation::AnimationManager::Get()
 {
     static Animation::AnimationManager s_instance;
     return &s_instance;
 }
+
+// FUNCTION: 0x00810860 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::insert
 
 // FUNCTION: 0x00810A60 std::map<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree>>::operator[]
 

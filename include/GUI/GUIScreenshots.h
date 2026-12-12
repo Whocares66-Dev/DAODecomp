@@ -1,7 +1,5 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GUI::GUIScreenshots. Drafted by tools/gen_headers.py from the matched files;
-// offsets checked below.
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedMemberLookup.h"
 #include "SmartData/InternalStorage.h"
@@ -11,22 +9,10 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
 #include <stddef.h>
-class BoolListAttr;
-class SelectNoneAllScreenshotsMessage;
-class StrList;
-class UploadScreenshotsMessage;
-namespace Messages
-{
-class ClassInfo;
-}
+
 class DeleteScreenshotsMessage;
 class SelectNoneAllScreenshotsMessage;
 class UploadScreenshotsMessage;
-namespace SmartData
-{
-class RefreshHolder;
-}
-
 namespace GUI
 {
 class GUIScreenshots : public GUI::GUIScene
@@ -46,42 +32,23 @@ class GUIScreenshots : public GUI::GUIScene
     GUIScreenshots();                            // 0x007223C0
     GUIScreenshots(const GUIScreenshots &other); // 0x00721A20
 
-    SmartData::Attribute<
-        ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                SmartData::ObserverNotification> >,
-        SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-        SmartData::ObserverNotification>
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >,
+                         SmartData::IndexedMemberLookup>
         listA; // +0xC0
-    SmartData::Attribute<
-        ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                SmartData::ObserverNotification> >,
-        SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-        SmartData::ObserverNotification>
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >,
+                         SmartData::IndexedMemberLookup>
         listB; // +0xDC
-    SmartData::Attribute<
-        ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                SmartData::ObserverNotification> >,
-        SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-        SmartData::ObserverNotification>
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >,
+                         SmartData::IndexedMemberLookup>
         listC; // +0xF8
-    SmartData::Attribute<
-        ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                SmartData::ObserverNotification> >,
-        SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-        SmartData::ObserverNotification>
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >,
+                         SmartData::IndexedMemberLookup>
         listD; // +0x114
-    SmartData::Attribute<
-        ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                SmartData::ObserverNotification> >,
-        SmartData::IndexedMemberLookup, SmartData::InternalStorage,
-        SmartData::ObserverNotification>
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >,
+                         SmartData::IndexedMemberLookup>
         listE;    // +0x130
     bool flag14C; // +0x14C
 
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
-    // sources use the library-named HandleMessage_<Message> members.
-  public:
     bool HandleMessage(const ::DeleteScreenshotsMessage &message);
     bool HandleMessage(const ::SelectNoneAllScreenshotsMessage &message);
     bool HandleMessage(const ::UploadScreenshotsMessage &message);

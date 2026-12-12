@@ -71,7 +71,6 @@ OC3Ent::Face::FxActorInstance *__cdecl FacialAnimation::CreateFxActorInstance(OC
 }
 
 typedef FacialAnimation::FacialAnimationPlayer::PoseEntry PoseEntry;
-typedef std::vector<PoseEntry> PoseEntries;
 
 // FUNCTION: 0x00AD3B60 `dynamic initializer for 'ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::s_default''
 // FUNCTION: 0x00AD8BF0 `dynamic atexit destructor for 'ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::s_default''
@@ -129,7 +128,6 @@ template inline PoseEntry *ECBase::ECDynArray<PoseEntry>::At(unsigned int);
 
 // The range erase at 0x0084F140 uses the element assignment operator.
 // FUNCTION: 0x0084E9A0 FacialAnimation::FacialAnimationPlayer::PoseEntry::operator=
-template PoseEntries::iterator PoseEntries::erase(PoseEntries::iterator, PoseEntries::iterator);
 
 // FUNCTION: 0x0084EA30
 bool FacialAnimation::FacialAnimationPlayer::BindBone(ECBase::ECString *name, IFaceAnimatableNode *node, int level)

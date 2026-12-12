@@ -1,12 +1,10 @@
 #pragma once
 
 #include "SmartData/SmartObject.h"
-#include <stddef.h>
 
 class BuyDownloadMessage;
 class DisplayInformationDialogMessage;
 class InstallContentMessage;
-class MessageRegistry;
 class OpenTechnicalHelpMessage;
 class RefreshBalanceAndEntitlementsMessage;
 class RetryDownloadOrInstallMessage;
@@ -27,17 +25,6 @@ class PRCGUIShared : public SmartData::SmartObject
     virtual void RegisterClass();                // 0x004B4E30
     virtual void RegisterMessageHandlers();      // 0x004B4DC0
     virtual ~PRCGUIShared();                     // 0x004B28F0
-
-    static void __fastcall RegisterHandler_RefreshBalanceAndEntitlementsMessage(
-        MessageRegistry *registry);                                                                    // 0x004B3CB0
-    static void __fastcall RegisterHandler_InstallContentMessage(MessageRegistry *registry);           // 0x004B3D10
-    static void __fastcall RegisterHandler_DisplayInformationDialogMessage(MessageRegistry *registry); // 0x004B3D70
-    static void __fastcall RegisterHandler_OpenTechnicalHelpMessage(MessageRegistry *registry);        // 0x004B3DD0
-    static void __fastcall RegisterHandler_UpdateGameMessage(MessageRegistry *registry);               // 0x004B3E30
-    static void __fastcall RegisterHandler_RetryDownloadOrInstallMessage(MessageRegistry *registry);   // 0x004B3F90
-    static void __fastcall RegisterHandler_SetOfferSeenMessage(MessageRegistry *registry);             // 0x004B43C0
-    static void __fastcall RegisterHandler_SetAddInSeenMessage(MessageRegistry *registry);             // 0x004B4420
-    static void __fastcall RegisterHandler_BuyDownloadMessage(MessageRegistry *registry);              // 0x004B46A0
 
     bool HandleMessage(const ::BuyDownloadMessage &message);
     bool HandleMessage(const ::DisplayInformationDialogMessage &message);

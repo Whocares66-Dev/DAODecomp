@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x0069E260..0x006C21C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#define NOMINMAX
+#include "CCCreature.h"
 #include <new>
 #include <cstdlib>
 #include "AI.h"
@@ -41,13 +43,11 @@
 #include "CreatureAbilities.h"
 #include "CClientOptions.h"
 #include "NoWinClassMacros.h"
-#define NOMINMAX
 #include "ECBase/ECStringHashParams.h"
 #include "Gff4/FieldIds.h"
 #include "Math/Vector3f.h"
 #include "EffectVectorStorage.h"
 #include "Graphics/IRenderableNode.h"
-#include "CCCreature.h"
 #include "Math/MathEpsilon.h"
 #include "GdaTables.h"
 #include "FloatyLayer.h"
@@ -301,8 +301,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern LodManager g_lodManager;
 
-typedef ECBase::ECList<Command *>::Cursor CommandCursor;
-
 template __declspec(noinline) void std::list<unsigned int>::pop_front();
 template __declspec(noinline) void std::list<SubAction *>::push_front(SubAction *const &);
 template __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &);
@@ -401,8 +399,6 @@ static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
 
 namespace Physics
 {
-class RigidBodyPrototype;
-
 RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &orientation);
 
 IPhysicsActor *GetActorOwner(NxActor *actor);
@@ -706,20 +702,18 @@ bool CCCreature::BuildMovementSoundKey(AnimEvent *event, unsigned int *key)
 // FUNCTION: 0x0069E8E0
 bool CCCreature::BuildProjectileLoadSoundKey(AnimEvent *event, unsigned int *key)
 {
-    unsigned int *k = key;
-    k[0] = 3;
-    k[1] = 0x5ff7e447;
-    k[2] = GetHandWeaponSoundMaterial(event, 0);
+    key[0] = 3;
+    key[1] = 0x5ff7e447;
+    key[2] = GetHandWeaponSoundMaterial(event, 0);
     return true;
 }
 
 // FUNCTION: 0x0069E910
 bool CCCreature::BuildProjectileFireSoundKey(AnimEvent *event, unsigned int *key)
 {
-    unsigned int *k = key;
-    k[0] = 3;
-    k[1] = 0x85e1df32;
-    k[2] = GetHandWeaponSoundMaterial(event, 0);
+    key[0] = 3;
+    key[1] = 0x85e1df32;
+    key[2] = GetHandWeaponSoundMaterial(event, 0);
     return true;
 }
 
@@ -728,28 +722,25 @@ bool CCCreature::BuildSwishSoundKey(AnimEvent *event, unsigned int *key)
 {
     key[0] = 3;
     key[1] = 0xa3347e2b;
-    key[2] = GetHandWeaponSoundMaterial(event, (unsigned char *)0);
+    key[2] = GetHandWeaponSoundMaterial(event, 0);
     return true;
 }
 
 // FUNCTION: 0x0069E970
 bool CCCreature::BuildEquipSoundKey(AnimEvent *event, unsigned int *key, int right)
 {
-    unsigned int *k = key;
-    k[0] = 3;
-    k[1] = 0xf8eb75ab;
-    unsigned int m = GetHandWeaponSoundMaterial(event, (unsigned char *)&right);
-    k[2] = m;
+    key[0] = 3;
+    key[1] = 0xf8eb75ab;
+    key[2] = GetHandWeaponSoundMaterial(event, (unsigned char *)&right);
     return true;
 }
 
 // FUNCTION: 0x0069E9A0
 bool CCCreature::BuildUnequipSoundKey(AnimEvent *event, unsigned int *key, int right)
 {
-    unsigned int *k = key;
-    k[0] = 3;
-    k[1] = 0x8dfc4c37;
-    k[2] = GetHandWeaponSoundMaterial(event, (unsigned char *)&right);
+    key[0] = 3;
+    key[1] = 0x8dfc4c37;
+    key[2] = GetHandWeaponSoundMaterial(event, (unsigned char *)&right);
     return true;
 }
 
@@ -911,7 +902,7 @@ void CCCreature::DestroyPhysicsController()
 {
     if (physicsController != 0)
     {
-        Graphics::IMemoryFootprint *obj = physicsController->GetUserObject();
+        Physics::IControllerHitHandler *obj = physicsController->GetUserObject();
         if (obj != 0)
         {
             physicsController->SetUserObject(0);
@@ -1655,7 +1646,7 @@ unsigned int CCCreature::GetVegetationSoundRow()
 // FUNCTION: 0x006A05B0
 void CCCreature::ForwardAnimationEventToMovementController(AnimEvent *event)
 {
-    movementController.OnAnimEvent((AnimEvent *)event);
+    movementController.OnAnimEvent(event);
 }
 
 // FUNCTION: 0x006A05C0
@@ -3095,7 +3086,7 @@ void CCCreature::ApplyRootMotion(float dt)
                                       Quaternion::FromYawPitchRoll(Vector3::ToAngle(motionOrientation), 0.0f, 0.0f)),
                                   -1.0f, &goalPos, &goalRot);
             float *fp = Vector3::FromAngle(&angles.x, Quaternion::Yaw(&goalRot));
-            direction.v = *(__m128 *)fp;
+            direction.v = _mm_load_ps(fp);
             destination.NormalizedW(&goalPos.x);
         }
         else
@@ -3108,7 +3099,7 @@ void CCCreature::ApplyRootMotion(float dt)
     {
         alignment->AdjustRootMotion(dt, &modelPosition, &modelRotation, &adjustedPosition, &adjustedRotation);
         float *fp = Vector3::FromAngle(&stepPosition.x, Quaternion::Yaw(&adjustedRotation));
-        direction.v = *(__m128 *)fp;
+        direction.v = _mm_load_ps(fp);
         destination.NormalizedW(&adjustedPosition.x);
     }
     RefreshGroundCache();
@@ -3862,6 +3853,16 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, ECBa
     return false;
 }
 
+static __forceinline unsigned AppearanceType(CAppearance *appearance)
+{
+    return appearance->appearanceType;
+}
+
+static __forceinline AppearanceCache::AppearanceEntry *AppearanceRow(CAppearance *appearance)
+{
+    return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(AppearanceType(appearance)));
+}
+
 // FUNCTION: 0x006A51C0
 bool CCCreature::GetSyncTreeName(ECBase::ECString *outName)
 {
@@ -3869,10 +3870,8 @@ bool CCCreature::GetSyncTreeName(ECBase::ECString *outName)
     bool result = false;
     if (a != 0)
     {
-        AppearanceCache::AppearanceEntry *entry =
-            (AppearanceCache::AppearanceEntry *)g_appearanceCache.GetEntry(a->appearanceType);
-        *outName = entry->s60;
-        result = outName->operator!=(&g_emptyString);
+        *outName = AppearanceRow(a)->s60;
+        result = *outName != &g_emptyString;
     }
     return result;
 }
@@ -4011,7 +4010,7 @@ void CCCreature::UpdateVegetationSound(const float *position)
         pos.z = this->position.z;
         if (position != 0)
         {
-            pos.v = *(const __m128 *)position;
+            pos.v = _mm_load_ps(position);
         }
         {
             __m128 diff = _mm_sub_ps(vel9F0.v, pos.v);
@@ -4045,16 +4044,6 @@ void CCCreature::UpdateVegetationSound(const float *position)
 static __forceinline void SetDrawn(CCCombatData *data, unsigned char drawn, int which)
 {
     data->SetWeaponsDrawn(drawn, which);
-}
-
-static __forceinline unsigned AppearanceType(CAppearance *appearance)
-{
-    return appearance->appearanceType;
-}
-
-static __forceinline AppearanceCache::AppearanceEntry *AppearanceRow(CAppearance *appearance)
-{
-    return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(AppearanceType(appearance)));
 }
 
 // FUNCTION: 0x006A56B0
@@ -4317,20 +4306,19 @@ void CCCreature::SetSelectionVfx(int param_1, bool param_2)
 // FUNCTION: 0x006A6080
 void CCCreature::RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact)
 {
-    AttackRecord *rec = static_cast<AttackRecord *>(impact);
-    if (swing == 0 || impact == 0 || rec->result == 0)
+    if (swing == 0 || impact == 0 || impact->result == 0)
         return;
     unsigned int id = CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
     ev->type = ScriptConst::EVENT_TYPE_ATTACK_IMPACT;
     ev->creator = id;
     ev->SetObject(0, id);
-    ev->SetObject(1, rec->targetId);
-    ev->target = rec->targetId;
-    ev->SetInteger(0, rec->result);
-    ev->SetInteger(1, rec->effectId);
-    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10, ev);
-    if (rec->result == 0 || rec->result == 3)
+    ev->SetObject(1, impact->targetId);
+    ev->target = impact->targetId;
+    ev->SetInteger(0, impact->result);
+    ev->SetInteger(1, impact->effectId);
+    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
+    if (impact->result == 0 || impact->result == 3)
         return;
     Equipment *eq = equipment.Get();
     CCItem *pc = eq->slots.ItemIn(0xd);
@@ -4342,13 +4330,13 @@ void CCCreature::RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact)
     }
     if (pc != 0)
         pc->QueueOnHitEvents(impact, CGameObject_data.Get());
-    CCCreature *other = g_clientExoApp->GetCreatureById(rec->targetId);
+    CCCreature *other = g_clientExoApp->GetCreatureById(impact->targetId);
     if (other != 0)
     {
         Equipment *oq = other->equipment.Get();
         CCItem *pc2 = oq->slots.ItemIn(4);
         if (pc2 != 0)
-            pc2->QueueOnHitEvents(impact, rec->targetId);
+            pc2->QueueOnHitEvents(impact, impact->targetId);
     }
 }
 
@@ -4378,9 +4366,8 @@ void CCCreature::OnAnimEventDeathblowDamage(AnimEvent *event)
     int iVar3 = 0x3f7;
     if (event != 0)
     {
-        event = (AnimEvent *)event->value; // the original reuses the parameter's
-                                           // register for the text
-        ECBase::ECString s((const wchar_t *)event);
+        const wchar_t *value = event->value;
+        ECBase::ECString s(value);
         int r = s.WideToLongSigned();
         if (r != 0)
             iVar3 = r;
@@ -6025,7 +6012,7 @@ void CCCreature::Play(int animId, float speed, float blend, unsigned char flag)
 // FUNCTION: 0x006AA890
 void CCCreature::SetVisible(bool visible)
 {
-    if (static_cast<unsigned char>(visible) != this->visible)
+    if (visible != this->visible)
     {
         CCObject::SetVisible(visible);
         if (!visible)
@@ -6070,9 +6057,10 @@ inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEven
     if (IsControlled())
         inst->occludable = 0;
     bool stopped = inst->Stop(0);
+    const ECBase::ECString *eventName = static_cast<const ECBase::ECString *>(name);
     ECBase::ECString path;
-    if (!stopped || !inst->GetEventPath(&path) || (path != (ECBase::ECString *)name))
-        stopped = inst->Resolve(*static_cast<const ECBase::ECString *>(name), false, false, 0);
+    if (!stopped || !inst->GetEventPath(&path) || path != eventName)
+        stopped = inst->Resolve(*eventName, false, false, 0);
     if (stopped)
     {
         {
@@ -6099,7 +6087,7 @@ bool CCCreature::BuildFootDownSoundKey(AnimEvent *event, unsigned int *key)
     int st = movementController.state;
     soundMovementState = (unsigned char)st;
     int found = 0;
-    wchar_t *text = (wchar_t *)event->value;
+    const wchar_t *text = event->value;
     ECBase::ECString s(text);
     if (s.Find(L"|Scuff", 0) != -1)
         found = 1;
@@ -6129,7 +6117,7 @@ bool CCCreature::OnDeathblowAttackEvent(AnimEvent *event)
 // FUNCTION: 0x006AAC00
 bool CCCreature::OnEquipAnimationEvent(AnimEvent *event)
 {
-    HandleEquipAnimationEvent(*(unsigned int *)event);
+    HandleEquipAnimationEvent(event->type);
     return true;
 }
 
@@ -6332,20 +6320,20 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
                 ->GetVector4ArrayParameter(&s_tattooParametersParamName);
         if (arr != 0 && arr->RawFirst() != 0)
         {
-            int n = ((char *)arr->RawLast() - (char *)arr->RawFirst()) >> 4;
-            if ((unsigned)n > 1)
+            unsigned int n = arr->RawLast() - arr->RawFirst();
+            if (n > 1)
             {
                 arr->At(1)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(3));
             }
-            if ((unsigned)n > 2)
+            if (n > 2)
             {
                 arr->At(2)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(4));
             }
-            if ((unsigned)n > 3)
+            if (n > 3)
             {
                 arr->At(3)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(5));
             }
-            if ((unsigned)n > 4)
+            if (n > 4)
             {
                 arr->At(4)->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(2));
             }

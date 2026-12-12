@@ -66,9 +66,9 @@ struct ScatterMissVectors
 
 struct __declspec(align(16)) StickAttachment
 {
-    float x, y, z, w;
+    Math::VectorUA4f offset;
     int pad[3];
-    Quaternion rotation;
+    Math::VectorUA4f rotation;
     GraphicsStructures::Object *hook;
     StickAttachment()
     {
@@ -92,20 +92,6 @@ __forceinline Math::Vector4f SubtractVec4(const Math::Vector4f &a, const Math::V
     Math::Vector4f result;
     result.v = _mm_sub_ps(a.v, b.v);
     return result;
-}
-
-__forceinline void AssignRotation(Quaternion &out, const Quaternion &q)
-{
-    out.x = q.x;
-    out.y = q.y;
-    out.z = q.z;
-    out.w = q.w;
-}
-
-__forceinline void AssignOffset(Math::Vector4f &out, const Vector3 &p)
-{
-    *(Vector3 *)&out = p;
-    out.w = 1.0f;
 }
 
 static __forceinline ProjectileCache::ProjectileEntry *GetProjectileEntry(ProjectileCache *cache, unsigned int key)
@@ -312,9 +298,9 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
     const float embeddedLength = static_cast<float>(0.25 * modelLength + modelLength * ((rand() % 100) / 100.0 * 0.25));
     const float distance = modelLength - embeddedLength;
 
-    Math::Vector4f axisOut;
+    __declspec(align(16)) Vector3 axisOut;
     Quaternion orient;
-    const Vector3 *axis = GetAnimation()->GetOrientation(&orient)->GetYAxis((Vector3 *)&axisOut);
+    const Vector3 *axis = GetAnimation()->GetOrientation(&orient)->GetYAxis(&axisOut);
     Math::Vector4f scaled;
     scaled.x = axis->x * distance;
     scaled.y = axis->y * distance;
@@ -743,8 +729,8 @@ void CProjectile::StickInTarget(CCObject *hitObject)
     attachment.hook = hook;
     if (!model)
         return;
-    Math::Vector4f &offset = *(Math::Vector4f *)&attachment.x;
-    Quaternion &rotation = attachment.rotation;
+    Math::VectorUA4f &offset = attachment.offset;
+    Math::VectorUA4f &rotation = attachment.rotation;
     offset.x = 0.0f;
     offset.y = 0.0f;
     offset.z = 0.0f;
@@ -785,15 +771,18 @@ void CProjectile::StickInTarget(CCObject *hitObject)
             Math::Vector4f dest;
             direction.v = SubtractVec4(position, *GetDestination(&dest)).v;
         }
-        AssignOffset(offset, *Quaternion::RotateVector(&Vector3(), &inverse, (Vector3 *)&direction));
+        memcpy(&offset, Quaternion::RotateVector(&Vector3(), &inverse, (Vector3 *)&direction), sizeof(Vector3));
+        offset.w = 1.0f;
         {
             Quaternion product;
-            AssignRotation(rotation, *Quaternion::Multiply(&product, inverse, orientation));
+            const Quaternion *q = Quaternion::Multiply(&product, inverse, orientation);
+            rotation.x = q->x;
+            rotation.y = q->y;
+            rotation.z = q->z;
+            rotation.w = q->w;
         }
     }
-    stuckInTarget = model->AttachToObjectNode(attachment.hook, target, target->GetName(),
-                                              reinterpret_cast<const Math::VectorUA4f *>(&offset),
-                                              reinterpret_cast<const Math::VectorUA4f *>(&rotation));
+    stuckInTarget = model->AttachToObjectNode(attachment.hook, target, target->GetName(), &offset, &rotation);
 }
 
 // From src/Game/0x007E7CF0_CProjectile_ComputeLaunchAngle.cpp

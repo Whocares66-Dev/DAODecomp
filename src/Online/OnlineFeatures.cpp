@@ -133,6 +133,9 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 
 void FUN_00427E20();
 void FUN_0042EBD0();
+extern unsigned char g_enablePlasmaLogging;
+void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
+extern Fesl::LegacyCommand DAT_00BF19E4;
 
 OnlineFeatures g_onlineFeatures;
 OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
@@ -582,9 +585,6 @@ bool OnlineFeatures::CanShowOnlineScreen(int scene)
     }
     return true;
 }
-
-extern const unsigned int DAT_00AF0F9C;
-extern const unsigned int DAT_00B0577C;
 
 // FUNCTION: 0x00474CE0
 ECBase::ECString OnlineFeatures::GetOnlineToken()
@@ -1813,7 +1813,7 @@ void OnlineFeatures::ClearAchievementStatus(int index)
 
 static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, ECBase::ECString &to)
 {
-    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), &to);
+    s.ReplaceAll(&from, &to);
 }
 
 // FUNCTION: 0x0047A2B0
@@ -1828,19 +1828,13 @@ void OnlineFeatures::ResetAchievements()
             t->PrimarySlot10();
         }
     }
-    int zero = 0;
     for (unsigned int n = 0; n < vec6EF0.InlineSize(); ++n)
     {
-        Achievement *e = vec6EF0.GetOrDefault(n);
-        e->isNew = (unsigned char)zero;
-        e = vec6EF0.GetOrDefault(n);
-        e->isOnline = (unsigned char)zero;
-        e = vec6EF0.GetOrDefault(n);
-        e->isUnlocked = (unsigned char)zero;
-        e = vec6EF0.GetOrDefault(n);
-        e->currentCount = zero;
-        e = vec6EF0.GetOrDefault(n);
-        e->strD4.Assign(L"");
+        vec6EF0.GetOrDefault(n)->isNew = 0;
+        vec6EF0.GetOrDefault(n)->isOnline = 0;
+        vec6EF0.GetOrDefault(n)->isUnlocked = 0;
+        vec6EF0.GetOrDefault(n)->currentCount = 0;
+        vec6EF0.GetOrDefault(n)->strD4.Assign(L"");
     }
 }
 
@@ -2274,7 +2268,7 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
         root->GetStructListField(&list, Gff4::FieldId::SaveprofileAddinList);
         if (list.block)
         {
-            int count = (int)mgr->InlineSize();
+            int count = mgr->InlineSize();
             list.ResizeList(count);
             for (int i = 0; i < count; ++i)
             {
@@ -2284,7 +2278,7 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
                 {
                     rec.SetStringById(Gff4::FieldId::SaveprofileContentName, &(*mgr)[i].w1c);
                     (void)WriteEmptyFields(rec);
-                    unsigned char a = static_cast<unsigned char>((*mgr)[i].enabled);
+                    unsigned char a = (*mgr)[i].enabled;
                     rec.SetUInt8(Gff4::FieldId::SaveprofileContentEnabled, a);
                     a = (*mgr)[i].b174;
                     rec.SetUInt8(Gff4::FieldId::SaveprofileContentShown, a);
@@ -2304,7 +2298,7 @@ void OnlineFeatures::SaveProfileOfferList(Gff4::BlockRef *root)
     root->GetStructListField(&list, Gff4::FieldId::SaveprofileOfferList);
     if (offers == 0 || list.block == 0)
         return;
-    int count = (int)offers->InlineSize();
+    int count = offers->InlineSize();
     list.ResizeList(count);
     for (int index = 0; index < count; ++index)
     {
@@ -2449,8 +2443,8 @@ struct AchievementLess
 {
     bool operator()(OnlineFeatures::Achievement *a, OnlineFeatures::Achievement *b) const
     {
-        const int left = static_cast<int>(a->sortOrder);
-        const int right = static_cast<int>(b->sortOrder);
+        const int left = a->sortOrder;
+        const int right = b->sortOrder;
         return left < right || (left == right && a->id < b->id);
     }
 };
@@ -3025,8 +3019,8 @@ void OnlineFeatures::LoadProfileOfferList()
     {
         return;
     }
-    int count = (int)arr->GetCount();
-    int listCount = (int)list.GetListCount();
+    int count = arr->GetCount();
+    int listCount = list.GetListCount();
     for (int k = 0; k < listCount; ++k)
     {
         for (int j = 0; j < count; ++j)
@@ -3153,7 +3147,7 @@ void OnlineFeatures::SendHardwareTelemetry()
             DWORD reserved;
         } value;
         DWORD size = 256;
-        value.type = 1;
+        value.type = REG_SZ;
         {
             HKEY key;
             wchar_t data[256];
@@ -3175,7 +3169,7 @@ void OnlineFeatures::SendHardwareTelemetry()
             if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\DirectX", 0, KEY_QUERY_VALUE, &key) ==
                 ERROR_SUCCESS)
             {
-                value.type = 1;
+                value.type = REG_SZ;
                 LONG result = RegQueryValueExW(key, L"Version", 0, &value.type, reinterpret_cast<BYTE *>(data), &size);
                 RegCloseKey(key);
                 if (result == ERROR_SUCCESS && size - 1 <= 255)
@@ -3185,10 +3179,10 @@ void OnlineFeatures::SendHardwareTelemetry()
                 }
             }
         }
-        unsigned gpu = D3DDriver::D3DGraphicsDriverManager::Get()->vf24();
+        unsigned long gpu = D3DDriver::D3DGraphicsDriverManager::Get()->vf24();
         if (gpu > 0)
         {
-            ECBase::ECString text((unsigned long)gpu, 0);
+            ECBase::ECString text(gpu, 0);
             SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventGpu, &text, 0);
         }
         CClientOptions *options = g_ClientOptions;
@@ -3511,15 +3505,6 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
 
 // FUNCTION: 0x00480F40 std::vector<OnlineRec24>::_Umove
 
-#ifdef DeleteFile
-#undef DeleteFile
-#endif
-
-namespace ECFileAccess
-{
-bool __cdecl DeleteFile(const ECBase::ECString &path);
-
-} // namespace ECFileAccess
 // FUNCTION: 0x00481B20 std::vector<PrereqItem>::_Umove
 
 // DADM's destructor, inline in ~OnlineFeatures after this file's out-of-line container members;
@@ -4216,16 +4201,9 @@ void OnlineFeatures::Update()
     }
 }
 
-extern const wchar_t *g_iniUnassigned; // 0x00BF4890
-
 Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};
 
 using ECBase::ECString;
-
-extern unsigned char g_enablePlasmaLogging;
-void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
-
-extern Fesl::LegacyCommand DAT_00BF19E4;
 
 static inline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
 {
@@ -4728,7 +4706,7 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::AchievementGrantList *list,
     if (result == FeslSuccess && list != 0)
     {
         int i = 0;
-        int count = static_cast<int>(list->Count());
+        int count = list->Count();
         if (count > 0)
         {
             do
@@ -4753,7 +4731,7 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::AchievementGrantList *list,
                                 {
                                     arr->At(j)->isOnline = 1;
                                 }
-                                int idx = (int)j;
+                                int idx = j;
                                 vec6B80.push_back(idx);
                             }
                             ++j;
@@ -5480,7 +5458,7 @@ void OnlineFeatures::UnlockPendingErfSources()
         g_addInsManager.ClearAddInSeenFlags();
         for (unsigned int index = 0; index < vec6C90.size(); index = index + 1)
         {
-            ECResMan::ErfSource *src = static_cast<const ECBase::ECDynArray<ECResMan::ErfSource *> &>(vec6C90)[index];
+            ECResMan::ErfSource *src = vec6C90[index];
             if (UnlockErfSource(src))
             {
                 vec6C90.RemoveAt(index);

@@ -283,29 +283,11 @@ void ECInput::RawInputWin32::GetInputState(InputWord *word, Input::StateAnswer *
     }
 }
 
-// FUNCTION: 0x0087E9F0
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<ECInput::TypedCharacter>::ReserveIfAboveSize(unsigned int n)
-{
-    if (n > this->InlineSize())
-    {
-        this->reserve(n);
-    }
-}
+// FUNCTION: 0x0087E9F0 ECBase::ECDynArray<ECInput::TypedCharacter>::ReserveIfAboveSize
 
-// FUNCTION: 0x0087EA20
-template <> void ECBase::ECDynArray<ECInput::WindowKeyEvent>::ReserveIfAboveSize(unsigned int n)
-{
-    if (n > this->InlineSize())
-    {
-        this->reserve(n);
-    }
-}
+// FUNCTION: 0x0087EA20 ECBase::ECDynArray<ECInput::WindowKeyEvent>::ReserveIfAboveSize
 
 // FUNCTION: 0x0087EBD0 std::vector<ECInput::Event>::push_back
-template void std::vector<ECInput::Event>::push_back(const ECInput::Event &);
-
-template void std::vector<ECInput::WindowKeyEvent>::push_back(const ECInput::WindowKeyEvent &);
 
 // FUNCTION: 0x0087EC60
 void ECInput::RawInputWin32::AddTypedCharacter(TypedCharacter character)

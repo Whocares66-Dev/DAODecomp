@@ -440,7 +440,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
             unsigned n = vectorValues ? vectorValues->size : 0;
             temporary.vectors.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
-                temporary.vectors.SetListElementVector3(i, &(*vectorValues)[i].x);
+                temporary.vectors.SetListElementVector3(i, &(*vectorValues)[i]);
         }
         block->GetStructFieldRef(&temporary.strings, Gff4::FieldId::SavegameDataarrayString);
         ECDynArray<ECString> *stringValues = strings;

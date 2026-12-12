@@ -79,7 +79,6 @@ class Vector4f
     static __declspec(noalias) float __cdecl DistanceSquaredXY(const float *a, const float *b); // 0x004EADF0
     static float __cdecl Distance2D(const Vector4f *a,
                                     const Vector4f *b); // 0x0067A000
-    static const Vector4f *__cdecl GetOrigin();         // 0x00456320
     // (0, 0, 0, 1), built once (its static 0x00C1EEF0 is 16-aligned, guard 0x00C1EF00). The out-of-line copy is
     // 0x00461FD0; ObjectAttachDependency's constructor and LightManagerDefault::GetSun inline it.
     static const Vector4f *__cdecl UnitW()
@@ -117,7 +116,6 @@ class Vector4f
     Vector4f *NormalizedW(const float *source); // 0x00452EF0
     Vector4f *NormalizeW();                     // 0x004D4650
     void DivideInPlace(float s);                // 0x004D4210
-    Vector4f *DivideByW();                      // 0x004D4E10
     // x, y and z from a 3-vector, w untouched; returns this. All 54 calls (27 functions) run it on a 16-aligned
     // vector they then use as one (movaps, a Vector4f parameter or return slot), from 12-byte data.
     float *CopyXYZ(const void *src);                               // 0x004D4580

@@ -9566,7 +9566,6 @@ D3DDeviceStateCache	1	5
 D3DDisplaySettings	61	2	
 D3DDriver	1	16	
 D3DDriver::Adapter	284	1	
-D3DDriver::BehaviorOut	16	1	
 D3DDriver::Caps	24	1	
 D3DDriver::CreateDeviceDeclarationElement	24	1	
 D3DDriver::CreationParameters	72	2	
@@ -9600,7 +9599,6 @@ D3DDriver::D3DTextureInner	4	2
 D3DDriver::D3DTextureObject	48	1	
 D3DDriver::D3DVIEWPORTX	24	1	
 D3DDriver::DDSCAPS2Stub	16	1	
-D3DDriver::DeviceCaps	200	1	
 D3DDriver::DisplayMode	16	1	
 D3DDriver::Entry8	8	1	
 D3DDriver::GfxObj	4	1	
@@ -9881,7 +9879,7 @@ DisplayInformationDialogMessage	8	4
 DisplayLastFullScreenGUIMessage	4	4	
 DisplayModeLess	1	1	
 DisplayParams	72	1	
-DisplaySettings	72	2	12(1)
+DisplaySettings	12	1	""
 DisplayString	28	1	
 Disposable	4	4	
 DisposeHandler	1	1	
@@ -16168,7 +16166,6 @@ PopGUIScreenMessage	4	4
 PopupData	356	22	
 PopupDataLocal	356	2	
 PopupLayerName	28	1	
-PopupStorage	356	1	
 PopupSubObject	4	1	
 PopupWideString	28	2	
 PortraitAttr	1	1	
@@ -17866,7 +17863,6 @@ TaskDeque	20	1
 TaskGroup	52	2	
 TaskManager	40	1	
 TaskObj	4	1	
-TaskPool	1	2	68(1)
 TaskPriorityMap	1	2	12(2)
 TaskQueue	48	2	
 TaskQueueVector	16	31	60(2)

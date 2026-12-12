@@ -287,8 +287,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                                              // (AddSubAction 0x0073D4D0 passes the new SubAction)
     void MoveLinkedObjects();                                // 0x006969F0
     static float PersonalSpaces(CCObject *first, CCObject *second); // 0x00695320
-    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, const ECBase::ECString *name,
-                        const ECBase::ECString *treeName,
+    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, const ECBase::ECString &name,
+                        const ECBase::ECString &treeName,
                         bool rootMotion); // 0x006958F0 (pushes rootMotion unchanged as
                                           // SetCurrentAnimation's bool, tests bl)
     void PlayOverlayAnimation(int animId, unsigned char force,
@@ -381,11 +381,11 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     bool fadeFlag; // +0x1A4: bool (ApplyFade 0x00695101 and UpdateFade push it
                    // zero-extended, unnormalized, as SetOpacity's / SetFade's
                    // bool)
-    unsigned char appliedFadeFlag;
+    bool appliedFadeFlag;
     unsigned char unk1A6;
     unsigned char unk1A7;
     int reserved1A8;
-    unsigned char visible; // +0x1AC
+    bool visible; // +0x1AC
     unsigned char unk1AD;
     unsigned char unk1AE;
     unsigned char unk1AF;
@@ -479,7 +479,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
 
 inline SEffectsHolder *CCObject::AsEffectsHolder()
 {
-    return static_cast<SEffectsHolder *>(this);
+    return this;
 }
 
 inline void CCObject::SetFacingAngle(float angle)

@@ -365,13 +365,11 @@ bool Gff4::File::StructTypesMatch(File *fileA, TypeWord typeA, File *fileB, Type
     bool result = false;
     do
     {
-        unsigned char hiA = static_cast<unsigned char>(typeA.value >> 30);
-        if ((hiA & 1) == 0)
+        if (!TypeFlag(typeA, StructBit))
         {
             break;
         }
-        unsigned char hiB = static_cast<unsigned char>(typeB.value >> 30);
-        if ((hiB & 1) == 0)
+        if (!TypeFlag(typeB, StructBit))
         {
             break;
         }
@@ -573,18 +571,18 @@ bool Gff4::File::WriteHeader(void *out)
     *header = head;
     void *records = header + 1;
     TemplateRecord *entry = static_cast<TemplateRecord *>(records);
-    void *fields = static_cast<char *>(out) + sizeof(FileHeader) + count * sizeof(TemplateRecord);
-    Field *cursor = static_cast<Field *>(fields);
+    char *base = static_cast<char *>(out);
+    char *cursor = base + sizeof(FileHeader) + count * sizeof(TemplateRecord);
     for (unsigned int i = 0; i < count; ++i)
     {
         TemplateView v = MakeTemplateView(templates[i]);
         *entry = *v.record;
-        void *fieldStart = cursor;
-        entry->fieldOffset = static_cast<char *>(fieldStart) - static_cast<char *>(out);
+        entry->fieldOffset = cursor - base;
         unsigned int fieldCount = static_cast<unsigned int>(v.GetFieldCount());
         for (unsigned int j = 0; j < fieldCount; ++j)
         {
-            *cursor++ = *v.GetFieldByIndex(j);
+            memcpy(cursor, v.GetFieldByIndex(j), sizeof(Field));
+            cursor += sizeof(Field);
         }
         ++entry;
     }
@@ -659,10 +657,10 @@ bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dst
         TemplateView buf;
         srcFile->GetTemplateView(&buf, typeWord.value & 0xffff);
         unsigned int label = static_cast<unsigned int>(buf.GetLabel());
-        unsigned int r = static_cast<unsigned int>(dstFile->FindTemplateByLabel(label));
-        if (r != 0xffffffff)
+        int index = dstFile->FindTemplateByLabel(label);
+        if (index != -1)
         {
-            *out = (r & 0xffff) | typeWord.value;
+            *out = (index & 0xffff) | typeWord.value;
         }
         else
         {
@@ -681,8 +679,7 @@ inline __declspec(noinline) bool Gff4::File::GetTypeLayout(File *file, TypeWord 
     unsigned int align = 0;
     unsigned int base = pad;
     unsigned int size;
-    unsigned char flag = static_cast<unsigned char>(typeWord.value >> 31);
-    if (typeWord.value != kFieldTypeString && !(flag & 1))
+    if (typeWord.value != kFieldTypeString && !TypeFlag(typeWord, ListBit))
     {
         size = file->GetTypeSize(typeWord);
         align = file->GetTypeAlignment(typeWord);
@@ -867,7 +864,7 @@ bool Gff4::File::AssignBlockOffsets(Block *block, unsigned int *outStart, unsign
         unsigned int base = *outEnd;
         unsigned int typeWord = block->typeWord;
         unsigned int count = 0;
-        if (typeWord == kFieldTypeString || (static_cast<unsigned char>(typeWord >> 31) & 1))
+        if (typeWord == kFieldTypeString || TypeFlag(typeWord, ListBit))
         {
             count = block->ReadUint32Checked(0, TypeWord(kFieldTypeUint32));
         }
@@ -941,7 +938,7 @@ bool Gff4::File::IsBlockSizeValid(Block *block)
         expectedSize = block->ReadUint32Checked(0, TypeWord(kFieldTypeUint32)) * 2 + 4;
         GetTypeAlignmentFwd(TypeWord(typeWord));
     }
-    else if (static_cast<unsigned char>(typeWord >> 31) & 1)
+    else if (TypeFlag(typeWord, ListBit))
     {
         typeWord &= 0x7fffffff;
         unsigned int count = block->ReadUint32Checked(0, TypeWord(kFieldTypeUint32));
@@ -1938,7 +1935,7 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
         total += (alignment - total % alignment) % alignment;
     }
 
-    Field *data = const_cast<Field *>(value.fields.GetData());
+    Field *data = value.fields.Begin();
     TemplateView view;
     view.imageBase = 0;
     view.imageSize = 0;
@@ -1979,9 +1976,8 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
             {
                 Field *binding = view.GetFieldByIndex(j);
                 if (static_cast<unsigned short>(binding->typeWord) == templateIndex &&
-                    (static_cast<unsigned char>(binding->typeWord >> 30) & 1) &&
-                    !(static_cast<unsigned char>(binding->typeWord >> 29) & 1) &&
-                    !(static_cast<unsigned char>(binding->typeWord >> 31) & 1))
+                    TypeFlag(binding->typeWord, StructBit) && !TypeFlag(binding->typeWord, ReferenceBit) &&
+                    !TypeFlag(binding->typeWord, ListBit))
                 {
                     unsigned int label = view.GetLabel();
                     Template local(label);
@@ -2023,13 +2019,13 @@ int Gff4::File::DefineRootTemplate(const Template &value)
 }
 
 // FUNCTION: 0x004DEAC0
-int Gff4::RootedFile::DefineRootTemplate(void *templateByValue)
+int Gff4::RootedFile::DefineRootTemplate(const Template *value)
 {
     if (pendingTemplates == 0)
     {
         pendingTemplates = new File(*this);
     }
-    return pendingTemplates->DefineRootTemplate(*static_cast<const Template *>(templateByValue));
+    return pendingTemplates->DefineRootTemplate(*value);
 }
 
 // FUNCTION: 0x004DEB60
@@ -2168,13 +2164,13 @@ Gff4::RootedFile::RootedFile()
 }
 
 // FUNCTION: 0x004DF2F0
-int Gff4::RootedFile::AddTemplate(void *templateByValue)
+int Gff4::RootedFile::AddTemplate(const Template *value)
 {
     if (pendingTemplates == 0)
     {
         pendingTemplates = new File(*this);
     }
-    return pendingTemplates->AddTemplate(*static_cast<const Template *>(templateByValue));
+    return pendingTemplates->AddTemplate(*value);
 }
 
 // FUNCTION: 0x004DF490

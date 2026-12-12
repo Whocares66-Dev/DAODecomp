@@ -9,7 +9,6 @@
 #include "EclipseGame.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern const float g_minPitchDegrees = -90.0f;
 
@@ -77,8 +76,10 @@ int GameModeFlyCam::UpdateMouseLook()
     {
         Rect clientRect;
         EclipseGame::Get()->GetClientRect(&clientRect);
-        yaw = Quaternion::Yaw(const_cast<Quaternion *>(&cameraRig->GetOrientation())) + yaw;
-        pitch = Quaternion::Pitch(const_cast<Quaternion *>(&cameraRig->GetOrientation())) + pitch;
+        Quaternion &yawOrientation = cameraRig->orientation;
+        yaw = Quaternion::Yaw(&yawOrientation) + yaw;
+        Quaternion &pitchOrientation = cameraRig->orientation;
+        pitch = Quaternion::Pitch(&pitchOrientation) + pitch;
         float lower = -90.0 > (double)pitch ? g_minPitchDegrees : pitch;
         pitch = 90.0 < (double)lower ? 90.0f : (-90.0 > (double)pitch ? g_minPitchDegrees : pitch);
         Quaternion orientation = Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f);
@@ -148,96 +149,88 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
         s_pitchAxis[2] = 0;
     }
 
-    float yaw, pitch;
     Quaternion orientation;
-    Math::Float4 position;
-    Math::Float4 direction;
     Quaternion orientationCopy;
-    Quaternion axis;
-    AxisVector3 rotated;
-    *(int *)&yaw = 0x27;
-    yaw = Input::Get()->FloatValue((int *)&yaw);
-    *(int *)&pitch = 0x28;
-    pitch = Input::Get()->FloatValue((int *)&pitch);
+    Math::Vector4f rotated;
+    {
+        Quaternion axis;
+        Quaternion product;
+        float yaw = InputFloat(0x27);
+        float pitch = InputFloat(0x28);
 
-    Quaternion *source = &cameraRig->orientation;
-    orientationCopy.x = source->x;
-    orientationCopy.y = source->y;
-    orientationCopy.z = source->z;
-    orientationCopy.w = source->w;
-    orientation.x = orientationCopy.x;
-    orientation.y = orientationCopy.y;
-    orientation.z = orientationCopy.z;
-    orientation.w = orientationCopy.w;
-    if (yaw != 0.0f)
-    {
-        float angle = -yaw * s_turnRate * dt;
-        axis.FromAxisAngle(s_yawAxis, angle);
-        orientation = *Quaternion::Multiply((Quaternion *)&position, axis, orientation);
-    }
-    if (pitch != 0.0f)
-    {
-        float angle = pitch * s_turnRate * dt;
-        axis.FromAxisAngle(s_pitchAxis, angle);
-        orientation = *Quaternion::Multiply((Quaternion *)&position, orientation, axis);
-    }
-    if (yaw != 0.0f || pitch != 0.0f)
-    {
-        orientationCopy.x = orientation.x;
-        orientationCopy.y = orientation.y;
-        orientationCopy.z = orientation.z;
-        orientationCopy.w = orientation.w;
-        cameraRig->SetOrientation(&orientationCopy, 0.0f, 0);
-    }
-
-    yaw = InputFloat(0x29);
-    float fwd = InputFloat(0x2a);
-
-    direction.x = 0.0f;
-    direction.y = 0.0f;
-    direction.z = 0.0f;
-
-    __m128 accumulated;
-    if (yaw != 0.0f)
-    {
-        position.x = yaw;
-        position.y = 0;
-        position.z = 0;
-        accumulated = _mm_add_ps(*(__m128 *)&direction, *(__m128 *)&position);
-        *(__m128 *)&direction = accumulated;
-    }
-    else
-    {
-        accumulated = *(__m128 *)&direction;
-    }
-    if (fwd != 0.0f)
-    {
-        position.x = 0;
-        position.y = fwd;
-        position.z = 0;
-        *(__m128 *)&direction = _mm_add_ps(*(__m128 *)&position, accumulated);
-    }
-    float len = sqrtf(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-    if (len > 0.0f)
-    {
-        AxisVector3 *originalPos = (AxisVector3 *)(&cameraRig->finalPosition);
-        position.x = originalPos->x;
-        position.y = originalPos->y;
-        position.z = originalPos->z;
-        if (len > 1.0f)
+        orientationCopy = cameraRig->orientation;
+        orientation = orientationCopy;
+        if (yaw != 0.0f)
         {
-            *(__m128 *)&direction = *(__m128 *)Vector3::Normalized((Vector3 *)&axis, (Vector3 *)&direction);
+            float angle = -yaw * s_turnRate * dt;
+            axis.FromAxisAngle(s_yawAxis, angle);
+            orientation = *Quaternion::Multiply(&product, axis, orientation);
         }
-        accumulated = *(__m128 *)Quaternion::RotateVector((Vector3 *)&rotated, &orientation, (Vector3 *)&direction);
-        float speed = s_moveSpeed * dt;
+        if (pitch != 0.0f)
+        {
+            float angle = pitch * s_turnRate * dt;
+            axis.FromAxisAngle(s_pitchAxis, angle);
+            orientation = *Quaternion::Multiply(&product, orientation, axis);
+        }
+        if (yaw != 0.0f || pitch != 0.0f)
+        {
+            orientationCopy = orientation;
+            cameraRig->SetOrientation(&orientationCopy, 0.0f, 0);
+        }
+    }
+    {
+        Math::Vector4f position;
+        Math::Vector4f direction;
+        float strafe = InputFloat(0x29);
+        float forward = InputFloat(0x2a);
 
-        axis.x = speed;
-        axis.y = speed;
-        axis.z = speed;
-        accumulated = _mm_mul_ps(*(__m128 *)&axis, accumulated);
-        *(__m128 *)&direction = accumulated;
-        *(__m128 *)&position = _mm_add_ps(*(__m128 *)&position, accumulated);
-        cameraRig->SetPosition((Math::Vector4f *)&position, 0.0f, 0);
+        direction.x = 0.0f;
+        direction.y = 0.0f;
+        direction.z = 0.0f;
+
+        __m128 accumulated;
+        if (strafe != 0.0f)
+        {
+            position.x = strafe;
+            position.y = 0;
+            position.z = 0;
+            accumulated = _mm_add_ps(direction.v, position.v);
+            direction.v = accumulated;
+        }
+        else
+        {
+            accumulated = direction.v;
+        }
+        if (forward != 0.0f)
+        {
+            position.x = 0;
+            position.y = forward;
+            position.z = 0;
+            direction.v = _mm_add_ps(position.v, accumulated);
+        }
+        float len = sqrtf(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+        if (len > 0.0f)
+        {
+            const Math::Vector4f *originalPos = &cameraRig->finalPosition;
+            position.x = originalPos->x;
+            position.y = originalPos->y;
+            position.z = originalPos->z;
+            Math::Vector4f scale;
+            if (len > 1.0f)
+            {
+                direction.v = Vector3::Normalized(&scale, &direction)->v;
+            }
+            accumulated = Quaternion::RotateVector(&rotated, &orientation, (const Vector3 *)&direction)->v;
+            float speed = s_moveSpeed * dt;
+
+            scale.x = speed;
+            scale.y = speed;
+            scale.z = speed;
+            accumulated = _mm_mul_ps(scale.v, accumulated);
+            direction.v = accumulated;
+            position.v = _mm_add_ps(position.v, accumulated);
+            cameraRig->SetPosition(&position, 0.0f, 0);
+        }
     }
     return true;
 }
@@ -309,13 +302,18 @@ void GameModeFlyCam::Update(float dt)
         {
             move.y = move.y - dt * 15.0 * speed;
         }
-        Math::Vector4f pos(0.0f, 0.0f, 0.0f);
-        if (Vector3::NotEquals(&move, reinterpret_cast<const Vector3 *>(&pos)))
+        bool moving;
+        {
+            const Vector3 origin(0.0f, 0.0f, 0.0f);
+            moving = Vector3::NotEquals(&move, &origin);
+        }
+        if (moving)
         {
             CameraRig *rig = cameraRig;
             const Quaternion *__restrict orientation = &rig->orientation;
             Math::Vector4f rot;
             const Math::Vector4f *rotated = Quaternion::RotateVector(&rot, orientation, &move);
+            Math::Vector4f pos;
             pos.v = _mm_add_ps(rig->finalPosition.v, rotated->v);
             cameraRig->SetPosition(&pos, 0.0f, 0);
         }

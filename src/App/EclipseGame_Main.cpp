@@ -255,7 +255,7 @@ unsigned char g_eclipseStartupFlag;
 
 int EclipseGame::s_exitCode;
 
-template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
+extern template std::pair<std::list<void *>::iterator, bool>::pair();
 
 namespace Console
 {
@@ -340,7 +340,7 @@ extern NullAttribute g_nullAttribute;
 #undef DeleteFile
 #undef CopyFile
 
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+extern template std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace ECFileAccess
 {
@@ -362,7 +362,7 @@ bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *
 class Rect;
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::list<void *>::push_back(void *const &);
+extern template void std::list<void *>::push_back(void *const &);
 
 static inline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
 {
@@ -2199,7 +2199,6 @@ MapWithDescriptor::~MapWithDescriptor()
 }
 
 // FUNCTION: 0x00412E20 ECBase::ECHashMap<unsigned int,ECBase::ECString>::Insert
-template bool ECBase::ECHashMap<unsigned int, ECBase::ECString>::Insert(const unsigned int &, const ECBase::ECString &);
 
 // FUNCTION: 0x00412EB0
 bool EclipseGame::Update()

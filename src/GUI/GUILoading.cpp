@@ -15,17 +15,9 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUILoading.h"
 
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::
-    Attribute(const SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                         SmartData::ObserverNotification> &);
+extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
+extern template SmartData::Attribute<TlkString>::~Attribute();
+extern template SmartData::Attribute<TlkString>::Attribute(const SmartData::Attribute<TlkString> &);
 
 Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
 

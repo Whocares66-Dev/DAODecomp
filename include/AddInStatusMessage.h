@@ -1,8 +1,7 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include "Messages/Message.h"
-#include "VC8StringOperations.h"
-namespace Messages { struct ClassInfo; }
+
 class AddInStatusMessage : public Messages::Message
 {
   public:

@@ -81,7 +81,7 @@ class PhysicsActor : public IPhysicsActor
     virtual void SetUnk1C(void *value);          // 19 folded setter of +0x1C (0x0081CDD0)
     virtual void *GetUnk1C();                    // 20 folded getter of +0x1C (0x0086A210)
     virtual void GetJointsWithActor(IPhysicsActor *actor,
-                                    std::vector<unsigned int> &out); // 21 0x00820010
+                                    std::vector<IPhysicsJoint *> &out); // 21 0x00820010
     virtual void SetGroupsMaskBits(unsigned int mask, bool on);      // 22 0x0081E420
     virtual bool HasGroupsMaskBits(unsigned int mask);               // 23 0x0081E520
     virtual void SetGroupsMask(unsigned int mask);                   // 24 0x0081E5F0

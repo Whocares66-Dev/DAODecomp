@@ -23,40 +23,30 @@
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
 
-bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
-// From
-// src/Rendering/0x0053D4E0_GraphicsStructures_ObjectNodeEmitterGroup_GetMemoryFootprint.cpp
 // FUNCTION: 0x0053D4E0
 void GraphicsStructures::ObjectNodeEmitterGroup::GetMemoryFootprint(int *bytes, int *extra)
 {
-    int *b = bytes;
-    int *e = extra;
     int baseBytes;
     int baseExtra;
-    *b = 0;
-    *e = 0;
-    *b += 0x250;
+    *bytes = 0;
+    *extra = 0;
+    *bytes += sizeof(ObjectNodeEmitterGroup);
     ObjectNode::GetMemoryFootprint(&baseBytes, &baseExtra);
-    *b += baseBytes;
-    *e += baseExtra;
+    *bytes += baseBytes;
+    *extra += baseExtra;
 }
 
-// From
-// src/Rendering/0x0053D520_GraphicsStructures_ObjectNodeEmitterGroup_Render.cpp
 // FUNCTION: 0x0053D520
 void GraphicsStructures::ObjectNodeEmitterGroup::Render(Renderer::RenderContext *context)
 {
     unsigned count = emitters.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        ObjectNodeEmitter *e = emitters[i];
-        e->Render(context);
+        ObjectNodeEmitter *emitter = emitters[i];
+        emitter->Render(context);
     }
 }
 
-// From
-// src/Rendering/0x0053D5A0_GraphicsStructures_ObjectNodeEmitterGroup_UpdateBonePalette.cpp
 // FUNCTION: 0x0053D5A0
 void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
 {
@@ -94,27 +84,15 @@ void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(Renderer::RenderCo
     }
 }
 
-template <>
-inline __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
-    GraphicsStructures::ObjectNodeEmitter *>::End()
-{
-    if (!this->empty())
-        return &this->back() + 1;
-    return 0;
-}
-
 // FUNCTION: 0x0053D790
 void GraphicsStructures::ObjectNodeEmitterGroup::SetEmitterCutoffOpacity(float opacity)
 {
-    ECBase::ECDynArray<ObjectNodeEmitter *> &list = emitters;
-    ObjectNodeEmitter **end = list.End();
-    ObjectNodeEmitter **emitter = list.Begin();
+    ObjectNodeEmitter **end = emitters.End();
+    ObjectNodeEmitter **emitter = emitters.Begin();
     for (; emitter != end; ++emitter)
         (*emitter)->opacity = opacity;
 }
 
-// From
-// src/Rendering/0x0053D7F0_GraphicsStructures_ObjectNodeEmitterGroup_ObjectNodeEmitterGroup.cpp
 // FUNCTION: 0x0053D7F0
 GraphicsStructures::ObjectNodeEmitterGroup::ObjectNodeEmitterGroup(Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNode(owner, blueprint), groupBlueprint(0), head(0.0f, 0.0f, 0.0f), unk200(0.0f, 0.0f, 0.0f),
@@ -134,16 +112,12 @@ IRenderable *ObjectNodeMesh::GetOwnerRenderable()
 
 } // namespace GraphicsStructures
 
-// From
-// src/Rendering/0x0053D9B0_GraphicsStructures_ObjectNodeEmitterGroup_ObjectNodeEmitterGroup.cpp
 // FUNCTION: 0x0053D9B0
 GraphicsStructures::ObjectNodeEmitterGroup::~ObjectNodeEmitterGroup()
 {
     emitters.Clear(false);
 }
 
-// From
-// src/Rendering/0x0053DA60_GraphicsStructures_ObjectNodeEmitterGroup_AddEmitter.cpp
 // FUNCTION: 0x0053DA60
 void GraphicsStructures::ObjectNodeEmitterGroup::AddEmitter(ObjectNodeEmitter *emitterNode)
 {

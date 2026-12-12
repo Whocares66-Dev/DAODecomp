@@ -25,6 +25,7 @@
 #include "dao_vc8_intrin.h"
 #include "ECResMan/ResMan.h"
 #include "OnlineFeatures.h"
+#include "PRCGUIShared.h"
 #include "ContentManager.h"
 #include "AddInsManager.h"
 #include "MD5.h"
@@ -64,14 +65,11 @@ extern CTlkTable *g_tlkTable;
 
 static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
-    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+    s.ReplaceAll(&from, &to);
 }
 
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
-// Defined below as COMDAT (0x00498490).
-template <> inline Offer *ECBase::ECDynArray<Offer>::At(unsigned int);
 
 // the character's address, clamped to the terminator past the end
 // (std::wstring's checked element access)

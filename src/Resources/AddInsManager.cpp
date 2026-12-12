@@ -72,12 +72,7 @@ void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 
 static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
-    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
-}
-
-static inline void AssignPrereqText(ECBase::ECString &field, const ECBase::ECString &value)
-{
-    field = value;
+    s.ReplaceAll(&from, &to);
 }
 
 static __forceinline void ReportInvalidPrereq()
@@ -96,11 +91,6 @@ static inline AddInRecord &PickAddIn(AddInsManager &list, unsigned index)
 }
 
 using ECBase::ECString;
-
-static inline void AssignXmlText(ECString &field, const ECString &text)
-{
-    field = text;
-}
 
 // FUNCTION: 0x005ECA90
 bool AddInRecord::UidEqualsNoCase(AddInRecord *other)
@@ -569,7 +559,7 @@ void AddInsManager::FindAddInFolder(const ECBase::ECString &name, bool *found, b
 {
     *found = false;
     *hasFiles = false;
-    ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"ADDINS")) + name;
+    ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(L"ADDINS") + name;
     *isBuildAddIn = false;
 
     WIN32_FIND_DATAW data;
@@ -579,13 +569,11 @@ void AddInsManager::FindAddInFolder(const ECBase::ECString &name, bool *found, b
         DWORD error = 0;
         while (error != ERROR_NO_MORE_FILES)
         {
-            if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
-                const_cast<ECBase::ECString &>(name).EqualsNoCase(data.cFileName))
+            if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && name.EqualsNoCase(data.cFileName))
             {
                 *found = true;
                 FindClose(handle);
-                path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"ADDINS")) + name +
-                       L"\\" + static_cast<const ECBase::ECString &>("*");
+                path = ECFileAccess::Aliases::Get()->Find(L"ADDINS") + name + L"\\" + "*";
                 handle = FindFirstFileW(path.c_str(), &data);
                 error = 0;
                 do
@@ -612,21 +600,19 @@ void AddInsManager::FindAddInFolder(const ECBase::ECString &name, bool *found, b
         FindClose(handle);
     }
 
-    path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"BUILD_ADDINS")) + name;
+    path = ECFileAccess::Aliases::Get()->Find(L"BUILD_ADDINS") + name;
     handle = FindFirstFileW(path.c_str(), &data);
     if (handle != INVALID_HANDLE_VALUE)
     {
         DWORD error = 0;
         while (error != ERROR_NO_MORE_FILES)
         {
-            if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
-                const_cast<ECBase::ECString &>(name).EqualsNoCase(data.cFileName))
+            if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && name.EqualsNoCase(data.cFileName))
             {
                 *found = true;
                 *isBuildAddIn = true;
                 FindClose(handle);
-                path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"BUILD_ADDINS")) +
-                       name + L"\\" + static_cast<const ECBase::ECString &>("*");
+                path = ECFileAccess::Aliases::Get()->Find(L"BUILD_ADDINS") + name + L"\\" + "*";
                 handle = FindFirstFileW(path.c_str(), &data);
                 error = 0;
                 do
@@ -765,8 +751,7 @@ ECBase::ECString AddInsManager::ReadLocalizedText(const TiXmlElement *node)
 bool AddInsManager::CreateDefaultAddInsXml()
 {
     bool ok = true;
-    ECBase::ECString path =
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"AddIns.xml";
+    ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"AddIns.xml";
     TiXmlDocument doc(path.ToNarrow().c_str());
     doc.Parse("<?xml version=\"1.0\" encoding=\"utf-8\" ?>\n<!--   AddIn "
               "information -->\n<AddInsList>\n</AddInsList>",
@@ -964,12 +949,12 @@ void AddInsManager::ParsePrereqItem(const TiXmlAttribute *first_attribute, const
             }
             else if (strcmp(name, "microContentID") == 0)
             {
-                AssignPrereqText(item.w00, text);
+                item.w00 = text;
                 flags |= 2;
             }
             else if (strcmp(name, "Title") == 0)
             {
-                AssignPrereqText(item.w24, text);
+                item.w24 = text;
                 const ECBase::ECString &loc = ReadLocalizedText(element);
                 if (!loc.empty())
                 {
@@ -1011,7 +996,7 @@ void AddInsManager::ParsePrereqItemWithStrref(TiXmlAttribute *first_attribute)
             }
             else if (strcmp(name, "microContentID") == 0)
             {
-                AssignPrereqText(item.w00, text);
+                item.w00 = text;
                 flags |= 2;
             }
             else if (strcmp(name, "strref") == 0)
@@ -1021,7 +1006,7 @@ void AddInsManager::ParsePrereqItemWithStrref(TiXmlAttribute *first_attribute)
             }
             else if (strcmp(name, "Title") == 0)
             {
-                AssignPrereqText(item.w24, text);
+                item.w24 = text;
                 flags |= 8;
             }
             else
@@ -1475,28 +1460,28 @@ bool AddInsManager::ParseAddInItem(const TiXmlNode *node)
         child = node->FirstChild("Image");
         if (child && child->ToElement())
         {
-            entry30.w4 = static_cast<const ECBase::ECString &>(child->ToElement()->GetText());
+            entry30.w4 = child->ToElement()->GetText();
         }
         child = node->FirstChild("ReleaseDate");
         if (child && child->ToElement())
         {
-            entry30.w8 = static_cast<const ECBase::ECString &>(child->ToElement()->GetText());
+            entry30.w8 = child->ToElement()->GetText();
             Online::ParseReleaseDate(entry30.w8);
         }
         child = node->FirstChild("Version");
         if (child && child->ToElement())
         {
-            entry30.w9 = static_cast<const ECBase::ECString &>(child->ToElement()->GetText());
+            entry30.w9 = child->ToElement()->GetText();
         }
         child = node->FirstChild("GameVersion");
         if (child && child->ToElement())
         {
-            entry30.w10 = static_cast<const ECBase::ECString &>(child->ToElement()->GetText());
+            entry30.w10 = child->ToElement()->GetText();
         }
         child = node->FirstChild("Type");
         if (child && child->ToElement())
         {
-            entry30.w12 = static_cast<const ECBase::ECString &>(child->ToElement()->GetText());
+            entry30.w12 = child->ToElement()->GetText();
         }
         const TiXmlElement *list = node->FirstChildElement("PrereqList");
         if (list)
@@ -1764,7 +1749,7 @@ bool AddInsManager::SaveAddInsXml()
 {
     using ECBase::ECString;
     bool result = false;
-    ECString path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECString &>(L"OPTIONS")) + L"AddIns.xml";
+    ECString path = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"AddIns.xml";
     TiXmlDocument doc;
     FILE *file = _wfopen(path.c_str(), L"rb");
     if (file)
@@ -1923,7 +1908,7 @@ bool AddInsManager::LoadAddIns()
     records10.Clear(false);
     entries20.Clear(false);
 
-    ECString path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECString &>(L"OPTIONS")) + L"AddIns.xml";
+    ECString path = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"AddIns.xml";
     TiXmlDocument document;
     FILE *file = _wfopen(path.c_str(), L"rb");
     if (file)
@@ -1947,31 +1932,31 @@ bool AddInsManager::LoadAddIns()
             if (element)
             {
                 ECString value;
-                AssignXmlText(entry30.w0, element->Attribute("UID"));
-                AssignXmlText(value, element->Attribute("ExtendedModuleUID"));
+                entry30.w0 = element->Attribute("UID");
+                value = element->Attribute("ExtendedModuleUID");
                 if (value.empty())
                 {
-                    AssignXmlText(value, element->Attribute("ExtendedModuleName"));
+                    value = element->Attribute("ExtendedModuleName");
                     if (value.empty())
-                        AssignXmlText(value, element->Attribute("ModuleName"));
+                        value = element->Attribute("ModuleName");
                 }
                 entry30.w1 = value;
-                AssignXmlText(value, element->Attribute("Priority"));
+                value = element->Attribute("Priority");
                 if (!value.empty())
                     entry30.priority = atoi(value.ToNarrow().c_str());
-                AssignXmlText(value, element->Attribute("Enabled"));
+                value = element->Attribute("Enabled");
                 if (!value.empty())
                 {
                     int enabled = atoi(value.ToNarrow().c_str());
                     entry30.enabled = enabled != 0;
                 }
-                AssignXmlText(value, element->Attribute("State"));
+                value = element->Attribute("State");
                 if (!value.empty())
                     entry30.addInState = atoi(value.ToNarrow().c_str());
-                AssignXmlText(value, element->Attribute("BioWare"));
+                value = element->Attribute("BioWare");
                 if (!value.empty() && atoi(value.ToNarrow().c_str()) != 0)
                     entry30.isBioWare = true;
-                AssignXmlText(value, element->Attribute("RequiresAuthorization"));
+                value = element->Attribute("RequiresAuthorization");
                 if (!value.empty() && atoi(value.ToNarrow().c_str()) != 0)
                     entry30.requiresAuthorization = true;
                 ECString format(element->Attribute("Format"));

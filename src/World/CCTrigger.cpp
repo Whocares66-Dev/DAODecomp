@@ -60,6 +60,9 @@ extern const unsigned char DAT_00B593FE;
 
 #pragma intrinsic(_WriteBarrier)
 
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
+
 static inline float LengthXYZ(const Math::Vector4f &v)
 {
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
@@ -72,16 +75,12 @@ static inline float LengthXYZ(__m128 v)
     return sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
 }
 
-template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
-
 static __forceinline void ReverbFromTrigger(CCTriggerAudioReverb *t)
 {
     ECBase::ECString s;
     s = t->reverbString;
     SoundManager::Get()->SetReverbPreset(s, 0.0f, -1.0f);
 }
-
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
 
 // VC8 emits these save template IDs in reverse order in .bss.
 int CCTriggerAudioMusicVolume::s_dataClass;
@@ -98,7 +97,7 @@ void CCTrigger::Update()
 {
     unsigned __int64 t = Clock::Microseconds();
     this->objectTimer->Update();
-    this->StepCommands((int)t, (int)(t >> 32));
+    this->StepCommands(static_cast<int>(t), static_cast<int>(t >> 32));
 }
 
 static inline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -492,13 +491,13 @@ void CCTriggerAudioVolume::WriteSoundListToSave(Gff4::BlockRef *blockRef)
 }
 
 // FUNCTION: 0x00799C30
-void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3)
+void Gff4::BlockRef::SetListElementVector3(unsigned int index, const Vector3f *vec3)
 {
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int sz = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->WriteVector4AlignedAt(sz * index + 4, reinterpret_cast<__m128 *>(const_cast<float *>(vec3)));
+        child->WriteVector4AlignedAt(sz * index + 4, &vec3->simd);
     }
 }
 
@@ -544,11 +543,10 @@ void CCTrigger::SaveToStruct(Gff4::BlockRef *saveStruct)
         {
             do
             {
-                Math::Vector4f d;
-                d.v = _mm_sub_ps(this->points[index].simd, origin.v);
-                ref->SetListElementVector3(index, &d.x);
+                const Vector3f d(_mm_sub_ps(this->points[index].simd, origin.v));
+                ref->SetListElementVector3(index, &d);
                 ++index;
-            } while ((int)index < this->pointCount);
+            } while (static_cast<int>(index) < this->pointCount);
         }
     }
 }
@@ -1172,8 +1170,8 @@ void CCTrigger::SetLocation(CCArea *area, const Math::Vector4f *position, int fl
             {
                 CScriptEvent *ev = new CScriptEvent();
                 ev->type = 3;
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)this->CGameObject_data.Get(),
-                                                            (int)this->CGameObject_data.Get(), 10, ev);
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, this->CGameObject_data.Get(),
+                                                            this->CGameObject_data.Get(), 10, ev);
             }
         }
         this->spawnHandled = 1;

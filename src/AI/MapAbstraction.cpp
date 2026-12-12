@@ -3,64 +3,12 @@
 
 #include "PCH/AIPCH.h"
 #include "Pathfinding/MapAbstraction.h"
-#include <deque>
 #include "Pathfinding/AbstractSearch.h"
-#include <string.h>
-#include "ECBase/ECDynArray.h"
-#include "Pathfinding/MapAbstractionBuilder.h"
-#include "Pathfinding/Pathfinder.h"
-#include <math.h>
-#include <algorithm>
-#include "Pathfinding/AreaGridMap.h"
 #include "Gff4/ListReader.h"
-#include "Math/Vector3f.h"
-#include "Pathfinding/Grid.h"
-#include "Pathfinding/MapAbstractionSearchEnvironment.h"
-#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
-#include "Pathfinding/MapSearchEnvironment.h"
-
-namespace Pathfinding
-{
-} // namespace Pathfinding
-
-void __cdecl _invalid_parameter_noinfo();
+#include <deque>
+#include <string.h>
 
 using namespace Pathfinding;
-
-namespace Pathfinding
-{
-struct Binding
-{
-    unsigned int a;
-    int b;
-    unsigned char c;
-    unsigned char pad[3];
-};
-
-struct SuperPlace
-{
-    unsigned int block;
-    int entrance;
-    unsigned char place;
-    unsigned char pad[3];
-};
-
-} // namespace Pathfinding
-
-__forceinline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
-{
-    return first == 0 ? 0 : (unsigned int)(last - first);
-}
-
-__forceinline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *last)
-{
-    return first == 0 ? 0 : int(last - first);
-}
-
-__forceinline short addBlock(int block, int delta)
-{
-    return (short)(block + delta);
-}
 
 // From src/AI/0x00A49C70_Pathfinding_MapAbstraction_BlockOfCell.cpp
 // FUNCTION: 0x00A49C70
@@ -86,11 +34,7 @@ int Pathfinding::MapAbstraction::EntranceCount(int block)
 {
     if (block >= 0 && block < blockRows * blockColumns)
     {
-        if (!((unsigned)block < blocks.size()))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return Storage(blocks).first[block].entranceCount;
+        return blocks[block].entranceCount;
     }
     return -1;
 }
@@ -99,16 +43,7 @@ int Pathfinding::MapAbstraction::EntranceCount(int block)
 // FUNCTION: 0x00A49D10
 int MapAbstraction::ParentBlock(int block)
 {
-    Block *first = Storage(blocks).first;
-    int size;
-    if (first == 0)
-    {
-        size = 0;
-    }
-    else
-    {
-        size = (int)(Storage(blocks).last - first);
-    }
+    int size = static_cast<int>(blocks.size());
     if (size == blockRows * blockColumns)
     {
         return -1;
@@ -122,16 +57,7 @@ int MapAbstraction::ParentBlock(int block)
 // FUNCTION: 0x00A49D70
 unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
 {
-    Block *first = Storage(blocks).first;
-    int size;
-    if (first == 0)
-    {
-        size = 0;
-    }
-    else
-    {
-        size = (int)(Storage(blocks).last - first);
-    }
+    int size = static_cast<int>(blocks.size());
     if (size == blockColumns * blockRows)
     {
         return 0;
@@ -143,13 +69,7 @@ unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
 // FUNCTION: 0x00A49DC0
 unsigned int Pathfinding::MapAbstraction::BlockOffset(unsigned int index)
 {
-    Block *first = Storage(blocks).first;
-    int size = (first == 0) ? 0 : (int)(Storage(blocks).last - first);
-    if (first == 0 || index >= (unsigned int)size)
-    {
-        _invalid_parameter_noinfo();
-    }
-    unsigned int result = Storage(blocks).first[index].offset;
+    unsigned int result = blocks[index].offset;
     if (index >= (unsigned int)wrapIndex)
     {
         result += 0x10000;
@@ -163,14 +83,7 @@ void Pathfinding::MapAbstraction::EntranceCell(int block, int entrance, int *out
 {
     if (block >= 0 && block < blockRows * blockColumns)
     {
-        unsigned int count = Storage(blocks).first == 0
-                                 ? 0
-                                 : (unsigned int)(Storage(blocks).last - Storage(blocks).first);
-        if (!((unsigned int)block < count))
-        {
-            _invalid_parameter_noinfo();
-        }
-        if (entrance < (int)Storage(blocks).first[block].entranceCount)
+        if (entrance < blocks[block].entranceCount)
         {
             int off = (int)BlockOffset((unsigned int)block) + entrance * 2;
             int v = memory[(unsigned int)off];
@@ -189,16 +102,7 @@ int Pathfinding::MapAbstraction::ParentEntrance(int block, int k)
 {
     if (block != -1)
     {
-        Block *first = Storage(blocks).first;
-        int size;
-        if (first == 0)
-        {
-            size = 0;
-        }
-        else
-        {
-            size = (int)(Storage(blocks).last - first);
-        }
+        int size = static_cast<int>(blocks.size());
         if (size != blockRows * blockColumns)
         {
             unsigned int idx = BlockOffset(block) - k - 1;
@@ -213,9 +117,7 @@ int Pathfinding::MapAbstraction::ParentEntrance(int block, int k)
 void Pathfinding::MapAbstraction::SuperEntranceCell(int block, int entrance, int *outColumn, int *outRow)
 {
     int index = blockRows * blockColumns + block;
-    int count = (Storage(blocks).first == 0)
-                    ? 0
-                    : (((int)Storage(blocks).last - (int)Storage(blocks).first) >> 2);
+    int count = static_cast<int>(blocks.size());
     if (index >= count)
     {
         *outRow = 0;
@@ -372,8 +274,6 @@ void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance,
 
 // From
 // src/AI/0x00A4A8E0_Pathfinding_MapAbstraction_OverrideSuperEntrancePlace.cpp
-#define SuperBlockCells() (blockSize + blockSize)
-
 // FUNCTION: 0x00A4A8E0
 void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row)
 {
@@ -388,13 +288,11 @@ void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int
     int half = (blockColumns + 1) / 2;
     int q = superBlock / half;
     int r = superBlock % half;
-    column -= r * SuperBlockCells();
-    row -= q * SuperBlockCells();
+    column -= r * (blockSize + blockSize);
+    row -= q * (blockSize + blockSize);
     ToSub(column, row, &column, &row);
     memory[BlockOffset(index) + twice] = (unsigned char)((row & 0xf) | (column << 4));
 }
-
-#undef SuperBlockCells
 
 // From src/AI/0x00A4A9F0_Pathfinding_MapAbstraction_Load.cpp
 // FUNCTION: 0x00A4A9F0
@@ -419,8 +317,8 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
             {
                 unsigned int *res = list.first;
                 const char *listBytes = base;
-                const unsigned char *after = (const unsigned char *)(listBytes + off + 4);
-                unsigned int value = *(const unsigned int *)(listBytes + off);
+                const unsigned char *after = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(listBytes, off);
+                unsigned int value = *Gff4::StructReader::ListPointer::HeaderAt(listBytes, off);
                 list.listAddress = *res;
                 unsigned int *next = res + 1;
                 {
@@ -513,41 +411,18 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
     out->resize(0, SuperPair());
     if (index >= blockColumns * blockRows)
     {
-        Block *first = Storage(blocks).first;
-        int count;
-        if (first == 0)
+        if (index < static_cast<int>(blocks.size()))
         {
-            count = 0;
-        }
-        else
-        {
-            count = (Storage(blocks).last - first);
-        }
-        if (index < count)
-        {
-            if (!((unsigned int)index < (unsigned int)checkedCount(first, Storage(blocks).last)))
-            {
-                _invalid_parameter_noinfo();
-            }
-            if (entrance < (int)Storage(blocks).first[index].entranceCount)
+            if (entrance < blocks[index].entranceCount)
             {
                 int end = EdgesEnd(index, entrance);
                 unsigned int begin = (unsigned int)EdgesBegin(index, entrance);
                 int superColumns = (blockColumns + 1) / 2;
                 for (; begin < (unsigned int)end; ++begin)
                 {
-                    if (!((unsigned int)index <
-                          (unsigned int)checkedCount(Storage(blocks).first, Storage(blocks).last)))
-                    {
-                        _invalid_parameter_noinfo();
-                    }
-                    Block *blockData = Storage(blocks).first + index;
+                    Block *blockData = &blocks[index];
                     unsigned int off = BlockOffset(index) + begin + (unsigned int)blockData->entranceCount * 2;
-                    if (!(off < checkedBytes(Storage(memory).first, Storage(memory).last)))
-                    {
-                        _invalid_parameter_noinfo();
-                    }
-                    unsigned char edge = Storage(memory).first[off];
+                    unsigned char edge = memory[off];
                     SuperPair entry;
                     short neighbourEntrance = (short)(char)(edge & 0x1f);
 
@@ -567,7 +442,7 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
                         out->push_back(entry);
                         break;
                     case 3:
-                        entry.hi = addBlock(block, -1);
+                        entry.hi = static_cast<unsigned short>(block - 1);
                         out->push_back(entry);
                         break;
                     case 7:
@@ -575,7 +450,7 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
                         out->push_back(entry);
                         break;
                     case 4:
-                        entry.hi = addBlock(block, 1 - superColumns);
+                        entry.hi = static_cast<unsigned short>(block + 1 - superColumns);
                         out->push_back(entry);
                         break;
                     case 5:

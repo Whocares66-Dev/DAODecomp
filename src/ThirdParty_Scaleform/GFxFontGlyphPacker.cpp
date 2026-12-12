@@ -151,10 +151,8 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
 
 // FUNCTION: 0x00979F50 std::ghash_set::add
 
-// From src/ThirdParty_Scaleform/0x0097A0B0_FUN_0097A0B0.cpp
 // FUNCTION: 0x0097A0B0 GRectPacker::AddRect
 
-// From src/ThirdParty_Scaleform/0x0097A130_FUN_0097A130.cpp
 // FUNCTION: 0x0097A130
 GFxFontGlyphPacker::GFxFontGlyphPacker(GFxFontPackParams *params, GFxImageCreator *pimageCreator,
                                        GFxRenderConfig *prenderConfig, GFxLog *plog, GFxResourceId *ptextureIdGen,
@@ -168,20 +166,11 @@ GFxFontGlyphPacker::GFxFontGlyphPacker(GFxFontPackParams *params, GFxImageCreato
     Packer.SetHeight(PackTextureConfig.TextureHeight);
 }
 
-#pragma inline_depth(0)
-static inline void AddPackerRect(GRectPacker &packer, unsigned w, unsigned h, unsigned id)
-{
-    packer.AddRect(w, h, id);
-}
-
-#pragma inline_depth()
-// From src/ThirdParty_Scaleform/0x0097A200_FUN_0097A200.cpp
 // FUNCTION: 0x0097A200
 GFxFontGlyphPacker::~GFxFontGlyphPacker()
 {
 }
 
-// From src/ThirdParty_Scaleform/0x0097A2C0_FUN_0097A2C0.cpp
 // FUNCTION: 0x0097A2C0
 UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *glyphs, UInt start, UInt end, UInt texIdx)
 {
@@ -195,7 +184,7 @@ UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *glyphs, UInt sta
             Float r = (Float)ceil(gi.PixBounds.Right);
             Float x = gi.PixBounds.Left;
             Float b = (Float)ceil(gi.PixBounds.Bottom);
-            AddPackerRect(Packer, (UInt)(r - (Float)floor(x)), (UInt)(b - (Float)floor(gi.PixBounds.Top)), i);
+            Packer.AddRect((UInt)(r - (Float)floor(x)), (UInt)(b - (Float)floor(gi.PixBounds.Top)), i);
         }
     }
     Packer.Pack();
@@ -309,7 +298,6 @@ void GFxFontGlyphPacker::CreateTextureGlyphData(GTL::garray<GlyphInfo> *glyphs, 
 }
 
 // Builds and packs glyph records for fonts without existing texture data.
-// From src/ThirdParty_Scaleform/0x0097AB80_FUN_0097AB80.cpp
 // FUNCTION: 0x0097AB80
 void GFxFontGlyphPacker::Generate(const GTL::garray<GFxFontResource *> &fonts)
 {
@@ -336,7 +324,6 @@ void GFxFontGlyphPacker::Generate(const GTL::garray<GFxFontResource *> &fonts)
     generateTextures(&glyphs, n);
 }
 
-// From src/ThirdParty_Scaleform/0x0097ACF0_FUN_0097ACF0.cpp
 // FUNCTION: 0x0097ACF0
 void GFx_GenerateFontBitmaps(GFxFontPackParams *params, const GTL::garray<GFxFontResource *> &fonts,
                              GFxImageCreator *pimageCreator, GFxRenderConfig *prenderConfig, GFxLog *plog,

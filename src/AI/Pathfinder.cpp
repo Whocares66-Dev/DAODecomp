@@ -19,13 +19,6 @@ __forceinline float Length(__m128 direction)
     return sqrtf(point.x * point.x + point.y * point.y + point.z * point.z);
 }
 
-__forceinline void CopyCoordinates(Math::Vector4f &out, const float *point)
-{
-    out.x = point[0];
-    out.y = point[1];
-    out.z = point[2];
-}
-
 __forceinline const float *Coordinates(const Math::Vector4f &point)
 {
     return &point.x;
@@ -94,9 +87,9 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
     Math::Vector4f cur;
     Math::Vector4f fromV;
     Math::Vector4f toV;
-    CopyCoordinates(fromV, from);
+    SetXYZ(fromV, from[0], from[1], from[2]);
     cur.v = fromV.v;
-    CopyCoordinates(toV, to);
+    SetXYZ(toV, to[0], to[1], to[2]);
 
     // The march and the final ring scan share the same aligned storage.
     union __declspec(align(16)) {

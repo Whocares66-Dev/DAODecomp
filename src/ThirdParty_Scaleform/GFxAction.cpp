@@ -709,6 +709,11 @@ int GFxEventId::ConvertToButtonKeyCode() const
     return kcVar;
 }
 
+static inline const char *ActionString(const UByte *data)
+{
+    return reinterpret_cast<const char *>(data);
+}
+
 // FUNCTION: 0x009310B0
 void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
 {
@@ -1071,7 +1076,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
         {
 
             int iVar = 0;
-            const char *functionNameVar = (const char *)&instructionDataArg[3 + iVar];
+            const char *functionNameVar = ActionString(&instructionDataArg[3 + iVar]);
             iVar += (int)strlen(functionNameVar) + 1;
 
             int argCountVar = instructionDataArg[3 + iVar] | (instructionDataArg[3 + iVar + 1] << 8);
@@ -1109,7 +1114,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
             {
                 int argRegisterVar = instructionDataArg[3 + iVar];
                 iVar++;
-                const char *argNameVar = (const char *)&instructionDataArg[3 + iVar];
+                const char *argNameVar = ActionString(&instructionDataArg[3 + iVar]);
                 iVar += (int)strlen(argNameVar) + 1;
 
                 Log("\t\targ[%d] - reg[%d] - '%s'\n", argiVar, argRegisterVar, argNameVar);
@@ -1124,7 +1129,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
         {
 
             int iVar = 0;
-            const char *functionNameVar = (const char *)&instructionDataArg[3 + iVar];
+            const char *functionNameVar = ActionString(&instructionDataArg[3 + iVar]);
             iVar += (int)strlen(functionNameVar) + 1;
 
             int argCountVar = instructionDataArg[3 + iVar] | (instructionDataArg[3 + iVar + 1] << 8);
@@ -1134,7 +1139,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
 
             for (int argiVar = 0; argiVar < argCountVar; argiVar++)
             {
-                const char *argNameVar = (const char *)&instructionDataArg[3 + iVar];
+                const char *argNameVar = ActionString(&instructionDataArg[3 + iVar]);
                 iVar += (int)strlen(argNameVar) + 1;
 
                 Log("\t\targ[%d] - '%s'\n", argiVar, argNameVar);
@@ -2372,7 +2377,7 @@ void GASActionBuffer::ProcessDeclDict(GASStringContext *psc, UInt startPc, UInt 
     Dictionary.resize(count);
     for (UInt ct = 0; ct < count; ct++)
     {
-        Dictionary[ct] = psc->CreateString((const char *)&buffer[i + 3]);
+        Dictionary[ct] = psc->CreateString(ActionString(&buffer[i + 3]));
         while (buffer[i + 3])
         {
             if (i >= stopPc)
@@ -2389,6 +2394,46 @@ void GASActionBuffer::ProcessDeclDict(GASStringContext *psc, UInt startPc, UInt 
     }
 }
 
+namespace
+{
+struct TryData
+{
+    const UByte *pData;
+    inline TryData(const UByte *p) : pData(p)
+    {
+    }
+    inline bool HasCatch() const
+    {
+        return (pData[0] & 1) != 0;
+    }
+    inline bool HasFinally() const
+    {
+        return (pData[0] & 2) != 0;
+    }
+    inline bool CatchInRegister() const
+    {
+        return (pData[0] & 4) != 0;
+    }
+    inline UInt16 GetTrySize() const
+    {
+        return UInt16(pData[1] | (pData[2] << 8));
+    }
+    inline UInt16 GetCatchSize() const
+    {
+        return UInt16(pData[3] | (pData[4] << 8));
+    }
+    inline UInt16 GetFinallySize() const
+    {
+        return UInt16(pData[5] | (pData[6] << 8));
+    }
+    inline UInt GetCatchRegister() const
+    {
+        return (HasCatch() && CatchInRegister()) ? UInt(pData[7]) : ~0u;
+    }
+};
+
+} // namespace
+
 // FUNCTION: 0x00936110
 void GASEnvironment::UnwindTryBlocks(UInt pc, int *ptryBlocksCount)
 {
@@ -2398,8 +2443,7 @@ void GASEnvironment::UnwindTryBlocks(UInt pc, int *ptryBlocksCount)
         for (; unkB4.size() > 0 && n >= 0; --n)
         {
             const GASUnknown_00934B50 &tb = unkB4[unkB4.size() - 1];
-            if (pc >= (UInt)tb.StartPc &&
-                pc < tb.StartPc + (UInt)(UInt16)(tb.pActionData[1] | (tb.pActionData[2] << 8)))
+            if (pc >= (UInt)tb.StartPc && pc < tb.StartPc + TryData(tb.pActionData).GetTrySize())
                 return;
             --(*ptryBlocksCount);
             unkB4.resize(unkB4.size() - 1);
@@ -4381,41 +4425,6 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
     bool isFunc2 = (execType == Exec_Function2);
 
     const UByte *Buffer = GetBufferPtr();
-    int hack00 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack01 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack02 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack03 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack04 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack05 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack06 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack07 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack08 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack09 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack10 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack11 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack12 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack13 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack14 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack15 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack16 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack17 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack18 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack19 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack20 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack21 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack22 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack23 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack24 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack25 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack26 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack27 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack28 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack29 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack30 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack31 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack32 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack33 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
-    int hack34 = 0; // HACK(0x0093DF70): SIB base/index order depends on the outer-scope local count
 
     bool isOrigTargetValid = env->IsTargetValid();
     GFxASCharacter *poriginalTarget = env->GetTarget();
@@ -5769,9 +5778,9 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x83: {
-                const char *url = (const char *)&Buffer[pc + 3];
+                const char *url = ActionString(&Buffer[pc + 3]);
                 UInt urlLen = (UInt)strlen(url);
-                const char *target = (const char *)&Buffer[pc + 3 + urlLen + 1];
+                const char *target = ActionString(&Buffer[pc + 3 + urlLen + 1]);
 
                 if (verboseAction)
                     log.LogAction("GetURL - path: %s  URL: %s", target, url);
@@ -5883,7 +5892,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x8B: {
-                const char *ptargetName = (const char *)&Buffer[pc + 3];
+                const char *ptargetName = ActionString(&Buffer[pc + 3]);
                 if (ptargetName[0] == 0)
                 {
                     env->SetTarget(poriginalTarget);
@@ -5907,7 +5916,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x8C: {
-                const char *frameLabel = (const char *)&Buffer[pc + 3];
+                const char *frameLabel = ActionString(&Buffer[pc + 3]);
                 if (env->IsTargetValid())
                 {
                     GFxASCharacter *ptarget = env->GetTarget();
@@ -5926,7 +5935,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 int i = pc;
                 i += 3;
 
-                GASString name = env->CreateString((const char *)&Buffer[i]);
+                GASString name = env->CreateString(ActionString(&Buffer[i]));
                 i += (int)name.GetSize() + 1;
 
                 int nargs = Buffer[i] | (Buffer[i + 1] << 8);
@@ -5945,7 +5954,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                     int argReg = Buffer[i];
                     ++i;
 
-                    const char *pargStr = (const char *)&Buffer[i];
+                    const char *pargStr = ActionString(&Buffer[i]);
                     UPInt argLen = strlen(pargStr);
                     i += (int)func->AddArg(argReg, env->CreateString(pargStr, argLen)).Name.GetSize() + 1;
                 }
@@ -6082,7 +6091,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                     }
                     else if (type == 0)
                     {
-                        const GASString str(env->CreateString((const char *)&Buffer[i + 3]));
+                        const GASString str(env->CreateString(ActionString(&Buffer[i + 3])));
                         i += (int)str.GetSize() + 1;
                         env->Push(str);
 
@@ -6246,7 +6255,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 int i = pc;
                 i += 3;
 
-                GASString name = env->CreateString((const char *)&Buffer[i]);
+                GASString name = env->CreateString(ActionString(&Buffer[i]));
                 i += (int)name.GetSize() + 1;
 
                 int nargs = Buffer[i] | (Buffer[i + 1] << 8);
@@ -6254,7 +6263,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
                 for (int n = 0; n < nargs; n++)
                 {
-                    i += (int)func->AddArg(0, env->CreateString((const char *)&Buffer[i])).Name.GetSize() + 1;
+                    i += (int)func->AddArg(0, env->CreateString(ActionString(&Buffer[i]))).Name.GetSize() + 1;
                 }
 
                 int codeLength = Buffer[i] | (Buffer[i + 1] << 8);
@@ -6366,14 +6375,14 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             if (topIdx > (UInt)tb.StackTop)
                 env->Drop(topIdx - (UInt)tb.StackTop);
 
-            const UByte *pdata = tb.pActionData;
-            if (pdata[0] & 2)
+            TryData td(tb.pActionData);
+            if (td.HasFinally())
             {
                 int finallyPc = tb.StartPc;
-                finallyPc += pdata[1] | (pdata[2] << 8);
-                finallyPc += pdata[3] | (pdata[4] << 8);
+                finallyPc += td.GetTrySize();
+                finallyPc += td.GetCatchSize();
                 env->InFinally = 1;
-                Execute(env, finallyPc, pdata[5] | (pdata[6] << 8), retval, WithStack, execType);
+                Execute(env, finallyPc, td.GetFinallySize(), retval, WithStack, execType);
                 env->InFinally = 0;
             }
         } while (--i > 0);
@@ -6397,45 +6406,6 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
         log.LogAction("\n");
 }
 
-namespace
-{
-struct TryData
-{
-    const UByte *pData;
-    inline TryData(const UByte *p) : pData(p)
-    {
-    }
-    inline bool HasCatch() const
-    {
-        return (pData[0] & 1) != 0;
-    }
-    inline bool HasFinally() const
-    {
-        return (pData[0] & 2) != 0;
-    }
-    inline bool CatchInRegister() const
-    {
-        return (pData[0] & 4) != 0;
-    }
-    inline UInt16 GetTrySize() const
-    {
-        return UInt16(pData[1] | (pData[2] << 8));
-    }
-    inline UInt16 GetCatchSize() const
-    {
-        return UInt16(pData[3] | (pData[4] << 8));
-    }
-    inline UInt16 GetFinallySize() const
-    {
-        return UInt16(pData[5] | (pData[6] << 8));
-    }
-    inline UInt GetCatchRegister() const
-    {
-        return (HasCatch() && CatchInRegister()) ? UInt(pData[7]) : ~0u;
-    }
-};
-
-} // namespace
 static inline void SetLocalReg(GASEnvironment *env, UInt reg, const GASValue &val)
 {
     *env->LocalRegisterPtr(reg) = val;
@@ -6445,7 +6415,7 @@ static inline GASString GetCatchName(const TryData &td, GASEnvironment *penv)
 {
     GASString name(penv->GetBuiltin(GASBuiltin_empty_));
     if (td.HasCatch() && !td.CatchInRegister())
-        name = penv->CreateString((const char *)(td.pData + 7));
+        name = penv->CreateString(ActionString(td.pData + 7));
     return name;
 }
 

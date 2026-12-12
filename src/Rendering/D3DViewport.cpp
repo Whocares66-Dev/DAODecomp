@@ -15,7 +15,7 @@ void D3DDriver::D3DViewport::Apply()
 {
     D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *drv = mgr->GetCurrentDriver();
-    D3DGraphicsDriver *w = (D3DGraphicsDriver *)drv->GetWrappedDriver();
+    D3DGraphicsDriver *w = static_cast<D3DGraphicsDriver *>(drv->GetWrappedDriver());
     w->device->SetViewport((const D3DVIEWPORT9 *)&left);
 }
 

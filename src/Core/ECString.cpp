@@ -483,7 +483,7 @@ ECBase::PoolString &ECBase::ECString::replace(size_type offset, size_type count,
 }
 
 // FUNCTION: 0x004C2FC0
-int ECBase::ECString::ReplaceFirst(ECString *from, ECString *to, int start)
+int ECBase::ECString::ReplaceFirst(const ECString *from, const ECString *to, int start)
 {
     size_type found = find(*from, start);
     if (found != npos)
@@ -495,7 +495,7 @@ int ECBase::ECString::ReplaceFirst(ECString *from, ECString *to, int start)
 }
 
 // FUNCTION: 0x004C3000
-void ECBase::ECString::ReplaceAll(ECString *from, ECString *to)
+void ECBase::ECString::ReplaceAll(const ECString *from, const ECString *to)
 {
     int start = 0;
     int found;
@@ -833,18 +833,17 @@ std::wistream &ECBase::ECString::ReadFrom(std::wistream &stream)
 wchar_t ECBase::ECString::s_emptyChars[2];
 
 // FUNCTION: 0x004C4C20
-void ECBase::ECString::Split(wchar_t *delims, void *out)
+void ECBase::ECString::Split(const wchar_t *delims, ECDynArray<ECString> *parts) const
 {
-    ECDynArray<ECString> &parts = *static_cast<ECDynArray<ECString> *>(out);
     size_type start = 0;
     size_type found = find_first_of(delims, start);
     while (found != npos)
     {
         if (start < found)
-            parts.push_back(CheckedSubstring(start, found - start));
+            parts->push_back(CheckedSubstring(start, found - start));
         start = found + 1;
         found = find_first_of(delims, start);
     }
     if (start < size())
-        parts.push_back(CheckedSubstring(start, npos));
+        parts->push_back(CheckedSubstring(start, npos));
 }

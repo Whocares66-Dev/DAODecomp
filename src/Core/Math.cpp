@@ -7,9 +7,7 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <math.h>
-#include <ostream>
 #include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
 #include "Angle.h"

@@ -23,12 +23,6 @@
 
 Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
 
-extern CClientExoApp *g_clientExoApp;
-
-class PRCInstalledContent;
-
-typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
-
 Messages::ClassInfo AddInEnableMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GoToRedeemCodeMessage::s_classInfo = {-1, 0};

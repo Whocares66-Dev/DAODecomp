@@ -61,7 +61,7 @@ Command *CCObject::GetCurrentCommand()
 // FUNCTION: 0x0073C600
 int CCObject::GetCurrentCommandType()
 {
-    Command *cur = currentActionQueue->command;
+    const Command *cur = currentActionQueue->command;
     if (cur != 0)
     {
         return cur->type;
@@ -80,7 +80,7 @@ unsigned char CCObject::HasCommandOfType(int type)
     {
         found = false;
         CommandCursor it;
-        Command *node = *commandQueue.GetFirst(&it);
+        const Command *node = *commandQueue.GetFirst(&it);
         while (node)
         {
             if (node->type == type)
@@ -123,8 +123,8 @@ void CCObject::ClearCurrentCommand(int result, int immediateEvent, unsigned char
     Command *cmd = GetCurrentCommand();
     if (cmd != 0 && (cmd->isStatic == 0 || (cmd->isStatic == 1 && (immediateEvent == 1 || andStatic != 0))))
     {
-        CurrentActionQueue *q = currentActionQueue;
-        SubAction *head = q->subActions.front();
+        CurrentActionQueue *queue = currentActionQueue;
+        const SubAction *head = queue->subActions.front();
         if (head == 0 || hard == 1 || (hard == 0 && head->uninterruptible == 0))
         {
             currentActionQueue->ReleaseSubActions();
@@ -136,7 +136,7 @@ void CCObject::ClearCurrentCommand(int result, int immediateEvent, unsigned char
 // FUNCTION: 0x0073C7B0
 unsigned int CCCreature::ForScript_IsConjuring()
 {
-    SubAction *const &action = currentActionQueue->subActions.front();
+    const SubAction *action = currentActionQueue->subActions.front();
     if (action)
         return action->type;
     return 0;
@@ -171,9 +171,8 @@ void CCObject::ForScript_ClearAllCommands(bool hard, bool andStatic)
     Command *item = *commandQueue.GetFirst(&it);
     while (it.second == true)
     {
-        Command *cur = item;
         Command *next = *commandQueue.GetNext_0xC(&it);
-        if (cur != 0 && cur->isStatic == 0)
+        if (item != 0 && item->isStatic == 0)
         {
             commandQueue.ListRemoveValue(&item);
             h->pool.Release(&item);
@@ -248,8 +247,7 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
     int elapsed = 0;
     SubActionCursor cursor;
     Core::ListQueue<SubAction *> *list = &currentActionQueue->subActions;
-    SubAction **entry = list->GetFirst(&cursor);
-    SubAction *action = *entry;
+    SubAction *action = *list->GetFirst(&cursor);
     if (cursor.second != true)
         return result;
     do
@@ -298,14 +296,12 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
                 if (result != ScriptConst::COMMAND_SUCCESSFUL)
                     return result;
                 list = &currentActionQueue->subActions;
-                entry = list->GetFirst(&cursor);
-                action = *entry;
+                action = *list->GetFirst(&cursor);
                 continue;
             }
         }
     next:
-        entry = currentActionQueue->subActions.GetNext_0xC(&cursor);
-        action = *entry;
+        action = *currentActionQueue->subActions.GetNext_0xC(&cursor);
     } while (cursor.second == true);
     return result;
 }
@@ -331,8 +327,7 @@ int CCObject::AddCommand(Command *command, int where, int mode)
         RunEventScript(ev);
     }
     unsigned int columnHash = 0xed36668a;
-    int cur = GetCurrentCommandType();
-    if (cur == command->type)
+    if (GetCurrentCommandType() == command->type)
     {
         columnHash = 0x7569547a;
     }
@@ -349,9 +344,8 @@ int CCObject::AddCommand(Command *command, int where, int mode)
     CCCreature *creature = GetCreature();
     if (creature != 0 && mode == 3)
     {
-        int obj = command->data->GetObject(0);
-        CCCreature *self = GetCreature();
-        targetChanged = obj != self->combatData->attackTargetId;
+        unsigned int targetId = command->data->GetObject(0);
+        targetChanged = targetId != GetCreature()->combatData->attackTargetId;
     }
     switch (mode)
     {

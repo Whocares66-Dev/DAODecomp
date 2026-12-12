@@ -912,7 +912,6 @@ Messages::ClassInfo *CClientOptions::GetClassInfo()
 // FUNCTION: 0x005E5A20 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x005E5AA0 WStringMap<DebugOptions::Range>::~WStringMap
-template WStringMap<DebugOptions::Range>::~WStringMap();
 
 // FUNCTION: 0x005E5B30
 template <>

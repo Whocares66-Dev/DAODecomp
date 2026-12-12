@@ -61,7 +61,7 @@ class PhysicsParticleActor : public IPhysicsActor
     virtual void SetUnk1C(void *arg);                             // 19 0x00455850 (Stub::NoOp_4)
     virtual void *GetUnk1C();                                       // 20 0x004137B0 (Stub::ReturnZero)
     virtual void GetJointsWithActor(IPhysicsActor *otherActor,
-                                    std::vector<unsigned int> &outVector); // 21 0x0081AC40
+                                    std::vector<IPhysicsJoint *> &outVector); // 21 0x0081AC40
     virtual void SetGroupsMaskBits(unsigned int mask, bool on);            // 22 0x00819A40
     virtual bool HasGroupsMaskBits(unsigned int mask);                     // 23 0x00819AC0
     virtual void SetGroupsMask(unsigned int mask);                         // 24 0x00819AF0

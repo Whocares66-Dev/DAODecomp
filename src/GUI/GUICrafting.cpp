@@ -64,49 +64,13 @@ template <> __declspec(noinline) inline bool std::vector<SmartData::Attribute<in
     return (_Myfirst == 0 ? 0 : (size_type)(_Mylast - _Myfirst)) == 0;
 }
 
-template <>
-__declspec(noinline) inline std::vector<SmartData::Attribute<int> >::size_type std::vector<
-    SmartData::Attribute<int> >::size() const
-{
-    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
-}
+template __declspec(noinline) std::vector<SmartData::Attribute<int> >::size_type std::vector<
+    SmartData::Attribute<int> >::size() const;
 
-// The array attributes' value address (folded out of line at 0x00403C70,
-// this+0xC): the handler reads each array once per loop, so its body is in this
-// unit.
-template <>
-__declspec(noinline) inline ECBase::ECDynArray<GUI::Recipe *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetValueAddress()
-{
-    return &this->value;
-}
-
-template <>
-__declspec(noinline) inline ECBase::ECDynArray<GUI::Ingredient *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetValueAddress()
-{
-    return &this->value;
-}
-
-// From src/GUI/0x004CA960_Crc32.cpp
-// Candidate for 0x004CA960 Crc32.
-
-extern const unsigned int g_crc32Table[256];
-
-extern CClientOptions *g_ClientOptions;
-
-extern GUI::ScaleformManager *g_scaleformManager;
-
-namespace CharGen
-{
-extern wchar_t *s_rimNames[2];
-
-extern unsigned s_rimCount;
-
-
-} // namespace CharGen
+template __declspec(noinline) ECBase::ECDynArray<GUI::Recipe *> *SmartData::Attribute<
+    ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
+template __declspec(noinline) ECBase::ECDynArray<GUI::Ingredient *> *SmartData::Attribute<
+    ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 
 // From src/Messaging/0x00725B30_CountIngredientsMessage_Create.cpp
 // FUNCTION: 0x00725B30
@@ -273,7 +237,8 @@ void GUI::GUICrafting::RegisterMessageHandlers()
 // FUNCTION: 0x00726840 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007268E0
-template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(const ECBase::ECString *name)
+template <>
+int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(const ECBase::ECString *name)
 {
     return name->WideToLongSigned();
 }
@@ -286,28 +251,12 @@ template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Re
 
 // FUNCTION: 0x007269C0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Recipe *> >::GetValue
 
-template <>
-inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::Ingredient *> >::InternalStorage(
-    const ECBase::ECDynArray<GUI::Ingredient *> &initialValue)
-    : value(initialValue)
-{
-}
-
-template <>
-inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::Recipe *> >::InternalStorage(
-    const ECBase::ECDynArray<GUI::Recipe *> &initialValue)
-    : value(initialValue)
-{
-}
-
 // FUNCTION: 0x00726A40 SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00726AC0 SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x00726B00 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// From src/GUI/0x0051F110_ReplaceDesignerTags.cpp
-// CRules embeds an abbreviated C2DASource declaration.
 namespace GUI
 {
 // FUNCTION: 0x00726B80
@@ -318,17 +267,9 @@ void ResetDynArray(int, ECBase::ECDynArray<HighlightInfo *> *array)
 
 } // namespace GUI
 
-// From src/GUI/0x00A27970_SoftwareResample.cpp
-// Candidate for 0x00A27970 SoftwareResample.
-
-void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
-
-// From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
-
 // FUNCTION: 0x00726BE0
 GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name, const ECBase::ECString *product)
-    : a58(id), a68(type), a78(skill), a88(*name),
-      list(ECBase::ECDynArray<Ingredient *>(0)), aCC(*product),
+    : a58(id), a68(type), a78(skill), a88(*name), list(ECBase::ECDynArray<Ingredient *>(0)), aCC(*product),
       aF4(ECBase::ECString()), a11C(ECBase::ECString()), a144(ECBase::ECString()), a16C(0), a17C(false)
 {
     AddNamedMember(L"ID", &a58);
@@ -343,8 +284,8 @@ GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *nam
     AddNamedMember(L"ProductAbilityID", &a16C);
     AddNamedMember(L"HaveAllIngredients", &a17C);
 
-    ItemTemplate::ReadDisplay(*product, aF4.GetValueAddress(),
-                              a11C.GetValueAddress(), a144.GetValueAddress(), a16C.GetValueAddress());
+    ItemTemplate::ReadDisplay(*product, aF4.GetValueAddress(), a11C.GetValueAddress(), a144.GetValueAddress(),
+                              a16C.GetValueAddress());
 }
 
 // FUNCTION: 0x00727290
@@ -432,9 +373,9 @@ void GUI::GUICrafting::OnShow()
                         table->GetStringByRowId(rowId, 0x781ea8e1, &product);
                         if (type != 0)
                         {
-                            Recipe *r = new Recipe(
-                                rowId, type, skill, &name,
-                                &static_cast<const ECBase::ECString &>(product.Left(product.size() - 4)));
+                            Recipe *r =
+                                new Recipe(rowId, type, skill, &name,
+                                           &static_cast<const ECBase::ECString &>(product.Left(product.size() - 4)));
                             if (count1 > 0)
                                 r->AddIngredient(&ingredient1, count1);
                             if (count2 > 0)
@@ -482,14 +423,4 @@ GUI::GUICrafting::GUICrafting()
     AddNamedMember(L"Recipes", &recipes);
     MessageFactoryRegistry::Get()->RegisterText<CountIngredientsMessage>(L"CountIngredientsMessage");
     MessageFactoryRegistry::Get()->RegisterText<CraftItemMessage>(L"CraftItemMessage");
-}
-
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Ingredient *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Recipe *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
 }

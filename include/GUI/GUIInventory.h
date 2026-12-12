@@ -1,7 +1,5 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GUI::GUIInventory. Drafted by tools/gen_headers.py from the matched files;
-// offsets checked below.
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/InternalStorage.h"
@@ -11,24 +9,9 @@
 #include "GUI/GUIScene.h"
 #include <stddef.h>
 #include "FilteredGroupedItemView.h"
-class BackpackSortMessage;
-class ClearMsg;
-class FilterMsg;
-class FilteredGroupedItemView;
-namespace GUI
-{
-class GUIPaperdoll;
-}
-namespace Messages
-{
-class ClassInfo;
-}
+
 class ClearNewlyAcquiredFlagMessage;
 class ContainerChangedMessage;
-namespace GUI
-{
-class ForceInventoryRefreshMessage;
-}
 class PartyBackpackChangedMessage;
 class PartyPlotItemsChangedMessage;
 class SelectedGUICharacterChangedMessage;
@@ -37,6 +20,9 @@ class SetItemListFilterMessage;
 
 namespace GUI
 {
+class ForceInventoryRefreshMessage;
+class GUIPaperdoll;
+
 class GUIInventory : public GUI::GUIScene
 {
   public:
@@ -62,30 +48,15 @@ class GUIInventory : public GUI::GUIScene
     int activeFilterKey;                 // +0x1F4
     unsigned char heroSelected;          // +0x1F8
     char pad_01F9[0x3];                  // +0x1F9 nothing proves a field here
-    SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
+    SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>
         backpackView; // +0x1FC (copy constructor 0x007327C0; OnShow 0x00731280
                       // Get/Set)
-    SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        plotItems; // +0x20C
-    SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        containerView; // +0x21C
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        isContainer; // +0x22C
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        containerHasPlotItems; // +0x23C
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        canAddItemsToContainer; // +0x24C
+    SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup> plotItems;     // +0x20C
+    SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup> containerView; // +0x21C
+    SmartData::Attribute<bool> isContainer;                                                               // +0x22C
+    SmartData::Attribute<bool> containerHasPlotItems;                                                     // +0x23C
+    SmartData::Attribute<bool> canAddItemsToContainer;                                                    // +0x24C
 
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
-    // sources use the library-named HandleMessage_<Message> members.
-  public:
     bool HandleMessage(const ::ClearNewlyAcquiredFlagMessage &message);
     bool HandleMessage(const ::ContainerChangedMessage &message);
     bool HandleMessage(const ::GUI::ForceInventoryRefreshMessage &message);

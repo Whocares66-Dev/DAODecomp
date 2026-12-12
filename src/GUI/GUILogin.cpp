@@ -26,6 +26,7 @@
 #include "CancelTOSMessage.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
+#include "PRCGUIShared.h"
 #include "ContentManager.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "BuyDownloadMessage.h"

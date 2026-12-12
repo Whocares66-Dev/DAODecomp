@@ -718,7 +718,6 @@ bool PRCGUIShared::HandleMessage(const SetOfferSeenMessage &message)
 // FUNCTION: 0x004B4190
 bool PRCGUIShared::HandleMessage(const SetAddInSeenMessage &message)
 {
-    const SetAddInSeenMessage *request = &message;
     if (GetEclipseGame() != 0 && EclipseGame::Get() != 0)
     {
         AddInsManager *manager = GetEclipseGame()->GetAddInManager();
@@ -729,15 +728,14 @@ bool PRCGUIShared::HandleMessage(const SetAddInSeenMessage &message)
         {
             AttrInstalled &installed = content->installedContentList;
             ECBase::ECDynArray<PRCInstalledContent *> entries(*installed.GetValueAddress());
-            if (entries.InlineSize() > (request->addInIndex))
+            if (entries.InlineSize() > message.addInIndex)
             {
-                if (!(*entries.At(request->addInIndex))->a78.Get())
+                if (!(*entries.At(message.addInIndex))->a78.Get())
                 {
                     content->MarkStatusDirty();
                 }
-                (*entries.At(request->addInIndex))->a78.Set(true);
-                name = *(*entries.At(request->addInIndex))
-                            ->microContentId.GetValueAddress();
+                (*entries.At(message.addInIndex))->a78.Set(true);
+                name = *(*entries.At(message.addInIndex))->microContentId.GetValueAddress();
                 installed.NotifyObservers();
             }
         }

@@ -52,7 +52,7 @@ class Block
     {
         *(unsigned int *)(data + offset) = *value;
     }
-    void WriteVector4AlignedAt(unsigned int offset, __m128 *source);   // 0x005FE3E0
+    void WriteVector4AlignedAt(unsigned int offset, const __m128 *source); // 0x005FE3E0
     void WriteByte(unsigned int offset, const unsigned char *value);   // 0x0062A040
     LocString ReadTlkStringAt(unsigned int offset, TypeWord typeWord); // 0x0062F700
     void WriteUInt64(unsigned int offset,

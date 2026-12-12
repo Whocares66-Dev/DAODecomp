@@ -21,15 +21,12 @@
 #include "PopupData.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
-typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-    StrAttr;
+typedef SmartData::Attribute<ECBase::ECString> StrAttr;
+typedef SmartData::Attribute<bool> BoolAttr;
 
-typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-    BoolAttr;
-
-template <class Elem, class List> inline void PushToList(List &list, const Elem &value)
+template <class Elem>
+static inline void PushToList(SmartData::Attribute<ECBase::ECDynArray<Elem>, SmartData::IndexedMemberLookup> &list,
+                              const Elem &value)
 {
     ECBase::ECDynArray<Elem> *values = list.GetValueAddress();
     values->push_back(value);
@@ -37,28 +34,22 @@ template <class Elem, class List> inline void PushToList(List &list, const Elem 
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
-namespace ECFileAccess
-{
-bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
-                       ECBase::ECList<DirectoryEntry> &files, bool sort);
-
-}
-
-extern const unsigned int DAT_00AF0444;
-
-extern const unsigned int DAT_00AF0448;
-
-extern const unsigned int DAT_00AF0458;
-
 #ifdef DeleteFile
 #undef DeleteFile
 #endif
 
 namespace ECFileAccess
 {
+bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
+                       ECBase::ECList<DirectoryEntry> &files, bool sort);
 bool __cdecl DeleteFile(const ECBase::ECString &path);
+} // namespace ECFileAccess
 
-}
+extern const unsigned int DAT_00AF0444;
+
+extern const unsigned int DAT_00AF0448;
+
+extern const unsigned int DAT_00AF0458;
 
 typedef ECBase::ECDynArray<StrAttr> StringArray;
 typedef ECBase::ECDynArray<BoolAttr> BoolArray;
@@ -200,13 +191,10 @@ ECBase::ECString *SelectNoneAllScreenshotsMessage::GetName()
 void GUI::GUIScreenshots::SaveChangedDescriptions()
 {
     ECBase::ECString basePath(FindAlias(L"SCREENSHOTS"));
-    typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                 SmartData::ObserverNotification>
-        StringAttr;
-    ECBase::ECDynArray<StringAttr> *fileList = listA.GetValueAddress();
+    StringArray *fileList = listA.GetValueAddress();
     for (unsigned int i = 0; i < fileList->InlineSize(); ++i)
     {
-        if (listE.GetValueAddress()->operator[](i).Get() == true)
+        if ((*listE.GetValueAddress())[i].Get() == true)
         {
             ECFileAccess::PNGFileAccess png(basePath + *(*fileList)[i].GetValueAddress(), DAT_00AF0448, DAT_00AF0458,
                                             2);
@@ -222,23 +210,14 @@ void GUI::GUIScreenshots::SaveChangedDescriptions()
 bool GUI::GUIScreenshots::HandleMessage(const ::DeleteScreenshotsMessage &message)
 {
     SaveChangedDescriptions();
-    typedef ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                    SmartData::InternalStorage, SmartData::ObserverNotification> >
-        StrAttrArray;
-    typedef ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                    SmartData::ObserverNotification> >
-        BoolAttrArray;
-
     unsigned int i = 0;
-    StrAttrArray *files = listA.GetValueAddress();
+    StringArray *files = listA.GetValueAddress();
     for (; i < files->InlineSize(); ++i)
     {
-        BoolAttrArray *selected = listC.GetValueAddress();
+        BoolArray *selected = listC.GetValueAddress();
         if ((*selected)[i].Get() == 1)
         {
-            ECBase::ECString path =
-                ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"SCREENSHOTS")) +
-                *(*files)[i].GetValueAddress();
+            ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(L"SCREENSHOTS") + *(*files)[i].GetValueAddress();
             ECFileAccess::DeleteFile(path);
         }
     }
@@ -373,9 +352,8 @@ void GUI::GUIScreenshots::RefreshData()
 {
     ClearLists();
     ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
-    ECFileAccess::FindFiles(ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"SCREENSHOTS")),
-                            L"*.png", files, true);
-    ECBase::ECString dir = ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"SCREENSHOTS"));
+    ECFileAccess::FindFiles(ECFileAccess::Aliases::Get()->Find(L"SCREENSHOTS"), L"*.png", files, true);
+    ECBase::ECString dir = ECFileAccess::Aliases::Get()->Find(L"SCREENSHOTS");
 
     ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
     files.front(&it);

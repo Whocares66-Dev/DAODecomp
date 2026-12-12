@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#define NOMINMAX
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
 #include "ECBase/ECString.h"
@@ -13,19 +12,15 @@
 #include "NVAPI_unit_01.h"
 #include "Graphics/ISceneInstance.h"
 
-namespace D3DDriver
-{
-bool __cdecl NvapiStatusIsError(int status);
-
-}
-
 #define DAO_LOG(line, ...)                                                                                             \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log(EngineServices::GetLog(), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a,          \
                __VA_ARGS__)
 
+namespace D3DDriver
+{
 // FUNCTION: 0x0086E020
-bool D3DDriver::NvapiStatusIsError(int status)
+bool NvapiStatusIsError(int status)
 {
     char buf[0x40];
     if (status == 0)
@@ -35,6 +30,7 @@ bool D3DDriver::NvapiStatusIsError(int status)
     FUN_00A1E7A4(status, buf);
     return true;
 }
+} // namespace D3DDriver
 
 // From
 // src/Rendering/0x0086E070_D3DDriver_D3DGraphicsCapabilitiesDriver_OnDeviceReset.cpp
@@ -91,9 +87,8 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
     IDirect3DDevice9 *dev = driver->device;
     if (dev)
     {
-        char buf2[0x100], buf1[0x100];
-        char idbuf[0x44c];
-        D3DADAPTER_IDENTIFIER9 &id = *(D3DADAPTER_IDENTIFIER9 *)idbuf;
+        void *physicalGPUs[64], *logicalGPUs[64];
+        D3DADAPTER_IDENTIFIER9 id;
         unsigned int s[7];
         D3DDEVICE_CREATION_PARAMETERS cp;
         IDirect3D9 *d3d;
@@ -111,19 +106,19 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
             {
                 DAO_LOG(0x79, L"Failed to register the nVidia driver.");
             }
-            unsigned int lo, hi;
-            if (D3DDriver::NvapiStatusIsError(FUN_00A1E7C8(buf1, &lo)))
+            unsigned int logicalCount, physicalCount;
+            if (D3DDriver::NvapiStatusIsError(FUN_00A1E7C8(logicalGPUs, &logicalCount)))
                 goto fail;
-            if (D3DDriver::NvapiStatusIsError(FUN_00A1E7C2(buf2, &hi)))
+            if (D3DDriver::NvapiStatusIsError(FUN_00A1E7C2(physicalGPUs, &physicalCount)))
                 goto fail;
             s[0] = 0x1001c;
             if (FUN_00A1E86A(dev, s) == 0)
             {
                 gpuCount = s[2];
             }
-            else if (lo < hi)
+            else if (logicalCount < physicalCount)
             {
-                gpuCount = hi - lo + 1;
+                gpuCount = physicalCount - logicalCount + 1;
             }
             else
             {

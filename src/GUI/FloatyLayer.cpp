@@ -73,7 +73,7 @@ typedef Map<unsigned int, Floaty *> FloatyMap;
 
 typedef FloatyMap::Tree FloatyTree;
 
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+extern template bool std::vector<unsigned int>::empty() const;
 
 template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
     const unsigned int &_Keyval);
@@ -101,7 +101,8 @@ template <class T> void FloatyPool<T>::Release(void *floatyRef)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = items.IndexOf(*static_cast<T **>(floatyRef));
+    T **slot = static_cast<T **>(floatyRef);
+    unsigned int idx = items.IndexOf(*slot);
     if (idx == 0xffffffff)
     {
         return;
@@ -110,7 +111,6 @@ template <class T> void FloatyPool<T>::Release(void *floatyRef)
     {
         return;
     }
-    T **slot = static_cast<T **>(floatyRef);
     (*slot)->~T();
     --count;
     *items.GetOrDefault(idx) = *items.GetOrDefault(count);
@@ -125,16 +125,7 @@ template <class T> void FloatyPool<T>::ReleaseAll()
     {
         do
         {
-            T **ref;
-            if (i < items.InlineSize())
-            {
-                ref = items.RawFirst() + i;
-            }
-            else
-            {
-                ref = &ECBase::ECDynArray<T *>::s_default;
-            }
-            Release(ref);
+            Release(items.GetOrDefault(i));
             ++i;
         } while (i < count);
     }
@@ -238,38 +229,6 @@ template <class T> static inline const T *VecData(const ECBase::ECDynArray<T> &v
     return 0;
 }
 
-// The map walk through an "at end" predicate (negated at every use), and the
-// array data through a negated "is empty" predicate: same bytes as the plain
-// tests, but the forms the original's register choices need.
-static inline bool Done(const FloatyMap::Iterator &i)
-{
-    return !i.valid;
-}
-
-static inline const unsigned int &MKey(const FloatyMap &m, const FloatyMap::Iterator &i)
-{
-    if (!Done(i))
-        return i.it->first;
-    return m.key;
-}
-
-static inline Floaty *const &MValue(const FloatyMap &m, const FloatyMap::Iterator &i)
-{
-    if (!Done(i))
-        return i.it->second;
-    return m.defaultValue;
-}
-
-static inline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
-{
-    if (!Done(i))
-    {
-        ++i.it;
-        if (i.it == const_cast<FloatyMap::Tree &>(m.entries).end())
-            i.valid = false;
-    }
-}
-
 // FUNCTION: 0x0063BF60
 float __stdcall Math::Lerp(float fraction, float from, float to)
 {
@@ -347,11 +306,7 @@ void FloatyLayer::WorldToStage(const float *worldPos, float *x, float *y, bool *
     if (camera != 0)
     {
         {
-            Math::Vector4f position;
-            position.x = worldPos[0];
-            position.y = worldPos[1];
-            position.z = worldPos[2];
-            position.w = 1.0f;
+            Math::Vector4f position(worldPos[0], worldPos[1], worldPos[2], 1.0f);
             camera->ProjectToScreen(position, x, y, reinterpret_cast<char *>(onScreen));
         }
         if (stageWidth > 0 && stageHeight > 0)
@@ -436,34 +391,35 @@ unsigned int FloatyLayer::CountFloatiesOfKind(CCObject *objectId, int type)
 // FUNCTION: 0x0063CDE0
 void FloatyLayer::ReleaseFloaty(void *floatyRef)
 {
-    Floaty *f = *(Floaty **)floatyRef;
+    Floaty **slot = static_cast<Floaty **>(floatyRef);
+    Floaty *f = *slot;
     if (f != 0)
     {
         f->QueueDestroy();
-        (*(Floaty **)floatyRef)->Init(false, 0, 0);
-        Floaty *g = *(Floaty **)floatyRef;
+        (*slot)->Init(false, 0, 0);
+        Floaty *g = *slot;
         int kind = g->poolKind;
         g->poolKind = 0;
-        (*(Floaty **)floatyRef)->pendingRemoval = 1;
+        (*slot)->pendingRemoval = 1;
         switch (kind)
         {
         case 1:
-            s_statsFloatyPool.Release(floatyRef);
+            s_statsFloatyPool.Release(slot);
             return;
         case 2:
-            s_messageFloatyPool.Release(floatyRef);
+            s_messageFloatyPool.Release(slot);
             return;
         case 3:
-            s_iconFloatyPool.Release(floatyRef);
+            s_iconFloatyPool.Release(slot);
             return;
         case 4:
-            s_actionBarFloatyPool.Release(floatyRef);
+            s_actionBarFloatyPool.Release(slot);
             return;
         case 5:
-            s_offscreenIndicatorFloatyPool.Release(floatyRef);
+            s_offscreenIndicatorFloatyPool.Release(slot);
             return;
         case 6:
-            s_debugWorldSpaceTextFloatyPool.Release(floatyRef);
+            s_debugWorldSpaceTextFloatyPool.Release(slot);
             return;
         }
     }
@@ -625,9 +581,9 @@ void FloatyLayer::Update()
 
     {
         Map<unsigned int, Floaty *>::Iterator it;
-        for (floaties.Begin(it); !Done(it); MNext(floaties, it))
+        for (floaties.Begin(it); it.valid; floaties.Next(it))
         {
-            Floaty *f = MValue(floaties, it);
+            Floaty *f = floaties.Value(it);
             if (f->IsKind(2))
             {
                 CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
@@ -635,11 +591,11 @@ void FloatyLayer::Update()
             }
         }
 
-        for (floaties.Begin(it); !Done(it);)
+        for (floaties.Begin(it); it.valid;)
         {
-            unsigned int id = MKey(floaties, it);
-            Floaty *f = MValue(floaties, it);
-            MNext(floaties, it);
+            unsigned int id = floaties.Key(it);
+            Floaty *f = floaties.Value(it);
+            floaties.Next(it);
 
             if (!g_floatyBatchCreateIDs.VectorContains(id))
             {
@@ -658,13 +614,13 @@ void FloatyLayer::Update()
                 }
                 else
                 {
-                    unsigned int offset = 0;
+                    long offset = 0;
                     if (f->IsKind(2))
                     {
                         CGameObject *obj = static_cast<CGameObject *>(f->targetObject);
                         offset = messageCounts.entries[obj->CGameObject_data.Get()];
                     }
-                    if (f->stagePositionChanged || offset != (unsigned int)f->lastStackOffset)
+                    if (f->stagePositionChanged || offset != f->lastStackOffset)
                     {
                         float dist = f->stagePositionAndDistance.z;
                         float distScale = CalcDistanceScale(dist);
@@ -675,9 +631,9 @@ void FloatyLayer::Update()
                         batchUpdatePositionsScalesAlphas.push_back(dist);
                         batchUpdatePositionsScalesAlphas.push_back(distScale);
                         batchUpdatePositionsScalesAlphas.push_back(nearScale);
-                        batchUpdateOffsets.push_back(*(long *)&offset);
+                        batchUpdateOffsets.push_back(offset);
                     }
-                    f->lastStackOffset = (int)offset;
+                    f->lastStackOffset = offset;
                     if (f->IsKind(2))
                     {
                         CGameObject *obj = static_cast<CGameObject *>(f->targetObject);

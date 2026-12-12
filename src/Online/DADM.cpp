@@ -27,6 +27,7 @@
 #include "ECLog.h"
 #include "GameModeController.h"
 #include <shlobj.h>
+#include <string.h>
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include <tinyxml.h>
@@ -36,14 +37,6 @@
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kDadmZero = 0.0f; // 0x00AECCC8
 
-extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
-
-namespace ECResMan
-{
-
-} // namespace ECResMan
 #define LOG(line, ...)                                                                                                 \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
@@ -60,10 +53,6 @@ inline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
 }
 
 extern CClientExoApp *g_clientExoApp;
-
-extern ECBase::ECString g_emptyString;
-
-// Defined in src/Core/ECDynArray.cpp (0x00498490).
 
 // From src/Online/0x004A49B0_DADM_PacketBuffer_PacketBuffer.cpp
 // FUNCTION: 0x004A49B0
@@ -168,15 +157,14 @@ bool DADM::ConnectControlSocket()
     {
         return true;
     }
-    controlSocket = socket(2, 1, 0);
+    controlSocket = socket(AF_INET, SOCK_STREAM, 0);
     unsigned long ip = inet_addr("127.0.0.1");
-    sockaddr sa;
+    sockaddr_in sa;
     memset(&sa, 0, sizeof(sa));
-    sa.sa_family = 2;
-    unsigned short port = htons((unsigned short)tcpPort);
-    *(unsigned short *)sa.sa_data = port;
-    *(unsigned long *)&sa.sa_data[2] = ip;
-    int r = connect(controlSocket, &sa, 16);
+    sa.sin_family = AF_INET;
+    sa.sin_port = htons(tcpPort);
+    sa.sin_addr.s_addr = ip;
+    int r = connect(controlSocket, reinterpret_cast<const sockaddr *>(&sa), sizeof(sa));
     if (r != 0)
     {
         if (controlSocket != INVALID_SOCKET)
@@ -187,7 +175,7 @@ bool DADM::ConnectControlSocket()
         return false;
     }
     u_long mode = 1;
-    int r2 = ioctlsocket(controlSocket, 0x8004667E, &mode);
+    int r2 = ioctlsocket(controlSocket, FIONBIO, &mode);
     bool ok = r2 == 0;
     return ok;
 }

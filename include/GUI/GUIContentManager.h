@@ -1,20 +1,7 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GUI::GUIContentManager. Drafted by tools/gen_headers.py from the matched
-// files; offsets checked below. sizeof 0x1 (structs.csv / matched files), 0
-// virtual slots own, 7 overrides.
 #include "GUI/GUIScene.h"
-#include <stddef.h>
-class AddInDisableMessage;
-class AddInEnableMessage;
-namespace GUI
-{
-class ContentRefresher;
-}
-namespace Messages
-{
-class ClassInfo;
-}
+
 class AddInDetailsMessage;
 class AddInDisableMessage;
 class AddInEnableMessage;
@@ -42,10 +29,6 @@ class GUIContentManager : public GUI::GUIScene
     {
     } // inline only: expanded in Clone
 
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
-    // sources use the library-named HandleMessage_<Message> members.
-  public:
     bool HandleMessage(const ::AddInDetailsMessage &message);
     bool HandleMessage(const ::AddInDisableMessage &message);
     bool HandleMessage(const ::AddInEnableMessage &message);

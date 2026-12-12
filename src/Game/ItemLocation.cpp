@@ -5,7 +5,7 @@
 #include "InventoryFlagsGuard.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
-#include "ItemIteratorHandle.h" // first: its iterator interface still names the key type ItemLocation
+#include "ItemIteratorHandle.h"
 #include "ItemLocation.h"
 #include "ItemMove.h"
 #include "CCItem.h"
@@ -15,9 +15,7 @@
 #include "Gff4/RootedFile.h"
 #include "SaveLoadProxy.h"
 
-extern CClientExoApp *g_clientExoApp;
-
-template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
+extern template bool std::vector<CCItem *>::empty() const;
 
 template __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value);
 
@@ -489,7 +487,7 @@ ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
         bool skipStacking = (g_inventoryFlags & 1) != 0;
 
         CCItem *existing = GetItemAt(location);
-        if (!skipStacking && (!existing || (unsigned char)item->CanStack(existing)))
+        if (!skipStacking && (!existing || static_cast<unsigned char>(item->CanStack(existing))))
         {
             if (existing)
             {
@@ -520,11 +518,11 @@ ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
                 ItemIteratorHandle it(this);
                 while (IterValid(it))
                 {
-                    CCItem *current = it.handle ? it.handle->Current() : 0;
+                    CCItem *current = IteratorCurrent(it);
                     if (current)
                     {
                         int id = IterCurrentId(it);
-                        if (id != item->CGameObject_data.Get() && (unsigned char)item->CanStack(current) &&
+                        if (id != item->CGameObject_data.Get() && static_cast<unsigned char>(item->CanStack(current)) &&
                             current->MergeStack(item))
                         {
                             item->ForScript_DestroyObject(0);
@@ -581,8 +579,6 @@ void ItemLocation::AddItemListToSchema(Gff4::Template *schema, Gff4::RootedFile 
 }
 
 // From src/Game/0x007626C0_ItemLocation_LoadItemList.cpp
-template bool std::vector<void *>::empty() const; // the exe calls it out of line (0x0086BEE0)
-
 static __forceinline int LoadTemplateName(CCItem *item, const ECBase::ECString &name)
 {
     ResRef ref(name);

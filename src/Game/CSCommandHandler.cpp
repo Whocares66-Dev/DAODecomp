@@ -16,6 +16,7 @@
 #include "AIMaster.h"
 #include "AnimBase.h"
 #include "EffectList.h"
+#include "CGameEffect.h"
 #include "EffectMatcherVector.h"
 #include "GroupHostility.h"
 #include "GdaTables.h"
@@ -25,7 +26,7 @@
 #include "WideStringStream.h"
 #include "Game/ScriptConstants.h"
 #include "CAppearance.h"
-#include <DeathblowParams.h>
+#include "DeathblowParams.h"
 #include "CSSubActionHandler.h"
 
 // ScriptCommand.cpp owns ChunkPool<Command>::Grow (0x006744E0).
@@ -38,11 +39,6 @@ extern CRules *g_rules;
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &position);
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
-
-namespace FormPackage
-{
-
-}
 
 static inline CDataArrays *CommandData(Command *c)
 {
@@ -415,7 +411,7 @@ int CSCommandHandler::SheathingStart(Command *command, CCObject *object)
     int v = command->data->GetInteger(1);
     a->SetInteger(0, v);
     object->AddSubAction(0x24, a, 0, 0, 0);
-    CDataArrays *b = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
+    CDataArrays *b = new CDataArrays(*CommandData(command));
     object->AddSubAction(0x30, b, 0, 1, 0);
     return 1;
 }
@@ -585,17 +581,17 @@ bool CSCommandHandler::IsValidAbilityTarget(int userId, int targetId, char flags
 int CSCommandHandler::GetAbilityAutoDraw(CCCreature *creature, int ability)
 {
     int out[2] = {0, 0};
-    Equipment *h = creature->equipment.Get();
-    CCItem *iVar1 = h->slots.ItemIn(0);
-    if (iVar1 != 0)
+    Equipment *equipment = creature->equipment.Get();
+    CCItem *equippedItem = equipment->slots.ItemIn(0);
+    if (equippedItem != 0)
     {
-        g_rules->GetInt(6, iVar1->baseItemRow, 0x12a02374, &out[1]);
+        g_rules->GetInt(6, equippedItem->baseItemRow, 0x12a02374, &out[1]);
     }
     if (out[1] == 5)
     {
-        creature = 0;
-        g_rules->GetInt(1, ability, 0xe1a8f4ea, (int *)&creature);
-        if (creature == (CCCreature *)2)
+        int abilityType = 0;
+        g_rules->GetInt(1, ability, 0xe1a8f4ea, &abilityType);
+        if (abilityType == 2)
         {
             return 1;
         }
@@ -684,7 +680,7 @@ int CSCommandHandler::GiveItemStart(Command *command, CCObject *object)
             p->SetObject(0, command->data->GetObject(1));
             object->AddSubAction(0x27, p, 0, 0, 0);
         }
-        b = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
+        b = new CDataArrays(*CommandData(command));
         object->AddSubAction(0x1e, b, 0, 0, 0);
         return 1;
     }
@@ -706,7 +702,7 @@ int CSCommandHandler::TakeItemStart(Command *command, CCObject *object)
             p->SetObject(0, command->data->GetObject(0));
             object->AddSubAction(0x27, p, 0, 0, 0);
         }
-        p = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
+        p = new CDataArrays(*CommandData(command));
         object->AddSubAction(0x1f, p, 0, 0, 0);
         return 1;
     }
@@ -848,7 +844,7 @@ int Command::Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3)
             local.block = 0;
             local.blockOffset = 0;
             local.offset = 0;
-            data->WriteToSave(gff, (unsigned int *)&structIndex, &local);
+            data->WriteToSave(gff, &structIndex, &local);
         }
     }
     return 1;
@@ -1297,7 +1293,7 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
     {
         SetType(def);
     }
-    unsigned short seq = dataNode->ReadFieldWORD((unsigned int *)&handle, "Id", &success, 0);
+    unsigned short seq = dataNode->ReadFieldWORD(&handle, "Id", &success, 0);
     if (success == 1)
     {
         SetSequence(seq);
@@ -1314,7 +1310,7 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
     local.block = 0;
     local.blockOffset = 0;
     local.offset = 0;
-    data->ReadFromSave(dataNode, (unsigned int *)&handle, &local);
+    data->ReadFromSave(dataNode, &handle, &local);
     return true;
 }
 
@@ -1595,8 +1591,7 @@ int CSCommandHandler::UseObjectStart(Command *command, CCObject *object)
             arr->SetInteger(2, mode);
             creature->AddSubAction(4, arr, 0, 0, 0);
         }
-        // the original reuses the command's register for its data (ebp)
-        CDataArrays *copy = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
+        CDataArrays *copy = new CDataArrays(*CommandData(command));
         object->AddSubAction(0x15, copy, 0, 0, 0);
         return 1;
     }
@@ -2224,11 +2219,6 @@ template <> inline __declspec(noinline) void std::list<SubAction *>::push_back(S
     _Insert(end(), _Val);
 }
 
-static inline void ReleaseQueueSubAction(CSSubActionHandler *handler, SubAction *action)
-{
-    handler->pool.Release(&action);
-}
-
 // FUNCTION: 0x00747100
 int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
 {
@@ -2271,7 +2261,7 @@ int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
                 }
                 else
                 {
-                    ReleaseQueueSubAction(subHandler, action);
+                    ReleaseSubAction(subHandler, action);
                 }
             }
         }
@@ -2297,8 +2287,8 @@ int CSCommandHandler::ExecuteEffectEnd(Command *command, CCObject *object)
         }
         if (object->effectList != 0)
         {
-            int *p = (int *)(object->effectList->GetTopAnimationEffect());
-            if (p != 0 && p[9] == 8)
+            CGameEffect *effect = object->effectList->GetTopAnimationEffect();
+            if (effect != 0 && effect->effectType == 8)
             {
                 static_cast<SEffectsHolder *>(object)->SetAnimationPaused(0);
             }
@@ -2372,8 +2362,8 @@ int CSCommandHandler::DeathblowEnd(Command *command, CCObject *object)
 // FUNCTION: 0x00747480
 void CSCommandHandler::Initialize()
 {
-    startHandlers = (CSEndHandler *)::operator new(0xac);
-    endHandlers = (CSEndHandler *)::operator new(0xac);
+    startHandlers = static_cast<CSEndHandler *>(::operator new(43 * sizeof(CSEndHandler)));
+    endHandlers = static_cast<CSEndHandler *>(::operator new(43 * sizeof(CSEndHandler)));
     int i = 0;
     do
     {
@@ -2490,16 +2480,11 @@ void CSCommandHandler::Initialize()
     ECBase::ECDynArray<int> third(0);
     ECBase::ECDynArray<int> first(0);
     ECBase::ECDynArray<int> second(0);
-    type = 0x79d3e5b1;
-    third.push_back(*(int *)&type);
-    type = 0x0868dfa9;
-    second.push_back(*(int *)&type);
-    type = 0x052bea01;
-    second.push_back(*(int *)&type);
-    type = 0x1de44006;
-    second.push_back(*(int *)&type);
-    type = 0x97f088c1;
-    first.push_back(*(int *)&type);
+    third.push_back(0x79d3e5b1);
+    second.push_back(0x0868dfa9);
+    second.push_back(0x052bea01);
+    second.push_back(0x1de44006);
+    first.push_back(0x97f088c1);
     combatAnimTable.Load(0x66, &first, &second, &third);
 }
 

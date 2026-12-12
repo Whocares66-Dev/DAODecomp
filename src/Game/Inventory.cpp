@@ -12,16 +12,13 @@
 #include "CCItem.h"
 #include "ListItemIteratorImpl.h"
 #include "Gff4/BlockRef.h"
-#include "SmartData/IndexedPointerMemberLookup.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 #include "SmartData/PointerMemberLookup.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
-#include "CreatureAbilities.h"
-#include "CodexEntry.h"
 #include "CResRef.h"
 #include "CRules.h"
 #include "ItemMove.h"
-#include <vector>
 #include "Gff4/Template.h"
 #include "Gff4/FieldIds.h"
 
@@ -30,8 +27,6 @@ typedef SmartData::Attribute<int> RecipeAttr;
 typedef ECBase::ECDynArray<RecipeAttr> RecipeArray;
 
 extern CRules *g_rules;
-
-// out of line in the exe
 
 static inline bool IsPartyInventory(unsigned int owner)
 {
@@ -42,7 +37,7 @@ static inline bool IsPartyInventory(unsigned int owner)
 // FUNCTION: 0x0073F5C0
 bool Inventory::SameKey(const ItemLocationKey &current, const ItemLocationKey &requested) const
 {
-    return this->backpack.Get()->SameKey(current, requested);
+    return backpack.Get()->SameKey(current, requested);
 }
 
 // FUNCTION: 0x0073F5E0
@@ -80,9 +75,9 @@ int Inventory::GetItemCount()
 // FUNCTION: 0x0073F680
 unsigned char Inventory::ContainsItem(CCItem *item)
 {
-    if ((item)->plot != 0)
+    if (item->plot != 0)
         return plotItems.Get()->ContainsItemOrFalse(item);
-    if ((item)->GetBaseItem() == 0x11)
+    if (item->GetBaseItem() == 0x11)
         return 0;
     return backpack.Get()->ContainsItemOrFalse(item);
 }
@@ -93,14 +88,9 @@ CCItem *Inventory::GetItemAtLocation(const ItemLocationKey &location)
     return backpack.Get()->GetItemAt(location);
 }
 
-struct ItemLocationKeySlot
+static inline void *operator new(size_t, ItemLocationKey *slot) throw()
 {
-    ItemLocationKey *slot;
-};
-
-static inline void *operator new(size_t, ItemLocationKeySlot dst)
-{
-    return dst.slot;
+    return slot;
 }
 
 // FUNCTION: 0x0073F6F0
@@ -108,8 +98,7 @@ ItemLocationKey *Inventory::FindItemLocation(ItemLocationKey *out, CCItem *item)
 {
     // Pass the existing result buffer as the callee's hidden return slot.
     __assume(out != 0);
-    ItemLocationKeySlot slot = {out};
-    new (slot) ItemLocationKey(backpack.Get()->FindItemLocationOrInvalid(item));
+    new (out) ItemLocationKey(backpack.Get()->FindItemLocationOrInvalid(item));
     return out;
 }
 
@@ -139,33 +128,26 @@ void Inventory::SaveEmpty(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x0073F860 [thunk]:SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
-// FUNCTION: 0x0073F870
-template <>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName(Backpack *, unsigned int index)
+namespace SmartData
+{
+template <class A> ECBase::ECString *IndexedPointerMemberLookup<A *>::GetMemberName(A *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
     return &s_name;
 }
+} // namespace SmartData
 
-// FUNCTION: 0x0073F8F0
-template <> bool SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid()
-{
-    return index >= 0 && index < view->CountItems();
-}
+// FUNCTION: 0x0073F870 SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName
+
+// FUNCTION: 0x0073F8F0 SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid
+template bool SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid();
 
 // FUNCTION: 0x0073F920 SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0073F950 [thunk]:SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
-// FUNCTION: 0x0073F960
-template <>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<PlotItems *>::GetMemberName(PlotItems *, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x0073F960 SmartData::IndexedPointerMemberLookup<PlotItems *>::GetMemberName
 
 // FUNCTION: 0x0073F9E0 SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
@@ -199,22 +181,19 @@ void Inventory::Save(Gff4::BlockRef *structure)
     backpack.Get()->Save(structure);
     plotItems.Get()->Save(structure);
     money.Get()->Save(structure);
-    Gff4::BlockRef *blk = structure;
-    if (!blk->HasField(Gff4::FieldId::SavegameCraftingRecipeList))
+    if (!structure->HasField(Gff4::FieldId::SavegameCraftingRecipeList))
         return;
     Gff4::BlockRef outRef;
-    blk->GetStructFieldRef(&outRef, Gff4::FieldId::SavegameCraftingRecipeList);
+    structure->GetStructFieldRef(&outRef, Gff4::FieldId::SavegameCraftingRecipeList);
     if (outRef.block == 0)
         return;
     RecipeArray *rec = craftingRecipes.GetValueAddress();
     unsigned int n = rec->size();
     outRef.ResizeList(n);
-    unsigned int k = 0;
-    while (k < n)
+    for (unsigned int k = 0; k < n; ++k)
     {
         int v = (*rec)[k].Get();
         outRef.SetListElementDword(k, &v);
-        ++k;
     }
 }
 
@@ -235,17 +214,16 @@ CCItem *Inventory::CraftRecipe(int recipe)
         C2DASource *table = g_rules->gdaStore->FindTable(0x90);
         if (table)
         {
-            const int rowId = recipe;
-            table->GetIntByRowId(rowId, 0xf0bbe6cd, &counts[0]);
-            table->GetIntByRowId(rowId, 0xdb96b50e, &counts[1]);
-            table->GetIntByRowId(rowId, 0xc28d844f, &counts[2]);
-            table->GetIntByRowId(rowId, 0x8dcc1288, &counts[3]);
+            table->GetIntByRowId(recipe, 0xf0bbe6cd, &counts[0]);
+            table->GetIntByRowId(recipe, 0xdb96b50e, &counts[1]);
+            table->GetIntByRowId(recipe, 0xc28d844f, &counts[2]);
+            table->GetIntByRowId(recipe, 0x8dcc1288, &counts[3]);
 
             ECBase::ECString tags[4];
-            table->GetStringByRowId(rowId, 0xaa61c415, &tags[0]);
-            table->GetStringByRowId(rowId, 0x814c97d6, &tags[1]);
-            table->GetStringByRowId(rowId, 0x9857a697, &tags[2]);
-            table->GetStringByRowId(rowId, 0xd7163050, &tags[3]);
+            table->GetStringByRowId(recipe, 0xaa61c415, &tags[0]);
+            table->GetStringByRowId(recipe, 0x814c97d6, &tags[1]);
+            table->GetStringByRowId(recipe, 0x9857a697, &tags[2]);
+            table->GetStringByRowId(recipe, 0xd7163050, &tags[3]);
 
             ItemLocation *loc = backpack.Get();
             for (unsigned i = 0; i < 4; ++i)
@@ -256,7 +234,7 @@ CCItem *Inventory::CraftRecipe(int recipe)
 
             {
                 ECBase::ECString name;
-                table->GetStringByRowId(rowId, 0x781ea8e1, &name);
+                table->GetStringByRowId(recipe, 0x781ea8e1, &name);
                 CCItem *item = new CCItem(-1, 0);
                 if (item)
                 {
@@ -370,14 +348,11 @@ ItemIteratorImpl *Inventory::CreateIterator()
 }
 
 // FUNCTION: 0x007405E0
-Inventory::Inventory(unsigned int ownerId, int arg2, int arg3)
-    : ItemLocation(ownerId), backpack((Backpack *)0), plotItems((PlotItems *)0), money((Money *)0),
-      craftingRecipes(RecipeArray(0))
+Inventory::Inventory(unsigned int ownerId, int arg2, int arg3) : ItemLocation(ownerId), craftingRecipes(RecipeArray(0))
 {
-    Inventory *self = this;
-    self->backpack.Set(new Backpack(ownerId, arg2, arg3));
-    self->plotItems.Set(new PlotItems(ownerId));
-    self->money.Set(new Money(ownerId));
+    backpack.Set(new Backpack(ownerId, arg2, arg3));
+    plotItems.Set(new PlotItems(ownerId));
+    money.Set(new Money(ownerId));
 }
 
 // FUNCTION: 0x00740750
@@ -404,19 +379,12 @@ void Inventory::Load(Gff4::BlockRef *saveStruct)
             RecipeArray *recipes = craftingRecipes.GetValueAddress();
             recipes->Clear(false);
             unsigned int count = list.GetListCount();
-            unsigned int n = 0;
-            if (count > 0)
+            for (unsigned int n = 0; n < count; ++n)
             {
-                do
-                {
-                    {
-                        int value = list.GetListElementDword(n);
-                        RecipeAttr attr(value);
-                        if (recipes->IndexOf(attr) == -1)
-                            recipes->push_back(attr);
-                    }
-                    n = n + 1;
-                } while (n < count);
+                int value = list.GetListElementDword(n);
+                RecipeAttr attr(value);
+                if (recipes->IndexOf(attr) == -1)
+                    recipes->push_back(attr);
             }
         }
     }
@@ -483,30 +451,5 @@ void Inventory::RemoveItem(CCItem *)
 {
 }
 
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<Backpack>::IsValid()
-{
-    return index >= 0 && index < view->CountItems();
-}
-template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<Backpack>::GetValue()
-{
-    return view->GetItemAttributeByIndex(index);
-}
-template <> bool PointerArrayMemberIteratorImpl<Inventory>::IsValid()
-{
-    return index >= 0 && index < view->CountItems();
-}
-template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<Inventory>::GetValue()
-{
-    return view->GetItemAttributeByIndex(index);
-}
-template <> bool PointerArrayMemberIteratorImpl<PlotItems>::IsValid()
-{
-    return index >= 0 && index < view->CountItems();
-}
-template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<PlotItems>::GetValue()
-{
-    return view->GetItemAttributeByIndex(index);
-}
-} // namespace SmartData
+template bool SmartData::PointerArrayMemberIteratorImpl<Inventory>::IsValid();
+template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<Inventory>::GetValue();

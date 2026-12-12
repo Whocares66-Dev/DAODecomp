@@ -73,13 +73,6 @@ template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSe
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
 
-namespace Physics
-{
-template NxActor *PhysicsNxActorVariableSet<NxMat34>::GetNxActor();
-template NxActor *PhysicsNxActorVariableSet<NxQuat>::GetNxActor();
-template NxActor *PhysicsNxActorVariableSet<NxVec3>::GetNxActor();
-} // namespace Physics
-
 template <> ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count);
 
 template <> ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count);
@@ -205,15 +198,6 @@ static inline const Math::Vector4f &DivideCapsuleVec(const Math::Vector4f &v, fl
 {
     return *::Vector3::DivideScalar(&out, &v, s);
 }
-
-struct ControllerHitReportBlock
-{
-    int unk0;
-    Physics::PhysicsControllerHitReport report;
-    inline ControllerHitReportBlock() : unk0(0), report()
-    {
-    }
-};
 
 // Out-of-line VC8 template members as the exe calls them.
 template __declspec(noinline) std::pair<std::multiset<Physics::PhysicsActor *>::const_iterator, bool>::pair();
@@ -762,7 +746,6 @@ void Physics::PhysicsScene::FetchResults()
 }
 
 // FUNCTION: 0x008230E0 ECBase::ECDynArray<NxSweepQueryHit>::GetRange
-template void ECBase::ECDynArray<NxSweepQueryHit>::GetRange(NxSweepQueryHit **first, NxSweepQueryHit **last);
 
 // FUNCTION: 0x00823190 DefaultSet<Physics::PhysicsActor *>::Find
 
@@ -984,7 +967,6 @@ void Physics::PhysicsScene::RemoveDynamicActor(PhysicsActor *actor)
 
 // FUNCTION: 0x00825E90 ECBase::ECDynArray<Physics::Contact>::ReserveContactVector
 // Grows the contact vector's storage to n when n is above its size.
-template void ECBase::ECDynArray<Physics::Contact>::ReserveContactVector(unsigned int n);
 
 // FUNCTION: 0x00826740
 Physics::UserDataEncoder::~UserDataEncoder()
@@ -1003,10 +985,8 @@ Physics::UserDataEncoder::~UserDataEncoder()
 }
 
 // FUNCTION: 0x008268C0 ECBase::ECDynArray<Physics::Contact>::ECDynArray
-template ECBase::ECDynArray<Physics::Contact>::ECDynArray(const ECDynArray &);
 
 // FUNCTION: 0x00826920 ECBase::ECDynArray<Physics::Contact>::operator=
-template ECBase::ECDynArray<Physics::Contact> &ECBase::ECDynArray<Physics::Contact>::operator=(const ECDynArray &);
 
 // FUNCTION: 0x00826CB0
 void Physics::PhysicsScene::AddDynamicActor(PhysicsActor *actor)
@@ -2869,10 +2849,7 @@ bool Physics::PhysicsScene::OverlapBox(ECBase::ECDynArray<Math::CollisionOutputP
     center.z += lift;
     Quaternion orientation = Quaternion::FromYawPitchRoll(::Vector3::ToAngle(dir), ::Vector3::Elevation(&dir), 0.0f);
     NxMat33 rotation;
-    {
-        NxQuat q;
-        rotation.fromQuat(*ToNxQuat(&q, &orientation.x));
-    }
+    rotation.fromQuat(ToNxQuat(orientation));
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
     filter.bits0 = mask;
@@ -2989,10 +2966,7 @@ bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputPar
     xyz[2] += extents.z;
     Quaternion orientation = Quaternion::FromYawPitchRoll(::Vector3::ToAngle(dir), ::Vector3::Elevation(&dir), 0.0f);
     NxMat33 rotation;
-    {
-        NxQuat q;
-        rotation.fromQuat(*ToNxQuat(&q, &orientation.x));
-    }
+    rotation.fromQuat(ToNxQuat(orientation));
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
     filter.bits0 = mask;
@@ -3041,6 +3015,3 @@ bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputPar
 __declspec(noinline) void Physics::PhysicsScene::PostFetchResults()
 {
 }
-
-// Folded with Core::VectorReserveIfLarger<unsigned int> (0x004572A0).
-template void ECBase::ECDynArray<const char *>::ReserveIfAboveSize(unsigned int);

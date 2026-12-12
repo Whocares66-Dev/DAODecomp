@@ -39,49 +39,34 @@ Messages::ClassInfo GUI::GUIInventory::s_classInfo = {-1, 0};
 
 namespace GUI
 {
-void __fastcall WriteHeroStatsXml(GUIPaperdoll *p);
-
+void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 }
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
 typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup> ItemViewAttribute;
 
-template <>
-ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification>::GetValueAddress();
-template <>
-SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::
-    Attribute(const SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                         SmartData::ObserverNotification> &);
+extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+extern template SmartData::Attribute<bool>::~Attribute();
+extern template SmartData::Attribute<bool>::Attribute(const SmartData::Attribute<bool> &);
 
-static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
+static inline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return static_cast<CCPlaceable *>(manager->GetObject(manager->tokens.GetMemberId(&name)));
 }
 
-static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
-{
-    if (it.handle)
-        return it.handle->IsValidBool();
-    return false;
-}
-
-static __forceinline Backpack *GetBackpack(Inventory *inventory)
+static inline Backpack *GetBackpack(Inventory *inventory)
 {
     return inventory->backpack.Get();
 }
 
-static __forceinline PlotItems *GetPlotItems(Inventory *inventory)
+static inline PlotItems *GetPlotItems(Inventory *inventory)
 {
     return inventory->plotItems.Get();
 }
 
-static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
+static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
@@ -560,7 +545,7 @@ bool GUI::GUIInventory::HandleMessage(const ClearNewlyAcquiredFlagMessage &messa
         if (location == inventory->backpack.Get())
         {
             ItemIteratorHandle it(inventory->backpack.Get());
-            while (IteratorValid(it))
+            while (it.IsValid())
             {
                 if (IteratorCurrent(it)->stackingGroupId.Get() == group)
                     IteratorCurrent(it)->newlyAcquired.Set(false);
@@ -572,7 +557,7 @@ bool GUI::GUIInventory::HandleMessage(const ClearNewlyAcquiredFlagMessage &messa
             if (location != inventory->plotItems.Get())
                 return true;
             ItemIteratorHandle it(inventory->plotItems.Get());
-            while (IteratorValid(it))
+            while (it.IsValid())
             {
                 if (IteratorCurrent(it)->stackingGroupId.Get() == group)
                     IteratorCurrent(it)->newlyAcquired.Set(false);
@@ -677,7 +662,7 @@ SmartData::SmartObject *GUI::GUIInventory::Clone()
 }
 
 // The notifiers' token path: the caller's temporary string, passed by address.
-static __forceinline const ECBase::ECString *TokenPathArg(const ECBase::ECString &path)
+static inline const ECBase::ECString *TokenPathArg(const ECBase::ECString &path)
 {
     return &path;
 }

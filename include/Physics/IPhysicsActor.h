@@ -39,7 +39,7 @@ class IPhysicsActor : public Graphics::IMemoryFootprint
     virtual ISimulatable *GetOwnerSimulatable() = 0;                                                // 18
     virtual void SetUnk1C(void *value) = 0;                                                         // 19
     virtual void *GetUnk1C() = 0;                                                                   // 20
-    virtual void GetJointsWithActor(IPhysicsActor *actor, std::vector<unsigned int> &out) = 0;  // 21
+    virtual void GetJointsWithActor(IPhysicsActor *actor, std::vector<IPhysicsJoint *> &out) = 0;   // 21
     virtual void SetGroupsMaskBits(unsigned int mask, bool on) = 0;                                 // 22
     virtual bool HasGroupsMaskBits(unsigned int mask) = 0;                                          // 23
     virtual void SetGroupsMask(unsigned int mask) = 0;                                              // 24

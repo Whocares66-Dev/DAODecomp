@@ -750,10 +750,7 @@ Joint *D6JointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
     desc.twistDrive = ToNxJointDriveDesc(&twistDrive);
     desc.slerpDrive = ToNxJointDriveDesc(&slerpDrive);
     desc.drivePosition = ToNxVec3(&drivePosition.x);
-    {
-        NxQuat q;
-        desc.driveOrientation = *ToNxQuat(&q, &driveOrientation.x);
-    }
+    desc.driveOrientation = ToNxQuat(driveOrientation);
     desc.driveLinearVelocity = ToNxVec3(&driveLinearVelocity.x);
     desc.driveAngularVelocity = ToNxVec3(&driveAngularVelocity.x);
     desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&projectionMode));

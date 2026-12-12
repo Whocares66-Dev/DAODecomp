@@ -29,29 +29,11 @@
 #include "Physics/MeshFootprint.h"
 #include "GraphicsStructures/ClothDescription.h"
 #include "Physics/NxConversions.h"
+
 namespace Physics
 {
 class __declspec(novtable) IPhysicsCloth;
 }
-
-// the PhysX groups mask built from the description's bits (a plain 16-byte
-// value; copied through Vector4f::Copy)
-struct GroupMaskVector : NxGroupsMask
-{
-    explicit GroupMaskVector(unsigned bits)
-    {
-        bits0 = bits;
-        bits1 = 0;
-        bits2 = 0;
-        bits3 = 0;
-    }
-};
-
-namespace ECMemory
-{
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // FUNCTION: 0x00AD3810 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default''
 // FUNCTION: 0x00AD8A70 `dynamic atexit destructor for 'ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default''
@@ -185,10 +167,6 @@ void Physics::PhysicsCloth::AttachToShapes()
 {
     PhysicsCloth *self = this;
     ECBase::ECDynArray<GraphicsStructures::ClothAttachment> *ev = &self->description->attachments;
-    unsigned flagsA = 0;
-    unsigned flagsB = 0;
-    PhysicsActor *shapeA = 0;
-    float vecA[3];
     unsigned count = ev->size();
     unsigned i = 0;
     if (count > 0)
@@ -239,8 +217,8 @@ void Physics::PhysicsCloth::AttachToShapes()
                 }
                 else
                 {
-                    self->nxCloth->attachVertexToShape(e->vertexId, shape.ptr,
-                                                       *(NxVec3 *)ToNxVec3FromVector4(vecA, &e->localPos.x), e->flags);
+                    self->nxCloth->attachVertexToShape(e->vertexId, shape.ptr, ToNxVec3FromVector4(e->localPos),
+                                                       e->flags);
                 }
                 NxGroupsMask flags2 = shape.ptr->getGroupsMask();
                 flags2.bits0 |= 0x800000;
@@ -262,7 +240,7 @@ void Physics::PhysicsCloth::GetBoundingSphere(Math::Sphere *outSphere)
     b.getExtents(half);
     b.getCenter(center);
     float r = half.magnitude();
-    outSphere->Set((const __m128 *)&ToNxVec3(&center.x), &r);
+    outSphere->Set(&ToNxVec3(center).simd, &r);
 }
 
 // From src/Physics/0x008308B0_Physics_PhysicsCloth_CreateNxCloth.cpp
@@ -286,7 +264,7 @@ bool Physics::PhysicsCloth::CreateNxCloth()
     desc.collisionResponseCoefficient = description->collisionResponseCoefficient;
     desc.attachmentResponseCoefficient = description->attachmentResponseCoefficient;
     desc.attachmentTearFactor = description->attachmentTearFactor;
-    desc.solverIterations = (unsigned)description->solverIterations;
+    desc.solverIterations = description->solverIterations;
     {
         NxVec3 extAccel(&description->externalAcceleration.x);
         desc.externalAcceleration = ToNxVec3(&extAccel.x);
@@ -294,13 +272,17 @@ bool Physics::PhysicsCloth::CreateNxCloth()
     desc.wakeUpCounter = description->wakeUpCounter;
     desc.sleepLinearVelocity = description->sleepLinearVelocity;
     {
+        NxGroupsMask mask;
+        mask.bits0 = description->groupsMaskBits;
+        mask.bits1 = 0;
+        mask.bits2 = 0;
+        mask.bits3 = 0;
         Math::Vector4f gm;
-        GroupMaskVector src((unsigned)description->groupsMaskBits);
-        memcpy(&desc.groupsMask, Math::Vector4f::Copy(&gm, (const Math::Vector4f *)&src), sizeof(desc.groupsMask));
+        memcpy(&desc.groupsMask, Math::Vector4f::Copy(&gm, (const Math::Vector4f *)&mask), sizeof(desc.groupsMask));
     }
-    desc.flags = ((unsigned)description->flags & ~0x208) | 4;
+    desc.flags = (description->flags & ~0x208) | 4;
     desc.meshData = CopyNamedDesc(meshData);
-    desc.collisionGroup = (NxCollisionGroup)collisionGroup;
+    desc.collisionGroup = static_cast<NxCollisionGroup>(collisionGroup);
     desc.clothMesh = nxClothMesh;
     desc.userData = this;
     nxCloth = scene->nxScene->createCloth(desc);

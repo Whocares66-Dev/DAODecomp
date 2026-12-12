@@ -227,50 +227,32 @@ bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
 bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
 {
     bool amountIsDuration = src->amountIsDuration != 0;
-    Quaternion from;
-    from.x = src->targetOrientation.x;
-    from.y = src->targetOrientation.y;
-    from.z = src->targetOrientation.z;
-    from.w = src->targetOrientation.w;
-    Quaternion to;
-    to.x = src->startOrientation.x;
-    to.y = src->startOrientation.y;
-    to.z = src->startOrientation.z;
-    to.w = src->startOrientation.w;
-    float t = src->rotationAmount;
-    float prev = src->rotationProgress;
-    if (t == 0.0f)
+    Quaternion target = src->targetOrientation;
+    Quaternion start = src->startOrientation;
+    float amount = src->rotationAmount;
+    float progress = src->rotationProgress;
+    if (amount == 0.0f)
     {
-        orientation.x = from.x;
-        orientation.y = from.y;
-        orientation.z = from.z;
-        orientation.w = from.w;
+        orientation = target;
         return true;
     }
     if (amountIsDuration == true)
     {
-        prev += dt / t;
+        progress += dt / amount;
     }
     else
     {
-        prev += t * dt / src->rotationAngle;
+        progress += amount * dt / src->rotationAngle;
     }
-    src->rotationProgress = prev;
-    if (prev >= 1.0f)
+    src->rotationProgress = progress;
+    if (progress >= 1.0f)
     {
-        orientation.x = from.x;
-        orientation.y = from.y;
-        orientation.z = from.z;
-        orientation.w = from.w;
+        orientation = target;
         return true;
     }
-    prev = Math::SineEaseLookup(prev);
+    progress = Math::SineEaseLookup(progress);
     Quaternion out;
-    Quaternion *r = Quaternion::Slerp(&out, &to, &from, prev);
-    orientation.x = r->x;
-    orientation.y = r->y;
-    orientation.z = r->z;
-    orientation.w = r->w;
+    orientation = *Quaternion::Slerp(&out, &start, &target, progress);
     return false;
 }
 
@@ -284,7 +266,7 @@ bool CameraRig::UpdateCutsceneCamera(float dt, CameraRigBehaviour *record)
     if (GetCutsceneCameraView(&position.x, &rotation.x, &fov))
     {
         rawPosition.v = position.v;
-        _mm_store_ps(&finalPosition.x, position.v);
+        finalPosition.v = position.v;
         orientation = rotation;
         fieldOfViewDegrees = fov;
     }

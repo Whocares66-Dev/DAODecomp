@@ -2,17 +2,14 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
-#include "dao_vc8_intrin.h"
-#include "Math/MathEpsilon.h"
 #include <limits>
 #include "IntLimits.h"
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan/ReadRequestTask.h"
-#include "ECResMan/TaskPool.h"
+#include "ChunkPool.h"
 #include "ECResMan/ReadRequest.h"
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
-#include "Multithreading/ScopedLock.h"
 #include "ECMemory/PoolScope.h"
 
 extern const float DAT_00c301f0 = std::numeric_limits<float>::infinity();
@@ -20,7 +17,7 @@ extern const double DAT_00c301e8 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACEE50 `dynamic initializer for 'ECResMan::ReadRequestTask::s_taskPool''
 // FUNCTION: 0x00AD58D0 `dynamic atexit destructor for 'ECResMan::ReadRequestTask::s_taskPool''
-ECResMan::TaskPool ECResMan::ReadRequestTask::s_taskPool(4);
+ChunkPool<ECResMan::ReadRequestTask> ECResMan::ReadRequestTask::s_taskPool(4);
 
 extern const unsigned int DAT_00AF0444;
 
@@ -28,34 +25,8 @@ extern const unsigned int DAT_00AF0458;
 
 extern const unsigned char DAT_00AF0460;
 
-namespace ECResMan
-{
-inline void ReleaseReadRequestTask(ReadRequestTask *task)
-{
-    ReadRequestTask *self = task;
-    ReadRequestTask::s_taskPool.Release(&self);
-}
-
-} // namespace ECResMan
-
-template __declspec(noinline) ECResMan::ReadRequestTask *&ECBase::ECDynArray<ECResMan::ReadRequestTask *>::operator[](
-    unsigned int);
-
-template <> void std::vector<void *>::push_back(void *const &);
-
 template __declspec(noinline) void std::vector<ECResMan::ReadRequestTask *>::resize(size_type);
 
-static inline ECResMan::ReadRequestTask **InlineAt(ECBase::ECDynArray<ECResMan::ReadRequestTask *> &arr,
-                                                          unsigned int n)
-{
-    if (n < arr.InlineSize())
-    {
-        return &arr.CheckedAt(n);
-    }
-    return &ECBase::ECDynArray<ECResMan::ReadRequestTask *>::s_default;
-}
-
-// From src/Resources/0x004E9B20_ECResMan_ReadRequestTask_ReadRequestTask.cpp
 // FUNCTION: 0x004E9B20
 ECResMan::ReadRequestTask::ReadRequestTask() : Multithreading::Task(3)
 {
@@ -66,15 +37,14 @@ ECResMan::ReadRequestTask::ReadRequestTask() : Multithreading::Task(3)
     accessHint = 2;
 }
 
-// From src/Resources/0x004E9B90_ECResMan_ReadRequestTask_ReadRequestTask.cpp
 // FUNCTION: 0x004E9B90
 ECResMan::ReadRequestTask::~ReadRequestTask()
 {
 }
 
-// From src/Resources/0x004E9BF0_ECResMan_ReadRequestTask_Init.cpp
 // FUNCTION: 0x004E9BF0
-void ECResMan::ReadRequestTask::Init(ECFileAccess::FileAccess *file, int a1, int a2, Multithreading::Task * a3, unsigned int a4, unsigned int a5)
+void ECResMan::ReadRequestTask::Init(ECFileAccess::FileAccess *file, int a1, int a2, Multithreading::Task *a3,
+                                     unsigned int a4, unsigned int a5)
 {
     this->file = file;
     waiter = a3;
@@ -84,10 +54,9 @@ void ECResMan::ReadRequestTask::Init(ECFileAccess::FileAccess *file, int a1, int
     queuePriority = a1;
 }
 
-// From src/Resources/0x004E9C20_ECResMan_ReadRequestTask_InitWithPath.cpp
 // FUNCTION: 0x004E9C20
-void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a1, int a2, Multithreading::Task * a3, unsigned int a4,
-                                             unsigned int a5)
+void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a1, int a2, Multithreading::Task *a3,
+                                             unsigned int a4, unsigned int a5)
 {
     file = 0;
     name = path;
@@ -98,59 +67,11 @@ void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a
     queuePriority = a1;
 }
 
-// From src/Resources/0x004E9CB0_ECResMan_TaskPool_Release.cpp
-// FUNCTION: 0x004E9CB0
-void ECResMan::TaskPool::Release(ReadRequestTask **taskRef)
-{
-    Multithreading::ScopedLock lock(&mutex24, false);
-    lock.Lock(-1);
-    unsigned int idx = (unsigned int)taskSlots.IndexOf(*taskRef);
-    if (idx == 0xffffffff)
-    {
-        return;
-    }
-    if (idx >= activeTaskCount)
-    {
-        return;
-    }
-    (*taskRef)->~ReadRequestTask();
-    activeTaskCount = activeTaskCount - 1;
-    *InlineAt(taskSlots, idx) = *InlineAt(taskSlots, activeTaskCount);
-    *InlineAt(taskSlots, activeTaskCount) = *taskRef;
-    *taskRef = 0;
-}
+// FUNCTION: 0x004E9C60 ECBase::ECDynArray<ECResMan::ReadRequestTask *>::At
+// FUNCTION: 0x004E9C90 ECResMan::ReadRequestTask::`scalar deleting destructor'
+// FUNCTION: 0x004E9CB0 ChunkPool<ECResMan::ReadRequestTask>::Release
+// FUNCTION: 0x004E9DD0 ChunkPool<ECResMan::ReadRequestTask>::ReleaseAll
 
-// From src/Resources/0x004E9DD0_ECResMan_TaskPool_ReleaseAll.cpp
-
-namespace ECResMan
-{
-// FUNCTION: 0x004E9DD0
-void TaskPool::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (activeTaskCount > 0)
-    {
-        do
-        {
-            ReadRequestTask **ref;
-            if (i < taskSlots.InlineSize())
-            {
-                ref = taskSlots.RawFirst() + i;
-            }
-            else
-            {
-                ref = &ECBase::ECDynArray<ECResMan::ReadRequestTask *>::s_default;
-            }
-            Release(ref);
-            ++i;
-        } while (i < activeTaskCount);
-    }
-    activeTaskCount = 0;
-}
-
-} // namespace ECResMan
-
-// From src/Resources/0x004E9E20_ECResMan_ReadRequestTask_Execute.cpp
 // FUNCTION: 0x004E9E20
 int ECResMan::ReadRequestTask::Execute(float param_1)
 {
@@ -176,7 +97,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
         {
             if (f->handle != INVALID_HANDLE_VALUE)
             {
-                if (f->Seek((DAT_00AF0460), r->offset, 0) != 0xffffffff)
+                if (f->Seek(DAT_00AF0460, r->offset, 0) != 0xffffffff)
                 {
                     unsigned int size = r->fileSize;
                     unsigned char *buf = static_cast<unsigned char *>(::operator new(size));
@@ -196,111 +117,28 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
     this->statusTask->mutex.Unlock();
     if (status == 4)
     {
-        ReadRequest *s = this->statusTask;
-        if (s != 0)
-        {
-            s->mutex.~Mutex();
-            ::operator delete(s);
-        }
+        delete statusTask;
     }
     if (this->waiter != 0 && status == 3)
     {
         Multithreading::ThreadManager::Get()->QueueTask(this->waiter, 0);
     }
-    ReleaseReadRequestTask(this);
+    ReadRequestTask *self = this;
+    s_taskPool.Release(&self);
     return status;
 }
 
-// From src/Resources/0x004E9FD0_ECResMan_TaskPool_TaskPool.cpp
-// FUNCTION: 0x004E9FD0
-ECResMan::TaskPool::~TaskPool()
-{
-    ReleaseAll();
-    for (unsigned i = 0; i < allocationBlocks.size(); ++i)
-    {
-        ::operator delete(allocationBlocks[i]);
-    }
-}
+// FUNCTION: 0x004E9FD0 ChunkPool<ECResMan::ReadRequestTask>::~ChunkPool
+// FUNCTION: 0x004EA080 ChunkPool<ECResMan::ReadRequestTask>::Grow
+// FUNCTION: 0x004EA130 ChunkPool<ECResMan::ReadRequestTask>::Acquire
+// FUNCTION: 0x004EA220 ChunkPool<ECResMan::ReadRequestTask>::ChunkPool
+// FUNCTION: 0x004EA2B0 ChunkPool<ECResMan::ReadRequestTask>::AcquireAndInit
 
-// From src/Resources/0x004EA080_ECResMan_TaskPool_Grow.cpp
-// FUNCTION: 0x004EA080
-bool ECResMan::TaskPool::Grow(unsigned int count)
-{
-    if (count <= 1)
-        count = 1;
-    ReadRequestTask *block = (ReadRequestTask *)::operator new(count * sizeof(ReadRequestTask));
-    if (block == 0)
-        return false;
-    allocationBlocks.push_back(block);
-    unsigned int first = taskSlots.InlineSize();
-    taskSlots.resize(first + count);
-    for (unsigned int i = 0; i < count; ++i)
-        *InlineAt(taskSlots, first + i) = &block[i];
-    return true;
-}
-
-// From src/Resources/0x004EA130_ECResMan_TaskPool_Acquire.cpp
-// FUNCTION: 0x004EA130
-void *ECResMan::TaskPool::Acquire()
-{
-    void *result = 0;
-    Multithreading::ScopedLock lock(&mutex24, false);
-    if (lock.Lock(-1))
-    {
-        unsigned int count = taskSlots.InlineSize();
-        unsigned int idx = activeTaskCount;
-        if (idx < count)
-        {
-            activeTaskCount = idx + 1;
-            result = *InlineAt(taskSlots, idx);
-        }
-        else
-        {
-            if (count <= 1)
-            {
-                count = 1;
-            }
-            if (Grow(count))
-            {
-                idx = activeTaskCount;
-                activeTaskCount = idx + 1;
-                result = taskSlots[idx];
-            }
-        }
-        lock.Unlock();
-    }
-    return result;
-}
-
-// From src/Resources/0x004EA220_ECResMan_TaskPool_TaskPool.cpp
-// FUNCTION: 0x004EA220
-ECResMan::TaskPool::TaskPool(unsigned int count)
-    : allocationBlocks(0), taskSlots(0), activeTaskCount(0), mutex24(false, 0)
-{
-    if (count > 0)
-    {
-        Grow(count);
-    }
-}
-
-namespace ECResMan
-{
-// FUNCTION: 0x004EA2B0
-ReadRequestTask *TaskPool::NewReadRequestTask()
-{
-    ReadRequestTask *r = (ReadRequestTask *)Acquire();
-    if (r != 0)
-        new (r) ReadRequestTask;
-    return r;
-}
-
-} // namespace ECResMan
-
-// From src/Resources/0x004EA310_ECResMan_ReadRequestTask_CreateForFile.cpp
 // FUNCTION: 0x004EA310
-void *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, int a, int b, Multithreading::Task * c)
+ECResMan::ReadRequestTask *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, int a, int b,
+                                                                    Multithreading::Task *c)
 {
-    ReadRequestTask *self = s_taskPool.NewReadRequestTask();
+    ReadRequestTask *self = s_taskPool.AcquireAndInit();
     if (self != 0)
     {
         self->Init(file, a, b, c, PoolIdTop(), GetMaxInt());
@@ -308,11 +146,11 @@ void *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, i
     return self;
 }
 
-// From src/Resources/0x004EA350_ECResMan_ReadRequestTask_CreateForPath.cpp
 // FUNCTION: 0x004EA350
-Multithreading::Task *__cdecl ECResMan::ReadRequestTask::CreateForPath(ECBase::ECString *path, int a, int b, Multithreading::Task * c)
+Multithreading::Task *__cdecl ECResMan::ReadRequestTask::CreateForPath(ECBase::ECString *path, int a, int b,
+                                                                       Multithreading::Task *c)
 {
-    ReadRequestTask *task = s_taskPool.NewReadRequestTask();
+    ReadRequestTask *task = s_taskPool.AcquireAndInit();
     if (task != 0)
     {
         task->InitWithPath(*path, a, b, c, PoolIdTop(), GetMaxInt());

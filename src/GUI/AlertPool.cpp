@@ -14,7 +14,7 @@
 #include "GuiAbilityRecords.h"
 #include "Journal.h"
 #include "LocString.h"
-#include <AlertPool.h>
+#include "AlertPool.h"
 #include "Multithreading/ScopedLock.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 
@@ -43,7 +43,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::Destro
     this->resize(0, 0);
 }
 
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+extern template bool std::vector<unsigned int>::empty() const;
 
 // From src/GUI/0x00627D50_Alert_SetQuest.cpp
 // FUNCTION: 0x00627D50
@@ -100,13 +100,13 @@ void AlertPool::Release(Alert **alert)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = (unsigned int)((ECBase::ECDynArray<unsigned int> *)&freeList)->IndexOf(*(unsigned int *)alert);
+    unsigned int idx = freeList.IndexOf(*alert);
     if (idx == 0xffffffff)
         return;
     if (idx >= count)
         return;
     (*alert)->~Alert();
-    count = count - 1;
+    --count;
     *freeList.GetOrDefault(idx) = *freeList.GetOrDefault(count);
     *freeList.GetOrDefault(count) = *alert;
     *alert = 0;
@@ -121,9 +121,7 @@ void AlertPool::ReleaseAll()
     {
         do
         {
-            Alert **ref;
-            ref = &freeList[i];
-            Release(ref);
+            Release(&freeList[i]);
             ++i;
         } while (i < count);
     }
@@ -140,18 +138,13 @@ void AlertPool::ReleaseAll()
 
 // FUNCTION: 0x00628920 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-static __forceinline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
-{
-    pool.Release(slot);
-}
-
 // FUNCTION: 0x00628970
 void Notifications::RemoveByType(int type)
 {
     unsigned int index = FindByType(type);
     if (index != 0xffffffff)
     {
-        ReleaseAlertSlot(pool, alerts.GetValueAddress()->GetOrDefault(index));
+        pool.Release(alerts.GetValueAddress()->GetOrDefault(index));
         alerts.GetValueAddressForChange()->RemoveAt(index);
         alerts.NotifyObservers();
     }
@@ -226,7 +219,7 @@ Notifications::~Notifications()
 {
     for (unsigned int i = 0; i < alerts.GetValueAddress()->size(); ++i)
     {
-        ReleaseAlertSlot(pool, alerts.GetValueAddress()->GetOrDefault(i));
+        pool.Release(alerts.GetValueAddress()->GetOrDefault(i));
     }
     alerts.GetValueAddressForChange()->Clear(false);
     uberAlerts.GetValueAddress()->DestroyAll(0);

@@ -35,8 +35,8 @@ Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
 
 extern const unsigned int DAT_00AF046C;
 
-template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(unsigned int n);
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int n);
+template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(size_type);
+extern template void std::vector<ECBase::ECString>::resize(size_type);
 
 extern "C" int __cdecl XML_GetSpecifiedAttributeCount(void *parser);
 
@@ -58,17 +58,17 @@ __forceinline void EnsureOne(std::vector<ECBase::ECString> &entries)
 
 } // namespace
 
-static __forceinline int CompareElementName(const ECBase::PoolString &a, const ECBase::PoolString &b)
+static inline int CompareElementName(const ECBase::PoolString &a, const ECBase::PoolString &b)
 {
     return String::EqualsNoCase(&a, &b);
 }
 
-static __forceinline void PushStr(ECBase::ECDynArray<ECBase::ECString> &arr, const ECBase::ECString &val)
+static inline void PushStr(ECBase::ECDynArray<ECBase::ECString> &arr, const ECBase::ECString &val)
 {
     arr.push_back(val);
 }
 
-static __forceinline void PushUint(ECBase::ECDynArray<unsigned int> &arr, const unsigned int &val)
+static inline void PushUint(ECBase::ECDynArray<unsigned int> &arr, const unsigned int &val)
 {
     arr.push_back(val);
 }
@@ -1765,7 +1765,7 @@ bool GUI::CharGenMorphConfig::Load(const ECBase::ECString &resourceName)
     return result;
 }
 
-template <class T> static __forceinline unsigned AppendMorphEntry(ECBase::ECDynArray<T> &entries, const T &value)
+template <class T> static inline unsigned AppendMorphEntry(ECBase::ECDynArray<T> &entries, const T &value)
 {
     const unsigned index = entries.InlineSize();
     entries.push_back(value);

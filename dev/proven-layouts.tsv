@@ -52873,7 +52873,6 @@ PopupData	0xC8	112	?	slots	1	0	src/Online/PopupData.cpp	own
 PopupData	0x13C	40	?	tail13c	20	0	src/App/0x005DA500_CClientExoApp_LoadGameFromSlot.cpp	used
 PopupData	0x13C	40	?	tail13c	1	0	src/Online/PopupData.cpp	own
 PopupDataLocal	0x164	0	?	buffer	2	0	src/GUI/0x007210E0_GUI_GUIScreenshots_HandleMessage_UploadScreenshotsMessage.cpp	used
-PopupStorage	0x0	356	?	storage	1	1	src/Online/0x004970A0_LockerManager_Connect.cpp	used
 PopupWideString	0x4	16	?	buf	2	0	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
 PopupWideString	0x14	4	?	size	2	0	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
 PopupWideString	0x18	4	?	cap	2	0	src/Online/0x00488CF0_OnlineFeatures_ProcessHttpResponses.cpp	used
@@ -60093,10 +60092,6 @@ TaskGroup	0x18	1	?	flag18	2	1	src/Animation/AnimSceneManagerDefault.cpp	used
 TaskGroup	0x19	1	?	flag19	2	1	src/Animation/AnimSceneManagerDefault.cpp	used
 TaskGroup	0x24	16	?	tasks	2	1	src/Animation/AnimSceneManagerDefault.cpp	used
 TaskManager	0x24	4	Multithreading::TaskPriorityMap	queue	1	1	src/Core/0x004D7E60_Multithreading_TaskGroup_RemoveFromQueue.cpp	used
-TaskPool	0x0	16	?	unk00	1	1	src/Resources/TaskPool.cpp	own
-TaskPool	0x10	16	?	unk10	1	1	src/Resources/TaskPool.cpp	own
-TaskPool	0x20	4	?	unk20	1	1	src/Resources/TaskPool.cpp	own
-TaskPool	0x24	32	?	mutex24	1	1	src/Resources/TaskPool.cpp	own
 TaskQueue	0x0	32	?	mutex	2	1	src/Core/0x004BE350_Multithreading_TaskQueueVector_DeleteAll.cpp	used
 TaskQueue	0x20	4	?	sem	2	1	src/Core/0x004BE350_Multithreading_TaskQueueVector_DeleteAll.cpp	used
 TaskQueue	0x24	12	?	queues	2	1	src/Core/0x004BE350_Multithreading_TaskQueueVector_DeleteAll.cpp	used

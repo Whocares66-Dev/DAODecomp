@@ -3,9 +3,6 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#ifndef WIN32
-#define WIN32
-#endif
 #pragma push_macro("min")
 #pragma push_macro("max")
 #undef min
@@ -20,22 +17,12 @@
 #include "Math/VectorUA4f.h"
 #include "EC/WDObject.h"
 #include "Physics/NxConversions.h"
-class NxQuat;
+#include "Quaternion.h"
 
 // FUNCTION: 0x00837A00
-NxQuat *__cdecl Physics::ToNxQuat(NxQuat *out, float *in)
+NxQuat __cdecl Physics::ToNxQuat(const Quaternion &in)
 {
-    const float *src = in;
-    NxQuat *q = out;
-    NxVec3 v;
-    v.x = src[0];
-    v.y = src[1];
-    v.z = src[2];
-    q->x = v.x;
-    q->y = v.y;
-    q->z = v.z;
-    q->w = src[3];
-    return out;
+    return NxQuat(NxVec3(in.x, in.y, in.z), in.w);
 }
 
 // FUNCTION: 0x00837A40
@@ -81,14 +68,11 @@ Math::Vector4f *__cdecl Physics::ToNxVec3FromDoubles(Math::Vector4f *__restrict 
 }
 
 // FUNCTION: 0x00837AA0
-float *__cdecl Physics::ToNxVec3FromVector4(float *dst, const float *vector4)
+NxVec3 __cdecl Physics::ToNxVec3FromVector4(const Math::VectorUA4f &vector4)
 {
-    Math::VectorUA4f local(vector4);
+    Math::VectorUA4f local(&vector4);
     local.DivideByW();
-    dst[0] = local.x;
-    dst[1] = local.y;
-    dst[2] = local.z;
-    return dst;
+    return NxVec3(local.x, local.y, local.z);
 }
 
 // FUNCTION: 0x00837AE0
@@ -101,28 +85,14 @@ NxMat34 __cdecl Physics::ToNxMat34(const float *src)
 }
 
 // FUNCTION: 0x00837B70
-Math::Matrix4x4f *__cdecl Physics::FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34)
+Math::Matrix4x4f *__cdecl Physics::FromNxMat34(Math::Matrix4x4f *__restrict outMatrix, const NxMat34 *nxMat34)
 {
-    const Math::Matrix4x4f *id = Math::Matrix4x4f::GetIdentity();
-    Math::Matrix4x4f *__restrict out = outMatrix;
-    const float *__restrict src = (const float *)nxMat34;
+    *outMatrix = *Math::Matrix4x4f::GetIdentity();
     float *dst = outMatrix->m;
-    out->row[0] = id->row[0];
-    out->row[1] = id->row[1];
-    out->row[2] = id->row[2];
-    out->row[3] = id->row[3];
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    dst[4] = src[3];
-    dst[5] = src[4];
-    dst[6] = src[5];
-    dst[8] = src[6];
-    dst[9] = src[7];
-    dst[10] = src[8];
-    dst[3] = src[9];
-    dst[7] = src[10];
-    dst[11] = src[11];
+    nxMat34->M.getRowMajorStride4(dst);
+    dst[3] = nxMat34->t.x;
+    dst[7] = nxMat34->t.y;
+    dst[11] = nxMat34->t.z;
     return outMatrix;
 }
 

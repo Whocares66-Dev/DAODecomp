@@ -125,9 +125,10 @@ namespace Physics
 // FUNCTION: 0x008377D0
 ControllersHit __cdecl FromNxControllersHit(const NxControllersHit *hit)
 {
-    const unsigned int *first = static_cast<const unsigned int *>(hit->controller->getUserData());
-    const unsigned int *second = static_cast<const unsigned int *>(hit->other->getUserData());
-    ControllersHit result = {*first, *second};
+    const ControllerHitReportBlock *first =
+        static_cast<const ControllerHitReportBlock *>(hit->controller->getUserData());
+    const ControllerHitReportBlock *second = static_cast<const ControllerHitReportBlock *>(hit->other->getUserData());
+    ControllersHit result = {first->controller, second->controller};
     return result;
 }
 
@@ -210,9 +211,10 @@ NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *s)
 // FUNCTION: 0x00837970
 ControllerShapeHit __cdecl FromNxControllerShapeHit(const NxControllerShapeHit *hit)
 {
-    const unsigned int *__restrict id = static_cast<const unsigned int *>(hit->controller->getUserData());
+    const ControllerHitReportBlock *__restrict data =
+        static_cast<const ControllerHitReportBlock *>(hit->controller->getUserData());
     ControllerShapeHit out;
-    out.id = *id;
+    out.controller = data->controller;
     {
         Math::Vector4f pos;
         out.worldPos.simd = ToNxVec3FromDoubles(&pos, hit->worldPos)->v;

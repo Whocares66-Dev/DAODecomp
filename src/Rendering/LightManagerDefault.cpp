@@ -154,23 +154,11 @@ float *__cdecl Math::Vector4f::NormalizedXYZ(float *out, const float *v)
     float d = Dot4(local, local);
     if (d <= Math::EPSILON)
     {
-        static int s_guard;
-        static float s_unitX;
-        static float s_unitY;
-        static float s_unitZ;
-        static float s_unitW;
-        if ((s_guard & 1) == 0)
-        {
-            s_guard |= 1;
-            s_unitX = 1.0f;
-            s_unitY = 0.0f;
-            s_unitZ = 0.0f;
-            s_unitW = 0.0f;
-        }
-        out[0] = s_unitX;
-        out[1] = s_unitY;
-        out[2] = s_unitZ;
-        out[3] = s_unitW;
+        static Math::Vector4f s_unitX(1.0f, 0.0f, 0.0f, 0.0f);
+        out[0] = s_unitX.x;
+        out[1] = s_unitX.y;
+        out[2] = s_unitX.z;
+        out[3] = s_unitX.w;
         return out;
     }
     float inv = 1.0f / sqrtf(d);
@@ -336,7 +324,7 @@ void Renderer::LightManagerDefault::SetSunOf(LightState *state, FixedArray<int> 
     state->SetSun(direction, v);
 }
 
-static __forceinline const float *Components(const Math::Vector4f &v)
+static inline const float *Components(const Math::Vector4f &v)
 {
     return &v.x;
 }
@@ -954,7 +942,7 @@ void Renderer::LightList::Erase(GraphicsStructures::ObjectNodePointLight *light)
     }
 }
 
-static __forceinline Math::Vector4f InitialShadowDirection()
+static inline Math::Vector4f InitialShadowDirection()
 {
     const Vector3f &unitZ = Vector3f::UnitZ();
     return Math::Vector4f(-unitZ.x, -unitZ.y, -unitZ.z);

@@ -702,7 +702,7 @@ int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, flo
 }
 
 // Update calls both empty() instantiations out of line.
-template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
+extern template bool std::vector<ECBase::ECString>::empty() const;
 
 static inline void BeginStrings(Map<int, Console::ConsoleString *> &strings, Map<int, Console::ConsoleString *>::Iterator &it)
 {

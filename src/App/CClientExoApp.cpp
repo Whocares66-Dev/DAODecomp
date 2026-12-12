@@ -10,6 +10,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
+#include "PRCGUIShared.h"
 #include "GUI/GUITactics.h"
 #include "GUI/GUICredits.h"
 #include "SaveGameMessage.h"
@@ -117,7 +118,7 @@ class CCParty;
 
 class WorldMap;
 
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+extern template bool std::vector<unsigned int>::empty() const;
 
 class CCModule;
 
@@ -183,7 +184,7 @@ inline void UnloadTlkFile(const ECBase::ECString &name)
 
 inline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from, const ECBase::ECString &to)
 {
-    target.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+    target.ReplaceAll(&from, &to);
 }
 
 static inline void LoadModuleRim(const ECBase::ECString &name, int fallback)
@@ -1976,9 +1977,6 @@ void ResumeGameMessage::vf24(int, int)
 void ResumeGameMessage::vf20(int, int, int, int)
 {
 }
-
-// FindNode calls empty() out of line (0x0086BEE0, folded with std::vector<void*>::empty).
-template bool std::vector<RIMTree *>::empty() const;
 
 void RimLoadedMessage::vf1C(int, int)
 {

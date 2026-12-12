@@ -8,6 +8,7 @@
 #include "EclipseGame.h"
 #include "ContentManager.h"
 #include "OnlineFeatures.h"
+#include "PRCGUIShared.h"
 #include "OfferManager.h"
 #include "PRCDownloadingContent.h"
 #include "PRCInstalledContent.h"
@@ -102,19 +103,7 @@ void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 
 extern CClientExoApp *g_clientExoApp;
 
-namespace ECResMan
-{
-
-} // namespace ECResMan
-unsigned int __cdecl Crc32Wide(const unsigned char *data, int length);
-
-typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
-
-typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;
-
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
-
-class PRCInstalledContent;
 
 typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
 
@@ -132,10 +121,6 @@ static inline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigned n)
         return ContentAt(a, n);
     return ContentArray::s_default;
 }
-
-void __stdcall _CxxThrowException(void *pExceptionObject, void *pThrowInfo);
-
-extern char DAT_00B96CD4;
 
 static __forceinline void RegisterOfferMember(PRCOffer &offer, ECBase::ECString name, SmartData::IAttribute &field)
 {

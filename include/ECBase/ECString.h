@@ -11,6 +11,8 @@ unsigned int __cdecl Crc32Wide(const void *, int);
 namespace ECBase
 {
 
+template <class T> class ECDynArray;
+
 typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > PoolString;
 typedef std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > PoolCharString;
 
@@ -116,8 +118,8 @@ class ECString : public PoolString
     // returned by value.
     PoolCharString ToNarrow() const;                                    // 0x004C3AE0
     bool StartsWith(wchar_t *s, unsigned n);                            // 0x004C2E50
-    int ReplaceFirst(ECString *from, ECString *to, int start);          // 0x004C2FC0
-    void ReplaceAll(ECString *from, ECString *to);                      // 0x004C3000
+    int ReplaceFirst(const ECString *from, const ECString *to, int start);  // 0x004C2FC0
+    void ReplaceAll(const ECString *from, const ECString *to);              // 0x004C3000
     static void __cdecl Format(ECString *dest, const wchar_t *format, ...); // 0x004C3030
 
     // Folded with PoolString's default ctor (0x004C0D90), copy ctor (0x004C2510),
@@ -147,13 +149,13 @@ class ECString : public PoolString
     bool RemoveInvalidCharacters(bool lowercase, bool addAtDot,
                                  bool addPunctuation);   // 0x004C3CF0
     void Assign(const char *s);                          // 0x004C4430
-    void Split(wchar_t *delims, void *out);                 // 0x004C4C20
+    void Split(const wchar_t *delims, ECDynArray<ECString> *parts) const; // 0x004C4C20
     std::wostream &WriteTo(std::wostream &stream) const; // 0x004C4BC0
     std::wistream &ReadFrom(std::wistream &stream);      // 0x004C4BE0
 
     __forceinline unsigned GetLength() const
     {
-        return (unsigned)length();
+        return length();
     }
     __forceinline wchar_t CharAt(unsigned i) const
     {

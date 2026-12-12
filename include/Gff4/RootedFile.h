@@ -12,9 +12,9 @@ class RootedFile : public File
   public:
     RootedFile();
     ~RootedFile();
-    int DefineRootTemplate(void *templateByValue);
+    int DefineRootTemplate(const Template *value);
     bool CommitRootBlock();
-    int AddTemplate(void *templateByValue);
+    int AddTemplate(const Template *value);
     void Reset();
     bool Load(const void *volatile image, unsigned int size);
     bool Write(ECBase::ECDynArray<unsigned char> &output); // 0x004DBF40

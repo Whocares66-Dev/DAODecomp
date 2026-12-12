@@ -6,8 +6,6 @@
 #include "Gff4/FieldIds.h"
 #include <wchar.h>
 
-extern const unsigned int DAT_00AF046C;
-
 // Clip names come from different resources, so compare the text of each name.
 // FUNCTION: 0x00A68FF0
 bool AnimTbi::BlendKey::operator<(const BlendKey &other) const
@@ -16,75 +14,27 @@ bool AnimTbi::BlendKey::operator<(const BlendKey &other) const
     return fromOrder < 0 || (fromOrder == 0 && wcscmp(toClip, other.toClip) < 0);
 }
 
-// FUNCTION: 0x00A692A0
-void *&AnimTbi::BlendCurves::FindValueAddress(const BlendMap::key_type &key)
-{
-    BlendMap::iterator entry;
-    entry = entries.find(key);
-    if (entry != entries.end())
-        return entry->second;
-    return defaultCurve;
-}
+// FUNCTION: 0x00A69080 std::_Tree<std::_Tmap_traits<ECBase::ECString,AnimTbi *> >::_Rrotate
+// FUNCTION: 0x00A690E0 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,float *> >::_Min
+// FUNCTION: 0x00A69100 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,float *> >::_Lbound
+// FUNCTION: 0x00A69140 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,float *> >::_Rrotate
+// FUNCTION: 0x00A691A0 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,float *> >::_Buynode
+// FUNCTION: 0x00A691F0 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,float *> >::_Buynode
+// FUNCTION: 0x00A69230 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,float *> >::find
+template AnimTbi::BlendCurves::Tree::iterator AnimTbi::BlendCurves::Tree::_Mybase::find(const AnimTbi::BlendKey &);
+
+// FUNCTION: 0x00A692A0 Map<AnimTbi::BlendKey,float *>::FindValue
 
 // FUNCTION: 0x00A69300
 float *AnimTbi::FindBlendCurve(wchar_t *fromClip, wchar_t *toClip)
 {
-    const BlendKey key(fromClip, toClip);
-    return static_cast<float *>(blendCurves.FindValueAddress(key));
+    const BlendKey key = {fromClip, toClip};
+    return blendCurves.FindValue(key);
 }
 
-// FUNCTION: 0x00A69330 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,void *>>::insert
+// FUNCTION: 0x00A69330 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,float *>>::insert
 
-// FUNCTION: 0x00A69460
-AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
-{
-    file = Resources::Find(n, DAT_00AF046C);
-    if (file.resource != 0)
-    {
-        unsigned int size = file.Size();
-        Gff4::ImageView image(file.Data(), size);
-
-        Gff4::ListReader list;
-        {
-            Gff4::StructReader root;
-            Gff4::TemplateView rootTemplate;
-            Gff4::StructReader *reader = image.GetRootStructReader(&root);
-            Gff4::Field *field =
-                reader->GetTemplateView(&rootTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveList);
-            reader->ReadList(&list, field);
-        }
-        unsigned int count = list.first ? *list.first : 0;
-        unsigned int i = 0;
-        if (i < count)
-        {
-            const wchar_t *defaultFrom = 0;
-            const wchar_t *defaultTo = 0;
-            do
-            {
-                Gff4::StructReader element = list.GetStructElement(i);
-                Gff4::TemplateView fromTemplate, toTemplate, curveTemplate;
-                Gff4::Field *fromField =
-                    element.GetTemplateView(&fromTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimFrom);
-                const wchar_t *from = element.ReadStringPtr(fromField, &defaultFrom);
-                Gff4::Field *toField =
-                    element.GetTemplateView(&toTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimTo);
-                const wchar_t *to = element.ReadStringPtr(toField, &defaultTo);
-                Gff4::Field *curveField =
-                    element.GetTemplateView(&curveTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveData);
-                Gff4::StructReader::ListPointer curve;
-                element.MakeListReader(&curve, curveField);
-                if (curve.data != 0 && curve.offset != -1)
-                {
-                    unsigned int *data = reinterpret_cast<unsigned int *>(curve.data + curve.offset);
-                    if (*data == 8)
-                    {
-                        blendCurves.entries.insert(BlendMap::value_type(BlendMap::key_type(from, to), data + 1));
-                    }
-                }
-            } while (++i < count);
-        }
-    }
-}
+// FUNCTION: 0x00A69420 Map<AnimTbi::BlendKey,float *>::~Map
 
 // FUNCTION: 0x00A696B0
 AnimTbi::~AnimTbi()
@@ -110,10 +60,57 @@ AnimTbi *AnimTbi::Acquire(const ECBase::ECString &name)
 // FUNCTION: 0x00A698A0
 void AnimTbi::Release()
 {
-    refCount = refCount - 1;
-    if (refCount == 0)
-    {
+    if (--refCount == 0)
         s_cache.EraseAndDelete(name);
+}
+
+// FUNCTION: 0x00A69460
+AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
+{
+    file = Resources::Find(n, DAT_00AF046C);
+    if (file.resource != 0)
+    {
+        unsigned int size = file.Size();
+        Gff4::ImageView image(file.Data(), size);
+
+        Gff4::ListReader list;
+        {
+            Gff4::StructReader root;
+            Gff4::TemplateView rootTemplate;
+            Gff4::StructReader *reader = image.GetRootStructReader(&root);
+            Gff4::Field *field =
+                reader->GetTemplateView(&rootTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveList);
+            reader->ReadList(&list, field);
+        }
+        unsigned int count = Gff4::ListCount(list);
+        unsigned int i = 0;
+        if (i < count)
+        {
+            const wchar_t *defaultFrom = 0;
+            const wchar_t *defaultTo = 0;
+            do
+            {
+                Gff4::StructReader element = list.GetStructElement(i);
+                Gff4::TemplateView fromTemplate, toTemplate, curveTemplate;
+                Gff4::Field *fromField =
+                    element.GetTemplateView(&fromTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimFrom);
+                const wchar_t *from = element.ReadStringPtr(fromField, &defaultFrom);
+                Gff4::Field *toField =
+                    element.GetTemplateView(&toTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveAnimTo);
+                const wchar_t *to = element.ReadStringPtr(toField, &defaultTo);
+                Gff4::Field *curveField =
+                    element.GetTemplateView(&curveTemplate)->FindFieldById(Gff4::FieldId::AnimationBlendcurveData);
+                typedef Gff4::StructReader::ListPointer ListPointer;
+                ListPointer curve;
+                element.MakeListReader(&curve, curveField);
+                if (curve.data && curve.offset != ~0u && *ListPointer::HeaderAt(curve.data, curve.offset) == 8)
+                {
+                    const BlendKey key = {from, to};
+                    float *data = const_cast<float *>(ListPointer::EntriesAt<float>(curve.data, curve.offset));
+                    blendCurves.entries.insert(BlendCurves::Tree::value_type(key, data));
+                }
+            } while (++i < count);
+        }
     }
 }
 

@@ -636,9 +636,7 @@ void Physics::PhysicsActor::SetGlobalOrientation(Quaternion *q)
     for (unsigned i = 0; i < nxActors.size(); ++i)
     {
         NxActor *&actor = nxActors[i];
-        NxQuat out;
-        const NxQuat *nq = ToNxQuat(&out, &q->x);
-        scene->SetActorGlobalOrientation(actor, *nq);
+        scene->SetActorGlobalOrientation(actor, ToNxQuat(*q));
     }
 }
 
@@ -1009,7 +1007,7 @@ void Physics::PhysicsActor::CreateLinkedObjects()
 }
 
 // FUNCTION: 0x00820010
-void Physics::PhysicsActor::GetJointsWithActor(IPhysicsActor *actor, std::vector<unsigned int> &out)
+void Physics::PhysicsActor::GetJointsWithActor(IPhysicsActor *actor, std::vector<IPhysicsJoint *> &out)
 {
     for (unsigned i = 0; i < joints.size(); ++i)
     {
@@ -1018,8 +1016,7 @@ void Physics::PhysicsActor::GetJointsWithActor(IPhysicsActor *actor, std::vector
         joints[i]->GetActors(&a, &b);
         if (a == actor || b == actor)
         {
-            Joint *joint = joints[i];
-            out.push_back(reinterpret_cast<unsigned int>(joint));
+            out.push_back(joints[i]);
         }
     }
 }

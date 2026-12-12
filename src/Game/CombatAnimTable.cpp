@@ -12,10 +12,13 @@
 
 extern CRules *g_rules;
 
-template <class M> inline ECBase::ECDynArray<int> *const &LookupRef(M &m, const int &k)
+typedef ECBase::ECDynArray<int> RowList;
+typedef Map<int, RowList *> RowMap;
+
+static inline RowList *const &LookupRows(RowMap &rows, const int &key)
 {
-    typename M::Tree::const_iterator it = m.entries.find(k);
-    return it != m.entries.end() ? it->second : m.defaultValue;
+    RowMap::Tree::const_iterator it = rows.entries.find(key);
+    return it != rows.entries.end() ? it->second : rows.defaultValue;
 }
 
 // FUNCTION: 0x00A3A260
@@ -75,8 +78,7 @@ unsigned int CombatAnimTable::PickRandomRow(int key)
 {
     ECBase::ECDynArray<int> *list = rowsByKey.FindValue(key);
     int count;
-    if (list == 0 || list->RawFirst() == 0 ||
-        (unsigned int)(count = ((int)list->RawLast() - (int)list->RawFirst()) >> 2) < 1)
+    if (list == 0 || list->RawFirst() == 0 || (unsigned int)(count = list->RawLast() - list->RawFirst()) < 1)
         return 0;
     unsigned int index = 0;
     if ((unsigned int)count > 1)
@@ -204,8 +206,6 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
     ComputeColumnWidths(secondIds, &secondWidths, &secondBits, table);
     ComputeColumnWidths(thirdIds, &thirdWidths, &thirdBits, table);
 
-    typedef ECBase::ECDynArray<int> RowList;
-    typedef Map<int, RowList *> RowMap;
     unsigned int requiredSecond, requiredThird;
     // Group source rows by the requirements encoded in their columns.
     RowMap rowsByRequirement;
@@ -232,8 +232,7 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
                             rowsByRequirement.entries.insert(std::pair<int, RowList *>(packedKey, new RowList(0)));
                         }
                         RowList *rows = rowsByRequirement.FindValue(lookupKey);
-                        const int *rowAddr = &row;
-                        rows->push_back(*rowAddr);
+                        rows->push_back(row);
                     }
                 }
                 int nextRow = row + 1;
@@ -290,13 +289,13 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
                         if (firstMatches && secondMatches && thirdMatches)
                         {
                             int destinationKey = (int)PackKey(first, second, third);
-                            RowList *const &existing = LookupRef(rowsByKey, destinationKey);
+                            RowList *const &existing = LookupRows(rowsByKey, destinationKey);
                             if (!existing)
                             {
                                 rowsByKey.entries.insert(std::pair<int, RowList *>(destinationKey, new RowList(0)));
                             }
-                            RowList *matchingRows = LookupRef(rowsByRequirement, requiredKey);
-                            RowList *destinationRows = LookupRef(rowsByKey, destinationKey);
+                            RowList *matchingRows = LookupRows(rowsByRequirement, requiredKey);
+                            RowList *destinationRows = LookupRows(rowsByKey, destinationKey);
                             if (destinationRows && matchingRows)
                             {
                                 destinationRows->append(matchingRows);

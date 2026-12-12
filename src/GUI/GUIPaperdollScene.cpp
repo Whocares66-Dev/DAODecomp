@@ -198,7 +198,7 @@ static inline CCCreature *&PaperdollCreatureAt(unsigned int i)
     return ECBase::ECDynArray<CCCreature *>::s_default;
 }
 
-template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
+extern template CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
@@ -206,8 +206,8 @@ template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>:
 
 template __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::GetNext(DirectoryList::Cursor *cursor);
 
-template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
-    ECFileAccess::DirectoryEntry>::size() const;
+extern template std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size()
+    const;
 
 namespace ECFileAccess
 {
@@ -221,7 +221,7 @@ static inline void AddSeededSource(const ECBase::ECString &name)
 
 extern CClientOptions *g_ClientOptions;
 
-template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigned int);
+template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(size_type);
 
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
 
