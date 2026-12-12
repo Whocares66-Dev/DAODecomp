@@ -73,7 +73,6 @@
 #include "GraphicsStructures/PhysicsNodeFunctor.h"
 #include <wchar.h>
 #include "Multithreading/SynchSafePointer.h"
-#include "ECBase/ECDynArrayOps.h"
 #include <string.h>
 #include "Animation/ModelAnimationNode.h"
 #include "Math/PointUA4f.h"

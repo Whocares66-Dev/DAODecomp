@@ -1,7 +1,8 @@
 #pragma once
 #include "ECBase/ECString.h"
-class Resources;
 #include "../NameRegistry.h"
+
+class Resources;
 
 class NameRegistry::Node
 {

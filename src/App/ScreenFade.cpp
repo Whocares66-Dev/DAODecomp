@@ -7,7 +7,7 @@
 #include "Renderer/FBVector4fResource.h"
 #include "Renderer/FBEclipseResource.h"
 #include "Math/VectorUA4f.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 
 namespace Renderer
 {

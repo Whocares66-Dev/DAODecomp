@@ -35,6 +35,7 @@ class Font;
 
 namespace Renderer
 {
+class RenderContext;
 class ShaderParameter;
 class MoviePlayerInternal; // Renderer::MoviePlayerInternal (the constructor
                            // 0x0045A7E0 news one at 0x0045A972)
@@ -48,7 +49,7 @@ class Renderer
              Multithreading::SynchSafePointer<Graphics::Texture> target); // 0x0045A9F0 (Renderer_Texture)
     Renderer(Graphics::GraphicsDriver *dev);                                     // 0x0045AB20 (Renderer_Device)
 
-    virtual void ApplyCamera(Graphics::ICamera *camera, void *viewState); // slot 0, 0x004597D0
+    virtual void ApplyCamera(Graphics::ICamera *camera, RenderContext *context); // slot 0, 0x004597D0
     virtual bool IsValid();                                  // slot 1, 0x0045A9C0
     virtual void vf08(int);                                  // slot 2 (Stub::NoOp_4)
     virtual void RenderMovieFrame();                         // slot 3, 0x00459B90

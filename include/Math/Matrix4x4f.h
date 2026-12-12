@@ -30,9 +30,6 @@ class Matrix4x4f
     static Matrix4x4f *__cdecl GetIdentity();
     static void __cdecl OrthographicOffCenter(Matrix4x4f *out, float left, float right, float bottom, float top,
                                               float zNear, float zFar);
-    void Inverse(float *out,
-                 float *in); // 0x004662D0: __thiscall ret 8, this unused
-                             // (UpdateUmbraCamera loads ecx before the call)
     Matrix4x4f &operator=(const float *src);
     static Matrix4x4f *GetZero(void);
     float *ToQuaternion(float *out,

@@ -419,22 +419,22 @@ void Renderer::Renderer::DrawPhysicsDebug()
 }
 
 // FUNCTION: 0x00459660
-Graphics::ICamera *__cdecl Renderer::ResolveCamera(Graphics::ICamera *node)
+Renderer::ICameraInternal *__cdecl Renderer::ResolveCamera(Graphics::ICamera *node)
 {
     Graphics::ICamera *n = node;
-    Graphics::ICamera *result = 0;
+    ICameraInternal *result = 0;
     if (n != 0)
     {
-        if (n->vf68() != 0 && n->vf68() != 1)
+        if (n->GetCameraType() != 0 && n->GetCameraType() != 1)
         {
-            if (n->vf68() == 2)
+            if (n->GetCameraType() == 2)
             {
                 result = static_cast<GraphicsStructures::SceneCamera *>(n)->innerCamera;
             }
         }
         else
         {
-            result = n;
+            result = static_cast<ICameraInternal *>(n);
         }
     }
     return result;
@@ -447,21 +447,15 @@ void Renderer::Renderer::SetClearColor(const ClearColor &rgba)
 }
 
 // FUNCTION: 0x004597D0
-void Renderer::Renderer::ApplyCamera(Graphics::ICamera *camera, void *viewState)
+void Renderer::Renderer::ApplyCamera(Graphics::ICamera *camera, RenderContext *context)
 {
     ICameraInternal *cam = static_cast<ICameraInternal *>(camera);
     cam->ApplyViewport();
     SpeedTree::SetCameraAndLodFactor(cam);
 
-    RenderContext *context = static_cast<RenderContext *>(viewState);
-    {
-        context->projection = cam->GetProjectionMatrix();
-    }
-    {
-        Math::Matrix4x4f buffer;
-        context->SetViewMatrix(cam->GetViewMatrix(buffer.m));
-    }
-    static_cast<ICameraInternal *>(viewState)->ICameraInternal::SetFloat13C(cam->GetFloat138());
+    context->projection = cam->GetProjectionMatrix();
+    context->SetViewMatrix(cam->GetViewMatrix());
+    context->SetCameraPositionW(cam->GetFloat138());
 }
 
 // FUNCTION: 0x00459860

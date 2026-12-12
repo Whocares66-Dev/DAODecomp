@@ -131,12 +131,6 @@ static __forceinline float RoundFloat(volatile float x)
     return x;
 }
 
-static __forceinline Math::CollisionOutputParameter *ElemAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &v,
-                                                            unsigned int i)
-{
-    return &v[i];
-}
-
 static __forceinline float MaxHeight(float a, float b)
 {
     if (b > a)
@@ -385,15 +379,6 @@ static __forceinline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v,
     a->SetStagePlace(&v, flag);
 }
 
-
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
 
 extern const unsigned int DAT_00AF0468;
 
@@ -4534,11 +4519,11 @@ bool EC::Cutscene::Actor::TraceGroundHeight(float *position, float range)
 
     for (unsigned int i = 0; i < hits.size(); ++i)
     {
-        Math::CollisionOutputParameter *e = ElemAt(hits, i);
+        Math::CollisionOutputParameter *e = &hits[i];
         if (!(GetFlagByte(e) & 1))
         {
             found = true;
-            e = ElemAt(hits, i);
+            e = &hits[i];
             float h = e->pointZ;
             height = MaxHeight(height, h);
         }

@@ -69,7 +69,6 @@
 #include "Game/ScriptConstants.h"
 #include "Animation/AnimationManager.h"
 #include "Math/Vector3.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
 #include "gfx/GFxPlayer.h"

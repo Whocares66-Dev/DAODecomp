@@ -1271,7 +1271,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             goto StoreLocation;
         case 10: {
             CCPlaceable *pl = target->AsPlaceable();
-            v.pos.v = static_cast<Math::Vector4f *>(pl->GetNearestPointInList(&v.nearest, &pl->position))->v;
+            v.pos.v = pl->GetNearestPointInList(&v.nearest, &pl->position)->v;
             v.d.v = _mm_sub_ps(pl->position.v, v.pos.v);
             fv = Vector3::Normalized(&v.normalPlaceable, &v.d)->v;
         }
@@ -1889,9 +1889,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
             mc->SetMoveTarget(target, flag);
             if (mc->visible == 0)
             {
-                MovementUpdate snap;
-                snap.area = 0;
-                snap.target = 0;
+                MoveUpdateFrame snap;
                 snap.milliseconds = obj->objectTimer->deltaMilliseconds;
                 snap.area = obj->GetArea();
                 snap.position.v = obj->position.v;
@@ -3110,7 +3108,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                 int v = sa->data->GetInteger(2);
                 if (v == 0)
                 {
-                    cc->SignalAttackPending((void *)targetId);
+                    cc->SignalAttackPending(targetId);
                     if (!cc->GetSwingResults(&swing, &wield))
                         return -1;
                 }
@@ -3339,9 +3337,9 @@ static inline void UpdateIfHidden(MovementController &controller, MoveUpdateFram
 {
     if (!controller.visible)
     {
-        controller.Update(reinterpret_cast<MovementUpdate *>(&frame));
+        controller.Update(&frame);
         creature->SetPosition(&frame.position, false);
-        creature->SetOrientation(&frame.facing);
+        creature->SetOrientation(&frame.direction);
     }
 }
 
@@ -3467,13 +3465,13 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
             controller.ClearMoveTarget();
 
         MoveUpdateFrame frame;
-        frame.dtMs = Timer(*creature).deltaMilliseconds;
+        frame.milliseconds = Timer(*creature).deltaMilliseconds;
         CCArea *frameArea = creature->GetArea();
         CClientExoApp *app = g_clientExoApp;
         frame.area = frameArea;
         frame.position.v = creature->position.v;
-        frame.facing.v = creature->orientation.v;
-        frame.targetObject = app->GetObjectById(GetMoveTargetId(creature->movementController));
+        frame.direction.v = creature->orientation.v;
+        frame.target = app->GetObjectById(GetMoveTargetId(creature->movementController));
         UpdateIfHidden(creature->movementController, frame, creature);
         v = data->GetVector(2);
         vectors.previous.x = v->x;

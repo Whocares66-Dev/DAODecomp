@@ -12,7 +12,7 @@
 #include <TargetIterator.h>
 #include <ECBase/ECDynArray.h>
 #include <algorithm>
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "ScriptCommand.h"
@@ -43,15 +43,6 @@ static inline int Size(ECBase::ECDynArray<CCObject *> &a)
 {
     return a.RawFirst() == 0 ? 0 : (a.RawLast() - a.RawFirst());
 }
-
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

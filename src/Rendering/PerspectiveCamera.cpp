@@ -216,9 +216,7 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
     n.z = 0.0f;
     Math::Plane *planes = planesOut;
     Math::Matrix4x4f vp;
-    Math::Matrix4x4f view;
-    Math::Matrix4x4f proj;
-    Math::Matrix4x4f::Multiply(&vp, &GetProjectionMatrix(), (Math::Matrix4x4f *)GetViewMatrix(view.m));
+    Math::Matrix4x4f::Multiply(&vp, &GetProjectionMatrix(), &GetViewMatrix());
     float *m = vp.m;
 
     n.x = (volatile float &)m[12] + m[0];

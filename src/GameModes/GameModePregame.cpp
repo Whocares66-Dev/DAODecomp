@@ -46,29 +46,9 @@
 #include "IGUISystem.h"
 #include "GUI/GUICredits.h"
 
-namespace SmartData
-{
-template <>
-bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
-    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
-    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
-
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientExoApp *g_clientExoApp;
-
-namespace ECBase
-{
-template <>
-inline void ECDynArrayResizeDefault(
-    std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
 
 Messages::ClassInfo GameModePregame::s_classInfo = {-1, 0};
 

@@ -16,15 +16,6 @@
 #include "World.h"
 #include "dao_vc8_intrin.h"
 #include "Math/Math.h"
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
 #pragma comment(                                                                                                       \
     linker,                                                                                                            \
     "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")

@@ -40,7 +40,6 @@
 #include "Resources.h"
 #include <string.h>
 #include <xmmintrin.h>
-#include "ECBase/ECDynArrayOps.h"
 #include "FreeLODMemoryTask.h"
 #include "Quaternion.h"
 #include <math.h>

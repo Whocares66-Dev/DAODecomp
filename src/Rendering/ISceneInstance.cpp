@@ -401,7 +401,7 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
 void Graphics::ISceneInstance::DrawScene()
 {
     Graphics::ICamera *node = this->GetCamera();
-    Graphics::ICamera *camera = Renderer::ResolveCamera(node);
+    Renderer::ICameraInternal *camera = Renderer::ResolveCamera(node);
     unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
     SetState(this->forceSeparateAlphaBlend);
     this->umbraScene->ResolveVisibilityAndDraw(camera);
@@ -878,7 +878,7 @@ void Graphics::ISceneInstance::UpdateSky()
     if (owner)
     {
         AtmosphereSky *sky = &owner->liveAtmosphere;
-        Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
+        Renderer::ICameraInternal *camera = Renderer::ResolveCamera(GetCamera());
         sky->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
         *atmosphere = *sky;
     }
@@ -1047,11 +1047,10 @@ void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInte
 {
     if (simple == 0)
     {
-        void *pvVar1 = objectInterface;
-        umbraScene->RemoveObject(pvVar1);
-        animManager->RemoveObject(pvVar1);
-        lightManager->RemoveObject(pvVar1);
-        emitterManager->RemoveObject(pvVar1);
+        umbraScene->RemoveObject(objectInterface);
+        animManager->RemoveObject(objectInterface);
+        lightManager->RemoveObject(objectInterface);
+        emitterManager->RemoveObject(objectInterface);
         return;
     }
     pendingObjects.RemoveValue(static_cast<GraphicsStructures::Object *>(objectInterface));

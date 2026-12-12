@@ -31,7 +31,6 @@ class Event;
 }
 class ResRef;
 class MovementPath;
-struct MovementUpdate;
 namespace Physics
 {
 class PhysicsControllerCapsule;
@@ -567,7 +566,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void SetSoundMaterials(bool keepFootstepAndSize);           // 0x006A0910
     void SetStealthEnabled(int enabled);                        // 0x006A2400
     void SetupMovementPath();                                   // 0x006A2A40
-    void SignalAttackPending(void *param);                      // 0x006A4000
+    void SignalAttackPending(unsigned int targetId);            // 0x006A4000
     int SkipToStateLoop(int from, int to);                      // 0x00696060
     void SnapToGround(Math::Vector4f *position);                        // 0x006A5DE0
     void SnapToGround(bool skipOverlapTest);                    // 0x006B1790

@@ -58,7 +58,6 @@
 #include "GraphicsStructures/EmitterSplatParameters.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/PointUA4f.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"

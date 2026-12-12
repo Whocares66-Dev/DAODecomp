@@ -5,7 +5,7 @@
 #include "PooledList.h"
 #include "GUI/FloatyPool.h"
 #include "PooledListNodePool.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "Gff4/FlatFile.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

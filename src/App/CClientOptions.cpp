@@ -8,6 +8,7 @@
 #define NOMINMAX
 #endif
 #include "CClientOptions.h"
+#include "ECBase/ECDynArray.h"
 #include "SetClientOptionMessage.h"
 #include "SmartData/MemberIterator.h"
 #include "Input.h"
@@ -91,32 +92,6 @@ void __cdecl SetTextureQuality(int level);
 #ifdef CreateDirectory
 #undef CreateDirectory
 #endif
-
-namespace SmartData
-{
-template <>
-bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
-    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
-    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
-
-}
-
-namespace ECBase
-{
-template <>
-inline void ECDynArrayResizeDefault(
-    std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
-template <>
-inline void ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::Resize(unsigned int count)
-{
-    this->resize(count, SmartData::Attribute<ECBase::ECString>());
-}
 
 template __declspec(noinline) void std::vector<ECBase::ECDynArray<ECBase::ECString> >::resize(size_type n);
 
@@ -673,8 +648,14 @@ void CClientOptions::ApplyChangedOptions()
 
 // FUNCTION: 0x005E3540 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::operator=
 
-// FUNCTION: 0x005E3560 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+// FUNCTION: 0x005E3560
+template <> ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+        resize(count);
+}
 
+// FUNCTION: 0x005E35C0 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Resize
 // FUNCTION: 0x005E35D0 ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Clear
 
 // FUNCTION: 0x005E36C0 ECBase::ECDynArray<std::pair<int,int> >::ECDynArray<std::pair<int,int> >
@@ -1337,7 +1318,6 @@ CClientOptions::CClientOptions()
     RegisterOption(this, 5, disableIntroMovies, false, "DisableIntroMovies");
     RegisterOption(this, 5, firstRun, true, "FirstRun");
 
-    typedef SmartData::Attribute<ECBase::ECString> MovieAttribute;
     startupMovies.Resize(10);
     startupMovies.GetAt(0)->GetValueAddress()->Assign(L"dragon_age_ea_logo.bik");
     startupMovies.GetAt(1)->GetValueAddress()->Assign(L"dragon_age_main.bik");

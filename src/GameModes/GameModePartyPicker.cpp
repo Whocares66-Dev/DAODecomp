@@ -69,7 +69,7 @@
 #include "CResRef.h"
 #include "Math/Vector4f.h"
 #include "ModuleResourceManager.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 
 #include "Messages/DataStream.h"
 

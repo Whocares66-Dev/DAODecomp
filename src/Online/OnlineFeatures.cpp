@@ -146,15 +146,6 @@ template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
 {
 }
 
-// Keep the direct calls to vector::_Tidy in OnlineFeatures::~OnlineFeatures.
-template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
-{
-}
-
-template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray()
-{
-}
-
 OnlineFeatures g_onlineFeatures;
 OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
 

@@ -7,8 +7,7 @@
 
 extern CRules *g_rules;
 
-// IAreaLayout emits the count constructor (0x005D1DA0), World emits Clear (0x006496C0).
-extern template ECBase::ECDynArray<Math::CollisionOutputParameter>::ECDynArray(unsigned int);
+// World emits Clear (0x006496C0).
 extern template void ECBase::ECDynArray<Math::CollisionOutputParameter>::Clear(bool);
 
 // FUNCTION: 0x00A2C560

@@ -5,7 +5,6 @@
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/TournamentScoreboardEntry.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "SmartData/TokenManager.h"
 #include "NoWinClassMacros.h"
 #include "SmartData/IndexedPointerArrayTraits.h"

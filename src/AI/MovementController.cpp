@@ -252,7 +252,7 @@ float MovementController::SlopeFactor(float speed, float *dir)
 }
 
 // FUNCTION: 0x00A63520
-void MovementController::PushAnimInput(MovementUpdate *update)
+void MovementController::PushAnimInput(MoveUpdateFrame *update)
 {
     if (!visible)
     {
@@ -343,7 +343,7 @@ float MovementController::StopClipTravelLeft()
 }
 
 // FUNCTION: 0x00A63770
-Math::Vector4f *MovementController::DirectionToTarget(Math::Vector4f *out, MovementUpdate *input)
+Math::Vector4f *MovementController::DirectionToTarget(Math::Vector4f *out, MoveUpdateFrame *input)
 {
     Math::Vector4f t;
     t.x = moveTargetPoint.x;
@@ -449,7 +449,7 @@ void MovementController::SetMoving(bool moving)
 }
 
 // FUNCTION: 0x00A639F0
-void MovementController::CreateAnimController(MovementUpdate *update, AnimBase *anim, unsigned char gender)
+void MovementController::CreateAnimController(MoveUpdateFrame *update, AnimBase *anim, unsigned char gender)
 {
     if (animationController == 0)
     {
@@ -492,7 +492,7 @@ void MovementController::HardStop()
 }
 
 // FUNCTION: 0x00A63B20
-void MovementController::TurnTowardMovement(MovementUpdate *param_1)
+void MovementController::TurnTowardMovement(MoveUpdateFrame *param_1)
 {
     Math::Vector4f desiredDirection;
     Math::Vector4f rotatedDirection;
@@ -540,7 +540,7 @@ void MovementController::TurnTowardMovement(MovementUpdate *param_1)
 }
 
 // FUNCTION: 0x00A63CE0
-void MovementController::UpdateAnimController(MovementUpdate *param)
+void MovementController::UpdateAnimController(MoveUpdateFrame *param)
 {
     PushAnimInput(param);
     if (visible)
@@ -568,7 +568,7 @@ void MovementController::SetAppearanceType(unsigned short appearanceType, unsign
 }
 
 // FUNCTION: 0x00A63D50
-void MovementController::StepPosition(MovementUpdate *frame)
+void MovementController::StepPosition(MoveUpdateFrame *frame)
 {
     Math::Vector4f *dir = &movementDirection;
     Math::Vector4f delta;
@@ -592,17 +592,7 @@ void MovementController::StepPosition(MovementUpdate *frame)
 // FUNCTION: 0x00A63E10
 bool MovementController::AdvanceWaypoint()
 {
-    ECBase::ECDynArray<Pathfinding::Waypoint> *w = &path->path->waypoints;
-    int first = (int)w->RawFirst();
-    int count;
-    if (first == 0)
-    {
-        count = first;
-    }
-    else
-    {
-        count = ((int)w->RawLast() - first) / 12;
-    }
+    int count = path->path->waypoints.size();
     bool result = true;
     if (count <= 0)
     {
@@ -632,13 +622,13 @@ static inline float Distance2DInline(const Math::Vector4f &a, const Math::Vector
 }
 
 // FUNCTION: 0x00A63E80
-float MovementController::DistanceToEnd(MovementUpdate *frame)
+float MovementController::DistanceToEnd(MoveUpdateFrame *frame)
 {
     float result = 0.0f;
     MovementPath *p = path;
     ECBase::ECDynArray<Pathfinding::Waypoint> *w = &p->path->waypoints;
     ::Vector3 *first = w->RawFirst();
-    MovementUpdate *f = (MovementUpdate *volatile &)frame;
+    MoveUpdateFrame *f = (MoveUpdateFrame *volatile &)frame;
     if ((first == 0 ? 0 : (w->RawLast() - first)) > 0)
     {
         Math::Vector4f wp;
@@ -776,7 +766,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
 }
 
 // FUNCTION: 0x00A64350
-void MovementController::FollowPath(MovementUpdate *p)
+void MovementController::FollowPath(MoveUpdateFrame *p)
 {
     struct __declspec(align(16))
     {
@@ -837,7 +827,7 @@ void MovementController::FollowPath(MovementUpdate *p)
 }
 
 // FUNCTION: 0x00A644E0
-bool MovementController::Update(MovementUpdate *p)
+bool MovementController::Update(MoveUpdateFrame *p)
 {
     if (!enabled || !p->area)
     {

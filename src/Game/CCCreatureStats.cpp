@@ -27,14 +27,6 @@
 #include "Gff4/FieldIds.h"
 #include "AppearanceCache.h"
 
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
 #pragma intrinsic(_ReadWriteBarrier)
 #ifdef GetObject
 #undef GetObject

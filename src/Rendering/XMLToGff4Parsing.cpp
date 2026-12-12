@@ -15,14 +15,6 @@
 #include <vector>
 namespace XMLParser3000 { class XMLNodeBuilder; }
 
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
-{
-    v.resize(n);
-}
-} // namespace ECBase
-
 extern ECBase::ECString g_emptyString;
 
 // The engine's wide-stream byte extractor reads an int and stores its low byte.
@@ -128,6 +120,14 @@ int GraphicsStructures::ParseIndexType(ECBase::ECString *indexType)
 void *GraphicsStructures::XMLToGff4Converter::ReadByteFromStream(std::wistream &stream, unsigned char &out)
 {
     return &FUN_004D29F0(stream, out);
+}
+
+// FUNCTION: 0x005B3EB0 std::vector<unsigned short>::resize
+// FUNCTION: 0x005B3F60
+template <> ECBase::ECDynArray<unsigned short>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+        resize(count);
 }
 
 // From src/Rendering/0x005B3FC0_GraphicsStructures_StreamData_StreamData.cpp

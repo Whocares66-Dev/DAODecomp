@@ -65,16 +65,17 @@ Math::Vector4f *Renderer::RenderContext::GetCameraPosition()
     return &cameraPos;
 }
 
-// From src/Rendering/0x004660D0_Renderer_RenderContext_SetViewMatrix.cpp
 // FUNCTION: 0x004660D0
-void Renderer::RenderContext::SetViewMatrix(void *matrix)
+void Renderer::RenderContext::SetViewMatrix(const Math::Matrix4x4f &matrix)
 {
-    this->cameraPositionValid = false;
-    const Math::Matrix4x4f *src = static_cast<const Math::Matrix4x4f *>(matrix);
-    this->viewMatrix.row[0] = src->row[0];
-    this->viewMatrix.row[1] = src->row[1];
-    this->viewMatrix.row[2] = src->row[2];
-    this->viewMatrix.row[3] = src->row[3];
+    cameraPositionValid = false;
+    viewMatrix = matrix;
+}
+
+// ApplyCamera passes the context to 0x004656C0. GetCameraPosition preserves this component.
+void Renderer::RenderContext::SetCameraPositionW(float value)
+{
+    cameraPos.w = value;
 }
 
 // From src/Rendering/0x00466120_Renderer_RenderContext_RenderContext.cpp
@@ -127,9 +128,4 @@ Renderer::RenderContext::RenderContext()
 
     cameraPos.Math::Vector4f::Vector4f(0.0f, 0.0f, 0.0f, 1.0f);
     cameraPositionValid = false;
-}
-
-namespace Endian
-{
-void SwapUInt32Array(void *data, unsigned int count);
 }

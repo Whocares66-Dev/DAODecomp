@@ -6,7 +6,7 @@
 #include "D3DAdapterInfo.h"
 #include "D3DDeviceCombo.h"
 #include "D3DDeviceInfo.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 
 namespace ECBase
 {

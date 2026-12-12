@@ -1,4 +1,6 @@
 #pragma once
+#include "ECBase/ECDynArray.h"
+
 namespace Physics
 {
 class ISimulatable;
@@ -146,3 +148,7 @@ class CollisionOutputParameter
     Physics::IPhysicsActor *physicsActor;
 };
 } // namespace Math
+
+// IAreaLayout.cpp (0x005D1DA0, 0x005CFC70).
+template <> ECBase::ECDynArray<Math::CollisionOutputParameter>::ECDynArray(unsigned int count);
+template <> Math::CollisionOutputParameter *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int index);

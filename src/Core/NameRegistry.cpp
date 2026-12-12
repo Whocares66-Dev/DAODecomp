@@ -6,44 +6,32 @@
 #include "NameRegistry/EntryBC.h"
 #include "Resources.h"
 #include "NameRegistry/Node.h"
-#include "ECMemory/ECMemory.h"
 
 // Only the destructor needs the complete block and its Bucket array.
 struct NameRegistry::Block
 {
     Bucket items[0x1000];
     Block *next;
-    ~Block()
-    {
-    }
 };
 
-namespace ECMemory
-{
-}
-
-void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__thiscall *dtor)(void *));
-
-template __declspec(noinline) std::vector<void *>::~vector();
-
-// From src/Core/0x00A32240_NameRegistry_Entry44_Entry44.cpp
 // FUNCTION: 0x00A32240
 NameRegistry::Entry44::~Entry44()
 {
 }
 
-// From src/Core/0x00A322A0_NameRegistry_Entry40_Entry40.cpp
-// FUNCTION: 0x00A322A0 NameRegistry::Entry40::~Entry40
+// FUNCTION: 0x00A322A0
+NameRegistry::Entry40::~Entry40()
+{
+}
 
-// From src/Core/0x00A32300_NameRegistry_HashName.cpp
 // FUNCTION: 0x00A32300
-unsigned NameRegistry::HashName(unsigned short *name)
+unsigned NameRegistry::HashName(const wchar_t *name)
 {
     unsigned *table = hashTable;
     if (table != 0 && name != 0)
     {
         unsigned h = 0;
-        unsigned len = wcslen((const wchar_t *)name);
+        unsigned len = wcslen(name);
         unsigned i = 0;
         if (len != 0)
         {
@@ -58,21 +46,17 @@ unsigned NameRegistry::HashName(unsigned short *name)
     return 0;
 }
 
-// From src/Core/0x00A32360_NameRegistry_Bucket_Bucket.cpp
 // FUNCTION: 0x00A32360
 NameRegistry::Bucket::~Bucket()
 {
-    NameRegistry::Bucket *self = this;
-    NameRegistryString *p = self->text4;
+    NameRegistryString *p = text4;
     if (p != 0)
     {
-        p->~ECString();
-        ::operator delete(p);
-        self->text4 = 0;
+        delete p;
+        text4 = 0;
     }
 }
 
-// From src/Core/0x00A323E0_NameRegistry_EntryBC_EntryBC.cpp
 // FUNCTION: 0x00A323E0
 NameRegistry::EntryBC::~EntryBC()
 {
@@ -100,18 +84,17 @@ NameRegistry::Node::~Node()
     delete res;
 }
 
-// From src/Core/0x00A32580_NameRegistry_HashName.cpp
 // FUNCTION: 0x00A32580
-unsigned NameRegistry::HashName(NameRegistryString *name)
+unsigned NameRegistry::HashName(const NameRegistryString &name)
 {
-    unsigned *t = this->table;
+    unsigned *t = hashTable;
     if (t == 0)
     {
         return 0;
     }
     unsigned h = 0;
-    unsigned n = name->size();
-    const unsigned short *s = (const unsigned short *)name->c_str();
+    unsigned n = name.size();
+    const wchar_t *s = name.c_str();
     for (unsigned i = 0; i < n; ++i)
     {
         h = (t[s[i]] ^ h) + 0x200 + i;
@@ -119,22 +102,21 @@ unsigned NameRegistry::HashName(NameRegistryString *name)
     return h;
 }
 
-// From src/Core/0x00A325D0_NameRegistry_RemoveEntry.cpp
 // FUNCTION: 0x00A325D0
 int NameRegistry::RemoveEntry(int kind, int index)
 {
     unsigned hash = 0;
     if (kind == 1)
     {
-        hash = HashName(&items[index].name0);
+        hash = HashName(items[index].name0);
     }
     else if (kind == 2)
     {
-        hash = HashName((unsigned short *)slots[index].name.c_str());
+        hash = HashName(slots[index].name.c_str());
     }
     else if (kind == 3)
     {
-        hash = HashName(&names[index]);
+        hash = HashName(names[index]);
     }
 
     unsigned slot = hash & 0x3fff;
@@ -153,7 +135,6 @@ int NameRegistry::RemoveEntry(int kind, int index)
     return 0;
 }
 
-// From src/Core/0x00A326D0_NameRegistry_FreeTables.cpp
 // FUNCTION: 0x00A326D0
 void NameRegistry::FreeTables()
 {
@@ -173,9 +154,9 @@ void NameRegistry::FreeTables()
     {
         RemoveEntry(2, i);
     }
-    if (p4 != 0)
+    if (slots != 0)
     {
-        delete[] p4;
+        delete[] slots;
     }
     if (p14a8 != 0)
     {
@@ -199,20 +180,15 @@ void NameRegistry::FreeTables()
     }
     if (p18 != 0)
     {
-
         for (int i = 0; i < 0x100; ++i)
         {
             if (p18[i] != 0)
             {
-                NameRegistryString *e = p18[i];
-                if (e != 0)
-                {
-                    delete e;
-                }
+                delete p18[i];
                 p18[i] = 0;
             }
         }
-        operator delete(p18);
+        delete[] p18;
         p18 = 0;
         for (int i = 0; i < 0x10; ++i)
         {
@@ -226,20 +202,19 @@ void NameRegistry::FreeTables()
     }
 }
 
-// From src/Core/0x00A328A0_NameRegistry_NameRegistry.cpp
 // FUNCTION: 0x00A328A0
 NameRegistry::~NameRegistry()
 {
     FreeTables();
     if (ptrFF4 != 0)
     {
-        ::operator delete(ptrFF4);
+        delete[] ptrFF4;
         ptrFF4 = 0;
     }
-    if (ptrFF0 != 0)
+    if (hashTable != 0)
     {
-        ::operator delete(ptrFF0);
-        ptrFF0 = 0;
+        delete[] hashTable;
+        hashTable = 0;
     }
     if (ptr9dc8 != 0)
     {
@@ -251,7 +226,6 @@ NameRegistry::~NameRegistry()
     {
         Block *cur = p;
         p = cur->next;
-        cur->~Block();
-        ::operator delete(cur);
+        delete cur;
     }
 }

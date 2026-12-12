@@ -3,7 +3,6 @@
 #include "GUI/GeneralScoreboardEntry.h"
 #include "GUI/GUIScene.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedPointerMemberLookup.h"

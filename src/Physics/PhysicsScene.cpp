@@ -62,7 +62,7 @@
 #include "CClientOptions.h"
 #include "Gff4/StructReader.h"
 #include <Multithreading/ScopedLock.h>
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include <vector>
 #include "Physics/NxConversions.h"
 #include "DefaultSetOps.h"

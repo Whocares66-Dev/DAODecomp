@@ -3,7 +3,7 @@
 
 #include "PCH/AnimationPCH.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
 #include "OC3Ent/Face/FxActor.h"

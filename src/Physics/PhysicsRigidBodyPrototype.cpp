@@ -14,7 +14,7 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
 #include "Physics/MeshFootprint.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECString.h"
 

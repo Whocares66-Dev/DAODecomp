@@ -101,7 +101,6 @@
 #include "MovementPath.h"
 #include "Geometry.h"
 #include "Journal.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "IRoomLayout.h"
 #include "CCCombatData.h"
 #include "AnimationEvent.h"
@@ -186,11 +185,6 @@ __forceinline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
     return anim->modelLods->currentModel;
 }
 
-static __forceinline bool IsSetAndNotNone(ECBase::ECString &s)
-{
-    return s.size() != 0 && !s.EqualsNoCase("none");
-}
-
 struct PositionReference
 {
     const Math::Vector4f &value;
@@ -247,27 +241,6 @@ __forceinline int LastColumn(const Pathfinding::Grid &grid)
     return LastCell(grid.columns);
 }
 
-__forceinline bool GetWalkPatchModelName(C2DASource *table, unsigned short row, ECBase::ECString *name)
-{
-    return table->GetStringByRowId(row, 0xfd8403d5, name);
-}
-
-__forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
-{
-    return p->appearance;
-}
-
-__forceinline unsigned int GetPlaceableLootableObjectId(const CCPlaceable *p)
-{
-    return p->lootableObjectId;
-}
-
-__forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCache *cache,
-                                                           const ECBase::ECString &name)
-{
-    return cache->Acquire(&name);
-}
-
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
 {
     return p->LoadModel(const_cast<ECBase::ECString *>(&name), param_2);
@@ -288,27 +261,6 @@ template <class T>
 __forceinline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
     return gff->ReadFieldDWORD(h, label, ok, value);
-}
-
-template <class T>
-__forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
-{
-    return (T)gff->ReadFieldINT(h, label, ok, value);
-}
-
-__forceinline bool ReadTableInt(C2DASource *table, unsigned short row, unsigned int column, int &out)
-{
-    return table->GetIntByRowId(row, column, &out);
-}
-
-__forceinline bool ReadTableFloat(C2DASource *table, unsigned short row, unsigned int column, float &out)
-{
-    return table->GetFloatByRowId(row, column, &out);
-}
-
-__forceinline bool ReadTableString(C2DASource *table, unsigned short row, unsigned int column, ECBase::ECString &out)
-{
-    return table->GetStringByRowId(row, column, &out);
 }
 
 __forceinline bool IteratorValid(ItemIteratorHandle &it)
@@ -345,11 +297,11 @@ void CCPlaceable::SetFacingAngle(float angle)
 }
 
 // FUNCTION: 0x0074BB30
-int CCPlaceable::InitFromTemplate(const ResRef *a, int b, int c)
+int CCPlaceable::InitFromTemplate(const ResRef *resref, unsigned int flags, ECBase::ECString *tag)
 {
-    if (LoadTemplate(a, false, (ECBase::ECString *)c) != 0)
+    if (LoadTemplate(resref, false, tag) != 0)
     {
-        FinishLoad((unsigned int)b);
+        FinishLoad(flags);
         return 1;
     }
     return 0;
@@ -523,11 +475,6 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
     return static_cast<Math::Vector4f *>(data) + index;
 }
 
-static __forceinline void SetTemplateName(ECBase::ECString &name, const ECBase::ECString &resource)
-{
-    name = resource;
-}
-
 // FUNCTION: 0x0074BFB0
 int CCPlaceable::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tag)
 {
@@ -543,7 +490,7 @@ int CCPlaceable::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString 
     }
     unsigned int root;
     gff->GetRootStruct(&root);
-    SetTemplateName(wsA, resref->ToCString());
+    wsA = resref->ToCString();
     ReadFields(gff, &root, flag ? 9u : 1u);
     delete gff;
     if (tag != 0 && tag->size() != 0)
@@ -553,24 +500,19 @@ int CCPlaceable::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString 
     return 1;
 }
 
-static __forceinline unsigned int ImpactMaterialCrc(ECBase::ECString &material)
-{
-    return material.Trim(L" \t").ToLowerAscii().Crc32();
-}
-
 // FUNCTION: 0x0074C110
 void CCPlaceable::PlayImpactSound(int weaponMaterial, Math::Vector4f *position)
 {
-    ECBase::ECString w80;
+    ECBase::ECString unused; // 0x0074C110 constructs three strings and uses two for the lookups.
     unsigned short app = appearance;
-    ECBase::ECString w64;
-    ECBase::ECString w48;
-    if (g_rules->GetString(0x99, weaponMaterial, 0xb49ca166, &w48))
+    ECBase::ECString soundName;
+    ECBase::ECString weaponMaterialName;
+    if (g_rules->GetString(0x99, weaponMaterial, 0xb49ca166, &weaponMaterialName))
     {
-        unsigned int crc = ImpactMaterialCrc(w48);
-        if (g_rules->GetString(0x5d, app, crc, &w64))
+        unsigned int crc = weaponMaterialName.Trim(L" \t").ToLowerAscii().Crc32();
+        if (g_rules->GetString(0x5d, app, crc, &soundName))
         {
-            SoundManager::Get()->PlayOneShot(&w64, position, false, 0);
+            SoundManager::Get()->PlayOneShot(&soundName, position, false, 0);
         }
     }
 }
@@ -610,7 +552,7 @@ bool CCPlaceable::OnAnimationEvent(AnimationEvent *event, bool skip)
         bool found = table != 0 && table->GetStringByRowId(appearance, key.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
         if (found)
         {
-            __declspec(align(16)) Math::Vector4f pos;
+            Math::Vector4f pos;
             pos.x = position.x;
             pos.y = position.y;
             pos.z = position.z;
@@ -619,7 +561,7 @@ bool CCPlaceable::OnAnimationEvent(AnimationEvent *event, bool skip)
             {
                 if (GetAnimCurrentModel(anim))
                 {
-                    __declspec(align(16)) Math::Point4f c0, c1, c2, c3, c4, c5, c6, c7;
+                    Math::Point4f c0, c1, c2, c3, c4, c5, c6, c7;
                     GetAnimCurrentModel(anim)->GetWorldBoundingBoxCorners(&c0, &c1, &c2, &c3, &c4, &c5, &c6, &c7);
                     Math::Vector4f diff, scaled, center;
                     Math::Vector4f::AddHomogeneous(
@@ -627,7 +569,7 @@ bool CCPlaceable::OnAnimationEvent(AnimationEvent *event, bool skip)
                         (const Math::Vector4f *)Math::Vector4f::ScaledXYZ(
                             &scaled.x, &Math::Vector4f::SubHomogeneous(&diff, &c0, &c6)->x, 0.5f),
                         &c6);
-                    __declspec(align(16)) Vector3f v;
+                    Vector3f v;
                     v.x = center.x;
                     v.y = center.y;
                     v.z = center.z;
@@ -664,11 +606,11 @@ void CCPlaceable::RefreshActionLabels(bool enabled)
         int labelA = 0;
         ECBase::ECString secondaryText(L"");
         int labelB = 0;
-        unsigned short uVar1 = (unsigned short)GetAction(0);
-        unsigned short uVar2 = (unsigned short)GetAction(1);
-        if (uVar1 != 0)
+        unsigned short primaryId = (unsigned short)GetAction(0);
+        unsigned short secondaryId = (unsigned short)GetAction(1);
+        if (primaryId != 0)
         {
-            g_rules->GetInt(100, uVar1, enabled ? 0x406341be : 0x7dfddc63, &labelA);
+            g_rules->GetInt(100, primaryId, enabled ? 0x406341be : 0x7dfddc63, &labelA);
             if (labelA != 0)
             {
                 primaryText = *LocString(labelA).GetText();
@@ -676,14 +618,14 @@ void CCPlaceable::RefreshActionLabels(bool enabled)
             else
             {
                 C2DASource *t = g_rules->gdaStore->FindTable(100);
-                t->GetStringByRowId(uVar1, enabled ? 0xb49ca166 : 0xd528bdc9, &primaryText);
+                t->GetStringByRowId(primaryId, enabled ? 0xb49ca166 : 0xd528bdc9, &primaryText);
                 primaryText = L"?" + primaryText;
             }
         }
-        if (uVar2 != 0)
+        if (secondaryId != 0)
         {
             C2DASource *t = g_rules->gdaStore->FindTable(100);
-            t->GetIntByRowId(uVar2, 0x406341be, &labelB);
+            t->GetIntByRowId(secondaryId, 0x406341be, &labelB);
             if (labelB != 0)
             {
                 secondaryText = *LocString(labelB).GetText();
@@ -691,7 +633,7 @@ void CCPlaceable::RefreshActionLabels(bool enabled)
             else
             {
                 C2DASource *t2 = g_rules->gdaStore->FindTable(100);
-                t2->GetStringByRowId(uVar2, 0xb49ca166, &secondaryText);
+                t2->GetStringByRowId(secondaryId, 0xb49ca166, &secondaryText);
                 secondaryText = L"?" + secondaryText;
             }
         }
@@ -937,7 +879,7 @@ bool CCPlaceable::HasLosMask()
             key.mode = 0xc;
             {
                 ECBase::ECString s = sb->ForScript_GetLocalString(&key);
-                r = IsSetAndNotNone(s);
+                r = s.size() != 0 && !s.EqualsNoCase("none");
             }
             if (r)
                 return true;
@@ -1126,11 +1068,6 @@ void CCPlaceable::UpdateAILevel()
     g_clientExoApp->aiMaster->ForScript_SetAILevel(this, level);
 }
 
-static __forceinline IRoomLayout *GetLayout(CCArea &area, int id)
-{
-    return area.GetRoomById(id);
-}
-
 // FUNCTION: 0x0074D8C0
 void CCPlaceable::AIUpdate(float dt)
 {
@@ -1141,7 +1078,8 @@ void CCPlaceable::AIUpdate(float dt)
     {
         if (usesOwnRoom != 0)
         {
-            IRoomLayout *ownRoom = GetLayout(*area, roomId);
+            int id = roomId;
+            IRoomLayout *ownRoom = area->GetRoomById(id);
             if (ownRoom != 0)
             {
                 float darkness = ownRoom->GetDarknessLevel();
@@ -1161,13 +1099,13 @@ void CCPlaceable::AIUpdate(float dt)
             int secondState = 0;
             if (roomId1 != -1)
             {
-                IRoomLayout *linkedRoom = GetLayout(*area, roomId1);
+                IRoomLayout *linkedRoom = area->GetRoomById(roomId1);
                 if (linkedRoom != 0)
                     firstState = linkedRoom->seenState;
             }
             if (roomId2 != -1)
             {
-                IRoomLayout *linkedRoom = GetLayout(*area, roomId2);
+                IRoomLayout *linkedRoom = area->GetRoomById(roomId2);
                 if (linkedRoom != 0)
                     secondState = linkedRoom->seenState;
             }
@@ -1219,8 +1157,8 @@ void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)
                 ev->type = ScriptConst::EVENT_TYPE_PLACEABLE_COLLISION;
                 ev->creator = CGameObject_data.Get();
                 ev->SetObject(0, creatureId);
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(),
-                                                            (int)CGameObject_data.Get(), 10, ev);
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10,
+                                                            ev);
             }
         }
     }
@@ -1475,7 +1413,7 @@ void CCPlaceable::StampTrapPatch()
             Pathfinding::Grid *patch = entry->grid;
             if (patch != 0)
             {
-                g_clientExoApp->pathfindingWorld->StampPlaceablePatch((int)CGameObject_data.Get(), areaId, &position,
+                g_clientExoApp->pathfindingWorld->StampPlaceablePatch(CGameObject_data.Get(), areaId, &position,
                                                                       &orientation, patch, 0);
             }
         }
@@ -1769,22 +1707,6 @@ void CCPlaceable::SetActive(unsigned char active)
 
 namespace
 {
-struct PatchUseResult
-{
-    float distanceSquared;
-    int status;
-};
-
-static __forceinline PatchUseResult QueryPatchSpot(CCPlaceable *placeable, const Math::Vector4f *target,
-                                                   Math::Vector4f *out, float radius, Math::Vector4f *first,
-                                                   Math::Vector4f *second)
-{
-    float distanceSquared = 0.0f;
-    const int status = placeable->GetPatchUseSpot(target, out, radius, first, second, &distanceSquared);
-    PatchUseResult result = {distanceSquared, status};
-    return result;
-}
-
 static __forceinline bool CheckSpotSightAtGridHeight(CCPlaceable *placeable, CCObject *attacker, CCArea *area,
                                                      Math::Vector4f *spot)
 {
@@ -1811,9 +1733,8 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
     spot.z = attacker->position.z;
     Math::Vector4f firstAlternate(0.0f, 0.0f, 0.0f);
     Math::Vector4f secondAlternate(0.0f, 0.0f, 0.0f);
-    const PatchUseResult query = QueryPatchSpot(this, &spot, out, radius, &firstAlternate, &secondAlternate);
-    const int patchResult = query.status;
-    float distanceSquared = query.distanceSquared;
+    float distanceSquared = 0.0f;
+    const int patchResult = GetPatchUseSpot(&spot, out, radius, &firstAlternate, &secondAlternate, &distanceSquared);
     if (patchResult == 0)
     {
         if (lootableObjectId != 0xffffffff)
@@ -1897,7 +1818,7 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
 }
 
 // FUNCTION: 0x0074F650
-void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *query)
+Math::Vector4f *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *query)
 {
     Math::Vector4f *result = out;
     result->x = 0.0f;
@@ -2000,8 +1921,7 @@ void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void *position)
         ev->creator = CGameObject_data.Get();
         ev->SetObject(0, objectId);
         ev->SetVector(0, (Math::Vector4f *)position);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10,
-                                                    ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
     }
 }
 
@@ -2191,7 +2111,8 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, unsigned int *ref)
     unsigned int appearanceId = gff->ReadFieldDWORD(ref, "Appearance", &success, 0);
     ECBase::ECString name;
     C2DASource *table = g_rules->gdaStore->FindTable(0x5d);
-    if (GetWalkPatchModelName(table, appearance, &name))
+    unsigned short row = appearance;
+    if (table->GetStringByRowId(row, 0xfd8403d5, &name))
     {
         ECBase::ECString filename;
         ECBase::ECString::Format(&filename, L"%ls_%ld.pwk", name.c_str(), appearanceId);
@@ -2242,7 +2163,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     trapCreator = ReadDword(gff, h, "TrapCreator", &ok, trapCreator);
     SetIsBodyBag(ReadByte(gff, h, "IsBodyBag", &ok, isBodyBag));
     lootableObjectId = ReadDword(gff, h, "LootableObjectId", &ok, lootableObjectId);
-    state = ReadIntValue(gff, h, "InitialState", &ok, state);
+    state = static_cast<unsigned short>(gff->ReadFieldINT(h, "InitialState", &ok, state));
     SetObjectInteractive(ReadByte(gff, h, "Useable", &ok, interactive) != 0);
     unsigned int staticValue = ReadByte(gff, h, "Static", &ok, isStatic);
     if (noObjectId == 1)
@@ -2261,16 +2182,22 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     groundPile = 1;
     int value;
     C2DASource *data = g_rules->gdaStore->FindTable(0x5d);
-    if (ReadTableInt(data, appearance, 0x5010edc3, value))
+    unsigned short row = appearance;
+    if (data->GetIntByRowId(row, 0x5010edc3, &value))
         baseType = (unsigned char)value;
     float rate = 0.0f;
     data = g_rules->gdaStore->FindTable(0x5d);
-    if (ReadTableFloat(data, appearance, 0x5f75a070, rate))
+    row = appearance;
+    if (data->GetFloatByRowId(row, 0x5f75a070, &rate))
         turnRate = rate;
     ECBase::ECString table;
     data = g_rules->gdaStore->FindTable(0x5d);
-    if (ReadTableString(data, appearance, 0x9a320a51, table) && table.size() > 0)
-        stateTable = AcquireStateTableByName(g_rules->placeableStateTableCache, table);
+    row = appearance;
+    if (data->GetStringByRowId(row, 0x9a320a51, &table) && table.size() > 0)
+    {
+        PlaceableStateTableCache *cache = g_rules->placeableStateTableCache;
+        stateTable = cache->Acquire(&table);
+    }
     if (!walkPatches.count)
         LoadWalkPatches(gff, h);
     if ((flags & 9) != 9 && inventory.Get())
@@ -2360,32 +2287,29 @@ void CCPlaceable::SetLocation(CCArea *area, const Math::Vector4f *position, int 
         {
             CScriptEvent *a6 = new CScriptEvent();
             a6->type = ScriptConst::EVENT_TYPE_SPAWN;
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(),
-                                                        10, a6);
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, a6);
         }
         spawnHandled = 1;
-        unsigned int uVar6 = CGameObject_data.Get();
-        area->AddToStaticObjectList(uVar6);
+        area->AddToStaticObjectList(CGameObject_data.Get());
         if (stateTable != 0)
         {
             int i = 0;
             for (; i < stateTable->stateCount; i++)
             {
-                uVar6 = stateTable->GetBlockVis(i);
-                if (uVar6 != 0)
+                if (stateTable->GetBlockVis(i) != 0)
                 {
                     if ((roomId1 != -1 || roomId2 != -1) && roomId1 != roomId2)
                     {
                         area->RegisterDoorBetweenRooms(CGameObject_data.Get(), roomId1, roomId2);
                         usesOwnRoom = 0;
-                        AnimBase *pCVar1 = GetAnimation();
-                        if (pCVar1 != 0)
+                        AnimBase *animation = GetAnimation();
+                        if (animation != 0)
                         {
-                            Graphics::IBaseObject *piVar2 = pCVar1->modelLods->currentModel;
-                            if (piVar2 != 0)
+                            Graphics::IBaseObject *model = animation->modelLods->currentModel;
+                            if (model != 0)
                             {
-                                piVar2->SetFlagBits(0x100000);
-                                piVar2->SetRoomIds(roomId1, roomId2);
+                                model->SetFlagBits(0x100000);
+                                model->SetRoomIds(roomId1, roomId2);
                             }
                         }
                     }
@@ -2395,8 +2319,7 @@ void CCPlaceable::SetLocation(CCArea *area, const Math::Vector4f *position, int 
         }
     }
     CCObject::SetLocation(area, position, flag);
-    unsigned char uVar4 = (unsigned char)IsActive();
-    if (uVar4 != 0)
+    if (IsActive())
     {
         ApplyWalkPatch(state, 0);
     }
@@ -2421,7 +2344,7 @@ inline Messages::ClassInfo *CCPlaceable::GetClassInfo()
 // FUNCTION: 0x00750EC0
 ItemPossessor *Store::GetItemContainer()
 {
-    return static_cast<ItemPossessor *>(this);
+    return this;
 }
 
 void Store::RestoreState()
@@ -2561,10 +2484,9 @@ CCPlaceable::~CCPlaceable()
 // FUNCTION: 0x00751410
 void CCPlaceable::OnAnimEventProjectileLoad()
 {
-    int found = 0;
-    unsigned int baseItem;
-    int iVar7 = 0;
-    baseItem = 0;
+    int projectileRow = 0;
+    int attachedVfxRow = 0;
+    unsigned int baseItem = 0;
 
     if (inventory.Get() != 0)
     {
@@ -2575,12 +2497,12 @@ void CCPlaceable::OnAnimEventProjectileLoad()
                 CCItem *item = IteratorCurrent(it);
                 if (item != 0)
                 {
-                    g_rules->GetInt(6, item->GetBaseItem(), 0x15032bb, &found);
-                    if (found != 0)
+                    g_rules->GetInt(6, item->GetBaseItem(), 0x15032bb, &projectileRow);
+                    if (projectileRow != 0)
                     {
                         ScriptVariableKey key;
                         key.mode = 10;
-                        iVar7 = item->scriptVariables.ForScript_GetLocalInt(&key);
+                        attachedVfxRow = item->scriptVariables.ForScript_GetLocalInt(&key);
                         baseItem = item->GetBaseItem();
                         break;
                     }
@@ -2588,14 +2510,14 @@ void CCPlaceable::OnAnimEventProjectileLoad()
                 IteratorNext(it);
             }
         }
-        if (found != 0)
+        if (projectileRow != 0)
         {
-            CProjectile *__restrict projectile = g_clientExoApp->projectileManager->NewProjectile();
+            CProjectile *projectile = g_clientExoApp->projectileManager->NewProjectile();
             unsigned int a = CGameObject_data.Get();
             projectile->casterId = a;
-            projectile->projectileRow = found;
+            projectile->projectileRow = projectileRow;
             projectile->ammoBaseItem = baseItem;
-            projectile->attachedVfxRow = iVar7;
+            projectile->attachedVfxRow = attachedVfxRow;
             unsigned int projectileId = projectile->CGameObject_data.Get();
             std::list<unsigned int> *q = GetProjectileQueue();
             q->push_back(projectileId);
@@ -2784,7 +2706,7 @@ CCPlaceable::CCPlaceable(const CCPlaceable &source)
 }
 
 // FUNCTION: 0x00752600
-int CCPlaceable::LoadModel(ECBase::ECString *param_1, int param_2)
+int CCPlaceable::LoadModel(ECBase::ECString *modelName, int flags)
 {
     CreateAnimBase(1);
     AnimBase *anim = GetAnimation();
@@ -2794,7 +2716,7 @@ int CCPlaceable::LoadModel(ECBase::ECString *param_1, int param_2)
     Graphics::IBaseObject *cur = lods->currentModel;
     if (cur != 0)
     {
-        if (*cur->GetModelName() == *param_1)
+        if (*cur->GetModelName() == *modelName)
         {
             return 1;
         }
@@ -2805,9 +2727,9 @@ int CCPlaceable::LoadModel(ECBase::ECString *param_1, int param_2)
         SetSceneControlled(1);
         SetModelLodLevel(g_lodManager.BandOfObject(this, g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING));
     }
-    unsigned int g1 = CGameObject_data.Get();
-    unsigned int g2 = CGameObject_data.Get();
-    return anim->LoadModel(param_1, g2, (int)g1, 4, &position, &placementRotation, param_2) != 0;
+    int objectId = CGameObject_data.Get();
+    unsigned int ownerId = CGameObject_data.Get();
+    return anim->LoadModel(modelName, ownerId, objectId, 4, &position, &placementRotation, flags) != 0;
 }
 
 // FUNCTION: 0x007526F0
@@ -2853,12 +2775,13 @@ CCPlaceable *CCPlaceable::Clone()
 // FUNCTION: 0x007528C0 CCPlaceable::Clone
 
 // FUNCTION: 0x007528D0
-void CCPlaceable::FinishLoad(unsigned int param_1)
+void CCPlaceable::FinishLoad(unsigned int flags)
 {
     C2DASource *table = g_rules->gdaStore->FindTable(0x5d);
     if (table != 0)
     {
-        table->GetFloatByRowId(GetPlaceableAppearance(this), 0x913e3094, &occlusionFactor);
+        unsigned short appearanceId = appearance;
+        table->GetFloatByRowId(appearanceId, 0x913e3094, &occlusionFactor);
     }
     LocString *src = nameAttribute.GetValueAddress();
     LocString *dst = placeableName.GetValueAddress();
@@ -2870,23 +2793,25 @@ void CCPlaceable::FinishLoad(unsigned int param_1)
     dst->isLiteral = src->isLiteral;
     placeableName.NotifyObservers();
     RefreshActionLabels(true);
-    int v = (int)CGameObject_data.Get();
-    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, v);
+    int objectId = CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, objectId);
     bool loadingModel = false;
     if (isBodyBag == 0)
     {
         ECBase::ECString modelName;
-        if (GetPlaceableLootableObjectId(this) != 0xffffffff)
+        unsigned int lootId = lootableObjectId;
+        if (lootId != 0xffffffff)
         {
             GetBodyBagModelName(&modelName, 0);
         }
         else
         {
-            g_rules->GetString(0x5d, GetPlaceableAppearance(this), 0xfd8403d5, &modelName);
+            unsigned short appearanceId = appearance;
+            g_rules->GetString(0x5d, appearanceId, 0xfd8403d5, &modelName);
         }
         if (modelName.size() != 0)
         {
-            if (LoadModelByRef(this, modelName.c_str(), param_1) == 0)
+            if (LoadModelByRef(this, modelName.c_str(), flags) == 0)
             {
             }
             else

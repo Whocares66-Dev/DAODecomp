@@ -96,7 +96,6 @@
 #include "Math/VectorUA4f.h"
 #include <math.h>
 #include "Graphics/IRenderableNode.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "SaveGame.h"
 #include "Resources.h"
 #include <sstream>
@@ -1336,12 +1335,7 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Pl
 // FUNCTION: 0x006F11F0 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
 // FUNCTION: 0x006F1250 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
 
-// FUNCTION: 0x006F12C0
-template <>
-void ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup> >::Resize(unsigned int count)
-{
-    resize(count, LocString());
-}
+// FUNCTION: 0x006F12C0 std::vector<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::resize
 
 // FUNCTION: 0x006F13B0
 PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
@@ -1358,12 +1352,15 @@ PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
     return 0;
 }
 
-namespace ECBase
-{
-// Defined out of line in src/Core/ECDynArray_AttrTlkString.cpp (0x006F12C0).
-
 // FUNCTION: 0x006F15E0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
+// FUNCTION: 0x006F1660
+template <> ECBase::ECDynArray<SmartData::Attribute<TlkString> >::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+        resize(count);
+}
+
+// FUNCTION: 0x006F16C0 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Resize
 // FUNCTION: 0x006F16D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F1750 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 // FUNCTION: 0x006F1790 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -1376,12 +1373,6 @@ namespace ECBase
 // FUNCTION: 0x006F1B10 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F1B90 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
-template <> inline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
-{
-    static_cast<ECDynArray<Attribute<TlkString> > &>(v).Resize(n);
-}
-
-} // namespace ECBase
 // FUNCTION: 0x006F1CF0
 void Journal::AddEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                        const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,

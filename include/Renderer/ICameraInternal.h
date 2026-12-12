@@ -54,7 +54,7 @@ class ICameraInternal : public Graphics::ICamera
     virtual void SetViewMatrix(float *matrix);                        // new slot 32, matched, 0x00465960
     virtual float GetFieldOfView() = 0;
     virtual Math::Matrix4x4f GetProjectionMatrix();          // new slot 34, matched, 0x00465AA0
-    virtual float *GetViewMatrix(float *out);                // new slot 35, matched, 0x00465AF0
+    virtual Math::Matrix4x4f GetViewMatrix();                // new slot 35, matched, 0x00465AF0
     virtual void SetSubmissionQueue(SubmissionQueue *queue); // slot 36, folded setter of +0x8 (0x0041CD70)
     virtual float GetNear();                                 // new slot 37, matched, 0x00465750
     virtual float GetFloat138();                             // new slot 38, matched, 0x004656A0
@@ -94,4 +94,6 @@ class ICameraInternal : public Graphics::ICamera
         float f13c;
     };
 };
+
+ICameraInternal *ResolveCamera(Graphics::ICamera *node); // 0x00459660
 } // namespace Renderer

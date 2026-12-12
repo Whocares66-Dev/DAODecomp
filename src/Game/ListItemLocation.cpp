@@ -13,7 +13,6 @@
 #include "ItemLocation.h"
 #include "Gff4/Template.h"
 #include "ItemLocationKey.h"
-#include "ECBase/ECDynArrayOps.h"
 
 // From src/Game/0x007CA4D0_ListItemIteratorImpl_ListItemIteratorImpl.cpp
 // FUNCTION: 0x007CA4D0

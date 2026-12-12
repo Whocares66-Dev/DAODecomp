@@ -9,7 +9,7 @@ class OrthogonalCamera : public ICameraInternal
   public:
     OrthogonalCamera(const ECBase::ECString &, int);
     virtual ~OrthogonalCamera();
-    virtual int vf68() // slot 26: returns 1
+    virtual int GetCameraType() // slot 26: returns 1
     {
         return 1;
     }

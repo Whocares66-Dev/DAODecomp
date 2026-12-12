@@ -853,7 +853,7 @@ void GASDateCtorFunction::GlobalCtor(const GASFnCall &fnArg)
     else
     {
         struct __timeb64 now;
-        _ftime64_s(&now);
+        _ftime64(&now);
         TIME_ZONE_INFORMATION zone;
         DWORD zoneId = GetTimeZoneInformation(&zone);
         LONG bias = zone.Bias;

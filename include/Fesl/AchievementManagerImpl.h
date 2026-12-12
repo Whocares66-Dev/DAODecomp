@@ -19,7 +19,6 @@ class ServiceHubImpl;
 namespace Fesl
 {
 class TxnPacket;
-class AchievementGrantList;
 
 // 0x00440070 constructs a 0x110-byte manager with its listener bases at
 // +4 and +8. 0x00440230 adjusts the latter by -8 before destruction.
@@ -38,22 +37,23 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     virtual int PrimarySlot20() const;                         // 0x00437630
     virtual AchievementGroupList *PrimarySlot24();                          // 0x0043FD20
     virtual AchievementGroup *PrimarySlot28(const char *name);             // 0x0043FD30
-    virtual void *PrimarySlot2C(const char *name);             // 0x0043B620
-    virtual void *PrimarySlot30();                             // 0x0043B8F0
-    virtual void *PrimarySlot34(const char *name);             // 0x0043B950
-    virtual void PrimarySlot38(const void *owners, unsigned count, const char **names,
+    virtual AchievementGrant *PrimarySlot2C(const char *name);             // 0x0043B620
+    virtual AchievementAwardList *PrimarySlot30();                         // 0x0043B8F0
+    virtual AchievementAward *PrimarySlot34(const char *name);             // 0x0043B950
+    virtual void PrimarySlot38(const AchievementService::Owner *owners, unsigned count, const char **names,
                                unsigned nameCount); // 0x0043C740
-    virtual void PrimarySlot3C(const void *owners, unsigned count, const char **names,
+    virtual void PrimarySlot3C(const AchievementService::Owner *owners, unsigned count, const char **names,
                                unsigned nameCount); // 0x0043C840
-    virtual void *PrimarySlot40();                  // 0x00533030
+    virtual AchievementGrantList *PrimarySlot40();  // 0x00533030
     virtual void PrimarySlot44();                   // 0x00440410
-    virtual void PrimarySlot48(const void *owners, unsigned count, const char **names,
+    virtual void PrimarySlot48(const AchievementService::Owner *owners, unsigned count, const char **names,
                                unsigned nameCount); // 0x0043BE50
-    virtual void *PrimarySlot4C();                  // 0x00537D70
+    virtual AchievementAwardList *PrimarySlot4C();  // 0x00537D70
     virtual void PrimarySlot50();                   // 0x00440430
     virtual void PrimarySlot54(const AchievementService::Owner *owner, const char **names,
                                unsigned count);                                        // 0x0043E900
-    virtual void PrimarySlot58(const void *owner, const char **names, unsigned count); // 0x0043D650
+    virtual void PrimarySlot58(const AchievementService::Owner *owner, const char **names,
+                               unsigned count); // 0x0043D650
     virtual void PrimarySlot5C(const AchievementService::Owner *owner, const char **names,
                                unsigned count); // 0x004377D0
     virtual void PrimarySlot60(const AchievementService::Owner *owner, const char **names,

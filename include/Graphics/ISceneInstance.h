@@ -1,6 +1,4 @@
 #pragma once
-class IRoomLayout;
-namespace EC { class ModelPlacement; class ChunkManager; }
 #include "Math/Vector4f.h"
 #define NOMINMAX
 #include <xmmintrin.h>
@@ -14,49 +12,41 @@ namespace EC { class ModelPlacement; class ChunkManager; }
 #include "Graphics/SceneContainers.h"
 #include "Core/ListQueue.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "GraphicsStructures/Object.h"
+#include "Physics/ISimulatable.h"
+#include "Physics/IPhysicsScene.h"
+#include "GraphicsStructures/SpeedTreeWorld.h"
+#include "Renderer/EclipseUmbraScene.h"
+#include "Renderer/SubmissionQueue.h"
+#include "Graphics/ICamera.h"
+#include "IRoomLayout.h"
+#include "Math/Vector3f.h"
 
+namespace EC
+{
+class ModelPlacement;
+class ChunkManager;
+}
 namespace Animation
 {
 class AnimationTree;
 }
-namespace Graphics
-{
-class ISceneInstance;
-}
-#include "GraphicsStructures/Object.h"
-#include "Physics/ISimulatable.h"
-#include "Physics/IPhysicsScene.h"
-
 namespace Physics
 {
 class PhysicsWorld;
 class PhysicsScene;
 class IPhysicsWorld;
-class IPhysicsScene;
-class PhysicsManager; // Physics/PhysicsManager.h
+class PhysicsManager;
 } // namespace Physics
-#include "GraphicsStructures/SpeedTreeWorld.h"
-#include "Renderer/EclipseUmbraScene.h"
-namespace Graphics { class ICamera; }
 namespace Renderer
 {
 class Renderer;
-Graphics::ICamera *ResolveCamera(Graphics::ICamera *);
 void ClearAuxRenderTargets();
 void CacheFrameParameters();
-class ICameraInternal;
-} // namespace Renderer
-#include "Renderer/SubmissionQueue.h"
-#include "Graphics/ICamera.h"
+}
 namespace Graphics
 {
 class ISceneSubManager;
-}
-#include "IRoomLayout.h"
-#include "Math/Vector3f.h"
-namespace EC { class ChunkManager; }
-namespace Graphics
-{
 class ISceneInstance
 {
   public:

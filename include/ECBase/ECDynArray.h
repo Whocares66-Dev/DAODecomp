@@ -659,12 +659,58 @@ template <class T> void __cdecl ECDynArray<T>::Reset(int first, void *vec)
     (void)first;
     *static_cast<ECDynArray<T> *>(vec) = ECDynArray<T>(0);
 }
-} // namespace ECBase
 
-#include "ECBase/ECDynArrayOps.h"
-
-namespace ECBase
+template <class T> unsigned int ECDynArray<T>::GetCount()
 {
+    return this->size();
+}
+
+template <class T> int ECDynArray<T>::IndexOf(const T &value)
+{
+    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
+    if (it == this->end())
+    {
+        return -1;
+    }
+    return it - this->begin();
+}
+
+template <class T> void ECDynArray<T>::ReserveIfAboveSize(unsigned int n)
+{
+    if (n > this->size())
+    {
+        this->reserve(n);
+    }
+}
+
+template <class T> void ECDynArray<T>::Resize(unsigned int count)
+{
+    this->resize(count);
+}
+
+// CCParty and the exploration camera share this pointer-deleting loop at 0x006352C0.
+template <class T> void ECDynArray<T>::DeleteAll(bool release)
+{
+    const size_t count = this->InlineSize();
+    for (size_t i = 0; i < count; ++i)
+    {
+        T member = this->CheckedAt(i);
+        delete member;
+    }
+    if (release)
+    {
+        this->clear();
+        std::vector<T>().swap(*this);
+    }
+    else
+    {
+        this->resize(0, 0);
+    }
+}
+
+// XMLToGff4Parsing.cpp (0x005B3F60).
+template <> ECDynArray<unsigned short>::ECDynArray(unsigned int count);
+
 // Defined out of line in src/Core/ECDynArray.cpp (0x0076B540); keeps callers from
 // emitting an aux copy whose push_back target (0x006F1340) differs from 0x0049D170.
 template <> int ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value);

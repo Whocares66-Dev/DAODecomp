@@ -10,11 +10,6 @@
 #include <new>
 #include "Physics/MemoryStream.h"
 
-namespace GraphicsStructures
-{
-class ClothAttachment;
-}
-
 // FUNCTION: 0x005B35C0
 GraphicsStructures::ObjectNodeClothBlueprint::ObjectNodeClothBlueprint()
 {

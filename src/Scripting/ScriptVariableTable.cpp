@@ -10,7 +10,7 @@
 #include "CScriptLocation.h"
 #include "Command.h"
 #include "Diagnostics.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "ECMemory/ECMemory.h"
 #include "Gff4/Block.h"
 #include "Gff4/BlockRef.h"

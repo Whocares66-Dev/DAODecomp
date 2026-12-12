@@ -22,7 +22,6 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECDynArrayOps.h"
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 

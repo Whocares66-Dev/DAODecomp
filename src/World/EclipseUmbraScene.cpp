@@ -1,7 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/ICameraInternal.h"
 #include "Renderer/IPartitionUmbraCommander.h"
 #include "Renderer/OrthogonalCamera.h"
 #include "Renderer/ShadowMaps.h"
@@ -26,8 +25,6 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
 #include "SpeedTree.h"
-#include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
 
@@ -43,36 +40,26 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 unsigned char g_rendererSceneEnabled = 1;
 
 extern float g_cutoffFade;
+extern float g_emitterLodDistance0[3];
+
+// UpdateEmitters calls the executable's import thunk at 0x0041E870.
+extern "C" unsigned long __stdcall GetTickCount();
 
 inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)
 {
-    const CollisionObject *src = &source;
-    matrices[0].row[0] = src->matrices[0].row[0];
-    matrices[0].row[1] = src->matrices[0].row[1];
-    matrices[0].row[2] = src->matrices[0].row[2];
-    matrices[0].row[3] = src->matrices[0].row[3];
-    matrices[1].row[0] = src->matrices[1].row[0];
-    matrices[1].row[1] = src->matrices[1].row[1];
-    matrices[1].row[2] = src->matrices[1].row[2];
-    matrices[1].row[3] = src->matrices[1].row[3];
-    matrices[2].row[0] = src->matrices[2].row[0];
-    matrices[2].row[1] = src->matrices[2].row[1];
-    matrices[2].row[2] = src->matrices[2].row[2];
-    matrices[2].row[3] = src->matrices[2].row[3];
-    matrices[3].row[0] = src->matrices[3].row[0];
-    matrices[3].row[1] = src->matrices[3].row[1];
-    matrices[3].row[2] = src->matrices[3].row[2];
-    matrices[3].row[3] = src->matrices[3].row[3];
+    matrices[0] = source.matrices[0];
+    matrices[1] = source.matrices[1];
+    matrices[2] = source.matrices[2];
+    matrices[3] = source.matrices[3];
     return *this;
 }
 
 inline Math::AABB &Math::AABB::operator=(const AABB &source)
 {
-    const Math::AABB *s = &source;
     CollisionObject::operator=(source);
-    min.v = s->min.v;
-    max.v = s->max.v;
-    center.v = s->center.v;
+    min.v = source.min.v;
+    max.v = source.max.v;
+    center.v = source.center.v;
     return *this;
 }
 
@@ -85,214 +72,107 @@ template <class T> static inline const Umbra::Vector3 &AsUmbraVec3(const T &v)
 
 unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
-static inline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
-{
-    return scene->GetObjects();
-}
-
 // The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
 // FUNCTION: 0x004662A0 NullCommander::~NullCommander
 
 } // namespace Renderer
 
 // FUNCTION: 0x004662D0
-void Math::Matrix4x4f::Inverse(float *out, float *in)
+void Renderer::EclipseUmbraScene::Inverse(Umbra::Matrix4x4 &out, const Math::Matrix4x4f &in)
 {
-
-    float fVar2;
-
-    float fVar4;
-
-    float fVar6;
-
-    float fVar8;
-
-    float fVar10;
-
-    float fVar12;
-
-    float fVar14;
-
-    float fVar16;
-
-    float fVar18;
-
-    float fVar20;
-
-    float fVar22;
-
-    float fVar24;
-
-    float fVar26;
-
-    float fVar28;
-
-    float fVar30;
-
-    float fVar1_0 = in[12];
-
-    float fVar2_0 = in[13];
-
-    float fVar3_0 = in[14];
-
-    float fVar4_0 = in[15];
-
-    float fVar5_0 = *in;
-
-    float fVar6_0 = in[1];
-
-    float fVar7_0 = in[2];
-
-    float fVar8_0 = in[3];
-
-    float fVar9_0 = in[4];
-
-    float fVar10_0 = in[5];
-
-    float fVar11_0 = in[6];
-
-    float fVar12_0 = in[7];
-
-    float fVar13_0 = in[8];
-
-    float fVar14_0 = in[9];
-
-    float fVar15_0 = in[10];
-
-    float fVar16_0 = in[11];
-
-    float fVar22_0 = fVar2_0 * fVar13_0 - fVar1_0 * fVar14_0;
-
-    float fVar18_0 = fVar3_0 * fVar13_0 - fVar15_0 * fVar1_0;
-
-    float fVar17_0 = fVar4_0 * fVar13_0 - fVar16_0 * fVar1_0;
-
-    float fVar21_0 = fVar14_0 * fVar3_0 - fVar15_0 * fVar2_0;
-
-    float fVar20_0 = fVar4_0 * fVar14_0 - fVar16_0 * fVar2_0;
-
-    float fVar19_0 = fVar15_0 * fVar4_0 - fVar3_0 * fVar16_0;
-
-    *out = (fVar10_0 * fVar19_0 - fVar11_0 * fVar20_0) + fVar12_0 * fVar21_0;
-
-    out[4] = -(fVar18_0 * fVar12_0 + (fVar19_0 * fVar9_0 - fVar17_0 * fVar11_0));
-
-    out[8] = (fVar20_0 * fVar9_0 - fVar17_0 * fVar10_0) + fVar22_0 * fVar12_0;
-
-    out[12] = -((fVar21_0 * fVar9_0 - fVar18_0 * fVar10_0) + fVar22_0 * fVar11_0);
-
-    float fVar24_0 = -((fVar6_0 * fVar19_0 - fVar7_0 * fVar20_0) + fVar8_0 * fVar21_0);
-
-    out[1] = fVar24_0;
-
-    float fVar29_0 = fVar18_0 * fVar8_0 + (fVar5_0 * fVar19_0 - fVar17_0 * fVar7_0);
-
-    out[5] = fVar29_0;
-
-    float fVar28_0 = -(fVar22_0 * fVar8_0 + (fVar20_0 * fVar5_0 - fVar17_0 * fVar6_0));
-
-    out[9] = fVar28_0;
-
-    float fVar21_1 = fVar22_0 * fVar7_0 + (fVar21_0 * fVar5_0 - fVar18_0 * fVar6_0);
-
-    out[13] = fVar21_1;
-
-    float fVar19_1 = fVar9_0 * fVar4_0 - fVar12_0 * fVar1_0;
-
-    float fVar18_1 = fVar9_0 * fVar2_0 - fVar10_0 * fVar1_0;
-
-    float fVar30_0 = fVar9_0 * fVar3_0 - fVar11_0 * fVar1_0;
-
-    float fVar17_1 = fVar10_0 * fVar3_0 - fVar11_0 * fVar2_0;
-
-    float fVar1_1 = fVar10_0 * fVar4_0 - fVar12_0 * fVar2_0;
-
-    float fVar2_1 = fVar11_0 * fVar4_0 - fVar12_0 * fVar3_0;
-
-    float fVar22_1 = fVar17_1 * fVar8_0 + (fVar2_1 * fVar6_0 - fVar1_1 * fVar7_0);
-
-    out[2] = fVar22_1;
-
-    float fVar20_1 = -(fVar30_0 * fVar8_0 + (fVar2_1 * fVar5_0 - fVar19_1 * fVar7_0));
-
-    out[6] = fVar20_1;
-
-    float fVar19_2 = fVar18_1 * fVar8_0 + (fVar1_1 * fVar5_0 - fVar19_1 * fVar6_0);
-
-    out[10] = fVar19_2;
-
-    float fVar17_2 = -(fVar18_1 * fVar7_0 + (fVar17_1 * fVar5_0 - fVar30_0 * fVar6_0));
-
-    out[14] = fVar17_2;
-
-    float fVar4_1 = fVar14_0 * fVar9_0 - fVar13_0 * fVar10_0;
-
-    float fVar18_2 = fVar15_0 * fVar9_0 - fVar13_0 * fVar11_0;
-
-    float fVar13_1 = fVar16_0 * fVar9_0 - fVar13_0 * fVar12_0;
-
-    float fVar3_1 = fVar15_0 * fVar10_0 - fVar14_0 * fVar11_0;
-
-    float fVar1_2 = fVar16_0 * fVar10_0 - fVar14_0 * fVar12_0;
-
-    float fVar2_2 = fVar11_0 * fVar16_0 - fVar15_0 * fVar12_0;
-
-    float fVar10_1 = -(fVar3_1 * fVar8_0 + (fVar2_2 * fVar6_0 - fVar1_2 * fVar7_0));
-
-    out[3] = fVar10_1;
-
-    float fVar9_1 = fVar18_2 * fVar8_0 + (fVar2_2 * fVar5_0 - fVar13_1 * fVar7_0);
-
-    out[7] = fVar9_1;
-
-    float fVar2_3 = -(fVar4_1 * fVar8_0 + (fVar1_2 * fVar5_0 - fVar6_0 * fVar13_1));
-
-    out[11] = fVar2_3;
-
-    float fVar3_2 = (fVar3_1 * fVar5_0 - fVar18_2 * fVar6_0) + fVar7_0 * fVar4_1;
-
-    out[15] = fVar3_2;
-
-    float fVar1_3 = (out[4]) * fVar6_0 + (*out) * fVar5_0 + (out[8]) * fVar7_0 + (out[12]) * fVar8_0;
-
-    if (!(fVar1_3 == 1.0f))
+    const float m30 = in.m[12];
+    const float m31 = in.m[13];
+    const float m32 = in.m[14];
+    const float m33 = in.m[15];
+
+    const float m00 = in.m[0];
+    const float m01 = in.m[1];
+    const float m02 = in.m[2];
+    const float m03 = in.m[3];
+    const float m10 = in.m[4];
+    const float m11 = in.m[5];
+    const float m12 = in.m[6];
+    const float m13 = in.m[7];
+    const float m20 = in.m[8];
+    const float m21 = in.m[9];
+    const float m22 = in.m[10];
+    const float m23 = in.m[11];
+
+    // The four digits of each minor are its two row indices followed by its two column indices.
+    const float minor2301 = m31 * m20 - m30 * m21;
+    const float minor2302 = m32 * m20 - m22 * m30;
+    const float minor2303 = m33 * m20 - m23 * m30;
+    const float minor2312 = m21 * m32 - m22 * m31;
+    const float minor2313 = m33 * m21 - m23 * m31;
+    const float minor2323 = m22 * m33 - m32 * m23;
+
+    out.row0.x = (m11 * minor2323 - m12 * minor2313) + m13 * minor2312;
+    out.row1.x = -(minor2302 * m13 + (minor2323 * m10 - minor2303 * m12));
+    out.row2.x = (minor2313 * m10 - minor2303 * m11) + minor2301 * m13;
+    out.row3.x = -((minor2312 * m10 - minor2302 * m11) + minor2301 * m12);
+
+    const float cofactor10 = -((m01 * minor2323 - m02 * minor2313) + m03 * minor2312);
+    out.row0.y = cofactor10;
+    const float cofactor11 = minor2302 * m03 + (m00 * minor2323 - minor2303 * m02);
+    out.row1.y = cofactor11;
+    const float cofactor12 = -(minor2301 * m03 + (minor2313 * m00 - minor2303 * m01));
+    out.row2.y = cofactor12;
+    const float cofactor13 = minor2301 * m02 + (minor2312 * m00 - minor2302 * m01);
+    out.row3.y = cofactor13;
+
+    const float minor1303 = m10 * m33 - m13 * m30;
+    const float minor1301 = m10 * m31 - m11 * m30;
+    const float minor1302 = m10 * m32 - m12 * m30;
+    const float minor1312 = m11 * m32 - m12 * m31;
+    const float minor1313 = m11 * m33 - m13 * m31;
+    const float minor1323 = m12 * m33 - m13 * m32;
+
+    const float cofactor20 = minor1312 * m03 + (minor1323 * m01 - minor1313 * m02);
+    out.row0.z = cofactor20;
+    const float cofactor21 = -(minor1302 * m03 + (minor1323 * m00 - minor1303 * m02));
+    out.row1.z = cofactor21;
+    const float cofactor22 = minor1301 * m03 + (minor1313 * m00 - minor1303 * m01);
+    out.row2.z = cofactor22;
+    const float cofactor23 = -(minor1301 * m02 + (minor1312 * m00 - minor1302 * m01));
+    out.row3.z = cofactor23;
+
+    const float minor1201 = m21 * m10 - m20 * m11;
+    const float minor1202 = m22 * m10 - m20 * m12;
+    const float minor1203 = m23 * m10 - m20 * m13;
+    const float minor1212 = m22 * m11 - m21 * m12;
+    const float minor1213 = m23 * m11 - m21 * m13;
+    const float minor1223 = m12 * m23 - m22 * m13;
+
+    const float cofactor30 = -(minor1212 * m03 + (minor1223 * m01 - minor1213 * m02));
+    out.row0.w = cofactor30;
+    const float cofactor31 = minor1202 * m03 + (minor1223 * m00 - minor1203 * m02);
+    out.row1.w = cofactor31;
+    const float cofactor32 = -(minor1201 * m03 + (minor1213 * m00 - m01 * minor1203));
+    out.row2.w = cofactor32;
+    const float cofactor33 = (minor1212 * m00 - minor1202 * m01) + m02 * minor1201;
+    out.row3.w = cofactor33;
+
+    float determinant = out.row1.x * m01 + out.row0.x * m00 + out.row2.x * m02 + out.row3.x * m03;
+
+    if (determinant != 1.0f)
     {
-
-        fVar1_3 = 1.0 / fVar1_3;
-
-        *out = fVar1_3 * (*out);
-
-        out[1] = fVar1_3 * fVar24_0;
-
-        out[2] = fVar1_3 * fVar22_1;
-
-        out[3] = fVar1_3 * fVar10_1;
-
-        out[4] = fVar1_3 * (out[4]);
-
-        out[5] = fVar1_3 * fVar29_0;
-
-        out[6] = fVar1_3 * fVar20_1;
-
-        out[7] = fVar1_3 * fVar9_1;
-
-        out[8] = (out[8]) * fVar1_3;
-
-        out[9] = fVar1_3 * fVar28_0;
-
-        out[10] = fVar1_3 * fVar19_2;
-
-        out[11] *= fVar1_3;
-
-        out[12] = fVar1_3 * (out[12]);
-
-        out[13] = fVar1_3 * fVar21_1;
-
-        out[14] = fVar1_3 * fVar17_2;
-
-        out[15] = fVar3_2 * fVar1_3;
-
-        return;
+        determinant = 1.0 / determinant;
+        out.row0.x = determinant * out.row0.x;
+        out.row0.y = determinant * cofactor10;
+        out.row0.z = determinant * cofactor20;
+        out.row0.w = determinant * cofactor30;
+        out.row1.x = determinant * out.row1.x;
+        out.row1.y = determinant * cofactor11;
+        out.row1.z = determinant * cofactor21;
+        out.row1.w = determinant * cofactor31;
+        out.row2.x = out.row2.x * determinant;
+        out.row2.y = determinant * cofactor12;
+        out.row2.z = determinant * cofactor22;
+        out.row2.w *= determinant;
+        out.row3.x = determinant * out.row3.x;
+        out.row3.y = determinant * cofactor13;
+        out.row3.z = determinant * cofactor23;
+        out.row3.w = cofactor33 * determinant;
     }
 }
 
@@ -316,7 +196,7 @@ void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding)
             void *user = ref->getUserPointer();
             if (user != 0)
             {
-                ::operator delete(user);
+                delete static_cast<UserPointer *>(user);
             }
             ref->release();
             binding->ref4 = 0;
@@ -341,21 +221,18 @@ void EclipseUmbraScene::BuildSceneDatabase()
 }
 
 // FUNCTION: 0x00466930
-bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode)
+bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh &meshNode)
 {
-    __assume(meshNode != 0);
-    Graphics::IRenderableNode *node = meshNode;
-    Graphics::MaterialObjectInstance *material =
-        node->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *material = meshNode.GetMaterialInstance();
     Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
-    node->SetRenderFlag(1u, false);
+    meshNode.SetRenderFlag(1u, false);
     if (cutoff >= 1.0f)
     {
         return false;
     }
     if (cutoff <= 0.0f)
     {
-        node->SetRenderFlag(1u, true);
+        meshNode.SetRenderFlag(1u, true);
         return true;
     }
     if (!overrideState->SetMaterialOpacity(0, cutoff))
@@ -370,7 +247,7 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *me
         overrideState->AddState(6, 0xd);
         overrideState->SetMaterialOpacity(0, cutoff);
     }
-    node->SetRenderFlag(1u, true);
+    meshNode.SetRenderFlag(1u, true);
     return false;
 }
 
@@ -381,7 +258,7 @@ static inline void SetSceneRow(Math::Matrix4x4f &matrix, unsigned row, float x, 
 }
 
 static inline float ProjectionSpan(const Math::Matrix4x4f &projection, float nearPlane,
-                                          float Math::Matrix4x4f::*axisScale)
+                                   float Math::Matrix4x4f::*axisScale)
 {
     return (nearPlane + nearPlane) / (projection.*axisScale);
 }
@@ -398,7 +275,7 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
     Vector3f f = Vector3::Normalized(forward);
     Vector3f r = Vector3::Normalized(up.Cross(f));
     Vector3f u = f.Cross(r);
-    Math::Matrix4x4f inverse;
+    Umbra::Matrix4x4 inverse;
     Math::Matrix4x4f matrix;
     SetSceneRow(matrix, 0, r.x, u.x, f.x, 0);
     SetSceneRow(matrix, 1, r.y, u.y, f.y, 0);
@@ -406,15 +283,11 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
     Vector3f translation(-position.Dot(r), -position.Dot(u), -position.Dot(f));
     SetSceneRow(matrix, 3, translation.x, translation.y, translation.z, 1);
     {
-        Math::Matrix4x4f copy;
-        memcpy(copy.m, matrix.m, sizeof(copy.m));
-        // The x86 inverse entry receives the scene in ECX and only uses its two matrix buffers.
-        typedef void (EclipseUmbraScene::*InvertMatrices)(float *, float *);
-        const InvertMatrices invert = reinterpret_cast<InvertMatrices>(&Math::Matrix4x4f::Inverse);
-        (this->*invert)(inverse.m, copy.m);
-        camera->setCameraToCellMatrix(reinterpret_cast<const Umbra::Matrix4x4 &>(inverse));
+        Math::Matrix4x4f copy = matrix;
+        Inverse(inverse, copy);
+        camera->setCameraToCellMatrix(inverse);
     }
-    float nearPlane = cam->GetNear() < 9.999999747378752e-05 ? 0.0001f : cam->GetNear();
+    float nearPlane = cam->GetNear() < 0.0001f ? 0.0001f : cam->GetNear();
     float farPlane = 10.0 > cam->GetFar() ? 10.0f : cam->GetFar();
     float width = ProjectionSpan(cam->GetProjectionMatrix(), nearPlane, &Math::Matrix4x4f::m00);
     float height = ProjectionSpan(cam->GetProjectionMatrix(), nearPlane, &Math::Matrix4x4f::m11);
@@ -458,13 +331,8 @@ Umbra::OBBModel *EclipseUmbraScene::CreateObbModel(const Math::AABB &bounds)
 
 } // namespace Renderer
 
-// FUNCTION: 0x00466F10
-template <> Graphics::IRenderableNode **ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)
-{
-    if (index < size())
-        return &std::vector<Graphics::IRenderableNode *>::operator[](index);
-    return &s_default;
-}
+// FUNCTION: 0x00466F10 ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt
+template Graphics::IRenderableNode **ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index);
 
 namespace Renderer
 {
@@ -473,36 +341,33 @@ namespace Renderer
 bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
 {
     using namespace GraphicsStructures;
-    Graphics::IRenderableNode *renderable = node;
-    if (renderable->GetMaterialInstance() != 0)
+    if (node->GetMaterialInstance() != 0)
     {
-        int kind = renderable->GetKind();
+        int kind = node->GetKind();
         if (kind == 1)
         {
-            ObjectNodeMesh *mesh = &static_cast<ObjectNodeMesh &>(*node);
-            if (mesh->GetByte1C9())
+            ObjectNodeMesh &mesh = static_cast<ObjectNodeMesh &>(*node);
+            if (mesh.GetByte1C9())
             {
                 return ApplyCutoffToMesh(mesh);
             }
         }
         else if (kind == 6 || kind == 7 || kind == 0x13 || kind == 0x14)
         {
-            ObjectNodeEmitter *emitter = &static_cast<ObjectNodeEmitter &>(*node);
-            Object *owner = emitter->owner;
-            __assume(owner != 0);
-            if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8)
+            ObjectNodeEmitter &emitter = static_cast<ObjectNodeEmitter &>(*node);
+            Object *owner = emitter.owner;
+            if (owner->GetFlags() & 8)
             {
-                emitter->opacity = cutoff;
+                emitter.opacity = cutoff;
             }
         }
         else if (kind == 0x16)
         {
-            ObjectNodeEmitterGroup *group = &static_cast<ObjectNodeEmitterGroup &>(*node);
-            Object *owner = group->owner;
-            __assume(owner != 0);
-            if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8)
+            ObjectNodeEmitterGroup &group = static_cast<ObjectNodeEmitterGroup &>(*node);
+            Object *owner = group.owner;
+            if (owner->GetFlags() & 8)
             {
-                group->SetEmitterCutoffOpacity(cutoff);
+                group.SetEmitterCutoffOpacity(cutoff);
                 return false;
             }
         }
@@ -510,27 +375,15 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
     return false;
 }
 
-static inline void ClearList(EclipseUmbraScene *scene, SceneObjectList *list, SceneObjectList::Cursor *cursor,
-                                    GraphicsStructures::Object **object)
-{
-    for (;;)
-    {
-        if (!*object)
-            return;
-        scene->ClearObjectVisibleFlag(static_cast<Graphics::IBaseObject *>(*object));
-        if (*(object = list->GetNext_0xC(cursor)))
-            continue;
-        break;
-    }
-}
-
 // FUNCTION: 0x00467000
 void EclipseUmbraScene::ClearObjectsVisibleFlag()
 {
-    SceneObjectList *list = GetSceneObjects(scene);
+    SceneObjectList *list = scene->GetObjects();
     SceneObjectList::Cursor cursor;
-    GraphicsStructures::Object **object = list->GetFirst(&cursor);
-    ClearList(this, list, &cursor, object);
+    for (GraphicsStructures::Object *object = *list->GetFirst(&cursor); object; object = *list->GetNext_0xC(&cursor))
+    {
+        ClearObjectVisibleFlag(object);
+    }
 }
 
 // FUNCTION: 0x00467050
@@ -539,7 +392,7 @@ void EclipseUmbraScene::ResolveVisibilityAndDraw(ICameraInternal *view)
     if (renderingSuspended != 1)
     {
         viewCamera = view;
-        SpeedTree::SetCameraAndLodFactor(static_cast<Graphics::ICamera *>(view));
+        SpeedTree::SetCameraAndLodFactor(view);
         view->GetPosition(&viewPosition.x);
         ClearObjectsVisibleFlag();
         UpdateUmbraCamera(view);
@@ -563,7 +416,7 @@ void EclipseUmbraScene::SetCutoff(float value, bool force)
         return;
     }
     cutoff = value;
-    SceneObjectList *list = GetSceneObjects(scene);
+    SceneObjectList *list = scene->GetObjects();
     SceneObjectList::Cursor cursor;
     for (GraphicsStructures::Object *object = *list->GetFirst(&cursor); object != 0;
          object = *list->GetNext_0xC(&cursor))
@@ -596,7 +449,7 @@ void EclipseUmbraScene::SetCutoff(float value, bool force)
 // FUNCTION: 0x004671F0
 void EclipseUmbraScene::SetMeshObjectsUmbraProperty0(bool value)
 {
-    SceneObjectList *list = GetSceneObjects(scene);
+    SceneObjectList *list = scene->GetObjects();
     SceneObjectList::Cursor cursor;
     for (GraphicsStructures::Object *object = *list->GetFirst(&cursor); object != 0;
          object = *list->GetNext_0xC(&cursor))
@@ -645,9 +498,6 @@ EclipseUmbraScene::~EclipseUmbraScene()
 }
 
 } // namespace Renderer
-extern "C" unsigned long __stdcall GetTickCount();
-
-extern float g_emitterLodDistance0[3];
 
 static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB &bounds)
 {
@@ -662,27 +512,27 @@ static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB 
         static const volatile float minimumExtent = 0.001f;
         double x = static_cast<float>(upper.x - lower.x);
         double minimum;
-        if (x < static_cast<double>(0.001f))
+        if (x < 0.001f)
         {
             minimum = minimumExtent;
-            matrix.m[0] = static_cast<float>(minimum);
+            matrix.m00 = minimum;
         }
         else
         {
-            matrix.m[0] = static_cast<float>(x);
+            matrix.m00 = x;
             minimum = minimumExtent;
         }
         double y = static_cast<float>(upper.y - lower.y);
-        if (y < static_cast<double>(0.001f))
-            matrix.m[5] = static_cast<float>(minimum);
+        if (y < 0.001f)
+            matrix.m11 = minimum;
         else
-            matrix.m[5] = static_cast<float>(y);
+            matrix.m11 = y;
         double z = static_cast<float>(upper.z - lower.z);
-        matrix.m[10] = static_cast<float>(z < static_cast<double>(0.001f) ? minimum : z);
-        matrix.m[12] = lower.x;
-        matrix.m[13] = lower.y;
-        matrix.m[14] = lower.z;
-        matrix.m[15] = 1.0f;
+        matrix.m22 = z < 0.001f ? minimum : z;
+        matrix.m30 = lower.x;
+        matrix.m31 = lower.y;
+        matrix.m32 = lower.z;
+        matrix.m33 = 1.0f;
         object->setObjectToCellMatrix(matrix.m);
     }
 }
@@ -693,13 +543,13 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
     GraphicsStructures::ObjectNodeEmitter **begin;
     GraphicsStructures::ObjectNodeEmitter **end;
     unsigned long now = GetTickCount();
-    unsigned long elapsedTicks = now - unk70;
+    unsigned long elapsedTicks = now - lastEmitterUpdate;
     const unsigned long &ticks = elapsedTicks;
     double elapsed = static_cast<float>(ticks) * static_cast<double>(0.001f);
-    if (elapsed > static_cast<double>(0.1f))
-        elapsed = static_cast<double>(0.1f);
-    unk70 = now;
-    float fadeStep = static_cast<float>(elapsed);
+    if (elapsed > 0.1f)
+        elapsed = 0.1f;
+    lastEmitterUpdate = now;
+    float fadeStep = elapsed;
     emitters.GetRange(&begin, &end);
     for (; begin < end; ++begin)
     {
@@ -744,14 +594,12 @@ namespace Renderer
 // FUNCTION: 0x004675D0
 void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
 {
-    GraphicsStructures::ObjectNodeEmitter *emitter;
     int kind = node->GetKind();
     switch (kind)
     {
     case 6:
     case 7:
-        emitter = &static_cast<GraphicsStructures::ObjectNodeEmitter &>(*node);
-        emitters.RemoveValue(emitter);
+        emitters.RemoveValue(&static_cast<GraphicsStructures::ObjectNodeEmitter &>(*node));
         break;
     }
     UmbraBinding *binding = node->umbraBlock;
@@ -760,7 +608,7 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
         Umbra::ReferenceCount *ref = binding->object;
         if (ref != 0)
         {
-            ::operator delete(ref->getUserPointer());
+            delete static_cast<UserPointer *>(ref->getUserPointer());
             ref->setUserPointer(0);
             ref->release();
         }
@@ -770,7 +618,7 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
         {
             ref8->release();
         }
-        ::operator delete(node->umbraBlock);
+        delete node->umbraBlock;
         node->umbraBlock = 0;
     }
 }
@@ -786,28 +634,26 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
         Umbra::ReferenceCount *ref = binding->object;
         if (ref != 0)
         {
-            ::operator delete(ref->getUserPointer());
+            delete static_cast<UserPointer *>(ref->getUserPointer());
             ref->setUserPointer(0);
             ref->release();
         }
         ReleaseUmbraBinding(static_cast<UmbraBinding *>(object->umbraProxy));
-        ::operator delete(object->umbraProxy);
+        delete static_cast<UmbraBinding *>(object->umbraProxy);
         object->umbraProxy = 0;
         return;
     }
     RenderableNodes *nodes = object->GetRenderableNodes();
     for (unsigned int index = 0; index < nodes->size(); ++index)
     {
-        Graphics::IRenderableNode **entry =
-            &(*nodes)[index];
-        RemoveNode(*entry);
+        RemoveNode((*nodes)[index]);
     }
 }
 
 // FUNCTION: 0x00467750
 EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     : scene(owner), viewPosition(0.0f, 0.0f, 0.0f), cutoff(1.0f), cutoffEnabled(1), renderingSuspended(0), unk50(0),
-      emitters(0), unk70(0)
+      emitters(0), lastEmitterUpdate(0)
 {
     umbraCommander = new EclipseUmbraCommander(this);
     cameraCell = Umbra::Cell::create();
@@ -817,10 +663,9 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     camera->setBitMask(1);
     camera->setCell(cameraCell);
     Vector3 center;
-    center.z = 0.0f;
-    center.y = 0.0f;
-    center.x = 0.0f;
-    Umbra::Matrix4x4 transform = *reinterpret_cast<const Umbra::Matrix4x4 *>(Math::Matrix4x4f::GetIdentity());
+    center.x = center.y = center.z = 0.0f;
+    Umbra::Matrix4x4 transform;
+    memcpy(&transform, Math::Matrix4x4f::GetIdentity(), sizeof(transform));
     camera->setCameraToCellMatrix(transform);
     cameraCell->setCellToWorldMatrix(transform);
     unitSphereModel = Umbra::SphereModel::create(AsUmbraVec3(center), 1.0f);
@@ -846,11 +691,6 @@ static inline void BindObject(Umbra::Object *proxy, Graphics::IBaseObject *objec
         user = 0;
     }
     proxy->setUserPointer(user);
-}
-
-static __forceinline GraphicsStructures::Object *GetNodeOwner(Graphics::IRenderableNode *node)
-{
-    return static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable());
 }
 
 static inline float GetRadius(const Math::Sphere *sphere)
@@ -884,12 +724,8 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     {
     case 1: {
         bool nonOpaque =
-            node->GetMaterialInstance() &&
-            (node->GetMaterialInstance()->GetCategories() &
-             s_nonOpaquePassMask) != 0;
-        bool excluded = node->GetMaterialInstance() &&
-                        (node->GetMaterialInstance()->GetCategories() &
-                         gui3dMask) != 0;
+            node->GetMaterialInstance() && (node->GetMaterialInstance()->GetCategories() & s_nonOpaquePassMask) != 0;
+        bool excluded = node->GetMaterialInstance() && (node->GetMaterialInstance()->GetCategories() & gui3dMask) != 0;
         enabled = !(node->flags & 0x40) && !nonOpaque;
         GraphicsStructures::ObjectNodeMesh *mesh = static_cast<GraphicsStructures::ObjectNodeMesh *>(node);
         if (!excluded && mesh->GetMeshChunkFlag_0x1D0())
@@ -904,7 +740,8 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             Math::Matrix4x4f transposed;
             Math::Matrix4x4f transform = *world.Transpose(&transposed);
             object->setObjectToCellMatrix(transform.m);
-            if (mesh->slot08() && !mesh->IsWorldPlacementBaked() && (GetNodeOwner(node)->GetFlags() & 0x10000))
+            if (mesh->slot08() && !mesh->IsWorldPlacementBaked() &&
+                (static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable())->GetFlags() & 0x10000))
             {
                 secondary = Umbra::Object::create(model);
                 secondary->setObjectToCellMatrix(transform.m);
@@ -976,7 +813,9 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     }
     default: {
         object = Umbra::Object::create(unitSphereModel);
-        if (node->GetOwnerRenderable() && (GetNodeOwner(node)->GetFlags() & 0x40) && node->GetBoundingSphere())
+        if (node->GetOwnerRenderable() &&
+            (static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable())->GetFlags() & 0x40) &&
+            node->GetBoundingSphere())
         {
             Math::Sphere *sphere = node->GetBoundingSphere();
             Vector3f scale(GetRadius(sphere), GetRadius(sphere), GetRadius(sphere));
@@ -1002,7 +841,8 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     }
 
     if (node->GetOwnerRenderable() &&
-        ((GetNodeOwner(node)->GetFlags() & 0x1000) || (GetNodeOwner(node)->GetFlags() & 0x200)))
+        ((static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable())->GetFlags() & 0x1000) ||
+         (static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable())->GetFlags() & 0x200)))
     {
         object->set(7, true);
         enabled = false;
@@ -1043,14 +883,6 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
 // FUNCTION: 0x00467FF0
 void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
 {
-    struct
-    {
-        EclipseUmbraScene *volatile scene;
-        Graphics::IRenderableNode **end;
-    } state;
-    // Both branches reuse the incoming object's slot for the start of the node range.
-    Graphics::IRenderableNode **&begin = reinterpret_cast<Graphics::IRenderableNode **&>(objectInterface);
-    state.scene = this;
     if (!objectInterface)
     {
         return;
@@ -1075,18 +907,16 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
         object->umbraProxy = binding;
         object->SyncUmbraProxyVisibility();
 
-        object->GetRenderableNodes()->GetRange(&begin, &state.end);
-        Graphics::IRenderableNode **it = static_cast<Graphics::IRenderableNode **volatile &>(begin);
-        Graphics::IRenderableNode **last = static_cast<Graphics::IRenderableNode **volatile &>(state.end);
-        for (; it < last; ++it)
+        Graphics::IRenderableNode **begin, **end;
+        object->GetRenderableNodes()->GetRange(&begin, &end);
+        for (; begin < end; ++begin)
         {
-            Graphics::IRenderableNode *node = *it;
+            Graphics::IRenderableNode *node = *begin;
             if (node->GetKind() == 0x15)
             {
-                state.scene->AddNode(node);
+                AddNode(node);
             }
-            Graphics::MaterialObjectInstance *material =
-                node->GetMaterialInstance();
+            Graphics::MaterialObjectInstance *material = node->GetMaterialInstance();
             if (!(material->GetCategories() & s_nonOpaquePassMask))
             {
                 node->SetRenderFlag(8, true);
@@ -1103,16 +933,15 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
         }
         for (unsigned i = 0; i < nodes->size(); ++i)
         {
-            state.scene->AddNode((*nodes)[i]);
+            AddNode((*nodes)[i]);
         }
-        nodes->GetRange(&begin, &state.end);
-        Graphics::IRenderableNode **it = static_cast<Graphics::IRenderableNode **volatile &>(begin);
-        Graphics::IRenderableNode **last = static_cast<Graphics::IRenderableNode **volatile &>(state.end);
-        for (; it < last; ++it)
+        Graphics::IRenderableNode **begin, **end;
+        nodes->GetRange(&begin, &end);
+        for (; begin < end; ++begin)
         {
-            if (state.scene->ApplyCutoffToNode(*it))
+            if (ApplyCutoffToNode(*begin))
             {
-                Graphics::IRenderableNode *node = *it;
+                Graphics::IRenderableNode *node = *begin;
                 node->SetRenderFlag(0x100, true);
             }
         }

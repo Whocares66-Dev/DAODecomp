@@ -22,7 +22,6 @@
 #include "Renderer/RenderContext.h"
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/Matrix4x4.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "Renderer/SubmissionQueueNULL.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/EclipseUmbraServices.h"
@@ -262,7 +261,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
             driver->SetRenderState(0x1e, 1);
 
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-        ICameraInternal *view = static_cast<ICameraInternal *>(ResolveCamera(scene->GetCamera()));
+        ICameraInternal *view = ResolveCamera(scene->GetCamera());
         LightManagerDefault *lights = static_cast<LightManagerDefault *>(scene->GetManager(1));
         lights->BeginUpdate(scene, view);
         v2.GetRange(&begin, &end);

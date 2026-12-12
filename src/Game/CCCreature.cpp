@@ -1246,13 +1246,7 @@ TintBlock &TintBlock::operator=(const TintBlock &source)
 // Compiler-emitted COMDAT: the base destructor of CWalkHitInfo (its constructor 0x006A43F0 emits the vftable).
 // FUNCTION: 0x0069F740 Math::CollisionOutputParameter::~CollisionOutputParameter
 
-// FUNCTION: 0x0069F750
-MoveUpdateFrame::MoveUpdateFrame()
-    : position(0.0f, 0.0f, 0.0f), facing(0.0f, 0.0f, 0.0f), groundNormal(0.0f, 0.0f, 0.0f)
-{
-    area = 0;
-    targetObject = 0;
-}
+// FUNCTION: 0x0069F750 MoveUpdateFrame::MoveUpdateFrame
 
 // FUNCTION: 0x0069F780 std::pair<ECBase::ECString const,Resources>::~pair
 
@@ -3513,7 +3507,7 @@ void CCCreature::LoadEquipmentLayout()
 }
 
 // FUNCTION: 0x006A4000
-void CCCreature::SignalAttackPending(void *param)
+void CCCreature::SignalAttackPending(unsigned int targetId)
 {
     unsigned int id = CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
@@ -3522,7 +3516,7 @@ void CCCreature::SignalAttackPending(void *param)
     ev->SetInteger(0, ScriptConst::COMMAND_TYPE_ATTACK);
     ev->SetInteger(1, 1);
     ev->SetObject(0, id);
-    ev->SetObject(1, (int)param);
+    ev->SetObject(1, targetId);
     RunEventScript(ev);
 }
 
@@ -5842,12 +5836,7 @@ float *CCCreature::UpdateMapIconPosition(float dt)
 // FUNCTION: 0x006A95D0
 int MovementController::GetPathPointCount()
 {
-    ECBase::ECDynArray<Pathfinding::Waypoint> *w = &path->path->waypoints;
-    if (w->RawFirst() == 0)
-    {
-        return 0;
-    }
-    return ((int)w->RawLast() - (int)w->RawFirst()) / 12;
+    return path->path->waypoints.size();
 }
 
 // FUNCTION: 0x006A9600
@@ -11406,9 +11395,7 @@ void CCCreature::UpdateMovement(float dt)
 
         if (mc->IsMoving())
         {
-            MovementUpdate u;
-            u.area = 0;
-            u.target = 0;
+            MoveUpdateFrame u;
             u.milliseconds = ms;
             u.area = GetArea();
             u.position.v = position.v;
@@ -12300,9 +12287,7 @@ bool CCCreature::BuildModel(CAppearance *input, char update, unsigned char rebui
             AnimBase *current = GetAnimation();
             if (current)
             {
-                MovementUpdate info;
-                info.area = 0;
-                info.target = 0;
+                MoveUpdateFrame info;
                 info.milliseconds = 0;
                 info.area = GetArea();
                 info.position.v = position.v;

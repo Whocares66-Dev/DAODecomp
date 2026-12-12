@@ -41,7 +41,7 @@
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "GeodesicSphere.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "Math/Matrix4x4f.h"
 #include "Multithreading/Mutex.h"
 #include "Physics/ISimulatable.h"

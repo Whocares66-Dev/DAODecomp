@@ -36,7 +36,7 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "EC/ChunkManager.h"
 #include "Multithreading/ThreadManager.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "Math/Vector3f.h"
 #include "ECResMan/ResMan.h"
 #include "Graphics/IBaseObject.h"

@@ -4,6 +4,7 @@
 #include "SmartData/IAttribute.h"
 #include "Messages/Observable.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include <sstream>
 #include "ECBase/ECHashMap.h"
 #include "SmartData/NoMemberLookup.h"
@@ -16,10 +17,6 @@
 #include "SmartData/InternalStorage.h"
 #include "SmartData/CustomStorage.h"
 #include "SmartData/ObserverNotification.h"
-namespace ECBase
-{
-template <class T> class ECDynArray;
-}
 class LocString;
 class TlkString;
 namespace SmartData
@@ -161,8 +158,6 @@ class Attribute<ECBase::ECString, L, S, N>
     {
         return this->value;
     }
-    // The default string attribute compares both operands by address on the stack.
-    bool __cdecl operator==(const Attribute &other); // 0x004A98A0
     ECBase::ECString *GetValueAddress();
     // out of line in the exe, the shared 0x0053CC40 (mov eax, [ecx+0xC]): the
     // string an ExternalStorage attribute points at (Attribute<ECString,
@@ -959,12 +954,6 @@ Attribute<ECBase::ECString, L, S, N>::Attribute(const Attribute &other) : S<ECBa
 }
 
 template <template <class> class L, template <class> class S, class N>
-bool __cdecl Attribute<ECBase::ECString, L, S, N>::operator==(const Attribute & other)
-{
-    return this->GetValueAddress()->operator==(*const_cast<Attribute &>(other).GetValueAddress());
-}
-
-template <template <class> class L, template <class> class S, class N>
 ECBase::ECString *Attribute<ECBase::ECString, L, S, N>::GetValueAddress()
 {
     return this->StoragePtr();
@@ -1203,3 +1192,12 @@ __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, const ECBas
     owner->AddMember(key, member);
     owner->SetMemberName(&name, key);
 }
+
+namespace SmartData
+{
+// ContentManager.cpp (0x004A98A0) compares the stored strings.
+template <> bool operator==(const Attribute<ECBase::ECString> &a, const Attribute<ECBase::ECString> &b);
+} // namespace SmartData
+
+// CClientOptions.cpp (0x005E3560).
+template <> ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::ECDynArray(unsigned int count);

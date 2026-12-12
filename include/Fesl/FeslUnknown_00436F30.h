@@ -27,7 +27,7 @@ class AchievementGrant : public AchievementGrantBase
         return key;
     }
     virtual bool vf0C(char *attribute, char *out, unsigned size); // 0x0043A050: the definition's attribute
-    virtual const void *vf10() const                              // folded to 0x00A58300
+    virtual const AchievementService::Owner *vf10() const         // folded to 0x00A58300
     {
         return &owner;
     }
@@ -54,6 +54,11 @@ class AchievementGrant : public AchievementGrantBase
     void FUN_0043E340(TxnPacket *, int);                   // 0x0043E340
     void FUN_00439050(TxnPacket *response, int);           // 0x00439050
     void FUN_0043A0D0();                                   // 0x0043A0D0
+    __forceinline void SetDate(const FeslDateTime *value)
+    {
+        if (value)
+            date = *value;
+    }
     void SetOwner(const AchievementService::Owner *owner); // 0x00436EC0
     char key[32], name[32];
     int count;

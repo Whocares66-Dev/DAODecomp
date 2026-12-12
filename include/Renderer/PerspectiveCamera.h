@@ -14,7 +14,7 @@ class PerspectiveCamera : public ICameraInternal
     PerspectiveCamera(const ECBase::ECString &name, bool applyAspectCorrection,
                       int queueType); // 0x00A25B30
     virtual ~PerspectiveCamera();     // slot 0, 0x00A25BE0 (body 0x00A259E0)
-    virtual int vf68()                // slot 26: returns 0
+    virtual int GetCameraType()       // slot 26: returns 0
     {
         return 0;
     }

@@ -71,33 +71,10 @@
 #include "Graphics/MaterialTextureParamRef.h"
 #include "Graphics/TemplateShaderParam.h"
 #include "Graphics/MaterialLogicBlock.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECStringHashParams.h"
-
-
-// These container operations are called out of line in the morph writer.
-template __declspec(noinline) std::vector<const float *>::~vector();
-
-template __declspec(noinline) std::vector<unsigned>::~vector();
-
-template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
-
-template __declspec(noinline) std::vector<VectorParameterArray *>::~vector();
-
-template __declspec(noinline) std::vector<Math::VectorUA4f>::~vector();
-
-template __forceinline ECBase::ECDynArray<const float *>::~ECDynArray();
-
-template __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray();
-
-template __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-
-template __forceinline ECBase::ECDynArray<VectorParameterArray *>::~ECDynArray();
-
-template __forceinline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray();
 
 typedef GraphicsStructures::Morph::TargetMap::Base MorphTargetTable;
 

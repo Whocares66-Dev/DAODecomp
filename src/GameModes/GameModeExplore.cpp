@@ -143,7 +143,6 @@
 #include "Gff4/StructReader.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Physics/IPhysicsScene.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "CRoom.h"
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).

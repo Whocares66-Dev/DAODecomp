@@ -27,7 +27,7 @@ template <class Element> class Collection
 template <class Element> class NamedCollection
 {
   public:
-    typedef int(__cdecl *Compare)(const Element *, const Element *);
+    typedef int(__cdecl *Compare)(Element *, Element *);
 
     NamedCollection()
     {

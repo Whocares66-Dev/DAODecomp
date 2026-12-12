@@ -1,7 +1,7 @@
 #include "PCH/GUIPCH.h"
 #include "Messages/Observable.h"
 #include "Messages/Observer.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 
 // FUNCTION: 0x004C4E40
 Messages::Observable::~Observable()

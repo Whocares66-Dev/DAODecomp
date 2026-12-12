@@ -172,7 +172,6 @@
 #include "ClusterEntry.h"
 #include "FixedArray.h"
 #include "Math/Sphere.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Field.h"
 #include "CreaturePropertyDepletable.h"
@@ -1348,15 +1347,6 @@ static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
 
 // Save schema templates destroy the field array inline and call the vector
 // cleanup out of line.
-
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
 
 extern const double DAT_00ADE210;
 

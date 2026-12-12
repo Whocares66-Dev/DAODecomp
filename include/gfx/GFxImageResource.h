@@ -19,7 +19,8 @@ struct GFxImageFileInfo : public GFxResourceFileInfo
 
     GFxImageFileInfo()
     {
-        TargetHeight = TargetHeight = 0;
+        // GFx_CreateImageFileResource clears only the height here (0x009103BD).
+        TargetHeight = 0;
         Use = GFxResource::Use_Bitmap;
     }
     GFxImageFileInfo(const GFxImageFileInfo &otherArg) : GFxResourceFileInfo(otherArg)

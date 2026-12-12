@@ -132,7 +132,6 @@
 #include "IAreaLayout.h"
 #include "ECResMan/ResMan.h"
 #include <utility>
-#include "ECBase/ECDynArrayOps.h"
 #include "CSAreaList.h"
 #include <string>
 #include "dao_vc8_intrin.h"
@@ -252,12 +251,6 @@ template <> __forceinline void ECDynArrayResize(std::vector<CreatureTreeEntry> &
 
 } // namespace ECBase
 typedef Math::CollisionOutputParameter GroundHit;
-
-template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
-{
-}
-
-template <> GroundHit *ECBase::ECDynArray<GroundHit>::At(unsigned int index);
 
 template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
 

@@ -28,7 +28,8 @@ class RenderContext
     void SetCurrentShaderParam(void *param);
     void *GetCurrentShaderParam();
     Vector4f *GetCameraPosition();
-    void SetViewMatrix(void *matrix);
+    void SetViewMatrix(const Math::Matrix4x4f &matrix);
+    void SetCameraPositionW(float value); // folded with ICameraInternal::SetFloat13C at 0x004656C0
     RenderContext();
     ~RenderContext()
     {

@@ -1,56 +1,45 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "GFxImageResource.h"
 #include "gfx/GFxImageResource.h"
 #include "GFxImageFileInfoKeyData.h"
 #include "GFxImageFileKeyInterface.h"
-#include "gfx/GRefCount.h"
-
-// The members below are GFxImageResource's inline members (the class header);
-// the game has these out-of-line copies of them. The helper calls them with
-// inlining off, so this file emits them for the check.
-
-#pragma inline_depth(0)
-UInt EmitGFxImageResource(GFxImageResource *a)
-{
-    return a->GetWidth() + a->GetHeight();
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x0097AD70
-GFxImageFileInfoKeyData::GFxImageFileInfoKeyData(Ref *a, Ref *b, Ref *c) throw()
+GFxImageFileInfoKeyData::GFxImageFileInfoKeyData(GFxImageFileInfo *fileInfo, GFxFileOpener *fileOpener,
+                                                 GFxImageCreator *imageCreator)
 {
-    SetRefCountMode(1);
-    pFileInfo = reinterpret_cast<GRefCountBaseImpl *>(a);
-    pFileOpener = reinterpret_cast<GRefCountBaseImpl *>(b);
-    pImageCreator = reinterpret_cast<GRefCountBaseImpl *>(c);
+    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+    pFileInfo = fileInfo;
+    pFileOpener = fileOpener;
+    pImageCreator = imageCreator;
 }
 
-// The exe shares these two with the other key interfaces' (0x009CED30, 0x0095EB50).
+// The linker folded these with the other key interfaces at 0x009CED30 and 0x0095EB50.
 void GFxImageFileKeyInterface::AddRef(GFxResourceKey::KeyHandle hdata)
 {
-    ((GRefCountBaseImpl *)hdata)->AddRef();
+    static_cast<GFxImageFileInfoKeyData *>(hdata)->AddRef();
 }
 
 void GFxImageFileKeyInterface::Release(GFxResourceKey::KeyHandle hdata)
 {
-    ((GRefCountBaseImpl *)hdata)->Release();
+    static_cast<GFxImageFileInfoKeyData *>(hdata)->Release();
 }
 
-// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-GFxResourceKey::KeyType GFxImageFileKeyInterface::GetKeyType(void *) const
+// FUNCTION: 0x0097AD60
+GFxResourceKey::KeyType GFxImageFileKeyInterface::GetKeyType(GFxResourceKey::KeyHandle) const
 {
-    return (GFxResourceKey::KeyType)2;
+    return GFxResourceKey::Key_File;
 }
+
+// FUNCTION: 0x0097AE20 GFxImageFileKeyInterface::`scalar deleting destructor'
 
 // FUNCTION: 0x0097AE40
 size_t GFxImageFileKeyInterface::GetHashCode(GFxResourceKey::KeyHandle hdata) const
 {
-    GFxImageFileInfoKeyData *pdata = static_cast<GFxImageFileInfoKeyData *>(hdata);
-    GFxImageFileInfo *pinfo = static_cast<GFxImageFileInfo *>(pdata->pFileInfo.GetPtr());
-    size_t hash = GFxString::BernsteinHashFunction(pinfo->FileName.ToCStr(), pinfo->FileName.GetSize(), 0x1505);
-    size_t value =
-        reinterpret_cast<size_t>(pdata->pImageCreator.GetPtr()) ^ reinterpret_cast<size_t>(pdata->pFileOpener.GetPtr());
-    return (value >> 7) ^ static_cast<size_t>(pinfo->Format) ^ value ^ hash;
+    const GFxImageFileInfoKeyData *data = static_cast<const GFxImageFileInfoKeyData *>(hdata);
+    const GFxImageFileInfo *info = data->pFileInfo;
+    const size_t nameHash = GFxString::HashFunctor()(info->FileName);
+    const size_t stateHash = size_t(data->pImageCreator.GetPtr()) ^ size_t(data->pFileOpener.GetPtr());
+    return info->Format ^ nameHash ^ stateHash ^ (stateHash >> 7);
 }
 
 // FUNCTION: 0x0097AE80
@@ -58,35 +47,26 @@ bool GFxImageFileKeyInterface::KeyEquals(GFxResourceKey::KeyHandle hdata, const 
 {
     if (this != other.GetKeyInterface())
         return false;
-    GFxImageFileInfoKeyData *pthisData = static_cast<GFxImageFileInfoKeyData *>(hdata);
-    GFxImageFileInfoKeyData *potherData = static_cast<GFxImageFileInfoKeyData *>(other.GetKeyData());
-    GFxImageFileInfo *pthisInfo = static_cast<GFxImageFileInfo *>(pthisData->pFileInfo.GetPtr());
-    GFxImageFileInfo *potherInfo = static_cast<GFxImageFileInfo *>(potherData->pFileInfo.GetPtr());
-    return pthisData->pFileOpener == potherData->pFileOpener && pthisData->pImageCreator == potherData->pImageCreator &&
-           pthisInfo->FileName == potherInfo->FileName;
+    const GFxImageFileInfoKeyData *data = static_cast<const GFxImageFileInfoKeyData *>(hdata);
+    const GFxImageFileInfoKeyData *otherData = static_cast<const GFxImageFileInfoKeyData *>(other.GetKeyData());
+    return data->pFileOpener == otherData->pFileOpener && data->pImageCreator == otherData->pImageCreator &&
+           data->pFileInfo->FileName == otherData->pFileInfo->FileName;
 }
 
 // FUNCTION: 0x0097AED0
-const char *GFxImageFileKeyInterface::GetFileURL(GFxResourceKey::KeyHandle p) const
+const char *GFxImageFileKeyInterface::GetFileURL(GFxResourceKey::KeyHandle hdata) const
 {
-    GFxImageFileInfoKeyData *pdata = static_cast<GFxImageFileInfoKeyData *>(p);
-    GFxImageFileInfo *pinfo = static_cast<GFxImageFileInfo *>(pdata->pFileInfo.GetPtr());
-    return pinfo->FileName.ToCStr();
+    return static_cast<const GFxImageFileInfoKeyData *>(hdata)->pFileInfo->FileName.ToCStr();
 }
 
 GFxImageFileKeyInterface g_GFxImageFileKeyInterface;
 
-// Creates resource key for image file information.
 // FUNCTION: 0x0097AEE0
-GFxResourceKey GFxImageResource::CreateImageFileKey(GFxImageFileInfo *pfileInfo, GFxFileOpener *pfileOpener,
-                                                    GFxImageCreator *pimageCreator)
+GFxResourceKey GFxImageResource::CreateImageFileKey(GFxImageFileInfo *fileInfo, GFxFileOpener *fileOpener,
+                                                    GFxImageCreator *imageCreator)
 {
-    GPtr<GFxImageFileInfoKeyData> pdata =
-        *new GFxImageFileInfoKeyData((Ref *)pfileInfo, (Ref *)pfileOpener, (Ref *)pimageCreator);
-    return GFxResourceKey(&g_GFxImageFileKeyInterface, pdata);
+    GPtr<GFxImageFileInfoKeyData> data = *new GFxImageFileInfoKeyData(fileInfo, fileOpener, imageCreator);
+    return GFxResourceKey(&g_GFxImageFileKeyInterface, data);
 }
 
 // FUNCTION: 0x0097AF50 GFxImageFileInfoKeyData::`scalar deleting destructor'
-
-// FUNCTION: 0x0097AD60 GFxImageFileKeyInterface::GetKeyType
-// FUNCTION: 0x0097AE20 GFxImageFileKeyInterface::`scalar deleting destructor'

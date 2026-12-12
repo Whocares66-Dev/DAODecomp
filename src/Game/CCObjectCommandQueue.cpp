@@ -24,7 +24,7 @@
 #include "Math/Vector4f.h"
 #include "ObjectTimer.h"
 #include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "CCCombatData.h"
 #include "CCCreatureStats.h"
 #include "CScriptEvent.h"

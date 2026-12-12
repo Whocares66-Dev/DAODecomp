@@ -13,7 +13,6 @@
 #include "ECBase/ECDynArray.h"
 #include "VC8VectorAccess.h"
 #include "Scripting/VMOpcodes.h"
-#include "ECBase/ECDynArrayOps.h"
 #include <string>
 #include "Resources.h"
 #include "ScriptStackValue.h"

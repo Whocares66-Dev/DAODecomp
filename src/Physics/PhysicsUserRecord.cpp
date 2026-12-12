@@ -7,7 +7,6 @@
 #endif
 #include "Quaternion.h"
 #include "Math/Vector3f.h"
-#include "ECBase/ECDynArrayOps.h"
 
 #pragma push_macro("min")
 #pragma push_macro("max")

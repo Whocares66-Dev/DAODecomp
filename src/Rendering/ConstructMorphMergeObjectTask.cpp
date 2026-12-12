@@ -803,7 +803,7 @@ GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
 {
     if (mergePartNames != 0)
     {
-        delete static_cast<std::vector<ECBase::ECString> *>(mergePartNames);
+        delete mergePartNames;
         mergePartNames = 0;
     }
 }
@@ -849,7 +849,7 @@ void GraphicsStructures::ConstructMergeObjectTask::Reset(Multithreading::Event *
     completionEvent = event;
     if (mergePartNames != 0)
     {
-        delete static_cast<std::vector<ECBase::ECString> *>(mergePartNames);
+        delete mergePartNames;
         mergePartNames = 0;
     }
     mergePartNames = new ECBase::ECDynArray<ECBase::ECString>(partNames);
@@ -1373,11 +1373,9 @@ GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask
 // FUNCTION: 0x005795F0
 inline GraphicsStructures::ConstructMorphMergeObjectTask::~ConstructMorphMergeObjectTask()
 {
-    std::vector<ECBase::ECString> *v = field20;
-    if (v)
+    if (field20)
     {
-        v->~vector();
-        ::operator delete(v);
+        delete field20;
         field20 = 0;
     }
 }

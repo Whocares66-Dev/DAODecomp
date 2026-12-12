@@ -15,7 +15,7 @@
 #include "Physics/ISimulatable.h"
 #include "Physics/DebugLineBatch.h"
 #include "EC/ITimer.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include <limits>
 namespace ECBase { class ECString; }
 class NxPhysicsSDK;

@@ -28,7 +28,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArrayOps.h"
 #include <new>
 #include <stddef.h>
 

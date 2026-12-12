@@ -28,7 +28,6 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "SmartData/TokenManager.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "DADM.h"
 #include "DateTimeLocalization.h"
 #include "LocString.h"
@@ -167,16 +166,6 @@ template <> inline unsigned ECBase::ECDynArray<AddInRecord>::GetCount()
     return size();
 }
 
-namespace SmartData
-{
-typedef Attribute<ECBase::ECString> ECStringAttribute;
-
-template <>
-inline bool operator==
-    <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(const ECStringAttribute &a,
-                                                                              const ECStringAttribute &b);
-
-} // namespace SmartData
 // FUNCTION: 0x004A9510
 void __fastcall OnlineFeatures::RequestWalletBalance(ContentManager *)
 {
@@ -225,11 +214,6 @@ bool ContentManager::OpenRedeemCodePage()
 // FUNCTION: 0x004A9810 ECBase::ECDynArray<PRCInstalledContent*>::At
 template PRCInstalledContent **ECBase::ECDynArray<PRCInstalledContent *>::At(unsigned int);
 
-extern __declspec(selectany) bool (*const g_emit_ECStringAttr_eq)(const SmartData::ECStringAttribute &,
-                                                                  const SmartData::ECStringAttribute &) =
-    &SmartData::operator==
-    <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>;
-
 // Next unique content identifier (PRCContent::s_nextId in the executable).
 int PRCContent::s_nextId;
 
@@ -240,13 +224,9 @@ template PRCDownloadingContent **ECBase::ECDynArray<PRCDownloadingContent *>::At
 template PRCOffer **ECBase::ECDynArray<PRCOffer *>::At(unsigned int);
 
 // FUNCTION: 0x004A98A0
-template <>
-inline bool SmartData::operator==
-    <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
-        const ECStringAttribute &a, const ECStringAttribute &b)
+template <> bool SmartData::operator==(const Attribute<ECBase::ECString> &a, const Attribute<ECBase::ECString> &b)
 {
-    return const_cast<ECStringAttribute &>(a).GetValueAddress()->operator==(
-        *const_cast<ECStringAttribute &>(b).GetValueAddress());
+    return *a.Get() == *b.Get();
 }
 
 // FUNCTION: 0x004A98E0
@@ -465,7 +445,7 @@ void ContentManager::RefreshPurchaseOffer()
 
                     do
                     {
-                        if (!(*items)[index].w38.operator==(*key))
+                        if (!((*items)[index].w38 == *key))
                         {
                             ++index;
                             continue;

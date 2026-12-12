@@ -48,16 +48,6 @@ namespace TexManager
 unsigned int *g_threadLoadingSlots[2] = {(&g_graphicsThreadId), &g_streamingThreadId};
 bool g_asyncLoadingEnabled;
 bool g_texturePoolEnabled;
-
-Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
-                                                     const DDSFormat *, int);
-
-Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, unsigned,
-                                                             Graphics::GraphicsDriver *, const DDSFormat *, int);
-
-Graphics::TextureInternal *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, unsigned,
-                                                                Graphics::GraphicsDriver *, const DDSFormat *, int);
-
 } // namespace TexManager
 
 float DAT_00c39d10 = std::numeric_limits<float>::infinity();
@@ -141,12 +131,6 @@ static __forceinline DimensionsResult Dimensions(Multithreading::SynchSafePointe
     }
     return r;
 }
-
-namespace TexManager
-{
-struct DDSFileHeader;
-
-} // namespace TexManager
 
 typedef TexManager::TextureManager::TexturePtr SSP;
 

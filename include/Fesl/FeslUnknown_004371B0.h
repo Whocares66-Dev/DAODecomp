@@ -46,7 +46,7 @@ class AchievementAwardBase
     virtual const char *GetName() const = 0;
     virtual int vf08() = 0;
     virtual int vf0C() = 0;
-    virtual const void *vf10() const = 0;
+    virtual const AchievementService::Owner *vf10() const = 0;
     virtual bool vf14(const char *, char *, unsigned) = 0;
     virtual bool vf18(int, const char *, char *, unsigned) = 0;
     virtual bool vf1C(const char *, char *, unsigned) = 0;
@@ -74,7 +74,7 @@ class AchievementAward : public AchievementAwardBase
     virtual const char *GetName() const;
     virtual int vf08();
     virtual int vf0C();
-    virtual const void *vf10() const // 0x00439320 (folded, returns +0x68)
+    virtual const AchievementService::Owner *vf10() const // 0x00439320 (folded, returns +0x68)
     {
         return &owner;
     }

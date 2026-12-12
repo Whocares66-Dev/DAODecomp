@@ -18,7 +18,6 @@
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "ECBase/ECString.h"
 #include "ECSpeedTreeAllocator.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -2506,29 +2505,26 @@ Quaternion *SpeedTree::QuaternionFromAngles(Quaternion *out, float x, float y, f
 void SpeedTree::SetCameraAndLodFactor(Graphics::ICamera *camera)
 {
     Math::Matrix4x4f matrix;
-    Math::Matrix4x4f scratch;
-    if (camera->vf68() != 3)
+    if (camera->GetCameraType() != 3)
     {
         camera->GetPosition(&g_speedTreeCameraPosition.x);
         Renderer::ICameraInternal *active = 0;
-        if (camera->vf68() == 0 || camera->vf68() == 1)
+        if (camera->GetCameraType() == 0 || camera->GetCameraType() == 1)
         {
             active = static_cast<Renderer::ICameraInternal *>(camera);
-            float *view = active->GetViewMatrix(scratch.Floats());
-            matrix.row[2] = _mm_load_ps(view + 8);
+            matrix = active->GetViewMatrix();
             g_speedTreeCamera = active;
         }
         else
         {
-            if (camera->vf68() == 2)
+            if (camera->GetCameraType() == 2)
             {
                 active = static_cast<GraphicsStructures::SceneCamera *>(camera)->innerCamera;
                 if (active == 0)
                 {
                     return;
                 }
-                float *view = active->GetViewMatrix(scratch.Floats());
-                matrix = *reinterpret_cast<const Math::Matrix4x4f *>(view);
+                matrix = active->GetViewMatrix();
                 g_speedTreeCamera = active;
             }
         }

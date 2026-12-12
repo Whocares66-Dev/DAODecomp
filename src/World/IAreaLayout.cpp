@@ -101,15 +101,6 @@ inline __declspec(noinline) Math::CollisionOutputParameter *__cdecl std::_Copy_o
     return _Dest;
 }
 
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
 // Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
 IRoomLayout *IAreaLayout::GetLayoutChunk()
 {
@@ -765,6 +756,14 @@ inline Math::CollisionOutputParameter *__cdecl std::_Copy_backward_opt<
         _Dest->physicsActor = _Last->physicsActor;
     }
     return _Dest;
+}
+
+// FUNCTION: 0x005D1D40 std::vector<Math::CollisionOutputParameter>::resize
+// FUNCTION: 0x005D1DA0
+template <> ECBase::ECDynArray<Math::CollisionOutputParameter>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+        resize(count);
 }
 
 // From src/World/0x005D1E00_IAreaLayout_RoomAt.cpp

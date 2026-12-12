@@ -1,8 +1,4 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GraphicsStructures::ClothDescription:
-// verify and fix; every line is from what matched files prove. sizeof 0x110
-// (push 0x110 before ctor 0x0058E460 at 0x00591930), 0 virtual slots own, 0
-// overrides.
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
 #include "ECBase/ECDynArray.h"
@@ -10,9 +6,6 @@
 #include <stddef.h>
 #include "GraphicsStructures/ClothAttachment.h"
 template <> ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray(unsigned int);
-template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::~ECDynArray()
-{
-}
 namespace Physics
 {
 class MemoryStream;
@@ -20,6 +13,7 @@ class MemoryStream;
 
 namespace GraphicsStructures
 {
+// 0x110 bytes allocated at 0x00591930.
 class ClothDescription
 {
   public:

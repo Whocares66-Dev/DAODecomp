@@ -18,7 +18,7 @@ class AchievementGrantBase
     virtual const char *GetName() const = 0;
     virtual const char *vf08() const = 0;
     virtual bool vf0C(char *key, char *out, unsigned size) = 0;
-    virtual const void *vf10() const = 0;
+    virtual const AchievementService::Owner *vf10() const = 0;
     virtual bool vf14() = 0;
     virtual int vf18() = 0;
     virtual bool HasDate() = 0;

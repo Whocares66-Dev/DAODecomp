@@ -49,7 +49,6 @@
 #include "MessageRegistry.h"
 #include "Messages/PostedMessage.h"
 #include <deque>
-#include "ECBase/ECDynArrayOps.h"
 // <windows.h> names these as macros; the class methods keep their own names
 #undef SendMessage
 #undef PostMessage

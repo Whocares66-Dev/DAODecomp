@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/PhysicsPCH.h"
+#include "GraphicsStructures/PHYLoader.h"
 #include "ECBase/ECString.h"
 #include "Resources.h"
 #include "Gff4/StructReader.h"
@@ -9,7 +10,6 @@
 #include "Gff4/GenericRef.h"
 #include "Gff4/ListPtr.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
-#include "GraphicsStructures/PHYLoader.h"
 #include "GraphicsStructures/PHYBuilder.h"
 #include "GraphicsStructures/PHYToXMLBuilder.h"
 #include "GraphicsStructures/ZeroVector4.h"
@@ -52,7 +52,7 @@ void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
 }
 
 // FUNCTION: 0x00589CE0
-void *__cdecl ReadFloatVector4At(void *out, char *data, int offset)
+void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
 {
     CopyFloatVector4At(out, data, offset);
     return out;
@@ -122,15 +122,15 @@ static __forceinline void ReadPhyCookedData(GraphicsStructures::PHYLoader *loade
                                             Physics::MemoryStream *stream)
 {
     Gff4::StructReader::ListPointer list;
-    shape.GetListReaderById(&list, 0x17bd);
-    char *base = list.data;
-    const int offset = list.offset;
+    shape.GetListReaderById(&list, Gff4::FieldId::MMHShapeCookedDataStream);
+    const char *base = list.data;
+    const unsigned offset = list.offset;
     unsigned count;
-    if (base != 0 && offset != -1)
-        memcpy(&count, base + offset, sizeof(count));
+    if (base != 0 && offset != 0xffffffff)
+        count = *Gff4::StructReader::ListPointer::HeaderAt(base, offset);
     else
         count = 0;
-    stream->storeBuffer(base + offset + sizeof(count), count);
+    stream->storeBuffer(Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(base, offset), count);
     loader->part->SetShapeCookedData(stream);
 }
 
@@ -138,43 +138,40 @@ static __forceinline void ReadPhyCookedData(GraphicsStructures::PHYLoader *loade
 void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
 {
     part->BeginShape();
-    const unsigned int type = ReadPhyDwordField(reader, 0x17aa, 0);
-    ECBase::ECString name = reader->ReadWStringById(0x1861, ECBase::ECString());
+    const unsigned int type = ReadPhyDwordField(reader, Gff4::FieldId::MMHShapeType, 0);
+    ECBase::ECString name = reader->ReadWStringById(Gff4::FieldId::MMHShapeName, ECBase::ECString());
     Math::Vector4f position;
     {
-        Math::Vector4f fallback;
-        fallback.x = 0.0f;
-        fallback.y = 0.0f;
-        fallback.z = 0.0f;
-        fallback.w = 1.0f;
-        reader->ReadFloatVector4(&position, reader->GetTemplateView().FindFieldById(0x17ad), &fallback.x);
+        Math::Vector4f fallback(0.0f, 0.0f, 0.0f, 1.0f);
+        reader->ReadFloatVector4(&position, reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHShapePosition),
+                                 &fallback.x);
     }
     Quaternion rotation;
     {
         Math::Vector4f defRot(0.0f, 0.0f, 0.0f, 1.0f);
-        reader->ReadFloatVector4ById(&rotation, 0x17ac, &defRot);
+        reader->ReadFloatVector4ById(&rotation, Gff4::FieldId::MMHShapeRotation, &defRot);
     }
-    ECBase::ECString materialName = reader->ReadWStringById(0x17ab, ECBase::ECString());
-    const float volume = ReadPhyFloatField(reader, 0x1860, 0.0f);
-    const unsigned int collisionGroup = ReadPhyDwordField(reader, 0x1865, 0x1f);
-    const bool allowEmitterSpawn = ReadPhyByteField(reader, 0x1864) != 0;
+    ECBase::ECString materialName = reader->ReadWStringById(Gff4::FieldId::MMHShapePmatName, ECBase::ECString());
+    const float volume = ReadPhyFloatField(reader, Gff4::FieldId::MMHShapeVolume, 0.0f);
+    const unsigned int collisionGroup = ReadPhyDwordField(reader, Gff4::FieldId::MMHCollisionGroup, 0x1f);
+    const bool allowEmitterSpawn = ReadPhyByteField(reader, Gff4::FieldId::MMHShapeAllowEmitterSpawn) != 0;
 
-    unsigned int mask = ReadPhyByteField(reader, 0x17af) ? 0xffffffff : 0;
-    ReadPhyByteField(reader, 0x17b0);
-    mask |= ReadPhyByteField(reader, 0x17b1) ? 0x1 : 0;
-    mask |= ReadPhyByteField(reader, 0x17b2) ? 0x2 : 0;
-    mask |= ReadPhyByteField(reader, 0x17b3) ? 0x4 : 0;
-    mask |= ReadPhyByteField(reader, 0x17b4) ? 0x8 : 0;
-    mask |= ReadPhyByteField(reader, 0x17b5) ? 0x20 : 0;
-    mask |= ReadPhyByteField(reader, 0x17b6) ? 0x1000000 : 0;
-    mask |= ReadPhyByteField(reader, 0x18a1) ? 0x2000000 : 0;
-    mask |= ReadPhyByteField(reader, 0x1885) ? 0x100 : 0;
-    mask |= ReadPhyByteField(reader, 0x1897) ? 0x10000 : 0;
+    unsigned int mask = ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskAll) ? 0xffffffff : 0;
+    ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskNone);
+    mask |= ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskItems) ? 0x1 : 0;
+    mask |= ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskCreatures) ? 0x2 : 0;
+    mask |= ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskPlaceables) ? 0x4 : 0;
+    mask |= ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskTriggers) ? 0x8 : 0;
+    mask |= ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskStaticGeometry) ? 0x20 : 0;
+    mask |= ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskNonwalkable) ? 0x1000000 : 0;
+    mask |= ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskWalkable) ? 0x2000000 : 0;
+    mask |= ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskWater) ? 0x100 : 0;
+    mask |= ReadPhyByteField(reader, Gff4::FieldId::MMHShapeCollisionMaskTerrainWall) ? 0x10000 : 0;
     if (mask != 0)
     {
         mask |= 0x80000000;
     }
-    const bool fadeable = ReadPhyByteField(reader, 0x186c) != 0;
+    const bool fadeable = ReadPhyByteField(reader, Gff4::FieldId::MMHShapeFadeable) != 0;
     if (!fadeable && (mask & 0x20))
     {
         mask |= 0x2000;
@@ -193,7 +190,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     Gff4::StructReader shape;
     {
         Gff4::GenericRef value;
-        reader->GetValueRefById(&value, 0x1b56);
+        reader->GetValueRefById(&value, Gff4::FieldId::MMHShapeTypeStruct);
         Gff4::GenericRef ref;
         ref.image = value.image;
         ref.imageSize = value.imageSize;
@@ -206,34 +203,35 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     case 2: {
         Math::Vector4f dimensions;
         const Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
-        shape.ReadFloatVector3ById(&dimensions, 0x17b7, &fallback.x);
+        shape.ReadFloatVector3ById(&dimensions, Gff4::FieldId::MMHShapeBoxDim, &fallback.x);
         part->SetShapeBoxDimensions(dimensions.x, dimensions.y, dimensions.z);
         break;
     }
     case 3: {
         {
             float radius = 0.0f;
-            part->SetShapeRadius(shape.ReadFloatById(0x17b8, &radius));
+            part->SetShapeRadius(shape.ReadFloatById(Gff4::FieldId::MMHShapeRadius, &radius));
         }
         {
             float height = 0.0f;
-            part->SetShapeHeight(shape.ReadFloatById(0x17b9, &height));
+            part->SetShapeHeight(shape.ReadFloatById(Gff4::FieldId::MMHShapeHeight, &height));
         }
         break;
     }
     case 1: {
         float radius = 0.0f;
-        part->SetShapeRadius(shape.ReadFloatById(0x17b8, &radius));
+        part->SetShapeRadius(shape.ReadFloatById(Gff4::FieldId::MMHShapeRadius, &radius));
         break;
     }
     case 5: {
         {
             unsigned int axis = 0;
-            part->SetShapeMeshHeightFieldAxis(shape.ReadDwordById(0x17bb, &axis));
+            part->SetShapeMeshHeightFieldAxis(shape.ReadDwordById(Gff4::FieldId::MMHShapeMeshHeightFieldAxis, &axis));
         }
         {
             float extent = 0.0f;
-            part->SetShapeMeshHeightFieldExtent(shape.ReadFloatById(0x17bc, &extent));
+            part->SetShapeMeshHeightFieldExtent(
+                shape.ReadFloatById(Gff4::FieldId::MMHShapeMeshHeightFieldExtent, &extent));
         }
         ReadPhyCookedData(this, shape, new Physics::MemoryStream());
         break;
@@ -250,17 +248,9 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
 
 namespace
 {
-inline unsigned int ReadUIntInl(Gff4::StructReader *r, unsigned int id, unsigned int def)
+inline float ReadJointMaximum(Gff4::StructReader *r, unsigned int id, float &def)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *f = r->GetTemplateView(&view)->FindFieldById(id);
-    return r->ReadDword(f, &def);
-}
-
-inline float ReadFloatInl(Gff4::StructReader *r, unsigned int id, float &def)
-{
-    Gff4::TemplateView view;
-    Gff4::Field *f = r->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *f = FindField(*r, id);
     return r->ReadFloat(f, &def);
 }
 
@@ -269,30 +259,25 @@ inline unsigned int ReadUIntById(Gff4::StructReader &r, unsigned int id, unsigne
     return r.ReadDwordById(id, &def);
 }
 
-inline float ReadFltById(Gff4::StructReader &r, unsigned int id, float def)
+inline float ReadFloatById(Gff4::StructReader &r, unsigned int id, float def)
 {
     return r.ReadFloatById(id, &def);
 }
 
 } // namespace
 
-namespace ReadPHYJoint
+// The GFF reader takes a mutable default pointer and only reads its components.
+static __forceinline const Math::Vector4f &ReadJointLimit(Gff4::StructReader &reader, Math::Vector4f &out, unsigned id,
+                                                          const Math::Vector4f *fallback)
 {
-namespace ReadPHYJoint
-{
-float s_unlimited = std::numeric_limits<float>::infinity();
-
+    return *reader.ReadFloatVector4ById(&out, id, const_cast<float *>(&fallback->x));
 }
 
-using ReadPHYJoint::s_unlimited;
-
-} // namespace ReadPHYJoint
+static float s_unlimited = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x0058A550
 void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
 {
-    using ReadPHYJoint::s_unlimited;
-
     part->BeginJoint();
 
     ECBase::ECString targetName;
@@ -300,67 +285,61 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     Vector3f vec2;
     Gff4::StructReader jointData;
 
-    targetName = reader->ReadWStringById(0x17be, ECBase::ECString());
+    targetName = reader->ReadWStringById(Gff4::FieldId::MMHJointTarget, ECBase::ECString());
 
-    unsigned int jointType = ReadUIntInl(reader, 0x17bf, 0);
+    unsigned int defaultType = 0;
+    unsigned int jointType = reader->ReadDword(FindField(*reader, Gff4::FieldId::MMHJointType), &defaultType);
     part->SetJointType(jointType);
     part->SetJointTarget(targetName.c_str());
 
     {
-        Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c1), &Vector3f::UnitX().x);
+        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalNormal1), &Vector3f::UnitX().x);
         vec1.simd = tmp.v;
     }
     {
-        Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c2), &Vector3f::UnitX().x);
+        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalNormal2), &Vector3f::UnitX().x);
         vec2.simd = tmp.v;
     }
     part->SetJointLocalNormals(&vec1, &vec2);
 
     {
-        Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c3), &Vector3f::Zero().x);
+        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalAnchor1), &Vector3f::Zero().x);
         vec1.simd = tmp.v;
     }
     {
-        Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c4), &Vector3f::Zero().x);
+        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalAnchor2), &Vector3f::Zero().x);
         vec2.simd = tmp.v;
     }
     part->SetJointLocalAnchors(&vec1, &vec2);
 
     {
-        Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c5), &Vector3f::UnitZ().x);
+        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalAxis1), &Vector3f::UnitZ().x);
         vec1.simd = tmp.v;
     }
     {
-        Gff4::TemplateView view;
         Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, reader->GetTemplateView(&view)->FindFieldById(0x17c6), &Vector3f::UnitZ().x);
+        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalAxis2), &Vector3f::UnitZ().x);
         vec2.simd = tmp.v;
     }
     part->SetJointLocalAxes(&vec1, &vec2);
 
-    part->SetJointMaxForce(ReadFloatInl(reader, 0x17c7, s_unlimited));
-    part->SetJointMaxTorque(ReadFloatInl(reader, 0x17c8, s_unlimited));
+    part->SetJointMaxForce(ReadJointMaximum(reader, Gff4::FieldId::MMHJointMaxForce, s_unlimited));
+    part->SetJointMaxTorque(ReadJointMaximum(reader, Gff4::FieldId::MMHJointMaxTorque, s_unlimited));
     {
         unsigned char collDef = 1;
-        Gff4::TemplateView view;
-        Gff4::Field *f = reader->GetTemplateView(&view)->FindFieldById(0x17c9);
+        Gff4::Field *f = FindField(*reader, Gff4::FieldId::MMHJointCollisionEnabled);
         unsigned char collide = reader->ReadByte(f, &collDef);
         part->SetJointCollisionEnabled(collide != 0);
     }
 
     {
         Gff4::GenericRef tmpRef;
-        reader->GetValueRefById(&tmpRef, 0x17c0);
+        reader->GetValueRefById(&tmpRef, Gff4::FieldId::MMHJointTypeStruct);
         Gff4::GenericRef jointRef;
         jointRef.image = tmpRef.image;
         jointRef.imageSize = tmpRef.imageSize;
@@ -370,147 +349,151 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     }
 
     // Scratch values shared by the joint-type cases below (drive, motor and projection settings).
-    unsigned int uval;
+    unsigned int driveType;
     float fltB;
     float fltC;
     float fltA;
     float motorOrAngle;
     float fltD;
-    typedef Math::Vector4f (Gff4::StructReader::*ReadVec3ValFn)(int, const float *);
-    const ReadVec3ValFn readVec3 = reinterpret_cast<ReadVec3ValFn>(&Gff4::StructReader::ReadFloatVector3ById);
+    // Calling through the exact member type keeps each vector result in its own slot.
+    typedef Math::Vector4f *(Gff4::StructReader::*ReadVec3Fn)(Math::Vector4f *, int, const float *);
+    const ReadVec3Fn readVec3 = &Gff4::StructReader::ReadFloatVector3ById;
     switch (jointType)
     {
     case 1: {
         Math::Vector4f limitA(0.0f, 0.0f, 0.0f, 1.0f);
         Math::Vector4f limitB(0.0f, 0.0f, 0.0f, 1.0f);
 
-        unsigned int x = ReadUIntById(jointData, 0x17eb, 2);
-        unsigned int y = ReadUIntById(jointData, 0x17ec, 2);
-        unsigned int z = ReadUIntById(jointData, 0x17ed, 2);
+        unsigned int x = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofXMotion, 2);
+        unsigned int y = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofYMotion, 2);
+        unsigned int z = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofZMotion, 2);
         part->SetD6LinearMotion(x, y, z);
 
-        x = ReadUIntById(jointData, 0x17ee, 2);
-        y = ReadUIntById(jointData, 0x17ef, 2);
+        x = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofSwing1Motion, 2);
+        y = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofSwing2Motion, 2);
         part->SetD6SwingMotion(x, y);
 
         {
             unsigned int def = 2;
-            part->SetD6TwistMotionOrDistanceFlags(jointData.ReadDwordById(0x17f0, &def));
+            part->SetD6TwistMotionOrDistanceFlags(
+                jointData.ReadDwordById(Gff4::FieldId::MMHJoint6dofTwistMotion, &def));
         }
 
         Math::Vector4f tmp1;
-        part->SetD6LinearLimit(*jointData.ReadFloatVector4ById(
-            &tmp1, 0x17f1, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
+        part->SetD6LinearLimit(*jointData.ReadFloatVector4ById(&tmp1, Gff4::FieldId::MMHJoint6dofLinearLimit,
+                                                               const_cast<float *>(&GetZeroVector4()->x)));
 
         Math::Vector4f tmp2;
-        limitA = *jointData.ReadFloatVector4ById(&tmp2, 0x17f2,
-                                                 const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        limitA = ReadJointLimit(jointData, tmp2, Gff4::FieldId::MMHJoint6dofSwing1Limit, GetZeroVector4());
         Math::Vector4f tmp3;
-        limitB = *jointData.ReadFloatVector4ById(&tmp3, 0x17f3,
-                                                 const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        limitB = ReadJointLimit(jointData, tmp3, Gff4::FieldId::MMHJoint6dofSwing2Limit, GetZeroVector4());
         part->SetD6SwingLimits(&limitA.x, &limitB.x);
 
         Math::Vector4f tmp4;
-        limitA = *jointData.ReadFloatVector4ById(&tmp4, 0x17f4,
-                                                 const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        limitA = ReadJointLimit(jointData, tmp4, Gff4::FieldId::MMHJoint6dofTwistLimitLow, GetZeroVector4());
         Math::Vector4f tmp5;
-        limitB = *jointData.ReadFloatVector4ById(&tmp5, 0x17f5,
-                                                 const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        limitB = ReadJointLimit(jointData, tmp5, Gff4::FieldId::MMHJoint6dofTwistLimitHigh, GetZeroVector4());
         part->SetD6TwistLimits(&limitA.x, &limitB.x);
 
         Math::Vector4f defOrient(0.0f, 0.0f, 0.0f, 1.0f);
         {
             Quaternion tmp;
-            part->SetD6DriveOrientation(
-                *reinterpret_cast<Quaternion *>(jointData.ReadFloatVector4ById(&tmp, 0x17f6, &defOrient)));
+            part->SetD6DriveOrientation(*reinterpret_cast<Quaternion *>(
+                jointData.ReadFloatVector4ById(&tmp, Gff4::FieldId::MMHJoint6dofDriveOrientation, &defOrient)));
         }
 
-        uval = ReadUIntById(jointData, 0x17f7, 0);
-        fltB = ReadFltById(jointData, 0x17f8, 0.0f);
-        fltC = ReadFltById(jointData, 0x17f9, 0.0f);
-        fltA = jointData.ReadFloatById(0x17fa, &s_unlimited);
-        part->SetD6Drive(0, uval, fltB, fltC, fltA);
-        uval = ReadUIntById(jointData, 0x17fb, 0);
-        fltB = ReadFltById(jointData, 0x17fc, 0.0f);
-        fltC = ReadFltById(jointData, 0x17fd, 0.0f);
-        fltA = jointData.ReadFloatById(0x17fe, &s_unlimited);
-        part->SetD6Drive(1, uval, fltB, fltC, fltA);
-        uval = ReadUIntById(jointData, 0x17ff, 0);
-        fltB = ReadFltById(jointData, 0x1800, 0.0f);
-        fltC = ReadFltById(jointData, 0x1801, 0.0f);
-        fltA = jointData.ReadFloatById(0x1802, &s_unlimited);
-        part->SetD6Drive(2, uval, fltB, fltC, fltA);
-        uval = ReadUIntById(jointData, 0x1803, 0);
-        fltB = ReadFltById(jointData, 0x1804, 0.0f);
-        fltC = ReadFltById(jointData, 0x1805, 0.0f);
-        fltA = jointData.ReadFloatById(0x1806, &s_unlimited);
-        part->SetD6Drive(3, uval, fltB, fltC, fltA);
-        uval = ReadUIntById(jointData, 0x1807, 0);
-        fltB = ReadFltById(jointData, 0x1808, 0.0f);
-        fltC = ReadFltById(jointData, 0x1809, 0.0f);
-        fltA = jointData.ReadFloatById(0x180a, &s_unlimited);
-        part->SetD6Drive(4, uval, fltB, fltC, fltA);
-        uval = ReadUIntById(jointData, 0x180b, 0);
-        fltB = ReadFltById(jointData, 0x180c, 0.0f);
-        fltC = ReadFltById(jointData, 0x180d, 0.0f);
-        fltA = jointData.ReadFloatById(0x180e, &s_unlimited);
-        part->SetD6Drive(5, uval, fltB, fltC, fltA);
+        driveType = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofDriveXDriveType, 0);
+        fltB = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveXDriveSpring, 0.0f);
+        fltC = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveXDriveDamping, 0.0f);
+        fltA = jointData.ReadFloatById(Gff4::FieldId::MMHJoint6dofDriveXDriveForceLimit, &s_unlimited);
+        part->SetD6Drive(0, driveType, fltB, fltC, fltA);
+        driveType = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofDriveYDriveType, 0);
+        fltB = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveYDriveSpring, 0.0f);
+        fltC = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveYDriveDamping, 0.0f);
+        fltA = jointData.ReadFloatById(Gff4::FieldId::MMHJoint6dofDriveYDriveForceLimit, &s_unlimited);
+        part->SetD6Drive(1, driveType, fltB, fltC, fltA);
+        driveType = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofDriveZDriveType, 0);
+        fltB = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveZDriveSpring, 0.0f);
+        fltC = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveZDriveDamping, 0.0f);
+        fltA = jointData.ReadFloatById(Gff4::FieldId::MMHJoint6dofDriveZDriveForceLimit, &s_unlimited);
+        part->SetD6Drive(2, driveType, fltB, fltC, fltA);
+        driveType = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofDriveSwingDriveType, 0);
+        fltB = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveSwingDriveSpring, 0.0f);
+        fltC = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveSwingDriveDamping, 0.0f);
+        fltA = jointData.ReadFloatById(Gff4::FieldId::MMHJoint6dofDriveSwingDriveForceLimit, &s_unlimited);
+        part->SetD6Drive(3, driveType, fltB, fltC, fltA);
+        driveType = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofDriveTwistDriveType, 0);
+        fltB = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveTwistDriveSpring, 0.0f);
+        fltC = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveTwistDriveDamping, 0.0f);
+        fltA = jointData.ReadFloatById(Gff4::FieldId::MMHJoint6dofDriveTwistDriveForceLimit, &s_unlimited);
+        part->SetD6Drive(4, driveType, fltB, fltC, fltA);
+        driveType = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveType, 0);
+        fltB = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveSpring, 0.0f);
+        fltC = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveDamping, 0.0f);
+        fltA = jointData.ReadFloatById(Gff4::FieldId::MMHJoint6dofDriveSlerpDriveForceLimit, &s_unlimited);
+        part->SetD6Drive(5, driveType, fltB, fltC, fltA);
 
-        part->SetD6DrivePosition((jointData.*readVec3)(0x180f, &Vector3f::Zero().x));
-        part->SetD6DriveLinearVelocity((jointData.*readVec3)(0x1810, &Vector3f::Zero().x));
-        part->SetD6DriveAngularVelocity((jointData.*readVec3)(0x1811, &Vector3f::Zero().x));
+        part->SetD6DrivePosition(
+            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJoint6dofDrivePosition, &Vector3f::Zero().x));
+        part->SetD6DriveLinearVelocity(*(jointData.*readVec3)(
+            &Math::Vector4f(), Gff4::FieldId::MMHJoint6dofDriveLinearVelocity, &Vector3f::Zero().x));
+        part->SetD6DriveAngularVelocity(*(jointData.*readVec3)(
+            &Math::Vector4f(), Gff4::FieldId::MMHJoint6dofDriveAngularVelocity, &Vector3f::Zero().x));
 
-        fltB = ReadFltById(jointData, 0x1812, 0.10000000149011612f);
-        fltC = ReadFltById(jointData, 0x1813, 0.08726640045642853f);
-        float gearRatio = ReadFltById(jointData, 0x1814, 1.0f);
-        unsigned int projMode = ReadUIntById(jointData, 0x1815, 0);
+        fltB = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofProjectionDistance, 0.1f);
+        fltC = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofProjectionAngle, 0.0872664f);
+        float gearRatio = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofGearRatio, 1.0f);
+        unsigned int projMode = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofProjectionMode, 0);
         part->SetD6Projection(projMode, fltB, fltC);
         part->SetD6GearRatio(gearRatio);
         {
             unsigned int def = 0;
-            part->SetD6Flags(jointData.ReadDwordById(0x1816, &def));
+            part->SetD6Flags(jointData.ReadDwordById(Gff4::FieldId::MMHJoint6dofD6Flags, &def));
         }
         break;
     }
 
     case 2: {
-        float minDist = ReadFltById(jointData, 0x17de, 0.0f);
-        float maxDist = ReadFltById(jointData, 0x17df, 0.0f);
+        float minDist = ReadFloatById(jointData, Gff4::FieldId::MMHJointDistanceMinDistance, 0.0f);
+        float maxDist = ReadFloatById(jointData, Gff4::FieldId::MMHJointDistanceMaxDistance, 0.0f);
         part->SetDistanceLimits(minDist, maxDist);
         {
             unsigned int def = 0;
-            part->SetDistanceFlags(jointData.ReadDwordById(0x17e1, &def));
+            part->SetDistanceFlags(jointData.ReadDwordById(Gff4::FieldId::MMHJointDistanceDistanceFlags, &def));
         }
-        part->SetDistanceSpring((jointData.*readVec3)(0x17e0, &Vector3f::Zero().x));
+        part->SetDistanceSpring(
+            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointDistanceSpring, &Vector3f::Zero().x));
         break;
     }
 
     case 7: {
         Vector3f p1;
         Vector3f p2;
-        p1.simd = (jointData.*readVec3)(0x17e2, &Vector3f::Zero().x).v;
-        p2.simd = (jointData.*readVec3)(0x17e3, &Vector3f::Zero().x).v;
+        p1.simd =
+            (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointPulleyPulley1, &Vector3f::Zero().x)->v;
+        p2.simd =
+            (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointPulleyPulley2, &Vector3f::Zero().x)->v;
         part->SetPulleyPoints(&p1.simd, &p2.simd);
         {
             float def = 0.0f;
-            part->SetPulleyDistance(jointData.ReadFloatById(0x17e4, &def));
+            part->SetPulleyDistance(jointData.ReadFloatById(Gff4::FieldId::MMHJointPulleyDistance, &def));
         }
         {
             float def = 1.0f;
-            part->SetPulleyStiffness(jointData.ReadFloatById(0x17e5, &def));
+            part->SetPulleyStiffness(jointData.ReadFloatById(Gff4::FieldId::MMHJointPulleyStiffness, &def));
         }
         {
             float def = 1.0f;
-            part->SetPulleyRatio(jointData.ReadFloatById(0x17e6, &def));
+            part->SetPulleyRatio(jointData.ReadFloatById(Gff4::FieldId::MMHJointPulleyRatio, &def));
         }
-        float velocity = jointData.ReadFloatById(0x17e7, &s_unlimited);
-        fltD = ReadFltById(jointData, 0x17e8, 0.0f);
+        float velocity = jointData.ReadFloatById(Gff4::FieldId::MMHJointPulleyMotorVelTarget, &s_unlimited);
+        fltD = ReadFloatById(jointData, Gff4::FieldId::MMHJointPulleyMotorMaxForce, 0.0f);
         unsigned char spinDef = 0;
-        bool freeSpin = jointData.ReadByteById(0x17e9, &spinDef) != 0;
+        bool freeSpin = jointData.ReadByteById(Gff4::FieldId::MMHJointPulleyMotorFreeSpin, &spinDef) != 0;
         part->SetPulleyMotor(velocity, fltD, freeSpin);
         {
             unsigned int def = 0;
-            part->SetPulleyFlags(jointData.ReadDwordById(0x17ea, &def));
+            part->SetPulleyFlags(jointData.ReadDwordById(Gff4::FieldId::MMHJointPulleyPulleyFlags, &def));
         }
         break;
     }
@@ -518,22 +501,25 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     case 8: {
         Vector3f lim1;
         Vector3f lim2;
-        lim1.simd = (jointData.*readVec3)(0x17d4, &Vector3f::UnitZ().x).v;
-        lim2.simd = (jointData.*readVec3)(0x17d5, &Vector3f::UnitZ().x).v;
+        lim1.simd =
+            (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointRevoluteLimitLow, &Vector3f::UnitZ().x)->v;
+        lim2.simd =
+            (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointRevoluteLimitHigh, &Vector3f::UnitZ().x)->v;
         part->SetRevoluteLimits(&lim1.x, &lim2.x);
-        fltA = ReadFltById(jointData, 0x17d6, 1.0f);
-        motorOrAngle = ReadFltById(jointData, 0x17d7, 0.08726640045642853f);
-        unsigned int projMode = ReadUIntById(jointData, 0x17d8, 0);
+        fltA = ReadFloatById(jointData, Gff4::FieldId::MMHJointRevoluteProjectionDistance, 1.0f);
+        motorOrAngle = ReadFloatById(jointData, Gff4::FieldId::MMHJointRevoluteProjectionAngle, 0.0872664f);
+        unsigned int projMode = ReadUIntById(jointData, Gff4::FieldId::MMHJointRevoluteProjectionMode, 0);
         part->SetRevoluteProjection(projMode, fltA, motorOrAngle);
         {
             unsigned int def = 0;
-            part->SetRevoluteFlags(jointData.ReadDwordById(0x17dd, &def));
+            part->SetRevoluteFlags(jointData.ReadDwordById(Gff4::FieldId::MMHJointRevoluteRevoluteFlags, &def));
         }
-        part->SetRevoluteSpring((jointData.*readVec3)(0x17d9, &Vector3f::Zero().x));
-        fltD = jointData.ReadFloatById(0x17da, &s_unlimited);
-        motorOrAngle = ReadFltById(jointData, 0x17db, 0.0f);
+        part->SetRevoluteSpring(
+            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointRevoluteSpring, &Vector3f::Zero().x));
+        fltD = jointData.ReadFloatById(Gff4::FieldId::MMHJointRevoluteMotorVelTarget, &s_unlimited);
+        motorOrAngle = ReadFloatById(jointData, Gff4::FieldId::MMHJointRevoluteMotorMaxForce, 0.0f);
         unsigned char spinDef = 0;
-        bool freeSpin = jointData.ReadByteById(0x17dc, &spinDef) != 0;
+        bool freeSpin = jointData.ReadByteById(Gff4::FieldId::MMHJointRevoluteMotorFreeSpin, &spinDef) != 0;
         part->SetRevoluteMotor(fltD, motorOrAngle, freeSpin);
         break;
     }
@@ -541,22 +527,32 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     case 9: {
         Vector3f t1;
         Vector3f t2;
-        part->SetSphericalSwingAxis((jointData.*readVec3)(0x17ca, &Vector3f::UnitZ().x));
-        float projDist = ReadFltById(jointData, 0x17cb, 1.0f);
-        t1.simd = (jointData.*readVec3)(0x17cc, &Vector3f::UnitZ().x).v;
-        t2.simd = (jointData.*readVec3)(0x17cd, &Vector3f::UnitZ().x).v;
+        part->SetSphericalSwingAxis(
+            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointSphericalSwingAxis, &Vector3f::UnitZ().x));
+        float projDist = ReadFloatById(jointData, Gff4::FieldId::MMHJointSphericalProjectionDistance, 1.0f);
+        t1.simd = (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointSphericalTwistLimitLow,
+                                        &Vector3f::UnitZ().x)
+                      ->v;
+        t2.simd = (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointSphericalTwistLimitHigh,
+                                        &Vector3f::UnitZ().x)
+                      ->v;
         part->SetSphericalTwistLimits(&t1.x, &t2.x);
-        part->SetSphericalSwingLimit((jointData.*readVec3)(0x17ce, &Vector3f::UnitZ().x));
-        part->SetSphericalTwistSpring((jointData.*readVec3)(0x17cf, &Vector3f::Zero().x));
-        part->SetSphericalSwingSpring((jointData.*readVec3)(0x17d0, &Vector3f::Zero().x));
-        part->SetSphericalJointSpring((jointData.*readVec3)(0x17d1, &Vector3f::Zero().x));
+        part->SetSphericalSwingLimit(*(jointData.*readVec3)(
+            &Math::Vector4f(), Gff4::FieldId::MMHJointSphericalSwingLimit, &Vector3f::UnitZ().x));
+        part->SetSphericalTwistSpring(
+            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointSphericalTwistSwing, &Vector3f::Zero().x));
+        part->SetSphericalSwingSpring(*(jointData.*readVec3)(
+            &Math::Vector4f(), Gff4::FieldId::MMHJointSphericalSwingSpring, &Vector3f::Zero().x));
+        part->SetSphericalJointSpring(*(jointData.*readVec3)(
+            &Math::Vector4f(), Gff4::FieldId::MMHJointSphericalJointSpring, &Vector3f::Zero().x));
         {
             unsigned int def = 0;
-            part->SetSphericalProjectionMode(projDist, jointData.ReadDwordById(0x17d2, &def));
+            part->SetSphericalProjectionMode(
+                projDist, jointData.ReadDwordById(Gff4::FieldId::MMHJointSphericalProjectionMode, &def));
         }
         {
             unsigned int def = 0;
-            part->SetSphericalFlags(jointData.ReadDwordById(0x17d3, &def));
+            part->SetSphericalFlags(jointData.ReadDwordById(Gff4::FieldId::MMHJointSphericalSphereFlags, &def));
         }
         break;
     }
@@ -578,8 +574,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
 // FUNCTION: 0x0058B770
 Gff4::ListPtr *Gff4::StructReader::GetListPtrById(Gff4::ListPtr *__restrict out, unsigned int id)
 {
-    Gff4::TemplateView buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(id);
+    Field *f = FindField(*this, id);
     if (f != 0)
     {
         int idx;
@@ -603,10 +598,10 @@ Gff4::ListPtr *Gff4::StructReader::GetListPtrById(Gff4::ListPtr *__restrict out,
 // FUNCTION: 0x0058B7E0
 void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *reader)
 {
-    const float density = ReadPhyFloatField(reader, 0x17a8, 10.0f);
-    const float volume = ReadPhyFloatField(reader, 0x185c, 0.0f);
-    const unsigned int objectType = ReadPhyDwordField(reader, 0x17a9, 0);
-    const unsigned int collisionGroup = ReadPhyDwordField(reader, 0x1865, 0);
+    const float density = ReadPhyFloatField(reader, Gff4::FieldId::MMHNodeCollisionObjDensity, 10.0f);
+    const float volume = ReadPhyFloatField(reader, Gff4::FieldId::MMHCollisionObjectVolume, 0.0f);
+    const unsigned int objectType = ReadPhyDwordField(reader, Gff4::FieldId::MMHNodeCollisionObjType, 0);
+    const unsigned int collisionGroup = ReadPhyDwordField(reader, Gff4::FieldId::MMHCollisionGroup, 0);
 
     part->BeginCollisionObject();
     part->SetCollisionObjectDensity(density);
@@ -673,16 +668,16 @@ void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
         Gff4::GenericRef genericRef;
     } ref;
     reader->GetListPtrById(&ref.listRef, Gff4::FieldId::MMHChildren);
-    const unsigned *list = static_cast<const volatile Gff4::ListPtr &>(ref.listRef).list;
-    unsigned count = list ? *list : 0;
+    const volatile Gff4::ListPtr &children = ref.listRef;
+    const unsigned *list = children.list;
+    const unsigned count = list ? *list : 0;
     _WriteBarrier();
     if (count > 0)
     {
         const unsigned imageSize = ref.listRef.imageSize;
         Gff4::FileHeader *image = ref.listRef.image;
         const unsigned *offsetWord = list + 2;
-        unsigned remaining = count;
-        for (unsigned i = 0; i < ReadPhyNodeCount(&remaining); ++i)
+        for (unsigned i = 0; i < ReadPhyNodeCount(&count); ++i)
         {
             ref.genericRef = Gff4::MakeRef(image, imageSize, *offsetWord, offsetWord[-1]);
             Gff4::StructReader child;
@@ -720,7 +715,7 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
     {
         state.volume = 0.0f;
         Gff4::TemplateView view;
-        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x185d);
+        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHObjectVolume);
         state.volume = reader->ReadFloat(field, &state.volume);
         part->SetObjectVolume(state.volume);
     }
@@ -787,12 +782,12 @@ bool GraphicsStructures::PHYLoader::LoadPHY(void *data, unsigned size, int type)
 }
 
 // FUNCTION: 0x0058BF00
-bool GraphicsStructures::PHYLoader::LoadFromResource(const ECBase::ECString *name, int unused)
+bool GraphicsStructures::PHYLoader::LoadFromResource(const ECBase::ECString *name, int type)
 {
     Resources res = Resources::Find(*name, DAT_00AF046C);
     if (res.resource != 0)
     {
-        return LoadPHY(res.Data(), res.Size(), unused);
+        return LoadPHY(res.Data(), res.Size(), type);
     }
     return false;
 }

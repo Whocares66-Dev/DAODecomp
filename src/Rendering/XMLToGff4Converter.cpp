@@ -20,7 +20,7 @@
 #include "Math/Math.h"
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -159,14 +159,6 @@ struct AgeMapColor_598010
     }
 };
 
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
 // The XML drive tuple stores the drive type followed by spring, damping, and force limit.
 typedef std::pair<unsigned int, Vector3> JointDrive;
 

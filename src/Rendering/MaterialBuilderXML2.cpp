@@ -44,7 +44,7 @@
 #include "Graphics/MaterialTextureParamRef.h"
 #include "Graphics/TemplateShaderParam.h"
 #include "Graphics/MaterialLogicBlock.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 
 namespace Math
 {

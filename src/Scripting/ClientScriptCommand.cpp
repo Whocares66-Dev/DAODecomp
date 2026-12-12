@@ -91,7 +91,6 @@
 #include "Multithreading/ScopedLock.h"
 #include "Resources.h"
 #include "Console/TemplateConsoleFunc.h"
-#include "ECBase/ECDynArrayOps.h"
 #include "ClientAIMaster.h"
 #include "EngineServices.h"
 #include "ECLog.h"

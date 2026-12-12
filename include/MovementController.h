@@ -5,30 +5,13 @@
 #include <stddef.h>
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#include "MoveUpdateFrame.h"
 #include "MovementParameters.h"
 
 class MovementPath;
 class MovementAnimController;
 struct AnimEvent;
 class AnimBase;
-class CCArea;
-class CCObject;
-
-// MovementUpdate: a frame's movement input (Update 0x00A644E0 and its helpers
-// read it; CCCreature::BuildModel 0x006BDC70 builds one on the stack for
-// CreateAnimController, its three vectors zeroed (x, y, z) at construction).
-struct __declspec(align(16)) MovementUpdate
-{
-    Math::Vector4f position;  // +0x00
-    Math::Vector4f direction; // +0x10
-    Math::Vector4f ground;    // +0x20
-    int milliseconds;         // +0x30
-    CCArea *area;             // +0x34 (BuildModel stores GetArea())
-    CCObject *target;         // +0x38
-    MovementUpdate() : position(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f), ground(0.0f, 0.0f, 0.0f)
-    {
-    }
-};
 
 class MovementController
 {
@@ -52,29 +35,29 @@ class MovementController
     void CreateAlternatePath();                                // 0x00A63240
     void SelectPrimaryPath();                                  // 0x00A632C0
     float SlopeFactor(float speed, float *dir);                // 0x00A63450
-    void PushAnimInput(MovementUpdate *update);                       // 0x00A63520
+    void PushAnimInput(MoveUpdateFrame *update);               // 0x00A63520
     void UpdateSpeed(int dt, float dist);                      // 0x00A635D0
     float StopClipTravelLeft();                                // 0x00A636B0
-    Math::Vector4f *DirectionToTarget(Math::Vector4f *out, MovementUpdate *input); // 0x00A63770
+    Math::Vector4f *DirectionToTarget(Math::Vector4f *out, MoveUpdateFrame *input); // 0x00A63770
     void SetState(int state);                                  // 0x00A63800
     void SetDesiredFacing(float *dir);                         // 0x00A638B0
     void SetDesiredFacing(const Vector3 &dir);                 // 0x00A638B0
     void SetMoving(bool moving);                               // 0x00A639C0
-    void CreateAnimController(MovementUpdate *update, AnimBase *anim,
+    void CreateAnimController(MoveUpdateFrame *update, AnimBase *anim,
                               unsigned char gender);  // 0x00A639F0
     void RequestStop();                               // 0x00A63AC0
     void HardStop();                                  // 0x00A63AF0
-    void TurnTowardMovement(MovementUpdate *frame);   // 0x00A63B20
-    void UpdateAnimController(MovementUpdate *frame); // 0x00A63CE0
+    void TurnTowardMovement(MoveUpdateFrame *frame);  // 0x00A63B20
+    void UpdateAnimController(MoveUpdateFrame *frame); // 0x00A63CE0
     void SetAppearanceType(unsigned short appearanceType,
                            unsigned char gender); // 0x00A63D10
-    void StepPosition(MovementUpdate *frame);     // 0x00A63D50
+    void StepPosition(MoveUpdateFrame *frame);    // 0x00A63D50
     bool AdvanceWaypoint();                       // 0x00A63E10
-    float DistanceToEnd(MovementUpdate *frame);   // 0x00A63E80
+    float DistanceToEnd(MoveUpdateFrame *frame);  // 0x00A63E80
     bool AdvanceAlongPath(CCArea *area, float step, Math::Vector4f *pos,
                           Math::Vector4f *dir); // 0x00A63F40
-    void FollowPath(MovementUpdate *frame);     // 0x00A64350
-    bool Update(MovementUpdate *update);        // 0x00A644E0
+    void FollowPath(MoveUpdateFrame *frame);    // 0x00A64350
+    bool Update(MoveUpdateFrame *update);       // 0x00A644E0
 
     MovementPath *path;          // +0x10
     MovementPath *primaryPath;   // +0x14

@@ -41,7 +41,7 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include <wchar.h>
 #include "Renderer/FrameBufferResource.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "CCameraFixedPolicy.h"
 #include "EC/IndoorStreamPolicy.h"
 #include "IAreaLayout.h"
@@ -115,15 +115,6 @@ typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 typedef ResourceMap::_Mybase ResourceTree;
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
-
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
 
 // From src/World/0x005C89B0_EC_ChunkManager_LoadTrees.cpp
 // (not in ChunkManager.cpp: there the compiler sees GetTreeController's body,

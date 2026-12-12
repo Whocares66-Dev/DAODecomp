@@ -9,7 +9,7 @@
 #include "Gff4/FlatFile.h"
 #include "Math/VectorUA4f.h"
 #include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include <new>
 #include <stddef.h>
 #include <string.h>

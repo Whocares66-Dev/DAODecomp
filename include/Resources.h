@@ -11,29 +11,23 @@
 #ifndef DAO_ADOPT_AREA_LOAD_TYPES
 #include "Resource.h"
 #include "ECResMan/ResMan.h"
+#include "AddInsManager.h"
+#include "ECFileAccess/Aliases.h"
+
 namespace Multithreading
 {
 void Yield();
 unsigned int GetCurrentThreadId();
 } // namespace Multithreading
-struct ResName
-{
-    int pad0[5];
-    int unk14;
-};
 extern const int DAT_00AF0464;
 class CClientExoApp; // the real class: CClientExoApp.h, included where its
                      // members are used
 extern unsigned int g_graphicsThreadId;
 extern CClientExoApp *g_clientExoApp;
-#include "AddInsManager.h"
-#include "ECFileAccess/Aliases.h"
-
 #else
 class Resource;
 #endif
 
-class CVirtualMachine;
 class Resources
 {
   public:
@@ -46,8 +40,6 @@ class Resources
     int Size();
     ECBase::ECString GetName();
     void Release();
-    // The script debugger's source handle loads "<name><source extension>" into itself.
-    int LoadResource(ECBase::ECString *name, void *outData, int *outSize, CVirtualMachine *owner); // 0x00A3E1B0
     void Assign(const Resources *other);
     Resources &operator=(const Resources &other);
     static bool WaitLoaded(Resources *self);

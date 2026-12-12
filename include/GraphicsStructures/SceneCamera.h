@@ -47,7 +47,7 @@ class SceneCamera : public Graphics::ICamera
     virtual Graphics::ISceneInstance *CreateGuiScene();         // override slot 23, matched, 0x005378E0
     virtual void SetScene(Graphics::ISceneInstance *scene);     // override slot 24, matched, 0x005379E0
     virtual Renderer::SubmissionQueue *GetSubmissionQueue(int which); // override slot 25, matched, 0x00537890
-    virtual int vf68();                                               /* override slot 26, not yet matched */
+    virtual int GetCameraType();                                      // slot 26, returns 2
     virtual float GetFloat138();                                      // new slot 27, matched, 0x00537810
     SceneCamera(const ECBase::ECString *name, bool applyAspectCorrection, int orthogonal);
     Renderer::ICameraInternal *innerCamera; // +0x4

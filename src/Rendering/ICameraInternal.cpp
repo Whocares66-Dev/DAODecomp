@@ -259,19 +259,11 @@ Math::Matrix4x4f Renderer::ICameraInternal::GetProjectionMatrix()
 
 // From src/Rendering/0x00465AF0_Renderer_ICameraInternal_GetViewMatrix.cpp
 // FUNCTION: 0x00465AF0
-float *Renderer::ICameraInternal::GetViewMatrix(float *out)
+Math::Matrix4x4f Renderer::ICameraInternal::GetViewMatrix()
 {
-    __m128 *o = (__m128 *)out;
-    __declspec(align(16)) __m128 tmp;
-    tmp = view.row[0];
-    o[0] = tmp;
-    tmp = view.row[1];
-    o[1] = tmp;
-    tmp = view.row[2];
-    o[2] = tmp;
-    tmp = view.row[3];
-    o[3] = tmp;
-    return out;
+    Math::Matrix4x4f result;
+    result = view;
+    return result;
 }
 
 // From src/Rendering/0x00465B30_Renderer_ICameraInternal_GetUp.cpp
@@ -382,7 +374,7 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     SetPositionOrientation(const_cast<float *>(&Vector3f::Zero().x), q);
 }
 
-int Graphics::ICamera::vf68()
+int Graphics::ICamera::GetCameraType()
 {
     return 3;
 }

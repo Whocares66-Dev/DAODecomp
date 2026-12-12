@@ -762,7 +762,7 @@ void ::Renderer::FrameBufferEffects::TriggerEvent(int event)
         if (s != 0)
         {
             Graphics::ICamera *node = s->GetCamera();
-            ::Renderer::ICameraInternal *cam = (::Renderer::ICameraInternal *)::Renderer::ResolveCamera(node);
+            ::Renderer::ICameraInternal *cam = ::Renderer::ResolveCamera(node);
             if (cam != 0)
             {
                 cam->ApplyViewport();

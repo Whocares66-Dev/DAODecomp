@@ -32,7 +32,7 @@
 #include "SaveGame.h"
 #include <utility>
 #include "LocString.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "Diagnostics.h"
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"
@@ -1650,33 +1650,6 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
         result = true;
     }
     return result;
-}
-
-template <> inline void std::vector<AddInXmlEntry>::_Destroy(pointer _First, pointer _Last)
-{
-    for (; _First != _Last; ++_First)
-        this->_Alval.destroy(_First);
-}
-
-template <> inline void std::vector<AddInXmlEntry>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
-
-template <> inline std::vector<AddInXmlEntry>::~vector()
-{
-    _Tidy();
-}
-
-template <> inline ECBase::ECDynArray<AddInXmlEntry>::~ECDynArray()
-{
 }
 
 // FUNCTION: 0x005F8AF0

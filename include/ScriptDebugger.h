@@ -3,12 +3,13 @@
 #include "ECBase/ECString.h"
 #include "Resources.h"
 
-// The debugger's handle on the script source: a Resources with no behaviour of its own.
+class CVirtualMachine;
+
 struct ScriptSourceHandle : Resources
 {
+    int LoadResource(const ECBase::ECString &name, char **outData, int *outSize, CVirtualMachine *owner); // 0x00A3E1B0
+    void UnloadResource(); // folded with ~Resources at 0x004D5890
 };
-
-class CVirtualMachine;
 
 // The script debugger (0xC4 bytes, built by CVirtualMachine::RunDebugSession
 // 0x00A2D9C0).

@@ -1,12 +1,8 @@
 #pragma once
-#include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
 #include "TexManager/TextureManager.h"
 #include "EC/PureResourceHelper.h"
-namespace Graphics
-{
-class Texture;
-}
+
 namespace TexManager
 {
 // the named texture's size in pixels; cdecl, the name by address
@@ -20,8 +16,8 @@ class DDSResourceHelper : public EC::PureResourceHelper
     {
     }
     virtual bool LoadResource(unsigned char *ddsBytes, unsigned size, Resource *resource, void **outObject,
-                              unsigned *outObjectSize);
-    virtual void FreeResource(void *holder, unsigned length, Resource *resource);
+                              unsigned *outObjectSize);                           // 0x00847670
+    virtual void FreeResource(void *holder, unsigned length, Resource *resource); // 0x008455E0
     virtual bool InPlace();
 };
 } // namespace TexManager

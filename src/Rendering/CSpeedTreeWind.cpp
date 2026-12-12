@@ -11,7 +11,7 @@
 #include "Graphics/IWindInstanceContainer.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "Core/PointerArray.h"
 #include "Math/Matrix4x4fArray.h"
 #include "Math/Matrix4x4fUA.h"

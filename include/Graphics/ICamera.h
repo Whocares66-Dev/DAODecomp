@@ -54,6 +54,6 @@ class ICamera
     virtual ISceneInstance *CreateGuiScene();                         // 0x004137B0
     virtual void SetScene(ISceneInstance *scene);                     // 0x00455850, an empty body
     virtual Renderer::SubmissionQueue *GetSubmissionQueue(int which); // 0x009BD510: returns 0
-    virtual int vf68();                                               // 0x004CE240: returns 3
+    virtual int GetCameraType();                                      // 0x004CE240: returns 3
 };
 } // namespace Graphics

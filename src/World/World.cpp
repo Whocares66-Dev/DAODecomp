@@ -24,15 +24,6 @@
 #include "ECBase/ECDynArray.h"
 #include <vector>
 
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 static inline bool HasBit(unsigned int flags, unsigned int bit)
@@ -41,14 +32,6 @@ static inline bool HasBit(unsigned int flags, unsigned int bit)
 }
 
 template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
-
-static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                                    unsigned int index)
-{
-    if (index < hits.InlineSize())
-        return hits.CheckedAt(index);
-    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
-}
 
 // FUNCTION: 0x00648B10
 World::RaycastHit::RaycastHit()
@@ -204,7 +187,7 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
             unsigned int bestIndex = 0;
             float bestDistance;
             {
-                Math::CollisionOutputParameter &hit = HitAt(hits, 0);
+                Math::CollisionOutputParameter &hit = hits[0];
                 Math::Vector4f position;
                 Vector3 xyz;
                 xyz.x = hit.pointX;
@@ -215,7 +198,7 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
             }
             for (unsigned int i = 1; i < hits.InlineSize(); ++i)
             {
-                Math::CollisionOutputParameter &hit = HitAt(hits, i);
+                Math::CollisionOutputParameter &hit = hits[i];
                 Math::Vector4f position;
                 Vector3 xyz;
                 xyz.x = hit.pointX;
@@ -232,7 +215,7 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
                     bestDistance = distance;
                 }
             }
-            Math::CollisionOutputParameter &hit = HitAt(hits, bestIndex);
+            Math::CollisionOutputParameter &hit = hits[bestIndex];
             Math::Vector4f position;
             Math::Vector4f normal;
             {
@@ -277,7 +260,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
             unsigned int nearest = 0;
             float bestDistance;
             {
-                Math::CollisionOutputParameter &firstHit = HitAt(hits, 0);
+                Math::CollisionOutputParameter &firstHit = hits[0];
                 Math::Vector4f position;
                 Vector3 xyz;
                 xyz.x = firstHit.pointX;
@@ -288,7 +271,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
             }
             for (unsigned int i = 1; i < hits.InlineSize(); ++i)
             {
-                Math::CollisionOutputParameter &candidate = HitAt(hits, i);
+                Math::CollisionOutputParameter &candidate = hits[i];
                 Math::Vector4f candidatePoint;
                 Vector3 xyz;
                 xyz.x = candidate.pointX;
@@ -305,7 +288,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
                     bestDistance = distance;
                 }
             }
-            Math::CollisionOutputParameter &hit = HitAt(hits, nearest);
+            Math::CollisionOutputParameter &hit = hits[nearest];
             Math::Vector4f position;
             Math::Vector4f normal;
             {

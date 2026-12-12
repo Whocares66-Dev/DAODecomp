@@ -6,7 +6,6 @@
 #include "Multithreading/ScopedLock.h"
 #include "Graphics.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x00ACEE10 `dynamic initializer for 'g_observerMutex''
 // FUNCTION: 0x00AD58C0 `dynamic atexit destructor for 'g_observerMutex''

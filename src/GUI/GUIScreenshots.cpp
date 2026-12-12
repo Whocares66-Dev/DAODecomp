@@ -21,26 +21,6 @@
 #include "PopupData.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
-namespace SmartData
-{
-template <>
-bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
-    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
-    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
-
-}
-
-namespace ECBase
-{
-template <>
-inline void ECDynArrayResizeDefault(std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v,
-                                    unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
 typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification>
     StrAttr;

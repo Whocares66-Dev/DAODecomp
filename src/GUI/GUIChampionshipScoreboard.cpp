@@ -2,7 +2,7 @@
 #include "GUI/GUIChampionshipScoreboard.h"
 #include "GUI/ChampionshipScoreboardEntry.h"
 #include "SmartData/TokenManager.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 
 Messages::ClassInfo GUI::GUIChampionshipScoreboard::s_classInfo = {-1, 0};

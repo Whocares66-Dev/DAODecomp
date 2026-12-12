@@ -79,7 +79,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void OnAnimEventProjectileLoad();  // slot 60, 0x00751410
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag);                          // slot 62, 0x00750B10
-    void *GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *position);      // 0x0074F650
+    Math::Vector4f *GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *position); // 0x0074F650
     virtual void RemoveFromArea();                               // slot 63, 0x00750A60
     virtual short GetAction(unsigned int param_1);               // slot 64, 0x0074C720
     virtual void AddToScene(Graphics::ISceneInstance *scene);                        // slot 65, 0x0074F7A0
@@ -140,7 +140,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                      int failed);              // 0x007520E0
     int BlocksSight();                                         // 0x0067A670
     bool IsInventoryEmpty();                                   // 0x006A4500
-    int InitFromTemplate(const ResRef *a, int b, int c);               // 0x0074BB30
+    int InitFromTemplate(const ResRef *resref, unsigned int flags, ECBase::ECString *tag); // 0x0074BB30
     void ReleaseAnimationState();                              // 0x0074BB90
     bool DoorBlocks();                                         // 0x0074BCC0
     void SetIsBodyBag(int flag);                               // 0x0074BD70

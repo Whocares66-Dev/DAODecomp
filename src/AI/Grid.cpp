@@ -1,9 +1,3 @@
-// The original translation unit of the object 0x00A48E30..0x00A49C70 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
-// The original translation unit of the object 0x00A48E30..0x00A49C70 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/AIPCH.h"
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstraction.h"
@@ -13,17 +7,7 @@
 #include "Math/CollisionOutputParameter.h"
 #include <limits>
 
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-} // namespace ECBase
-
 #pragma intrinsic(_ReadWriteBarrier)
-
-void __cdecl _invalid_parameter_noinfo();
 
 using namespace Pathfinding;
 

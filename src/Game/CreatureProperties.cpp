@@ -21,7 +21,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/FieldIds.h"
-#include "ECBase/ECDynArrayOps.h"
+#include "ECBase/ECDynArray.h"
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
@@ -59,16 +59,6 @@ namespace Math
 {
 
 }
-
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
 
 extern CRules *g_rules;
 
