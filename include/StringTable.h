@@ -1,20 +1,16 @@
 #pragma once
-// Drafted by tools/gen_headers.py for StringTable: verify and fix; every line
-// is from what matched files prove.
-#include <stddef.h>
 
 namespace ECBase
 {
 class ECString;
 }
+namespace Gff4
+{
+class Block;
+}
 
 class StringTable
 {
   public:
-    static ECBase::ECString __cdecl GetStringAtOffset(void *blob, int offset); // 0x00474240
-
-    char pad_0000[0x8];   // +0x0 nothing proves a field here
-    unsigned char *data;  // +0x8
-    char pad_000C[0x220]; // +0xC nothing proves a field here
-    int table;            // +0x22C
+    static ECBase::ECString __cdecl GetStringAtOffset(const Gff4::Block *block, int offset); // 0x00474240
 };

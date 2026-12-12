@@ -1,6 +1,7 @@
 #pragma once
-class AnimBase;
 #include "ECBase/ECDynArray.h"
+
+class AnimBase;
 
 class AnimWeightRequests
 {

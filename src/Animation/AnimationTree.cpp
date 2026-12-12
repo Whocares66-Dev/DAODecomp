@@ -18,12 +18,6 @@ using namespace Animation;
 // The exe calls vector<const wchar_t*>::resize(count) out of line (0x005AE960).
 template __declspec(noinline) void std::vector<const wchar_t *>::resize(unsigned int);
 
-// The node index's lookup is defined below (lower_bound, not the primary's find); FindEntryIndex 0x00812320 calls it
-// with only this declaration in view.
-template <>
-ECBase::ECHashMap<const wchar_t *, unsigned int>::Cursor ECBase::ECHashMap<const wchar_t *, unsigned int>::FindCursor(
-    const wchar_t *const &key);
-
 __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4::ListReader *out, Gff4::Field *field)
 {
     if (field)
@@ -179,6 +173,8 @@ wchar_t *Animation::AnimationTree::GetNodeClipName(unsigned int index)
     return const_cast<wchar_t *>(Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(nameBase, offset));
 }
 
+// FUNCTION: 0x00811FD0 std::_Allocate<Animation::ModelAnimationTree::Entry>
+
 // FUNCTION: 0x00812030
 void Animation::AnimationTree::GetMemoryFootprint(int *bytes, int *other)
 {
@@ -192,6 +188,15 @@ void Animation::AnimationTree::GetMemoryFootprint(int *bytes, int *other)
     }
 }
 
+// FUNCTION: 0x00812070 std::_Copy_opt<Animation::ModelAnimationTree::Entry *,Animation::ModelAnimationTree::Entry *>
+// FUNCTION: 0x008120C0 std::_Copy_backward_opt<Animation::ModelAnimationTree::Entry *,Animation::ModelAnimationTree::Entry *>
+// FUNCTION: 0x00812110 std::fill<Animation::ModelAnimationTree::Entry *,Animation::ModelAnimationTree::Entry>
+// FUNCTION: 0x00812140 std::_Uninit_copy<Animation::ModelAnimationTree::Entry *,Animation::ModelAnimationTree::Entry *>
+// FUNCTION: 0x008121E0 stdext::_Unchecked_move_backward<Animation::ModelAnimationTree::Entry *,Animation::ModelAnimationTree::Entry *>
+// FUNCTION: 0x00812210 std::_Uninit_fill_n<Animation::ModelAnimationTree::Entry *,unsigned int,Animation::ModelAnimationTree::Entry>
+// FUNCTION: 0x008122B0 std::vector<Animation::ModelAnimationTree::Entry>::_Destroy
+// FUNCTION: 0x008122E0 std::vector<Animation::ModelAnimationTree::Entry>::_Ufill
+
 // FUNCTION: 0x00812320
 int Animation::AnimationTree::FindEntryIndex(const wchar_t *name)
 {
@@ -200,6 +205,11 @@ int Animation::AnimationTree::FindEntryIndex(const wchar_t *name)
         return found.first->second;
     return -1;
 }
+
+// FUNCTION: 0x00812370 std::vector<Animation::ModelAnimationTree::Entry>::erase
+// FUNCTION: 0x008123F0 std::vector<Animation::ModelAnimationTree::Entry>::_Umove
+// FUNCTION: 0x00812420 std::vector<Animation::ModelAnimationTree::Entry>::_Insert_n
+// FUNCTION: 0x00812710 std::vector<Animation::ModelAnimationTree::Entry>::resize
 
 // FUNCTION: 0x00812830
 bool Animation::AnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *outVector)
@@ -243,6 +253,10 @@ bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<const wchar_t *> 
     return true;
 }
 
+// FUNCTION: 0x00812940 stdext::_Hash<stdext::_Hmap_traits<wchar_t const *,unsigned int> >::insert
+// FUNCTION: 0x00812E80 Multithreading::SynchSafePointer<Animation::ModelAnimation>::`default constructor closure'
+// FUNCTION: 0x00812E90 stdext::hash_map<wchar_t const *,unsigned int>::operator[]
+
 // FUNCTION: 0x00812F20 Multithreading::SynchSafePointerList<Animation::AnimationTree>::SynchSafePointerList
 // FUNCTION: 0x00812F70 Multithreading::SynchSafePointerList<Animation::AnimationTree>::~SynchSafePointerList
 
@@ -261,6 +275,8 @@ static inline void AssignAnimation(Multithreading::SynchSafePointer<Animation::M
 {
     *handle = animation;
 }
+
+// FUNCTION: 0x00813110 Multithreading::SynchSafePointerList<Animation::AnimationTree>::`scalar deleting destructor'
 
 // FUNCTION: 0x00813140
 void Animation::AnimationTree::Load(Gff4::StructReader *gff)
@@ -310,7 +326,8 @@ Animation::AnimationTree::AnimationTree(Gff4::StructReader *gff, void *buffer)
 }
 
 // FUNCTION: 0x008134B0 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::Resize
-template void ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::Resize(unsigned int);
+
+// FUNCTION: 0x008134E0 Animation::AnimationTree::`scalar deleting destructor'
 
 // FUNCTION: 0x00813510
 Animation::ModelAnimationTree *Animation::AnimationTree::CreateInstance()
@@ -330,19 +347,4 @@ Animation::ModelAnimationTree *Animation::AnimationTree::CreateInstance()
     }
     tree->treeDefinition = this;
     return tree;
-}
-
-// The node-index lookup (0x005ABAF0, the same code as DependencyList's map's, which owns the address).
-template <>
-ECBase::ECHashMap<const wchar_t *, unsigned int>::Cursor ECBase::ECHashMap<const wchar_t *, unsigned int>::FindCursor(
-    const wchar_t *const &key)
-{
-    Cursor result;
-    Iterator entry = lower_bound(key);
-    if (entry != end())
-    {
-        result.second = true;
-        result.first = entry;
-    }
-    return result;
 }

@@ -46,7 +46,7 @@ class TxnPacket
     void FUN_0041FB30();                                       // 0x0041FB30
     char *FUN_0041FB90(char *destination, int unused);         // 0x0041FB90
     char *GetTxnName(char *destination, unsigned size);        // 0x0041FBE0
-    const char *Find(const char *key);                         // 0x0041FC40
+    const char *Find(const char *key) const;                   // 0x0041FC40
     unsigned char Delete(const char *key);                     // 0x0041FC90
     void AppendData(const void *source, unsigned size);        // 0x0041FCF0
     bool GetString(const char *key, char *out, int size);      // 0x0041FDE0

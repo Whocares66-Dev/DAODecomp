@@ -175,7 +175,6 @@ void GASColorProto::GlobalCtor(const GASFnCall &fn)
 // FUNCTION: 0x009BA7E0 GASPrototype<GASColorObject,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x009BA8F0 GASPrototype<GASColorObject,GASEnvironment>::DoesImplement
-template bool GASPrototype<GASColorObject, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;
 
 // FUNCTION: 0x009BAB60
 GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)

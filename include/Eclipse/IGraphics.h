@@ -1,6 +1,5 @@
 #pragma once
-namespace Graphics { class Texture; }
-namespace Renderer { class FrameBufferEffect; }
+
 // The engine's graphics interface: the base of Eclipse::IGraphicsInternal (the
 // object g_graphics points to). One declaration for the whole program; all 65
 // slots and the virtual destructor (slot 65) of the vftable 0x00AF6B4C (66
@@ -9,18 +8,32 @@ namespace Renderer { class FrameBufferEffect; }
 // where it has one (slots 12, 15, 16, 24, 45 and 61 are folded bodies shared
 // with other classes).
 #include "gfx/GRefCount.h"
-namespace Graphics { class IMoviePlayer; }
-namespace Renderer { class ShaderParameter; }
-namespace Renderer { struct ClearColor; }
-namespace Graphics { class MemoryFootprintTally; }
-class IExternalDeviceCaps;
-namespace Graphics { class ICamera; }
 #include <vector>
+
+class GFxMovieView;
 struct HWND__;
+class IExternalDeviceCaps;
+class IGameRenderOperation;
+
 namespace ECBase
 {
 class ECString;
 template <class T> class ECDynArray;
+} // namespace ECBase
+
+namespace Graphics
+{
+class IBaseObject;
+class ICamera;
+class IMoviePlayer;
+class ISceneInstance;
+class MemoryFootprintTally;
+class Texture;
+} // namespace Graphics
+
+namespace Math
+{
+class Vector4f;
 }
 
 namespace Multithreading
@@ -28,22 +41,15 @@ namespace Multithreading
 template <class T> class SynchSafePointer;
 }
 
-class IGameRenderOperation;
-class GFxMovieView;
-namespace Graphics
-{
-class ISceneInstance;
-class IBaseObject;
-} // namespace Graphics
-namespace Math
-{
-class Vector4f;
-}
 namespace Renderer
 {
+struct ClearColor;
+class FrameBufferEffect;
 class Renderer;
 class ScaleformRenderer;
+class ShaderParameter;
 } // namespace Renderer
+
 namespace Eclipse
 {
 class IGraphics

@@ -217,8 +217,7 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
     }
     else
     {
-        unsigned t = flags >> 1;
-        bool hasDepth = (t & 1) != 0;
+        bool hasDepth = (flags & 2) != 0;
         bool hasStencil = (flags & 1) != 0;
         if (hasDepth || hasStencil)
         {
@@ -252,7 +251,7 @@ void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9 *device)
 {
     int w = texture->GetEdgeLength();
     int h = texture->GetEdgeLength();
-    bool hasDepth = ((flags >> 1) & 1) != 0;
+    bool hasDepth = (flags & 2) != 0;
     bool hasStencil = (flags & 1) != 0;
     if (hasDepth || hasStencil)
     {
@@ -291,13 +290,13 @@ void D3DDriver::D3DRenderTarget::BindAsRenderTarget(int index, bool colour, bool
 // FUNCTION: 0x00876E80
 void D3DDriver::D3DRenderTarget::MarkUnbound()
 {
-    flags = flags & 0xfffffeff;
+    flags &= ~0x100u;
 }
 
 // FUNCTION: 0x00876E90
 void D3DDriver::D3DRenderTarget::GetMemoryFootprint(int *a, int *b)
 {
-    *a = 0x58;
+    *a = sizeof(*this);
     if (depthSurfaceNotOwned)
     {
         *b = 0;
@@ -318,8 +317,8 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
         lost = false;
         if (isBackBuffer)
         {
-            unsigned char b2 = (unsigned char)((flags >> 2) & 1);
-            if (b2 != 0)
+            unsigned char hasColor = (flags >> 2) & 1;
+            if (hasColor != 0)
             {
                 IDirect3DDevice9 *dev = device;
                 dev->GetBackBuffer(0, backBufferIndex, D3DBACKBUFFER_TYPE_MONO, &colorSurface);
@@ -333,8 +332,8 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
                     vp->Set(vp->GetLeft(), vp->GetTop(), desc.Width, desc.Height, vp->GetY(), vp->GetMax());
                 }
             }
-            unsigned char b1 = (unsigned char)((flags >> 1) & 1);
-            if (b1 != 0 || (static_cast<unsigned char>(flags) & 1) != 0)
+            unsigned char hasDepth = (flags >> 1) & 1;
+            if (hasDepth != 0 || (static_cast<unsigned char>(flags) & 1) != 0)
             {
                 device->GetDepthStencilSurface(&depthSurface);
             }

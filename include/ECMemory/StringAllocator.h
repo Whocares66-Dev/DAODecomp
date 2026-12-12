@@ -1,4 +1,3 @@
-void __cdecl operator delete(void *) throw();
 #pragma once
 
 #include <xmemory>

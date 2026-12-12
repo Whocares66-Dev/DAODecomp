@@ -107,11 +107,7 @@ void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
 
-namespace std
-{
-template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
-
-} // namespace std
+template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type count);
 
 // From src/Rendering/0x004F85D0_Graphics_ProvideMatrixParameter.cpp
 // FUNCTION: 0x004F85D0

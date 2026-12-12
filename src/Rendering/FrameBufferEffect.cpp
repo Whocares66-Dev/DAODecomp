@@ -41,11 +41,6 @@ wchar_t *__cdecl wcsncpy(wchar_t *dst, const wchar_t *src, size_t count);
 wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
 int __cdecl _wtoi(const wchar_t *string);
 
-inline void *operator new(unsigned, int *p)
-{
-    return p;
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern float g_sceneFocalPlane;
 extern int g_graphicsDetailLevel;
@@ -123,7 +118,7 @@ static inline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
     case 0:
         return r;
     case 1: {
-        register int index = ((FBBackbufferResource *)r)->sizeClass;
+        int index = static_cast<FBBackbufferResource *>(r)->sizeClass;
         return GetPreallocatedResource(index);
     }
     default:
@@ -791,8 +786,7 @@ void FloatRamp::Begin(float *from, float *to, float duration)
 // FUNCTION: 0x0045E110
 Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) : FrameBufferResource(name, 4)
 {
-    int tmp[4];
-    value.Math::VectorUA4f::VectorUA4f(*new (tmp) Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+    value = Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f);
 }
 
 // From src/Rendering/0x0045E190_Renderer_FBIBindTarget_FBIBindTarget.cpp
@@ -2223,7 +2217,7 @@ bool __cdecl Renderer::FBParseFilterLine(FrameBufferEffect *effect, FrameBufferF
 // FUNCTION: 0x00461640
 void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const wchar_t *value)
 {
-    ((::Renderer::IFBGenericSurfaceResource *)this)->::Renderer::IFBGenericSurfaceResource::SetAttribute(name, value);
+    IFBGenericSurfaceResource::SetAttribute(name, value);
     if (_wcsicmp(name, L"format") == 0)
     {
         configurationFlags |= 1;
@@ -2278,7 +2272,7 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
             configurationFlags |= 0x80;
             WideStringStream ss;
             ss.WideIostreamClearAndWrite(value);
-            float *p = (float *)&autoClearColor;
+            float *p = &autoClearColor.color.r;
             if (!ss.AtEnd())
             {
                 do
@@ -2401,7 +2395,7 @@ bool Renderer::FBRenderTargetResource::Create()
             if ((unsigned char)::Renderer::FBEclipseResource::IsRegistered(&GetName()))
             {
                 AdoptShared(::Renderer::GetSharedTarget(&GetName()));
-                return *(&dirty);
+                return dirty;
             }
         }
         if ((configurationFlags & 3) == 0)
@@ -2440,7 +2434,7 @@ bool Renderer::FBRenderTargetResource::Create()
             AddClearedResource(this);
         }
     }
-    return *(&dirty);
+    return dirty;
 }
 
 // From src/Rendering/0x00461E10_Renderer_FBTextureResource_Create.cpp

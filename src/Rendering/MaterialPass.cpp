@@ -23,8 +23,6 @@
 #include "Renderer/FrameBufferStage.h"
 #include "Graphics.h"
 #include "Renderer/EclipseUmbraCommander.h"
-namespace Graphics { class Batch; }
-namespace Renderer { class FrameBufferResource; }
 
 int Graphics::MaterialPass::s_frameStat;
 
@@ -49,19 +47,9 @@ template <> Graphics::ParamRange ECBase::ECDynArray<Graphics::ParamRange>::s_def
 
 namespace Renderer
 {
-class RenderContext;
-
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
-
-
 } // namespace Renderer
 
-namespace Graphics
-{
-class MaterialParameterBlock;
-
-
-} // namespace Graphics
 extern unsigned int g_materialApplyGeneration;
 
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
@@ -252,8 +240,7 @@ Graphics::PixelShader *Graphics::MaterialPass::GetPixelShaderHandle()
 // FUNCTION: 0x00503D40
 void Graphics::MaterialPass::ApplyParameter(MaterialParam *binding, MaterialParameterBlock *block)
 {
-    binding->Apply(GetVertexShaderHandle(), GetPixelShaderHandle(), block,
-                                                 Graphics::GetCurrentDriver());
+    binding->Apply(GetVertexShaderHandle(), GetPixelShaderHandle(), block, Graphics::GetCurrentDriver());
 }
 
 // FUNCTION: 0x00503D80
@@ -343,7 +330,8 @@ bool Graphics::MaterialPass::Validate()
                 if (*a->GetName() == *b->GetName())
                     valid = false;
                 if (a->GetType() == 0 && b->GetType() == 0 &&
-                    static_cast<unsigned char>(static_cast<MaterialArtTexture *>(a)->HasSameStage(static_cast<MaterialArtTexture *>(b))))
+                    static_cast<unsigned char>(
+                        static_cast<MaterialArtTexture *>(a)->HasSameStage(static_cast<MaterialArtTexture *>(b))))
                     valid = false;
             }
         }
@@ -453,8 +441,7 @@ void Graphics::MaterialParameterBlock::UploadConstantRanges(GraphicsDriver *devi
         {
             Range *range = &ranges[i];
             device->SetShaderConstants(range->startRegister,
-                                       MaterialPass::s_parameterPoolBlock +
-                                           range->slotOffset * 16 + parameterOffset,
+                                       MaterialPass::s_parameterPoolBlock + range->slotOffset * 16 + parameterOffset,
                                        range->count, range->vertexStage, range->floatFlag);
             i++;
         } while (i < count);
@@ -521,7 +508,8 @@ void Graphics::MaterialPass::ApplyParameters(Renderer::RenderContext *context, M
 }
 
 // FUNCTION: 0x00504AE0
-bool Graphics::MaterialEffectPass::Apply(Graphics::Batch *, Renderer::RenderContext *, int, MaterialParameterBlock *, unsigned int)
+bool Graphics::MaterialEffectPass::Apply(Graphics::Batch *, Renderer::RenderContext *, int, MaterialParameterBlock *,
+                                         unsigned int)
 {
     unsigned count = StageCount(stages);
     Renderer::FrameBufferStage **base = StageData(stages, 0);
@@ -787,8 +775,10 @@ void Graphics::MaterialPass::ResolveParameters()
             }
             else
             {
-                D3DDriver::ShaderParameter *vsHandle = driver->vfunction70(vertexShader.Get()->GetDeviceShader(), narrowName);
-                D3DDriver::ShaderParameter *psHandle = driver->vfunction70(pixelShader.Get()->GetDeviceShader(), narrowName);
+                D3DDriver::ShaderParameter *vsHandle =
+                    driver->vfunction70(vertexShader.Get()->GetDeviceShader(), narrowName);
+                D3DDriver::ShaderParameter *psHandle =
+                    driver->vfunction70(pixelShader.Get()->GetDeviceShader(), narrowName);
                 param->vertexShaderHandle = vsHandle;
                 param->pixelShaderHandle = psHandle;
                 if (paramType == 1 || paramType == 2 || paramType == 3 || paramType == 4 || paramType == 5 ||
@@ -882,8 +872,7 @@ void Graphics::MaterialPass::ResolveParameters()
                     continue;
                 }
             }
-            created = MaterialTextureParam::Create((texParam->GetName()),
-                                                   samplerName, stage);
+            created = MaterialTextureParam::Create((texParam->GetName()), samplerName, stage);
         }
         else if (artType == 8)
         {
@@ -1257,8 +1246,8 @@ bool Graphics::MaterialPass::Load()
 }
 
 // FUNCTION: 0x00506550
-bool Graphics::MaterialPass::Apply(Graphics::Batch *batch, Renderer::RenderContext *context, int instanceCount, MaterialParameterBlock *block,
-                                   unsigned int force)
+bool Graphics::MaterialPass::Apply(Graphics::Batch *batch, Renderer::RenderContext *context, int instanceCount,
+                                   MaterialParameterBlock *block, unsigned int force)
 {
     MaterialParam **begin;
     MaterialParam **end;

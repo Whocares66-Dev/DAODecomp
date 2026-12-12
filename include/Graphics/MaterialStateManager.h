@@ -7,14 +7,12 @@
 #include <utility>
 #include <limits.h>
 #include "dao_vc8_intrin.h"
+#include "Multithreading/SynchSafePointer.h"
+
 namespace Graphics
 {
 class GraphicsDriver;
-}
-#include "Multithreading/SynchSafePointer.h"
-namespace Graphics
-{
-class MaterialShader;
+
 class MaterialStateManager : public IMemoryFootprint
 {
   public:

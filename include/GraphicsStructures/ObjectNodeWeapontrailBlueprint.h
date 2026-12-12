@@ -1,5 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
+
 // GraphicsStructures::ObjectNodeWeapontrailBlueprint: an ObjectNodeBlueprint
 // (0x130) plus two ints, two wide strings and a flag. Size 0x180:
 // ReadWeapontrailBlueprint's operator new takes 0x180 (push 0x180 at

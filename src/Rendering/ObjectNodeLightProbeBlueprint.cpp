@@ -8,7 +8,6 @@
 #include "TexManager/TextureManager.h"
 #include "WideStringStream.h"
 #include "dao_vc8_intrin.h"
-#include <new>
 #include "GraphicsStructures/ZeroVector4.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
@@ -19,18 +18,18 @@ extern const unsigned int DAT_00AF046C;
 // FUNCTION: 0x0055F460
 void GraphicsStructures::ObjectNodeLightProbeBlueprint::ClearIrradiance()
 {
-    irradianceRed.SetRow(0, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceRed.SetRow(1, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceRed.SetRow(2, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceRed.SetRow(3, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceGreen.SetRow(0, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceGreen.SetRow(1, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceGreen.SetRow(2, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceGreen.SetRow(3, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceBlue.SetRow(0, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceBlue.SetRow(1, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceBlue.SetRow(2, const_cast<float *>(&GetZeroVector4()->x));
-    irradianceBlue.SetRow(3, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceRed.SetRow(0, *GetZeroVector4());
+    irradianceRed.SetRow(1, *GetZeroVector4());
+    irradianceRed.SetRow(2, *GetZeroVector4());
+    irradianceRed.SetRow(3, *GetZeroVector4());
+    irradianceGreen.SetRow(0, *GetZeroVector4());
+    irradianceGreen.SetRow(1, *GetZeroVector4());
+    irradianceGreen.SetRow(2, *GetZeroVector4());
+    irradianceGreen.SetRow(3, *GetZeroVector4());
+    irradianceBlue.SetRow(0, *GetZeroVector4());
+    irradianceBlue.SetRow(1, *GetZeroVector4());
+    irradianceBlue.SetRow(2, *GetZeroVector4());
+    irradianceBlue.SetRow(3, *GetZeroVector4());
 }
 
 // FUNCTION: 0x0055F710
@@ -77,7 +76,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBluepr
         if (child)
             node->AddChild(child);
     }
-    owner->AddLightNode(static_cast<ILight *>(node));
+    owner->AddLightNode(node);
     return node;
 }
 
@@ -85,7 +84,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBluepr
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeLightProbeBlueprint::Instantiate(
     char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
 {
-    ObjectNodeLightProbe *node = (ObjectNodeLightProbe *)ConstructNode(*cursor, owner, this);
+    ObjectNodeLightProbe *node = static_cast<ObjectNodeLightProbe *>(ConstructNode(*cursor, owner, this));
     *cursor = *cursor + sizeof(ObjectNodeLightProbe);
     InitNode(owner, context, node, readerWord);
     node->instantiated = 1;
@@ -100,9 +99,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeLightProbeBlueprin
             node->AddChild(c);
         }
     }
-    ObjectNodeLightProbe *result = node;
-    owner->AddLightNode(&static_cast<ILight &>(*result));
-    return result;
+    owner->AddLightNode(node);
+    return node;
 }
 
 // FUNCTION: 0x0055FA10
@@ -148,12 +146,11 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodePointLightBlueprin
     }
     if (flicker[0] > 0.0f)
     {
-        Animation::ProceduralController **controller = new (&readerWord) Animation::ProceduralController *;
-        o->controllers.push_back(*controller = new Animation::RandomWaveController<float>(
-                                     &node->flickerMultiplier, &node->flickerMultiplier, flicker[0], flicker[1],
-                                     flicker[2]));
+        Animation::ProceduralController *controller = new Animation::RandomWaveController<float>(
+            &node->flickerMultiplier, &node->flickerMultiplier, flicker[0], flicker[1], flicker[2]);
+        o->controllers.push_back(controller);
     }
-    o->AddLightNode(static_cast<ILight *>(node));
+    o->AddLightNode(node);
     return node;
 }
 
@@ -209,9 +206,8 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::LoadEnvMap(const ECBase:
     envMapHandle = h;
     if (envMapHandle.Get()->GetType() != 2)
     {
-        typedef TexManager::TextureManager Manager;
-        typedef Manager::TexturePtr (Manager::*LoadTexture)(const ECBase::ECString &, int, unsigned char);
-        h = (Manager::Get()->*static_cast<LoadTexture>(&Manager::Load))(L"bad_cubemap", 1, 0);
+        const wchar_t *fallback = L"bad_cubemap";
+        h = TexManager::TextureManager::Get()->Load(fallback, 1, 0);
         envMapHandle = h;
     }
 }

@@ -30,10 +30,7 @@ template <> void std::vector<void *>::push_back(void *const &);
 
 template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
 
-namespace std
-{
-template <> void vector<void *>::_Tidy() throw();
-} // namespace std
+template <> void std::vector<void *>::_Tidy() throw();
 
 // FUNCTION: 0x00849C50 ECBase::ECDynArray<TexManager::TextureLoadTask *>::At
 

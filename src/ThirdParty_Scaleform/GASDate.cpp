@@ -4,8 +4,6 @@
 
 extern const char g_gasDateClassName[];
 
-
-
 #ifndef GFC_NO_FXPLAYER_AS_DATE
 static const int g_gasDateDaysPerMonth[2][12] = {31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365,
                                                  31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366};
@@ -16,7 +14,6 @@ const char *g_gasDateMonthNames[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
 extern const GASNameFunction g_gasDateFunctionTable[];
-
 
 // FUNCTION: 0x009C0BF0
 const char *GASDate::GetTextValue(GASEnvironment *) const
@@ -796,7 +793,6 @@ void GASDateCtorFunction::DateUTC(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x009C2C20 GASPrototype<GASDate,GASEnvironment>::SetConstructor
-template bool GASPrototype<GASDate, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
 
 // FUNCTION: 0x009C2C90 GASDate::commonInit
 void GASDate::commonInit(GASEnvironment *env)
@@ -879,11 +875,8 @@ void GASDateCtorFunction::GlobalCtor(const GASFnCall &fnArg)
 
 // FUNCTION: 0x009C33C0 GASPrototype<GASDate,GASEnvironment>::AddInterface
 
-#ifndef GFC_NO_FXPLAYER_AS_DATE
 // FUNCTION: 0x009C34D0 GASPrototype<GASDate,GASEnvironment>::~GASPrototype
-template GASPrototype<GASDate, GASEnvironment>::~GASPrototype();
 
-#endif
 const GASNameFunction GASDateCtorFunction::StaticFunctionTable[] = {{"UTC", &GASDateCtorFunction::DateUTC}, {0, 0}};
 
 #ifndef GFC_NO_FXPLAYER_AS_DATE

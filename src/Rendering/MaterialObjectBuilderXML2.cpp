@@ -6,20 +6,8 @@
 #include "WideStringStream.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialObject.h"
-namespace Graphics { class GraphicsDriver; }
+#include "XMLParser2/ExpatApi.h"
 
-int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
-
-extern "C"
-{
-    void __cdecl XML_SetUserData(void *, void *);
-
-    void __cdecl XML_SetElementHandler(void *, void *, void *);
-
-    void __cdecl XML_SetCharacterDataHandler(void *, void *);
-
-    bool __cdecl XML_ParserReset(void *, void *);
-}
 // FUNCTION: 0x005076E0
 void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, const wchar_t *name)
 {
@@ -210,7 +198,8 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, Gra
 // From
 // src/Rendering/0x00508110_Graphics_MaterialObjectBuilderXML2_MaterialObjectBuilderXML2.cpp
 // FUNCTION: 0x00508110
-Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser, Graphics::GraphicsDriver *device)
+Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
+                                                               Graphics::GraphicsDriver *device)
 {
     this->device1c = device;
     this->fEC = 0;

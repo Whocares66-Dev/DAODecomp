@@ -1,8 +1,5 @@
 #pragma once
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
+
 // GraphicsStructures::Morph, from the exe (dev/2026-11-24-cluster-CO6.md):
 // 0x180 bytes. The constructor 0x0056EB00: vftable 0x00AF9EE8 at +0 (one slot,
 // GetMemoryFootprint 0x00569CD0), vbtable 0x00AF9EF4 at +4; the virtual
@@ -20,15 +17,20 @@ class MemoryFootprintTally;
 #include "ECBase/ECStringHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "WStringMap.h"
-#include "Math/Vector3Decl.h"
-namespace GUI { class HeadPreset; }
-namespace Graphics { class GraphicsDriver; }
+#include "Math/Vector3.h"
 
 class WideStringStream;
+
+namespace GUI
+{
+class HeadPreset;
+}
 namespace Graphics
 {
+class GraphicsDriver;
 class MaterialObject;
 class MaterialObjectInstance;
+class MemoryFootprintTally;
 class VertexRenderStream;
 } // namespace Graphics
 namespace Gff4

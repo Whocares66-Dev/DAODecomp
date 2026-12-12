@@ -684,7 +684,6 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
 // FUNCTION: 0x009A8180 GASPrototype<GASRectangleObject,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x009A8390 GASPrototype<GASRectangleObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASRectangleObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009A8470
 GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)

@@ -4,15 +4,7 @@
 #include <windows.h>
 #include "Multithreading/ScopedLock.h"
 #include "D3DDriver/D3DViewport.h"
-// Some material headers already supply the graphics memory-footprint interface.
-namespace Graphics
-{
-class Batch;
-}
-__if_not_exists(Graphics::IMemoryFootprint)
-{
 #include "Graphics/IMemoryFootprint.h"
-}
 #include <xutility>
 #include "dao_vc8_intrin.h"
 #include <vector>
@@ -20,32 +12,19 @@ __if_not_exists(Graphics::IMemoryFootprint)
 #include "ECBase/ECDynArray.h"
 #include "FixedArray.h"
 #include "Graphics/MaterialSemantic.h"
-namespace Graphics
-{
-class MaterialObjectInstance;
-} // namespace Graphics
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/RenderTarget.h"
-namespace Graphics
-{
-class Texture;
-} // namespace Graphics
 #include "Eclipse/IGraphicsInternal.h"
-class Resources;
 #include "Gff4/Field.h"
 #include "Gff4/ListReader.h"
 #include "Multithreading/SynchSafePointer.h"
-
 #include "Renderer/FrameBufferEffect.h"
-namespace Graphics { class ICamera; }
-namespace Graphics { class RenderStream; }
-namespace Gff4 { class StructReader; }
+
+class Resources;
 
 namespace Renderer
 {
-class FrameBufferResource;
 class FBRenderTargetResource;
-class FrameBufferFilter;
 class FrameBufferEffects
 {
   public:

@@ -12,6 +12,7 @@
 #include "ObjectTimer.h"
 #include "EventListener.h"
 #include <string>
+#include <cstring>
 #include <new>
 #include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
@@ -102,8 +103,6 @@ template <> ECBase::ECDynArray<TagIndexEntry>::ECDynArray(unsigned int count)
         this->resize(count);
     }
 }
-
-void __cdecl _invalid_parameter_noinfo();
 
 extern const unsigned char DAT_00B593FA;
 
@@ -240,7 +239,7 @@ CResIFO::CResIFO(const ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
 // FUNCTION: 0x005FE3E0
 void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, __m128 *source)
 {
-    *(__m128 *)((unsigned char *)this->data + offset) = *source;
+    *(__m128 *)(data + offset) = *source;
 }
 
 // From src/World/0x005FE460_CCModule_RestoreStateOnAreas.cpp
@@ -271,17 +270,7 @@ CCArea *CCModule::CurrentArea()
     return area;
 }
 
-// FUNCTION: 0x005FE5E0
-template <> inline TagIndexEntry *ECBase::ECDynArray<TagIndexEntry>::At(unsigned int n)
-{
-    if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
-    {
-        if (!(n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))))
-            _invalid_parameter_noinfo();
-        return this->_Myfirst + n;
-    }
-    return &s_default;
-}
+// FUNCTION: 0x005FE5E0 ECBase::ECDynArray<TagIndexEntry>::At
 
 // From src/Resources/0x005FE630_Gff4_BlockRef_SetVector3.cpp
 // FUNCTION: 0x005FE630
@@ -302,7 +291,7 @@ void Gff4::BlockRef::SetVector3(unsigned int label, Math::Vector4f *value)
         bool f30 = ((t >> 30) & 1) != 0;
         if (f30)
             return;
-        if ((t & 0xffff) != 10)
+        if ((t & 0xffff) != kFieldTypeVector3f)
             return;
         block->WriteVector4AlignedAt(GetFieldOffset(field) + blockOffset, &value->v);
     }
@@ -858,7 +847,7 @@ Gff4::StructReader CCModule::GetAreaRowByTag(ECBase::ECString tag)
         int idx = areaMap.GetOrDefault(tag);
         if (idx != -1)
         {
-            result = areaListReader.GetStructElement((unsigned int)idx);
+            result = areaListReader.GetStructElement(idx);
         }
     }
     else
@@ -870,7 +859,7 @@ Gff4::StructReader CCModule::GetAreaRowByTag(ECBase::ECString tag)
             {
                 int idx = addInAreaMaps[i].GetOrDefault(tag);
                 Gff4::StructReader found;
-                found = cifAreaLists[i].GetStructElement((unsigned int)idx);
+                found = cifAreaLists[i].GetStructElement(idx);
                 return found;
             }
         }
@@ -1426,7 +1415,9 @@ CCModule::CCModule(ECBase::ECString n)
 
 static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
-    return *reinterpret_cast<const int *>(reader.dataPtr + field.offset);
+    int offset;
+    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
+    return offset;
 }
 
 static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)

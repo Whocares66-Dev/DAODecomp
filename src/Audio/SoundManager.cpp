@@ -14,7 +14,6 @@
 #include "CRules.h"
 #include "SoundEventInstance.h"
 #include "SoundEmitter.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "EclipsePrivate/CContentBank.h"
 #include "MusicController.h"
 #include "SoundPlayParams.h"
@@ -23,12 +22,7 @@
 #include "ECResMan/ResMan.h"
 #include "MusicThemeWrapper.h"
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
-namespace EclipsePrivate { struct ParamInfo; }
-namespace FMOD { class Event; }
-
 extern const wchar_t *g_voiceCategoryNames[4];
-
-extern ECBase::ECString g_allLinesListName;
 
 static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
 {
@@ -36,8 +30,6 @@ static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
 }
 
 extern CRules *g_rules;
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 template <class T> static inline T CheckedElementOrZero(ECBase::ECDynArray<T> &a, unsigned index)
 {
@@ -57,14 +49,9 @@ class CCCreature;
 namespace Audio
 {
 float __stdcall VolumeSliderToDecibels(float slider);
-
-}
-
-namespace Audio
-{
 unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature);
 
-}
+} // namespace Audio
 
 float DAT_00c323bc = std::numeric_limits<float>::infinity();
 
@@ -79,13 +66,6 @@ ECBase::ECString g_allLinesListName(L"all_lines_list");
 
 // FUNCTION: 0x00ACFF20 `dynamic initializer for 'ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString>>::s_default''
 // FUNCTION: 0x00AD6280 `dynamic atexit destructor for 'ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString>>::s_default''
-
-static inline ECBase::ECString *TrackArgument(const ECBase::ECString &name)
-{
-    return const_cast<ECBase::ECString *>(&name);
-}
-
-typedef EclipsePrivate::CContentBank SoundProject;
 
 // From src/Audio/0x005B5E70_SoundManager_GetListenerPosition.cpp
 // FUNCTION: 0x005B5E70
@@ -347,11 +327,6 @@ bool SoundDuck::Update(float dt)
     return false;
 }
 
-static inline __m128 AddV(const __m128 &a, const __m128 &b)
-{
-    return _mm_add_ps(a, b);
-}
-
 // FUNCTION: 0x005B6390
 bool SoundManager::SetListenerPosition(const Math::Vector4f *camera, const Math::Vector4f *player)
 {
@@ -372,9 +347,10 @@ bool SoundManager::SetListenerPosition(const Math::Vector4f *camera, const Math:
         s.x = dd.x * b;
         s.y = dd.y * b;
         s.z = dd.z * b;
-        _mm_store_ps(&pos.x, AddV(player->v, s.v));
+        _mm_store_ps(&pos.x, _mm_add_ps(player->v, s.v));
     }
-    if (Vector3::NotEquals((const Vector3 *)&pos, (const Vector3 *)this))
+    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&pos),
+                           reinterpret_cast<const Vector3 *>(&listenerPosition)))
     {
         listenerPosition.v = pos.v;
         result = true;
@@ -393,7 +369,7 @@ bool SoundManager::FlushListenerPosition()
         p.x = r->listenerPosition.x;
         p.y = r->listenerPosition.y;
         p.z = r->listenerPosition.z;
-        if (Vector3::NotEquals((const Vector3 *)this, (&p)))
+        if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&listenerPosition), &p))
         {
             renderer->SetListenerPosition(&listenerPosition.x);
             return true;
@@ -1087,7 +1063,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
 {
     static int s_testPercent = 100;
     Math::Vector4f a;
-    __declspec(align(16)) Vector3 c;
+    Math::Vector4f c;
     float dist;
     float occ;
     float info;
@@ -1143,8 +1119,8 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         __m128 right = a.v;
         __m128 left = b.v;
         _ReadWriteBarrier();
-        _mm_store_ps(&c.x, _mm_sub_ps(left, right));
-        if (Vector3::Magnitude(c) > 0.05f)
+        c.v = _mm_sub_ps(left, right);
+        if (Vector3::Magnitude(reinterpret_cast<const Vector3 &>(c)) > 0.05f)
         {
             if (rand() % 100 > s_testPercent)
                 return;
@@ -1172,7 +1148,7 @@ void MusicController::ReturnToMainIfFlagged()
     {
         if (this->theme->GetReturnToMainOnEnd())
         {
-            this->SetTrack(TrackArgument(L"main"), false, true);
+            this->SetTrack(StringArgument(L"main"), false, true);
         }
     }
 }
@@ -1390,7 +1366,7 @@ unsigned char SoundProjectMap::UnloadProject(ECBase::ECString *name, unsigned ch
     WStringMap<EclipsePrivate::CContentBank *>::FindResult r = map.Find(*n);
     if (r.found)
     {
-        SoundProject *p = r.it->second;
+        EclipsePrivate::CContentBank *p = r.it->second;
         if (p->users == 1 || force)
         {
             map.map.erase(r.it);
@@ -1575,9 +1551,8 @@ bool SoundManager::LookupSoundEventPaths(unsigned int, std::vector<ECBase::ECStr
 
 // FUNCTION: 0x005B8DF0
 SoundManager::SoundManager()
-    : listenerPosition(0.0f, 0.0f, 0.0f), settings(s_stealthDuckingDecibels), soundOff(false), voiceOff(false),
-      musicOff(false), soundSlider(10.0f), voiceSlider(10.0f), musicSlider(10.0f), tableProjects(0), liveInstances(0),
-      maxPlaybackGroups(0), emitters(0), categoryDuckingEvents(0)
+    : listenerPosition(0.0f, 0.0f, 0.0f), settings(s_stealthDuckingDecibels), volumeOptions(10.0f), tableProjects(0),
+      liveInstances(0), maxPlaybackGroups(0), emitters(0), categoryDuckingEvents(0)
 {
     Math::Vector4f position;
     position.x = 0.0f;
@@ -1782,7 +1757,7 @@ unsigned char SoundProjectMap::LoadProject(ECBase::ECString *name, unsigned char
         r.it->second->users += 1;
         return 1;
     }
-    SoundProject *p = SoundManager::Get()->renderer->CreateContentBank();
+    EclipsePrivate::CContentBank *p = SoundManager::Get()->renderer->CreateContentBank();
     if (p == 0)
     {
         return 0;
@@ -1998,9 +1973,7 @@ SoundEventInstance::~SoundEventInstance()
             if (group != 0)
             {
                 group->RemoveValue(this);
-                // the null start tested, then the count (IsEmpty's body, inline)
-                if (!(group->RawFirstRef() &&
-                      static_cast<unsigned int>(group->RawLastRef() - group->RawFirstRef()) > 0))
+                if (group->InlineSize() == 0)
                 {
                     SoundManager::Get()->maxPlaybackGroups.Erase(&r);
                     delete group;
@@ -2011,7 +1984,7 @@ SoundEventInstance::~SoundEventInstance()
     SoundManager::Get()->UnregisterInstance(this);
     if (cachedProperties != 0)
     {
-        ::operator delete(cachedProperties);
+        delete cachedProperties;
         cachedProperties = 0;
     }
     if (content != 0)
@@ -2585,7 +2558,7 @@ void MusicController::Update(float dt)
 
 static inline bool SetThemeNamed(MusicController *controller, const ECBase::ECString &name)
 {
-    return controller->SetTheme(*TrackArgument(name), false);
+    return controller->SetTheme(*StringArgument(name), false);
 }
 
 // FUNCTION: 0x005BBA20
@@ -2601,11 +2574,11 @@ void MusicController::StartCreditsMusic()
             return;
         if (creditsUseChargenTrack != 0)
         {
-            theme->SetTrack(TrackArgument(L"chargen"), false, false);
+            theme->SetTrack(StringArgument(L"chargen"), false, false);
         }
         else
         {
-            theme->SetTrack(TrackArgument(L"credits_df"), false, false);
+            theme->SetTrack(StringArgument(L"credits_df"), false, false);
         }
     }
 }
@@ -2622,7 +2595,7 @@ void MusicController::EndCreditsMusic()
     }
     else if (theme != 0)
     {
-        theme->SetTrack(TrackArgument(L"main"), false, false);
+        theme->SetTrack(StringArgument(L"main"), false, false);
     }
 }
 
@@ -2722,15 +2695,11 @@ void SoundManager::Shutdown()
 // FUNCTION: 0x005BBFF0
 void SoundManager::UpdatePlaybackLimits()
 {
-    __declspec(align(16)) struct
-    {
-        float x, y, z, w;
-    } lpos;
-    const float *rp = &renderer->listenerPosition.x;
-    lpos.x = rp[0];
-    lpos.y = rp[1];
-    lpos.z = rp[2];
-
+    Math::Vector4f lpos;
+    const Math::Vector4f &listener = renderer->listenerPosition;
+    lpos.x = listener.x;
+    lpos.y = listener.y;
+    lpos.z = listener.z;
     WStringMap<InstanceVec *>::Iterator it;
     maxPlaybackGroups.Begin(it);
     if (it.valid)
@@ -2739,17 +2708,14 @@ void SoundManager::UpdatePlaybackLimits()
         {
             InstanceVec *v = maxPlaybackGroups.Value(it);
             int maxPlay = 0;
-            union {
-                unsigned n;
-                float cutoff;
-            };
+            unsigned n;
             if (v->RawFirst() == 0)
                 n = 0;
             else
                 n = v->size();
             {
                 unsigned i = 0;
-                __declspec(align(16)) float d[4];
+                Math::Vector4f d;
                 float len;
                 if (n > 0)
                 {
@@ -2758,8 +2724,8 @@ void SoundManager::UpdatePlaybackLimits()
                         SoundEventInstance *p = (*v)[i];
                         Math::Vector4f pos;
                         p->GetPosition(&pos);
-                        *(__m128 *)d = _mm_sub_ps(pos.v, *(const __m128 *)&lpos);
-                        len = sqrt((d[0] * d[0] + d[1] * d[1]) + d[2] * d[2]);
+                        d.v = _mm_sub_ps(pos.v, lpos.v);
+                        len = sqrt((d.x * d.x + d.y * d.y) + d.z * d.z);
                         p->listenerDistance = len;
                         if (p->maxPlaybacks > 0)
                             maxPlay = p->maxPlaybacks;
@@ -2769,7 +2735,7 @@ void SoundManager::UpdatePlaybackLimits()
             }
             std::sort(v->begin(), v->end(), SoundEventInstance::LessByDistance);
 
-            cutoff = 0.0f;
+            float cutoff = 0.0f;
             int sz = (int)v->size();
             if (sz >= maxPlay && maxPlay > 0)
             {
@@ -2822,13 +2788,12 @@ void SoundManager::UpdatePlaybackLimits()
 void SoundManager::ApplyVolumeOptions(const SoundOptions *options)
 {
     const wchar_t **p;
-    const SoundOptions *pvVar3 = options;
     float gain;
-    MusicController *pMVar1;
-    if (voiceSlider != pvVar3->voiceSlider || voiceOff != pvVar3->voiceOff)
+    MusicController *controller;
+    if (volumeOptions.voiceSlider != options->voiceSlider || volumeOptions.voiceOff != options->voiceOff)
     {
-        gain = VolumeSliderToDecibels(pvVar3->voiceSlider);
-        if (pvVar3->voiceOff != 0)
+        gain = VolumeSliderToDecibels(options->voiceSlider);
+        if (options->voiceOff != 0)
         {
             gain = -60.0f;
         }
@@ -2841,10 +2806,10 @@ void SoundManager::ApplyVolumeOptions(const SoundOptions *options)
         SetCategory(StringArgument(ECBase::ECString(L"CRambient_ss")), 0, &gain, 0);
         SetCategory(StringArgument(ECBase::ECString(L"hespith_duck")), 0, &gain, 0);
     }
-    if (soundSlider != pvVar3->soundSlider || soundOff != pvVar3->soundOff)
+    if (volumeOptions.soundSlider != options->soundSlider || volumeOptions.soundOff != options->soundOff)
     {
-        gain = VolumeSliderToDecibels(pvVar3->soundSlider);
-        if (pvVar3->soundOff != 0)
+        gain = VolumeSliderToDecibels(options->soundSlider);
+        if (options->soundOff != 0)
         {
             gain = -60.0f;
         }
@@ -2862,14 +2827,15 @@ void SoundManager::ApplyVolumeOptions(const SoundOptions *options)
         SetCategory(StringArgument(ECBase::ECString(L"amb_oneshots")), 0, &gain, 0);
         SetCategory(StringArgument(ECBase::ECString(L"dog_main")), 0, &gain, 0);
     }
-    if ((musicSlider != pvVar3->musicSlider || musicOff != pvVar3->musicOff) && (pMVar1 = music) != 0)
+    if ((volumeOptions.musicSlider != options->musicSlider || volumeOptions.musicOff != options->musicOff) &&
+        (controller = music) != 0)
     {
-        gain = VolumeSliderToDecibels(pvVar3->musicSlider);
-        if (pvVar3->musicOff != 0)
+        gain = VolumeSliderToDecibels(options->musicSlider);
+        if (options->musicOff != 0)
         {
             gain = -60.0f;
         }
-        pMVar1->optionsVolume = DecibelsToGain(gain);
+        controller->optionsVolume = DecibelsToGain(gain);
         music->SetVolume(music->volume);
         if (gain <= -60.0)
         {
@@ -2881,11 +2847,12 @@ void SoundManager::ApplyVolumeOptions(const SoundOptions *options)
             }
         }
     }
-    *(SoundOptions *)&soundOff = *pvVar3;
+    volumeOptions = *options;
 }
 
 // FUNCTION: 0x005BC7F0
-bool SoundManager::PlayOneShot(const ECBase::ECString *path, Math::Vector4f *pos, bool loadProject, SoundPlayParams *params)
+bool SoundManager::PlayOneShot(const ECBase::ECString *path, Math::Vector4f *pos, bool loadProject,
+                               SoundPlayParams *params)
 {
     bool result = false;
     SoundEventInstance *inst = 0;
@@ -3349,7 +3316,6 @@ void SoundManager::Update(int mode, float dt)
         renderer->Update(dt);
     }
 }
-
 
 const float SoundManager::s_listenerBalance = 0.17f;
 

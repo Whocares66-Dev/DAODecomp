@@ -1,26 +1,25 @@
 #pragma once
-class IRoomLayout;
-namespace GUI { class HeadPreset; }
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
+
 // Graphics::IBaseObject: GraphicsStructures::Object's third base (RTTI: at +8,
 // derived from IMemoryFootprint, which shares its vftable pointer). Slots 2-94
 // from Object's table for this base (0x00AF8434), named by the address library.
 // A slot marked "signature not settled" has a placeholder signature until its
 // function is decompiled.
 #include "Graphics/IMemoryFootprint.h"
-namespace Graphics { class IAnimatableNode; }
 
+class IRoomLayout;
+class Quaternion;
 struct Vector3;
-namespace GUI { class HeadPreset; }
+
+namespace GUI
+{
+class HeadPreset;
+}
 namespace Math
 {
 class Vector4f;
 class VectorUA4f;
 } // namespace Math
-class Quaternion;
 namespace ECBase
 {
 class ECString;
@@ -52,8 +51,11 @@ struct LightmapRecord;
 namespace Graphics
 {
 class IAnimatable;
+class IAnimatableNode;
 class IRenderable;
 class IRenderableNode;
+class MemoryFootprintTally;
+
 class IBaseObject : public IMemoryFootprint
 {
   public:

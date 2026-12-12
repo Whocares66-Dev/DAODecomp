@@ -57,7 +57,7 @@ class GFxActionLogger : public GFxLogBase<GFxActionLogger>
     bool VerboseAction;
     bool VerboseActionErrors;
     bool UseSuffix;
-    char *LogSuffix;
+    const char *LogSuffix;
 
   public:
     GFxActionLogger(GFxCharacter *ptarget, const GFxString &suffixStr = "");
@@ -562,10 +562,6 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     bool IsAvailable(const GASString &varname,
                      const GTL::garray<GASWithStackEntry> *pwithStack = NULL) const; // 0x00939720
 
-    bool GetVariableRaw(const GASString &varname, GASValue *presult,
-                        const GTL::garray<GASWithStackEntry> *pwithStack = NULL, GASValue *powner = 0,
-                        UInt excludeFlags = 0) const;
-
     bool FindOwnerOfMember(const GASString &varname, GASValue *presult,
                            const GTL::garray<GASWithStackEntry> *pwithStack = NULL) const;
 
@@ -611,9 +607,17 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     }
     GASValue *LocalRegisterPtr(UInt reg); // 0x009348F0
 
-    bool FindLocal(const GASString &varname, GASValue *pvalue) const;
-    GASValue *FindLocal(const GASString &varname);
-    const GASValue *FindLocal(const GASString &varname) const;
+    bool FindLocal(const GASString &varname, GASValue *pvalue) const
+    {
+        const GASValue *plocal = FindLocal(varname);
+        if (plocal && pvalue)
+        {
+            *pvalue = *plocal;
+            return true;
+        }
+        return plocal != 0;
+    }
+    GASValue *FindLocal(const GASString &varname) const; // 0x009391B0
 
     GFxASCharacter *FindTarget(const GASString &path, UInt excludeFlags = 0) const; // 0x00934930
     GFxASCharacter *FindTargetByValue(const GASValue &val);                         // 0x00935650

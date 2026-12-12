@@ -99,11 +99,6 @@ bool g_multiProcessorMode;
 
 bool g_fullscreen;
 
-namespace Multithreading
-{
-
-} // namespace Multithreading
-
 namespace Renderer
 {
 class RenderContext;
@@ -126,11 +121,6 @@ void InitUmbra(bool toolset);
 
 } // namespace Renderer
 
-namespace Graphics
-{
-
-} // namespace Graphics
-
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
@@ -140,29 +130,10 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
 
 } // namespace GraphicsStructures
 
-namespace TexManager
-{
-
-} // namespace TexManager
 static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                const ECBase::ECString &name)
 {
     return manager->CreateInstance(&name);
-}
-
-static inline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &flags)
-{
-    renderer->SetClearFlags(const_cast<unsigned *>(&flags));
-}
-
-static inline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *scene)
-{
-    return scene->GetCamera();
-}
-
-static inline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera)
-{
-    return camera->GetScene();
 }
 
 #ifdef Yield
@@ -445,15 +416,15 @@ void Eclipse::IGraphicsInternal::SetClearColor(const Renderer::ClearColor *rgba)
 void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
 {
     g_lastAppliedMaterialPass = 0;
-    Graphics::ISceneInstance *scene = OverlaySceneOf(SceneCameraOf(scene58));
+    Graphics::ISceneInstance *scene = scene58->GetCamera()->GetScene();
     if (scene != 0)
     {
-        Graphics::ICamera *view = SceneCameraOf(scene);
+        Graphics::ICamera *view = scene->GetCamera();
         if (scene->SubmitOverlayRenderables(view))
         {
             overlay60->ApplyCamera(view, Renderer::GetViewState());
 
-            SceneCameraOf(scene)->GetSubmissionQueue(0)->Render(Renderer::GetViewState());
+            scene->GetCamera()->GetSubmissionQueue(0)->Render(Renderer::GetViewState());
         }
     }
     Console::Console *console = Console::Console::Get();
@@ -463,20 +434,20 @@ void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
 // FUNCTION: 0x005273B0
 void Eclipse::IGraphicsInternal::BeginPillarbox()
 {
-    if (scene58 != 0 && SceneCameraOf(scene58) != 0)
+    if (scene58 != 0 && scene58->GetCamera() != 0)
     {
         unsigned height = field54;
         if (height > 0)
         {
             unsigned w = field50;
-            float h = (float)height;
-            float r = (float)w / h;
-            if (r > (double)1.7777778f)
+            float h = static_cast<float>(height);
+            float r = static_cast<float>(w) / h;
+            if (r > 1.7777778f)
             {
                 pillarboxOn = 1;
-                int width = (int)(h * 16.0 / 9.0);
-                int x = (int)(w >> 1) - width / 2;
-                Graphics::ICamera *t = SceneCameraOf(scene58);
+                int width = static_cast<int>(h * 16.0 / 9.0);
+                int x = static_cast<int>(w >> 1) - width / 2;
+                Graphics::ICamera *t = scene58->GetCamera();
                 t->SetViewport(x, 0, width, height);
                 if (fieldF0 != 0)
                 {
@@ -502,9 +473,9 @@ void Eclipse::IGraphicsInternal::EndPillarbox()
     {
         if (scene58 != 0)
         {
-            if (SceneCameraOf(scene58) != 0)
+            if (scene58->GetCamera() != 0)
             {
-                Graphics::ICamera *t = SceneCameraOf(scene58);
+                Graphics::ICamera *t = scene58->GetCamera();
                 t->SetViewport(0, 0, field50, field54);
             }
         }
@@ -544,7 +515,8 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBas
                                                                            int a6)
 {
     Graphics::IBaseObject *result;
-    if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
+    if (g_streamingThreadId != static_cast<unsigned int>(-1) &&
+        Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(name, a2, a3, GetMaxInt(), PoolIdTop(), a4,
                                                                            a5, a6);
@@ -555,7 +527,8 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBas
     }
     if (result != 0)
         return result;
-    if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
+    if (g_streamingThreadId != static_cast<unsigned int>(-1) &&
+        Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(&(*name + L".mmh"), a2, a3, GetMaxInt(),
                                                                            PoolIdTop(), a4, a5, a6);
@@ -793,7 +766,7 @@ bool Eclipse::IGraphicsInternal::ChangeDisplayMode(HWND__ *hwnd, int height, int
     bool result = renderer->AttachWindow(hwnd, &width, &height, !fullscreen);
     if (result == true)
     {
-        SceneCameraOf(scene58)->SetViewport(0, 0, width, height);
+        scene58->GetCamera()->SetViewport(0, 0, width, height);
         Console::Console::Get()->SetViewportHeight(height);
         Renderer::Renderer::CreateMainRenderTarget(3);
         MarkMixGuiMoviesDirty();
@@ -1030,7 +1003,8 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(
         }
     }
     Graphics::IBaseObject *result;
-    if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
+    if (g_streamingThreadId != static_cast<unsigned int>(-1) &&
+        Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GetManager();
         result = mgr->CreateMergeObjectDirect(nameList, a2, GetMaxInt(), PoolIdTop(), a3, a4, a5);
@@ -1231,7 +1205,7 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
         s->BeginScene();
         if (gfx->GetScaleformRenderer() != 0)
         {
-            ((GRenderer *)gfx->GetScaleformRenderer())->BeginFrame();
+            gfx->GetScaleformRenderer()->BeginFrame();
         }
         gfx->DrawGuiMovies();
         s->EndScene();
@@ -1454,9 +1428,9 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
     elems[1].usageIndex = 0;
 
     unsigned w = vf40();
-    float hx = (float)(0.5 / (float)w);
+    float hx = 0.5f / static_cast<float>(w);
     unsigned h = GetFrequency();
-    float hy = (float)(0.5 / (float)h);
+    float hy = 0.5f / static_cast<float>(h);
 
     struct ScreenQuadVertex
     {
@@ -1641,7 +1615,10 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
 
     GraphicsStructures::Font *font = renderer->consoleFont;
     GraphicsStructures::InitializePrimitives(directDriver, font, 0xf);
-    SetClearFlags(renderer, 3);
+    {
+        unsigned clearFlags = 3;
+        renderer->SetClearFlags(&clearFlags);
+    }
 
     DisplaySettings settings = directDriver->GetDisplaySettings();
     width = settings.width;

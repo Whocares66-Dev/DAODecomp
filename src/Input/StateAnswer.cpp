@@ -1,14 +1,12 @@
 #include "PCH/CorePCH.h"
 #include "Input/StateAnswer.h"
 
-// From src/ThirdParty_LogitechLCD/0x008973E0_Input_StateAnswer_StateAnswer.cpp
 // FUNCTION: 0x008973E0
 Input::StateAnswer::StateAnswer()
 {
-    pad[1] = 3;
+    tag = 3;
 }
 
-// From src/ThirdParty_LogitechLCD/0x008973F0_Input_StateAnswer_AsBool.cpp
 // FUNCTION: 0x008973F0
 bool Input::StateAnswer::AsBool()
 {
@@ -16,21 +14,19 @@ bool Input::StateAnswer::AsBool()
     {
         return false;
     }
-    return *(bool *)&value;
+    return boolValue;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897400_Input_StateAnswer_AsInt.cpp
 // FUNCTION: 0x00897400
 int Input::StateAnswer::AsInt()
 {
-    if (pad[1] == 3)
+    if (tag == 3)
     {
         return 0;
     }
-    return pad[0];
+    return value;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897410_Input_StateAnswer_AsFloat.cpp
 // FUNCTION: 0x00897410
 float Input::StateAnswer::AsFloat()
 {
@@ -38,21 +34,19 @@ float Input::StateAnswer::AsFloat()
     {
         return 0.0f;
     }
-    return *(float *)&value;
+    return floatValue;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897420_Input_StateAnswer_SetBool.cpp
 // FUNCTION: 0x00897420
 void Input::StateAnswer::SetBool(bool value)
 {
-    pad[1] = 0;
-    *(bool *)this = value;
+    tag = 0;
+    boolValue = value;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897430_Input_StateAnswer_SetInt.cpp
 // FUNCTION: 0x00897430
 void Input::StateAnswer::SetInt(int value)
 {
-    this->tag = 1;
+    tag = 1;
     this->value = value;
 }

@@ -7,6 +7,7 @@ src/ThirdParty_DirtySDK/ProtoAries.cpp	ProtoAriesRef	local overlay type	the modu
 src/ThirdParty_DirtySDK/ProtoSSL.cpp	ProtoSSLRef	local overlay type	the module's private state: ProtoSSLCreate 0x0044DB90 allocates 0x128 bytes tagged 'pssl'; ProtoSSLParseCertificate 0x0044CD90 receives it as void *
 src/ThirdParty_DirtySDK/ProtoSSL.cpp	ProtoSSLSession	local overlay type	the module's secure session: ProtoSSLReset 0x0044C2F0 allocates 0x8958 bytes tagged 'pssl'
 src/ThirdParty_DirtySDK/ProtoUdp.cpp	ProtoUdpRef	local overlay type	the module's private state: ProtoUdpCreate 0x0044F530 allocates size + 0x50 bytes tagged 'pudp'
+src/ThirdParty_DirtySDK/ProtoUdp.cpp	ProtoUdpPacket	local overlay type	Private receive queue entry. ProtoUdpUpdate writes the length at +0 and the 16-byte sender at +4 (0x0044F729..0x0044F744). ProtoUdpRecv reads both fields and copies the payload from +0x14 (0x0044F5F9..0x0044F640).
 src/ThirdParty_DirtySDK/ProtoUpnp.cpp	ProtoUpnpRef	local overlay type	the module's private state: ProtoUpnpCreate 0x0044B690 allocates 0x4F4C bytes tagged 'pupp'
 src/ThirdParty_DirtySDK/ProtoUpnp.cpp	ProtoUpnpCmd	local overlay type	the module's 16-byte command record: ProtoUpnpControl 0x0044ADB0 runs a built-in table or the caller's list passed as its void * argument, reading +0/+4/+8/+0xC
 src/ThirdParty_DirtySDK/TelemApi.cpp	TelemApiRef	local overlay type	the module's private state: TelemApiCreate 0x00445170 allocates ringSize * 0x1C + 0xE88 bytes tagged 'telm'

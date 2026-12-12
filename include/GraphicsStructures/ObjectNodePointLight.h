@@ -1,5 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
+
 // GraphicsStructures::ObjectNodePointLight, 0x1C0 bytes (structs.csv): its
 // colour, radius, intensity, brightness and flicker after ObjectNodeLight
 // (0x1A0).

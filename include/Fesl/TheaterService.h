@@ -76,8 +76,8 @@ class TheaterService : public TxnService, public HubService
     virtual void FUN_00428BC0(TxnPacket *packet); // 0x00428BC0
     virtual void FUN_00428D60(TxnPacket *, char, char, char, char, unsigned, TagFieldReader *, const char *,
                               const char *, const char *, const char *); // 0x00428D60
-    virtual void FUN_0042D4B0(TxnPacket *, unsigned, int, bool, bool, bool, bool, unsigned, void *, const char *,
-                              const char *, int, unsigned, const char *,
+    virtual void FUN_0042D4B0(TxnPacket *, unsigned, int, bool, bool, bool, bool, unsigned, TagFieldReader *,
+                              const char *, const char *, int, unsigned, const char *,
                               const char *); // 0x0042D4B0
     virtual void FUN_00428BE0(TxnPacket *fields, int,
                               int);                       // 0x00428BE0
@@ -97,17 +97,18 @@ class TheaterService : public TxnService, public HubService
     virtual void FUN_00429080(TxnPacket *, int, int, int, TagFieldReader *,
                               int);                                                     // 0x00429080
     virtual void FUN_00429100(TxnPacket *message, int param2, int param3, char param4); // 0x00429100
-    virtual void FUN_0042DE80(TxnPacket *fields, int unused, unsigned port, unsigned intPort, int type, void *attrs,
-                              __int64 *groups, unsigned count, int playerType,
+    virtual void FUN_0042DE80(TxnPacket *fields, int unused, unsigned port, unsigned intPort, int type,
+                              TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
                               __int64 groupId); // 0x0042DE80
-    virtual void FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsigned port, unsigned intPort, int type, void *attrs,
-                              __int64 *groups, unsigned count, int playerType,
+    virtual void FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsigned port, unsigned intPort, int type,
+                              TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
                               __int64 groupId); // 0x0042DDC0
     virtual void FUN_0042DD20(TxnPacket *fields, const char *user, unsigned port, unsigned intPort, int type,
-                              void *attrs, __int64 *groups, unsigned count, int playerType,
+                              TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
                               __int64 groupId); // 0x0042DD20
-    virtual void FUN_00429160(TxnPacket *fields, int lid, int gid, unsigned port, unsigned internalPort, void *callback,
-                              __int64 *groups, unsigned count, int type, __int64 groupId); // 0x00429160
+    virtual void FUN_00429160(TxnPacket *fields, int lid, int gid, unsigned port, unsigned internalPort,
+                              TagFieldReader *attrs, __int64 *groups, unsigned count, int type,
+                              __int64 groupId); // 0x00429160
     virtual void FUN_004291C0(TxnPacket *message, int param2,
                               int param3); // 0x004291C0
     virtual void FUN_00429200(TxnPacket *msg, int lid, int gid, bool allowed, int pid,
@@ -138,7 +139,7 @@ class TheaterService : public TxnService, public HubService
                               int c); // 0x00429660
     virtual void FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned gid, unsigned *ids,
                               unsigned count); // 0x004296C0
-    virtual void FUN_0042DB70(TxnPacket *, unsigned, unsigned, void *, __int64 *, unsigned, int,
+    virtual void FUN_0042DB70(TxnPacket *, unsigned, unsigned, TagFieldReader *, __int64 *, unsigned, int,
                               __int64); // 0x0042DB70
 
   private:

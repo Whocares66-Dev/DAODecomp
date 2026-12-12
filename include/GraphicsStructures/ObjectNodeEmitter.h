@@ -1,12 +1,5 @@
 #pragma once
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
-namespace Graphics
-{
-class IRenderableNode;
-}
+
 // GraphicsStructures::ObjectNodeEmitter: the particle-emitter node. ObjectNode
 // (+0) and the renderable-node interface at +0x180 (vftables 0x00AF800C,
 // 0x00AF7FEC/FD8/FCC, 0x00AF7F3C). The kinds derive from it: Sprite,

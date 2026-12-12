@@ -38,18 +38,8 @@ Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
 
 extern CRules *g_rules;
 
-// 0x0051C580, a free function (no header declares it yet): the cell at (row,
-// column) as text
-void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column);
-
 // the column name's hash, inline: Crc32Wide over the lowered copy's characters
 inline unsigned int Hash(const ECBase::ECString &s)
-{
-    return Crc32Wide(s.c_str(), s.size());
-}
-
-// the column name's hash, inline: Crc32Wide over the lowered copy's characters
-inline unsigned int HashLower(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), s.size());
 }
@@ -57,27 +47,16 @@ inline unsigned int HashLower(const ECBase::ECString &s)
 extern GUI::ScaleformManager *g_scaleformManager;
 
 // External COMDAT owned by AnimModelLods.cpp.
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
 
 // out of line in the exe (0x0051D2C0; ListMemberNames)
 template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 
-void ReplaceDesignerTags(ECBase::ECString *text);
-
 extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 
-// GUIManager::PlaySound (declared void*) takes the event name by reference
 inline void PlayEvent(const ECBase::ECString &eventName)
 {
     GUI::GUIManager::Get()->PlaySound(&eventName);
-}
-
-typedef std::vector<ECBase::ECString> GuiStringVector;
-
-static inline void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::iterator first,
-                                          GuiStringVector::iterator last)
-{
-    strings.erase(first, last);
 }
 
 extern CClientOptions *g_ClientOptions;
@@ -106,7 +85,6 @@ static void __cdecl GetGameStateValue_NoOp(GuiMovie *, const char *)
 {
 }
 
-// Non-GUI COMDAT stray (GOG copy lives between src/Rendering/MaterialSemantic.cpp and MaterialObjectManager.cpp):
 // FUNCTION: 0x004F6EB0 WStringMap<void *>::WStringMap<void *>
 
 // From src/Messaging/0x0051B000_PlayMovieMessage_PlayMovieMessage.cpp
@@ -406,7 +384,6 @@ void GuiFSCommand::GetNum2DARows(GuiMovie *movie, const char *name)
 }
 
 // From src/GUI/0x0051C580_Gui_Get2DACellAsString.cpp
-// Candidate for 0x0051C580 Gui_Get2DACellAsString.
 
 // FUNCTION: 0x0051C580
 void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column)
@@ -447,14 +424,14 @@ void GuiExternal::SendTelemetryInfo(int unused, const GFxValue *args, int mode)
     {
         unsigned int x;
         unsigned int y;
-        unsigned int bufA;
-        unsigned int bufB;
+        char bufA[sizeof(x)];
+        char bufB[sizeof(y)];
         const char *pa = args[0].GetString();
-        strncpy((char *)&bufA, pa, 4);
+        strncpy(bufA, pa, sizeof(bufA));
         const char *pb = args[1].GetString();
-        strncpy((char *)&bufB, pb, 4);
-        x = bufA;
-        y = bufB;
+        strncpy(bufB, pb, sizeof(bufB));
+        memcpy(&x, bufA, sizeof(x));
+        memcpy(&y, bufB, sizeof(y));
         Endian::SwapUInt32(&x);
         Endian::SwapUInt32(&y);
         const char *pc = args[2].GetString();
@@ -688,16 +665,15 @@ void GuiFSCommand::FormatFloat(GuiMovie *movie, const char *text)
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
 
-// From src/GUI/0x0051F110_ReplaceDesignerTags.cpp
-// CRules embeds an abbreviated C2DASource declaration.
-ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
-
 inline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
 {
     return s->find(L'>', i);
 }
 
-static inline bool GetSwapMouseButtons();
+static inline bool GetSwapMouseButtons()
+{
+    return g_ClientOptions->swapMouseButtons.Get();
+}
 
 // FUNCTION: 0x0051D620
 ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
@@ -851,11 +827,6 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
     }
 }
 
-static inline bool GetSwapMouseButtons()
-{
-    return g_ClientOptions->swapMouseButtons.Get();
-}
-
 // FUNCTION: 0x0051EA00
 void GuiFSCommand::Get2DAHash(GuiMovie *movie, const char *name)
 {
@@ -1007,8 +978,7 @@ void GuiExternal::ReplaceDesignerTags(GuiMovie *movie, const GFxValue *args, uns
     ECBase::ECString text;
     text.resize(length);
     const char *utf8 = args->GetString();
-    wchar_t *buffer = const_cast<wchar_t *>(text.c_str());
-    GUTF8Util::DecodeString(buffer, utf8);
+    GUTF8Util::DecodeString(&text[0], utf8);
     ::ReplaceDesignerTags(&text);
     movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(text.c_str()));
 }
@@ -1019,7 +989,7 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
     int n = GUTF8Util::GetLength(text, -1);
     ECBase::ECString s;
     s.resize(n);
-    GUTF8Util::DecodeString((wchar_t *)s.c_str(), text, -1);
+    GUTF8Util::DecodeString(&s[0], text, -1);
     ::ReplaceDesignerTags(&s);
     movie->SetFSCommandReturnValue(GFxValue(s.c_str()));
 }
@@ -1061,7 +1031,7 @@ void GuiFSCommand::SetValueUnicode(int unused, const char *text)
     int len = GUTF8Util::GetLength(value.c_str(), -1);
     ECBase::ECString wv;
     wv.resize(len);
-    GUTF8Util::DecodeString((wchar_t *)wv.c_str(), value.c_str(), -1);
+    GUTF8Util::DecodeString(&wv[0], value.c_str(), -1);
     SmartData::IAttribute *a = SmartData::TokenManager::Get()->Find(ECBase::ECString(name.c_str()), 0);
     if (a != 0 && a != &SmartData::g_nullAttribute)
     {
@@ -1069,17 +1039,7 @@ void GuiFSCommand::SetValueUnicode(int unused, const char *text)
     }
 }
 
-// FUNCTION: 0x0051F910
-template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int index, unsigned int count)
-{
-    if (index < size())
-    {
-        if (index + count >= size())
-            EraseGuiStrings(*this, begin() + index, end());
-        else
-            EraseGuiStrings(*this, begin() + index, begin() + index + count);
-    }
-}
+// FUNCTION: 0x0051F910 ECBase::ECDynArray<ECBase::ECString>::RemoveRange
 
 // FUNCTION: 0x0051FA40
 void GuiFSCommand::PopContext(int unused, const char *text)
@@ -1435,7 +1395,7 @@ void GuiFSCommand::Get2DAValueByColumnName(GuiMovie *movie, const char *text)
     }
     ECBase::ECString key;
     key.ReadFrom(stream.stream);
-    unsigned col = HashLower(key.ToLowerAscii());
+    unsigned col = Hash(key.ToLowerAscii());
     ECBase::ECString result;
     GdaStore *store = g_rules->gdaStore;
     C2DASource *table = store->FindTable(inputTable);
@@ -1503,8 +1463,8 @@ Input::InputNameTable *Input::InputNameTable::Get()
     return &s_instance;
 }
 
-// Folded at 0x008822F0 with the body annotated in InputWord.cpp (address library folds row): Input::InputNameTable::~InputNameTable
-// (the exe folds this body with InputNames::~InputNames)
+// Folded at 0x008822F0 with the body annotated in InputWord.cpp (address library folds row):
+// Input::InputNameTable::~InputNameTable (the exe folds this body with InputNames::~InputNames)
 Input::InputNameTable::~InputNameTable()
 {
 }

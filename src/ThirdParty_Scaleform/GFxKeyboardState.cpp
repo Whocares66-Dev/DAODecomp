@@ -2,13 +2,6 @@
 #include "gfx/GFxEvent.h"
 #include <string.h>
 
-// Listeners resolve their weak references inline.
-template <> inline GWeakPtr<GFxKeyboardState::IListener>::operator GPtr<GFxKeyboardState::IListener>()
-{
-    CheckProxy();
-    return GPtr<GFxKeyboardState::IListener>(pObject);
-}
-
 // FUNCTION: 0x009B3B40
 void GFxKeyboardState::KeyQueue::ResetState()
 {

@@ -55,10 +55,8 @@ template <typename BaseClass, typename GASEnvironment> class GASPrototype : publ
                                   GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete);
     }
 
-    GASPrototype(GASStringContext *psc, GASObject *pprototype) : BaseClass(psc), pInterfaces(0)
+    GASPrototype(GASStringContext *psc, GASObject *pprototype) : BaseClass(psc, pprototype), pInterfaces(0)
     {
-
-        BaseClass::Set__proto__(psc, pprototype);
     }
 
     ~GASPrototype()

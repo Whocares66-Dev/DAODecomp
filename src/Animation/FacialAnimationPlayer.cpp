@@ -78,7 +78,8 @@ typedef std::vector<PoseEntry> PoseEntries;
 template PoseEntry ECBase::ECDynArray<PoseEntry>::s_default;
 
 // FUNCTION: 0x0084E810 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size
-template PoseEntries::size_type PoseEntries::size() const;
+
+// FUNCTION: 0x0084E830 std::_Allocate<FacialAnimation::FacialAnimationPlayer::PoseEntry>
 
 // FUNCTION: 0x0084E890
 bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
@@ -141,6 +142,9 @@ bool FacialAnimation::FacialAnimationPlayer::BindBone(ECBase::ECString *name, IF
     return true;
 }
 
+// FUNCTION: 0x0084EAD0 std::_Copy_opt<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry *>
+// FUNCTION: 0x0084EB20 std::_Copy_backward_opt<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry *>
+
 // FUNCTION: 0x0084EB70
 bool FacialAnimation::FacialAnimationPlayer::UnbindBones()
 {
@@ -185,6 +189,9 @@ void FacialAnimation::FacialAnimationPlayer::GetMemoryFootprint(int *size, int *
 {
     *size += poses.size() * sizeof(PoseEntry) + sizeof(*this);
 }
+
+// FUNCTION: 0x0084EE80 std::fill<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry>
+// FUNCTION: 0x0084EEB0 std::_Uninit_copy<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry *>
 
 // FUNCTION: 0x0084EEF0
 bool FacialAnimation::FacialAnimationPlayer::PlayAnimation(ECBase::ECString *inputName, ECBase::ECString *inputGroup,
@@ -339,6 +346,14 @@ static inline void ToEngineScale(Math::Vector4f &out, const FxVec3 &in)
     out.y = in.z;
     out.z = in.y;
 }
+
+// FUNCTION: 0x0084F070 stdext::_Unchecked_move_backward<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry *>
+// FUNCTION: 0x0084F0A0 std::_Uninit_fill_n<FacialAnimation::FacialAnimationPlayer::PoseEntry *,unsigned int,FacialAnimation::FacialAnimationPlayer::PoseEntry>
+// FUNCTION: 0x0084F0D0 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Ufill
+// FUNCTION: 0x0084F110 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Umove
+// FUNCTION: 0x0084F140 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::erase
+// FUNCTION: 0x0084F1A0 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Insert_n
+// FUNCTION: 0x0084F470 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::resize
 
 // NONMATCHING: 420 bytes differ; x87 operand order/st(i) slots in the quaternion math, SIB base/index swap at +0x102
 // FUNCTION: 0x0084F550
@@ -528,13 +543,10 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
 }
 
 // FUNCTION: 0x008507C0 ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::ECDynArray
-template ECBase::ECDynArray<PoseEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00850850 ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::Resize
-template void ECBase::ECDynArray<PoseEntry>::Resize(unsigned int);
 
 // FUNCTION: 0x00850890 ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::Clear
-template void ECBase::ECDynArray<PoseEntry>::Clear(bool);
 
 // FUNCTION: 0x008509A0
 FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
@@ -840,3 +852,5 @@ FacialAnimationPlayer *FacialAnimationPlayer::Create(FacialAnimationBlueprint *b
 }
 
 } // namespace FacialAnimation
+
+// FUNCTION: 0x008514D0 FacialAnimation::FacialAnimationPlayer::`scalar deleting destructor'

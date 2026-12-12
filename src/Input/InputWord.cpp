@@ -119,17 +119,17 @@ int __cdecl IsGamepadButton(unsigned int code)
 } // namespace InputCode
 // From src/Input/0x00880740_InputWord_SetKeyboard.cpp
 // FUNCTION: 0x00880740
-InputWord *InputWord::SetKeyboard(const unsigned int *code)
+InputWord *InputWord::SetKeyboard(const unsigned int &code)
 {
-    word = *code | 0x10000000;
+    word = code | 0x10000000;
     return this;
 }
 
 // From src/Input/0x00880760_InputWord_SetMouse.cpp
 // FUNCTION: 0x00880760
-InputWord *InputWord::SetMouse(const unsigned int *code)
+InputWord *InputWord::SetMouse(const unsigned int &code)
 {
-    word = *code | 0x20000000;
+    word = code | 0x20000000;
     return this;
 }
 
@@ -216,7 +216,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
                 if (state == Press && (key->GetCode() == WheelUp || key->GetCode() == WheelDown))
                 {
                     convertedState = Wheel;
-                    converted.SetMouse(&convertedState);
+                    converted.SetMouse(convertedState);
                     return KeyWord(&first, &converted.value);
                 }
             }
@@ -232,7 +232,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
                 if (static_cast<unsigned char>(InputCode::IsMouseButton(key->GetCode())))
                 {
                     convertedState = Press;
-                    converted.SetMouse(&convertedState);
+                    converted.SetMouse(convertedState);
                     return KeyWord(&first, &converted.value);
                 }
             }
@@ -255,19 +255,19 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
         if (source.GetState() == Press)
         {
             convertedState = Press;
-            converted.SetKeyboard(&convertedState);
+            converted.SetKeyboard(convertedState);
             return KeyWord(&first, &converted.value);
         }
         if (source.GetState() == Release)
         {
             convertedState = Release;
-            converted.SetKeyboard(&convertedState);
+            converted.SetKeyboard(convertedState);
             return KeyWord(&first, &converted.value);
         }
         if (source.GetState() == Wheel)
         {
             convertedState = Press;
-            converted.SetKeyboard(&convertedState);
+            converted.SetKeyboard(convertedState);
             return KeyWord(&first, &converted.value);
         }
     }
@@ -278,20 +278,20 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
             if (source.GetState() == Press)
             {
                 convertedState = Press;
-                converted.SetMouse(&convertedState);
+                converted.SetMouse(convertedState);
                 return KeyWord(&first, &converted.value);
             }
             if (source.GetState() == Release)
             {
                 convertedState = Release;
-                converted.SetMouse(&convertedState);
+                converted.SetMouse(convertedState);
                 return KeyWord(&first, &converted.value);
             }
         }
         else if ((key->GetCode() == WheelUp || key->GetCode() == WheelDown) && source.GetState() == Press)
         {
             convertedState = Wheel;
-            converted.SetMouse(&convertedState);
+            converted.SetMouse(convertedState);
             return KeyWord(&first, &converted.value);
         }
     }
@@ -374,13 +374,13 @@ ECBase::ECString InputWord::ToDisplayText() const
     case 0x20000000:
         if (g_ClientOptions->swapMouseButtons.Get())
         {
-            if (const_cast<InputWord *>(this)->GetCode() == 13)
+            if (GetCode() == 13)
             {
                 int code = 12;
                 text = *g_mouseKeyTexts.GetOrDefault(code).GetText();
                 break;
             }
-            if (const_cast<InputWord *>(this)->GetCode() == 12)
+            if (GetCode() == 12)
             {
                 int code = 13;
                 text = *g_mouseKeyTexts.GetOrDefault(code).GetText();
@@ -388,7 +388,7 @@ ECBase::ECString InputWord::ToDisplayText() const
             }
         }
         {
-            int code = const_cast<InputWord *>(this)->GetCode();
+            int code = GetCode();
             text = *g_mouseKeyTexts.GetOrDefault(code).GetText();
         }
         break;

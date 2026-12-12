@@ -1,15 +1,18 @@
 #pragma once
 #include "RimUnloadedMessage.h"
 #include "Messages/Observable.h"
-namespace Gff4
-{
-class StructReader;
-}
 #include "dao_vc8_intrin.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
+
+namespace Gff4
+{
+class StructReader;
+}
+
 class RIMTreeManager;
+
 class RIMTree
 {
   public:
@@ -22,7 +25,7 @@ class RIMTree
     bool Load();                                                                   // 0x00A588F0
     bool UpdateUnload();                                                           // 0x00A58B00
     bool HasNoChildren() const;                                                    // 0x00A58D40
-    RIMTree *FindNode(ECBase::ECString *key);                                                  // 0x00A58E30
+    RIMTree *FindNode(ECBase::ECString *key);                                      // 0x00A58E30
     void AppendChildren(ECBase::ECDynArray<RIMTree *> *outVector);                 // 0x00A58FC0
     void CollectDescendants(ECBase::ECDynArray<RIMTree *> *outVector);             // 0x00A595B0
     void ReadFromStruct(Gff4::StructReader *, RIMTree *,

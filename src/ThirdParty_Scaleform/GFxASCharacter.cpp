@@ -162,9 +162,6 @@ void GFxCharacter::SetPointTestCache(Float x, Float y, bool hit)
     PointTestY = y;
 }
 
-typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container::const_iterator
-    EventHandlerIterator;
-
 // FUNCTION: 0x0097B310
 void GFxCharacter::InvalidatePointTestCache()
 {
@@ -555,7 +552,6 @@ GFxASCharacter *GFxGenericCharacter::GetTopMostMouseEntity(const GPointF &pt, bo
 }
 
 // FUNCTION: 0x0097BFC0 std::ghash_set::const_iterator::operator++
-template void EventHandlerIterator::operator++();
 
 // FUNCTION: 0x0097C010 find_index_core
 

@@ -1,5 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
+
 // GraphicsStructures::ObjectNodeClothBlueprint: an ObjectNodeBlueprint (0x130)
 // plus three wide strings, a flag and the cooked cloth. Size 0x1A0:
 // ReadClothBlueprint's operator new takes 0x1A0 (push 0x1A0 at 0x005918EF)

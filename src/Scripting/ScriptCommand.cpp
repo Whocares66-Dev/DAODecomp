@@ -9120,7 +9120,7 @@ int ScriptCommand::SETFOLLOWERSTATE(int, int)
             C2DASource *table = store->FindTableByName(&picker);
             CCCreature *creature = g_clientExoApp->GetCreatureById(object);
             if (event != 0x4e554c4c && creature && creature->tagText.size() &&
-                creature->tagText.operator!=(const_cast<ECBase::ECString *>(&NamedCreatureTag("player"))) && table)
+                creature->tagText != &NamedCreatureTag("player") && table)
             {
                 int count = table->vf14();
                 for (int i = 0; i < count; ++i)
@@ -16881,7 +16881,7 @@ void AIMaster::AppendCommaText(const ECBase::ECString &text)
 
 static __forceinline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)
 {
-    return a->operator!=(const_cast<ECBase::ECString *>(&b));
+    return *a != &b;
 }
 
 // FUNCTION: 0x00670940

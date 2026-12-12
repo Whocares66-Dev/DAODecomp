@@ -1,5 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
+
 // GraphicsStructures::ObjectNodeEmitterTargetBlueprint: an ObjectNodeBlueprint
 // with no members of its own; overrides slots 0-3, 23 and 38.
 #include "GraphicsStructures/ObjectNodeBlueprint.h"

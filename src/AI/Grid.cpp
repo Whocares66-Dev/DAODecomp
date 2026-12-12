@@ -5,6 +5,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
+#include "dao_vc8_intrin.h"
 #include <limits>
 
 #pragma intrinsic(_ReadWriteBarrier)

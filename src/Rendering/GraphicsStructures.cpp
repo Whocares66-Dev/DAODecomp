@@ -21,6 +21,7 @@
 #include "Renderer/VertexStreamList.h"
 #include <stddef.h>
 #include <string.h>
+#include <dao_x87.h>
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -125,9 +126,8 @@ void __cdecl BuildCircleVertices(const float *centre, float radius, int count, f
 }
 
 // FUNCTION: 0x00555930
-__declspec(noalias) void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int slices,
-                                                 float **outVertices, int *outVertexCount, unsigned short **outIndices,
-                                                 int *outIndexCount)
+void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int slices, float **outVertices,
+                             int *outVertexCount, unsigned short **outIndices, int *outIndexCount)
 {
     int rings = slices / 2;
     if (rings % 2 == 0)
@@ -209,7 +209,7 @@ void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString 
     }
 }
 
-static __forceinline void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
+static inline void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {
     Object *owner = static_cast<Object *>(object);
     ObjectNode *node = owner->rootNode;
@@ -248,8 +248,8 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::EC
         SetNodeTreeMaterialName(node->children[i], name);
 }
 
-static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object,
-                                            const Math::VectorUA4f *value)
+static inline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object,
+                                     const Math::VectorUA4f *value)
 {
     Object *owner = static_cast<Object *>(object);
     SetNodeTreeParameter(owner->rootNode, &name, value);
@@ -840,7 +840,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     return result;
 }
 
-static __forceinline unsigned int PackColorComponents(float a, float r, float g, float b)
+static inline unsigned int PackColorComponents(float a, float r, float g, float b)
 {
     int ia = DAO_FloatToInt(a);
     int ir = DAO_FloatToInt(r);
@@ -1003,7 +1003,7 @@ RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const
 
 // Round each scaled coordinate to float before passing it to the physics
 // prototype.
-static __forceinline Vector3f HalfOf(__m128 v)
+static inline Vector3f HalfOf(__m128 v)
 {
     float a = v.m128_f32[0] * 0.5;
     float b = v.m128_f32[1] * 0.5;
@@ -1011,14 +1011,14 @@ static __forceinline Vector3f HalfOf(__m128 v)
     return Vector3f(a, b, c);
 }
 
-static __forceinline void __fastcall SetShapeCollisionMask(Physics::ShapePrototype *shape, int collisionMask)
+static inline void __fastcall SetShapeCollisionMask(Physics::ShapePrototype *shape, int collisionMask)
 {
     shape->collisionMask = collisionMask;
 }
 
 // the vector's first element or 0, with the checked iterator's tests inline
 // (the exe's code)
-static __forceinline float *PrimitiveData(std::vector<float> *v)
+static inline float *PrimitiveData(std::vector<float> *v)
 {
     if (!v->empty())
         return &*v->begin();
@@ -1068,8 +1068,7 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
     return obj;
 }
 
-static __forceinline Physics::RigidBodyPrototype *RigidBodyOf(
-    Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint)
+static inline Physics::RigidBodyPrototype *RigidBodyOf(Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint)
 {
     return blueprint.Get()->rootNodeBlueprint->physicsDescription;
 }

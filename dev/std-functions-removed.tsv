@@ -2101,10 +2101,7 @@ address	name	former_file
 0x00749DC0	std::vector<?>::insert	src/ThirdParty_STL/0x00749DC0_std_vector_insert.cpp
 0x00749E70	std::vector<TintBlock>::push_back	src/ThirdParty_STL/0x00749E70_std_vector_push_back.cpp
 0x007557F0	std::_Copy_opt<unsigned int *,unsigned int *>	src/ThirdParty_STL/0x007557F0_std__Copy_opt.cpp
-0x00755EB0	std::vector<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::RemoveAt	src/ThirdParty_STL/0x00755EB0_std_vector_RemoveAt.cpp
 0x007563D0	std::vector<?>::reserve	src/ThirdParty_STL/0x007563D0_std_vector_reserve.cpp
-0x00756510	std::vector<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::ReserveIfLarger	src/ThirdParty_STL/0x00756510_std_vector_ReserveIfLarger.cpp
-0x00756700	std::vector<?>::clear	src/ThirdParty_STL/0x00756700_std_vector_clear.cpp
 0x0075BDE0	std::pair<std::wstring const,PlotManager::PlotEntry>::pair	src/ThirdParty_STL/0x0075BDE0_std_pair_pair.cpp
 0x0075C010	std::list<std::pair<std::wstring const,PlotManager::PlotEntry>>::_Buyheadnode	src/ThirdParty_STL/0x0075C010_std_list__Buyheadnode.cpp
 0x0075C0C0	std::list<std::pair<std::wstring const,PlotManager::PlotEntry>>::_Buynode	src/ThirdParty_STL/0x0075C0C0_std_list__Buynode.cpp
@@ -2167,7 +2164,6 @@ address	name	former_file
 0x0076AC30	std::vector<GameModePartyPicker::StageEntry>::resize(unsigned int)	src/ThirdParty_STL/0x0076AC30_std_vector_resize_unsignedint.cpp
 0x0076ACB0	std::vector<GameModePartyPicker::StageEntry>::push_back	src/ThirdParty_STL/0x0076ACB0_std_vector_push_back.cpp
 0x0076AD50	std::_Sort<CCWayPoint **,int,Pred>	src/ThirdParty_STL/0x0076AD50_std__Sort.cpp
-0x007974D0	std::vector<EquipmentSet>::operator[]	src/ThirdParty_STL/0x007974D0_std_vector_operator.cpp
 0x00797FF0	std::vector<EquipmentSet>::_Tidy	src/ThirdParty_STL/0x00797FF0_std_vector__Tidy.cpp
 0x007982F0	std::_Copy_opt<EquipmentSet*,EquipmentSet*>	src/ThirdParty_STL/0x007982F0_std__Copy_opt.cpp
 0x00798380	std::_Copy_backward_opt<EquipmentSet*,EquipmentSet*>	src/ThirdParty_STL/0x00798380_std__Copy_backward_opt.cpp
@@ -2180,7 +2176,6 @@ address	name	former_file
 0x007987C0	std::vector<EquipmentSet>::_Ufill	src/ThirdParty_STL/0x007987C0_std_vector__Ufill.cpp
 0x00798800	std::vector<EquipmentSet>::_Ucopy	src/ThirdParty_STL/0x00798800_std_vector__Ucopy.cpp
 0x00798AD0	std::vector<EquipmentSet>::resize	src/ThirdParty_STL/0x00798AD0_std_vector_resize.cpp
-0x00798BC0	std::vector<EquipmentSet>::vector	src/ThirdParty_STL/0x00798BC0_std_vector_vector.cpp
 0x00798C30	std::vector<EquipmentSet>::resize	src/ThirdParty_STL/0x00798C30_std_vector_resize.cpp
 0x0079DD60	std::vector<?>::reserve	src/ThirdParty_STL/0x0079DD60_std_vector_reserve.cpp
 0x007A2330	std::_Tree<?>::const_iterator::_Inc	src/ThirdParty_STL/0x007A2330_std__Tree_const_iterator__Inc.cpp
@@ -2190,7 +2185,6 @@ address	name	former_file
 0x007A81E0	std::vector<unsigned int>::insert	src/ThirdParty_STL/0x007A81E0_std_vector_insert.cpp
 0x007A8270	std::vector<unsigned int>::resize	src/ThirdParty_STL/0x007A8270_std_vector_resize.cpp
 0x007A8330	std::vector<unsigned int>::push_back	src/ThirdParty_STL/0x007A8330_std_vector_push_back.cpp
-0x007A9950	std::vector<unsigned int>::vector	src/ThirdParty_STL/0x007A9950_std_vector_vector.cpp
 0x007AEB20	std::vector<ECBase::ECDynArray<?>>::_Destroy	src/ThirdParty_STL/0x007AEB20_std__Destroy_range.cpp
 0x007AF160	std::fill<ECBase::ECDynArray *,ECBase::ECDynArray>	src/ThirdParty_STL/0x007AF160_std_fill.cpp
 0x007AF9F0	std::_Copy_opt<ECBase::ECDynArray<?>*,ECBase::ECDynArray<?>*>	src/ThirdParty_STL/0x007AF9F0_std__Copy_opt.cpp

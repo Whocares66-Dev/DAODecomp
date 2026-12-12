@@ -73,7 +73,7 @@ class AnimBase
     static WStringMap<TreeClipCache *> s_treesByName;                              // 0x00C4C21C
     AnimBase();                                                                    // 0x00A60B50
     static AnimBase *Create(int type);                                             // 0x00A61770
-    void SetBlendTreePriority(ECBase::ECString *treeName, int position);           // 0x00A60810
+    void SetBlendTreePriority(const ECBase::ECString *treeName, int position);     // 0x00A60810
     void MoveTreeBefore(ECBase::ECString *treeName, ECBase::ECString *beforeName); // 0x00A60980
     void SwapTreesIfOutOfOrder(ECBase::ECString *a,
                                ECBase::ECString *b); // 0x00A5E090

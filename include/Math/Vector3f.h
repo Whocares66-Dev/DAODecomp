@@ -10,7 +10,7 @@
 //   GeodesicSphere and others.
 // - Members built (0, 0, 0) inline are not evidence of this type: Vector4f(0,
 // 0, 0) gives the same bytes.
-// - The plain Vector3 is a separate 12-byte type (Math/Vector3Decl.h).
+// - The plain Vector3 is a separate 12-byte type (Math/Vector3.h).
 
 #include <xmmintrin.h>
 #include "Math/Vector3.h"

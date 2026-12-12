@@ -1,9 +1,10 @@
-void __cdecl operator delete(void *) throw();
 #pragma once
+
+#include <new>
 #include <vector>
 #include "dao_vc8_intrin.h"
-#include <Pathfinding/SearchEnvironment.h>
-#include <EC/ITimer.h>
+#include "Pathfinding/SearchEnvironment.h"
+#include "EC/ITimer.h"
 #include "ECBase/ECHashMap.h"
 namespace Pathfinding
 {

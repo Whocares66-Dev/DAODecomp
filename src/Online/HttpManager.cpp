@@ -63,7 +63,7 @@ int HttpManager::GetResponseStatusCode()
 {
     char buf[1024];
     int result = 0;
-    if (DirtySDK::ProtoHttpStatus(proto, 0x68747874, buf, 0x400) >= 0)
+    if (DirtySDK::ProtoHttpStatus(proto, 'htxt', buf, sizeof(buf)) >= 0)
     {
         ECBase::ECString text(buf);
         ECBase::ECString space;
@@ -76,8 +76,8 @@ int HttpManager::GetResponseStatusCode()
         if (idx >= 0)
         {
             ECBase::ECString sub;
-            sub = text.CheckedSubstring(space.length() + idx, (unsigned)-1);
-            result = ((&sub))->WideToLongSigned();
+            sub = text.CheckedSubstring(space.length() + idx, ECBase::ECString::npos);
+            result = sub.WideToLongSigned();
         }
     }
     return result;
@@ -215,7 +215,7 @@ void HttpManager::UpdateUpload()
         }
         DirtySDK::ProtoHttpUpdate(proto);
         char buf[0x400];
-        int status = DirtySDK::ProtoHttpStatus(proto, 0x696e666f, buf, 0x400);
+        int status = DirtySDK::ProtoHttpStatus(proto, 'info', buf, sizeof(buf));
         if ((status / 100) * 100 == 100)
         {
             ECBase::ECString hdr(buf);
@@ -235,12 +235,12 @@ void HttpManager::UpdateUpload()
                 ECBase::ECString::Format(&msg, L"%s: upload complete (%d bytes)", label.c_str(), sent);
                 LOG(msg);
                 int bytes = sent;
-                float fe = (float)elapsed;
-                ECBase::ECString::Format(&msg, L"pload time: %d bytes in %.2f seconds (%.3f k/sec)", bytes, fe / 1000.0,
-                                         (bytes * 1000.0) / (fe * 1024.0));
+                float elapsedMs = elapsed;
+                ECBase::ECString::Format(&msg, L"pload time: %d bytes in %.2f seconds (%.3f k/sec)", bytes,
+                                         elapsedMs / 1000.0, (bytes * 1000.0) / (elapsedMs * 1024.0));
                 LOG(msg);
-                memset(buf, 0, 0x400);
-                if (DirtySDK::ProtoHttpRecv(proto, buf, 1, 0x400) > 0)
+                memset(buf, 0, sizeof(buf));
+                if (DirtySDK::ProtoHttpRecv(proto, buf, 1, sizeof(buf)) > 0)
                 {
                     ECBase::ECString res(buf);
                     ECBase::ECString::Format(&msg, L"http result:\n%s", res.c_str());
@@ -342,7 +342,7 @@ void HttpManager::UpdateDownload()
         ECBase::ECString text;
         DirtySDK::ProtoHttpUpdate(proto);
         char recv[0x400];
-        int n = DirtySDK::ProtoHttpRecv(proto, recv, 1, 0x400);
+        int n = DirtySDK::ProtoHttpRecv(proto, recv, 1, sizeof(recv));
         while (n > 0)
         {
             char *dst;
@@ -369,19 +369,19 @@ void HttpManager::UpdateDownload()
             ECBase::ECString::Format(&text, L"%s: http response - length(%d)\n", label.c_str(), n);
             OnlineDebugOutput(0, text.ToNarrow().c_str());
             OnlineDebugOutput(0, recv);
-            n = DirtySDK::ProtoHttpRecv(proto, recv, 1, 0x400);
+            n = DirtySDK::ProtoHttpRecv(proto, recv, 1, sizeof(recv));
         }
         if (n < 0 && n != -3)
         {
-            int elapsed = (int)(GetTickCount() - tick);
+            int elapsed = GetTickCount() - tick;
             const wchar_t *labelText = label.c_str();
             ECBase::ECString::Format(&text, L"%s: download complete (%d bytes)", labelText, downloadedBytes);
             OnlineDebugOutput(0, text.ToNarrow().c_str());
             const wchar_t *labelText2 = label.c_str();
             int bytes = downloadedBytes;
-            float secs = (float)elapsed;
+            float elapsedMs = elapsed;
             ECBase::ECString::Format(&text, L"%s: download time: %d bytes in %.2f seconds (%.3f k/sec)", labelText2,
-                                     bytes, (double)secs / 1000.0, ((double)bytes * 1000.0) / ((double)secs * 1024.0));
+                                     bytes, elapsedMs / 1000.0, (bytes * 1000.0) / (elapsedMs * 1024.0));
             OnlineDebugOutput(0, text.ToNarrow().c_str());
             QueueResponse(downloadBuffer, downloadedBytes);
             downloadedBytes = 0;

@@ -66,7 +66,7 @@ class World
                     float radius); // 0x00648DA0
     void RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float *from, const float *to,
                           unsigned int mask); // 0x00648FC0
-    bool SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, const float *to, float radius,
+    bool SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, const Math::Vector4f *to, float radius,
                              unsigned int mask,
                              int mode); // 0x006490B0
     bool OverlapSphereNearest(RaycastHit *out, const Math::Vector4f *center, float radius,

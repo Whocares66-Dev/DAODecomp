@@ -1,9 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
+
 // GraphicsStructures::ObjectNodeLightProbe, 0x1A0 bytes (structs.csv): no
 // members of its own after ObjectNodeLight.
 #include "GraphicsStructures/ObjectNodeLight.h"

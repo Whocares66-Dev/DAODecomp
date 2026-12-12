@@ -11,11 +11,7 @@
 #include <vector>
 #include <string>
 
-namespace std
-{
-template __declspec(noinline) wistream &wistream::get(wchar_t &);
-
-} // namespace std
+template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &);
 
 // FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get
 

@@ -65,7 +65,6 @@ void GASLoadVarsProto::GlobalCtor(const GASFnCall &call)
 }
 
 // FUNCTION: 0x009BC470 GASPrototype<GASLoadVarsObject,GASEnvironment>::SetConstructor
-template bool GASPrototype<GASLoadVarsObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
 
 // FUNCTION: 0x009BC4E0 `GASLoadVarsProto::ToString'::`7'::MemberVisitor::MemberVisitor
 
@@ -234,7 +233,6 @@ GASLoadVarsObject::GASLoadVarsObject(GASEnvironment *penv)
 // FUNCTION: 0x009BCEE0 GASPrototype<GASLoadVarsObject,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x009BCFF0 GASPrototype<GASLoadVarsObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASLoadVarsObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009BD0D0
 GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)

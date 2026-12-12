@@ -2,8 +2,10 @@
 #include <xmmintrin.h>
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
-class Quaternion;
 #include "Multithreading/SynchSafePointer.h"
+
+class Quaternion;
+
 // The PHY file reader's builder interface: 78 slots, named by the address
 // library; the matched overrides in PHYToXMLBuilder (and PHYToBlueprintBuilder)
 // fix the signatures.

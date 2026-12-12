@@ -2,9 +2,7 @@
 
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "PCH/GraphicsPCH.h"
-#include "Graphics/RenderFX.h"
 #include "D3DDriver/D3DRenderFX.h"
-#include <d3d9.h>
 #include <d3dx9effect.h>
 
 // FUNCTION: 0x00873FB0 Graphics::RenderFX::~RenderFX

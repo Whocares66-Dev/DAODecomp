@@ -2,9 +2,6 @@
 #include "Math/Vector4f.h"
 
 #include <xmmintrin.h>
-#include <string.h>
-#include <math.h>
-#include <dao_x87.h>
 
 namespace Math
 {
@@ -36,7 +33,7 @@ class Matrix4x4f
                         float scale); // returns out (ICameraInternal::GetOrientation
                                       // tail-returns eax)
     static float *__cdecl OrthoOffCenterLH(float *out, float l, float r, float b, float t, float zn, float zf);
-    void SetRow(unsigned int row, float *v);
+    void SetRow(unsigned int row, const Vector4f &v);
     static Vector4f *__cdecl MultiplyVector4(Vector4f *out, const Matrix4x4f &matrix,
                                              const Vector4f &input); // 0x004D3730
     Matrix4x4f *Transpose(Matrix4x4f *out);

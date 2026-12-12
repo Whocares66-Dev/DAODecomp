@@ -272,7 +272,6 @@ void GFxDisplayList::VisitMembers(GASObjectInterface::MemberVisitor *pvisitor, U
 // FUNCTION: 0x009DB160 GFxDisplayList::DisplayEntry::DisplayEntry
 
 // FUNCTION: 0x009DB1A0 std::garray_base<GFxDisplayList::DisplayEntry>::remove
-template void GTL::garray_base<GFxDisplayList::DisplayEntry, GTL::garray<GFxDisplayList::DisplayEntry> >::remove(UPInt);
 
 // FUNCTION: 0x009DB200 std::garray_base<GFxDisplayList::DisplayEntry>::insert
 template __declspec(noinline) void GTL::garray_base<

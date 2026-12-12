@@ -37,13 +37,6 @@ typedef ECBase::ECHashMap<ECBase::ECString, FacialAnimation::FacialAnimationBlue
 unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 
 typedef FacialBlueprintMap::Base FacialAnimationBlueprintMap;
-typedef FacialAnimSetMap::Base FacialAnimationAnimSetMap;
-
-template __declspec(noinline) FacialAnimationAnimSetMap::iterator FacialAnimationAnimSetMap::_Mybase::lower_bound(
-    const ECBase::ECString &);
-
-template __declspec(noinline) FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::lower_bound(
-    const ECBase::ECString &);
 
 template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_type>::clear();
 
@@ -78,6 +71,8 @@ void __cdecl FacialAnimation::FacialAnimationManager::Free(void *p, unsigned int
     ::operator delete(p);
     s_allocatedBytes = s_allocatedBytes - size;
 }
+
+// FUNCTION: 0x0084C650 OC3Ent::Face::FxUseAllocator::operator delete
 
 // FaceFX's string members (header code of the SDK): this object emits them, and FaceFX.lib's objects call this
 // object's copies (FxString(const char *, unsigned) from FxSDK, FxRefString, the link functions ...).
@@ -201,6 +196,8 @@ OC3Ent::Face::FxString::FxString(const char *__restrict str, unsigned int len)
         }
     }
 }
+
+// FUNCTION: 0x0084C9F0 std::_Distance2<std::list<std::pair<ECBase::ECString const,OC3Ent::Face::FxAnimSet *> >::_Iterator<1>,unsigned int>
 
 // FUNCTION: 0x0084CA40
 OC3Ent::Face::FxString OC3Ent::Face::FxString::Substring(unsigned int pos, unsigned int count)
@@ -385,6 +382,8 @@ inline void FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition(unsi
     ignoreVoicePosition = flag;
 }
 
+// FUNCTION: 0x0084D380 FacialAnimation::FacialAnimationManager::`scalar deleting destructor'
+
 // From
 // src/Animation/0x0084D3A0_FacialAnimation_FacialAnimationManager_CreatePlayer.cpp
 // FUNCTION: 0x0084D3A0
@@ -401,6 +400,8 @@ FacialAnimation::FacialAnimationPlayer *FacialAnimation::FacialAnimationManager:
     players.push_back(player);
     return player;
 }
+
+// FUNCTION: 0x0084D460 ECBase::ECHashMap<ECBase::ECString,unsigned int>::Insert
 
 // From
 // src/Animation/0x0084D4F0_FacialAnimation_FacialAnimationBlueprint_FacialAnimationBlueprint.cpp
@@ -461,6 +462,8 @@ unsigned int FacialAnimation::FacialAnimationBlueprint::vf0C()
 {
     return boneIndices.size();
 }
+
+// FUNCTION: 0x0084D7C0 FacialAnimation::FacialAnimationBlueprint::`scalar deleting destructor'
 
 // From
 // src/Animation/0x0084D7E0_FacialAnimation_FacialAnimationManager_FacialAnimationManager.cpp

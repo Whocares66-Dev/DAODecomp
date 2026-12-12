@@ -6,13 +6,6 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxSoundObject.h"
 
-// Stage resolves the weak reference inline before reading the viewport.
-template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>()
-{
-    CheckProxy();
-    return GPtr<GFxMovieRoot>(pObject);
-}
-
 extern const GASNameFunction g_gasStageFunctionTable[];
 
 // Same code as GASSelectionProto::GlobalCtor; the exe keeps one copy (0x009BE430).
@@ -259,7 +252,6 @@ bool GASStageCtorFunction::SetMember(GASEnvironment *penv, const GASString &name
 // FUNCTION: 0x009BDEF0 GASPrototype<GASStageObject,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x009BDFE0 GASPrototype<GASStageObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASStageObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009BE070
 GASStageProto::GASStageProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)

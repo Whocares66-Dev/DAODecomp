@@ -1,5 +1,4 @@
 #pragma once
-namespace Graphics { class Texture; }
 // One movie of the engine's GUI movie set (Eclipse::IGraphicsInternal at +0xF4,
 // a DefaultSet<GuiMovieEntry>): 0x14 bytes. Constructors 0x0052A310 (default:
 // no movie, layer -1), 0x0052A400 (copy); destructor 0x00528F30.
@@ -7,6 +6,10 @@ namespace Graphics { class Texture; }
 #include "Multithreading/SynchSafePointer.h"
 
 class GFxMovieView;
+namespace Graphics
+{
+class Texture;
+}
 
 class GuiMovieEntry
 {

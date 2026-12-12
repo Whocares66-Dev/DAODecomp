@@ -5,6 +5,7 @@
 #include "Renderer/ThreadedGraphicsDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "ECBase/ECString.h"
+#include "Graphics/RenderTarget.h"
 #include "Graphics/Texture2D.h"
 #include <windows.h>
 #include "Renderer/GraphicsCommandRing.h"
@@ -14,13 +15,7 @@
 #include "CSCommandHandler.h"
 #include <string.h>
 #include "Resources.h"
-struct IDirect3DTexture9;
 #pragma function(memcpy)
-
-namespace Multithreading
-{
-
-}
 
 Eclipse::IGraphicsInternal *g_graphics;
 
@@ -354,10 +349,10 @@ int ::Renderer::ThreadedGraphicsDriver::GetMaxAnisotropy()
     GraphicsCommandRing *ring = new GraphicsCommandRing;
     if (ring != 0)
     {
-        ring->writeCursor = ring;
+        ring->writeCursor = ring->commandBuffer;
         ring->readCursor = ring->commandBuffer;
         ring->bufferEnd = ring->commandBuffer + sizeof(ring->commandBuffer) / sizeof(unsigned int);
-        ring->freeBytes = 0x600000;
+        ring->freeBytes = sizeof(ring->commandBuffer);
         ring->pendingCommands = 0;
     }
     else
@@ -404,7 +399,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyUmbraRenderer(::Renderer::IUmbra
 {
     if (commandRing != 0)
     {
-        ::operator delete(commandRing);
+        delete commandRing;
     }
     commandRing = 0;
 }
@@ -989,7 +984,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetRenderState(int state, unsigned int 
     }
     ring = commandRing;
     ring->PushInt(0xd);
-    unsigned int packed = (unsigned int)(unsigned char)state | ((unsigned int)(unsigned char)value << 8);
+    unsigned int packed = static_cast<unsigned char>(state) | (static_cast<unsigned char>(value) << 8);
     ring = commandRing;
     ring->PushInt(packed);
     InterlockedIncrement(&commandRing->pendingCommands);
@@ -1010,7 +1005,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetSamplerState(int sampler, int state,
     r = commandRing;
     r->PushInt(14);
     r = commandRing;
-    r->PushInt((unsigned char)sampler | ((unsigned int)(unsigned char)state << 8));
+    r->PushInt(static_cast<unsigned char>(sampler) | (static_cast<unsigned char>(state) << 8));
     r = commandRing;
     r->PushInt(value);
     InterlockedIncrement(&commandRing->pendingCommands);
@@ -1183,7 +1178,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetRenderTargetTexture(Graphics::Render
     ring = commandRing;
     ring->PushInt(b ? 1 : 0);
     InterlockedIncrement(&commandRing->pendingCommands);
-    *((unsigned int *)texture + 5) |= 0x100;
+    texture->flags |= 0x100;
 }
 
 // From src/Rendering/0x00A235C0_Renderer_ThreadedGraphicsDriver_vfunction68.cpp
@@ -1273,9 +1268,9 @@ skip:;
     ring = commandRing;
     ring->PushInt(count);
     ring = commandRing;
-    ring->PushInt((unsigned int)(vertex != false));
+    ring->PushInt(vertex ? 1 : 0);
     ring = commandRing;
-    ring->PushInt((unsigned int)(isFloat != false));
+    ring->PushInt(isFloat ? 1 : 0);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1352,7 +1347,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader
     ring = commandRing;
     ring->PushPtr(parameter);
     ring = commandRing;
-    ring->PushInt((unsigned int)(value != false));
+    ring->PushInt(value ? 1 : 0);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1361,7 +1356,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader
 // FUNCTION: 0x00A23A40
 void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, void *data, int size)
 {
-    SetShaderParameterData(shader, parameter, (const void *)data, size);
+    SetShaderParameterData(shader, parameter, static_cast<const void *>(data), size);
 }
 
 // From
@@ -1369,7 +1364,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader
 // FUNCTION: 0x00A23A50
 void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, const float *data, int count)
 {
-    ThreadedGraphicsDriver::SetShaderConstants(startRegister, (const void *)data, count, true, true);
+    SetShaderConstants(startRegister, data, count, true, true);
 }
 
 // From
@@ -1377,7 +1372,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat(int start
 // FUNCTION: 0x00A23A70
 void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsInt(int startRegister, int *data, int count)
 {
-    ThreadedGraphicsDriver::SetShaderConstants(startRegister, (const void *)data, count, true, false);
+    SetShaderConstants(startRegister, static_cast<const void *>(data), count, true, false);
 }
 
 // From
@@ -1385,7 +1380,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsInt(int startRe
 // FUNCTION: 0x00A23A90
 void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, const float *data, int count)
 {
-    ThreadedGraphicsDriver::SetShaderConstants(startRegister, (const void *)data, count, false, true);
+    SetShaderConstants(startRegister, data, count, false, true);
 }
 
 // From
@@ -1393,7 +1388,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsFloat(int startR
 // FUNCTION: 0x00A23AB0
 void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsInt(int startRegister, int *data, int count)
 {
-    ThreadedGraphicsDriver::SetShaderConstants(startRegister, (const void *)data, count, false, false);
+    SetShaderConstants(startRegister, static_cast<const void *>(data), count, false, false);
 }
 
 // From
@@ -1402,7 +1397,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsInt(int startReg
 void ::Renderer::ThreadedGraphicsDriver::SetShaderConstants(int startRegister, void *data, int count, bool vertex,
                                                             bool isFloat)
 {
-    SetShaderConstants(startRegister, (const void *)data, count, vertex, isFloat);
+    SetShaderConstants(startRegister, static_cast<const void *>(data), count, vertex, isFloat);
 }
 
 // From
@@ -1456,10 +1451,11 @@ void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(const unsigned short *red,
     }
     ring = commandRing;
     ring->PushInt(0x24);
-    char *buf = (char *)::operator new(0x600);
-    memcpy(buf, red, 512);
-    memcpy(buf + 0x200, red, 512);
-    memcpy(buf + 0x400, red, 512);
+    // The threaded path copies the red ramp into all three channels.
+    unsigned short *buf = static_cast<unsigned short *>(::operator new(3 * 256 * sizeof(unsigned short)));
+    memcpy(buf, red, 256 * sizeof(*buf));
+    memcpy(buf + 256, red, 256 * sizeof(*buf));
+    memcpy(buf + 512, red, 256 * sizeof(*buf));
     ring = commandRing;
     ring->PushPtr(buf);
     InterlockedIncrement(&commandRing->pendingCommands);

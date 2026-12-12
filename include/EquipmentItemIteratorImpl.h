@@ -1,9 +1,10 @@
 #pragma once
-class ItemContainer;
+
 #include "ItemLocationKey.h"
 #include "ItemIteratorImpl.h"
 #include "ItemIteratorHandle.h"
 #include "Equipment.h"
+
 class EquipmentItemIteratorImpl : public ItemIteratorImpl
 {
   public:

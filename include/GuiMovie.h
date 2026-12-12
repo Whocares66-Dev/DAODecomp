@@ -1,7 +1,4 @@
 #pragma once
-namespace Graphics { class Texture; }
-#include <stddef.h>
-#include "Input.h"
 // One open Scaleform movie of the GUI (ScaleformManager's movie set). No RTTI
 // and no virtual functions: the exe stores no vftable pointer at +0 (the
 // constructor 0x0051A040 starts with the name string).
@@ -20,6 +17,8 @@ namespace Graphics { class Texture; }
 //
 // Members, with the instruction that proves each offset and width (constructor
 // 0x0051A040 unless noted):
+#include <stddef.h>
+#include "Input.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
@@ -29,6 +28,10 @@ namespace Graphics { class Texture; }
 #include "gfx/GRefCount.h"
 #include "GFxMovieView.h" // GetMovieView's body copies a GPtr<GFxMovieView>
 
+namespace Graphics
+{
+class Texture;
+}
 namespace GUI
 {
 class ScaleformTokenObserver;
@@ -155,10 +158,7 @@ class GuiMovie
     // (SynchSafePointer<?>::SynchSafePointer, push 0) at 0x0051A113; released by
     // 0x00538F30 in the destructor; operator=(const SynchSafePointer&) 0x004F4710
     // stores the render target handle of BindRenderTargetImage at 0x0051A1DA;
-    // AddToRenderer passes its address to the renderer (0x005187B8). The pointee
-    // class is not shown by the exe (the library writes SynchSafePointer<?>);
-    // <int> is the spelling this project's other holders of the same handle use
-    // (GuiMovieEntry::safePtr, FBRenderTargetResource).
+    // AddToRenderer passes its address to the renderer (0x005187B8).
     Multithreading::SynchSafePointer<Graphics::Texture> renderTarget;      // +0x9C
     ECBase::ECDynArray<unsigned int> pendingTokenIds;        // +0xA4: IndexOf<unsigned int> 0x0063C4B0 at 0x00519AB1
                                                              // in QueueTokenValue

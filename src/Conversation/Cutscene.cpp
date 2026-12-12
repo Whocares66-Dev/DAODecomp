@@ -5714,7 +5714,7 @@ void EC::Cutscene::Actor::AddOverlayTree()
 }
 
 // FUNCTION: 0x007DD8D0
-void EC::Cutscene::Actor::AddAnimationTree(ECBase::ECString *animName)
+void EC::Cutscene::Actor::AddAnimationTree(const ECBase::ECString *animName)
 {
     if (model != 0)
     {
@@ -7294,7 +7294,7 @@ bool EC::Cutscene::Actor::Bind()
             CAppearance *applied = creature->appearance;
             unsigned activeType = applied->appearanceType;
             appearanceType = (unsigned short)activeType;
-            creature->GetAnimation()->SetBlendTreePriority((&player->blendtreeName), 0);
+            creature->GetAnimation()->SetBlendTreePriority(&player->blendtreeName, 0);
             if (appearanceType == 1000)
             {
                 AnimBase *animation = creature->GetAnimation();

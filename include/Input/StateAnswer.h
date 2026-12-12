@@ -11,11 +11,9 @@ class Input::StateAnswer
     void SetBool(bool value);
     void SetInt(int value);
     union {
-        struct
-        {
-            int value;
-            int tag;
-        };
-        int pad[2];
+        int value;
+        bool boolValue;
+        float floatValue;
     };
+    int tag;
 };

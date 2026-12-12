@@ -1,9 +1,6 @@
 #pragma once
-namespace Graphics { class Texture; }
 #include "Renderer/FrameBufferResource.h"
 #include "Renderer/IFBGenericSurfaceResource.h"
-#pragma auto_inline(off)
-
 #include "Multithreading/SynchSafePointer.h"
 #include "TexManager/TextureManager.h"
 
@@ -61,14 +58,6 @@ class FBRenderTargetResource : public IFBGenericSurfaceResource
     __forceinline ECBase::ECString &GetName()
     {
         return name;
-    }
-    __forceinline void AssignTarget(TexManager::TextureManager *tm, const ECBase::ECString &n, unsigned char fB,
-                                    unsigned char fA)
-    {
-        int mode = surfaceFormat;
-        int targetHeight = height;
-        int targetWidth = width;
-        textureHandle = tm->CreateRenderTarget((void *)&n, targetWidth, targetHeight, 1, mode, fB, fA, 0);
     }
 
     unsigned configurationFlags;

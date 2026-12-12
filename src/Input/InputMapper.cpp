@@ -2,24 +2,20 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "MapWithDescriptor.h"
-#include "InputWord.h"
+#include "InputMapper.h"
 #include "Input/DeviceStates.h"
-#include "MessageRegistry.h"
-#include "RawInputMessage.h"
 #include "InputModes.h"
+#include "MapWithDescriptor.h"
+#include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "RawInputMessage.h"
+
 InputMapper *g_inputMapper;
 
 // Out-of-line instances used by the executable.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
-
-namespace Messages
-{
-Message *__cdecl FromBindingText(const ECBase::ECString &text);
-
-}
 
 // From src/Input/0x0087B630_InputMapper_Entry_Entry.cpp
 // FUNCTION: 0x0087B630

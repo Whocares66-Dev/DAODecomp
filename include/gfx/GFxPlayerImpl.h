@@ -41,6 +41,8 @@ class GFxLoader;
 
 class GASIntervalTimer;
 class GFxASCSSFileLoader;
+class GFxLoadXMLTask;
+class GFxLoadCSSTask;
 
 class GFxIMECandidateListStyle;
 class GFxFontManagerStates;
@@ -270,7 +272,7 @@ class GFxLoadQueueEntryMT_LoadVars : public GFxLoadQueueEntryMT
 
 class GFxLoadQueueEntryMT_LoadXML : public GFxLoadQueueEntryMT
 {
-    GPtr<GRefCountBaseImpl> pTask;
+    GPtr<GFxLoadXMLTask> pTask;
     GPtr<GFxLoadStates> pLoadStates;
 
   public:
@@ -282,7 +284,7 @@ class GFxLoadQueueEntryMT_LoadXML : public GFxLoadQueueEntryMT
 
 class GFxLoadQueueEntryMT_LoadCSS : public GFxLoadQueueEntryMT
 {
-    GPtr<GRefCountBaseImpl> pTask;
+    GPtr<GFxLoadCSSTask> pTask;
     GPtr<GFxLoadStates> pLoadStates;
 
   public:

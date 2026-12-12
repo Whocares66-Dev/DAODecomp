@@ -1342,7 +1342,7 @@ inline SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartDa
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Set(const ECBase::ECString &value)
 {
-    if (*this->value != const_cast<ECBase::ECString *>(&value))
+    if (*this->value != &value)
     {
         *this->value = value;
         this->TailCallNotifyObservers(this);

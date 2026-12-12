@@ -164,7 +164,7 @@ bool ECBase::ECString::operator==(const wchar_t *text)
 }
 
 // FUNCTION: 0x004C0E50
-bool ECBase::ECString::operator!=(ECString *other)
+bool ECBase::ECString::operator!=(const ECString *other)
 {
     return compare(*other) != 0;
 }

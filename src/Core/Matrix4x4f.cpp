@@ -2,6 +2,9 @@
 #include "Math/Matrix4x4f.h"
 #include "Endian.h"
 #include "Math/Vector3f.h"
+#include <dao_x87.h>
+#include <math.h>
+#include <string.h>
 
 extern const float g_zeroMatrix4x4[16] = {};
 
@@ -131,13 +134,13 @@ float *__cdecl Math::Matrix4x4f::OrthoOffCenterLH(float *out, float l, float r, 
 }
 
 // FUNCTION: 0x004D36E0
-void Math::Matrix4x4f::SetRow(unsigned int row, float *v)
+void Math::Matrix4x4f::SetRow(unsigned int row, const Vector4f &v)
 {
     float *d = &this->Floats()[row * 4];
-    d[0] = v[0];
-    d[1] = v[1];
-    d[2] = v[2];
-    d[3] = v[3];
+    d[0] = v.x;
+    d[1] = v.y;
+    d[2] = v.z;
+    d[3] = v.w;
 }
 
 // FUNCTION: 0x004D3730

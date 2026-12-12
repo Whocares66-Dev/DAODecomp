@@ -3,12 +3,6 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GASTransformCtorFunction.h"
 
-template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>()
-{
-    CheckProxy();
-    return GPtr<GFxMovieRoot>(pObject);
-}
-
 // FUNCTION: 0x008CFEE0 GASTransformObject::GetObjectType
 
 // FUNCTION: 0x009C3870 GASTransformObject::SetTarget

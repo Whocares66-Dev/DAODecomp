@@ -19,7 +19,7 @@ extern CClientExoApp *g_clientExoApp;
 
 template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 
-template __declspec(noinline) void std::vector<void *>::push_back(void *const &value);
+template __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value);
 
 static __forceinline bool IterValid(const ItemIteratorHandle &it)
 {
@@ -240,10 +240,9 @@ ItemMove::ItemMove() : success(0), item(0), displaced(0), itemChanged(0), count(
 }
 
 // FUNCTION: 0x00761870
-void ItemLocation::AppendItemsTo(void *outVector)
+void ItemLocation::AppendItemsTo(ECBase::ECDynArray<CCItem *> *out)
 {
     unsigned int n = ItemLocation::GetItemCount();
-    ECBase::ECDynArray<void *> *out = (ECBase::ECDynArray<void *> *)outVector;
     out->ReserveIfAboveSize(n);
     {
         ItemIteratorHandle it(this);
@@ -251,7 +250,7 @@ void ItemLocation::AppendItemsTo(void *outVector)
         {
             if (IteratorCurrent(it))
             {
-                void *item = IteratorCurrent(it);
+                CCItem *item = IteratorCurrent(it);
                 out->push_back(item);
             }
             IteratorNext(it);

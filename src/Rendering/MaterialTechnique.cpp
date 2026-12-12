@@ -8,14 +8,9 @@
 #include "Graphics/MaterialLogicBlock.h"
 #include <stddef.h>
 
-namespace std
-{
-template __declspec(noinline) basic_string<wchar_t>::basic_string();
+template __declspec(noinline) std::basic_string<wchar_t>::basic_string();
 
-template <> basic_string<wchar_t>::~basic_string();
-
-} // namespace std
-
+template <> std::basic_string<wchar_t>::~basic_string();
 
 extern int g_graphicsDetailLevel;
 

@@ -1,4 +1,3 @@
-void __cdecl operator delete(void *) throw();
 #pragma once
 #include <windows.h>
 #include <xmmintrin.h>
@@ -13,8 +12,6 @@ void __cdecl operator delete(void *) throw();
 #include "EventProperties.h"
 
 #include "EclipsePrivate/CContent.h"
-namespace FMOD { class Event; }
-namespace FMOD { class EventParameter; }
 
 namespace EclipsePrivate
 {
@@ -54,7 +51,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
     virtual bool GetParameterInfoByIndex(int index, ParamInfo *out); // override slot 29, matched, 0x005BF7A0
     virtual bool SetParameterByIndex(int index, const void *param);  // override slot 30, matched, 0x005BF820
     virtual bool SetParameter(ECBase::ECString *name, float value,
-                              bool seek);      // override slot 31, matched, 0x005C3530
+                              bool seek);                  // override slot 31, matched, 0x005C3530
     virtual int GetParameterIndex(ECBase::ECString *name); // override slot 32, matched, 0x005C35B0
     virtual bool GetProperty(ECBase::ECString *name,
                              void *value);                          // override slot 33, matched, 0x005C1EB0
@@ -62,7 +59,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
     virtual void SetReverbPresetName(const ECBase::ECString &name); // override slot 35, matched, 0x005BEFE0
     virtual bool GetEventProperties(EventProperties *out,
                                     bool flag);                    // override slot 36, matched, 0x005BE8E0
-    virtual bool GetGroupName(ECBase::ECString *outName);                      // override slot 38, matched, 0x005BF890
+    virtual bool GetGroupName(ECBase::ECString *outName);          // override slot 38, matched, 0x005BF890
     virtual void GetCategoryName(ECBase::ECString &outName) const; // override slot 39, matched, 0x005BF0F0
     virtual bool ApplyVolumeAndPitch();                            // override slot 40, matched, 0x005C3D10
     virtual void SetSoundDefIndex(int index,
@@ -70,7 +67,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
     virtual void GetSoundDefIndex(int *index,
                                   ECBase::ECString &name); // override slot 42, matched, 0x005BEFC0
     virtual bool IsAmbientVO(ECBase::ECString *param);     // override slot 43, matched, 0x005C32D0
-    virtual FMOD::Event * GetEvent();                                // override slot 44, matched, 0x005BEFF0
+    virtual FMOD::Event *GetEvent();                       // override slot 44, matched, 0x005BEFF0
     virtual bool SetEventProperties(const EventProperties *a);
     CContent_FMOD();
     bool SetCallback(bool enable);

@@ -223,7 +223,6 @@ bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
     return false;
 }
 
-
 // FUNCTION: 0x006C2680
 bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
 {
@@ -467,41 +466,38 @@ void CameraRig::SetZoom(float value)
     zoom = value;
 }
 
+static inline void OrbitDisplacement(Math::Vector4f &delta, const Math::Vector4f &position,
+                                     const Math::Vector4f &centre)
+{
+    delta.v = _mm_sub_ps(position.v, centre.v);
+}
+
 // FUNCTION: 0x006C2C20
 bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
 {
     static float s_zoomEaseMaxSpeed = 2.0f;
-    static volatile float s_zoomEaseAcceleration = 20.0f;
-    Math::Vector4f targetSpherical;
-    Math::Vector4f position;
-    Math::Vector4f delta;
-    Math::Vector4f farOffset;
-    targetSpherical.x = record->farSpherical.x;
-    targetSpherical.z = record->farSpherical.z;
-    position.x = rawPosition.x;
-    position.y = rawPosition.y;
-    position.z = rawPosition.z;
+    static float s_zoomEaseAcceleration = 20.0f;
+    Math::Vector4f targetSpherical(record->farSpherical.x, 0.0f, record->farSpherical.z);
+    Math::Vector4f position(rawPosition.x, rawPosition.y, rawPosition.z);
     Math::Vector4f centre;
     GetBehaviourCentre(&centre, record);
-    delta.v = _mm_sub_ps(position.v, centre.v);
+    Math::Vector4f delta;
+    OrbitDisplacement(delta, position, centre);
     float yawVelocity = record->yawVelocity;
     float pitchVelocity = record->pitchVelocity;
     yawVelocity = (float)(yawRate * 60.0 - yawVelocity * 20.0) * dt + yawVelocity;
     pitchVelocity = (float)(pitchRate * 60.0 - pitchVelocity * 20.0) * dt + pitchVelocity;
-    float newMeasuredYaw;
-    float newMeasuredPitch;
     Vector3f spherical = Vector3::ToSpherical(&delta);
     spherical.y += yawVelocity * dt;
     targetSpherical.z += pitchVelocity * dt;
     targetSpherical.z = min(max(targetSpherical.z, pitchMin), pitchMax);
     record->yawVelocity = yawVelocity;
     record->pitchVelocity = pitchVelocity;
-    newMeasuredYaw = spherical.y;
+    float newMeasuredYaw = spherical.y;
     float newYaw = yaw + yawVelocity * dt;
-    newMeasuredPitch = spherical.z;
+    float newMeasuredPitch = spherical.z;
     measuredRadius = spherical.x;
-    const Math::Vector4f *offset =
-        Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z);
+    const Math::Vector4f *offset = Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z);
     __m128 origin = _mm_load_ps(&centre.x);
     __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
     float target = record->zoomTarget;
@@ -529,6 +525,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
         break;
     case 1: {
         Vector3 close = OrbitCloseOffset(record);
+        Math::Vector4f farOffset;
         OrbitFarOffset(&farOffset);
         float z = zoom;
         delta.x = close.x * z;
@@ -708,10 +705,10 @@ static inline float PullInLength(__m128 v, Math::Vector4f &t)
     return sqrtf(t.x * t.x + t.y * t.y + t.z * t.z);
 }
 
-static inline void ScaleYZ(float *dst, const float *src, float s)
+static inline void ScaleYZ(Math::Vector4f &dst, const Math::Vector4f &src, float s)
 {
-    dst[0] = src[0] * s;
-    dst[1] = s * src[1];
+    dst.y = src.y * s;
+    dst.z = s * src.z;
 }
 
 // From src/Camera/0x006C32C0_CameraRig_ApplyPullInHit.cpp
@@ -734,7 +731,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
     GetOrbitDirection(&direction);
 
     delta.x = direction.x * wantedDistance;
-    ScaleYZ(&delta.y, &direction.y, wantedDistance);
+    ScaleYZ(delta, direction, wantedDistance);
     delta.v = _mm_sub_ps(_mm_add_ps(delta.v, rawPosition.v), finalPosition.v);
     float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     if (distanceSquared > Math::EPSILON)
@@ -757,7 +754,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
 
         const float factor = pullIn;
         offset.x = factor * direction.x;
-        ScaleYZ(&offset.y, &direction.y, factor);
+        ScaleYZ(offset, direction, factor);
         offset.v = _mm_add_ps(offset.v, rawPosition.v);
         World *world = g_clientExoApp->world;
         if (world == 0 || world->IsRayClear(&offset.x, &centre.x, 0x1024, 0.0f))
@@ -798,12 +795,9 @@ void CameraRig::ReleasePullIn(float dt)
                 Math::Vector4f direction;
                 GetOrbitDirection(&direction);
                 Math::Vector4f candidate;
-                Math::Vector4f scaledDirection;
-                const Math::Vector4f *offset =
-                    static_cast<Math::Vector4f *>(Vector3::Scale3(&scaledDirection, &direction.x, nextPullIn));
-                _mm_store_ps(&candidate.x, _mm_add_ps(rawPosition.v, offset->v));
+                candidate.v = _mm_add_ps(rawPosition.v, Vector3::Scale3(&direction.x, nextPullIn).v);
                 World::RaycastHit hit;
-                if (w->SweepCapsuleNearest(&hit, &finalPosition, &candidate.x, 0.25f, 0x1024, 0))
+                if (w->SweepCapsuleNearest(&hit, &finalPosition, &candidate, 0.25f, 0x1024, 0))
                 {
                     pullInReleaseSpeed = 0.0f;
                     return;
@@ -835,7 +829,7 @@ void CameraRig::UpdatePullIn(float dt)
         if (w != 0)
         {
             World::RaycastHit hit;
-            bool hitSomething = w->SweepCapsuleNearest(&hit, &centre, &rawPosition.x, 0.25f, 0x1024, 0);
+            bool hitSomething = w->SweepCapsuleNearest(&hit, &centre, &rawPosition, 0.25f, 0x1024, 0);
             if (hitSomething)
             {
                 ApplyPullInHit(&hit.position, dt);

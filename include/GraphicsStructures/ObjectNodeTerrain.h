@@ -1,8 +1,5 @@
 #pragma once
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
+
 // GraphicsStructures::ObjectNodeTerrain: the terrain's render node, an
 // ObjectNode (0x180 bytes) with the IObjectNodeTerrain interface at +0x180
 // (Graphics::IRenderableNode, 0x2C). Size 0x470: the node blueprint's

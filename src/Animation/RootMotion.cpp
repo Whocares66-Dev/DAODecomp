@@ -39,10 +39,7 @@ void RootMotion::Start(AnimClip *clip, Math::Vector4f *pos, void *orientation, f
     position.v = pos->v;
     baseOrientation =
         Quaternion::FromYawPitchRoll(Quaternion::Yaw((Quaternion *)orientation), 0.0f, 0.0f);
-    currentOrientation.x = baseOrientation.x;
-    currentOrientation.y = baseOrientation.y;
-    currentOrientation.z = baseOrientation.z;
-    currentOrientation.w = baseOrientation.w;
+    currentOrientation = baseOrientation;
     playRate = rate;
     translationScale = 1.0f;
     yawScale = 1.0f;
@@ -54,10 +51,7 @@ void RootMotion::Init(const Math::Vector4f *src, const Vector3 *v)
 {
     position.v = src->v;
     baseOrientation = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*v), 0.0f, 0.0f);
-    currentOrientation.x = baseOrientation.x;
-    currentOrientation.y = baseOrientation.y;
-    currentOrientation.z = baseOrientation.z;
-    currentOrientation.w = baseOrientation.w;
+    currentOrientation = baseOrientation;
 }
 
 // From src/Animation/0x00A65CF0_RootMotion_Reset.cpp
@@ -97,19 +91,12 @@ void RootMotion::SetYawScale(float scale)
             float rollT = (float)((yawScale - 1.0) * Quaternion::Roll(local));
             Quaternion q = Quaternion::FromYawPitchRoll(yawT, pitchT, rollT);
             Quaternion m;
-            Math::Vector4f *p = (Math::Vector4f *)Quaternion::Multiply(&m, q, baseOrientation);
-            currentOrientation.x = p->x;
-            currentOrientation.y = p->y;
-            currentOrientation.z = p->z;
-            currentOrientation.w = p->w;
+            currentOrientation = *Quaternion::Multiply(&m, q, baseOrientation);
         }
     }
     else
     {
-        currentOrientation.x = baseOrientation.x;
-        currentOrientation.y = baseOrientation.y;
-        currentOrientation.z = baseOrientation.z;
-        currentOrientation.w = baseOrientation.w;
+        currentOrientation = baseOrientation;
     }
 }
 

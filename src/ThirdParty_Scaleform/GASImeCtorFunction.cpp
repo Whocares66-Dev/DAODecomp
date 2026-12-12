@@ -7,7 +7,6 @@
 #include "gfx/GFxSoundObject.h"
 #include "gfx/GFxAction.h"
 
-
 extern const GASNameFunction g_gasImeFunctionTable[];
 
 // FUNCTION: 0x009CAB10
@@ -101,7 +100,6 @@ void GASImeCtorFunction::getEnabled(const GASFnCall &fn)
 // FUNCTION: 0x009CAF70 GASPrototype<GASIme,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x009CB070 GASPrototype<GASIme,GASEnvironment>::~GASPrototype
-template GASPrototype<GASIme, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009CB120
 GASImeProto::GASImeProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)

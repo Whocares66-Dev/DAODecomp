@@ -33,7 +33,7 @@ struct GFxTextImageDesc : public GRefCountBase<GFxTextImageDesc>
     UInt ScreenWidth, ScreenHeight;
     MatrixType Matrix;
 
-    GFxTextImageDesc() throw();
+    GFxTextImageDesc();
 
     Float GetScreenWidth() const
     {
@@ -54,13 +54,9 @@ struct GFxTextImageDesc : public GRefCountBase<GFxTextImageDesc>
     }
 };
 
-#ifndef GFXTEXTIMAGEDESC_OUT_OF_LINE
-// The game's constructor is an out-of-line function (0x00920540); users inline
-// this body.
-__forceinline GFxTextImageDesc::GFxTextImageDesc() throw() : BaseLineX(0), BaseLineY(0), ScreenWidth(0), ScreenHeight(0)
+inline GFxTextImageDesc::GFxTextImageDesc() : BaseLineX(0), BaseLineY(0), ScreenWidth(0), ScreenHeight(0)
 {
 }
-#endif
 
 struct GFxLineBufferGeometry
 {

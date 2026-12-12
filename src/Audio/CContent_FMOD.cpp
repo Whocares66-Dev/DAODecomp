@@ -24,15 +24,6 @@
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include <vector>
 
-namespace EclipsePrivate
-{
-class CContent;
-}
-namespace FMOD
-{
-class Event;
-}
-
 extern FMOD::System *g_fmodSystem;
 
 FMOD::EventSystem *g_fmodEventSystem;
@@ -50,12 +41,6 @@ extern const unsigned int DAT_00AF0458;
 extern const float g_reverbDefaultFadeSeconds = 0.33f;
 
 extern ECBase::ECString g_emptyString;
-
-EclipsePrivate::ReverbChannelGroup *__cdecl GetReverbChannelGroup(unsigned int index);
-
-void __cdecl ReleaseAudioCategoryTable();
-
-bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float unused, float time);
 
 float DAT_00c32560 = std::numeric_limits<float>::infinity();
 
@@ -167,47 +152,9 @@ static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, co
 
 } // namespace EclipsePrivate
 
-static inline bool ShouldAppendNewline(ECBase::ECString *outText, unsigned lines)
-{
-    return outText->length() / 100 > lines;
-}
-
-static inline bool FmodSucceeded(int result)
-{
-    return result == FMOD_OK;
-}
-
-void __cdecl operator delete(void *) throw();
-
-FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKTYPE type, void *param1, void *param2,
-                                         void *userdata);
-
-bool GetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int *posMs);
-
-bool SetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int ms);
-
-bool __cdecl GetChannelGroupSoundLengthMs(FMOD::ChannelGroup *channelGroup, unsigned int *outLengthMs);
-
-void *__cdecl memset(void *dst, int value, unsigned int count);
-
-bool __cdecl FindReverbChannelGroupIndex(const ECBase::ECString &name, unsigned int *index);
-
-// From src/Audio/0x005BE2D0_FMODFileReadCallback.cpp
-extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
-
-// These VC8 instantiations are called out of line in the executable (the array
-// at +0x14C is an ECDynArray<void*>).
-template std::vector<void *>::vector(std::vector<void *>::size_type);
-
-extern template void std::vector<void *>::push_back(void *const &);
-
 inline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     path.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
-}
-
-static void LogMusicWarning(const ECBase::ECString &)
-{
 }
 
 namespace EclipsePrivate
@@ -275,7 +222,7 @@ FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned in
                 s->sem10.Release(1);
                 return FMOD_ERR_FILE_EOF;
             }
-            memcpy(buf, (char *)s->resource.Data() + s->pos, n);
+            memcpy(buf, static_cast<const char *>(s->resource.Data()) + s->pos, n);
         }
         s->pos += *read;
         if (*read < count)
@@ -291,7 +238,7 @@ FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned in
 // FUNCTION: 0x005BE390
 FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void *userdata)
 {
-    FMODFileHandle *h = (FMODFileHandle *)handle;
+    FMODFileHandle *h = static_cast<FMODFileHandle *>(handle);
     if (h == 0)
     {
         return FMOD_ERR_INVALID_PARAM;
@@ -322,11 +269,10 @@ FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void
 // FUNCTION: 0x005BE410
 EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
 {
-    int zero = 0;
-    g_fmodSystem = (FMOD::System *)zero;
-    g_fmodEventSystem = (FMOD::EventSystem *)zero;
-    categoryProject = (FMOD::EventProject *)zero;
-    unk9C = (char)zero != 0;
+    g_fmodSystem = 0;
+    g_fmodEventSystem = 0;
+    categoryProject = 0;
+    unk9C = false;
     speakerMode = -1;
 }
 
@@ -393,9 +339,8 @@ void *EclipsePrivate::CContentRenderer_FMOD::GetOutputHandle()
 }
 
 // FUNCTION: 0x005BE650
-bool EclipsePrivate::CContentRenderer_FMOD::StopEvent(FMOD::Event *eventArg)
+bool EclipsePrivate::CContentRenderer_FMOD::StopEvent(FMOD::Event *event)
 {
-    FMOD::Event *event = eventArg;
     if (event != 0)
     {
         if (GetCurrentThreadId() == s_initThreadId)
@@ -532,98 +477,100 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(EventProperties *out, boo
 {
     int i;
     int count = 0;
-    int result;
-    int lc;
+    FMOD_RESULT result;
     if (event != 0)
     {
         result = event->getNumProperties(&count);
-        if (result == 0)
+        if (result == FMOD_OK)
         {
             for (i = 0; i < count; ++i)
             {
                 switch (i)
                 {
-                case 0:
-                    event->getPropertyByIndex(0, &out->name, flag);
+                case FMOD_EVENTPROPERTY_NAME:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_NAME, &out->name, flag);
                     break;
-                case 1:
-                    event->getPropertyByIndex(1, &out->volume, flag);
+                case FMOD_EVENTPROPERTY_VOLUME:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_VOLUME, &out->volume, flag);
                     break;
                 default:
                     break;
-                case 3:
-                    event->getPropertyByIndex(3, &out->pitch, flag);
+                case FMOD_EVENTPROPERTY_PITCH:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_PITCH, &out->pitch, flag);
                     break;
-                case 0xb:
-                    event->getPropertyByIndex(0xb, &out->priority, flag);
+                case FMOD_EVENTPROPERTY_PRIORITY:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_PRIORITY, &out->priority, flag);
                     break;
-                case 0xc:
-                    event->getPropertyByIndex(0xc, &out->maxPlaybacks, false);
+                case FMOD_EVENTPROPERTY_MAX_PLAYBACKS:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_MAX_PLAYBACKS, &out->maxPlaybacks, false);
                     break;
-                case 0xe: {
-                    int la;
+                case FMOD_EVENTPROPERTY_MODE: {
+                    FMOD_MODE mode;
                     out->is3D = 0;
-                    event->getPropertyByIndex(0xe, &la, flag);
-                    if (la & 0x10)
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_MODE, &mode, flag);
+                    if (mode & FMOD_3D)
                     {
                         out->is3D = 1;
                     }
                     break;
                 }
-                case 0x10: {
-                    unsigned int lb;
+                case FMOD_EVENTPROPERTY_3D_ROLLOFF: {
+                    FMOD_MODE rolloff;
                     out->minDistance = -1.0f;
                     out->maxDistance = -1.0f;
-                    event->getPropertyByIndex(0x10, &lb, flag);
-                    if ((lb & 0x100000) != 0)
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_ROLLOFF, &rolloff, flag);
+                    if ((rolloff & FMOD_3D_LOGROLLOFF) != 0)
                     {
                         out->rolloff = 1;
                     }
                     else
                     {
-                        out->rolloff = ~(lb >> 0x14) & 2;
+                        out->rolloff = (rolloff & FMOD_3D_LINEARROLLOFF) ? 0 : 2;
                     }
-                    event->getPropertyByIndex(0x11, &out->minDistance, flag);
-                    event->getPropertyByIndex(0x12, &out->maxDistance, flag);
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_MINDISTANCE, &out->minDistance, flag);
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_MAXDISTANCE, &out->maxDistance, flag);
                     break;
                 }
-                case 0x13:
+                case FMOD_EVENTPROPERTY_3D_POSITION: {
+                    FMOD_MODE position;
                     out->headRelative = 0;
-                    event->getPropertyByIndex(0x13, &lc, flag);
-                    if (lc == 0x40000)
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_POSITION, &position, flag);
+                    if (position == FMOD_3D_HEADRELATIVE)
                     {
                         out->headRelative = 1;
                     }
                     break;
-                case 0x14:
-                    event->getPropertyByIndex(0x14, &out->coneInsideAngle, flag);
+                }
+                case FMOD_EVENTPROPERTY_3D_CONEINSIDEANGLE:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_CONEINSIDEANGLE, &out->coneInsideAngle, flag);
                     break;
-                case 0x15:
-                    event->getPropertyByIndex(0x15, &out->coneOutsideAngle, flag);
+                case FMOD_EVENTPROPERTY_3D_CONEOUTSIDEANGLE:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_CONEOUTSIDEANGLE, &out->coneOutsideAngle, flag);
                     break;
-                case 0x16:
-                    event->getPropertyByIndex(0x16, &out->coneOutsideVolume, flag);
+                case FMOD_EVENTPROPERTY_3D_CONEOUTSIDEVOLUME:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_CONEOUTSIDEVOLUME, &out->coneOutsideVolume, flag);
                     break;
-                case 0x19:
-                    event->getPropertyByIndex(0x19, &out->dopplerScale, flag);
+                case FMOD_EVENTPROPERTY_3D_PANLEVEL:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_PANLEVEL, &out->panLevel, flag);
                     break;
-                case 0x24:
-                    event->getPropertyByIndex(0x24, &out->fadeInMs, flag);
+                case FMOD_EVENTPROPERTY_FADEIN:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_FADEIN, &out->fadeInMs, flag);
                     break;
-                case 0x25:
-                    event->getPropertyByIndex(0x25, &out->fadeOutMs, flag);
+                case FMOD_EVENTPROPERTY_FADEOUT:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_FADEOUT, &out->fadeOutMs, flag);
                     break;
-                case 0x22:
-                    event->getPropertyByIndex(0x22, &out->reverbWetLevel, flag);
+                case FMOD_EVENTPROPERTY_REVERBWETLEVEL:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_REVERBWETLEVEL, &out->reverbWetLevel, flag);
                     break;
-                case 0x26:
-                    event->getPropertyByIndex(0x26, &out->reverbDryLevel, flag);
+                case FMOD_EVENTPROPERTY_REVERBDRYLEVEL:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_REVERBDRYLEVEL, &out->reverbDryLevel, flag);
                     break;
-                case 0x2b:
-                    event->getPropertyByIndex(0x2b, &out->positionRandomization, flag);
+                case FMOD_EVENTPROPERTY_3D_POSRANDOMIZATION:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_POSRANDOMIZATION, &out->positionRandomization,
+                                              flag);
                     break;
-                case 0x1b:
-                    event->getPropertyByIndex(0x1b, &out->panLevel, flag);
+                case FMOD_EVENTPROPERTY_SPEAKER_C:
+                    event->getPropertyByIndex(FMOD_EVENTPROPERTY_SPEAKER_C, &out->centerSpeakerVolume, flag);
                     break;
                 }
             }
@@ -635,85 +582,87 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(EventProperties *out, boo
 
 // From src/Audio/0x005BEC30_EclipsePrivate_CContent_FMOD_SetEventProperties.cpp
 // FUNCTION: 0x005BEC30
-bool EclipsePrivate::CContent_FMOD::SetEventProperties(const EventProperties *a)
+bool EclipsePrivate::CContent_FMOD::SetEventProperties(const EventProperties *properties)
 {
+    // FMOD Ex takes a mutable void* even for input property values.
+    EventProperties *a = const_cast<EventProperties *>(properties);
     int count = 0;
-    if (event != 0 && event->getNumProperties(&count) == 0)
+    if (event != 0 && event->getNumProperties(&count) == FMOD_OK)
     {
         for (int i = 0; i < count; ++i)
         {
             switch (i)
             {
-            case 1: {
+            case FMOD_EVENTPROPERTY_VOLUME: {
                 float tmp = -1.0f;
-                event->getPropertyByIndex(i, &tmp, 1);
+                event->getPropertyByIndex(i, &tmp, true);
                 if (tmp != a->volume)
-                    event->setPropertyByIndex(i, (void *)&a->volume, 1);
+                    event->setPropertyByIndex(i, &a->volume, true);
                 break;
             }
-            case 0x12: {
-                int flags;
-                event->getPropertyByIndex(0x10, &flags, 1);
+            case FMOD_EVENTPROPERTY_3D_MAXDISTANCE: {
+                FMOD_MODE flags;
+                event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_ROLLOFF, &flags, true);
                 float v = a->maxDistance;
-                if (flags & 0x4000000)
+                if (flags & FMOD_3D_CUSTOMROLLOFF)
                 {
                     float one = 1.0f;
-                    event->getPropertyByIndex(i, &one, 0);
+                    event->getPropertyByIndex(i, &one, false);
                     v = v / one;
                 }
-                event->setPropertyByIndex(i, &v, 1);
+                event->setPropertyByIndex(i, &v, true);
                 break;
             }
-            case 0x11: {
+            case FMOD_EVENTPROPERTY_3D_MINDISTANCE: {
                 float zero = 0.0f;
                 if (a->minDistance >= zero)
-                    event->setPropertyByIndex(i, (void *)&a->minDistance, 1);
+                    event->setPropertyByIndex(i, &a->minDistance, true);
                 break;
             }
-            case 3:
-                event->setPropertyByIndex(i, (void *)&a->pitch, 1);
+            case FMOD_EVENTPROPERTY_PITCH:
+                event->setPropertyByIndex(i, &a->pitch, true);
                 basePitch = a->pitch;
                 break;
-            case 0x24: {
+            case FMOD_EVENTPROPERTY_FADEIN: {
                 int v = 0;
-                event->getPropertyByIndex(i, &v, 1);
+                event->getPropertyByIndex(i, &v, true);
                 if (v != a->fadeInMs)
                 {
                     event->stop(1);
-                    event->setPropertyByIndex(i, (void *)&a->fadeInMs, 1);
+                    event->setPropertyByIndex(i, &a->fadeInMs, true);
                 }
                 break;
             }
-            case 0x25: {
+            case FMOD_EVENTPROPERTY_FADEOUT: {
                 int v = 0;
-                event->getPropertyByIndex(i, &v, 1);
+                event->getPropertyByIndex(i, &v, true);
                 if (v != a->fadeOutMs)
                 {
                     event->stop(1);
-                    event->setPropertyByIndex(i, (void *)&a->fadeOutMs, 1);
+                    event->setPropertyByIndex(i, &a->fadeOutMs, true);
                 }
                 break;
             }
-            case 0x14:
-                event->setPropertyByIndex(i, (void *)&a->coneInsideAngle, 1);
+            case FMOD_EVENTPROPERTY_3D_CONEINSIDEANGLE:
+                event->setPropertyByIndex(i, &a->coneInsideAngle, true);
                 break;
-            case 0x15:
-                event->setPropertyByIndex(i, (void *)&a->coneOutsideAngle, 1);
+            case FMOD_EVENTPROPERTY_3D_CONEOUTSIDEANGLE:
+                event->setPropertyByIndex(i, &a->coneOutsideAngle, true);
                 break;
-            case 0x16:
-                event->setPropertyByIndex(i, (void *)&a->coneOutsideVolume, 1);
+            case FMOD_EVENTPROPERTY_3D_CONEOUTSIDEVOLUME:
+                event->setPropertyByIndex(i, &a->coneOutsideVolume, true);
                 break;
-            case 0xb:
-                event->setPropertyByIndex(i, (void *)&a->priority, 1);
+            case FMOD_EVENTPROPERTY_PRIORITY:
+                event->setPropertyByIndex(i, &a->priority, true);
                 break;
-            case 0x19:
-                event->setPropertyByIndex(i, (void *)&a->dopplerScale, 1);
+            case FMOD_EVENTPROPERTY_3D_PANLEVEL:
+                event->setPropertyByIndex(i, &a->panLevel, true);
                 break;
-            case 0x13: {
-                int mode = 0x80000;
+            case FMOD_EVENTPROPERTY_3D_POSITION: {
+                FMOD_MODE mode = FMOD_3D_WORLDRELATIVE;
                 if (a->headRelative == 1)
-                    mode = 0x40000;
-                event->setPropertyByIndex(i, &mode, 1);
+                    mode = FMOD_3D_HEADRELATIVE;
+                event->setPropertyByIndex(i, &mode, true);
             }
             break;
             }
@@ -785,13 +734,13 @@ FMOD::Event *EclipsePrivate::CContent_FMOD::GetEvent()
 FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKTYPE type, void *param1, void *param2,
                                          void *userdata)
 {
-    EclipsePrivate::CContent_FMOD *content = (EclipsePrivate::CContent_FMOD *)userdata;
+    EclipsePrivate::CContent_FMOD *content = static_cast<EclipsePrivate::CContent_FMOD *>(userdata);
     if (content != 0 && type == FMOD_EVENT_CALLBACKTYPE_SOUNDDEF_SELECTINDEX)
     {
         int index = -1;
         ECBase::ECString name;
         content->GetSoundDefIndex(&index, name);
-        *(int *)param2 = index;
+        *static_cast<int *>(param2) = index;
     }
     return FMOD_OK;
 }
@@ -802,7 +751,7 @@ bool EclipsePrivate::CContent_FMOD::SetCallback(bool enable)
 {
     if (event != 0)
     {
-        int result;
+        FMOD_RESULT result;
         if (enable)
         {
             result = event->setCallback(FMODEventCallback, this);
@@ -811,7 +760,7 @@ bool EclipsePrivate::CContent_FMOD::SetCallback(bool enable)
         {
             result = event->setCallback(0, 0);
         }
-        if (result == 0)
+        if (result == FMOD_OK)
         {
             return true;
         }
@@ -1046,10 +995,9 @@ bool EclipsePrivate::CContent_FMOD::IsReady()
         FMOD_EVENT_STATE state;
         if (event->getState(&state) == FMOD_OK)
         {
-            unsigned char s = (unsigned char)state;
-            if (!(s & 6))
+            if (!(state & (FMOD_EVENT_STATE_LOADING | FMOD_EVENT_STATE_ERROR)))
             {
-                if (s & 1)
+                if (state & FMOD_EVENT_STATE_READY)
                     return true;
             }
         }
@@ -1133,8 +1081,8 @@ bool EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex(int index, ParamInfo
     if (event != 0)
     {
         FMOD::EventParameter *param = 0;
-        int r = event->getParameterByIndex(index, &param);
-        if (r == 0)
+        FMOD_RESULT r = event->getParameterByIndex(index, &param);
+        if (r == FMOD_OK)
         {
             param->getInfo(0, &out->name);
             param->getRange(&out->rangeMin, &out->rangeMax);
@@ -1155,12 +1103,12 @@ bool EclipsePrivate::CContent_FMOD::SetParameterByIndex(int index, const void *p
     if (event != 0)
     {
         FMOD::EventParameter *p = 0;
-        if (event->getParameterByIndex(index, &p) == 0)
+        if (event->getParameterByIndex(index, &p) == FMOD_OK)
         {
-            const float *rec = (const float *)param;
-            p->setSeekSpeed(rec[4]);
-            p->setVelocity(rec[5]);
-            p->setValue(rec[1]);
+            const ParamInfo *rec = static_cast<const ParamInfo *>(param);
+            p->setSeekSpeed(rec->seekSpeed);
+            p->setVelocity(rec->velocity);
+            p->setValue(rec->value);
             return true;
         }
     }
@@ -1247,8 +1195,7 @@ bool ReverbChannelGroup::CreateGroupAndDSP(const char *name, int id, ReverbChann
         if (!createDSP)
         {
             FMOD::ChannelGroup *master;
-            int r = g_fmodSystem->getMasterChannelGroup(&master);
-            if (r == 0)
+            if (g_fmodSystem->getMasterChannelGroup(&master) == FMOD_OK)
             {
                 group = master;
                 return true;
@@ -1256,17 +1203,13 @@ bool ReverbChannelGroup::CreateGroupAndDSP(const char *name, int id, ReverbChann
             return false;
         }
     }
-    int r = g_fmodSystem->createChannelGroup(name, &group);
-    if (r != 0)
+    if (g_fmodSystem->createChannelGroup(name, &group) != FMOD_OK)
         return false;
     if (createDSP)
     {
-        // createChannelGroup succeeded, so r is zero.
-        FMOD::DSP **pdsp = &dsp + r;
-        r = g_fmodSystem->createDSPByType(FMOD_DSP_TYPE_SFXREVERB, pdsp);
-        if (r != 0)
+        if (g_fmodSystem->createDSPByType(FMOD_DSP_TYPE_SFXREVERB, &dsp) != FMOD_OK)
             return false;
-        group->addDSP(dsp, (FMOD::DSPConnection **)r);
+        group->addDSP(dsp, 0);
         dsp->setBypass(true);
     }
     if (parent != 0)
@@ -1383,21 +1326,20 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::IsMusicEventPlaying(FMOD::Event *e
 {
     if (event == 0)
         return false;
-    int res = event->getState((unsigned *)&event);
-    if (res != 0)
+    FMOD_EVENT_STATE flags;
+    if (event->getState(&flags) != FMOD_OK)
         return false;
-    unsigned char flags = *(unsigned char *)&event;
     bool result = false;
-    if (needChannels != (res != 0))
+    if (needChannels)
     {
-        if (!(flags & 8))
+        if (!(flags & FMOD_EVENT_STATE_PLAYING))
             return false;
-        if (flags & 0x10)
+        if (flags & FMOD_EVENT_STATE_CHANNELSACTIVE)
             result = true;
     }
     else
     {
-        if (flags & 0x18)
+        if (flags & (FMOD_EVENT_STATE_PLAYING | FMOD_EVENT_STATE_CHANNELSACTIVE))
             result = true;
     }
     if (!result)
@@ -1557,14 +1499,14 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::HasTrackEnded()
         return false;
     if (currentEvent != 0)
     {
-        unsigned int state;
-        if (currentEvent->getState(&state) == 0 && (state & 0x10) != 0)
+        FMOD_EVENT_STATE state;
+        if (currentEvent->getState(&state) == FMOD_OK && (state & FMOD_EVENT_STATE_CHANNELSACTIVE) != 0)
             return false;
     }
     if (previousEvent != 0)
     {
-        unsigned int state;
-        if (previousEvent->getState(&state) == 0 && (state & 0x10) != 0)
+        FMOD_EVENT_STATE state;
+        if (previousEvent->getState(&state) == FMOD_OK && (state & FMOD_EVENT_STATE_CHANNELSACTIVE) != 0)
             return false;
     }
     return true;
@@ -1585,7 +1527,7 @@ FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
     FMODFileHandle *h = static_cast<FMODFileHandle *>(handle);
     if (h == 0)
     {
-        return (FMOD_RESULT)((int)h + FMOD_ERR_INVALID_PARAM);
+        return FMOD_ERR_INVALID_PARAM;
     }
     if (h->file != 0)
     {
@@ -1595,8 +1537,7 @@ FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
     {
         h->resource.Release();
     }
-    h->~FMODFileHandle();
-    ::operator delete(h);
+    delete h;
     return FMOD_OK;
 }
 
@@ -1614,28 +1555,28 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
     FMOD_EVENT_WAVEBANKINFO buffer[0x50];
     list.wavebankinfo = buffer;
     list.maxwavebanks = 0x50;
-    if (FmodSucceeded(g_fmodEventSystem->getInfo(&list)))
+    FMOD_RESULT result = g_fmodEventSystem->getInfo(&list);
+    if (result == FMOD_OK)
     {
         if (list.maxwavebanks > 0x50)
         {
             list.maxwavebanks = 0x50;
         }
-        int lines = 0;
+        unsigned lines = 0;
         int idx = 0;
         if (list.maxwavebanks > 0)
         {
-            int off = 0;
             do
             {
-                FMOD_EVENT_WAVEBANKINFO *e = (FMOD_EVENT_WAVEBANKINFO *)((char *)list.wavebankinfo + off);
+                FMOD_EVENT_WAVEBANKINFO *e = &list.wavebankinfo[idx];
                 if (!streamsOnly)
                 {
                     int kb = (e->samplememory + e->streammemory) >> 10;
                     if (kb > 0)
                     {
-                        ECBase::ECString::Format(&line, L"'%hs.fsb' mem=%dKB, ", e, kb);
+                        ECBase::ECString::Format(&line, L"'%hs.fsb' mem=%dKB, ", e->name, kb);
                         outText->append(line);
-                        if (ShouldAppendNewline(outText, lines))
+                        if (outText->length() / 100 > lines)
                         {
                             outText->append(L"\n");
                             ++lines;
@@ -1644,7 +1585,6 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
                 }
                 total += e->streamsinuse;
                 idx++;
-                off += sizeof(FMOD_EVENT_WAVEBANKINFO);
             } while (idx < list.maxwavebanks);
         }
         outText->append("\nActive streams = ");
@@ -1667,14 +1607,15 @@ bool EclipsePrivate::CContent_FMOD::IsPlaying(bool needChannels)
 {
     if (HasEvent(false))
     {
-        unsigned int state;
-        if (event->getState(&state) == 0 && (state & 4) == 0 && (state & 8) != 0)
+        FMOD_EVENT_STATE state;
+        if (event->getState(&state) == FMOD_OK && (state & FMOD_EVENT_STATE_ERROR) == 0 &&
+            (state & FMOD_EVENT_STATE_PLAYING) != 0)
         {
             if (!needChannels)
             {
                 return true;
             }
-            if ((state & 0x10) != 0)
+            if ((state & FMOD_EVENT_STATE_CHANNELSACTIVE) != 0)
             {
                 return true;
             }
@@ -1776,15 +1717,14 @@ bool EclipsePrivate::CContent_FMOD::SetCustomRolloffMaxDistance(float maxDistanc
 {
     if (HasEvent(false))
     {
-        unsigned int flags;
-        event->getPropertyByIndex(0x10, &flags, 1);
-        if ((flags & 0x4000000) != 0)
+        FMOD_MODE flags;
+        event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_ROLLOFF, &flags, true);
+        if ((flags & FMOD_3D_CUSTOMROLLOFF) != 0)
         {
             float scale = 1.0f;
-            event->getPropertyByIndex(0x12, &scale, 0);
+            event->getPropertyByIndex(FMOD_EVENTPROPERTY_3D_MAXDISTANCE, &scale, false);
             maxDistance = maxDistance / scale;
-            int r = event->setPropertyByIndex(0x12, &maxDistance, 1);
-            return r == 0;
+            return event->setPropertyByIndex(FMOD_EVENTPROPERTY_3D_MAXDISTANCE, &maxDistance, true) == FMOD_OK;
         }
     }
     return false;
@@ -1798,8 +1738,7 @@ bool EclipsePrivate::CContent_FMOD::Pause()
     {
         return false;
     }
-    int result = event->setPaused(1);
-    return result == 0;
+    return event->setPaused(true) == FMOD_OK;
 }
 
 // From src/Audio/0x005C0850_EclipsePrivate_CContent_FMOD_Resume.cpp
@@ -1808,8 +1747,7 @@ bool EclipsePrivate::CContent_FMOD::Resume()
 {
     if (!HasEvent(false))
         return false;
-    int result = (event)->setPaused(0);
-    return result == 0;
+    return event->setPaused(false) == FMOD_OK;
 }
 
 // From src/Audio/0x005C0880_EclipsePrivate_CContent_FMOD_Set3DPosition.cpp
@@ -1846,7 +1784,7 @@ void EclipsePrivate::CContent_FMOD::Set3DPanLevel(float level)
     panLevel = level;
     if (HasEvent(true))
     {
-        event->setPropertyByIndex(0x19, &level, true);
+        event->setPropertyByIndex(FMOD_EVENTPROPERTY_3D_PANLEVEL, &level, true);
     }
 }
 
@@ -2121,8 +2059,8 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out
         FMOD::ChannelGroup *grp;
         if (currentEvent->getChannelGroup(&grp) == 0)
             GetChannelGroupPositionMs(grp, &pos);
-        unsigned int st;
-        if (currentEvent->getState(&st) == 0 && (st & 0x40))
+        FMOD_EVENT_STATE st;
+        if (currentEvent->getState(&st) == FMOD_OK && (st & FMOD_EVENT_STATE_STARVING))
             starving = true;
     }
     if (starving)
@@ -2326,13 +2264,13 @@ bool EclipsePrivate::CContent_FMOD::GetLengthMs(unsigned long long *out, bool fl
     }
     if (flag)
     {
-        event->setPaused(1);
+        event->setPaused(true);
         if (event->start() == 0)
         {
             g_fmodSystem->update();
             bool ok = GetChannelGroupSoundLengthMs(channelGroup, &lengthMs);
             event->stop(1);
-            event->setPaused(0);
+            event->setPaused(false);
             GetEventFromSystem(false);
             if (ok)
             {
@@ -2364,8 +2302,8 @@ bool EclipsePrivate::CContent_FMOD::GetProperty(ECBase::ECString *name, void *va
     if (event != 0)
     {
         ECBase::PoolCharString tmp = name->ToNarrow();
-        int r = ((FMOD::Event *)((void *)event))->getProperty(tmp.c_str(), value, 1);
-        if (r == 0)
+        FMOD_RESULT r = event->getProperty(tmp.c_str(), value, true);
+        if (r == FMOD_OK)
             return true;
         return false;
     }
@@ -2496,7 +2434,7 @@ bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBa
         fadeRemaining = 1.0f;
         p.Instance = m - 1;
         props24 = p;
-        int result;
+        FMOD_RESULT result;
         if (fadeGate == 0.0f)
         {
             propsA0 = p;
@@ -2506,9 +2444,9 @@ bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBa
         else
         {
             propsA0 = props11C;
-            result = 0;
+            result = FMOD_OK;
         }
-        return result == 0;
+        return result == FMOD_OK;
     }
     return false;
 }
@@ -2585,11 +2523,11 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::LoadTheme()
         if (themeGroup->getEvent("main", FMOD_EVENT_NONBLOCKING, &mainEvent) == FMOD_OK)
         {
             float val = -60.0f;
-            mainEvent->setPropertyByIndex(0x22, &val, true);
-            mainEvent->getPropertyByIndex(3, &musicPitch, false);
-            mainEvent->getPropertyByIndex(0x24, &mainFadeInMs, true);
+            mainEvent->setPropertyByIndex(FMOD_EVENTPROPERTY_REVERBWETLEVEL, &val, true);
+            mainEvent->getPropertyByIndex(FMOD_EVENTPROPERTY_PITCH, &musicPitch, false);
+            mainEvent->getPropertyByIndex(FMOD_EVENTPROPERTY_FADEIN, &mainFadeInMs, true);
             int zero = 0;
-            mainEvent->setPropertyByIndex(0x24, &zero, true);
+            mainEvent->setPropertyByIndex(FMOD_EVENTPROPERTY_FADEIN, &zero, true);
         }
     }
 
@@ -2598,10 +2536,10 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::LoadTheme()
         if (themeGroup->getEvent("combat", FMOD_EVENT_NONBLOCKING, &combatEvent) == FMOD_OK)
         {
             float val = -60.0f;
-            combatEvent->setPropertyByIndex(0x22, &val, true);
-            combatEvent->getPropertyByIndex(0x24, &combatFadeInMs, true);
+            combatEvent->setPropertyByIndex(FMOD_EVENTPROPERTY_REVERBWETLEVEL, &val, true);
+            combatEvent->getPropertyByIndex(FMOD_EVENTPROPERTY_FADEIN, &combatFadeInMs, true);
             int zero = 0;
-            combatEvent->setPropertyByIndex(0x24, &zero, true);
+            combatEvent->setPropertyByIndex(FMOD_EVENTPROPERTY_FADEIN, &zero, true);
         }
     }
 
@@ -2651,7 +2589,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SwitchTrack(ECBase::ECString *name
             if (themeGroup->getEvent("death", FMOD_EVENT_NONBLOCKING, &deathEvent) != FMOD_OK)
                 return false;
             float val = -60.0f;
-            deathEvent->setPropertyByIndex(0x22, &val, true);
+            deathEvent->setPropertyByIndex(FMOD_EVENTPROPERTY_REVERBWETLEVEL, &val, true);
             SetMusicStateParameter(deathEvent, musicStateValue);
         }
         flag = true;
@@ -2683,7 +2621,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SwitchTrack(ECBase::ECString *name
         if (themeGroup != 0 && themeGroup->getEvent(narrowStr, FMOD_EVENT_NONBLOCKING, &ev) == FMOD_OK)
         {
             float val = -60.0f;
-            ev->setPropertyByIndex(0x22, &val, true);
+            ev->setPropertyByIndex(FMOD_EVENTPROPERTY_REVERBWETLEVEL, &val, true);
             SetMusicStateParameter(ev, musicStateValue);
             previousEvent = currentEvent;
             currentEvent = ev;
@@ -2727,7 +2665,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SwitchTrack(ECBase::ECString *name
         if (stingerEvent != 0)
         {
             float val = -60.0f;
-            stingerEvent->setPropertyByIndex(0x22, &val, true);
+            stingerEvent->setPropertyByIndex(FMOD_EVENTPROPERTY_REVERBWETLEVEL, &val, true);
             stingerEvent->setPaused(true);
             stingerEvent->start();
             SetEventReverbInstance(stingerEvent, -1);
@@ -2812,6 +2750,7 @@ bool EclipsePrivate::CContent_FMOD::IsAmbientVO(ECBase::ECString *param)
 bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, bool flag, unsigned char b)
 {
     FMOD::EventCategory *cat;
+    int fadeOutMs;
     if (g_fmodEventSystem != 0 && g_fmodUp)
     {
         soundDefIndex = -1;
@@ -2826,25 +2765,25 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, bool
         }
         {
             useEventCallback = b;
-            name = 0;
-            int r = event->getPropertyByIndex(0x25, &name, 0);
-            if (!r && (int)name < 0x22)
+            fadeOutMs = 0;
+            FMOD_RESULT r = event->getPropertyByIndex(FMOD_EVENTPROPERTY_FADEOUT, &fadeOutMs, false);
+            if (r == FMOD_OK && fadeOutMs < 34)
             {
-                name = (const ECBase::ECString *)0x22;
-                event->setPropertyByIndex(0x25, &name, 0);
+                fadeOutMs = 34;
+                event->setPropertyByIndex(FMOD_EVENTPROPERTY_FADEOUT, &fadeOutMs, false);
             }
-            event->getPropertyByIndex(3, &basePitch, 0);
+            event->getPropertyByIndex(FMOD_EVENTPROPERTY_PITCH, &basePitch, false);
             r = event->getCategory(&cat);
-            if (!r)
+            if (r == FMOD_OK)
             {
                 char *label;
                 r = cat->getInfo(0, &label);
-                if (!r)
+                if (r == FMOD_OK)
                 {
                     categoryName = label;
                 }
             }
-            return r == 0 ? 1 : 0;
+            return r == FMOD_OK;
         }
     }
 done:
@@ -3089,13 +3028,13 @@ bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
         event->setVolume(a);
     }
     pitch = 0.0f;
-    int res = event->getPitch(&pitch, FMOD_EVENT_PITCHUNITS_RAW);
+    FMOD_RESULT res = event->getPitch(&pitch, FMOD_EVENT_PITCHUNITS_RAW);
     if (pitch != basePitch + c + pitchOffset)
     {
         float newPitch = basePitch + c + pitchOffset;
         res = event->setPitch(newPitch, FMOD_EVENT_PITCHUNITS_RAW);
     }
-    return res == 0;
+    return res == FMOD_OK;
 }
 
 // From
@@ -3308,9 +3247,9 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGro
     {
         if ((group)->getChannel(i, &channel) == 0 && channel != 0)
         {
-            int r = (channel)->getCurrentSound(&sound);
+            FMOD_RESULT r = channel->getCurrentSound(&sound);
             numSyncPoints = 0;
-            if (r != 0)
+            if (r != FMOD_OK)
                 return false;
             if ((sound)->getNumSyncPoints(&numSyncPoints) != 0)
                 return false;
@@ -3415,7 +3354,8 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
         if (currentEvent != 0)
         {
             currentEvent->start();
-            LogMusicWarning(L"Music failed to start");
+            // GOG constructs and discards the diagnostic string here.
+            ECBase::ECString(L"Music failed to start");
         }
         waitTimer = 0.0f;
         playState = 4;
@@ -3822,31 +3762,6 @@ void EclipsePrivate::CContentRenderer::Update(float)
 {
 }
 
-void *F_CALLBACK FMODMemoryReallocCallback(void *ptr, unsigned int size, FMOD_MEMORY_TYPE type);
-
-void F_CALLBACK FMODMemoryFreeCallback(void *ptr, FMOD_MEMORY_TYPE type);
-
-FMOD_RESULT F_CALLBACK FMODFileOpenCallback(const char *name, int unicode, unsigned int *filesize, void **handle,
-                                            void **userdata);
-
-FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userdata);
-
-FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buffer, unsigned int sizebytes, unsigned int *bytesread,
-                                            void *userdata);
-
-FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void *userdata);
-
-extern FMOD::System *g_fmodSystem;
-
-namespace EclipsePrivate
-{
-class ReverbChannelGroup;
-
-}
-
-EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBase::ECString &, int,
-                                                                     EclipsePrivate::ReverbChannelGroup *, bool);
-
 #define LOG(line, message)                                                                                             \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", line, 0x15, message)
@@ -3856,7 +3771,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(SoundSettings *settings, bool f
 {
     void *output = extra;
     FMOD_Memory_Initialize(0, 0, FMODMemoryAllocCallback, FMODMemoryReallocCallback, FMODMemoryFreeCallback,
-                           (FMOD_MEMORY_TYPE)0x100000);
+                           FMOD_MEMORY_XBOX360_PHYSICAL);
     FMOD::EventSystem_Create(&g_fmodEventSystem);
     if (!g_fmodEventSystem)
     {

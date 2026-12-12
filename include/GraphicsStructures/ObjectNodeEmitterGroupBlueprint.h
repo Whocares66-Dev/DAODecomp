@@ -1,9 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
+
 // GraphicsStructures::ObjectNodeEmitterGroupBlueprint: an ObjectNodeBlueprint
 // (0x130) plus one wide string. Size 0x150: ReadEmitterGroupBlueprint's
 // operator new takes 0x150 (push 0x150 at 0x005910B5) before the constructor

@@ -123,8 +123,6 @@ bool GASColorTransformObject::SetMember(GASEnvironment *env, const GASString &na
 }
 
 // FUNCTION: 0x009C82E0 GASPrototype<GASColorTransformObject,GASEnvironment>::SetConstructor
-template bool GASPrototype<GASColorTransformObject, GASEnvironment>::SetConstructor(GASStringContext *,
-                                                                                    const GASValue &);
 
 // FUNCTION: 0x009C8350 GFxObject_GetColorTransformProperties
 void GFxObject_GetColorTransformProperties(GASEnvironment *env, GASObject *object,
@@ -240,8 +238,6 @@ GASColorTransformObject::GASColorTransformObject(GASEnvironment *env)
 }
 
 // FUNCTION: 0x009C8A60 GASPrototype<GASColorTransformObject,GASEnvironment>::GASPrototype
-template GASPrototype<GASColorTransformObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
-                                                                             const GASFunctionRef &);
 
 // FUNCTION: 0x009C8B70 GASPrototype<GASColorTransformObject,GASEnvironment>::GetMemberRaw
 
@@ -253,7 +249,6 @@ const GASNameFunction GASColorTransformProto::FunctionTable[] = {
     {"concat", &GASColorTransformProto::Concat}, {"toString", &GASColorTransformProto::ToString}, {0, 0}};
 
 // FUNCTION: 0x009C8F10 GASPrototype<GASColorTransformObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASColorTransformObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009C8FF0
 GASColorTransformProto::GASColorTransformProto(GASStringContext *psc, GASObject *prototype,

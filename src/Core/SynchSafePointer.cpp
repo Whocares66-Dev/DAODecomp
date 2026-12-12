@@ -12,15 +12,6 @@
 #include "Multithreading/SynchSafePointerBodies.h"
 #include "Multithreading/SynchSafePointerAssign.h"
 
-namespace Multithreading
-{
-template <> SynchSafePointer<void>::SynchSafePointer(void *object);
-template <> void SynchSafePointer<void>::CopyFrom(const SynchSafePointer &other);
-template <> SynchSafePointer<void>::~SynchSafePointer();
-template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(void *object);
-template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(const SynchSafePointer &other);
-} // namespace Multithreading
-
 // Targets with the vbptr at +4 use the Remove and const AddHolder entry points.
 // CopyFrom (0x004F71A0) and Release (0x00538F30) for Morph are specialized in MorphCopyFrom.cpp / MorphRelease.cpp.
 template <>
@@ -277,106 +268,6 @@ template void SynchSafePointer<GraphicsStructures::Mesh>::MakeStrong();
 
 template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeWeak();
 template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeStrong();
-
-// Type-erased holders (SynchSafePointer<void>, SynchSafePointer<::ObjectNode>)
-// point to targets in the +0x04 vbptr family (Texture, Morph, AnimationTree, ObjectBlueprint, etc.),
-// all of which resolve their virtual SynchSafePointerListBase identically to Graphics::Texture.
-static inline Graphics::Texture *AsErasedTarget(void *object)
-{
-    return static_cast<Graphics::Texture *>(object);
-}
-
-static inline const Graphics::Texture *AsConstErasedTarget(const void *object)
-{
-    return static_cast<const Graphics::Texture *>(object);
-}
-
-template <class T> static inline void ErasedCtor(SynchSafePointer<T> *holder, T *object)
-{
-    holder->target = object;
-    holder->weak = false;
-    if (holder->target != 0)
-        AsConstErasedTarget(holder->target)->AddHolder(holder, false);
-}
-
-template <class T> static inline void ErasedCopyFrom(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
-{
-    if (holder != &other)
-    {
-        holder->target = other.target;
-        holder->weak = other.weak;
-        if (holder->target != 0)
-            AsConstErasedTarget(holder->target)->AddHolder(holder, holder->weak);
-    }
-}
-
-template <class T> static inline void ErasedRelease(SynchSafePointer<T> *holder)
-{
-    T *t = holder->target;
-    if (t != 0)
-        AsErasedTarget(t)->Remove(holder, holder->weak);
-    holder->target = 0;
-}
-
-template <class T> static inline void ErasedMakeWeak(SynchSafePointer<T> *holder)
-{
-    if (!holder->weak)
-    {
-        holder->weak = true;
-        if (holder->target != 0)
-            AsErasedTarget(holder->target)->ReleaseStrong();
-    }
-}
-
-template <class T> static inline SynchSafePointer<T> &ErasedAssignPtr(SynchSafePointer<T> *holder, T *object)
-{
-    if (holder->target != object)
-    {
-        if (holder->target != 0)
-            AsErasedTarget(holder->target)->Remove(holder, holder->weak);
-        holder->target = object;
-        holder->weak = false;
-        if (object != 0)
-            AsConstErasedTarget(object)->AddHolder(holder, false);
-    }
-    return *holder;
-}
-
-template <class T>
-static inline SynchSafePointer<T> &ErasedAssignRef(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
-{
-    if (holder->target != other.target)
-    {
-        if (holder->target != 0)
-            AsErasedTarget(holder->target)->Remove(holder, holder->weak);
-        holder->target = other.target;
-        holder->weak = other.weak;
-        if (holder->target != 0)
-            AsConstErasedTarget(holder->target)->AddHolder(holder, holder->weak);
-    }
-    return *holder;
-}
-
-template <> SynchSafePointer<void>::SynchSafePointer(void *object)
-{
-    ErasedCtor(this, object);
-}
-template <> void SynchSafePointer<void>::CopyFrom(const SynchSafePointer &other)
-{
-    ErasedCopyFrom(this, other);
-}
-template <> SynchSafePointer<void>::~SynchSafePointer()
-{
-    ErasedRelease(this);
-}
-template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(void *object)
-{
-    return ErasedAssignPtr(this, object);
-}
-template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(const SynchSafePointer &other)
-{
-    return ErasedAssignRef(this, other);
-}
 
 template <class T> bool SynchSafePointer<T>::operator==(const SynchSafePointer &other) const
 {

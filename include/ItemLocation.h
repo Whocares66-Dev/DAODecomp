@@ -89,7 +89,7 @@ class ItemLocation
     CCItem *FindByTag(const ECBase::ECString &tag);                 // 0x007613A0
     void MakeAllItemsDroppable(int unused);                         // 0x007614B0
     int CountByTag(const ECBase::ECString &tag);                    // 0x007615F0
-    void AppendItemsTo(void *outVector);                            // 0x00761870
+    void AppendItemsTo(ECBase::ECDynArray<CCItem *> *out);          // 0x00761870
     void DestroyAllItems();                                         // 0x00761720
     ItemMove AddItemFindingPlace(CCItem *item);                     // 0x00761940
     void LoadItemsFromTemplate(CResGFF *gff, unsigned int *structHandle); // 0x00761EC0

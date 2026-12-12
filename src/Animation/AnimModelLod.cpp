@@ -13,9 +13,6 @@ extern const unsigned int DAT_00AF0468;
 
 template __declspec(noinline) bool std::vector<Resources>::empty() const;
 
-template __declspec(noinline) void std::vector<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::push_back(
-    const Multithreading::SynchSafePointer<Graphics::MaterialObject> &value);
-
 extern ECBase::ECString g_emptyString;
 
 void _invalid_parameter_noinfo();

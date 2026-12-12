@@ -7832,6 +7832,8 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo
 }
 } // namespace SmartData
 
+// FUNCTION: 0x006AF230 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::~ECDynArray
+
 // FUNCTION: 0x006AF390 ChunkPool<ChunkRecord8>::ReleaseAll
 
 // FUNCTION: 0x006AF430
@@ -8084,6 +8086,8 @@ bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage &m)
     return true;
 }
 
+// FUNCTION: 0x006B0A80 ECBase::ECDynArray<TintBlock>::~ECDynArray
+
 // The sound set's destructor, out of line (the library's CCCreatureMember9A4, the member at +0x9A4).
 // FUNCTION: 0x006B0F10 ECBase::ECHashMap<ECBase::ECString,Resources>::~ECHashMap
 template <> ECBase::ECHashMap<ECBase::ECString, Resources>::~ECHashMap()
@@ -8202,7 +8206,7 @@ void CCCreature::UpdateControllerExtents()
                     b.v = a.v;
                     a.z += height * 0.5;
                     b.z -= height * 0.5;
-                    overlaps = scene->OverlapCapsule(&b.x, &a.x, radius, 0x11024, 0, &filter);
+                    overlaps = scene->OverlapCapsule(&b, &a, radius, 0x11024, 0, &filter);
                     if (!overlaps)
                     {
                         acceptedRadius = radius;
@@ -8289,7 +8293,7 @@ bool CCCreature::ControllerOverlaps(void *position)
                 a.z = a.z + half;
                 b.z = b.z - half;
 
-                __pragma(inline_depth(0)) return scene->OverlapCapsule(&b.x, &a.x, radius, 0x2011134, 0, &hits);
+                __pragma(inline_depth(0)) return scene->OverlapCapsule(&b, &a, radius, 0x2011134, 0, &hits);
                 __pragma(inline_depth())
             }
         }
@@ -9254,7 +9258,7 @@ void CCCreature::PlaySoundSet(int entry, float chance, bool force)
 }
 
 // FUNCTION: 0x006B5B30
-void CCCreature::ApplyAnimationTree(int kind, ECBase::ECString *name, bool flag)
+void CCCreature::ApplyAnimationTree(int kind, const ECBase::ECString *name, bool flag)
 {
     int clipId;
     if (!name->empty())
@@ -9274,20 +9278,19 @@ void CCCreature::ApplyAnimationTree(int kind, ECBase::ECString *name, bool flag)
         else if (kind == 2)
         {
             clipId = GetPlayingAnimation();
-            ECBase::ECString local_2c;
-            void *root = animBase->GetClipRootTreeName(clipId);
+            ECBase::ECString rootName;
+            const ECBase::ECString *root = animBase->GetClipRootTreeName(clipId);
             if (root != 0)
             {
-                local_2c = *static_cast<ECBase::ECString *>(root);
+                rootName = *root;
             }
             animBase->RemoveTree(name, 0xf);
-            ECBase::ECString wStack_48(*name);
-            bool cVar1 = wStack_48.EndsWithNoCase(L".anb", 4);
-            if (cVar1)
+            ECBase::ECString treeName(*name);
+            if (treeName.EndsWithNoCase(L".anb", 4))
             {
-                wStack_48.resize(wStack_48.size() - 4);
+                treeName.resize(treeName.size() - 4);
             }
-            if (local_2c == wStack_48)
+            if (rootName == treeName)
             {
                 if (IsAnimationLooping(clipId))
                     Play(clipId, 1.0f, -2.0f, 1);
@@ -9680,25 +9683,7 @@ bool CCCreature::PlayAnimationEventSound(AnimEvent *event)
 // FUNCTION: 0x006B6880
 void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
 {
-    struct Work
-    {
-        int reserved;
-        union {
-            float e;
-            unsigned int flags;
-        };
-        float c;
-        union {
-            unsigned int collisionFlags;
-            float radius;
-        };
-        Math::Vector4f diff, gv;
-        union {
-            double zd;
-            __m128 normal;
-        };
-        Math::Vector4f tmpO;
-    } work;
+    Math::Vector4f diff;
     static unsigned char s_noControllerMove;
     if (physicsController != 0 && s_noControllerMove == 0)
     {
@@ -9707,70 +9692,68 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
             SetPosition(pos, false);
             return;
         }
+        diff.v = _mm_sub_ps(pos->v, position.v);
+        diff.z = 0.0f;
+        RefreshGroundCache();
+        Math::Vector4f ground;
+        ground.x = groundVector.x;
+        ground.y = groundVector.y;
+        ground.z = groundVector.z;
+        double groundZ = ground.z;
+        float threshold = (float)cos(1.0471967458724976);
+        threshold = (float)(threshold + 0.0000009999999974752427);
+        if (groundZ < threshold)
         {
-            work.diff.v = _mm_sub_ps(pos->v, position.v);
-            work.diff.z = 0.0f;
-            RefreshGroundCache();
-            work.gv.x = groundVector.x;
-            work.gv.y = groundVector.y;
-            work.gv.z = groundVector.z;
-            float &c = work.c;
-            work.zd = (double)work.gv.z;
-            c = (float)cos(1.0471967458724976);
-            c = (float)((double)c + 0.0000009999999974752427);
-            if (work.zd < (double)c)
+            float nextSpeed = (float)(dt * 5.0 + slopeSlideSpeed);
+            slopeSlideSpeed = nextSpeed;
+            if (nextSpeed > 20.0)
+                slopeSlideSpeed = 20.0f;
+            if (slopeSlideSpeed > 0.01f)
             {
-                c = (float)((double)dt * 5.0 + (double)slopeSlideSpeed);
-                slopeSlideSpeed = c;
-                if (c > 20.0)
-                    slopeSlideSpeed = 20.0f;
-                if (slopeSlideSpeed > 0.01f)
-                {
-                    work.gv.z = 0.0f;
-                    Vector3 *nr = Vector3::Normalized((Vector3 *)&work.normal, (Vector3 *)&work.gv);
-                    _mm_store_ps(&work.gv.x, _mm_load_ps(&nr->x));
-                    void *s2 = Vector3::Scale3(&work.gv, (const float *)Vector3::Scale3(&work.normal, &work.gv.x, dt),
-                                               slopeSlideSpeed);
-                    work.diff.v = _mm_add_ps(_mm_load_ps((float *)s2), work.diff.v);
-                }
+                ground.z = 0.0f;
+                Math::Vector4f normal;
+                ground.v = Vector3::Normalized(&normal, &ground)->v;
+                void *slide =
+                    Vector3::Scale3(&ground, (const float *)Vector3::Scale3(&normal, &ground.x, dt), slopeSlideSpeed);
+                diff.v = _mm_add_ps(_mm_load_ps((float *)slide), diff.v);
             }
-            else
-            {
-                work.e = (float)(1.0 - (double)dt * 3.0);
-                if ((double)work.e > (double)0.9f)
-                    work.e = 0.9f;
-                else if ((double)work.e < (double)0.1f)
-                    work.e = 0.1f;
-                slopeSlideSpeed = slopeSlideSpeed * work.e;
-            }
-            work.diff.z = DAT_00B0F274;
-            work.flags = 0x2011134;
-            physicsController->GetDebugPosition(&work.tmpO);
-            physicsController->Move(&work.diff.x, 0x2011134, DAT_00B0F278, (unsigned char *)&work.collisionFlags, 1.0f,
-                                    &work.flags);
-            if (physicsController->IsCollidingUp())
-            {
-                physicsController->SetPosition(&work.tmpO.x);
-                physicsController->SetStepOffset(0.0f);
-                physicsController->Move(&work.diff.x, 0x2011134, DAT_00B0F278, (unsigned char *)&work.collisionFlags,
-                                        1.0f, &work.flags);
-                physicsController->SetStepOffset(0.5f);
-            }
-            SyncPositionFromController();
-            return;
         }
+        else
+        {
+            float &speed = slopeSlideSpeed;
+            float damping = (float)(1.0 - dt * 3.0);
+            if (damping > 0.9f)
+                damping = 0.9f;
+            else if (damping < 0.1f)
+                damping = 0.1f;
+            speed = damping * speed;
+        }
+        diff.z = DAT_00B0F274;
+        unsigned int flags = 0x2011134;
+        Math::Vector4f controllerPosition;
+        unsigned int collisionFlags;
+        physicsController->GetDebugPosition(&controllerPosition);
+        physicsController->Move(&diff.x, 0x2011134, DAT_00B0F278, (unsigned char *)&collisionFlags, 1.0f, &flags);
+        if (physicsController->IsCollidingUp())
+        {
+            physicsController->SetPosition(&controllerPosition.x);
+            physicsController->SetStepOffset(0.0f);
+            physicsController->Move(&diff.x, 0x2011134, DAT_00B0F278, (unsigned char *)&collisionFlags, 1.0f, &flags);
+            physicsController->SetStepOffset(0.5f);
+        }
+        SyncPositionFromController();
+        return;
     }
     if (appearance != 0 && GetArea() != 0)
     {
-        work.diff.x = pos->x;
-        work.diff.y = pos->y;
-        work.diff.z = pos->z;
-        work.radius = appearance->radius;
-        if (GetArea()->WalkLine(position, work.diff, work.radius, GetHeight(0),
-                                0) == 1)
+        diff.x = pos->x;
+        diff.y = pos->y;
+        diff.z = pos->z;
+        float radius = appearance->radius;
+        if (GetArea()->WalkLine(position, diff, radius, GetHeight(0), 0) == 1)
         {
-            SnapToGround(&work.diff);
-            SetPosition(&work.diff, false);
+            SnapToGround(&diff);
+            SetPosition(&diff, false);
         }
     }
 }

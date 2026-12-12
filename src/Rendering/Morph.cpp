@@ -303,10 +303,7 @@ void Gff4::FlatRef::SetVector4FieldById(unsigned int fieldId, const float *v)
     SetVector4Field((GetTemplateView(&out))->FindFieldById(fieldId), v);
 }
 
-// A hash-map insertion copies the material name and the node into one map entry.
-// FUNCTION: 0x005694B0 std::pair<ECBase::ECString,GraphicsStructures::Morph::NodeInfo>::pair
-template std::pair<const ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::pair(
-    const std::pair<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> &);
+// FUNCTION: 0x005694B0 std::pair<ECBase::ECString const ,GraphicsStructures::Morph::NodeInfo>::pair
 
 namespace GraphicsStructures
 {
@@ -455,14 +452,8 @@ template GraphicsStructures::Morph::NodeMap::~ECHashMap();
 
 // FUNCTION: 0x0056A3F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,GraphicsStructures::Morph::NodeInfo>>::_Hash
 
-typedef ECBase::ECHashMap<ECBase::ECString, unsigned int> MorphIndexedStringMap;
-typedef MorphIndexedStringMap::Base::_Mybase MorphIndexedStringHash;
-
-// FUNCTION: 0x0056A470 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,unsigned int> >,0> >::_Copy
-template void MorphIndexedStringHash::_Copy(const MorphIndexedStringHash &);
-
-// FUNCTION: 0x0056ACE0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,unsigned int> >,0> >::_Hash
-template MorphIndexedStringHash::_Hash(const MorphIndexedStringHash &);
+// FUNCTION: 0x0056A470 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,GraphicsStructures::Morph::TargetNode>>::_Copy
+// FUNCTION: 0x0056ACE0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,GraphicsStructures::Morph::TargetNode>>::_Hash
 
 // FUNCTION: 0x0056AE80
 unsigned int Gff4::FlatFile::SetRootTemplate(Template *tmpl)
@@ -714,8 +705,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
 
 } // namespace GraphicsStructures
 
-// FUNCTION: 0x0056C470 ECBase::ECHashMap<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString> >::ECHashMap
-template MorphIndexedStringMap::ECHashMap(const MorphIndexedStringMap &);
+// FUNCTION: 0x0056C470 ECBase::ECHashMap<ECBase::ECString,GraphicsStructures::Morph::TargetNode>::ECHashMap
 
 // FUNCTION: 0x0056C4D0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >
 

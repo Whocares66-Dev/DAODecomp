@@ -14,6 +14,7 @@
 #include "SaveGame.h"
 #include "TexManager/TextureManager.h"
 #include "Graphics/IRenderableNode.h"
+#include <dao_x87.h>
 
 extern CRules *g_rules;
 

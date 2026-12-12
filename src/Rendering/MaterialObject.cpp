@@ -30,12 +30,6 @@
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Renderer/SubmissionQueueProgram.h"
-namespace Graphics
-{
-class GraphicsDriver;
-}
-
-typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
 int Graphics::MaterialObject::s_instanceCount;
 
@@ -56,13 +50,6 @@ void Graphics::MaterialObject::SetName(const ECBase::ECString &value)
 {
     name1C = value;
 }
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-// The verified empty destructor is inline at this call site in the executable.
-
-// the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
-// elements)
 
 template <>
 inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(

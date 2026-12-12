@@ -230,7 +230,7 @@ bool DADM::SendToControlSocket(void *data, unsigned int length)
     bool result = false;
     if (state == 4 && controlSocket != INVALID_SOCKET)
     {
-        int n = send(controlSocket, (const char *)data, (int)length, 0);
+        int n = send(controlSocket, (const char *)data, length, 0);
         if (n != -1)
         {
             result = true;
@@ -635,7 +635,7 @@ void DADM::UpdateContentProgress(bool isNew, int index)
         if (cm != 0)
         {
             int status = 3;
-            float ratio = (float)contentEntries[index]->progress / (float)contentEntries[index]->progressTotal;
+            float ratio = static_cast<float>(contentEntries[index]->progress) / contentEntries[index]->progressTotal;
             int percent = (int)(ratio * 100.0);
             if (percent >= 100)
                 status = 2;
@@ -914,12 +914,12 @@ DADM::DADM()
     HKEY key;
     DWORD tcp;
     DWORD udp;
-    addressLen = 0x10;
-    type = 4;
-    size = 4;
+    addressLen = sizeof(sockaddr_in);
+    type = REG_DWORD;
+    size = sizeof(DWORD);
     LONG r1;
     LONG r2;
-    if (RegOpenKeyExW((HKEY)0x80000002, L"SOFTWARE\\BioWare\\Dragon Age", 0, 1, &key) == 0)
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\BioWare\\Dragon Age", 0, KEY_QUERY_VALUE, &key) == ERROR_SUCCESS)
     {
         r1 = RegQueryValueExW(key, L"DAUGameTCPPort", 0, &type, (LPBYTE)&tcp, &size);
         r2 = RegQueryValueExW(key, L"DAUGameUDPPort", 0, &type, (LPBYTE)&udp, &size);
@@ -977,24 +977,25 @@ void DADM::HandleDisconnect()
 bool DADM::QueueDownloadRequest(void *s1, void *s2, void *s3, void *s4, bool flag)
 {
     PacketBuffer *a = new PacketBuffer();
-    unsigned int total = static_cast<ECBase::ECString *>(s1)->size() +
-                         static_cast<ECBase::ECString *>(s2)->size() +
-                         static_cast<ECBase::ECString *>(s3)->size() +
-                         static_cast<ECBase::ECString *>(s4)->size();
-    unsigned int size = total * 2 + 0x12;
+    const ECBase::ECString &parentContentId = *static_cast<ECBase::ECString *>(s1);
+    const ECBase::ECString &contentId = *static_cast<ECBase::ECString *>(s2);
+    const ECBase::ECString &version = *static_cast<ECBase::ECString *>(s3);
+    const ECBase::ECString &name = *static_cast<ECBase::ECString *>(s4);
+    unsigned int total = parentContentId.size() + contentId.size() + version.size() + name.size();
+    unsigned int size = total * sizeof(wchar_t) + 0x12;
     a->Allocate(size);
     a->WriteByte(1);
-    a->WriteWString(*(const ECBase::PoolString *)s1);
-    a->WriteWString(*(const ECBase::PoolString *)s2);
-    a->WriteWString(*(const ECBase::PoolString *)s3);
-    a->WriteWString(*(const ECBase::PoolString *)s4);
+    a->WriteWString(parentContentId);
+    a->WriteWString(contentId);
+    a->WriteWString(version);
+    a->WriteWString(name);
     a->WriteByte(flag);
     PacketBuffer *b = new PacketBuffer();
-    s3 = b;
+    const unsigned int packetAddress = (unsigned int)b;
     b->Allocate(size + 4);
     b->WriteDword(a->size);
     b->WriteBytes(a->data, a->size);
-    queue.push_back((unsigned int &)s3);
+    queue.push_back(packetAddress);
     return true;
 }
 
@@ -1007,11 +1008,11 @@ bool DADM::QueueCommand5(int value)
     a->WriteByte(5);
     a->WriteDword(value);
     PacketBuffer *b = new PacketBuffer();
-    value = (int)b;
+    const unsigned int packetAddress = (unsigned int)b;
     b->Allocate(9);
     b->WriteDword(a->size);
     b->WriteBytes(a->data, a->size);
-    queue.push_back(*(unsigned int *)&value);
+    queue.push_back(packetAddress);
     return true;
 }
 
@@ -1025,11 +1026,11 @@ bool DADM::QueueCommand8(int value, int unused, bool flag)
     a->WriteDword(value);
     a->WriteByte(flag);
     PacketBuffer *b = new PacketBuffer();
-    value = (int)b;
+    const unsigned int packetAddress = (unsigned int)b;
     b->Allocate(10);
     b->WriteDword(a->size);
     b->WriteBytes(a->data, a->size);
-    queue.push_back(*(unsigned int *)&value);
+    queue.push_back(packetAddress);
     return true;
 }
 
@@ -1042,11 +1043,11 @@ bool DADM::QueueCommand10(int value, int unused)
     a->WriteByte(0x0a);
     a->WriteDword(value);
     PacketBuffer *b = new PacketBuffer();
-    value = (int)b;
+    const unsigned int packetAddress = (unsigned int)b;
     b->Allocate(9);
     b->WriteDword(a->size);
     b->WriteBytes(a->data, a->size);
-    queue.push_back(*(unsigned int *)&value);
+    queue.push_back(packetAddress);
     return true;
 }
 
@@ -1322,19 +1323,19 @@ bool DADM::OpenHeartBeatSocket()
             cm->MarkProgressDirty();
         }
     }
-    heartBeatSocket = socket(2, 2, 0);
-    sockaddr_in *p = (sockaddr_in *)malloc(16);
-    memset(p, 0, 16);
-    p->sin_family = 2;
-    p->sin_port = htons((unsigned short)udpPort);
-    if (bind(heartBeatSocket, (sockaddr *)p, 16) == -1)
+    heartBeatSocket = socket(AF_INET, SOCK_DGRAM, 0);
+    sockaddr_in *p = static_cast<sockaddr_in *>(malloc(sizeof(sockaddr_in)));
+    memset(p, 0, sizeof(*p));
+    p->sin_family = AF_INET;
+    p->sin_port = htons(udpPort);
+    if (bind(heartBeatSocket, (sockaddr *)p, sizeof(*p)) == SOCKET_ERROR)
     {
         free(p);
         return false;
     }
     free(p);
     unsigned long mode = 1;
-    if (ioctlsocket(heartBeatSocket, 0x8004667e, &mode) == 0)
+    if (ioctlsocket(heartBeatSocket, FIONBIO, &mode) == 0)
     {
         QueueStartServiceTask();
         return true;
@@ -1574,33 +1575,15 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
 bool DADM::RequestFullStatus()
 {
     ClearMessageEntries();
-    PacketBuffer *first;
-    void *p = ::operator new(0x10);
-    if (p != 0)
-    {
-        first = new (p) PacketBuffer();
-    }
-    else
-    {
-        first = 0;
-    }
+    PacketBuffer *first = new PacketBuffer();
     first->Allocate(5);
     first->WriteByte(9);
-    PacketBuffer *second;
-    void *q = ::operator new(0x10);
-    if (q != 0)
-    {
-        second = new (q) PacketBuffer();
-    }
-    else
-    {
-        second = 0;
-    }
-    unsigned int local = (unsigned int)second;
+    PacketBuffer *second = new PacketBuffer();
+    const unsigned int packetAddress = (unsigned int)second;
     second->Allocate(9);
     second->WriteDword(first->size);
     second->WriteBytes(first->data, first->size);
-    queue.push_back(local);
+    queue.push_back(packetAddress);
     return true;
 }
 

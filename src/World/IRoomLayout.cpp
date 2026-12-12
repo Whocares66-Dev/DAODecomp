@@ -1,5 +1,8 @@
 #include "PCH/WorldPCH.h"
 #include "IRoomLayout.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "Graphics/IBaseObject.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
 #include "IAreaLayout.h"
 #include "CRoom.h"
 #include "RoomMask.h"
@@ -11,14 +14,11 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
-#include "Graphics/IBaseObject.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
 #include "TreeInstanceArray.h"
 #include "TreeInstance.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
-#include "Renderer/FrameBufferEffects.h"
 
 float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 {

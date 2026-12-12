@@ -4,17 +4,16 @@
 // but the vftable.
 #ifndef CNETLAYER_H
 #define CNETLAYER_H
-class CClientExoApp;
-class CNetLayerBufferPool;
-class CNetLayerInternal;
-class CNetLayerSessionInfo;
-class CNetLayerSessionListEntry;
+
 #include "INetLayer.h"
 #include "ECBase/ECString.h"
 #include "CNetLayerWindow.h"
 #include "CNetLayerPlayerInfo.h"
 #include "Core/ListQueue.h"
-struct hostent;
+
+class CNetLayerBufferPool;
+class CNetLayerInternal;
+
 class CNetLayer : public INetLayer
 {
   public:

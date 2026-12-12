@@ -50,7 +50,7 @@ class RawInputWin32 : public IRawInput
         pendingEventSet = true;
     }
     void RefreshDeviceStates();
-    bool IsScancodeDown(int *scancode);
+    bool IsScancodeDown(const unsigned int &scancode);
     void QueryAxisState(InputWord *word, Input::StateAnswer *answer);
     void SetHeldCursorPoint(void *point);
     int IsModifierScancode(int *scancode);
@@ -91,7 +91,7 @@ class RawInputWin32 : public IRawInput
     char pad13D[3];
     ECBase::ECDynArray<TypedCharacter> typedCharacters; // +0x140
     ECBase::ECDynArray<WindowKeyEvent> windowKeyEvents; // +0x150
-    Map<DWORD, DWORD> lastPressTime;      // +0x160
+    Map<DWORD, DWORD> lastPressTime;                    // +0x160
     int previousMouseModifiers;
     bool cursorInside;
     bool mouseOk;

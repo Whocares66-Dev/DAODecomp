@@ -1,9 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
+
 // GraphicsStructures::ObjectNodeMeshBlueprint: an ObjectNodeBlueprint (0x130)
 // for mesh / VFX mesh nodes. Size 0x1D0 (16-aligned; constructor 0x0057D7D0,
 // destructor 0x0057CDB0, Instantiate 0x0057D010). Vftable 0x00AFA65C.

@@ -588,20 +588,21 @@ inline Gff4::ListReader *Gff4::StructReader::ReadList(ListReader *out, Field *fi
 {
     if (field != 0)
     {
-        int idx = *(int *)(dataPtr + field->offset);
+        int idx;
+        memcpy(&idx, dataPtr + field->offset, sizeof(idx));
         if (idx != -1)
         {
-            unsigned int count = (unsigned short)field->typeWord;
+            unsigned int count = static_cast<unsigned short>(field->typeWord);
             FileHeader *img = image;
             unsigned int size = imageSize;
-            out->listAddress = (int)img + idx + img->dataOffset;
+            out->base = img->Data() + idx;
             out->elementType = count;
             out->image = img;
             out->imageSize = size;
             return out;
         }
     }
-    out->listAddress = 0;
+    out->base = 0;
     out->image = 0;
     out->imageSize = 0;
     out->elementType = -1;
@@ -661,7 +662,7 @@ void ::Renderer::FrameBufferEffects::SendEvent(int event)
     int n = 0;
     if (cur != 0)
     {
-        n = ((int)effects.RawLast() - (int)cur) >> 2;
+        n = effects.RawLast() - cur;
     }
     FrameBufferEffect **begin;
     if (cur != 0 && n != 0)
@@ -680,7 +681,7 @@ void ::Renderer::FrameBufferEffects::SendEvent(int event)
     {
         begin = 0;
     }
-    unsigned int count = effects.RawFirst() == 0 ? 0 : ((int)effects.RawLast() - (int)effects.RawFirst()) >> 2;
+    unsigned int count = effects.RawFirst() == 0 ? 0 : effects.RawLast() - effects.RawFirst();
     unsigned char on = g_frameEffectsEnabled;
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -731,7 +732,7 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
         drv->SetRenderTargetTexture(target, 0, 1, 1);
         ::Renderer::ClearColor cc = res->GetClearColor();
         drv->SetClearColor(cc.r, cc.g, cc.b, cc.a);
-        drv->Clear((unsigned int)res->clearFlags);
+        drv->Clear(res->clearFlags);
         target->flags &= ~0x100u;
     }
     drv->SetRenderTargetTexture(g_mainRenderTarget, 0, 1, 1);
@@ -787,7 +788,7 @@ void ::Renderer::FrameBufferEffects::BlendValuesFrom(FrameBufferEffects *other, 
     FrameBufferEffects *o = other;
     FrameBufferEffects *self = this;
     FrameBufferEffect **first = self->effects.RawFirst();
-    unsigned count = (first == 0) ? 0 : (((char *)self->effects.RawLast() - (char *)first) >> 2);
+    unsigned count = (first == 0) ? 0 : self->effects.RawLast() - first;
     FrameBufferEffect **f;
     if (first != 0)
     {
@@ -1051,7 +1052,7 @@ void Renderer::AddClearedResource(FBRenderTargetResource *effect)
 // FUNCTION: 0x00457B40
 void Renderer::CreateFullScreenQuad()
 {
-    if ((int)FrameBufferEffects::s_fullScreenQuad == 0)
+    if (FrameBufferEffects::s_fullScreenQuad == 0)
     {
         float v[20];
         GraphicsStructures::VertexElement elems[3];
@@ -1196,7 +1197,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
                                 break;
                             case 4: {
                                 Math::VectorUA4f v(value.ReadVector4());
-                                static_cast<FBVector4fResource *>(resource)->value.Math::VectorUA4f::VectorUA4f(&v);
+                                static_cast<FBVector4fResource *>(resource)->value = v;
                                 break;
                             }
                             }
@@ -1257,14 +1258,15 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
             Gff4::Field *g = reader.GetTemplateView().FindFieldById(0xbd2);
             if (g != 0)
             {
-                int idx = *(int *)(reader.dataPtr + g->offset);
+                int idx;
+                memcpy(&idx, reader.dataPtr + g->offset, sizeof(idx));
                 if (idx != -1)
                 {
-                    SetList(list, (char *)((int)reader.image + idx + reader.image->dataOffset),
-                            reader.image, reader.imageSize, *(unsigned short *)&g->typeWord);
-                    if (list.base != 0)
+                    SetList(list, reader.image->Data() + idx, reader.image, reader.imageSize,
+                            static_cast<unsigned short>(g->typeWord));
+                    if (list.first != 0)
                     {
-                        unsigned int count = *(unsigned int *)list.base;
+                        unsigned int count = *list.first;
                         unsigned int i = 0;
                         if (count > 0)
                         {
@@ -1326,12 +1328,9 @@ Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString 
     : IFBGenericSurfaceResource(name, 0), textureHandle(0)
 {
     const Math::PointUA4f &o = Math::PointUA4f::GetOrigin();
-    autoClearColor = *(const Vec4Field *)&o;
+    memcpy(&autoClearColor.color, &o, sizeof(autoClearColor.color));
     clearFlags = 1;
-    // Preserve the cleanup state when InitFields is defined in this translation
-    // unit.
-    void (FBRenderTargetResource::*initialize)() = &FBRenderTargetResource::InitFields;
-    (this->*initialize)();
+    InitFields();
 }
 
 // FUNCTION: 0x00458720

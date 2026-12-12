@@ -1,14 +1,10 @@
 #pragma once
-#include <Physics/IPhysicsWorld.h>
-#define NOMINMAX
-#include <windows.h>
-class NxPhysicsSDK;
-#include <Multithreading/Mutex.h>
-#include <xutility>
+
+#include "Physics/IPhysicsWorld.h"
 #include "ECBase/ECDynArray.h"
-#include "Physics/PhysicsScene.h"
-namespace ECBase { class ECString; }
-namespace Physics { class PhysicsObject; }
+
+class NxPhysicsSDK;
+
 namespace Physics
 {
 class PhysicsWorld : public IPhysicsWorld

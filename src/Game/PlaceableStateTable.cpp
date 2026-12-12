@@ -3,7 +3,6 @@
 #include "PCH/GamePCH.h"
 #include "Container12.h"
 #include "PlaceableStateTable.h"
-#include "PlaceableStateTable/Row.h"
 #include "PooledList.h"
 #include <stddef.h>
 #include "G2DA.h"
@@ -21,15 +20,12 @@ PlaceableStateTable::Row::Row()
 {
     animations = 0;
     blockVis = 0;
-    unsigned short *q = &result0;
-    int n = 2;
-    do
+    for (int i = 0; i < 2; ++i)
     {
-        q[-1] = 0;
-        q[0] = 0xffff;
-        q[1] = 0xffff;
-        q += 3;
-    } while (--n != 0);
+        actions[i][0] = 0;
+        actions[i][1] = 0xffff;
+        actions[i][2] = 0xffff;
+    }
 }
 
 // From src/Game/0x00A3BA20_PlaceableStateTable_PlaceableStateTable.cpp
@@ -43,7 +39,7 @@ PlaceableStateTable::~PlaceableStateTable() throw()
         {
             if (rows[i].animations != 0)
             {
-                delete rows[i].animations;
+                delete[] rows[i].animations;
                 rows[i].animations = 0;
             }
             ++i;
@@ -51,7 +47,7 @@ PlaceableStateTable::~PlaceableStateTable() throw()
     }
     if (rows != 0)
     {
-        delete rows;
+        delete[] rows;
         rows = 0;
     }
 }
@@ -64,7 +60,7 @@ unsigned int PlaceableStateTable::GetTransitionAnimation(unsigned short fromStat
     {
         toState = fromState;
     }
-    if ((int)(unsigned int)fromState < stateCount && (int)(unsigned int)toState < stateCount)
+    if (fromState < stateCount && toState < stateCount)
     {
         return rows[fromState].animations[toState];
     }
@@ -89,7 +85,7 @@ unsigned short PlaceableStateTable::GetAction(int state, int index)
     unsigned short result = 0;
     if (state >= 0 && state < stateCount && index >= 0 && index < 2)
     {
-        result = (&rows[state].action0)[index * 3];
+        result = rows[state].actions[index][0];
     }
     return result;
 }
@@ -102,23 +98,20 @@ unsigned short PlaceableStateTable::GetActionResult(int state, unsigned int acti
     if (state >= 0 && state < stateCount && action != 0)
     {
         Row *row = &rows[state];
-        int i = 0;
-        unsigned short *p = &row->action0;
-        for (; i < 2; ++i)
+        for (int i = 0; i < 2; ++i)
         {
-            if (*p == action)
+            if (row->actions[i][0] == action)
             {
-                if ((unsigned char)variation == 0)
+                if (!variation)
                 {
-                    result = (&row->result0)[i * 3];
+                    result = row->actions[i][1];
                 }
                 else
                 {
-                    result = (&row->result0Variation)[i * 3];
+                    result = row->actions[i][2];
                 }
                 break;
             }
-            p += 3;
         }
     }
     return result;
@@ -155,13 +148,13 @@ PlaceableStateTable::PlaceableStateTable(const ECBase::ECString &tableName) : na
         rows = new Row[stateCount];
         int col = g->FindColumn(0x86a27132);
         int base = stateCount + 2;
-        int n3 = 0;
+        int actionCount = 0;
         if (col != -1)
         {
-            n3 = (col - base) / 3;
-            if (n3 >= 2)
+            actionCount = (col - base) / 3;
+            if (actionCount >= 2)
             {
-                n3 = 2;
+                actionCount = 2;
             }
         }
         int val;
@@ -177,13 +170,13 @@ PlaceableStateTable::PlaceableStateTable(const ECBase::ECString &tableName) : na
                     row->animations[j] = val;
                 }
             }
-            for (int a = 0; a < n3; ++a)
+            for (int a = 0; a < actionCount; ++a)
             {
                 for (int b = 0; b < 3; ++b)
                 {
                     if (g->GetIntByIndices(s, base + a * 3 + b, &val))
                     {
-                        (&row->action0)[a * 3 + b] = (unsigned short)val;
+                        row->actions[a][b] = static_cast<unsigned short>(val);
                     }
                 }
             }

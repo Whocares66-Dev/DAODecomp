@@ -33,8 +33,8 @@ class InputWord
     InputWord *StripModifiers(InputWord *out) const;
     int GetCode() const;
     unsigned int GetModifiers() const;
-    InputWord *SetKeyboard(const unsigned int *code); // 0x00880740
-    InputWord *SetMouse(const unsigned int *code);    // 0x00880760
+    InputWord *SetKeyboard(const unsigned int &code); // 0x00880740
+    InputWord *SetMouse(const unsigned int &code);    // 0x00880760
     unsigned int GetState() const;
     InputWord *CopyDword(const InputWord *src); // 0x00A12A40 (returns this; the folded Stub::CopyDword)
     static InputWord *__cdecl Validated(InputWord *out, const InputWord *first, InputWord *word);

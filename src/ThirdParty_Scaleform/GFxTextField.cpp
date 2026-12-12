@@ -1,7 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 // GFx 2.2.61 text fields, ActionScript bindings, clipboard and key map.
 
-#define GFXTEXTIMAGEDESC_OUT_OF_LINE
 #include "gfx/GFxEditTextCharacter.h"
 #include "gfx/GASTextFieldCtorFunction.h"
 #include "gfx/GASStyleSheetCtorFunction.h"
@@ -305,11 +304,7 @@ struct KeyCodeComparator
 
 // FUNCTION: 0x009204C0 GFxFontHandle::GFxFontHandle
 
-// FUNCTION: 0x00920540
-inline __declspec(noinline) GFxTextImageDesc::GFxTextImageDesc() throw()
-    : BaseLineX(0), BaseLineY(0), ScreenWidth(0), ScreenHeight(0)
-{
-}
+// FUNCTION: 0x00920540 GFxTextImageDesc::GFxTextImageDesc
 
 // FUNCTION: 0x00920570 GFxTextParagraphFormat::GFxTextParagraphFormat
 

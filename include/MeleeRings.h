@@ -1,11 +1,9 @@
 #pragma once
-#include <math.h>
-#include <xmmintrin.h>
-#include <string.h>
-#include <xutility>
-void operator delete(void *) throw();
-void *operator new(size_t);
+
+#include <new>
+#include <utility>
 #include "MeleeRing.h"
+
 class MeleeRings
 {
   public:
@@ -22,7 +20,8 @@ class MeleeRings
     void Clear(bool);
     MeleeRing *At(unsigned);
     MeleeRing *NearestUsableRing(const Math::Vector4f *);
-    unsigned char ClaimNearest(Math::Vector4f *, unsigned int, unsigned int, Math::Vector4f *, float, float, unsigned char);
+    unsigned char ClaimNearest(Math::Vector4f *, unsigned int, unsigned int, Math::Vector4f *, float, float,
+                               unsigned char);
     __forceinline MeleeRing *&Slot(unsigned i)
     {
         return rings[i];

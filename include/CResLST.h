@@ -1,6 +1,4 @@
 #pragma once
-class ResRef;
-
 #include "CResGFF.h"
 
 class CResLST : public CResGFF

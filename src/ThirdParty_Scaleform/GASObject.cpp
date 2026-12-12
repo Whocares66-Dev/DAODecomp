@@ -11,10 +11,6 @@
 
 extern const GASValue UnsetValue(GASValue::UNSET);
 
-typedef GASObject::WatchpointHash::container WatchpointHashContainer;
-
-typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
-
 // FUNCTION: 0x0099AD70
 GFxASCharacter *GASObjectInterface::ToASCharacter()
 {
@@ -271,12 +267,7 @@ bool GASObject::InstanceOf(GASEnvironment *penv, const GASObject *prototype, boo
 
 // FUNCTION: 0x0099B6D0 std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>
 
-// FUNCTION: 0x0099B710
-template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source)
-{
-    first = *source.pfirst;
-    second = *source.psecond;
-}
+// FUNCTION: 0x0099B710 std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::operator=
 
 // FUNCTION: 0x0099B750 std::ghash_node<GASString,GASMember,GASStringHashFunctor>::operator=
 
@@ -789,12 +780,7 @@ const GASNameFunction GASObjectCtorFunction::StaticFunctionTable[] = {
 
 // FUNCTION: 0x0099DB50 GASPrototype<GASObject,GASEnvironment>::GASPrototype
 
-// FUNCTION: 0x0099DC30
-template <>
-GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype)
-    : GASObject(psc, pprototype), pInterfaces(0)
-{
-}
+// FUNCTION: 0x0099DC30 GASPrototype<GASObject,GASEnvironment>::GASPrototype
 
 // === FROM GASObjectInterface.cpp ===
 

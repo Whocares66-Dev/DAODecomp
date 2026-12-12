@@ -8,7 +8,7 @@
 #include "dao_vc8_intrin.h"
 #include <math.h>
 #include "Math/Vector4f.h"
-#include "Math/Vector3Decl.h"
+#include "Math/Vector3.h"
 
 namespace Math
 {

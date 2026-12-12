@@ -361,7 +361,6 @@ void GASSelection::QueueSetFocus(GASEnvironment *penv, GFxASCharacter *pNewFocus
 // FUNCTION: 0x009BF190 GASPrototype<GASSelection,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x009BF280 GASPrototype<GASSelection,GASEnvironment>::~GASPrototype
-template GASPrototype<GASSelection, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009BF310
 GASSelectionProto::GASSelectionProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)

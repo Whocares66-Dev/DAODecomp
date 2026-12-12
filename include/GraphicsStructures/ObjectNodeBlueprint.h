@@ -1,11 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
-namespace Graphics
-{
-class MemoryFootprintTally;
-class GraphicsDriver;
-}
-namespace Graphics { class GraphicsDriver; }
+
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Vector4f.h"
 #include "Math/Matrix4x4f.h"
@@ -17,14 +11,7 @@ namespace Graphics { class GraphicsDriver; }
 #include <string>
 #include <xmmintrin.h>
 #include <stddef.h>
-namespace ECBase
-{
-class ECString;
-}
-namespace Math
-{
-class VectorUA4f;
-}
+
 struct Vector3f;
 namespace Physics
 {
@@ -33,11 +20,10 @@ class RigidBodyPrototype;
 namespace Graphics
 {
 class Batch;
-}
-namespace Graphics
-{
 class GraphicsDriver;
-}
+class MemoryFootprintTally;
+} // namespace Graphics
+
 namespace GraphicsStructures
 {
 class Object;

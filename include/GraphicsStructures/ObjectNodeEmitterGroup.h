@@ -1,12 +1,5 @@
 #pragma once
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
-namespace Graphics
-{
-class IRenderableNode;
-}
+
 // GraphicsStructures::ObjectNodeEmitterGroup: a node holding several emitters
 // (0x250 bytes). ObjectNode (+0) and the renderable-node interface at +0x180
 // (vftables 0x00AF7E14, 0x00AF7DF4/DE0/DD4, 0x00AF7D44). Constructor

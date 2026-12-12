@@ -2,16 +2,16 @@
 
 #include <string.h>
 #include <stddef.h>
+#include "VC8StringOperations.h"
+#include <vector>
+
 namespace Gff4
 {
 class Template;
-}
+class RootedFile;
+class BlockRef;
+} // namespace Gff4
 
-#include "VC8StringOperations.h"
-#include <vector>
-namespace Gff4 { class RootedFile; }
-namespace Gff4 { class BlockRef; }
-class CreaturePropertySimple;
 class CreatureProperties;
 class C2DASource;
 

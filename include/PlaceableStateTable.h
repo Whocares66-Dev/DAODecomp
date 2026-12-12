@@ -4,7 +4,14 @@
 class PlaceableStateTable
 {
   public:
-    class Row;
+    class Row
+    {
+      public:
+        Row();
+        unsigned int *animations;     // +0x0
+        unsigned short actions[2][3]; // +0x4 action, result, alternate result
+        int blockVis;                 // +0x10
+    };
     PlaceableStateTable(const ECBase::ECString &tableName); // 0x00A3BBB0
     ~PlaceableStateTable() throw();
     unsigned int GetTransitionAnimation(unsigned short fromState, unsigned short toState);
@@ -17,5 +24,3 @@ class PlaceableStateTable
     int stateCount;        // +0x20
     Row *rows;             // +0x24
 };
-
-#include "PlaceableStateTable/Row.h"

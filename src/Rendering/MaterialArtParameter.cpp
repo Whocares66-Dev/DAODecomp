@@ -18,9 +18,6 @@
 #include "Graphics/MaterialParameterNames.h"
 #include "ECBase/ECString.h"
 #include "WideStringStream.h"
-namespace ECBase { template <class T> class ECDynArray; }
-namespace Math { class VectorUA4f; }
-// 0x004C09D0 (the library's String::WideToFloat): the text's float value.
 
 // FUNCTION: 0x0050F070
 void Graphics::MaterialArtParameter::SetName(ECBase::ECString *name)

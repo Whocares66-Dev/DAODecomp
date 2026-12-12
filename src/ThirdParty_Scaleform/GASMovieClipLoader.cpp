@@ -195,8 +195,6 @@ void GASMovieClipLoader::NotifyOnLoadProgress(GASEnvironment *penv, GFxASCharact
 }
 
 // FUNCTION: 0x009BBEB0 GASPrototype<GASMovieClipLoader,GASEnvironment>::GASPrototype
-template GASPrototype<GASMovieClipLoader, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
-                                                                        const GASFunctionRef &);
 
 // FUNCTION: 0x009BC000
 GASMovieClipLoaderProto::GASMovieClipLoaderProto(GASStringContext *context, GASObject *prototype,

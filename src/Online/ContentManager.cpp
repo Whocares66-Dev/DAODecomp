@@ -112,14 +112,6 @@ typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
 
 typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;
 
-namespace SmartData
-{
-class NullAttribute;
-
-extern NullAttribute g_nullAttribute;
-
-} // namespace SmartData
-
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
 class PRCInstalledContent;
@@ -404,12 +396,7 @@ template <> const AddInItem *ECBase::ECDynArray<AddInItem>::At(unsigned int inde
     return result;
 }
 
-// From src/Data/0x004AA9F0_SmartData_IAttribute_FindMember.cpp
-// FUNCTION: 0x004AA9F0
-void *SmartData::IAttribute::FindMember(unsigned int token)
-{
-    return &SmartData::g_nullAttribute;
-}
+// FUNCTION: 0x004AA9F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
 // FUNCTION: 0x004AAA40
 PRCInstalledContent *ContentManager::ContentIdAt(unsigned index)
@@ -738,12 +725,7 @@ void ContentManager::RemoveDownloadingContent(ECBase::ECString *contentId)
 
 // FUNCTION: 0x004AB810 SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// From src/Data/0x004AB890_SmartData_IAttribute_AddMember.cpp
-// FUNCTION: 0x004AB890
-void SmartData::IAttribute::AddMember(unsigned int key, SmartData::IAttribute *value)
-{
-    this->NotifyObservers();
-}
+// FUNCTION: 0x004AB890 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
 
 // FUNCTION: 0x004AB8A0 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 

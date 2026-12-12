@@ -71,8 +71,6 @@ class Resource
     void AttachMemory(unsigned char *data, unsigned int size); // 0x004BF030
     void *GetBuffer();                                // 0x004BF060
     void SetName(ECBase::ECString *name);             // 0x004CEB90
-    static bool __stdcall ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
-                                               unsigned int c); // 0x004E6550
     static WStringMap<EC::PureResourceHelper *> s_processors;
     static EC::PureResourceHelper *FindProcessor(ECBase::ECString *extension); // 0x004E6F30 (cdecl)
     static void RegisterProcessor(const ECBase::ECString *extension,

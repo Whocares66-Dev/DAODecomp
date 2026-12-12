@@ -94,118 +94,114 @@ struct BindModifierLocals
 };
 
 // FUNCTION: 0x00892850
-void Eclipse::GroupedInputMappings::BindWithModifierVariants(const InputWord &keyRef, const int &inputRef,
-                                                             bool withModifiers)
+void Eclipse::GroupedInputMappings::BindWithModifierVariants(const InputWord &key, const int &input, bool withModifiers)
 {
-    InputWord *key = const_cast<InputWord *>(&keyRef);
-    int *input = const_cast<int *>(&inputRef);
     // Keep the compiler-assigned slots for the modifier temporaries.
     BindModifierLocals locals;
-    unsigned int deviceBits;
     InputWord *word;
 
-    if (withModifiers != '\0')
+    if (withModifiers)
     {
-        deviceBits = key->value & 0xf0000000;
-        if ((int)deviceBits <= 0x30000000)
+        const int deviceBits = key.value & 0xf0000000;
+        if (deviceBits <= 0x30000000)
         {
             if (deviceBits == 0x30000000)
-                goto LAB_common;
+                goto common;
             if (deviceBits != 0x10000000)
             {
                 if (deviceBits != 0x20000000)
                     return;
                 locals.local_80[0] = 0;
-                locals.local_f8[0] = key->GetCode();
+                locals.local_f8[0] = key.GetCode();
                 word = locals.local_40.MakeMouse(locals.local_f8, locals.local_80);
                 locals.local_44.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_44, input);
+                Input::Get()->AppendBinding(&locals.local_44, &input);
                 locals.local_f8[2] = 0x100000;
-                locals.local_80[2] = key->GetCode();
+                locals.local_80[2] = key.GetCode();
                 word = locals.local_38.MakeMouse(locals.local_80 + 2, locals.local_f8 + 2);
                 locals.local_e8.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_e8, input);
+                Input::Get()->AppendBinding(&locals.local_e8, &input);
                 locals.local_54[1] = 0x400000;
-                locals.local_e0[0] = key->GetCode();
+                locals.local_e0[0] = key.GetCode();
                 word = locals.local_10.MakeMouse(locals.local_e0, locals.local_54 + 1);
                 locals.local_70.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_70, input);
+                Input::Get()->AppendBinding(&locals.local_70, &input);
                 locals.local_e0[2] = 0x200000;
-                locals.local_58 = key->GetCode();
+                locals.local_58 = key.GetCode();
                 word = locals.local_30.MakeMouse(&locals.local_58, locals.local_e0 + 2);
                 locals.local_d0.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_d0, input);
+                Input::Get()->AppendBinding(&locals.local_d0, &input);
                 locals.local_6c[1] = 0x500000;
-                locals.local_c8[0] = key->GetCode();
+                locals.local_c8[0] = key.GetCode();
                 word = locals.local_18.MakeMouse(locals.local_c8, locals.local_6c + 1);
                 locals.local_48.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_48, input);
+                Input::Get()->AppendBinding(&locals.local_48, &input);
                 locals.local_c8[2] = 0x600000;
-                locals.local_6c[3] = key->GetCode();
+                locals.local_6c[3] = key.GetCode();
                 word = locals.local_28.MakeMouse(locals.local_6c + 3, locals.local_c8 + 2);
                 locals.local_b8.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_b8, input);
+                Input::Get()->AppendBinding(&locals.local_b8, &input);
                 locals.local_80[1] = 0x300000;
-                locals.local_b0[0] = key->GetCode();
+                locals.local_b0[0] = key.GetCode();
                 word = locals.local_8.MakeMouse(locals.local_b0, locals.local_80 + 1);
                 locals.local_74.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_74, input);
+                Input::Get()->AppendBinding(&locals.local_74, &input);
                 locals.local_b0[2] = 0x700000;
-                locals.local_6c[0] = key->GetCode();
+                locals.local_6c[0] = key.GetCode();
                 word = locals.local_20.MakeMouse(locals.local_6c, locals.local_b0 + 2);
                 locals.local_a0.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_a0, input);
+                Input::Get()->AppendBinding(&locals.local_a0, &input);
                 return;
             }
             locals.local_6c[2] = 0;
-            locals.local_98[0] = key->GetCode();
+            locals.local_98[0] = key.GetCode();
             word = locals.local_3c.MakeKeyboard(locals.local_98, locals.local_6c + 2);
             locals.local_5c.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_5c, input);
+            Input::Get()->AppendBinding(&locals.local_5c, &input);
             locals.local_98[2] = 0x100000;
-            locals.local_54[0] = key->GetCode();
+            locals.local_54[0] = key.GetCode();
             word = locals.local_34.MakeKeyboard(locals.local_54, locals.local_98 + 2);
             locals.local_88.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_88, input);
+            Input::Get()->AppendBinding(&locals.local_88, &input);
             locals.local_54[2] = 0x400000;
-            locals.local_100 = key->GetCode();
+            locals.local_100 = key.GetCode();
             word = locals.local_2c.MakeKeyboard(&locals.local_100, locals.local_54 + 2);
             locals.local_fc.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_fc, input);
+            Input::Get()->AppendBinding(&locals.local_fc, &input);
             locals.local_f8[1] = 0x200000;
-            locals.local_f8[3] = key->GetCode();
+            locals.local_f8[3] = key.GetCode();
             word = locals.local_24.MakeKeyboard(locals.local_f8 + 3, locals.local_f8 + 1);
             locals.local_e4.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_e4, input);
+            Input::Get()->AppendBinding(&locals.local_e4, &input);
             locals.local_e0[1] = 0x500000;
-            locals.local_e0[3] = key->GetCode();
+            locals.local_e0[3] = key.GetCode();
             word = locals.local_1c.MakeKeyboard(locals.local_e0 + 3, locals.local_e0 + 1);
             locals.local_cc.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_cc, input);
+            Input::Get()->AppendBinding(&locals.local_cc, &input);
             locals.local_c8[1] = 0x600000;
-            locals.local_c8[3] = key->GetCode();
+            locals.local_c8[3] = key.GetCode();
             word = locals.local_14.MakeKeyboard(locals.local_c8 + 3, locals.local_c8 + 1);
             locals.local_b4.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_b4, input);
+            Input::Get()->AppendBinding(&locals.local_b4, &input);
             locals.local_b0[1] = 0x300000;
-            locals.local_b0[3] = key->GetCode();
+            locals.local_b0[3] = key.GetCode();
             word = locals.local_c.MakeKeyboard(locals.local_b0 + 3, locals.local_b0 + 1);
             locals.local_9c.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_9c, input);
+            Input::Get()->AppendBinding(&locals.local_9c, &input);
             locals.local_98[1] = 0x700000;
-            locals.local_98[3] = key->GetCode();
+            locals.local_98[3] = key.GetCode();
             word = locals.local_4.MakeKeyboard(locals.local_98 + 3, locals.local_98 + 1);
             locals.local_84.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_84, input);
+            Input::Get()->AppendBinding(&locals.local_84, &input);
             return;
         }
         if (deviceBits != 0x40000000)
             return;
-    LAB_common:
-        Input::Get()->AppendBinding(key, input);
+    common:
+        Input::Get()->AppendBinding(&key, &input);
         return;
     }
-    Input::Get()->AppendBinding(key, input);
+    Input::Get()->AppendBinding(&key, &input);
 }
 
 struct BindPairModifierLocals
@@ -313,21 +309,16 @@ struct BindPairModifierLocals
 };
 
 // FUNCTION: 0x00892DC0
-void Eclipse::GroupedInputMappings::BindPairWithModifierVariants(const InputWord &firstKeyRef,
-                                                                 const InputWord &secondKeyRef, const int &inputRef,
-                                                                 bool withModifiers)
+void Eclipse::GroupedInputMappings::BindPairWithModifierVariants(const InputWord &firstKey, const InputWord &secondKey,
+                                                                 const int &input, bool withModifiers)
 {
-    InputWord *firstKey = const_cast<InputWord *>(&firstKeyRef);
-    InputWord *secondKey = const_cast<InputWord *>(&secondKeyRef);
-    int *input = const_cast<int *>(&inputRef);
     // Keep the compiler-assigned slots for the modifier temporaries.
     BindPairModifierLocals locals;
-    unsigned int deviceBits;
     InputWord *word;
-    if (withModifiers != 0)
+    if (withModifiers)
     {
-        deviceBits = firstKey->value & 0xf0000000;
-        if ((int)deviceBits <= 0x30000000)
+        const int deviceBits = firstKey.value & 0xf0000000;
+        if (deviceBits <= 0x30000000)
         {
             if (deviceBits == 0x30000000)
                 goto common;
@@ -336,176 +327,176 @@ void Eclipse::GroupedInputMappings::BindPairWithModifierVariants(const InputWord
                 if (deviceBits != 0x20000000)
                     return;
                 locals.local_100 = 0;
-                locals.local_1f8 = secondKey->GetCode();
+                locals.local_1f8 = secondKey.GetCode();
                 word = locals.local_80.MakeMouse(&locals.local_1f8, &locals.local_100);
                 locals.local_f8.CopyDword(word);
                 locals.local_94[4] = 0;
-                locals.local_1f0[0] = firstKey->GetCode();
+                locals.local_1f0[0] = firstKey.GetCode();
                 word = locals.local_78.MakeMouse(locals.local_1f0, locals.local_94 + 4);
                 locals.local_1e8.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_1e8, &locals.local_f8, input);
+                Input::Get()->AppendBindingPair(&locals.local_1e8, &locals.local_f8, &input);
 
                 locals.local_b0[4] = 0x100000;
-                locals.local_1e0[0] = secondKey->GetCode();
+                locals.local_1e0[0] = secondKey.GetCode();
                 word = locals.local_20.MakeMouse(locals.local_1e0, locals.local_b0 + 4);
                 locals.local_b8.CopyDword(word);
                 locals.local_f4[1] = 0x100000;
-                locals.local_1e0[2] = firstKey->GetCode();
+                locals.local_1e0[2] = firstKey.GetCode();
                 word = locals.local_70.MakeMouse(locals.local_1e0 + 2, locals.local_f4 + 1);
                 locals.local_1d0.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_1d0, &locals.local_b8, input);
+                Input::Get()->AppendBindingPair(&locals.local_1d0, &locals.local_b8, &input);
 
                 locals.local_f4[3] = 0x400000;
-                locals.local_1c8 = secondKey->GetCode();
+                locals.local_1c8 = secondKey.GetCode();
                 word = locals.local_38.MakeMouse(&locals.local_1c8, locals.local_f4 + 3);
                 locals.local_e0.CopyDword(word);
                 locals.local_94[1] = 0x400000;
-                locals.local_1c0[0] = firstKey->GetCode();
+                locals.local_1c0[0] = firstKey.GetCode();
                 word = locals.local_68.MakeMouse(locals.local_1c0, locals.local_94 + 1);
                 locals.local_1b8.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_1b8, &locals.local_e0, input);
+                Input::Get()->AppendBindingPair(&locals.local_1b8, &locals.local_e0, &input);
 
                 locals.local_b0[0] = 0x200000;
-                locals.local_1b0[0] = secondKey->GetCode();
+                locals.local_1b0[0] = secondKey.GetCode();
                 word = locals.local_10.MakeMouse(locals.local_1b0, locals.local_b0);
                 locals.local_98.CopyDword(word);
                 locals.local_dc[1] = 0x200000;
-                locals.local_1b0[2] = firstKey->GetCode();
+                locals.local_1b0[2] = firstKey.GetCode();
                 word = locals.local_60.MakeMouse(locals.local_1b0 + 2, locals.local_dc + 1);
                 locals.local_1a0.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_1a0, &locals.local_98, input);
+                Input::Get()->AppendBindingPair(&locals.local_1a0, &locals.local_98, &input);
 
                 locals.local_dc[3] = 0x500000;
-                locals.local_198 = secondKey->GetCode();
+                locals.local_198 = secondKey.GetCode();
                 word = locals.local_30.MakeMouse(&locals.local_198, locals.local_dc + 3);
                 locals.local_c8.CopyDword(word);
                 locals.local_b0[2] = 0x500000;
-                locals.local_190[0] = firstKey->GetCode();
+                locals.local_190[0] = firstKey.GetCode();
                 word = locals.local_58.MakeMouse(locals.local_190, locals.local_b0 + 2);
                 locals.local_188.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_188, &locals.local_c8, input);
+                Input::Get()->AppendBindingPair(&locals.local_188, &locals.local_c8, &input);
 
                 locals.local_94[3] = 0x600000;
-                locals.local_180[0] = secondKey->GetCode();
+                locals.local_180[0] = secondKey.GetCode();
                 word = locals.local_18.MakeMouse(locals.local_180, locals.local_94 + 3);
                 locals.local_fc.CopyDword(word);
                 locals.local_c4[1] = 0x600000;
-                locals.local_180[2] = firstKey->GetCode();
+                locals.local_180[2] = firstKey.GetCode();
                 word = locals.local_50.MakeMouse(locals.local_180 + 2, locals.local_c4 + 1);
                 locals.local_170.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_170, &locals.local_fc, input);
+                Input::Get()->AppendBindingPair(&locals.local_170, &locals.local_fc, &input);
 
                 locals.local_f4[0] = 0x300000;
-                locals.local_168 = secondKey->GetCode();
+                locals.local_168 = secondKey.GetCode();
                 word = locals.local_28.MakeMouse(&locals.local_168, locals.local_f4);
                 locals.local_e4.CopyDword(word);
                 locals.local_f4[2] = 0x300000;
-                locals.local_160[0] = firstKey->GetCode();
+                locals.local_160[0] = firstKey.GetCode();
                 word = locals.local_48.MakeMouse(locals.local_160, locals.local_f4 + 2);
                 locals.local_158.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_158, &locals.local_e4, input);
+                Input::Get()->AppendBindingPair(&locals.local_158, &locals.local_e4, &input);
 
                 locals.local_dc[0] = 0x700000;
-                locals.local_150[0] = secondKey->GetCode();
+                locals.local_150[0] = secondKey.GetCode();
                 word = locals.local_8.MakeMouse(locals.local_150, locals.local_dc);
                 locals.local_cc.CopyDword(word);
                 locals.local_dc[2] = 0x700000;
-                locals.local_150[2] = firstKey->GetCode();
+                locals.local_150[2] = firstKey.GetCode();
                 word = locals.local_40.MakeMouse(locals.local_150 + 2, locals.local_dc + 2);
                 locals.local_140.CopyDword(word);
 
-                Input::Get()->AppendBindingPair(&locals.local_140, &locals.local_cc, input);
+                Input::Get()->AppendBindingPair(&locals.local_140, &locals.local_cc, &input);
                 return;
             }
             locals.local_c4[0] = 0;
-            locals.local_138 = secondKey->GetCode();
+            locals.local_138 = secondKey.GetCode();
             word = locals.local_7c.MakeKeyboard(&locals.local_138, locals.local_c4);
             locals.local_b4.CopyDword(word);
             locals.local_c4[2] = 0;
-            locals.local_130[0] = firstKey->GetCode();
+            locals.local_130[0] = firstKey.GetCode();
             word = locals.local_74.MakeKeyboard(locals.local_130, locals.local_c4 + 2);
             locals.local_128.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_128, &locals.local_b4, input);
+            Input::Get()->AppendBindingPair(&locals.local_128, &locals.local_b4, &input);
 
             locals.local_b0[1] = 0x100000;
-            locals.local_120[0] = secondKey->GetCode();
+            locals.local_120[0] = secondKey.GetCode();
             word = locals.local_6c.MakeKeyboard(locals.local_120, locals.local_b0 + 1);
             locals.local_9c.CopyDword(word);
             locals.local_b0[3] = 0x100000;
-            locals.local_120[2] = firstKey->GetCode();
+            locals.local_120[2] = firstKey.GetCode();
             word = locals.local_64.MakeKeyboard(locals.local_120 + 2, locals.local_b0 + 3);
             locals.local_110.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_110, &locals.local_9c, input);
+            Input::Get()->AppendBindingPair(&locals.local_110, &locals.local_9c, &input);
 
             locals.local_94[0] = 0x400000;
-            locals.local_108 = secondKey->GetCode();
+            locals.local_108 = secondKey.GetCode();
             word = locals.local_5c.MakeKeyboard(&locals.local_108, locals.local_94);
             locals.local_1fc.CopyDword(word);
             locals.local_94[2] = 0x400000;
-            locals.local_200 = firstKey->GetCode();
+            locals.local_200 = firstKey.GetCode();
             word = locals.local_54.MakeKeyboard(&locals.local_200, locals.local_94 + 2);
             locals.local_1f4.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_1f4, &locals.local_1fc, input);
+            Input::Get()->AppendBindingPair(&locals.local_1f4, &locals.local_1fc, &input);
 
             locals.local_1f0[1] = 0x200000;
-            locals.local_1e4 = secondKey->GetCode();
+            locals.local_1e4 = secondKey.GetCode();
             word = locals.local_4c.MakeKeyboard(&locals.local_1e4, locals.local_1f0 + 1);
             locals.local_1cc.CopyDword(word);
             locals.local_1e0[1] = 0x200000;
-            locals.local_1d4 = firstKey->GetCode();
+            locals.local_1d4 = firstKey.GetCode();
             word = locals.local_44.MakeKeyboard(&locals.local_1d4, locals.local_1e0 + 1);
             locals.local_1c4.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_1c4, &locals.local_1cc, input);
+            Input::Get()->AppendBindingPair(&locals.local_1c4, &locals.local_1cc, &input);
 
             locals.local_1c0[1] = 0x500000;
-            locals.local_1b4 = secondKey->GetCode();
+            locals.local_1b4 = secondKey.GetCode();
             word = locals.local_3c.MakeKeyboard(&locals.local_1b4, locals.local_1c0 + 1);
             locals.local_19c.CopyDword(word);
             locals.local_1b0[1] = 0x500000;
-            locals.local_1a4 = firstKey->GetCode();
+            locals.local_1a4 = firstKey.GetCode();
             word = locals.local_34.MakeKeyboard(&locals.local_1a4, locals.local_1b0 + 1);
             locals.local_194.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_194, &locals.local_19c, input);
+            Input::Get()->AppendBindingPair(&locals.local_194, &locals.local_19c, &input);
 
             locals.local_190[1] = 0x600000;
-            locals.local_184 = secondKey->GetCode();
+            locals.local_184 = secondKey.GetCode();
             word = locals.local_2c.MakeKeyboard(&locals.local_184, locals.local_190 + 1);
             locals.local_16c.CopyDword(word);
             locals.local_180[1] = 0x600000;
-            locals.local_174 = firstKey->GetCode();
+            locals.local_174 = firstKey.GetCode();
             word = locals.local_24.MakeKeyboard(&locals.local_174, locals.local_180 + 1);
             locals.local_164.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_164, &locals.local_16c, input);
+            Input::Get()->AppendBindingPair(&locals.local_164, &locals.local_16c, &input);
 
             locals.local_160[1] = 0x300000;
-            locals.local_154 = secondKey->GetCode();
+            locals.local_154 = secondKey.GetCode();
             word = locals.local_1c.MakeKeyboard(&locals.local_154, locals.local_160 + 1);
             locals.local_13c.CopyDword(word);
             locals.local_150[1] = 0x300000;
-            locals.local_144 = firstKey->GetCode();
+            locals.local_144 = firstKey.GetCode();
             word = locals.local_14.MakeKeyboard(&locals.local_144, locals.local_150 + 1);
             locals.local_134.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_134, &locals.local_13c, input);
+            Input::Get()->AppendBindingPair(&locals.local_134, &locals.local_13c, &input);
 
             locals.local_130[1] = 0x700000;
-            locals.local_124 = secondKey->GetCode();
+            locals.local_124 = secondKey.GetCode();
             word = locals.local_c.MakeKeyboard(&locals.local_124, locals.local_130 + 1);
             locals.local_10c.CopyDword(word);
             locals.local_120[1] = 0x700000;
-            locals.local_114 = firstKey->GetCode();
+            locals.local_114 = firstKey.GetCode();
             word = locals.local_4.MakeKeyboard(&locals.local_114, locals.local_120 + 1);
             locals.local_104.CopyDword(word);
 
-            Input::Get()->AppendBindingPair(&locals.local_104, &locals.local_10c, input);
+            Input::Get()->AppendBindingPair(&locals.local_104, &locals.local_10c, &input);
             return;
         }
         if (deviceBits != 0x40000000)
             return;
     common:
-        Input::Get()->AppendBindingPair(firstKey, secondKey, input);
+        Input::Get()->AppendBindingPair(&firstKey, &secondKey, &input);
         return;
     }
-    Input::Get()->AppendBindingPair(firstKey, secondKey, input);
+    Input::Get()->AppendBindingPair(&firstKey, &secondKey, &input);
 }
 
 // FUNCTION: 0x008937D0
@@ -727,34 +718,25 @@ void Eclipse::GroupedInputMappings::AddAction(const ECBase::ECString &key, const
                                               bool hidden)
 {
     SmartData::IAttribute &members = attrMap;
-    ECBase::ECString *name = const_cast<ECBase::ECString *>(&key);
-    if (!static_cast<unsigned char>(members.HasMember(members.GetMemberId(name))))
+    if (!members.HasMember(members.GetMemberId(&key)))
     {
         actions.Add(new GroupedInputs(key, const_cast<LocString *>(&desc), valid, hidden));
-        SmartData::IAttribute *member = static_cast<SmartData::IAttribute *>(actions.Back());
-        unsigned int crc = Crc32Wide(name->c_str(), name->size());
+        SmartData::IAttribute *member = actions.Back();
+        unsigned int crc = Crc32Wide(key.c_str(), key.size());
         members.AddMember(crc, member);
-        members.SetMemberName(name, crc);
+        members.SetMemberName(&key, crc);
     }
-}
-
-// The lookup by id goes through the slot-0 vcall thunk (a pointer to the
-// member), not the attribute's own call.
-static inline void *FindMemberOf(SmartData::IAttribute *attr, unsigned int id)
-{
-    return attr->CallVirtualSlot0(id);
 }
 
 // FUNCTION: 0x00894630
 Eclipse::GroupedInputMappings::GroupedInputs *Eclipse::GroupedInputMappings::GetAction(ECBase::ECString key)
 {
     SmartData::IAttribute *attribute = &attrMap;
-    if (!static_cast<unsigned char>(attribute->HasMember(attribute->GetMemberId(&key))))
+    if (!attribute->HasMember(attribute->GetMemberId(&key)))
     {
         AddAction(key, LocString(L"<<ERROR: Uninitialized Mapping Label>>"), false, false);
     }
-    void *member = FindMemberOf(attribute, attribute->GetMemberId(&key));
-    return dynamic_cast<GroupedInputs *>(static_cast<SmartData::IAttribute *>(member));
+    return dynamic_cast<GroupedInputs *>(attribute->FindMemberByName(key));
 }
 
 // FUNCTION: 0x00894710

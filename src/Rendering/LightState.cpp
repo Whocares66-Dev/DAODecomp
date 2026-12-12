@@ -5,14 +5,9 @@
 #include "Renderer/LightSlot.h"
 #include "Renderer/LightState.h"
 #include "Graphics/MaterialObjectInstance.h"
-
-// From src/Rendering/0x0046A430_Renderer_LightSlot_SetFadeState.cpp
-
 #include "Math/Float4.h"
-#include "GraphicsStructures/ExportValue.h"
 #include <stdlib.h>
 #include <math.h>
-#include "GraphicsStructures/ObjectNodeLight.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
@@ -21,7 +16,6 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include <stddef.h>
 #include "Renderer/LightGroup.h"
 #include "Renderer/LightList.h"
 #include <vector>
@@ -80,13 +74,6 @@ static inline Math::Vector4f *LightRegister(Math::Vector4f *const &base, int ind
     return base + index;
 }
 
-template <>
-inline __declspec(noinline) Renderer::ObjectNodeLightReference *General::SafePointer<
-    Renderer::ObjectNodeLightReference>::Get()
-{
-    return target;
-}
-
 namespace Renderer
 {
 struct LightSlotLess
@@ -99,8 +86,6 @@ struct LightSlotLess
 };
 
 } // namespace Renderer
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 extern Renderer::LightSlot *g_defaultLightSlot;
 
@@ -560,10 +545,6 @@ Renderer::LightState::LightState()
 
 float Renderer::LightState::s_fadeRate = 4.0f;
 
-template bool std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> *>::empty() const;
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
 static inline void CopyIrradianceBlock(__m128 *d, const __m128 *s)
 {
     d[0] = s[0];
@@ -572,10 +553,7 @@ static inline void CopyIrradianceBlock(__m128 *d, const __m128 *s)
     d[3] = s[3];
 }
 
-namespace std
-{
-template __declspec(noinline) void vector<Math::Float4>::resize(unsigned int);
-}
+template __declspec(noinline) void std::vector<Math::Float4>::resize(unsigned int);
 
 ECBase::ECDynArray<Math::Float4> g_lightStateVec4Array13(0), g_lightStateVec4Array14(0);
 // FUNCTION: 0x00ACE780 `dynamic initializer for 'g_lightStateVec4Array13''

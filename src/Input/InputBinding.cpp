@@ -85,14 +85,9 @@ int Input::IsKeyValidForBinding(int *index, InputWord *word)
 // FUNCTION: 0x00891170
 void Input::Bind(int *key, const InputWord *input)
 {
-    unsigned idx = (unsigned)*key;
-    Binding *p;
-    if (idx < bindings.size())
-        p = &bindings[idx];
-    else
-        p = &ECBase::ECDynArray<Binding>::s_default;
+    const unsigned idx = *key;
     InputWord copy;
-    *p = InputBinding(copy.CopyDword(input)->value);
+    bindings[idx] = InputBinding(copy.CopyDword(input)->value);
 }
 
 // FUNCTION: 0x008918E0 ECBase::ECDynArray<InputBinding>::ECDynArray

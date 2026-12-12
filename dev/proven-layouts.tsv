@@ -17176,12 +17176,8 @@ CClientExoApp	0xD8	4	Stub::GetByte_0xC_Holder	pausedFlag	1	1	src/GUI/0x0072B5B0_
 CClientExoApp	0xD8	13	?	pausedFlag	1	0	src/Conversation/0x006FF570_CAmbientDialogManager_Update.cpp	used
 CClientExoApp	0xE8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	secondPausedFlag	3	2	src/App/0x005D9340_CClientExoApp_CClientExoApp.cpp	own
 CClientExoApp	0xE8	16	BoolAttribute	secondPausedFlag	1	1	src/App/0x005D6740_CClientExoApp_SetPaused.cpp	own
-CClientExoApp	0xF8	4	unsigned int	pausedSince	1	1	src/App/0x005D6740_CClientExoApp_SetPaused.cpp	own
-CClientExoApp	0xF8	4	?	ff8	1	1	src/App/0x005DAF60_CClientExoApp_CClientExoApp_constCClientExoApp.cpp	own
-CClientExoApp	0xF8	4	?	pausedSince	1	1	src/App/0x005DC510_CClientExoApp_CClientExoApp.cpp	own
-CClientExoApp	0xFC	4	unsigned int	pausedTotal	2	2	src/App/0x005D5640_CClientExoApp_SendShutdownTelemetry.cpp	own
-CClientExoApp	0xFC	4	int ff8,	ffc	1	1	src/App/0x005DAF60_CClientExoApp_CClientExoApp_constCClientExoApp.cpp	own
-CClientExoApp	0xFC	4	int pausedSince,	pausedTotal	1	1	src/App/0x005DC510_CClientExoApp_CClientExoApp.cpp	own
+CClientExoApp	0xF8	4	unsigned int	pausedSince	1	1	src/App/CClientExoApp.cpp	own
+CClientExoApp	0xFC	4	unsigned int	pausedTotal	1	1	src/App/CClientExoApp.cpp	own
 CClientExoApp	0x100	1	bool	worldClocksStopped	1	1	src/AI/0x0064A2D0_ClientAIMaster_Update.cpp	used
 CClientExoApp	0x100	1	unsigned char	worldClocksStopped	1	1	src/AI/0x0064B010_AIMaster_UpdateObjects.cpp	used
 CClientExoApp	0x100	4	bool	worldClocksStopped	1	1	src/App/0x005D5540_CClientExoApp_SetWorldClocksStopped.cpp	own
@@ -36414,8 +36410,8 @@ GUI::GUISystem	0x124	4	SmartData::Attribute<bool, SmartData::NoMemberLookup, Sma
 GUI::GUISystem	0x15C	16	SmartData::Attribute	attr15C	1	1	src/GUI/0x007319E0_GUI_GUIInventory_HandleMessage_SelectedGUICharacterChangedMessage.cpp	used
 GUI::GUISystem::ClassInfo	0x0	4	int	id	2	2	src/GUI/0x005246C0_GUI_GUISystem_RegisterClass.cpp	used
 GUI::GUISystem::ClassInfo	0x4	4	void*	parent	2	2	src/GUI/0x005246C0_GUI_GUISystem_RegisterClass.cpp	used
-GUI::GUITactics	0xC0	4	unsigned int	showCount	1	1	src/GUI/0x0072DA00_GUI_GUITactics_GUITactics.cpp	own
-GUI::GUITactics	0xC0	4	?	showCount	2	1	src/GUI/0x0072DAE0_GUI_GUITactics_OnShow.cpp	own
+GUI::GUITactics	0xC0	4	unsigned int	showCount	1	1	src/GUI/GUITactics.cpp	own
+GUI::GUITactics	0xC0	4	unsigned int	showCount	1	1	src/App/CClientExoApp.cpp	used
 GUI::GUITactics::ClassNode	0x0	4	int	unk0	3	1	src/GUI/0x0072DA00_GUI_GUITactics_GUITactics.cpp	used
 GUI::GUITactics::ClassNode	0x4	4	void*	parent	3	1	src/GUI/0x0072DA00_GUI_GUITactics_GUITactics.cpp	used
 GUI::GUITooltips	0xC0	40	?	unkC0	2	1	src/GUI/0x007252B0_GUI_GUITooltips_GUITooltips.cpp	own
@@ -60115,7 +60111,6 @@ TelemetryInfo	0x28	4	const char*	c	1	1	src/GUI/0x0051C660_GuiExternal_SendTeleme
 TelemetryLocals	0x0	3	char[3]	gap	1	0	src/GameModes/0x0076E0F0_GameModeDead_Enter.cpp	used
 TelemetryLocals	0x3	65	?	copy	1	1	src/GameModes/0x0076E0F0_GameModeDead_Enter.cpp	used
 TelemetryLocals	0x44	28	?	text	1	1	src/GameModes/0x0076E0F0_GameModeDead_Enter.cpp	used
-TelemetrySource	0xC0	4	void*	value	1	1	src/App/0x005D5640_CClientExoApp_SendShutdownTelemetry.cpp	used
 TelemetryText	0x0	28	char[sizeof(ECBase::ECString)]	storage	1	1	src/Online/0x0047DAC0_OnlineFeatures_UnlockAchievementByIndex.cpp	used
 TelemetryText	0x0	28	char[sizeof(std::wstring)]	storage	1	0	src/Online/0x0047FF00_OnlineFeatures_SendHardwareTelemetry.cpp	used
 TeleportPlayerHandler	0x0	4	?	vptr	1	1	src/GameModes/0x0070F1E0_GameModeExplore_RegisterHandler_TeleportPlayerMessage.cpp	used

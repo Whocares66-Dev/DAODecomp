@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include <winsock2.h>
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/NetConn.h"
@@ -21,13 +22,19 @@ struct NetConnRef
 
 NetConnRef *g_netConn;
 
+// NCBASTAT returns ADAPTER_STATUS followed by one NAME_BUFFER per registered name.
+struct NetConnAdapterStatus
+{
+    ADAPTER_STATUS adapter;
+    NAME_BUFFER names[10];
+};
+
 // FUNCTION: 0x00444CC0
 int NetConnGetMacAddressNetbios(unsigned char *buffer)
 {
-    int controlBlock[sizeof(NCB) / sizeof(int)];
-    NCB &ncb = *(NCB *)controlBlock;
+    NCB ncb;
     memset(&ncb, 0, sizeof(ncb));
-    ncb.ncb_command = 0x32;
+    ncb.ncb_command = NCBRESET;
     ncb.ncb_lana_num = 0;
     while (Netbios(&ncb) != 0 && ++ncb.ncb_lana_num < 10)
     {
@@ -36,11 +43,11 @@ int NetConnGetMacAddressNetbios(unsigned char *buffer)
     {
         int lana = ncb.ncb_lana_num;
         memset(&ncb, 0, sizeof(ncb));
-        ncb.ncb_command = 0x33;
-        ncb.ncb_lana_num = (unsigned char)lana;
+        ncb.ncb_command = NCBASTAT;
+        ncb.ncb_lana_num = lana;
         strcpy((char *)ncb.ncb_callname, "*               ");
         ncb.ncb_buffer = buffer;
-        ncb.ncb_length = 0xf0;
+        ncb.ncb_length = sizeof(NetConnAdapterStatus);
         if (Netbios(&ncb) == 0)
             return 0;
     }
@@ -54,7 +61,7 @@ unsigned int NetConnStartup(const char *params)
     int memGroup = DirtyMemGroupQuery();
     if (conn != 0)
         return 0xffffffffu;
-    conn = (NetConnRef *)FESL::Alloc(0xc, 0x6e636f6e, memGroup);
+    conn = (NetConnRef *)FESL::Alloc(sizeof(NetConnRef), 'ncon', memGroup);
     if (conn == 0)
         return 0xfffffffeu;
     memset(&conn->state, 0, 8);
@@ -76,7 +83,7 @@ int NetConnConnect(const void *config, const char *options, int flags)
     {
         conn->state = 1;
         if (conn->upnp != 0)
-            ProtoUpnpControl(conn->upnp, 0x6d616372, 0x64736367, 0, 0);
+            ProtoUpnpControl(conn->upnp, 'macr', 'dscg', 0, 0);
     }
     return 0;
 }
@@ -104,11 +111,9 @@ int NetConnStatus(int selector, int value, void *buffer, int length)
         return g_netConn->state == 1 ? '+onl' : '-dsc';
     if (selector == 'macx')
     {
-        int adapterStorage[0xf0 / sizeof(int)];
-        ADAPTER_STATUS &adapter = *(ADAPTER_STATUS *)adapterStorage;
-        NetConnGetMacAddressNetbios((unsigned char *)&adapter);
-        memcpy(buffer, adapter.adapter_address, sizeof(adapter.adapter_address));
-
+        NetConnAdapterStatus status;
+        NetConnGetMacAddressNetbios((unsigned char *)&status);
+        memcpy(buffer, status.adapter.adapter_address, sizeof(status.adapter.adapter_address));
         return 1;
     }
     if (selector == 'onln')
@@ -131,7 +136,7 @@ int NetConnShutdown(unsigned int shutdownFlags)
     if (g_netConn->state == 1)
         g_netConn->state = 0;
     SocketDestroy(0);
-    FESL::Free(g_netConn, 0x6e636f6e, g_netConn->group);
+    FESL::Free(g_netConn, 'ncon', g_netConn->group);
     g_netConn = 0;
     return 0;
 }

@@ -2,14 +2,7 @@
 
 #include <xmmintrin.h>
 
-class IRoomLayout;
-namespace EC
-{
-class ChunkManager;
-}
-
-#include "../ILayoutPolicy.h"
-
+#include "ILayoutPolicy.h"
 #include "IRoomLayout.h"
 
 namespace EC

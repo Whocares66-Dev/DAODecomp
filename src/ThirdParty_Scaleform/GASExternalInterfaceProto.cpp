@@ -110,13 +110,10 @@ GASExternalInterface::GASExternalInterface(GASEnvironment *penv)
 }
 
 // FUNCTION: 0x009CB810 GASPrototype<GASExternalInterface,GASEnvironment>::GASPrototype
-template GASPrototype<GASExternalInterface, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
-                                                                          const GASFunctionRef &);
 
 // FUNCTION: 0x009CB910 GASPrototype<GASExternalInterface>::GetMemberRaw
 
 // FUNCTION: 0x009CBAD0 GASPrototype<GASExternalInterface,GASEnvironment>::~GASPrototype
-template GASPrototype<GASExternalInterface, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009CB7A0 GASExternalInterface::GetObjectType
 

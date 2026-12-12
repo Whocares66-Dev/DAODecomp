@@ -17878,7 +17878,6 @@ TechniquePassArray	16	7
 TechniquePassState	12	7	
 TelemetryInfo	44	1	
 TelemetryLocals	96	1	
-TelemetrySource	196	1	
 TelemetryText	28	2	
 TeleportPlayerHandler	16	1	
 TeleportPlayerHandler::Target	8	1	

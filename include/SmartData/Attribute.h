@@ -1107,7 +1107,7 @@ template <template <class> class L, template <class> class S, class N>
 Attribute<ECBase::ECString, L, S, N> *Attribute<ECBase::ECString, L, S, N>::Set(const ECBase::ECString &text)
 {
     ECBase::ECString *dst = this->StoragePtr();
-    if (*dst != const_cast<ECBase::ECString *>(&text))
+    if (*dst != &text)
     {
         *dst = text;
         ObserverNotification::TailCallNotifyObservers(this);

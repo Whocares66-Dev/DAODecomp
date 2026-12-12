@@ -1,5 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
+
 // GraphicsStructures::ObjectNodeTerrainBlueprint: an ObjectNodeBlueprint plus
 // three wide strings at +0x130.
 #include "GraphicsStructures/ObjectNodeBlueprint.h"

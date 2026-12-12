@@ -1,37 +1,21 @@
 #pragma once
-#include <vector>
-#include <string>
+
 #include "ECBase/ECDynArray.h"
-namespace Physics
-{
-class PhysicsActor;
-class PhysicsCloth;
-class ShapePrototype;
-} // namespace Physics
-class Quaternion; // Quaternion.h (pointers only here)
-namespace ECBase
-{
-class ECString;
-} // namespace ECBase
-#include "Graphics/IMemoryFootprint.h"
 #include "Physics/IPhysicsObject.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsActor.h"
-namespace Physics { struct MeshFootprint; }
-namespace GraphicsStructures { class ClothDescription; }
+
+namespace GraphicsStructures
+{
+class ClothDescription;
+}
 
 namespace Physics
 {
-class PhysicsScene;
-}
-namespace Physics
-{
-class PhysicsObject;
+struct MeshFootprint;
+class PhysicsCloth;
 class ISimulatable;
-struct ShapeRef;
-} // namespace Physics
-namespace Physics
-{
+
 class PhysicsObject : public Physics::IPhysicsObject
 {
   public:

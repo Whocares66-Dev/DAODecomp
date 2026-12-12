@@ -1,34 +1,25 @@
 #pragma once
-class MessageRegistry;
-#include "NoWinClassMacros.h"
-#include "Input.h"
 // GUI::ScaleformManager (allocated 0x204 bytes: GUISystem::Initialize
 // 0x00523DD0 pushes 0x204 before the constructor 0x00517790): the Scaleform
 // movie host, owned by the GUISystem. Base Messages::MessageReceiver (its
 // StaticClassInfo links straight to MessageReceiver's, GetClassInfo
-// 0x00517BF0). Layout (sizeof 0x204): the extents below are the ones the
-// constructor 0x00517790 builds and the methods use; members whose types need
-// GFx loader/cache types or other undeclared classes are byte arrays of their
-// proven extent. Each offset is cited in the address library's structs.csv with
-// its instruction evidence. The constructor, copy constructor, Clone and
-// destructor stay in their private-view files.
+// 0x00517BF0).
+#include "Input.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/ClassInfo.h"
 #include "ECBase/ECString.h"
 #include "GFxLoader.h"
 #include "gfx/GFxPlayer.h"
 #include "WStringMap.h"
-#include "NoWinClassMacros.h"
 #include "DefaultSet.h"
 #include "GuiCommands.h"
 #include "GUI/ScaleformAtlas.h"
 #include "SmartData/SmartObject.h"
 #include "Multithreading/SynchSafePointer.h"
-namespace Graphics
-{
-class Texture;
-}
 #include <vector>
+#include "NoWinClassMacros.h"
+
+class MessageRegistry;
 class GUICursorLeftButtonDblClickMessage;
 class GUICursorLeftButtonDownMessage;
 class GUICursorLeftButtonUpMessage;
@@ -43,11 +34,12 @@ class GUICursorScrollUpMessage;
 class PlayMovieMessage;
 class StopMovieMessage;
 class GuiMovie;
-class GFxMovieDef;
-class GFxMovieView;
-class GImageInfoBase;
-class GFxImageCreateInfo;
-template <class C> class GPtr;
+
+namespace Graphics
+{
+class Texture;
+}
+
 // The order of ScaleformManager's movies: by layer (GuiMovie +0x2C).
 struct LayerLess
 {

@@ -14,8 +14,7 @@
 #include "Graphics/TextureInternal.h"
 #include "D3DDriver/D3DViewport.h"
 #include "D3DDriver/D3DBatch.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Graphics/Texture.h"
 #include "ECMemory/ECMemory.h"
 #include <string.h>
@@ -32,7 +31,7 @@ void Renderer::ScaleformRenderer::BeginFrame()
 {
     stencilRef = 0;
     maxStencilRef = 0;
-    (Graphics::GetCurrentDriver())->SetRenderState(0x2e, 0);
+    Graphics::GetCurrentDriver()->SetRenderState(0x2e, 0);
     if (!g_scaleformVertexCacheEnabled)
     {
         stream.cachedVertexData = 0;
@@ -384,20 +383,14 @@ GTexture *Renderer::ScaleformRenderer::CreateTexture()
 // FUNCTION: 0x00A20340
 void Renderer::ScaleformRenderer::SetMatrix(const Matrix &m)
 {
-    matrix2.M_[0][0] = m.M_[0][0];
-    matrix2.M_[0][1] = m.M_[0][1];
-    matrix2.M_[0][2] = m.M_[0][2];
-    matrix2.M_[1][0] = m.M_[1][0];
-    matrix2.M_[1][1] = m.M_[1][1];
-    matrix2.M_[1][2] = m.M_[1][2];
+    matrix2 = m;
 }
 
 // From src/GUI/0x00A20380_Renderer_ScaleformRenderer_SetUserMatrix.cpp
 // FUNCTION: 0x00A20380
 void Renderer::ScaleformRenderer::SetUserMatrix(const Matrix &m)
 {
-    for (int i = 0; i < 6; ++i)
-        ((float *)&userMatrix)[i] = ((const float *)&m)[i];
+    userMatrix = m;
 }
 
 // From src/GUI/0x00A203C0_Renderer_ScaleformRenderer_ApplyColor.cpp
@@ -443,26 +436,27 @@ void Renderer::ScaleformRenderer::ReleaseCachedData(CachedData *data, CachedData
     {
         if (type == Cached_Index)
         {
-            void *h = data->GetRendererData();
-            if (h != 0)
+            Graphics::IndexRenderStream *indices = static_cast<Graphics::IndexRenderStream *>(data->GetRendererData());
+            if (indices != 0)
             {
                 Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
-                drv->DestroyStream((Graphics::RenderStream *)h);
+                drv->DestroyStream(indices);
                 data->SetRendererData(0);
             }
         }
         else if (type == Cached_Vertex)
         {
-            int *p = (int *)data->GetRendererData();
-            if (p != 0)
+            D3DDriver::VertexStreamBinding *binding =
+                static_cast<D3DDriver::VertexStreamBinding *>(data->GetRendererData());
+            if (binding != 0)
             {
-                if (*p != 0)
+                if (binding->stream != 0)
                 {
                     Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
-                    drv->DestroyStream((Graphics::RenderStream *)*p);
-                    *p = 0;
+                    drv->DestroyStream(binding->stream);
+                    binding->stream = 0;
                 }
-                ::operator delete(p);
+                delete binding;
                 data->SetRendererData(0);
             }
         }
@@ -598,8 +592,7 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
                 Graphics::VertexRenderStream *r = driver->CreateVertexStream(vertices, size * count, 2, 1, 0, 0);
                 if (r)
                 {
-                    D3DDriver::VertexStreamBinding *h =
-                        static_cast<D3DDriver::VertexStreamBinding *>(::operator new(0x10));
+                    D3DDriver::VertexStreamBinding *h = new D3DDriver::VertexStreamBinding;
                     h->offset = 0;
                     h->stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(r);
                     h->number = 0;
@@ -613,7 +606,7 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
             stream.cachedVertexData = static_cast<D3DDriver::VertexStreamBinding *>(q->GetRendererData());
         }
     }
-    stream.SetVertexData((void *)vertices, count, format);
+    stream.SetVertexData(const_cast<void *>(vertices), count, format);
 }
 
 // From src/GUI/0x00A208E0_Renderer_ScaleformRenderer_SetIndexData.cpp
@@ -633,9 +626,9 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
         }
         CachedData *q = cache->GetCachedData(this);
         if (q && q->GetRendererData())
-            stream.cachedIndexStream = (Graphics::IndexRenderStream *)q->GetRendererData();
+            stream.cachedIndexStream = static_cast<Graphics::IndexRenderStream *>(q->GetRendererData());
     }
-    stream.SetIndexData((void *)indices, count);
+    stream.SetIndexData(const_cast<void *>(indices), count);
 }
 
 // From src/GUI/0x00A209A0_Renderer_ScaleformRenderer_DrawBitmaps.cpp
@@ -643,7 +636,7 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
 void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize, int startIndex, int count,
                                               const GTexture *texture, const Matrix &m, CacheProvider *cache)
 {
-    GTextureD3D9Impl *tex = (GTextureD3D9Impl *)texture;
+    GTextureD3D9Impl *tex = const_cast<GTextureD3D9Impl *>(static_cast<const GTextureD3D9Impl *>(texture));
     if (bitmaps != 0 && tex != 0 &&
         ((tex->d3dTexture != 0 && (tex->d3dTexture)->HasDeviceTexture()) || tex->CallRecreate()))
     {
@@ -860,9 +853,9 @@ void Renderer::ScaleformRenderer::DrawLineStrip(int baseVertexIndex, int lineCou
     }
 }
 
-static inline D3DDriver::D3DViewport *DeviceViewport(int p)
+static inline void SetViewport(Graphics::IViewport *viewport, int left, int top, int width, int height)
 {
-    return reinterpret_cast<D3DDriver::D3DViewport *>(p);
+    viewport->Set(left, top, width, height, 0, 0);
 }
 
 static inline void CopyViewport(GViewport &d, const GViewport &a)
@@ -886,7 +879,7 @@ static inline void CopyViewport(GViewport &d, const GViewport &a)
 void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GViewport &viewport, float x0, float x1,
                                                float y0, float y1)
 {
-    driver = (Graphics::GetCurrentDriver());
+    driver = Graphics::GetCurrentDriver();
     if (!renderingToScreen)
     {
         driver->SetRenderState(0x2f, 1);
@@ -957,7 +950,7 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
         if (v.ScissorTop + v.ScissorHeight > v.Top + v.Height)
             v.ScissorHeight = (v.Height - v.ScissorTop) + v.Top;
         if (!useFixedViewport)
-            DeviceViewport(deviceViewport)->Set(v.ScissorLeft, v.ScissorTop, v.ScissorWidth, v.ScissorHeight, 0, 0);
+            SetViewport(deviceViewport, v.ScissorLeft, v.ScissorTop, v.ScissorWidth, v.ScissorHeight);
 
         double xscale = w / v.Width;
         bx0 = (v.ScissorLeft - v.Left) * xscale + bx0;
@@ -968,19 +961,17 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     }
     else if (!useFixedViewport)
     {
-        DeviceViewport(deviceViewport)->Set(v.Left, v.Top, v.Width, v.Height, 0, 0);
+        SetViewport(deviceViewport, v.Left, v.Top, v.Width, v.Height);
     }
     if (useFixedViewport)
-        DeviceViewport(deviceViewport)->Set(fixedViewportLeft, fixedViewportTop, this->width, this->height, 0, 0);
-    driver->ApplyViewport(DeviceViewport(deviceViewport));
+        SetViewport(deviceViewport, fixedViewportLeft, fixedViewportTop, this->width, this->height);
+    driver->ApplyViewport(deviceViewport);
 
     matrix.SetIdentity();
     matrix.M_[0][0] = (float)(2.0 / w);
     matrix.M_[1][1] = (float)(-2.0 / h);
-    float halfPixelX =
-        DeviceViewport(deviceViewport)->GetWidth() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetWidth() : 0.0f;
-    float halfPixelY =
-        DeviceViewport(deviceViewport)->GetHeight() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetHeight() : 0.0f;
+    float halfPixelX = deviceViewport->GetWidth() > 0 ? 1.0f / deviceViewport->GetWidth() : 0.0f;
+    float halfPixelY = deviceViewport->GetHeight() > 0 ? 1.0f / deviceViewport->GetHeight() : 0.0f;
     double x = bx0;
     matrix.M_[0][2] = -1.0 - x * matrix.M_[0][0] - halfPixelX;
     double m11 = (volatile float &)matrix.M_[1][1];
@@ -995,6 +986,8 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     ApplyBlendMode(blendMode);
     driver->SetRenderState(4, 0);
     float bias = -0.5f;
+    int biasBits;
+    memcpy(&biasBits, &bias, sizeof(biasBits));
     sampleModeStage0 = 1;
     sampleModeStage1 = 1;
     driver->SetSamplerState(0, 4, 7);
@@ -1003,7 +996,7 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     driver->SetSamplerState(1, 4, 7);
     driver->SetSamplerState(1, 3, 7);
     driver->SetSamplerState(1, 5, 7);
-    driver->SetSamplerState(0, 6, *(int *)&bias);
+    driver->SetSamplerState(0, 6, biasBits);
     driver->SetRenderState(3, 0);
     driver->SetRenderState(0, 0);
     driver->SetRenderState(0x1d, 0);
@@ -1183,7 +1176,7 @@ Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0
     fixedViewportTop = 0;
     Graphics::GraphicsDriver *currentDriver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     driver = currentDriver;
-    deviceViewport = reinterpret_cast<int>(currentDriver->CreateViewport());
+    deviceViewport = currentDriver->CreateViewport();
     unk1B0 = 0;
     unk1B1 = 0;
     unk1B3 = 0;

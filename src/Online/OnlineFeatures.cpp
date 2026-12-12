@@ -134,13 +134,6 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 void FUN_00427E20();
 void FUN_0042EBD0();
 
-template OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int);
-
-// The section owns a list whose fallback is passed to its constructor by value.
-template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
-{
-}
-
 OnlineFeatures g_onlineFeatures;
 OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
 
@@ -189,11 +182,11 @@ Online::EntitlementInfo::EntitlementInfo()
 // FUNCTION: 0x004741E0 Online::EntitlementInfo::~EntitlementInfo
 
 // FUNCTION: 0x00474240
-ECBase::ECString __cdecl StringTable::GetStringAtOffset(void *blob, int offset)
+ECBase::ECString __cdecl StringTable::GetStringAtOffset(const Gff4::Block *block, int offset)
 {
     const wchar_t *s;
     if (offset != -1)
-        s = reinterpret_cast<const wchar_t *>(static_cast<StringTable *>(blob)->data + sizeof(unsigned int) + offset);
+        s = reinterpret_cast<const wchar_t *>(block->data + sizeof(unsigned int) + offset);
     else
         s = L"";
     return ECBase::ECString(s);
@@ -654,7 +647,7 @@ ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset
     const Gff4::Block *local = 0;
     if (block->FindChild(offset, &local))
     {
-        return StringTable::GetStringAtOffset(const_cast<Gff4::Block *>(local), 0);
+        return StringTable::GetStringAtOffset(local, 0);
     }
     return ECBase::ECString();
 }
@@ -1302,6 +1295,7 @@ void OnlineFeatures::SetCurrentAccountName(const ECBase::ECString &name)
 // FUNCTION: 0x00477F60 ATL::CW2AEX<128>::Init
 
 // FUNCTION: 0x004780F0 ECBase::ECDynArray<OnlineRec24>::At
+template OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int);
 
 // FUNCTION: 0x00478140 ECBase::ECDynArray<AddInItem>::At
 
@@ -2554,7 +2548,7 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECStri
 }
 
 // FUNCTION: 0x0047D7C0
-unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &name)
+unsigned char OnlineFeatures::UnlockAchievementByName(ECBase::ECString &name)
 {
     if (name.empty())
         return 0;
@@ -2568,11 +2562,10 @@ unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &na
                 return 1;
             vec6EF0[i].isUnlocked = 1;
             vec6EF0[i].isNew = 1;
-            ECBase::ECString &recordName = const_cast<ECBase::ECString &>(name);
-            if (recordName.GetLength() > 32)
-                recordName = recordName.Left(32);
+            if (name.GetLength() > 32)
+                name = name.Left(32);
             char buffer[32];
-            strcpy(buffer, recordName.ToNarrow().c_str());
+            strcpy(buffer, name.ToNarrow().c_str());
             const char *record = buffer;
             unsigned char sent = SendOnlineRecords(&record, 1);
             if (sent)
@@ -3514,9 +3507,9 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
 
 // FUNCTION: 0x00480ED0 std::vector<OnlineFeatures::Achievement>::_Ufill
 
-// FUNCTION: 0x00480F10 std::vector<Online::HttpRecord>::_Ucopy
+// FUNCTION: 0x00480F10 std::vector<Online::HttpRecord>::_Umove
 
-// FUNCTION: 0x00480F40 std::vector<OnlineRec24>::_Ucopy
+// FUNCTION: 0x00480F40 std::vector<OnlineRec24>::_Umove
 
 #ifdef DeleteFile
 #undef DeleteFile
@@ -3543,11 +3536,24 @@ template <> ECBase::ECList<IniSectionEntry>::ECList(IniSectionEntry fallback) : 
 {
 }
 
+// FUNCTION: 0x004823D0
+template <> ECBase::ECList<IniSectionEntry>::~ECList()
+{
+}
+
 // FUNCTION: 0x004824E0 std::vector<OnlineRec84>::_Buy
 
 // FUNCTION: 0x00482530 std::vector<Online::DatedRecord>::_Buy
 
 // FUNCTION: 0x00482580 std::vector<OnlineFeatures::Achievement>::_Buy
+
+// FUNCTION: 0x00483920 std::pair<ECBase::ECString,ECBase::ECList<IniSectionEntry> >::pair()
+// The section owns a list whose fallback is passed to its constructor by value.
+template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
+{
+}
+
+// FUNCTION: 0x00483980 std::pair<ECBase::ECString,ECBase::ECList<IniSectionEntry> >::~pair
 
 // FUNCTION: 0x004841D0 std::vector<OnlineRec84>::insert
 
@@ -5703,7 +5709,3 @@ OnlineFeatures::OnlineFeatures()
 
 // VC8 emits the covariant return thunk for the MessageReceiver vftable.
 // FUNCTION: 0x0048F710 OnlineFeatures::Clone
-
-template <> ECBase::ECList<IniSectionEntry>::~ECList()
-{
-}

@@ -1,5 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
+
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -9,6 +9,10 @@ namespace Graphics { class GraphicsDriver; }
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/ModelExport.h"
 
+namespace Graphics
+{
+class GraphicsDriver;
+}
 namespace FacialAnimation
 {
 class FacialAnimationBlueprint;

@@ -8,11 +8,17 @@
 #include "Gff4/StructReader.h"
 #include "ECResMan/ResMan.h"
 #include <stddef.h>
-
+#include <string.h>
 #include "ECFileAccess/Aliases.h"
 #include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/ImageView.h"
+
+template __declspec(noinline) bool std::vector<RIMTree *>::empty() const;
+
+// The executable calls the out-of-line resize at 0x00616F20.
+template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int);
 
 // FUNCTION: 0x00A58300
 ECBase::ECDynArray<ECBase::ECString> *RIMTree::GetAddress_0x48()
@@ -90,11 +96,10 @@ ECBase::ECString RIMTree::GetRimPath(const ECBase::ECString &name)
 bool RIMTree::AreAllRimsLoaded()
 {
     bool result = true;
-    ECBase::ECDynArray<ECBase::ECString> *names = &rimNames;
-    unsigned count = names->size();
+    unsigned count = rimNames.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        ECBase::ECString out = MakeRimFileName((*(names))[i]);
+        ECBase::ECString out = MakeRimFileName(rimNames[i]);
         if (ECResMan::Manager()->GetRimLoadState(&out) != 2)
         {
             result = false;
@@ -108,26 +113,23 @@ bool RIMTree::AreAllRimsLoaded()
 // FUNCTION: 0x00A588F0
 bool RIMTree::Load()
 {
-    ECBase::ECDynArray<ECBase::ECString> *names = &rimNames;
     bool result = true;
-    unsigned count = names->size();
+    unsigned count = rimNames.size();
     unsigned i = 0;
     if (count > 0)
     {
         do
         {
-            ECBase::ECString name =
-                MakeRimFileName((*(names))[i]);
+            ECBase::ECString name = MakeRimFileName(rimNames[i]);
             int st = ECResMan::Manager()->GetRimLoadState(&name);
             if (st != 2 && st != 1)
             {
-                ECBase::ECString path =
-                    GetRimPath((*(names))[i]);
+                ECBase::ECString path = GetRimPath(rimNames[i]);
                 ECResMan::Manager()->AddSource(&path, true, 0x186a7, 0, 0, 0, 0);
                 result = ECResMan::Manager()->LoadRim(&name, false, 0, 0, -1, -1, -1);
                 if (!result)
                     break;
-                manager->SendRimLoaded(&(*(names))[i]);
+                manager->SendRimLoaded(&rimNames[i]);
             }
         } while (++i < count);
     }
@@ -139,21 +141,19 @@ bool RIMTree::Load()
 bool RIMTree::UpdateUnload()
 {
     bool result = true;
-    ECBase::ECDynArray<ECBase::ECString> *names = &rimNames;
-    unsigned count = names->size();
+    unsigned count = rimNames.size();
     unsigned i = 0;
     if (count > 0)
     {
         do
         {
-            ECBase::ECString name =
-                MakeRimFileName((*(names))[i]);
+            ECBase::ECString name = MakeRimFileName(rimNames[i]);
             if (ECResMan::Manager()->IsRimRegistered(&name) == true)
             {
                 int state = ECResMan::Manager()->GetRimLoadState(&name);
                 if (state == 2 || state == 1)
                 {
-                    manager->SendRimUnloaded((*(names))[i]);
+                    manager->SendRimUnloaded(rimNames[i]);
                     ECResMan::Manager()->ReleaseRim(name);
                     result = false;
                 }
@@ -161,14 +161,13 @@ bool RIMTree::UpdateUnload()
                     result = false;
                 else if (state == 0)
                 {
-                    ECBase::ECString path = GetRimPath(*names->At(i));
+                    ECBase::ECString path = GetRimPath(*rimNames.At(i));
                     ECResMan::Manager()->ReleaseSource(path);
                 }
             }
             else
             {
-                ECBase::ECString path =
-                    GetRimPath((*(names))[i]);
+                ECBase::ECString path = GetRimPath(rimNames[i]);
                 ECResMan::Manager()->ReleaseSource(path);
             }
         } while (++i < count);
@@ -246,8 +245,6 @@ RIMTree *RIMTree::FindNode(ECBase::ECString *key)
 
 // FindNode calls empty() out of line (0x0086BEE0, folded with
 // std::vector<void*>::empty).
-template __declspec(noinline) bool std::vector<RIMTree *>::empty() const;
-
 // From src/Resources/0x00A58F30_RIMTreeManager_FindNode.cpp
 // FUNCTION: 0x00A58F30
 RIMTree *RIMTreeManager::FindNode(ECBase::ECString *name)
@@ -296,42 +293,40 @@ void RIMTree::AppendChildren(ECBase::ECDynArray<RIMTree *> *outVector)
 bool RIMTreeManager::Update(float seconds)
 {
     unsigned i;
-    for (i = 0; i < ((ECBase::ECDynArray<RIMTree *> &)unloadingTrees).size(); ++i)
+    for (i = 0; i < unloadingTrees.size(); ++i)
     {
-        RIMTree *tree = static_cast<const ECBase::ECDynArray<RIMTree *> &>(unloadingTrees)[i];
+        RIMTree *tree = unloadingTrees[i];
         if (tree && tree->UpdateUnload() == true)
         {
             unloadingTrees.RemoveValue(tree);
             --i;
         }
     }
-    if (((ECBase::ECDynArray<RIMTree *> &)unloadingTrees).size())
+    if (unloadingTrees.size())
     {
         double timer = unloadTimer;
         unloadTimer = (float)(timer + seconds);
         if (unloadTimer < 10.0f)
             return false;
-        ((ECBase::ECDynArray<RIMTree *> &)unloadingTrees).Clear(false);
+        unloadingTrees.Clear(false);
     }
     unloadTimer = 0.0f;
-    for (i = 0; i < ((ECBase::ECDynArray<RIMTree *> &)queuedTrees).size(); ++i)
-        if (static_cast<const ECBase::ECDynArray<RIMTree *> &>(queuedTrees)[i]->Load() == true)
-            loadingTrees.push_back(static_cast<const ECBase::ECDynArray<RIMTree *> &>(queuedTrees)[i]);
-    ((ECBase::ECDynArray<RIMTree *> &)queuedTrees).Clear(false);
-    for (i = 0; i < ((ECBase::ECDynArray<RIMTree *> &)loadingTrees).size(); ++i)
+    for (i = 0; i < queuedTrees.size(); ++i)
+        if (queuedTrees[i]->Load() == true)
+            loadingTrees.push_back(queuedTrees[i]);
+    queuedTrees.Clear(false);
+    for (i = 0; i < loadingTrees.size(); ++i)
     {
-        if (static_cast<const ECBase::ECDynArray<RIMTree *> &>(loadingTrees)[i]->AreAllRimsLoaded())
+        if (loadingTrees[i]->AreAllRimsLoaded())
         {
-            loadedTrees.push_back(static_cast<const ECBase::ECDynArray<RIMTree *> &>(loadingTrees)[i]);
-            ECBase::ECDynArray<ECBase::ECString> *names =
-                static_cast<const ECBase::ECDynArray<RIMTree *> &>(loadingTrees)[i]->GetAddress_0x48();
+            loadedTrees.push_back(loadingTrees[i]);
+            ECBase::ECDynArray<ECBase::ECString> *names = loadingTrees[i]->GetAddress_0x48();
             for (unsigned j = 0; j < names->size(); ++j)
             {
-                if (ECResMan::Manager()->GetRimLoadState(&RIMTree::MakeRimFileName(
-                        (*(names))[j])) != 2)
-                    SendRimLoaded(&(*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[j]);
+                if (ECResMan::Manager()->GetRimLoadState(&RIMTree::MakeRimFileName((*names)[j])) != 2)
+                    SendRimLoaded(&(*names)[j]);
             }
-            loadingTrees.RemoveValue(static_cast<const ECBase::ECDynArray<RIMTree *> &>(loadingTrees)[i]);
+            loadingTrees.RemoveValue(loadingTrees[i]);
             --i;
         }
     }
@@ -389,14 +384,12 @@ bool RIMTreeManager::Unload(RIMTree *tree)
             unsigned int count = descendants.size();
             for (unsigned int i = 0; i < count; ++i)
             {
-                RIMTree **p = (RIMTree **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(descendants)[i];
-                loadedTrees.RemoveValue(*p);
-                RIMTree **q = (RIMTree **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(descendants)[i];
-                (*q)->UpdateUnload();
-                RIMTree **r = (RIMTree **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(descendants)[i];
-                if (unloadingTrees.IndexOf(*r) == -1)
+                loadedTrees.RemoveValue(descendants[i]);
+                descendants[i]->UpdateUnload();
+                RIMTree *const &entry = descendants[i];
+                if (unloadingTrees.IndexOf(entry) == -1)
                 {
-                    unloadingTrees.push_back(*r);
+                    unloadingTrees.push_back(entry);
                 }
             }
             return true;
@@ -418,7 +411,7 @@ void RIMTreeManager::RequestLoad(RIMTree *tree)
         {
             if (!IsLoading(tree) && !IsLoaded(tree))
             {
-                RIMTree *const &value = static_cast<const ECBase::ECDynArray<RIMTree *> &>(found)[i];
+                RIMTree *const &value = found[i];
                 if (queuedTrees.IndexOf(value) == -1)
                 {
                     queuedTrees.push_back(value);
@@ -428,14 +421,12 @@ void RIMTreeManager::RequestLoad(RIMTree *tree)
     }
 }
 
-// The executable calls the out-of-line resize at 0x00616F20.
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int);
-
 static inline Gff4::ListReader ReadChildList(const Gff4::StructReader &reader, const Gff4::Field *field)
 {
     if (field)
     {
-        const int index = *reinterpret_cast<const int *>(reader.dataPtr + field->offset);
+        int index;
+        memcpy(&index, reader.dataPtr + field->offset, sizeof(index));
         if (index != -1)
         {
             Gff4::ListReader result;
@@ -452,7 +443,7 @@ static inline Gff4::ListReader ReadChildList(const Gff4::StructReader &reader, c
 }
 
 static inline void ReadRimChild(WStringMap<RIMTree *> &map, RIMTree *child, RIMTree *parent,
-                                       Gff4::StructReader &element)
+                                Gff4::StructReader &element)
 {
     RIMTree *value = child;
     child->ReadFromStruct(&element, parent, 0);
@@ -483,24 +474,24 @@ template <> void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release)
 // FUNCTION: 0x00A59980
 void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, const ECBase::ECString *folder)
 {
-    name = reader->ReadWStringById(0xcdd, ECBase::ECString());
+    name = reader->ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
     parent = parentTree;
     if (folder)
         addinFolder = *folder;
 
     Gff4::StructReader::ListPointer names;
-    reader->MakeListReader(&names, reader->GetTemplateView().FindFieldById(0xcdb));
+    reader->MakeListReader(&names, reader->GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeRimList));
     if (names.data && names.offset != 0xffffffffu)
     {
-        const unsigned int count = *reinterpret_cast<const unsigned int *>(names.data + names.offset);
+        const unsigned int count = *Gff4::StructReader::ListPointer::HeaderAt(names.data, names.offset);
         rimNames.resize(count);
         const int offset = names.offset;
         for (unsigned int i = 0; i < count; ++i)
-            rimNames[i] =
-                ECBase::ECString(Gff4::ReadStringPtrAt(names.data, offset + (i + 1) * 4));
+            rimNames[i] = ECBase::ECString(Gff4::ReadStringPtrAt(names.data, offset + (i + 1) * 4));
     }
 
-    Gff4::ListReader list = ReadChildList(*reader, reader->GetTemplateView().FindFieldById(0xcdc));
+    Gff4::ListReader list =
+        ReadChildList(*reader, reader->GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList));
     if (list.first)
     {
         unsigned int count = *list.first;
@@ -521,10 +512,10 @@ void RIMTreeManager::Clear()
 {
     if (rootTree != 0)
     {
-        ((ECBase::ECDynArray<RIMTree *> &)loadedTrees).Clear(false);
-        ((ECBase::ECDynArray<RIMTree *> &)loadingTrees).Clear(false);
-        ((ECBase::ECDynArray<RIMTree *> &)queuedTrees).Clear(false);
-        ((ECBase::ECDynArray<RIMTree *> &)unloadingTrees).Clear(false);
+        loadedTrees.Clear(false);
+        loadingTrees.Clear(false);
+        queuedTrees.Clear(false);
+        unloadingTrees.Clear(false);
         RIMTree *t = rootTree;
         if (t != 0)
         {
@@ -532,7 +523,7 @@ void RIMTreeManager::Clear()
             ::operator delete(t);
         }
         rootTree = 0;
-        ((ECBase::ECDynArray<RIMTree *> &)childTrees).DeleteAll(false);
+        childTrees.DeleteAll(false);
     }
 }
 
@@ -541,13 +532,14 @@ void RIMTreeManager::Clear()
 bool RIMTreeManager::ReadTree(Gff4::StructReader *reader, const ECBase::ECString *parentName)
 {
     bool result = true;
-    Gff4::StructReader field = reader->GetStructField(reader->GetTemplateView().FindFieldById(0xcda));
+    Gff4::StructReader field =
+        reader->GetStructField(reader->GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeRootNode));
     if (!field.dataPtr)
         return false;
 
     if (rootTree && !parentName)
     {
-        ECBase::ECString name = field.ReadWStringById(0xcdd, ECBase::ECString());
+        ECBase::ECString name = field.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
         RIMTree *loaded = rootTree;
         ECBase::ECString *loadedName = &loaded->name;
         if (name.EqualsNoCase(*loadedName) == true)

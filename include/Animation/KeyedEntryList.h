@@ -1,11 +1,25 @@
 #pragma once
 #include "ECBase/ECDynArray.h"
-namespace Graphics { class IBaseObject; }
+namespace Graphics
+{
+class IBaseObject;
+}
 
 class KeyedEntryList
 {
   public:
-    struct Entry;
+    // std::find at 0x00706470 compares all three fields and advances by 12 bytes.
+    struct Entry
+    {
+        unsigned key;
+        Graphics::IBaseObject *obj;
+        unsigned value;
+
+        bool operator==(const Entry &other) const
+        {
+            return key == other.key && obj == other.obj && value == other.value;
+        }
+    };
 
     KeyedEntryList();
     void GetFirstAndLast(Entry **outFirst, Entry **outLast);
@@ -17,8 +31,6 @@ class KeyedEntryList
 
     ECBase::ECDynArray<Entry> entries; // VC8: first at +4, last at +8, capacity end at +12.
 };
-
-#include "Animation/KeyedEntryList/Entry.h"
 
 inline KeyedEntryList::KeyedEntryList() : entries(0)
 {

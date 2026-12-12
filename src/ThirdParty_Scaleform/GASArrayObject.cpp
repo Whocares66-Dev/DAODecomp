@@ -762,32 +762,12 @@ int GASArraySortOnFunctor::Compare(const GASValue *a, const GASValue *b) const
 }
 
 // FUNCTION: 0x009B79E0 GAlg::QuickSort<GArrayAdaptor<GASValue *>,GASArraySortFunctor>
-template void GAlg::QuickSort<GArrayAdaptor<GASValue *>, GASArraySortFunctor>(GArrayAdaptor<GASValue *> &,
-                                                                              GASArraySortFunctor, int);
 
 // FUNCTION: 0x009B7C30 GAlg::QuickSort<GArrayAdaptor<GASValue *>,GASArraySortOnFunctor>
-template void GAlg::QuickSort<GArrayAdaptor<GASValue *>, GASArraySortOnFunctor>(GArrayAdaptor<GASValue *> &,
-                                                                                GASArraySortOnFunctor, int);
 
-// FUNCTION: 0x009B7E90
-template <> inline __declspec(noinline) void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf)
-{
-    if (Elements.size() > 0)
-    {
-        GArrayAdaptor<GASValue *> a(&Elements[0], (UInt)Elements.size());
-        GAlg::QuickSort(a, sf);
-    }
-}
+// FUNCTION: 0x009B7E90 GASArrayObject::Sort<GASArraySortFunctor>
 
-// FUNCTION: 0x009B7EF0
-template <> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor &sf)
-{
-    if (Elements.size() > 0)
-    {
-        GArrayAdaptor<GASValue *> a(&Elements[0], (UInt)Elements.size());
-        GAlg::QuickSort(a, sf);
-    }
-}
+// FUNCTION: 0x009B7EF0 GASArrayObject::Sort<GASArraySortOnFunctor>
 
 // FUNCTION: 0x009B7F60
 void GASArrayProto::sort(const GASFnCall &fn)

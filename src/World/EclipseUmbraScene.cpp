@@ -251,12 +251,6 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh &me
     return false;
 }
 
-static inline void SetSceneRow(Math::Matrix4x4f &matrix, unsigned row, float x, float y, float z, float w)
-{
-    Math::Vector4f values(x, y, z, w);
-    matrix.SetRow(row, &values.x);
-}
-
 static inline float ProjectionSpan(const Math::Matrix4x4f &projection, float nearPlane,
                                    float Math::Matrix4x4f::*axisScale)
 {
@@ -277,11 +271,11 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
     Vector3f u = f.Cross(r);
     Umbra::Matrix4x4 inverse;
     Math::Matrix4x4f matrix;
-    SetSceneRow(matrix, 0, r.x, u.x, f.x, 0);
-    SetSceneRow(matrix, 1, r.y, u.y, f.y, 0);
-    SetSceneRow(matrix, 2, r.z, u.z, f.z, 0);
+    matrix.SetRow(0, Math::Vector4f(r.x, u.x, f.x, 0));
+    matrix.SetRow(1, Math::Vector4f(r.y, u.y, f.y, 0));
+    matrix.SetRow(2, Math::Vector4f(r.z, u.z, f.z, 0));
     Vector3f translation(-position.Dot(r), -position.Dot(u), -position.Dot(f));
-    SetSceneRow(matrix, 3, translation.x, translation.y, translation.z, 1);
+    matrix.SetRow(3, Math::Vector4f(translation.x, translation.y, translation.z, 1));
     {
         Math::Matrix4x4f copy = matrix;
         Inverse(inverse, copy);

@@ -56,16 +56,6 @@ static inline void SetText(BlockRef &item, unsigned field, const ECString &value
     item.SetStringById(field, &value);
 }
 
-static inline void SetInt(BlockRef &item, unsigned field, int value)
-{
-    item.SetInt32(field, value);
-}
-
-static inline void SetUInt(BlockRef &item, unsigned field, unsigned value)
-{
-    item.SetUInt32(field, value);
-}
-
 static inline BlockRef AppendEntry(BlockRef &list)
 {
     BlockRef added, entry;
@@ -82,16 +72,6 @@ static __forceinline float PropertyValue(CreatureProperties &properties, unsigne
     else
         value = 0.0f;
     return value;
-}
-
-static inline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
-{
-    return c->inventory.Get()->money;
-}
-
-static inline int GetMoneyTotal(Money *m)
-{
-    return m->total.Get();
 }
 
 static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned> &storedIds)
@@ -138,8 +118,6 @@ extern unsigned int g_scriptVarTemplateSVR1;
 
 // the cursor of ECList::front is built by a call (0x005389F0)
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
 
 namespace Gff4
 {
@@ -879,21 +857,11 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, const unsigned long lo
     return defaultValue;
 }
 
-static inline CCCreature *GetHeroCreature(CClientExoApp *app)
-{
-    return app->GetCreatureById(app->GetParty()->GetHero());
-}
-
 // GOG passes a single zero word for both defaults. If a field is missing, the
 // getter reads beyond that word when it copies the timestamp or string.
 template <class T> static inline const T &StoryDefault(const unsigned int &word = 0)
 {
     return reinterpret_cast<const T &>(word);
-}
-
-static inline unsigned int GetDword(Gff4::BlockRef &r, unsigned int id, unsigned int def)
-{
-    return r.GetRawDword(id, def);
 }
 
 static __forceinline void WriteAbilityList(Gff4::BlockRef &record, unsigned int field, TiXmlElement *data,
@@ -938,7 +906,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
     int heroLevel = 0;
     if (g_clientExoApp != 0 && g_clientExoApp->GetParty() != 0 && g_clientExoApp->GetModule() != 0)
     {
-        CCCreature *hero = GetHeroCreature(g_clientExoApp);
+        CClientExoApp *app = g_clientExoApp;
+        CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
         if (hero != 0)
         {
             heroLevel = hero->GetLevel();
@@ -960,8 +929,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             if (!record.block)
                 continue;
             ECBase::ECString utc;
-            int id = GetDword(record, Gff4::FieldId::SavegameStorySoFarEventID, 0u);
-            int playTime = GetDword(record, Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
+            int id = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarEventID, 0u);
+            int playTime = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
             unsigned long long timestamp =
                 record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, StoryDefault<unsigned long long>());
             ECBase::ECString screenshot =
@@ -988,8 +957,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             if (!record.block)
                 continue;
             ECBase::ECString utc;
-            int id = GetDword(record, Gff4::FieldId::SavegameStorySoFarEventID, 0u);
-            int playTime = GetDword(record, Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
+            int id = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarEventID, 0u);
+            int playTime = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
             unsigned long long timestamp =
                 record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, StoryDefault<unsigned long long>());
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
@@ -1001,13 +970,13 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             TiXmlElement *data = new TiXmlElement("LevelData");
             ECBase::ECString area =
                 record.GetStringById(Gff4::FieldId::SavegameStorySoFarArea, StoryDefault<ECString>());
-            int level = GetDword(record, Gff4::FieldId::SavegameStorySoFarLevel, 0u);
-            int money = GetDword(record, Gff4::FieldId::SavegameStorySoFarMoney, 0u);
-            int currentHealth = GetDword(record, Gff4::FieldId::SavegameStorySoFarCurrentHealth, 0u);
-            int maxHealth = GetDword(record, Gff4::FieldId::SavegameStorySoFarTotalHealth, 0u);
-            int currentStamina = GetDword(record, Gff4::FieldId::SavegameStorySoFarCurrentStamina, 0u);
-            int maxStamina = GetDword(record, Gff4::FieldId::SavegameStorySoFarTotalStamina, 0u);
-            int xp = GetDword(record, Gff4::FieldId::SavegameStorySoFarCurrentXP, 0u);
+            int level = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarLevel, 0u);
+            int money = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarMoney, 0u);
+            int currentHealth = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarCurrentHealth, 0u);
+            int maxHealth = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarTotalHealth, 0u);
+            int currentStamina = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarCurrentStamina, 0u);
+            int maxStamina = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarTotalStamina, 0u);
+            int xp = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarCurrentXP, 0u);
             data->SetAttribute("Area", area.ToUtf8().c_str());
             data->SetAttribute("Money", money);
             data->SetAttribute("CurrentHealth", currentHealth);
@@ -1037,9 +1006,9 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                         g_rules->gdaStore->FindTable(0x62)->GetStringByRowId(statRows[j], 0x1f872a59, &name);
                         TiXmlElement *statElement = new TiXmlElement(name.ToUtf8().c_str());
                         statElement->SetAttribute(
-                            "Base", GetDword(statEntry, Gff4::FieldId::SavegameStorySoFarAttributeBase, 0u));
+                            "Base", statEntry.GetRawDword(Gff4::FieldId::SavegameStorySoFarAttributeBase, 0u));
                         statElement->SetAttribute(
-                            "Modifier", GetDword(statEntry, Gff4::FieldId::SavegameStorySoFarAttributeModifier, 0u));
+                            "Modifier", statEntry.GetRawDword(Gff4::FieldId::SavegameStorySoFarAttributeModifier, 0u));
                         list->LinkEndChild(statElement);
                     }
                 }
@@ -1056,16 +1025,16 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                     if (itemEntry.block != 0)
                     {
                         TiXmlElement *slotEl = new TiXmlElement("Slot");
-                        slotEl->SetAttribute("Index",
-                                             GetDword(itemEntry, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, 0u));
+                        slotEl->SetAttribute(
+                            "Index", itemEntry.GetRawDword(Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, 0u));
                         slotEl->SetAttribute("ResRef",
                                              itemEntry
                                                  .GetStringById(Gff4::FieldId::SavegameStorySoFarEquipmentResRef,
                                                                 StoryDefault<ECString>())
                                                  .ToUtf8()
                                                  .c_str());
-                        slotEl->SetAttribute(
-                            "StackSize", GetDword(itemEntry, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, 0u));
+                        slotEl->SetAttribute("StackSize", itemEntry.GetRawDword(
+                                                              Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, 0u));
                         equipped->LinkEndChild(slotEl);
                         Gff4::BlockRef props;
                         itemEntry.GetStructListField(&props, Gff4::FieldId::SavegameStorySoFarItemData);
@@ -1085,10 +1054,10 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                                 TiXmlElement *powerElement = new TiXmlElement("ItemPropertyPower");
                                 propertyElement->SetAttribute("Index", k);
                                 propertyElement->SetAttribute(
-                                    "ID", GetDword(prop, Gff4::FieldId::SavegameStorySoFarItemProperty, 0u));
+                                    "ID", prop.GetRawDword(Gff4::FieldId::SavegameStorySoFarItemProperty, 0u));
                                 powerElement->SetAttribute("Index", k);
                                 powerElement->SetAttribute(
-                                    "ID", GetDword(prop, Gff4::FieldId::SavegameStorySoFarItemPower, 0u));
+                                    "ID", prop.GetRawDword(Gff4::FieldId::SavegameStorySoFarItemPower, 0u));
                                 propList->LinkEndChild(propertyElement);
                                 powerList->LinkEndChild(powerElement);
                             }
@@ -1487,7 +1456,7 @@ void SaveGame::RecordStorySoFarLevelUp()
         levels.GetStructListElement(&level, i);
         if (level.block)
         {
-            unsigned recorded = GetDword(level, Gff4::FieldId::SavegameStorySoFarLevel, 0U);
+            unsigned recorded = level.GetRawDword(Gff4::FieldId::SavegameStorySoFarLevel, 0U);
             if (recorded == unsigned(hero->GetLevel()))
                 return;
         }
@@ -1501,7 +1470,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     _time64(&now);
     {
         unsigned playTime = g_clientExoApp->player->ForScript_GetPlayTime();
-        SetUInt(entry, Gff4::FieldId::SavegameStorySoFarEventID, 100000 + hero->GetLevel());
+        entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarEventID, 100000 + hero->GetLevel());
         entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarGameTime, playTime);
     }
     entry.SetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, now);
@@ -1518,18 +1487,22 @@ void SaveGame::RecordStorySoFarLevelUp()
         }
     }
     entry.SetStringById(Gff4::FieldId::SavegameStorySoFarArea, &name);
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarLevel, hero->GetLevel());
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarLevel, hero->GetLevel());
     {
-        int total = GetMoneyTotal(GetMoneyAttribute(hero).Get());
-        SetInt(entry, Gff4::FieldId::SavegameStorySoFarMoney, total);
+        SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &moneyAttribute = hero->inventory.Get()->money;
+        Money *money = moneyAttribute.Get();
+        int total = money->total.Get();
+        entry.SetInt32(Gff4::FieldId::SavegameStorySoFarMoney, total);
     }
     CreatureProperties &properties = stats->properties;
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentHealth, static_cast<int>(PropertyValue(properties, 7, true)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalHealth, static_cast<int>(PropertyValue(properties, 7, false)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentStamina,
-           static_cast<int>(PropertyValue(properties, 8, true)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalStamina, static_cast<int>(PropertyValue(properties, 8, false)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentXP, static_cast<int>(PropertyValue(properties, 19, false)));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentHealth,
+                   static_cast<int>(PropertyValue(properties, 7, true)));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalHealth, static_cast<int>(PropertyValue(properties, 7, false)));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentStamina,
+                   static_cast<int>(PropertyValue(properties, 8, true)));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalStamina,
+                   static_cast<int>(PropertyValue(properties, 8, false)));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentXP, static_cast<int>(PropertyValue(properties, 19, false)));
     BlockRef spells;
     entry.GetStructFieldRef(&spells, Gff4::FieldId::SavegameStorySoFarSpellList);
     if (spells.block)
@@ -1568,10 +1541,10 @@ void SaveGame::RecordStorySoFarLevelUp()
             BlockRef attribute = AppendEntry(attributes);
             if (attribute.block)
             {
-                SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeBase,
-                       static_cast<int>(properties.GetBase(attributeIds[i])));
-                SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeModifier,
-                       static_cast<int>(properties.GetModifier(attributeIds[i])));
+                attribute.SetInt32(Gff4::FieldId::SavegameStorySoFarAttributeBase,
+                                   static_cast<int>(properties.GetBase(attributeIds[i])));
+                attribute.SetInt32(Gff4::FieldId::SavegameStorySoFarAttributeModifier,
+                                   static_cast<int>(properties.GetModifier(attributeIds[i])));
             }
         }
     }
@@ -1592,9 +1565,9 @@ void SaveGame::RecordStorySoFarLevelUp()
         if ((slot == 0 || slot == 1 || slot == 2) && IsStoredItem(item, storedIds))
             continue;
         BlockRef savedItem = AppendEntry(equipmentList);
-        SetUInt(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, it.GetLocation().slot);
+        savedItem.SetUInt32(Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, it.GetLocation().slot);
         SetText(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentResRef, item->tagText.ToNarrow().c_str());
-        SetInt(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, item->stackSize.Get());
+        savedItem.SetInt32(Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, item->stackSize.Get());
         ECBase::ECDynArray<int> ids;
         item->CollectProperties(&ids, 1);
         BlockRef list;
@@ -1608,18 +1581,13 @@ void SaveGame::RecordStorySoFarLevelUp()
                 {
                     int power = 0;
                     item->SumPropertyPower(ids[i], &power, 1);
-                    SetUInt(property, Gff4::FieldId::SavegameStorySoFarItemProperty, ids[i]);
+                    property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemProperty, ids[i]);
                     property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemPower,
                                        reinterpret_cast<const unsigned int &>(power));
                 }
             }
         }
     }
-}
-
-static inline unsigned char GetFieldFlags(const Gff4::Field *field)
-{
-    return static_cast<unsigned char>(field->typeWord >> 30);
 }
 
 // FUNCTION: 0x00647280
@@ -1655,7 +1623,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
         if (root.dataPtr != 0)
         {
             Gff4::Field *field = FindField(root, Gff4::FieldId::SavegameAddinsList);
-            if ((GetFieldFlags(field) & 1) != 0)
+            if ((static_cast<unsigned char>(field->typeWord >> 30) & 1) != 0)
             {
                 Gff4::ListReader list;
                 root.ReadListById(&list, Gff4::FieldId::SavegameAddinsList);

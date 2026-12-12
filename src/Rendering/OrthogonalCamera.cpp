@@ -71,142 +71,91 @@ void Renderer::OrthogonalCamera::UnprojectScreenPoint(int x, int y, Math::Vector
     }
 }
 
+static inline float DotXYZ(const Math::Vector4f &normal, const Math::Vector4f &point)
+{
+    return normal.y * point.y + normal.x * point.x + normal.z * point.z;
+}
+
+static inline void ProjectPoint(Math::Vector4f &projected, const Math::Matrix4x4f &cameraToWorld, Math::Vector4f &axis,
+                                Math::Vector4f &transformed)
+{
+    axis.w = 1.0f;
+    const Math::Vector4f &result = *Math::Matrix4x4f::MultiplyVector4(&transformed, cameraToWorld, axis);
+    projected.x = result.x;
+    projected.y = result.y;
+    projected.z = result.z;
+    projected.w = result.w;
+    projected.NormalizeW();
+}
+
 // From src/Rendering/0x00A254D0_Renderer_OrthogonalCamera_GetFrustumPlanes.cpp
 // FUNCTION: 0x00A254D0
-void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planesOut)
+void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planes)
 {
-    Math::Plane *planes = planesOut;
-    struct Frame
-    {
-        Math::Vector4f n;
-        Math::Vector4f p;
-        Quaternion q;
-        Math::Vector4f vec;
-        Math::Vector4f v;
-        Math::Vector4f outv;
-    } L;
-    Math::Vector4f &n = L.n;
-    Math::Vector4f &p = L.p;
-    Quaternion &q = L.q;
-    Math::Vector4f &vec = L.vec;
-    Math::Vector4f &v = L.v;
-    Math::Vector4f &outv = L.outv;
-    Math::Vector4f *r;
-    float d;
+    Math::Vector4f normal;
+    Math::Vector4f point;
+    Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f vectors[3];
+    Math::Vector4f &projected = vectors[0];
+    Math::Vector4f &axis = vectors[1];
+    Math::Vector4f &transformed = vectors[2];
 
-    q.x = 0.0f;
-    q.y = 0.0f;
-    q.z = 0.0f;
-    q.w = 1.0f;
-    cameraToWorld.ToQuaternion(&q.x, 1.0f);
+    const Vector3 *const direction = (const Vector3 *)&axis;
+    cameraToWorld.ToQuaternion(&rotation.x, 1.0f);
 
-    vec.x = left;
-    vec.y = 0.0f;
-    vec.z = 0.0f;
-    vec.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&v, cameraToWorld, vec);
-    float inv = (r->w != 0.0f) ? 1.0f / r->w : 1.0f;
-    p.x = (volatile float &)r->x * inv;
-    p.y = r->y * inv;
-    p.z = r->z * inv;
-    v.x = 1.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    Quaternion::RotateVector(&n, &q, (const Vector3 *)&v.x);
-    d = n.y * p.y + n.x * p.x + n.z * p.z;
-    planes[0].SetFromNormalDistance(&n, -d, false);
+    SetXYZ(projected, left, 0.0f, 0.0f);
+    projected.w = 1.0f;
+    Math::Vector4f *result = Math::Matrix4x4f::MultiplyVector4(&axis, cameraToWorld, projected);
+    float inverseW = (result->w != 0.0f) ? 1.0f / result->w : 1.0f;
+    point.x = result->x * inverseW;
+    point.y = result->y * inverseW;
+    point.z = result->z * inverseW;
+    SetXYZ(axis, 1.0f, 0.0f, 0.0f);
+    Quaternion::RotateVector(&normal, &rotation, direction);
+    float distance = DotXYZ(normal, point);
+    planes[0].SetFromNormalDistance(&normal, -distance, false);
 
-    v.x = right;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv, cameraToWorld, v);
-    vec.x = r->x;
-    vec.y = r->y;
-    vec.z = r->z;
-    vec.w = r->w;
-    vec.NormalizeW();
-    v.x = -1.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    p.v = vec.v;
-    n.v = Quaternion::RotateVector(&outv, &q, (const Vector3 *)&v.x)->v;
-    d = n.y * p.y + n.x * p.x + n.z * p.z;
-    planes[1].SetFromNormalDistance(&n, -d, false);
+    SetXYZ(axis, right, 0.0f, 0.0f);
+    ProjectPoint(projected, cameraToWorld, axis, transformed);
+    SetXYZ(axis, -1.0f, 0.0f, 0.0f);
+    point.v = projected.v;
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
+    distance = DotXYZ(normal, point);
+    planes[1].SetFromNormalDistance(&normal, -distance, false);
 
-    vec.y = bottom;
-    v.x = 0.0f;
-    v.y = vec.y;
-    v.z = 0.0f;
-    v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv, cameraToWorld, v);
-    vec.x = r->x;
-    vec.y = r->y;
-    vec.z = r->z;
-    vec.w = r->w;
-    vec.NormalizeW();
-    v.x = 0.0f;
-    v.y = -1.0f;
-    v.z = 0.0f;
-    p.v = vec.v;
-    n.v = Quaternion::RotateVector(&outv, &q, (const Vector3 *)&v.x)->v;
-    planes[2].SetFromNormalDistance(&n, n.y * p.y + n.x * p.x + n.z * p.z, false);
+    projected.y = bottom;
+    SetXYZ(axis, 0.0f, projected.y, 0.0f);
+    ProjectPoint(projected, cameraToWorld, axis, transformed);
+    SetXYZ(axis, 0.0f, -1.0f, 0.0f);
+    point.v = projected.v;
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
+    planes[2].SetFromNormalDistance(&normal, DotXYZ(normal, point), false);
 
-    vec.y = top;
-    v.x = 0.0f;
-    v.y = vec.y;
-    v.z = 0.0f;
-    v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv, cameraToWorld, v);
-    vec.x = r->x;
-    vec.y = r->y;
-    vec.z = r->z;
-    vec.w = r->w;
-    vec.NormalizeW();
-    v.x = 0.0f;
-    v.y = 1.0f;
-    v.z = 0.0f;
-    p.v = vec.v;
-    n.v = Quaternion::RotateVector(&outv, &q, (const Vector3 *)&v.x)->v;
-    planes[3].SetFromNormalDistance(&n, n.y * p.y + n.x * p.x + n.z * p.z, false);
+    projected.y = top;
+    SetXYZ(axis, 0.0f, projected.y, 0.0f);
+    ProjectPoint(projected, cameraToWorld, axis, transformed);
+    SetXYZ(axis, 0.0f, 1.0f, 0.0f);
+    point.v = projected.v;
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
+    planes[3].SetFromNormalDistance(&normal, DotXYZ(normal, point), false);
 
-    vec.z = nearDistance;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = vec.z;
-    v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv, cameraToWorld, v);
-    vec.x = r->x;
-    vec.y = r->y;
-    vec.z = r->z;
-    vec.w = r->w;
-    vec.NormalizeW();
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = -1.0f;
-    p.v = vec.v;
-    n.v = Quaternion::RotateVector(&outv, &q, (const Vector3 *)&v.x)->v;
-    d = n.y * p.y + n.x * p.x + n.z * p.z;
-    planes[4].SetFromNormalDistance(&n, -d, false);
+    projected.z = nearDistance;
+    SetXYZ(axis, 0.0f, 0.0f, projected.z);
+    ProjectPoint(projected, cameraToWorld, axis, transformed);
+    SetXYZ(axis, 0.0f, 0.0f, -1.0f);
+    point.v = projected.v;
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
+    distance = DotXYZ(normal, point);
+    planes[4].SetFromNormalDistance(&normal, -distance, false);
 
-    vec.z = farDistance;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = vec.z;
-    v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv, cameraToWorld, v);
-    vec.x = r->x;
-    vec.y = r->y;
-    vec.z = r->z;
-    vec.w = r->w;
-    vec.NormalizeW();
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 1.0f;
-    p.v = vec.v;
-    n.v = Quaternion::RotateVector(&outv, &q, (const Vector3 *)&v.x)->v;
-    d = n.y * p.y + n.x * p.x + n.z * p.z;
-    planes[5].SetFromNormalDistance(&n, -d, false);
+    projected.z = farDistance;
+    SetXYZ(axis, 0.0f, 0.0f, projected.z);
+    ProjectPoint(projected, cameraToWorld, axis, transformed);
+    SetXYZ(axis, 0.0f, 0.0f, 1.0f);
+    point.v = projected.v;
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
+    distance = DotXYZ(normal, point);
+    planes[5].SetFromNormalDistance(&normal, -distance, false);
 }
 
 // the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)

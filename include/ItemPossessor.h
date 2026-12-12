@@ -1,11 +1,6 @@
 #pragma once
-#include <windows.h>
-// ItemMove is only named here (a return type): a file that calls these members
-// includes ItemMove.h
-class ItemMove;
-class CCItem;
+
 #include "ItemLocation.h"
-namespace ECBase { class ECString; }
 
 class ItemPossessor
 {

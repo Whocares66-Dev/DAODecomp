@@ -14,7 +14,6 @@
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include <math.h>
 #include <string.h>
-namespace ECFileAccess { class ImageTextInfo; }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -168,18 +167,17 @@ void Graphics::GraphicsDriver::UploadTextureLevel(Texture2D *texture, int level,
 void Graphics::GraphicsDriver::ApplyBrightnessContrastGamma(float brightness, float contrast, float gamma)
 {
     unsigned short ramp[256];
-    float a = (float)(contrast * 0.5235987901687622 + 0.7853981852531433);
+    float a = static_cast<float>(contrast * 0.5235987901687622 + 0.7853981852531433);
     contrast = tan(a);
-    float invGamma = (float)(1.0 / gamma);
+    float invGamma = static_cast<float>(1.0 / gamma);
     unsigned int i = 0;
     do
     {
-        float x = (float)i;
-        x = (float)(x / 255.0);
-        float p = (float)pow((double)x, (double)invGamma);
-        float v = (float)((p - 0.5) * contrast + 0.5 + brightness);
+        float x = static_cast<float>(i) / 255.0f;
+        float p = static_cast<float>(pow(static_cast<double>(x), static_cast<double>(invGamma)));
+        float v = static_cast<float>((p - 0.5) * contrast + 0.5 + brightness);
         v = (v > 0.0f ? v : 0.0f) < 1.0f ? (v > 0.0f ? v : 0.0f) : 1.0f;
-        ramp[i] = (unsigned short)(int)(v * 65535.0);
+        ramp[i] = static_cast<unsigned short>(v * 65535.0);
     } while (++i < 0x100);
     SetGammaRamp(ramp, ramp, ramp);
 }

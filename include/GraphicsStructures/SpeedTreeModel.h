@@ -1,21 +1,7 @@
 #pragma once
-namespace Graphics { struct DeviceStatePair; }
 #include <stddef.h>
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/VertexElement.h"
-// GraphicsStructures::SpeedTreeModel: one SpeedTree model (all trees of one
-// species), the exe's class with RTTI and a one-slot vftable: slot 0 0x00536E60
-// `scalar deleting destructor' (RTTI -> COL -> vftable 0x00AF75EC). Size 0xD60:
-// `push 0xD60` before operator new at 0x00536D95 (SpeedTreeLibrary::AddTree),
-// constructor 0x005355B0 called at 0x00536DB2 (structs.csv
-// SpeedTreeModel.sizeof). Every member below is a structs.csv row with its
-// witness in the comment; bytes without a row stay pad_XXXX with their extent.
-// The SDK class CSpeedTreeRT is the base (0x005355DC calls its constructor
-// 0x0090A530 on this); its own data is not shown by the exe, so it is part of
-// the pad below +0xF8 and CSpeedTreeRT carries no members. Vector members are
-// the unaligned Math::VectorUA4f: a 16-aligned member would move the first
-// member after the vptr to +0x10, which the exe does not do (constructor stores
-// at +0xF8).
 #include <xmmintrin.h>
 #include <vector>
 #include "ECBase/ECDynArray.h"
@@ -26,8 +12,10 @@ namespace Graphics { struct DeviceStatePair; }
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "Math/Float4.h"
+
 namespace Graphics
 {
+struct DeviceStatePair;
 class Batch;
 class MaterialObjectInstance;
 class MaterialSemantic;
@@ -44,6 +32,20 @@ namespace GraphicsStructures
 class SpeedTreeInstance;
 struct LeafLod;
 class SpeedTreeLibrary;
+
+// GraphicsStructures::SpeedTreeModel: one SpeedTree model (all trees of one
+// species), the exe's class with RTTI and a one-slot vftable: slot 0 0x00536E60
+// `scalar deleting destructor' (RTTI -> COL -> vftable 0x00AF75EC). Size 0xD60:
+// `push 0xD60` before operator new at 0x00536D95 (SpeedTreeLibrary::AddTree),
+// constructor 0x005355B0 called at 0x00536DB2 (structs.csv
+// SpeedTreeModel.sizeof). Every member below is a structs.csv row with its
+// witness in the comment; bytes without a row stay pad_XXXX with their extent.
+// The SDK class CSpeedTreeRT is the base (0x005355DC calls its constructor
+// 0x0090A530 on this); its own data is not shown by the exe, so it is part of
+// the pad below +0xF8 and CSpeedTreeRT carries no members. Vector members are
+// the unaligned Math::VectorUA4f: a 16-aligned member would move the first
+// member after the vptr to +0x10, which the exe does not do (constructor stores
+// at +0xF8).
 class SpeedTreeModel : public CSpeedTreeRT
 {
   public:
@@ -54,10 +56,10 @@ class SpeedTreeModel : public CSpeedTreeRT
       public:
         KindGeometry(); // 0x00535440
         ~KindGeometry();
-        VertexElement *vertexElements;       // +0x00 (0x00533D4B mov [edi],ebp)
-        unsigned int vertexSize;             // +0x04
-        unsigned int vertexCount;            // +0x08
-        Map<int, int> elementKinds;          // +0x0C, 0x14 bytes (0x00533D26 lea ecx,[edi+0xC])
+        VertexElement *vertexElements; // +0x00 (0x00533D4B mov [edi],ebp)
+        unsigned int vertexSize;       // +0x04
+        unsigned int vertexCount;      // +0x08
+        Map<int, int> elementKinds;    // +0x0C, 0x14 bytes (0x00533D26 lea ecx,[edi+0xC])
         // +0x20, 8 bytes (constructor 0x00455B30 at 0x0053549C): one batch per LOD (the loaders store
         // CreateBatch / CreateIndexedBatch results, the destructor passes each to DestroyBatch)
         FixedArray<Graphics::Batch *> batches;
@@ -68,7 +70,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     static int s_instanceCount;                             // count of live models: +1 in the constructor 0x005355B0
                                                             // (0x0053581F), -1 in the destructor 0x00535850
     SpeedTreeModel(int modelId, SpeedTreeLibrary *library); // 0x005355B0
-    void FillBillboardInstance(SpeedTreeInstance *, Math::VectorUA4f *);             // 0x00530A20
+    void FillBillboardInstance(SpeedTreeInstance *, Math::VectorUA4f *); // 0x00530A20
     // matched members, in address order (signatures from the matched definitions)
     bool IsEnabled() const;                                         // 0x0052CC50
     void SetEnabled(bool enabled);                                  // 0x0052C070
@@ -83,17 +85,17 @@ class SpeedTreeModel : public CSpeedTreeRT
     void ReleaseAllGeometry();                                      // 0x0052DD20
     bool SelectKind(int kind);                                      // 0x0052DD60
     void DrawLeafInstance(SpeedTreeInstance *instance,
-                          Renderer::RenderContext *drawArg);      // 0x0052DE10
-    void SetInstanceConstants(SpeedTreeInstance *instance); // 0x0052DFA0
+                          Renderer::RenderContext *drawArg);     // 0x0052DE10
+    void SetInstanceConstants(SpeedTreeInstance *instance);      // 0x0052DFA0
     void SetBranchMaterialMaps(CSpeedTreeRT::SMapBank *mapBank); // 0x0052F400
     void SetFrondMaterialMaps(CSpeedTreeRT::SMapBank *mapBank);  // 0x0052F6D0
-    bool SetupMaterials();                     // 0x0052F9C0
+    bool SetupMaterials();                                       // 0x0052F9C0
     void CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
                                  unsigned int baseOffset);                                            // 0x00530960
     void AppendBillboardTexCoords(SpeedTreeLibrary *library);                                         // 0x00530B70
-    void DrawInstance(SpeedTreeInstance *instance, Renderer::RenderContext *drawArg);                                                 // 0x00530C20
+    void DrawInstance(SpeedTreeInstance *instance, Renderer::RenderContext *drawArg);                 // 0x00530C20
     void UpdateShaderConstants();                                                                     // 0x00530DB0
-    GraphicsStructures::SpeedTreeInstance *CreateInstance();                                                                           // 0x00532830
+    GraphicsStructures::SpeedTreeInstance *CreateInstance();                                          // 0x00532830
     void BuildGeometry(int kind);                                                                     // 0x005339E0
     void FillVertexBuffer(char *dest, int kind);                                                      // 0x005359F0
     void WriteVertices(char *dest, const SGeometry::IndexedGeometry *geometry, KindGeometry *layout); // 0x00533F70
@@ -142,9 +144,9 @@ class SpeedTreeModel : public CSpeedTreeRT
                                                            // g_vLeafAngleScalars (+0xC6C)
     float leafRustleScalar;                                // +0xAB4: 0x00531374 fld [esi+0xAB4] becomes y of
                                                            // g_vLeafAngleScalars
-    int leafIndexCount;                                       // +0xAB8: 0x00535AF2 mov edi, dword ptr [esi + 0xab8]
+    int leafIndexCount;                                    // +0xAB8: 0x00535AF2 mov edi, dword ptr [esi + 0xab8]
     int *leafIndices;                                      // +0xABC: 0x0052C513 mov eax, dword ptr [esi + 0xabc]
-    int *leafLodIndexOffsets;                                      // +0xAC0: 0x0052C530 mov eax, dword ptr [esi + 0xac0]
+    int *leafLodIndexOffsets;                              // +0xAC0: 0x0052C530 mov eax, dword ptr [esi + 0xac0]
     int *lodCounts;                                        // +0xAC4: 0x005309A0 mov ecx, dword ptr [esi + 0xac4]
     float cameraAzimuth;                                   // +0xAC8: 0x00530F9A fst [esi+0xAC8]: atan2(-D.y, -D.x)
                                                            // of the SpeedTree camera direction D, plus 2*pi when
@@ -206,27 +208,28 @@ class SpeedTreeModel : public CSpeedTreeRT
     float leafLightingAdjust;                              // +0xCBC: 0x0053123D fstp [esi+0xCBC] from
                                                            // CSpeedTreeRT::GetLeafLightingAdjustment (call
                                                            // 0x00531238)
-    __m128 renderTransform[4];                             // +0xCC0: the instance's renderTransform rows, 0x0052E003/0x0052E011/0x0052E01F/0x0052E034 movaps [edi+0xcc0..0xcf0]
-    Math::VectorUA4f rotationTrigValues;                   // +0xD00: 0x0052FCCB lea of +0xD00 bound as
-                                                           // g_vRotationTrigValues (its VectorUA4f()
-                                                           // constructor is empty)
-    float windMatrixOffset;                                // +0xD10: 0x0052FB61 lea edi,[esi+0xD10] bound as
-                                                           // g_fWindMatrixOffset
-    Graphics::MaterialSemantic *branchPssmSemantic;                                     // +0xD14: 0x0052D931 mov dword ptr [esi + 0xd14], eax
-    Graphics::MaterialSemantic *leafCardPssmSemantic;                                     // +0xD18: 0x0052DB25 mov dword ptr [esi + 0xd18], eax
-    Graphics::MaterialSemantic *leafMeshPssmSemantic;                                     // +0xD1C: 0x0052DBEB mov dword ptr [esi + 0xd1c], eax
-    Graphics::MaterialSemantic *branchDepthWriteSemantic;                                     // +0xD20: 0x0052D96A mov dword ptr [esi + 0xd20], eax
-    Graphics::MaterialSemantic *leafCardDepthWriteSemantic;                                     // +0xD24: 0x0052DB5E mov dword ptr [esi + 0xd24], eax
-    Graphics::MaterialObjectInstance *branchMaterial;      // +0xD28: 0x00534D6C mov edi,[esi+0xD28] (kind 1
-    Graphics::MaterialObjectInstance *frondMaterial;       // +0xD2C: 0x0052DD9E mov eax,[ecx+0xd2c]
-    Graphics::MaterialObjectInstance *leafCardMaterial;    // +0xD30: 0x0052DDAC mov eax,[ecx+0xd30]
-    Graphics::MaterialObjectInstance *leafMeshMaterial;    // +0xD34: 0x0052DDBA mov eax,[ecx+0xd34]
-    Graphics::MaterialObjectInstance *selectedMaterial;    // +0xD38: 0x0052DDCC mov [ecx+0xd38],eax
+    __m128 renderTransform[4];                             // +0xCC0: the instance's renderTransform rows,
+                               // 0x0052E003/0x0052E011/0x0052E01F/0x0052E034 movaps [edi+0xcc0..0xcf0]
+    Math::VectorUA4f rotationTrigValues;                    // +0xD00: 0x0052FCCB lea of +0xD00 bound as
+                                                            // g_vRotationTrigValues (its VectorUA4f()
+                                                            // constructor is empty)
+    float windMatrixOffset;                                 // +0xD10: 0x0052FB61 lea edi,[esi+0xD10] bound as
+                                                            // g_fWindMatrixOffset
+    Graphics::MaterialSemantic *branchPssmSemantic;         // +0xD14: 0x0052D931 mov dword ptr [esi + 0xd14], eax
+    Graphics::MaterialSemantic *leafCardPssmSemantic;       // +0xD18: 0x0052DB25 mov dword ptr [esi + 0xd18], eax
+    Graphics::MaterialSemantic *leafMeshPssmSemantic;       // +0xD1C: 0x0052DBEB mov dword ptr [esi + 0xd1c], eax
+    Graphics::MaterialSemantic *branchDepthWriteSemantic;   // +0xD20: 0x0052D96A mov dword ptr [esi + 0xd20], eax
+    Graphics::MaterialSemantic *leafCardDepthWriteSemantic; // +0xD24: 0x0052DB5E mov dword ptr [esi + 0xd24], eax
+    Graphics::MaterialObjectInstance *branchMaterial;       // +0xD28: 0x00534D6C mov edi,[esi+0xD28] (kind 1
+    Graphics::MaterialObjectInstance *frondMaterial;        // +0xD2C: 0x0052DD9E mov eax,[ecx+0xd2c]
+    Graphics::MaterialObjectInstance *leafCardMaterial;     // +0xD30: 0x0052DDAC mov eax,[ecx+0xd30]
+    Graphics::MaterialObjectInstance *leafMeshMaterial;     // +0xD34: 0x0052DDBA mov eax,[ecx+0xd34]
+    Graphics::MaterialObjectInstance *selectedMaterial;     // +0xD38: 0x0052DDCC mov [ecx+0xd38],eax
     ECBase::ECDynArray<Graphics::RenderStream *> indexBufferHandles; // +0xD3C: 0x0053569F lea ecx,[esi+0xD3C]
-    Graphics::DeviceStatePair *frondStateEntry;        // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
+    Graphics::DeviceStatePair *frondStateEntry;    // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
     Graphics::DeviceStatePair *leafCardStateEntry; // +0xD50: 0x0052DAF5 mov dword ptr [esi + 0xd50], eax
-    char pad_0D54[0x4];        // +0xD54: no row in structs.csv covers these bytes
-    unsigned char d58;         // +0xD58: 0x005356FD mov byte ptr [esi + 0xd58], bl
-    char pad_0D59[0x7];        // +0xD59: no row in structs.csv covers these bytes
+    char pad_0D54[0x4];                            // +0xD54: no row in structs.csv covers these bytes
+    unsigned char d58;                             // +0xD58: 0x005356FD mov byte ptr [esi + 0xd58], bl
+    char pad_0D59[0x7];                            // +0xD59: no row in structs.csv covers these bytes
 };
 } // namespace GraphicsStructures

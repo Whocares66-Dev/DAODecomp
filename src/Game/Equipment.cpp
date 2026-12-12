@@ -631,6 +631,8 @@ inline void Equipment::Load(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x00798040 DirtyFlaggable::~DirtyFlaggable
 
+// FUNCTION: 0x007980A0 ECBase::ECDynArray<EquipmentSet>::~ECDynArray
+
 // From src/Game/0x007980B0_Equipment_Equipment.cpp
 // FUNCTION: 0x007980B0
 Equipment::~Equipment()
@@ -714,6 +716,8 @@ static __forceinline unsigned int OwnerIdOf(CCCreature *o)
     unsigned int id = o->CGameObject_data.Get();
     return id;
 }
+
+// FUNCTION: 0x00798BC0 ECBase::ECDynArray<EquipmentSet>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x00798C60
 Equipment::Equipment(CCCreature *ownerObj)

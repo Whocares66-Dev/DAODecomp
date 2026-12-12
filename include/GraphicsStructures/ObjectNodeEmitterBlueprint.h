@@ -1,9 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
+
 // GraphicsStructures::ObjectNodeEmitterBlueprint: the emitter node's blueprint
 // (vftable 0x00AF9A54), derived from ObjectNodeBlueprint (0x130 bytes). Members
 // through +0x30C from the matched users; bytes nothing proves are padding.

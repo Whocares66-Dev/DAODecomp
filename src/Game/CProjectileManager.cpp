@@ -13,11 +13,6 @@
 #include <stdlib.h>
 #include <stddef.h>
 
-namespace Multithreading
-{
-
-}
-
 extern CClientExoApp *g_clientExoApp;
 
 extern ProjectileCache g_projectileCache;
@@ -27,13 +22,9 @@ unsigned int g_graphicsThreadId;
 // The exe calls these list and vector members out of line.
 typedef ECBase::ECList<unsigned int>::Cursor ActiveCursor;
 
-namespace std
-{
 template __declspec(noinline) ActiveCursor::pair(); // 0x005389F0
 
-template __declspec(noinline) void list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
-
-} // namespace std
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
 // From src/Game/0x00679670_CProjectile_New.cpp
 // FUNCTION: 0x00679670

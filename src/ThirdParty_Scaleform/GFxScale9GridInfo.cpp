@@ -259,7 +259,6 @@ GRectF GFxScale9GridInfo::AdjustBounds(const GRectF &bounds) const
 }
 
 // FUNCTION: 0x009D5070 std::garray<GFxScale9GridInfo::ImgAdjust>::resize_impl
-template void GTL::garray<GFxScale9GridInfo::ImgAdjust>::resize_impl(UPInt);
 
 // Grows the image rectangle of every image or gradient fill style by the paths that use it.
 // FUNCTION: 0x009D5140

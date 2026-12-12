@@ -1,8 +1,5 @@
 #pragma once
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
+
 // Graphics::MaterialObject, from the exe (dev/2026-11-24-cluster-SP.md, SP5):
 // 0x158 bytes, RTTI: the SynchSafePointerList base (virtual, its base at
 // +0x120, vftable 0x00AF41C4) and IMemoryFootprint (vftable 0x00AF41D0). Fields
@@ -18,8 +15,14 @@ class MemoryFootprintTally;
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
-namespace Graphics { class GraphicsDriver; }
-namespace Graphics { class Texture; }
+
+namespace Graphics
+{
+class GraphicsDriver;
+class MemoryFootprintTally;
+class Texture;
+} // namespace Graphics
+
 // Out of line in the exe (0x004F4D90, ret 4: the default taken by value).
 template <> Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::Map(
     Multithreading::SynchSafePointer<Graphics::Texture>);
@@ -42,7 +45,7 @@ class MaterialParam;
 class MaterialParameterBlock;
 // ResolveParameters creates requests with the MaterialParam factories.
 typedef MaterialParam ParameterRequest;
-class Texture;
+
 class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObject>, public IMemoryFootprint
 {
   public:

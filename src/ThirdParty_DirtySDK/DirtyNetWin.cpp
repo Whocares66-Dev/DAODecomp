@@ -198,23 +198,23 @@ static const sockaddr *SocketTranslateAddress(const sockaddr *name, sockaddr *te
             *temp = *name;
             unsigned char *out = (unsigned char *)temp;
             unsigned int v = e->remap;
-            out[7] = (unsigned char)v;
+            out[7] = v;
             v >>= 8;
-            out[6] = (unsigned char)v;
+            out[6] = v;
             v >>= 8;
-            out[5] = (unsigned char)v;
+            out[5] = v;
             v >>= 8;
-            out[4] = (unsigned char)v;
-            out[2] = (unsigned char)(dstPort >> 8);
-            out[3] = (unsigned char)dstPort;
+            out[4] = v;
+            out[2] = dstPort >> 8;
+            out[3] = dstPort;
             v = e->service;
-            out[11] = (unsigned char)v;
+            out[11] = v;
             v >>= 8;
-            out[10] = (unsigned char)v;
+            out[10] = v;
             v >>= 8;
-            out[9] = (unsigned char)v;
+            out[9] = v;
             v >>= 8;
-            out[8] = (unsigned char)v;
+            out[8] = v;
             return temp;
         }
     }
@@ -270,12 +270,12 @@ static SocketRec *SocketOpenFromHandle(SOCKET s, int family, int type, int proto
         if (s == INVALID_SOCKET)
             return 0;
     }
-    rec = (SocketRec *)FESL::Alloc(sizeof(SocketRec), 0x64736f63, state->memGroup);
+    rec = (SocketRec *)FESL::Alloc(sizeof(SocketRec), 'dsoc', state->memGroup);
     memset(rec, 0, sizeof(SocketRec));
     rec->sock = s;
     ioctlsocket(s, FIONBIO, &arg);
     if (type == 2)
-        setsockopt(s, SOL_SOCKET, SO_BROADCAST, (char *)&arg, 4);
+        setsockopt(s, SOL_SOCKET, SO_BROADCAST, (char *)&arg, sizeof(arg));
     rec->family = family;
     rec->type = type;
     rec->protocol = protocol;
@@ -353,7 +353,7 @@ void SocketIdle(SocketState *state)
     while (s)
     {
         state->closed = s->closedNext;
-        FESL::Free(s, 0x64736f63, state->memGroup);
+        FESL::Free(s, 'dsoc', state->memGroup);
         s = state->closed;
     }
     NetCritLeave(0);
@@ -362,16 +362,17 @@ void SocketIdle(SocketState *state)
 // FUNCTION: 0x00448710
 static void SocketRecvDone(SocketRec *sock)
 {
-    if (sock->type != 1)
+    if (sock->type != SOCK_STREAM)
     {
         unsigned int tick = NetTick();
-        ((unsigned char *)&sock->recvAddr + 8)[3] = (unsigned char)tick;
+        unsigned char *stamp = (unsigned char *)((sockaddr_in *)&sock->recvAddr)->sin_zero;
+        stamp[3] = tick;
         tick >>= 8;
-        ((unsigned char *)&sock->recvAddr + 8)[2] = (unsigned char)tick;
+        stamp[2] = tick;
         tick >>= 8;
-        ((unsigned char *)&sock->recvAddr + 8)[1] = (unsigned char)tick;
+        stamp[1] = tick;
         tick >>= 8;
-        ((unsigned char *)&sock->recvAddr + 8)[0] = (unsigned char)tick;
+        stamp[0] = tick;
     }
     if (sock->callLast != (unsigned int)-1 && sock->callback != 0 && (sock->callMask & 2) != 0)
     {
@@ -440,7 +441,7 @@ void __cdecl SocketRecvThread()
         int count = 1;
         while (sock != 0 && count < 64)
         {
-            if (sock->type == 2 || sock->type == 3)
+            if (sock->type == SOCK_DGRAM || sock->type == SOCK_RAW)
             {
                 NetCritEnter(&sock->crit);
                 if (sock->recvLen <= 0)
@@ -498,17 +499,16 @@ unsigned SocketCreate(int priority)
     int group = DirtyMemGroupQuery();
     if (state)
         return -1;
-    state = (SocketState *)FESL::Alloc(0x1090, 'dsoc', group);
+    state = (SocketState *)FESL::Alloc(sizeof(SocketState), 'dsoc', group);
     if (!state)
         return -2;
-    memset(state, 0, 0x1090);
+    memset(state, 0, sizeof(*state));
     state->memGroup = group;
     g_socketState = state;
     NetLibCreate(priority);
     NetIdleAdd((NetIdleCallback)SocketIdle, state);
-    int dataStorage[sizeof(WSADATA) / sizeof(int)];
-    WSADATA &data = *(WSADATA *)dataStorage;
-    memset(&data, 0, 400);
+    WSADATA data;
+    memset(&data, 0, sizeof(data));
     WSAStartup(2, &data);
     state->version = (unsigned char)(data.wVersion >> 8) | ((unsigned char)data.wVersion << 8);
     state->event = CreateEventA(0, 0, 0, 0);
@@ -534,12 +534,12 @@ SocketRec *SocketOpen(int family, int type, int protocol)
     SOCKET s = socket(family, type, protocol);
     if (s == INVALID_SOCKET)
         return 0;
-    rec = (SocketRec *)FESL::Alloc(sizeof(SocketRec), 0x64736f63, state->memGroup);
+    rec = (SocketRec *)FESL::Alloc(sizeof(SocketRec), 'dsoc', state->memGroup);
     memset(rec, 0, sizeof(SocketRec));
     rec->sock = s;
     ioctlsocket(s, FIONBIO, &arg);
     if (type == 2)
-        setsockopt(s, SOL_SOCKET, SO_BROADCAST, (char *)&arg, 4);
+        setsockopt(s, SOL_SOCKET, SO_BROADCAST, (char *)&arg, sizeof(arg));
     rec->family = family;
     rec->type = type;
     rec->protocol = protocol;
@@ -559,27 +559,35 @@ void SocketClose(SocketRec *sock)
     SocketCloseInternal(sock, 1);
 }
 
+static inline unsigned int GetAddr(const in_addr &ip)
+{
+    return (static_cast<unsigned int>(ip.s_net) << 24) | (ip.s_host << 16) | (ip.s_lh << 8) | ip.s_impno;
+}
+
+static inline void SetAddr(in_addr &ip, unsigned int value)
+{
+    ip.s_impno = value;
+    value >>= 8;
+    ip.s_lh = value;
+    value >>= 8;
+    ip.s_host = value;
+    value >>= 8;
+    ip.s_net = value;
+}
+
 // FUNCTION: 0x00448C40
 int SocketBind(SocketRec *sock, const sockaddr *name, int nameLength)
 {
     SocketState *state = g_socketState;
-    sockaddr local;
+    sockaddr_in local;
     const sockaddr_in *inet = (const sockaddr_in *)name;
-    const unsigned char *bytes = (const unsigned char *)&inet->sin_addr;
-    unsigned int addr = (((((unsigned int)bytes[0] << 8) | bytes[1]) << 8) | bytes[2]) << 8 | bytes[3];
+    unsigned int addr = GetAddr(inet->sin_addr);
     unsigned int bindAddr;
     if (addr == 0 && (bindAddr = g_socketState->address) != 0)
     {
-        local = *name;
-        unsigned char *out = (unsigned char *)&((sockaddr_in *)&local)->sin_addr;
-        out[3] = (unsigned char)bindAddr;
-        bindAddr >>= 8;
-        out[2] = (unsigned char)bindAddr;
-        bindAddr >>= 8;
-        out[1] = (unsigned char)bindAddr;
-        bindAddr >>= 8;
-        out[0] = (unsigned char)bindAddr;
-        name = &local;
+        local = *inet;
+        SetAddr(local.sin_addr, bindAddr);
+        name = (const sockaddr *)&local;
     }
     if (sock->type == SOCK_DGRAM)
     {
@@ -623,21 +631,20 @@ int SocketConnect(SocketRec *sock, const sockaddr *name, int nameLength)
 {
     SocketState *state = g_socketState;
     sock->opened = 0;
-    int localStorage[4];
-    sockaddr &local = *(sockaddr *)localStorage;
-    local.sa_family = 2;
-    ((sockaddr_in &)local).sin_port = 0;
-    ((sockaddr_in &)local).sin_addr.s_addr = 0;
-    ((int *)&local)[2] = 0;
-    ((int *)&local)[3] = 0;
-    int err = SocketBind(sock, &local, sizeof(local));
+    sockaddr_in local;
+    local.sin_family = AF_INET;
+    local.sin_port = 0;
+    local.sin_addr.s_addr = 0;
+    ((int *)local.sin_zero)[0] = 0;
+    ((int *)local.sin_zero)[1] = 0;
+    int err = SocketBind(sock, (sockaddr *)&local, sizeof(local));
     if (err < 0 && err != -11)
     {
         return err;
     }
-    int res = connect(sock->sock, SocketTranslateAddress(name, &local), nameLength);
+    int res = connect(sock->sock, SocketTranslateAddress(name, (sockaddr *)&local), nameLength);
     err = SocketTranslateError(res, WSAGetLastError());
-    if (err == 0 && (sock->type == 2 || sock->type == 3))
+    if (err == 0 && (sock->type == SOCK_DGRAM || sock->type == SOCK_RAW))
     {
         WSASetEvent(state->event);
     }
@@ -670,7 +677,7 @@ SocketRec *SocketAccept(SocketRec *sock, sockaddr *addr, int *len)
 // FUNCTION: 0x00448E90
 int SocketSendto(SocketRec *sock, const char *buffer, int length, int flags, const sockaddr *to, int toLength)
 {
-    int(__cdecl * sendHook)(SocketRec *, int, const char *, int, const sockaddr *, void *) = g_socketState->sendHook;
+    SocketSendCallbackT sendHook = g_socketState->sendHook;
     int result;
     if (sendHook != 0)
     {
@@ -701,8 +708,7 @@ int SocketSendto(SocketRec *sock, const char *buffer, int length, int flags, con
     }
     else
     {
-        int localAddrWords[4];
-        sockaddr &localAddr = *(sockaddr *)localAddrWords;
+        sockaddr localAddr;
         result = sendto(sock->sock, buffer, length, 0, SocketTranslateAddress(to, &localAddr), toLength);
     }
     return SocketTranslateError(result, WSAGetLastError());
@@ -728,14 +734,14 @@ int __cdecl SocketRecvfrom(SocketRec *sock, char *buffer, int length, int flags,
             if (result > 0)
             {
                 unsigned int tick = NetTick();
-                unsigned char *p = (unsigned char *)from;
-                p[11] = (unsigned char)tick;
+                unsigned char *p = (unsigned char *)((sockaddr_in *)from)->sin_zero;
+                p[3] = tick;
                 tick >>= 8;
-                p[10] = (unsigned char)tick;
+                p[2] = tick;
                 tick >>= 8;
-                p[9] = (unsigned char)tick;
+                p[1] = tick;
                 tick >>= 8;
-                p[8] = (unsigned char)tick;
+                p[0] = tick;
             }
         }
         else
@@ -979,13 +985,13 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
                 memcpy(&pSocket->recvAddr, pData3, sizeof(pSocket->recvAddr));
                 unsigned int tick = NetTick();
                 unsigned char *p = (unsigned char *)((sockaddr_in *)&pSocket->recvAddr)->sin_zero;
-                p[3] = (unsigned char)tick;
+                p[3] = tick;
                 tick >>= 8;
-                p[2] = (unsigned char)tick;
+                p[2] = tick;
                 tick >>= 8;
-                p[1] = (unsigned char)tick;
+                p[1] = tick;
                 tick >>= 8;
-                p[0] = (unsigned char)tick;
+                p[0] = tick;
                 NetCritLeave(&pSocket->crit);
                 if (pSocket->callback != 0 && (pSocket->callMask & 2) != 0)
                 {
@@ -1140,7 +1146,7 @@ void SocketLookupFree(SocketLookupRec *lookup)
 {
     SocketState *state = g_socketState;
     if (InterlockedExchange(&lookup->owner, 1))
-        FESL::Free(lookup, 0x64736f63, state->memGroup);
+        FESL::Free(lookup, 'dsoc', state->memGroup);
 }
 
 // FUNCTION: 0x00449C20
@@ -1150,9 +1156,7 @@ int SocketLookupThread(SocketLookupRec *lookup)
     hostent *host = gethostbyname(lookup->name);
     if (host)
     {
-        unsigned char *p = (unsigned char *)host->h_addr_list[0];
-        unsigned address = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
-        lookup->address = address;
+        lookup->address = GetAddr(*(const in_addr *)host->h_addr_list[0]);
         lookup->status = 1;
     }
     else
@@ -1160,7 +1164,7 @@ int SocketLookupThread(SocketLookupRec *lookup)
         lookup->status = -1;
     }
     if (InterlockedExchange(&lookup->owner, 1))
-        FESL::Free(lookup, 0x64736f63, state->memGroup);
+        FESL::Free(lookup, 'dsoc', state->memGroup);
     return 0;
 }
 
@@ -1174,7 +1178,7 @@ SocketLookupRec *SocketLookup(const char *name, int timeout)
 {
     if (timeout < 0)
         return 0;
-    SocketLookupRec *result = (SocketLookupRec *)FESL::Alloc(0x5c, 0x64736f63, g_socketState->memGroup);
+    SocketLookupRec *result = (SocketLookupRec *)FESL::Alloc(sizeof(SocketLookupRec), 'dsoc', g_socketState->memGroup);
     memset(result, 0, 0x5c);
     result->done = SocketLookupDone;
     result->release = SocketLookupFree;
@@ -1195,135 +1199,50 @@ SocketLookupRec *SocketLookup(const char *name, int timeout)
     return result;
 }
 
-static inline unsigned int GetAddr(sockaddr *a)
-{
-    unsigned char *p = (unsigned char *)a + 4;
-    return (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
-}
-
-static inline void SetAddr(sockaddr *a, unsigned int v)
-{
-    unsigned char *p = (unsigned char *)a + 4;
-    p[3] = (unsigned char)v;
-    v >>= 8;
-    p[2] = (unsigned char)v;
-    v >>= 8;
-    p[1] = (unsigned char)v;
-    v >>= 8;
-    p[0] = (unsigned char)v;
-}
-
 // FUNCTION: 0x00449DD0
 int SocketGetLocalAddress(sockaddr *out, int outlen, sockaddr *dest, int destlen)
 {
-    int len = destlen;
     SocketState *state = g_socketState;
     SocketState *volatile saved = state;
     if (outlen != destlen)
         return -1;
     if (dest->sa_family == AF_INET)
     {
+        in_addr &address = ((sockaddr_in *)out)->sin_addr;
         memcpy(out, dest, outlen);
         unsigned int addr = state->address;
         if (addr)
         {
-            SetAddr(out, addr);
+            SetAddr(address, addr);
             return 0;
         }
-        SetAddr(out, 0);
+        SetAddr(address, 0);
         SOCKET s = socket(AF_INET, SOCK_DGRAM, 0);
         if (s == INVALID_SOCKET)
             return 0;
-        int localStorage[4];
-        sockaddr &local = *(sockaddr *)localStorage;
+        sockaddr_in local;
         if (saved->version >= 0x200)
         {
             memset(&local, 0, sizeof(local));
-            if (WSAIoctl(s, 0xc8000014, dest, len, &local, 16, (DWORD *)&outlen, 0, 0) < 0)
+            if (WSAIoctl(s, 0xc8000014, dest, destlen, &local, sizeof(local), (DWORD *)&outlen, 0, 0) < 0)
                 WSAGetLastError();
             else
-                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = ((sockaddr_in *)&local)->sin_addr.S_un.S_addr;
-            if (GetAddr(out) == 0x7f000001)
-                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = ((sockaddr_in *)dest)->sin_addr.S_un.S_addr;
+                address = local.sin_addr;
+            if (GetAddr(address) == INADDR_LOOPBACK)
+                address = ((const sockaddr_in *)dest)->sin_addr;
         }
-        if (!GetAddr(out))
+        if (!GetAddr(address))
         {
-            if (connect(s, dest, len) == 0 && getsockname(s, &local, &outlen) == 0)
-                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = ((sockaddr_in *)&local)->sin_addr.S_un.S_addr;
+            if (connect(s, dest, destlen) == 0 && getsockname(s, (sockaddr *)&local, &outlen) == 0)
+                address = local.sin_addr;
         }
-        if (!GetAddr(out))
+        if (!GetAddr(address))
         {
-            struct
-            {
-                int x0;
-                int x1;
-                int x2;
-                int x3;
-                int x4;
-                int x5;
-                int x6;
-                int x7;
-                int x8;
-                int x9;
-                int x10;
-                int x11;
-                int x12;
-                int x13;
-                int x14;
-                int x15;
-                int x16;
-                int x17;
-                int x18;
-                int x19;
-                int x20;
-                int x21;
-                int x22;
-                int x23;
-                int x24;
-                int x25;
-                int x26;
-                int x27;
-                int x28;
-                int x29;
-                int x30;
-                int x31;
-                int x32;
-                int x33;
-                int x34;
-                int x35;
-                int x36;
-                int x37;
-                int x38;
-                int x39;
-                int x40;
-                int x41;
-                int x42;
-                int x43;
-                int x44;
-                int x45;
-                int x46;
-                int x47;
-                int x48;
-                int x49;
-                int x50;
-                int x51;
-                int x52;
-                int x53;
-                int x54;
-                int x55;
-                int x56;
-                int x57;
-                int x58;
-                int x59;
-                int x60;
-                int x61;
-                int x62;
-                int x63;
-            } hostname;
-            gethostname((char *)&hostname, 256);
-            hostent *host = gethostbyname((char *)&hostname);
+            char hostname[256];
+            gethostname(hostname, sizeof(hostname));
+            hostent *host = gethostbyname(hostname);
             if (host)
-                ((sockaddr_in *)out)->sin_addr.S_un.S_addr = *(int *)*host->h_addr_list;
+                memcpy(&address, host->h_addr_list[0], sizeof(address));
         }
         closesocket(s);
         return 0;
@@ -1355,7 +1274,7 @@ int SocketDestroy(int flags)
     SocketIdle(state);
     NetCritKill(&state->crit);
     CloseHandle(state->event);
-    FESL::Free(state, 0x64736f63, state->memGroup);
+    FESL::Free(state, 'dsoc', state->memGroup);
     g_socketState = 0;
     NetLibDestroy();
     if (!flags)

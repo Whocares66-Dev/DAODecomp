@@ -186,15 +186,6 @@ inline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from
     target.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-// From src/App/0x005DC3A0_CClientExoApp_RegisterClass.cpp
-
-// From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
-
-static inline void ReplaceModuleText(ECBase::ECString &name, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    name.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
-}
-
 static inline void LoadModuleRim(const ECBase::ECString &name, int fallback)
 {
     ECResMan::Manager()->LoadRim(const_cast<ECBase::ECString *>(&name), false, 0, 0, fallback, fallback, fallback);
@@ -563,7 +554,7 @@ int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
     }
     ModuleResourceManager *manager = this->moduleResourceManager;
     ECBase::ECString moduleName(manager->loadedModuleName);
-    ReplaceModuleText(moduleName, L" ", L"");
+    ReplaceAllStr(moduleName, L" ", L"");
     g_tlkTable->LoadTables(moduleName);
     LoadModuleRim(L"moduleglobal.rim", -1);
     LoadModuleRim(L"extradesignerscripts.rim", -1);
@@ -722,13 +713,13 @@ void CClientExoApp::SendShutdownTelemetry()
             if (src != 0)
             {
                 ECBase::ECString a;
-                void *val = (void *)static_cast<GUI::GUITactics *>(src)->showCount;
-                ECBase::ECString::Format(&a, L"%d", val);
+                int count = static_cast<int>(static_cast<GUI::GUITactics *>(src)->showCount);
+                ECBase::ECString::Format(&a, L"%d", count);
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43544143, &a, 0);
             }
         }
         ECBase::ECString b;
-        ECBase::ECString::Format(&b, L"%u", (void *)pausedTotal);
+        ECBase::ECString::Format(&b, L"%u", pausedTotal);
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43504155, &b, 0);
         ECBase::ECString c("");
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x53485444, &c, 0);
@@ -790,7 +781,7 @@ CCItem *CClientExoApp::GetItemById(unsigned int id)
     {
         return obj->AsItem();
     }
-    return (CCItem *)(0);
+    return 0;
 }
 
 // From src/App/0x005D58C0_CClientExoApp_GetCreatureById.cpp
@@ -1446,8 +1437,8 @@ void CClientExoApp::RefreshAreaCreatureLightSubsets(CCArea *area)
 {
     if (area != 0)
     {
-        int count = area->creatures.size();
-        for (int i = 0; (unsigned int)i < (unsigned int)count; ++i)
+        unsigned int count = area->creatures.size();
+        for (unsigned int i = 0; i < count; ++i)
         {
             CCCreature *c = GetCreatureById(area->creatures[i]);
             if (c != 0)
@@ -2650,7 +2641,7 @@ void CClientExoApp::RegisterClass()
     Messages::ClassInfo *p = StaticClassInfo();
     if (p->id == -1)
     {
-        static_cast<SmartData::SmartObject *>(this)->SmartData::SmartObject::RegisterClass();
+        SmartData::SmartObject::RegisterClass();
         CClientExoApp::RegisterMessageHandlers();
     }
 }

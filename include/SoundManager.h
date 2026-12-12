@@ -7,7 +7,10 @@
 #include "SoundSettings.h"
 
 #include <utility>
-namespace FMOD { class Event; }
+namespace FMOD
+{
+class Event;
+}
 
 namespace EclipsePrivate
 {
@@ -31,6 +34,14 @@ struct SoundOptions
     float soundSlider;
     float voiceSlider;
     float musicSlider;
+    SoundOptions()
+    {
+    }
+    explicit SoundOptions(float slider)
+        : soundOff(false), voiceOff(false), musicOff(false), soundSlider(slider), voiceSlider(slider),
+          musicSlider(slider)
+    {
+    }
 };
 
 // A category's ducking event, by category name in
@@ -92,38 +103,38 @@ class SoundManager
     bool GetCPUUsage(float *dsp, float *stream, float *update,
                      float *total);                  // 0x005B5EA0
     void GetMemoryStats(int *current, int *maximum); // 0x005B5EC0
-    unsigned char StopEvent(FMOD::Event *event);            // 0x005B5F00
+    unsigned char StopEvent(FMOD::Event *event);     // 0x005B5F00
     bool LoadSoundSettings();                        // 0x005B5F20
     bool GetSpeakerModeName(ECBase::ECString *name); // 0x005B60D0
     void *GetOutputHandle();                         // 0x005B60F0
     float VolumeSliderToDecibels(float slider);      // 0x005B61B0
     float DecibelsToGain(float decibels);            // 0x005B6110
     bool SetCategory(ECBase::ECString *name, float *gain, float *volume,
-                     float *pitch);                         // 0x005B6210
+                     float *pitch);                                                       // 0x005B6210
     bool SetListenerPosition(const Math::Vector4f *camera, const Math::Vector4f *player); // 0x005B6390
-    bool FlushListenerPosition();                           // 0x005B6440
+    bool FlushListenerPosition();                                                         // 0x005B6440
     void SetListenerOrientation(const float *forward,
-                                const float *up);     // 0x005B64A0
+                                const float *up);                // 0x005B64A0
     void SetListenerOrientationFromQuat(const Quaternion *quat); // 0x005B64C0
     bool GetProjectEventNames(const ECBase::ECString &project,
                               ECBase::ECDynArray<ECBase::ECString> *names); // 0x005B6B60
-    void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names);                                     // 0x005B6B80
+    void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names);     // 0x005B6B80
     bool SetMusicIntensity(float state, float delay);                       // 0x005B6E80
     void TestOcclusion(SoundEventInstance *instance, bool atStart);         // 0x005B7220
     // pauses or resumes the live instances of the category when it is ambient or
     // voice-over, then the renderer's
     bool SetCategoryPaused(const ECBase::ECString &categoryName,
-                           bool paused);                           // 0x005B7540 (callers pass literals)
-    void UnregisterInstance(SoundEventInstance *instance);         // 0x005B7AC0
+                           bool paused);                                       // 0x005B7540 (callers pass literals)
+    void UnregisterInstance(SoundEventInstance *instance);                     // 0x005B7AC0
     unsigned char UnloadProject(ECBase::ECString *name, unsigned char force);  // 0x005B8630
-    void StopAllEmitters();                                        // 0x005BA090
+    void StopAllEmitters();                                                    // 0x005BA090
     unsigned char LoadProject(ECBase::ECString *name, unsigned char precache); // 0x005BA220
-    bool SyncProjects();                                           // 0x005BB040
+    bool SyncProjects();                                                       // 0x005BB040
     bool EventExists(ECBase::ECString *name);                                  // 0x005BBBD0
-    void Shutdown();                                               // 0x005BBF60
-    void UpdatePlaybackLimits();                                   // 0x005BBFF0
-    void ApplyVolumeOptions(const SoundOptions *options);          // 0x005BC2F0
-    bool PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, SoundPlayParams *params);   // 0x005BC940
+    void Shutdown();                                                           // 0x005BBF60
+    void UpdatePlaybackLimits();                                               // 0x005BBFF0
+    void ApplyVolumeOptions(const SoundOptions *options);                      // 0x005BC2F0
+    bool PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, SoundPlayParams *params); // 0x005BC940
     bool PlayWeaponHitSound(int soundMatType, int surfaceMaterial,
                             Math::Vector4f *position); // 0x005BCAB0
     void LoadCategoryDuckingEvents();                  // 0x005BCF60
@@ -151,13 +162,7 @@ class SoundManager
     int ambientVoicesPlaying;                   // +0x58
     int gameMode;                               // +0x5C
     int previousGameMode;                       // +0x60
-    bool soundOff;                              // +0x64
-    bool voiceOff;                              // +0x65
-    bool musicOff;                              // +0x66
-    unsigned char unk67;                        // +0x67
-    float soundSlider;                          // +0x68
-    float voiceSlider;                          // +0x6C
-    float musicSlider;                          // +0x70
+    SoundOptions volumeOptions;                 // +0x64
     ECBase::ECString listenerReverbPreset;      // +0x74 (assigned by
                                                 // ECString::operator= 0x004C2AB0)
     EclipsePrivate::CContentRenderer *renderer; // +0x90

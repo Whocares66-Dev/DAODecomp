@@ -72,6 +72,7 @@ template <class T> class WStringMap
     // below, visible to its callers like Find: ~SoundEventInstance 0x005BA350 then
     // keeps the found iterator's words in registers though it passes the result here.
     void Erase(FindResult *result);
+    void EraseAndDelete(const ECBase::ECString &key);
     FindResult Find(const ECBase::ECString &key);
     // GetFoundValue (0x005B78D0, ret 4): the found entry's value (node +0x28,
     // through the checked iterator), else the default; a reference (its callers
@@ -215,6 +216,17 @@ template <class T> void WStringMap<T>::Erase(FindResult *result)
     {
         map.erase(result->it);
         result->found = false;
+    }
+}
+
+template <class T> void WStringMap<T>::EraseAndDelete(const ECBase::ECString &key)
+{
+    typename Map::iterator it;
+    it = map.find(key);
+    if (it != map.end())
+    {
+        delete it->second;
+        map.erase(it);
     }
 }
 

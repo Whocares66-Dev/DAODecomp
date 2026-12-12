@@ -1789,7 +1789,7 @@ GFxActionLogger::GFxActionLogger(GFxCharacter *targetArg, const GFxString &suffi
     GFxMovieRoot *rootVar = targetArg->GetMovieRoot();
     VerboseAction = rootVar->VerboseAction;
     VerboseActionErrors = !rootVar->SuppressActionErrors;
-    LogSuffix = (char *)suffixStrArg.ToCStr();
+    LogSuffix = suffixStrArg.ToCStr();
 
     if (suffixStrArg == rootVar->GetMovieDef()->GetFileURL())
         UseSuffix = rootVar->LogRootFilenames;
@@ -2121,162 +2121,6 @@ void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
 
 // FUNCTION: 0x00934F30 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor> >
 
-bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resultArg,
-                                    const GTL::garray<GASWithStackEntry> *withStackArg, GASValue *ownerArg,
-                                    UInt excludeFlagsArg) const
-{
-
-    GASSERT(strchr(varnameArg.ToCStr(), ':') == NULL);
-    GASSERT(strchr(varnameArg.ToCStr(), '/') == NULL);
-    GASSERT(strchr(varnameArg.ToCStr(), '.') == NULL);
-
-    if (!resultArg)
-        return false;
-
-    if (ownerArg)
-        *ownerArg = 0;
-
-    if (withStackArg)
-    {
-        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
-        {
-            GASObjectInterface *objVar = (*withStackArg)[iVar].GetObjectInterface();
-
-            if (objVar == NULL)
-            {
-
-                return false;
-            }
-
-            if (objVar && objVar->GetMember(const_cast<GASEnvironment *>(this), varnameArg, resultArg))
-            {
-
-                if (ownerArg)
-                {
-
-                    if (objVar->IsASCharacter())
-                        ownerArg->SetAsCharacter(static_cast<GFxASCharacter *>(objVar));
-                    else
-                        ownerArg->SetAsObject(static_cast<GASObject *>(objVar));
-                }
-                return true;
-            }
-        }
-    }
-
-    if (!(excludeFlagsArg & IgnoreLocals))
-    {
-
-        if (FindLocal(varnameArg, resultArg))
-        {
-
-            return true;
-        }
-        else if (GetVersion() >= 6)
-        {
-
-            if (GetBuiltin(GASBuiltin_super).CompareBuiltIn_CaseCheck(varnameArg, IsCaseSensitive()))
-            {
-                GASLocalFrame *pLocFrVar = GetTopLocalFrame(0);
-                if (pLocFrVar && pLocFrVar->SuperThis)
-                {
-                    GASObjectInterface *const iobjVar = pLocFrVar->SuperThis;
-                    GPtr<GASObject> superObjVar;
-                    GPtr<GASObject> rotoVar = iobjVar->Get__proto__();
-
-                    if (rotoVar)
-                    {
-
-                        GASValue thisValVar;
-                        GetVariable(GetBuiltin(GASBuiltin_this), &thisValVar, withStackArg);
-
-                        GASFunctionRef __ctor__Var = rotoVar->Get__constructor__(GetSC());
-
-                        superObjVar = *new GASSuperObject(rotoVar->Get__proto__(), thisValVar.ToObjectInterface(this),
-                                                          __ctor__Var);
-
-                        resultArg->SetAsObject(superObjVar);
-
-                        const_cast<GASEnvironment *>(this)->SetLocal(GetBuiltin(GASBuiltin_super), *resultArg);
-                        return true;
-                    }
-                }
-            }
-        }
-
-        if (GetBuiltin(GASBuiltin_this).CompareBuiltIn_CaseCheck(varnameArg, IsCaseSensitive()))
-        {
-            resultArg->SetAsCharacter(Target);
-            return true;
-        }
-    }
-
-    if (!Target)
-        return false;
-    if (Target->GetMemberRaw(GetSC(), varnameArg, resultArg))
-    {
-        if (ownerArg)
-            *ownerArg = Target;
-        return true;
-    }
-
-    GASObject *globalVar = GetGC()->pGlobal;
-    if (!(excludeFlagsArg & IgnoreContainers))
-    {
-
-        if (varnameArg.GetLength() > 0 && varnameArg[0] == '_')
-        {
-
-            if (IsCaseSensitive())
-            {
-                if (GetBuiltin(GASBuiltin__root) == varnameArg)
-                {
-                    resultArg->SetAsCharacter(Target->GetASRootMovie());
-                    return true;
-                }
-                else if (GetBuiltin(GASBuiltin__global) == varnameArg)
-                {
-                    resultArg->SetAsObject(globalVar);
-                    return true;
-                }
-            }
-            else
-            {
-                if (GetBuiltin(GASBuiltin__root).CompareBuiltIn_CaseInsensitive(varnameArg))
-                {
-                    resultArg->SetAsCharacter(Target->GetASRootMovie());
-                    return true;
-                }
-                else if (GetBuiltin(GASBuiltin__global).CompareBuiltIn_CaseInsensitive(varnameArg))
-                {
-                    resultArg->SetAsObject(globalVar);
-                    return true;
-                }
-            }
-
-            const char *tailVar = 0;
-            SInt levelVar = GFxMovieRoot::ParseLevelName(varnameArg.ToCStr(), &tailVar, IsCaseSensitive());
-            if ((levelVar != -1) && !*tailVar)
-            {
-                GFxASCharacter *lmVar = Target->GetLevelMovie(levelVar);
-                resultArg->SetAsCharacter(lmVar);
-                return lmVar ? true : false;
-            }
-        }
-    }
-
-    if (globalVar && globalVar->GetMember(const_cast<GASEnvironment *>(this), varnameArg, resultArg))
-    {
-        if (ownerArg)
-            *ownerArg = globalVar;
-        return true;
-    }
-
-    if (!(excludeFlagsArg & NoLogOutput))
-        LogAction("GetVariableRaw(\"%s\") failed, returning UNDEFINED.\n", varnameArg.ToCStr());
-    return false;
-}
-
 // FUNCTION: 0x00935070 std::ghash_set<GASValue>::find_index_core<GASString>
 
 // FUNCTION: 0x009350E0 std::ghash_set::find_index_core
@@ -2285,53 +2129,7 @@ bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resul
 
 // FUNCTION: 0x009351F0 GAS_Invoke0
 
-const GASValue *GASEnvironment::FindLocal(const GASString &varnameArg) const
-{
-    if (LocalFrames.size() > 0)
-    {
-        GPtr<GASLocalFrame> localFrameVar = GetTopLocalFrame();
-        if (!localFrameVar)
-            return 0;
-        do
-        {
-            const GASValue *trVar = localFrameVar->Variables.get_CaseCheck(varnameArg, IsCaseSensitive());
-            if (trVar)
-                return trVar;
-            int version = (int)GetVersion();
-            if (version >= 5 &&
-                GetBuiltin(GASBuiltin_arguments).CompareBuiltIn_CaseCheck(varnameArg, IsCaseSensitive()))
-                break;
-            if (version >= 6 && GetBuiltin(GASBuiltin_super).CompareBuiltIn_CaseCheck(varnameArg, IsCaseSensitive()))
-                break;
-            localFrameVar = localFrameVar->PrevFrame;
-        } while (localFrameVar);
-    }
-    return 0;
-}
-
 // FUNCTION: 0x00935230 GFxMovieRoot::SetDragState
-
-bool GASEnvironment::FindLocal(const GASString &varnameArg, GASValue *valueArg) const
-{
-    if (LocalFrames.size() > 0)
-    {
-        GPtr<GASLocalFrame> localFrameVar = GetTopLocalFrame();
-        if (!localFrameVar)
-            return false;
-        do
-        {
-            GASValue *resultVar;
-            if ((resultVar = localFrameVar->Variables.get_CaseCheck(varnameArg, IsCaseSensitive())) != NULL)
-            {
-                if (valueArg)
-                    *valueArg = *resultVar;
-                return true;
-            }
-            localFrameVar = localFrameVar->PrevFrame;
-        } while (localFrameVar);
-    }
-    return false;
-}
 
 // Not file-static: Execute (0x0093DF70) pushes its argument.
 // FUNCTION: 0x009352B0
@@ -3173,6 +2971,8 @@ GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) con
     return 0;
 }
 
+// Looks up a lazy class entry in GASGlobalContext (+0x278) by GASString (passed
+// by value).
 // FUNCTION: 0x00939010
 GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) const
 {
@@ -3210,10 +3010,8 @@ void GASGlobalContext::UnregisterAllClasses()
     RegisteredClasses.resize(0);
 }
 
-// Looks up a lazy class entry in GASGlobalContext (+0x278) by GASString (passed
-// by value).
 // FUNCTION: 0x009391B0
-GASValue *GASEnvironment::FindLocal(const GASString &varnameArg)
+GASValue *GASEnvironment::FindLocal(const GASString &varnameArg) const
 {
     if (LocalFrames.size() > 0)
     {
@@ -3590,17 +3388,6 @@ void GASEnvironment::SetVariableRaw(const GASString &varnameArg, const GASValue 
 
     GASSERT(Target);
     Target->SetMember(this, varnameArg, valArg);
-}
-
-static inline bool FindLocalValue(const GASEnvironment *env, const GASString &varname, GASValue *pvalue)
-{
-    const GASValue *plocal = env->FindLocal(varname);
-    if (plocal && pvalue)
-    {
-        *pvalue = *plocal;
-        return true;
-    }
-    return plocal != 0;
 }
 
 // FUNCTION: 0x00939BB0 GASStringHash<GASValue>::set_CaseCheck
@@ -4034,6 +3821,7 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
     if (pparams->pOwner)
         *pparams->pOwner = 0;
 
+    GASEnvironment *env = const_cast<GASEnvironment *>(this);
     if (pparams->pWithStack)
     {
         for (int i = (int)pparams->pWithStack->size() - 1; i >= 0; i--)
@@ -4045,7 +3833,7 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
                 return false;
             }
 
-            if (obj && obj->GetMember(const_cast<GASEnvironment *>(this), *pparams->pVarName, pparams->pResult))
+            if (obj->GetMember(env, *pparams->pVarName, pparams->pResult))
             {
                 if (pparams->pOwner)
                 {
@@ -4061,7 +3849,7 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
 
     if (!(pparams->ExcludeFlags & IgnoreLocals))
     {
-        if (FindLocalValue(this, *pparams->pVarName, pparams->pResult))
+        if (FindLocal(*pparams->pVarName, pparams->pResult))
         {
             return true;
         }
@@ -4073,13 +3861,12 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
                 if (pLocFr)
                 {
                     GASStringContext *psc = GetSC();
-                    GPtr<GASArrayObject> pargArray = *new GASArrayObject(const_cast<GASEnvironment *>(this));
+                    GPtr<GASArrayObject> pargArray = *new GASArrayObject(env);
                     pargArray->Resize(pLocFr->CallNArgs);
                     for (int i = 0; i < pLocFr->CallNArgs; i++)
                         pargArray->SetElement(i, *pLocFr->GetArg(i));
 
-                    const_cast<GASEnvironment *>(this)->AddLocal(psc->GetBuiltin(GASBuiltin_arguments),
-                                                                 GASValue(pargArray.GetPtr()));
+                    env->AddLocal(psc->GetBuiltin(GASBuiltin_arguments), GASValue(pargArray.GetPtr()));
                     pargArray->SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_callee), pLocFr->CallValue0,
                                             GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete |
                                                 GASPropFlags::PropFlag_ReadOnly);
@@ -4120,8 +3907,7 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
 
                             pparams->pResult->SetAsObject(superObj);
 
-                            const_cast<GASEnvironment *>(this)->SetLocal(GetBuiltin(GASBuiltin_super),
-                                                                         *pparams->pResult);
+                            env->SetLocal(GetBuiltin(GASBuiltin_super), *pparams->pResult);
                             return true;
                         }
                     }
@@ -4192,7 +3978,7 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
         }
     }
 
-    if (global && global->GetMember(const_cast<GASEnvironment *>(this), *pparams->pVarName, pparams->pResult))
+    if (global && global->GetMember(env, *pparams->pVarName, pparams->pResult))
     {
         if (pparams->pOwner)
             *pparams->pOwner = global;
@@ -4425,6 +4211,7 @@ bool GASEnvironment::GetVariable(const GASString &varname, GASValue *presult,
         params.ExcludeFlags = excludeFlags;
         result = GetVariable(&params);
     }
+    GASEnvironment *env = const_cast<GASEnvironment *>(this);
     if (result && presult->IsProperty())
     {
         GASObjectInterface *pthisObj = NULL;
@@ -4444,8 +4231,7 @@ bool GASEnvironment::GetVariable(const GASString &varname, GASValue *presult,
         }
         else
             pthisChar = Target;
-        presult->GetPropertyValue(const_cast<GASEnvironment *>(this),
-                                  pthisChar ? static_cast<GASObjectInterface *>(pthisChar.GetPtr()) : pthisObj,
+        presult->GetPropertyValue(env, pthisChar ? static_cast<GASObjectInterface *>(pthisChar.GetPtr()) : pthisObj,
                                   presult);
     }
     else if (presult->IsResolveHandler())
@@ -4461,7 +4247,6 @@ bool GASEnvironment::GetVariable(const GASString &varname, GASValue *presult,
         else
             pthisChar = Target;
         GASFunctionRef resolveHandler = presult->ToResolveHandler();
-        GASEnvironment *env = const_cast<GASEnvironment *>(this);
         env->Push(varname);
         presult->SetUndefined();
         {

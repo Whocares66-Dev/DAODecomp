@@ -1,19 +1,21 @@
 #pragma once
-namespace ECBase { class ECString; }
-namespace ECBase { template <class T> class ECDynArray; }
-namespace Physics { class Contact; class PhysicsActor; class IPhysicsActor; class RigidBodyPrototype; }
-class NxMaterial;
+
 #include <vector>
+
+namespace ECBase
+{
+class ECString;
+template <class T> class ECDynArray;
+} // namespace ECBase
+
 // Physics::IPhysicsScene: the abstract scene interface. Its own vftable
 // 0x00B26E4C has 38 slots (the destructor and 37 pure slots, `_purecall`);
 // PhysicsScene (vftable 0x00B272D4) overrides them all and adds Step as
 // slot 38. Signatures are the library's where it has a `signature` row, else
 // the matched definition of the PhysicsScene override
 // (src/Physics/0x0082xxxx_Physics_PhysicsScene_*.cpp), checked against each
-// override's `ret` size. A point or direction is three floats, passed by
-// address. A `hits` or `out` list is a std::vector the caller owns (declared
-// void* here: the scene's units still carry their own vector views). Slots
-// 14-16 are not decompiled yet: their parameters are unread.
+// override's `ret` size. Slots 13-16 load their endpoint vectors with
+// aligned 16-byte reads, including the capsule endpoints supplied by CCCreature.
 
 namespace Gff4
 {
@@ -22,13 +24,18 @@ class StructReader;
 namespace Math
 {
 class CollisionOutputParameter;
-}
+class Vector4f;
+} // namespace Math
 namespace Pathfinding
 {
 class Grid;
 }
 namespace Physics
 {
+class Contact;
+class PhysicsActor;
+class IPhysicsActor;
+class RigidBodyPrototype;
 class MaterialPrototype;
 class IPhysicsTriggerReport;
 class PhysicsObject;
@@ -71,14 +78,18 @@ class IPhysicsScene
                               unsigned mask) = 0; // slot 11, ret 0x14
     virtual bool OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius, unsigned mask,
                                std::vector<unsigned int> *filter) = 0; // slot 12, ret 0x14
-    virtual bool OverlapCapsule(const float *p0, const float *p1, float radius, unsigned mask, ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
+    virtual bool OverlapCapsule(const Math::Vector4f *p0, const Math::Vector4f *p1, float radius, unsigned mask,
+                                ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
                                 std::vector<unsigned int> *filter) = 0; // slot 13, ret 0x18
-    virtual bool OverlapBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *p0, const float *p1, float height, float width, unsigned mask,
+    virtual bool OverlapBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const Math::Vector4f *p0,
+                            const Math::Vector4f *p1, float height, float width, unsigned mask,
                             std::vector<unsigned int> *filter) = 0; // slot 14, ret 0x1C
-    virtual bool SweepCapsule(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *start, const float *end, float radius, unsigned mask,
+    virtual bool SweepCapsule(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const Math::Vector4f *start,
+                              const Math::Vector4f *end, float radius, unsigned mask,
                               std::vector<unsigned int> *filter) = 0; // slot 15, ret 0x18
-    virtual bool SweepBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *start, const float *end, float height, float width, unsigned mask,
-                          std::vector<unsigned int> *filter) = 0;                           // slot 16, ret 0x1C
+    virtual bool SweepBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const Math::Vector4f *start,
+                          const Math::Vector4f *end, float height, float width, unsigned mask,
+                          std::vector<unsigned int> *filter) = 0;      // slot 16, ret 0x1C
     virtual unsigned CreateMaterial(MaterialPrototype *prototype) = 0; // slot 17, ret 4
     virtual void ReleaseMaterial(ECBase::ECString *name) = 0;                      // slot 18, ret 4
     virtual void ReleaseMaterialAndPrototype(ECBase::ECString *name) = 0;          // slot 19, ret 4

@@ -48,6 +48,7 @@
 #include "Quaternion.h"
 #include "SubActionProgress.h"
 #include "SubActions.h"
+#include <dao_x87.h>
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -1912,7 +1913,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
         else
         {
             s_randomSeed = s_randomSeed * 0x343fd + 0x269ec3;
-            int random = (int)(s_randomSeed >> 16 & 0x7fff);
+            int random = s_randomSeed >> 16 & 0x7fff;
             baseAngle = random % 720 - 360;
         }
         Vector3::Normalized(&direction, &away);
@@ -1932,7 +1933,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
 
     s_randomSeed = s_randomSeed * 0x343fd + 0x269ec3;
     bool relaxed = false;
-    int random = (int)(s_randomSeed >> 16 & 0x7fff);
+    int random = s_randomSeed >> 16 & 0x7fff;
     // Fan out from the away direction, trying both sides; the first free point
     // the path reaches directly wins, else the first reachable one.
     for (int angle = random % 20 - 10; angle <= 170; angle += step)
@@ -2318,7 +2319,7 @@ int CSSubActionHandler::Conjure(SubAction *subAction, CCObject *owner)
     }
     int flags = subAction->data->GetInteger(2);
     unsigned int eff = creature->GetEffectsFlags();
-    if ((flags & (int)eff) != 0)
+    if ((flags & eff) != 0)
     {
         return -8;
     }
@@ -3456,7 +3457,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
         }
         KeepWalkerOutOfConversation(creature, &creature->orientation.x);
         float band = data->GetFloat(2);
-        unsigned char within = (unsigned char)SubActions::WithinBand(&frame.position, &vectors.goal, band, 0.0f);
+        unsigned char within = SubActions::WithinBand(&frame.position, &vectors.goal, band, 0.0f);
         int checkSight = data->GetFlag(7);
         if (within && checkSight)
         {
@@ -3530,6 +3531,8 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
 }
 
 // FUNCTION: 0x007A98C0 ChunkPool<SubAction>::ChunkPool
+
+// FUNCTION: 0x007A9950 ECBase::ECDynArray<enum CSSubActionHandler::ProgressType>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x007A99B0
 int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)
@@ -3815,7 +3818,7 @@ int CSSubActionHandler::ApproachRanged(SubAction *subAction, CCObject *owner)
             los = Combat::LineOfSight(c, t, ts, 0);
         }
         unsigned char approach = d->GetFloat(4) == 0.0f;
-        unsigned char band = (unsigned char)SubActions::WithinBand(&cp, &t->position, d->GetFloat(0), d->GetFloat(1));
+        unsigned char band = SubActions::WithinBand(&cp, &t->position, d->GetFloat(0), d->GetFloat(1));
         if ((approach & band) && los)
         {
             return 1;
@@ -3899,7 +3902,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
             data->SetInteger(3, 1500);
         }
         data->SetVector(1, &spot);
-        if ((unsigned char)target->InMeleeReach(creature, &spot))
+        if (target->InMeleeReach(creature, &spot))
             return 1;
         int weaponState = data->GetInteger(2);
         SetWeaponState(creature, weaponState, 1);
@@ -3918,7 +3921,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
             if (target->AsPlaceable() && target->AsPlaceable()->baseType != 1)
             {
                 spot.v = data->GetVector(1)->v;
-                if ((unsigned char)target->InMeleeReach(creature, &spot))
+                if (target->InMeleeReach(creature, &spot))
                     return 1;
             }
             int timer = data->GetInteger(3) - creature->objectTimer->deltaMilliseconds;
@@ -4228,8 +4231,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                                 float z = creature->position.z, y = creature->position.y, x = creature->position.x;
                                 ECBase::ECString::Format(
                                     &telemetry, L"%ls/%hs/%.2f/%.2f/%.2f", creature->tagText.c_str(),
-                                    g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), (double)x,
-                                    (double)y, (double)z);
+                                    g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), x, y, z);
                                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4348524b,
                                                                                              &telemetry, 0);
                             }

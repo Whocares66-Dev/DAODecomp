@@ -202,8 +202,6 @@ void FUN_009E12E0(unsigned char *out, const unsigned char *p2, const unsigned ch
 } // namespace GResizeImage_Internal
 
 // FUNCTION: 0x009E1350 GImageResizeFilter2x2
-template void GImageResizeFilter2x2<GImageFilterBilinearFunc>(UByte *, int, int, int, int, const UByte *, int, int, int,
-                                                              int, GImageFilterBilinearFunc);
 
 // FUNCTION: 0x009E15D0
 void FUN_009E15D0(UByte *dst, int dstWidth, int dstHeight, int dstPitch, const UByte *src, int srcWidth, int srcHeight,

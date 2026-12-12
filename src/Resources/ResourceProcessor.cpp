@@ -1,8 +1,6 @@
 #include "PCH/ResourcesPCH.h"
 #include "Resource.h"
 #include "WStringMap.h"
-namespace EC { class PureResourceHelper; }
-namespace ECBase { class ECString; }
 
 // FUNCTION: 0x004E6F30
 EC::PureResourceHelper *Resource::FindProcessor(ECBase::ECString *extension)
@@ -10,22 +8,7 @@ EC::PureResourceHelper *Resource::FindProcessor(ECBase::ECString *extension)
     return s_processors.GetOrDefault(*extension);
 }
 
-struct DeletingResourceProcessorMap : public WStringMap<EC::PureResourceHelper *>
-{
-    __declspec(noinline) void EraseAndDelete(const ECBase::ECString &key);
-};
-
-// FUNCTION: 0x004E6F50
-__declspec(noinline) void DeletingResourceProcessorMap::EraseAndDelete(const ECBase::ECString &key)
-{
-    Map::iterator it;
-    it = map.find(key);
-    if (it != map.end())
-    {
-        delete it->second;
-        map.erase(it);
-    }
-}
+// FUNCTION: 0x004E6F50 WStringMap<EC::PureResourceHelper *>::EraseAndDelete
 
 // FUNCTION: 0x004E6FC0
 void Resource::RegisterProcessor(const ECBase::ECString *extension, EC::PureResourceHelper *processor)
@@ -33,7 +16,7 @@ void Resource::RegisterProcessor(const ECBase::ECString *extension, EC::PureReso
     const ECBase::ECString &key = *extension;
     if (s_processors.map.find(key) != s_processors.map.end())
     {
-        static_cast<DeletingResourceProcessorMap &>(s_processors).EraseAndDelete(key);
+        s_processors.EraseAndDelete(key);
     }
     if (processor != 0)
     {

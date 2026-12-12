@@ -1,9 +1,9 @@
 #pragma once
-class CClientExoApp;
 
 #include "Multithreading/Task.h"
-
 #include "ECBase/ECString.h"
+
+class CClientExoApp;
 
 class AddressTranslationTask : public Multithreading::Task
 {

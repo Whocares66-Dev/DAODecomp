@@ -18,14 +18,6 @@ typedef WStringMap<Handle> MaterialMap;
 
 extern const unsigned int DAT_00AF046C;
 
-class Resource;
-
-namespace XMLParser2
-{
-
-
-} // namespace XMLParser2
-
 // From
 // src/Rendering/0x004F6F30_Graphics_MaterialObjectManager_GetDefaultMaterialName.cpp
 // FUNCTION: 0x00ACF000 `dynamic initializer for 's_defaultMaterialName''

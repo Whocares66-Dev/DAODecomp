@@ -148,6 +148,8 @@ bool World::IsRayClear(const float *from, const float *to, unsigned int mask, fl
     return !hit;
 }
 
+// FUNCTION: 0x00648E70 std::vector<Math::CollisionOutputParameter>::reserve
+
 // FUNCTION: 0x00648F90 ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve
 
 // FUNCTION: 0x00648FC0
@@ -173,14 +175,14 @@ void World::RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float 
 }
 
 // FUNCTION: 0x006490B0
-bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, const float *to, float radius,
+bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, const Math::Vector4f *to, float radius,
                                 unsigned int mask, int mode)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
         ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
-        if (scene->SweepCapsule(&hits, &from->x, to, radius, mask, 0))
+        if (scene->SweepCapsule(&hits, from, to, radius, mask, 0))
         {
             const Math::Vector4f &origin = *from;
             unsigned int bestIndex = 0;

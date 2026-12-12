@@ -7,8 +7,6 @@
 
 extern int g_graphicsDetailLevel;
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 // folded in the exe with GEvent::IsSignaled (0x00507270)
 bool Graphics::MaterialLogicBlock::IsValid()
 {

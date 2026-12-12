@@ -61,12 +61,6 @@ class TextureManager : public Graphics::IMemoryFootprint
     TexturePtr CreateRenderTarget(const ECBase::ECString *name, int width, int height, int mipLevels, int format,
                                   unsigned char clear, unsigned char flagA,
                                   unsigned char flagB); // 0x00847330
-    Multithreading::SynchSafePointer<Graphics::Texture> CreateRenderTarget(void *name, int width, int height, int mipLevels,
-                                                             int format, unsigned char flagB, unsigned char flagA,
-                                                             unsigned char flagC); // 0x00847330
-    Multithreading::SynchSafePointer<Graphics::Texture> CreateRenderTarget(const ECBase::ECString &name, int width, int height,
-                                                             int mipLevels, int format, unsigned char flagB,
-                                                             unsigned char flagA, unsigned char flagC); // 0x00847330
     Multithreading::SynchSafePointer<Graphics::Texture> MakeTextureHandle(const void *ddsData, unsigned int size,
                                                                           TexturePtr *existingHandle, int flag); // 0x008456D0
     void SetFlag_0xA9(unsigned char flag, const wchar_t *name); // 0x00844F40

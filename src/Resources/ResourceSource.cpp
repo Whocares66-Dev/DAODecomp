@@ -10,10 +10,9 @@
 
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 // FUNCTION: 0x004E6550
-bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b, unsigned char * c)
+bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
+                                                    unsigned char *c)
 {
     if (resource != 0)
     {
@@ -79,21 +78,11 @@ int ECResMan::ResourceSource::GetReferenceCount()
 // this source sorts after `other` (higher priority number, higher sort rank, or
 // lexicographically smaller name).
 // FUNCTION: 0x004E6660
-int ECResMan::ResourceSource::ComesBefore(void *other)
+int ECResMan::ResourceSource::ComesBefore(ResourceSource *other)
 {
-    ResourceSource *o = (ResourceSource *)other;
-    unsigned int otherPriority = o->priority;
-    return (priority > otherPriority) || (priority == o->priority && GetSortRank() > o->GetSortRank()) ||
-           (priority == o->priority && GetSortRank() == o->GetSortRank() && name < o->name);
-}
-
-template <>
-inline std::list<ECBase::ECString>::iterator std::find<std::list<ECBase::ECString>::iterator, ECBase::ECString>(
-    std::list<ECBase::ECString>::iterator _First, std::list<ECBase::ECString>::iterator _Last,
-    const ECBase::ECString &_Val)
-{
-    _ASSIGN_FROM_BASE(_First, std::_Find(_CHECKED_BASE(_First), _CHECKED_BASE(_Last), _Val));
-    return _First;
+    unsigned int otherPriority = other->priority;
+    return (priority > otherPriority) || (priority == other->priority && GetSortRank() > other->GetSortRank()) ||
+           (priority == other->priority && GetSortRank() == other->GetSortRank() && name < other->name);
 }
 
 // FUNCTION: 0x004E66D0
@@ -140,8 +129,7 @@ Resource *ECResMan::ResourceSource::Find(ECBase::ECString *name)
     if (!closed && open && !map.empty())
     {
         ECBase::ECString *key = name;
-        void **p = (void **)map.Find(key);
-        result = static_cast<Resource *>(*p);
+        result = *map.Find(key);
         if (result != 0 && result->length == 0)
         {
             result = 0;
@@ -178,7 +166,7 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, const ECBase::ECString
     while (cursor.second)
     {
         Resource *resource = map.GetValue(cursor);
-        const ECBase::ECString *name = (map.GetKey(cursor));
+        const ECBase::ECString *name = map.GetKey(cursor);
         if (resource && !resource->markedForRemoval &&
             (loaded == 0 || (loaded == 1 && resource->UpdateLoadState() == 2)))
         {

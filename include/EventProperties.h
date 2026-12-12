@@ -17,8 +17,8 @@ struct EventProperties
     float coneInsideAngle;
     float coneOutsideAngle;
     float coneOutsideVolume;
-    float dopplerScale;
-    float panLevel;
+    float panLevel;            // +0x34 FMOD_EVENTPROPERTY_3D_PANLEVEL
+    float centerSpeakerVolume; // +0x38 FMOD_EVENTPROPERTY_SPEAKER_C
     float reverbWetLevel;
     float reverbDryLevel;
     int fadeInMs;

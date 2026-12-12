@@ -1371,17 +1371,17 @@ int Fesl::FeslDate::Parse(const char *text)
     result = SetParsedMonth(parsedMonth);
     if (result)
         return result;
-    result = SetYear(static_cast<short>(parsedYear));
+    result = SetYear(parsedYear);
     if (result)
         return result;
-    return FUN_0041D510(static_cast<signed char>(parsedDay));
+    return FUN_0041D510(parsedDay);
 }
 
 inline void Fesl::FeslDate::SetLocalDate(int newMonth, signed char newDay, short newYear)
 {
     if (newMonth - 1U <= 11)
     {
-        month = static_cast<signed char>(newMonth);
+        month = newMonth;
         if (newYear >= 1900)
         {
             year = newYear;
@@ -1396,8 +1396,7 @@ void Fesl::FeslDate::SetToNow()
     __time64_t time;
     _time64(&time);
     tm *current = _localtime64(&time);
-    SetLocalDate(current->tm_mon + 1, static_cast<signed char>(current->tm_mday),
-                 static_cast<short>(current->tm_year + 1900));
+    SetLocalDate(current->tm_mon + 1, current->tm_mday, current->tm_year + 1900);
 }
 
 // FUNCTION: 0x0041D920
@@ -1472,9 +1471,7 @@ int Fesl::FeslDateTime::Parse(const char *text)
            &parsedSecond);
     int result = FUN_0041D590(abbreviation, &parsedMonth);
     if (result == 0)
-        result = SetDateTime(parsedMonth, static_cast<signed char>(parsedDay), static_cast<short>(parsedYear),
-                             static_cast<unsigned char>(parsedHour), static_cast<unsigned char>(parsedMinute),
-                             static_cast<unsigned char>(parsedSecond));
+        result = SetDateTime(parsedMonth, parsedDay, parsedYear, parsedHour, parsedMinute, parsedSecond);
     return result;
 }
 
@@ -1485,9 +1482,7 @@ int Fesl::FeslDateTime::SetFromTime64(__int64 time)
     tm *parts = _gmtime64(&value);
     if (parts == 0)
         return -1;
-    SetDateTime(parts->tm_mon + 1, static_cast<signed char>(parts->tm_mday), static_cast<short>(parts->tm_year + 1900),
-                static_cast<unsigned char>(parts->tm_hour), static_cast<unsigned char>(parts->tm_min),
-                static_cast<unsigned char>(parts->tm_sec));
+    SetDateTime(parts->tm_mon + 1, parts->tm_mday, parts->tm_year + 1900, parts->tm_hour, parts->tm_min, parts->tm_sec);
     return 0;
 }
 
@@ -2950,7 +2945,7 @@ char *TxnPacket::GetTxnName(char *destination, unsigned size)
 }
 
 // FUNCTION: 0x0041FC40
-const char *TxnPacket::Find(const char *key)
+const char *TxnPacket::Find(const char *key) const
 {
     const char *result = 0;
     Chunk *node = first;
@@ -3638,7 +3633,7 @@ int Fesl::TheaterTransactionTransportV2::vf0C(const Fesl::TxnPacket *fields)
 {
     unsigned value = fields->GetFlags();
     unsigned mask = (value & 0x40000000u) ? 0xffffffffu : 0u;
-    return static_cast<int>(~mask & value);
+    return ~mask & value;
 }
 
 // FUNCTION: 0x00420AE0
@@ -6260,13 +6255,13 @@ void Fesl::FeslTransactionTransport::vf04(Fesl::TxnPacket *fields, int value)
 // FUNCTION: 0x00425240
 int Fesl::FeslTransactionTransport::vf08(Fesl::TxnPacket *fields)
 {
-    return static_cast<int>(fields->GetFlags() & 0x00ffffff);
+    return fields->GetFlags() & 0x00ffffff;
 }
 
 // FUNCTION: 0x00425250
 int Fesl::FeslTransactionTransport::vf0C(const Fesl::TxnPacket *fields)
 {
-    const char *value = const_cast<Fesl::TxnPacket *>(fields)->Find(Fesl::g_errorCodeKey);
+    const char *value = fields->Find(Fesl::g_errorCodeKey);
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
@@ -8873,8 +8868,8 @@ Fesl::TelemetryManagerImpl::TelemetryManagerImpl(::ServiceHubImpl *hub) : connec
 {
     int size = DAT_00C1DA08->GetFrameworkParameters()->GetMaxTelemetryEvents();
     telemetry = DirtySDK::TelemApiCreate(size, 1);
-    hub->AddListener(static_cast<IdleListener *>(this));
-    DAT_00C1DA20->AddStateListener(static_cast<ConnectionLifecycleListener *>(this));
+    hub->AddListener(this);
+    DAT_00C1DA20->AddStateListener(this);
 }
 
 // FUNCTION: 0x00428B40
@@ -9077,9 +9072,10 @@ void Fesl::TheaterService::FUN_00429100(TxnPacket *message, int param2, int para
 
 // FUNCTION: 0x00429160
 void Fesl::TheaterService::FUN_00429160(TxnPacket *fields, int lid, int gid, unsigned port, unsigned internalPort,
-                                        void *callback, __int64 *groups, unsigned count, int type, __int64 groupId)
+                                        TagFieldReader *attrs, __int64 *groups, unsigned count, int type,
+                                        __int64 groupId)
 {
-    FUN_0042DB70(fields, port, internalPort, callback, groups, count, type, groupId);
+    FUN_0042DB70(fields, port, internalPort, attrs, groups, count, type, groupId);
     fields->SetNumber("LID", lid);
     fields->SetNumber("GID", gid);
 }
@@ -9572,7 +9568,7 @@ const char *UserInfoImpl::GetUnk04() const
 
 unsigned UserInfoImpl::GetUnkAC() const
 {
-    return static_cast<unsigned>(sequenceId);
+    return sequenceId;
 }
 
 } // namespace Fesl
@@ -11121,7 +11117,7 @@ void Fesl::TelemetryManagerImpl::vf10()
 // From src/ThirdParty_Fesl/0x0042D4B0_FUN_0042D4B0.cpp
 // FUNCTION: 0x0042D4B0
 void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bool fav, bool full, bool priv,
-                                        bool closed, unsigned minsize, void *attrs, const char *player,
+                                        bool closed, unsigned minsize, TagFieldReader *attrs, const char *player,
                                         const char *game, int gid, unsigned count, const char *playeruid,
                                         const char *gameuid)
 {
@@ -11144,7 +11140,7 @@ void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bo
     p->SetNumber("FILTER-NOT-CLOSED", closed != 0);
     p->SetNumber("FILTER-MIN-SIZE", minsize);
     if (attrs)
-        static_cast<TagFieldReader *>(attrs)->vf58(p, "FILTER-ATTR-U-", "");
+        attrs->vf58(p, "FILTER-ATTR-U-", "");
     p->SetString("FAV-PLAYER", player);
     p->SetString("FAV-GAME", game);
     if (gid > 0)
@@ -11294,7 +11290,7 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
 // From src/ThirdParty_Fesl/0x0042DB70_FUN_0042DB70.cpp
 // Builds a Fesl request with connection and group information.
 // FUNCTION: 0x0042DB70
-void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned intPort, void *callback,
+void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned intPort, TagFieldReader *attrs,
                                         __int64 *groups, unsigned count, int type, __int64 groupId)
 {
     char buf[64];
@@ -11302,8 +11298,8 @@ void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned 
     obj->Clear();
     obj->SetMessageType(0x4547414d);
     obj->SetUnk28(3);
-    if (callback)
-        static_cast<TagFieldReader *>(callback)->vf58(obj, "R-U-", "");
+    if (attrs)
+        attrs->vf58(obj, "R-U-", "");
     obj->SetNumber("PORT", port);
     unsigned addr = DirtySDK::NetConnStatus('addr', 0, 0, 0);
     if (addr)
@@ -11337,7 +11333,8 @@ void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned 
 // From src/ThirdParty_Fesl/0x0042DD20_FUN_0042DD20.cpp
 // FUNCTION: 0x0042DD20
 void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, unsigned port, unsigned intPort, int type,
-                                        void *attrs, __int64 *groups, unsigned count, int playerType, __int64 groupId)
+                                        TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
+                                        __int64 groupId)
 {
     FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
     fields->SetString("USER", user);
@@ -11357,7 +11354,8 @@ void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, uns
 // Adds UID, R-UID and TYPE fields after forwarding the other arguments.
 // FUNCTION: 0x0042DDC0
 void Fesl::TheaterService::FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsigned port, unsigned intPort, int type,
-                                        void *attrs, __int64 *groups, unsigned count, int playerType, __int64 groupId)
+                                        TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
+                                        __int64 groupId)
 {
     char buf[32];
     FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
@@ -11378,8 +11376,9 @@ void Fesl::TheaterService::FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsig
 
 // From src/ThirdParty_Fesl/0x0042DE80_FUN_0042DE80.cpp
 // FUNCTION: 0x0042DE80
-void Fesl::TheaterService::FUN_0042DE80(TxnPacket *fields, int, unsigned port, unsigned intPort, int type, void *attrs,
-                                        __int64 *groups, unsigned count, int playerType, __int64 groupId)
+void Fesl::TheaterService::FUN_0042DE80(TxnPacket *fields, int, unsigned port, unsigned intPort, int type,
+                                        TagFieldReader *attrs, __int64 *groups, unsigned count, int playerType,
+                                        __int64 groupId)
 {
     FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
     fields->SetStatus(-112);
@@ -11611,20 +11610,20 @@ void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsign
         if (count == 1)
             count = 0;
 
-        float needed = (float)total / loadFactor;
+        float needed = total / loadFactor;
 
-        if (needed > (float)count)
+        if (needed > count)
         {
-            needed = MaxFloat(needed, (float)count * growthFactor);
+            needed = MaxFloat(needed, count * growthFactor);
             unsigned int selected =
                 *eastl::lower_bound(DAT_00AE12A0, DAT_00AE12A0 + 256, static_cast<unsigned int>(needed));
-            threshold = (unsigned int)(float)ceil((float)selected * loadFactor);
+            threshold = static_cast<unsigned int>(ceil(selected * loadFactor));
             out->count = selected;
             out->changed = true;
             return;
         }
 
-        threshold = (unsigned int)(float)ceil((float)count * loadFactor);
+        threshold = static_cast<unsigned int>(ceil(count * loadFactor));
     }
     out->count = 0;
     out->changed = false;
@@ -12078,8 +12077,6 @@ void *ServiceHubImpl::GetManager8()
 
 extern Fesl::TheaterTransactionTransport DAT_00BF1DE0;
 
-Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub); // 0x004297C0
-
 // FUNCTION: 0x0042FA20
 void *ServiceHubImpl::GetManager6()
 {
@@ -12259,8 +12256,7 @@ void ServiceHubImpl::FUN_00430100()
         if (!listeners[i])
         {
             listeners[i] = q;
-            void *result = FUN_004297C0(this);
-            services[18] = result;
+            services[18] = FUN_004297C0(this);
         done:
             _ReadWriteBarrier();
             return;

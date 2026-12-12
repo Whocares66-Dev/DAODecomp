@@ -1,22 +1,6 @@
 #pragma once
-#ifdef TypeWord
-// Preserve the alias supplied by legacy includers.
-#pragma push_macro("TypeWord")
-#undef TypeWord
-#include "Gff4/TypeWord.h"
-namespace Gff4
-{
-typedef TypeWord RootedFileWord;
-}
-#pragma pop_macro("TypeWord")
-namespace Gff4
-{
-typedef RootedFileWord TypeWord;
-}
-#else
-#include "Gff4/TypeWord.h"
-#endif
 
+#include "Gff4/TypeWord.h"
 #include "Gff4/File.h"
 #include "Gff4/Block.h"
 

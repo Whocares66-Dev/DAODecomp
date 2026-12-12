@@ -1,15 +1,10 @@
 #pragma once
+
 #include "Graphics/IMemoryFootprint.h"
-#include "ECBase/ECString.h"
 #include "Physics/ISimulatableNode.h"
+
 class NxCloth;
 class NxClothMesh;
-namespace Physics
-{
-class PhysicsScene;
-}
-#include <xmmintrin.h>
-#include <math.h>
 
 namespace GraphicsStructures
 {
@@ -18,8 +13,7 @@ class ClothDescription;
 
 namespace Math
 {
-struct Sphere;
-class Matrix4x4f;
+class Sphere;
 } // namespace Math
 
 namespace Physics
@@ -29,6 +23,7 @@ class IPhysicsCloth : public Graphics::IMemoryFootprint
 };
 struct MeshFootprint;
 class PhysicsObject;
+class PhysicsScene;
 class PhysicsCloth : public IPhysicsCloth
 {
   public:

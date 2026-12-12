@@ -1,5 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
+
 // GraphicsStructures::ObjectNodeCrustBlueprint, from the exe: an
 // ObjectNodeBlueprint whose table adds GetHookID (slot 41, 0x0058C5C0) and
 // InstantiateHook (slot 42, 0x005B3180); its hook id is at +0x130.

@@ -675,10 +675,10 @@ void GameModeLoading::SwitchToArrivalArea()
                     facing.z = 0.0f;
                     arrivalPoint.facing = facing;
                 }
-                float *loadPosition = &creaturePosition.x;
+                const Math::Vector4f *loadPosition = &creaturePosition;
                 if (state->loadedFromSave == 0)
                 {
-                    loadPosition = &arrivalPosition.x;
+                    loadPosition = &arrivalPosition;
                 }
                 arrival->LoadStaticPhysicsFile(loadPosition);
             }

@@ -81,15 +81,6 @@ void Online::HttpRequest::BuildQueryString(ECBase::ECString &out)
     }
 }
 
-// From src/Online/0x004896D0_OnlineFeatures_Update.cpp
-
-void FUN_0042EBD0();
-
-// Out of line in the exe for these elements (0x005B74E0, 0x00478240,
-// 0x004782A0).
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
 // FUNCTION: 0x004B1E30
 void Online::HttpRequest::AddDefaultParameters()
 {
@@ -97,39 +88,38 @@ void Online::HttpRequest::AddDefaultParameters()
     static const wchar_t *s_addinVersionFormat = L"addinVersion%d";
 
     EclipseGame *game = EclipseGame::Get();
-    NameValueMap *params = 0;
     SetValue(headers, L"User-Agent", L"DAO");
     SetValue(headers, L"Accept", L"header");
     SetValue(headers, L"Content-Type", L"application/x-www-form-urlencoded; charset=\"utf-8\"");
     SetValue(headers, L"Cache-Control", L"no-cache");
-    SetValue(*(params = &parameters), L"contentId", L"dragonage_na");
+    SetValue(parameters, L"contentId", L"dragonage_na");
     if (game && !game->GetOnlineFeatures()->GetSku().empty())
-        SetValue(*params, L"SKU", game->GetOnlineFeatures()->GetSku());
+        SetValue(parameters, L"SKU", game->GetOnlineFeatures()->GetSku());
 
     CClientOptions *options = g_ClientOptions;
     if (options)
     {
-        SetValue(*params, L"locale", *options->attr118.GetValueAddress());
-        SetValue(*params, L"VOLanguage", *options->attr140.GetValueAddress());
+        SetValue(parameters, L"locale", *options->attr118.GetValueAddress());
+        SetValue(parameters, L"VOLanguage", *options->attr140.GetValueAddress());
     }
 
     BuildVersion *version = EngineServices::GetBuildVersion();
     if (version)
-        SetValue(*params, L"version", ECBase::ECString((long)version->GetBuildNumber(), (const wchar_t *)0));
+        SetValue(parameters, L"version", ECBase::ECString(static_cast<long>(version->GetBuildNumber()), 0));
 
     if (game)
     {
         if (HasToken(game->GetOnlineFeatures()))
-            SetValue(*params, L"token", game->GetOnlineFeatures()->str6BE8);
+            SetValue(parameters, L"token", game->GetOnlineFeatures()->str6BE8);
         AddInsManager *records = game->GetAddInManager();
         wchar_t buffer[64];
         for (unsigned i = 0; i < records->GetCount(); ++i)
             if ((*records)[i].b15c && (*records)[i].b15e)
             {
                 wsprintfW(buffer, s_addinNameFormat, i);
-                SetValue(*params, buffer, (*records)[i].w1c);
+                SetValue(parameters, buffer, (*records)[i].w1c);
                 wsprintfW(buffer, s_addinVersionFormat, i);
-                SetValue(*params, buffer, (*records)[i].wfc);
+                SetValue(parameters, buffer, (*records)[i].wfc);
             }
     }
 }

@@ -110,13 +110,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     ECBase::ECString *GetMeshName();                                     // 0x0055A360 (+0x130 of the object at
                                                                          // +0x174; callers compare it as an ECString)
 
-    // One bone's skinning matrix in the palette at +0x1B0: the first three rows
-    // (48 bytes) of the bone's skin matrix, copied whole (rep movsd, 12 dwords)
-    // by UpdateBonePalette 0x0055B180; the blueprint allocates the palette as Math::Float4 rows, three per bone.
-    struct BonePaletteEntry
-    {
-        float rows[3][4];
-    };
+    // UpdateBonePalette (0x0055B180) copies three 16-byte rows from each bone's skin matrix.
     Math::Float4 *ptr1B0;                             // +0x1B0 (deferred-deleted by ~ObjectNodeMesh)
     unsigned short word1B4;                       // +0x1B4
     unsigned short word1B6;                       // +0x1B6 (frame stamp in UpdateBonePalette

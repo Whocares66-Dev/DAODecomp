@@ -1289,6 +1289,8 @@ void CCItem::SetMaterialType(int type)
     vf64();
 }
 
+// FUNCTION: 0x00756700 ECBase::ECDynArray<EffectMatcher>::Clear
+
 // FUNCTION: 0x00756800
 bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
 {

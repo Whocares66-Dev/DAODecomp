@@ -117,7 +117,7 @@ bool AddInItem::CheckGameVersion()
     unsigned j = s.find(L'.', i);
     s = s.Left(j);
     double a = w8c.WideToFloat();
-    int ok = a <= (double)s.WideToFloat();
+    int ok = a <= s.WideToFloat();
     isGameVersionCompatible = isGameVersionCompatible & ok;
     return isGameVersionCompatible;
 }
@@ -305,7 +305,7 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
                 *ClampedCharAt(s, i >> 1) = (wchar_t)(b + 0x30);
                 k++;
             }
-            s->resize((unsigned)s->size() >> 1);
+            s->resize(s->size() >> 1);
         }
     }
 }
@@ -336,36 +336,36 @@ bool Offer::ParseDate(SYSTEMTIME *systemTime)
     }
 
     unsigned int pos = grantDate.find(L'-', 0);
-    systemTime->wYear = (WORD)grantDate.CheckedSubstring(0, pos).WideToLong();
+    systemTime->wYear = grantDate.CheckedSubstring(0, pos).WideToLong();
     unsigned start = pos + 1;
     bool result = true;
-    result &= (systemTime->wYear != 0) & (pos != -1);
+    result &= (systemTime->wYear != 0) & (pos != ECBase::ECString::npos);
     pos = grantDate.find(L'-', start);
     ECBase::ECString month = grantDate.CheckedSubstring(start, pos - start);
     if (month.find(L'0', 0) == 0)
     {
         month = month.Right(month.length() - 1);
     }
-    systemTime->wMonth = (WORD)month.WideToLong();
+    systemTime->wMonth = month.WideToLong();
     start = pos + 1;
-    result &= (systemTime->wMonth != 0) & (pos != -1);
+    result &= (systemTime->wMonth != 0) & (pos != ECBase::ECString::npos);
     pos = grantDate.find(L'T', start);
     ECBase::ECString day = grantDate.CheckedSubstring(start, pos - start);
     if (day.find(L'0', 0) == 0)
     {
         day = day.Right(day.length() - 1);
     }
-    systemTime->wDay = (WORD)day.WideToLong();
+    systemTime->wDay = day.WideToLong();
     start = pos + 1;
-    result &= (systemTime->wDay != 0) & (pos != -1);
+    result &= (systemTime->wDay != 0) & (pos != ECBase::ECString::npos);
     pos = grantDate.find(L':', start);
     ECBase::ECString hour = grantDate.CheckedSubstring(start, pos - start);
     if (hour.find(L'0', 0) == 0)
     {
         hour = hour.Right(hour.length() - 1);
     }
-    systemTime->wHour = (WORD)hour.WideToLong();
-    result &= (systemTime->wHour != 0) & (pos != -1);
+    systemTime->wHour = hour.WideToLong();
+    result &= (systemTime->wHour != 0) & (pos != ECBase::ECString::npos);
     systemTime->wMinute = 0;
     systemTime->wSecond = 0;
     systemTime->wMilliseconds = 0;
@@ -407,7 +407,7 @@ void OfferManager::ApplyTextureQuality(int quality)
             value = 2;
             break;
         }
-        int count = (int)addIns0.InlineSize();
+        int count = addIns0.InlineSize();
         for (int i = count - 1; i >= 0; --i)
         {
             if (addIns0[i].textureQuality != value && addIns0[i].isGameVersionCompatible)
@@ -462,7 +462,7 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
     }
 
     int priority = 200000;
-    for (int i = (int)addIns0.InlineSize() - 1; i >= 0; --i)
+    for (int i = addIns0.InlineSize() - 1; i >= 0; --i)
     {
         if (addIns0.GetOrDefault(i)->w54.ToLowerAscii() == module->ToLowerAscii())
         {
@@ -559,10 +559,11 @@ void OfferManager::SetOfferSeen(int offerId, bool seen)
 void OfferManager::ResolveAddInImage(unsigned int index)
 {
     bool notFound;
-    if ((int)index < 0)
+    const int signedIndex = index;
+    if (signedIndex < 0)
         return;
-    int count = (int)addIns0.size();
-    if ((int)index >= count)
+    int count = addIns0.size();
+    if (signedIndex >= count)
         return;
     notFound = !ECResMan::Manager()->HasResource(addIns0.At(index)->w118 + L".dds");
     if (!notFound)
@@ -584,7 +585,7 @@ bool OfferManager::RegisterAddInSources()
     }
     ECBase::ECString core(L"core");
     int priority = 200000;
-    for (int i = (int)addIns0.InlineSize() - 1; i >= 0; --i)
+    for (int i = addIns0.InlineSize() - 1; i >= 0; --i)
     {
         ECBase::ECString name(addIns0.GetOrDefault(i)->w38);
         ReplaceAllStr(name, " ", "");
@@ -644,7 +645,7 @@ void OfferManager::Update()
             if (g_clientExoApp->GetParty() != 0)
             {
                 CCParty *p = g_clientExoApp->GetParty();
-                (&p->notifications)->AddOfferAlert();
+                p->notifications.AddOfferAlert();
                 offerAlertPending = 0;
                 if (EclipseGame::Get() != 0)
                 {
@@ -1564,7 +1565,7 @@ void OfferManager::ProcessResponses(ECBase::ECDynArray<OnlineRec24> *r)
 {
     if (r != 0)
     {
-        for (unsigned int index = r->InlineSize() - 1; (int)index >= 0; index--)
+        for (int index = r->InlineSize() - 1; index >= 0; index--)
         {
             switch ((*r)[index].id)
             {
@@ -1761,8 +1762,7 @@ bool OfferManager::LoadOffers()
         tags.push_back(tag);
     }
 
-    ECBase::ECString path =
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"offers.xml";
+    ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"offers.xml";
     TiXmlDocument doc;
     FILE *fp = _wfopen(path.c_str(), L"rb");
     if (fp != 0)
@@ -1813,9 +1813,9 @@ bool OfferManager::LoadOffers()
     std::sort(addIns0.begin(), addIns0.end(), AddInItemPriorityLess());
 
     int priority = 200000;
-    for (int i = static_cast<int>(addIns0.InlineSize()) - 1; i >= 0; --i)
+    for (int i = addIns0.InlineSize() - 1; i >= 0; --i)
     {
-        for (int j = static_cast<int>(tags.InlineSize()) - 1; j >= 0; --j)
+        for (int j = tags.InlineSize() - 1; j >= 0; --j)
         {
             if (addIns0[i].w38.EqualsNoCase(tags[j].name))
             {

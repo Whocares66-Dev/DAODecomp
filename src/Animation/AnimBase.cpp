@@ -2117,12 +2117,11 @@ bool AnimBase::StopClipGroup(ECBase::ECDynArray<ECBase::ECString> *clips)
 #pragma inline_depth()
 
 // FUNCTION: 0x00A60810
-void AnimBase::SetBlendTreePriority(ECBase::ECString *treeName, int position)
+void AnimBase::SetBlendTreePriority(const ECBase::ECString *treeName, int position)
 {
-    ECBase::ECString *tree = treeName;
-    if (!tree->empty())
+    if (!treeName->empty())
     {
-        ECBase::ECString name(*tree);
+        ECBase::ECString name(*treeName);
         if (name.EndsWithNoCase(L".anb", 4))
         {
             name.resize(name.size() - 4);

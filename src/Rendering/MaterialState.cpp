@@ -2,148 +2,21 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#define Core FrameBufferCore
 #include "Graphics/MaterialState.h"
-#include "GraphicsStructures/Morph.h"
-#include "Graphics/MaterialPixelShader.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DPixelShader.h"
-#include "Graphics/MaterialStateManager.h"
-#include "Graphics/GraphicsDriver.h"
-#include "G2DA.h"
-#include <vector>
-// The legacy effects header carries private dependency stand-ins that conflict
-// with the consolidated Graphics class and the standard library.
-#include "Graphics/MaterialStateEntry.h"
-#include "dao_vc8_intrin.h"
-#include <windows.h>
-#include "ECBase/ECString.h"
-#include "Math/Matrix4x4f.h"
-#include "Math/Float4.h"
-#include "Renderer/RenderContext.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Graphics.h"
-#include "Graphics/IAnimatable.h"
-#include "Graphics/IRenderable.h"
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/ISceneInstance.h"
-#include "Renderer/LightState.h"
-#include "Graphics/MaterialParam.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "Renderer/FBRenderTargetResource.h"
-#include "Renderer/ShadowMaps/Partition.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Graphics/MaterialPixelShader.h"
+#include "Graphics/MaterialStateEntry.h"
+#include "Graphics/MaterialStateManager.h"
+#include "GraphicsStructures/Morph.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
-#include "Multithreading/SynchSafePointerListBase.h"
 #include "Multithreading/SynchSafePointerList.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Graphics/MaterialObject.h"
-#include "Graphics/MaterialParameterNames.h"
-#include "Graphics/Texture.h"
-#include "TexManager/TextureManager.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
-#include "Graphics/MaterialArtVector4f.h"
-#include "Graphics/MaterialArtFloat.h"
-#include "Graphics/MaterialArtMatrix4x4f.h"
-#include "Math/VectorUA4f.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialObjectBuilderXML2.h"
-#include "Resources.h"
-#include "Graphics/MaterialManager.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/SubmissionQueueProgram.h"
-#include "SpeedTree.h"
-namespace Renderer { class FrameBufferResource; }
-#undef Core
-
-extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
-
-extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
-extern "C" wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
-
-void __cdecl _invalid_parameter_noinfo();
-
-extern float g_sceneFocalPlane;
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-
-struct ShaderBuffer;
-
-extern ShaderBuffer s_shaderBuffer;
-
-} // namespace ShadowMaps
-} // namespace Renderer
-
-namespace GraphicsStructures
-{
-class SpeedTreeInstance;
-
-} // namespace GraphicsStructures
-
-namespace SpeedTree
-{
-
-void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
-
-} // namespace SpeedTree
-extern unsigned char g_depthPassColorWrite;
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-
-
-} // namespace ShadowMaps
-
-void *__cdecl GetColorCurveTextureRef();
-
-} // namespace Renderer
-
-extern bool g_forceSimplePixelShader;
-
-extern bool g_materialGlobalFlag;
-
-namespace Multithreading
-{
-
-} // namespace Multithreading
-extern unsigned int g_graphicsThreadId;
-
-extern bool g_multiProcessorMode;
-
-extern __m128 g_fogOverrideColor;
-
-extern float g_fogOverrideIntensity;
-
-extern float g_fogOverrideCap;
-
-extern float g_fogOverrideZenith;
-
-typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
-
-extern const unsigned int DAT_00AF046C;
-
-typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
-
-namespace XMLParser2
-{
-
-
-} // namespace XMLParser2
-// Out of line in the exe for this element (0x004F8DC0), defined after
-// ProvideVector4Parameter, its caller.
+#include "Multithreading/SynchSafePointerListBase.h"
+#include <vector>
 
 // The accessors below survive ICF in other objects' ranges (0x00423DF0, 0x00844A80, 0x00424060).
 // FUNCTION: 0x00423DF0
@@ -169,9 +42,6 @@ bool Graphics::MaterialState::IsValid()
 {
     return valid;
 }
-
-// Out of line in the exe for this element (0x004F8DC0), defined after
-// ProvideVector4Parameter, its caller.
 
 // Device state ids returned by Graphics::ParseDeviceStateName.
 enum DeviceStateId
@@ -675,7 +545,6 @@ void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other)
     *main = *main + dc * 8 + sc * 0x44;
 }
 
-
 // FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back
 
 // From
@@ -696,7 +565,7 @@ inline bool Multithreading::SynchSafePointerListBase::IsUnreferenced() const
 }
 
 static inline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::MaterialStateMap &dest,
-                                                                      const Graphics::MaterialStateMap &source)
+                                                               const Graphics::MaterialStateMap &source)
 {
     if (&dest != &source)
     {

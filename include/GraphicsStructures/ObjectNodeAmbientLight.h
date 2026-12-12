@@ -1,5 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
+
 // GraphicsStructures::ObjectNodeAmbientLight, 0x1B0 bytes (structs.csv): its
 // colour after ObjectNodeLight (0x1A0).
 #include "GraphicsStructures/ObjectNodeLight.h"

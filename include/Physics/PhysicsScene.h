@@ -93,14 +93,18 @@ class PhysicsScene : public IPhysicsScene
                               unsigned mask); // slot 11, 0x00822210
     virtual bool OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius, unsigned mask,
                                std::vector<unsigned int> *filter); // slot 12, 0x0082E980
-    virtual bool OverlapCapsule(const float *p0, const float *p1, float radius, unsigned mask, ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
+    virtual bool OverlapCapsule(const Math::Vector4f *p0, const Math::Vector4f *p1, float radius, unsigned mask,
+                                ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
                                 std::vector<unsigned int> *filter); // slot 13, 0x0082EC20
-    virtual bool OverlapBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *p0, const float *p1, float height, float width, unsigned mask,
+    virtual bool OverlapBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const Math::Vector4f *p0,
+                            const Math::Vector4f *p1, float height, float width, unsigned mask,
                             std::vector<unsigned int> *filter); // slot 14, 0x0082F0D0, not yet matched
-    virtual bool SweepCapsule(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *start, const float *end, float radius, unsigned mask,
+    virtual bool SweepCapsule(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const Math::Vector4f *start,
+                              const Math::Vector4f *end, float radius, unsigned mask,
                               std::vector<unsigned int> *filter); // slot 15, 0x0082F600
-    virtual bool SweepBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *start, const float *end, float height, float width, unsigned mask,
-                          std::vector<unsigned int> *filter);                           // slot 16, 0x0082FA20, not yet matched
+    virtual bool SweepBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const Math::Vector4f *start,
+                          const Math::Vector4f *end, float height, float width, unsigned mask,
+                          std::vector<unsigned int> *filter);      // slot 16, 0x0082FA20, not yet matched
     virtual unsigned CreateMaterial(MaterialPrototype *prototype); // slot 17, 0x0082D0B0
     virtual void ReleaseMaterial(ECBase::ECString *name);                      // slot 18, 0x0082D800
     virtual void ReleaseMaterialAndPrototype(ECBase::ECString *name);          // slot 19, 0x00829B30

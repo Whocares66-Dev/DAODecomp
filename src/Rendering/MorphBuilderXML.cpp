@@ -7,12 +7,13 @@
 #include <wchar.h>
 #include "WideStringStream.h"
 #include <stddef.h>
-#include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "GraphicsStructures/MorphPartXMLBuilder.h"
 #include "GraphicsStructures/MorphNodeXMLBuilder.h"
 #include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
 #include "GraphicsStructures/Morph.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Resources.h"
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
@@ -24,7 +25,6 @@
 #include "Graphics/MaterialObject.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Gff4/ReadFloatVector3.h"
 
 inline void StoreVector(float *out, const float &x, const float &y, const float &z)

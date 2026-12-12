@@ -141,7 +141,7 @@ class __declspec(align(16)) Actor
     void *AddAction(Gff4::StructReader *reader); // 0x007DEAC0
     void AddAnimation(ECBase::ECString *treeName, ECBase::ECString *clipName,
                       float time);         // 0x007CDF30
-    void AddAnimationTree(ECBase::ECString *animName); // 0x007DD8D0
+    void AddAnimationTree(const ECBase::ECString *animName); // 0x007DD8D0
     void AddBlendGad(float weight, float *position,
                      float *orientation); // 0x007D8180
     void AddExtendedGad(float time, float *position, float *orientation,

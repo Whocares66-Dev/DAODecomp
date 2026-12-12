@@ -498,8 +498,6 @@ void GASStyleSheetProto::GlobalCtor(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009AE260 GASPrototype<GASStyleSheetObject,GASEnvironment>::GASPrototype
-template GASPrototype<GASStyleSheetObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
-                                                                         const GASFunctionRef &);
 
 // FUNCTION: 0x009AE370 GASPrototype<GASStyleSheetObject,GASEnvironment>::AddInterface
 

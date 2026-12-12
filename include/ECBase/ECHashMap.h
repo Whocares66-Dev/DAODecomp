@@ -127,11 +127,10 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
                 cursor.second = false;
         }
     }
-    // The position of key and whether it was found (0x005ABAF0 for <const wchar_t *, ?>, 0x00506730 for
-    // <unsigned int, ECString>, 0x004C5BF0 for <ECString, ?>): the result cleared, lower_bound, then
-    // the iterator and found set when it is not end(). Defined below; the instantiations whose exe body is another
-    // shape are explicit specializations in their units (<const wchar_t *, unsigned int> uses lower_bound and is
-    // declared ahead of AnimationTree::FindEntryIndex 0x00812320, which sees only that declaration).
+    // Returns the key's position and whether it was found. AnimationTree::FindEntryIndex (0x00812320)
+    // calls the primary template below. Its find compiles to the same lower_bound lookup at 0x005ABAF0
+    // as DependencyList's explicit specialization. Other instantiations include <unsigned int, ECString>
+    // at 0x00506730 and <ECString, ?> at 0x004C5BF0.
     Cursor FindCursor(const K &key);
 
     // The walk's first position out of line (0x004CD5E0; FacialAnimationManager::LoadAnimSetFromResource 0x0084DBA0

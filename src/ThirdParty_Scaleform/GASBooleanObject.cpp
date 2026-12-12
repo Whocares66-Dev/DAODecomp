@@ -85,7 +85,6 @@ GASBooleanObject::GASBooleanObject(GASEnvironment *env) : Value(false)
 // FUNCTION: 0x009B9480 GASPrototype<GASBooleanObject,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x009B9750 GASPrototype<GASBooleanObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASBooleanObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009B9830
 GASBooleanProto::GASBooleanProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)

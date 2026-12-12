@@ -2,20 +2,17 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include <vector>
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialStateBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
-#include <utility>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics.h"
 #include "Renderer/SubmissionQueueProgram.h"
-
-extern "C" void *memset(void *dst, int value, unsigned int count);
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <string.h>
+#include <utility>
+#include <vector>
 
 static const ECBase::ECString s_fileExtension(L".xml");
 
@@ -24,8 +21,6 @@ ECBase::ECString Graphics::MaterialStateManager::s_defaultStateName(L"DefaultSta
 // FUNCTION: 0x00ACF120 `dynamic initializer for 'ECBase::ECDynArray<Graphics::DeviceStatePair>::s_default''
 template <>
 Graphics::DeviceStatePair ECBase::ECDynArray<Graphics::DeviceStatePair>::s_default = Graphics::DeviceStatePair();
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 // From src/Rendering/0x004FBB30_Graphics_MaterialStateManager_BeginState.cpp
 // FUNCTION: 0x004FBB30
@@ -231,8 +226,7 @@ Graphics::MaterialStateManager::~MaterialStateManager()
 {
 }
 
-static inline int StateArraySize(
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> > *a)
+static inline int StateArraySize(ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> > *a)
 {
     return a->RawFirst() == 0 ? 0 : (a->RawLast() - a->RawFirst());
 }
@@ -279,17 +273,6 @@ void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<G
     IMemoryFootprint_data.push_back(v0);
     IMemoryFootprint_data.Back().MakeWeak();
 }
-
-namespace Graphics
-{
-
-}
-
-namespace XMLParser2
-{
-
-
-} // namespace XMLParser2
 
 extern const unsigned int DAT_00AF046C;
 

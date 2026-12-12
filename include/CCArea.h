@@ -272,7 +272,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     bool LoadLayout(unsigned int *are_gff);                        // 0x0067F290
     bool LoadLevelPhysics(Resources *resource);            // 0x0067D850
     unsigned char LoadPathfindExport(Resources *resource); // 0x0067D6F0
-    void LoadStaticPhysicsFile(void *position);            // 0x0067B210
+    void LoadStaticPhysicsFile(const Math::Vector4f *position); // 0x0067B210
     unsigned int ObjectPassesSearchFilter(CCObject *candidate, unsigned int type_mask, ECBase::ECString *tag, int group,
                                           CCObject *source, int hostility, int living,
                                           int perceived); // 0x0067FEC0

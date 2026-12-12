@@ -667,13 +667,10 @@ GASFunctionCtorFunction::GASFunctionCtorFunction(GASStringContext *) : GASCFunct
 
 // Calls Init(GASFunctionObject &) above with this unit's knowledge of its registers.
 // FUNCTION: 0x009825D0 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
-template void GASPrototype<GASObject, GASEnvironment>::InitFunctionMembers(GASStringContext *, const GASNameFunction *,
-                                                                           GASObject *);
 
 // FUNCTION: 0x009826E0 GASPrototype<GASObject,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x009827C0 GASPrototype<GASObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x00982850 GASFunctionCtorFunction::CreateNewObject
 

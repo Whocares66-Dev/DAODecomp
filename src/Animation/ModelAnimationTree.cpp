@@ -476,8 +476,6 @@ void ModelAnimationTree::GetMemoryFootprint(int *bytes, int *other)
 }
 
 // FUNCTION: 0x008141B0 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::GetRange
-template void ECBase::ECDynArray<ModelAnimationTree::Entry>::GetRange(ModelAnimationTree::Entry **,
-                                                                      ModelAnimationTree::Entry **);
 
 // FUNCTION: 0x00814260
 void ModelAnimationTree::Advance(double dt, bool fireEvents)
@@ -544,10 +542,8 @@ void ModelAnimationTree::UpdateWeights()
 }
 
 // FUNCTION: 0x008143F0 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::Back
-template ModelAnimationTree::Entry &ECBase::ECDynArray<ModelAnimationTree::Entry>::Back();
 
 // FUNCTION: 0x00814460 ECBase::ECDynArray<Animation::ClipContribution>::Back
-template Animation::ClipContribution &ECBase::ECDynArray<Animation::ClipContribution>::Back();
 
 // FUNCTION: 0x00814530
 ModelAnimationTree::~ModelAnimationTree()
@@ -763,7 +759,6 @@ inline Multithreading::SynchSafePointer<AnimationTree> ModelAnimationTree::GetTr
 }
 
 // FUNCTION: 0x00814FF0 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::ECDynArray
-template ECBase::ECDynArray<ModelAnimationTree::Entry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00815070
 ModelAnimationTree::ModelAnimationTree()

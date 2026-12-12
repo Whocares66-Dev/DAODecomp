@@ -74,7 +74,7 @@ class ECString : public PoolString
     // std::_Equal 0x004ABE60)
     bool operator==(const ECString &other) const; // 0x004C0DE0
     bool operator==(const wchar_t *text);         // 0x004C0E10
-    bool operator!=(ECString *other);             // 0x004C0E50
+    bool operator!=(const ECString *other);       // 0x004C0E50
     // compare(0, size, text, wcslen(text)) != 0; null text compares as empty
     // (s_emptyChars 0x00C2BDFC)
     bool operator!=(const wchar_t *text) const;  // 0x004C0E80

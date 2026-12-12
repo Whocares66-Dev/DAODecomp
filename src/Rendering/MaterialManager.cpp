@@ -11,11 +11,6 @@
 #include "XMLParser2/IXMLParser.h"
 #include "Graphics.h"
 #include "Renderer/SubmissionQueueProgram.h"
-namespace Graphics { class GraphicsDriver; }
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-extern "C" void _ReadWriteBarrier();
 
 ECBase::ECString Graphics::MaterialManager::s_defaultMaterialName(L"Default_Missing.mat");
 
@@ -161,16 +156,6 @@ inline void Graphics::MaterialManager::PurgeExpired()
 
 // FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear
 
-namespace Graphics
-{
-
-} // namespace Graphics
-
-namespace XMLParser2
-{
-
-
-} // namespace XMLParser2
 extern const unsigned int DAT_00AF046C;
 
 // From src/Rendering/0x004F7FF0_Graphics_MaterialManager_MaterialManager.cpp
@@ -204,7 +189,8 @@ void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
 }
 
 // FUNCTION: 0x004F8150
-Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECString *name, Graphics::GraphicsDriver *resourceContext)
+Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECString *name,
+                                                                 Graphics::GraphicsDriver *resourceContext)
 {
     ECBase::ECString path = *name + L".xml";
     if (path.length() > 0x20)
@@ -242,7 +228,8 @@ Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECStrin
 
 // From src/Rendering/0x004F8370_Graphics_MaterialManager_GetMaterial.cpp
 // FUNCTION: 0x004F8370
-Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString *name, Graphics::GraphicsDriver *resourceContext)
+Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString *name,
+                                                                Graphics::GraphicsDriver *resourceContext)
 {
     unsigned i = 0;
     Multithreading::ScopedLock guard(&lock, true);

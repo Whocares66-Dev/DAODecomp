@@ -264,7 +264,6 @@ int CDataArrays::Equals(const CDataArrays *other)
         {
             for (unsigned int i = 0; i < strings->InlineSize(); ++i)
             {
-                // ECString::operator!=(ECString *) (0x004C0E50) takes its RHS by pointer.
                 if (*other->strings->At(i) != strings->At(i))
                     return false;
             }

@@ -1103,10 +1103,11 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
     BOOL enabled;
     if (request->pp.EnableAutoDepthStencil == 1)
     {
-        unsigned formatCount = combo->depthStencilFormatList.size();
+        ECBase::ECDynArray<D3DFORMAT> &formats = combo->depthStencilFormatList;
+        unsigned formatCount = formats.size();
         for (unsigned i = 0; i < formatCount; ++i)
         {
-            int bits = DepthBits(combo->depthStencilFormatList[i]);
+            int bits = DepthBits(formats[i]);
             int score;
             if (options[10] == 1)
                 score = (bits - depth != 0) ? 10000 : 0;
@@ -1117,10 +1118,10 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
             scores.push_back(score);
         }
         int stencil = StencilBits(request->pp.AutoDepthStencilFormat);
-        unsigned stencilCount = combo->depthStencilFormatList.size();
+        unsigned stencilCount = formats.size();
         for (unsigned i = 0; i < stencilCount; ++i)
         {
-            int depthFormat = combo->depthStencilFormatList[i];
+            int depthFormat = formats[i];
             int score = scores[i];
             int bits = StencilBits(depthFormat);
             if (options[11] == 1)
@@ -1133,7 +1134,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
             scores[i] = score;
         }
         int best = -1, score = 100000;
-        unsigned candidateCount = combo->depthStencilFormatList.size();
+        unsigned candidateCount = formats.size();
         for (unsigned i = 0; i < candidateCount; ++i)
         {
             int value = scores[i];
@@ -1145,7 +1146,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
         }
         if (best >= 0)
         {
-            depth = combo->depthStencilFormatList[best];
+            depth = formats[best];
             enabled = 1;
         }
         else

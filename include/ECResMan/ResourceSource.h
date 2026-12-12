@@ -13,11 +13,9 @@
 #include "ECResMan/TypeList.h"
 #include "Multithreading/Mutex.h"
 #include "Resource.h"
-namespace Multithreading { class Task; }
-
-namespace ECBase
+namespace Multithreading
 {
-class ECString;
+class Task;
 }
 
 namespace ECResMan
@@ -39,7 +37,7 @@ class ResourceSource
     ResourceSource(const ECBase::ECString &name, int priority,
                    unsigned char flag); // 0x004E6C50
     virtual ~ResourceSource();          // 0x004E6D10
-    virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b, bool wait) = 0;
+    virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task *b, bool wait) = 0;
     virtual Resource *Find(ECBase::ECString *name); // 0x004E6880
     virtual bool Empty(bool a, bool b) = 0;
     virtual bool Add(ECBase::ECString *resource, unsigned int a) = 0;
@@ -60,9 +58,9 @@ class ResourceSource
     // priority number, higher sort rank, or lexicographically smaller name than
     // `other`. Callers insert a new source before the first existing source for
     // which this returns true.
-    int ComesBefore(void *other); // 0x004E6660
+    int ComesBefore(ResourceSource *other); // 0x004E6660
     bool ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
-                              unsigned char * c); // 0x004E6550
+                              unsigned char *c); // 0x004E6550
 
     ECBase::ECString name;                 // +0x04
     ResourceMap map;                       // +0x20

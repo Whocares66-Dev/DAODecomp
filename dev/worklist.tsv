@@ -3176,7 +3176,7 @@ address	name	where	decompiled
 0x004CEC00	ECResMan::DirectorySource::RequestRead	cpp	yes
 0x004CED00	ECResMan::DirectorySource::ListNames	cpp	yes
 0x004CEDF0	ECResMan::DirectorySource::ReleaseChildren	cpp	yes
-0x004CEF10	ECResMan::ResourceMap::Find	cpp	yes
+0x004CEF10	ECBase::ECHashMap<ECBase::ECString*,Resource*>::Find	cpp	yes
 0x004CEF80	ECResMan::ResourceMap::Remove	cpp	yes
 0x004CF010	ECResMan::DirectorySource::Find	cpp	yes
 0x004CF0C0	ECResMan::DirectorySource::Remove	cpp	yes
@@ -3187,7 +3187,7 @@ address	name	where	decompiled
 0x004CFC40	ECResMan::DirectorySource::DirectorySource	cpp	yes
 0x004CFD90	ECResMan::DirectorySource::Reindex	cpp	yes
 0x004CFDD0	ECResMan::DirectorySource::Empty	cpp	yes
-0x004D0030	ECResMan::ResourceMap::Add	cpp	yes
+0x004D0030	ECBase::ECHashMap<ECBase::ECString*,Resource*>::Insert	cpp	yes
 0x004D0060	ECResMan::TypeList::AddUnique	cpp	yes
 0x004D00C0	ECResMan::DirectorySource::CreateLoose	cpp	yes
 0x004D0150	ECResMan::DirectorySource::CreateTree	cpp	yes
@@ -3535,7 +3535,7 @@ address	name	where	decompiled
 0x004E64F0	Multithreading::Semaphore::~Semaphore	cpp	yes
 0x004E6500	Multithreading::Semaphore::Wait	cpp	yes
 0x004E6530	Multithreading::Semaphore::Release	cpp	yes
-0x004E6550	Resource::ReplaceBufferIfValid	cpp	yes
+0x004E6550	ECResMan::ResourceSource::ReplaceBufferIfValid	cpp	yes
 0x004E6580	ECResMan::ResourceSource::Lock	cpp	yes
 0x004E65A0	ECResMan::ResourceSource::Unlock	cpp	yes
 0x004E65B0	ECResMan::ResourceSource::AddReference	cpp	yes

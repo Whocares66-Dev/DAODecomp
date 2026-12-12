@@ -55,48 +55,14 @@
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
-#include "Physics/ShapePrototype.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/PhysicsManager.h"
-#include "Physics/MeshShapePrototype.h"
-#include "Physics/MemoryStream.h"
-#include "GraphicsStructures/ObjectNodeBlueprint.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "D3DDriver/D3DBatch.h"
-#include "Renderer/FrameBufferEffects.h"
-#include <malloc.h>
-#include "GraphicsStructures/PrimitiveMesh.h"
-#include <dao_x87.h>
-#include "Graphics/MaterialObjectManager.h"
-#include <math.h>
-#include "GraphicsStructures/MeshChunk.h"
-#include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include <stddef.h>
 #include "GraphicsStructures/LightmapRecord.h"
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "XMLParser3000/ExpatParser.h"
 #include "ECResMan.h"
 #include "Gff4/StructReader.h"
-#include "Math/Float4.h"
-#include "Renderer/FrameBufferInstruction.h"
-#include "Renderer/FBIBindTarget.h"
-#include "Renderer/FBIRunSemantic.h"
-#include "Renderer/FBRenderTargetResource.h"
-#include "Renderer/FBIAssignFloat32.h"
-#include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferFilter.h"
-#include "Renderer/FrameBufferStage.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/ShadowMaps/Partition.h"
 #include "Geometry.h"
 #include <limits>
 #include "WideStringStream.h"
-namespace ECFileAccess
-{
-class ImageTextInfo;
-}
 
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
@@ -124,11 +90,6 @@ template <> WStringMap<Gff4::FlatRef>::~WStringMap();
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-namespace ECMemory
-{
-
-}
-
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
@@ -138,18 +99,12 @@ template <> GraphicsStructures::Array<Vector3f>::~Array() throw();
 namespace GraphicsStructures
 {
 template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
-}
 
-namespace GraphicsStructures
-{
-void *CreatePolygonPrimitive(void *points, unsigned int count, void *corners, unsigned int cornerCount, int a, int b);
-
-void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Vector3f> *points, Array<Vector3f> *out);
-
-Graphics::Batch *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
-
-void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
-
+Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
+Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, unsigned int lineCount,
+                                                      const Vector3f *triangles, int triangleCount,
+                                                      const Math::Vector4f *triangleColor,
+                                                      const Math::Vector4f *lineColor);
 } // namespace GraphicsStructures
 
 extern ECBase::ECString g_emptyString;
@@ -157,110 +112,6 @@ extern ECBase::ECString g_emptyString;
 extern const unsigned int DAT_00AF046C;
 
 extern unsigned char g_vfxModelLoadInProgress;
-
-namespace XMLParser2
-{
-
-} // namespace XMLParser2
-
-extern int g_primitiveSegments;
-
-extern Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
-
-extern bool g_primitiveMaterialNoD;
-
-extern bool g_primitiveMaterialW;
-
-inline void *operator new(size_t, Math::VectorUA4f *destination) throw()
-{
-    return destination;
-}
-
-extern Math::VectorUA4f g_primitiveColor;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveConeMesh;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCylinderMesh;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCapsuleMesh;
-
-extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveSphereMesh;
-
-extern Graphics::RenderStream *g_primitiveSphereVertexBuffer;
-
-extern Graphics::RenderStream *g_primitiveBoxVertexBuffer;
-
-extern Graphics::RenderStream *g_primitiveSphereIndexBuffer;
-
-extern Graphics::RenderStream *g_primitiveBoxIndexBuffer;
-
-namespace GraphicsStructures
-{
-class Font;
-}
-extern GraphicsStructures::Font *g_primitiveDebugScene;
-
-extern bool g_primitiveMaterialText;
-
-extern float g_primitiveAlpha;
-
-namespace GraphicsStructures
-{
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateBoxMesh();
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateConeMesh();
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCylinderMesh();
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh();
-
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh();
-
-__declspec(noalias) void __cdecl BuildSphereMesh(const Math::Vector4f *, float, int, float **, int *, unsigned short **,
-                                                 int *);
-
-extern unsigned short s_frameStamp; // 0x00BF8510 (a word: UpdateBonePalette 0x0055B180 reads it with movzx)
-
-} // namespace GraphicsStructures
-
-namespace Physics
-{
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *halfExtents, const Vector3f *position,
-                                                 const Math::VectorUA4f *rotation);
-
-}
-
-namespace GraphicsStructures
-{
-extern int s_primitiveTopologies[7];
-
-extern float s_primitivePointSize;
-
-} // namespace GraphicsStructures
-
-// the vector's first element or 0, with the checked iterator's tests inline
-// (the exe's code)
-template <class V> typename V::value_type *PrimitiveData(V *v)
-{
-    if (v->size() > 0)
-        return &*v->begin();
-    return 0;
-}
-
-template void std::vector<unsigned>::resize(unsigned);
-
-namespace GraphicsStructures
-{
-
-}
-
-namespace ECMemory
-{
-
-}
 
 template __declspec(noinline) void std::vector<Renderer::LightStateOwner *>::resize(size_type);
 
@@ -480,11 +331,6 @@ Graphics::Batch *GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDevice
 
 // FUNCTION: 0x00573200 GraphicsStructures::Array<Math::Point4f>::Array
 
-namespace GraphicsStructures
-{
-
-} // namespace GraphicsStructures
-
 static inline bool LightmapRecordsEmpty(const std::vector<GraphicsStructures::LightmapRecord> *v)
 {
     __pragma(inline_depth(0)) bool b = v->empty();
@@ -554,40 +400,6 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
     return CreateCrustObjectDirect(name, name2, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
 }
 
-// The legacy signature uses an opaque global type. The implementation uses the engine class.
-class ObjectNode;
-
-namespace GraphicsStructures
-{
-bool __stdcall ReadNodeBoundingBox(Gff4::StructReader *reader, Multithreading::SynchSafePointer< ::ObjectNode> nodePtr);
-
-}
-
-namespace Renderer
-{
-void *__cdecl CreateFrameBufferResource(const wchar_t *, int);
-
-namespace ShadowMaps
-{
-extern Partition *s_partitions;
-
-
-extern FrameBufferEffect *s_effect;
-
-extern FBRenderTargetResource *s_temporaryTarget;
-
-extern int s_mapSize;
-
-extern int s_mapFormat;
-
-extern PartitionDescription *s_partitionDescriptions;
-
-} // namespace ShadowMaps
-
-} // namespace Renderer
-
-// From
-// src/Rendering/0x00573880_GraphicsStructures_GraphicsStructuresManager_ApplyLightmapToExistingModel.cpp
 namespace GraphicsStructures
 {
 // FUNCTION: 0x005735F0
@@ -811,17 +623,6 @@ GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
 // FUNCTION: 0x00576E90 GraphicsStructures::ObjectParams::ObjectParams
 // FUNCTION: 0x00576F40 GraphicsStructures::ObjectParams::operator=
 
-namespace GraphicsStructures
-{
-Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, unsigned int lineCount,
-                                                      const Vector3f *triangles, int triangleCount,
-                                                      const Math::Vector4f *triangleColor,
-                                                      const Math::Vector4f *lineColor);
-
-void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict indices,
-                                Array<Vector3f> *__restrict points, Array<Vector3f> *__restrict out);
-} // namespace GraphicsStructures
-
 Math::VectorUA4f g_primitiveColor(Math::VectorUA4f::Uninitialized);
 
 // FUNCTION: 0x00576FA0
@@ -919,8 +720,8 @@ GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForE
 namespace GraphicsStructures
 {
 // FUNCTION: 0x005775C0
-void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict indices,
-                                Array<Vector3f> *__restrict points, Array<Vector3f> *__restrict out)
+void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Vector3f> *points,
+                                Array<Vector3f> *out)
 {
     std::vector<unsigned>::size_type (std::vector<unsigned>::*getSize)() const = &std::vector<unsigned>::size;
     // Clip the leftmost ear, splitting the polygon if another vertex projects inside it.

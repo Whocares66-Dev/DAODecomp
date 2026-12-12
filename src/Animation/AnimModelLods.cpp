@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x00A67920..0x00A69300 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The GOG 1.05 code range [0x00A67920, 0x00A68FF0) starts with AnimModelLods::DeleteAllLodSlots.
+// AnimModelLods::ReloadModel ends where AnimTbi::BlendKey::operator< begins.
 
 #include "PCH/AnimationPCH.h"
 #include <limits>
@@ -27,10 +27,11 @@ template __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<w
                                                      ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 
 extern ECBase::ECString g_emptyString;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
+extern unsigned int g_graphicsThreadId;
 
-typedef AnimModelLods::ModelMap::Tree LodModelMap;
+typedef AnimModelLods::ModelMap ModelCollection;
+typedef ModelCollection::Tree LodModelMap;
 
 static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelMap &mapField)
 {
@@ -43,16 +44,6 @@ static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelM
     models.clear();
 }
 
-namespace Multithreading
-{
-
-} // namespace Multithreading
-extern unsigned int __security_cookie;
-
-extern unsigned int g_graphicsThreadId;
-
-typedef AnimModelLods::ModelMap ModelCollection;
-
 template <> inline __declspec(noinline) void ModelCollection::Erase(Iterator &position)
 {
     if (position.valid)
@@ -62,7 +53,7 @@ template <> inline __declspec(noinline) void ModelCollection::Erase(Iterator &po
     }
 }
 
-template <> inline __declspec(noinline) bool ModelCollection::Contains(const int &key)
+template <> inline bool ModelCollection::Contains(const int &key)
 {
     return entries.find(key) != entries.end();
 }
@@ -233,6 +224,8 @@ void AnimModelLods::Queue(Graphics::IBaseObject *model)
     }
 }
 
+// FUNCTION: 0x00A67BC0 ModelDeleteTask::`scalar deleting destructor'
+
 // From src/Animation/0x00A67BE0_AnimModelLods_ModelFileForLevel.cpp
 // FUNCTION: 0x00A67BE0
 int AnimModelLods::ModelFileForLevel(ECBase::ECString *name, unsigned int level, ECBase::ECString *out)
@@ -375,6 +368,8 @@ void AnimModelLods::ReleaseCurrentModel(bool recycle)
     currentModel = 0;
 }
 
+// FUNCTION: 0x00A67FB0 ECBase::ECDynArray<unsigned int>::`default constructor closure'
+
 // From src/Animation/0x00A67FC0_AnimModelLods_Reset.cpp
 // FUNCTION: 0x00A67FC0
 void AnimModelLods::Reset()
@@ -401,8 +396,7 @@ void AnimModelLods::CollectModelFilesForLevel(ECBase::ECDynArray<ECBase::ECStrin
     ECBase::ECString local;
     for (unsigned int i = 0; i < names->size(); ++i)
     {
-        const ECBase::ECString *p = &(*names)[i];
-        unsigned int h = ModelFileForLevel((ECBase::ECString *)p, level, &local);
+        unsigned int h = ModelFileForLevel(&(*names)[i], level, &local);
         if (local.size() > 0)
         {
             files->push_back(local);

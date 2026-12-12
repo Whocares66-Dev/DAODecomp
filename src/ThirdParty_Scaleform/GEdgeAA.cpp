@@ -35,8 +35,6 @@ static inline float EdgeDistance(const GEdgeAA::VertexType &a, const GEdgeAA::Ve
 }
 
 // FUNCTION: 0x009F19C0 GMath2D::CalcPointToSegmentPos
-template GCoordType GMath2D::CalcPointToSegmentPos<GEdgeAA::VertexType, GEdgeAA::VertexType>(
-    const GEdgeAA::VertexType &, const GEdgeAA::VertexType &, const GEdgeAA::VertexType &);
 
 // FUNCTION: 0x009F1A60 GEdgeAA::TriangleLess::operator()
 
@@ -112,10 +110,8 @@ void GEdgeAA::correctCrossIntersection(const VertexType &iniVer, const MeshTriTy
 }
 
 // FUNCTION: 0x009F22F0 GPodBVector<unsigned int,6>::removeAt
-template void GPodBVector<unsigned>::removeAt(unsigned);
 
 // FUNCTION: 0x009F2350 GPodBVector<GEdgeAA::MeshTriType,6>::allocateBlock
-template void GPodBVector<GEdgeAA::MeshTriType>::allocateBlock(unsigned);
 
 // FUNCTION: 0x009F23C0 GAlg::QuickSort<GPodVector<unsigned int>,GEdgeAA::EdgeIdxLess>
 
@@ -139,19 +135,12 @@ void GEdgeAA::buildAdjacencyTable()
 }
 
 // FUNCTION: 0x009F2750 GAlg::ReverseContainer
-template void GAlg::ReverseContainer<GPodBVector<int> >(GPodBVector<int> &);
 
 // FUNCTION: 0x009F27A0 GAlg::LowerBound
-template unsigned GAlg::LowerBound<GPodVector<unsigned>, GEdgeAA::EdgeType, GEdgeAA::EdgeLess>(
-    const GPodVector<unsigned> &, const GEdgeAA::EdgeType &, GEdgeAA::EdgeLess);
 
 // FUNCTION: 0x009F2830 GMath2D::ShrinkTriangle
-template bool GMath2D::ShrinkTriangle<GEdgeAA::VertexType>(GEdgeAA::VertexType *, GEdgeAA::VertexType *,
-                                                           GEdgeAA::VertexType *, GCoordType, GCoordType);
 
 // FUNCTION: 0x009F2E40 GAlg::QuickSort<GPodBVector<GEdgeAA::TriangleType>,GEdgeAA::TriangleLess>
-template void GAlg::QuickSort<GPodBVector<GEdgeAA::TriangleType>, GEdgeAA::TriangleLess>(
-    GPodBVector<GEdgeAA::TriangleType> &, GEdgeAA::TriangleLess, int);
 
 // FUNCTION: 0x009F33A0
 int GEdgeAA::findAdjacentTriangle(unsigned eiArg) const

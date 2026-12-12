@@ -6,36 +6,8 @@
 #include "gfx/GRefCount.h"
 #include "gfx/GFxPoint.h"
 
-template <> inline __declspec(noinline) Double TwipsToPixels<Double>(Double x)
-{
-    return Double((x) / Double(20.));
-}
-
-template <> inline GWeakPtr<GRefCountBaseImpl>::operator GPtr<GRefCountBaseImpl>()
-{
-    CheckProxy();
-    return GPtr<GRefCountBaseImpl>(pObject);
-}
-
-template <> inline __declspec(noinline) void GASEnvironment::Push<Double>(const Double &val)
-{
-    Stack.Push(val);
-}
-
-template <> inline __declspec(noinline) void GASEnvironment::Push<int>(const int &val)
-{
-    Stack.Push(val);
-}
-
-template <> inline __declspec(noinline) void GASEnvironment::Push<GASValue::type>(const GASValue::type &val)
-{
-    Stack.Push(val);
-}
-
-template <> inline __declspec(noinline) void GASEnvironment::Push<GASString>(const GASString &val)
-{
-    Stack.Push(val);
-}
+template __declspec(noinline) void GASEnvironment::Push<Double>(const Double &);
+template __declspec(noinline) void GASEnvironment::Push<int>(const int &);
 
 extern const GASNameFunction g_gasMouseFunctionTable[];
 
@@ -539,7 +511,6 @@ const GASNameFunction GASMouseCtorFunction::StaticFunctionTable[] = {
 // FUNCTION: 0x009C0840 GASPrototype<GASMouse,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x009C0940 GASPrototype<GASMouse,GASEnvironment>::~GASPrototype
-template GASPrototype<GASMouse, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009C0A50
 GASMouseProto::GASMouseProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)

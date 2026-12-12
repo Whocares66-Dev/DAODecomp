@@ -1,11 +1,10 @@
 #pragma once
+#include "Multithreading/Task.h"
 
 namespace GraphicsStructures
 {
 class Object;
 }
-
-#include "Multithreading/Task.h"
 
 namespace Animation
 {

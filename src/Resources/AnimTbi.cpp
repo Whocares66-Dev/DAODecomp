@@ -8,11 +8,6 @@
 
 extern const unsigned int DAT_00AF046C;
 
-typedef std::_Tree<std::_Tmap_traits<AnimTbi::BlendMap::key_type, void *, AnimTbi::BlendMap::key_compare,
-                                     AnimTbi::BlendMap::allocator_type, false> >
-    BlendTree;
-
-
 // Clip names come from different resources, so compare the text of each name.
 // FUNCTION: 0x00A68FF0
 bool AnimTbi::BlendKey::operator<(const BlendKey &other) const
@@ -20,7 +15,6 @@ bool AnimTbi::BlendKey::operator<(const BlendKey &other) const
     int fromOrder = wcscmp(fromClip, other.fromClip);
     return fromOrder < 0 || (fromOrder == 0 && wcscmp(toClip, other.toClip) < 0);
 }
-
 
 // FUNCTION: 0x00A692A0
 void *&AnimTbi::BlendCurves::FindValueAddress(const BlendMap::key_type &key)
@@ -111,22 +105,7 @@ AnimTbi *AnimTbi::Acquire(const ECBase::ECString &name)
     return tbi;
 }
 
-struct AnimTbiCache : public WStringMap<AnimTbi *>
-{
-    __declspec(noinline) void EraseAndDelete(const ECBase::ECString &key);
-};
-
-// FUNCTION: 0x00A69820
-void AnimTbiCache::EraseAndDelete(const ECBase::ECString &key)
-{
-    Map::iterator found;
-    found = map.find(key);
-    if (found != map.end())
-    {
-        delete found->second;
-        map.erase(found);
-    }
-}
+// FUNCTION: 0x00A69820 WStringMap<AnimTbi *>::EraseAndDelete
 
 // FUNCTION: 0x00A698A0
 void AnimTbi::Release()
@@ -134,7 +113,7 @@ void AnimTbi::Release()
     refCount = refCount - 1;
     if (refCount == 0)
     {
-        static_cast<AnimTbiCache &>(s_cache).EraseAndDelete(name);
+        s_cache.EraseAndDelete(name);
     }
 }
 

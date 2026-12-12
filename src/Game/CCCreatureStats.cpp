@@ -42,13 +42,6 @@ template __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, int>::Base::it
 
 extern CRules *g_rules;
 
-static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, SmartData::IAttribute *attr)
-{
-    unsigned int crc = Crc32Wide(name.c_str(), name.size());
-    table.AddMember(crc, attr);
-    table.SetMemberName(&name, crc);
-}
-
 static inline float LookupPropBase(CreatureProperties &props, unsigned int index)
 {
     if (index < props.InlineSize())
@@ -360,13 +353,12 @@ void CCCreatureStats::SetRacialType(int race)
         int nameId;
         if (table->GetIntByRowId(race, 0xb22d0123, &nameId))
         {
-            LocString *p = (LocString *)raceName.GetValueAddress();
-            p->stringId = nameId;
+            raceName.GetValueAddress()->stringId = nameId;
             raceName.NotifyObservers();
         }
         else
         {
-            ((LocString *)raceName.GetValueAddress())->AssignText(L"Failed race name lookup!");
+            raceName.GetValueAddress()->AssignText(L"Failed race name lookup!");
             raceName.NotifyObservers();
         }
     }
@@ -375,7 +367,7 @@ void CCCreatureStats::SetRacialType(int race)
 // FUNCTION: 0x00719F90
 ECBase::ECString CCCreatureStats::GetClassName()
 {
-    return *((LocString *)className.GetValueAddress())->GetText();
+    return *className.GetValueAddress()->GetText();
 }
 
 // FUNCTION: 0x00719FC0
@@ -658,16 +650,16 @@ void CCCreatureStats::RegisterCreatureAbilitiesAttributes()
 {
     if (creatureAbilities != 0)
     {
-        RegisterNamedMember(*this, L"QuickSlots", &creatureAbilities->quickSlots);
-        RegisterNamedMember(*this, L"QuickbarLocked", &creatureAbilities->quickbarLocked);
-        RegisterNamedMember(*this, L"AutoLevelUp", &creatureAbilities->autoLevelUp);
-        RegisterNamedMember(*this, L"Spells", &creatureAbilities->spells);
-        RegisterNamedMember(*this, L"Talents", &creatureAbilities->talents);
-        RegisterNamedMember(*this, L"Skills", &creatureAbilities->skills);
-        RegisterNamedMember(*this, L"ItemAbilities", &creatureAbilities->itemAbilities);
-        RegisterNamedMember(*this, L"TalentChains", &creatureAbilities->talentChains);
-        RegisterNamedMember(*this, L"SpellChains", &creatureAbilities->spellChains);
-        RegisterNamedMember(*this, L"SkillChains", &creatureAbilities->skillChains);
+        AddNamedMember(L"QuickSlots", &creatureAbilities->quickSlots);
+        AddNamedMember(L"QuickbarLocked", &creatureAbilities->quickbarLocked);
+        AddNamedMember(L"AutoLevelUp", &creatureAbilities->autoLevelUp);
+        AddNamedMember(L"Spells", &creatureAbilities->spells);
+        AddNamedMember(L"Talents", &creatureAbilities->talents);
+        AddNamedMember(L"Skills", &creatureAbilities->skills);
+        AddNamedMember(L"ItemAbilities", &creatureAbilities->itemAbilities);
+        AddNamedMember(L"TalentChains", &creatureAbilities->talentChains);
+        AddNamedMember(L"SpellChains", &creatureAbilities->spellChains);
+        AddNamedMember(L"SkillChains", &creatureAbilities->skillChains);
     }
 }
 
@@ -1385,7 +1377,7 @@ void CCCreatureStats::ReapplyAnimationTrees()
          animationTrees.Next(cursor))
     {
         const ECBase::ECString &name = animationTrees.GetKey(cursor);
-        creature->ApplyAnimationTree(0, const_cast<ECBase::ECString *>(&name), false);
+        creature->ApplyAnimationTree(0, &name, false);
     }
 }
 
@@ -1827,12 +1819,10 @@ void CCCreatureStats::ForScript_GetConditionedAbilities(ECBase::ECDynArray<int> 
 {
     for (unsigned int i = 0; i < activeModalAbilities.InlineSize(); ++i)
     {
-        int *elem = &activeModalAbilities[i];
-        int r = ForScript_CanUseConditionedAbility(*elem, conditions, 0);
+        int r = ForScript_CanUseConditionedAbility(activeModalAbilities[i], conditions, 0);
         if (r != 1)
         {
-            int *p = &activeModalAbilities[i];
-            out->push_back(*p);
+            out->push_back(activeModalAbilities[i]);
         }
     }
 }
@@ -1841,11 +1831,10 @@ void CCCreatureStats::ForScript_GetConditionedAbilities(ECBase::ECDynArray<int> 
 void __cdecl CCCreatureStats::SaveSchema_Fields(Gff4::Template *builder, Gff4::RootedFile *file)
 {
     CreatureProperties::RegisterSaveStructs(builder, file);
-    Gff4::Template *t = builder;
-    t->AddField(0x3fb1, Gff4::FieldType(0x80000004));
-    t->AddField(0x3fb2, Gff4::FieldType(0x80000004));
-    t->AddField(0x3fb3, Gff4::FieldType(0x80000004));
-    t->AddField(0x4054, Gff4::FieldType(0x80000005));
+    builder->AddField(0x3fb1, Gff4::FieldType(0x80000004));
+    builder->AddField(0x3fb2, Gff4::FieldType(0x80000004));
+    builder->AddField(0x3fb3, Gff4::FieldType(0x80000004));
+    builder->AddField(0x4054, Gff4::FieldType(0x80000005));
 }
 
 // FUNCTION: 0x0071DE50
@@ -1948,17 +1937,7 @@ void CCCreatureStats::RemoveQueuedAbilityCommands(int ability)
     }
 }
 
-typedef ECBase::ECDynArray<CCreatureAttribute *> AttributeList;
-
-typedef SmartData::Attribute<AttributeList, SmartData::IndexedPointerMemberLookup> ListAttribute;
-
 typedef SmartData::Attribute<float> FloatAttribute;
-
-static inline void AppendAttribute(ListAttribute &list, CCreatureAttribute *attribute)
-{
-    AttributeList *values = list.GetValueAddress();
-    values->push_back(attribute);
-}
 
 // FUNCTION: 0x0071E1D0
 void CCCreatureStats::RefreshQueuedAbilities()
@@ -2009,7 +1988,7 @@ void CCCreatureStats::RefreshCreatureAttributes()
         {
             if (i == 27)
             {
-                CCreatureAttribute *&a = creature->attributes.GetValueAddress()->operator[](i);
+                CCreatureAttribute *&a = (*creature->attributes.GetValueAddress())[i];
                 float value = properties.GetTotal(27);
                 if (a->total.Get() != (int)value)
                 {
@@ -2020,17 +1999,17 @@ void CCCreatureStats::RefreshCreatureAttributes()
             if (properties.ForScript_GetCreaturePropertyType(i) == 3)
             {
                 {
-                    FloatAttribute &attr = creature->attributes.GetValueAddress()->operator[](i)->current;
+                    FloatAttribute &attr = (*creature->attributes.GetValueAddress())[i]->current;
                     float value = properties.GetCurrent(i);
                     attr.Set(value);
                 }
                 {
-                    FloatAttribute &attr = creature->attributes.GetValueAddress()->operator[](i)->total;
+                    FloatAttribute &attr = (*creature->attributes.GetValueAddress())[i]->total;
                     float value = properties.GetTotal(i);
                     attr.Set(value);
                 }
                 {
-                    FloatAttribute &attr = creature->attributes.GetValueAddress()->operator[](i)->modifier;
+                    FloatAttribute &attr = (*creature->attributes.GetValueAddress())[i]->modifier;
                     float value = properties.GetModifier(i);
                     attr.Set(value);
                 }
@@ -2038,24 +2017,24 @@ void CCCreatureStats::RefreshCreatureAttributes()
             else if (properties.ForScript_GetCreaturePropertyType(i) == 1)
             {
                 {
-                    FloatAttribute &attr = creature->attributes.GetValueAddress()->operator[](i)->base;
+                    FloatAttribute &attr = (*creature->attributes.GetValueAddress())[i]->base;
                     float value = properties.GetBase(i);
                     attr.Set(value);
                 }
                 {
-                    FloatAttribute &attr = creature->attributes.GetValueAddress()->operator[](i)->total;
+                    FloatAttribute &attr = (*creature->attributes.GetValueAddress())[i]->total;
                     float value = properties.GetTotal(i);
                     attr.Set(value);
                 }
                 {
-                    FloatAttribute &attr = creature->attributes.GetValueAddress()->operator[](i)->modifier;
+                    FloatAttribute &attr = (*creature->attributes.GetValueAddress())[i]->modifier;
                     float value = properties.GetModifier(i);
                     attr.Set(value);
                 }
             }
             else
             {
-                FloatAttribute &attr = creature->attributes.GetValueAddress()->operator[](i)->total;
+                FloatAttribute &attr = (*creature->attributes.GetValueAddress())[i]->total;
                 float value = properties.GetTotal(i);
                 attr.Set(value);
             }
@@ -2075,15 +2054,17 @@ void CCCreatureStats::RefreshCreatureAttributes()
             {
                 if (changed == true)
                 {
-                    AppendAttribute(creature->heroicStats, new CCreatureAttribute);
+                    CCreatureAttribute *attribute = new CCreatureAttribute;
+                    ECBase::ECDynArray<CCreatureAttribute *> *values = creature->heroicStats.GetValueAddress();
+                    values->push_back(attribute);
                 }
                 {
-                    FloatAttribute &attr = creature->heroicStats.GetValueAddress()->operator[](i)->base;
+                    FloatAttribute &attr = (*creature->heroicStats.GetValueAddress())[i]->base;
                     float value = properties.GetBase(i + 1000);
                     attr.Set(value);
                 }
                 {
-                    FloatAttribute &attr = creature->heroicStats.GetValueAddress()->operator[](i)->total;
+                    FloatAttribute &attr = (*creature->heroicStats.GetValueAddress())[i]->total;
                     float value = properties.GetTotal(i + 1000);
                     attr.Set(value);
                 }
@@ -2101,15 +2082,17 @@ void CCCreatureStats::RefreshCreatureAttributes()
             {
                 if (changed == true)
                 {
-                    AppendAttribute(creature->heroicPartyStats, new CCreatureAttribute);
+                    CCreatureAttribute *attribute = new CCreatureAttribute;
+                    ECBase::ECDynArray<CCreatureAttribute *> *values = creature->heroicPartyStats.GetValueAddress();
+                    values->push_back(attribute);
                 }
                 {
-                    FloatAttribute &attr = creature->heroicPartyStats.GetValueAddress()->operator[](i)->base;
+                    FloatAttribute &attr = (*creature->heroicPartyStats.GetValueAddress())[i]->base;
                     float value = properties.GetBase(i + 2000);
                     attr.Set(value);
                 }
                 {
-                    FloatAttribute &attr = creature->heroicPartyStats.GetValueAddress()->operator[](i)->total;
+                    FloatAttribute &attr = (*creature->heroicPartyStats.GetValueAddress())[i]->total;
                     float value = properties.GetTotal(i + 2000);
                     attr.Set(value);
                 }

@@ -4,21 +4,18 @@
 #include "GraphicsStructures/ConstructObjectTask.h"
 #include <vector>
 #include <string>
-
-class Resources;
-namespace GraphicsStructures
-{
-class Morph;
-}
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/ConstructMorphMergeObjectTask.h"
+
+class Resources;
 namespace GraphicsStructures
 {
+class Morph;
 class Mesh;
-}
+} // namespace GraphicsStructures
 
 class AnimModelLod : public ECBase::ECDynArray<void *>
 {

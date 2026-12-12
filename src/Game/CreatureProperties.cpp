@@ -237,10 +237,9 @@ static inline void PushProperty(std::vector<CreatureProperty *> *properties, Cre
     properties->push_back(property);
 }
 
-// ECString::operator!= takes a mutable pointer, but only reads its argument.
 static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
 {
-    return upper != const_cast<ECBase::ECString *>(&type);
+    return upper != &type;
 }
 
 // FUNCTION: 0x00796230

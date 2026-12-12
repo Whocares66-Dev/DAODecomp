@@ -263,7 +263,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void AddWeaponAnimationTrees(int kind);             // 0x006B8E70
     void AdjustControllerInteractionCount(bool param);  // 0x006A0E30
     int AnimationStepLength(unsigned int animId);       // 0x006957A0
-    void ApplyAnimationTree(int kind, ECBase::ECString *name,
+    void ApplyAnimationTree(int kind, const ECBase::ECString *name,
                             bool flag);                  // 0x006B5B30
     void ApplyControllerInteraction(unsigned char flag); // 0x0069EB60 (a byte: SetControllerInteractionCount 0x0069EBB0
                                                          // passes its byte argument on unchanged, no setne)

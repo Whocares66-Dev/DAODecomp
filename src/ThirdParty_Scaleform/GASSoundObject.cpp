@@ -3,8 +3,6 @@
 #include "gfx/GASSoundCtorFunction.h"
 #include "gfx/GFxAction.h"
 
-
-
 extern const GASNameFunction g_gasSoundFunctionTable[];
 
 // FUNCTION: 0x009B99D0
@@ -29,8 +27,6 @@ GASObject *GASSoundCtorFunction::CreateNewObject(GASEnvironment *env) const
 }
 
 // FUNCTION: 0x009B9B10 GASPrototype<GASSoundObject,GASEnvironment>::GASPrototype
-template GASPrototype<GASSoundObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
-                                                                    const GASFunctionRef &);
 
 // FUNCTION: 0x009B9CA0
 GASSoundProto::GASSoundProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)

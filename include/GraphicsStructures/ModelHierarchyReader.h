@@ -1,5 +1,5 @@
 #pragma once
-namespace Graphics { class GraphicsDriver; }
+
 // GraphicsStructures::ModelHierarchyReader: the GFF4 model-hierarchy reader, a
 // stack local of the model loaders (never allocated): 0x2C bytes. In
 // 0x0057A870's frame the two reader slots are 0x2C apart (ECX = ESP+0x44 at
@@ -10,6 +10,10 @@ namespace Graphics { class GraphicsDriver; }
 #include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
 
+namespace Graphics
+{
+class GraphicsDriver;
+}
 namespace Gff4
 {
 class StructReader;

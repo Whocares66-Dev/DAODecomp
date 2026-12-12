@@ -42,8 +42,6 @@
 extern CRules *g_rules;
 
 #pragma intrinsic(_ReadWriteBarrier)
-class LocString;
-
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
 
 Messages::ClassInfo RefreshHeroesMessage::s_classInfo = {-1, 0};
@@ -74,8 +72,6 @@ extern const unsigned int DAT_00AF0458;
 extern CClientOptions *g_ClientOptions;
 
 extern ECBase::ECString g_emptyString;
-
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
@@ -276,7 +272,7 @@ bool SaveLoadProxy::CanOpenForRead(ECBase::ECString *path)
     return local.handle != INVALID_HANDLE_VALUE;
 }
 
-// FUNCTION: 0x006CB950 ECBase::ECDynArray<?>::At
+// FUNCTION: 0x006CB950 ECBase::ECDynArray<SaveFileInfo*>::At
 
 // From src/Save/0x006CBA90_SaveLoadProxy_SetFlag_0x170.cpp
 // FUNCTION: 0x006CBA90
@@ -334,25 +330,13 @@ template <class T> inline T &DynArrayAt(ECBase::ECDynArray<T> &arr, unsigned ind
     return ECBase::ECDynArray<T>::s_default;
 }
 
-template <class T> inline T *AttrValuePtr(SmartData::Attribute<T> *attr)
-{
-    return attr ? &attr->value : 0;
-}
-
-template <class T> inline const Messages::Observable *AttrObsPtr(const SmartData::Attribute<T> *attr)
-{
-    return attr ? static_cast<const Messages::Observable *>(attr) : 0;
-}
-
 // From src/Save/0x006CBF10_SaveLoadProxy_ChooseHero.cpp
 // FUNCTION: 0x006CBF10
 void SaveLoadProxy::ChooseHero()
 {
     if (heroList.GetValueAddress()->size() != 0)
     {
-        SmartData::Attribute<ECBase::ECString> *source = &(*heroList.GetValueAddress())[0]->m70;
-        currentHero.value = *AttrValuePtr(source);
-        currentHero.observers = AttrObsPtr(source)->observers;
+        currentHero = (*heroList.GetValueAddress())[0]->m70;
         currentHeroDir.Set((*heroList.GetValueAddress())[0]->m98);
     }
     CCParty *party = g_clientExoApp->GetParty();
@@ -405,8 +389,7 @@ void SaveLoadProxy::ReadMetaSaveName(Gff4::StructReader reader, ECBase::ECString
 // FUNCTION: 0x006CC270
 void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECString *dest)
 {
-    *dest =
-        reader.ReadWStringById(Gff4::FieldId::SavegameJournalStoryText, ECBase::ECString());
+    *dest = reader.ReadWStringById(Gff4::FieldId::SavegameJournalStoryText, ECBase::ECString());
 }
 
 // From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
@@ -512,8 +495,8 @@ void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *des
 
 #pragma inline_depth(255)
 
-static inline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString &name,
-                                             SmartData::IAttribute *member, int &id)
+static inline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString &name, SmartData::IAttribute *member,
+                                      int &id)
 {
     id = Crc32Wide(name.c_str(), name.size());
     info.AddMember(id, member);
@@ -561,10 +544,8 @@ SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned __int64 ke
 
 // FUNCTION: 0x006CCF30
 HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
-    : timestamp(time), m60(0),
-      m70(ECBase::ECString()), m98(name), mB4(LocString()), mE8(0),
-      mF8(LocString()), m12C(LocString()),
-      m160(LocString()), m194(ECBase::ECString()), m1BC(ECBase::ECString()),
+    : timestamp(time), m60(0), m70(ECBase::ECString()), m98(name), mB4(LocString()), mE8(0), mF8(LocString()),
+      m12C(LocString()), m160(LocString()), m194(ECBase::ECString()), m1BC(ECBase::ECString()),
       m1E4(ECBase::ECString()), m20C(ECBase::ECString())
 {
     AddNamedMember(L"Level", &m60);
@@ -622,12 +603,14 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 
 // FUNCTION: 0x006CD910 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-typedef SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                             SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
+typedef SmartData::Attribute<
+    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+    SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
     SmartObjectAttributes;
 
 // FUNCTION: 0x006CD940
-template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue()
+template <>
+inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue()
 {
     SaveFileInfo **p = view->GetOrDefault(index);
     SmartObjectAttributes *attributes = *p;
@@ -647,7 +630,8 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 }
 
 // FUNCTION: 0x006CDB00
-template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue()
+template <>
+inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue()
 {
     HeroInfo **p = view->GetOrDefault(index);
     SmartObjectAttributes *attributes = *p;
@@ -1050,36 +1034,20 @@ inline SmartData::SmartObject *SaveLoadProxy::Clone()
     return new SaveLoadProxy(*this);
 }
 
-static inline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> *attr, const ECBase::ECString &val)
-{
-    attr->Set(val);
-}
-
 // From src/Save/0x006D0720_SaveLoadProxy_ResetForPregame.cpp
 // FUNCTION: 0x006D0720
 void SaveLoadProxy::ResetForPregame()
 {
-    SmartData::Attribute<ECBase::ECString> *selected;
     RefreshHeroes(false);
-    SetStringAttribute(selected = &currentHero, L"");
-    SetStringAttribute(&currentHeroDir, L"");
+    currentHero.Set(L"");
+    currentHeroDir.Set(L"");
 
     if (heroList.GetValueAddress()->size() != 0)
     {
-        SmartData::Attribute<ECBase::ECString> *source = &(*heroList.GetValueAddress())[0]->m70;
-        selected->value = *AttrValuePtr(source);
-        selected->observers = AttrObsPtr(source)->observers;
+        currentHero = (*heroList.GetValueAddress())[0]->m70;
         currentHeroDir.Set((*heroList.GetValueAddress())[0]->m98);
     }
 }
-
-class SaveNameString : public ECBase::ECString
-{
-  public:
-    inline SaveNameString(const wchar_t *s) : ECBase::ECString(s)
-    {
-    }
-};
 
 // From src/Save/0x006D0890_SaveLoadProxy_HandleMessage_RefreshHeroesMessage.cpp
 // FUNCTION: 0x006D0890
@@ -1092,9 +1060,7 @@ bool SaveLoadProxy::HandleMessage(const RefreshHeroesMessage &)
 static inline SaveFileInfo *&AtIndex(ECBase::ECDynArray<SaveFileInfo *> &arr, unsigned int n)
 {
     _ReadWriteBarrier();
-    if (arr.RawFirst() != 0 && n < arr.size())
-        return arr.ElementAt(n);
-    return ECBase::ECDynArray<SaveFileInfo *>::s_default;
+    return *arr.GetOrDefault(n);
 }
 
 // From
@@ -1108,7 +1074,7 @@ bool SaveLoadProxy::HandleMessage(const RefreshHeroesForImportMessage &message)
     {
         return true;
     }
-    GUI::GUICharGen *cg = (GUI::GUICharGen *)g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_CHAR_GEN);
+    GUI::GUICharGen *cg = static_cast<GUI::GUICharGen *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_CHAR_GEN));
     if (cg != 0)
     {
         cg->attrC8.Set(false);
@@ -1269,7 +1235,7 @@ void SaveLoadProxy::RefreshSaves()
         }
         if (mode.Get() == 1)
         {
-            SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, SaveNameString(L""));
+            SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, L"");
             ECBase::ECString::Format(info->name.GetValueAddress(), LocString(0x52172).GetText()->c_str());
             if (g_clientExoApp->GetParty() != 0)
             {
@@ -1379,9 +1345,7 @@ bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int save
     importItemIssues.NotifyObservers();
 
     ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
-    SmartData::Attribute<ECBase::ECString> *name = &(*heroes->GetOrDefault(heroIndex))->m70;
-    currentHero.value = *(name ? &name->value : 0);
-    currentHero.observers = static_cast<const Messages::Observable *>(name)->observers;
+    currentHero = (*heroes->GetOrDefault(heroIndex))->m70;
     currentHeroDir.Set((*heroes->GetOrDefault(heroIndex))->m98);
 
     if (refreshSaves)

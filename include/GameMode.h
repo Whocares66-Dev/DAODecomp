@@ -1,13 +1,10 @@
 #pragma once
-class ShowPartyPickerMessage;
-#include "NoWinClassMacros.h"
-// GameMode: base of the game modes (explore, dialog, loading ...). RTTI base
-// SmartData::SmartObject at +0; constructor 0x00694210, copy constructor
-// 0x0064D260, sizeof 0x84 (data/structs.csv: operator new 0x84 in
-// GameMode::Clone 0x0064D3A0), vftable 0x00B06DE4 with 30 slots. The derived
-// modes are 0x700 bytes.
+
 #include "SmartData/SmartObject.h"
 #include "Input.h"
+#include "NoWinClassMacros.h"
+
+class ShowPartyPickerMessage;
 class GameModeData;
 class GameModeController;
 namespace Math
@@ -19,6 +16,12 @@ class CameraRig;
 class CCCreature;
 class NextPageMessage;
 class PrevPageMessage;
+
+// GameMode: base of the game modes (explore, dialog, loading ...). RTTI base
+// SmartData::SmartObject at +0; constructor 0x00694210, copy constructor
+// 0x0064D260, sizeof 0x84 (data/structs.csv: operator new 0x84 in
+// GameMode::Clone 0x0064D3A0), vftable 0x00B06DE4 with 30 slots. The derived
+// modes are 0x700 bytes.
 class GameMode : public SmartData::SmartObject
 {
   public:
@@ -29,7 +32,7 @@ class GameMode : public SmartData::SmartObject
     virtual void RegisterClass();                          // slot 2, 0x0064D410
     virtual void RegisterMessageHandlers();                // slot 3, 0x00694C20
     virtual ~GameMode();                                   // slot 4, 0x0064D2F0
-    virtual bool AcceptData(GameModeData *data);                   // 0x006942A0
+    virtual bool AcceptData(GameModeData *data);           // 0x006942A0
     virtual void Enter();                                  // 0x00694AE0
     virtual void Leave(int arg);                           // 0x006945A0
     virtual void Update(float dt);                         // 0x00694640
@@ -56,7 +59,7 @@ class GameMode : public SmartData::SmartObject
     virtual void UpdateInputContext();        // 0x00694730
 
     GameMode(const GameMode &other);                             // 0x0064D260
-    GameMode(GameModeController *controller, CameraRig *camera);                            // 0x00694210
+    GameMode(GameModeController *controller, CameraRig *camera); // 0x00694210
     bool HandleMessage(const ::ShowPartyPickerMessage &message); // 0x007183A0
     void ProcessGUIRequest();                                    // 0x006949A0
     static void ResetTimeInModes();                              // 0x00694340

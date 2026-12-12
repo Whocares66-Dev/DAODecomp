@@ -23,6 +23,7 @@
 #include "GraphicsStructures/Morph.h"
 #include "GUI/HeadPreset.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include <d3d9.h>
 #include <limits>
 #include <new>
 #include <string.h>
@@ -45,8 +46,8 @@ void *ObjectNodeVFXMesh::Construct(void *where, Object *owner, GraphicsStructure
 
 // FUNCTION: 0x0057CBE0 FixedArray<unsigned char>::FixedArray
 
-static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture,
-                                                  Graphics::MemoryFootprintTally *collector)
+static inline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture,
+                                           Graphics::MemoryFootprintTally *collector)
 {
     if (texture.IsValid())
     {
@@ -167,18 +168,18 @@ ECBase::ECString s_specularMaskName(L"mml_tSpecularMask");
 ECBase::ECString s_tintMaskName(L"mml_tTintMask");
 ECBase::ECString s_heraldryMapName(L"mml_tHeraldryMap");
 
-static __forceinline Graphics::RenderStream *GetIndexBuffer(const GraphicsStructures::Mesh &mesh)
+static inline Graphics::RenderStream *GetIndexBuffer(const GraphicsStructures::Mesh &mesh)
 {
     return mesh.deviceBuffer1;
 }
 
-static __forceinline Graphics::RenderStream *GetVertexBuffer(const GraphicsStructures::Mesh &mesh)
+static inline Graphics::RenderStream *GetVertexBuffer(const GraphicsStructures::Mesh &mesh)
 {
     return mesh.deviceBuffer0;
 }
 
-static __forceinline GraphicsStructures::ObjectNodeMesh *ConstructMeshNode(
-    GraphicsStructures::ObjectNodeMeshBlueprint *self, char **cursor, GraphicsStructures::Object *owner)
+static inline GraphicsStructures::ObjectNodeMesh *ConstructMeshNode(GraphicsStructures::ObjectNodeMeshBlueprint *self,
+                                                                    char **cursor, GraphicsStructures::Object *owner)
 {
     GraphicsStructures::ObjectNodeMesh *node = GraphicsStructures::ObjectNodeMesh::Construct(*cursor, owner, self);
     *cursor += sizeof(GraphicsStructures::ObjectNodeMesh);
@@ -441,7 +442,7 @@ namespace GraphicsStructures
 {
 typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
 
-static __forceinline float *PositionAt(void *buffer, unsigned offset)
+static inline float *PositionAt(void *buffer, unsigned offset)
 {
     return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
 }
@@ -450,20 +451,21 @@ static __forceinline VertexElement *FindPosition(VertexElement *element)
 {
     while (element->stream != -1)
     {
-        if (element->type == 3 && element->usage == 0 && element->usageIndex == 0 && element->stream == 0)
+        if (element->type == D3DDECLTYPE_FLOAT4 && element->usage == D3DDECLUSAGE_POSITION &&
+            element->usageIndex == 0 && element->stream == 0)
             return element;
         ++element;
     }
     return 0;
 }
 
-static __forceinline bool EqualComponent(const float &input, const float &previous)
+static inline bool EqualComponent(const float &input, const float &previous)
 {
     return previous == input;
 }
 
-static __forceinline const unsigned char &DuplicateFlag(unsigned int index, const unsigned char *data,
-                                                        const FixedArray<unsigned char> &flags)
+static inline const unsigned char &DuplicateFlag(unsigned int index, const unsigned char *data,
+                                                 const FixedArray<unsigned char> &flags)
 {
     return index >= flags.Size() ? FixedArray<unsigned char>::s_default : data[index];
 }
@@ -575,10 +577,10 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
         elements = new VertexElement[2];
         elements[0].stream = 0;
         elements[0].offset = 0;
-        elements[0].type = 3;
-        elements[0].usage = 0;
+        elements[0].type = D3DDECLTYPE_FLOAT4;
+        elements[0].usage = D3DDECLUSAGE_POSITION;
         elements[0].usageIndex = 0;
-        elements[0].method = 0;
+        elements[0].method = D3DDECLMETHOD_DEFAULT;
         elements[1].stream = -1;
         count = boundingShape->vertexCount;
         stride = GetVertexStride(elements);

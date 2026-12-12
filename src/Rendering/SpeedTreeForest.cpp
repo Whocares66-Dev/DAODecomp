@@ -2054,8 +2054,8 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(SpeedTreeInstance
         out[1].z = 0.0f;
         out[1].w = 0.0f;
         out[2].x = billboard.billboardScale;
-        out[2].y = (float)(unsigned int)model->index;
-        out[2].z = (float)(int)billboard.billboardCount;
+        out[2].y = static_cast<float>(static_cast<unsigned int>(model->index));
+        out[2].z = static_cast<float>(static_cast<int>(billboard.billboardCount));
         out[2].w = yaw;
         out[3].x = globalLighting * xLighting;
         out[3].y = model->lightShaderParams.billboardScalarY * model->lightShaderParams.lightScalarGlobal;
@@ -2076,41 +2076,24 @@ namespace GraphicsStructures
 void SpeedTreeModel::AppendBillboardTexCoords(SpeedTreeLibrary *library)
 {
     unsigned int texCoordIndex = library->billboardTexCoordCount;
-    SpeedTreeLibrary *billboards = library;
     index = texCoordIndex;
-    if (billboardGeometry.sdkGeometry.billboardCount > 0)
+    unsigned int count = billboardGeometry.sdkGeometry.billboardCount;
+    for (unsigned int i = 0; i < count; ++i)
     {
-        unsigned int outputOffset = texCoordIndex * sizeof(Math::VectorUA4f);
-        unsigned int inputOffset = 0;
-        // Reuse the incoming argument's stack slot for the countdown in VC8.
-        library = reinterpret_cast<SpeedTreeLibrary *>(billboardGeometry.sdkGeometry.billboardCount);
-        do
-        {
-            Math::VectorUA4f coords;
-            const char *dataBytes = reinterpret_cast<const char *>(billboardGeometry.sdkGeometry.billboardData);
-            const float *data = reinterpret_cast<const float *>(dataBytes + inputOffset);
-            coords.x = data[4];
-            Math::VectorUA4f *begin = billboards->billboardTexCoords.RawFirst();
-            coords.y = data[5];
-            coords.z = data[0];
-            coords.w = data[1];
-            Math::VectorUA4f *dst;
-            if (begin == 0 ||
-                texCoordIndex >= static_cast<unsigned int>(billboards->billboardTexCoords.RawLast() - begin))
-            {
-                dst = &ECBase::ECDynArray<Math::VectorUA4f>::s_default;
-            }
-            else
-            {
-                dst = reinterpret_cast<Math::VectorUA4f *>(reinterpret_cast<char *>(begin) + outputOffset);
-            }
-            ++texCoordIndex;
-            outputOffset += sizeof(Math::VectorUA4f);
-            *dst = coords;
-            ++billboards->billboardTexCoordCount;
-            inputOffset += 8 * sizeof(float);
-            library = reinterpret_cast<SpeedTreeLibrary *>(reinterpret_cast<size_t>(library) - 1);
-        } while (library != 0);
+        Math::VectorUA4f coords;
+        const float *data = billboardGeometry.sdkGeometry.billboardData + i * 8;
+        coords.x = data[4];
+        coords.y = data[5];
+        coords.z = data[0];
+        coords.w = data[1];
+        Math::VectorUA4f *dst = library->billboardTexCoords.RawFirst();
+        if (!dst || texCoordIndex >= unsigned(library->billboardTexCoords.RawLast() - dst))
+            dst = &ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+        else
+            dst += texCoordIndex;
+        ++texCoordIndex;
+        *dst = coords;
+        ++library->billboardTexCoordCount;
     }
 }
 

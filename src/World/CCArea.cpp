@@ -299,9 +299,9 @@ static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *
 }
 
 static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBufferEffects *effects,
-                                                             const ECBase::ECString &name)
+                                                             ECBase::ECString name)
 {
-    return effects->Find(const_cast<ECBase::ECString *>(&name));
+    return effects->Find(&name);
 }
 
 template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int id, unsigned int def)
@@ -1009,7 +1009,7 @@ void CCArea::UpdateLayout()
 }
 
 // FUNCTION: 0x0067B210
-void CCArea::LoadStaticPhysicsFile(void *position)
+void CCArea::LoadStaticPhysicsFile(const Math::Vector4f *position)
 {
     EC::ChunkManager *chunks = chunkManager_658;
     if (chunks)
@@ -1039,7 +1039,7 @@ void CCArea::LoadStaticPhysicsFile(void *position)
                 }
             }
         }
-        chunkManager_658->LoadStatic(*static_cast<const Math::Vector4f *>(position));
+        chunkManager_658->LoadStatic(*position);
     }
 }
 
@@ -3122,7 +3122,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             q.w = ReadFieldFLOAT(&element, "WOrientation", &success, 1);
 
             Math::Vector4f out;
-            const Vector3 &direction = *q.GetYAxis((Vector3 *)&out);
+            const Math::Vector4f &direction = *q.GetYAxis(&out);
             entry.direction.x = direction.x;
             entry.direction.y = direction.y;
             entry.direction.z = direction.z;
@@ -4971,8 +4971,9 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     {
         vt->ReadFromGff3(this, areStruct, 1, false);
         vt->ReadFromSave(save, 0, true);
-        unsigned int key[2] = {0, 2};
-        areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
+        ScriptVariableKey key;
+        key.mode = 2;
+        areaId = vt->ForScript_GetLocalInt(&key);
     }
 
     CResGFF::GetStruct(&saveStruct, areStruct, "EventScripts");

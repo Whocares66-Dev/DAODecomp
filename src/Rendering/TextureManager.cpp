@@ -20,8 +20,6 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Graphics/Texture.h"
-#include "Graphics/TextureCubeMap.h"
-#include "Graphics/TextureVolume.h"
 #include <d3d9.h>
 #include <string.h>
 #include <ddraw.h>

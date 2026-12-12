@@ -20,27 +20,9 @@
 #include "PtrVector.h"
 #include <vector>
 
-namespace std
-{
-template <> void list<unsigned int>::push_back(const unsigned int &);
+template <> void std::list<unsigned int>::push_back(const unsigned int &);
 
-}
-
-extern CClientExoApp *g_clientExoApp;
-
-extern "C" void _invalid_parameter_noinfo();
-
-void __cdecl _invalid_parameter_noinfo();
-
-void operator delete(void *) throw();
-
-void *operator new(size_t);
-
-namespace std
-{
-template __declspec(noinline) void vector<MeleeRing *>::resize(size_type); // 0x0063D330
-
-}
+template __declspec(noinline) void std::vector<MeleeRing *>::resize(size_type); // 0x0063D330
 
 // MeleeRing tuning constant in .rdata (0x00B230F4; s_placesPerRing and s_ringTableIds follow it at 0x00B230F8 and
 // 0x00B230FC; the 1e-6f at 0x00B23120 that ClampRadius and MarkPerceivedBody load is Math::EPSILON).

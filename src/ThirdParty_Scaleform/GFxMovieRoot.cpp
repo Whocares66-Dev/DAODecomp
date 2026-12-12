@@ -1105,7 +1105,7 @@ bool GFxLoadQueueEntryMT_LoadXML::LoadFinished()
 {
     if (!pQueueEntry->Canceled)
     {
-        if (!static_cast<GFxLoadXMLTask *>(pTask.GetPtr())->IsDone())
+        if (!pTask->IsDone())
             return false;
         GASEnvironment *penv = pMovieRoot->pLevel0Movie->GetASEnvironment();
         static_cast<GFxXMLFileLoader *>(pQueueEntry->XMLHolder.Loader.GetPtr())
@@ -1137,7 +1137,7 @@ bool GFxLoadQueueEntryMT_LoadCSS::LoadFinished()
 {
     if (!pQueueEntry->Canceled)
     {
-        if (!static_cast<GFxLoadCSSTask *>(pTask.GetPtr())->IsDone())
+        if (!pTask->IsDone())
             return false;
         GASEnvironment *penv = pMovieRoot->pLevel0Movie->GetASEnvironment();
         static_cast<GFxASCSSFileLoader *>(pQueueEntry->CSSHolder.Loader.GetPtr())
@@ -2471,7 +2471,7 @@ GFxLoadQueueEntryMT_LoadXML::GFxLoadQueueEntryMT_LoadXML(GFxLoadQueueEntry *pque
     GFxString level0Path;
     pMovieRoot->GetLevel0Path(&level0Path);
     pTask = *new GFxLoadXMLTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->XMLHolder);
-    pMovieRoot->GetTaskManager()->AddTask(static_cast<GFxLoadXMLTask *>(pTask.GetPtr()));
+    pMovieRoot->GetTaskManager()->AddTask(pTask);
 }
 
 // FUNCTION: 0x00953EB0
@@ -2487,7 +2487,7 @@ GFxLoadQueueEntryMT_LoadCSS::GFxLoadQueueEntryMT_LoadCSS(GFxLoadQueueEntry *pque
     GFxString level0Path;
     pMovieRoot->GetLevel0Path(&level0Path);
     pTask = *new GFxLoadCSSTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->CSSHolder);
-    pMovieRoot->GetTaskManager()->AddTask(static_cast<GFxLoadCSSTask *>(pTask.GetPtr()));
+    pMovieRoot->GetTaskManager()->AddTask(pTask);
 }
 
 // FUNCTION: 0x00954040

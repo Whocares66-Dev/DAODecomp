@@ -1,10 +1,9 @@
 #pragma once
-namespace Graphics { class Texture; }
-#include "NoWinClassMacros.h"
 // GUI::GUIPaperdoll (sizeof 0x320): the character preview / head-morph
 // paperdoll, derived from SmartData::SmartObject. Allocations: 0x007312DA,
 // 0x00735517, 0x0073C2F8, 0x007BE449, 0x007C02ED all push 0x320. Constructor:
 // 0x007BFE10; destructor: 0x007BCAA0 (deleting 0x007BD620).
+#include "NoWinClassMacros.h"
 #include "CAppearance.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -27,10 +26,8 @@ namespace Graphics { class Texture; }
 #include <stddef.h>
 #include <vector>
 #include "CCCreature.h"
-class GuiMovie;
-namespace Gff4 { class StructReader; }
 
-class CCCreature;
+class GuiMovie;
 class CharGenAssignAbilityMessage;
 class CharGenAssignAttributeMessage;
 class EquipmentChangedMessage;
@@ -46,10 +43,15 @@ namespace ECResMan
 {
 class ReadRequest;
 }
+namespace Gff4
+{
+class StructReader;
+}
 namespace Graphics
 {
 class IBaseObject;
 class ISceneInstance;
+class Texture;
 } // namespace Graphics
 namespace GraphicsStructures
 {
@@ -57,10 +59,6 @@ class Morph;
 class Object;
 class SceneCamera;
 } // namespace GraphicsStructures
-namespace Messages
-{
-class ClassInfo;
-}
 namespace Renderer
 {
 class Renderer;

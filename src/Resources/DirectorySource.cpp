@@ -137,7 +137,6 @@ ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::Valu
 }
 
 // FUNCTION: 0x004CEF10 ECBase::ECHashMap<ECBase::ECString*,Resource*>::Find
-template Resource **ECBase::ECHashMap<ECBase::ECString *, Resource *>::Find(ECBase::ECString *const &key);
 
 // From src/Resources/0x004CEF80_ECResMan_ResourceMap_Remove.cpp
 // FUNCTION: 0x004CEF80
@@ -369,7 +368,7 @@ bool DirectorySource::Empty(bool skipDiscovery, bool sweepAll)
     const bool isOpen = open;
     if (isOpen)
     {
-        if (sweepAll == true && watchFlag == true)
+        if (sweepAll == true && watchFlag == 1)
         {
             if (Lock(true))
             {
@@ -385,7 +384,7 @@ bool DirectorySource::Empty(bool skipDiscovery, bool sweepAll)
                     pendingChanges = watcher->PollDirectoryChanges(&changes);
                     if (pendingChanges)
                         Reindex(changes);
-                    if (includeSubfolders == true)
+                    if (includeSubfolders == 1)
                     {
                         ECBase::ECList<ECFileAccess::DirectoryEntry> files;
                         if (ECFileAccess::FindAllFiles(&folder, &files, false) == true)
@@ -394,7 +393,7 @@ bool DirectorySource::Empty(bool skipDiscovery, bool sweepAll)
                             files.front(&cursor);
                             while (cursor.second)
                             {
-                                if (files.ValueOrDefault(&cursor).isDirectory == true)
+                                if (files.ValueOrDefault(&cursor).isDirectory == 1)
                                 {
                                     ECBase::ECString path = name + files.ValueOrDefault(&cursor).name;
                                     path.append(L"\\");
@@ -425,8 +424,6 @@ bool DirectorySource::Empty(bool skipDiscovery, bool sweepAll)
 } // namespace ECResMan
 
 // FUNCTION: 0x004D0030 ECBase::ECHashMap<ECBase::ECString*,Resource*>::Insert
-template bool ECBase::ECHashMap<ECBase::ECString *, Resource *>::Insert(ECBase::ECString *const &key,
-                                                                        Resource *const &value);
 
 // FUNCTION: 0x004D0060
 unsigned int ECResMan::TypeList::AddUnique(ECBase::ECString *type)

@@ -2,9 +2,11 @@
 #include "dao_vc8_intrin.h"
 #include <new>
 #include <wchar.h>
-void __cdecl operator delete(void *) throw();
-class CEzLcd;
+#include <vector>
 #include "CLCDOutput.h"
+
+class CEzLcd;
+
 class CEzLcdPage : public CLCDManager
 {
   public:
@@ -31,7 +33,6 @@ struct Pair
 {
     int a, b;
 };
-#include <vector>
 struct HBITMAP__;
 class CEzLcd
 {

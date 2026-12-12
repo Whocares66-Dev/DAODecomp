@@ -225,7 +225,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     {
         SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
     }
-    unsigned char UnlockAchievementByName(const ECBase::ECString &name); // 0x0047D7C0
+    unsigned char UnlockAchievementByName(ECBase::ECString &name);       // 0x0047D7C0
     unsigned char UnlockAchievementByIndex(unsigned int index);          // 0x0047DAC0
     void MergeOnlineAchievements();                                      // 0x0047DC60
     void SyncAchievementsFromAwards();                                   // 0x0047E150
